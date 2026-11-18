@@ -1,0 +1,73 @@
+# CI: runs on every push and pull request (REQUIREMENTS §14.3, TESTING.md §3).
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit and integration tests (with coverage targets)
+        run: npm run test:coverage
+
+      - name: Traceability (every criterion has a test)
+        run: npm run trace
+
+      - name: Acceptance tests (gated by tests/milestones.json)
+        run: npm run test:acceptance
+
+      - name: End-to-end workflow tests
+        run: npm run test:e2e
+
+      - name: Build site and single file
+        run: |
+          npm run build
+          npm run build:single
+
+      - name: Upload single-file game
+        uses: actions/upload-artifact@v4
+        with:
+          name: bridge-game
+          path: dist-single/bridge-game.html
+          if-no-files-found: error
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            playwright-report/
+            test-results/
+            coverage/
+          if-no-files-found: ignore

@@ -1,6 +1,6 @@
 # M2: Scaffold, Acceptance Criteria
 
-**Status:** Draft, awaiting approval
+**Status:** Approved. Built, and every automated criterion passes. Awaiting the manual sign-off below.
 **Goal:** a project skeleton that runs in all three ways (§14.3): the single file, the local dev server and GitHub Pages. It shows a canvas with a grid and terrain that you can pan and zoom, with tests and CI in place.
 
 ## Running and building

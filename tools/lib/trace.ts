@@ -1,0 +1,61 @@
+// Pure logic for tracing acceptance criteria to tests (TESTING.md §4).
+import type { Status } from './gate';
+
+export interface Criterion {
+  id: string;
+  milestone: string;
+  level: string;
+  file: string;
+}
+
+export interface TraceRow {
+  milestone: string;
+  status: Status | 'unlisted';
+  automated: number;
+  manual: number;
+  covered: number;
+  missing: string[];
+}
+
+const CRITERION = /\*\*(AC-M(\d+)-\d+)\*\*\s*`\[(\w+)\]`/g;
+const REFERENCE = /\bAC-M\d+-\d+\b/g;
+
+/** Criteria defined in an acceptance markdown file: **AC-M<n>-<nn>** followed by `[Level]`. */
+export function parseCriteria(markdown: string, file: string): Criterion[] {
+  return [...markdown.matchAll(CRITERION)].map((m) => ({ id: m[1], milestone: `M${Number(m[2])}`, level: m[3], file }));
+}
+
+/** Every criterion ID mentioned in a test source file. */
+export function findReferencedIds(source: string): Set<string> {
+  return new Set(source.match(REFERENCE) ?? []);
+}
+
+export function traceReport(
+  criteria: Criterion[],
+  covered: Set<string>,
+  statuses: Record<string, Status>,
+): { rows: TraceRow[]; missing: Criterion[] } {
+  const byMilestone = new Map<string, Criterion[]>();
+  for (const c of criteria) byMilestone.set(c.milestone, [...(byMilestone.get(c.milestone) ?? []), c]);
+
+  const rows: TraceRow[] = [];
+  const missing: Criterion[] = [];
+  const ids = [...byMilestone.keys()].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+  for (const milestone of ids) {
+    const list = byMilestone.get(milestone)!;
+    const status = statuses[milestone] ?? 'unlisted';
+    const automated = list.filter((c) => c.level !== 'Manual');
+    const uncovered = automated.filter((c) => !covered.has(c.id));
+    const active = status === 'in-progress' || status === 'done';
+    if (active) missing.push(...uncovered);
+    rows.push({
+      milestone,
+      status,
+      automated: automated.length,
+      manual: list.length - automated.length,
+      covered: automated.length - uncovered.length,
+      missing: active ? uncovered.map((c) => c.id) : [],
+    });
+  }
+  return { rows, missing };
+}
