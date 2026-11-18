@@ -327,6 +327,8 @@ There are three supported ways to run the game, and all of them are built from t
 ---
 
 ## 15. Verification and testing
+Development is test-driven. Each milestone has **acceptance criteria**, written and approved before the build starts, and those criteria are encoded as tests first. **Unit, integration and end-to-end user-workflow tests** are then written test-first during the build. The full strategy is in [TESTING.md](TESTING.md), and the criteria for each milestone are in [acceptance/](acceptance/README.md). The list below summarises the main areas.
+
 - **Static solver:** a 3-member truss and a Warren truss match hand calculations, the forces balance (ΣF ≈ 0) at every free joint, an unbraced square is flagged as a mechanism, and buckling capacity drops with the square of length (∝ 1/L²).
 - **Static and dynamic agree:** at rest under the bridge's own weight, member forces in the simulation are within about 10% of the static solver.
 - **Breakage:** a member just over its limit breaks, a cable under compression carries no force, and a soil anchor over its limit releases.

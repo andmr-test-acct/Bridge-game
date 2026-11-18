@@ -1,0 +1,111 @@
+# Testing Strategy
+
+**Status:** Draft, awaiting approval.
+
+This project uses test-driven development at two levels:
+
+1. **Acceptance criteria and acceptance tests.** These describe *what* must be true when a milestone is finished. The criteria are written and approved **before** a milestone starts. They are turned into automated tests just before building begins, and those tests fail until the milestone is done.
+2. **Implementation tests.** These describe *how* the code works: **unit**, **integration** and **end-to-end (E2E) user-workflow** tests. They are written test-first during the build: write a test that fails, make it pass, then tidy the code.
+
+The acceptance criteria for every milestone are in [`docs/acceptance/`](acceptance/README.md).
+
+---
+
+## 1. Test layers
+
+| Layer | Purpose | Scope | Tool | Location | Written |
+|---|---|---|---|---|---|
+| **Acceptance** | Proves a milestone meets its agreed criteria | Behaviour at whatever level the criterion describes | Vitest (logic) or Playwright (browser) | `tests/acceptance/mXX/` | Before the milestone's build starts |
+| **Unit** | One function or class on its own | A single module, with no DOM and no other subsystems | Vitest | `tests/unit/` (mirrors `src/`) | Test-first, during the build |
+| **Integration** | Several real modules working together | Two or more subsystems with no fakes between them, such as editor, model and cost, or simulation, vehicles and objectives | Vitest (jsdom where needed) | `tests/integration/` | Test-first, during the build |
+| **End-to-end (user workflow)** | A complete player journey through the real UI | The built app in a real browser | Playwright | `tests/e2e/` | When a milestone makes the workflow possible, extended in later ones |
+
+### The difference between acceptance and E2E tests
+- An **acceptance test** checks one criterion, for example "AC-M4-03: an unbraced square is reported as a mechanism". It might run in Node or in the browser.
+- An **E2E workflow test** checks a whole **journey** across features, for example "build a bridge, fail, open the explanation, fix the bridge and pass". It always runs through the real UI. It exists to catch problems where features meet, which single-criterion tests miss.
+
+---
+
+## 2. Process for each milestone
+
+1. **Criteria.** The milestone's file in `docs/acceptance/` lists its criteria with IDs.
+2. **Approval gate.** You review and approve them. After that, criteria change only with your agreement.
+3. **Encode.** Each criterion that isn't manual becomes a test whose title starts with its ID, for example `it('AC-M4-03: unbraced square is a mechanism', ...)`. These tests are committed while they still fail, and the milestone's status is set to `in-progress`.
+4. **Build, test first.** Unit tests come first, then integration tests, then E2E workflow tests as each workflow becomes possible.
+5. **Done** means all of the following:
+   - every automated acceptance test for the milestone passes;
+   - all unit, integration and E2E tests pass;
+   - every acceptance test from earlier milestones still passes, so nothing has regressed;
+   - the coverage targets in §6 are met;
+   - you have signed off the manual checks.
+
+   The milestone's status is then set to `done`.
+
+## 3. Milestone status and CI gating
+
+`tests/milestones.json` records each milestone's status as `planned`, `in-progress` or `done`. CI treats each status differently:
+
+| Status | Acceptance tests | Effect on CI |
+|---|---|---|
+| `done` | Run | **Blocks** if any fail |
+| `in-progress` | Run | Reported, but doesn't block, so you can watch them turn green |
+| `planned` | Skipped | None |
+
+Unit, integration and E2E tests always run, and any failure blocks CI.
+
+## 4. Traceability
+
+- Every criterion ID (`AC-Mxx-nn`) and workflow ID (`WF-nn`) must appear in at least one test title. Criteria tagged `[Manual]` are the exception.
+- `npm run trace` produces a report showing each criterion, its tests and their status. CI fails if a criterion belonging to an `in-progress` or `done` milestone has no test.
+- Manual checks are recorded as a sign-off checklist in each milestone's acceptance file.
+
+## 5. End-to-end user workflows
+
+These are the player journeys that E2E tests cover. Each one starts in the milestone where it first becomes possible, and is extended as later milestones add features.
+
+| ID | Workflow | First milestone | Extended in |
+|---|---|---|---|
+| **WF-01** | **Editing session.** Place members with grid snap, switch materials, use the mirror tool, delete, drag joints, then undo and redo the whole session. The design and cost stay correct throughout | M3 | — |
+| **WF-02** | **Analyse while building.** Build a truss, open Force Analysis, hover over members, click a joint to see its free body diagram, change the load case and vehicle position, edit the design, and see the analysis update | M4 | M9 (See it) |
+| **WF-03** | **Test a bridge.** Build a bridge, run the test, use pause and slow motion, then reset back to build with the design unchanged | M5 | M6 |
+| **WF-04** | **First-time player.** First launch, then level 1, build a valid bridge, test it and win. The result screen shows stars, level 2 unlocks, and Next opens level 2 | M6 | M11 |
+| **WF-05** | **Progress survives a reload.** Pass a level, reload the page, then check that stars, unlocked levels, the last design and the best design are all restored. This is run on both the hosted build and the single-file build | M6 | — |
+| **WF-06** | **Over budget.** Build a bridge that's too expensive and test it. The level fails with an over-budget reason. Reduce the cost, test again and pass | M6 | — |
+| **WF-07** | **Learn from failure.** A bridge fails. The banner names the member, and the replay jumps to the failure. Explain gives the correct card, See it opens Force Analysis on the failed joint, then fix the bridge and pass | M7 | M9 |
+| **WF-08** | **Getting help.** Reveal hints 1 to 3. Open Show Solution as a see-through overlay and read "Why this works". Load the solution into the editor and pass, which shows the assisted badge. Later, pass with a design you built yourself and the badge clears | M8 | M9 |
+| **WF-09** | **Pier trade-off.** On a river level, pass both with a pier and without one, and check that the cost and stars reflect each choice | M6 | M11 |
+| **WF-10** | **Offline single file.** Open `bridge-game.html` from `file://` with the network turned off, play level 1 to a win, then reload and check that progress was kept | M6 | — |
+| **WF-11** | **Full campaign.** Starting from a fresh profile, pass levels 1 to 10 in order by loading each reference solution through the UI. Every level unlocks in turn and no errors occur | M11 | — |
+
+## 6. Conventions
+
+- **File layout:**
+
+  ```
+  tests/
+    unit/          mirrors src/ (e.g. tests/unit/physics/static/stiffness.test.ts)
+    integration/   by subsystem pair/group (e.g. editor-cost.test.ts, sim-objectives.test.ts)
+    acceptance/    m02/ … m11/  (one folder per milestone)
+    e2e/           wf01-editing.spec.ts …
+    fixtures/      designs/*.json, levels/*.json with hand-calculated expected values
+    milestones.json
+  ```
+- **Commands:**
+
+  | Command | What it runs |
+  |---|---|
+  | `npm test` | Unit and integration tests |
+  | `npm run test:acceptance` | Acceptance tests, filtered by milestone status |
+  | `npm run test:e2e` | Playwright workflow tests |
+  | `npm run trace` | The traceability report |
+  | `npm run test:all` | Everything |
+- **Determinism:** tests never depend on wall-clock time or unseeded randomness. The simulation runs on a fixed timestep and is advanced in steps by the test.
+- **Browser tests read state, not pixels.** They inspect game state through a test hook, `window.__bridgeTest`, which only exists in test builds. Screenshot comparisons are avoided because they tend to fail randomly.
+- **Physics oracles:** physics tests compare against values worked out by hand or with an independent method, stored next to each fixture with its tolerance.
+- **Coverage targets:**
+  - at least 90% of lines for `core/`, `physics/`, `scoring/`, `learning/diagnosis/` and `validation/`;
+  - at least 80% of lines overall, measured by unit and integration tests together.
+- **Who can change what:**
+  - Acceptance criteria and their tests change only with your approval.
+  - I can change implementation tests as the code is refactored, as long as they keep covering the same behaviour.
+- **Defects:** every bug fix starts with a test that reproduces the bug. It's an integration test, or an E2E test if the bug was in a user workflow.

@@ -1,0 +1,59 @@
+# M5: Dynamic Simulation, Acceptance Criteria
+
+**Status:** Draft, awaiting approval
+**Goal:** Test mode. The bridge is simulated deterministically, with members that break, cables that go slack, anchors that can pull out, vehicles, live stress colours and a complete `SimResult` (§5, §13).
+
+## Core physics
+- **AC-M5-01** `[Logic]` (§14.2). Running the same design and seed twice gives exactly identical (bit-for-bit) joint positions at every frame for 30 s of simulated time.
+- **AC-M5-02** `[Logic]` (§15). The `warren-6` fixture settles under its own weight within 10 s of simulated time. After that, the force in every member that carries more than 5% of the largest force is within 10% of the static solver's result.
+- **AC-M5-03** `[Logic]`. With damping turned off, a joint with no support falls 4.905 m in 1.0 s, within 2%.
+- **AC-M5-04** `[Logic]` (§5). A stable fixture left at rest for 60 s of simulated time shows no `NaN` values, and no joint moves faster than 0.01 m/s at the end.
+
+## Breaking and supports
+- **AC-M5-05** `[Logic]` (§5). A member loaded in tension to 95% of its capacity holds for 5 s. The same member loaded to 105% breaks, and the time it broke is recorded.
+- **AC-M5-06** `[Logic]` (§5). A long strut loaded in compression to 95% of its *buckling* capacity holds, and loaded to 105% it breaks with `mode: 'buckling'`. A short strut that fails by crushing is recorded with `mode: 'compression'`.
+- **AC-M5-07** `[Logic]` (§5). A cable under compression goes slack: its force is 0 within 1e-6 kN. It doesn't break and pushes on nothing. Once it's pulled tight again, it carries tension.
+- **AC-M5-08** `[Logic]` (§5, §7.1). A soil anchor pulled at 105% of its capacity comes loose and is recorded with `mode: 'anchor_pullout'`. At 95% it holds. A rock anchor never comes loose, whatever the load.
+
+## Vehicles and outcomes
+- **AC-M5-09** `[Logic]` (§7.2). On a flat road deck held up from below at every joint (the `flat-deck` fixture), the car drives from the start to the goal flag at its set speed, within 5%. The result is `outcome: 'win'`.
+- **AC-M5-10** `[Logic]` (§6). Wheels only touch road members. A car on a "deck" made only of wood falls through, and the result is `outcome: 'lose', reason: 'vehicle_fell'`.
+- **AC-M5-11** `[Logic]` (§5). A vehicle whose position along the road doesn't increase by at least 0.1 m in N seconds (N set by the level, 5 by default) gives `reason: 'stalled'`. Going past the level's time limit gives `reason: 'timeout'`.
+- **AC-M5-12** `[Logic]` (§7.2). With a convoy of two vehicles, the result is a win only when both reach the goal. If either one falls, it's a loss.
+- **AC-M5-13** `[Logic]` (§13). `SimResult` contains:
+  - the outcome and the reason;
+  - how long the run took;
+  - the peak utilisation of every member;
+  - the largest deflection of the deck;
+  - every member that broke, with its time and failure mode;
+  - `failure` for the *first* thing that broke, with every field listed in REQUIREMENTS §9.1.
+- **AC-M5-14** `[Logic]` (§10). A load modifier used only in tests (a constant sideways force) is applied by both the static solver and the dynamic solver. On a fixture, the two agree on which way the reactions point and on their size, within 10%.
+
+## Test mode UI
+- **AC-M5-15** `[Browser]` (§5). Pressing **Test** starts the simulation. Members show live stress colours: green below 60% utilisation, yellow from 60% to 90%, and red above 90%. These thresholds can be changed in config. The colour shown for each member matches its utilisation on the current frame.
+- **AC-M5-16** `[Browser]` (§5). **Pause** stops simulated time. **Slow-mo** runs simulated time at 0.25× real time, within 5% over 4 s of real time. **Play** resumes normal speed.
+- **AC-M5-17** `[Browser]` (§5). **Reset** returns to Build mode with exactly the same design as before the test (deep equality) and the same camera position.
+- **AC-M5-18** `[Logic]` (§2.2). For a design with 200 members, each 1/60 s frame (including its substeps) takes under 8 ms to compute in Node. This is the median on CI.
+
+## Implementation tests expected
+- **Unit:**
+  - the Verlet integration step;
+  - the distance constraint correction;
+  - the breakage checks;
+  - the cable slack behaviour;
+  - anchor release;
+  - the wheel's contact with the deck;
+  - the vehicle's drive controller;
+  - the rules that decide a win or a loss;
+  - building the `SimResult`.
+- **Integration:**
+  - the design, the simulation, the vehicles and the `SimResult` together;
+  - the materials table feeding into breaking;
+  - the static solver and the dynamic solver agreeing on the same fixture;
+  - the load modifier registry used by both solvers.
+- **E2E:** **WF-03** (test a bridge).
+
+## Manual sign-off
+- [ ] A sensible truss visibly sags a little, then holds when the car crosses.
+- [ ] Failures look physically believable, with no flying apart or wild jitter.
+- [ ] Slow motion makes it easy to see the moment something fails.

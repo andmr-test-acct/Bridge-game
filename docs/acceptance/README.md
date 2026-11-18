@@ -1,0 +1,44 @@
+# Acceptance Criteria
+
+**Status:** Draft. Each milestone needs your approval before its build starts.
+
+There is one file per milestone. Each criterion traces back to a section of [REQUIREMENTS.md](../REQUIREMENTS.md). The process and the test layers are described in [TESTING.md](../TESTING.md).
+
+| Milestone | File | Status |
+|---|---|---|
+| M1 Requirements | [REQUIREMENTS.md](../REQUIREMENTS.md) | Done |
+| M2 Scaffold | [M02-scaffold.md](M02-scaffold.md) | Draft |
+| M3 Model and builder | [M03-builder.md](M03-builder.md) | Draft |
+| M4 Static solver and Force Analysis | [M04-force-analysis.md](M04-force-analysis.md) | Draft |
+| M5 Dynamic simulation | [M05-simulation.md](M05-simulation.md) | Draft |
+| M6 Game loop | [M06-game-loop.md](M06-game-loop.md) | Draft |
+| M7 Replay | [M07-replay.md](M07-replay.md) | Draft |
+| M8 Hints and Show Solution | [M08-hints-solution.md](M08-hints-solution.md) | Draft |
+| M9 Physics explanations | [M09-explanations.md](M09-explanations.md) | Draft |
+| M10 Level validation pipeline | [M10-validation.md](M10-validation.md) | Draft |
+| M11 Levels 1–10 and balancing | [M11-levels.md](M11-levels.md) | Draft |
+| M12 Post-MVP | Criteria will be written when each feature is planned | — |
+
+## Format
+
+Each criterion is written like this:
+
+> **AC-Mxx-nn** `[Level]` (§ref). *Given* a starting situation, *when* an action happens, *then* this result can be observed.
+
+**Levels:**
+
+| Level | How it's tested |
+|---|---|
+| `[Logic]` | Vitest in Node, with no browser |
+| `[Browser]` | Playwright, against the built app with the test hook |
+| `[Build]` | A script or CI step that inspects build output or the repository |
+| `[Manual]` | You check it by hand, using the sign-off checklist at the end of each file |
+
+## Shared definitions
+
+- **Test hook:** `window.__bridgeTest`, which exists in test builds only. It reads state (the scene, design, cost, analysis, simulation and progress) and drives the simulation deterministically, for example `step(n)`.
+- **Fixture:** a design or level stored in `tests/fixtures/`, together with its expected values.
+- **Units:** lengths in metres (m) and forces in kilonewtons (kN). Cost is in the game currency ($), which has no real-world meaning.
+- **Joint and member:** a joint is a connection point, and a member is a straight part between two joints. An anchor is a fixed joint defined by the level.
+- **Utilisation:** the force in a member divided by the most it can carry in that direction, shown as a percentage.
+- **Default tolerance:** unless a criterion says otherwise, numeric results must be within 0.5% of the expected value, or within 1e-6 in absolute terms when the expected value is 0.
