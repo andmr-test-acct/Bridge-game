@@ -1,0 +1,40 @@
+import { defineConfig } from 'vitest/config';
+
+// Test layers (see docs/TESTING.md):
+//   unit, integration  -> `npm test`
+//   acceptance (logic) -> run per milestone status by the acceptance runner
+// Browser-level acceptance and E2E tests run under Playwright (playwright.config.ts).
+export default defineConfig({
+  test: {
+    passWithNoTests: true,
+    projects: [
+      {
+        test: {
+          name: 'unit',
+          include: ['tests/unit/**/*.test.ts'],
+          environment: 'node',
+        },
+      },
+      {
+        test: {
+          name: 'integration',
+          include: ['tests/integration/**/*.test.ts'],
+          environment: 'node',
+        },
+      },
+      {
+        test: {
+          name: 'acceptance',
+          include: ['tests/acceptance/**/*.test.ts'],
+          environment: 'node',
+          // Acceptance tests run builds and CLIs, so they are slow and must not
+          // run in parallel with each other (they share dist/ folders).
+          testTimeout: 300_000,
+          hookTimeout: 300_000,
+          pool: 'forks',
+          poolOptions: { forks: { singleFork: true } },
+        },
+      },
+    ],
+  },
+});

@@ -99,6 +99,9 @@ These are the player journeys that E2E tests cover. Each one starts in the miles
   | `npm run test:e2e` | Playwright workflow tests |
   | `npm run trace` | The traceability report |
   | `npm run test:all` | Everything |
+  | `npm run acceptance:logic` | Every acceptance test that runs in Vitest, with no filtering by status. Useful while working on a milestone |
+  | `npm run acceptance:browser` | Every acceptance test that runs in Playwright, with no filtering by status. Set `BRIDGE_SKIP_BUILD=1` to reuse existing builds instead of rebuilding |
+- **Test hook contract:** `tests/support/hook.ts` defines the shape of `window.__bridgeTest` that the tests rely on. Each milestone extends it, and the app must implement it in test builds.
 - **Determinism:** tests never depend on wall-clock time or unseeded randomness. The simulation runs on a fixed timestep and is advanced in steps by the test.
 - **Browser tests read state, not pixels.** They inspect game state through a test hook, `window.__bridgeTest`, which only exists in test builds. Screenshot comparisons are avoided because they tend to fail randomly.
 - **Physics oracles:** physics tests compare against values worked out by hand or with an independent method, stored next to each fixture with its tolerance.
