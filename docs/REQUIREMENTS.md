@@ -42,7 +42,7 @@ Bridge Builder is a 2D side-view bridge-building puzzle game that runs in the br
 ### Assumptions (can be changed)
 - Progress and saved designs are stored in browser `localStorage`. There are no accounts.
 - Using **Show Solution** still counts the level as passed, but marks it **"assisted"** with a badge. To clear the badge, the player has to pass it again with their own build.
-- The build is fully static, so it can be hosted on GitHub Pages later.
+- The game runs on a laptop in a modern desktop browser, such as Chrome, Edge or Firefox. See §14.3 for the three ways to run it.
 
 ---
 
@@ -304,6 +304,25 @@ tests/         vitest unit tests + level validation suite
 - **Commands for edits.** Every edit is a command object, which gives undo/redo almost for free.
 - **No UI framework.** Plain DOM overlays sit on top of one canvas. Preact can be added later if the level editor needs it.
 - **Physics runs without the browser.** The physics, scoring and validation modules don't depend on the DOM, so they can run in Node for the tests and the CLI tools.
+- **No files loaded at run time.** Levels and other data are bundled into the code at build time, using JSON imports, and never fetched while the game runs. This is required for the single-file build in §14.3, because browsers block `fetch` on pages opened from `file://`.
+
+### 14.3 How to run and play
+There are three supported ways to run the game, and all of them are built from the same code. The single file comes first; local development and hosting follow later.
+
+| # | Option | How the player runs it | Build output | Priority |
+|---|---|---|---|---|
+| 2 | **Single HTML file** | Double-click `bridge-game.html`. It works offline with nothing installed | `npm run build:single`, using `vite-plugin-singlefile`, which inlines all JavaScript, CSS and level data into one file | **First**, available from milestone 2 |
+| 1 | **Local development** | Install Node.js LTS, then run `npm install` and `npm run dev`. The game opens at a localhost address and reloads instantly as code changes | Vite dev server | Later, for editing levels and values |
+| 3 | **GitHub Pages** | Open the site's address in any browser | `npm run build` produces a static `dist/`, and a GitHub Actions workflow publishes it | Later. It needs the repository to be **public** (free GitHub Pages) and Pages turned on with GitHub Actions as its source |
+
+**Requirements**
+- Every option must behave the same way, with no features specific to one option.
+- All asset paths are relative, using Vite `base: './'`, so the same build works from `file://`, from localhost and from a GitHub Pages subpath.
+- **Known limitation:** progress saved in `localStorage` belongs to the browser and the page's origin. For the single file, progress can reset if the file is moved, the browser is changed or site data is cleared. Exporting and importing progress to a file is a possible **[Future]** fix, but it isn't planned for now.
+
+**GitHub Actions workflows**
+- **CI** runs on every push and pull request. It runs lint, type checks, unit tests and level validation (§12), then builds both outputs. It uploads `bridge-game.html` as a downloadable workflow artifact, so the latest single file can be fetched from GitHub without Node.
+- **Deploy** publishes `dist/` to GitHub Pages on pushes to the default branch. It is skipped until the repository is public and Pages is turned on, so it never fails before then.
 
 ---
 
@@ -316,6 +335,7 @@ tests/         vitest unit tests + level validation suite
 - **Diagnosis rules:** each rule has a deliberately bad design that should trigger it, and the test checks that this design gets the matching explanation.
 - **Level validation** runs with `npm run validate-levels` and in CI. It runs every check from §12 Step 4.
 - **Validator self-tests:** levels that are known to be impossible are rejected, such as a span longer than members can reach, or a budget below the cost of the deck. The optimiser must match or beat the hand-built cost on levels 1–2.
+- **Builds:** CI checks that `npm run build` and `npm run build:single` both succeed. A headless-browser smoke test opens the single file from `file://` and checks that the game starts with no console errors.
 - **Manual play-test:** play levels 1–10 and check that:
   - Force Analysis arrows balance at each joint;
   - Hint, then Show Solution, show the overlay, "Why this works" and the assisted badge;
@@ -325,7 +345,11 @@ tests/         vitest unit tests + level validation suite
 
 ## 16. Milestones
 1. **Requirements document.** This file.
-2. **Scaffold.** Vite, TypeScript, Vitest and ESLint, plus the canvas and a camera that can pan and zoom.
+2. **Scaffold.**
+   - Vite, TypeScript, Vitest and ESLint, plus the canvas and a camera that can pan and zoom, showing a grid and terrain.
+   - The single-file build (`build:single`).
+   - The GitHub Actions CI workflow, which uploads the single file as an artifact.
+   - The GitHub Pages deploy workflow, which stays inactive until the repository is public.
 3. **Model and builder.** Joints and members, grid snap, materials, the cost HUD, undo/redo and the mirror tool.
 4. **Static solver and Force Analysis.** The stiffness solver with buckling, tension and compression colouring, joint free body diagrams, reactions, the stability warning, the vehicle-position slider and the worst-case envelope.
 5. **Dynamic simulation.** Constraints, gravity, breakage, cables, anchors, stress colours, vehicles, and the `LoadModifier` hook.
