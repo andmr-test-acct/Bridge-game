@@ -1,0 +1,338 @@
+# Bridge Builder: Requirements
+
+**Status:** Draft v1. The requirements are agreed, but no implementation has started yet.
+**Scope tags:** **[MVP]** means it is in the first playable version. **[Future]** means it is planned, with groundwork laid in the MVP.
+
+---
+
+## 0. Overview
+
+Bridge Builder is a 2D side-view bridge-building puzzle game that runs in the browser. The player builds a bridge from joints and members across a gap. Then a test vehicle drives over it under real structural physics. Levels move through harder terrain, heavier vehicles and more materials (wood, then steel, then cables), so the player needs more advanced designs as they go.
+
+### Goals
+1. **A fun puzzle with progression.** There are 10 MVP levels, and there is room to grow to many more.
+2. **Teach real structural thinking.** The player should understand *why* a bridge stands or fails: tension, compression, buckling and load paths. It should not just be a puzzle to beat.
+3. **Every level is guaranteed to be solvable** within its budget.
+4. **Lots of replay value**, through scoring, optional objectives and data-driven content.
+
+### Non-goals (MVP)
+- 3D, multiplayer, accounts or online backends.
+- Mobile or touch support. This is desktop-first, with mouse and keyboard.
+- Art assets or sound. The look is flat vector, and colour shows the physics state.
+
+---
+
+## 1. Key decisions
+
+| Area | Decision |
+|---|---|
+| Platform | Browser, TypeScript and HTML Canvas 2D, built with Vite and tested with Vitest |
+| Physics | 2D side view with real structural physics. Joints and members carry tension and compression, and a member breaks when it goes past its limit |
+| Win and score | Every vehicle must cross while the bridge stays within budget. Cheaper bridges earn more stars. Scoring uses plug-in objectives, so goals like stress margin and part count can be added later |
+| MVP scope | 10 playable levels |
+| Terrain | Rock cliffs, soft soil or sand, a river with an optional pier, and a deep canyon |
+| Materials | Road deck, wood, steel and cable. Steel unlocks at level 3 and cable at level 6 |
+| Vehicles | They get heavier over time: a car, then a truck, then a heavy truck or a convoy |
+| Builder | Grid snap, undo/redo, a mirror tool, live stress colouring, slow motion and failure replay, plus a **Force Analysis** button in build mode that shows free body diagrams |
+| Help | A tiered **Hint** button and a **Show Solution** button **[MVP]** |
+| Learning | Physics-based **failure explanations** and a **"Why this works"** explanation for each solution **[MVP]** |
+| Level validity | Each level is proven solvable by a reference solution that passes the simulation. Budgets and star thresholds are set from the cheapest solution an automatic optimiser can verify |
+| Future | Environmental loads such as wind, plus the growth and replay features in §11 |
+
+### Assumptions (can be changed)
+- Progress and saved designs are stored in browser `localStorage`. There are no accounts.
+- Using **Show Solution** still counts the level as passed, but marks it **"assisted"** with a badge. To clear the badge, the player has to pass it again with their own build.
+- The build is fully static, so it can be hosted on GitHub Pages later.
+
+---
+
+## 2. Game flow [MVP]
+- The screens go in this order: Main menu, then Level select, then **Build mode**, then **Test mode**, then the Result screen.
+- Level select shows a grid of levels with the stars earned, the assisted badge and which levels are locked.
+- A level unlocks once the one before it has been passed with at least ★.
+- Each level saves the player's **last design** and their **best-scoring design**.
+
+## 3. Build mode [MVP]
+- Pick a material, click a joint or grid point, then click a second point to place a member. A member can't be longer than its material's maximum length.
+- Joints snap to a grid, and the grid size can be changed.
+- Undo and redo work with Ctrl+Z and Ctrl+Y. Members and joints can be deleted, and joints can be dragged.
+- The **mirror tool** places each member together with its reflection across the level's centre line.
+- The HUD shows the running cost against the budget and the number of members.
+- Members can only connect to joints inside the level's allowed build area. Anchor points are fixed by the level.
+
+## 4. Force Analysis [MVP]
+This is a static structural analysis that runs in build mode without starting the simulation. It shows how the members share the load.
+
+- **Load cases:**
+  - (a) The bridge's own weight only.
+  - (b) The vehicle parked at a point the player chooses with a slider along the deck.
+  - (c) A **worst-case envelope**: the vehicle is swept across the deck, and each member's highest force is kept.
+  - Environmental loads are added as extra load cases when a level has them (§10).
+- **Member view:** members in **blue** are in tension and members in **red** are in compression. The stronger the colour, the closer the member is to its limit. Hovering over a member shows its force in kN, its capacity, and how much of that capacity it is using.
+- **Joint free body diagram:** clicking a joint isolates it. The view then draws a force arrow for each connected member, plus any applied load and support reaction. The arrows are to scale and labelled. A panel shows that the forces balance, with the horizontal total (ΣFx) and the vertical total (ΣFy) both close to 0.
+- **Supports:** arrows show the reaction force at each anchor. Soil anchors also show how much pull they can take before coming loose.
+- **Stability check:** if the structure can't hold its shape at all (a mechanism), the joints that are free to move are highlighted with the message *"Structure is unstable — add bracing"*. The solver detects this when its stiffness matrix is singular.
+- Force Analysis uses the same material properties as the simulation. The two must agree within a set tolerance (§15).
+
+## 5. Test mode [MVP]
+- Vehicles drive across while gravity, the bridge's own weight and the vehicle loads act on it.
+- **Live stress colouring** moves from green to yellow to red as each member gets closer to its limit.
+- **When things break:**
+  - A member breaks when its tension or compression goes past its capacity.
+  - A member's **compression capacity drops as it gets longer**. This models buckling with a simplified Euler formula, so long, thin struts are weak.
+  - **Cables** go slack under compression and carry no load.
+  - **Soil anchors** pull out when the uplift or pull on them goes past their capacity.
+- **Controls:** play, pause, slow motion at 0.25×, and reset back to build mode.
+- **Failure replay:** the game records frames while the test runs. On a failure it highlights the first member that broke, and the player can scrub back to the moment it happened.
+- **Failure banner:** a one-line summary of what broke, for example *"Wood member #12 failed in compression at 134% of capacity when the truck was at 62% of the span."* An **Explain** button opens the full explanation (§9).
+- **Win:** every vehicle reaches the goal flag. **Lose:** a vehicle falls, a vehicle stays stuck for more than N seconds, or the time limit runs out.
+
+## 6. Materials [MVP]
+These are starting values and will be tuned during balancing. All material properties live in one file, `materials.ts`. A new material, such as concrete or carbon fibre, only needs a new entry there.
+
+| Material | Role | Tension | Compression | Cost per metre | Max length | Notes |
+|---|---|---|---|---|---|---|
+| Road | The deck vehicles drive on | Medium | Medium | Medium | 2 m | The only surface wheels touch |
+| Wood | Cheap structure | Low | Low–medium | Low | 2 m | Available from the start |
+| Steel | Strong beam | High | High | High | 4 m | Heavy, so it adds to the bridge's own weight. Unlocks at level 3 |
+| Cable | Tension only | Very high | 0 (goes slack) | Medium | 10 m | For suspension and cable-stayed designs. Unlocks at level 6 |
+
+## 7. Terrain, supports and vehicles [MVP]
+
+### 7.1 Terrain
+| Terrain | How anchors behave | What it pushes you towards |
+|---|---|---|
+| Rock cliff | Fixed anchors that never fail | The baseline |
+| Soft soil or sand | Anchors have a pull-out limit, and there are fewer of them | Spreading the load and keeping the design shallow |
+| River with a pier | An optional pier slot can be bought at a fixed price. Once bought, it acts as a fixed anchor | Weighing the cost of a pier against a longer span |
+| Deep canyon | No supports in the middle, and anchors only high up on the walls | Cables, arches or a suspension design |
+
+### 7.2 Vehicles
+| Vehicle | Mass | Used in |
+|---|---|---|
+| Car | Light | Levels 1–3 |
+| Truck | About 3× the car | Levels 4–7 |
+| Heavy truck, or a convoy of 2 trucks | About 6× the car | Levels 8–10 |
+
+A vehicle is a body on two or more wheels that drives at a constant speed. Each wheel passes its load to the joints at both ends of the deck segment it is on. Vehicles are data entries, so a train or a bus can be added later without changing the engine.
+
+### 7.3 MVP level set
+| # | Terrain | Span | Materials | Vehicle | Teaches |
+|---|---|---|---|---|---|
+| 1 | Rock | Short | Road, Wood | Car | Placing members |
+| 2 | Rock | Medium | Road, Wood | Car | Triangles and trusses |
+| 3 | Rock | Medium | + Steel | Car | Choosing between materials |
+| 4 | Soft soil | Medium | Road, Wood, Steel | Truck | Anchors pulling out |
+| 5 | River | Long | Road, Wood, Steel | Truck | A pier versus a longer span |
+| 6 | Rock | Long | + Cable | Truck | Cables only carry tension |
+| 7 | Soft soil | Long | All | Truck | Combining what came before |
+| 8 | River | Long | All | Heavy truck | Heavier loads |
+| 9 | Canyon | Very long | All | Heavy truck | Suspension designs |
+| 10 | Canyon and soft soil | Very long | All | Convoy | The final challenge |
+
+Each level is a JSON file. It holds the terrain, anchors, build area, budget, allowed materials, vehicles, objectives, hints, reference solution(s) and the "Why this works" text. The fields `schemaVersion`, `pack`, `difficulty` and `tags` are part of it from the start.
+
+## 8. Hints and Show Solution [MVP]
+- **Hint button:** each level has 2–3 hints of increasing strength, stored in its JSON. They go from a general concept, to an approach, to a near-spoiler. For example:
+  1. *"Triangles don't change shape under load; squares do."*
+  2. *"Try a truss above the deck, with diagonals running down towards the supports."*
+  3. *"A Warren truss with steel top chords stays well under budget here."*
+
+  Each press shows the next hint. The number of hints used is recorded, so objectives can use it later.
+- **Show Solution:** loads the level's reference solution as a **see-through overlay** that the player can trace over. Alternatively, **Load into editor** replaces the player's current design, and this can be undone. Either way the level is marked *assisted*.
+- These are the same reference solutions the validation pipeline proves (§12). So every level's "show me" answer is guaranteed to actually work.
+
+## 9. Physics explanations [MVP]
+**Goal:** explain *why* the bridge failed and *how to think about* fixing it. Also explain *why the solution works*. The language should be that of an introductory structures textbook, and it should never just say "you lost".
+
+### 9.1 Failure explanations
+- **Data recorded on failure** in `SimResult.failure`:
+  - the failed `memberId` and its `material`;
+  - the `mode`: `tension`, `compression`, `buckling`, `anchor_pullout` or `mechanism`;
+  - the `force`, the `capacity` and the `utilisation` (force as a share of capacity);
+  - `vehicleXRatio`, how far along the span the vehicle was;
+  - `neighbourForces[]`, the forces in the members around it;
+  - the `loadCase`, plus the static-solver results for the same design.
+- **Diagnosis engine:** a set of rules, each of which matches a failure pattern. Each rule is a small module in `learning/diagnosis/` with its own tests. The MVP includes these rules:
+
+| Pattern | Explanation | How to think about fixing it |
+|---|---|---|
+| A long member failed in compression | It buckled. The compression a member can carry drops with the square of its length | Shorten it by adding a joint and bracing the middle, or use a stiffer material |
+| The bottom chord failed in tension at mid-span | Bending is greatest at mid-span, which pulls the bottom chord apart | Make the truss deeper, because more depth means less force in the chords, or use a stronger chord |
+| Mechanism detected | A four-sided panel without a diagonal can fold flat | Triangulate it |
+| A soil anchor pulled out | The vertical force on the anchor was more than the soil could hold | Spread the load over more anchors, or reduce the uplift |
+| A cable went slack, then the deck collapsed | Cables can only pull, but this load path needed a member that pushes | Add a compression member, or reshape the bridge so the cable stays in tension |
+| The deck was overloaded between supports | The deck span between supports is too long for its material | Add supports under the deck, or a truss that carries it |
+| A vehicle fell through a gap | The deck isn't continuous, or a deck member broke | Check that the road is continuous from one anchor to the other |
+
+- **Fallback:** if no rule matches, a general card explains the failure type using the member's own numbers.
+- **Card layout:**
+  - **What happened** gives the facts.
+  - **Why** explains the concept in 2–4 sentences, including the key relationship, for example *buckling capacity ∝ 1/L²*.
+  - **How to think about fixing it** gives options and trade-offs, not a finished answer.
+  - **See it** opens Force Analysis on the failed member or joint, with its free body diagram showing.
+
+### 9.2 "Why this works" (paired with Show Solution)
+- **Written explanation:** each reference solution comes with a short piece of text in the level JSON that covers the main idea and the load path.
+- **Generated facts:** the static solver adds facts about the solution. These are the members with the most tension and the most compression, the highest utilisation and where it happens, and the support reactions. Those members are highlighted on the see-through overlay.
+- **Compare with my design:** shows the player's last failed design and the solution side by side in Force Analysis, under the same load case.
+
+### 9.3 Possible later upgrade [Future]
+An optional "Ask why" panel could send the failure data to an LLM for a tailored explanation. The rule engine stays the default because it works offline and always gives the same answer.
+
+## 10. Environmental loads [Future]
+- **`LoadModifier`** entries in the level JSON have the form `{ type, params, seed }`. Both solvers apply them, so they show up in Force Analysis as well as in Test mode. The hook for this exists from the MVP.
+- **Wind** pushes sideways on each member, in proportion to the member's exposed length and the wind speed. It has a steady part plus **seeded gusts**, so the wind is the same on every play. A wind sock and arrows show it on screen.
+- **Other loads** can use the same interface later:
+  - earthquakes, which shake the anchors from side to side;
+  - snow or ice, which adds weight along the deck;
+  - heat, which makes members expand;
+  - moving vehicles that brake or bounce;
+  - moving supports, such as a drawbridge or rising flood water.
+- **Difficulty tiers:** turning a load up or down gives the same terrain an easy, a windy and a stormy version.
+
+## 11. Growth and replayability
+Each feature lists the groundwork that goes into the MVP so it can be added later without rework.
+
+| Feature | What it gives the player | MVP groundwork |
+|---|---|---|
+| Levels as data | New levels need only JSON, no code | Versioned level schema with a validator and migrations |
+| Level editor [Future] | Build terrain, anchors and budgets in the game, then play-test them | Levels and designs share one model, so the editor reuses the builder |
+| Level packs [Future] | Themed groups of levels | A `pack` field, and level select groups levels by pack |
+| Optional challenges [Future] | Goals such as no steel, under 20 parts, peak stress ≤ 70%, no hints, or survive wind | A pluggable objective registry, and `SimResult` records the metrics these need |
+| Environmental variants [Future] | New difficulty tiers for existing levels | The `LoadModifier` hook |
+| Procedural levels and a daily challenge [Future] | Endless levels to play | All randomness is seeded, and the validation pipeline is reused (§12) |
+| Sandbox [Future] | Unlimited budget and every material | Budgets and material limits are level fields |
+| Design gallery [Future] | Several saved designs per level, compared by cost and stress | Storage holds named designs |
+| Sharing [Future] | Export and import designs or levels as JSON or a URL | All state is plain JSON |
+| Difficulty metadata | Sort and filter levels by difficulty | `difficulty` and `tags` fields |
+
+**Guardrails:**
+- Every level goes through the validation pipeline (§12) on every change.
+- Schema migrations keep old saves loading.
+- The simulation is deterministic, so replays, daily challenges and shared designs behave the same everywhere.
+
+## 12. Level validation: every level is solvable within its budget [MVP]
+**Principle:** proving that a level *cannot* be solved isn't practical, because the number of possible trusses is enormous. So each level has to **prove that it can be solved** with a design that works, and its **budget is based on that proof**, not on a guess.
+
+### Step 1: Quick feasibility checks
+These run in milliseconds and reject levels that are obviously impossible.
+- **Reach:** a graph is built of the grid points in the build area, with a link wherever two points are within the longest allowed member. A connected path of road members must exist from the start of the deck to the end. If the level has an optional pier, this is checked both with and without it.
+- **Supports:** the anchors must provide at least 3 independent reaction components, for example two pinned anchors, so a stable structure is possible.
+- **Cost lower bound:** the road deck is unavoidable, so the cheapest possible deck sets a minimum cost. If that is over the budget, the level is impossible.
+- **Strength upper bound (a heuristic):** a dense mesh of every possible member is built in the strongest allowed material, and the static solver checks it with the heaviest vehicle. If even that fails, the level is flagged as very likely unsolvable.
+
+### Step 2: A reference solution that passes with margin (required)
+- Every level has at least one reference design, either built by hand or found by the optimiser. It must pass the dynamic simulation without the game running on screen.
+- **Robustness margin:** the design must also pass with the vehicle 10% heavier and with its joints nudged slightly. This rules out levels that only a fragile, exact design can pass.
+
+### Step 3: Optimiser to calibrate the budget and stars
+The optimiser is an offline tool, run with `npm run optimize-level <id>`.
+- **Starting point:** either a dense mesh of all possible members or the reference design.
+- **Loop:**
+  1. Work out the worst-case forces as the vehicle crosses, using the static solver.
+  2. Remove members that carry very little, or switch them to a cheaper material.
+  3. Add bracing back wherever the structure becomes unstable.
+  4. Repeat.
+
+  This is the "fully stressed design" method from structural optimisation. A short seeded search (simulated annealing) then tries small joint moves and material swaps to save more.
+- **Checking:** each candidate must pass the dynamic simulation, including the robustness margin. The output is the **cheapest design that was verified**, and its cost.
+- **Setting the budget and stars:**
+  - The **budget** is the best cost × 1.3–1.5. It is looser on early levels and tighter on later ones, based on `difficulty`.
+  - The **★★★ threshold** is at most the best cost × 1.05, so three stars is always possible.
+  - The **★★ threshold** sits between ★★★ and the budget.
+- **Drift check:** if the best cost moves by more than 10% from the stored values, for example after a material is tuned, the CI check fails and the level must be recalibrated.
+
+### Step 4: Where the checks run
+- **CI and the test suite**, on every change. For every level:
+  - the schema is valid;
+  - the feasibility checks pass;
+  - the reference design passes with margin;
+  - the budget is at least the best known cost × 1.2;
+  - ★★★ is reachable;
+  - there is at least one hint and a "Why this works" text.
+- **Level editor [Future]:** a "Verify level" button runs Steps 1–3. A level can't be published until it passes.
+- **Procedural generator [Future]:** each generated level goes through Steps 1–3 within a time limit. Any seed without a verified solution is thrown away.
+
+**What this guarantees:** every level is solvable within its budget, ★★★ is reachable, and solutions don't depend on exact, fragile builds. **What it doesn't guarantee:** the optimiser may not find the cheapest possible design. If a player beats it, that becomes a new personal best.
+
+## 13. Scoring [MVP, extensible]
+- The **`Objective`** interface is `{ id, label, evaluate(result: SimResult, design: Design): { passed: boolean; value: number } }`. Each level lists its objectives and star thresholds.
+- **MVP objectives:**
+  - `VehicleCrossed`, which is required;
+  - `UnderBudget`, which is required;
+  - `CostTier`, which awards ★ for crossing, ★★ and ★★★ at the calibrated thresholds from §12.
+- **Planned objectives:** `MaxStressRatio`, `MaxPartCount`, `MaterialRestriction`, `PeakDeflection` and `NoHints`.
+- **`SimResult` records** each member's peak utilisation, the maximum deflection, which members broke, how long the crossing took, the number of hints used, the assisted flag and failure details. Future objectives can then use this data without engine changes.
+
+---
+
+## 14. Technical design
+
+### 14.1 Architecture
+```
+src/
+  core/        model.ts (Joint, Member, Design), materials.ts, vehicles.ts,
+               level schema + validator + migrations
+  physics/
+    static/    stiffness.ts: direct stiffness solver → member forces, reactions,
+               singularity (mechanism) check, buckling capacity
+    dynamic/   verlet.ts: position-based solver (Verlet + distance constraints,
+               substeps), breakage, cable slack, anchor pull-out, wheel–deck contact
+    loads/     LoadModifier registry (gravity, vehicles; later wind, quake, snow)
+  scoring/     objectives, registry, star evaluation, assisted/hint tracking
+  learning/    hints, solution overlay, diagnosis/ rules, explanation cards,
+               "why this works", compare view
+  validation/  feasibility checks, robustness runner, optimiser, budget calibration
+  render/      canvas renderer, camera/zoom, stress colours, FBD arrows, ghost overlay
+  ui/          DOM overlay: menus, toolbar, HUD, analysis panel, result screen
+  editor/      build tools, grid snap, mirror, command-pattern undo/redo
+  replay/      frame recorder + scrubber
+  storage/     localStorage progress + designs (versioned)
+  levels/      packs/<pack>/levelNN.json
+tools/         Node CLIs: optimize-level, validate-levels
+tests/         vitest unit tests + level validation suite
+```
+
+### 14.2 Key technical choices
+- **Custom physics instead of Box2D or Matter.js.** General-purpose rigid-body engines handle forces along members, breakage and tension-only cables poorly. A position-based solver with distance constraints is the standard approach in this kind of game.
+- **Two solvers sharing one model.**
+  - The **static solver** solves the stiffness equation K·u = f with a dense or banded matrix, which is fine for about 200 joints. It powers Force Analysis, diagnosis, validation and the optimiser.
+  - The **dynamic solver** powers Test mode.
+  - Both read from `materials.ts` and the `LoadModifier` registry.
+- **Determinism.** The simulation uses a fixed timestep (about 1/120 s with substeps) and seeded randomness. Replays, tests, validation, daily challenges and sharing all depend on this.
+- **Commands for edits.** Every edit is a command object, which gives undo/redo almost for free.
+- **No UI framework.** Plain DOM overlays sit on top of one canvas. Preact can be added later if the level editor needs it.
+- **Physics runs without the browser.** The physics, scoring and validation modules don't depend on the DOM, so they can run in Node for the tests and the CLI tools.
+
+---
+
+## 15. Verification and testing
+- **Static solver:** a 3-member truss and a Warren truss match hand calculations, the forces balance (ΣF ≈ 0) at every free joint, an unbraced square is flagged as a mechanism, and buckling capacity drops with the square of length (∝ 1/L²).
+- **Static and dynamic agree:** at rest under the bridge's own weight, member forces in the simulation are within about 10% of the static solver.
+- **Breakage:** a member just over its limit breaks, a cable under compression carries no force, and a soil anchor over its limit releases.
+- **Determinism:** the same design and seed give identical results on two runs.
+- **Objectives:** fixed `SimResult` inputs produce the expected stars, including the assisted flag and the hints-used count.
+- **Diagnosis rules:** each rule has a deliberately bad design that should trigger it, and the test checks that this design gets the matching explanation.
+- **Level validation** runs with `npm run validate-levels` and in CI. It runs every check from §12 Step 4.
+- **Validator self-tests:** levels that are known to be impossible are rejected, such as a span longer than members can reach, or a budget below the cost of the deck. The optimiser must match or beat the hand-built cost on levels 1–2.
+- **Manual play-test:** play levels 1–10 and check that:
+  - Force Analysis arrows balance at each joint;
+  - Hint, then Show Solution, show the overlay, "Why this works" and the assisted badge;
+  - a deliberate failure is replayed correctly, the banner names the right member, and Explain shows a sensible card with a working "See it" link.
+
+---
+
+## 16. Milestones
+1. **Requirements document.** This file.
+2. **Scaffold.** Vite, TypeScript, Vitest and ESLint, plus the canvas and a camera that can pan and zoom.
+3. **Model and builder.** Joints and members, grid snap, materials, the cost HUD, undo/redo and the mirror tool.
+4. **Static solver and Force Analysis.** The stiffness solver with buckling, tension and compression colouring, joint free body diagrams, reactions, the stability warning, the vehicle-position slider and the worst-case envelope.
+5. **Dynamic simulation.** Constraints, gravity, breakage, cables, anchors, stress colours, vehicles, and the `LoadModifier` hook.
+6. **Game loop.** Level loader and validator, win and lose detection, objectives and stars, the result screen and failure banner, and saving progress.
+7. **Replay.** The frame recorder, slow motion, and a scrubber that marks the first failure.
+8. **Hints and Show Solution.** Tiered hints, the overlay, loading into the editor, and assisted tracking.
+9. **Physics explanations.** The diagnosis rules, explanation cards with "See it" links, "Why this works", and the compare view.
+10. **Level validation pipeline.** The feasibility checks, the robustness runner, the optimiser CLI, calibration, and the CI checks.
+11. **Levels 1–10 and balancing.** For each level: author it, write its hints and explanation, run the optimiser to set the budget and stars, play-test it, and adjust.
+12. **Post-MVP, roughly in this order:** wind and other environmental loads, then challenge objectives, the level editor, sandbox mode, the procedural generator and daily challenge, and finally sharing.
