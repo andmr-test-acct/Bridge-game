@@ -14,7 +14,7 @@
     "build:test": "vite build --mode test",
     "preview": "vite preview",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsx tools/typecheck.ts",
     "test": "vitest run --project unit --project integration",
     "test:coverage": "vitest run --project unit --project integration --coverage",
     "test:acceptance": "tsx tools/run-acceptance.ts",

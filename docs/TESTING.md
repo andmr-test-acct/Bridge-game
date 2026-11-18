@@ -53,6 +53,10 @@ The acceptance criteria for every milestone are in [`docs/acceptance/`](acceptan
 
 Unit, integration and E2E tests always run, and any failure blocks CI.
 
+`npm run typecheck` (`tools/typecheck.ts`) uses the same gating. Acceptance tests are written before the code they test, so the type check leaves out the acceptance test folders of milestones that aren't `done` yet. Vitest still runs those tests. Everything else is always type-checked: the source code, unit and integration tests, test helpers, and the acceptance tests of `done` milestones.
+
+The test-hook contract (`tests/support/hook.ts`) grows by one part per milestone. The unit test that checks the hook against the contract at compile time covers only the parts already built, and is extended as each milestone is built.
+
 ## 4. Traceability
 
 - Every criterion ID (`AC-Mxx-nn`) and workflow ID (`WF-nn`) must appear in at least one test title. Criteria tagged `[Manual]` are the exception.

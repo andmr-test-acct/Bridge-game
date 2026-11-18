@@ -1,8 +1,30 @@
 # M3: Model and Builder, Acceptance Criteria
 
-**Status:** Draft, awaiting approval
+**Status:** Approved on 2026-11-18. Acceptance tests are written, and the build is in progress.
 **Goal:** the player can build a bridge design, with grid snap, materials, cost, undo and redo, and the mirror tool (§3, §6). There is no physics yet.
-**Fixture:** `levels/m3-builder.json`. It has two rock anchors 8 m apart at the same height, a build area of 10 × 6 m, the materials Road and Wood allowed, a budget of $1,000, and a centre line at x = 4 m.
+**Fixture:** `tests/fixtures/levels/m3-builder.json`. It has:
+- two rock anchors 8 m apart at the same height, at (0,−2) and (8,−2), so the point (0,0) used in AC-M3-01 is a free grid point;
+- a build area of 10 × 6 m (x from −1 to 9, y from −3 to 3);
+- the materials Road and Wood allowed;
+- a budget of $1,000;
+- a centre line at x = 4 m.
+
+**Conventions used by the tests:** these interaction details aren't fixed by the criteria themselves.
+- **Placing a member:** click the start point, then click the end point. That places one member and ends the placement; it doesn't chain into the next member.
+- **Tools:** there are two. **Build** is the default and places members. **Select** clicks a member or joint to select it, drags joints, and deletes with the Delete key. Right-drag, middle-drag and Space + drag still pan, as in M2.
+- **Changing a material:** clicking a material while a member is selected changes that member's material.
+- **Snapping:**
+  - the cursor snaps to an existing joint or anchor within 12 screen pixels;
+  - otherwise it snaps to the grid.
+- **Joint counts** cover player-made joints only. Anchors belong to the level, and members can connect to them by their ID.
+- **UI hooks for tests** (`data-testid`):
+  - tools: `tool-build`, `tool-select`;
+  - materials: `material-<id>`;
+  - toggles and buttons: `mirror-toggle`, `grid-size`, `undo`, `redo`;
+  - the HUD: `hud-cost`, `hud-budget`, `hud-members`, `hud-over-budget`;
+  - messages: `placement-tooltip`, `message`.
+
+  The test-hook additions are described in `tests/support/hook.ts`.
 
 ## Placing members
 - **AC-M3-01** `[Browser]` (§3). *Given* Wood is selected, *when* the user clicks grid point (0,0) and then (2,0), *then* the design has 1 member and 2 joints. The member is 2.00 m long, Wood, and both joints sit exactly on grid points.

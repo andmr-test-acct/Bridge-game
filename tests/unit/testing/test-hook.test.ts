@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { DEMO_SCENE } from '../../../src/core/scene';
 import { Camera } from '../../../src/render/camera';
 import { createTestHook } from '../../../src/testing/test-hook';
-import type { BridgeTestHook } from '../../support/hook';
+// Checks the parts of the contract that are built so far (M2). Switch to
+// BridgeTestHook once the M3 builder hook is implemented.
+import type { SceneCameraHook as BridgeTestHook } from '../../support/hook';
 
 function setup() {
   const camera = new Camera({ center: { x: 1, y: 2 }, zoom: 40, minZoom: 5, maxZoom: 400, viewport: { width: 640, height: 480 } });

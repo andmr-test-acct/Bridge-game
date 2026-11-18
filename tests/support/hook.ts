@@ -31,12 +31,70 @@ export interface CameraInfo {
   maxZoom: number;
 }
 
-export interface BridgeTestHook {
+// ---- M3 additions (docs/acceptance/M03-builder.md) ----
+
+export interface BoundsInfo {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
+
+export interface LevelInfo {
+  anchors: { id: string; x: number; y: number }[];
+  buildArea: BoundsInfo;
+  budget: number;
+  /** Material IDs the level allows, e.g. ["road", "wood"]. */
+  materials: string[];
+  mirrorAxisX: number;
+}
+
+export interface DesignInfo {
+  /** Player-made joints only; anchors are level data (see LevelInfo.anchors). */
+  joints: { id: string; x: number; y: number }[];
+  /** Members reference joint or anchor IDs. `length` is in metres. */
+  members: { id: string; a: string; b: string; material: string; length: number }[];
+}
+
+export interface EditorInfo {
+  tool: 'build' | 'select';
+  /** Currently selected build material. */
+  material: string;
+  mirror: boolean;
+  /** Grid size in metres: 1, 0.5 or 0.25. */
+  gridSize: number;
+  /** Non-null while a member is being placed (after the first click). */
+  placing: { from: Vec2 } | null;
+  /** The member preview while placing; `reason` explains why it is invalid. */
+  preview: { to: Vec2; valid: boolean; reason?: string } | null;
+  selection: { kind: 'member' | 'joint'; id: string } | null;
+  canUndo: boolean;
+  canRedo: boolean;
+}
+
+/** M2: scene and camera. */
+export interface SceneCameraHook {
   getScene(): SceneInfo;
   getCamera(): CameraInfo;
   worldToScreen(p: Vec2): Vec2;
   screenToWorld(p: Vec2): Vec2;
 }
+
+/** M3: level, design and editor state. */
+export interface BuilderHook {
+  /** Replace the current level (and clear the design). Accepts level JSON. */
+  loadLevel(level: unknown): void;
+  getLevel(): LevelInfo;
+  getDesign(): DesignInfo;
+  getEditor(): EditorInfo;
+  /** Current design cost in $ (rounded to whole dollars). */
+  getCost(): number;
+  /** Set the camera directly so tests can work in known pixel distances. */
+  setCamera(camera: { center?: Vec2; zoom?: number }): void;
+}
+
+/** The full hook as browser tests see it. Each milestone adds a part. */
+export type BridgeTestHook = SceneCameraHook & BuilderHook;
 
 declare global {
   interface Window {
