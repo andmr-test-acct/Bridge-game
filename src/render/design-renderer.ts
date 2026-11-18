@@ -1,0 +1,131 @@
+// Draws the build area, members, joints, anchors and builder feedback
+// (preview, selection, drag, hover, mirror axis). Call after drawScene, within
+// the same transform.
+import type { Vec2 } from '../core/geometry';
+import { MATERIALS } from '../core/materials';
+import type { Game } from '../game';
+import type { Camera } from './camera';
+
+export const DESIGN_COLOURS = {
+  buildArea: '#7f9cc4',
+  mirrorAxis: '#9b6bd1',
+  joint: '#ffffff',
+  jointEdge: '#2d3748',
+  anchor: '#2d3748',
+  selection: '#ffb300',
+  invalid: '#d32f2f',
+  hover: '#3b82f6',
+};
+
+const MEMBER_WIDTH_PX = 5;
+const ROAD_WIDTH_PX = 8;
+
+export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: Game): void {
+  const { editor, builder } = game;
+  const level = game.level;
+  const design = editor.design;
+  const pos = editor.positions();
+  if (builder.drag?.valid) pos.set(builder.drag.jointId, builder.drag.to);
+  const s = (p: Vec2) => camera.worldToScreen(p);
+
+  // Build area.
+  const ba = level.buildArea;
+  const tl = s({ x: ba.minX, y: ba.maxY });
+  const br = s({ x: ba.maxX, y: ba.minY });
+  ctx.save();
+  ctx.setLineDash([6, 6]);
+  ctx.strokeStyle = DESIGN_COLOURS.buildArea;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+
+  // Mirror axis.
+  if (editor.mirror) {
+    const top = s({ x: editor.mirrorAxisX, y: ba.maxY });
+    const bottom = s({ x: editor.mirrorAxisX, y: ba.minY });
+    ctx.strokeStyle = DESIGN_COLOURS.mirrorAxis;
+    ctx.beginPath();
+    ctx.moveTo(top.x, top.y);
+    ctx.lineTo(bottom.x, bottom.y);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  ctx.lineCap = 'round';
+
+  // Members (selection highlight underneath).
+  for (const m of design.members) {
+    const a = s(pos.get(m.a)!);
+    const b = s(pos.get(m.b)!);
+    const width = MATERIALS[m.material].deck ? ROAD_WIDTH_PX : MEMBER_WIDTH_PX;
+    if (builder.selection?.kind === 'member' && builder.selection.id === m.id) {
+      line(ctx, a, b, DESIGN_COLOURS.selection, width + 6);
+    }
+    line(ctx, a, b, MATERIALS[m.material].colour, width);
+  }
+
+  // Placement preview.
+  if (builder.placing && builder.preview) {
+    const a = s(builder.placing.from);
+    const b = s(builder.preview.to);
+    ctx.save();
+    if (builder.preview.valid) {
+      ctx.globalAlpha = 0.55;
+      line(ctx, a, b, MATERIALS[builder.material].colour, MATERIALS[builder.material].deck ? ROAD_WIDTH_PX : MEMBER_WIDTH_PX);
+    } else {
+      ctx.setLineDash([8, 6]);
+      line(ctx, a, b, DESIGN_COLOURS.invalid, 3);
+    }
+    ctx.restore();
+  }
+
+  // Invalid drag target.
+  if (builder.drag && !builder.drag.valid) {
+    const p = s(builder.drag.to);
+    circle(ctx, p, 7, null, DESIGN_COLOURS.invalid, 2);
+  }
+
+  // Anchors.
+  for (const a of level.anchors) {
+    const p = s(a);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y - 2);
+    ctx.lineTo(p.x - 9, p.y + 12);
+    ctx.lineTo(p.x + 9, p.y + 12);
+    ctx.closePath();
+    ctx.fillStyle = DESIGN_COLOURS.anchor;
+    ctx.fill();
+    if (builder.selection?.kind === 'joint' && builder.selection.id === a.id) circle(ctx, p, 9, null, DESIGN_COLOURS.selection, 3);
+  }
+
+  // Joints.
+  for (const j of design.joints) {
+    const p = s(pos.get(j.id)!);
+    if (builder.selection?.kind === 'joint' && builder.selection.id === j.id) circle(ctx, p, 9, null, DESIGN_COLOURS.selection, 3);
+    circle(ctx, p, 4.5, DESIGN_COLOURS.joint, DESIGN_COLOURS.jointEdge, 1.5);
+  }
+
+  // Placement start and snapped cursor (Build tool).
+  if (builder.placing) circle(ctx, s(builder.placing.from), 6, null, DESIGN_COLOURS.hover, 2);
+  if (builder.tool === 'build' && builder.hover) circle(ctx, s(builder.hover), 4, null, DESIGN_COLOURS.hover, 1.5);
+}
+
+function line(ctx: CanvasRenderingContext2D, a: Vec2, b: Vec2, colour: string, width: number): void {
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(a.x, a.y);
+  ctx.lineTo(b.x, b.y);
+  ctx.stroke();
+}
+
+function circle(ctx: CanvasRenderingContext2D, p: Vec2, r: number, fill: string | null, stroke: string, width: number): void {
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}

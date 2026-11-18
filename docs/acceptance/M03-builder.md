@@ -1,6 +1,6 @@
 # M3: Model and Builder, Acceptance Criteria
 
-**Status:** Approved on 2026-11-18. Acceptance tests are written, and the build is in progress.
+**Status:** Approved on 2026-11-18. Built, and every automated criterion passes, as does WF-01. Awaiting the manual sign-off below.
 **Goal:** the player can build a bridge design, with grid snap, materials, cost, undo and redo, and the mirror tool (§3, §6). There is no physics yet.
 **Fixture:** `tests/fixtures/levels/m3-builder.json`. It has:
 - two rock anchors 8 m apart at the same height, at (0,−2) and (8,−2), so the point (0,0) used in AC-M3-01 is a free grid point;

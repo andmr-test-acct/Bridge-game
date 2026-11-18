@@ -1,28 +1,48 @@
-// Wires the scene, camera, input and renderer together and runs the frame loop.
-import { DEMO_SCENE, sceneBounds, type Scene } from './core/scene';
+// Wires the game (level, editor, builder), camera, input, renderers and
+// toolbar together and runs the frame loop.
+import type { LevelSpec } from './core/level';
+import type { Scene } from './core/scene';
+import { Game } from './game';
 import { Camera } from './render/camera';
 import { backingSize } from './render/canvas-size';
+import { drawDesign } from './render/design-renderer';
 import { drawScene } from './render/renderer';
+import { BuilderInput } from './ui/builder-input';
 import { CameraInput } from './ui/input';
+import { mountToolbar, type Toolbar } from './ui/toolbar';
 
 export interface App {
-  scene: Scene;
+  game: Game;
+  readonly scene: Scene;
   camera: Camera;
+  /** Redraw on the next frame (e.g. after moving the camera programmatically). */
+  requestRender(): void;
   dispose(): void;
 }
 
-/** Default view: the whole gap plus some of each bank. */
-const VIEW_MARGIN_M = { x: 4, y: 2 };
+export interface AppOptions {
+  /** Container for the toolbar and HUD; omitted in tests that only need the canvas. */
+  ui?: HTMLElement | null;
+  level?: LevelSpec;
+}
 
-export function startApp(canvas: HTMLCanvasElement): App {
+/** Margin around the build area in the initial view (metres). */
+const VIEW_MARGIN_M = 1;
+
+export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D is not supported in this browser.');
 
-  const scene = DEMO_SCENE;
+  const game = new Game(opts.level);
   const camera = new Camera({ minZoom: 5, maxZoom: 400 });
   let dirty = true;
-  let fitted = false;
+  let needsFit = true;
   let frame = 0;
+
+  const fit = () => {
+    const b = game.level.buildArea;
+    camera.fitBounds({ minX: b.minX - VIEW_MARGIN_M, maxX: b.maxX + VIEW_MARGIN_M, minY: b.minY - VIEW_MARGIN_M, maxY: b.maxY + VIEW_MARGIN_M });
+  };
 
   /** Match the canvas backing store to its CSS size × devicePixelRatio. */
   const syncSize = (): boolean => {
@@ -35,23 +55,38 @@ export function startApp(canvas: HTMLCanvasElement): App {
       canvas.height = size.height;
     }
     const vp = camera.viewport;
-    if (changed || vp.width !== rect.width || vp.height !== rect.height) {
-      camera.setViewport(rect.width, rect.height);
-      if (!fitted && rect.width > 0 && rect.height > 0) {
-        fitView(camera, scene);
-        fitted = true;
-      }
+    const resized = changed || vp.width !== rect.width || vp.height !== rect.height;
+    if (resized) camera.setViewport(rect.width, rect.height);
+    if (needsFit && rect.width > 0 && rect.height > 0) {
+      fit();
+      needsFit = false;
       return true;
     }
-    return false;
+    return resized;
   };
 
-  const input = new CameraInput(canvas, window, camera, () => (dirty = true));
+  const cameraInput = new CameraInput(canvas, window, camera, () => (dirty = true));
+  const builderInput = new BuilderInput(canvas, window, game, camera);
+  const toolbar: Toolbar | null = opts.ui ? mountToolbar(opts.ui, game, camera) : null;
+  const offGame = game.subscribe((kind) => {
+    if (kind === 'level') {
+      needsFit = true;
+      syncSize();
+    }
+    dirty = true;
+  });
+
+  const render = () => {
+    const dpr = window.devicePixelRatio || 1;
+    drawScene(ctx, camera, game.scene, dpr);
+    drawDesign(ctx, camera, game);
+    toolbar?.update();
+  };
 
   const loop = () => {
     if (syncSize()) dirty = true;
     if (dirty) {
-      drawScene(ctx, camera, scene, window.devicePixelRatio || 1);
+      render();
       dirty = false;
     }
     frame = requestAnimationFrame(loop);
@@ -60,25 +95,20 @@ export function startApp(canvas: HTMLCanvasElement): App {
   loop();
 
   return {
-    scene,
+    game,
+    get scene() {
+      return game.scene;
+    },
     camera,
+    requestRender() {
+      dirty = true;
+    },
     dispose() {
       cancelAnimationFrame(frame);
-      input.dispose();
+      cameraInput.dispose();
+      builderInput.dispose();
+      offGame();
+      toolbar?.dispose();
     },
   };
-}
-
-/** Frame the gap between the first two banks (plus a margin) rather than the whole terrain. */
-function fitView(camera: Camera, scene: Scene): void {
-  const b = sceneBounds(scene);
-  const [left, right] = scene.banks;
-  const leftEdge = left && right ? Math.max(...left.polygon.map((v) => v.x)) : b.minX;
-  const rightEdge = left && right ? Math.min(...right.polygon.map((v) => v.x)) : b.maxX;
-  camera.fitBounds({
-    minX: leftEdge - VIEW_MARGIN_M.x,
-    maxX: rightEdge + VIEW_MARGIN_M.x,
-    minY: b.minY,
-    maxY: b.maxY + VIEW_MARGIN_M.y,
-  });
 }

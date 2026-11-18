@@ -68,6 +68,18 @@ describe('Camera panning', () => {
   });
 });
 
+describe('Camera setView', () => {
+  it('sets centre and/or zoom, clamping zoom', () => {
+    const c = cam();
+    c.setView({ center: { x: 3, y: 4 } });
+    expect(c.center).toEqual({ x: 3, y: 4 });
+    expect(c.zoom).toBe(50);
+    c.setView({ zoom: 1000 });
+    expect(c.zoom).toBe(400);
+    expect(c.center).toEqual({ x: 3, y: 4 });
+  });
+});
+
 describe('Camera fitting and bounds', () => {
   it('fits bounds inside the viewport with a margin', () => {
     const c = cam();

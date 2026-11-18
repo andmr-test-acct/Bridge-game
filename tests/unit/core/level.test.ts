@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_LEVEL, LevelError, mirrorAxisOf, parseLevelSpec, sceneOf } from '../../../src/core/level';
+
+describe('parseLevelSpec', () => {
+  it('accepts the default level and returns a copy', () => {
+    const parsed = parseLevelSpec(DEFAULT_LEVEL);
+    expect(parsed).toEqual(DEFAULT_LEVEL);
+    expect(parsed).not.toBe(DEFAULT_LEVEL);
+    parsed.anchors[0].x = 99;
+    expect(DEFAULT_LEVEL.anchors[0].x).toBe(0);
+  });
+
+  it('fills in defaults for name and anchor type', () => {
+    const { name: _name, ...rest } = DEFAULT_LEVEL;
+    const parsed = parseLevelSpec({ ...rest, anchors: [{ id: 'A1', x: 0, y: 0 }] });
+    expect(parsed.name).toBe('sandbox');
+    expect(parsed.anchors[0].type).toBe('rock');
+  });
+
+  it.each([
+    ['schemaVersion', { schemaVersion: 2 }, /schemaVersion/],
+    ['gridSpacing', { gridSpacing: 0 }, /gridSpacing/],
+    ['buildArea', { buildArea: { minX: 1, minY: 0, maxX: 0, maxY: 1 } }, /buildArea/],
+    ['materials', { materials: ['gold'] }, /materials/],
+    ['budget', { budget: -1 }, /budget/],
+    ['anchors', { anchors: [{ x: 0, y: 0 }] }, /anchors/],
+    ['banks', { terrain: { banks: [{ polygon: [{ x: 0 }] }] } }, /banks/],
+  ])('rejects a bad %s', (_name, patch, msg) => {
+    expect(() => parseLevelSpec({ ...DEFAULT_LEVEL, ...patch })).toThrow(LevelError);
+    expect(() => parseLevelSpec({ ...DEFAULT_LEVEL, ...patch })).toThrow(msg);
+  });
+
+  it('rejects non-objects', () => {
+    expect(() => parseLevelSpec(null)).toThrow(/not an object/);
+  });
+});
+
+describe('mirrorAxisOf / sceneOf', () => {
+  it('uses the explicit axis when given, else the anchors midpoint', () => {
+    expect(mirrorAxisOf(DEFAULT_LEVEL)).toBe(6);
+    const { mirrorAxisX: _m, ...noAxis } = DEFAULT_LEVEL;
+    expect(mirrorAxisOf({ ...noAxis, anchors: [{ id: 'A', x: 2, y: 0, type: 'rock' }, { id: 'B', x: 10, y: 0, type: 'rock' }] })).toBe(6);
+    expect(mirrorAxisOf({ ...noAxis, anchors: [] })).toBe(6); // build area -1..13
+  });
+
+  it('exposes terrain as a scene', () => {
+    expect(sceneOf(DEFAULT_LEVEL)).toEqual({ banks: DEFAULT_LEVEL.terrain.banks, gridSpacing: 1 });
+  });
+});

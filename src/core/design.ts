@@ -1,0 +1,101 @@
+// Bridge design: player-made joints and the members between joints/anchors.
+import type { Vec2 } from './geometry';
+import { isMaterialId, MATERIALS, type MaterialId, type MaterialTable } from './materials';
+
+export const DESIGN_SCHEMA_VERSION = 1;
+
+export interface Joint extends Vec2 {
+  id: string;
+}
+
+export interface Member {
+  id: string;
+  /** Joint or anchor ID. */
+  a: string;
+  b: string;
+  material: MaterialId;
+}
+
+export interface Design {
+  schemaVersion: 1;
+  /** Player-made joints only; anchors come from the level. */
+  joints: Joint[];
+  members: Member[];
+}
+
+export class DesignError extends Error {}
+
+export const emptyDesign = (): Design => ({ schemaVersion: 1, joints: [], members: [] });
+
+/** Positions of every joint and anchor, by ID. */
+export function positionsOf(design: Design, anchors: readonly (Vec2 & { id: string })[]): Map<string, Vec2> {
+  const map = new Map<string, Vec2>();
+  for (const a of anchors) map.set(a.id, { x: a.x, y: a.y });
+  for (const j of design.joints) map.set(j.id, { x: j.x, y: j.y });
+  return map;
+}
+
+export function memberLength(m: Member, positions: Map<string, Vec2>): number {
+  const a = positions.get(m.a);
+  const b = positions.get(m.b);
+  if (!a || !b) throw new DesignError(`Member ${m.id} references an unknown joint`);
+  return Math.hypot(b.x - a.x, b.y - a.y);
+}
+
+/** Total cost in whole dollars: Σ length × cost per metre, rounded to the nearest $1. */
+export function designCost(
+  design: Design,
+  anchors: readonly (Vec2 & { id: string })[],
+  materials: MaterialTable = MATERIALS,
+): number {
+  const pos = positionsOf(design, anchors);
+  let total = 0;
+  for (const m of design.members) total += memberLength(m, pos) * materials[m.material].costPerMetre;
+  // Remove floating-point noise before rounding so e.g. 4.4999999999 counts as 4.5.
+  return Math.round(Math.round(total * 1e6) / 1e6);
+}
+
+export function serializeDesign(design: Design): string {
+  return JSON.stringify(design, null, 2);
+}
+
+/** Parse and validate design JSON. Throws DesignError naming the problem. */
+export function parseDesign(json: string, opts: { anchorIds: readonly string[] }): Design {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(json);
+  } catch (e) {
+    throw new DesignError(`Design is not valid JSON: ${(e as Error).message}`);
+  }
+  const d = raw as Partial<Design> | null;
+  if (!d || typeof d !== 'object') throw new DesignError('Design must be a JSON object');
+  if (d.schemaVersion !== DESIGN_SCHEMA_VERSION) {
+    throw new DesignError(`Unsupported design schemaVersion ${String(d.schemaVersion)} (expected ${DESIGN_SCHEMA_VERSION})`);
+  }
+  if (!Array.isArray(d.joints) || !Array.isArray(d.members)) throw new DesignError('Design must have joints and members arrays');
+
+  const ids = new Set<string>(opts.anchorIds);
+  const joints: Joint[] = [];
+  for (const j of d.joints) {
+    if (!j || typeof j.id !== 'string' || !Number.isFinite(j.x) || !Number.isFinite(j.y)) {
+      throw new DesignError(`Joint ${JSON.stringify(j)} must have an id and finite x, y`);
+    }
+    if (ids.has(j.id)) throw new DesignError(`Duplicate joint ID "${j.id}"`);
+    ids.add(j.id);
+    joints.push({ id: j.id, x: j.x, y: j.y });
+  }
+  const memberIds = new Set<string>();
+  const members: Member[] = [];
+  for (const m of d.members) {
+    if (!m || typeof m.id !== 'string') throw new DesignError(`Member ${JSON.stringify(m)} must have an id`);
+    if (memberIds.has(m.id)) throw new DesignError(`Duplicate member ID "${m.id}"`);
+    memberIds.add(m.id);
+    for (const end of [m.a, m.b]) {
+      if (!ids.has(end)) throw new DesignError(`Member ${m.id} references unknown joint "${String(end)}"`);
+    }
+    if (m.a === m.b) throw new DesignError(`Member ${m.id} connects joint "${m.a}" to itself`);
+    if (!isMaterialId(m.material)) throw new DesignError(`Member ${m.id} has unknown material "${String(m.material)}"`);
+    members.push({ id: m.id, a: m.a, b: m.b, material: m.material });
+  }
+  return { schemaVersion: 1, joints, members };
+}

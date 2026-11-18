@@ -2,7 +2,7 @@
 
 A 2D bridge-building puzzle game that runs in the browser. You build bridges across rock cliffs, soft soil, rivers and canyons using wood, steel and cables. A test vehicle then drives across under real structural physics. The game also explains *why* a bridge stands or fails.
 
-**Status:** Milestone 2 is done. The project skeleton is in place, with a scene you can pan and zoom. Building bridges arrives in milestone 3. See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full plan.
+**Status:** Milestone 3 is built: you can design bridges in a sandbox level. Testing them under load arrives with the physics in milestones 4 and 5. See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full plan.
 
 ## Playing
 
@@ -14,7 +14,12 @@ A 2D bridge-building puzzle game that runs in the browser. You build bridges acr
 
 **Controls:**
 - **Pan:** drag with the right or middle mouse button, or hold **Space** and drag with the left button.
-- **Zoom:** use the mouse wheel. The view zooms around the cursor.
+- **Zoom:** use the mouse wheel or pinch. The view zooms around the cursor.
+- **Build tool (B):** click a start point, then an end point, to place a member. Points snap to the grid or to a nearby joint. **Esc** cancels.
+- **Select tool (V):** click a member or joint to select it, drag joints to move them, and press **Delete** to remove the selection. With a member selected, clicking a material changes it.
+- **Mirror (M):** each member you place is also placed reflected across the centre line.
+- **Grid (G):** cycles the grid size through 1 m, 0.5 m and 0.25 m.
+- **Undo:** Ctrl/⌘+Z. **Redo:** Ctrl+Y or Ctrl/⌘+Shift+Z.
 
 ## Development
 

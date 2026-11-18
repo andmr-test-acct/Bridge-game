@@ -61,6 +61,12 @@ export class Camera {
     };
   }
 
+  /** Set the centre and/or zoom directly (zoom is clamped). */
+  setView(view: { center?: Vec2; zoom?: number }): void {
+    if (view.center) this.center = { ...view.center };
+    if (view.zoom !== undefined) this.zoom = this.clamp(view.zoom);
+  }
+
   /** Move the camera so that `world` is drawn at `screen` (used for anchored panning). */
   keepWorldPointAt(world: Vec2, screen: Vec2): void {
     const now = this.screenToWorld(screen);
