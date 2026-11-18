@@ -17,7 +17,7 @@ Bridge Builder is a 2D side-view bridge-building puzzle game that runs in the br
 
 ### Non-goals (MVP)
 - 3D, multiplayer, accounts or online backends.
-- Mobile or touch support. This is desktop-first, with mouse and keyboard.
+- Phone-sized screens. Desktop (mouse, keyboard and trackpad) comes first. Tablets such as an iPad are supported from milestone M12, which is built after M5.
 - Art assets or sound. The look is flat vector, and colour shows the physics state.
 
 ---
@@ -206,7 +206,8 @@ Each feature lists the groundwork that goes into the MVP so it can be added late
 | Design gallery [Future] | Several saved designs per level, compared by cost and stress | Storage holds named designs |
 | Sharing [Future] | Export and import designs or levels as JSON or a URL | All state is plain JSON |
 | Difficulty metadata | Sort and filter levels by difficulty | `difficulty` and `tags` fields |
-| Trackpad-first controls [Future] | Two-finger scroll pans in any direction. Pinch or Ctrl/⌘ + scroll zooms. Arrow keys pan and `+`/`−` zoom. A mouse wheel pans vertically. This changes AC-M2-07 and AC-M2-08, so it needs criteria approval first | All camera controls live in `src/ui/input.ts`, kept separate from the build tools, so only that file and its tests change |
+| Touch, tablet and trackpad controls (**M12**, built after M5) | Drag to place, with snapping visible before you release. Finger-sized snap areas. Connecting to the middle of a member. Two-finger pan and pinch zoom. Trackpad scroll pans. Arrow and `+`/`−` keys. A Cancel button. A layout that suits an iPad. Criteria are in [acceptance/M12-touch.md](acceptance/M12-touch.md) | All camera and builder input lives in `src/ui/` and is separate from the core editor, so the work stays in the input layer |
+| Mirror tool rework [Open] | You don't like how the M3 mirror tool works (feedback on 2026-11-18). What should change is still to be discussed, and it is deliberately set aside for now | The mirror logic is contained in `Editor.addMember` and covered by AC-M3-20 and AC-M3-21 |
 
 **Guardrails:**
 - Every level goes through the validation pipeline (§12) on every change.
@@ -347,6 +348,8 @@ Development is test-driven. Each milestone has **acceptance criteria**, written 
 ---
 
 ## 16. Milestones
+Milestone numbers are IDs. This list is in build order, and M12 is built straight after M5.
+
 1. **Requirements document.** This file.
 2. **Scaffold.**
    - Vite, TypeScript, Vitest and ESLint, plus the canvas and a camera that can pan and zoom, showing a grid and terrain.
@@ -356,10 +359,11 @@ Development is test-driven. Each milestone has **acceptance criteria**, written 
 3. **Model and builder.** Joints and members, grid snap, materials, the cost HUD, undo/redo and the mirror tool.
 4. **Static solver and Force Analysis.** The stiffness solver with buckling, tension and compression colouring, joint free body diagrams, reactions, the stability warning, the vehicle-position slider and the worst-case envelope.
 5. **Dynamic simulation.** Constraints, gravity, breakage, cables, anchors, stress colours, vehicles, and the `LoadModifier` hook.
+- **M12 (built after M5): Touch and tablet controls.** Drag to place with live snapping, finger-sized snap areas, connecting to a member's span, two-finger pan and pinch zoom, trackpad and keyboard camera controls, a Cancel button, and an iPad layout. See [acceptance/M12-touch.md](acceptance/M12-touch.md).
 6. **Game loop.** Level loader and validator, win and lose detection, objectives and stars, the result screen and failure banner, and saving progress.
 7. **Replay.** The frame recorder, slow motion, and a scrubber that marks the first failure.
 8. **Hints and Show Solution.** Tiered hints, the overlay, loading into the editor, and assisted tracking.
 9. **Physics explanations.** The diagnosis rules, explanation cards with "See it" links, "Why this works", and the compare view.
 10. **Level validation pipeline.** The feasibility checks, the robustness runner, the optimiser CLI, calibration, and the CI checks.
 11. **Levels 1–10 and balancing.** For each level: author it, write its hints and explanation, run the optimiser to set the budget and stars, play-test it, and adjust.
-12. **Post-MVP, roughly in this order:** wind and other environmental loads, then challenge objectives, the level editor, sandbox mode, the procedural generator and daily challenge, and finally sharing. Trackpad-first controls (§11) are small and can be done at any point once you ask for them.
+- **Post-MVP (milestones M13 onwards), roughly in this order:** wind and other environmental loads, then challenge objectives, the level editor, sandbox mode, the procedural generator and daily challenge, and finally sharing. The mirror tool rework (§11) is scheduled once you've agreed what should change.

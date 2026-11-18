@@ -49,12 +49,13 @@ describe('AC-M2-12: acceptance runner gates by milestone status', () => {
     expect(r.output).not.toContain('gate-fixture-m91-should-fail');
   });
 
-  it('AC-M2-12: tests/milestones.json lists M2–M11 with valid statuses', () => {
+  it('AC-M2-12: tests/milestones.json lists at least M2–M11, all with valid IDs and statuses', () => {
     const file = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/milestones.json'), 'utf8')) as {
       milestones: Record<string, string>;
     };
-    const expected = ['M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11'];
-    expect(Object.keys(file.milestones)).toEqual(expected);
+    const ids = Object.keys(file.milestones);
+    for (const id of ['M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11']) expect(ids).toContain(id);
+    for (const id of ids) expect(id).toMatch(/^M\d+$/);
     for (const status of Object.values(file.milestones)) {
       expect(['planned', 'in-progress', 'done']).toContain(status);
     }

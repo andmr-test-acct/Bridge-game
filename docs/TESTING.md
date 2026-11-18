@@ -79,6 +79,7 @@ These are the player journeys that E2E tests cover. Each one starts in the miles
 | **WF-08** | **Getting help.** Reveal hints 1 to 3. Open Show Solution as a see-through overlay and read "Why this works". Load the solution into the editor and pass, which shows the assisted badge. Later, pass with a design you built yourself and the badge clears | M8 | M9 |
 | **WF-09** | **Pier trade-off.** On a river level, pass both with a pier and without one, and check that the cost and stars reflect each choice | M6 | M11 |
 | **WF-10** | **Offline single file.** Open `bridge-game.html` from `file://` with the network turned off, play level 1 to a win, then reload and check that progress was kept | M6 | — |
+| **WF-12** | **Build on a tablet** (iPad emulation). Pan and zoom with two fingers, drag-place a truss including joining onto a member's span, delete with the toolbar button, then undo and redo. The design and cost display stay consistent | M12 | — |
 | **WF-11** | **Full campaign.** Starting from a fresh profile, pass levels 1 to 10 in order by loading each reference solution through the UI. Every level unlocks in turn and no errors occur | M11 | — |
 
 ## 6. Conventions

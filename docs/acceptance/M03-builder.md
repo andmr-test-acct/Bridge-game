@@ -1,6 +1,6 @@
 # M3: Model and Builder, Acceptance Criteria
 
-**Status:** Approved on 2026-11-18. Built, and every automated criterion passes, as does WF-01. Awaiting the manual sign-off below.
+**Status:** **Done**, signed off on 2026-11-18, with the mirror tool accepted for now (see the sign-off below).
 **Goal:** the player can build a bridge design, with grid snap, materials, cost, undo and redo, and the mirror tool (§3, §6). There is no physics yet.
 **Fixture:** `tests/fixtures/levels/m3-builder.json`. It has:
 - two rock anchors 8 m apart at the same height, at (0,−2) and (8,−2), so the point (0,0) used in AC-M3-01 is a free grid point;
@@ -89,6 +89,8 @@
 - **E2E:** **WF-01** (editing session).
 
 ## Manual sign-off
-- [ ] Placing, dragging and deleting feel responsive and predictable.
-- [ ] Invalid placements are obvious before you click.
-- [ ] The mirror tool works the way you expect.
+- [x] Placing, dragging and deleting feel responsive and predictable. Play-testing found that deleting needed the keyboard, so a toolbar Delete button was added (AC-M3-24).
+- [x] Invalid placements are obvious before you click. Accepted as part of the M3 sign-off.
+- [ ] The mirror tool works the way you expect. **Not accepted:** you don't like how it works, but asked to set it aside for now. It's recorded as an open item in REQUIREMENTS §11, with details to be agreed.
+
+**Tablet play-testing:** this found that building on an iPad is awkward. Snapping isn't visible before you tap, you can't connect to the middle of a member, and there's no touch panning. These are covered by the new milestone M12, "Touch and tablet controls", which is built after M5.
