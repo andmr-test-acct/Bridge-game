@@ -7,7 +7,7 @@ There is one file per milestone. Each criterion traces back to a section of [REQ
 | Milestone | File | Status |
 |---|---|---|
 | M1 Requirements | [REQUIREMENTS.md](../REQUIREMENTS.md) | Done |
-| M2 Scaffold | [M02-scaffold.md](M02-scaffold.md) | Approved; built, all automated tests pass, awaiting your manual sign-off |
+| M2 Scaffold | [M02-scaffold.md](M02-scaffold.md) | **Done** (AC-M2-16 is checked after the merge to `main`) |
 | M3 Model and builder | [M03-builder.md](M03-builder.md) | Draft |
 | M4 Static solver and Force Analysis | [M04-force-analysis.md](M04-force-analysis.md) | Draft |
 | M5 Dynamic simulation | [M05-simulation.md](M05-simulation.md) | Draft |

@@ -206,6 +206,7 @@ Each feature lists the groundwork that goes into the MVP so it can be added late
 | Design gallery [Future] | Several saved designs per level, compared by cost and stress | Storage holds named designs |
 | Sharing [Future] | Export and import designs or levels as JSON or a URL | All state is plain JSON |
 | Difficulty metadata | Sort and filter levels by difficulty | `difficulty` and `tags` fields |
+| Trackpad-first controls [Future] | Two-finger scroll pans in any direction. Pinch or Ctrl/⌘ + scroll zooms. Arrow keys pan and `+`/`−` zoom. A mouse wheel pans vertically. This changes AC-M2-07 and AC-M2-08, so it needs criteria approval first | All camera controls live in `src/ui/input.ts`, kept separate from the build tools, so only that file and its tests change |
 
 **Guardrails:**
 - Every level goes through the validation pipeline (§12) on every change.
@@ -361,4 +362,4 @@ Development is test-driven. Each milestone has **acceptance criteria**, written 
 9. **Physics explanations.** The diagnosis rules, explanation cards with "See it" links, "Why this works", and the compare view.
 10. **Level validation pipeline.** The feasibility checks, the robustness runner, the optimiser CLI, calibration, and the CI checks.
 11. **Levels 1–10 and balancing.** For each level: author it, write its hints and explanation, run the optimiser to set the budget and stars, play-test it, and adjust.
-12. **Post-MVP, roughly in this order:** wind and other environmental loads, then challenge objectives, the level editor, sandbox mode, the procedural generator and daily challenge, and finally sharing.
+12. **Post-MVP, roughly in this order:** wind and other environmental loads, then challenge objectives, the level editor, sandbox mode, the procedural generator and daily challenge, and finally sharing. Trackpad-first controls (§11) are small and can be done at any point once you ask for them.
