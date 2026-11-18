@@ -46,11 +46,13 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   mirror.title = 'Mirror tool (M): also place the reflected member';
   const grid = button('grid-size', '', () => b().cycleGrid());
   grid.title = 'Grid size (G)';
+  const del = button('delete', 'Delete', () => b().deleteSelection());
+  del.title = 'Delete the selected member or joint (Delete / Backspace)';
   const undo = button('undo', 'Undo', () => b().undo());
   undo.title = 'Undo (Ctrl+Z)';
   const redo = button('redo', 'Redo', () => b().redo());
   redo.title = 'Redo (Ctrl+Y or Ctrl+Shift+Z)';
-  bar.append(toolBuild, toolSelect, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo);
+  bar.append(toolBuild, toolSelect, del, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo);
 
   const hud = el('div', { class: 'hud', 'aria-live': 'polite' });
   const cost = el('span', { 'data-testid': 'hud-cost', class: 'hud-cost' });
@@ -80,6 +82,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     });
     mirror.setAttribute('aria-pressed', String(game.editor.mirror));
     grid.textContent = `Grid ${builder.gridSize} m`;
+    del.disabled = !builder.canDeleteSelection;
     undo.disabled = !game.editor.canUndo;
     redo.disabled = !game.editor.canRedo;
 

@@ -16,7 +16,7 @@ A 2D bridge-building puzzle game that runs in the browser. You build bridges acr
 - **Pan:** drag with the right or middle mouse button, or hold **Space** and drag with the left button.
 - **Zoom:** use the mouse wheel or pinch. The view zooms around the cursor.
 - **Build tool (B):** click a start point, then an end point, to place a member. Points snap to the grid or to a nearby joint. **Esc** cancels.
-- **Select tool (V):** click a member or joint to select it, drag joints to move them, and press **Delete** to remove the selection. With a member selected, clicking a material changes it.
+- **Select tool (V):** click a member or joint to select it, and drag joints to move them. To remove the selection, use the toolbar's **Delete** button or press **Delete**/**Backspace** (the "delete" key on a Mac). With a member selected, clicking a material changes it.
 - **Mirror (M):** each member you place is also placed reflected across the centre line.
 - **Grid (G):** cycles the grid size through 1 m, 0.5 m and 0.25 m.
 - **Undo:** Ctrl/⌘+Z. **Redo:** Ctrl+Y or Ctrl/⌘+Shift+Z.

@@ -122,6 +122,12 @@ export class Builder {
     this.editor.redo();
   }
 
+  /** True when the selection is a member or a joint other than an anchor. */
+  get canDeleteSelection(): boolean {
+    const s = this.selection;
+    return !!s && (s.kind === 'member' || !this.editor.isAnchor(s.id));
+  }
+
   deleteSelection(): void {
     const s = this.selection;
     if (!s) return;

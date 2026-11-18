@@ -70,6 +70,32 @@ test('AC-M3-15: a drop outside the build area puts the joint back', async ({ pag
   expect(await design(page)).toEqual(before);
 });
 
+test('AC-M3-24: the toolbar Delete button deletes the selection and is enabled only when something deletable is selected', async ({ page }) => {
+  const del = byTestId(page, 'delete');
+  await expect(del).toBeVisible();
+  await placeMember(page, { x: 0, y: -2 }, { x: 1, y: -1 }); // from anchor A1
+  await placeMember(page, { x: 1, y: -1 }, { x: 2, y: -1 });
+  await expect(del, 'nothing selected (Build tool)').toBeDisabled();
+
+  await byTestId(page, 'tool-select').click();
+  await expect(del, 'nothing selected').toBeDisabled();
+  await clickAt(page, { x: 0, y: -2 });
+  expect((await editor(page)).selection?.id).toBe('A1');
+  await expect(del, 'anchors cannot be deleted').toBeDisabled();
+
+  await clickAt(page, { x: 1.5, y: -1 });
+  expect((await editor(page)).selection?.kind).toBe('member');
+  await expect(del).toBeEnabled();
+  await del.click();
+  expect((await design(page)).members).toHaveLength(1);
+  await expect(del, 'selection is cleared after deleting').toBeDisabled();
+
+  await clickAt(page, { x: 1, y: -1 });
+  expect((await editor(page)).selection?.kind).toBe('joint');
+  await del.click();
+  expect(await design(page)).toEqual({ joints: [], members: [] });
+});
+
 test('AC-M3-16: grid size cycles 1 → 0.5 → 0.25 → 1 m and new points snap to it', async ({ page }) => {
   const sizes: number[] = [(await editor(page)).gridSize];
   for (let i = 0; i < 3; i++) {
