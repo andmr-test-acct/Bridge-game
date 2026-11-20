@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "m3-builder",
+  "name": "M3 builder fixture",
+  "gridSpacing": 1,
+  "terrain": {
+    "banks": [
+      { "polygon": [{ "x": -6, "y": -2 }, { "x": 0, "y": -2 }, { "x": 0, "y": -8 }, { "x": -6, "y": -8 }] },
+      { "polygon": [{ "x": 8, "y": -2 }, { "x": 14, "y": -2 }, { "x": 14, "y": -8 }, { "x": 8, "y": -8 }] }
+    ]
+  },
+  "anchors": [
+    { "id": "A1", "x": 0, "y": -2, "type": "rock" },
+    { "id": "A2", "x": 8, "y": -2, "type": "rock" }
+  ],
+  "buildArea": { "minX": -1, "minY": -3, "maxX": 9, "maxY": 3 },
+  "mirrorAxisX": 4,
+  "materials": ["road", "wood"],
+  "budget": 1000
+}

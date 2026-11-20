@@ -1,0 +1,85 @@
+// Level data. M3 needs anchors, build area, materials and budget; the full
+// level schema (validation messages, migrations) arrives in M6.
+import type { Bounds, Vec2 } from './geometry';
+import { isMaterialId, type MaterialId } from './materials';
+import { DEMO_SCENE, type Scene, type TerrainBank } from './scene';
+
+export interface Anchor extends Vec2 {
+  id: string;
+  type: 'rock' | 'soil';
+}
+
+export interface LevelSpec {
+  schemaVersion: 1;
+  id: string;
+  name: string;
+  gridSpacing: number;
+  terrain: { banks: TerrainBank[] };
+  anchors: Anchor[];
+  buildArea: Bounds;
+  /** x of the mirror tool's axis; defaults to the midpoint between the outermost anchors. */
+  mirrorAxisX?: number;
+  materials: MaterialId[];
+  budget: number;
+}
+
+export class LevelError extends Error {}
+
+export function mirrorAxisOf(level: LevelSpec): number {
+  if (typeof level.mirrorAxisX === 'number') return level.mirrorAxisX;
+  const xs = level.anchors.map((a) => a.x);
+  return xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : (level.buildArea.minX + level.buildArea.maxX) / 2;
+}
+
+export function sceneOf(level: LevelSpec): Scene {
+  return { banks: level.terrain.banks, gridSpacing: level.gridSpacing };
+}
+
+const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
+const isPoint = (p: unknown): p is Vec2 => !!p && finite((p as Vec2).x) && finite((p as Vec2).y);
+
+/** Minimal structural check of level JSON (full schema in M6). Throws LevelError. */
+export function parseLevelSpec(input: unknown): LevelSpec {
+  const l = input as Partial<LevelSpec> | null;
+  const fail = (msg: string): never => {
+    throw new LevelError(`Invalid level: ${msg}`);
+  };
+  if (!l || typeof l !== 'object') fail('not an object');
+  if (l!.schemaVersion !== 1) fail(`unsupported schemaVersion ${String(l!.schemaVersion)}`);
+  if (typeof l!.id !== 'string') fail('id must be a string');
+  if (!finite(l!.gridSpacing) || l!.gridSpacing <= 0) fail('gridSpacing must be > 0');
+  const banks = l!.terrain?.banks;
+  if (!Array.isArray(banks) || banks.some((b) => !Array.isArray(b?.polygon) || !b.polygon.every(isPoint))) {
+    fail('terrain.banks must be polygons');
+  }
+  if (!Array.isArray(l!.anchors) || l!.anchors.some((a) => !isPoint(a) || typeof a.id !== 'string')) {
+    fail('anchors must have id, x and y');
+  }
+  const ba = l!.buildArea;
+  if (!ba || ![ba.minX, ba.minY, ba.maxX, ba.maxY].every(finite) || ba.minX >= ba.maxX || ba.minY >= ba.maxY) {
+    fail('buildArea must be a non-empty box');
+  }
+  if (!Array.isArray(l!.materials) || !l!.materials.every(isMaterialId)) fail('materials must be known material IDs');
+  if (!finite(l!.budget) || l!.budget < 0) fail('budget must be ≥ 0');
+  const spec = structuredClone(l) as LevelSpec;
+  spec.name ??= spec.id;
+  for (const a of spec.anchors) a.type ??= 'rock';
+  return spec;
+}
+
+/** Sandbox level used until levels are loaded from files (M6). */
+export const DEFAULT_LEVEL: LevelSpec = {
+  schemaVersion: 1,
+  id: 'sandbox',
+  name: 'Sandbox',
+  gridSpacing: DEMO_SCENE.gridSpacing,
+  terrain: { banks: DEMO_SCENE.banks },
+  anchors: [
+    { id: 'A1', x: 0, y: 0, type: 'rock' },
+    { id: 'A2', x: 12, y: 0, type: 'rock' },
+  ],
+  buildArea: { minX: -1, minY: -5, maxX: 13, maxY: 5 },
+  mirrorAxisX: 6,
+  materials: ['road', 'wood'],
+  budget: 5000,
+};

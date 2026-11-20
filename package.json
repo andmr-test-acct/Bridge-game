@@ -1,0 +1,41 @@
+{
+  "name": "bridge-game",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "2D bridge-building puzzle game that teaches structural physics.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:single": "vite build --mode single",
+    "build:test": "vite build --mode test",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "typecheck": "tsx tools/typecheck.ts",
+    "test": "vitest run --project unit --project integration",
+    "test:coverage": "vitest run --project unit --project integration --coverage",
+    "test:acceptance": "tsx tools/run-acceptance.ts",
+    "test:e2e": "playwright test --project e2e --pass-with-no-tests",
+    "test:all": "npm run lint && npm run typecheck && npm run test:coverage && npm run trace && npm run test:acceptance && npm run test:e2e",
+    "trace": "tsx tools/trace.ts",
+    "acceptance:logic": "vitest run --project acceptance",
+    "acceptance:browser": "playwright test --project acceptance"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.5",
+    "@vitest/coverage-v8": "3.2.4",
+    "eslint": "10.13.0",
+    "globals": "17.13.0",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.1",
+    "vite": "7.3.7",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "3.2.4"
+  }
+}
