@@ -28,6 +28,7 @@
   - messages and tooltips: `analysis-message`, `member-tooltip`;
   - the free body diagram: `fbd-panel`, `fbd-row`, `fbd-sum-x`, `fbd-sum-y`;
   - anchor labels: `anchor-label-<id>`.
+  - free body diagram rows also carry `data-kind`, `data-id` and, while highlighted, `data-highlighted="true"`.
 
   The test-hook additions are described in `tests/support/hook.ts`.
 - **Balancing note for M11:** with the current material values, buckling never limits a member at the lengths each material allows (for wood it only takes over above about 3.4 m). The solver and its tests handle buckling correctly, but the M9 buckling lesson will need materials tuned so that long struts actually buckle in play.
@@ -87,6 +88,36 @@
     - a member "pulls *joint* toward *other end*" (tension) or "pushes *joint* away from *other end*" (compression);
     - a load "acts down";
     - a reaction "pushes" in its direction.
+
+### Added after play-testing on 2026-11-20 (second round)
+- **AC-M4-23** `[Browser]` (§4). **Labels for what the free body diagram mentions.**
+  - While a joint's free body diagram is open, the canvas labels:
+    - the selected joint;
+    - each member in the diagram, near its midpoint;
+    - each joint or anchor at the other end of those members.
+  - Labels use the same IDs as the panel, and nothing else is labelled.
+  - The labels disappear when the selection clears or the view closes.
+- **AC-M4-24** `[Browser]` (§4). **Linked highlighting.**
+  - Hovering a row of the free body diagram panel highlights that member, or that load or reaction, and its arrow on the canvas.
+  - Hovering a member on the canvas highlights its row in the panel, if that member is in the diagram.
+  - Moving away clears the highlight.
+- **AC-M4-25** `[Logic]` (§7.1). **Roller supports.**
+  - **Levels:** `anchors[].support` may be `"pin"` (the default) or `"roller"`, and any other value is rejected.
+  - **The solver:** a roller holds only vertically, so its horizontal reaction is 0.
+  - **The physics it shows:** a king-post truss on a pin and a roller carries real tension in its deck under self-weight, whereas on two pins the deck carries almost none.
+  - **The sandbox:** its right-bank road-level anchor is a roller, and its other anchors are pins.
+- **AC-M4-26** `[Browser]` (§7.1). **Rollers are visible.** Anchors are drawn as either a pin or a roller (the test hook reports the symbol drawn for each anchor), matching the level's `support` values.
+
+### Balancing, first pass (agreed on 2026-11-20; final tuning in M11)
+- **AC-M4-27** `[Logic]` (§6). **Long members buckle.** For road, wood and steel, the buckling crossover length π√(EI ÷ crushing capacity) lies between 50% and 90% of the material's maximum length.
+- **AC-M4-28** `[Logic]` (§6, §7.2). **Materials progress.** On the reference 12 m Warren truss (`tests/fixtures/designs/balance-warren.json` on the `balance-12m` level: road deck, wood diagonals and top chord, 1.5 m deep, pin at A1 and roller at A2), the worst-case peak member utilisation is:
+
+  | Version | Vehicle | Required peak |
+  |---|---|---|
+  | Wood | Car | 40% to 90% |
+  | Wood | Truck | Over 100% |
+  | Steel (same geometry, wood replaced by steel) | Truck | Under 100% |
+  | Steel | Heavy truck | Over 100% |
 
 ## Implementation tests expected
 - **Unit:**

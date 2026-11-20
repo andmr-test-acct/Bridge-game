@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "balance-12m",
+  "name": "Balancing reference: 12 m gap, pin and roller",
+  "gridSpacing": 1,
+  "terrain": {
+    "banks": [
+      { "polygon": [{ "x": -6, "y": 0 }, { "x": 0, "y": 0 }, { "x": 0, "y": -6 }, { "x": -6, "y": -6 }] },
+      { "polygon": [{ "x": 12, "y": 0 }, { "x": 18, "y": 0 }, { "x": 18, "y": -6 }, { "x": 12, "y": -6 }] }
+    ]
+  },
+  "anchors": [
+    { "id": "A1", "x": 0, "y": 0, "type": "rock", "support": "pin" },
+    { "id": "A2", "x": 12, "y": 0, "type": "rock", "support": "roller" }
+  ],
+  "buildArea": { "minX": -1, "minY": -4, "maxX": 13, "maxY": 4 },
+  "mirrorAxisX": 6,
+  "materials": ["road", "wood", "steel", "cable"],
+  "vehicles": ["car"],
+  "budget": 100000
+}

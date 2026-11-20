@@ -88,7 +88,18 @@ This is a static structural analysis that runs in build mode without starting th
 - **Win:** every vehicle reaches the goal flag. **Lose:** a vehicle falls, a vehicle stays stuck for more than N seconds, or the time limit runs out.
 
 ## 6. Materials [MVP]
-These are starting values and will be tuned during balancing. All material properties live in one file, `materials.ts`. A new material, such as concrete or carbon fibre, only needs a new entry there.
+All material properties live in one file, `materials.ts`. A new material, such as concrete or carbon fibre, only needs a new entry there.
+
+**Balancing.** A first pass (in M4, before the simulation in M5) makes sure bridges can actually fail and that the materials feel different. Final tuning happens in M11. The first pass works to outcomes rather than exact numbers (AC-M4-27 and AC-M4-28):
+- **Long members buckle.** For road, wood and steel, the length at which buckling takes over from crushing lies between 50% and 90% of the material's maximum length. Long members of every material are therefore noticeably weaker when squeezed.
+- **Materials progress.** On a reference 12 m Warren truss (road deck, 1.5 m deep, pin at one end and roller at the other), each worst-case crossing should produce this peak member utilisation:
+
+  | Version | Vehicle | Target peak utilisation |
+  |---|---|---|
+  | Wood | Car | 40–90%: it holds, with clearly visible stress |
+  | Wood | Truck | Over 100%: it would fail |
+  | Steel | Truck | Under 100%: it holds |
+  | Steel | Heavy truck | Over 100%: later levels need deeper trusses or cables |
 
 | Material | Role | Tension | Compression | Cost per metre | Max length | Notes |
 |---|---|---|---|---|---|---|
@@ -102,10 +113,16 @@ These are starting values and will be tuned during balancing. All material prope
 ### 7.1 Terrain
 | Terrain | How anchors behave | What it pushes you towards |
 |---|---|---|
-| Rock cliff | Fixed anchors that never fail | The baseline |
+| Rock cliff | Fixed anchors that never break | The baseline |
 | Soft soil or sand | Anchors have a pull-out limit, and there are fewer of them | Spreading the load and keeping the design shallow |
 | River with a pier | An optional pier slot can be bought at a fixed price. Once bought, it acts as a fixed anchor | Weighing the cost of a pier against a longer span |
 | Deep canyon | No supports in the middle, and anchors only high up on the walls | Cables, arches or a suspension design |
+
+**Pins and rollers.** Each anchor is one of two kinds:
+- A **pin** holds a joint in place in every direction.
+- A **roller** holds it up but lets it slide sideways, like the bearing under one end of a real bridge.
+
+Levels normally put a roller under the road-level anchor on one bank. A bridge's outward push can then no longer go into the ground there, so the deck has to carry it as tension. That makes the classic pattern visible: top chord in compression, bottom chord in tension. Anchors are pins unless a level says otherwise (`anchors[].support`: `"pin"` or `"roller"`). Rollers are drawn with a distinct symbol. In the sandbox, the right bank's road-level anchor is a roller, and the anchors lower down the bank faces are pins (AC-M4-25 and AC-M4-26).
 
 ### 7.2 Vehicles
 | Vehicle | Mass | Used in |
@@ -207,6 +224,7 @@ Each feature lists the groundwork that goes into the MVP so it can be added late
 | Sharing [Future] | Export and import designs or levels as JSON or a URL | All state is plain JSON |
 | Difficulty metadata | Sort and filter levels by difficulty | `difficulty` and `tags` fields |
 | Touch, tablet and trackpad controls (**M12**, built after M5) | Drag to place, with snapping visible before you release. Finger-sized snap areas. Connecting to the middle of a member. Two-finger pan and pinch zoom. Trackpad scroll pans. Arrow and `+`/`−` keys. A Cancel button. A layout that suits an iPad. Criteria are in [acceptance/M12-touch.md](acceptance/M12-touch.md) | All camera and builder input lives in `src/ui/` and is separate from the core editor, so the work stays in the input layer |
+| Labels toggle (key L) [Optional extra, to review at the end of the MVP] | Show the ID of every member and joint on the canvas, for studying a complex design. M4 already labels the selected joint's members and neighbours automatically (AC-M4-23) | The label drawing from AC-M4-23 is reused; only the toggle and its "show everything" mode are new |
 | Mirror tool rework [Open] | You don't like how the M3 mirror tool works (feedback on 2026-11-18). What should change is still to be discussed, and it is deliberately set aside for now | The mirror logic is contained in `Editor.addMember` and covered by AC-M3-20 and AC-M3-21 |
 
 **Guardrails:**

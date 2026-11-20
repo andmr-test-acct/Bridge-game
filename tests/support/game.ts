@@ -4,7 +4,7 @@ import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { requireBuild } from './builds';
 import { expectSceneDrawn, waitForHook } from './browser';
-import type { AnalysisInfo, DesignInfo, DrawnArrow, EditorInfo, LevelInfo, Vec2 } from './hook';
+import type { AnalysisInfo, DesignInfo, DrawnArrow, DrawnLabel, EditorInfo, LevelInfo, Vec2 } from './hook';
 import { REPO_ROOT } from './repo';
 import { startStaticServer, type StaticServer } from './static-server';
 
@@ -59,6 +59,7 @@ export async function loadDesignFixture(page: Page, name: string): Promise<void>
 
 export const analysis = (page: Page): Promise<AnalysisInfo> => page.evaluate(() => window.__bridgeTest!.getAnalysis());
 export const drawnArrows = (page: Page): Promise<DrawnArrow[]> => page.evaluate(() => window.__bridgeTest!.getDrawnArrows());
+export const drawnLabels = (page: Page): Promise<DrawnLabel[]> => page.evaluate(() => window.__bridgeTest!.getDrawnLabels());
 
 export const design = (page: Page): Promise<DesignInfo> => page.evaluate(() => window.__bridgeTest!.getDesign());
 export const editor = (page: Page): Promise<EditorInfo> => page.evaluate(() => window.__bridgeTest!.getEditor());

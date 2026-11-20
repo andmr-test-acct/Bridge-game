@@ -16,6 +16,8 @@
 - **AC-M5-08** `[Logic]` (§5, §7.1). A soil anchor pulled at 105% of its capacity comes loose and is recorded with `mode: 'anchor_pullout'`. At 95% it holds. A rock anchor never comes loose, whatever the load.
 
 ## Vehicles and outcomes
+- **AC-M5-19** `[Logic]` (§7.1). **Roller anchors in the simulation.** A roller anchor holds its joint vertically but lets it slide horizontally, with no horizontal force. On a king post set on a pin and a roller, the simulation and the static solver agree, as in AC-M5-02: the deck carries tension, and the roller slides outward a little as the bridge settles.
+
 - **AC-M5-09** `[Logic]` (§7.2). On a flat road deck held up from below at every joint (the `flat-deck` fixture), the car drives from the start to the goal flag at its set speed, within 5%. The result is `outcome: 'win'`.
 - **AC-M5-10** `[Logic]` (§6). Wheels only touch road members. A car on a "deck" made only of wood falls through, and the result is `outcome: 'lose', reason: 'vehicle_fell'`.
 - **AC-M5-11** `[Logic]` (§5). A vehicle whose position along the road doesn't increase by at least 0.1 m in N seconds (N set by the level, 5 by default) gives `reason: 'stalled'`. Going past the level's time limit gives `reason: 'timeout'`.

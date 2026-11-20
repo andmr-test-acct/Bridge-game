@@ -41,7 +41,8 @@ export interface BoundsInfo {
 }
 
 export interface LevelInfo {
-  anchors: { id: string; x: number; y: number }[];
+  /** `support` added in M4 (AC-M4-25): 'pin' unless the level says 'roller'. */
+  anchors: { id: string; x: number; y: number; support: 'pin' | 'roller' }[];
   buildArea: BoundsInfo;
   budget: number;
   /** Material IDs the level allows, e.g. ["road", "wood"]. */
@@ -124,6 +125,8 @@ export interface AnalysisInfo {
   reactions: { id: string; fx: number; fy: number; capacity: number | null; utilisation: number | null }[];
   /** The vehicle drawn on the bridge (AC-M4-19/20); null for self-weight or with no deck. */
   vehicle: null | { id: string; name: string; s: number; wheels: Vec2[] };
+  /** What is highlighted by hovering a free body diagram row or a member (AC-M4-24). */
+  highlight: null | { kind: 'member' | 'load' | 'reaction'; id: string };
   /** Free body diagram of the selected joint (Select tool), if any. */
   fbd: null | {
     joint: string;
@@ -144,6 +147,16 @@ export interface DrawnArrow {
   to: Vec2;
   /** Arrowhead length in px, drawn at `to` (AC-M4-22). */
   head: number;
+  /** Drawn highlighted (AC-M4-24). */
+  highlighted: boolean;
+}
+
+/** An ID label drawn on the canvas in the last frame (AC-M4-23), in screen pixels. */
+export interface DrawnLabel {
+  kind: 'member' | 'joint';
+  id: string;
+  /** Centre of the label. */
+  at: Vec2;
 }
 
 export interface AnalysisHook {
@@ -151,6 +164,9 @@ export interface AnalysisHook {
   loadDesign(json: string): void;
   getAnalysis(): AnalysisInfo;
   getDrawnArrows(): DrawnArrow[];
+  getDrawnLabels(): DrawnLabel[];
+  /** The symbol drawn for each anchor (AC-M4-26). */
+  getDrawnAnchors(): { id: string; symbol: 'pin' | 'roller' }[];
 }
 
 /** The full hook as browser tests see it. Each milestone adds a part. */
