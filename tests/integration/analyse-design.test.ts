@@ -85,3 +85,27 @@ describe('analyseDesign', () => {
     expect(a.members).toEqual({});
   });
 });
+
+describe('the sandbox level is a friendly place to start', () => {
+  it('keeps a 12 m gap, has two anchors per bank and allows every material', async () => {
+    const { DEFAULT_LEVEL } = await import('../../src/core/level');
+    const xs = DEFAULT_LEVEL.anchors.map((a) => a.x);
+    expect(Math.max(...xs) - Math.min(...xs)).toBe(12);
+    expect(DEFAULT_LEVEL.anchors.filter((a) => a.x === 0)).toHaveLength(2);
+    expect(DEFAULT_LEVEL.anchors.filter((a) => a.x === 12)).toHaveLength(2);
+    expect([...DEFAULT_LEVEL.materials].sort()).toEqual(['cable', 'road', 'steel', 'wood']);
+  });
+
+  it('a first road segment braced from the lower anchor is immediately stable', async () => {
+    const { DEFAULT_LEVEL } = await import('../../src/core/level');
+    const { Editor } = await import('../../src/core/editor');
+    const ed = new Editor(DEFAULT_LEVEL);
+    expect(ed.addMember({ x: 0, y: 0 }, { x: 2, y: 0 }, 'road').ok).toBe(true);
+    expect(analyseDesign(DEFAULT_LEVEL, ed.design, { loadCase: 'self-weight' }).stable).toBe(false); // a lone plank swings
+    expect(ed.addMember({ x: 0, y: -2 }, { x: 2, y: 0 }, 'steel').ok).toBe(true);
+    const a = analyseDesign(DEFAULT_LEVEL, ed.design, { loadCase: 'self-weight' });
+    expect(a.stable).toBe(true);
+    expect(a.members.M1.state).toBe('tension'); // the deck is pulled; the brace pushes
+    expect(a.members.M2.state).toBe('compression');
+  });
+});

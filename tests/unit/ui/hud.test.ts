@@ -16,3 +16,15 @@ describe('hudModel', () => {
     expect(hudModel({ cost: 1001, budget: 1000, members: 3 }).overBudget).toBe(true);
   });
 });
+
+describe('direction words for free body diagram rows', async () => {
+  const { direction } = await import('../../../src/ui/analysis-panel');
+  it('names the main directions and combinations', () => {
+    expect(direction(0, -5)).toBe('down');
+    expect(direction(0, 5)).toBe('up');
+    expect(direction(-3, 0)).toBe('to the left');
+    expect(direction(3, 3)).toBe('up and to the right');
+    expect(direction(-3, -3)).toBe('down and to the left');
+    expect(direction(0, 0)).toBe('nowhere');
+  });
+});

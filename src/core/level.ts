@@ -79,7 +79,11 @@ export function parseLevelSpec(input: unknown): LevelSpec {
   return spec;
 }
 
-/** Sandbox level used until levels are loaded from files (M6). */
+/**
+ * Sandbox level used until levels are loaded from files (M6). Each bank has an
+ * anchor at road level and one 2 m down its face, so a first road segment can be
+ * braced into a stable triangle straight away. Every material is available.
+ */
 export const DEFAULT_LEVEL: LevelSpec = {
   schemaVersion: 1,
   id: 'sandbox',
@@ -89,9 +93,11 @@ export const DEFAULT_LEVEL: LevelSpec = {
   anchors: [
     { id: 'A1', x: 0, y: 0, type: 'rock' },
     { id: 'A2', x: 12, y: 0, type: 'rock' },
+    { id: 'A3', x: 0, y: -2, type: 'rock' },
+    { id: 'A4', x: 12, y: -2, type: 'rock' },
   ],
   buildArea: { minX: -1, minY: -5, maxX: 13, maxY: 5 },
   mirrorAxisX: 6,
-  materials: ['road', 'wood'],
-  budget: 5000,
+  materials: ['road', 'wood', 'steel', 'cable'],
+  budget: 10000,
 };

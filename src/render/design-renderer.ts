@@ -19,6 +19,7 @@ export const DESIGN_COLOURS = {
   reaction: '#2e7d32',
   load: '#37474f',
   memberArrow: '#6a1b9a',
+  vehicle: '#1e88e5',
 };
 
 const MEMBER_WIDTH_PX = 5;
@@ -69,7 +70,7 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
     if (info) {
       ctx.save();
       if (info.dashed) ctx.setLineDash([7, 6]);
-      line(ctx, a, b, info.colour, width);
+      line(ctx, a, b, info.colour, info.utilisation > 1 ? width + 4 : width);
       ctx.restore();
     } else {
       line(ctx, a, b, MATERIALS[m.material].colour, width);
@@ -129,27 +130,96 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
       if (p) circle(ctx, s(p), 11, null, DESIGN_COLOURS.invalid, 3);
     }
   }
+  // The vehicle (vehicle and worst-case load cases).
+  const vehicle = analysis.open ? analysis.vehicle() : null;
+  if (vehicle) drawVehicle(ctx, camera, vehicle.wheels, analysis.loadCase === 'envelope');
+
+  const fbd = analysis.selectedJoint() ? analysis.freeBody(analysis.selectedJoint()!) : null;
   for (const arrow of analysisArrows(game, camera)) {
     const colour =
       arrow.kind === 'reaction' ? DESIGN_COLOURS.reaction : arrow.kind === 'load' ? DESIGN_COLOURS.load : DESIGN_COLOURS.memberArrow;
-    drawArrow(ctx, arrow.from, arrow.to, colour);
+    drawArrow(ctx, arrow.from, arrow.to, colour, arrow.head);
+    // Label free body diagram arrows with their size.
+    const f = fbd?.arrows.find((a) => a.kind === arrow.kind && a.id === arrow.id);
+    if (f) {
+      const mag = Math.hypot(f.fx, f.fy);
+      const tip = arrow.kind === 'member' ? arrow.to : arrow.from;
+      label(ctx, `${mag.toFixed(1)} kN`, tip, colour);
+    }
   }
 }
 
-function drawArrow(ctx: CanvasRenderingContext2D, from: Vec2, to: Vec2, colour: string): void {
+/** Arrow with a white outline so it reads over coloured members, and a clear head. */
+function drawArrow(ctx: CanvasRenderingContext2D, from: Vec2, to: Vec2, colour: string, head: number): void {
   const len = Math.hypot(to.x - from.x, to.y - from.y);
   if (len === 0) return;
   const ux = (to.x - from.x) / len;
   const uy = (to.y - from.y) / len;
-  const head = Math.min(10, len * 0.5);
-  line(ctx, from, { x: to.x - ux * head * 0.6, y: to.y - uy * head * 0.6 }, colour, 2.5);
-  ctx.beginPath();
-  ctx.moveTo(to.x, to.y);
-  ctx.lineTo(to.x - ux * head - uy * head * 0.45, to.y - uy * head + ux * head * 0.45);
-  ctx.lineTo(to.x - ux * head + uy * head * 0.45, to.y - uy * head - ux * head * 0.45);
-  ctx.closePath();
+  const shaftEnd = { x: to.x - ux * Math.min(head * 0.7, len), y: to.y - uy * Math.min(head * 0.7, len) };
+  const headPath = () => {
+    ctx.beginPath();
+    ctx.moveTo(to.x, to.y);
+    ctx.lineTo(to.x - ux * head - uy * head * 0.5, to.y - uy * head + ux * head * 0.5);
+    ctx.lineTo(to.x - ux * head + uy * head * 0.5, to.y - uy * head - ux * head * 0.5);
+    ctx.closePath();
+  };
+  // Outline first.
+  line(ctx, from, shaftEnd, '#ffffff', 6);
+  headPath();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  // Then the arrow.
+  line(ctx, from, shaftEnd, colour, 3);
+  headPath();
   ctx.fillStyle = colour;
   ctx.fill();
+}
+
+function label(ctx: CanvasRenderingContext2D, text: string, at: Vec2, colour: string): void {
+  ctx.save();
+  ctx.font = '600 12px system-ui, sans-serif';
+  const w = ctx.measureText(text).width;
+  const x = at.x + 6;
+  const y = at.y - 8;
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.fillRect(x - 3, y - 11, w + 6, 15);
+  ctx.fillStyle = colour;
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+/** A simple side-view vehicle sitting on its wheels; translucent when it marks the worst-case position. */
+function drawVehicle(ctx: CanvasRenderingContext2D, camera: Camera, wheels: Vec2[], ghost: boolean): void {
+  if (!wheels.length) return;
+  const r = 0.3; // wheel radius (m)
+  const front = wheels[0];
+  const rear = wheels[wheels.length - 1];
+  const s = (p: Vec2) => camera.worldToScreen(p);
+  ctx.save();
+  // Always see-through, so the members behind it stay readable.
+  ctx.globalAlpha = ghost ? 0.4 : 0.55;
+  // Body: from 0.6 m behind the rear axle to 0.6 m ahead of the front, sitting above the wheels.
+  const corners = [
+    { x: rear.x - 0.6, y: rear.y + r },
+    { x: front.x + 0.6, y: front.y + r },
+    { x: front.x + 0.6, y: front.y + r + 0.7 },
+    { x: rear.x - 0.6, y: rear.y + r + 0.7 },
+  ].map(s);
+  ctx.beginPath();
+  corners.forEach((c, i) => (i ? ctx.lineTo(c.x, c.y) : ctx.moveTo(c.x, c.y)));
+  ctx.closePath();
+  ctx.fillStyle = DESIGN_COLOURS.vehicle;
+  ctx.fill();
+  if (ghost) {
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = '#0d47a1';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  for (const w of wheels) circle(ctx, s({ x: w.x, y: w.y + r }), r * camera.zoom, '#263238', '#000000', 1);
+  ctx.restore();
 }
 
 function line(ctx: CanvasRenderingContext2D, a: Vec2, b: Vec2, colour: string, width: number): void {

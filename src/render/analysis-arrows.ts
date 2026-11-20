@@ -9,12 +9,17 @@ export interface DrawnArrow {
   id: string;
   from: Vec2;
   to: Vec2;
+  /** Arrowhead length in px, drawn at `to`. */
+  head: number;
 }
 
 /** Longest arrow in each group, in CSS px. */
 const FBD_MAX_PX = 80;
 const REACTION_MAX_PX = 55;
 const MIN_PX = 6;
+/** Arrowheads: large enough to read the direction at a glance (AC-M4-22). */
+export const FBD_HEAD_PX = 13;
+export const REACTION_HEAD_PX = 11;
 
 function scaled(vx: number, vy: number, k: number): { dx: number; dy: number } {
   const mag = Math.hypot(vx, vy);
@@ -37,7 +42,7 @@ export function analysisArrows(game: Game, camera: Camera): DrawnArrow[] {
     if (maxR === 0 || (v.fx === 0 && v.fy === 0)) continue;
     const to = camera.worldToScreen(pos.get(id)!);
     const { dx, dy } = scaled(v.fx, v.fy, REACTION_MAX_PX / maxR);
-    out.push({ kind: 'reaction', id, from: { x: to.x - dx, y: to.y - dy }, to });
+    out.push({ kind: 'reaction', id, from: { x: to.x - dx, y: to.y - dy }, to, head: REACTION_HEAD_PX });
   }
 
   const fbd = selected ? view.freeBody(selected) : null;
@@ -50,8 +55,8 @@ export function analysisArrows(game: Game, camera: Camera): DrawnArrow[] {
       // Member forces start at the joint; loads and reactions point into it.
       out.push(
         a.kind === 'member'
-          ? { kind: a.kind, id: a.id, from: at, to: { x: at.x + dx, y: at.y + dy } }
-          : { kind: a.kind, id: a.id, from: { x: at.x - dx, y: at.y - dy }, to: at },
+          ? { kind: a.kind, id: a.id, from: at, to: { x: at.x + dx, y: at.y + dy }, head: FBD_HEAD_PX }
+          : { kind: a.kind, id: a.id, from: { x: at.x - dx, y: at.y - dy }, to: at, head: FBD_HEAD_PX },
       );
     }
   }

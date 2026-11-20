@@ -3,7 +3,9 @@
 // Re-analyses only when the design, load case or position changes.
 import type { Editor } from '../core/editor';
 import type { LevelSpec } from '../core/level';
-import { analyseDesign, type DesignAnalysis, type LoadCase } from '../physics/static/analyse';
+import { analyseDesign, deckFromDesign, levelVehicle, type DesignAnalysis, type LoadCase } from '../physics/static/analyse';
+import { sweepPositions } from '../physics/static/envelope';
+import { vehicleWheels } from '../physics/static/vehicle-loads';
 import type { MemberState } from '../physics/static/solver';
 import { analysisColour } from '../render/analysis-colours';
 import type { Builder } from './builder';
@@ -15,6 +17,15 @@ export interface FbdArrow {
   id: string;
   fx: number;
   fy: number;
+  /** Member arrows: the joint or anchor at the member's other end. */
+  other?: string;
+}
+
+export interface VehicleInfo {
+  id: string;
+  name: string;
+  s: number;
+  wheels: { x: number; y: number }[];
 }
 
 export interface FreeBodyDiagram {
@@ -43,6 +54,8 @@ export interface AnalysisInfo {
   freeJoints: string[];
   members: AnalysisMemberInfo[];
   reactions: { id: string; fx: number; fy: number; capacity: number | null; utilisation: number | null }[];
+  /** The vehicle drawn on the bridge (vehicle and worst-case load cases). */
+  vehicle: VehicleInfo | null;
   fbd: FreeBodyDiagram | null;
   revision: number;
 }
@@ -109,10 +122,42 @@ export class AnalysisView {
     return this.open && this.result?.stable ? this.result : null;
   }
 
+  /** Highest utilisation of any member carrying load in the current view (0 if none). */
+  get maxUtilisation(): number {
+    const r = this.stableResult;
+    if (!r) return 0;
+    return Math.max(0, ...Object.values(r.members).filter((m) => m.state !== 'slack').map((m) => m.utilisation));
+  }
+
   memberInfo(id: string): AnalysisMemberInfo | null {
     const m = this.stableResult?.members[id];
     if (!m) return null;
-    return { id, ...m, colour: analysisColour(m.state, m.utilisation), dashed: m.state === 'slack' };
+    return { id, ...m, colour: analysisColour(m.state, m.utilisation, this.maxUtilisation), dashed: m.state === 'slack' };
+  }
+
+  /** The vehicle to draw: at the slider for 'vehicle', at the critical position for 'envelope'. */
+  vehicle(): VehicleInfo | null {
+    const r = this.stableResult;
+    if (!r || r.vehicleS === null || this.loadCase === 'self-weight') return null;
+    const { level, editor } = this.source;
+    const deck = deckFromDesign(level, editor.design);
+    if (!deck.length) return null;
+    const v = levelVehicle(level);
+    return { id: v.id, name: v.name, s: r.vehicleS, wheels: vehicleWheels(deck, v, r.vehicleS) };
+  }
+
+  /** Plain-English description of what the current load case models (AC-M4-20). */
+  explainer(): string {
+    const { level, editor } = this.source;
+    const v = levelVehicle(level);
+    const pct = (s: number) => `${Math.round(s * 100)}%`;
+    if (this.loadCase === 'self-weight') return "Self-weight: the bridge's own weight only.";
+    if (this.loadCase === 'vehicle') return `Self-weight + ${v.name} ${pct(this.vehiclePosition)} of the way across.`;
+    const deck = deckFromDesign(level, editor.design);
+    const n = deck.length ? sweepPositions(deck, v).length : 0;
+    const crit = this.stableResult?.vehicleS;
+    const where = crit !== null && crit !== undefined ? ` The ${v.name.toLowerCase()} is drawn where the highest load occurs (${pct(crit)} across).` : '';
+    return `Worst case: ${v.name} driven across in 0.1 m steps (${n} positions) plus self-weight. Each member shows its most severe force over the whole crossing.${where}`;
   }
 
   /** Free body diagram of a joint or anchor in the current single load state. */
@@ -129,7 +174,8 @@ export class AnalysisView {
       const other = pos.get(m.a === joint ? m.b : m.a)!;
       const len = Math.hypot(other.x - here.x, other.y - here.y);
       const f = r.memberForces[m.id] ?? 0; // tension pulls the joint toward the other end
-      arrows.push({ kind: 'member', id: m.id, fx: (f * (other.x - here.x)) / len, fy: (f * (other.y - here.y)) / len });
+      const otherId = m.a === joint ? m.b : m.a;
+      arrows.push({ kind: 'member', id: m.id, other: otherId, fx: (f * (other.x - here.x)) / len, fy: (f * (other.y - here.y)) / len });
     }
     const load = r.appliedLoads[joint];
     if (load && (load.fx !== 0 || load.fy !== 0)) arrows.push({ kind: 'load', id: joint, fx: load.fx, fy: load.fy });
@@ -159,6 +205,7 @@ export class AnalysisView {
       freeJoints: r && !r.stable ? [...r.freeJoints] : [],
       members: ok ? Object.keys(ok.members).map((id) => this.memberInfo(id)!) : [],
       reactions: ok ? Object.entries(ok.reactions).map(([id, x]) => ({ id, ...x })) : [],
+      vehicle: this.vehicle(),
       fbd: ok && joint ? this.freeBody(joint) : null,
       revision: this.revision,
     };

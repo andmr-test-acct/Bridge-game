@@ -27,6 +27,15 @@ export function kN2(v: number): string {
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
+/** "down", "up and to the left", … for a force vector (y up). */
+export function direction(fx: number, fy: number): string {
+  const mag = Math.hypot(fx, fy);
+  if (mag === 0) return 'nowhere';
+  const vertical = Math.abs(fy) / mag > 0.38 ? (fy < 0 ? 'down' : 'up') : '';
+  const horizontal = Math.abs(fx) / mag > 0.38 ? (fx < 0 ? 'to the left' : 'to the right') : '';
+  return vertical && horizontal ? `${vertical} and ${horizontal}` : vertical || horizontal;
+}
+
 export interface AnalysisPanel {
   update(): void;
   dispose(): void;
@@ -46,8 +55,10 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   sliderWrap.append(slider);
   const legend = el('span', { class: 'legend' });
   legend.innerHTML = '<i class="t"></i>Tension <i class="c"></i>Compression <i class="s"></i>Slack';
+  const scale = el('span', { 'data-testid': 'analysis-scale', class: 'scale' });
+  const explainer = el('div', { 'data-testid': 'analysis-explainer', class: 'analysis-explainer' });
   const message = el('div', { 'data-testid': 'analysis-message', class: 'analysis-message', role: 'alert' });
-  bar.append(el('span', { class: 'label' }, 'Load case'), select, sliderWrap, legend, message);
+  bar.append(el('span', { class: 'label' }, 'Load case'), select, sliderWrap, legend, scale, explainer, message);
 
   // Free body diagram.
   const fbd = el('div', { 'data-testid': 'fbd-panel', class: 'fbd-panel' });
@@ -71,6 +82,15 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     if (Number(slider.value) !== info.vehiclePosition) slider.value = String(info.vehiclePosition);
     message.textContent = info.message ?? '';
     message.hidden = !info.message;
+    explainer.textContent = info.open ? v.explainer() : '';
+    const max = v.maxUtilisation;
+    const over = info.members.filter((m) => m.utilisation > 1).length;
+    scale.textContent = info.stable
+      ? over
+        ? `Darkest = 100% of capacity · ${over} overloaded (drawn thick)`
+        : `Darkest = ${Math.round(max * 100)}% of capacity`
+      : '';
+    scale.hidden = !info.stable;
 
     // FBD panel.
     if (info.fbd) {
@@ -82,6 +102,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
           const row = el('div', { 'data-testid': 'fbd-row', class: `fbd-row ${a.kind}` });
           const m = a.kind === 'member' ? members.get(a.id) : undefined;
           const mi = m ? v.memberInfo(m.id) : null;
+          const joint = info.fbd!.joint;
           const name =
             a.kind === 'member'
               ? `${a.id} (${MATERIALS[m!.material].name}, ${mi?.state ?? ''})`
@@ -90,7 +111,18 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
                   ? 'Applied load (self-weight)'
                   : 'Applied load (self-weight + vehicle)'
                 : 'Support reaction';
-          row.textContent = `${name}: ${kN2(Math.hypot(a.fx, a.fy))} kN  [Fx ${kN2(a.fx)}, Fy ${kN2(a.fy)}]`;
+          const mag = Math.hypot(a.fx, a.fy);
+          const how =
+            a.kind === 'member'
+              ? mag < 0.005
+                ? 'carries no force'
+                : mi?.state === 'compression'
+                  ? `pushes ${joint} away from ${a.other}`
+                  : `pulls ${joint} toward ${a.other}`
+              : a.kind === 'load'
+                ? `acts ${direction(a.fx, a.fy)}`
+                : `pushes ${direction(a.fx, a.fy)}`;
+          row.textContent = `${name}: ${kN2(mag)} kN, ${how}  [Fx ${kN2(a.fx)}, Fy ${kN2(a.fy)}]`;
           return row;
         }),
       );

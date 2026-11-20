@@ -122,6 +122,8 @@ export interface AnalysisInfo {
   /** Empty when closed or unstable. */
   members: AnalysisMemberInfo[];
   reactions: { id: string; fx: number; fy: number; capacity: number | null; utilisation: number | null }[];
+  /** The vehicle drawn on the bridge (AC-M4-19/20); null for self-weight or with no deck. */
+  vehicle: null | { id: string; name: string; s: number; wheels: Vec2[] };
   /** Free body diagram of the selected joint (Select tool), if any. */
   fbd: null | {
     joint: string;
@@ -140,6 +142,8 @@ export interface DrawnArrow {
   id: string;
   from: Vec2;
   to: Vec2;
+  /** Arrowhead length in px, drawn at `to` (AC-M4-22). */
+  head: number;
 }
 
 export interface AnalysisHook {

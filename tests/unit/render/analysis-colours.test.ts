@@ -32,3 +32,16 @@ describe('analysisColour', () => {
     expect(analysisColour('tension', Infinity)).toBe(analysisColour('tension', 5));
   });
 });
+
+describe('analysisColour scaled to the most-used member (AC-M4-21)', () => {
+  it('draws the most-used member in the darkest shade, whatever its absolute utilisation', () => {
+    expect(analysisColour('tension', 0.03, 0.03)).toBe(analysisColour('tension', 1));
+    expect(analysisColour('compression', 0.03, 0.03)).toBe(analysisColour('compression', 1));
+  });
+
+  it('keeps ordering within a view and stays absolute once anything exceeds 100%', () => {
+    expect(darkness(analysisColour('tension', 0.02, 0.03))).toBeGreaterThan(darkness(analysisColour('tension', 0.01, 0.03)));
+    expect(analysisColour('tension', 0.5, 2)).toBe(analysisColour('tension', 0.5));
+    expect(analysisColour('tension', 0, 0)).toBe(analysisColour('tension', 0));
+  });
+});

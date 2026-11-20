@@ -79,3 +79,26 @@ export function vehicleNodeLoads(deck: readonly DeckSegment[], vehicle: Vehicle,
   const loads = [...byNode].filter(([, w]) => w > 0).map(([node, w]) => ({ node, fx: 0, fy: -w }));
   return { loads, onDeck, offDeck, unsupported };
 }
+
+/**
+ * Where each wheel is, for drawing the vehicle: on the deck, a wheel sits on the
+ * road surface; on an approach road (or over a gap) it sits at the height of the
+ * nearest deck end.
+ */
+export function vehicleWheels(deck: readonly DeckSegment[], vehicle: Vehicle, s: number): { x: number; y: number }[] {
+  const extent = deckExtent(deck);
+  if (!extent) return [];
+  const points = deck.flatMap((d) => [d.a, d.b]);
+  const startPt = points.reduce((p, q) => (q.x < p.x ? q : p));
+  const endPt = points.reduce((p, q) => (q.x > p.x ? q : p));
+  const front = frontAxleX(deck, vehicle, s);
+  return vehicle.axles.map((axle) => {
+    const x = front - axle.offset;
+    const seg = deck.find((d) => Math.min(d.a.x, d.b.x) <= x && x <= Math.max(d.a.x, d.b.x) && d.a.x !== d.b.x);
+    if (seg && x > extent.start && x < extent.end) {
+      const t = (x - seg.a.x) / (seg.b.x - seg.a.x);
+      return { x, y: seg.a.y + t * (seg.b.y - seg.a.y) };
+    }
+    return { x, y: Math.abs(x - startPt.x) <= Math.abs(x - endPt.x) ? startPt.y : endPt.y };
+  });
+}

@@ -236,3 +236,14 @@
 #ui .anchor-label.over {
   background: #d32f2f;
 }
+
+#ui .scale {
+  color: #4b5563;
+  font-size: 12px;
+}
+
+#ui .analysis-explainer {
+  flex-basis: 100%;
+  color: #374151;
+  font-size: 13px;
+}

@@ -1,6 +1,6 @@
 # M4: Static Solver and Force Analysis, Acceptance Criteria
 
-**Status:** Approved on 2026-11-20. Built, and every automated criterion passes, as does WF-02. Awaiting the manual sign-off below.
+**Status:** Approved on 2026-11-20. Built, and every automated criterion passes, as does WF-02. AC-M4-19 to AC-M4-22 were added after play-testing. Awaiting the manual sign-off below.
 **Goal:** a correct static truss solver, and the Force Analysis view in build mode (§4), including free body diagrams for joints.
 
 **Conventions used by the tests:** these interaction details aren't fixed by the criteria themselves. The full interfaces are in the headers of the test files in `tests/acceptance/m04/`.
@@ -70,6 +70,23 @@
 - **AC-M4-16** `[Browser]` (§4). An unstable design shows the message "Structure is unstable — add bracing" and highlights the joints that are free to move. No forces are shown.
 - **AC-M4-17** `[Browser]` (§4). Editing the design while Force Analysis is open runs the analysis again automatically. Analysing never changes the design itself: the design is identical before and after.
 - **AC-M4-18** `[Browser]` (§4). Anchor reactions are drawn as arrows. Soil anchors also show their capacity and utilisation.
+
+### Added after play-testing on 2026-11-20
+- **AC-M4-19** `[Browser]` (§4, §7.2). **The vehicle is shown.** In "Vehicle at position", the vehicle is drawn at the slider position, and it moves when the slider moves. The test hook reports `vehicle.wheels`, with each wheel at x = front axle x − axle offset (as in the vehicle-position convention below). A wheel on the deck sits on the road surface. A wheel on an approach road sits at the height of that end of the deck. No vehicle is shown for self-weight.
+- **AC-M4-20** `[Browser]` (§4). **Each load case says what it models.** A line of text (`analysis-explainer`) describes the current load case:
+  - **Self-weight:** the bridge's own weight only.
+  - **Vehicle at position:** self-weight plus the named vehicle, and how far across it is as a percentage.
+  - **Worst case:** the named vehicle driven across in 0.1 m steps, with the number of positions, plus self-weight. It says that each member shows its most severe force, and states the critical position. The vehicle is drawn at that critical position, which is also the load state used for the free body diagram and reactions.
+- **AC-M4-21** `[Browser]` (§4). **Colours spread across the actual range.** Colours are scaled to the most heavily used member in the current view:
+  - that member is drawn in the darkest shade;
+  - a scale label (`analysis-scale`) states the utilisation the darkest shade represents, for example "Darkest = 4% of capacity";
+  - members above 100% are drawn thicker, and the scale label says they are overloaded.
+- **AC-M4-22** `[Browser]` (§4). **Free body diagram direction is clear.**
+  - Every arrow in the free body diagram is drawn with an arrowhead at least 10 px long, at the end the force points to, over a light outline.
+  - Each row in the panel states the direction in words:
+    - a member "pulls *joint* toward *other end*" (tension) or "pushes *joint* away from *other end*" (compression);
+    - a load "acts down";
+    - a reaction "pushes" in its direction.
 
 ## Implementation tests expected
 - **Unit:**

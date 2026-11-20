@@ -12,7 +12,7 @@ export interface Scene {
   gridSpacing: number;
 }
 
-/** Two rock banks 12 m apart, their tops at y = 0. */
+/** Two rock banks 12 m apart, their tops at y = 0, with vertical faces down to y = −3 at the gap. */
 export const DEMO_SCENE: Scene = {
   gridSpacing: 1,
   banks: [
@@ -20,8 +20,8 @@ export const DEMO_SCENE: Scene = {
       polygon: [
         { x: -8, y: 0 },
         { x: 0, y: 0 },
-        { x: 0.6, y: -2 },
-        { x: 0.2, y: -5 },
+        { x: 0, y: -3 },
+        { x: 0.6, y: -5 },
         { x: 1, y: -8 },
         { x: -8, y: -8 },
       ],
@@ -32,8 +32,8 @@ export const DEMO_SCENE: Scene = {
         { x: 20, y: 0 },
         { x: 20, y: -8 },
         { x: 11, y: -8 },
-        { x: 11.8, y: -5 },
-        { x: 11.4, y: -2 },
+        { x: 11.4, y: -5 },
+        { x: 12, y: -3 },
       ],
     },
   ],

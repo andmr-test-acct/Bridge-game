@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Vehicle } from '../../../src/core/vehicles';
-import { deckExtent, vehicleNodeLoads } from '../../../src/physics/static/vehicle-loads';
+import { deckExtent, vehicleNodeLoads, vehicleWheels } from '../../../src/physics/static/vehicle-loads';
 
 const oneAxle: Vehicle = { id: 'v', name: 'v', mass: 1000, axles: [{ offset: 0, share: 1 }] };
 
@@ -32,5 +32,21 @@ describe('vehicleNodeLoads details', () => {
   it('deckExtent spans the segments', () => {
     expect(deckExtent([{ a: { id: 'a', x: 3, y: 0 }, b: { id: 'b', x: -1, y: 0 } }])).toEqual({ start: -1, end: 3 });
     expect(deckExtent([])).toBeNull();
+  });
+});
+
+describe('vehicleWheels', () => {
+  const sloped = [{ a: { id: 'A', x: 0, y: 0 }, b: { id: 'B', x: 4, y: 2 } }];
+  const twoAxle: Vehicle = { id: 'v', name: 'v', mass: 1000, axles: [{ offset: 0, share: 0.5 }, { offset: 1, share: 0.5 }] };
+
+  it('puts wheels on the road surface, and at the deck-end height on the approaches', () => {
+    // travel = 4 + 1 = 5; s = 0.5 → front x = 2.5 (on deck, y = 1.25), rear x = 1.5 (y = 0.75)
+    expect(vehicleWheels(sloped, twoAxle, 0.5)).toEqual([
+      { x: 2.5, y: 1.25 },
+      { x: 1.5, y: 0.75 },
+    ]);
+    expect(vehicleWheels(sloped, twoAxle, 0).map((w) => w.y)).toEqual([0, 0]);
+    expect(vehicleWheels(sloped, twoAxle, 1).map((w) => w.y)).toEqual([2, 2]);
+    expect(vehicleWheels([], twoAxle, 0.5)).toEqual([]);
   });
 });
