@@ -47,3 +47,34 @@ describe('mirrorAxisOf / sceneOf', () => {
     expect(sceneOf(DEFAULT_LEVEL)).toEqual({ banks: DEFAULT_LEVEL.terrain.banks, gridSpacing: 1 });
   });
 });
+
+describe('parseLevelSpec: anchors and vehicles (M4)', () => {
+  const soil = (extra: Record<string, unknown>) => ({ ...DEFAULT_LEVEL, anchors: [{ id: 'S', x: 0, y: 0, type: 'soil', ...extra }] });
+
+  it('accepts soil anchors with a capacity and known vehicles', () => {
+    expect(parseLevelSpec({ ...soil({ capacity: 15 }), vehicles: ['truck'] }).anchors[0].capacity).toBe(15);
+  });
+
+  it('rejects soil anchors without a capacity, unknown anchor types and unknown vehicles', () => {
+    expect(() => parseLevelSpec(soil({}))).toThrow(/soil anchor S needs a capacity/);
+    expect(() => parseLevelSpec({ ...DEFAULT_LEVEL, anchors: [{ id: 'X', x: 0, y: 0, type: 'clay' }] })).toThrow(/unknown type "clay"/);
+    expect(() => parseLevelSpec({ ...DEFAULT_LEVEL, vehicles: ['bus'] })).toThrow(/vehicles/);
+  });
+});
+
+describe('parseLevelSpec: anchor supports (M4)', () => {
+  it('defaults supports to pin and keeps rollers', () => {
+    const parsed = parseLevelSpec({
+      ...DEFAULT_LEVEL,
+      anchors: [
+        { id: 'P', x: 0, y: 0 },
+        { id: 'R', x: 4, y: 0, support: 'roller' },
+      ],
+    });
+    expect(parsed.anchors.map((a) => a.support)).toEqual(['pin', 'roller']);
+  });
+
+  it('rejects unknown supports', () => {
+    expect(() => parseLevelSpec({ ...DEFAULT_LEVEL, anchors: [{ id: 'X', x: 0, y: 0, support: 'hinge' }] })).toThrow(/support "hinge"/);
+  });
+});

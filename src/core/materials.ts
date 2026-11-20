@@ -14,6 +14,8 @@ export interface Material {
   compressionCapacity: number;
   /** Bending stiffness EI used for Euler buckling (kN·m²); 0 for cable. */
   bucklingStiffness: number;
+  /** Axial stiffness EA (kN): how much the member resists stretching. */
+  axialStiffness: number;
   massPerMetre: number;
   costPerMetre: number;
   maxLength: number;
@@ -30,7 +32,8 @@ export const MATERIALS: MaterialTable = {
     name: 'Road',
     tensionCapacity: 120,
     compressionCapacity: 120,
-    bucklingStiffness: 250,
+    bucklingStiffness: 24,
+    axialStiffness: 400_000,
     massPerMetre: 150,
     costPerMetre: 100,
     maxLength: 2,
@@ -40,9 +43,10 @@ export const MATERIALS: MaterialTable = {
   wood: {
     id: 'wood',
     name: 'Wood',
-    tensionCapacity: 40,
-    compressionCapacity: 50,
-    bucklingStiffness: 60,
+    tensionCapacity: 60,
+    compressionCapacity: 90,
+    bucklingStiffness: 25,
+    axialStiffness: 100_000,
     massPerMetre: 20,
     costPerMetre: 50,
     maxLength: 2,
@@ -54,7 +58,8 @@ export const MATERIALS: MaterialTable = {
     name: 'Steel',
     tensionCapacity: 250,
     compressionCapacity: 250,
-    bucklingStiffness: 700,
+    bucklingStiffness: 200,
+    axialStiffness: 1_000_000,
     massPerMetre: 60,
     costPerMetre: 150,
     maxLength: 4,
@@ -67,6 +72,7 @@ export const MATERIALS: MaterialTable = {
     tensionCapacity: 300,
     compressionCapacity: 0,
     bucklingStiffness: 0,
+    axialStiffness: 300_000,
     massPerMetre: 8,
     costPerMetre: 80,
     maxLength: 10,

@@ -2,7 +2,9 @@
 
 A 2D bridge-building puzzle game that runs in the browser. You build bridges across rock cliffs, soft soil, rivers and canyons using wood, steel and cables. A test vehicle then drives across under real structural physics. The game also explains *why* a bridge stands or fails.
 
-**Status:** Milestone 3 is built: you can design bridges in a sandbox level. Testing them under load arrives with the physics in milestones 4 and 5. See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full plan.
+**Sandbox:** the starting level has a 12 m gap with an anchor at road level and another 2 m down each cliff face. A road segment braced up from the lower anchor makes a stable triangle straight away. The right bank's road-level anchor is a **roller** (drawn on little wheels): it holds the bridge up but lets it slide sideways, like a real bridge bearing, so the deck carries tension. Every material is available, with a $10,000 budget.
+
+**Status:** Milestones 3 and 4 are built. You can design bridges in a sandbox level and see the forces in them with Force Analysis. Driving a vehicle across arrives with the simulation in milestone 5. See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full plan.
 
 ## Playing
 
@@ -20,6 +22,12 @@ A 2D bridge-building puzzle game that runs in the browser. You build bridges acr
 - **Mirror (M):** each member you place is also placed reflected across the centre line.
 - **Grid (G):** cycles the grid size through 1 m, 0.5 m and 0.25 m.
 - **Undo:** Ctrl/⌘+Z. **Redo:** Ctrl+Y or Ctrl/⌘+Shift+Z.
+- **Force Analysis (F):** colours each member by its force: blue for tension, red for compression, grey dashes for a slack cable. The darker the colour, the closer the member is to its limit.
+  - Hover over a member to see its force, its capacity and the percentage used.
+  - Choose a load case: self-weight, the vehicle at a position you set with the slider (the vehicle is drawn on the bridge), or the worst case across every position (the vehicle is drawn where the highest load occurs). A line under the controls explains what's being modelled.
+  - Colours are scaled to the most heavily used member; the legend says what the darkest shade means.
+  - With the Select tool, click a joint to see its free body diagram: every force acting on it, drawn to scale with labelled arrowheads, adding up to zero. The panel says in words whether each member pulls or pushes the joint. The joint, its members and their other ends are labelled on the bridge, and hovering a row highlights that member (hovering a member highlights its row).
+  - You can keep building while the view is open, and it updates as you go.
 
 ## Development
 

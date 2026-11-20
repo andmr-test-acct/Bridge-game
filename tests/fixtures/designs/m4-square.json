@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "joints": [
+    { "id": "J1", "x": 0, "y": 2 },
+    { "id": "J2", "x": 4, "y": 2 }
+  ],
+  "members": [
+    { "id": "M1", "a": "A1", "b": "J1", "material": "wood" },
+    { "id": "M2", "a": "A2", "b": "J2", "material": "wood" },
+    { "id": "M3", "a": "J1", "b": "J2", "material": "steel" }
+  ]
+}

@@ -41,7 +41,8 @@ export interface BoundsInfo {
 }
 
 export interface LevelInfo {
-  anchors: { id: string; x: number; y: number }[];
+  /** `support` added in M4 (AC-M4-25): 'pin' unless the level says 'roller'. */
+  anchors: { id: string; x: number; y: number; support: 'pin' | 'roller' }[];
   buildArea: BoundsInfo;
   budget: number;
   /** Material IDs the level allows, e.g. ["road", "wood"]. */
@@ -93,8 +94,83 @@ export interface BuilderHook {
   setCamera(camera: { center?: Vec2; zoom?: number }): void;
 }
 
+// ---- M4 additions (docs/acceptance/M04-force-analysis.md) ----
+
+export type LoadCase = 'self-weight' | 'vehicle' | 'envelope';
+
+export interface AnalysisMemberInfo {
+  id: string;
+  state: 'tension' | 'compression' | 'slack';
+  /** kN, + tension / − compression. For the envelope, the governing (higher-utilisation) extreme. */
+  force: number;
+  capacity: number;
+  utilisation: number;
+  /** Colour the member is drawn in, '#rrggbb'. */
+  colour: string;
+  dashed: boolean;
+}
+
+export interface AnalysisInfo {
+  open: boolean;
+  loadCase: LoadCase;
+  /** Vehicle position s, 0..1 (used by the 'vehicle' load case). */
+  vehiclePosition: number;
+  /** null while the view is closed. */
+  stable: boolean | null;
+  /** e.g. "Structure is unstable — add bracing"; null when there is nothing to say. */
+  message: string | null;
+  freeJoints: string[];
+  /** Empty when closed or unstable. */
+  members: AnalysisMemberInfo[];
+  reactions: { id: string; fx: number; fy: number; capacity: number | null; utilisation: number | null }[];
+  /** The vehicle drawn on the bridge (AC-M4-19/20); null for self-weight or with no deck. */
+  vehicle: null | { id: string; name: string; s: number; wheels: Vec2[] };
+  /** What is highlighted by hovering a free body diagram row or a member (AC-M4-24). */
+  highlight: null | { kind: 'member' | 'load' | 'reaction'; id: string };
+  /** Free body diagram of the selected joint (Select tool), if any. */
+  fbd: null | {
+    joint: string;
+    arrows: { kind: 'member' | 'load' | 'reaction'; id: string; fx: number; fy: number }[];
+    sumFx: number;
+    sumFy: number;
+  };
+  /** Increments every time the analysis is recomputed. */
+  revision: number;
+}
+
+/** An arrow drawn on the canvas in the last frame, in screen pixels. */
+export interface DrawnArrow {
+  kind: 'member' | 'load' | 'reaction';
+  /** Member ID, loaded joint ID, or anchor ID. */
+  id: string;
+  from: Vec2;
+  to: Vec2;
+  /** Arrowhead length in px, drawn at `to` (AC-M4-22). */
+  head: number;
+  /** Drawn highlighted (AC-M4-24). */
+  highlighted: boolean;
+}
+
+/** An ID label drawn on the canvas in the last frame (AC-M4-23), in screen pixels. */
+export interface DrawnLabel {
+  kind: 'member' | 'joint';
+  id: string;
+  /** Centre of the label. */
+  at: Vec2;
+}
+
+export interface AnalysisHook {
+  /** Replace the design with design JSON (as Editor#loadDesign). */
+  loadDesign(json: string): void;
+  getAnalysis(): AnalysisInfo;
+  getDrawnArrows(): DrawnArrow[];
+  getDrawnLabels(): DrawnLabel[];
+  /** The symbol drawn for each anchor (AC-M4-26). */
+  getDrawnAnchors(): { id: string; symbol: 'pin' | 'roller' }[];
+}
+
 /** The full hook as browser tests see it. Each milestone adds a part. */
-export type BridgeTestHook = SceneCameraHook & BuilderHook;
+export type BridgeTestHook = SceneCameraHook & BuilderHook & AnalysisHook;
 
 declare global {
   interface Window {

@@ -45,6 +45,13 @@ export async function startStaticServer(root: string, prefix = '/'): Promise<Sta
   const { port } = server.address() as AddressInfo;
   return {
     url: `http://127.0.0.1:${port}${normPrefix}`,
-    close: () => new Promise((resolve) => server.close(() => resolve())),
+    // Close every socket first: browsers may open a spare (pre-connected) socket that
+    // never sends a request, and server.close() alone would wait for Node's 60 s
+    // header timeout before giving up on it (seen as an intermittent CI timeout).
+    close: () =>
+      new Promise((resolve) => {
+        server.close(() => resolve());
+        server.closeAllConnections();
+      }),
   };
 }

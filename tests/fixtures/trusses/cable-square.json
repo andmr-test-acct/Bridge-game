@@ -1,0 +1,27 @@
+{
+  "description": "2 × 2 m square pinned at A(0,0) and B(2,0), top C(0,2) and D(2,2), wood sides and top, wood diagonal A–D, CABLE diagonal B–C. 10 kN pushes C to the right; self-weight off. Racking to the right stretches A–D and shortens B–C, so the cable would be in compression: it goes slack (force 0). Re-solved without it, by hand: joint C gives C–D = -10 kN, A–C = 0; joint D gives A–D = +10·√2 = 14.1421 kN, B–D = -10 kN.",
+  "model": {
+    "nodes": [
+      { "id": "A", "x": 0, "y": 0 },
+      { "id": "B", "x": 2, "y": 0 },
+      { "id": "C", "x": 0, "y": 2 },
+      { "id": "D", "x": 2, "y": 2 }
+    ],
+    "members": [
+      { "id": "AC", "a": "A", "b": "C", "material": "wood" },
+      { "id": "BD", "a": "B", "b": "D", "material": "wood" },
+      { "id": "CD", "a": "C", "b": "D", "material": "wood" },
+      { "id": "AD", "a": "A", "b": "D", "material": "steel" },
+      { "id": "BC", "a": "B", "b": "C", "material": "cable" }
+    ],
+    "supports": [
+      { "node": "A", "x": true, "y": true },
+      { "node": "B", "x": true, "y": true }
+    ],
+    "loads": [{ "node": "C", "fx": 10, "fy": 0 }]
+  },
+  "expected": {
+    "slack": ["BC"],
+    "members": { "AC": 0, "BD": -10, "CD": -10, "AD": 14.1421, "BC": 0 }
+  }
+}

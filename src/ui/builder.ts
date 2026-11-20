@@ -49,6 +49,8 @@ export class Builder {
   hover: Vec2 | null = null;
   drag: Drag | null = null;
   message: { text: string; at: number } | null = null;
+  /** Raw (unsnapped) pointer position and the world size of a pixel, for hover info. */
+  pointer: PointerAt | null = null;
 
   private pressed: { jointId: string; start: Vec2 } | null = null;
   private readonly listeners = new Set<() => void>();
@@ -159,6 +161,7 @@ export class Builder {
   }
 
   pointerMove({ world, pxToWorld }: PointerAt): void {
+    this.pointer = { world, pxToWorld };
     if (this.tool === 'build') {
       this.hover = this.snap(world, pxToWorld);
       if (this.placing) this.updatePreview(this.hover);
@@ -183,8 +186,15 @@ export class Builder {
     this.emit();
   }
 
+  /** The member under the raw pointer (within the pick distance), if any. */
+  hoveredMember(): string | null {
+    const p = this.pointer;
+    return p ? this.editor.memberNear(p.world, MEMBER_PICK_PX * p.pxToWorld) : null;
+  }
+
   pointerLeave(): void {
     this.hover = null;
+    this.pointer = null;
     this.emit();
   }
 

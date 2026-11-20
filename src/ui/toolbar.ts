@@ -4,6 +4,7 @@ import { MATERIAL_IDS, MATERIALS } from '../core/materials';
 import type { Game } from '../game';
 import type { Camera } from '../render/camera';
 import { hudModel } from './hud';
+import { topLeftColumn } from './layout';
 
 const MESSAGE_MS = 3000;
 
@@ -48,11 +49,13 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   grid.title = 'Grid size (G)';
   const del = button('delete', 'Delete', () => b().deleteSelection());
   del.title = 'Delete the selected member or joint (Delete / Backspace)';
+  const analysis = button('analysis-toggle', 'Force Analysis', () => game.analysis.toggle());
+  analysis.title = 'Force Analysis (F): see tension and compression; select a joint for its free body diagram';
   const undo = button('undo', 'Undo', () => b().undo());
   undo.title = 'Undo (Ctrl+Z)';
   const redo = button('redo', 'Redo', () => b().redo());
   redo.title = 'Redo (Ctrl+Y or Ctrl+Shift+Z)';
-  bar.append(toolBuild, toolSelect, del, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo);
+  bar.append(toolBuild, toolSelect, del, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo, el('span', { class: 'sep' }), analysis);
 
   const hud = el('div', { class: 'hud', 'aria-live': 'polite' });
   const cost = el('span', { 'data-testid': 'hud-cost', class: 'hud-cost' });
@@ -63,7 +66,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
 
   const tooltip = el('div', { 'data-testid': 'placement-tooltip', class: 'tooltip' });
   const message = el('div', { 'data-testid': 'message', class: 'message', role: 'status' });
-  root.append(bar, hud, tooltip, message);
+  topLeftColumn(root).prepend(bar);
+  root.append(hud, tooltip, message);
 
   let messageTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -83,6 +87,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     mirror.setAttribute('aria-pressed', String(game.editor.mirror));
     grid.textContent = `Grid ${builder.gridSize} m`;
     del.disabled = !builder.canDeleteSelection;
+    analysis.setAttribute('aria-pressed', String(game.analysis.open));
     undo.disabled = !game.editor.canUndo;
     redo.disabled = !game.editor.canRedo;
 

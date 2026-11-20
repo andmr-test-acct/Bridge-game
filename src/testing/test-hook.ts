@@ -6,6 +6,10 @@
 import type { Bounds, Vec2 } from '../core/geometry';
 import { mirrorAxisOf, parseLevelSpec } from '../core/level';
 import type { Game } from '../game';
+import { analysisArrows, type DrawnArrow } from '../render/analysis-arrows';
+import { analysisLabels, type DrawnLabel } from '../render/analysis-labels';
+import { anchorSymbols } from '../render/design-renderer';
+import type { AnalysisInfo } from '../ui/analysis-view';
 import type { Camera, CameraState } from '../render/camera';
 import type { Tool } from '../ui/builder';
 
@@ -15,7 +19,7 @@ export interface TestHook {
   worldToScreen(p: Vec2): Vec2;
   screenToWorld(p: Vec2): Vec2;
   loadLevel(level: unknown): void;
-  getLevel(): { anchors: { id: string; x: number; y: number }[]; buildArea: Bounds; budget: number; materials: string[]; mirrorAxisX: number };
+  getLevel(): { anchors: { id: string; x: number; y: number; support: 'pin' | 'roller' }[]; buildArea: Bounds; budget: number; materials: string[]; mirrorAxisX: number };
   getDesign(): {
     joints: { id: string; x: number; y: number }[];
     members: { id: string; a: string; b: string; material: string; length: number }[];
@@ -33,6 +37,11 @@ export interface TestHook {
   };
   getCost(): number;
   setCamera(camera: { center?: Vec2; zoom?: number }): void;
+  loadDesign(json: string): void;
+  getAnalysis(): AnalysisInfo;
+  getDrawnArrows(): DrawnArrow[];
+  getDrawnLabels(): DrawnLabel[];
+  getDrawnAnchors(): { id: string; symbol: 'pin' | 'roller' }[];
 }
 
 export interface HookTarget {
@@ -55,7 +64,7 @@ export function createTestHook(app: HookTarget): TestHook {
     getLevel: () => {
       const l = app.game.level;
       return {
-        anchors: l.anchors.map((a) => ({ id: a.id, x: a.x, y: a.y })),
+        anchors: l.anchors.map((a) => ({ id: a.id, x: a.x, y: a.y, support: a.support ?? 'pin' })),
         buildArea: { ...l.buildArea },
         budget: l.budget,
         materials: [...l.materials],
@@ -76,6 +85,12 @@ export function createTestHook(app: HookTarget): TestHook {
       app.camera.setView(c);
       app.requestRender();
     },
+
+    loadDesign: (json) => app.game.editor.loadDesign(json),
+    getAnalysis: () => app.game.analysis.info(),
+    getDrawnArrows: () => analysisArrows(app.game, app.camera),
+    getDrawnLabels: () => analysisLabels(app.game, app.camera),
+    getDrawnAnchors: () => anchorSymbols(app.game.level.anchors),
   };
 }
 

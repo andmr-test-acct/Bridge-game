@@ -1,0 +1,23 @@
+{
+  "description": "2 × 2 m square pinned at both bottom corners, no diagonal: it can sway, so it is a mechanism with the two top joints free to move.",
+  "model": {
+    "nodes": [
+      { "id": "BL", "x": 0, "y": 0 },
+      { "id": "BR", "x": 2, "y": 0 },
+      { "id": "TL", "x": 0, "y": 2 },
+      { "id": "TR", "x": 2, "y": 2 }
+    ],
+    "members": [
+      { "id": "left", "a": "BL", "b": "TL", "material": "wood" },
+      { "id": "right", "a": "BR", "b": "TR", "material": "wood" },
+      { "id": "top", "a": "TL", "b": "TR", "material": "wood" },
+      { "id": "bottom", "a": "BL", "b": "BR", "material": "wood" }
+    ],
+    "supports": [
+      { "node": "BL", "x": true, "y": true },
+      { "node": "BR", "x": true, "y": true }
+    ],
+    "loads": [{ "node": "TL", "fx": 2, "fy": -5 }]
+  },
+  "expected": { "freeNodes": ["TL", "TR"] }
+}

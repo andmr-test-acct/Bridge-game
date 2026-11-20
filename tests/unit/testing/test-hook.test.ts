@@ -14,8 +14,10 @@ function setup() {
   const camera = new Camera({ center: { x: 1, y: 2 }, zoom: 40, minZoom: 5, maxZoom: 400, viewport: { width: 640, height: 480 } });
   const game = new Game();
   const requestRender = vi.fn();
-  // Compile-time check: the app's hook satisfies the full contract the browser tests rely on.
-  const hook: BridgeTestHook = createTestHook({ camera, game, requestRender });
+  const hook = createTestHook({ camera, game, requestRender });
+  // Compile-time check: the app's hook satisfies the contract the browser tests rely on.
+  const contract: BridgeTestHook = hook;
+  void contract;
   return { camera, game, hook, requestRender };
 }
 
@@ -50,8 +52,8 @@ describe('createTestHook: builder (M3)', () => {
     hook.loadLevel(FIXTURE);
     expect(hook.getLevel()).toEqual({
       anchors: [
-        { id: 'A1', x: 0, y: -2 },
-        { id: 'A2', x: 8, y: -2 },
+        { id: 'A1', x: 0, y: -2, support: 'pin' },
+        { id: 'A2', x: 8, y: -2, support: 'pin' },
       ],
       buildArea: { minX: -1, minY: -3, maxX: 9, maxY: 3 },
       budget: 1000,
@@ -78,5 +80,16 @@ describe('createTestHook: builder (M3)', () => {
     hook.setCamera({ center: { x: 4, y: 0 }, zoom: 50 });
     expect(camera.snapshot()).toMatchObject({ center: { x: 4, y: 0 }, zoom: 50 });
     expect(requestRender).toHaveBeenCalled();
+  });
+});
+
+describe('createTestHook: analysis (M4)', () => {
+  it('loads a design and reports the analysis and drawn arrows', () => {
+    const { hook } = setup();
+    hook.loadLevel(JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/levels/m4-analysis.json'), 'utf8')));
+    hook.loadDesign(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/designs/m4-king-post.json'), 'utf8'));
+    expect(hook.getDesign().members).toHaveLength(5);
+    expect(hook.getAnalysis().open).toBe(false);
+    expect(hook.getDrawnArrows()).toEqual([]);
   });
 });

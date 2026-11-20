@@ -1,0 +1,23 @@
+{
+  "description": "Two-panel truss over A1(0,0)–A2(4,0) with both diagonals in each panel. Under gravity the diagonals rising towards the centre (A1–T2, A2–T2) are compressed, and they are cables, so they go slack. The steel diagonals T1–J1 and T3–J1 carry the shear, leaving a stable Pratt truss.",
+  "schemaVersion": 1,
+  "joints": [
+    { "id": "J1", "x": 2, "y": 0 },
+    { "id": "T1", "x": 0, "y": 2 },
+    { "id": "T2", "x": 2, "y": 2 },
+    { "id": "T3", "x": 4, "y": 2 }
+  ],
+  "members": [
+    { "id": "D1", "a": "A1", "b": "J1", "material": "road" },
+    { "id": "D2", "a": "J1", "b": "A2", "material": "road" },
+    { "id": "V1", "a": "A1", "b": "T1", "material": "wood" },
+    { "id": "V2", "a": "J1", "b": "T2", "material": "wood" },
+    { "id": "V3", "a": "A2", "b": "T3", "material": "wood" },
+    { "id": "C1", "a": "T1", "b": "T2", "material": "wood" },
+    { "id": "C2", "a": "T2", "b": "T3", "material": "wood" },
+    { "id": "S1", "a": "T1", "b": "J1", "material": "steel" },
+    { "id": "S2", "a": "T3", "b": "J1", "material": "steel" },
+    { "id": "K1", "a": "A1", "b": "T2", "material": "cable" },
+    { "id": "K2", "a": "A2", "b": "T2", "material": "cable" }
+  ]
+}

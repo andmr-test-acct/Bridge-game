@@ -1,7 +1,37 @@
 # M4: Static Solver and Force Analysis, Acceptance Criteria
 
-**Status:** Draft, awaiting approval
+**Status:** **Done**, signed off on 2026-11-20. All 28 criteria pass, including AC-M4-19 to AC-M4-28, which were added after play-testing.
 **Goal:** a correct static truss solver, and the Force Analysis view in build mode (§4), including free body diagrams for joints.
+
+**Conventions used by the tests:** these interaction details aren't fixed by the criteria themselves. The full interfaces are in the headers of the test files in `tests/acceptance/m04/`.
+- **Solver:** `solveTruss(model, { selfWeight })` takes:
+  - nodes and members;
+  - supports, with a restraint flag per direction, plus a type and capacity for soil anchors;
+  - loads in kN, with y pointing up.
+
+  Forces are positive in tension. Self-weight is massPerMetre × length × 9.81 / 1000 kN, applied half at each end. Each material gains an `axialStiffness` (EA) value, needed when a structure has more members than the minimum.
+- **Soil anchors:** utilisation is the size of the whole reaction force divided by the anchor's capacity. Levels set this with `anchors[].capacity`.
+- **Vehicles** (`src/core/vehicles.ts`): car, truck and heavy truck, each with a mass and axles (each axle has an offset and a share of the weight). Levels list their vehicles in `vehicles`, and the default is the car.
+- **Vehicle position:**
+  - the vehicle drives left to right;
+  - its front axle is at x = deck start + s × (deck length + wheelbase);
+  - wheels at or beyond either end of the deck are on the approach roads.
+- **Load cases:**
+  - "Vehicle at position" is self-weight plus the vehicle;
+  - "Worst case" takes the extremes over a sweep of the vehicle across the deck, in steps of at most 0.1 m.
+- **Display:**
+  - a member's colour gets darker as its utilisation rises (tension blue, compression red, slack grey and dashed);
+  - hovering over a member in the Force Analysis view shows its tooltip;
+  - the free body diagram follows the Select tool's selection, so you can keep building while the view is open.
+- **UI hooks for tests** (`data-testid`):
+  - controls: `analysis-toggle`, `load-case` (options `self-weight`, `vehicle`, `envelope`) and `vehicle-position` (0 to 1);
+  - messages and tooltips: `analysis-message`, `member-tooltip`;
+  - the free body diagram: `fbd-panel`, `fbd-row`, `fbd-sum-x`, `fbd-sum-y`;
+  - anchor labels: `anchor-label-<id>`.
+  - free body diagram rows also carry `data-kind`, `data-id` and, while highlighted, `data-highlighted="true"`.
+
+  The test-hook additions are described in `tests/support/hook.ts`.
+- **Balancing:** the first pass (AC-M4-27 and AC-M4-28) means buckling now takes over at about 70–83% of each material's maximum length, and the reference Warren truss meets all four targets: wood + car 70%, wood + truck 127%, steel + truck 71%, steel + heavy truck 111%. Final tuning happens in M11.
 
 ## Fixtures (hand-calculated)
 
@@ -42,6 +72,53 @@
 - **AC-M4-17** `[Browser]` (§4). Editing the design while Force Analysis is open runs the analysis again automatically. Analysing never changes the design itself: the design is identical before and after.
 - **AC-M4-18** `[Browser]` (§4). Anchor reactions are drawn as arrows. Soil anchors also show their capacity and utilisation.
 
+### Added after play-testing on 2026-11-20
+- **AC-M4-19** `[Browser]` (§4, §7.2). **The vehicle is shown.** In "Vehicle at position", the vehicle is drawn at the slider position, and it moves when the slider moves. The test hook reports `vehicle.wheels`, with each wheel at x = front axle x − axle offset (as in the vehicle-position convention below). A wheel on the deck sits on the road surface. A wheel on an approach road sits at the height of that end of the deck. No vehicle is shown for self-weight.
+- **AC-M4-20** `[Browser]` (§4). **Each load case says what it models.** A line of text (`analysis-explainer`) describes the current load case:
+  - **Self-weight:** the bridge's own weight only.
+  - **Vehicle at position:** self-weight plus the named vehicle, and how far across it is as a percentage.
+  - **Worst case:** the named vehicle driven across in 0.1 m steps, with the number of positions, plus self-weight. It says that each member shows its most severe force, and states the critical position. The vehicle is drawn at that critical position, which is also the load state used for the free body diagram and reactions.
+- **AC-M4-21** `[Browser]` (§4). **Colours spread across the actual range.** Colours are scaled to the most heavily used member in the current view:
+  - that member is drawn in the darkest shade;
+  - a scale label (`analysis-scale`) states the utilisation the darkest shade represents, for example "Darkest = 4% of capacity";
+  - members above 100% are drawn thicker, and the scale label says they are overloaded.
+- **AC-M4-22** `[Browser]` (§4). **Free body diagram direction is clear.**
+  - Every arrow in the free body diagram is drawn with an arrowhead at least 10 px long, at the end the force points to, over a light outline.
+  - Each row in the panel states the direction in words:
+    - a member "pulls *joint* toward *other end*" (tension) or "pushes *joint* away from *other end*" (compression);
+    - a load "acts down";
+    - a reaction "pushes" in its direction.
+
+### Added after play-testing on 2026-11-20 (second round)
+- **AC-M4-23** `[Browser]` (§4). **Labels for what the free body diagram mentions.**
+  - While a joint's free body diagram is open, the canvas labels:
+    - the selected joint;
+    - each member in the diagram, near its midpoint;
+    - each joint or anchor at the other end of those members.
+  - Labels use the same IDs as the panel, and nothing else is labelled.
+  - The labels disappear when the selection clears or the view closes.
+- **AC-M4-24** `[Browser]` (§4). **Linked highlighting.**
+  - Hovering a row of the free body diagram panel highlights that member, or that load or reaction, and its arrow on the canvas.
+  - Hovering a member on the canvas highlights its row in the panel, if that member is in the diagram.
+  - Moving away clears the highlight.
+- **AC-M4-25** `[Logic]` (§7.1). **Roller supports.**
+  - **Levels:** `anchors[].support` may be `"pin"` (the default) or `"roller"`, and any other value is rejected.
+  - **The solver:** a roller holds only vertically, so its horizontal reaction is 0.
+  - **The physics it shows:** a king-post truss on a pin and a roller carries real tension in its deck under self-weight, whereas on two pins the deck carries almost none.
+  - **The sandbox:** its right-bank road-level anchor is a roller, and its other anchors are pins.
+- **AC-M4-26** `[Browser]` (§7.1). **Rollers are visible.** Anchors are drawn as either a pin or a roller (the test hook reports the symbol drawn for each anchor), matching the level's `support` values.
+
+### Balancing, first pass (agreed on 2026-11-20; final tuning in M11)
+- **AC-M4-27** `[Logic]` (§6). **Long members buckle.** For road, wood and steel, the buckling crossover length π√(EI ÷ crushing capacity) lies between 50% and 90% of the material's maximum length.
+- **AC-M4-28** `[Logic]` (§6, §7.2). **Materials progress.** On the reference 12 m Warren truss (`tests/fixtures/designs/balance-warren.json` on the `balance-12m` level: road deck, wood diagonals and top chord, 1.5 m deep, pin at A1 and roller at A2), the worst-case peak member utilisation is:
+
+  | Version | Vehicle | Required peak |
+  |---|---|---|
+  | Wood | Car | 40% to 90% |
+  | Wood | Truck | Over 100% |
+  | Steel (same geometry, wood replaced by steel) | Truck | Under 100% |
+  | Steel | Heavy truck | Over 100% |
+
 ## Implementation tests expected
 - **Unit:**
   - the stiffness matrix for a single member;
@@ -60,5 +137,5 @@
 - **E2E:** **WF-02** (analyse while building).
 
 ## Manual sign-off
-- [ ] On a truss you build yourself, the tension and compression pattern matches what you'd expect. For example, in a simple truss carrying load downwards, the top chord should be in compression and the bottom chord in tension.
-- [ ] The free body diagram arrows are easy to read at a normal zoom level.
+- [x] On a truss you build yourself, the tension and compression pattern matches what you'd expect. For example, in a simple truss carrying load downwards, the top chord should be in compression and the bottom chord in tension. Confirmed on the sandbox Warren truss, which shows the classic pattern now that the right bank has a roller.
+- [x] The free body diagram arrows are easy to read at a normal zoom level. Confirmed after AC-M4-22 to AC-M4-24 (arrowheads, labels, highlighting). Arrow labels can still overlap a little at a busy joint; that's acceptable for now.

@@ -1,0 +1,201 @@
+{
+  "description": "Reference 12 m Warren truss for balancing (AC-M4-28): road deck A1–A2 in 2 m panels, wood diagonals (1.80 m) and top chord (2 m) at 1.5 m depth.",
+  "schemaVersion": 1,
+  "joints": [
+    {
+      "id": "D1",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "id": "D2",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "id": "D3",
+      "x": 6,
+      "y": 0
+    },
+    {
+      "id": "D4",
+      "x": 8,
+      "y": 0
+    },
+    {
+      "id": "D5",
+      "x": 10,
+      "y": 0
+    },
+    {
+      "id": "T1",
+      "x": 1,
+      "y": 1.5
+    },
+    {
+      "id": "T2",
+      "x": 3,
+      "y": 1.5
+    },
+    {
+      "id": "T3",
+      "x": 5,
+      "y": 1.5
+    },
+    {
+      "id": "T4",
+      "x": 7,
+      "y": 1.5
+    },
+    {
+      "id": "T5",
+      "x": 9,
+      "y": 1.5
+    },
+    {
+      "id": "T6",
+      "x": 11,
+      "y": 1.5
+    }
+  ],
+  "members": [
+    {
+      "id": "R1",
+      "a": "A1",
+      "b": "D1",
+      "material": "road"
+    },
+    {
+      "id": "R2",
+      "a": "D1",
+      "b": "D2",
+      "material": "road"
+    },
+    {
+      "id": "R3",
+      "a": "D2",
+      "b": "D3",
+      "material": "road"
+    },
+    {
+      "id": "R4",
+      "a": "D3",
+      "b": "D4",
+      "material": "road"
+    },
+    {
+      "id": "R5",
+      "a": "D4",
+      "b": "D5",
+      "material": "road"
+    },
+    {
+      "id": "R6",
+      "a": "D5",
+      "b": "A2",
+      "material": "road"
+    },
+    {
+      "id": "W1",
+      "a": "A1",
+      "b": "T1",
+      "material": "wood"
+    },
+    {
+      "id": "W2",
+      "a": "T1",
+      "b": "D1",
+      "material": "wood"
+    },
+    {
+      "id": "W3",
+      "a": "D1",
+      "b": "T2",
+      "material": "wood"
+    },
+    {
+      "id": "W4",
+      "a": "T2",
+      "b": "D2",
+      "material": "wood"
+    },
+    {
+      "id": "W5",
+      "a": "D2",
+      "b": "T3",
+      "material": "wood"
+    },
+    {
+      "id": "W6",
+      "a": "T3",
+      "b": "D3",
+      "material": "wood"
+    },
+    {
+      "id": "W7",
+      "a": "D3",
+      "b": "T4",
+      "material": "wood"
+    },
+    {
+      "id": "W8",
+      "a": "T4",
+      "b": "D4",
+      "material": "wood"
+    },
+    {
+      "id": "W9",
+      "a": "D4",
+      "b": "T5",
+      "material": "wood"
+    },
+    {
+      "id": "W10",
+      "a": "T5",
+      "b": "D5",
+      "material": "wood"
+    },
+    {
+      "id": "W11",
+      "a": "D5",
+      "b": "T6",
+      "material": "wood"
+    },
+    {
+      "id": "W12",
+      "a": "T6",
+      "b": "A2",
+      "material": "wood"
+    },
+    {
+      "id": "C1",
+      "a": "T1",
+      "b": "T2",
+      "material": "wood"
+    },
+    {
+      "id": "C2",
+      "a": "T2",
+      "b": "T3",
+      "material": "wood"
+    },
+    {
+      "id": "C3",
+      "a": "T3",
+      "b": "T4",
+      "material": "wood"
+    },
+    {
+      "id": "C4",
+      "a": "T4",
+      "b": "T5",
+      "material": "wood"
+    },
+    {
+      "id": "C5",
+      "a": "T5",
+      "b": "T6",
+      "material": "wood"
+    }
+  ]
+}
