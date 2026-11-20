@@ -1,0 +1,24 @@
+{
+  "description": "square-unbraced with one diagonal (BL–TR) added: stable.",
+  "model": {
+    "nodes": [
+      { "id": "BL", "x": 0, "y": 0 },
+      { "id": "BR", "x": 2, "y": 0 },
+      { "id": "TL", "x": 0, "y": 2 },
+      { "id": "TR", "x": 2, "y": 2 }
+    ],
+    "members": [
+      { "id": "left", "a": "BL", "b": "TL", "material": "wood" },
+      { "id": "right", "a": "BR", "b": "TR", "material": "wood" },
+      { "id": "top", "a": "TL", "b": "TR", "material": "wood" },
+      { "id": "bottom", "a": "BL", "b": "BR", "material": "wood" },
+      { "id": "diag", "a": "BL", "b": "TR", "material": "steel" }
+    ],
+    "supports": [
+      { "node": "BL", "x": true, "y": true },
+      { "node": "BR", "x": true, "y": true }
+    ],
+    "loads": [{ "node": "TL", "fx": 2, "fy": -5 }]
+  },
+  "expected": {}
+}

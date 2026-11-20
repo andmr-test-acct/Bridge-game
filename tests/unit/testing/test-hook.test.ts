@@ -5,7 +5,10 @@ import { DEMO_SCENE } from '../../../src/core/scene';
 import { Game } from '../../../src/game';
 import { Camera } from '../../../src/render/camera';
 import { createTestHook } from '../../../src/testing/test-hook';
-import type { BridgeTestHook } from '../../support/hook';
+// Checks the parts of the contract built so far (M2, M3). Switch to the full
+// BridgeTestHook once the M4 analysis hook is implemented.
+import type { BuilderHook, SceneCameraHook } from '../../support/hook';
+type BridgeTestHook = SceneCameraHook & BuilderHook;
 import { REPO_ROOT } from '../../support/repo';
 
 const FIXTURE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/levels/m3-builder.json'), 'utf8'));

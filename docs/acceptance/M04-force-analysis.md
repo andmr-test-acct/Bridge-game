@@ -1,7 +1,36 @@
 # M4: Static Solver and Force Analysis, Acceptance Criteria
 
-**Status:** Draft, awaiting approval
+**Status:** Approved on 2026-11-20. Acceptance tests are written, and the build is in progress.
 **Goal:** a correct static truss solver, and the Force Analysis view in build mode (§4), including free body diagrams for joints.
+
+**Conventions used by the tests:** these interaction details aren't fixed by the criteria themselves. The full interfaces are in the headers of the test files in `tests/acceptance/m04/`.
+- **Solver:** `solveTruss(model, { selfWeight })` takes:
+  - nodes and members;
+  - supports, with a restraint flag per direction, plus a type and capacity for soil anchors;
+  - loads in kN, with y pointing up.
+
+  Forces are positive in tension. Self-weight is massPerMetre × length × 9.81 / 1000 kN, applied half at each end. Each material gains an `axialStiffness` (EA) value, needed when a structure has more members than the minimum.
+- **Soil anchors:** utilisation is the size of the whole reaction force divided by the anchor's capacity. Levels set this with `anchors[].capacity`.
+- **Vehicles** (`src/core/vehicles.ts`): car, truck and heavy truck, each with a mass and axles (each axle has an offset and a share of the weight). Levels list their vehicles in `vehicles`, and the default is the car.
+- **Vehicle position:**
+  - the vehicle drives left to right;
+  - its front axle is at x = deck start + s × (deck length + wheelbase);
+  - wheels at or beyond either end of the deck are on the approach roads.
+- **Load cases:**
+  - "Vehicle at position" is self-weight plus the vehicle;
+  - "Worst case" takes the extremes over a sweep of the vehicle across the deck, in steps of at most 0.1 m.
+- **Display:**
+  - a member's colour gets darker as its utilisation rises (tension blue, compression red, slack grey and dashed);
+  - hovering over a member in the Force Analysis view shows its tooltip;
+  - the free body diagram follows the Select tool's selection, so you can keep building while the view is open.
+- **UI hooks for tests** (`data-testid`):
+  - controls: `analysis-toggle`, `load-case` (options `self-weight`, `vehicle`, `envelope`) and `vehicle-position` (0 to 1);
+  - messages and tooltips: `analysis-message`, `member-tooltip`;
+  - the free body diagram: `fbd-panel`, `fbd-row`, `fbd-sum-x`, `fbd-sum-y`;
+  - anchor labels: `anchor-label-<id>`.
+
+  The test-hook additions are described in `tests/support/hook.ts`.
+- **Balancing note for M11:** with the current material values, buckling never limits a member at the lengths each material allows (for wood it only takes over above about 3.4 m). The solver and its tests handle buckling correctly, but the M9 buckling lesson will need materials tuned so that long struts actually buckle in play.
 
 ## Fixtures (hand-calculated)
 

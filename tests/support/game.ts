@@ -4,7 +4,7 @@ import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { requireBuild } from './builds';
 import { expectSceneDrawn, waitForHook } from './browser';
-import type { DesignInfo, EditorInfo, LevelInfo, Vec2 } from './hook';
+import type { AnalysisInfo, DesignInfo, DrawnArrow, EditorInfo, LevelInfo, Vec2 } from './hook';
 import { REPO_ROOT } from './repo';
 import { startStaticServer, type StaticServer } from './static-server';
 
@@ -50,6 +50,15 @@ export async function openLevel(page: Page, url: string, level: unknown = loadFi
   await page.evaluate((l) => window.__bridgeTest!.loadLevel(l), level);
   await page.evaluate((c) => window.__bridgeTest!.setCamera(c), TEST_CAMERA);
 }
+
+/** Load a design fixture (tests/fixtures/designs/<name>.json) through the hook. */
+export async function loadDesignFixture(page: Page, name: string): Promise<void> {
+  const json = fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/designs', `${name}.json`), 'utf8');
+  await page.evaluate((j) => window.__bridgeTest!.loadDesign(j), json);
+}
+
+export const analysis = (page: Page): Promise<AnalysisInfo> => page.evaluate(() => window.__bridgeTest!.getAnalysis());
+export const drawnArrows = (page: Page): Promise<DrawnArrow[]> => page.evaluate(() => window.__bridgeTest!.getDrawnArrows());
 
 export const design = (page: Page): Promise<DesignInfo> => page.evaluate(() => window.__bridgeTest!.getDesign());
 export const editor = (page: Page): Promise<EditorInfo> => page.evaluate(() => window.__bridgeTest!.getEditor());

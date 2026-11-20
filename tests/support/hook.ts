@@ -93,8 +93,64 @@ export interface BuilderHook {
   setCamera(camera: { center?: Vec2; zoom?: number }): void;
 }
 
+// ---- M4 additions (docs/acceptance/M04-force-analysis.md) ----
+
+export type LoadCase = 'self-weight' | 'vehicle' | 'envelope';
+
+export interface AnalysisMemberInfo {
+  id: string;
+  state: 'tension' | 'compression' | 'slack';
+  /** kN, + tension / − compression. For the envelope, the governing (higher-utilisation) extreme. */
+  force: number;
+  capacity: number;
+  utilisation: number;
+  /** Colour the member is drawn in, '#rrggbb'. */
+  colour: string;
+  dashed: boolean;
+}
+
+export interface AnalysisInfo {
+  open: boolean;
+  loadCase: LoadCase;
+  /** Vehicle position s, 0..1 (used by the 'vehicle' load case). */
+  vehiclePosition: number;
+  /** null while the view is closed. */
+  stable: boolean | null;
+  /** e.g. "Structure is unstable — add bracing"; null when there is nothing to say. */
+  message: string | null;
+  freeJoints: string[];
+  /** Empty when closed or unstable. */
+  members: AnalysisMemberInfo[];
+  reactions: { id: string; fx: number; fy: number; capacity: number | null; utilisation: number | null }[];
+  /** Free body diagram of the selected joint (Select tool), if any. */
+  fbd: null | {
+    joint: string;
+    arrows: { kind: 'member' | 'load' | 'reaction'; id: string; fx: number; fy: number }[];
+    sumFx: number;
+    sumFy: number;
+  };
+  /** Increments every time the analysis is recomputed. */
+  revision: number;
+}
+
+/** An arrow drawn on the canvas in the last frame, in screen pixels. */
+export interface DrawnArrow {
+  kind: 'member' | 'load' | 'reaction';
+  /** Member ID, loaded joint ID, or anchor ID. */
+  id: string;
+  from: Vec2;
+  to: Vec2;
+}
+
+export interface AnalysisHook {
+  /** Replace the design with design JSON (as Editor#loadDesign). */
+  loadDesign(json: string): void;
+  getAnalysis(): AnalysisInfo;
+  getDrawnArrows(): DrawnArrow[];
+}
+
 /** The full hook as browser tests see it. Each milestone adds a part. */
-export type BridgeTestHook = SceneCameraHook & BuilderHook;
+export type BridgeTestHook = SceneCameraHook & BuilderHook & AnalysisHook;
 
 declare global {
   interface Window {

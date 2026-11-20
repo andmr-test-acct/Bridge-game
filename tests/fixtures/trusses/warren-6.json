@@ -1,0 +1,288 @@
+{
+  "description": "6-panel Warren truss, 12 m span, 2 m deep, panel 2 m. Pin at B0, roller at B6. 10 kN down at B1..B5. Self-weight off. Expected forces (kN, + tension, - compression) by hand: bottom chord = M/h at the opposite top node, top chord = -M/h at the opposite bottom node, diagonals = shear / sin(theta) with sin(theta) = 2/sqrt(5); rising diagonals (B(i-1)-T(i)) = -V*sqrt(5)/2, falling (T(i)-B(i)) = +V*sqrt(5)/2, panel shears V = 25, 15, 5, -5, -15, -25.",
+  "model": {
+    "nodes": [
+      {
+        "id": "B0",
+        "x": 0,
+        "y": 0
+      },
+      {
+        "id": "B1",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "id": "B2",
+        "x": 4,
+        "y": 0
+      },
+      {
+        "id": "B3",
+        "x": 6,
+        "y": 0
+      },
+      {
+        "id": "B4",
+        "x": 8,
+        "y": 0
+      },
+      {
+        "id": "B5",
+        "x": 10,
+        "y": 0
+      },
+      {
+        "id": "B6",
+        "x": 12,
+        "y": 0
+      },
+      {
+        "id": "T1",
+        "x": 1,
+        "y": 2
+      },
+      {
+        "id": "T2",
+        "x": 3,
+        "y": 2
+      },
+      {
+        "id": "T3",
+        "x": 5,
+        "y": 2
+      },
+      {
+        "id": "T4",
+        "x": 7,
+        "y": 2
+      },
+      {
+        "id": "T5",
+        "x": 9,
+        "y": 2
+      },
+      {
+        "id": "T6",
+        "x": 11,
+        "y": 2
+      }
+    ],
+    "members": [
+      {
+        "id": "b0",
+        "a": "B0",
+        "b": "B1",
+        "material": "steel"
+      },
+      {
+        "id": "b1",
+        "a": "B1",
+        "b": "B2",
+        "material": "steel"
+      },
+      {
+        "id": "b2",
+        "a": "B2",
+        "b": "B3",
+        "material": "steel"
+      },
+      {
+        "id": "b3",
+        "a": "B3",
+        "b": "B4",
+        "material": "steel"
+      },
+      {
+        "id": "b4",
+        "a": "B4",
+        "b": "B5",
+        "material": "steel"
+      },
+      {
+        "id": "b5",
+        "a": "B5",
+        "b": "B6",
+        "material": "steel"
+      },
+      {
+        "id": "t1",
+        "a": "T1",
+        "b": "T2",
+        "material": "steel"
+      },
+      {
+        "id": "t2",
+        "a": "T2",
+        "b": "T3",
+        "material": "steel"
+      },
+      {
+        "id": "t3",
+        "a": "T3",
+        "b": "T4",
+        "material": "steel"
+      },
+      {
+        "id": "t4",
+        "a": "T4",
+        "b": "T5",
+        "material": "steel"
+      },
+      {
+        "id": "t5",
+        "a": "T5",
+        "b": "T6",
+        "material": "steel"
+      },
+      {
+        "id": "r1",
+        "a": "B0",
+        "b": "T1",
+        "material": "steel"
+      },
+      {
+        "id": "f1",
+        "a": "T1",
+        "b": "B1",
+        "material": "steel"
+      },
+      {
+        "id": "r2",
+        "a": "B1",
+        "b": "T2",
+        "material": "steel"
+      },
+      {
+        "id": "f2",
+        "a": "T2",
+        "b": "B2",
+        "material": "steel"
+      },
+      {
+        "id": "r3",
+        "a": "B2",
+        "b": "T3",
+        "material": "steel"
+      },
+      {
+        "id": "f3",
+        "a": "T3",
+        "b": "B3",
+        "material": "steel"
+      },
+      {
+        "id": "r4",
+        "a": "B3",
+        "b": "T4",
+        "material": "steel"
+      },
+      {
+        "id": "f4",
+        "a": "T4",
+        "b": "B4",
+        "material": "steel"
+      },
+      {
+        "id": "r5",
+        "a": "B4",
+        "b": "T5",
+        "material": "steel"
+      },
+      {
+        "id": "f5",
+        "a": "T5",
+        "b": "B5",
+        "material": "steel"
+      },
+      {
+        "id": "r6",
+        "a": "B5",
+        "b": "T6",
+        "material": "steel"
+      },
+      {
+        "id": "f6",
+        "a": "T6",
+        "b": "B6",
+        "material": "steel"
+      }
+    ],
+    "supports": [
+      {
+        "node": "B0",
+        "x": true,
+        "y": true
+      },
+      {
+        "node": "B6",
+        "x": false,
+        "y": true
+      }
+    ],
+    "loads": [
+      {
+        "node": "B1",
+        "fx": 0,
+        "fy": -10
+      },
+      {
+        "node": "B2",
+        "fx": 0,
+        "fy": -10
+      },
+      {
+        "node": "B3",
+        "fx": 0,
+        "fy": -10
+      },
+      {
+        "node": "B4",
+        "fx": 0,
+        "fy": -10
+      },
+      {
+        "node": "B5",
+        "fx": 0,
+        "fy": -10
+      }
+    ]
+  },
+  "expected": {
+    "members": {
+      "b0": 12.5,
+      "b1": 32.5,
+      "b2": 42.5,
+      "b3": 42.5,
+      "b4": 32.5,
+      "b5": 12.5,
+      "t1": -25,
+      "t2": -40,
+      "t3": -45,
+      "t4": -40,
+      "t5": -25,
+      "r1": -27.9508,
+      "f1": 27.9508,
+      "r2": -16.7705,
+      "f2": 16.7705,
+      "r3": -5.5902,
+      "f3": 5.5902,
+      "r4": 5.5902,
+      "f4": -5.5902,
+      "r5": 16.7705,
+      "f5": -16.7705,
+      "r6": 27.9508,
+      "f6": -27.9508
+    },
+    "reactions": {
+      "B0": {
+        "fx": 0,
+        "fy": 25
+      },
+      "B6": {
+        "fx": 0,
+        "fy": 25
+      }
+    }
+  }
+}
