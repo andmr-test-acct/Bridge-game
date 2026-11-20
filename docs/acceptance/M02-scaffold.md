@@ -1,6 +1,6 @@
 # M2: Scaffold, Acceptance Criteria
 
-**Status:** **Done**, signed off on 2026-11-18. AC-M2-16 can't be checked until this work is merged to `main` (see the sign-off below).
+**Status:** **Done**, signed off on 2026-11-18. AC-M2-16 was confirmed on 2026-11-20 after the merge to `main`.
 **Goal:** a project skeleton that runs in all three ways (§14.3): the single file, the local dev server and GitHub Pages. It shows a canvas with a grid and terrain that you can pan and zoom, with tests and CI in place.
 
 ## Running and building
@@ -41,5 +41,5 @@
 
 ## Manual sign-off
 - [x] AC-M2-15: the CI run is green, and the artifact downloads and opens by double-click on your laptop. CI run #1 passed and the `bridge-game` artifact was produced. The single file was checked on a laptop and shows the expected scene.
-- [ ] AC-M2-16: the deploy workflow is skipped without failing. **Deferred:** the deploy workflow only runs on pushes to `main`, so this can be checked only after this work is merged.
+- [x] AC-M2-16: the deploy workflow is skipped without failing. Checked on 2026-11-20 after [PR #1](https://github.com/andmr-test-acct/Bridge-game/pull/1) was merged. In the "Deploy to GitHub Pages" run on `main`, the `check` job succeeded (the repository is private) and the `deploy` job was skipped; the run's result was success.
 - [x] Panning and zooming feel smooth on your laptop. Accepted as they are: Space + drag pans on a trackpad, and two-finger gestures zoom. Trackpad-first controls are recorded as a future item in REQUIREMENTS §11.
