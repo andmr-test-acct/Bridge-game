@@ -1,6 +1,6 @@
 # M4: Static Solver and Force Analysis, Acceptance Criteria
 
-**Status:** Approved on 2026-11-20. Acceptance tests are written, and the build is in progress.
+**Status:** Approved on 2026-11-20. Built, and every automated criterion passes, as does WF-02. Awaiting the manual sign-off below.
 **Goal:** a correct static truss solver, and the Force Analysis view in build mode (§4), including free body diagrams for joints.
 
 **Conventions used by the tests:** these interaction details aren't fixed by the criteria themselves. The full interfaces are in the headers of the test files in `tests/acceptance/m04/`.

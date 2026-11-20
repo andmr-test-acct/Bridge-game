@@ -1,0 +1,81 @@
+// Vehicle wheel loads on the deck (REQUIREMENTS §4, §7.2).
+//
+// The deck runs from start = min x to end = max x of its segments. The vehicle
+// drives left to right; travel = deck length + wheelbase; the front axle is at
+// start + s × travel, so at s = 0 the vehicle is just before the deck and at s = 1
+// just past it. A wheel at or beyond either end is on the approach road. A wheel on
+// the deck shares its load between the two ends of the segment it is on, by linear
+// interpolation in x.
+import { wheelbase, type Vehicle } from '../../core/vehicles';
+import { GRAVITY } from '../constants';
+import type { Load } from './solver';
+
+export interface DeckPoint {
+  id: string;
+  x: number;
+  y: number;
+}
+
+export interface DeckSegment {
+  a: DeckPoint;
+  b: DeckPoint;
+}
+
+export interface VehicleLoads {
+  loads: Load[];
+  /** Weight (kN) carried by the bridge / by the approach roads. */
+  onDeck: number;
+  offDeck: number;
+  /** Indices of wheels over a gap in the deck (no segment under them). */
+  unsupported: number[];
+}
+
+export function deckExtent(deck: readonly DeckSegment[]): { start: number; end: number } | null {
+  if (!deck.length) return null;
+  const xs = deck.flatMap((s) => [s.a.x, s.b.x]);
+  return { start: Math.min(...xs), end: Math.max(...xs) };
+}
+
+export function vehicleTravel(deck: readonly DeckSegment[], vehicle: Vehicle): number {
+  const e = deckExtent(deck);
+  return e ? e.end - e.start + wheelbase(vehicle) : 0;
+}
+
+/** x of the front axle at position s. */
+export function frontAxleX(deck: readonly DeckSegment[], vehicle: Vehicle, s: number): number {
+  const e = deckExtent(deck);
+  return e ? e.start + s * vehicleTravel(deck, vehicle) : 0;
+}
+
+export function vehicleNodeLoads(deck: readonly DeckSegment[], vehicle: Vehicle, s: number): VehicleLoads {
+  const weight = (vehicle.mass * GRAVITY) / 1000;
+  const extent = deckExtent(deck);
+  if (!extent) return { loads: [], onDeck: 0, offDeck: weight, unsupported: [] };
+  const front = frontAxleX(deck, vehicle, s);
+  const byNode = new Map<string, number>();
+  let onDeck = 0;
+  let offDeck = 0;
+  const unsupported: number[] = [];
+
+  vehicle.axles.forEach((axle, i) => {
+    const w = weight * axle.share;
+    const x = front - axle.offset;
+    if (x <= extent.start || x >= extent.end) {
+      offDeck += w;
+      return;
+    }
+    const seg = deck.find((d) => Math.min(d.a.x, d.b.x) <= x && x <= Math.max(d.a.x, d.b.x) && d.a.x !== d.b.x);
+    if (!seg) {
+      unsupported.push(i);
+      offDeck += w;
+      return;
+    }
+    const t = (x - seg.a.x) / (seg.b.x - seg.a.x); // 0 at a, 1 at b
+    byNode.set(seg.a.id, (byNode.get(seg.a.id) ?? 0) + w * (1 - t));
+    byNode.set(seg.b.id, (byNode.get(seg.b.id) ?? 0) + w * t);
+    onDeck += w;
+  });
+
+  const loads = [...byNode].filter(([, w]) => w > 0).map(([node, w]) => ({ node, fx: 0, fy: -w }));
+  return { loads, onDeck, offDeck, unsupported };
+}

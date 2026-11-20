@@ -1,14 +1,17 @@
-// The current level with its editor and builder state. DOM-free; the app wires
-// it to the canvas, input and toolbar.
+// The current level with its editor, builder state and Force Analysis view.
+// DOM-free; the app wires it to the canvas, input and toolbar.
 import { Editor } from './core/editor';
 import { DEFAULT_LEVEL, sceneOf, type LevelSpec } from './core/level';
 import type { Scene } from './core/scene';
+import { AnalysisView } from './ui/analysis-view';
 import { Builder } from './ui/builder';
 
 export class Game {
   level: LevelSpec;
   editor: Editor;
   builder: Builder;
+  /** Survives level changes, keeping its open state and load case. */
+  readonly analysis: AnalysisView;
   private readonly listeners = new Set<(kind: 'change' | 'level') => void>();
   private unsubscribe: (() => void)[] = [];
 
@@ -16,6 +19,8 @@ export class Game {
     this.level = level;
     this.editor = new Editor(level);
     this.builder = new Builder(this.editor);
+    this.analysis = new AnalysisView(this);
+    this.analysis.subscribe(() => this.emit('change'));
     this.wire();
   }
 
@@ -30,6 +35,7 @@ export class Game {
     this.editor = new Editor(level);
     this.builder = new Builder(this.editor);
     this.wire();
+    this.analysis.invalidate();
     this.emit('level');
   }
 
@@ -40,7 +46,13 @@ export class Game {
   }
 
   private wire(): void {
-    this.unsubscribe = [this.editor.subscribe(() => this.emit('change')), this.builder.subscribe(() => this.emit('change'))];
+    this.unsubscribe = [
+      this.editor.subscribe(() => {
+        this.analysis.invalidate();
+        this.emit('change');
+      }),
+      this.builder.subscribe(() => this.emit('change')),
+    ];
   }
 
   private emit(kind: 'change' | 'level'): void {

@@ -6,6 +6,8 @@
 import type { Bounds, Vec2 } from '../core/geometry';
 import { mirrorAxisOf, parseLevelSpec } from '../core/level';
 import type { Game } from '../game';
+import { analysisArrows, type DrawnArrow } from '../render/analysis-arrows';
+import type { AnalysisInfo } from '../ui/analysis-view';
 import type { Camera, CameraState } from '../render/camera';
 import type { Tool } from '../ui/builder';
 
@@ -33,6 +35,9 @@ export interface TestHook {
   };
   getCost(): number;
   setCamera(camera: { center?: Vec2; zoom?: number }): void;
+  loadDesign(json: string): void;
+  getAnalysis(): AnalysisInfo;
+  getDrawnArrows(): DrawnArrow[];
 }
 
 export interface HookTarget {
@@ -76,6 +81,10 @@ export function createTestHook(app: HookTarget): TestHook {
       app.camera.setView(c);
       app.requestRender();
     },
+
+    loadDesign: (json) => app.game.editor.loadDesign(json),
+    getAnalysis: () => app.game.analysis.info(),
+    getDrawnArrows: () => analysisArrows(app.game, app.camera),
   };
 }
 

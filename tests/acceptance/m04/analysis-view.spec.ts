@@ -46,11 +46,13 @@ test('AC-M4-12: the Force Analysis button toggles the view; members show tension
   expect(a.members.find((m) => m.id === 'M3')!.state).toBe('compression');
   expect(a.members.find((m) => m.id === 'M5')!.state).toBe('tension');
 
-  // Colour strength increases with utilisation, within each state.
+  // Colour strength increases with utilisation, within each state. Pairs must differ
+  // by more than 1 percentage point, comfortably above the error from rounding each
+  // colour channel to a whole number.
   let pairs = 0;
   for (const p of a.members) {
     for (const q of a.members) {
-      if (p.state === q.state && p.utilisation > q.utilisation + 0.02) {
+      if (p.state === q.state && p.utilisation > q.utilisation + 0.01) {
         pairs++;
         expect(strength(p.colour), `${p.id} (${p.utilisation}) darker than ${q.id} (${q.utilisation})`).toBeGreaterThan(strength(q.colour));
       }

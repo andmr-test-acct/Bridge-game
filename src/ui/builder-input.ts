@@ -86,6 +86,8 @@ export class BuilderInput {
       b.toggleMirror();
     } else if (key === 'g') {
       b.cycleGrid();
+    } else if (key === 'f') {
+      this.game.analysis.toggle();
     } else {
       return;
     }

@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { analysisColour, SLACK_COLOUR } from '../../../src/render/analysis-colours';
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const darkness = (hex: string) => 765 - rgb(hex).reduce((s, c) => s + c, 0);
+
+describe('analysisColour', () => {
+  it('tension is blue and compression is red at every utilisation', () => {
+    for (const u of [0, 0.3, 0.7, 1, 2]) {
+      const [tr, , tb] = rgb(analysisColour('tension', u));
+      const [cr, , cb] = rgb(analysisColour('compression', u));
+      expect(tb).toBeGreaterThan(tr);
+      expect(cr).toBeGreaterThan(cb);
+    }
+  });
+
+  it('gets darker as utilisation rises, and darkest when overloaded', () => {
+    for (const state of ['tension', 'compression'] as const) {
+      const ds = [0, 0.25, 0.5, 0.75, 1, 1.5].map((u) => darkness(analysisColour(state, u)));
+      for (let i = 1; i < ds.length; i++) expect(ds[i]).toBeGreaterThan(ds[i - 1]);
+    }
+  });
+
+  it('separates low utilisations visibly (square-root ramp)', () => {
+    expect(darkness(analysisColour('tension', 0.04)) - darkness(analysisColour('tension', 0.02))).toBeGreaterThan(15);
+  });
+
+  it('slack is grey; invalid utilisations are clamped', () => {
+    expect(analysisColour('slack', 0.5)).toBe(SLACK_COLOUR);
+    expect(analysisColour('tension', -1)).toBe(analysisColour('tension', 0));
+    expect(analysisColour('tension', Number.NaN)).toBe(analysisColour('tension', 0));
+    expect(analysisColour('tension', Infinity)).toBe(analysisColour('tension', 5));
+  });
+});

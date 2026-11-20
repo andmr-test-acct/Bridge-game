@@ -9,6 +9,7 @@ import { drawDesign } from './render/design-renderer';
 import { drawScene } from './render/renderer';
 import { BuilderInput } from './ui/builder-input';
 import { CameraInput } from './ui/input';
+import { mountAnalysisPanel, type AnalysisPanel } from './ui/analysis-panel';
 import { mountToolbar, type Toolbar } from './ui/toolbar';
 
 export interface App {
@@ -68,6 +69,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const cameraInput = new CameraInput(canvas, window, camera, () => (dirty = true));
   const builderInput = new BuilderInput(canvas, window, game, camera);
   const toolbar: Toolbar | null = opts.ui ? mountToolbar(opts.ui, game, camera) : null;
+  const panel: AnalysisPanel | null = opts.ui ? mountAnalysisPanel(opts.ui, game, camera) : null;
   const offGame = game.subscribe((kind) => {
     if (kind === 'level') {
       needsFit = true;
@@ -81,6 +83,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     drawScene(ctx, camera, game.scene, dpr);
     drawDesign(ctx, camera, game);
     toolbar?.update();
+    panel?.update();
   };
 
   const loop = () => {
@@ -109,6 +112,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       builderInput.dispose();
       offGame();
       toolbar?.dispose();
+      panel?.dispose();
     },
   };
 }

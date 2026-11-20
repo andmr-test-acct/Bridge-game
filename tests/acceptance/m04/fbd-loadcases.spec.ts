@@ -110,14 +110,16 @@ test('AC-M4-15: load cases (self-weight, vehicle with slider, worst case) update
   await expect(byTestId(page, 'vehicle-position')).toBeVisible();
   expect((await analysis(page)).loadCase).toBe('vehicle');
 
-  const ms1 = await msUntilReanalysed(page, 'slider', '0.2');
+  // Two clearly different load states: the car barely on the deck (s = 0.05), and its
+  // front axle right at the hanger joint (s = 0.31, front axle x ≈ 2 m on a 6.5 m travel).
+  const ms1 = await msUntilReanalysed(page, 'slider', '0.05');
   const at02 = await analysis(page);
-  const ms2 = await msUntilReanalysed(page, 'slider', '0.5');
+  const ms2 = await msUntilReanalysed(page, 'slider', '0.31');
   const at05 = await analysis(page);
   expect(ms1, 'slider update time').toBeLessThan(200);
   expect(ms2, 'slider update time').toBeLessThan(200);
-  expect(at02.vehiclePosition).toBeCloseTo(0.2, 9);
-  expect(at05.vehiclePosition).toBeCloseTo(0.5, 9);
+  expect(at02.vehiclePosition).toBeCloseTo(0.05, 9);
+  expect(at05.vehiclePosition).toBeCloseTo(0.31, 9);
   const hanger = (a: typeof at02) => a.members.find((m) => m.id === 'M5')!;
   expect(hanger(at05).force).not.toBeCloseTo(hanger(at02).force, 3);
   expect(hanger(at05).colour).not.toBe(hanger(at02).colour);

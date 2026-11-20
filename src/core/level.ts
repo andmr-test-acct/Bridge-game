@@ -2,11 +2,14 @@
 // level schema (validation messages, migrations) arrives in M6.
 import type { Bounds, Vec2 } from './geometry';
 import { isMaterialId, type MaterialId } from './materials';
+import { isVehicleId, type VehicleId } from './vehicles';
 import { DEMO_SCENE, type Scene, type TerrainBank } from './scene';
 
 export interface Anchor extends Vec2 {
   id: string;
   type: 'rock' | 'soil';
+  /** Soil anchors: the largest reaction (kN) the ground can hold. */
+  capacity?: number;
 }
 
 export interface LevelSpec {
@@ -21,6 +24,8 @@ export interface LevelSpec {
   mirrorAxisX?: number;
   materials: MaterialId[];
   budget: number;
+  /** Test vehicles, in order of crossing; defaults to the car. */
+  vehicles?: VehicleId[];
 }
 
 export class LevelError extends Error {}
@@ -59,7 +64,14 @@ export function parseLevelSpec(input: unknown): LevelSpec {
   if (!ba || ![ba.minX, ba.minY, ba.maxX, ba.maxY].every(finite) || ba.minX >= ba.maxX || ba.minY >= ba.maxY) {
     fail('buildArea must be a non-empty box');
   }
+  for (const a of l!.anchors ?? []) {
+    if (a.type !== undefined && a.type !== 'rock' && a.type !== 'soil') fail(`anchor ${a.id} has unknown type "${String(a.type)}"`);
+    if (a.type === 'soil' && !(finite(a.capacity) && a.capacity > 0)) fail(`soil anchor ${a.id} needs a capacity > 0`);
+  }
   if (!Array.isArray(l!.materials) || !l!.materials.every(isMaterialId)) fail('materials must be known material IDs');
+  if (l!.vehicles !== undefined && (!Array.isArray(l!.vehicles) || !l!.vehicles.every(isVehicleId))) {
+    fail('vehicles must be known vehicle IDs');
+  }
   if (!finite(l!.budget) || l!.budget < 0) fail('budget must be ≥ 0');
   const spec = structuredClone(l) as LevelSpec;
   spec.name ??= spec.id;

@@ -4,6 +4,7 @@
 import type { Vec2 } from '../core/geometry';
 import { MATERIALS } from '../core/materials';
 import type { Game } from '../game';
+import { analysisArrows } from './analysis-arrows';
 import type { Camera } from './camera';
 
 export const DESIGN_COLOURS = {
@@ -15,6 +16,9 @@ export const DESIGN_COLOURS = {
   selection: '#ffb300',
   invalid: '#d32f2f',
   hover: '#3b82f6',
+  reaction: '#2e7d32',
+  load: '#37474f',
+  memberArrow: '#6a1b9a',
 };
 
 const MEMBER_WIDTH_PX = 5;
@@ -52,7 +56,8 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
 
   ctx.lineCap = 'round';
 
-  // Members (selection highlight underneath).
+  // Members (selection highlight underneath). In Force Analysis, coloured by force.
+  const analysis = game.analysis;
   for (const m of design.members) {
     const a = s(pos.get(m.a)!);
     const b = s(pos.get(m.b)!);
@@ -60,7 +65,15 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
     if (builder.selection?.kind === 'member' && builder.selection.id === m.id) {
       line(ctx, a, b, DESIGN_COLOURS.selection, width + 6);
     }
-    line(ctx, a, b, MATERIALS[m.material].colour, width);
+    const info = analysis.memberInfo(m.id);
+    if (info) {
+      ctx.save();
+      if (info.dashed) ctx.setLineDash([7, 6]);
+      line(ctx, a, b, info.colour, width);
+      ctx.restore();
+    } else {
+      line(ctx, a, b, MATERIALS[m.material].colour, width);
+    }
   }
 
   // Placement preview.
@@ -107,6 +120,36 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
   // Placement start and snapped cursor (Build tool).
   if (builder.placing) circle(ctx, s(builder.placing.from), 6, null, DESIGN_COLOURS.hover, 2);
   if (builder.tool === 'build' && builder.hover) circle(ctx, s(builder.hover), 4, null, DESIGN_COLOURS.hover, 1.5);
+
+  // Force Analysis: joints free to move (unstable), then force arrows.
+  const result = analysis.open ? analysis.result : null;
+  if (result && !result.stable) {
+    for (const id of result.freeJoints) {
+      const p = pos.get(id);
+      if (p) circle(ctx, s(p), 11, null, DESIGN_COLOURS.invalid, 3);
+    }
+  }
+  for (const arrow of analysisArrows(game, camera)) {
+    const colour =
+      arrow.kind === 'reaction' ? DESIGN_COLOURS.reaction : arrow.kind === 'load' ? DESIGN_COLOURS.load : DESIGN_COLOURS.memberArrow;
+    drawArrow(ctx, arrow.from, arrow.to, colour);
+  }
+}
+
+function drawArrow(ctx: CanvasRenderingContext2D, from: Vec2, to: Vec2, colour: string): void {
+  const len = Math.hypot(to.x - from.x, to.y - from.y);
+  if (len === 0) return;
+  const ux = (to.x - from.x) / len;
+  const uy = (to.y - from.y) / len;
+  const head = Math.min(10, len * 0.5);
+  line(ctx, from, { x: to.x - ux * head * 0.6, y: to.y - uy * head * 0.6 }, colour, 2.5);
+  ctx.beginPath();
+  ctx.moveTo(to.x, to.y);
+  ctx.lineTo(to.x - ux * head - uy * head * 0.45, to.y - uy * head + ux * head * 0.45);
+  ctx.lineTo(to.x - ux * head + uy * head * 0.45, to.y - uy * head - ux * head * 0.45);
+  ctx.closePath();
+  ctx.fillStyle = colour;
+  ctx.fill();
 }
 
 function line(ctx: CanvasRenderingContext2D, a: Vec2, b: Vec2, colour: string, width: number): void {
