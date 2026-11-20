@@ -169,8 +169,27 @@ export interface AnalysisHook {
   getDrawnAnchors(): { id: string; symbol: 'pin' | 'roller' }[];
 }
 
+// ---- M5 additions (docs/acceptance/M05-simulation.md) ----
+
+export interface SimInfo {
+  /** True while in Test mode (until Reset). */
+  running: boolean;
+  paused: boolean;
+  /** Simulated seconds per real second: 1, or 0.25 in slow motion. */
+  speed: number;
+  /** Simulated seconds since Test was pressed. */
+  time: number;
+  members: { id: string; utilisation: number; band: 'ok' | 'warn' | 'danger'; colour: string; broken: boolean }[];
+  outcome: null | { outcome: 'win' | 'lose'; reason: string };
+}
+
+export interface SimHook {
+  /** null while building. */
+  getSim(): SimInfo | null;
+}
+
 /** The full hook as browser tests see it. Each milestone adds a part. */
-export type BridgeTestHook = SceneCameraHook & BuilderHook & AnalysisHook;
+export type BridgeTestHook = SceneCameraHook & BuilderHook & AnalysisHook & SimHook;
 
 declare global {
   interface Window {

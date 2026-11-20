@@ -1,7 +1,26 @@
 # M5: Dynamic Simulation, Acceptance Criteria
 
-**Status:** Draft, awaiting approval
+**Status:** Approved on 2026-11-20. Acceptance tests are written, and the build is in progress.
 **Goal:** Test mode. The bridge is simulated deterministically, with members that break, cables that go slack, anchors that can pull out, vehicles, live stress colours and a complete `SimResult` (§5, §13).
+
+**Conventions used by the tests:** these details aren't fixed by the criteria themselves. The full interfaces are in the headers of the test files in `tests/acceptance/m05/`.
+- **Simulation:** `new Simulation(model, options)` takes the same truss model as the static solver, and `createSimulation(level, design, options)` builds one from a level and a design. It advances in fixed 1/60 s frames with `step()`, and `runUntilDone()` runs until there is an outcome. Tests can read node positions and velocities, member forces, support reactions and the vehicles' wheels.
+- **Gradual loads:** test loads can ramp up over `ramp` seconds, so a load isn't applied all at once. A sudden load would overshoot to roughly twice its value.
+- **Supports:**
+  - pins and rocks hold;
+  - a roller holds only vertically;
+  - a support restrained in x only, with no `y`, holds only horizontally, which keeps a test strut upright.
+- **Breaking:** a member breaks when its force goes past its capacity. Compression capacity includes buckling, as in M4. A soil anchor comes loose when the size of its reaction goes past its capacity.
+- **Vehicles:**
+  - each starts with its front axle 1 m before the deck and drives at its set speed (3 m/s by default);
+  - it **finishes** when its rearmost wheel is 1 m past the end of the deck;
+  - it has **fallen** when a wheel drops 2 m below the deck's lowest end;
+  - it cannot climb road steeper than 25%;
+  - approach roads continue level from each end of the deck;
+  - convoy vehicles start 3 m apart.
+- **Load modifiers:** `{ id, forces(nodes, time) }` returns extra node loads. The static solver applies them at time 0, and the simulation applies them every substep.
+- **Stress colours:** members are banded `ok` below 60% utilisation, `warn` from 60% to 90%, and `danger` above 90%.
+- **UI hooks for tests** (`data-testid`): `test-start`, `sim-pause`, `sim-play`, `sim-slowmo` and `sim-reset`. The test hook adds `getSim()`.
 
 ## Core physics
 - **AC-M5-01** `[Logic]` (§14.2). Running the same design and seed twice gives exactly identical (bit-for-bit) joint positions at every frame for 30 s of simulated time.

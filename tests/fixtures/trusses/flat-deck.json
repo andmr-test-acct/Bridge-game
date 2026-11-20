@@ -1,0 +1,27 @@
+{
+  "description": "AC-M5-09/10: a flat 8 m road deck held up from below at every joint (all five nodes pinned), so it cannot deflect. Swap the material to wood for the 'falls through' case.",
+  "model": {
+    "nodes": [
+      { "id": "N0", "x": 0, "y": 0 },
+      { "id": "N1", "x": 2, "y": 0 },
+      { "id": "N2", "x": 4, "y": 0 },
+      { "id": "N3", "x": 6, "y": 0 },
+      { "id": "N4", "x": 8, "y": 0 }
+    ],
+    "members": [
+      { "id": "d1", "a": "N0", "b": "N1", "material": "road" },
+      { "id": "d2", "a": "N1", "b": "N2", "material": "road" },
+      { "id": "d3", "a": "N2", "b": "N3", "material": "road" },
+      { "id": "d4", "a": "N3", "b": "N4", "material": "road" }
+    ],
+    "supports": [
+      { "node": "N0", "x": true, "y": true },
+      { "node": "N1", "x": true, "y": true },
+      { "node": "N2", "x": true, "y": true },
+      { "node": "N3", "x": true, "y": true },
+      { "node": "N4", "x": true, "y": true }
+    ],
+    "loads": []
+  },
+  "expected": {}
+}
