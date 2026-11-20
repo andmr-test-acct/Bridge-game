@@ -86,7 +86,16 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     panel?.update();
   };
 
-  const loop = () => {
+  let lastTime: number | null = null;
+  const loop = (now: number = performance.now()) => {
+    // Test mode: advance the simulation by the real time since the last frame.
+    const elapsed = lastTime === null ? 0 : (now - lastTime) / 1000;
+    lastTime = now;
+    // Redraw every frame while testing, so the Test bar always shows the current state.
+    if (game.test) {
+      game.test.advance(elapsed);
+      dirty = true;
+    }
     if (syncSize()) dirty = true;
     if (dirty) {
       render();

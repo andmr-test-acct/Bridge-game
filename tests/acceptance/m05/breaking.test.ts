@@ -94,7 +94,11 @@ describe('AC-M5-06: compression failure: buckling or crushing', () => {
 
 describe('AC-M5-07: cables go slack', () => {
   it('AC-M5-07: a pushed cable carries no force and does not break; pulled tight again, it carries tension', () => {
-    // Cable from fixed A to B; B is held vertically and pushed left for 1 s, then pulled right with 5 kN.
+    // Cable from fixed A to B (2 m); B is held vertically. For 1 s, B is pushed toward A (2 kN at the start,
+    // easing off as B nears x = 1.995, so it stays just slack instead of flying off); then it is pulled right,
+    // rising to 5 kN over 1 s. (A constant push would send the 8 kg joint tens of metres away and snap the cable
+    // taut hard enough to break any real cable.)
+    const push = (x: number) => -400 * (x - 1.995); // kN: −2 at x = 2
     const sim = new Simulation(
       {
         nodes: [
@@ -108,13 +112,24 @@ describe('AC-M5-07: cables go slack', () => {
         ],
         loads: [],
       },
-      { modifiers: [{ id: 'push-then-pull', forces: (_nodes, t) => [{ node: 'B', fx: t < 1 ? -2 : 5, fy: 0 }] }] },
+      {
+        modifiers: [
+          {
+            id: 'push-then-pull',
+            forces: (nodes, t) => {
+              const b = nodes.find((n) => n.id === 'B')!;
+              return [{ node: 'B', fx: t < 1 ? push(b.x) : 5 * Math.min(1, t - 1), fy: 0 }];
+            },
+          },
+        ],
+      },
     );
     for (let i = 0; i < 50; i++) {
       sim.step();
       if (sim.time > 0.1 && sim.time < 1) {
         expect(Math.abs(sim.member('c').force)).toBeLessThanOrEqual(1e-6);
         expect(sim.member('c').state).toBe('slack');
+        expect(sim.position('B').x, 'nothing resists the push').toBeLessThan(2);
       }
     }
     expect(sim.member('c').broken).toBe(false);

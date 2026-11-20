@@ -5,6 +5,7 @@ import type { Game } from '../game';
 import type { Camera } from '../render/camera';
 import { hudModel } from './hud';
 import { topLeftColumn } from './layout';
+import { outcomeText } from './test-session';
 
 const MESSAGE_MS = 3000;
 
@@ -55,7 +56,29 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   undo.title = 'Undo (Ctrl+Z)';
   const redo = button('redo', 'Redo', () => b().redo());
   redo.title = 'Redo (Ctrl+Y or Ctrl+Shift+Z)';
-  bar.append(toolBuild, toolSelect, del, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo, el('span', { class: 'sep' }), analysis);
+  const testStart = button('test-start', '▶ Test', () => game.startTest());
+  testStart.title = 'Test (T): drive the vehicles across and see if the bridge holds';
+  testStart.classList.add('primary');
+  bar.append(toolBuild, toolSelect, del, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo, el('span', { class: 'sep' }), analysis, testStart);
+  const buildControls = [toolBuild, toolSelect, mirror, grid, analysis, testStart];
+
+  // Test bar (M5): shown in Test mode.
+  const simBar = el('div', { class: 'sim-bar', role: 'toolbar', 'aria-label': 'Test controls', 'data-testid': 'sim-bar' });
+  const t = () => game.test;
+  const pause = button('sim-pause', '❚❚ Pause', () => t()?.pause());
+  pause.title = 'Pause (P)';
+  const play = button('sim-play', '▶ Play', () => t()?.play());
+  play.title = 'Play at normal speed (P)';
+  const slow = button('sim-slowmo', 'Slow-mo ¼×', () => t()?.slowMotion());
+  slow.title = 'Slow motion: a quarter of normal speed (S)';
+  const reset = button('sim-reset', '■ Reset', () => game.resetTest());
+  reset.title = 'Back to building, with the design as it was (Esc)';
+  const clock = el('span', { class: 'sim-clock', 'data-testid': 'sim-clock' });
+  const status = el('span', { class: 'sim-status', 'data-testid': 'sim-status', role: 'status' });
+  const legend = el('span', { class: 'legend stress' });
+  legend.innerHTML = '<i class="ok"></i>&lt;60% <i class="warn"></i>60–90% <i class="danger"></i>&gt;90%';
+  simBar.append(pause, play, slow, reset, clock, legend, status);
+  topLeftColumn(root).append(simBar);
 
   const hud = el('div', { class: 'hud', 'aria-live': 'polite' });
   const cost = el('span', { 'data-testid': 'hud-cost', class: 'hud-cost' });
@@ -74,6 +97,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const update = () => {
     const builder = b();
     const level = game.level;
+    const session = game.test;
+    const testing = !!session;
     toolBuild.setAttribute('aria-pressed', String(builder.tool === 'build'));
     toolSelect.setAttribute('aria-pressed', String(builder.tool === 'select'));
     MATERIAL_IDS.forEach((id, i) => {
@@ -90,6 +115,22 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     analysis.setAttribute('aria-pressed', String(game.analysis.open));
     undo.disabled = !game.editor.canUndo;
     redo.disabled = !game.editor.canRedo;
+    if (testing) {
+      for (const c of [...buildControls, ...materials, del, undo, redo]) c.disabled = true;
+    } else {
+      for (const c of buildControls) c.disabled = false;
+    }
+
+    simBar.hidden = !testing;
+    if (session) {
+      pause.setAttribute('aria-pressed', String(session.paused));
+      play.setAttribute('aria-pressed', String(!session.paused && session.speed === 1));
+      slow.setAttribute('aria-pressed', String(!session.paused && session.speed !== 1));
+      clock.textContent = `${session.sim.time.toFixed(1)} s`;
+      const o = session.sim.outcome;
+      status.textContent = outcomeText(o);
+      status.dataset.outcome = o?.outcome ?? '';
+    }
 
     const model = hudModel({ cost: game.editor.cost(), budget: level.budget, members: game.editor.design.members.length });
     cost.textContent = model.cost;
@@ -130,6 +171,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     dispose() {
       clearTimeout(messageTimer);
       bar.remove();
+      simBar.remove();
       hud.remove();
       tooltip.remove();
       message.remove();

@@ -5,6 +5,7 @@ import type { Vec2 } from '../core/geometry';
 import type { Anchor } from '../core/level';
 import { MATERIALS } from '../core/materials';
 import type { Game } from '../game';
+import { simMemberStyle } from '../ui/test-session';
 import { analysisArrows } from './analysis-arrows';
 import { analysisLabels } from './analysis-labels';
 import type { Camera } from './camera';
@@ -48,7 +49,7 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
   ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
 
   // Mirror axis.
-  if (editor.mirror) {
+  if (editor.mirror && !game.test) {
     const top = s({ x: editor.mirrorAxisX, y: ba.maxY });
     const bottom = s({ x: editor.mirrorAxisX, y: ba.minY });
     ctx.strokeStyle = DESIGN_COLOURS.mirrorAxis;
@@ -60,6 +61,11 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
   ctx.restore();
 
   ctx.lineCap = 'round';
+
+  if (game.test) {
+    drawSimulation(ctx, camera, game);
+    return;
+  }
 
   // Members (selection highlight underneath). In Force Analysis, coloured by force.
   const analysis = game.analysis;
@@ -169,6 +175,49 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
   for (const l of analysisLabels(game, camera)) idLabel(ctx, l.id, l.at, l.kind === 'joint');
 }
 
+/** Test mode: the simulated bridge in live stress colours, broken members, anchors and vehicles. */
+function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Game): void {
+  const sim = game.test!.sim;
+  const design = game.editor.design;
+  const s = (p: Vec2) => camera.worldToScreen(p);
+  for (const m of design.members) {
+    const a = s(sim.position(m.a));
+    const b = s(sim.position(m.b));
+    const width = MATERIALS[m.material].deck ? ROAD_WIDTH_PX : MEMBER_WIDTH_PX;
+    const style = simMemberStyle(sim, m.id);
+    if (style.broken) {
+      // Snapped: a short stub hanging from each end.
+      const stub = (from: Vec2, to: Vec2) => ({ x: from.x + (to.x - from.x) * 0.22, y: from.y + (to.y - from.y) * 0.22 });
+      line(ctx, a, stub(a, b), style.colour, width - 1);
+      line(ctx, b, stub(b, a), style.colour, width - 1);
+    } else {
+      line(ctx, a, b, style.colour, width);
+    }
+  }
+  for (const { id, symbol } of anchorSymbols(game.level.anchors)) {
+    const p = s(sim.position(id));
+    const loose = sim.released(id);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y - 2);
+    ctx.lineTo(p.x - 9, p.y + 12);
+    ctx.lineTo(p.x + 9, p.y + 12);
+    ctx.closePath();
+    ctx.fillStyle = loose ? '#ffffff' : DESIGN_COLOURS.anchor;
+    ctx.fill();
+    if (loose) {
+      ctx.strokeStyle = DESIGN_COLOURS.invalid;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    if (symbol === 'roller') {
+      circle(ctx, { x: p.x - 5, y: p.y + 16 }, 3.5, '#ffffff', DESIGN_COLOURS.anchor, 1.5);
+      circle(ctx, { x: p.x + 5, y: p.y + 16 }, 3.5, '#ffffff', DESIGN_COLOURS.anchor, 1.5);
+    }
+  }
+  for (const j of design.joints) circle(ctx, s(sim.position(j.id)), 4, DESIGN_COLOURS.joint, DESIGN_COLOURS.jointEdge, 1.5);
+  for (const v of sim.vehicles) drawVehicle(ctx, camera, v.wheels, false, true);
+}
+
 /** Which symbol each anchor is drawn with (AC-M4-26). */
 export function anchorSymbols(anchors: readonly Anchor[]): { id: string; symbol: 'pin' | 'roller' }[] {
   return anchors.map((a) => ({ id: a.id, symbol: a.support === 'roller' ? 'roller' : 'pin' }));
@@ -235,15 +284,15 @@ function label(ctx: CanvasRenderingContext2D, text: string, at: Vec2, colour: st
 }
 
 /** A simple side-view vehicle sitting on its wheels; translucent when it marks the worst-case position. */
-function drawVehicle(ctx: CanvasRenderingContext2D, camera: Camera, wheels: Vec2[], ghost: boolean): void {
+function drawVehicle(ctx: CanvasRenderingContext2D, camera: Camera, wheels: Vec2[], ghost: boolean, solid = false): void {
   if (!wheels.length) return;
   const r = 0.3; // wheel radius (m)
   const front = wheels[0];
   const rear = wheels[wheels.length - 1];
   const s = (p: Vec2) => camera.worldToScreen(p);
   ctx.save();
-  // Always see-through, so the members behind it stay readable.
-  ctx.globalAlpha = ghost ? 0.4 : 0.55;
+  // See-through in Force Analysis, so the members behind it stay readable; nearly solid in Test mode.
+  ctx.globalAlpha = solid ? 0.9 : ghost ? 0.4 : 0.55;
   // Body: from 0.6 m behind the rear axle to 0.6 m ahead of the front, sitting above the wheels.
   const corners = [
     { x: rear.x - 0.6, y: rear.y + r },

@@ -4,7 +4,7 @@ A 2D bridge-building puzzle game that runs in the browser. You build bridges acr
 
 **Sandbox:** the starting level has a 12 m gap with an anchor at road level and another 2 m down each cliff face. A road segment braced up from the lower anchor makes a stable triangle straight away. The right bank's road-level anchor is a **roller** (drawn on little wheels): it holds the bridge up but lets it slide sideways, like a real bridge bearing, so the deck carries tension. Every material is available, with a $10,000 budget.
 
-**Status:** Milestones 3 and 4 are built. You can design bridges in a sandbox level and see the forces in them with Force Analysis. Driving a vehicle across arrives with the simulation in milestone 5. See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full plan.
+**Status:** Milestones 3 to 5 are built. You can design bridges in a sandbox level, see the forces in them with Force Analysis, and press **Test** to drive vehicles across and watch whether the bridge holds. Levels, scoring and the result screen arrive in milestone 6. See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full plan.
 
 ## Playing
 
@@ -28,6 +28,9 @@ A 2D bridge-building puzzle game that runs in the browser. You build bridges acr
   - Colours are scaled to the most heavily used member; the legend says what the darkest shade means.
   - With the Select tool, click a joint to see its free body diagram: every force acting on it, drawn to scale with labelled arrowheads, adding up to zero. The panel says in words whether each member pulls or pushes the joint. The joint, its members and their other ends are labelled on the bridge, and hovering a row highlights that member (hovering a member highlights its row).
   - You can keep building while the view is open, and it updates as you go.
+- **Test (T):** drives the level's vehicles across a simulation of your bridge. Members turn green, yellow or red as they approach their limit (below 60%, 60–90%, above 90%). Members that break snap, and soil anchors can pull out. The Test bar shows the time and the outcome.
+  - **Pause / Play (P)**, **Slow-mo (S)** at a quarter speed, and **Reset (Esc)**, which goes back to building with your design exactly as it was.
+  - Building is locked while a test runs.
 
 ## Development
 

@@ -19,7 +19,9 @@ export class BuilderInput {
     private readonly camera: Camera,
   ) {
     this.listen(target, 'pointerdown', (e) => this.onDown(e as PointerLike));
-    this.listen(target, 'pointermove', (e) => this.game.builder.pointerMove(this.at(e as PointerLike)));
+    this.listen(target, 'pointermove', (e) => {
+      if (!this.game.test) this.game.builder.pointerMove(this.at(e as PointerLike));
+    });
     this.listen(target, 'pointerup', (e) => this.onUp(e as PointerLike));
     this.listen(target, 'pointercancel', (e) => this.onUp(e as PointerLike));
     this.listen(target, 'pointerleave', () => this.game.builder.pointerLeave());
@@ -45,7 +47,7 @@ export class BuilderInput {
   }
 
   private onDown(e: PointerLike): void {
-    if (e.button !== 0 || this.spaceHeld) return;
+    if (e.button !== 0 || this.spaceHeld || this.game.test) return;
     this.leftDown = true;
     this.target.setPointerCapture?.(e.pointerId ?? 0);
     this.game.builder.pointerDown(this.at(e));
@@ -64,6 +66,10 @@ export class BuilderInput {
       return;
     }
     if (!down) return;
+    if (this.game.test) {
+      this.onTestKey(e);
+      return;
+    }
     const b = this.game.builder;
     const key = (e.key ?? '').toLowerCase();
     const mod = e.ctrlKey || e.metaKey;
@@ -88,9 +94,23 @@ export class BuilderInput {
       b.cycleGrid();
     } else if (key === 'f') {
       this.game.analysis.toggle();
+    } else if (key === 't') {
+      this.game.startTest();
     } else {
       return;
     }
+    e.preventDefault();
+  }
+
+  /** Test mode keys: P pause / play, S slow motion, Esc reset to building. */
+  private onTestKey(e: KeyLike): void {
+    const session = this.game.test!;
+    const key = (e.key ?? '').toLowerCase();
+    if (e.ctrlKey || e.metaKey) return;
+    if (key === 'p') session.togglePause();
+    else if (key === 's') session.slowMotion();
+    else if (key === 'escape') this.game.resetTest();
+    else return;
     e.preventDefault();
   }
 }

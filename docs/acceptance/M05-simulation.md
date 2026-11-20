@@ -1,6 +1,6 @@
 # M5: Dynamic Simulation, Acceptance Criteria
 
-**Status:** Approved on 2026-11-20. Acceptance tests are written, and the build is in progress.
+**Status:** Approved on 2026-11-20. Built; every automated test passes. Awaiting the manual sign-off below.
 **Goal:** Test mode. The bridge is simulated deterministically, with members that break, cables that go slack, anchors that can pull out, vehicles, live stress colours and a complete `SimResult` (§5, §13).
 
 **Conventions used by the tests:** these details aren't fixed by the criteria themselves. The full interfaces are in the headers of the test files in `tests/acceptance/m05/`.
@@ -18,7 +18,10 @@
   - it cannot climb road steeper than 25%;
   - approach roads continue level from each end of the deck;
   - convoy vehicles start 3 m apart.
-- **Load modifiers:** `{ id, forces(nodes, time) }` returns extra node loads. The static solver applies them at time 0, and the simulation applies them every substep.
+- **Where the road meets the banks:** for a level, the approach roads end at its leftmost and rightmost anchors (the higher one where two share an x), so a deck that stops short of the far bank drops the vehicle. Levels define their approaches properly in M6.
+- **Starting state:** the run starts from the static solution for the loads present at time 0, so a bridge that holds statically doesn't get a "drop" shock from gravity being switched on.
+- **Rollers** slide freely, but one that slides more than 0.5 m (which only happens in a collapse) has run off its bearing and stops holding its joint.
+- **Load modifiers:** `{ id, forces(nodes, time) }` returns extra node loads. The static solver applies them at time 0, and the simulation applies them every substep. (The AC-M5-07 cable test uses one to push the joint toward the anchor until the cable is just slack, then ramp the pull up. A constant push sent the 8 kg joint tens of metres away, and snapping back would rightly break any cable.)
 - **Stress colours:** members are banded `ok` below 60% utilisation, `warn` from 60% to 90%, and `danger` above 90%.
 - **UI hooks for tests** (`data-testid`): `test-start`, `sim-pause`, `sim-play`, `sim-slowmo` and `sim-reset`. The test hook adds `getSim()`.
 

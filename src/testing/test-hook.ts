@@ -12,6 +12,7 @@ import { anchorSymbols } from '../render/design-renderer';
 import type { AnalysisInfo } from '../ui/analysis-view';
 import type { Camera, CameraState } from '../render/camera';
 import type { Tool } from '../ui/builder';
+import type { SimInfo } from '../ui/test-session';
 
 export interface TestHook {
   getScene(): { terrain: { banks: { polygon: Vec2[] }[] }; grid: { spacing: number } };
@@ -42,6 +43,7 @@ export interface TestHook {
   getDrawnArrows(): DrawnArrow[];
   getDrawnLabels(): DrawnLabel[];
   getDrawnAnchors(): { id: string; symbol: 'pin' | 'roller' }[];
+  getSim(): SimInfo | null;
 }
 
 export interface HookTarget {
@@ -91,6 +93,7 @@ export function createTestHook(app: HookTarget): TestHook {
     getDrawnArrows: () => analysisArrows(app.game, app.camera),
     getDrawnLabels: () => analysisLabels(app.game, app.camera),
     getDrawnAnchors: () => anchorSymbols(app.game.level.anchors),
+    getSim: () => app.game.test?.info() ?? null,
   };
 }
 

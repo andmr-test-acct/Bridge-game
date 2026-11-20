@@ -30,6 +30,10 @@ export interface LevelSpec {
   budget: number;
   /** Test vehicles, in order of crossing; defaults to the car. */
   vehicles?: VehicleId[];
+  /** Test mode: seconds a vehicle may go without progress before it has stalled (default 5). */
+  stallSeconds?: number;
+  /** Test mode: seconds before the run times out (default 60). */
+  timeLimit?: number;
 }
 
 export class LevelError extends Error {}
@@ -80,6 +84,10 @@ export function parseLevelSpec(input: unknown): LevelSpec {
     fail('vehicles must be known vehicle IDs');
   }
   if (!finite(l!.budget) || l!.budget < 0) fail('budget must be ≥ 0');
+  for (const key of ['stallSeconds', 'timeLimit'] as const) {
+    const v = l![key];
+    if (v !== undefined && !(finite(v) && v > 0)) fail(`${key} must be a number of seconds > 0`);
+  }
   const spec = structuredClone(l) as LevelSpec;
   spec.name ??= spec.id;
   for (const a of spec.anchors) {
