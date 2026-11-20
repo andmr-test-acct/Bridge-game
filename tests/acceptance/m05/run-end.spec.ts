@@ -11,7 +11,7 @@ const build = useTestBuild();
 const sim = (page: Page): Promise<SimInfo | null> => page.evaluate(() => window.__bridgeTest!.getSim());
 
 async function open(page: Page, material: 'wood' | 'steel', vehicle: string) {
-  await openLevel(page, build.url(), { ...loadFixture('levels/balance-12m.json'), vehicles: [vehicle] });
+  await openLevel(page, build.url(), { ...loadFixture<Record<string, unknown>>('levels/balance-12m.json'), vehicles: [vehicle] });
   const d = loadFixture<{ members: { material: string }[] }>('designs/balance-warren.json');
   for (const m of d.members) if (m.material === 'wood') m.material = material;
   await page.evaluate((json) => window.__bridgeTest!.loadDesign(json), JSON.stringify(d));

@@ -30,6 +30,8 @@ export interface LevelSpec {
   budget: number;
   /** Test vehicles, in order of crossing; defaults to the car. */
   vehicles?: VehicleId[];
+  /** The player may choose the vehicle (the sandbox); otherwise the level's vehicles always cross (AC-M5-21). */
+  vehicleChoice?: boolean;
   /** Test mode: seconds a vehicle may go without progress before it has stalled (default 5). */
   stallSeconds?: number;
   /** Test mode: seconds before the run times out (default 60). */
@@ -84,6 +86,7 @@ export function parseLevelSpec(input: unknown): LevelSpec {
     fail('vehicles must be known vehicle IDs');
   }
   if (!finite(l!.budget) || l!.budget < 0) fail('budget must be ≥ 0');
+  if (l!.vehicleChoice !== undefined && typeof l!.vehicleChoice !== 'boolean') fail('vehicleChoice must be true or false');
   for (const key of ['stallSeconds', 'timeLimit'] as const) {
     const v = l![key];
     if (v !== undefined && !(finite(v) && v > 0)) fail(`${key} must be a number of seconds > 0`);
@@ -102,7 +105,7 @@ export function parseLevelSpec(input: unknown): LevelSpec {
  * anchor at road level and one 2 m down its face, so a first road segment can be
  * braced into a stable triangle straight away. The right bank's road-level anchor
  * is a roller, as under a real bridge, so the deck carries tension. Every
- * material is available.
+ * material is available, and the player chooses the vehicle.
  */
 export const DEFAULT_LEVEL: LevelSpec = {
   schemaVersion: 1,
@@ -120,4 +123,5 @@ export const DEFAULT_LEVEL: LevelSpec = {
   mirrorAxisX: 6,
   materials: ['road', 'wood', 'steel', 'cable'],
   budget: 10000,
+  vehicleChoice: true,
 };

@@ -21,7 +21,7 @@ import { modelFromDesign } from '../static/analyse';
 import { bucklingGoverns, compressionCapacity, tensionCapacity } from '../static/capacity';
 import { staticDisplacements, type Load, type MemberState, type TrussModel } from '../static/solver';
 import { decideOutcome, type Outcome } from './outcome';
-import { convoy, type DrivenVehicle, type Road, type Surface, type Vec2 } from './vehicles';
+import { convoy, type DrivenVehicle, type Road, type Surface, type Vec2, type VehicleState } from './vehicles';
 
 export type { Outcome, OutcomeReason } from './outcome';
 
@@ -95,6 +95,8 @@ export interface VehicleInfo {
   id: string;
   frontX: number;
   wheels: Vec2[];
+  /** 'hanging' or 'falling' once it has left the road (AC-M5-23). */
+  state: VehicleState;
   finished: boolean;
   fallen: boolean;
 }
@@ -293,7 +295,7 @@ export class Simulation {
   }
 
   get vehicles(): VehicleInfo[] {
-    return this.drivers.map((d) => ({ id: d.spec.id, frontX: d.front, wheels: d.wheels(), finished: d.finished, fallen: d.fallen }));
+    return this.drivers.map((d) => ({ id: d.spec.id, frontX: d.front, wheels: d.wheels(), state: d.state, finished: d.finished, fallen: d.fallen }));
   }
 
   /** Substeps per frame (for diagnostics). */

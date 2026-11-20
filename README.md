@@ -30,6 +30,10 @@ A 2D bridge-building puzzle game that runs in the browser. You build bridges acr
   - You can keep building while the view is open, and it updates as you go.
 - **Test (T):** drives the level's vehicles across a simulation of your bridge. Members turn green, yellow or red as they approach their limit (below 60%, 60–90%, above 90%). Members that break snap, and soil anchors can pull out. The Test bar shows the time and the outcome.
   - **Pause / Play (P)**, **Slow-mo (S)** at a quarter speed, and **Reset (Esc)**, which goes back to building with your design exactly as it was.
+  - **Speed** (next to Test) picks whether a test starts at normal speed or in slow motion.
+  - **Vehicle** (sandbox only) picks what crosses: a car, a truck, a heavy truck or two trucks. Force Analysis uses the same vehicle.
+  - The clock stops at the result. The scene plays on for 3 seconds, then stops until you press Reset.
+  - A vehicle that leaves the road keeps its shape. If it's still mostly on the bank it hangs off the edge; otherwise it falls into the gap.
   - Building is locked while a test runs.
 
 ## Development

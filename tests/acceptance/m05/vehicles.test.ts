@@ -3,8 +3,8 @@
 // Contract (in addition to core.test.ts):
 //   Vehicles: each starts with its front axle 1 m before the deck (deck = road members; start = min x,
 //   end = max x), drives right at `speed` (default 3 m/s), and finishes when its rearmost wheel is 1 m past
-//   the deck end. Approach roads continue level from each deck end. A vehicle has fallen when a wheel drops
-//   more than 2 m below the lower deck end. It cannot climb road steeper than 25% (it stops). Convoy vehicles
+//   the deck end. Approach roads continue level from each deck end. A vehicle has fallen when it leaves the road
+//   (see leaving-the-road.test.ts, AC-M5-23). It cannot climb road steeper than 25% (it stops). Convoy vehicles
 //   start 3 m apart. Wheels only touch road members.
 //   Outcome: win when every vehicle has finished; lose on the first fall ('vehicle_fell'), when a vehicle's
 //   front axle has not advanced 0.1 m in `stallSeconds` ('stalled'), or at `timeLimit` ('timeout').

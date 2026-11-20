@@ -21,6 +21,43 @@ function setup() {
   return { game, camera, hook };
 }
 
+describe('Vehicle choice and starting speed', () => {
+  it('in a level that allows it, the choice feeds Test mode and Force Analysis; loading a level resets it', () => {
+    const { game } = setup();
+    game.loadLevel({ ...game.level, vehicleChoice: true, vehicles: ['car'] });
+    game.editor.loadDesign(read('designs/m4-king-post.json'));
+    expect(game.vehicleChoice).toBe('car');
+    game.analysis.setOpen(true);
+    game.analysis.setLoadCase('vehicle');
+    const revision = game.analysis.revision;
+    game.setVehicleChoice('truck-convoy');
+    expect(game.analysis.revision).toBeGreaterThan(revision);
+    expect(game.analysis.vehicle()?.id).toBe('truck-convoy');
+    expect(game.vehicleLevel.vehicles).toEqual(['truck', 'truck']);
+    game.startTest();
+    expect(game.test!.info().vehicles).toEqual(['truck', 'truck']);
+    game.setVehicleChoice('car'); // locked during a test
+    expect(game.vehicleChoice).toBe('truck-convoy');
+    game.resetTest();
+    game.loadLevel(parseLevelSpec(JSON.parse(read('levels/m4-analysis.json'))));
+    expect(game.vehicleChoice).toBe('car');
+  });
+
+  it('a level without vehicleChoice ignores the picker', () => {
+    const { game } = setup();
+    game.setVehicleChoice('heavy-truck');
+    expect(game.vehicleChoice).toBe('car');
+    expect(game.vehicleLevel).toBe(game.level);
+  });
+
+  it('a test starts at the chosen speed', () => {
+    const { game } = setup();
+    game.setStartSpeed(0.25);
+    game.startTest();
+    expect(game.test!.speed).toBe(0.25);
+  });
+});
+
 describe('Test mode', () => {
   it('starts from the design, closes Force Analysis and cancels placing; reset leaves the design untouched', () => {
     const { game, hook } = setup();

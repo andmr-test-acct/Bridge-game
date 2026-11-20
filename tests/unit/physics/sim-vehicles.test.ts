@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { VEHICLES, wheelbase } from '../../../src/core/vehicles';
 import { GRAVITY } from '../../../src/physics/constants';
-import { CONVOY_GAP, convoy, DrivenVehicle, fallLevel, MAX_GRADE, START_GAP, type Road, type Surface } from '../../../src/physics/dynamic/vehicles';
+import { CLEARANCE, CONVOY_GAP, convoy, DrivenVehicle, MAX_GRADE, MAX_TILT, START_GAP, type Road, type Surface } from '../../../src/physics/dynamic/vehicles';
 
 /** Level approaches at y = 0, and between x = 0 and 10 whatever `deck` says. */
 function road(deck: (x: number) => Surface[] = () => [{ y: 0, slope: 0, segment: 0, t: 0.5 }]): Road {
@@ -39,36 +39,56 @@ describe('DrivenVehicle', () => {
     expect(w.front).toBeGreaterThan(0.4);
   });
 
-  it('a wheel with no road under it falls freely and the vehicle falls below the fall level', () => {
+  it('a wheel with no road under it takes the vehicle off the road; over the gap, it falls in one piece', () => {
     const gap = road(() => []);
-    const v = new DrivenVehicle(VEHICLES.car, 3, 0.2, 0);
-    let t = 0;
-    while (!v.fallen && t < 5) {
-      v.step(h, gap, GRAVITY);
-      t += h;
-    }
-    expect(v.fallen).toBe(true);
-    // Front wheel drops 2 m in √(2·2/g) s.
-    expect(t).toBeCloseTo(Math.sqrt((2 * 2) / GRAVITY), 1);
-    expect(Math.min(...v.wheelY)).toBeLessThan(fallLevel(gap));
+    const v = new DrivenVehicle(VEHICLES.car, 3, 5, 0); // wholly over the bridge
+    expect(v.step(h, gap, GRAVITY)).toEqual([]);
+    expect(v).toMatchObject({ state: 'falling', fallen: true });
+    const x = [...v.wheelX];
+    for (let i = 0; i < 600; i++) v.step(h, gap, GRAVITY);
+    expect(v.wheelX).toEqual(x); // stops driving
+    for (const y of v.wheelY) expect(y).toBeCloseTo(-GRAVITY / 2, 1); // free fall for 1 s
+    expect(v.wheelY[0]).toBe(v.wheelY[1]); // in one piece
   });
 
-  it('a falling wheel lands on road it meets from above', () => {
-    let floor = -1;
-    const lower = road(() => [{ y: floor, slope: 0, segment: 0, t: 0.5 }]);
-    const v = new DrivenVehicle(VEHICLES.car, 0, 5, 0); // parked; the deck under it drops 1 m
-    for (let i = 0; i < 600; i++) v.step(h, lower, GRAVITY);
-    expect(v.wheelY[0]).toBe(-1);
-    expect(v.fallen).toBe(false);
-    floor = -1.2; // sagging deck: the wheel stays on it
-    v.step(h, lower, GRAVITY);
-    expect(v.wheelY[0]).toBe(-1.2);
+  it('with its centre of mass over the bank it hangs: tipped about the rear wheel onto the edge, and stays', () => {
+    const gap = road(() => []);
+    const v = new DrivenVehicle(VEHICLES.car, 3, 0.001, 0); // front wheel just past the edge
+    v.step(h, gap, GRAVITY);
+    expect(v).toMatchObject({ state: 'hanging', fallen: true });
+    for (let i = 0; i < 1200; i++) v.step(h, gap, GRAVITY);
+    const [front, rear] = v.wheels();
+    expect(rear.y).toBe(0);
+    const angle = Math.atan2(rear.y - front.y, front.x - rear.x);
+    expect(Math.tan(angle)).toBeCloseTo(CLEARANCE / (0 - rear.x), 6); // underside resting on the edge
+    expect(Math.hypot(front.x - rear.x, front.y - rear.y)).toBeCloseTo(2.5, 9);
+  });
+
+  it(`a deck tilting more than ${MAX_TILT} under it takes it off the road`, () => {
+    let drop = 0;
+    const sagging = road((x) => [{ y: -drop * (x / 10), slope: -drop / 10, segment: 0, t: x / 10 }]);
+    const v = new DrivenVehicle(VEHICLES.car, 0, 6, 0);
+    for (let i = 0; i < 400 && v.state === 'driving'; i++) {
+      drop += 0.02;
+      v.step(h, sagging, GRAVITY);
+    }
+    expect(v.state).toBe('falling');
+    expect(drop / 10).toBeGreaterThan(MAX_TILT - 0.01);
+  });
+
+  it('a hanging or falling vehicle has no outcome of stalling', () => {
+    const v = new DrivenVehicle(VEHICLES.car, 3, 5, 0);
+    v.step(h, road(() => []), GRAVITY);
+    expect(v.checkStall(100, 5)).toBe(false);
   });
 
   it('finishes when the rear wheel is 1 m past the end, and then loads nothing', () => {
     const v = new DrivenVehicle(VEHICLES.car, 3, 10 + wheelbase(VEHICLES.car) + 0.999, 0);
-    v.step(h, road(), GRAVITY);
-    expect(v.finished).toBe(true);
+    expect(v.step(h, road(), GRAVITY)).toEqual([]);
+    expect(v).toMatchObject({ state: 'finished', finished: true });
+    const front = v.front;
+    expect(v.step(h, road(), GRAVITY)).toEqual([]);
+    expect(v.front).toBeGreaterThan(front); // drives on
   });
 
   it('stalls after stallSeconds without 0.1 m of progress', () => {

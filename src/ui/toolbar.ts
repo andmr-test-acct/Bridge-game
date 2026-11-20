@@ -1,11 +1,12 @@
 // Toolbar, HUD, placement tooltip and message toast (DOM). The test IDs are part
 // of the M3 test contract (docs/acceptance/M03-builder.md).
 import { MATERIAL_IDS, MATERIALS } from '../core/materials';
+import { VEHICLE_CHOICES, isVehicleChoice, vehicleChoiceLabel } from '../core/vehicles';
 import type { Game } from '../game';
 import type { Camera } from '../render/camera';
 import { hudModel } from './hud';
 import { topLeftColumn } from './layout';
-import { outcomeText } from './test-session';
+import { outcomeText, SLOW_MOTION } from './test-session';
 
 const MESSAGE_MS = 3000;
 
@@ -59,8 +60,18 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const testStart = button('test-start', '▶ Test', () => game.startTest());
   testStart.title = 'Test (T): drive the vehicles across and see if the bridge holds';
   testStart.classList.add('primary');
-  bar.append(toolBuild, toolSelect, del, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo, el('span', { class: 'sep' }), analysis, testStart);
-  const buildControls = [toolBuild, toolSelect, mirror, grid, analysis, testStart];
+  // Sandbox only: which vehicle crosses (AC-M5-20).
+  const vehicleWrap = el('label', { class: 'vehicle-choice' }, 'Vehicle ');
+  const vehicle = el('select', { 'data-testid': 'vehicle-picker', 'aria-label': 'Vehicle' });
+  for (const c of VEHICLE_CHOICES) vehicle.append(el('option', { value: c }, vehicleChoiceLabel(c)));
+  vehicle.addEventListener('change', () => isVehicleChoice(vehicle.value) && game.setVehicleChoice(vehicle.value));
+  vehicle.title = 'The vehicle that crosses in Test mode and loads the bridge in Force Analysis';
+  vehicleWrap.append(vehicle);
+  // Starting speed (AC-M5-24).
+  const startSpeed = button('test-speed', '', () => game.setStartSpeed(game.startSpeed === 1 ? SLOW_MOTION : 1));
+  startSpeed.title = 'Speed the test starts at: normal, or slow motion to watch closely';
+  bar.append(toolBuild, toolSelect, del, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo, el('span', { class: 'sep' }), analysis, vehicleWrap, startSpeed, testStart);
+  const buildControls = [toolBuild, toolSelect, mirror, grid, analysis, testStart, startSpeed];
 
   // Test bar (M5): shown in Test mode.
   const simBar = el('div', { class: 'sim-bar', role: 'toolbar', 'aria-label': 'Test controls', 'data-testid': 'sim-bar' });
@@ -121,12 +132,21 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       for (const c of buildControls) c.disabled = false;
     }
 
+    vehicleWrap.hidden = !game.canChooseVehicle;
+    vehicle.value = game.vehicleChoice;
+    vehicle.disabled = testing;
+    const slowStart = game.startSpeed !== 1;
+    startSpeed.textContent = slowStart ? 'Speed: Slow-mo ¼×' : 'Speed: Normal';
+    startSpeed.setAttribute('aria-pressed', String(slowStart));
+
     simBar.hidden = !testing;
     if (session) {
-      pause.setAttribute('aria-pressed', String(session.paused));
-      play.setAttribute('aria-pressed', String(!session.paused && session.speed === 1));
-      slow.setAttribute('aria-pressed', String(!session.paused && session.speed !== 1));
-      clock.textContent = `${session.sim.time.toFixed(1)} s`;
+      const ended = session.ended;
+      for (const c of [pause, play, slow]) c.disabled = ended;
+      pause.setAttribute('aria-pressed', String(!ended && session.paused));
+      play.setAttribute('aria-pressed', String(!ended && !session.paused && session.speed === 1));
+      slow.setAttribute('aria-pressed', String(!ended && !session.paused && session.speed !== 1));
+      clock.textContent = `${session.time.toFixed(1)} s`;
       const o = session.sim.outcome;
       status.textContent = outcomeText(o);
       status.dataset.outcome = o?.outcome ?? '';

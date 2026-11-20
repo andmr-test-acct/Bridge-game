@@ -90,3 +90,11 @@ describe('parseLevelSpec: Test mode timing (M5)', () => {
     expect(() => parseLevelSpec({ ...DEFAULT_LEVEL, stallSeconds: '5' })).toThrow(/stallSeconds must be/);
   });
 });
+
+describe('parseLevelSpec: vehicle choice (AC-M5-20)', () => {
+  it('the sandbox lets the player choose; other levels do not unless they say so', () => {
+    expect(DEFAULT_LEVEL.vehicleChoice).toBe(true);
+    expect(parseLevelSpec({ ...DEFAULT_LEVEL, vehicleChoice: undefined }).vehicleChoice).toBeUndefined();
+    expect(() => parseLevelSpec({ ...DEFAULT_LEVEL, vehicleChoice: 'yes' })).toThrow(/vehicleChoice must be true or false/);
+  });
+});

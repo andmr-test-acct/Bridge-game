@@ -69,6 +69,8 @@ export interface AnalysisInfo {
 
 interface Source {
   readonly level: LevelSpec;
+  /** The level with the vehicles to analyse (the sandbox's chosen vehicle); defaults to `level`. */
+  readonly vehicleLevel?: LevelSpec;
   readonly editor: Editor;
   readonly builder: Builder;
 }
@@ -136,7 +138,8 @@ export class AnalysisView {
 
   private recompute(): void {
     if (this.open) {
-      const { level, editor } = this.source;
+      const { editor } = this.source;
+      const level = this.source.vehicleLevel ?? this.source.level;
       this.result = analyseDesign(level, editor.design, { loadCase: this.loadCase, s: this.vehiclePosition });
       this.revision++;
     } else {
@@ -167,7 +170,8 @@ export class AnalysisView {
   vehicle(): VehicleInfo | null {
     const r = this.stableResult;
     if (!r || r.vehicleS === null || this.loadCase === 'self-weight') return null;
-    const { level, editor } = this.source;
+    const { editor } = this.source;
+    const level = this.source.vehicleLevel ?? this.source.level;
     const deck = deckFromDesign(level, editor.design);
     if (!deck.length) return null;
     const v = levelVehicle(level);
@@ -176,7 +180,8 @@ export class AnalysisView {
 
   /** Plain-English description of what the current load case models (AC-M4-20). */
   explainer(): string {
-    const { level, editor } = this.source;
+    const { editor } = this.source;
+    const level = this.source.vehicleLevel ?? this.source.level;
     const v = levelVehicle(level);
     const pct = (s: number) => `${Math.round(s * 100)}%`;
     if (this.loadCase === 'self-weight') return "Self-weight: the bridge's own weight only.";

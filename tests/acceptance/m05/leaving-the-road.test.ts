@@ -73,6 +73,8 @@ describe('AC-M5-23: a vehicle that leaves the road hangs off the edge or falls, 
 
   it('AC-M5-23: a deck collapsing under the front wheels tips the car off the road; it hangs from the bank, unstretched', () => {
     // Road A–J, held up at J by a weak cable from T above. The car's front wheels snap the cable and the deck swings down.
+    // The car creeps on at 1 m/s, so it is still mostly over the bank when the deck tips it off the road. (At 3 m/s it
+    // drives on while the deck swings, and is over the gap by then, so it falls instead.)
     const weak: MaterialTable = { ...MATERIALS, cable: { ...MATERIALS.cable, tensionCapacity: 3 } };
     const model: TrussModel = {
       nodes: [
@@ -90,7 +92,7 @@ describe('AC-M5-23: a vehicle that leaves the road hangs off the edge or falls, 
       ],
       loads: [],
     };
-    const sim = new Simulation(model, { vehicles: [{ vehicle: car }], road: { start: { x: 0, y: 0 }, end: { x: 2, y: 0 } }, materials: weak, damping: 3 });
+    const sim = new Simulation(model, { vehicles: [{ vehicle: car, speed: 1 }], road: { start: { x: 0, y: 0 }, end: { x: 2, y: 0 } }, materials: weak, damping: 3 });
     runRigid(sim, 6, wb);
     expect(sim.result().broken[0]).toMatchObject({ member: 'tie', mode: 'tension' });
     const v = sim.vehicles[0];

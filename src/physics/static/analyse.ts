@@ -3,7 +3,7 @@
 import type { Design } from '../../core/design';
 import type { LevelSpec } from '../../core/level';
 import { MATERIALS } from '../../core/materials';
-import { VEHICLES, isVehicleId, type Vehicle } from '../../core/vehicles';
+import { VEHICLES, combinedVehicle, isVehicleId, type Vehicle } from '../../core/vehicles';
 import { compressionCapacity, tensionCapacity } from './capacity';
 import { envelope } from './envelope';
 import { solveTruss, type MemberForce, type Reaction, type TrussModel } from './solver';
@@ -48,9 +48,10 @@ export function deckFromDesign(level: LevelSpec, design: Design): DeckSegment[] 
   return design.members.filter((m) => MATERIALS[m.material].deck).map((m) => ({ a: pos.get(m.a)!, b: pos.get(m.b)! }));
 }
 
+/** The level's vehicles as one load: a single vehicle, or a convoy with every axle spaced as they drive. */
 export function levelVehicle(level: LevelSpec): Vehicle {
-  const id = level.vehicles?.find(isVehicleId);
-  return VEHICLES[id ?? 'car'];
+  const ids = (level.vehicles ?? []).filter(isVehicleId);
+  return combinedVehicle((ids.length ? ids : (['car'] as const)).map((id) => VEHICLES[id]));
 }
 
 export function analyseDesign(level: LevelSpec, design: Design, opts: { loadCase: LoadCase; s?: number }): DesignAnalysis {

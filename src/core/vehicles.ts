@@ -57,3 +57,54 @@ export function isVehicleId(v: unknown): v is VehicleId {
 export function wheelbase(v: Vehicle): number {
   return Math.max(0, ...v.axles.map((a) => a.offset));
 }
+
+/** Space between one vehicle's rear axle and the next one's front axle in a convoy (m). */
+export const CONVOY_GAP = 3;
+
+/** What the sandbox's vehicle picker offers (AC-M5-20). */
+export const VEHICLE_CHOICES = ['car', 'truck', 'heavy-truck', 'truck-convoy'] as const;
+export type VehicleChoice = (typeof VEHICLE_CHOICES)[number];
+
+export function isVehicleChoice(v: unknown): v is VehicleChoice {
+  return typeof v === 'string' && (VEHICLE_CHOICES as readonly string[]).includes(v);
+}
+
+/** The vehicles a choice puts on the road, in order. */
+export function choiceVehicles(choice: VehicleChoice): VehicleId[] {
+  return choice === 'truck-convoy' ? ['truck', 'truck'] : [choice];
+}
+
+/** The choice matching a list of vehicles (the convoy for two trucks), or null. */
+export function vehicleChoiceOf(ids: readonly VehicleId[]): VehicleChoice | null {
+  if (ids.length === 2 && ids[0] === 'truck' && ids[1] === 'truck') return 'truck-convoy';
+  return ids.length === 1 ? ids[0] : null;
+}
+
+export function vehicleChoiceLabel(choice: VehicleChoice): string {
+  if (choice === 'truck-convoy') return 'Two trucks (convoy)';
+  const v = VEHICLES[choice];
+  return `${v.name} (${(v.mass / 1000).toFixed(1)} t)`;
+}
+
+/**
+ * A convoy as one vehicle, for static load cases: every axle of every vehicle,
+ * spaced as they drive (CONVOY_GAP between vehicles), with shares of the total weight.
+ */
+export function combinedVehicle(vehicles: readonly Vehicle[]): Vehicle {
+  if (vehicles.length === 1) return vehicles[0];
+  const mass = vehicles.reduce((s, v) => s + v.mass, 0);
+  const axles: Axle[] = [];
+  let start = 0;
+  for (const v of vehicles) {
+    for (const a of v.axles) axles.push({ offset: start + a.offset, share: (a.share * v.mass) / mass });
+    start += wheelbase(v) + CONVOY_GAP;
+  }
+  const ids = vehicles.map((v) => v.id);
+  const choice = vehicleChoiceOf(ids.filter(isVehicleId));
+  return {
+    id: choice === 'truck-convoy' ? 'truck-convoy' : ids.join('+'),
+    name: choice === 'truck-convoy' ? 'Two trucks' : vehicles.map((v) => v.name).join(' + '),
+    mass,
+    axles,
+  };
+}

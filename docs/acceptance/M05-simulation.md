@@ -14,7 +14,7 @@
 - **Vehicles:**
   - each starts with its front axle 1 m before the deck and drives at its set speed (3 m/s by default);
   - it **finishes** when its rearmost wheel is 1 m past the end of the deck;
-  - it has **fallen** when a wheel drops 2 m below the deck's lowest end (to be replaced by AC-M5-23: it has fallen when it leaves the road);
+  - it has **fallen** when it leaves the road, and then hangs off the edge or falls (AC-M5-23);
   - it cannot climb road steeper than 25%;
   - approach roads continue level from each end of the deck;
   - convoy vehicles start 3 m apart.
