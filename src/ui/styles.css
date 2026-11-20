@@ -247,3 +247,12 @@
   color: #374151;
   font-size: 13px;
 }
+
+#ui .fbd-row {
+  padding: 1px 4px;
+  border-radius: 4px;
+  cursor: default;
+}
+#ui .fbd-row[data-highlighted='true'] {
+  background: #fff3c4;
+}

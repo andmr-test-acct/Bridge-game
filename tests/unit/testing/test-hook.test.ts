@@ -5,10 +5,7 @@ import { DEMO_SCENE } from '../../../src/core/scene';
 import { Game } from '../../../src/game';
 import { Camera } from '../../../src/render/camera';
 import { createTestHook } from '../../../src/testing/test-hook';
-import type { BridgeTestHook as FullHook } from '../../support/hook';
-// The parts added for AC-M4-23 to AC-M4-26 aren't built yet; check everything else.
-// Restore the full FullHook check once they are.
-type BridgeTestHook = Omit<FullHook, 'getLevel' | 'getAnalysis' | 'getDrawnArrows' | 'getDrawnLabels' | 'getDrawnAnchors'>;
+import type { BridgeTestHook } from '../../support/hook';
 import { REPO_ROOT } from '../../support/repo';
 
 const FIXTURE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/levels/m3-builder.json'), 'utf8'));
@@ -55,8 +52,8 @@ describe('createTestHook: builder (M3)', () => {
     hook.loadLevel(FIXTURE);
     expect(hook.getLevel()).toEqual({
       anchors: [
-        { id: 'A1', x: 0, y: -2 },
-        { id: 'A2', x: 8, y: -2 },
+        { id: 'A1', x: 0, y: -2, support: 'pin' },
+        { id: 'A2', x: 8, y: -2, support: 'pin' },
       ],
       buildArea: { minX: -1, minY: -3, maxX: 9, maxY: 3 },
       budget: 1000,

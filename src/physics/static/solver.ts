@@ -97,12 +97,16 @@ export class TrussSystem {
       for (const end of [m.a, m.b]) if (!this.nodes.has(end)) throw new Error(`Member ${m.id} references unknown node "${end}"`);
     }
     const restraint = new Map(model.supports.map((s) => [s.node, s]));
+    // Nodes with no members at all (e.g. an anchor the design doesn't use) play no
+    // part in the structure: give them no DOFs, so an unused roller isn't a mechanism.
+    const connected = new Set(model.members.flatMap((m) => [m.a, m.b]));
     // Number DOFs left to right so connected nodes get nearby numbers (narrow band).
     const ordered = [...model.nodes].sort((p, q) => p.x - q.x || p.y - q.y || (p.id < q.id ? -1 : 1));
     let n = 0;
     for (const node of ordered) {
       const r = restraint.get(node.id);
-      this.dofs.set(node.id, { x: r?.x ? -1 : n++, y: r?.y ? -1 : n++ });
+      const used = connected.has(node.id);
+      this.dofs.set(node.id, { x: !used || r?.x ? -1 : n++, y: !used || r?.y ? -1 : n++ });
     }
     this.n = n;
 
@@ -288,8 +292,9 @@ function buildResult(sys: TrussSystem, u: Float64Array, forces: Map<string, numb
   for (const sup of model.supports) {
     const net = nodeSum.get(sup.node)!;
     const load = appliedLoads[sup.node] ?? { fx: 0, fy: 0 };
-    const fx = sup.x ? -(net.fx + load.fx) : 0;
-    const fy = sup.y ? -(net.fy + load.fy) : 0;
+    // `+ 0` turns −0 into 0 for supports with nothing attached.
+    const fx = sup.x ? -(net.fx + load.fx) + 0 : 0;
+    const fy = sup.y ? -(net.fy + load.fy) + 0 : 0;
     const soil = sup.type === 'soil' && typeof sup.capacity === 'number';
     reactions[sup.node] = {
       fx,

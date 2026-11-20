@@ -31,7 +31,7 @@ export function modelFromDesign(level: LevelSpec, design: Design): TrussModel {
     members: design.members.map((m) => ({ id: m.id, a: m.a, b: m.b, material: m.material })),
     supports: level.anchors.map((a) => ({
       node: a.id,
-      x: true,
+      x: a.support !== 'roller',
       y: true,
       type: a.type,
       ...(a.type === 'soil' && typeof a.capacity === 'number' ? { capacity: a.capacity } : {}),

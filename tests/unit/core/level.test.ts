@@ -61,3 +61,20 @@ describe('parseLevelSpec: anchors and vehicles (M4)', () => {
     expect(() => parseLevelSpec({ ...DEFAULT_LEVEL, vehicles: ['bus'] })).toThrow(/vehicles/);
   });
 });
+
+describe('parseLevelSpec: anchor supports (M4)', () => {
+  it('defaults supports to pin and keeps rollers', () => {
+    const parsed = parseLevelSpec({
+      ...DEFAULT_LEVEL,
+      anchors: [
+        { id: 'P', x: 0, y: 0 },
+        { id: 'R', x: 4, y: 0, support: 'roller' },
+      ],
+    });
+    expect(parsed.anchors.map((a) => a.support)).toEqual(['pin', 'roller']);
+  });
+
+  it('rejects unknown supports', () => {
+    expect(() => parseLevelSpec({ ...DEFAULT_LEVEL, anchors: [{ id: 'X', x: 0, y: 0, support: 'hinge' }] })).toThrow(/support "hinge"/);
+  });
+});

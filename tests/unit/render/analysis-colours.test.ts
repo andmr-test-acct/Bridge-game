@@ -45,3 +45,20 @@ describe('analysisColour scaled to the most-used member (AC-M4-21)', () => {
     expect(analysisColour('tension', 0, 0)).toBe(analysisColour('tension', 0));
   });
 });
+
+describe('anchorSymbols (AC-M4-26)', async () => {
+  const { anchorSymbols } = await import('../../../src/render/design-renderer');
+  it('draws rollers as rollers and everything else as pins', () => {
+    expect(
+      anchorSymbols([
+        { id: 'A', x: 0, y: 0, type: 'rock', support: 'roller' },
+        { id: 'B', x: 1, y: 0, type: 'rock', support: 'pin' },
+        { id: 'C', x: 2, y: 0, type: 'rock' },
+      ]),
+    ).toEqual([
+      { id: 'A', symbol: 'roller' },
+      { id: 'B', symbol: 'pin' },
+      { id: 'C', symbol: 'pin' },
+    ]);
+  });
+});

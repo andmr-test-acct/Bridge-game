@@ -1,6 +1,6 @@
 # M4: Static Solver and Force Analysis, Acceptance Criteria
 
-**Status:** Approved on 2026-11-20. Built, and every automated criterion passes, as does WF-02. AC-M4-19 to AC-M4-22 were added after play-testing. Awaiting the manual sign-off below.
+**Status:** Approved on 2026-11-20. Built, and every automated criterion passes, as does WF-02. AC-M4-19 to AC-M4-28 were added after play-testing and the balancing decision. Awaiting the manual sign-off below.
 **Goal:** a correct static truss solver, and the Force Analysis view in build mode (§4), including free body diagrams for joints.
 
 **Conventions used by the tests:** these interaction details aren't fixed by the criteria themselves. The full interfaces are in the headers of the test files in `tests/acceptance/m04/`.
@@ -31,7 +31,7 @@
   - free body diagram rows also carry `data-kind`, `data-id` and, while highlighted, `data-highlighted="true"`.
 
   The test-hook additions are described in `tests/support/hook.ts`.
-- **Balancing note for M11:** with the current material values, buckling never limits a member at the lengths each material allows (for wood it only takes over above about 3.4 m). The solver and its tests handle buckling correctly, but the M9 buckling lesson will need materials tuned so that long struts actually buckle in play.
+- **Balancing:** the first pass (AC-M4-27 and AC-M4-28) means buckling now takes over at about 70–83% of each material's maximum length, and the reference Warren truss meets all four targets: wood + car 70%, wood + truck 127%, steel + truck 71%, steel + heavy truck 111%. Final tuning happens in M11.
 
 ## Fixtures (hand-calculated)
 

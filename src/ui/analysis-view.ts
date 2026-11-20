@@ -45,6 +45,11 @@ export interface AnalysisMemberInfo {
   dashed: boolean;
 }
 
+export interface Highlight {
+  kind: 'member' | 'load' | 'reaction';
+  id: string;
+}
+
 export interface AnalysisInfo {
   open: boolean;
   loadCase: LoadCase;
@@ -56,6 +61,8 @@ export interface AnalysisInfo {
   reactions: { id: string; fx: number; fy: number; capacity: number | null; utilisation: number | null }[];
   /** The vehicle drawn on the bridge (vehicle and worst-case load cases). */
   vehicle: VehicleInfo | null;
+  /** What is highlighted by hovering a free body diagram row or a member (AC-M4-24). */
+  highlight: Highlight | null;
   fbd: FreeBodyDiagram | null;
   revision: number;
 }
@@ -72,6 +79,8 @@ export class AnalysisView {
   vehiclePosition = 0.5;
   revision = 0;
   result: DesignAnalysis | null = null;
+  /** Set while the pointer is over a free body diagram row. */
+  private rowHighlight: Highlight | null = null;
   private readonly listeners = new Set<() => void>();
 
   constructor(private readonly source: Source) {}
@@ -99,6 +108,25 @@ export class AnalysisView {
     this.vehiclePosition = Math.min(1, Math.max(0, Number.isFinite(s) ? s : 0));
     if (this.loadCase === 'vehicle') this.recompute();
     else this.emit();
+  }
+
+  setHighlight(h: Highlight | null): void {
+    if (h?.kind === this.rowHighlight?.kind && h?.id === this.rowHighlight?.id) return;
+    this.rowHighlight = h ? { ...h } : null;
+    this.emit();
+  }
+
+  /**
+   * The row being hovered, or else the member under the pointer if it is part of
+   * the open free body diagram.
+   */
+  highlight(): Highlight | null {
+    const joint = this.selectedJoint();
+    const fbd = joint ? this.freeBody(joint) : null;
+    if (!fbd) return null;
+    if (this.rowHighlight) return this.rowHighlight;
+    const hovered = this.source.builder.hoveredMember();
+    return hovered && fbd.arrows.some((a) => a.kind === 'member' && a.id === hovered) ? { kind: 'member', id: hovered } : null;
   }
 
   /** The design (or level) changed. */
@@ -206,6 +234,7 @@ export class AnalysisView {
       members: ok ? Object.keys(ok.members).map((id) => this.memberInfo(id)!) : [],
       reactions: ok ? Object.entries(ok.reactions).map(([id, x]) => ({ id, ...x })) : [],
       vehicle: this.vehicle(),
+      highlight: this.highlight(),
       fbd: ok && joint ? this.freeBody(joint) : null,
       revision: this.revision,
     };

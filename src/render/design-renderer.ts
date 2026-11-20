@@ -2,9 +2,11 @@
 // (preview, selection, drag, hover, mirror axis). Call after drawScene, within
 // the same transform.
 import type { Vec2 } from '../core/geometry';
+import type { Anchor } from '../core/level';
 import { MATERIALS } from '../core/materials';
 import type { Game } from '../game';
 import { analysisArrows } from './analysis-arrows';
+import { analysisLabels } from './analysis-labels';
 import type { Camera } from './camera';
 
 export const DESIGN_COLOURS = {
@@ -19,6 +21,8 @@ export const DESIGN_COLOURS = {
   reaction: '#2e7d32',
   load: '#37474f',
   memberArrow: '#6a1b9a',
+  highlight: '#ffd54f',
+  labelText: '#1f2937',
   vehicle: '#1e88e5',
 };
 
@@ -59,6 +63,7 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
 
   // Members (selection highlight underneath). In Force Analysis, coloured by force.
   const analysis = game.analysis;
+  const highlight = analysis.open ? analysis.highlight() : null;
   for (const m of design.members) {
     const a = s(pos.get(m.a)!);
     const b = s(pos.get(m.b)!);
@@ -66,6 +71,7 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
     if (builder.selection?.kind === 'member' && builder.selection.id === m.id) {
       line(ctx, a, b, DESIGN_COLOURS.selection, width + 6);
     }
+    if (highlight?.kind === 'member' && highlight.id === m.id) line(ctx, a, b, DESIGN_COLOURS.highlight, width + 10);
     const info = analysis.memberInfo(m.id);
     if (info) {
       ctx.save();
@@ -98,9 +104,9 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
     circle(ctx, p, 7, null, DESIGN_COLOURS.invalid, 2);
   }
 
-  // Anchors.
-  for (const a of level.anchors) {
-    const p = s(a);
+  // Anchors: a pin is a triangle; a roller is a triangle on two wheels over a ground line.
+  for (const { id, symbol } of anchorSymbols(level.anchors)) {
+    const p = s(level.anchors.find((a) => a.id === id)!);
     ctx.beginPath();
     ctx.moveTo(p.x, p.y - 2);
     ctx.lineTo(p.x - 9, p.y + 12);
@@ -108,7 +114,12 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
     ctx.closePath();
     ctx.fillStyle = DESIGN_COLOURS.anchor;
     ctx.fill();
-    if (builder.selection?.kind === 'joint' && builder.selection.id === a.id) circle(ctx, p, 9, null, DESIGN_COLOURS.selection, 3);
+    if (symbol === 'roller') {
+      circle(ctx, { x: p.x - 5, y: p.y + 16 }, 3.5, '#ffffff', DESIGN_COLOURS.anchor, 1.5);
+      circle(ctx, { x: p.x + 5, y: p.y + 16 }, 3.5, '#ffffff', DESIGN_COLOURS.anchor, 1.5);
+      line(ctx, { x: p.x - 12, y: p.y + 20.5 }, { x: p.x + 12, y: p.y + 20.5 }, DESIGN_COLOURS.anchor, 2);
+    }
+    if (builder.selection?.kind === 'joint' && builder.selection.id === id) circle(ctx, p, 9, null, DESIGN_COLOURS.selection, 3);
   }
 
   // Joints.
@@ -138,6 +149,12 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
   for (const arrow of analysisArrows(game, camera)) {
     const colour =
       arrow.kind === 'reaction' ? DESIGN_COLOURS.reaction : arrow.kind === 'load' ? DESIGN_COLOURS.load : DESIGN_COLOURS.memberArrow;
+    if (arrow.highlighted) {
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      line(ctx, arrow.from, arrow.to, DESIGN_COLOURS.highlight, 14);
+      ctx.restore();
+    }
     drawArrow(ctx, arrow.from, arrow.to, colour, arrow.head);
     // Label free body diagram arrows with their size.
     const f = fbd?.arrows.find((a) => a.kind === arrow.kind && a.id === arrow.id);
@@ -147,6 +164,34 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
       label(ctx, `${mag.toFixed(1)} kN`, tip, colour);
     }
   }
+
+  // ID labels for what the free body diagram mentions.
+  for (const l of analysisLabels(game, camera)) idLabel(ctx, l.id, l.at, l.kind === 'joint');
+}
+
+/** Which symbol each anchor is drawn with (AC-M4-26). */
+export function anchorSymbols(anchors: readonly Anchor[]): { id: string; symbol: 'pin' | 'roller' }[] {
+  return anchors.map((a) => ({ id: a.id, symbol: a.support === 'roller' ? 'roller' : 'pin' }));
+}
+
+/** A small rounded tag centred on `at`: joints in white, members in pale yellow. */
+function idLabel(ctx: CanvasRenderingContext2D, text: string, at: Vec2, joint: boolean): void {
+  ctx.save();
+  ctx.font = '600 11px system-ui, sans-serif';
+  const w = ctx.measureText(text).width + 8;
+  const h = 16;
+  ctx.fillStyle = joint ? 'rgba(255,255,255,0.95)' : 'rgba(255,248,214,0.95)';
+  ctx.strokeStyle = '#9ca3af';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect?.(at.x - w / 2, at.y - h / 2, w, h, 4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = DESIGN_COLOURS.labelText;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, at.x, at.y + 0.5);
+  ctx.restore();
 }
 
 /** Arrow with a white outline so it reads over coloured members, and a clear head. */

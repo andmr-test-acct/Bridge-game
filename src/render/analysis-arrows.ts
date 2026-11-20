@@ -11,6 +11,8 @@ export interface DrawnArrow {
   to: Vec2;
   /** Arrowhead length in px, drawn at `to`. */
   head: number;
+  /** Drawn highlighted (hovered row or member, AC-M4-24). */
+  highlighted: boolean;
 }
 
 /** Longest arrow in each group, in CSS px. */
@@ -34,6 +36,8 @@ export function analysisArrows(game: Game, camera: Camera): DrawnArrow[] {
   if (!r) return [];
   const pos = game.editor.positions();
   const selected = view.selectedJoint();
+  const hl = view.highlight();
+  const isHl = (kind: DrawnArrow['kind'], id: string) => !!hl && hl.kind === kind && hl.id === id;
   const out: DrawnArrow[] = [];
 
   const reactions = Object.entries(r.reactions).filter(([id]) => id !== selected);
@@ -42,7 +46,7 @@ export function analysisArrows(game: Game, camera: Camera): DrawnArrow[] {
     if (maxR === 0 || (v.fx === 0 && v.fy === 0)) continue;
     const to = camera.worldToScreen(pos.get(id)!);
     const { dx, dy } = scaled(v.fx, v.fy, REACTION_MAX_PX / maxR);
-    out.push({ kind: 'reaction', id, from: { x: to.x - dx, y: to.y - dy }, to, head: REACTION_HEAD_PX });
+    out.push({ kind: 'reaction', id, from: { x: to.x - dx, y: to.y - dy }, to, head: REACTION_HEAD_PX, highlighted: false });
   }
 
   const fbd = selected ? view.freeBody(selected) : null;
@@ -55,8 +59,8 @@ export function analysisArrows(game: Game, camera: Camera): DrawnArrow[] {
       // Member forces start at the joint; loads and reactions point into it.
       out.push(
         a.kind === 'member'
-          ? { kind: a.kind, id: a.id, from: at, to: { x: at.x + dx, y: at.y + dy }, head: FBD_HEAD_PX }
-          : { kind: a.kind, id: a.id, from: { x: at.x - dx, y: at.y - dy }, to: at, head: FBD_HEAD_PX },
+          ? { kind: a.kind, id: a.id, from: at, to: { x: at.x + dx, y: at.y + dy }, head: FBD_HEAD_PX, highlighted: isHl(a.kind, a.id) }
+          : { kind: a.kind, id: a.id, from: { x: at.x - dx, y: at.y - dy }, to: at, head: FBD_HEAD_PX, highlighted: isHl(a.kind, a.id) },
       );
     }
   }

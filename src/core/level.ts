@@ -5,9 +5,13 @@ import { isMaterialId, type MaterialId } from './materials';
 import { isVehicleId, type VehicleId } from './vehicles';
 import { DEMO_SCENE, type Scene, type TerrainBank } from './scene';
 
+export type Support = 'pin' | 'roller';
+
 export interface Anchor extends Vec2 {
   id: string;
   type: 'rock' | 'soil';
+  /** A pin holds in every direction; a roller holds vertically and slides sideways. Default pin. */
+  support?: Support;
   /** Soil anchors: the largest reaction (kN) the ground can hold. */
   capacity?: number;
 }
@@ -67,6 +71,9 @@ export function parseLevelSpec(input: unknown): LevelSpec {
   for (const a of l!.anchors ?? []) {
     if (a.type !== undefined && a.type !== 'rock' && a.type !== 'soil') fail(`anchor ${a.id} has unknown type "${String(a.type)}"`);
     if (a.type === 'soil' && !(finite(a.capacity) && a.capacity > 0)) fail(`soil anchor ${a.id} needs a capacity > 0`);
+    if (a.support !== undefined && a.support !== 'pin' && a.support !== 'roller') {
+      fail(`anchor ${a.id} has unknown support "${String(a.support)}" (expected pin or roller)`);
+    }
   }
   if (!Array.isArray(l!.materials) || !l!.materials.every(isMaterialId)) fail('materials must be known material IDs');
   if (l!.vehicles !== undefined && (!Array.isArray(l!.vehicles) || !l!.vehicles.every(isVehicleId))) {
@@ -75,14 +82,19 @@ export function parseLevelSpec(input: unknown): LevelSpec {
   if (!finite(l!.budget) || l!.budget < 0) fail('budget must be ≥ 0');
   const spec = structuredClone(l) as LevelSpec;
   spec.name ??= spec.id;
-  for (const a of spec.anchors) a.type ??= 'rock';
+  for (const a of spec.anchors) {
+    a.type ??= 'rock';
+    a.support ??= 'pin';
+  }
   return spec;
 }
 
 /**
  * Sandbox level used until levels are loaded from files (M6). Each bank has an
  * anchor at road level and one 2 m down its face, so a first road segment can be
- * braced into a stable triangle straight away. Every material is available.
+ * braced into a stable triangle straight away. The right bank's road-level anchor
+ * is a roller, as under a real bridge, so the deck carries tension. Every
+ * material is available.
  */
 export const DEFAULT_LEVEL: LevelSpec = {
   schemaVersion: 1,
@@ -91,10 +103,10 @@ export const DEFAULT_LEVEL: LevelSpec = {
   gridSpacing: DEMO_SCENE.gridSpacing,
   terrain: { banks: DEMO_SCENE.banks },
   anchors: [
-    { id: 'A1', x: 0, y: 0, type: 'rock' },
-    { id: 'A2', x: 12, y: 0, type: 'rock' },
-    { id: 'A3', x: 0, y: -2, type: 'rock' },
-    { id: 'A4', x: 12, y: -2, type: 'rock' },
+    { id: 'A1', x: 0, y: 0, type: 'rock', support: 'pin' },
+    { id: 'A2', x: 12, y: 0, type: 'rock', support: 'roller' },
+    { id: 'A3', x: 0, y: -2, type: 'rock', support: 'pin' },
+    { id: 'A4', x: 12, y: -2, type: 'rock', support: 'pin' },
   ],
   buildArea: { minX: -1, minY: -5, maxX: 13, maxY: 5 },
   mirrorAxisX: 6,

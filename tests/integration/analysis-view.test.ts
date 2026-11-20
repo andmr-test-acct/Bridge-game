@@ -122,3 +122,47 @@ describe('analysisArrows', () => {
     for (const a of analysisArrows(game, camera)) expect(Math.hypot(a.to.x - a.from.x, a.to.y - a.from.y)).toBeGreaterThanOrEqual(6 - 1e-9);
   });
 });
+
+describe('labels and linked highlighting (AC-M4-23, AC-M4-24)', () => {
+  async function atJ2() {
+    const { analysisLabels } = await import('../../src/render/analysis-labels');
+    const s = setup();
+    s.view.toggle();
+    s.game.builder.setTool('select');
+    s.game.builder.pointerDown({ world: { x: 2, y: 2 }, pxToWorld: 0.0125 }); // J2
+    s.game.builder.pointerUp(); // a complete click
+    return { ...s, analysisLabels };
+  }
+
+  it('labels the selected joint, its members and their other ends', async () => {
+    const { game, camera, analysisLabels } = await atJ2();
+    const labels = analysisLabels(game, camera);
+    expect(labels.filter((l) => l.kind === 'member').map((l) => l.id).sort()).toEqual(['M3', 'M4', 'M5']);
+    expect(labels.filter((l) => l.kind === 'joint').map((l) => l.id).sort()).toEqual(['A1', 'A2', 'J1', 'J2']);
+    const m5 = labels.find((l) => l.id === 'M5')!.at;
+    const mid = camera.worldToScreen({ x: 2, y: 1 });
+    expect(Math.hypot(m5.x - mid.x, m5.y - mid.y)).toBeLessThanOrEqual(24);
+  });
+
+  it('has no labels without a selected joint, or with the view closed', async () => {
+    const { game, camera, view, analysisLabels } = await atJ2();
+    view.toggle();
+    expect(analysisLabels(game, camera)).toEqual([]);
+    view.toggle();
+    game.builder.cancel();
+    expect(analysisLabels(game, camera)).toEqual([]);
+  });
+
+  it('a row highlight wins; otherwise a hovered member in the diagram is highlighted', async () => {
+    const { game, camera, view } = await atJ2();
+    expect(view.info().highlight).toBeNull();
+    view.setHighlight({ kind: 'member', id: 'M5' });
+    expect(view.info().highlight).toEqual({ kind: 'member', id: 'M5' });
+    expect(analysisArrows(game, camera).filter((a) => a.highlighted).map((a) => a.id)).toEqual(['M5']);
+    view.setHighlight(null);
+    game.builder.pointerMove({ world: { x: 1, y: 1 }, pxToWorld: 0.0125 }); // on M3
+    expect(view.info().highlight).toEqual({ kind: 'member', id: 'M3' });
+    game.builder.pointerMove({ world: { x: 1, y: 0.05 }, pxToWorld: 0.0125 }); // on the deck M1, not in J2's diagram
+    expect(view.info().highlight).toBeNull();
+  });
+});

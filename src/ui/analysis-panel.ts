@@ -67,6 +67,12 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   const sumX = el('div', { 'data-testid': 'fbd-sum-x', class: 'fbd-sum' });
   const sumY = el('div', { 'data-testid': 'fbd-sum-y', class: 'fbd-sum' });
   fbd.append(fbdTitle, fbdRows, sumX, sumY);
+  // Hovering a row highlights its member/arrow (AC-M4-24). Delegated, because rows are rebuilt.
+  fbdRows.addEventListener('mouseover', (e) => {
+    const row = (e.target as HTMLElement).closest<HTMLElement>('[data-testid="fbd-row"]');
+    if (row?.dataset.kind && row.dataset.id) view().setHighlight({ kind: row.dataset.kind as 'member' | 'load' | 'reaction', id: row.dataset.id });
+  });
+  fbdRows.addEventListener('mouseleave', () => view().setHighlight(null));
 
   const tooltip = el('div', { 'data-testid': 'member-tooltip', class: 'tooltip member-tooltip' });
   const anchorLabels = el('div', { class: 'anchor-labels' });
@@ -99,7 +105,8 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
       const members = new Map(game.editor.design.members.map((m) => [m.id, m]));
       fbdRows.replaceChildren(
         ...info.fbd.arrows.map((a) => {
-          const row = el('div', { 'data-testid': 'fbd-row', class: `fbd-row ${a.kind}` });
+          const row = el('div', { 'data-testid': 'fbd-row', class: `fbd-row ${a.kind}`, 'data-kind': a.kind, 'data-id': a.id });
+          if (info.highlight?.kind === a.kind && info.highlight.id === a.id) row.dataset.highlighted = 'true';
           const m = a.kind === 'member' ? members.get(a.id) : undefined;
           const mi = m ? v.memberInfo(m.id) : null;
           const joint = info.fbd!.joint;

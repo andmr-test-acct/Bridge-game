@@ -59,6 +59,36 @@ describe('solveTruss details', () => {
     expect(r.stable).toBe(true);
   });
 
+  it('ignores support nodes with no members (an unused roller is not a mechanism)', () => {
+    const r = solveTruss({ ...bar, nodes: [...bar.nodes, { id: 'U', x: 9, y: 0 }], supports: [...bar.supports, { node: 'U', x: false, y: true }] });
+    expect(r.stable).toBe(true);
+    if (r.stable) expect(r.reactions.U).toMatchObject({ fx: 0, fy: 0 });
+  });
+
+  it('still treats a joint held only by slack cables as free', () => {
+    const r = solveTruss(
+      {
+        nodes: [
+          { id: 'P', x: 0, y: 0 },
+          { id: 'Q', x: 2, y: 0 },
+          { id: 'J', x: 1, y: 1 },
+        ],
+        members: [
+          { id: 'c1', a: 'P', b: 'J', material: 'cable' },
+          { id: 'c2', a: 'J', b: 'Q', material: 'cable' },
+        ],
+        supports: [
+          { node: 'P', x: true, y: true },
+          { node: 'Q', x: true, y: true },
+        ],
+        loads: [{ node: 'J', fx: 0, fy: -10 }], // J sits above P and Q: pushing it down would compress both cables
+      },
+      { selfWeight: false },
+    );
+    expect(r.stable).toBe(false);
+    if (!r.stable) expect(r.freeNodes).toEqual(['J']);
+  });
+
   it('re-activates a slack cable that the re-solve stretches', () => {
     // Two cables hanging a weight: both are in tension; nothing should go slack.
     const r = solveTruss(
