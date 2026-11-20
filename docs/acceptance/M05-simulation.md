@@ -14,7 +14,7 @@
 - **Vehicles:**
   - each starts with its front axle 1 m before the deck and drives at its set speed (3 m/s by default);
   - it **finishes** when its rearmost wheel is 1 m past the end of the deck;
-  - it has **fallen** when a wheel drops 2 m below the deck's lowest end;
+  - it has **fallen** when a wheel drops 2 m below the deck's lowest end (to be replaced by AC-M5-23: it has fallen when it leaves the road);
   - it cannot climb road steeper than 25%;
   - approach roads continue level from each end of the deck;
   - convoy vehicles start 3 m apart.
@@ -94,3 +94,18 @@ The sandbox lets you choose which vehicle to test with. In real levels (M6 onwar
 - [ ] A sensible truss holds when the car crosses. (The sag is real-scale: a few millimetres, too small to see. Decided on 2026-11-20 to leave it as is.)
 - [ ] Failures look physically believable, with no flying apart or wild jitter.
 - [ ] Slow motion makes it easy to see the moment something fails.
+
+## End of a run, vehicles that leave the road, and the starting speed (added 2026-11-20, from play-testing)
+- **AC-M5-22** `[Browser]` (§5). **A run stops at its result.**
+  - When the run reaches its result (win or loss), the clock stops: `getSim().time` stays at the time of the result, and the Test bar shows that time and the result.
+  - The scene plays on for 3 more simulated seconds, so you can see what happens to the bridge and the vehicle. Then the run stops completely: nothing moves (`getSim().ended` is true), and only **Reset** still works.
+- **AC-M5-23** `[Logic]` (§5, §7.2). **A vehicle keeps its shape and either hangs off the edge or falls.**
+  - **Keeps its shape:** at every frame, the distance between a vehicle's front and rear wheels stays within 5% of its wheelbase. It never stretches.
+  - **Leaves the road** when a wheel has no road under it, or when the road under it tilts more than 0.3 (rise over run, about 17°) between its front and rear wheels. That tilt only happens when the deck is collapsing. It then stops driving, and its wheels no longer load the bridge.
+  - **Hangs off the edge** if its centre of mass is over the approach road at that moment. It tips nose-down about its rear wheel until its underside rests on the edge, and stays there. Its rear wheel stays on the approach road.
+  - **Falls into the gap** in one piece otherwise.
+  - **Result:** either way it's a loss with `reason: 'vehicle_fell'`, decided the moment it leaves the road. This replaces the "2 m below the deck" rule.
+  - **Reporting:** `vehicles[i].state` is `'driving'`, `'finished'`, `'hanging'` or `'falling'`. `fallen` is true for the last two.
+- **AC-M5-24** `[Browser]` (§5). **Choosing the speed before a test.**
+  - A **Speed** toggle next to Test (`test-speed`) switches between Normal and Slow-mo ¼×. The test starts at the chosen speed: `getSim().speed` is 0.25 from the first frame when Slow-mo is chosen.
+  - The choice is remembered for the next test. Pause, Play and Slow-mo in the Test bar still change the speed during a run.

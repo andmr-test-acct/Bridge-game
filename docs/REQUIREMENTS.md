@@ -82,7 +82,9 @@ This is a static structural analysis that runs in build mode without starting th
   - A member's **compression capacity drops as it gets longer**. This models buckling with a simplified Euler formula, so long, thin struts are weak.
   - **Cables** go slack under compression and carry no load.
   - **Soil anchors** pull out when the uplift or pull on them goes past their capacity.
-- **Controls:** play, pause, slow motion at 0.25×, and reset back to build mode.
+- **Controls:** play, pause, slow motion at 0.25×, and reset back to build mode. The starting speed (normal or slow motion) can be chosen before the test starts.
+- **End of a run:** the clock stops at the result. The scene plays on for a few seconds to show what happens, then stops until you reset.
+- **Vehicles that leave the road** keep their shape. One whose centre of mass is still over the bank hangs off the edge, and otherwise it falls into the gap. Either way, that's a loss.
 - **Failure replay:** the game records frames while the test runs. On a failure it highlights the first member that broke, and the player can scrub back to the moment it happened.
 - **Failure banner:** a one-line summary of what broke, for example *"Wood member #12 failed in compression at 134% of capacity when the truck was at 62% of the span."* An **Explain** button opens the full explanation (§9).
 - **Win:** every vehicle reaches the goal flag. **Lose:** a vehicle falls, a vehicle stays stuck for more than N seconds, or the time limit runs out.
