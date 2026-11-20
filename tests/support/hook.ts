@@ -181,6 +181,10 @@ export interface SimInfo {
   time: number;
   members: { id: string; utilisation: number; band: 'ok' | 'warn' | 'danger'; colour: string; broken: boolean }[];
   outcome: null | { outcome: 'win' | 'lose'; reason: string };
+  /** AC-M5-20: the vehicles driving across, in order, e.g. ["truck", "truck"]. */
+  vehicles: string[];
+  /** AC-M5-22: true once the run has stopped (3 simulated seconds after its result). `time` stops at the result. */
+  ended: boolean;
 }
 
 export interface SimHook {
