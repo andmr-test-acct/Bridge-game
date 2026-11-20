@@ -133,6 +133,8 @@ Levels normally put a roller under the road-level anchor on one bank. A bridge's
 
 A vehicle is a body on two or more wheels that drives at a constant speed. Each wheel passes its load to the joints at both ends of the deck segment it is on. Vehicles are data entries, so a train or a bus can be added later without changing the engine.
 
+**Choosing the vehicle (sandbox).** Normally the level decides which vehicles cross. A level can instead let the player choose (`"vehicleChoice": true`). For now only the sandbox does this, offering a car, a truck, a heavy truck or a convoy of two trucks. Test mode and Force Analysis both use the choice. For a convoy, Force Analysis loads the bridge with both trucks at once, spaced as they drive in Test mode (AC-M5-20, AC-M5-21).
+
 ### 7.3 MVP level set
 | # | Terrain | Span | Materials | Vehicle | Teaches |
 |---|---|---|---|---|---|

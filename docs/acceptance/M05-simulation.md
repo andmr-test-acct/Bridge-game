@@ -59,6 +59,19 @@
 - **AC-M5-17** `[Browser]` (§5). **Reset** returns to Build mode with exactly the same design as before the test (deep equality) and the same camera position.
 - **AC-M5-18** `[Logic]` (§2.2). For a design with 200 members, each 1/60 s frame (including its substeps) takes under 8 ms to compute in Node. This is the median on CI.
 
+## Choosing the vehicle in the sandbox (added 2026-11-20, from play-testing)
+The sandbox lets you choose which vehicle to test with. In real levels (M6 onwards) the level decides. A level turns the picker on with `"vehicleChoice": true`; only the sandbox does so for now. The picker's test ID is `vehicle-picker`, and its options are `car`, `truck`, `heavy-truck` and `truck-convoy` (two trucks).
+- **AC-M5-20** `[Browser]` (§7.2). **The picker drives Test mode.**
+  - In the sandbox, a **Vehicle** picker offers Car (1.2 t), Truck (3.6 t), Heavy truck (7.2 t) and Two trucks (a convoy). It starts on the car.
+  - **Test** drives the chosen vehicles. `getSim()` lists them in order: `["truck"]`, or `["truck", "truck"]` for the convoy, 3 m apart as in AC-M5-12.
+  - On the reference 12 m Warren truss: in wood, the car wins and the truck loses; in steel, the truck wins.
+  - The picker can't be changed during a test, and the choice is kept after Reset.
+- **AC-M5-21** `[Browser]` (§4, §7.2). **Force Analysis uses the same choice, and real levels lock it.**
+  - The "Vehicle at position" and "Worst case" load cases use the chosen vehicle. The vehicle drawn on the bridge is the chosen one, and with the truck the largest member force is bigger than with the car.
+  - For the convoy, both trucks load the bridge together, spaced as in Test mode. The drawn vehicles have 4 wheels, and the worst case is at least as severe as one truck alone.
+  - Changing the vehicle while Force Analysis is open re-analyses straight away.
+  - A level without `vehicleChoice` shows no picker. Test and Force Analysis then always use the level's own vehicles.
+
 ## Implementation tests expected
 - **Unit:**
   - the Verlet integration step;
@@ -78,6 +91,6 @@
 - **E2E:** **WF-03** (test a bridge).
 
 ## Manual sign-off
-- [ ] A sensible truss visibly sags a little, then holds when the car crosses.
+- [ ] A sensible truss holds when the car crosses. (The sag is real-scale: a few millimetres, too small to see. Decided on 2026-11-20 to leave it as is.)
 - [ ] Failures look physically believable, with no flying apart or wild jitter.
 - [ ] Slow motion makes it easy to see the moment something fails.
