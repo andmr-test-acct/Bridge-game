@@ -109,3 +109,11 @@ The sandbox lets you choose which vehicle to test with. In real levels (M6 onwar
 - **AC-M5-24** `[Browser]` (§5). **Choosing the speed before a test.**
   - A **Speed** toggle next to Test (`test-speed`) switches between Normal and Slow-mo ¼×. The test starts at the chosen speed: `getSim().speed` is 0.25 from the first frame when Slow-mo is chosen.
   - The choice is remembered for the next test. Pause, Play and Slow-mo in the Test bar still change the speed during a run.
+
+## Nothing passes through rock (added 2026-11-20, from play-testing)
+- **AC-M5-25** `[Logic]` (§5). **Bridge joints and vehicles can't pass through the terrain.** `createSimulation` gives the simulation the level's terrain banks (`SimOptions.ground`: polygons).
+  - **Joints:** a joint that starts outside the rock never moves more than 1 mm into it. It stops against the surface and slides along it with friction. A joint that the design places inside the rock is left as it is, like something built into the ground.
+  - **Members:** only their joints are checked, not every point along their length. This is a simplification.
+  - **Falling vehicles:** a vehicle falling off the road is a rigid body. None of its wheels goes more than 1 cm into the rock, and no corner of the rock passes through its body. For example, a truck whose rear wheel is over the bank and whose centre of mass is over the gap tips over the edge and falls into the gap. It doesn't sink through the bank.
+  - **Hanging vehicles** keep resting on the edge, as in AC-M5-23.
+  - **Below the banks:** the gap has no floor yet, so anything falling past the banks keeps falling. A floor such as a canyon bed or a river is part of M13.

@@ -10,7 +10,7 @@ There is one file per milestone. Each criterion traces back to a section of [REQ
 | M2 Scaffold | [M02-scaffold.md](M02-scaffold.md) | **Done** (all criteria, including AC-M2-16) |
 | M3 Model and builder | [M03-builder.md](M03-builder.md) | **Done** (mirror tool rework set aside for later) |
 | M4 Static solver and Force Analysis | [M04-force-analysis.md](M04-force-analysis.md) | **Done** (28 criteria, including play-testing additions and the first balancing pass) |
-| M5 Dynamic simulation | [M05-simulation.md](M05-simulation.md) | Built (AC-M5-01..24, including the vehicle picker, stopping at the result, vehicles that hang or fall, and the starting speed). All automated tests pass. Manual sign-off pending |
+| M5 Dynamic simulation | [M05-simulation.md](M05-simulation.md) | Built AC-M5-01..24 (including the vehicle picker, stopping at the result, vehicles that hang or fall, and the starting speed). AC-M5-25 (nothing passes through rock) is in progress. Manual sign-off pending |
 | M6 Game loop | [M06-game-loop.md](M06-game-loop.md) | Draft |
 | M7 Replay | [M07-replay.md](M07-replay.md) | Draft |
 | M8 Hints and Show Solution | [M08-hints-solution.md](M08-hints-solution.md) | Draft |
