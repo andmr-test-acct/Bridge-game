@@ -1,6 +1,6 @@
 # M4: Static Solver and Force Analysis, Acceptance Criteria
 
-**Status:** Approved on 2026-11-20. Built, and every automated criterion passes, as does WF-02. AC-M4-19 to AC-M4-28 were added after play-testing and the balancing decision. Awaiting the manual sign-off below.
+**Status:** **Done**, signed off on 2026-11-20. All 28 criteria pass, including AC-M4-19 to AC-M4-28, which were added after play-testing.
 **Goal:** a correct static truss solver, and the Force Analysis view in build mode (§4), including free body diagrams for joints.
 
 **Conventions used by the tests:** these interaction details aren't fixed by the criteria themselves. The full interfaces are in the headers of the test files in `tests/acceptance/m04/`.
@@ -137,5 +137,5 @@
 - **E2E:** **WF-02** (analyse while building).
 
 ## Manual sign-off
-- [ ] On a truss you build yourself, the tension and compression pattern matches what you'd expect. For example, in a simple truss carrying load downwards, the top chord should be in compression and the bottom chord in tension.
-- [ ] The free body diagram arrows are easy to read at a normal zoom level.
+- [x] On a truss you build yourself, the tension and compression pattern matches what you'd expect. For example, in a simple truss carrying load downwards, the top chord should be in compression and the bottom chord in tension. Confirmed on the sandbox Warren truss, which shows the classic pattern now that the right bank has a roller.
+- [x] The free body diagram arrows are easy to read at a normal zoom level. Confirmed after AC-M4-22 to AC-M4-24 (arrowheads, labels, highlighting). Arrow labels can still overlap a little at a busy joint; that's acceptable for now.
