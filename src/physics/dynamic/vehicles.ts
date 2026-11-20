@@ -12,8 +12,11 @@
 // and from then on is one rigid body:
 //   - if its centre of mass is over an approach road it hangs: it tips about its
 //     wheel on that road until its underside rests on the bank's edge, and stays;
-//   - otherwise it falls into the gap in one piece.
+//   - otherwise it falls into the gap in one piece: a rigid body whose wheels and
+//     body can't pass through the rock (AC-M5-25), so it tips over an edge rather
+//     than sinking through the bank.
 import { CONVOY_GAP, wheelbase, type Vehicle } from '../../core/vehicles';
+import { Terrain } from './terrain';
 
 export { CONVOY_GAP };
 
@@ -36,6 +39,15 @@ const CONTACT_REACH = 0.5;
 const MAX_HANG_ANGLE = 1.2;
 /** How fast a hanging vehicle tips onto the edge (rad/s). */
 const TIP_RATE = 1.5;
+/** Top of a vehicle's body above its wheel line (m). Its underside is at CLEARANCE. */
+export const BODY_TOP = 1;
+/** Friction between a falling vehicle's body and the rock it scrapes on. */
+const ROCK_FRICTION = 0.5;
+/** Its wheels roll: only a little resistance (rolling, not sliding). */
+const ROLLING_FRICTION = 0.03;
+/** Contact passes per substep for a falling vehicle. */
+const CONTACT_PASSES = 4;
+const NO_TERRAIN = new Terrain([]);
 
 export interface Vec2 {
   x: number;
@@ -83,6 +95,33 @@ interface OffRoad {
   vy: number;
 }
 
+/** Where the rock touches a falling vehicle, the way out, and the friction there. */
+interface Contact {
+  x: number;
+  y: number;
+  nx: number;
+  ny: number;
+  depth: number;
+  friction: number;
+}
+
+/** A falling vehicle as a rigid body: centre of mass, heading, and their speeds. */
+interface Body {
+  cx: number;
+  cy: number;
+  /** Direction from rear to front wheel (rad). */
+  angle: number;
+  vx: number;
+  vy: number;
+  spin: number;
+  /** Each wheel's distance ahead of the centre of mass, along the vehicle (m). */
+  along: number[];
+  /** The rear wheel's (m). */
+  rearAlong: number;
+  mass: number;
+  inertia: number;
+}
+
 export class DrivenVehicle {
   /** x of the front axle. */
   front: number;
@@ -93,6 +132,7 @@ export class DrivenVehicle {
   progressX: number;
   progressTime = 0;
   private off: OffRoad | null = null;
+  private body: Body | null = null;
 
   constructor(
     readonly spec: Vehicle,
@@ -126,9 +166,13 @@ export class DrivenVehicle {
    * Advance by h seconds. `maxFront` keeps it behind the vehicle ahead. Returns the
    * loads its wheels put on road members.
    */
-  step(h: number, road: Road, gravity: number, maxFront = Infinity): WheelLoad[] {
-    if (this.state === 'hanging' || this.state === 'falling') {
-      this.moveOffRoad(h, gravity);
+  step(h: number, road: Road, gravity: number, maxFront = Infinity, terrain: Terrain = NO_TERRAIN): WheelLoad[] {
+    if (this.state === 'falling') {
+      this.fall(h, gravity, terrain);
+      return [];
+    }
+    if (this.state === 'hanging') {
+      this.tip(h);
       return [];
     }
     if (this.state === 'driving') {
@@ -150,7 +194,7 @@ export class DrivenVehicle {
     const last = axles.length - 1;
     const missing = surfaces.findIndex((s) => !s);
     const tilt = missing < 0 && last > 0 ? (surfaces[0]!.y - surfaces[last]!.y) / (this.wheelX[0] - this.wheelX[last]) : 0;
-    if (missing >= 0 || Math.abs(tilt) > MAX_TILT) {
+    if (missing >= 0 || Math.abs(tilt) > MAX_TILT || this.grounded(terrain, surfaces)) {
       this.leaveRoad(road, surfaces);
       return [];
     }
@@ -163,6 +207,25 @@ export class DrivenVehicle {
     });
     if (this.rear >= road.end.x + FINISH_PAST) this.state = 'finished';
     return loads;
+  }
+
+  /** Has a rock corner reached the underside between the wheels (a deck dropping away from the bank)? */
+  private grounded(terrain: Terrain, surfaces: (Surface | null)[]): boolean {
+    if (terrain.empty) return false;
+    const last = this.spec.axles.length - 1;
+    const rx = this.wheelX[last];
+    const ry = surfaces[last]!.y;
+    const dx = this.wheelX[0] - rx;
+    const dy = surfaces[0]!.y - ry;
+    const len = Math.hypot(dx, dy);
+    if (len === 0) return false;
+    const ux = dx / len;
+    const uy = dy / len;
+    return terrain.corners().some((q) => {
+      const s = (q.x - rx) * ux + (q.y - ry) * uy;
+      const up = -(q.x - rx) * uy + (q.y - ry) * ux;
+      return s > 0 && s < len && up >= CLEARANCE && up < BODY_TOP;
+    });
   }
 
   /** Would a wheel be on road steeper than MAX_GRADE at this front position? */
@@ -203,31 +266,127 @@ export class DrivenVehicle {
       this.state = 'hanging';
       this.placeRigid();
     } else {
-      // Fall in one piece: straighten to the wheelbase along the current line, then drop.
-      const len = Math.hypot(dx, this.wheelY[0] - this.wheelY[last]);
-      const scale = len > 0 ? wheelbase(this.spec) / len : 1;
-      const cx = this.wheelX[last];
-      const cy = this.wheelY[last];
-      for (let i = 0; i < axles.length; i++) {
-        this.wheelX[i] = cx + (this.wheelX[i] - cx) * scale;
-        this.wheelY[i] = cy + (this.wheelY[i] - cy) * scale;
-      }
-      this.off = { pivot: last, at: { x: cx, y: cy }, angle: 0, rest: 0, side: 1, vy: 0 };
+      // Fall in one piece: a rigid body along the current wheel line, starting at rest.
+      const angleRearToFront = Math.atan2(this.wheelY[0] - this.wheelY[last], dx);
+      const dist = axles.map((a) => wheelbase(this.spec) - a.offset); // ahead of the rear wheel
+      const comAlong = axles.reduce((sum, a, i) => sum + a.share * dist[i], 0);
+      const along = dist.map((d) => d - comAlong);
+      const ux = Math.cos(angleRearToFront);
+      const uy = Math.sin(angleRearToFront);
+      const radius2 = axles.reduce((sum, a, i) => sum + a.share * along[i] ** 2, 0);
+      this.body = {
+        cx: this.wheelX[last] + ux * comAlong,
+        cy: this.wheelY[last] + uy * comAlong,
+        angle: angleRearToFront,
+        vx: 0,
+        vy: 0,
+        spin: 0,
+        along,
+        rearAlong: -comAlong,
+        mass: this.spec.mass,
+        inertia: this.spec.mass * (radius2 + 0.25),
+      };
+      this.placeBody();
       this.state = 'falling';
     }
   }
 
-  private moveOffRoad(h: number, gravity: number): void {
+  /** Hanging: tip onto the edge, then rest there. */
+  private tip(h: number): void {
     const off = this.off!;
-    if (this.state === 'falling') {
-      off.vy -= gravity * h;
-      for (let i = 0; i < this.wheelY.length; i++) this.wheelY[i] += off.vy * h;
-      return;
-    }
     if (off.angle < off.rest) {
       off.angle = Math.min(off.rest, off.angle + TIP_RATE * h);
       this.placeRigid();
     }
+  }
+
+  /** Falling: gravity, then push the body out of any rock its wheels or body overlap. */
+  private fall(h: number, gravity: number, terrain: Terrain): void {
+    const b = this.body!;
+    b.vy -= gravity * h;
+    b.cx += b.vx * h;
+    b.cy += b.vy * h;
+    b.angle += b.spin * h;
+    if (!terrain.empty) {
+      for (let pass = 0; pass < CONTACT_PASSES; pass++) {
+        const contacts = this.contacts(terrain);
+        if (!contacts.length) break;
+        for (const c of contacts) this.resolve(c);
+      }
+    }
+    this.placeBody();
+  }
+
+  /** Where the rock overlaps the vehicle: wheels inside rock, and rock corners inside its body. */
+  private contacts(terrain: Terrain): Contact[] {
+    const b = this.body!;
+    const ux = Math.cos(b.angle);
+    const uy = Math.sin(b.angle);
+    const out: Contact[] = [];
+    for (const a of b.along) {
+      const x = b.cx + ux * a;
+      const y = b.cy + uy * a;
+      const pen = terrain.penetration(x, y);
+      if (pen) out.push({ x, y, nx: pen.nx, ny: pen.ny, depth: pen.depth, friction: ROLLING_FRICTION });
+    }
+    const len = wheelbase(this.spec);
+    const rx = b.cx + ux * b.rearAlong;
+    const ry = b.cy + uy * b.rearAlong;
+    for (const q of terrain.corners()) {
+      const s = (q.x - rx) * ux + (q.y - ry) * uy; // along the vehicle from the rear wheel
+      const up = -(q.x - rx) * uy + (q.y - ry) * ux; // above the wheel line
+      if (s <= 0 || s >= len || up <= CLEARANCE || up >= BODY_TOP) continue;
+      // Push the body off the corner the shortest way: up, forward or back.
+      const ways = [
+        { depth: up - CLEARANCE, nx: -uy, ny: ux },
+        { depth: s, nx: ux, ny: uy },
+        { depth: len - s, nx: -ux, ny: -uy },
+      ];
+      const w = ways.reduce((p, c) => (c.depth < p.depth ? c : p));
+      out.push({ x: q.x, y: q.y, nx: w.nx, ny: w.ny, depth: w.depth, friction: ROCK_FRICTION });
+    }
+    return out;
+  }
+
+  /** Separate the body from one contact, and stop it moving further in (with friction). */
+  private resolve(c: Contact): void {
+    const b = this.body!;
+    b.cx += c.nx * c.depth;
+    b.cy += c.ny * c.depth;
+    const rx = c.x - b.cx;
+    const ry = c.y - b.cy;
+    const pvx = b.vx - b.spin * ry;
+    const pvy = b.vy + b.spin * rx;
+    const vn = pvx * c.nx + pvy * c.ny;
+    if (vn >= 0) return;
+    const rn = rx * c.ny - ry * c.nx;
+    const jn = -vn / (1 / b.mass + (rn * rn) / b.inertia);
+    this.impulse(rx, ry, c.nx * jn, c.ny * jn);
+    // Friction along the surface, up to μ × the push.
+    const tx = -c.ny;
+    const ty = c.nx;
+    const vt = (b.vx - b.spin * ry) * tx + (b.vy + b.spin * rx) * ty;
+    const rt = rx * ty - ry * tx;
+    const jt = Math.max(-c.friction * jn, Math.min(c.friction * jn, -vt / (1 / b.mass + (rt * rt) / b.inertia)));
+    this.impulse(rx, ry, tx * jt, ty * jt);
+  }
+
+  private impulse(rx: number, ry: number, jx: number, jy: number): void {
+    const b = this.body!;
+    b.vx += jx / b.mass;
+    b.vy += jy / b.mass;
+    b.spin += (rx * jy - ry * jx) / b.inertia;
+  }
+
+  /** Wheels from the falling body's pose. */
+  private placeBody(): void {
+    const b = this.body!;
+    const ux = Math.cos(b.angle);
+    const uy = Math.sin(b.angle);
+    b.along.forEach((a, i) => {
+      this.wheelX[i] = b.cx + ux * a;
+      this.wheelY[i] = b.cy + uy * a;
+    });
   }
 
   /** Hanging: wheels in a straight line from the pivot wheel, tilted by `angle`. */

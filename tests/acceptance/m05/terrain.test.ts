@@ -3,7 +3,8 @@
 // Contract: SimOptions.ground = terrain polygons (closed, in world metres); createSimulation passes the level's
 // terrain banks. Joints that start outside the rock never end a frame more than 1 mm inside it; joints that start
 // inside are left alone. A vehicle falling off the road is a rigid body: no wheel more than 1 cm inside the rock, and
-// no rock corner inside its body (the band from its wheel line up to 0.5 m above it, between its axles).
+// no rock corner inside its body: between its axles, from its underside (0.3 m above the wheel line, as drawn and as
+// in AC-M5-23's hanging) up to its roof (1 m). A corner reaching the underside of a driving vehicle takes it off the road.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -147,7 +148,7 @@ describe('AC-M5-25: a falling vehicle tips over the edge instead of sinking thro
       const uy = (front.y - rear.y) / len;
       const s = (0 - rear.x) * ux + (0 - rear.y) * uy;
       const h = -(0 - rear.x) * uy + (0 - rear.y) * ux;
-      if (s > 0.01 && s < len - 0.01 && h > 0.01 && h < 0.5) throw new Error(`t = ${sim.time.toFixed(2)}: the bank's corner is inside the truck (${h.toFixed(3)} m up)`);
+      if (s > 0.01 && s < len - 0.01 && h > 0.31 && h < 1) throw new Error(`t = ${sim.time.toFixed(2)}: the bank's corner is inside the truck (${h.toFixed(3)} m up)`);
     }
     expect(rearOverBank, 'fixture check: it left the road with its rear wheel over the bank').toBe(true);
     const v = sim.vehicles[0];

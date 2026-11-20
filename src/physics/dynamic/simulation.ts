@@ -21,6 +21,7 @@ import { modelFromDesign } from '../static/analyse';
 import { bucklingGoverns, compressionCapacity, tensionCapacity } from '../static/capacity';
 import { staticDisplacements, type Load, type MemberState, type TrussModel } from '../static/solver';
 import { decideOutcome, type Outcome } from './outcome';
+import { Terrain } from './terrain';
 import { convoy, type DrivenVehicle, type Road, type Surface, type Vec2, type VehicleState } from './vehicles';
 
 export type { Outcome, OutcomeReason } from './outcome';
@@ -42,6 +43,8 @@ export interface SimOptions {
   materials?: MaterialTable;
   /** Where the approach roads meet the bridge; defaults to the ends of the road members. */
   road?: { start: Vec2; end: Vec2 };
+  /** Rock that joints and falling vehicles can't pass through (AC-M5-25); none by default. */
+  ground?: readonly (readonly Vec2[])[];
 }
 
 export type FailureMode = 'tension' | 'compression' | 'buckling' | 'anchor_pullout' | 'mechanism';
@@ -122,6 +125,8 @@ const STEP_FREQUENCY = 1;
 /** Joints get at least enough inertia that no frequency exceeds this (rad/s), bounding the substeps. */
 const MAX_FREQUENCY = 200 / FRAME_SECONDS;
 const MIN_MASS = 1; // kg
+/** Friction between a joint and the rock it rests or slides on. */
+const GROUND_FRICTION = 0.6;
 /** A roller that slides this far (m) has run off its bearing and stops holding the joint. */
 export const ROLLER_TRAVEL = 0.5;
 const KN = 1000;
@@ -175,6 +180,9 @@ export class Simulation {
   private readonly timeLimit: number;
 
   private readonly road: Road;
+  private readonly terrain: Terrain;
+  /** Joints that started outside the rock, and so can't enter it. */
+  private readonly collides: Uint8Array;
   private readonly roadMembers: number[];
   private readonly deckNodes: number[];
   private readonly drivers: DrivenVehicle[];
@@ -203,6 +211,8 @@ export class Simulation {
     this.ry = new Float64Array(n);
     this.fixX = new Uint8Array(n);
     this.fixY = new Uint8Array(n);
+    this.terrain = new Terrain(opts.ground ?? []);
+    this.collides = Uint8Array.from(model.nodes, (nd) => (this.terrain.penetration(nd.x, nd.y) ? 0 : 1));
 
     // Members.
     const m = model.members.length;
@@ -459,7 +469,7 @@ export class Simulation {
       const d = this.drivers[v];
       const ahead = v > 0 ? this.drivers[v - 1] : null;
       const maxFront = ahead && !ahead.finished && !ahead.fallen ? ahead.rear - 1 : Infinity;
-      for (const w of d.step(h, this.road, GRAVITY, maxFront)) {
+      for (const w of d.step(h, this.road, GRAVITY, maxFront, this.terrain)) {
         const a = this.ma[w.segment];
         const b = this.mb[w.segment];
         fy[a] -= w.weight * (1 - w.t);
@@ -532,6 +542,30 @@ export class Simulation {
         vy[i] += (fy[i] * im - damp * vy[i]) * h;
         py[i] += vy[i] * h;
       }
+    }
+    if (!this.terrain.empty) this.keepOutOfRock();
+  }
+
+  /** Joints that end up inside the rock go back to its surface, losing their speed into it, with friction. */
+  private keepOutOfRock(): void {
+    const { px, py, vx, vy } = this;
+    for (let i = 0; i < px.length; i++) {
+      if (!this.collides[i] || (this.fixX[i] && this.fixY[i])) continue;
+      const pen = this.terrain.penetration(px[i], py[i]);
+      if (!pen) continue;
+      if (!this.fixX[i]) px[i] += pen.nx * pen.depth;
+      if (!this.fixY[i]) py[i] += pen.ny * pen.depth;
+      const vn = vx[i] * pen.nx + vy[i] * pen.ny;
+      if (vn >= 0) continue;
+      // Remove the speed into the rock; friction takes up to μ × that from the sliding speed.
+      let ux = vx[i] - vn * pen.nx;
+      let uy = vy[i] - vn * pen.ny;
+      const slide = Math.hypot(ux, uy);
+      const keep = slide > 0 ? Math.max(0, slide - GROUND_FRICTION * -vn) / slide : 0;
+      ux *= keep;
+      uy *= keep;
+      if (!this.fixX[i]) vx[i] = ux;
+      if (!this.fixY[i]) vy[i] = uy;
     }
   }
 
@@ -649,5 +683,6 @@ export function createSimulation(level: LevelSpec, design: Design, opts: SimOpti
     ...opts,
     vehicles: opts.vehicles ?? levelVehicles(level).map((vehicle) => ({ vehicle })),
     road: opts.road ?? levelRoad(level),
+    ground: opts.ground ?? level.terrain.banks.map((b) => b.polygon),
   });
 }
