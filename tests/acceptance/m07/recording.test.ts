@@ -1,0 +1,351 @@
+// M7 acceptance: every frame of a run is recorded (AC-M7-01), the recording matches the run bit for bit (AC-M7-02),
+// and the marks (AC-M7-08).
+//
+// Contract (docs/acceptance/M07-replay.md, Conventions):
+//   Frames: frame 0 is the state when Test is pressed (after the static start); frame k is the state after k calls
+//   to sim.step(), at simulated time k/60 s. The recording holds every frame from 0 to the frame on which the run
+//   stops: resultFrame + 180, where resultFrame = round(SimResult.duration × 60).
+//   src/replay/recorder.ts exports
+//     class Recorder {
+//       constructor(sim: Simulation)          records frame 0 straight away
+//       capture(): void                        records the frame the simulation is on (called after every sim.step())
+//       readonly frameCount: number
+//       frame(k: number): ReplayFrame
+//       frameAtTime(t: number): ReplayFrame    the nearest frame, ties going to the earlier one
+//       readonly marks: ReplayMark[]
+//       readonly resultFrame: number | null   null until the result
+//       readonly byteLength: number            total bytes allocated (everything is in typed arrays)
+//     }
+//     ReplayFrame = { index: number; time: number; joints: Float64Array (x, y interleaved, in sim.nodes order);
+//                     utilisation: Float64Array; broken: Uint8Array (both in sim.members order);
+//                     released: Uint8Array (in sim.supportIds order); vehicles: { wheels: Vec2[]; state: VehicleState }[] }
+//     ReplayMark = { kind: 'failure' | 'break' | 'result'; frame: number; member: string | null; anchor: string | null }
+//   Simulation gains read-only `nodes` (node IDs in model order), `supportIds`, `frameIndex` and `breaks` (every
+//   BreakEvent so far, including those after the result). Nothing else in the simulation changes.
+//   TestSession creates a Recorder when the test starts, calls capture() after every sim.step(), and exposes it as
+//   `session.recording`.
+//   Break frame: the first frame that shows the member broken or the anchor loose (the frame whose step contained
+//   the BreakEvent). The tests find it by stepping a fresh simulation and looking, not from the event's time.
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { parseDesign, serializeDesign, type Design } from '../../../src/core/design';
+import { parseLevelSpec } from '../../../src/core/level';
+import { MATERIALS } from '../../../src/core/materials';
+import { VEHICLES, type VehicleId } from '../../../src/core/vehicles';
+import { Game } from '../../../src/game';
+import { createSimulation, Simulation, type SimModel } from '../../../src/physics/dynamic/simulation';
+import { Recorder, type ReplayFrame, type ReplayMark } from '../../../src/replay/recorder';
+import { TestSession } from '../../../src/ui/test-session';
+import { REPO_ROOT } from '../../support/repo';
+import { loadTruss } from '../../support/trusses';
+
+const read = (rel: string) => fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures', rel), 'utf8');
+const PLAY_ON_FRAMES = 180;
+/** The longest possible run: the default 60 s time limit plus the play-on, with some slack. */
+const MAX_FRAMES = 63 * 60 + 60;
+
+/** The 12 m balancing gap: rock pin A1 at x = 0, rock roller A2 at x = 12. */
+const level = (vehicles: VehicleId[]) => parseLevelSpec({ ...JSON.parse(read('levels/balance-12m.json')), vehicles });
+const WARREN_JSON = read('designs/balance-warren.json');
+const wood: Design = parseDesign(WARREN_JSON, { anchorIds: ['A1', 'A2'] });
+const steel: Design = { ...wood, members: wood.members.map((m) => (m.material === 'wood' ? { ...m, material: 'steel' as const } : m)) };
+
+/** flat-deck (an 8 m road deck pinned at every joint) without one deck member. */
+const flatDeckWithout = (id: string): SimModel => {
+  const m = loadTruss('flat-deck').model;
+  return { ...m, members: m.members.filter((x) => x.id !== id) };
+};
+const FLAT_ROAD = { start: { x: 0, y: 0 }, end: { x: 8, y: 0 } };
+
+/** A 1 m steel bar hanging from P (a soil anchor holding up to 20 kN), pulled down at Q by 21 kN over 1 s. */
+const soilPullOut = (): SimModel => ({
+  nodes: [
+    { id: 'P', x: 0, y: 1 },
+    { id: 'Q', x: 0, y: 0 },
+  ],
+  members: [{ id: 'bar', a: 'P', b: 'Q', material: 'steel' }],
+  supports: [{ node: 'P', x: true, y: true, type: 'soil', capacity: 20 }],
+  loads: [{ node: 'Q', fx: 0, fy: -21, ramp: 1 }],
+});
+
+/** Step to the end of the play-on, capturing every frame. Returns the result frame. */
+function playOut(sim: Simulation, rec?: Recorder): number {
+  let resultFrame: number | null = null;
+  while (resultFrame === null || sim.frameIndex < resultFrame + PLAY_ON_FRAMES) {
+    if (sim.frameIndex >= MAX_FRAMES) throw new Error('the run never reached a result');
+    sim.step();
+    rec?.capture();
+    if (resultFrame === null && sim.outcome) resultFrame = Math.round(sim.result().duration * 60);
+  }
+  return resultFrame;
+}
+
+/** The first difference between a recorded frame and a simulation's current state, or null (Object.is on every number). */
+function frameDifference(f: ReplayFrame, sim: Simulation): string | null {
+  const same = (a: number, b: number) => Object.is(a, b);
+  if (f.index !== sim.frameIndex) return `index ${f.index} vs frame ${sim.frameIndex}`;
+  const nodes = sim.nodes;
+  if (f.joints.length !== 2 * nodes.length) return `joints holds ${f.joints.length} numbers for ${nodes.length} nodes`;
+  for (let i = 0; i < nodes.length; i++) {
+    const p = sim.position(nodes[i]);
+    if (!same(f.joints[2 * i], p.x) || !same(f.joints[2 * i + 1], p.y)) return `joint ${nodes[i]}: (${f.joints[2 * i]}, ${f.joints[2 * i + 1]}) vs (${p.x}, ${p.y})`;
+  }
+  const members = sim.members;
+  for (let i = 0; i < members.length; i++) {
+    const m = sim.member(members[i]);
+    if (!same(f.utilisation[i], m.utilisation)) return `member ${members[i]} utilisation ${f.utilisation[i]} vs ${m.utilisation}`;
+    if (!!f.broken[i] !== m.broken) return `member ${members[i]} broken ${f.broken[i]} vs ${m.broken}`;
+  }
+  const supports = sim.supportIds;
+  if (f.released.length !== supports.length) return `released holds ${f.released.length} flags for ${supports.length} supports`;
+  for (let i = 0; i < supports.length; i++) {
+    if (!!f.released[i] !== sim.released(supports[i])) return `support ${supports[i]} released ${f.released[i]} vs ${sim.released(supports[i])}`;
+  }
+  const vehicles = sim.vehicles;
+  if (f.vehicles.length !== vehicles.length) return `${f.vehicles.length} vehicles vs ${vehicles.length}`;
+  for (let v = 0; v < vehicles.length; v++) {
+    if (f.vehicles[v].state !== vehicles[v].state) return `vehicle ${v} state ${f.vehicles[v].state} vs ${vehicles[v].state}`;
+    const w = vehicles[v].wheels;
+    if (f.vehicles[v].wheels.length !== w.length) return `vehicle ${v}: ${f.vehicles[v].wheels.length} wheels vs ${w.length}`;
+    for (let j = 0; j < w.length; j++) {
+      if (!same(f.vehicles[v].wheels[j].x, w[j].x) || !same(f.vehicles[v].wheels[j].y, w[j].y)) return `vehicle ${v} wheel ${j}`;
+    }
+  }
+  return null;
+}
+
+// ---- AC-M7-01 ----
+
+describe('AC-M7-01: every frame of the run is recorded', () => {
+  it('AC-M7-01: a test records frames 0 to resultFrame + 180, each once, at k/60 s; nothing while paused or after the run stops', () => {
+    const session = new TestSession(level(['truck']), wood);
+    const rec = session.recording;
+    expect(rec.frameCount, 'frame 0 is recorded when Test is pressed').toBe(1);
+    expect(rec.resultFrame).toBeNull();
+
+    for (let i = 0; i < 8; i++) session.advance(0.25);
+    const before = rec.frameCount;
+    expect(before).toBe(session.sim.frameIndex + 1);
+    session.pause();
+    for (let i = 0; i < 4; i++) session.advance(0.25);
+    expect(rec.frameCount, 'nothing is recorded while paused').toBe(before);
+    session.play();
+
+    while (!session.ended) {
+      if (session.sim.frameIndex >= MAX_FRAMES) throw new Error('the run never ended');
+      session.advance(0.25);
+    }
+    const result = session.sim.result();
+    const resultFrame = Math.round(result.duration * 60);
+    expect(result.outcome, 'fixture check: the wood truss loses under the truck').toBe('lose');
+    expect(rec.resultFrame).toBe(resultFrame);
+    expect(session.sim.frameIndex, 'the run stops 180 frames after the result').toBe(resultFrame + PLAY_ON_FRAMES);
+    expect(rec.frameCount).toBe(resultFrame + 181);
+    for (let k = 0; k < rec.frameCount; k++) {
+      const f = rec.frame(k);
+      if (f.index !== k || f.time !== k / 60) throw new Error(`frame(${k}) has index ${f.index} and time ${f.time}`);
+    }
+
+    for (let i = 0; i < 8; i++) session.advance(0.25);
+    expect(rec.frameCount, 'nothing is recorded after the run stops').toBe(resultFrame + 181);
+  });
+
+  it('AC-M7-01: nothing is recorded in Build mode; each test starts its own recording at frame 0', () => {
+    const game = new Game(level(['truck']));
+    game.editor.loadDesign(serializeDesign(wood));
+    expect(game.test, 'no run, so no recording, while building').toBeNull();
+    game.startTest();
+    const first = game.test!.recording;
+    expect(first.frameCount).toBe(1);
+    for (let i = 0; i < 4; i++) game.test!.advance(0.25);
+    expect(first.frameCount).toBeGreaterThan(1);
+    game.resetTest();
+    expect(game.test).toBeNull();
+    game.editor.loadDesign(serializeDesign(steel)); // editing in Build records nothing
+    game.startTest();
+    const second = game.test!.recording;
+    expect(second).not.toBe(first);
+    expect(second.frameCount).toBe(1);
+  });
+});
+
+// ---- AC-M7-02 ----
+
+describe('AC-M7-02: the recording matches the run bit for bit', () => {
+  const scenarios: { name: string; make: () => Simulation; check: (sim: Simulation) => void }[] = [
+    {
+      name: 'a wood truss that breaks under the truck',
+      make: () => createSimulation(level(['truck']), wood),
+      check: (sim) => expect(sim.result().failure?.memberId, 'fixture check: a member breaks').toBeTruthy(),
+    },
+    {
+      name: 'a steel truss that the car crosses',
+      make: () => createSimulation(level(['car']), steel),
+      check: (sim) => expect(sim.result()).toMatchObject({ outcome: 'win', broken: [] }),
+    },
+    {
+      name: 'the two-truck convoy',
+      make: () => createSimulation(level(['truck', 'truck']), steel),
+      check: (sim) => {
+        expect(sim.vehicles.map((v) => v.id)).toEqual(['truck', 'truck']);
+        expect(sim.result().outcome).toBe('win');
+      },
+    },
+    {
+      name: 'a vehicle left hanging off the edge',
+      make: () => new Simulation(flatDeckWithout('d1'), { vehicles: [{ vehicle: VEHICLES.car }], road: FLAT_ROAD }),
+      check: (sim) => expect(sim.vehicles[0].state, 'fixture check: the car hangs off the edge').toBe('hanging'),
+    },
+    {
+      name: 'a soil anchor pulling out',
+      make: () => new Simulation(soilPullOut(), { timeLimit: 3 }),
+      check: (sim) => expect(sim.result().broken[0], 'fixture check: the anchor pulls out').toMatchObject({ anchor: 'P', mode: 'anchor_pullout' }),
+    },
+    {
+      name: 'a roller that runs off its bearing',
+      make: () => createSimulation(level(['heavy-truck']), wood),
+      check: (sim) => {
+        expect(sim.released('A2'), 'fixture check: the roller A2 runs off its bearing').toBe(true);
+        expect(sim.breaks.some((b) => b.anchor === 'A2'), 'which is not a break').toBe(false);
+      },
+    },
+  ];
+
+  for (const s of scenarios) {
+    it(`AC-M7-02: ${s.name}: every recorded frame equals a fresh run stepped k times, to the end of the play-on`, () => {
+      const recorded = s.make();
+      const rec = new Recorder(recorded);
+      const resultFrame = playOut(recorded, rec);
+      s.check(recorded);
+      expect(rec.frameCount).toBe(resultFrame + 181);
+
+      const fresh = s.make(); // no Recorder attached
+      for (let k = 0; k < rec.frameCount; k++) {
+        if (k > 0) fresh.step();
+        const d = frameDifference(rec.frame(k), fresh);
+        if (d) throw new Error(`frame ${k}: ${d}`);
+      }
+      // Recording doesn't change the run: the run with a Recorder and the one without end identically.
+      expect(recorded.result()).toStrictEqual(fresh.result());
+      expect(recorded.breaks).toStrictEqual(fresh.breaks);
+    });
+  }
+});
+
+// ---- AC-M7-08 ----
+
+/** The break frames, found by stepping a fresh simulation to the end of the play-on and watching each flag. */
+function observedBreaks(make: () => Simulation, soilAnchors: string[]): { member: string | null; anchor: string | null; frame: number }[] {
+  const sim = make();
+  const out: { member: string | null; anchor: string | null; frame: number }[] = [];
+  const seen = new Set<string>();
+  let resultFrame: number | null = null;
+  while (resultFrame === null || sim.frameIndex < resultFrame + PLAY_ON_FRAMES) {
+    sim.step();
+    for (const id of sim.members) {
+      if (!seen.has(id) && sim.member(id).broken) {
+        seen.add(id);
+        out.push({ member: id, anchor: null, frame: sim.frameIndex });
+      }
+    }
+    for (const id of soilAnchors) {
+      if (!seen.has(id) && sim.released(id)) {
+        seen.add(id);
+        out.push({ member: null, anchor: id, frame: sim.frameIndex });
+      }
+    }
+    if (resultFrame === null && sim.outcome) resultFrame = Math.round(sim.result().duration * 60);
+  }
+  return out;
+}
+
+const sortMarks = (ms: ReplayMark[]) => [...ms].sort((a, b) => a.frame - b.frame || `${a.kind}${a.member}${a.anchor}`.localeCompare(`${b.kind}${b.member}${b.anchor}`));
+
+describe('AC-M7-08: the marks', () => {
+  it('AC-M7-08: wood truss under the truck: one failure mark, a break mark for every later break (play-on too, several in one frame), one result mark; the roller is not marked', () => {
+    const make = () => createSimulation(level(['truck']), wood);
+    const sim = make();
+    const rec = new Recorder(sim);
+    const resultFrame = playOut(sim, rec);
+    const failure = sim.result().failure!;
+    const breaks = observedBreaks(make, []);
+
+    // Fixture checks: the run has what this test is about.
+    expect(failure.memberId).toBeTruthy();
+    expect(breaks.some((b) => b.frame > resultFrame), 'a member breaks during the play-on').toBe(true);
+    expect(breaks.some((b, i) => breaks.findIndex((c) => c.frame === b.frame) !== i), 'two members break in the same frame').toBe(true);
+    expect(sim.released('A2'), 'the roller runs off its bearing').toBe(true);
+    expect(sim.breaks.length).toBe(breaks.length);
+
+    const expected: ReplayMark[] = [
+      ...breaks.map((b) => ({ kind: b.member === failure.memberId ? ('failure' as const) : ('break' as const), frame: b.frame, member: b.member, anchor: b.anchor })),
+      { kind: 'result', frame: resultFrame, member: null, anchor: null },
+    ];
+    expect(sortMarks(rec.marks)).toEqual(sortMarks(expected));
+    expect(rec.marks.filter((m) => m.kind === 'failure')).toHaveLength(1);
+    expect(rec.marks.some((m) => m.anchor === 'A2'), 'a roller off its bearing is not a failure').toBe(false);
+  });
+
+  it('AC-M7-08: a soil anchor that pulls out is the failure mark, at the first frame that shows it loose', () => {
+    const make = () => new Simulation(soilPullOut(), { timeLimit: 3 });
+    const sim = make();
+    const rec = new Recorder(sim);
+    const resultFrame = playOut(sim, rec);
+    const [loose] = observedBreaks(make, ['P']);
+    expect(loose, 'fixture check: the anchor comes loose').toMatchObject({ anchor: 'P' });
+    expect(sortMarks(rec.marks)).toEqual(
+      sortMarks([
+        { kind: 'failure', frame: loose.frame, member: null, anchor: 'P' },
+        { kind: 'result', frame: resultFrame, member: null, anchor: null },
+      ]),
+    );
+    expect(rec.frame(loose.frame - 1).released[sim.supportIds.indexOf('P')]).toBe(0);
+    expect(rec.frame(loose.frame).released[sim.supportIds.indexOf('P')]).toBe(1);
+  });
+
+  it('AC-M7-08: a break at the very first substep of a frame is marked on the next frame, the first that shows it broken', () => {
+    // A steel bar hanging from P and held sideways at Q, loaded at once to 1.5× its capacity: the static start puts it
+    // past capacity, so it breaks in the very first substep, at t = 0. Frame 0 still shows it whole; frame 1 broken.
+    const make = () =>
+      new Simulation(
+        {
+          nodes: [
+            { id: 'P', x: 0, y: 1 },
+            { id: 'Q', x: 0, y: 0 },
+          ],
+          members: [{ id: 'bar', a: 'P', b: 'Q', material: 'steel' }],
+          supports: [
+            { node: 'P', x: true, y: true },
+            { node: 'Q', x: true, y: false },
+          ],
+          loads: [{ node: 'Q', fx: 0, fy: -1.5 * MATERIALS.steel.tensionCapacity }],
+        },
+        { timeLimit: 1 },
+      );
+    const sim = make();
+    const rec = new Recorder(sim);
+    playOut(sim, rec);
+    expect(sim.breaks[0], 'fixture check: it breaks in the first substep').toMatchObject({ member: 'bar', time: 0 });
+    expect(rec.frame(0).broken[0]).toBe(0);
+    expect(rec.frame(1).broken[0]).toBe(1);
+    expect(rec.marks.find((m) => m.member === 'bar')).toEqual({ kind: 'failure', frame: 1, member: 'bar', anchor: null });
+  });
+
+  it('AC-M7-08: a win has only the result mark', () => {
+    const sim = createSimulation(level(['car']), steel);
+    const rec = new Recorder(sim);
+    expect(rec.marks).toEqual([]);
+    const resultFrame = playOut(sim, rec);
+    expect(sim.result().outcome).toBe('win');
+    expect(rec.marks).toEqual([{ kind: 'result', frame: resultFrame, member: null, anchor: null }]);
+  });
+
+  it('AC-M7-08: a deck that stops short, so the car falls with nothing broken, has no failure mark', () => {
+    const sim = new Simulation(flatDeckWithout('d4'), { vehicles: [{ vehicle: VEHICLES.car }], road: FLAT_ROAD });
+    const rec = new Recorder(sim);
+    const resultFrame = playOut(sim, rec);
+    expect(sim.result(), 'fixture check: the car falls and nothing breaks').toMatchObject({ outcome: 'lose', reason: 'vehicle_fell', broken: [] });
+    expect(rec.marks).toEqual([{ kind: 'result', frame: resultFrame, member: null, anchor: null }]);
+  });
+});
