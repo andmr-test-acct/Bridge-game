@@ -99,6 +99,7 @@ The sandbox lets you choose which vehicle to test with. In real levels (M6 onwar
 - **AC-M5-22** `[Browser]` (§5). **A run stops at its result.**
   - When the run reaches its result (win or loss), the clock stops: `getSim().time` stays at the time of the result, and the Test bar shows that time and the result.
   - The scene plays on for 3 more simulated seconds, so you can see what happens to the bridge and the vehicle. Then the run stops completely: nothing moves (`getSim().ended` is true), and only **Reset** still works.
+  - *Since M6 (AC-M6-13):* when the run stops, the result panel appears over it, and leaving the panel is how you get back to Build. The Test bar's other buttons stay disabled underneath.
 - **AC-M5-23** `[Logic]` (§5, §7.2). **A vehicle keeps its shape and either hangs off the edge or falls.**
   - **Keeps its shape:** at every frame, the distance between a vehicle's front and rear wheels stays within 5% of its wheelbase. It never stretches.
   - **Leaves the road** when a wheel has no road under it, or when the road under it tilts more than 0.3 (rise over run, about 17°) between its front and rear wheels. That tilt only happens when the deck is collapsing. It then stops driving, and its wheels no longer load the bridge.

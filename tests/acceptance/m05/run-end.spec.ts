@@ -43,7 +43,10 @@ for (const [material, vehicle, outcome] of [
     expect((await sim(page))!.time).toBe(atResult);
     for (const id of ['sim-pause', 'sim-play', 'sim-slowmo']) await expect(byTestId(page, id)).toBeDisabled();
     await expect(byTestId(page, 'sim-reset')).toBeEnabled();
-    await byTestId(page, 'sim-reset').click();
+    // From M6 (AC-M6-13) the result panel appears over the stopped run, and leaving it is the way back to Build.
+    const panel = byTestId(page, 'result-panel');
+    if (await panel.isVisible()) await byTestId(page, 'result-back').click();
+    else await byTestId(page, 'sim-reset').click();
     expect(await sim(page)).toBeNull();
   });
 }

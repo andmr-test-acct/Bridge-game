@@ -69,4 +69,13 @@ test('WF-03: test a bridge', async ({ page }) => {
   // T starts a test from the keyboard too.
   await page.keyboard.press('t');
   await expect.poll(async () => (await sim(page))?.running ?? false).toBe(true);
+
+  // M6: when the run stops, the result panel appears; Back to build returns with the design as it was.
+  const beforeTest = await design(page);
+  await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 20_000 });
+  await expect(byTestId(page, 'result-title')).toHaveText('Passed!');
+  await byTestId(page, 'result-back').click();
+  await expect(byTestId(page, 'result-panel')).toBeHidden();
+  expect(await sim(page)).toBeNull();
+  expect(await design(page)).toEqual(beforeTest);
 });

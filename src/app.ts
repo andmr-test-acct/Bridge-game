@@ -114,6 +114,11 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     window.addEventListener('popstate', onPop);
   }
   const offGame = game.subscribe((kind) => {
+    // Keep the DOM panels in step at once (they are cheap); the canvas redraws on the next frame.
+    if (kind === 'change') {
+      toolbar?.update();
+      panel?.update();
+    }
     if (kind === 'screen' && opts.gameLoop && !restoring) {
       const cur = history.state as { screen?: Screen; place?: Place } | null;
       if (JSON.stringify(cur) !== JSON.stringify(historyState())) history.pushState(historyState(), '');

@@ -16,6 +16,7 @@ const build = useTestBuild();
 const levelId = (page: import('@playwright/test').Page) => page.evaluate(() => window.__bridgeTest!.getLevel().id);
 
 test('AC-M6-06: menu → level select → build → test → result → level select / next; Back and Esc go back a screen', async ({ page }) => {
+  test.setTimeout(90_000); // several full runs of the starter levels
   await openApp(page, build.url());
   expect(await screen(page)).toBe('menu');
   await byTestId(page, 'menu-play').click();
@@ -89,6 +90,7 @@ test('AC-M6-08: level select shows each level’s best stars, whether it is lock
 });
 
 test('AC-M6-04: the pier slot is bought and sold by tapping its outline, with the cost following and undo', async ({ page }) => {
+  test.setTimeout(90_000); // several full runs of the starter levels
   await openApp(page, build.url());
   // Unlock level 3 by passing levels 1 and 2.
   await startLevel(page, 1);

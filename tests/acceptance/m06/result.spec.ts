@@ -46,6 +46,7 @@ test('AC-M6-13: after a win the panel shows stars and the cost against the thres
 });
 
 test('AC-M6-13: every way out of the panel returns to Build exactly as it was before the test; Retry tests again', async ({ page }) => {
+  test.setTimeout(120_000); // five full runs of the level
   await openApp(page, build.url());
   await startLevel(page, 1);
   await useDesign(page, starterLevel(1).reference);

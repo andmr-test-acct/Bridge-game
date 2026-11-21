@@ -138,9 +138,12 @@ export function mountScreens(root: HTMLElement, game: Game): Screens {
     }
   };
   update();
+  // Show screen changes at once, not on the next animation frame.
+  const off = game.subscribe(() => update());
   return {
     update,
     dispose() {
+      off();
       window.removeEventListener('keydown', onKey, true);
       menu.remove();
       levels.remove();
