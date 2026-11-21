@@ -5,7 +5,7 @@
 // Drags pause briefly before lifting. Chromium reads a lift while still moving as a
 // flick, and swallows the click of the next tap anywhere in a `touch-action: none`
 // area's page; a person placing a member pauses to see where it snaps anyway.
-import type { CDPSession, Page } from '@playwright/test';
+import { expect, type CDPSession, type Locator, type Page } from '@playwright/test';
 import type { Vec2 } from './hook';
 
 /** iPad-like emulation: touch input at DPR 2. Use with test.use(). */
@@ -77,3 +77,19 @@ export class Fingers {
 }
 
 export const mid = (a: Vec2, b: Vec2): Vec2 => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+
+/** Every visible control is at least 44 × 44 px and inside the viewport (M12 touch rules). */
+export async function expectTouchable(page: Page, controls: Locator) {
+  const vp = page.viewportSize()!;
+  for (const c of await controls.all()) {
+    if (!(await c.isVisible())) continue;
+    const name = (await c.getAttribute('data-testid')) ?? (await c.textContent());
+    const box = (await c.boundingBox())!;
+    expect(box.width, `${name} width`).toBeGreaterThanOrEqual(44);
+    expect(box.height, `${name} height`).toBeGreaterThanOrEqual(44);
+    expect(box.x, `${name} left`).toBeGreaterThanOrEqual(0);
+    expect(box.y, `${name} top`).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, `${name} right`).toBeLessThanOrEqual(vp.width + 0.5);
+    expect(box.y + box.height, `${name} bottom`).toBeLessThanOrEqual(vp.height + 0.5);
+  }
+}

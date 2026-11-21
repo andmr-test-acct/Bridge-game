@@ -3,6 +3,22 @@
 **Status:** Approved on 2026-11-21 (revised after M5 and M12). Decisions: three starter levels ship in M6; the sandbox stays on the main menu; the result is a panel over the frozen scene, and closing it returns to Build automatically; the pier slot is bought by tapping its outline (option 1 of 5 considered; options 4 and 5 are in the post-MVP backlog).
 **Goal:** a playable loop. It covers loading levels, the menus, terrain features, objectives and stars, the result screen, the failure banner and saving progress (§2, §7, §13).
 
+**Conventions used by the tests** (full interfaces in the headers of `tests/acceptance/m06/`):
+- **Levels:**
+  - The format is level JSON version 2. It adds `road { start, end }` (where the approach roads meet the gap; each on the terrain), `goal { x }`, `stars { two, three }` (cost thresholds), and the optional `pierSlots`, `objectives` and `reference` (a design that passes the level).
+  - `src/core/level-schema.ts` provides `migrateLevel`, `validateLevel` (errors as `"<path>: <message>"`) and `loadLevel`.
+  - Bundled levels live in `src/levels/l01.json` onwards, exported as `LEVELS` and `BUNDLED_LEVEL_JSON` from `src/levels/index.ts`.
+- **Piers:** designs gain `piers` (the IDs of bought slots). `Editor.buyPier(id)` and `Editor.sellPier(id)` buy and sell them, and a bought pier is an anchor with the slot's ID.
+- **Scoring:** `src/scoring/objectives.ts` provides `registerObjective` and `evaluateLevel`, built in to VehicleCrossed, UnderBudget and CostTier.
+- **Progress:** `src/storage/progress.ts` provides `Progress`, `isBetter`, `PROGRESS_KEY` and `PROGRESS_VERSION`.
+- **UI test IDs:**
+  - main menu: `main-menu`, `menu-play`, `menu-sandbox`;
+  - level select: `level-select`, `level-tile` (`data-level-id`, `data-stars`, `data-locked`) holding `level-tile-assisted`, and `level-select-back`;
+  - Build: `levels-button`;
+  - result panel: `result-panel`, `result-title`, `result-stars`, `result-cost`, `result-thresholds`, `failure-banner`, `result-back`, `result-retry`, `result-next`, `result-levels`;
+  - `storage-notice`.
+- **Test hook:** adds `getScreen()`, `getProgress()`, `getResult()` and `getBestDesign(id)`. `getLevel()` gains `id` and `pierSlots`. `loadLevel(json)` opens a level straight in Build, outside progress.
+
 ## Levels and terrain
 - **AC-M6-01** `[Logic]` (§7.3, §11).
   - Every level bundled with the game passes the level schema.
