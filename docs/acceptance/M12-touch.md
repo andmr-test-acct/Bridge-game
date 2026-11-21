@@ -1,6 +1,6 @@
 # M12: Touch and Tablet Controls, Acceptance Criteria
 
-**Status:** Built; all 19 criteria pass, awaiting manual sign-off. Approved on 2026-11-21, with changes: the mouse wheel keeps zooming, the Test mode and Force Analysis touch criteria (AC-M12-17 to 19) are added, and the mirror tool rework stays in the backlog. **Built after M5.** Milestone numbers are IDs, not build order; see REQUIREMENTS §16.
+**Status:** **Done** on 2026-11-21 (marked done before the manual checks, because no tablet is available yet). All 19 criteria pass in iPad emulation. The manual checks below stay open until they can be done on a real iPad. Approved on 2026-11-21, with changes: the mouse wheel keeps zooming, the Test mode and Force Analysis touch criteria (AC-M12-17 to 19) are added, and the mirror tool rework stays in the backlog. **Built after M5.** Milestone numbers are IDs, not build order; see REQUIREMENTS §16.
 **Goal:** the game is comfortable to build and play on an iPad with fingers, and on a laptop trackpad. Mouse and keyboard keep working as before.
 **Why:** M3 tablet play-testing found three problems: snapping isn't visible until you tap, you can't connect to the middle of a member, and there's no touch panning. This milestone also absorbs the "trackpad-first controls" future item (REQUIREMENTS §11).
 **Out of scope:** reworking the mirror tool, which is in the backlog (REQUIREMENTS §16), and phone-sized screens.
@@ -84,6 +84,7 @@
   5. check that the design and the cost display stay consistent.
 
 ## Manual sign-off
+Deferred: these are still to be checked on a real iPad (Safari) and the laptop trackpad. If any of them turns up a problem, it will be logged and fixed as a follow-up.
 - [ ] On a real iPad (Safari), building a small truss feels natural: you can see where each member will connect before lifting your finger.
 - [ ] Two-finger pan and pinch zoom feel smooth on the iPad.
 - [ ] On the laptop trackpad, pinch and up/down scroll zoom, sideways swipes pan, and the arrow keys pan.

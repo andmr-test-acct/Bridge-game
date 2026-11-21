@@ -1,6 +1,6 @@
 # M6: Game Loop, Acceptance Criteria
 
-**Status:** Draft, revised on 2026-11-21 after M5 and M12, awaiting approval. Decided so far: three starter levels ship in M6; the sandbox stays on the main menu; the result is a panel over the frozen scene, and closing it returns to Build automatically.
+**Status:** Draft, revised on 2026-11-21 after M5 and M12, awaiting approval. Decided so far: three starter levels ship in M6; the sandbox stays on the main menu; the result is a panel over the frozen scene, and closing it returns to Build automatically; the pier slot is bought by tapping its outline (option 1 of 5 considered; options 4 and 5 are in the post-MVP backlog).
 **Goal:** a playable loop. It covers loading levels, the menus, terrain features, objectives and stars, the result screen, the failure banner and saving progress (§2, §7, §13).
 
 ## Levels and terrain
