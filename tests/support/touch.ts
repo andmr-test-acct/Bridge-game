@@ -1,6 +1,10 @@
 // Multi-touch for browser tests (M12): Chromium's DevTools protocol dispatches real
 // touch events, which the page sees as pointer events with pointerType 'touch'.
 // Coordinates are CSS pixels in the page (the scene canvas fills the page from 0,0).
+//
+// Drags pause briefly before lifting. Chromium reads a lift while still moving as a
+// flick, and swallows the click of the next tap anywhere in a `touch-action: none`
+// area's page; a person placing a member pauses to see where it snaps anyway.
 import type { CDPSession, Page } from '@playwright/test';
 import type { Vec2 } from './hook';
 
@@ -44,17 +48,25 @@ export class Fingers {
     }
   }
 
-  /** One finger: press, slide, lift. */
+  /** Hold the fingers still for a moment, as a person does before lifting (so the lift isn't read as a flick). */
+  async settle(points: Vec2[], ms = 150) {
+    await new Promise((r) => setTimeout(r, ms));
+    await this.move(points);
+  }
+
+  /** One finger: press, slide, pause, lift. */
   async drag(from: Vec2, to: Vec2, steps = 10) {
     await this.down([from]);
     await this.slide([from], [to], steps);
+    await this.settle([to]);
     await this.up();
   }
 
-  /** Two fingers: press, slide, lift. */
+  /** Two fingers: press, slide, pause, lift. */
   async gesture(from: [Vec2, Vec2], to: [Vec2, Vec2], steps = 12) {
     await this.down(from);
     await this.slide(from, to, steps);
+    await this.settle(to);
     await this.up();
   }
 

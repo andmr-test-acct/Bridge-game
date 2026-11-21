@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Editor } from '../../../src/core/editor';
-import type { LevelSpec } from '../../../src/core/level';
+import { DEFAULT_LEVEL, type LevelSpec } from '../../../src/core/level';
 
 const LEVEL: LevelSpec = {
   schemaVersion: 1,
@@ -218,5 +218,59 @@ describe('Editor loadDesign', () => {
     expect(b.design).toEqual(a.design);
     b.undo();
     expect(b.design.members[0].a).toBe('J1');
+  });
+});
+
+describe('Editor: member spans and splitting (M12)', () => {
+  const level = () => {
+    const l = structuredClone(DEFAULT_LEVEL);
+    return l;
+  };
+
+  it('spanNear finds the closest point on a span, prefers a grid point on the member, and ignores the ends', () => {
+    const e = new Editor(level());
+    e.addMember({ x: 0, y: 0 }, { x: 2, y: 0 }, 'road');
+    expect(e.spanNear({ x: 0.7, y: 0.1 }, 0.3)).toEqual({ member: 'M1', at: { x: 0.7, y: 0 } });
+    expect(e.spanNear({ x: 0.9, y: 0.1 }, 0.3, 1)).toEqual({ member: 'M1', at: { x: 1, y: 0 } });
+    expect(e.spanNear({ x: 0.2, y: 0.1 }, 0.3)).toBeNull(); // within the radius of the end at (0, 0)
+    expect(e.spanNear({ x: 1, y: 0.5 }, 0.3)).toBeNull(); // too far from the member
+  });
+
+  it('addMember with a split replaces the member by two halves in its material, as one undo step', () => {
+    const e = new Editor(level());
+    e.addMember({ x: 0, y: 0 }, { x: 2, y: 0 }, 'road');
+    const before = e.design;
+    expect(e.addMember({ x: 1, y: 0 }, { x: 1, y: 1 }, 'wood', [{ member: 'M1', at: { x: 1, y: 0 } }]).ok).toBe(true);
+    const d = e.design;
+    expect(d.members.map((m) => m.material).sort()).toEqual(['road', 'road', 'wood']);
+    const j = d.joints.find((p) => p.x === 1 && p.y === 0)!;
+    expect(d.members.filter((m) => m.a === j.id || m.b === j.id)).toHaveLength(3);
+    expect(e.cost()).toBeCloseTo(2 * 100 + 50, 9); // the road costs the same split in two
+    e.undo();
+    expect(e.design).toEqual(before);
+  });
+
+  it('a split that would make an invalid member changes nothing', () => {
+    const e = new Editor(level());
+    e.addMember({ x: 0, y: 0 }, { x: 2, y: 0 }, 'road');
+    const before = e.design;
+    const r = e.addMember({ x: 1, y: 0 }, { x: 1, y: 3 }, 'wood', [{ member: 'M1', at: { x: 1, y: 0 } }]);
+    expect(r.ok).toBe(false);
+    expect(e.design).toEqual(before);
+    expect(e.addMember({ x: 1, y: 0 }, { x: 1, y: 1 }, 'wood', [{ member: 'M1', at: { x: 1, y: 1 } }])).toMatchObject({ ok: false, reason: 'Not on that member' });
+  });
+
+  it('with the mirror tool on, the mirrored end lands on the mirrored member and splits it too', () => {
+    const e = new Editor(level()); // mirror axis x = 6
+    e.mirror = true;
+    e.addMember({ x: 0, y: 0 }, { x: 2, y: 0 }, 'road'); // and its mirror (10, 0)–(12, 0)
+    expect(e.design.members).toHaveLength(2);
+    e.addMember({ x: 1, y: 0 }, { x: 1, y: 1 }, 'wood', [{ member: 'M1', at: { x: 1, y: 0 } }]);
+    const d = e.design;
+    expect(d.members).toHaveLength(6); // two splits (4 halves) + two new members
+    const mirrored = d.joints.find((p) => p.x === 11 && p.y === 0)!;
+    expect(d.members.filter((m) => m.a === mirrored.id || m.b === mirrored.id)).toHaveLength(3);
+    e.undo();
+    expect(e.design.members).toHaveLength(2);
   });
 });

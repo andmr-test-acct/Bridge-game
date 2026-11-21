@@ -4,7 +4,7 @@ A 2D bridge-building puzzle game that runs in the browser. You build bridges acr
 
 **Sandbox:** the starting level has a 12 m gap with an anchor at road level and another 2 m down each cliff face. A road segment braced up from the lower anchor makes a stable triangle straight away. The right bank's road-level anchor is a **roller** (drawn on little wheels): it holds the bridge up but lets it slide sideways, like a real bridge bearing, so the deck carries tension. Every material is available, with a $10,000 budget.
 
-**Status:** Milestones 3 to 5 are built. You can design bridges in a sandbox level, see the forces in them with Force Analysis, and press **Test** to drive vehicles across and watch whether the bridge holds. Levels, scoring and the result screen arrive in milestone 6. See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full plan.
+**Status:** Milestones 3, 4, 5 and 12 (touch and tablet) are built. You can design bridges in a sandbox level, see the forces in them with Force Analysis, and press **Test** to drive vehicles across and watch whether the bridge holds. Levels, scoring and the result screen arrive in milestone 6. See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full plan.
 
 ## Playing
 
@@ -15,9 +15,10 @@ A 2D bridge-building puzzle game that runs in the browser. You build bridges acr
 | GitHub Pages | Make the repository public, then go to Settings → Pages and set the source to **GitHub Actions**. Each push to `main` then publishes the game |
 
 **Controls:**
-- **Pan:** drag with the right or middle mouse button, or hold **Space** and drag with the left button.
-- **Zoom:** use the mouse wheel or pinch. The view zooms around the cursor.
-- **Build tool (B):** click a start point, then an end point, to place a member. Points snap to the grid or to a nearby joint. **Esc** cancels.
+- **Pan:** drag with the right or middle mouse button, hold **Space** and drag, swipe sideways with two fingers on a trackpad, or use the **arrow keys**. On a touch screen, drag with two fingers.
+- **Zoom:** use the mouse wheel, pinch on a trackpad, or press **+** / **−**. The view zooms around the cursor. On a touch screen, pinch.
+- **Build tool (B):** click a start point, then an end point, to place a member, or press and drag from start to end. Points snap to the grid, to a nearby joint, or onto the middle of an existing member (which is split there). Whatever the end will connect to is highlighted. **Esc** or the **Cancel** button stops a placement; so does tapping the start point again.
+- **Touch (iPad):** everything works with a finger. Snapping reaches further, buttons are finger-sized, the length tooltip sits above-left of your finger, and tapping a member (with the Select tool) shows its force when Force Analysis is open. A second finger always means pan and zoom, and cancels whatever the first finger was doing.
 - **Select tool (V):** click a member or joint to select it, and drag joints to move them. To remove the selection, use the toolbar's **Delete** button or press **Delete**/**Backspace** (the "delete" key on a Mac). With a member selected, clicking a material changes it.
 - **Mirror (M):** each member you place is also placed reflected across the centre line.
 - **Grid (G):** cycles the grid size through 1 m, 0.5 m and 0.25 m.

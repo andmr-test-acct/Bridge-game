@@ -82,8 +82,15 @@ test('AC-M12-10: the wheel zooms around the cursor; Ctrl + wheel (a trackpad pin
 
   zoom = (await camera(page)).zoom;
   under = await toWorld(page, cursor);
+  // The page pans by the deltaX it receives. (Playwright's simulated wheel arrives scaled by 1/DPR, so read it back.)
+  await page.evaluate(() => {
+    (window as unknown as { dx: number }).dx = 0;
+    window.addEventListener('wheel', (e) => ((window as unknown as { dx: number }).dx += e.deltaX), { capture: true });
+  });
   await page.mouse.wheel(80, 0);
-  await expect.poll(async () => (await toScreen(page, under)).x).toBeCloseTo(cursor.x - 80, 0);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { dx: number }).dx)).toBeGreaterThan(0);
+  const dx = await page.evaluate(() => (window as unknown as { dx: number }).dx);
+  await expect.poll(async () => (await toScreen(page, under)).x).toBeCloseTo(cursor.x - dx, 0);
   expect((await toScreen(page, under)).y).toBeCloseTo(cursor.y, 0);
   expect((await camera(page)).zoom).toBe(zoom);
 });

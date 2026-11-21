@@ -1,6 +1,6 @@
 # M12: Touch and Tablet Controls, Acceptance Criteria
 
-**Status:** Approved on 2026-11-21, with changes: the mouse wheel keeps zooming, the Test mode and Force Analysis touch criteria (AC-M12-17 to 19) are added, and the mirror tool rework stays in the backlog. **Built after M5.** Milestone numbers are IDs, not build order; see REQUIREMENTS §16.
+**Status:** Built; all 19 criteria pass, awaiting manual sign-off. Approved on 2026-11-21, with changes: the mouse wheel keeps zooming, the Test mode and Force Analysis touch criteria (AC-M12-17 to 19) are added, and the mirror tool rework stays in the backlog. **Built after M5.** Milestone numbers are IDs, not build order; see REQUIREMENTS §16.
 **Goal:** the game is comfortable to build and play on an iPad with fingers, and on a laptop trackpad. Mouse and keyboard keep working as before.
 **Why:** M3 tablet play-testing found three problems: snapping isn't visible until you tap, you can't connect to the middle of a member, and there's no touch panning. This milestone also absorbs the "trackpad-first controls" future item (REQUIREMENTS §11).
 **Out of scope:** reworking the mirror tool, which is in the backlog (REQUIREMENTS §16), and phone-sized screens.
