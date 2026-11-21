@@ -1,6 +1,6 @@
 # M5: Dynamic Simulation, Acceptance Criteria
 
-**Status:** **Done**, signed off on 2026-11-21. All 27 criteria pass, including AC-M5-20 to AC-M5-27, which were added after play-testing.
+**Status:** **Done**, signed off on 2026-11-21. All 27 criteria pass, including AC-M5-20 to AC-M5-27, which were added after play-testing. AC-M5-28 and 29 (draft, 2026-11-21) were added from M7 play-testing and are awaiting approval.
 **Goal:** Test mode. The bridge is simulated deterministically, with members that break, cables that go slack, anchors that can pull out, vehicles, live stress colours and a complete `SimResult` (§5, §13).
 
 **Conventions used by the tests:** these details aren't fixed by the criteria themselves. The full interfaces are in the headers of the test files in `tests/acceptance/m05/`.
@@ -132,3 +132,17 @@ These refine the M4 Force Analysis view, prompted by trying to understand why th
 - **AC-M5-27** `[Browser]` (§4). **Force Analysis opens on Worst case.**
   - The first time Force Analysis is opened, its load case is **Worst case**, since "will it hold?" is usually the question. After that it keeps whatever load case was last chosen, as before.
   - This changes M4's starting load case (Self-weight). M4 tests that relied on it will choose Self-weight explicitly.
+
+## The worst case includes soil anchors (added 2026-11-21, from M7 play-testing; draft, awaiting approval)
+Found on level 2: a steel-heavy bridge pulled out soil anchor A1 in the test, but Force Analysis's worst case pointed elsewhere, because it only looked at members.
+- **AC-M5-28** `[Logic]` + `[Browser]` (§4, §7). **The worst case includes the soil anchors.**
+  - The worst-case sweep also tracks each soil anchor's utilisation (its whole reaction ÷ its pull-out capacity, as in AC-M4-10) at every position. Rock anchors have no capacity and aren't counted.
+  - The **critical position** is where the highest utilisation of any member *or* soil anchor occurs. The vehicle is drawn there, and the reactions and free body diagram show that load state (as AC-M4-16 already says).
+  - The explainer names what's critical and how loaded it is, for example: "The truck is drawn where the highest load occurs (front wheels 50% across): soil anchor A1 at 103% of its pull-out capacity." For a member: "member M5 at 87% of its capacity".
+  - A soil anchor over 100% at the critical position is drawn in the danger colour, like an overloaded member, and the analysis panel's anchor row shows its percentage.
+  - **Check (level 2, Soft ground):** its reference design with every wood member changed to steel, under the truck. The worst case is soil anchor A1 at over 100%, at a position within 0.2 m of where A1 is most loaded in a sweep of single positions. The test of the same design fails with A1 pulling out, and the front wheels are within 10% of the span of the worst case's front-wheel position.
+  - A design whose members and anchors are all under capacity is unchanged: the critical position is still the most-loaded member's.
+- **AC-M5-29** `[Browser]` (§4). **"% across" means the same thing everywhere.**
+  - Force Analysis, the failure banner (AC-M6-14) and the result describe the vehicle's position the same way: where its **front wheels** are, as a percentage of the gap (0% at the start of the road over the gap, 100% at its end).
+  - The front wheels can be past 100% while the rear wheels are still on the bridge. Then the explainer says so: "front wheels past the far bank, rear wheels 80% across".
+  - The Vehicle-at-position slider keeps its range (0 = the vehicle just coming on, 1 = just leaving), and its label shows the front wheels' position in the same words.
