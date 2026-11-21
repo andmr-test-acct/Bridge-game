@@ -41,14 +41,14 @@ Bridge Builder is a 2D side-view bridge-building puzzle game that runs in the br
 
 ### Assumptions (can be changed)
 - Progress and saved designs are stored in browser `localStorage`. There are no accounts.
-- Seeing the solution (hint 3 or 4) still counts the level as passed, but marks it **"assisted"** with a badge. Every pass for the rest of that visit to the level counts as assisted, and so does any pass with a design loaded from the solution. To clear the badge, the player has to pass it again with their own build at ★★ or better (M8).
+- Seeing the solution (hint 3 or 4) still counts the level as passed, but the pass is **"assisted"**. Every pass for the rest of that visit to the level counts as assisted, and so does any pass with a design loaded from the solution. The stars shown are the player's best **without help**. Stars earned only with help are shown **semi-solid**, and each becomes solid once the player earns it with their own build (M8).
 - The game runs on a laptop in a modern desktop browser, such as Chrome, Edge or Firefox. See §14.3 for the three ways to run it.
 
 ---
 
 ## 2. Game flow [MVP]
 - The screens go in this order: Main menu, then Level select, then **Build mode**, then **Test mode**, then the Result screen.
-- Level select shows a grid of levels with the stars earned, the assisted badge and which levels are locked.
+- Level select shows a grid of levels with the stars earned (stars earned only with help are semi-solid) and which levels are locked.
 - A level unlocks once the one before it has been passed with at least ★.
 - Each level saves the player's **last design** and their **best-scoring design**.
 
@@ -159,11 +159,11 @@ Each level is a JSON file. It holds the terrain, anchors, build area, budget, al
 - **Hint button:** each level has exactly four hints of increasing strength, stored in its JSON. Each press shows the next one:
   1. **Getting started:** text about the materials and the general approach.
   2. **The core idea:** text about the key structural idea, not the layout. For example, *"Triangles keep their shape under load; squares fold flat."*
-  3. **Part of the solution:** part of the reference solution, chosen by the level's author, as a **see-through guide** that the player can trace over.
+  3. **Part of the solution:** the first third of the span of the reference solution, as a **see-through guide** that the player can trace over. A level may choose a different part instead.
   4. **The full solution:** the whole reference solution as a see-through guide, plus **Load into editor**, which replaces the player's current design and can be undone.
 
   The number of hints used is recorded, so objectives can use it later. Hint 4 is the only way to see the full solution.
-- **Assisted:** hints 1 and 2 don't count. Before hint 3 shows the guide, a confirmation explains that every pass for the rest of that visit to the level counts as *assisted*, even if the player builds the bridge themselves. A design loaded with Load into editor stays assisted until it has no members left. The details are in [acceptance/M08-hints-solution.md](acceptance/M08-hints-solution.md).
+- **Assisted:** hints 1 and 2 don't count. Before hint 3 shows the guide, a confirmation explains that every pass for the rest of that visit to the level counts as *assisted*, even if the player builds the bridge themselves. A design loaded with Load into editor stays assisted until it has no members left. An assisted pass unlocks the next level, but its stars are shown semi-solid until the player earns them without help. The details are in [acceptance/M08-hints-solution.md](acceptance/M08-hints-solution.md).
 - These are the same reference solutions the validation pipeline proves (§12). So every level's "show me" answer is guaranteed to actually work.
 
 ## 9. Physics explanations [MVP]
@@ -368,7 +368,7 @@ Development is test-driven. Each milestone has **acceptance criteria**, written 
 - **Builds:** CI checks that `npm run build` and `npm run build:single` both succeed. A headless-browser smoke test opens the single file from `file://` and checks that the game starts with no console errors.
 - **Manual play-test:** play levels 1–10 and check that:
   - Force Analysis arrows balance at each joint;
-  - hints 1 to 4 show the two texts, the partial and full guides, "Why this works" and the assisted badge;
+  - hints 1 to 4 show the two texts, the partial and full guides, "Why this works" and semi-solid stars after an assisted pass;
   - a deliberate failure is replayed correctly, the banner names the right member, and Explain shows a sensible card with a working "See it" link.
 
 ---
@@ -404,4 +404,5 @@ Milestone numbers are IDs. This list is in build order, and M12 is built straigh
 | Richer piers (post-MVP) | 2026-11-21 | M6 uses one pier slot per river level, bought by tapping its outline. Later options to consider: **several possible pier slots**, of which the player picks at most one (adds a placement decision); and **piers as a building material**, drawn anywhere on the riverbed (most freedom; needs new physics and level-design rules) |
 | Replay: scrubbing during a live run (post-MVP) | 2026-11-21 | Drag the timeline back while a test is still running, like rewinding live TV. M7 only replays a run after it has finished |
 | Replay: watch the last test from Build (post-MVP) | 2026-11-21 | A "watch the last test again" button after you've gone back to building. In M7 the replay is offered only on the result panel |
+| Hints: a "joints only" step (post-MVP) | 2026-11-21 | Show the solution's joint positions as dots, without members, as a puzzle-like hint before the partial solution (hint 3 in M8) |
 | Manual iPad checks for M12 and M6 | 2026-11-21 | M12 and M6 were marked done without a tablet. Run M12's five manual checks and M6's touch check on a real iPad (Safari) and the laptop trackpad when possible, and log anything found |

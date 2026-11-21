@@ -1,17 +1,17 @@
 # M8: Hints and Show Solution, Acceptance Criteria
 
-**Status:** Approved 2026-11-21 (decisions recorded). Revised after M5, M6, M7 and M12, and again for your decisions. IDs that keep their meaning are unchanged and marked *Revised 2026-11-21*. AC-M8-10 to 23 are new.
+**Status:** Approved 2026-11-21 (decisions recorded). Revised after M5, M6, M7 and M12, then for your decisions 1 to 9, then for decisions 10 to 13. IDs that keep their meaning are unchanged and marked *Revised 2026-11-21*. AC-M8-10 to 23 are new.
 
 **Decisions (2026-11-21):**
 1. **Seeing the solution counts as assisted, tracing included** (REQUIREMENTS §1 and §8). Tracing can't be detected, so the rule works per visit (decision 6C).
-2. **Clearing the badge.** Every pass earns at least ★, because passing means crossing within budget. A pass with your own design and ★★ or more clears the Assisted badge; a ★ pass of your own doesn't. A level's stars stay the most ever earned, with or without help, as in M6.
+2. *Replaced by decision 10.* (It was: an own pass at ★★ or more clears an Assisted badge.)
 3. **A design loaded with Load into editor stays assisted**: its origin is `'solution'`, even on later visits, until it has no members left.
 4. **The guide is drawn under your members.**
 5. **The guide's joints are snap points** while it's shown.
 6. **Hints have four tiers, and hint 4 is the only way to the solution.** Every level has exactly four hints, revealed in order by the one **Hint** button:
    1. **Getting started:** text about the materials and the general approach. Not assisted.
    2. **The core idea:** text about the key structural idea, not the layout. Not assisted.
-   3. **Part of the solution:** the see-through guide for a subset of the reference's members, chosen by the level's author and listed in the level JSON. Assisted.
+   3. **Part of the solution:** the see-through guide for part of the reference. *Revised by decision 12:* that part is worked out automatically, unless the level overrides it. Assisted.
    4. **The full solution:** the see-through guide for the whole reference, plus **Load into editor** with one undo. Assisted.
    - A confirmation appears before the guide is first shown on a visit.
    - Hints 1 and 2 count towards "Hints used" but don't make a pass assisted.
@@ -21,24 +21,43 @@
 7. **No `NoHints` objective yet.** M8 adds only the hook it needs.
 8. **"Hints used: N of 4"** shows on the result panel only when at least one hint was used, and never in the sandbox.
 9. **The saved-data version stays at 1.** The new fields are optional.
+10. **The stars shown are your highest score without help** (this replaces decision 2 and the Assisted badge).
+    - Progress keeps the best stars you earned on your own and the best stars you earned with help, separately.
+    - Stars earned only with help are shown **semi-solid**: an outlined star with a light fill and a small "assisted" marker. They appear on the level-select tile, and on the result panel after an assisted pass.
+    - A semi-solid star becomes solid when you earn that star yourself.
+    - There is no separate badge.
+    - An assisted pass still counts as passing, so it unlocks the next level.
+    - **Help on a level you already have ★★★ on yourself** changes nothing you can see.
+    - **An assisted ★★★ followed by your own ★★** shows two solid stars and one semi-solid star.
+11. **Load into editor shows only while the full guide is on.**
+12. **Hint 3 shows the first third of the span, worked out automatically.**
+    - It shows every reference member whose midpoint lies in the first third of the gap. A level may give its own member list instead (`hints.partial`).
+    - Either way, the validator checks that the part shown is non-empty and isn't the whole reference.
+    - An override must list fewer than half of the reference's members. That limit is enforced for overrides only; for the automatic third it's a guideline for authors.
+13. **Backlog:** a "joints only" hint step, before the partial solution, is logged in REQUIREMENTS §16 for after the MVP.
 
-**Goal:** four tiers of hints in which the last two show the solution as a see-through guide; loading the solution into the editor with one undo; and tracking whether a level was passed with help (§1, §2, §8, §13).
+**Goal:** four tiers of hints in which the last two show the solution as a see-through guide; loading the solution into the editor with one undo; and stars that show what you earned on your own (§1, §2, §8, §13).
 **Builds on:**
 - M3 and M12: the editor's undoable edits, snapping, and the touch rules (44 × 44 px controls, nothing cut off in iPad portrait or landscape).
 - M5: the deterministic simulation. Help never changes a run.
-- M6: level JSON v2 with its `reference` design, the objectives registry, `Progress` (stars, best, last), the result panel, level select's reserved `level-tile-assisted` slot, and the three starter levels (which have references but no hints yet).
+- M6: level JSON v2 with its `reference` design and `road`, the objectives registry, `Progress` (stars, best, last), the result panel and its stars, level-select tiles, and the three starter levels (which have references but no hints yet).
 - M7: the result panel's **Replay** button and the replay bar. M8 adds text to the result panel, not buttons, and draws nothing in the replay.
 
 **Out of scope:**
 - "Why this works", its generated facts and the compare view. M9 adds them to hint 4 (AC-M9-15 to 17).
 - A built-in `NoHints` objective (decision 7).
 - More than one reference design per level.
+- The "joints only" hint (decision 13).
 
 ## Conventions
 These details aren't fixed by the criteria themselves. The full interfaces will be in the headers of the test files in `tests/acceptance/m08/`.
 
 - **Level JSON** (`src/core/level-schema.ts`, `src/core/level.ts`):
-  - `hints?: { text: [string, string]; partial: string[] }`. `text[0]` is hint 1 and `text[1]` is hint 2. `partial` lists the IDs of the reference members that hint 3 shows. Hint 4 is the whole `reference`.
+  - `hints?: { text: [string, string]; partial?: string[] }`:
+    - `text[0]` is hint 1 and `text[1]` is hint 2;
+    - `partial`, if it's given, is the override for hint 3: the IDs of the reference members to show;
+    - without `partial`, hint 3 shows the first third of the span (AC-M8-10);
+    - hint 4 is the whole `reference`.
   - `LevelSpec` gains `hints?`. `LEVEL_SCHEMA_VERSION` stays 2, because the field is optional. Levels without hints, and v1 levels, load as before.
   - `validateLevel` checks `hints` (AC-M8-10) and checks that `reference` follows the level's rules (AC-M8-12). Errors keep the M6 form `"<path>: <message>"`, with list positions counted from 0 as in M6.
 - **Design origin** (`src/core/design.ts`):
@@ -55,7 +74,9 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - `hintButtonLabel(revealed): string`.
   - `solution.ts`:
     - `referenceOf(level): Design | null`;
-    - `partialOf(level): Design | null`: the reference cut down to the `partial` members, their joints, and the piers they attach to;
+    - `firstThirdIds(level): string[]`: the reference members in the first third of the span, in reference order;
+    - `partialIds(level): string[] | null`: `hints.partial` if it's given, otherwise `firstThirdIds(level)`. It's null when the level has no hints;
+    - `partialOf(level): Design | null`: the reference cut down to those members, their joints, and the piers they attach to;
     - `solutionCost(level): number | null`: the cost including the piers the reference buys.
 - **Visit** (`src/game.ts`):
   - A *visit* to a level is defined in AC-M8-23.
@@ -70,14 +91,30 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - `answerConfirm(ok: boolean)`: Show it or Cancel;
     - `toggleHints()`: Hide hints / Show hints.
   - `src/learning/hints.ts` also exports `assistNote(visitAssisted: boolean, origin: 'player' | 'solution'): string | null`, the `assist-note` text (AC-M8-23).
-  - `ResultInfo` gains `assisted: boolean` and `hintsUsed: number`.
+  - `ResultInfo` gains `assisted: boolean` and `hintsUsed: number`. *Revised 2026-11-21 (decision 10):* it also gains `starStates`, which is how the panel draws its three stars (AC-M8-08).
 - **Rendering:** `src/render/solution-overlay.ts` provides `overlayShapes(game, camera): DrawnOverlay | null`, in screen pixels. `drawDesign` draws it, and the test hook reports it. This follows the pattern of `analysisArrows`.
-- **Progress** (`src/storage/progress.ts`):
-  - `hintsRevealed(id): number` (0 to 4) and `revealHint(id): void`.
-  - `assisted(id): boolean`.
-  - `recordResult(id, { stars, cost, design, assisted })` gains `assisted: boolean`. It's passed in, because the visit rule can't be read from the design.
-  - `isBetter` and `BestDesign` are unchanged: the best design is still ranked by stars, then cost (AC-M6-16).
-  - Each level record gains optional `hints` (a whole number) and `assisted` (true or false). `PROGRESS_VERSION` stays 1 (decision 9).
+- **Stars** (*revised 2026-11-21, decision 10*): `src/scoring/stars.ts` provides `starStates(own: number, withHelp: number): StarState[]`. It's DOM-free.
+  - `StarState` is `'solid' | 'assisted' | 'empty'`.
+  - It always returns three states, in order: star k is `'solid'` if k ≤ own, `'assisted'` if own < k ≤ withHelp, and `'empty'` otherwise.
+  - For example, `starStates(2, 3)` is `['solid', 'solid', 'assisted']`.
+- **Progress** (`src/storage/progress.ts`). *Revised 2026-11-21 (decision 10):* the earlier `assisted(id)` and the badge flag are gone.
+  - **The level record stays at version 1 (decision 9):**
+    - `stars`: unchanged from M6, the most stars ever earned, with or without help. Unlocking still uses it, and older builds still read it;
+    - optional `ownStars`: the most stars earned without help;
+    - optional `assistedStars`: the most stars earned with help;
+    - optional `hints`: the number of hints revealed (0 to 4);
+    - `best` and `last`, as in M6.
+  - **Reading:**
+    - a missing `ownStars` reads as `stars`, so data from before M8 counts every star as your own;
+    - a missing `assistedStars` reads as 0;
+    - `stars` always equals the larger of `ownStars` and `assistedStars`;
+    - M8 writes both fields whenever it records a result.
+  - **The methods:**
+    - `stars(id)` is unchanged;
+    - `ownStars(id)` and `assistedStars(id)` are new;
+    - `hintsRevealed(id): number` (0 to 4) and `revealHint(id): void`;
+    - `recordResult(id, { stars, cost, design, assisted })` gains `assisted: boolean`. It's passed in, because the visit rule can't be read from the design.
+  - `isBetter` and `BestDesign` are unchanged. Only passes of your own can become the best design (AC-M8-15).
 - **Scoring** (`src/scoring/registry.ts`):
   - `ObjectiveContext` gains `hintsUsed?: number` (default 0) and `assisted?: boolean` (default false).
   - They're optional so that M6's `done` acceptance tests, which build contexts without them, still type-check.
@@ -91,43 +128,62 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Hint 3's item holds `hint-guide-partial` (`aria-pressed`).
   - Hint 4's item holds `hint-guide-full` (`aria-pressed`), `solution-cost` and `solution-load`. It leaves room for M9's "Why this works".
   - `hint-confirm` (a modal dialog), holding `hint-confirm-ok` and `hint-confirm-cancel`.
+  - **Stars** (*revised 2026-11-21, decision 10*):
+    - **Result panel:** `result-stars` keeps `data-stars` (this run's stars, as in M6) and gains `data-assisted` (`"true"` or `"false"`). It holds three `result-star` elements, each with `data-state` set to `solid`, `assisted` or `empty`.
+    - **Level select:** `level-tile`'s `data-stars` is now your own stars (`ownStars`), and it gains `data-assisted-stars`, the stars shown including the semi-solid ones (`stars`). Each tile holds three `level-star` elements with `data-state`.
+    - With no help used, both tile attributes are equal and every earned star is solid, so M6's tests keep their meaning.
+    - The text of each star is ★ (solid or semi-solid) or ☆ (empty), so the stars still read as text, as M6's tests check.
   - On the result panel: `result-assisted` and `result-hints`.
-  - Level select: `level-tile` gains `data-assisted` (`"true"` or `"false"`). The existing `level-tile-assisted` span stays on every tile (AC-M6-08). It is empty, and so hidden by the existing CSS, unless the level is assisted.
+  - The M6 `level-tile-assisted` slot stays on every tile (AC-M6-08), always empty and hidden. Semi-solid stars replace the badge it was reserved for.
 - **Test hook:** new methods go in a planned `tests/support/hook-m08.ts` contract, kept apart from `hook.ts` until M8 is built, as M7 did:
-  - `getHints(): { available: boolean; revealed: number; texts: string[]; panelOpen: boolean; guide: 'off' | 'partial' | 'full'; confirmOpen: boolean; visitAssisted: boolean; partialMembers: string[]; solutionCost: number | null }`. `texts` holds the revealed hint 1 and 2 texts.
+  - `getHints(): { available: boolean; revealed: number; texts: string[]; panelOpen: boolean; guide: 'off' | 'partial' | 'full'; confirmOpen: boolean; visitAssisted: boolean; partialMembers: string[]; partialSource: 'first-third' | 'override' | null; solutionCost: number | null }`. `texts` holds the revealed hint 1 and 2 texts.
   - `getDrawnOverlay(): null | { kind: 'partial' | 'full'; members: { id; material; from: Vec2; to: Vec2; colour: string; alpha: number; width: number }[]; joints: { id; at: Vec2 }[]; piers: string[] }`. Positions are in screen pixels. It is null whenever the guide isn't drawn.
   - `getDesign()` gains `origin: 'player' | 'solution'`.
-  - Each `getProgress()` entry gains `assisted: boolean` and `hintsUsed: number`.
-  - `getResult()` gains `assisted: boolean` and `hintsUsed: number`.
+  - Each `getProgress()` entry keeps `stars` (with help, as `Progress.stars`) and gains `ownStars`, `assistedStars` and `hintsUsed`. *Revised 2026-11-21:* the entry's `assisted` field is gone.
+  - `getResult()` gains `assisted: boolean`, `hintsUsed: number` and `starStates: StarState[]`.
   - `getEditor().snapTarget` keeps its M12 type. Snapping to a joint of the guide makes a new joint, so it reports `null` (AC-M8-14).
 - **No new keyboard shortcuts.** Every M8 action is a button, so AC-M12-19 needs nothing extra.
 
 ## Hints in the level
-- **AC-M8-10** `[Logic]` (§7.3, §8, §11). *Revised 2026-11-21 (four tiers).* **Where hints live, and how they're checked.**
+- **AC-M8-10** `[Logic]` (§7.3, §8, §11). *Revised 2026-11-21 (four tiers; decision 12, the first third).* **Where hints live, and how they're checked.**
   - `hints` is optional. A level that has it must also have a `reference`.
   - Each text hint must contain at least one character that isn't a space, and be no more than 240 characters long.
-  - The errors, word for word:
-    - `hints` isn't an object: "hints: must be { "text": [hint 1, hint 2], "partial": [reference member IDs] }"
+  - **The first third of the span:**
+    - Let `a = road.start.x` and `b = road.end.x`.
+    - A reference member is in the first third when the x of its midpoint (halfway between its two joints or anchors, pier tops included) lies from `a` to `a + (b − a) / 3`, both ends included, within 1e-9 m.
+    - Members whose midpoint is left of `a`, on the near bank, aren't included.
+  - **The part hint 3 shows** is `hints.partial` if it's given, and the first third otherwise.
+  - **Piers:** a pier is shown in hint 3 when a member in the part shown is attached to it. AC-M8-12 makes sure the reference buys every pier its members use, so that pier is always one the reference buys.
+  - **The errors, word for word.** Numbers in messages are given to at most 2 decimal places, with trailing zeros dropped.
+    - `hints` isn't an object: "hints: must be { "text": [hint 1, hint 2], "partial"?: [reference member IDs] }"
     - no `reference`: "hints: hints 3 and 4 need a reference design"
     - `text` isn't a list of exactly 2: "hints.text: must be a list of exactly 2 hints"
     - an entry that isn't a string, or is blank: "hints.text[1]: must be a non-empty string"
     - a hint that's too long: "hints.text[0]: is 251 characters long (at most 240)"
-    - `partial` isn't a list, or is empty: "hints.partial: must be a non-empty list of reference member IDs"
+    - with no `partial`, the first third is empty: "hints: the first third of the span (x 0 to 2.67) has no reference members; list them in hints.partial"
+    - with no `partial`, the first third takes in every member: "hints: the first third of the span (x 0 to 2.67) takes in every reference member; list a smaller part in hints.partial"
+    - `partial` given but not a list, or empty: "hints.partial: must be a non-empty list of reference member IDs (or left out, for the first third of the span)"
     - an entry that isn't a reference member: "hints.partial[2]: 'M99' is not a member of the reference"
     - an ID listed twice: "hints.partial[3]: 'M4' is listed twice"
-    - every reference member listed: "hints.partial: must leave out at least one reference member (it lists all 15)"
-  - **Piers:** `partial` lists members only. A pier is part of hint 3 when a listed member is attached to it. AC-M8-12 makes sure the reference buys every pier its members use, so that pier is always one the reference buys.
+    - `partial` lists half the members or more (which also rules out listing them all): "hints.partial: must list fewer than half of the reference members (it lists 8 of 15)"
+  - **Guideline for authors, not enforced:** if the automatic first third holds half the reference members or more, give a smaller `partial` instead.
   - `loadLevel` keeps `hints` as written. A level without `hints`, and a v1 level fixture, still load, with no hints.
   - The schema version stays 2.
-- **AC-M8-11** `[Logic]` (§7.3, §8). *Revised 2026-11-21 (four tiers).* **The three starter levels have their hints.**
-  - Each of `l01` to `l03` has `hints` and passes the schema.
-  - The texts and member lists below are proposals for your manual sign-off. The tests check the structure, the length limit and the member IDs, not the wording.
+- **AC-M8-11** `[Logic]` (§7.3, §8). *Revised 2026-11-21 (four tiers; decision 12).* **The three starter levels have their hints.**
+  - Each of `l01` to `l03` has `hints` with two texts and no `partial`, so hint 3 shows the first third of the span. Each passes the schema.
+  - The tests check the structure, the length limit and the members of hint 3 (`partialIds`), as listed below. The texts are for your manual sign-off; the tests don't check the wording.
 
-  | Level | Hint 1: Getting started | Hint 2: The core idea | Hint 3: Part of the solution (`partial`) |
-  |---|---|---|---|
-  | First crossing (`l01`) | "Road is the only material wheels can drive on, and no piece can be longer than 2 m. Start with a road from bank to bank, then use wood to hold it up." | "Triangles keep their shape under load; squares fold flat. Make every part of your bridge out of triangles." | The left half of the truss: road M1 and M2, diagonals M5 to M8, and top chord M13 (7 of 15 members). |
-  | Soft ground (`l02`) | "You have road, wood and steel. Steel is strong, but it weighs three times as much as wood per metre, and everything the bridge weighs ends up on the two soil anchors." | "Each soil anchor holds only 39 kN before it pulls out. The lighter the bridge, the more of that grip is left for the truck." | The road and the top chord, without the diagonals: M1 to M4 and M13 to M15 (7 of 15). It shows the depth, and leaves the triangles to you. |
-  | River crossing (`l03`) | "The river is 16 m wide, far more than any one piece can reach. The pier in the middle costs $1,500: tap its dashed outline to buy it, and tap it again to sell it." | "The forces in a bridge grow quickly with its span. A support in the middle turns one long span into two short ones, each about as hard as First crossing." | The whole left-hand truss, M1 to M15 (15 of 30). M4 and M12 attach to the pier, so the guide shows pier P1 too. |
+  | Level | Hint 1: Getting started | Hint 2: The core idea |
+  |---|---|---|
+  | First crossing (`l01`) | "Road is the only material wheels can drive on, and no piece can be longer than 2 m. Start with a road from bank to bank, then use wood to hold it up." | "Triangles keep their shape under load; squares fold flat. Make every part of your bridge out of triangles." |
+  | Soft ground (`l02`) | "You have road, wood and steel. Steel is strong, but it weighs three times as much as wood per metre, and everything the bridge weighs ends up on the two soil anchors." | "Each soil anchor holds only 39 kN before it pulls out. The lighter the bridge, the more of that grip is left for the truck." |
+  | River crossing (`l03`) | "The river is 16 m wide, far more than any one piece can reach. The pier in the middle costs $1,500: tap its dashed outline to buy it, and tap it again to sell it." | "The forces in a bridge grow quickly with its span. A support in the middle turns one long span into two short ones, each about as hard as First crossing." |
+
+  | Level | Road, and the end of the first third | Hint 3 shows (checked against `src/levels/l0N.json`) |
+  |---|---|---|
+  | First crossing | x 0 to 8; up to x 2.67 | M1, M5, M6, M7 and M13: the first panel of road plus the first triangles (5 of 15 members) |
+  | Soft ground | x 0 to 8; up to x 2.67 | M1, M5, M6, M7 and M13 (5 of 15). The reference is the same truss as on First crossing |
+  | River crossing | x 0 to 16; up to x 5.33 | M1, M2, M3, M5, M6, M7, M8, M9, M13 and M14: road to x 6 and the first triangles (10 of 30). No member reaches the pier, so no pier is shown |
 
 - **AC-M8-12** `[Logic]` (§8, §12). **The reference follows the level's rules.** Load into editor must give a design the editor itself would allow. So, on top of the M6 structure check, `validateLevel` rejects a `reference` in which any of the following is true:
   - a member uses a material the level doesn't allow. Example: "reference.members[5]: steel isn't allowed on this level".
@@ -182,26 +238,26 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 - **AC-M8-05** `[Browser]` (§8). *Revised 2026-11-21 (the guide is part of hints 3 and 4).* **The guide leaves your design alone.**
   - Showing or hiding either guide doesn't change your design, the cost, the HUD or the undo history: `getDesign()`, `getCost()` and `canUndo`/`canRedo` stay as they were.
   - You can keep building with the guide on. Clicks and taps go through it: with the Select tool, a tap on a member of the guide selects only what's yours underneath, or nothing.
-- **AC-M8-13** `[Browser]` (§8, §14.1). *New; revised 2026-11-21 (partial and full).* **How the guide is drawn.**
+- **AC-M8-13** `[Browser]` (§8, §14.1). *New; revised 2026-11-21 (partial and full; decision 12).* **How the guide is drawn.**
   - **Members:** `getDrawnOverlay().kind` is `'partial'` or `'full'`.
-    - The partial guide draws exactly the `partial` members. The full guide draws every reference member.
+    - The partial guide draws exactly the members of `partialIds(level)`, from the first third or the override. The full guide draws every reference member.
     - Each one runs between the screen positions of its two joints or anchors, within 0.5 px.
     - Each is drawn in its material's colour, at alpha 0.4.
     - Each is the width used in Build: 8 px for road and 5 px for the other materials.
   - **Joints:** each joint of the members shown is drawn as a hollow ring (`joints`).
-  - **Piers:** a pier that the members shown attach to, and that you haven't bought, is drawn see-through, filled, at its slot (`piers` lists it). The slot's dashed outline and price still show. Once you've bought the pier, it isn't listed.
+  - **Piers:** a pier that the members shown attach to, and that you haven't bought, is drawn see-through, filled, at its slot (`piers` lists it). The slot's dashed outline and price still show. Once you've bought the pier, it isn't listed. On River crossing, the full guide lists P1 and the partial guide doesn't (AC-M8-11).
   - **Order:** the guide is drawn after the terrain, the build area and the pier slots, and before your members, joints, anchors, placement preview and snap highlights. So a member you've traced covers its part of the guide (decision 4).
   - **Camera:** the guide follows pan and zoom. After `setCamera`, its positions match the new view.
   - **When it isn't drawn:** while Force Analysis is open, and in Test mode, on the result panel and in the replay. In all of these, `getDrawnOverlay()` is null. It comes back as it was when you return to Build, or when you close Force Analysis.
 - **AC-M8-14** `[Browser]` (§3, §8). *New (decision 5).* **Tracing snaps to the guide.**
   - While the guide is drawn, the joints it shows are snap points for placing members, like grid points. They use the AC-M12-03 joint radius: 12 px for a mouse and 28 px for touch.
   - Ending a member on one makes a new joint exactly there. If one of your joints is already there, the member connects to that joint instead.
-  - For example, with the grid at 1 m and the partial guide on First crossing, placing from A1 to the guide's joint T1 at (1, 1.5) gives a member that ends at (1, 1.5).
+  - For example, with the grid at 1 m and the partial guide on First crossing, placing from A1 to the guide's joint T1 at (1, 1.5) gives a member that ends at (1, 1.5). T1 belongs to M5, M6 and M13, which are all in the first third.
   - With the guide off, the same press snaps to the 1 m grid.
   - Your own joints and anchors still win over the guide's joints when both are within the radius. Snapping to a member's span (AC-M12-04) still works.
 
 ## Load into editor
-- **AC-M8-06** `[Browser]` (§8). *Revised 2026-11-21 (it's now part of hint 4).* **Loading the solution, with one undo.**
+- **AC-M8-06** `[Browser]` (§8). *Revised 2026-11-21 (part of hint 4; decision 11).* **Loading the solution, with one undo.**
   - **Load into editor** (`solution-load`) is shown only while the full guide is on, which means the visit is already assisted.
   - It replaces your design with the reference. The joints and members have the same IDs, positions and materials as the reference, and its `piers` are bought.
   - `getDesign().origin` is `'solution'`. The cost and the HUD equal the solution's cost.
@@ -237,49 +293,56 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - While the visit is assisted, or your design's origin is `'solution'`, the hint panel shows `assist-note`. Its text is the first of these that applies:
     - visit assisted: "You've seen the solution on this visit, so passes count as assisted. Leave the level and come back to build on your own."
     - origin `'solution'`: "Your design came from the solution, so passes count as assisted until it has no members left."
-- **AC-M8-08** `[Browser]` (§1, §2, §8). *Revised 2026-11-21 (decisions 1 and 2).* **Passing with help.**
-  - An assisted pass (AC-M8-23):
-    - earns stars as usual from `CostTier`, and the next level unlocks (AC-M6-07);
-    - sets `getResult().assisted` to true;
-    - shows `result-assisted` on the result panel: "Assisted: you saw the solution on this visit." or "Assisted: your design came from the solution.", whichever applies first in that order, followed by " Pass with your own design at ★★ or better to clear the badge."
-  - Level select then shows the badge: `data-assisted="true"`, and `level-tile-assisted` reads "Assisted".
-  - A pass of your own never shows `result-assisted`. A failed run never sets or clears the badge.
-  - **Example:** reveal hint 3 on First crossing, close the guide, build your own bridge and pass. The pass is assisted. Go to level select, open the level again, and pass with your own design at ★★. The badge clears.
-- **AC-M8-15** `[Logic]` (§1, §2). *New; revised 2026-11-21 (decision 2).* **When the badge is set and cleared.**
+- **AC-M8-08** `[Browser]` (§1, §2, §8). *Revised 2026-11-21 (decisions 1 and 10).* **Passing with help: semi-solid stars.**
+  - An assisted pass (AC-M8-23) earns stars as usual from `CostTier`, and the next level unlocks (AC-M6-07). `getResult().assisted` is true.
+  - **The result panel after an assisted pass:**
+    - `result-stars` has `data-stars` set to this run's stars and `data-assisted="true"`;
+    - the three `result-star` elements follow `starStates(ownStars, runStars)`, where `ownStars` is your own best on the level and `runStars` is this run's stars. So each star this run earned is solid if you already have it yourself, and semi-solid otherwise; the rest are empty;
+    - `result-assisted` reads "Assisted: you saw the solution on this visit." or "Assisted: your design came from the solution.", whichever applies first in that order;
+    - when at least one star is semi-solid, it then adds: " Stars earned with help stay outlined until you earn them with your own design."
+  - **After a pass of your own:** `data-assisted="false"`, every earned star is solid, and `result-assisted` is hidden, as in M6.
+  - **A semi-solid star** is ★ drawn as an outline with a light fill, plus a small "assisted" marker. Its accessible name is "star earned with help". A solid star is the M6 filled ★, and an empty star is ☆.
+  - **Level select:** each tile's three `level-star` elements follow `starStates(ownStars, stars)` (AC-M8-15).
+  - **Example:** reveal hint 3 on First crossing and pass with ★★★. The panel shows three semi-solid stars, and the tile has `data-stars="0"`, `data-assisted-stars="3"`. Go to level select, reopen the level, and pass with your own design at ★★. The tile shows two solid stars and one semi-solid, with `data-stars="2"` and `data-assisted-stars="3"`.
+- **AC-M8-15** `[Logic]` (§1, §2). *New; revised 2026-11-21 (decision 10 replaces the badge).* **Own stars, stars with help, and the best design.**
   - `recordResult(id, { stars, cost, design, assisted })` does the following:
-    - an assisted pass (★ or more) sets the level's badge;
-    - a pass of your own with ★★ or ★★★ clears it;
-    - a pass of your own with ★ leaves it as it was;
-    - a run with 0 stars changes nothing.
-  - `Progress.assisted(id)` returns the badge.
-  - `Progress.stars(id)` stays the most stars ever earned, with or without help, and the best design is chosen as in AC-M6-16. Assisted stars unlock levels.
+    - an assisted pass raises `assistedStars` to `stars` if that's higher;
+    - a pass of your own raises `ownStars` to `stars` if that's higher;
+    - a run with 0 stars changes neither;
+    - `Progress.stars(id)` stays the larger of the two, so it's the most ever earned, with or without help, and it still decides unlocking (AC-M6-07). An assisted pass therefore unlocks the next level.
+  - **The best design** is the best of your **own** passes, ranked as in AC-M6-16 (more stars, then lower cost). An assisted pass never becomes the best design: the solution is always available from hint 4. A level passed only with help has no best design, and `bestCost` is null.
+  - **The last design** is unchanged from M6: it's saved after every edit, with its origin (AC-M8-07).
 
-  | Before | Pass | Badge afterwards | Stars shown |
+  | Before (own, with help) | Pass | After (own, with help) | Tile shows |
   |---|---|---|---|
-  | no badge, never passed | assisted ★ | yes | ★ |
-  | badge | own ★ | yes | unchanged |
-  | badge (from an assisted ★★★) | own ★★ | no | ★★★ (the most earned) |
-  | badge | own ★★★ | no | ★★★ |
-  | badge | assisted ★★ | yes | the most earned |
-  | badge | failed run | yes | unchanged |
-  | no badge (own ★★★ earlier) | assisted ★★ | yes | ★★★ |
+  | 0, 0 (never passed) | assisted ★★ | 0, 2 | 2 semi-solid, 1 empty |
+  | 0, 2 | own ★ | 1, 2 | 1 solid, 1 semi-solid, 1 empty |
+  | 0, 3 | own ★★ | 2, 3 | 2 solid, 1 semi-solid |
+  | 3, 0 | assisted ★★ | 3, 2 | 3 solid: nothing you can see changes |
+  | 2, 3 | own ★★★ | 3, 3 | 3 solid |
+  | 1, 2 | a failed run | 1, 2 | unchanged |
 
-- **AC-M8-16** `[Browser]` (§2, §8). *New; revised 2026-11-21 (decision 8).* **The result panel and level select, with M7's Replay.**
+- **AC-M8-16** `[Browser]` (§2, §8). *New; revised 2026-11-21 (decisions 8 and 10).* **The result panel and level select, with M7's Replay.**
   - When at least one hint has been revealed on the level, the result panel shows `result-hints`: "Hints used: N of 4". It's hidden when none have been, and always hidden in the sandbox.
   - `result-assisted` and `result-hints` are text, not buttons. The panel's buttons, including M7's **Replay**, stay as they were.
-  - Replay still opens from an assisted result, and leaving the replay brings back the same panel with the same lines (AC-M7-07).
-  - Level select tiles keep their M6 layout. The badge sits in the reserved slot and doesn't push the stars or the name out of the tile.
-- **AC-M8-17** `[Logic]` (§11). *New.* **Saved data from before M8.**
-  - A saved profile written before M8 loads with its stars, unlocks, last designs and best designs unchanged. The fixture is the M6 shape at version 1, with no `hints` and no `assisted`.
-  - In that profile, every level has 0 hints revealed and no badge, and every design is your own. Before M8 there was no way to see a solution, so nothing in it can have been assisted.
-  - A `hints` value that isn't a whole number from 0 to 4 reads as 0, and an `assisted` value that isn't true or false reads as false. In both cases the rest of the profile is kept and isn't put aside.
-  - Data written by M8 reads back unchanged. The M6 upgrade from version 0 still works.
+  - Replay still opens from an assisted result, and leaving the replay brings back the same panel with the same stars and lines (AC-M7-07).
+  - Level-select tiles keep their M6 layout. Semi-solid stars take the same space as solid ones, so the stars and the name stay inside the tile.
+  - The stars' accessible label reads "N of 3 stars", plus ", K more earned with help" when K stars are semi-solid. For example: "2 of 3 stars, 1 more earned with help".
+- **AC-M8-17** `[Logic]` (§11). *New; revised 2026-11-21 (decision 10).* **Saved data from before M8.**
+  - A saved profile written before M8 loads with its stars, unlocks, last designs and best designs unchanged. The fixture is the M6 shape at version 1, with no `hints`, `ownStars` or `assistedStars`.
+  - In that profile, every star is your own: `ownStars` equals `stars` and `assistedStars` is 0, so every earned star is solid. Every level has 0 hints revealed, and every design is your own. Before M8 there was no way to see a solution, so none of it can have been earned with help.
+  - **Malformed values** are replaced, and the rest of the profile is kept and isn't put aside:
+    - `hints` that isn't a whole number from 0 to 4 reads as 0;
+    - `ownStars` that isn't 0 to 3 reads as `stars`;
+    - `assistedStars` that isn't 0 to 3 reads as 0;
+    - `stars` is then the largest of the three.
+  - Data written by M8 reads back unchanged. It's still readable by an M6 build, which sees `stars` and the best design (your own) as before. The M6 upgrade from version 0 still works.
   - Last and best designs saved without `origin` read as your own.
 
 ## Levels without help
-- **AC-M8-09** `[Logic]` (§8). *Revised 2026-11-21 (hints 3 and 4 come from the reference).* **The solution comes only from the level's reference.**
+- **AC-M8-09** `[Logic]` (§8). *Revised 2026-11-21 (hints 3 and 4 come from the reference; decision 12).* **The solution comes only from the level's reference.**
   - `referenceOf(level)` returns the parsed reference, or null when there's none.
-  - `partialOf(level)` returns the reference cut down to the `partial` members, with only their joints and the piers they attach to. It returns null when the level has no hints.
+  - `firstThirdIds`, `partialIds` and `partialOf` follow AC-M8-10. `partialOf` holds only the members shown, their joints, and the piers they attach to. It returns null when the level has no hints.
   - `solutionCost(level)` is null when there's no reference.
   - Hint 4 is the only way to see or load the solution. No other control in the game shows it.
 - **AC-M8-19** `[Browser]` (§8, §11). *New.* **The sandbox and custom levels.**
@@ -288,7 +351,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **A custom level** loaded through the test hook, with hints:
     - all four hints, both guides and Load into editor work;
     - visits follow AC-M8-23;
-    - the result panel shows `result-assisted` and `result-hints`;
+    - the result panel shows its stars (semi-solid after an assisted pass), `result-assisted` and `result-hints`;
     - nothing is saved, and `localStorage` stays exactly as it was.
 
 ## Objectives
@@ -313,7 +376,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **Back to build**, by any route (including Esc, a tap outside the panel, and the replay's `replay-build`), restores the hint panel (expanded or collapsed) and the guide (off, partial or full) exactly as they were before the test. This extends AC-M6-13.
   - **Retry** stays on the same visit, so an assisted visit gives an assisted result again.
   - **Next** and **Level select** end the visit (AC-M8-23).
-  - The result, including `assisted`, is saved when the result panel first appears. Opening the replay changes nothing (AC-M7-15).
+  - The result, including `assisted` and the star counts, is saved when the result panel first appears. Opening the replay changes nothing (AC-M7-15).
 
 ## Touch and layout
 - **AC-M8-20** `[Browser]` (M12). *New.* **Hints work by touch.**
@@ -329,28 +392,30 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Implementation tests expected
 - **Unit:**
-  - the `hints` schema, every error message listed in AC-M8-10, and the reference checks;
-  - `hintButtonLabel`, `referenceOf`, `partialOf` (including the piers they attach to) and `solutionCost`;
+  - the `hints` schema and every error message listed in AC-M8-10, including the first-third and override messages;
+  - the reference checks;
+  - `firstThirdIds`, at the boundary (a midpoint exactly at a third, and one just past it) and for members left of the road's start;
+  - `hintButtonLabel`, `referenceOf`, `partialIds` (the first third or the override), `partialOf` (including the piers they attach to) and `solutionCost`;
   - origin through every kind of edit, undo and redo, and the "no members left" rule;
   - origin when serialising and parsing designs;
   - the visit: when it begins and ends, and the assisted decision (`visitAssisted || origin === 'solution'`);
-  - setting and clearing the badge (the AC-M8-15 table);
-  - `Progress` hints and badge, and reading old and malformed data;
+  - `starStates`, and `recordResult` for own and assisted stars and the best design (the AC-M8-15 table);
+  - `Progress` hints and star counts, and reading old and malformed data;
   - `overlayShapes` for the partial and the full guide: positions, colours, alpha and piers.
 - **Integration:**
   - revealing hints → the confirmation → the guide, then editing and the cost together;
   - Load into editor, then undo and redo, on River crossing, so the pier is bought and sold with it;
   - the drawing order of the guide against your members, using the recording canvas (`tests/support/fake-canvas.ts`);
-  - a result feeding `assisted` and `hintsUsed` into progress, the result panel and the level list;
+  - a result feeding `assisted`, `hintsUsed` and the star counts into progress, the result panel and the level list;
   - the visit's help state saved and restored around a test and the replay, and reset when the visit ends;
   - snapping to the guide's joints in the builder.
 - **E2E:** **WF-08** (getting help), in its M8 form:
   1. On a fresh profile, open level 1 and reveal hints 1 and 2. Nothing asks for confirmation, and no `assist-note` is shown.
-  2. Reveal hint 3. Cancel the confirmation, and check that nothing was revealed. Reveal it again and accept. The partial guide is drawn. Trace one member onto a joint of the guide.
+  2. Reveal hint 3. Cancel the confirmation, and check that nothing was revealed. Reveal it again and accept. The partial guide (the first third) is drawn. Trace one member onto a joint of the guide.
   3. Reveal hint 4: the full guide replaces the partial one. Load into editor, undo (your traced member is back), then redo.
-  4. Test and pass. The result panel shows the Assisted line and "Hints used: 4 of 4", and level select shows the badge on level 1. Level 2 is unlocked.
+  4. Test and pass. The result panel shows the Assisted line, semi-solid stars and "Hints used: 4 of 4". Level 1's tile shows semi-solid stars (`data-stars="0"`), and level 2 is unlocked.
   5. Reload, then open level 1. Hints 1 and 2 show their text, hints 3 and 4 are collapsed, the guide is off, and the design is the loaded solution, with its note.
-  6. Delete every member, so the design is your own again. Rebuild the truss by hand at ★★ or better, test and pass. The pass isn't assisted, and the badge clears.
+  6. Delete every member, so the design is your own again. Rebuild the truss by hand, test and pass. The pass isn't assisted, and the stars you earned are solid on the panel and the tile.
 
   M9 extends it with "Why this works" in hint 4.
 
@@ -359,7 +424,7 @@ Use the single-file build on your laptop, then the iPad when one is available, a
 
 **The four hints**
 - [ ] On each starter level, read hints 1 and 2. Does hint 1 get you started on the materials without giving away the shape? Does hint 2 give the key idea without the layout? Are the facts right, such as 39 kN on Soft ground and $1,500 for the pier?
-- [ ] Hint 3's part of the solution helps without being the whole answer. On First crossing that's the left half; on Soft ground, the road and top chord; on River crossing, the left truss and the pier. Is each the right amount?
+- [ ] Hint 3's first third of the span helps without being the whole answer. On First crossing and Soft ground that's the first triangles. On River crossing it's the road to x 6 and the first triangles, without the pier. Is that enough on River crossing, or should it override the third to reach the pier?
 - [ ] "Hint (2 left)", the "Next: …" title and "No more hints" make it clear where you are.
 
 **The confirmation and the visit rule**
@@ -370,18 +435,19 @@ Use the single-file build on your laptop, then the iPad when one is available, a
 **The guide**
 - [ ] The guide is easy to see against the sky and the terrain, wood and road included, without hiding your own members.
 - [ ] As you trace, the members you've built cover the guide, so what's still visible is what's left to build.
-- [ ] On River crossing, the see-through pier makes it obvious that the solution buys the pier.
+- [ ] On River crossing, the see-through pier in the full guide makes it obvious that the solution buys the pier.
 - [ ] Snapping to the guide's joints helps when tracing, but doesn't pull your joints there when you want them somewhere else.
 
 **Load into editor**
 - [ ] Load into editor feels safe: one Undo gets your design back, and the message says so.
 - [ ] After loading, the cost display and the pier (on River crossing) match the solution.
 
-**Assisted and stars**
-- [ ] The Assisted line on the result panel and the badge in level select are clear, and they don't feel like a punishment.
-- [ ] Clearing the badge with a pass of your own at ★★ or better feels fair, and a ★ pass not clearing it makes sense.
+**Stars with and without help**
+- [ ] Semi-solid stars are easy to tell from solid and empty ones, on the result panel and on the level-select tiles, including on the iPad's screen. The small "assisted" marker is visible but not loud.
+- [ ] The Assisted line on the result panel explains why the stars are outlined, and doesn't feel like a punishment.
+- [ ] After an assisted ★★★ and then your own ★★, the tile shows two solid stars and one semi-solid, and that reads as "one more to earn yourself".
 - [ ] "Hints used: N of 4" reads as information, not as a penalty.
-- [ ] After updating from M6, your existing stars and saved designs are all still there, with no badges.
+- [ ] After updating from M6, your existing stars are all solid and your saved designs are all still there.
 
 **Around a test**
 - [ ] Hints and the guide disappear during a test and the replay, and come back as you left them when you're back in Build.
@@ -391,6 +457,7 @@ Use the single-file build on your laptop, then the iPad when one is available, a
 
 ## Later (not in M8)
 - The `NoHints` challenge objective, and showing objectives on the result panel (post-MVP challenges, §11).
+- A "joints only" hint step, before the partial solution (REQUIREMENTS §16 backlog, decision 13).
 - Several reference designs per level.
 - Snapping to the guide when dragging joints with the Select tool.
 - Resetting a level's revealed hints.
