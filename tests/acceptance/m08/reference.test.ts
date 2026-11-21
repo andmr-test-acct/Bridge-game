@@ -1,5 +1,5 @@
-// M8 acceptance: the reference follows the level's rules (AC-M8-12), and a solution is offered only when there is one
-// (AC-M8-09).
+// M8 acceptance: the reference follows the level's rules (AC-M8-12), and the solution comes only from the level's
+// reference (AC-M8-09).
 //
 // Contract (docs/acceptance/M08-hints-solution.md, Conventions):
 //   src/core/level-schema.ts validateLevel(raw), on top of M6's structure check ("reference: <message>"), rejects a
@@ -15,7 +15,8 @@
 //   src/learning/solution.ts (DOM-free):
 //     referenceOf(level: LevelSpec): Design | null      the parsed reference design, or null without one
 //     solutionCost(level: LevelSpec): number | null     its cost in whole dollars, including the piers it buys
-//     isAssisted(design: Design): boolean               design.origin === 'solution'
+//     partialOf(level: LevelSpec): Design | null        the reference cut down to the hints.partial members, with only
+//                                                       their joints and the piers they attach to; null without hints
 //   src/core/editor.ts Editor.loadSolution(design: Design): EditResult (see origin.test.ts).
 // Fixture levels/m8-reference.json: a 12 m gap, road and wood only, pier slot P1 at (6, 0); its reference is a road
 // deck A1–J1–J2–P1–J3–J4–A2 that buys P1, with members ordered so that members[3] (J2–P1) is the first on the pier.
@@ -26,7 +27,7 @@ import { designCost, parseDesign, positionsOf, type Design } from '../../../src/
 import { Editor, type EditResult } from '../../../src/core/editor';
 import { anchorsWithPiers, pierCost, type LevelSpec } from '../../../src/core/level';
 import { loadLevel, validateLevel } from '../../../src/core/level-schema';
-import { isAssisted, referenceOf, solutionCost } from '../../../src/learning/solution';
+import { partialOf, referenceOf, solutionCost } from '../../../src/learning/solution';
 import { BUNDLED_LEVEL_JSON, LEVELS } from '../../../src/levels';
 import { REPO_ROOT } from '../../support/repo';
 
@@ -141,19 +142,45 @@ describe('AC-M8-12: the reference follows the level’s rules', () => {
   });
 });
 
-describe('AC-M8-09: a solution is offered only when there is one', () => {
+describe('AC-M8-09: the solution comes only from the level’s reference', () => {
   it('AC-M8-09: referenceOf returns the parsed reference, or null when the level has none', () => {
     const first = LEVELS[0];
     const raw = BUNDLED_LEVEL_JSON[0] as LevelJson;
     const parsed = parseDesign(JSON.stringify(raw.reference), { anchorIds: [...first.anchors, ...(first.pierSlots ?? [])].map((a) => a.id) });
     expect(referenceOf(first)).toEqual(parsed);
-    const river = LEVELS[2];
-    expect(referenceOf(river)?.piers, 'River crossing’s reference buys its pier').toEqual(['P1']);
+    expect(referenceOf(LEVELS[2])?.piers, 'River crossing’s reference buys its pier').toEqual(['P1']);
 
-    const none = loadLevel({ ...fixture('m6-valid.json') });
+    const none = loadLevel(fixture('m6-valid.json'));
     expect((none as LevelSpec).reference, 'fixture check: m6-valid has no reference').toBeUndefined();
     expect(referenceOf(none)).toBeNull();
+    expect(partialOf(none)).toBeNull();
     expect(solutionCost(none)).toBeNull();
+  });
+
+  it('AC-M8-09: partialOf is the reference cut down to the partial members, their joints and the piers they attach to', () => {
+    for (const level of LEVELS.slice(0, 3)) {
+      const ref = referenceOf(level)!;
+      const ids = (level as LevelSpec & { hints?: { partial: string[] } }).hints?.partial;
+      expect(ids, `${level.id} has hints (AC-M8-11)`).toBeDefined();
+      const part = partialOf(level) as Design | null;
+      expect(part, level.id).not.toBeNull();
+      expect(part!.members, `${level.id}: exactly the partial members, as in the reference`).toEqual(ref.members.filter((m) => ids!.includes(m.id)));
+      const ends = new Set(part!.members.flatMap((m) => [m.a, m.b]));
+      expect(part!.joints, `${level.id}: only their joints`).toEqual(ref.joints.filter((j) => ends.has(j.id)));
+      const slots = (level.pierSlots ?? []).map((p) => p.id).filter((id) => ends.has(id));
+      expect(part!.piers ?? [], `${level.id}: the piers they attach to`).toEqual(slots);
+    }
+    // River crossing's hint 3 is its left truss; M4 and M12 attach to the pier, so the pier is part of it.
+    expect(partialOf(LEVELS[2])!.piers).toEqual(['P1']);
+    expect(partialOf(LEVELS[0])!.piers ?? []).toEqual([]);
+  });
+
+  it('AC-M8-09: partialOf is null for a level without hints, even with a reference', () => {
+    const { hints: _h, ...bare } = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/levels/m8-help.json'), 'utf8')) as Record<string, unknown>;
+    void _h;
+    const level = loadLevel(bare);
+    expect(referenceOf(level)).not.toBeNull();
+    expect(partialOf(level)).toBeNull();
   });
 
   it('AC-M8-09: solutionCost is the reference’s cost, including the piers it buys', () => {
@@ -166,14 +193,5 @@ describe('AC-M8-09: a solution is offered only when there is one', () => {
     expect(solutionCost(river)! - designCost(referenceOf(river)!, anchorsWithPiers(river, ['P1'])), 'the pier is included').toBe(river.pierSlots![0].cost);
     const withPier = loadLevel(base());
     expect(solutionCost(withPier)).toBe(designCost(referenceOf(withPier)!, anchorsWithPiers(withPier, ['P1'])) + 1500);
-  });
-
-  it('AC-M8-09: isAssisted is true exactly for a design whose origin is "solution"', () => {
-    const ref = referenceOf(LEVELS[0])!;
-    expect(isAssisted(ref)).toBe(false);
-    expect(isAssisted({ ...ref, origin: 'solution' } as Design)).toBe(true);
-    const e = new Editor(LEVELS[0]) as EditorM8;
-    e.loadSolution(ref);
-    expect(isAssisted(e.design)).toBe(true);
   });
 });

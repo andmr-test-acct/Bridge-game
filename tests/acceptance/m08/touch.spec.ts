@@ -1,17 +1,18 @@
-// M8 acceptance: help works by touch (AC-M8-20), in iPad emulation (touch, DPR 2) in both orientations.
+// M8 acceptance: hints work by touch (AC-M8-20), in iPad emulation (touch, DPR 2) in both orientations.
 //
-// Contract: see hints.spec.ts, solution.spec.ts and assisted.spec.ts. Every M8 control meets the M12 touch rules
-// (at least 44 × 44 px, inside the viewport). "hint-panel" and "solution-panel" don't overlap the toolbar (.toolbar),
-// the HUD (.hud), the Force Analysis bar ("analysis-bar") or the free body diagram panel ("fbd-panel"); either one
-// scrolls (overflow-y auto or scroll) when it is taller than the space it has. Taps on the canvas go through the guide
-// to the builder, and two-finger pan and pinch move the guide with the scene. A tap outside "solution-confirm"
-// cancels it. In portrait, with three hints revealed and the panel expanded, the toolbar, "level-note" and
-// "hint-panel" together leave at least half the canvas's height clear below them.
+// Contract: see hints.spec.ts, confirm.spec.ts, load.spec.ts and assisted.spec.ts. Every M8 control ("hint-button",
+// "hint-toggle", "hint-guide-partial", "hint-guide-full", "solution-load", "hint-confirm-ok", "hint-confirm-cancel")
+// and the result panel's buttons with the M8 lines showing meet the M12 touch rules (at least 44 × 44 px, inside the
+// viewport). "hint-panel" doesn't overlap the toolbar (.toolbar), the HUD (.hud), the Force Analysis bar
+// ("analysis-bar") or the free body diagram panel ("fbd-panel"), and scrolls (overflow-y auto or scroll) when it is
+// taller than its box. In portrait, with all four hints revealed and the panel expanded, the toolbar, "level-note" and
+// "hint-panel" leave at least half the canvas's height clear below them. Taps on the canvas go through the guide;
+// two-finger pan and pinch move the guide with the scene. A tap outside "hint-confirm" cancels it.
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { byTestId, design, toScreen, useTestBuild } from '../../support/game';
 import type { Vec2 } from '../../support/hook';
-import { drawnOverlay, solution } from '../../support/hook-m08';
-import { nextFrame, referencePositions, showSolution, starter, toScreenAll } from '../../support/help';
+import { drawnOverlay, hints } from '../../support/hook-m08';
+import { nextFrame, referencePositions, revealTo, showGuide, starter, toScreenAll } from '../../support/help';
 import { useDesign } from '../../support/loop';
 import { expectTouchable, Fingers, IPAD, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
 
@@ -23,6 +24,7 @@ const ORIENTATIONS = [
 ] as const;
 type Box = { x: number; y: number; width: number; height: number };
 const overlap = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+const HINT_CONTROLS = ['hint-button', 'hint-toggle', 'hint-guide-partial', 'hint-guide-full', 'solution-load'].map((id) => `[data-testid="${id}"]`).join(', ');
 
 /** Open level 1 by touch alone, in the given viewport. */
 async function openLevel1(page: Page, size: { width: number; height: number }) {
@@ -34,47 +36,37 @@ async function openLevel1(page: Page, size: { width: number; height: number }) {
   await expect(byTestId(page, 'hint-button')).toBeVisible();
 }
 
-async function tapHints(page: Page, n: number) {
-  for (let i = 0; i < n; i++) await byTestId(page, 'hint-button').tap();
-}
-
-/** Neither help panel overlaps any of these; each scrolls if it is taller than its box. */
-async function expectPanelsClear(page: Page, others: Locator[], where: string) {
-  for (const id of ['hint-panel', 'solution-panel']) {
-    const panel = byTestId(page, id);
-    if (!(await panel.isVisible())) continue;
-    const p = (await panel.boundingBox())!;
-    for (const o of others) {
-      if (!(await o.isVisible())) continue;
-      const name = (await o.getAttribute('data-testid')) ?? (await o.getAttribute('class'));
-      expect(overlap(p, (await o.boundingBox())!), `${where}: ${id} overlaps ${name}`).toBe(false);
-    }
-    const overflow = await panel.evaluate((el) => ({ tall: el.scrollHeight > el.clientHeight + 1, y: getComputedStyle(el).overflowY }));
-    if (overflow.tall) expect(['auto', 'scroll'], `${where}: ${id} scrolls`).toContain(overflow.y);
+/** The hint panel overlaps none of these, and scrolls if it is taller than its box. */
+async function expectPanelClear(page: Page, others: Locator[], where: string) {
+  const panel = byTestId(page, 'hint-panel');
+  await expect(panel, where).toBeVisible();
+  const p = (await panel.boundingBox())!;
+  for (const o of others) {
+    if (!(await o.isVisible())) continue;
+    const name = (await o.getAttribute('data-testid')) ?? (await o.getAttribute('class'));
+    expect(overlap(p, (await o.boundingBox())!), `${where}: the hint panel overlaps ${name}`).toBe(false);
   }
+  const overflow = await panel.evaluate((el) => ({ tall: el.scrollHeight > el.clientHeight + 1, y: getComputedStyle(el).overflowY }));
+  if (overflow.tall) expect(['auto', 'scroll'], `${where}: the hint panel scrolls`).toContain(overflow.y);
 }
 
 for (const [name, size] of ORIENTATIONS) {
-  test(`AC-M8-20: iPad ${name}: every help control is at least 44 × 44 px and not cut off; the panels overlap nothing`, async ({ page }) => {
+  test(`AC-M8-20: iPad ${name}: every hint control and both confirmation buttons are at least 44 × 44 px and not cut off; the panel overlaps nothing`, async ({ page }) => {
     await openLevel1(page, size);
-    await expectTouchable(page, page.locator('[data-testid="hint-button"], [data-testid="solution-button"]'));
-    await tapHints(page, 3);
-    await expect(byTestId(page, 'hint-toggle')).toBeVisible();
-    await expectTouchable(page, byTestId(page, 'hint-toggle'));
-
-    await byTestId(page, 'solution-button').tap();
-    await expect(byTestId(page, 'solution-confirm')).toBeVisible();
-    for (const id of ['solution-confirm-ok', 'solution-confirm-cancel']) await expect(byTestId(page, id)).toBeVisible();
-    await expectTouchable(page, page.locator('[data-testid="solution-confirm"] button'));
-    await byTestId(page, 'solution-confirm-ok').tap();
-    await expect(byTestId(page, 'solution-panel')).toBeVisible();
-    const controls = page.locator('[data-testid="solution-panel"] :is(button, select, input)');
-    expect(await controls.count(), 'the solution panel has its controls').toBeGreaterThanOrEqual(3);
-    await expectTouchable(page, controls);
+    await expectTouchable(page, byTestId(page, 'hint-button'));
+    await revealTo(page, 2, 'tap');
+    await byTestId(page, 'hint-button').tap();
+    await expect(byTestId(page, 'hint-confirm')).toBeVisible();
+    for (const id of ['hint-confirm-ok', 'hint-confirm-cancel']) await expect(byTestId(page, id)).toBeVisible();
+    await expectTouchable(page, page.locator('[data-testid="hint-confirm"] button'));
+    await byTestId(page, 'hint-confirm-ok').tap();
+    await revealTo(page, 4, 'tap');
+    for (const id of ['hint-toggle', 'hint-guide-partial', 'hint-guide-full', 'solution-load']) await expect(byTestId(page, id), id).toBeVisible();
+    await expectTouchable(page, page.locator(HINT_CONTROLS));
 
     const toolbar = page.locator('.toolbar');
     const hud = page.locator('.hud');
-    await expectPanelsClear(page, [toolbar, hud], 'Build');
+    await expectPanelClear(page, [toolbar, hud], 'Build');
 
     // With Force Analysis open, and a joint's free body diagram showing.
     await useDesign(page, starter(1).reference);
@@ -83,15 +75,14 @@ for (const [name, size] of ORIENTATIONS) {
     const fingers = await Fingers.on(page);
     await fingers.tap(await toScreen(page, { x: 4, y: 0 }));
     await expect(byTestId(page, 'fbd-panel')).toBeVisible();
-    await expectPanelsClear(page, [toolbar, hud, byTestId(page, 'analysis-bar'), byTestId(page, 'fbd-panel')], 'Force Analysis');
-    await expectTouchable(page, page.locator('[data-testid="hint-button"], [data-testid="solution-button"], [data-testid="hint-toggle"]'));
-    await expectTouchable(page, controls);
+    await expectPanelClear(page, [toolbar, hud, byTestId(page, 'analysis-bar'), byTestId(page, 'fbd-panel')], 'Force Analysis');
+    await expectTouchable(page, page.locator(HINT_CONTROLS));
   });
 
   test(`AC-M8-20: iPad ${name}: the result panel’s buttons, Replay included, meet the touch rules with the M8 lines showing`, async ({ page }) => {
     await openLevel1(page, size);
-    await tapHints(page, 1);
-    await showSolution(page, 'tap');
+    await revealTo(page, 4, 'tap');
+    await showGuide(page, 'full', 'tap');
     await byTestId(page, 'solution-load').tap();
     await byTestId(page, 'test-start').tap();
     await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
@@ -101,6 +92,7 @@ for (const [name, size] of ORIENTATIONS) {
     await expectTouchable(page, page.locator('[data-testid="result-panel"] button'));
     for (const id of ['result-assisted', 'result-hints']) {
       const b = (await byTestId(page, id).boundingBox())!;
+      expect(b.x, `${id} is not cut off`).toBeGreaterThanOrEqual(0);
       expect(b.x + b.width, `${id} is not cut off`).toBeLessThanOrEqual(size.width + 0.5);
       expect(b.y + b.height, `${id} is not cut off`).toBeLessThanOrEqual(size.height + 0.5);
     }
@@ -110,8 +102,9 @@ for (const [name, size] of ORIENTATIONS) {
 test('AC-M8-20: taps go through the guide to the builder; two-finger pan and pinch move the guide with the scene', async ({ page }) => {
   await openLevel1(page, IPAD_LANDSCAPE);
   await page.evaluate(() => window.__bridgeTest!.setCamera({ center: { x: 4, y: 0 }, zoom: 50 }));
+  await revealTo(page, 3, 'tap');
+  await byTestId(page, 'tool-build').tap();
   await byTestId(page, 'material-wood').tap();
-  await showSolution(page, 'tap');
   const fingers = await Fingers.on(page);
 
   // Tap, tap: a member through the guide (A1 to the guide's T1).
@@ -119,8 +112,7 @@ test('AC-M8-20: taps go through the guide to the builder; two-finger pan and pin
   await fingers.tap(await toScreen(page, { x: 1, y: 1.5 }));
   expect((await design(page)).members, 'the taps reached the builder').toHaveLength(1);
 
-  const first = starter(1);
-  const pos = referencePositions(first);
+  const pos = referencePositions(starter(1));
   const expectGuideOnScene = async (what: string) => {
     await nextFrame(page);
     const o = (await drawnOverlay(page))!;
@@ -161,26 +153,25 @@ test('AC-M8-20: taps go through the guide to the builder; two-finger pan and pin
 
 test('AC-M8-20: tapping outside the confirmation cancels it', async ({ page }) => {
   await openLevel1(page, IPAD_PORTRAIT);
+  await revealTo(page, 2, 'tap');
   const before = await design(page);
-  await byTestId(page, 'solution-button').tap();
-  const dialog = byTestId(page, 'solution-confirm');
+  await byTestId(page, 'hint-button').tap();
+  const dialog = byTestId(page, 'hint-confirm');
   await expect(dialog).toBeVisible();
   const box = (await dialog.boundingBox())!;
   const vp = page.viewportSize()!;
   // A point outside the dialog: below it if there's room, else above it.
   const outside = box.y + box.height + 30 < vp.height ? { x: vp.width / 2, y: vp.height - 10 } : { x: vp.width / 2, y: Math.max(5, box.y - 20) };
-  const fingers = await Fingers.on(page);
-  await fingers.tap(outside);
+  await (await Fingers.on(page)).tap(outside);
   await expect(dialog).toBeHidden();
-  expect(await solution(page)).toMatchObject({ confirmOpen: false, panelOpen: false, overlayOn: false });
-  await expect(byTestId(page, 'solution-panel')).toBeHidden();
+  expect(await hints(page)).toMatchObject({ revealed: 2, confirmOpen: false, visitAssisted: false, guide: 'off' });
   expect(await design(page), 'the tap edited nothing').toEqual(before);
 });
 
-test('AC-M8-20: iPad portrait: with all three hints showing, the toolbar, level note and hint panel leave at least half the canvas clear', async ({ page }) => {
+test('AC-M8-20: iPad portrait: with all four hints showing, the toolbar, level note and hint panel leave at least half the canvas clear', async ({ page }) => {
   await openLevel1(page, IPAD_PORTRAIT);
-  await tapHints(page, 3);
-  await expect(byTestId(page, 'hint-panel').locator('[data-testid="hint-item"]')).toHaveCount(3);
+  await revealTo(page, 4, 'tap');
+  await expect(byTestId(page, 'hint-panel').locator('[data-testid="hint-item"]')).toHaveCount(4);
   await expect(byTestId(page, 'hint-toggle')).toHaveText('Hide hints');
   const canvas = (await byTestId(page, 'scene-canvas').boundingBox())!;
   let bottom = canvas.y;

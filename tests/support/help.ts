@@ -1,13 +1,15 @@
-// Helpers for M8 browser tests (hints and Show Solution): the starter levels' hints and references, the solution's
-// cost worked out independently of the UI, seeding saved progress, localStorage snapshots, and driving the hint and
-// solution controls. Imports only modules that exist before M8, so it type-checks while M8 is planned.
+// Helpers for M8 browser tests (four tiers of hints, the guide, Load into editor): the starter levels' hints and
+// references, the solution's cost worked out independently of the UI, exact texts from the criteria, seeding saved
+// progress, localStorage snapshots, and driving the Hint button, the confirmation and the guide buttons.
+// Imports only modules that exist before M8, so it type-checks while M8 is planned.
 import fs from 'node:fs';
 import path from 'node:path';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { designCost, type Design } from '../../src/core/design';
 import { anchorsWithPiers, pierCost, type LevelSpec } from '../../src/core/level';
 import { byTestId, loadFixture } from './game';
 import type { Vec2 } from './hook';
+import { hints } from './hook-m08';
 import { openApp } from './loop';
 import { REPO_ROOT } from './repo';
 
@@ -22,25 +24,29 @@ export interface DesignJson {
   origin?: string;
 }
 
+export interface HintsJson {
+  text: [string, string];
+  partial: string[];
+}
+
+export type LevelJson = LevelSpec & { hints?: HintsJson; reference: DesignJson };
+
 /** A starter level's raw JSON (src/levels/l0n.json), read at test time so it includes M8's hints. */
-export function starter(n: 1 | 2 | 3): LevelSpec & { hints?: string[]; reference: DesignJson } {
+export function starter(n: 1 | 2 | 3): LevelJson {
   return JSON.parse(fs.readFileSync(path.join(REPO_ROOT, `src/levels/l0${n}.json`), 'utf8'));
 }
 
-/** The hints of a starter level, as written in its JSON ([] until M8 adds them). */
-export const starterHints = (n: 1 | 2 | 3): string[] => starter(n).hints ?? [];
-
-/** The M8 custom level (First crossing's gap and reference, with three hints of its own). */
-export const helpLevel = () => loadFixture<LevelSpec & { hints: string[]; reference: DesignJson }>('levels/m8-help.json');
+/** The M8 custom level: First crossing's gap and reference, with hints of its own (partial: the left half). */
+export const helpLevel = () => loadFixture<LevelJson & { hints: HintsJson }>('levels/m8-help.json');
 
 /** The cost of a level's reference design, including the piers it buys, worked out with the M3/M6 cost rules. */
-export function referenceCost(level: LevelSpec & { reference: DesignJson }): number {
+export function referenceCost(level: LevelJson): number {
   const ref = level.reference as unknown as Design;
   return designCost(ref, anchorsWithPiers(level, ref.piers)) + pierCost(level, ref.piers);
 }
 
-/** World position of every joint of a design and every anchor and pier slot top of its level. */
-export function referencePositions(level: LevelSpec & { reference: DesignJson }): Map<string, Vec2> {
+/** World position of every joint of the reference and every anchor and pier slot top of its level. */
+export function referencePositions(level: LevelJson): Map<string, Vec2> {
   const pos = new Map<string, Vec2>();
   for (const a of level.anchors) pos.set(a.id, { x: a.x, y: a.y });
   for (const p of level.pierSlots ?? []) pos.set(p.id, { x: p.x, y: p.y });
@@ -48,16 +54,32 @@ export function referencePositions(level: LevelSpec & { reference: DesignJson })
   return pos;
 }
 
+/** What the guide of a kind shows: its members, the reference joints they use, and the pier slots they attach to. */
+export function guideOf(level: LevelJson, kind: 'partial' | 'full') {
+  const ids = kind === 'full' ? level.reference.members.map((m) => m.id) : level.hints!.partial;
+  const members = level.reference.members.filter((m) => ids.includes(m.id));
+  const ends = new Set(members.flatMap((m) => [m.a, m.b]));
+  return {
+    members,
+    joints: level.reference.joints.filter((j) => ends.has(j.id)),
+    piers: (level.pierSlots ?? []).map((p) => p.id).filter((id) => ends.has(id)),
+  };
+}
+
 export const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
 // ---- Exact texts from the criteria ----
 
-export const CONFIRM_TITLE = 'Show the solution?';
-export const CONFIRM_BODY =
-  "You'll see this level's solution as a see-through guide that you can trace over. Tracing it yourself still counts as your own bridge. If you load it into the editor and pass with it, the level is marked Assisted until you pass again with your own design.";
-export const LOADED_MESSAGE = 'Solution loaded. Undo brings your design back. Passing with it marks the level as Assisted.';
-export const assistedLine = (stars: number) =>
-  `Assisted: you passed with the loaded solution. Pass with your own design at ${'★'.repeat(stars)} or better to clear the badge.`;
+export const HINT_TITLES = ['Getting started', 'The core idea', 'Part of the solution', 'The full solution'] as const;
+export const confirmTitle = (kind: 'partial' | 'full') => (kind === 'partial' ? 'Show part of the solution?' : 'Show the full solution?');
+export const confirmBody = (kind: 'partial' | 'full') =>
+  `You'll see ${kind === 'partial' ? "part of this level's solution" : "this level's full solution"} as a see-through guide. From now until you leave this level, every pass counts as assisted, even if you build the bridge yourself.`;
+export const partialLine = (n: number, m: number) => `${n} of the solution's ${m} members, as a see-through guide.`;
+export const LOADED_MESSAGE = 'Solution loaded. Undo brings your design back. Passes with it count as assisted until it has no members left.';
+export const ASSIST_NOTE_VISIT = "You've seen the solution on this visit, so passes count as assisted. Leave the level and come back to build on your own.";
+export const ASSIST_NOTE_ORIGIN = 'Your design came from the solution, so passes count as assisted until it has no members left.';
+export const assistedLine = (why: 'visit' | 'origin') =>
+  `${why === 'visit' ? 'Assisted: you saw the solution on this visit.' : 'Assisted: your design came from the solution.'} Pass with your own design at ★★ or better to clear the badge.`;
 
 // ---- Storage ----
 
@@ -72,10 +94,7 @@ export const storage = (page: Page) =>
     return out;
   });
 
-/**
- * Open the app with saved progress already in place (the M6 storage format, version 1), then reload so the game
- * reads it. `unlockAll` gives levels 1 and 2 one star each, so all three starter levels are open.
- */
+/** Open the app with saved progress already in place (the M6 storage format, version 1), then reload. */
 export async function seedProgress(page: Page, url: string, levels: Record<string, unknown>): Promise<void> {
   await openApp(page, url);
   await page.evaluate((data) => localStorage.setItem('bridge-game.progress', JSON.stringify({ version: 1, levels: data })), levels);
@@ -83,32 +102,51 @@ export async function seedProgress(page: Page, url: string, levels: Record<strin
   await expect(byTestId(page, 'main-menu')).toBeVisible();
 }
 
+/** Levels 1 and 2 with one star each, so all three starter levels are open. */
 export const unlockAll = (page: Page, url: string) =>
   seedProgress(page, url, {
     'first-crossing': { stars: 1, best: null, last: null },
     'soft-ground': { stars: 1, best: null, last: null },
   });
 
-// ---- Hints and the solution ----
+// ---- Hints, the confirmation and the guide ----
 
-/** Press Hint n times. */
-export async function revealHints(page: Page, n: number): Promise<void> {
-  for (let i = 0; i < n; i++) await byTestId(page, 'hint-button').click();
+type How = 'click' | 'tap';
+const press = (l: Locator, how: How) => (how === 'tap' ? l.tap() : l.click());
+
+/** The revealed hint with this index (1 to 4) in the hint panel. */
+export const hintItem = (page: Page, index: number) => byTestId(page, 'hint-panel').locator(`[data-testid="hint-item"][data-index="${index}"]`);
+
+/** Accept the confirmation if it is open. */
+async function acceptIfAsked(page: Page, how: How) {
+  if (await byTestId(page, 'hint-confirm').isVisible()) {
+    await press(byTestId(page, 'hint-confirm-ok'), how);
+    await expect(byTestId(page, 'hint-confirm')).toBeHidden();
+  }
 }
 
-/** Press Show solution, confirm if asked, and wait for the solution panel. */
-export async function showSolution(page: Page, how: 'click' | 'tap' = 'click'): Promise<void> {
-  const press = (id: string) => (how === 'tap' ? byTestId(page, id).tap() : byTestId(page, id).click());
-  await press('solution-button');
-  if (await byTestId(page, 'solution-confirm').isVisible()) await press('solution-confirm-ok');
-  await expect(byTestId(page, 'solution-panel')).toBeVisible();
+/** Press Hint until n hints are revealed, accepting the confirmation whenever it asks. */
+export async function revealTo(page: Page, n: number, how: How = 'click'): Promise<void> {
+  for (let i = 0; i < 6 && (await hints(page)).revealed < n; i++) {
+    await press(byTestId(page, 'hint-button'), how);
+    await acceptIfAsked(page, how);
+  }
+  expect((await hints(page)).revealed, `${n} hints revealed`).toBe(n);
 }
 
-/** Show the solution (confirming if asked) and press Load into editor. */
-export async function loadSolution(page: Page, how: 'click' | 'tap' = 'click'): Promise<void> {
-  if (!(await byTestId(page, 'solution-panel').isVisible())) await showSolution(page, how);
-  if (how === 'tap') await byTestId(page, 'solution-load').tap();
-  else await byTestId(page, 'solution-load').click();
+/** Turn a guide on with its Show guide button (accepting the confirmation if asked); nothing if it's already on. */
+export async function showGuide(page: Page, kind: 'partial' | 'full', how: How = 'click'): Promise<void> {
+  if ((await hints(page)).guide === kind) return;
+  await press(byTestId(page, `hint-guide-${kind}`), how);
+  await acceptIfAsked(page, how);
+  expect((await hints(page)).guide).toBe(kind);
+}
+
+/** Reveal all four hints, make sure the full guide is on, and press Load into editor. */
+export async function loadSolution(page: Page, how: How = 'click'): Promise<void> {
+  await revealTo(page, 4, how);
+  await showGuide(page, 'full', how);
+  await press(byTestId(page, 'solution-load'), how);
 }
 
 /** Wait for two animation frames, so the scene has been drawn with the latest state. */

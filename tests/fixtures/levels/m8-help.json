@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "m8-help",
   "name": "M8 help level (First crossing with hints)",
-  "description": "A custom level for M8 tests: the First crossing gap, with three hints and a reference design.",
+  "description": "A custom level for M8 tests: the First crossing gap, with four tiers of hints and a reference design.",
   "gridSpacing": 1,
   "terrain": {
     "banks": [
@@ -110,11 +110,21 @@
     "two": 2100,
     "three": 1900
   },
-  "hints": [
-    "Triangles keep their shape; squares don't.",
-    "Hint two: lay the road in 2 m pieces, then add triangles above it.",
-    "Hint three: top joints 1.5 m up, halfway between the road joints (use the guide's \"rings\")."
-  ],
+  "hints": {
+    "text": [
+      "Road is the only thing wheels drive on; don't go past 2 m.",
+      "Triangles keep their shape; squares fold flat (\"rings\" mark joints)."
+    ],
+    "partial": [
+      "M1",
+      "M2",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M13"
+    ]
+  },
   "reference": {
     "schemaVersion": 1,
     "joints": [

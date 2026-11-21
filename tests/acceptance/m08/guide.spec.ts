@@ -1,24 +1,27 @@
-// M8 acceptance: how the guide is drawn (AC-M8-13) and tracing snaps to it (AC-M8-14).
+// M8 acceptance: the guide leaves your design alone (AC-M8-05), how it is drawn (AC-M8-13) and tracing snaps to it
+// (AC-M8-14).
 //
 // Contract (docs/acceptance/M08-hints-solution.md, Conventions):
 //   src/render/solution-overlay.ts overlayShapes(game, camera): DrawnOverlay | null, in screen pixels; drawDesign draws
 //   it after the terrain, build area and pier slots and before your members, joints, anchors, preview and snap
-//   highlights (decision 4); the hook's getDrawnOverlay() reports it (null whenever it isn't drawn: guide off or panel
-//   closed, Force Analysis open, Test mode, the result panel, the replay).
-//   Each reference member once: from/to at its ends' screen positions, its material's colour (MATERIALS[m].colour),
-//   alpha 0.4, width 8 px for road and 5 px otherwise. Each reference joint as a hollow ring (`joints`). A pier the
-//   reference buys and you haven't is drawn see-through at its slot (`piers`).
-//   Snapping (decision 5): while the guide is drawn its joints are snap points for placing members, like grid points,
-//   within the AC-M12-03 joint radius (12 px mouse, 28 px touch). Ending on one makes a new joint exactly there
-//   (getEditor().snapTarget is null: it's a new joint); your own joints and anchors win when both are in range; span
-//   snapping (AC-M12-04) still works.
-// Hook: getSolution(), getDrawnOverlay(), getDesign().origin (tests/support/hook-m08.ts).
+//   highlights (decision 4); the hook's getDrawnOverlay() reports it (null whenever it isn't drawn: guide off, Force
+//   Analysis open, Test mode, the result panel, the replay).
+//   `kind` is 'partial' or 'full'. The partial guide draws exactly the level's hints.partial members, the full guide
+//   every reference member: from/to at their ends' screen positions, the material's colour (MATERIALS[m].colour),
+//   alpha 0.4, width 8 px for road and 5 px otherwise. `joints`: the joints of the members shown. `piers`: piers the
+//   members shown attach to that you haven't bought.
+//   Snapping (decision 5): while the guide is drawn, the joints it shows are snap points for placing members within
+//   the AC-M12-03 joint radius (12 px mouse, 28 px touch). Ending on one makes a new joint exactly there
+//   (getEditor().snapTarget is null); your own joints and anchors win when both are in range; span snapping
+//   (AC-M12-04) still works.
+// First crossing's partial guide (AC-M8-11): road M1, M2, diagonals M5–M8 and top chord M13, so joints J1, J2, T1, T2.
+// Hook: getHints(), getDrawnOverlay() (tests/support/hook-m08.ts).
 import { expect, test, type Page } from '@playwright/test';
 import { MATERIALS, type MaterialId } from '../../../src/core/materials';
-import { byTestId, clickAt, design, editor, jointAt, level, moveTo, placeMember, toScreen, useTestBuild } from '../../support/game';
+import { byTestId, clickAt, cost, design, editor, jointAt, level, moveTo, placeMember, toScreen, useTestBuild } from '../../support/game';
 import type { Vec2 } from '../../support/hook';
-import { drawnOverlay, solution, type DrawnOverlay } from '../../support/hook-m08';
-import { hexToRgb, nextFrame, pixelAt, referencePositions, showSolution, starter, toScreenAll, unlockAll, type DesignJson } from '../../support/help';
+import { designM8, drawnOverlay, hints, type DrawnOverlay } from '../../support/hook-m08';
+import { guideOf, hexToRgb, nextFrame, pixelAt, referencePositions, revealTo, showGuide, starter, toScreenAll, unlockAll, type LevelJson } from '../../support/help';
 import { openApp, runTest, startLevel, useDesign } from '../../support/loop';
 import { openReplay } from '../../support/replay';
 import { Fingers, IPAD } from '../../support/touch';
@@ -27,16 +30,26 @@ const build = useTestBuild();
 const CAMERA = { center: { x: 4, y: 0 }, zoom: 50 };
 const setCamera = (page: Page, c: { center?: Vec2; zoom?: number }) => page.evaluate((v) => window.__bridgeTest!.setCamera(v), c);
 const near = (p: Vec2, q: Vec2, tol = 0.5) => Math.abs(p.x - q.x) <= tol && Math.abs(p.y - q.y) <= tol;
+const sorted = (xs: string[]) => [...xs].sort();
 
-/** The guide as drawn matches the level's reference under the current camera, member by member and joint by joint. */
-async function expectGuideMatches(page: Page, o: DrawnOverlay | null, lvl: ReturnType<typeof starter>, what: string) {
+/** First crossing at 50 px per metre, with hints revealed up to hint n (accepting the confirmation). */
+async function firstCrossing(page: Page, n: number) {
+  await openApp(page, build.url());
+  await startLevel(page, 1);
+  await setCamera(page, CAMERA);
+  if (n) await revealTo(page, n);
+}
+
+/** The guide as drawn matches the level's guide of that kind under the current camera. */
+async function expectGuideMatches(page: Page, o: DrawnOverlay | null, lvl: LevelJson, kind: 'partial' | 'full', what: string) {
   expect(o, `${what}: the guide is drawn`).not.toBeNull();
-  const ref: DesignJson = lvl.reference;
+  expect(o!.kind, what).toBe(kind);
+  const g = guideOf(lvl, kind);
   const pos = referencePositions(lvl);
   const ids = [...pos.keys()];
   const screenOf = new Map((await toScreenAll(page, ids.map((id) => pos.get(id)!))).map((s, i) => [ids[i], s]));
-  expect(o!.members.map((m) => m.id).sort(), `${what}: every reference member, once`).toEqual(ref.members.map((m) => m.id).sort());
-  for (const m of ref.members) {
+  expect(sorted(o!.members.map((m) => m.id)), `${what}: exactly the ${kind} guide's members, once each`).toEqual(sorted(g.members.map((m) => m.id)));
+  for (const m of g.members) {
     const drawn = o!.members.find((d) => d.id === m.id)!;
     const a = screenOf.get(m.a)!;
     const b = screenOf.get(m.b)!;
@@ -47,57 +60,116 @@ async function expectGuideMatches(page: Page, o: DrawnOverlay | null, lvl: Retur
     expect(drawn.alpha, m.id).toBeCloseTo(0.4, 9);
     expect(drawn.width, m.id).toBe(m.material === 'road' ? 8 : 5);
   }
-  expect(o!.joints.map((j) => j.id).sort(), `${what}: every reference joint`).toEqual(ref.joints.map((j) => j.id).sort());
+  expect(sorted(o!.joints.map((j) => j.id)), `${what}: the joints of the members shown`).toEqual(sorted(g.joints.map((j) => j.id)));
   for (const j of o!.joints) expect(near(j.at, screenOf.get(j.id)!), `${what}: joint ${j.id}`).toBe(true);
 }
 
-// ---- AC-M8-13 ----
+// ---- AC-M8-05 ----
 
-test('AC-M8-13: every reference member is drawn once between its ends, in its material’s colour at alpha 0.4 and its Build width; the guide follows the camera', async ({ page }) => {
+test('AC-M8-05: showing and hiding either guide leaves the design, cost, HUD and undo history alone', async ({ page }) => {
   await openApp(page, build.url());
   await startLevel(page, 1);
-  await setCamera(page, CAMERA);
-  await showSolution(page);
-  await nextFrame(page);
+  const part = { schemaVersion: 1, joints: [{ id: 'K1', x: 2, y: 0 }], members: [{ id: 'R1', a: 'A1', b: 'K1', material: 'road' }] };
+  await useDesign(page, part);
+  await useDesign(page, { ...part, joints: [...part.joints, { id: 'K2', x: 1, y: -1 }], members: [...part.members, { id: 'R2', a: 'A3', b: 'K2', material: 'wood' }] });
+  await byTestId(page, 'undo').click(); // now both undo and redo are possible
+  const snapshot = async () => {
+    const e = await editor(page);
+    return {
+      design: await designM8(page),
+      cost: await cost(page),
+      canUndo: e.canUndo,
+      canRedo: e.canRedo,
+      hudCost: await byTestId(page, 'hud-cost').innerText(),
+      hudMembers: await byTestId(page, 'hud-members').innerText(),
+    };
+  };
+  const before = await snapshot();
+  expect(before, 'fixture check').toMatchObject({ canUndo: true, canRedo: true });
+
+  await revealTo(page, 3);
+  expect(await snapshot(), 'the partial guide on').toEqual(before);
+  for (const step of ['hint-guide-partial', 'hint-guide-full', 'hint-guide-partial', 'hint-guide-partial', 'hint-guide-full', 'hint-guide-full'] as const) {
+    if (step === 'hint-guide-full' && !(await byTestId(page, step).isVisible())) await revealTo(page, 4);
+    else await byTestId(page, step).click();
+    expect(await snapshot(), `after ${step}: ${(await hints(page)).guide}`).toEqual(before);
+  }
+});
+
+test('AC-M8-05: you keep building with the guide on; clicks go through it to what is yours, or to nothing', async ({ page }) => {
+  await firstCrossing(page, 0);
+  await useDesign(page, { schemaVersion: 1, joints: [{ id: 'K1', x: 2, y: 0 }], members: [{ id: 'R1', a: 'A1', b: 'K1', material: 'road' }] }); // under the guide's M1
+  await revealTo(page, 3);
+  expect((await hints(page)).guide, 'fixture check: the partial guide').toBe('partial');
+
+  await byTestId(page, 'tool-build').click();
+  await byTestId(page, 'material-wood').click();
+  await placeMember(page, { x: 0, y: -2 }, { x: 1, y: -1 });
+  expect((await designM8(page)).members).toHaveLength(2);
+
+  await byTestId(page, 'tool-select').click();
+  await clickAt(page, { x: 2, y: 1.5 }); // the middle of the guide's top chord M13
+  expect((await editor(page)).selection, 'a guide member is not selectable').toBeNull();
+  await clickAt(page, { x: 1, y: 1.5 }); // the guide's joint T1
+  expect((await editor(page)).selection, 'a guide joint is not selectable').toBeNull();
+  await clickAt(page, { x: 1, y: 0 }); // your R1, under the guide's M1
+  expect((await editor(page)).selection).toEqual({ kind: 'member', id: 'R1' });
+  expect((await hints(page)).guide).toBe('partial');
+});
+
+// ---- AC-M8-13 ----
+
+test('AC-M8-13: the partial guide draws exactly the partial members and their joints, the full guide every member; colours, alpha and widths; it follows the camera', async ({ page }) => {
+  await firstCrossing(page, 3);
   const first = starter(1);
-  const o = await drawnOverlay(page);
-  await expectGuideMatches(page, o, first, 'first view');
-  expect(o!.piers, 'First crossing buys no pier').toEqual([]);
+  await nextFrame(page);
+  let o = await drawnOverlay(page);
+  await expectGuideMatches(page, o, first, 'partial', 'the partial guide');
+  expect(o!.piers, 'First crossing has no pier').toEqual([]);
+  expect(o!.members.length, 'fixture check: part of the solution').toBeLessThan(first.reference.members.length);
+
+  await revealTo(page, 4);
+  await nextFrame(page);
+  o = await drawnOverlay(page);
+  await expectGuideMatches(page, o, first, 'full', 'the full guide');
 
   await setCamera(page, { center: { x: 3, y: 1 }, zoom: 72 });
   await nextFrame(page);
-  await expectGuideMatches(page, await drawnOverlay(page), first, 'after setCamera');
+  await expectGuideMatches(page, await drawnOverlay(page), first, 'full', 'after setCamera');
+  await showGuide(page, 'partial');
+  await nextFrame(page);
+  await expectGuideMatches(page, await drawnOverlay(page), first, 'partial', 'partial, after setCamera');
 });
 
-test('AC-M8-13: a pier the reference buys is drawn see-through at its slot until you buy it', async ({ page }) => {
+test('AC-M8-13: a pier the members shown attach to is drawn see-through at its slot until you buy it', async ({ page }) => {
   await unlockAll(page, build.url());
   await startLevel(page, 3);
   const river = starter(3);
   const slot = river.pierSlots![0];
   await setCamera(page, { center: { x: slot.x, y: -1 }, zoom: 40 });
-  await showSolution(page);
+  await revealTo(page, 3);
   await nextFrame(page);
   let o = await drawnOverlay(page);
-  await expectGuideMatches(page, o, river, 'River crossing');
+  await expectGuideMatches(page, o, river, 'partial', 'River crossing’s partial guide');
+  expect(guideOf(river, 'partial').piers, 'fixture check: the partial members attach to P1').toEqual(['P1']);
   expect(o!.piers).toEqual(['P1']);
+  await revealTo(page, 4);
+  await nextFrame(page);
+  expect((await drawnOverlay(page))!.piers).toEqual(['P1']);
 
-  // Buy the pier by clicking inside its dashed outline (AC-M6-04): the see-through pier goes.
   await byTestId(page, 'tool-build').click();
-  await clickAt(page, { x: slot.x + 0.2, y: (slot.y + slot.bottomY) / 2 });
+  await clickAt(page, { x: slot.x + 0.2, y: (slot.y + slot.bottomY) / 2 }); // inside the dashed outline (AC-M6-04)
   expect((await level(page)).pierSlots[0].bought, 'fixture check: the pier is bought').toBe(true);
   await nextFrame(page);
   o = await drawnOverlay(page);
   expect(o!.piers).toEqual([]);
   expect(o!.members).toHaveLength(river.reference.members.length);
-  expect((await solution(page)).piers, 'the reference still buys it').toEqual(['P1']);
 });
 
-// Assumes decision 4: the guide is drawn under your members. (Sampled pixels: an own member, opaque, covers the guide.)
+// Decision 4: the guide is drawn under your members. (Sampled pixels: an opaque member of yours covers the guide.)
 test('AC-M8-13: the guide is drawn under your members, so a member you have traced covers its part of the guide', async ({ page }) => {
-  await openApp(page, build.url());
-  await startLevel(page, 1);
-  await setCamera(page, CAMERA);
-  // Your wood member along the guide's road member M1 (A1 to (2, 0)).
+  await firstCrossing(page, 0);
+  // Your wood member along the guide's road member M1 (A1 to (2, 0)), which is in the partial guide.
   await useDesign(page, { schemaVersion: 1, joints: [{ id: 'K1', x: 2, y: 0 }], members: [{ id: 'W1', a: 'A1', b: 'K1', material: 'wood' }] });
   await page.mouse.move(2, 2);
   await nextFrame(page);
@@ -105,7 +177,7 @@ test('AC-M8-13: the guide is drawn under your members, so a member you have trac
   const untraced = await toScreen(page, { x: 2, y: 1.5 }); // the middle of the guide's top chord M13
   const without = { traced: await pixelAt(page, traced), untraced: await pixelAt(page, untraced) };
 
-  await showSolution(page);
+  await revealTo(page, 3);
   await page.mouse.move(2, 2);
   await nextFrame(page);
   const withGuide = { traced: await pixelAt(page, traced), untraced: await pixelAt(page, untraced) };
@@ -113,25 +185,22 @@ test('AC-M8-13: the guide is drawn under your members, so a member you have trac
   for (let i = 0; i < 3; i++) expect(Math.abs(withGuide.traced[i] - wood[i]), `your wood member on top (channel ${i})`).toBeLessThanOrEqual(3);
   expect(withGuide.traced).toEqual(without.traced);
   expect(withGuide.untraced, 'where nothing is built, the guide shows').not.toEqual(without.untraced);
-  const solid = withGuide.untraced.every((v, i) => Math.abs(v - wood[i]) <= 3);
-  expect(solid, 'the guide is see-through, not solid wood').toBe(false);
+  expect(withGuide.untraced.every((v, i) => Math.abs(v - wood[i]) <= 3), 'the guide is see-through, not solid wood').toBe(false);
 });
 
 test('AC-M8-13: the guide isn’t drawn while Force Analysis is open, in Test mode, on the result panel or in the replay; it comes back as it was', async ({ page }) => {
   test.setTimeout(90_000);
-  await openApp(page, build.url());
-  await startLevel(page, 1);
-  await setCamera(page, CAMERA);
+  await firstCrossing(page, 0);
   await useDesign(page, starter(1).reference);
-  await showSolution(page);
+  await revealTo(page, 4);
   await nextFrame(page);
   const shown = await drawnOverlay(page);
-  expect(shown).not.toBeNull();
+  expect(shown?.kind).toBe('full');
 
   await byTestId(page, 'analysis-toggle').click();
   await nextFrame(page);
   expect(await drawnOverlay(page), 'Force Analysis open').toBeNull();
-  expect((await solution(page)).overlayOn, 'the toggle keeps its state').toBe(true);
+  expect((await hints(page)).guide, 'the guide keeps its state').toBe('full');
   await byTestId(page, 'analysis-toggle').click();
   await nextFrame(page);
   expect(await drawnOverlay(page), 'Force Analysis closed').toEqual(shown);
@@ -156,18 +225,15 @@ test('AC-M8-13: the guide isn’t drawn while Force Analysis is open, in Test mo
 
 // ---- AC-M8-14 ----
 
-// Assumes decision 5: the guide's joints are snap points while it is drawn.
-test('AC-M8-14: ending a member on a guide joint makes a new joint exactly there; with the guide off the same press snaps to the 1 m grid', async ({ page }) => {
-  await openApp(page, build.url());
-  await startLevel(page, 1);
-  await setCamera(page, CAMERA);
+// Decision 5: the guide's joints are snap points while it is drawn.
+test('AC-M8-14: with the partial guide, ending a member on its joint T1 makes a new joint exactly there; with the guide off it snaps to the 1 m grid', async ({ page }) => {
+  await firstCrossing(page, 3);
+  await byTestId(page, 'tool-build').click();
   await byTestId(page, 'material-wood').click();
   expect((await editor(page)).gridSize, 'fixture check: a 1 m grid').toBe(1);
-  await showSolution(page);
 
-  // Guide on: A1 to near the guide's top joint T1 (1, 1.5), about 5.6 px away.
   await clickAt(page, { x: 0, y: 0 });
-  await moveTo(page, { x: 1.1, y: 1.45 });
+  await moveTo(page, { x: 1.1, y: 1.45 }); // about 5.6 px from T1 (1, 1.5)
   let e = await editor(page);
   expect(e.preview?.to).toEqual({ x: 1, y: 1.5 });
   expect(e.snapTarget, 'a guide joint makes a new joint').toBeNull();
@@ -177,10 +243,9 @@ test('AC-M8-14: ending a member on a guide joint makes a new joint exactly there
   expect(jointAt(d, { x: 1, y: 1.5 }, 0), 'a new joint exactly at (1, 1.5)').toBeDefined();
   expect(d.members[0].length).toBeCloseTo(Math.hypot(1, 1.5), 9);
 
-  // Guide off: the same presses snap to the grid, (1, 1).
   await byTestId(page, 'undo').click();
-  await byTestId(page, 'solution-overlay-toggle').click();
-  expect((await solution(page)).overlayOn).toBe(false);
+  await byTestId(page, 'hint-guide-partial').click(); // hide the guide
+  expect((await hints(page)).guide).toBe('off');
   await clickAt(page, { x: 0, y: 0 });
   await moveTo(page, { x: 1.1, y: 1.45 });
   e = await editor(page);
@@ -191,12 +256,25 @@ test('AC-M8-14: ending a member on a guide joint makes a new joint exactly there
   expect(jointAt(d, { x: 1, y: 1.5 })).toBeUndefined();
 });
 
-test('AC-M8-14: a member ending on a guide joint where one of your joints already is connects to your joint', async ({ page }) => {
-  await openApp(page, build.url());
-  await startLevel(page, 1);
-  await setCamera(page, CAMERA);
+test('AC-M8-14: only the joints the guide shows are snap points: T3 snaps with the full guide, not with the partial one', async ({ page }) => {
+  await firstCrossing(page, 3);
+  await byTestId(page, 'tool-build').click();
   await byTestId(page, 'material-wood').click();
-  await showSolution(page);
+  await clickAt(page, { x: 4, y: 0 }); // the guide's J2: a joint of the partial guide
+  await moveTo(page, { x: 5.1, y: 1.45 }); // near T3 (5, 1.5), which only the full guide shows
+  expect((await editor(page)).preview?.to, 'partial guide: the grid').toEqual({ x: 5, y: 1 });
+  await page.keyboard.press('Escape');
+  await revealTo(page, 4);
+  await clickAt(page, { x: 4, y: 0 });
+  await moveTo(page, { x: 5.1, y: 1.45 });
+  expect((await editor(page)).preview?.to, 'full guide: T3').toEqual({ x: 5, y: 1.5 });
+  await page.keyboard.press('Escape');
+});
+
+test('AC-M8-14: a member ending on a guide joint where one of your joints already is connects to your joint', async ({ page }) => {
+  await firstCrossing(page, 3);
+  await byTestId(page, 'tool-build').click();
+  await byTestId(page, 'material-wood').click();
   await placeMember(page, { x: 0, y: 0 }, { x: 1.05, y: 1.45 });
   let d = await design(page);
   const top = jointAt(d, { x: 1, y: 1.5 }, 0);
@@ -214,10 +292,8 @@ test('AC-M8-14: a member ending on a guide joint where one of your joints alread
 });
 
 test('AC-M8-14: your own joints win over a guide joint when both are within the radius, even when the guide joint is nearer; span snapping still works', async ({ page }) => {
-  await openApp(page, build.url());
-  await startLevel(page, 1);
-  await setCamera(page, CAMERA);
-  // Your joint K1 at (1.2, 1.5), 0.2 m (10 px) from the guide's T1; your road R1 along the deck from A1 to (2, 0).
+  await firstCrossing(page, 0);
+  // Your joint K1 at (1.2, 1.5), 10 px from the guide's T1; your road R1 along the deck from A1 to (2, 0).
   await useDesign(page, {
     schemaVersion: 1,
     joints: [
@@ -229,27 +305,26 @@ test('AC-M8-14: your own joints win over a guide joint when both are within the 
       { id: 'R1', a: 'A1', b: 'K2', material: 'road' },
     ],
   });
+  await revealTo(page, 3);
+  await byTestId(page, 'tool-build').click();
   await byTestId(page, 'material-wood').click();
-  await showSolution(page);
 
   await clickAt(page, { x: 2, y: 2 }); // start a member from a new grid joint
-  await moveTo(page, { x: 1.08, y: 1.5 }); // guide T1 4 px away, your K1 6 px away
+  await moveTo(page, { x: 1.08, y: 1.5 }); // the guide's T1 4 px away, your K1 6 px away
   let e = await editor(page);
   expect(e.snapTarget).toEqual({ kind: 'joint', id: 'K1' });
   expect(e.preview?.to).toEqual({ x: 1.2, y: 1.5 });
 
-  await moveTo(page, { x: 1.3, y: 0.05 }); // on your road R1's span, far from any guide joint
+  await moveTo(page, { x: 1.3, y: 0.05 }); // on your R1's span, far from any guide joint
   e = await editor(page);
   expect(e.snapTarget).toEqual({ kind: 'member', id: 'R1' });
   await page.keyboard.press('Escape');
 });
 
 test('AC-M8-14: with a mouse a guide joint snaps within 12 px, not 15 px', async ({ page }) => {
-  await openApp(page, build.url());
-  await startLevel(page, 1);
-  await setCamera(page, CAMERA); // 50 px per metre
+  await firstCrossing(page, 3); // 50 px per metre
+  await byTestId(page, 'tool-build').click();
   await byTestId(page, 'material-wood').click();
-  await showSolution(page);
   await clickAt(page, { x: 0, y: 0 });
   await moveTo(page, { x: 1, y: 1.2 }); // 15 px below T1 (1, 1.5)
   expect((await editor(page)).preview?.to).toEqual({ x: 1, y: 1 });
@@ -264,8 +339,9 @@ test.describe('AC-M8-14: touch', () => {
     await openApp(page, build.url());
     await startLevel(page, 1);
     await setCamera(page, CAMERA);
+    await revealTo(page, 3, 'tap');
+    await byTestId(page, 'tool-build').tap();
     await byTestId(page, 'material-wood').tap();
-    await showSolution(page, 'tap');
     const fingers = await Fingers.on(page);
     const a1 = await toScreen(page, { x: 0, y: 0 });
 

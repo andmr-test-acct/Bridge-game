@@ -11,7 +11,8 @@
 //     { ok: true, changed: false }, and no undo step.
 //   Every other edit keeps the current origin (add, split, delete, move, change material, buy or sell a pier); undo
 //   and redo bring the origin back with the design. An edit that leaves no members clears the origin (decision 3).
-//   Editor.loadDesign(json) takes the origin from the JSON.
+//   Editor.loadDesign(json) takes the origin from the JSON. The origin is part of the saved last design, so it stays
+//   across visits and reloads (Game, Progress: AC-M6-15).
 //   src/learning/solution.ts: referenceOf(level): Design | null.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +20,9 @@ import { describe, expect, it } from 'vitest';
 import { DesignError, parseDesign, serializeDesign, type Design } from '../../../src/core/design';
 import { Editor, type EditResult } from '../../../src/core/editor';
 import { referenceOf } from '../../../src/learning/solution';
+import { Game } from '../../../src/game';
 import { LEVELS } from '../../../src/levels';
+import { Progress } from '../../../src/storage/progress';
 import { REPO_ROOT } from '../../support/repo';
 
 type EditorM8 = Editor & { loadSolution(design: Design): EditResult };
@@ -93,7 +96,7 @@ describe('AC-M8-07: where a design came from', () => {
     expect(e.canRedo).toBe(false);
   });
 
-  // Assumes decision 3: a loaded design becomes your own again only when it has no members left.
+  // Decision 3: a loaded design stays the solution until it has no members left.
   it('AC-M8-07: an edit that leaves no members clears the origin; undo brings it back', () => {
     const e = loaded();
     const ids = e.design.members.map((m) => m.id);
@@ -121,6 +124,22 @@ describe('AC-M8-07: where a design came from', () => {
     for (const m of ref.members) expect(e.addMember(pos.get(m.a)!, pos.get(m.b)!, m.material), m.id).toMatchObject({ ok: true });
     expect(e.design.members).toHaveLength(ref.members.length);
     expect(originOf(e.design)).toBeUndefined();
+  });
+
+  it('AC-M8-07: the origin stays across visits and reloads, because it is part of the saved last design', () => {
+    const data = new Map<string, string>();
+    const store = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v), removeItem: (k: string) => void data.delete(k) };
+    const ids = LEVELS.map((l) => l.id);
+    const game = new Game(undefined, new Progress(store, ids));
+    game.openLevel(0);
+    (game.editor as EditorM8).loadSolution(referenceOf(FIRST)!);
+    game.navigate('levels');
+    game.openLevel(0);
+    expect(originOf(game.editor.design), 'a new visit').toBe('solution');
+    const reloaded = new Game(undefined, new Progress(store, ids));
+    reloaded.openLevel(0);
+    expect(originOf(reloaded.editor.design), 'after a reload').toBe('solution');
+    expect(reloaded.editor.design.members).toEqual(referenceOf(FIRST)!.members);
   });
 
   it('AC-M8-07: loadDesign takes the origin from the JSON', () => {

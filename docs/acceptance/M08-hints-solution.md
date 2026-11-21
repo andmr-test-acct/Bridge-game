@@ -62,6 +62,14 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - `Game` holds the visit's help state: `visitAssisted`, `guide: 'off' | 'partial' | 'full'`, whether the confirmation is open, and whether the hint panel is collapsed.
   - None of the visit's help state is saved. It's saved and restored around a test, like Force Analysis (AC-M6-13).
   - A pass is assisted when `visitAssisted || design.origin === 'solution'`. That decision is taken when the run is scored.
+  - The logic tests drive the visit through these `Game` members (added when the acceptance tests were written; the hint panel's buttons call the same ones):
+    - read-only `visitAssisted: boolean`, `guide: 'off' | 'partial' | 'full'`, `confirm: null | 'partial' | 'full'` (the confirmation that's open) and `hintsCollapsed: boolean`;
+    - `hintsRevealed(): number`: the current level's count (from `Progress` on a bundled level, from memory on a custom one);
+    - `revealHint()`: the Hint button. Hints 1 and 2 are revealed straight away. On a visit that isn't assisted, hint 3 or 4 opens the confirmation instead, and is revealed only when it's accepted;
+    - `toggleGuide(kind: 'partial' | 'full')`: a hint's Show guide / Hide guide button (asking first when the visit isn't assisted);
+    - `answerConfirm(ok: boolean)`: Show it or Cancel;
+    - `toggleHints()`: Hide hints / Show hints.
+  - `src/learning/hints.ts` also exports `assistNote(visitAssisted: boolean, origin: 'player' | 'solution'): string | null`, the `assist-note` text (AC-M8-23).
   - `ResultInfo` gains `assisted: boolean` and `hintsUsed: number`.
 - **Rendering:** `src/render/solution-overlay.ts` provides `overlayShapes(game, camera): DrawnOverlay | null`, in screen pixels. `drawDesign` draws it, and the test hook reports it. This follows the pattern of `analysisArrows`.
 - **Progress** (`src/storage/progress.ts`):

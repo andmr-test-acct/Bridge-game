@@ -1,17 +1,16 @@
 // M8 acceptance: hints and the guide during a test, on the result panel and in the replay (AC-M8-22).
 //
-// Contract (docs/acceptance/M08-hints-solution.md, Conventions): the help state for the current visit to a level
-// (confirmation given, solution panel open, guide on, hint panel collapsed) lives on Game. It is saved when Test is
-// pressed and restored on every way back to Build (sim-reset, result-back, Esc, a tap outside the result panel, the
-// replay's replay-build), as AC-M6-13 does for Force Analysis. In Test mode, on the result panel and in the replay,
-// "hint-button" and "solution-button" are disabled, "hint-panel" and "solution-panel" are hidden and the guide isn't
-// drawn (getDrawnOverlay() is null). Next and Level select leave the level: the panel closes, the guide turns off and
-// the confirmation is asked again on the next visit; revealed hints stay revealed. The result, including
-// `assisted`, is saved when the result panel first appears; opening the replay changes nothing (AC-M7-15).
+// Contract (docs/acceptance/M08-hints-solution.md, Conventions): the visit's help state (assisted, guide off /
+// partial / full, the hint panel collapsed or not) lives on Game, is never saved, and is saved and restored around a
+// test like Force Analysis (AC-M6-13). In Test mode, on the result panel and in the replay, "hint-button" is
+// disabled, "hint-panel" and "hint-confirm" are hidden and the guide isn't drawn (getDrawnOverlay() is null). Every
+// way back to Build (sim-reset, result-back, Esc, a tap outside the result panel, the replay's replay-build) restores
+// the panel and the guide exactly. Retry stays on the same visit; Next and Level select end it (AC-M8-23). The result,
+// including `assisted`, is saved when the result panel first appears; opening the replay changes nothing (AC-M7-15).
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, useTestBuild } from '../../support/game';
-import { drawnOverlay, hints, progressM8, resultM8, solution } from '../../support/hook-m08';
-import { loadSolution, nextFrame, revealHints, showSolution, starter, starterHints, storage } from '../../support/help';
+import { drawnOverlay, hints, progressM8, resultM8 } from '../../support/hook-m08';
+import { loadSolution, nextFrame, revealTo, showGuide, starter, storage } from '../../support/help';
 import { openApp, result, runTest, startLevel, useDesign } from '../../support/loop';
 import { openReplay, seek } from '../../support/replay';
 
@@ -21,13 +20,13 @@ const sim = (page: Page) => page.evaluate(() => window.__bridgeTest!.getSim());
 /** Everything about help that Back to build must restore. */
 async function helpState(page: Page) {
   await nextFrame(page);
+  const pressed = async (id: string) => ((await byTestId(page, id).isVisible()) ? await byTestId(page, id).getAttribute('aria-pressed') : null);
   return {
     hints: await hints(page),
-    solution: await solution(page),
     hintPanel: await byTestId(page, 'hint-panel').isVisible(),
     hintToggle: (await byTestId(page, 'hint-toggle').isVisible()) ? await byTestId(page, 'hint-toggle').innerText() : null,
-    solutionPanel: await byTestId(page, 'solution-panel').isVisible(),
-    guideToggle: (await byTestId(page, 'solution-overlay-toggle').isVisible()) ? await byTestId(page, 'solution-overlay-toggle').getAttribute('aria-pressed') : null,
+    partial: await pressed('hint-guide-partial'),
+    full: await pressed('hint-guide-full'),
     overlay: await drawnOverlay(page),
   };
 }
@@ -35,26 +34,28 @@ async function helpState(page: Page) {
 /** While testing, on the result panel and in the replay: help is disabled, hidden and not drawn. */
 async function expectHelpAway(page: Page, where: string) {
   await expect(byTestId(page, 'hint-button'), where).toBeDisabled();
-  await expect(byTestId(page, 'solution-button'), where).toBeDisabled();
   await expect(byTestId(page, 'hint-panel'), where).toBeHidden();
-  await expect(byTestId(page, 'solution-panel'), where).toBeHidden();
+  await expect(byTestId(page, 'hint-confirm'), where).toBeHidden();
   await nextFrame(page);
   expect(await drawnOverlay(page), `${where}: the guide isn't drawn`).toBeNull();
 }
 
-test('AC-M8-22: in Test mode, on the result panel and in the replay, help is disabled and hidden; replay-build restores it exactly', async ({ page }) => {
+async function startAndWait(page: Page) {
+  await byTestId(page, 'test-start').click();
+  await expect.poll(async () => (await sim(page))?.time ?? 0).toBeGreaterThan(0.2);
+}
+
+test('AC-M8-22: in Test mode, on the result panel and in the replay, help is disabled and hidden; replay-build restores the full guide and the expanded panel', async ({ page }) => {
   test.setTimeout(90_000);
   await openApp(page, build.url());
   await startLevel(page, 1);
   await useDesign(page, starter(1).reference);
-  await revealHints(page, 2);
-  await showSolution(page);
+  await revealTo(page, 4);
   const before = await helpState(page);
-  expect(before, 'fixture check: hints expanded, panel open, guide on').toMatchObject({ hintPanel: true, hintToggle: 'Hide hints', solutionPanel: true, guideToggle: 'true' });
-  expect(before.overlay).not.toBeNull();
+  expect(before, 'fixture check: panel expanded, full guide on').toMatchObject({ hintPanel: true, hintToggle: 'Hide hints', full: 'true', partial: 'false' });
+  expect(before.overlay?.kind).toBe('full');
 
-  await byTestId(page, 'test-start').click();
-  await expect.poll(async () => (await sim(page))?.time ?? 0).toBeGreaterThan(0.2);
+  await startAndWait(page);
   await expectHelpAway(page, 'Test mode');
   await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
   await expectHelpAway(page, 'the result panel');
@@ -64,26 +65,25 @@ test('AC-M8-22: in Test mode, on the result panel and in the replay, help is dis
   await byTestId(page, 'replay-build').click();
   await expect(byTestId(page, 'replay-bar')).toBeHidden();
   expect(await helpState(page), 'restored exactly').toEqual(before);
-  await expect(byTestId(page, 'hint-button')).toBeEnabled();
-  await expect(byTestId(page, 'solution-button')).toBeEnabled();
+  await expect(byTestId(page, 'hint-button')).toBeDisabled(); // all four revealed: "No more hints"
+  await expect(byTestId(page, 'hint-button')).toHaveText('No more hints');
 });
 
-test('AC-M8-22: every way back to Build (Reset, Back to build, Esc, a tap outside) restores a collapsed hint panel and a guide turned off', async ({ page }) => {
-  test.setTimeout(120_000);
+test('AC-M8-22: every way back to Build (Reset, Back to build, Esc, a tap outside) restores a collapsed panel with the partial guide, and a guide that is off', async ({ page }) => {
+  test.setTimeout(150_000);
   await openApp(page, build.url());
   await startLevel(page, 1);
   await useDesign(page, starter(1).reference);
-  await revealHints(page, 1);
-  await byTestId(page, 'hint-toggle').click(); // collapsed
-  await showSolution(page);
-  await byTestId(page, 'solution-overlay-toggle').click(); // guide off, panel still open
-  const before = await helpState(page);
-  expect(before, 'fixture check').toMatchObject({ hintPanel: true, hintToggle: 'Show hints (1)', solutionPanel: true, guideToggle: 'false', overlay: null });
+  await revealTo(page, 3);
+  await byTestId(page, 'hint-toggle').click(); // collapsed, the partial guide on
+  let before = await helpState(page);
+  expect(before, 'fixture check').toMatchObject({ hintPanel: true, hintToggle: 'Show hints (3)' });
+  expect(before.hints.guide).toBe('partial');
+  expect(before.overlay?.kind).toBe('partial');
 
-  for (const route of ['reset', 'back', 'esc', 'outside'] as const) {
+  const back = async (route: 'reset' | 'back' | 'esc' | 'outside') => {
     if (route === 'reset') {
-      await byTestId(page, 'test-start').click();
-      await expect.poll(async () => (await sim(page))?.time ?? 0).toBeGreaterThan(0.2);
+      await startAndWait(page);
       await expectHelpAway(page, route);
       await byTestId(page, 'sim-reset').click();
     } else {
@@ -95,59 +95,72 @@ test('AC-M8-22: every way back to Build (Reset, Back to build, Esc, a tap outsid
     }
     await expect(byTestId(page, 'result-panel'), route).toBeHidden();
     expect(await result(page), route).toBeNull();
+  };
+  for (const route of ['reset', 'back', 'esc', 'outside'] as const) {
+    await back(route);
     expect(await helpState(page), `${route}: restored exactly`).toEqual(before);
+  }
+
+  // The guide off, the panel expanded.
+  await byTestId(page, 'hint-toggle').click();
+  await byTestId(page, 'hint-guide-partial').click();
+  before = await helpState(page);
+  expect(before.hints.guide, 'fixture check').toBe('off');
+  expect(before.overlay).toBeNull();
+  for (const route of ['back', 'esc'] as const) {
+    await back(route);
+    expect(await helpState(page), `${route}, guide off: restored exactly`).toEqual(before);
   }
 });
 
-test('AC-M8-22: Retry runs the same design again, and an assisted design gives an assisted result again', async ({ page }) => {
+test('AC-M8-22: Retry stays on the same visit, so an assisted visit gives an assisted result again', async ({ page }) => {
   test.setTimeout(90_000);
   await openApp(page, build.url());
   await startLevel(page, 1);
-  await loadSolution(page);
+  await useDesign(page, starter(1).reference);
+  await revealTo(page, 3); // an assisted visit, with your own design
   const first = await runTest(page);
-  expect(first.passed).toBe(true);
-  expect((await resultM8(page))!.assisted).toBe(true);
+  expect(await resultM8(page)).toMatchObject({ passed: true, assisted: true });
   await byTestId(page, 'result-retry').click();
   await expect(byTestId(page, 'result-panel')).toBeHidden();
   await expectHelpAway(page, 'the retried run');
   await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
   expect(await resultM8(page)).toMatchObject({ passed: true, assisted: true, stars: first.stars, cost: first.cost });
+  await byTestId(page, 'result-back').click();
+  expect((await hints(page)).visitAssisted).toBe(true);
 });
 
-test('AC-M8-22: Next and Level select leave the level: the panel closes, the guide turns off, the confirmation is asked again; hints stay', async ({ page }) => {
+test('AC-M8-22: Next and Level select end the visit: back on the level it isn’t assisted and the guide is off; revealed hints stay', async ({ page }) => {
   test.setTimeout(120_000);
   await openApp(page, build.url());
   await startLevel(page, 1);
-  const one = starterHints(1);
   await useDesign(page, starter(1).reference);
-  await revealHints(page, 1);
-  await showSolution(page);
-  const confirmAskedAgain = async (where: string) => {
-    expect(await solution(page), where).toMatchObject({ panelOpen: false, overlayOn: false, confirmOpen: false });
-    await expect(byTestId(page, 'solution-panel'), where).toBeHidden();
+  await revealTo(page, 3);
+  const expectNewVisit = async (where: string) => {
+    expect(await hints(page), where).toMatchObject({ visitAssisted: false, guide: 'off', confirmOpen: false });
+    await nextFrame(page);
     expect(await drawnOverlay(page), where).toBeNull();
-    await byTestId(page, 'solution-button').click();
-    await expect(byTestId(page, 'solution-confirm'), `${where}: asked again`).toBeVisible();
-    await byTestId(page, 'solution-confirm-cancel').click();
   };
 
-  // Next: on level 2, and then back on level 1.
   await runTest(page);
   await byTestId(page, 'result-next').click();
-  expect((await page.evaluate(() => window.__bridgeTest!.getLevel().id))).toBe('soft-ground');
-  await confirmAskedAgain('level 2 after Next');
+  expect(await page.evaluate(() => window.__bridgeTest!.getLevel().id)).toBe('soft-ground');
+  await expectNewVisit('level 2 after Next');
   await byTestId(page, 'levels-button').click();
   await startLevel(page, 1);
-  await confirmAskedAgain('level 1 after Next');
-  expect((await hints(page)).revealed, 'revealed hints stay revealed').toEqual(one.slice(0, 1));
+  await expectNewVisit('level 1 after Next');
+  expect((await hints(page)).revealed, 'revealed hints stay').toBe(3);
 
-  // Level select from the result panel, then the same level again.
-  await showSolution(page);
+  await showGuide(page, 'partial'); // asks again, then the visit is assisted
+  expect((await hints(page)).visitAssisted).toBe(true);
   await runTest(page);
+  expect((await resultM8(page))!.assisted).toBe(true);
   await byTestId(page, 'result-levels').click();
   await startLevel(page, 1);
-  await confirmAskedAgain('level 1 after Level select');
-  expect((await hints(page)).revealed).toEqual(one.slice(0, 1));
+  await expectNewVisit('level 1 after Level select');
+  const r = await runTest(page);
+  expect(r.passed).toBe(true);
+  expect((await resultM8(page))!.assisted, 'a pass of your own on the new visit').toBe(false);
 });
 
 test('AC-M8-22: the result, including assisted, is saved when the panel first appears; the replay changes nothing', async ({ page }) => {
@@ -161,7 +174,7 @@ test('AC-M8-22: the result, including assisted, is saved when the panel first ap
   expect(atPanel, 'saved when the panel appears').not.toEqual(beforeTest);
   expect((await progressM8(page))[0]).toMatchObject({ assisted: true });
   const saved = JSON.parse(atPanel['bridge-game.progress']!);
-  expect(saved.levels['first-crossing'].best.assisted, 'the saved best design is assisted').toBe(true);
+  expect(saved.levels['first-crossing'].assisted, 'the saved level record has the badge').toBe(true);
 
   const opened = await openReplay(page);
   await seek(page, Math.floor(opened.frameCount / 2));

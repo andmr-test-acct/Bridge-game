@@ -1,12 +1,11 @@
 // M8 acceptance: help never changes a run (AC-M8-21).
 //
 // Contract (docs/acceptance/M08-hints-solution.md, Conventions):
-//   The simulation never reads a design's origin or the level's hints. Two runs of the same members, one with the
-//   guide on, every hint revealed and origin 'solution', and one with none of that, give bit-for-bit identical
-//   SimResults and M7 replay logs (frameCount, resultFrame and marks).
-//   src/game.ts: Game gains revealHint() (reveals the current level's next hint), showSolution() (what confirming
-//   Show solution does: the solution panel opens and the guide turns on for this visit) and a read-only
-//   `help: { confirmed: boolean; panelOpen: boolean; guideOn: boolean; hintsCollapsed: boolean }`.
+//   The simulation never reads a design's origin, the level's hints or the visit. Two runs of the same members, one
+//   with the full guide on, all four hints revealed, an assisted visit and origin 'solution', and one with none of
+//   that, give bit-for-bit identical SimResults and M7 replay logs (frameCount, resultFrame and marks).
+//   src/game.ts: Game gains revealHint(), answerConfirm(ok), and read-only visitAssisted, guide and confirm (see
+//   visit.test.ts).
 //   ResultInfo gains `assisted` and `hintsUsed`. Editor.loadSolution(design) marks the design origin 'solution'.
 //   M7 (src/ui/test-session.ts): TestSession(level, design) exposes `replaySource` ({ frameCount, resultFrame, marks }).
 import fs from 'node:fs';
@@ -24,9 +23,11 @@ import { REPO_ROOT } from '../../support/repo';
 
 type EditorM8 = Editor & { loadSolution(design: Design): EditResult };
 type GameM8 = Game & {
+  readonly visitAssisted: boolean;
+  readonly guide: 'off' | 'partial' | 'full';
+  readonly confirm: null | 'partial' | 'full';
   revealHint(): void;
-  showSolution(): void;
-  readonly help: { confirmed: boolean; panelOpen: boolean; guideOn: boolean; hintsCollapsed: boolean };
+  answerConfirm(ok: boolean): void;
 };
 type ResultM8 = ResultInfo & { assisted: boolean; hintsUsed: number };
 const originOf = (d: Design): unknown => (d as Design & { origin?: unknown }).origin;
@@ -70,14 +71,14 @@ describe('AC-M8-21: help never changes a run', () => {
   it('AC-M8-21: the same members with origin "solution" and the level’s hints, or own and without hints, run bit-for-bit the same', () => {
     // Two scenarios: First crossing's reference under its car (a pass), and the 12 m wood Warren under the truck
     // (members break, so the replay has failure and break marks).
-    const first = LEVELS[0] as LevelSpec & { hints?: string[] };
+    const first = LEVELS[0] as LevelSpec & { hints?: unknown };
     const warrenLevel = parseLevelSpec({ ...JSON.parse(read('levels/balance-12m.json')), vehicles: ['truck'] });
     const warren = parseDesign(read('designs/balance-warren.json'), { anchorIds: ['A1', 'A2'] });
-    const scenarios: [string, LevelSpec & { hints?: string[] }, Design][] = [
+    const scenarios: [string, LevelSpec & { hints?: unknown }, Design][] = [
       ['First crossing', first, referenceOf(first)!],
-      ['wood Warren under the truck', { ...warrenLevel, hints: ['One.', 'Two.', 'Three.'] }, warren],
+      ['wood Warren under the truck', { ...warrenLevel, hints: { text: ['One.', 'Two.'], partial: ['B1'] } }, warren],
     ];
-    expect(first.hints, 'fixture check: First crossing has hints (AC-M8-11)').toHaveLength(3);
+    expect(first.hints, 'fixture check: First crossing has hints (AC-M8-11)').toBeDefined();
     for (const [name, level, design] of scenarios) {
       const { hints: _hints, ...bare } = level;
       void _hints;
@@ -89,13 +90,15 @@ describe('AC-M8-21: help never changes a run', () => {
     }
   });
 
-  it('AC-M8-21: a run with the guide on, all hints revealed and the loaded solution equals a run of the same members built as your own', () => {
+  it('AC-M8-21: a run with the full guide on, all four hints, an assisted visit and the loaded solution equals a run of the same members built as your own', () => {
     const helpedGame = new Game(undefined, new Progress(memory(), LEVELS.map((l) => l.id))) as GameM8;
     helpedGame.openLevel(0);
-    for (let i = 0; i < 3; i++) helpedGame.revealHint();
+    for (let i = 0; i < 4; i++) {
+      helpedGame.revealHint();
+      if (helpedGame.confirm) helpedGame.answerConfirm(true);
+    }
     (helpedGame.editor as EditorM8).loadSolution(referenceOf(helpedGame.level)!);
-    helpedGame.showSolution();
-    expect(helpedGame.help, 'fixture check: the guide is on').toMatchObject({ panelOpen: true, guideOn: true });
+    expect([helpedGame.guide, helpedGame.visitAssisted], 'fixture check: the full guide is on, on an assisted visit').toEqual(['full', true]);
     expect(originOf(helpedGame.editor.design)).toBe('solution');
 
     const plainGame = new Game(undefined, new Progress(memory(), LEVELS.map((l) => l.id))) as GameM8;
@@ -103,7 +106,7 @@ describe('AC-M8-21: help never changes a run', () => {
     const own = { ...helpedGame.editor.design } as Design & { origin?: unknown };
     delete own.origin;
     plainGame.editor.loadDesign(serializeDesign(own));
-    expect(plainGame.help.guideOn).toBe(false);
+    expect([plainGame.guide, plainGame.visitAssisted]).toEqual(['off', false]);
     expect(originOf(plainGame.editor.design)).toBeUndefined();
 
     const runs = [helpedGame, plainGame].map((game) => {
@@ -113,7 +116,7 @@ describe('AC-M8-21: help never changes a run', () => {
       game.finishTest();
       return { out, result: game.result as ResultM8 };
     });
-    expect(runs[0].result, 'fixture check: the helped run is scored as helped').toMatchObject({ passed: true, assisted: true, hintsUsed: 3 });
+    expect(runs[0].result, 'fixture check: the helped run is scored as helped').toMatchObject({ passed: true, assisted: true, hintsUsed: 4 });
     expect(runs[1].result).toMatchObject({ passed: true, assisted: false, hintsUsed: 0 });
     expect(difference(runs[0].out, runs[1].out)).toBeNull();
     const { assisted: _a, hintsUsed: _h, ...helpedRest } = runs[0].result;

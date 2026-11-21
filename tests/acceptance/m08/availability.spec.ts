@@ -1,58 +1,70 @@
-// M8 acceptance: a solution is offered only when there is one (AC-M8-09, the hook's side), and the sandbox and custom
-// levels (AC-M8-19).
+// M8 acceptance: the solution comes only from the level's reference, through hint 4 (AC-M8-09, the game's side), and
+// the sandbox and custom levels (AC-M8-19).
 //
 // Contract (data-testid, docs/acceptance/M08-hints-solution.md, Conventions):
-//   Sandbox: "hint-button" and "solution-button" are hidden; getHints().total is 0 and getSolution().available false.
-//   A level with no hints: "hint-button" is disabled, title "This level has no hints", and "hint-panel" never shows.
-//   A level with no reference: "solution-button" is disabled, title "This level has no solution to show".
-//   A custom level (hook.loadLevel) with hints and a reference: hints, the guide and Load into editor all work, an
-//   assisted pass shows "result-assisted", and nothing is saved.
-// Fixture levels/m8-help.json: First crossing's gap and reference with three hints of its own.
-import { expect, test } from '@playwright/test';
+//   There is no "solution-button" (decision 6A): hint 4 is the only way to see or load the solution. Before hint 4 is
+//   revealed there is no visible "solution-load" or "solution-cost", and the guide is never the full one.
+//   Sandbox: "hint-button" is hidden; getHints().available is false.
+//   A level without hints (a custom level): "hint-button" is disabled, title "This level has no hints"; "hint-panel"
+//   never shows.
+//   A custom level (hook.loadLevel) with hints: all four hints, both guides and Load into editor work; visits follow
+//   AC-M8-23 (loading it again is a new visit); the result panel shows "result-assisted" and "result-hints"; nothing
+//   is saved.
+// Fixture levels/m8-help.json: First crossing's gap and reference with hints of its own.
+import { expect, test, type Page } from '@playwright/test';
 import { byTestId, loadFixture, openLevel, useTestBuild } from '../../support/game';
-import { designM8, drawnOverlay, hints, resultM8, solution } from '../../support/hook-m08';
-import { assistedLine, helpLevel, loadSolution, referenceCost, revealHints, showSolution, storage } from '../../support/help';
-import { openApp, runTest, startLevel } from '../../support/loop';
+import { designM8, drawnOverlay, hints, resultM8 } from '../../support/hook-m08';
+import { assistedLine, guideOf, helpLevel, loadSolution, nextFrame, referenceCost, revealTo, showGuide, starter, storage } from '../../support/help';
+import { openApp, passWithReference, runTest, startLevel } from '../../support/loop';
 
 const build = useTestBuild();
-
 const withoutHints = () => {
   const l = helpLevel() as unknown as Record<string, unknown>;
   delete l.hints;
   return { ...l, id: 'm8-no-hints' };
 };
-const withoutReference = () => {
-  const l = helpLevel() as unknown as Record<string, unknown>;
-  delete l.reference;
-  return { ...l, id: 'm8-no-reference' };
-};
+const noSolutionButton = async (page: Page, where: string) => expect(page.locator('[data-testid="solution-button"]'), `${where}: no Show Solution button`).toHaveCount(0);
 
 // ---- AC-M8-09 ----
 
-test('AC-M8-09: getSolution().available is true exactly when the level has a reference; without one its cost is null', async ({ page }) => {
+// Decision 6A: hint 4 replaces the Show Solution button.
+test('AC-M8-09: there is no Show Solution button anywhere; before hint 4 nothing shows or loads the whole solution', async ({ page }) => {
+  test.setTimeout(60_000);
   await openApp(page, build.url());
+  await noSolutionButton(page, 'the menu');
+  await byTestId(page, 'menu-play').click();
+  await noSolutionButton(page, 'level select');
   await startLevel(page, 1);
-  expect(await solution(page)).toMatchObject({ available: true });
-  await page.evaluate((l) => window.__bridgeTest!.loadLevel(l), withoutReference());
-  expect(await solution(page)).toMatchObject({ available: false, cost: null, piers: [], panelOpen: false, overlayOn: false });
-  await page.evaluate((l) => window.__bridgeTest!.loadLevel(l), helpLevel());
-  expect(await solution(page)).toMatchObject({ available: true, cost: referenceCost(helpLevel()) });
+  await noSolutionButton(page, 'Build');
+  expect((await hints(page)).solutionCost, 'the reference’s cost').toBe(referenceCost(starter(1)));
+  for (let n = 0; n <= 3; n++) {
+    if (n) await revealTo(page, n);
+    await nextFrame(page);
+    await expect(byTestId(page, 'solution-load'), `after ${n} hints`).toBeHidden();
+    await expect(byTestId(page, 'solution-cost'), `after ${n} hints`).toBeHidden();
+    expect((await drawnOverlay(page))?.kind ?? 'none', `after ${n} hints`).not.toBe('full');
+  }
+  await passWithReference(page, 1);
+  await noSolutionButton(page, 'the result panel');
+  await byTestId(page, 'result-back').click();
+  await byTestId(page, 'levels-button').click();
+  await byTestId(page, 'level-select-back').click();
+  await byTestId(page, 'menu-sandbox').click();
+  await noSolutionButton(page, 'the sandbox');
 });
 
 // ---- AC-M8-19 ----
 
-test('AC-M8-19: in the sandbox, Hint and Show solution are hidden, with no hints and no solution', async ({ page }) => {
+test('AC-M8-19: in the sandbox the Hint button is hidden and there are no hints', async ({ page }) => {
   await openApp(page, build.url());
   await byTestId(page, 'menu-sandbox').click();
   await expect(byTestId(page, 'tool-build'), 'fixture check: the Build toolbar is showing').toBeVisible();
   await expect(byTestId(page, 'hint-button')).toBeHidden();
-  await expect(byTestId(page, 'solution-button')).toBeHidden();
   await expect(byTestId(page, 'hint-panel')).toBeHidden();
-  expect((await hints(page)).total).toBe(0);
-  expect((await solution(page)).available).toBe(false);
+  expect(await hints(page)).toMatchObject({ available: false, revealed: 0, guide: 'off' });
 });
 
-test('AC-M8-19: on a level with no hints, Hint is disabled with the title "This level has no hints", and the panel never shows', async ({ page }) => {
+test('AC-M8-19: on a level without hints, the Hint button is disabled with the title "This level has no hints", and the panel never shows', async ({ page }) => {
   await openLevel(page, build.url(), withoutHints());
   const button = byTestId(page, 'hint-button');
   await expect(button).toBeVisible();
@@ -60,50 +72,40 @@ test('AC-M8-19: on a level with no hints, Hint is disabled with the title "This 
   await expect(button).toHaveAttribute('title', 'This level has no hints');
   await button.click({ force: true });
   await expect(byTestId(page, 'hint-panel')).toBeHidden();
-  expect(await hints(page)).toEqual({ total: 0, revealed: [], panelOpen: false });
-  await expect(byTestId(page, 'solution-button'), 'its solution is still offered').toBeEnabled();
-});
-
-test('AC-M8-19: on a level with no reference, Show solution is disabled with the title "This level has no solution to show"', async ({ page }) => {
-  await openLevel(page, build.url(), withoutReference());
-  const button = byTestId(page, 'solution-button');
-  await expect(button).toBeVisible();
-  await expect(button).toBeDisabled();
-  await expect(button).toHaveAttribute('title', 'This level has no solution to show');
-  await button.click({ force: true });
-  await expect(byTestId(page, 'solution-confirm')).toBeHidden();
-  await expect(byTestId(page, 'solution-panel')).toBeHidden();
+  expect(await hints(page)).toMatchObject({ available: false, revealed: 0, panelOpen: false, guide: 'off' });
   expect(await drawnOverlay(page)).toBeNull();
-  await expect(byTestId(page, 'hint-button'), 'its hints are still offered').toBeEnabled();
 });
 
-test('AC-M8-19: on a custom level with hints and a reference, hints, the guide and Load into editor work; an assisted pass shows the line; nothing is saved', async ({ page }) => {
+test('AC-M8-19: on a custom level with hints, all four hints, both guides and Load into editor work; visits follow AC-M8-23; nothing is saved', async ({ page }) => {
   await openLevel(page, build.url(), helpLevel());
   const before = await storage(page);
   const level = helpLevel();
 
-  await revealHints(page, 2);
-  expect((await hints(page)).revealed).toEqual(level.hints.slice(0, 2));
-  await showSolution(page);
-  expect(await solution(page)).toMatchObject({ available: true, panelOpen: true, overlayOn: true, cost: referenceCost(level) });
-  await expect.poll(async () => (await drawnOverlay(page))?.members.length ?? 0).toBe(level.reference.members.length);
+  await revealTo(page, 2);
+  expect((await hints(page)).texts).toEqual(level.hints.text);
+  await revealTo(page, 3);
+  await nextFrame(page);
+  expect((await drawnOverlay(page))?.members.map((m) => m.id).sort()).toEqual(guideOf(level, 'partial').members.map((m) => m.id).sort());
+  await revealTo(page, 4);
+  await nextFrame(page);
+  expect((await drawnOverlay(page))?.members).toHaveLength(level.reference.members.length);
+  await showGuide(page, 'partial');
+  await showGuide(page, 'full');
   await loadSolution(page);
-  const d = await designM8(page);
-  expect(d.origin).toBe('solution');
-  expect(d.members.map((m) => m.id).sort()).toEqual(level.reference.members.map((m) => m.id).sort());
+  expect((await designM8(page)).origin).toBe('solution');
 
   const r = await runTest(page);
   expect(r.passed, 'fixture check: the reference passes').toBe(true);
-  expect(await resultM8(page)).toMatchObject({ assisted: true, hintsUsed: 2 });
-  await expect(byTestId(page, 'result-assisted')).toHaveText(assistedLine(r.stars));
-  await expect(byTestId(page, 'result-hints')).toHaveText('Hints used: 2 of 3');
+  expect(await resultM8(page)).toMatchObject({ assisted: true, hintsUsed: 4 });
+  await expect(byTestId(page, 'result-assisted')).toHaveText(assistedLine('visit'));
+  await expect(byTestId(page, 'result-hints')).toHaveText('Hints used: 4 of 4');
   await byTestId(page, 'result-back').click();
   expect(await storage(page), 'localStorage is exactly as it was').toEqual(before);
 
-  // Loading another level and this one again: nothing was kept for it either.
+  // Loading it again (through the hook) is a new visit, and nothing was kept for it.
   await page.evaluate((l) => window.__bridgeTest!.loadLevel(l), loadFixture('levels/m6-valid.json'));
   await page.evaluate((l) => window.__bridgeTest!.loadLevel(l), helpLevel());
-  expect((await hints(page)).revealed).toEqual([]);
+  expect(await hints(page)).toMatchObject({ revealed: 0, visitAssisted: false, guide: 'off' });
   expect((await designM8(page)).members).toEqual([]);
   expect(await storage(page)).toEqual(before);
 });
