@@ -1,6 +1,6 @@
 # M6: Game Loop, Acceptance Criteria
 
-**Status:** Draft, revised on 2026-11-21 after M5 and M12, awaiting approval. Decided so far: three starter levels ship in M6; the sandbox stays on the main menu; the result is a panel over the frozen scene, and closing it returns to Build automatically; the pier slot is bought by tapping its outline (option 1 of 5 considered; options 4 and 5 are in the post-MVP backlog).
+**Status:** Approved on 2026-11-21 (revised after M5 and M12). Decisions: three starter levels ship in M6; the sandbox stays on the main menu; the result is a panel over the frozen scene, and closing it returns to Build automatically; the pier slot is bought by tapping its outline (option 1 of 5 considered; options 4 and 5 are in the post-MVP backlog).
 **Goal:** a playable loop. It covers loading levels, the menus, terrain features, objectives and stars, the result screen, the failure banner and saving progress (§2, §7, §13).
 
 ## Levels and terrain
@@ -79,5 +79,34 @@
   - **WF-10** (offline single file).
 
 ## Manual sign-off
-- [ ] The whole loop feels smooth on your laptop using the single file.
-- [ ] The result and banner text are clear.
+Use the single-file build on your laptop (opened straight from disk), and look out for the following.
+
+**The loop**
+- [ ] Main menu → Level select → Build → Test → result panel → Back to build / Retry / Next / Level select all feel smooth, with no dead ends and no screen you can't get out of.
+- [ ] The browser's Back button goes back one screen. Esc on a menu or the result panel goes back, but in Build it only cancels a placement or clears a selection: it never throws you out of a level by surprise.
+
+**The result panel and the automatic return to Build**
+- [ ] The panel appears about 3 seconds after the result. Does that feel right, or too slow or too quick? Can you still see the bridge or the wreck behind it, and does the panel hide the important part of the scene?
+- [ ] After **Back to build** (or Esc, or tapping outside the panel), everything is exactly as it was before you pressed Test:
+  - the same design, with no broken members and no vehicle left on the screen;
+  - the camera where you had it;
+  - the same tool selected;
+  - Force Analysis open or closed as before, on the same load case.
+- [ ] **Retry** goes back and runs the test again straight away, with no extra clicks.
+- [ ] Your speed (Normal or Slow-mo) and vehicle choices stay as you set them, so you don't have to set them again for each test.
+- [ ] The Test bar's Reset still stops a test early when you don't want to wait for the result.
+
+**Words and numbers**
+- [ ] The stars, and the cost compared with the ★★ and ★★★ thresholds, make it obvious what you'd need to do for more stars.
+- [ ] The failure banner names a member you can actually find on the bridge, and its percentage and "when the truck was at N% of the span" match what you saw happen.
+- [ ] "Fell into the gap", "left hanging off the edge", "stalled" and "ran out of time" each read clearly.
+- [ ] Over budget: you can still test, and the result clearly says it isn't passed and by how much.
+
+**Levels, the pier and progress**
+- [ ] Each of the three starter levels can be solved, isn't trivial, and has a budget and star thresholds that feel fair. They're set by hand for now; M10 recalibrates them.
+- [ ] The pier slot is easy to spot, its price is clear, buying and selling it by tapping is obvious, the cost display follows, and Undo reverses it.
+- [ ] Close the file and open it again: your stars, unlocked levels, and the last and best design for each level are still there.
+- [ ] The sandbox is still on the main menu, gives no stars, and doesn't change your progress.
+
+**On the iPad (when one is available, with M12's checks)**
+- [ ] The menus, level select and result panel work by touch in both orientations.
