@@ -30,7 +30,7 @@ The project runs in two kinds of Claude Code session.
 - Touch rules from M12 apply to every new control: at least 44 × 44 px, nothing cut off in iPad portrait or landscape.
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
-## Next build: M8, Hints and Show Solution
+## Next build: M8, Hints and the solution guide
 - Criteria: `docs/acceptance/M08-hints-solution.md` (approved 2026-11-21, 23 criteria, decisions 1–13 at the top). Key points:
   - four hints per level: two texts, then the first third of the span as a see-through guide, then the full solution with Load into editor; there is no separate Show Solution button;
   - a confirmation before hint 3 or 4 shows a guide; after that, passes are assisted for the rest of the visit (AC-M8-23 defines a visit);

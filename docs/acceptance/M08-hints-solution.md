@@ -1,4 +1,4 @@
-# M8: Hints and Show Solution, Acceptance Criteria
+# M8: Hints and the solution guide, Acceptance Criteria
 
 **Status:** Approved 2026-11-21 (decisions recorded). Revised after M5, M6, M7 and M12, then for your decisions 1 to 9, then for decisions 10 to 13. IDs that keep their meaning are unchanged and marked *Revised 2026-11-21*. AC-M8-10 to 23 are new.
 
@@ -35,6 +35,8 @@
     - Either way, the validator checks that the part shown is non-empty and isn't the whole reference.
     - An override must list fewer than half of the reference's members. That limit is enforced for overrides only; for the automatic third it's a guideline for authors.
 13. **Backlog:** a "joints only" hint step, before the partial solution, is logged in REQUIREMENTS §16 for after the MVP.
+
+*Review 2026-11-21, after M7 and AC-M5-28/29 were built:* the browser's Back button from the replay keeps the visit (AC-M8-23); River crossing's hint 2 now says "as long as" rather than "as hard as" First crossing (it has a truck, not a car); Soft ground's hint 2 points at Force Analysis's anchor check (AC-M5-28); and the milestone is renamed from "Hints and Show Solution", since there's no Show Solution button.
 
 **Goal:** four tiers of hints in which the last two show the solution as a see-through guide; loading the solution into the editor with one undo; and stars that show what you earned on your own (§1, §2, §8, §13).
 **Builds on:**
@@ -176,8 +178,8 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   | Level | Hint 1: Getting started | Hint 2: The core idea |
   |---|---|---|
   | First crossing (`l01`) | "Road is the only material wheels can drive on, and no piece can be longer than 2 m. Start with a road from bank to bank, then use wood to hold it up." | "Triangles keep their shape under load; squares fold flat. Make every part of your bridge out of triangles." |
-  | Soft ground (`l02`) | "You have road, wood and steel. Steel is strong, but it weighs three times as much as wood per metre, and everything the bridge weighs ends up on the two soil anchors." | "Each soil anchor holds only 39 kN before it pulls out. The lighter the bridge, the more of that grip is left for the truck." |
-  | River crossing (`l03`) | "The river is 16 m wide, far more than any one piece can reach. The pier in the middle costs $1,500: tap its dashed outline to buy it, and tap it again to sell it." | "The forces in a bridge grow quickly with its span. A support in the middle turns one long span into two short ones, each about as hard as First crossing." |
+  | Soft ground (`l02`) | "You have road, wood and steel. Steel is strong, but it weighs three times as much as wood per metre, and everything the bridge weighs ends up on the two soil anchors." | "Each soil anchor holds only 39 kN before it pulls out. The lighter the bridge, the more of that grip is left for the truck. Force Analysis shows how much of each anchor's grip your bridge uses." |
+  | River crossing (`l03`) | "The river is 16 m wide, far more than any one piece can reach. The pier in the middle costs $1,500: tap its dashed outline to buy it, and tap it again to sell it." | "The forces in a bridge grow quickly with its span. A support in the middle turns one long span into two short ones, each about as long as First crossing." |
 
   | Level | Road, and the end of the first third | Hint 3 shows (checked against `src/levels/l0N.json`) |
   |---|---|---|
@@ -279,11 +281,12 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 - **AC-M8-23** `[Logic]` (§1, §8). *New (decision 6C).* **What a visit is, and what makes a pass assisted.**
   - **A visit begins** when Build opens on a level. That's from level select, from **Next**, or with the test hook's `loadLevel`.
   - **A visit ends** when any of these happens:
-    - Build is left for level select or the main menu: the **Levels** button, the result panel's **Level select**, or the browser's Back button;
+    - Build is left for level select or the main menu: the **Levels** button, the result panel's **Level select**, or the browser's Back button from Build (*revised 2026-11-21*: Back from the replay doesn't count, see below);
     - another level, or the sandbox, is opened. **Next** does this;
     - the page is reloaded or closed.
   - **These don't end a visit:**
     - testing, the result panel and the replay;
+    - the browser's Back button from the replay, which only goes back to the result panel (AC-M7-07). *Added 2026-11-21 after M7 was built.*
     - **Back to build** and **Retry**;
     - Force Analysis, undo and redo;
     - collapsing the hint panel, and hiding the guide.

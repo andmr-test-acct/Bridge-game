@@ -189,3 +189,32 @@ test('AC-M8-22: the result, including assisted and the star counts, is saved whe
   await expect(byTestId(page, 'main-menu')).toBeVisible();
   expect((await progressM8(page))[0]).toMatchObject({ stars: 3, ownStars: 0, assistedStars: 3 });
 });
+
+// Added 2026-11-21 in the review after M7 was built: Back from the replay only goes back to the result panel
+// (AC-M7-07), so it doesn't end the visit (AC-M8-23).
+test('AC-M8-23: the browser’s Back from the replay goes back to the result panel and keeps the visit', async ({ page }) => {
+  test.setTimeout(90_000);
+  await openApp(page, build.url());
+  await startLevel(page, 1);
+  await revealTo(page, 3);
+  expect((await hints(page)).visitAssisted, 'fixture check: the visit is assisted').toBe(true);
+  await useDesign(page, starter(1).reference); // your own design (origin 'player'): assisted only through the visit
+  const r = await runTest(page);
+  expect(r.passed).toBe(true);
+  expect((await resultM8(page))!.assisted).toBe(true);
+
+  await openReplay(page);
+  await page.goBack();
+  await expect(byTestId(page, 'replay-bar')).toBeHidden();
+  await expect(byTestId(page, 'result-panel')).toBeVisible();
+  expect((await hints(page)).visitAssisted, 'still the same visit').toBe(true);
+
+  await byTestId(page, 'result-back').click();
+  await expect(byTestId(page, 'hint-panel')).toBeVisible();
+  const h = await hints(page);
+  expect(h).toMatchObject({ visitAssisted: true, guide: 'partial' });
+  // Retry on the same visit: still assisted.
+  await byTestId(page, 'test-start').click();
+  await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
+  expect((await resultM8(page))!.assisted).toBe(true);
+});

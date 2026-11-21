@@ -155,7 +155,7 @@ A vehicle is a body on two or more wheels that drives at a constant speed. Each 
 
 Each level is a JSON file. It holds the terrain, anchors, build area, budget, allowed materials, vehicles, objectives, hints, reference solution(s) and the "Why this works" text. The fields `schemaVersion`, `pack`, `difficulty` and `tags` are part of it from the start.
 
-## 8. Hints and Show Solution [MVP]
+## 8. Hints and the solution guide [MVP]
 - **Hint button:** each level has exactly four hints of increasing strength, stored in its JSON. Each press shows the next one:
   1. **Getting started:** text about the materials and the general approach.
   2. **The core idea:** text about the key structural idea, not the layout. For example, *"Triangles keep their shape under load; squares fold flat."*
@@ -388,7 +388,7 @@ Milestone numbers are IDs. This list is in build order, and M12 is built straigh
 - **M12 (built after M5): Touch and tablet controls.** Drag to place with live snapping, finger-sized snap areas, connecting to a member's span, two-finger pan and pinch zoom, trackpad and keyboard camera controls, a Cancel button, an iPad layout, and Test mode and Force Analysis by touch. See [acceptance/M12-touch.md](acceptance/M12-touch.md).
 6. **Game loop.** Level loader and validator, win and lose detection, objectives and stars, the result screen and failure banner, and saving progress.
 7. **Replay.** Re-running the test for replay (no stored frames), slow motion, and a scrubber that marks the first failure.
-8. **Hints and Show Solution.** Tiered hints, the overlay, loading into the editor, and assisted tracking.
+8. **Hints and the solution guide.** Four hint tiers, the see-through guide, loading into the editor, and assisted (semi-solid) stars.
 9. **Physics explanations.** The diagnosis rules, explanation cards with "See it" links, "Why this works", and the compare view.
 10. **Level validation pipeline.** The feasibility checks, the robustness runner, the optimiser CLI, calibration, and the CI checks.
 11. **Levels 1–10 and balancing.** For each level: author it, write its hints and explanation, run the optimiser to set the budget and stars, play-test it, and adjust.
