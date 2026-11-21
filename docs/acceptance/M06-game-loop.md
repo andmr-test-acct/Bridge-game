@@ -54,6 +54,7 @@
   - Any of these returns to Build automatically, with everything as it was before the test: the design, the camera, the tool, and Force Analysis open or closed with its load case. There is no separate Reset step. The Test bar's Reset button still ends a test early.
   - The starting speed and vehicle choice are preferences, so they stay as they were.
   - In the sandbox, the panel shows the outcome and failure banner without stars.
+  - *Note added 2026-11-21 for M7:* M7 adds a **Replay** button to the panel after every result. It's the one button that doesn't return to Build: it opens the replay, and leaving the replay brings the panel back (AC-M7-06, AC-M7-07).
 - **AC-M6-14** `[Browser]` (§5). **The failure banner.**
   - When a member breaks, the banner text follows this exact pattern: "{Material} member {id} failed in {mode} at {utilisation}% of capacity when the {vehicle} was at {position}% of the span." For example: "Wood member M12 failed in buckling at 134% of capacity when the truck was at 62% of the span." The values match `SimResult.failure`, rounded to whole numbers.
   - Anchor pull-outs and mechanisms use their own wording.

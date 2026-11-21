@@ -58,6 +58,18 @@ export function warren(n: number, opts: { panel?: number; h?: number; load?: num
   };
 }
 
+/**
+ * A 200-member bridge that stands: warren(50) (101 joints, 199 members, a 100 m span) with an extra vertical support
+ * under every `every`-th bottom joint, so each span is short enough to carry its own weight and a car. (warren(50) on
+ * its own collapses under its own weight at the start.) No applied loads.
+ */
+export function standingWarren(n = 50, every = 5): TrussModel {
+  const model = warren(n);
+  const piers = [];
+  for (let i = every; i < n; i += every) piers.push({ node: `B${i}`, x: false, y: true });
+  return { ...model, supports: [...model.supports, ...piers], loads: [] };
+}
+
 /** Deck segments along the bottom chord of a model built by warren(). */
 export function warrenDeck(model: TrussModel) {
   const pos = new Map(model.nodes.map((n) => [n.id, n]));

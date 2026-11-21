@@ -9,7 +9,7 @@ import { VEHICLES } from '../../../src/core/vehicles';
 import { Simulation } from '../../../src/physics/dynamic/simulation';
 import type { LoadModifier } from '../../../src/physics/loads/modifiers';
 import { solveTruss } from '../../../src/physics/static/solver';
-import { loadTruss, median, warren } from '../../support/trusses';
+import { loadTruss, median, standingWarren } from '../../support/trusses';
 
 describe('AC-M5-14: load modifiers apply to both solvers', () => {
   it('AC-M5-14: a constant sideways force gives matching reactions (direction, and size within 10%)', () => {
@@ -38,9 +38,10 @@ describe('AC-M5-14: load modifiers apply to both solvers', () => {
 
 describe('AC-M5-18: frame time', () => {
   it('AC-M5-18: a 200-member bridge with a car computes each 1/60 s frame in under 8 ms (median)', () => {
-    const model = warren(50); // 199 members
+    // A 199-member Warren truss that stands under its own weight and the car (warren(50) alone collapses at once).
+    const model = standingWarren();
     expect(model.members.length).toBeGreaterThanOrEqual(199);
-    const sim = new Simulation({ ...model, loads: [] }, { vehicles: [{ vehicle: VEHICLES.car }] });
+    const sim = new Simulation(model, { vehicles: [{ vehicle: VEHICLES.car }] });
     for (let i = 0; i < 30; i++) sim.step(); // warm-up
     const times: number[] = [];
     for (let i = 0; i < 120; i++) {

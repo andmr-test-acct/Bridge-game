@@ -314,7 +314,7 @@ src/
   render/      canvas renderer, camera/zoom, stress colours, FBD arrows, ghost overlay
   ui/          DOM overlay: menus, toolbar, HUD, analysis panel, result screen
   editor/      build tools, grid snap, mirror, command-pattern undo/redo
-  replay/      frame recorder + scrubber
+  replay/      run log + re-run player + scrubber
   storage/     localStorage progress + designs (versioned)
   levels/      packs/<pack>/levelNN.json
 tools/         Node CLIs: optimize-level, validate-levels
@@ -386,7 +386,7 @@ Milestone numbers are IDs. This list is in build order, and M12 is built straigh
 5. **Dynamic simulation.** Constraints, gravity, breakage, cables, anchors, stress colours, vehicles, and the `LoadModifier` hook.
 - **M12 (built after M5): Touch and tablet controls.** Drag to place with live snapping, finger-sized snap areas, connecting to a member's span, two-finger pan and pinch zoom, trackpad and keyboard camera controls, a Cancel button, an iPad layout, and Test mode and Force Analysis by touch. See [acceptance/M12-touch.md](acceptance/M12-touch.md).
 6. **Game loop.** Level loader and validator, win and lose detection, objectives and stars, the result screen and failure banner, and saving progress.
-7. **Replay.** The frame recorder, slow motion, and a scrubber that marks the first failure.
+7. **Replay.** Re-running the test for replay (no stored frames), slow motion, and a scrubber that marks the first failure.
 8. **Hints and Show Solution.** Tiered hints, the overlay, loading into the editor, and assisted tracking.
 9. **Physics explanations.** The diagnosis rules, explanation cards with "See it" links, "Why this works", and the compare view.
 10. **Level validation pipeline.** The feasibility checks, the robustness runner, the optimiser CLI, calibration, and the CI checks.

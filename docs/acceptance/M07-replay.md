@@ -1,6 +1,15 @@
 # M7: Replay, Acceptance Criteria
 
-**Status:** Draft, revised on 2026-11-21 after M5, M12 and the M6 revisions (awaiting approval). The first draft was written before those milestones. Every criterion has been brought up to date (AC-M7-01 to 07 keep their IDs), and AC-M7-08 to AC-M7-15 are new.
+**Status:** Approved on 2026-11-21. Revised after M5, M12 and M6 (AC-M7-01 to 07 keep their IDs; AC-M7-08 to 15 are new).
+**Decisions (2026-11-21):**
+1. The replay **re-runs the simulation** instead of storing frames. It's lighter in code and memory, and the simulation is deterministic, so a re-run shows exactly what you saw.
+2. Jump to failure lands paused on the last frame before the break.
+3. Leaving the replay offers both the result panel and Back to build.
+4. A **Replay** button is offered on the result panel after every result, wins included. It never starts by itself.
+5. A see-through outline of the vehicle marks where it was at the moment of failure.
+6. The speeds are 1× and ¼×, plus frame stepping.
+7. No per-frame storage, so there's no memory cap to set.
+8. Scrubbing during a live run and replaying the last run from Build are in the backlog (REQUIREMENTS §16).
 **Goal:** after every test run, you can watch it again. You can scrub through it, step frame by frame and slow it down, and the first failure is marked and highlighted (§5).
 **Builds on:**
 - M5: the deterministic simulation in fixed 1/60 s frames, the Test bar, and the run stopping 3 s after its result.
@@ -17,17 +26,16 @@
 - **Frames:**
   - Frame 0 is the state when Test is pressed, after the static start (M5, "Starting state").
   - Frame k is the state after k calls to `sim.step()`, at simulated time k/60 s.
-  - The recording holds every frame from 0 to the frame on which the run stops (AC-M5-22). That last frame is `resultFrame + 180`, where `resultFrame = round(SimResult.duration × 60)`.
-- **Recorded, not re-simulated:** the replay shows recorded frames and never re-runs the simulation. Only the tests re-simulate, to check the recording against a fresh run (AC-M7-02).
-- **Recorder** (`src/replay/recorder.ts`, the `replay/` folder of REQUIREMENTS §14.1):
-  - `new Recorder(sim)` records frame 0 straight away. `rec.capture()` records the frame the simulation is on, and `TestSession` calls it after every `sim.step()`. `TestSession` exposes it as `session.recording`.
-  - It provides `rec.frameCount`, `rec.frame(k): ReplayFrame`, `rec.frameAtTime(t)` (the nearest frame, ties going to the earlier one), `rec.marks: ReplayMark[]`, `rec.resultFrame` (null until the result) and `rec.byteLength`.
-  - `ReplayFrame` is `{ index, time, joints: Float64Array, utilisation: Float64Array, broken: Uint8Array, released: Uint8Array, vehicles: { wheels: Vec2[]; state: VehicleState }[] }`. `joints` holds x and y interleaved, in `sim.nodes` order. `utilisation` and `broken` are in `sim.members` order, and `released` is in `sim.supportIds` order.
-  - Everything is stored in typed arrays, so `byteLength` (the total bytes allocated) measures its memory.
-  - `ReplayMark` is `{ kind: 'failure' | 'break' | 'result'; frame: number; member: string | null; anchor: string | null }`.
+  - The replay covers every frame from 0 to the frame on which the run stops (AC-M5-22). That last frame is `resultFrame + 180`, where `resultFrame = round(SimResult.duration × 60)`.
+- **Re-run, not recorded (decision 1):** the replay keeps the run's inputs (level, design, vehicles and simulation options), its marks and its frame count, and shows frame k by running a fresh simulation k frames. Nothing is stored per frame. (`src/replay/`, the `replay/` folder of REQUIREMENTS §14.1.)
+- **Run inputs:** `TestSession` exposes `session.replaySource`: `{ make(): Simulation; frameCount; resultFrame; marks: ReplayMark[] }`. `make()` builds a fresh simulation identical to the one the test ran.
+- **Run log** (`src/replay/run-log.ts`): `new RunLog(sim)`, then `log.capture()` after every `sim.step()` (`TestSession` does this). It notes the frame of each break and of the result, and nothing else: `log.frameCount`, `log.resultFrame` (null until the result) and `log.marks`.
+- **`ReplayMark`** is `{ kind: 'failure' | 'break' | 'result'; frame: number; member: string | null; anchor: string | null }`.
+- **`ReplayFrame`** (what the player shows, read from its simulation) is `{ index, time, joints: Float64Array, utilisation: Float64Array, broken: Uint8Array, released: Uint8Array, vehicles: { wheels: Vec2[]; state: VehicleState }[] }`. `joints` holds x and y interleaved, in `sim.nodes` order. `utilisation` and `broken` are in `sim.members` order, and `released` is in `sim.supportIds` order. `frameOf(sim)` (`src/replay/frame.ts`) reads one from any simulation.
 - **Simulation additions:** read-only `nodes` (node IDs in model order), `supportIds`, `frameIndex`, and `breaks`, which lists every `BreakEvent` so far, including those after the result. (`SimResult` is fixed at the result, so it leaves out breaks during the play-on.) Nothing else in the simulation changes.
 - **Player** (`src/replay/player.ts`, DOM-free):
-  - `new ReplayPlayer(recording)` has `frame`, `playing` and `speed`;
+  - `new ReplayPlayer(source)` has `frame`, `playing`, `speed`, `sim` (its simulation, at `frame`), `current(): ReplayFrame`, and `restarts` (how many times it has re-run from frame 0);
+  - seeking forward steps its simulation on from where it is; seeking backward re-runs from frame 0 (one restart);
   - it has `play()`, `pause()`, `slowMotion()`, `step(±1)`, `seek(frame)`, `jumpToFailure()`, `nextMark()` and `previousMark()`;
   - `advance(realSeconds)` works like `TestSession.advance`, with the same 0.25 s cap per call.
 - **Break frame and moment of failure:**
@@ -49,14 +57,14 @@
     - `banner` is the banner text, or null.
   - While the replay is open, `getSim()` still describes the stopped run, unchanged.
 
-## Recording
-- **AC-M7-01** `[Logic]` (§5). *Revised 2026-11-21.* **Every frame of the run is recorded, within a memory budget.**
-  - The recording has one frame for every simulated frame from 0 to the frame on which the run stops: `frameCount === resultFrame + 181`. Nothing is skipped or repeated: `frame(k).index === k` and `frame(k).time === k/60`.
-  - Nothing is recorded after the run stops, and nothing is recorded in Build mode.
-  - **Memory:** for the 200-member bridge of AC-M5-18 (`warren(50)`: 101 joints and 199 members) with a car, 3,781 captured frames take a `byteLength` of at most 20 MB. That's the longest run with the default 60 s time limit, plus the 3 s play-on. At about 3.4 KB a frame it needs about 13 MB, and a typical starter-level bridge needs a few MB.
-  - This replaces the first draft's "most recent 120 s" buffer. A run always stops by its time limit plus 3 s, so the whole run is kept.
-- **AC-M7-02** `[Logic]` (§14.2). *Revised 2026-11-21.* **The recording matches the run bit for bit.**
-  - Take every recorded frame k, and a fresh simulation of the same level, design and vehicles stepped k times. Every value is exactly the same (`Object.is` on every number):
+## Re-running the run
+- **AC-M7-01** `[Logic]` (§5). *Revised 2026-11-21 (decision 1).* **The replay re-runs the test; nothing is stored per frame.**
+  - The replay covers every frame from 0 to the frame on which the run stopped: `frameCount === resultFrame + 181`. Frame k is at simulated time k/60 (`current().index === k`, `current().time === k/60`).
+  - The replay source holds only the run's inputs, its marks and its frame count. Its size doesn't grow with the length of the run: a 60 s run and a 5 s run of the same design have sources of the same size.
+  - Seeking forward steps on from the frame shown (no restart). Seeking backward re-runs from frame 0 (exactly one restart). Playing and stepping forward never restart.
+  - Nothing is kept once you leave the replay and its result panel.
+- **AC-M7-02** `[Logic]` (§14.2). *Revised 2026-11-21.* **The replay matches the run bit for bit.**
+  - Take every frame k of the live run, and the replay's frame k, however it was reached (stepping forward, seeking forward, or seeking backward with a restart). Every value is exactly the same (`Object.is` on every number):
     - every joint position;
     - every member's utilisation and broken flag;
     - every anchor's released flag;
@@ -68,7 +76,7 @@
     - a vehicle left hanging off the edge (AC-M5-23);
     - a soil anchor pulling out;
     - a roller that runs off its bearing.
-  - **Recording doesn't change the run:** with and without a Recorder attached, the `SimResult` and every frame are identical.
+  - The replay's `SimResult` and marks match the live run's.
   - This replaces the first draft's 1e-9 m tolerance.
 - **AC-M7-08** `[Logic]` (§5, §9.1). **The marks.**
   - Every member that breaks and every soil anchor that pulls out gets a mark at its break frame. This includes breaks during the 3 s play-on.
@@ -89,7 +97,7 @@
 - **AC-M7-07** `[Browser]` (§2, §5). *Revised 2026-11-21.* **Leaving the replay.**
   - **Result** (`replay-close`), Esc and the browser's Back button go back one screen, as in AC-M6-06. The result panel appears again over the run's last frame, exactly as it was before, with all its M6 buttons.
   - **Back to build** (`replay-build`) does the same as the panel's Back to build. You're back in Build with everything as it was before the test (AC-M6-13).
-  - The recording is dropped whenever you return to Build, by any route (including Retry, Next and Level select), and whenever another level is loaded. `getSim()` and `getReplay()` are then null. A new test makes a new recording.
+  - The replay is dropped whenever you return to Build, by any route (including Retry, Next and Level select), and whenever another level is loaded. `getSim()` and `getReplay()` are then null. A new test makes a new replay.
   - The replay never changes the design: it's deep-equal to the design before the test.
 
 ## The scrubber and the controls
@@ -115,7 +123,7 @@
     - When the scrubber has keyboard focus, ← and → step one frame, and Home and End go to the first and last frame. These are the range input's own keys.
     - Otherwise the arrow keys pan the camera, as in AC-M12-11. (The first draft used ← and → for stepping, which clashed with this.)
 - **AC-M7-06** `[Browser]` (§5). *Revised 2026-11-21.* **Each frame is drawn as the live run drew it.**
-  - Members show the stress colours of AC-M5-15, from that frame's recorded utilisation. `getReplay().members` on frame k is equal to what `getSim().members` was on live frame k: band, colour, utilisation and broken flag.
+  - Members show the stress colours of AC-M5-15, from that frame's utilisation. `getReplay().members` on frame k is equal to what `getSim().members` was on live frame k: band, colour, utilisation and broken flag.
   - Broken members are drawn as snapped stubs and loose anchors as loose. Vehicles are drawn where their wheels were, including vehicles that are hanging or falling. All of this is as in Test mode.
   - The stress legend from the Test bar is shown in the replay bar.
 
@@ -142,9 +150,11 @@
   - The scrubber's track is at least 300 px long, and its thumb is at least 44 px tall and 44 px wide. Dragging the thumb with a finger scrubs, and tapping the track jumps to that point.
   - Two-finger pan and pinch zoom work during the replay, whether it's playing or paused, and they don't move the scrubber. Taps on the bridge don't edit the design.
   - Every replay key (P, S, `,`, `.` and Esc) has an on-screen control (AC-M12-19).
-- **AC-M7-14** `[Logic]` (§5, §14.2). **Recording and seeking are quick.**
-  - Recording adds at most 0.5 ms to the median frame time of AC-M5-18. A 200-member frame, with recording on, still takes under 8 ms.
-  - Seeking never re-runs the simulation. In the 3,781-frame recording of AC-M7-01, the median of 100 seeks to random frames takes under 1 ms, including building the `ReplayFrame`.
+- **AC-M7-14** `[Logic]` (§5, §14.2). *Revised 2026-11-21 (decision 1).* **Seeking is quick.**
+  - **Starter levels:** for each starter level's reference design, seeking from the start to the run's last frame takes under 0.5 s, and the median of 20 seeks to random frames (each from wherever the previous one left off) takes under 0.25 s. A full re-run of a starter level takes about 0.1 s.
+  - **The worst case:** a 200-member bridge that **stands** for the whole run, with a car: a Warren truss with a support under every fifth deck joint (`standingWarren()` in `tests/support/trusses.ts`). Seeking from the start to frame 3,780, the end of the longest run with the default 60 s time limit, takes under 4 s (about 2 s measured). (`warren(50)` on its own, a 100 m span only 2 m deep, collapses at the start, so timing it measures a wreck. AC-M5-18's test uses the standing bridge too.)
+  - **Playing and stepping forward** cost one simulation step per frame, with no restart, so 1× keeps up with real time (AC-M5-18's 8 ms per frame). Keeping the run log (the marks and the frame count) adds at most 0.5 ms to a frame.
+  - If seeking backward on big bridges ever feels slow, keeping a snapshot every few seconds is the planned fix (see "Later").
 
 ## Saving progress
 - **AC-M7-15** `[Browser]` (§2, §11). **The replay doesn't touch saved data.**
@@ -152,19 +162,19 @@
   - Opening the replay, scrubbing it and leaving it leaves `localStorage` exactly as it was, with every key and value unchanged.
   - Replays are never saved. If you reload the page during a replay, the game opens as M6 does after any reload, with no replay and no error.
   - So there's no old replay data to upgrade, and the save format doesn't change.
+  - Nothing is stored per frame, so the replay adds no noticeable memory (AC-M7-01).
 
 ## Implementation tests expected
 - **Unit:**
-  - converting between frames and time, and `frameAtTime`;
+  - converting between frames and time;
   - the break-frame rule, including a break at the first substep of a frame;
   - building the marks list;
-  - the player: play, pause, speed, stepping, seeking, jumping, previous and next mark, and the end of the recording;
-  - counting `byteLength`;
+  - the player: play, pause, speed, stepping, seeking forward and backward (restarts), jumping, previous and next mark, and the end of the run;
   - formatting the clock text.
 - **Integration:**
-  - the simulation and the recorder, compared with a fresh run of the same simulation;
-  - `TestSession`, then the recorder, then the player, then the renderer drawing a recorded frame;
-  - the game flow from the result panel to the replay, back to the result panel, then to Build, with the recording dropped.
+  - the live run against the replay's frames, reached by stepping and by seeking both ways;
+  - `TestSession`, then the replay source, then the player, then the renderer drawing the replay's frame;
+  - the game flow from the result panel to the replay, back to the result panel, then to Build, with the replay dropped.
 - **E2E:** **WF-07** (learn from failure), in its M7 form:
   1. A wood bridge fails under the truck, and the banner names member X.
   2. Replay opens at the moment of failure, with X highlighted.
@@ -183,7 +193,7 @@ Use the single-file build on your laptop, then the iPad when one is available, a
 - [ ] The banner in the replay bar and the highlighted member agree.
 
 **Scrubbing and the controls**
-- [ ] Dragging the scrubber back and forth is smooth, with no lag, even on a large bridge.
+- [ ] Dragging the scrubber back and forth feels smooth. Dragging backwards re-runs from the start, so check it doesn't lag on a starter level (expected well under a second). If it does, keeping a snapshot every few seconds is a cheap fix.
 - [ ] The marks are easy to see, and Previous and Next mark are a quick way to get between breaks.
 - [ ] Slow-mo ¼× and frame stepping are enough. Or would you like a slower speed, or a fast forward past the vehicle's approach?
 - [ ] `,` and `.` for stepping feel natural, and the arrow keys still pan the camera.
@@ -196,5 +206,6 @@ Use the single-file build on your laptop, then the iPad when one is available, a
 - [ ] Scrubbing with a finger, the step buttons, and two-finger pan and zoom during the replay all work in both orientations.
 
 ## Later (not in M7)
-- **Sharing a replay.** Because the simulation is deterministic, a replay could be shared as the level ID and version, the design, the vehicle choice and a physics version, then re-simulated by whoever opens it. This belongs with Sharing in REQUIREMENTS §11. One caveat: the physics uses `Math.hypot`, `Math.sin`, `Math.cos` and `Math.atan2`, which JavaScript doesn't require to give identical results in every browser engine. So a run re-simulated in Safari might differ slightly from one in Chrome. M7's replay isn't affected, because it plays back the frames that were recorded.
-- **Scrubbing back during a live run**, and **replaying the last run from Build**.
+- **Sharing a replay.** Because the simulation is deterministic, a replay could be shared as the level ID and version, the design, the vehicle choice and a physics version, then re-simulated by whoever opens it. This belongs with Sharing in REQUIREMENTS §11. One caveat: the physics uses `Math.hypot`, `Math.sin`, `Math.cos` and `Math.atan2`, which JavaScript doesn't require to give identical results in every browser engine. So a run re-simulated in Safari might differ slightly from one in Chrome. M7's replay isn't affected, because it re-runs in the same browser that ran the test.
+- **Scrubbing back during a live run**, and **replaying the last run from Build**: both in the backlog (REQUIREMENTS §16).
+- **Snapshots every few seconds**, if seeking backward ever feels slow on big bridges.

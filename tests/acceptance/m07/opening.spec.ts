@@ -8,7 +8,7 @@
 // (Back to build), and the scrubber "replay-scrubber" (<input type="range"> from 0 to frameCount − 1, step 1, whose
 // value is the frame shown). Result, Esc and the browser's Back go back one screen, to the result panel.
 // Hook: getReplay() (null unless the replay is open) and getSim().frame / .joints: see tests/support/hook-m07.ts.
-// The recording is dropped whenever you return to Build, by any route, and whenever another level is loaded.
+// The replay is dropped whenever you return to Build, by any route, and whenever another level is loaded.
 import { expect, test, type Page } from '@playwright/test';
 import { trackProblems, expectNoProblems } from '../../support/browser';
 import { analysis, byTestId, design, editor, loadFixture, useTestBuild } from '../../support/game';
@@ -141,7 +141,7 @@ test('AC-M7-07: Result, Esc and the browser’s Back go back to the result panel
 });
 
 // Assumes decision 3: leaving the replay offers both Result and Back to build.
-test('AC-M7-07: Back to build returns to Build exactly as before the test, with the recording dropped', async ({ page }) => {
+test('AC-M7-07: Back to build returns to Build exactly as before the test, with the replay dropped', async ({ page }) => {
   await openWarren(page, build.url(), 'wood', ['truck']);
   await byTestId(page, 'tool-select').click();
   await byTestId(page, 'analysis-toggle').click();
@@ -167,7 +167,7 @@ test('AC-M7-07: Back to build returns to Build exactly as before the test, with 
 });
 
 // Assumes decision 8: no replaying the last run from Build.
-test('AC-M7-07: the recording is dropped on every way back to Build (Back, Retry, Next, Level select) and when another level loads', async ({ page }) => {
+test('AC-M7-07: the replay is dropped on every way back to Build (Back, Retry, Next, Level select) and when another level loads', async ({ page }) => {
   await openApp(page, build.url());
   await startLevel(page, 1);
 
@@ -181,7 +181,7 @@ test('AC-M7-07: the recording is dropped on every way back to Build (Back, Retry
   await expect(byTestId(page, 'replay-bar')).toBeHidden();
   await expect(byTestId(page, 'result-replay')).toBeHidden();
 
-  // Retry: the old recording goes, and the new live run has none to show yet.
+  // Retry: the old replay goes, and the new live run has none to show yet.
   await passWithReference(page, 1);
   await openReplay(page);
   await byTestId(page, 'replay-close').click();
@@ -218,7 +218,7 @@ test('AC-M7-07: the recording is dropped on every way back to Build (Back, Retry
   await expect(byTestId(page, 'replay-bar')).toBeHidden();
 });
 
-test('AC-M7-07: a new test makes a new recording', async ({ page }) => {
+test('AC-M7-07: a new test makes a new replay', async ({ page }) => {
   await openWarren(page, build.url(), 'wood', ['truck']);
   await runTest(page);
   const first = await openReplay(page);
