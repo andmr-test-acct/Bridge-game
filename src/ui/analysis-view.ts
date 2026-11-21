@@ -5,7 +5,10 @@ import type { Editor } from '../core/editor';
 import type { LevelSpec } from '../core/level';
 import { analyseDesign, deckFromDesign, levelVehicle, type DesignAnalysis, type LoadCase } from '../physics/static/analyse';
 import { sweepPositions } from '../physics/static/envelope';
-import { vehicleWheels } from '../physics/static/vehicle-loads';
+import { vehicleWheels, wheelNodeLoads } from '../physics/static/vehicle-loads';
+import { MATERIALS } from '../core/materials';
+import { axleLabel } from '../core/vehicles';
+import { GRAVITY } from '../physics/constants';
 import type { MemberState } from '../physics/static/solver';
 import { analysisColour } from '../render/analysis-colours';
 import type { Builder } from './builder';
@@ -28,11 +31,23 @@ export interface VehicleInfo {
   wheels: { x: number; y: number }[];
 }
 
+/** One part of a joint's applied load (kN): its share of self-weight, or one wheel's share. */
+export interface LoadPart {
+  kind: 'self-weight' | 'wheel';
+  label: string;
+  fx: number;
+  fy: number;
+}
+
 export interface FreeBodyDiagram {
   joint: string;
   arrows: FbdArrow[];
   sumFx: number;
   sumFy: number;
+  /** What the applied load is made of (AC-M5-26). */
+  loadParts: LoadPart[];
+  /** e.g. "Applied load (self-weight + Heavy truck)". */
+  loadTitle: string;
 }
 
 export interface AnalysisMemberInfo {
@@ -77,7 +92,8 @@ interface Source {
 
 export class AnalysisView {
   open = false;
-  loadCase: LoadCase = 'self-weight';
+  /** Opens on the worst case: "will it hold?" is usually the question (AC-M5-27). */
+  loadCase: LoadCase = 'envelope';
   vehiclePosition = 0.5;
   revision = 0;
   result: DesignAnalysis | null = null;
@@ -216,7 +232,29 @@ export class AnalysisView {
     if (reaction) arrows.push({ kind: 'reaction', id: joint, fx: reaction.fx, fy: reaction.fy });
     const sumFx = arrows.reduce((s, a) => s + a.fx, 0);
     const sumFy = arrows.reduce((s, a) => s + a.fy, 0);
-    return { joint, arrows, sumFx, sumFy };
+    const { parts, vehicleName } = this.loadParts(joint, r.vehicleS);
+    const loadTitle = vehicleName ? `Applied load (self-weight + ${vehicleName})` : 'Applied load (self-weight)';
+    return { joint, arrows, sumFx, sumFy, loadParts: parts, loadTitle };
+  }
+
+  /** The joint's share of self-weight, and each wheel pressing on it at vehicle position s. */
+  private loadParts(joint: string, s: number | null): { parts: LoadPart[]; vehicleName: string | null } {
+    const { editor } = this.source;
+    const pos = editor.positions();
+    let weight = 0;
+    for (const m of editor.design.members) {
+      if (m.a !== joint && m.b !== joint) continue;
+      const a = pos.get(m.a)!;
+      const b = pos.get(m.b)!;
+      weight += (MATERIALS[m.material].massPerMetre * Math.hypot(b.x - a.x, b.y - a.y) * GRAVITY) / 1000 / 2;
+    }
+    const parts: LoadPart[] = [{ kind: 'self-weight', label: 'Self-weight', fx: 0, fy: -weight }];
+    if (s === null || this.loadCase === 'self-weight') return { parts, vehicleName: null };
+    const level = this.source.vehicleLevel ?? this.source.level;
+    const vehicle = levelVehicle(level);
+    const wheels = wheelNodeLoads(deckFromDesign(level, editor.design), vehicle, s).filter((w) => w.node === joint);
+    for (const w of wheels) parts.push({ kind: 'wheel', label: axleLabel(vehicle, w.axle), fx: 0, fy: w.fy });
+    return { parts, vehicleName: wheels.length ? vehicle.name : null };
   }
 
   selectedJoint(): string | null {

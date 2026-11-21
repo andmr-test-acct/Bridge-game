@@ -321,3 +321,19 @@
 #ui .legend.stress i.danger {
   background: #e53935;
 }
+
+/* Parts of a joint's applied load in the free body diagram (AC-M5-26). */
+#ui .fbd-load-part {
+  padding-left: 18px;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+#ui .fbd-load-part::before {
+  content: '└ ';
+  color: #9ca3af;
+}
+
+#ui .fbd-load-part.wheel {
+  color: #1e3a8a;
+}

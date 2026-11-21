@@ -50,3 +50,19 @@ describe('vehicleWheels', () => {
     expect(vehicleWheels([], twoAxle, 0.5)).toEqual([]);
   });
 });
+
+describe('wheelNodeLoads (AC-M5-26)', () => {
+  it('gives each axle’s share on each joint; together they are the node loads', async () => {
+    const { vehicleNodeLoads, wheelNodeLoads } = await import('../../../src/physics/static/vehicle-loads');
+    const { VEHICLES } = await import('../../../src/core/vehicles');
+    const pts = [0, 2, 4, 6].map((x, i) => ({ id: `N${i}`, x, y: 0 }));
+    const deck = pts.slice(1).map((b, i) => ({ a: pts[i], b }));
+    for (const s of [0.1, 0.33, 0.5, 0.9]) {
+      const wheels = wheelNodeLoads(deck, VEHICLES['heavy-truck'], s);
+      const sum = new Map<string, number>();
+      for (const w of wheels) sum.set(w.node, (sum.get(w.node) ?? 0) + w.fy);
+      for (const l of vehicleNodeLoads(deck, VEHICLES['heavy-truck'], s).loads) expect(sum.get(l.node)).toBeCloseTo(l.fy, 12);
+      for (const w of wheels) expect(w.fy).toBeLessThan(0);
+    }
+  });
+});

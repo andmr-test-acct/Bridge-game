@@ -5,6 +5,8 @@ export interface Axle {
   offset: number;
   /** Fraction of the vehicle's weight on this axle; shares sum to 1. */
   share: number;
+  /** Name for this axle in explanations; by default "<vehicle>, front/middle/rear axle". */
+  label?: string;
 }
 
 export interface Vehicle {
@@ -53,6 +55,18 @@ export function isVehicleId(v: unknown): v is VehicleId {
   return typeof v === 'string' && (VEHICLE_IDS as readonly string[]).includes(v);
 }
 
+/** Where an axle sits on a vehicle with `count` axles: front, middle or rear (or "axle n" beyond three). */
+export function axlePosition(i: number, count: number): string {
+  if (i === 0) return 'front axle';
+  if (i === count - 1) return 'rear axle';
+  return count === 3 ? 'middle axle' : `axle ${i + 1}`;
+}
+
+/** The name of axle i in explanations, e.g. "Heavy truck, middle axle" or "Truck 2, rear axle". */
+export function axleLabel(v: Vehicle, i: number): string {
+  return v.axles[i].label ?? `${v.name}, ${axlePosition(i, v.axles.length)}`;
+}
+
 /** Largest axle offset (m). */
 export function wheelbase(v: Vehicle): number {
   return Math.max(0, ...v.axles.map((a) => a.offset));
@@ -95,10 +109,10 @@ export function combinedVehicle(vehicles: readonly Vehicle[]): Vehicle {
   const mass = vehicles.reduce((s, v) => s + v.mass, 0);
   const axles: Axle[] = [];
   let start = 0;
-  for (const v of vehicles) {
-    for (const a of v.axles) axles.push({ offset: start + a.offset, share: (a.share * v.mass) / mass });
+  vehicles.forEach((v, k) => {
+    v.axles.forEach((a, i) => axles.push({ offset: start + a.offset, share: (a.share * v.mass) / mass, label: `${v.name} ${k + 1}, ${axlePosition(i, v.axles.length)}` }));
     start += wheelbase(v) + CONVOY_GAP;
-  }
+  });
   const ids = vehicles.map((v) => v.id);
   const choice = vehicleChoiceOf(ids.filter(isVehicleId));
   return {

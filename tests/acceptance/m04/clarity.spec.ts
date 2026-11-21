@@ -13,6 +13,8 @@ async function openKingPost(page: Page) {
   await page.evaluate(() => window.__bridgeTest!.setCamera({ center: { x: 2, y: 1 }, zoom: 80 }));
   await loadDesignFixture(page, 'm4-king-post');
   await byTestId(page, 'analysis-toggle').click();
+  // Force Analysis now opens on Worst case (AC-M5-27); these tests start from Self-weight.
+  await page.selectOption('[data-testid="load-case"]', 'self-weight');
 }
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));

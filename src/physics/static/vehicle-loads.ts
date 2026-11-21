@@ -47,12 +47,35 @@ export function frontAxleX(deck: readonly DeckSegment[], vehicle: Vehicle, s: nu
   return e ? e.start + s * vehicleTravel(deck, vehicle) : 0;
 }
 
+/** One axle's load on one deck joint (kN, downwards as negative fy). */
+export interface WheelNodeLoad {
+  axle: number;
+  node: string;
+  fy: number;
+}
+
+/**
+ * Each axle's share of load on each deck joint at position s: a wheel on a deck
+ * segment splits its weight between the segment's ends by distance.
+ */
+export function wheelNodeLoads(deck: readonly DeckSegment[], vehicle: Vehicle, s: number): WheelNodeLoad[] {
+  return vehicleNodeLoadsDetailed(deck, vehicle, s).wheels;
+}
+
 export function vehicleNodeLoads(deck: readonly DeckSegment[], vehicle: Vehicle, s: number): VehicleLoads {
+  const { wheels, ...rest } = vehicleNodeLoadsDetailed(deck, vehicle, s);
+  const byNode = new Map<string, number>();
+  for (const w of wheels) byNode.set(w.node, (byNode.get(w.node) ?? 0) - w.fy);
+  const loads = [...byNode].filter(([, w]) => w > 0).map(([node, w]) => ({ node, fx: 0, fy: -w }));
+  return { loads, ...rest };
+}
+
+function vehicleNodeLoadsDetailed(deck: readonly DeckSegment[], vehicle: Vehicle, s: number): Omit<VehicleLoads, 'loads'> & { wheels: WheelNodeLoad[] } {
   const weight = (vehicle.mass * GRAVITY) / 1000;
   const extent = deckExtent(deck);
-  if (!extent) return { loads: [], onDeck: 0, offDeck: weight, unsupported: [] };
+  if (!extent) return { wheels: [], onDeck: 0, offDeck: weight, unsupported: [] };
   const front = frontAxleX(deck, vehicle, s);
-  const byNode = new Map<string, number>();
+  const wheels: WheelNodeLoad[] = [];
   let onDeck = 0;
   let offDeck = 0;
   const unsupported: number[] = [];
@@ -71,13 +94,12 @@ export function vehicleNodeLoads(deck: readonly DeckSegment[], vehicle: Vehicle,
       return;
     }
     const t = (x - seg.a.x) / (seg.b.x - seg.a.x); // 0 at a, 1 at b
-    byNode.set(seg.a.id, (byNode.get(seg.a.id) ?? 0) + w * (1 - t));
-    byNode.set(seg.b.id, (byNode.get(seg.b.id) ?? 0) + w * t);
+    if (1 - t > 0) wheels.push({ axle: i, node: seg.a.id, fy: -w * (1 - t) });
+    if (t > 0) wheels.push({ axle: i, node: seg.b.id, fy: -w * t });
     onDeck += w;
   });
 
-  const loads = [...byNode].filter(([, w]) => w > 0).map(([node, w]) => ({ node, fx: 0, fy: -w }));
-  return { loads, onDeck, offDeck, unsupported };
+  return { wheels, onDeck, offDeck, unsupported };
 }
 
 /**

@@ -93,9 +93,9 @@ test('AC-M5-26: the Self-weight load case lists only self-weight; the convoy nam
 
   await byTestId(page, 'vehicle-picker').selectOption('truck-convoy');
   await page.selectOption('[data-testid="load-case"]', 'vehicle');
-  // Two trucks: axles at 0, 4, 7 and 11 m behind the front; travel = 12 + 11 = 23 m. s = 12/23 puts the front axle
-  // at x = 12, truck 2's front axle at x = 5 and its rear axle at x = 1 (halfway A1–D1).
-  await byTestId(page, 'vehicle-position').fill(String(12 / 23));
+  // Two trucks: axles at 0, 4, 7 and 11 m behind the front; travel = 12 + 11 = 23 m. s = 0.52 puts the front axle
+  // at x = 11.96, truck 2's front axle at x = 4.96 and its rear axle at x = 0.96 (about halfway A1–D1).
+  await byTestId(page, 'vehicle-position').fill('0.52');
   const labels = (await analysis(page)).fbd!.loadParts.map((p) => p.label);
   expect(labels).toContain('Truck 2, rear axle');
   await expect(byTestId(page, 'fbd-panel')).toContainText('Applied load (self-weight + Two trucks)');
