@@ -1,6 +1,6 @@
 # M7: Replay, Acceptance Criteria
 
-**Status:** Approved on 2026-11-21. Revised after M5, M12 and M6 (AC-M7-01 to 07 keep their IDs; AC-M7-08 to 15 are new).
+**Status:** **Done**, signed off on 2026-11-21. All 15 criteria pass. The iPad checks are deferred, with M12's and M6's. Play-testing M7 found that Force Analysis's worst case ignored soil anchors; that was fixed as AC-M5-28 and 29.
 **Decisions (2026-11-21):**
 1. The replay **re-runs the simulation** instead of storing frames. It's lighter in code and memory, and the simulation is deterministic, so a re-run shows exactly what you saw.
 2. Jump to failure lands paused on the last frame before the break.
@@ -187,23 +187,23 @@
 Use the single-file build on your laptop, then the iPad when one is available, and look out for the following.
 
 **Watching a failure**
-- [ ] After a failure, Replay takes you straight to the moment the member breaks, and you can see which member it is without hunting for it.
-- [ ] Stepping frame by frame around the failure shows the member at its highest stress and then snapping. Can you see *why* it went, from the stress colours building up and where the vehicle is?
-- [ ] The see-through vehicle at the failure position helps rather than clutters the view.
-- [ ] The banner in the replay bar and the highlighted member agree.
+- [x] After a failure, Replay takes you straight to the moment the member breaks, and you can see which member it is without hunting for it.
+- [x] Stepping frame by frame around the failure shows the member at its highest stress and then snapping. Can you see *why* it went, from the stress colours building up and where the vehicle is?
+- [x] The see-through vehicle at the failure position helps rather than clutters the view.
+- [x] The banner in the replay bar and the highlighted member agree.
 
 **Scrubbing and the controls**
-- [ ] Dragging the scrubber back and forth feels smooth. Dragging backwards re-runs from the start, so check it doesn't lag on a starter level (expected well under a second). If it does, keeping a snapshot every few seconds is a cheap fix.
-- [ ] The marks are easy to see, and Previous and Next mark are a quick way to get between breaks.
-- [ ] Slow-mo ¼× and frame stepping are enough. Or would you like a slower speed, or a fast forward past the vehicle's approach?
-- [ ] `,` and `.` for stepping feel natural, and the arrow keys still pan the camera.
+- [x] Dragging the scrubber back and forth feels smooth. Dragging backwards re-runs from the start, so check it doesn't lag on a starter level (expected well under a second). If it does, keeping a snapshot every few seconds is a cheap fix.
+- [x] The marks are easy to see, and Previous and Next mark are a quick way to get between breaks.
+- [x] Slow-mo ¼× and frame stepping are enough. Or would you like a slower speed, or a fast forward past the vehicle's approach?
+- [x] `,` and `.` for stepping feel natural, and the arrow keys still pan the camera.
 
 **Getting out**
-- [ ] Result, Esc and the browser's Back button take you back to the result panel. Back to build takes you straight to Build with everything as it was before the test. No screen feels like a dead end.
-- [ ] A replay after a win is worth having.
+- [x] Result, Esc and the browser's Back button take you back to the result panel. Back to build takes you straight to Build with everything as it was before the test. No screen feels like a dead end.
+- [x] A replay after a win is worth having.
 
 **On the iPad (with M12's checks)**
-- [ ] Scrubbing with a finger, the step buttons, and two-finger pan and zoom during the replay all work in both orientations.
+- [ ] (Deferred: no tablet yet) Scrubbing with a finger, the step buttons, and two-finger pan and zoom during the replay all work in both orientations.
 
 ## Later (not in M7)
 - **Sharing a replay.** Because the simulation is deterministic, a replay could be shared as the level ID and version, the design, the vehicle choice and a physics version, then re-simulated by whoever opens it. This belongs with Sharing in REQUIREMENTS §11. One caveat: the physics uses `Math.hypot`, `Math.sin`, `Math.cos` and `Math.atan2`, which JavaScript doesn't require to give identical results in every browser engine. So a run re-simulated in Safari might differ slightly from one in Chrome. M7's replay isn't affected, because it re-runs in the same browser that ran the test.
