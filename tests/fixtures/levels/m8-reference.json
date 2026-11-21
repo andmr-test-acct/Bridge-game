@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 2,
+  "id": "m8-reference",
+  "name": "M8 reference rules (validation only)",
+  "description": "A 12 m gap with a pier slot at its middle; road and wood only. Its reference is a plain road deck onto the pier: it follows every editor rule (AC-M8-12) but is only for validation, not for the simulation.",
+  "gridSpacing": 1,
+  "terrain": {
+    "banks": [
+      {
+        "polygon": [
+          {
+            "x": -6,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": -6
+          },
+          {
+            "x": -6,
+            "y": -6
+          }
+        ]
+      },
+      {
+        "polygon": [
+          {
+            "x": 12,
+            "y": 0
+          },
+          {
+            "x": 18,
+            "y": 0
+          },
+          {
+            "x": 18,
+            "y": -6
+          },
+          {
+            "x": 12,
+            "y": -6
+          }
+        ]
+      }
+    ]
+  },
+  "anchors": [
+    {
+      "id": "A1",
+      "x": 0,
+      "y": 0,
+      "type": "rock",
+      "support": "pin"
+    },
+    {
+      "id": "A2",
+      "x": 12,
+      "y": 0,
+      "type": "rock",
+      "support": "roller"
+    }
+  ],
+  "buildArea": {
+    "minX": -1,
+    "minY": -4,
+    "maxX": 13,
+    "maxY": 4
+  },
+  "mirrorAxisX": 6,
+  "road": {
+    "start": {
+      "x": 0,
+      "y": 0
+    },
+    "end": {
+      "x": 12,
+      "y": 0
+    }
+  },
+  "goal": {
+    "x": 13
+  },
+  "materials": [
+    "road",
+    "wood"
+  ],
+  "vehicles": [
+    "car"
+  ],
+  "budget": 6000,
+  "stars": {
+    "two": 4000,
+    "three": 3000
+  },
+  "pierSlots": [
+    {
+      "id": "P1",
+      "x": 6,
+      "y": 0,
+      "bottomY": -6,
+      "cost": 1500
+    }
+  ],
+  "reference": {
+    "schemaVersion": 1,
+    "joints": [
+      {
+        "id": "J1",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "id": "J2",
+        "x": 4,
+        "y": 0
+      },
+      {
+        "id": "J3",
+        "x": 8,
+        "y": 0
+      },
+      {
+        "id": "J4",
+        "x": 10,
+        "y": 0
+      }
+    ],
+    "members": [
+      {
+        "id": "M1",
+        "a": "A1",
+        "b": "J1",
+        "material": "road"
+      },
+      {
+        "id": "M2",
+        "a": "J1",
+        "b": "J2",
+        "material": "road"
+      },
+      {
+        "id": "M3",
+        "a": "J3",
+        "b": "J4",
+        "material": "road"
+      },
+      {
+        "id": "M4",
+        "a": "J2",
+        "b": "P1",
+        "material": "road"
+      },
+      {
+        "id": "M5",
+        "a": "P1",
+        "b": "J3",
+        "material": "road"
+      },
+      {
+        "id": "M6",
+        "a": "J4",
+        "b": "A2",
+        "material": "wood"
+      }
+    ],
+    "piers": [
+      "P1"
+    ]
+  }
+}

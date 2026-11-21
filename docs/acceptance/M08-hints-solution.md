@@ -57,6 +57,11 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 - **Game** (`src/game.ts`):
   - `ResultInfo` gains `assisted: boolean` and `hintsUsed: number`.
   - The help state for the current visit to a level (confirmation given, solution panel open, guide on, hint panel collapsed) lives on `Game`. It's saved and restored around a test, like Force Analysis (AC-M6-13).
+  - The logic tests use these `Game` members (added when the acceptance tests were written):
+    - `revealHint(): void` reveals the current level's next hint: through `Progress.revealHint` on a bundled level, in memory on a custom level, never past the last hint.
+    - `revealedHints(): string[]` gives the current level's revealed hints in order. A saved count above the level's number of hints gives all of them (AC-M8-17).
+    - `showSolution(): void` does what confirming does: it opens the solution panel and turns the guide on for this visit.
+    - `readonly help: { confirmed: boolean; panelOpen: boolean; guideOn: boolean; hintsCollapsed: boolean }`.
 - **UI test IDs** (`data-testid`):
   - Build toolbar, after Force Analysis: `hint-button` and `solution-button`.
   - `hint-panel` (under `level-note`), holding one `hint-item` per revealed hint (`data-index` 1 to 3) and `hint-toggle`.
