@@ -196,25 +196,42 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
   for (const l of analysisLabels(game, camera)) idLabel(ctx, l.id, l.at, l.kind === 'joint');
 }
 
-/** Test mode: the simulated bridge in live stress colours, broken members, anchors and vehicles. */
+/** Width added round a member for the replay's first-failure halo (px). */
+const HALO_PX = 8;
+
+/**
+ * Test mode: the simulated bridge in live stress colours, broken members, anchors and vehicles. In the replay
+ * (M7), the frame shown, with the first failure haloed and the vehicles' outlines at the moment of failure.
+ */
 function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Game): void {
-  const sim = game.test!.sim;
+  const replay = game.replay;
+  const sim = replay?.player.sim ?? game.test!.sim;
+  const highlight = replay?.highlight ?? null;
   const design = game.editor.design;
   const s = (p: Vec2) => camera.worldToScreen(p);
+  ctx.save();
+  ctx.lineCap = 'round';
   for (const m of design.members) {
     const a = s(sim.position(m.a));
     const b = s(sim.position(m.b));
     const width = MATERIALS[m.material].deck ? ROAD_WIDTH_PX : MEMBER_WIDTH_PX;
     const style = simMemberStyle(sim, m.id);
+    const halo = highlight?.member === m.id;
     if (style.broken) {
       // Snapped: a short stub hanging from each end.
       const stub = (from: Vec2, to: Vec2) => ({ x: from.x + (to.x - from.x) * 0.22, y: from.y + (to.y - from.y) * 0.22 });
+      if (halo) {
+        line(ctx, a, stub(a, b), DESIGN_COLOURS.highlight, width - 1 + HALO_PX);
+        line(ctx, b, stub(b, a), DESIGN_COLOURS.highlight, width - 1 + HALO_PX);
+      }
       line(ctx, a, stub(a, b), style.colour, width - 1);
       line(ctx, b, stub(b, a), style.colour, width - 1);
     } else {
+      if (halo) line(ctx, a, b, DESIGN_COLOURS.highlight, width + HALO_PX);
       line(ctx, a, b, style.colour, width);
     }
   }
+  ctx.restore();
   for (const { id, symbol } of anchorSymbols(game.editor.anchors())) {
     const p = s(sim.position(id));
     const loose = sim.released(id);
@@ -236,6 +253,10 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
     }
   }
   for (const j of design.joints) circle(ctx, s(sim.position(j.id)), 4, DESIGN_COLOURS.joint, DESIGN_COLOURS.jointEdge, 1.5);
+  if (highlight) {
+    for (const id of highlight.joints) circle(ctx, s(sim.position(id)), 10, null, DESIGN_COLOURS.highlight, 3.5);
+    for (const g of highlight.ghost) drawVehicle(ctx, camera, g.wheels, true);
+  }
   for (const v of sim.vehicles) drawVehicle(ctx, camera, v.wheels, false, true);
 }
 

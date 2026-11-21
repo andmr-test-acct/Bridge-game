@@ -12,6 +12,7 @@ import { evaluateLevel } from './scoring/objectives';
 import { Progress } from './storage/progress';
 import { AnalysisView } from './ui/analysis-view';
 import { Builder } from './ui/builder';
+import { ReplayView } from './ui/replay-view';
 import { TestSession } from './ui/test-session';
 
 export type Screen = 'menu' | 'levels' | 'build';
@@ -52,6 +53,8 @@ export class Game {
   readonly analysis: AnalysisView;
   /** The Test run, or null while building. */
   test: TestSession | null = null;
+  /** The replay of the stopped run, while it's open over the result panel (M7). */
+  replay: ReplayView | null = null;
   /** The vehicle picked in the sandbox (used only when the level allows a choice). */
   vehicleChoice: VehicleChoice = 'car';
   /** Speed a test starts at: 1, or SLOW_MOTION (AC-M5-24). */
@@ -109,6 +112,8 @@ export class Game {
   /** Replace the level; clears the design, history and builder state. */
   loadLevel(level: LevelSpec): void {
     this.test = null;
+    this.replay = null;
+    this.result = null;
     for (const off of this.unsubscribe) off();
     this.level = level;
     this.vehicleChoice = defaultChoice(level);
@@ -134,6 +139,7 @@ export class Game {
   resetTest(): void {
     if (!this.test) return;
     this.test = null;
+    this.replay = null;
     this.result = null;
     const before = this.beforeTest;
     this.beforeTest = null;
@@ -175,6 +181,20 @@ export class Game {
       thresholds: sandbox || !this.level.stars ? null : { ...this.level.stars },
       canGoNext: passed && next > 0 && next < LEVELS.length && this.progress.unlocked(LEVELS[next].id),
     };
+    this.emit('change');
+  }
+
+  /** Open the replay over the stopped run (AC-M7-09). The result panel comes back when it closes. */
+  openReplay(): void {
+    if (!this.test || !this.result || this.replay) return;
+    this.replay = new ReplayView(this.test, this.test.design, this.result.banner, this.startSpeed);
+    this.emit('change');
+  }
+
+  /** Back from the replay to the result panel, exactly as it was (AC-M7-07). */
+  closeReplay(): void {
+    if (!this.replay) return;
+    this.replay = null;
     this.emit('change');
   }
 

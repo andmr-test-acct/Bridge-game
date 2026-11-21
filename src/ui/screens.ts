@@ -27,7 +27,8 @@ export interface Screens {
 
 export const STORAGE_NOTICE = "Progress can't be saved in this browser";
 
-export function mountScreens(root: HTMLElement, game: Game): Screens {
+/** `closeReplay` leaves the replay for the result panel; the app passes it so it can keep browser history in step. */
+export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => void = () => game.closeReplay()): Screens {
   // Main menu.
   const menu = el('div', { class: 'screen menu', 'data-testid': 'main-menu', role: 'dialog', 'aria-label': 'Main menu' });
   const card = el('div', { class: 'screen-card' });
@@ -63,7 +64,9 @@ export function mountScreens(root: HTMLElement, game: Game): Screens {
   const retry = button('result-retry', '↻ Retry', () => game.leaveResult('retry'));
   const next = button('result-next', 'Next level →', () => game.leaveResult('next'));
   const toLevels = button('result-levels', 'Level select', () => game.leaveResult('levels'));
-  actions.append(back, retry, next, toLevels);
+  const replay = button('result-replay', '⏪ Replay', () => game.openReplay());
+  replay.title = 'Watch the test again: scrub, step and slow it down';
+  actions.append(back, retry, next, toLevels, replay);
   panel.append(title, stars, costLine, thresholds, banner, actions);
   backdrop.append(panel);
 
@@ -78,6 +81,10 @@ export function mountScreens(root: HTMLElement, game: Game): Screens {
     if (game.screen === 'levels') {
       game.back();
       e.preventDefault();
+    } else if (game.replay) {
+      closeReplay();
+      e.preventDefault();
+      e.stopImmediatePropagation();
     } else if (game.result) {
       game.leaveResult('back');
       e.preventDefault();
@@ -122,7 +129,7 @@ export function mountScreens(root: HTMLElement, game: Game): Screens {
     }
 
     const r = game.screen === 'build' ? game.result : null;
-    backdrop.hidden = !r;
+    backdrop.hidden = !r || !!game.replay;
     if (r) {
       title.textContent = r.passed ? 'Passed!' : r.overBudgetBy !== null && r.outcome === 'win' ? `Not passed — over budget by ${money(r.overBudgetBy)}` : 'Not passed';
       title.dataset.passed = String(r.passed);

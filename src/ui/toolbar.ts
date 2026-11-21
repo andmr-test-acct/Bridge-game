@@ -134,7 +134,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     const testing = !!session;
     const building = game.screen === 'build';
     bar.hidden = !building;
-    hud.hidden = !building;
+    hud.hidden = !building || !!game.replay;
     levelsBtn.hidden = game.place.kind === 'custom';
     levelsBtn.textContent = game.place.kind === 'sandbox' ? '☰ Menu' : '☰ Levels';
     levelsBtn.disabled = testing;
@@ -168,7 +168,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     startSpeed.textContent = slowStart ? 'Speed: Slow-mo ¼×' : 'Speed: Normal';
     startSpeed.setAttribute('aria-pressed', String(slowStart));
 
-    simBar.hidden = !testing || !building;
+    simBar.hidden = !testing || !building || !!game.replay;
     const note = levelNoteText(level);
     levelNote.textContent = note;
     levelNote.hidden = !building || testing || !note;

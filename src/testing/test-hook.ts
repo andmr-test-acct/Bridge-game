@@ -3,6 +3,7 @@
 // production builds drop this module entirely (AC-M2-14).
 // The shape must satisfy tests/support/hook.ts (checked at compile time by
 // tests/unit/testing/test-hook.test.ts).
+import type { ReplayInfo } from '../ui/replay-view';
 import type { Bounds, Vec2 } from '../core/geometry';
 import { mirrorAxisOf, parseLevelSpec, type LevelSpec } from '../core/level';
 import { loadLevel as loadLevelJson } from '../core/level-schema';
@@ -55,6 +56,8 @@ export interface TestHook {
   getDrawnLabels(): DrawnLabel[];
   getDrawnAnchors(): { id: string; symbol: 'pin' | 'roller' }[];
   getSim(): SimInfo | null;
+  /** The replay, or null unless it's open (M7). */
+  getReplay(): ReplayInfo | null;
   getScreen(): 'menu' | 'levels' | 'build';
   getProgress(): { id: string; name: string; stars: number; unlocked: boolean; bestCost: number | null }[];
   getResult(): {
@@ -131,6 +134,7 @@ export function createTestHook(app: HookTarget): TestHook {
     getDrawnLabels: () => analysisLabels(app.game, app.camera),
     getDrawnAnchors: () => anchorSymbols(app.game.level.anchors),
     getSim: () => app.game.test?.info() ?? null,
+    getReplay: () => app.game.replay?.info() ?? null,
     getScreen: () => app.game.screen,
     getProgress: () => app.game.levelList(),
     getResult: () => {

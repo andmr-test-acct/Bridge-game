@@ -191,7 +191,7 @@ export class Simulation {
   private vehicleOnBridge = false;
 
   private currentOutcome: Outcome | null = null;
-  private readonly breaks: BreakEvent[] = [];
+  private readonly breakLog: BreakEvent[] = [];
   private failure: FailureInfo | null = null;
   private maxDeflection = 0;
   private final: SimResult | null = null;
@@ -346,6 +346,26 @@ export class Simulation {
   /** Member IDs in model order. */
   get members(): readonly string[] {
     return this.memberIds;
+  }
+
+  /** Node IDs (anchors and joints) in model order. */
+  get nodes(): readonly string[] {
+    return this.nodeIds;
+  }
+
+  /** Support (anchor) IDs in model order. */
+  get supportIds(): readonly string[] {
+    return this.supports.map((s) => s.id);
+  }
+
+  /** Frames stepped so far: frame k is the state after k calls to step(). */
+  get frameIndex(): number {
+    return this.frame;
+  }
+
+  /** Every break so far, including those after the result (SimResult.broken stops at the result). */
+  get breaks(): readonly BreakEvent[] {
+    return this.breakLog;
   }
 
   // ---- Stepping ----
@@ -576,7 +596,7 @@ export class Simulation {
     this.broken[i] = 1;
     const mode: FailureMode = f > 0 ? 'tension' : this.buckles[i] ? 'buckling' : 'compression';
     const id = this.memberIds[i];
-    this.breaks.push({ member: id, time: t, mode });
+    this.breakLog.push({ member: id, time: t, mode });
     if (this.failure) return;
     const a = this.ma[i];
     const b = this.mb[i];
@@ -601,7 +621,7 @@ export class Simulation {
     this.fixY[s.node] = 0;
     this.rx[s.node] = 0;
     this.ry[s.node] = 0;
-    this.breaks.push({ anchor: s.id, time: t, mode: 'anchor_pullout' });
+    this.breakLog.push({ anchor: s.id, time: t, mode: 'anchor_pullout' });
     if (this.failure) return;
     this.failure = {
       memberId: null,
@@ -655,7 +675,7 @@ export class Simulation {
       duration: this.time,
       peakUtilisation: Object.fromEntries(this.memberIds.map((id, i) => [id, this.peak[i]])),
       maxDeflection: this.maxDeflection,
-      broken: this.breaks.map((b) => ({ ...b })),
+      broken: this.breakLog.map((b) => ({ ...b })),
       failure: this.failure ? { ...this.failure, neighbourForces: this.failure.neighbourForces.map((nf) => ({ ...nf })) } : null,
     };
   }
