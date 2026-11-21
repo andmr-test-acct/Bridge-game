@@ -71,6 +71,11 @@ export interface EditorInfo {
   selection: { kind: 'member' | 'joint'; id: string } | null;
   canUndo: boolean;
   canRedo: boolean;
+  /**
+   * M12 (AC-M12-05): what the end being placed will connect to: an existing joint or anchor, or a member's span.
+   * null when it would make a new free joint. Optional until M12 is built.
+   */
+  snapTarget?: null | { kind: 'joint' | 'member'; id: string };
 }
 
 /** M2: scene and camera. */
