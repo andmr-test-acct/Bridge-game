@@ -102,6 +102,21 @@ describe('startApp', () => {
     expect(app.camera.zoom).toBe(zoom);
   });
 
+  it('in Test mode, advances the simulation by real time each frame and redraws', () => {
+    const { canvas, app } = start();
+    app.game.editor.addMember({ x: 0, y: 0 }, { x: 2, y: 0 }, 'road');
+    frames.shift()!(1000);
+    app.game.startTest();
+    frames.shift()!(1000);
+    const before = draws(canvas);
+    frames.shift()!(1200); // 0.2 s later
+    expect(app.game.test!.sim.time).toBeCloseTo(0.2, 9);
+    expect(draws(canvas)).toBe(before + 1);
+    app.game.test!.pause();
+    frames.shift()!(1400);
+    expect(app.game.test!.sim.time).toBeCloseTo(0.2, 9);
+  });
+
   it('fails clearly when Canvas 2D is unavailable', () => {
     const canvas = new FakeCanvasElement();
     canvas.getContext = () => null as unknown as CanvasRenderingContext2D;

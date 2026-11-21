@@ -1,0 +1,72 @@
+// M5 acceptance: a run stops at its result (AC-M5-22), and the speed can be chosen before a test (AC-M5-24).
+//
+// Contract: getSim().time stops at the time of the result; 3 simulated seconds later the run has ended
+// (getSim().ended), nothing moves and only Reset works. A toggle button data-testid="test-speed" next to Test
+// switches the starting speed between Normal and Slow-mo ¼× (aria-pressed="true" when slow).
+import { expect, test, type Page } from '@playwright/test';
+import { byTestId, loadFixture, openLevel, useTestBuild } from '../../support/game';
+import type { SimInfo } from '../../support/hook';
+
+const build = useTestBuild();
+const sim = (page: Page): Promise<SimInfo | null> => page.evaluate(() => window.__bridgeTest!.getSim());
+
+async function open(page: Page, material: 'wood' | 'steel', vehicle: string) {
+  await openLevel(page, build.url(), { ...loadFixture<Record<string, unknown>>('levels/balance-12m.json'), vehicles: [vehicle] });
+  const d = loadFixture<{ members: { material: string }[] }>('designs/balance-warren.json');
+  for (const m of d.members) if (m.material === 'wood') m.material = material;
+  await page.evaluate((json) => window.__bridgeTest!.loadDesign(json), JSON.stringify(d));
+}
+
+for (const [material, vehicle, outcome] of [
+  ['wood', 'truck', 'lose'],
+  ['steel', 'car', 'win'],
+] as const) {
+  test(`AC-M5-22: the clock stops at the result (${material} + ${vehicle}: ${outcome}); 3 s later the run ends and only Reset works`, async ({ page }) => {
+    await open(page, material, vehicle);
+    await byTestId(page, 'test-start').click();
+    await expect.poll(async () => (await sim(page))?.outcome?.outcome ?? null, { timeout: 20_000 }).toBe(outcome);
+    const atResult = (await sim(page))!.time;
+    await expect(byTestId(page, 'sim-clock')).toHaveText(`${atResult.toFixed(1)} s`);
+    await expect(byTestId(page, 'sim-status')).not.toBeEmpty();
+
+    // The scene plays on, but the clock doesn't.
+    await page.waitForTimeout(1000);
+    const playing = (await sim(page))!;
+    expect(playing.time).toBe(atResult);
+    expect(playing.ended).toBe(false);
+
+    // Then the run ends: nothing moves, and only Reset is available.
+    await expect.poll(async () => (await sim(page))!.ended, { timeout: 5_000 }).toBe(true);
+    const ended = JSON.stringify(await sim(page));
+    await page.waitForTimeout(500);
+    expect(JSON.stringify(await sim(page))).toBe(ended);
+    expect((await sim(page))!.time).toBe(atResult);
+    for (const id of ['sim-pause', 'sim-play', 'sim-slowmo']) await expect(byTestId(page, id)).toBeDisabled();
+    await expect(byTestId(page, 'sim-reset')).toBeEnabled();
+    await byTestId(page, 'sim-reset').click();
+    expect(await sim(page)).toBeNull();
+  });
+}
+
+test('AC-M5-24: choosing Slow-mo before a test starts it at 0.25×; the choice is remembered; Normal starts at 1×', async ({ page }) => {
+  await open(page, 'steel', 'car');
+  const speed = byTestId(page, 'test-speed');
+  await expect(speed).toHaveAttribute('aria-pressed', 'false');
+  await speed.click();
+  await expect(speed).toHaveAttribute('aria-pressed', 'true');
+
+  await byTestId(page, 'test-start').click();
+  expect((await sim(page))!).toMatchObject({ speed: 0.25, paused: false });
+  await byTestId(page, 'sim-play').click(); // the Test bar still changes the speed during a run
+  expect((await sim(page))!.speed).toBe(1);
+  await byTestId(page, 'sim-reset').click();
+
+  await byTestId(page, 'test-start').click();
+  expect((await sim(page))!.speed, 'remembered').toBe(0.25);
+  await byTestId(page, 'sim-reset').click();
+
+  await speed.click();
+  await expect(speed).toHaveAttribute('aria-pressed', 'false');
+  await byTestId(page, 'test-start').click();
+  expect((await sim(page))!.speed).toBe(1);
+});

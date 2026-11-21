@@ -1,7 +1,29 @@
 # M5: Dynamic Simulation, Acceptance Criteria
 
-**Status:** Draft, awaiting approval
+**Status:** **Done**, signed off on 2026-11-21. All 27 criteria pass, including AC-M5-20 to AC-M5-27, which were added after play-testing.
 **Goal:** Test mode. The bridge is simulated deterministically, with members that break, cables that go slack, anchors that can pull out, vehicles, live stress colours and a complete `SimResult` (§5, §13).
+
+**Conventions used by the tests:** these details aren't fixed by the criteria themselves. The full interfaces are in the headers of the test files in `tests/acceptance/m05/`.
+- **Simulation:** `new Simulation(model, options)` takes the same truss model as the static solver, and `createSimulation(level, design, options)` builds one from a level and a design. It advances in fixed 1/60 s frames with `step()`, and `runUntilDone()` runs until there is an outcome. Tests can read node positions and velocities, member forces, support reactions and the vehicles' wheels.
+- **Gradual loads:** test loads can ramp up over `ramp` seconds, so a load isn't applied all at once. A sudden load would overshoot to roughly twice its value.
+- **Supports:**
+  - pins and rocks hold;
+  - a roller holds only vertically;
+  - a support restrained in x only, with no `y`, holds only horizontally, which keeps a test strut upright.
+- **Breaking:** a member breaks when its force goes past its capacity. Compression capacity includes buckling, as in M4. A soil anchor comes loose when the size of its reaction goes past its capacity.
+- **Vehicles:**
+  - each starts with its front axle 1 m before the deck and drives at its set speed (3 m/s by default);
+  - it **finishes** when its rearmost wheel is 1 m past the end of the deck;
+  - it has **fallen** when it leaves the road, and then hangs off the edge or falls (AC-M5-23);
+  - it cannot climb road steeper than 25%;
+  - approach roads continue level from each end of the deck;
+  - convoy vehicles start 3 m apart.
+- **Where the road meets the banks:** for a level, the approach roads end at its leftmost and rightmost anchors (the higher one where two share an x), so a deck that stops short of the far bank drops the vehicle. Levels define their approaches properly in M6.
+- **Starting state:** the run starts from the static solution for the loads present at time 0, so a bridge that holds statically doesn't get a "drop" shock from gravity being switched on.
+- **Rollers** slide freely, but one that slides more than 0.5 m (which only happens in a collapse) has run off its bearing and stops holding its joint.
+- **Load modifiers:** `{ id, forces(nodes, time) }` returns extra node loads. The static solver applies them at time 0, and the simulation applies them every substep. (The AC-M5-07 cable test uses one to push the joint toward the anchor until the cable is just slack, then ramp the pull up. A constant push sent the 8 kg joint tens of metres away, and snapping back would rightly break any cable.)
+- **Stress colours:** members are banded `ok` below 60% utilisation, `warn` from 60% to 90%, and `danger` above 90%.
+- **UI hooks for tests** (`data-testid`): `test-start`, `sim-pause`, `sim-play`, `sim-slowmo` and `sim-reset`. The test hook adds `getSim()`.
 
 ## Core physics
 - **AC-M5-01** `[Logic]` (§14.2). Running the same design and seed twice gives exactly identical (bit-for-bit) joint positions at every frame for 30 s of simulated time.
@@ -37,6 +59,19 @@
 - **AC-M5-17** `[Browser]` (§5). **Reset** returns to Build mode with exactly the same design as before the test (deep equality) and the same camera position.
 - **AC-M5-18** `[Logic]` (§2.2). For a design with 200 members, each 1/60 s frame (including its substeps) takes under 8 ms to compute in Node. This is the median on CI.
 
+## Choosing the vehicle in the sandbox (added 2026-11-20, from play-testing)
+The sandbox lets you choose which vehicle to test with. In real levels (M6 onwards) the level decides. A level turns the picker on with `"vehicleChoice": true`; only the sandbox does so for now. The picker's test ID is `vehicle-picker`, and its options are `car`, `truck`, `heavy-truck` and `truck-convoy` (two trucks).
+- **AC-M5-20** `[Browser]` (§7.2). **The picker drives Test mode.**
+  - In the sandbox, a **Vehicle** picker offers Car (1.2 t), Truck (3.6 t), Heavy truck (7.2 t) and Two trucks (a convoy). It starts on the car.
+  - **Test** drives the chosen vehicles. `getSim()` lists them in order: `["truck"]`, or `["truck", "truck"]` for the convoy, 3 m apart as in AC-M5-12.
+  - On the reference 12 m Warren truss: in wood, the car wins and the truck loses; in steel, the truck wins.
+  - The picker can't be changed during a test, and the choice is kept after Reset.
+- **AC-M5-21** `[Browser]` (§4, §7.2). **Force Analysis uses the same choice, and real levels lock it.**
+  - The "Vehicle at position" and "Worst case" load cases use the chosen vehicle. The vehicle drawn on the bridge is the chosen one, and with the truck the largest member force is bigger than with the car.
+  - For the convoy, both trucks load the bridge together, spaced as in Test mode. The drawn vehicles have 4 wheels, and the worst case is at least as severe as one truck alone.
+  - Changing the vehicle while Force Analysis is open re-analyses straight away.
+  - A level without `vehicleChoice` shows no picker. Test and Force Analysis then always use the level's own vehicles.
+
 ## Implementation tests expected
 - **Unit:**
   - the Verlet integration step;
@@ -56,6 +91,43 @@
 - **E2E:** **WF-03** (test a bridge).
 
 ## Manual sign-off
-- [ ] A sensible truss visibly sags a little, then holds when the car crosses.
-- [ ] Failures look physically believable, with no flying apart or wild jitter.
-- [ ] Slow motion makes it easy to see the moment something fails.
+- [x] A sensible truss holds when the car crosses. (The sag is real-scale: a few millimetres, too small to see. Decided on 2026-11-20 to leave it as is.)
+- [x] Failures look physically believable, with no flying apart or wild jitter. Confirmed after AC-M5-23 (vehicles keep their shape) and AC-M5-25 (nothing passes through rock). The gap still has no floor; that is part of M13.
+- [x] Slow motion makes it easy to see the moment something fails. Confirmed with AC-M5-24 (starting a test in slow motion).
+
+## End of a run, vehicles that leave the road, and the starting speed (added 2026-11-20, from play-testing)
+- **AC-M5-22** `[Browser]` (§5). **A run stops at its result.**
+  - When the run reaches its result (win or loss), the clock stops: `getSim().time` stays at the time of the result, and the Test bar shows that time and the result.
+  - The scene plays on for 3 more simulated seconds, so you can see what happens to the bridge and the vehicle. Then the run stops completely: nothing moves (`getSim().ended` is true), and only **Reset** still works.
+- **AC-M5-23** `[Logic]` (§5, §7.2). **A vehicle keeps its shape and either hangs off the edge or falls.**
+  - **Keeps its shape:** at every frame, the distance between a vehicle's front and rear wheels stays within 5% of its wheelbase. It never stretches.
+  - **Leaves the road** when a wheel has no road under it, or when the road under it tilts more than 0.3 (rise over run, about 17°) between its front and rear wheels. That tilt only happens when the deck is collapsing. It then stops driving, and its wheels no longer load the bridge.
+  - **Hangs off the edge** if its centre of mass is over the approach road at that moment. It tips nose-down about its rear wheel until its underside rests on the edge, and stays there. Its rear wheel stays on the approach road.
+  - **Falls into the gap** in one piece otherwise.
+  - **Result:** either way it's a loss with `reason: 'vehicle_fell'`, decided the moment it leaves the road. This replaces the "2 m below the deck" rule.
+  - **Reporting:** `vehicles[i].state` is `'driving'`, `'finished'`, `'hanging'` or `'falling'`. `fallen` is true for the last two.
+- **AC-M5-24** `[Browser]` (§5). **Choosing the speed before a test.**
+  - A **Speed** toggle next to Test (`test-speed`) switches between Normal and Slow-mo ¼×. The test starts at the chosen speed: `getSim().speed` is 0.25 from the first frame when Slow-mo is chosen.
+  - The choice is remembered for the next test. Pause, Play and Slow-mo in the Test bar still change the speed during a run.
+
+## Nothing passes through rock (added 2026-11-20, from play-testing)
+- **AC-M5-25** `[Logic]` (§5). **Bridge joints and vehicles can't pass through the terrain.** `createSimulation` gives the simulation the level's terrain banks (`SimOptions.ground`: polygons).
+  - **Joints:** a joint that starts outside the rock never moves more than 1 mm into it. It stops against the surface and slides along it with friction. A joint that the design places inside the rock is left as it is, like something built into the ground.
+  - **Members:** only their joints are checked, not every point along their length. This is a simplification.
+  - **Falling vehicles:** a vehicle falling off the road is a rigid body. None of its wheels goes more than 1 cm into the rock, and no corner of the rock passes through its body. For example, a truck whose rear wheel is over the bank and whose centre of mass is over the gap tips over the edge and falls into the gap. It doesn't sink through the bank.
+  - **Hanging vehicles** keep resting on the edge, as in AC-M5-23.
+  - **Below the banks:** the gap has no floor yet, so anything falling past the banks keeps falling. A floor such as a canyon bed or a river is part of M13.
+
+## Force Analysis follow-ups (added 2026-11-21, from play-testing)
+These refine the M4 Force Analysis view, prompted by trying to understand why the wood bridge can't carry the heavy truck.
+- **AC-M5-26** `[Browser]` (§4). **The free body diagram splits the applied load into its parts.**
+  - For the selected joint, the "Applied load" row lists what makes it up, each with its size in kN:
+    - **Self-weight:** half the weight of every member meeting at the joint.
+    - **Each vehicle wheel pressing on the joint:** named by vehicle and axle, for example "Heavy truck, front axle" or "Truck 2, rear axle" in the convoy. A wheel between two joints shares its load between them by distance, as the solver does, and each joint lists its own share.
+  - The parts add up to the applied load (within 0.01 kN), whose arrow and total are shown as before.
+  - A joint with no wheel on its deck segments lists only self-weight. The Self-weight load case lists only self-weight.
+  - The row's title names only the loads that are actually there: "Applied load (self-weight)" or "Applied load (self-weight + Heavy truck)". This replaces the fixed "(self-weight + vehicle)" title.
+  - The test hook's `fbd` gains `loadParts: { kind: 'self-weight' | 'wheel', label: string, fx: number, fy: number }[]`.
+- **AC-M5-27** `[Browser]` (§4). **Force Analysis opens on Worst case.**
+  - The first time Force Analysis is opened, its load case is **Worst case**, since "will it hold?" is usually the question. After that it keeps whatever load case was last chosen, as before.
+  - This changes M4's starting load case (Self-weight). M4 tests that relied on it will choose Self-weight explicitly.

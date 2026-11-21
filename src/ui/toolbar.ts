@@ -1,10 +1,12 @@
 // Toolbar, HUD, placement tooltip and message toast (DOM). The test IDs are part
 // of the M3 test contract (docs/acceptance/M03-builder.md).
 import { MATERIAL_IDS, MATERIALS } from '../core/materials';
+import { VEHICLE_CHOICES, isVehicleChoice, vehicleChoiceLabel } from '../core/vehicles';
 import type { Game } from '../game';
 import type { Camera } from '../render/camera';
 import { hudModel } from './hud';
 import { topLeftColumn } from './layout';
+import { outcomeText, SLOW_MOTION } from './test-session';
 
 const MESSAGE_MS = 3000;
 
@@ -55,7 +57,39 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   undo.title = 'Undo (Ctrl+Z)';
   const redo = button('redo', 'Redo', () => b().redo());
   redo.title = 'Redo (Ctrl+Y or Ctrl+Shift+Z)';
-  bar.append(toolBuild, toolSelect, del, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo, el('span', { class: 'sep' }), analysis);
+  const testStart = button('test-start', '▶ Test', () => game.startTest());
+  testStart.title = 'Test (T): drive the vehicles across and see if the bridge holds';
+  testStart.classList.add('primary');
+  // Sandbox only: which vehicle crosses (AC-M5-20).
+  const vehicleWrap = el('label', { class: 'vehicle-choice' }, 'Vehicle ');
+  const vehicle = el('select', { 'data-testid': 'vehicle-picker', 'aria-label': 'Vehicle' });
+  for (const c of VEHICLE_CHOICES) vehicle.append(el('option', { value: c }, vehicleChoiceLabel(c)));
+  vehicle.addEventListener('change', () => isVehicleChoice(vehicle.value) && game.setVehicleChoice(vehicle.value));
+  vehicle.title = 'The vehicle that crosses in Test mode and loads the bridge in Force Analysis';
+  vehicleWrap.append(vehicle);
+  // Starting speed (AC-M5-24).
+  const startSpeed = button('test-speed', '', () => game.setStartSpeed(game.startSpeed === 1 ? SLOW_MOTION : 1));
+  startSpeed.title = 'Speed the test starts at: normal, or slow motion to watch closely';
+  bar.append(toolBuild, toolSelect, del, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo, el('span', { class: 'sep' }), analysis, vehicleWrap, startSpeed, testStart);
+  const buildControls = [toolBuild, toolSelect, mirror, grid, analysis, testStart, startSpeed];
+
+  // Test bar (M5): shown in Test mode.
+  const simBar = el('div', { class: 'sim-bar', role: 'toolbar', 'aria-label': 'Test controls', 'data-testid': 'sim-bar' });
+  const t = () => game.test;
+  const pause = button('sim-pause', '❚❚ Pause', () => t()?.pause());
+  pause.title = 'Pause (P)';
+  const play = button('sim-play', '▶ Play', () => t()?.play());
+  play.title = 'Play at normal speed (P)';
+  const slow = button('sim-slowmo', 'Slow-mo ¼×', () => t()?.slowMotion());
+  slow.title = 'Slow motion: a quarter of normal speed (S)';
+  const reset = button('sim-reset', '■ Reset', () => game.resetTest());
+  reset.title = 'Back to building, with the design as it was (Esc)';
+  const clock = el('span', { class: 'sim-clock', 'data-testid': 'sim-clock' });
+  const status = el('span', { class: 'sim-status', 'data-testid': 'sim-status', role: 'status' });
+  const legend = el('span', { class: 'legend stress' });
+  legend.innerHTML = '<i class="ok"></i>&lt;60% <i class="warn"></i>60–90% <i class="danger"></i>&gt;90%';
+  simBar.append(pause, play, slow, reset, clock, legend, status);
+  topLeftColumn(root).append(simBar);
 
   const hud = el('div', { class: 'hud', 'aria-live': 'polite' });
   const cost = el('span', { 'data-testid': 'hud-cost', class: 'hud-cost' });
@@ -74,6 +108,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const update = () => {
     const builder = b();
     const level = game.level;
+    const session = game.test;
+    const testing = !!session;
     toolBuild.setAttribute('aria-pressed', String(builder.tool === 'build'));
     toolSelect.setAttribute('aria-pressed', String(builder.tool === 'select'));
     MATERIAL_IDS.forEach((id, i) => {
@@ -90,6 +126,31 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     analysis.setAttribute('aria-pressed', String(game.analysis.open));
     undo.disabled = !game.editor.canUndo;
     redo.disabled = !game.editor.canRedo;
+    if (testing) {
+      for (const c of [...buildControls, ...materials, del, undo, redo]) c.disabled = true;
+    } else {
+      for (const c of buildControls) c.disabled = false;
+    }
+
+    vehicleWrap.hidden = !game.canChooseVehicle;
+    vehicle.value = game.vehicleChoice;
+    vehicle.disabled = testing;
+    const slowStart = game.startSpeed !== 1;
+    startSpeed.textContent = slowStart ? 'Speed: Slow-mo ¼×' : 'Speed: Normal';
+    startSpeed.setAttribute('aria-pressed', String(slowStart));
+
+    simBar.hidden = !testing;
+    if (session) {
+      const ended = session.ended;
+      for (const c of [pause, play, slow]) c.disabled = ended;
+      pause.setAttribute('aria-pressed', String(!ended && session.paused));
+      play.setAttribute('aria-pressed', String(!ended && !session.paused && session.speed === 1));
+      slow.setAttribute('aria-pressed', String(!ended && !session.paused && session.speed !== 1));
+      clock.textContent = `${session.time.toFixed(1)} s`;
+      const o = session.sim.outcome;
+      status.textContent = outcomeText(o);
+      status.dataset.outcome = o?.outcome ?? '';
+    }
 
     const model = hudModel({ cost: game.editor.cost(), budget: level.budget, members: game.editor.design.members.length });
     cost.textContent = model.cost;
@@ -130,6 +191,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     dispose() {
       clearTimeout(messageTimer);
       bar.remove();
+      simBar.remove();
       hud.remove();
       tooltip.remove();
       message.remove();

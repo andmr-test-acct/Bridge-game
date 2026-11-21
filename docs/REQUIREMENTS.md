@@ -18,7 +18,7 @@ Bridge Builder is a 2D side-view bridge-building puzzle game that runs in the br
 ### Non-goals (MVP)
 - 3D, multiplayer, accounts or online backends.
 - Phone-sized screens. Desktop (mouse, keyboard and trackpad) comes first. Tablets such as an iPad are supported from milestone M12, which is built after M5.
-- Art assets or sound. The look is flat vector, and colour shows the physics state.
+- Art assets or sound. The MVP look is flat vector, and colour shows the physics state. Richer visuals come straight after the MVP in **M13** (§11, §16).
 
 ---
 
@@ -69,7 +69,8 @@ This is a static structural analysis that runs in build mode without starting th
   - (c) A **worst-case envelope**: the vehicle is swept across the deck, and each member's highest force is kept.
   - Environmental loads are added as extra load cases when a level has them (§10).
 - **Member view:** members in **blue** are in tension and members in **red** are in compression. The stronger the colour, the closer the member is to its limit. Hovering over a member shows its force in kN, its capacity, and how much of that capacity it is using.
-- **Joint free body diagram:** clicking a joint isolates it. The view then draws a force arrow for each connected member, plus any applied load and support reaction. The arrows are to scale and labelled. A panel shows that the forces balance, with the horizontal total (ΣFx) and the vertical total (ΣFy) both close to 0.
+- **Joint free body diagram:** clicking a joint isolates it. The view then draws a force arrow for each connected member, plus any applied load and support reaction. The arrows are to scale and labelled. A panel shows that the forces balance, with the horizontal total (ΣFx) and the vertical total (ΣFy) both close to 0. The applied load is broken into its parts: the joint's share of self-weight, and each vehicle wheel pressing on it (AC-M5-26).
+- Force Analysis opens on the **worst case**, the usual question being "will it hold?" (AC-M5-27).
 - **Supports:** arrows show the reaction force at each anchor. Soil anchors also show how much pull they can take before coming loose.
 - **Stability check:** if the structure can't hold its shape at all (a mechanism), the joints that are free to move are highlighted with the message *"Structure is unstable — add bracing"*. The solver detects this when its stiffness matrix is singular.
 - Force Analysis uses the same material properties as the simulation. The two must agree within a set tolerance (§15).
@@ -82,7 +83,10 @@ This is a static structural analysis that runs in build mode without starting th
   - A member's **compression capacity drops as it gets longer**. This models buckling with a simplified Euler formula, so long, thin struts are weak.
   - **Cables** go slack under compression and carry no load.
   - **Soil anchors** pull out when the uplift or pull on them goes past their capacity.
-- **Controls:** play, pause, slow motion at 0.25×, and reset back to build mode.
+- **Controls:** play, pause, slow motion at 0.25×, and reset back to build mode. The starting speed (normal or slow motion) can be chosen before the test starts.
+- **End of a run:** the clock stops at the result. The scene plays on for a few seconds to show what happens, then stops until you reset.
+- **Nothing passes through rock:** bridge joints and falling vehicles stop against the terrain (AC-M5-25).
+- **Vehicles that leave the road** keep their shape. One whose centre of mass is still over the bank hangs off the edge, and otherwise it falls into the gap. Either way, that's a loss.
 - **Failure replay:** the game records frames while the test runs. On a failure it highlights the first member that broke, and the player can scrub back to the moment it happened.
 - **Failure banner:** a one-line summary of what broke, for example *"Wood member #12 failed in compression at 134% of capacity when the truck was at 62% of the span."* An **Explain** button opens the full explanation (§9).
 - **Win:** every vehicle reaches the goal flag. **Lose:** a vehicle falls, a vehicle stays stuck for more than N seconds, or the time limit runs out.
@@ -132,6 +136,8 @@ Levels normally put a roller under the road-level anchor on one bank. A bridge's
 | Heavy truck, or a convoy of 2 trucks | About 6× the car | Levels 8–10 |
 
 A vehicle is a body on two or more wheels that drives at a constant speed. Each wheel passes its load to the joints at both ends of the deck segment it is on. Vehicles are data entries, so a train or a bus can be added later without changing the engine.
+
+**Choosing the vehicle (sandbox).** Normally the level decides which vehicles cross. A level can instead let the player choose (`"vehicleChoice": true`). For now only the sandbox does this, offering a car, a truck, a heavy truck or a convoy of two trucks. Test mode and Force Analysis both use the choice. For a convoy, Force Analysis loads the bridge with both trucks at once, spaced as they drive in Test mode (AC-M5-20, AC-M5-21).
 
 ### 7.3 MVP level set
 | # | Terrain | Span | Materials | Vehicle | Teaches |
@@ -225,6 +231,7 @@ Each feature lists the groundwork that goes into the MVP so it can be added late
 | Difficulty metadata | Sort and filter levels by difficulty | `difficulty` and `tags` fields |
 | Touch, tablet and trackpad controls (**M12**, built after M5) | Drag to place, with snapping visible before you release. Finger-sized snap areas. Connecting to the middle of a member. Two-finger pan and pinch zoom. Trackpad scroll pans. Arrow and `+`/`−` keys. A Cancel button. A layout that suits an iPad. Criteria are in [acceptance/M12-touch.md](acceptance/M12-touch.md) | All camera and builder input lives in `src/ui/` and is separate from the core editor, so the work stays in the input layer |
 | Labels toggle (key L) [Optional extra, to review at the end of the MVP] | Show the ID of every member and joint on the canvas, for studying a complex design. M4 already labels the selected joint's members and neighbours automatically (AC-M4-23) | The label drawing from AC-M4-23 is reused; only the toggle and its "show everything" mode are new |
+| Visual polish (**M13**, the first milestone after the MVP) | A game that looks good, not just one that works. Vehicles look like real cars and trucks (body shape, windows, wheels with hubs). Terrain has texture: rock strata, soil, grass on top. Vegetation such as trees and bushes on the banks. Water in river levels, with gentle motion, and scenery such as a waterfall, hills or mountains in the background. Possibly a sky with clouds, layered backgrounds that move at different speeds as you pan (parallax), and nicer-looking members (wood grain, steel, cables). A floor to every gap (a canyon bed, or a river that falling vehicles and wreckage splash into) instead of an endless drop | The physics never depends on how things are drawn: the renderers in `src/render/` only read positions and state, so the art can be replaced without touching the solvers or tests. Constraints for when it is planned: the single-file build must keep working offline, so art is drawn in code or embedded; and the physics colours (stress bands in Test mode, tension and compression in Force Analysis) must stay easy to read over the new scenery |
 | Mirror tool rework [Open] | You don't like how the M3 mirror tool works (feedback on 2026-11-18). What should change is still to be discussed, and it is deliberately set aside for now | The mirror logic is contained in `Editor.addMember` and covered by AC-M3-20 and AC-M3-21 |
 
 **Guardrails:**
@@ -384,4 +391,5 @@ Milestone numbers are IDs. This list is in build order, and M12 is built straigh
 9. **Physics explanations.** The diagnosis rules, explanation cards with "See it" links, "Why this works", and the compare view.
 10. **Level validation pipeline.** The feasibility checks, the robustness runner, the optimiser CLI, calibration, and the CI checks.
 11. **Levels 1–10 and balancing.** For each level: author it, write its hints and explanation, run the optimiser to set the budget and stars, play-test it, and adjust.
-- **Post-MVP (milestones M13 onwards), roughly in this order:** wind and other environmental loads, then challenge objectives, the level editor, sandbox mode, the procedural generator and daily challenge, and finally sharing. The mirror tool rework (§11) is scheduled once you've agreed what should change.
+- **M13 (first after the MVP): Visual polish.** Realistic-looking vehicles, textured terrain, vegetation, water (rivers, a waterfall) and background scenery, so the game is visually appealing (§11). It is built once the game itself works well, and its criteria are written then.
+- **Post-MVP (milestones M14 onwards), roughly in this order:** wind and other environmental loads, then challenge objectives, the level editor, sandbox mode, the procedural generator and daily challenge, and finally sharing. The mirror tool rework (§11) is scheduled once you've agreed what should change.

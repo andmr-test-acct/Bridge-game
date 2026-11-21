@@ -133,6 +133,8 @@ export interface AnalysisInfo {
     arrows: { kind: 'member' | 'load' | 'reaction'; id: string; fx: number; fy: number }[];
     sumFx: number;
     sumFy: number;
+    /** AC-M5-26: what the applied load is made of (kN): the joint's self-weight and each wheel pressing on it. */
+    loadParts: { kind: 'self-weight' | 'wheel'; label: string; fx: number; fy: number }[];
   };
   /** Increments every time the analysis is recomputed. */
   revision: number;
@@ -169,8 +171,31 @@ export interface AnalysisHook {
   getDrawnAnchors(): { id: string; symbol: 'pin' | 'roller' }[];
 }
 
+// ---- M5 additions (docs/acceptance/M05-simulation.md) ----
+
+export interface SimInfo {
+  /** True while in Test mode (until Reset). */
+  running: boolean;
+  paused: boolean;
+  /** Simulated seconds per real second: 1, or 0.25 in slow motion. */
+  speed: number;
+  /** Simulated seconds since Test was pressed. */
+  time: number;
+  members: { id: string; utilisation: number; band: 'ok' | 'warn' | 'danger'; colour: string; broken: boolean }[];
+  outcome: null | { outcome: 'win' | 'lose'; reason: string };
+  /** AC-M5-20: the vehicles driving across, in order, e.g. ["truck", "truck"]. */
+  vehicles: string[];
+  /** AC-M5-22: true once the run has stopped (3 simulated seconds after its result). `time` stops at the result. */
+  ended: boolean;
+}
+
+export interface SimHook {
+  /** null while building. */
+  getSim(): SimInfo | null;
+}
+
 /** The full hook as browser tests see it. Each milestone adds a part. */
-export type BridgeTestHook = SceneCameraHook & BuilderHook & AnalysisHook;
+export type BridgeTestHook = SceneCameraHook & BuilderHook & AnalysisHook & SimHook;
 
 declare global {
   interface Window {

@@ -59,7 +59,8 @@
   background: #eef3fb;
 }
 
-#ui button[aria-pressed='true'] {
+#ui button[aria-pressed='true'],
+#ui button[aria-pressed='true']:hover:not(:disabled) {
   background: #1f6feb;
   border-color: #1f6feb;
   color: #fff;
@@ -255,4 +256,84 @@
 }
 #ui .fbd-row[data-highlighted='true'] {
   background: #fff3c4;
+}
+
+/* ---- Test mode (M5) ---- */
+#ui button.primary:not(:disabled) {
+  background: #2e7d32;
+  border-color: #2e7d32;
+  color: #fff;
+  font-weight: 600;
+}
+
+#ui button.primary:hover:not(:disabled) {
+  background: #276b2b;
+}
+
+#ui .sim-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #d5dbe5;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(30, 40, 60, 0.12);
+  pointer-events: auto;
+}
+
+#ui .sim-clock {
+  min-width: 4.5em;
+  font-variant-numeric: tabular-nums;
+  color: #374151;
+}
+
+#ui .sim-status {
+  font-weight: 600;
+}
+
+#ui .sim-status[data-outcome='win'] {
+  color: #2e7d32;
+}
+
+#ui .sim-status[data-outcome='lose'] {
+  color: #c62828;
+}
+
+#ui .legend.stress i {
+  display: inline-block;
+  width: 14px;
+  height: 6px;
+  margin: 0 3px 1px 6px;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+
+#ui .legend.stress i.ok {
+  background: #43a047;
+}
+
+#ui .legend.stress i.warn {
+  background: #fbc02d;
+}
+
+#ui .legend.stress i.danger {
+  background: #e53935;
+}
+
+/* Parts of a joint's applied load in the free body diagram (AC-M5-26). */
+#ui .fbd-load-part {
+  padding-left: 18px;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+#ui .fbd-load-part::before {
+  content: '└ ';
+  color: #9ca3af;
+}
+
+#ui .fbd-load-part.wheel {
+  color: #1e3a8a;
 }

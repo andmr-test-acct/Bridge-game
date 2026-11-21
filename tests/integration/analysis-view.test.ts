@@ -166,3 +166,34 @@ describe('labels and linked highlighting (AC-M4-23, AC-M4-24)', () => {
     expect(view.info().highlight).toBeNull();
   });
 });
+
+describe('free body diagram load parts (AC-M5-26) and opening on Worst case (AC-M5-27)', () => {
+  it('opens on the worst case; parts are self-weight plus the wheels on the joint, adding up to the applied load', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const { Game } = await import('../../src/game');
+    const { parseLevelSpec } = await import('../../src/core/level');
+    const { REPO_ROOT } = await import('../support/repo');
+    const read = (rel: string) => fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures', rel), 'utf8');
+    const game = new Game(parseLevelSpec(JSON.parse(read('levels/m4-analysis.json'))));
+    game.editor.loadDesign(read('designs/m4-king-post.json'));
+    game.analysis.setOpen(true);
+    expect(game.analysis.loadCase).toBe('envelope');
+
+    game.analysis.setLoadCase('vehicle');
+    game.analysis.setPosition(0.3); // car front axle at 0.3 × (4 + 2.5) = 1.95 m: on M1, mostly at J1
+    for (const joint of ['J1', 'A1', 'J2']) {
+      const fbd = game.analysis.freeBody(joint)!;
+      const load = fbd.arrows.find((a) => a.kind === 'load');
+      const total = fbd.loadParts.reduce((s, p) => s + p.fy, 0);
+      expect(total, joint).toBeCloseTo(load?.fy ?? 0, 9);
+    }
+    const j1 = game.analysis.freeBody('J1')!;
+    expect(j1.loadParts.map((p) => p.label)).toEqual(['Self-weight', 'Car, front axle']);
+    expect(j1.loadTitle).toBe('Applied load (self-weight + Car)');
+    expect(game.analysis.freeBody('J2')!.loadTitle).toBe('Applied load (self-weight)');
+
+    game.analysis.setLoadCase('self-weight');
+    expect(game.analysis.freeBody('J1')!.loadParts.map((p) => p.kind)).toEqual(['self-weight']);
+  });
+});

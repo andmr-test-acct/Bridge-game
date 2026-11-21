@@ -104,7 +104,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
       fbdTitle.textContent = `Free body diagram: ${info.fbd.joint}`;
       const members = new Map(game.editor.design.members.map((m) => [m.id, m]));
       fbdRows.replaceChildren(
-        ...info.fbd.arrows.map((a) => {
+        ...info.fbd.arrows.flatMap((a) => {
           const row = el('div', { 'data-testid': 'fbd-row', class: `fbd-row ${a.kind}`, 'data-kind': a.kind, 'data-id': a.id });
           if (info.highlight?.kind === a.kind && info.highlight.id === a.id) row.dataset.highlighted = 'true';
           const m = a.kind === 'member' ? members.get(a.id) : undefined;
@@ -114,9 +114,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
             a.kind === 'member'
               ? `${a.id} (${MATERIALS[m!.material].name}, ${mi?.state ?? ''})`
               : a.kind === 'load'
-                ? info.loadCase === 'self-weight'
-                  ? 'Applied load (self-weight)'
-                  : 'Applied load (self-weight + vehicle)'
+                ? info.fbd!.loadTitle
                 : 'Support reaction';
           const mag = Math.hypot(a.fx, a.fy);
           const how =
@@ -130,7 +128,12 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
                 ? `acts ${direction(a.fx, a.fy)}`
                 : `pushes ${direction(a.fx, a.fy)}`;
           row.textContent = `${name}: ${kN2(mag)} kN, ${how}  [Fx ${kN2(a.fx)}, Fy ${kN2(a.fy)}]`;
-          return row;
+          if (a.kind !== 'load') return [row];
+          // What the applied load is made of (AC-M5-26).
+          const parts = info.fbd!.loadParts.map((p) =>
+            el('div', { 'data-testid': 'fbd-load-part', class: `fbd-load-part ${p.kind}` }, `${p.label}: ${Math.abs(Math.hypot(p.fx, p.fy)).toFixed(2)} kN`),
+          );
+          return [row, ...parts];
         }),
       );
       sumX.textContent = `ΣFx = ${kN2(info.fbd.sumFx)} kN`;

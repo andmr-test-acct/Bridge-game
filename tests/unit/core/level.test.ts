@@ -78,3 +78,23 @@ describe('parseLevelSpec: anchor supports (M4)', () => {
     expect(() => parseLevelSpec({ ...DEFAULT_LEVEL, anchors: [{ id: 'X', x: 0, y: 0, support: 'hinge' }] })).toThrow(/support "hinge"/);
   });
 });
+
+describe('parseLevelSpec: Test mode timing (M5)', () => {
+  it('accepts stallSeconds and timeLimit, and leaves them unset by default', () => {
+    expect(parseLevelSpec({ ...DEFAULT_LEVEL, stallSeconds: 3, timeLimit: 30 })).toMatchObject({ stallSeconds: 3, timeLimit: 30 });
+    expect(parseLevelSpec(DEFAULT_LEVEL).stallSeconds).toBeUndefined();
+  });
+
+  it('rejects non-positive or non-numeric values, naming the field', () => {
+    expect(() => parseLevelSpec({ ...DEFAULT_LEVEL, timeLimit: 0 })).toThrow(/timeLimit must be/);
+    expect(() => parseLevelSpec({ ...DEFAULT_LEVEL, stallSeconds: '5' })).toThrow(/stallSeconds must be/);
+  });
+});
+
+describe('parseLevelSpec: vehicle choice (AC-M5-20)', () => {
+  it('the sandbox lets the player choose; other levels do not unless they say so', () => {
+    expect(DEFAULT_LEVEL.vehicleChoice).toBe(true);
+    expect(parseLevelSpec({ ...DEFAULT_LEVEL, vehicleChoice: undefined }).vehicleChoice).toBeUndefined();
+    expect(() => parseLevelSpec({ ...DEFAULT_LEVEL, vehicleChoice: 'yes' })).toThrow(/vehicleChoice must be true or false/);
+  });
+});

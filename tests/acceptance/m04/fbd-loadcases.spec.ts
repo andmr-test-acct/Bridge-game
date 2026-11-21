@@ -103,6 +103,9 @@ test('AC-M4-15: load cases (self-weight, vehicle with slider, worst case) update
     'vehicle',
     'envelope',
   ]);
+  // It opens on Worst case (AC-M5-27); start this test from Self-weight.
+  expect((await analysis(page)).loadCase).toBe('envelope');
+  await select.selectOption('self-weight');
   expect((await analysis(page)).loadCase).toBe('self-weight');
   await expect(byTestId(page, 'vehicle-position')).toBeHidden();
 

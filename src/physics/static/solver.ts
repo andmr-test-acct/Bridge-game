@@ -3,6 +3,7 @@
 // tension-only cables. DOM-free, so it runs in the browser and in Node.
 import { MATERIALS, type MaterialId, type MaterialTable } from '../../core/materials';
 import { GRAVITY } from '../constants';
+import { modifierLoads, type LoadModifier } from '../loads/modifiers';
 import { compressionCapacity, tensionCapacity } from './capacity';
 import { BandedMatrix, nullspaceDofs } from './linalg';
 
@@ -74,6 +75,8 @@ export interface SolveOptions {
   /** Include member self-weight (default true). */
   selfWeight?: boolean;
   materials?: MaterialTable;
+  /** Extra loads (e.g. wind), applied at time 0 to the undeformed nodes. */
+  modifiers?: readonly LoadModifier[];
 }
 
 const MAX_CABLE_ITERATIONS = 25;
@@ -217,7 +220,8 @@ export function selfWeightLoads(model: TrussModel, materials: MaterialTable = MA
 
 export function totalLoads(model: TrussModel, opts: SolveOptions = {}): Load[] {
   const materials = opts.materials ?? MATERIALS;
-  return opts.selfWeight === false ? [...model.loads] : [...model.loads, ...selfWeightLoads(model, materials)];
+  const extra = modifierLoads(opts.modifiers, model.nodes, 0);
+  return opts.selfWeight === false ? [...model.loads, ...extra] : [...model.loads, ...extra, ...selfWeightLoads(model, materials)];
 }
 
 function sumByNode(loads: readonly Load[]): Record<string, { fx: number; fy: number }> {
@@ -306,20 +310,22 @@ function buildResult(sys: TrussSystem, u: Float64Array, forces: Map<string, numb
   return { stable: true, members, reactions, appliedLoads, slack };
 }
 
-/** Solve a truss: member forces, reactions, or the joints that are free to move. */
-export function solveTruss(model: TrussModel, opts: SolveOptions = {}): StaticResult {
-  const materials = opts.materials ?? MATERIALS;
-  const loads = totalLoads(model, { ...opts, materials });
+type Equilibrium =
+  | { stable: true; sys: TrussSystem; u: Float64Array; forces: Map<string, number> }
+  | { stable: false; sys: TrussSystem; slack: string[] };
+
+/** Find the cable active set and displacements for `loads` (self-weight etc. already included). */
+function equilibrium(model: TrussModel, materials: MaterialTable, loads: readonly Load[]): Equilibrium {
   const active = new Set(model.members.map((m) => m.id));
   const slackOf = () => model.members.filter((m) => !active.has(m.id)).map((m) => m.id);
 
   for (let iter = 0; iter < MAX_CABLE_ITERATIONS; iter++) {
     const sys = new TrussSystem(model, materials, active);
-    if (!sys.factor()) return { stable: false, freeNodes: sys.freeNodes(), slack: slackOf() };
+    if (!sys.factor()) return { stable: false, sys, slack: slackOf() };
     const u = sys.displacements(sys.loadVector(loads));
     const forces = new Map<string, number>();
     for (const m of model.members) if (active.has(m.id)) forces.set(m.id, sys.memberForce(u, m));
-    if (cablesConsistent(sys, u, forces)) return buildResult(sys, u, forces, loads);
+    if (cablesConsistent(sys, u, forces)) return { stable: true, sys, u, forces };
 
     // Cables can only pull: drop compressed ones, restore slack ones that would stretch.
     const scale = Math.max(1e-9, ...[...forces.values()].map(Math.abs));
@@ -335,4 +341,30 @@ export function solveTruss(model: TrussModel, opts: SolveOptions = {}): StaticRe
     }
   }
   throw new Error('Cable slack iteration did not converge');
+}
+
+/** Solve a truss: member forces, reactions, or the joints that are free to move. */
+export function solveTruss(model: TrussModel, opts: SolveOptions = {}): StaticResult {
+  const materials = opts.materials ?? MATERIALS;
+  const loads = totalLoads(model, { ...opts, materials });
+  const eq = equilibrium(model, materials, loads);
+  if (!eq.stable) return { stable: false, freeNodes: eq.sys.freeNodes(), slack: eq.slack };
+  return buildResult(eq.sys, eq.u, eq.forces, loads);
+}
+
+/**
+ * Static displacement of every node (m) under the model's loads, self-weight and
+ * modifiers; null if the structure is a mechanism. Nodes without DOFs move 0.
+ */
+export function staticDisplacements(model: TrussModel, opts: SolveOptions = {}): Map<string, { x: number; y: number }> | null {
+  const materials = opts.materials ?? MATERIALS;
+  let eq: Equilibrium;
+  try {
+    eq = equilibrium(model, materials, totalLoads(model, { ...opts, materials }));
+  } catch {
+    return null;
+  }
+  if (!eq.stable) return null;
+  const { sys, u } = eq;
+  return new Map(model.nodes.map((n) => [n.id, sys.nodeDisplacement(u, n.id)]));
 }

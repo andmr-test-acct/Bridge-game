@@ -17,6 +17,7 @@ test('WF-02: analyse while building', async ({ page }) => {
 
   // Open Force Analysis: a straight deck between two pins can't carry a load at mid-span.
   await byTestId(page, 'analysis-toggle').click();
+  await page.selectOption('[data-testid="load-case"]', 'self-weight'); // it opens on Worst case (AC-M5-27)
   await expect(byTestId(page, 'analysis-message')).toHaveText('Structure is unstable — add bracing');
   expect((await analysis(page)).freeJoints).toHaveLength(1);
 

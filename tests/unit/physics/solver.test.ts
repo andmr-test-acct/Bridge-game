@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MATERIALS } from '../../../src/core/materials';
-import { TrussSystem, solveTruss, type TrussModel } from '../../../src/physics/static/solver';
+import { TrussSystem, solveTruss, staticDisplacements, type TrussModel } from '../../../src/physics/static/solver';
 
 const bar: TrussModel = {
   nodes: [
@@ -112,5 +112,36 @@ describe('solveTruss details', () => {
     );
     expect(r.stable).toBe(true);
     expect(r.slack).toEqual([]);
+  });
+});
+
+describe('load modifiers and static displacements (M5)', () => {
+  it('modifier loads are added at time 0 on the undeformed nodes', () => {
+    let seen: { time: number; x: number } | null = null;
+    const r = solveTruss(
+      { ...bar, loads: [] },
+      {
+        selfWeight: false,
+        modifiers: [
+          {
+            id: 'pull',
+            forces: (nodes, time) => {
+              seen = { time, x: nodes.find((n) => n.id === 'B')!.x };
+              return [{ node: 'B', fx: 10, fy: 0 }];
+            },
+          },
+        ],
+      },
+    );
+    expect(seen).toEqual({ time: 0, x: 2 });
+    if (!r.stable) throw new Error('stable');
+    expect(r.members.m.force).toBeCloseTo(10, 9);
+  });
+
+  it('staticDisplacements gives each node its displacement, or null for a mechanism', () => {
+    const u = staticDisplacements(bar, { selfWeight: false })!;
+    expect(u.get('A')).toEqual({ x: 0, y: 0 });
+    expect(u.get('B')!.x).toBeCloseTo((10 * 2) / MATERIALS.steel.axialStiffness, 12);
+    expect(staticDisplacements({ ...bar, supports: [{ node: 'A', x: true, y: true }] })).toBeNull();
   });
 });
