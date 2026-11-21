@@ -34,14 +34,14 @@ Bridge Builder is a 2D side-view bridge-building puzzle game that runs in the br
 | Materials | Road deck, wood, steel and cable. Steel unlocks at level 3 and cable at level 6 |
 | Vehicles | They get heavier over time: a car, then a truck, then a heavy truck or a convoy |
 | Builder | Grid snap, undo/redo, a mirror tool, live stress colouring, slow motion and failure replay, plus a **Force Analysis** button in build mode that shows free body diagrams |
-| Help | A tiered **Hint** button and a **Show Solution** button **[MVP]** |
+| Help | A **Hint** button with four tiers. The last two show the solution, so there's no separate Show Solution button **[MVP]** |
 | Learning | Physics-based **failure explanations** and a **"Why this works"** explanation for each solution **[MVP]** |
 | Level validity | Each level is proven solvable by a reference solution that passes the simulation. Budgets and star thresholds are set from the cheapest solution an automatic optimiser can verify |
 | Future | Environmental loads such as wind, plus the growth and replay features in §11 |
 
 ### Assumptions (can be changed)
 - Progress and saved designs are stored in browser `localStorage`. There are no accounts.
-- Using **Show Solution** still counts the level as passed, but marks it **"assisted"** with a badge. To clear the badge, the player has to pass it again with their own build.
+- Seeing the solution (hint 3 or 4) still counts the level as passed, but marks it **"assisted"** with a badge. Every pass for the rest of that visit to the level counts as assisted, and so does any pass with a design loaded from the solution. To clear the badge, the player has to pass it again with their own build at ★★ or better (M8).
 - The game runs on a laptop in a modern desktop browser, such as Chrome, Edge or Firefox. See §14.3 for the three ways to run it.
 
 ---
@@ -156,13 +156,14 @@ A vehicle is a body on two or more wheels that drives at a constant speed. Each 
 Each level is a JSON file. It holds the terrain, anchors, build area, budget, allowed materials, vehicles, objectives, hints, reference solution(s) and the "Why this works" text. The fields `schemaVersion`, `pack`, `difficulty` and `tags` are part of it from the start.
 
 ## 8. Hints and Show Solution [MVP]
-- **Hint button:** each level has 2–3 hints of increasing strength, stored in its JSON. They go from a general concept, to an approach, to a near-spoiler. For example:
-  1. *"Triangles don't change shape under load; squares do."*
-  2. *"Try a truss above the deck, with diagonals running down towards the supports."*
-  3. *"A Warren truss with steel top chords stays well under budget here."*
+- **Hint button:** each level has exactly four hints of increasing strength, stored in its JSON. Each press shows the next one:
+  1. **Getting started:** text about the materials and the general approach.
+  2. **The core idea:** text about the key structural idea, not the layout. For example, *"Triangles keep their shape under load; squares fold flat."*
+  3. **Part of the solution:** part of the reference solution, chosen by the level's author, as a **see-through guide** that the player can trace over.
+  4. **The full solution:** the whole reference solution as a see-through guide, plus **Load into editor**, which replaces the player's current design and can be undone.
 
-  Each press shows the next hint. The number of hints used is recorded, so objectives can use it later.
-- **Show Solution:** loads the level's reference solution as a **see-through overlay** that the player can trace over. Alternatively, **Load into editor** replaces the player's current design, and this can be undone. Either way the level is marked *assisted*.
+  The number of hints used is recorded, so objectives can use it later. Hint 4 is the only way to see the full solution.
+- **Assisted:** hints 1 and 2 don't count. Before hint 3 shows the guide, a confirmation explains that every pass for the rest of that visit to the level counts as *assisted*, even if the player builds the bridge themselves. A design loaded with Load into editor stays assisted until it has no members left. The details are in [acceptance/M08-hints-solution.md](acceptance/M08-hints-solution.md).
 - These are the same reference solutions the validation pipeline proves (§12). So every level's "show me" answer is guaranteed to actually work.
 
 ## 9. Physics explanations [MVP]
@@ -367,7 +368,7 @@ Development is test-driven. Each milestone has **acceptance criteria**, written 
 - **Builds:** CI checks that `npm run build` and `npm run build:single` both succeed. A headless-browser smoke test opens the single file from `file://` and checks that the game starts with no console errors.
 - **Manual play-test:** play levels 1–10 and check that:
   - Force Analysis arrows balance at each joint;
-  - Hint, then Show Solution, show the overlay, "Why this works" and the assisted badge;
+  - hints 1 to 4 show the two texts, the partial and full guides, "Why this works" and the assisted badge;
   - a deliberate failure is replayed correctly, the banner names the right member, and Explain shows a sensible card with a working "See it" link.
 
 ---

@@ -13,7 +13,7 @@ There is one file per milestone. Each criterion traces back to a section of [REQ
 | M5 Dynamic simulation | [M05-simulation.md](M05-simulation.md) | **Done** (27 criteria, including play-testing additions: vehicle picker, stopping at the result, vehicles that hang or fall, starting speed, solid rock, and the free body diagram's load breakdown) |
 | M6 Game loop | [M06-game-loop.md](M06-game-loop.md) | **Done** (23 criteria, including AC-M6-23 from manual testing). The iPad check is deferred with M12's |
 | M7 Replay | [M07-replay.md](M07-replay.md) | Approved on 2026-11-21 (15 criteria; the replay re-runs the simulation). Tests updated for it |
-| M8 Hints and Show Solution | [M08-hints-solution.md](M08-hints-solution.md) | Draft, revised on 2026-11-21 after M5, M6, M7 and M12 (22 criteria, 9 open decisions). Awaiting approval |
+| M8 Hints and Show Solution | [M08-hints-solution.md](M08-hints-solution.md) | Approved 2026-11-21 (decisions recorded; 23 criteria). Four hint tiers, with hints 3 and 4 showing the solution; the assisted rule applies per visit |
 | M9 Physics explanations | [M09-explanations.md](M09-explanations.md) | Draft |
 | M10 Level validation pipeline | [M10-validation.md](M10-validation.md) | Draft |
 | M11 Levels 1–10 and balancing | [M11-levels.md](M11-levels.md) | Draft |
