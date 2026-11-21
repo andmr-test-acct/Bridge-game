@@ -41,6 +41,10 @@ export interface BoundsInfo {
 }
 
 export interface LevelInfo {
+  /** M6: the level's ID ('sandbox' for the sandbox). */
+  id: string;
+  /** M6 (AC-M6-04): pier slots, and whether each is bought. */
+  pierSlots: { id: string; x: number; y: number; bottomY: number; cost: number; bought: boolean }[];
   /** `support` added in M4 (AC-M4-25): 'pin' unless the level says 'roller'. */
   anchors: { id: string; x: number; y: number; support: 'pin' | 'roller' }[];
   buildArea: BoundsInfo;

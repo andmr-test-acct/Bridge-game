@@ -11,6 +11,10 @@ import { BuilderInput } from './ui/builder-input';
 import { CameraInput } from './ui/input';
 import { mountAnalysisPanel, type AnalysisPanel } from './ui/analysis-panel';
 import { mountToolbar, type Toolbar } from './ui/toolbar';
+import { mountScreens, type Screens } from './ui/screens';
+import { LEVELS } from './levels';
+import { Progress, type StorageLike } from './storage/progress';
+import type { Screen, Place } from './game';
 
 export interface App {
   game: Game;
@@ -25,6 +29,21 @@ export interface AppOptions {
   /** Container for the toolbar and HUD; omitted in tests that only need the canvas. */
   ui?: HTMLElement | null;
   level?: LevelSpec;
+  /** Start on the main menu with saved progress (the real app). Off for tests that drive a bare game. */
+  gameLoop?: boolean;
+}
+
+/** localStorage, or null where it can't be used (private modes, blocked storage, file:// in some browsers). */
+function safeStorage(): StorageLike | null {
+  try {
+    const s = window.localStorage;
+    const probe = 'bridge-game.probe';
+    s.setItem(probe, '1');
+    s.removeItem(probe);
+    return s;
+  } catch {
+    return null;
+  }
 }
 
 /** Margin around the build area in the initial view (metres). */
@@ -34,7 +53,14 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D is not supported in this browser.');
 
-  const game = new Game(opts.level);
+  const game = new Game(opts.level, opts.gameLoop ? new Progress(safeStorage(), LEVELS.map((l) => l.id)) : undefined);
+  game.keeper = {
+    save: () => camera.snapshot(),
+    restore: (saved) => {
+      const c = saved as ReturnType<Camera['snapshot']>;
+      camera.setView({ center: c.center, zoom: c.zoom });
+    },
+  };
   const camera = new Camera({ minZoom: 5, maxZoom: 400 });
   let dirty = true;
   let needsFit = true;
@@ -70,7 +96,28 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const builderInput = new BuilderInput(canvas, window, game, camera, () => (dirty = true));
   const toolbar: Toolbar | null = opts.ui ? mountToolbar(opts.ui, game, camera) : null;
   const panel: AnalysisPanel | null = opts.ui ? mountAnalysisPanel(opts.ui, game, camera) : null;
+  const screens: Screens | null = opts.ui && opts.gameLoop ? mountScreens(opts.ui, game) : null;
+
+  // Browser history: each screen is a history entry, so Back goes back a screen (AC-M6-06).
+  let restoring = false;
+  const historyState = () => ({ screen: game.screen, place: game.place });
+  const onPop = (e: PopStateEvent) => {
+    const st = e.state as { screen?: Screen; place?: Place } | null;
+    if (!st?.screen) return;
+    restoring = true;
+    game.navigate(st.screen, st.place ?? game.place);
+    restoring = false;
+  };
+  if (opts.gameLoop) {
+    game.navigate('menu');
+    history.replaceState(historyState(), '');
+    window.addEventListener('popstate', onPop);
+  }
   const offGame = game.subscribe((kind) => {
+    if (kind === 'screen' && opts.gameLoop && !restoring) {
+      const cur = history.state as { screen?: Screen; place?: Place } | null;
+      if (JSON.stringify(cur) !== JSON.stringify(historyState())) history.pushState(historyState(), '');
+    }
     if (kind === 'level') {
       needsFit = true;
       syncSize();
@@ -84,6 +131,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     drawDesign(ctx, camera, game);
     toolbar?.update();
     panel?.update();
+    screens?.update();
   };
 
   let lastTime: number | null = null;
@@ -94,6 +142,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     // Redraw every frame while testing, so the Test bar always shows the current state.
     if (game.test) {
       game.test.advance(elapsed);
+      // The run has stopped: score it and show the result panel (AC-M6-13).
+      if (game.test.ended && !game.result) game.finishTest();
       dirty = true;
     }
     if (syncSize()) dirty = true;
@@ -122,6 +172,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       offGame();
       toolbar?.dispose();
       panel?.dispose();
+      screens?.dispose();
+      window.removeEventListener('popstate', onPop);
     },
   };
 }

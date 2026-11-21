@@ -14,7 +14,7 @@ import {
   type Member,
 } from './design';
 import type { Vec2 } from './geometry';
-import { mirrorAxisOf, type LevelSpec } from './level';
+import { anchorsWithPiers, mirrorAxisOf, pierCost, type Anchor, type LevelSpec } from './level';
 import { MATERIALS, type MaterialId, type MaterialTable } from './materials';
 import { clean, type SnapTarget } from './snap';
 
@@ -80,12 +80,49 @@ export class Editor {
     return () => this.listeners.delete(fn);
   }
 
+  /** Total cost: members plus bought piers. */
   cost(): number {
-    return designCost(this.current, this.level.anchors, this.materials);
+    return designCost(this.current, this.anchors(), this.materials) + pierCost(this.level, this.current.piers);
   }
 
   positions(): Map<string, Vec2> {
-    return positionsOf(this.current, this.level.anchors);
+    return positionsOf(this.current, this.anchors());
+  }
+
+  /** The level's anchors plus bought piers (AC-M6-04). */
+  anchors(design: Design = this.current): Anchor[] {
+    return anchorsWithPiers(this.level, design.piers);
+  }
+
+  isPierBought(id: string): boolean {
+    return !!this.current.piers?.includes(id);
+  }
+
+  /** Buy a pier slot: its top becomes an anchor and its cost is added. Undoable. */
+  buyPier(id: string): EditResult {
+    if (!(this.level.pierSlots ?? []).some((p) => p.id === id)) return fail(`Unknown pier slot ${id}`);
+    if (this.isPierBought(id)) return UNCHANGED;
+    const next = structuredClone(this.current);
+    next.piers = [...(next.piers ?? []), id];
+    return this.commit(next);
+  }
+
+  /** Sell a pier: members attached to it go with it, in the same undoable step. */
+  sellPier(id: string): EditResult {
+    if (!this.isPierBought(id)) return fail(`Pier ${id} isn't bought`);
+    const next = structuredClone(this.current);
+    next.piers = next.piers!.filter((p) => p !== id);
+    if (!next.piers.length) delete next.piers;
+    next.members = next.members.filter((m) => m.a !== id && m.b !== id);
+    return this.commit(removeOrphans(next));
+  }
+
+  /** Replace the design without an undo step and clear the history (opening a level with its saved design). */
+  restore(design: Design): void {
+    this.current = structuredClone(design);
+    this.undoStack = [];
+    this.redoStack = [];
+    this.emit();
   }
 
   memberLength(id: string): number {
@@ -209,7 +246,7 @@ export class Editor {
 
   /** Replace the whole design from JSON. All-or-nothing; undoable. Throws DesignError. */
   loadDesign(json: string): void {
-    const parsed = parseDesign(json, { anchorIds: this.level.anchors.map((a) => a.id) });
+    const parsed = parseDesign(json, { anchorIds: [...this.level.anchors, ...(this.level.pierSlots ?? [])].map((a) => a.id) });
     this.commit(parsed);
   }
 
@@ -274,7 +311,7 @@ export class Editor {
 
   snapTargets(): SnapTarget[] {
     return [
-      ...this.level.anchors.map((a) => ({ id: a.id, x: a.x, y: a.y, anchor: true })),
+      ...this.anchors().map((a) => ({ id: a.id, x: a.x, y: a.y, anchor: true })),
       ...this.current.joints.map((j) => ({ id: j.id, x: j.x, y: j.y, anchor: false })),
     ];
   }
@@ -309,27 +346,27 @@ export class Editor {
   }
 
   isAnchor(id: string): boolean {
-    return this.level.anchors.some((a) => a.id === id);
+    return this.anchors().some((a) => a.id === id);
   }
 
   // ---- internals ----
 
   /** Inside the build area, or exactly on an anchor (anchors may sit outside it). */
   inBuildArea(p: Vec2): boolean {
-    if (this.level.anchors.some((a) => same(a, p))) return true;
+    if (this.anchors().some((a) => same(a, p))) return true;
     const b = this.level.buildArea;
     return p.x >= b.minX - EPS && p.x <= b.maxX + EPS && p.y >= b.minY - EPS && p.y <= b.maxY + EPS;
   }
 
   private idAt(p: Vec2, design: Design): string | null {
-    const anchor = this.level.anchors.find((a) => same(a, p));
+    const anchor = this.anchors(design).find((a) => same(a, p));
     if (anchor) return anchor.id;
     return design.joints.find((j) => same(j, p))?.id ?? null;
   }
 
   /** The member whose span (not its ends) passes exactly through p, if any. */
   private spanAt(p: Vec2, design: Design): string | null {
-    const pos = positionsOf(design, this.level.anchors);
+    const pos = positionsOf(design, this.anchors(design));
     for (const m of design.members) {
       const a = pos.get(m.a)!;
       const b = pos.get(m.b)!;
@@ -343,7 +380,7 @@ export class Editor {
     const m = design.members.find((q) => q.id === id);
     if (!m) return `Unknown member ${id}`;
     if (!this.inBuildArea(at)) return 'Outside the build area';
-    const pos = positionsOf(design, this.level.anchors);
+    const pos = positionsOf(design, this.anchors(design));
     const a = pos.get(m.a)!;
     const b = pos.get(m.b)!;
     if (distanceToSegment(at, a, b) > 1e-6 || same(at, a) || same(at, b)) return 'Not on that member';

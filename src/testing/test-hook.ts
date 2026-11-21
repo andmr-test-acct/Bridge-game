@@ -4,7 +4,9 @@
 // The shape must satisfy tests/support/hook.ts (checked at compile time by
 // tests/unit/testing/test-hook.test.ts).
 import type { Bounds, Vec2 } from '../core/geometry';
-import { mirrorAxisOf, parseLevelSpec } from '../core/level';
+import { mirrorAxisOf, parseLevelSpec, type LevelSpec } from '../core/level';
+import { loadLevel as loadLevelJson } from '../core/level-schema';
+import { serializeDesign } from '../core/design';
 import type { Game } from '../game';
 import { analysisArrows, type DrawnArrow } from '../render/analysis-arrows';
 import { analysisLabels, type DrawnLabel } from '../render/analysis-labels';
@@ -20,7 +22,15 @@ export interface TestHook {
   worldToScreen(p: Vec2): Vec2;
   screenToWorld(p: Vec2): Vec2;
   loadLevel(level: unknown): void;
-  getLevel(): { anchors: { id: string; x: number; y: number; support: 'pin' | 'roller' }[]; buildArea: Bounds; budget: number; materials: string[]; mirrorAxisX: number };
+  getLevel(): {
+    id: string;
+    pierSlots: { id: string; x: number; y: number; bottomY: number; cost: number; bought: boolean }[];
+    anchors: { id: string; x: number; y: number; support: 'pin' | 'roller' }[];
+    buildArea: Bounds;
+    budget: number;
+    materials: string[];
+    mirrorAxisX: number;
+  };
   getDesign(): {
     joints: { id: string; x: number; y: number }[];
     members: { id: string; a: string; b: string; material: string; length: number }[];
@@ -45,6 +55,30 @@ export interface TestHook {
   getDrawnLabels(): DrawnLabel[];
   getDrawnAnchors(): { id: string; symbol: 'pin' | 'roller' }[];
   getSim(): SimInfo | null;
+  getScreen(): 'menu' | 'levels' | 'build';
+  getProgress(): { id: string; name: string; stars: number; unlocked: boolean; bestCost: number | null }[];
+  getResult(): {
+    passed: boolean;
+    stars: number;
+    cost: number;
+    overBudgetBy: number | null;
+    outcome: 'win' | 'lose';
+    reason: string;
+    vehicle: string;
+    banner: string | null;
+    failure: null | { memberId: string | null; anchorId: string | null; material: string | null; mode: string; utilisation: number; vehicleXRatio: number | null };
+  } | null;
+  getBestDesign(levelId: string): string | null;
+}
+
+/** Level JSON in any version: current levels go through the schema; older v1 test fixtures that predate it still load. */
+function levelFromJson(raw: unknown): LevelSpec {
+  try {
+    return loadLevelJson(raw);
+  } catch (e) {
+    if ((raw as { schemaVersion?: unknown } | null)?.schemaVersion === 1) return parseLevelSpec(raw);
+    throw e;
+  }
 }
 
 export interface HookTarget {
@@ -63,10 +97,12 @@ export function createTestHook(app: HookTarget): TestHook {
     worldToScreen: (p) => app.camera.worldToScreen(p),
     screenToWorld: (p) => app.camera.screenToWorld(p),
 
-    loadLevel: (level) => app.game.loadLevel(parseLevelSpec(level)),
+    loadLevel: (level) => app.game.openCustom(levelFromJson(level)),
     getLevel: () => {
       const l = app.game.level;
       return {
+        id: l.id,
+        pierSlots: (l.pierSlots ?? []).map((p) => ({ ...p, bought: app.game.editor.isPierBought(p.id) })),
         anchors: l.anchors.map((a) => ({ id: a.id, x: a.x, y: a.y, support: a.support ?? 'pin' })),
         buildArea: { ...l.buildArea },
         budget: l.budget,
@@ -95,6 +131,20 @@ export function createTestHook(app: HookTarget): TestHook {
     getDrawnLabels: () => analysisLabels(app.game, app.camera),
     getDrawnAnchors: () => anchorSymbols(app.game.level.anchors),
     getSim: () => app.game.test?.info() ?? null,
+    getScreen: () => app.game.screen,
+    getProgress: () => app.game.levelList(),
+    getResult: () => {
+      const r = app.game.screen === 'build' ? app.game.result : null;
+      if (!r) return null;
+      const { thresholds: _t, canGoNext: _n, ...rest } = r;
+      void _t;
+      void _n;
+      return structuredClone(rest);
+    },
+    getBestDesign: (id) => {
+      const b = app.game.progress.best(id);
+      return b ? serializeDesign(b.design) : null;
+    },
   };
 }
 

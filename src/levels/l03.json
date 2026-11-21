@@ -1,0 +1,369 @@
+{
+  "schemaVersion": 2,
+  "id": "river-crossing",
+  "name": "River crossing",
+  "description": "A 16 m river. A pier in the middle costs money, but halves the span.",
+  "gridSpacing": 1,
+  "terrain": {
+    "banks": [
+      {
+        "polygon": [
+          {
+            "x": -6,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": -6
+          },
+          {
+            "x": -6,
+            "y": -6
+          }
+        ]
+      },
+      {
+        "polygon": [
+          {
+            "x": 16,
+            "y": 0
+          },
+          {
+            "x": 22,
+            "y": 0
+          },
+          {
+            "x": 22,
+            "y": -6
+          },
+          {
+            "x": 16,
+            "y": -6
+          }
+        ]
+      }
+    ]
+  },
+  "anchors": [
+    {
+      "id": "A1",
+      "x": 0,
+      "y": 0,
+      "type": "rock",
+      "support": "pin"
+    },
+    {
+      "id": "A2",
+      "x": 16,
+      "y": 0,
+      "type": "rock",
+      "support": "roller"
+    }
+  ],
+  "buildArea": {
+    "minX": -1,
+    "minY": -4,
+    "maxX": 17,
+    "maxY": 4
+  },
+  "mirrorAxisX": 8.0,
+  "road": {
+    "start": {
+      "x": 0,
+      "y": 0
+    },
+    "end": {
+      "x": 16,
+      "y": 0
+    }
+  },
+  "goal": {
+    "x": 17
+  },
+  "materials": [
+    "road",
+    "wood",
+    "steel"
+  ],
+  "vehicles": [
+    "truck"
+  ],
+  "budget": 11000,
+  "stars": {
+    "two": 10000,
+    "three": 9400
+  },
+  "reference": {
+    "schemaVersion": 1,
+    "joints": [
+      {
+        "id": "J1",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "id": "J2",
+        "x": 4,
+        "y": 0
+      },
+      {
+        "id": "J3",
+        "x": 6,
+        "y": 0
+      },
+      {
+        "id": "T1",
+        "x": 1,
+        "y": 1.5
+      },
+      {
+        "id": "T2",
+        "x": 3,
+        "y": 1.5
+      },
+      {
+        "id": "T3",
+        "x": 5,
+        "y": 1.5
+      },
+      {
+        "id": "T4",
+        "x": 7,
+        "y": 1.5
+      },
+      {
+        "id": "J4",
+        "x": 10,
+        "y": 0
+      },
+      {
+        "id": "J5",
+        "x": 12,
+        "y": 0
+      },
+      {
+        "id": "J6",
+        "x": 14,
+        "y": 0
+      },
+      {
+        "id": "T5",
+        "x": 9,
+        "y": 1.5
+      },
+      {
+        "id": "T6",
+        "x": 11,
+        "y": 1.5
+      },
+      {
+        "id": "T7",
+        "x": 13,
+        "y": 1.5
+      },
+      {
+        "id": "T8",
+        "x": 15,
+        "y": 1.5
+      }
+    ],
+    "members": [
+      {
+        "id": "M1",
+        "a": "A1",
+        "b": "J1",
+        "material": "road"
+      },
+      {
+        "id": "M2",
+        "a": "J1",
+        "b": "J2",
+        "material": "road"
+      },
+      {
+        "id": "M3",
+        "a": "J2",
+        "b": "J3",
+        "material": "road"
+      },
+      {
+        "id": "M4",
+        "a": "J3",
+        "b": "P1",
+        "material": "road"
+      },
+      {
+        "id": "M5",
+        "a": "A1",
+        "b": "T1",
+        "material": "steel"
+      },
+      {
+        "id": "M6",
+        "a": "T1",
+        "b": "J1",
+        "material": "steel"
+      },
+      {
+        "id": "M7",
+        "a": "J1",
+        "b": "T2",
+        "material": "steel"
+      },
+      {
+        "id": "M8",
+        "a": "T2",
+        "b": "J2",
+        "material": "steel"
+      },
+      {
+        "id": "M9",
+        "a": "J2",
+        "b": "T3",
+        "material": "steel"
+      },
+      {
+        "id": "M10",
+        "a": "T3",
+        "b": "J3",
+        "material": "steel"
+      },
+      {
+        "id": "M11",
+        "a": "J3",
+        "b": "T4",
+        "material": "steel"
+      },
+      {
+        "id": "M12",
+        "a": "T4",
+        "b": "P1",
+        "material": "steel"
+      },
+      {
+        "id": "M13",
+        "a": "T1",
+        "b": "T2",
+        "material": "steel"
+      },
+      {
+        "id": "M14",
+        "a": "T2",
+        "b": "T3",
+        "material": "steel"
+      },
+      {
+        "id": "M15",
+        "a": "T3",
+        "b": "T4",
+        "material": "steel"
+      },
+      {
+        "id": "M16",
+        "a": "P1",
+        "b": "J4",
+        "material": "road"
+      },
+      {
+        "id": "M17",
+        "a": "J4",
+        "b": "J5",
+        "material": "road"
+      },
+      {
+        "id": "M18",
+        "a": "J5",
+        "b": "J6",
+        "material": "road"
+      },
+      {
+        "id": "M19",
+        "a": "J6",
+        "b": "A2",
+        "material": "road"
+      },
+      {
+        "id": "M20",
+        "a": "P1",
+        "b": "T5",
+        "material": "steel"
+      },
+      {
+        "id": "M21",
+        "a": "T5",
+        "b": "J4",
+        "material": "steel"
+      },
+      {
+        "id": "M22",
+        "a": "J4",
+        "b": "T6",
+        "material": "steel"
+      },
+      {
+        "id": "M23",
+        "a": "T6",
+        "b": "J5",
+        "material": "steel"
+      },
+      {
+        "id": "M24",
+        "a": "J5",
+        "b": "T7",
+        "material": "steel"
+      },
+      {
+        "id": "M25",
+        "a": "T7",
+        "b": "J6",
+        "material": "steel"
+      },
+      {
+        "id": "M26",
+        "a": "J6",
+        "b": "T8",
+        "material": "steel"
+      },
+      {
+        "id": "M27",
+        "a": "T8",
+        "b": "A2",
+        "material": "steel"
+      },
+      {
+        "id": "M28",
+        "a": "T5",
+        "b": "T6",
+        "material": "steel"
+      },
+      {
+        "id": "M29",
+        "a": "T6",
+        "b": "T7",
+        "material": "steel"
+      },
+      {
+        "id": "M30",
+        "a": "T7",
+        "b": "T8",
+        "material": "steel"
+      }
+    ],
+    "piers": [
+      "P1"
+    ]
+  },
+  "pierSlots": [
+    {
+      "id": "P1",
+      "x": 8,
+      "y": 0,
+      "bottomY": -6,
+      "cost": 1500
+    }
+  ]
+}

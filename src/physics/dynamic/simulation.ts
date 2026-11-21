@@ -22,7 +22,7 @@ import { bucklingGoverns, compressionCapacity, tensionCapacity } from '../static
 import { staticDisplacements, type Load, type MemberState, type TrussModel } from '../static/solver';
 import { decideOutcome, type Outcome } from './outcome';
 import { Terrain } from './terrain';
-import { convoy, type DrivenVehicle, type Road, type Surface, type Vec2, type VehicleState } from './vehicles';
+import { convoy, FINISH_PAST, type DrivenVehicle, type Road, type Surface, type Vec2, type VehicleState } from './vehicles';
 
 export type { Outcome, OutcomeReason } from './outcome';
 
@@ -43,6 +43,8 @@ export interface SimOptions {
   materials?: MaterialTable;
   /** Where the approach roads meet the bridge; defaults to the ends of the road members. */
   road?: { start: Vec2; end: Vec2 };
+  /** The goal flag: vehicles finish when their rearmost wheel passes it (default 1 m past the road's end). */
+  goalX?: number;
   /** Rock that joints and falling vehicles can't pass through (AC-M5-25); none by default. */
   ground?: readonly (readonly Vec2[])[];
 }
@@ -288,7 +290,7 @@ export class Simulation {
     // Road and vehicles.
     this.roadMembers = model.members.flatMap((mb, i) => (materials[mb.material].deck ? [i] : []));
     this.deckNodes = [...new Set(this.roadMembers.flatMap((i) => [this.ma[i], this.mb[i]]))];
-    this.road = this.makeRoad(opts.road);
+    this.road = this.makeRoad(opts.road, opts.goalX);
     this.drivers = convoy(opts.vehicles ?? [], this.road);
 
     this.presettle(model, materials);
@@ -398,7 +400,7 @@ export class Simulation {
     }
   }
 
-  private makeRoad(ends?: { start: Vec2; end: Vec2 }): Road {
+  private makeRoad(ends?: { start: Vec2; end: Vec2 }, goalX?: number): Road {
     let start: Vec2;
     let end: Vec2;
     if (ends) {
@@ -418,6 +420,7 @@ export class Simulation {
     return {
       start,
       end,
+      goalX: goalX ?? end.x + FINISH_PAST,
       surfaces: (x: number): Surface[] => {
         if (x <= start.x) return [{ y: start.y, slope: 0, segment: -1, t: 0 }];
         if (x >= end.x) return [{ y: end.y, slope: 0, segment: -1, t: 0 }];
@@ -665,10 +668,11 @@ export function levelVehicles(level: LevelSpec): Vehicle[] {
 }
 
 /**
- * Where the approach roads meet the bridge: the leftmost and rightmost anchors
- * (the higher one where two share an x). Levels define proper approaches in M6.
+ * Where the approach roads meet the bridge: the level's own road ends (M6), or for
+ * older levels the leftmost and rightmost anchors (the higher one where two share an x).
  */
 export function levelRoad(level: LevelSpec): { start: Vec2; end: Vec2 } | undefined {
+  if (level.road) return { start: { ...level.road.start }, end: { ...level.road.end } };
   if (level.anchors.length < 2) return undefined;
   const start = level.anchors.reduce((p, q) => (q.x < p.x || (q.x === p.x && q.y > p.y) ? q : p));
   const end = level.anchors.reduce((p, q) => (q.x > p.x || (q.x === p.x && q.y > p.y) ? q : p));
@@ -683,6 +687,7 @@ export function createSimulation(level: LevelSpec, design: Design, opts: SimOpti
     ...opts,
     vehicles: opts.vehicles ?? levelVehicles(level).map((vehicle) => ({ vehicle })),
     road: opts.road ?? levelRoad(level),
+    goalX: opts.goalX ?? level.goal?.x,
     ground: opts.ground ?? level.terrain.banks.map((b) => b.polygon),
   });
 }

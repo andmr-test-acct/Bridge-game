@@ -18,7 +18,7 @@ describe('parseLevelSpec', () => {
   });
 
   it.each([
-    ['schemaVersion', { schemaVersion: 2 }, /schemaVersion/],
+    ['schemaVersion', { schemaVersion: 3 }, /schemaVersion/],
     ['gridSpacing', { gridSpacing: 0 }, /gridSpacing/],
     ['buildArea', { buildArea: { minX: 1, minY: 0, maxX: 0, maxY: 1 } }, /buildArea/],
     ['materials', { materials: ['gold'] }, /materials/],

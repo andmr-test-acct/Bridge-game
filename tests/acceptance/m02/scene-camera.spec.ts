@@ -29,6 +29,9 @@ async function openGame(page: Page): Promise<void> {
   await page.goto(server.url);
   await waitForHook(page);
   await expectSceneDrawn(page);
+  // From M6 the game opens on the main menu; the scene and camera criteria are about the game view, so enter the sandbox.
+  const sandbox = page.locator('[data-testid="menu-sandbox"]');
+  if (await sandbox.isVisible()) await sandbox.click();
 }
 
 const toWorld = (page: Page, p: Vec2) => page.evaluate((q) => window.__bridgeTest!.screenToWorld(q), p);

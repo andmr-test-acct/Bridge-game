@@ -34,6 +34,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const b = () => game.builder;
 
   const bar = el('div', { class: 'toolbar', role: 'toolbar', 'aria-label': 'Builder tools' });
+  const levelsBtn = button('levels-button', '☰ Levels', () => game.back());
+  levelsBtn.title = 'Back to level select';
   const toolBuild = button('tool-build', 'Build', () => b().setTool('build'));
   const toolSelect = button('tool-select', 'Select', () => b().setTool('select'));
   toolBuild.title = 'Build tool (B): click start, click end';
@@ -72,7 +74,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   // Starting speed (AC-M5-24).
   const startSpeed = button('test-speed', '', () => game.setStartSpeed(game.startSpeed === 1 ? SLOW_MOTION : 1));
   startSpeed.title = 'Speed the test starts at: normal, or slow motion to watch closely';
-  bar.append(toolBuild, toolSelect, del, cancelPlacing, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo, el('span', { class: 'sep' }), analysis, vehicleWrap, startSpeed, testStart);
+  bar.append(levelsBtn, toolBuild, toolSelect, del, cancelPlacing, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo, el('span', { class: 'sep' }), analysis, vehicleWrap, startSpeed, testStart);
   const buildControls = [toolBuild, toolSelect, mirror, grid, analysis, testStart, startSpeed];
 
   // Test bar (M5): shown in Test mode.
@@ -112,6 +114,12 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     const level = game.level;
     const session = game.test;
     const testing = !!session;
+    const building = game.screen === 'build';
+    bar.hidden = !building;
+    hud.hidden = !building;
+    levelsBtn.hidden = game.place.kind === 'custom';
+    levelsBtn.textContent = game.place.kind === 'sandbox' ? '☰ Menu' : '☰ Levels';
+    levelsBtn.disabled = testing;
     toolBuild.setAttribute('aria-pressed', String(builder.tool === 'build'));
     toolSelect.setAttribute('aria-pressed', String(builder.tool === 'select'));
     MATERIAL_IDS.forEach((id, i) => {
@@ -142,7 +150,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     startSpeed.textContent = slowStart ? 'Speed: Slow-mo ¼×' : 'Speed: Normal';
     startSpeed.setAttribute('aria-pressed', String(slowStart));
 
-    simBar.hidden = !testing;
+    simBar.hidden = !testing || !building;
     if (session) {
       const ended = session.ended;
       for (const c of [pause, play, slow]) c.disabled = ended;

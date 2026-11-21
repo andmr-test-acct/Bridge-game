@@ -268,6 +268,12 @@ export class Builder {
 
   private buildDown({ world, pxToWorld, pointerType }: PointerAt): void {
     const p = this.snap(world, pxToWorld, pointerType ?? 'mouse');
+    // A tap inside a pier slot's outline (away from any joint) buys or sells the pier (AC-M6-04).
+    const slot = !this.placing && p.target?.kind !== 'joint' ? this.pierSlotAt(world) : null;
+    if (slot) {
+      this.report(this.editor.isPierBought(slot) ? this.editor.sellPier(slot) : this.editor.buyPier(slot));
+      return;
+    }
     if (!this.placing) {
       if (!this.editor.inBuildArea(p.point)) {
         this.flash('Outside the build area');
@@ -288,6 +294,12 @@ export class Builder {
     const r = this.place(p);
     if (r.ok) this.cancelPlacement();
     else this.report(r);
+  }
+
+  /** The pier slot whose outline (x ± 0.5 m, from its riverbed up to its top) contains p. */
+  private pierSlotAt(p: Vec2): string | null {
+    const s = (this.editor.level.pierSlots ?? []).find((q) => Math.abs(p.x - q.x) <= 0.5 && p.y >= q.bottomY && p.y <= q.y);
+    return s?.id ?? null;
   }
 
   /** Add the member from the placement start to `end`, splitting members where either end is on a span. */

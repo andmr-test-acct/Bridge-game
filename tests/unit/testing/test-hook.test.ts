@@ -5,10 +5,7 @@ import { DEMO_SCENE } from '../../../src/core/scene';
 import { Game } from '../../../src/game';
 import { Camera } from '../../../src/render/camera';
 import { createTestHook } from '../../../src/testing/test-hook';
-import type { BridgeTestHook as FullHook } from '../../support/hook';
-// The M6 game-loop part of the hook isn't built yet; check everything else.
-// Restore the full FullHook check once it is.
-type BridgeTestHook = Omit<FullHook, 'getScreen' | 'getProgress' | 'getResult' | 'getBestDesign'>;
+import type { BridgeTestHook } from '../../support/hook';
 import { REPO_ROOT } from '../../support/repo';
 
 const FIXTURE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/levels/m3-builder.json'), 'utf8'));
@@ -54,6 +51,8 @@ describe('createTestHook: builder (M3)', () => {
     const { hook } = setup();
     hook.loadLevel(FIXTURE);
     expect(hook.getLevel()).toEqual({
+      id: 'm3-builder',
+      pierSlots: [],
       anchors: [
         { id: 'A1', x: 0, y: -2, support: 'pin' },
         { id: 'A2', x: 8, y: -2, support: 'pin' },
