@@ -133,6 +133,8 @@ export interface AnalysisInfo {
     arrows: { kind: 'member' | 'load' | 'reaction'; id: string; fx: number; fy: number }[];
     sumFx: number;
     sumFy: number;
+    /** AC-M5-26: what the applied load is made of (kN): the joint's self-weight and each wheel pressing on it. */
+    loadParts: { kind: 'self-weight' | 'wheel'; label: string; fx: number; fy: number }[];
   };
   /** Increments every time the analysis is recomputed. */
   revision: number;
