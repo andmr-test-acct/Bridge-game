@@ -76,7 +76,7 @@ describe('AC-M8-21: help never changes a run', () => {
     const warren = parseDesign(read('designs/balance-warren.json'), { anchorIds: ['A1', 'A2'] });
     const scenarios: [string, LevelSpec & { hints?: unknown }, Design][] = [
       ['First crossing', first, referenceOf(first)!],
-      ['wood Warren under the truck', { ...warrenLevel, hints: { text: ['One.', 'Two.'], partial: ['B1'] } }, warren],
+      ['wood Warren under the truck', { ...warrenLevel, hints: { text: ['One.', 'Two.'] } }, warren],
     ];
     expect(first.hints, 'fixture check: First crossing has hints (AC-M8-11)').toBeDefined();
     for (const [name, level, design] of scenarios) {

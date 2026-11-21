@@ -8,13 +8,13 @@
 //   A level without hints (a custom level): "hint-button" is disabled, title "This level has no hints"; "hint-panel"
 //   never shows.
 //   A custom level (hook.loadLevel) with hints: all four hints, both guides and Load into editor work; visits follow
-//   AC-M8-23 (loading it again is a new visit); the result panel shows "result-assisted" and "result-hints"; nothing
-//   is saved.
+//   AC-M8-23 (loading it again is a new visit); the result panel shows its stars (semi-solid after an assisted pass:
+//   a custom level has no stars of your own), "result-assisted" and "result-hints"; nothing is saved.
 // Fixture levels/m8-help.json: First crossing's gap and reference with hints of its own.
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, loadFixture, openLevel, useTestBuild } from '../../support/game';
 import { designM8, drawnOverlay, hints, resultM8 } from '../../support/hook-m08';
-import { assistedLine, guideOf, helpLevel, loadSolution, nextFrame, referenceCost, revealTo, showGuide, starter, storage } from '../../support/help';
+import { assistedLine, expectedStars, guideOf, helpLevel, loadSolution, nextFrame, referenceCost, revealTo, showGuide, starter, storage } from '../../support/help';
 import { openApp, passWithReference, runTest, startLevel } from '../../support/loop';
 
 const build = useTestBuild();
@@ -96,8 +96,13 @@ test('AC-M8-19: on a custom level with hints, all four hints, both guides and Lo
 
   const r = await runTest(page);
   expect(r.passed, 'fixture check: the reference passes').toBe(true);
-  expect(await resultM8(page)).toMatchObject({ assisted: true, hintsUsed: 4 });
-  await expect(byTestId(page, 'result-assisted')).toHaveText(assistedLine('visit'));
+  expect(await resultM8(page)).toMatchObject({ assisted: true, hintsUsed: 4, starStates: expectedStars(0, r.stars) });
+  expect(r.stars, 'fixture check: stars to show').toBeGreaterThan(0);
+  await expect(byTestId(page, 'result-stars')).toHaveAttribute('data-assisted', 'true');
+  const stars = byTestId(page, 'result-stars').locator('[data-testid="result-star"]');
+  await expect(stars).toHaveCount(3);
+  for (let k = 0; k < 3; k++) await expect(stars.nth(k), `star ${k + 1}: semi-solid, since nothing is earned on your own here`).toHaveAttribute('data-state', expectedStars(0, r.stars)[k]);
+  await expect(byTestId(page, 'result-assisted')).toHaveText(assistedLine('visit', true));
   await expect(byTestId(page, 'result-hints')).toHaveText('Hints used: 4 of 4');
   await byTestId(page, 'result-back').click();
   expect(await storage(page), 'localStorage is exactly as it was').toEqual(before);

@@ -4,12 +4,17 @@
 //   getHints()        the current level's hints and the visit's help state: whether the level has hints, how many are
 //                     revealed (0 to 4), the revealed hint 1 and 2 texts, whether the hint panel is expanded, which
 //                     guide is on, whether the confirmation is open, whether the visit is assisted, the members hint 3
-//                     shows, and the reference's cost (null without a reference).
+//                     shows and where they come from (the first third of the span, or the level's override), and the
+//                     reference's cost (null without a reference).
 //   getDrawnOverlay() the see-through guide as drawn on the last frame, in screen pixels; null whenever it isn't drawn
 //                     (guide off, Force Analysis open, Test mode, the result panel, the replay).
 //   getDesign()       gains `origin`: 'solution' after Load into editor (until no members are left), else 'player'.
-//   getProgress()     each entry gains `assisted` (the badge) and `hintsUsed` (hints revealed on that level).
-//   getResult()       gains `assisted` (the pass was assisted, AC-M8-23) and `hintsUsed` (the count when scored).
+//   getProgress()     each entry keeps `stars` (the most earned, with or without help) and gains `ownStars` (the most
+//                     earned without help), `assistedStars` (the most earned with help) and `hintsUsed`. `bestCost` is
+//                     your own best design's cost: null on a level passed only with help.
+//   getResult()       gains `assisted` (the pass was assisted, AC-M8-23), `hintsUsed` (the count when scored) and
+//                     `starStates` (how the panel draws its three stars: starStates(ownStars, runStars) after an
+//                     assisted pass, every earned star solid after your own).
 import type { Page } from '@playwright/test';
 import type { DesignInfo, ProgressInfo, ResultInfo, Vec2 } from './hook';
 
@@ -29,8 +34,10 @@ export interface HintsInfo {
   confirmOpen: boolean;
   /** The visit is assisted (the confirmation was accepted on this visit). */
   visitAssisted: boolean;
-  /** The reference member IDs hint 3 shows (the level's `hints.partial`); [] without hints. */
+  /** The reference member IDs hint 3 shows (partialIds: the first third of the span, or hints.partial); [] without hints. */
   partialMembers: string[];
+  /** Where hint 3's members come from; null without hints. */
+  partialSource: 'first-third' | 'override' | null;
   /** The reference's cost, including the piers it buys ($); null without a reference. */
   solutionCost: number | null;
 }
@@ -63,13 +70,18 @@ export interface DesignInfoM8 extends DesignInfo {
 }
 
 export interface ProgressInfoM8 extends ProgressInfo {
-  assisted: boolean;
+  ownStars: number;
+  assistedStars: number;
   hintsUsed: number;
 }
+
+/** One drawn star: solid (earned yourself), assisted (semi-solid: earned only with help) or empty. */
+export type StarState = 'solid' | 'assisted' | 'empty';
 
 export interface ResultInfoM8 extends ResultInfo {
   assisted: boolean;
   hintsUsed: number;
+  starStates: StarState[];
 }
 
 export interface HelpHook {

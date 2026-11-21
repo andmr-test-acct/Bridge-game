@@ -6,7 +6,8 @@
 // disabled, "hint-panel" and "hint-confirm" are hidden and the guide isn't drawn (getDrawnOverlay() is null). Every
 // way back to Build (sim-reset, result-back, Esc, a tap outside the result panel, the replay's replay-build) restores
 // the panel and the guide exactly. Retry stays on the same visit; Next and Level select end it (AC-M8-23). The result,
-// including `assisted`, is saved when the result panel first appears; opening the replay changes nothing (AC-M7-15).
+// including `assisted` and the star counts, is saved when the result panel first appears; opening the replay changes
+// nothing (AC-M7-15).
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, useTestBuild } from '../../support/game';
 import { drawnOverlay, hints, progressM8, resultM8 } from '../../support/hook-m08';
@@ -163,7 +164,7 @@ test('AC-M8-22: Next and Level select end the visit: back on the level it isn’
   expect((await resultM8(page))!.assisted, 'a pass of your own on the new visit').toBe(false);
 });
 
-test('AC-M8-22: the result, including assisted, is saved when the panel first appears; the replay changes nothing', async ({ page }) => {
+test('AC-M8-22: the result, including assisted and the star counts, is saved when the panel first appears; the replay changes nothing', async ({ page }) => {
   test.setTimeout(90_000);
   await openApp(page, build.url());
   await startLevel(page, 1);
@@ -172,9 +173,9 @@ test('AC-M8-22: the result, including assisted, is saved when the panel first ap
   await runTest(page);
   const atPanel = await storage(page);
   expect(atPanel, 'saved when the panel appears').not.toEqual(beforeTest);
-  expect((await progressM8(page))[0]).toMatchObject({ assisted: true });
+  expect((await progressM8(page))[0]).toMatchObject({ stars: 3, ownStars: 0, assistedStars: 3 });
   const saved = JSON.parse(atPanel['bridge-game.progress']!);
-  expect(saved.levels['first-crossing'].assisted, 'the saved level record has the badge').toBe(true);
+  expect(saved.levels['first-crossing'], 'the star counts are saved').toMatchObject({ stars: 3, ownStars: 0, assistedStars: 3 });
 
   const opened = await openReplay(page);
   await seek(page, Math.floor(opened.frameCount / 2));
@@ -186,5 +187,5 @@ test('AC-M8-22: the result, including assisted, is saved when the panel first ap
 
   await page.reload();
   await expect(byTestId(page, 'main-menu')).toBeVisible();
-  expect((await progressM8(page))[0]).toMatchObject({ assisted: true });
+  expect((await progressM8(page))[0]).toMatchObject({ stars: 3, ownStars: 0, assistedStars: 3 });
 });

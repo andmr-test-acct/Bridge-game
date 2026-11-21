@@ -1,18 +1,19 @@
 // M8 acceptance: hint counts belong to progress (AC-M8-03), when the badge is set and cleared (AC-M8-15), and saved
 // data from before M8 (AC-M8-17).
 //
-// Contract (docs/acceptance/M08-hints-solution.md, Conventions), src/storage/progress.ts:
-//   Progress gains
-//     hintsRevealed(id): number      the level's saved count, 0 to 4 (a saved value that isn't a whole number from 0
-//                                    to 4 reads as 0)
-//     revealHint(id): void           adds one, up to 4, and saves straight away
-//     assisted(id): boolean          the level's badge (a saved value that isn't true or false reads as false)
-//   recordResult(id, { stars, cost, design, assisted }) gains `assisted` (passed in: the visit rule can't be read from
-//   the design). An assisted pass (★ or more) sets the badge; an own pass with ★★ or ★★★ clears it; an own ★ pass
-//   leaves it; a run with 0 stars changes nothing. Open question 1 (assumed): an assisted pass doesn't set the badge
-//   on a level you have already passed on your own at ★★ or more.
-//   isBetter and BestDesign are unchanged (AC-M6-16). Each saved level record gains optional `hints` and `assisted`.
-//   PROGRESS_VERSION stays 1 (decision 9).
+// Contract (docs/acceptance/M08-hints-solution.md, Conventions), src/storage/progress.ts (decision 10):
+//   Each saved level record keeps `stars` (the most earned, with or without help: unlocking and older builds use it)
+//   and gains optional `ownStars` (the most earned without help), `assistedStars` (the most earned with help) and
+//   `hints` (0 to 4). PROGRESS_VERSION stays 1 (decision 9). Reading: a missing ownStars reads as stars, a missing
+//   assistedStars as 0; malformed values the same (hints that aren't 0 to 4 read as 0); stars is then the largest of
+//   the three. M8 writes both star fields whenever it records a result.
+//   Progress gains ownStars(id), assistedStars(id), hintsRevealed(id) (0 to 4) and revealHint(id) (adds one, up to 4,
+//   and saves straight away). stars(id) is unchanged.
+//   recordResult(id, { stars, cost, design, assisted }) gains `assisted`: an assisted pass raises assistedStars, an
+//   own pass raises ownStars, a 0-star run changes neither. Only own passes can become the best design (ranked as in
+//   AC-M6-16); isBetter and BestDesign are unchanged.
+//   src/scoring/stars.ts: starStates(own, withHelp): StarState[] — three states, star k 'solid' if k ≤ own,
+//   'assisted' if own < k ≤ withHelp, else 'empty'.
 // src/game.ts (see visit.test.ts): Game.revealHint(), answerConfirm(ok), toggleGuide(kind), hintsRevealed(), confirm.
 //   ResultInfo gains `assisted` and `hintsUsed` (the level's count when the run is scored; all four tiers count).
 // SimResult gains no fields in M8.
@@ -22,6 +23,7 @@ import { describe, expect, it } from 'vitest';
 import { emptyDesign, type Design } from '../../../src/core/design';
 import { Game, type ResultInfo } from '../../../src/game';
 import { LEVELS } from '../../../src/levels';
+import { starStates } from '../../../src/scoring/stars';
 import { isBetter, Progress, PROGRESS_KEY, PROGRESS_VERSION, type BestDesign } from '../../../src/storage/progress';
 import { REPO_ROOT } from '../../support/repo';
 
@@ -36,7 +38,8 @@ type ProgressM8 = {
   recordResult(id: string, r: { stars: Stars; cost: number; design: Design; assisted: boolean }): void;
   hintsRevealed(id: string): number;
   revealHint(id: string): void;
-  assisted(id: string): boolean;
+  ownStars(id: string): Stars;
+  assistedStars(id: string): Stars;
 };
 type GameM8 = Game & {
   readonly confirm: null | 'partial' | 'full';
@@ -170,68 +173,72 @@ describe('AC-M8-03: hint counts belong to progress', () => {
   });
 });
 
-describe('AC-M8-15: when the badge is set and cleared', () => {
+describe('AC-M8-15: own stars, stars with help, and the best design', () => {
   type Pass = { stars: Stars; assisted: boolean; cost?: number };
-  const record = (p: ProgressM8, passes: Pass[]) =>
-    passes.forEach((r, i) => p.recordResult('L1', { stars: r.stars, cost: r.cost ?? 2000 - i, design: r.assisted ? solution(i) : own(i), assisted: r.assisted }));
+  const record = (p: ProgressM8, passes: Pass[], start = 0) =>
+    passes.forEach((r, i) => p.recordResult('L1', { stars: r.stars, cost: r.cost ?? 2000 - i, design: r.assisted ? solution(start + i) : own(start + i), assisted: r.assisted }));
+  const counts = (p: ProgressM8) => [p.ownStars('L1'), p.assistedStars('L1')];
 
-  // [row, passes before, the pass, badge afterwards, stars shown]
-  const table: [string, Pass[], Pass, boolean, Stars][] = [
-    ['no badge, never passed → assisted ★', [], { stars: 1, assisted: true }, true, 1],
-    ['badge → own ★', [{ stars: 2, assisted: true }], { stars: 1, assisted: false }, true, 2],
-    // Assumes open question 2: an own ★★ pass clears a badge from an assisted ★★★, and the tile keeps ★★★.
-    ['badge (from an assisted ★★★) → own ★★', [{ stars: 3, assisted: true }], { stars: 2, assisted: false }, false, 3],
-    ['badge → own ★★★', [{ stars: 2, assisted: true }], { stars: 3, assisted: false }, false, 3],
-    ['badge → assisted ★★', [{ stars: 3, assisted: true }], { stars: 2, assisted: true }, true, 3],
-    ['badge → failed run', [{ stars: 2, assisted: true }], { stars: 0, assisted: false }, true, 2],
-    ['badge → failed assisted run', [{ stars: 2, assisted: true }], { stars: 0, assisted: true }, true, 2],
-    ['no badge (own ★ earlier) → assisted ★★', [{ stars: 1, assisted: false }], { stars: 2, assisted: true }, true, 2],
-    // Assumes open question 1: help on a level already passed on your own at ★★ or more doesn't set the badge.
-    // (The criteria's table row "no badge (own ★★★ earlier) → assisted ★★" says yes; this is the open question.)
-    ['no badge (own ★★★ earlier) → assisted ★★', [{ stars: 3, assisted: false }], { stars: 2, assisted: true }, false, 3],
-    ['no badge, never passed → failed assisted run', [], { stars: 0, assisted: true }, false, 0],
+  it('AC-M8-15: starStates(own, withHelp): solid up to own, assisted up to withHelp, then empty', () => {
+    expect(starStates(2, 3)).toEqual(['solid', 'solid', 'assisted']);
+    expect(starStates(0, 0)).toEqual(['empty', 'empty', 'empty']);
+    expect(starStates(0, 2)).toEqual(['assisted', 'assisted', 'empty']);
+    expect(starStates(3, 2), 'help below your own stars shows nothing').toEqual(['solid', 'solid', 'solid']);
+    expect(starStates(1, 1)).toEqual(['solid', 'empty', 'empty']);
+  });
+
+  // [row, passes before, the pass, (own, with help) afterwards]
+  const table: [string, Pass[], Pass, [Stars, Stars]][] = [
+    ['0, 0 (never passed) → assisted ★★', [], { stars: 2, assisted: true }, [0, 2]],
+    ['0, 2 → own ★', [{ stars: 2, assisted: true }], { stars: 1, assisted: false }, [1, 2]],
+    ['0, 3 → own ★★', [{ stars: 3, assisted: true }], { stars: 2, assisted: false }, [2, 3]],
+    ['3, 0 → assisted ★★', [{ stars: 3, assisted: false }], { stars: 2, assisted: true }, [3, 2]],
+    ['2, 3 → own ★★★', [{ stars: 2, assisted: false }, { stars: 3, assisted: true }], { stars: 3, assisted: false }, [3, 3]],
+    ['1, 2 → a failed run', [{ stars: 1, assisted: false }, { stars: 2, assisted: true }], { stars: 0, assisted: false }, [1, 2]],
+    ['1, 2 → a failed assisted run', [{ stars: 1, assisted: false }, { stars: 2, assisted: true }], { stars: 0, assisted: true }, [1, 2]],
   ];
-  for (const [row, before, pass, badge, stars] of table) {
-    it(`AC-M8-15: ${row}: badge ${badge ? 'yes' : 'no'}, ${stars} stars shown`, () => {
+  const TILES: Record<string, string[]> = {
+    '0,2': ['assisted', 'assisted', 'empty'],
+    '1,2': ['solid', 'assisted', 'empty'],
+    '2,3': ['solid', 'solid', 'assisted'],
+    '3,2': ['solid', 'solid', 'solid'],
+    '3,3': ['solid', 'solid', 'solid'],
+  };
+  for (const [row, before, pass, after] of table) {
+    it(`AC-M8-15: ${row}: afterwards ${after.join(', ')}; the tile shows ${TILES[after.join()].join(', ')}`, () => {
       const store = memoryStorage();
       const p = progressOn(store);
       record(p, [...before, pass]);
       for (const q of [p, progressOn(store)]) {
-        expect(q.assisted('L1'), 'the badge').toBe(badge);
-        expect(q.stars('L1'), 'the most stars ever earned').toBe(stars);
+        expect(counts(q), '(own, with help)').toEqual(after);
+        expect(q.stars('L1'), 'the most ever earned, with or without help').toBe(Math.max(...after));
+        expect(starStates(q.ownStars('L1'), q.stars('L1')), 'the tile').toEqual(TILES[after.join()]);
       }
     });
   }
 
-  // Assumes open question 1, as above.
-  it('AC-M8-15: once your own ★★ pass has cleared the badge, later help on the level doesn’t set it again', () => {
-    const p = progressOn(memoryStorage());
-    record(p, [{ stars: 3, assisted: true }]);
-    expect(p.assisted('L1')).toBe(true);
-    record(p, [{ stars: 2, assisted: false }]);
-    expect(p.assisted('L1')).toBe(false);
-    record(p, [{ stars: 3, assisted: true }]);
-    expect(p.assisted('L1')).toBe(false);
-  });
-
-  it('AC-M8-15: assisted stars unlock levels; other levels keep no badge', () => {
+  it('AC-M8-15: an assisted pass unlocks the next level', () => {
     const p = progressOn(memoryStorage());
     p.recordResult('L1', { design: solution(1), stars: 1, cost: 1500, assisted: true });
+    expect(p.stars('L1')).toBe(1);
     expect(p.unlocked('L2')).toBe(true);
-    expect(p.assisted('L1')).toBe(true);
-    expect(p.assisted('L2')).toBe(false);
+    expect([p.ownStars('L2'), p.assistedStars('L2')]).toEqual([0, 0]);
   });
 
-  it('AC-M8-15: the best design is chosen as in AC-M6-16, by stars and then cost, with or without help', () => {
+  it('AC-M8-15: the best design is the best of your own passes; an assisted pass never becomes it', () => {
     const p = progressOn(memoryStorage());
-    p.recordResult('L1', { design: own(1), stars: 2, cost: 2000, assisted: false });
-    p.recordResult('L1', { design: solution(2), stars: 3, cost: 1800, assisted: true });
-    expect(p.best('L1')).toMatchObject({ stars: 3, cost: 1800 });
-    expect(p.best('L1')!.design.joints).toEqual(solution(2).joints);
-    p.recordResult('L1', { design: own(3), stars: 3, cost: 1900, assisted: false });
-    expect(p.best('L1')!.cost, 'a dearer own pass at the same stars isn’t better').toBe(1800);
-    p.recordResult('L1', { design: own(4), stars: 3, cost: 1700, assisted: false });
-    expect(p.best('L1')).toMatchObject({ stars: 3, cost: 1700 });
+    p.recordResult('L1', { design: solution(1), stars: 3, cost: 1500, assisted: true });
+    expect(p.best('L1'), 'passed only with help: no best design').toBeNull();
+    p.recordResult('L1', { design: own(2), stars: 2, cost: 2000, assisted: false });
+    expect(p.best('L1')).toMatchObject({ stars: 2, cost: 2000 });
+    p.recordResult('L1', { design: solution(3), stars: 3, cost: 1400, assisted: true });
+    expect(p.best('L1')!.design.joints, 'an assisted ★★★ doesn’t replace it').toEqual(own(2).joints);
+    p.recordResult('L1', { design: own(4), stars: 2, cost: 2100, assisted: false });
+    expect(p.best('L1')!.cost, 'ranked as in AC-M6-16: a dearer own ★★ isn’t better').toBe(2000);
+    p.recordResult('L1', { design: own(5), stars: 2, cost: 1950, assisted: false });
+    expect(p.best('L1')).toMatchObject({ stars: 2, cost: 1950 });
+    p.recordResult('L1', { design: own(6), stars: 3, cost: 2050, assisted: false });
+    expect(p.best('L1')).toMatchObject({ stars: 3, cost: 2050 });
   });
 
   it('AC-M8-15: isBetter is unchanged from M6', () => {
@@ -249,9 +256,9 @@ describe('AC-M8-17: saved data from before M8', () => {
   const OLD = JSON.parse(OLD_TEXT) as { version: number; levels: Record<string, { stars: number; best: { stars: number; cost: number; design: Design } | null; last: Design | null }> };
   const ids = [...STARTER_IDS, 'sandbox'];
 
-  it('AC-M8-17: (fixture check) the profile is the M6 shape at version 1, with no hints, no assisted and no origin', () => {
+  it('AC-M8-17: (fixture check) the profile is the M6 shape at version 1, with no hints, ownStars, assistedStars or origin', () => {
     expect(OLD.version).toBe(1);
-    expect(OLD_TEXT).not.toMatch(/hints|assisted|origin/);
+    expect(OLD_TEXT).not.toMatch(/hints|ownStars|assistedStars|origin/);
     expect(Object.keys(OLD.levels)).toEqual(['first-crossing', 'soft-ground', 'sandbox']);
   });
 
@@ -271,83 +278,104 @@ describe('AC-M8-17: saved data from before M8', () => {
     }
   });
 
-  it('AC-M8-17: every level has 0 hints and no badge, and every design is your own', () => {
+  it('AC-M8-17: every star is your own (ownStars = stars, assistedStars = 0), with 0 hints, and every design is your own', () => {
     const p = progressOn(memoryStorage({ [PROGRESS_KEY]: OLD_TEXT }), ids);
     for (const id of ids) {
+      expect(p.ownStars(id), id).toBe(p.stars(id));
+      expect(p.assistedStars(id), id).toBe(0);
+      expect(starStates(p.ownStars(id), p.stars(id)).includes('assisted'), `${id}: every earned star is solid`).toBe(false);
       expect(p.hintsRevealed(id), id).toBe(0);
-      expect(p.assisted(id), id).toBe(false);
       expect(originOf(p.best(id)?.design), id).toBeUndefined();
       expect(originOf(p.last(id)), id).toBeUndefined();
     }
+    expect(p.ownStars('first-crossing')).toBe(3);
   });
 
-  const withField = (field: 'hints' | 'assisted', bad: unknown) => {
+  const withFields = (fields: Record<string, unknown>) => {
     const data = structuredClone(OLD) as { levels: Record<string, Record<string, unknown>> };
-    data.levels['first-crossing'][field] = bad;
-    data.levels['soft-ground'].hints = 2;
-    data.levels['soft-ground'].assisted = true;
+    Object.assign(data.levels['first-crossing'], fields);
+    Object.assign(data.levels['soft-ground'], { hints: 2, ownStars: 1, assistedStars: 2, stars: 2 });
     return memoryStorage({ [PROGRESS_KEY]: JSON.stringify(data) });
   };
   const expectRestKept = (p: ProgressM8, store: Store, what: string) => {
     expect(p.hintsRevealed('soft-ground'), `${what}: other levels keep their count`).toBe(2);
-    expect(p.assisted('soft-ground'), `${what}: other levels keep their badge`).toBe(true);
-    expect(p.stars('first-crossing'), what).toBe(3);
+    expect([p.ownStars('soft-ground'), p.assistedStars('soft-ground'), p.stars('soft-ground')], `${what}: and their stars`).toEqual([1, 2, 2]);
     expect(p.best('first-crossing')?.cost, what).toBe(1821);
     expect(p.last('first-crossing'), what).toEqual(OLD.levels['first-crossing'].last);
     expect(store.getItem(`${PROGRESS_KEY}.corrupt`), `${what}: not put aside`).toBeNull();
   };
+  const BAD = [-1, 1.5, 4, 7, '2', null, true, {}, [1], 'lots'];
 
   it('AC-M8-17: a hints value that isn’t a whole number from 0 to 4 reads as 0; the rest of the profile is kept', () => {
-    for (const bad of [-1, 1.5, 5, 7, '2', null, true, {}, [1], 'lots']) {
-      const store = withField('hints', bad);
+    for (const bad of [...BAD.filter((b) => b !== 4), 5]) {
+      const store = withFields({ hints: bad });
       const p = progressOn(store, ids);
       expect(p.hintsRevealed('first-crossing'), JSON.stringify(bad)).toBe(0);
+      expect(p.stars('first-crossing')).toBe(3);
       expectRestKept(p, store, JSON.stringify(bad));
     }
-    for (const good of [0, 1, 4]) expect(progressOn(withField('hints', good), ids).hintsRevealed('first-crossing')).toBe(good);
+    for (const good of [0, 1, 4]) expect(progressOn(withFields({ hints: good }), ids).hintsRevealed('first-crossing')).toBe(good);
   });
 
-  it('AC-M8-17: an assisted value that isn’t true or false reads as false; the rest of the profile is kept', () => {
-    for (const bad of ['true', 1, null, {}, [true]]) {
-      const store = withField('assisted', bad);
-      const p = progressOn(store, ids);
-      expect(p.assisted('first-crossing'), JSON.stringify(bad)).toBe(false);
-      expectRestKept(p, store, JSON.stringify(bad));
+  it('AC-M8-17: an ownStars value that isn’t 0 to 3 reads as stars; an assistedStars value that isn’t 0 to 3 reads as 0', () => {
+    for (const bad of BAD) {
+      const what = JSON.stringify(bad);
+      let store = withFields({ ownStars: bad });
+      let p = progressOn(store, ids);
+      expect(p.ownStars('first-crossing'), `ownStars ${what}`).toBe(3);
+      expectRestKept(p, store, `ownStars ${what}`);
+      store = withFields({ ownStars: 1, assistedStars: bad });
+      p = progressOn(store, ids);
+      expect(p.assistedStars('first-crossing'), `assistedStars ${what}`).toBe(0);
+      expect(p.ownStars('first-crossing')).toBe(1);
+      expectRestKept(p, store, `assistedStars ${what}`);
     }
-    expect(progressOn(withField('assisted', true), ids).assisted('first-crossing')).toBe(true);
   });
 
-  it('AC-M8-17: data written by M8 reads back unchanged, still at version 1', () => {
+  it('AC-M8-17: stars is then the largest of the three', () => {
+    let p = progressOn(withFields({ stars: 1, ownStars: 1, assistedStars: 3 }), ids);
+    expect([p.ownStars('first-crossing'), p.assistedStars('first-crossing'), p.stars('first-crossing')]).toEqual([1, 3, 3]);
+    p = progressOn(withFields({ stars: 1, ownStars: 2, assistedStars: 0 }), ids);
+    expect(p.stars('first-crossing')).toBe(2);
+    p = progressOn(withFields({ stars: 3, ownStars: 1, assistedStars: 2 }), ids);
+    expect([p.ownStars('first-crossing'), p.assistedStars('first-crossing'), p.stars('first-crossing')]).toEqual([1, 2, 3]);
+  });
+
+  it('AC-M8-17: data written by M8 reads back unchanged, still at version 1, with stars and the own best design for an M6 build', () => {
     const store = memoryStorage();
     const p = progressOn(store, ids);
     p.revealHint('first-crossing');
     p.revealHint('first-crossing');
-    p.recordResult('first-crossing', { design: solution(1), stars: 2, cost: 2000, assisted: true });
-    p.saveLast('first-crossing', solution(1));
-    p.recordResult('soft-ground', { design: own(2), stars: 1, cost: 2600, assisted: false });
+    p.recordResult('first-crossing', { design: own(1), stars: 2, cost: 2000, assisted: false });
+    p.recordResult('first-crossing', { design: solution(2), stars: 3, cost: 1800, assisted: true });
+    p.saveLast('first-crossing', solution(2));
+    p.recordResult('soft-ground', { design: solution(3), stars: 1, cost: 2600, assisted: true });
     const text = store.getItem(PROGRESS_KEY)!;
     const data = JSON.parse(text);
     expect(data.version, 'decision 9: PROGRESS_VERSION stays 1').toBe(1);
     expect(PROGRESS_VERSION).toBe(1);
-    expect(data.levels['first-crossing']).toMatchObject({ hints: 2, assisted: true });
+    expect(data.levels['first-crossing'], 'both star fields are written').toMatchObject({ hints: 2, stars: 3, ownStars: 2, assistedStars: 3 });
+    expect(data.levels['first-crossing'].best, 'what an M6 build sees: your own best design').toMatchObject({ stars: 2, cost: 2000 });
+    expect(data.levels['first-crossing'].best.design.origin).toBeUndefined();
+    expect(data.levels['soft-ground']).toMatchObject({ stars: 1, ownStars: 0, assistedStars: 1, best: null });
 
     const q = progressOn(memoryStorage({ [PROGRESS_KEY]: text }), ids);
     expect(q.hintsRevealed('first-crossing')).toBe(2);
-    expect(q.assisted('first-crossing')).toBe(true);
+    expect([q.ownStars('first-crossing'), q.assistedStars('first-crossing'), q.stars('first-crossing')]).toEqual([2, 3, 3]);
     expect(q.best('first-crossing')).toEqual(p.best('first-crossing'));
-    expect(q.last('first-crossing')).toEqual(solution(1));
+    expect(q.last('first-crossing')).toEqual(solution(2));
     expect(originOf(q.last('first-crossing'))).toBe('solution');
-    expect(q.assisted('soft-ground')).toBe(false);
-    expect(q.best('soft-ground')).toEqual(p.best('soft-ground'));
-    expect([q.stars('first-crossing'), q.stars('soft-ground')]).toEqual([2, 1]);
+    expect([q.ownStars('soft-ground'), q.assistedStars('soft-ground'), q.stars('soft-ground')]).toEqual([0, 1, 1]);
+    expect(q.best('soft-ground')).toBeNull();
   });
 
-  it('AC-M8-17: the M6 upgrade from version 0 still works, with no hints and no badges', () => {
+  it('AC-M8-17: the M6 upgrade from version 0 still works, with every star your own and no hints', () => {
     const store = memoryStorage({ [PROGRESS_KEY]: JSON.stringify({ stars: { L1: 3, L2: 1 } }) });
     const p = progressOn(store);
     expect([p.stars('L1'), p.stars('L2'), p.stars('L3')]).toEqual([3, 1, 0]);
+    expect(IDS.map((id) => p.ownStars(id))).toEqual([3, 1, 0]);
+    expect(IDS.map((id) => p.assistedStars(id))).toEqual([0, 0, 0]);
     expect(IDS.map((id) => p.hintsRevealed(id))).toEqual([0, 0, 0]);
-    expect(IDS.map((id) => p.assisted(id))).toEqual([false, false, false]);
     p.revealHint('L3');
     expect(saved(store).version).toBe(PROGRESS_VERSION);
   });

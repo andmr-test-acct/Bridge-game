@@ -15,8 +15,10 @@
 //   src/learning/solution.ts (DOM-free):
 //     referenceOf(level: LevelSpec): Design | null      the parsed reference design, or null without one
 //     solutionCost(level: LevelSpec): number | null     its cost in whole dollars, including the piers it buys
-//     partialOf(level: LevelSpec): Design | null        the reference cut down to the hints.partial members, with only
-//                                                       their joints and the piers they attach to; null without hints
+//     firstThirdIds(level): string[]                    the reference members in the first third of the span (AC-M8-10)
+//     partialIds(level): string[] | null                hints.partial if given, else firstThirdIds; null without hints
+//     partialOf(level: LevelSpec): Design | null        the reference cut down to those members, with only their joints
+//                                                       and the piers they attach to; null without hints
 //   src/core/editor.ts Editor.loadSolution(design: Design): EditResult (see origin.test.ts).
 // Fixture levels/m8-reference.json: a 12 m gap, road and wood only, pier slot P1 at (6, 0); its reference is a road
 // deck A1–J1–J2–P1–J3–J4–A2 that buys P1, with members ordered so that members[3] (J2–P1) is the first on the pier.
@@ -27,7 +29,7 @@ import { designCost, parseDesign, positionsOf, type Design } from '../../../src/
 import { Editor, type EditResult } from '../../../src/core/editor';
 import { anchorsWithPiers, pierCost, type LevelSpec } from '../../../src/core/level';
 import { loadLevel, validateLevel } from '../../../src/core/level-schema';
-import { partialOf, referenceOf, solutionCost } from '../../../src/learning/solution';
+import { firstThirdIds, partialIds, partialOf, referenceOf, solutionCost } from '../../../src/learning/solution';
 import { BUNDLED_LEVEL_JSON, LEVELS } from '../../../src/levels';
 import { REPO_ROOT } from '../../support/repo';
 
@@ -157,29 +159,41 @@ describe('AC-M8-09: the solution comes only from the level’s reference', () =>
     expect(solutionCost(none)).toBeNull();
   });
 
-  it('AC-M8-09: partialOf is the reference cut down to the partial members, their joints and the piers they attach to', () => {
+  it('AC-M8-09: partialOf is the reference cut down to the members hint 3 shows, their joints and the piers they attach to', () => {
     for (const level of LEVELS.slice(0, 3)) {
       const ref = referenceOf(level) as Design;
-      const ids = (level as LevelSpec & { hints?: { partial: string[] } }).hints?.partial;
-      expect(ids, `${level.id} has hints (AC-M8-11)`).toBeDefined();
+      const ids = partialIds(level) as string[] | null;
+      expect(ids, `${level.id} has hints (AC-M8-11)`).not.toBeNull();
+      expect(ids, `${level.id}: no override, so the first third`).toEqual(firstThirdIds(level));
       const part = partialOf(level) as Design | null;
       expect(part, level.id).not.toBeNull();
-      expect(part!.members, `${level.id}: exactly the partial members, as in the reference`).toEqual(ref.members.filter((m) => ids!.includes(m.id)));
+      expect(part!.members, `${level.id}: exactly those members, as in the reference`).toEqual(ref.members.filter((m) => ids!.includes(m.id)));
       const ends = new Set(part!.members.flatMap((m) => [m.a, m.b]));
       expect(part!.joints, `${level.id}: only their joints`).toEqual(ref.joints.filter((j) => ends.has(j.id)));
       const slots = (level.pierSlots ?? []).map((p) => p.id).filter((id) => ends.has(id));
       expect(part!.piers ?? [], `${level.id}: the piers they attach to`).toEqual(slots);
     }
-    // River crossing's hint 3 is its left truss; M4 and M12 attach to the pier, so the pier is part of it.
-    expect(partialOf(LEVELS[2])!.piers).toEqual(['P1']);
-    expect(partialOf(LEVELS[0])!.piers ?? []).toEqual([]);
+    // River crossing's first third stops short of the pier, so hint 3 shows no pier (AC-M8-11).
+    expect((partialOf(LEVELS[2]) as Design).piers ?? []).toEqual([]);
   });
 
-  it('AC-M8-09: partialOf is null for a level without hints, even with a reference', () => {
+  it('AC-M8-09: with an override, partialOf holds the listed members, and the pier one of them attaches to', () => {
+    const raw = { ...base(), hints: { text: ['One.', 'Two.'], partial: ['M4'] } }; // M4: J2 to the pier P1
+    expect(validateLevel(raw), 'fixture check: a valid override').toEqual([]);
+    const level = loadLevel(raw);
+    expect(partialIds(level)).toEqual(['M4']);
+    const part = partialOf(level) as Design;
+    expect(part.members.map((m) => m.id)).toEqual(['M4']);
+    expect(part.joints.map((j) => j.id)).toEqual(['J2']);
+    expect(part.piers).toEqual(['P1']);
+  });
+
+  it('AC-M8-09: partialIds and partialOf are null for a level without hints, even with a reference', () => {
     const { hints: _h, ...bare } = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/levels/m8-help.json'), 'utf8')) as Record<string, unknown>;
     void _h;
     const level = loadLevel(bare);
     expect(referenceOf(level)).not.toBeNull();
+    expect(partialIds(level)).toBeNull();
     expect(partialOf(level)).toBeNull();
   });
 

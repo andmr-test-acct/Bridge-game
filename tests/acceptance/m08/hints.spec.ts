@@ -17,7 +17,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { byTestId, loadFixture, openLevel, useTestBuild } from '../../support/game';
 import { drawnOverlay, hints } from '../../support/hook-m08';
-import { HINT_TITLES, helpLevel, hintItem, money, nextFrame, partialLine, referenceCost, revealTo, starter, storage, unlockAll } from '../../support/help';
+import { HINT_TITLES, helpLevel, hintItem, money, nextFrame, partialIdsOf, partialLine, referenceCost, revealTo, starter, storage, unlockAll } from '../../support/help';
 import { openApp, passWithReference, startLevel } from '../../support/loop';
 
 const build = useTestBuild();
@@ -69,12 +69,13 @@ test('AC-M8-01: each press reveals exactly the next hint; the label counts down 
   await button.click();
   await byTestId(page, 'hint-confirm-ok').click();
   await expect(items(page)).toHaveCount(3);
-  const partial = level.hints!.partial;
+  const partial = partialIdsOf(level);
+  expect(partial, 'fixture check: the first third, M1, M5, M6, M7 and M13 (AC-M8-11)').toEqual(['M1', 'M5', 'M6', 'M7', 'M13']);
   await expectHint(page, 3, partialLine(partial.length, level.reference.members.length));
   await expect(hintItem(page, 3).locator('[data-testid="hint-guide-partial"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(button).toHaveText('Hint (1 left)');
   await expect(button).toHaveAttribute('title', 'Next: The full solution');
-  expect(await hints(page), 'revealing hint 3 turns the partial guide on').toMatchObject({ revealed: 3, texts: [t1, t2], guide: 'partial', partialMembers: partial });
+  expect(await hints(page), 'revealing hint 3 turns the partial guide on').toMatchObject({ revealed: 3, texts: [t1, t2], guide: 'partial', partialMembers: partial, partialSource: 'first-third' });
 
   await button.click();
   await expect(byTestId(page, 'hint-confirm'), 'the visit is assisted, so hint 4 doesn’t ask').toBeHidden();
@@ -114,7 +115,7 @@ test('AC-M8-01: one guide at a time; pressing the guide that’s showing hides i
   expect(await state(), 'showing one turns the other off').toEqual({ guide: 'partial', drawn: 'partial', partial: 'true', full: 'false' });
   await expect(partial).toHaveText('Hide guide');
   await expect(full).toHaveText('Show guide');
-  // Assumes open question 3: Load into editor (and the cost) show only while the full guide is on.
+  // Decision 11: Load into editor (and the cost) show only while the full guide is on.
   await expect(byTestId(page, 'solution-load')).toBeHidden();
   await expect(byTestId(page, 'solution-cost')).toBeHidden();
 

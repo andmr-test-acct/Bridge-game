@@ -26,7 +26,8 @@ export interface DesignJson {
 
 export interface HintsJson {
   text: [string, string];
-  partial: string[];
+  /** The override for hint 3; without it, hint 3 is the first third of the span. */
+  partial?: string[];
 }
 
 export type LevelJson = LevelSpec & { hints?: HintsJson; reference: DesignJson };
@@ -36,7 +37,7 @@ export function starter(n: 1 | 2 | 3): LevelJson {
   return JSON.parse(fs.readFileSync(path.join(REPO_ROOT, `src/levels/l0${n}.json`), 'utf8'));
 }
 
-/** The M8 custom level: First crossing's gap and reference, with hints of its own (partial: the left half). */
+/** The M8 custom level: First crossing's gap and reference, with hints of its own (hint 3: the first third). */
 export const helpLevel = () => loadFixture<LevelJson & { hints: HintsJson }>('levels/m8-help.json');
 
 /** The cost of a level's reference design, including the piers it buys, worked out with the M3/M6 cost rules. */
@@ -54,9 +55,28 @@ export function referencePositions(level: LevelJson): Map<string, Vec2> {
   return pos;
 }
 
+/**
+ * The reference members in the first third of the span, worked out here independently (AC-M8-10): those whose
+ * midpoint x lies from road.start.x to road.start.x + (road.end.x − road.start.x) / 3, within 1e-9 m, in reference order.
+ */
+export function firstThirdIds(level: LevelJson): string[] {
+  const pos = referencePositions(level);
+  const a = level.road!.start.x;
+  const end = a + (level.road!.end.x - a) / 3;
+  return level.reference.members
+    .filter((m) => {
+      const x = (pos.get(m.a)!.x + pos.get(m.b)!.x) / 2;
+      return x >= a - 1e-9 && x <= end + 1e-9;
+    })
+    .map((m) => m.id);
+}
+
+/** The members hint 3 shows: the level's override, or the first third of the span. */
+export const partialIdsOf = (level: LevelJson): string[] => level.hints?.partial ?? firstThirdIds(level);
+
 /** What the guide of a kind shows: its members, the reference joints they use, and the pier slots they attach to. */
 export function guideOf(level: LevelJson, kind: 'partial' | 'full') {
-  const ids = kind === 'full' ? level.reference.members.map((m) => m.id) : level.hints!.partial;
+  const ids = kind === 'full' ? level.reference.members.map((m) => m.id) : partialIdsOf(level);
   const members = level.reference.members.filter((m) => ids.includes(m.id));
   const ends = new Set(members.flatMap((m) => [m.a, m.b]));
   return {
@@ -78,8 +98,15 @@ export const partialLine = (n: number, m: number) => `${n} of the solution's ${m
 export const LOADED_MESSAGE = 'Solution loaded. Undo brings your design back. Passes with it count as assisted until it has no members left.';
 export const ASSIST_NOTE_VISIT = "You've seen the solution on this visit, so passes count as assisted. Leave the level and come back to build on your own.";
 export const ASSIST_NOTE_ORIGIN = 'Your design came from the solution, so passes count as assisted until it has no members left.';
-export const assistedLine = (why: 'visit' | 'origin') =>
-  `${why === 'visit' ? 'Assisted: you saw the solution on this visit.' : 'Assisted: your design came from the solution.'} Pass with your own design at ★★ or better to clear the badge.`;
+/** The result panel's Assisted line; `outlined` when at least one of its stars is semi-solid. */
+export const assistedLine = (why: 'visit' | 'origin', outlined: boolean) =>
+  `${why === 'visit' ? 'Assisted: you saw the solution on this visit.' : 'Assisted: your design came from the solution.'}${outlined ? ' Stars earned with help stay outlined until you earn them with your own design.' : ''}`;
+
+/** The three star states, worked out here independently: solid up to `own`, assisted up to `withHelp`, then empty. */
+export const expectedStars = (own: number, withHelp: number) => [1, 2, 3].map((k) => (k <= own ? 'solid' : k <= withHelp ? 'assisted' : 'empty'));
+
+/** The stars' accessible label on a level-select tile (AC-M8-16). */
+export const starsLabel = (own: number, withHelp: number) => `${own} of 3 stars${withHelp > own ? `, ${withHelp - own} more earned with help` : ''}`;
 
 // ---- Storage ----
 

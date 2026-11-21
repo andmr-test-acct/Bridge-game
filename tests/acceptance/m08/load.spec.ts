@@ -1,8 +1,8 @@
 // M8 acceptance: Load into editor, with one undo (AC-M8-06).
 //
 // Contract (data-testid, docs/acceptance/M08-hints-solution.md, Conventions): hint 4's item holds "hint-guide-full",
-// "solution-cost" and "solution-load" (Load into editor), shown only while the full guide is on (open question 3,
-// assumed). Load into editor replaces the design with the reference (same joint and member IDs, positions and
+// "solution-cost" and "solution-load" (Load into editor), shown only while the full guide is on (decision 11).
+// Load into editor replaces the design with the reference (same joint and member IDs, positions and
 // materials, its piers bought), marked origin 'solution', as one undo step; any placement is cancelled and the
 // selection cleared; Force Analysis re-analyses. "message" then reads "Solution loaded. Undo brings your design back.
 // Passes with it count as assisted until it has no members left." The loaded design is saved as the last design at
@@ -22,7 +22,7 @@ const jointShape = (js: { id: string; x: number; y: number }[]) => sorted(js.map
 const piersBought = async (page: Page) => (await level(page)).pierSlots.filter((p) => p.bought).map((p) => p.id);
 const OWN = { schemaVersion: 1, joints: [{ id: 'K1', x: 2, y: 0 }], members: [{ id: 'R1', a: 'A1', b: 'K1', material: 'road' }] };
 
-// Assumes open question 3: Load into editor shows only while the full guide is on.
+// Decision 11: Load into editor shows only while the full guide is on.
 test('AC-M8-06: Load into editor shows only while the full guide is on', async ({ page }) => {
   await openApp(page, build.url());
   await startLevel(page, 1);

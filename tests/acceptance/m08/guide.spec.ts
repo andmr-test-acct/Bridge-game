@@ -6,7 +6,8 @@
 //   it after the terrain, build area and pier slots and before your members, joints, anchors, preview and snap
 //   highlights (decision 4); the hook's getDrawnOverlay() reports it (null whenever it isn't drawn: guide off, Force
 //   Analysis open, Test mode, the result panel, the replay).
-//   `kind` is 'partial' or 'full'. The partial guide draws exactly the level's hints.partial members, the full guide
+//   `kind` is 'partial' or 'full'. The partial guide draws exactly partialIds(level) (the first third of the span,
+//   or the level's hints.partial override; getHints().partialSource says which), the full guide
 //   every reference member: from/to at their ends' screen positions, the material's colour (MATERIALS[m].colour),
 //   alpha 0.4, width 8 px for road and 5 px otherwise. `joints`: the joints of the members shown. `piers`: piers the
 //   members shown attach to that you haven't bought.
@@ -14,7 +15,8 @@
 //   the AC-M12-03 joint radius (12 px mouse, 28 px touch). Ending on one makes a new joint exactly there
 //   (getEditor().snapTarget is null); your own joints and anchors win when both are in range; span snapping
 //   (AC-M12-04) still works.
-// First crossing's partial guide (AC-M8-11): road M1, M2, diagonals M5–M8 and top chord M13, so joints J1, J2, T1, T2.
+// First crossing's partial guide (AC-M8-11, the first third): road M1, diagonals M5–M7 and top chord M13, so joints
+// J1, T1 and T2. River crossing's partial guide stops short of the pier; its full guide shows P1.
 // Hook: getHints(), getDrawnOverlay() (tests/support/hook-m08.ts).
 import { expect, test, type Page } from '@playwright/test';
 import { MATERIALS, type MaterialId } from '../../../src/core/materials';
@@ -141,7 +143,7 @@ test('AC-M8-13: the partial guide draws exactly the partial members and their jo
   await expectGuideMatches(page, await drawnOverlay(page), first, 'partial', 'partial, after setCamera');
 });
 
-test('AC-M8-13: a pier the members shown attach to is drawn see-through at its slot until you buy it', async ({ page }) => {
+test('AC-M8-13: a pier the members shown attach to is drawn see-through until you buy it: River crossing’s full guide shows P1, its partial guide doesn’t', async ({ page }) => {
   await unlockAll(page, build.url());
   await startLevel(page, 3);
   const river = starter(3);
@@ -151,11 +153,14 @@ test('AC-M8-13: a pier the members shown attach to is drawn see-through at its s
   await nextFrame(page);
   let o = await drawnOverlay(page);
   await expectGuideMatches(page, o, river, 'partial', 'River crossing’s partial guide');
-  expect(guideOf(river, 'partial').piers, 'fixture check: the partial members attach to P1').toEqual(['P1']);
-  expect(o!.piers).toEqual(['P1']);
+  expect(guideOf(river, 'partial').piers, 'fixture check: the first third doesn’t reach the pier').toEqual([]);
+  expect(o!.piers).toEqual([]);
+  expect((await hints(page)).partialSource).toBe('first-third');
   await revealTo(page, 4);
   await nextFrame(page);
-  expect((await drawnOverlay(page))!.piers).toEqual(['P1']);
+  o = await drawnOverlay(page);
+  await expectGuideMatches(page, o, river, 'full', 'River crossing’s full guide');
+  expect(o!.piers).toEqual(['P1']);
 
   await byTestId(page, 'tool-build').click();
   await clickAt(page, { x: slot.x + 0.2, y: (slot.y + slot.bottomY) / 2 }); // inside the dashed outline (AC-M6-04)
@@ -164,6 +169,21 @@ test('AC-M8-13: a pier the members shown attach to is drawn see-through at its s
   o = await drawnOverlay(page);
   expect(o!.piers).toEqual([]);
   expect(o!.members).toHaveLength(river.reference.members.length);
+});
+
+test('AC-M8-13: with a level’s override, the partial guide draws exactly the listed members, and the pier one of them reaches', async ({ page }) => {
+  // River crossing as a custom level, with hint 3 overridden to the left truss's road and the members on the pier.
+  const river = starter(3);
+  const override: LevelJson = { ...river, id: 'm8-river-override', hints: { text: ['One.', 'Two.'], partial: ['M1', 'M2', 'M3', 'M4', 'M12'] } };
+  await openApp(page, build.url());
+  await page.evaluate((l) => window.__bridgeTest!.loadLevel(l), override);
+  await setCamera(page, { center: { x: 8, y: 0 }, zoom: 40 });
+  await revealTo(page, 3);
+  expect(await hints(page)).toMatchObject({ partialMembers: ['M1', 'M2', 'M3', 'M4', 'M12'], partialSource: 'override' });
+  await nextFrame(page);
+  const o = await drawnOverlay(page);
+  await expectGuideMatches(page, o, override, 'partial', 'the override');
+  expect(o!.piers, 'M4 and M12 attach to the pier').toEqual(['P1']);
 });
 
 // Decision 4: the guide is drawn under your members. (Sampled pixels: an opaque member of yours covers the guide.)
