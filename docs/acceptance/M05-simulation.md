@@ -117,3 +117,17 @@ The sandbox lets you choose which vehicle to test with. In real levels (M6 onwar
   - **Falling vehicles:** a vehicle falling off the road is a rigid body. None of its wheels goes more than 1 cm into the rock, and no corner of the rock passes through its body. For example, a truck whose rear wheel is over the bank and whose centre of mass is over the gap tips over the edge and falls into the gap. It doesn't sink through the bank.
   - **Hanging vehicles** keep resting on the edge, as in AC-M5-23.
   - **Below the banks:** the gap has no floor yet, so anything falling past the banks keeps falling. A floor such as a canyon bed or a river is part of M13.
+
+## Force Analysis follow-ups (added 2026-11-21, from play-testing)
+These refine the M4 Force Analysis view, prompted by trying to understand why the wood bridge can't carry the heavy truck.
+- **AC-M5-26** `[Browser]` (§4). **The free body diagram splits the applied load into its parts.**
+  - For the selected joint, the "Applied load" row lists what makes it up, each with its size in kN:
+    - **Self-weight:** half the weight of every member meeting at the joint.
+    - **Each vehicle wheel pressing on the joint:** named by vehicle and axle, for example "Heavy truck, front axle" or "Truck 2, rear axle" in the convoy. A wheel between two joints shares its load between them by distance, as the solver does, and each joint lists its own share.
+  - The parts add up to the applied load (within 0.01 kN), whose arrow and total are shown as before.
+  - A joint with no wheel on its deck segments lists only self-weight. The Self-weight load case lists only self-weight.
+  - The row's title names only the loads that are actually there: "Applied load (self-weight)" or "Applied load (self-weight + Heavy truck)". This replaces the fixed "(self-weight + vehicle)" title.
+  - The test hook's `fbd` gains `loadParts: { kind: 'self-weight' | 'wheel', label: string, fx: number, fy: number }[]`.
+- **AC-M5-27** `[Browser]` (§4). **Force Analysis opens on Worst case.**
+  - The first time Force Analysis is opened, its load case is **Worst case**, since "will it hold?" is usually the question. After that it keeps whatever load case was last chosen, as before.
+  - This changes M4's starting load case (Self-weight). M4 tests that relied on it will choose Self-weight explicitly.

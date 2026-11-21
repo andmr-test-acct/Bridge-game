@@ -69,7 +69,8 @@ This is a static structural analysis that runs in build mode without starting th
   - (c) A **worst-case envelope**: the vehicle is swept across the deck, and each member's highest force is kept.
   - Environmental loads are added as extra load cases when a level has them (§10).
 - **Member view:** members in **blue** are in tension and members in **red** are in compression. The stronger the colour, the closer the member is to its limit. Hovering over a member shows its force in kN, its capacity, and how much of that capacity it is using.
-- **Joint free body diagram:** clicking a joint isolates it. The view then draws a force arrow for each connected member, plus any applied load and support reaction. The arrows are to scale and labelled. A panel shows that the forces balance, with the horizontal total (ΣFx) and the vertical total (ΣFy) both close to 0.
+- **Joint free body diagram:** clicking a joint isolates it. The view then draws a force arrow for each connected member, plus any applied load and support reaction. The arrows are to scale and labelled. A panel shows that the forces balance, with the horizontal total (ΣFx) and the vertical total (ΣFy) both close to 0. The applied load is broken into its parts: the joint's share of self-weight, and each vehicle wheel pressing on it (AC-M5-26).
+- Force Analysis opens on the **worst case**, the usual question being "will it hold?" (AC-M5-27).
 - **Supports:** arrows show the reaction force at each anchor. Soil anchors also show how much pull they can take before coming loose.
 - **Stability check:** if the structure can't hold its shape at all (a mechanism), the joints that are free to move are highlighted with the message *"Structure is unstable — add bracing"*. The solver detects this when its stiffness matrix is singular.
 - Force Analysis uses the same material properties as the simulation. The two must agree within a set tolerance (§15).
