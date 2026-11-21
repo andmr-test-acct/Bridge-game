@@ -290,7 +290,7 @@ The optimiser is an offline tool, run with `npm run optimize-level <id>`.
   - `UnderBudget`, which is required;
   - `CostTier`, which awards ★ for crossing, ★★ and ★★★ at the calibrated thresholds from §12.
 - **Planned objectives:** `MaxStressRatio`, `MaxPartCount`, `MaterialRestriction`, `PeakDeflection` and `NoHints`.
-- **`SimResult` records** each member's peak utilisation, the maximum deflection, which members broke, how long the crossing took, the number of hints used, the assisted flag and failure details. Future objectives can then use this data without engine changes.
+- **`SimResult` records** each member's peak utilisation, the maximum deflection, which members broke, how long the crossing took and failure details. The number of hints used and whether the design was loaded from the solution come from the game layer and are passed to objectives alongside it (M8). Future objectives can then use this data without engine changes.
 
 ---
 
@@ -360,7 +360,7 @@ Development is test-driven. Each milestone has **acceptance criteria**, written 
 - **Static and dynamic agree:** at rest under the bridge's own weight, member forces in the simulation are within about 10% of the static solver.
 - **Breakage:** a member just over its limit breaks, a cable under compression carries no force, and a soil anchor over its limit releases.
 - **Determinism:** the same design and seed give identical results on two runs.
-- **Objectives:** fixed `SimResult` inputs produce the expected stars, including the assisted flag and the hints-used count.
+- **Objectives:** fixed `SimResult` inputs produce the expected stars. Objectives also receive the hints-used count and the design's origin (assisted or not).
 - **Diagnosis rules:** each rule has a deliberately bad design that should trigger it, and the test checks that this design gets the matching explanation.
 - **Level validation** runs with `npm run validate-levels` and in CI. It runs every check from §12 Step 4.
 - **Validator self-tests:** levels that are known to be impossible are rejected, such as a span longer than members can reach, or a budget below the cost of the deck. The optimiser must match or beat the hand-built cost on levels 1–2.
