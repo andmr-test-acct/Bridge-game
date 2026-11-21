@@ -1,6 +1,6 @@
 # M5: Dynamic Simulation, Acceptance Criteria
 
-**Status:** Approved on 2026-11-20. Built; every automated test passes. Awaiting the manual sign-off below.
+**Status:** **Done**, signed off on 2026-11-21. All 27 criteria pass, including AC-M5-20 to AC-M5-27, which were added after play-testing.
 **Goal:** Test mode. The bridge is simulated deterministically, with members that break, cables that go slack, anchors that can pull out, vehicles, live stress colours and a complete `SimResult` (§5, §13).
 
 **Conventions used by the tests:** these details aren't fixed by the criteria themselves. The full interfaces are in the headers of the test files in `tests/acceptance/m05/`.
@@ -91,9 +91,9 @@ The sandbox lets you choose which vehicle to test with. In real levels (M6 onwar
 - **E2E:** **WF-03** (test a bridge).
 
 ## Manual sign-off
-- [ ] A sensible truss holds when the car crosses. (The sag is real-scale: a few millimetres, too small to see. Decided on 2026-11-20 to leave it as is.)
-- [ ] Failures look physically believable, with no flying apart or wild jitter.
-- [ ] Slow motion makes it easy to see the moment something fails.
+- [x] A sensible truss holds when the car crosses. (The sag is real-scale: a few millimetres, too small to see. Decided on 2026-11-20 to leave it as is.)
+- [x] Failures look physically believable, with no flying apart or wild jitter. Confirmed after AC-M5-23 (vehicles keep their shape) and AC-M5-25 (nothing passes through rock). The gap still has no floor; that is part of M13.
+- [x] Slow motion makes it easy to see the moment something fails. Confirmed with AC-M5-24 (starting a test in slow motion).
 
 ## End of a run, vehicles that leave the road, and the starting speed (added 2026-11-20, from play-testing)
 - **AC-M5-22** `[Browser]` (§5). **A run stops at its result.**
