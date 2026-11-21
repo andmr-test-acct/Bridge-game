@@ -1,15 +1,27 @@
 // Browser events → Builder actions. Left button only; right/middle buttons and
 // Space + left drag belong to the camera (CameraInput).
+//
+// Touch (M12): one finger builds, exactly like the left mouse button, with
+// finger-sized snapping. A second finger turns the touch into a camera gesture:
+// whatever the first finger was doing is dropped (AC-M12-12), and the two fingers
+// pan and pinch-zoom around their midpoint (AC-M12-08, AC-M12-09) until all are lifted.
+import type { Vec2 } from '../core/geometry';
 import type { Game } from '../game';
 import type { Camera } from '../render/camera';
+import type { PointerType } from './builder';
 import type { InputTarget } from './input';
 
-type PointerLike = Event & { button?: number; pointerId?: number; clientX?: number; clientY?: number };
+type PointerLike = Event & { button?: number; pointerId?: number; clientX?: number; clientY?: number; pointerType?: string };
 type KeyLike = Event & { key?: string; code?: string; ctrlKey?: boolean; metaKey?: boolean; shiftKey?: boolean; repeat?: boolean };
 
 export class BuilderInput {
   private spaceHeld = false;
   private leftDown = false;
+  /** Fingers on the canvas (screen positions), and the two-finger gesture in progress. */
+  private readonly touches = new Map<number, Vec2>();
+  private gesture: { world: Vec2; dist: number; zoom: number } | null = null;
+  /** After a two-finger gesture, ignore the remaining fingers until all are lifted. */
+  private gestureLinger = false;
   private readonly listeners: [EventTarget, string, EventListener][] = [];
 
   constructor(
@@ -17,14 +29,15 @@ export class BuilderInput {
     keys: EventTarget,
     private readonly game: Game,
     private readonly camera: Camera,
+    private readonly onCameraChange: () => void = () => {},
   ) {
     this.listen(target, 'pointerdown', (e) => this.onDown(e as PointerLike));
-    this.listen(target, 'pointermove', (e) => {
-      if (!this.game.test) this.game.builder.pointerMove(this.at(e as PointerLike));
-    });
+    this.listen(target, 'pointermove', (e) => this.onMove(e as PointerLike));
     this.listen(target, 'pointerup', (e) => this.onUp(e as PointerLike));
     this.listen(target, 'pointercancel', (e) => this.onUp(e as PointerLike));
-    this.listen(target, 'pointerleave', () => this.game.builder.pointerLeave());
+    this.listen(target, 'pointerleave', (e) => {
+      if ((e as PointerLike).pointerType !== 'touch') this.game.builder.pointerLeave();
+    });
     this.listen(keys, 'keydown', (e) => this.onKey(e as KeyLike, true));
     this.listen(keys, 'keyup', (e) => this.onKey(e as KeyLike, false));
     this.listen(keys, 'blur', () => (this.spaceHeld = false));
@@ -40,24 +53,84 @@ export class BuilderInput {
     this.listeners.push([t, type, fn]);
   }
 
-  private at(e: PointerLike) {
+  private screen(e: PointerLike): Vec2 {
     const r = this.target.getBoundingClientRect();
-    const screen = { x: (e.clientX ?? 0) - r.left, y: (e.clientY ?? 0) - r.top };
-    return { world: this.camera.screenToWorld(screen), pxToWorld: 1 / this.camera.zoom };
+    return { x: (e.clientX ?? 0) - r.left, y: (e.clientY ?? 0) - r.top };
+  }
+
+  private at(e: PointerLike) {
+    const type: PointerType = e.pointerType === 'touch' || e.pointerType === 'pen' ? e.pointerType : 'mouse';
+    return { world: this.camera.screenToWorld(this.screen(e)), pxToWorld: 1 / this.camera.zoom, pointerType: type };
   }
 
   private onDown(e: PointerLike): void {
-    if (e.button !== 0 || this.spaceHeld || this.game.test) return;
+    if (e.pointerType === 'touch') {
+      e.preventDefault();
+      this.touches.set(e.pointerId ?? 0, this.screen(e));
+      this.target.setPointerCapture?.(e.pointerId ?? 0);
+      if (this.touches.size >= 2) {
+        if (!this.gesture) this.startGesture();
+        return;
+      }
+      if (this.gestureLinger) return;
+    } else if (e.button !== 0 || this.spaceHeld) {
+      return;
+    }
+    if (this.game.test) return; // Test mode: no editing
     this.leftDown = true;
     this.target.setPointerCapture?.(e.pointerId ?? 0);
     this.game.builder.pointerDown(this.at(e));
   }
 
+  private onMove(e: PointerLike): void {
+    if (e.pointerType === 'touch' && this.touches.has(e.pointerId ?? 0)) {
+      this.touches.set(e.pointerId ?? 0, this.screen(e));
+      if (this.gesture) {
+        this.moveGesture();
+        return;
+      }
+      if (this.gestureLinger) return;
+    }
+    if (!this.game.test) this.game.builder.pointerMove(this.at(e));
+  }
+
   private onUp(e: PointerLike): void {
+    if (e.pointerType === 'touch') {
+      this.touches.delete(e.pointerId ?? 0);
+      this.target.releasePointerCapture?.(e.pointerId ?? 0);
+      if (this.gesture || this.gestureLinger) {
+        if (this.touches.size < 2) this.gesture = null;
+        this.gestureLinger = this.touches.size > 0;
+        return;
+      }
+    }
     if (!this.leftDown) return;
     this.leftDown = false;
     this.target.releasePointerCapture?.(e.pointerId ?? 0);
-    this.game.builder.pointerUp();
+    this.game.builder.pointerUp(this.at(e));
+  }
+
+  /** Two fingers: drop any edit in progress and start panning and zooming. */
+  private startGesture(): void {
+    if (this.leftDown) {
+      this.leftDown = false;
+      this.game.builder.abort();
+    }
+    const [a, b] = [...this.touches.values()];
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    this.gesture = { world: this.camera.screenToWorld(mid), dist: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)), zoom: this.camera.zoom };
+    this.gestureLinger = true;
+  }
+
+  /** Zoom by how far apart the fingers are now, keeping the grabbed world point under their midpoint. */
+  private moveGesture(): void {
+    const g = this.gesture!;
+    const [a, b] = [...this.touches.values()];
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const dist = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
+    this.camera.setView({ zoom: (g.zoom * dist) / g.dist });
+    this.camera.keepWorldPointAt(g.world, mid);
+    this.onCameraChange();
   }
 
   private onKey(e: KeyLike, down: boolean): void {

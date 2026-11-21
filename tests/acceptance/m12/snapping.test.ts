@@ -92,7 +92,7 @@ describe('AC-M12-04: connecting to a member’s span', () => {
     const { editor, builder } = setup();
     editor.addMember({ x: 0, y: -2 }, { x: 2, y: -2 }, 'wood');
     click(builder, 1.4, -1.9); // 5 px above the span; the nearest grid point (1, -2) is 20 px away
-    click(builder, 1, 0);
+    click(builder, 2, -1); // 1.17 m away: within wood's 2 m
     const d = editor.design;
     const j = d.joints.find((p) => Math.abs(p.y + 2) < 1e-9 && Math.abs(p.x - 1.4) < 1e-9);
     expect(j, 'split at (1.4, -2)').toBeDefined();

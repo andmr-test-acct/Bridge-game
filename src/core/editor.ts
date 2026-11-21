@@ -16,7 +16,13 @@ import {
 import type { Vec2 } from './geometry';
 import { mirrorAxisOf, type LevelSpec } from './level';
 import { MATERIALS, type MaterialId, type MaterialTable } from './materials';
-import type { SnapTarget } from './snap';
+import { clean, type SnapTarget } from './snap';
+
+/** Split member `member` at point `at` (on its span) as part of an edit. */
+export interface SpanSplit {
+  member: string;
+  at: Vec2;
+}
 
 export interface EditResult {
   ok: boolean;
@@ -90,10 +96,22 @@ export class Editor {
 
   // ---- edits ----
 
-  addMember(a: Vec2, b: Vec2, material: MaterialId): EditResult {
-    const check = this.validateMember(a, b, material);
+  /**
+   * Add a member from a to b. `splits` first splits existing members at points on
+   * their spans (AC-M12-04), so the new member connects to them; the whole change is
+   * one undo step. With the mirror tool on, the reflected member is added too, and
+   * splits the reflected members where its ends land on their spans.
+   */
+  addMember(a: Vec2, b: Vec2, material: MaterialId, splits: readonly SpanSplit[] = []): EditResult {
+    let base = this.current;
+    for (const sp of splits) {
+      const r = this.withSplit(base, sp.member, sp.at);
+      if (typeof r === 'string') return fail(r);
+      base = r;
+    }
+    const check = this.validateMember(a, b, material, base);
     if (!check.ok) return check;
-    let next = this.withMember(this.current, a, b, material);
+    let next = this.withMember(base, a, b, material);
 
     if (this.mirror) {
       const axis = this.mirrorAxisX;
@@ -101,12 +119,52 @@ export class Editor {
       const rb = { x: 2 * axis - b.x, y: b.y };
       const isSelf = (same(ra, a) && same(rb, b)) || (same(ra, b) && same(rb, a));
       if (!isSelf) {
-        const r = this.validateMember(ra, rb, material, next);
-        if (r.ok) next = this.withMember(next, ra, rb, material);
+        let mirrored = next;
+        for (const p of [ra, rb]) {
+          const span = this.idAt(p, mirrored) ? null : this.spanAt(p, mirrored);
+          if (span) {
+            const r = this.withSplit(mirrored, span, p);
+            if (typeof r !== 'string') mirrored = r;
+          }
+        }
+        const r = this.validateMember(ra, rb, material, mirrored);
+        if (r.ok) next = this.withMember(mirrored, ra, rb, material);
         else if (!/already connected/.test(r.reason ?? '')) return fail(`Mirrored member: ${r.reason}`);
       }
     }
     return this.commit(next);
+  }
+
+  /**
+   * The nearest point on a member's span within `radius` of p (world units), not
+   * within `radius` of either end of that member. A grid point lying on the member
+   * within the radius is preferred.
+   */
+  spanNear(p: Vec2, radius: number, grid?: number): SpanSplit | null {
+    const pos = this.positions();
+    let best: (SpanSplit & { d: number }) | null = null;
+    for (const m of this.current.members) {
+      const a = pos.get(m.a)!;
+      const b = pos.get(m.b)!;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const len2 = dx * dx + dy * dy;
+      if (len2 === 0) continue;
+      const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2));
+      const q = { x: a.x + t * dx, y: a.y + t * dy };
+      const d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (d > radius || Math.hypot(q.x - a.x, q.y - a.y) <= radius || Math.hypot(q.x - b.x, q.y - b.y) <= radius) continue;
+      if (best && d >= best.d) continue;
+      let at = { x: clean(q.x), y: clean(q.y) };
+      if (grid) {
+        const g = { x: clean(Math.round(p.x / grid) * grid), y: clean(Math.round(p.y / grid) * grid) };
+        const onMember = distanceToSegment(g, a, b) < 1e-9;
+        const clearOfEnds = Math.hypot(g.x - a.x, g.y - a.y) > EPS && Math.hypot(g.x - b.x, g.y - b.y) > EPS;
+        if (onMember && clearOfEnds && Math.hypot(g.x - p.x, g.y - p.y) <= radius) at = g;
+      }
+      best = { member: m.id, at, d };
+    }
+    return best ? { member: best.member, at: best.at } : null;
   }
 
   deleteMember(id: string): EditResult {
@@ -267,6 +325,37 @@ export class Editor {
     const anchor = this.level.anchors.find((a) => same(a, p));
     if (anchor) return anchor.id;
     return design.joints.find((j) => same(j, p))?.id ?? null;
+  }
+
+  /** The member whose span (not its ends) passes exactly through p, if any. */
+  private spanAt(p: Vec2, design: Design): string | null {
+    const pos = positionsOf(design, this.level.anchors);
+    for (const m of design.members) {
+      const a = pos.get(m.a)!;
+      const b = pos.get(m.b)!;
+      if (distanceToSegment(p, a, b) < 1e-9 && !same(p, a) && !same(p, b)) return m.id;
+    }
+    return null;
+  }
+
+  /** The design with member `id` split in two at `at` (a new joint), or a reason it can't be. */
+  private withSplit(design: Design, id: string, at: Vec2): Design | string {
+    const m = design.members.find((q) => q.id === id);
+    if (!m) return `Unknown member ${id}`;
+    if (!this.inBuildArea(at)) return 'Outside the build area';
+    const pos = positionsOf(design, this.level.anchors);
+    const a = pos.get(m.a)!;
+    const b = pos.get(m.b)!;
+    if (distanceToSegment(at, a, b) > 1e-6 || same(at, a) || same(at, b)) return 'Not on that member';
+    const next = structuredClone(design);
+    const existing = this.idAt(at, next);
+    const jid = existing ?? nextId('J', next.joints.map((j) => j.id));
+    if (!existing) next.joints.push({ id: jid, x: at.x, y: at.y });
+    const i = next.members.findIndex((q) => q.id === id);
+    const second: Member = { id: nextId('M', next.members.map((q) => q.id)), a: jid, b: m.b, material: m.material };
+    next.members[i] = { ...m, b: jid };
+    next.members.push(second);
+    return next;
   }
 
   private withMember(design: Design, a: Vec2, b: Vec2, material: MaterialId): Design {
