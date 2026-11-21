@@ -9,6 +9,7 @@ import { simMemberStyle } from '../ui/test-session';
 import { analysisArrows } from './analysis-arrows';
 import { analysisLabels } from './analysis-labels';
 import type { Camera } from './camera';
+import { STRESS_COLOURS } from './stress-colours';
 
 export const DESIGN_COLOURS = {
   buildArea: '#7f9cc4',
@@ -174,8 +175,13 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
 
   const fbd = analysis.selectedJoint() ? analysis.freeBody(analysis.selectedJoint()!) : null;
   for (const arrow of analysisArrows(game, camera)) {
-    const colour =
-      arrow.kind === 'reaction' ? DESIGN_COLOURS.reaction : arrow.kind === 'load' ? DESIGN_COLOURS.load : DESIGN_COLOURS.memberArrow;
+    const colour = arrow.overloaded
+      ? STRESS_COLOURS.danger
+      : arrow.kind === 'reaction'
+        ? DESIGN_COLOURS.reaction
+        : arrow.kind === 'load'
+          ? DESIGN_COLOURS.load
+          : DESIGN_COLOURS.memberArrow;
     if (arrow.highlighted) {
       ctx.save();
       ctx.globalAlpha = 0.9;

@@ -1,6 +1,6 @@
 # M5: Dynamic Simulation, Acceptance Criteria
 
-**Status:** **Done**, signed off on 2026-11-21. All 27 criteria pass, including AC-M5-20 to AC-M5-27, which were added after play-testing. AC-M5-28 and 29 (draft, 2026-11-21) were added from M7 play-testing and are awaiting approval.
+**Status:** **Done**, signed off on 2026-11-21. All 27 criteria pass, including AC-M5-20 to AC-M5-27, which were added after play-testing. AC-M5-28 and 29 were added and approved on 2026-11-21, from M7 play-testing.
 **Goal:** Test mode. The bridge is simulated deterministically, with members that break, cables that go slack, anchors that can pull out, vehicles, live stress colours and a complete `SimResult` (§5, §13).
 
 **Conventions used by the tests:** these details aren't fixed by the criteria themselves. The full interfaces are in the headers of the test files in `tests/acceptance/m05/`.
@@ -133,7 +133,7 @@ These refine the M4 Force Analysis view, prompted by trying to understand why th
   - The first time Force Analysis is opened, its load case is **Worst case**, since "will it hold?" is usually the question. After that it keeps whatever load case was last chosen, as before.
   - This changes M4's starting load case (Self-weight). M4 tests that relied on it will choose Self-weight explicitly.
 
-## The worst case includes soil anchors (added 2026-11-21, from M7 play-testing; draft, awaiting approval)
+## The worst case includes soil anchors (added 2026-11-21, from M7 play-testing; approved 2026-11-21)
 Found on level 2: a steel-heavy bridge pulled out soil anchor A1 in the test, but Force Analysis's worst case pointed elsewhere, because it only looked at members.
 - **AC-M5-28** `[Logic]` + `[Browser]` (§4, §7). **The worst case includes the soil anchors.**
   - The worst-case sweep also tracks each soil anchor's utilisation (its whole reaction ÷ its pull-out capacity, as in AC-M4-10) at every position. Rock anchors have no capacity and aren't counted.

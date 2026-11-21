@@ -5,7 +5,9 @@ import type { Editor } from '../core/editor';
 import type { LevelSpec } from '../core/level';
 import { analyseDesign, deckFromDesign, levelVehicle, type DesignAnalysis, type LoadCase } from '../physics/static/analyse';
 import { sweepPositions } from '../physics/static/envelope';
-import { vehicleWheels, wheelNodeLoads } from '../physics/static/vehicle-loads';
+import { frontWheelsText, vehicleWheels, wheelNodeLoads } from '../physics/static/vehicle-loads';
+import { levelRoad } from '../physics/dynamic/simulation';
+import type { Governing } from '../physics/static/envelope';
 import { MATERIALS } from '../core/materials';
 import { axleLabel } from '../core/vehicles';
 import { GRAVITY } from '../physics/constants';
@@ -79,6 +81,10 @@ export interface AnalysisInfo {
   /** What is highlighted by hovering a free body diagram row or a member (AC-M4-24). */
   highlight: Highlight | null;
   fbd: FreeBodyDiagram | null;
+  /** Worst case: the member or soil anchor that governs the critical position (AC-M5-28). */
+  critical: Governing | null;
+  /** Where the slider puts the vehicle, in the failure banner's terms, e.g. "front wheels 31% across" (AC-M5-29). */
+  positionText: string;
   revision: number;
 }
 
@@ -194,19 +200,31 @@ export class AnalysisView {
     return { id: v.id, name: v.name, s: r.vehicleS, wheels: vehicleWheels(deck, v, r.vehicleS) };
   }
 
-  /** Plain-English description of what the current load case models (AC-M4-20). */
+  /** Where the vehicle is at position s, in the failure banner's terms (AC-M5-29). */
+  positionText(s: number): string {
+    const level = this.source.vehicleLevel ?? this.source.level;
+    const road = levelRoad(level);
+    const deck = deckFromDesign(level, this.source.editor.design);
+    if (!road || !deck.length) return `${Math.round(s * 100)}% of the way across`;
+    return frontWheelsText(road, deck, levelVehicle(level), s);
+  }
+
+  /** Plain-English description of what the current load case models (AC-M4-20, AC-M5-28). */
   explainer(): string {
     const { editor } = this.source;
     const level = this.source.vehicleLevel ?? this.source.level;
     const v = levelVehicle(level);
-    const pct = (s: number) => `${Math.round(s * 100)}%`;
+    const pct = (u: number) => `${Math.round(u * 100)}%`;
     if (this.loadCase === 'self-weight') return "Self-weight: the bridge's own weight only.";
-    if (this.loadCase === 'vehicle') return `Self-weight + ${v.name} ${pct(this.vehiclePosition)} of the way across.`;
+    if (this.loadCase === 'vehicle') return `Self-weight + ${v.name} with its ${this.positionText(this.vehiclePosition)}.`;
     const deck = deckFromDesign(level, editor.design);
     const n = deck.length ? sweepPositions(deck, v).length : 0;
-    const crit = this.stableResult?.vehicleS;
-    const where = crit !== null && crit !== undefined ? ` The ${v.name.toLowerCase()} is drawn where the highest load occurs (${pct(crit)} across).` : '';
-    return `Worst case: ${v.name} driven across in 0.1 m steps (${n} positions) plus self-weight. Each member shows its most severe force over the whole crossing.${where}`;
+    const r = this.stableResult;
+    const crit = r?.vehicleS;
+    const g = r?.critical;
+    const what = g ? `: ${g.kind === 'anchor' ? `soil anchor ${g.id} at ${pct(g.utilisation)} of its pull-out capacity` : `member ${g.id} at ${pct(g.utilisation)} of its capacity`}` : '';
+    const where = crit !== null && crit !== undefined ? ` The ${v.name.toLowerCase()} is drawn where the highest load occurs (${this.positionText(crit)})${what}.` : '';
+    return `Worst case: ${v.name} driven across in 0.1 m steps (${n} positions) plus self-weight. Each member shows its most severe force over the whole crossing, and each soil anchor its load at that position.${where}`;
   }
 
   /** Free body diagram of a joint or anchor in the current single load state. */
@@ -279,6 +297,8 @@ export class AnalysisView {
       vehicle: this.vehicle(),
       highlight: this.highlight(),
       fbd: ok && joint ? this.freeBody(joint) : null,
+      critical: ok?.critical ? { ...ok.critical } : null,
+      positionText: this.positionText(this.vehiclePosition),
       revision: this.revision,
     };
   }

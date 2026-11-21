@@ -124,3 +124,16 @@ export function vehicleWheels(deck: readonly DeckSegment[], vehicle: Vehicle, s:
     return { x, y: Math.abs(x - startPt.x) <= Math.abs(x - endPt.x) ? startPt.y : endPt.y };
   });
 }
+
+/**
+ * Where the vehicle is at position s, in the failure banner's terms (AC-M5-29): its front wheels as a share of the road
+ * over the gap. Once the front wheels are past the far bank, the rear wheels' share instead.
+ */
+export function frontWheelsText(road: { start: { x: number }; end: { x: number } }, deck: readonly DeckSegment[], vehicle: Vehicle, s: number): string {
+  const span = road.end.x - road.start.x;
+  if (!(span > 0)) return '';
+  const front = frontAxleX(deck, vehicle, s);
+  const pct = (x: number) => `${Math.round(Math.min(1, Math.max(0, (x - road.start.x) / span)) * 100)}%`;
+  if (front <= road.end.x + 1e-9) return `front wheels ${pct(front)} across`;
+  return `front wheels past the far bank, rear wheels ${pct(front - wheelbase(vehicle))} across`;
+}

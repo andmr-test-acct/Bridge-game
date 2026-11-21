@@ -5,7 +5,7 @@ import { anchorsWithPiers, type LevelSpec } from '../../core/level';
 import { MATERIALS } from '../../core/materials';
 import { VEHICLES, combinedVehicle, isVehicleId, type Vehicle } from '../../core/vehicles';
 import { compressionCapacity, tensionCapacity } from './capacity';
-import { envelope } from './envelope';
+import { envelope, type Governing } from './envelope';
 import { solveTruss, type MemberForce, type Reaction, type TrussModel } from './solver';
 import { vehicleNodeLoads, type DeckSegment } from './vehicle-loads';
 
@@ -23,6 +23,8 @@ export interface DesignAnalysis {
   memberForces: Record<string, number>;
   /** Vehicle position for that state: the slider value, the critical position, or null for self-weight. */
   vehicleS: number | null;
+  /** For 'envelope': the member or soil anchor that governs the critical position (AC-M5-28); otherwise null. */
+  critical: Governing | null;
 }
 
 export function modelFromDesign(level: LevelSpec, design: Design): TrussModel {
@@ -69,6 +71,7 @@ export function analyseDesign(level: LevelSpec, design: Design, opts: { loadCase
     }
     if (!crit) return fromStatic(solveTruss(model), null);
     const base = fromStatic(crit, env.critical!.s);
+    base.critical = { ...env.critical!.governing };
     const lengths = memberLengths(model);
     for (const m of model.members) {
       const e = env.members[m.id];
@@ -92,7 +95,7 @@ export function analyseDesign(level: LevelSpec, design: Design, opts: { loadCase
 }
 
 function unstable(freeJoints: string[], slack: string[]): DesignAnalysis {
-  return { stable: false, freeJoints, slack, members: {}, reactions: {}, appliedLoads: {}, memberForces: {}, vehicleS: null };
+  return { stable: false, freeJoints, slack, members: {}, reactions: {}, appliedLoads: {}, memberForces: {}, vehicleS: null, critical: null };
 }
 
 function fromStatic(r: ReturnType<typeof solveTruss>, s: number | null): DesignAnalysis {
@@ -106,6 +109,7 @@ function fromStatic(r: ReturnType<typeof solveTruss>, s: number | null): DesignA
     appliedLoads: r.appliedLoads,
     memberForces: Object.fromEntries(Object.entries(r.members).map(([id, m]) => [id, m.force])),
     vehicleS: s,
+    critical: null,
   };
 }
 
