@@ -49,6 +49,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   mirror.title = 'Mirror tool (M): also place the reflected member';
   const grid = button('grid-size', '', () => b().cycleGrid());
   grid.title = 'Grid size (G)';
+  const cancelPlacing = button('cancel-placement', '✕ Cancel', () => b().cancel());
+  cancelPlacing.title = 'Stop placing this member (Esc)';
   const del = button('delete', 'Delete', () => b().deleteSelection());
   del.title = 'Delete the selected member or joint (Delete / Backspace)';
   const analysis = button('analysis-toggle', 'Force Analysis', () => game.analysis.toggle());
@@ -70,7 +72,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   // Starting speed (AC-M5-24).
   const startSpeed = button('test-speed', '', () => game.setStartSpeed(game.startSpeed === 1 ? SLOW_MOTION : 1));
   startSpeed.title = 'Speed the test starts at: normal, or slow motion to watch closely';
-  bar.append(toolBuild, toolSelect, del, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo, el('span', { class: 'sep' }), analysis, vehicleWrap, startSpeed, testStart);
+  bar.append(toolBuild, toolSelect, del, cancelPlacing, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo, el('span', { class: 'sep' }), analysis, vehicleWrap, startSpeed, testStart);
   const buildControls = [toolBuild, toolSelect, mirror, grid, analysis, testStart, startSpeed];
 
   // Test bar (M5): shown in Test mode.
@@ -123,6 +125,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     mirror.setAttribute('aria-pressed', String(game.editor.mirror));
     grid.textContent = `Grid ${builder.gridSize} m`;
     del.disabled = !builder.canDeleteSelection;
+    cancelPlacing.hidden = !builder.placing || !!game.test;
     analysis.setAttribute('aria-pressed', String(game.analysis.open));
     undo.disabled = !game.editor.canUndo;
     redo.disabled = !game.editor.canRedo;
@@ -167,7 +170,11 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       const len = Math.hypot(preview.to.x - from.x, preview.to.y - from.y);
       tooltip.textContent = preview.valid ? `${len.toFixed(2)} m · ${MATERIALS[builder.material].name}` : (preview.reason ?? 'Invalid');
       tooltip.classList.toggle('invalid', !preview.valid);
-      tooltip.style.transform = `translate(${Math.round(at.x + 14)}px, ${Math.round(at.y + 14)}px)`;
+      // On touch, above and to the left of the finger so it isn't hidden (AC-M12-02).
+      tooltip.style.transform =
+        builder.pointerType === 'touch'
+          ? `translate(calc(${Math.round(at.x - 24)}px - 100%), calc(${Math.round(at.y - 24)}px - 100%))`
+          : `translate(${Math.round(at.x + 14)}px, ${Math.round(at.y + 14)}px)`;
       tooltip.hidden = false;
     } else {
       tooltip.hidden = true;

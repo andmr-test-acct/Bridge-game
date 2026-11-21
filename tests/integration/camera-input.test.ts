@@ -104,3 +104,37 @@ describe('CameraInput + Camera', () => {
     expect(camera.zoom).toBe(50);
   });
 });
+
+describe('CameraInput: trackpad, wheel and keys (M12)', () => {
+  it('sideways wheel deltas pan by that many pixels; vertical deltas zoom; Ctrl + wheel zooms too', () => {
+    const { canvas, camera, at } = setup();
+    const before = camera.snapshot();
+    canvas.dispatchEvent(event('wheel', { deltaX: 40, deltaY: 0, deltaMode: 0, ...at(400, 300) }));
+    expect(camera.zoom).toBe(before.zoom);
+    expect(camera.snapshot().center.x).toBeCloseTo(before.center.x + 40 / before.zoom, 12);
+    canvas.dispatchEvent(event('wheel', { deltaX: 0, deltaY: -50, deltaMode: 0, ctrlKey: true, ...at(400, 300) }));
+    expect(camera.zoom).toBeGreaterThan(before.zoom);
+    const z = camera.zoom;
+    canvas.dispatchEvent(event('wheel', { deltaX: 2, deltaY: 0, deltaMode: 1, ...at(400, 300) })); // 2 lines sideways
+    expect(camera.zoom).toBe(z);
+  });
+
+  it('arrow keys pan by a tenth of the view; + / = / - zoom about the centre; keys in form fields are left alone', () => {
+    const { keys, camera } = setup();
+    const c0 = camera.snapshot();
+    keys.dispatchEvent(event('keydown', { key: 'ArrowRight' }));
+    expect(camera.snapshot().center.x).toBeCloseTo((0.1 * 800) / 50, 12);
+    keys.dispatchEvent(event('keydown', { key: 'ArrowDown' }));
+    expect(camera.snapshot().center.y).toBeCloseTo((-0.1 * 600) / 50, 12);
+    keys.dispatchEvent(event('keydown', { key: '+' }));
+    expect(camera.zoom).toBeCloseTo(c0.zoom * 1.25, 12);
+    keys.dispatchEvent(event('keydown', { key: '-' }));
+    expect(camera.zoom).toBeCloseTo(c0.zoom, 12);
+    const fromField = event('keydown', { key: 'ArrowLeft' });
+    Object.defineProperty(fromField, 'target', { value: { tagName: 'SELECT' } });
+    keys.dispatchEvent(fromField);
+    expect(camera.snapshot().center.x).toBeCloseTo((0.1 * 800) / 50, 12);
+    keys.dispatchEvent(event('keydown', { key: '+', ctrlKey: true }));
+    expect(camera.zoom).toBeCloseTo(c0.zoom, 12);
+  });
+});

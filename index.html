@@ -12,6 +12,11 @@
         height: 100%;
         overflow: hidden;
         background: #f3f5f9;
+        /* Touch (AC-M12-14): no text selection, long-press callouts or rubber-band scrolling. */
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        overscroll-behavior: none;
       }
       #scene {
         display: block;

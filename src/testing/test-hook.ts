@@ -35,6 +35,7 @@ export interface TestHook {
     selection: { kind: 'member' | 'joint'; id: string } | null;
     canUndo: boolean;
     canRedo: boolean;
+    snapTarget: { kind: 'joint' | 'member'; id: string } | null;
   };
   getCost(): number;
   setCamera(camera: { center?: Vec2; zoom?: number }): void;

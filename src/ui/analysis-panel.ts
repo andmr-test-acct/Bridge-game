@@ -43,6 +43,14 @@ export interface AnalysisPanel {
 
 export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera): AnalysisPanel {
   const view = () => game.analysis;
+  const memberMidpoint = (id: string) => {
+    const m = game.editor.design.members.find((q) => q.id === id);
+    const pos = game.editor.positions();
+    if (!m) return undefined;
+    const a = pos.get(m.a)!;
+    const c = pos.get(m.b)!;
+    return { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 };
+  };
 
   // Load case bar.
   const bar = el('div', { class: 'analysis-bar', 'data-testid': 'analysis-bar' });
@@ -142,11 +150,15 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
       fbd.hidden = true;
     }
 
-    // Member tooltip on hover.
-    const hovered = info.open && info.stable ? game.builder.hoveredMember() : null;
+    // Member tooltip: on hover with a mouse; on touch, for the member tapped with the Select tool (AC-M12-15).
+    const b = game.builder;
+    const touch = b.pointerType === 'touch';
+    const tapped = touch && b.selection?.kind === 'member' ? b.selection.id : null;
+    const hovered = info.open && info.stable ? (touch ? tapped : b.hoveredMember()) : null;
     const mi = hovered ? v.memberInfo(hovered) : null;
-    if (mi && game.builder.pointer) {
-      const at = camera.worldToScreen(game.builder.pointer.world);
+    const where = touch && hovered ? memberMidpoint(hovered) : b.pointer?.world;
+    if (mi && where) {
+      const at = camera.worldToScreen(where);
       tooltip.textContent = `${hovered}: ${cap(mi.state)} ${Math.abs(mi.force).toFixed(1)} kN · capacity ${mi.capacity.toFixed(1)} kN · ${Math.round(mi.utilisation * 100)}% used`;
       tooltip.style.transform = `translate(${Math.round(at.x + 14)}px, ${Math.round(at.y - 34)}px)`;
       tooltip.hidden = false;

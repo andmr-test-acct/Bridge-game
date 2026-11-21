@@ -1,6 +1,6 @@
 # M6: Game Loop, Acceptance Criteria
 
-**Status:** Draft, awaiting approval
+**Status:** Approved on 2026-11-21 (revised after M5 and M12). Decisions: three starter levels ship in M6; the sandbox stays on the main menu; the result is a panel over the frozen scene, and closing it returns to Build automatically; the pier slot is bought by tapping its outline (option 1 of 5 considered; options 4 and 5 are in the post-MVP backlog).
 **Goal:** a playable loop. It covers loading levels, the menus, terrain features, objectives and stars, the result screen, the failure banner and saving progress (§2, §7, §13).
 
 ## Levels and terrain
@@ -10,10 +10,11 @@
 - **AC-M6-02** `[Logic]` (§11). A level fixture saved with an older `schemaVersion` is upgraded to the current version, and the upgraded copy passes the schema.
 - **AC-M6-03** `[Logic]` (§14.2). Levels are built into the bundle, and the game makes no `fetch` or `XMLHttpRequest` calls while it runs. A test fails if either is called.
 - **AC-M6-04** `[Logic]` (§7.1). Buying a pier slot adds the pier's cost to the design and adds a fixed anchor at the slot. Selling it again removes both. Both actions can be undone.
+  - **In the UI:** an unbought slot is drawn as a dashed pier outline with its price. Tapping or clicking it buys the pier: it's drawn solid, its anchor appears, and the cost display goes up. Tapping it again sells it, and any members attached to its anchor are removed in the same undoable step. Members can only attach to a pier once it's bought.
 - **AC-M6-05** `[Logic]` (§7.1). A level's anchors keep their type (rock or soil) and their pull-out capacity all the way into the simulation.
 
 ## Flow and progression
-- **AC-M6-06** `[Browser]` (§2). Main menu → Level select → Build → Test → Result → (Retry | Next | Level select) all work. The browser's Back button, or Esc, takes you back one screen.
+- **AC-M6-06** `[Browser]` (§2). Main menu → Level select → Build → Test → Result → (Back to build | Retry | Next | Level select) all work. The browser's Back button takes you back one screen. Esc does too on menus and the result panel. In Build, Esc keeps its building meaning (cancel a placement or clear a selection), and a **Levels** button goes back to level select.
 - **AC-M6-07** `[Browser]` (§2). On a fresh profile, only level 1 is unlocked. Passing level N with at least ★ unlocks level N+1. Locked levels can't be opened.
 - **AC-M6-08** `[Browser]` (§2). Level select shows, for each level, the best number of stars earned, whether it's locked, and the space reserved for the assisted badge (used in M8).
 
@@ -29,8 +30,24 @@
 - **AC-M6-12** `[Browser]` (§13). A design that's over budget can still be tested, so the player can learn from it. The result is "Not passed — over budget by $X".
 
 ## Result screen and failure banner
-- **AC-M6-13** `[Browser]` (§2, §5). After a win, the result screen shows the stars earned, the cost compared with the ★★ and ★★★ thresholds, and the Retry, Next and Level select buttons.
-- **AC-M6-14** `[Browser]` (§5). On a failure, the banner text follows this exact pattern: "{Material} member #{id} failed in {mode} at {utilisation}% of capacity when the {vehicle} was at {position}% of the span." The values match `SimResult.failure`, rounded to whole numbers. Anchor and mechanism failures use their own wording.
+- **AC-M6-13** `[Browser]` (§2, §5). **The result panel, and returning to Build automatically.**
+  - When a run stops (3 simulated seconds after its result, AC-M5-22), a result panel appears over the frozen scene, so the bridge or the wreck stays visible behind it.
+  - After a win, it shows the stars earned and the cost compared with the ★★ and ★★★ thresholds.
+  - After a loss, it shows the reason and the failure banner (AC-M6-14).
+  - Its buttons are **Back to build** (the default), **Retry** (back to build and test again straight away), **Next** (only after a pass) and **Level select**. Esc, or tapping outside the panel, counts as Back to build.
+  - Any of these returns to Build automatically, with everything as it was before the test: the design, the camera, the tool, and Force Analysis open or closed with its load case. There is no separate Reset step. The Test bar's Reset button still ends a test early.
+  - The starting speed and vehicle choice are preferences, so they stay as they were.
+  - In the sandbox, the panel shows the outcome and failure banner without stars.
+- **AC-M6-14** `[Browser]` (§5). **The failure banner.**
+  - When a member breaks, the banner text follows this exact pattern: "{Material} member {id} failed in {mode} at {utilisation}% of capacity when the {vehicle} was at {position}% of the span." For example: "Wood member M12 failed in buckling at 134% of capacity when the truck was at 62% of the span." The values match `SimResult.failure`, rounded to whole numbers.
+  - Anchor pull-outs and mechanisms use their own wording.
+  - When nothing broke but a vehicle fell, the banner says whether it fell into the gap or was left hanging off the edge (AC-M5-23), or that it stalled, or that time ran out.
+
+## Levels from M5 onwards, the sandbox and touch (added 2026-11-21)
+- **AC-M6-19** `[Logic]` (§7). **Levels say where the road meets the banks.** Each level defines its approach roads (where the road on each bank meets the gap) and its goal flag, and the simulation uses them instead of guessing from the outermost anchors (the M5 stopgap). A level whose road ends aren't on its terrain is rejected, with the field named.
+- **AC-M6-20** `[Logic]` (§7.3, §12). **Three starter levels ship with M6:** rock with a car, soft soil with a truck, and a river with a pier slot and a truck. Each has a hand-set budget and ★★ and ★★★ thresholds, hints left for M8, and a reference design that passes it under budget (checked by a test). The optimiser in M10 recalibrates them, and the full set of ten comes in M11.
+- **AC-M6-21** `[Browser]` (§11). **The sandbox stays on the main menu.** It has every material and the vehicle picker. It awards no stars, doesn't affect progress, and its last design is saved like a level's.
+- **AC-M6-22** `[Browser]` (M12). **The new screens follow the touch rules.** The main menu, level select and result panel work by touch in both iPad orientations, with controls of at least 44 × 44 px and nothing cut off.
 
 ## Saving progress
 - **AC-M6-15** `[Browser]` (§2). The following are saved to `localStorage`, and reloading the page restores them all:
@@ -54,7 +71,7 @@
   - a result feeding into progress, the unlocking of levels and saving;
   - pier purchase, the cost and the anchors.
 - **E2E:**
-  - **WF-03**, extended with the result screen;
+  - **WF-03**, extended with the result panel and the automatic return to Build;
   - **WF-04** (first-time player);
   - **WF-05** (progress survives a reload);
   - **WF-06** (over budget);
@@ -62,5 +79,34 @@
   - **WF-10** (offline single file).
 
 ## Manual sign-off
-- [ ] The whole loop feels smooth on your laptop using the single file.
-- [ ] The result and banner text are clear.
+Use the single-file build on your laptop (opened straight from disk), and look out for the following.
+
+**The loop**
+- [ ] Main menu → Level select → Build → Test → result panel → Back to build / Retry / Next / Level select all feel smooth, with no dead ends and no screen you can't get out of.
+- [ ] The browser's Back button goes back one screen. Esc on a menu or the result panel goes back, but in Build it only cancels a placement or clears a selection: it never throws you out of a level by surprise.
+
+**The result panel and the automatic return to Build**
+- [ ] The panel appears about 3 seconds after the result. Does that feel right, or too slow or too quick? Can you still see the bridge or the wreck behind it, and does the panel hide the important part of the scene?
+- [ ] After **Back to build** (or Esc, or tapping outside the panel), everything is exactly as it was before you pressed Test:
+  - the same design, with no broken members and no vehicle left on the screen;
+  - the camera where you had it;
+  - the same tool selected;
+  - Force Analysis open or closed as before, on the same load case.
+- [ ] **Retry** goes back and runs the test again straight away, with no extra clicks.
+- [ ] Your speed (Normal or Slow-mo) and vehicle choices stay as you set them, so you don't have to set them again for each test.
+- [ ] The Test bar's Reset still stops a test early when you don't want to wait for the result.
+
+**Words and numbers**
+- [ ] The stars, and the cost compared with the ★★ and ★★★ thresholds, make it obvious what you'd need to do for more stars.
+- [ ] The failure banner names a member you can actually find on the bridge, and its percentage and "when the truck was at N% of the span" match what you saw happen.
+- [ ] "Fell into the gap", "left hanging off the edge", "stalled" and "ran out of time" each read clearly.
+- [ ] Over budget: you can still test, and the result clearly says it isn't passed and by how much.
+
+**Levels, the pier and progress**
+- [ ] Each of the three starter levels can be solved, isn't trivial, and has a budget and star thresholds that feel fair. They're set by hand for now; M10 recalibrates them.
+- [ ] The pier slot is easy to spot, its price is clear, buying and selling it by tapping is obvious, the cost display follows, and Undo reverses it.
+- [ ] Close the file and open it again: your stars, unlocked levels, and the last and best design for each level are still there.
+- [ ] The sandbox is still on the main menu, gives no stars, and doesn't change your progress.
+
+**On the iPad (when one is available, with M12's checks)**
+- [ ] The menus, level select and result panel work by touch in both orientations.

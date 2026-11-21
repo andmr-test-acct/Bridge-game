@@ -19,6 +19,7 @@ export const DESIGN_COLOURS = {
   selection: '#ffb300',
   invalid: '#d32f2f',
   hover: '#3b82f6',
+  snapTarget: '#10b981',
   reaction: '#2e7d32',
   load: '#37474f',
   memberArrow: '#6a1b9a',
@@ -137,7 +138,22 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
 
   // Placement start and snapped cursor (Build tool).
   if (builder.placing) circle(ctx, s(builder.placing.from), 6, null, DESIGN_COLOURS.hover, 2);
-  if (builder.tool === 'build' && builder.hover) circle(ctx, s(builder.hover), 4, null, DESIGN_COLOURS.hover, 1.5);
+  if (builder.tool === 'build' && builder.hover) {
+    // What the end will connect to (AC-M12-05): a ring round a joint, or a glow along a member's span.
+    const t = builder.snapTarget;
+    if (t?.kind === 'joint' && pos.has(t.id)) circle(ctx, s(pos.get(t.id)!), 11, null, DESIGN_COLOURS.snapTarget, 3);
+    if (t?.kind === 'member') {
+      const m = design.members.find((q) => q.id === t.id);
+      if (m) {
+        ctx.save();
+        ctx.globalAlpha = 0.45;
+        line(ctx, s(pos.get(m.a)!), s(pos.get(m.b)!), DESIGN_COLOURS.snapTarget, 14);
+        ctx.restore();
+        circle(ctx, s(builder.hover), 7, '#ffffff', DESIGN_COLOURS.snapTarget, 2.5);
+      }
+    }
+    circle(ctx, s(builder.hover), 4, null, DESIGN_COLOURS.hover, 1.5);
+  }
 
   // Force Analysis: joints free to move (unstable), then force arrows.
   const result = analysis.open ? analysis.result : null;

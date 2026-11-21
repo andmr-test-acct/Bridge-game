@@ -67,7 +67,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   };
 
   const cameraInput = new CameraInput(canvas, window, camera, () => (dirty = true));
-  const builderInput = new BuilderInput(canvas, window, game, camera);
+  const builderInput = new BuilderInput(canvas, window, game, camera, () => (dirty = true));
   const toolbar: Toolbar | null = opts.ui ? mountToolbar(opts.ui, game, camera) : null;
   const panel: AnalysisPanel | null = opts.ui ? mountAnalysisPanel(opts.ui, game, camera) : null;
   const offGame = game.subscribe((kind) => {

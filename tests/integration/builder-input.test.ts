@@ -231,3 +231,75 @@ describe('BuilderInput + Builder + Editor', () => {
     expect(game.editor.design.members).toHaveLength(0);
   });
 });
+
+describe('touch: pointer streams → gesture handling → builder or camera (M12)', () => {
+  const touch = (s: ReturnType<typeof setup>, type: string, id: number, x: number, y: number) => {
+    const p = s.camera.worldToScreen({ x, y });
+    s.canvas.dispatchEvent(s.ev(type, { pointerType: 'touch', pointerId: id, button: 0, clientX: p.x, clientY: p.y }));
+  };
+  const touchPx = (s: ReturnType<typeof setup>, type: string, id: number, x: number, y: number) =>
+    s.canvas.dispatchEvent(s.ev(type, { pointerType: 'touch', pointerId: id, button: 0, clientX: x, clientY: y }));
+
+  it('one finger drags to place a member, with finger-sized snapping', () => {
+    const s = setup();
+    touch(s, 'pointerdown', 1, 0.3, -2.3); // 21 px from A1 at (0, -2): within the touch radius
+    touch(s, 'pointermove', 1, 0.5, -1.5);
+    touch(s, 'pointermove', 1, 1, -1);
+    touch(s, 'pointerup', 1, 1, -1);
+    const d = s.game.editor.design;
+    expect(d.members).toHaveLength(1);
+    expect(d.members[0].a).toBe('A1');
+    expect(s.game.builder.pointerType).toBe('touch');
+  });
+
+  it('a second finger aborts the placement and the two fingers pan and zoom the camera', () => {
+    const s = setup();
+    touch(s, 'pointerdown', 1, 0, -2);
+    touch(s, 'pointermove', 1, 1, -1);
+    expect(s.game.builder.placing).not.toBeNull();
+    touchPx(s, 'pointerdown', 2, 700, 300);
+    expect(s.game.builder.placing).toBeNull();
+    const first = s.camera.worldToScreen({ x: 1, y: -1 });
+    const mid0 = { x: (first.x + 700) / 2, y: (first.y + 300) / 2 };
+    const grabbed = s.camera.screenToWorld(mid0);
+    const zoom = s.camera.zoom;
+    // Spread the fingers to twice the distance around the same midpoint.
+    touchPx(s, 'pointermove', 1, 2 * first.x - mid0.x, 2 * first.y - mid0.y);
+    touchPx(s, 'pointermove', 2, 2 * 700 - mid0.x, 2 * 300 - mid0.y);
+    expect(s.camera.zoom).toBeCloseTo(2 * zoom, 9);
+    const back = s.camera.worldToScreen(grabbed);
+    expect(back.x).toBeCloseTo(mid0.x, 6);
+    expect(back.y).toBeCloseTo(mid0.y, 6);
+    // Lifting one finger doesn't resume building; both up ends the gesture.
+    touchPx(s, 'pointerup', 2, 700, 300);
+    touch(s, 'pointermove', 1, 2, -1);
+    expect(s.game.builder.placing).toBeNull();
+    touch(s, 'pointerup', 1, 2, -1);
+    expect(s.game.editor.design.members).toHaveLength(0);
+    // A fresh single touch builds again.
+    touch(s, 'pointerdown', 3, 0, -2);
+    expect(s.game.builder.placing).not.toBeNull();
+  });
+
+  it('in Test mode, one finger edits nothing but two fingers still move the camera', () => {
+    const s = setup();
+    s.game.editor.addMember({ x: 0, y: -2 }, { x: 2, y: -2 }, 'road');
+    s.game.startTest();
+    touch(s, 'pointerdown', 1, 1, -2);
+    touch(s, 'pointerup', 1, 1, -2);
+    expect(s.game.editor.design.members).toHaveLength(1);
+    const c = s.camera.snapshot().center;
+    touchPx(s, 'pointerdown', 1, 400, 300);
+    touchPx(s, 'pointerdown', 2, 500, 300);
+    touchPx(s, 'pointermove', 1, 450, 350);
+    touchPx(s, 'pointermove', 2, 550, 350);
+    expect(s.camera.snapshot().center).not.toEqual(c);
+  });
+
+  it('a touch leaving the canvas keeps the snapped point (unlike a mouse leaving)', () => {
+    const s = setup();
+    touch(s, 'pointerdown', 1, 0, -2);
+    s.canvas.dispatchEvent(s.ev('pointerleave', { pointerType: 'touch' }));
+    expect(s.game.builder.placing).not.toBeNull();
+  });
+});

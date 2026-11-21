@@ -1,7 +1,7 @@
 // Builder UI state and behaviour: tools, material, grid, placement, selection,
 // dragging and messages. Works in world coordinates and has no DOM dependency;
 // BuilderInput translates browser events into calls on this class.
-import type { EditResult, Editor } from '../core/editor';
+import type { EditResult, Editor, SpanSplit } from '../core/editor';
 import type { Vec2 } from '../core/geometry';
 import type { MaterialId } from '../core/materials';
 import { snapPoint, snapToGrid } from '../core/snap';
@@ -13,6 +13,34 @@ export const GRID_SIZES = [1, 0.5, 0.25] as const;
 export const SNAP_RADIUS_PX = 12;
 export const MEMBER_PICK_PX = 8;
 export const DRAG_THRESHOLD_PX = 3;
+/** Fingers are bigger and less precise than a mouse (AC-M12-03). */
+export const TOUCH_SNAP_RADIUS_PX = 28;
+export const TOUCH_MEMBER_PICK_PX = 20;
+export const TOUCH_DRAG_THRESHOLD_PX = 8;
+
+export type PointerType = 'mouse' | 'touch' | 'pen';
+
+/** Snap and pick radii (CSS px) for a kind of pointer. */
+export function snapRadii(type: PointerType = 'mouse'): { joint: number; member: number } {
+  return type === 'touch' ? { joint: TOUCH_SNAP_RADIUS_PX, member: TOUCH_MEMBER_PICK_PX } : { joint: SNAP_RADIUS_PX, member: MEMBER_PICK_PX };
+}
+
+function dragThreshold(type: PointerType): number {
+  return type === 'touch' ? TOUCH_DRAG_THRESHOLD_PX : DRAG_THRESHOLD_PX;
+}
+
+/** What an end being placed will connect to (AC-M12-05). */
+export interface SnapTargetInfo {
+  kind: 'joint' | 'member';
+  id: string;
+}
+
+interface Snapped {
+  point: Vec2;
+  target: SnapTargetInfo | null;
+  /** Set when the point is on a member's span: that member is split there. */
+  split?: SpanSplit;
+}
 
 export interface Selection {
   kind: 'member' | 'joint';
@@ -36,6 +64,8 @@ export interface Drag {
 export interface PointerAt {
   world: Vec2;
   pxToWorld: number;
+  /** Default 'mouse'. */
+  pointerType?: PointerType;
 }
 
 export class Builder {
@@ -51,8 +81,16 @@ export class Builder {
   message: { text: string; at: number } | null = null;
   /** Raw (unsnapped) pointer position and the world size of a pixel, for hover info. */
   pointer: PointerAt | null = null;
+  /** What the snapped cursor will connect to, in the Build tool. */
+  snapTarget: SnapTargetInfo | null = null;
+  /** The kind of pointer used last (touch shows tooltips for the tapped member). */
+  pointerType: PointerType = 'mouse';
 
   private pressed: { jointId: string; start: Vec2 } | null = null;
+  /** A press in the Build tool: whether it started the placement, and whether it has moved (drag to place). */
+  private buildPress: { start: Vec2; began: boolean; moved: boolean } | null = null;
+  /** The member to split where the placement started, if it started on a span. */
+  private fromSplit: SpanSplit | undefined;
   private readonly listeners = new Set<() => void>();
 
   constructor(readonly editor: Editor) {
@@ -77,6 +115,7 @@ export class Builder {
       selection: this.selection ? { ...this.selection } : null,
       canUndo: this.editor.canUndo,
       canRedo: this.editor.canRedo,
+      snapTarget: this.tool === 'build' && this.hover ? (this.snapTarget ? { ...this.snapTarget } : null) : null,
     };
   }
 
@@ -154,20 +193,27 @@ export class Builder {
 
   // ---- pointer ----
 
-  pointerDown({ world, pxToWorld }: PointerAt): void {
-    if (this.tool === 'build') this.buildDown(world, pxToWorld);
-    else this.selectDown(world, pxToWorld);
+  pointerDown(at: PointerAt): void {
+    this.pointerType = at.pointerType ?? 'mouse';
+    if (this.tool === 'build') this.buildDown(at);
+    else this.selectDown(at);
     this.emit();
   }
 
-  pointerMove({ world, pxToWorld }: PointerAt): void {
-    this.pointer = { world, pxToWorld };
+  pointerMove(at: PointerAt): void {
+    const { world, pxToWorld } = at;
+    const type = (this.pointerType = at.pointerType ?? 'mouse');
+    this.pointer = { ...at };
     if (this.tool === 'build') {
-      this.hover = this.snap(world, pxToWorld);
+      const snapped = this.snap(world, pxToWorld, type);
+      this.hover = snapped.point;
+      this.snapTarget = snapped.target;
       if (this.placing) this.updatePreview(this.hover);
+      const press = this.buildPress;
+      if (press && !press.moved && Math.hypot(world.x - press.start.x, world.y - press.start.y) > dragThreshold(type) * pxToWorld) press.moved = true;
     } else if (this.pressed) {
       const moved = Math.hypot(world.x - this.pressed.start.x, world.y - this.pressed.start.y);
-      if (this.drag || moved > DRAG_THRESHOLD_PX * pxToWorld) {
+      if (this.drag || moved > dragThreshold(type) * pxToWorld) {
         const to = snapToGrid(world, this.gridSize);
         const check = this.editor.validateMove(this.pressed.jointId, to);
         this.drag = { jointId: this.pressed.jointId, to, valid: check.ok, ...(check.ok ? {} : { reason: check.reason }) };
@@ -176,59 +222,102 @@ export class Builder {
     this.emit();
   }
 
-  pointerUp(): void {
+  pointerUp(at?: PointerAt): void {
+    if (at) this.pointer = { ...at };
     if (this.drag) {
       const { jointId, to } = this.drag;
       this.drag = null;
       this.report(this.editor.moveJoint(jointId, to));
     }
     this.pressed = null;
+    // Drag to place (AC-M12-01): a press that started a placement and moved places on release.
+    const press = this.buildPress;
+    this.buildPress = null;
+    if (press?.began && press.moved && this.placing && this.pointer) {
+      const end = this.snap(this.pointer.world, this.pointer.pxToWorld, this.pointer.pointerType ?? 'mouse');
+      const r = this.place(end);
+      if (!r.ok) this.report(r);
+      this.cancelPlacement(); // placed, or not allowed: either way nothing is left half done (AC-M12-07)
+    }
+    this.emit();
+  }
+
+  /** A second finger landed: drop any placement or drag in progress, editing nothing (AC-M12-12). */
+  abort(): void {
+    this.cancelPlacement();
+    this.drag = null;
+    this.pressed = null;
+    this.buildPress = null;
     this.emit();
   }
 
   /** The member under the raw pointer (within the pick distance), if any. */
   hoveredMember(): string | null {
     const p = this.pointer;
-    return p ? this.editor.memberNear(p.world, MEMBER_PICK_PX * p.pxToWorld) : null;
+    return p ? this.editor.memberNear(p.world, snapRadii(p.pointerType).member * p.pxToWorld) : null;
   }
 
   pointerLeave(): void {
     this.hover = null;
     this.pointer = null;
+    this.snapTarget = null;
     this.emit();
   }
 
   // ---- internals ----
 
-  private buildDown(world: Vec2, pxToWorld: number): void {
-    const p = this.snap(world, pxToWorld);
+  private buildDown({ world, pxToWorld, pointerType }: PointerAt): void {
+    const p = this.snap(world, pxToWorld, pointerType ?? 'mouse');
     if (!this.placing) {
-      if (!this.editor.inBuildArea(p)) {
+      if (!this.editor.inBuildArea(p.point)) {
         this.flash('Outside the build area');
         return;
       }
-      this.placing = { from: p };
+      this.placing = { from: p.point };
+      this.fromSplit = p.split;
       this.preview = null;
+      this.buildPress = { start: world, began: true, moved: false };
       return;
     }
-    const r = this.editor.addMember(this.placing.from, p, this.material);
+    this.buildPress = { start: world, began: false, moved: false };
+    // Pressing the start point again cancels (AC-M12-06).
+    if (Math.hypot(p.point.x - this.placing.from.x, p.point.y - this.placing.from.y) < 1e-9) {
+      this.cancelPlacement();
+      return;
+    }
+    const r = this.place(p);
     if (r.ok) this.cancelPlacement();
     else this.report(r);
   }
 
-  private selectDown(world: Vec2, pxToWorld: number): void {
-    const joint = this.editor.jointNear(world, SNAP_RADIUS_PX * pxToWorld);
+  /** Add the member from the placement start to `end`, splitting members where either end is on a span. */
+  private place(end: Snapped): EditResult {
+    const splits = [this.fromSplit, end.split].filter((s): s is SpanSplit => !!s);
+    return this.editor.addMember(this.placing!.from, end.point, this.material, splits);
+  }
+
+  private selectDown({ world, pxToWorld, pointerType }: PointerAt): void {
+    const radii = snapRadii(pointerType);
+    const joint = this.editor.jointNear(world, radii.joint * pxToWorld);
     if (joint) {
       this.selection = { kind: 'joint', id: joint.id };
       this.pressed = joint.anchor ? null : { jointId: joint.id, start: world };
       return;
     }
-    const member = this.editor.memberNear(world, MEMBER_PICK_PX * pxToWorld);
+    const member = this.editor.memberNear(world, radii.member * pxToWorld);
     this.selection = member ? { kind: 'member', id: member } : null;
   }
 
-  private snap(world: Vec2, pxToWorld: number): Vec2 {
-    return snapPoint(world, this.gridSize, this.editor.snapTargets(), SNAP_RADIUS_PX * pxToWorld).point;
+  /** Snap to a joint or anchor, else a member's span (AC-M12-04), else the grid. */
+  private snap(world: Vec2, pxToWorld: number, type: PointerType = 'mouse'): Snapped {
+    const radius = snapRadii(type).joint * pxToWorld;
+    const r = snapPoint(world, this.gridSize, this.editor.snapTargets(), radius);
+    if (r.target && Math.hypot(r.target.x - world.x, r.target.y - world.y) <= radius) {
+      return { point: r.point, target: { kind: 'joint', id: r.target.id } };
+    }
+    const span = this.editor.spanNear(world, radius, this.gridSize);
+    if (span) return { point: span.at, target: { kind: 'member', id: span.member }, split: span };
+    return { point: r.point, target: r.target ? { kind: 'joint', id: r.target.id } : null };
   }
 
   private updatePreview(to: Vec2): void {
@@ -240,6 +329,7 @@ export class Builder {
   private cancelPlacement(): void {
     this.placing = null;
     this.preview = null;
+    this.fromSplit = undefined;
   }
 
   private report(r: EditResult): void {
