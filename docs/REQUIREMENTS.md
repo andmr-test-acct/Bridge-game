@@ -401,4 +401,6 @@ Milestone numbers are IDs. This list is in build order, and M12 is built straigh
 | Labels toggle (key L) | 2026-11-20 | Optional extra: show every member and joint ID. Review at the end of the MVP |
 | Overlapping kN labels | 2026-11-20 | Force labels can overlap a little at a busy joint in the free body diagram. Accepted for now |
 | Richer piers (post-MVP) | 2026-11-21 | M6 uses one pier slot per river level, bought by tapping its outline. Later options to consider: **several possible pier slots**, of which the player picks at most one (adds a placement decision); and **piers as a building material**, drawn anywhere on the riverbed (most freedom; needs new physics and level-design rules) |
-| Manual iPad checks for M12 | 2026-11-21 | M12 was marked done without a tablet. Run its five manual checks on a real iPad (Safari) and the laptop trackpad when possible, and log anything found |
+| Replay: scrubbing during a live run (post-MVP) | 2026-11-21 | Drag the timeline back while a test is still running, like rewinding live TV. M7 only replays a run after it has finished |
+| Replay: watch the last test from Build (post-MVP) | 2026-11-21 | A "watch the last test again" button after you've gone back to building. In M7 the replay is offered only on the result panel |
+| Manual iPad checks for M12 and M6 | 2026-11-21 | M12 and M6 were marked done without a tablet. Run M12's five manual checks and M6's touch check on a real iPad (Safari) and the laptop trackpad when possible, and log anything found |
