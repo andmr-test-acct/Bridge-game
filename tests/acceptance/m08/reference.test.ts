@@ -159,7 +159,7 @@ describe('AC-M8-09: the solution comes only from the level’s reference', () =>
 
   it('AC-M8-09: partialOf is the reference cut down to the partial members, their joints and the piers they attach to', () => {
     for (const level of LEVELS.slice(0, 3)) {
-      const ref = referenceOf(level)!;
+      const ref = referenceOf(level) as Design;
       const ids = (level as LevelSpec & { hints?: { partial: string[] } }).hints?.partial;
       expect(ids, `${level.id} has hints (AC-M8-11)`).toBeDefined();
       const part = partialOf(level) as Design | null;

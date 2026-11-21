@@ -216,6 +216,7 @@ test('AC-M8-02: the count is kept per level after level select, another level, a
 test('AC-M8-02: on a new visit, hints 1 and 2 show their text, hints 3 and 4 are collapsed, the guide is off and the visit isn’t assisted', async ({ page }) => {
   await openApp(page, build.url());
   await startLevel(page, 1);
+  expect(starter(1).hints, 'fixture check: First crossing has hints (AC-M8-11)').toBeDefined();
   const [t1, t2] = starter(1).hints!.text;
   await revealTo(page, 4);
   expect((await hints(page)).visitAssisted).toBe(true);
