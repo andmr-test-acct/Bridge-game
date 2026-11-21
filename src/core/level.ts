@@ -45,6 +45,8 @@ export interface LevelSpec {
   mirrorAxisX?: number;
   materials: MaterialId[];
   budget: number;
+  /** A sentence or two shown in Build (the level note). */
+  description?: string;
   /** Test vehicles, in order of crossing; defaults to the car. */
   vehicles?: VehicleId[];
   /** The player may choose the vehicle (the sandbox); otherwise the level's vehicles always cross (AC-M5-21). */

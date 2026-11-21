@@ -46,6 +46,7 @@ export function validateLevel(raw: unknown): string[] {
   if (l.schemaVersion !== LEVEL_SCHEMA_VERSION) err('schemaVersion', `must be ${LEVEL_SCHEMA_VERSION} (got ${String(l.schemaVersion)})`);
   if (typeof l.id !== 'string' || !l.id) err('id', 'must be a non-empty string');
   if (l.name !== undefined && typeof l.name !== 'string') err('name', 'must be a string');
+  if (l.description !== undefined && typeof l.description !== 'string') err('description', 'must be a string');
   if (!finite(l.gridSpacing) || l.gridSpacing <= 0) err('gridSpacing', 'must be a number > 0');
 
   const banks = isObj(l.terrain) && Array.isArray(l.terrain.banks) ? l.terrain.banks : null;

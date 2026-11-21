@@ -271,7 +271,16 @@ export class Builder {
     // A tap inside a pier slot's outline (away from any joint) buys or sells the pier (AC-M6-04).
     const slot = !this.placing && p.target?.kind !== 'joint' ? this.pierSlotAt(world) : null;
     if (slot) {
-      this.report(this.editor.isPierBought(slot) ? this.editor.sellPier(slot) : this.editor.buyPier(slot));
+      if (this.editor.isPierBought(slot)) {
+        this.report(this.editor.sellPier(slot));
+        return;
+      }
+      const r = this.editor.buyPier(slot);
+      this.report(r);
+      // A joint of the player's already on the pier's top stays separate: say so rather than reconnecting it (AC-M6-23).
+      const top = this.editor.level.pierSlots!.find((q) => q.id === slot)!;
+      const under = this.editor.design.joints.find((j) => Math.abs(j.x - top.x) < 1e-9 && Math.abs(j.y - top.y) < 1e-9);
+      if (r.ok && under) this.flash(`Pier bought. Joint ${under.id} is at the same spot but isn't attached to the pier: rebuild those members onto the pier.`);
       return;
     }
     if (!this.placing) {

@@ -65,6 +65,16 @@
 - **AC-M6-21** `[Browser]` (§11). **The sandbox stays on the main menu.** It has every material and the vehicle picker. It awards no stars, doesn't affect progress, and its last design is saved like a level's.
 - **AC-M6-22** `[Browser]` (M12). **The new screens follow the touch rules.** The main menu, level select and result panel work by touch in both iPad orientations, with controls of at least 44 × 44 px and nothing cut off.
 
+## Explaining the pier (added 2026-11-21, from your manual testing)
+- **AC-M6-23** `[Browser]` (§7.1). **The level explains how the pier works.**
+  - In Build, a level note (`level-note`) under the toolbar shows the level's description.
+  - On a level with a pier slot, the note also says:
+    - how to buy the pier: tap or click its dashed outline, and the price is shown;
+    - how to sell it: tap it again;
+    - that members attach to the pier only once it's bought, so joints you built at that spot before buying stay separate from it.
+  - If you buy the pier while one of your joints already sits on its top, the message area says that joint isn't attached to the pier, and that you should rebuild those members onto the pier. The game doesn't connect them for you.
+  - The note is hidden on the menus and while a test runs.
+
 ## Saving progress
 - **AC-M6-15** `[Browser]` (§2). The following are saved to `localStorage`, and reloading the page restores them all:
   - the stars earned and which levels are unlocked;

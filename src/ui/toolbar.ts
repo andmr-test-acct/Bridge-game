@@ -25,6 +25,21 @@ function button(testId: string, label: string, onClick: () => void): HTMLButtonE
   return b;
 }
 
+const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+
+/** The level's description, plus how buying a pier works when the level has a pier slot (AC-M6-23). */
+export function levelNoteText(level: { description?: string; pierSlots?: { cost: number }[] }): string {
+  const parts = level.description ? [level.description] : [];
+  const slot = level.pierSlots?.[0];
+  if (slot) {
+    parts.push(
+      `To buy the pier (${money(slot.cost)}), tap or click its dashed outline; tap it again to sell it. ` +
+        "Members attach to the pier only once it's bought: joints you built at that spot before buying stay separate, so rebuild those members onto the pier.",
+    );
+  }
+  return parts.join(' ');
+}
+
 export interface Toolbar {
   update(): void;
   dispose(): void;
@@ -77,6 +92,9 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   bar.append(levelsBtn, toolBuild, toolSelect, del, cancelPlacing, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo, el('span', { class: 'sep' }), analysis, vehicleWrap, startSpeed, testStart);
   const buildControls = [toolBuild, toolSelect, mirror, grid, analysis, testStart, startSpeed];
 
+  // Level note (AC-M6-23): the level's description, and how its pier works.
+  const levelNote = el('div', { class: 'level-note', 'data-testid': 'level-note', role: 'note' });
+
   // Test bar (M5): shown in Test mode.
   const simBar = el('div', { class: 'sim-bar', role: 'toolbar', 'aria-label': 'Test controls', 'data-testid': 'sim-bar' });
   const t = () => game.test;
@@ -93,7 +111,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const legend = el('span', { class: 'legend stress' });
   legend.innerHTML = '<i class="ok"></i>&lt;60% <i class="warn"></i>60–90% <i class="danger"></i>&gt;90%';
   simBar.append(pause, play, slow, reset, clock, legend, status);
-  topLeftColumn(root).append(simBar);
+  topLeftColumn(root).append(levelNote, simBar);
 
   const hud = el('div', { class: 'hud', 'aria-live': 'polite' });
   const cost = el('span', { 'data-testid': 'hud-cost', class: 'hud-cost' });
@@ -151,6 +169,9 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     startSpeed.setAttribute('aria-pressed', String(slowStart));
 
     simBar.hidden = !testing || !building;
+    const note = levelNoteText(level);
+    levelNote.textContent = note;
+    levelNote.hidden = !building || testing || !note;
     if (session) {
       const ended = session.ended;
       for (const c of [pause, play, slow]) c.disabled = ended;
