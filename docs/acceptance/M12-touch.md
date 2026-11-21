@@ -1,17 +1,15 @@
 # M12: Touch and Tablet Controls, Acceptance Criteria
 
-**Status:** Draft, awaiting approval. **Built after M5.** Milestone numbers are IDs, not build order; see REQUIREMENTS §16.
+**Status:** Approved on 2026-11-21, with changes: the mouse wheel keeps zooming, the Test mode and Force Analysis touch criteria (AC-M12-17 to 19) are added, and the mirror tool rework stays in the backlog. **Built after M5.** Milestone numbers are IDs, not build order; see REQUIREMENTS §16.
 **Goal:** the game is comfortable to build and play on an iPad with fingers, and on a laptop trackpad. Mouse and keyboard keep working as before.
 **Why:** M3 tablet play-testing found three problems: snapping isn't visible until you tap, you can't connect to the middle of a member, and there's no touch panning. This milestone also absorbs the "trackpad-first controls" future item (REQUIREMENTS §11).
-**Out of scope:** reworking the mirror tool, which is a separate open item, and phone-sized screens.
+**Out of scope:** reworking the mirror tool, which is in the backlog (REQUIREMENTS §16), and phone-sized screens.
 
 **Conventions:**
 - **Touch** means pointer events with `pointerType: 'touch'`. Tests use Playwright's iPad emulation (`hasTouch`, DPR 2).
 - **Radii are in CSS pixels**, so they're the same at any zoom level.
 
-**Changes to earlier criteria:** when this milestone starts, AC-M2-07 (panning) and AC-M2-08 (zooming) are revised to match AC-M12-08 to AC-M12-11, and their tests are updated first.
-- **Panning:** right drag, middle drag and Space + drag still pan.
-- **Mouse wheel:** it no longer zooms on its own. Ctrl/⌘ + wheel zooms instead.
+**Earlier criteria are unchanged:** AC-M2-07 (right drag, middle drag and Space + drag pan) and AC-M2-08 (the mouse wheel zooms around the cursor) still hold. This milestone adds touch, trackpad and keyboard controls alongside them.
 
 ## Placing members
 - **AC-M12-01** `[Browser]` (§3). **Drag to place.** *Given* the Build tool, *when* the user presses on point A, drags and releases on point B (with a mouse or a finger), *then* exactly one member A–B is placed, the same as clicking A and then B. Click, click (or tap, tap) still works.
@@ -32,9 +30,11 @@
 ## Camera
 - **AC-M12-08** `[Browser]`. **Two-finger pan.** On touch, dragging with two fingers pans. The world point under the midpoint of the two fingers stays under that midpoint, to within 2 px.
 - **AC-M12-09** `[Browser]`. **Pinch zoom.** On touch, pinching zooms around the midpoint of the two fingers, within the zoom limits. Pan and zoom can happen in the same gesture.
-- **AC-M12-10** `[Browser]`. **Trackpad and wheel:**
-  - a wheel event without Ctrl pans by its `deltaX` and `deltaY`, which covers trackpad two-finger scrolling and a mouse wheel;
-  - a wheel event with Ctrl/⌘ (a trackpad pinch, or Ctrl + mouse wheel) zooms around the cursor, keeping the point under the cursor fixed to within 1 px.
+- **AC-M12-10** `[Browser]`. **Trackpad and wheel.** The mouse wheel keeps zooming (decided 2026-11-21).
+  - The vertical part of a wheel event (`deltaY`) zooms around the cursor, as in AC-M2-08. That covers a mouse wheel and an up/down trackpad scroll.
+  - A trackpad pinch (a wheel event with Ctrl/⌘) also zooms around the cursor, keeping the point under the cursor fixed to within 1 px.
+  - The horizontal part of a wheel event (`deltaX`, from a sideways two-finger trackpad swipe or a tilting mouse wheel) pans sideways by that many pixels.
+  - Browsers can't reliably tell a mouse wheel from a trackpad, which is why up/down scrolling zooms on both. Vertical panning on a laptop uses the arrow keys (AC-M12-11) or Space + drag.
 - **AC-M12-11** `[Browser]`. **Keys:**
   - arrow keys pan by 10% of the visible view;
   - `+`/`=` and `-` zoom in and out around the centre of the view.
@@ -52,13 +52,26 @@
 - **AC-M12-15** `[Browser]`. **Hover has a touch equivalent.** Anything shown on mouse hover in M4 and M5, such as a member's force tooltip, is shown on touch by tapping the member, and dismissed by tapping empty space.
 - **AC-M12-16** `[Browser]`. **Select tool by touch.** Selecting, dragging joints (with live validity feedback) and deleting with the toolbar button all work by touch, using the touch radii from AC-M12-03.
 
+## Test mode and Force Analysis by touch (added 2026-11-21, after M5)
+- **AC-M12-17** `[Browser]`. **Test mode by touch.**
+  - In both iPad orientations, the Test button, the Speed toggle, the Vehicle picker and the Test bar's Pause, Play, Slow-mo and Reset buttons meet the 44 × 44 px rule, and none is cut off.
+  - During a test, two-finger pan and pinch zoom still work, and taps on the bridge don't edit the design.
+- **AC-M12-18** `[Browser]`. **Force Analysis by touch.**
+  - The load-case dropdown and the vehicle-position slider can be used with a finger: the slider's thumb is at least 44 px tall, and dragging it moves the vehicle.
+  - Tapping a joint with the Select tool opens its free body diagram.
+  - In portrait, the free body diagram panel isn't cut off. If it's taller than the space it has, it scrolls.
+- **AC-M12-19** `[Browser]`. **No keyboard needed.** Every action that has a keyboard shortcut also has an on-screen control:
+  - building: B, V, M, G, F, Delete, Esc, Ctrl/⌘+Z and Ctrl/⌘+Y;
+  - Test mode: T, P, S and Esc;
+  - camera: Space + drag, the arrow keys and `+`/`−`. Two-finger gestures cover these on touch.
+
 ## Implementation tests expected
 - **Unit:**
   - classifying gestures (tap, drag, two-finger) from pointer streams;
   - choosing radii by pointer type;
   - finding the snap point on a member's span, including grid alignment;
   - the member-split command and undoing it;
-  - converting wheel deltas into pan and zoom.
+  - converting wheel deltas into pan (horizontal) and zoom (vertical, or with Ctrl/⌘).
 - **Integration:**
   - pointer streams → gesture recogniser → builder or camera;
   - the split command with the mirror tool on and off;
@@ -73,5 +86,6 @@
 ## Manual sign-off
 - [ ] On a real iPad (Safari), building a small truss feels natural: you can see where each member will connect before lifting your finger.
 - [ ] Two-finger pan and pinch zoom feel smooth on the iPad.
-- [ ] On the laptop trackpad, two-finger scroll pans and pinch zooms as you'd expect.
+- [ ] On the laptop trackpad, pinch and up/down scroll zoom, sideways swipes pan, and the arrow keys pan.
+- [ ] On the iPad, a whole test can be run, watched in slow motion and reset by touch alone.
 - [ ] Connecting to the middle of a member feels right on both devices.

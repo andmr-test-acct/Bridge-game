@@ -17,7 +17,7 @@ There is one file per milestone. Each criterion traces back to a section of [REQ
 | M9 Physics explanations | [M09-explanations.md](M09-explanations.md) | Draft |
 | M10 Level validation pipeline | [M10-validation.md](M10-validation.md) | Draft |
 | M11 Levels 1–10 and balancing | [M11-levels.md](M11-levels.md) | Draft |
-| M12 Touch and tablet controls (**built after M5**) | [M12-touch.md](M12-touch.md) | Draft |
+| M12 Touch and tablet controls (**built after M5**) | [M12-touch.md](M12-touch.md) | Approved on 2026-11-21 (19 criteria); tests next |
 | M13 Visual polish (first after the MVP) | Criteria will be written when it is planned (see REQUIREMENTS §11) | — |
 | M14+ Post-MVP | Criteria will be written when each feature is planned | — |
 
