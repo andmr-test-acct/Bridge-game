@@ -129,7 +129,7 @@ export function mountScreens(root: HTMLElement, game: Game): Screens {
       stars.hidden = !r.thresholds;
       stars.dataset.stars = String(r.stars);
       stars.textContent = starText(r.stars);
-      costLine.textContent = `Cost ${money(r.cost)}`;
+      costLine.textContent = r.overBudgetBy !== null ? `Cost ${money(r.cost)}, over budget by ${money(r.overBudgetBy)}` : `Cost ${money(r.cost)}`;
       thresholds.hidden = !r.thresholds;
       thresholds.textContent = r.thresholds ? `★★ at ${money(r.thresholds.two)} or less · ★★★ at ${money(r.thresholds.three)} or less` : '';
       banner.hidden = !r.banner;

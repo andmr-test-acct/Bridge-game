@@ -4,7 +4,7 @@ A 2D bridge-building puzzle game that runs in the browser. You build bridges acr
 
 **Sandbox:** the starting level has a 12 m gap with an anchor at road level and another 2 m down each cliff face. A road segment braced up from the lower anchor makes a stable triangle straight away. The right bank's road-level anchor is a **roller** (drawn on little wheels): it holds the bridge up but lets it slide sideways, like a real bridge bearing, so the deck carries tension. Every material is available, with a $10,000 budget.
 
-**Status:** Milestones 3, 4, 5 and 12 (touch and tablet) are built. You can design bridges in a sandbox level, see the forces in them with Force Analysis, and press **Test** to drive vehicles across and watch whether the bridge holds. Levels, scoring and the result screen arrive in milestone 6. See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full plan.
+**Status:** Milestones 3 to 6 and 12 (touch and tablet) are built: there's a main menu, three starter levels with stars, a sandbox, saved progress, and a result screen after each test. You can design bridges in a sandbox level, see the forces in them with Force Analysis, and press **Test** to drive vehicles across and watch whether the bridge holds. Levels, scoring and the result screen arrive in milestone 6. See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full plan.
 
 ## Playing
 
@@ -13,6 +13,8 @@ A 2D bridge-building puzzle game that runs in the browser. You build bridges acr
 | Single file (no install) | Download the `bridge-game` artifact from the latest **CI** run in the Actions tab, or build it with `npm run build:single`. Then double-click `bridge-game.html` |
 | Local development | Install Node.js 22 or newer, then run `npm install` and `npm run dev`. Open the address it prints |
 | GitHub Pages | Make the repository public, then go to Settings → Pages and set the source to **GitHub Actions**. Each push to `main` then publishes the game |
+
+**Playing:** choose **Play** for the levels (each unlocks the next once you pass it with at least one star) or **Sandbox** to build freely with every material. Pass a level by getting every vehicle across within the budget; cheaper bridges earn more stars. On river levels, tap the dashed pier outline to buy a pier (tap again to sell it). After each test, a result panel shows the stars or what went wrong; any way out of it returns you to building, exactly as you were. Your stars and designs are saved in the browser.
 
 **Controls:**
 - **Pan:** drag with the right or middle mouse button, hold **Space** and drag, swipe sideways with two fingers on a trackpad, or use the **arrow keys**. On a touch screen, drag with two fingers.

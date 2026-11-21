@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "soft-ground",
   "name": "Soft ground",
-  "description": "Soft soil: the anchors can pull out. A truck this time.",
+  "description": "Soft soil: each anchor holds 39 kN before it pulls out. Heavy bridges push harder on the ground, so keep it light.",
   "gridSpacing": 1,
   "terrain": {
     "banks": [
@@ -54,7 +54,7 @@
       "x": 0,
       "y": 0,
       "type": "soil",
-      "capacity": 50,
+      "capacity": 39,
       "support": "pin"
     },
     {
@@ -62,7 +62,7 @@
       "x": 8,
       "y": 0,
       "type": "soil",
-      "capacity": 50,
+      "capacity": 39,
       "support": "roller"
     }
   ],
@@ -94,10 +94,10 @@
   "vehicles": [
     "truck"
   ],
-  "budget": 5000,
+  "budget": 2700,
   "stars": {
-    "two": 4400,
-    "three": 4000
+    "two": 2300,
+    "three": 1900
   },
   "reference": {
     "schemaVersion": 1,
@@ -167,67 +167,67 @@
         "id": "M5",
         "a": "A1",
         "b": "T1",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M6",
         "a": "T1",
         "b": "J1",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M7",
         "a": "J1",
         "b": "T2",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M8",
         "a": "T2",
         "b": "J2",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M9",
         "a": "J2",
         "b": "T3",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M10",
         "a": "T3",
         "b": "J3",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M11",
         "a": "J3",
         "b": "T4",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M12",
         "a": "T4",
         "b": "A2",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M13",
         "a": "T1",
         "b": "T2",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M14",
         "a": "T2",
         "b": "T3",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M15",
         "a": "T3",
         "b": "T4",
-        "material": "steel"
+        "material": "wood"
       }
     ]
   }
