@@ -1,12 +1,12 @@
 # M8: Hints and the solution guide, Acceptance Criteria
 
-**Status:** Approved 2026-11-21 (decisions recorded). Revised after M5, M6, M7 and M12, then for your decisions 1 to 9, then for decisions 10 to 13. IDs that keep their meaning are unchanged and marked *Revised 2026-11-21*. AC-M8-10 to 23 are new.
+**Status:** Approved 2026-11-21 (decisions recorded). Revised after M5, M6, M7 and M12, then for your decisions 1 to 9, then for decisions 10 to 13. IDs that keep their meaning are unchanged and marked *Revised 2026-11-21*. AC-M8-10 to 23 are new. *Amended 2026-11-22 after M8 play-testing:* decisions 14 to 16, and AC-M8-24 (new); AC-M8-13, 20, 22 and 23 revised.
 
 **Decisions (2026-11-21):**
 1. **Seeing the solution counts as assisted, tracing included** (REQUIREMENTS §1 and §8). Tracing can't be detected, so the rule works per visit (decision 6C).
 2. *Replaced by decision 10.* (It was: an own pass at ★★ or more clears an Assisted badge.)
 3. **A design loaded with Load into editor stays assisted**: its origin is `'solution'`, even on later visits, until it has no members left.
-4. **The guide is drawn under your members.**
+4. ~~The guide is drawn under your members.~~ *Revised 2026-11-22 by decision 14:* the guide is drawn on top of your members, as dashed lines.
 5. **The guide's joints are snap points** while it's shown.
 6. **Hints have four tiers, and hint 4 is the only way to the solution.** Every level has exactly four hints, revealed in order by the one **Hint** button:
    1. **Getting started:** text about the materials and the general approach. Not assisted.
@@ -35,6 +35,14 @@
     - Either way, the validator checks that the part shown is non-empty and isn't the whole reference.
     - An override must list fewer than half of the reference's members. That limit is enforced for overrides only; for the automatic third it's a guideline for authors.
 13. **Backlog:** a "joints only" hint step, before the partial solution, is logged in REQUIREMENTS §16 for after the MVP.
+
+**Amendments (2026-11-22, from M8 play-testing):**
+
+14. **The guide is drawn on top of your members, as dashed lines** (this replaces decision 4). Drawn underneath, hints 3 and 4 were hidden by a bridge you'd already built.
+    - Guide members that one of your members already matches fade, so what's still missing stands out (AC-M8-13).
+    - Taps still go through the guide, and snapping to its joints is unchanged.
+15. **A Clear button** in the Build toolbar removes the whole bridge after a confirmation, as one undoable step (AC-M8-24).
+16. **Retry is removed from the result panel.** It only re-ran the same deterministic test, which Replay does better. The panel's buttons are now Back to build, Next (after a pass), Level select and Replay. M6, M7 and M9 are updated to match.
 
 *Review 2026-11-21, after M7 and AC-M5-28/29 were built:* the browser's Back button from the replay keeps the visit (AC-M8-23); River crossing's hint 2 now says "as long as" rather than "as hard as" First crossing (it has a truck, not a car); Soft ground's hint 2 points at Force Analysis's anchor check (AC-M5-28); and the milestone is renamed from "Hints and Show Solution", since there's no Show Solution button.
 
@@ -68,6 +76,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - `parseDesign` keeps `origin: 'solution'` and rejects any other value with an error that names `origin`.
 - **Editor** (`src/core/editor.ts`):
   - `Editor.loadSolution(design: Design): EditResult` replaces the design with a copy marked `origin: 'solution'`, as **one undoable step**. It goes through the same commit as `loadDesign`.
+  - *New 2026-11-22 (decision 15):* `Editor.clear(): EditResult` removes every member and joint and sells every bought pier, as **one undoable step**. On a design that's already empty, it changes nothing and adds no undo step (`changed: false`).
   - It doesn't use `Editor.restore`. That method clears the undo history (it's for opening a level with its saved design), so it can't give the one undo that AC-M8-06 needs.
 - **Learning** (`src/learning/`, the folder planned in REQUIREMENTS §14.1). Both modules are DOM-free.
   - `hints.ts`:
@@ -95,6 +104,11 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - `src/learning/hints.ts` also exports `assistNote(visitAssisted: boolean, origin: 'player' | 'solution'): string | null`, the `assist-note` text (AC-M8-23).
   - `ResultInfo` gains `assisted: boolean` and `hintsUsed: number`. *Revised 2026-11-21 (decision 10):* it also gains `starStates`, which is how the panel draws its three stars (AC-M8-08).
 - **Rendering:** `src/render/solution-overlay.ts` provides `overlayShapes(game, camera): DrawnOverlay | null`, in screen pixels. `drawDesign` draws it, and the test hook reports it. This follows the pattern of `analysisArrows`.
+  - *Revised 2026-11-22 (decision 14):* it also exports:
+    - `GUIDE_COLOUR = '#c026d3'` (a strong fuchsia, unlike any material, stress or selection colour);
+    - `GUIDE_DASH = [10, 6]` (10 px dashes with 6 px gaps);
+    - `GUIDE_ALPHA = 0.9` and `GUIDE_MATCHED_ALPHA = 0.25`;
+    - `GUIDE_MATCH_TOLERANCE = 0.01` (m).
 - **Stars** (*revised 2026-11-21, decision 10*): `src/scoring/stars.ts` provides `starStates(own: number, withHelp: number): StarState[]`. It's DOM-free.
   - `StarState` is `'solid' | 'assisted' | 'empty'`.
   - It always returns three states, in order: star k is `'solid'` if k ≤ own, `'assisted'` if own < k ≤ withHelp, and `'empty'` otherwise.
@@ -123,6 +137,8 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - `SimResult` doesn't change, because it's a simulation output.
 - **UI test IDs** (`data-testid`):
   - Build toolbar, after Force Analysis: `hint-button`. There's no `solution-button`.
+  - *New 2026-11-22 (decision 15):* `clear-design` in the Build toolbar, after Redo. Its confirmation is `clear-confirm` (a modal dialog over `clear-confirm-backdrop`), holding `clear-confirm-ok` and `clear-confirm-cancel`.
+  - *Retry removed 2026-11-22 (M8 play-testing):* the result panel no longer has `result-retry`.
   - `hint-panel` (under `level-note`) holds:
     - `hint-toggle`, which collapses or expands the whole panel;
     - `assist-note`;
@@ -139,7 +155,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - The M6 `level-tile-assisted` slot stays on every tile (AC-M6-08), always empty and hidden. Semi-solid stars replace the badge it was reserved for.
 - **Test hook:** new methods go in a planned `tests/support/hook-m08.ts` contract, kept apart from `hook.ts` until M8 is built, as M7 did:
   - `getHints(): { available: boolean; revealed: number; texts: string[]; panelOpen: boolean; guide: 'off' | 'partial' | 'full'; confirmOpen: boolean; visitAssisted: boolean; partialMembers: string[]; partialSource: 'first-third' | 'override' | null; solutionCost: number | null }`. `texts` holds the revealed hint 1 and 2 texts.
-  - `getDrawnOverlay(): null | { kind: 'partial' | 'full'; members: { id; material; from: Vec2; to: Vec2; colour: string; alpha: number; width: number }[]; joints: { id; at: Vec2 }[]; piers: string[] }`. Positions are in screen pixels. It is null whenever the guide isn't drawn.
+  - `getDrawnOverlay(): null | { kind: 'partial' | 'full'; members: { id; material; from: Vec2; to: Vec2; colour: string; alpha: number; width: number; dash: number[]; matched: boolean }[]; joints: { id; at: Vec2; matched: boolean }[]; piers: string[] }`. Positions are in screen pixels. It is null whenever the guide isn't drawn. *Revised 2026-11-22 (decision 14):* `dash` and `matched` are new, and `colour` is now `GUIDE_COLOUR`.
   - `getDesign()` gains `origin: 'player' | 'solution'`.
   - Each `getProgress()` entry keeps `stars` (with help, as `Progress.stars`) and gains `ownStars`, `assistedStars` and `hintsUsed`. *Revised 2026-11-21:* the entry's `assisted` field is gone.
   - `getResult()` gains `assisted: boolean`, `hintsUsed: number` and `starStates: StarState[]`.
@@ -240,15 +256,20 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 - **AC-M8-05** `[Browser]` (§8). *Revised 2026-11-21 (the guide is part of hints 3 and 4).* **The guide leaves your design alone.**
   - Showing or hiding either guide doesn't change your design, the cost, the HUD or the undo history: `getDesign()`, `getCost()` and `canUndo`/`canRedo` stay as they were.
   - You can keep building with the guide on. Clicks and taps go through it: with the Select tool, a tap on a member of the guide selects only what's yours underneath, or nothing.
-- **AC-M8-13** `[Browser]` (§8, §14.1). *New; revised 2026-11-21 (partial and full; decision 12).* **How the guide is drawn.**
+- **AC-M8-13** `[Browser]` (§8, §14.1). *New; revised 2026-11-21 (partial and full; decision 12); revised 2026-11-22 (decision 14: dashed, on top, with matched members faded).* **How the guide is drawn.**
   - **Members:** `getDrawnOverlay().kind` is `'partial'` or `'full'`.
     - The partial guide draws exactly the members of `partialIds(level)`, from the first third or the override. The full guide draws every reference member.
     - Each one runs between the screen positions of its two joints or anchors, within 0.5 px.
-    - Each is drawn in its material's colour, at alpha 0.4.
-    - Each is the width used in Build: 8 px for road and 5 px for the other materials.
-  - **Joints:** each joint of the members shown is drawn as a hollow ring (`joints`).
+    - Each is drawn as a dashed line in the guide colour #c026d3, with 10 px dashes and 6 px gaps (`dash` is `[10, 6]`) and square-ended dashes, so the gaps show. It's 4 px wide for road and 3 px for the other materials. (This replaces "in its material's colour, at alpha 0.4".)
+    - An unmatched member is drawn at alpha 0.9. A matched one fades to alpha 0.25.
+  - **Matching:** a guide member is matched (`matched: true`) when your design has a member whose two ends are at the guide member's two end positions, within 0.01 m, in either order. Material doesn't matter. When you add, delete or move members, the matching updates in the same frame.
+  - **Joints:** each joint of the members shown is drawn as a hollow ring in the guide colour, 6 px in radius with a 2.5 px line (`joints`). It's at alpha 0.9, or 0.25 when one of your joints, an anchor or a bought pier is within 0.01 m of it (`matched`).
   - **Piers:** a pier that the members shown attach to, and that you haven't bought, is drawn see-through, filled, at its slot (`piers` lists it). The slot's dashed outline and price still show. Once you've bought the pier, it isn't listed. On River crossing, the full guide lists P1 and the partial guide doesn't (AC-M8-11).
-  - **Order:** the guide is drawn after the terrain, the build area and the pier slots, and before your members, joints, anchors, placement preview and snap highlights. So a member you've traced covers its part of the guide (decision 4).
+  - **Order** (*revised 2026-11-22, decision 14*):
+    - the see-through piers are drawn after the pier slots and before your members, so a filled pier never covers your bridge;
+    - the guide's dashed members and rings are drawn after your members, anchors and joints (with their selection rings), so they're never hidden by a bridge you've already built;
+    - your placement preview, the invalid-drag ring, the placement start, the snap-target highlights (AC-M12-05) and the cursor are drawn after the guide, so building feedback stays on top.
+  - This replaces "before your members… so a member you've traced covers its part of the guide". Fading matched members now does that job.
   - **Camera:** the guide follows pan and zoom. After `setCamera`, its positions match the new view.
   - **When it isn't drawn:** while Force Analysis is open, and in Test mode, on the result panel and in the replay. In all of these, `getDrawnOverlay()` is null. It comes back as it was when you return to Build, or when you close Force Analysis.
 - **AC-M8-14** `[Browser]` (§3, §8). *New (decision 5).* **Tracing snaps to the guide.**
@@ -287,7 +308,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **These don't end a visit:**
     - testing, the result panel and the replay;
     - the browser's Back button from the replay, which only goes back to the result panel (AC-M7-07). *Added 2026-11-21 after M7 was built.*
-    - **Back to build** and **Retry**;
+    - **Back to build**; *Retry removed 2026-11-22 (M8 play-testing).*
     - Force Analysis, undo and redo;
     - collapsing the hint panel, and hiding the guide.
   - Going to level select and straight back into the same level is a new visit, even though the game keeps the design and the undo history (M6).
@@ -377,7 +398,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - the hint panel and the confirmation are hidden;
     - the guide isn't drawn.
   - **Back to build**, by any route (including Esc, a tap outside the panel, and the replay's `replay-build`), restores the hint panel (expanded or collapsed) and the guide (off, partial or full) exactly as they were before the test. This extends AC-M6-13.
-  - **Retry** stays on the same visit, so an assisted visit gives an assisted result again.
+  - Testing again with the Test button stays on the same visit, so an assisted visit gives an assisted result again. *Retry removed 2026-11-22 (M8 play-testing).* (It said "**Retry** stays on the same visit".)
   - **Next** and **Level select** end the visit (AC-M8-23).
   - The result, including `assisted` and the star counts, is saved when the result panel first appears. Opening the replay changes nothing (AC-M7-15).
 
@@ -387,11 +408,37 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - `hint-button` and `hint-toggle`;
     - `hint-guide-partial`, `hint-guide-full` and `solution-load`;
     - both buttons of the confirmation dialog;
+    - `clear-design`, and both buttons of its confirmation (*added 2026-11-22*, AC-M8-24);
     - the result panel's buttons, including M7's Replay, with the M8 lines showing.
   - The hint panel doesn't overlap the toolbar, the HUD, the Force Analysis bar or the free body diagram panel. If it's taller than the space it has, it scrolls.
   - With all four hints revealed and the panel expanded, in portrait, the toolbar, the level note and the hint panel together leave at least half the canvas's height clear.
   - Taps on the canvas go through the guide to the builder (AC-M8-05). Two-finger pan and pinch zoom move the guide with the scene.
-  - Tapping outside the confirmation dialog cancels it.
+  - Tapping outside the confirmation dialog cancels it, and so does tapping outside the Clear confirmation.
+
+## Clearing the bridge (added 2026-11-22, from M8 play-testing)
+- **AC-M8-24** `[Browser]` (§3). *New (decision 15).* **The Clear button.**
+  - **Where it is:** **Clear** (`clear-design`) is in the Build toolbar, after Redo. It's there on levels, in the sandbox and on custom levels.
+  - **When it's disabled:**
+    - when the design is already empty, meaning no members, no joints and no bought piers;
+    - in Test mode, on the result panel and in the replay, like the other Build controls;
+    - while the hint confirmation is open.
+  - **It asks first.** Pressing it cancels any placement in progress and opens `clear-confirm`. Its text is exactly:
+    - title: "Clear the bridge?"
+    - body: "This removes every member and joint, and sells any pier you've bought. Undo brings it back."
+    - buttons: **Clear** (`clear-confirm-ok`) and **Cancel** (`clear-confirm-cancel`).
+  - **Cancel, Esc, or a tap outside the dialog** close it with nothing changed. The design, the cost, the undo history and `localStorage` are all as they were. Esc closes the dialog only; it doesn't also cancel a selection.
+  - **Clear** calls `Editor.clear()`:
+    - every member and joint is removed, and every bought pier is sold, as **one** undo step;
+    - the cost display drops to $0;
+    - the selection is cleared;
+    - the message area says: "Bridge cleared. Undo brings it back."
+  - **Undo once** brings back the design from before, deep-equal: its joints, members, bought piers and origin. **Redo** clears it again.
+  - **How it fits the rest of M8:**
+    - the empty design's origin is your own again (the "no members left" rule in AC-M8-07), so a design loaded with Load into editor stops being assisted;
+    - clearing doesn't end the visit, so a visit where you've seen the guide stays assisted (AC-M8-23);
+    - the guide, if shown, stays shown, and nothing in it is matched any more (AC-M8-13).
+  - **Saving:** the cleared design is saved as the level's last design straight away, as any edit is (AC-M6-15). Reloading and reopening the level shows it empty. On a custom level nothing is saved.
+  - **Touch:** `clear-design` and the two dialog buttons meet the 44 × 44 px rule in both iPad orientations (AC-M8-20).
 
 ## Implementation tests expected
 - **Unit:**
@@ -404,11 +451,13 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - the visit: when it begins and ends, and the assisted decision (`visitAssisted || origin === 'solution'`);
   - `starStates`, and `recordResult` for own and assisted stars and the best design (the AC-M8-15 table);
   - `Progress` hints and star counts, and reading old and malformed data;
-  - `overlayShapes` for the partial and the full guide: positions, colours, alpha and piers.
+  - `overlayShapes` for the partial and the full guide: positions, the guide colour, the dash pattern, alpha, matching (both orders, the 0.01 m tolerance, materials ignored) and piers;
+  - `Editor.clear()`: one undo step, piers sold and restored, origin, and no step when the design is already empty.
 - **Integration:**
   - revealing hints → the confirmation → the guide, then editing and the cost together;
   - Load into editor, then undo and redo, on River crossing, so the pier is bought and sold with it;
-  - the drawing order of the guide against your members, using the recording canvas (`tests/support/fake-canvas.ts`);
+  - the drawing order of the guide against your members (the guide's lines and rings after them, the piers and building feedback as in AC-M8-13), using the recording canvas (`tests/support/fake-canvas.ts`);
+  - Clear → confirm → undo → redo on River crossing with the pier bought, together with the cost and the last saved design;
   - a result feeding `assisted`, `hintsUsed` and the star counts into progress, the result panel and the level list;
   - the visit's help state saved and restored around a test and the replay, and reset when the visit ends;
   - snapping to the guide's joints in the builder.
@@ -418,7 +467,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   3. Reveal hint 4: the full guide replaces the partial one. Load into editor, undo (your traced member is back), then redo.
   4. Test and pass. The result panel shows the Assisted line, semi-solid stars and "Hints used: 4 of 4". Level 1's tile shows semi-solid stars (`data-stars="0"`), and level 2 is unlocked.
   5. Reload, then open level 1. Hints 1 and 2 show their text, hints 3 and 4 are collapsed, the guide is off, and the design is the loaded solution, with its note.
-  6. Delete every member, so the design is your own again. Rebuild the truss by hand, test and pass. The pass isn't assisted, and the stars you earned are solid on the panel and the tile.
+  6. Clear the bridge (*revised 2026-11-22*: with the Clear button and its confirmation, instead of deleting every member), so the design is your own again. Rebuild the truss by hand, test and pass. The pass isn't assisted, and the stars you earned are solid on the panel and the tile.
 
   M9 extends it with "Why this works" in hint 4.
 
@@ -436,10 +485,14 @@ Use the single-file build on your laptop, then the iPad when one is available, a
 - [ ] Coming back to a level, the text hints are still there and hints 3 and 4 are collapsed, so you aren't shown the solution without asking.
 
 **The guide**
-- [ ] The guide is easy to see against the sky and the terrain, wood and road included, without hiding your own members.
-- [ ] As you trace, the members you've built cover the guide, so what's still visible is what's left to build.
+- [ ] *Revised 2026-11-22 (decision 14):* the dashed fuchsia guide is easy to see on top of a bridge you've already built, and against the sky and the terrain, without making your own members hard to read.
+- [ ] As you trace, the guide members you've matched fade, so what's still bright is what's left to build. Is 0.25 faint enough, and is ignoring the material right?
 - [ ] On River crossing, the see-through pier in the full guide makes it obvious that the solution buys the pier.
 - [ ] Snapping to the guide's joints helps when tracing, but doesn't pull your joints there when you want them somewhere else.
+
+**Clear** (*added 2026-11-22*)
+- [ ] Clear asks first, the wording is clear, and one Undo brings the whole bridge back, pier included.
+- [ ] It's disabled when there's nothing to clear and during a test, and it's hard to press by accident.
 
 **Load into editor**
 - [ ] Load into editor feels safe: one Undo gets your design back, and the message says so.

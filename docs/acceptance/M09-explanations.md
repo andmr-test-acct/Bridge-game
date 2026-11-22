@@ -19,7 +19,7 @@
    - It stays open while you play, scrub and step through the replay.
    - It has a close button.
    - See it keeps it open beside Force Analysis.
-   - *Revised 2026-11-22 (decision 14):* any other way back to Build (Back to build, Esc, a tap outside the result panel, Retry) closes it.
+   - *Revised 2026-11-22 (decision 14):* any other way back to Build (Back to build, Esc, a tap outside the result panel) closes it. *Retry removed 2026-11-22 (M8 play-testing).*
    - Esc and the browser's Back button keep their M6, M7 and M8 meanings (AC-M9-13).
 9. **Cards say "front wheels N% across"** (AC-M5-29). The M6 banner keeps "at N% of the span".
 10. **Touch: iPad landscape only** (1024 × 768, DPR 2). The 44 × 44 px rule and "nothing cut off" apply in landscape. Portrait isn't a target for M9 and may need panning. Laptop and desktop stay fully supported.
@@ -224,7 +224,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **It closes** with:
     - **Close** (`card-close`);
     - any other return to Build: **Back to build**, the replay's **Back to build**, Esc on the result panel, or a tap outside the result panel;
-    - starting a new test, including **Retry**;
+    - starting a new test with the Test button; *Retry removed 2026-11-22 (M8 play-testing).*
     - leaving the level, which ends the M8 visit: **Level select**, **Next**, the **Levels** button, or the browser's Back button out of Build or the result panel;
     - reloading the page.
   - **Esc and Back keep their meanings.** The panel isn't a screen, and isn't a step in the browser's history.

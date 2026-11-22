@@ -55,7 +55,7 @@ Bridge Builder is a 2D side-view bridge-building puzzle game that runs in the br
 ## 3. Build mode [MVP]
 - Pick a material, click a joint or grid point, then click a second point to place a member. A member can't be longer than its material's maximum length.
 - Joints snap to a grid, and the grid size can be changed.
-- Undo and redo work with Ctrl+Z and Ctrl+Y. Members and joints can be deleted, and joints can be dragged.
+- Undo and redo work with Ctrl+Z and Ctrl+Y. Members and joints can be deleted, and joints can be dragged. A **Clear** button removes the whole bridge, after a confirmation, as one undoable step (M8).
 - The **mirror tool** places each member together with its reflection across the level's centre line.
 - The HUD shows the running cost against the budget and the number of members.
 - Members can only connect to joints inside the level's allowed build area. Anchor points are fixed by the level.
