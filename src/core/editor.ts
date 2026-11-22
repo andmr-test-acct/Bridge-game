@@ -204,6 +204,16 @@ export class Editor {
     return best ? { member: best.member, at: best.at } : null;
   }
 
+  /** p lies on the span of member `id`, away from its ends. */
+  isOnSpan(id: string, p: Vec2): boolean {
+    const m = this.current.members.find((q) => q.id === id);
+    if (!m) return false;
+    const pos = this.positions();
+    const a = pos.get(m.a)!;
+    const b = pos.get(m.b)!;
+    return distanceToSegment(p, a, b) < 1e-9 && !same(p, a) && !same(p, b);
+  }
+
   deleteMember(id: string): EditResult {
     if (!this.current.members.some((m) => m.id === id)) return fail(`Unknown member ${id}`);
     const next = structuredClone(this.current);
@@ -241,6 +251,18 @@ export class Editor {
     }
     const next = structuredClone(this.current);
     next.members.find((q) => q.id === id)!.material = material;
+    return this.commit(next);
+  }
+
+  /**
+   * Replace the design with a copy of `solution` marked origin 'solution', as one undoable step (M8, AC-M8-06).
+   * Loading a design that already equals the solution changes nothing and adds no undo step.
+   */
+  loadSolution(solution: Design): EditResult {
+    const next = structuredClone(solution);
+    next.origin = 'solution';
+    if (!next.members.length) delete next.origin;
+    if (sameDesign(this.current, next)) return UNCHANGED;
     return this.commit(next);
   }
 
@@ -410,6 +432,8 @@ export class Editor {
   }
 
   private commit(next: Design): EditResult {
+    // A design with no members left is the player's own again (AC-M8-07).
+    if (!next.members.length) delete next.origin;
     this.undoStack.push(this.current);
     this.redoStack = [];
     this.current = next;
@@ -420,6 +444,12 @@ export class Editor {
   private emit(): void {
     for (const fn of this.listeners) fn();
   }
+}
+
+/** Same joints, members, piers (in any order) and origin. */
+function sameDesign(a: Design, b: Design): boolean {
+  const norm = (d: Design) => JSON.stringify({ j: d.joints, m: d.members, p: [...(d.piers ?? [])].sort(), o: d.origin ?? null });
+  return norm(a) === norm(b);
 }
 
 function removeOrphans(design: Design): Design {

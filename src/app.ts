@@ -11,6 +11,7 @@ import { BuilderInput } from './ui/builder-input';
 import { CameraInput } from './ui/input';
 import { mountAnalysisPanel, type AnalysisPanel } from './ui/analysis-panel';
 import { mountToolbar, type Toolbar } from './ui/toolbar';
+import { mountHintPanel, type HintPanel } from './ui/hint-panel';
 import { mountScreens, type Screens } from './ui/screens';
 import { mountReplayBar, type ReplayBar } from './ui/replay-bar';
 import { LEVELS } from './levels';
@@ -97,6 +98,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const builderInput = new BuilderInput(canvas, window, game, camera, () => (dirty = true));
   const toolbar: Toolbar | null = opts.ui ? mountToolbar(opts.ui, game, camera) : null;
   const panel: AnalysisPanel | null = opts.ui ? mountAnalysisPanel(opts.ui, game, camera) : null;
+  // Mounted after the analysis bar, so the hint panel sits below it and never pushes it down over the scene.
+  const hintPanel: HintPanel | null = opts.ui ? mountHintPanel(opts.ui, game) : null;
   // Browser history: each screen is a history entry, so Back goes back a screen (AC-M6-06). The replay is an entry
   // of its own over the result panel, so Back from the replay goes back to the panel (AC-M7-07).
   let restoring = false;
@@ -142,6 +145,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     // Keep the DOM panels in step at once (they are cheap); the canvas redraws on the next frame.
     if (kind === 'change') {
       toolbar?.update();
+      hintPanel?.update();
       panel?.update();
       replayBar?.update();
       if (!replayOpen && game.replay && opts.gameLoop) history.pushState({ ...historyState(), replay: true }, '');
@@ -163,6 +167,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     drawScene(ctx, camera, game.scene, dpr);
     drawDesign(ctx, camera, game);
     toolbar?.update();
+    hintPanel?.update();
     panel?.update();
     screens?.update();
     replayBar?.update();
@@ -208,6 +213,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       builderInput.dispose();
       offGame();
       toolbar?.dispose();
+      hintPanel?.dispose();
       panel?.dispose();
       screens?.dispose();
       replayBar?.dispose();

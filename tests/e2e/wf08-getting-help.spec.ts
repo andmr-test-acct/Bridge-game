@@ -1,0 +1,107 @@
+// WF-08 Getting help (docs/TESTING.md §5), in its M8 form: reveal hints 1 and 2 (text); reveal hint 3, cancel and then
+// accept the confirmation, and trace part of the solution from the see-through guide; reveal hint 4, load the full
+// solution into the editor (one undo, then redo) and pass: the stars show semi-solid and the next level unlocks. Leave
+// the level and come back (here, by reloading), clear the loaded design, then pass with a design built by hand: the
+// stars turn solid. M9 extends this with "Why this works" in hint 4.
+import { expect, test } from '@playwright/test';
+import { byTestId, clickAt, design, jointAt, placeMember, toScreen, useTestBuild } from '../support/game';
+import { ASSIST_NOTE_ORIGIN, assistedLine, expectedStars, hintItem, starter } from '../support/help';
+import { designM8, drawnOverlay, hints, progressM8, resultM8 } from '../support/hook-m08';
+import { openApp, startLevel } from '../support/loop';
+import { clickDesign } from '../support/ui-only';
+
+const build = useTestBuild();
+
+test('WF-08: getting help', async ({ page }) => {
+  test.setTimeout(180_000);
+  const l1 = starter(1);
+  await openApp(page, build.url());
+  await startLevel(page, 1);
+
+  // 1. Hints 1 and 2 are text: nothing asks, and nothing says the visit is assisted.
+  await byTestId(page, 'hint-button').click();
+  await byTestId(page, 'hint-button').click();
+  await expect(byTestId(page, 'hint-confirm')).toBeHidden();
+  await expect(byTestId(page, 'assist-note')).toBeHidden();
+  expect(await hints(page)).toMatchObject({ revealed: 2, texts: l1.hints!.text, visitAssisted: false });
+
+  // 2. Hint 3 asks first: Cancel reveals nothing; accepting shows the first third as a see-through guide.
+  await byTestId(page, 'hint-button').click();
+  await expect(byTestId(page, 'hint-confirm')).toBeVisible();
+  await byTestId(page, 'hint-confirm-cancel').click();
+  expect(await hints(page)).toMatchObject({ revealed: 2, guide: 'off', visitAssisted: false });
+  await byTestId(page, 'hint-button').click();
+  await byTestId(page, 'hint-confirm-ok').click();
+  expect(await hints(page)).toMatchObject({ revealed: 3, guide: 'partial', visitAssisted: true, partialMembers: ['M1', 'M5', 'M6', 'M7', 'M13'] });
+  await page.evaluate(() => window.__bridgeTest!.setCamera({ center: { x: 4, y: 0 }, zoom: 50 }));
+  await expect.poll(async () => (await drawnOverlay(page))?.kind).toBe('partial');
+  // Trace a member onto the guide's joint T1 (1, 1.5): the new joint lands exactly there.
+  await byTestId(page, 'tool-build').click();
+  await byTestId(page, 'material-wood').click();
+  await placeMember(page, { x: 0, y: 0 }, { x: 1.1, y: 1.45 });
+  expect(jointAt(await design(page), { x: 1, y: 1.5 }, 0)).toBeDefined();
+
+  // 3. Hint 4: the full guide replaces the partial one. Load it, undo (your member is back), redo.
+  await byTestId(page, 'hint-button').click();
+  expect(await hints(page)).toMatchObject({ revealed: 4, guide: 'full' });
+  await expect(hintItem(page, 4)).toContainText('The solution costs');
+  const mine = await design(page);
+  await byTestId(page, 'solution-load').click();
+  expect((await designM8(page)).origin).toBe('solution');
+  expect((await design(page)).members).toHaveLength(l1.reference.members.length);
+  await byTestId(page, 'undo').click();
+  expect(await design(page)).toEqual(mine);
+  await byTestId(page, 'redo').click();
+  expect((await designM8(page)).origin).toBe('solution');
+
+  // 4. Test and pass: assisted, semi-solid stars, "Hints used: 4 of 4"; the tile shows them too, and level 2 unlocks.
+  await byTestId(page, 'test-start').click();
+  await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
+  const first = (await resultM8(page))!;
+  expect(first).toMatchObject({ passed: true, assisted: true, hintsUsed: 4 });
+  expect(first.starStates).toEqual(expectedStars(0, first.stars));
+  await expect(byTestId(page, 'result-assisted')).toHaveText(assistedLine('visit', true));
+  await expect(byTestId(page, 'result-hints')).toHaveText('Hints used: 4 of 4');
+  await byTestId(page, 'result-levels').click();
+  const tile = byTestId(page, 'level-tile').first();
+  await expect(tile).toHaveAttribute('data-stars', '0');
+  await expect(tile).toHaveAttribute('data-assisted-stars', String(first.stars));
+  expect((await progressM8(page))[1].unlocked).toBe(true);
+
+  // 5. Reload and come back: text hints shown, hints 3 and 4 collapsed, guide off, the loaded design kept, with its note.
+  await page.reload();
+  await expect(byTestId(page, 'main-menu')).toBeVisible();
+  await startLevel(page, 1);
+  expect(await hints(page)).toMatchObject({ revealed: 4, texts: l1.hints!.text, guide: 'off', visitAssisted: false });
+  await expect(hintItem(page, 3)).toHaveAttribute('data-expanded', 'false');
+  await expect(hintItem(page, 4)).toHaveAttribute('data-expanded', 'false');
+  expect((await designM8(page)).origin).toBe('solution');
+  await expect(byTestId(page, 'assist-note')).toHaveText(ASSIST_NOTE_ORIGIN);
+
+  // 6. Delete every member: the design is your own again. Rebuild the truss by hand and pass without help.
+  await byTestId(page, 'tool-select').click();
+  const anchors = await page.evaluate(() => window.__bridgeTest!.getLevel().anchors);
+  const pos = new Map([...anchors, ...l1.reference.joints].map((p) => [p.id, { x: p.x, y: p.y }]));
+  for (const m of l1.reference.members) {
+    const a = pos.get(m.a)!;
+    const b = pos.get(m.b)!;
+    await clickAt(page, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+    await page.keyboard.press('Delete');
+  }
+  expect((await design(page)).members).toEqual([]);
+  expect((await designM8(page)).origin).toBe('player');
+  await expect(byTestId(page, 'assist-note')).toBeHidden();
+  await byTestId(page, 'tool-build').click();
+  const cache = new Map<string, { x: number; y: number }>();
+  for (const p of pos.values()) cache.set(`${p.x},${p.y}`, await toScreen(page, p));
+  await clickDesign(page, l1.reference, anchors, (p) => cache.get(`${p.x},${p.y}`)!);
+  expect((await design(page)).members).toHaveLength(l1.reference.members.length);
+  await byTestId(page, 'test-start').click();
+  await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
+  const own = (await resultM8(page))!;
+  expect(own).toMatchObject({ passed: true, assisted: false });
+  expect(own.starStates).toEqual(expectedStars(own.stars, own.stars));
+  await expect(byTestId(page, 'result-assisted')).toBeHidden();
+  await byTestId(page, 'result-levels').click();
+  await expect(tile).toHaveAttribute('data-stars', String(own.stars));
+});

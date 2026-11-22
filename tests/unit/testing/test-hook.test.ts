@@ -6,6 +6,8 @@ import { Game } from '../../../src/game';
 import { Camera } from '../../../src/render/camera';
 import { createTestHook } from '../../../src/testing/test-hook';
 import type { BridgeTestHook } from '../../support/hook';
+import type { HelpHook } from '../../support/hook-m08';
+import { LEVELS } from '../../../src/levels';
 import { REPO_ROOT } from '../../support/repo';
 
 const FIXTURE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/levels/m3-builder.json'), 'utf8'));
@@ -18,6 +20,9 @@ function setup() {
   // Compile-time check: the app's hook satisfies the contract the browser tests rely on.
   const contract: BridgeTestHook = hook;
   void contract;
+  // M8's part of the contract (tests/support/hook-m08.ts), kept in its own file as M7's is.
+  const help: Pick<HelpHook, 'getHints' | 'getDrawnOverlay'> = hook;
+  void help;
   return { camera, game, hook, requestRender };
 }
 
@@ -72,6 +77,7 @@ describe('createTestHook: builder (M3)', () => {
     expect(hook.getDesign()).toEqual({
       joints: [{ id: 'J1', x: 2, y: -2 }],
       members: [{ id: 'M1', a: 'A1', b: 'J1', material: 'road', length: 2 }],
+      origin: 'player',
     });
     expect(hook.getCost()).toBe(200);
     expect(hook.getEditor()).toMatchObject({ tool: 'build', material: 'wood', mirror: false, gridSize: 1, placing: null, canUndo: true });
@@ -93,5 +99,56 @@ describe('createTestHook: analysis (M4)', () => {
     expect(hook.getDesign().members).toHaveLength(5);
     expect(hook.getAnalysis().open).toBe(false);
     expect(hook.getDrawnArrows()).toEqual([]);
+  });
+});
+
+describe('createTestHook: hints and the guide (M8)', () => {
+  const reveal = (game: Game) => {
+    game.revealHint();
+    if (game.confirm) game.answerConfirm(true);
+  };
+
+  it('reports no hints in the sandbox and a fresh profile', () => {
+    const { hook } = setup();
+    expect(hook.getHints()).toMatchObject({ available: false, revealed: 0, texts: [], panelOpen: false, guide: 'off', confirmOpen: false, visitAssisted: false, partialSource: null });
+    expect(hook.getDrawnOverlay()).toBeNull();
+    expect(hook.getDesign().origin).toBe('player');
+  });
+
+  it('reports the revealed hints, the guide, the confirmation and the visit', () => {
+    const { hook, game } = setup();
+    hook.loadLevel(LEVELS[0]);
+    game.revealHint();
+    game.revealHint();
+    expect(hook.getHints()).toMatchObject({ revealed: 2, texts: LEVELS[0].hints!.text, panelOpen: true, guide: 'off' });
+    game.revealHint();
+    expect(hook.getHints()).toMatchObject({ confirmOpen: true, revealed: 2, visitAssisted: false });
+    game.answerConfirm(true);
+    expect(hook.getHints()).toMatchObject({ revealed: 3, guide: 'partial', visitAssisted: true, partialSource: 'first-third', partialMembers: ['M1', 'M5', 'M6', 'M7', 'M13'] });
+    expect(hook.getHints().solutionCost).toBeGreaterThan(0);
+    expect(hook.getDrawnOverlay()!.kind).toBe('partial');
+    game.toggleHints();
+    expect(hook.getHints().panelOpen).toBe(false);
+  });
+
+  it('reports a level’s override as the source of hint 3', () => {
+    const { hook } = setup();
+    hook.loadLevel({ ...LEVELS[0], hints: { text: ['a', 'b'], partial: ['M1'] } });
+    expect(hook.getHints()).toMatchObject({ partialSource: 'override', partialMembers: ['M1'] });
+  });
+
+  it('reports the result with its assisted flag, hint count and star states, and progress with own and assisted stars', () => {
+    const { hook, game } = setup();
+    hook.loadLevel(LEVELS[0]);
+    expect(hook.getResult()).toBeNull();
+    for (let i = 0; i < 3; i++) reveal(game);
+    hook.loadDesign(JSON.stringify(LEVELS[0].reference));
+    game.startTest();
+    for (let i = 0; i < 6000 && !game.test!.ended; i++) game.test!.advance(0.25);
+    game.finishTest();
+    const r = hook.getResult()!;
+    expect(r).toMatchObject({ passed: true, assisted: true, hintsUsed: 3 });
+    expect(r.starStates).toEqual(Array.from({ length: 3 }, (_, k) => (k < r.stars ? 'assisted' : 'empty')));
+    expect(hook.getProgress()[0]).toMatchObject({ ownStars: 0, assistedStars: 0, hintsUsed: 0 });
   });
 });

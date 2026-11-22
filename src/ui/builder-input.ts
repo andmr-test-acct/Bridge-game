@@ -76,7 +76,7 @@ export class BuilderInput {
     } else if (e.button !== 0 || this.spaceHeld) {
       return;
     }
-    if (this.game.test || this.game.screen !== 'build') return; // Test mode or a menu: no editing
+    if (this.game.test || this.game.screen !== 'build' || this.game.confirm) return; // Test mode, a menu or a confirmation: no editing
     this.leftDown = true;
     this.target.setPointerCapture?.(e.pointerId ?? 0);
     this.game.builder.pointerDown(this.at(e));
@@ -139,7 +139,7 @@ export class BuilderInput {
       return;
     }
     if (!down) return;
-    if (this.game.screen !== 'build') return;
+    if (this.game.screen !== 'build' || this.game.confirm) return;
     if (this.game.test) {
       this.onTestKey(e);
       return;

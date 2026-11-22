@@ -4,7 +4,7 @@
 import type { EditResult, Editor, SpanSplit } from '../core/editor';
 import type { Vec2 } from '../core/geometry';
 import type { MaterialId } from '../core/materials';
-import { snapPoint, snapToGrid } from '../core/snap';
+import { snapPoint, snapToGrid, type SnapTarget } from '../core/snap';
 
 export type Tool = 'build' | 'select';
 export const GRID_SIZES = [1, 0.5, 0.25] as const;
@@ -85,6 +85,8 @@ export class Builder {
   snapTarget: SnapTargetInfo | null = null;
   /** The kind of pointer used last (touch shows tooltips for the tapped member). */
   pointerType: PointerType = 'mouse';
+  /** World points of the joints the solution guide shows: snap points while it's drawn (M8, AC-M8-14). */
+  guidePoints: () => Vec2[] = () => [];
 
   private pressed: { jointId: string; start: Vec2 } | null = null;
   /** A press in the Build tool: whether it started the placement, and whether it has moved (drag to place). */
@@ -329,16 +331,45 @@ export class Builder {
     this.selection = member ? { kind: 'member', id: member } : null;
   }
 
-  /** Snap to a joint or anchor, else a member's span (AC-M12-04), else the grid. */
+  /**
+   * Snap to your own joint or anchor, else a member's span (AC-M12-04), else a joint of the solution guide (AC-M8-14),
+   * else the grid. A guide joint makes a new joint exactly there, unless it lies on a member's span, which is split there.
+   */
   private snap(world: Vec2, pxToWorld: number, type: PointerType = 'mouse'): Snapped {
     const radius = snapRadii(type).joint * pxToWorld;
-    const r = snapPoint(world, this.gridSize, this.editor.snapTargets(), radius);
-    if (r.target && Math.hypot(r.target.x - world.x, r.target.y - world.y) <= radius) {
-      return { point: r.point, target: { kind: 'joint', id: r.target.id } };
+    const targets = this.editor.snapTargets();
+    let best: SnapTarget | null = null;
+    let bestDist = radius;
+    for (const t of targets) {
+      const d = Math.hypot(t.x - world.x, t.y - world.y);
+      if (d <= bestDist) {
+        best = t;
+        bestDist = d;
+      }
     }
+    if (best) return { point: { x: best.x, y: best.y }, target: { kind: 'joint', id: best.id } };
+    const guide = this.nearestGuidePoint(world, radius);
     const span = this.editor.spanNear(world, radius, this.gridSize);
-    if (span) return { point: span.at, target: { kind: 'member', id: span.member }, split: span };
+    if (span) {
+      const on = guide && this.editor.isOnSpan(span.member, guide) ? guide : span.at;
+      return { point: on, target: { kind: 'member', id: span.member }, split: { member: span.member, at: on } };
+    }
+    if (guide) return { point: guide, target: null };
+    const r = snapPoint(world, this.gridSize, targets, radius);
     return { point: r.point, target: r.target ? { kind: 'joint', id: r.target.id } : null };
+  }
+
+  private nearestGuidePoint(world: Vec2, radius: number): Vec2 | null {
+    let best: Vec2 | null = null;
+    let bestDist = radius;
+    for (const g of this.guidePoints()) {
+      const d = Math.hypot(g.x - world.x, g.y - world.y);
+      if (d <= bestDist) {
+        best = g;
+        bestDist = d;
+      }
+    }
+    return best ? { ...best } : null;
   }
 
   private updatePreview(to: Vec2): void {
@@ -351,6 +382,12 @@ export class Builder {
     this.placing = null;
     this.preview = null;
     this.fromSplit = undefined;
+  }
+
+  /** Show a message to the player (the message area). */
+  say(text: string): void {
+    this.flash(text);
+    this.emit();
   }
 
   private report(r: EditResult): void {

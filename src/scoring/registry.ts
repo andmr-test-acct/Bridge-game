@@ -11,6 +11,10 @@ export interface ObjectiveContext {
   result: SimResult;
   /** The design's total cost, including bought piers ($). */
   cost: number;
+  /** How many hints were revealed on the level when the run was scored (M8; default 0). */
+  hintsUsed?: number;
+  /** The pass was assisted: the visit saw the solution, or the design came from it (M8; default false). */
+  assisted?: boolean;
 }
 
 export interface ObjectiveOutcome {

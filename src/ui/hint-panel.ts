@@ -1,0 +1,146 @@
+// The hint panel under the level note, and the confirmation before the guide first shows (M8; AC-M8-01, 04, 06).
+// DOM. Test IDs are part of the M8 contract (docs/acceptance/M08-hints-solution.md).
+import { pierCost } from '../core/level';
+import type { Game } from '../game';
+import { HINT_TITLES, assistNote, confirmBody, confirmTitle, partialLine } from '../learning/hints';
+import { guideParts, referenceOf, solutionCost } from '../learning/solution';
+import { topLeftColumn } from './layout';
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text) e.textContent = text;
+  return e;
+}
+
+function button(testId: string, label: string, onClick: () => void, cls = ''): HTMLButtonElement {
+  const b = el('button', { type: 'button', 'data-testid': testId, ...(cls ? { class: cls } : {}) }, label);
+  b.addEventListener('mousedown', (e) => e.preventDefault());
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+
+export interface HintPanel {
+  update(): void;
+  dispose(): void;
+}
+
+export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
+  const panel = el('div', { class: 'hint-panel', 'data-testid': 'hint-panel', role: 'region', 'aria-label': 'Hints' });
+  const toggle = button('hint-toggle', 'Hide hints', () => game.toggleHints());
+  const note = el('div', { class: 'assist-note', 'data-testid': 'assist-note' });
+  const list = el('div', { class: 'hint-list' });
+  panel.append(toggle, note, list);
+  topLeftColumn(root).append(panel);
+
+  // The confirmation: a modal dialog over a backdrop; a tap outside it, or Esc, cancels.
+  const backdrop = el('div', { class: 'hint-backdrop', 'data-testid': 'hint-confirm-backdrop' });
+  const dialog = el('div', { class: 'hint-confirm', 'data-testid': 'hint-confirm', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'hint-confirm-title' });
+  const title = el('h2', { id: 'hint-confirm-title' });
+  const body = el('p');
+  const ok = button('hint-confirm-ok', 'Show it', () => game.answerConfirm(true), 'primary');
+  const cancel = button('hint-confirm-cancel', 'Cancel', () => game.answerConfirm(false));
+  const actions = el('div', { class: 'hint-confirm-actions' });
+  actions.append(ok, cancel);
+  dialog.append(title, body, actions);
+  backdrop.append(dialog);
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) game.answerConfirm(false);
+  });
+  root.append(backdrop);
+
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || !game.confirm) return;
+    game.answerConfirm(false);
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  window.addEventListener('keydown', onKey, true);
+
+  const guideButton = (kind: 'partial' | 'full') => {
+    const on = game.guide === kind;
+    const b = button(`hint-guide-${kind}`, on ? 'Hide guide' : 'Show guide', () => game.toggleGuide(kind));
+    b.setAttribute('aria-pressed', String(on));
+    return b;
+  };
+
+  const item = (index: number, expanded: boolean): HTMLElement => {
+    const it = el('div', { class: 'hint-item', 'data-testid': 'hint-item', 'data-index': String(index), 'data-expanded': String(expanded) });
+    it.append(el('div', { class: 'hint-head' }, `Hint ${index}: ${HINT_TITLES[index - 1]}`));
+    return it;
+  };
+
+  /** The costs line of hint 4: the reference's cost, naming the pier(s) it buys. */
+  const costText = (): string => {
+    const total = solutionCost(game.level) ?? 0;
+    const piers = referenceOf(game.level)?.piers ?? [];
+    if (!piers.length) return `The solution costs ${money(total)}.`;
+    return `The solution costs ${money(total)}, including the ${piers.length === 1 ? 'pier' : `${piers.length} piers`} (${money(pierCost(game.level, piers))}).`;
+  };
+
+  let renderedKey = '';
+  const update = () => {
+    const shown = game.hintPanelShown;
+    const confirm = game.confirm;
+    panel.hidden = !shown;
+    backdrop.hidden = !confirm || game.screen !== 'build' || !!game.test;
+    if (confirm) {
+      title.textContent = confirmTitle(confirm);
+      body.textContent = confirmBody(confirm);
+      if (!backdrop.hidden && !dialog.contains(document.activeElement)) ok.focus({ preventScroll: true });
+    }
+    if (!shown) return;
+
+    const revealed = game.hintsRevealed();
+    const collapsed = game.hintsCollapsed;
+    toggle.textContent = collapsed ? `Show hints (${revealed})` : 'Hide hints';
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    const text = assistNote(game.visitAssisted, game.editor.design.origin === 'solution' ? 'solution' : 'player');
+    note.textContent = text ?? '';
+    note.hidden = collapsed || !text;
+    list.hidden = collapsed;
+
+    const key = JSON.stringify([game.level.id, revealed, game.guide, game.expanded]);
+    if (key === renderedKey) return;
+    renderedKey = key;
+    const hints = game.level.hints!;
+    const items: HTMLElement[] = [];
+    for (let n = 1; n <= revealed; n++) {
+      if (n <= 2) {
+        const it = item(n, true);
+        it.append(el('p', {}, hints.text[n - 1]));
+        items.push(it);
+      } else if (n === 3) {
+        const expanded = game.expanded.partial;
+        const it = item(3, expanded);
+        if (expanded) it.append(el('p', {}, partialLine(guideParts(game.level, 'partial')?.members.length ?? 0, referenceOf(game.level)?.members.length ?? 0)));
+        it.append(guideButton('partial'));
+        items.push(it);
+      } else {
+        const it = item(4, game.expanded.full);
+        const actions = el('div', { class: 'hint-actions' });
+        actions.append(guideButton('full'));
+        if (game.guide === 'full') {
+          it.append(el('p', { 'data-testid': 'solution-cost' }, costText()));
+          actions.append(button('solution-load', 'Load into editor', () => game.loadSolution()));
+        }
+        it.append(actions);
+        items.push(it);
+      }
+    }
+    list.replaceChildren(...items);
+  };
+  update();
+  const off = game.subscribe(() => update());
+  return {
+    update,
+    dispose() {
+      off();
+      window.removeEventListener('keydown', onKey, true);
+      panel.remove();
+      backdrop.remove();
+    },
+  };
+}

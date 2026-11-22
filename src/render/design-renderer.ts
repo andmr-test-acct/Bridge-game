@@ -8,6 +8,7 @@ import type { Game } from '../game';
 import { simMemberStyle } from '../ui/test-session';
 import { analysisArrows } from './analysis-arrows';
 import { analysisLabels } from './analysis-labels';
+import { drawOverlay, overlayShapes } from './solution-overlay';
 import type { Camera } from './camera';
 import { STRESS_COLOURS } from './stress-colours';
 
@@ -67,6 +68,9 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
 
   ctx.lineCap = 'round';
   drawPiersAndGoal(ctx, camera, game);
+  // The solution guide goes under the player's members, joints and anchors (M8, decision 4).
+  const guide = overlayShapes(game, camera);
+  if (guide) drawOverlay(ctx, camera, game, guide);
 
   if (game.test) {
     drawSimulation(ctx, camera, game);
