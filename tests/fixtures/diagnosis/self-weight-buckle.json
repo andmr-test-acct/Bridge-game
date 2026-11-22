@@ -1,0 +1,220 @@
+{
+  "description": "The sandbox with the car: a wood Warren truss only 0.3 m deep. Its top chord member M20 buckles under the bridge’s own weight, before the car reaches the bridge (AC-M9-11, self-weight).",
+  "level": {
+    "base": "sandbox",
+    "overrides": {
+      "vehicles": [
+        "car"
+      ]
+    }
+  },
+  "design": {
+    "schemaVersion": 1,
+    "joints": [
+      {
+        "id": "J1",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "id": "J2",
+        "x": 4,
+        "y": 0
+      },
+      {
+        "id": "J3",
+        "x": 6,
+        "y": 0
+      },
+      {
+        "id": "J4",
+        "x": 8,
+        "y": 0
+      },
+      {
+        "id": "J5",
+        "x": 10,
+        "y": 0
+      },
+      {
+        "id": "T1",
+        "x": 1,
+        "y": 0.3
+      },
+      {
+        "id": "T2",
+        "x": 3,
+        "y": 0.3
+      },
+      {
+        "id": "T3",
+        "x": 5,
+        "y": 0.3
+      },
+      {
+        "id": "T4",
+        "x": 7,
+        "y": 0.3
+      },
+      {
+        "id": "T5",
+        "x": 9,
+        "y": 0.3
+      },
+      {
+        "id": "T6",
+        "x": 11,
+        "y": 0.3
+      }
+    ],
+    "members": [
+      {
+        "id": "M1",
+        "a": "A1",
+        "b": "J1",
+        "material": "road"
+      },
+      {
+        "id": "M2",
+        "a": "J1",
+        "b": "J2",
+        "material": "road"
+      },
+      {
+        "id": "M3",
+        "a": "J2",
+        "b": "J3",
+        "material": "road"
+      },
+      {
+        "id": "M4",
+        "a": "J3",
+        "b": "J4",
+        "material": "road"
+      },
+      {
+        "id": "M5",
+        "a": "J4",
+        "b": "J5",
+        "material": "road"
+      },
+      {
+        "id": "M6",
+        "a": "J5",
+        "b": "A2",
+        "material": "road"
+      },
+      {
+        "id": "M7",
+        "a": "A1",
+        "b": "T1",
+        "material": "wood"
+      },
+      {
+        "id": "M8",
+        "a": "T1",
+        "b": "J1",
+        "material": "wood"
+      },
+      {
+        "id": "M9",
+        "a": "J1",
+        "b": "T2",
+        "material": "wood"
+      },
+      {
+        "id": "M10",
+        "a": "T2",
+        "b": "J2",
+        "material": "wood"
+      },
+      {
+        "id": "M11",
+        "a": "J2",
+        "b": "T3",
+        "material": "wood"
+      },
+      {
+        "id": "M12",
+        "a": "T3",
+        "b": "J3",
+        "material": "wood"
+      },
+      {
+        "id": "M13",
+        "a": "J3",
+        "b": "T4",
+        "material": "wood"
+      },
+      {
+        "id": "M14",
+        "a": "T4",
+        "b": "J4",
+        "material": "wood"
+      },
+      {
+        "id": "M15",
+        "a": "J4",
+        "b": "T5",
+        "material": "wood"
+      },
+      {
+        "id": "M16",
+        "a": "T5",
+        "b": "J5",
+        "material": "wood"
+      },
+      {
+        "id": "M17",
+        "a": "J5",
+        "b": "T6",
+        "material": "wood"
+      },
+      {
+        "id": "M18",
+        "a": "T6",
+        "b": "A2",
+        "material": "wood"
+      },
+      {
+        "id": "M19",
+        "a": "T1",
+        "b": "T2",
+        "material": "wood"
+      },
+      {
+        "id": "M20",
+        "a": "T2",
+        "b": "T3",
+        "material": "wood"
+      },
+      {
+        "id": "M21",
+        "a": "T3",
+        "b": "T4",
+        "material": "wood"
+      },
+      {
+        "id": "M22",
+        "a": "T4",
+        "b": "T5",
+        "material": "wood"
+      },
+      {
+        "id": "M23",
+        "a": "T5",
+        "b": "T6",
+        "material": "wood"
+      }
+    ]
+  },
+  "expect": {
+    "rule": "buckling",
+    "reason": "vehicle_fell",
+    "failure": {
+      "memberId": "M20",
+      "mode": "buckling",
+      "loadCase": "self-weight"
+    }
+  }
+}
