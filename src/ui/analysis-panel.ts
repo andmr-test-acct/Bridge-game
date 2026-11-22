@@ -60,7 +60,8 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   const sliderWrap = el('label', { class: 'slider' }, 'Vehicle ');
   const slider = el('input', { type: 'range', min: '0', max: '1', step: '0.01', 'data-testid': 'vehicle-position', 'aria-label': 'Vehicle position' });
   slider.addEventListener('input', () => view().setPosition(Number(slider.value)));
-  sliderWrap.append(slider);
+  const sliderLabel = el('span', { 'data-testid': 'vehicle-position-label', class: 'slider-label' });
+  sliderWrap.append(slider, sliderLabel);
   const legend = el('span', { class: 'legend' });
   legend.innerHTML = '<i class="t"></i>Tension <i class="c"></i>Compression <i class="s"></i>Slack';
   const scale = el('span', { 'data-testid': 'analysis-scale', class: 'scale' });
@@ -94,6 +95,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     if (select.value !== info.loadCase) select.value = info.loadCase;
     sliderWrap.hidden = info.loadCase !== 'vehicle';
     if (Number(slider.value) !== info.vehiclePosition) slider.value = String(info.vehiclePosition);
+    sliderLabel.textContent = info.positionText;
     message.textContent = info.message ?? '';
     message.hidden = !info.message;
     explainer.textContent = info.open ? v.explainer() : '';

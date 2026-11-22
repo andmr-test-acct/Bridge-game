@@ -1,6 +1,6 @@
 # M5: Dynamic Simulation, Acceptance Criteria
 
-**Status:** **Done**, signed off on 2026-11-21. All 27 criteria pass, including AC-M5-20 to AC-M5-27, which were added after play-testing.
+**Status:** **Done**, signed off on 2026-11-21. All 27 criteria pass, including AC-M5-20 to AC-M5-27, which were added after play-testing. AC-M5-28 and 29 were added and approved on 2026-11-21, from M7 play-testing.
 **Goal:** Test mode. The bridge is simulated deterministically, with members that break, cables that go slack, anchors that can pull out, vehicles, live stress colours and a complete `SimResult` (§5, §13).
 
 **Conventions used by the tests:** these details aren't fixed by the criteria themselves. The full interfaces are in the headers of the test files in `tests/acceptance/m05/`.
@@ -57,7 +57,7 @@
 - **AC-M5-15** `[Browser]` (§5). Pressing **Test** starts the simulation. Members show live stress colours: green below 60% utilisation, yellow from 60% to 90%, and red above 90%. These thresholds can be changed in config. The colour shown for each member matches its utilisation on the current frame.
 - **AC-M5-16** `[Browser]` (§5). **Pause** stops simulated time. **Slow-mo** runs simulated time at 0.25× real time, within 5% over 4 s of real time. **Play** resumes normal speed.
 - **AC-M5-17** `[Browser]` (§5). **Reset** returns to Build mode with exactly the same design as before the test (deep equality) and the same camera position.
-- **AC-M5-18** `[Logic]` (§2.2). For a design with 200 members, each 1/60 s frame (including its substeps) takes under 8 ms to compute in Node. This is the median on CI.
+- **AC-M5-18** `[Logic]` (§2.2). For a design with 200 members, each 1/60 s frame (including its substeps) takes under 8 ms to compute in Node. This is the median on CI. *Test note 2026-11-21 (M7):* the test bridge is now `standingWarren()`, a 200-member Warren truss that stands under its own weight and a car. `warren(50)` collapsed at the start, so it timed a wreck.
 
 ## Choosing the vehicle in the sandbox (added 2026-11-20, from play-testing)
 The sandbox lets you choose which vehicle to test with. In real levels (M6 onwards) the level decides. A level turns the picker on with `"vehicleChoice": true`; only the sandbox does so for now. The picker's test ID is `vehicle-picker`, and its options are `car`, `truck`, `heavy-truck` and `truck-convoy` (two trucks).
@@ -99,6 +99,7 @@ The sandbox lets you choose which vehicle to test with. In real levels (M6 onwar
 - **AC-M5-22** `[Browser]` (§5). **A run stops at its result.**
   - When the run reaches its result (win or loss), the clock stops: `getSim().time` stays at the time of the result, and the Test bar shows that time and the result.
   - The scene plays on for 3 more simulated seconds, so you can see what happens to the bridge and the vehicle. Then the run stops completely: nothing moves (`getSim().ended` is true), and only **Reset** still works.
+  - *Since M6 (AC-M6-13):* when the run stops, the result panel appears over it, and leaving the panel is how you get back to Build. The Test bar's other buttons stay disabled underneath.
 - **AC-M5-23** `[Logic]` (§5, §7.2). **A vehicle keeps its shape and either hangs off the edge or falls.**
   - **Keeps its shape:** at every frame, the distance between a vehicle's front and rear wheels stays within 5% of its wheelbase. It never stretches.
   - **Leaves the road** when a wheel has no road under it, or when the road under it tilts more than 0.3 (rise over run, about 17°) between its front and rear wheels. That tilt only happens when the deck is collapsing. It then stops driving, and its wheels no longer load the bridge.
@@ -131,3 +132,17 @@ These refine the M4 Force Analysis view, prompted by trying to understand why th
 - **AC-M5-27** `[Browser]` (§4). **Force Analysis opens on Worst case.**
   - The first time Force Analysis is opened, its load case is **Worst case**, since "will it hold?" is usually the question. After that it keeps whatever load case was last chosen, as before.
   - This changes M4's starting load case (Self-weight). M4 tests that relied on it will choose Self-weight explicitly.
+
+## The worst case includes soil anchors (added 2026-11-21, from M7 play-testing; approved 2026-11-21)
+Found on level 2: a steel-heavy bridge pulled out soil anchor A1 in the test, but Force Analysis's worst case pointed elsewhere, because it only looked at members.
+- **AC-M5-28** `[Logic]` + `[Browser]` (§4, §7). **The worst case includes the soil anchors.**
+  - The worst-case sweep also tracks each soil anchor's utilisation (its whole reaction ÷ its pull-out capacity, as in AC-M4-10) at every position. Rock anchors have no capacity and aren't counted.
+  - The **critical position** is where the highest utilisation of any member *or* soil anchor occurs. The vehicle is drawn there, and the reactions and free body diagram show that load state (as AC-M4-16 already says).
+  - The explainer names what's critical and how loaded it is, for example: "The truck is drawn where the highest load occurs (front wheels 50% across): soil anchor A1 at 103% of its pull-out capacity." For a member: "member M5 at 87% of its capacity".
+  - A soil anchor over 100% at the critical position is drawn in the danger colour, like an overloaded member, and the analysis panel's anchor row shows its percentage.
+  - **Check (level 2, Soft ground):** its reference design with every wood member changed to steel, under the truck. The worst case is soil anchor A1 at over 100%, at a position within 0.2 m of where A1 is most loaded in a sweep of single positions. The test of the same design fails with A1 pulling out, and the front wheels are within 10% of the span of the worst case's front-wheel position.
+  - A design whose members and anchors are all under capacity is unchanged: the critical position is still the most-loaded member's.
+- **AC-M5-29** `[Browser]` (§4). **"% across" means the same thing everywhere.**
+  - Force Analysis, the failure banner (AC-M6-14) and the result describe the vehicle's position the same way: where its **front wheels** are, as a percentage of the gap (0% at the start of the road over the gap, 100% at its end).
+  - The front wheels can be past 100% while the rear wheels are still on the bridge. Then the explainer says so: "front wheels past the far bank, rear wheels 80% across".
+  - The Vehicle-at-position slider keeps its range (0 = the vehicle just coming on, 1 = just leaving), and its label shows the front wheels' position in the same words.

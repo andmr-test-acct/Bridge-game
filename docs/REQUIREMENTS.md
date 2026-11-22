@@ -34,21 +34,21 @@ Bridge Builder is a 2D side-view bridge-building puzzle game that runs in the br
 | Materials | Road deck, wood, steel and cable. Steel unlocks at level 3 and cable at level 6 |
 | Vehicles | They get heavier over time: a car, then a truck, then a heavy truck or a convoy |
 | Builder | Grid snap, undo/redo, a mirror tool, live stress colouring, slow motion and failure replay, plus a **Force Analysis** button in build mode that shows free body diagrams |
-| Help | A tiered **Hint** button and a **Show Solution** button **[MVP]** |
+| Help | A **Hint** button with four tiers. The last two show the solution, so there's no separate Show Solution button **[MVP]** |
 | Learning | Physics-based **failure explanations** and a **"Why this works"** explanation for each solution **[MVP]** |
 | Level validity | Each level is proven solvable by a reference solution that passes the simulation. Budgets and star thresholds are set from the cheapest solution an automatic optimiser can verify |
 | Future | Environmental loads such as wind, plus the growth and replay features in §11 |
 
 ### Assumptions (can be changed)
 - Progress and saved designs are stored in browser `localStorage`. There are no accounts.
-- Using **Show Solution** still counts the level as passed, but marks it **"assisted"** with a badge. To clear the badge, the player has to pass it again with their own build.
+- Seeing the solution (hint 3 or 4) still counts the level as passed, but the pass is **"assisted"**. Every pass for the rest of that visit to the level counts as assisted, and so does any pass with a design loaded from the solution. The stars shown are the player's best **without help**. Stars earned only with help are shown **semi-solid**, and each becomes solid once the player earns it with their own build (M8).
 - The game runs on a laptop in a modern desktop browser, such as Chrome, Edge or Firefox. See §14.3 for the three ways to run it.
 
 ---
 
 ## 2. Game flow [MVP]
 - The screens go in this order: Main menu, then Level select, then **Build mode**, then **Test mode**, then the Result screen.
-- Level select shows a grid of levels with the stars earned, the assisted badge and which levels are locked.
+- Level select shows a grid of levels with the stars earned (stars earned only with help are semi-solid) and which levels are locked.
 - A level unlocks once the one before it has been passed with at least ★.
 - Each level saves the player's **last design** and their **best-scoring design**.
 
@@ -155,14 +155,15 @@ A vehicle is a body on two or more wheels that drives at a constant speed. Each 
 
 Each level is a JSON file. It holds the terrain, anchors, build area, budget, allowed materials, vehicles, objectives, hints, reference solution(s) and the "Why this works" text. The fields `schemaVersion`, `pack`, `difficulty` and `tags` are part of it from the start.
 
-## 8. Hints and Show Solution [MVP]
-- **Hint button:** each level has 2–3 hints of increasing strength, stored in its JSON. They go from a general concept, to an approach, to a near-spoiler. For example:
-  1. *"Triangles don't change shape under load; squares do."*
-  2. *"Try a truss above the deck, with diagonals running down towards the supports."*
-  3. *"A Warren truss with steel top chords stays well under budget here."*
+## 8. Hints and the solution guide [MVP]
+- **Hint button:** each level has exactly four hints of increasing strength, stored in its JSON. Each press shows the next one:
+  1. **Getting started:** text about the materials and the general approach.
+  2. **The core idea:** text about the key structural idea, not the layout. For example, *"Triangles keep their shape under load; squares fold flat."*
+  3. **Part of the solution:** the first third of the span of the reference solution, as a **see-through guide** that the player can trace over. A level may choose a different part instead.
+  4. **The full solution:** the whole reference solution as a see-through guide, plus **Load into editor**, which replaces the player's current design and can be undone.
 
-  Each press shows the next hint. The number of hints used is recorded, so objectives can use it later.
-- **Show Solution:** loads the level's reference solution as a **see-through overlay** that the player can trace over. Alternatively, **Load into editor** replaces the player's current design, and this can be undone. Either way the level is marked *assisted*.
+  The number of hints used is recorded, so objectives can use it later. Hint 4 is the only way to see the full solution.
+- **Assisted:** hints 1 and 2 don't count. Before hint 3 shows the guide, a confirmation explains that every pass for the rest of that visit to the level counts as *assisted*, even if the player builds the bridge themselves. A design loaded with Load into editor stays assisted until it has no members left. An assisted pass unlocks the next level, but its stars are shown semi-solid until the player earns them without help. The details are in [acceptance/M08-hints-solution.md](acceptance/M08-hints-solution.md).
 - These are the same reference solutions the validation pipeline proves (§12). So every level's "show me" answer is guaranteed to actually work.
 
 ## 9. Physics explanations [MVP]
@@ -290,7 +291,7 @@ The optimiser is an offline tool, run with `npm run optimize-level <id>`.
   - `UnderBudget`, which is required;
   - `CostTier`, which awards ★ for crossing, ★★ and ★★★ at the calibrated thresholds from §12.
 - **Planned objectives:** `MaxStressRatio`, `MaxPartCount`, `MaterialRestriction`, `PeakDeflection` and `NoHints`.
-- **`SimResult` records** each member's peak utilisation, the maximum deflection, which members broke, how long the crossing took, the number of hints used, the assisted flag and failure details. Future objectives can then use this data without engine changes.
+- **`SimResult` records** each member's peak utilisation, the maximum deflection, which members broke, how long the crossing took and failure details. The number of hints used and whether the design was loaded from the solution come from the game layer and are passed to objectives alongside it (M8). Future objectives can then use this data without engine changes.
 
 ---
 
@@ -314,7 +315,7 @@ src/
   render/      canvas renderer, camera/zoom, stress colours, FBD arrows, ghost overlay
   ui/          DOM overlay: menus, toolbar, HUD, analysis panel, result screen
   editor/      build tools, grid snap, mirror, command-pattern undo/redo
-  replay/      frame recorder + scrubber
+  replay/      run log + re-run player + scrubber
   storage/     localStorage progress + designs (versioned)
   levels/      packs/<pack>/levelNN.json
 tools/         Node CLIs: optimize-level, validate-levels
@@ -360,14 +361,14 @@ Development is test-driven. Each milestone has **acceptance criteria**, written 
 - **Static and dynamic agree:** at rest under the bridge's own weight, member forces in the simulation are within about 10% of the static solver.
 - **Breakage:** a member just over its limit breaks, a cable under compression carries no force, and a soil anchor over its limit releases.
 - **Determinism:** the same design and seed give identical results on two runs.
-- **Objectives:** fixed `SimResult` inputs produce the expected stars, including the assisted flag and the hints-used count.
+- **Objectives:** fixed `SimResult` inputs produce the expected stars. Objectives also receive the hints-used count and the design's origin (assisted or not).
 - **Diagnosis rules:** each rule has a deliberately bad design that should trigger it, and the test checks that this design gets the matching explanation.
 - **Level validation** runs with `npm run validate-levels` and in CI. It runs every check from §12 Step 4.
 - **Validator self-tests:** levels that are known to be impossible are rejected, such as a span longer than members can reach, or a budget below the cost of the deck. The optimiser must match or beat the hand-built cost on levels 1–2.
 - **Builds:** CI checks that `npm run build` and `npm run build:single` both succeed. A headless-browser smoke test opens the single file from `file://` and checks that the game starts with no console errors.
 - **Manual play-test:** play levels 1–10 and check that:
   - Force Analysis arrows balance at each joint;
-  - Hint, then Show Solution, show the overlay, "Why this works" and the assisted badge;
+  - hints 1 to 4 show the two texts, the partial and full guides, "Why this works" and semi-solid stars after an assisted pass;
   - a deliberate failure is replayed correctly, the banner names the right member, and Explain shows a sensible card with a working "See it" link.
 
 ---
@@ -386,8 +387,8 @@ Milestone numbers are IDs. This list is in build order, and M12 is built straigh
 5. **Dynamic simulation.** Constraints, gravity, breakage, cables, anchors, stress colours, vehicles, and the `LoadModifier` hook.
 - **M12 (built after M5): Touch and tablet controls.** Drag to place with live snapping, finger-sized snap areas, connecting to a member's span, two-finger pan and pinch zoom, trackpad and keyboard camera controls, a Cancel button, an iPad layout, and Test mode and Force Analysis by touch. See [acceptance/M12-touch.md](acceptance/M12-touch.md).
 6. **Game loop.** Level loader and validator, win and lose detection, objectives and stars, the result screen and failure banner, and saving progress.
-7. **Replay.** The frame recorder, slow motion, and a scrubber that marks the first failure.
-8. **Hints and Show Solution.** Tiered hints, the overlay, loading into the editor, and assisted tracking.
+7. **Replay.** Re-running the test for replay (no stored frames), slow motion, and a scrubber that marks the first failure.
+8. **Hints and the solution guide.** Four hint tiers, the see-through guide, loading into the editor, and assisted (semi-solid) stars.
 9. **Physics explanations.** The diagnosis rules, explanation cards with "See it" links, "Why this works", and the compare view.
 10. **Level validation pipeline.** The feasibility checks, the robustness runner, the optimiser CLI, calibration, and the CI checks.
 11. **Levels 1–10 and balancing.** For each level: author it, write its hints and explanation, run the optimiser to set the budget and stars, play-test it, and adjust.
@@ -401,4 +402,7 @@ Milestone numbers are IDs. This list is in build order, and M12 is built straigh
 | Labels toggle (key L) | 2026-11-20 | Optional extra: show every member and joint ID. Review at the end of the MVP |
 | Overlapping kN labels | 2026-11-20 | Force labels can overlap a little at a busy joint in the free body diagram. Accepted for now |
 | Richer piers (post-MVP) | 2026-11-21 | M6 uses one pier slot per river level, bought by tapping its outline. Later options to consider: **several possible pier slots**, of which the player picks at most one (adds a placement decision); and **piers as a building material**, drawn anywhere on the riverbed (most freedom; needs new physics and level-design rules) |
-| Manual iPad checks for M12 | 2026-11-21 | M12 was marked done without a tablet. Run its five manual checks on a real iPad (Safari) and the laptop trackpad when possible, and log anything found |
+| Replay: scrubbing during a live run (post-MVP) | 2026-11-21 | Drag the timeline back while a test is still running, like rewinding live TV. M7 only replays a run after it has finished |
+| Replay: watch the last test from Build (post-MVP) | 2026-11-21 | A "watch the last test again" button after you've gone back to building. In M7 the replay is offered only on the result panel |
+| Hints: a "joints only" step (post-MVP) | 2026-11-21 | Show the solution's joint positions as dots, without members, as a puzzle-like hint before the partial solution (hint 3 in M8) |
+| Manual iPad checks for M12, M6 and M7 | 2026-11-21 | M12 and M6 were marked done without a tablet. Run M12's five manual checks and M6's touch check on a real iPad (Safari) and the laptop trackpad when possible, and log anything found |

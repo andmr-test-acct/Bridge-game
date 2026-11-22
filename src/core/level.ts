@@ -16,8 +16,25 @@ export interface Anchor extends Vec2 {
   capacity?: number;
 }
 
+/** A place in a river where a pier can be bought (AC-M6-04). Its top (x, y) becomes an anchor. */
+export interface PierSlot {
+  id: string;
+  x: number;
+  y: number;
+  /** The riverbed: the pier is drawn from here up to y. */
+  bottomY: number;
+  cost: number;
+}
+
+/** An extra objective a level adds, by type (see src/scoring/objectives.ts). */
+export interface ObjectiveSpec {
+  type: string;
+  [param: string]: unknown;
+}
+
 export interface LevelSpec {
-  schemaVersion: 1;
+  /** 1 for older levels; 2 adds road, goal, stars, pier slots, objectives and a reference design (M6). */
+  schemaVersion: 1 | 2;
   id: string;
   name: string;
   gridSpacing: number;
@@ -28,6 +45,8 @@ export interface LevelSpec {
   mirrorAxisX?: number;
   materials: MaterialId[];
   budget: number;
+  /** A sentence or two shown in Build (the level note). */
+  description?: string;
   /** Test vehicles, in order of crossing; defaults to the car. */
   vehicles?: VehicleId[];
   /** The player may choose the vehicle (the sandbox); otherwise the level's vehicles always cross (AC-M5-21). */
@@ -36,6 +55,30 @@ export interface LevelSpec {
   stallSeconds?: number;
   /** Test mode: seconds before the run times out (default 60). */
   timeLimit?: number;
+  /** Where the approach roads meet the gap (M6, AC-M6-19). */
+  road?: { start: Vec2; end: Vec2 };
+  /** The goal flag: a vehicle has crossed when its rearmost wheel passes x. */
+  goal?: { x: number };
+  /** Cost thresholds for ★★ and ★★★ (AC-M6-10). */
+  stars?: { two: number; three: number };
+  pierSlots?: PierSlot[];
+  objectives?: ObjectiveSpec[];
+  /** A design that passes the level (design JSON as an object). */
+  reference?: unknown;
+}
+
+/** A level after loadLevel: road, goal and stars are always present. */
+export type LoadedLevel = LevelSpec & { road: { start: Vec2; end: Vec2 }; goal: { x: number }; stars: { two: number; three: number } };
+
+/** The level's anchors plus every pier the design has bought (each a rock pin at the slot's top). */
+export function anchorsWithPiers(level: LevelSpec, piers: readonly string[] | undefined): Anchor[] {
+  const bought = (level.pierSlots ?? []).filter((p) => piers?.includes(p.id));
+  return [...level.anchors, ...bought.map((p) => ({ id: p.id, x: p.x, y: p.y, type: 'rock' as const, support: 'pin' as const }))];
+}
+
+/** Cost of the piers a design has bought. */
+export function pierCost(level: LevelSpec, piers: readonly string[] | undefined): number {
+  return (level.pierSlots ?? []).filter((p) => piers?.includes(p.id)).reduce((s, p) => s + p.cost, 0);
 }
 
 export class LevelError extends Error {}
@@ -60,7 +103,7 @@ export function parseLevelSpec(input: unknown): LevelSpec {
     throw new LevelError(`Invalid level: ${msg}`);
   };
   if (!l || typeof l !== 'object') fail('not an object');
-  if (l!.schemaVersion !== 1) fail(`unsupported schemaVersion ${String(l!.schemaVersion)}`);
+  if (l!.schemaVersion !== 1 && l!.schemaVersion !== 2) fail(`unsupported schemaVersion ${String(l!.schemaVersion)}`);
   if (typeof l!.id !== 'string') fail('id must be a string');
   if (!finite(l!.gridSpacing) || l!.gridSpacing <= 0) fail('gridSpacing must be > 0');
   const banks = l!.terrain?.banks;

@@ -1,7 +1,23 @@
 # M6: Game Loop, Acceptance Criteria
 
-**Status:** Approved on 2026-11-21 (revised after M5 and M12). Decisions: three starter levels ship in M6; the sandbox stays on the main menu; the result is a panel over the frozen scene, and closing it returns to Build automatically; the pier slot is bought by tapping its outline (option 1 of 5 considered; options 4 and 5 are in the post-MVP backlog).
+**Status:** **Done**, signed off on 2026-11-21. All 23 criteria pass, including AC-M6-23 (explaining the pier), which was added from the manual testing. Approved on 2026-11-21 (revised after M5 and M12). Decisions: three starter levels ship in M6; the sandbox stays on the main menu; the result is a panel over the frozen scene, and closing it returns to Build automatically; the pier slot is bought by tapping its outline (option 1 of 5 considered; options 4 and 5 are in the post-MVP backlog).
 **Goal:** a playable loop. It covers loading levels, the menus, terrain features, objectives and stars, the result screen, the failure banner and saving progress (§2, §7, §13).
+
+**Conventions used by the tests** (full interfaces in the headers of `tests/acceptance/m06/`):
+- **Levels:**
+  - The format is level JSON version 2. It adds `road { start, end }` (where the approach roads meet the gap; each on the terrain), `goal { x }`, `stars { two, three }` (cost thresholds), and the optional `pierSlots`, `objectives` and `reference` (a design that passes the level).
+  - `src/core/level-schema.ts` provides `migrateLevel`, `validateLevel` (errors as `"<path>: <message>"`) and `loadLevel`.
+  - Bundled levels live in `src/levels/l01.json` onwards, exported as `LEVELS` and `BUNDLED_LEVEL_JSON` from `src/levels/index.ts`.
+- **Piers:** designs gain `piers` (the IDs of bought slots). `Editor.buyPier(id)` and `Editor.sellPier(id)` buy and sell them, and a bought pier is an anchor with the slot's ID.
+- **Scoring:** `src/scoring/objectives.ts` provides `registerObjective` and `evaluateLevel`, built in to VehicleCrossed, UnderBudget and CostTier.
+- **Progress:** `src/storage/progress.ts` provides `Progress`, `isBetter`, `PROGRESS_KEY` and `PROGRESS_VERSION`.
+- **UI test IDs:**
+  - main menu: `main-menu`, `menu-play`, `menu-sandbox`;
+  - level select: `level-select`, `level-tile` (`data-level-id`, `data-stars`, `data-locked`) holding `level-tile-assisted`, and `level-select-back`;
+  - Build: `levels-button`;
+  - result panel: `result-panel`, `result-title`, `result-stars`, `result-cost`, `result-thresholds`, `failure-banner`, `result-back`, `result-retry`, `result-next`, `result-levels`;
+  - `storage-notice`.
+- **Test hook:** adds `getScreen()`, `getProgress()`, `getResult()` and `getBestDesign(id)`. `getLevel()` gains `id` and `pierSlots`. `loadLevel(json)` opens a level straight in Build, outside progress.
 
 ## Levels and terrain
 - **AC-M6-01** `[Logic]` (§7.3, §11).
@@ -38,6 +54,7 @@
   - Any of these returns to Build automatically, with everything as it was before the test: the design, the camera, the tool, and Force Analysis open or closed with its load case. There is no separate Reset step. The Test bar's Reset button still ends a test early.
   - The starting speed and vehicle choice are preferences, so they stay as they were.
   - In the sandbox, the panel shows the outcome and failure banner without stars.
+  - *Note added 2026-11-21 for M7:* M7 adds a **Replay** button to the panel after every result. It's the one button that doesn't return to Build: it opens the replay, and leaving the replay brings the panel back (AC-M7-06, AC-M7-07).
 - **AC-M6-14** `[Browser]` (§5). **The failure banner.**
   - When a member breaks, the banner text follows this exact pattern: "{Material} member {id} failed in {mode} at {utilisation}% of capacity when the {vehicle} was at {position}% of the span." For example: "Wood member M12 failed in buckling at 134% of capacity when the truck was at 62% of the span." The values match `SimResult.failure`, rounded to whole numbers.
   - Anchor pull-outs and mechanisms use their own wording.
@@ -48,6 +65,16 @@
 - **AC-M6-20** `[Logic]` (§7.3, §12). **Three starter levels ship with M6:** rock with a car, soft soil with a truck, and a river with a pier slot and a truck. Each has a hand-set budget and ★★ and ★★★ thresholds, hints left for M8, and a reference design that passes it under budget (checked by a test). The optimiser in M10 recalibrates them, and the full set of ten comes in M11.
 - **AC-M6-21** `[Browser]` (§11). **The sandbox stays on the main menu.** It has every material and the vehicle picker. It awards no stars, doesn't affect progress, and its last design is saved like a level's.
 - **AC-M6-22** `[Browser]` (M12). **The new screens follow the touch rules.** The main menu, level select and result panel work by touch in both iPad orientations, with controls of at least 44 × 44 px and nothing cut off.
+
+## Explaining the pier (added 2026-11-21, from your manual testing)
+- **AC-M6-23** `[Browser]` (§7.1). **The level explains how the pier works.**
+  - In Build, a level note (`level-note`) under the toolbar shows the level's description.
+  - On a level with a pier slot, the note also says:
+    - how to buy the pier: tap or click its dashed outline, and the price is shown;
+    - how to sell it: tap it again;
+    - that members attach to the pier only once it's bought, so joints you built at that spot before buying stay separate from it.
+  - If you buy the pier while one of your joints already sits on its top, the message area says that joint isn't attached to the pier, and that you should rebuild those members onto the pier. The game doesn't connect them for you.
+  - The note is hidden on the menus and while a test runs.
 
 ## Saving progress
 - **AC-M6-15** `[Browser]` (§2). The following are saved to `localStorage`, and reloading the page restores them all:
@@ -82,31 +109,31 @@
 Use the single-file build on your laptop (opened straight from disk), and look out for the following.
 
 **The loop**
-- [ ] Main menu → Level select → Build → Test → result panel → Back to build / Retry / Next / Level select all feel smooth, with no dead ends and no screen you can't get out of.
-- [ ] The browser's Back button goes back one screen. Esc on a menu or the result panel goes back, but in Build it only cancels a placement or clears a selection: it never throws you out of a level by surprise.
+- [x] Main menu → Level select → Build → Test → result panel → Back to build / Retry / Next / Level select all feel smooth, with no dead ends and no screen you can't get out of.
+- [x] The browser's Back button goes back one screen. Esc on a menu or the result panel goes back, but in Build it only cancels a placement or clears a selection: it never throws you out of a level by surprise.
 
 **The result panel and the automatic return to Build**
-- [ ] The panel appears about 3 seconds after the result. Does that feel right, or too slow or too quick? Can you still see the bridge or the wreck behind it, and does the panel hide the important part of the scene?
-- [ ] After **Back to build** (or Esc, or tapping outside the panel), everything is exactly as it was before you pressed Test:
+- [x] The panel appears about 3 seconds after the result. Does that feel right, or too slow or too quick? Can you still see the bridge or the wreck behind it, and does the panel hide the important part of the scene?
+- [x] After **Back to build** (or Esc, or tapping outside the panel), everything is exactly as it was before you pressed Test:
   - the same design, with no broken members and no vehicle left on the screen;
   - the camera where you had it;
   - the same tool selected;
   - Force Analysis open or closed as before, on the same load case.
-- [ ] **Retry** goes back and runs the test again straight away, with no extra clicks.
-- [ ] Your speed (Normal or Slow-mo) and vehicle choices stay as you set them, so you don't have to set them again for each test.
-- [ ] The Test bar's Reset still stops a test early when you don't want to wait for the result.
+- [x] **Retry** goes back and runs the test again straight away, with no extra clicks.
+- [x] Your speed (Normal or Slow-mo) and vehicle choices stay as you set them, so you don't have to set them again for each test.
+- [x] The Test bar's Reset still stops a test early when you don't want to wait for the result.
 
 **Words and numbers**
-- [ ] The stars, and the cost compared with the ★★ and ★★★ thresholds, make it obvious what you'd need to do for more stars.
-- [ ] The failure banner names a member you can actually find on the bridge, and its percentage and "when the truck was at N% of the span" match what you saw happen.
-- [ ] "Fell into the gap", "left hanging off the edge", "stalled" and "ran out of time" each read clearly.
-- [ ] Over budget: you can still test, and the result clearly says it isn't passed and by how much.
+- [x] The stars, and the cost compared with the ★★ and ★★★ thresholds, make it obvious what you'd need to do for more stars.
+- [x] The failure banner names a member you can actually find on the bridge, and its percentage and "when the truck was at N% of the span" match what you saw happen.
+- [x] "Fell into the gap", "left hanging off the edge", "stalled" and "ran out of time" each read clearly.
+- [x] Over budget: you can still test, and the result clearly says it isn't passed and by how much.
 
 **Levels, the pier and progress**
-- [ ] Each of the three starter levels can be solved, isn't trivial, and has a budget and star thresholds that feel fair. They're set by hand for now; M10 recalibrates them.
-- [ ] The pier slot is easy to spot, its price is clear, buying and selling it by tapping is obvious, the cost display follows, and Undo reverses it.
-- [ ] Close the file and open it again: your stars, unlocked levels, and the last and best design for each level are still there.
-- [ ] The sandbox is still on the main menu, gives no stars, and doesn't change your progress.
+- [x] Each of the three starter levels can be solved, isn't trivial, and has a budget and star thresholds that feel fair. They're set by hand for now; M10 recalibrates them.
+- [x] The pier slot is easy to spot, its price is clear, buying and selling it by tapping is obvious, the cost display follows, and Undo reverses it. Buying it wasn't obvious at first, so AC-M6-23 added a level note and a message about joints built at the pier's spot before buying.
+- [x] Close the file and open it again: your stars, unlocked levels, and the last and best design for each level are still there.
+- [x] The sandbox is still on the main menu, gives no stars, and doesn't change your progress.
 
 **On the iPad (when one is available, with M12's checks)**
 - [ ] The menus, level select and result panel work by touch in both orientations.

@@ -51,6 +51,8 @@ describe('createTestHook: builder (M3)', () => {
     const { hook } = setup();
     hook.loadLevel(FIXTURE);
     expect(hook.getLevel()).toEqual({
+      id: 'm3-builder',
+      pierSlots: [],
       anchors: [
         { id: 'A1', x: 0, y: -2, support: 'pin' },
         { id: 'A2', x: 8, y: -2, support: 'pin' },

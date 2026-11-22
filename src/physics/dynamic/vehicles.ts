@@ -68,6 +68,8 @@ export interface Road {
   /** Where the approach roads meet the bridge: level road for x ≤ start.x and x ≥ end.x. */
   start: Vec2;
   end: Vec2;
+  /** x of the goal flag: a vehicle has finished when its rearmost wheel passes it. */
+  goalX: number;
   /** Surfaces at x (approach road or intact road members). */
   surfaces(x: number): Surface[];
 }
@@ -205,7 +207,7 @@ export class DrivenVehicle {
       this.wheelY[i] = s!.y;
       if (s!.segment >= 0) loads.push({ segment: s!.segment, t: s!.t, weight: weight * axles[i].share });
     });
-    if (this.rear >= road.end.x + FINISH_PAST) this.state = 'finished';
+    if (this.rear >= road.goalX) this.state = 'finished';
     return loads;
   }
 

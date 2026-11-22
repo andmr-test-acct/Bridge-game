@@ -129,6 +129,7 @@ test('AC-M12-18: Force Analysis by touch: finger-sized slider that drags; tappin
   await byTestId(page, 'analysis-toggle').tap();
   await page.locator('[data-testid="load-case"]').selectOption('vehicle');
   const slider = byTestId(page, 'vehicle-position');
+  await expect(slider).toBeVisible();
   const box = (await slider.boundingBox())!;
   expect(box.height, 'slider thumb is finger-sized').toBeGreaterThanOrEqual(44);
   const fingers = await Fingers.on(page);

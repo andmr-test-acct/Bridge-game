@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 2,
+  "id": "m6-valid",
+  "name": "M6 valid level (river with a pier slot)",
+  "gridSpacing": 1,
+  "terrain": {
+    "banks": [
+      {
+        "polygon": [
+          {
+            "x": -6,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": -6
+          },
+          {
+            "x": -6,
+            "y": -6
+          }
+        ]
+      },
+      {
+        "polygon": [
+          {
+            "x": 12,
+            "y": 0
+          },
+          {
+            "x": 18,
+            "y": 0
+          },
+          {
+            "x": 18,
+            "y": -6
+          },
+          {
+            "x": 12,
+            "y": -6
+          }
+        ]
+      }
+    ]
+  },
+  "anchors": [
+    {
+      "id": "A1",
+      "x": 0,
+      "y": 0,
+      "type": "rock",
+      "support": "pin"
+    },
+    {
+      "id": "A2",
+      "x": 12,
+      "y": 0,
+      "type": "rock",
+      "support": "roller"
+    }
+  ],
+  "buildArea": {
+    "minX": -1,
+    "minY": -4,
+    "maxX": 13,
+    "maxY": 4
+  },
+  "mirrorAxisX": 6,
+  "materials": [
+    "road",
+    "wood",
+    "steel",
+    "cable"
+  ],
+  "vehicles": [
+    "car"
+  ],
+  "budget": 6000,
+  "road": {
+    "start": {
+      "x": 0,
+      "y": 0
+    },
+    "end": {
+      "x": 12,
+      "y": 0
+    }
+  },
+  "goal": {
+    "x": 13
+  },
+  "stars": {
+    "two": 4000,
+    "three": 3000
+  },
+  "pierSlots": [
+    {
+      "id": "P1",
+      "x": 6,
+      "y": -2,
+      "bottomY": -6,
+      "cost": 1500
+    }
+  ]
+}

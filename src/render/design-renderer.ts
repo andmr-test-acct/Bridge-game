@@ -9,6 +9,7 @@ import { simMemberStyle } from '../ui/test-session';
 import { analysisArrows } from './analysis-arrows';
 import { analysisLabels } from './analysis-labels';
 import type { Camera } from './camera';
+import { STRESS_COLOURS } from './stress-colours';
 
 export const DESIGN_COLOURS = {
   buildArea: '#7f9cc4',
@@ -20,6 +21,9 @@ export const DESIGN_COLOURS = {
   invalid: '#d32f2f',
   hover: '#3b82f6',
   snapTarget: '#10b981',
+  pier: '#9ca3af',
+  pierOutline: '#6b7280',
+  goal: '#e53935',
   reaction: '#2e7d32',
   load: '#37474f',
   memberArrow: '#6a1b9a',
@@ -62,6 +66,7 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
   ctx.restore();
 
   ctx.lineCap = 'round';
+  drawPiersAndGoal(ctx, camera, game);
 
   if (game.test) {
     drawSimulation(ctx, camera, game);
@@ -112,8 +117,9 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
   }
 
   // Anchors: a pin is a triangle; a roller is a triangle on two wheels over a ground line.
-  for (const { id, symbol } of anchorSymbols(level.anchors)) {
-    const p = s(level.anchors.find((a) => a.id === id)!);
+  const anchors = game.editor.anchors();
+  for (const { id, symbol } of anchorSymbols(anchors)) {
+    const p = s(anchors.find((a) => a.id === id)!);
     ctx.beginPath();
     ctx.moveTo(p.x, p.y - 2);
     ctx.lineTo(p.x - 9, p.y + 12);
@@ -169,8 +175,13 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
 
   const fbd = analysis.selectedJoint() ? analysis.freeBody(analysis.selectedJoint()!) : null;
   for (const arrow of analysisArrows(game, camera)) {
-    const colour =
-      arrow.kind === 'reaction' ? DESIGN_COLOURS.reaction : arrow.kind === 'load' ? DESIGN_COLOURS.load : DESIGN_COLOURS.memberArrow;
+    const colour = arrow.overloaded
+      ? STRESS_COLOURS.danger
+      : arrow.kind === 'reaction'
+        ? DESIGN_COLOURS.reaction
+        : arrow.kind === 'load'
+          ? DESIGN_COLOURS.load
+          : DESIGN_COLOURS.memberArrow;
     if (arrow.highlighted) {
       ctx.save();
       ctx.globalAlpha = 0.9;
@@ -191,26 +202,43 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
   for (const l of analysisLabels(game, camera)) idLabel(ctx, l.id, l.at, l.kind === 'joint');
 }
 
-/** Test mode: the simulated bridge in live stress colours, broken members, anchors and vehicles. */
+/** Width added round a member for the replay's first-failure halo (px). */
+const HALO_PX = 8;
+
+/**
+ * Test mode: the simulated bridge in live stress colours, broken members, anchors and vehicles. In the replay
+ * (M7), the frame shown, with the first failure haloed and the vehicles' outlines at the moment of failure.
+ */
 function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Game): void {
-  const sim = game.test!.sim;
+  const replay = game.replay;
+  const sim = replay?.player.sim ?? game.test!.sim;
+  const highlight = replay?.highlight ?? null;
   const design = game.editor.design;
   const s = (p: Vec2) => camera.worldToScreen(p);
+  ctx.save();
+  ctx.lineCap = 'round';
   for (const m of design.members) {
     const a = s(sim.position(m.a));
     const b = s(sim.position(m.b));
     const width = MATERIALS[m.material].deck ? ROAD_WIDTH_PX : MEMBER_WIDTH_PX;
     const style = simMemberStyle(sim, m.id);
+    const halo = highlight?.member === m.id;
     if (style.broken) {
       // Snapped: a short stub hanging from each end.
       const stub = (from: Vec2, to: Vec2) => ({ x: from.x + (to.x - from.x) * 0.22, y: from.y + (to.y - from.y) * 0.22 });
+      if (halo) {
+        line(ctx, a, stub(a, b), DESIGN_COLOURS.highlight, width - 1 + HALO_PX);
+        line(ctx, b, stub(b, a), DESIGN_COLOURS.highlight, width - 1 + HALO_PX);
+      }
       line(ctx, a, stub(a, b), style.colour, width - 1);
       line(ctx, b, stub(b, a), style.colour, width - 1);
     } else {
+      if (halo) line(ctx, a, b, DESIGN_COLOURS.highlight, width + HALO_PX);
       line(ctx, a, b, style.colour, width);
     }
   }
-  for (const { id, symbol } of anchorSymbols(game.level.anchors)) {
+  ctx.restore();
+  for (const { id, symbol } of anchorSymbols(game.editor.anchors())) {
     const p = s(sim.position(id));
     const loose = sim.released(id);
     ctx.beginPath();
@@ -231,7 +259,55 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
     }
   }
   for (const j of design.joints) circle(ctx, s(sim.position(j.id)), 4, DESIGN_COLOURS.joint, DESIGN_COLOURS.jointEdge, 1.5);
+  if (highlight) {
+    for (const id of highlight.joints) circle(ctx, s(sim.position(id)), 10, null, DESIGN_COLOURS.highlight, 3.5);
+    for (const g of highlight.ghost) drawVehicle(ctx, camera, g.wheels, true);
+  }
   for (const v of sim.vehicles) drawVehicle(ctx, camera, v.wheels, false, true);
+}
+
+/** Pier slots (dashed outline with its price, or a solid pier once bought) and the goal flag (M6). */
+function drawPiersAndGoal(ctx: CanvasRenderingContext2D, camera: Camera, game: Game): void {
+  const s = (p: Vec2) => camera.worldToScreen(p);
+  for (const slot of game.level.pierSlots ?? []) {
+    const bought = game.editor.isPierBought(slot.id);
+    const tl = s({ x: slot.x - 0.5, y: slot.y });
+    const br = s({ x: slot.x + 0.5, y: slot.bottomY });
+    ctx.save();
+    if (bought) {
+      ctx.fillStyle = DESIGN_COLOURS.pier;
+      ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+      ctx.strokeStyle = DESIGN_COLOURS.anchor;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+    } else {
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = DESIGN_COLOURS.pierOutline;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+      ctx.setLineDash([]);
+      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = DESIGN_COLOURS.pierOutline;
+      ctx.fillText('Pier', (tl.x + br.x) / 2, (tl.y + br.y) / 2 - 8);
+      ctx.fillText(`$${slot.cost.toLocaleString('en-US')}`, (tl.x + br.x) / 2, (tl.y + br.y) / 2 + 8);
+    }
+    ctx.restore();
+  }
+  const goal = game.level.goal;
+  const road = game.level.road;
+  if (goal && road) {
+    const base = s({ x: goal.x, y: road.end.y });
+    const top = s({ x: goal.x, y: road.end.y + 1.6 });
+    line(ctx, base, top, DESIGN_COLOURS.anchor, 2);
+    ctx.beginPath();
+    ctx.moveTo(top.x, top.y);
+    ctx.lineTo(top.x + 22, top.y + 8);
+    ctx.lineTo(top.x, top.y + 16);
+    ctx.closePath();
+    ctx.fillStyle = DESIGN_COLOURS.goal;
+    ctx.fill();
+  }
 }
 
 /** Which symbol each anchor is drawn with (AC-M4-26). */

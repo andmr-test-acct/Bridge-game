@@ -268,6 +268,21 @@ export class Builder {
 
   private buildDown({ world, pxToWorld, pointerType }: PointerAt): void {
     const p = this.snap(world, pxToWorld, pointerType ?? 'mouse');
+    // A tap inside a pier slot's outline (away from any joint) buys or sells the pier (AC-M6-04).
+    const slot = !this.placing && p.target?.kind !== 'joint' ? this.pierSlotAt(world) : null;
+    if (slot) {
+      if (this.editor.isPierBought(slot)) {
+        this.report(this.editor.sellPier(slot));
+        return;
+      }
+      const r = this.editor.buyPier(slot);
+      this.report(r);
+      // A joint of the player's already on the pier's top stays separate: say so rather than reconnecting it (AC-M6-23).
+      const top = this.editor.level.pierSlots!.find((q) => q.id === slot)!;
+      const under = this.editor.design.joints.find((j) => Math.abs(j.x - top.x) < 1e-9 && Math.abs(j.y - top.y) < 1e-9);
+      if (r.ok && under) this.flash(`Pier bought. Joint ${under.id} is at the same spot but isn't attached to the pier: rebuild those members onto the pier.`);
+      return;
+    }
     if (!this.placing) {
       if (!this.editor.inBuildArea(p.point)) {
         this.flash('Outside the build area');
@@ -288,6 +303,12 @@ export class Builder {
     const r = this.place(p);
     if (r.ok) this.cancelPlacement();
     else this.report(r);
+  }
+
+  /** The pier slot whose outline (x ± 0.5 m, from its riverbed up to its top) contains p. */
+  private pierSlotAt(p: Vec2): string | null {
+    const s = (this.editor.level.pierSlots ?? []).find((q) => Math.abs(p.x - q.x) <= 0.5 && p.y >= q.bottomY && p.y <= q.y);
+    return s?.id ?? null;
   }
 
   /** Add the member from the placement start to `end`, splitting members where either end is on a span. */

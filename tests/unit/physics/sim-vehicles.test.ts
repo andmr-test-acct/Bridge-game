@@ -9,6 +9,7 @@ function road(deck: (x: number) => Surface[] = () => [{ y: 0, slope: 0, segment:
   return {
     start: { x: 0, y: 0 },
     end: { x: 10, y: 0 },
+    goalX: 11,
     surfaces: (x) => (x <= 0 || x >= 10 ? [{ y: 0, slope: 0, segment: -1, t: 0 }] : deck(x)),
   };
 }

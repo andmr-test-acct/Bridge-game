@@ -76,7 +76,7 @@ export class BuilderInput {
     } else if (e.button !== 0 || this.spaceHeld) {
       return;
     }
-    if (this.game.test) return; // Test mode: no editing
+    if (this.game.test || this.game.screen !== 'build') return; // Test mode or a menu: no editing
     this.leftDown = true;
     this.target.setPointerCapture?.(e.pointerId ?? 0);
     this.game.builder.pointerDown(this.at(e));
@@ -91,7 +91,7 @@ export class BuilderInput {
       }
       if (this.gestureLinger) return;
     }
-    if (!this.game.test) this.game.builder.pointerMove(this.at(e));
+    if (!this.game.test && this.game.screen === 'build') this.game.builder.pointerMove(this.at(e));
   }
 
   private onUp(e: PointerLike): void {
@@ -139,6 +139,7 @@ export class BuilderInput {
       return;
     }
     if (!down) return;
+    if (this.game.screen !== 'build') return;
     if (this.game.test) {
       this.onTestKey(e);
       return;
@@ -175,11 +176,22 @@ export class BuilderInput {
     e.preventDefault();
   }
 
-  /** Test mode keys: P pause / play, S slow motion, Esc reset to building. */
+  /** Test mode keys: P pause / play, S slow motion, Esc reset to building. In the replay, also , and . to step. */
   private onTestKey(e: KeyLike): void {
     const session = this.game.test!;
     const key = (e.key ?? '').toLowerCase();
     if (e.ctrlKey || e.metaKey) return;
+    const replay = this.game.replay?.player;
+    if (replay) {
+      if (key === 'p') replay.togglePause();
+      else if (key === 's') replay.slowMotion();
+      else if (key === ',') replay.step(-1);
+      else if (key === '.') replay.step(1);
+      else return; // Esc is the result panel's (screens.ts)
+      e.preventDefault();
+      this.onCameraChange();
+      return;
+    }
     if (key === 'p') session.togglePause();
     else if (key === 's') session.slowMotion();
     else if (key === 'escape') this.game.resetTest();

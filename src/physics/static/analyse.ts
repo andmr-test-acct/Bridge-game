@@ -1,11 +1,11 @@
 // Analyse a game design under a load case: the bridge between the editor's data
 // (level + design) and the static solver. DOM-free.
 import type { Design } from '../../core/design';
-import type { LevelSpec } from '../../core/level';
+import { anchorsWithPiers, type LevelSpec } from '../../core/level';
 import { MATERIALS } from '../../core/materials';
 import { VEHICLES, combinedVehicle, isVehicleId, type Vehicle } from '../../core/vehicles';
 import { compressionCapacity, tensionCapacity } from './capacity';
-import { envelope } from './envelope';
+import { envelope, type Governing } from './envelope';
 import { solveTruss, type MemberForce, type Reaction, type TrussModel } from './solver';
 import { vehicleNodeLoads, type DeckSegment } from './vehicle-loads';
 
@@ -23,13 +23,16 @@ export interface DesignAnalysis {
   memberForces: Record<string, number>;
   /** Vehicle position for that state: the slider value, the critical position, or null for self-weight. */
   vehicleS: number | null;
+  /** For 'envelope': the member or soil anchor that governs the critical position (AC-M5-28); otherwise null. */
+  critical: Governing | null;
 }
 
 export function modelFromDesign(level: LevelSpec, design: Design): TrussModel {
+  const anchors = anchorsWithPiers(level, design.piers);
   return {
-    nodes: [...level.anchors.map((a) => ({ id: a.id, x: a.x, y: a.y })), ...design.joints.map((j) => ({ id: j.id, x: j.x, y: j.y }))],
+    nodes: [...anchors.map((a) => ({ id: a.id, x: a.x, y: a.y })), ...design.joints.map((j) => ({ id: j.id, x: j.x, y: j.y }))],
     members: design.members.map((m) => ({ id: m.id, a: m.a, b: m.b, material: m.material })),
-    supports: level.anchors.map((a) => ({
+    supports: anchors.map((a) => ({
       node: a.id,
       x: a.support !== 'roller',
       y: true,
@@ -43,7 +46,7 @@ export function modelFromDesign(level: LevelSpec, design: Design): TrussModel {
 /** Road members, as deck segments vehicles drive over. */
 export function deckFromDesign(level: LevelSpec, design: Design): DeckSegment[] {
   const pos = new Map<string, { id: string; x: number; y: number }>();
-  for (const a of level.anchors) pos.set(a.id, { id: a.id, x: a.x, y: a.y });
+  for (const a of anchorsWithPiers(level, design.piers)) pos.set(a.id, { id: a.id, x: a.x, y: a.y });
   for (const j of design.joints) pos.set(j.id, { id: j.id, x: j.x, y: j.y });
   return design.members.filter((m) => MATERIALS[m.material].deck).map((m) => ({ a: pos.get(m.a)!, b: pos.get(m.b)! }));
 }
@@ -68,6 +71,7 @@ export function analyseDesign(level: LevelSpec, design: Design, opts: { loadCase
     }
     if (!crit) return fromStatic(solveTruss(model), null);
     const base = fromStatic(crit, env.critical!.s);
+    base.critical = { ...env.critical!.governing };
     const lengths = memberLengths(model);
     for (const m of model.members) {
       const e = env.members[m.id];
@@ -91,7 +95,7 @@ export function analyseDesign(level: LevelSpec, design: Design, opts: { loadCase
 }
 
 function unstable(freeJoints: string[], slack: string[]): DesignAnalysis {
-  return { stable: false, freeJoints, slack, members: {}, reactions: {}, appliedLoads: {}, memberForces: {}, vehicleS: null };
+  return { stable: false, freeJoints, slack, members: {}, reactions: {}, appliedLoads: {}, memberForces: {}, vehicleS: null, critical: null };
 }
 
 function fromStatic(r: ReturnType<typeof solveTruss>, s: number | null): DesignAnalysis {
@@ -105,6 +109,7 @@ function fromStatic(r: ReturnType<typeof solveTruss>, s: number | null): DesignA
     appliedLoads: r.appliedLoads,
     memberForces: Object.fromEntries(Object.entries(r.members).map(([id, m]) => [id, m.force])),
     vehicleS: s,
+    critical: null,
   };
 }
 

@@ -3,11 +3,14 @@
 import type { Design } from '../core/design';
 import type { LevelSpec } from '../core/level';
 import { createSimulation, type Outcome, type Simulation } from '../physics/dynamic/simulation';
+import type { ReplaySource } from '../replay/player';
+import { RunLog } from '../replay/run-log';
 import { BROKEN_COLOUR, STRESS_COLOURS, STRESS_THRESHOLDS, stressBand, type StressBand } from '../render/stress-colours';
 
 export const SLOW_MOTION = 0.25;
 /** Simulated seconds the scene plays on after the result, before the run stops (AC-M5-22). */
 export const PLAY_ON_SECONDS = 3;
+const PLAY_ON_FRAMES = PLAY_ON_SECONDS * 60;
 /** Real time beyond this in one animation frame is dropped (e.g. after the tab was hidden). */
 const MAX_FRAME_SECONDS = 0.25;
 
@@ -30,6 +33,10 @@ export interface SimInfo {
   vehicles: string[];
   /** True once the run has stopped, PLAY_ON_SECONDS after its result. */
   ended: boolean;
+  /** The frame index: it keeps counting through the play-on, while `time` stops at the result (M7). */
+  frame: number;
+  /** Every anchor and joint on this frame (m). */
+  joints: { id: string; x: number; y: number }[];
 }
 
 /** How a member is shown in Test mode: its band colour, or the broken colour. */
@@ -44,10 +51,25 @@ export class TestSession {
   paused = false;
   speed = 1;
   private pending = 0;
+  private readonly log: RunLog;
+  /** The design being tested, as it was when the test started. */
+  readonly design: Design;
+  private readonly make: () => Simulation;
 
   constructor(level: LevelSpec, design: Design, speed = 1) {
-    this.sim = createSimulation(level, design);
+    // The replay re-runs the test from these inputs, so keep copies that later edits can't touch.
+    const levelCopy = structuredClone(level);
+    const designCopy = structuredClone(design);
+    this.design = designCopy;
+    this.make = () => createSimulation(levelCopy, designCopy);
+    this.sim = this.make();
+    this.log = new RunLog(this.sim);
     this.speed = speed;
+  }
+
+  /** What the replay needs: the run's inputs, its length so far and its marks (nothing per frame). */
+  get replaySource(): ReplaySource {
+    return { make: this.make, frameCount: this.log.frameCount, resultFrame: this.log.resultFrame, marks: this.log.marks };
   }
 
   /** Simulated seconds on the clock: it stops at the result. */
@@ -57,7 +79,7 @@ export class TestSession {
 
   /** The run has stopped: its result came PLAY_ON_SECONDS ago. */
   get ended(): boolean {
-    return !!this.sim.outcome && this.sim.time >= this.sim.result().duration + PLAY_ON_SECONDS - 1e-9;
+    return !!this.sim.outcome && this.sim.frameIndex >= Math.round(this.sim.result().duration * 60) + PLAY_ON_FRAMES;
   }
 
   /** Advance by `realSeconds` of wall-clock time; returns the number of frames simulated. */
@@ -67,6 +89,7 @@ export class TestSession {
     let frames = 0;
     while (this.pending >= this.sim.dt - 1e-12 && !this.ended) {
       this.sim.step();
+      this.log.capture();
       this.pending -= this.sim.dt;
       frames++;
     }
@@ -104,6 +127,8 @@ export class TestSession {
       outcome: this.sim.outcome ? { ...this.sim.outcome } : null,
       vehicles: this.sim.vehicles.map((v) => v.id),
       ended: this.ended,
+      frame: this.sim.frameIndex,
+      joints: this.sim.nodes.map((id) => ({ id, ...this.sim.position(id) })),
     };
   }
 }

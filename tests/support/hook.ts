@@ -41,6 +41,10 @@ export interface BoundsInfo {
 }
 
 export interface LevelInfo {
+  /** M6: the level's ID ('sandbox' for the sandbox). */
+  id: string;
+  /** M6 (AC-M6-04): pier slots, and whether each is bought. */
+  pierSlots: { id: string; x: number; y: number; bottomY: number; cost: number; bought: boolean }[];
   /** `support` added in M4 (AC-M4-25): 'pin' unless the level says 'roller'. */
   anchors: { id: string; x: number; y: number; support: 'pin' | 'roller' }[];
   buildArea: BoundsInfo;
@@ -199,8 +203,45 @@ export interface SimHook {
   getSim(): SimInfo | null;
 }
 
+// ---- M6 additions (docs/acceptance/M06-game-loop.md) ----
+
+export type Screen = 'menu' | 'levels' | 'build';
+
+export interface ProgressInfo {
+  id: string;
+  name: string;
+  stars: number;
+  unlocked: boolean;
+  bestCost: number | null;
+}
+
+/** The result panel's content; null while it isn't shown. */
+export interface ResultInfo {
+  passed: boolean;
+  /** 0–3; 0 in the sandbox. */
+  stars: number;
+  cost: number;
+  overBudgetBy: number | null;
+  outcome: 'win' | 'lose';
+  reason: string;
+  /** The vehicle's name in lower case, e.g. 'truck'. */
+  vehicle: string;
+  /** The failure banner's text; null after a pass. */
+  banner: string | null;
+  failure: null | { memberId: string | null; anchorId: string | null; material: string | null; mode: string; utilisation: number; vehicleXRatio: number | null };
+}
+
+export interface GameLoopHook {
+  getScreen(): Screen;
+  /** Every bundled level, in order. */
+  getProgress(): ProgressInfo[];
+  getResult(): ResultInfo | null;
+  /** The saved best design for a level, as design JSON, or null. */
+  getBestDesign(levelId: string): string | null;
+}
+
 /** The full hook as browser tests see it. Each milestone adds a part. */
-export type BridgeTestHook = SceneCameraHook & BuilderHook & AnalysisHook & SimHook;
+export type BridgeTestHook = SceneCameraHook & BuilderHook & AnalysisHook & SimHook & GameLoopHook;
 
 declare global {
   interface Window {

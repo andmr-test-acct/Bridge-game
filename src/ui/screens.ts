@@ -1,0 +1,161 @@
+// The game-loop screens (M6): main menu, level select, the result panel over the
+// frozen scene, and the "can't save" notice. DOM. Test IDs are part of the M6
+// contract (docs/acceptance/M06-game-loop.md).
+import type { Game } from '../game';
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text) e.textContent = text;
+  return e;
+}
+
+function button(testId: string, label: string, onClick: () => void, cls = ''): HTMLButtonElement {
+  const b = el('button', { type: 'button', 'data-testid': testId, ...(cls ? { class: cls } : {}) }, label);
+  b.addEventListener('mousedown', (e) => e.preventDefault());
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+const starText = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n);
+
+export interface Screens {
+  update(): void;
+  dispose(): void;
+}
+
+export const STORAGE_NOTICE = "Progress can't be saved in this browser";
+
+/** `closeReplay` leaves the replay for the result panel; the app passes it so it can keep browser history in step. */
+export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => void = () => game.closeReplay()): Screens {
+  // Main menu.
+  const menu = el('div', { class: 'screen menu', 'data-testid': 'main-menu', role: 'dialog', 'aria-label': 'Main menu' });
+  const card = el('div', { class: 'screen-card' });
+  card.append(
+    el('h1', {}, 'Bridge Builder'),
+    el('p', { class: 'tagline' }, 'Build a bridge, then drive across it.'),
+    button('menu-play', 'Play', () => game.navigate('levels'), 'primary big'),
+    button('menu-sandbox', 'Sandbox', () => game.openSandbox(), 'big'),
+  );
+  menu.append(card);
+
+  // Level select.
+  const levels = el('div', { class: 'screen levels', 'data-testid': 'level-select', role: 'dialog', 'aria-label': 'Choose a level' });
+  const levelsCard = el('div', { class: 'screen-card wide' });
+  const grid = el('div', { class: 'level-grid' });
+  const levelsBack = button('level-select-back', '← Menu', () => game.back());
+  levelsCard.append(el('h2', {}, 'Choose a level'), grid, levelsBack);
+  levels.append(levelsCard);
+
+  // Result panel over the frozen scene; the backdrop counts as "Back to build".
+  const backdrop = el('div', { class: 'result-backdrop', 'data-testid': 'result-backdrop' });
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) game.leaveResult('back');
+  });
+  const panel = el('div', { class: 'result-panel', 'data-testid': 'result-panel', role: 'dialog', 'aria-label': 'Result' });
+  const title = el('h2', { 'data-testid': 'result-title' });
+  const stars = el('div', { class: 'result-stars', 'data-testid': 'result-stars' });
+  const costLine = el('div', { 'data-testid': 'result-cost', class: 'result-cost' });
+  const thresholds = el('div', { 'data-testid': 'result-thresholds', class: 'result-thresholds' });
+  const banner = el('div', { 'data-testid': 'failure-banner', class: 'failure-banner', role: 'alert' });
+  const actions = el('div', { class: 'result-actions' });
+  const back = button('result-back', 'Back to build', () => game.leaveResult('back'), 'primary');
+  const retry = button('result-retry', '↻ Retry', () => game.leaveResult('retry'));
+  const next = button('result-next', 'Next level →', () => game.leaveResult('next'));
+  const toLevels = button('result-levels', 'Level select', () => game.leaveResult('levels'));
+  const replay = button('result-replay', '⏪ Replay', () => game.openReplay());
+  replay.title = 'Watch the test again: scrub, step and slow it down';
+  actions.append(back, retry, next, toLevels, replay);
+  panel.append(title, stars, costLine, thresholds, banner, actions);
+  backdrop.append(panel);
+
+  const notice = el('div', { class: 'storage-notice', 'data-testid': 'storage-notice', role: 'status' }, STORAGE_NOTICE);
+  notice.hidden = game.progress.available;
+
+  root.append(menu, levels, backdrop, notice);
+
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape') return;
+    if (game.screen === 'menu') return;
+    if (game.screen === 'levels') {
+      game.back();
+      e.preventDefault();
+    } else if (game.replay) {
+      closeReplay();
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    } else if (game.result) {
+      game.leaveResult('back');
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  };
+  window.addEventListener('keydown', onKey, true);
+
+  let levelsKey = '';
+  const update = () => {
+    menu.hidden = game.screen !== 'menu';
+    levels.hidden = game.screen !== 'levels';
+    if (game.screen === 'levels') {
+      const list = game.levelList();
+      const key = JSON.stringify(list);
+      if (key !== levelsKey) {
+        levelsKey = key;
+        grid.replaceChildren(
+          ...list.map((l, i) => {
+            const tile = el('button', {
+              type: 'button',
+              class: 'level-tile',
+              'data-testid': 'level-tile',
+              'data-level-id': l.id,
+              'data-stars': String(l.stars),
+              'data-locked': String(!l.unlocked),
+              'aria-disabled': String(!l.unlocked),
+            });
+            tile.append(
+              el('span', { class: 'level-number' }, String(i + 1)),
+              el('span', { class: 'level-name' }, l.name),
+              el('span', { class: 'level-stars', 'aria-label': `${l.stars} of 3 stars` }, l.unlocked ? starText(l.stars) : '🔒'),
+              el('span', { class: 'level-assisted', 'data-testid': 'level-tile-assisted' }),
+            );
+            tile.addEventListener('click', () => {
+              if (l.unlocked) game.openLevel(i);
+            });
+            return tile;
+          }),
+        );
+      }
+    }
+
+    const r = game.screen === 'build' ? game.result : null;
+    backdrop.hidden = !r || !!game.replay;
+    if (r) {
+      title.textContent = r.passed ? 'Passed!' : r.overBudgetBy !== null && r.outcome === 'win' ? `Not passed — over budget by ${money(r.overBudgetBy)}` : 'Not passed';
+      title.dataset.passed = String(r.passed);
+      stars.hidden = !r.thresholds;
+      stars.dataset.stars = String(r.stars);
+      stars.textContent = starText(r.stars);
+      costLine.textContent = r.overBudgetBy !== null ? `Cost ${money(r.cost)}, over budget by ${money(r.overBudgetBy)}` : `Cost ${money(r.cost)}`;
+      thresholds.hidden = !r.thresholds;
+      thresholds.textContent = r.thresholds ? `★★ at ${money(r.thresholds.two)} or less · ★★★ at ${money(r.thresholds.three)} or less` : '';
+      banner.hidden = !r.banner;
+      banner.textContent = r.banner ?? '';
+      next.hidden = !r.canGoNext;
+    }
+  };
+  update();
+  // Show screen changes at once, not on the next animation frame.
+  const off = game.subscribe(() => update());
+  return {
+    update,
+    dispose() {
+      off();
+      window.removeEventListener('keydown', onKey, true);
+      menu.remove();
+      levels.remove();
+      backdrop.remove();
+      notice.remove();
+    },
+  };
+}

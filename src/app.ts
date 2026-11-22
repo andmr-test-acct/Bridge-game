@@ -11,6 +11,11 @@ import { BuilderInput } from './ui/builder-input';
 import { CameraInput } from './ui/input';
 import { mountAnalysisPanel, type AnalysisPanel } from './ui/analysis-panel';
 import { mountToolbar, type Toolbar } from './ui/toolbar';
+import { mountScreens, type Screens } from './ui/screens';
+import { mountReplayBar, type ReplayBar } from './ui/replay-bar';
+import { LEVELS } from './levels';
+import { Progress, type StorageLike } from './storage/progress';
+import type { Screen, Place } from './game';
 
 export interface App {
   game: Game;
@@ -25,6 +30,21 @@ export interface AppOptions {
   /** Container for the toolbar and HUD; omitted in tests that only need the canvas. */
   ui?: HTMLElement | null;
   level?: LevelSpec;
+  /** Start on the main menu with saved progress (the real app). Off for tests that drive a bare game. */
+  gameLoop?: boolean;
+}
+
+/** localStorage, or null where it can't be used (private modes, blocked storage, file:// in some browsers). */
+function safeStorage(): StorageLike | null {
+  try {
+    const s = window.localStorage;
+    const probe = 'bridge-game.probe';
+    s.setItem(probe, '1');
+    s.removeItem(probe);
+    return s;
+  } catch {
+    return null;
+  }
 }
 
 /** Margin around the build area in the initial view (metres). */
@@ -34,7 +54,14 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D is not supported in this browser.');
 
-  const game = new Game(opts.level);
+  const game = new Game(opts.level, opts.gameLoop ? new Progress(safeStorage(), LEVELS.map((l) => l.id)) : undefined);
+  game.keeper = {
+    save: () => camera.snapshot(),
+    restore: (saved) => {
+      const c = saved as ReturnType<Camera['snapshot']>;
+      camera.setView({ center: c.center, zoom: c.zoom });
+    },
+  };
   const camera = new Camera({ minZoom: 5, maxZoom: 400 });
   let dirty = true;
   let needsFit = true;
@@ -70,7 +97,60 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const builderInput = new BuilderInput(canvas, window, game, camera, () => (dirty = true));
   const toolbar: Toolbar | null = opts.ui ? mountToolbar(opts.ui, game, camera) : null;
   const panel: AnalysisPanel | null = opts.ui ? mountAnalysisPanel(opts.ui, game, camera) : null;
+  // Browser history: each screen is a history entry, so Back goes back a screen (AC-M6-06). The replay is an entry
+  // of its own over the result panel, so Back from the replay goes back to the panel (AC-M7-07).
+  let restoring = false;
+  let ignorePop = false;
+  type HistoryState = { screen?: Screen; place?: Place; replay?: boolean };
+  const historyState = (): HistoryState => ({ screen: game.screen, place: game.place });
+  /** Leave the replay by its own controls (or Esc): drop its history entry too, so Back isn't spent on it. */
+  const leaveReplay = (to: 'result' | 'build') => {
+    if (!game.replay) return;
+    game.closeReplay();
+    if (opts.gameLoop && (history.state as HistoryState | null)?.replay) {
+      ignorePop = true;
+      history.back();
+    }
+    if (to === 'build') game.leaveResult('back');
+  };
+  const screens: Screens | null = opts.ui && opts.gameLoop ? mountScreens(opts.ui, game, () => leaveReplay('result')) : null;
+  const replayBar: ReplayBar | null = opts.ui ? mountReplayBar(opts.ui, game, leaveReplay) : null;
+  const onPop = (e: PopStateEvent) => {
+    if (ignorePop) {
+      ignorePop = false;
+      return;
+    }
+    const st = e.state as HistoryState | null;
+    if (!st?.screen) return;
+    if (game.replay) {
+      // Back from the replay: the result panel again, as it was.
+      game.closeReplay();
+      if (st.screen === game.screen && JSON.stringify(st.place) === JSON.stringify(game.place)) return;
+    }
+    if (st.replay) return; // forward into a replay that has gone: stay where we are
+    restoring = true;
+    game.navigate(st.screen, st.place ?? game.place);
+    restoring = false;
+  };
+  let replayOpen = false;
+  if (opts.gameLoop) {
+    game.navigate('menu');
+    history.replaceState(historyState(), '');
+    window.addEventListener('popstate', onPop);
+  }
   const offGame = game.subscribe((kind) => {
+    // Keep the DOM panels in step at once (they are cheap); the canvas redraws on the next frame.
+    if (kind === 'change') {
+      toolbar?.update();
+      panel?.update();
+      replayBar?.update();
+      if (!replayOpen && game.replay && opts.gameLoop) history.pushState({ ...historyState(), replay: true }, '');
+      replayOpen = !!game.replay;
+    }
+    if (kind === 'screen' && opts.gameLoop && !restoring) {
+      const cur = history.state as { screen?: Screen; place?: Place } | null;
+      if (JSON.stringify(cur) !== JSON.stringify(historyState())) history.pushState(historyState(), '');
+    }
     if (kind === 'level') {
       needsFit = true;
       syncSize();
@@ -84,6 +164,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     drawDesign(ctx, camera, game);
     toolbar?.update();
     panel?.update();
+    screens?.update();
+    replayBar?.update();
   };
 
   let lastTime: number | null = null;
@@ -92,8 +174,13 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     const elapsed = lastTime === null ? 0 : (now - lastTime) / 1000;
     lastTime = now;
     // Redraw every frame while testing, so the Test bar always shows the current state.
-    if (game.test) {
+    if (game.replay) {
+      game.replay.player.advance(elapsed);
+      dirty = true;
+    } else if (game.test) {
       game.test.advance(elapsed);
+      // The run has stopped: score it and show the result panel (AC-M6-13).
+      if (game.test.ended && !game.result) game.finishTest();
       dirty = true;
     }
     if (syncSize()) dirty = true;
@@ -122,6 +209,9 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       offGame();
       toolbar?.dispose();
       panel?.dispose();
+      screens?.dispose();
+      replayBar?.dispose();
+      window.removeEventListener('popstate', onPop);
     },
   };
 }

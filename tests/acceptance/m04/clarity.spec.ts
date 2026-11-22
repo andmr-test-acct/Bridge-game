@@ -44,7 +44,8 @@ test('AC-M4-20: each load case explains what it models; the worst case shows its
   await page.selectOption('[data-testid="load-case"]', 'vehicle');
   await byTestId(page, 'vehicle-position').fill('0.31');
   await expect(explainer).toContainText('Car');
-  await expect(explainer).toContainText('31%');
+  // AC-M5-29: the position is given as the front wheels' share of the gap (the king post's 4 m road from x 0).
+  await expect(explainer).toContainText(`front wheels ${Math.round(((0.31 * TRAVEL) / 4) * 100)}% across`);
 
   await page.selectOption('[data-testid="load-case"]', 'envelope');
   const a = await analysis(page);
@@ -53,7 +54,8 @@ test('AC-M4-20: each load case explains what it models; the worst case shows its
   await expect(explainer).toContainText('0.1 m');
   await expect(explainer).toContainText(/\d+ positions/);
   await expect(explainer).toContainText(/most severe/i);
-  await expect(explainer).toContainText(`${Math.round(a.vehicle!.s * 100)}%`);
+  const front = a.vehicle!.s * TRAVEL;
+  await expect(explainer).toContainText(front <= 4 ? `front wheels ${Math.round((front / 4) * 100)}% across` : 'front wheels past the far bank');
 });
 
 test('AC-M4-21: the most-used member is drawn darkest and the scale label states its utilisation', async ({ page }) => {

@@ -21,6 +21,8 @@ export interface Design {
   /** Player-made joints only; anchors come from the level. */
   joints: Joint[];
   members: Member[];
+  /** Pier slots the player has bought (M6); their IDs are anchors. */
+  piers?: string[];
 }
 
 export class DesignError extends Error {}
@@ -97,5 +99,8 @@ export function parseDesign(json: string, opts: { anchorIds: readonly string[] }
     if (!isMaterialId(m.material)) throw new DesignError(`Member ${m.id} has unknown material "${String(m.material)}"`);
     members.push({ id: m.id, a: m.a, b: m.b, material: m.material });
   }
-  return { schemaVersion: 1, joints, members };
+  if (d.piers !== undefined && (!Array.isArray(d.piers) || !d.piers.every((p) => typeof p === 'string'))) {
+    throw new DesignError('piers must be a list of pier slot IDs');
+  }
+  return d.piers?.length ? { schemaVersion: 1, joints, members, piers: [...new Set(d.piers)] } : { schemaVersion: 1, joints, members };
 }
