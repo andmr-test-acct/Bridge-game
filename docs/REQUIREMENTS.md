@@ -190,8 +190,8 @@ Each level is a JSON file. It holds the terrain, anchors, build area, budget, al
 | A cable went slack, then the deck collapsed | Cables can only pull, but this load path needed a member that pushes | Add a compression member, or reshape the bridge so the cable stays in tension |
 | The deck was overloaded between supports | The deck span between supports is too long for its material | Add supports under the deck, or a truss that carries it |
 | A vehicle fell through a gap | The deck isn't continuous, or a deck member broke | Check that the road is continuous from one anchor to the other |
-| A vehicle got stuck (proposed in M9) | Part of the road is steeper than the 25% a vehicle can climb | Flatten that part of the road |
-| A vehicle left the road with nothing broken (proposed in M9) | The deck tilted more than a vehicle can drive on | Stiffen the deck, or check the supports and rollers |
+| A vehicle got stuck | Part of the road is steeper than the 25% a vehicle can climb, or there's a step where it meets the bridge | Flatten that part of the road, or line it up with the approach road |
+| A vehicle left the road with nothing broken | The deck tilted more than a vehicle can drive on (a gap or the road's end is the row above) | Stiffen the deck, or check the supports and rollers |
 
 - **Fallback:** if no rule matches, a general card explains the failure type using the member's own numbers.
 - **Card layout:**
@@ -203,7 +203,7 @@ Each level is a JSON file. It holds the terrain, anchors, build area, budget, al
 ### 9.2 "Why this works" (in hint 4, the full solution)
 - **Written explanation:** each reference solution comes with a short piece of text in the level JSON (`why`) that covers the main idea and the load path.
 - **Generated facts:** the static solver adds facts about the solution. These are the members with the most tension and the most compression, the highest utilisation and where it happens, and the support reactions. Those members are highlighted on the see-through guide.
-- **Compare with my design:** shows the player's last failed design and the solution side by side in Force Analysis, under the same load case.
+- **Compare with my design:** a split screen that shows the player's current design and the solution side by side in Force Analysis colours, under the same load case, with the key figures (M9).
 
 ### 9.3 Possible later upgrade [Future]
 An optional "Ask why" panel could send the failure data to an LLM for a tailored explanation. The rule engine stays the default because it works offline and always gives the same answer.
