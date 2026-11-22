@@ -38,12 +38,12 @@ async function expectClosed(page: Page, where: string) {
 test('AC-M9-13: after a loss the result panel shows Explain after the failure banner, on a custom level, a starter level and in the sandbox', async ({ page }) => {
   test.setTimeout(90_000);
   await failFixture(page, build.url(), 'long-wood-strut');
+  await expect(byTestId(page, 'result-explain')).toBeVisible();
   const order = await page.evaluate(() => {
     const banner = document.querySelector('[data-testid="failure-banner"]')!;
     const explain = document.querySelector('[data-testid="result-explain"]')!;
     return !!(banner.compareDocumentPosition(explain) & Node.DOCUMENT_POSITION_FOLLOWING);
   });
-  await expect(byTestId(page, 'result-explain')).toBeVisible();
   expect(order, 'Explain comes after the failure banner').toBe(true);
 
   await openApp(page, build.url());
@@ -74,6 +74,14 @@ test('AC-M9-13: after a pass both Explain buttons are hidden, including a win th
   test.setTimeout(90_000);
   await openApp(page, build.url());
   await startLevel(page, 1);
+  // Fixture check: after a loss on the same level both buttons are there, so their absence below means something.
+  await useDesign(page, EMPTY);
+  expect((await runTest(page)).passed).toBe(false);
+  await expect(byTestId(page, 'result-explain'), 'fixture check: Explain after a loss').toBeVisible();
+  await openReplay(page);
+  await expect(byTestId(page, 'replay-explain'), 'fixture check: Explain in the replay after a loss').toBeVisible();
+  await byTestId(page, 'replay-build').click();
+
   await useDesign(page, starter(1).reference);
   expect((await runTest(page)).passed, 'fixture check: a pass').toBe(true);
   await expect(byTestId(page, 'result-explain')).toBeHidden();
