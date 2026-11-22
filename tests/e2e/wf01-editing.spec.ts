@@ -72,7 +72,7 @@ test('WF-01: editing session with snap, materials, mirror, drag, delete and full
     expect(undos).toBeLessThan(20);
   }
   expect(undos).toBe(7);
-  expect(await design(page)).toEqual({ joints: [], members: [] });
+  expect(await design(page)).toMatchObject({ joints: [], members: [] }); // getDesign() also reports origin (M8)
   await expect(byTestId(page, 'hud-cost')).toHaveText('$0');
 
   for (let i = 0; i < undos; i++) await page.keyboard.press('Control+y');
