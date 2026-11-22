@@ -334,7 +334,7 @@ test('AC-M9-17: with the explanation panel open, the split uses the width left o
   await useDesign(page, { schemaVersion: 1, joints: [], members: [] });
   expect((await runTest(page)).passed).toBe(false);
   await openExplain(page);
-  await byTestId(page, 'result-back').click();
+  await byTestId(page, 'card-see-it').click(); // decision 14: See it keeps the panel open in Build
   await expect(panel(page)).toBeVisible();
   await revealTo(page, 4);
   await openCompare(page);

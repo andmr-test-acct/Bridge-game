@@ -19,12 +19,14 @@
    - It stays open while you play, scrub and step through the replay.
    - It has a close button.
    - See it keeps it open beside Force Analysis.
+   - *Revised 2026-11-22 (decision 14):* any other way back to Build (Back to build, Esc, a tap outside the result panel, Retry) closes it.
    - Esc and the browser's Back button keep their M6, M7 and M8 meanings (AC-M9-13).
 9. **Cards say "front wheels N% across"** (AC-M5-29). The M6 banner keeps "at N% of the span".
 10. **Touch: iPad landscape only** (1024 × 768, DPR 2). The 44 × 44 px rule and "nothing cut off" apply in landscape. Portrait isn't a target for M9 and may need panning. Laptop and desktop stay fully supported.
 11. **The compare view's two panes pan and zoom together** (linked cameras), so the same spot stays side by side.
 12. **The M9 build may add `SimResult.leftRoad`**, an additive field recording where a vehicle left the road, so See it can point at it.
 13. **Card wording** for a step and a tilt revised so it matches what the vehicle actually does (AC-M9-11, AC-M9-18).
+14. **When the panel stays open:** on the result panel and through the replay, and beside Force Analysis or Build after See it. Any other way back to Build closes it, as does a new test. So it's there while you study the failure, and gone when you go back to building.
 
 **Goal:** when a test fails, explain *why* it failed and *how to think about* fixing it, in the language of an introductory structures textbook. Explain *why the solution works*, and let you compare your design with it side by side (§9).
 **Builds on:**
@@ -216,19 +218,19 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - It sits below the HUD and doesn't overlap the HUD, the result panel, the replay bar, the toolbar, the Force Analysis bar or the free body diagram panel. To make room, the result panel and the replay bar take the width left of it.
     - `card-context` reads "About your last test". Once the design has changed since that test, it reads "About your last test (you've changed the design since)".
     - While the panel is open, both Explain buttons show as pressed (`aria-pressed="true"`). Pressing one again does nothing more.
-  - **It stays open:**
+  - **It stays open** (*revised 2026-11-22, decision 14*):
     - while the replay plays, is scrubbed or stepped, and while you switch between the result panel and the replay, in either direction;
-    - after See it (AC-M9-14);
-    - when you return to Build by any route that stays on the level: **Back to build**, the replay's **Back to build**, Esc, or a tap outside the result panel.
+    - after See it (AC-M9-14), in Force Analysis or Build, including while you edit there. `card-context` then notes a changed design.
   - **It closes** with:
     - **Close** (`card-close`);
+    - any other return to Build: **Back to build**, the replay's **Back to build**, Esc on the result panel, or a tap outside the result panel;
     - starting a new test, including **Retry**;
     - leaving the level, which ends the M8 visit: **Level select**, **Next**, the **Levels** button, or the browser's Back button out of Build or the result panel;
     - reloading the page.
   - **Esc and Back keep their meanings.** The panel isn't a screen, and isn't a step in the browser's history.
     - Esc on the replay goes back to the result panel, and on the result panel goes back to Build (AC-M6-06, AC-M7-07). In Build it cancels a placement, clears the selection and clears the focus.
     - Back from the replay goes to the result panel, and keeps the visit (AC-M8-23).
-    - Neither Esc nor Back closes the panel. Only leaving the level does, as above.
+    - Esc and Back close the panel only when they take you back to Build or out of the level, as above. Moving between the replay and the result panel never closes it.
   - **What it changes:** opening and closing the panel changes nothing else. The result, the replay's frame and whether it's playing, the design and `localStorage` all stay as they were.
 - **AC-M9-14** `[Browser]` (§4, §9.1). *Revised 2026-11-22 (decision 4: gaps and tilts; decision 8: the panel stays open).* **See it.**
   - **See it** (`card-see-it`) leaves the result panel or the replay as **Back to build** does (AC-M6-13, AC-M7-07), then sets up the target. The panel stays open beside Force Analysis or Build.
