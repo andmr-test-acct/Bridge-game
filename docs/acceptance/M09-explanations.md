@@ -22,6 +22,9 @@
    - Esc and the browser's Back button keep their M6, M7 and M8 meanings (AC-M9-13).
 9. **Cards say "front wheels N% across"** (AC-M5-29). The M6 banner keeps "at N% of the span".
 10. **Touch: iPad landscape only** (1024 × 768, DPR 2). The 44 × 44 px rule and "nothing cut off" apply in landscape. Portrait isn't a target for M9 and may need panning. Laptop and desktop stay fully supported.
+11. **The compare view's two panes pan and zoom together** (linked cameras), so the same spot stays side by side.
+12. **The M9 build may add `SimResult.leftRoad`**, an additive field recording where a vehicle left the road, so See it can point at it.
+13. **Card wording** for a step and a tilt revised so it matches what the vehicle actually does (AC-M9-11, AC-M9-18).
 
 **Goal:** when a test fails, explain *why* it failed and *how to think about* fixing it, in the language of an introductory structures textbook. Explain *why the solution works*, and let you compare your design with it side by side (§9).
 **Builds on:**
@@ -146,7 +149,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 - **AC-M9-18** `[Logic]` (§5, §9.1). *New; revised 2026-11-22 (decision 4).* **The vehicle got stuck.**
   - `vehicle-stalled` matches when `reason` is `'stalled'`. Its variants, in this order:
     - **`slope`:** a road member rises more than 25%. "What happened" names the steepest: "The {vehicle} got stuck: road member M2 rises 50%, more than the 25% a vehicle can climb."
-    - **`step`:** the deck's first or last road joint is more than 0.05 m above or below the approach road's end (`road.start` or `road.end`). "The {vehicle} got stuck at a step: where the road meets the bridge at x = 0 m, the bridge is 0.25 m lower than the road." Here x is the approach road's end (`road.start.x` or `road.end.x`).
+    - **`step`:** the deck's first or last road joint is more than 0.05 m above or below the approach road's end (`road.start` or `road.end`). "The {vehicle} got stuck at a step and the climb back up to the road: where the road meets the bridge at x = 0 m, the bridge is 0.25 m lower than the road." *(Wording revised 2026-11-22: the vehicle actually stalls on the climb after the step.)* Here x is the approach road's end (`road.start.x` or `road.end.x`).
     - **`stuck`:** neither. "The {vehicle} stopped moving forward for {stallSeconds} s."
   - In every variant, "Why" explains that wheels need grip, and that a vehicle can't climb more than 25% (1 in 4).
   - Fixtures:
@@ -190,7 +193,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **Left the road:**
     - `gap`: "The road isn't continuous: there's a gap from x = 4 m to x = 6 m, so the {vehicle} {fell into the gap | was left hanging off the edge}."
     - `road-end`: "The road stops at x = 6 m, 2 m short of the far bank, so the {vehicle} {fell into the gap | was left hanging off the edge}." Or "starts 1 m from the near bank" for a road that starts short.
-    - `tilt`: "Nothing broke, but the road tilted more than the {vehicle} can drive on when its front wheels were {p}% across, so it {fell into the gap | was left hanging off the edge}."
+    - `tilt`: "Nothing broke, but the road slopes too steeply for the {vehicle} to drive on where its front wheels were, {p}% across, so it {fell into the gap | was left hanging off the edge}." *(Wording revised 2026-11-22: it covers a slope that was built in as well as one caused by sagging.)*
     - Which ending is used follows the vehicle's final state, as the banner does.
   - **Convoys:** the vehicle named is the one the banner names (the leading vehicle that didn't finish), or `leftRoad.vehicleId` after a vehicle left the road. Fixture: `convoy-pullout`, Soft ground's reference in steel under a car followed by a truck. Soil anchor A1 pulls out, and the card names the car. *(Fixture aligned with tests 2026-11-22.)*
 - **AC-M9-12** `[Logic]` (§9.3). *Unchanged.* Explanations need no network connection: there are no `fetch` or `XMLHttpRequest` calls during diagnosis, "Why this works" or the compare view.

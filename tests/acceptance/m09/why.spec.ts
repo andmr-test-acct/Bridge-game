@@ -250,7 +250,7 @@ test('AC-M9-17: the figures: cost, members, highest utilisation, most tension an
   await expect(byTestId(page, 'compare-view').locator('[data-testid="compare-pane"][data-side="mine"]')).toContainText('Unstable — add bracing');
 });
 
-// Assumes open question 1: panning or zooming one pane moves both (linked cameras).
+// Decision 11 (was open question 1): panning or zooming one pane moves both (linked cameras).
 test('AC-M9-17: both panes start fitted at the same zoom; panning or zooming either moves both the same way', async ({ page }) => {
   await fullGuide(page);
   let c = await openCompare(page);

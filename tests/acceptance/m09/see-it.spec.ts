@@ -127,7 +127,7 @@ for (const [name, from, to] of [
   });
 }
 
-// Assumes open question 3: leftRoad gives the road members under the wheels when the car left the road.
+// Decision 12 (was open question 3): leftRoad gives the road members under the wheels when the car left the road.
 test('AC-M9-14: vehicle-left-road (tilt): Build, the tilted road members in focus, the camera centred on them', async ({ page }) => {
   const { fx, live } = await seeIt(page, 'tilt');
   expect(live.leftRoad?.members.length, 'fixture check: leftRoad names road members').toBeGreaterThan(0);

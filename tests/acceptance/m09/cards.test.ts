@@ -180,18 +180,18 @@ describe('AC-M9-11: the numbers on a card are right', () => {
     expect(card.what).toBe(`The road stops at x = 6 m, 2 m short of the far bank, so the ${vehicleName(car.id)} ${offEnding(car.state)}.`);
   });
 
-  // Assumes open question 3: the build adds the additive SimResult.leftRoad field.
-  it('AC-M9-11: a tilt: "Nothing broke, but the road tilted more than the car can drive on when its front wheels were N% across", N from leftRoad.frontX', () => {
+  // Decision 12 (was open question 3): the build adds the additive SimResult.leftRoad field.
+  it('AC-M9-11: a tilt: "Nothing broke, but the road slopes too steeply for the car to drive on where its front wheels were, N% across", N from leftRoad.frontX', () => {
     const { fx, result, played, card } = run('tilt');
     expect(result.leftRoad, 'SimResult.leftRoad is recorded').toBeTruthy();
     const lr = result.leftRoad!;
     expect(lr.vehicleId).toBe('car');
     const p = pctAcrossAt(fx.level, lr.frontX);
     const state = played.vehicles.find((v) => v.id === lr.vehicleId)!.state;
-    expect(card.what).toBe(`Nothing broke, but the road tilted more than the car can drive on when its front wheels were ${p}% across, so it ${offEnding(state)}.`);
+    expect(card.what).toBe(`Nothing broke, but the road slopes too steeply for the car to drive on where its front wheels were, ${p}% across, so it ${offEnding(state)}.`);
   });
 
-  // Assumes open question 3: leftRoad, recorded when the first vehicle left the road (AC-M5-23).
+  // Decision 12 (was open question 3): leftRoad, recorded when the first vehicle left the road (AC-M5-23).
   it('AC-M9-11: leftRoad is null when no vehicle left the road, and names the vehicle, time, front axle and road members after a fall', () => {
     const { result: timedOut } = run('timeout');
     expect('leftRoad' in timedOut, 'the field is always there').toBe(true);
@@ -232,10 +232,10 @@ describe('AC-M9-18: the vehicle got stuck', () => {
     expect(card.what).toBe('The car got stuck: road member M2 rises 50%, more than the 25% a vehicle can climb.');
   });
 
-  it('AC-M9-18: step: "The car got stuck at a step: where the road meets the bridge at x = 0 m, the bridge is 0.25 m lower than the road."', () => {
+  it('AC-M9-18: step: "The car got stuck at a step and the climb back up to the road: where the road meets the bridge at x = 0 m, the bridge is 0.25 m lower than the road."', () => {
     const { fx, card } = run('step-road');
     const r = roadOf(fx.level);
-    expect(card.what).toBe(`The car got stuck at a step: where the road meets the bridge at x = ${num(r.start.x)} m, the bridge is 0.25 m lower than the road.`);
+    expect(card.what).toBe(`The car got stuck at a step and the climb back up to the road: where the road meets the bridge at x = ${num(r.start.x)} m, the bridge is 0.25 m lower than the road.`);
   });
 
   it('AC-M9-18: stuck: "The car stopped moving forward for 5 s."', () => {
