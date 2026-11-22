@@ -177,6 +177,8 @@ Each level is a JSON file. It holds the terrain, anchors, build area, budget, al
   - `vehicleXRatio`, how far along the span the vehicle was;
   - `neighbourForces[]`, the forces in the members around it;
   - the `loadCase`, plus the static-solver results for the same design.
+
+  The simulation never reports `mechanism` itself: an unbraced design shows up as a break or a fall in the test. The diagnosis finds mechanisms with the static solver instead (M9).
 - **Diagnosis engine:** a set of rules, each of which matches a failure pattern. Each rule is a small module in `learning/diagnosis/` with its own tests. The MVP includes these rules:
 
 | Pattern | Explanation | How to think about fixing it |
@@ -188,6 +190,8 @@ Each level is a JSON file. It holds the terrain, anchors, build area, budget, al
 | A cable went slack, then the deck collapsed | Cables can only pull, but this load path needed a member that pushes | Add a compression member, or reshape the bridge so the cable stays in tension |
 | The deck was overloaded between supports | The deck span between supports is too long for its material | Add supports under the deck, or a truss that carries it |
 | A vehicle fell through a gap | The deck isn't continuous, or a deck member broke | Check that the road is continuous from one anchor to the other |
+| A vehicle got stuck (proposed in M9) | Part of the road is steeper than the 25% a vehicle can climb | Flatten that part of the road |
+| A vehicle left the road with nothing broken (proposed in M9) | The deck tilted more than a vehicle can drive on | Stiffen the deck, or check the supports and rollers |
 
 - **Fallback:** if no rule matches, a general card explains the failure type using the member's own numbers.
 - **Card layout:**
@@ -196,9 +200,9 @@ Each level is a JSON file. It holds the terrain, anchors, build area, budget, al
   - **How to think about fixing it** gives options and trade-offs, not a finished answer.
   - **See it** opens Force Analysis on the failed member or joint, with its free body diagram showing.
 
-### 9.2 "Why this works" (paired with Show Solution)
-- **Written explanation:** each reference solution comes with a short piece of text in the level JSON that covers the main idea and the load path.
-- **Generated facts:** the static solver adds facts about the solution. These are the members with the most tension and the most compression, the highest utilisation and where it happens, and the support reactions. Those members are highlighted on the see-through overlay.
+### 9.2 "Why this works" (in hint 4, the full solution)
+- **Written explanation:** each reference solution comes with a short piece of text in the level JSON (`why`) that covers the main idea and the load path.
+- **Generated facts:** the static solver adds facts about the solution. These are the members with the most tension and the most compression, the highest utilisation and where it happens, and the support reactions. Those members are highlighted on the see-through guide.
 - **Compare with my design:** shows the player's last failed design and the solution side by side in Force Analysis, under the same load case.
 
 ### 9.3 Possible later upgrade [Future]
@@ -278,7 +282,7 @@ The optimiser is an offline tool, run with `npm run optimize-level <id>`.
   - the reference design passes with margin;
   - the budget is at least the best known cost × 1.2;
   - ★★★ is reachable;
-  - there is at least one hint and a "Why this works" text.
+  - the hints are complete (two texts, and a valid hint 3: the first third of the span or a `hints.partial` override, as in M8), and there is a "Why this works" text.
 - **Level editor [Future]:** a "Verify level" button runs Steps 1–3. A level can't be published until it passes.
 - **Procedural generator [Future]:** each generated level goes through Steps 1–3 within a time limit. Any seed without a verified solution is thrown away.
 

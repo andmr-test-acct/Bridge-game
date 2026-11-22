@@ -14,7 +14,7 @@ There is one file per milestone. Each criterion traces back to a section of [REQ
 | M6 Game loop | [M06-game-loop.md](M06-game-loop.md) | **Done** (23 criteria, including AC-M6-23 from manual testing). The iPad check is deferred with M12's |
 | M7 Replay | [M07-replay.md](M07-replay.md) | **Done**, signed off on 2026-11-21 (15 criteria; the replay re-runs the simulation). iPad checks deferred |
 | M8 Hints and the solution guide | [M08-hints-solution.md](M08-hints-solution.md) | Approved 2026-11-21 (decisions 1 to 13 recorded; 23 criteria). Four hint tiers: hint 3 shows the first third of the span and hint 4 the whole solution. The assisted rule applies per visit, and stars earned only with help are shown semi-solid (no badge) |
-| M9 Physics explanations | [M09-explanations.md](M09-explanations.md) | Draft |
+| M9 Physics explanations | [M09-explanations.md](M09-explanations.md) | Draft, revised on 2026-11-22 (23 criteria, 9 open decisions). "Why this works" and the compare view live in M8's hint 4. Awaiting approval |
 | M10 Level validation pipeline | [M10-validation.md](M10-validation.md) | Draft |
 | M11 Levels 1–10 and balancing | [M11-levels.md](M11-levels.md) | Draft |
 | M12 Touch and tablet controls (**built after M5**) | [M12-touch.md](M12-touch.md) | **Done** (19 criteria, passing in iPad emulation). Manual checks on a real iPad deferred until one is available |

@@ -43,7 +43,10 @@
   - the reference solution and its robustness;
   - that the budget is at least the best known cost × 1.2;
   - that ★★★ can be reached;
-  - that the level has at least 1 hint and a "Why this works" text.
+  - that the level has its hints and a "Why this works" text. *Revised 2026-11-22 for M8's four-hint scheme:*
+    - `hints` has two texts;
+    - hint 3 is valid, either as the first third of the span or as a `hints.partial` override (AC-M8-10);
+    - `why` is present (AC-M9-20).
 - **AC-M10-14** `[Logic]` (§14.2). Validation runs in Node without a browser, and only imports modules that don't use the browser's page (DOM). The lint rule from AC-M2-11 enforces this.
 - **AC-M10-15** `[Manual]` (§12). The CI workflow runs `validate-levels` on every push. A workflow that runs on a schedule and whenever certain files change runs the drift check, as described above. Both are green.
 
