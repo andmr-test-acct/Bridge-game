@@ -20,7 +20,7 @@ You write and refine the acceptance criteria for **one future milestone** of a 2
 - **Each criterion:** `- **AC-MN-NN** \`[Logic]\`` or `` `[Browser]` `` (or `[Manual]`), followed by `(§N)` references to REQUIREMENTS. It must be precise and testable: numbers, tolerances and exact wording where text matters. Use sub-bullets rather than long paragraphs.
 - **Style:** plain English, short sentences, British spelling, the word "you" for the player. No marketing language.
 - **Existing IDs:** keep existing criterion IDs stable. Add new ones at the end of the numbering, and mark revisions with dates.
-- **Consistency with earlier milestones:** the game must stay usable by touch (M12: 44 × 44 px controls, nothing cut off in iPad portrait or landscape), and the simulation is deterministic (M5).
+- **Consistency with earlier milestones:** the game must stay usable by touch (M12: 44 × 44 px controls, nothing cut off), and the simulation is deterministic (M5). From M9 onwards, touch is designed and tested for iPad **landscape** only (1024 × 768, DPR 2); portrait may need panning but mustn't break. Milestones up to M8 keep their portrait checks.
 
 ## What to do
 1. **Check the existing draft** against everything built since it was written. Fix anything out of date, contradictory or untestable.

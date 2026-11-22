@@ -24,7 +24,7 @@ You write the **acceptance tests** for **one future milestone** of a 2D bridge-b
   - `[Browser]` criteria get Playwright files, `tests/acceptance/mNN/*.spec.ts`, using `useTestBuild()` and the hook.
 - **Contract header:** each file starts with a comment that fixes the interfaces the build must provide: module paths, exported names, data shapes, `data-testid` values and hook methods. Keep these consistent with the criteria's Conventions block, and add to that block if you need more.
 - **Precision:** assert what the criterion says: exact text, tolerances and numbers. Add a "fixture check" where a test only means something if its scenario really produces the situation; see `tests/acceptance/m05/terrain.test.ts`.
-- **Touch:** use `tests/support/touch.ts` (`Fingers`, `IPAD`). Drags pause before lifting, as in that helper.
+- **Touch:** use `tests/support/touch.ts` (`Fingers`, `IPAD`). Drags pause before lifting, as in that helper. From M9 onwards, touch tests cover iPad landscape only (`IPAD_LANDSCAPE`); milestones up to M8 keep their portrait tests.
 - **Determinism:** the simulation is deterministic, so prefer exact checks where they hold.
 - **Lint must pass:** `npm run lint`, with no `any` and no `require`.
 
