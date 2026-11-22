@@ -14,7 +14,8 @@
 //   A visit begins when Build opens on a level (level select: openLevel, Next: leaveResult('next'), the hook:
 //   openCustom). It ends when Build is left for level select or the menu (back(), leaveResult('levels'),
 //   navigate('menu')), when another level or the sandbox opens, and on a reload (a new Game). Testing, the result
-//   panel, the replay, Back to build, Retry, Force Analysis, undo/redo, collapsing hints and hiding the guide don't.
+//   panel, the replay, Back to build (and testing again), Force Analysis, undo/redo, collapsing hints and hiding the
+//   guide don't. There's no Retry (decision 16).
 //   A pass is assisted when visitAssisted || design.origin === 'solution', decided when the run is scored:
 //   ResultInfo.assisted (ObjectiveContext.assisted: objectives.test.ts).
 //   src/learning/hints.ts: assistNote(visitAssisted: boolean, origin: 'player' | 'solution'): string | null, the
@@ -168,7 +169,7 @@ describe('AC-M8-23: what a visit is', () => {
     expect(game.visitAssisted).toBe(false);
   });
 
-  it('AC-M8-23: testing, the result panel, the replay, Back to build, Retry, Force Analysis, undo, redo, collapsing hints and hiding the guide don’t end the visit', () => {
+  it('AC-M8-23: testing, the result panel, the replay, Back to build, testing again, Force Analysis, undo, redo, collapsing hints and hiding the guide don’t end the visit', () => {
     const game = fresh();
     useOwnReference(game);
     game.editor.addMember({ x: 0, y: -2 }, { x: 1, y: -1 }, 'wood');
@@ -200,9 +201,10 @@ describe('AC-M8-23: what a visit is', () => {
     still('the replay');
     game.leaveResult('back');
     still('Back to build');
-    runToEnd(game);
-    game.leaveResult('retry');
-    still('Retry');
+    runToEnd(game); // testing again from Build, on the same visit
+    still('testing again');
+    game.leaveResult('back');
+    still('Back to build again');
   });
 });
 

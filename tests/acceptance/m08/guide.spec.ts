@@ -2,15 +2,19 @@
 // (AC-M8-14).
 //
 // Contract (docs/acceptance/M08-hints-solution.md, Conventions):
-//   src/render/solution-overlay.ts overlayShapes(game, camera): DrawnOverlay | null, in screen pixels; drawDesign draws
-//   it after the terrain, build area and pier slots and before your members, joints, anchors, preview and snap
-//   highlights (decision 4); the hook's getDrawnOverlay() reports it (null whenever it isn't drawn: guide off, Force
-//   Analysis open, Test mode, the result panel, the replay).
+//   src/render/solution-overlay.ts overlayShapes(game, camera): DrawnOverlay | null, in screen pixels; the hook's
+//   getDrawnOverlay() reports it (null whenever it isn't drawn: guide off, Force Analysis open, Test mode, the result
+//   panel, the replay). Revised 2026-11-22 (decision 14): drawDesign draws the see-through piers after the pier slots
+//   and before your members; the guide's dashed members and rings after your members, anchors and joints; and your
+//   placement preview, invalid-drag ring, placement start, snap highlights and cursor after the guide.
 //   `kind` is 'partial' or 'full'. The partial guide draws exactly partialIds(level) (the first third of the span,
 //   or the level's hints.partial override; getHints().partialSource says which), the full guide
-//   every reference member: from/to at their ends' screen positions, the material's colour (MATERIALS[m].colour),
-//   alpha 0.4, width 8 px for road and 5 px otherwise. `joints`: the joints of the members shown. `piers`: piers the
-//   members shown attach to that you haven't bought.
+//   every reference member: from/to at their ends' screen positions, dashed ([10, 6]) in the guide colour #c026d3,
+//   4 px wide for road and 3 px otherwise, at alpha 0.9, or 0.25 when matched (one of your members has ends at its two
+//   end positions within 0.01 m, either order, any material). `joints`: the joints of the members shown, matched
+//   when one of your joints, an anchor or a bought pier is within 0.01 m. `piers`: piers the members shown attach to
+//   that you haven't bought. Open question A (assumed: the criteria as they stand): matching ignores the material, and
+//   the guide has one colour rather than the materials' colours.
 //   Snapping (decision 5): while the guide is drawn, the joints it shows are snap points for placing members within
 //   the AC-M12-03 joint radius (12 px mouse, 28 px touch). Ending on one makes a new joint exactly there
 //   (getEditor().snapTarget is null); your own joints and anchors win when both are in range; span snapping
@@ -19,10 +23,10 @@
 // J1, T1 and T2. River crossing's partial guide stops short of the pier; its full guide shows P1.
 // Hook: getHints(), getDrawnOverlay() (tests/support/hook-m08.ts).
 import { expect, test, type Page } from '@playwright/test';
-import { MATERIALS, type MaterialId } from '../../../src/core/materials';
+import { MATERIALS } from '../../../src/core/materials';
 import { byTestId, clickAt, cost, design, editor, jointAt, level, moveTo, placeMember, toScreen, useTestBuild } from '../../support/game';
 import type { Vec2 } from '../../support/hook';
-import { designM8, drawnOverlay, hints, type DrawnOverlay } from '../../support/hook-m08';
+import { designM8, drawnOverlay, GUIDE, hints, type DrawnOverlay, type HelpHook } from '../../support/hook-m08';
 import { guideOf, hexToRgb, nextFrame, pixelAt, referencePositions, revealTo, showGuide, starter, toScreenAll, unlockAll, type LevelJson } from '../../support/help';
 import { openApp, runTest, startLevel, useDesign } from '../../support/loop';
 import { openReplay } from '../../support/replay';
@@ -43,7 +47,8 @@ async function firstCrossing(page: Page, n: number) {
 }
 
 /** The guide as drawn matches the level's guide of that kind under the current camera. */
-async function expectGuideMatches(page: Page, o: DrawnOverlay | null, lvl: LevelJson, kind: 'partial' | 'full', what: string) {
+// Assumes open question A: one guide colour for every material.
+async function expectGuideMatches(page: Page, o: DrawnOverlay | null, lvl: LevelJson, kind: 'partial' | 'full', what: string, matched: string[] = []) {
   expect(o, `${what}: the guide is drawn`).not.toBeNull();
   expect(o!.kind, what).toBe(kind);
   const g = guideOf(lvl, kind);
@@ -58,13 +63,24 @@ async function expectGuideMatches(page: Page, o: DrawnOverlay | null, lvl: Level
     const ends = (near(drawn.from, a) && near(drawn.to, b)) || (near(drawn.from, b) && near(drawn.to, a));
     expect(ends, `${what}: ${m.id} runs ${JSON.stringify(drawn.from)}–${JSON.stringify(drawn.to)}, expected ${JSON.stringify(a)}–${JSON.stringify(b)}`).toBe(true);
     expect(drawn.material, m.id).toBe(m.material);
-    expect(drawn.colour.toLowerCase(), m.id).toBe(MATERIALS[m.material as MaterialId].colour.toLowerCase());
-    expect(drawn.alpha, m.id).toBeCloseTo(0.4, 9);
-    expect(drawn.width, m.id).toBe(m.material === 'road' ? 8 : 5);
+    expect(drawn.colour.toLowerCase(), `${m.id}: the guide colour`).toBe(GUIDE.colour);
+    expect(drawn.dash, `${m.id}: dashed`).toEqual([...GUIDE.dash]);
+    expect(drawn.width, m.id).toBe(m.material === 'road' ? GUIDE.roadWidth : GUIDE.memberWidth);
+    expect(drawn.matched, `${m.id} matched`).toBe(matched.includes(m.id));
+    expect(drawn.alpha, m.id).toBeCloseTo(drawn.matched ? GUIDE.matchedAlpha : GUIDE.alpha, 9);
   }
   expect(sorted(o!.joints.map((j) => j.id)), `${what}: the joints of the members shown`).toEqual(sorted(g.joints.map((j) => j.id)));
   for (const j of o!.joints) expect(near(j.at, screenOf.get(j.id)!), `${what}: joint ${j.id}`).toBe(true);
 }
+
+/** Load a design and read the guide in the same task, before another frame is drawn ("in the same frame"). */
+const loadAndRead = (page: Page, d: unknown) =>
+  page.evaluate((json) => {
+    window.__bridgeTest!.loadDesign(json);
+    return (window.__bridgeTest as unknown as HelpHook).getDrawnOverlay();
+  }, JSON.stringify(d));
+const matchedIds = (o: DrawnOverlay | null) => sorted(o!.members.filter((m) => m.matched).map((m) => m.id));
+const matchedJoints = (o: DrawnOverlay | null) => sorted(o!.joints.filter((j) => j.matched).map((j) => j.id));
 
 // ---- AC-M8-05 ----
 
@@ -186,26 +202,88 @@ test('AC-M8-13: with a level’s override, the partial guide draws exactly the l
   expect(o!.piers, 'M4 and M12 attach to the pier').toEqual(['P1']);
 });
 
-// Decision 4: the guide is drawn under your members. (Sampled pixels: an opaque member of yours covers the guide.)
-test('AC-M8-13: the guide is drawn under your members, so a member you have traced covers its part of the guide', async ({ page }) => {
+// Assumes open question A: a guide member is matched whatever your member's material.
+test('AC-M8-13: a guide member that one of your members matches (both ends within 0.01 m, either order, any material) fades to 0.25; matching updates in the same frame', async ({ page }) => {
+  await firstCrossing(page, 3); // the partial guide: M1, M5, M6, M7 and M13; joints J1, T1 and T2
+  const first = starter(1);
+  await nextFrame(page);
+  await expectGuideMatches(page, await drawnOverlay(page), first, 'partial', 'nothing built: nothing matched');
+  expect(matchedJoints(await drawnOverlay(page))).toEqual([]);
+
+  // Wood over the guide's road M1; M13 the other way round (T2 to T1); M5 with T1 0.008 m off.
+  const mine = {
+    schemaVersion: 1,
+    joints: [
+      { id: 'K1', x: 2, y: 0 },
+      { id: 'K2', x: 1.008, y: 1.5 },
+      { id: 'K3', x: 3, y: 1.5 },
+    ],
+    members: [
+      { id: 'W1', a: 'A1', b: 'K1', material: 'wood' },
+      { id: 'W2', a: 'K3', b: 'K2', material: 'wood' },
+      { id: 'W3', a: 'A1', b: 'K2', material: 'wood' },
+    ],
+  };
+  let o = await loadAndRead(page, mine);
+  expect(matchedIds(o), 'added: matched in the same frame').toEqual(['M1', 'M13', 'M5']);
+  for (const m of o!.members) expect(m.alpha, m.id).toBeCloseTo(m.matched ? GUIDE.matchedAlpha : GUIDE.alpha, 9);
+  expect(matchedJoints(o), 'your joints within 0.01 m of J1, T1 and T2').toEqual(['J1', 'T1', 'T2']);
+  for (const j of o!.joints) expect(j.matched, j.id).toBe(true);
+  await nextFrame(page);
+  await expectGuideMatches(page, await drawnOverlay(page), first, 'partial', 'three matched', ['M1', 'M13', 'M5']);
+
+  // Moved 0.02 m away: M5, M13 and T1 no longer match.
+  o = await loadAndRead(page, { ...mine, joints: mine.joints.map((j) => (j.id === 'K2' ? { ...j, x: 1.02 } : j)) });
+  expect(matchedIds(o), 'moved').toEqual(['M1']);
+  expect(matchedJoints(o)).toEqual(['J1', 'T2']);
+
+  // A member added on M6 (T1 to J1), then deleted.
+  o = await loadAndRead(page, { ...mine, members: [...mine.members, { id: 'W4', a: 'K2', b: 'K1', material: 'road' }] });
+  expect(matchedIds(o), 'added').toEqual(['M1', 'M13', 'M5', 'M6']);
+  o = await loadAndRead(page, mine);
+  expect(matchedIds(o), 'deleted').toEqual(['M1', 'M13', 'M5']);
+});
+
+// Decision 14: the guide is drawn on top of your members. (Sampled pixels.)
+test('AC-M8-13: the guide’s dashed lines are drawn on top of your members, so a bridge you’ve built never hides them', async ({ page }) => {
   await firstCrossing(page, 0);
-  // Your wood member along the guide's road member M1 (A1 to (2, 0)), which is in the partial guide.
-  await useDesign(page, { schemaVersion: 1, joints: [{ id: 'K1', x: 2, y: 0 }], members: [{ id: 'W1', a: 'A1', b: 'K1', material: 'wood' }] });
+  // Your wood member along the line of the guide's top chord M13 (T1 (1, 1.5) to T2 (3, 1.5)), with different ends, so
+  // it doesn't match: M13 stays at alpha 0.9.
+  await useDesign(page, { schemaVersion: 1, joints: [{ id: 'K1', x: 0, y: 1.5 }, { id: 'K2', x: 2, y: 1.5 }], members: [{ id: 'W1', a: 'K1', b: 'K2', material: 'wood' }] });
   await page.mouse.move(2, 2);
   await nextFrame(page);
-  const traced = await toScreen(page, { x: 1, y: 0 });
-  const untraced = await toScreen(page, { x: 2, y: 1.5 }); // the middle of the guide's top chord M13
-  const without = { traced: await pixelAt(page, traced), untraced: await pixelAt(page, untraced) };
+  const at = await toScreen(page, { x: 1.04, y: 1.5 }); // 2 px from T1: inside the first dash, inside T1's ring
+  const wood = hexToRgb(MATERIALS.wood.colour);
+  const without = await pixelAt(page, at);
+  for (let i = 0; i < 3; i++) expect(Math.abs(without[i] - wood[i]), `fixture check: your wood member there (channel ${i})`).toBeLessThanOrEqual(3);
 
   await revealTo(page, 3);
   await page.mouse.move(2, 2);
   await nextFrame(page);
-  const withGuide = { traced: await pixelAt(page, traced), untraced: await pixelAt(page, untraced) };
-  const wood = hexToRgb(MATERIALS.wood.colour);
-  for (let i = 0; i < 3; i++) expect(Math.abs(withGuide.traced[i] - wood[i]), `your wood member on top (channel ${i})`).toBeLessThanOrEqual(3);
-  expect(withGuide.traced).toEqual(without.traced);
-  expect(withGuide.untraced, 'where nothing is built, the guide shows').not.toEqual(without.untraced);
-  expect(withGuide.untraced.every((v, i) => Math.abs(v - wood[i]) <= 3), 'the guide is see-through, not solid wood').toBe(false);
+  const m13 = (await drawnOverlay(page))!.members.find((m) => m.id === 'M13')!;
+  expect(m13.matched, 'fixture check: not matched').toBe(false);
+  const withGuide = await pixelAt(page, at);
+  const guide = hexToRgb(GUIDE.colour);
+  const blend = guide.map((g, i) => GUIDE.alpha * g + (1 - GUIDE.alpha) * wood[i]);
+  for (let i = 0; i < 3; i++) expect(Math.abs(withGuide[i] - blend[i]), `the dashed guide over your member (channel ${i}): ${withGuide} vs ${blend.map(Math.round)}`).toBeLessThanOrEqual(12);
+});
+
+test('AC-M8-13: see-through piers are drawn before your members, so a filled pier never covers your bridge', async ({ page }) => {
+  await unlockAll(page, build.url());
+  await startLevel(page, 3);
+  const slot = starter(3).pierSlots![0];
+  await setCamera(page, { center: { x: slot.x, y: -1 }, zoom: 40 });
+  // Your wood member crossing the pier slot at y = −1, the pier not bought.
+  await useDesign(page, { schemaVersion: 1, joints: [{ id: 'K1', x: slot.x - 1, y: -1 }, { id: 'K2', x: slot.x + 1, y: -1 }], members: [{ id: 'W1', a: 'K1', b: 'K2', material: 'wood' }] });
+  await page.mouse.move(2, 2);
+  await nextFrame(page);
+  const at = await toScreen(page, { x: slot.x, y: -1 });
+  const without = await pixelAt(page, at);
+  await revealTo(page, 4);
+  await page.mouse.move(2, 2);
+  await nextFrame(page);
+  expect((await drawnOverlay(page))!.piers, 'fixture check: the see-through pier is drawn').toEqual(['P1']);
+  expect(await pixelAt(page, at), 'your member still shows over the see-through pier').toEqual(without);
 });
 
 test('AC-M8-13: the guide isn’t drawn while Force Analysis is open, in Test mode, on the result panel or in the replay; it comes back as it was', async ({ page }) => {

@@ -7,7 +7,7 @@
 //   data-variant) on the right, below the HUD: "card-context", "card-title", "card-what", "card-why", "card-fix" (one
 //   "card-fix-option" per fix), "card-see-it" and "card-close". While it's open both Explain buttons have
 //   aria-pressed="true". It stays open across the replay and the result panel, after See it, and after any return to
-//   Build that stays on the level (open question 2); it closes with Close, a new test (Retry too), leaving the level
+//   Build that stays on the level (open question 2); it closes with Close, a new test (there's no Retry: M8 decision 16), leaving the level
 //   (Level select, the Levels button, the browser's Back out of Build or the result panel) and a reload. Esc and Back
 //   keep their M6/M7/M8 meanings and never close it. Opening and closing it changes nothing else.
 // Hook: getExplanation(), getFocus() (tests/support/hook-m09.ts); getReplay() (M7).
@@ -206,17 +206,13 @@ test('AC-M9-13: Back to build, the replay’s Back to build, Esc and a tap outsi
 
 // ---- It closes ----
 
-test('AC-M9-13: it closes with Close, and with a new test, Retry included', async ({ page }) => {
+test('AC-M9-13: it closes with Close, and with a new test', async ({ page }) => {
   test.setTimeout(90_000);
   await failFixture(page, build.url(), 'long-wood-strut');
   await openExplain(page);
   await byTestId(page, 'card-close').click();
   await expectClosed(page, 'Close');
 
-  await openExplain(page);
-  await byTestId(page, 'result-retry').click();
-  await expectClosed(page, 'Retry');
-  await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
   // A new test started from Build after See it (the only way the panel is still open in Build).
   await openExplain(page);
   await byTestId(page, 'card-see-it').click();

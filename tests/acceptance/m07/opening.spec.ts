@@ -135,7 +135,7 @@ test('AC-M7-07: Result, Esc and the browser’s Back go back to the result panel
     expect(await replay(page), leave).toBeNull();
     expect(await result(page), leave).toEqual(r);
     expect(await byTestId(page, 'result-panel').innerText(), leave).toBe(panelText);
-    for (const b of ['result-back', 'result-retry', 'result-levels', 'result-replay']) await expect(byTestId(page, b), `${leave}: ${b}`).toBeVisible();
+    for (const b of ['result-back', 'result-levels', 'result-replay']) await expect(byTestId(page, b), `${leave}: ${b}`).toBeVisible();
     expect(await simM7(page), `${leave}: the run's last frame, as it was`).toEqual(stopped);
   }
 });
@@ -167,7 +167,7 @@ test('AC-M7-07: Back to build returns to Build exactly as before the test, with 
 });
 
 // Assumes decision 8: no replaying the last run from Build.
-test('AC-M7-07: the replay is dropped on every way back to Build (Back, Retry, Next, Level select) and when another level loads', async ({ page }) => {
+test('AC-M7-07: the replay is dropped on every way back to Build (Back, a new test, Next, Level select) and when another level loads', async ({ page }) => {
   await openApp(page, build.url());
   await startLevel(page, 1);
 
@@ -181,11 +181,13 @@ test('AC-M7-07: the replay is dropped on every way back to Build (Back, Retry, N
   await expect(byTestId(page, 'replay-bar')).toBeHidden();
   await expect(byTestId(page, 'result-replay')).toBeHidden();
 
-  // Retry: the old replay goes, and the new live run has none to show yet.
+  // A new test (Back to build, then Test; Retry was removed by M8 decision 16): the old replay goes, and the new
+  // live run has none to show yet.
   await passWithReference(page, 1);
   await openReplay(page);
   await byTestId(page, 'replay-close').click();
-  await byTestId(page, 'result-retry').click();
+  await byTestId(page, 'result-back').click();
+  await byTestId(page, 'test-start').click();
   await expect(byTestId(page, 'result-panel')).toBeHidden();
   expect(await replay(page)).toBeNull();
   expect((await simM7(page))!.frame, 'a new run, from its start').toBeLessThan(120);

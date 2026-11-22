@@ -222,7 +222,9 @@ test('AC-M8-16: the M8 lines are text, the panel keeps its buttons, and Replay f
   await startLevel(page, 1);
   await passWithReference(page, 1);
   const ownButtons = await panelButtons(page);
-  expect(ownButtons).toEqual(expect.arrayContaining(['result-back', 'result-retry', 'result-next', 'result-levels', 'result-replay']));
+  expect(ownButtons).toEqual(expect.arrayContaining(['result-back', 'result-next', 'result-levels', 'result-replay']));
+  expect(ownButtons, 'no Retry (decision 16)').not.toContain('result-retry');
+  await expect(byTestId(page, 'result-retry')).toHaveCount(0);
 
   await byTestId(page, 'result-levels').click();
   await startLevel(page, 2);
