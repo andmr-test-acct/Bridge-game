@@ -29,6 +29,10 @@ export const NO_HINTS_TITLE = 'This level has no hints';
 
 export const LOADED_MESSAGE = 'Solution loaded. Undo brings your design back. Passes with it count as assisted until it has no members left.';
 
+export const CLEAR_TITLE = 'Clear the bridge?';
+export const CLEAR_BODY = "This removes every member and joint, and sells any pier you've bought. Undo brings it back.";
+export const CLEARED_MESSAGE = 'Bridge cleared. Undo brings it back.';
+
 export const ASSIST_NOTE_VISIT = "You've seen the solution on this visit, so passes count as assisted. Leave the level and come back to build on your own.";
 export const ASSIST_NOTE_ORIGIN = 'Your design came from the solution, so passes count as assisted until it has no members left.';
 

@@ -1,10 +1,10 @@
 // WF-08 Getting help (docs/TESTING.md §5), in its M8 form: reveal hints 1 and 2 (text); reveal hint 3, cancel and then
 // accept the confirmation, and trace part of the solution from the see-through guide; reveal hint 4, load the full
 // solution into the editor (one undo, then redo) and pass: the stars show semi-solid and the next level unlocks. Leave
-// the level and come back (here, by reloading), clear the loaded design, then pass with a design built by hand: the
+// the level and come back (here, by reloading), clear the bridge with Clear, then pass with a design built by hand: the
 // stars turn solid. M9 extends this with "Why this works" in hint 4.
 import { expect, test } from '@playwright/test';
-import { byTestId, clickAt, design, jointAt, placeMember, toScreen, useTestBuild } from '../support/game';
+import { byTestId, design, jointAt, placeMember, toScreen, useTestBuild } from '../support/game';
 import { ASSIST_NOTE_ORIGIN, assistedLine, expectedStars, hintItem, starter } from '../support/help';
 import { designM8, drawnOverlay, hints, progressM8, resultM8 } from '../support/hook-m08';
 import { openApp, startLevel } from '../support/loop';
@@ -78,16 +78,12 @@ test('WF-08: getting help', async ({ page }) => {
   expect((await designM8(page)).origin).toBe('solution');
   await expect(byTestId(page, 'assist-note')).toHaveText(ASSIST_NOTE_ORIGIN);
 
-  // 6. Delete every member: the design is your own again. Rebuild the truss by hand and pass without help.
-  await byTestId(page, 'tool-select').click();
+  // 6. Clear the bridge (the Clear button and its confirmation): the design is your own again. Rebuild the truss by
+  // hand and pass without help.
   const anchors = await page.evaluate(() => window.__bridgeTest!.getLevel().anchors);
   const pos = new Map([...anchors, ...l1.reference.joints].map((p) => [p.id, { x: p.x, y: p.y }]));
-  for (const m of l1.reference.members) {
-    const a = pos.get(m.a)!;
-    const b = pos.get(m.b)!;
-    await clickAt(page, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-    await page.keyboard.press('Delete');
-  }
+  await byTestId(page, 'clear-design').click();
+  await byTestId(page, 'clear-confirm-ok').click();
   expect((await design(page)).members).toEqual([]);
   expect((await designM8(page)).origin).toBe('player');
   await expect(byTestId(page, 'assist-note')).toBeHidden();

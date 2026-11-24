@@ -74,12 +74,11 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const banner = el('div', { 'data-testid': 'failure-banner', class: 'failure-banner', role: 'alert' });
   const actions = el('div', { class: 'result-actions' });
   const back = button('result-back', 'Back to build', () => game.leaveResult('back'), 'primary');
-  const retry = button('result-retry', '↻ Retry', () => game.leaveResult('retry'));
   const next = button('result-next', 'Next level →', () => game.leaveResult('next'));
   const toLevels = button('result-levels', 'Level select', () => game.leaveResult('levels'));
   const replay = button('result-replay', '⏪ Replay', () => game.openReplay());
   replay.title = 'Watch the test again: scrub, step and slow it down';
-  actions.append(back, retry, next, toLevels, replay);
+  actions.append(back, next, toLevels, replay);
   panel.append(title, stars, assistedNote, hintsLine, costLine, thresholds, banner, actions);
   backdrop.append(panel);
 

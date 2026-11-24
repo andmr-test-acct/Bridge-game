@@ -9,8 +9,8 @@ import { referenceOf } from '../../src/learning/solution';
 import { LEVELS } from '../../src/levels';
 import { starStates } from '../../src/scoring/stars';
 import { Camera } from '../../src/render/camera';
-import { drawDesign } from '../../src/render/design-renderer';
-import { overlayShapes } from '../../src/render/solution-overlay';
+import { DESIGN_COLOURS, drawDesign } from '../../src/render/design-renderer';
+import { GUIDE_DASH, GUIDE_MATCHED_ALPHA, GUIDE_OUTLINE, overlayShapes } from '../../src/render/solution-overlay';
 import { PROGRESS_KEY, Progress } from '../../src/storage/progress';
 import { recordingContext } from '../support/fake-canvas';
 
@@ -196,17 +196,77 @@ describe('the guide as drawn', () => {
     expect(overlayShapes(game, camera())!.piers).toEqual([]);
   });
 
-  it('is drawn after the pier slots and before the player’s members', () => {
+  it('draws its dashed lines and rings after your members, anchors and joints, and your building feedback after them', () => {
     const { game } = newGame();
     game.openCustom(LEVELS[0]);
-    game.editor.addMember({ x: 0, y: 0 }, { x: 2, y: 0 }, 'wood');
+    game.editor.addMember({ x: 0, y: -2 }, { x: 1, y: -1 }, 'wood'); // not on the guide: nothing matches
     for (let i = 0; i < 3; i++) reveal(game);
+    game.builder.pointerDown({ world: { x: 0, y: 0 }, pxToWorld: 0.02 });
+    game.builder.pointerMove({ world: { x: 1, y: 0 }, pxToWorld: 0.02 });
     const { ctx, calls } = recordingContext();
     drawDesign(ctx, camera(), game);
-    const alphas = calls.flatMap((c, i) => (c.op === 'set:globalAlpha' && c.args[0] === 0.4 ? [i] : []));
-    const player = calls.findIndex((c) => c.op === 'set:strokeStyle' && c.args[0] === MATERIALS.wood.colour && calls[calls.indexOf(c) + 1]?.op === 'set:lineWidth' && calls[calls.indexOf(c) + 1].args[0] === 5 && calls.indexOf(c) > alphas[alphas.length - 1]);
-    expect(alphas.length, 'the guide’s members are drawn see-through').toBeGreaterThan(0);
-    expect(player, 'the player’s member is drawn after the guide').toBeGreaterThan(alphas[alphas.length - 1]);
+    const dashed = calls.flatMap((c, i) => (c.op === 'setLineDash' && JSON.stringify(c.args[0]) === JSON.stringify(GUIDE_DASH) ? [i] : []));
+    expect(dashed.length, 'each of the five guide members is drawn dashed').toBe(5);
+    const first = dashed[0];
+    const last = dashed[dashed.length - 1];
+    const lastIndexOf = (pred: (c: (typeof calls)[number], i: number) => boolean) => calls.reduce((n, c, i) => (pred(c, i) ? i : n), -1);
+    const member = calls.findIndex((c, i) => c.op === 'set:lineWidth' && c.args[0] === 5 && calls[i - 1]?.args[0] === MATERIALS.wood.colour);
+    const joint = lastIndexOf((c) => c.op === 'set:fillStyle' && c.args[0] === DESIGN_COLOURS.joint);
+    expect(first, 'after your members').toBeGreaterThan(member);
+    expect(first, 'after your joints').toBeGreaterThan(joint);
+    const preview = lastIndexOf((c) => c.op === 'set:globalAlpha' && c.args[0] === 0.55);
+    expect(preview, 'your placement preview on top of the guide').toBeGreaterThan(last);
+    const outline = calls.findIndex((c, i) => c.op === 'set:strokeStyle' && c.args[0] === GUIDE_OUTLINE && i > first);
+    const dashColour = calls.findIndex((c, i) => c.op === 'set:strokeStyle' && c.args[0] === MATERIALS.wood.colour && i > outline);
+    expect(outline, 'the dark outline').toBeGreaterThan(-1);
+    expect(dashColour, 'then the dash in the material colour').toBeGreaterThan(outline);
+  });
+
+  it('draws the see-through pier before your members, so it never covers your bridge', () => {
+    const { game } = newGame();
+    game.openCustom(LEVELS[2]);
+    game.editor.addMember({ x: 7, y: -1 }, { x: 9, y: -1 }, 'wood');
+    for (let i = 0; i < 4; i++) reveal(game);
+    const { ctx, calls } = recordingContext();
+    drawDesign(ctx, camera(), game);
+    const pier = calls.findIndex((c) => c.op === 'fillRect' && calls[calls.indexOf(c) - 1]?.args[0] === '#9ca3af' && calls[calls.indexOf(c) - 2]?.args[0] === 0.4);
+    const member = calls.findIndex((c, i) => c.op === 'set:lineWidth' && c.args[0] === 5 && calls[i - 1]?.args[0] === MATERIALS.wood.colour);
+    expect(pier, 'the see-through pier is drawn').toBeGreaterThan(-1);
+    expect(pier).toBeLessThan(member);
+  });
+});
+
+describe('matching the guide to your bridge', () => {
+  it('fades a guide member only when yours is in the same place AND the same material', () => {
+    const { game } = newGame();
+    game.openCustom(LEVELS[0]);
+    for (let i = 0; i < 3; i++) reveal(game);
+    const cam = camera();
+    const matched = () => overlayShapes(game, cam)!.members.filter((m) => m.matched).map((m) => m.id);
+    expect(matched()).toEqual([]);
+    game.editor.addMember({ x: 0, y: 0 }, { x: 2, y: 0 }, 'wood'); // M1 is road: the wrong material
+    expect(matched()).toEqual([]);
+    game.editor.setMemberMaterial('M1', 'road');
+    expect(matched()).toEqual(['M1']);
+    const m = overlayShapes(game, cam)!.members.find((q) => q.id === 'M1')!;
+    expect([m.alpha, m.dash, m.outline.colour, m.colour]).toEqual([GUIDE_MATCHED_ALPHA, [10, 6], GUIDE_OUTLINE, MATERIALS.road.colour]);
+    game.editor.deleteMember('M1');
+    expect(matched()).toEqual([]);
+  });
+
+  it('fades a guide joint when one of your joints, an anchor, or a bought pier is within 0.01 m', () => {
+    const { game } = newGame();
+    game.openCustom(LEVELS[2]);
+    for (let i = 0; i < 4; i++) reveal(game);
+    const cam = camera();
+    const joints = () => overlayShapes(game, cam)!.joints.filter((j) => j.matched).map((j) => j.id);
+    expect(joints()).toEqual([]);
+    game.editor.addMember({ x: 0, y: 0 }, { x: 2, y: 0 }, 'road');
+    expect(joints(), 'your joint at J1 (2, 0)').toContain('J1');
+    game.editor.addMember({ x: 2, y: 0 }, { x: 4, y: 0 }, 'road');
+    expect(joints()).toEqual(['J1', 'J2']);
+    game.editor.deleteJoint('J2');
+    expect(joints(), 'J1 stays: A1–J1 still ends there').toEqual(['J1']);
   });
 });
 

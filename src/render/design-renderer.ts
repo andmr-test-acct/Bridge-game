@@ -8,7 +8,7 @@ import type { Game } from '../game';
 import { simMemberStyle } from '../ui/test-session';
 import { analysisArrows } from './analysis-arrows';
 import { analysisLabels } from './analysis-labels';
-import { drawOverlay, overlayShapes } from './solution-overlay';
+import { drawOverlayLines, drawOverlayPiers, overlayShapes } from './solution-overlay';
 import type { Camera } from './camera';
 import { STRESS_COLOURS } from './stress-colours';
 
@@ -68,9 +68,10 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
 
   ctx.lineCap = 'round';
   drawPiersAndGoal(ctx, camera, game);
-  // The solution guide goes under the player's members, joints and anchors (M8, decision 4).
+  // The solution guide (M8, decisions 14 and 17): its see-through piers go under the player's members, its dashed
+  // lines and rings on top of the whole bridge, and the building feedback on top of those.
   const guide = overlayShapes(game, camera);
-  if (guide) drawOverlay(ctx, camera, game, guide);
+  if (guide) drawOverlayPiers(ctx, camera, game, guide);
 
   if (game.test) {
     drawSimulation(ctx, camera, game);
@@ -99,27 +100,6 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
     }
   }
 
-  // Placement preview.
-  if (builder.placing && builder.preview) {
-    const a = s(builder.placing.from);
-    const b = s(builder.preview.to);
-    ctx.save();
-    if (builder.preview.valid) {
-      ctx.globalAlpha = 0.55;
-      line(ctx, a, b, MATERIALS[builder.material].colour, MATERIALS[builder.material].deck ? ROAD_WIDTH_PX : MEMBER_WIDTH_PX);
-    } else {
-      ctx.setLineDash([8, 6]);
-      line(ctx, a, b, DESIGN_COLOURS.invalid, 3);
-    }
-    ctx.restore();
-  }
-
-  // Invalid drag target.
-  if (builder.drag && !builder.drag.valid) {
-    const p = s(builder.drag.to);
-    circle(ctx, p, 7, null, DESIGN_COLOURS.invalid, 2);
-  }
-
   // Anchors: a pin is a triangle; a roller is a triangle on two wheels over a ground line.
   const anchors = game.editor.anchors();
   for (const { id, symbol } of anchorSymbols(anchors)) {
@@ -144,6 +124,30 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
     const p = s(pos.get(j.id)!);
     if (builder.selection?.kind === 'joint' && builder.selection.id === j.id) circle(ctx, p, 9, null, DESIGN_COLOURS.selection, 3);
     circle(ctx, p, 4.5, DESIGN_COLOURS.joint, DESIGN_COLOURS.jointEdge, 1.5);
+  }
+
+  // The guide's dashed members and rings, over the bridge.
+  if (guide) drawOverlayLines(ctx, guide);
+
+  // Placement preview.
+  if (builder.placing && builder.preview) {
+    const a = s(builder.placing.from);
+    const b = s(builder.preview.to);
+    ctx.save();
+    if (builder.preview.valid) {
+      ctx.globalAlpha = 0.55;
+      line(ctx, a, b, MATERIALS[builder.material].colour, MATERIALS[builder.material].deck ? ROAD_WIDTH_PX : MEMBER_WIDTH_PX);
+    } else {
+      ctx.setLineDash([8, 6]);
+      line(ctx, a, b, DESIGN_COLOURS.invalid, 3);
+    }
+    ctx.restore();
+  }
+
+  // Invalid drag target.
+  if (builder.drag && !builder.drag.valid) {
+    const p = s(builder.drag.to);
+    circle(ctx, p, 7, null, DESIGN_COLOURS.invalid, 2);
   }
 
   // Placement start and snapped cursor (Build tool).

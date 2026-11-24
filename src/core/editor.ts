@@ -255,6 +255,16 @@ export class Editor {
   }
 
   /**
+   * Remove every member and joint and sell every bought pier, as one undoable step (M8, AC-M8-24). On a design that is
+   * already empty it changes nothing and adds no undo step.
+   */
+  clear(): EditResult {
+    const c = this.current;
+    if (!c.members.length && !c.joints.length && !c.piers?.length) return UNCHANGED;
+    return this.commit(emptyDesign());
+  }
+
+  /**
    * Replace the design with a copy of `solution` marked origin 'solution', as one undoable step (M8, AC-M8-06).
    * Loading a design that already equals the solution changes nothing and adds no undo step.
    */

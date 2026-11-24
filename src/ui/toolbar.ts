@@ -73,6 +73,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   del.title = 'Delete the selected member or joint (Delete / Backspace)';
   const analysis = button('analysis-toggle', 'Force Analysis', () => game.analysis.toggle());
   analysis.title = 'Force Analysis (F): see tension and compression; select a joint for its free body diagram';
+  const clear = button('clear-design', 'Clear', () => game.clearDesign());
+  clear.title = 'Clear the whole bridge (asks first; Undo brings it back)';
   const hint = button('hint-button', 'Hint', () => game.revealHint());
   const undo = button('undo', 'Undo', () => b().undo());
   undo.title = 'Undo (Ctrl+Z)';
@@ -91,7 +93,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   // Starting speed (AC-M5-24).
   const startSpeed = button('test-speed', '', () => game.setStartSpeed(game.startSpeed === 1 ? SLOW_MOTION : 1));
   startSpeed.title = 'Speed the test starts at: normal, or slow motion to watch closely';
-  bar.append(levelsBtn, toolBuild, toolSelect, del, cancelPlacing, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo, el('span', { class: 'sep' }), analysis, hint, vehicleWrap, startSpeed, testStart);
+  bar.append(levelsBtn, toolBuild, toolSelect, del, cancelPlacing, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo, clear, el('span', { class: 'sep' }), analysis, hint, vehicleWrap, startSpeed, testStart);
   const buildControls = [toolBuild, toolSelect, mirror, grid, analysis, testStart, startSpeed];
 
   // Level note (AC-M6-23): the level's description, and how its pier works.
@@ -168,7 +170,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     hint.hidden = game.place.kind === 'sandbox';
     hint.textContent = game.hintsAvailable ? hintButtonLabel(revealed) : 'Hint';
     hint.title = game.hintsAvailable ? hintButtonTitle(revealed) : NO_HINTS_TITLE;
-    hint.disabled = testing || !game.hintsAvailable || revealed >= HINT_COUNT || !!game.confirm;
+    hint.disabled = testing || !game.hintsAvailable || revealed >= HINT_COUNT || game.modalOpen;
+    clear.disabled = !game.canClear;
 
     vehicleWrap.hidden = !game.canChooseVehicle;
     vehicle.value = game.vehicleChoice;

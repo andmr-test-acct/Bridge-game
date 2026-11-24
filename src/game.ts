@@ -8,7 +8,7 @@ import { DEFAULT_LEVEL, sceneOf, type LevelSpec, type LoadedLevel } from './core
 import { VEHICLES, choiceVehicles, isVehicleId, vehicleChoiceOf, type VehicleChoice } from './core/vehicles';
 import type { Scene } from './core/scene';
 import { LEVELS } from './levels';
-import { HINT_COUNT, LOADED_MESSAGE, type GuideKind } from './learning/hints';
+import { CLEARED_MESSAGE, HINT_COUNT, LOADED_MESSAGE, type GuideKind } from './learning/hints';
 import { guideParts, referenceOf } from './learning/solution';
 import { failureBanner } from './scoring/banner';
 import { evaluateLevel } from './scoring/objectives';
@@ -92,6 +92,8 @@ export class Game {
   hintsCollapsed = false;
   /** Hint 3 and hint 4 are expanded on this visit (they start collapsed on a new visit). */
   expanded: { partial: boolean; full: boolean } = { partial: false, full: false };
+  /** The Clear confirmation is open (AC-M8-24). Not part of the visit's help state, but it ends with it. */
+  clearConfirm = false;
   /** What accepting the confirmation does: reveal the next hint, or just turn a guide on. */
   private pendingConfirm: { kind: GuideKind; reveal: boolean } | null = null;
   /** Hints revealed on a custom level: in memory only. */
@@ -159,6 +161,7 @@ export class Game {
     this.beforeTest = { analysisOpen: this.analysis.open, kept: this.keeper?.save() };
     this.confirm = null;
     this.pendingConfirm = null;
+    this.clearConfirm = false;
     this.builder.cancel();
     this.analysis.setOpen(false);
     this.result = null;
@@ -234,12 +237,11 @@ export class Game {
   }
 
   /** Leave the result panel. Every way out returns to Build first (AC-M6-13). */
-  leaveResult(action: 'back' | 'retry' | 'next' | 'levels'): void {
+  leaveResult(action: 'back' | 'next' | 'levels'): void {
     if (!this.test) return;
     const canGoNext = this.result?.canGoNext ?? false;
     this.resetTest();
-    if (action === 'retry') this.startTest();
-    else if (action === 'next' && canGoNext && this.place.kind === 'level') this.openLevel(this.place.index + 1);
+    if (action === 'next' && canGoNext && this.place.kind === 'level') this.openLevel(this.place.index + 1);
     else if (action === 'levels') this.navigate('levels');
   }
 
@@ -340,9 +342,44 @@ export class Game {
     return guideParts(this.level, kind)?.joints.map((j) => ({ x: j.x, y: j.y })) ?? [];
   }
 
+  /** A confirmation dialog is open: the canvas and the keyboard shortcuts are left alone until it's answered. */
+  get modalOpen(): boolean {
+    return this.confirm !== null || this.clearConfirm;
+  }
+
+  /** There is something to clear: a member, a joint or a bought pier. */
+  get hasDesign(): boolean {
+    const d = this.editor.design;
+    return d.members.length > 0 || d.joints.length > 0 || !!d.piers?.length;
+  }
+
+  /** The Clear button can be pressed (AC-M8-24). */
+  get canClear(): boolean {
+    return this.screen === 'build' && !this.test && !this.modalOpen && this.hasDesign;
+  }
+
+  /** The Clear button: cancel any placement and ask first. */
+  clearDesign(): void {
+    if (!this.canClear) return;
+    this.builder.abort();
+    this.clearConfirm = true;
+    this.emit('change');
+  }
+
+  /** Clear (true) or Cancel (false). Clearing is one undo step. */
+  answerClear(ok: boolean): void {
+    if (!this.clearConfirm) return;
+    this.clearConfirm = false;
+    if (ok) {
+      this.builder.selection = null;
+      if (this.editor.clear().changed) this.builder.say(CLEARED_MESSAGE);
+    }
+    this.emit('change');
+  }
+
   /** The Hint button: reveal the next hint. Hints 3 and 4 ask first until the visit is assisted. */
   revealHint(): void {
-    if (this.test || this.screen !== 'build' || !this.hintsAvailable || this.confirm) return;
+    if (this.test || this.screen !== 'build' || !this.hintsAvailable || this.modalOpen) return;
     const next = this.hintsRevealed() + 1;
     if (next > HINT_COUNT) return;
     if (next <= 2) {
@@ -364,7 +401,7 @@ export class Game {
 
   /** A hint's Show guide / Hide guide button (asks first while the visit isn't assisted). */
   toggleGuide(kind: GuideKind): void {
-    if (this.test || this.screen !== 'build' || !this.hintsAvailable || this.confirm) return;
+    if (this.test || this.screen !== 'build' || !this.hintsAvailable || this.modalOpen) return;
     if (this.guide === kind) {
       this.guide = 'off';
     } else if (!this.visitAssisted) {
@@ -399,7 +436,7 @@ export class Game {
 
   /** Load into editor: the reference replaces the design, as one undoable step (AC-M8-06). */
   loadSolution(): void {
-    if (this.test || this.screen !== 'build' || this.guide !== 'full') return;
+    if (this.test || this.screen !== 'build' || this.guide !== 'full' || this.modalOpen) return;
     const ref = referenceOf(this.level);
     if (!ref) return;
     this.builder.cancel();
@@ -421,6 +458,7 @@ export class Game {
   /** A visit begins or ends: nothing of the help state is kept (AC-M8-23). */
   private resetVisit(): void {
     this.visitAssisted = false;
+    this.clearConfirm = false;
     this.guide = 'off';
     this.confirm = null;
     this.pendingConfirm = null;

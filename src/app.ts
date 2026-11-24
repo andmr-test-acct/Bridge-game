@@ -12,6 +12,7 @@ import { CameraInput } from './ui/input';
 import { mountAnalysisPanel, type AnalysisPanel } from './ui/analysis-panel';
 import { mountToolbar, type Toolbar } from './ui/toolbar';
 import { mountHintPanel, type HintPanel } from './ui/hint-panel';
+import { mountClearDialog, type ClearDialog } from './ui/clear-dialog';
 import { mountScreens, type Screens } from './ui/screens';
 import { mountReplayBar, type ReplayBar } from './ui/replay-bar';
 import { LEVELS } from './levels';
@@ -100,6 +101,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const panel: AnalysisPanel | null = opts.ui ? mountAnalysisPanel(opts.ui, game, camera) : null;
   // Mounted after the analysis bar, so the hint panel sits below it and never pushes it down over the scene.
   const hintPanel: HintPanel | null = opts.ui ? mountHintPanel(opts.ui, game) : null;
+  const clearDialog: ClearDialog | null = opts.ui ? mountClearDialog(opts.ui, game) : null;
   // Browser history: each screen is a history entry, so Back goes back a screen (AC-M6-06). The replay is an entry
   // of its own over the result panel, so Back from the replay goes back to the panel (AC-M7-07).
   let restoring = false;
@@ -146,6 +148,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     if (kind === 'change') {
       toolbar?.update();
       hintPanel?.update();
+      clearDialog?.update();
       panel?.update();
       replayBar?.update();
       if (!replayOpen && game.replay && opts.gameLoop) history.pushState({ ...historyState(), replay: true }, '');
@@ -214,6 +217,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       offGame();
       toolbar?.dispose();
       hintPanel?.dispose();
+      clearDialog?.dispose();
       panel?.dispose();
       screens?.dispose();
       replayBar?.dispose();
