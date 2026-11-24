@@ -5,17 +5,18 @@
 // data-index="4"), after Load into editor and only while the full guide is on: "why-toggle" (collapsed by default,
 // decision 6) and "why-section", holding "why-text" (the level's `why`), one "why-fact" per fact (data-kind tension |
 // compression | utilisation | reaction, data-id) and "why-compare". While it's open the facts' members are drawn
-// highlighted on the full guide (getDrawnOverlay().members[i].highlighted; a soil anchor named as the highest load is in
-// `anchors`). "compare-view" replaces the main canvas: two "compare-pane" (data-side mine | solution), each with a
-// "compare-canvas", a heading ("Your design" | "The solution") and "compare-row" figures (data-key cost, members,
+// highlighted on the full guide (getDrawnOverlay().members[i].highlighted, with `halo` { colour '#ffd54f', width
+// outline.width + 6 } and the drawn `alpha`, 0.9 even when matched; a soil anchor named as the highest load is in
+// `anchors`), revised 2026-11-24 for M8 decisions 14 and 17. "compare-view" replaces the main canvas: two
+// "compare-pane" (data-side mine | solution), each with a "compare-canvas", a heading ("Your design" | "The solution") and "compare-row" figures (data-key cost, members,
 // utilisation, tension, compression, reaction-{anchor id}), and "compare-close". Force Analysis's bar drives both panes.
 // Both panes' cameras move together (open question 1). Nothing in it edits the design.
 // Hook: getWhy(), getCompare(), getDrawnOverlay() (M9 additions), getHints() (M8), getAnalysis() (M4/M5).
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, design, openLevel, useTestBuild } from '../../support/game';
-import { analysisM5, compare, overlayM9, why } from '../../support/hook-m09';
+import { analysisM5, compare, HIGHLIGHT, overlayM9, why } from '../../support/hook-m09';
 import { hints } from '../../support/hook-m08';
-import { helpLevel, money, nextFrame, referenceCost, revealTo, showGuide, starter, storage } from '../../support/help';
+import { helpLevel, hexToRgb, money, nextFrame, pixelAt, referenceCost, revealTo, showGuide, starter, storage } from '../../support/help';
 import { openApp, runTest, startLevel, useDesign } from '../../support/loop';
 import { diagnosisFixture } from '../../support/diagnosis';
 import { openExplain, overlap, panel } from '../../support/explain';
@@ -115,22 +116,37 @@ test('AC-M9-15: Why this works is hidden whenever the full guide isn’t on, and
 
 // ---- AC-M9-16 ----
 
-test('AC-M9-16: while Why is open the facts’ members are highlighted on the full guide; closing it, hiding the guide or Force Analysis removes them', async ({ page }) => {
+// Revised 2026-11-24 (M8 decisions 14 and 17): a solid #ffd54f halo under the dashed, material-coloured guide.
+test('AC-M9-16: while Why is open the facts’ members are highlighted with a #ffd54f halo 6 px wider than their outline; closing it, hiding the guide or Force Analysis removes them', async ({ page }) => {
   await fullGuide(page);
   await nextFrame(page);
-  expect((await overlayM9(page))!.members.every((m) => !m.highlighted), 'nothing highlighted before').toBe(true);
+  const plain = (await overlayM9(page))!;
+  expect(plain.members.every((m) => !m.highlighted && m.halo === null), 'nothing highlighted before').toBe(true);
   await openWhy(page);
   await nextFrame(page);
   const w = (await why(page))!;
   const o = (await overlayM9(page))!;
   expect(o.kind).toBe('full');
-  expect(o.members.filter((m) => m.highlighted).map((m) => m.id).sort()).toEqual([...w.highlighted.members].sort());
   expect(w.highlighted.members.length).toBeGreaterThan(0);
+  expect(o.members.filter((m) => m.highlighted).map((m) => m.id).sort()).toEqual([...w.highlighted.members].sort());
   expect([...o.anchors].sort()).toEqual([...w.highlighted.anchors].sort());
+  for (const m of o.members) {
+    if (m.highlighted) {
+      expect(m.halo, `${m.id}: a halo`).toEqual({ colour: HIGHLIGHT.colour, width: m.outline.width + HIGHLIGHT.extra });
+      expect(m.halo!.width, `${m.id}: 12 px for road, 11 px otherwise`).toBe(m.material === 'road' ? 12 : 11);
+      expect(m.alpha, `${m.id}: drawn at 0.9`).toBeCloseTo(0.9, 9);
+    } else {
+      // Members the facts don't name look exactly as in AC-M8-13.
+      const before = plain.members.find((q) => q.id === m.id)!;
+      expect({ ...m, highlighted: undefined }, `${m.id}: as without Why`).toEqual({ ...before, highlighted: undefined });
+    }
+  }
 
   await byTestId(page, 'why-toggle').click();
   await nextFrame(page);
-  expect((await overlayM9(page))!.members.every((m) => !m.highlighted), 'Why closed').toBe(true);
+  const closed = (await overlayM9(page))!;
+  expect(closed.members.every((m) => !m.highlighted && m.halo === null), 'Why closed').toBe(true);
+  expect(closed.anchors).toEqual([]);
 
   await byTestId(page, 'why-toggle').click();
   await byTestId(page, 'analysis-toggle').click();
@@ -140,6 +156,47 @@ test('AC-M9-16: while Why is open the facts’ members are highlighted on the fu
   await byTestId(page, 'hint-guide-full').click(); // hide the guide
   await nextFrame(page);
   expect(await overlayM9(page)).toBeNull();
+});
+
+test('AC-M9-16: a highlighted member you’ve already built gets its full alpha back while highlighted, stays matched, and fades again when the highlight goes', async ({ page }) => {
+  await fullGuide(page);
+  await byTestId(page, 'solution-load').click(); // your design is now the reference: every guide member is matched
+  await nextFrame(page);
+  const loaded = (await overlayM9(page))!;
+  expect(loaded.members.every((m) => m.matched && Math.abs(m.alpha - 0.25) < 1e-9), 'fixture check: all matched, faded').toBe(true);
+  await openWhy(page);
+  await nextFrame(page);
+  const w = (await why(page))!;
+  const o = (await overlayM9(page))!;
+  for (const m of o.members) {
+    expect(m.matched, `${m.id} stays matched`).toBe(true);
+    expect(m.alpha, `${m.id}: ${m.highlighted ? 'highlighted: 0.9' : 'not named: 0.25'}`).toBeCloseTo(w.highlighted.members.includes(m.id) ? 0.9 : 0.25, 9);
+  }
+  await byTestId(page, 'why-toggle').click();
+  await nextFrame(page);
+  expect((await overlayM9(page))!.members.every((m) => Math.abs(m.alpha - 0.25) < 1e-9), 'faded again').toBe(true);
+});
+
+test('AC-M9-16: the halo shows round the dark outline: beside a highlighted member the scene is the halo’s yellow', async ({ page }) => {
+  await fullGuide(page);
+  await page.mouse.move(2, 2);
+  await openWhy(page);
+  await page.mouse.move(2, 2);
+  await nextFrame(page);
+  const o = (await overlayM9(page))!;
+  const m = o.members.find((q) => q.highlighted)!;
+  // 4.5 px off the member's middle, at right angles: outside its outline (at most 3 px each side), inside its halo
+  // (at least 5.5 px each side).
+  const len = Math.hypot(m.to.x - m.from.x, m.to.y - m.from.y);
+  const at = { x: (m.from.x + m.to.x) / 2 + (-(m.to.y - m.from.y) / len) * 4.5, y: (m.from.y + m.to.y) / 2 + ((m.to.x - m.from.x) / len) * 4.5 };
+  const lit = await pixelAt(page, at);
+  await byTestId(page, 'why-toggle').click();
+  await page.mouse.move(2, 2);
+  await nextFrame(page);
+  const unlit = await pixelAt(page, at);
+  const yellow = hexToRgb(HIGHLIGHT.colour);
+  const blend = yellow.map((c, i) => HIGHLIGHT.alpha * c + (1 - HIGHLIGHT.alpha) * unlit[i]);
+  for (let i = 0; i < 3; i++) expect(Math.abs(lit[i] - blend[i]), `the halo at 0.9 over the scene (channel ${i}): ${lit} vs ${blend.map(Math.round)}`).toBeLessThanOrEqual(15);
 });
 
 // ---- AC-M9-17 ----

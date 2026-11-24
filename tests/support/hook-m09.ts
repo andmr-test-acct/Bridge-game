@@ -6,7 +6,8 @@
 //   getFocus()        what See it marks in Build (the highlight colour #ffd54f), or null.
 //   getWhy()          "Why this works" in hint 4: its text, facts and what they mark on the guide; null unless open.
 //   getCompare()      the split screen; null unless it's open.
-//   getDrawnOverlay() (M8) each member gains `highlighted`, and the result gains `anchors` (ringed soil anchors).
+//   getDrawnOverlay() (M8) each member gains `highlighted` and `halo`, its `alpha` is the drawn alpha, and the result
+//                     gains `anchors` (ringed soil anchors). Revised 2026-11-24 for M8 decisions 14 and 17.
 //   getResult()       gains `leftRoad`, as in SimResult (open question 3: an additive SimResult field).
 //   getAnalysis()     (M4/M5, already built) is typed here with M5's `critical` and `positionText`, which the M4 part
 //                     of hook.ts doesn't list.
@@ -91,10 +92,22 @@ export interface CompareInfo {
   panes: ComparePane[];
 }
 
+/**
+ * getDrawnOverlay() with M9's highlights (revised 2026-11-24 for M8 decisions 14 and 17): a highlighted member has a
+ * solid halo under its outline and dash, and its `alpha` is the drawn alpha (0.9 while highlighted, even if matched).
+ */
 export interface DrawnOverlayM9 extends Omit<DrawnOverlay, 'members'> {
-  members: (DrawnOverlay['members'][number] & { highlighted: boolean })[];
+  members: (DrawnOverlay['members'][number] & {
+    highlighted: boolean;
+    /** null unless highlighted; width = outline.width + GUIDE_HIGHLIGHT_EXTRA (12 px for road, 11 px otherwise). */
+    halo: null | { colour: string; width: number };
+  })[];
+  /** The soil anchors ringed as the highest load. */
   anchors: string[];
 }
+
+/** M9's highlight constants (src/render/solution-overlay.ts, beside M8's). */
+export const HIGHLIGHT = { colour: '#ffd54f', extra: 6, ringRadius: 11, ringWidth: 3.5, alpha: 0.9 } as const;
 
 export interface LeftRoad {
   vehicleId: string;
