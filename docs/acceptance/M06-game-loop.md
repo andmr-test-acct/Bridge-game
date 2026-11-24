@@ -15,7 +15,7 @@
   - main menu: `main-menu`, `menu-play`, `menu-sandbox`;
   - level select: `level-select`, `level-tile` (`data-level-id`, `data-stars`, `data-locked`) holding `level-tile-assisted`, and `level-select-back`;
   - Build: `levels-button`;
-  - result panel: `result-panel`, `result-title`, `result-stars`, `result-cost`, `result-thresholds`, `failure-banner`, `result-back`, `result-retry`, `result-next`, `result-levels`;
+  - result panel: `result-panel`, `result-title`, `result-stars`, `result-cost`, `result-thresholds`, `failure-banner`, `result-back`, `result-next`, `result-levels` (*Retry removed 2026-11-22 (M8 play-testing):* there's no `result-retry` any more);
   - `storage-notice`.
 - **Test hook:** adds `getScreen()`, `getProgress()`, `getResult()` and `getBestDesign(id)`. `getLevel()` gains `id` and `pierSlots`. `loadLevel(json)` opens a level straight in Build, outside progress.
 
@@ -30,7 +30,7 @@
 - **AC-M6-05** `[Logic]` (§7.1). A level's anchors keep their type (rock or soil) and their pull-out capacity all the way into the simulation.
 
 ## Flow and progression
-- **AC-M6-06** `[Browser]` (§2). Main menu → Level select → Build → Test → Result → (Back to build | Retry | Next | Level select) all work. The browser's Back button takes you back one screen. Esc does too on menus and the result panel. In Build, Esc keeps its building meaning (cancel a placement or clear a selection), and a **Levels** button goes back to level select.
+- **AC-M6-06** `[Browser]` (§2). Main menu → Level select → Build → Test → Result → (Back to build | Next | Level select) all work. *Retry removed 2026-11-22 (M8 play-testing).* The browser's Back button takes you back one screen. Esc does too on menus and the result panel. In Build, Esc keeps its building meaning (cancel a placement or clear a selection), and a **Levels** button goes back to level select.
 - **AC-M6-07** `[Browser]` (§2). On a fresh profile, only level 1 is unlocked. Passing level N with at least ★ unlocks level N+1. Locked levels can't be opened.
 - **AC-M6-08** `[Browser]` (§2). Level select shows, for each level, the best number of stars earned, whether it's locked, and the space reserved for the assisted badge (used in M8).
 
@@ -50,7 +50,7 @@
   - When a run stops (3 simulated seconds after its result, AC-M5-22), a result panel appears over the frozen scene, so the bridge or the wreck stays visible behind it.
   - After a win, it shows the stars earned and the cost compared with the ★★ and ★★★ thresholds.
   - After a loss, it shows the reason and the failure banner (AC-M6-14).
-  - Its buttons are **Back to build** (the default), **Retry** (back to build and test again straight away), **Next** (only after a pass) and **Level select**. Esc, or tapping outside the panel, counts as Back to build.
+  - Its buttons are **Back to build** (the default), **Next** (only after a pass) and **Level select**, plus M7's **Replay**. *Retry removed 2026-11-22 (M8 play-testing).* (It used to have **Retry**: back to build and test again straight away. Replay does that job better.) Esc, or tapping outside the panel, counts as Back to build.
   - Any of these returns to Build automatically, with everything as it was before the test: the design, the camera, the tool, and Force Analysis open or closed with its load case. There is no separate Reset step. The Test bar's Reset button still ends a test early.
   - The starting speed and vehicle choice are preferences, so they stay as they were.
   - In the sandbox, the panel shows the outcome and failure banner without stars.
@@ -109,7 +109,7 @@
 Use the single-file build on your laptop (opened straight from disk), and look out for the following.
 
 **The loop**
-- [x] Main menu → Level select → Build → Test → result panel → Back to build / Retry / Next / Level select all feel smooth, with no dead ends and no screen you can't get out of.
+- [x] Main menu → Level select → Build → Test → result panel → Back to build / Next / Level select all feel smooth, with no dead ends and no screen you can't get out of.
 - [x] The browser's Back button goes back one screen. Esc on a menu or the result panel goes back, but in Build it only cancels a placement or clears a selection: it never throws you out of a level by surprise.
 
 **The result panel and the automatic return to Build**
@@ -119,7 +119,7 @@ Use the single-file build on your laptop (opened straight from disk), and look o
   - the camera where you had it;
   - the same tool selected;
   - Force Analysis open or closed as before, on the same load case.
-- [x] **Retry** goes back and runs the test again straight away, with no extra clicks.
+- [x] ~~**Retry** goes back and runs the test again straight away, with no extra clicks.~~ *Retry removed 2026-11-22 (M8 play-testing).*
 - [x] Your speed (Normal or Slow-mo) and vehicle choices stay as you set them, so you don't have to set them again for each test.
 - [x] The Test bar's Reset still stops a test early when you don't want to wait for the result.
 

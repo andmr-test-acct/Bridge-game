@@ -97,7 +97,7 @@
 - **AC-M7-07** `[Browser]` (§2, §5). *Revised 2026-11-21.* **Leaving the replay.**
   - **Result** (`replay-close`), Esc and the browser's Back button go back one screen, as in AC-M6-06. The result panel appears again over the run's last frame, exactly as it was before, with all its M6 buttons.
   - **Back to build** (`replay-build`) does the same as the panel's Back to build. You're back in Build with everything as it was before the test (AC-M6-13).
-  - The replay is dropped whenever you return to Build, by any route (including Retry, Next and Level select), and whenever another level is loaded. `getSim()` and `getReplay()` are then null. A new test makes a new replay.
+  - The replay is dropped whenever you return to Build, by any route (including Next and Level select; *Retry removed 2026-11-22 (M8 play-testing)*), and whenever another level is loaded. `getSim()` and `getReplay()` are then null. A new test makes a new replay.
   - The replay never changes the design: it's deep-equal to the design before the test.
 
 ## The scrubber and the controls

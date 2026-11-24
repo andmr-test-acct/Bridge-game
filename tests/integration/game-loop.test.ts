@@ -46,7 +46,7 @@ describe('the game loop', () => {
     expect(again.last(LEVELS[0].id)?.members).toHaveLength((LEVELS[0].reference as { members: unknown[] }).members.length);
   });
 
-  it('returning from the result restores Force Analysis and the camera, and Retry starts a fresh run', () => {
+  it('returning from the result restores Force Analysis and the camera, and testing again starts a fresh run', () => {
     const game = new Game();
     let camera = { zoom: 50 };
     game.keeper = { save: () => ({ ...camera }), restore: (c) => (camera = c as typeof camera) };
@@ -59,7 +59,8 @@ describe('the game loop', () => {
     camera = { zoom: 99 };
     for (let i = 0; i < 6000 && !game.test!.ended; i++) game.test!.advance(0.25);
     game.finishTest();
-    game.leaveResult('retry');
+    game.leaveResult('back'); // Back to build, then Test (Retry was removed by M8 decision 16)
+    game.startTest();
     expect(game.test).not.toBeNull();
     expect(game.test!.sim.time).toBe(0);
     expect(camera.zoom).toBe(50);

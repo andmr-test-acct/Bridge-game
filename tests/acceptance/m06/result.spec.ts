@@ -2,8 +2,8 @@
 // failure banner (AC-M6-14).
 //
 // Contract (data-testid): result panel "result-panel" with "result-title", "result-stars" (data-stars; hidden in the
-// sandbox), "result-cost", "result-thresholds", "failure-banner", and buttons "result-back", "result-retry",
-// "result-next" (only after a pass) and "result-levels". hook.getResult() mirrors the panel. A level loaded through
+// sandbox), "result-cost", "result-thresholds", "failure-banner", and buttons "result-back", "result-next" (only after
+// a pass) and "result-levels". (Retry was removed by M8 decision 16; testing again is Back to build, then Test.) hook.getResult() mirrors the panel. A level loaded through
 // hook.loadLevel opens straight in Build, outside progress.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,11 +41,11 @@ test('AC-M6-13: after a win the panel shows stars and the cost against the thres
   await expect(byTestId(page, 'result-cost')).toContainText(money(r.cost));
   await expect(byTestId(page, 'result-thresholds')).toContainText(money(level.stars.two));
   await expect(byTestId(page, 'result-thresholds')).toContainText(money(level.stars.three));
-  for (const b of ['result-back', 'result-retry', 'result-next', 'result-levels']) await expect(byTestId(page, b)).toBeVisible();
+  for (const b of ['result-back', 'result-next', 'result-levels']) await expect(byTestId(page, b)).toBeVisible();
   await expect(byTestId(page, 'scene-canvas')).toBeVisible();
 });
 
-test('AC-M6-13: every way out of the panel returns to Build exactly as it was before the test; Retry tests again', async ({ page }) => {
+test('AC-M6-13: every way out of the panel returns to Build exactly as it was before the test; Test then tests again', async ({ page }) => {
   test.setTimeout(120_000); // five full runs of the level
   await openApp(page, build.url());
   await startLevel(page, 1);
@@ -76,7 +76,8 @@ test('AC-M6-13: every way out of the panel returns to Build exactly as it was be
   }
 
   await runTest(page);
-  await byTestId(page, 'result-retry').click();
+  await byTestId(page, 'result-back').click();
+  await byTestId(page, 'test-start').click();
   await expect(byTestId(page, 'result-panel')).toBeHidden();
   await expect.poll(async () => (await sim(page))?.running ?? false).toBe(true);
   expect((await sim(page))!.time).toBeLessThan(2);

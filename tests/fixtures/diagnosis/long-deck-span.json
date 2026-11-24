@@ -1,0 +1,284 @@
+{
+  "description": "River crossing without its pier, under the truck: a steel truss 2 m deep in the middle but only 0.3 m deep at its ends. Its first failure is road member M1 (x 0 to 2) in tension, outside the middle third (AC-M9-06).",
+  "level": {
+    "base": "river-crossing",
+    "overrides": {}
+  },
+  "design": {
+    "schemaVersion": 1,
+    "joints": [
+      {
+        "id": "J1",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "id": "J2",
+        "x": 4,
+        "y": 0
+      },
+      {
+        "id": "J3",
+        "x": 6,
+        "y": 0
+      },
+      {
+        "id": "J4",
+        "x": 8,
+        "y": 0
+      },
+      {
+        "id": "J5",
+        "x": 10,
+        "y": 0
+      },
+      {
+        "id": "J6",
+        "x": 12,
+        "y": 0
+      },
+      {
+        "id": "J7",
+        "x": 14,
+        "y": 0
+      },
+      {
+        "id": "T1",
+        "x": 1,
+        "y": 0.3
+      },
+      {
+        "id": "T2",
+        "x": 3,
+        "y": 2
+      },
+      {
+        "id": "T3",
+        "x": 5,
+        "y": 2
+      },
+      {
+        "id": "T4",
+        "x": 7,
+        "y": 2
+      },
+      {
+        "id": "T5",
+        "x": 9,
+        "y": 2
+      },
+      {
+        "id": "T6",
+        "x": 11,
+        "y": 2
+      },
+      {
+        "id": "T7",
+        "x": 13,
+        "y": 2
+      },
+      {
+        "id": "T8",
+        "x": 15,
+        "y": 0.3
+      }
+    ],
+    "members": [
+      {
+        "id": "M1",
+        "a": "A1",
+        "b": "J1",
+        "material": "road"
+      },
+      {
+        "id": "M2",
+        "a": "J1",
+        "b": "J2",
+        "material": "road"
+      },
+      {
+        "id": "M3",
+        "a": "J2",
+        "b": "J3",
+        "material": "road"
+      },
+      {
+        "id": "M4",
+        "a": "J3",
+        "b": "J4",
+        "material": "road"
+      },
+      {
+        "id": "M5",
+        "a": "J4",
+        "b": "J5",
+        "material": "road"
+      },
+      {
+        "id": "M6",
+        "a": "J5",
+        "b": "J6",
+        "material": "road"
+      },
+      {
+        "id": "M7",
+        "a": "J6",
+        "b": "J7",
+        "material": "road"
+      },
+      {
+        "id": "M8",
+        "a": "J7",
+        "b": "A2",
+        "material": "road"
+      },
+      {
+        "id": "M9",
+        "a": "A1",
+        "b": "T1",
+        "material": "steel"
+      },
+      {
+        "id": "M10",
+        "a": "T1",
+        "b": "J1",
+        "material": "steel"
+      },
+      {
+        "id": "M11",
+        "a": "J1",
+        "b": "T2",
+        "material": "steel"
+      },
+      {
+        "id": "M12",
+        "a": "T2",
+        "b": "J2",
+        "material": "steel"
+      },
+      {
+        "id": "M13",
+        "a": "J2",
+        "b": "T3",
+        "material": "steel"
+      },
+      {
+        "id": "M14",
+        "a": "T3",
+        "b": "J3",
+        "material": "steel"
+      },
+      {
+        "id": "M15",
+        "a": "J3",
+        "b": "T4",
+        "material": "steel"
+      },
+      {
+        "id": "M16",
+        "a": "T4",
+        "b": "J4",
+        "material": "steel"
+      },
+      {
+        "id": "M17",
+        "a": "J4",
+        "b": "T5",
+        "material": "steel"
+      },
+      {
+        "id": "M18",
+        "a": "T5",
+        "b": "J5",
+        "material": "steel"
+      },
+      {
+        "id": "M19",
+        "a": "J5",
+        "b": "T6",
+        "material": "steel"
+      },
+      {
+        "id": "M20",
+        "a": "T6",
+        "b": "J6",
+        "material": "steel"
+      },
+      {
+        "id": "M21",
+        "a": "J6",
+        "b": "T7",
+        "material": "steel"
+      },
+      {
+        "id": "M22",
+        "a": "T7",
+        "b": "J7",
+        "material": "steel"
+      },
+      {
+        "id": "M23",
+        "a": "J7",
+        "b": "T8",
+        "material": "steel"
+      },
+      {
+        "id": "M24",
+        "a": "T8",
+        "b": "A2",
+        "material": "steel"
+      },
+      {
+        "id": "M25",
+        "a": "T1",
+        "b": "T2",
+        "material": "steel"
+      },
+      {
+        "id": "M26",
+        "a": "T2",
+        "b": "T3",
+        "material": "steel"
+      },
+      {
+        "id": "M27",
+        "a": "T3",
+        "b": "T4",
+        "material": "steel"
+      },
+      {
+        "id": "M28",
+        "a": "T4",
+        "b": "T5",
+        "material": "steel"
+      },
+      {
+        "id": "M29",
+        "a": "T5",
+        "b": "T6",
+        "material": "steel"
+      },
+      {
+        "id": "M30",
+        "a": "T6",
+        "b": "T7",
+        "material": "steel"
+      },
+      {
+        "id": "M31",
+        "a": "T7",
+        "b": "T8",
+        "material": "steel"
+      }
+    ]
+  },
+  "expect": {
+    "rule": "deck-overload",
+    "reason": "vehicle_fell",
+    "failure": {
+      "memberId": "M1",
+      "mode": "tension",
+      "loadCase": "vehicle"
+    }
+  }
+}

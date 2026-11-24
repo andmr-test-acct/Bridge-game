@@ -1,0 +1,196 @@
+{
+  "description": "First crossing: a deck that starts 0.25 m below the approach road, and climbs back to the far bank at exactly 25% (0.25 m over 1 m). The step on its own is driveable; the car stalls on the climb once the deck sags under it, with nothing broken, and no road member rising more than 25% as built (AC-M9-18, step). The criteria name 0.3 m; at 0.3 m the car grounds on the bank’s corner and falls instead.",
+  "level": {
+    "base": "first-crossing",
+    "overrides": {}
+  },
+  "design": {
+    "schemaVersion": 1,
+    "joints": [
+      {
+        "id": "J1",
+        "x": -0.1,
+        "y": -0.25
+      },
+      {
+        "id": "J2",
+        "x": 1.9,
+        "y": -0.25
+      },
+      {
+        "id": "J3",
+        "x": 3.9,
+        "y": -0.25
+      },
+      {
+        "id": "J4",
+        "x": 5.9,
+        "y": -0.25
+      },
+      {
+        "id": "J5",
+        "x": 7,
+        "y": -0.25
+      },
+      {
+        "id": "T1",
+        "x": 0.8999999999999999,
+        "y": 1.15
+      },
+      {
+        "id": "T2",
+        "x": 2.9,
+        "y": 1.15
+      },
+      {
+        "id": "T3",
+        "x": 4.9,
+        "y": 1.15
+      },
+      {
+        "id": "T4",
+        "x": 6.45,
+        "y": 1.15
+      },
+      {
+        "id": "T5",
+        "x": 7.5,
+        "y": 1.275
+      }
+    ],
+    "members": [
+      {
+        "id": "M1",
+        "a": "J1",
+        "b": "J2",
+        "material": "road"
+      },
+      {
+        "id": "M2",
+        "a": "J2",
+        "b": "J3",
+        "material": "road"
+      },
+      {
+        "id": "M3",
+        "a": "J3",
+        "b": "J4",
+        "material": "road"
+      },
+      {
+        "id": "M4",
+        "a": "J4",
+        "b": "J5",
+        "material": "road"
+      },
+      {
+        "id": "M5",
+        "a": "J5",
+        "b": "A2",
+        "material": "road"
+      },
+      {
+        "id": "M6",
+        "a": "J1",
+        "b": "T1",
+        "material": "wood"
+      },
+      {
+        "id": "M7",
+        "a": "T1",
+        "b": "J2",
+        "material": "wood"
+      },
+      {
+        "id": "M8",
+        "a": "J2",
+        "b": "T2",
+        "material": "wood"
+      },
+      {
+        "id": "M9",
+        "a": "T2",
+        "b": "J3",
+        "material": "wood"
+      },
+      {
+        "id": "M10",
+        "a": "J3",
+        "b": "T3",
+        "material": "wood"
+      },
+      {
+        "id": "M11",
+        "a": "T3",
+        "b": "J4",
+        "material": "wood"
+      },
+      {
+        "id": "M12",
+        "a": "J4",
+        "b": "T4",
+        "material": "wood"
+      },
+      {
+        "id": "M13",
+        "a": "T4",
+        "b": "J5",
+        "material": "wood"
+      },
+      {
+        "id": "M14",
+        "a": "J5",
+        "b": "T5",
+        "material": "wood"
+      },
+      {
+        "id": "M15",
+        "a": "T5",
+        "b": "A2",
+        "material": "wood"
+      },
+      {
+        "id": "M16",
+        "a": "T1",
+        "b": "T2",
+        "material": "wood"
+      },
+      {
+        "id": "M17",
+        "a": "T2",
+        "b": "T3",
+        "material": "wood"
+      },
+      {
+        "id": "M18",
+        "a": "T3",
+        "b": "T4",
+        "material": "wood"
+      },
+      {
+        "id": "M19",
+        "a": "T4",
+        "b": "T5",
+        "material": "wood"
+      },
+      {
+        "id": "S1",
+        "a": "A1",
+        "b": "J1",
+        "material": "wood"
+      },
+      {
+        "id": "S2",
+        "a": "A3",
+        "b": "J1",
+        "material": "wood"
+      }
+    ]
+  },
+  "expect": {
+    "rule": "vehicle-stalled",
+    "variant": "step",
+    "reason": "stalled",
+    "failure": null
+  }
+}
