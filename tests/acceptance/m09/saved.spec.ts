@@ -73,6 +73,12 @@ test('AC-M9-22: reloading with the panel or the compare view open opens the game
 });
 
 test('AC-M9-22: levels without why still load: a v1 level, and a v2 level from before M9, with no Why this works', async ({ page }) => {
+  // Fixture check: a level with a why (First crossing) offers Why this works on hint 4, so its absence below means something.
+  await openApp(page, build.url());
+  await startLevel(page, 1);
+  await revealTo(page, 4);
+  await expect(byTestId(page, 'why-toggle'), 'fixture check: First crossing offers Why this works').toBeVisible();
+
   await openLevel(page, build.url(), loadFixture('levels/m4-analysis.json'));
   expect(await page.evaluate(() => window.__bridgeTest!.getLevel().id)).toBe('m4-analysis');
   await openLevel(page, build.url(), helpLevel());
