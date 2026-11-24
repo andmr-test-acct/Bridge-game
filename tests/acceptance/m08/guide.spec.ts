@@ -47,7 +47,7 @@ async function firstCrossing(page: Page, n: number) {
 }
 
 /** The guide as drawn matches the level's guide of that kind under the current camera. */
-// Assumes open question A: one guide colour for every material.
+// Decision 17: each dash in its member's material colour, over a dark dashed outline.
 async function expectGuideMatches(page: Page, o: DrawnOverlay | null, lvl: LevelJson, kind: 'partial' | 'full', what: string, matched: string[] = []) {
   expect(o, `${what}: the guide is drawn`).not.toBeNull();
   expect(o!.kind, what).toBe(kind);
@@ -63,14 +63,19 @@ async function expectGuideMatches(page: Page, o: DrawnOverlay | null, lvl: Level
     const ends = (near(drawn.from, a) && near(drawn.to, b)) || (near(drawn.from, b) && near(drawn.to, a));
     expect(ends, `${what}: ${m.id} runs ${JSON.stringify(drawn.from)}–${JSON.stringify(drawn.to)}, expected ${JSON.stringify(a)}–${JSON.stringify(b)}`).toBe(true);
     expect(drawn.material, m.id).toBe(m.material);
-    expect(drawn.colour.toLowerCase(), `${m.id}: the guide colour`).toBe(GUIDE.colour);
+    expect(drawn.colour.toLowerCase(), `${m.id}: its material's colour`).toBe(MATERIALS[m.material as keyof typeof MATERIALS].colour.toLowerCase());
+    expect(drawn.outline.colour.toLowerCase(), `${m.id}: the dark outline`).toBe(GUIDE.outline);
     expect(drawn.dash, `${m.id}: dashed`).toEqual([...GUIDE.dash]);
     expect(drawn.width, m.id).toBe(m.material === 'road' ? GUIDE.roadWidth : GUIDE.memberWidth);
+    expect(drawn.outline.width, `${m.id}: outline width`).toBe(drawn.width + GUIDE.outlineExtra);
     expect(drawn.matched, `${m.id} matched`).toBe(matched.includes(m.id));
     expect(drawn.alpha, m.id).toBeCloseTo(drawn.matched ? GUIDE.matchedAlpha : GUIDE.alpha, 9);
   }
   expect(sorted(o!.joints.map((j) => j.id)), `${what}: the joints of the members shown`).toEqual(sorted(g.joints.map((j) => j.id)));
-  for (const j of o!.joints) expect(near(j.at, screenOf.get(j.id)!), `${what}: joint ${j.id}`).toBe(true);
+  for (const j of o!.joints) {
+    expect(near(j.at, screenOf.get(j.id)!), `${what}: joint ${j.id}`).toBe(true);
+    expect(j.colour.toLowerCase(), `${what}: joint ${j.id} ring in the outline colour`).toBe(GUIDE.outline);
+  }
 }
 
 /** Load a design and read the guide in the same task, before another frame is drawn ("in the same frame"). */
@@ -202,15 +207,15 @@ test('AC-M8-13: with a level’s override, the partial guide draws exactly the l
   expect(o!.piers, 'M4 and M12 attach to the pier').toEqual(['P1']);
 });
 
-// Assumes open question A: a guide member is matched whatever your member's material.
-test('AC-M8-13: a guide member that one of your members matches (both ends within 0.01 m, either order, any material) fades to 0.25; matching updates in the same frame', async ({ page }) => {
+// Decision 17: a guide member is matched only by your member of the same material.
+test('AC-M8-13: a guide member that one of your members matches (both ends within 0.01 m, either order, same material) fades to 0.25; matching updates in the same frame', async ({ page }) => {
   await firstCrossing(page, 3); // the partial guide: M1, M5, M6, M7 and M13; joints J1, T1 and T2
   const first = starter(1);
   await nextFrame(page);
   await expectGuideMatches(page, await drawnOverlay(page), first, 'partial', 'nothing built: nothing matched');
   expect(matchedJoints(await drawnOverlay(page))).toEqual([]);
 
-  // Wood over the guide's road M1; M13 the other way round (T2 to T1); M5 with T1 0.008 m off.
+  // Road over the guide's road M1; wood M13 the other way round (T2 to T1); wood M5 with T1 0.008 m off.
   const mine = {
     schemaVersion: 1,
     joints: [
@@ -219,7 +224,7 @@ test('AC-M8-13: a guide member that one of your members matches (both ends withi
       { id: 'K3', x: 3, y: 1.5 },
     ],
     members: [
-      { id: 'W1', a: 'A1', b: 'K1', material: 'wood' },
+      { id: 'W1', a: 'A1', b: 'K1', material: 'road' },
       { id: 'W2', a: 'K3', b: 'K2', material: 'wood' },
       { id: 'W3', a: 'A1', b: 'K2', material: 'wood' },
     ],
@@ -237,8 +242,13 @@ test('AC-M8-13: a guide member that one of your members matches (both ends withi
   expect(matchedIds(o), 'moved').toEqual(['M1']);
   expect(matchedJoints(o)).toEqual(['J1', 'T2']);
 
-  // A member added on M6 (T1 to J1), then deleted.
+  // The wrong material in the right place doesn't match: road where M6 (T1 to J1) is wood.
   o = await loadAndRead(page, { ...mine, members: [...mine.members, { id: 'W4', a: 'K2', b: 'K1', material: 'road' }] });
+  expect(matchedIds(o), 'road where the solution has wood: still bright').toEqual(['M1', 'M13', 'M5']);
+  o = await loadAndRead(page, { ...mine, members: [...mine.members.filter((m) => m.id !== 'W1'), { id: 'W1', a: 'A1', b: 'K1', material: 'wood' }] });
+  expect(matchedIds(o), 'wood where the solution has road (M1): still bright').toEqual(['M13', 'M5']);
+  // A member added on M6 in wood, then deleted.
+  o = await loadAndRead(page, { ...mine, members: [...mine.members, { id: 'W4', a: 'K2', b: 'K1', material: 'wood' }] });
   expect(matchedIds(o), 'added').toEqual(['M1', 'M13', 'M5', 'M6']);
   o = await loadAndRead(page, mine);
   expect(matchedIds(o), 'deleted').toEqual(['M1', 'M13', 'M5']);
@@ -247,15 +257,16 @@ test('AC-M8-13: a guide member that one of your members matches (both ends withi
 // Decision 14: the guide is drawn on top of your members. (Sampled pixels.)
 test('AC-M8-13: the guide’s dashed lines are drawn on top of your members, so a bridge you’ve built never hides them', async ({ page }) => {
   await firstCrossing(page, 0);
-  // Your wood member along the line of the guide's top chord M13 (T1 (1, 1.5) to T2 (3, 1.5)), with different ends, so
-  // it doesn't match: M13 stays at alpha 0.9.
-  await useDesign(page, { schemaVersion: 1, joints: [{ id: 'K1', x: 0, y: 1.5 }, { id: 'K2', x: 2, y: 1.5 }], members: [{ id: 'W1', a: 'K1', b: 'K2', material: 'wood' }] });
+  // Your road member along the line of the guide's wood top chord M13 (T1 (1, 1.5) to T2 (3, 1.5)), with different
+  // ends and a different material, so it doesn't match: M13 stays at alpha 0.9, in wood's colour.
+  await useDesign(page, { schemaVersion: 1, joints: [{ id: 'K1', x: 0, y: 1.5 }, { id: 'K2', x: 2, y: 1.5 }], members: [{ id: 'W1', a: 'K1', b: 'K2', material: 'road' }] });
   await page.mouse.move(2, 2);
   await nextFrame(page);
   const at = await toScreen(page, { x: 1.04, y: 1.5 }); // 2 px from T1: inside the first dash, inside T1's ring
   const wood = hexToRgb(MATERIALS.wood.colour);
+  const road = hexToRgb(MATERIALS.road.colour);
   const without = await pixelAt(page, at);
-  for (let i = 0; i < 3; i++) expect(Math.abs(without[i] - wood[i]), `fixture check: your wood member there (channel ${i})`).toBeLessThanOrEqual(3);
+  for (let i = 0; i < 3; i++) expect(Math.abs(without[i] - road[i]), `fixture check: your road member there (channel ${i})`).toBeLessThanOrEqual(3);
 
   await revealTo(page, 3);
   await page.mouse.move(2, 2);
@@ -263,8 +274,9 @@ test('AC-M8-13: the guide’s dashed lines are drawn on top of your members, so 
   const m13 = (await drawnOverlay(page))!.members.find((m) => m.id === 'M13')!;
   expect(m13.matched, 'fixture check: not matched').toBe(false);
   const withGuide = await pixelAt(page, at);
-  const guide = hexToRgb(GUIDE.colour);
-  const blend = guide.map((g, i) => GUIDE.alpha * g + (1 - GUIDE.alpha) * wood[i]);
+  // The wood dash over its dark outline, both at alpha 0.9, over your road member.
+  const outline = hexToRgb(GUIDE.outline);
+  const blend = wood.map((w, i) => GUIDE.alpha * w + (1 - GUIDE.alpha) * (GUIDE.alpha * outline[i] + (1 - GUIDE.alpha) * road[i]));
   for (let i = 0; i < 3; i++) expect(Math.abs(withGuide[i] - blend[i]), `the dashed guide over your member (channel ${i}): ${withGuide} vs ${blend.map(Math.round)}`).toBeLessThanOrEqual(12);
 });
 

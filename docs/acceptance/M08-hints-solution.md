@@ -43,6 +43,7 @@
     - Taps still go through the guide, and snapping to its joints is unchanged.
 15. **A Clear button** in the Build toolbar removes the whole bridge after a confirmation, as one undoable step (AC-M8-24).
 16. **Retry is removed from the result panel.** It only re-ran the same deterministic test, which Replay does better. The panel's buttons are now Back to build, Next (after a pass), Level select and Replay. M6, M7 and M9 are updated to match.
+17. **The guide keeps the materials' colours** (2026-11-24, revises part of decision 14). Each dashed line is drawn in its member's material colour over a dark dashed outline, so it shows which material to use and still stands out. A guide member only counts as built (matched) when your member is in the same place **and** of the same material.
 
 *Review 2026-11-21, after M7 and AC-M5-28/29 were built:* the browser's Back button from the replay keeps the visit (AC-M8-23); River crossing's hint 2 now says "as long as" rather than "as hard as" First crossing (it has a truck, not a car); Soft ground's hint 2 points at Force Analysis's anchor check (AC-M5-28); and the milestone is renamed from "Hints and Show Solution", since there's no Show Solution button.
 
@@ -105,7 +106,8 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - `ResultInfo` gains `assisted: boolean` and `hintsUsed: number`. *Revised 2026-11-21 (decision 10):* it also gains `starStates`, which is how the panel draws its three stars (AC-M8-08).
 - **Rendering:** `src/render/solution-overlay.ts` provides `overlayShapes(game, camera): DrawnOverlay | null`, in screen pixels. `drawDesign` draws it, and the test hook reports it. This follows the pattern of `analysisArrows`.
   - *Revised 2026-11-22 (decision 14):* it also exports:
-    - `GUIDE_COLOUR = '#c026d3'` (a strong fuchsia, unlike any material, stress or selection colour);
+    - ~~`GUIDE_COLOUR = '#c026d3'`~~ *(replaced 2026-11-24, decision 17)*: `GUIDE_OUTLINE = '#111827'`, the dark outline under each dash and the colour of the guide's joint rings. The dash itself is the member's material colour (`MATERIALS[material].colour`);
+    - `GUIDE_OUTLINE_EXTRA = 2` (px): the outline is this much wider than the dash;
     - `GUIDE_DASH = [10, 6]` (10 px dashes with 6 px gaps);
     - `GUIDE_ALPHA = 0.9` and `GUIDE_MATCHED_ALPHA = 0.25`;
     - `GUIDE_MATCH_TOLERANCE = 0.01` (m).
@@ -155,7 +157,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - The M6 `level-tile-assisted` slot stays on every tile (AC-M6-08), always empty and hidden. Semi-solid stars replace the badge it was reserved for.
 - **Test hook:** new methods go in a planned `tests/support/hook-m08.ts` contract, kept apart from `hook.ts` until M8 is built, as M7 did:
   - `getHints(): { available: boolean; revealed: number; texts: string[]; panelOpen: boolean; guide: 'off' | 'partial' | 'full'; confirmOpen: boolean; visitAssisted: boolean; partialMembers: string[]; partialSource: 'first-third' | 'override' | null; solutionCost: number | null }`. `texts` holds the revealed hint 1 and 2 texts.
-  - `getDrawnOverlay(): null | { kind: 'partial' | 'full'; members: { id; material; from: Vec2; to: Vec2; colour: string; alpha: number; width: number; dash: number[]; matched: boolean }[]; joints: { id; at: Vec2; matched: boolean }[]; piers: string[] }`. Positions are in screen pixels. It is null whenever the guide isn't drawn. *Revised 2026-11-22 (decision 14):* `dash` and `matched` are new, and `colour` is now `GUIDE_COLOUR`.
+  - `getDrawnOverlay(): null | { kind: 'partial' | 'full'; members: { id; material; from: Vec2; to: Vec2; colour: string; alpha: number; width: number; dash: number[]; matched: boolean }[]; joints: { id; at: Vec2; matched: boolean }[]; piers: string[] }`. Positions are in screen pixels. It is null whenever the guide isn't drawn. *Revised 2026-11-22 (decision 14):* `dash` and `matched` are new. *Revised 2026-11-24 (decision 17):* `colour` is the material's colour, and members gain `outline: { colour: string; width: number }` (`GUIDE_OUTLINE`, `width + GUIDE_OUTLINE_EXTRA`); joints gain `colour` (`GUIDE_OUTLINE`).
   - `getDesign()` gains `origin: 'player' | 'solution'`.
   - Each `getProgress()` entry keeps `stars` (with help, as `Progress.stars`) and gains `ownStars`, `assistedStars` and `hintsUsed`. *Revised 2026-11-21:* the entry's `assisted` field is gone.
   - `getResult()` gains `assisted: boolean`, `hintsUsed: number` and `starStates: StarState[]`.
@@ -260,10 +262,11 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **Members:** `getDrawnOverlay().kind` is `'partial'` or `'full'`.
     - The partial guide draws exactly the members of `partialIds(level)`, from the first third or the override. The full guide draws every reference member.
     - Each one runs between the screen positions of its two joints or anchors, within 0.5 px.
-    - Each is drawn as a dashed line in the guide colour #c026d3, with 10 px dashes and 6 px gaps (`dash` is `[10, 6]`) and square-ended dashes, so the gaps show. It's 4 px wide for road and 3 px for the other materials. (This replaces "in its material's colour, at alpha 0.4".)
+    - Each is drawn as a dashed line with 10 px dashes and 6 px gaps (`dash` is `[10, 6]`) and square-ended dashes, so the gaps show. It's 4 px wide for road and 3 px for the other materials.
+    - *Revised 2026-11-24 (decision 17):* the dash is in the member's **material colour**, drawn over a dark dashed outline (`GUIDE_OUTLINE`, #111827, 2 px wider, with the same dash pattern), so it stands out over the sky, the terrain and your own members and still shows which material to use.
     - An unmatched member is drawn at alpha 0.9. A matched one fades to alpha 0.25.
-  - **Matching:** a guide member is matched (`matched: true`) when your design has a member whose two ends are at the guide member's two end positions, within 0.01 m, in either order. Material doesn't matter. When you add, delete or move members, the matching updates in the same frame.
-  - **Joints:** each joint of the members shown is drawn as a hollow ring in the guide colour, 6 px in radius with a 2.5 px line (`joints`). It's at alpha 0.9, or 0.25 when one of your joints, an anchor or a bought pier is within 0.01 m of it (`matched`).
+  - **Matching:** a guide member is matched (`matched: true`) when your design has a member whose two ends are at the guide member's two end positions, within 0.01 m, in either order, **and of the same material** (*revised 2026-11-24, decision 17*: a wood member where the solution has steel stays bright). When you add, delete or move members, the matching updates in the same frame.
+  - **Joints:** each joint of the members shown is drawn as a hollow ring in the outline colour (#111827), 6 px in radius with a 2.5 px line (`joints`). It's at alpha 0.9, or 0.25 when one of your joints, an anchor or a bought pier is within 0.01 m of it (`matched`).
   - **Piers:** a pier that the members shown attach to, and that you haven't bought, is drawn see-through, filled, at its slot (`piers` lists it). The slot's dashed outline and price still show. Once you've bought the pier, it isn't listed. On River crossing, the full guide lists P1 and the partial guide doesn't (AC-M8-11).
   - **Order** (*revised 2026-11-22, decision 14*):
     - the see-through piers are drawn after the pier slots and before your members, so a filled pier never covers your bridge;
@@ -451,7 +454,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - the visit: when it begins and ends, and the assisted decision (`visitAssisted || origin === 'solution'`);
   - `starStates`, and `recordResult` for own and assisted stars and the best design (the AC-M8-15 table);
   - `Progress` hints and star counts, and reading old and malformed data;
-  - `overlayShapes` for the partial and the full guide: positions, the guide colour, the dash pattern, alpha, matching (both orders, the 0.01 m tolerance, materials ignored) and piers;
+  - `overlayShapes` for the partial and the full guide: positions, the material colours and dark outline, the dash pattern, alpha, matching (both orders, the 0.01 m tolerance, same material required) and piers;
   - `Editor.clear()`: one undo step, piers sold and restored, origin, and no step when the design is already empty.
 - **Integration:**
   - revealing hints → the confirmation → the guide, then editing and the cost together;
@@ -486,7 +489,7 @@ Use the single-file build on your laptop, then the iPad when one is available, a
 
 **The guide**
 - [ ] *Revised 2026-11-22 (decision 14):* the dashed fuchsia guide is easy to see on top of a bridge you've already built, and against the sky and the terrain, without making your own members hard to read.
-- [ ] As you trace, the guide members you've matched fade, so what's still bright is what's left to build. Is 0.25 faint enough, and is ignoring the material right?
+- [ ] As you trace, the guide members you've matched fade, so what's still bright is what's left to build. Is 0.25 faint enough? A member in the wrong material stays bright: does that make the right material clear?
 - [ ] On River crossing, the see-through pier in the full guide makes it obvious that the solution buys the pier.
 - [ ] Snapping to the guide's joints helps when tracing, but doesn't pull your joints there when you want them somewhere else.
 

@@ -5,7 +5,7 @@
 //   src/core/editor.ts: Editor.clear(): EditResult removes every member and joint and sells every bought pier, as one
 //   undoable step; on a design that's already empty (no members, joints or bought piers) it changes nothing and adds
 //   no undo step ({ ok: true, changed: false }). The empty design is your own (origin cleared, AC-M8-07).
-//   src/render/solution-overlay.ts exports GUIDE_COLOUR = '#c026d3', GUIDE_DASH = [10, 6], GUIDE_ALPHA = 0.9,
+//   src/render/solution-overlay.ts exports GUIDE_OUTLINE = '#111827', GUIDE_OUTLINE_EXTRA = 2, GUIDE_DASH = [10, 6], GUIDE_ALPHA = 0.9,
 //   GUIDE_MATCHED_ALPHA = 0.25 and GUIDE_MATCH_TOLERANCE = 0.01 (m).
 //   src/game.ts: clearing doesn't end the visit (Game.visitAssisted stays as it was).
 import { describe, expect, it } from 'vitest';
@@ -14,7 +14,7 @@ import { Editor, type EditResult } from '../../../src/core/editor';
 import { Game } from '../../../src/game';
 import { referenceOf } from '../../../src/learning/solution';
 import { LEVELS } from '../../../src/levels';
-import { GUIDE_ALPHA, GUIDE_COLOUR, GUIDE_DASH, GUIDE_MATCHED_ALPHA, GUIDE_MATCH_TOLERANCE } from '../../../src/render/solution-overlay';
+import { GUIDE_ALPHA, GUIDE_DASH, GUIDE_MATCHED_ALPHA, GUIDE_MATCH_TOLERANCE, GUIDE_OUTLINE, GUIDE_OUTLINE_EXTRA } from '../../../src/render/solution-overlay';
 import { Progress } from '../../../src/storage/progress';
 
 type EditorM8 = Editor & { loadSolution(design: Design): EditResult; clear(): EditResult };
@@ -84,9 +84,10 @@ describe('AC-M8-24: Editor.clear()', () => {
 });
 
 describe('AC-M8-13: the guide’s drawing constants (decision 14)', () => {
-  // Assumes open question A: one guide colour rather than the materials' colours.
-  it('AC-M8-13: GUIDE_COLOUR #c026d3, GUIDE_DASH [10, 6], GUIDE_ALPHA 0.9, GUIDE_MATCHED_ALPHA 0.25, GUIDE_MATCH_TOLERANCE 0.01 m', () => {
-    expect(GUIDE_COLOUR.toLowerCase()).toBe('#c026d3');
+  // Decision 17: the dashes keep their materials' colours, over a dark outline.
+  it('AC-M8-13: GUIDE_OUTLINE #111827 (2 px wider), GUIDE_DASH [10, 6], GUIDE_ALPHA 0.9, GUIDE_MATCHED_ALPHA 0.25, GUIDE_MATCH_TOLERANCE 0.01 m', () => {
+    expect(GUIDE_OUTLINE.toLowerCase()).toBe('#111827');
+    expect(GUIDE_OUTLINE_EXTRA).toBe(2);
     expect([...GUIDE_DASH]).toEqual([10, 6]);
     expect(GUIDE_ALPHA).toBe(0.9);
     expect(GUIDE_MATCHED_ALPHA).toBe(0.25);

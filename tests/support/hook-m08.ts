@@ -49,26 +49,28 @@ export interface DrawnOverlayMember {
   material: string;
   from: Vec2;
   to: Vec2;
-  /** The guide colour, GUIDE_COLOUR '#c026d3' (decision 14; it was the material's colour). */
+  /** The member's material colour (decision 17). */
   colour: string;
+  /** The dark dashed outline drawn under the dash: GUIDE_OUTLINE '#111827', width + GUIDE_OUTLINE_EXTRA (decision 17). */
+  outline: { colour: string; width: number };
   /** 0.9, or 0.25 when matched. */
   alpha: number;
   /** Line width in px: 4 for road, 3 for the other materials. */
   width: number;
   /** The dash pattern in px: [10, 6]. */
   dash: number[];
-  /** One of your members has ends at this member's two end positions, within 0.01 m, in either order. */
+  /** One of your members, of the same material, has ends at this member's two end positions, within 0.01 m, in either order. */
   matched: boolean;
 }
 
 /** The guide's drawing constants (src/render/solution-overlay.ts, decision 14). */
-export const GUIDE = { colour: '#c026d3', dash: [10, 6], alpha: 0.9, matchedAlpha: 0.25, matchTolerance: 0.01, roadWidth: 4, memberWidth: 3, ringRadius: 6, ringWidth: 2.5 } as const;
+export const GUIDE = { outline: '#111827', outlineExtra: 2, dash: [10, 6], alpha: 0.9, matchedAlpha: 0.25, matchTolerance: 0.01, roadWidth: 4, memberWidth: 3, ringRadius: 6, ringWidth: 2.5 } as const;
 
 export interface DrawnOverlay {
   kind: 'partial' | 'full';
   members: DrawnOverlayMember[];
   /** Hollow rings at the joints of the members shown. */
-  joints: { id: string; at: Vec2; matched: boolean }[];
+  joints: { id: string; at: Vec2; matched: boolean; /** GUIDE_OUTLINE (decision 17). */ colour: string }[];
   /** See-through piers: ones the members shown attach to and you haven't bought. */
   piers: string[];
 }
