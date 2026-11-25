@@ -85,16 +85,15 @@ test('AC-M9-14: anchor pull-out: Force Analysis at the failure position with the
   expect(await focus(page)).toMatchObject({ kind: 'anchor', ids: ['A1'] });
 });
 
-test('AC-M9-14: cable slack collapse: the joint where the slack cable meets the failed member, the cable dashed, the cable in focus', async ({ page }) => {
-  const { fx, played, s } = await seeIt(page, 'cable-compression');
+// Revised 2026-11-25 (from the M9 build): with the cable slack the truss can't hold its shape, so Force Analysis is
+// unstable at the failure position: the unstable message, the free joints ringed, no free body diagram.
+test('AC-M9-14: cable slack collapse: Force Analysis at the failure position shows the truss unstable without the slack cable, the cable in focus', async ({ page }) => {
+  const { s } = await seeIt(page, 'cable-compression');
   const a = await analysisM5(page);
-  expect(a).toMatchObject({ open: true, loadCase: 'vehicle' });
+  expect(a).toMatchObject({ open: true, loadCase: 'vehicle', stable: false, message: 'Structure is unstable — add bracing' });
   expect(a.vehiclePosition).toBeCloseTo(s!, 6);
-  const failed = fx.design.members.find((m) => m.id === played.result.failure!.memberId)!;
-  const cable = fx.design.members.find((m) => m.id === 'M11')!;
-  const shared = [failed.a, failed.b].find((j) => j === cable.a || j === cable.b) ?? cable.a;
-  expect(a.fbd?.joint).toBe(shared);
-  expect(a.members.find((m) => m.id === 'M11')?.dashed, 'the slack cable is drawn dashed').toBe(true);
+  expect(a.freeJoints.length, 'free joints are ringed').toBeGreaterThan(0);
+  expect(a.fbd).toBeNull();
   expect(await focus(page)).toMatchObject({ kind: 'member', ids: ['M11'] });
 });
 
