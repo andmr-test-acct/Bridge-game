@@ -126,8 +126,9 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
     circle(ctx, p, 4.5, DESIGN_COLOURS.joint, DESIGN_COLOURS.jointEdge, 1.5);
   }
 
-  // The guide's dashed members and rings, over the bridge.
+  // The guide's dashed members and rings, over the bridge; then what See it marks, so the guide never hides it (M9).
   if (guide) drawOverlayLines(ctx, camera, game, guide);
+  drawFocus(ctx, camera, game, pos);
 
   // Placement preview.
   if (builder.placing && builder.preview) {
@@ -208,6 +209,34 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
 
   // ID labels for what the free body diagram mentions.
   for (const l of analysisLabels(game, camera)) idLabel(ctx, l.id, l.at, l.kind === 'joint');
+}
+
+/** What See it marks (M9, AC-M9-14): a halo round members, rings round anchors, joints and points, a dashed line across a gap. */
+function drawFocus(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, pos: Map<string, Vec2>): void {
+  const f = game.focus;
+  if (!f) return;
+  const s = (p: Vec2) => camera.worldToScreen(p);
+  ctx.save();
+  ctx.lineCap = 'round';
+  if (f.kind === 'member') {
+    ctx.globalAlpha = 0.6;
+    for (const id of f.ids) {
+      const m = game.editor.design.members.find((q) => q.id === id);
+      if (!m || !pos.has(m.a) || !pos.has(m.b)) continue;
+      line(ctx, s(pos.get(m.a)!), s(pos.get(m.b)!), DESIGN_COLOURS.highlight, (MATERIALS[m.material].deck ? ROAD_WIDTH_PX : MEMBER_WIDTH_PX) + 12);
+    }
+  } else if (f.kind === 'anchor' || f.kind === 'joints') {
+    for (const id of f.ids) if (pos.has(id)) circle(ctx, s(pos.get(id)!), 13, null, DESIGN_COLOURS.highlight, 4);
+  } else if (f.kind === 'gap' && f.from && f.to) {
+    ctx.setLineDash([10, 6]);
+    line(ctx, s(f.from), s(f.to), DESIGN_COLOURS.highlight, 5);
+    ctx.setLineDash([]);
+    circle(ctx, s(f.from), 8, null, DESIGN_COLOURS.highlight, 3.5);
+    circle(ctx, s(f.to), 8, null, DESIGN_COLOURS.highlight, 3.5);
+  } else if (f.kind === 'point' && f.from) {
+    circle(ctx, s(f.from), 14, null, DESIGN_COLOURS.highlight, 4);
+  }
+  ctx.restore();
 }
 
 /** Width added round a member for the replay's first-failure halo (px). */
@@ -384,7 +413,7 @@ function label(ctx: CanvasRenderingContext2D, text: string, at: Vec2, colour: st
 }
 
 /** A simple side-view vehicle sitting on its wheels; translucent when it marks the worst-case position. */
-function drawVehicle(ctx: CanvasRenderingContext2D, camera: Camera, wheels: Vec2[], ghost: boolean, solid = false): void {
+export function drawVehicle(ctx: CanvasRenderingContext2D, camera: Camera, wheels: Vec2[], ghost: boolean, solid = false): void {
   if (!wheels.length) return;
   const r = 0.3; // wheel radius (m)
   const front = wheels[0];

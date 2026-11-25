@@ -1,0 +1,279 @@
+// The compare view (M9, AC-M9-17): your design and the solution side by side in Force Analysis colours, under Force
+// Analysis's load case and slider, with the key figures. It replaces the main canvas, and its two panes share one camera,
+// so panning or zooming either moves both. DOM. Nothing in it edits the design.
+import type { Vec2 } from '../core/geometry';
+import { referenceOf } from '../learning/solution';
+import type { CompareData, Game } from '../game';
+import { Camera } from '../render/camera';
+import { backingSize } from '../render/canvas-size';
+import { drawComparePane } from '../render/compare-view';
+import { CameraInput } from './input';
+
+const GAP = 8;
+/** Margin round the build area in the first view (metres). */
+const MARGIN_M = 1;
+
+const LABELS: Record<string, string> = { cost: 'Cost', members: 'Members', utilisation: 'Highest load', tension: 'Most tension', compression: 'Most compression', unstable: 'Status' };
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text) e.textContent = text;
+  return e;
+}
+
+export interface ComparePaneInfo {
+  side: 'mine' | 'solution';
+  stable: boolean;
+  members: { id: string; state: 'tension' | 'compression' | 'slack'; force: number; capacity: number; utilisation: number; colour: string; dashed: boolean }[];
+  freeJoints: string[];
+  vehicle: null | { wheels: Vec2[]; frontX: number };
+  critical: { kind: 'member' | 'anchor'; id: string; utilisation: number } | null;
+  figures: Record<string, string>;
+  camera: { center: Vec2; zoom: number };
+  rect: { x: number; y: number; width: number; height: number };
+}
+
+export interface CompareInfo {
+  loadCase: 'self-weight' | 'vehicle' | 'envelope';
+  vehiclePosition: number;
+  panes: ComparePaneInfo[];
+}
+
+export interface CompareView {
+  update(): void;
+  /** Draw both panes (called each frame by the app while the view is open). */
+  draw(dpr: number): void;
+  info(): CompareInfo | null;
+  dispose(): void;
+}
+
+/** Two-finger pan and pinch zoom on a pane's canvas, moving the shared camera. */
+class PaneTouch {
+  private readonly touches = new Map<number, Vec2>();
+  private gesture: { world: Vec2; dist: number; zoom: number } | null = null;
+  private readonly off: (() => void)[] = [];
+
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    private readonly camera: Camera,
+    private readonly onChange: () => void,
+  ) {
+    const on = (type: string, fn: (e: PointerEvent) => void) => {
+      canvas.addEventListener(type, fn as EventListener);
+      this.off.push(() => canvas.removeEventListener(type, fn as EventListener));
+    };
+    on('pointerdown', (e) => {
+      if (e.pointerType !== 'touch') return;
+      e.preventDefault();
+      this.touches.set(e.pointerId, this.local(e));
+      canvas.setPointerCapture?.(e.pointerId);
+      if (this.touches.size === 2) this.start();
+    });
+    on('pointermove', (e) => {
+      if (e.pointerType !== 'touch' || !this.touches.has(e.pointerId)) return;
+      this.touches.set(e.pointerId, this.local(e));
+      if (this.gesture) this.move();
+    });
+    const up = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') return;
+      this.touches.delete(e.pointerId);
+      canvas.releasePointerCapture?.(e.pointerId);
+      if (this.touches.size < 2) this.gesture = null;
+    };
+    on('pointerup', up);
+    on('pointercancel', up);
+  }
+
+  dispose(): void {
+    for (const f of this.off) f();
+    this.off.length = 0;
+  }
+
+  private local(e: PointerEvent): Vec2 {
+    const r = this.canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  private points(): [Vec2, Vec2] {
+    const [a, b] = [...this.touches.values()];
+    return [a, b];
+  }
+
+  private start(): void {
+    const [a, b] = this.points();
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    this.gesture = { world: this.camera.screenToWorld(mid), dist: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)), zoom: this.camera.zoom };
+  }
+
+  private move(): void {
+    const g = this.gesture!;
+    const [a, b] = this.points();
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    this.camera.setView({ zoom: (g.zoom * Math.max(1, Math.hypot(b.x - a.x, b.y - a.y))) / g.dist });
+    this.camera.keepWorldPointAt(g.world, mid);
+    this.onChange();
+  }
+}
+
+export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTMLCanvasElement, onChange: () => void = () => undefined): CompareView {
+  const view = el('div', { class: 'compare-view', 'data-testid': 'compare-view', role: 'region', 'aria-label': 'Compare with the solution' });
+  const head = el('div', { class: 'compare-head' });
+  const close = el('button', { type: 'button', 'data-testid': 'compare-close' }, '✕ Close');
+  close.addEventListener('mousedown', (e) => e.preventDefault());
+  close.addEventListener('click', () => game.closeCompare());
+  head.append(el('span', {}, 'Compare with my design'), close);
+  const panes = el('div', { class: 'compare-panes' });
+  view.append(head, panes);
+  root.append(view);
+
+  interface Pane {
+    side: 'mine' | 'solution';
+    el: HTMLElement;
+    canvas: HTMLCanvasElement;
+    figures: HTMLElement;
+    ctx: CanvasRenderingContext2D;
+    key: string;
+  }
+  const makePane = (side: 'mine' | 'solution', heading: string): Pane => {
+    const section = el('section', { class: 'compare-pane', 'data-testid': 'compare-pane', 'data-side': side });
+    const canvas = el('canvas', { class: 'compare-canvas', 'data-testid': 'compare-canvas' });
+    const figures = el('div', { class: 'compare-figures' });
+    section.append(el('h3', {}, heading), canvas, figures);
+    panes.append(section);
+    return { side, el: section, canvas, figures, ctx: canvas.getContext('2d')!, key: '' };
+  };
+  const mine = makePane('mine', 'Your design');
+  const solution = makePane('solution', 'The solution');
+  const both = [mine, solution];
+
+  // One camera for both panes: panning or zooming either moves both the same way (decision 11).
+  const camera = new Camera({ minZoom: 5, maxZoom: 400 });
+  let inputs: { dispose(): void }[] = [];
+  let wasOpen = false;
+  let needsFit = true;
+
+  const open = () => {
+    needsFit = true;
+    const redraw = onChange;
+    inputs = [
+      new CameraInput(mine.canvas, window, camera, redraw),
+      new CameraInput(solution.canvas, new EventTarget(), camera, redraw),
+      new PaneTouch(mine.canvas, camera, redraw),
+      new PaneTouch(solution.canvas, camera, redraw),
+    ];
+  };
+  const shut = () => {
+    for (const i of inputs) i.dispose();
+    inputs = [];
+  };
+
+  const bottomOf = (sel: string): number => {
+    const e = root.querySelector<HTMLElement>(sel);
+    if (!e || e.hidden) return 0;
+    const r = e.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 ? r.bottom : 0;
+  };
+
+  const layout = () => {
+    // Below the toolbar and Force Analysis's bar; beside the hint panel on the left and the explanation panel on the right.
+    const top = Math.max(bottomOf('.toolbar'), bottomOf('[data-testid="level-note"]'), bottomOf('[data-testid="analysis-bar"]')) + GAP;
+    const hint = root.querySelector<HTMLElement>('[data-testid="hint-panel"]');
+    const explain = root.querySelector<HTMLElement>('[data-testid="explain-panel"]');
+    const left = hint && !hint.hidden ? hint.getBoundingClientRect().right + GAP : 10;
+    const right = explain && !explain.hidden ? window.innerWidth - explain.getBoundingClientRect().left + GAP : 10;
+    view.style.top = `${Math.round(top)}px`;
+    view.style.left = `${Math.round(left)}px`;
+    view.style.right = `${Math.round(right)}px`;
+    view.style.bottom = '10px';
+  };
+
+  const figureRows = (pane: Pane, data: CompareData) => {
+    const f = (pane.side === 'mine' ? data.mine : data.solution).figures;
+    const key = JSON.stringify(f);
+    if (key === pane.key) return;
+    pane.key = key;
+    pane.figures.replaceChildren(
+      ...Object.entries(f).map(([k, v]) => {
+        const row = el('div', { class: 'compare-row', 'data-testid': 'compare-row', 'data-key': k });
+        row.append(el('span', { class: 'compare-label' }, LABELS[k] ?? (k.startsWith('reaction-') ? `${k.slice(9)} reaction` : k)), el('span', { class: 'compare-value' }, v));
+        return row;
+      }),
+    );
+  };
+
+  const update = () => {
+    const isOpen = game.compareOpen && game.screen === 'build' && !game.test;
+    view.hidden = !isOpen;
+    mainCanvas.style.visibility = isOpen ? 'hidden' : '';
+    if (isOpen && !wasOpen) open();
+    if (!isOpen && wasOpen) shut();
+    wasOpen = isOpen;
+    if (!isOpen) return;
+    layout();
+    const data = game.compareData();
+    if (data) for (const p of both) figureRows(p, data);
+  };
+
+  const sync = (p: Pane, dpr: number): boolean => {
+    const rect = p.canvas.getBoundingClientRect();
+    const size = backingSize(rect.width, rect.height, dpr);
+    if (p.canvas.width !== size.width || p.canvas.height !== size.height) {
+      p.canvas.width = size.width;
+      p.canvas.height = size.height;
+    }
+    return rect.width > 0 && rect.height > 0;
+  };
+
+  const draw = (dpr: number) => {
+    if (view.hidden) return;
+    const data = game.compareData();
+    const ref = referenceOf(game.level);
+    if (!data || !ref) return;
+    if (!sync(mine, dpr) || !sync(solution, dpr)) return;
+    const rect = mine.canvas.getBoundingClientRect();
+    camera.setViewport(rect.width, rect.height);
+    if (needsFit) {
+      const b = game.level.buildArea;
+      camera.fitBounds({ minX: b.minX - MARGIN_M, maxX: b.maxX + MARGIN_M, minY: b.minY - MARGIN_M, maxY: b.maxY + MARGIN_M });
+      needsFit = false;
+    }
+    const level = game.vehicleLevel;
+    drawComparePane(mine.ctx, camera, level, game.editor.design, data.mine, dpr);
+    drawComparePane(solution.ctx, camera, level, ref, data.solution, dpr);
+  };
+
+  const info = (): CompareInfo | null => {
+    const data = view.hidden ? null : game.compareData();
+    if (!data) return null;
+    const paneInfo = (p: Pane, f: CompareData['mine']): ComparePaneInfo => {
+      const r = p.canvas.getBoundingClientRect();
+      return {
+        side: p.side,
+        stable: f.stable,
+        members: f.members.map((m) => ({ ...m })),
+        freeJoints: [...f.freeJoints],
+        vehicle: f.vehicle ? { wheels: f.vehicle.wheels.map((w) => ({ ...w })), frontX: f.vehicle.frontX } : null,
+        critical: f.critical ? { ...f.critical } : null,
+        figures: { ...f.figures },
+        camera: { center: { ...camera.center }, zoom: camera.zoom },
+        rect: { x: r.left, y: r.top, width: r.width, height: r.height },
+      };
+    };
+    return { loadCase: data.loadCase, vehiclePosition: data.vehiclePosition, panes: [paneInfo(mine, data.mine), paneInfo(solution, data.solution)] };
+  };
+
+  update();
+  const off = game.subscribe(() => update());
+  return {
+    update,
+    draw,
+    info,
+    dispose() {
+      off();
+      shut();
+      mainCanvas.style.visibility = '';
+      view.remove();
+    },
+  };
+}

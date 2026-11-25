@@ -52,8 +52,10 @@ export function mountReplayBar(root: HTMLElement, game: Game, leave: (to: 'resul
   const toBuild = button('replay-build', 'Back to build', 'Back to building, with the design as it was', () => leave('build'));
   toBuild.classList.add('primary');
   const banner = el('div', { class: 'failure-banner replay-banner', 'data-testid': 'replay-banner', role: 'status' });
-  // M9 puts its Explain button here (AC-M9-13).
-  const explainSlot = el('span', { class: 'replay-explain-slot', 'data-testid': 'replay-explain-slot', 'aria-hidden': 'true' });
+  // The Explain button (M9, AC-M9-13). The slot keeps its width when the button is hidden (AC-M7-11).
+  const explainSlot = el('span', { class: 'replay-explain-slot', 'data-testid': 'replay-explain-slot' });
+  const explain = button('replay-explain', 'Explain', 'Why did it fail? A short explanation, and what to try', () => game.explain());
+  explainSlot.append(explain);
 
   const track = el('div', { class: 'replay-track' });
   const scrubber = el('input', { type: 'range', min: '0', max: '0', step: '1', value: '0', 'data-testid': 'replay-scrubber', 'aria-label': 'Replay position' });
@@ -92,6 +94,8 @@ export function mountReplayBar(root: HTMLElement, game: Game, leave: (to: 'resul
     jump.hidden = !player.failureMark;
     prevMark.disabled = player.previousMarkFrame === null;
     nextMark.disabled = player.nextMarkFrame === null;
+    explain.hidden = !game.canExplain;
+    explain.setAttribute('aria-pressed', String(!!game.explanation));
     banner.hidden = !view.banner;
     banner.textContent = view.banner ?? '';
 

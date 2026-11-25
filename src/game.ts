@@ -478,6 +478,7 @@ export class Game {
     if (!this.compareOpen) return;
     this.compareOpen = false;
     this.compareCache = null;
+    this.whyOpen = false; // back on the main canvas, "Why this works" is collapsed again (decision 6)
     this.analysis.setOpen(this.compareAnalysisWasOpen);
     this.emit('change');
   }
@@ -513,7 +514,7 @@ export class Game {
 
   /** The Clear button can be pressed (AC-M8-24). */
   get canClear(): boolean {
-    return this.screen === 'build' && !this.test && !this.modalOpen && this.hasDesign;
+    return this.screen === 'build' && !this.test && !this.modalOpen && !this.compareOpen && this.hasDesign;
   }
 
   /** The Clear button: cancel any placement and ask first. */

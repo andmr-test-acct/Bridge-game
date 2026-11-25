@@ -14,6 +14,9 @@ import { analysisLabels, type DrawnLabel } from '../render/analysis-labels';
 import { anchorSymbols } from '../render/design-renderer';
 import type { AnalysisInfo } from '../ui/analysis-view';
 import type { Camera, CameraState } from '../render/camera';
+import type { Diagnosis, Focus } from '../learning/diagnosis';
+import type { CompareInfo } from '../ui/compare-view';
+import type { LeftRoad } from '../physics/dynamic/simulation';
 import { overlayShapes, type DrawnOverlay } from '../render/solution-overlay';
 import { partialIds, solutionCost } from '../learning/solution';
 import type { StarState } from '../scoring/stars';
@@ -78,7 +81,17 @@ export interface TestHook {
     assisted: boolean;
     hintsUsed: number;
     starStates: StarState[];
+    /** M9: the first vehicle to leave the road, if any. */
+    leftRoad: LeftRoad | null;
   } | null;
+  /** M9: the open explanation side panel's card; null while it is closed. */
+  getExplanation(): (Diagnosis['card'] & { rule: Diagnosis['rule']; variant: string | null; context: string; seeIt: Diagnosis['seeIt'] }) | null;
+  /** M9: what See it marks in Build, or null. */
+  getFocus(): Focus | null;
+  /** M9: "Why this works" in hint 4: its text, facts and what they mark on the guide; null unless it is open. */
+  getWhy(): { text: string; facts: { kind: 'tension' | 'compression' | 'utilisation' | 'reaction'; id: string; text: string; value: number }[]; highlighted: { members: string[]; anchors: string[] } } | null;
+  /** M9: the split screen; null unless it is open. */
+  getCompare(): CompareInfo | null;
   /** M8: the current level's hints and the visit's help state. */
   getHints(): {
     available: boolean;
@@ -111,6 +124,8 @@ export interface HookTarget {
   game: Game;
   camera: Camera;
   requestRender(): void;
+  /** The compare view's info, when the UI is mounted. */
+  compare?: { info(): CompareInfo | null } | null;
 }
 
 export function createTestHook(app: HookTarget): TestHook {
@@ -187,6 +202,18 @@ export function createTestHook(app: HookTarget): TestHook {
       };
     },
     getDrawnOverlay: () => overlayShapes(app.game, app.camera),
+    getExplanation: () => {
+      const d = app.game.explanation;
+      if (!d || app.game.screen !== 'build') return null;
+      return structuredClone({ rule: d.rule, variant: d.variant, ...d.card, context: app.game.explanationContext, seeIt: d.seeIt });
+    },
+    getFocus: () => (app.game.focus ? structuredClone(app.game.focus) : null),
+    getWhy: () => {
+      const g = app.game;
+      const w = g.whyOpen && g.whyAvailable ? g.why() : null;
+      return w ? { text: g.level.why ?? '', facts: structuredClone(w.facts), highlighted: structuredClone(w.highlighted) } : null;
+    },
+    getCompare: () => app.compare?.info() ?? null,
     getBestDesign: (id) => {
       const b = app.game.progress.best(id);
       return b ? serializeDesign(b.design) : null;

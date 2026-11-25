@@ -80,6 +80,17 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
     return `The solution costs ${money(total)}, including the ${piers.length === 1 ? 'pier' : `${piers.length} piers`} (${money(pierCost(game.level, piers))}).`;
   };
 
+  /** The written explanation, the solver's facts, and the way into the compare view. */
+  const whySection = (): HTMLElement => {
+    const section = el('div', { class: 'why-section', 'data-testid': 'why-section' });
+    section.append(el('p', { 'data-testid': 'why-text' }, game.level.why ?? ''));
+    const facts = game.why()?.facts ?? [];
+    const list = el('ul', { class: 'why-facts' });
+    for (const f of facts) list.append(el('li', { 'data-testid': 'why-fact', 'data-kind': f.kind, 'data-id': f.id }, f.text));
+    section.append(list, button('why-compare', 'Compare with my design', () => game.openCompare()));
+    return section;
+  };
+
   let renderedKey = '';
   const update = () => {
     const shown = game.hintPanelShown;
@@ -102,7 +113,7 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
     note.hidden = collapsed || !text;
     list.hidden = collapsed;
 
-    const key = JSON.stringify([game.level.id, revealed, game.guide, game.expanded]);
+    const key = JSON.stringify([game.level.id, revealed, game.guide, game.expanded, game.whyOpen, game.whyAvailable]);
     if (key === renderedKey) return;
     renderedKey = key;
     const hints = game.level.hints!;
@@ -125,8 +136,15 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
         if (game.guide === 'full') {
           it.append(el('p', { 'data-testid': 'solution-cost' }, costText()));
           actions.append(button('solution-load', 'Load into editor', () => game.loadSolution()));
+          // "Why this works" (M9), collapsed by default (decision 6).
+          if (game.whyAvailable) {
+            const toggle = button('why-toggle', game.whyOpen ? 'Hide why this works' : 'Why this works', () => game.toggleWhy());
+            toggle.setAttribute('aria-expanded', String(game.whyOpen));
+            actions.append(toggle);
+          }
         }
         it.append(actions);
+        if (game.guide === 'full' && game.whyAvailable && game.whyOpen) it.append(whySection());
         items.push(it);
       }
     }

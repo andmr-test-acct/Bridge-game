@@ -93,7 +93,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     const info = v.info();
     bar.hidden = !info.open;
     if (select.value !== info.loadCase) select.value = info.loadCase;
-    sliderWrap.hidden = info.loadCase !== 'vehicle';
+    sliderWrap.hidden = info.loadCase !== 'vehicle' && !game.compareOpen; // the compare view's panes follow it in any load case
     if (Number(slider.value) !== info.vehiclePosition) slider.value = String(info.vehiclePosition);
     sliderLabel.textContent = info.positionText;
     message.textContent = info.message ?? '';

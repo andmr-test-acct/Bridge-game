@@ -161,6 +161,10 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     redo.disabled = !game.editor.canRedo;
     if (testing) {
       for (const c of [...buildControls, ...materials, del, undo, redo]) c.disabled = true;
+    } else if (game.compareOpen) {
+      // Nothing in the compare view edits the design (AC-M9-17).
+      for (const c of buildControls) c.disabled = false;
+      for (const c of [toolBuild, toolSelect, mirror, grid, ...materials, del, undo, redo]) c.disabled = true;
     } else {
       for (const c of buildControls) c.disabled = false;
     }
