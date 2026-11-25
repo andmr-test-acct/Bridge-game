@@ -271,7 +271,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   | Level | "Why this works" |
   |---|---|
   | First crossing | "The road hangs from a row of wood triangles. The car's weight goes from the road joints up the diagonals, along the top chord, and down the end diagonals into the banks. The top chord is squeezed and the road, as the bottom chord, is stretched. That's why the right bank has a roller: the road carries the pull, not the ground." |
-  | Soft ground | "It's the First crossing truss, built in wood rather than steel. Wood is light, so most of each anchor's 39 kN grip is left for the truck. The load path is the same: road, diagonals, top chord, then the end diagonals into the anchors." |
+  | Soft ground | "It's the First crossing truss, built in wood rather than steel. Wood is light, so most of each anchor's 40 kN grip is left for the truck. The load path is the same: road, diagonals, top chord, then the end diagonals into the anchors." *Revised 2026-11-25: 40 kN, with M10's change to the level file (AC-M10-17).* |
   | River crossing | "Buying the pier gives the bridge a third support, so it becomes two 8 m bridges, each the First crossing truss. For a single vehicle, halving the span roughly halves the force in the chords, so wood is enough even for the truck." |
 
 - **AC-M9-15** `[Browser]` (§9.2). *Revised 2026-11-22: it lives in hint 4, collapsed by default (decision 6).* **"Why this works".**

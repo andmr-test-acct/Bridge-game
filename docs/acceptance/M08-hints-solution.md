@@ -196,7 +196,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   | Level | Hint 1: Getting started | Hint 2: The core idea |
   |---|---|---|
   | First crossing (`l01`) | "Road is the only material wheels can drive on, and no piece can be longer than 2 m. Start with a road from bank to bank, then use wood to hold it up." | "Triangles keep their shape under load; squares fold flat. Make every part of your bridge out of triangles." |
-  | Soft ground (`l02`) | "You have road, wood and steel. Steel is strong, but it weighs three times as much as wood per metre, and everything the bridge weighs ends up on the two soil anchors." | "Each soil anchor holds only 39 kN before it pulls out. The lighter the bridge, the more of that grip is left for the truck. Force Analysis shows how much of each anchor's grip your bridge uses." |
+  | Soft ground (`l02`) | "You have road, wood and steel. Steel is strong, but it weighs three times as much as wood per metre, and everything the bridge weighs ends up on the two soil anchors." | "Each soil anchor holds only 40 kN before it pulls out. The lighter the bridge, the more of that grip is left for the truck. Force Analysis shows how much of each anchor's grip your bridge uses." *Revised 2026-11-25: 40 kN rather than 39 kN. This takes effect with M10's change to the level file (AC-M10-17).* |
   | River crossing (`l03`) | "The river is 16 m wide, far more than any one piece can reach. The pier in the middle costs $1,500: tap its dashed outline to buy it, and tap it again to sell it." | "The forces in a bridge grow quickly with its span. A support in the middle turns one long span into two short ones, each about as long as First crossing." |
 
   | Level | Road, and the end of the first third | Hint 3 shows (checked against `src/levels/l0N.json`) |
@@ -478,7 +478,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 Use the single-file build on your laptop, then the iPad when one is available, and look out for the following.
 
 **The four hints**
-- [ ] On each starter level, read hints 1 and 2. Does hint 1 get you started on the materials without giving away the shape? Does hint 2 give the key idea without the layout? Are the facts right, such as 39 kN on Soft ground and $1,500 for the pier?
+- [ ] On each starter level, read hints 1 and 2. Does hint 1 get you started on the materials without giving away the shape? Does hint 2 give the key idea without the layout? Are the facts right, such as 40 kN on Soft ground (39 kN until M10 changes the level file) and $1,500 for the pier?
 - [ ] Hint 3's first third of the span helps without being the whole answer. On First crossing and Soft ground that's the first triangles. On River crossing it's the road to x 6 and the first triangles, without the pier. Is that enough on River crossing, or should it override the third to reach the pier?
 - [ ] "Hint (2 left)", the "Next: …" title and "No more hints" make it clear where you are.
 

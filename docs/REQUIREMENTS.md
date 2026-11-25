@@ -273,7 +273,7 @@ The optimiser is an offline tool, run with `npm run optimize-level <id>`.
   - The **budget** is the best cost × 1.3–1.5. It is looser on early levels and tighter on later ones, based on `difficulty`.
   - The **★★★ threshold** is at most the best cost × 1.05, so three stars is always possible.
   - The **★★ threshold** sits between ★★★ and the budget.
-- **Drift check:** if the best cost moves by more than 10% from the stored values, for example after a material is tuned, the CI check fails and the level must be recalibrated. Every push re-checks the stored best design quickly; the full optimiser re-run happens nightly, on demand, and on changes to physics, materials, vehicles, levels or validation (M10).
+- **Drift check:** if the best cost moves by more than 10% from the stored values, for example after a material is tuned, the CI check fails and the level must be recalibrated. Every push re-checks the stored best design quickly. The full optimiser re-run happens on pull requests that change physics, materials, vehicles, levels or validation, and on demand; there's no nightly run (M10).
 
 ### Step 4: Where the checks run
 - **CI and the test suite**, on every change. For every level:
