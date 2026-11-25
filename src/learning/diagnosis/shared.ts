@@ -1,0 +1,66 @@
+// Pieces several rules share: the "What happened" sentences for a failed member or anchor, Force Analysis's figure
+// beside the test's (decision 5), and See it's targets for a failed member (M9, AC-M9-11, AC-M9-14). DOM-free.
+import { capital, kn, pct, pctAcross } from '../format';
+import type { Context } from './context';
+import type { Focus, SeeItTarget } from './types';
+
+/** The sentence ending a failure: where the vehicle was, or that the bridge failed under its own weight. */
+function when(ctx: Context): string {
+  const f = ctx.result.failure!;
+  const v = ctx.lead.name;
+  return f.loadCase === 'self-weight' ? `under the bridge's own weight, before the ${v} reached the bridge.` : `when the ${v}'s front wheels were ${pctAcross(f.vehicleXRatio ?? 0)}% across.`;
+}
+
+/** "Wood member M14 failed in buckling at 100% of its capacity (… kN against … kN) when the truck's front wheels were 66% across." */
+export function memberSentence(ctx: Context): string {
+  const f = ctx.result.failure!;
+  return `${capital(f.material ?? 'unknown')} member ${f.memberId} failed in ${f.mode} at ${pct(f.utilisation)}% of its capacity (${kn(f.force)} kN against ${kn(f.capacity)} kN) ${when(ctx)}`;
+}
+
+/** "Soil anchor A1 pulled out: the ground had to hold … kN but can hold only … kN (…%), when …" */
+export function anchorSentence(ctx: Context): string {
+  const f = ctx.result.failure!;
+  return `Soil anchor ${f.anchorId} pulled out: the ground had to hold ${kn(f.force)} kN but can hold only ${kn(f.capacity)} kN (${pct(f.utilisation)}%), ${when(ctx)}`;
+}
+
+/** Force Analysis's figure at the failure position, or null when the position is null or that analysis is unstable. */
+export function analysisSentence(ctx: Context): string | null {
+  const f = ctx.result.failure;
+  if (!f || ctx.s === null) return null;
+  const a = ctx.stateAtFailure();
+  if (!a.stable) return null;
+  const u = f.memberId ? a.members[f.memberId]?.utilisation : f.anchorId ? a.reactions[f.anchorId]?.utilisation : null;
+  if (u === null || u === undefined || !Number.isFinite(u)) return null;
+  const v = ctx.lead.name;
+  const u2 = pct(u);
+  return `Force Analysis, with the ${v} in the same place, shows ${u2}%.${u2 < 100 ? ` The test can go higher, because the bridge moves and bounces as the ${v} drives on.` : ''}`;
+}
+
+/** "What happened" for a member or anchor failure: the test's figures, then Force Analysis's. */
+export function failureWhat(ctx: Context): string {
+  const f = ctx.result.failure!;
+  const first = f.anchorId ? anchorSentence(ctx) : memberSentence(ctx);
+  const second = analysisSentence(ctx);
+  return second ? `${first} ${second}` : first;
+}
+
+/** The failed member's more heavily loaded end in the state at the failure: the larger sum of member-force sizes, `a` on a tie. */
+export function heavierEnd(ctx: Context, memberId: string): string | null {
+  const m = ctx.design.members.find((q) => q.id === memberId);
+  if (!m) return null;
+  const a = ctx.stateAtFailure();
+  if (!a.stable) return m.a;
+  const load = (joint: string) => ctx.design.members.filter((q) => q.a === joint || q.b === joint).reduce((sum, q) => sum + Math.abs(a.memberForces[q.id] ?? 0), 0);
+  return load(m.b) > load(m.a) ? m.b : m.a;
+}
+
+/** See it for a failed member: Force Analysis at the failure position, the heavier end's free body diagram, the member in focus. */
+export function memberTarget(ctx: Context, memberId: string): SeeItTarget {
+  const focus: Focus = { kind: 'member', ids: [memberId] };
+  return { kind: 'analysis', loadCase: ctx.s === null ? 'self-weight' : 'vehicle', s: ctx.s, joint: heavierEnd(ctx, memberId), focus };
+}
+
+/** How a vehicle that left the road ended, as the banner words it. */
+export function offEnding(state: string | undefined): string {
+  return state === 'hanging' ? 'was left hanging off the edge' : 'fell into the gap';
+}

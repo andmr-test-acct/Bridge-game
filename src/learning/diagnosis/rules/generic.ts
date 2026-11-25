@@ -1,0 +1,42 @@
+import { num } from '../../format';
+import type { Rule } from '../rule';
+import { failureWhat, memberTarget } from '../shared';
+
+export const generic: Rule = {
+  id: 'generic',
+  matches: () => true,
+  variant: () => null,
+  card: (ctx) => {
+    const f = ctx.result.failure;
+    if (f?.memberId) {
+      const tension = f.mode === 'tension';
+      return {
+        title: tension ? 'A member was pulled apart' : 'A member was crushed',
+        what: failureWhat(ctx),
+        why: tension
+          ? 'A member in tension is being pulled apart, and it broke because it was pulled harder than its material can take. Every material has a limit like this, and wood\'s is lower than steel\'s. The force in a member depends on the shape of the bridge as well as on the load.'
+          : 'A member in compression is being squeezed, and it broke because it was squeezed harder than its material can take. Every material has a limit like this, and wood\'s is lower than steel\'s. The force in a member depends on the shape of the bridge as well as on the load.',
+        fixes: ['Use a stronger material for that member (steel is stronger, but heavier and dearer).', 'Share the load: add members so the force is spread over more of them.'],
+      };
+    }
+    if (ctx.result.reason === 'timeout') {
+      return {
+        title: 'Time ran out',
+        what: `Time ran out after ${num(ctx.result.duration)} s before every vehicle crossed.`,
+        why: 'Nothing broke, but the vehicles did not all get across in time. A vehicle that is slowed down, held up behind another, or stopped by the road ahead can run out the clock. The time limit is part of the level.',
+        fixes: ['Check that the road is level and continuous, so the vehicles can keep moving.', 'Watch the replay to see where the vehicles slow down or stop.'],
+      };
+    }
+    return {
+      title: 'The test did not pass',
+      what: ctx.result.outcome === 'win' ? 'Every vehicle crossed, so there is nothing to explain.' : 'The test ended without every vehicle crossing.',
+      why: 'The test only passes when every vehicle gets across. Watching the replay and Force Analysis shows where the bridge is working hardest.',
+      fixes: ['Watch the replay to see where things go wrong.', 'Use Force Analysis to see which members are working hardest.'],
+    };
+  },
+  seeIt: (ctx) => {
+    const f = ctx.result.failure;
+    if (f?.memberId) return memberTarget(ctx, f.memberId);
+    return { kind: 'analysis', loadCase: 'envelope', s: null, joint: null, focus: null };
+  },
+};

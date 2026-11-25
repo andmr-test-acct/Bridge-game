@@ -3,13 +3,19 @@
 // DOM-free; the app wires it to the canvas, input, menus and toolbar.
 import type { Design } from './core/design';
 import { Editor } from './core/editor';
+import { frontAxleX, deckExtent, vehicleTravel } from './physics/static/vehicle-loads';
+import { deckFromDesign, levelVehicle } from './physics/static/analyse';
+import type { LeftRoad } from './physics/dynamic/simulation';
 import type { Vec2 } from './core/geometry';
 import { DEFAULT_LEVEL, sceneOf, type LevelSpec, type LoadedLevel } from './core/level';
 import { VEHICLES, choiceVehicles, isVehicleId, vehicleChoiceOf, type VehicleChoice } from './core/vehicles';
 import type { Scene } from './core/scene';
 import { LEVELS } from './levels';
 import { CLEARED_MESSAGE, HINT_COUNT, LOADED_MESSAGE, type GuideKind } from './learning/hints';
+import { compareFigures, type CompareFigures } from './learning/compare';
+import { diagnose, type Diagnosis, type Focus } from './learning/diagnosis';
 import { guideParts, referenceOf } from './learning/solution';
+import { whyFacts, type WhyFacts } from './learning/why';
 import { failureBanner } from './scoring/banner';
 import { evaluateLevel } from './scoring/objectives';
 import { starStates, type StarState } from './scoring/stars';
@@ -45,6 +51,8 @@ export interface ResultInfo {
   assisted: boolean;
   /** Hints revealed on the level when the run was scored. */
   hintsUsed: number;
+  /** The first vehicle to leave the road, if any (M9). */
+  leftRoad: LeftRoad | null;
 }
 
 /** The three levels of the visit's guide (AC-M8-01). */
@@ -92,6 +100,24 @@ export class Game {
   hintsCollapsed = false;
   /** Hint 3 and hint 4 are expanded on this visit (they start collapsed on a new visit). */
   expanded: { partial: boolean; full: boolean } = { partial: false, full: false };
+  // ---- explanations (M9). None of it is saved. ----
+  /** The open side panel's card, or null while it is closed (AC-M9-13). */
+  explanation: Diagnosis | null = null;
+  private explainedKey = '';
+  /** What See it marks in Build, or null (AC-M9-14). */
+  focus: Focus | null = null;
+  private focusSelection: string | null = null;
+  /** "Why this works" is open in hint 4. */
+  whyOpen = false;
+  /** The compare view is open (AC-M9-17). */
+  compareOpen = false;
+  private compareAnalysisWasOpen = false;
+  private compareCache: { key: string; data: CompareData } | null = null;
+  private whyCache: { id: string; facts: WhyFacts | null } | null = null;
+  private settling = false;
+  /** Centres the camera on a point; set by the app (See it, AC-M9-14). */
+  centreCamera: ((p: Vec2) => void) | null = null;
+
   /** The Clear confirmation is open (AC-M8-24). Not part of the visit's help state, but it ends with it. */
   clearConfirm = false;
   /** What accepting the confirmation does: reveal the next hint, or just turn a guide on. */
@@ -158,6 +184,9 @@ export class Game {
   /** Start Test mode on the current design (the design itself is never changed). */
   startTest(): void {
     if (this.test || this.screen !== 'build') return;
+    this.closeCompare();
+    this.explanation = null;
+    this.focus = null;
     this.beforeTest = { analysisOpen: this.analysis.open, kept: this.keeper?.save() };
     this.confirm = null;
     this.pendingConfirm = null;
@@ -175,6 +204,7 @@ export class Game {
     this.test = null;
     this.replay = null;
     this.result = null;
+    this.explanation = null; // any way back to Build closes the side panel; See it keeps it (AC-M9-13)
     const before = this.beforeTest;
     this.beforeTest = null;
     if (before) {
@@ -218,6 +248,7 @@ export class Game {
       canGoNext: passed && next > 0 && next < LEVELS.length && this.progress.unlocked(LEVELS[next].id),
       assisted,
       hintsUsed,
+      leftRoad: r.leftRoad ?? null,
     };
     this.emit('change');
   }
@@ -342,6 +373,133 @@ export class Game {
     return guideParts(this.level, kind)?.joints.map((j) => ({ x: j.x, y: j.y })) ?? [];
   }
 
+  // ---- Explain, See it, Why this works and the compare view (M9) ----
+
+  /** The last test was lost, so Explain is offered (decision 7: never after a pass). */
+  get canExplain(): boolean {
+    return !!this.test && !!this.result && this.result.outcome === 'lose';
+  }
+
+  /** Open the side panel with the card for the last test. */
+  explain(): void {
+    if (!this.canExplain || this.explanation || !this.test) return;
+    const t = this.test;
+    this.explanation = diagnose({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles: t.sim.vehicles.map((v) => ({ id: v.id, state: v.state })) });
+    this.explainedKey = designKey(t.design);
+    this.emit('change');
+  }
+
+  closeExplanation(): void {
+    if (!this.explanation) return;
+    this.explanation = null;
+    this.emit('change');
+  }
+
+  /** "About your last test", noting whether the design has changed since. */
+  get explanationContext(): string {
+    return designKey(this.editor.design) === this.explainedKey ? 'About your last test' : "About your last test (you've changed the design since)";
+  }
+
+  /** See it: leave the result panel or the replay as Back to build does, then set up the card's target. */
+  seeIt(): void {
+    const d = this.explanation;
+    if (!d) return;
+    if (this.test) {
+      this.resetTest();
+      this.explanation = d;
+    }
+    const target = d.seeIt;
+    if (target.kind === 'analysis') {
+      this.analysis.setLoadCase(target.loadCase);
+      if (target.s !== null) this.analysis.setPosition(target.s);
+      this.analysis.setOpen(true);
+      this.builder.setTool('select');
+      this.builder.selection = target.joint ? { kind: 'joint', id: target.joint } : null;
+    }
+    const focus = target.focus && (target.focus.ids.length || target.focus.from) ? target.focus : null;
+    this.focus = focus;
+    const sel = this.builder.selection;
+    this.focusSelection = sel ? `${sel.kind}:${sel.id}` : null;
+    if (target.kind === 'build' && focus) {
+      const c = this.focusCentre(focus);
+      if (c) this.centreCamera?.(c);
+    }
+    this.emit('change');
+  }
+
+  clearFocus(): void {
+    if (!this.focus) return;
+    this.focus = null;
+    this.emit('change');
+  }
+
+  /** The middle of what a focus marks, for centring the camera. */
+  private focusCentre(f: Focus): Vec2 | null {
+    const pos = this.editor.positions();
+    const pts: Vec2[] = [];
+    if (f.from) pts.push(f.from);
+    if (f.to) pts.push(f.to);
+    if (f.kind === 'member') for (const id of f.ids) {
+      const m = this.editor.design.members.find((q) => q.id === id);
+      if (m) pts.push(pos.get(m.a)!, pos.get(m.b)!);
+    }
+    if (!pts.length) return null;
+    const xs = pts.map((p) => p.x);
+    const ys = pts.map((p) => p.y);
+    return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+  }
+
+  /** The facts for the level's "Why this works", or null (cached per level). */
+  why(): WhyFacts | null {
+    if (this.whyCache?.id !== this.level.id) this.whyCache = { id: this.level.id, facts: whyFacts(this.level) };
+    return this.whyCache.facts;
+  }
+
+  /** Why this works is offered: the full guide is on, on a level with a `why`. */
+  get whyAvailable(): boolean {
+    return this.guide === 'full' && this.hintsAvailable && !!this.level.why && !this.test;
+  }
+
+  toggleWhy(): void {
+    if (!this.whyAvailable) return;
+    this.whyOpen = !this.whyOpen;
+    this.emit('change');
+  }
+
+  openCompare(): void {
+    if (!this.whyAvailable || this.compareOpen) return;
+    this.compareAnalysisWasOpen = this.analysis.open;
+    this.compareOpen = true;
+    this.analysis.setOpen(true); // Force Analysis's bar drives both panes
+    this.emit('change');
+  }
+
+  closeCompare(): void {
+    if (!this.compareOpen) return;
+    this.compareOpen = false;
+    this.compareCache = null;
+    this.analysis.setOpen(this.compareAnalysisWasOpen);
+    this.emit('change');
+  }
+
+  /** Both panes under Force Analysis's load case and slider: yours as it is now, and the solution with its piers. */
+  compareData(): CompareData | null {
+    const ref = referenceOf(this.level);
+    if (!this.compareOpen || !ref) return null;
+    const level = this.vehicleLevel;
+    const design = this.editor.design;
+    const loadCase = this.analysis.loadCase;
+    const s = this.analysis.vehiclePosition;
+    const key = JSON.stringify([designKey(design), loadCase, s, this.level.id]);
+    if (this.compareCache?.key === key) return this.compareCache.data;
+    const deck = deckFromDesign(level, design);
+    const extent = deckExtent(deck);
+    const frontX = loadCase === 'vehicle' && extent && vehicleTravel(deck, levelVehicle(level)) > 0 ? frontAxleX(deck, levelVehicle(level), s) : null;
+    const data: CompareData = { loadCase, vehiclePosition: s, mine: compareFigures(level, design, loadCase, frontX), solution: compareFigures(level, ref, loadCase, frontX) };
+    this.compareCache = { key, data };
+    return data;
+  }
+
   /** A confirmation dialog is open: the canvas and the keyboard shortcuts are left alone until it's answered. */
   get modalOpen(): boolean {
     return this.confirm !== null || this.clearConfirm;
@@ -458,6 +616,10 @@ export class Game {
   /** A visit begins or ends: nothing of the help state is kept (AC-M8-23). */
   private resetVisit(): void {
     this.visitAssisted = false;
+    this.explanation = null;
+    this.focus = null;
+    this.whyOpen = false;
+    if (this.compareOpen) this.closeCompare();
     this.clearConfirm = false;
     this.guide = 'off';
     this.confirm = null;
@@ -495,18 +657,48 @@ export class Game {
     this.builder.guidePoints = () => this.guideJoints();
     this.unsubscribe = [
       this.editor.subscribe(() => {
+        this.focus = null; // any edit clears what See it marked
         this.analysis.invalidate();
         const key = this.saveKey;
         if (key) this.progress.saveLast(key, this.editor.design);
         this.emit('change');
       }),
-      this.builder.subscribe(() => this.emit('change')),
+      this.builder.subscribe(() => {
+        const sel = this.builder.selection;
+        if (this.focus && (sel ? `${sel.kind}:${sel.id}` : null) !== this.focusSelection) this.focus = null; // selecting something else
+        this.emit('change');
+      }),
     ];
   }
 
+  /** Things that depend on the full guide being on: "Why this works" and the compare view. */
+  private settle(): void {
+    if (this.guide === 'full' && this.hintsAvailable) return;
+    this.whyOpen = false;
+    if (this.compareOpen) this.closeCompare();
+  }
+
   private emit(kind: 'change' | 'level' | 'screen'): void {
+    if (kind === 'change' && !this.settling) {
+      this.settling = true;
+      this.settle();
+      this.settling = false;
+    }
     for (const fn of this.listeners) fn(kind);
   }
+}
+
+/** Both panes of the compare view. */
+export interface CompareData {
+  loadCase: 'self-weight' | 'vehicle' | 'envelope';
+  vehiclePosition: number;
+  mine: CompareFigures;
+  solution: CompareFigures;
+}
+
+/** A design as the explanation panel compares it: its joints, members and piers. */
+function designKey(d: Design): string {
+  return JSON.stringify({ j: d.joints, m: d.members, p: [...(d.piers ?? [])].sort() });
 }
 
 function defaultChoice(level: LevelSpec): VehicleChoice {

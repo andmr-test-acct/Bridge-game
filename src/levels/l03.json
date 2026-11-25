@@ -103,6 +103,7 @@
       "The forces in a bridge grow quickly with its span. A support in the middle turns one long span into two short ones, each about as long as First crossing."
     ]
   },
+  "why": "Buying the pier gives the bridge a third support, so it becomes two 8 m bridges, each the First crossing truss. For a single vehicle, halving the span roughly halves the force in the chords, so wood is enough even for the truck.",
   "reference": {
     "schemaVersion": 1,
     "joints": [

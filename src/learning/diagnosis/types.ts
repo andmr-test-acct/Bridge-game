@@ -1,0 +1,44 @@
+// The shapes of a diagnosis (M9, Conventions). DOM-free.
+import type { Design } from '../../core/design';
+import type { Vec2 } from '../../core/geometry';
+import type { LevelSpec } from '../../core/level';
+import type { SimResult } from '../../physics/dynamic/simulation';
+import type { VehicleState } from '../../physics/dynamic/vehicles';
+
+export type RuleId = 'mechanism' | 'vehicle-left-road' | 'anchor-pullout' | 'cable-slack-collapse' | 'buckling' | 'bottom-chord-tension' | 'deck-overload' | 'vehicle-stalled' | 'generic';
+
+export interface DiagnosisInput {
+  /** The level as tested (with the sandbox's chosen vehicles). */
+  level: LevelSpec;
+  /** The design tested. */
+  design: Design;
+  result: SimResult;
+  /** Each vehicle's state when the run stopped. */
+  vehicles: { id: string; state: VehicleState }[];
+}
+
+export interface Card {
+  title: string;
+  what: string;
+  why: string;
+  fixes: string[];
+}
+
+/** What See it marks in Build, drawn in the highlight colour. */
+export interface Focus {
+  kind: 'member' | 'anchor' | 'joints' | 'gap' | 'point';
+  ids: string[];
+  from?: Vec2;
+  to?: Vec2;
+}
+
+export type SeeItTarget =
+  | { kind: 'analysis'; loadCase: 'self-weight' | 'vehicle' | 'envelope'; s: number | null; joint: string | null; focus: Focus | null }
+  | { kind: 'build'; focus: Focus };
+
+export interface Diagnosis {
+  rule: RuleId;
+  variant: string | null;
+  card: Card;
+  seeIt: SeeItTarget;
+}

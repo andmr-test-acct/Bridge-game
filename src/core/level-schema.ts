@@ -143,6 +143,11 @@ export function validateLevel(raw: unknown): string[] {
     if (reference) checkReference(reference, l, err);
   }
   if (l.hints !== undefined) checkHints(l, reference, l.reference !== undefined, err);
+  if (l.why !== undefined) {
+    if (typeof l.why !== 'string' || !l.why.trim()) err('why', 'must be a non-empty string');
+    else if (l.why.length > 600) err('why', `is ${l.why.length} characters long (at most 600)`);
+    else if (l.reference === undefined) err('why', 'needs a reference design');
+  }
   return errors;
 }
 

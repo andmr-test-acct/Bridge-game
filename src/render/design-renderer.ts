@@ -127,7 +127,7 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
   }
 
   // The guide's dashed members and rings, over the bridge.
-  if (guide) drawOverlayLines(ctx, guide);
+  if (guide) drawOverlayLines(ctx, camera, game, guide);
 
   // Placement preview.
   if (builder.placing && builder.preview) {

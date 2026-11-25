@@ -76,7 +76,7 @@ export class BuilderInput {
     } else if (e.button !== 0 || this.spaceHeld) {
       return;
     }
-    if (this.game.test || this.game.screen !== 'build' || this.game.modalOpen) return; // Test mode, a menu or a confirmation: no editing
+    if (this.game.test || this.game.screen !== 'build' || this.game.modalOpen || this.game.compareOpen) return; // Test mode, a menu or a confirmation: no editing
     this.leftDown = true;
     this.target.setPointerCapture?.(e.pointerId ?? 0);
     this.game.builder.pointerDown(this.at(e));
@@ -140,6 +140,7 @@ export class BuilderInput {
     }
     if (!down) return;
     if (this.game.screen !== 'build' || this.game.modalOpen) return;
+    if (this.game.compareOpen && !this.game.test) return;
     if (this.game.test) {
       this.onTestKey(e);
       return;
@@ -156,6 +157,7 @@ export class BuilderInput {
       return; // leave other shortcuts (copy, reload…) to the browser
     } else if (key === 'escape') {
       b.cancel();
+      this.game.clearFocus();
     } else if (key === 'delete' || key === 'backspace') {
       b.deleteSelection();
     } else if (key === 'b') {

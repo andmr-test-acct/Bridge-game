@@ -105,6 +105,7 @@
       "Each soil anchor holds only 39 kN before it pulls out. The lighter the bridge, the more of that grip is left for the truck. Force Analysis shows how much of each anchor's grip your bridge uses."
     ]
   },
+  "why": "It's the First crossing truss, built in wood rather than steel. Wood is light, so most of each anchor's 39 kN grip is left for the truck. The load path is the same: road, diagonals, top chord, then the end diagonals into the anchors.",
   "reference": {
     "schemaVersion": 1,
     "joints": [

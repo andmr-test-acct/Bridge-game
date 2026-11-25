@@ -1,0 +1,27 @@
+// The diagnosis engine (M9, REQUIREMENTS §9.1): a fixed list of rules, tried in priority order. DOM-free, offline,
+// deterministic: the same failure always gets the same card.
+import { buildContext } from './context';
+import type { Rule } from './rule';
+import { anchorPullout } from './rules/anchor-pullout';
+import { bottomChordTension } from './rules/bottom-chord-tension';
+import { buckling } from './rules/buckling';
+import { cableSlackCollapse } from './rules/cable-slack-collapse';
+import { deckOverload } from './rules/deck-overload';
+import { generic } from './rules/generic';
+import { mechanism } from './rules/mechanism';
+import { vehicleLeftRoad } from './rules/vehicle-left-road';
+import { vehicleStalled } from './rules/vehicle-stalled';
+import type { Diagnosis, DiagnosisInput } from './types';
+
+export type { Card, Diagnosis, DiagnosisInput, Focus, RuleId, SeeItTarget } from './types';
+export type { Rule } from './rule';
+
+/** In priority order (AC-M9-09). */
+export const RULES: readonly Rule[] = [mechanism, vehicleLeftRoad, anchorPullout, cableSlackCollapse, buckling, bottomChordTension, deckOverload, vehicleStalled, generic];
+
+/** Explain a stopped run: the first rule that matches gives the card, its variant and where See it goes. */
+export function diagnose(input: DiagnosisInput): Diagnosis {
+  const ctx = buildContext(input);
+  const rule = RULES.find((r) => r.matches(ctx)) ?? generic;
+  return { rule: rule.id, variant: rule.variant(ctx), card: rule.card(ctx), seeIt: rule.seeIt(ctx) };
+}
