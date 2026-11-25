@@ -76,6 +76,14 @@ export interface FailureInfo {
   time: number;
 }
 
+/** The first vehicle to leave the road (AC-M5-23), when, where its front axle was, and the road members under its wheels (M9). */
+export interface LeftRoad {
+  vehicleId: string;
+  time: number;
+  frontX: number;
+  members: string[];
+}
+
 export interface SimResult {
   outcome: Outcome['outcome'] | null;
   reason: Outcome['reason'] | null;
@@ -86,6 +94,11 @@ export interface SimResult {
   maxDeflection: number;
   broken: BreakEvent[];
   failure: FailureInfo | null;
+  /**
+   * Null when no vehicle left the road. Always set by the simulation; optional in the type so that results built by hand
+   * (tests from before M9) still type-check.
+   */
+  leftRoad?: LeftRoad | null;
 }
 
 export interface MemberStatus {
@@ -193,6 +206,7 @@ export class Simulation {
   private currentOutcome: Outcome | null = null;
   private readonly breakLog: BreakEvent[] = [];
   private failure: FailureInfo | null = null;
+  private leftRoad: LeftRoad | null = null;
   private maxDeflection = 0;
   private final: SimResult | null = null;
 
@@ -662,6 +676,10 @@ export class Simulation {
       if (drop > this.maxDeflection) this.maxDeflection = drop;
     }
     const time = this.time;
+    if (!this.leftRoad) {
+      const d = this.drivers.find((v) => v.fallen);
+      if (d) this.leftRoad = { vehicleId: d.spec.id, time, frontX: d.front, members: d.leftOn.map((i) => this.memberIds[i]) };
+    }
     const status = this.drivers.map((d) => ({ finished: d.finished, fallen: d.fallen, stalled: d.checkStall(time, this.stallSeconds) }));
     if (this.currentOutcome) return;
     this.currentOutcome = decideOutcome(status, time, this.timeLimit);
@@ -677,6 +695,7 @@ export class Simulation {
       maxDeflection: this.maxDeflection,
       broken: this.breakLog.map((b) => ({ ...b })),
       failure: this.failure ? { ...this.failure, neighbourForces: this.failure.neighbourForces.map((nf) => ({ ...nf })) } : null,
+      leftRoad: this.leftRoad ? { ...this.leftRoad, members: [...this.leftRoad.members] } : null,
     };
   }
 }

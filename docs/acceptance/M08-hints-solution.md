@@ -252,7 +252,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Revealing is the only way the count changes. Nothing in the game lowers it.
   - Showing or hiding the guide doesn't change the count.
   - When a run is scored, `ResultInfo.hintsUsed` and `ObjectiveContext.hintsUsed` are the level's count at that moment, and all four tiers count.
-  - `SimResult` gains no fields in M8.
+  - `SimResult` gains no fields in M8. *Test revised 2026-11-25: checks SimResult has no help fields, rather than an exact key list, since M9 adds leftRoad (M9 decision 12).*
 
 ## The guide
 - **AC-M8-05** `[Browser]` (§8). *Revised 2026-11-21 (the guide is part of hints 3 and 4).* **The guide leaves your design alone.**
