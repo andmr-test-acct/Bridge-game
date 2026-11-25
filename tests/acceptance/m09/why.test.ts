@@ -20,6 +20,8 @@
 //                  position; the sideways part left out under 0.05 kN.
 //   `value`: kN (tension, compression, the reaction's fy) or a fraction (utilisation); within 0.05 kN or 0.5%.
 //   `highlighted`: the members named in the facts, and a soil anchor named as the highest load.
+//   src/render/solution-overlay.ts (beside M8's constants): GUIDE_HIGHLIGHT = '#ffd54f', GUIDE_HIGHLIGHT_EXTRA = 6,
+//   GUIDE_HIGHLIGHT_RING_RADIUS = 11, GUIDE_HIGHLIGHT_RING_WIDTH = 3.5 (AC-M9-16, revised 2026-11-24).
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -27,6 +29,7 @@ import { parseDesign } from '../../../src/core/design';
 import { anchorsWithPiers, type LevelSpec } from '../../../src/core/level';
 import { LEVEL_SCHEMA_VERSION, loadLevel, validateLevel } from '../../../src/core/level-schema';
 import { whyFacts } from '../../../src/learning/why';
+import { GUIDE_HIGHLIGHT, GUIDE_HIGHLIGHT_EXTRA, GUIDE_HIGHLIGHT_RING_RADIUS, GUIDE_HIGHLIGHT_RING_WIDTH } from '../../../src/render/solution-overlay';
 import { BUNDLED_LEVEL_JSON, LEVELS } from '../../../src/levels';
 import { analyseDesign, deckFromDesign, levelVehicle, modelFromDesign } from '../../../src/physics/static/analyse';
 import { envelope } from '../../../src/physics/static/envelope';
@@ -152,4 +155,15 @@ describe('AC-M9-15: "Why this works"’s facts come from the static solver’s w
       expect(w!.highlighted.anchors, 'a soil anchor named as the highest load is ringed').toEqual(crit.kind === 'anchor' ? [crit.id] : []);
     });
   }
+});
+
+// ---- AC-M9-16 (the highlight's constants) ----
+
+describe('AC-M9-16: the highlight on the guide (revised 2026-11-24 for M8 decisions 14 and 17)', () => {
+  it('AC-M9-16: GUIDE_HIGHLIGHT #ffd54f, GUIDE_HIGHLIGHT_EXTRA 6 px, and the anchor ring’s GUIDE_HIGHLIGHT_RING_RADIUS 11 px and GUIDE_HIGHLIGHT_RING_WIDTH 3.5 px', () => {
+    expect(GUIDE_HIGHLIGHT.toLowerCase()).toBe('#ffd54f');
+    expect(GUIDE_HIGHLIGHT_EXTRA).toBe(6);
+    expect(GUIDE_HIGHLIGHT_RING_RADIUS).toBe(11);
+    expect(GUIDE_HIGHLIGHT_RING_WIDTH).toBe(3.5);
+  });
 });

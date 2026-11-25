@@ -79,6 +79,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - `{ kind: 'build'; focus: Focus }`.
 - **Focus:** `Focus` is `{ kind: 'member' | 'anchor' | 'joints' | 'gap' | 'point'; ids: string[]; from?: Vec2; to?: Vec2 }`.
   - It's drawn in Build, with or without Force Analysis, in the highlight colour #ffd54f: a halo around members, a ring around anchors, joints and points, or a dashed line across a gap.
+  - *Revised 2026-11-24 (M8 decisions 14 and 17)*: it's drawn after the guide's dashed lines and rings (AC-M8-13), so the guide, now drawn on top of your bridge, never hides a See it highlight.
   - It's cleared by:
     - any edit;
     - selecting something else;
@@ -120,7 +121,11 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - `vehicle: null | { wheels: Vec2[]; frontX: number }` and `critical: Governing | null`;
     - `figures: Record<string, string>`, keyed as the `compare-row` elements;
     - `camera: { center: Vec2; zoom: number }` and `rect: { x; y; width; height }` (the pane's canvas, in CSS pixels).
-  - `getDrawnOverlay()` (M8): each member gains `highlighted: boolean`, and the result gains `anchors: string[]` (ringed anchors).
+  - `getDrawnOverlay()` (M8). *Revised 2026-11-24 (M8 decisions 14 and 17)*:
+    - each member gains `highlighted: boolean` and `halo: null | { colour: '#ffd54f'; width: number }`, where `width` is the member's `outline.width + GUIDE_HIGHLIGHT_EXTRA`;
+    - a member's `alpha` is the alpha it's drawn at: 0.9 while it's highlighted, even if it's `matched`;
+    - the result gains `anchors: string[]`, the soil anchors ringed as the highest load.
+  - The constants live in `src/render/solution-overlay.ts`, beside M8's: `GUIDE_HIGHLIGHT = '#ffd54f'`, `GUIDE_HIGHLIGHT_EXTRA = 6` (px), and the anchor ring's `GUIDE_HIGHLIGHT_RING_RADIUS = 11` and `GUIDE_HIGHLIGHT_RING_WIDTH = 3.5` (px).
   - `getResult()` gains `leftRoad`, as in `SimResult`.
 - **No new keyboard shortcuts.** Every M9 action is a button, so AC-M12-19 needs nothing extra.
 
@@ -279,8 +284,15 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
       - **reaction:** one per anchor and bought pier at the critical position: "{id} pushes up {fy} kN and {left | right} {fx} kN". The sideways part is left out when it's under 0.05 kN, as at a roller.
   - Every value matches the static solver within the rounding shown (`getWhy().facts[i].value` to 0.05 kN or 0.5%).
   - It's hidden whenever the full guide isn't on, which means it's only seen on an assisted visit (M8). It isn't offered in the sandbox, or on a level without `why`.
-- **AC-M9-16** `[Browser]` (§9.2). *Revised 2026-11-22 (the full guide; M8's drawing order).* **The facts are marked on the guide.**
-  - While the Why section is open, the members named in the facts are drawn on the full guide with a highlight halo in #ffd54f, under their guide colour (`getDrawnOverlay().members[i].highlighted`). A soil anchor named as the highest load is ringed (`anchors`).
+- **AC-M9-16** `[Browser]` (§9.2). *Revised 2026-11-22 (the full guide; M8's drawing order).* *Revised 2026-11-24 (M8 decisions 14 and 17)*: the guide is now dashed, in the materials' colours over a dark outline, and drawn on top of your bridge. **The facts are marked on the guide.**
+  - While the Why section is open, the members named in the tension, compression and utilisation facts are highlighted on the full guide (`getDrawnOverlay().members[i].highlighted`). For each one:
+    - a **solid** (not dashed) halo in #ffd54f is drawn along the member, 6 px wider than its dark outline: 12 px for road and 11 px for other materials (`halo.width`);
+    - the halo is drawn at alpha 0.9, under the member's dark outline and dash, so the yellow shows both round the dash and through its gaps;
+    - every highlighted member's halo is drawn before any of the guide's dashes, so a halo never covers a neighbouring guide member;
+    - the dash and outline are drawn as in AC-M8-13.
+  - **A highlighted member that's already matched** gets its full alpha back (0.9, not 0.25) while it's highlighted, so the member a fact names is always clearly visible. `matched` stays true. It fades again when the highlight goes.
+  - **Anchors:** a soil anchor named as the highest load is ringed in #ffd54f, 11 px in radius with a 3.5 px line, at alpha 0.9, after the guide's joint rings (`anchors`).
+  - Members the facts don't name, and all other guide members, look exactly as in AC-M8-13.
   - Closing the Why section, or hiding the guide, removes the highlights.
   - The guide is still hidden while Force Analysis is open (AC-M8-13).
 - **AC-M9-17** `[Browser]` (§9.2). *Revised 2026-11-22 (decisions 1 and 2: a split screen; your design as it is now).* **Compare with my design.**
@@ -386,6 +398,7 @@ Use the single-file build on your laptop, then the iPad in landscape when one is
 
 **"Why this works" and the compare view**
 - [ ] The "Why this works" text for each starter level reads well and is correct. The facts make sense next to the highlighted members on the guide.
+- [ ] *Revised 2026-11-24 (M8 decisions 14 and 17):* the yellow halo makes the named members stand out on the dashed, material-coloured guide, including ones you've already built, and the guide still doesn't hide a See it highlight.
 - [ ] The split screen makes the difference between your design and the solution clear. Changing the load case or the slider moves both, and panning keeps the same place side by side.
 
 **On the iPad, in landscape (with M12's checks)**
