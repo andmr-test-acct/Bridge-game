@@ -17,11 +17,16 @@ export type { Card, Diagnosis, DiagnosisInput, Focus, RuleId, SeeItTarget } from
 export type { Rule } from './rule';
 
 /** In priority order (AC-M9-09). */
-export const RULES: readonly Rule[] = [mechanism, vehicleLeftRoad, anchorPullout, cableSlackCollapse, buckling, bottomChordTension, deckOverload, vehicleStalled, generic];
+export const RULES: Rule[] = [mechanism, vehicleLeftRoad, anchorPullout, cableSlackCollapse, buckling, bottomChordTension, deckOverload, vehicleStalled, generic];
 
-/** Explain a stopped run: the first rule that matches gives the card, its variant and where See it goes. */
-export function diagnose(input: DiagnosisInput): Diagnosis {
-  const ctx = buildContext(input);
+/**
+ * Explain a stopped run: the first rule that matches gives the card, its variant and where See it goes. The input is
+ * a `DiagnosisInput`; the loose overload lets callers (and tests) hand over loosely typed data.
+ */
+export function diagnose(input: DiagnosisInput): Diagnosis;
+export function diagnose(input: unknown): Diagnosis;
+export function diagnose(raw: unknown): Diagnosis {
+  const ctx = buildContext(raw as DiagnosisInput);
   const rule = RULES.find((r) => r.matches(ctx)) ?? generic;
   return { rule: rule.id, variant: rule.variant(ctx), card: rule.card(ctx), seeIt: rule.seeIt(ctx) };
 }

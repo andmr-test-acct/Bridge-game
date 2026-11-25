@@ -63,6 +63,7 @@ describe('validateLevel: hints', () => {
   it('still checks the texts when there is no reference', () => {
     const l = first();
     delete l.reference;
+    delete l.why; // (M9) a why needs a reference too
     l.hints = { text: ['', 'b'] };
     expect(validateLevel(l)).toEqual(['hints: hints 3 and 4 need a reference design', 'hints.text[0]: must be a non-empty string']);
   });

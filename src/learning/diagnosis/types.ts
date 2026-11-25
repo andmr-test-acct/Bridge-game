@@ -14,7 +14,7 @@ export interface DiagnosisInput {
   design: Design;
   result: SimResult;
   /** Each vehicle's state when the run stopped. */
-  vehicles: { id: string; state: VehicleState }[];
+  vehicles: { id: string; state: VehicleState | string }[];
 }
 
 export interface Card {
