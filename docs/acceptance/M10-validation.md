@@ -1,67 +1,265 @@
 # M10: Level Validation Pipeline, Acceptance Criteria
 
-**Status:** Draft, awaiting approval
-**Goal:** automatically prove that every level can be solved within its budget, and set each level's budget and star thresholds from the cheapest design that has been checked to work (§12).
+**Status:** Draft, revised on 2026-11-25 after M5 to M9 (M8 and M9 as approved). Awaiting approval. AC-M10-01 to 15 keep their IDs (each marked *Revised 2026-11-25*); AC-M10-16 to 21 are new.
+**Goal:** automatically prove that every level can be solved within its budget, with a margin, and set each level's budget and star thresholds from the cheapest design that has been checked to work (§1, §12).
+**Builds on:**
+- M4 and M5: the static solver (`solveTruss`, `envelope`, and `analyseDesign` with its worst case including soil anchors, AC-M5-28), and the simulation (`createSimulation`, `runUntilDone`, `SimResult`).
+- M6: level JSON v2 and `validateLevel` / `loadLevel` (`reference`, `budget`, `stars`, `road`, `goal`, `pierSlots`, `objectives`).
+- M8: `hints` with the first-third rule, the reference rules (AC-M8-10, AC-M8-12), and their exact messages.
+- M9: `why` (AC-M9-20).
 
-**Refinement for approval: when the slow optimiser runs.**
-- **On every push:** CI runs the fast checks, which are steps 1, 2 and 4 of §12.
-- **Overnight and on demand:** the slower optimiser drift check (step 3) runs once a night, and also on any pull request that changes `materials.ts`, `vehicles.ts`, `src/physics/` or any level file. That keeps everyday CI fast.
+**Out of scope:**
+- The level editor's "Verify level" button and the procedural generator (§12, Future).
+- Re-setting the starter levels' budgets and stars, which happens in M11 (decision 2).
+- M10 has no player-facing UI, so the touch rules don't apply.
+
+**What testing the current starter levels showed (2026-11-25).** I ran each reference with the robustness margin, on today's code:
+- **First crossing:** passes everything. Reference $1,821, peak utilisation 36%.
+- **Soft ground:** **fails the margin.** With the truck 10% heavier, soil anchor A1 pulls out (its static worst case is 94% of 39 kN).
+  - At 40 kN it passes. The wood-to-steel version still fails, and AC-M5-28's static check stays above 100% (101.5%).
+  - At 41 kN the static check drops to 99%, so AC-M5-28's check would fail. At 42 kN the steel version passes, so the lesson is lost.
+  - That leaves a window of about 40 to 40.6 kN (decision 1).
+- **River crossing:** passes everything. Reference $5,142, peak 67%.
+- **Run times:** each simulation run takes 20 to 80 ms, so the margin checks (7 runs) take under 0.5 s per level.
+
+**Open decisions (recommendations in bold; details at the end):**
+1. Soft ground: **raise its anchors from 39 kN to 40 kN now**, or redesign the level, or let it fail until M11.
+2. The starter levels' budgets and stars: **keep them, and only store a calibration**, or re-set them with the formula now.
+3. `--write`: **store the optimiser's best design separately, keeping the hand-built `reference`**, or replace the reference.
+4. The strength heuristic: **a warning**, or an error.
+5. **The drift check: a quick re-check on every push, and a full optimiser re-run nightly, on demand, and on pull requests that touch physics, materials, vehicles, levels or validation**, or a full re-run on every push.
+6. **The optimiser stops after a fixed number of steps, so it's reproducible, with a time limit only as a safety stop**, or it stops on time.
+7. **`difficulty` is a whole number from 1 to 10, added in M10**, or 1 to 5, or added in M11.
+8. **Joint nudges of up to 2% of the grid (2 cm)**, or 5%.
+
+## Conventions
+These details aren't fixed by the criteria themselves. The full interfaces will be in the headers of the test files in `tests/acceptance/m10/`.
+
+- **Modules** (`src/validation/`, DOM-free; the lint rule from AC-M2-11 already covers this folder):
+  - `feasibility.ts`: `checkFeasibility(level): FeasibilityReport`. It runs with and without each pier.
+  - `robustness.ts`: `checkReference(level, design, { seeds = [1, 2, 3, 4, 5] }): RobustnessReport`.
+  - `random.ts`: `mulberry32(seed)`, the only randomness. It's seeded and never reads the clock.
+  - `optimiser.ts`: `optimiseLevel(level, opts): OptimiserResult`.
+  - `calibrate.ts`: `calibrate(bestCost, difficulty): { budget; stars: { two; three } }`.
+  - `validate.ts`: `validateLevelFully(raw, opts): LevelReport`. `report.ts` formats reports.
+- **Command-line tools** (`tools/`, run with `tsx`, Node only):
+  - `npm run validate-levels -- [--dir <folder>] [--level <id>] [--json]`;
+  - `npm run optimize-level -- <level-id | --all> [--seed <n>] [--steps <n>] [--start reference|mesh] [--materials <id,…>] [--pier with|without|free] [--rock-anchors] [--time-limit <s>] [--write] [--check]`.
+  - By default both use the bundled levels (`BUNDLED_LEVEL_JSON` in `src/levels/index.ts`, in play order). With `--dir`, they use every `*.json` file in that folder, in file-name order.
+- **Running a design:** "run" means `createSimulation(level, design, { vehicles }).runUntilDone()`, with the level's own vehicles (`levelVehicles`). The sandbox's vehicle choice is never used.
+  - **"Passes"** means `outcome === 'win'` and the design's cost (members plus bought piers) is at or under `budget`.
+  - **"Survives"** (in the margin trials) means `outcome === 'win'` only, because a nudged or heavier run changes nothing about cost.
+- **The best known cost** of a level is the lowest cost among its verified designs: the `reference`, and `calibration.design` if there is one. Both must pass AC-M10-06 and 07.
+- **Level JSON additions** (`LEVEL_SCHEMA_VERSION` stays 2, because both are optional):
+  - `difficulty?: number`, a whole number from 1 (easiest) to 10;
+  - `calibration?: { bestCost: number; design: Design; seed: number; steps: number; optimiser: number }`. `optimiser` is `OPTIMISER_VERSION`, increased whenever the algorithm changes.
+  - Both are checked by `validateLevel` (AC-M10-19).
+- **Reason codes** in reports:
+  - feasibility: `reach`, `supports`, `cost-lower-bound`, `strength-heuristic`;
+  - the reference: `reference-missing`, `reference-fails`, `not-robust`;
+  - the numbers: `budget-margin`, `three-star-unreachable`, `calibration-invalid`, `calibration-drift`;
+  - the content: `schema`, `hints`, `why`.
+- **Money in messages** is written as "$1,821".
 
 ## Feasibility checks (step 1)
-- **AC-M10-01** `[Logic]` (§12). The fixture `imp-reach`, where the gap is wider than any chain of members could reach, is rejected and the reason given is `reach`.
-- **AC-M10-02** `[Logic]` (§12). The fixture `imp-supports`, which has a single roller anchor, is rejected with the reason `supports`.
-- **AC-M10-03** `[Logic]` (§12). The fixture `imp-budget`, whose budget is lower than the cheapest possible road deck, is rejected with the reason `cost-lower-bound`. The error message states that cheapest deck cost.
-- **AC-M10-04** `[Logic]` (§12). The fixture `imp-strength`, where the vehicle is impossibly heavy, is flagged with the reason `strength-heuristic`.
-- **AC-M10-05** `[Logic]` (§12). On a level with an optional pier, the reach and cost checks run both with and without the pier. Each result is reported separately.
+- **AC-M10-01** `[Logic]` (§12). *Revised 2026-11-25 (an exact definition).* **Reach.**
+  - A graph is built:
+    - its nodes are the grid points (at `gridSpacing`) inside `buildArea`, plus the anchors, plus bought piers in the "with pier" variant;
+    - two nodes are linked when they're at most the road's maximum length apart (2 m, from `materials.ts`).
+  - The check passes when `road.start` and `road.end` are connected.
+  - The fixture `imp-reach` (a build area that stops more than 2 m short of the far bank) is rejected with the reason `reach`. The message names the gap: "reach: no chain of road pieces (2 m each at most) can get from x = 0 m to x = 12 m; the build area stops at x = 9 m".
+- **AC-M10-02** `[Logic]` (§12). *Revised 2026-11-25.* **Supports.**
+  - Each pin gives 2 reaction components (x and y), and each roller gives 1 (y), at its position.
+  - The check passes when these components can resist any rigid-body movement: the 3 × n matrix of (fx, fy, moment about the origin) has rank 3.
+  - The fixture `imp-supports` (a single roller) is rejected with the reason `supports`, as is a fixture with two rollers and no pin. Two pins, or a pin and a roller, pass.
+- **AC-M10-03** `[Logic]` (§12). *Revised 2026-11-25 (the bound in exact terms).* **Cost lower bound.**
+  - The cheapest possible road is the straight line from `road.start` to `road.end`, at road's cost per metre. The "with pier" variant adds the pier's cost.
+  - The fixture `imp-budget` (budget $700 for an 8 m gap) is rejected with the reason `cost-lower-bound` and the message: "cost-lower-bound: the road alone costs at least $800 (8 m at $100/m), more than the budget of $700."
+- **AC-M10-04** `[Logic]` (§12). *Revised 2026-11-25 (an exact mesh; decision 4).* **Strength heuristic.**
+  - **The mesh:** every grid point of the build area is linked to its 8 neighbours (orthogonal and diagonal), in the strongest non-road material the level allows: the one with the highest `min(tensionCapacity, compressionCapacity)`, so steel where it's allowed. Each anchor is linked to the grid points within one grid step. Road members run between consecutive grid points along the line from `road.start` to `road.end`.
+  - **The check:** `analyseDesign(level, mesh, { loadCase: 'envelope' })`, with the heaviest of the level's vehicles. It's flagged `strength-heuristic` when the mesh is unstable, or when its worst case is over 100% (any member or soil anchor, AC-M5-28).
+  - **Severity:** it's a **warning**, which doesn't fail the level, because a passing reference (AC-M10-06) is the real proof.
+  - The fixture `imp-strength` (a 7.2 t vehicle on soil anchors of 5 kN) is flagged. Each bundled level isn't.
+  - It takes under 5 s per level.
+- **AC-M10-05** `[Logic]` (§12). *Revised 2026-11-25.* **With and without the pier.**
+  - On a level with pier slots, the reach, supports and cost checks run twice: without any pier, and with every pier bought. Each result is reported on its own line.
+  - The level fails a check only if it fails in **both** variants.
+  - River crossing passes both.
 
-## Reference solution and robustness (step 2)
-- **AC-M10-06** `[Logic]` (§12). Each level's reference solution passes a simulation run with no display, using the level's own vehicles.
-- **AC-M10-07** `[Logic]` (§12). The reference solution also passes in all of these conditions:
-  - with every vehicle 10% heavier;
-  - in 5 trials where the free joints are moved randomly by up to 2% of the grid size, using a fixed random seed.
-- **AC-M10-08** `[Logic]` (§12). The fixture `fragile`, which passes normally but fails with the heavier vehicle, is rejected with the reason `not-robust`.
+## The reference and its margin (step 2)
+- **AC-M10-06** `[Logic]` (§12). *Revised 2026-11-25.* **The reference passes.**
+  - Every level must have a `reference`. A level without one is rejected with `reference-missing`.
+  - The reference passes (Conventions), with the piers it buys, using the level's own vehicles. A reference that doesn't is rejected with `reference-fails`, and the message gives the outcome, reason and banner text. For example: "reference-fails: the truck fell into the gap (Soil anchor A1 pulled out at 104% of its capacity when the truck was at 48% of the span.)"
+- **AC-M10-07** `[Logic]` (§12). *Revised 2026-11-25 (exact trials; decision 8).* **The robustness margin.** The reference must also survive all of these:
+  - **Heavier:** every vehicle's `mass` multiplied by 1.1, with the axle shares unchanged, passed in as `SimOptions.vehicles`.
+  - **Nudged:** 5 trials, with seeds 1 to 5. In trial k, `mulberry32(k)` gives each free joint (not anchors or piers), in the design's joint order, an x offset and then a y offset, each uniform in [−0.02 × gridSpacing, +0.02 × gridSpacing].
+    - Nudged designs are checked by the simulation only. Editor rules such as maximum length aren't re-applied, because a nudge can make a 2 m member slightly longer.
+  - The same checks apply to `calibration.design`, if there is one.
+- **AC-M10-08** `[Logic]` (§12). *Revised 2026-11-25.* **A fragile reference is rejected.**
+  - The fixture `fragile` passes normally but not with the heavier vehicle. It's rejected with `not-robust`, and the message names the trial that failed: "not-robust: with every vehicle 10% heavier, the truck fell into the gap (…banner…)". A nudged failure names its seed: "in nudged trial 3 (seed 3)".
+  - All trials run, and all failures are listed.
+- **AC-M10-17** `[Logic]` (§7.3, §12). *New (decision 1).* **The starter levels pass step 2.**
+  - First crossing, Soft ground and River crossing each pass AC-M10-06 and AC-M10-07.
+  - For Soft ground, this requires its anchors' `capacity` to be raised from 39 to 40 kN (decision 1). Its `description` and its hint 2 (AC-M8-11) say "40 kN".
+  - **Kept true at 40 kN, and checked by this criterion's tests:**
+    - AC-M5-28's check: the wood-to-steel version's static worst case is soil anchor A1 at over 100%;
+    - that version's test still ends with A1 pulling out;
+    - M9's `soil-heavy` and `convoy-pullout` fixtures still pull out A1.
 
 ## Optimiser and calibration (step 3)
-- **AC-M10-09** `[Logic]` (§12). `optimize-level` on the fixtures `fx-easy` and `fx-medium` produces a design that passes the robustness checks in AC-M10-07 and costs no more than the hand-built reference solution.
-- **AC-M10-10** `[Logic]` (§12). The optimiser gives the same result every time for the same seed. It also respects a time limit that can be set (the default is 120 s for each level), after which it returns the best design it has checked so far.
-- **AC-M10-11** `[Logic]` (§12). Calibrating a level sets the following, where "best cost" is the cost of the cheapest design the optimiser has checked:
-  - the budget to best cost × f, where f runs in a straight line from 1.5 at the easiest difficulty down to 1.3 at the hardest;
-  - the ★★★ threshold to at most best cost × 1.05;
-  - the ★★ threshold to a value between ★★★ and the budget.
+- **AC-M10-09** `[Logic]` (§12). *Revised 2026-11-25 (the algorithm).* **The optimiser finds a cheaper design it has checked.**
+  - `optimiseLevel` starts from the reference (`--start reference`, the default) or from the AC-M10-04 mesh (`--start mesh`). Then it repeats:
+    1. **Fully stressed pass:** using the worst case (`analyseDesign`, envelope):
+       - remove members below 5% utilisation, one at a time, lowest first, but never a road member on the path from `road.start` to `road.end`;
+       - downgrade each member to the cheapest allowed material that keeps it at or under 90% (static target);
+       - if a removal leaves the design unstable, put that member back.
+    2. **Annealing:** a fixed number of steps (`--steps`, default 2,000), each a seeded move:
+       - move a free joint that isn't on the road by one grid step, staying in the build area and within the maximum lengths;
+       - or change a member's material.
 
-  `optimize-level --write` saves the calibrated values and the best design into the level's JSON file.
-- **AC-M10-12** `[Logic]` (§12). If a new optimiser run finds a best cost that differs by more than 10% from the value stored in the level, the drift check fails. Its message says "Level N: best cost changed X% — recalibrate with `npm run optimize-level N -- --write`".
+       A move is accepted by the usual temperature rule, using `mulberry32(seed)`.
+    3. **Checking:** any candidate cheaper than the current best that passes the static check (no member or anchor over 90%) is run with the full margin (AC-M10-06, 07). Only designs that pass become the best.
+  - **On the fixtures:**
+    - `fx-easy` (a reference with obviously redundant members) gives a checked design at least 10% cheaper than its reference;
+    - `fx-medium` gives one at or under its reference's cost;
+    - each with `--steps 300`, in under 60 s on CI.
+  - The best design always passes AC-M10-06 and 07, follows AC-M8-12's rules, and is under the budget.
+- **AC-M10-10** `[Logic]` (§12, §14.2). *Revised 2026-11-25 (decision 6).* **It's reproducible.**
+  - The same level, `--seed` and `--steps` give byte-identical results: the best design's JSON and its cost.
+  - Different seeds may differ.
+  - The default seed is 1.
+  - `--time-limit` (default 300 s per level) is only a safety stop. If it's hit, the tool prints "Stopped by the time limit after N of M steps: this result can't be reproduced. Re-run with --steps N to reproduce it." It doesn't `--write` unless `--steps` is lowered to fit.
+- **AC-M10-11** `[Logic]` (§12). *Revised 2026-11-25 (exact formula and rounding).* **Calibration.**
+  - With best cost `c` (the cheapest checked design) and the level's `difficulty` `d`:
+    - **budget** = c × f, rounded up to $50, where f = 1.5 − 0.2 × (d − 1) / 9. That's 1.5 at difficulty 1, and 1.3 at difficulty 10;
+    - **★★★** = c × 1.05, rounded down to $10, but never below c;
+    - **★★** = halfway between ★★★ and the budget, rounded to $10.
+  - Without a `difficulty`, calibrating fails with "difficulty: needed to calibrate the budget (1 easiest to 10 hardest)".
+  - **`--write`** sets `budget`, `stars` and `calibration` (`bestCost`, `design`, `seed`, `steps`, `optimiser`) in the level's JSON file. It changes nothing else: `reference`, `hints`, `why` and the layout of the rest of the file stay byte-for-byte the same (decision 3).
+  - **Without `--write`**, the tool prints what it would set: "Would set: budget $2,500 → $2,750; ★★ $2,100 → $2,330; ★★★ $1,900 → $1,910." and writes nothing.
+- **AC-M10-12** `[Logic]` (§12). *Revised 2026-11-25 (two levels of drift check; decision 5).* **Drift.**
+  - **The quick check, in `validate-levels` on every push:**
+    - the stored `calibration.design` must still pass with the margin;
+    - its cost, recomputed with today's materials, must be within 10% of `calibration.bestCost`. If it isn't: "Level 2 (soft-ground): the stored best design now costs $2,050, 13% more than its recorded $1,821. Recalibrate with `npm run optimize-level -- soft-ground --write`".
+    - A stored design that no longer passes is `calibration-drift`, with the run's banner text.
+    - A `calibration` stored by an older `OPTIMISER_VERSION` is only a warning.
+  - **The full check, `optimize-level --all --check`:**
+    - it re-runs the optimiser with each level's stored `seed` and `steps`;
+    - it fails when a new best cost differs by more than 10% from `calibration.bestCost`: "Level 2 (soft-ground): best cost changed −12% ($1,821 → $1,602). Recalibrate with `npm run optimize-level -- soft-ground --write`".
+    - It runs nightly, on demand, and on pull requests that touch `src/core/materials.ts`, `src/core/vehicles.ts`, `src/physics/**`, `src/levels/**` or `src/validation/**` (AC-M10-15).
+- **AC-M10-16** `[Logic]` (§12; for M11's AC-M11-06 to 08). *New.* **Restricted runs.**
+  - `--materials road,wood,steel` limits the optimiser to those materials, for example "no cables".
+  - `--pier with` or `--pier without` fixes the pier, while `free` (the default) lets it be bought or sold.
+  - `--rock-anchors` turns every soil anchor into a rock anchor.
+  - A restricted run never `--write`s. It reports its best cost, or "no checked design found within the budget" with exit code 3.
+  - Checked on a fixture: with `--pier without`, River crossing's result buys no pier.
 
-## Command-line tool and CI (step 4)
-- **AC-M10-13** `[Logic]` (§12). `validate-levels`:
-  - exits with code 0 when every level passes, and with a non-zero code otherwise;
-  - prints a short report for each level showing which checks passed and why any failed.
+## The tool, its report and CI (step 4)
+- **AC-M10-13** `[Logic]` (§12). *Revised 2026-11-25 (exact output; the hint lines were revised on 2026-11-22).* **`validate-levels`.**
+  - **For every level, it checks:**
+    - the schema (`validateLevel`, which includes M8's hints and reference rules and M9's `why`);
+    - feasibility (AC-M10-01 to 05);
+    - the reference and its margin (AC-M10-06, 07);
+    - that the budget is at least the best known cost × 1.2 (`budget-margin`);
+    - that ★★★ can be reached, meaning `stars.three` is at least the best known cost (`three-star-unreachable`);
+    - that the level has its hints and a "Why this works" text. *Revised 2026-11-22 for M8's four-hint scheme:*
+      - `hints` has two texts;
+      - hint 3 is valid, either as the first third of the span or as a `hints.partial` override (AC-M8-10);
+      - `why` is present (AC-M9-20);
+    - the quick drift check, when there's a `calibration` (AC-M10-12).
+  - **The report** has one block per level, one line per check, with ✓ (passed), ! (warning) or ✗ (failed). For example (the figures are only illustrative):
 
-  It checks:
-  - the schema;
-  - feasibility;
-  - the reference solution and its robustness;
-  - that the budget is at least the best known cost × 1.2;
-  - that ★★★ can be reached;
-  - that the level has its hints and a "Why this works" text. *Revised 2026-11-22 for M8's four-hint scheme:*
-    - `hints` has two texts;
-    - hint 3 is valid, either as the first third of the span or as a `hints.partial` override (AC-M8-10);
-    - `why` is present (AC-M9-20).
-- **AC-M10-14** `[Logic]` (§14.2). Validation runs in Node without a browser, and only imports modules that don't use the browser's page (DOM). The lint rule from AC-M2-11 enforces this.
-- **AC-M10-15** `[Manual]` (§12). The CI workflow runs `validate-levels` on every push. A workflow that runs on a schedule and whenever certain files change runs the drift check, as described above. Both are green.
+    ```
+    Level 1, First crossing (first-crossing)
+      ✓ schema
+      ✓ feasibility: reach, supports, cost lower bound ($800 ≤ $2,500), strength (worst case 23%)
+      ✓ reference passes: car, $1,821
+      ✓ margin: vehicles 10% heavier; 5 nudged trials (seeds 1–5)
+      ✓ budget $2,500 ≥ 1.2 × best known $1,821 ($2,186)
+      ✓ ★★★ reachable: best known $1,821 ≤ $1,900
+      ✓ hints and "Why this works"
+      · not calibrated yet
+    3 levels: 3 passed, 0 failed, 0 warnings (2.4 s)
+    ```
+
+    Each ✗ line starts with its reason code.
+  - **`--json`** prints the same results as JSON, `{ levels: LevelReport[]; passed; failed; warnings; seconds }`, for CI and tests.
+  - **Exit codes:** 0 when every level passes (warnings allowed), 1 when any fails, 2 on a usage error (an unknown flag, an unreadable folder, or no levels found).
+- **AC-M10-14** `[Logic]` (§14.2). *Revised 2026-11-25.* **Node only.**
+  - Validation and the optimiser run in Node without a browser.
+  - `src/validation/` is already covered by the DOM-free lint rule (AC-M2-11). `tools/validate-levels.ts` and `tools/optimize-level.ts` import nothing from `src/ui` or `src/render`.
+- **AC-M10-15** `[Build]` (§12, §14.3). *Revised 2026-11-25 (was `[Manual]`; exact jobs and limits).* **CI.**
+  - **On every push and pull request:** `.github/workflows/ci.yml` gains a "Validate levels" step, after the unit and integration tests, that runs `npm run validate-levels`. It must take under 60 s for the bundled levels. The simulation runs for today's three take under 2 s in all; with the strength mesh, ten levels should take under 30 s. The job's 30-minute timeout stays.
+  - **`.github/workflows/calibrate.yml`** runs `npm run optimize-level -- --all --check`:
+    - nightly at 03:00 UTC, on `workflow_dispatch`, and on pull requests whose paths match AC-M10-12's list;
+    - with a 90-minute timeout, and each level limited to its stored `steps` and a 300 s safety limit.
+  - A test reads both workflow files and checks these triggers, commands and timeouts.
+- **AC-M10-18** `[Logic]` (§12). *New.* **Failure paths are reported, not thrown.**
+  - In a `--dir` with a file that isn't valid JSON, a level that fails the schema, and a level whose reference crashes the simulation (for example a member referring to a missing joint):
+    - each problem is reported against its file name with its reason code;
+    - the other levels are still checked;
+    - the exit code is 1.
+  - No stack trace is printed unless `--verbose` is given.
+- **AC-M10-19** `[Logic]` (§11, §12). *New (decision 7).* **`difficulty` and `calibration` in the level JSON.** `validateLevel` checks them, with these errors word for word:
+  - "difficulty: must be a whole number from 1 to 10";
+  - "calibration.bestCost: must be a cost ≥ 0";
+  - "calibration.design: …" (the reference rules of AC-M8-12, applied to this design);
+  - "calibration.seed: must be a whole number";
+  - "calibration.steps: must be a whole number > 0";
+  - "calibration.optimiser: must be a whole number".
+
+  Levels without either field still load. The starter levels gain a `difficulty` (First crossing 1, Soft ground 2, River crossing 3), which M11 may change.
+- **AC-M10-20** `[Logic]` (§12). *New (decision 2).* **The starter levels in M10.**
+  - `validate-levels` passes on the three bundled levels.
+  - M10 doesn't change their `budget` or `stars`.
+  - `optimize-level -- <id>` without `--write` reports the calibrated values for each of them, and the acceptance test records them, so you can see what M11's calibration will do.
+  - Re-setting thresholds later doesn't change any stars already earned and saved (M6, M8): saved stars are what you earned, not re-scored.
+- **AC-M10-21** `[Logic]` (§12). *New.* **Time limits for the test suite.**
+  - The M10 acceptance tests, including the optimiser on `fx-easy` and `fx-medium` with `--steps 300`, take under 3 minutes in total on CI. That adds at most a few minutes to today's run of about 15 minutes.
+  - The full nightly calibration isn't part of the test suite.
 
 ## Implementation tests expected
 - **Unit:**
-  - each feasibility check;
-  - the random joint perturbation;
-  - each step of the optimiser (removing members that carry little load, downgrading materials, re-bracing, and the annealing move);
-  - the calibration formulas;
-  - formatting the report.
+  - each feasibility check, including the rank test and the pier variants;
+  - `mulberry32`, and the nudges it produces;
+  - scaling the vehicles;
+  - each optimiser step: removing members, downgrading materials, re-bracing, and the annealing move and its acceptance;
+  - the calibration formula and its rounding;
+  - the `difficulty` and `calibration` schema;
+  - formatting the report and the JSON.
 - **Integration:**
-  - the optimiser, simulation and static solver together, on the fixtures;
-  - the command-line tool run on a folder of fixture levels, checking its exit codes and its output.
-- **E2E:** none. This is a tool for authoring levels, and its effects on players are covered by WF-11 in M11.
+  - the optimiser, static solver and simulation together on `fx-easy`;
+  - `validate-levels` on a folder of fixture levels (pass, fail, warning, bad JSON), checking the exit codes, the text and the JSON;
+  - `--write` on a copy of a level, checking that only `budget`, `stars` and `calibration` changed.
+- **E2E:** none. This is a tool for authoring levels. Its effect on players is covered by WF-11 in M11.
 
 ## Manual sign-off
-- [ ] You agree with the refinement above about when the optimiser runs.
-- [ ] The validation report is easy to read.
+- [ ] Run `npm run validate-levels`: the report is easy to read, and a failure says what to fix.
+- [ ] Run `npm run optimize-level -- first-crossing` (without `--write`): the cheaper design it reports looks like a sensible bridge, and the budget and stars it would set feel fair.
+- [ ] Soft ground at 40 kN still teaches "keep it light": the wood bridge holds and the steel one pulls an anchor out.
+- [ ] After merging, the CI run (with "Validate levels") and a manual run of the calibration workflow are both green.
+
+## Decisions for you (recommendations first)
+1. **Soft ground fails the 10% margin today. What should change?**
+   - **(a) Raise its anchors from 39 to 40 kN now** (recommended).
+     - At 40 kN everything checked holds: the margin, AC-M5-28's check and M9's fixtures.
+     - The window is narrow, about 40 to 40.6 kN, so M11 may want a better-balanced Soft ground.
+     - Its description and hint 2 (AC-M8-11) change to say "40 kN".
+   - (b) Redesign the level or its reference now, for more headroom.
+   - (c) Let it fail until M11. That leaves CI red, so it isn't recommended.
+2. **Re-set the starter levels' budgets and stars now?**
+   - **(a) No: M10 adds only `difficulty`, and reports what calibration would set; M11 re-sets all ten together** (recommended). For example, First crossing would go from $2,500 to about $2,750 at difficulty 1.
+   - (b) Yes, calibrate the three now.
+3. **What does `--write` store?**
+   - **(a) The optimiser's best design separately, in `calibration.design`, keeping the hand-built `reference`** (recommended). The reference is hint 4, the "Why this works" text describes it, and `hints.partial` names its member IDs.
+   - (b) Replace the `reference` with the cheapest design.
+4. **Is the strength heuristic a warning or an error?** **A warning** (recommended): a passing reference is the real proof, and the heuristic can't prove a level impossible.
+5. **When does the drift check run?** **A quick re-check of the stored design on every push, and the full optimiser re-run nightly, on demand, and on pull requests that touch physics, materials, vehicles, levels or validation** (recommended). Re-running the optimiser on every push would add minutes per level.
+6. **How does the optimiser stop?** **After a fixed number of steps, so a seed always gives the same result, with the time limit only as a safety stop** (recommended). Stopping on time can't be reproduced.
+7. **`difficulty`:** **a whole number from 1 to 10, added in M10 because calibration needs it** (recommended). Or 1 to 5, or add it in M11 along with `tags`.
+8. **How big are the nudges?** **Up to 2% of the grid, so 2 cm on a 1 m grid** (recommended; all three references pass at that size). Or 5%.
+
+## Later (not in M10)
+- The level editor's "Verify level" button, and the procedural generator (§12).
+- Several references per level, each checked.
+- Running the optimiser in a worker, in the game.

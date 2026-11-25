@@ -103,7 +103,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - `answerConfirm(ok: boolean)`: Show it or Cancel;
     - `toggleHints()`: Hide hints / Show hints.
   - `src/learning/hints.ts` also exports `assistNote(visitAssisted: boolean, origin: 'player' | 'solution'): string | null`, the `assist-note` text (AC-M8-23).
-  - `ResultInfo` gains `assisted: boolean` and `hintsUsed: number`. *Revised 2026-11-21 (decision 10):* it also gains `starStates`, which is how the panel draws its three stars (AC-M8-08).
+  - `ResultInfo` gains `assisted: boolean` and `hintsUsed: number`. *Revised 2026-11-21 (decision 10):* it also gains `starStates`, which is how the panel draws its three stars (AC-M8-08). *Revised 2026-11-25 (from the M8 build):* the star states aren't stored on `ResultInfo` itself, so an assisted and an unassisted run of the same design give equal `ResultInfo`s apart from `assisted` and `hintsUsed` (AC-M8-21). They come from `Game.resultStarStates()`, and the hook reports them as `getResult().starStates`.
 - **Rendering:** `src/render/solution-overlay.ts` provides `overlayShapes(game, camera): DrawnOverlay | null`, in screen pixels. `drawDesign` draws it, and the test hook reports it. This follows the pattern of `analysisArrows`.
   - *Revised 2026-11-22 (decision 14):* it also exports:
     - ~~`GUIDE_COLOUR = '#c026d3'`~~ *(replaced 2026-11-24, decision 17)*: `GUIDE_OUTLINE = '#111827'`, the dark outline under each dash and the colour of the guide's joint rings. The dash itself is the member's material colour (`MATERIALS[material].colour`);
