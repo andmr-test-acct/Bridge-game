@@ -99,7 +99,8 @@ describe('the replay in the game', () => {
 
     const again = stoppedRun('wood', ['truck']).game;
     again.openReplay();
-    again.leaveResult('retry');
+    again.leaveResult('back'); // a new test from Build (Retry was removed by M8 decision 16)
+    again.startTest();
     expect(again.replay).toBeNull();
     expect(again.test!.sim.frameIndex).toBe(0);
 

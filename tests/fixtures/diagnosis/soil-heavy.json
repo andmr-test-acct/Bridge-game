@@ -1,0 +1,148 @@
+{
+  "description": "Soft ground's reference with every wood member changed to steel, under the truck: soil anchor A1 pulls out (AC-M5-28, AC-M9-04).",
+  "level": {
+    "base": "soft-ground",
+    "overrides": {}
+  },
+  "design": {
+    "schemaVersion": 1,
+    "joints": [
+      {
+        "id": "J1",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "id": "J2",
+        "x": 4,
+        "y": 0
+      },
+      {
+        "id": "J3",
+        "x": 6,
+        "y": 0
+      },
+      {
+        "id": "T1",
+        "x": 1,
+        "y": 1.5
+      },
+      {
+        "id": "T2",
+        "x": 3,
+        "y": 1.5
+      },
+      {
+        "id": "T3",
+        "x": 5,
+        "y": 1.5
+      },
+      {
+        "id": "T4",
+        "x": 7,
+        "y": 1.5
+      }
+    ],
+    "members": [
+      {
+        "id": "M1",
+        "a": "A1",
+        "b": "J1",
+        "material": "road"
+      },
+      {
+        "id": "M2",
+        "a": "J1",
+        "b": "J2",
+        "material": "road"
+      },
+      {
+        "id": "M3",
+        "a": "J2",
+        "b": "J3",
+        "material": "road"
+      },
+      {
+        "id": "M4",
+        "a": "J3",
+        "b": "A2",
+        "material": "road"
+      },
+      {
+        "id": "M5",
+        "a": "A1",
+        "b": "T1",
+        "material": "steel"
+      },
+      {
+        "id": "M6",
+        "a": "T1",
+        "b": "J1",
+        "material": "steel"
+      },
+      {
+        "id": "M7",
+        "a": "J1",
+        "b": "T2",
+        "material": "steel"
+      },
+      {
+        "id": "M8",
+        "a": "T2",
+        "b": "J2",
+        "material": "steel"
+      },
+      {
+        "id": "M9",
+        "a": "J2",
+        "b": "T3",
+        "material": "steel"
+      },
+      {
+        "id": "M10",
+        "a": "T3",
+        "b": "J3",
+        "material": "steel"
+      },
+      {
+        "id": "M11",
+        "a": "J3",
+        "b": "T4",
+        "material": "steel"
+      },
+      {
+        "id": "M12",
+        "a": "T4",
+        "b": "A2",
+        "material": "steel"
+      },
+      {
+        "id": "M13",
+        "a": "T1",
+        "b": "T2",
+        "material": "steel"
+      },
+      {
+        "id": "M14",
+        "a": "T2",
+        "b": "T3",
+        "material": "steel"
+      },
+      {
+        "id": "M15",
+        "a": "T3",
+        "b": "T4",
+        "material": "steel"
+      }
+    ]
+  },
+  "expect": {
+    "rule": "anchor-pullout",
+    "reason": "vehicle_fell",
+    "failure": {
+      "anchorId": "A1",
+      "mode": "anchor_pullout",
+      "loadCase": "vehicle"
+    }
+  }
+}

@@ -5,7 +5,8 @@
 // test like Force Analysis (AC-M6-13). In Test mode, on the result panel and in the replay, "hint-button" is
 // disabled, "hint-panel" and "hint-confirm" are hidden and the guide isn't drawn (getDrawnOverlay() is null). Every
 // way back to Build (sim-reset, result-back, Esc, a tap outside the result panel, the replay's replay-build) restores
-// the panel and the guide exactly. Retry stays on the same visit; Next and Level select end it (AC-M8-23). The result,
+// the panel and the guide exactly. Testing again with the Test button stays on the same visit; Next and Level select
+// end it (AC-M8-23). There is no Retry on the result panel (decision 16). The result,
 // including `assisted` and the star counts, is saved when the result panel first appears; opening the replay changes
 // nothing (AC-M7-15).
 import { expect, test, type Page } from '@playwright/test';
@@ -114,7 +115,7 @@ test('AC-M8-22: every way back to Build (Reset, Back to build, Esc, a tap outsid
   }
 });
 
-test('AC-M8-22: Retry stays on the same visit, so an assisted visit gives an assisted result again', async ({ page }) => {
+test('AC-M8-22: testing again with the Test button stays on the same visit, so an assisted visit gives an assisted result again; there is no Retry', async ({ page }) => {
   test.setTimeout(90_000);
   await openApp(page, build.url());
   await startLevel(page, 1);
@@ -122,9 +123,12 @@ test('AC-M8-22: Retry stays on the same visit, so an assisted visit gives an ass
   await revealTo(page, 3); // an assisted visit, with your own design
   const first = await runTest(page);
   expect(await resultM8(page)).toMatchObject({ passed: true, assisted: true });
-  await byTestId(page, 'result-retry').click();
+  // Decision 16: Retry is removed from the result panel.
+  await expect(byTestId(page, 'result-retry'), 'no Retry on the result panel').toHaveCount(0);
+  await byTestId(page, 'result-back').click();
+  await byTestId(page, 'test-start').click();
   await expect(byTestId(page, 'result-panel')).toBeHidden();
-  await expectHelpAway(page, 'the retried run');
+  await expectHelpAway(page, 'the second run');
   await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
   expect(await resultM8(page)).toMatchObject({ passed: true, assisted: true, stars: first.stars, cost: first.cost });
   await byTestId(page, 'result-back').click();
@@ -213,7 +217,7 @@ test('AC-M8-23: the browser’s Back from the replay goes back to the result pan
   await expect(byTestId(page, 'hint-panel')).toBeVisible();
   const h = await hints(page);
   expect(h).toMatchObject({ visitAssisted: true, guide: 'partial' });
-  // Retry on the same visit: still assisted.
+  // Testing again on the same visit: still assisted.
   await byTestId(page, 'test-start').click();
   await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
   expect((await resultM8(page))!.assisted).toBe(true);
