@@ -1,10 +1,12 @@
-// Saved progress (REQUIREMENTS §2; AC-M6-07, 15 to 18): stars, unlocked levels and
-// each level's last and best design, in localStorage. Works without storage too
-// (nothing is saved, but the session still plays). DOM-free: the storage is passed in.
+// Saved progress (REQUIREMENTS §2; AC-M6-07, 15 to 18; AC-M8-03, 15, 17): stars, unlocked levels, hints revealed and
+// each level's last and best design, in localStorage. Works without storage too (nothing is saved, but the session
+// still plays). DOM-free: the storage is passed in.
 import type { Design } from '../core/design';
 
 export const PROGRESS_KEY = 'bridge-game.progress';
 export const PROGRESS_VERSION = 1;
+/** The most hints a level has (M8). */
+export const MAX_HINTS = 4;
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -18,8 +20,18 @@ export interface BestDesign {
   design: Design;
 }
 
+type Stars = 0 | 1 | 2 | 3;
+
 interface LevelRecord {
-  stars: 0 | 1 | 2 | 3;
+  /** The most stars ever earned, with or without help. Unlocking uses it, and so do builds from before M8. */
+  stars: Stars;
+  /** The most stars earned without help (M8). */
+  ownStars: Stars;
+  /** The most stars earned with help (M8). */
+  assistedStars: Stars;
+  /** Hints revealed, 0 to 4 (M8). */
+  hints: number;
+  /** The best of your own passes. */
   best: BestDesign | null;
   last: Design | null;
 }
@@ -36,7 +48,11 @@ export function isBetter(candidate: { stars: number; cost: number }, current: { 
   return candidate.stars > current.stars || (candidate.stars === current.stars && candidate.cost < current.cost);
 }
 
-const clampStars = (n: unknown): 0 | 1 | 2 | 3 => (n === 1 || n === 2 || n === 3 ? n : 0);
+const isStars = (n: unknown): n is Stars => n === 0 || n === 1 || n === 2 || n === 3;
+const clampStars = (n: unknown): Stars => (n === 1 || n === 2 || n === 3 ? n : 0);
+const maxStars = (...n: Stars[]): Stars => Math.max(...n) as Stars;
+
+const emptyRecord = (): LevelRecord => ({ stars: 0, ownStars: 0, assistedStars: 0, hints: 0, best: null, last: null });
 
 export class Progress {
   readonly available: boolean;
@@ -49,8 +65,32 @@ export class Progress {
     this.available = !!storage && this.load();
   }
 
-  stars(id: string): 0 | 1 | 2 | 3 {
+  /** The most stars earned, with or without help. */
+  stars(id: string): Stars {
     return this.data.levels[id]?.stars ?? 0;
+  }
+
+  /** The most stars earned on your own. */
+  ownStars(id: string): Stars {
+    return this.data.levels[id]?.ownStars ?? 0;
+  }
+
+  /** The most stars earned with help. */
+  assistedStars(id: string): Stars {
+    return this.data.levels[id]?.assistedStars ?? 0;
+  }
+
+  /** Hints revealed on the level, 0 to 4. */
+  hintsRevealed(id: string): number {
+    return this.data.levels[id]?.hints ?? 0;
+  }
+
+  /** Reveal the next hint (never past 4) and save it straight away. */
+  revealHint(id: string): void {
+    const rec = this.record(id);
+    if (rec.hints >= MAX_HINTS) return;
+    rec.hints += 1;
+    this.save();
   }
 
   /** The first level, and any level after one with at least one star. */
@@ -70,10 +110,18 @@ export class Progress {
     return l ? structuredClone(l) : null;
   }
 
-  recordResult(id: string, r: { stars: 0 | 1 | 2 | 3; cost: number; design: Design }): void {
+  /**
+   * An assisted pass raises the stars earned with help; a pass of your own raises your own stars and can become the best
+   * design. A run with 0 stars changes neither.
+   */
+  recordResult(id: string, r: { stars: Stars; cost: number; design: Design; assisted?: boolean }): void {
     const rec = this.record(id);
-    rec.stars = Math.max(rec.stars, r.stars) as 0 | 1 | 2 | 3;
-    if (isBetter(r, rec.best)) rec.best = { stars: r.stars, cost: r.cost, design: structuredClone(r.design) };
+    if (r.stars > 0) {
+      if (r.assisted) rec.assistedStars = maxStars(rec.assistedStars, r.stars);
+      else rec.ownStars = maxStars(rec.ownStars, r.stars);
+    }
+    rec.stars = maxStars(rec.stars, rec.ownStars, rec.assistedStars);
+    if (!r.assisted && isBetter(r, rec.best)) rec.best = { stars: r.stars, cost: r.cost, design: structuredClone(r.design) };
     this.save();
   }
 
@@ -83,7 +131,7 @@ export class Progress {
   }
 
   private record(id: string): LevelRecord {
-    return (this.data.levels[id] ??= { stars: 0, best: null, last: null });
+    return (this.data.levels[id] ??= emptyRecord());
   }
 
   /** Read saved data; false if the storage can't be used. Corrupt data is put aside. */
@@ -119,6 +167,22 @@ export class Progress {
   }
 }
 
+/** A saved level record in the current shape; malformed M8 fields are replaced (AC-M8-17). */
+function readRecord(rec: Record<string, unknown>): LevelRecord {
+  const stars = clampStars(rec.stars);
+  const ownStars = isStars(rec.ownStars) ? rec.ownStars : stars;
+  const assistedStars = isStars(rec.assistedStars) ? rec.assistedStars : 0;
+  const hints = typeof rec.hints === 'number' && Number.isInteger(rec.hints) && rec.hints >= 0 && rec.hints <= MAX_HINTS ? rec.hints : 0;
+  return {
+    stars: maxStars(stars, ownStars, assistedStars),
+    ownStars,
+    assistedStars,
+    hints,
+    best: (rec.best as BestDesign | null | undefined) ?? null,
+    last: (rec.last as Design | null | undefined) ?? null,
+  };
+}
+
 /** Saved data in the current shape, upgrading older versions; null if it can't be read. */
 function parse(text: string): SavedData | null {
   let raw: unknown;
@@ -129,17 +193,17 @@ function parse(text: string): SavedData | null {
   }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const r = raw as Record<string, unknown>;
-  // Version 0: { stars: { levelId: n } }.
+  // Version 0: { stars: { levelId: n } }. Every star is your own.
   if (r.version === undefined && r.stars && typeof r.stars === 'object') {
     const levels: Record<string, LevelRecord> = {};
-    for (const [id, n] of Object.entries(r.stars as Record<string, unknown>)) levels[id] = { stars: clampStars(n), best: null, last: null };
+    for (const [id, n] of Object.entries(r.stars as Record<string, unknown>)) levels[id] = readRecord({ stars: n });
     return { version: PROGRESS_VERSION, levels };
   }
   if (r.version !== PROGRESS_VERSION || !r.levels || typeof r.levels !== 'object' || Array.isArray(r.levels)) return null;
   const levels: Record<string, LevelRecord> = {};
-  for (const [id, rec] of Object.entries(r.levels as Record<string, Partial<LevelRecord>>)) {
+  for (const [id, rec] of Object.entries(r.levels as Record<string, unknown>)) {
     if (!rec || typeof rec !== 'object') return null;
-    levels[id] = { stars: clampStars(rec.stars), best: rec.best ?? null, last: rec.last ?? null };
+    levels[id] = readRecord(rec as Record<string, unknown>);
   }
   return { version: PROGRESS_VERSION, levels };
 }

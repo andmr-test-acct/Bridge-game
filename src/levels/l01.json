@@ -110,6 +110,12 @@
     "two": 2100,
     "three": 1900
   },
+  "hints": {
+    "text": [
+      "Road is the only material wheels can drive on, and no piece can be longer than 2 m. Start with a road from bank to bank, then use wood to hold it up.",
+      "Triangles keep their shape under load; squares fold flat. Make every part of your bridge out of triangles."
+    ]
+  },
   "reference": {
     "schemaVersion": 1,
     "joints": [

@@ -671,3 +671,125 @@
   top: 10px;
   height: 28px;
 }
+
+/* ---- Hints and the solution guide (M8) ---- */
+#ui .hint-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* Narrow, so it stays clear of the part of the canvas where the guide's first joints are drawn (AC-M8-05, 14). */
+  width: min(320px, calc(100vw - 40px));
+  max-height: min(26vh, 280px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #d5dbe5;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #374151;
+  pointer-events: auto;
+}
+
+#ui .hint-panel .hint-toggle,
+#ui .hint-panel > button {
+  align-self: flex-start;
+}
+
+#ui .hint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+#ui .hint-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 3px 0;
+  border-top: 1px solid #e5e9f0;
+}
+
+#ui .hint-head {
+  font-weight: 600;
+}
+
+#ui .hint-item p {
+  margin: 0;
+}
+
+#ui .assist-note {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #eef3fb;
+  color: #1e3a8a;
+}
+
+#ui .hint-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 30, 45, 0.35);
+  pointer-events: auto;
+  z-index: 25;
+}
+
+#ui .hint-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(420px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 18px 22px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(30, 40, 60, 0.3);
+}
+
+#ui .hint-confirm h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+#ui .hint-confirm p {
+  margin: 0;
+}
+
+#ui .hint-confirm-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* Stars (M8, decision 10): solid, semi-solid (outlined with a light fill and a small marker) and empty. */
+#ui .star {
+  position: relative;
+  display: inline-block;
+}
+
+#ui .star[data-state='assisted'] {
+  color: #fde9b8;
+  -webkit-text-stroke: 1.2px #f59e0b;
+}
+
+#ui .star[data-state='assisted']::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1.5px solid #f59e0b;
+  background: #fff;
+  -webkit-text-stroke: 0;
+}
+
+#ui .result-assisted,
+#ui .result-hints {
+  color: #4b5563;
+  font-size: 13px;
+}

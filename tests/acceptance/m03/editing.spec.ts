@@ -93,7 +93,8 @@ test('AC-M3-24: the toolbar Delete button deletes the selection and is enabled o
   await clickAt(page, { x: 1, y: -1 });
   expect((await editor(page)).selection?.kind).toBe('joint');
   await del.click();
-  expect(await design(page)).toEqual({ joints: [], members: [] });
+  // Revised 2026-11-22 (M8): getDesign() also reports `origin`, so check the joints and members only.
+  expect(await design(page)).toMatchObject({ joints: [], members: [] });
 });
 
 test('AC-M3-16: grid size cycles 1 → 0.5 → 0.25 → 1 m and new points snap to it', async ({ page }) => {

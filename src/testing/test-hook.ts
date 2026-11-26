@@ -14,6 +14,9 @@ import { analysisLabels, type DrawnLabel } from '../render/analysis-labels';
 import { anchorSymbols } from '../render/design-renderer';
 import type { AnalysisInfo } from '../ui/analysis-view';
 import type { Camera, CameraState } from '../render/camera';
+import { overlayShapes, type DrawnOverlay } from '../render/solution-overlay';
+import { partialIds, solutionCost } from '../learning/solution';
+import type { StarState } from '../scoring/stars';
 import type { Tool } from '../ui/builder';
 import type { SimInfo } from '../ui/test-session';
 
@@ -35,6 +38,8 @@ export interface TestHook {
   getDesign(): {
     joints: { id: string; x: number; y: number }[];
     members: { id: string; a: string; b: string; material: string; length: number }[];
+    /** M8: 'solution' after Load into editor (until no members are left), else 'player'. */
+    origin: 'player' | 'solution';
   };
   getEditor(): {
     tool: Tool;
@@ -59,7 +64,7 @@ export interface TestHook {
   /** The replay, or null unless it's open (M7). */
   getReplay(): ReplayInfo | null;
   getScreen(): 'menu' | 'levels' | 'build';
-  getProgress(): { id: string; name: string; stars: number; unlocked: boolean; bestCost: number | null }[];
+  getProgress(): { id: string; name: string; stars: number; ownStars: number; assistedStars: number; hintsUsed: number; unlocked: boolean; bestCost: number | null }[];
   getResult(): {
     passed: boolean;
     stars: number;
@@ -70,7 +75,25 @@ export interface TestHook {
     vehicle: string;
     banner: string | null;
     failure: null | { memberId: string | null; anchorId: string | null; material: string | null; mode: string; utilisation: number; vehicleXRatio: number | null };
+    assisted: boolean;
+    hintsUsed: number;
+    starStates: StarState[];
   } | null;
+  /** M8: the current level's hints and the visit's help state. */
+  getHints(): {
+    available: boolean;
+    revealed: number;
+    texts: string[];
+    panelOpen: boolean;
+    guide: 'off' | 'partial' | 'full';
+    confirmOpen: boolean;
+    visitAssisted: boolean;
+    partialMembers: string[];
+    partialSource: 'first-third' | 'override' | null;
+    solutionCost: number | null;
+  };
+  /** M8: the see-through guide as drawn, in screen pixels; null whenever it isn't drawn. */
+  getDrawnOverlay(): DrawnOverlay | null;
   getBestDesign(levelId: string): string | null;
 }
 
@@ -119,6 +142,7 @@ export function createTestHook(app: HookTarget): TestHook {
       return {
         joints: d.joints.map((j) => ({ id: j.id, x: j.x, y: j.y })),
         members: d.members.map((m) => ({ id: m.id, a: m.a, b: m.b, material: m.material, length: editor.memberLength(m.id) })),
+        origin: d.origin === 'solution' ? 'solution' : 'player',
       };
     },
     getEditor: () => app.game.builder.info(),
@@ -143,8 +167,26 @@ export function createTestHook(app: HookTarget): TestHook {
       const { thresholds: _t, canGoNext: _n, ...rest } = r;
       void _t;
       void _n;
-      return structuredClone(rest);
+      return { ...structuredClone(rest), starStates: app.game.resultStarStates() };
     },
+    getHints: () => {
+      const g = app.game;
+      const available = g.hintsAvailable;
+      const revealed = g.hintsRevealed();
+      return {
+        available,
+        revealed,
+        texts: available ? g.level.hints!.text.slice(0, Math.min(revealed, 2)) : [],
+        panelOpen: g.hintPanelShown && !g.hintsCollapsed,
+        guide: available ? g.guide : 'off',
+        confirmOpen: g.confirm !== null,
+        visitAssisted: g.visitAssisted,
+        partialMembers: partialIds(g.level) ?? [],
+        partialSource: available ? (g.level.hints!.partial ? 'override' : 'first-third') : null,
+        solutionCost: solutionCost(g.level),
+      };
+    },
+    getDrawnOverlay: () => overlayShapes(app.game, app.camera),
     getBestDesign: (id) => {
       const b = app.game.progress.best(id);
       return b ? serializeDesign(b.design) : null;

@@ -23,6 +23,11 @@ export interface Design {
   members: Member[];
   /** Pier slots the player has bought (M6); their IDs are anchors. */
   piers?: string[];
+  /**
+   * 'solution' when the design was loaded from the level's reference (M8, AC-M8-07). Missing means the player's own
+   * design. Only ever written as 'solution', so own designs serialise exactly as before M8.
+   */
+  origin?: 'solution';
 }
 
 export class DesignError extends Error {}
@@ -102,5 +107,10 @@ export function parseDesign(json: string, opts: { anchorIds: readonly string[] }
   if (d.piers !== undefined && (!Array.isArray(d.piers) || !d.piers.every((p) => typeof p === 'string'))) {
     throw new DesignError('piers must be a list of pier slot IDs');
   }
-  return d.piers?.length ? { schemaVersion: 1, joints, members, piers: [...new Set(d.piers)] } : { schemaVersion: 1, joints, members };
+  const out: Design = d.piers?.length ? { schemaVersion: 1, joints, members, piers: [...new Set(d.piers)] } : { schemaVersion: 1, joints, members };
+  if (d.origin !== undefined) {
+    if (d.origin !== 'solution') throw new DesignError(`origin must be "solution" or left out (got ${JSON.stringify(d.origin)})`);
+    out.origin = 'solution';
+  }
+  return out;
 }

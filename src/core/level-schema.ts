@@ -7,7 +7,9 @@ import type { Vec2 } from './geometry';
 import { LevelError, type LevelSpec, type LoadedLevel } from './level';
 import { isMaterialId } from './materials';
 import { isVehicleId } from './vehicles';
-import { parseDesign } from './design';
+import { parseDesign, type Design } from './design';
+import { MATERIALS } from './materials';
+import { firstThirdOf, firstThirdRange } from '../learning/solution';
 import { isObjectiveType } from '../scoring/registry';
 
 export const LEVEL_SCHEMA_VERSION = 2;
@@ -131,14 +133,107 @@ export function validateLevel(raw: unknown): string[] {
         if (!isObjectiveType(o.type)) err(`objectives[${i}].type`, `unknown objective '${o.type}'`);
       });
   }
+  let reference: Design | null = null;
   if (l.reference !== undefined) {
     try {
-      parseDesign(JSON.stringify(l.reference), { anchorIds: [...ids] });
+      reference = parseDesign(JSON.stringify(l.reference), { anchorIds: [...ids] });
     } catch (e) {
       err('reference', (e as Error).message);
     }
+    if (reference) checkReference(reference, l, err);
   }
+  if (l.hints !== undefined) checkHints(l, reference, l.reference !== undefined, err);
   return errors;
+}
+
+type Err = (path: string, msg: string) => void;
+
+const EPS = 1e-9;
+const num = (n: number) => String(Number(n.toFixed(2)));
+
+/** The reference must be a design the editor itself would allow (AC-M8-12). */
+function checkReference(ref: Design, l: Json, err: Err): void {
+  const slots = Array.isArray(l.pierSlots) ? l.pierSlots.filter(isObj).map((p) => ({ id: String(p.id), x: p.x as number, y: p.y as number })) : [];
+  const anchors = Array.isArray(l.anchors) ? l.anchors.filter(isObj).map((a) => ({ id: String(a.id), x: a.x as number, y: a.y as number })) : [];
+  const allowed = Array.isArray(l.materials) ? l.materials : [];
+  const ba = isObj(l.buildArea) ? l.buildArea : null;
+  const pos = new Map<string, Vec2>();
+  for (const p of [...anchors, ...slots, ...ref.joints]) if (finite(p.x) && finite(p.y)) pos.set(p.id, { x: p.x, y: p.y });
+  const slotIds = new Set(slots.map((p) => p.id));
+  const bought = new Set(ref.piers ?? []);
+
+  (ref.piers ?? []).forEach((id, i) => {
+    if (!slotIds.has(id)) err(`reference.piers[${i}]`, `'${id}' is not a pier slot of this level`);
+  });
+
+  ref.joints.forEach((j, i) => {
+    const p = `reference.joints[${i}]`;
+    if (ba && [ba.minX, ba.minY, ba.maxX, ba.maxY].every(finite)) {
+      const b = ba as { minX: number; minY: number; maxX: number; maxY: number };
+      if (j.x < b.minX - EPS || j.x > b.maxX + EPS || j.y < b.minY - EPS || j.y > b.maxY + EPS) err(p, 'Outside the build area');
+    }
+    const clash = [...anchors, ...ref.joints.slice(0, i)].find((q) => Math.abs(q.x - j.x) < EPS && Math.abs(q.y - j.y) < EPS);
+    if (clash) err(p, `is at the same point as '${clash.id}'`);
+  });
+
+  const pairs = new Set<string>();
+  ref.members.forEach((m, i) => {
+    const p = `reference.members[${i}]`;
+    const key = [m.a, m.b].sort().join('|');
+    if (pairs.has(key)) err(p, `'${m.a}' and '${m.b}' are already connected`);
+    pairs.add(key);
+    for (const end of [m.a, m.b]) {
+      if (slotIds.has(end) && !bought.has(end)) {
+        err(p, `uses pier ${end}, which reference.piers doesn't buy`);
+        break;
+      }
+    }
+    if (!allowed.includes(m.material)) return err(p, `${m.material} isn't allowed on this level`);
+    const a = pos.get(m.a);
+    const b = pos.get(m.b);
+    if (!a || !b) return;
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    const mat = MATERIALS[m.material];
+    if (len < EPS) err(p, 'Member has zero length');
+    else if (len > mat.maxLength + EPS) err(p, `Max length ${mat.maxLength.toFixed(1)} m for ${mat.name}`);
+  });
+}
+
+/** Hints: two texts, and the part hint 3 shows (AC-M8-10). */
+function checkHints(l: Json, ref: Design | null, hasReference: boolean, err: Err): void {
+  const h = l.hints;
+  if (!isObj(h)) return err('hints', 'must be { "text": [hint 1, hint 2], "partial"?: [reference member IDs] }');
+  if (!hasReference) err('hints', 'hints 3 and 4 need a reference design');
+  if (!Array.isArray(h.text) || h.text.length !== 2) err('hints.text', 'must be a list of exactly 2 hints');
+  else
+    h.text.forEach((t, i) => {
+      if (typeof t !== 'string' || !t.trim()) err(`hints.text[${i}]`, 'must be a non-empty string');
+      else if (t.length > 240) err(`hints.text[${i}]`, `is ${t.length} characters long (at most 240)`);
+    });
+  if (!ref) return;
+
+  if (h.partial === undefined) {
+    const range = isObj(l.road) && isPoint(l.road.start) && isPoint(l.road.end) ? firstThirdRange(l as never) : null;
+    if (!range) return;
+    const n = firstThirdOf(l as never, ref).length;
+    const span = `the first third of the span (x ${num(range.from)} to ${num(range.to)})`;
+    if (n === 0) err('hints', `${span} has no reference members; list them in hints.partial`);
+    else if (n === ref.members.length) err('hints', `${span} takes in every reference member; list a smaller part in hints.partial`);
+    return;
+  }
+  if (!Array.isArray(h.partial) || !h.partial.length) {
+    return err('hints.partial', 'must be a non-empty list of reference member IDs (or left out, for the first third of the span)');
+  }
+  const members = new Set(ref.members.map((m) => m.id));
+  const seen = new Set<unknown>();
+  h.partial.forEach((id, i) => {
+    if (!members.has(id as string)) err(`hints.partial[${i}]`, `'${String(id)}' is not a member of the reference`);
+    else if (seen.has(id)) err(`hints.partial[${i}]`, `'${String(id)}' is listed twice`);
+    seen.add(id);
+  });
+  if (h.partial.length * 2 >= ref.members.length) {
+    err('hints.partial', `must list fewer than half of the reference members (it lists ${h.partial.length} of ${ref.members.length})`);
+  }
 }
 
 /** Upgrade, validate (throwing LevelError with every problem) and fill in defaults. */

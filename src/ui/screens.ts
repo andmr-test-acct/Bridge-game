@@ -2,6 +2,9 @@
 // frozen scene, and the "can't save" notice. DOM. Test IDs are part of the M6
 // contract (docs/acceptance/M06-game-loop.md).
 import type { Game } from '../game';
+import { assistedLine, starsLabel } from '../learning/hints';
+import type { StarState } from '../scoring/stars';
+import { starStates } from '../scoring/stars';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -18,7 +21,15 @@ function button(testId: string, label: string, onClick: () => void, cls = ''): H
 }
 
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
-const starText = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n);
+
+/** Three star elements: ★ for solid and semi-solid stars, ☆ for empty ones (M8, decision 10). */
+function starElements(testId: string, states: readonly StarState[]): HTMLElement[] {
+  return states.map((state) => {
+    const star = el('span', { class: 'star', 'data-testid': testId, 'data-state': state, role: 'img', 'aria-label': state === 'assisted' ? 'star earned with help' : state === 'solid' ? 'star earned' : 'star not earned' }, state === 'empty' ? '☆' : '★');
+    if (state === 'assisted') star.title = 'Earned with help';
+    return star;
+  });
+}
 
 export interface Screens {
   update(): void;
@@ -56,18 +67,19 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const panel = el('div', { class: 'result-panel', 'data-testid': 'result-panel', role: 'dialog', 'aria-label': 'Result' });
   const title = el('h2', { 'data-testid': 'result-title' });
   const stars = el('div', { class: 'result-stars', 'data-testid': 'result-stars' });
+  const assistedNote = el('div', { 'data-testid': 'result-assisted', class: 'result-assisted' });
+  const hintsLine = el('div', { 'data-testid': 'result-hints', class: 'result-hints' });
   const costLine = el('div', { 'data-testid': 'result-cost', class: 'result-cost' });
   const thresholds = el('div', { 'data-testid': 'result-thresholds', class: 'result-thresholds' });
   const banner = el('div', { 'data-testid': 'failure-banner', class: 'failure-banner', role: 'alert' });
   const actions = el('div', { class: 'result-actions' });
   const back = button('result-back', 'Back to build', () => game.leaveResult('back'), 'primary');
-  const retry = button('result-retry', '↻ Retry', () => game.leaveResult('retry'));
   const next = button('result-next', 'Next level →', () => game.leaveResult('next'));
   const toLevels = button('result-levels', 'Level select', () => game.leaveResult('levels'));
   const replay = button('result-replay', '⏪ Replay', () => game.openReplay());
   replay.title = 'Watch the test again: scrub, step and slow it down';
-  actions.append(back, retry, next, toLevels, replay);
-  panel.append(title, stars, costLine, thresholds, banner, actions);
+  actions.append(back, next, toLevels, replay);
+  panel.append(title, stars, assistedNote, hintsLine, costLine, thresholds, banner, actions);
   backdrop.append(panel);
 
   const notice = el('div', { class: 'storage-notice', 'data-testid': 'storage-notice', role: 'status' }, STORAGE_NOTICE);
@@ -109,16 +121,21 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
               class: 'level-tile',
               'data-testid': 'level-tile',
               'data-level-id': l.id,
-              'data-stars': String(l.stars),
+              'data-stars': String(l.ownStars),
+              'data-assisted-stars': String(l.stars),
               'data-locked': String(!l.unlocked),
               'aria-disabled': String(!l.unlocked),
             });
             tile.append(
               el('span', { class: 'level-number' }, String(i + 1)),
               el('span', { class: 'level-name' }, l.name),
-              el('span', { class: 'level-stars', 'aria-label': `${l.stars} of 3 stars` }, l.unlocked ? starText(l.stars) : '🔒'),
+              l.unlocked
+                ? el('span', { class: 'level-stars', 'aria-label': starsLabel(l.ownStars, l.stars) })
+                : el('span', { class: 'level-stars', 'aria-label': '0 of 3 stars' }, '🔒'),
               el('span', { class: 'level-assisted', 'data-testid': 'level-tile-assisted' }),
             );
+            const starBox = tile.querySelector('.level-stars');
+            if (l.unlocked && starBox) starBox.append(...starElements('level-star', starStates(l.ownStars, l.stars)));
             tile.addEventListener('click', () => {
               if (l.unlocked) game.openLevel(i);
             });
@@ -134,8 +151,16 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       title.textContent = r.passed ? 'Passed!' : r.overBudgetBy !== null && r.outcome === 'win' ? `Not passed — over budget by ${money(r.overBudgetBy)}` : 'Not passed';
       title.dataset.passed = String(r.passed);
       stars.hidden = !r.thresholds;
+      const states = game.resultStarStates();
       stars.dataset.stars = String(r.stars);
-      stars.textContent = starText(r.stars);
+      stars.dataset.assisted = String(r.assisted);
+      stars.replaceChildren(...starElements('result-star', states));
+      const outlined = states.includes('assisted');
+      assistedNote.hidden = !(r.passed && r.assisted);
+      assistedNote.textContent = r.passed && r.assisted ? assistedLine(game.visitAssisted, outlined) : '';
+      const sandbox = game.place.kind === 'sandbox';
+      hintsLine.hidden = sandbox || r.hintsUsed === 0;
+      hintsLine.textContent = hintsLine.hidden ? '' : `Hints used: ${r.hintsUsed} of 4`;
       costLine.textContent = r.overBudgetBy !== null ? `Cost ${money(r.cost)}, over budget by ${money(r.overBudgetBy)}` : `Cost ${money(r.cost)}`;
       thresholds.hidden = !r.thresholds;
       thresholds.textContent = r.thresholds ? `★★ at ${money(r.thresholds.two)} or less · ★★★ at ${money(r.thresholds.three)} or less` : '';
