@@ -72,6 +72,10 @@ export interface LevelSpec {
   why?: string;
   /** How hard the level is, a whole number from 1 (easiest) to 10; calibration sets the budget and stars from it (M10). */
   difficulty?: number;
+  /** The pack the level belongs to, a lower-case name such as "main" (M11, decision 5). */
+  pack?: string;
+  /** One to four lower-case words about the level, naming its terrain (M11). */
+  tags?: string[];
   /** The optimiser's best design and how it was found, stored by `optimize-level --write` (M10). */
   calibration?: LevelCalibration;
 }
@@ -84,6 +88,18 @@ export interface LevelCalibration {
   steps: number;
   /** OPTIMISER_VERSION when it was found. */
   optimiser: number;
+  /** The best design of each restricted run named for the level (M11, AC-M11-14); `null` when none was found. */
+  restricted?: Partial<Record<RestrictedRunId, RestrictedResult>>;
+}
+
+export const RESTRICTED_RUN_IDS = ['rock-anchors', 'pier-with', 'pier-without', 'no-cable', 'no-steel'] as const;
+export type RestrictedRunId = (typeof RESTRICTED_RUN_IDS)[number];
+
+export interface RestrictedResult {
+  bestCost: number | null;
+  design: Design | null;
+  seed: number;
+  steps: number;
 }
 
 /** A level after loadLevel: road, goal and stars are always present. */

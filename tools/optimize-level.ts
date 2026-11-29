@@ -1,5 +1,5 @@
 // npm run optimize-level -- <level-id | --all> [--dir <folder>] [--seed n] [--steps n] [--start reference|mesh]
-//   [--materials a,b] [--pier with|without|free] [--rock-anchors] [--time-limit s] [--write] [--check]   (M10)
+//   [--materials a,b] [--pier with|without|free] [--rock-anchors] [--time-limit s] [--write] [--restricted] [--check]   (M10, M11)
 //
 // Looks for the cheapest design that passes the full margin, and reports what calibration would set the level's budget
 // and stars to; with --write it stores them (and the design) in the level's file. With --check it re-runs each
@@ -11,6 +11,8 @@ import { loadLevel, migrateLevel, validateLevel } from '../src/core/level-schema
 import { isMaterialId, type MaterialId } from '../src/core/materials';
 import type { LevelSpec } from '../src/core/level';
 import { calibrate } from '../src/validation/calibrate';
+import { runRestricted, runsFor } from '../src/validation/restricted';
+import type { RestrictedResult, RestrictedRunId } from '../src/core/level';
 import { OPTIMISER_VERSION, optimiseLevel, type OptimiserResult } from '../src/validation/optimiser';
 import { DRIFT_TOLERANCE } from '../src/validation/validate';
 import { costOf } from '../src/validation/robustness';
@@ -18,7 +20,7 @@ import { UsageError, idOf, loadEntries, type LevelEntry } from './lib/levels';
 import { rewriteLevelFile } from './lib/rewrite';
 
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
-const USAGE = 'Usage: npm run optimize-level -- <level-id | --all> [--dir <folder>] [--seed n] [--steps n] [--start reference|mesh] [--materials a,b] [--pier with|without|free] [--rock-anchors] [--time-limit s] [--write] [--check]';
+const USAGE = 'Usage: npm run optimize-level -- <level-id | --all> [--dir <folder>] [--seed n] [--steps n] [--start reference|mesh] [--materials a,b] [--pier with|without|free] [--rock-anchors] [--time-limit s] [--write] [--restricted] [--check]';
 
 const intOption = (name: string, v: string | undefined, min: number): number | undefined => {
   if (v === undefined) return undefined;
@@ -40,6 +42,7 @@ function main(): number {
       'rock-anchors': { type: 'boolean', default: false },
       'time-limit': { type: 'string' },
       write: { type: 'boolean', default: false },
+      restricted: { type: 'boolean', default: false },
       check: { type: 'boolean', default: false },
       verbose: { type: 'boolean', default: false },
     },
@@ -106,6 +109,21 @@ function main(): number {
         console.error(`${label(level.id)}: best cost changed ${change < 0 ? '−' : '+'}${pct}% (${money(cal.bestCost)} → ${money(r.best.cost)}). Recalibrate with \`npm run optimize-level -- ${level.id} --write\``);
         bump(1);
       } else console.log(`${label(level.id)}: best cost ${money(r.best.cost)}, within 10% of the recorded ${money(cal.bestCost)}`);
+      // The restricted runs, each with its stored seed and steps: found or not found must stay so, and a cost must stay within 10%.
+      for (const [run, was] of Object.entries(cal.restricted ?? {}) as [RestrictedRunId, RestrictedResult][]) {
+        const now = runRestricted(level, run, { seed: was.seed, steps: was.steps, ...(timeLimit !== undefined ? { timeLimit } : {}) });
+        const recalibrate = `Recalibrate with \`npm run optimize-level -- ${level.id} --write --restricted\``;
+        if ((now.best === null) !== (was.bestCost === null)) {
+          console.error(`${label(level.id)}: the ${run} run ${now.best ? `now finds a design (${money(now.best.cost)})` : `no longer finds a design (it was ${money(was.bestCost!)})`}. ${recalibrate}`);
+          bump(1);
+        } else if (now.best && was.bestCost !== null) {
+          const move = was.bestCost > 0 ? (now.best.cost - was.bestCost) / was.bestCost : 0;
+          if (Math.abs(move) > DRIFT_TOLERANCE + 1e-9) {
+            console.error(`${label(level.id)}: the ${run} run's best cost changed ${move < 0 ? '−' : '+'}${Math.round(Math.abs(move) * 100)}% (${money(was.bestCost)} → ${money(now.best.cost)}). ${recalibrate}`);
+            bump(1);
+          } else console.log(`${label(level.id)}: the ${run} run, ${money(now.best.cost)}, is within 10% of the recorded ${money(was.bestCost)}`);
+        } else console.log(`${label(level.id)}: the ${run} run still finds no design, as recorded`);
+      }
       continue;
     }
 
@@ -133,8 +151,18 @@ function main(): number {
     }
     const stars = level.stars ?? { two: 0, three: 0 };
     console.log(`Would set: budget ${money(level.budget)} → ${money(want.budget)}; ★★ ${money(stars.two)} → ${money(want.stars.two)}; ★★★ ${money(stars.three)} → ${money(want.stars.three)}.`);
+    let restrictedResults: Partial<Record<RestrictedRunId, RestrictedResult>> | undefined;
+    if (values.restricted) {
+      restrictedResults = {};
+      for (const run of runsFor(level.id)) {
+        const r = runRestricted(level, run, { seed: result.seed, steps: result.steps, ...(timeLimit !== undefined ? { timeLimit } : {}) });
+        restrictedResults[run] = { bestCost: r.best?.cost ?? null, design: r.best ? JSON.parse(JSON.stringify(r.best.design)) : null, seed: r.seed, steps: r.steps };
+        console.log(`  ${run}: ${r.best ? `best checked design costs ${money(r.best.cost)}` : 'no checked design found within the budget'}`);
+      }
+    }
     if (values.write && !result.stoppedByTimeLimit) {
-      writeCalibration(entry, level, want, result);
+      // Without --restricted, results stored earlier stay (calibrate-check flags them if they have drifted).
+      writeCalibration(entry, level, want, result, restrictedResults ?? level.calibration?.restricted);
     }
   }
   return exit;
@@ -144,12 +172,12 @@ function timeLimitMessage(r: OptimiserResult): string {
   return `Stopped by the time limit after ${r.stepsRun} of ${r.steps} steps: this result can't be reproduced. Re-run with --steps ${r.stepsRun} to reproduce it.`;
 }
 
-function writeCalibration(entry: LevelEntry, level: LevelSpec, want: ReturnType<typeof calibrate>, result: OptimiserResult): void {
+function writeCalibration(entry: LevelEntry, level: LevelSpec, want: ReturnType<typeof calibrate>, result: OptimiserResult, restricted?: Partial<Record<RestrictedRunId, RestrictedResult>>): void {
   if (!entry.file || entry.text === null) throw new Error(`can't find the file of ${level.id} to write to`);
   const next = rewriteLevelFile(entry.text, {
     budget: want.budget,
     stars: want.stars,
-    calibration: { bestCost: result.best!.cost, design: JSON.parse(JSON.stringify(result.best!.design)), seed: result.seed, steps: result.steps, optimiser: OPTIMISER_VERSION },
+    calibration: { bestCost: result.best!.cost, design: JSON.parse(JSON.stringify(result.best!.design)), seed: result.seed, steps: result.steps, optimiser: OPTIMISER_VERSION, ...(restricted && Object.keys(restricted).length ? { restricted } : {}) },
   });
   fs.writeFileSync(entry.file, next);
   console.log(`Wrote budget, stars and calibration to ${entry.file}`);
