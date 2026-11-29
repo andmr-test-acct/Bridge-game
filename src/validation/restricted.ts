@@ -35,9 +35,9 @@ export function runOptions(level: LevelSpec, run: RestrictedRunId): OptimiserOpt
     case 'pier-with':
       return { pier: 'with' };
     case 'pier-without':
-      return { pier: 'without' };
+      return { pier: 'without', start: 'template' };
     case 'no-cable':
-      return { materials: without('cable'), ...(MESH_NO_CABLE.has(level.id) ? { start: 'mesh' as const } : {}) };
+      return { materials: without('cable'), start: MESH_NO_CABLE.has(level.id) ? 'mesh' : 'template' };
     case 'no-steel':
       return { materials: without('steel', 'cable'), start: 'mesh' };
   }

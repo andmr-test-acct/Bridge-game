@@ -155,7 +155,8 @@ function main(): number {
     if (values.restricted) {
       restrictedResults = {};
       for (const run of runsFor(level.id)) {
-        const r = runRestricted(level, run, { seed: result.seed, steps: result.steps, ...(timeLimit !== undefined ? { timeLimit } : {}) });
+        // Against the budget and stars being set now, which is what the stored results are re-checked against.
+        const r = runRestricted({ ...level, budget: want.budget, stars: want.stars }, run, { seed: result.seed, steps: result.steps, ...(timeLimit !== undefined ? { timeLimit } : {}) });
         restrictedResults[run] = { bestCost: r.best?.cost ?? null, design: r.best ? JSON.parse(JSON.stringify(r.best.design)) : null, seed: r.seed, steps: r.steps };
         console.log(`  ${run}: ${r.best ? `best checked design costs ${money(r.best.cost)}` : 'no checked design found within the budget'}`);
       }

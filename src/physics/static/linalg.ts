@@ -86,7 +86,9 @@ export class BandedMatrix {
 export function nullspaceDofs(matrix: number[][]): Set<number> {
   const n = matrix.length;
   const a = matrix.map((r) => [...r]);
-  const scale = Math.max(1e-300, ...a.flat().map(Math.abs));
+  // A loop, not Math.max(...): a big structure has more entries than a call can take as arguments.
+  let scale = 1e-300;
+  for (const r of a) for (const v of r) if (Math.abs(v) > scale) scale = Math.abs(v);
   const tol = SINGULAR_TOL * scale;
   const pivotCols: number[] = [];
   let row = 0;

@@ -1,0 +1,1019 @@
+{
+  "schemaVersion": 2,
+  "id": "marsh",
+  "name": "Marsh",
+  "difficulty": 7,
+  "pack": "main",
+  "tags": [
+    "soil",
+    "rock",
+    "cable"
+  ],
+  "description": "Soft marsh at both edges, and firm rock a little way back. The soil is weak: it holds only 40 kN.",
+  "gridSpacing": 1,
+  "terrain": {
+    "banks": [
+      {
+        "polygon": [
+          {
+            "x": -6,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": -6
+          },
+          {
+            "x": -6,
+            "y": -6
+          }
+        ]
+      },
+      {
+        "polygon": [
+          {
+            "x": 16,
+            "y": 0
+          },
+          {
+            "x": 22,
+            "y": 0
+          },
+          {
+            "x": 22,
+            "y": -6
+          },
+          {
+            "x": 16,
+            "y": -6
+          }
+        ]
+      },
+      {
+        "polygon": [
+          {
+            "x": -3.0,
+            "y": 0
+          },
+          {
+            "x": -1.0,
+            "y": 0
+          },
+          {
+            "x": -1.0,
+            "y": 5.0
+          },
+          {
+            "x": -3.0,
+            "y": 5.0
+          }
+        ]
+      },
+      {
+        "polygon": [
+          {
+            "x": 17.0,
+            "y": 0
+          },
+          {
+            "x": 19.0,
+            "y": 0
+          },
+          {
+            "x": 19.0,
+            "y": 5.0
+          },
+          {
+            "x": 17.0,
+            "y": 5.0
+          }
+        ]
+      }
+    ]
+  },
+  "anchors": [
+    {
+      "id": "A1",
+      "x": 0,
+      "y": 0,
+      "type": "soil",
+      "capacity": 30.0,
+      "support": "pin"
+    },
+    {
+      "id": "A2",
+      "x": 16,
+      "y": 0,
+      "type": "soil",
+      "capacity": 30.0,
+      "support": "roller"
+    },
+    {
+      "id": "R1",
+      "x": -1.0,
+      "y": 5.0,
+      "type": "rock",
+      "support": "pin"
+    },
+    {
+      "id": "R2",
+      "x": 17.0,
+      "y": 5.0,
+      "type": "rock",
+      "support": "pin"
+    }
+  ],
+  "buildArea": {
+    "minX": -5,
+    "minY": -4,
+    "maxX": 21,
+    "maxY": 4
+  },
+  "mirrorAxisX": 8.0,
+  "road": {
+    "start": {
+      "x": 0,
+      "y": 0
+    },
+    "end": {
+      "x": 16,
+      "y": 0
+    }
+  },
+  "goal": {
+    "x": 17
+  },
+  "materials": [
+    "road",
+    "wood",
+    "steel",
+    "cable"
+  ],
+  "vehicles": [
+    "truck"
+  ],
+  "budget": 7850,
+  "stars": {
+    "two": 6940,
+    "three": 6020
+  },
+  "calibration": {
+    "bestCost": 5739,
+    "design": {
+      "schemaVersion": 1,
+      "joints": [
+        {
+          "id": "J1",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "J2",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": "J3",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "id": "J4",
+          "x": 8,
+          "y": 0
+        },
+        {
+          "id": "J5",
+          "x": 10,
+          "y": 0
+        },
+        {
+          "id": "J6",
+          "x": 12,
+          "y": 0
+        },
+        {
+          "id": "J7",
+          "x": 14,
+          "y": 0
+        },
+        {
+          "id": "T1",
+          "x": 1,
+          "y": 1.5
+        },
+        {
+          "id": "T2",
+          "x": 3,
+          "y": 1.5
+        },
+        {
+          "id": "T3",
+          "x": 5,
+          "y": 1.5
+        },
+        {
+          "id": "T4",
+          "x": 7,
+          "y": 1.5
+        },
+        {
+          "id": "T5",
+          "x": 9,
+          "y": 1.5
+        },
+        {
+          "id": "T6",
+          "x": 11,
+          "y": 1.5
+        },
+        {
+          "id": "T7",
+          "x": 13,
+          "y": 1.5
+        },
+        {
+          "id": "T8",
+          "x": 15,
+          "y": 1.5
+        }
+      ],
+      "members": [
+        {
+          "id": "M1",
+          "a": "A1",
+          "b": "J1",
+          "material": "road"
+        },
+        {
+          "id": "M2",
+          "a": "J1",
+          "b": "J2",
+          "material": "road"
+        },
+        {
+          "id": "M3",
+          "a": "J2",
+          "b": "J3",
+          "material": "road"
+        },
+        {
+          "id": "M4",
+          "a": "J3",
+          "b": "J4",
+          "material": "road"
+        },
+        {
+          "id": "M5",
+          "a": "J4",
+          "b": "J5",
+          "material": "road"
+        },
+        {
+          "id": "M6",
+          "a": "J5",
+          "b": "J6",
+          "material": "road"
+        },
+        {
+          "id": "M7",
+          "a": "J6",
+          "b": "J7",
+          "material": "road"
+        },
+        {
+          "id": "M8",
+          "a": "J7",
+          "b": "A2",
+          "material": "road"
+        },
+        {
+          "id": "M9",
+          "a": "A1",
+          "b": "T1",
+          "material": "wood"
+        },
+        {
+          "id": "M10",
+          "a": "T1",
+          "b": "J1",
+          "material": "wood"
+        },
+        {
+          "id": "M11",
+          "a": "J1",
+          "b": "T2",
+          "material": "wood"
+        },
+        {
+          "id": "M12",
+          "a": "T2",
+          "b": "J2",
+          "material": "wood"
+        },
+        {
+          "id": "M13",
+          "a": "J2",
+          "b": "T3",
+          "material": "wood"
+        },
+        {
+          "id": "M14",
+          "a": "T3",
+          "b": "J3",
+          "material": "wood"
+        },
+        {
+          "id": "M15",
+          "a": "J3",
+          "b": "T4",
+          "material": "wood"
+        },
+        {
+          "id": "M16",
+          "a": "T4",
+          "b": "J4",
+          "material": "wood"
+        },
+        {
+          "id": "M17",
+          "a": "J4",
+          "b": "T5",
+          "material": "wood"
+        },
+        {
+          "id": "M18",
+          "a": "T5",
+          "b": "J5",
+          "material": "wood"
+        },
+        {
+          "id": "M19",
+          "a": "J5",
+          "b": "T6",
+          "material": "wood"
+        },
+        {
+          "id": "M20",
+          "a": "T6",
+          "b": "J6",
+          "material": "wood"
+        },
+        {
+          "id": "M21",
+          "a": "J6",
+          "b": "T7",
+          "material": "wood"
+        },
+        {
+          "id": "M22",
+          "a": "T7",
+          "b": "J7",
+          "material": "wood"
+        },
+        {
+          "id": "M23",
+          "a": "J7",
+          "b": "T8",
+          "material": "wood"
+        },
+        {
+          "id": "M25",
+          "a": "T1",
+          "b": "T2",
+          "material": "wood"
+        },
+        {
+          "id": "M26",
+          "a": "T2",
+          "b": "T3",
+          "material": "wood"
+        },
+        {
+          "id": "M27",
+          "a": "T3",
+          "b": "T4",
+          "material": "wood"
+        },
+        {
+          "id": "M29",
+          "a": "T5",
+          "b": "T6",
+          "material": "wood"
+        },
+        {
+          "id": "M30",
+          "a": "T6",
+          "b": "T7",
+          "material": "wood"
+        },
+        {
+          "id": "M31",
+          "a": "T7",
+          "b": "T8",
+          "material": "wood"
+        },
+        {
+          "id": "M32",
+          "a": "R1",
+          "b": "J1",
+          "material": "cable"
+        },
+        {
+          "id": "M33",
+          "a": "R1",
+          "b": "J2",
+          "material": "cable"
+        },
+        {
+          "id": "M35",
+          "a": "R2",
+          "b": "J7",
+          "material": "cable"
+        },
+        {
+          "id": "M37",
+          "a": "R2",
+          "b": "J5",
+          "material": "cable"
+        }
+      ]
+    },
+    "seed": 1,
+    "steps": 300,
+    "optimiser": 1,
+    "restricted": {
+      "rock-anchors": {
+        "bestCost": 4728,
+        "design": {
+          "schemaVersion": 1,
+          "joints": [
+            {
+              "id": "J1",
+              "x": 2,
+              "y": 0
+            },
+            {
+              "id": "J2",
+              "x": 4,
+              "y": 0
+            },
+            {
+              "id": "J3",
+              "x": 6,
+              "y": 0
+            },
+            {
+              "id": "J4",
+              "x": 8,
+              "y": 0
+            },
+            {
+              "id": "J5",
+              "x": 10,
+              "y": 0
+            },
+            {
+              "id": "J6",
+              "x": 12,
+              "y": 0
+            },
+            {
+              "id": "J7",
+              "x": 14,
+              "y": 0
+            },
+            {
+              "id": "T2",
+              "x": 3,
+              "y": 0.5
+            },
+            {
+              "id": "T3",
+              "x": 5,
+              "y": 1.5
+            },
+            {
+              "id": "T4",
+              "x": 7,
+              "y": 1.5
+            },
+            {
+              "id": "T5",
+              "x": 9,
+              "y": 1.5
+            },
+            {
+              "id": "T6",
+              "x": 10,
+              "y": 1.5
+            },
+            {
+              "id": "T7",
+              "x": 13,
+              "y": 1.5
+            },
+            {
+              "id": "T8",
+              "x": 15,
+              "y": 1.5
+            }
+          ],
+          "members": [
+            {
+              "id": "M1",
+              "a": "A1",
+              "b": "J1",
+              "material": "road"
+            },
+            {
+              "id": "M2",
+              "a": "J1",
+              "b": "J2",
+              "material": "road"
+            },
+            {
+              "id": "M3",
+              "a": "J2",
+              "b": "J3",
+              "material": "road"
+            },
+            {
+              "id": "M4",
+              "a": "J3",
+              "b": "J4",
+              "material": "road"
+            },
+            {
+              "id": "M5",
+              "a": "J4",
+              "b": "J5",
+              "material": "road"
+            },
+            {
+              "id": "M6",
+              "a": "J5",
+              "b": "J6",
+              "material": "road"
+            },
+            {
+              "id": "M7",
+              "a": "J6",
+              "b": "J7",
+              "material": "road"
+            },
+            {
+              "id": "M8",
+              "a": "J7",
+              "b": "A2",
+              "material": "road"
+            },
+            {
+              "id": "M11",
+              "a": "J1",
+              "b": "T2",
+              "material": "wood"
+            },
+            {
+              "id": "M12",
+              "a": "T2",
+              "b": "J2",
+              "material": "wood"
+            },
+            {
+              "id": "M13",
+              "a": "J2",
+              "b": "T3",
+              "material": "wood"
+            },
+            {
+              "id": "M14",
+              "a": "T3",
+              "b": "J3",
+              "material": "wood"
+            },
+            {
+              "id": "M15",
+              "a": "J3",
+              "b": "T4",
+              "material": "wood"
+            },
+            {
+              "id": "M16",
+              "a": "T4",
+              "b": "J4",
+              "material": "wood"
+            },
+            {
+              "id": "M17",
+              "a": "J4",
+              "b": "T5",
+              "material": "wood"
+            },
+            {
+              "id": "M18",
+              "a": "T5",
+              "b": "J5",
+              "material": "wood"
+            },
+            {
+              "id": "M19",
+              "a": "J5",
+              "b": "T6",
+              "material": "wood"
+            },
+            {
+              "id": "M20",
+              "a": "T6",
+              "b": "J6",
+              "material": "cable"
+            },
+            {
+              "id": "M21",
+              "a": "J6",
+              "b": "T7",
+              "material": "wood"
+            },
+            {
+              "id": "M22",
+              "a": "T7",
+              "b": "J7",
+              "material": "wood"
+            },
+            {
+              "id": "M23",
+              "a": "J7",
+              "b": "T8",
+              "material": "wood"
+            },
+            {
+              "id": "M24",
+              "a": "T8",
+              "b": "A2",
+              "material": "wood"
+            },
+            {
+              "id": "M26",
+              "a": "T2",
+              "b": "T3",
+              "material": "steel"
+            },
+            {
+              "id": "M27",
+              "a": "T3",
+              "b": "T4",
+              "material": "wood"
+            },
+            {
+              "id": "M28",
+              "a": "T4",
+              "b": "T5",
+              "material": "wood"
+            },
+            {
+              "id": "M29",
+              "a": "T5",
+              "b": "T6",
+              "material": "wood"
+            },
+            {
+              "id": "M31",
+              "a": "T7",
+              "b": "T8",
+              "material": "wood"
+            },
+            {
+              "id": "M32",
+              "a": "R1",
+              "b": "J1",
+              "material": "cable"
+            },
+            {
+              "id": "M37",
+              "a": "R2",
+              "b": "J5",
+              "material": "cable"
+            }
+          ]
+        },
+        "seed": 1,
+        "steps": 300
+      }
+    }
+  },
+  "hints": {
+    "text": [
+      "The ground at both edges is soft marsh, and each soil anchor pulls out at 40 kN. Behind it, a little way back, there's firm rock. Look at the anchors to see which is which.",
+      "Keep the bridge light, and take some of its weight back to the rock: tie the deck's ends to the rock anchors with cables, so the marsh carries less. Force Analysis shows how close each soil anchor is to its limit."
+    ]
+  },
+  "why": "The marsh can only hold 40 kN at each end, which a plain truss and a truck would use up. Cables run from the deck back to the firm rock, so most of the load goes to the rock and the soft soil carries little. Take the load back to firm rock, and keep the bridge light.",
+  "reference": {
+    "schemaVersion": 1,
+    "joints": [
+      {
+        "id": "J1",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "id": "J2",
+        "x": 4,
+        "y": 0
+      },
+      {
+        "id": "J3",
+        "x": 6,
+        "y": 0
+      },
+      {
+        "id": "J4",
+        "x": 8,
+        "y": 0
+      },
+      {
+        "id": "J5",
+        "x": 10,
+        "y": 0
+      },
+      {
+        "id": "J6",
+        "x": 12,
+        "y": 0
+      },
+      {
+        "id": "J7",
+        "x": 14,
+        "y": 0
+      },
+      {
+        "id": "T1",
+        "x": 1.0,
+        "y": 1.5
+      },
+      {
+        "id": "T2",
+        "x": 3.0,
+        "y": 1.5
+      },
+      {
+        "id": "T3",
+        "x": 5.0,
+        "y": 1.5
+      },
+      {
+        "id": "T4",
+        "x": 7.0,
+        "y": 1.5
+      },
+      {
+        "id": "T5",
+        "x": 9.0,
+        "y": 1.5
+      },
+      {
+        "id": "T6",
+        "x": 11.0,
+        "y": 1.5
+      },
+      {
+        "id": "T7",
+        "x": 13.0,
+        "y": 1.5
+      },
+      {
+        "id": "T8",
+        "x": 15.0,
+        "y": 1.5
+      }
+    ],
+    "members": [
+      {
+        "id": "M1",
+        "a": "A1",
+        "b": "J1",
+        "material": "road"
+      },
+      {
+        "id": "M2",
+        "a": "J1",
+        "b": "J2",
+        "material": "road"
+      },
+      {
+        "id": "M3",
+        "a": "J2",
+        "b": "J3",
+        "material": "road"
+      },
+      {
+        "id": "M4",
+        "a": "J3",
+        "b": "J4",
+        "material": "road"
+      },
+      {
+        "id": "M5",
+        "a": "J4",
+        "b": "J5",
+        "material": "road"
+      },
+      {
+        "id": "M6",
+        "a": "J5",
+        "b": "J6",
+        "material": "road"
+      },
+      {
+        "id": "M7",
+        "a": "J6",
+        "b": "J7",
+        "material": "road"
+      },
+      {
+        "id": "M8",
+        "a": "J7",
+        "b": "A2",
+        "material": "road"
+      },
+      {
+        "id": "M9",
+        "a": "A1",
+        "b": "T1",
+        "material": "wood"
+      },
+      {
+        "id": "M10",
+        "a": "T1",
+        "b": "J1",
+        "material": "wood"
+      },
+      {
+        "id": "M11",
+        "a": "J1",
+        "b": "T2",
+        "material": "wood"
+      },
+      {
+        "id": "M12",
+        "a": "T2",
+        "b": "J2",
+        "material": "wood"
+      },
+      {
+        "id": "M13",
+        "a": "J2",
+        "b": "T3",
+        "material": "wood"
+      },
+      {
+        "id": "M14",
+        "a": "T3",
+        "b": "J3",
+        "material": "wood"
+      },
+      {
+        "id": "M15",
+        "a": "J3",
+        "b": "T4",
+        "material": "wood"
+      },
+      {
+        "id": "M16",
+        "a": "T4",
+        "b": "J4",
+        "material": "wood"
+      },
+      {
+        "id": "M17",
+        "a": "J4",
+        "b": "T5",
+        "material": "wood"
+      },
+      {
+        "id": "M18",
+        "a": "T5",
+        "b": "J5",
+        "material": "wood"
+      },
+      {
+        "id": "M19",
+        "a": "J5",
+        "b": "T6",
+        "material": "wood"
+      },
+      {
+        "id": "M20",
+        "a": "T6",
+        "b": "J6",
+        "material": "wood"
+      },
+      {
+        "id": "M21",
+        "a": "J6",
+        "b": "T7",
+        "material": "wood"
+      },
+      {
+        "id": "M22",
+        "a": "T7",
+        "b": "J7",
+        "material": "wood"
+      },
+      {
+        "id": "M23",
+        "a": "J7",
+        "b": "T8",
+        "material": "wood"
+      },
+      {
+        "id": "M24",
+        "a": "T8",
+        "b": "A2",
+        "material": "wood"
+      },
+      {
+        "id": "M25",
+        "a": "T1",
+        "b": "T2",
+        "material": "wood"
+      },
+      {
+        "id": "M26",
+        "a": "T2",
+        "b": "T3",
+        "material": "wood"
+      },
+      {
+        "id": "M27",
+        "a": "T3",
+        "b": "T4",
+        "material": "wood"
+      },
+      {
+        "id": "M28",
+        "a": "T4",
+        "b": "T5",
+        "material": "wood"
+      },
+      {
+        "id": "M29",
+        "a": "T5",
+        "b": "T6",
+        "material": "wood"
+      },
+      {
+        "id": "M30",
+        "a": "T6",
+        "b": "T7",
+        "material": "wood"
+      },
+      {
+        "id": "M31",
+        "a": "T7",
+        "b": "T8",
+        "material": "wood"
+      },
+      {
+        "id": "M32",
+        "a": "R1",
+        "b": "J1",
+        "material": "cable"
+      },
+      {
+        "id": "M33",
+        "a": "R1",
+        "b": "J2",
+        "material": "cable"
+      },
+      {
+        "id": "M34",
+        "a": "R1",
+        "b": "J3",
+        "material": "cable"
+      },
+      {
+        "id": "M35",
+        "a": "R2",
+        "b": "J7",
+        "material": "cable"
+      },
+      {
+        "id": "M36",
+        "a": "R2",
+        "b": "J6",
+        "material": "cable"
+      },
+      {
+        "id": "M37",
+        "a": "R2",
+        "b": "J5",
+        "material": "cable"
+      }
+    ]
+  }
+}
