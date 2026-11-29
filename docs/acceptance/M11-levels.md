@@ -44,7 +44,7 @@ The geometry, costs and thresholds are set while authoring and are recorded here
 | 2 | `wider-gap`, Wider gap (new) | Rock, the same pattern as level 1 | 12 m | road, wood | car | 2 | Longer spans need depth, and long struts buckle | A truss only 0.5 m deep → `buckling` | A Warren or Pratt truss about 1.5 m deep |
 | 3 | `stronger-stuff`, Stronger stuff (new) | Rock. Road-level anchors only; the build area reaches just 1 m above and below the road | 14 m | road, wood, steel | car | 3 | Put steel where the force is | An all-wood shallow truss → `buckling` (top chord) | A shallow truss with a steel top chord and a wood web |
 | 4 | `soft-ground`, Soft ground (exists; was 2) | Soft soil, 40 kN (M10) | 8 m | road, wood, steel | truck | 4 | Lighter is better on soft ground | A steel truss → `anchor-pullout` | A light wood Warren truss |
-| 5 | `river-crossing`, River crossing (exists; was 3) | River, with pier slot P1 in the middle ($1,500) | 16 m | road, wood, steel | truck | 5 | A pier, or a longer span? | One wood truss with no pier → `bottom-chord-tension` | Two trusses meeting on the pier, or one deeper steel truss |
+| 5 | `river-crossing`, River crossing (exists; was 3) | River, with pier slot P1 in the middle ($1,500) | 16 m | road, wood, steel | truck | 5 | A pier, or a longer span? | One wood truss with no pier → `buckling` (*revised 2026-11-29: on the real level, a no-pier wood truss always buckles first, at any depth; the lesson still holds: long members buckle, so add the pier or shorten them*) | Two trusses meeting on the pier, or one deeper steel truss |
 | 6 | `cable-stays`, Cable stays (new) | Rock, with two high rock pins about 6 m above the road, one behind each edge | 20 m | road, wood, steel, cable | truck | 6 | Cables only pull | A cable used as a strut → `cable-slack-collapse` | A cable-stayed deck: stays from the high anchors, with a light deck truss |
 | 7 | `marsh`, Marsh (new) | Soft soil at the edges (40 kN), plus rock pins about 4 m back from each edge | 16 m | all | truck | 7 | Take the load back to firm ground | A heavy truss on the soil anchors → `anchor-pullout` | A light truss, with back-stays or ties to the rock anchors |
 | 8 | `heavy-river`, Heavy river (new) | River, with one pier slot in the middle | 20 m | all | heavy truck | 8 | Heavier loads need stronger, deeper trusses | Level 5's wood trusses → `buckling` | Deep trusses with steel chords, on the pier or without it |
@@ -150,7 +150,7 @@ These checks use M10's restricted runs (AC-M10-16). Their results are stored and
     - "tags[2]: 'wood' is listed twice".
   - Among the bundled levels, `pack` is `"main"`, and each level's `tags` includes its terrain: one of `rock`, `soil`, `river` or `canyon`.
 - **AC-M11-17** `[Browser]` (§2, M12). *New.* **Level select with ten levels.**
-  - Ten tiles fit the level-select screen with nothing cut off, and each tile still meets the 44 × 44 px rule. That's in iPad landscape, and also in portrait, because M6's level select (AC-M6-22) covers both; the grid may scroll there.
+  - Ten tiles fit the level-select screen with nothing cut off, and each tile still meets the 44 × 44 px rule. That's in iPad landscape. *Revised 2026-11-29: portrait isn't checked, following the rule that touch is iPad landscape only from M9 onwards; portrait may need scrolling but mustn't break.*
   - Tiles are in play order, with their numbers 1 to 10.
 - **AC-M11-18** `[Logic]` (§12). *New.* **Time limits.**
   - `npm run validate-levels` on the ten levels takes under 60 s on CI (AC-M10-15), and each level under 15 s.

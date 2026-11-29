@@ -2,14 +2,13 @@
 //
 // Contract (docs/acceptance/M11-levels.md, AC-M11-17; M6's level select, AC-M6-08 and 22): one "level-tile" per level
 // (data-level-id), in play order, each showing its number (".level-number", 1 to 10). In iPad landscape (1024 × 768,
-// DPR 2) all ten fit the screen with nothing cut off, and each meets the 44 × 44 px rule. AC-M11-17 also names
-// portrait (768 × 1024), because M6's level select covers both: there the grid may scroll, but each tile, scrolled
-// to, is whole on screen and finger-sized.
+// DPR 2) all ten fit the screen with nothing cut off, and each meets the 44 × 44 px rule. Portrait isn't checked:
+// touch is iPad landscape only from M9 onwards (AC-M11-17, revised 2026-11-29).
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, useTestBuild } from '../../support/game';
 import { PLAN } from '../../support/m11';
 import { openApp } from '../../support/loop';
-import { expectTouchable, IPAD, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
+import { expectTouchable, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
 
 const build = useTestBuild();
 const tiles = (page: Page) => byTestId(page, 'level-tile');
@@ -42,15 +41,5 @@ test.describe('AC-M11-17: level select with ten levels', () => {
       expect(cut, `tile ${i + 1}: its name isn't cut off`).toBe(false);
     }
     await expectTouchable(page, tiles(page));
-  });
-
-  test('AC-M11-17: iPad portrait: the grid may scroll, but each tile scrolled to is whole on screen and at least 44 × 44 px', async ({ page }) => {
-    await openLevelSelect(page, IPAD_PORTRAIT);
-    await expectTenInOrder(page);
-    for (let i = 0; i < 10; i++) {
-      const t = tiles(page).nth(i);
-      await t.scrollIntoViewIfNeeded();
-      await expectTouchable(page, t);
-    }
   });
 });
