@@ -918,7 +918,7 @@
         "id": "M13",
         "a": "A1",
         "b": "T1",
-        "material": "wood"
+        "material": "steel"
       },
       {
         "id": "M14",
@@ -1128,7 +1128,7 @@
         "id": "M48",
         "a": "H1",
         "b": "C2",
-        "material": "steel"
+        "material": "cable"
       },
       {
         "id": "M49",
@@ -1158,19 +1158,19 @@
         "id": "M53",
         "a": "C10",
         "b": "J5",
-        "material": "steel"
+        "material": "cable"
       },
       {
         "id": "M54",
         "a": "C10",
         "b": "C14",
-        "material": "steel"
+        "material": "cable"
       },
       {
         "id": "M55",
         "a": "C14",
         "b": "J7",
-        "material": "steel"
+        "material": "cable"
       },
       {
         "id": "M56",
@@ -1200,7 +1200,7 @@
         "id": "M60",
         "a": "C22",
         "b": "H2",
-        "material": "steel"
+        "material": "cable"
       }
     ]
   }
