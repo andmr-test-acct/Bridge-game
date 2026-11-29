@@ -122,7 +122,10 @@ describe('AC-M10-06: the reference passes', () => {
     const c = check(level, reference!);
     expect(c.passes).toBe(false);
     expect(c.message!.startsWith('reference-fails: the car ')).toBe(true);
-    expect(c.message).toContain(`(${run.banner})`);
+    // Revised 2026-11-29 (from the M10 build): the banner goes in brackets only when it says more than the sentence does.
+    // Here it only repeats it, so there is no bracket.
+    expect(run.banner, 'fixture check: the banner restates the sentence').toBe('The car was left hanging off the edge.');
+    expect(c.message).toBe('reference-fails: the car was left hanging off the edge');
     const r = fully(raw, { index: 1 });
     expect(r.status).toBe('fail');
     expect(failedCodes(r)).toContain('reference-fails');

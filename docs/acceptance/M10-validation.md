@@ -98,6 +98,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 - **AC-M10-06** `[Logic]` (§12). *Revised 2026-11-25.* **The reference passes.**
   - Every level must have a `reference`. A level without one is rejected with `reference-missing`.
   - The reference passes (Conventions), with the piers it buys, using the level's own vehicles. A reference that doesn't is rejected with `reference-fails`, and the message gives the outcome, reason and banner text. For example: "reference-fails: the truck fell into the gap (Soil anchor A1 pulled out at 104% of its capacity when the truck was at 48% of the span.)"
+  - *Revised 2026-11-29 (from the M10 build):* the banner goes in brackets only when it says more than the sentence before it. When it only repeats it, there's no bracket: "reference-fails: the car was left hanging off the edge". The same goes for the `not-robust` messages (AC-M10-07, 08). A `calibration-drift` message (AC-M10-12) always gives the run's banner text.
 - **AC-M10-07** `[Logic]` (§12). *Revised 2026-11-25 (exact trials; decision 8).* **The robustness margin.** The reference must also survive all of these:
   - **Heavier:** every vehicle's `mass` multiplied by 1.1, with the axle shares unchanged, passed in as `SimOptions.vehicles`.
   - **Nudged:** 5 trials, with seeds 1 to 5. In trial k, `mulberry32(k)` gives each free joint (not anchors or piers), in the design's joint order, an x offset and then a y offset, each uniform in [−0.02 × gridSpacing, +0.02 × gridSpacing].
@@ -182,7 +183,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - the reference and its margin (AC-M10-06, 07);
     - that the budget is at least the best known cost × 1.2 (`budget-margin`);
     - that ★★★ can be reached, meaning `stars.three` is at least the best known cost (`three-star-unreachable`);
-    - that the level has its hints and a "Why this works" text. *Revised 2026-11-22 for M8's four-hint scheme:*
+    - that the level has its hints and a "Why this works" text. *Revised 2026-11-29 (from the M10 build):* a level with no reference isn't also reported for missing hints or `why`: they're knock-on effects of `reference-missing`, which already says so. *Revised 2026-11-22 for M8's four-hint scheme:*
       - `hints` has two texts;
       - hint 3 is valid, either as the first third of the span or as a `hints.partial` override (AC-M8-10);
       - `why` is present (AC-M9-20);
