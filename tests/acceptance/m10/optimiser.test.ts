@@ -21,6 +21,7 @@ import { describe, expect, it } from 'vitest';
 import type { Design } from '../../../src/core/design';
 import type { LevelSpec } from '../../../src/core/level';
 import { validateLevel } from '../../../src/core/level-schema';
+import { analyseDesign } from '../../../src/physics/static/analyse';
 import { LEVELS } from '../../../src/levels';
 import { optimiseLevel } from '../../../src/validation/optimiser';
 import { REPO_ROOT } from '../../support/repo';
@@ -80,6 +81,31 @@ describe('AC-M10-09: the optimiser finds a cheaper design it has checked', () =>
     expect(ms, `${(ms / 1000).toFixed(1)} s`).toBeLessThan(60_000);
     expect(r.best).not.toBeNull();
     expect(r.best!.cost).toBeLessThanOrEqual(costOf(level, reference!));
+    expectChecked(raw, level, r.best!);
+  }, 90_000);
+
+  // Revised 2026-11-29: the annealing can remove a member (not a road member on the road's path), with any joint left
+  // with fewer than two members. fx-removable's extra steel member M16 (A1 to T2) carries real load, so the fully
+  // stressed pass keeps it, but the design passes without it: only the remove-a-member move finds the cheaper design.
+  it('AC-M10-09: fx-removable, --steps 300: a checked design without the loaded but unneeded member M16, cheaper than its reference, in under 60 s', () => {
+    const raw = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/validation/fx-removable.json'), 'utf8')) as Raw;
+    const { level, reference } = loaded(raw);
+    const env = analyseDesign(level, reference!, { loadCase: 'envelope' });
+    expect(env.members.M16.utilisation, 'fixture check: M16 carries real load, above 5%').toBeGreaterThan(0.05);
+    for (const [id, m] of Object.entries(env.members)) expect(m.utilisation, `fixture check: the fully stressed pass removes nothing (${id})`).toBeGreaterThanOrEqual(0.05);
+    expect(failingTrials(level, reference!), 'fixture check: the reference survives the margin').toEqual([]);
+    const without: Design = { ...reference!, members: reference!.members.filter((m) => m.id !== 'M16') };
+    expect(survives(runDesign(level, without)), 'fixture check: it passes without M16 (AC-M10-06)').toBe(true);
+    expect(failingTrials(level, without), 'fixture check: and survives the margin without it (AC-M10-07)').toEqual([]);
+    const refCost = costOf(level, reference!);
+    expect(costOf(level, without), 'fixture check: cheaper without it').toBeLessThan(refCost);
+
+    const { value: r, ms } = timed(() => optimise(level, { seed: 1, steps: 300 }));
+    expect(ms, `${(ms / 1000).toFixed(1)} s`).toBeLessThan(60_000);
+    expect(r.best, 'a checked design').not.toBeNull();
+    expect(r.best!.cost, `${r.best!.cost} vs the reference's ${refCost}`).toBeLessThan(refCost);
+    const kept = r.best!.design.members.filter((m) => m.id === 'M16' || [m.a, m.b].sort().join() === 'A1,T2');
+    expect(kept, 'the best design lacks M16').toEqual([]);
     expectChecked(raw, level, r.best!);
   }, 90_000);
 
