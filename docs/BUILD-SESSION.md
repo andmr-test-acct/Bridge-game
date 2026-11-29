@@ -30,12 +30,13 @@ The project runs in two kinds of Claude Code session.
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
-## Next build: M8, Hints and the solution guide
-- Criteria: `docs/acceptance/M08-hints-solution.md` (approved 2026-11-21, 23 criteria, decisions 1–13 at the top). Key points:
-  - four hints per level: two texts, then the first third of the span as a see-through guide, then the full solution with Load into editor; there is no separate Show Solution button;
-  - a confirmation before hint 3 or 4 shows a guide; after that, passes are assisted for the rest of the visit (AC-M8-23 defines a visit);
-  - stars show your best unassisted result; stars earned only with help are drawn semi-solid; there is no assisted badge;
-  - the starter levels need their new hint texts (AC-M8-11 has them).
-- Tests: `tests/acceptance/m08/` (7 logic files, 54 browser tests), `tests/support/hook-m08.ts`, `tests/support/help.ts`, fixtures `tests/fixtures/levels/m8-*.json` and `tests/fixtures/progress/`. They fail now only because M8 isn't built.
-- E2E: WF-08 (TESTING.md §5).
-- Known follow-ups for later milestones (not M8's job): M9, M10 and M11 still describe the old hint scheme; the planning chat updates them.
+## Next build: M10, Level validation pipeline
+- Criteria: `docs/acceptance/M10-validation.md` (approved 2026-11-25, 21 criteria, decisions 1–8 at the top). Key points:
+  - `npm run validate-levels`: per-level feasibility checks (reach, supports, cost lower bound, a strength warning, with and without a pier), the reference passing, and the robustness margin (vehicles 10% heavier, five nudged trials at up to 2% of the grid);
+  - `npm run optimize-level`: a seeded optimiser that stops after a fixed number of steps (the time limit is only a safety stop), with restricted runs for M11 (`--materials`, `--pier`, `--rock-anchors`);
+  - calibration from `difficulty` (1–10, a new level field) into budget and star thresholds; `--write` stores the best design in a new `calibration` field and keeps `reference`. M10 doesn't re-set the starter levels' budgets or stars (M11 does) — it only reports what it would set;
+  - the drift check: quick on every push; full on pull requests touching physics, materials, vehicles, levels or validation, and on demand (`npm run calibrate-check`, workflow_dispatch). No nightly run;
+  - Soft ground's anchors go from 39 to 40 kN in `src/levels/l02.json`, with "40 kN" in its description, hint 2 and "Why this works" (AC-M10-17).
+- Tests: `tests/acceptance/m10/` (7 logic files; M10 has no UI), `tests/support/validation.ts`, fixtures in `tests/fixtures/validation/`. The interfaces (function names, CLI options, output lines, exit codes) are fixed in the test file headers: read them first.
+- CI time: the "Validate levels" step stays under 60 s; the M10 acceptance tests under 3 minutes.
+- Testing during the build: run the affected tests while building, the full suite once before handing over a build, and rely on CI for the PR.
