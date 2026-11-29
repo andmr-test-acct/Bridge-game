@@ -16,6 +16,7 @@ export interface RobustnessFailure {
   trial: 'heavier' | 'nudged';
   seed: number | null;
   message: string;
+  banner?: string | null;
 }
 
 export interface RobustnessReport {
@@ -23,6 +24,8 @@ export interface RobustnessReport {
   passes: boolean;
   /** "reference-fails: …" when it doesn't. */
   message: string | null;
+  /** The failure banner of the normal run, when it fails. */
+  banner?: string | null;
   /** Every margin trial survived. */
   robust: boolean;
   failures: RobustnessFailure[];
@@ -87,14 +90,17 @@ export function runDesign(level: LevelSpec, design: Design, vehicles: Vehicle[] 
     default:
       phrase = 'failed';
   }
-  return { result, what: `the ${name} ${phrase}${banner ? ` (${banner})` : ''}`, banner };
+  const sentence = `the ${name} ${phrase}`;
+  // The banner goes in brackets only when it says something more than the sentence does (a member that failed, say).
+  const same = (a: string, b: string) => a.toLowerCase().replace(/[.\s]+$/, '') === b.toLowerCase();
+  return { result, what: banner && !same(banner, sentence) ? `${sentence} (${banner})` : sentence, banner };
 }
 
 export function checkReference(level: LevelSpec, design: Design, opts: { seeds?: number[] } = {}): RobustnessReport {
   const seeds = opts.seeds ?? DEFAULT_SEEDS;
   const run = runDesign(level, design);
   const cost = costOf(level, design);
-  if (run.result.outcome !== 'win') return { passes: false, message: `reference-fails: ${run.what}`, robust: false, failures: [] };
+  if (run.result.outcome !== 'win') return { passes: false, message: `reference-fails: ${run.what}`, banner: run.banner, robust: false, failures: [] };
   if (cost > level.budget) {
     return { passes: false, message: `reference-fails: the design crosses, but costs ${money(cost)}, over the budget of ${money(level.budget)}`, robust: false, failures: [] };
   }
@@ -102,12 +108,12 @@ export function checkReference(level: LevelSpec, design: Design, opts: { seeds?:
   const failures: RobustnessFailure[] = [];
   const heavy = runDesign(level, design, heavierVehicles(level));
   if (heavy.result.outcome !== 'win') {
-    failures.push({ trial: 'heavier', seed: null, message: `not-robust: with every vehicle 10% heavier, ${heavy.what}` });
+    failures.push({ trial: 'heavier', seed: null, message: `not-robust: with every vehicle 10% heavier, ${heavy.what}`, banner: heavy.banner });
   }
   for (const seed of seeds) {
     const nudged = runDesign(level, nudgeDesign(design, seed, level.gridSpacing));
     if (nudged.result.outcome !== 'win') {
-      failures.push({ trial: 'nudged', seed, message: `not-robust: in nudged trial ${seed} (seed ${seed}), ${nudged.what}` });
+      failures.push({ trial: 'nudged', seed, message: `not-robust: in nudged trial ${seed} (seed ${seed}), ${nudged.what}`, banner: nudged.banner });
     }
   }
   return { passes: true, message: null, robust: failures.length === 0, failures };

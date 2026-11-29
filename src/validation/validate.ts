@@ -162,8 +162,9 @@ export function validateLevelFully(raw: unknown, opts: ValidateOptions = {}): Le
     const r = checkDesign(cal.design);
     if ('error' in r) fail('calibration', 'calibration-drift', `the stored best design crashed the simulation (${r.error}). ${recalibrate}`);
     else if (!r.report.passes || !r.report.robust) {
-      const why = !r.report.passes ? afterCode(r.report.message ?? '') : afterCode(r.report.failures[0].message);
-      fail('calibration', 'calibration-drift', `${label}: the stored best design no longer passes: ${why}. ${recalibrate}`);
+      const failure = r.report.failures[0];
+      const why = (!r.report.passes ? r.report.banner : failure?.banner) ?? afterCode(!r.report.passes ? (r.report.message ?? '') : failure.message);
+      fail('calibration', 'calibration-drift', `${label}: the stored best design no longer passes: ${why.replace(/\.$/, '')}. ${recalibrate}`);
     } else {
       verified.push(r.cost);
       const change = cal.bestCost > 0 ? (r.cost - cal.bestCost) / cal.bestCost : r.cost === 0 ? 0 : Infinity;
@@ -191,16 +192,20 @@ export function validateLevelFully(raw: unknown, opts: ValidateOptions = {}): Le
   }
 
   // ---- Hints and "Why this works" ----
-  const missing: string[] = [];
-  if (!level.hints) {
-    fail('hints', 'hints', 'the level has no hints: add hints.text with two texts (hints 3 and 4 come from the reference)');
-    missing.push('hints');
+  // Without a reference, a missing hints or why is only a knock-on of that (hints 3 and 4 and the explanation are about
+  // the reference), and reference-missing above already says so.
+  if (level.reference !== undefined) {
+    const missing: string[] = [];
+    if (!level.hints) {
+      fail('hints', 'hints', 'the level has no hints: add hints.text with two texts (hints 3 and 4 come from the reference)');
+      missing.push('hints');
+    }
+    if (!level.why) {
+      fail('why', 'why', 'the level has no "Why this works" text: add why');
+      missing.push('why');
+    }
+    if (!missing.length) checks.push(check('hints', 'pass', null, 'hints and "Why this works"'));
   }
-  if (!level.why) {
-    fail('why', 'why', 'the level has no "Why this works" text: add why');
-    missing.push('why');
-  }
-  if (!missing.length) checks.push(check('hints', 'pass', null, 'hints and "Why this works"'));
 
   checks.push(cal ? check('calibration', 'info', null, `calibrated: best checked design ${money(cal.bestCost)}, difficulty ${level.difficulty ?? '–'}`) : check('calibration', 'info', null, 'not calibrated yet'));
   return done(level.name);

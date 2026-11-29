@@ -50,13 +50,17 @@ describe('validateLevelFully', () => {
     expect(find(r, 'strength-heuristic')).toMatchObject({ status: 'warn' });
   });
 
-  it('a missing reference, and hints or why that are missing, are each reported', () => {
+  it('a missing reference is reported once; missing hints and why are knock-ons and are not', () => {
     const raw = rawFixture('fx-medium');
     delete raw.reference;
     delete raw.hints;
     delete raw.why;
     const r = run(raw);
-    expect(r.checks.map((c) => c.code).filter(Boolean)).toEqual(['reference-missing', 'hints', 'why']);
+    expect(r.checks.map((c) => c.code).filter(Boolean)).toEqual(['reference-missing']);
+    const withRef = rawFixture('fx-medium');
+    delete withRef.hints;
+    delete withRef.why;
+    expect(run(withRef).checks.map((c) => c.code).filter(Boolean)).toEqual(['hints', 'why']);
   });
 
   it('a reference that fails, and one that is not robust, give their codes', () => {
@@ -77,7 +81,7 @@ describe('validateLevelFully', () => {
     const raw = rawFixture('fx-medium');
     const gap = rawFixture('ref-fails').reference;
     const calibration = (c: object) => ({ ...raw, calibration: { bestCost: 1821, design: raw.reference, seed: 1, steps: 30, optimiser: OPTIMISER_VERSION, ...c } });
-    expect(find(run(calibration({ design: gap })), 'calibration-drift')!.message).toMatch(/no longer passes: the car/);
+    expect(find(run(calibration({ design: gap })), 'calibration-drift')!.message).toMatch(/no longer passes: The car/);
     expect(find(run(calibration({ bestCost: 2500 })), 'calibration-drift')!.message).toContain('27% less than its recorded $2,500');
     expect(find(run(calibration({ bestCost: 0 })), 'calibration-drift')!.message).toContain('more than its recorded $0');
     const old = run(calibration({ optimiser: OPTIMISER_VERSION - 1 }));
