@@ -1,6 +1,6 @@
 # M11: Levels 1–10 and Balancing, Acceptance Criteria
 
-**Status:** Draft, revised on 2026-11-29 after M5 to M9 (done) and M10 (approved, being built). Awaiting approval. AC-M11-01 to 11 keep their IDs (each marked *Revised 2026-11-29*); AC-M11-12 to 19 are new.
+**Status:** Approved 2026-11-29 (decisions recorded). Revised on 2026-11-29 after M5 to M9 (done) and M10 (approved, being built), then for your decisions. AC-M11-01 to 11 keep their IDs (each marked *Revised 2026-11-29*); AC-M11-12 to 20 are new.
 **Goal:** ten finished levels that follow the plan in REQUIREMENTS §7.3. Every one is proven solvable with a margin, has its budget and stars set by calibration, comes with its four hints and a "Why this works" text, and teaches the one lesson it's built around (§6, §7, §8, §9, §12).
 **Builds on:**
 - M6: level JSON v2, `LEVELS` in play order, and progress and unlocking.
@@ -20,16 +20,22 @@
 - §7.3 puts the car on levels 1 to 3 and steel at level 3. Soft ground and River crossing match §7.3's levels 4 and 5 instead.
 - About 26 test files, some in milestones that are done, open them as levels 2 and 3, by tile position or by file name. Decision 1 is about this.
 
-**Open decisions (recommendations in bold; details at the end):**
-1. The order: **follow §7.3, with two new car levels at 2 and 3, so Soft ground becomes level 4 and River crossing level 5**, or keep the starter three at 1 to 3 and rewrite §7.3.
-2. New level files: **named by level ID, with the play order only in `src/levels/index.ts`**, or renumbered by play order.
-3. **`difficulty` equals the level number (1 to 10).**
-4. Evidence for the restricted runs: **stored in each level's `calibration`, re-checked quickly on every push and re-run by `calibrate-check`**, or run in the acceptance tests on every push.
-5. **`pack` and `tags` are added to the schema in M11**, or `tags` only, or neither.
-6. River crossing's hint 3: **keep the automatic first third, which doesn't reach the pier**, or override it.
-7. **Strength-heuristic warnings are allowed on bundled levels**, or must be cleared.
+**Decisions (2026-11-29):**
+1. **The order follows REQUIREMENTS §7.3.**
+   - Wider gap and Stronger stuff go in at levels 2 and 3, and Soft ground and River crossing move to 4 and 5.
+   - You approved a one-off change to the tests that open levels by position (about 26 files, including those of done milestones), so that they open levels by ID instead.
+   - Saved progress keeps re-ordered levels open (AC-M11-15).
+2. **File names:** new level files are named by level ID (for example `src/levels/wider-gap.json`), and the play order is set only in `src/levels/index.ts`. `l01` to `l03` keep their names.
+3. **`difficulty` is a rating from 1 to 10**, not a level number or a count of levels.
+   - For the ten MVP levels, it equals their position, 1 to 10.
+   - The "never goes down" check applies within a pack, so a later pack can start easy again, and several levels can share a rating.
+   - The game isn't limited to ten levels.
+4. **Restricted-run results are stored** in `calibration.restricted` and re-checked quickly on every push. Full re-runs happen only in `calibrate-check`, on relevant pull requests and on demand (AC-M11-14).
+5. **`pack` and `tags` are added to the level schema now**, with exact validation messages (AC-M11-20).
+6. **River crossing's hint 3 keeps the automatic first third**, which doesn't reach the pier.
+7. **Strength-heuristic warnings are allowed on bundled levels**, but each is listed in the manual sign-off.
 
-## The ten levels (proposed; decision 1)
+## The ten levels (decision 1)
 The geometry, costs and thresholds are set while authoring and are recorded here at sign-off. The tests check the structural properties in AC-M11-01 to 03, not exact coordinates. "Span" is `road.end.x − road.start.x`. Every level has a pinned anchor and a roller at road level on its two banks (§7.1), and its banks are rock unless marked soil.
 
 | # | ID, name | Terrain, anchors and pier | Span | Materials | Vehicles | Difficulty | The lesson | A typical wrong first attempt, and its M9 card | Intended solution |
@@ -76,7 +82,7 @@ The geometry, costs and thresholds are set while authoring and are recorded here
   - `npm run validate-levels` passes for all ten levels. Strength-heuristic warnings are allowed, but each is listed in the sign-off (decision 7).
   - Every level has a `calibration` (AC-M10-11), stored with `optimize-level --write`. Its `budget` and `stars` are exactly what `calibrate(calibration.bestCost, difficulty)` gives.
   - `calibration.bestCost` is at or under the cost of the level's `reference`.
-  - **Difficulty never goes down:** it's 1 to 10, equal to the level number (decision 3).
+  - **Difficulty** (*revised 2026-11-29, decision 3*): `difficulty` is a rating from 1 to 10, not a position. Within each pack, in play order, it never goes down, though several levels may share a rating. For the ten `main` levels, it equals their position, 1 to 10. A later pack may start again at a low rating.
   - This re-sets the starter levels' budgets and stars, as M10 decision 2 left to M11.
 
 ## Each new material or terrain earns its place (teaching intent)
@@ -133,6 +139,16 @@ These checks use M10's restricted runs (AC-M10-16). Their results are stored and
   - You play all ten levels yourself, in order. Each can be solved without seeing the solution (hints 3 and 4).
   - ★★★ takes real effort, and the difficulty rises steadily.
   - Notes go in `docs/playtest-notes.md`. Any change they lead to gets its own dated criterion, with tests first.
+- **AC-M11-20** `[Logic]` (§7.3, §11). *New (decision 5).* **`pack` and `tags` in the level JSON.**
+  - Both are optional, so levels without them still load, and `LEVEL_SCHEMA_VERSION` stays 2. Every bundled level must have both (AC-M11-01, AC-M11-04).
+  - **`pack`** is a lower-case name: letters, digits and hyphens, starting with a letter.
+  - **`tags`** is a list of 1 to 4 lower-case words (letters and hyphens), with no repeats.
+  - `validateLevel`'s errors, word for word:
+    - "pack: must be a lower-case name such as \"main\"";
+    - "tags: must be a list of 1 to 4 tags";
+    - "tags[1]: must be a lower-case word, such as \"truss\"";
+    - "tags[2]: 'wood' is listed twice".
+  - Among the bundled levels, `pack` is `"main"`, and each level's `tags` includes its terrain: one of `rock`, `soil`, `river` or `canyon`.
 - **AC-M11-17** `[Browser]` (§2, M12). *New.* **Level select with ten levels.**
   - Ten tiles fit the level-select screen with nothing cut off, and each tile still meets the 44 × 44 px rule. That's in iPad landscape, and also in portrait, because M6's level select (AC-M6-22) covers both; the grid may scroll there.
   - Tiles are in play order, with their numbers 1 to 10.
@@ -145,10 +161,12 @@ These checks use M10's restricted runs (AC-M10-16). Their results are stored and
   - A test checks that the word appears (ignoring case). The wording is signed off by hand.
 
 ## Implementation tests expected
+- **One-off test changes** (*approved 2026-11-29, decision 1*): the tests that open the starter levels by position (`startLevel(page, 2)`, `nth(1)`, `LEVELS[1]` and so on, in about 26 files across M5 to M10) change to open levels by ID, with a helper such as `startLevelById(page, 'soft-ground')`. `starterLevel(n)` keeps reading `l0n.json`, which keeps its name (decision 2).
 - **Unit:**
   - the terrain classification (rock, soft soil, river, canyon) used by AC-M11-01;
   - the unlock rule with saved stars;
   - the `calibration.restricted` schema;
+  - the `pack` and `tags` schema, and the per-pack difficulty check;
   - any authoring helpers.
 - **Integration:**
   - `optimize-level --write --restricted` on a copy of a level;
@@ -166,26 +184,10 @@ These checks use M10's restricted runs (AC-M10-16). Their results are stored and
 - [ ] The difficulty rises steadily, and no level is a big jump from the one before.
 - [ ] Each new thing (steel at 3, soft soil at 4, the pier at 5, cables at 6, the canyon at 9) is introduced on a level where you can learn it, before a level that needs it.
 - [ ] The re-set budgets and stars feel fair. Your old stars on the starter levels are still there, and Soft ground and River crossing are still open at their new places.
-- [ ] Strength-heuristic warnings, if any, are listed here with a note on each.
-
-## Decisions for you (recommendations first)
-1. **In what order do the levels go?**
-   - **(a) As §7.3 says: two new car levels at 2 (Wider gap) and 3 (Stronger stuff), with Soft ground moving to 4 and River crossing to 5** (recommended: the car stays for the first three levels and steel arrives at 3).
-     - Its cost: about 26 test files (M5 to M10) open the starter levels as levels 2 and 3. They need a one-off change to open levels by ID, with a helper such as `startLevelById`.
-     - Saved progress needs the unlock rule in AC-M11-15.
-   - (b) Keep the starter three at 1 to 3, put the new levels at 4 to 10, and rewrite §7.3. That's no test churn, but it brings in the truck and steel at level 2, and the canyon and cable levels get squeezed.
-2. **How are the new level files named?**
-   - **(a) By level ID (for example `src/levels/wider-gap.json`), with the play order set only in `src/levels/index.ts`** (recommended). `l01` to `l03` stay as they are, so `starterLevel(n)` and M10's AC-M10-17 path keep working.
-   - (b) Renumber every file by play order. That's tidier, but Soft ground's `l02.json` would become `l04.json`, which breaks those references.
-3. **What's each level's difficulty?** **Its number, 1 to 10** (recommended: simple, and never decreasing). Or a hand-set scale with plateaus.
-4. **Where do the restricted runs' results come from?**
-   - **(a) Stored in each level's `calibration.restricted` and re-checked quickly on every push, with `calibrate-check` re-running them on relevant pull requests and on demand** (recommended: this keeps per-push CI short, and matches M10 decision 5).
-   - (b) Run them in the acceptance tests on every push. That's about 10 restricted optimisations, several of them starting from the mesh, and would add perhaps 10 to 30 minutes.
-5. **Should `pack` and `tags` be added to the schema now?** **Yes, both, as §7.3 says they're there from the start, with every bundled level in `main`** (recommended). Or `tags` only, or neither, which would mean dropping "main pack" and "tags" from AC-M11-01 and 04.
-6. **River crossing's hint 3** shows the first third, which stops before the pier. **Keep it** (recommended: hints 1 and 2 already point at the pier). Or override it to include the road onto the pier, M4.
-7. **Strength-heuristic warnings on bundled levels?** **Allowed, but listed in the sign-off** (recommended), or required to be zero.
+- [ ] Strength-heuristic warnings, if any, are listed here with a note on each (decision 7).
 
 ## Later (not in M11)
+- **Breathing-room levels:** as more levels are added after the MVP, insert easier levels between harder ones to give the player a break. Difficulty is a rating that can repeat or dip between packs, and level order is a separate list, so this needs no schema change (REQUIREMENTS §16 backlog).
 - More packs, and grouping level select by pack (§11).
 - A per-level "par" or best-cost leaderboard.
 - Re-balancing after play-testing on the iPad.
