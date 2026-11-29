@@ -10,6 +10,8 @@ import { drawComparePane } from '../render/compare-view';
 import { CameraInput } from './input';
 
 const GAP = 8;
+/** The least width (px) left between the side panels for the compare view to sit beside them. */
+const MIN_BESIDE_PX = 420;
 /** Margin round the build area in the first view (metres). */
 const MARGIN_M = 1;
 
@@ -191,9 +193,13 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
     const explain = root.querySelector<HTMLElement>('[data-testid="explain-panel"]');
     const left = hint && !hint.hidden ? hint.getBoundingClientRect().right + GAP : 10;
     const right = explain && !explain.hidden ? window.innerWidth - explain.getBoundingClientRect().left + GAP : 10;
+    // Where the side panels leave too little room (a narrow, portrait screen), take the full width and sit over them,
+    // so the whole view, Close included, stays reachable.
+    const cramped = window.innerWidth - left - right < MIN_BESIDE_PX;
+    view.classList.toggle('compare-over-panels', cramped);
     view.style.top = `${Math.round(top)}px`;
-    view.style.left = `${Math.round(left)}px`;
-    view.style.right = `${Math.round(right)}px`;
+    view.style.left = `${Math.round(cramped ? 10 : left)}px`;
+    view.style.right = `${Math.round(cramped ? 10 : right)}px`;
     view.style.bottom = '10px';
   };
 
