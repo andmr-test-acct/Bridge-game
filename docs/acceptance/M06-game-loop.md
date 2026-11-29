@@ -27,6 +27,7 @@
 - **AC-M6-03** `[Logic]` (§14.2). Levels are built into the bundle, and the game makes no `fetch` or `XMLHttpRequest` calls while it runs. A test fails if either is called.
 - **AC-M6-04** `[Logic]` (§7.1). Buying a pier slot adds the pier's cost to the design and adds a fixed anchor at the slot. Selling it again removes both. Both actions can be undone.
   - **In the UI:** an unbought slot is drawn as a dashed pier outline with its price. Tapping or clicking it buys the pier: it's drawn solid, its anchor appears, and the cost display goes up. Tapping it again sells it, and any members attached to its anchor are removed in the same undoable step. Members can only attach to a pier once it's bought.
+  - *Amended 2026-11-29 (from M9 play-testing):* a bought pier can also be selected with the Select tool and sold with Delete, as one undo step. That's specified and tested as M9's AC-M9-24, so this done criterion's tests don't change.
 - **AC-M6-05** `[Logic]` (§7.1). A level's anchors keep their type (rock or soil) and their pull-out capacity all the way into the simulation.
 
 ## Flow and progression

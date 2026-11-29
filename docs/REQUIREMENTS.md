@@ -55,7 +55,7 @@ Bridge Builder is a 2D side-view bridge-building puzzle game that runs in the br
 ## 3. Build mode [MVP]
 - Pick a material, click a joint or grid point, then click a second point to place a member. A member can't be longer than its material's maximum length.
 - Joints snap to a grid, and the grid size can be changed.
-- Undo and redo work with Ctrl+Z and Ctrl+Y. Members and joints can be deleted, and joints can be dragged. A **Clear** button removes the whole bridge, after a confirmation, as one undoable step (M8).
+- Undo and redo work with Ctrl+Z and Ctrl+Y. Members and joints can be deleted, and joints can be dragged. A bought pier can be selected and deleted, which sells it with its members (M9). A **Clear** button removes the whole bridge, after a confirmation, as one undoable step (M8).
 - The **mirror tool** places each member together with its reflection across the level's centre line.
 - The HUD shows the running cost against the budget and the number of members.
 - Members can only connect to joints inside the level's allowed build area. Anchor points are fixed by the level.
@@ -203,7 +203,7 @@ Each level is a JSON file. It holds the terrain, anchors, build area, budget, al
 ### 9.2 "Why this works" (in hint 4, the full solution)
 - **Written explanation:** each reference solution comes with a short piece of text in the level JSON (`why`) that covers the main idea and the load path.
 - **Generated facts:** the static solver adds facts about the solution. These are the members with the most tension and the most compression, the highest utilisation and where it happens, and the support reactions. Those members are highlighted on the see-through guide.
-- **Compare with my design:** a split screen that shows the player's current design and the solution side by side in Force Analysis colours, under the same load case, with the key figures (M9).
+- **Compare with my design:** a split screen that shows the player's current design and the solution side by side in Force Analysis colours, under the same load case, with the key figures (M9), and a line saying where its materials differ from the solution's and how much more or less it costs.
 
 ### 9.3 Possible later upgrade [Future]
 An optional "Ask why" panel could send the failure data to an LLM for a tailored explanation. The rule engine stays the default because it works offline and always gives the same answer.
