@@ -127,6 +127,19 @@ describe('See it', () => {
     expect(centred!.x).toBeCloseTo(5, 6);
   });
 
+  it('closes Force Analysis for a problem it can’t show, even if it was open before the test', () => {
+    const fx = diagnosisFixture('deck-gap');
+    const game = new Game();
+    game.openCustom(fx.level);
+    game.editor.loadDesign(JSON.stringify(fx.designJson));
+    game.analysis.setOpen(true); // left open, then restored after the test
+    runToEnd(game);
+    game.explain();
+    game.seeIt();
+    expect(game.analysis.open).toBe(false);
+    expect(game.focus).toMatchObject({ kind: 'gap' });
+  });
+
   it('a timeout: Force Analysis on the worst case, with no focus', () => {
     const { game } = failed('timeout');
     game.explain();

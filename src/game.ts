@@ -415,6 +415,10 @@ export class Game {
       this.analysis.setOpen(true);
       this.builder.setTool('select');
       this.builder.selection = target.joint ? { kind: 'joint', id: target.joint } : null;
+    } else {
+      // A problem Force Analysis can't show (a gap, a tilt, a step): Build, with Force Analysis closed, even if it was open
+      // before the test (AC-M9-14).
+      this.analysis.setOpen(false);
     }
     const focus = target.focus && (target.focus.ids.length || target.focus.from) ? target.focus : null;
     this.focus = focus;
