@@ -1,6 +1,6 @@
 # M9: Physics Explanations, Acceptance Criteria
 
-**Status:** Approved 2026-11-22 (decisions recorded). Revised on 2026-11-22 after M5 (including AC-M5-28 and 29), M6, M7, M8 (approved, not yet built) and M12, and then for your decisions. AC-M9-01 to 17 keep their IDs (each marked *Revised 2026-11-22*); AC-M9-18 to 23 are new. *Amended 2026-11-29 (from M9 play-testing)*: decision 15, AC-M9-13, 14 and 17 revised, and AC-M9-24 new.
+**Status:** **Done**, signed off on 2026-11-29. All 24 criteria pass; the touch checks are iPad landscape only and are deferred with M12's. (Approved 2026-11-22, decisions recorded.) Revised on 2026-11-22 after M5 (including AC-M5-28 and 29), M6, M7, M8 (approved, not yet built) and M12, and then for your decisions. AC-M9-01 to 17 keep their IDs (each marked *Revised 2026-11-22*); AC-M9-18 to 23 are new. *Amended 2026-11-29 (from M9 play-testing)*: decision 15, AC-M9-13, 14 and 17 revised, and AC-M9-24 new.
 
 **Decisions (2026-11-22):**
 1. **The compare view is a split screen:** your design and the solution side by side, each drawn in Force Analysis colours under the same load case, with the key figures. It's allowed to be cramped on an iPad, where you pan; it isn't optimised for small screens.
