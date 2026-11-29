@@ -81,9 +81,10 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 - **AC-M10-03** `[Logic]` (§12). *Revised 2026-11-25 (the bound in exact terms).* **Cost lower bound.**
   - The cheapest possible road is the straight line from `road.start` to `road.end`, at road's cost per metre. The "with pier" variant adds the pier's cost.
   - The fixture `imp-budget` (budget $700 for an 8 m gap) is rejected with the reason `cost-lower-bound` and the message: "cost-lower-bound: the road alone costs at least $800 (8 m at $100/m), more than the budget of $700."
-- **AC-M10-04** `[Logic]` (§12). *Revised 2026-11-25 (an exact mesh; decision 4).* **Strength heuristic.**
+- **AC-M10-04** `[Logic]` (§12). *Revised 2026-11-25 (an exact mesh; decision 4). Revised 2026-11-29 (from the M10 build).* **Strength heuristic.**
   - **The mesh:** every grid point of the build area is linked to its 8 neighbours (orthogonal and diagonal), in the strongest non-road material the level allows: the one with the highest `min(tensionCapacity, compressionCapacity)`, so steel where it's allowed. Each anchor is linked to the grid points within one grid step. Road members run between consecutive grid points along the line from `road.start` to `road.end`.
-  - **The check:** `analyseDesign(level, mesh, { loadCase: 'envelope' })`, with the heaviest of the level's vehicles. It's flagged `strength-heuristic` when the mesh is unstable, or when its worst case is over 100% (any member or soil anchor, AC-M5-28).
+  - **The check:** `analyseDesign(level, mesh, { loadCase: 'envelope', selfWeight: false })`, with the heaviest of the level's vehicles. It's flagged `strength-heuristic` when the mesh is unstable, or when its worst case is over 100% (any member or soil anchor, AC-M5-28).
+  - **The mesh's own weight is left out; the check asks whether any bridge could carry the vehicle.** *Revised 2026-11-29 (from the M10 build).* With its weight counted, the full steel mesh on Soft ground puts 378% on soil anchor A1 (338 members, almost all of it their own weight), though a light bridge holds fine. `analyseDesign` gains an optional `selfWeight` (default `true`); only this check turns it off.
   - **Severity:** it's a **warning**, which doesn't fail the level, because a passing reference (AC-M10-06) is the real proof.
   - The fixture `imp-strength` (a 7.2 t vehicle on soil anchors of 5 kN) is flagged. Each bundled level isn't.
   - It takes under 5 s per level.
@@ -91,6 +92,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - On a level with pier slots, the reach, supports and cost checks run twice: without any pier, and with every pier bought. Each result is reported on its own line.
   - The level fails a check only if it fails in **both** variants.
   - River crossing passes both.
+  - *Test revised 2026-11-29 (from the M10 build):* the "one roller" case also removes `hints` and `why` along with the `reference`, because they need one (AC-M8-10, AC-M9-20), as `robustness.test.ts` does.
 
 ## The reference and its margin (step 2)
 - **AC-M10-06** `[Logic]` (§12). *Revised 2026-11-25.* **The reference passes.**

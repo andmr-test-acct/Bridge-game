@@ -156,7 +156,8 @@ describe('AC-M10-05: with and without the pier', () => {
     expect(feasibility(level({ ...river, budget: 1500, stars: { two: 1400, three: 1300 } })).passed).toBe(false);
 
     // One roller anchor: without the pier the supports fail; with the pier (a pin) they pass.
-    const roller = { ...river, anchors: [{ id: 'A1', x: 0, y: 0, type: 'rock', support: 'roller' }], reference: undefined };
+    // Hints and why need a reference (AC-M8-10, AC-M9-20), so they go with it (test revised 2026-11-29, as in robustness.test.ts).
+    const roller = { ...river, anchors: [{ id: 'A1', x: 0, y: 0, type: 'rock', support: 'roller' }], reference: undefined, hints: undefined, why: undefined };
     const supports = checksOf(feasibility(level(roller)), 'supports');
     expect(supports.find((c) => c.variant === 'no-pier')?.passed).toBe(false);
     expect(supports.find((c) => c.variant === 'with-pier')?.passed).toBe(true);
