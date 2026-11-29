@@ -1,0 +1,362 @@
+// The optimiser (AC-M10-09, 10, 16): looks for a cheaper design than a level's reference, and only ever reports one that
+// has passed the full margin (AC-M10-06, 07). A seed and a number of steps fix the result exactly; the time limit is
+// only a safety stop. DOM-free; the only randomness is mulberry32(seed).
+//
+//   start (the reference, or the strongest mesh)
+//   → fully stressed pass: remove what carries almost nothing, downgrade each member to the cheapest material that
+//     keeps it at or under 90%
+//   → annealing: a fixed number of seeded moves (a joint by one grid step, or a member's material)
+//   → fully stressed pass on the best, then the full margin on anything cheaper that passes the static check
+import { designCost, positionsOf, type Design, type Member } from '../core/design';
+import { anchorsWithPiers, pierCost, type LevelSpec } from '../core/level';
+import { MATERIALS, type MaterialId } from '../core/materials';
+import { analyseDesign, modelFromDesign } from '../physics/static/analyse';
+import { compressionCapacity, tensionCapacity } from '../physics/static/capacity';
+import { TrussSystem, solveTruss } from '../physics/static/solver';
+import { buildMesh, strongestMaterial } from './mesh';
+import { mulberry32 } from './random';
+import { checkReference } from './robustness';
+
+/** Increased whenever the algorithm changes: a calibration stored by an older version is only a warning (AC-M10-12). */
+export const OPTIMISER_VERSION = 1;
+
+export interface OptimiserOptions {
+  seed?: number;
+  steps?: number;
+  start?: 'reference' | 'mesh';
+  /** Limit the design to these materials (road must be among them). */
+  materials?: MaterialId[];
+  pier?: 'with' | 'without' | 'free';
+  /** Treat every soil anchor as a rock anchor. */
+  rockAnchors?: boolean;
+  /** Seconds; only a safety stop (default 300). */
+  timeLimit?: number;
+}
+
+export interface OptimiserResult {
+  best: { design: Design; cost: number } | null;
+  seed: number;
+  steps: number;
+  stepsRun: number;
+  stoppedByTimeLimit: boolean;
+}
+
+/** The static target: no member or soil anchor over this utilisation. */
+export const STATIC_TARGET = 0.9;
+/** Members below this utilisation are candidates for removal. */
+const REMOVE_BELOW = 0.05;
+const MAX_FSD_PASSES = 6;
+const EPS = 1e-9;
+
+const DIRECTIONS: [number, number][] = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+  [1, 1],
+  [1, -1],
+  [-1, 1],
+  [-1, -1],
+];
+
+export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): OptimiserResult {
+  const seed = opts.seed ?? 1;
+  const steps = opts.steps ?? 2000;
+  const timeLimit = opts.timeLimit ?? 300;
+  const pierOption = opts.pier ?? 'free';
+  const t0 = performance.now();
+  const timedOut = () => (performance.now() - t0) / 1000 >= timeLimit;
+  const result = (best: OptimiserResult['best'], stepsRun: number, stoppedByTimeLimit: boolean): OptimiserResult => ({ best, seed, steps, stepsRun, stoppedByTimeLimit });
+
+  const work: LevelSpec = opts.rockAnchors ? { ...level, anchors: level.anchors.map((a) => ({ ...a, type: 'rock' as const, capacity: undefined })) } : level;
+  const allowed = work.materials.filter((m) => !opts.materials || opts.materials.includes(m));
+  if (!allowed.includes('road')) return result(null, 0, false);
+  const nonDeck = allowed.filter((m) => !MATERIALS[m].deck);
+  const slots = (work.pierSlots ?? []).map((p) => p.id);
+  const grid = work.gridSpacing;
+  const ba = work.buildArea;
+  const random = mulberry32(seed);
+
+  // ---- The start ----
+  const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x) => b.includes(x));
+  const reference = work.reference ? (structuredClone(work.reference) as Design) : null;
+  const piersFit = (d: Design) => pierOption === 'free' || (pierOption === 'without' ? !d.piers?.length : sameSet(d.piers ?? [], slots));
+  const strongest = strongestMaterial(nonDeck);
+  /**
+   * The reference, with any member in a material that isn't allowed made of the strongest one that is. A member too long
+   * for that material is left out instead (the design is then checked like any other, so one that needed it is rejected).
+   */
+  const adaptedReference = (): Design | null => {
+    if (!reference || !piersFit(reference)) return null;
+    const d = structuredClone(reference);
+    const p = positionsOf(d, anchorsWithPiers(work, d.piers));
+    if (!strongest && d.members.some((m) => !allowed.includes(m.material))) return null;
+    d.members = d.members.filter((m) => {
+      if (allowed.includes(m.material)) return true;
+      const a = p.get(m.a)!;
+      const b = p.get(m.b)!;
+      if (Math.hypot(a.x - b.x, a.y - b.y) > MATERIALS[strongest!].maxLength + EPS) return false;
+      m.material = strongest!;
+      return true;
+    });
+    const used = new Set(d.members.flatMap((m) => [m.a, m.b]));
+    d.joints = d.joints.filter((j) => used.has(j.id));
+    return d;
+  };
+  const mesh = (): Design => buildMesh(work, { materials: allowed, piers: pierOption === 'with' ? slots : [] });
+  const starts: Design[] = [];
+  const adapted = opts.start === 'mesh' ? null : adaptedReference();
+  if (adapted) starts.push(adapted);
+  starts.push(mesh()); // also the fall-back when the reference can't be made to fit
+  for (const d of starts) delete d.origin;
+  const start = starts[0];
+
+  // ---- Evaluation ----
+  const costOf = (d: Design) => designCost(d, anchorsWithPiers(work, d.piers)) + pierCost(work, d.piers);
+  interface Evaluation {
+    stable: boolean;
+    util: number;
+    members: Record<string, { force: number; state: string; utilisation: number }>;
+  }
+  const cache = new Map<string, Evaluation>();
+  const evaluate = (d: Design): Evaluation => {
+    const key = JSON.stringify([d.joints, d.members, d.piers]);
+    const hit = cache.get(key);
+    if (hit) return hit;
+    const a = analyseDesign(work, d, { loadCase: 'envelope' });
+    const util = a.stable ? Math.max(a.critical?.utilisation ?? 0, ...Object.values(a.members).map((m) => m.utilisation)) : Infinity;
+    const e: Evaluation = { stable: a.stable, util, members: a.members };
+    if (cache.size > 5000) cache.clear();
+    cache.set(key, e);
+    return e;
+  };
+  const staticOk = (d: Design) => {
+    const e = evaluate(d);
+    return e.stable && e.util <= STATIC_TARGET + EPS;
+  };
+  const isStable = (d: Design) => {
+    // Maxwell's count: a plane truss with fewer members plus support reactions than twice its joints is a mechanism,
+    // which spares the solver (whose null-space search is slow on large near-mechanisms) most of the failing removals.
+    const reactions = anchorsWithPiers(work, d.piers).reduce((n, a) => n + (a.support === 'roller' ? 1 : 2), 0);
+    if (d.members.length + reactions < 2 * d.joints.length) return false;
+    const model = modelFromDesign(work, d);
+    // The banded Cholesky factorisation fails fast on a mechanism; naming the free nodes (what solveTruss does next) doesn't.
+    if (!new TrussSystem(model, MATERIALS, new Set(model.members.map((m) => m.id))).factor()) return false;
+    // Cables can go slack, which only the full solve accounts for.
+    return d.members.some((m) => m.material === 'cable') ? solveTruss(model).stable : true;
+  };
+
+  // ---- Fully stressed pass ----
+  const pos = (d: Design) => positionsOf(d, anchorsWithPiers(work, d.piers));
+  const nodeAt = (d: Design, p: { x: number; y: number }): string | null => {
+    for (const [id, q] of pos(d)) if (Math.hypot(q.x - p.x, q.y - p.y) < 1e-6) return id;
+    return null;
+  };
+  /** Does the road, without this member, still run from the road's start to its end? */
+  const roadStillRuns = (d: Design, without: string): boolean => {
+    const road = work.road;
+    if (!road) return false;
+    const a = nodeAt(d, road.start);
+    const b = nodeAt(d, road.end);
+    if (!a || !b) return false;
+    const adj = new Map<string, string[]>();
+    for (const m of d.members) {
+      if (!MATERIALS[m.material].deck || m.id === without) continue;
+      adj.set(m.a, [...(adj.get(m.a) ?? []), m.b]);
+      adj.set(m.b, [...(adj.get(m.b) ?? []), m.a]);
+    }
+    const seen = new Set([a]);
+    const stack = [a];
+    while (stack.length) {
+      for (const n of adj.get(stack.pop()!) ?? []) {
+        if (seen.has(n)) continue;
+        seen.add(n);
+        stack.push(n);
+      }
+    }
+    return seen.has(b);
+  };
+  const dropOrphans = (d: Design): Design => {
+    const used = new Set(d.members.flatMap((m) => [m.a, m.b]));
+    return { ...d, joints: d.joints.filter((j) => used.has(j.id)) };
+  };
+  const lengthOf = (d: Design, m: Member) => {
+    const p = pos(d);
+    const a = p.get(m.a)!;
+    const b = p.get(m.b)!;
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+
+  /** The fully stressed pass (AC-M10-09): remove what carries almost nothing, downgrade the rest, until nothing changes. */
+  const fullyStressed = (from: Design): Design => {
+    let d = structuredClone(from);
+    // A member whose removal folded the design up still would after more members are gone, so it isn't tried again.
+    const keep = new Set<string>();
+    for (let pass = 0; pass < MAX_FSD_PASSES; pass++) {
+      const e = evaluate(d);
+      if (!e.stable) return d;
+      let changed = false;
+
+      // Remove what carries almost nothing, lowest first; put it back if the design then folds up.
+      const candidates = d.members
+        .filter((m) => !keep.has(m.id) && (e.members[m.id]?.utilisation ?? 0) < REMOVE_BELOW)
+        .sort((x, y) => (e.members[x.id]?.utilisation ?? 0) - (e.members[y.id]?.utilisation ?? 0));
+      for (const c of candidates) {
+        if (MATERIALS[c.material].deck && !roadStillRuns(d, c.id)) continue;
+        const trial = dropOrphans({ ...d, members: d.members.filter((m) => m.id !== c.id) });
+        if (isStable(trial)) {
+          d = trial;
+          changed = true;
+        } else keep.add(c.id);
+      }
+      d = dropOrphans(d);
+
+      // Downgrade each member to the cheapest allowed material that keeps it at or under the target.
+      const e2 = evaluate(d);
+      if (!e2.stable) return d;
+      const lengths = new Map(d.members.map((m) => [m.id, lengthOf(d, m)]));
+      const next = d.members.map((m): Member => {
+        if (MATERIALS[m.material].deck) return m;
+        const f = e2.members[m.id];
+        if (!f) return m;
+        const len = lengths.get(m.id)!;
+        const tension = f.state === 'tension' ? f.force : 0;
+        const compression = f.state === 'compression' ? -f.force : 0;
+        const fits = (mat: MaterialId) => {
+          const material = MATERIALS[mat];
+          if (len > material.maxLength + EPS) return false;
+          const uT = tension > 0 ? tension / tensionCapacity(material) : 0;
+          const cap = compressionCapacity(material, len);
+          const uC = compression > 0 ? (cap > 0 ? compression / cap : Infinity) : 0;
+          return Math.max(uT, uC) <= STATIC_TARGET + EPS;
+        };
+        const best = [...nonDeck].sort((p, q) => MATERIALS[p].costPerMetre - MATERIALS[q].costPerMetre).find(fits);
+        return best && best !== m.material && MATERIALS[best].costPerMetre < MATERIALS[m.material].costPerMetre ? { ...m, material: best } : m;
+      });
+      if (next.some((m, i) => m.material !== d.members[i].material)) {
+        let trial: Design = { ...d, members: next };
+        const t = evaluate(trial);
+        if (t.stable) {
+          // Put back any member the swap pushed over the target.
+          const reverted = trial.members.map((m, i) => (m.material !== d.members[i].material && (t.members[m.id]?.utilisation ?? 0) > STATIC_TARGET + EPS ? d.members[i] : m));
+          trial = { ...d, members: reverted };
+          if (trial.members.some((m, i) => m.material !== d.members[i].material)) {
+            d = trial;
+            changed = true;
+          }
+        }
+      }
+      if (!changed) break;
+    }
+    return d;
+  };
+
+  // ---- The best design so far ----
+  let best: OptimiserResult['best'] = null;
+  const checked = new Set<string>();
+  /** Run the full margin on a design cheaper than the best, if it passes the static check. */
+  const consider = (d: Design) => {
+    const cost = costOf(d);
+    if (best && cost >= best.cost) return;
+    if (cost > work.budget) return;
+    if (!staticOk(d)) return;
+    const key = JSON.stringify([d.joints, d.members, d.piers]);
+    if (checked.has(key)) return;
+    checked.add(key);
+    const r = checkReference(work, d);
+    if (r.passes && r.robust) best = { design: structuredClone(d), cost };
+  };
+  const considerStart = (d: Design) => {
+    // The start itself counts, even when it's over the static target (the reference only has to pass the margin).
+    const cost = costOf(d);
+    if (cost > work.budget) return;
+    const key = JSON.stringify([d.joints, d.members, d.piers]);
+    if (checked.has(key)) return;
+    checked.add(key);
+    const r = checkReference(work, d);
+    if (r.passes && r.robust) best = { design: structuredClone(d), cost };
+  };
+
+  // Each start in turn: the adapted reference first, then the mesh unless the reference already gave a checked design.
+  let polished = start;
+  let chosen = false;
+  for (const [i, d] of starts.entries()) {
+    if (i > 0 && best) break;
+    considerStart(d);
+    const p = fullyStressed(d);
+    consider(p);
+    if (!chosen && staticOk(p)) {
+      polished = p;
+      chosen = true;
+    }
+  }
+
+  // ---- Annealing ----
+  let current = chosen ? polished : start;
+  const energy = (d: Design) => {
+    const e = evaluate(d);
+    const c = costOf(d);
+    const overload = e.stable ? Math.max(0, e.util - STATIC_TARGET) : 5;
+    return c + overload * c * 2;
+  };
+  let currentEnergy = energy(current);
+  const t00 = Math.max(10, 0.05 * costOf(current));
+
+  const freeJoints = (d: Design) => d.joints.filter((j) => !d.members.some((m) => MATERIALS[m.material].deck && (m.a === j.id || m.b === j.id)));
+  const propose = (d: Design): Design | null => {
+    const kind = random();
+    if (kind < 0.6) {
+      const joints = freeJoints(d);
+      if (!joints.length) return null;
+      const j = joints[Math.floor(random() * joints.length)];
+      const [dx, dy] = DIRECTIONS[Math.floor(random() * DIRECTIONS.length)];
+      const x = Number((j.x + dx * grid).toFixed(9));
+      const y = Number((j.y + dy * grid).toFixed(9));
+      if (x < ba.minX - EPS || x > ba.maxX + EPS || y < ba.minY - EPS || y > ba.maxY + EPS) return null;
+      for (const q of pos(d).values()) if (Math.hypot(q.x - x, q.y - y) < 1e-6) return null;
+      const next: Design = { ...d, joints: d.joints.map((q) => (q.id === j.id ? { ...q, x, y } : q)) };
+      const p = pos(next);
+      for (const m of next.members) {
+        if (m.a !== j.id && m.b !== j.id) continue;
+        const a = p.get(m.a)!;
+        const b = p.get(m.b)!;
+        if (Math.hypot(a.x - b.x, a.y - b.y) > MATERIALS[m.material].maxLength + EPS) return null;
+      }
+      return next;
+    }
+    const members = d.members.filter((m) => !MATERIALS[m.material].deck);
+    if (!members.length || nonDeck.length < 2) return null;
+    const m = members[Math.floor(random() * members.length)];
+    const options = nonDeck.filter((x) => x !== m.material && lengthOf(d, m) <= MATERIALS[x].maxLength + EPS);
+    if (!options.length) return null;
+    const material = options[Math.floor(random() * options.length)];
+    return { ...d, members: d.members.map((q) => (q.id === m.id ? { ...q, material } : q)) };
+  };
+
+  let stepsRun = 0;
+  let stopped = false;
+  for (let i = 0; i < steps; i++) {
+    if (timedOut()) {
+      stopped = true;
+      break;
+    }
+    stepsRun = i + 1;
+    const candidate = propose(current);
+    const roll = random(); // always drawn, so a rejected proposal doesn't shift the stream
+    if (!candidate) continue;
+    consider(candidate);
+    const e = energy(candidate);
+    const temperature = Math.max(t00 * 0.01, t00 * (1 - i / steps));
+    if (e <= currentEnergy || roll < Math.exp(-(e - currentEnergy) / temperature)) {
+      current = candidate;
+      currentEnergy = e;
+    }
+  }
+
+  // ---- A last fully stressed pass on where it ended, and on the best ----
+  if (!stopped) {
+    consider(fullyStressed(current));
+    if (best) consider(fullyStressed((best as NonNullable<OptimiserResult['best']>).design));
+  }
+  return result(best, stepsRun, stopped);
+}

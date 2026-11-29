@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "id": "river-crossing",
   "name": "River crossing",
+  "difficulty": 3,
   "description": "A 16 m river. A pier in the middle costs money, but halves the span.",
   "gridSpacing": 1,
   "terrain": {

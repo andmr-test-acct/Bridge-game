@@ -1,0 +1,41 @@
+# The full calibration check (M10, AC-M10-12 and 15): re-runs the optimiser on every calibrated level with its stored
+# seed and steps, and fails when a level's best cost has moved by more than 10%. It runs on pull requests that touch
+# what the costs depend on, and on demand. There is no schedule: with limited GitHub access, a nightly failure would go
+# unseen (decision 5). Locally: npm run calibrate-check.
+name: Calibration check
+
+on:
+  pull_request:
+    paths:
+      - 'src/core/materials.ts'
+      - 'src/core/vehicles.ts'
+      - 'src/physics/**'
+      - 'src/levels/**'
+      - 'src/validation/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calibrate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calibrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Each level runs its stored steps; the tool's own 300 s safety limit stops a runaway one.
+      - name: Re-run the optimiser on every calibrated level
+        run: npm run optimize-level -- --all --check

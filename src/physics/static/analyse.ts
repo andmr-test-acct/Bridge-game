@@ -57,13 +57,17 @@ export function levelVehicle(level: LevelSpec): Vehicle {
   return combinedVehicle((ids.length ? ids : (['car'] as const)).map((id) => VEHICLES[id]));
 }
 
-export function analyseDesign(level: LevelSpec, design: Design, opts: { loadCase: LoadCase; s?: number }): DesignAnalysis {
+/**
+ * `selfWeight: false` leaves the structure's own weight out of the envelope (default true). Validation uses it for the
+ * strength heuristic, where a mesh's weight says nothing about the strongest design that could be built (M10).
+ */
+export function analyseDesign(level: LevelSpec, design: Design, opts: { loadCase: LoadCase; s?: number; selfWeight?: boolean }): DesignAnalysis {
   const model = modelFromDesign(level, design);
   const vehicle = levelVehicle(level);
   const deck = deckFromDesign(level, design);
 
   if (opts.loadCase === 'envelope') {
-    const env = envelope(model, deck, vehicle);
+    const env = envelope(model, deck, vehicle, opts.selfWeight === undefined ? {} : { selfWeight: opts.selfWeight });
     const crit = env.critical?.result;
     if (!env.stable || (crit && !crit.stable)) {
       const r = solveTruss(model);

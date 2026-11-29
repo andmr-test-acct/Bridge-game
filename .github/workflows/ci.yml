@@ -40,6 +40,9 @@ jobs:
       - name: Unit and integration tests (with coverage targets)
         run: npm run test:coverage
 
+      - name: Validate levels
+        run: npm run validate-levels
+
       - name: Traceability (every criterion has a test)
         run: npm run trace
 
