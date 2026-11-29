@@ -34,6 +34,7 @@
 5. **`pack` and `tags` are added to the level schema now**, with exact validation messages (AC-M11-20).
 6. **River crossing's hint 3 keeps the automatic first third**, which doesn't reach the pier.
 7. **Strength-heuristic warnings are allowed on bundled levels**, but each is listed in the manual sign-off.
+8. **First crossing's budget may go up** when M11 re-sets it from calibration (from $2,500 to about $2,750 on today's numbers; ★★★ barely moves). That's intended: the approved formula gives level 1 the most room (1.5× the cheapest bridge, down to 1.3× by level 10). Decided 2026-11-29.
 
 ## The ten levels (decision 1)
 The geometry, costs and thresholds are set while authoring and are recorded here at sign-off. The tests check the structural properties in AC-M11-01 to 03, not exact coordinates. "Span" is `road.end.x − road.start.x`. Every level has a pinned anchor and a roller at road level on its two banks (§7.1), and its banks are rock unless marked soil.
