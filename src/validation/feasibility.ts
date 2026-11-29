@@ -7,6 +7,7 @@ import { MATERIALS } from '../core/materials';
 import { VEHICLES, isVehicleId, type VehicleId } from '../core/vehicles';
 import { analyseDesign } from '../physics/static/analyse';
 import { buildMesh } from './mesh';
+import { isStable } from './stability';
 
 export type FeasibilityCode = 'reach' | 'supports' | 'cost-lower-bound' | 'strength-heuristic';
 export type PierVariant = 'no-pier' | 'with-pier';
@@ -141,9 +142,10 @@ function strength(level: LevelSpec): FeasibilityCheck {
   const heaviest = heaviestVehicleId(level);
   const mesh = buildMesh(level);
   // The mesh's own weight is left out: it says nothing about the strongest design that could be built (soil anchors).
-  const a = analyseDesign({ ...level, vehicles: [heaviest] }, mesh, { loadCase: 'envelope', selfWeight: false });
   const base = { code: 'strength-heuristic' as const, variant: null, severity: 'warning' as const };
-  if (!a.stable) {
+  // A mesh that folds is settled without the analysis (which would name its free joints, slowly).
+  const a = isStable(level, mesh) ? analyseDesign({ ...level, vehicles: [heaviest] }, mesh, { loadCase: 'envelope', selfWeight: false }) : null;
+  if (!a || !a.stable) {
     return { ...base, passed: false, message: `strength-heuristic: the strongest bridge the build area can hold is unstable under the ${VEHICLES[heaviest].name.toLowerCase()}` };
   }
   const worst = Math.max(a.critical?.utilisation ?? 0, ...Object.values(a.members).map((m) => m.utilisation));

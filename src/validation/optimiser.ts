@@ -10,12 +10,12 @@
 import { designCost, positionsOf, type Design, type Member } from '../core/design';
 import { anchorsWithPiers, pierCost, type LevelSpec } from '../core/level';
 import { MATERIALS, type MaterialId } from '../core/materials';
-import { analyseDesign, modelFromDesign } from '../physics/static/analyse';
+import { analyseDesign } from '../physics/static/analyse';
 import { compressionCapacity, tensionCapacity } from '../physics/static/capacity';
-import { TrussSystem, solveTruss } from '../physics/static/solver';
 import { buildMesh, strongestMaterial } from './mesh';
 import { mulberry32 } from './random';
 import { checkReference } from './robustness';
+import { isStable as stable } from './stability';
 
 /** Increased whenever the algorithm changes: a calibration stored by an older version is only a warning (AC-M10-12). */
 export const OPTIMISER_VERSION = 1;
@@ -143,17 +143,7 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
     const e = evaluate(d);
     return e.stable && e.util <= STATIC_TARGET + EPS;
   };
-  const isStable = (d: Design) => {
-    // Maxwell's count: a plane truss with fewer members plus support reactions than twice its joints is a mechanism,
-    // which spares the solver (whose null-space search is slow on large near-mechanisms) most of the failing removals.
-    const reactions = anchorsWithPiers(work, d.piers).reduce((n, a) => n + (a.support === 'roller' ? 1 : 2), 0);
-    if (d.members.length + reactions < 2 * d.joints.length) return false;
-    const model = modelFromDesign(work, d);
-    // The banded Cholesky factorisation fails fast on a mechanism; naming the free nodes (what solveTruss does next) doesn't.
-    if (!new TrussSystem(model, MATERIALS, new Set(model.members.map((m) => m.id))).factor()) return false;
-    // Cables can go slack, which only the full solve accounts for.
-    return d.members.some((m) => m.material === 'cable') ? solveTruss(model).stable : true;
-  };
+  const isStable = (d: Design) => stable(work, d);
 
   // ---- Fully stressed pass ----
   const pos = (d: Design) => positionsOf(d, anchorsWithPiers(work, d.piers));
