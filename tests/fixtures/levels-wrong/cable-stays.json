@@ -1,0 +1,11 @@
+{
+  "level": "cable-stays",
+  "description": "A cable used as a strut: the reference with every member that's in compression in the worst case (not road) made of cable (level 6).",
+  "rule": "cable-slack-collapse",
+  "from": "reference",
+  "steps": [
+    {
+      "op": "struts-to-cable"
+    }
+  ]
+}

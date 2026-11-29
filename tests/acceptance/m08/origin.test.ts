@@ -24,13 +24,14 @@ import { Game } from '../../../src/game';
 import { LEVELS } from '../../../src/levels';
 import { Progress } from '../../../src/storage/progress';
 import { REPO_ROOT } from '../../support/repo';
+import { byId } from '../../support/level-ids';
 
 type EditorM8 = Editor & { loadSolution(design: Design): EditResult };
 const originOf = (d: Design): unknown => (d as Design & { origin?: unknown }).origin;
 
 const WARREN_JSON = fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/designs/balance-warren.json'), 'utf8');
 const FIRST = LEVELS[0]; // First crossing: road and wood; anchors A1 (0, 0), A2 (8, 0), A3 (0, −2), A4 (8, −2)
-const RIVER = LEVELS[2]; // River crossing: pier slot P1 at (8, 0)
+const RIVER = byId(LEVELS, 'river-crossing'); // pier slot P1 at (8, 0); by ID (M11 decision 1)
 const editorOn = (level = FIRST) => new Editor(level) as EditorM8;
 const anchorIds = (level = FIRST) => [...level.anchors, ...(level.pierSlots ?? [])].map((a) => a.id);
 

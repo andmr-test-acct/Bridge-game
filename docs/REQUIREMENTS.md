@@ -153,7 +153,7 @@ A vehicle is a body on two or more wheels that drives at a constant speed. Each 
 | 9 | Canyon | Very long | All | Heavy truck | Suspension designs |
 | 10 | Canyon and soft soil | Very long | All | Convoy | The final challenge |
 
-The M6 starter levels become levels 1, 4 and 5 (First crossing, Soft ground and River crossing); M11 adds the other seven (proposed in M11's criteria, awaiting approval).
+The M6 starter levels become levels 1, 4 and 5 (First crossing, Soft ground and River crossing); M11 adds the other seven (approved 2026-11-29; see M11's criteria).
 
 Each level is a JSON file. It holds the terrain, anchors, build area, budget, allowed materials, vehicles, objectives, hints, reference solution(s) and the "Why this works" text. The fields `schemaVersion`, `pack`, `difficulty` and `tags` are part of it from the start.
 
@@ -410,5 +410,6 @@ Milestone numbers are IDs. This list is in build order, and M12 is built straigh
 | Richer piers (post-MVP) | 2026-11-21 | M6 uses one pier slot per river level, bought by tapping its outline. Later options to consider: **several possible pier slots**, of which the player picks at most one (adds a placement decision); and **piers as a building material**, drawn anywhere on the riverbed (most freedom; needs new physics and level-design rules) |
 | Replay: scrubbing during a live run (post-MVP) | 2026-11-21 | Drag the timeline back while a test is still running, like rewinding live TV. M7 only replays a run after it has finished |
 | Replay: watch the last test from Build (post-MVP) | 2026-11-21 | A "watch the last test again" button after you've gone back to building. In M7 the replay is offered only on the result panel |
+| Breathing-room levels (post-MVP) | 2026-11-29 | As more levels are added after the MVP, insert easier levels between harder ones to give the player a break. Difficulty is a rating that can repeat or dip between packs, and level order is a separate list, so this needs no schema change |
 | Hints: a "joints only" step (post-MVP) | 2026-11-21 | Show the solution's joint positions as dots, without members, as a puzzle-like hint before the partial solution (hint 3 in M8) |
 | Manual iPad checks for M12, M6, M7 and M8 | 2026-11-21 | M12 and M6 were marked done without a tablet. Run M12's five manual checks and M6's touch check on a real iPad (Safari) and the laptop trackpad when possible, and log anything found |

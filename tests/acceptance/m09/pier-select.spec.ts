@@ -29,8 +29,10 @@ import { designM8, hints } from '../../support/hook-m08';
 import { editorM9b } from '../../support/hook-m09-amend';
 import { hexToRgb, money, nextFrame, pixelAt, starter, unlockAll, type DesignJson, type LevelJson } from '../../support/help';
 import { openReplay } from '../../support/replay';
-import { startLevel, useDesign } from '../../support/loop';
+import { useDesign } from '../../support/loop';
 import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
+import { startLevelById } from '../../support/level-by-id';
+import { RIVER_CROSSING } from '../../support/level-ids';
 
 const build = useTestBuild();
 const SELECTION_COLOUR = '#ffb300';
@@ -69,7 +71,7 @@ const sim = (page: Page) => page.evaluate(() => window.__bridgeTest!.getSim());
 /** River crossing, with a design loaded, the camera on the pier and the Select tool on. */
 async function onRiver(page: Page, d: DesignJson) {
   await unlockAll(page, build.url());
-  await startLevel(page, 3);
+  await startLevelById(page, RIVER_CROSSING);
   await useDesign(page, d);
   await page.evaluate(() => window.__bridgeTest!.setCamera({ center: { x: 8, y: -1.5 }, zoom: 40 }));
   await byTestId(page, 'tool-select').click();
@@ -283,7 +285,7 @@ test('AC-M9-24: selling is an edit: saved as the last design; with no members le
 
   // The last design (AC-M6-15): leave the level and come back.
   await byTestId(page, 'levels-button').click();
-  await startLevel(page, 3);
+  await startLevelById(page, RIVER_CROSSING);
   expect(await design(page), 'the sold design is the last design').toEqual(left);
   expect(await bought(page)).toBe(false);
 });

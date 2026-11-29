@@ -36,6 +36,7 @@ import { envelope } from '../../../src/physics/static/envelope';
 import { frontAxleX } from '../../../src/physics/static/vehicle-loads';
 import { anchorIdsOf, kn, pct, pctAcrossAt } from '../../support/diagnosis';
 import { REPO_ROOT } from '../../support/repo';
+import { byId, STARTER_LEVEL_IDS } from '../../support/level-ids';
 
 interface WhyFacts {
   facts: { kind: 'tension' | 'compression' | 'utilisation' | 'reaction'; id: string; text: string; value: number }[];
@@ -104,7 +105,7 @@ describe('AC-M9-15: "Why this works"’s facts come from the static solver’s w
 
   for (let i = 0; i < 3; i++) {
     it(`AC-M9-15: ${['First crossing', 'Soft ground', 'River crossing'][i]}: most tension, most compression, the highest load and each support's reaction, matching the solver`, () => {
-      const level = LEVELS[i];
+      const level = byId(LEVELS, STARTER_LEVEL_IDS[i]); // by ID (M11 decision 1)
       const ref = parseDesign(JSON.stringify(level.reference), { anchorIds: anchorIdsOf(level) });
       const w = whyFacts(level) as WhyFacts | null;
       expect(w).not.toBeNull();

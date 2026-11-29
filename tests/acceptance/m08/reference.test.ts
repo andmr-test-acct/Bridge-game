@@ -32,6 +32,7 @@ import { loadLevel, validateLevel } from '../../../src/core/level-schema';
 import { firstThirdIds, partialIds, partialOf, referenceOf, solutionCost } from '../../../src/learning/solution';
 import { BUNDLED_LEVEL_JSON, LEVELS } from '../../../src/levels';
 import { REPO_ROOT } from '../../support/repo';
+import { byId, starterLevelsOf } from '../../support/level-ids';
 
 type RefJson = { schemaVersion: 1; joints: { id: string; x: number; y: number }[]; members: { id: string; a: string; b: string; material: string }[]; piers?: string[] };
 type LevelJson = Record<string, unknown> & { reference: RefJson; buildArea: { minX: number; minY: number; maxX: number; maxY: number } };
@@ -125,9 +126,8 @@ describe('AC-M8-12: the reference follows the level’s rules', () => {
   });
 
   it('AC-M8-12: the three starter levels pass, and every member of their loaded solution passes Editor.validateMember', () => {
-    for (let i = 0; i < 3; i++) {
-      const level = LEVELS[i];
-      expect(validateLevel(BUNDLED_LEVEL_JSON[i]), level.id).toEqual([]);
+    for (const level of starterLevelsOf(LEVELS)) {
+      expect(validateLevel(byId(BUNDLED_LEVEL_JSON, level.id)), level.id).toEqual([]);
       const ref = referenceOf(level);
       expect(ref, `${level.id} has a reference`).not.toBeNull();
       const e = new Editor(level) as EditorM8;
@@ -150,7 +150,7 @@ describe('AC-M8-09: the solution comes only from the level’s reference', () =>
     const raw = BUNDLED_LEVEL_JSON[0] as LevelJson;
     const parsed = parseDesign(JSON.stringify(raw.reference), { anchorIds: [...first.anchors, ...(first.pierSlots ?? [])].map((a) => a.id) });
     expect(referenceOf(first)).toEqual(parsed);
-    expect(referenceOf(LEVELS[2])?.piers, 'River crossing’s reference buys its pier').toEqual(['P1']);
+    expect(referenceOf(byId(LEVELS, 'river-crossing'))?.piers, 'River crossing’s reference buys its pier').toEqual(['P1']);
 
     const none = loadLevel(fixture('m6-valid.json'));
     expect((none as LevelSpec).reference, 'fixture check: m6-valid has no reference').toBeUndefined();
@@ -160,7 +160,7 @@ describe('AC-M8-09: the solution comes only from the level’s reference', () =>
   });
 
   it('AC-M8-09: partialOf is the reference cut down to the members hint 3 shows, their joints and the piers they attach to', () => {
-    for (const level of LEVELS.slice(0, 3)) {
+    for (const level of starterLevelsOf(LEVELS)) {
       const ref = referenceOf(level) as Design;
       const ids = partialIds(level) as string[] | null;
       expect(ids, `${level.id} has hints (AC-M8-11)`).not.toBeNull();
@@ -174,7 +174,7 @@ describe('AC-M8-09: the solution comes only from the level’s reference', () =>
       expect(part!.piers ?? [], `${level.id}: the piers they attach to`).toEqual(slots);
     }
     // River crossing's first third stops short of the pier, so hint 3 shows no pier (AC-M8-11).
-    expect((partialOf(LEVELS[2]) as Design).piers ?? []).toEqual([]);
+    expect((partialOf(byId(LEVELS, 'river-crossing')) as Design).piers ?? []).toEqual([]);
   });
 
   it('AC-M8-09: with an override, partialOf holds the listed members, and the pier one of them attaches to', () => {
@@ -198,12 +198,12 @@ describe('AC-M8-09: the solution comes only from the level’s reference', () =>
   });
 
   it('AC-M8-09: solutionCost is the reference’s cost, including the piers it buys', () => {
-    for (const level of LEVELS.slice(0, 3)) {
+    for (const level of starterLevelsOf(LEVELS)) {
       const ref = referenceOf(level)!;
       const expected = designCost(ref, anchorsWithPiers(level, ref.piers)) + pierCost(level, ref.piers);
       expect(solutionCost(level), level.id).toBe(expected);
     }
-    const river = LEVELS[2];
+    const river = byId(LEVELS, 'river-crossing');
     expect(solutionCost(river)! - designCost(referenceOf(river)!, anchorsWithPiers(river, ['P1'])), 'the pier is included').toBe(river.pierSlots![0].cost);
     const withPier = loadLevel(base());
     expect(solutionCost(withPier)).toBe(designCost(referenceOf(withPier)!, anchorsWithPiers(withPier, ['P1'])) + 1500);

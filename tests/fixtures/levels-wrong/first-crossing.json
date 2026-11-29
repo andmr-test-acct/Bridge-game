@@ -1,0 +1,11 @@
+{
+  "level": "first-crossing",
+  "description": "A road on its own: the reference with only its road members (AC-M11-13, level 1).",
+  "rule": "mechanism",
+  "from": "reference",
+  "steps": [
+    {
+      "op": "road-only"
+    }
+  ]
+}

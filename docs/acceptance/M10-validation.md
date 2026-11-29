@@ -129,13 +129,15 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
        - if a removal leaves the design unstable, put that member back.
     2. **Annealing:** a fixed number of steps (`--steps`, default 2,000), each a seeded move:
        - move a free joint that isn't on the road by one grid step, staying in the build area and within the maximum lengths;
-       - or change a member's material.
+       - or change a member's material;
+       - or (*added 2026-11-29, from the M10 build*) **remove a member** that isn't a road member on the path from `road.start` to `road.end`, together with any joint left with fewer than two members. This lets the search simplify a design, which the fully stressed pass only does for members under 5% utilisation. Adding members isn't a move (left for after the MVP).
 
        A move is accepted by the usual temperature rule, using `mulberry32(seed)`.
     3. **Checking:** any candidate cheaper than the current best that passes the static check (no member or anchor over 90%) is run with the full margin (AC-M10-06, 07). Only designs that pass become the best.
   - **On the fixtures:**
     - `fx-easy` (a reference with obviously redundant members) gives a checked design at least 10% cheaper than its reference;
     - `fx-medium` gives one at or under its reference's cost;
+    - *added 2026-11-29:* `fx-removable` (a reference with a member that carries real load, above 5% utilisation, but that the design passes without) gives a checked design without that member, cheaper than its reference: only the remove-a-member move can find it;
     - each with `--steps 300`, in under 60 s on CI.
   - The best design always passes AC-M10-06 and 07, follows AC-M8-12's rules, and is under the budget.
 - **AC-M10-10** `[Logic]` (§12, §14.2). *Revised 2026-11-25 (decision 6).* **It's reproducible.**

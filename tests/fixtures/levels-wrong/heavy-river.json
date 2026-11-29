@@ -1,0 +1,13 @@
+{
+  "level": "heavy-river",
+  "description": "Level 5's wood trusses: the reference with its steel in wood (level 8).",
+  "rule": "buckling",
+  "from": "reference",
+  "steps": [
+    {
+      "op": "swap-material",
+      "from": "steel",
+      "to": "wood"
+    }
+  ]
+}

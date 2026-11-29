@@ -1,0 +1,13 @@
+{
+  "level": "soft-ground",
+  "description": "A steel truss: the reference with its wood in steel; a soil anchor pulls out (level 4, as M9's soil-heavy).",
+  "rule": "anchor-pullout",
+  "from": "reference",
+  "steps": [
+    {
+      "op": "swap-material",
+      "from": "wood",
+      "to": "steel"
+    }
+  ]
+}

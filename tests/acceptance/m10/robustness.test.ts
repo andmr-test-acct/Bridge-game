@@ -28,6 +28,7 @@ import { mulberry32 } from '../../../src/validation/random';
 import { checkReference, heavierVehicles, nudgeDesign } from '../../../src/validation/robustness';
 import { validateLevelFully } from '../../../src/validation/validate';
 import { costOf, designOf, failingTrials, heavier, loaded, mulberry32Reference, nudgedReference, rawFixture, runDesign, survives } from '../../support/validation';
+import { byId } from '../../support/level-ids';
 
 interface RobustnessReport {
   passes: boolean;
@@ -59,7 +60,7 @@ describe('AC-M10-07: the robustness margin', () => {
   });
 
   it('AC-M10-07: nudged trial k moves each free joint by mulberry32(k)’s x then y offset, within ±2% of the grid; anchors and piers stay', () => {
-    const river = LEVELS[2];
+    const river = byId(LEVELS, 'river-crossing'); // by ID (M11 decision 1)
     const ref = referenceOf(river);
     for (let k = 1; k <= 5; k++) {
       const random = vi.spyOn(Math, 'random');
@@ -80,7 +81,7 @@ describe('AC-M10-07: the robustness margin', () => {
   });
 
   it('AC-M10-07: the heavier trial multiplies every vehicle’s mass by 1.1 and leaves the axle shares alone', () => {
-    for (const l of [LEVELS[1], { ...LEVELS[1], vehicles: ['car', 'truck'] } as LevelSpec]) {
+    for (const l of [byId(LEVELS, 'soft-ground'), { ...byId(LEVELS, 'soft-ground'), vehicles: ['car', 'truck'] } as LevelSpec]) {
       const got = heavierVehicles(l) as ReturnType<typeof levelVehicles>;
       const base = levelVehicles(l);
       expect(got.map((v) => v.id)).toEqual(base.map((v) => v.id));
@@ -92,7 +93,7 @@ describe('AC-M10-07: the robustness margin', () => {
   });
 
   it('AC-M10-07: First crossing and River crossing survive every trial; checkReference agrees with the trials run here', () => {
-    for (const l of [LEVELS[0], LEVELS[2]]) {
+    for (const l of [LEVELS[0], byId(LEVELS, 'river-crossing')]) {
       const ref = referenceOf(l);
       expect(failingTrials(l, ref), `fixture check: ${l.id} survives the margin`).toEqual([]);
       expect(check(l, ref), l.id).toMatchObject({ passes: true, message: null, robust: true, failures: [] });
@@ -139,7 +140,7 @@ describe('AC-M10-06: the reference passes', () => {
   });
 
   it('AC-M10-06: River crossing’s reference passes with the pier it buys, under the level’s own vehicles', () => {
-    const river = LEVELS[2];
+    const river = byId(LEVELS, 'river-crossing'); // by ID (M11 decision 1)
     const ref = referenceOf(river);
     expect(ref.piers, 'fixture check').toEqual(['P1']);
     expect(check(river, ref).passes).toBe(true);

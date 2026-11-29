@@ -21,6 +21,7 @@ import { Progress, PROGRESS_KEY } from '../../../src/storage/progress';
 import { calibrate } from '../../../src/validation/calibrate';
 import { LEVELS } from '../../../src/levels';
 import { costOf, loaded, npmScript, rawFixture, starterRaw, tempDir, writeLevels, type Raw } from '../../support/validation';
+import { starterLevelsOf } from '../../support/level-ids';
 
 const CODES = ['reach', 'supports', 'cost-lower-bound', 'strength-heuristic', 'reference-missing', 'reference-fails', 'not-robust', 'budget-margin', 'three-star-unreachable', 'calibration-invalid', 'calibration-drift', 'schema', 'hints', 'why'];
 interface LevelReport {
@@ -171,7 +172,7 @@ describe('AC-M10-20: the starter levels in M10', () => {
 
   it('AC-M10-20: optimize-level without --write reports what calibration would set for each; recorded here for M11', () => {
     const recorded: Record<string, string> = {};
-    for (const l of LEVELS) {
+    for (const l of starterLevelsOf(LEVELS)) {
       const r = npmScript('optimize-level', [l.id, '--steps', '30']);
       expect(r.status, `${l.id}: ${r.stdout}${r.stderr}`).toBe(0);
       const line = /Would set: budget .*\./.exec(r.stdout)?.[0];
