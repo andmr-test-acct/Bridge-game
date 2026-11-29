@@ -34,6 +34,7 @@ import { HINT_COUNT, HINT_TITLES, hintButtonLabel } from '../../../src/learning/
 import { firstThirdIds, partialIds } from '../../../src/learning/solution';
 import { BUNDLED_LEVEL_JSON, LEVELS } from '../../../src/levels';
 import { REPO_ROOT } from '../../support/repo';
+import { starterLevelsOf } from '../../support/level-ids';
 
 type Ref = { schemaVersion: 1; joints: { id: string; x: number; y: number }[]; members: { id: string; a: string; b: string; material: string }[] };
 type LevelJson = Record<string, unknown> & { hints?: unknown; reference?: Ref };
@@ -188,7 +189,7 @@ describe('AC-M8-11: the starter levels have their hints', () => {
   };
 
   it('AC-M8-11: First crossing, Soft ground and River crossing each have two text hints and no override, and pass the schema', () => {
-    const starters = BUNDLED_LEVEL_JSON.slice(0, 3) as LevelJson[];
+    const starters = starterLevelsOf(BUNDLED_LEVEL_JSON) as LevelJson[]; // by ID (M11 decision 1)
     expect(starters.map((l) => l.id)).toEqual(['first-crossing', 'soft-ground', 'river-crossing']);
     for (const raw of starters) {
       const id = String(raw.id);
@@ -206,7 +207,7 @@ describe('AC-M8-11: the starter levels have their hints', () => {
   });
 
   it('AC-M8-11: hint 3 on each starter level is the members listed in the criteria', () => {
-    for (const level of LEVELS.slice(0, 3)) {
+    for (const level of starterLevelsOf(LEVELS)) {
       expect(firstThirdIds(level), level.id).toEqual(PARTIAL[level.id]);
       expect(partialIds(level), level.id).toEqual(PARTIAL[level.id]);
     }

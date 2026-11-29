@@ -1,0 +1,16 @@
+{
+  "level": "the-canyon",
+  "description": "A long deck truss: the reference without its cables or anything on the high anchors (level 9; the first of the two cards named, buckling).",
+  "rule": "buckling",
+  "from": "reference",
+  "steps": [
+    {
+      "op": "drop-material",
+      "material": "cable"
+    },
+    {
+      "op": "drop-attached",
+      "anchors": "rock-above-road"
+    }
+  ]
+}

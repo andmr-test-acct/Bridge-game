@@ -16,11 +16,12 @@ import { referenceOf } from '../../../src/learning/solution';
 import { LEVELS } from '../../../src/levels';
 import { GUIDE_ALPHA, GUIDE_DASH, GUIDE_MATCHED_ALPHA, GUIDE_MATCH_TOLERANCE, GUIDE_OUTLINE, GUIDE_OUTLINE_EXTRA } from '../../../src/render/solution-overlay';
 import { Progress } from '../../../src/storage/progress';
+import { byId } from '../../support/level-ids';
 
 type EditorM8 = Editor & { loadSolution(design: Design): EditResult; clear(): EditResult };
 type GameM8 = Game & { readonly visitAssisted: boolean; readonly confirm: null | 'partial' | 'full'; revealHint(): void; answerConfirm(ok: boolean): void };
 const originOf = (d: Design): unknown => (d as Design & { origin?: unknown }).origin;
-const RIVER = LEVELS[2]; // pier slot P1
+const RIVER = byId(LEVELS, 'river-crossing'); // pier slot P1; by ID (M11 decision 1)
 
 describe('AC-M8-24: Editor.clear()', () => {
   it('AC-M8-24: removes every member and joint and sells every bought pier, as one undo step; undo brings it all back, origin included; redo clears again', () => {

@@ -25,6 +25,7 @@ import { LEVELS } from '../../../src/levels';
 import { optimiseLevel } from '../../../src/validation/optimiser';
 import { REPO_ROOT } from '../../support/repo';
 import { costOf, failingTrials, fixturePath, heavier, loaded, npmScript, rawFixture, runDesign, survives, tempDir, type Raw, type ValidationFixture } from '../../support/validation';
+import { byId } from '../../support/level-ids';
 
 interface OptimiserResult {
   best: { design: Design; cost: number } | null;
@@ -129,7 +130,7 @@ describe('AC-M10-16: restricted runs', () => {
   }, 60_000);
 
   it('AC-M10-16: with --pier without, River crossing’s result buys no pier', () => {
-    const r = optimise(LEVELS[2], { seed: 1, steps: 30, pier: 'without' });
+    const r = optimise(byId(LEVELS, 'river-crossing'), { seed: 1, steps: 30, pier: 'without' });
     expect([r.stepsRun, r.stoppedByTimeLimit], 'the run happened').toEqual([30, false]);
     if (r.best) expect(r.best.design.piers ?? []).toEqual([]);
   }, 60_000);

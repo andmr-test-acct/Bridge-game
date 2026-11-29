@@ -17,6 +17,7 @@ import { ReplayPlayer } from '../../../src/replay/player';
 import { TestSession } from '../../../src/ui/test-session';
 import { anchorIdsOf, diagnosisFixture, DIAGNOSIS_FIXTURES, playOut, standingWarrenLevel } from '../../support/diagnosis';
 import { median } from '../../support/trusses';
+import { starterLevelsOf } from '../../support/level-ids';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -29,7 +30,9 @@ const inputOf = (name: (typeof DIAGNOSIS_FIXTURES)[number]) => {
   return { level: fx.level, design: fx.design, result: played.result, vehicles: played.vehicles };
 };
 /** A starter level's reference design, parsed. */
-const referenceOf = (i: number) => parseDesign(JSON.stringify(LEVELS[i].reference), { anchorIds: anchorIdsOf(LEVELS[i]) });
+const referenceOf = (level: (typeof LEVELS)[number]) => parseDesign(JSON.stringify(level.reference), { anchorIds: anchorIdsOf(level) });
+/** The three starter levels, by ID (M11 decision 1). */
+const STARTERS = starterLevelsOf(LEVELS);
 
 // ---- AC-M9-19 ----
 
@@ -96,9 +99,9 @@ describe('AC-M9-12: explanations need no network connection', () => {
     const why = await import('../../../src/learning/why');
     const cmp = await import('../../../src/learning/compare');
     for (const name of DIAGNOSIS_FIXTURES) diagnosis.diagnose(inputOf(name));
-    for (const level of LEVELS.slice(0, 3)) {
+    for (const level of STARTERS) {
       why.whyFacts(level);
-      const own = referenceOf(LEVELS.indexOf(level));
+      const own = referenceOf(level);
       for (const loadCase of ['self-weight', 'vehicle', 'envelope'] as const) cmp.compareFigures(level, own, loadCase, loadCase === 'vehicle' ? 4 : null);
     }
     expect(calls).toEqual([]);
@@ -120,9 +123,8 @@ function medianMs(fn: () => void): number {
 
 describe('AC-M9-23: it’s quick', () => {
   it('AC-M9-23: diagnose takes under 250 ms (median of 5) for each starter level’s reference run and each rule’s fixture', () => {
-    for (let i = 0; i < 3; i++) {
-      const level = LEVELS[i];
-      const design = referenceOf(i);
+    for (const level of STARTERS) {
+      const design = referenceOf(level);
       const played = playOut(level, design);
       const input = { level, design, result: played.result, vehicles: played.vehicles };
       const ms = medianMs(() => diagnose(input));
@@ -136,7 +138,7 @@ describe('AC-M9-23: it’s quick', () => {
   });
 
   it('AC-M9-23: whyFacts takes under 250 ms (median of 5) for each starter level', () => {
-    for (const level of LEVELS.slice(0, 3)) {
+    for (const level of STARTERS) {
       const ms = medianMs(() => whyFacts(level));
       expect(ms, `${level.id}: ${ms.toFixed(1)} ms`).toBeLessThan(250);
     }

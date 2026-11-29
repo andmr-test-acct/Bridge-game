@@ -17,13 +17,14 @@ import { createSimulation } from '../../../src/physics/dynamic/simulation';
 import { analyseDesign, deckFromDesign, levelVehicle } from '../../../src/physics/static/analyse';
 import { sweepPositions } from '../../../src/physics/static/envelope';
 import { frontAxleX, frontWheelsText } from '../../../src/physics/static/vehicle-loads';
+import { byId } from '../../support/level-ids';
 
 const referenceOf = (level: LoadedLevel, swap?: 'steel'): Design => {
   const anchorIds = [...level.anchors.map((a) => a.id), ...(level.pierSlots ?? []).map((p) => p.id)];
   const d = parseDesign(JSON.stringify(level.reference), { anchorIds });
   return swap ? { ...d, members: d.members.map((m) => (m.material === 'wood' ? { ...m, material: swap } : m)) } : d;
 };
-const soft = LEVELS[1];
+const soft = byId(LEVELS, 'soft-ground'); // by ID: level 2 before M11, level 4 after (M11 decision 1)
 const ratioAcross = (level: LoadedLevel, x: number) => (x - level.road.start.x) / (level.road.end.x - level.road.start.x);
 
 describe('AC-M5-28: the worst case includes the soil anchors', () => {
@@ -58,7 +59,7 @@ describe('AC-M5-28: the worst case includes the soil anchors', () => {
   });
 
   it('AC-M5-28: with every member and anchor under capacity, the critical position is still the most-loaded member’s', () => {
-    for (const level of [LEVELS[0], LEVELS[1]]) {
+    for (const level of [LEVELS[0], soft]) {
       const design = referenceOf(level);
       const env = analyseDesign(level, design, { loadCase: 'envelope' });
       const maxMember = Math.max(...Object.values(env.members).map((m) => m.utilisation));

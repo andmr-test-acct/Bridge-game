@@ -31,6 +31,8 @@ import { guideOf, hexToRgb, nextFrame, pixelAt, referencePositions, revealTo, sh
 import { openApp, runTest, startLevel, useDesign } from '../../support/loop';
 import { openReplay } from '../../support/replay';
 import { Fingers, IPAD } from '../../support/touch';
+import { startLevelById } from '../../support/level-by-id';
+import { RIVER_CROSSING } from '../../support/level-ids';
 
 const build = useTestBuild();
 const CAMERA = { center: { x: 4, y: 0 }, zoom: 50 };
@@ -166,7 +168,7 @@ test('AC-M8-13: the partial guide draws exactly the partial members and their jo
 
 test('AC-M8-13: a pier the members shown attach to is drawn see-through until you buy it: River crossing’s full guide shows P1, its partial guide doesn’t', async ({ page }) => {
   await unlockAll(page, build.url());
-  await startLevel(page, 3);
+  await startLevelById(page, RIVER_CROSSING);
   const river = starter(3);
   const slot = river.pierSlots![0];
   await setCamera(page, { center: { x: slot.x, y: -1 }, zoom: 40 });
@@ -282,7 +284,7 @@ test('AC-M8-13: the guide’s dashed lines are drawn on top of your members, so 
 
 test('AC-M8-13: see-through piers are drawn before your members, so a filled pier never covers your bridge', async ({ page }) => {
   await unlockAll(page, build.url());
-  await startLevel(page, 3);
+  await startLevelById(page, RIVER_CROSSING);
   const slot = starter(3).pierSlots![0];
   await setCamera(page, { center: { x: slot.x, y: -1 }, zoom: 40 });
   // Your wood member crossing the pier slot at y = −1, the pier not bought.

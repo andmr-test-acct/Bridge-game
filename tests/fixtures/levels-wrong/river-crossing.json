@@ -1,0 +1,18 @@
+{
+  "level": "river-crossing",
+  "description": "One wood truss with no pier: the reference without its pier, the members on the pier's top joined at a free joint there, and the two top chords joined (T4 to T5), so it's one 16 m truss (level 5).",
+  "rule": "bottom-chord-tension",
+  "from": "reference",
+  "steps": [
+    {
+      "op": "remove-piers"
+    },
+    {
+      "op": "add-member",
+      "id": "M31",
+      "a": "T4",
+      "b": "T5",
+      "material": "wood"
+    }
+  ]
+}

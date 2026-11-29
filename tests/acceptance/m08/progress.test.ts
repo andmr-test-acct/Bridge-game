@@ -26,6 +26,7 @@ import { LEVELS } from '../../../src/levels';
 import { starStates } from '../../../src/scoring/stars';
 import { isBetter, Progress, PROGRESS_KEY, PROGRESS_VERSION, type BestDesign } from '../../../src/storage/progress';
 import { REPO_ROOT } from '../../support/repo';
+import { starterLevelsOf } from '../../support/level-ids';
 
 type Stars = 0 | 1 | 2 | 3;
 type ProgressM8 = {
@@ -53,7 +54,7 @@ type ResultM8 = ResultInfo & { assisted: boolean; hintsUsed: number };
 const originOf = (d: Design | null | undefined): unknown => (d as (Design & { origin?: unknown }) | null | undefined)?.origin;
 
 const IDS = ['L1', 'L2', 'L3'];
-const STARTER_IDS = LEVELS.map((l) => l.id);
+const STARTER_IDS = starterLevelsOf(LEVELS).map((l) => l.id); // the three starter levels, by ID (M11 decision 1)
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));

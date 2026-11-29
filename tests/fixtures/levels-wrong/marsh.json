@@ -1,0 +1,17 @@
+{
+  "level": "marsh",
+  "description": "A heavy truss on the soil anchors: the reference without the members to the rock anchors, and its wood in steel (level 7).",
+  "rule": "anchor-pullout",
+  "from": "reference",
+  "steps": [
+    {
+      "op": "drop-attached",
+      "anchors": "rock"
+    },
+    {
+      "op": "swap-material",
+      "from": "wood",
+      "to": "steel"
+    }
+  ]
+}

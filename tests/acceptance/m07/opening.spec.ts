@@ -15,6 +15,7 @@ import { analysis, byTestId, design, editor, loadFixture, useTestBuild } from '.
 import { replay, simM7 } from '../../support/hook-m07';
 import { openApp, passWithReference, result, runTest, screen, startLevel, starterLevel, useDesign } from '../../support/loop';
 import { clickAndRead, failureMarkFrame, openReplay, openWarren, seek, warrenDesign } from '../../support/replay';
+import { passCurrentLevel } from '../../support/level-by-id';
 
 const build = useTestBuild();
 const camera = (page: Page) => page.evaluate(() => window.__bridgeTest!.getCamera());
@@ -201,8 +202,8 @@ test('AC-M7-07: the replay is dropped on every way back to Build (Back, a new te
   expect(await replay(page)).toBeNull();
   expect(await simM7(page)).toBeNull();
 
-  // Level select.
-  await passWithReference(page, 2);
+  // Level select. (On the level Next opened, whichever it is: M11 decision 1.)
+  await passCurrentLevel(page);
   await openReplay(page);
   await byTestId(page, 'replay-close').click();
   await byTestId(page, 'result-levels').click();

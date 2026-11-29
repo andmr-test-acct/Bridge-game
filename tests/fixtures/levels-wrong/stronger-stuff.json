@@ -1,0 +1,13 @@
+{
+  "level": "stronger-stuff",
+  "description": "An all-wood shallow truss: the reference with its steel in wood; the top chord buckles (level 3).",
+  "rule": "buckling",
+  "from": "reference",
+  "steps": [
+    {
+      "op": "swap-material",
+      "from": "steel",
+      "to": "wood"
+    }
+  ]
+}
