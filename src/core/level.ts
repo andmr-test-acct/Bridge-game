@@ -4,6 +4,7 @@ import type { Bounds, Vec2 } from './geometry';
 import { isMaterialId, type MaterialId } from './materials';
 import { isVehicleId, type VehicleId } from './vehicles';
 import { DEMO_SCENE, type Scene, type TerrainBank } from './scene';
+import type { Design } from './design';
 
 export type Support = 'pin' | 'roller';
 
@@ -69,6 +70,20 @@ export interface LevelSpec {
   hints?: { text: [string, string]; partial?: string[] };
   /** "Why this works": a short written explanation of the reference design (M9). */
   why?: string;
+  /** How hard the level is, a whole number from 1 (easiest) to 10; calibration sets the budget and stars from it (M10). */
+  difficulty?: number;
+  /** The optimiser's best design and how it was found, stored by `optimize-level --write` (M10). */
+  calibration?: LevelCalibration;
+}
+
+/** What calibration stores beside the hand-built reference (M10, decision 3). */
+export interface LevelCalibration {
+  bestCost: number;
+  design: Design;
+  seed: number;
+  steps: number;
+  /** OPTIMISER_VERSION when it was found. */
+  optimiser: number;
 }
 
 /** A level after loadLevel: road, goal and stars are always present. */

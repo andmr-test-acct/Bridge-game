@@ -15,7 +15,9 @@ import { diagnosisFixture, failureS, freeJoints, heavierEnd, playOut, type Fixtu
 import { failFixture, openExplain, openFixture, panel } from '../../support/explain';
 import { hints } from '../../support/hook-m08';
 import { revealTo, starter, unlockAll } from '../../support/help';
-import { runTest, startLevel, useDesign } from '../../support/loop';
+import { runTest, useDesign } from '../../support/loop';
+import { startLevelById } from '../../support/level-by-id';
+import { SOFT_GROUND } from '../../support/level-ids';
 
 const build = useTestBuild();
 const camera = (page: Page) => page.evaluate(() => window.__bridgeTest!.getCamera());
@@ -248,7 +250,7 @@ test('AC-M9-14: the focus clears with an edit, selecting something else, Esc in 
 test('AC-M9-14: none of this ends an M8 visit: an assisted visit stays assisted after Explain and See it', async ({ page }) => {
   test.setTimeout(90_000);
   await unlockAll(page, build.url());
-  await startLevel(page, 2);
+  await startLevelById(page, SOFT_GROUND);
   const steel = structuredClone(starter(2).reference);
   for (const m of steel.members) if (m.material === 'wood') m.material = 'steel';
   await useDesign(page, steel);

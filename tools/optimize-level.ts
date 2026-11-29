@@ -1,0 +1,171 @@
+// npm run optimize-level -- <level-id | --all> [--dir <folder>] [--seed n] [--steps n] [--start reference|mesh]
+//   [--materials a,b] [--pier with|without|free] [--rock-anchors] [--time-limit s] [--write] [--check]   (M10)
+//
+// Looks for the cheapest design that passes the full margin, and reports what calibration would set the level's budget
+// and stars to; with --write it stores them (and the design) in the level's file. With --check it re-runs each
+// calibrated level with its stored seed and steps and fails when the best cost has moved by more than 10%.
+// Exit codes: 0 done, 1 a level failed (invalid, or drifted), 2 a usage error, 3 a restricted run found no design.
+import fs from 'node:fs';
+import { parseArgs } from 'node:util';
+import { loadLevel, migrateLevel, validateLevel } from '../src/core/level-schema';
+import { isMaterialId, type MaterialId } from '../src/core/materials';
+import type { LevelSpec } from '../src/core/level';
+import { calibrate } from '../src/validation/calibrate';
+import { OPTIMISER_VERSION, optimiseLevel, type OptimiserResult } from '../src/validation/optimiser';
+import { DRIFT_TOLERANCE } from '../src/validation/validate';
+import { costOf } from '../src/validation/robustness';
+import { UsageError, idOf, loadEntries, type LevelEntry } from './lib/levels';
+import { rewriteLevelFile } from './lib/rewrite';
+
+const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+const USAGE = 'Usage: npm run optimize-level -- <level-id | --all> [--dir <folder>] [--seed n] [--steps n] [--start reference|mesh] [--materials a,b] [--pier with|without|free] [--rock-anchors] [--time-limit s] [--write] [--check]';
+
+const intOption = (name: string, v: string | undefined, min: number): number | undefined => {
+  if (v === undefined) return undefined;
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < min) throw new UsageError(`--${name} must be a whole number${min > 0 ? ` of at least ${min}` : ''} (got "${v}")`);
+  return n;
+};
+
+function main(): number {
+  const { values, positionals } = parseArgs({
+    options: {
+      all: { type: 'boolean', default: false },
+      dir: { type: 'string' },
+      seed: { type: 'string' },
+      steps: { type: 'string' },
+      start: { type: 'string' },
+      materials: { type: 'string' },
+      pier: { type: 'string' },
+      'rock-anchors': { type: 'boolean', default: false },
+      'time-limit': { type: 'string' },
+      write: { type: 'boolean', default: false },
+      check: { type: 'boolean', default: false },
+      verbose: { type: 'boolean', default: false },
+    },
+    strict: true,
+    allowPositionals: true,
+  });
+  if (!values.all && positionals.length !== 1) throw new UsageError('give one level id, or --all');
+  if (values.all && positionals.length) throw new UsageError('give either a level id or --all, not both');
+  const start = values.start;
+  if (start !== undefined && start !== 'reference' && start !== 'mesh') throw new UsageError(`--start must be reference or mesh (got "${start}")`);
+  const pier = values.pier;
+  if (pier !== undefined && pier !== 'with' && pier !== 'without' && pier !== 'free') throw new UsageError(`--pier must be with, without or free (got "${pier}")`);
+  let materials: MaterialId[] | undefined;
+  if (values.materials !== undefined) {
+    const list = values.materials.split(',').map((m) => m.trim());
+    const bad = list.find((m) => !isMaterialId(m));
+    if (bad) throw new UsageError(`--materials: unknown material "${bad}"`);
+    materials = list as MaterialId[];
+  }
+  const timeLimitText = values['time-limit'];
+  const timeLimit = timeLimitText === undefined ? undefined : Number(timeLimitText);
+  if (timeLimit !== undefined && !(timeLimit > 0)) throw new UsageError(`--time-limit must be a number of seconds > 0 (got "${timeLimitText}")`);
+  const seed = intOption('seed', values.seed, Number.MIN_SAFE_INTEGER);
+  const steps = intOption('steps', values.steps, 1);
+
+  const entries = loadEntries({ dir: values.dir, level: values.all ? undefined : positionals[0] });
+  const restricted = materials !== undefined || (pier !== undefined && pier !== 'free') || values['rock-anchors'];
+  let exit = 0;
+  const bump = (code: number) => {
+    exit = exit === 0 || code === 1 ? code : exit;
+  };
+
+  for (const entry of entries) {
+    const label = (id: string | null) => `Level ${entry.index} (${id ?? entry.file ?? '?'})`;
+    const id = idOf(entry.raw);
+    let level: LevelSpec;
+    try {
+      if (entry.problem) throw new Error(entry.problem);
+      const errors = validateLevel(migrateLevel(entry.raw));
+      if (errors.length) throw new Error(errors.join('; '));
+      level = loadLevel(entry.raw);
+    } catch (e) {
+      console.error(`${label(id)}: can't use this level: ${(e as Error).message}`);
+      bump(1);
+      continue;
+    }
+
+    if (values.check) {
+      const cal = level.calibration;
+      if (!cal) {
+        console.log(`${label(level.id)}: not calibrated, nothing to check`);
+        continue;
+      }
+      const r = optimiseLevel(level, { seed: cal.seed, steps: cal.steps, ...(timeLimit !== undefined ? { timeLimit } : {}) });
+      if (r.stoppedByTimeLimit) console.log(timeLimitMessage(r));
+      if (!r.best) {
+        console.error(`${label(level.id)}: no checked design found within the budget (recorded ${money(cal.bestCost)}). Recalibrate with \`npm run optimize-level -- ${level.id} --write\``);
+        bump(1);
+        continue;
+      }
+      const change = cal.bestCost > 0 ? (r.best.cost - cal.bestCost) / cal.bestCost : r.best.cost === 0 ? 0 : Infinity;
+      if (Math.abs(change) > DRIFT_TOLERANCE + 1e-9) {
+        const pct = Math.round(Math.abs(change) * 100);
+        console.error(`${label(level.id)}: best cost changed ${change < 0 ? '−' : '+'}${pct}% (${money(cal.bestCost)} → ${money(r.best.cost)}). Recalibrate with \`npm run optimize-level -- ${level.id} --write\``);
+        bump(1);
+      } else console.log(`${label(level.id)}: best cost ${money(r.best.cost)}, within 10% of the recorded ${money(cal.bestCost)}`);
+      continue;
+    }
+
+    const result = optimiseLevel(level, { ...(seed !== undefined ? { seed } : {}), ...(steps !== undefined ? { steps } : {}), ...(start ? { start } : {}), ...(materials ? { materials } : {}), ...(pier ? { pier } : {}), rockAnchors: values['rock-anchors'], ...(timeLimit !== undefined ? { timeLimit } : {}) });
+    if (result.stoppedByTimeLimit) console.log(timeLimitMessage(result));
+    if (!result.best) {
+      console.error(`${label(level.id)}: no checked design found within the budget`);
+      bump(3);
+      continue;
+    }
+    const ref = level.reference ? ` (the reference costs ${money(costOf(level, level.reference as never))})` : '';
+    console.log(`${label(level.id)}: best checked design costs ${money(result.best.cost)}${ref}, after ${result.stepsRun} of ${result.steps} steps (seed ${result.seed})`);
+    if (restricted) {
+      console.log(values.write ? 'A restricted run never writes.' : 'A restricted run: nothing to set.');
+      continue;
+    }
+
+    let want;
+    try {
+      want = calibrate(result.best.cost, level.difficulty);
+    } catch (e) {
+      console.error(`${label(level.id)}: ${(e as Error).message}`);
+      bump(1);
+      continue;
+    }
+    const stars = level.stars ?? { two: 0, three: 0 };
+    console.log(`Would set: budget ${money(level.budget)} → ${money(want.budget)}; ★★ ${money(stars.two)} → ${money(want.stars.two)}; ★★★ ${money(stars.three)} → ${money(want.stars.three)}.`);
+    if (values.write && !result.stoppedByTimeLimit) {
+      writeCalibration(entry, level, want, result);
+    }
+  }
+  return exit;
+}
+
+function timeLimitMessage(r: OptimiserResult): string {
+  return `Stopped by the time limit after ${r.stepsRun} of ${r.steps} steps: this result can't be reproduced. Re-run with --steps ${r.stepsRun} to reproduce it.`;
+}
+
+function writeCalibration(entry: LevelEntry, level: LevelSpec, want: ReturnType<typeof calibrate>, result: OptimiserResult): void {
+  if (!entry.file || entry.text === null) throw new Error(`can't find the file of ${level.id} to write to`);
+  const next = rewriteLevelFile(entry.text, {
+    budget: want.budget,
+    stars: want.stars,
+    calibration: { bestCost: result.best!.cost, design: JSON.parse(JSON.stringify(result.best!.design)), seed: result.seed, steps: result.steps, optimiser: OPTIMISER_VERSION },
+  });
+  fs.writeFileSync(entry.file, next);
+  console.log(`Wrote budget, stars and calibration to ${entry.file}`);
+}
+
+try {
+  process.exitCode = main();
+} catch (e) {
+  const code = (e as { code?: string }).code ?? '';
+  if (e instanceof UsageError || code.startsWith('ERR_PARSE_ARGS')) {
+    console.error(`optimize-level: ${(e as Error).message}`);
+    console.error(USAGE);
+    process.exitCode = 2;
+  } else {
+    console.error(`optimize-level: ${(e as Error).message}`);
+    if (process.argv.includes('--verbose') && e instanceof Error) console.error(e.stack);
+    process.exitCode = 1;
+  }
+}

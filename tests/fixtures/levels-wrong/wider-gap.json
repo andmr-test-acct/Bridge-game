@@ -1,0 +1,12 @@
+{
+  "level": "wider-gap",
+  "description": "A truss only 0.5 m deep: the reference with every joint off the road moved to 0.5 m from it (level 2).",
+  "rule": "buckling",
+  "from": "reference",
+  "steps": [
+    {
+      "op": "flatten",
+      "depth": 0.5
+    }
+  ]
+}

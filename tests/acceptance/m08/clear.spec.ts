@@ -18,6 +18,8 @@ import { helpLevel, loadSolution, nextFrame, revealTo, starter, storage, unlockA
 import { openApp, startLevel, useDesign } from '../../support/loop';
 import { openReplay } from '../../support/replay';
 import { expectTouchable, Fingers, IPAD, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
+import { startLevelById } from '../../support/level-by-id';
+import { RIVER_CROSSING } from '../../support/level-ids';
 
 const build = useTestBuild();
 const TITLE = 'Clear the bridge?';
@@ -130,7 +132,7 @@ test('AC-M8-24: Cancel, Esc and a tap outside close it with nothing changed; Esc
 
 test('AC-M8-24: Clear removes the bridge and sells the pier as one undo step; $0, no selection, the message; undo brings it all back, redo clears again', async ({ page }) => {
   await unlockAll(page, build.url());
-  await startLevel(page, 3);
+  await startLevelById(page, RIVER_CROSSING);
   await loadSolution(page); // the full guide on, River crossing's reference loaded: origin 'solution', P1 bought
   const before = await designM8(page);
   expect(before.origin).toBe('solution');

@@ -26,6 +26,7 @@ import { LEVEL_SCHEMA_VERSION, loadLevel, migrateLevel, validateLevel } from '..
 import { createSimulation } from '../../../src/physics/dynamic/simulation';
 import { modelFromDesign } from '../../../src/physics/static/analyse';
 import { REPO_ROOT } from '../../support/repo';
+import { starterLevelsOf } from '../../support/level-ids';
 
 const fixture = (name: string) => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/levels', name), 'utf8'));
 const KING_POST = fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/designs/m4-king-post.json'), 'utf8');
@@ -200,7 +201,7 @@ describe('AC-M6-19: levels say where the road meets the banks', () => {
 describe('AC-M6-20: three starter levels', () => {
   it('AC-M6-20: rock with a car, soft soil with a truck, a river with a pier slot and a truck', async () => {
     const { LEVELS } = await import('../../../src/levels');
-    const [l1, l2, l3] = LEVELS;
+    const [l1, l2, l3] = starterLevelsOf(LEVELS); // by ID (M11 decision 1)
     expect(l1.anchors.every((a) => a.type === 'rock')).toBe(true);
     expect(l1.vehicles).toEqual(['car']);
     expect(l2.anchors.some((a) => a.type === 'soil')).toBe(true);
@@ -216,7 +217,7 @@ describe('AC-M6-20: three starter levels', () => {
 
   it('AC-M6-20: each starter level’s reference design passes it, under budget', async () => {
     const { LEVELS } = await import('../../../src/levels');
-    for (const level of LEVELS.slice(0, 3)) {
+    for (const level of starterLevelsOf(LEVELS)) {
       expect(level.reference, `${level.id} has a reference design`).toBeTruthy();
       const editor = new Editor(level);
       editor.loadDesign(JSON.stringify(level.reference));

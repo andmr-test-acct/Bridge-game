@@ -19,6 +19,8 @@ import { byTestId, loadFixture, openLevel, useTestBuild } from '../../support/ga
 import { drawnOverlay, hints } from '../../support/hook-m08';
 import { HINT_TITLES, helpLevel, hintItem, money, nextFrame, partialIdsOf, partialLine, referenceCost, revealTo, starter, storage, unlockAll } from '../../support/help';
 import { openApp, passWithReference, startLevel } from '../../support/loop';
+import { startLevelById } from '../../support/level-by-id';
+import { RIVER_CROSSING } from '../../support/level-ids';
 
 const build = useTestBuild();
 const items = (page: Page) => byTestId(page, 'hint-panel').locator('[data-testid="hint-item"]');
@@ -135,7 +137,7 @@ test('AC-M8-01: one guide at a time; pressing the guide that’s showing hides i
 
 test('AC-M8-01: the cost names the pier when the reference buys one', async ({ page }) => {
   await unlockAll(page, build.url());
-  await startLevel(page, 3);
+  await startLevelById(page, RIVER_CROSSING);
   await revealTo(page, 4);
   const river = starter(3);
   expect(river.reference.piers, 'fixture check: River crossing’s reference buys its pier').toEqual(['P1']);

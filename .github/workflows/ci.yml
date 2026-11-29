@@ -1,4 +1,9 @@
 # CI: runs on every push and pull request (REQUIREMENTS §14.3, TESTING.md §3).
+#
+# Three jobs run in parallel, each with its own 30-minute timeout (AC-M10-15, revised 2026-11-29): one job for
+# everything quick (lint, types, unit and integration tests, level validation, traceability), one for the acceptance
+# tests, and one for the end-to-end workflows and the builds. The acceptance tests alone take about 25 minutes.
+# The first job keeps the name `test`, which is the check name the repository has always had.
 name: CI
 
 on:
@@ -28,9 +33,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
-
       - name: Lint
         run: npm run lint
 
@@ -40,11 +42,67 @@ jobs:
       - name: Unit and integration tests (with coverage targets)
         run: npm run test:coverage
 
+      - name: Validate levels
+        run: npm run validate-levels
+
       - name: Traceability (every criterion has a test)
         run: npm run trace
 
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-unit
+          path: coverage/
+          if-no-files-found: ignore
+
+  # Gated by tests/milestones.json: a `done` milestone's failures block, an `in-progress` one's are only reported.
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
       - name: Acceptance tests (gated by tests/milestones.json)
         run: npm run test:acceptance
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-acceptance
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
 
       - name: End-to-end workflow tests
         run: npm run test:e2e
@@ -65,9 +123,8 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: test-reports
+          name: test-reports-e2e
           path: |
             playwright-report/
             test-results/
-            coverage/
           if-no-files-found: ignore

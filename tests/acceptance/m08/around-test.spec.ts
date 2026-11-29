@@ -13,7 +13,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { byTestId, useTestBuild } from '../../support/game';
 import { drawnOverlay, hints, progressM8, resultM8 } from '../../support/hook-m08';
 import { loadSolution, nextFrame, revealTo, showGuide, starter, storage } from '../../support/help';
-import { openApp, result, runTest, startLevel, useDesign } from '../../support/loop';
+import { openApp, progress, result, runTest, startLevel, useDesign } from '../../support/loop';
 import { openReplay, seek } from '../../support/replay';
 
 const build = useTestBuild();
@@ -149,7 +149,8 @@ test('AC-M8-22: Next and Level select end the visit: back on the level it isn’
 
   await runTest(page);
   await byTestId(page, 'result-next').click();
-  expect(await page.evaluate(() => window.__bridgeTest!.getLevel().id)).toBe('soft-ground');
+  // Level 2, whichever level that is (M11 decision 1: Soft ground before M11, Wider gap after).
+  expect(await page.evaluate(() => window.__bridgeTest!.getLevel().id)).toBe((await progress(page))[1].id);
   await expectNewVisit('level 2 after Next');
   await byTestId(page, 'levels-button').click();
   await startLevel(page, 1);

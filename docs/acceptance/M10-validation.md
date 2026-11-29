@@ -1,6 +1,6 @@
 # M10: Level Validation Pipeline, Acceptance Criteria
 
-**Status:** Approved 2026-11-25 (decisions recorded). Revised on 2026-11-25 after M5 to M9 (M8 and M9 as approved), then for your decisions. AC-M10-01 to 15 keep their IDs (each marked *Revised 2026-11-25*); AC-M10-16 to 21 are new.
+**Status:** **Done**, signed off on 2026-11-29. All 21 criteria pass. The last manual check (the CI run and the calibration workflow started by hand) is for after the merge. (Approved 2026-11-25, decisions recorded.) Revised on 2026-11-25 after M5 to M9 (M8 and M9 as approved), then for your decisions. AC-M10-01 to 15 keep their IDs (each marked *Revised 2026-11-25*); AC-M10-16 to 21 are new.
 **Goal:** automatically prove that every level can be solved within its budget, with a margin, and set each level's budget and star thresholds from the cheapest design that has been checked to work (§1, §12).
 **Builds on:**
 - M4 and M5: the static solver (`solveTruss`, `envelope`, and `analyseDesign` with its worst case including soil anchors, AC-M5-28), and the simulation (`createSimulation`, `runUntilDone`, `SimResult`).
@@ -81,9 +81,10 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 - **AC-M10-03** `[Logic]` (§12). *Revised 2026-11-25 (the bound in exact terms).* **Cost lower bound.**
   - The cheapest possible road is the straight line from `road.start` to `road.end`, at road's cost per metre. The "with pier" variant adds the pier's cost.
   - The fixture `imp-budget` (budget $700 for an 8 m gap) is rejected with the reason `cost-lower-bound` and the message: "cost-lower-bound: the road alone costs at least $800 (8 m at $100/m), more than the budget of $700."
-- **AC-M10-04** `[Logic]` (§12). *Revised 2026-11-25 (an exact mesh; decision 4).* **Strength heuristic.**
+- **AC-M10-04** `[Logic]` (§12). *Revised 2026-11-25 (an exact mesh; decision 4). Revised 2026-11-29 (from the M10 build).* **Strength heuristic.**
   - **The mesh:** every grid point of the build area is linked to its 8 neighbours (orthogonal and diagonal), in the strongest non-road material the level allows: the one with the highest `min(tensionCapacity, compressionCapacity)`, so steel where it's allowed. Each anchor is linked to the grid points within one grid step. Road members run between consecutive grid points along the line from `road.start` to `road.end`.
-  - **The check:** `analyseDesign(level, mesh, { loadCase: 'envelope' })`, with the heaviest of the level's vehicles. It's flagged `strength-heuristic` when the mesh is unstable, or when its worst case is over 100% (any member or soil anchor, AC-M5-28).
+  - **The check:** `analyseDesign(level, mesh, { loadCase: 'envelope', selfWeight: false })`, with the heaviest of the level's vehicles. It's flagged `strength-heuristic` when the mesh is unstable, or when its worst case is over 100% (any member or soil anchor, AC-M5-28).
+  - **The mesh's own weight is left out; the check asks whether any bridge could carry the vehicle.** *Revised 2026-11-29 (from the M10 build).* With its weight counted, the full steel mesh on Soft ground puts 378% on soil anchor A1 (338 members, almost all of it their own weight), though a light bridge holds fine. `analyseDesign` gains an optional `selfWeight` (default `true`); only this check turns it off.
   - **Severity:** it's a **warning**, which doesn't fail the level, because a passing reference (AC-M10-06) is the real proof.
   - The fixture `imp-strength` (a 7.2 t vehicle on soil anchors of 5 kN) is flagged. Each bundled level isn't.
   - It takes under 5 s per level.
@@ -91,11 +92,13 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - On a level with pier slots, the reach, supports and cost checks run twice: without any pier, and with every pier bought. Each result is reported on its own line.
   - The level fails a check only if it fails in **both** variants.
   - River crossing passes both.
+  - *Test revised 2026-11-29 (from the M10 build):* the "one roller" case also removes `hints` and `why` along with the `reference`, because they need one (AC-M8-10, AC-M9-20), as `robustness.test.ts` does.
 
 ## The reference and its margin (step 2)
 - **AC-M10-06** `[Logic]` (§12). *Revised 2026-11-25.* **The reference passes.**
   - Every level must have a `reference`. A level without one is rejected with `reference-missing`.
   - The reference passes (Conventions), with the piers it buys, using the level's own vehicles. A reference that doesn't is rejected with `reference-fails`, and the message gives the outcome, reason and banner text. For example: "reference-fails: the truck fell into the gap (Soil anchor A1 pulled out at 104% of its capacity when the truck was at 48% of the span.)"
+  - *Revised 2026-11-29 (from the M10 build):* the banner goes in brackets only when it says more than the sentence before it. When it only repeats it, there's no bracket: "reference-fails: the car was left hanging off the edge". The same goes for the `not-robust` messages (AC-M10-07, 08). A `calibration-drift` message (AC-M10-12) always gives the run's banner text.
 - **AC-M10-07** `[Logic]` (§12). *Revised 2026-11-25 (exact trials; decision 8).* **The robustness margin.** The reference must also survive all of these:
   - **Heavier:** every vehicle's `mass` multiplied by 1.1, with the axle shares unchanged, passed in as `SimOptions.vehicles`.
   - **Nudged:** 5 trials, with seeds 1 to 5. In trial k, `mulberry32(k)` gives each free joint (not anchors or piers), in the design's joint order, an x offset and then a y offset, each uniform in [−0.02 × gridSpacing, +0.02 × gridSpacing].
@@ -127,13 +130,19 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
        - if a removal leaves the design unstable, put that member back.
     2. **Annealing:** a fixed number of steps (`--steps`, default 2,000), each a seeded move:
        - move a free joint that isn't on the road by one grid step, staying in the build area and within the maximum lengths;
-       - or change a member's material.
+       - or change a member's material;
+       - or (*added 2026-11-29, from the M10 build*) **remove a member** that isn't a road member on the path from `road.start` to `road.end`, together with any joint left with fewer than two members. This lets the search simplify a design, which the fully stressed pass only does for members under 5% utilisation. Adding members isn't a move (left for after the MVP).
 
        A move is accepted by the usual temperature rule, using `mulberry32(seed)`.
+
+       *Revised 2026-11-29 (from the M10 build)*, two additions to the search, both still seeded and fixed by the seed and the steps:
+       - **Restarts.** Every 20 steps the walk goes back to a starting point, alternately to the best checked design so far (to keep trying where the gains are) and to the start (to try the moves that a design which already gave up a member no longer allows). With restarts from the best design only, one seed settled on a design that needed M16 and never found the cheaper one.
+       - **Removal weighted by cost.** The remove-a-member move picks the member to try with a probability proportional to its cost (its length times its material's cost per metre), because removing a dear member saves the most.
     3. **Checking:** any candidate cheaper than the current best that passes the static check (no member or anchor over 90%) is run with the full margin (AC-M10-06, 07). Only designs that pass become the best.
   - **On the fixtures:**
     - `fx-easy` (a reference with obviously redundant members) gives a checked design at least 10% cheaper than its reference;
     - `fx-medium` gives one at or under its reference's cost;
+    - *added 2026-11-29:* `fx-removable` (a reference with a member that carries real load, above 5% utilisation, but that the design passes without) gives a checked design without that member, cheaper than its reference: only the remove-a-member move can find it;
     - each with `--steps 300`, in under 60 s on CI.
   - The best design always passes AC-M10-06 and 07, follows AC-M8-12's rules, and is under the budget.
 - **AC-M10-10** `[Logic]` (§12, §14.2). *Revised 2026-11-25 (decision 6).* **It's reproducible.**
@@ -174,7 +183,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - the reference and its margin (AC-M10-06, 07);
     - that the budget is at least the best known cost × 1.2 (`budget-margin`);
     - that ★★★ can be reached, meaning `stars.three` is at least the best known cost (`three-star-unreachable`);
-    - that the level has its hints and a "Why this works" text. *Revised 2026-11-22 for M8's four-hint scheme:*
+    - that the level has its hints and a "Why this works" text. *Revised 2026-11-29 (from the M10 build):* a level with no reference isn't also reported for missing hints or `why`: they're knock-on effects of `reference-missing`, which already says so. *Revised 2026-11-22 for M8's four-hint scheme:*
       - `hints` has two texts;
       - hint 3 is valid, either as the first third of the span or as a `hints.partial` override (AC-M8-10);
       - `why` is present (AC-M9-20);
@@ -202,6 +211,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - `src/validation/` is already covered by the DOM-free lint rule (AC-M2-11). `tools/validate-levels.ts` and `tools/optimize-level.ts` import nothing from `src/ui` or `src/render`.
 - **AC-M10-15** `[Build]` (§12, §14.3). *Revised 2026-11-25 (was `[Manual]`; exact jobs and limits).* **CI.**
   - **On every push and pull request:** `.github/workflows/ci.yml` gains a "Validate levels" step, after the unit and integration tests, that runs `npm run validate-levels`. It must take under 60 s for the bundled levels. The simulation runs for today's three take under 2 s in all; with the strength mesh, ten levels should take under 30 s. The job's 30-minute timeout stays.
+  - *Revised 2026-11-29 (from the M10 PR):* "the job's 30-minute timeout stays" means **each CI job keeps `timeout-minutes: 30`**, not that there's only one job. The acceptance tests alone take about 25 minutes, and with M10's tests the single job ran past its 30 minutes and was cancelled. So `ci.yml` is split into three parallel jobs, each with a 30-minute timeout: `test` (lint, type check, unit and integration tests with coverage, "Validate levels", traceability), `acceptance` (gated by `tests/milestones.json` as before: a `done` milestone's failures block, an `in-progress` one's are only reported), and `e2e` (the workflow tests, then the site and single-file builds). The first job keeps the name `test`, the check name the repository has always had. If the acceptance job alone gets near 30 minutes, split it by milestone.
   - **`.github/workflows/calibrate.yml`** runs `npm run optimize-level -- --all --check`:
     - on pull requests whose paths match AC-M10-12's list, and on `workflow_dispatch`. It has **no `schedule` trigger** (*revised 2026-11-25, decision 5*);
     - with a 90-minute timeout, and each level limited to its stored `steps` and a 300 s safety limit.
@@ -247,9 +257,9 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 - **E2E:** none. This is a tool for authoring levels. Its effect on players is covered by WF-11 in M11.
 
 ## Manual sign-off
-- [ ] Run `npm run validate-levels`: the report is easy to read, and a failure says what to fix.
-- [ ] Run `npm run optimize-level -- first-crossing` (without `--write`): the cheaper design it reports looks like a sensible bridge, and the budget and stars it would set feel fair.
-- [ ] Soft ground at 40 kN still teaches "keep it light": the wood bridge holds and the steel one pulls an anchor out.
+- [x] Run `npm run validate-levels`: the report is easy to read, and a failure says what to fix.
+- [x] Run `npm run optimize-level -- first-crossing` (without `--write`): the cheaper design it reports looks like a sensible bridge, and the budget and stars it would set feel fair.
+- [x] Soft ground at 40 kN still teaches "keep it light": the wood bridge holds and the steel one pulls an anchor out.
 - [ ] After merging, the CI run (with "Validate levels") is green. `npm run calibrate-check` passes locally, and so does the calibration workflow when started by hand (`workflow_dispatch`).
 
 ## Later (not in M10)

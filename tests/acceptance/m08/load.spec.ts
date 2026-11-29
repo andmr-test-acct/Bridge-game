@@ -13,6 +13,8 @@ import { analysis, byTestId, clickAt, cost, editor, level, useTestBuild } from '
 import { designM8, hints } from '../../support/hook-m08';
 import { LOADED_MESSAGE, money, referenceCost, revealTo, showGuide, starter, storage, unlockAll } from '../../support/help';
 import { openApp, startLevel, useDesign } from '../../support/loop';
+import { startLevelById } from '../../support/level-by-id';
+import { RIVER_CROSSING } from '../../support/level-ids';
 
 const build = useTestBuild();
 const setCamera = (page: Page, c: { center: { x: number; y: number }; zoom: number }) => page.evaluate((v) => window.__bridgeTest!.setCamera(v), c);
@@ -43,7 +45,7 @@ test('AC-M8-06: Load into editor shows only while the full guide is on', async (
 
 test('AC-M8-06: Load into editor gives the reference, with its pier, as one undo step; the message says so; redo loads it again', async ({ page }) => {
   await unlockAll(page, build.url());
-  await startLevel(page, 3);
+  await startLevelById(page, RIVER_CROSSING);
   await setCamera(page, { center: { x: 8, y: 0 }, zoom: 40 });
   await useDesign(page, OWN);
   const before = await designM8(page);
@@ -92,7 +94,7 @@ test('AC-M8-06: Load into editor gives the reference, with its pier, as one undo
 
 test('AC-M8-06: the loaded design is saved as the last design straight away, and comes back with origin "solution"', async ({ page }) => {
   await unlockAll(page, build.url());
-  await startLevel(page, 3);
+  await startLevelById(page, RIVER_CROSSING);
   const river = starter(3);
   await revealTo(page, 4);
   await byTestId(page, 'solution-load').click();
@@ -100,12 +102,12 @@ test('AC-M8-06: the loaded design is saved as the last design straight away, and
   expect(saved.levels['river-crossing'].last.origin, 'saved at once, with its origin').toBe('solution');
 
   await byTestId(page, 'levels-button').click();
-  await startLevel(page, 3);
+  await startLevelById(page, RIVER_CROSSING);
   expect((await designM8(page)).origin).toBe('solution');
 
   await page.reload();
   await expect(byTestId(page, 'main-menu')).toBeVisible();
-  await startLevel(page, 3);
+  await startLevelById(page, RIVER_CROSSING);
   const d = await designM8(page);
   expect(d.origin).toBe('solution');
   expect(memberShape(d.members)).toEqual(memberShape(river.reference.members));

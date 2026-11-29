@@ -140,8 +140,9 @@ export function validateLevel(raw: unknown): string[] {
     } catch (e) {
       err('reference', (e as Error).message);
     }
-    if (reference) checkReference(reference, l, err);
+    if (reference) checkReference(reference, l, err, 'reference');
   }
+  checkCalibration(l, ids, err);
   if (l.hints !== undefined) checkHints(l, reference, l.reference !== undefined, err);
   if (l.why !== undefined) {
     if (typeof l.why !== 'string' || !l.why.trim()) err('why', 'must be a non-empty string');
@@ -153,11 +154,32 @@ export function validateLevel(raw: unknown): string[] {
 
 type Err = (path: string, msg: string) => void;
 
+const whole = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n);
+
+/** `difficulty` and `calibration` (M10, AC-M10-19). Both are optional. */
+function checkCalibration(l: Json, anchorAndSlotIds: Set<string>, err: Err): void {
+  if (l.difficulty !== undefined && !(whole(l.difficulty) && l.difficulty >= 1 && l.difficulty <= 10)) err('difficulty', 'must be a whole number from 1 to 10');
+  const c = l.calibration;
+  if (c === undefined) return;
+  if (!isObj(c)) return err('calibration', 'must be { bestCost, design, seed, steps, optimiser }');
+  if (!(finite(c.bestCost) && c.bestCost >= 0)) err('calibration.bestCost', 'must be a cost ≥ 0');
+  if (!whole(c.seed)) err('calibration.seed', 'must be a whole number');
+  if (!(whole(c.steps) && c.steps > 0)) err('calibration.steps', 'must be a whole number > 0');
+  if (!whole(c.optimiser)) err('calibration.optimiser', 'must be a whole number');
+  let design: Design | null = null;
+  try {
+    design = parseDesign(JSON.stringify(c.design), { anchorIds: [...anchorAndSlotIds] });
+  } catch (e) {
+    err('calibration.design', (e as Error).message);
+  }
+  if (design) checkReference(design, l, err, 'calibration.design');
+}
+
 const EPS = 1e-9;
 const num = (n: number) => String(Number(n.toFixed(2)));
 
 /** The reference must be a design the editor itself would allow (AC-M8-12). */
-function checkReference(ref: Design, l: Json, err: Err): void {
+function checkReference(ref: Design, l: Json, err: Err, at: string): void {
   const slots = Array.isArray(l.pierSlots) ? l.pierSlots.filter(isObj).map((p) => ({ id: String(p.id), x: p.x as number, y: p.y as number })) : [];
   const anchors = Array.isArray(l.anchors) ? l.anchors.filter(isObj).map((a) => ({ id: String(a.id), x: a.x as number, y: a.y as number })) : [];
   const allowed = Array.isArray(l.materials) ? l.materials : [];
@@ -168,11 +190,11 @@ function checkReference(ref: Design, l: Json, err: Err): void {
   const bought = new Set(ref.piers ?? []);
 
   (ref.piers ?? []).forEach((id, i) => {
-    if (!slotIds.has(id)) err(`reference.piers[${i}]`, `'${id}' is not a pier slot of this level`);
+    if (!slotIds.has(id)) err(`${at}.piers[${i}]`, `'${id}' is not a pier slot of this level`);
   });
 
   ref.joints.forEach((j, i) => {
-    const p = `reference.joints[${i}]`;
+    const p = `${at}.joints[${i}]`;
     if (ba && [ba.minX, ba.minY, ba.maxX, ba.maxY].every(finite)) {
       const b = ba as { minX: number; minY: number; maxX: number; maxY: number };
       if (j.x < b.minX - EPS || j.x > b.maxX + EPS || j.y < b.minY - EPS || j.y > b.maxY + EPS) err(p, 'Outside the build area');
@@ -183,7 +205,7 @@ function checkReference(ref: Design, l: Json, err: Err): void {
 
   const pairs = new Set<string>();
   ref.members.forEach((m, i) => {
-    const p = `reference.members[${i}]`;
+    const p = `${at}.members[${i}]`;
     const key = [m.a, m.b].sort().join('|');
     if (pairs.has(key)) err(p, `'${m.a}' and '${m.b}' are already connected`);
     pairs.add(key);

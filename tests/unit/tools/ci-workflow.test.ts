@@ -1,0 +1,55 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { REPO_ROOT } from '../../support/repo';
+
+// The shape of ci.yml (AC-M10-15, revised 2026-11-29): parallel jobs, each with its own 30-minute timeout, and the check
+// name `test` kept. The file is read as text (no YAML parser is installed).
+const ci = fs.readFileSync(path.join(REPO_ROOT, '.github/workflows/ci.yml'), 'utf8');
+
+/** The text of each job, by name. */
+function jobs(): Record<string, string> {
+  const lines = ci.split('\n');
+  const start = lines.findIndex((l) => l === 'jobs:');
+  const out: Record<string, string> = {};
+  let name = '';
+  for (const line of lines.slice(start + 1)) {
+    const m = /^ {2}([\w-]+):\s*$/.exec(line);
+    if (m) {
+      name = m[1];
+      out[name] = '';
+    } else if (name) out[name] += `${line}\n`;
+  }
+  return out;
+}
+
+describe('ci.yml', () => {
+  const all = jobs();
+
+  it('has the quick job named test, an acceptance job and an e2e job', () => {
+    expect(Object.keys(all)).toEqual(['test', 'acceptance', 'e2e']);
+  });
+
+  it('gives every job its own 30-minute timeout', () => {
+    for (const [name, text] of Object.entries(all)) expect(text, name).toMatch(/^ {4}timeout-minutes: 30$/m);
+  });
+
+  it('puts each kind of check in its job: acceptance gated by the milestone runner, e2e with the builds', () => {
+    expect(all.test).toContain('npm run lint');
+    expect(all.test).toContain('npm run typecheck');
+    expect(all.test).toContain('npm run test:coverage');
+    expect(all.test).toContain('npm run validate-levels');
+    expect(all.test).toContain('npm run trace');
+    expect(all.test).not.toContain('playwright install');
+    expect(all.acceptance).toMatch(/run: npm run test:acceptance$/m);
+    expect(all.acceptance).toContain('playwright install');
+    expect(all.e2e).toMatch(/run: npm run test:e2e$/m);
+    expect(all.e2e).toContain('npm run build:single');
+  });
+
+  it('still runs on every push and pull request, and cancels superseded runs', () => {
+    expect(ci).toMatch(/^ {2}push:/m);
+    expect(ci).toMatch(/^ {2}pull_request:/m);
+    expect(ci).toContain('cancel-in-progress: true');
+  });
+});

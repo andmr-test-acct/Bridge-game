@@ -1,0 +1,13 @@
+{
+  "level": "last-crossing",
+  "description": "Cables tied to the soil anchors: the reference with every member end on a high rock anchor moved to the nearest road-level soil anchor (level 10).",
+  "rule": "anchor-pullout",
+  "from": "reference",
+  "steps": [
+    {
+      "op": "reanchor",
+      "from": "rock-above-road",
+      "to": "soil-road"
+    }
+  ]
+}

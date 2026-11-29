@@ -18,6 +18,7 @@ import { VEHICLES } from '../../../src/core/vehicles';
 import { LEVELS } from '../../../src/levels';
 import { checkFeasibility } from '../../../src/validation/feasibility';
 import { rawFixture, starterRaw, type Raw } from '../../support/validation';
+import { byId } from '../../support/level-ids';
 
 interface FeasibilityCheck {
   code: 'reach' | 'supports' | 'cost-lower-bound' | 'strength-heuristic';
@@ -133,7 +134,7 @@ describe('AC-M10-04: the strength heuristic (a warning)', () => {
 
 describe('AC-M10-05: with and without the pier', () => {
   it('AC-M10-05: River crossing: reach, supports and cost each run without the pier and with it, on their own lines, and all pass', () => {
-    const river = LEVELS[2];
+    const river = byId(LEVELS, 'river-crossing'); // by ID (M11 decision 1)
     expect(river.pierSlots?.length, 'fixture check: a pier slot').toBeGreaterThan(0);
     const r = feasibility(river);
     for (const code of ['reach', 'supports', 'cost-lower-bound'] as const) {
@@ -156,7 +157,9 @@ describe('AC-M10-05: with and without the pier', () => {
     expect(feasibility(level({ ...river, budget: 1500, stars: { two: 1400, three: 1300 } })).passed).toBe(false);
 
     // One roller anchor: without the pier the supports fail; with the pier (a pin) they pass.
-    const roller = { ...river, anchors: [{ id: 'A1', x: 0, y: 0, type: 'rock', support: 'roller' }], reference: undefined };
+    const roller: Raw = { ...river, anchors: [{ id: 'A1', x: 0, y: 0, type: 'rock', support: 'roller' }], reference: undefined };
+    delete roller.hints; // hints and why need a reference (M8, M9), as in robustness.test.ts
+    delete roller.why;
     const supports = checksOf(feasibility(level(roller)), 'supports');
     expect(supports.find((c) => c.variant === 'no-pier')?.passed).toBe(false);
     expect(supports.find((c) => c.variant === 'with-pier')?.passed).toBe(true);

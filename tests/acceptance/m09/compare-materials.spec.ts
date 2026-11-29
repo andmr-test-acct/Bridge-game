@@ -26,7 +26,9 @@ import type { Vec2 } from '../../support/hook';
 import { compareM9b, type CompareInfoM9b, type MaterialDiff } from '../../support/hook-m09-amend';
 import { diagnosisFixture } from '../../support/diagnosis';
 import { revealTo, starter, unlockAll, type DesignJson, type LevelJson } from '../../support/help';
-import { startLevel, useDesign } from '../../support/loop';
+import { useDesign } from '../../support/loop';
+import { startLevelById } from '../../support/level-by-id';
+import { RIVER_CROSSING } from '../../support/level-ids';
 
 const build = useTestBuild();
 const LEVEL = () => loadFixture<LevelJson>('levels/m9-compare-materials.json');
@@ -77,7 +79,7 @@ function withMaterials(level: LevelJson, change: Record<string, string>): Design
 async function openOn(page: Page, level: LevelJson | 3) {
   if (level === 3) {
     await unlockAll(page, build.url());
-    await startLevel(page, 3);
+    await startLevelById(page, RIVER_CROSSING);
   } else {
     await openLevel(page, build.url(), level);
   }

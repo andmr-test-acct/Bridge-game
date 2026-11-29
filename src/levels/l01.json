@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "id": "first-crossing",
   "name": "First crossing",
+  "difficulty": 1,
   "description": "Rock banks 8 m apart. Get the car across.",
   "gridSpacing": 1,
   "terrain": {

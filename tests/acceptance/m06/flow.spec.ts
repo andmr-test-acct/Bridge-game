@@ -11,6 +11,8 @@ import { loadFixture } from '../../support/game';
 import { byTestId, clickAt, cost, design, editor, useTestBuild } from '../../support/game';
 import { openApp, passWithReference, progress, result, runTest, screen, startLevel, useDesign } from '../../support/loop';
 import { expectTouchable, IPAD, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
+import { startLevelById } from '../../support/level-by-id';
+import { RIVER_CROSSING } from '../../support/level-ids';
 
 const build = useTestBuild();
 const levelId = (page: import('@playwright/test').Page) => page.evaluate(() => window.__bridgeTest!.getLevel().id);
@@ -92,12 +94,8 @@ test('AC-M6-08: level select shows each level’s best stars, whether it is lock
 test('AC-M6-04: the pier slot is bought and sold by tapping its outline, with the cost following and undo', async ({ page }) => {
   test.setTimeout(90_000); // several full runs of the starter levels
   await openApp(page, build.url());
-  // Unlock level 3 by passing levels 1 and 2.
-  await startLevel(page, 1);
-  await passWithReference(page, 1);
-  await byTestId(page, 'result-next').click();
-  await passWithReference(page, 2);
-  await byTestId(page, 'result-next').click();
+  // River crossing, opened by its ID (M11 decision 1): it's level 3 before M11 and level 5 after.
+  await startLevelById(page, RIVER_CROSSING);
   expect(await screen(page)).toBe('build');
 
   const slot = (await page.evaluate(() => window.__bridgeTest!.getLevel().pierSlots))![0];
