@@ -894,6 +894,11 @@
   z-index: 12;
 }
 
+/* Where the side panels leave too little room, the compare view takes the full width, over them. */
+#ui .compare-view.compare-over-panels {
+  z-index: 18;
+}
+
 #ui .compare-head {
   display: flex;
   align-items: center;
