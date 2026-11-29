@@ -92,3 +92,7 @@ What the build chat's feedback and the user's play-testing taught us about how t
 
 **Applied in:** `docs/BUILD-SESSION.md` ("Current build", for slices d and e); `tests/m13-updates/README.md` (the `clickDesign` change, logged by the build chat).
 
+## 11. From M13e (added 2026-12-08 at the docs sync)
+- **A handoff written after the merge doesn't reach `main`.** **Evidence:** M13e's handoff commit, pushed after PR #23 merged, needed PR #24 to land. **Rule:** push the handoff to the PR's branch before merging; anything later goes in the next PR.
+- **Merged branches can't be deleted from a session.** **Evidence:** the proxy refuses remote branch deletion (HTTP 403), so build branches piled up. **Rule:** the chat that merges a PR lists its branch for the user to delete on GitHub.
+
