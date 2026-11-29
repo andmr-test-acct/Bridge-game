@@ -46,6 +46,8 @@ export const STATIC_TARGET = 0.9;
 /** Members below this utilisation are candidates for removal. */
 const REMOVE_BELOW = 0.05;
 const MAX_FSD_PASSES = 6;
+/** The annealing walk goes back to the best checked design, or the start, this often (in steps). */
+const RESTART_EVERY = 20;
 const EPS = 1e-9;
 
 const DIRECTIONS: [number, number][] = [
@@ -123,6 +125,13 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
     const key = JSON.stringify([d.joints, d.members, d.piers]);
     const hit = cache.get(key);
     if (hit) return hit;
+    // A mechanism needs no analysis (and naming its free joints is slow): the cheap stability check settles it.
+    if (!isStable(d)) {
+      const unstable: Evaluation = { stable: false, util: Infinity, members: {} };
+      if (cache.size > 5000) cache.clear();
+      cache.set(key, unstable);
+      return unstable;
+    }
     const a = analyseDesign(work, d, { loadCase: 'envelope' });
     const util = a.stable ? Math.max(a.critical?.utilisation ?? 0, ...Object.values(a.members).map((m) => m.utilisation)) : Infinity;
     const e: Evaluation = { stable: a.stable, util, members: a.members };
@@ -257,6 +266,8 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
 
   // ---- The best design so far ----
   let best: OptimiserResult['best'] = null;
+  /** `best`, as its declared type: TypeScript doesn't see the closures below assign it. */
+  const bestNow = (): OptimiserResult['best'] => best;
   const checked = new Set<string>();
   /** Run the full margin on a design cheaper than the best, if it passes the static check. */
   const consider = (d: Design): boolean => {
@@ -302,7 +313,7 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
   }
 
   // ---- Annealing ----
-  let current = best ? (best as NonNullable<OptimiserResult['best']>).design : chosen ? polished : start;
+  let current = bestNow()?.design ?? (chosen ? polished : start);
   const energy = (d: Design) => {
     const e = evaluate(d);
     const c = costOf(d);
@@ -313,9 +324,48 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
   const t00 = Math.max(10, 0.05 * costOf(current));
 
   const freeJoints = (d: Design) => d.joints.filter((j) => !d.members.some((m) => MATERIALS[m.material].deck && (m.a === j.id || m.b === j.id)));
+  /**
+   * Remove a member that isn't a road member on the road's path, with every joint left with fewer than two members
+   * (and, in turn, the member of any joint that leaves). A move that would cut the road is no move.
+   */
+  const removeMember = (d: Design): Design | null => {
+    const candidates = d.members.filter((m) => !MATERIALS[m.material].deck || roadStillRuns(d, m.id));
+    if (!candidates.length) return null;
+    // The dearer a member, the likelier it is to be tried: that's where removing one saves most.
+    const pos2 = positionsOf(d, anchorsWithPiers(work, d.piers));
+    const price = (m: Member) => {
+      const a = pos2.get(m.a)!;
+      const b = pos2.get(m.b)!;
+      return Math.hypot(a.x - b.x, a.y - b.y) * MATERIALS[m.material].costPerMetre;
+    };
+    const total = candidates.reduce((n, m) => n + price(m), 0);
+    let pick = random() * total;
+    let gone = candidates[candidates.length - 1];
+    for (const m of candidates) {
+      pick -= price(m);
+      if (pick < 0) {
+        gone = m;
+        break;
+      }
+    }
+    let members = d.members.filter((m) => m.id !== gone.id);
+    let joints = d.joints;
+    for (;;) {
+      const count = (id: string) => members.filter((m) => m.a === id || m.b === id).length;
+      const thin = joints.filter((j) => count(j.id) < 2);
+      if (!thin.length) break;
+      const ids = new Set(thin.map((j) => j.id));
+      joints = joints.filter((j) => !ids.has(j.id));
+      members = members.filter((m) => !ids.has(m.a) && !ids.has(m.b));
+    }
+    const next: Design = { ...d, joints, members };
+    return roadStillRuns(next, '') ? next : null;
+  };
+
   const propose = (d: Design): Design | null => {
     const kind = random();
-    if (kind < 0.6) {
+    if (kind >= 0.7) return removeMember(d);
+    if (kind < 0.45) {
       const joints = freeJoints(d);
       if (!joints.length) return null;
       const j = joints[Math.floor(random() * joints.length)];
@@ -351,6 +401,13 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
       break;
     }
     stepsRun = i + 1;
+    if (i > 0 && i % RESTART_EVERY === 0) {
+      // A restart, alternately from the best checked design (to keep trying where the gains are) and from the start
+      // (to try the other moves a design that already gave up a member no longer allows).
+      const b = bestNow();
+      current = (i / RESTART_EVERY) % 2 === 0 || !b ? start : b.design;
+      currentEnergy = energy(current);
+    }
     const candidate = propose(current);
     const roll = random(); // always drawn, so a rejected proposal doesn't shift the stream
     if (!candidate) continue;
@@ -372,7 +429,8 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
   // ---- A last fully stressed pass on where it ended, and on the best ----
   if (!stopped) {
     consider(fullyStressed(current));
-    if (best) consider(fullyStressed((best as NonNullable<OptimiserResult['best']>).design));
+    const b = bestNow();
+    if (b) consider(fullyStressed(b.design));
   }
   return result(best, stepsRun, stopped);
 }

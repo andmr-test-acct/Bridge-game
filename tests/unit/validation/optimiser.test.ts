@@ -1,8 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { validateLevel } from '../../../src/core/level-schema';
 import { LEVELS } from '../../../src/levels';
 import { OPTIMISER_VERSION, optimiseLevel, type OptimiserResult } from '../../../src/validation/optimiser';
 import { survivesMargin } from '../../../src/validation/robustness';
+import { REPO_ROOT } from '../../support/repo';
 import { costOf, loaded, rawFixture, type Raw } from '../../support/validation';
 
 const checked = (raw: Raw, r: OptimiserResult) => {
@@ -23,6 +26,18 @@ describe('optimiseLevel', () => {
     checked(raw, a);
     expect(JSON.stringify(optimiseLevel(level, { seed: 1, steps: 20 }))).toBe(JSON.stringify(a));
     expect(OPTIMISER_VERSION).toBeGreaterThanOrEqual(1);
+  }, 60_000);
+
+  it('can remove a member that carries real load but isn’t needed, and never one that cuts the road', () => {
+    const raw = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/validation/fx-removable.json'), 'utf8')) as Raw;
+    const { level, reference } = loaded(raw);
+    const r = optimiseLevel(level, { steps: 300 });
+    checked(raw, r);
+    expect(r.best!.cost).toBeLessThan(costOf(level, reference!));
+    expect(r.best!.design.members.some((m) => m.id === 'M16')).toBe(false);
+    // Every design it reports still has a road from the start to the end.
+    const road = r.best!.design.members.filter((m) => m.material === 'road');
+    expect(road.length).toBeGreaterThanOrEqual(reference!.members.filter((m) => m.material === 'road').length);
   }, 60_000);
 
   it('a different seed explores differently but stays checked', () => {
