@@ -30,13 +30,15 @@ The project runs in two kinds of Claude Code session.
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
-## Next build: M10, Level validation pipeline
-- Criteria: `docs/acceptance/M10-validation.md` (approved 2026-11-25, 21 criteria, decisions 1–8 at the top). Key points:
-  - `npm run validate-levels`: per-level feasibility checks (reach, supports, cost lower bound, a strength warning, with and without a pier), the reference passing, and the robustness margin (vehicles 10% heavier, five nudged trials at up to 2% of the grid);
-  - `npm run optimize-level`: a seeded optimiser that stops after a fixed number of steps (the time limit is only a safety stop), with restricted runs for M11 (`--materials`, `--pier`, `--rock-anchors`);
-  - calibration from `difficulty` (1–10, a new level field) into budget and star thresholds; `--write` stores the best design in a new `calibration` field and keeps `reference`. M10 doesn't re-set the starter levels' budgets or stars (M11 does) — it only reports what it would set;
-  - the drift check: quick on every push; full on pull requests touching physics, materials, vehicles, levels or validation, and on demand (`npm run calibrate-check`, workflow_dispatch). No nightly run;
-  - Soft ground's anchors go from 39 to 40 kN in `src/levels/l02.json`, with "40 kN" in its description, hint 2 and "Why this works" (AC-M10-17).
-- Tests: `tests/acceptance/m10/` (7 logic files; M10 has no UI), `tests/support/validation.ts`, fixtures in `tests/fixtures/validation/`. The interfaces (function names, CLI options, output lines, exit codes) are fixed in the test file headers: read them first.
-- CI time: the "Validate levels" step stays under 60 s; the M10 acceptance tests under 3 minutes.
-- Testing during the build: run the affected tests while building, the full suite once before handing over a build, and rely on CI for the PR.
+## Next build: M11, Levels 1–10 and balancing
+- Criteria: `docs/acceptance/M11-levels.md` (approved 2026-11-29, 20 criteria, decisions 1–8 at the top). Key points:
+  - ten levels in the order of REQUIREMENTS §7.3 and AC-M11-01's table: seven new ones (named by ID, e.g. `src/levels/wider-gap.json`), with Soft ground and River crossing moving to 4 and 5; the play order lives only in `src/levels/index.ts`; `l01`–`l03` keep their file names;
+  - each level has a reference, four hints (two texts, plus a `hints.partial` override where the first third doesn't show the key material), `why`, `difficulty` (= its position for these ten), `pack: "main"` and `tags`;
+  - budgets and stars are set by M10's calibration for all ten (the starter levels are re-set; First crossing's budget rising is accepted, decision 8); restricted-run results are stored in `calibration.restricted` (decision 4);
+  - each level's typical wrong first attempt gets the M9 card in AC-M11-13's table (River crossing: `buckling`);
+  - saved progress: a level with saved stars stays unlocked after the reorder (AC-M11-15);
+  - level select: ten tiles, iPad landscape only.
+- Tests: `tests/acceptance/m11/`, `tests/support/m11.ts`, `tests/support/wrong-attempts.ts`, `tests/fixtures/levels-wrong/`, `tests/fixtures/levels/m11-before/`, `tests/fixtures/progress/m11-before-m11.json`. Earlier milestones' tests already open levels by ID (`startLevelById`, `byId`).
+- Expected updates in the build: the M10 tests M11 deliberately supersedes (starter difficulties, "budgets unchanged"), and the build's own unit and integration tests listed in the planning notes; WF-11 gets an E2E copy.
+- CI: the acceptance job is near its 30-minute limit; split it by milestone before adding M11's tests.
+- Manual sign-off: the owner plays all ten levels; notes in `docs/playtest-notes.md`.
