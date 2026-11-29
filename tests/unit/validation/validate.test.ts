@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { OPTIMISER_VERSION } from '../../../src/validation/optimiser';
 import { failedFileReport, validateLevelFully, type LevelReport } from '../../../src/validation/validate';
 import { rawFixture, starterRaw } from '../../support/validation';
+
+// These run whole analyses and simulations; on a slow runner with coverage on they need more than vitest's 5 s default.
+vi.setConfig({ testTimeout: 60_000 });
 
 const run = (raw: unknown, index = 1) => validateLevelFully(raw, { index });
 const find = (r: LevelReport, code: string) => r.checks.find((c) => c.code === code);

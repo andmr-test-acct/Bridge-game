@@ -1,10 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { LevelSpec } from '../../../src/core/level';
 import { loadLevel } from '../../../src/core/level-schema';
 import { LEVELS } from '../../../src/levels';
 import { checkFeasibility, heaviestVehicleId } from '../../../src/validation/feasibility';
 import { checkReference, costOf, heavierVehicles, nudgeDesign, runDesign, survivesMargin } from '../../../src/validation/robustness';
 import { designOf, loaded, rawFixture, starterRaw } from '../../support/validation';
+
+// These run whole analyses and simulations; on a slow runner with coverage on they need more than vitest's 5 s default.
+vi.setConfig({ testTimeout: 60_000 });
 
 const code = (l: LevelSpec, c: string) => checkFeasibility(l).checks.filter((x) => x.code === c);
 
