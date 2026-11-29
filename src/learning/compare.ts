@@ -1,8 +1,9 @@
 // One pane of the compare view (M9, AC-M9-17): a design analysed under a load case, with the figures shown under it.
 // DOM-free, offline. The member colours are Force Analysis's.
-import { designCost, type Design } from '../core/design';
+import { designCost, positionsOf, type Design } from '../core/design';
 import type { Vec2 } from '../core/geometry';
 import { anchorsWithPiers, pierCost, type LevelSpec } from '../core/level';
+import { MATERIALS, type MaterialId } from '../core/materials';
 import { analyseDesign, deckFromDesign, levelVehicle, modelFromDesign, type LoadCase } from '../physics/static/analyse';
 import { envelope, type Governing } from '../physics/static/envelope';
 import { deckExtent, frontAxleX, vehicleTravel, vehicleWheels } from '../physics/static/vehicle-loads';
@@ -99,4 +100,80 @@ export function compareFigures(level: LevelSpec, design: Design, loadCase: LoadC
     drawn = { wheels: vehicleWheels(deck, vehicle, a.vehicleS).map((w) => ({ x: w.x, y: w.y })), frontX: frontAxleX(deck, vehicle, a.vehicleS) };
   }
   return { stable: true, freeJoints: [], members, vehicle: drawn, s: a.vehicleS, critical, figures };
+}
+
+// ---- Where your materials differ from the solution's (AC-M9-17, amended 2026-11-29) ----
+
+/** One member of your design in the same place as a solution member, but of a different material. */
+export interface MaterialDiff {
+  yours: string;
+  solution: string;
+  yourMaterial: MaterialId;
+  solutionMaterial: MaterialId;
+}
+
+export interface MaterialComparison {
+  /** In your design's member order. */
+  diffs: MaterialDiff[];
+  /** How many of your members are in the same place as one of the solution's. */
+  matched: number;
+  /** Your design's cost minus the solution's, piers included, in whole dollars. */
+  costDifference: number;
+  /** The text of the materials line: the materials sentence, then the cost sentence. */
+  line: string;
+}
+
+/** The same place as in M8's matching (AC-M8-13): both ends within 0.01 m, in either order. */
+const SAME_PLACE = 0.01;
+const ORDER: MaterialId[] = ['road', 'wood', 'steel', 'cable'];
+const nameOf = (m: MaterialId) => MATERIALS[m].name.toLowerCase();
+
+const totalCost = (level: LevelSpec, d: Design) => designCost(d, anchorsWithPiers(level, d.piers)) + pierCost(level, d.piers);
+
+export function materialComparison(level: LevelSpec, mine: Design, solution: Design): MaterialComparison {
+  const pm = positionsOf(mine, anchorsWithPiers(level, mine.piers));
+  const ps = positionsOf(solution, anchorsWithPiers(level, solution.piers));
+  const close = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y) <= SAME_PLACE + 1e-9;
+  const diffs: MaterialDiff[] = [];
+  let matched = 0;
+  for (const m of mine.members) {
+    const a = pm.get(m.a);
+    const b = pm.get(m.b);
+    if (!a || !b) continue;
+    const s = solution.members.find((q) => {
+      const c = ps.get(q.a);
+      const d = ps.get(q.b);
+      return !!c && !!d && ((close(a, c) && close(b, d)) || (close(a, d) && close(b, c)));
+    });
+    if (!s) continue;
+    matched++;
+    if (s.material !== m.material) diffs.push({ yours: m.id, solution: s.id, yourMaterial: m.material, solutionMaterial: s.material });
+  }
+
+  let first: string;
+  if (!matched) first = "None of your members is in the same place as one of the solution's.";
+  else if (!diffs.length) first = "Your members that match the solution's use the same materials.";
+  else {
+    // One clause per pair of materials, by descending count; ties in the order road, wood, steel, cable of your material.
+    const groups = new Map<string, { yours: MaterialId; theirs: MaterialId; n: number }>();
+    for (const d of diffs) {
+      const key = `${d.yourMaterial}>${d.solutionMaterial}`;
+      const g = groups.get(key) ?? { yours: d.yourMaterial, theirs: d.solutionMaterial, n: 0 };
+      g.n++;
+      groups.set(key, g);
+    }
+    const sorted = [...groups.values()].sort((p, q) => q.n - p.n || ORDER.indexOf(p.yours) - ORDER.indexOf(q.yours) || ORDER.indexOf(p.theirs) - ORDER.indexOf(q.theirs));
+    first =
+      sorted
+        .map((g, i) =>
+          i === 0
+            ? `${g.n} ${g.n === 1 ? 'member uses' : 'members use'} ${nameOf(g.yours)} where the solution uses ${nameOf(g.theirs)}`
+            : `${g.n} ${g.n === 1 ? 'uses' : 'use'} ${nameOf(g.yours)} where it uses ${nameOf(g.theirs)}`,
+        )
+        .join('; ') + '.';
+  }
+
+  const costDifference = Math.round(totalCost(level, mine) - totalCost(level, solution));
+  const second = costDifference === 0 ? 'Your design costs the same as the solution.' : `Your design costs ${money(Math.abs(costDifference))} ${costDifference > 0 ? 'more' : 'less'}.`;
+  return { diffs, matched, costDifference, line: `${first} ${second}` };
 }

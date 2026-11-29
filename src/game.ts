@@ -12,7 +12,7 @@ import { VEHICLES, choiceVehicles, isVehicleId, vehicleChoiceOf, type VehicleCho
 import type { Scene } from './core/scene';
 import { LEVELS } from './levels';
 import { CLEARED_MESSAGE, HINT_COUNT, LOADED_MESSAGE, type GuideKind } from './learning/hints';
-import { compareFigures, type CompareFigures } from './learning/compare';
+import { compareFigures, materialComparison, type CompareFigures, type MaterialComparison } from './learning/compare';
 import { diagnose, type Diagnosis, type Focus } from './learning/diagnosis';
 import { guideParts, referenceOf } from './learning/solution';
 import { whyFacts, type WhyFacts } from './learning/why';
@@ -114,6 +114,7 @@ export class Game {
   private compareAnalysisWasOpen = false;
   private compareCache: { key: string; data: CompareData } | null = null;
   private whyCache: { id: string; facts: WhyFacts | null } | null = null;
+  private materialCache: { key: string; value: MaterialComparison } | null = null;
   private settling = false;
   /** Centres the camera on a point; set by the app (See it, AC-M9-14). */
   centreCamera: ((p: Vec2) => void) | null = null;
@@ -204,7 +205,7 @@ export class Game {
     this.test = null;
     this.replay = null;
     this.result = null;
-    this.explanation = null; // any way back to Build closes the side panel; See it keeps it (AC-M9-13)
+    // The explanation side panel stays open through every way back to Build that stays on the level (AC-M9-13, decision 15).
     const before = this.beforeTest;
     this.beforeTest = null;
     if (before) {
@@ -500,7 +501,9 @@ export class Game {
     const deck = deckFromDesign(level, design);
     const extent = deckExtent(deck);
     const frontX = loadCase === 'vehicle' && extent && vehicleTravel(deck, levelVehicle(level)) > 0 ? frontAxleX(deck, levelVehicle(level), s) : null;
-    const data: CompareData = { loadCase, vehiclePosition: s, mine: compareFigures(level, design, loadCase, frontX), solution: compareFigures(level, ref, loadCase, frontX) };
+    const materials = this.materialCache?.key === designKey(design) ? this.materialCache.value : materialComparison(level, design, ref);
+    this.materialCache = { key: designKey(design), value: materials };
+    const data: CompareData = { loadCase, vehiclePosition: s, mine: compareFigures(level, design, loadCase, frontX), solution: compareFigures(level, ref, loadCase, frontX), materials };
     this.compareCache = { key, data };
     return data;
   }
@@ -699,6 +702,8 @@ export interface CompareData {
   vehiclePosition: number;
   mine: CompareFigures;
   solution: CompareFigures;
+  /** Where your materials differ from the solution's, and the cost difference (AC-M9-17). */
+  materials: MaterialComparison;
 }
 
 /** A design as the explanation panel compares it: its joints, members and piers. */

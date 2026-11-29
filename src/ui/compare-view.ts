@@ -24,6 +24,8 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string,
 
 export interface ComparePaneInfo {
   side: 'mine' | 'solution';
+  /** The IDs of the members highlighted in this pane: your differing members, or their counterparts in the solution. */
+  highlighted: string[];
   stable: boolean;
   members: { id: string; state: 'tension' | 'compression' | 'slack'; force: number; capacity: number; utilisation: number; colour: string; dashed: boolean }[];
   freeJoints: string[];
@@ -38,6 +40,12 @@ export interface CompareInfo {
   loadCase: 'self-weight' | 'vehicle' | 'envelope';
   vehiclePosition: number;
   panes: ComparePaneInfo[];
+  /** Where your materials differ from the solution's, in your design's member order (AC-M9-17). */
+  materialDiffs: { yours: string; solution: string; yourMaterial: string; solutionMaterial: string }[];
+  /** Your design's cost minus the solution's, in $. */
+  costDifference: number;
+  /** The text of the materials line. */
+  materialLine: string;
 }
 
 export interface CompareView {
@@ -123,8 +131,9 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
   close.addEventListener('mousedown', (e) => e.preventDefault());
   close.addEventListener('click', () => game.closeCompare());
   head.append(el('span', {}, 'Compare with my design'), close);
+  const materialLine = el('div', { class: 'compare-material-diff', 'data-testid': 'compare-material-diff', role: 'status' });
   const panes = el('div', { class: 'compare-panes' });
-  view.append(head, panes);
+  view.append(head, materialLine, panes);
   root.append(view);
 
   interface Pane {
@@ -212,7 +221,10 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
     if (!isOpen) return;
     layout();
     const data = game.compareData();
-    if (data) for (const p of both) figureRows(p, data);
+    if (data) {
+      for (const p of both) figureRows(p, data);
+      if (materialLine.textContent !== data.materials.line) materialLine.textContent = data.materials.line;
+    }
   };
 
   const sync = (p: Pane, dpr: number): boolean => {
@@ -239,8 +251,8 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
       needsFit = false;
     }
     const level = game.vehicleLevel;
-    drawComparePane(mine.ctx, camera, level, game.editor.design, data.mine, dpr);
-    drawComparePane(solution.ctx, camera, level, ref, data.solution, dpr);
+    drawComparePane(mine.ctx, camera, level, game.editor.design, data.mine, dpr, data.materials.diffs.map((d) => d.yours));
+    drawComparePane(solution.ctx, camera, level, ref, data.solution, dpr, data.materials.diffs.map((d) => d.solution));
   };
 
   const info = (): CompareInfo | null => {
@@ -250,6 +262,7 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
       const r = p.canvas.getBoundingClientRect();
       return {
         side: p.side,
+        highlighted: data.materials.diffs.map((d) => (p.side === 'mine' ? d.yours : d.solution)),
         stable: f.stable,
         members: f.members.map((m) => ({ ...m })),
         freeJoints: [...f.freeJoints],
@@ -260,7 +273,14 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
         rect: { x: r.left, y: r.top, width: r.width, height: r.height },
       };
     };
-    return { loadCase: data.loadCase, vehiclePosition: data.vehiclePosition, panes: [paneInfo(mine, data.mine), paneInfo(solution, data.solution)] };
+    return {
+      loadCase: data.loadCase,
+      vehiclePosition: data.vehiclePosition,
+      panes: [paneInfo(mine, data.mine), paneInfo(solution, data.solution)],
+      materialDiffs: data.materials.diffs.map((d) => ({ ...d })),
+      costDifference: data.materials.costDifference,
+      materialLine: data.materials.line,
+    };
   };
 
   update();

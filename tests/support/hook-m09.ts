@@ -84,12 +84,28 @@ export interface ComparePane {
   camera: { center: Vec2; zoom: number };
   /** The pane's canvas, in CSS pixels. */
   rect: { x: number; y: number; width: number; height: number };
+  /** The IDs of the members highlighted in this pane (AC-M9-17, amended 2026-11-29). */
+  highlighted: string[];
+}
+
+/** One member of your design in the same place as a solution member, but of a different material. */
+export interface MaterialDiff {
+  yours: string;
+  solution: string;
+  yourMaterial: string;
+  solutionMaterial: string;
 }
 
 export interface CompareInfo {
   loadCase: 'self-weight' | 'vehicle' | 'envelope';
   vehiclePosition: number;
   panes: ComparePane[];
+  /** In your design's member order (amended 2026-11-29). */
+  materialDiffs: MaterialDiff[];
+  /** Your design's cost minus the solution's, piers included, in whole dollars. */
+  costDifference: number;
+  /** The text of "compare-material-diff". */
+  materialLine: string;
 }
 
 /**

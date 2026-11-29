@@ -12,7 +12,7 @@ import { drawScene } from './renderer';
 const MEMBER_WIDTH_PX = 5;
 const ROAD_WIDTH_PX = 8;
 
-export function drawComparePane(ctx: CanvasRenderingContext2D, camera: Camera, level: LevelSpec, design: Design, figures: CompareFigures, dpr: number): void {
+export function drawComparePane(ctx: CanvasRenderingContext2D, camera: Camera, level: LevelSpec, design: Design, figures: CompareFigures, dpr: number, highlighted: readonly string[] = []): void {
   drawScene(ctx, camera, sceneOf(level), dpr);
   const s = (p: Vec2) => camera.worldToScreen(p);
   const anchors = anchorsWithPiers(level, design.piers);
@@ -33,6 +33,18 @@ export function drawComparePane(ctx: CanvasRenderingContext2D, camera: Camera, l
   const info = new Map(figures.members.map((m) => [m.id, m]));
   ctx.save();
   ctx.lineCap = 'round';
+  // Members whose material differs from the solution's: a solid highlight 10 px wider than the member, under it.
+  for (const m of design.members) {
+    const a = pos.get(m.a);
+    const b = pos.get(m.b);
+    if (!a || !b || !highlighted.includes(m.id)) continue;
+    ctx.strokeStyle = DESIGN_COLOURS.highlight;
+    ctx.lineWidth = (MATERIALS[m.material].deck ? ROAD_WIDTH_PX : MEMBER_WIDTH_PX) + 10;
+    ctx.beginPath();
+    ctx.moveTo(s(a).x, s(a).y);
+    ctx.lineTo(s(b).x, s(b).y);
+    ctx.stroke();
+  }
   for (const m of design.members) {
     const a = pos.get(m.a);
     const b = pos.get(m.b);

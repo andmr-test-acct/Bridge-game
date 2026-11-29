@@ -51,7 +51,7 @@ export interface TestHook {
     gridSize: number;
     placing: { from: Vec2 } | null;
     preview: { to: Vec2; valid: boolean; reason?: string } | null;
-    selection: { kind: 'member' | 'joint'; id: string } | null;
+    selection: { kind: 'member' | 'joint' | 'pier'; id: string } | null;
     canUndo: boolean;
     canRedo: boolean;
     snapTarget: { kind: 'joint' | 'member'; id: string } | null;

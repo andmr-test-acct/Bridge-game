@@ -72,7 +72,7 @@ export interface EditorInfo {
   placing: { from: Vec2 } | null;
   /** The member preview while placing; `reason` explains why it is invalid. */
   preview: { to: Vec2; valid: boolean; reason?: string } | null;
-  selection: { kind: 'member' | 'joint'; id: string } | null;
+  selection: { kind: 'member' | 'joint' | 'pier'; id: string } | null;
   canUndo: boolean;
   canRedo: boolean;
   /**

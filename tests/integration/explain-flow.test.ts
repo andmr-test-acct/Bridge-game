@@ -66,7 +66,7 @@ describe('Explain and the side panel', () => {
     expect(game.explanation).toBeNull();
   });
 
-  it('stays open across the result panel and the replay, and closes on every other way back to Build', () => {
+  it('stays open through every way back to Build (AC-M9-13, decision 15), and closes with Close, a new test, or leaving the level', () => {
     const { game } = failed('long-wood-strut');
     game.explain();
     game.openReplay();
@@ -74,13 +74,22 @@ describe('Explain and the side panel', () => {
     game.closeReplay();
     expect(game.explanation).not.toBeNull();
     game.leaveResult('back');
-    expect(game.explanation, 'Back to build').toBeNull();
+    expect(game.explanation, 'Back to build').not.toBeNull();
+    expect(game.explanationContext).toBe('About your last test');
 
     runToEnd(game);
     game.explain();
     game.openReplay();
     game.resetTest();
-    expect(game.explanation, 'the replay’s Back to build').toBeNull();
+    expect(game.explanation, 'the replay’s Back to build').not.toBeNull();
+
+    game.startTest();
+    expect(game.explanation, 'a new test').toBeNull();
+
+    runToEnd(game);
+    game.explain();
+    game.closeExplanation();
+    expect(game.explanation, 'Close').toBeNull();
 
     runToEnd(game);
     game.explain();

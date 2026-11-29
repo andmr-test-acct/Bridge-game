@@ -317,6 +317,13 @@ function drawPiersAndGoal(ctx: CanvasRenderingContext2D, camera: Camera, game: G
       ctx.strokeStyle = DESIGN_COLOURS.anchor;
       ctx.lineWidth = 1.5;
       ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+      // The selected pier (AC-M9-24): a 3 px outline over the fill.
+      const sel = game.builder.selection;
+      if (!game.test && sel?.kind === 'pier' && sel.id === slot.id) {
+        ctx.strokeStyle = DESIGN_COLOURS.selection;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+      }
     } else {
       ctx.setLineDash([6, 5]);
       ctx.strokeStyle = DESIGN_COLOURS.pierOutline;
