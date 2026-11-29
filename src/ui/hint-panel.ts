@@ -87,7 +87,7 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
     const facts = game.why()?.facts ?? [];
     const list = el('ul', { class: 'why-facts' });
     for (const f of facts) list.append(el('li', { 'data-testid': 'why-fact', 'data-kind': f.kind, 'data-id': f.id }, f.text));
-    section.append(list, button('why-compare', 'Compare with my design', () => game.openCompare()));
+    section.append(list);
     return section;
   };
 
@@ -140,7 +140,8 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
           if (game.whyAvailable) {
             const toggle = button('why-toggle', game.whyOpen ? 'Hide why this works' : 'Why this works', () => game.toggleWhy());
             toggle.setAttribute('aria-expanded', String(game.whyOpen));
-            actions.append(toggle);
+            // Compare with my design sits with the other buttons, where it's easy to find (M9 play-testing).
+            actions.append(toggle, button('why-compare', 'Compare with my design', () => game.openCompare()));
           }
         }
         it.append(actions);

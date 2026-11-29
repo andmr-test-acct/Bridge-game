@@ -49,6 +49,10 @@ test('WF-08: getting help', async ({ page }) => {
   await expect(hintItem(page, 4)).toContainText('The solution costs');
   // Why this works (M9): collapsed by default; opened, the facts' members are marked on the guide.
   await expect(byTestId(page, 'why-section')).toBeHidden();
+  // Compare with my design is easy to find: with the other buttons, even with the Why section collapsed.
+  await expect(byTestId(page, 'why-compare')).toBeVisible();
+  const sameRow = await page.evaluate(() => document.querySelector('[data-testid="why-compare"]')!.parentElement === document.querySelector('[data-testid="solution-load"]')!.parentElement);
+  expect(sameRow, "in hint 4's row of buttons").toBe(true);
   await byTestId(page, 'why-toggle').click();
   const w = (await why(page))!;
   expect(w.text).toBe((l1 as unknown as { why: string }).why);
