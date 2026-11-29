@@ -34,6 +34,8 @@
 16. **A bought pier can be selected and sold with the Select tool and Delete** (AC-M9-24). Before this, the only way to sell one was to tap it with the Build tool.
 17. **The compare view says where your materials differ from the solution's**, and what that does to the cost (AC-M9-17).
 18. **See it's Build targets always close Force Analysis**, whatever its state before the test (AC-M9-14). This was a fix found in the M9 build.
+19. **The "Pier P1 sold…" message appears whichever way you sell a pier**, Delete or the Build tool's click, so both behave the same (AC-M9-24; decided 2026-11-29).
+20. **The materials line covers only your members in the same place as a solution member**; differences in position show only in the cost sentence (AC-M9-17; decided 2026-11-29).
 
 **Goal:** when a test fails, explain *why* it failed and *how to think about* fixing it, in the language of an introductory structures textbook. Explain *why the solution works*, and let you compare your design with it side by side (§9).
 **Builds on:**
