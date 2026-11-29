@@ -133,6 +133,10 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
        - or (*added 2026-11-29, from the M10 build*) **remove a member** that isn't a road member on the path from `road.start` to `road.end`, together with any joint left with fewer than two members. This lets the search simplify a design, which the fully stressed pass only does for members under 5% utilisation. Adding members isn't a move (left for after the MVP).
 
        A move is accepted by the usual temperature rule, using `mulberry32(seed)`.
+
+       *Revised 2026-11-29 (from the M10 build)*, two additions to the search, both still seeded and fixed by the seed and the steps:
+       - **Restarts.** Every 20 steps the walk goes back to a starting point, alternately to the best checked design so far (to keep trying where the gains are) and to the start (to try the moves that a design which already gave up a member no longer allows). With restarts from the best design only, one seed settled on a design that needed M16 and never found the cheaper one.
+       - **Removal weighted by cost.** The remove-a-member move picks the member to try with a probability proportional to its cost (its length times its material's cost per metre), because removing a dear member saves the most.
     3. **Checking:** any candidate cheaper than the current best that passes the static check (no member or anchor over 90%) is run with the full margin (AC-M10-06, 07). Only designs that pass become the best.
   - **On the fixtures:**
     - `fx-easy` (a reference with obviously redundant members) gives a checked design at least 10% cheaper than its reference;
