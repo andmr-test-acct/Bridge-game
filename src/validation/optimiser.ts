@@ -50,6 +50,8 @@ const REMOVE_BELOW = 0.05;
 const MAX_FSD_PASSES = 6;
 /** The annealing walk goes back to the best checked design, or the start, this often (in steps). */
 const RESTART_EVERY = 20;
+/** The cheapest over-budget designs that pass the full margin kept as places for the walk to start from. */
+const MAX_OVER_BUDGET_STARTS = 6;
 /** The static targets a mesh is pruned to, in turn, until its pruned design passes the full margin. */
 const MESH_TARGETS = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4];
 const EPS = 1e-9;
@@ -335,7 +337,10 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
   const consider = (d: Design): boolean => {
     const cost = costOf(d);
     if (best && cost >= best.cost) return false;
-    if (cost > work.budget) return false;
+    if (cost > work.budget) {
+      if (!best) considerOverBudget(d);
+      return false;
+    }
     if (!staticOk(d)) return false;
     const key = JSON.stringify([d.joints, d.members, d.piers]);
     if (checked.has(key)) return false;
@@ -345,10 +350,31 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
     best = { design: structuredClone(d), cost };
     return true;
   };
+  /**
+   * A design that passes the full margin but costs more than the budget can't be the best, but it's a good place for the
+   * walk to start from and come down: the cheapest such design is kept as a seed (M11: a conventional layout or a pruned
+   * mesh often starts over budget).
+   */
+  const overBudgetStarts: { design: Design; cost: number }[] = [];
+  const overBudget: LevelSpec = { ...work, budget: Number.MAX_SAFE_INTEGER };
+  const considerOverBudget = (d: Design) => {
+    const cost = costOf(d);
+    if (cost <= work.budget || overBudgetStarts.some((o) => o.cost === cost)) return;
+    if (overBudgetStarts.length >= MAX_OVER_BUDGET_STARTS && cost >= overBudgetStarts[overBudgetStarts.length - 1].cost) return;
+    if (!staticOk(d)) return;
+    const key = JSON.stringify(['seed', d.joints, d.members, d.piers]);
+    if (checked.has(key)) return;
+    checked.add(key);
+    const r = checkReference(overBudget, d);
+    if (!r.passes || !r.robust) return;
+    overBudgetStarts.push({ design: structuredClone(d), cost });
+    overBudgetStarts.sort((a, b) => a.cost - b.cost);
+    overBudgetStarts.length = Math.min(overBudgetStarts.length, MAX_OVER_BUDGET_STARTS);
+  };
   const considerStart = (d: Design) => {
     // The start itself counts, even when it's over the static target (the reference only has to pass the margin).
     const cost = costOf(d);
-    if (cost > work.budget) return;
+    if (cost > work.budget) return considerOverBudget(d);
     const key = JSON.stringify([d.joints, d.members, d.piers]);
     if (checked.has(key)) return;
     checked.add(key);
@@ -381,7 +407,8 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
   if (opts.start === 'template' && bestNow()) start = bestNow()!.design;
 
   // ---- Annealing ----
-  let current = bestNow()?.design ?? (chosen ? polished : start);
+  let current = bestNow()?.design ?? overBudgetStarts[0]?.design ?? (chosen ? polished : start);
+  let restarts = 0;
   const energy = (d: Design) => {
     const e = evaluate(d);
     const c = costOf(d);
@@ -473,7 +500,9 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
       // A restart, alternately from the best checked design (to keep trying where the gains are) and from the start
       // (to try the other moves a design that already gave up a member no longer allows).
       const b = bestNow();
-      current = (i / RESTART_EVERY) % 2 === 0 || !b ? start : b.design;
+      // Until there is a best, the restarts go round the over-budget starts, so one that's a dead end doesn't stop the search.
+      if (!b && overBudgetStarts.length) current = overBudgetStarts[restarts++ % overBudgetStarts.length].design;
+      else current = (i / RESTART_EVERY) % 2 === 0 || !b ? start : b.design;
       currentEnergy = energy(current);
     }
     const candidate = propose(current);
