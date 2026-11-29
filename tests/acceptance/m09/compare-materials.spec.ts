@@ -254,6 +254,7 @@ test('AC-M9-17: the line sits above the two panes, under Force Analysis’s bar'
   const level = LEVEL();
   await openOn(page, level);
   await compareWith(page, withMaterials(level, { M14: 'steel' }));
+  await expect(byTestId(page, 'compare-material-diff')).toBeVisible();
   const line = (await byTestId(page, 'compare-material-diff').boundingBox())!;
   const bar = (await byTestId(page, 'analysis-bar').boundingBox())!;
   expect(line.y, 'under Force Analysis’s bar').toBeGreaterThanOrEqual(bar.y + bar.height - 0.5);
