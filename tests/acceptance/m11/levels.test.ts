@@ -88,7 +88,7 @@ describe('AC-M11-03: vehicles get heavier', () => {
 
   it('AC-M11-03: the total vehicle mass never goes down; no bundled level has vehicleChoice', () => {
     const ls = levels();
-    for (let i = 1; i < ls.length; i++) expect(totalMass(ls[i].vehicles), `${ls[i - 1].id} → ${ls[i].id}`).toBeGreaterThanOrEqual(totalMass(ls[i - 1].vehicles));
+    for (let i = 1; i < ls.length; i++) expect(totalMass(ls[i].vehicles ?? []), `${ls[i - 1].id} → ${ls[i].id}`).toBeGreaterThanOrEqual(totalMass(ls[i - 1].vehicles ?? []));
     for (const l of ls) expect(l.vehicleChoice ?? false, l.id).toBe(false);
   });
 });
