@@ -106,7 +106,8 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - `card-see-it` and `card-close`.
   - In hint 4 (`hint-item`, `data-index="4"`), after Load into editor:
     - `why-toggle`;
-    - `why-section`, holding `why-text`, one `why-fact` per fact (`data-kind` is `tension`, `compression`, `utilisation` or `reaction`, plus `data-id`), and `why-compare`.
+    - `why-section`, holding `why-text`, one `why-fact` per fact (`data-kind` is `tension`, `compression`, `utilisation` or `reaction`, plus `data-id`).
+    - *Revised 2026-11-29 (M9 play-testing):* `why-compare` is no longer inside `why-section`. It sits in hint 4's row of buttons, after `why-toggle`, so it's shown whenever `why-toggle` is, collapsed or not.
   - *Revised 2026-11-22 (decision 1):* `compare-view` holds:
     - two `compare-pane` elements, with `data-side="mine"` and `data-side="solution"`;
     - in each pane, a `compare-canvas`, a heading ("Your design" or "The solution"), and one `compare-row` per figure (`data-key` is `cost`, `members`, `utilisation`, `tension`, `compression` or `reaction-{anchor id}`);
@@ -296,7 +297,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Closing the Why section, or hiding the guide, removes the highlights.
   - The guide is still hidden while Force Analysis is open (AC-M8-13).
 - **AC-M9-17** `[Browser]` (§9.2). *Revised 2026-11-22 (decisions 1 and 2: a split screen; your design as it is now).* **Compare with my design.**
-  - **Opening it:** **Compare with my design** (`why-compare`) opens `compare-view` in place of the main canvas.
+  - **Opening it:** **Compare with my design** (`why-compare`) opens `compare-view` in place of the main canvas. *Revised 2026-11-29:* the button is in hint 4's button row, next to Load into editor and Why this works, so it's easy to find without opening the Why section.
     - The left pane (`data-side="mine"`) shows "Your design": the design in the editor now.
     - The right pane (`data-side="solution"`) shows "The solution": the level's reference, with its piers bought.
     - If the explanation panel is open, the split uses the width left of it.

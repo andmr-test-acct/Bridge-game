@@ -1,6 +1,6 @@
 # M8: Hints and the solution guide, Acceptance Criteria
 
-**Status:** Approved 2026-11-21 (decisions recorded). Revised after M5, M6, M7 and M12, then for your decisions 1 to 9, then for decisions 10 to 13. IDs that keep their meaning are unchanged and marked *Revised 2026-11-21*. AC-M8-10 to 23 are new. *Amended 2026-11-22 after M8 play-testing:* decisions 14 to 16, and AC-M8-24 (new); AC-M8-13, 20, 22 and 23 revised.
+**Status:** **Done**, signed off on 2026-11-29. All 24 criteria pass; the iPad checks are deferred with M12's. (Approved 2026-11-21, decisions recorded.) Revised after M5, M6, M7 and M12, then for your decisions 1 to 9, then for decisions 10 to 13. IDs that keep their meaning are unchanged and marked *Revised 2026-11-21*. AC-M8-10 to 23 are new. *Amended 2026-11-22 after M8 play-testing:* decisions 14 to 16, and AC-M8-24 (new); AC-M8-13, 20, 22 and 23 revised.
 
 **Decisions (2026-11-21):**
 1. **Seeing the solution counts as assisted, tracing included** (REQUIREMENTS §1 and §8). Tracing can't be detected, so the rule works per visit (decision 6C).
@@ -252,7 +252,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Revealing is the only way the count changes. Nothing in the game lowers it.
   - Showing or hiding the guide doesn't change the count.
   - When a run is scored, `ResultInfo.hintsUsed` and `ObjectiveContext.hintsUsed` are the level's count at that moment, and all four tiers count.
-  - `SimResult` gains no fields in M8.
+  - `SimResult` gains no fields in M8. *Test revised 2026-11-25: checks SimResult has no help fields, rather than an exact key list, since M9 adds leftRoad (M9 decision 12).*
 
 ## The guide
 - **AC-M8-05** `[Browser]` (§8). *Revised 2026-11-21 (the guide is part of hints 3 and 4).* **The guide leaves your design alone.**
@@ -478,41 +478,41 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 Use the single-file build on your laptop, then the iPad when one is available, and look out for the following.
 
 **The four hints**
-- [ ] On each starter level, read hints 1 and 2. Does hint 1 get you started on the materials without giving away the shape? Does hint 2 give the key idea without the layout? Are the facts right, such as 40 kN on Soft ground (39 kN until M10 changes the level file) and $1,500 for the pier?
-- [ ] Hint 3's first third of the span helps without being the whole answer. On First crossing and Soft ground that's the first triangles. On River crossing it's the road to x 6 and the first triangles, without the pier. Is that enough on River crossing, or should it override the third to reach the pier?
-- [ ] "Hint (2 left)", the "Next: …" title and "No more hints" make it clear where you are.
+- [x] On each starter level, read hints 1 and 2. Does hint 1 get you started on the materials without giving away the shape? Does hint 2 give the key idea without the layout? Are the facts right, such as 40 kN on Soft ground (39 kN until M10 changes the level file) and $1,500 for the pier?
+- [x] Hint 3's first third of the span helps without being the whole answer. On First crossing and Soft ground that's the first triangles. On River crossing it's the road to x 6 and the first triangles, without the pier. Is that enough on River crossing, or should it override the third to reach the pier?
+- [x] "Hint (2 left)", the "Next: …" title and "No more hints" make it clear where you are.
 
 **The confirmation and the visit rule**
-- [ ] The confirmation before hint 3 makes it clear that every pass on this visit will count as assisted, even if you build the bridge yourself.
-- [ ] The assist note in the hint panel makes it clear why a pass will be assisted, and how to get back to building on your own (leave and come back).
-- [ ] Coming back to a level, the text hints are still there and hints 3 and 4 are collapsed, so you aren't shown the solution without asking.
+- [x] The confirmation before hint 3 makes it clear that every pass on this visit will count as assisted, even if you build the bridge yourself.
+- [x] The assist note in the hint panel makes it clear why a pass will be assisted, and how to get back to building on your own (leave and come back).
+- [x] Coming back to a level, the text hints are still there and hints 3 and 4 are collapsed, so you aren't shown the solution without asking.
 
 **The guide**
-- [ ] *Revised 2026-11-22 (decision 14):* the dashed fuchsia guide is easy to see on top of a bridge you've already built, and against the sky and the terrain, without making your own members hard to read.
-- [ ] As you trace, the guide members you've matched fade, so what's still bright is what's left to build. Is 0.25 faint enough? A member in the wrong material stays bright: does that make the right material clear?
-- [ ] On River crossing, the see-through pier in the full guide makes it obvious that the solution buys the pier.
-- [ ] Snapping to the guide's joints helps when tracing, but doesn't pull your joints there when you want them somewhere else.
+- [x] *Revised 2026-11-22 (decision 14):* the dashed fuchsia guide is easy to see on top of a bridge you've already built, and against the sky and the terrain, without making your own members hard to read.
+- [x] As you trace, the guide members you've matched fade, so what's still bright is what's left to build. Is 0.25 faint enough? A member in the wrong material stays bright: does that make the right material clear?
+- [x] On River crossing, the see-through pier in the full guide makes it obvious that the solution buys the pier.
+- [x] Snapping to the guide's joints helps when tracing, but doesn't pull your joints there when you want them somewhere else.
 
 **Clear** (*added 2026-11-22*)
-- [ ] Clear asks first, the wording is clear, and one Undo brings the whole bridge back, pier included.
-- [ ] It's disabled when there's nothing to clear and during a test, and it's hard to press by accident.
+- [x] Clear asks first, the wording is clear, and one Undo brings the whole bridge back, pier included.
+- [x] It's disabled when there's nothing to clear and during a test, and it's hard to press by accident.
 
 **Load into editor**
-- [ ] Load into editor feels safe: one Undo gets your design back, and the message says so.
-- [ ] After loading, the cost display and the pier (on River crossing) match the solution.
+- [x] Load into editor feels safe: one Undo gets your design back, and the message says so.
+- [x] After loading, the cost display and the pier (on River crossing) match the solution.
 
 **Stars with and without help**
-- [ ] Semi-solid stars are easy to tell from solid and empty ones, on the result panel and on the level-select tiles, including on the iPad's screen. The small "assisted" marker is visible but not loud.
-- [ ] The Assisted line on the result panel explains why the stars are outlined, and doesn't feel like a punishment.
-- [ ] After an assisted ★★★ and then your own ★★, the tile shows two solid stars and one semi-solid, and that reads as "one more to earn yourself".
-- [ ] "Hints used: N of 4" reads as information, not as a penalty.
-- [ ] After updating from M6, your existing stars are all solid and your saved designs are all still there.
+- [x] Semi-solid stars are easy to tell from solid and empty ones, on the result panel and on the level-select tiles (the iPad's screen is part of the deferred iPad check). The small "assisted" marker is visible but not loud.
+- [x] The Assisted line on the result panel explains why the stars are outlined, and doesn't feel like a punishment.
+- [x] After an assisted ★★★ and then your own ★★, the tile shows two solid stars and one semi-solid, and that reads as "one more to earn yourself".
+- [x] "Hints used: N of 4" reads as information, not as a penalty.
+- [x] After updating from M6, your existing stars are all solid and your saved designs are all still there.
 
 **Around a test**
-- [ ] Hints and the guide disappear during a test and the replay, and come back as you left them when you're back in Build.
+- [x] Hints and the guide disappear during a test and the replay, and come back as you left them when you're back in Build.
 
 **On the iPad (with M12's checks)**
-- [ ] The Hint button, the confirmation, the guide buttons and Load into editor all work by touch in both orientations, and tracing the guide with a finger works.
+- [ ] (Deferred: no tablet yet) The Hint button, the confirmation, the guide buttons and Load into editor all work by touch in both orientations, and tracing the guide with a finger works.
 
 ## Later (not in M8)
 - The `NoHints` challenge objective, and showing objectives on the result panel (post-MVP challenges, §11).
