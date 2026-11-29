@@ -188,7 +188,7 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
   };
 
   /** The fully stressed pass (AC-M10-09): remove what carries almost nothing, downgrade the rest, until nothing changes. */
-  const fullyStressed = (from: Design): Design => {
+  const fullyStressed = (from: Design, downgrade = true): Design => {
     let d = structuredClone(from);
     // A member whose removal folded the design up still would after more members are gone, so it isn't tried again.
     const keep = new Set<string>();
@@ -212,6 +212,10 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
       d = dropOrphans(d);
 
       // Downgrade each member to the cheapest allowed material that keeps it at or under the target.
+      if (!downgrade) {
+        if (!changed) break;
+        continue;
+      }
       const e2 = evaluate(d);
       if (!e2.stable) return d;
       const lengths = new Map(d.members.map((m) => [m.id, lengthOf(d, m)]));
@@ -255,16 +259,18 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
   let best: OptimiserResult['best'] = null;
   const checked = new Set<string>();
   /** Run the full margin on a design cheaper than the best, if it passes the static check. */
-  const consider = (d: Design) => {
+  const consider = (d: Design): boolean => {
     const cost = costOf(d);
-    if (best && cost >= best.cost) return;
-    if (cost > work.budget) return;
-    if (!staticOk(d)) return;
+    if (best && cost >= best.cost) return false;
+    if (cost > work.budget) return false;
+    if (!staticOk(d)) return false;
     const key = JSON.stringify([d.joints, d.members, d.piers]);
-    if (checked.has(key)) return;
+    if (checked.has(key)) return false;
     checked.add(key);
     const r = checkReference(work, d);
-    if (r.passes && r.robust) best = { design: structuredClone(d), cost };
+    if (!r.passes || !r.robust) return false;
+    best = { design: structuredClone(d), cost };
+    return true;
   };
   const considerStart = (d: Design) => {
     // The start itself counts, even when it's over the static target (the reference only has to pass the margin).
@@ -278,21 +284,25 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
   };
 
   // Each start in turn: the adapted reference first, then the mesh unless the reference already gave a checked design.
+  // The removal-only result is tried as well as the downgraded one: soft materials can pass the static check and
+  // still sag too far under the moving vehicle, which only the full margin sees.
   let polished = start;
   let chosen = false;
   for (const [i, d] of starts.entries()) {
     if (i > 0 && best) break;
     considerStart(d);
-    const p = fullyStressed(d);
-    consider(p);
-    if (!chosen && staticOk(p)) {
-      polished = p;
-      chosen = true;
+    for (const downgrade of [false, true]) {
+      const p = fullyStressed(d, downgrade);
+      consider(p);
+      if (!chosen && staticOk(p)) {
+        polished = p;
+        chosen = true;
+      }
     }
   }
 
   // ---- Annealing ----
-  let current = chosen ? polished : start;
+  let current = best ? (best as NonNullable<OptimiserResult['best']>).design : chosen ? polished : start;
   const energy = (d: Design) => {
     const e = evaluate(d);
     const c = costOf(d);
@@ -344,8 +354,14 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
     const candidate = propose(current);
     const roll = random(); // always drawn, so a rejected proposal doesn't shift the stream
     if (!candidate) continue;
-    consider(candidate);
+    const improved = consider(candidate);
     const e = energy(candidate);
+    if (improved) {
+      // A new best: the walk carries on from it.
+      current = candidate;
+      currentEnergy = e;
+      continue;
+    }
     const temperature = Math.max(t00 * 0.01, t00 * (1 - i / steps));
     if (e <= currentEnergy || roll < Math.exp(-(e - currentEnergy) / temperature)) {
       current = candidate;
