@@ -1,6 +1,6 @@
 # M10: Level Validation Pipeline, Acceptance Criteria
 
-**Status:** **Done**, signed off on 2026-11-29. All 21 criteria pass. The last manual check (the CI run and the calibration workflow started by hand) is for after the merge. (Approved 2026-11-25, decisions recorded.) Revised on 2026-11-25 after M5 to M9 (M8 and M9 as approved), then for your decisions. AC-M10-01 to 15 keep their IDs (each marked *Revised 2026-11-25*); AC-M10-16 to 21 are new.
+**Status:** **Done**, signed off on 2026-11-29. All 21 criteria pass, and the manual checks are done (the CI run after the merge, and the calibration workflow started by hand, both green). (Approved 2026-11-25, decisions recorded.) Revised on 2026-11-25 after M5 to M9 (M8 and M9 as approved), then for your decisions. AC-M10-01 to 15 keep their IDs (each marked *Revised 2026-11-25*); AC-M10-16 to 21 are new.
 **Goal:** automatically prove that every level can be solved within its budget, with a margin, and set each level's budget and star thresholds from the cheapest design that has been checked to work (§1, §12).
 **Builds on:**
 - M4 and M5: the static solver (`solveTruss`, `envelope`, and `analyseDesign` with its worst case including soil anchors, AC-M5-28), and the simulation (`createSimulation`, `runUntilDone`, `SimResult`).
@@ -260,7 +260,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 - [x] Run `npm run validate-levels`: the report is easy to read, and a failure says what to fix.
 - [x] Run `npm run optimize-level -- first-crossing` (without `--write`): the cheaper design it reports looks like a sensible bridge, and the budget and stars it would set feel fair.
 - [x] Soft ground at 40 kN still teaches "keep it light": the wood bridge holds and the steel one pulls an anchor out.
-- [ ] After merging, the CI run (with "Validate levels") is green. `npm run calibrate-check` passes locally, and so does the calibration workflow when started by hand (`workflow_dispatch`).
+- [x] After merging, the CI run (with "Validate levels") is green. `npm run calibrate-check` passes locally, and so does the calibration workflow when started by hand (`workflow_dispatch`).
 
 ## Later (not in M10)
 - The level editor's "Verify level" button, and the procedural generator (§12).
