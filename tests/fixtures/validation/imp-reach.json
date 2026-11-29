@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 2,
+  "id": "imp-reach",
+  "name": "Unreachable far bank",
+  "description": "A 12 m gap whose build area stops at x = 9 m, 3 m short of the far bank (AC-M10-01).",
+  "gridSpacing": 1,
+  "terrain": {
+    "banks": [
+      {
+        "polygon": [
+          {
+            "x": -6,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": -6
+          },
+          {
+            "x": -6,
+            "y": -6
+          }
+        ]
+      },
+      {
+        "polygon": [
+          {
+            "x": 12,
+            "y": 0
+          },
+          {
+            "x": 18,
+            "y": 0
+          },
+          {
+            "x": 18,
+            "y": -6
+          },
+          {
+            "x": 12,
+            "y": -6
+          }
+        ]
+      }
+    ]
+  },
+  "anchors": [
+    {
+      "id": "A1",
+      "x": 0,
+      "y": 0,
+      "type": "rock",
+      "support": "pin"
+    },
+    {
+      "id": "A2",
+      "x": 12,
+      "y": 0,
+      "type": "rock",
+      "support": "roller"
+    }
+  ],
+  "buildArea": {
+    "minX": -1,
+    "minY": -4,
+    "maxX": 9,
+    "maxY": 4
+  },
+  "mirrorAxisX": 6,
+  "road": {
+    "start": {
+      "x": 0,
+      "y": 0
+    },
+    "end": {
+      "x": 12,
+      "y": 0
+    }
+  },
+  "goal": {
+    "x": 13
+  },
+  "materials": [
+    "road",
+    "wood",
+    "steel",
+    "cable"
+  ],
+  "vehicles": [
+    "car"
+  ],
+  "budget": 6000,
+  "stars": {
+    "two": 4000,
+    "three": 3000
+  }
+}
