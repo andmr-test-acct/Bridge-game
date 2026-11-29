@@ -169,7 +169,9 @@ describe('AC-M8-03: hint counts belong to progress', () => {
     for (let i = 0; i < 4; i++) reveal(game);
     game.editor.loadDesign(JSON.stringify(LEVELS[0].reference));
     runToEnd(game);
-    expect(Object.keys(game.test!.sim.result()).sort()).toEqual(['broken', 'duration', 'failure', 'maxDeflection', 'outcome', 'peakUtilisation', 'reason']);
+    // Revised 2026-11-25: no help fields, rather than an exact key list, since M9 adds leftRoad (M9 decision 12).
+    const keys = Object.keys(game.test!.sim.result());
+    for (const help of ['hintsUsed', 'hints', 'assisted', 'origin', 'visit', 'visitAssisted']) expect(keys, `SimResult has no "${help}"`).not.toContain(help);
   });
 });
 

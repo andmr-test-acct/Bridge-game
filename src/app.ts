@@ -13,6 +13,8 @@ import { mountAnalysisPanel, type AnalysisPanel } from './ui/analysis-panel';
 import { mountToolbar, type Toolbar } from './ui/toolbar';
 import { mountHintPanel, type HintPanel } from './ui/hint-panel';
 import { mountClearDialog, type ClearDialog } from './ui/clear-dialog';
+import { mountExplainPanel, type ExplainPanel } from './ui/explain-panel';
+import { mountCompareView, type CompareView } from './ui/compare-view';
 import { mountScreens, type Screens } from './ui/screens';
 import { mountReplayBar, type ReplayBar } from './ui/replay-bar';
 import { LEVELS } from './levels';
@@ -21,6 +23,8 @@ import type { Screen, Place } from './game';
 
 export interface App {
   game: Game;
+  /** The compare view, when the UI is mounted (the test hook reads it). */
+  compare: CompareView | null;
   readonly scene: Scene;
   camera: Camera;
   /** Redraw on the next frame (e.g. after moving the camera programmatically). */
@@ -102,6 +106,12 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   // Mounted after the analysis bar, so the hint panel sits below it and never pushes it down over the scene.
   const hintPanel: HintPanel | null = opts.ui ? mountHintPanel(opts.ui, game) : null;
   const clearDialog: ClearDialog | null = opts.ui ? mountClearDialog(opts.ui, game) : null;
+  const explainPanel: ExplainPanel | null = opts.ui ? mountExplainPanel(opts.ui, game) : null;
+  const compareView: CompareView | null = opts.ui ? mountCompareView(opts.ui, game, canvas, () => (dirty = true)) : null;
+  game.centreCamera = (p) => {
+    camera.setView({ center: p });
+    dirty = true;
+  };
   // Browser history: each screen is a history entry, so Back goes back a screen (AC-M6-06). The replay is an entry
   // of its own over the result panel, so Back from the replay goes back to the panel (AC-M7-07).
   let restoring = false;
@@ -149,6 +159,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       toolbar?.update();
       hintPanel?.update();
       clearDialog?.update();
+      explainPanel?.update();
+      compareView?.update();
       panel?.update();
       replayBar?.update();
       if (!replayOpen && game.replay && opts.gameLoop) history.pushState({ ...historyState(), replay: true }, '');
@@ -169,8 +181,11 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     const dpr = window.devicePixelRatio || 1;
     drawScene(ctx, camera, game.scene, dpr);
     drawDesign(ctx, camera, game);
+    compareView?.draw(dpr);
     toolbar?.update();
     hintPanel?.update();
+    explainPanel?.update();
+    compareView?.update();
     panel?.update();
     screens?.update();
     replayBar?.update();
@@ -192,6 +207,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       dirty = true;
     }
     if (syncSize()) dirty = true;
+    if (game.compareOpen) dirty = true; // the split screen's panes follow the sliders and the layout every frame
     if (dirty) {
       render();
       dirty = false;
@@ -203,6 +219,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
 
   return {
     game,
+    compare: compareView,
     get scene() {
       return game.scene;
     },
@@ -218,6 +235,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       toolbar?.dispose();
       hintPanel?.dispose();
       clearDialog?.dispose();
+      explainPanel?.dispose();
+      compareView?.dispose();
       panel?.dispose();
       screens?.dispose();
       replayBar?.dispose();

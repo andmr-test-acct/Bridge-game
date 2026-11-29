@@ -130,6 +130,8 @@ export class DrivenVehicle {
   readonly wheelX: number[];
   readonly wheelY: number[];
   state: VehicleState = 'driving';
+  /** Indices of the road members under its wheels when it left the road (M9, SimResult.leftRoad). */
+  leftOn: number[] = [];
   /** Furthest front-axle position that counted as progress, and when (for stalling). */
   progressX: number;
   progressTime = 0;
@@ -240,6 +242,7 @@ export class DrivenVehicle {
 
   /** Off the road: hang from the bank if the centre of mass is over an approach road, else fall. */
   private leaveRoad(road: Road, surfaces: (Surface | null)[]): void {
+    this.leftOn = [...new Set(surfaces.flatMap((s) => (s && s.segment >= 0 ? [s.segment] : [])))];
     const axles = this.spec.axles;
     const last = axles.length - 1;
     const com = axles.reduce((sum, a, i) => sum + a.share * this.wheelX[i], 0);

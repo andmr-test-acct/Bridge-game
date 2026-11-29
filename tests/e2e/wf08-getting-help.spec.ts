@@ -2,11 +2,13 @@
 // accept the confirmation, and trace part of the solution from the see-through guide; reveal hint 4, load the full
 // solution into the editor (one undo, then redo) and pass: the stars show semi-solid and the next level unlocks. Leave
 // the level and come back (here, by reloading), clear the bridge with Clear, then pass with a design built by hand: the
-// stars turn solid. M9 extends this with "Why this works" in hint 4.
+// stars turn solid. M9 (extended): on hint 4, Why this works shows its facts and marks them on the guide, and the
+// compare view puts your design beside the solution under the same load case.
 import { expect, test } from '@playwright/test';
 import { byTestId, design, jointAt, placeMember, toScreen, useTestBuild } from '../support/game';
 import { ASSIST_NOTE_ORIGIN, assistedLine, expectedStars, hintItem, starter } from '../support/help';
 import { designM8, drawnOverlay, hints, progressM8, resultM8 } from '../support/hook-m08';
+import { compare, overlayM9, why } from '../support/hook-m09';
 import { openApp, startLevel } from '../support/loop';
 import { clickDesign } from '../support/ui-only';
 
@@ -45,6 +47,33 @@ test('WF-08: getting help', async ({ page }) => {
   await byTestId(page, 'hint-button').click();
   expect(await hints(page)).toMatchObject({ revealed: 4, guide: 'full' });
   await expect(hintItem(page, 4)).toContainText('The solution costs');
+  // Why this works (M9): collapsed by default; opened, the facts' members are marked on the guide.
+  await expect(byTestId(page, 'why-section')).toBeHidden();
+  // Compare with my design is easy to find: with the other buttons, even with the Why section collapsed.
+  await expect(byTestId(page, 'why-compare')).toBeVisible();
+  const sameRow = await page.evaluate(() => document.querySelector('[data-testid="why-compare"]')!.parentElement === document.querySelector('[data-testid="solution-load"]')!.parentElement);
+  expect(sameRow, "in hint 4's row of buttons").toBe(true);
+  await byTestId(page, 'why-toggle').click();
+  const w = (await why(page))!;
+  expect(w.text).toBe((l1 as unknown as { why: string }).why);
+  for (const kind of ['tension', 'compression', 'utilisation', 'reaction']) expect(w.facts.some((f) => f.kind === kind), kind).toBe(true);
+  await expect.poll(async () => (await overlayM9(page))?.members.filter((m) => m.highlighted).length ?? 0).toBeGreaterThan(0);
+  expect((await overlayM9(page))!.members.filter((m) => m.highlighted).map((m) => m.id).sort()).toEqual([...w.highlighted.members].sort());
+
+  // Compare with my design: your traced member beside the solution, under the same load case.
+  await byTestId(page, 'why-compare').click();
+  await expect(byTestId(page, 'compare-view')).toBeVisible();
+  await page.selectOption('[data-testid="load-case"]', 'vehicle');
+  const c = (await compare(page))!;
+  expect(c.loadCase).toBe('vehicle');
+  expect(c.panes.map((p) => p.side)).toEqual(['mine', 'solution']);
+  expect(c.panes[0].stable, 'one traced member is not a bridge yet').toBe(false);
+  expect(c.panes[0].figures.unstable).toBe('Unstable — add bracing');
+  expect(c.panes[1].stable).toBe(true);
+  expect(c.panes[1].vehicle, 'the solution carries the vehicle').not.toBeNull();
+  await byTestId(page, 'compare-close').click();
+  await expect(byTestId(page, 'compare-view')).toBeHidden();
+
   const mine = await design(page);
   await byTestId(page, 'solution-load').click();
   expect((await designM8(page)).origin).toBe('solution');

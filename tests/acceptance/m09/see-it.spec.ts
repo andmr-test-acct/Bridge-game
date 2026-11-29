@@ -12,7 +12,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { analysisM5, explanation, focus, resultM9 } from '../../support/hook-m09';
 import { byTestId, clickAt, drawnArrows, editor, loadFixture, useTestBuild } from '../../support/game';
 import { diagnosisFixture, failureS, freeJoints, heavierEnd, playOut, type FixtureName } from '../../support/diagnosis';
-import { failFixture, openExplain, panel } from '../../support/explain';
+import { failFixture, openExplain, openFixture, panel } from '../../support/explain';
 import { hints } from '../../support/hook-m08';
 import { revealTo, starter, unlockAll } from '../../support/help';
 import { runTest, startLevel, useDesign } from '../../support/loop';
@@ -85,16 +85,15 @@ test('AC-M9-14: anchor pull-out: Force Analysis at the failure position with the
   expect(await focus(page)).toMatchObject({ kind: 'anchor', ids: ['A1'] });
 });
 
-test('AC-M9-14: cable slack collapse: the joint where the slack cable meets the failed member, the cable dashed, the cable in focus', async ({ page }) => {
-  const { fx, played, s } = await seeIt(page, 'cable-compression');
+// Revised 2026-11-25 (from the M9 build): with the cable slack the truss can't hold its shape, so Force Analysis is
+// unstable at the failure position: the unstable message, the free joints ringed, no free body diagram.
+test('AC-M9-14: cable slack collapse: Force Analysis at the failure position shows the truss unstable without the slack cable, the cable in focus', async ({ page }) => {
+  const { s } = await seeIt(page, 'cable-compression');
   const a = await analysisM5(page);
-  expect(a).toMatchObject({ open: true, loadCase: 'vehicle' });
+  expect(a).toMatchObject({ open: true, loadCase: 'vehicle', stable: false, message: 'Structure is unstable — add bracing' });
   expect(a.vehiclePosition).toBeCloseTo(s!, 6);
-  const failed = fx.design.members.find((m) => m.id === played.result.failure!.memberId)!;
-  const cable = fx.design.members.find((m) => m.id === 'M11')!;
-  const shared = [failed.a, failed.b].find((j) => j === cable.a || j === cable.b) ?? cable.a;
-  expect(a.fbd?.joint).toBe(shared);
-  expect(a.members.find((m) => m.id === 'M11')?.dashed, 'the slack cable is drawn dashed').toBe(true);
+  expect(a.freeJoints.length, 'free joints are ringed').toBeGreaterThan(0);
+  expect(a.fbd).toBeNull();
   expect(await focus(page)).toMatchObject({ kind: 'member', ids: ['M11'] });
 });
 
@@ -152,6 +151,38 @@ test('AC-M9-14: vehicle-stalled: the steepest road member in focus (slope), a po
   expect(f.kind).toBe('point');
   expect(Math.abs(f.from!.x - 0), 'at the step, where the road meets the bridge').toBeLessThanOrEqual(0.15);
 });
+
+// Decision 18 (amended 2026-11-29): every See it whose target is Build closes Force Analysis, even if it was open when
+// you pressed Test (which Back to build would otherwise restore, AC-M6-13), and from Build with Force Analysis reopened.
+for (const [name, rule, variant] of [
+  ['deck-gap', 'vehicle-left-road', 'gap'],
+  ['step-road', 'vehicle-stalled', 'step'],
+] as const) {
+  test(`AC-M9-14: See it for ${rule} (${variant}) closes Force Analysis even when it was open before the test`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await openFixture(page, build.url(), name);
+    await byTestId(page, 'analysis-toggle').click();
+    expect((await analysisM5(page)).open, 'fixture check: Force Analysis open before the test').toBe(true);
+    expect((await runTest(page)).passed, `fixture check: ${name} fails`).toBe(false);
+    await byTestId(page, 'result-back').click();
+    expect((await analysisM5(page)).open, 'fixture check: Back to build restores Force Analysis (AC-M6-13)').toBe(true);
+
+    expect((await runTest(page)).passed).toBe(false);
+    const card = await openExplain(page);
+    expect([card.rule, card.variant, card.seeIt.kind], 'fixture check: a card whose See it target is Build').toEqual([rule, variant, 'build']);
+    await byTestId(page, 'card-see-it').click();
+    await expect(byTestId(page, 'result-panel'), 'See it leaves the result panel').toBeHidden();
+    expect((await analysisM5(page)).open, 'Force Analysis is closed').toBe(false);
+    await expect(panel(page)).toBeVisible();
+    expect(await focus(page), 'its focus is set').not.toBeNull();
+
+    // From Build, with Force Analysis opened again: See it closes it again.
+    await byTestId(page, 'analysis-toggle').click();
+    expect((await analysisM5(page)).open, 'fixture check: reopened').toBe(true);
+    await byTestId(page, 'card-see-it').click();
+    expect((await analysisM5(page)).open, 'See it from Build').toBe(false);
+  });
+}
 
 test('AC-M9-14: generic with no member (a timeout): Force Analysis on Worst case, no focus', async ({ page }) => {
   await seeIt(page, 'timeout');

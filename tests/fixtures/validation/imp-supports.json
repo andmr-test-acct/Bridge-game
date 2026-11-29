@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 2,
+  "id": "imp-supports",
+  "name": "A single roller",
+  "description": "First crossing with only one anchor, a roller at A1 (AC-M10-02).",
+  "gridSpacing": 1,
+  "terrain": {
+    "banks": [
+      {
+        "polygon": [
+          {
+            "x": -6,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": -6
+          },
+          {
+            "x": -6,
+            "y": -6
+          }
+        ]
+      },
+      {
+        "polygon": [
+          {
+            "x": 8,
+            "y": 0
+          },
+          {
+            "x": 14,
+            "y": 0
+          },
+          {
+            "x": 14,
+            "y": -6
+          },
+          {
+            "x": 8,
+            "y": -6
+          }
+        ]
+      }
+    ]
+  },
+  "anchors": [
+    {
+      "id": "A1",
+      "x": 0,
+      "y": 0,
+      "type": "rock",
+      "support": "roller"
+    }
+  ],
+  "buildArea": {
+    "minX": -1,
+    "minY": -4,
+    "maxX": 9,
+    "maxY": 4
+  },
+  "mirrorAxisX": 4.0,
+  "road": {
+    "start": {
+      "x": 0,
+      "y": 0
+    },
+    "end": {
+      "x": 8,
+      "y": 0
+    }
+  },
+  "goal": {
+    "x": 9
+  },
+  "materials": [
+    "road",
+    "wood"
+  ],
+  "vehicles": [
+    "car"
+  ],
+  "budget": 2500,
+  "stars": {
+    "two": 2100,
+    "three": 1900
+  }
+}

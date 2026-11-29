@@ -6,10 +6,12 @@
 //   (decision 7), including a win that's over budget. Explain opens "explain-panel" (role="complementary", data-rule,
 //   data-variant) on the right, below the HUD: "card-context", "card-title", "card-what", "card-why", "card-fix" (one
 //   "card-fix-option" per fix), "card-see-it" and "card-close". While it's open both Explain buttons have
-//   aria-pressed="true". It stays open across the replay and the result panel, after See it, and after any return to
-//   Build that stays on the level (open question 2); it closes with Close, a new test (there's no Retry: M8 decision 16), leaving the level
-//   (Level select, the Levels button, the browser's Back out of Build or the result panel) and a reload. Esc and Back
-//   keep their M6/M7/M8 meanings and never close it. Opening and closing it changes nothing else.
+//   aria-pressed="true". It stays open across the replay and the result panel, after See it, and through every other
+//   return to Build that stays on the level: Back to build, the replay's Back to build, Esc on the result panel and a
+//   tap outside it (decision 15, amended 2026-11-29). It closes only with Close, a new test (there's no Retry: M8
+//   decision 16), leaving the level (Level select, the Levels button, the browser's Back out of Build or the result
+//   panel) and a reload. Esc and Back keep their M6/M7/M8 meanings and close it only when they leave the level.
+//   Opening and closing it changes nothing else.
 // Hook: getExplanation(), getFocus() (tests/support/hook-m09.ts); getReplay() (M7).
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, clickAt, design, editor, loadFixture, openLevel, useTestBuild } from '../../support/game';
@@ -19,6 +21,7 @@ import { starter } from '../../support/help';
 import { openApp, result, runTest, screen, startLevel, useDesign } from '../../support/loop';
 import { openReplay, pauseReplay, seek } from '../../support/replay';
 import { boxOf, expectPanelClear, failFixture, openExplain, panel, PANEL_NEIGHBOURS, storage } from '../../support/explain';
+import { diagnosisFixture } from '../../support/diagnosis';
 
 const build = useTestBuild();
 const EMPTY = { schemaVersion: 1, joints: [], members: [] };
@@ -172,13 +175,18 @@ test('AC-M9-13: it stays open while the replay plays, is scrubbed and stepped, a
   await expectStillOpen(page, card, 'opened in the replay, back on the result panel');
 });
 
-// Decision 14 (was open question 2): only See it keeps the panel open in Build; every other way back to Build closes it.
-test('AC-M9-13: Back to build, the replay’s Back to build, Esc and a tap outside close it; after See it it stays open in Build and card-context notes a changed design', async ({ page }) => {
+// Decision 15 (amended 2026-11-29, replacing decision 14): the panel stays open through every return to Build that
+// stays on the level, not only See it.
+test('AC-M9-13: Back to build, the replay’s Back to build, Esc on the result panel and a tap outside it keep the panel open in Build', async ({ page }) => {
   test.setTimeout(120_000);
   await failFixture(page, build.url(), 'long-wood-strut');
+  let first: unknown = null;
   for (const route of ['back', 'replay-build', 'esc', 'outside'] as const) {
     if (route !== 'back') await runTest(page);
-    await openExplain(page);
+    await expectClosed(page, `fixture check: the new test closed it (${route})`);
+    const card = await openExplain(page);
+    first ??= card;
+    expect(card, 'the same design, the same card').toEqual(first);
     if (route === 'back') await byTestId(page, 'result-back').click();
     if (route === 'replay-build') {
       await openReplay(page);
@@ -187,21 +195,30 @@ test('AC-M9-13: Back to build, the replay’s Back to build, Esc and a tap outsi
     if (route === 'esc') await page.keyboard.press('Escape');
     if (route === 'outside') await page.mouse.click(5, page.viewportSize()!.height - 5);
     await expect(byTestId(page, 'result-panel'), route).toBeHidden();
-    expect(await screen(page)).toBe('build');
-    await expectClosed(page, `back to Build by ${route}`);
+    await expect(byTestId(page, 'replay-bar'), route).toBeHidden();
+    expect(await screen(page), route).toBe('build');
+    await expectStillOpen(page, card, `back to Build by ${route}`);
+    await expect(byTestId(page, 'card-context')).toHaveText('About your last test');
   }
+});
 
-  // After See it, the panel stays open in Build, including while you edit.
-  await runTest(page);
-  const card = await openExplain(page);
-  await byTestId(page, 'card-see-it').click();
-  expect(await screen(page)).toBe('build');
-  await expectStillOpen(page, card, 'after See it');
-  await expect(byTestId(page, 'card-context')).toHaveText('About your last test');
-  const d = await design(page);
-  await useDesign(page, { schemaVersion: 1, joints: d.joints, members: d.members.slice(1).map(({ id, a, b, material }) => ({ id, a, b, material })) });
-  await expect(byTestId(page, 'card-context')).toHaveText("About your last test (you've changed the design since)");
-  expect((await explanation(page))!.context).toBe("About your last test (you've changed the design since)");
+test('AC-M9-13: after See it, and after Back to build, it stays open in Build while you edit; card-context then notes a changed design', async ({ page }) => {
+  test.setTimeout(90_000);
+  await failFixture(page, build.url(), 'long-wood-strut');
+  for (const route of ['see-it', 'back'] as const) {
+    if (route === 'back') await runTest(page);
+    const card = await openExplain(page);
+    await byTestId(page, route === 'see-it' ? 'card-see-it' : 'result-back').click();
+    expect(await screen(page)).toBe('build');
+    await expectStillOpen(page, card, `after ${route}`);
+    await expect(byTestId(page, 'card-context')).toHaveText('About your last test');
+    const d = await design(page);
+    await useDesign(page, { schemaVersion: 1, joints: d.joints, members: d.members.slice(1).map(({ id, a, b, material }) => ({ id, a, b, material })) });
+    await expect(byTestId(page, 'card-context'), `${route}: an edit`).toHaveText("About your last test (you've changed the design since)");
+    expect((await explanation(page))!.context).toBe("About your last test (you've changed the design since)");
+    await expect(panel(page), `${route}: still open while you edit`).toBeVisible();
+    await useDesign(page, diagnosisFixture('long-wood-strut').designJson); // back to the tested design for the next run
+  }
 });
 
 // ---- It closes ----
@@ -213,12 +230,20 @@ test('AC-M9-13: it closes with Close, and with a new test', async ({ page }) => 
   await byTestId(page, 'card-close').click();
   await expectClosed(page, 'Close');
 
-  // A new test started from Build after See it (the only way the panel is still open in Build).
+  // Decision 15: back in Build the panel is still open; a new test closes it.
   await openExplain(page);
-  await byTestId(page, 'card-see-it').click();
-  await expect(byTestId(page, 'explain-panel')).toBeVisible();
+  await byTestId(page, 'result-back').click();
+  await expect(panel(page), 'fixture check: still open in Build').toBeVisible();
   await byTestId(page, 'test-start').click();
   await expectClosed(page, 'a new test');
+  await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
+
+  // And with Close, from Build.
+  await openExplain(page);
+  await byTestId(page, 'result-back').click();
+  await expect(panel(page)).toBeVisible();
+  await byTestId(page, 'card-close').click();
+  await expectClosed(page, 'Close in Build');
 });
 
 test('AC-M9-13: it closes when you leave the level: Level select, the Levels button, the browser’s Back out of Build or the result panel, and a reload', async ({ page }) => {
@@ -237,7 +262,7 @@ test('AC-M9-13: it closes when you leave the level: Level select, the Levels but
 
   await startLevel(page, 1);
   await fail();
-  await byTestId(page, 'card-see-it').click(); // decision 14: only See it keeps the panel open in Build
+  await byTestId(page, 'result-back').click(); // decision 15: back in Build the panel is still open
   await expect(panel(page)).toBeVisible();
   await byTestId(page, 'levels-button').click();
   await expectClosed(page, 'the Levels button');
@@ -265,7 +290,7 @@ test('AC-M9-13: it closes when you leave the level: Level select, the Levels but
 
 // ---- Esc and Back keep their meanings ----
 
-test('AC-M9-13: Esc and Back keep their meanings; moving between the replay and the result panel, and Esc in Build after See it, don’t close the panel', async ({ page }) => {
+test('AC-M9-13: Esc and Back keep their meanings; moving between the replay and the result panel, Esc on the result panel and Esc in Build don’t close the panel', async ({ page }) => {
   test.setTimeout(90_000);
   await failFixture(page, build.url(), 'long-wood-strut');
   const card = await openExplain(page);
@@ -280,7 +305,12 @@ test('AC-M9-13: Esc and Back keep their meanings; moving between the replay and 
   await expect(byTestId(page, 'result-panel'), 'Back from the replay: the result panel').toBeVisible();
   await expectStillOpen(page, card, 'Back from the replay');
 
-  // (Esc on the result panel goes back to Build and closes the panel: decision 14, tested above.)
+  // Esc on the result panel goes back to Build, and the panel stays open there (decision 15; also tested above).
+  await page.keyboard.press('Escape');
+  expect(await screen(page), 'Esc on the result panel: Build').toBe('build');
+  await expect(byTestId(page, 'result-panel')).toBeHidden();
+  await expectStillOpen(page, card, 'Esc on the result panel');
+
   // In Build: Esc cancels a placement, then clears the selection, then the focus.
   await byTestId(page, 'card-see-it').click();
   expect(await focus(page), 'fixture check: See it set a focus').not.toBeNull();

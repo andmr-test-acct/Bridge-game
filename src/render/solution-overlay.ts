@@ -19,6 +19,14 @@ export const GUIDE_MATCHED_ALPHA = 0.25;
 /** A guide member or joint is matched when yours is this close (m). */
 export const GUIDE_MATCH_TOLERANCE = 0.01;
 
+/** "Why this works" marks the members its facts name with a halo in this colour (M9, AC-M9-16). */
+export const GUIDE_HIGHLIGHT = '#ffd54f';
+/** The halo is this much wider than the member's dark outline (px). */
+export const GUIDE_HIGHLIGHT_EXTRA = 6;
+/** A soil anchor named as the highest load is ringed (px). */
+export const GUIDE_HIGHLIGHT_RING_RADIUS = 11;
+export const GUIDE_HIGHLIGHT_RING_WIDTH = 3.5;
+
 const GUIDE_ROAD_WIDTH_PX = 4;
 const GUIDE_MEMBER_WIDTH_PX = 3;
 const RING_RADIUS_PX = 6;
@@ -43,6 +51,10 @@ export interface DrawnOverlayMember {
   dash: number[];
   /** One of your members, of the same material, has ends at this member's two end positions (either order). */
   matched: boolean;
+  /** Named by an open "Why this works" fact (M9). */
+  highlighted: boolean;
+  /** The solid halo under a highlighted member's outline and dash; null otherwise. */
+  halo: null | { colour: string; width: number };
 }
 
 export interface DrawnOverlay {
@@ -52,6 +64,8 @@ export interface DrawnOverlay {
   joints: { id: string; at: Vec2; matched: boolean; colour: string }[];
   /** See-through piers: the ones the members shown attach to, that the player hasn't bought. */
   piers: string[];
+  /** The soil anchors ringed as the highest load (M9). */
+  anchors: string[];
 }
 
 const near = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y) <= GUIDE_MATCH_TOLERANCE + 1e-9;
@@ -71,6 +85,7 @@ export function overlayShapes(game: Game, camera: Camera): DrawnOverlay | null {
   const design = game.editor.design;
   const built = design.members.map((m) => ({ a: mine.get(m.a)!, b: mine.get(m.b)!, material: m.material }));
   const points = [...mine.values()];
+  const named = game.whyOpen ? game.why()?.highlighted : undefined;
 
   return {
     kind,
@@ -79,6 +94,7 @@ export function overlayShapes(game: Game, camera: Camera): DrawnOverlay | null {
       const b = pos.get(m.b)!;
       const matched = built.some((q) => q.material === m.material && ((near(q.a, a) && near(q.b, b)) || (near(q.a, b) && near(q.b, a))));
       const width = MATERIALS[m.material].deck ? GUIDE_ROAD_WIDTH_PX : GUIDE_MEMBER_WIDTH_PX;
+      const highlighted = !!named?.members.includes(m.id);
       return {
         id: m.id,
         material: m.material,
@@ -86,14 +102,18 @@ export function overlayShapes(game: Game, camera: Camera): DrawnOverlay | null {
         to: s(m.b),
         colour: MATERIALS[m.material].colour,
         outline: { colour: GUIDE_OUTLINE, width: width + GUIDE_OUTLINE_EXTRA },
-        alpha: matched ? GUIDE_MATCHED_ALPHA : GUIDE_ALPHA,
+        // A highlighted member is always clearly visible, even one you've already built (it stays `matched`).
+        alpha: matched && !highlighted ? GUIDE_MATCHED_ALPHA : GUIDE_ALPHA,
         width,
         dash: [...GUIDE_DASH],
         matched,
+        highlighted,
+        halo: highlighted ? { colour: GUIDE_HIGHLIGHT, width: width + GUIDE_OUTLINE_EXTRA + GUIDE_HIGHLIGHT_EXTRA } : null,
       };
     }),
     joints: parts.joints.map((j) => ({ id: j.id, at: s(j.id), matched: points.some((p) => near(p, j)), colour: GUIDE_OUTLINE })),
     piers: parts.piers.filter((id) => !game.editor.isPierBought(id)),
+    anchors: (named?.anchors ?? []).filter((id) => game.level.anchors.some((a) => a.id === id)),
   };
 }
 
@@ -113,9 +133,21 @@ export function drawOverlayPiers(ctx: CanvasRenderingContext2D, camera: Camera, 
 }
 
 /** The guide's dashed members and joint rings: drawn after the player's bridge, so it is never hidden by it. */
-export function drawOverlayLines(ctx: CanvasRenderingContext2D, overlay: DrawnOverlay): void {
+export function drawOverlayLines(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, overlay: DrawnOverlay): void {
   ctx.save();
+  // The highlight halos first (solid, under the outline and dash), all before any of the guide's dashes.
   ctx.lineCap = 'butt';
+  ctx.setLineDash([]);
+  for (const m of overlay.members) {
+    if (!m.halo) continue;
+    ctx.globalAlpha = GUIDE_ALPHA;
+    ctx.strokeStyle = m.halo.colour;
+    ctx.lineWidth = m.halo.width;
+    ctx.beginPath();
+    ctx.moveTo(m.from.x, m.from.y);
+    ctx.lineTo(m.to.x, m.to.y);
+    ctx.stroke();
+  }
   for (const m of overlay.members) {
     ctx.globalAlpha = m.alpha;
     ctx.setLineDash(m.dash);
@@ -138,6 +170,18 @@ export function drawOverlayLines(ctx: CanvasRenderingContext2D, overlay: DrawnOv
     ctx.lineWidth = RING_WIDTH_PX;
     ctx.beginPath();
     ctx.arc(j.at.x, j.at.y, RING_RADIUS_PX, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // Soil anchors named as the highest load, after the joint rings.
+  for (const id of overlay.anchors) {
+    const a = game.level.anchors.find((q) => q.id === id);
+    if (!a) continue;
+    const at = camera.worldToScreen(a);
+    ctx.globalAlpha = GUIDE_ALPHA;
+    ctx.strokeStyle = GUIDE_HIGHLIGHT;
+    ctx.lineWidth = GUIDE_HIGHLIGHT_RING_WIDTH;
+    ctx.beginPath();
+    ctx.arc(at.x, at.y, GUIDE_HIGHLIGHT_RING_RADIUS, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.restore();

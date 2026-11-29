@@ -72,6 +72,8 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const costLine = el('div', { 'data-testid': 'result-cost', class: 'result-cost' });
   const thresholds = el('div', { 'data-testid': 'result-thresholds', class: 'result-thresholds' });
   const banner = el('div', { 'data-testid': 'failure-banner', class: 'failure-banner', role: 'alert' });
+  const explain = button('result-explain', 'Explain', () => game.explain());
+  explain.title = 'Why did it fail? A short explanation, and what to try';
   const actions = el('div', { class: 'result-actions' });
   const back = button('result-back', 'Back to build', () => game.leaveResult('back'), 'primary');
   const next = button('result-next', 'Next level →', () => game.leaveResult('next'));
@@ -79,7 +81,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const replay = button('result-replay', '⏪ Replay', () => game.openReplay());
   replay.title = 'Watch the test again: scrub, step and slow it down';
   actions.append(back, next, toLevels, replay);
-  panel.append(title, stars, assistedNote, hintsLine, costLine, thresholds, banner, actions);
+  panel.append(title, stars, assistedNote, hintsLine, costLine, thresholds, banner, explain, actions);
   backdrop.append(panel);
 
   const notice = el('div', { class: 'storage-notice', 'data-testid': 'storage-notice', role: 'status' }, STORAGE_NOTICE);
@@ -167,6 +169,8 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       banner.hidden = !r.banner;
       banner.textContent = r.banner ?? '';
       next.hidden = !r.canGoNext;
+      explain.hidden = !game.canExplain;
+      explain.setAttribute('aria-pressed', String(!!game.explanation));
     }
   };
   update();

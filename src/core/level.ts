@@ -67,6 +67,8 @@ export interface LevelSpec {
   reference?: unknown;
   /** Two text hints, and optionally the reference members hint 3 shows (M8); without `partial`, the first third of the span. */
   hints?: { text: [string, string]; partial?: string[] };
+  /** "Why this works": a short written explanation of the reference design (M9). */
+  why?: string;
 }
 
 /** A level after loadLevel: road, goal and stars are always present. */

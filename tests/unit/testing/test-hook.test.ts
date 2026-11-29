@@ -7,6 +7,7 @@ import { Camera } from '../../../src/render/camera';
 import { createTestHook } from '../../../src/testing/test-hook';
 import type { BridgeTestHook } from '../../support/hook';
 import type { HelpHook } from '../../support/hook-m08';
+import type { ExplainHook } from '../../support/hook-m09';
 import { LEVELS } from '../../../src/levels';
 import { REPO_ROOT } from '../../support/repo';
 
@@ -23,6 +24,9 @@ function setup() {
   // M8's part of the contract (tests/support/hook-m08.ts), kept in its own file as M7's is.
   const help: Pick<HelpHook, 'getHints' | 'getDrawnOverlay'> = hook;
   void help;
+  // M9's part (tests/support/hook-m09.ts).
+  const explain: Pick<ExplainHook, 'getExplanation' | 'getFocus' | 'getWhy' | 'getCompare'> = hook;
+  void explain;
   return { camera, game, hook, requestRender };
 }
 
@@ -150,5 +154,46 @@ describe('createTestHook: hints and the guide (M8)', () => {
     expect(r).toMatchObject({ passed: true, assisted: true, hintsUsed: 3 });
     expect(r.starStates).toEqual(Array.from({ length: 3 }, (_, k) => (k < r.stars ? 'assisted' : 'empty')));
     expect(hook.getProgress()[0]).toMatchObject({ ownStars: 0, assistedStars: 0, hintsUsed: 0 });
+  });
+});
+
+describe('createTestHook: explanations (M9)', () => {
+  const runToEnd = (game: Game) => {
+    game.startTest();
+    for (let i = 0; i < 8000 && !game.test!.ended; i++) game.test!.advance(0.25);
+    game.finishTest();
+  };
+
+  it('reports no explanation, focus, why or compare view until they are open', () => {
+    const { hook } = setup();
+    expect([hook.getExplanation(), hook.getFocus(), hook.getWhy(), hook.getCompare()]).toEqual([null, null, null, null]);
+  });
+
+  it('reports the open card with its rule, context and See it target, and the focus once See it has run', () => {
+    const { hook, game } = setup();
+    hook.loadLevel(LEVELS[0]);
+    hook.loadDesign(JSON.stringify({ schemaVersion: 1, joints: [], members: [] }));
+    runToEnd(game);
+    expect(game.result).toMatchObject({ passed: false });
+    game.explain();
+    const e = hook.getExplanation()!;
+    expect(e).toMatchObject({ rule: 'vehicle-left-road', variant: 'gap', context: 'About your last test' });
+    expect(e.fixes.length).toBeGreaterThanOrEqual(2);
+    expect(hook.getResult()!.leftRoad).not.toBeNull();
+    game.seeIt();
+    expect(hook.getFocus()).toMatchObject({ kind: 'gap' });
+  });
+
+  it('reports the Why section only while it is open, and the compare view from the mounted view', () => {
+    const { hook, game } = setup();
+    hook.loadLevel(LEVELS[0]);
+    for (let i = 0; i < 4; i++) {
+      game.revealHint();
+      if (game.confirm) game.answerConfirm(true);
+    }
+    expect(hook.getWhy()).toBeNull();
+    game.toggleWhy();
+    expect(hook.getWhy()).toMatchObject({ text: LEVELS[0].why });
+    expect(hook.getWhy()!.facts.length).toBeGreaterThan(3);
   });
 });

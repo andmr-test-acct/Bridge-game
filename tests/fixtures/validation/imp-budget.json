@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "id": "imp-budget",
+  "name": "Too small a budget",
+  "description": "First crossing (an 8 m gap) with a budget of $700 (AC-M10-03).",
+  "gridSpacing": 1,
+  "terrain": {
+    "banks": [
+      {
+        "polygon": [
+          {
+            "x": -6,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": -6
+          },
+          {
+            "x": -6,
+            "y": -6
+          }
+        ]
+      },
+      {
+        "polygon": [
+          {
+            "x": 8,
+            "y": 0
+          },
+          {
+            "x": 14,
+            "y": 0
+          },
+          {
+            "x": 14,
+            "y": -6
+          },
+          {
+            "x": 8,
+            "y": -6
+          }
+        ]
+      }
+    ]
+  },
+  "anchors": [
+    {
+      "id": "A1",
+      "x": 0,
+      "y": 0,
+      "type": "rock",
+      "support": "pin"
+    },
+    {
+      "id": "A2",
+      "x": 8,
+      "y": 0,
+      "type": "rock",
+      "support": "roller"
+    },
+    {
+      "id": "A3",
+      "x": 0,
+      "y": -2,
+      "type": "rock",
+      "support": "pin"
+    },
+    {
+      "id": "A4",
+      "x": 8,
+      "y": -2,
+      "type": "rock",
+      "support": "pin"
+    }
+  ],
+  "buildArea": {
+    "minX": -1,
+    "minY": -4,
+    "maxX": 9,
+    "maxY": 4
+  },
+  "mirrorAxisX": 4.0,
+  "road": {
+    "start": {
+      "x": 0,
+      "y": 0
+    },
+    "end": {
+      "x": 8,
+      "y": 0
+    }
+  },
+  "goal": {
+    "x": 9
+  },
+  "materials": [
+    "road",
+    "wood"
+  ],
+  "vehicles": [
+    "car"
+  ],
+  "budget": 700,
+  "stars": {
+    "two": 600,
+    "three": 500
+  }
+}

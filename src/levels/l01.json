@@ -116,6 +116,7 @@
       "Triangles keep their shape under load; squares fold flat. Make every part of your bridge out of triangles."
     ]
   },
+  "why": "The road hangs from a row of wood triangles. The car's weight goes from the road joints up the diagonals, along the top chord, and down the end diagonals into the banks. The top chord is squeezed and the road, as the bottom chord, is stretched. That's why the right bank has a roller: the road carries the pull, not the ground.",
   "reference": {
     "schemaVersion": 1,
     "joints": [

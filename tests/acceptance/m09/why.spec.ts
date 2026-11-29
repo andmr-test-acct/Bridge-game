@@ -3,8 +3,9 @@
 //
 // Contract (data-testid, docs/acceptance/M09-explanations.md, Conventions): in hint 4's item (M8 "hint-item",
 // data-index="4"), after Load into editor and only while the full guide is on: "why-toggle" (collapsed by default,
-// decision 6) and "why-section", holding "why-text" (the level's `why`), one "why-fact" per fact (data-kind tension |
-// compression | utilisation | reaction, data-id) and "why-compare". While it's open the facts' members are drawn
+// decision 6) and "why-section", holding "why-text" (the level's `why`) and one "why-fact" per fact (data-kind tension |
+// compression | utilisation | reaction, data-id); "why-compare" sits in hint 4's row of buttons after "why-toggle"
+// (revised 2026-11-29), shown whenever "why-toggle" is. While the Why section is open the facts' members are drawn
 // highlighted on the full guide (getDrawnOverlay().members[i].highlighted, with `halo` { colour '#ffd54f', width
 // outline.width + 6 } and the drawn `alpha`, 0.9 even when matched; a soil anchor named as the highest load is in
 // `anchors`), revised 2026-11-24 for M8 decisions 14 and 17. "compare-view" replaces the main canvas: two
@@ -391,7 +392,7 @@ test('AC-M9-17: with the explanation panel open, the split uses the width left o
   await useDesign(page, { schemaVersion: 1, joints: [], members: [] });
   expect((await runTest(page)).passed).toBe(false);
   await openExplain(page);
-  await byTestId(page, 'card-see-it').click(); // decision 14: See it keeps the panel open in Build
+  await byTestId(page, 'result-back').click(); // decision 15: back in Build the panel stays open
   await expect(panel(page)).toBeVisible();
   await revealTo(page, 4);
   await openCompare(page);

@@ -43,7 +43,7 @@ interface Snapped {
 }
 
 export interface Selection {
-  kind: 'member' | 'joint';
+  kind: 'member' | 'joint' | 'pier';
   id: string;
 }
 
@@ -168,16 +168,37 @@ export class Builder {
   /** True when the selection is a member or a joint other than an anchor. */
   get canDeleteSelection(): boolean {
     const s = this.selection;
-    return !!s && (s.kind === 'member' || !this.editor.isAnchor(s.id));
+    return !!s && (s.kind !== 'joint' || !this.editor.isAnchor(s.id));
   }
 
   deleteSelection(): void {
     const s = this.selection;
     if (!s) return;
+    if (s.kind === 'pier') {
+      this.sellPier(s.id);
+      this.selection = null;
+      this.emit();
+      return;
+    }
     const r = s.kind === 'member' ? this.editor.deleteMember(s.id) : this.editor.deleteJoint(s.id);
     if (r.ok) this.selection = null;
     this.report(r);
     this.emit();
+  }
+
+  /** Sell a bought pier, one undo step, and say what went with it (AC-M9-24, decision 19). */
+  private sellPier(id: string): void {
+    const attached = this.editor.design.members.filter((m) => m.a === id || m.b === id).length;
+    const r = this.editor.sellPier(id);
+    if (!r.ok) {
+      this.report(r);
+      return;
+    }
+    this.flash(
+      attached === 0
+        ? `Pier ${id} sold. Undo brings it back.`
+        : `Pier ${id} sold, with ${attached} member${attached === 1 ? '' : 's'} attached to it. Undo brings them back.`,
+    );
   }
 
   /** Esc: cancel a drag, then a placement, then the selection. */
@@ -274,7 +295,7 @@ export class Builder {
     const slot = !this.placing && p.target?.kind !== 'joint' ? this.pierSlotAt(world) : null;
     if (slot) {
       if (this.editor.isPierBought(slot)) {
-        this.report(this.editor.sellPier(slot));
+        this.sellPier(slot);
         return;
       }
       const r = this.editor.buyPier(slot);
@@ -328,7 +349,13 @@ export class Builder {
       return;
     }
     const member = this.editor.memberNear(world, radii.member * pxToWorld);
-    this.selection = member ? { kind: 'member', id: member } : null;
+    if (member) {
+      this.selection = { kind: 'member', id: member };
+      return;
+    }
+    // Inside a bought pier's block, away from any joint or member: select the pier (AC-M9-24). An unbought slot isn't selectable.
+    const pier = this.pierSlotAt(world);
+    this.selection = pier && this.editor.isPierBought(pier) ? { kind: 'pier', id: pier } : null;
   }
 
   /**
@@ -404,7 +431,11 @@ export class Builder {
     const s = this.selection;
     if (s) {
       const exists =
-        s.kind === 'member' ? d.members.some((m) => m.id === s.id) : this.editor.isAnchor(s.id) || d.joints.some((j) => j.id === s.id);
+        s.kind === 'member'
+          ? d.members.some((m) => m.id === s.id)
+          : s.kind === 'pier'
+            ? this.editor.isPierBought(s.id)
+            : this.editor.isAnchor(s.id) || d.joints.some((j) => j.id === s.id);
       if (!exists) this.selection = null;
     }
     if (this.placing && this.hover) this.updatePreview(this.hover);

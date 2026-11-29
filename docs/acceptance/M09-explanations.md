@@ -1,6 +1,6 @@
 # M9: Physics Explanations, Acceptance Criteria
 
-**Status:** Approved 2026-11-22 (decisions recorded). Revised on 2026-11-22 after M5 (including AC-M5-28 and 29), M6, M7, M8 (approved, not yet built) and M12, and then for your decisions. AC-M9-01 to 17 keep their IDs (each marked *Revised 2026-11-22*); AC-M9-18 to 23 are new.
+**Status:** **Done**, signed off on 2026-11-29. All 24 criteria pass; the touch checks are iPad landscape only and are deferred with M12's. (Approved 2026-11-22, decisions recorded.) Revised on 2026-11-22 after M5 (including AC-M5-28 and 29), M6, M7, M8 (approved, not yet built) and M12, and then for your decisions. AC-M9-01 to 17 keep their IDs (each marked *Revised 2026-11-22*); AC-M9-18 to 23 are new. *Amended 2026-11-29 (from M9 play-testing)*: decision 15, AC-M9-13, 14 and 17 revised, and AC-M9-24 new.
 
 **Decisions (2026-11-22):**
 1. **The compare view is a split screen:** your design and the solution side by side, each drawn in Force Analysis colours under the same load case, with the key figures. It's allowed to be cramped on an iPad, where you pan; it isn't optimised for small screens.
@@ -19,14 +19,23 @@
    - It stays open while you play, scrub and step through the replay.
    - It has a close button.
    - See it keeps it open beside Force Analysis.
-   - *Revised 2026-11-22 (decision 14):* any other way back to Build (Back to build, Esc, a tap outside the result panel) closes it. *Retry removed 2026-11-22 (M8 play-testing).*
+   - ~~*Revised 2026-11-22 (decision 14):* any other way back to Build (Back to build, Esc, a tap outside the result panel) closes it.~~ *Retry removed 2026-11-22 (M8 play-testing).* *Revised 2026-11-29 (decision 15):* it stays open through every return to Build that stays on the level.
    - Esc and the browser's Back button keep their M6, M7 and M8 meanings (AC-M9-13).
 9. **Cards say "front wheels N% across"** (AC-M5-29). The M6 banner keeps "at N% of the span".
 10. **Touch: iPad landscape only** (1024 × 768, DPR 2). The 44 × 44 px rule and "nothing cut off" apply in landscape. Portrait isn't a target for M9 and may need panning. Laptop and desktop stay fully supported.
 11. **The compare view's two panes pan and zoom together** (linked cameras), so the same spot stays side by side.
 12. **The M9 build may add `SimResult.leftRoad`**, an additive field recording where a vehicle left the road, so See it can point at it.
 13. **Card wording** for a step and a tilt revised so it matches what the vehicle actually does (AC-M9-11, AC-M9-18).
-14. **When the panel stays open:** on the result panel and through the replay, and beside Force Analysis or Build after See it. Any other way back to Build closes it, as does a new test. So it's there while you study the failure, and gone when you go back to building.
+14. ~~**When the panel stays open:** on the result panel and through the replay, and beside Force Analysis or Build after See it. Any other way back to Build closes it, as does a new test.~~ *Replaced 2026-11-29 by decision 15.*
+
+**Amendments (2026-11-29, from M9 play-testing):**
+
+15. **The panel stays open through every return to Build that stays on the level** (this goes back to option (a), replacing decision 14). That covers Back to build, the replay's Back to build, Esc on the result panel and a tap outside it, as well as See it. In play-testing, the panel closing on Back to build was surprising, since you usually go back to fix the bridge it describes. It closes only with Close, a new test, or leaving the level.
+16. **A bought pier can be selected and sold with the Select tool and Delete** (AC-M9-24). Before this, the only way to sell one was to tap it with the Build tool.
+17. **The compare view says where your materials differ from the solution's**, and what that does to the cost (AC-M9-17).
+18. **See it's Build targets always close Force Analysis**, whatever its state before the test (AC-M9-14). This was a fix found in the M9 build.
+19. **The "Pier P1 sold…" message appears whichever way you sell a pier**, Delete or the Build tool's click, so both behave the same (AC-M9-24; decided 2026-11-29).
+20. **The materials line covers only your members in the same place as a solution member**; differences in position show only in the cost sentence (AC-M9-17; decided 2026-11-29).
 
 **Goal:** when a test fails, explain *why* it failed and *how to think about* fixing it, in the language of an introductory structures textbook. Explain *why the solution works*, and let you compare your design with it side by side (§9).
 **Builds on:**
@@ -106,7 +115,8 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - `card-see-it` and `card-close`.
   - In hint 4 (`hint-item`, `data-index="4"`), after Load into editor:
     - `why-toggle`;
-    - `why-section`, holding `why-text`, one `why-fact` per fact (`data-kind` is `tension`, `compression`, `utilisation` or `reaction`, plus `data-id`), and `why-compare`.
+    - `why-section`, holding `why-text`, one `why-fact` per fact (`data-kind` is `tension`, `compression`, `utilisation` or `reaction`, plus `data-id`).
+    - *Revised 2026-11-29 (M9 play-testing):* `why-compare` is no longer inside `why-section`. It sits in hint 4's row of buttons, after `why-toggle`, so it's shown whenever `why-toggle` is, collapsed or not.
   - *Revised 2026-11-22 (decision 1):* `compare-view` holds:
     - two `compare-pane` elements, with `data-side="mine"` and `data-side="solution"`;
     - in each pane, a `compare-canvas`, a heading ("Your design" or "The solution"), and one `compare-row` per figure (`data-key` is `cost`, `members`, `utilisation`, `tension`, `compression` or `reaction-{anchor id}`);
@@ -139,7 +149,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 |---|---|---|---|
 | **AC-M9-01** | `buckling` | `failure.mode` is `'buckling'` | `long-wood-strut`: a wood Warren truss 0.75 m deep on First crossing, under the truck. Its 2 m wood top-chord member M14 buckles first. *(Fixture aligned with tests 2026-11-22.)* |
 | **AC-M9-02** | `bottom-chord-tension` | `failure.mode` is `'tension'`, the failed member is level (its rise is at most 1% of its length), no other member of the design is below it at its midpoint's x, and its midpoint lies in the middle third of the gap | `shallow-truss`: River crossing without its pier, under the truck: a steel Warren truss 1.5 m deep with a road deck. Its first failure is road member M4 (x 6 to 8, mid-span), in tension. First crossing has no steel, and a 0.5 m wood truss there buckles its top chord first instead. *(Fixture aligned with tests 2026-11-22.)* |
-| **AC-M9-03** | `mechanism` | the design, with every cable treated as able to push, is unstable under self-weight (static solver). Free joints come from that analysis | `square-unbraced`: road, verticals and a top chord with no diagonals, on First crossing. In the test the car falls with nothing broken. *(Fixture aligned with tests 2026-11-22.)* |
+| **AC-M9-03** | `mechanism` | the design, with every cable treated as able to push, is unstable under self-weight (static solver), **and the road is continuous from bank to bank** (no gap, reaching both `road.start` and `road.end`; *revised 2026-11-25 from the M9 build: otherwise a missing road piece reads as a mechanism and `deck-gap`/`deck-short` would get the wrong card*). Free joints come from that analysis | `square-unbraced`: road, verticals and a top chord with no diagonals, on First crossing. In the test the car falls with nothing broken. *(Fixture aligned with tests 2026-11-22.)* |
 | **AC-M9-04** | `anchor-pullout` | `failure.mode` is `'anchor_pullout'` | `soil-heavy`: Soft ground's reference with every wood member changed to steel, under the truck. This is the AC-M5-28 check: A1 pulls out |
 | **AC-M9-05** | `cable-slack-collapse` | the design has a cable, the mechanism rule didn't match, and in the static state at the failure position (self-weight if that's null) a cable is slack. In addition, either that state is unstable with the slack cables left out, or the failed member shares a joint with a slack cable | `cable-compression`: the sandbox with the car. It's a steel Warren truss whose diagonal M11 (J2 to T3), which must push, is a cable. At the failure position M11 is slack and the truss is unstable without it. The first failure is road member M3, which shares joint J2 with it. *(Fixture aligned with tests 2026-11-22.)* |
 | **AC-M9-06** | `deck-overload` (decision 3) | the failed member is road, its mode is `'tension'` or `'compression'`, and `bottom-chord-tension` didn't match | `long-deck-span`: River crossing without its pier, under the truck: a steel truss 2 m deep in the middle but only 0.3 m deep at its ends. Its first failure is road member M1 (x 0 to 2), in tension, outside the middle third. *(Fixture aligned with tests 2026-11-22.)* |
@@ -218,24 +228,25 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **Where Explain is:**
     - after every loss, the result panel shows **Explain** (`result-explain`) next to the failure banner. This includes the sandbox and custom levels;
     - the replay bar shows **Explain** (`replay-explain`) inside `replay-explain-slot`, which keeps its width of at least 44 px (AC-M7-11);
-    - after a pass, both are hidden, including a pass that's over budget or one in which something broke (decision 7).
+    - after a pass, both are hidden, including a pass that's over budget or one in which something broke (decision 7). *Clarified 2026-11-25 (from the M9 build):* Explain is shown only when the run's outcome is a loss. A run that crossed but was over budget broke nothing physical, so it has no Explain either.
   - **The panel:** Explain opens `explain-panel` on the right of the screen.
     - It sits below the HUD and doesn't overlap the HUD, the result panel, the replay bar, the toolbar, the Force Analysis bar or the free body diagram panel. To make room, the result panel and the replay bar take the width left of it.
     - `card-context` reads "About your last test". Once the design has changed since that test, it reads "About your last test (you've changed the design since)".
     - While the panel is open, both Explain buttons show as pressed (`aria-pressed="true"`). Pressing one again does nothing more.
-  - **It stays open** (*revised 2026-11-22, decision 14*):
+  - **It stays open** (*revised 2026-11-22, decision 14; revised again 2026-11-29, decision 15*):
     - while the replay plays, is scrubbed or stepped, and while you switch between the result panel and the replay, in either direction;
-    - after See it (AC-M9-14), in Force Analysis or Build, including while you edit there. `card-context` then notes a changed design.
+    - after See it (AC-M9-14), in Force Analysis or Build;
+    - through every other return to Build that stays on the level: **Back to build**, the replay's **Back to build**, Esc on the result panel, and a tap outside the result panel (*restored 2026-11-29, decision 15*);
+    - in Build, including while you edit. `card-context` then notes a changed design.
   - **It closes** with:
     - **Close** (`card-close`);
-    - any other return to Build: **Back to build**, the replay's **Back to build**, Esc on the result panel, or a tap outside the result panel;
     - starting a new test with the Test button; *Retry removed 2026-11-22 (M8 play-testing).*
     - leaving the level, which ends the M8 visit: **Level select**, **Next**, the **Levels** button, or the browser's Back button out of Build or the result panel;
     - reloading the page.
   - **Esc and Back keep their meanings.** The panel isn't a screen, and isn't a step in the browser's history.
     - Esc on the replay goes back to the result panel, and on the result panel goes back to Build (AC-M6-06, AC-M7-07). In Build it cancels a placement, clears the selection and clears the focus.
     - Back from the replay goes to the result panel, and keeps the visit (AC-M8-23).
-    - Esc and Back close the panel only when they take you back to Build or out of the level, as above. Moving between the replay and the result panel never closes it.
+    - Esc and Back close the panel only when they take you out of the level, as above (*revised 2026-11-29, decision 15*: going back to Build no longer closes it). Moving between the replay and the result panel never closes it.
   - **What it changes:** opening and closing the panel changes nothing else. The result, the replay's frame and whether it's playing, the design and `localStorage` all stay as they were.
 - **AC-M9-14** `[Browser]` (§4, §9.1). *Revised 2026-11-22 (decision 4: gaps and tilts; decision 8: the panel stays open).* **See it.**
   - **See it** (`card-see-it`) leaves the result panel or the replay as **Back to build** does (AC-M6-13, AC-M7-07), then sets up the target. The panel stays open beside Force Analysis or Build.
@@ -246,12 +257,14 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   |---|---|
   | Member failures (`buckling`, `bottom-chord-tension`, `deck-overload`, and `generic` with a member) | Force Analysis on **Vehicle at position** at the failure position (or **Self-weight** when it's null). The Select tool is on, with the free body diagram of the failed member's more heavily loaded end: the end with the larger sum of member-force sizes in that state, or `member.a` on a tie. Focus: the failed member |
   | `anchor-pullout` | Force Analysis at the failure position, with the anchor's free body diagram. Its reaction arrow is in the danger colour when it's over capacity there (AC-M5-28). Focus: the anchor |
-  | `cable-slack-collapse` | Force Analysis at the failure position (or Self-weight). Free body diagram of the joint where the slack cable meets the failed member, or the slack cable's `a` end. The slack cable is drawn dashed (M4). Focus: the slack cable |
+  | `cable-slack-collapse` | Force Analysis on Vehicle at position, at the failure position (or Self-weight). *Revised 2026-11-25 (from the M9 build):* with the cable slack the rest of the truss can't hold its shape, so the analysis is unstable: it shows the message "Structure is unstable — add bracing" with the free joints ringed, and no member forces or free body diagram. Focus: the slack cable. (If the state is stable, as for a design where the cable only shares a joint with the failed member, the free body diagram of that shared joint is shown, with the cable dashed.) |
   | `mechanism` | Force Analysis on Self-weight, with the "Structure is unstable — add bracing" message and the free joints ringed (M4). Focus: the free joints. No free body diagram |
   | `vehicle-left-road`, `gap` and `road-end` | Build, with Force Analysis closed. Focus: a gap line from one side of the gap, or the road's end, to the other. The camera centres on it |
   | `vehicle-left-road`, `tilt` | Build. Focus: the tilted section, which is the road members in `leftRoad.members`. The camera centres on them |
   | `vehicle-stalled` | Build. Focus: the steepest road member (`slope`), a point at the step (`step`), or nothing (`stuck`) |
   | `generic` with no member (a timeout) | Force Analysis on **Worst case**. No focus |
+
+  - *Amended 2026-11-29 (from M9 play-testing)*, decision 18: every row whose target is Build closes Force Analysis, whatever its state before the test. That's `vehicle-left-road` (`gap`, `road-end` and `tilt`) and `vehicle-stalled` (`slope`, `step` and `stuck`). This applies even if Force Analysis was open when you pressed Test, which Back to build would otherwise restore (AC-M6-13). After See it, `getAnalysis().open` is false.
 
   - **Checks:**
     - after See it, `getAnalysis()` has the load case and the selected joint in the table;
@@ -271,7 +284,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   | Level | "Why this works" |
   |---|---|
   | First crossing | "The road hangs from a row of wood triangles. The car's weight goes from the road joints up the diagonals, along the top chord, and down the end diagonals into the banks. The top chord is squeezed and the road, as the bottom chord, is stretched. That's why the right bank has a roller: the road carries the pull, not the ground." |
-  | Soft ground | "It's the First crossing truss, built in wood rather than steel. Wood is light, so most of each anchor's 39 kN grip is left for the truck. The load path is the same: road, diagonals, top chord, then the end diagonals into the anchors." |
+  | Soft ground | "It's the First crossing truss, built in wood rather than steel. Wood is light, so most of each anchor's 40 kN grip is left for the truck. The load path is the same: road, diagonals, top chord, then the end diagonals into the anchors." *Revised 2026-11-25: 40 kN, with M10's change to the level file (AC-M10-17).* |
   | River crossing | "Buying the pier gives the bridge a third support, so it becomes two 8 m bridges, each the First crossing truss. For a single vehicle, halving the span roughly halves the force in the chords, so wood is enough even for the truck." |
 
 - **AC-M9-15** `[Browser]` (§9.2). *Revised 2026-11-22: it lives in hint 4, collapsed by default (decision 6).* **"Why this works".**
@@ -296,7 +309,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Closing the Why section, or hiding the guide, removes the highlights.
   - The guide is still hidden while Force Analysis is open (AC-M8-13).
 - **AC-M9-17** `[Browser]` (§9.2). *Revised 2026-11-22 (decisions 1 and 2: a split screen; your design as it is now).* **Compare with my design.**
-  - **Opening it:** **Compare with my design** (`why-compare`) opens `compare-view` in place of the main canvas.
+  - **Opening it:** **Compare with my design** (`why-compare`) opens `compare-view` in place of the main canvas. *Revised 2026-11-29:* the button is in hint 4's button row, next to Load into editor and Why this works, so it's easy to find without opening the Why section.
     - The left pane (`data-side="mine"`) shows "Your design": the design in the editor now.
     - The right pane (`data-side="solution"`) shows "The solution": the level's reference, with its piers bought.
     - If the explanation panel is open, the split uses the width left of it.
@@ -316,9 +329,26 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - each anchor's reaction.
 
     An unstable design shows "Unstable — add bracing" in place of its figures. The figures match the static solver for that design and position, as in AC-M9-15.
+  - **Where your materials differ** (*Amended 2026-11-29 (from M9 play-testing)*, decision 17):
+    - **Which members count:** a member of your design differs when it sits in the same place as a member of the solution but is made of a different material. "The same place" is defined as in M8's matching (AC-M8-13): both end positions within 0.01 m, in either order. Bought piers count as anchors, at the pier's top.
+    - **The line** (`compare-material-diff`) sits above the two panes, under Force Analysis's bar. It's one or two sentences.
+    - **The first sentence:**
+      - with differences, one clause per pair of materials, in descending order of count (ties in the order road, wood, steel, cable of your material), joined by "; ". The first clause is "{n} member uses {yours} where the solution uses {theirs}" (n = 1) or "{n} members use {yours} where the solution uses {theirs}". Later clauses are "{n} uses {yours} where it uses {theirs}" or "{n} use …". It ends with a full stop. Material names are lower case, as in `MATERIALS[id].name`. For example: "3 members use steel where the solution uses wood; 1 uses wood where it uses steel."
+      - with no differences, but at least one member in the same place: "Your members that match the solution's use the same materials."
+      - with no member in the same place at all: "None of your members is in the same place as one of the solution's."
+    - **The second sentence** gives the cost difference, your design's cost minus the solution's, with piers included and in whole dollars: "Your design costs $640 more.", "Your design costs $640 less.", or "Your design costs the same as the solution."
+    - The line is always shown while the compare view is open. Even when the materials all match, the cost difference is worth seeing, and a hidden line would leave you wondering whether it had been checked.
+    - **Highlights:** each differing member is highlighted in both panes: your member in "Your design" and its counterpart in "The solution". The highlight is a solid #ffd54f line, 10 px wider than the member, drawn under it, as Force Analysis's highlight (M4). It's drawn whatever the load case, and on an unstable design too.
+    - **What `getCompare()` reports:**
+      - `materialDiffs: { yours: string; solution: string; yourMaterial: string; solutionMaterial: string }[]`, in your design's member order;
+      - `costDifference: number` (yours minus the solution's, in $);
+      - `materialLine: string`, the line's text;
+      - each pane gains `highlighted: string[]`: the IDs of its highlighted members.
+    - These depend only on the two designs, not on the load case or the slider, and they're worked out when the compare view opens.
   - **Cameras:** both panes start fitted to the build area, at the same zoom. Panning or zooming either pane moves both the same way, so the same place stays side by side. Mouse, trackpad, keys and two-finger gestures all work, as in M2 and M12.
   - **No editing:** nothing in the compare view edits your design. The toolbar's editing controls are disabled while it's open.
   - **Close** (`compare-close`) returns to the main canvas, with Force Analysis and the camera as they were before. The compare view also closes when you start a test, leave the level, or hide the full guide.
+  - *Clarified 2026-11-25 (from the M9 build):* while it's open, the editing controls are disabled but **Test** stays enabled, and starting a test closes it. Closing it folds "Why this works" back up. The vehicle-position slider is shown in the compare view in every load case.
 
 ## Around the game, saved data and touch
 - **AC-M9-21** `[Browser]` (M12). *New; revised 2026-11-22 (decision 10: iPad landscape only).* **Explanations by touch, in iPad landscape.**
@@ -342,6 +372,30 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Levels without `why` (v1, or v2 from before M9) still load, and simply have no "Why this works".
   - None of this ends a visit, and none of it changes whether a pass is assisted, or the stars (M8). Opening the Why section or the compare view isn't a separate assisted step, because both need the full guide to be on.
 
+## Selling a pier with the Select tool (added 2026-11-29, from M9 play-testing)
+- **AC-M9-24** `[Browser]` (§3, §7.1). *New (decision 16).* **Select a bought pier, then Delete sells it.**
+  - **Why this is an M9 criterion, not an amendment to AC-M6-04:** M6 is done, so a new test of AC-M6-04 would block CI until the build caught up. M9 is in progress, so its new tests are reported without blocking (TESTING.md §3). AC-M6-04 points here.
+  - **Selecting it:** with the Select tool, a click or tap inside a **bought** pier's block selects the pier. The block is the slot's rectangle, x ± 0.5 m from `bottomY` up to `y`, as drawn.
+    - The click or tap must be away from any joint and member. As before, a joint within the AC-M12-03 joint radius wins first, then a member within the member radius. So the pier's top, which is an anchor, is still selected as a joint, and that can't be deleted.
+    - `getEditor().selection` is `{ kind: 'pier', id }` (for example `{ kind: 'pier', id: 'P1' }`). The test hook's selection type gains `'pier'`.
+    - **Highlight:** the pier block is outlined in the selection colour #ffb300, 3 px wide, drawn over the filled pier.
+    - **An unbought slot can't be selected.** With the Select tool, a click or tap on its dashed outline selects nothing and buys nothing, the same as a tap on empty space.
+    - On touch, tapping anywhere on the block selects it. The block is at least 1 m wide on screen, so the 44 px rule doesn't apply to it.
+    - Esc, a tap on empty space, or selecting something else clears the selection, as for members and joints.
+  - **Selling it:** with the pier selected, **Delete** (the Delete or Backspace key, or the toolbar's `delete` button, which is enabled) sells it with `Editor.sellPier`. That removes the pier and every member attached to it, plus any joints left with no member, as **one** undo step.
+    - The cost display drops by the pier's cost and the members' cost, and the selection is cleared.
+    - **Undo once** brings back the pier, those members and those joints, deep-equal to before. **Redo** sells it again.
+  - **The message** after selling, both with Delete and with the Build tool's tap:
+    - "Pier P1 sold. Undo brings it back." when no members were attached;
+    - "Pier P1 sold, with 1 member attached to it. Undo brings them back." for one member;
+    - "Pier P1 sold, with 4 members attached to it. Undo brings them back." for several.
+  - **The Build tool's tap to buy and sell is unchanged** (AC-M6-04), apart from the message above.
+  - **When it can't be selected:** selecting and selling are disabled in Test mode, on the result panel and in the replay, like the other Build tools.
+  - **It fits M8:**
+    - selling is an edit, so the design is saved as the last design (AC-M6-15);
+    - if no members are left, the origin becomes your own (AC-M8-07);
+    - the visit doesn't end (AC-M8-23).
+
 ## Implementation tests expected
 - **Unit:**
   - each rule's `matches` and variants, using small hand-built contexts, including the boundary cases (level within 1%, the middle third's edges, steps of exactly 0.05 m, cables that are slack but where the design stays stable);
@@ -357,7 +411,9 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - the side panel staying open across the result panel, the replay and Build, and closing when the visit ends;
   - Esc and Back with the panel open;
   - the reference → the static solver → `whyFacts` → the highlights on the guide;
-  - the split screen following the load case, the slider and the linked cameras.
+  - the split screen following the load case, the slider and the linked cameras;
+  - the materials line: the clause grouping, the singular and plural forms, the zero cases, the cost sentence and the highlights (AC-M9-17, amended 2026-11-29);
+  - selecting and selling a pier with the Select tool, then undo and redo (AC-M9-24).
 - **E2E:**
   - **WF-07** (learn from failure), extended:
     1. A wood bridge fails under the truck.
@@ -390,6 +446,7 @@ Use the single-file build on your laptop, then the iPad in landscape when one is
 **The side panel**
 - [ ] Reading the card while scrubbing and stepping the replay works well: you can watch the member at its highest stress with the explanation beside it.
 - [ ] Esc and Back still do what you expect, and never close the panel by surprise. Close is easy to find.
+- [ ] *Added 2026-11-29 (decision 15):* after Back to build (or Esc, or a tap outside the result panel), the panel is still there while you fix the bridge, and Close or a new test puts it away.
 - [ ] The panel doesn't hide the part of the bridge that matters. The result panel and replay bar still fit beside it.
 
 **See it**
@@ -399,10 +456,15 @@ Use the single-file build on your laptop, then the iPad in landscape when one is
 **"Why this works" and the compare view**
 - [ ] The "Why this works" text for each starter level reads well and is correct. The facts make sense next to the highlighted members on the guide.
 - [ ] *Revised 2026-11-24 (M8 decisions 14 and 17):* the yellow halo makes the named members stand out on the dashed, material-coloured guide, including ones you've already built, and the guide still doesn't hide a See it highlight.
+- [ ] *Added 2026-11-29 (decision 17):* the materials line reads naturally (try one difference, several, and none), the cost difference is right, and the highlighted members are easy to spot in both panes.
 - [ ] The split screen makes the difference between your design and the solution clear. Changing the load case or the slider moves both, and panning keeps the same place side by side.
 
 **On the iPad, in landscape (with M12's checks)**
 - [ ] Explain, the side panel, See it, the Why section and the compare view all work by touch. The compare view is cramped but usable with panning.
+
+**Piers** (*added 2026-11-29*)
+- [ ] On River crossing, buy the pier, build onto it, then select the pier block with the Select tool and press Delete. The pier and its members go, the message says so, and one Undo brings them all back.
+- [ ] See it for a gap or a step closes Force Analysis even when it was open before the test.
 
 ## Later (not in M9)
 - "Ask why" with an LLM (§9.3).
