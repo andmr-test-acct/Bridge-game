@@ -1,42 +1,191 @@
 # M11: Levels 1–10 and Balancing, Acceptance Criteria
 
-**Status:** Draft, awaiting approval
-**Goal:** 10 finished levels that match §7.3. Every one is proven solvable, has its budget set from a tested design, comes with hints and explanations, and teaches what it's meant to teach.
+**Status:** Draft, revised on 2026-11-29 after M5 to M9 (done) and M10 (approved, being built). Awaiting approval. AC-M11-01 to 11 keep their IDs (each marked *Revised 2026-11-29*); AC-M11-12 to 19 are new.
+**Goal:** ten finished levels that follow the plan in REQUIREMENTS §7.3. Every one is proven solvable with a margin, has its budget and stars set by calibration, comes with its four hints and a "Why this works" text, and teaches the one lesson it's built around (§6, §7, §8, §9, §12).
+**Builds on:**
+- M6: level JSON v2, `LEVELS` in play order, and progress and unlocking.
+- M8: the four hints, the first-third rule, Load into editor, and semi-solid stars.
+- M9: `why`, the diagnosis rules and the cards.
+- M10 (being built): `validate-levels`, `optimize-level` with `--write`, restricted runs (AC-M10-16), calibration from `difficulty` (AC-M10-11), the drift check, and Soft ground at 40 kN (AC-M10-17).
+- M12: the touch rules.
+
+**Out of scope:**
+- New materials, vehicles or terrain types.
+- Wind and other loads (§10).
+- Level packs beyond `main`.
+- Visual polish (M13).
+
+**What exists today, and the problem with it.**
+- The three starter levels are First crossing (rock, car, road and wood), Soft ground (soft soil, **truck**, **steel** allowed) and River crossing (river, truck, steel).
+- §7.3 puts the car on levels 1 to 3 and steel at level 3. Soft ground and River crossing match §7.3's levels 4 and 5 instead.
+- About 26 test files, some in milestones that are done, open them as levels 2 and 3, by tile position or by file name. Decision 1 is about this.
+
+**Open decisions (recommendations in bold; details at the end):**
+1. The order: **follow §7.3, with two new car levels at 2 and 3, so Soft ground becomes level 4 and River crossing level 5**, or keep the starter three at 1 to 3 and rewrite §7.3.
+2. New level files: **named by level ID, with the play order only in `src/levels/index.ts`**, or renumbered by play order.
+3. **`difficulty` equals the level number (1 to 10).**
+4. Evidence for the restricted runs: **stored in each level's `calibration`, re-checked quickly on every push and re-run by `calibrate-check`**, or run in the acceptance tests on every push.
+5. **`pack` and `tags` are added to the schema in M11**, or `tags` only, or neither.
+6. River crossing's hint 3: **keep the automatic first third, which doesn't reach the pier**, or override it.
+7. **Strength-heuristic warnings are allowed on bundled levels**, or must be cleared.
+
+## The ten levels (proposed; decision 1)
+The geometry, costs and thresholds are set while authoring and are recorded here at sign-off. The tests check the structural properties in AC-M11-01 to 03, not exact coordinates. "Span" is `road.end.x − road.start.x`. Every level has a pinned anchor and a roller at road level on its two banks (§7.1), and its banks are rock unless marked soil.
+
+| # | ID, name | Terrain, anchors and pier | Span | Materials | Vehicles | Difficulty | The lesson | A typical wrong first attempt, and its M9 card | Intended solution |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | `first-crossing`, First crossing (exists) | Rock. Pin and roller at road level; pins 2 m down each face | 8 m | road, wood | car | 1 | Triangles keep their shape | A road on its own, or square panels → `mechanism` | Warren truss above the deck |
+| 2 | `wider-gap`, Wider gap (new) | Rock, the same pattern as level 1 | 12 m | road, wood | car | 2 | Longer spans need depth, and long struts buckle | A truss only 0.5 m deep → `buckling` | A Warren or Pratt truss about 1.5 m deep |
+| 3 | `stronger-stuff`, Stronger stuff (new) | Rock. Road-level anchors only; the build area reaches just 1 m above and below the road | 14 m | road, wood, steel | car | 3 | Put steel where the force is | An all-wood shallow truss → `buckling` (top chord) | A shallow truss with a steel top chord and a wood web |
+| 4 | `soft-ground`, Soft ground (exists; was 2) | Soft soil, 40 kN (M10) | 8 m | road, wood, steel | truck | 4 | Lighter is better on soft ground | A steel truss → `anchor-pullout` | A light wood Warren truss |
+| 5 | `river-crossing`, River crossing (exists; was 3) | River, with pier slot P1 in the middle ($1,500) | 16 m | road, wood, steel | truck | 5 | A pier, or a longer span? | One wood truss with no pier → `bottom-chord-tension` | Two trusses meeting on the pier, or one deeper steel truss |
+| 6 | `cable-stays`, Cable stays (new) | Rock, with two high rock pins about 6 m above the road, one behind each edge | 20 m | road, wood, steel, cable | truck | 6 | Cables only pull | A cable used as a strut → `cable-slack-collapse` | A cable-stayed deck: stays from the high anchors, with a light deck truss |
+| 7 | `marsh`, Marsh (new) | Soft soil at the edges (40 kN), plus rock pins about 4 m back from each edge | 16 m | all | truck | 7 | Take the load back to firm ground | A heavy truss on the soil anchors → `anchor-pullout` | A light truss, with back-stays or ties to the rock anchors |
+| 8 | `heavy-river`, Heavy river (new) | River, with one pier slot in the middle | 20 m | all | heavy truck | 8 | Heavier loads need stronger, deeper trusses | Level 5's wood trusses → `buckling` | Deep trusses with steel chords, on the pier or without it |
+| 9 | `the-canyon`, The canyon (new) | Canyon at least 12 m deep, with no support in the middle, plus high rock pins about 8 m up the walls | 24 m | all | heavy truck | 9 | Hang the deck from above | A long deck truss → `buckling` or `deck-overload` | A suspension or cable-stayed bridge from the high anchors |
+| 10 | `last-crossing`, Last crossing (new) | Canyon with soft-soil rims (road-level soil anchors), plus high rock pins on the walls | 28 m | all | truck, truck (convoy) | 10 | Put it all together | Cables tied to the soil anchors → `anchor-pullout` | Cables to the high rock, a light deck, and little load on the soil |
 
 ## Content
-- **AC-M11-01** `[Logic]` (§7.3). There are exactly 10 levels in the `main` pack. Each one's terrain, allowed materials and vehicle(s) match its row in the table in §7.3.
-- **AC-M11-02** `[Logic]` (§6). Steel isn't available before level 3, and cable isn't available before level 6. From those levels onwards, each material stays available in every later level.
-- **AC-M11-03** `[Logic]` (§7.2). The weight of the vehicles never goes down from one level to the next. Levels 1–3 use the car, levels 4–7 the truck, and levels 8–10 the heavy truck or the convoy.
-- **AC-M11-04** `[Logic]` (§8, §9.2). Every level has:
-  - its four hints (*revised 2026-11-22 for M8's scheme*, replacing "2–3 hints"):
+- **AC-M11-01** `[Logic]` (§7.3). *Revised 2026-11-29 (testable definitions).* **Ten levels, in the planned order.**
+  - `LEVELS` has exactly 10 levels, in the order and with the IDs of the table, each with `pack: "main"` (decision 5).
+  - **Terrain, checked from the level data:**
+    - **rock:** every anchor is `rock`, and there's no pier slot;
+    - **soft soil:** every road-level anchor is `soil`, with a `capacity`;
+    - **river:** there's at least one pier slot, between `road.start.x` and `road.end.x`;
+    - **canyon:** no anchor or pier slot lies strictly between `road.start.x` and `road.end.x`; the banks reach at least 12 m below the road; and at least two anchors are 4 m or more above the road.
+  - **Spans:** 8 m for "short" (levels 1 and 4), 12 to 14 m for "medium" (2 and 3), 16 to 20 m for "long" (5 to 8), and 24 m or more for "very long" (9 and 10).
+- **AC-M11-02** `[Logic]` (§6). *Revised 2026-11-29.* **Materials arrive in order and stay.**
+  - Levels 1 and 2 allow road and wood.
+  - Levels 3 to 5 add steel.
+  - Levels 6 to 10 add cable.
+  - Once a material is allowed, every later level allows it.
+- **AC-M11-03** `[Logic]` (§7.2). *Revised 2026-11-29.* **Vehicles get heavier.**
+  - Levels 1 to 3 have the car, levels 4 to 7 the truck, levels 8 and 9 the heavy truck, and level 10 the two-truck convoy (`["truck", "truck"]`).
+  - The total vehicle mass never goes down from one level to the next.
+  - No bundled level has `vehicleChoice`.
+- **AC-M11-04** `[Logic]` (§8, §9.2, §11). *Revised 2026-11-22 for M8's four hints, and again 2026-11-29.* **Every level is complete.** Every level has:
+  - **its four hints:**
     - two texts, "Getting started" and "The core idea";
     - hint 3 as the first third of the span, or a `hints.partial` override where the third doesn't make sense, listing fewer than half the reference's members (AC-M8-10);
-    - hint 4 is the reference itself;
-  - at least one reference solution;
-  - an authored "Why this works" text;
-  - `difficulty` and `tags`.
-- **AC-M11-05** `[Logic]` (§12). `validate-levels` passes for all 10 levels, and the budgets and star thresholds for every level come from a calibration.
+    - hint 4, which is the reference itself;
+  - a `reference`;
+  - a `why` text (AC-M9-20);
+  - `difficulty` and `tags` (decision 5). `tags` is 1 to 4 lower-case words, for example `["truss", "wood"]`, and it must name the level's terrain.
+  - **Hint 3 shows the key material** (*new 2026-11-29*): on level 3 it shows at least one steel member, and on levels 6 to 10 at least one cable. Where the first third doesn't, the level has a `hints.partial` override.
+- **AC-M11-05** `[Logic]` (§12). *Revised 2026-11-29.* **Every level is validated and calibrated.**
+  - `npm run validate-levels` passes for all ten levels. Strength-heuristic warnings are allowed, but each is listed in the sign-off (decision 7).
+  - Every level has a `calibration` (AC-M10-11), stored with `optimize-level --write`. Its `budget` and `stars` are exactly what `calibrate(calibration.bestCost, difficulty)` gives.
+  - `calibration.bestCost` is at or under the cost of the level's `reference`.
+  - **Difficulty never goes down:** it's 1 to 10, equal to the level number (decision 3).
+  - This re-sets the starter levels' budgets and stars, as M10 decision 2 left to M11.
 
-## Teaching intent
-These are automated checks that each level actually puts the intended pressure on the player's design.
-- **AC-M11-06** `[Logic]` (§7.1). **Levels 4 and 7, soft soil.** If every anchor is turned into a rock anchor, the optimiser finds a design that is at least 10% cheaper. This shows that the soil's limited grip is what shapes the design.
-- **AC-M11-07** `[Logic]` (§7.1). **Levels 5 and 8, river.** A design checked to pass exists both *with* the pier and *without* it, and both come in under the level's budget. That makes building the pier a real trade-off rather than an obvious choice.
-- **AC-M11-08** `[Logic]` (§7.1). **Levels 9 and 10, canyon.** The optimiser, when it isn't allowed to use cables, finds no design within the budget before its time limit runs out. This shows that cables, an arch or a suspension design are needed.
-- **AC-M11-09** `[Logic]` (§7.3). **Level 6, cables.** The cheapest design that has been checked uses at least one cable that ends up carrying more than 30% of its capacity.
+## Each new material or terrain earns its place (teaching intent)
+These checks use M10's restricted runs (AC-M10-16). Their results are stored and re-checked as decision 4 sets out (AC-M11-14).
+- **AC-M11-06** `[Logic]` (§7.1). *Revised 2026-11-29.* **Soft soil shapes the design (levels 4, 7 and 10).** With `--rock-anchors`, the best checked design is at least 10% cheaper than `calibration.bestCost`.
+- **AC-M11-07** `[Logic]` (§7.1). *Revised 2026-11-29.* **The pier is a real trade-off (levels 5 and 8).**
+  - A checked design exists with `--pier with` and another with `--pier without`, and both cost at or under the level's budget.
+  - Neither best cost is more than 25% above the other, so neither choice is obviously wrong.
+- **AC-M11-08** `[Logic]` (§7.1). *Revised 2026-11-29.* **The canyon needs cables (levels 9 and 10).**
+  - With `--materials road,wood,steel`, starting from the mesh, the run finds no checked design within the budget (exit code 3, AC-M10-16).
+- **AC-M11-09** `[Logic]` (§7.3). *Revised 2026-11-29.* **Cables matter (level 6).**
+  - The stored best design (`calibration.design`) has at least one cable member at over 30% of its capacity in the worst case (`analyseDesign`, envelope).
+  - With `--materials road,wood,steel`, the best checked cost is above `stars.three`. So you can pass without cables, but you can't get ★★★.
+- **AC-M11-12** `[Logic]` (§6, §7.3). *New.* **Steel matters (levels 3 and 8).** With `--materials road,wood`, starting from the mesh:
+  - on level 3, the best checked cost is above `stars.three`;
+  - on level 8, no checked design is found within the budget.
+- **AC-M11-13** `[Logic]` (§9). *New.* **The typical wrong first attempt gets the intended card.**
+  - For each level there's a fixture of the "typical wrong first attempt" in the table, in `tests/fixtures/levels-wrong/<id>.json`.
+  - On the real level, its test fails.
+  - M9's `diagnose` chooses the rule named in the table: for level 9, the first of the two named (`buckling`).
+
+## Saved data from before M11
+- **AC-M11-15** `[Logic]` (§2, §11). *New (decision 1).* **Re-ordered levels stay open.**
+  - A level is unlocked when:
+    - it's the first;
+    - the level before it has at least ★ (M6);
+    - **or it has saved stars itself, own or with help** (new).
+  - So a player who passed Soft ground and River crossing when they were levels 2 and 3 still finds them open as levels 4 and 5. They still find level 3, Stronger stuff, locked until they pass level 2, Wider gap.
+  - This extends AC-M6-07 in M11; M6's own tests are unchanged.
+- **AC-M11-16** `[Logic]` (§2, §11). *New.* **Re-set thresholds don't re-score saved stars.**
+  - A profile saved before M11, with stars and best designs on the three starter levels, keeps them all after the levels are re-calibrated: `ownStars`, `assistedStars`, `stars` and `best` unchanged.
+  - Saved stars are what you earned, and they aren't recalculated against the new thresholds.
+  - The starter levels' geometry, anchor IDs and reference IDs don't change in M11, apart from Soft ground's 40 kN from M10. So every saved last design still loads (AC-M6-15).
+
+## Storing and re-checking the evidence
+- **AC-M11-14** `[Logic]` (§12). *New (decision 4).* **The restricted results are stored and re-checked.**
+  - `optimize-level -- <id> --write --restricted` stores each restricted run named for this level (AC-M11-06 to 09 and 12) under `calibration.restricted`:
+    - the key is `rock-anchors`, `pier-with`, `pier-without`, `no-cable` or `no-steel`;
+    - the value is `{ bestCost: number | null; design: Design | null; seed: number; steps: number }`.
+
+    This extends M10's `calibration` schema (AC-M10-19), with the same kind of exact errors.
+  - **On every push, the acceptance tests:**
+    - read the stored results and check the conditions of AC-M11-06 to 09 and 12 against today's budget and stars;
+    - re-run each stored `design` with the margin (AC-M10-07) and recompute its cost. A result that no longer passes, or whose cost has moved by more than 10%, fails with the M10 drift message.
+  - **`npm run calibrate-check`** (M10 decision 5: on pull requests that touch physics, materials, vehicles, levels or validation, and on demand) also re-runs every restricted run with its stored seed and steps. It fails when a condition no longer holds.
 
 ## Player experience
-- **AC-M11-10** `[Browser]` (TESTING §5). **WF-11, the full campaign.** Starting with a fresh player profile, each level is passed in turn by loading its reference solution through the UI. All 10 levels unlock in order, and there are no errors in the console. *Revised 2026-11-22 for M8:* the solution is loaded with hint 4's **Load into editor**, after revealing hints 1 to 4 and accepting the confirmation. Every pass is therefore assisted, and each tile shows semi-solid stars.
-- **AC-M11-11** `[Manual]` (§7.3). You play all 10 levels yourself. Each can be solved without seeing the solution (hints 3 and 4; *revised 2026-11-22*, since there's no longer a Show Solution button). Getting ★★★ takes real effort, and the difficulty feels like it rises steadily. Any notes from these play sessions are recorded in `docs/playtest-notes.md`.
+- **AC-M11-10** `[Browser]` (TESTING §5). *Revised 2026-11-22 for M8, and again 2026-11-29.* **WF-11, the full campaign.**
+  - On a fresh profile, each level is passed in turn through the UI. On each, you reveal hints 1 to 4, accept the confirmation, use hint 4's **Load into editor**, press Test, and pass.
+  - All ten levels unlock in order, and there are no console errors.
+  - Every pass is assisted, so each tile then shows its stars as semi-solid (`data-stars="0"`, `data-assisted-stars` at least 1).
+  - The whole workflow takes under 8 minutes in CI. Tests run in real time.
+- **AC-M11-11** `[Manual]` (§7.3). *Revised 2026-11-22 and 2026-11-29.* **You play all ten.**
+  - You play all ten levels yourself, in order. Each can be solved without seeing the solution (hints 3 and 4).
+  - ★★★ takes real effort, and the difficulty rises steadily.
+  - Notes go in `docs/playtest-notes.md`. Any change they lead to gets its own dated criterion, with tests first.
+- **AC-M11-17** `[Browser]` (§2, M12). *New.* **Level select with ten levels.**
+  - Ten tiles fit the level-select screen with nothing cut off, and each tile still meets the 44 × 44 px rule. That's in iPad landscape, and also in portrait, because M6's level select (AC-M6-22) covers both; the grid may scroll there.
+  - Tiles are in play order, with their numbers 1 to 10.
+- **AC-M11-18** `[Logic]` (§12). *New.* **Time limits.**
+  - `npm run validate-levels` on the ten levels takes under 60 s on CI (AC-M10-15), and each level under 15 s.
+  - The M11 acceptance tests, excluding WF-11, take under 2 minutes.
+  - `calibrate-check` on all ten levels, restricted runs included, takes under 60 minutes (its workflow's timeout is 90).
+- **AC-M11-19** `[Logic]` (§9.2). *New.* **Each "Why this works" fits its level.**
+  - Each `why` names the level's lesson word from the table: "triangle", "deep", "steel", "light", "pier", "cable", "rock", "steel", "hang" and "rock", for levels 1 to 10.
+  - A test checks that the word appears (ignoring case). The wording is signed off by hand.
 
 ## Implementation tests expected
-- **Unit:** any helper code written for authoring the levels.
-- **Integration:** the restricted optimiser runs behind AC-M11-06, AC-M11-07 and AC-M11-08, using the real levels.
+- **Unit:**
+  - the terrain classification (rock, soft soil, river, canyon) used by AC-M11-01;
+  - the unlock rule with saved stars;
+  - the `calibration.restricted` schema;
+  - any authoring helpers.
+- **Integration:**
+  - `optimize-level --write --restricted` on a copy of a level;
+  - re-checking stored restricted designs;
+  - the wrong-first-attempt fixtures through `diagnose`.
 - **E2E:**
   - **WF-11**, the full campaign;
   - **WF-04** (first-time player), re-run on the real level 1;
-  - **WF-09** (pier trade-off), re-run on the real level 5.
+  - **WF-09** (pier trade-off), re-run on the real level 5, River crossing.
 
 ## Manual sign-off
-- [ ] AC-M11-11 play-test done.
-- [ ] Each level's two hint texts and "Why this works" text read well, and its hint 3 (the first third of the span, or its override) shows a useful part of the solution without giving it all away.
-- [ ] The difficulty progression feels right.
+- [ ] AC-M11-11: you've played all ten, and the notes are in `docs/playtest-notes.md`.
+- [ ] Each level's two hint texts and "Why this works" read well. Each level's hint 3 (the first third of the span, or its override) shows a useful part of the solution without giving it all away.
+- [ ] Each level's wrong first attempt in the table really is what you'd try first, and its card helps.
+- [ ] The difficulty rises steadily, and no level is a big jump from the one before.
+- [ ] Each new thing (steel at 3, soft soil at 4, the pier at 5, cables at 6, the canyon at 9) is introduced on a level where you can learn it, before a level that needs it.
+- [ ] The re-set budgets and stars feel fair. Your old stars on the starter levels are still there, and Soft ground and River crossing are still open at their new places.
+- [ ] Strength-heuristic warnings, if any, are listed here with a note on each.
+
+## Decisions for you (recommendations first)
+1. **In what order do the levels go?**
+   - **(a) As §7.3 says: two new car levels at 2 (Wider gap) and 3 (Stronger stuff), with Soft ground moving to 4 and River crossing to 5** (recommended: the car stays for the first three levels and steel arrives at 3).
+     - Its cost: about 26 test files (M5 to M10) open the starter levels as levels 2 and 3. They need a one-off change to open levels by ID, with a helper such as `startLevelById`.
+     - Saved progress needs the unlock rule in AC-M11-15.
+   - (b) Keep the starter three at 1 to 3, put the new levels at 4 to 10, and rewrite §7.3. That's no test churn, but it brings in the truck and steel at level 2, and the canyon and cable levels get squeezed.
+2. **How are the new level files named?**
+   - **(a) By level ID (for example `src/levels/wider-gap.json`), with the play order set only in `src/levels/index.ts`** (recommended). `l01` to `l03` stay as they are, so `starterLevel(n)` and M10's AC-M10-17 path keep working.
+   - (b) Renumber every file by play order. That's tidier, but Soft ground's `l02.json` would become `l04.json`, which breaks those references.
+3. **What's each level's difficulty?** **Its number, 1 to 10** (recommended: simple, and never decreasing). Or a hand-set scale with plateaus.
+4. **Where do the restricted runs' results come from?**
+   - **(a) Stored in each level's `calibration.restricted` and re-checked quickly on every push, with `calibrate-check` re-running them on relevant pull requests and on demand** (recommended: this keeps per-push CI short, and matches M10 decision 5).
+   - (b) Run them in the acceptance tests on every push. That's about 10 restricted optimisations, several of them starting from the mesh, and would add perhaps 10 to 30 minutes.
+5. **Should `pack` and `tags` be added to the schema now?** **Yes, both, as §7.3 says they're there from the start, with every bundled level in `main`** (recommended). Or `tags` only, or neither, which would mean dropping "main pack" and "tags" from AC-M11-01 and 04.
+6. **River crossing's hint 3** shows the first third, which stops before the pier. **Keep it** (recommended: hints 1 and 2 already point at the pier). Or override it to include the road onto the pier, M4.
+7. **Strength-heuristic warnings on bundled levels?** **Allowed, but listed in the sign-off** (recommended), or required to be zero.
+
+## Later (not in M11)
+- More packs, and grouping level select by pack (§11).
+- A per-level "par" or best-cost leaderboard.
+- Re-balancing after play-testing on the iPad.

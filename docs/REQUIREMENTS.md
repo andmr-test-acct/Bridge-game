@@ -153,6 +153,8 @@ A vehicle is a body on two or more wheels that drives at a constant speed. Each 
 | 9 | Canyon | Very long | All | Heavy truck | Suspension designs |
 | 10 | Canyon and soft soil | Very long | All | Convoy | The final challenge |
 
+The M6 starter levels become levels 1, 4 and 5 (First crossing, Soft ground and River crossing); M11 adds the other seven (proposed in M11's criteria, awaiting approval).
+
 Each level is a JSON file. It holds the terrain, anchors, build area, budget, allowed materials, vehicles, objectives, hints, reference solution(s) and the "Why this works" text. The fields `schemaVersion`, `pack`, `difficulty` and `tags` are part of it from the start.
 
 ## 8. Hints and the solution guide [MVP]
