@@ -18,3 +18,10 @@ Requirements from the mock-ups that the brief must carry:
 - every member has a dark outline, so the stress colours stay readable over scenery;
 - the static scenery is drawn once into an offscreen canvas and reused, so frames stay fast on an iPad;
 - the vehicle is drawn behind the truss's web members.
+
+## 2026-11-30 (the design brief)
+11. **The convoy** is two violet trucks numbered 1 and 2, matching the cards' "Truck 2".
+12. **The road in the guide** (hints 3 and 4) uses a lighter grey dash, so it shows over the guide's dark outline.
+13. **Main buttons** use the grape accent `#5a2d82` instead of green and blue.
+14. **Deep canyon floors:** a depth haze and a dust puff rising from below when wreckage lands; the camera stays put. The camera following wreckage down is in the backlog.
+15. **Effects:** the brief's seven must-haves are in M14; its nice-to-haves (pier drop, wheel dust, birds and fireflies, camera shake) are in the backlog.
