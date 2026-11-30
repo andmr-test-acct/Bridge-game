@@ -1,6 +1,6 @@
 # M13: Usability Fixes, Acceptance Criteria
 
-**Status:** Draft, written on 2026-11-30 from the usability audit and your decisions. Awaiting approval. 24 criteria (AC-M13-01 to 24).
+**Status:** Approved 2026-11-30 (decisions recorded). 24 criteria (AC-M13-01 to 24). The user approved the updates to earlier milestones' tests listed below, each with a dated note.
 **Goal:** fix what the usability audit and the M11 play-test found, through behaviour, layout and wording: panels with fixed places, a camera that frames what's left visible, quicker building, results that show what went wrong, and explanations in plain words. Then M14 can restyle the game without moving anything (REQUIREMENTS §16).
 **Built on:** the M11 build, branch `claude/bridge-m11-build`, which isn't merged yet. All ten levels, and M2 to M12 as built.
 **Inputs:**
@@ -360,7 +360,7 @@ Use the laptop and then the iPad (landscape), and look out for the following.
 - [ ] The compare view frames both bridges, tapping a row shows that member in both panes, and the materials line mentions a missing pier.
 - [ ] Semi-solid stars are easy to tell apart at tile size, and the key explains them.
 
-## Decisions for you (recommendations first)
+## Decisions (2026-11-30, all approved as recommended)
 1. **What does the scene behind the result panel show after a failure?** **The moment of failure, frame b − 1** (recommended): the member is still whole, at its highest stress, with the halo, which is exactly where the replay opens. Or the break frame b, which shows the member already snapped.
 2. **Does "Clear the structure (keep the road)" keep bought piers?** **Yes** (recommended: the road often sits on the pier, and selling it would drop the road's support). Or sell them too, so that only road members are left.
 3. **The vehicle drawn behind the web: M13 or M14?** **M13** (recommended). It's only a change of drawing order, and the audit ranks it Major for reading the stress colours. M14 then redraws the vehicle in its new look in the same layer. Or leave it all to M14.
