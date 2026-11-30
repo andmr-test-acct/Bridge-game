@@ -25,3 +25,12 @@ Requirements from the mock-ups that the brief must carry:
 13. **Main buttons** use the grape accent `#5a2d82` instead of green and blue.
 14. **Deep canyon floors:** a depth haze and a dust puff rising from below when wreckage lands; the camera stays put. The camera following wreckage down is in the backlog.
 15. **Effects:** the brief's seven must-haves are in M14; its nice-to-haves (pier drop, wheel dust, birds and fireflies, camera shake) are in the backlog.
+
+## 2026-11-30 (from the M11 play-test, for M13)
+16. **Show the level number and name**, for example "Level 4 · Soft ground", in Build mode's top bar and in the result panel's title.
+17. **Explanation cards lead with plain words.** Each card's "Why" starts in everyday language; the textbook version (for example "chord force", "∝ 1/L²") moves under an expandable "The physics" line. This revises M9's card criteria and tests.
+18. **Text in panels can be selected and copied** (explanation cards, hints, the result panel). Selection stays off on the canvas and buttons, so touch gestures still don't select text by accident (M12).
+19. **Mirror mode stays as it is:** off at the start, not remembered per level.
+20. **Clear offers two choices:** "Clear the structure (keep the road)" as the default, and "Clear everything". Each is one undo step.
+21. **Shorter wait for the result:** the result panel appears about 1 s after a win and about 2 s after a failure (instead of 3 s for both). This revises M5's play-on rule and M7's replay length.
+22. **Levels 9 and 10** are left unplayed by the owner for now, to play later without knowing the answer; M11's sign-off defers that check.
