@@ -1,4 +1,8 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
+
+// A turn of the event loop after each test, so that a long file isn't aborted by vitest's 60 s worker call limit.
+const YIELD = fileURLToPath(new URL('./tests/support/yield-between-tests.ts', import.meta.url));
 
 // Test layers (see docs/TESTING.md):
 //   unit, integration  -> `npm test`
@@ -29,6 +33,7 @@ export default defineConfig({
           name: 'unit',
           include: ['tests/unit/**/*.test.ts'],
           environment: 'node',
+          setupFiles: [YIELD],
         },
       },
       {
@@ -36,6 +41,7 @@ export default defineConfig({
           name: 'integration',
           include: ['tests/integration/**/*.test.ts'],
           environment: 'node',
+          setupFiles: [YIELD],
         },
       },
       {
@@ -43,6 +49,7 @@ export default defineConfig({
           name: 'acceptance',
           include: ['tests/acceptance/**/*.test.ts'],
           environment: 'node',
+          setupFiles: [YIELD],
           // Acceptance tests run builds and CLIs, so they are slow and must not
           // run in parallel with each other (they share dist/ folders).
           testTimeout: 300_000,
