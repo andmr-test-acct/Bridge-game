@@ -157,6 +157,7 @@ These checks use M10's restricted runs (AC-M10-16). Their results are stored and
   - `npm run validate-levels` on the ten levels takes under 60 s on CI (AC-M10-15), and each level under 15 s.
   - The M11 acceptance tests, excluding WF-11, take under 2 minutes.
   - `calibrate-check` on all ten levels, restricted runs included, takes under 60 minutes (its workflow's timeout is 90).
+  - *Test revised 2026-11-29 (from the M11 build):* the `--all --check` calls in the tests carry `--steps 10`, as the test of this criterion requires of every `optimize-level` call (they lacked it).
 - **AC-M11-19** `[Logic]` (§9.2). *New.* **Each "Why this works" fits its level.**
   - Each `why` names the level's lesson word from the table: "triangle", "deep", "steel", "light", "pier", "cable", "rock", "steel", "hang" and "rock", for levels 1 to 10.
   - A test checks that the word appears (ignoring case). The wording is signed off by hand.

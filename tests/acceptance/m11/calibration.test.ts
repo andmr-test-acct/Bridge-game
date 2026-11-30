@@ -127,6 +127,7 @@ describe('AC-M11-18: time limits', () => {
     }
   }, 120_000);
 
+  // Revised 2026-11-29 (from the M11 build): the --all --check calls below carry --steps 10, which this test requires of every call.
   it('AC-M11-18: the M11 tests keep the optimiser short and never run calibrate-check; its workflow allows 90 minutes', () => {
     const dir = path.join(REPO_ROOT, 'tests/acceptance/m11');
     for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.ts'))) {
@@ -305,13 +306,13 @@ describe('AC-M11-14: the stored results are re-checked', () => {
     const rest = (text: string) => topLevelBlocks(text).filter((b) => !changed.has(b.key));
     expect(rest(fs.readFileSync(file, 'utf8')), 'every other part, byte for byte').toEqual(rest(before));
 
-    const ok = npmScript('optimize-level', ['--all', '--check', '--dir', dir]);
+    const ok = npmScript('optimize-level', ['--all', '--check', '--dir', dir, '--steps', '10']);
     expect(ok.status, `as stored: ${ok.stdout}${ok.stderr}`).toBe(0);
     const s = written.calibration!.restricted!['rock-anchors']!;
     if (s.bestCost !== null) s.bestCost = Math.round(s.bestCost * 3);
     else Object.assign(s, { bestCost: 100, design: written.reference });
     writeLevels(dir, { 'soft-ground.json': written });
-    const off = npmScript('optimize-level', ['--all', '--check', '--dir', dir]);
+    const off = npmScript('optimize-level', ['--all', '--check', '--dir', dir, '--steps', '10']);
     expect(off.status, 'a restricted run that has moved').not.toBe(0);
     expect(off.stdout + off.stderr).toContain('rock-anchors');
   }, 150_000);

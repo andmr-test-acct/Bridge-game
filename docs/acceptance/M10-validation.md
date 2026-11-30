@@ -86,12 +86,14 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **The check:** `analyseDesign(level, mesh, { loadCase: 'envelope', selfWeight: false })`, with the heaviest of the level's vehicles. It's flagged `strength-heuristic` when the mesh is unstable, or when its worst case is over 100% (any member or soil anchor, AC-M5-28).
   - **The mesh's own weight is left out; the check asks whether any bridge could carry the vehicle.** *Revised 2026-11-29 (from the M10 build).* With its weight counted, the full steel mesh on Soft ground puts 378% on soil anchor A1 (338 members, almost all of it their own weight), though a light bridge holds fine. `analyseDesign` gains an optional `selfWeight` (default `true`); only this check turns it off.
   - **Severity:** it's a **warning**, which doesn't fail the level, because a passing reference (AC-M10-06) is the real proof.
-  - The fixture `imp-strength` (a 7.2 t vehicle on soil anchors of 5 kN) is flagged. Each bundled level isn't.
+  - The fixture `imp-strength` (a 7.2 t vehicle on soil anchors of 5 kN) is flagged. Each starter level isn't.
+  - *Revised 2026-11-29 (M11):* the test covers the three starter levels, not every bundled level. M11 decision 7 allows a warning on a new level, and Marsh has one (its soil anchor A1 can be at 101% under the truck).
   - It takes under 5 s per level.
 - **AC-M10-05** `[Logic]` (§12). *Revised 2026-11-25.* **With and without the pier.**
   - On a level with pier slots, the reach, supports and cost checks run twice: without any pier, and with every pier bought. Each result is reported on its own line.
   - The level fails a check only if it fails in **both** variants.
   - River crossing passes both.
+  - *Test revised 2026-11-29 (M11):* the same case also removes `calibration`, because River crossing now stores a calibrated design that uses the pier and its anchors.
   - *Test revised 2026-11-29 (from the M10 build):* the "one roller" case also removes `hints` and `why` along with the `reference`, because they need one (AC-M8-10, AC-M9-20), as `robustness.test.ts` does.
 
 ## The reference and its margin (step 2)
@@ -113,7 +115,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - both anchors' `capacity` goes from 39 to 40;
     - `description` and hint 2 (`hints.text[1]`, AC-M8-11) say "40 kN" instead of "39 kN";
     - if the file already has M9's `why`, that says "40 kN" too (AC-M9-20);
-    - nothing else in the level changes: not its `budget`, `stars` or `reference`.
+    - nothing else in the level changes: not its `budget`, `stars` or `reference`. *Revised 2026-11-29 (M11):* M11's calibration re-sets its `budget` and `stars`, so the test compares the `reference` only.
   - A test checks that the file holds 40 kN, and that neither the description, the hints nor `why` mention "39 kN".
   - **These must then hold at 40 kN** (all held when tried on 2026-11-25), and this criterion's tests check them:
     - Soft ground's reference passes AC-M10-06 and AC-M10-07;
@@ -231,10 +233,10 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - "calibration.steps: must be a whole number > 0";
   - "calibration.optimiser: must be a whole number".
 
-  Levels without either field still load. The starter levels gain a `difficulty` (First crossing 1, Soft ground 2, River crossing 3), which M11 may change.
+  Levels without either field still load. The starter levels gain a `difficulty` (First crossing 1, Soft ground 2, River crossing 3), which M11 may change. *Revised 2026-11-29 (M11):* they are levels 1, 4 and 5 of the ten, so First crossing is 1, Soft ground 4 and River crossing 5.
 - **AC-M10-20** `[Logic]` (§12). *New (decision 2).* **The starter levels in M10.**
   - `validate-levels` passes on the three bundled levels.
-  - M10 doesn't change their `budget` or `stars`.
+  - M10 doesn't change their `budget` or `stars`. *Revised 2026-11-29 (M11):* M11 re-sets them (decision 2 above), so the test no longer expects the M10 figures ($2,500, $2,700 and $7,700); it checks that the three pass validation.
   - `optimize-level -- <id>` without `--write` reports the calibrated values for each of them, and the acceptance test records them, so you can see what M11's calibration will do.
   - Re-setting thresholds later doesn't change any stars already earned and saved (M6, M8): saved stars are what you earned, not re-scored.
 - **AC-M10-21** `[Logic]` (§12). *New.* **Time limits for the test suite.**

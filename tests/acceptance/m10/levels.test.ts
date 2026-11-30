@@ -68,11 +68,12 @@ describe('AC-M10-19: difficulty and calibration in the level JSON', () => {
     expect(errors.some((e) => e.includes("steel isn't allowed on this level"))).toBe(true);
   });
 
-  it('AC-M10-19: levels without either field still load; the starter levels have difficulty 1, 2 and 3', () => {
+  // Revised 2026-11-29 (M11): the starter levels are levels 1, 4 and 5 of the ten, so their difficulties are 1, 4 and 5.
+  it('AC-M10-19: levels without either field still load; the starter levels have difficulty 1, 4 and 5', () => {
     const plain = valid();
     delete plain.difficulty;
     expect(loadLevel(plain).id).toBe('fx-medium');
-    expect([1, 2, 3].map((n) => starterRaw(n as 1 | 2 | 3).difficulty)).toEqual([1, 2, 3]);
+    expect([1, 2, 3].map((n) => starterRaw(n as 1 | 2 | 3).difficulty)).toEqual([1, 4, 5]);
   });
 });
 
@@ -90,10 +91,10 @@ describe('AC-M10-17: the starter levels pass step 2, with Soft ground at 40 kN',
     if (raw.why) expect(raw.why).toContain('40 kN');
   });
 
-  it('AC-M10-17: nothing else in Soft ground changes: its budget, stars and reference are as before', () => {
+  // Revised 2026-11-29 (M11): M11's calibration re-sets every level's budget and stars, so only the reference is compared.
+  it('AC-M10-17: nothing else in Soft ground changes: its reference is as before', () => {
     const raw = starterRaw(2);
     const before = rawFixture('fragile'); // Soft ground as it was, at 39 kN
-    expect([raw.budget, raw.stars]).toEqual([before.budget, before.stars]);
     expect(raw.reference).toEqual(before.reference);
   });
 
