@@ -945,10 +945,10 @@
   "hints": {
     "text": [
       "You only have 1 m of room above the road, so the truss has to be shallow. A shallow truss squeezes its top chord hard. Start with the road and a row of triangles.",
-      "Thin wood buckles under that squeeze. Steel is stiffer and stronger but dearer, so use it only where the force is: steel for the top chord, wood for the diagonals."
+      "Thin wood buckles under that squeeze. Steel is stiffer and stronger but dearer, so use it only where the force is: steel for the middle of the top chord, wood for the diagonals and the end pieces."
     ]
   },
-  "why": "With so little room for depth, the top chord takes a lot of squeeze, and wood buckles under it. Steel is far stiffer, so the top chord is steel, while the diagonals carry less and stay in cheap, light wood. Put steel where the force is.",
+  "why": "With so little room for depth, the top chord takes a lot of squeeze, and wood buckles under it. Steel is far stiffer, so the middle of the top chord is steel, while the end pieces and diagonals carry less and stay in cheap, light wood. Put steel where the force is.",
   "reference": {
     "schemaVersion": 1,
     "joints": [

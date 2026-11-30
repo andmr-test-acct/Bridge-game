@@ -1327,7 +1327,7 @@
       "Wood trusses that were enough before will buckle and snap under this load. Use steel for the chords, where the force is, and make the trusses deep. Force Analysis shows which members are close to their limit."
     ]
   },
-  "why": "The heavy truck puts roughly twice the force on every member, so the wood trusses of River crossing aren't enough. The chords are steel, which is stiffer and stronger, and the trusses are deep, which spreads the squeeze. The pier halves the span, but costs a lot, so a pier-free bridge in steel can be about as cheap.",
+  "why": "The heavy truck puts roughly twice the force on every member, so the wood trusses of River crossing aren't enough. The chords are steel, which is stiffer and stronger, a few diagonals that only ever pull are cable, which is cheaper still, and the trusses are deep, which spreads the squeeze. The pier halves the span, but costs a lot, so a pier-free bridge in steel can be about as cheap.",
   "reference": {
     "schemaVersion": 1,
     "joints": [
