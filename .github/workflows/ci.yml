@@ -1,4 +1,5 @@
-# CI: runs on every push and pull request (REQUIREMENTS §14.3, TESTING.md §3).
+# CI: runs on pull requests, on pushes to main and on demand (REQUIREMENTS §14.3, TESTING.md §3). Revised 2026-11-30
+# (Actions minutes): it no longer runs on every push to every branch, and a change to docs only doesn't start it.
 #
 # Jobs run in parallel, each with its own 30-minute timeout (AC-M10-15, revised 2026-11-29): one for everything quick
 # (lint, types, unit and integration tests, level validation, traceability), the acceptance tests in three jobs by
@@ -9,7 +10,16 @@ name: CI
 
 on:
   push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '.claude/**'
   pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '.claude/**'
   workflow_dispatch:
 
 permissions:
