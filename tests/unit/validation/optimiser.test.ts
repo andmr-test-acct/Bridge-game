@@ -7,6 +7,7 @@ import { OPTIMISER_VERSION, optimiseLevel, type OptimiserResult } from '../../..
 import { survivesMargin } from '../../../src/validation/robustness';
 import { REPO_ROOT } from '../../support/repo';
 import { costOf, loaded, rawFixture, type Raw } from '../../support/validation';
+import { byId } from '../../support/level-ids';
 
 const checked = (raw: Raw, r: OptimiserResult) => {
   const { level } = loaded(raw);
@@ -65,7 +66,7 @@ describe('optimiseLevel', () => {
   });
 
   it('fixes the pier: without buys none, with buys every slot, free keeps the reference’s', () => {
-    const river = LEVELS[2];
+    const river = byId(LEVELS, 'river-crossing');
     const free = optimiseLevel(river, { steps: 5, pier: 'free' });
     expect(free.best!.design.piers).toEqual(['P1']);
     expect(optimiseLevel(river, { steps: 5, pier: 'with' }).best!.design.piers).toEqual(['P1']);

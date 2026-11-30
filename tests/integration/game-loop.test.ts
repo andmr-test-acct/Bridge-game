@@ -86,8 +86,7 @@ describe('the game loop', () => {
   it('the river level’s pier: buying adds its cost and an anchor; the reference design (with the pier) passes', () => {
     const game = new Game();
     const river = LEVELS.findIndex((l) => (l.pierSlots?.length ?? 0) > 0);
-    game.progress.recordResult(LEVELS[0].id, { stars: 1, cost: 1, design: game.editor.design });
-    game.progress.recordResult(LEVELS[1].id, { stars: 1, cost: 1, design: game.editor.design });
+    for (const l of LEVELS.slice(0, river)) game.progress.recordResult(l.id, { stars: 1, cost: 1, design: game.editor.design });
     game.openLevel(river);
     const slot = game.level.pierSlots![0];
     expect(game.editor.buyPier(slot.id).ok).toBe(true);

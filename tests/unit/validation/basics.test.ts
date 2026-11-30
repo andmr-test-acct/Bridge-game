@@ -7,6 +7,7 @@ import { mulberry32 } from '../../../src/validation/random';
 import { formatJson, formatReport, summarise } from '../../../src/validation/report';
 import type { LevelReport } from '../../../src/validation/validate';
 import { loaded, rawFixture } from '../../support/validation';
+import { byId } from '../../support/level-ids';
 
 describe('mulberry32', () => {
   it('is deterministic per seed, in [0, 1), and differs between seeds', () => {
@@ -51,7 +52,7 @@ describe('strongestMaterial and buildMesh', () => {
   });
 
   it('with a pier bought, its top is a node of the mesh; materials can be restricted', () => {
-    const river = LEVELS[2] as LevelSpec;
+    const river = byId(LEVELS, 'river-crossing') as LevelSpec;
     const mesh = buildMesh(river, { piers: ['P1'], materials: ['road', 'wood'] });
     expect(mesh.piers).toEqual(['P1']);
     expect(mesh.members.some((m) => m.a === 'P1' || m.b === 'P1')).toBe(true);
@@ -90,7 +91,7 @@ describe('the report', () => {
 
   it('prints one block per level, ✓ ! ✗ · lines, and the summary line', () => {
     const text = formatReport(summarise([pass, bad], 1.5));
-    expect(text.split('\n')).toEqual(['Level 1, A (a)', '  ✓ schema', 'Level 2, x/b.json', '  ✗ schema: not valid JSON', '  ! calibration-drift: old', '  · note', '2 levels: 1 passed, 1 failed, 1 warning (1.5 s)']);
+    expect(text.split('\n')).toEqual(['Level 1, A (a)', '  ✓ schema', 'Level 2, x/b.json', '  ✗ schema: not valid JSON', '  ! calibration-drift: old', '  · note', '2 levels: 1 passed, 1 failed, 1 warnings (1.5 s)']);
     expect(formatReport(summarise([pass], 0.2))).toContain('1 level: 1 passed, 0 failed, 0 warnings (0.2 s)');
   });
 

@@ -51,9 +51,9 @@ describe('rewriteLevelFile', () => {
 describe('loadEntries', () => {
   it('the bundled levels, in play order, with the files they came from', () => {
     const entries = loadEntries({});
-    expect(entries.map((e) => idOf(e.raw))).toEqual(['first-crossing', 'soft-ground', 'river-crossing']);
+    expect(entries.map((e) => idOf(e.raw))).toEqual(['first-crossing', 'wider-gap', 'stronger-stuff', 'soft-ground', 'river-crossing', 'cable-stays', 'marsh', 'heavy-river', 'the-canyon', 'last-crossing']);
     expect(entries.every((e) => e.file?.endsWith('.json') && e.text)).toBe(true);
-    expect(entries.map((e) => e.index)).toEqual([1, 2, 3]);
+    expect(entries.map((e) => e.index)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
 
   it('a folder: its *.json files by name; a file that is not JSON is carried with its problem', () => {
@@ -65,7 +65,7 @@ describe('loadEntries', () => {
   });
 
   it('--level picks one by id; nothing found, or an unreadable folder, is a usage error', () => {
-    expect(loadEntries({ level: 'soft-ground' }).map((e) => e.index)).toEqual([2]);
+    expect(loadEntries({ level: 'soft-ground' }).map((e) => e.index)).toEqual([4]);
     expect(() => loadEntries({ level: 'nope' })).toThrow(UsageError);
     expect(() => loadEntries({ dir: tempDir() })).toThrow('no levels found');
     expect(() => loadEntries({ dir: '/no/such/folder' })).toThrow(UsageError);

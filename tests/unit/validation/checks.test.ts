@@ -5,6 +5,7 @@ import { LEVELS } from '../../../src/levels';
 import { checkFeasibility, heaviestVehicleId } from '../../../src/validation/feasibility';
 import { checkReference, costOf, heavierVehicles, nudgeDesign, runDesign, survivesMargin } from '../../../src/validation/robustness';
 import { designOf, loaded, rawFixture, starterRaw } from '../../support/validation';
+import { byId } from '../../support/level-ids';
 
 // These run whole analyses and simulations; on a slow runner with coverage on they need more than vitest's 5 s default.
 vi.setConfig({ testTimeout: 60_000 });
@@ -29,7 +30,7 @@ describe('feasibility', () => {
   });
 
   it('the cost lower bound: a passing message names the budget; with piers it adds their cost', () => {
-    expect(code(LEVELS[0], 'cost-lower-bound')[0].message).toBe('cost-lower-bound: the road alone costs at least $800, within the budget of $2,500');
+    expect(code(LEVELS[0], 'cost-lower-bound')[0].message).toBe(`cost-lower-bound: the road alone costs at least $800, within the budget of $${LEVELS[0].budget.toLocaleString('en-US')}`);
     const river = starterRaw(3);
     const tight = loadLevel({ ...river, budget: 1700, stars: { two: 1600, three: 1500 }, reference: undefined, hints: undefined, why: undefined, calibration: undefined });
     const withPier = code(tight, 'cost-lower-bound').find((c) => c.variant === 'with-pier')!;
@@ -69,7 +70,7 @@ describe('robustness', () => {
 
   it('costs a design with its piers, and runs it to an outcome with a sentence that names the vehicle', () => {
     expect(costOf(level, reference!)).toBe(1821);
-    expect(costOf(LEVELS[2], designOf(LEVELS[2], LEVELS[2].reference))).toBe(5142);
+    expect(costOf(byId(LEVELS, 'river-crossing'), designOf(byId(LEVELS, 'river-crossing'), byId(LEVELS, 'river-crossing').reference))).toBe(5142);
     const ok = runDesign(level, reference!);
     expect(ok).toMatchObject({ what: null, banner: null });
     const broken = runDesign(level, { schemaVersion: 1, joints: [], members: [] });

@@ -3,6 +3,7 @@ import { DesignError, emptyDesign, parseDesign, serializeDesign, type Design } f
 import { Editor } from '../../../src/core/editor';
 import { referenceOf } from '../../../src/learning/solution';
 import { LEVELS } from '../../../src/levels';
+import { byId } from '../../support/level-ids';
 
 const ANCHORS = ['A1', 'A2', 'A3', 'A4'];
 const withOrigin = (origin: unknown) => JSON.stringify({ ...emptyDesign(), origin });
@@ -23,7 +24,7 @@ describe('Design origin (M8)', () => {
 });
 
 describe('Editor origin and loadSolution (M8)', () => {
-  const RIVER = LEVELS[2];
+  const RIVER = byId(LEVELS, 'river-crossing');
   const origin = (e: Editor) => e.design.origin;
   const loaded = () => {
     const e = new Editor(RIVER);
