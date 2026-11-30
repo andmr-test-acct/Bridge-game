@@ -59,6 +59,7 @@
 
 ## Re-running the run
 - **AC-M7-01** `[Logic]` (§5). *Revised 2026-11-21 (decision 1).* **The replay re-runs the test; nothing is stored per frame.**
+  - *Revised by AC-M13-12 (2026-11-30):* `frameCount` is `resultFrame + 61` after a win and `resultFrame + 121` after a loss.
   - The replay covers every frame from 0 to the frame on which the run stopped: `frameCount === resultFrame + 181`. Frame k is at simulated time k/60 (`current().index === k`, `current().time === k/60`).
   - The replay source holds only the run's inputs, its marks and its frame count. Its size doesn't grow with the length of the run: a 60 s run and a 5 s run of the same design have sources of the same size.
   - Seeking forward steps on from the frame shown (no restart). Seeking backward re-runs from frame 0 (exactly one restart). Playing and stepping forward never restart.
@@ -79,6 +80,7 @@
   - The replay's `SimResult` and marks match the live run's.
   - This replaces the first draft's 1e-9 m tolerance.
 - **AC-M7-08** `[Logic]` (§5, §9.1). **The marks.**
+  - *Revised by AC-M13-12 (2026-11-30):* the play-on is 1 s or 2 s, not 3 s; breaks in it are still marked.
   - Every member that breaks and every soil anchor that pulls out gets a mark at its break frame. This includes breaks during the 3 s play-on.
   - The mark for `SimResult.failure`'s member or anchor has kind `failure`. Every other one has kind `break`, so there's never more than one `failure` mark.
   - When several things break in the same frame, each gets its own mark at that frame.
@@ -95,6 +97,7 @@
   - **Otherwise**, it opens at frame 0 and plays at the starting speed chosen with the Speed toggle (AC-M5-24).
   - The Build toolbar stays disabled, as in Test mode.
 - **AC-M7-07** `[Browser]` (§2, §5). *Revised 2026-11-21.* **Leaving the replay.**
+  - *Revised by AC-M13-13 (2026-11-30):* the result panel comes back over the moment of failure (or the moment a vehicle left the road), not the run's last frame.
   - **Result** (`replay-close`), Esc and the browser's Back button go back one screen, as in AC-M6-06. The result panel appears again over the run's last frame, exactly as it was before, with all its M6 buttons.
   - **Back to build** (`replay-build`) does the same as the panel's Back to build. You're back in Build with everything as it was before the test (AC-M6-13).
   - The replay is dropped whenever you return to Build, by any route (including Next and Level select; *Retry removed 2026-11-22 (M8 play-testing)*), and whenever another level is loaded. `getSim()` and `getReplay()` are then null. A new test makes a new replay.
@@ -151,6 +154,7 @@
   - Two-finger pan and pinch zoom work during the replay, whether it's playing or paused, and they don't move the scrubber. Taps on the bridge don't edit the design.
   - Every replay key (P, S, `,`, `.` and Esc) has an on-screen control (AC-M12-19).
 - **AC-M7-14** `[Logic]` (§5, §14.2). *Revised 2026-11-21 (decision 1).* **Seeking is quick.**
+  - *Revised by AC-M13-12 (2026-11-30):* the longest run is 3,720 frames (a 60 s timeout plus 2 s).
   - **Starter levels:** for each starter level's reference design, seeking from the start to the run's last frame takes under 0.5 s, and the median of 20 seeks to random frames (each from wherever the previous one left off) takes under 0.25 s. A full re-run of a starter level takes about 0.1 s.
   - **The worst case:** a 200-member bridge that **stands** for the whole run, with a car: a Warren truss with a support under every fifth deck joint (`standingWarren()` in `tests/support/trusses.ts`). Seeking from the start to frame 3,780, the end of the longest run with the default 60 s time limit, takes under 4 s (about 2 s measured). (`warren(50)` on its own, a 100 m span only 2 m deep, collapses at the start, so timing it measures a wreck. AC-M5-18's test uses the standing bridge too.)
   - **Playing and stepping forward** cost one simulation step per frame, with no restart, so 1× keeps up with real time (AC-M5-18's 8 ms per frame). Keeping the run log (the marks and the frame count) adds at most 0.5 ms to a frame.

@@ -79,6 +79,7 @@
   - **Vehicle at position:** self-weight plus the named vehicle, and how far across it is as a percentage.
   - **Worst case:** the named vehicle driven across in 0.1 m steps, with the number of positions, plus self-weight. It says that each member shows its most severe force, and states the critical position. *(2026-11-21: AC-M5-28 and 29 add what governs the critical position, and give positions as where the front wheels are across the gap.)* The vehicle is drawn at that critical position, which is also the load state used for the free body diagram and reactions.
 - **AC-M4-21** `[Browser]` (§4). **Colours spread across the actual range.** Colours are scaled to the most heavily used member in the current view:
+  - *Revised by AC-M13-16 (2026-11-30):* this scaled mode stays the default, and a fixed "% of capacity" mode is added.
   - that member is drawn in the darkest shade;
   - a scale label (`analysis-scale`) states the utilisation the darkest shade represents, for example "Darkest = 4% of capacity";
   - members above 100% are drawn thicker, and the scale label says they are overloaded.

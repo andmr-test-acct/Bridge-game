@@ -18,8 +18,9 @@ There is one file per milestone. Each criterion traces back to a section of [REQ
 | M10 Level validation pipeline | [M10-validation.md](M10-validation.md) | **Done**, signed off on 2026-11-29 (21 criteria). Approved 2026-11-25 (decisions recorded; 21 criteria). Soft ground's anchors go to 40 kN in the M10 build; no nightly run (the full drift check runs on relevant pull requests and on demand) |
 | M11 Levels 1–10 and balancing | [M11-levels.md](M11-levels.md) | Approved 2026-11-29 (decisions recorded; 20 criteria). Ten levels in §7.3's order; the starter levels move to 1, 4 and 5; `pack` and `tags` added |
 | M12 Touch and tablet controls (**built after M5**) | [M12-touch.md](M12-touch.md) | **Done** (19 criteria, passing in iPad emulation). Manual checks on a real iPad deferred until one is available |
-| M13 Visual polish (first after the MVP) | Criteria will be written when it is planned (see REQUIREMENTS §11) | — |
-| M14+ Post-MVP | Criteria will be written when each feature is planned | — |
+| M13 Usability fixes (first after the MVP) | [M13-usability.md](M13-usability.md) | Draft, written on 2026-11-30 (24 criteria, 9 open decisions). From the usability audit and the M11 play-test. Awaiting approval |
+| M14 Visual polish (renumbered from M13 on 2026-11-30) | Criteria will be written from the design brief (`docs/design/brief.md`) | — |
+| M15+ Post-MVP | Criteria will be written when each feature is planned | — |
 
 Milestone numbers are IDs, not build order. The build order is in REQUIREMENTS §16.
 

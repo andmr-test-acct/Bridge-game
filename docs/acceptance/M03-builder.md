@@ -28,6 +28,7 @@
 
 ## Placing members
 - **AC-M3-01** `[Browser]` (§3). *Given* Wood is selected, *when* the user clicks grid point (0,0) and then (2,0), *then* the design has 1 member and 2 joints. The member is 2.00 m long, Wood, and both joints sit exactly on grid points.
+  - *Revised by AC-M13-06 and AC-M13-07 (2026-11-30):* a level now starts on Road, and after two clicks the placement chains on from the last joint.
 - **AC-M3-02** `[Browser]` (§3). *Given* a joint already at (2,0), *when* the user starts or ends a member within the snap distance of it, *then* the existing joint is reused, and no second joint appears within 1e-6 m of it.
 - **AC-M3-03** `[Browser]` (§3, §6). *Given* Wood (maximum length 2 m), *when* the user moves the cursor to a point 2.5 m from the start point, *then*:
   - the preview is shown as invalid;

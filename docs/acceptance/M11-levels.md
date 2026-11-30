@@ -13,7 +13,7 @@
 - New materials, vehicles or terrain types.
 - Wind and other loads (§10).
 - Level packs beyond `main`.
-- Visual polish (M13).
+- Visual polish (M14; renumbered from M13 on 2026-11-30, when M13 became the usability fixes).
 
 **What exists today, and the problem with it.**
 - The three starter levels are First crossing (rock, car, road and wood), Soft ground (soft soil, **truck**, **steel** allowed) and River crossing (river, truck, steel).

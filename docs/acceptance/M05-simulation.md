@@ -92,11 +92,12 @@ The sandbox lets you choose which vehicle to test with. In real levels (M6 onwar
 
 ## Manual sign-off
 - [x] A sensible truss holds when the car crosses. (The sag is real-scale: a few millimetres, too small to see. Decided on 2026-11-20 to leave it as is.)
-- [x] Failures look physically believable, with no flying apart or wild jitter. Confirmed after AC-M5-23 (vehicles keep their shape) and AC-M5-25 (nothing passes through rock). The gap still has no floor; that is part of M13.
+- [x] Failures look physically believable, with no flying apart or wild jitter. Confirmed after AC-M5-23 (vehicles keep their shape) and AC-M5-25 (nothing passes through rock). The gap still has no floor; that is part of M14 (visual polish, renumbered from M13 on 2026-11-30).
 - [x] Slow motion makes it easy to see the moment something fails. Confirmed with AC-M5-24 (starting a test in slow motion).
 
 ## End of a run, vehicles that leave the road, and the starting speed (added 2026-11-20, from play-testing)
 - **AC-M5-22** `[Browser]` (§5). **A run stops at its result.**
+  - *Revised by AC-M13-12 (2026-11-30):* the play-on is 1 simulated second after a win and 2 after a loss, instead of 3.
   - When the run reaches its result (win or loss), the clock stops: `getSim().time` stays at the time of the result, and the Test bar shows that time and the result.
   - The scene plays on for 3 more simulated seconds, so you can see what happens to the bridge and the vehicle. Then the run stops completely: nothing moves (`getSim().ended` is true), and only **Reset** still works.
   - *Since M6 (AC-M6-13):* when the run stops, the result panel appears over it, and leaving the panel is how you get back to Build. The Test bar's other buttons stay disabled underneath.
@@ -117,7 +118,7 @@ The sandbox lets you choose which vehicle to test with. In real levels (M6 onwar
   - **Members:** only their joints are checked, not every point along their length. This is a simplification.
   - **Falling vehicles:** a vehicle falling off the road is a rigid body. None of its wheels goes more than 1 cm into the rock, and no corner of the rock passes through its body. For example, a truck whose rear wheel is over the bank and whose centre of mass is over the gap tips over the edge and falls into the gap. It doesn't sink through the bank.
   - **Hanging vehicles** keep resting on the edge, as in AC-M5-23.
-  - **Below the banks:** the gap has no floor yet, so anything falling past the banks keeps falling. A floor such as a canyon bed or a river is part of M13.
+  - **Below the banks:** the gap has no floor yet, so anything falling past the banks keeps falling. A floor such as a canyon bed or a river is part of M14 (visual polish, renumbered from M13 on 2026-11-30).
 
 ## Force Analysis follow-ups (added 2026-11-21, from play-testing)
 These refine the M4 Force Analysis view, prompted by trying to understand why the wood bridge can't carry the heavy truck.

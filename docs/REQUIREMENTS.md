@@ -18,7 +18,7 @@ Bridge Builder is a 2D side-view bridge-building puzzle game that runs in the br
 ### Non-goals (MVP)
 - 3D, multiplayer, accounts or online backends.
 - Phone-sized screens. Desktop (mouse, keyboard and trackpad) comes first. Tablets such as an iPad are supported from milestone M12, which is built after M5.
-- Art assets or sound. The MVP look is flat vector, and colour shows the physics state. Richer visuals come straight after the MVP in **M13** (§11, §16).
+- Art assets or sound. The MVP look is flat vector, and colour shows the physics state. Richer visuals come straight after the MVP, in **M14** (§11, §16), after **M13**'s usability fixes.
 
 ---
 
@@ -55,6 +55,7 @@ Bridge Builder is a 2D side-view bridge-building puzzle game that runs in the br
 ## 3. Build mode [MVP]
 - Pick a material, click a joint or grid point, then click a second point to place a member. A member can't be longer than its material's maximum length.
 - Joints snap to a grid, and the grid size can be changed.
+- A new level starts on the Road material, and placing members chains on from the last joint (M13).
 - Undo and redo work with Ctrl+Z and Ctrl+Y. Members and joints can be deleted, and joints can be dragged. A bought pier can be selected and deleted, which sells it with its members (M9). A **Clear** button removes the whole bridge, after a confirmation, as one undoable step (M8).
 - The **mirror tool** places each member together with its reflection across the level's centre line.
 - The HUD shows the running cost against the budget and the number of members.
@@ -84,7 +85,7 @@ This is a static structural analysis that runs in build mode without starting th
   - **Cables** go slack under compression and carry no load.
   - **Soil anchors** pull out when the uplift or pull on them goes past their capacity.
 - **Controls:** play, pause, slow motion at 0.25×, and reset back to build mode. The starting speed (normal or slow motion) can be chosen before the test starts.
-- **End of a run:** the clock stops at the result. The scene plays on for a few seconds to show what happens, then stops until you reset.
+- **End of a run:** the clock stops at the result. The scene plays on for a moment to show what happens (about 1 s after a win, 2 s after a failure, M13), then stops until you reset.
 - **Nothing passes through rock:** bridge joints and falling vehicles stop against the terrain (AC-M5-25).
 - **Vehicles that leave the road** keep their shape. One whose centre of mass is still over the bank hangs off the edge, and otherwise it falls into the gap. Either way, that's a loss.
 - **Failure replay:** the game records frames while the test runs. On a failure it highlights the first member that broke, and the player can scrub back to the moment it happened.
@@ -238,7 +239,7 @@ Each feature lists the groundwork that goes into the MVP so it can be added late
 | Difficulty metadata | Sort and filter levels by difficulty | `difficulty` and `tags` fields |
 | Touch, tablet and trackpad controls (**M12**, built after M5) | Drag to place, with snapping visible before you release. Finger-sized snap areas. Connecting to the middle of a member. Two-finger pan and pinch zoom. The mouse wheel and trackpad pinch zoom; sideways trackpad swipes pan. Arrow and `+`/`−` keys. Test mode and Force Analysis usable by touch. A Cancel button. A layout that suits an iPad. Criteria are in [acceptance/M12-touch.md](acceptance/M12-touch.md) | All camera and builder input lives in `src/ui/` and is separate from the core editor, so the work stays in the input layer |
 | Labels toggle (key L) [Optional extra, to review at the end of the MVP] | Show the ID of every member and joint on the canvas, for studying a complex design. M4 already labels the selected joint's members and neighbours automatically (AC-M4-23) | The label drawing from AC-M4-23 is reused; only the toggle and its "show everything" mode are new |
-| Visual polish (**M13**, the first milestone after the MVP) | A game that looks good, not just one that works. Vehicles look like real cars and trucks (body shape, windows, wheels with hubs). Terrain has texture: rock strata, soil, grass on top. Vegetation such as trees and bushes on the banks. Water in river levels, with gentle motion, and scenery such as a waterfall, hills or mountains in the background. Possibly a sky with clouds, layered backgrounds that move at different speeds as you pan (parallax), and nicer-looking members (wood grain, steel, cables). A floor to every gap (a canyon bed, or a river that falling vehicles and wreckage splash into) instead of an endless drop | The physics never depends on how things are drawn: the renderers in `src/render/` only read positions and state, so the art can be replaced without touching the solvers or tests. Constraints for when it is planned: the single-file build must keep working offline, so art is drawn in code or embedded; and the physics colours (stress bands in Test mode, tension and compression in Force Analysis) must stay easy to read over the new scenery |
+| Visual polish (**M14**, after M13's usability fixes) | A game that looks good, not just one that works. Vehicles look like real cars and trucks (body shape, windows, wheels with hubs). Terrain has texture: rock strata, soil, grass on top. Vegetation such as trees and bushes on the banks. Water in river levels, with gentle motion, and scenery such as a waterfall, hills or mountains in the background. Possibly a sky with clouds, layered backgrounds that move at different speeds as you pan (parallax), and nicer-looking members (wood grain, steel, cables). A floor to every gap (a canyon bed, or a river that falling vehicles and wreckage splash into) instead of an endless drop | The physics never depends on how things are drawn: the renderers in `src/render/` only read positions and state, so the art can be replaced without touching the solvers or tests. Constraints for when it is planned: the single-file build must keep working offline, so art is drawn in code or embedded; and the physics colours (stress bands in Test mode, tension and compression in Force Analysis) must stay easy to read over the new scenery |
 | Mirror tool rework [Backlog] | You don't like how the M3 mirror tool works (feedback on 2026-11-18), and it is also awkward on the iPad. What should change is still to be discussed. Kept out of M12 on 2026-11-21; see the backlog in §16 | The mirror logic is contained in `Editor.addMember` and covered by AC-M3-20 and AC-M3-21 |
 
 **Guardrails:**
@@ -398,20 +399,21 @@ Milestone numbers are IDs. This list is in build order, and M12 is built straigh
 9. **Physics explanations.** The diagnosis rules, explanation cards with "See it" links, "Why this works", and the compare view.
 10. **Level validation pipeline.** The feasibility checks, the robustness runner, the optimiser CLI, calibration, and the CI checks.
 11. **Levels 1–10 and balancing.** For each level: author it, write its hints and explanation, run the optimiser to set the budget and stars, play-test it, and adjust.
-- **M13 (first after the MVP): Visual polish.** Realistic-looking vehicles, textured terrain, vegetation, water (rivers, a waterfall) and background scenery, so the game is visually appealing (§11). It is built once the game itself works well, and its criteria are written then.
-- **Post-MVP (milestones M14 onwards), roughly in this order:** wind and other environmental loads, then challenge objectives, the level editor, sandbox mode, the procedural generator and daily challenge, and finally sharing.
+- **M13 (first after the MVP): Usability fixes.** From the usability audit and the M11 play-test (`docs/design/`): fixed panel places with the camera framing what's left, a stable toolbar, starting on Road with chained placement, a pier that attaches joints at its top, Clear's two choices, a shorter wait for the result with the moment of failure behind it, plain-language explanation cards, a fixed "% of capacity" mode, and selectable panel text. See [acceptance/M13-usability.md](acceptance/M13-usability.md).
+- **M14: Visual polish** (renumbered from M13 on 2026-11-30). Realistic-looking vehicles, textured terrain, vegetation, water (rivers, a waterfall) and background scenery, so the game is visually appealing (§11). It is built once the game itself works well, and its criteria are written then.
+- **Post-MVP (milestones M15 onwards), roughly in this order:** wind and other environmental loads, then challenge objectives, the level editor, sandbox mode, the procedural generator and daily challenge, and finally sharing.
 
 **Backlog** (logged for later; each gets criteria when it is scheduled):
 | Item | Logged | Notes |
 |---|---|---|
 | Mirror tool rework | 2026-11-18, kept out of M12 on 2026-11-21 | You don't like how the M3 mirror tool works, and it's awkward on the iPad. Start by agreeing what it should do (for example: mirror the whole design on demand, show the mirrored preview while placing, or make mirroring a selection action), then write criteria. The code is contained in `Editor.addMember`, covered by AC-M3-20 and AC-M3-21 |
 | Labels toggle (key L) | 2026-11-20 | Optional extra: show every member and joint ID. Review at the end of the MVP |
-| Overlapping kN labels | 2026-11-20 | Force labels can overlap a little at a busy joint in the free body diagram. Accepted for now |
+| Overlapping kN labels | 2026-11-20 | Force labels can overlap a little at a busy joint in the free body diagram. Accepted for now. *2026-11-30:* M13 stops them overlapping in free body diagrams (AC-M13-17) |
 | Richer piers (post-MVP) | 2026-11-21 | M6 uses one pier slot per river level, bought by tapping its outline. Later options to consider: **several possible pier slots**, of which the player picks at most one (adds a placement decision); and **piers as a building material**, drawn anywhere on the riverbed (most freedom; needs new physics and level-design rules) |
 | Replay: scrubbing during a live run (post-MVP) | 2026-11-21 | Drag the timeline back while a test is still running, like rewinding live TV. M7 only replays a run after it has finished |
 | Replay: watch the last test from Build (post-MVP) | 2026-11-21 | A "watch the last test again" button after you've gone back to building. In M7 the replay is offered only on the result panel |
 | Breathing-room levels (post-MVP) | 2026-11-29 | As more levels are added after the MVP, insert easier levels between harder ones to give the player a break. Difficulty is a rating that can repeat or dip between packs, and level order is a separate list, so this needs no schema change |
-| Accessibility (post-MVP) | 2026-11-30 | A broader accessibility pass: colour-blind safety for the physics colours (stress bands, tension and compression, the guide's materials), for example patterns or labels as well as colour; text size and contrast; keyboard and screen-reader use of the panels. Not part of M13's visual polish |
+| Accessibility (post-MVP) | 2026-11-30 | A broader accessibility pass: colour-blind safety for the physics colours (stress bands, tension and compression, the guide's materials), for example patterns or labels as well as colour; text size and contrast; keyboard and screen-reader use of the panels. Not part of M14's visual polish |
 | Vehicle variations (post-MVP) | 2026-11-30 | Several designs and colours within each vehicle type (cars, trucks, heavy trucks), beyond the one colour per type planned for visual polish |
 | Camera follows wreckage into deep gaps (post-MVP) | 2026-11-30 | On deep canyons the floor is below the normal view; M14 shows a depth haze and a dust puff rising from below instead. Later, optionally let the camera follow wreckage down after a failure, then return |
 | Extra visual effects (post-MVP) | 2026-11-30 | The design brief's nice-to-haves, left out of M14: a pier dropping into place when bought, dust behind the wheels, ambient birds and fireflies, and a small camera shake on a heavy failure |

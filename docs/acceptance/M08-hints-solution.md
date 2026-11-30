@@ -190,6 +190,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - `loadLevel` keeps `hints` as written. A level without `hints`, and a v1 level fixture, still load, with no hints.
   - The schema version stays 2.
 - **AC-M8-11** `[Logic]` (§7.3, §8). *Revised 2026-11-21 (four tiers; decision 12).* **The three starter levels have their hints.**
+  - *Revised by AC-M13-09 (2026-11-30):* River crossing's hint 1 now teaches selling the pier with Select and Delete.
   - Each of `l01` to `l03` has `hints` with two texts and no `partial`, so hint 3 shows the first third of the span. Each passes the schema.
   - The tests check the structure, the length limit and the members of hint 3 (`partialIds`), as listed below. The texts are for your manual sign-off; the tests don't check the wording.
 
@@ -284,6 +285,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Load into editor
 - **AC-M8-06** `[Browser]` (§8). *Revised 2026-11-21 (part of hint 4; decision 11).* **Loading the solution, with one undo.**
+  - *Revised by AC-M13-22 (2026-11-30):* Load into editor now turns the full guide off.
   - **Load into editor** (`solution-load`) is shown only while the full guide is on, which means the visit is already assisted.
   - It replaces your design with the reference. The joints and members have the same IDs, positions and materials as the reference, and its `piers` are bought.
   - `getDesign().origin` is `'solution'`. The cost and the HUD equal the solution's cost.
@@ -321,6 +323,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - visit assisted: "You've seen the solution on this visit, so passes count as assisted. Leave the level and come back to build on your own."
     - origin `'solution'`: "Your design came from the solution, so passes count as assisted until it has no members left."
 - **AC-M8-08** `[Browser]` (§1, §2, §8). *Revised 2026-11-21 (decisions 1 and 10).* **Passing with help: semi-solid stars.**
+  - *Revised by AC-M13-15 (2026-11-30):* a semi-solid star is drawn half-filled, with no marker outside its box.
   - An assisted pass (AC-M8-23) earns stars as usual from `CostTier`, and the next level unlocks (AC-M6-07). `getResult().assisted` is true.
   - **The result panel after an assisted pass:**
     - `result-stars` has `data-stars` set to this run's stars and `data-assisted="true"`;
@@ -407,6 +410,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Touch and layout
 - **AC-M8-20** `[Browser]` (M12). *New.* **Hints work by touch.**
+  - *Revised by AC-M13-01 and AC-M13-05 (2026-11-30):* the hint panel lives in the left rail at full height and scrolls; portrait is no longer a target.
   - In both iPad orientations (1024 × 768 and 768 × 1024, DPR 2), each of these meets the 44 × 44 px rule and isn't cut off:
     - `hint-button` and `hint-toggle`;
     - `hint-guide-partial`, `hint-guide-full` and `solution-load`;
@@ -420,6 +424,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Clearing the bridge (added 2026-11-22, from M8 play-testing)
 - **AC-M8-24** `[Browser]` (§3). *New (decision 15).* **The Clear button.**
+  - *Revised by AC-M13-10 (2026-11-30):* Clear offers "Clear the structure (keep the road)", the default, and "Clear everything".
   - **Where it is:** **Clear** (`clear-design`) is in the Build toolbar, after Redo. It's there on levels, in the sandbox and on custom levels.
   - **When it's disabled:**
     - when the design is already empty, meaning no members, no joints and no bought piers;
