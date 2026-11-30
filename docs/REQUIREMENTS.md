@@ -275,7 +275,7 @@ The optimiser is an offline tool, run with `npm run optimize-level <id>`.
   - The **budget** is the best cost × 1.3–1.5. It is looser on early levels and tighter on later ones, based on `difficulty`.
   - The **★★★ threshold** is at most the best cost × 1.05, so three stars is always possible.
   - The **★★ threshold** sits between ★★★ and the budget.
-- **Drift check:** if the best cost moves by more than 10% from the stored values, for example after a material is tuned, the CI check fails and the level must be recalibrated. Every push re-checks the stored best design quickly. The full optimiser re-run happens on pull requests that change physics, materials, vehicles, levels or validation, and on demand; there's no nightly run (M10).
+- **Drift check:** if the best cost moves by more than 10% from the stored values, for example after a material is tuned, the CI check fails and the level must be recalibrated. Every CI run (pull requests and pushes to `main`) re-checks the stored best design quickly. The full optimiser re-run happens on pull requests that change physics, materials, vehicles, levels or validation, and on demand; there's no nightly run (M10).
 
 ### Step 4: Where the checks run
 - **CI and the test suite**, on every change. For every level:
@@ -355,7 +355,7 @@ There are three supported ways to run the game, and all of them are built from t
 - **Known limitation:** progress saved in `localStorage` belongs to the browser and the page's origin. For the single file, progress can reset if the file is moved, the browser is changed or site data is cleared. Exporting and importing progress to a file is a possible **[Future]** fix, but it isn't planned for now.
 
 **GitHub Actions workflows**
-- **CI** runs on every push and pull request. It runs lint, type checks, unit tests and level validation (§12), then builds both outputs. It uploads `bridge-game.html` as a downloadable workflow artifact, so the latest single file can be fetched from GitHub without Node.
+- **CI** runs on pull requests, on pushes to `main`, and on demand; changes that only touch docs (`docs/**`, `*.md`, `.claude/**`) don't start it (changed 2026-11-30, when the free Actions minutes ran out). It runs lint, type checks, unit tests and level validation (§12), then builds both outputs. It uploads `bridge-game.html` as a downloadable workflow artifact, so the latest single file can be fetched from GitHub without Node.
 - **Deploy** publishes `dist/` to GitHub Pages on pushes to the default branch. It is skipped until the repository is public and Pages is turned on, so it never fails before then.
 
 ---
