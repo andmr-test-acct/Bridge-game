@@ -5,7 +5,7 @@
 // unchanged; `why` is the plain lead of AC-M13-19's table, word for word, at most 3 sentences of at most 25 words,
 // using none of: chord, ∝, moment, ÷, compression, tension, utilisation, capacity, kN, strut. What happened, the fixes
 // and See it are as in M9 (recorded in tests/fixtures/m13/m9-cards.json), except the level-aware fix: on a level that
-// allows cable and has an anchor at least 4 m above the road, bottom-chord-tension and deck-overload gain the first
+// allows cable and has an anchor at least 2.5 m above the road (revised 2026-11-30 from 4 m), bottom-chord-tension and deck-overload gain the first
 // fix "Hold the middle up with cables from the high anchors." vehicle-left-road gains the variant `not-road`, tried
 // before `gap`.
 // The inputs for each row are in tests/support/cards-m13.ts.
@@ -100,7 +100,7 @@ describe('AC-M13-19: cards lead with plain words', () => {
   it('AC-M13-19: the level-aware fix on Cable stays itself: the level has cable and a high anchor', () => {
     const l = byId(LEVELS, 'cable-stays');
     expect(l.materials).toContain('cable');
-    expect(l.anchors.some((a) => a.y - l.road!.start.y >= 4)).toBe(true);
+    expect(l.anchors.some((a) => a.y - l.road!.start.y >= 2.5)).toBe(true);
   });
 });
 
