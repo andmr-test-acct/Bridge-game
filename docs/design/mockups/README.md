@@ -19,6 +19,10 @@
 | A. Soft pastel | [a-soft-pastel.html](a-soft-pastel.html) | ![A laptop](a-soft-pastel-laptop.png) | ![A iPad](a-soft-pastel-ipad.png) |
 | B. Bold cartoon | [b-bold-cartoon.html](b-bold-cartoon.html) | ![B laptop](b-bold-cartoon-laptop.png) | ![B iPad](b-bold-cartoon-ipad.png) |
 | C. Level moods (on B) | [c-level-moods.html](c-level-moods.html) | ![C laptop](c-level-moods-laptop.png) | ![C iPad](c-level-moods-ipad.png) |
+| D. Elements sheet for the brief (added 2026-11-30) | [d-elements.html](d-elements.html) | ![D laptop](d-elements-laptop.png) | ![D iPad](d-elements-ipad.png) |
+| E. Ten moods for the brief (added 2026-11-30) | [e-ten-moods.html](e-ten-moods.html) | ![E laptop](e-ten-moods-laptop.png) | ![E iPad](e-ten-moods-ipad.png) |
+
+**D and E** follow the decisions of 2026-11-30 and the [design brief](../brief.md). They use the brief's material colours (silver cable), vehicle colours (pink car, violet truck, teal heavy truck, numbered convoy), rock and soil anchors, the pier's three states, and the ten level moods. Where they differ from A to C, the brief wins.
 
 ---
 

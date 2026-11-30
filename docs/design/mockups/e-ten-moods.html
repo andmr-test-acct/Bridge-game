@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up E: ten moods</title>
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style>
+</head>
+<body>
+<!-- One mood per level in M11 order, each with its own terrain, floor and vehicle. Odd levels in the Build look, even levels in the Test look. -->
+<canvas id="c"></canvas>
+<script>
+// Low-poly scene engine for the M13 style mock-ups. Everything is drawn in code on a 2D canvas.
+// World units are metres, y up. Physics colours are exactly the game's (src/render/stress-colours.ts).
+'use strict';
+const STRESS = { ok: '#43a047', warn: '#fbc02d', danger: '#e53935' };
+
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hexToRgb(h) { return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); }
+function shade(hex, k) {
+  // k > 0 lightens towards white, k < 0 darkens towards black
+  const c = hexToRgb(hex);
+  const out = c.map((v) => Math.round(k >= 0 ? v + (255 - v) * k : v * (1 + k)));
+  return `rgb(${out[0]},${out[1]},${out[2]})`;
+}
+function mix(a, b, t) {
+  const x = hexToRgb(a), y = hexToRgb(b);
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+
+function makeView(rect, world) {
+  const z = Math.min(rect.w / (world.x1 - world.x0), rect.h / (world.y1 - world.y0));
+  const cx = (world.x0 + world.x1) / 2, cy = (world.y0 + world.y1) / 2;
+  return {
+    rect, z,
+    s: (x, y) => [rect.x + rect.w / 2 + (x - cx) * z, rect.y + rect.h / 2 - (y - cy) * z],
+    wx: (sx) => cx + (sx - rect.x - rect.w / 2) / z,
+    wy: (sy) => cy - (sy - rect.y - rect.h / 2) / z,
+  };
+}
+
+function poly(ctx, pts) {
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+}
+
+// Fill a screen polygon with faceted triangles: a jittered grid, each triangle a slightly different shade,
+// lit from the top left. `cell` is in px.
+function facets(ctx, pts, base, seed, cell, vary, light = 0.06) {
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const x0 = Math.min(...xs) - cell, x1 = Math.max(...xs) + cell, y0 = Math.min(...ys) - cell, y1 = Math.max(...ys) + cell;
+  const r = rng(seed);
+  const nx = Math.ceil((x1 - x0) / cell) + 1, ny = Math.ceil((y1 - y0) / cell) + 1;
+  const g = [];
+  for (let j = 0; j < ny; j++) {
+    g.push([]);
+    for (let i = 0; i < nx; i++) g[j].push([x0 + i * cell + (r() - 0.5) * cell * 0.7, y0 + j * cell + (r() - 0.5) * cell * 0.7]);
+  }
+  ctx.save();
+  poly(ctx, pts);
+  ctx.clip();
+  ctx.fillStyle = base;
+  ctx.fill();
+  const H = y1 - y0 || 1;
+  for (let j = 0; j < ny - 1; j++)
+    for (let i = 0; i < nx - 1; i++) {
+      const a = g[j][i], b = g[j][i + 1], c = g[j + 1][i], d = g[j + 1][i + 1];
+      for (const tri of (i + j) % 2 ? [[a, b, d], [a, d, c]] : [[a, b, c], [b, d, c]]) {
+        const my = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
+        const k = (r() - 0.5) * 2 * vary + light * (1 - (my - y0) / H) - light / 2;
+        ctx.fillStyle = shade(base, k);
+        poly(ctx, tri);
+        ctx.fill();
+        ctx.strokeStyle = ctx.fillStyle; // hide hairline seams
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      }
+    }
+  ctx.restore();
+}
+
+function sky(ctx, v, P) {
+  const { rect } = v;
+  const g = ctx.createLinearGradient(0, rect.y, 0, rect.y + rect.h);
+  P.sky.forEach((c, i) => g.addColorStop(i / (P.sky.length - 1), c));
+  ctx.fillStyle = g;
+  ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+  if (P.sun) {
+    const [sx, sy] = [rect.x + rect.w * P.sun.x, rect.y + rect.h * P.sun.y];
+    const R = rect.h * P.sun.r;
+    ctx.globalAlpha = 0.25;
+    ctx.fillStyle = P.sun.glow;
+    ctx.beginPath(); ctx.arc(sx, sy, R * 2.1, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+    const n = 12;
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2;
+      ctx.fillStyle = shade(P.sun.c, i % 2 ? 0.12 : 0);
+      poly(ctx, [[sx, sy], [sx + Math.cos(a0) * R, sy + Math.sin(a0) * R], [sx + Math.cos(a1) * R, sy + Math.sin(a1) * R]]);
+      ctx.fill();
+    }
+  }
+  if (P.clouds) {
+    const r = rng(P.seed + 7);
+    for (let k = 0; k < P.clouds; k++) cloud(ctx, rect.x + rect.w * (0.08 + r() * 0.84), rect.y + rect.h * (0.08 + r() * 0.22), rect.h * (0.05 + r() * 0.03), P, r);
+  }
+}
+
+function cloud(ctx, x, y, s, P, r) {
+  const puffs = [[-1.6, 0.3, 0.9], [-0.6, -0.2, 1.2], [0.6, -0.1, 1.05], [1.6, 0.35, 0.8]];
+  for (const [dx, dy, k] of puffs) {
+    const cx = x + dx * s, cy = y + dy * s, R = s * k;
+    const n = 7;
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * 6.283 + 0.3, a1 = ((i + 1) / n) * 6.283 + 0.3;
+      const lower = Math.sin((a0 + a1) / 2) > 0.2;
+      ctx.fillStyle = lower ? P.cloudShade : P.cloud;
+      poly(ctx, [[cx, cy], [cx + Math.cos(a0) * R, cy + Math.sin(a0) * R], [cx + Math.cos(a1) * R, cy + Math.sin(a1) * R]]);
+      ctx.fill();
+    }
+  }
+}
+
+// A row of faceted hills or mountains along the bottom of the band [yTop, yBase] (screen).
+function ridge(ctx, v, P, layer) {
+  const { rect } = v;
+  const r = rng(P.seed + layer.seed);
+  const yBase = layer.baseY ?? rect.y + rect.h * layer.base;
+  const pts = [];
+  let x = rect.x - 40;
+  while (x < rect.x + rect.w + 60) {
+    pts.push([x, yBase - rect.h * (layer.min + r() * (layer.max - layer.min))]);
+    x += rect.w * (layer.step * (0.7 + r() * 0.6));
+  }
+  // each peak: a light left face and a dark right face, down to the base
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const valley = [(a[0] + b[0]) / 2, Math.max(a[1], b[1]) + rect.h * layer.valley];
+    ctx.fillStyle = shade(layer.c, 0.07);
+    poly(ctx, [a, valley, [valley[0], yBase + 2], [a[0], yBase + 2]]); ctx.fill();
+    ctx.fillStyle = shade(layer.c, -0.07);
+    poly(ctx, [valley, b, [b[0], yBase + 2], [valley[0], yBase + 2]]); ctx.fill();
+    ctx.fillStyle = shade(layer.c, 0.13);
+    poly(ctx, [a, [a[0] + (valley[0] - a[0]) * 0.55, a[1] + (valley[1] - a[1]) * 0.75], [a[0] - 6, yBase + 2]]); ctx.fill();
+    if (layer.snow && a[1] < yBase - rect.h * layer.snow) {
+      ctx.fillStyle = '#f7f4ee';
+      poly(ctx, [a, [a[0] + 9, a[1] + 11], [a[0] + 2, a[1] + 8], [a[0] - 4, a[1] + 13], [a[0] - 9, a[1] + 10]]); ctx.fill();
+    }
+  }
+  ctx.fillStyle = layer.c;
+  ctx.fillRect(rect.x, yBase, rect.w, rect.y + rect.h - yBase);
+}
+
+function pine(ctx, x, y, h, P, outline) {
+  ctx.fillStyle = P.trunk; ctx.fillRect(x - h * 0.05, y - h * 0.22, h * 0.1, h * 0.22);
+  for (let k = 0; k < 3; k++) {
+    const by = y - h * (0.18 + k * 0.22), w = h * (0.34 - k * 0.07), ty = by - h * 0.38;
+    ctx.fillStyle = shade(P.leaf, 0.05); poly(ctx, [[x, ty], [x - w, by], [x, by]]); ctx.fill();
+    ctx.fillStyle = shade(P.leaf, -0.12); poly(ctx, [[x, ty], [x + w, by], [x, by]]); ctx.fill();
+    if (outline) { ctx.strokeStyle = outline.c; ctx.lineWidth = outline.w * 0.6; poly(ctx, [[x, ty], [x - w, by], [x + w, by]]); ctx.stroke(); }
+  }
+}
+function roundTree(ctx, x, y, h, P, outline) {
+  ctx.fillStyle = P.trunk; ctx.fillRect(x - h * 0.05, y - h * 0.4, h * 0.1, h * 0.4);
+  const cx = x, cy = y - h * 0.62, R = h * 0.36, n = 8;
+  const leaf = P.leaf2 || P.leaf;
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * 6.283 - 1.2, a1 = ((i + 1) / n) * 6.283 - 1.2;
+    ctx.fillStyle = shade(leaf, Math.cos((a0 + a1) / 2 + 2.4) * 0.12);
+    poly(ctx, [[cx, cy], [cx + Math.cos(a0) * R, cy + Math.sin(a0) * R], [cx + Math.cos(a1) * R, cy + Math.sin(a1) * R]]); ctx.fill();
+  }
+  if (outline) {
+    ctx.strokeStyle = outline.c; ctx.lineWidth = outline.w * 0.6; ctx.beginPath();
+    for (let i = 0; i <= n; i++) { const a = (i / n) * 6.283 - 1.2; i ? ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R) : ctx.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); }
+    ctx.stroke();
+  }
+}
+function cactus(ctx, x, y, h, P, outline) {
+  const w = h * 0.16, c = P.leaf;
+  const part = (px, py, pw, ph) => {
+    ctx.fillStyle = shade(c, 0.06); ctx.fillRect(px, py, pw / 2, ph);
+    ctx.fillStyle = shade(c, -0.1); ctx.fillRect(px + pw / 2, py, pw / 2, ph);
+    if (outline) { ctx.strokeStyle = outline.c; ctx.lineWidth = outline.w * 0.5; ctx.strokeRect(px, py, pw, ph); }
+  };
+  part(x - w / 2, y - h, w, h);
+  part(x - w * 2, y - h * 0.62, w * 0.8, h * 0.3);
+  part(x - w * 2, y - h * 0.38, w * 1.6, w * 0.7);
+  part(x + w * 1.2, y - h * 0.75, w * 0.8, h * 0.32);
+  part(x + w * 0.4, y - h * 0.48, w * 1.6, w * 0.7);
+}
+function reeds(ctx, x, y, h, P, r) {
+  for (let i = 0; i < 6; i++) {
+    const dx = (r() - 0.5) * h * 0.6, hh = h * (0.6 + r() * 0.4), lean = (r() - 0.5) * h * 0.3;
+    ctx.strokeStyle = shade(P.reed, (r() - 0.5) * 0.2); ctx.lineWidth = Math.max(1.5, h * 0.05);
+    ctx.beginPath(); ctx.moveTo(x + dx, y); ctx.lineTo(x + dx + lean, y - hh); ctx.stroke();
+    if (r() > 0.5) { ctx.fillStyle = P.reedTop; ctx.fillRect(x + dx + lean - h * 0.04, y - hh - h * 0.02, h * 0.08, h * 0.18); }
+  }
+}
+
+// Terrain: banks are world polygons, faceted, with a grass (or sand) cap and strata lines.
+function bank(ctx, v, P, polyW, seed, outline, opts = {}) {
+  const pts = polyW.map(([x, y]) => v.s(x, y));
+  facets(ctx, pts, opts.earth || P.earth, seed, Math.max(18, v.z * 1.1), P.facetVar, 0.1);
+  // strata: darker bands every ~1.6 m below the top
+  const top = Math.max(...polyW.map((p) => p[1]));
+  ctx.save(); poly(ctx, pts); ctx.clip();
+  const r = rng(seed + 3);
+  for (let k = 1; k < 9; k++) {
+    const yy = top - k * 1.6 - r() * 0.4;
+    ctx.fillStyle = shade(opts.earth || P.earth, -0.08 - (k % 2) * 0.05);
+    const x0 = Math.min(...polyW.map((p) => p[0])) - 2, x1 = Math.max(...polyW.map((p) => p[0])) + 2;
+    const band = [];
+    for (let x = x0; x <= x1; x += 1.3) band.push(v.s(x, yy + (r() - 0.5) * 0.25));
+    for (let x = x1; x >= x0; x -= 1.3) band.push(v.s(x, yy - 0.18 + (r() - 0.5) * 0.12));
+    poly(ctx, band); ctx.fill();
+  }
+  ctx.restore();
+  if (outline) { ctx.strokeStyle = outline.c; ctx.lineWidth = outline.w; poly(ctx, pts); ctx.stroke(); }
+}
+function cap(ctx, v, P, x0, x1, y, seed, outline, colour) {
+  // a jagged grass (or sand) band along the bank top
+  const r = rng(seed);
+  const c = colour || P.grass;
+  const top = [], bot = [];
+  for (let x = x0; x <= x1 + 1e-9; x += 0.5) { top.push(v.s(x, y + 0.08 + r() * 0.12)); bot.push(v.s(x, y - 0.25 - r() * 0.15)); }
+  ctx.fillStyle = c; poly(ctx, [...top, ...bot.reverse()]); ctx.fill();
+  ctx.fillStyle = shade(c, 0.18);
+  for (let i = 0; i < top.length - 1; i += 2) { poly(ctx, [top[i], top[i + 1], [top[i][0], top[i][1] + v.z * 0.12]]); ctx.fill(); }
+  if (outline) { ctx.strokeStyle = outline.c; ctx.lineWidth = outline.w * 0.8; ctx.beginPath(); top.forEach(([x, yy], i) => (i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy))); ctx.stroke(); }
+}
+
+function water(ctx, v, P, x0, x1, ySurf, yBed, t, outline) {
+  const top = [];
+  for (let x = x0; x <= x1 + 1e-9; x += 0.5) top.push(v.s(x, ySurf + Math.sin(x * 1.3 + t * 1.6) * 0.06 + Math.sin(x * 0.7 - t) * 0.04));
+  const pts = [...top, v.s(x1, yBed), v.s(x0, yBed)];
+  const [, sy] = v.s(0, ySurf), [, by] = v.s(0, yBed);
+  const g = ctx.createLinearGradient(0, sy, 0, by);
+  g.addColorStop(0, P.water[0]); g.addColorStop(1, P.water[1]);
+  ctx.save(); poly(ctx, pts); ctx.clip();
+  ctx.fillStyle = g; ctx.fillRect(v.s(x0, 0)[0] - 2, sy - 10, v.s(x1, 0)[0] - v.s(x0, 0)[0] + 4, by - sy + 20);
+  // faceted shimmer: a few slanted light triangles that drift with time
+  const r = rng(P.seed + 11);
+  for (let i = 0; i < 14; i++) {
+    const x = x0 + ((r() * (x1 - x0) + t * 0.35 * (0.5 + r())) % (x1 - x0));
+    const y = ySurf - 0.25 - r() * (ySurf - yBed - 0.6);
+    const w = 0.5 + r() * 0.9;
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.08 + r() * 0.1) + ')';
+    poly(ctx, [v.s(x, y), v.s(x + w, y + 0.06), v.s(x + w * 0.6, y - 0.1)]); ctx.fill();
+  }
+  ctx.restore();
+  ctx.strokeStyle = P.waterLine; ctx.lineWidth = Math.max(2, v.z * 0.07);
+  ctx.beginPath(); top.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+  if (outline) { ctx.strokeStyle = outline.c; ctx.lineWidth = outline.w * 0.5; ctx.globalAlpha = 0.4; ctx.stroke(); ctx.globalAlpha = 1; }
+}
+
+function pier(ctx, v, P, x, yTop, yBot, outline) {
+  const w = 0.5;
+  const pts = [v.s(x - w * 0.85, yTop - 0.35), v.s(x + w * 0.85, yTop - 0.35), v.s(x + w, yBot), v.s(x - w, yBot)];
+  facets(ctx, pts, P.concrete, 77, Math.max(12, v.z * 0.6), P.facetVar * 0.8, 0.12);
+  ctx.fillStyle = shade(P.concrete, -0.1);
+  poly(ctx, [v.s(x, yTop - 0.35), v.s(x + w * 0.85, yTop - 0.35), v.s(x + w, yBot), v.s(x, yBot)]); ctx.globalAlpha = 0.35; ctx.fill(); ctx.globalAlpha = 1;
+  const capPts = [v.s(x - 0.8, yTop), v.s(x + 0.8, yTop), v.s(x + 0.65, yTop - 0.4), v.s(x - 0.65, yTop - 0.4)];
+  ctx.fillStyle = shade(P.concrete, 0.12); poly(ctx, capPts); ctx.fill();
+  if (outline) { ctx.strokeStyle = outline.c; ctx.lineWidth = outline.w; poly(ctx, pts); ctx.stroke(); poly(ctx, capPts); ctx.stroke(); }
+}
+
+// ---- Bridge ----
+
+// ===== Brief additions (M14 design brief, 2026-11-30) =====
+const OUTLINE = '#1e1b2e';
+const STYLE = {
+  outline: { c: OUTLINE, w: 2.5 }, facetVar: 0.075, memberScale: 1.15, anchor: OUTLINE, concrete: '#cbc5bd',
+  mat: { road: '#3a3d4a', wood: '#e39a4a', steel: '#8fb0d8', cable: '#d0d6de' },
+  guide: { road: '#7a8090', wood: '#e39a4a', steel: '#8fb0d8', cable: '#d0d6de', outline: '#111827' },
+  vehicles: {
+    car: { body: '#ec4899', trim: '#fff4e0', window: '#9fe6ff', wheel: '#2a2738', hub: '#e8e6f0' },
+    truck: { body: '#8b5cf6', trim: '#fff4e0', window: '#9fe6ff', wheel: '#2a2738', hub: '#e8e6f0' },
+    'heavy-truck': { body: '#0e9f9a', trim: '#fff4e0', window: '#9fe6ff', wheel: '#2a2738', hub: '#e8e6f0' },
+  },
+};
+const FA = { tension: ['#bdd7ee', '#084594'], compression: ['#fcbba1', '#a50f15'], slack: '#9e9e9e' };
+const FA_WASH = 0.55;
+
+function moodPalette(m, seed) {
+  const sb = m.sky[m.sky.length - 1];
+  return {
+    ...STYLE, ...m, seed,
+    sun: m.sun ? { c: m.sun.c, glow: mix(m.sun.c, '#ffffff', 0.5), x: m.sun.x, y: m.sun.y, r: 0.07 } : null,
+    clouds: m.time === 'overcast' ? 5 : m.time === 'midday' ? 2 : 3,
+    farW: mix(m.far, sb, 0.35), nearW: mix(m.near, sb, 0.2), backWallC: mix(m.earth, sb, 0.45),
+    farLeaf: m.horizonTrees, grass: m.cap, waterLine: m.water ? m.water[2] : '#fff',
+    reed: '#8a8a3a', reedTop: '#5a3a22', snow: m.props.includes('snowcap') ? 0.2 : 0,
+  };
+}
+
+function rampColour(kind, u) {
+  const [a, b] = FA[kind];
+  return mix(a, b, Math.sqrt(Math.min(1, u)));
+}
+
+// One member in any look: 'build', 'test' (band), 'fa' (state, u), 'guide'.
+function member2(ctx, v, a, b, mat, look, info, P) {
+  const [ax, ay] = v.s(a.x, a.y), [bx, by] = v.s(b.x, b.y);
+  const len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux;
+  const W = { road: 0.34, wood: 0.2, steel: 0.24, cable: 0.075 }[mat];
+  const w = Math.max(mat === 'cable' ? 3 : 4.5, W * v.z * P.memberScale);
+  const quad = (o0, o1) => [[ax + nx * o0, ay + ny * o0], [bx + nx * o0, by + ny * o0], [bx + nx * o1, by + ny * o1], [ax + nx * o1, ay + ny * o1]];
+  const line = (col, lw, dash) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]); };
+  if (look === 'guide') {
+    ctx.lineCap = 'butt';
+    const gw = mat === 'road' ? 4 : 3;
+    line(P.guide.outline, gw + 2, [10, 6]); line(P.guide[mat], gw, [10, 6]);
+    return;
+  }
+  ctx.lineCap = mat === 'cable' ? 'round' : 'butt';
+  const slack = look === 'fa' && info.state === 'slack';
+  line(OUTLINE, w + P.outline.w * 2);
+  let fill;
+  if (look === 'build') fill = P.mat[mat];
+  else if (look === 'test') fill = STRESS[info.band];
+  else fill = slack ? FA.slack : rampColour(info.state, info.u);
+  if (slack) { line('#ffffff', w); line(fill, w, [6, 4]); return; }
+  const detail = look === 'build';
+  if (mat === 'cable') {
+    line(fill, w);
+    ctx.strokeStyle = detail ? '#5d6673' : 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1.2;
+    for (let d = 4; d < len - 2; d += 5) { const px = ax + ux * d, py = ay + uy * d; ctx.beginPath(); ctx.moveTo(px - nx * w * 0.5 - ux * 1.6, py - ny * w * 0.5 - uy * 1.6); ctx.lineTo(px + nx * w * 0.5 + ux * 1.6, py + ny * w * 0.5 + uy * 1.6); ctx.stroke(); }
+  } else {
+    ctx.fillStyle = fill; poly(ctx, quad(-w / 2, w / 2)); ctx.fill();
+    const edge = Math.max(1.5, w * 0.22);
+    if (mat === 'road') {
+      ctx.fillStyle = detail ? '#5a5f6b' : 'rgba(0,0,0,0.25)'; poly(ctx, quad(w / 2, w / 2 - edge)); ctx.fill();
+      if (detail) line('rgba(255,255,255,0.9)', Math.max(1, w * 0.13), [w * 0.9, w * 0.9]);
+      else { ctx.fillStyle = 'rgba(0,0,0,0.25)'; poly(ctx, quad(-w / 2, -w / 2 + edge * 0.6)); ctx.fill(); }
+    } else if (mat === 'wood') {
+      ctx.strokeStyle = detail ? '#b06f2e' : 'rgba(0,0,0,0.22)'; ctx.lineWidth = 1;
+      for (const o of [-w * 0.18, w * 0.2]) { ctx.setLineDash([len * 0.22, len * 0.06]); ctx.lineDashOffset = o * 7; ctx.beginPath(); ctx.moveTo(ax + nx * o, ay + ny * o); ctx.lineTo(bx + nx * o, by + ny * o); ctx.stroke(); }
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      ctx.fillStyle = detail ? '#f0b878' : 'rgba(255,255,255,0.18)'; poly(ctx, quad(w / 2, w / 2 - edge * 0.8)); ctx.fill();
+    } else if (mat === 'steel') {
+      ctx.fillStyle = detail ? '#4f6d92' : 'rgba(0,0,0,0.25)';
+      poly(ctx, quad(w / 2, w / 2 - edge)); ctx.fill(); poly(ctx, quad(-w / 2, -w / 2 + edge)); ctx.fill();
+      ctx.fillStyle = detail ? '#e6eef8' : 'rgba(255,255,255,0.55)';
+      for (const d of [w * 0.9, len - w * 0.9]) { ctx.beginPath(); ctx.arc(ax + ux * d, ay + uy * d, Math.max(1.2, w * 0.1), 0, 7); ctx.fill(); }
+    }
+  }
+  if (look === 'test' && info.band === 'danger') {
+    ctx.save(); ctx.globalAlpha = 0.35; ctx.strokeStyle = STRESS.danger; ctx.lineWidth = w + 10; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.restore();
+  }
+}
+
+function joint2(ctx, v, p) {
+  const [x, y] = v.s(p.x, p.y), r = Math.max(4, v.z * 0.12);
+  ctx.fillStyle = '#ffffff'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
+}
+
+// Anchors: rock = dark triangle on a grey hatched rock footing; soil = a timber plate on stakes with a kN tag.
+function anchor2(ctx, v, p, ground, support, cap) {
+  const [x, y] = v.s(p.x, p.y), s = Math.max(9, v.z * 0.34);
+  ctx.lineWidth = 2; ctx.strokeStyle = OUTLINE;
+  if (ground === 'rock') {
+    ctx.fillStyle = '#9aa0aa'; poly(ctx, [[x - s, y + s * 1.05], [x + s, y + s * 1.05], [x + s * 0.8, y + s * 1.55], [x - s * 0.8, y + s * 1.55]]); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#5c6270'; ctx.lineWidth = 1.2;
+    for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(x + i * s * 0.35 - 3, y + s * 1.5); ctx.lineTo(x + i * s * 0.35 + 3, y + s * 1.1); ctx.stroke(); }
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2;
+  } else {
+    ctx.fillStyle = '#8a5a32';
+    for (const dx of [-0.6, 0.45]) { poly(ctx, [[x + dx * s, y + s * 1.05], [x + (dx + 0.2) * s, y + s * 1.05], [x + (dx + 0.1) * s, y + s * 2.1]]); ctx.fill(); ctx.stroke(); }
+    ctx.fillStyle = '#b07a46'; poly(ctx, [[x - s * 1.1, y + s * 0.85], [x + s * 1.1, y + s * 0.85], [x + s * 1.1, y + s * 1.15], [x - s * 1.1, y + s * 1.15]]); ctx.fill(); ctx.stroke();
+  }
+  if (support === 'roller') {
+    poly(ctx, [[x, y], [x - s * 0.7, y + s * 0.55], [x + s * 0.7, y + s * 0.55]]); ctx.fillStyle = OUTLINE; ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    for (const dx of [-0.4, 0.4]) { ctx.beginPath(); ctx.arc(x + dx * s, y + s * 0.72, s * 0.17, 0, 7); ctx.fill(); ctx.stroke(); }
+  } else {
+    poly(ctx, [[x, y], [x - s * 0.75, y + s * 0.85], [x + s * 0.75, y + s * 0.85]]); ctx.fillStyle = OUTLINE; ctx.fill();
+  }
+  if (ground === 'soil' && cap) {
+    ctx.font = '600 11px system-ui, sans-serif'; const t = cap + ' kN', tw = ctx.measureText(t).width + 10;
+    ctx.fillStyle = '#fff4e0'; ctx.beginPath(); ctx.roundRect(x - tw / 2, y + s * 2.2, tw, 17, 8); ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = OUTLINE; ctx.fillText(t, x - tw / 2 + 5, y + s * 2.2 + 12.5);
+  }
+}
+
+// Pier slot states: 'slot' (not bought: ghost and price), 'bought', 'selected'.
+function pier2(ctx, v, P, x, yTop, yBot, state, cost) {
+  const w = 0.5;
+  const body = [v.s(x - w * 0.85, yTop - 0.35), v.s(x + w * 0.85, yTop - 0.35), v.s(x + w, yBot), v.s(x - w, yBot)];
+  const capP = [v.s(x - 0.8, yTop), v.s(x + 0.8, yTop), v.s(x + 0.65, yTop - 0.4), v.s(x - 0.65, yTop - 0.4)];
+  if (state === 'slot') {
+    ctx.save(); ctx.globalAlpha = 0.35; poly(ctx, body); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
+    ctx.setLineDash([7, 5]); ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2; poly(ctx, body); ctx.stroke(); poly(ctx, capP); ctx.stroke(); ctx.setLineDash([]);
+    const [cx, cy] = v.s(x, (yTop + yBot) / 2);
+    ctx.font = '600 12px system-ui, sans-serif'; const t = 'Pier $' + cost.toLocaleString('en-US'), tw = ctx.measureText(t).width + 12;
+    ctx.fillStyle = '#fff4e0'; ctx.beginPath(); ctx.roundRect(cx - tw / 2, cy - 10, tw, 20, 10); ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = OUTLINE; ctx.fillText(t, cx - tw / 2 + 6, cy + 4.5);
+    return;
+  }
+  facets(ctx, body, P.concrete, 77, Math.max(12, v.z * 0.6), 0.06, 0.12);
+  ctx.fillStyle = shade(P.concrete, 0.12); poly(ctx, capP); ctx.fill();
+  ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.5; poly(ctx, body); ctx.stroke(); poly(ctx, capP); ctx.stroke();
+  if (state === 'selected') { ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 3; poly(ctx, [capP[0], capP[1], body[2], body[3]]); ctx.stroke(); }
+}
+
+// Vehicles: x is the front bumper (m); wheels on the road at y = 0. Drawn behind the web members.
+function vehicle(ctx, v, x, type, P, decal) {
+  const C = P.vehicles[type], z = v.z;
+  const s = (dx, dy) => v.s(x + dx, dy);
+  const out = (pts) => { ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.5; poly(ctx, pts); ctx.stroke(); };
+  const fillP = (pts, c) => { ctx.fillStyle = c; poly(ctx, pts); ctx.fill(); };
+  const wheel = (wx, R) => {
+    const [cx, cy] = s(wx, R), r = R * z, n = 8;
+    for (let i = 0; i < n; i++) { const a0 = (i / n) * 6.283, a1 = ((i + 1) / n) * 6.283; fillP([[cx, cy], [cx + Math.cos(a0) * r, cy + Math.sin(a0) * r], [cx + Math.cos(a1) * r, cy + Math.sin(a1) * r]], shade(C.wheel, i % 2 ? 0.12 : -0.04)); }
+    ctx.fillStyle = C.hub; ctx.beginPath(); ctx.arc(cx, cy, r * 0.42, 0, 7); ctx.fill();
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+  };
+  if (type === 'car') {
+    // a rounded, bubbly hatchback: 3.6 m long, wheelbase 2.5 m
+    const R = 0.36;
+    const body = [s(0.45, 0.25), s(0.5, 0.75), s(0.1, 0.95), s(-0.75, 1.05), s(-1.35, 1.65), s(-2.75, 1.65), s(-3.15, 1.0), s(-3.2, 0.25)];
+    fillP(body, C.body);
+    fillP([s(0.45, 0.25), s(0.5, 0.75), s(0.1, 0.95), s(-0.75, 1.05), s(-0.9, 0.25)], shade(C.body, -0.1));
+    fillP([s(-0.85, 1.05), s(-1.4, 1.55), s(-2.0, 1.55), s(-2.0, 1.05)], C.window);
+    fillP([s(-2.15, 1.05), s(-2.15, 1.55), s(-2.7, 1.55), s(-3.0, 1.05)], C.window);
+    fillP([s(-3.2, 0.55), s(0.5, 0.55), s(0.5, 0.68), s(-3.2, 0.68)], C.trim);
+    out(body);
+    wheel(-0.25, R); wheel(-2.75, R);
+    return;
+  }
+  if (type === 'truck') {
+    const R = 0.42 * 1.15;
+    const box = [s(-5.6, 0.55), s(-1.55, 0.55), s(-1.55, 2.6), s(-5.6, 2.6)];
+    fillP(box, C.body); fillP([box[0], box[3], s(-4.3, 2.6), s(-5.2, 0.55)], shade(C.body, 0.12));
+    fillP([s(-5.4, 1.35), s(-1.75, 1.35), s(-1.75, 1.62), s(-5.4, 1.62)], C.trim);
+    out(box);
+    if (decal) { const [dx, dy] = s(-3.6, 2.05); ctx.fillStyle = C.trim; ctx.beginPath(); ctx.arc(dx, dy, 0.38 * z, 0, 7); ctx.fill(); ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = OUTLINE; ctx.font = `700 ${Math.round(0.5 * z)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillText(decal, dx, dy + 0.18 * z); ctx.textAlign = 'left'; }
+    const cab = [s(-1.45, 0.5), s(0.1, 0.5), s(0.1, 1.35), s(-0.3, 2.1), s(-1.45, 2.2)];
+    fillP(cab, C.trim); fillP([s(0.1, 0.5), s(0.1, 1.35), s(-0.3, 2.1), s(-0.5, 0.5)], shade(C.trim, -0.12));
+    fillP([s(-1.2, 1.35), s(-0.15, 1.35), s(-0.4, 1.95), s(-1.2, 2.0)], C.window);
+    fillP([s(-1.45, 0.5), s(0.1, 0.5), s(0.1, 0.75), s(-1.45, 0.75)], C.body);
+    out(cab);
+    wheel(-0.6, R); wheel(-4.6, R);
+    return;
+  }
+  // heavy truck: a long flatbed with a big crate, three axles (0, 4, 5.5 m)
+  const R = 0.5;
+  const bed = [s(-7.1, 0.75), s(-1.7, 0.75), s(-1.7, 1.1), s(-7.1, 1.1)];
+  fillP(bed, shade(C.body, -0.25)); out(bed);
+  const crate = [s(-6.9, 1.1), s(-2.2, 1.1), s(-2.2, 2.9), s(-6.9, 2.9)];
+  fillP(crate, C.body); fillP([crate[0], crate[3], s(-5.6, 2.9), s(-6.4, 1.1)], shade(C.body, 0.12));
+  ctx.strokeStyle = shade(C.body, -0.3); ctx.lineWidth = 2;
+  for (const dx of [-5.7, -4.55, -3.4]) { const [a1, a2] = s(dx, 1.1), [b1, b2] = s(dx, 2.9); ctx.beginPath(); ctx.moveTo(a1, a2); ctx.lineTo(b1, b2); ctx.stroke(); }
+  out(crate);
+  const cab = [s(-1.6, 0.6), s(0.15, 0.6), s(0.15, 1.6), s(-0.25, 2.55), s(-1.6, 2.65)];
+  fillP(cab, C.body); fillP([s(0.15, 0.6), s(0.15, 1.6), s(-0.25, 2.55), s(-0.45, 0.6)], shade(C.body, -0.14));
+  fillP([s(-1.35, 1.6), s(-0.12, 1.6), s(-0.4, 2.35), s(-1.35, 2.42)], C.window);
+  fillP([s(-1.6, 0.6), s(0.15, 0.6), s(0.15, 0.85), s(-1.6, 0.85)], C.trim);
+  out(cab);
+  // exhaust stack
+  const st = [s(-1.75, 2.0), s(-1.62, 2.0), s(-1.62, 3.1), s(-1.75, 3.1)]; fillP(st, '#9aa0aa'); out(st);
+  wheel(-0.6, R); wheel(-4.6, R); wheel(-6.1, R);
+}
+const VEHICLE_LEN = { car: 3.65, truck: 5.75, 'heavy-truck': 7.25 };
+
+function flag2(ctx, v, x, y) {
+  const [px, py] = v.s(x, y), h = Math.max(40, v.z * 2.2), c = Math.max(7, v.z * 0.3);
+  ctx.strokeStyle = OUTLINE; ctx.lineWidth = Math.max(2.5, v.z * 0.07);
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - h); ctx.stroke();
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) % 2 ? '#222' : '#fff'; ctx.fillRect(px + i * c, py - h + j * c, c, c); }
+  ctx.lineWidth = 2; ctx.strokeRect(px, py - h, 3 * c, 2 * c);
+}
+
+// ---- A level scene from simple level data ----
+// L: { span, depth, terrain: 'rock'|'soil'|'river'|'canyon', high: [[x0,x1,top]...], pier: {x, cost, state}|null,
+//      soil: kN|null, soilSides: 'road' , cables: [[anchorId, jointId]...], steel: bool, vehicles: [..], bands: {}, look }
+function levelScene(ctx, v, P, L, t) {
+  sky(ctx, v, P);
+  const roadY = v.s(0, 0)[1];
+  const horizon = L.terrain === 'canyon' ? v.s(0, 3)[1] : roadY + v.z * 0.3;
+  ridge(ctx, v, P, { seed: 1, c: P.farW, baseY: horizon, min: 0.12, max: 0.27, step: 0.09, valley: 0.08, snow: P.snow });
+  ridge(ctx, v, P, { seed: 2, c: P.nearW, baseY: horizon + 2, min: 0.03, max: 0.09, step: 0.12, valley: 0.04 });
+  const r = rng(P.seed + 5);
+  for (let i = 0; i < 14; i++) {
+    const x = v.rect.x + r() * v.rect.w, y = horizon - v.rect.h * r() * 0.03, h = v.z * (0.8 + r() * 0.5);
+    const tp = { ...P, leaf: mix(P.horizonTrees, P.sky[2], 0.25), leaf2: mix(P.horizonTrees, P.sky[2], 0.25) };
+    if (P.props.includes('cactus')) cactus(ctx, x, y, h * 0.8, tp, null); else (i % 3 ? pine : roundTree)(ctx, x, y, h, tp, null);
+  }
+  const xL = v.wx(v.rect.x) - 1, xR = v.wx(v.rect.x + v.rect.w) + 1, bottom = v.wy(v.rect.y + v.rect.h) - 1;
+  const S = L.span, D = L.depth, out = P.outline;
+  const floorY = -D;
+  // the gap: far wall, then the floor
+  const fw = P.backWallC;
+  facets(ctx, [v.s(-0.5, -0.2), v.s(S + 0.5, -0.2), v.s(S + 0.5, Math.max(floorY, bottom)), v.s(-0.5, Math.max(floorY, bottom))], fw, 33, Math.max(16, v.z * 1.2), 0.06, 0.12);
+  if (L.terrain === 'canyon') {
+    // depth haze: the deeper, the paler
+    const [, y0] = v.s(0, -2), [, y1] = v.s(0, Math.max(floorY, bottom));
+    const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, mix(P.sky[2], '#ffffff', 0.3) + 'cc');
+    ctx.fillStyle = g; const [a] = v.s(-0.5, 0), [b] = v.s(S + 0.5, 0); ctx.fillRect(a, y0, b - a, y1 - y0);
+  }
+  if (floorY > bottom) {
+    if (P.water) {
+      const surf = L.terrain === 'river' ? floorY + 1.6 : floorY + 0.5;
+      bank(ctx, v, P, [[-0.5, floorY], [S + 0.5, floorY], [S + 0.5, bottom], [-0.5, bottom]], 31, null, { earth: P.bed });
+      water(ctx, v, P, -0.2, S + 0.2, surf, floorY, t, out);
+    } else {
+      bank(ctx, v, P, [[-0.5, floorY + 0.3], [S + 0.5, floorY + 0.3], [S + 0.5, bottom], [-0.5, bottom]], 31, null, { earth: P.bed });
+      const rr = rng(4);
+      for (let i = 0; i < 18; i++) { const [px, py] = v.s(0.3 + rr() * (S - 0.6), floorY - rr() * 0.6); ctx.fillStyle = shade(P.bed, -0.15 - rr() * 0.15); poly(ctx, [[px, py], [px + 5, py - 3], [px + 9, py + 1], [px + 4, py + 4]]); ctx.fill(); }
+    }
+  }
+  const bankEarth = L.soil ? P.earth : P.earth;
+  bank(ctx, v, P, [[xL, 0], [0, 0], [0, -1.5], [-0.25, -3], [0.1, floorY], [0.3, bottom], [xL, bottom]], 21, out, { earth: bankEarth });
+  bank(ctx, v, P, [[S, 0], [xR, 0], [xR, bottom], [S - 0.3, bottom], [S - 0.1, floorY], [S + 0.25, -3], [S, -1.5]], 22, out, { earth: bankEarth });
+  for (const [x0, x1, top] of L.high || []) {
+    bank(ctx, v, P, [[x0, 0], [x1, 0], [x1, top], [x0, top]], 60 + x0, out, { earth: L.highEarth ? P[L.highEarth] || L.highEarth : P.earth });
+    cap(ctx, v, P, x0, x1, top, 70 + x0, out);
+  }
+  cap(ctx, v, P, xL, 0, 0, 41, out, L.soil ? mix(P.cap, P.earth, 0.35) : P.cap);
+  cap(ctx, v, P, S, xR, 0, 42, out, L.soil ? mix(P.cap, P.earth, 0.35) : P.cap);
+  // bank-side props
+  const rr = rng(P.seed + 9);
+  for (const [x, i] of [[-4.0, 0], [-2.4, 1], [S + 2.6, 1], [S + 4.2, 0]]) {
+    const at = v.s(x, 0.05);
+    if (P.props.includes('cactus')) cactus(ctx, ...at, v.z * (1.3 + i * 0.4), P, out);
+    else if (P.props.includes('russet')) roundTree(ctx, ...at, v.z * 2.1, { ...P, leaf2: i ? P.leaf : P.leaf2 }, out);
+    else (i ? roundTree : pine)(ctx, ...at, v.z * (i ? 1.9 : 2.6), P, out);
+  }
+  if (P.props.includes('reeds')) for (const x of [-1.2, -0.5, S + 0.6, S + 1.3]) reeds(ctx, ...v.s(x, 0.05), v.z * 1.0, P, rr);
+  if (L.pier) pier2(ctx, v, P, L.pier.x, 0, floorY + 0.3, L.pier.state, L.pier.cost);
+  // bridge
+  const B = L.bridge;
+  const pos = (id) => ({ x: B.J[id][0], y: B.J[id][1] });
+  const look = L.look;
+  const infoOf = (m) => look === 'fa' ? (B.fa[m.a + m.b] || { state: 'tension', u: 0.2 }) : { band: (L.bands || {})[m.a + m.b] || 'ok' };
+  for (const m of B.M) if (m.m === 'road') member2(ctx, v, pos(m.a), pos(m.b), 'road', look, infoOf(m), P);
+  let x = L.vehicleX ?? S * 0.45;
+  (L.vehicles || []).forEach((type, i) => { vehicle(ctx, v, x, type, P, L.vehicles.length > 1 ? String(i + 1) : null); x -= VEHICLE_LEN[type] + 1.2; });
+  for (const m of B.M) if (m.m !== 'road') member2(ctx, v, pos(m.a), pos(m.b), m.m, look, infoOf(m), P);
+  for (const id of Object.keys(B.J)) if (/^[JT]/.test(id)) joint2(ctx, v, pos(id));
+  const g = L.soil ? 'soil' : 'rock';
+  anchor2(ctx, v, pos('A1'), g, 'pin', L.soil); anchor2(ctx, v, pos('A2'), g, 'roller', L.soil);
+  for (const id of Object.keys(B.J)) if (/^H/.test(id)) anchor2(ctx, v, pos(id), 'rock', 'pin');
+  if (L.pier && L.pier.state !== 'slot') anchor2(ctx, v, { x: L.pier.x, y: 0 }, 'rock', 'pin');
+  flag2(ctx, v, S + 1.2, 0.1);
+}
+
+// A Warren truss over [0, span], panels of 2 m, 1.5 m deep; steel top chord if asked; cables from high anchors.
+function warren(span, opts = {}) {
+  const J = { A1: [0, 0], A2: [span, 0] };
+  const n = Math.round(span / 2);
+  const D = ['A1'];
+  for (let i = 1; i < n; i++) { J['J' + i] = [2 * i, 0]; D.push('J' + i); }
+  D.push('A2');
+  const M = [];
+  for (let i = 0; i < n; i++) {
+    J['T' + (i + 1)] = [2 * i + 1, opts.depth || 1.5];
+    M.push({ a: D[i], b: D[i + 1], m: 'road' }, { a: D[i], b: 'T' + (i + 1), m: 'wood' }, { a: 'T' + (i + 1), b: D[i + 1], m: 'wood' });
+    if (i > 0) M.push({ a: 'T' + i, b: 'T' + (i + 1), m: opts.steel ? 'steel' : 'wood' });
+  }
+  for (const [h, xy, js] of opts.cables || []) { J[h] = xy; for (const j of js) M.push({ a: h, b: j, m: 'cable' }); }
+  return { J, M, fa: opts.fa || {} };
+}
+function label(ctx, x, y, text, sub, S, dark) {
+  ctx.font = '600 13px system-ui, sans-serif';
+  const w = Math.max(ctx.measureText(text).width, sub ? (ctx.font = '12px system-ui, sans-serif', ctx.measureText(sub).width) : 0) + 20;
+  ctx.fillStyle = dark ? 'rgba(20,20,35,0.78)' : 'rgba(255,255,255,0.88)';
+  const h = sub ? 42 : 26;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill();
+  ctx.fillStyle = dark ? '#fff' : '#1f2937'; ctx.font = '600 13px system-ui, sans-serif'; ctx.fillText(text, x + 10, y + 18);
+  if (sub) { ctx.font = '12px system-ui, sans-serif'; ctx.fillStyle = dark ? '#d1d5db' : '#4b5563'; ctx.fillText(sub, x + 10, y + 34); }
+}
+function legend(ctx, x, y, dark) {
+  const items = [['ok', '<60%'], ['warn', '60–90%'], ['danger', '>90%']];
+  ctx.fillStyle = dark ? 'rgba(20,20,35,0.78)' : 'rgba(255,255,255,0.88)';
+  ctx.beginPath(); ctx.roundRect(x, y, 214, 26, 8); ctx.fill();
+  ctx.font = '12px system-ui, sans-serif';
+  let cx = x + 10;
+  for (const [k, t] of items) { ctx.fillStyle = STRESS[k]; ctx.fillRect(cx, y + 10, 16, 6); cx += 20; ctx.fillStyle = dark ? '#fff' : '#1f2937'; ctx.fillText(t, cx, y + 17); cx += ctx.measureText(t).width + 12; }
+}
+
+const MOODS = {"first-crossing":{"name":"Meadow gorge, morning","terrain":"rock","time":"morning","sky":["#7cc8ef","#b5e2f6","#eaf7fd"],"sun":{"c":"#fff1b0","x":0.12,"y":0.22},"cloud":"#ffffff","cloudShade":"#d6e8f4","far":"#a9bde8","near":"#9fd39a","horizonTrees":"#6fae7f","earth":"#b8743f","strata":"#9a5c30","cap":"#5ccf3f","floor":"stream","water":["#6fd0ee","#2f93c9","#d8f6ff"],"bed":"#cdb68a","leaf":"#2e9e4f","leaf2":"#7fd13b","trunk":"#7a4a2a","props":["pine","round","flowers"]},"wider-gap":{"name":"Meadow gorge, midday","terrain":"rock","time":"midday","sky":["#3fb3ee","#8fd8f7","#dcf6ff"],"sun":{"c":"#fff1a8","x":0.86,"y":0.14},"cloud":"#ffffff","cloudShade":"#cfe4f4","far":"#9db4e6","near":"#98d197","horizonTrees":"#5fa874","earth":"#b86f3f","strata":"#985a30","cap":"#5ccf3f","floor":"stream","water":["#4cc6ec","#1f84c0","#d0f4ff"],"bed":"#d6bd8c","leaf":"#2e9e4f","leaf2":"#7fd13b","trunk":"#7a4a2a","props":["pine","round","bush"]},"stronger-stuff":{"name":"Granite quarry, midday","terrain":"rock","time":"midday","sky":["#5bb8e8","#a8dcf2","#e8f6fb"],"sun":{"c":"#fff1b0","x":0.84,"y":0.16},"cloud":"#ffffff","cloudShade":"#d3e3ee","far":"#b3bfd6","near":"#a9c3a2","horizonTrees":"#6f9c80","earth":"#8a8f99","strata":"#a7acb5","cap":"#6cbf4a","floor":"scree","water":["#7fcfe6","#3f95bf","#e0f6fc"],"bed":"#b9bcc2","leaf":"#2f7d4f","leaf2":"#5aa04a","trunk":"#6a4a32","props":["pine","boulder","crane"]},"soft-ground":{"name":"Farmland, afternoon","terrain":"soil","time":"afternoon","sky":["#78bfe8","#bfe2f2","#fbeedd"],"sun":{"c":"#ffe6b0","x":0.8,"y":0.24},"cloud":"#ffffff","cloudShade":"#e6dccd","far":"#c3b9d8","near":"#b9cf96","horizonTrees":"#7fa36a","earth":"#9a7350","strata":"#80603f","cap":"#79b84a","floor":"ditch","water":["#9ab8ae","#5f7f74","#e3efe9"],"bed":"#5f4a34","leaf":"#3f8f4a","leaf2":"#8cc24a","trunk":"#6a4528","props":["round","fence","haybale"]},"river-crossing":{"name":"Green river, morning","terrain":"river","time":"morning","sky":["#66b9ee","#a6dbf5","#f0f8ec"],"sun":{"c":"#fff3b8","x":0.1,"y":0.2},"cloud":"#ffffff","cloudShade":"#d3e6f2","far":"#93acdf","near":"#9ccf97","horizonTrees":"#5f9e74","earth":"#b86f3f","strata":"#985a30","cap":"#5ccf3f","floor":"river","water":["#2fc0e8","#1272b4","#c8f4ff"],"bed":"#e2b66b","leaf":"#2e9e4f","leaf2":"#7fd13b","trunk":"#7a4a2a","props":["pine","round","reeds"]},"cable-stays":{"name":"Alpine gorge, afternoon","terrain":"rock-high","time":"afternoon","sky":["#4f9fe0","#9fcff0","#f3f0e6"],"sun":{"c":"#fff0c0","x":0.78,"y":0.2},"cloud":"#ffffff","cloudShade":"#d5dfec","far":"#b4c0dc","near":"#9dbaa6","horizonTrees":"#5f8a72","earth":"#8b7d76","strata":"#a3968e","cap":"#6cb85a","floor":"whitewater","water":["#8fdcf2","#3a9fcf","#ffffff"],"bed":"#a59a90","leaf":"#2a6e4a","leaf2":"#4f9a5a","trunk":"#5a3e2a","props":["pine","snowcap","boulder"]},"marsh":{"name":"Autumn marsh, overcast","terrain":"soil-rock","time":"overcast","sky":["#97a5b8","#c9ccd0","#e6dfd2"],"sun":null,"cloud":"#eef0f2","cloudShade":"#c2c8d0","far":"#a9abbd","near":"#b3a585","horizonTrees":"#9a7a5a","earth":"#957a58","strata":"#7d6548","cap":"#a3a04a","floor":"marsh","water":["#8f9f8a","#55655a","#d4dccb"],"bed":"#5f5040","leaf":"#9c5a3a","leaf2":"#a8834a","trunk":"#5a3a26","props":["russet","reeds","rock-outcrop"]},"heavy-river":{"name":"Wide river, dusk","terrain":"river","time":"dusk","sky":["#6e6aae","#c07494","#ffb48a"],"sun":{"c":"#ffc890","x":0.82,"y":0.62},"cloud":"#f0a0a0","cloudShade":"#a8607e","far":"#9a7ea6","near":"#8a8f8a","horizonTrees":"#5f6a66","earth":"#9a6a52","strata":"#835844","cap":"#5f9a52","floor":"river","water":["#d08aa6","#4a4a80","#ffd2b8"],"bed":"#a07a60","leaf":"#2f6a4a","leaf2":"#4f8a46","trunk":"#5a3a2a","props":["pine","round","lamp"]},"the-canyon":{"name":"Desert canyon, midday","terrain":"canyon","time":"midday","sky":["#4fc0f0","#bfe9f8","#fff3d6"],"sun":{"c":"#fff4c4","x":0.86,"y":0.12},"cloud":"#ffffff","cloudShade":"#f0e2cc","far":"#ebbf98","near":"#e2a780","horizonTrees":"#b88a5a","earth":"#c97a4e","strata":"#b0623c","cap":"#efcf8a","floor":"canyon","water":null,"bed":"#f0cf8f","leaf":"#4f9a4a","leaf2":"#6fb05a","trunk":"#6a4a2a","props":["cactus","mesa","pebbles"]},"last-crossing":{"name":"Desert canyon, sunset","terrain":"canyon-soil","time":"sunset","sky":["#6c60a6","#cc7890","#ffac90"],"sun":{"c":"#ffd09a","x":0.16,"y":0.66},"cloud":"#f4a6a0","cloudShade":"#a86a88","far":"#b07e8e","near":"#b9866e","horizonTrees":"#7a5a5a","earth":"#b47a5c","strata":"#9a644a","cap":"#d9b07a","floor":"canyon","water":null,"bed":"#d9a86a","leaf":"#3f6a4a","leaf2":"#5a8a52","trunk":"#5a3a2a","props":["cactus","mesa","lantern"]}};
+
+const LEVELS = [
+  { id: 'first-crossing', n: 1, span: 8, depth: 6, terrain: 'rock', vehicles: ['car'], look: 'build' },
+  { id: 'wider-gap', n: 2, span: 12, depth: 6, terrain: 'rock', vehicles: ['car'], look: 'test', danger: 3 },
+  { id: 'stronger-stuff', n: 3, span: 14, depth: 6, terrain: 'rock', vehicles: ['car'], look: 'build', steel: true, trussDepth: 1 },
+  { id: 'soft-ground', n: 4, span: 8, depth: 6, terrain: 'soil', soil: 40, vehicles: ['truck'], look: 'test', danger: 2 },
+  { id: 'river-crossing', n: 5, span: 16, depth: 6, terrain: 'river', vehicles: ['truck'], look: 'build', pier: { x: 8, cost: 1500, state: 'bought' } },
+  { id: 'cable-stays', n: 6, span: 16, depth: 6, terrain: 'rock', vehicles: ['truck'], look: 'test', danger: 4, steel: true, high: [[-6, -4, 3], [20, 22, 3]], cables: [['H1', [-4, 3], ['T2', 'T3']], ['H2', [20, 3], ['T6', 'T7']]] },
+  { id: 'marsh', n: 7, span: 16, depth: 6, terrain: 'soil', soil: 30, vehicles: ['truck'], look: 'build', high: [[-3, -1, 5], [17, 19, 5]], highEarth: '#8a8580', cables: [['H1', [-1, 5], ['T1', 'T2']], ['H2', [17, 5], ['T7', 'T8']]] },
+  { id: 'heavy-river', n: 8, span: 20, depth: 6, terrain: 'river', vehicles: ['heavy-truck'], look: 'test', danger: 4, steel: true, pier: { x: 10, cost: 3000, state: 'bought' } },
+  { id: 'the-canyon', n: 9, span: 24, depth: 14, terrain: 'canyon', vehicles: ['heavy-truck'], look: 'build', steel: true, high: [[-2, 0, 8], [24, 26, 8]], cables: [['H1', [0, 8], ['T2', 'T3', 'T4', 'T5']], ['H2', [24, 8], ['T8', 'T9', 'T10', 'T11']]] },
+  { id: 'last-crossing', n: 10, span: 28, depth: 14, terrain: 'canyon', soil: 50, vehicles: ['truck', 'truck'], look: 'test', danger: 6, steel: true, high: [[-2, 0, 8], [28, 30, 8]], cables: [['H1', [0, 8], ['T2', 'T3', 'T4', 'T5']], ['H2', [28, 8], ['T10', 'T11', 'T12', 'T13']]] },
+];
+function draw(ctx, W, H, t) {
+  ctx.fillStyle = '#1e1b2e'; ctx.fillRect(0, 0, W, H);
+  const cols = 3, rows = 4, cw = Math.floor(W / cols), ch = Math.floor(H / rows);
+  LEVELS.forEach((L, i) => {
+    const rect = { x: (i % cols) * cw + 1, y: Math.floor(i / cols) * ch + 1, w: cw - 2, h: ch - 2 };
+    const m = MOODS[L.id], P = moodPalette(m, 20 + i);
+    const top = Math.max(5, ...(L.high || []).map((h) => h[2] + 1.2));
+    const x0 = L.high ? Math.min(-4.5, ...L.high.map((h) => h[0] - 0.8)) : -4.5, x1 = L.high ? Math.max(L.span + 4.5, ...L.high.map((h) => h[1] + 0.8)) : L.span + 4.5;
+    const y0 = L.terrain === 'canyon' ? -8 : -L.depth - 0.6;
+    const v = makeView(rect, { x0, x1, y0, y1: top });
+    const bands = {};
+    if (L.look === 'test') { const k = L.danger; bands['T' + k + 'T' + (k + 1)] = 'danger'; bands['T' + (k - 1) + 'T' + k] = 'warn'; bands['T' + (k + 1) + 'T' + (k + 2)] = 'warn'; bands['J' + (k - 1) + 'T' + k] = 'warn'; bands['J' + (k - 1) + 'J' + k] = 'warn'; }
+    ctx.save(); ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.w, rect.h); ctx.clip();
+    levelScene(ctx, v, P, { ...L, bands, bridge: warren(L.span, { steel: L.steel, depth: L.trussDepth, cables: L.cables }), vehicleX: L.span * 0.5 + 1 }, t);
+    label(ctx, rect.x + 8, rect.y + rect.h - 50, L.n + '. ' + m.name, L.look === 'test' ? 'Test look' : 'Build look', P, ['dusk', 'sunset'].includes(m.time));
+    ctx.restore();
+  });
+  // key cell
+  const i = 10, rect = { x: (i % cols) * cw + 1, y: Math.floor(i / cols) * ch + 1, w: cw * 2 - 2, h: ch - 2 };
+  ctx.fillStyle = '#f6f4fb'; ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+  ctx.fillStyle = '#1e1b2e'; ctx.font = '700 16px system-ui, sans-serif'; ctx.fillText('One mood per level (M14 brief)', rect.x + 16, rect.y + 30);
+  ctx.font = '13px system-ui, sans-serif';
+  ['Moods follow terrain: meadow and granite gorges, farmland, rivers, alpine rock, marsh, desert canyon.', 'Time of day varies: morning, midday, afternoon, overcast, dusk, sunset.', 'Far layers are pale; every member has a dark outline; vehicles sit behind the web.', 'Vehicle colours by type: car pink, truck violet, heavy truck teal; the convoy is two', 'violet trucks numbered 1 and 2. Odd levels show the Build look, even levels the Test look.'].forEach((s, k) => ctx.fillText(s, rect.x + 16, rect.y + 58 + k * 20));
+  legend(ctx, rect.x + 16, rect.y + rect.h - 40, false);
+}
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+function frame(now) {
+  const dpr = window.devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  if (canvas.width !== Math.round(W * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw(ctx, W, H, window.__fixedT ?? now / 1000);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
