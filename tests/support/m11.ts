@@ -47,7 +47,7 @@ export const PLAN: readonly PlannedLevel[] = [
   { n: 6, id: 'cable-stays', name: 'Cable stays', terrain: ['rock'], tag: 'rock', span: LONG, materials: ALL, vehicles: ['truck'], difficulty: 6, lesson: 'cable', wrongRule: 'cable-slack-collapse', restricted: ['no-cable'] },
   { n: 7, id: 'marsh', name: 'Marsh', terrain: ['soil'], tag: 'soil', span: LONG, materials: ALL, vehicles: ['truck'], difficulty: 7, lesson: 'rock', wrongRule: 'anchor-pullout', restricted: ['rock-anchors'] },
   { n: 8, id: 'heavy-river', name: 'Heavy river', terrain: ['river'], tag: 'river', span: LONG, materials: ALL, vehicles: ['heavy-truck'], difficulty: 8, lesson: 'steel', wrongRule: 'buckling', restricted: ['pier-with', 'pier-without', 'no-steel'] },
-  { n: 9, id: 'the-canyon', name: 'The canyon', terrain: ['canyon'], tag: 'canyon', span: VERY_LONG, materials: ALL, vehicles: ['heavy-truck'], difficulty: 9, lesson: 'hang', wrongRule: 'buckling', restricted: ['no-cable'] },
+  { n: 9, id: 'the-canyon', name: 'The canyon', terrain: ['canyon'], tag: 'canyon', span: VERY_LONG, materials: ALL, vehicles: ['heavy-truck'], difficulty: 9, lesson: 'hang', wrongRule: 'bottom-chord-tension', restricted: ['no-cable'] },
   { n: 10, id: 'last-crossing', name: 'Last crossing', terrain: ['canyon', 'soil'], tag: 'canyon', span: VERY_LONG, materials: ALL, vehicles: ['truck', 'truck'], difficulty: 10, lesson: 'rock', wrongRule: 'anchor-pullout', restricted: ['rock-anchors', 'no-cable'] },
 ];
 export const PLAN_IDS = PLAN.map((p) => p.id);

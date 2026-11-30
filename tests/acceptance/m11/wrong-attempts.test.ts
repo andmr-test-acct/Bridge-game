@@ -4,7 +4,8 @@
 // holds its typical wrong first attempt. The new levels' geometry doesn't exist yet, so each fixture is a recipe
 // applied to the level as loaded (its reference, changed step by step; tests/support/wrong-attempts.ts), or, once
 // the level exists, an explicit design. On the real level the attempt's test fails (the fixture check), and M9's
-// diagnose chooses the rule in the table: for level 9, the first of the two named (buckling).
+// diagnose chooses the rule in the table. Revised 2026-11-29 (from the M11 build): level 9's card is bottom-chord-tension,
+// and level 10's fixture is an explicit design (a deep steel truss that pulls out a soil anchor).
 import { describe, expect, it } from 'vitest';
 import type { LevelSpec } from '../../../src/core/level';
 import { diagnose } from '../../../src/learning/diagnosis';

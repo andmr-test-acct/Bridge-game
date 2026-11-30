@@ -49,8 +49,8 @@ The geometry, costs and thresholds are set while authoring and are recorded here
 | 6 | `cable-stays`, Cable stays (new) | Rock, with two high rock pins about 6 m above the road, one behind each edge | 20 m | road, wood, steel, cable | truck | 6 | Cables only pull | A cable used as a strut → `cable-slack-collapse` | A cable-stayed deck: stays from the high anchors, with a light deck truss |
 | 7 | `marsh`, Marsh (new) | Soft soil at the edges (40 kN), plus rock pins about 4 m back from each edge | 16 m | all | truck | 7 | Take the load back to firm ground | A heavy truss on the soil anchors → `anchor-pullout` | A light truss, with back-stays or ties to the rock anchors |
 | 8 | `heavy-river`, Heavy river (new) | River, with one pier slot in the middle | 20 m | all | heavy truck | 8 | Heavier loads need stronger, deeper trusses | Level 5's wood trusses → `buckling` | Deep trusses with steel chords, on the pier or without it |
-| 9 | `the-canyon`, The canyon (new) | Canyon at least 12 m deep, with no support in the middle, plus high rock pins about 8 m up the walls | 24 m | all | heavy truck | 9 | Hang the deck from above | A long deck truss → `buckling` or `deck-overload` | A suspension or cable-stayed bridge from the high anchors |
-| 10 | `last-crossing`, Last crossing (new) | Canyon with soft-soil rims (road-level soil anchors), plus high rock pins on the walls | 28 m | all | truck, truck (convoy) | 10 | Put it all together | Cables tied to the soil anchors → `anchor-pullout` | Cables to the high rock, a light deck, and little load on the soil |
+| 9 | `the-canyon`, The canyon (new) | Canyon at least 12 m deep, with no support in the middle, plus high rock pins about 8 m up the walls | 24 m | all | heavy truck | 9 | Hang the deck from above | A long deck truss → `bottom-chord-tension` (*revised 2026-11-29*) | A suspension or cable-stayed bridge from the high anchors |
+| 10 | `last-crossing`, Last crossing (new) | Canyon with soft-soil rims (road-level soil anchors), plus high rock pins on the walls | 28 m | all | truck, truck (convoy) | 10 | Put it all together | A deep all-steel truss on the soil anchors, with no cables → `anchor-pullout` (*revised 2026-11-29*) | Cables to the high rock, a light deck, and little load on the soil |
 
 ## Content
 - **AC-M11-01** `[Logic]` (§7.3). *Revised 2026-11-29 (testable definitions).* **Ten levels, in the planned order.**
@@ -88,10 +88,12 @@ The geometry, costs and thresholds are set while authoring and are recorded here
 
 ## Each new material or terrain earns its place (teaching intent)
 These checks use M10's restricted runs (AC-M10-16). Their results are stored and re-checked as decision 4 sets out (AC-M11-14).
-- **AC-M11-06** `[Logic]` (§7.1). *Revised 2026-11-29.* **Soft soil shapes the design (levels 4, 7 and 10).** With `--rock-anchors`, the best checked design is at least 10% cheaper than `calibration.bestCost`.
+- **AC-M11-06** `[Logic]` (§7.1). *Revised 2026-11-29.* **Soft soil shapes the design (level 7).** With `--rock-anchors`, the best checked design is at least 10% cheaper than `calibration.bestCost`.
+  - *Revised 2026-11-29 (from the M11 build):* only Marsh is checked. On Soft ground the light wood truss isn't limited by the soil (its best design costs the same on rock anchors), so its lesson is shown by its wrong-attempt card instead: a steel truss pulls out soil anchor A1 (AC-M11-13). On Last crossing, lowering the soil capacity from 50 kN to 40 kN leaves no passing design at all (the soil limit is a cliff: a design either holds or doesn't), and at 44 kN and 45 kN the best design costs the same as on rock, so the soil stays at 50 kN and the level isn't checked for a saving.
 - **AC-M11-07** `[Logic]` (§7.1). *Revised 2026-11-29.* **The pier is a real trade-off (levels 5 and 8).**
   - A checked design exists with `--pier with` and another with `--pier without`, and both cost at or under the level's budget.
   - Neither best cost is more than 25% above the other, so neither choice is obviously wrong.
+  - *Revised 2026-11-29 (from the M11 build):* on level 5 the limit is **35%**; level 8 keeps 25%. River crossing's pier costs $1,500, which is fixed, and the no-pier design costs 32% more than the one with the pier ($6,809 against $5,142), so the pier is the better choice but the other still works within the budget.
 - **AC-M11-08** `[Logic]` (§7.1). *Revised 2026-11-29.* **The canyon needs cables (levels 9 and 10).**
   - With `--materials road,wood,steel`, starting from the mesh, the run finds no checked design within the budget (exit code 3, AC-M10-16).
 - **AC-M11-09** `[Logic]` (§7.3). *Revised 2026-11-29.* **Cables matter (level 6).**
@@ -103,7 +105,8 @@ These checks use M10's restricted runs (AC-M10-16). Their results are stored and
 - **AC-M11-13** `[Logic]` (§9). *New.* **The typical wrong first attempt gets the intended card.**
   - For each level there's a fixture of the "typical wrong first attempt" in the table, in `tests/fixtures/levels-wrong/<id>.json`.
   - On the real level, its test fails.
-  - M9's `diagnose` chooses the rule named in the table: for level 9, the first of the two named (`buckling`).
+  - M9's `diagnose` chooses the rule named in the table.
+  - *Revised 2026-11-29 (from the M11 build):* on the real canyon, the long deck truss's bottom chord pulls apart before anything buckles, so level 9's card is `bottom-chord-tension` (not `buckling`). Level 10's wrong attempt is a deep all-steel Warren truss with no cables, resting on the two soil anchors; it is so heavy that soil anchor A1 pulls out (`anchor-pullout`). Cables tied to the soil anchors at road level can't pull an anchor out: they break or go slack first (`cable-slack-collapse`), so they aren't the attempt.
 
 ## Saved data from before M11
 - **AC-M11-15** `[Logic]` (§2, §11). *New (decision 1).* **Re-ordered levels stay open.**

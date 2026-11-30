@@ -1,7 +1,7 @@
 {
   "level": "the-canyon",
-  "description": "A long deck truss: the reference without its cables or anything on the high anchors (level 9; the first of the two cards named, buckling).",
-  "rule": "buckling",
+  "description": "A long deck truss: the reference without its cables or anything on the high anchors (level 9; its bottom chord pulls apart, bottom-chord-tension: revised 2026-11-29).",
+  "rule": "bottom-chord-tension",
   "from": "reference",
   "steps": [
     {
