@@ -30,11 +30,14 @@ describe('the restricted runs', () => {
     expect(runOptions(stronger, 'no-steel')).toEqual({ materials: ['road', 'wood'], start: 'mesh' });
   });
 
-  it('a run is the optimiser with those options: rock anchors keep the level’s result, a pier fixed either way is respected', () => {
-    const river = byId(LEVELS, 'river-crossing');
-    const w = runRestricted(river, 'pier-with', { seed: 1, steps: 5 });
+  // Two tests, so that neither keeps the worker busy for long under coverage.
+  it('a run is the optimiser with those options: the pier fixed as bought is respected', () => {
+    const w = runRestricted(byId(LEVELS, 'river-crossing'), 'pier-with', { seed: 1, steps: 5 });
     expect(w.best?.design.piers).toEqual(['P1']);
-    const wo = runRestricted(river, 'pier-without', { seed: 1, steps: 5 });
+  }, 120_000);
+
+  it('a run is the optimiser with those options: the pier fixed as not bought is respected', () => {
+    const wo = runRestricted(byId(LEVELS, 'river-crossing'), 'pier-without', { seed: 1, steps: 5 });
     if (wo.best) expect(wo.best.design.piers ?? []).toEqual([]);
   }, 120_000);
 });
@@ -65,7 +68,7 @@ describe('truss templates', () => {
 
   it('at least one is a bridge that passes, on a level they suit', () => {
     const river = byId(LEVELS, 'river-crossing');
-    const passing = templateStarts(river, ['road', 'wood', 'steel'], ['P1']).filter((d) => survivesMargin({ ...river, budget: 99999 }, d));
-    expect(passing.length).toBeGreaterThan(0);
+    const passing = templateStarts(river, ['road', 'wood', 'steel'], ['P1']).some((d) => survivesMargin({ ...river, budget: 99999 }, d));
+    expect(passing).toBe(true);
   }, 60_000);
 });
