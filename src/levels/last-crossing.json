@@ -1366,11 +1366,11 @@
   },
   "hints": {
     "text": [
-      "A canyon 28 m across, with a convoy of two trucks and soft soil at both rims. The road level is soil that holds only 40 kN, but the high rock on the walls is firm.",
-      "Put everything you've learned together: hang the deck from cables tied to the high rock, keep it light, and never put the load on the soil. Cables tied to the soil rims will pull them out."
+      "A canyon 28 m across, with a convoy of two trucks and soft soil at both rims. The road level is soil that holds only 50 kN, but the high rock on the walls is firm.",
+      "Put everything you've learned together: hang the deck from cables tied to the high rock, keep it light, and never put the load on the soil. A heavy bridge resting on the soil rims will pull them out."
     ]
   },
-  "why": "The soil rims can only hold 40 kN, so the load has to go to the rock above. The main cable is anchored to the high rock, the deck hangs from it, and the deck stays light, so the soil carries almost nothing. Tie your cables to the rock, never to the soil.",
+  "why": "The soil rims can only hold 50 kN, so the load has to go to the rock above. The main cable is anchored to the high rock, the deck hangs from it, and the deck stays light, so the soil carries almost nothing. Tie your cables to the rock, never to the soil.",
   "reference": {
     "schemaVersion": 1,
     "joints": [
@@ -1472,7 +1472,7 @@
       {
         "id": "T7",
         "x": 13,
-        "y": 1.5
+        "y": 0.5
       },
       {
         "id": "T8",
@@ -1808,7 +1808,7 @@
         "id": "M44",
         "a": "T2",
         "b": "T3",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M45",
@@ -1826,7 +1826,7 @@
         "id": "M47",
         "a": "T5",
         "b": "T6",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M48",
@@ -1835,22 +1835,16 @@
         "material": "steel"
       },
       {
-        "id": "M49",
-        "a": "T7",
-        "b": "T8",
-        "material": "steel"
-      },
-      {
         "id": "M50",
         "a": "T8",
         "b": "T9",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M51",
         "a": "T9",
         "b": "T10",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M52",
@@ -1862,13 +1856,13 @@
         "id": "M53",
         "a": "T11",
         "b": "T12",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M54",
         "a": "T12",
         "b": "T13",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M55",
@@ -1922,7 +1916,7 @@
         "id": "M63",
         "a": "C14",
         "b": "J7",
-        "material": "cable"
+        "material": "wood"
       },
       {
         "id": "M64",

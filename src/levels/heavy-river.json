@@ -1457,7 +1457,7 @@
         "id": "M6",
         "a": "A1",
         "b": "LT1",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M7",
@@ -1511,7 +1511,7 @@
         "id": "M15",
         "a": "LT5",
         "b": "P1",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M16",
@@ -1571,7 +1571,7 @@
         "id": "M25",
         "a": "P1",
         "b": "RT1",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M26",
@@ -1625,7 +1625,7 @@
         "id": "M34",
         "a": "RT5",
         "b": "A2",
-        "material": "steel"
+        "material": "wood"
       },
       {
         "id": "M35",

@@ -52,6 +52,8 @@ The geometry, costs and thresholds are set while authoring and are recorded here
 | 9 | `the-canyon`, The canyon (new) | Canyon at least 12 m deep, with no support in the middle, plus high rock pins about 8 m up the walls | 24 m | all | heavy truck | 9 | Hang the deck from above | A long deck truss → `bottom-chord-tension` (*revised 2026-11-29*) | A suspension or cable-stayed bridge from the high anchors |
 | 10 | `last-crossing`, Last crossing (new) | Canyon with soft-soil rims (road-level soil anchors), plus high rock pins on the walls | 28 m | all | truck, truck (convoy) | 10 | Put it all together | A deep all-steel truss on the soil anchors, with no cables → `anchor-pullout` (*revised 2026-11-29*) | Cables to the high rock, a light deck, and little load on the soil |
 
+*Revised 2026-11-29 (from the M11 build): the table's soil capacities are not all built as drawn. Marsh's soil holds 30 kN, with its pins 1 m behind the edge; Last crossing's holds 50 kN. Their text (description, hints and "Why this works") says so, and a unit test checks that every "N kN" in a level's text is one of its soil anchors' capacities.*
+
 ## Content
 - **AC-M11-01** `[Logic]` (§7.3). *Revised 2026-11-29 (testable definitions).* **Ten levels, in the planned order.**
   - `LEVELS` has exactly 10 levels, in the order and with the IDs of the table, each with `pack: "main"` (decision 5).
@@ -75,7 +77,7 @@ The geometry, costs and thresholds are set while authoring and are recorded here
     - two texts, "Getting started" and "The core idea";
     - hint 3 as the first third of the span, or a `hints.partial` override where the third doesn't make sense, listing fewer than half the reference's members (AC-M8-10);
     - hint 4, which is the reference itself;
-  - a `reference`;
+  - a `reference` that earns ★★★ (*added 2026-11-29, from play-testing*): its cost is at or under `stars.three`, so hint 4's solution always shows the top score. (It is the optimiser's best design, `calibration.design`, so it is the cheapest bridge found.) A unit test checks it;
   - a `why` text (AC-M9-20);
   - `difficulty` and `tags` (decision 5). `tags` is 1 to 4 lower-case words, for example `["truss", "wood"]`, and it must name the level's terrain.
   - **Hint 3 shows the key material** (*new 2026-11-29*): on level 3 it shows at least one steel member, and on levels 6 to 10 at least one cable. Where the first third doesn't, the level has a `hints.partial` override.
