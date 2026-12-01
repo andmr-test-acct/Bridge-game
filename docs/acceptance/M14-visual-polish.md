@@ -1,6 +1,8 @@
 # M14: Visual Polish, Acceptance Criteria
 
 **Status:** Pass 1 draft, 2026-12-01, not approved. Scope, slices and decisions only; the full criteria come in pass 2, once you've answered the decisions below.
+
+**Decisions answered 2026-12-01:** the user agreed decisions 1 to 11 as recommended, with the guards from the design check (`docs/design/m14-pass1-check.md`). **Build order changed:** M14a → M14c → M14b → M14e → M14d (speed and size last), and all of M14 after M13 is finished.
 **Goal:** the game looks good, not just works: new materials, vehicles, scenery and effects, with the physics colours still easy to read (REQUIREMENTS §11, §16). M14 changes *how things look*, never where things sit or what the physics does.
 **Inputs:** `docs/design/brief.md` (2026-11-30), `docs/design/decisions.md` (decisions 1–4, 10–15), and the "Left to M14" list in `docs/acceptance/M13-usability.md`.
 **Built on:** `main` as of 2026-12-01 (M2–M12, M11's ten levels). M13 is being built in slices (a to d) at the same time.
