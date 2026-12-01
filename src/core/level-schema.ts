@@ -4,7 +4,7 @@
 // Errors are "<path>: <message>", e.g. "anchors[1].type: unknown value 'clay'", so
 // a level author can find the field at fault.
 import type { Vec2 } from './geometry';
-import { LevelError, type LevelSpec, type LoadedLevel } from './level';
+import { LevelError, RESTRICTED_RUN_IDS, type LevelSpec, type LoadedLevel } from './level';
 import { isMaterialId } from './materials';
 import { isVehicleId } from './vehicles';
 import { parseDesign, type Design } from './design';
@@ -142,6 +142,7 @@ export function validateLevel(raw: unknown): string[] {
     }
     if (reference) checkReference(reference, l, err, 'reference');
   }
+  checkPackAndTags(l, err);
   checkCalibration(l, ids, err);
   if (l.hints !== undefined) checkHints(l, reference, l.reference !== undefined, err);
   if (l.why !== undefined) {
@@ -155,6 +156,19 @@ export function validateLevel(raw: unknown): string[] {
 type Err = (path: string, msg: string) => void;
 
 const whole = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n);
+
+/** `pack` and `tags` (M11, AC-M11-20). Both are optional. */
+function checkPackAndTags(l: Json, err: Err): void {
+  if (l.pack !== undefined && !(typeof l.pack === 'string' && /^[a-z][a-z0-9-]*$/.test(l.pack))) err('pack', 'must be a lower-case name such as "main"');
+  if (l.tags === undefined) return;
+  if (!Array.isArray(l.tags) || l.tags.length < 1 || l.tags.length > 4) return err('tags', 'must be a list of 1 to 4 tags');
+  const seen = new Set<string>();
+  l.tags.forEach((t, i) => {
+    if (typeof t !== 'string' || !/^[a-z]+(-[a-z]+)*$/.test(t)) return err(`tags[${i}]`, 'must be a lower-case word, such as "truss"');
+    if (seen.has(t)) err(`tags[${i}]`, `'${t}' is listed twice`);
+    seen.add(t);
+  });
+}
 
 /** `difficulty` and `calibration` (M10, AC-M10-19). Both are optional. */
 function checkCalibration(l: Json, anchorAndSlotIds: Set<string>, err: Err): void {
@@ -173,6 +187,36 @@ function checkCalibration(l: Json, anchorAndSlotIds: Set<string>, err: Err): voi
     err('calibration.design', (e as Error).message);
   }
   if (design) checkReference(design, l, err, 'calibration.design');
+  if (c.restricted !== undefined) checkRestricted(c.restricted, l, anchorAndSlotIds, err);
+}
+
+/** The restricted runs stored with a calibration (M11, AC-M11-14). */
+function checkRestricted(r: unknown, l: Json, anchorAndSlotIds: Set<string>, err: Err): void {
+  if (!isObj(r)) return err('calibration.restricted', 'must be an object of restricted runs');
+  for (const [run, v] of Object.entries(r)) {
+    if (!(RESTRICTED_RUN_IDS as readonly string[]).includes(run)) {
+      err('calibration.restricted', `'${run}' isn't a restricted run (${RESTRICTED_RUN_IDS.slice(0, -1).join(', ')} or ${RESTRICTED_RUN_IDS[RESTRICTED_RUN_IDS.length - 1]})`);
+      continue;
+    }
+    const at = `calibration.restricted.${run}`;
+    if (!isObj(v)) {
+      err(at, 'must be { bestCost, design, seed, steps }');
+      continue;
+    }
+    const costOk = v.bestCost === null || (finite(v.bestCost) && v.bestCost >= 0);
+    if (!costOk) err(`${at}.bestCost`, 'must be a cost ≥ 0, or null');
+    if (!whole(v.seed)) err(`${at}.seed`, 'must be a whole number');
+    if (!(whole(v.steps) && v.steps > 0)) err(`${at}.steps`, 'must be a whole number > 0');
+    if (costOk && (v.bestCost === null) !== (v.design === null)) err(at, 'bestCost and design must both be null, or both be set');
+    if (v.design === null || v.design === undefined) continue;
+    let design: Design | null = null;
+    try {
+      design = parseDesign(JSON.stringify(v.design), { anchorIds: [...anchorAndSlotIds] });
+    } catch (e) {
+      err(`${at}.design`, (e as Error).message);
+    }
+    if (design) checkReference(design, l, err, `${at}.design`);
+  }
 }
 
 const EPS = 1e-9;

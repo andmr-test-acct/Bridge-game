@@ -156,15 +156,11 @@ describe('AC-M10-18: failure paths are reported, not thrown', () => {
 
 describe('AC-M10-20: the starter levels in M10', () => {
   // Decision 2: M10 doesn't re-set the starter levels' budgets or stars; M11 does.
-  it('AC-M10-20: M10 doesn’t change their budgets or stars', () => {
-    const want = [
-      { budget: 2500, stars: { two: 2100, three: 1900 } },
-      { budget: 2700, stars: { two: 2300, three: 1900 } },
-      { budget: 7700, stars: { two: 6400, three: 5400 } },
-    ];
-    ([1, 2, 3] as const).forEach((n, i) => {
+  // Revised 2026-11-29 (M11): M10 left the budgets and stars alone (First crossing $2,500, Soft ground $2,700, River
+  // crossing $7,700); M11 calibration re-sets all ten levels together, so those figures are no longer expected.
+  it('AC-M10-20: the starter levels pass validation', () => {
+    ([1, 2, 3] as const).forEach((n) => {
       const raw = starterRaw(n);
-      expect({ budget: raw.budget, stars: raw.stars }, String(raw.id)).toEqual(want[i]);
       // They pass validation (the tool's run on them is checked in AC-M10-13).
       expect(fully(raw).status, `${String(raw.id)} passes`).not.toBe('fail');
     });

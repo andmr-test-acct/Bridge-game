@@ -1,17 +1,273 @@
 {
   "level": "marsh",
-  "description": "A heavy truss on the soil anchors: the reference without the members to the rock anchors, and its wood in steel (level 7).",
+  "description": "A heavy truss on the soil anchors: a Warren truss 2 m deep, all in steel, with no ties to the rock (level 7); soil anchor A1 pulls out. An explicit design since 2026-11-29 (M11 build): the reference is now the optimiser's best design, which hangs its truss from cables to the rock, so the old recipe (drop the rock ties, wood to steel) left loose parts and got the mechanism card.",
   "rule": "anchor-pullout",
-  "from": "reference",
-  "steps": [
-    {
-      "op": "drop-attached",
-      "anchors": "rock"
-    },
-    {
-      "op": "swap-material",
-      "from": "wood",
-      "to": "steel"
-    }
-  ]
+  "design": {
+    "schemaVersion": 1,
+    "joints": [
+      {
+        "id": "J1",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "id": "J2",
+        "x": 4,
+        "y": 0
+      },
+      {
+        "id": "J3",
+        "x": 6,
+        "y": 0
+      },
+      {
+        "id": "J4",
+        "x": 8,
+        "y": 0
+      },
+      {
+        "id": "J5",
+        "x": 10,
+        "y": 0
+      },
+      {
+        "id": "J6",
+        "x": 12,
+        "y": 0
+      },
+      {
+        "id": "J7",
+        "x": 14,
+        "y": 0
+      },
+      {
+        "id": "T1",
+        "x": 1,
+        "y": 2
+      },
+      {
+        "id": "T2",
+        "x": 3,
+        "y": 2
+      },
+      {
+        "id": "T3",
+        "x": 5,
+        "y": 2
+      },
+      {
+        "id": "T4",
+        "x": 7,
+        "y": 2
+      },
+      {
+        "id": "T5",
+        "x": 9,
+        "y": 2
+      },
+      {
+        "id": "T6",
+        "x": 11,
+        "y": 2
+      },
+      {
+        "id": "T7",
+        "x": 13,
+        "y": 2
+      },
+      {
+        "id": "T8",
+        "x": 15,
+        "y": 2
+      }
+    ],
+    "members": [
+      {
+        "id": "M1",
+        "a": "A1",
+        "b": "J1",
+        "material": "road"
+      },
+      {
+        "id": "M2",
+        "a": "J1",
+        "b": "J2",
+        "material": "road"
+      },
+      {
+        "id": "M3",
+        "a": "J2",
+        "b": "J3",
+        "material": "road"
+      },
+      {
+        "id": "M4",
+        "a": "J3",
+        "b": "J4",
+        "material": "road"
+      },
+      {
+        "id": "M5",
+        "a": "J4",
+        "b": "J5",
+        "material": "road"
+      },
+      {
+        "id": "M6",
+        "a": "J5",
+        "b": "J6",
+        "material": "road"
+      },
+      {
+        "id": "M7",
+        "a": "J6",
+        "b": "J7",
+        "material": "road"
+      },
+      {
+        "id": "M8",
+        "a": "J7",
+        "b": "A2",
+        "material": "road"
+      },
+      {
+        "id": "M9",
+        "a": "A1",
+        "b": "T1",
+        "material": "steel"
+      },
+      {
+        "id": "M10",
+        "a": "T1",
+        "b": "J1",
+        "material": "steel"
+      },
+      {
+        "id": "M11",
+        "a": "J1",
+        "b": "T2",
+        "material": "steel"
+      },
+      {
+        "id": "M12",
+        "a": "T2",
+        "b": "J2",
+        "material": "steel"
+      },
+      {
+        "id": "M13",
+        "a": "J2",
+        "b": "T3",
+        "material": "steel"
+      },
+      {
+        "id": "M14",
+        "a": "T3",
+        "b": "J3",
+        "material": "steel"
+      },
+      {
+        "id": "M15",
+        "a": "J3",
+        "b": "T4",
+        "material": "steel"
+      },
+      {
+        "id": "M16",
+        "a": "T4",
+        "b": "J4",
+        "material": "steel"
+      },
+      {
+        "id": "M17",
+        "a": "J4",
+        "b": "T5",
+        "material": "steel"
+      },
+      {
+        "id": "M18",
+        "a": "T5",
+        "b": "J5",
+        "material": "steel"
+      },
+      {
+        "id": "M19",
+        "a": "J5",
+        "b": "T6",
+        "material": "steel"
+      },
+      {
+        "id": "M20",
+        "a": "T6",
+        "b": "J6",
+        "material": "steel"
+      },
+      {
+        "id": "M21",
+        "a": "J6",
+        "b": "T7",
+        "material": "steel"
+      },
+      {
+        "id": "M22",
+        "a": "T7",
+        "b": "J7",
+        "material": "steel"
+      },
+      {
+        "id": "M23",
+        "a": "J7",
+        "b": "T8",
+        "material": "steel"
+      },
+      {
+        "id": "M24",
+        "a": "T8",
+        "b": "A2",
+        "material": "steel"
+      },
+      {
+        "id": "M25",
+        "a": "T1",
+        "b": "T2",
+        "material": "steel"
+      },
+      {
+        "id": "M26",
+        "a": "T2",
+        "b": "T3",
+        "material": "steel"
+      },
+      {
+        "id": "M27",
+        "a": "T3",
+        "b": "T4",
+        "material": "steel"
+      },
+      {
+        "id": "M28",
+        "a": "T4",
+        "b": "T5",
+        "material": "steel"
+      },
+      {
+        "id": "M29",
+        "a": "T5",
+        "b": "T6",
+        "material": "steel"
+      },
+      {
+        "id": "M30",
+        "a": "T6",
+        "b": "T7",
+        "material": "steel"
+      },
+      {
+        "id": "M31",
+        "a": "T7",
+        "b": "T8",
+        "material": "steel"
+      }
+    ]
+  }
 }

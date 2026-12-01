@@ -1,12 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { validateLevel } from '../../../src/core/level-schema';
 import { LEVELS } from '../../../src/levels';
 import { OPTIMISER_VERSION, optimiseLevel, type OptimiserResult } from '../../../src/validation/optimiser';
 import { survivesMargin } from '../../../src/validation/robustness';
 import { REPO_ROOT } from '../../support/repo';
 import { costOf, loaded, rawFixture, type Raw } from '../../support/validation';
+import { byId } from '../../support/level-ids';
 
 const checked = (raw: Raw, r: OptimiserResult) => {
   const { level } = loaded(raw);
@@ -15,6 +16,8 @@ const checked = (raw: Raw, r: OptimiserResult) => {
   expect(survivesMargin(level, r.best!.design)).toBe(true);
   expect(validateLevel({ ...raw, reference: r.best!.design }), 'follows the reference rules').toEqual([]);
 };
+
+vi.setConfig({ testTimeout: 120_000 });
 
 describe('optimiseLevel', () => {
   it('finds a cheaper checked design than a reference with redundant members, and is reproducible', () => {
@@ -62,17 +65,20 @@ describe('optimiseLevel', () => {
   it('starts from the mesh when asked, still running every step', () => {
     const { level } = loaded(rawFixture('fx-medium'));
     expect(optimiseLevel(level, { steps: 8, start: 'mesh' })).toMatchObject({ steps: 8, stepsRun: 8 });
+  }, 120_000);
+
+  // Three tests, so that no one of them keeps the worker busy for long.
+  it('fixes the pier: free keeps the reference’s', () => {
+    const river = byId(LEVELS, 'river-crossing');
+    expect(optimiseLevel(river, { steps: 5, pier: 'free' }).best!.design.piers).toEqual(['P1']);
   });
 
-  it('fixes the pier: without buys none, with buys every slot, free keeps the reference’s', () => {
-    const river = LEVELS[2];
-    const free = optimiseLevel(river, { steps: 5, pier: 'free' });
-    expect(free.best!.design.piers).toEqual(['P1']);
+  it('fixes the pier: with buys every slot', () => {
+    const river = byId(LEVELS, 'river-crossing');
     expect(optimiseLevel(river, { steps: 5, pier: 'with' }).best!.design.piers).toEqual(['P1']);
-    const without = optimiseLevel(river, { steps: 5, pier: 'without' });
-    expect(without.stepsRun).toBe(5);
-    if (without.best) expect(without.best.design.piers ?? []).toEqual([]);
-  }, 60_000);
+  });
+
+  // 'without' (no pier, from the templates) takes a minute under coverage; tests/unit/validation/restricted.test.ts runs it.
 
   it('on rock anchors a reference that only fails on soil is accepted', () => {
     const { level } = loaded(rawFixture('fragile'));

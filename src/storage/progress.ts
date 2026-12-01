@@ -93,11 +93,14 @@ export class Progress {
     this.save();
   }
 
-  /** The first level, and any level after one with at least one star. */
+  /**
+   * The first level, any level after one with at least one star (M6), and any level with saved stars of its own, earned
+   * with or without help (M11, AC-M11-15), so that levels stay open when the order changes.
+   */
   unlocked(id: string): boolean {
     const i = this.levelIds.indexOf(id);
     if (i <= 0) return i === 0 || !this.levelIds.length;
-    return this.stars(this.levelIds[i - 1]) >= 1;
+    return this.stars(this.levelIds[i - 1]) >= 1 || this.stars(id) >= 1;
   }
 
   best(id: string): BestDesign | null {

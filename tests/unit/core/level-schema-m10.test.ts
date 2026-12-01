@@ -11,7 +11,7 @@ describe('difficulty and calibration (M10, AC-M10-19)', () => {
     const plain = base();
     delete plain.difficulty;
     expect(validateLevel(plain)).toEqual([]);
-    expect([1, 2, 3].map((n) => starterRaw(n as 1 | 2 | 3).difficulty)).toEqual([1, 2, 3]);
+    expect([1, 2, 3].map((n) => starterRaw(n as 1 | 2 | 3).difficulty)).toEqual([1, 4, 5]); // their places in M11
     expect(loadLevel(cal()).calibration?.bestCost).toBe(1821);
   });
 

@@ -2,10 +2,11 @@
 import { describe, expect, it } from 'vitest';
 import { validateLevel } from '../../../src/core/level-schema';
 import { BUNDLED_LEVEL_JSON } from '../../../src/levels';
+import { byId } from '../../support/level-ids';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const first = (): Json => structuredClone(BUNDLED_LEVEL_JSON[0]) as Json;
-const river = (): Json => structuredClone(BUNDLED_LEVEL_JSON[2]) as Json;
+const river = (): Json => structuredClone(byId(BUNDLED_LEVEL_JSON as { id: string }[], 'river-crossing')) as Json;
 
 describe('validateLevel: reference rules', () => {
   it('rejects a joint on top of an anchor', () => {

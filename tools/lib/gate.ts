@@ -34,6 +34,21 @@ export function sortMilestoneIds(ids: string[]): string[] {
   return [...ids].sort((a, b) => num(a) - num(b));
 }
 
+/**
+ * The milestones a run covers: all of them, or just those named in `only` ("M2,M3"), in order. CI splits the acceptance
+ * tests over several jobs this way; each milestone keeps its own status, so the gating is the same.
+ */
+export function selectMilestones(all: string[], only: string | undefined): string[] {
+  if (only === undefined) return sortMilestoneIds(all);
+  const wanted = only.split(',').map((x) => x.trim()).filter(Boolean);
+  if (!wanted.length) throw new Error('--only needs milestone IDs, e.g. --only M2,M3');
+  for (const id of wanted) {
+    if (!ID.test(id)) throw new Error(`Invalid milestone ID "${id}" in --only (expected M<number>, e.g. M2)`);
+    if (!all.includes(id)) throw new Error(`--only names ${id}, which isn't in the milestones file`);
+  }
+  return sortMilestoneIds([...new Set(wanted)]);
+}
+
 export interface Classification {
   label: string;
   blocking: boolean;

@@ -34,7 +34,7 @@ export function formatReport(summary: ReportSummary): string {
     for (const c of l.checks) lines.push(`  ${MARK[c.status]} ${c.message}`);
   }
   const n = summary.levels.length;
-  lines.push(`${n} ${n === 1 ? 'level' : 'levels'}: ${summary.passed} passed, ${summary.failed} failed, ${summary.warnings} ${summary.warnings === 1 ? 'warning' : 'warnings'} (${summary.seconds} s)`);
+  lines.push(`${n} ${n === 1 ? 'level' : 'levels'}: ${summary.passed} passed, ${summary.failed} failed, ${summary.warnings} warnings (${summary.seconds} s)`);
   return lines.join('\n');
 }
 

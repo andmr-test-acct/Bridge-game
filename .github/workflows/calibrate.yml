@@ -6,6 +6,7 @@ name: Calibration check
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'src/core/materials.ts'
       - 'src/core/vehicles.ts'
@@ -23,6 +24,8 @@ concurrency:
 
 jobs:
   calibrate:
+    # Not on a draft pull request (revised 2026-12-01, Actions minutes): it runs once the pull request is ready.
+    if: github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

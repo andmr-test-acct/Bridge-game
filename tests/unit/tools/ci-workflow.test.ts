@@ -23,11 +23,45 @@ function jobs(): Record<string, string> {
   return out;
 }
 
+/** The text of the `on:` block, up to the next top-level key. */
+function triggers(): string {
+  const lines = ci.split('\n');
+  const start = lines.findIndex((l) => l === 'on:');
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((l) => /^\S/.test(l));
+  return rest.slice(0, end === -1 ? undefined : end).join('\n');
+}
+
+describe('ci.yml triggers (revised 2026-11-30, Actions minutes)', () => {
+  const on = triggers();
+
+  it('runs on pull requests, on pushes to main only, and on demand', () => {
+    expect(on).toMatch(/^ {2}push:\n {4}branches: \[main\]$/m);
+    expect(on).toMatch(/^ {2}pull_request:$/m);
+    expect(on).toMatch(/^ {2}workflow_dispatch:$/m);
+  });
+
+  it('ignores a change to docs, markdown files and .claude only, on both triggers', () => {
+    const ignored = (block: string) => [...block.matchAll(/^ {6}- '([^']+)'$/gm)].map((m) => m[1]);
+    const push = on.slice(on.indexOf('  push:'), on.indexOf('  pull_request:'));
+    const pr = on.slice(on.indexOf('  pull_request:'), on.indexOf('  workflow_dispatch:'));
+    expect(push).toContain('paths-ignore:');
+    expect(pr).toContain('paths-ignore:');
+    expect(ignored(push)).toEqual(['docs/**', '**/*.md', '.claude/**']);
+    expect(ignored(pr)).toEqual(['docs/**', '**/*.md', '.claude/**']);
+  });
+
+  it('still cancels an older run of the same branch when a newer one starts', () => {
+    expect(ci).toMatch(/^concurrency:\n {2}group: ci-\$\{\{ github\.ref \}\}\n {2}cancel-in-progress: true$/m);
+  });
+});
+
 describe('ci.yml', () => {
   const all = jobs();
+  const acceptanceJobs = Object.keys(all).filter((n) => n.startsWith('acceptance'));
 
-  it('has the quick job named test, an acceptance job and an e2e job', () => {
-    expect(Object.keys(all)).toEqual(['test', 'acceptance', 'e2e']);
+  it('has the quick job named test, the acceptance jobs by milestone, and an e2e job', () => {
+    expect(Object.keys(all)).toEqual(['test', 'acceptance-m02-m07', 'acceptance-m08-m09', 'acceptance-m10-m12', 'e2e']);
   });
 
   it('gives every job its own 30-minute timeout', () => {
@@ -41,10 +75,18 @@ describe('ci.yml', () => {
     expect(all.test).toContain('npm run validate-levels');
     expect(all.test).toContain('npm run trace');
     expect(all.test).not.toContain('playwright install');
-    expect(all.acceptance).toMatch(/run: npm run test:acceptance$/m);
-    expect(all.acceptance).toContain('playwright install');
+    for (const name of acceptanceJobs) {
+      expect(all[name], name).toMatch(/run: npm run test:acceptance -- --only M[\d,M]+$/m);
+      expect(all[name], name).toContain('playwright install');
+    }
     expect(all.e2e).toMatch(/run: npm run test:e2e$/m);
     expect(all.e2e).toContain('npm run build:single');
+  });
+
+  it('runs every milestone of tests/milestones.json in exactly one acceptance job, so the gating covers them all', () => {
+    const milestones = Object.keys((JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/milestones.json'), 'utf8')) as { milestones: Record<string, string> }).milestones);
+    const covered = acceptanceJobs.flatMap((name) => /--only ([\w,]+)/.exec(all[name])![1].split(','));
+    expect([...covered].sort()).toEqual([...milestones].sort());
   });
 
   it('still runs on every push and pull request, and cancels superseded runs', () => {
