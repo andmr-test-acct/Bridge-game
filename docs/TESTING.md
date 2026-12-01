@@ -104,6 +104,7 @@ These are the player journeys that E2E tests cover. Each one starts in the miles
   | `npm run test:e2e` | Playwright workflow tests |
   | `npm run trace` | The traceability report |
   | `npm run test:all` | Everything |
+  | `npm run probe -- <level-id>` | What the physics does with a level and a design: cost, static worst case, simulation outcome, first failure and diagnosis card. Options `--design <file>`, `--wrong <id>`, `--heavier <factor>`, `--margin`, `--level-file <file>`, `--json`. Run it before writing any number into a criterion |
   | `npm run acceptance:logic` | Every acceptance test that runs in Vitest, with no filtering by status. Useful while working on a milestone |
   | `npm run acceptance:browser` | Every acceptance test that runs in Playwright, with no filtering by status. Set `BRIDGE_SKIP_BUILD=1` to reuse existing builds instead of rebuilding |
 - **Test hook contract:** `tests/support/hook.ts` defines the shape of `window.__bridgeTest` that the tests rely on. Each milestone extends it, and the app must implement it in test builds.

@@ -20,14 +20,34 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 - The user merges PRs, or asks a chat to. The user has limited GitHub access: give them text to paste, and do GitHub actions through `gh api` when asked.
 
 ## How a milestone goes
-1. The **requirements-writer** subagent drafts or revises the criteria (`docs/acceptance/MNN-*.md`). The user answers its decisions; the criteria are marked "Approved YYYY-MM-DD (decisions recorded)".
-2. The **test-writer** subagent writes the failing acceptance tests (`tests/acceptance/mNN/`, `tests/support/hook-mNN.ts`, fixtures). It checks them against the latest build branch in a scratchpad worktree.
-3. The planning branch reaches `main` through a PR (or the build chat merges it).
-4. The **build chat** builds the milestone, runs the full suite once, and gives the user a single-file build to play.
-5. The user play-tests; feedback becomes dated amendments (criteria and tests here, code there).
-6. The user signs off; the build chat marks it done, opens the PR and merges once every check is green.
+*Revised 2026-12-01 (ways of working: probe first, decisions first, small slices, a model for each task).*
 
-The **design-reviewer** subagent (`.claude/agents/design-reviewer.md`, created 2026-11-30) builds the game, takes screenshots on a laptop and an iPad in landscape, and writes usability audits, mock-ups and briefs under `docs/design/`.
+Plan **one milestone ahead** of the build, not two, and split big milestones into **slices of about 6 to 8 criteria** (M13a, M13b…), each built and play-tested on its own. A slice that turns out wrong then costs one slice of rework, not a milestone.
+
+1. **Pass 1, scope and decisions:** the **requirements-writer** probes the physics (`npm run probe`, `tools/probe.ts`) and returns the scope, a one-line list of planned criteria, the probe results and numbered decisions. No full criteria yet.
+2. **Design check (only for slices with player-facing choices):** the **design-reviewer** reviews pass 1's choices about what the player sees or does. Short list, no screenshots.
+3. **The user answers every decision in one message.**
+4. **Pass 2, the criteria:** the requirements-writer writes them, each number with its "*Probed*" note. The user approves; the file is marked "Approved YYYY-MM-DD (decisions recorded)".
+5. The **test-writer** writes the failing tests (`tests/acceptance/mNN/`, `tests/support/hook-mNN.ts`, fixtures), checking them against the latest build branch in a scratchpad worktree. Criteria marked `(check in play-test)` get loose tests.
+6. The planning branch reaches `main` through a PR (or the build chat merges it), **after each slice**, so the branches don't drift.
+7. The **build chat** builds the slice, runs the full suite once, and gives the user a single-file build to play.
+8. The user play-tests; feedback becomes dated amendments (criteria and tests here, code there).
+9. The user signs off; the build chat marks it done, opens the PR and merges once every check is green.
+
+The **design-reviewer** subagent also builds the game, takes screenshots on a laptop and an iPad in landscape, and writes usability audits, mock-ups and briefs under `docs/design/`.
+
+### Model and effort for each task
+Set in each agent's frontmatter (`model:`, `effort:`); override for one run with the Agent tool's `model` when a task is unusually hard or easy. Switch the chat's own model with `/model`.
+
+| Task | Model | Effort | Why |
+|---|---|---|---|
+| requirements-writer (both passes) | Opus | high | Judgement: interactions between rules, edge cases, what to probe |
+| test-writer | Sonnet | medium | Mostly mechanical once the criteria are probed and approved |
+| design-reviewer: audits, draft reviews | Sonnet | medium | Looking and listing |
+| design-reviewer: a design brief or style choice | Opus (override) | high | Judgement |
+| Searching or summarising the repo | Explore agent | — | Keeps file dumps out of the chat |
+| Planning chat (orchestrating, small doc edits) | Sonnet | medium | It hands the hard thinking to the requirements-writer |
+| Build chat | Sonnet by default; Opus for physics, the simulation or a stubborn failure | medium; high when stuck | Most build work is routine |
 
 ## Conventions
 - **Dated revisions:** "*Revised YYYY-MM-DD (reason)*" on any changed criterion; criterion IDs stay stable.
@@ -36,7 +56,7 @@ The **design-reviewer** subagent (`.claude/agents/design-reviewer.md`, created 2
 - **Changing tests of done milestones:** a helper that works before and after, or replacement copies (like `tests/m13-updates/`) for the build to swap in.
 - **Touch:** iPad landscape only from M9 onwards; M8 and earlier keep their portrait checks.
 - **CI:** runs on pull requests and pushes to `main` only, and skips docs-only changes. Three acceptance jobs by milestone, each with a 30-minute limit.
-- **Agents' limits:** subagents share the user's usage limit (5-hour and weekly). Keep tasks small; save work as you go; resume a stopped agent rather than starting over.
+- **Agents' limits:** subagents share the user's usage limit (5-hour and weekly). Keep tasks small (one pass, one slice); save work as you go; resume a stopped agent rather than starting over. Agents keep their final message short; the detail goes in files.
 - **Stop hook:** this environment asks for uncommitted changes to be committed and pushed at the end of a turn; mark half-done work "(work in progress)".
 - **Style for docs and messages to the user:** plain English, British spelling, short sentences, "you" for the player.
 
@@ -52,5 +72,6 @@ The **design-reviewer** subagent (`.claude/agents/design-reviewer.md`, created 2
 1. **M11:** the user's sign-off, then the PR (after 1 December).
 2. **M13 build:** after M11 merges. The planning branch must reach the build first (merge it, or a PR to `main`). The build swaps in `tests/m13-updates/` as it builds each change.
 3. **M14 criteria:** from the brief, after M13 is under way.
-4. **Apply `docs/LESSONS.md`** to `.claude/agents/*.md` and `docs/BUILD-SESSION.md` (the user wanted to consider ways of working first).
-5. **Ways of working:** the user wants to optimise token use and output quality; a new chat was started for that.
+4. **Apply the rest of `docs/LESSONS.md`** to `.claude/agents/*.md` and `docs/BUILD-SESSION.md`. Lessons 1, 2 and 6 were applied on 2026-12-01 (probe first, decisions first, play-test choices); 3, 4, 5, 7, 8 and 9 are still to do.
+6. **M13 slicing:** M13's 24 approved criteria and tests were written before this process; decide whether to build them in slices (M13a, M13b…) and probe their numbers (e.g. the cable fix's anchor height) before the build.
+5. **Ways of working:** changes 1 to 4 applied 2026-12-01 (this file's "How a milestone goes", the agent files, `tools/probe.ts`). Still proposed: slimmer reading lists and a short `CLAUDE.md`, CI per change rather than per push, faster test-writer runs, session hygiene, smaller screenshots.

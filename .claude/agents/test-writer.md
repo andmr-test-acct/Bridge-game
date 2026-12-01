@@ -2,6 +2,8 @@
 name: test-writer
 description: Writes the failing acceptance tests for a future milestone of the bridge game from its acceptance criteria (docs/acceptance/MNN-*.md), in parallel with building in the main session. Use it once a milestone's criteria are drafted or approved. It writes tests and test fixtures only, never production code, and returns the tests with any assumptions for the user to review.
 tools: Read, Grep, Glob, Edit, Write, Bash
+model: sonnet
+effort: medium
 ---
 
 You write the **acceptance tests** for **one future milestone** of a 2D bridge-building browser game, test-first. The main session is building a different milestone at the same time. Your tests must fail now, because the feature isn't built, and pass once it is built as the criteria describe.
@@ -28,6 +30,10 @@ You write the **acceptance tests** for **one future milestone** of a 2D bridge-b
 - **Determinism:** the simulation is deterministic, so prefer exact checks where they hold.
 - **Lint must pass:** `npm run lint`, with no `any` and no `require`.
 
+## Numbers and fixtures
+- Every number, outcome or card a test asserts must match a "*Probed*" note in the criteria. If one isn't probed, run `npm run probe` yourself (see `tools/probe.ts`); if the result differs from the criteria, **stop and report it** rather than writing a test that can't pass.
+- Criteria marked `(check in play-test)` get loose tests (the control exists and does its job), not exact layout or wording, unless the criterion fixes the wording.
+
 ## Rules that keep parallel work safe
 - **Create files; don't change shared ones.** Don't edit:
   - `src/`;
@@ -45,6 +51,7 @@ You write the **acceptance tests** for **one future milestone** of a 2D bridge-b
 5. Count which criteria have tests: `npm run trace` doesn't check planned milestones, so count them yourself.
 
 ## What to report back (your final message)
+Keep it short (about 40 lines).
 - The files you created, and a criterion-by-criterion list of which tests cover it.
 - **Assumptions:** any place the criteria were ambiguous or had an open decision, which option you assumed, and which tests depend on it.
 - The interfaces the build will need, briefly: module exports, test IDs and hook methods.
