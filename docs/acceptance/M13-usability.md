@@ -275,6 +275,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - These elements have `user-select: text`: the explanation panel's text (`card-context`, `card-title`, `card-what`, `card-why`, `card-physics`, `card-fix-option`), each hint's text, `why-text` and `why-fact`, the level note, and the result panel's text (`result-level`, `result-status`, `result-cost`, `result-thresholds`, `failure-banner`, and the assisted and hints lines).
   - Selecting any of them, by dragging or by the system's long press, gives a selection whose text (`getSelection().toString()`) is that element's text.
   - **The canvas, buttons, the toolbar, the HUD and the tiles stay `user-select: none`.** Presses, drags and two-finger gestures on the canvas still select nothing and show no callout (AC-M12-14).
+  - *Revised 2026-12-01 (user's agreement, from the M13a build):* the result panel's `result-level` and `result-status` come with AC-M13-04, in slice M13b. So the AC-M13-21 test that includes them passes only once M13b is built; the rest of AC-M13-21 is checked in M13a. The test is unchanged.
 
 ## Other fixes
 - **AC-M13-22** `[Browser]` (audit §9; revises AC-M8-06). **Load into editor turns the guide off.**
