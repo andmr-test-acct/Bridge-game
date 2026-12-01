@@ -155,6 +155,8 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 | **AC-M9-06** | `deck-overload` (decision 3) | the failed member is road, its mode is `'tension'` or `'compression'`, and `bottom-chord-tension` didn't match | `long-deck-span`: River crossing without its pier, under the truck: a steel truss 2 m deep in the middle but only 0.3 m deep at its ends. Its first failure is road member M1 (x 0 to 2), in tension, outside the middle third. *(Fixture aligned with tests 2026-11-22.)* |
 | **AC-M9-07** | `vehicle-left-road` (decision 4) | `reason` is `'vehicle_fell'` and `failure` is null (nothing broke before the result). The variant is: **`gap`** when the road members leave a gap between `road.start` and `road.end`; **`road-end`** when the road stops short of `road.start` or `road.end`; **`tilt`** when the road is continuous, and the deck tilted too far (AC-M5-23) | **`deck-gap`**: First crossing's reference without road member M3, giving a gap from x 4 to 6 (`gap`). **`deck-short`**: the same without M4, so the road stops at x 6 (`road-end`). **`tilt`**: First crossing with a continuous road that drops 0.8 m over 1 m (80%) between x 2 and 3. The car tips off it with nothing broken. *(Fixture aligned with tests 2026-11-22.)* |
 
+*AC-M9-07 revised by AC-M13-20 (2026-11-30): `vehicle-left-road` gains a `not-road` variant, tried before `gap`, for a deck built from a material other than Road.*
+
 - **AC-M9-08** `[Logic]` (§9.1). *Revised 2026-11-22.* **The generic card.**
   - When no specific rule matches, the `generic` card is used. That happens, for example, for a wood member failing in tension that isn't a mid-span bottom chord, or after a timeout (decision 4).
   - Fixtures *(Fixture aligned with tests 2026-11-22.)*:
@@ -183,6 +185,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## The cards
 - **AC-M9-10** `[Logic]` (§9.1). *Revised 2026-11-22.* **Every card has the same four parts.**
+  - *Revised by AC-M13-19 (2026-11-30):* Why is now a plain lead, and the text above (with its key phrases) moves under an expandable "The physics".
   - **What happened:** the facts, from AC-M9-11.
   - **Why:** 2 to 4 sentences, counted by sentence-ending full stops. Each rule's Why contains its key relationship:
 
@@ -225,6 +228,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## The side panel and See it
 - **AC-M9-13** `[Browser]` (§5, §9.1). *Revised 2026-11-22 (decision 8: a side panel that stays open).* **Explain, and the panel on the right.**
+  - *Revised by AC-M13-01 and AC-M13-14 (2026-11-30):* the panel sits in the right rail, and the result panel shrinks to one row while it's open.
   - **Where Explain is:**
     - after every loss, the result panel shows **Explain** (`result-explain`) next to the failure banner. This includes the sandbox and custom levels;
     - the replay bar shows **Explain** (`replay-explain`) inside `replay-explain-slot`, which keeps its width of at least 44 px (AC-M7-11);
@@ -249,6 +253,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - Esc and Back close the panel only when they take you out of the level, as above (*revised 2026-11-29, decision 15*: going back to Build no longer closes it). Moving between the replay and the result panel never closes it.
   - **What it changes:** opening and closing the panel changes nothing else. The result, the replay's frame and whether it's playing, the design and `localStorage` all stay as they were.
 - **AC-M9-14** `[Browser]` (§4, §9.1). *Revised 2026-11-22 (decision 4: gaps and tilts; decision 8: the panel stays open).* **See it.**
+  - *Revised by AC-M13-17 (2026-11-30):* See it also zooms to the focus, and its labels don't overlap.
   - **See it** (`card-see-it`) leaves the result panel or the replay as **Back to build** does (AC-M6-13, AC-M7-07), then sets up the target. The panel stays open beside Force Analysis or Build.
   - From Build, with the panel already open, See it sets up the target again.
   - None of this ends an M8 visit.
@@ -309,6 +314,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Closing the Why section, or hiding the guide, removes the highlights.
   - The guide is still hidden while Force Analysis is open (AC-M8-13).
 - **AC-M9-17** `[Browser]` (§9.2). *Revised 2026-11-22 (decisions 1 and 2: a split screen; your design as it is now).* **Compare with my design.**
+  - *Revised by AC-M13-18 (2026-11-30):* each pane is framed on its own bridge, rows highlight their member, and the materials line gains a pier clause.
   - **Opening it:** **Compare with my design** (`why-compare`) opens `compare-view` in place of the main canvas. *Revised 2026-11-29:* the button is in hint 4's button row, next to Load into editor and Why this works, so it's easy to find without opening the Why section.
     - The left pane (`data-side="mine"`) shows "Your design": the design in the editor now.
     - The right pane (`data-side="solution"`) shows "The solution": the level's reference, with its piers bought.
@@ -352,6 +358,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Around the game, saved data and touch
 - **AC-M9-21** `[Browser]` (M12). *New; revised 2026-11-22 (decision 10: iPad landscape only).* **Explanations by touch, in iPad landscape.**
+  - *Revised by AC-M13-01 (2026-11-30):* panel places come from the fixed layout.
   - **In iPad landscape** (1024 × 768, DPR 2), each of these meets the 44 × 44 px rule and isn't cut off:
     - `result-explain` and `replay-explain`;
     - `card-see-it` and `card-close`;
@@ -374,6 +381,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Selling a pier with the Select tool (added 2026-11-29, from M9 play-testing)
 - **AC-M9-24** `[Browser]` (§3, §7.1). *New (decision 16).* **Select a bought pier, then Delete sells it.**
+  - *Revised by AC-M13-09 (2026-11-30):* the sold message says "The pier was sold…", and Delete reads "Sell pier ($1,500)" while a pier is selected.
   - **Why this is an M9 criterion, not an amendment to AC-M6-04:** M6 is done, so a new test of AC-M6-04 would block CI until the build caught up. M9 is in progress, so its new tests are reported without blocking (TESTING.md §3). AC-M6-04 points here.
   - **Selecting it:** with the Select tool, a click or tap inside a **bought** pier's block selects the pier. The block is the slot's rectangle, x ± 0.5 m from `bottomY` up to `y`, as drawn.
     - The click or tap must be away from any joint and member. As before, a joint within the AC-M12-03 joint radius wins first, then a member within the member radius. So the pier's top, which is an anchor, is still selected as a joint, and that can't be deleted.

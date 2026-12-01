@@ -26,6 +26,7 @@
 - **AC-M6-02** `[Logic]` (§11). A level fixture saved with an older `schemaVersion` is upgraded to the current version, and the upgraded copy passes the schema.
 - **AC-M6-03** `[Logic]` (§14.2). Levels are built into the bundle, and the game makes no `fetch` or `XMLHttpRequest` calls while it runs. A test fails if either is called.
 - **AC-M6-04** `[Logic]` (§7.1). Buying a pier slot adds the pier's cost to the design and adds a fixed anchor at the slot. Selling it again removes both. Both actions can be undone.
+  - *Revised by AC-M13-08 (2026-11-30):* buying a pier now attaches any of your joints at its top, in the same undo step.
   - **In the UI:** an unbought slot is drawn as a dashed pier outline with its price. Tapping or clicking it buys the pier: it's drawn solid, its anchor appears, and the cost display goes up. Tapping it again sells it, and any members attached to its anchor are removed in the same undoable step. Members can only attach to a pier once it's bought.
   - *Amended 2026-11-29 (from M9 play-testing):* a bought pier can also be selected with the Select tool and sold with Delete, as one undo step. That's specified and tested as M9's AC-M9-24, so this done criterion's tests don't change.
 - **AC-M6-05** `[Logic]` (§7.1). A level's anchors keep their type (rock or soil) and their pull-out capacity all the way into the simulation.
@@ -34,6 +35,7 @@
 - **AC-M6-06** `[Browser]` (§2). Main menu → Level select → Build → Test → Result → (Back to build | Next | Level select) all work. *Retry removed 2026-11-22 (M8 play-testing).* The browser's Back button takes you back one screen. Esc does too on menus and the result panel. In Build, Esc keeps its building meaning (cancel a placement or clear a selection), and a **Levels** button goes back to level select.
 - **AC-M6-07** `[Browser]` (§2). On a fresh profile, only level 1 is unlocked. Passing level N with at least ★ unlocks level N+1. Locked levels can't be opened.
 - **AC-M6-08** `[Browser]` (§2). Level select shows, for each level, the best number of stars earned, whether it's locked, and the space reserved for the assisted badge (used in M8).
+  - *Revised by AC-M13-15 (2026-11-30):* an unplayed tile reads "Not played yet", semi-solid stars are half-filled, and a key explains them.
 
 ## Objectives and scoring
 - **AC-M6-09** `[Logic]` (§13). Both `VehicleCrossed` and `UnderBudget` are required. If either fails, the level isn't passed and earns 0 stars.
@@ -48,6 +50,7 @@
 
 ## Result screen and failure banner
 - **AC-M6-13** `[Browser]` (§2, §5). **The result panel, and returning to Build automatically.**
+  - *Revised by AC-M13-04, 12, 13 and 14 (2026-11-30):* the panel appears 1 s after a win or 2 s after a loss, shows the level's number and name, has no dimming backdrop, shows the moment of failure behind it, and makes Next level the main button after a pass.
   - When a run stops (3 simulated seconds after its result, AC-M5-22), a result panel appears over the frozen scene, so the bridge or the wreck stays visible behind it.
   - After a win, it shows the stars earned and the cost compared with the ★★ and ★★★ thresholds.
   - After a loss, it shows the reason and the failure banner (AC-M6-14).
@@ -69,6 +72,7 @@
 
 ## Explaining the pier (added 2026-11-21, from your manual testing)
 - **AC-M6-23** `[Browser]` (§7.1). **The level explains how the pier works.**
+  - *Revised by AC-M13-08 and AC-M13-09 (2026-11-30):* joints at the pier's top now attach to it when it's bought, so the "rebuild those members" message is gone, and the note teaches selling with Select and Delete.
   - In Build, a level note (`level-note`) under the toolbar shows the level's description.
   - On a level with a pier slot, the note also says:
     - how to buy the pier: tap or click its dashed outline, and the price is shown;

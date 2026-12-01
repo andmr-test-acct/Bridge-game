@@ -80,10 +80,17 @@ export async function clickAt(page: Page, p: Vec2): Promise<void> {
   await page.mouse.click(s.x, s.y);
 }
 
-/** Place one member in the Build tool: click start, then click end. */
+/**
+ * Place one member in the Build tool: click start, then click end.
+ * Revised 2026-11-30 for AC-M13-07: from M13, placing chains on from the last joint, so once the member is placed and a
+ * placement is still going (the chain), Esc ends it. Before M13 a placed member ends the placement, so there's nothing
+ * to end and nothing is pressed: the helper means the same under both.
+ */
 export async function placeMember(page: Page, from: Vec2, to: Vec2): Promise<void> {
+  const before = (await design(page)).members.length;
   await clickAt(page, from);
   await clickAt(page, to);
+  if ((await design(page)).members.length > before && (await editor(page)).placing) await page.keyboard.press('Escape');
 }
 
 export async function dragFromTo(page: Page, from: Vec2, to: Vec2): Promise<void> {

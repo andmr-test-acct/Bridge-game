@@ -13,7 +13,7 @@
 - New materials, vehicles or terrain types.
 - Wind and other loads (§10).
 - Level packs beyond `main`.
-- Visual polish (M13).
+- Visual polish (M14; renumbered from M13 on 2026-11-30, when M13 became the usability fixes).
 
 **What exists today, and the problem with it.**
 - The three starter levels are First crossing (rock, car, road and wood), Soft ground (soft soil, **truck**, **steel** allowed) and River crossing (river, truck, steel).
@@ -101,6 +101,7 @@ These checks use M10's restricted runs (AC-M10-16). Their results are stored and
 - **AC-M11-09** `[Logic]` (§7.3). *Revised 2026-11-29.* **Cables matter (level 6).**
   - The stored best design (`calibration.design`) has at least one cable member at over 30% of its capacity in the worst case (`analyseDesign`, envelope).
   - With `--materials road,wood,steel`, the best checked cost is above `stars.three`. So you can pass without cables, but you can't get ★★★.
+  - *Revised 2026-12-01 (from the play-test):* the second bullet doesn't hold for every player design. A deep all-wood truss (3 m deep, a 1.5 m mid chord, 51 members, no cables) probes at $5,604, passes with the worst member at 91% and still passes at 1.1× load, which is under `stars.three` ($6,390) and under the reference ($6,092). The user decided this is intended (an easter egg), so level 6's numbers don't change. The test only checks the optimiser's best checked cost, so it still passes; it doesn't prove that cables are needed for ★★★. A level where cables are essential is in the backlog (REQUIREMENTS §16).
 - **AC-M11-12** `[Logic]` (§6, §7.3). *New.* **Steel matters (levels 3 and 8).** With `--materials road,wood`, starting from the mesh:
   - on level 3, the best checked cost is above `stars.three`;
   - on level 8, no checked design is found within the budget.

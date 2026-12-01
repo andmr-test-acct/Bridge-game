@@ -25,6 +25,7 @@
   - **A single undo reverts the whole change**, both the split and the new member.
 - **AC-M12-05** `[Browser]` (§3). **Visible snap target.** While placing, the joint or member span the pointer will connect to is highlighted, so it's clear whether the end will connect or create a separate joint.
 - **AC-M12-06** `[Browser]` (§3). **Cancel without a keyboard.** While a click, click placement is in progress, the toolbar shows a **Cancel** button, and tapping the start point again also cancels. After either, nothing is placed.
+  - *Revised by AC-M13-03 (2026-11-30):* Cancel has a fixed slot, so the toolbar doesn't move.
 - **AC-M12-07** `[Browser]` (§3). **Invalid release.** Releasing a drag-to-place on a spot where the member isn't allowed places nothing, shows the reason in the message area, and leaves no placement half done.
 
 ## Camera
@@ -42,10 +43,12 @@
 
 ## Layout and browser behaviour
 - **AC-M12-13** `[Browser]`. **iPad layout.** At 1024 × 768 and 768 × 1024 (DPR 2):
+  - *Revised by AC-M13-01 and AC-M13-03 (2026-11-30):* the toolbar, HUD and panels now have fixed places.
   - the toolbar and the cost display don't overlap each other;
   - nothing is cut off;
   - every button's touch target is at least **44 × 44 px**.
 - **AC-M12-14** `[Browser]`. **No browser interference.** During presses, drags and two-finger gestures on the canvas:
+  - *Revised by AC-M13-21 (2026-11-30):* text in panels can now be selected; the canvas still can't.
   - the page doesn't scroll or zoom itself;
   - no text gets selected;
   - no long-press menu or callout appears.
