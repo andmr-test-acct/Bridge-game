@@ -13,6 +13,7 @@ import { MATERIALS, type MaterialId } from '../core/materials';
 import { analyseDesign } from '../physics/static/analyse';
 import { compressionCapacity, tensionCapacity } from '../physics/static/capacity';
 import { buildMesh, strongestMaterial } from './mesh';
+import { templateStarts } from './templates';
 import { mulberry32 } from './random';
 import { checkReference } from './robustness';
 import { isStable as stable } from './stability';
@@ -23,7 +24,8 @@ export const OPTIMISER_VERSION = 1;
 export interface OptimiserOptions {
   seed?: number;
   steps?: number;
-  start?: 'reference' | 'mesh';
+  /** The reference (default), the strongest mesh, or conventional truss layouts (M11: for runs that take the reference away). */
+  start?: 'reference' | 'mesh' | 'template';
   /** Limit the design to these materials (road must be among them). */
   materials?: MaterialId[];
   pier?: 'with' | 'without' | 'free';
@@ -48,6 +50,10 @@ const REMOVE_BELOW = 0.05;
 const MAX_FSD_PASSES = 6;
 /** The annealing walk goes back to the best checked design, or the start, this often (in steps). */
 const RESTART_EVERY = 20;
+/** The cheapest over-budget designs that pass the full margin kept as places for the walk to start from. */
+const MAX_OVER_BUDGET_STARTS = 6;
+/** The static targets a mesh is pruned to, in turn, until its pruned design passes the full margin. */
+const MESH_TARGETS = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4];
 const EPS = 1e-9;
 
 const DIRECTIONS: [number, number][] = [
@@ -106,12 +112,14 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
     return d;
   };
   const mesh = (): Design => buildMesh(work, { materials: allowed, piers: pierOption === 'with' ? slots : [] });
-  const starts: Design[] = [];
-  const adapted = opts.start === 'mesh' ? null : adaptedReference();
-  if (adapted) starts.push(adapted);
-  starts.push(mesh()); // also the fall-back when the reference can't be made to fit
-  for (const d of starts) delete d.origin;
-  const start = starts[0];
+  // The starts, in groups tried in turn: the reference made to fit (unless the mesh is asked for), conventional layouts
+  // (when asked for), and last the mesh, which is also the fall-back when nothing before it gave a checked design.
+  const adapted = opts.start === 'mesh' || opts.start === 'template' ? null : adaptedReference();
+  const templates = opts.start === 'template' ? templateStarts(work, allowed, pierOption === 'with' ? slots : pierOption === 'without' ? [] : (reference?.piers ?? [])) : [];
+  const groups: Design[][] = [adapted ? [adapted] : [], templates, [mesh()]].filter((g) => g.length);
+  for (const g of groups) for (const d of g) delete d.origin;
+  const meshGroup = groups.length - 1;
+  let start = groups[0][0];
 
   // ---- Evaluation ----
   const costOf = (d: Design) => designCost(d, anchorsWithPiers(work, d.piers)) + pierCost(work, d.piers);
@@ -254,6 +262,72 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
     return d;
   };
 
+  /** Remove every joint left with fewer than two members, with its members, until none is. */
+  const cascade = (d: Design): Design => {
+    let members = d.members;
+    let joints = d.joints;
+    for (;;) {
+      const count = new Map<string, number>();
+      for (const m of members) for (const end of [m.a, m.b]) count.set(end, (count.get(end) ?? 0) + 1);
+      const thin = joints.filter((j) => (count.get(j.id) ?? 0) < 2);
+      if (!thin.length) break;
+      const ids = new Set(thin.map((j) => j.id));
+      joints = joints.filter((j) => !ids.has(j.id));
+      members = members.filter((m) => !ids.has(m.a) && !ids.has(m.b));
+    }
+    return { ...d, joints, members };
+  };
+
+  /**
+   * A mesh starts far over budget, and a fixed 5% threshold leaves a rigid frame with a joint at every grid point. So a
+   * mesh's pass goes on removing the least stressed members, in batches that halve when a batch folds the design up,
+   * pushes something over the static target or cuts the road, with each joint left with fewer than two members going
+   * too. What's left is a design in which every member is needed.
+   */
+  const pruneMesh = (from: Design, target = STATIC_TARGET): Design => {
+    let d = from;
+    const keep = new Set<string>();
+    let batch = 16;
+    for (let guard = 0; guard < 5000; guard++) {
+      const e = evaluate(d);
+      if (!e.stable || e.util > target + EPS) break;
+      const take = d.members
+        .filter((m) => !MATERIALS[m.material].deck && !keep.has(m.id))
+        .sort((x, y) => (e.members[x.id]?.utilisation ?? 0) - (e.members[y.id]?.utilisation ?? 0))
+        .slice(0, batch);
+      if (!take.length) break;
+      const gone = new Set(take.map((m) => m.id));
+      const trial = cascade({ ...d, members: d.members.filter((m) => !gone.has(m.id)) });
+      if (roadStillRuns(trial, '') && isStable(trial)) {
+        const t = evaluate(trial);
+        if (t.stable && t.util <= target + EPS) {
+          d = trial;
+          continue;
+        }
+      }
+      if (batch > 1) batch = Math.max(1, batch >> 1);
+      else keep.add(take[0].id);
+    }
+    return d;
+  };
+
+  /**
+   * The mesh pruned to a static target, and if that design doesn't pass the full margin (a thin design can sag and
+   * buckle under the moving vehicle where the static check sees nothing), pruned again to a lower target, until one does.
+   */
+  const prunedMesh = (from: Design): Design => {
+    let d = from;
+    for (const target of MESH_TARGETS) {
+      d = pruneMesh(from, target);
+      const cost = costOf(d);
+      if (cost <= work.budget && staticOk(d)) {
+        const r = checkReference(work, d);
+        if (r.passes && r.robust) return d;
+      }
+    }
+    return d;
+  };
+
   // ---- The best design so far ----
   let best: OptimiserResult['best'] = null;
   /** `best`, as its declared type: TypeScript doesn't see the closures below assign it. */
@@ -263,7 +337,10 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
   const consider = (d: Design): boolean => {
     const cost = costOf(d);
     if (best && cost >= best.cost) return false;
-    if (cost > work.budget) return false;
+    if (cost > work.budget) {
+      if (!best) considerOverBudget(d);
+      return false;
+    }
     if (!staticOk(d)) return false;
     const key = JSON.stringify([d.joints, d.members, d.piers]);
     if (checked.has(key)) return false;
@@ -273,10 +350,31 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
     best = { design: structuredClone(d), cost };
     return true;
   };
+  /**
+   * A design that passes the full margin but costs more than the budget can't be the best, but it's a good place for the
+   * walk to start from and come down: the cheapest such design is kept as a seed (M11: a conventional layout or a pruned
+   * mesh often starts over budget).
+   */
+  const overBudgetStarts: { design: Design; cost: number }[] = [];
+  const overBudget: LevelSpec = { ...work, budget: Number.MAX_SAFE_INTEGER };
+  const considerOverBudget = (d: Design) => {
+    const cost = costOf(d);
+    if (cost <= work.budget || overBudgetStarts.some((o) => o.cost === cost)) return;
+    if (overBudgetStarts.length >= MAX_OVER_BUDGET_STARTS && cost >= overBudgetStarts[overBudgetStarts.length - 1].cost) return;
+    if (!staticOk(d)) return;
+    const key = JSON.stringify(['seed', d.joints, d.members, d.piers]);
+    if (checked.has(key)) return;
+    checked.add(key);
+    const r = checkReference(overBudget, d);
+    if (!r.passes || !r.robust) return;
+    overBudgetStarts.push({ design: structuredClone(d), cost });
+    overBudgetStarts.sort((a, b) => a.cost - b.cost);
+    overBudgetStarts.length = Math.min(overBudgetStarts.length, MAX_OVER_BUDGET_STARTS);
+  };
   const considerStart = (d: Design) => {
     // The start itself counts, even when it's over the static target (the reference only has to pass the margin).
     const cost = costOf(d);
-    if (cost > work.budget) return;
+    if (cost > work.budget) return considerOverBudget(d);
     const key = JSON.stringify([d.joints, d.members, d.piers]);
     if (checked.has(key)) return;
     checked.add(key);
@@ -284,26 +382,33 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
     if (r.passes && r.robust) best = { design: structuredClone(d), cost };
   };
 
-  // Each start in turn: the adapted reference first, then the mesh unless the reference already gave a checked design.
-  // The removal-only result is tried as well as the downgraded one: soft materials can pass the static check and
-  // still sag too far under the moving vehicle, which only the full margin sees.
+  // Each group in turn, every design in it, and the next group only if none has given a checked design yet. The removal-only
+  // result is tried as well as the downgraded one: soft materials can pass the static check and still sag too far under the
+  // moving vehicle, which only the full margin sees. The mesh (the last group) is pruned first.
   let polished = start;
   let chosen = false;
-  for (const [i, d] of starts.entries()) {
-    if (i > 0 && best) break;
-    considerStart(d);
-    for (const downgrade of [false, true]) {
-      const p = fullyStressed(d, downgrade);
-      consider(p);
-      if (!chosen && staticOk(p)) {
-        polished = p;
-        chosen = true;
+  for (const [gi, group] of groups.entries()) {
+    if (gi > 0 && best) break;
+    for (const [i, from] of group.entries()) {
+      const d = gi === meshGroup ? prunedMesh(from) : from;
+      if (gi === 0 && i === 0) start = d;
+      considerStart(d);
+      for (const downgrade of [false, true]) {
+        const p = fullyStressed(d, downgrade);
+        consider(p);
+        if (!chosen && staticOk(p)) {
+          polished = p;
+          chosen = true;
+        }
       }
     }
   }
+  // From templates, restarts come back to the best of them: the first one is an arbitrary place to start over from.
+  if (opts.start === 'template' && bestNow()) start = bestNow()!.design;
 
   // ---- Annealing ----
-  let current = bestNow()?.design ?? (chosen ? polished : start);
+  let current = bestNow()?.design ?? overBudgetStarts[0]?.design ?? (chosen ? polished : start);
+  let restarts = 0;
   const energy = (d: Design) => {
     const e = evaluate(d);
     const c = costOf(d);
@@ -395,7 +500,9 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
       // A restart, alternately from the best checked design (to keep trying where the gains are) and from the start
       // (to try the other moves a design that already gave up a member no longer allows).
       const b = bestNow();
-      current = (i / RESTART_EVERY) % 2 === 0 || !b ? start : b.design;
+      // Until there is a best, the restarts go round the over-budget starts, so one that's a dead end doesn't stop the search.
+      if (!b && overBudgetStarts.length) current = overBudgetStarts[restarts++ % overBudgetStarts.length].design;
+      else current = (i / RESTART_EVERY) % 2 === 0 || !b ? start : b.design;
       currentEnergy = energy(current);
     }
     const candidate = propose(current);

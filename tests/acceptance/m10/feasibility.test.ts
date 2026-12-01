@@ -18,7 +18,7 @@ import { VEHICLES } from '../../../src/core/vehicles';
 import { LEVELS } from '../../../src/levels';
 import { checkFeasibility } from '../../../src/validation/feasibility';
 import { rawFixture, starterRaw, type Raw } from '../../support/validation';
-import { byId } from '../../support/level-ids';
+import { byId, starterLevelsOf } from '../../support/level-ids';
 
 interface FeasibilityCheck {
   code: 'reach' | 'supports' | 'cost-lower-bound' | 'strength-heuristic';
@@ -119,8 +119,10 @@ describe('AC-M10-04: the strength heuristic (a warning)', () => {
     expect(r.passed, 'a warning, not a failure (decision 4)').toBe(true);
   });
 
-  it('AC-M10-04: no bundled level is flagged, and the check takes under 5 s per level', () => {
-    for (const l of LEVELS) {
+  // Revised 2026-11-29 (M11): the three starter levels are unflagged; M11 decision 7 allows a warning on a new level
+  // (Marsh's soil anchor can sit at 101% under the truck).
+  it('AC-M10-04: no starter level is flagged, and the check takes under 5 s per level', () => {
+    for (const l of starterLevelsOf(LEVELS)) {
       const t0 = performance.now();
       const r = feasibility(l);
       const ms = performance.now() - t0;
@@ -160,6 +162,7 @@ describe('AC-M10-05: with and without the pier', () => {
     const roller: Raw = { ...river, anchors: [{ id: 'A1', x: 0, y: 0, type: 'rock', support: 'roller' }], reference: undefined };
     delete roller.hints; // hints and why need a reference (M8, M9), as in robustness.test.ts
     delete roller.why;
+    delete roller.calibration; // Revised 2026-11-29 (M11): River crossing now stores a calibrated design, which uses the pier and the old anchors
     const supports = checksOf(feasibility(level(roller)), 'supports');
     expect(supports.find((c) => c.variant === 'no-pier')?.passed).toBe(false);
     expect(supports.find((c) => c.variant === 'with-pier')?.passed).toBe(true);

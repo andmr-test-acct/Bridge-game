@@ -34,7 +34,7 @@ import { HINT_COUNT, HINT_TITLES, hintButtonLabel } from '../../../src/learning/
 import { firstThirdIds, partialIds } from '../../../src/learning/solution';
 import { BUNDLED_LEVEL_JSON, LEVELS } from '../../../src/levels';
 import { REPO_ROOT } from '../../support/repo';
-import { starterLevelsOf } from '../../support/level-ids';
+import { byId, starterLevelsOf } from '../../support/level-ids';
 
 type Ref = { schemaVersion: 1; joints: { id: string; x: number; y: number }[]; members: { id: string; a: string; b: string; material: string }[] };
 type LevelJson = Record<string, unknown> & { hints?: unknown; reference?: Ref };
@@ -150,8 +150,8 @@ describe('AC-M8-10: hints in level JSON', () => {
 
   it('AC-M8-10: the span’s numbers are given to at most 2 decimal places, trailing zeros dropped', () => {
     // River crossing's road runs x 0 to 16, so its first third ends at 5.33; with only the right-hand truss left,
-    // the first third is empty.
-    const raw = structuredClone(BUNDLED_LEVEL_JSON[2]) as LevelJson;
+    // the first third is empty. Revised 2026-11-29 (M11): River crossing is found by its ID, since it is level 5 now.
+    const raw = structuredClone(byId(BUNDLED_LEVEL_JSON as { id: string }[], 'river-crossing')) as unknown as LevelJson;
     raw.hints = { text: TEXT_OK };
     raw.reference = { ...raw.reference!, members: raw.reference!.members.filter((m) => Number(m.id.slice(1)) >= 16) };
     expect(validateLevel(raw)).toEqual(['hints: the first third of the span (x 0 to 5.33) has no reference members; list them in hints.partial']);

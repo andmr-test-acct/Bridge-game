@@ -7,11 +7,12 @@ import { loadLevel } from '../../../src/core/level-schema';
 import { firstThirdIds, firstThirdRange, guideParts, partialIds, partialOf, referenceOf, referencePositions, solutionCost } from '../../../src/learning/solution';
 import { LEVELS } from '../../../src/levels';
 import { REPO_ROOT } from '../../support/repo';
+import { byId } from '../../support/level-ids';
 
 const fixture = (name: string) => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/levels', name), 'utf8')) as Record<string, unknown>;
 const HELP = () => loadLevel(fixture('m8-help.json'));
 const FIRST = LEVELS[0];
-const RIVER = LEVELS[2];
+const RIVER = byId(LEVELS, 'river-crossing');
 
 describe('referenceOf', () => {
   it('parses the reference, hands out copies, and is null without one', () => {

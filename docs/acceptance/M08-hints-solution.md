@@ -173,6 +173,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - A reference member is in the first third when the x of its midpoint (halfway between its two joints or anchors, pier tops included) lies from `a` to `a + (b − a) / 3`, both ends included, within 1e-9 m.
     - Members whose midpoint is left of `a`, on the near bank, aren't included.
   - **The part hint 3 shows** is `hints.partial` if it's given, and the first third otherwise.
+  - *Test revised 2026-11-29 (M11):* the test of the span's decimals finds River crossing by its ID, not by its place in the list, because it is level 5 of ten.
   - **Piers:** a pier is shown in hint 3 when a member in the part shown is attached to it. AC-M8-12 makes sure the reference buys every pier its members use, so that pier is always one the reference buys.
   - **The errors, word for word.** Numbers in messages are given to at most 2 decimal places, with trailing zeros dropped.
     - `hints` isn't an object: "hints: must be { "text": [hint 1, hint 2], "partial"?: [reference member IDs] }"

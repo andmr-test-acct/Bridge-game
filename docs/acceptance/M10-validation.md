@@ -1,6 +1,6 @@
 # M10: Level Validation Pipeline, Acceptance Criteria
 
-**Status:** **Done**, signed off on 2026-11-29. All 21 criteria pass. The last manual check (the CI run and the calibration workflow started by hand) is for after the merge. (Approved 2026-11-25, decisions recorded.) Revised on 2026-11-25 after M5 to M9 (M8 and M9 as approved), then for your decisions. AC-M10-01 to 15 keep their IDs (each marked *Revised 2026-11-25*); AC-M10-16 to 21 are new.
+**Status:** **Done**, signed off on 2026-11-29. All 21 criteria pass, and the manual checks are done (the CI run after the merge, and the calibration workflow started by hand, both green). (Approved 2026-11-25, decisions recorded.) Revised on 2026-11-25 after M5 to M9 (M8 and M9 as approved), then for your decisions. AC-M10-01 to 15 keep their IDs (each marked *Revised 2026-11-25*); AC-M10-16 to 21 are new.
 **Goal:** automatically prove that every level can be solved within its budget, with a margin, and set each level's budget and star thresholds from the cheapest design that has been checked to work (§1, §12).
 **Builds on:**
 - M4 and M5: the static solver (`solveTruss`, `envelope`, and `analyseDesign` with its worst case including soil anchors, AC-M5-28), and the simulation (`createSimulation`, `runUntilDone`, `SimResult`).
@@ -86,12 +86,14 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **The check:** `analyseDesign(level, mesh, { loadCase: 'envelope', selfWeight: false })`, with the heaviest of the level's vehicles. It's flagged `strength-heuristic` when the mesh is unstable, or when its worst case is over 100% (any member or soil anchor, AC-M5-28).
   - **The mesh's own weight is left out; the check asks whether any bridge could carry the vehicle.** *Revised 2026-11-29 (from the M10 build).* With its weight counted, the full steel mesh on Soft ground puts 378% on soil anchor A1 (338 members, almost all of it their own weight), though a light bridge holds fine. `analyseDesign` gains an optional `selfWeight` (default `true`); only this check turns it off.
   - **Severity:** it's a **warning**, which doesn't fail the level, because a passing reference (AC-M10-06) is the real proof.
-  - The fixture `imp-strength` (a 7.2 t vehicle on soil anchors of 5 kN) is flagged. Each bundled level isn't.
+  - The fixture `imp-strength` (a 7.2 t vehicle on soil anchors of 5 kN) is flagged. Each starter level isn't.
+  - *Revised 2026-11-29 (M11):* the test covers the three starter levels, not every bundled level. M11 decision 7 allows a warning on a new level, and Marsh has one (its soil anchor A1 can be at 101% under the truck).
   - It takes under 5 s per level.
 - **AC-M10-05** `[Logic]` (§12). *Revised 2026-11-25.* **With and without the pier.**
   - On a level with pier slots, the reach, supports and cost checks run twice: without any pier, and with every pier bought. Each result is reported on its own line.
   - The level fails a check only if it fails in **both** variants.
   - River crossing passes both.
+  - *Test revised 2026-11-29 (M11):* the same case also removes `calibration`, because River crossing now stores a calibrated design that uses the pier and its anchors.
   - *Test revised 2026-11-29 (from the M10 build):* the "one roller" case also removes `hints` and `why` along with the `reference`, because they need one (AC-M8-10, AC-M9-20), as `robustness.test.ts` does.
 
 ## The reference and its margin (step 2)
@@ -113,7 +115,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - both anchors' `capacity` goes from 39 to 40;
     - `description` and hint 2 (`hints.text[1]`, AC-M8-11) say "40 kN" instead of "39 kN";
     - if the file already has M9's `why`, that says "40 kN" too (AC-M9-20);
-    - nothing else in the level changes: not its `budget`, `stars` or `reference`.
+    - nothing else in the level changes: not its `budget`, `stars` or `reference`. *Revised 2026-11-29 (M11):* M11's calibration re-sets its `budget` and `stars`, so the test compares the `reference` only.
   - A test checks that the file holds 40 kN, and that neither the description, the hints nor `why` mention "39 kN".
   - **These must then hold at 40 kN** (all held when tried on 2026-11-25), and this criterion's tests check them:
     - Soft ground's reference passes AC-M10-06 and AC-M10-07;
@@ -210,8 +212,9 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Validation and the optimiser run in Node without a browser.
   - `src/validation/` is already covered by the DOM-free lint rule (AC-M2-11). `tools/validate-levels.ts` and `tools/optimize-level.ts` import nothing from `src/ui` or `src/render`.
 - **AC-M10-15** `[Build]` (§12, §14.3). *Revised 2026-11-25 (was `[Manual]`; exact jobs and limits).* **CI.**
+  - *Revised 2026-11-30 (Actions minutes):* CI now runs on pull requests, on pushes to `main` and on demand, not on every push to every branch, and a change to `docs/**`, `**/*.md` or `.claude/**` alone doesn't start it. Run the full suite locally before a PR.
   - **On every push and pull request:** `.github/workflows/ci.yml` gains a "Validate levels" step, after the unit and integration tests, that runs `npm run validate-levels`. It must take under 60 s for the bundled levels. The simulation runs for today's three take under 2 s in all; with the strength mesh, ten levels should take under 30 s. The job's 30-minute timeout stays.
-  - *Revised 2026-11-29 (from the M10 PR):* "the job's 30-minute timeout stays" means **each CI job keeps `timeout-minutes: 30`**, not that there's only one job. The acceptance tests alone take about 25 minutes, and with M10's tests the single job ran past its 30 minutes and was cancelled. So `ci.yml` is split into three parallel jobs, each with a 30-minute timeout: `test` (lint, type check, unit and integration tests with coverage, "Validate levels", traceability), `acceptance` (gated by `tests/milestones.json` as before: a `done` milestone's failures block, an `in-progress` one's are only reported), and `e2e` (the workflow tests, then the site and single-file builds). The first job keeps the name `test`, the check name the repository has always had. If the acceptance job alone gets near 30 minutes, split it by milestone.
+  - *Revised 2026-11-29 (from the M10 PR):* "the job's 30-minute timeout stays" means **each CI job keeps `timeout-minutes: 30`**, not that there's only one job. The acceptance tests alone take about 25 minutes, and with M10's tests the single job ran past its 30 minutes and was cancelled. So `ci.yml` is split into three parallel jobs, each with a 30-minute timeout: `test` (lint, type check, unit and integration tests with coverage, "Validate levels", traceability), the acceptance tests (gated by `tests/milestones.json` as before: a `done` milestone's failures block, an `in-progress` one's are only reported), and `e2e` (the workflow tests, then the site and single-file builds). The first job keeps the name `test`, the check name the repository has always had. *Revised 2026-11-29 (from the M11 build):* the acceptance tests alone took about 26 of those 30 minutes, so they are now three jobs by milestone (`acceptance-m02-m07`, `acceptance-m08-m09`, `acceptance-m10-m12`), run with `npm run test:acceptance -- --only M2,M3,…`; a unit test checks that every milestone in `tests/milestones.json` is in exactly one of them.
   - **`.github/workflows/calibrate.yml`** runs `npm run optimize-level -- --all --check`:
     - on pull requests whose paths match AC-M10-12's list, and on `workflow_dispatch`. It has **no `schedule` trigger** (*revised 2026-11-25, decision 5*);
     - with a 90-minute timeout, and each level limited to its stored `steps` and a 300 s safety limit.
@@ -231,10 +234,10 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - "calibration.steps: must be a whole number > 0";
   - "calibration.optimiser: must be a whole number".
 
-  Levels without either field still load. The starter levels gain a `difficulty` (First crossing 1, Soft ground 2, River crossing 3), which M11 may change.
+  Levels without either field still load. The starter levels gain a `difficulty` (First crossing 1, Soft ground 2, River crossing 3), which M11 may change. *Revised 2026-11-29 (M11):* they are levels 1, 4 and 5 of the ten, so First crossing is 1, Soft ground 4 and River crossing 5.
 - **AC-M10-20** `[Logic]` (§12). *New (decision 2).* **The starter levels in M10.**
   - `validate-levels` passes on the three bundled levels.
-  - M10 doesn't change their `budget` or `stars`.
+  - M10 doesn't change their `budget` or `stars`. *Revised 2026-11-29 (M11):* M11 re-sets them (decision 2 above), so the test no longer expects the M10 figures ($2,500, $2,700 and $7,700); it checks that the three pass validation.
   - `optimize-level -- <id>` without `--write` reports the calibrated values for each of them, and the acceptance test records them, so you can see what M11's calibration will do.
   - Re-setting thresholds later doesn't change any stars already earned and saved (M6, M8): saved stars are what you earned, not re-scored.
 - **AC-M10-21** `[Logic]` (§12). *New.* **Time limits for the test suite.**
@@ -260,7 +263,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 - [x] Run `npm run validate-levels`: the report is easy to read, and a failure says what to fix.
 - [x] Run `npm run optimize-level -- first-crossing` (without `--write`): the cheaper design it reports looks like a sensible bridge, and the budget and stars it would set feel fair.
 - [x] Soft ground at 40 kN still teaches "keep it light": the wood bridge holds and the steel one pulls an anchor out.
-- [ ] After merging, the CI run (with "Validate levels") is green. `npm run calibrate-check` passes locally, and so does the calibration workflow when started by hand (`workflow_dispatch`).
+- [x] After merging, the CI run (with "Validate levels") is green. `npm run calibrate-check` passes locally, and so does the calibration workflow when started by hand (`workflow_dispatch`).
 
 ## Later (not in M10)
 - The level editor's "Verify level" button, and the procedural generator (§12).

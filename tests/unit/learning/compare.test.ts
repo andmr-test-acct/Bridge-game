@@ -5,9 +5,10 @@ import { UNSTABLE_FIGURE, compareFigures } from '../../../src/learning/compare';
 import { referenceOf } from '../../../src/learning/solution';
 import { reactionText, whyFacts } from '../../../src/learning/why';
 import { LEVELS } from '../../../src/levels';
+import { byId } from '../../support/level-ids';
 
 const FIRST = LEVELS[0];
-const RIVER = LEVELS[2];
+const RIVER = byId(LEVELS, 'river-crossing');
 const ref = (level = FIRST) => referenceOf(level) as Design;
 
 describe('compareFigures', () => {

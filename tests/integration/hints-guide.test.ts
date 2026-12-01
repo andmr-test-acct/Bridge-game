@@ -13,6 +13,7 @@ import { DESIGN_COLOURS, drawDesign } from '../../src/render/design-renderer';
 import { GUIDE_DASH, GUIDE_MATCHED_ALPHA, GUIDE_OUTLINE, overlayShapes } from '../../src/render/solution-overlay';
 import { PROGRESS_KEY, Progress } from '../../src/storage/progress';
 import { recordingContext } from '../support/fake-canvas';
+import { byId } from '../support/level-ids';
 
 function memory() {
   const data = new Map<string, string>();
@@ -189,7 +190,7 @@ describe('the guide as drawn', () => {
 
   it('puts the see-through pier in the full guide until it is bought', () => {
     const { game } = newGame();
-    game.openCustom(LEVELS[2]);
+    game.openCustom(byId(LEVELS, 'river-crossing'));
     for (let i = 0; i < 4; i++) reveal(game);
     expect(overlayShapes(game, camera())!.piers).toEqual(['P1']);
     game.editor.buyPier('P1');
@@ -224,7 +225,7 @@ describe('the guide as drawn', () => {
 
   it('draws the see-through pier before your members, so it never covers your bridge', () => {
     const { game } = newGame();
-    game.openCustom(LEVELS[2]);
+    game.openCustom(byId(LEVELS, 'river-crossing'));
     game.editor.addMember({ x: 7, y: -1 }, { x: 9, y: -1 }, 'wood');
     for (let i = 0; i < 4; i++) reveal(game);
     const { ctx, calls } = recordingContext();
@@ -256,7 +257,7 @@ describe('matching the guide to your bridge', () => {
 
   it('fades a guide joint when one of your joints, an anchor, or a bought pier is within 0.01 m', () => {
     const { game } = newGame();
-    game.openCustom(LEVELS[2]);
+    game.openCustom(byId(LEVELS, 'river-crossing'));
     for (let i = 0; i < 4; i++) reveal(game);
     const cam = camera();
     const joints = () => overlayShapes(game, cam)!.joints.filter((j) => j.matched).map((j) => j.id);

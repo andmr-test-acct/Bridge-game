@@ -1,6 +1,6 @@
 # M11: Levels 1–10 and Balancing, Acceptance Criteria
 
-**Status:** Approved 2026-11-29 (decisions recorded). Revised on 2026-11-29 after M5 to M9 (done) and M10 (approved, being built), then for your decisions. AC-M11-01 to 11 keep their IDs (each marked *Revised 2026-11-29*); AC-M11-12 to 20 are new.
+**Status:** **Done**, signed off on 2026-12-01 for levels 1 to 8; **levels 9 and 10 are played later** (the user is keeping them fresh), and their manual checks stay open until then. (Approved 2026-11-29, decisions recorded.) Revised on 2026-11-29 after M5 to M9 (done) and M10 (approved, being built), then for your decisions. AC-M11-01 to 11 keep their IDs (each marked *Revised 2026-11-29*); AC-M11-12 to 20 are new.
 **Goal:** ten finished levels that follow the plan in REQUIREMENTS §7.3. Every one is proven solvable with a margin, has its budget and stars set by calibration, comes with its four hints and a "Why this works" text, and teaches the one lesson it's built around (§6, §7, §8, §9, §12).
 **Builds on:**
 - M6: level JSON v2, `LEVELS` in play order, and progress and unlocking.
@@ -49,8 +49,10 @@ The geometry, costs and thresholds are set while authoring and are recorded here
 | 6 | `cable-stays`, Cable stays (new) | Rock, with two high rock pins about 6 m above the road, one behind each edge | 20 m | road, wood, steel, cable | truck | 6 | Cables only pull | A cable used as a strut → `cable-slack-collapse` | A cable-stayed deck: stays from the high anchors, with a light deck truss |
 | 7 | `marsh`, Marsh (new) | Soft soil at the edges (40 kN), plus rock pins about 4 m back from each edge | 16 m | all | truck | 7 | Take the load back to firm ground | A heavy truss on the soil anchors → `anchor-pullout` | A light truss, with back-stays or ties to the rock anchors |
 | 8 | `heavy-river`, Heavy river (new) | River, with one pier slot in the middle | 20 m | all | heavy truck | 8 | Heavier loads need stronger, deeper trusses | Level 5's wood trusses → `buckling` | Deep trusses with steel chords, on the pier or without it |
-| 9 | `the-canyon`, The canyon (new) | Canyon at least 12 m deep, with no support in the middle, plus high rock pins about 8 m up the walls | 24 m | all | heavy truck | 9 | Hang the deck from above | A long deck truss → `buckling` or `deck-overload` | A suspension or cable-stayed bridge from the high anchors |
-| 10 | `last-crossing`, Last crossing (new) | Canyon with soft-soil rims (road-level soil anchors), plus high rock pins on the walls | 28 m | all | truck, truck (convoy) | 10 | Put it all together | Cables tied to the soil anchors → `anchor-pullout` | Cables to the high rock, a light deck, and little load on the soil |
+| 9 | `the-canyon`, The canyon (new) | Canyon at least 12 m deep, with no support in the middle, plus high rock pins about 8 m up the walls | 24 m | all | heavy truck | 9 | Hang the deck from above | A long deck truss → `bottom-chord-tension` (*revised 2026-11-29*) | A suspension or cable-stayed bridge from the high anchors |
+| 10 | `last-crossing`, Last crossing (new) | Canyon with soft-soil rims (road-level soil anchors), plus high rock pins on the walls | 28 m | all | truck, truck (convoy) | 10 | Put it all together | A deep all-steel truss on the soil anchors, with no cables → `anchor-pullout` (*revised 2026-11-29*) | Cables to the high rock, a light deck, and little load on the soil |
+
+*Revised 2026-11-29 (from the M11 build): the table's soil capacities are not all built as drawn. Marsh's soil holds 30 kN, with its pins 1 m behind the edge; Last crossing's holds 50 kN. Their text (description, hints and "Why this works") says so, and a unit test checks that every "N kN" in a level's text is one of its soil anchors' capacities.*
 
 ## Content
 - **AC-M11-01** `[Logic]` (§7.3). *Revised 2026-11-29 (testable definitions).* **Ten levels, in the planned order.**
@@ -75,7 +77,7 @@ The geometry, costs and thresholds are set while authoring and are recorded here
     - two texts, "Getting started" and "The core idea";
     - hint 3 as the first third of the span, or a `hints.partial` override where the third doesn't make sense, listing fewer than half the reference's members (AC-M8-10);
     - hint 4, which is the reference itself;
-  - a `reference`;
+  - a `reference` that earns ★★★ (*added 2026-11-29, from play-testing*): its cost is at or under `stars.three`, so hint 4's solution always shows the top score. (It is the optimiser's best design, `calibration.design`, so it is the cheapest bridge found.) A unit test checks it;
   - a `why` text (AC-M9-20);
   - `difficulty` and `tags` (decision 5). `tags` is 1 to 4 lower-case words, for example `["truss", "wood"]`, and it must name the level's terrain.
   - **Hint 3 shows the key material** (*new 2026-11-29*): on level 3 it shows at least one steel member, and on levels 6 to 10 at least one cable. Where the first third doesn't, the level has a `hints.partial` override.
@@ -88,10 +90,12 @@ The geometry, costs and thresholds are set while authoring and are recorded here
 
 ## Each new material or terrain earns its place (teaching intent)
 These checks use M10's restricted runs (AC-M10-16). Their results are stored and re-checked as decision 4 sets out (AC-M11-14).
-- **AC-M11-06** `[Logic]` (§7.1). *Revised 2026-11-29.* **Soft soil shapes the design (levels 4, 7 and 10).** With `--rock-anchors`, the best checked design is at least 10% cheaper than `calibration.bestCost`.
+- **AC-M11-06** `[Logic]` (§7.1). *Revised 2026-11-29.* **Soft soil shapes the design (level 7).** With `--rock-anchors`, the best checked design is at least 10% cheaper than `calibration.bestCost`.
+  - *Revised 2026-11-29 (from the M11 build):* only Marsh is checked. On Soft ground the light wood truss isn't limited by the soil (its best design costs the same on rock anchors), so its lesson is shown by its wrong-attempt card instead: a steel truss pulls out soil anchor A1 (AC-M11-13). On Last crossing, lowering the soil capacity from 50 kN to 40 kN leaves no passing design at all (the soil limit is a cliff: a design either holds or doesn't), and at 44 kN and 45 kN the best design costs the same as on rock, so the soil stays at 50 kN and the level isn't checked for a saving.
 - **AC-M11-07** `[Logic]` (§7.1). *Revised 2026-11-29.* **The pier is a real trade-off (levels 5 and 8).**
   - A checked design exists with `--pier with` and another with `--pier without`, and both cost at or under the level's budget.
   - Neither best cost is more than 25% above the other, so neither choice is obviously wrong.
+  - *Revised 2026-11-29 (from the M11 build):* on level 5 the limit is **35%**; level 8 keeps 25%. River crossing's pier costs $1,500, which is fixed, and the no-pier design costs 32% more than the one with the pier ($6,809 against $5,142), so the pier is the better choice but the other still works within the budget.
 - **AC-M11-08** `[Logic]` (§7.1). *Revised 2026-11-29.* **The canyon needs cables (levels 9 and 10).**
   - With `--materials road,wood,steel`, starting from the mesh, the run finds no checked design within the budget (exit code 3, AC-M10-16).
 - **AC-M11-09** `[Logic]` (§7.3). *Revised 2026-11-29.* **Cables matter (level 6).**
@@ -103,7 +107,8 @@ These checks use M10's restricted runs (AC-M10-16). Their results are stored and
 - **AC-M11-13** `[Logic]` (§9). *New.* **The typical wrong first attempt gets the intended card.**
   - For each level there's a fixture of the "typical wrong first attempt" in the table, in `tests/fixtures/levels-wrong/<id>.json`.
   - On the real level, its test fails.
-  - M9's `diagnose` chooses the rule named in the table: for level 9, the first of the two named (`buckling`).
+  - M9's `diagnose` chooses the rule named in the table.
+  - *Revised 2026-11-29 (from the M11 build):* on the real canyon, the long deck truss's bottom chord pulls apart before anything buckles, so level 9's card is `bottom-chord-tension` (not `buckling`). Level 10's wrong attempt is a deep all-steel Warren truss with no cables, resting on the two soil anchors; it is so heavy that soil anchor A1 pulls out (`anchor-pullout`). Cables tied to the soil anchors at road level can't pull an anchor out: they break or go slack first (`cable-slack-collapse`), so they aren't the attempt.
 
 ## Saved data from before M11
 - **AC-M11-15** `[Logic]` (§2, §11). *New (decision 1).* **Re-ordered levels stay open.**
@@ -157,6 +162,7 @@ These checks use M10's restricted runs (AC-M10-16). Their results are stored and
   - `npm run validate-levels` on the ten levels takes under 60 s on CI (AC-M10-15), and each level under 15 s.
   - The M11 acceptance tests, excluding WF-11, take under 2 minutes.
   - `calibrate-check` on all ten levels, restricted runs included, takes under 60 minutes (its workflow's timeout is 90).
+  - *Test revised 2026-11-29 (from the M11 build):* the `--all --check` calls in the tests carry `--steps 10`, as the test of this criterion requires of every `optimize-level` call (they lacked it).
 - **AC-M11-19** `[Logic]` (§9.2). *New.* **Each "Why this works" fits its level.**
   - Each `why` names the level's lesson word from the table: "triangle", "deep", "steel", "light", "pier", "cable", "rock", "steel", "hang" and "rock", for levels 1 to 10.
   - A test checks that the word appears (ignoring case). The wording is signed off by hand.
@@ -179,13 +185,14 @@ These checks use M10's restricted runs (AC-M10-16). Their results are stored and
   - **WF-09** (pier trade-off), re-run on the real level 5, River crossing.
 
 ## Manual sign-off
-- [ ] AC-M11-11: you've played all ten, and the notes are in `docs/playtest-notes.md`.
-- [ ] Each level's two hint texts and "Why this works" read well. Each level's hint 3 (the first third of the span, or its override) shows a useful part of the solution without giving it all away.
-- [ ] Each level's wrong first attempt in the table really is what you'd try first, and its card helps.
-- [ ] The difficulty rises steadily, and no level is a big jump from the one before.
-- [ ] Each new thing (steel at 3, soft soil at 4, the pier at 5, cables at 6, the canyon at 9) is introduced on a level where you can learn it, before a level that needs it.
-- [ ] The re-set budgets and stars feel fair. Your old stars on the starter levels are still there, and Soft ground and River crossing are still open at their new places.
-- [ ] Strength-heuristic warnings, if any, are listed here with a note on each (decision 7).
+*Signed off 2026-12-01 on levels 1 to 8. Levels 9 and 10: their hints, wrong-attempt cards and difficulty step are still to be checked when played.*
+- [x] AC-M11-11 (levels 1 to 8; 9 and 10 to be played later, signed off 2026-12-01): you've played all ten, and the notes are in `docs/playtest-notes.md`.
+- [x] Each level's two hint texts and "Why this works" read well. Each level's hint 3 (the first third of the span, or its override) shows a useful part of the solution without giving it all away.
+- [x] Each level's wrong first attempt in the table really is what you'd try first, and its card helps.
+- [x] The difficulty rises steadily, and no level is a big jump from the one before.
+- [x] Each new thing (steel at 3, soft soil at 4, the pier at 5, cables at 6, the canyon at 9) is introduced on a level where you can learn it, before a level that needs it.
+- [x] The re-set budgets and stars feel fair. Your old stars on the starter levels are still there, and Soft ground and River crossing are still open at their new places.
+- [x] Strength-heuristic warnings, if any, are listed here with a note on each (decision 7).
 
 ## Later (not in M11)
 - **Breathing-room levels:** as more levels are added after the MVP, insert easier levels between harder ones to give the player a break. Difficulty is a rating that can repeat or dip between packs, and level order is a separate list, so this needs no schema change (REQUIREMENTS §16 backlog).

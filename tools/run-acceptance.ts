@@ -1,6 +1,8 @@
 // Runs acceptance tests per milestone, gated by status (TESTING.md §3).
 //
-//   tsx tools/run-acceptance.ts [--milestones <file>] [--root <dir>] [--runners vitest,playwright]
+//   tsx tools/run-acceptance.ts [--milestones <file>] [--root <dir>] [--runners vitest,playwright] [--only M2,M3,…]
+//
+// --only runs just those milestones (CI splits the acceptance tests over several jobs this way).
 //
 // planned     -> skipped
 // in-progress -> run; failures reported but do not fail the run
@@ -11,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { findFiles } from './lib/files';
-import { classify, exitCode, milestoneDir, parseMilestones, sortMilestoneIds, type Classification, type Outcome } from './lib/gate';
+import { classify, exitCode, milestoneDir, parseMilestones, selectMilestones, type Classification, type Outcome } from './lib/gate';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BIN = (name: string) => path.join(REPO, 'node_modules', '.bin', name);
@@ -21,6 +23,7 @@ const { values } = parseArgs({
     milestones: { type: 'string', default: path.join(REPO, 'tests/milestones.json') },
     root: { type: 'string', default: path.join(REPO, 'tests/acceptance') },
     runners: { type: 'string', default: 'vitest,playwright' },
+    only: { type: 'string' },
   },
 });
 
@@ -50,7 +53,7 @@ function runMilestone(id: string): Outcome {
 }
 
 const results: [string, Classification][] = [];
-for (const id of sortMilestoneIds(Object.keys(statuses))) {
+for (const id of selectMilestones(Object.keys(statuses), values.only)) {
   const status = statuses[id];
   if (status !== 'planned') console.log(`\n=== ${id} (${status}) ===`);
   results.push([id, classify(status, status === 'planned' ? undefined : runMilestone(id))]);

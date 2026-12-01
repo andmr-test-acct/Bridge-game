@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classify, exitCode, milestoneDir, parseMilestones, sortMilestoneIds } from '../../../tools/lib/gate';
+import { classify, exitCode, milestoneDir, parseMilestones, selectMilestones, sortMilestoneIds } from '../../../tools/lib/gate';
 
 describe('parseMilestones', () => {
   it('accepts valid statuses', () => {
@@ -51,5 +51,20 @@ describe('classify / exitCode', () => {
   it('exit code is 1 only when something blocks', () => {
     expect(exitCode([{ label: 'passed', blocking: false }])).toBe(0);
     expect(exitCode([{ label: 'passed', blocking: false }, { label: 'failed (blocking)', blocking: true }])).toBe(1);
+  });
+});
+
+describe('selectMilestones (--only)', () => {
+  const all = ['M12', 'M2', 'M10', 'M3'];
+  it('without --only it is every milestone, in order', () => {
+    expect(selectMilestones(all, undefined)).toEqual(['M2', 'M3', 'M10', 'M12']);
+  });
+  it('with --only it is just those, in order, once each', () => {
+    expect(selectMilestones(all, 'M12, M3,M3')).toEqual(['M3', 'M12']);
+  });
+  it('rejects an empty list, a malformed ID and a milestone that is not in the file', () => {
+    expect(() => selectMilestones(all, '')).toThrow('--only needs milestone IDs');
+    expect(() => selectMilestones(all, 'two')).toThrow('Invalid milestone ID');
+    expect(() => selectMilestones(all, 'M7')).toThrow("isn't in the milestones file");
   });
 });
