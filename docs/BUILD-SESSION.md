@@ -33,24 +33,21 @@ The project runs in two kinds of Claude Code session.
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
-## Current build: M11, finishing (handoff, updated 2026-12-01)
-**Where it stands:** M11 (Levels 1–10 and balancing) is built on `claude/bridge-m11-build` (`e0f7845`, 2026-11-30), with the full suite green and M11 `in-progress` in `tests/milestones.json`. The criteria (`docs/acceptance/M11-levels.md`) already carry the build's changes (Marsh's soil at 30 kN, Last crossing's at 50 kN, the revised wrong-attempt cards). **Waiting for the user's sign-off.** Levels 9 and 10 are deferred: the user is keeping them fresh and will play them later.
+## Current build: M13 Usability fixes, in slices (outline, updated 2026-12-01; not started)
+**Where it stands:** M11 is merged (PR #11). M13's criteria (`docs/acceptance/M13-usability.md`, 24 criteria) and failing tests (`tests/acceptance/m13/`, `tests/support/hook-m13.ts`, `m13-browser.ts`, `cards-m13.ts`, `tests/fixtures/m13/`, replacement copies of 19 earlier tests in `tests/m13-updates/`) are on the planning branch `claude/gallant-goldberg-0pilmn`. **Don't start building until** (1) the planning branch has reached `main` (a draft PR the user asked for), and (2) the planning chat has confirmed the slice grouping with the user and this section names the slice. If either isn't true, stop and say so.
 
-**Start here (a fresh M11 build chat):**
-1. **Model:** Sonnet at medium effort (`/model`). Switch to Opus only for physics or balancing changes.
-2. **Branch:** `claude/bridge-m11-build`. Pull it.
-3. **Bring in the ways-of-working files** from the planning branch, unchanged, in one commit. They aren't on this branch yet, and they make M11's PR cheap on Actions minutes:
-   - `git fetch origin claude/gallant-goldberg-0pilmn`
-   - `git checkout FETCH_HEAD -- CLAUDE.md docs/BUILD-SESSION.md tools/probe.ts .github/workflows/ci.yml .github/workflows/calibrate.yml tests/unit/tools/ci-gating.test.ts playwright.config.ts`
-   - add `"probe": "tsx tools/probe.ts",` to `package.json`'s scripts, after `optimize-level`;
-   - check: `npm run lint`, `npm run typecheck`, `npm test`, and `npm run probe -- marsh --margin`.
-   - The planning branch's `ci.yml` is this branch's own, plus the draft gating, so nothing else in CI changes. Don't bring in anything else: the rest of the planning branch (M13's tests and criteria) reaches `main` after M11.
-4. **Ask the user** whether they have played levels 1 to 8 and want to sign off now (with 9 and 10 left for later), or have play-test feedback first.
+**Slices, in build order (proposed 2026-12-01; the planning chat confirms with the user):**
+- **M13a Cards and text:** AC-M13-19, 20, 21, 22. Built first because it holds the physics-sensitive criteria and doesn't depend on the layout.
+- **M13b Building flow:** 06, 07, 08, 09, 10, 12.
+- **M13c Layout and camera:** 01, 02, 03, 04, 05.
+- **M13d Scene, results and touch:** 11, 13, 14, 15, 16, 17, 18, 24, then 23 ("nothing else changes") last. 17 and 18 use the free scene rectangle from 01 and 02, so they can't go before M13c.
 
-**To finish M11:**
-- **Play-test feedback:** each issue becomes a dated criterion with a test first (rule 4). Notes go in `docs/playtest-notes.md`. If a fix changes a level's numbers, probe it, and update the criteria in the same commit (rule 4, lesson 7).
-- **On sign-off:** mark M11 `done`: the status line and manual checklist in `docs/acceptance/M11-levels.md` (noting levels 9 and 10 as played later, if so), its row in `docs/acceptance/README.md`, and `tests/milestones.json`.
-- **The PR, cheaply:** run `npm run test:all` in the session first. Then open the PR to `main` **as a draft** (only the quick job runs), and mark it ready once (the full CI, about 25 minutes per acceptance job, and the calibration check, since levels changed). If CI fails, convert it back to a draft, fix it, and mark it ready again. Before anyone merges, check that `main` hasn't moved since the checks passed; if it has, update the PR from `main` and let the checks run again (`CLAUDE.md`, "Merge only what was tested"). The user merges, or asks you to once every check is green.
-- **Hand over:** in your last message, list every doc this branch changed, so the planning chat can sync them (lesson 7), and update this section for the next build: **M13** (criteria and tests on the planning branch; the planning chat first decides with the user whether to slice it and probes its numbers).
+**For each slice:**
+1. Branch `claude/bridge-m13a-build` (then `…m13b-build` and so on), from the latest `main`.
+2. Build only that slice's criteria, test-first. Swap in the replacement copies from `tests/m13-updates/` for the earlier tests that slice changes (copy them over the originals, in the same commit as the change). M13 isn't in `tests/milestones.json` yet, so CI skips its tests. Add `"M13": "in-progress"` when the first slice starts: failing tests of later slices are then reported, not blocking. Mark it `done` only after the last slice.
+3. Probe any number you rely on (`npm run probe -- <level-id>`). Known: AC-M13-19's cable fix shows when a level allows cable and has an anchor at least 2.5 m above the road: Cable stays (3 m), Marsh (5 m), The canyon and Last crossing (8 m) qualify; Heavy river doesn't. A sagging deck on Cable stays couldn't be reproduced with hand-made designs, so the user's play-test of level 6 is the check.
+4. Run `npm run lint`, `npm run typecheck`, `npm run trace` and the slice's tests, then `npm run test:all` once. Give the user a single-file build (`npm run build:single`) to play.
+5. After play-test and sign-off of the slice: open a **draft** PR, mark it ready once, merge when the checks are green and `main` hasn't moved (see CLAUDE.md). Then the next slice.
+6. Update this section and list every doc you changed in your last message, so the planning chat can sync them (lesson 7).
 
-**Manual sign-off:** the user plays all ten levels (9 and 10 may come later); notes in `docs/playtest-notes.md`. The iPad checks are still deferred until a tablet is available.
+**Manual checks still owed:** levels 9 and 10 of M11 (the user plays them later), and the iPad checks for M6, M7, M8, M9 and M12 (when the user has a tablet).
