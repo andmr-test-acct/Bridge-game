@@ -51,6 +51,14 @@ The acceptance criteria for every milestone are in [`docs/acceptance/`](acceptan
 | `in-progress` | Run | Reported, but doesn't block, so you can watch them turn green |
 | `planned` | Skipped | None |
 
+A milestone that's in progress can list the criteria built so far, so that only their tests run (the others stay as good as planned until their slice is built):
+
+```json
+"M13": { "status": "in-progress", "built": ["AC-M13-19", "AC-M13-20", "AC-M13-21"] }
+```
+
+A plain string still works and means every test of the milestone. Only an `in-progress` milestone may have `built`. The runner selects tests whose titles start with a built ID and a colon (so `AC-M13-2` never matches `AC-M13-20`), by Playwright's `--grep` and Vitest's `-t`, and prints how many it selected. Each slice adds its IDs as it builds them; when the last slice is done, the milestone becomes the plain string `"done"`. `npm run trace` still requires a test for every criterion.
+
 Unit, integration and E2E tests always run, and any failure blocks CI.
 
 `npm run typecheck` (`tools/typecheck.ts`) uses the same gating. Acceptance tests are written before the code they test, so the type check leaves out the acceptance test folders of milestones that aren't `done` yet. Vitest still runs those tests. Everything else is always type-checked: the source code, unit and integration tests, test helpers, and the acceptance tests of `done` milestones.

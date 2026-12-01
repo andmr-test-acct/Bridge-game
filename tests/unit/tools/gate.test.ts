@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classify, exitCode, milestoneDir, parseMilestones, selectMilestones, sortMilestoneIds } from '../../../tools/lib/gate';
+import { builtPattern, classify, exitCode, milestoneDir, parseMilestoneEntries, parseMilestones, selectMilestones, sortMilestoneIds } from '../../../tools/lib/gate';
 
 describe('parseMilestones', () => {
   it('accepts valid statuses', () => {
@@ -14,6 +14,53 @@ describe('parseMilestones', () => {
     expect(() => parseMilestones({ milestones: { M2: 'finished' } })).toThrow(/M2.*finished/);
     expect(() => parseMilestones({ milestones: { X1: 'done' } })).toThrow(/X1/);
     expect(() => parseMilestones({})).toThrow(/milestones/);
+  });
+});
+
+describe('parseMilestones: the object form (an in-progress milestone with a built list)', () => {
+  const file = { milestones: { M2: 'done', M13: { status: 'in-progress', built: ['AC-M13-19', 'AC-M13-20'] }, M14: { status: 'in-progress' } } };
+
+  it('reads the status from either form', () => {
+    expect(parseMilestones(file)).toEqual({ M2: 'done', M13: 'in-progress', M14: 'in-progress' });
+  });
+
+  it('gives the built list, if there is one, and none for a string or an object without one', () => {
+    expect(parseMilestoneEntries(file)).toEqual({
+      M2: { status: 'done' },
+      M13: { status: 'in-progress', built: ['AC-M13-19', 'AC-M13-20'] },
+      M14: { status: 'in-progress' },
+    });
+  });
+
+  it('rejects bad values with a clear message', () => {
+    expect(() => parseMilestones({ milestones: { M13: { status: 'finished' } } })).toThrow(/M13.*finished/);
+    expect(() => parseMilestones({ milestones: { M13: {} } })).toThrow(/M13/);
+    expect(() => parseMilestones({ milestones: { M13: 7 } })).toThrow(/M13/);
+    expect(() => parseMilestones({ milestones: { M13: { status: 'in-progress', built: 'AC-M13-19' } } })).toThrow(/M13.*built/);
+    expect(() => parseMilestones({ milestones: { M13: { status: 'in-progress', built: ['AC-M12-01'] } } })).toThrow(/M13.*AC-M12-01/);
+    expect(() => parseMilestones({ milestones: { M13: { status: 'in-progress', built: ['19'] } } })).toThrow(/M13.*19/);
+  });
+
+  it('only an in-progress milestone may have a built list', () => {
+    expect(() => parseMilestones({ milestones: { M13: { status: 'done', built: ['AC-M13-19'] } } })).toThrow(/M13.*in-progress/);
+  });
+});
+
+describe('builtPattern', () => {
+  const re = new RegExp(builtPattern(['AC-M13-2', 'AC-M13-19']));
+  it('matches a title that starts with a built ID, alone or after describe titles and the project', () => {
+    expect(re.test('AC-M13-19: the card shows its plain lead')).toBe(true);
+    expect(re.test('[acceptance] › m13/cards.spec.ts › laptop (1280 × 800) › AC-M13-2: something')).toBe(true);
+    expect(re.test('describe AC-M13-19: x')).toBe(true);
+  });
+  it('is anchored: AC-M13-2 does not match AC-M13-20 or AC-M13-21, and an ID in the middle of a title does not count', () => {
+    expect(re.test('AC-M13-20: a deck that is not Road')).toBe(false);
+    expect(re.test('AC-M13-21: text can be selected')).toBe(false);
+    expect(re.test('AC-M13-190: nope')).toBe(false);
+    expect(re.test('AC-M13-11: sees (AC-M13-19) in passing')).toBe(false);
+  });
+  it('is a plain pattern both runners accept', () => {
+    expect(builtPattern(['AC-M13-19', 'AC-M13-20'])).toBe(String.raw`(?:^|\s)(?:AC-M13-19|AC-M13-20):`);
   });
 });
 
