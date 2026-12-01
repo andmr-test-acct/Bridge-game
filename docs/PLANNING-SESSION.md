@@ -94,7 +94,7 @@ Set in each agent's frontmatter (`model:`, `effort:`); override for one run with
 
 ## Open items
 1. **M11:** the user's sign-off, then the PR (draft, then ready), merged before the next planning chat starts.
-2. **Merge `main` into this branch, then this branch to `main`:** first `main` into here (Start here, step 3), then a PR from here to `main` (draft, then ready), so M13's tests and the new ways of working reach every chat. The M13 review can start before that PR merges.
+2. **Merge `main` into this branch, then this branch to `main`:** first `main` into here (Start here, step 3), then a PR from here to `main` (draft, then ready; if `main` moves before it merges, update it from `main` and let the checks run again), so M13's tests and the new ways of working reach every chat. The M13 review can start before that PR merges.
 3. **M13 review (next):** M13's 24 criteria and tests were written before the new process. Decide with the user whether to build them in slices (M13a, M13b…), and probe their numbers first. Known risk: the cable fix's anchor height (AC-M13-19, revised to 2.5 m above the road; probe it on Cable stays). Once `main` (with M11) is merged in, `npm run probe` sees all ten levels. Only if M11 hasn't merged: probe M11's levels (such as Cable stays) in a scratchpad worktree of `claude/bridge-m11-build`, with `node_modules` symlinked and `tools/probe.ts` copied in. Record each result as a "*Probed*" note; any change to an approved criterion needs the user's agreement.
 4. **M13 build:** after items 1 to 3. The build swaps in `tests/m13-updates/` as it builds each change.
 5. **M14 criteria:** from the brief, after M13 is under way, with the two-pass process.

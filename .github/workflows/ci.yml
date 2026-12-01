@@ -2,7 +2,8 @@
 # (Actions minutes): it no longer runs on every push to every branch, and a change to docs only doesn't start it.
 # Revised 2026-12-01 (Actions minutes again): the heavy jobs (acceptance and e2e, about 25 minutes each) run only on a
 # pull request that is ready for review, and on demand. A draft pull request and a push to main (the merge of a pull
-# request that has just passed) run only the quick `test` job. So: open a pull request as a draft, run the full suite
+# request that has just passed) run only the quick `test` job. That's safe only if the pull request was up to date with
+# main when its checks passed: if main has moved since, update the pull request from main first (CLAUDE.md). So: open a pull request as a draft, run the full suite
 # in the session while working, and mark it ready once, at the end; that's when the full CI runs.
 #
 # Jobs run in parallel, each with its own 30-minute timeout (AC-M10-15, revised 2026-11-29): one for everything quick
