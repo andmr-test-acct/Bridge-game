@@ -33,15 +33,24 @@ The project runs in two kinds of Claude Code session.
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
-## Next build: M11, Levels 1–10 and balancing
-- Criteria: `docs/acceptance/M11-levels.md` (approved 2026-11-29, 20 criteria, decisions 1–8 at the top). Key points:
-  - ten levels in the order of REQUIREMENTS §7.3 and AC-M11-01's table: seven new ones (named by ID, e.g. `src/levels/wider-gap.json`), with Soft ground and River crossing moving to 4 and 5; the play order lives only in `src/levels/index.ts`; `l01`–`l03` keep their file names;
-  - each level has a reference, four hints (two texts, plus a `hints.partial` override where the first third doesn't show the key material), `why`, `difficulty` (= its position for these ten), `pack: "main"` and `tags`;
-  - budgets and stars are set by M10's calibration for all ten (the starter levels are re-set; First crossing's budget rising is accepted, decision 8); restricted-run results are stored in `calibration.restricted` (decision 4);
-  - each level's typical wrong first attempt gets the M9 card in AC-M11-13's table (River crossing: `buckling`);
-  - saved progress: a level with saved stars stays unlocked after the reorder (AC-M11-15);
-  - level select: ten tiles, iPad landscape only.
-- Tests: `tests/acceptance/m11/`, `tests/support/m11.ts`, `tests/support/wrong-attempts.ts`, `tests/fixtures/levels-wrong/`, `tests/fixtures/levels/m11-before/`, `tests/fixtures/progress/m11-before-m11.json`. Earlier milestones' tests already open levels by ID (`startLevelById`, `byId`).
-- Expected updates in the build: the M10 tests M11 deliberately supersedes (starter difficulties, "budgets unchanged"), and the build's own unit and integration tests listed in the planning notes; WF-11 gets an E2E copy.
-- CI: the acceptance job is near its 30-minute limit; split it by milestone before adding M11's tests.
-- Manual sign-off: the owner plays all ten levels; notes in `docs/playtest-notes.md`.
+## Current build: M11, finishing (handoff, updated 2026-12-01)
+**Where it stands:** M11 (Levels 1–10 and balancing) is built on `claude/bridge-m11-build` (`e0f7845`, 2026-11-30), with the full suite green and M11 `in-progress` in `tests/milestones.json`. The criteria (`docs/acceptance/M11-levels.md`) already carry the build's changes (Marsh's soil at 30 kN, Last crossing's at 50 kN, the revised wrong-attempt cards). **Waiting for the user's sign-off.** Levels 9 and 10 are deferred: the user is keeping them fresh and will play them later.
+
+**Start here (a fresh M11 build chat):**
+1. **Model:** Sonnet at medium effort (`/model`). Switch to Opus only for physics or balancing changes.
+2. **Branch:** `claude/bridge-m11-build`. Pull it.
+3. **Bring in the ways-of-working files** from the planning branch, unchanged, in one commit. They aren't on this branch yet, and they make M11's PR cheap on Actions minutes:
+   - `git fetch origin claude/gallant-goldberg-0pilmn`
+   - `git checkout FETCH_HEAD -- CLAUDE.md docs/BUILD-SESSION.md tools/probe.ts .github/workflows/ci.yml .github/workflows/calibrate.yml tests/unit/tools/ci-gating.test.ts playwright.config.ts`
+   - add `"probe": "tsx tools/probe.ts",` to `package.json`'s scripts, after `optimize-level`;
+   - check: `npm run lint`, `npm run typecheck`, `npm test`, and `npm run probe -- marsh --margin`.
+   - The planning branch's `ci.yml` is this branch's own, plus the draft gating, so nothing else in CI changes. Don't bring in anything else: the rest of the planning branch (M13's tests and criteria) reaches `main` after M11.
+4. **Ask the user** whether they have played levels 1 to 8 and want to sign off now (with 9 and 10 left for later), or have play-test feedback first.
+
+**To finish M11:**
+- **Play-test feedback:** each issue becomes a dated criterion with a test first (rule 4). Notes go in `docs/playtest-notes.md`. If a fix changes a level's numbers, probe it, and update the criteria in the same commit (rule 4, lesson 7).
+- **On sign-off:** mark M11 `done`: the status line and manual checklist in `docs/acceptance/M11-levels.md` (noting levels 9 and 10 as played later, if so), its row in `docs/acceptance/README.md`, and `tests/milestones.json`.
+- **The PR, cheaply:** run `npm run test:all` in the session first. Then open the PR to `main` **as a draft** (only the quick job runs), and mark it ready once (the full CI, about 25 minutes per acceptance job, and the calibration check, since levels changed). If CI fails, convert it back to a draft, fix it, and mark it ready again. The user merges, or asks you to once every check is green.
+- **Hand over:** in your last message, list every doc this branch changed, so the planning chat can sync them (lesson 7), and update this section for the next build: **M13** (criteria and tests on the planning branch; the planning chat first decides with the user whether to slice it and probes its numbers).
+
+**Manual sign-off:** the user plays all ten levels (9 and 10 may come later); notes in `docs/playtest-notes.md`. The iPad checks are still deferred until a tablet is available.
