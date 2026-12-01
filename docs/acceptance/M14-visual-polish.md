@@ -1,53 +1,244 @@
 # M14: Visual Polish, Acceptance Criteria
 
-**Status:** Pass 1 draft, 2026-12-01, not approved. Scope, slices and decisions only; the full criteria come in pass 2, once you've answered the decisions below.
+**Status:** M14a: pass 2 draft 2026-12-01, for approval; other slices pass 1.
 
 **Decisions answered 2026-12-01:** the user agreed decisions 1 to 11 as recommended, with the guards from the design check (`docs/design/m14-pass1-check.md`). **Build order changed:** M14a → M14c → M14b → M14e → M14d (speed and size last), and all of M14 after M13 is finished.
 **Goal:** the game looks good, not just works: new materials, vehicles, scenery and effects, with the physics colours still easy to read (REQUIREMENTS §11, §16). M14 changes *how things look*, never where things sit or what the physics does.
 **Inputs:** `docs/design/brief.md` (2026-11-30), `docs/design/decisions.md` (decisions 1–4, 10–15), and the "Left to M14" list in `docs/acceptance/M13-usability.md`.
-**Built on:** `main` as of 2026-12-01 (M2–M12, M11's ten levels). M13 is being built in slices (a to d) at the same time.
+**Built on:** M13 as approved (all slices built and merged before M14 starts). M14a is written against M13's layout and hooks: the camera framing of AC-M13-02, the drawing order and `getDrawOrder()` of AC-M13-11, the result scene of AC-M13-13 and the colour mode of AC-M13-16.
 
-## Draft outline (not approved)
+## Decisions (2026-12-01, all agreed as recommended)
+1. **Slices:** M14a (the bridge's look), M14c (moods and scenery), M14b (vehicles and effects), M14e (panels, buttons, icons, stars, sun), M14d (speed and size), in that order, after M13.
+2. **Member widths:** the brief's widths in metres, capped at road 24 px, steel and wood 16 px, cable 6 px. The selection radius widens to half the drawn width. *Guards:* joint dots at least 8 px in radius; a touch pick radius of about 22 px whatever the width (see question 1); a cable's fill at least 3 px wide so its stress colour reads; say in the criterion that zooming in past the caps barely thickens members.
+3. **Below the floor:** hidden, with a splash or a dust puff where it crosses (M14c).
+4. **Confetti** only on a pass within budget; the bounce and the waving flag on every win (M14b).
+5. **Scenery cache:** the whole canvas plus a 25% margin (M14d).
+6. **Mood:** a `mood` field in the level file, with a default by terrain; an unknown mood is a validation error (M14c).
+7. **Grid:** Build mode only, inside the build area, pale; hidden in Test mode, the replay and Force Analysis (M14c).
+8. **A soil anchor pulling out:** a dust puff in the bank's earth colour (M14b); the plate and stakes move with the freed joint (M14a, AC-M14-05).
+9. **Size baseline:** the `main` build M14 starts from, stored in a file, +40 KB at most (M14d).
+10. **Frame time in CI:** a loose bound in CI; the brief's 8 and 16 ms locally and on the iPad (M14d).
+11. **The road's guide dash** stays `#7a8090`, with a 3.0:1 threshold (AC-M14-08).
 
-### Scope of this pass: the parts that don't touch the layout
-M13 moves the panels and rails, re-frames the camera and rebuilds the HUD, toolbar, result panel and level tiles (AC-M13-01 to 05, 13 to 15, 17, 18, 24). So the slices planned now (M14a to M14d) only change what's drawn on the canvas, in world coordinates, plus logic over colour data. None of them reads M13's free scene rectangle, layout regions or DOM panels.
+## Questions for you on M14a (pass 2)
+Numbered so you can answer in one message. Each is a choice the decisions above didn't settle.
+1. **Touch pick radius for members.** AC-M12-03 already gives touch 20 px, and with the caps half a road's drawn width is at most 14.5 px, so touch never needs more. **Recommended: keep 20 px** (no change to an approved criterion; it's "about 22 px", and joints keep 28 px). Or raise it to 22 px, which revises AC-M12-03 and its test.
+2. **Caps for joints and anchors.** The brief's sizes have no upper limit: an anchor at 0.34 m would be 136 px wide fully zoomed in, a joint 48 px. **Recommended: joints between 8 and 12 px in radius, anchors between 9 and 24 px** (the same idea as decision 2's caps). Or no caps.
+3. **Joints when zoomed out.** Last crossing on the iPad frames at about 18 px per metre, so an 8 px joint dot is about 1 m across, and joints 1 m apart touch. **Recommended: keep the 8 px floor (the agreed guard) and check it in play-test.** Or let the floor drop to 6 px below 30 px per metre.
+4. **A broken member.** The brief says "two splintered halves"; AC-M7-06 says "snapped stubs". **Recommended: keep today's two stubs (each 22% of the member from its joint), now outlined and with a splintered end**, so the gap shows at once. Or halves, which touch at the moment of the break.
+5. **Test style.** **Recommended: most of M14a is checked as `[Logic]`** through a DOM-free `drawnStructure(game, camera)` (as `overlayShapes` does for the guide), with three browser tests for the wiring and the pixels. That saves about 1.5 minutes of CI against pass 1's seven browser tests. Or keep them all `[Browser]`.
+6. **The material swatches** in the toolbar take the new fills. Cable's silver is only 1.46:1 against a white button. **Recommended: give each swatch a 1 px ink border in M14a** (no size change, so AC-M13-03 holds). Or leave the swatches to M14e.
 
-**Two small dependencies on M13, neither on layout:**
-- M14b's Force Analysis vehicle and draw-order check use `getDrawOrder()` from AC-M13-11 (M13d). If M14b is built first, it adds that hook itself, with the same shape.
-- M14b's snap effect plays on each placed member; with M13b it also plays on each chained member. It works the same either way.
+## Scope
+M13 moves the panels and rails, re-frames the camera and rebuilds the HUD, toolbar, result panel and level tiles. M14a, M14b, M14c and M14d only change what's drawn on the canvas, plus logic over colour data. M14e restyles M13's panels.
 
 ### Deferred to M14e (after M13c and M13d are built), with the reason
 | Deferred | Why it waits |
 |---|---|
 | Panel and button look: opaque white, 2 px ink border, corners, the "lip" shadow, the grape accent `#5a2d82`, the toggled-on tint, disabled at 40%, the 35% backdrop dim (brief §1.5, §3.10) | M13c and M13d rebuild those panels (rails, bottom band, result panel, compact form). Restyling them first means doing it twice and re-fixing M13's tests |
-| Icons as inline SVG in place of emoji and glyphs (▶, ❚❚, ✕, ⏪, 🔒, ☰) | The buttons live in M13's toolbar, replay bar, result panel and level tiles; an icon can change a button's width, which M13-03 pins |
+| Icons as inline SVG in place of emoji and glyphs (▶, ❚❚, ✕, ⏪, 🔒, ☰) | The buttons live in M13's toolbar, replay bar, result panel and level tiles; an icon can change a button's width, which AC-M13-03 pins |
 | Stars' look (solid `#f5a623`, half-filled) and the stars popping in on the result panel (brief §4) | AC-M13-15 redraws the stars and AC-M13-14 the result panel |
 | The sun's position and rule C5 (clear of the framed build area) | Placed as a fraction of the free scene rectangle, which AC-M13-01 and 02 define. M14c draws the sun in a fixed corner until then |
 | The contrast checks "as framed" and the 44 × 44 px touch re-check of the restyled chrome | Need M13's final layout |
 
-### Planned slices (one line per criterion)
+---
 
-**M14a: the bridge's new look** (canvas only, today's plain background)
-- AC-M14-01 `[Logic]` Material looks: fill, detail colours and width in metres per material, replacing `MATERIALS[*].colour`; rule C2 (each stress colour ≥ 3.0:1 against the ink) computed from the palette.
-- AC-M14-02 `[Browser]` Every member is drawn outline, fill, detail: ink `#1e1b2e`, 2.5 px each side, width from metres with a minimum in px (and a cap, decision 2), at the smallest and largest zoom (rule C8).
-- AC-M14-03 `[Browser]` Road, steel and cable can be told apart by shape (thick with dashes; flanges and rivets; thin with ticks); the placement preview at 55%; invalid still the red dashed line; selection ring unchanged.
-- AC-M14-04 `[Browser]` Test mode and the replay keep the shape and outline, with the band colour as the fill; the danger halo (C7); a broken member as two `#8d6e63` halves. Force Analysis keeps the ramp colours, the dashed slack cable and the thicker overloaded member.
-- AC-M14-05 `[Browser]` Joints and anchors: rock footing against a timber plate on stakes; a soil anchor's tag shows its limit ("40 kN" on Soft ground); `getDrawnAnchors()` gains `ground` and `tag`.
-- AC-M14-06 `[Browser]` Piers: slot (ghost, dashed, "Pier $1,500" tag), bought (concrete) and selected (3 px `#ffb300`); the build area becomes a thin solid line at 40%.
-- AC-M14-07 `[Browser]` The goal flag is chequered (`#ffffff`, `#222222`, ink), never red.
-- AC-M14-08 `[Logic]` + `[Browser]` The road's guide dash becomes `#7a8090` (a dated revision of AC-M8-13); the other guide colours follow the new material fills.
+## M14a: the bridge's new look
 
-**M14b: vehicles and effects** (no scenery needed)
-- AC-M14-09 `[Logic]` One body colour per vehicle type; rule C4 (≥ ΔE2000 18 from every reserved colour, ramps sampled every 5%; ≥ 20 between types).
-- AC-M14-10 `[Browser]` Each vehicle is drawn as its type; wheels sit where the physics puts them; the convoy's trucks carry roundels 1 (leading) and 2. New hook `getDrawnVehicles()`.
-- AC-M14-11 `[Browser]` In Force Analysis the vehicle is drawn in its own colour at 40% alpha, behind the members; the draw order of AC-M13-11 holds in every look.
-- AC-M14-12 `[Browser]` Snap effect when a member is placed (grows over 120 ms, end ring pops); the design changes at once, the effect is only drawn. (check in play-test)
-- AC-M14-13 `[Browser]` Break effect: two halves, 6–10 splinters and a dust puff, gone within 0.6 s; the same in the replay (seeded by member ID and frame). A soil anchor pulling out gets a dust puff (decision 8).
-- AC-M14-14 `[Browser]` Win: a small bounce, the flag waves, 40 confetti over 0.8 s (decision 4). (check in play-test)
-- AC-M14-15 `[Logic]` + `[Browser]` Effects never touch the physics (identical `SimResult` and replay frames with effects on and off); off in Force Analysis and the compare view; with reduced motion, no confetti and no snap growth.
-- AC-M14-16 `[Logic]` Effect colours (confetti, dust) are ≥ ΔE2000 15 from every reserved colour; splinters use the broken colour on purpose.
+**Scope.** Members, joints, anchors, piers, the goal flag, the build area's line and the guide's road colour, in every look: Build, the placement preview, Test mode, the replay, Force Analysis and the compare view. The background stays today's plain sky, grid and earth until M14c. The vehicles stay as today until M14b. No effects (M14b).
 
-**M14c: moods and scenery** (world-space scenery; the sun stays in a fixed corner until M14e)
+**Out of M14a:** vehicles, effects, scenery, moods, the grid's new rules, panels and icons. Nothing saved changes: no new fields in progress, designs or level files, so saved data from older versions loads as before.
+
+### Conventions (M14a)
+These fix the interfaces the tests rely on. The full contract will be in the header of `tests/support/hook-m14.ts`.
+
+- **Looks** (`src/render/looks.ts`, new, DOM-free):
+  - `INK = '#1e1b2e'`, `OUTLINE_PX = 2.5` (each side), `MEMBER_SCALE = 1.15`.
+  - `MATERIAL_LOOKS: Record<MaterialId, { fill: string; details: Record<string, string>; widthM: number; minPx: number; capPx: number; pattern: 'road-dashes' | 'grain' | 'flanges' | 'ticks' }>`.
+  - `memberWidthPx(material, zoom): number`: the **fill's** width in CSS px, `clamp(widthM × MEMBER_SCALE × zoom, minPx, capPx)`. The outline adds `OUTLINE_PX` on each side, so the drawn width is `memberWidthPx + 5`.
+  - `memberPickPx(material, zoom, pointer): number`: `max(snapRadii(pointer).member, (memberWidthPx + 5) / 2)`.
+  - `jointRadiusPx(zoom)` and `anchorSizePx(zoom)` (question 2).
+  - `guideColour(material): string` (AC-M14-08).
+  - `contrastRatio(a, b): number` (the WCAG 2 formula, on `'#rrggbb'`) and `deltaE2000(a, b): number` (CIEDE2000, used again by M14b and M14c).
+  - `STRUCTURE_COLOURS`: joint fill, rock footing and hatch, soil plate and stakes, tag fill, concrete and cap, flag colours (values in the criteria).
+- **`MATERIALS[*].colour`** stays (AC-M3-08 needs "a colour") and equals `MATERIAL_LOOKS[*].fill`. So the toolbar swatches and any other reader follow the new fills.
+- **What's drawn** (`src/render/structure.ts`, new, DOM-free): `drawnStructure(game, camera): DrawnStructure` says what `drawDesign` draws this frame, and `drawDesign` draws from it, as `overlayShapes` works for the guide (M8). All positions and sizes are in CSS px.
+  ```
+  DrawnStructure = {
+    members: {
+      id: string | null;              // null for the placement preview
+      material: MaterialId;
+      look: 'build' | 'preview' | 'invalid' | 'test' | 'broken' | 'fa';
+      from: Vec2; to: Vec2;
+      fill: string;                   // '#rrggbb'
+      width: number;                  // the fill's width
+      outline: { colour: string; width: number } | null;   // per side; null only for 'invalid'
+      pattern: 'road-dashes' | 'grain' | 'flanges' | 'ticks' | null;
+      detail: { colour: string; alpha: number }[];
+      alpha: number;
+      dash: number[];                 // [] unless 'invalid' ([8, 6]) or a slack cable ([7, 6])
+      underlay: string | null;        // '#ffffff' under a slack cable's dashes, else null
+      dangerHalo: null | { colour: '#e53935'; alpha: 0.35; width: number };
+      selected: boolean;
+      pieces: { from: Vec2; to: Vec2 }[];   // one, or two when broken
+    }[];
+    joints: { id: string; at: Vec2; radius: number; fill: string; ring: { colour: string; width: number } }[];
+    anchors: { id: string; at: Vec2; symbol: 'pin' | 'roller'; ground: 'rock' | 'soil' | 'pier'; size: number; tag: string | null; loose: boolean }[];
+    piers: { id: string; state: 'slot' | 'bought' | 'selected'; tag: string | null; dashed: boolean; fill: string; alpha: number; outline: { colour: string; width: number } }[];
+    goal: null | { at: Vec2; colours: string[] };
+    buildArea: { colour: string; alpha: number; width: number; dash: number[] };
+  }
+  ```
+- **Test hook:** `getDrawnStructure(): DrawnStructure`, for the last frame drawn on the main canvas. `getDrawnAnchors()` is unchanged (AC-M4-26). `getDrawOrder()` (AC-M13-11) keeps its layer names: footings, plates and tags are part of `anchors`; pier ghosts, concrete and tags part of `piers`; halos part of their member's layer.
+- **Fixtures** (all probed below): First crossing's reference (all ok band), Heavy river's wrong attempt (danger, broken and overloaded), Soft ground's wrong attempt (a soil anchor pulls out), Last crossing's wrong attempt (anchors loose from frame 0, a break on frame 1), River crossing and Heavy river (pier slots), M4's `m4-pratt-cables` (slack cables).
+- **Default zoom** below means the zoom AC-M13-02 frames a level at when it opens. Logic tests set the zoom directly, so they don't depend on M13's framing.
+
+### Materials and widths
+- **AC-M14-01** `[Logic]` (§6, §11; brief §1.3, §1.6). **Each material has a look of its own.**
+  - `MATERIAL_LOOKS` holds exactly these values:
+
+    | Material | Fill | Details | Width (m) | Min (px) | Cap (px) | Pattern |
+    |---|---|---|---|---|---|---|
+    | Road | `#3a3d4a` | top strip `#5a5f6b`, centre dashes `#ffffff` | 0.34 | 4.5 | 24 | `road-dashes` |
+    | Wood | `#e39a4a` | grain `#b06f2e`, top edge `#f0b878` | 0.20 | 4.5 | 16 | `grain` |
+    | Steel | `#8fb0d8` | flanges `#4f6d92`, rivets `#e6eef8` | 0.24 | 4.5 | 16 | `flanges` |
+    | Cable | `#d0d6de` | twist ticks `#5d6673` | 0.075 | 3 | 6 | `ticks` |
+
+  - `MATERIALS[id].colour === MATERIAL_LOOKS[id].fill` for every material, and AC-M3-08's schema test still passes.
+  - **Rule C2:** each stress colour (`STRESS_COLOURS`) has `contrastRatio(colour, INK) ≥ 3.0`. The broken colour `#8d6e63` does too.
+    - *Probed 2026-12-01:* scratch `contrast.ts` (WCAG formula) → ok `#43a047` 5.08, warn `#fbc02d` 10.13, danger `#e53935` 3.97, broken `#8d6e63` 3.63, all against `#1e1b2e`. Matches the brief's "4.0:1 (danger)" to rounding.
+  - **The test reads the palette, not a copy of it**, so a later palette change that breaks C2 fails the test.
+- **AC-M14-02** `[Logic]` + `[Browser]` (§3, §11; brief §3.6, rule C8; decision 2). **Members are outlined, sized in metres and capped.**
+  - **Widths:** `memberWidthPx(m, zoom)` equals `clamp(widthM × 1.15 × zoom, minPx, capPx)` to within 0.01 px, at zoom 5, 17.8, 50, 61.4, 100 and 400.
+    - At every zoom from 5 to 400 px per metre: road ≥ steel ≥ wood ≥ cable.
+    - At every level's default zoom, on both viewports: road > steel > wood > cable, strictly.
+    - *Probed 2026-12-01:* scratch `zoom.ts` → at 5 px/m: road 4.5, steel 4.5, wood 4.5, cable 3.0 (all at their minimum, so below about 11.5 px/m only shape tells road from steel). At 17.8: 7.0, 4.9, 4.5, 3.0. At 50: 19.6, 13.8, 11.5, 4.3. At 61.4 and above: road 24, steel 16, wood 14.1 rising to 16 by 69.6, cable 5.3 rising to 6 by 69.6.
+    - *Probed 2026-12-01:* scratch `zoom.ts`, M13's framing approximated from AC-M13-01's largest band sizes (top bar 96 / 104 px, left rail 300 / 260 px open) → default zooms run from 22.8 (Last crossing) to 67.6 px/m (First crossing) on the laptop, and 17.8 to 52.7 px/m on the iPad. With the rail closed: 29.8–70.4 and 23.8–66.4. Today's framing gives 37.5–72 and 29.5–68.8. *To be re-probed once M13c is built.*
+  - **The caps:** the caps bite from about 58 px/m (steel), 61 (road) and 70 (wood and cable). So on First crossing and Soft ground on the laptop, the road is already at its cap at the default zoom, and zooming in further makes members longer, not thicker. **That's intended, not a bug.**
+  - **Outline:** every member drawn in the `build`, `preview`, `test`, `broken` and `fa` looks has `outline` `{ colour: '#1e1b2e', width: 2.5 }`, at zoom 5 and at 400 (rule C8). Only the `invalid` preview has no outline.
+  - **Drawing order within a member:** the outline, then the fill, then the detail (brief §3.6). The selection band, the See it halo and the danger halo go under the outline.
+  - **Picking (decision 2):** with the Select tool, a press selects a member within `memberPickPx(material, zoom, pointer)`:
+    - mouse: road 12.3 px at 50 px/m and 14.5 px at the cap; wood 8.25 px at 50 px/m; never less than AC-M12-03's 8 px;
+    - touch: 20 px for every material at every zoom (question 1), since half the widest drawn member is 14.5 px;
+    - a joint or anchor within its AC-M12-03 radius still wins over a member, and of several members the nearest wins;
+    - the Build tool's snapping (AC-M12-03, AC-M12-04) is unchanged.
+    - *Probed 2026-12-01:* arithmetic → road fill at the cap 24 px, so (24 + 5) / 2 = 14.5 px; at 50 px/m (19.6 + 5) / 2 = 12.3 px. AC-M12-03's own test (wood, 50 px/m, a mouse press 15 px away selects nothing) still passes, since 8.25 < 15.
+  - **`[Browser]` pixels:** on First crossing with the reference loaded, at the default zoom on the laptop (DPR 1), on a road member's midpoint:
+    - the pixel `width / 2 + 1.25` px out from the centre line, on the underside, is within 40 per channel of `#1e1b2e` (the outline);
+    - the pixel `width / 2 − 2` px out, on the underside, is within 40 per channel of `#3a3d4a` (the fill).
+    - `getDrawnStructure()` reports the same members as `drawnStructure(game, camera)` would for that frame.
+- **AC-M14-03** `[Logic]` + `[Browser]` (§3, §11; brief §3.6). **Road, steel and cable can be told apart by shape; the preview, invalid line and selection.**
+  - **Shape:** in the `build` look, each member reports its material's pattern and detail colours:
+    - road: `road-dashes`, the top strip on the upper 22% of its width and white centre dashes;
+    - wood: `grain`, two broken grain lines and a light top edge, with square ends;
+    - steel: `flanges`, dark flanges on the top and bottom 22% each, and a rivet near each end;
+    - cable: `ticks`, round ends and dark diagonal ticks every 5 px.
+    - Road, steel and cable differ in width, fill and pattern, so any one of the three tells them apart (check in play-test).
+  - **Placement preview:** while placing, the preview is the same look as the material at `alpha` 0.55 (`look: 'preview'`, `id: null`). The width follows the zoom.
+  - **Invalid:** an invalid preview stays as today: `look: 'invalid'`, fill `#d32f2f`, 3 px, `dash` `[8, 6]`, no outline.
+  - **Selection:** a selected member has `selected: true` and a `#ffb300` band 3 px beyond the outline on each side, drawn under the outline, so the outline stays ink (check in play-test).
+  - **Snap target on a span** (AC-M12-05): the `#10b981` glow is at least the member's drawn width + 6 px wide, so it shows round a thick road (check in play-test).
+  - **Swatches `[Browser]`:** each material button's swatch has the material's new fill as its background and a 1 px `#1e1b2e` border (question 6). The button's box doesn't change (AC-M13-03).
+    - *Probed 2026-12-01:* scratch `contrast.ts` → against white: road 10.79, wood 2.34, steel 2.24, cable **1.46**:1.
+
+### Test mode, the replay and Force Analysis
+- **AC-M14-04** `[Logic]` + `[Browser]` (§4, §5; brief §3.7, rule C7; revises nothing in AC-M5-15, AC-M7-06 or AC-M7-10). **The physics colours fill the same shapes.**
+  - **Test mode and the replay** (`look: 'test'`):
+    - `fill` equals the member's stress colour from `getSim().members` (or `getReplay().members` on that frame), and the width, outline and pattern are the Build ones;
+    - the detail becomes a neutral overlay: grain and flanges as `#000000` at alpha 0.25, the top strip, top edge and rivets as `#ffffff` at 0.18, cable ticks as `#000000` at 0.30, road's centre dashes as `#ffffff` at 0.5 (check in play-test);
+    - a cable's fill is at least 3 px wide at every zoom, so its band colour reads (the design check's guard).
+  - **The danger halo (C7):** every unbroken member in the danger band (utilisation above 0.9) has `dangerHalo` `{ colour: '#e53935', alpha: 0.35, width: width + 5 + 10 }`, drawn under its outline. No member in another band has one.
+    - **With the replay's first-failure halo** (AC-M7-10, `#ffd54f`, `width + 5 + 8`): both are drawn, the danger halo first, so the yellow stays clear (check in play-test).
+    - *Probed 2026-12-01:* scratch `danger.ts` over `createSimulation` with `wrongDesign` → Heavy river's wrong attempt: frame 140 (the frame before the first break, as AC-M13-13's result scene shows) has M17 at 0.99 and M18 at 1.00 in danger, 2 members in warn and 34 in ok; M18 breaks on frame 141. `npm run probe -- heavy-river --wrong heavy-river` → first failure M18 buckling at t = 2.33 s, then M2, M1 and M5 by 2.4 s.
+    - *Probed 2026-12-01:* scratch `maxu.ts` over the reference runs → First crossing's highest utilisation over the whole run is 0.356 (M14, frame 101), so every member stays green with no halo; Heavy river's is 0.831 (M25, frame 370), so it shows warn but never a danger halo. `npm run probe -- first-crossing` → M14 at 36% static, a win at 4.17 s.
+  - **A broken member** (`look: 'broken'`, question 4): fill `#8d6e63`, with its outline, as two `pieces`, each from its own end joint to 22% of the way along, with a splintered free end. The halo of AC-M7-10 goes round both pieces, as now.
+    - **A break on frame 1:** on Last crossing's wrong attempt, both soil anchors are loose from frame 0 and M8 is broken from frame 1; `drawnStructure` reports them so on the first frames of the replay without error.
+    - *Probed 2026-12-01:* `npm run probe -- last-crossing --wrong last-crossing` → A1 and A2 pull out at t = 0 s, M8 breaks at 0.01 s; `danger.ts` → first member break on frame 1, nothing in danger on frame 0.
+  - **Force Analysis** (`look: 'fa'`), in both colour modes of AC-M13-16:
+    - `fill` equals `getAnalysis().members[id].colour`, with the Build width, outline and the same neutral overlay;
+    - an overloaded member (utilisation above 1) is `width + 4` wide, as today (AC-M4-21);
+    - a slack cable keeps its ink outline, has `underlay` `#ffffff`, `fill` `#9e9e9e` and `dash` `[7, 6]` (AC-M4-12);
+    - an unstable design is drawn in the `build` look, with its free joints ringed in red, as today.
+    - *Probed 2026-12-01:* `npm run probe -- heavy-river --wrong heavy-river` → static worst case M17 at 153%, M18 at 146%, M16 at 109%: overloaded in Force Analysis on Worst case. M4's `m4-pratt-cables` fixture has K1 and K2 slack (AC-M4-12's test).
+  - **The compare view** (M9): each pane's members, joints and anchors use the `fa` look and the same sizes at the pane's zoom (check in play-test; an integration test, no acceptance test).
+  - **`[Browser]` wiring:** on First crossing with the reference, start a test and pause after about 1 s: every member in `getDrawnStructure()` has `look: 'test'`, its `fill` equals its `getSim().members` colour (all green on this run, probed above), and its outline is ink, 2.5 px. Then open Force Analysis in Build: every member has `look: 'fa'`.
+
+### Joints, anchors, piers, the flag and the guide
+- **AC-M14-05** `[Logic]` (§7.1; brief §1.2, §3.8; decision 8). **Joints and anchors.**
+  - **Joints:** a white disc (`#ffffff`) with a `#1e1b2e` ring 2 px wide. `radius = jointRadiusPx(zoom) = clamp(0.12 × zoom, 8, 12)` px (question 2). The same in Test mode, the replay and Force Analysis.
+    - Joints are drawn after members (AC-M13-11), so a joint on a road at its cap (12 px radius against a 24 px fill) covers the road's width and isn't hidden.
+    - Every ring drawn round a joint (selection, snap target, the replay's ringed joints, Force Analysis's free joints) has a radius at least `radius + 3` px. The guide's joint rings (AC-M8-13, 6 px) are unchanged and are drawn on top.
+    - *Probed 2026-12-01:* scratch `zoom.ts` → 8 px from zoom 5 up to 66.7 px/m, 12 px from 100 px/m. White against the road fill is 10.79:1. On Last crossing on the iPad (about 17.8 px/m) an 8 px dot with its ring is about 1 m across (question 3).
+  - **Anchors:** `size = anchorSizePx(zoom) = clamp(0.34 × zoom, 9, 24)` px (question 2), the triangle's half-width. An ink triangle (`#1e1b2e`); a roller sits on two white wheels, as today.
+    - **Rock** (`ground: 'rock'`): the triangle on a rock footing, `#9aa0aa` with a `#5c6270` hatch, outlined in ink, set into the bank. `tag: null`.
+    - **Soil** (`ground: 'soil'`): the triangle on a timber plate `#b07a46` on two stakes `#8a5a32`, outlined in ink, with a cream tag (`#fff4e0`, ink text and border, at least 11 px text) below it reading `"{capacity} kN"`.
+    - **A bought pier's anchor** (`ground: 'pier'`): the triangle on the pier's cap, no footing.
+    - *Probed 2026-12-01:* scratch `contrast.ts` over `LEVELS` → soil anchors and their tags: Soft ground A1, A2 "40 kN"; Marsh A1, A2 "30 kN" (R1, R2 rock); Last crossing A1, A2 "50 kN" (H1, H2 rock). Every other anchor is rock.
+    - *Probed 2026-12-01:* scratch `contrast.ts` → against today's bank earth `#9a7b5f`, the plate is **1.06:1** and the footing 1.49:1; the ink outline is 4.29:1. Until M14c's moods, the plate and footing read by their outline, not their fill (check in play-test).
+  - **A loose anchor** (Test mode and the replay): `loose: true`. The triangle turns white with a `#d32f2f` outline, as today, and the plate, stakes and tag move with the freed joint (decision 8). The replay's ring (AC-M7-10) and "anchor pulled out" wording point at the same place.
+    - *Probed 2026-12-01:* `npm run probe -- soft-ground --wrong soft-ground` → A1 pulls out at 103% (41.03 of 40 kN) at t = 1.67 s.
+- **AC-M14-06** `[Logic]` (§7.1; brief §3.8; AC-M6-04, AC-M9-24). **Piers and the build area.**
+  - **An unbought slot** (`state: 'slot'`): a ghost of the column, `#ffffff` at alpha 0.35, with a dashed ink outline (`dashed: true`) and a cream tag reading `"Pier $1,500"` (the cost with a thousands comma). An unbought slot is still not selectable (AC-M9-24) and still bought by a tap (AC-M6-04).
+    - *Probed 2026-12-01:* scratch over `LEVELS` → River crossing P1 "Pier $1,500"; Heavy river P1 "Pier $3,000"; no other level has a slot.
+  - **A bought pier** (`state: 'bought'`): a faceted concrete column, `#cbc5bd`, with a cap `#d1ccc5` (12% towards white), outlined in ink, with its anchor on top (AC-M14-05). `dashed: false`.
+    - *Probed 2026-12-01:* scratch `contrast.ts` → `#cbc5bd` mixed 12% towards white is `#d1ccc5`; concrete against ink 9.80:1.
+  - **A selected pier** (`state: 'selected'`): the same, with a 3 px `#ffb300` outline (AC-M9-24). It goes back to `bought` when the selection goes.
+  - **The build area:** a thin solid line: `{ colour: '#1e1b2e', alpha: 0.4, width: 1, dash: [] }` (check in play-test).
+  - **The only dashed outlines** in the scene's structure are unbought slots. The guide, the invalid preview, a slack cable in Force Analysis and the mirror axis stay dashed: they aren't outlines of things in the scene.
+- **AC-M14-07** `[Logic]` (§11; brief §1.2, §3.8). **The goal flag is chequered, never red.**
+  - `goal.colours` is exactly `['#1e1b2e', '#ffffff', '#222222']` in any order: an ink pole, 1.6 m tall from the road's end level as today, and a 3 × 2 chequered flag outlined in ink, 24 × 16 px.
+  - No colour within ΔE2000 15 of `#e53935` is drawn for the flag, in any look.
+  - The flag is drawn in Build, Test mode, the replay and Force Analysis, at the same place as today.
+- **AC-M14-08** `[Logic]` (§8; brief §1.3; decision 11; revises AC-M8-13). **The guide's colours follow the new fills.**
+  - `guideColour('road') === '#7a8090'`; for wood, steel and cable, `guideColour(m) === MATERIAL_LOOKS[m].fill`.
+  - `overlayShapes()` (`getDrawnOverlay().members[].colour`) uses `guideColour`. Everything else in AC-M8-13 is unchanged: the dashes, widths (4 px road, 3 px others), the `#111827` outline, alpha and matching.
+  - **Contrast:** each guide colour against `GUIDE_OUTLINE` (`#111827`) is at least **3.0:1** (decision 11).
+    - *Probed 2026-12-01:* scratch `contrast.ts` → road `#7a8090` 4.49, wood 7.59, steel 7.91, cable 12.13; the road's Build fill `#3a3d4a` would be 1.64, which is why road differs.
+  - *Revised AC-M8-13 (dated note to add on approval):* "*Revised by AC-M14-08 (2026-12-01):* the road's dash is `#7a8090`, not the road's material colour."
+
+### Interactions with earlier rules (which wins)
+- **Physics colours win over material colours** in Test mode, the replay and Force Analysis: the fill is always the band or ramp colour; only the shape and outline come from the material.
+- **The replay's first-failure halo (AC-M7-10) and the result scene (AC-M13-13)** are unchanged in meaning; at frame b − 1 the failed member also shows the danger halo when it's above 90% (it is, on Heavy river's wrong attempt).
+- **Draw order (AC-M13-11)** is unchanged; M14a adds no layer names.
+- **An unstable design in Force Analysis** keeps the Build look (no ramp colours), as today.
+- **A slack cable in Test mode** has no special look: it's in the ok band, as today.
+- **Touch (M12):** no DOM control changes size, so the 44 × 44 px rule and AC-M13-03 hold. Canvas picking only widens for a mouse.
+
+### Earlier criteria this revises, and tests likely to need updating
+Each revised criterion gets a dated note, "Revised by AC-M14-NN (2026-12-01)", once this file is approved. The test list is from searching `tests/` on this branch; M13's updates may move some lines.
+
+| Change | Old criteria | Tests likely to need updating |
+|---|---|---|
+| The road's guide colour (AC-M14-08) | AC-M8-13 | `tests/acceptance/m08/guide.spec.ts` (line 68 compares each dash to `MATERIALS[m].colour`; lines 260–283 sample pixels of wood and road members, whose look changes); `tests/integration/hints-guide.test.ts` (line 253, the road dash colour) |
+| Member widths, outlines and fills (AC-M14-01 to 04) | none (AC-M3-08, AC-M4-12, AC-M4-21, AC-M5-15, AC-M7-06 and AC-M7-10 keep their wording) | `tests/integration/hints-guide.test.ts` (lines 214 and 234 find your member by `lineWidth 5`); `tests/integration/design-renderer.test.ts` (stroke colours of members and the build area); `tests/integration/test-mode.test.ts` (band colours as strokes, if fills are drawn with `fill`); `tests/integration/explain-render.test.ts` (the compare pane's strokes and `[7, 6]` dash); `tests/integration/replay.test.ts` (the halo count) |
+| Pier look (AC-M14-06) | none (AC-M6-04 and AC-M9-24 keep their wording: dashed slot with its price; 3 px outline) | `tests/integration/pier-select.test.ts` (line 52 expects `strokeRect` after the 3 px outline; a faceted pier may draw a path) |
+| Selection radius (AC-M14-02) | none (AC-M12-03's radii are minimums and stay; question 1) | none expected: `tests/acceptance/m12/snapping.test.ts` still passes (probed above) |
+| The flag and the build area (AC-M14-06, 07) | none | `tests/integration/design-renderer.test.ts` (build area stroke colour) |
+
+### Implementation tests expected
+- **Unit:** `memberWidthPx`, `memberPickPx`, `jointRadiusPx`, `anchorSizePx`, `guideColour` and `contrastRatio` (against known WCAG pairs, such as black on white 21:1).
+- **Integration** (recording canvas): `drawDesign` draws each member as outline, fill, detail in that order, and its calls agree with `drawnStructure`; the compare pane's `fa` look; the Select tool picks a thick road by its edge with a mouse and a joint over a member by touch.
+- **E2E:** none new. WF-01 (editing) and WF-12 (tablet) run unchanged as a check that building still works with the new sizes.
+
+### Manual sign-off
+Use the laptop and then the iPad (landscape), and look out for the following.
+- [ ] On each of the ten levels, road, wood, steel and cable can be told apart at a glance, without colour (try squinting, or a greyscale screenshot).
+- [ ] Zooming in past the caps (about 60 px per metre) makes members longer, not fatter, and that feels right rather than broken.
+- [ ] On Last crossing on the iPad, at the default zoom, joints don't crowd each other and the cables still show their stress colour (question 3).
+- [ ] In Test mode the stress colours read at once on every material, including the thin cables; the red halo makes a member about to fail stand out; a broken member looks broken.
+- [ ] In Force Analysis the ramp colours read on each material, slack cables are clearly dashed, and overloaded members look thicker.
+- [ ] Soil and rock anchors look different, and the "40 kN" tag is readable on Soft ground, even against today's brown banks.
+- [ ] The pier slot looks like "you could buy this", a bought pier looks solid, and the build area's line doesn't compete with the bridge.
+- [ ] The flag reads as a finish line, not a warning.
+- [ ] Tapping and clicking members, joints and piers still selects what you meant, on both devices.
+
+*CI time budget:* about 1.5 minutes of new tests: three browser tests (AC-M14-02 pixels, AC-M14-03 swatches, AC-M14-04 wiring) at about 20–30 s each, and logic tests of about 10 s in all (the longest runs Heavy river's wrong attempt to frame 141). No acceptance job goes near 20 minutes.
+
+---
+
+## Later slices (pass 1 outline, not approved)
+
+**M14c: moods and scenery** (world-space scenery; the sun stays in a fixed corner until M14e). Built second.
 - AC-M14-17 `[Logic]` Ten moods as data; every bundled level names one; an unknown mood is a `validateLevel` error with an exact message; a level file with no mood still loads (decision 6).
 - AC-M14-18 `[Logic]` Rules C1, C3 and C6 computed for every mood, including any added later.
 - AC-M14-19 `[Browser]` Terrain: rock against soil banks, high rock, the gorge's far wall; props stand only outside the build area. New hook `getScenery()`.
@@ -57,46 +248,36 @@ M13 moves the panels and rails, re-frames the camera and rebuilds the HUD, toolb
 - AC-M14-23 `[Browser]` Force Analysis washes the scenery 55% towards white; closing it removes the wash.
 - AC-M14-24 `[Browser]` The grid in the new scene (decision 7). (check in play-test)
 
-**M14d: speed, size and "nothing else changes"**
+**M14b: vehicles and effects** (no scenery needed). Built third.
+- AC-M14-09 `[Logic]` One body colour per vehicle type; rule C4 (≥ ΔE2000 18 from every reserved colour, ramps sampled every 5%; ≥ 20 between types).
+- AC-M14-10 `[Browser]` Each vehicle is drawn as its type; wheels sit where the physics puts them; the convoy's trucks carry roundels 1 (leading) and 2. New hook `getDrawnVehicles()`.
+- AC-M14-11 `[Browser]` In Force Analysis the vehicle is drawn in its own colour at 40% alpha, behind the members; the draw order of AC-M13-11 holds in every look.
+- AC-M14-12 `[Browser]` Snap effect when a member is placed (grows over 120 ms, end ring pops); the design changes at once, the effect is only drawn. (check in play-test)
+- AC-M14-13 `[Browser]` Break effect: 6–10 splinters and a dust puff, gone within 0.6 s; the same in the replay (seeded by member ID and frame). A soil anchor pulling out gets a dust puff in the bank's colour at the plate (decision 8).
+- AC-M14-14 `[Browser]` Win: a small bounce, the flag waves, 40 confetti over 0.8 s on a pass within budget (decision 4). (check in play-test)
+- AC-M14-15 `[Logic]` + `[Browser]` Effects never touch the physics (identical `SimResult` and replay frames with effects on and off); off in Force Analysis and the compare view; with reduced motion, no confetti, no snap growth and no bounce.
+- AC-M14-16 `[Logic]` Effect colours (confetti, dust) are ≥ ΔE2000 15 from every reserved colour; splinters use the broken colour on purpose.
+
+**M14e (after M13c and M13d):** the deferred list above, about 6 criteria; its pass 1 comes once M13 is built. Built fourth.
+
+**M14d: speed, size and "nothing else changes".** Built last.
 - AC-M14-25 `[Browser]` Two cached scenery layers (decision 5); they're rebuilt only on the brief's triggers, never during a test, the replay, hints, selection or Force Analysis toggling; a small pan doesn't rebuild, a resize does. New hook `getFrameStats()`.
-- AC-M14-26 `[Browser]` Frame time on the iPad canvas (1024 × 768, DPR 2, CPU slowed 4×, Heavy river, heavy truck mid-span): the brief's mean ≤ 8 ms, 95th percentile ≤ 16 ms; a rebuild ≤ 120 ms (decision 10 on how strict CI is).
-- AC-M14-27 `[Build]` The single file grows by at most 40 KB over the baseline (decision 9).
+- AC-M14-26 `[Browser]` Frame time on the iPad canvas (1024 × 768, DPR 2, CPU slowed 4×, Heavy river, heavy truck mid-span): mean ≤ 12 ms and 95th percentile ≤ 24 ms in CI; the brief's 8 and 16 ms locally and on the iPad (decision 10); a rebuild ≤ 120 ms.
+- AC-M14-27 `[Build]` The single file grows by at most 40 KB over the stored baseline (decision 9).
 - AC-M14-28 `[Logic]` Nothing else changes: every level's reference and wrong-attempt `SimResult`, validation and diagnosis are identical to the M13 build's.
 
-**M14e (later, after M13c and M13d):** the deferred list above, about 6 criteria; its pass 1 comes once M13d is built.
+## Probe results (pass 1, 2026-12-01)
+- *Probed 2026-12-01:* `npm run probe -- first-crossing` → win at 4.17 s, static worst case M14 at 36%: the "all green" fixture.
+- *Probed 2026-12-01:* `npm run probe -- heavy-river` → win at 9.18 s, worst M25/M6 at 83%. `--heavier 1.1` → still a win.
+- *Probed 2026-12-01:* `npm run probe -- heavy-river --wrong heavy-river` → lose (vehicle_fell) at 2.4 s; first failure M18 buckling at t = 2.33 s; then M2, M1, M5 break by 2.4 s.
+- *Probed 2026-12-01:* `npm run probe -- soft-ground --wrong soft-ground` → A1 pulls out at 103% (41.03 of 40 kN) at t = 1.67 s.
+- *Probed 2026-12-01:* `--wrong` on all ten levels with M13's 2 s play-on (scratch script over `createSimulation`). **The physics has no floor**: loose joints fall to between −11.9 m (Wider gap) and −24.1 m (Soft ground); wreckage first passes y = −6 m between 1.17 s (Last crossing) and 3.42 s (Heavy river), always inside the play-on (decision 3, M14c).
+- *Probed 2026-12-01:* the palette (scratch WCAG and CIEDE2000 script): C2 as in AC-M14-01; C4 car 20.3, truck 18.6, heavy truck 22.9, between types 25.4, 39.4, 56.6; C1 and C3 for First crossing 4.48 / 19.8, The canyon 5.10 / 16.9, Last crossing 3.09 / 17.7. The road's guide dash is 4.49:1 (decision 11).
+- *Probed 2026-12-01:* `vite build --mode single` → 268 KB today (72.8 KB gzipped); the +40 KB limit is a difference (decision 9).
+- *Read from the code:* the grid is drawn over the whole canvas in every mode (`src/render/renderer.ts`); the convoy's trucks are "Truck 1" (leading) and "Truck 2" (`combinedVehicle`).
 
-### Probe results (2026-12-01)
-- *Probed 2026-12-01:* `npm run probe -- first-crossing` → win at 4.17 s, static worst case M14 at 36%, so every member stays in the ok band: the "all green" fixture.
-- *Probed 2026-12-01:* `npm run probe -- heavy-river` → win at 9.18 s, worst M25/M6 at 83%: the "warn band shows" fixture. `--heavier 1.1` → still a win.
-- *Probed 2026-12-01:* `npm run probe -- heavy-river --wrong heavy-river` → lose (vehicle_fell) at 2.4 s; first failure M18 buckling at t = 2.33 s; then M2, M1, M5 break by 2.4 s: the break, danger-halo and splash fixture.
-- *Probed 2026-12-01:* `npm run probe -- soft-ground --wrong soft-ground` → A1 pulls out at 103% (41.03 of 40 kN) at t = 1.67 s: the anchor pull-out fixture, and the "40 kN" tag. Soil limits in the level data: Soft ground 40 kN, Marsh 30 kN, Last crossing 50 kN.
-- *Probed 2026-12-01:* `--wrong` on all ten levels, then the run continued for M13's 2 s play-on after a loss (scratch script over `createSimulation`, not committed). **The physics has no floor.** Banks end at y = −6 m (−14 m on the canyons) and pier slots at `bottomY` −6 m, but loose joints keep falling, to between −11.9 m (Wider gap) and −24.1 m (Soft ground) by the end of the play-on. Wreckage first passes y = −6 m between 1.17 s (Last crossing) and 3.42 s (Heavy river), always inside the play-on. Hanging vehicles stay near the road (lowest wheel about −0.3 to −0.5 m); falling ones reach −20 to −22 m. So every loss on a water level makes a splash in the replay, and the floor must hide what passes it (decision 3).
-- *Probed 2026-12-01:* the palette (scratch WCAG and CIEDE2000 script): C2 ok 5.08, warn 10.13, danger 3.97:1; C4 car 20.3, truck 18.6, heavy truck 22.9, between types 25.4, 39.4, 56.6; C1 and C3 for First crossing 4.48 / 19.8, The canyon 5.10 / 16.9, Last crossing 3.09 / 17.7. All match the brief. **One exception:** the road's guide dash `#7a8090` against `#111827` is **4.49:1**, not 4.5:1 (decision 11).
-- *Probed 2026-12-01:* `vite build --mode single` → the single file is **268 KB** today (72.8 KB gzipped), not the brief's 130 KB: M11's levels and reference designs added the rest. The +40 KB limit is a difference, so it still holds (decision 9).
-- *Read from the code:* members are drawn today at a fixed 8 px (road) and 5 px (others) at every zoom; the camera's zoom runs from 5 to 400 px per metre. At the default 50 px/m the brief's widths come to road 19.6 px, steel 13.8, wood 11.5, cable 4.3; at 400 px/m road would be 156 px (decision 2).
-- *Read from the code:* the grid is drawn over the whole canvas in every mode today (`src/render/renderer.ts`); the brief doesn't mention it (decision 7).
-- *Read from the code:* the convoy's trucks are "Truck 1" (leading) and "Truck 2" in the cards (`combinedVehicle`), so roundel 1 goes on the leading truck.
-
-### Interactions to settle in pass 2
-- **Wheels where the physics puts them** wins over every effect, except the win bounce, which happens after the vehicle has reached the flag and moves the whole drawing, never the reported positions.
-- **"The only dashed outline"** (brief §3.8) is the unbought pier slot among the scenery and supports; the guide (AC-M8-13), the invalid preview and Force Analysis's slack cable stay dashed.
-- **The result scene** (AC-M13-13) shows frame b − 1, before the first break, so no break effect shows behind the result panel; the replay shows it.
-- **Last crossing's wrong attempt** breaks at t = 0 s (self-weight): the effects must cope with a break on frame 0.
-- **Existing tests that will need dated revisions:** `tests/integration/hints-guide.test.ts` (road guide colour, line width 5), `design-renderer.test.ts` and `test-mode.test.ts` (they read the canvas calls for stroke colours and widths), and AC-M8-13 (the road's guide colour). M6's dashed pier slot stays dashed, so its wording holds.
-
-## Decisions for you
-Numbered so you can answer in one message. **(play)** marks a choice about what you see or do, for the design check.
-
-1. **Slices:** build M14a (bridge look), M14b (vehicles and effects), M14c (moods and scenery), M14d (speed and size) now, alongside M13, and leave M14e (panels, buttons, icons, stars, sun) until M13c and M13d are built? **Recommended: yes**, in that order.
-2. **(play) Member widths.** The brief makes members thick in metres, so they grow as you zoom in (road about 20 px at the default zoom, against 8 px today, and 156 px fully zoomed in). Options: (a) the brief's widths with no cap; (b) **the brief's widths, capped at road 24 px, steel and wood 16 px, cable 6 px, and the selection radius widened to half the drawn width so a click on a thick member's edge still selects it** (recommended, check in play-test); (c) keep fixed pixel widths and only add the outlines and patterns.
-3. **(play) What falls below the floor.** The physics has no floor (probed: wreckage falls to −24 m). Options: (a) **hide everything below the floor or water line, with a splash or a dust puff where it crosses** (recommended: simple, honest to the physics); (b) draw wreckage resting on the floor (a second, drawing-only physics; more work, and the hook's positions would disagree with the picture); (c) add a real floor to the physics (changes `SimResult` and validation; not M14).
-4. **(play) Confetti on an over-budget pass?** **Recommended: the bounce and the waving flag whenever the vehicles reach the flag; confetti only when you pass within budget.** It's seeded from the run, so the replay shows it too. Or confetti on every win.
-5. **Scenery cache size.** (a) **The whole canvas plus the 25% margin** (recommended: doesn't need M13's layout, so M14d can be built now; about 28 MB per layer on an iPad at DPR 2, to confirm on a real iPad); (b) the free scene rectangle, as the brief says (smaller, but waits for M13c).
-6. **Where a level's mood is set.** (a) **A `mood` field in the level file; a level without one gets a default mood by its terrain (soil anchors give farmland, otherwise meadow midday); an unknown mood is a validation error** (recommended: custom levels can pick one, and old level files still load); (b) a map from level ID to mood in code.
-7. **(play) The grid.** Today it covers the whole canvas in every mode. **Recommended: in Build mode only, inside the build area, pale (white at about 35%), and hidden in Test mode, the replay and Force Analysis** (check in play-test). Or keep it as today over the scenery.
-8. **(play) A soil anchor pulling out** (not in the brief). **Recommended: a dust puff in the bank's earth colour at the anchor, and the plate and stakes move with the freed joint** (check in play-test). Or no effect.
-9. **The size baseline.** The brief says "over the M13 build", but M14a may be built before M13 is merged. **Recommended: the `main` build that M14a starts from, stored in a file, with a limit of +40 KB** (268 KB today). Or wait for M13's build.
-10. **How strict the frame-time test is in CI.** Throttled timing on shared CI machines is noisy. **Recommended: CI checks a loose bound (mean ≤ 12 ms, 95th percentile ≤ 24 ms), and the brief's 8 and 16 ms are checked locally and at sign-off on the iPad.** Or the strict numbers in CI.
-11. **The road's guide dash** measures 4.49:1, not 4.5:1. **Recommended: keep `#7a8090` and set the threshold at 3.0:1** (the usual standard for graphics, as rule C1 uses). Or lighten it to pass 4.5:1.
-
-*CI time budget (estimate, refined in pass 2):* M14a about 2.5 min (7 browser tests); M14b about 2.5 min (7 browser tests); M14c about 2.5 min; M14d about 2 min, plus a build for the size check. No slice pushes an acceptance job near 20 minutes.
+## Interactions to settle in the later slices
+- **Wheels where the physics puts them** wins over every effect, except the win bounce, which moves the whole drawing after the vehicle reaches the flag, never the reported positions (M14b).
+- **The result scene** (AC-M13-13) shows frame b − 1, before the first break, so no break effect shows behind the result panel; the replay shows it (M14b).
+- **Last crossing's wrong attempt** breaks at t = 0 s (self-weight): the effects must cope with a break on frame 0 or 1 (M14b; M14a's look already does, AC-M14-04).
+- **On deep levels** the player may not see the failure before the result panel covers the scene (design check, item 4): check in M14c's play-test.
