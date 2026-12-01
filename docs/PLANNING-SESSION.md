@@ -55,7 +55,8 @@ Set in each agent's frontmatter (`model:`, `effort:`); override for one run with
 - **Tests** start with their criterion ID. Milestone status lives in `tests/milestones.json` (done blocks CI, in-progress reports only, planned is skipped).
 - **Changing tests of done milestones:** a helper that works before and after, or replacement copies (like `tests/m13-updates/`) for the build to swap in.
 - **Touch:** iPad landscape only from M9 onwards; M8 and earlier keep their portrait checks.
-- **CI:** runs on pull requests and pushes to `main` only, and skips docs-only changes. Three acceptance jobs by milestone, each with a 30-minute limit.
+- **CI** (revised 2026-12-01): runs on pull requests and pushes to `main` only, and skips docs-only changes. A **draft** PR and a push to `main` run only the quick `test` job; the heavy jobs (three acceptance jobs by milestone, e2e, and the calibration check) run when the PR is marked ready, or on demand. Open PRs as drafts (`gh api ... pulls -F draft=true`) and mark them ready once (`gh api -X POST repos/andmr-test-acct/Bridge-game/pulls/N/ccr/ready_for_review`).
+- **`ci.yml` on this branch is M11's version** (acceptance split by milestone with `--only`) plus the draft gating. Merge M11 first: before then, `--only` doesn't exist on `main`. If git reports a conflict in `ci.yml`, keep this branch's version.
 - **Agents' limits:** subagents share the user's usage limit (5-hour and weekly). Keep tasks small (one pass, one slice); save work as you go; resume a stopped agent rather than starting over. Agents keep their final message short; the detail goes in files.
 - **Stop hook:** this environment asks for uncommitted changes to be committed and pushed at the end of a turn; mark half-done work "(work in progress)".
 - **Style for docs and messages to the user:** plain English, British spelling, short sentences, "you" for the player.
@@ -74,4 +75,4 @@ Set in each agent's frontmatter (`model:`, `effort:`); override for one run with
 3. **M14 criteria:** from the brief, after M13 is under way.
 4. **Apply the rest of `docs/LESSONS.md`** to `.claude/agents/*.md` and `docs/BUILD-SESSION.md`. Lessons 1, 2 and 6 were applied on 2026-12-01 (probe first, decisions first, play-test choices); 3, 4, 5, 7, 8 and 9 are still to do.
 6. **M13 slicing:** M13's 24 approved criteria and tests were written before this process; decide whether to build them in slices (M13a, M13b…) and probe their numbers (e.g. the cable fix's anchor height) before the build.
-5. **Ways of working:** changes 1 to 4 applied 2026-12-01 (this file's "How a milestone goes", the agent files, `tools/probe.ts`). Still proposed: slimmer reading lists and a short `CLAUDE.md`, CI per change rather than per push, faster test-writer runs, session hygiene, smaller screenshots.
+5. **Ways of working:** changes 1 to 4 applied 2026-12-01 (this file's "How a milestone goes", the agent files, `tools/probe.ts`). CI gating and `CLAUDE.md` applied the same day. Still proposed: slimmer reading lists in the agent files, faster test-writer runs, session hygiene, smaller screenshots.

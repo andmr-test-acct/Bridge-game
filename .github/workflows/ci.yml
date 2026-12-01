@@ -1,8 +1,14 @@
-# CI: runs on every push and pull request (REQUIREMENTS §14.3, TESTING.md §3).
+# CI: runs on pull requests, on pushes to main and on demand (REQUIREMENTS §14.3, TESTING.md §3). Revised 2026-11-30
+# (Actions minutes): it no longer runs on every push to every branch, and a change to docs only doesn't start it.
+# Revised 2026-12-01 (Actions minutes again): the heavy jobs (acceptance and e2e, about 25 minutes each) run only on a
+# pull request that is ready for review, and on demand. A draft pull request and a push to main (the merge of a pull
+# request that has just passed) run only the quick `test` job. So: open a pull request as a draft, run the full suite
+# in the session while working, and mark it ready once, at the end; that's when the full CI runs.
 #
-# Three jobs run in parallel, each with its own 30-minute timeout (AC-M10-15, revised 2026-11-29): one job for
-# everything quick (lint, types, unit and integration tests, level validation, traceability), one for the acceptance
-# tests, and one for the end-to-end workflows and the builds. The acceptance tests alone take about 25 minutes.
+# Jobs run in parallel, each with its own 30-minute timeout (AC-M10-15, revised 2026-11-29): one for everything quick
+# (lint, types, unit and integration tests, level validation, traceability), the acceptance tests in three jobs by
+# milestone (together they take about 25 minutes, which no single job should), and one for the end-to-end workflows and
+# the builds.
 # The first job keeps the name `test`, which is the check name the repository has always had.
 name: CI
 
@@ -14,6 +20,7 @@ on:
       - '**/*.md'
       - '.claude/**'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -65,8 +72,12 @@ jobs:
           path: coverage/
           if-no-files-found: ignore
 
-  # Gated by tests/milestones.json: a `done` milestone's failures block, an `in-progress` one's are only reported.
-  acceptance:
+  # The acceptance tests, in three parallel jobs by milestone (each milestone keeps its status in tests/milestones.json:
+  # a `done` milestone's failures block, an `in-progress` one's are only reported). tests/unit/tools/ci-workflow.test.ts
+  # checks that every milestone in that file is in exactly one of them.
+  acceptance-m02-m07:
+    # Heavy: only on a pull request that is ready for review, or on demand (see the top of this file).
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -84,19 +95,85 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Acceptance tests (gated by tests/milestones.json)
-        run: npm run test:acceptance
+        run: npm run test:acceptance -- --only M2,M3,M4,M5,M6,M7
 
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: test-reports-acceptance
+          name: test-reports-acceptance-m02-m07
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+
+  acceptance-m08-m09:
+    # Heavy: only on a pull request that is ready for review, or on demand (see the top of this file).
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Acceptance tests (gated by tests/milestones.json)
+        run: npm run test:acceptance -- --only M8,M9
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-acceptance-m08-m09
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+
+  acceptance-m10-m12:
+    # Heavy: only on a pull request that is ready for review, or on demand (see the top of this file).
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Acceptance tests (gated by tests/milestones.json)
+        run: npm run test:acceptance -- --only M10,M11,M12
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-acceptance-m10-m12
           path: |
             playwright-report/
             test-results/
           if-no-files-found: ignore
 
   e2e:
+    # Heavy: only on a pull request that is ready for review, or on demand (see the top of this file).
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
