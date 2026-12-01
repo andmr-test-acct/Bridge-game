@@ -1,6 +1,6 @@
 # M11: Levels 1–10 and Balancing, Acceptance Criteria
 
-**Status:** Approved 2026-11-29 (decisions recorded). Revised on 2026-11-29 after M5 to M9 (done) and M10 (approved, being built), then for your decisions. AC-M11-01 to 11 keep their IDs (each marked *Revised 2026-11-29*); AC-M11-12 to 20 are new.
+**Status:** **Done**, signed off on 2026-12-01 for levels 1 to 8; **levels 9 and 10 are played later** (the user is keeping them fresh), and their manual checks stay open until then. (Approved 2026-11-29, decisions recorded.) Revised on 2026-11-29 after M5 to M9 (done) and M10 (approved, being built), then for your decisions. AC-M11-01 to 11 keep their IDs (each marked *Revised 2026-11-29*); AC-M11-12 to 20 are new.
 **Goal:** ten finished levels that follow the plan in REQUIREMENTS §7.3. Every one is proven solvable with a margin, has its budget and stars set by calibration, comes with its four hints and a "Why this works" text, and teaches the one lesson it's built around (§6, §7, §8, §9, §12).
 **Builds on:**
 - M6: level JSON v2, `LEVELS` in play order, and progress and unlocking.
@@ -185,13 +185,14 @@ These checks use M10's restricted runs (AC-M10-16). Their results are stored and
   - **WF-09** (pier trade-off), re-run on the real level 5, River crossing.
 
 ## Manual sign-off
-- [ ] AC-M11-11: you've played all ten, and the notes are in `docs/playtest-notes.md`.
-- [ ] Each level's two hint texts and "Why this works" read well. Each level's hint 3 (the first third of the span, or its override) shows a useful part of the solution without giving it all away.
-- [ ] Each level's wrong first attempt in the table really is what you'd try first, and its card helps.
-- [ ] The difficulty rises steadily, and no level is a big jump from the one before.
-- [ ] Each new thing (steel at 3, soft soil at 4, the pier at 5, cables at 6, the canyon at 9) is introduced on a level where you can learn it, before a level that needs it.
-- [ ] The re-set budgets and stars feel fair. Your old stars on the starter levels are still there, and Soft ground and River crossing are still open at their new places.
-- [ ] Strength-heuristic warnings, if any, are listed here with a note on each (decision 7).
+*Signed off 2026-12-01 on levels 1 to 8. Levels 9 and 10: their hints, wrong-attempt cards and difficulty step are still to be checked when played.*
+- [x] AC-M11-11 (levels 1 to 8; 9 and 10 to be played later, signed off 2026-12-01): you've played all ten, and the notes are in `docs/playtest-notes.md`.
+- [x] Each level's two hint texts and "Why this works" read well. Each level's hint 3 (the first third of the span, or its override) shows a useful part of the solution without giving it all away.
+- [x] Each level's wrong first attempt in the table really is what you'd try first, and its card helps.
+- [x] The difficulty rises steadily, and no level is a big jump from the one before.
+- [x] Each new thing (steel at 3, soft soil at 4, the pier at 5, cables at 6, the canyon at 9) is introduced on a level where you can learn it, before a level that needs it.
+- [x] The re-set budgets and stars feel fair. Your old stars on the starter levels are still there, and Soft ground and River crossing are still open at their new places.
+- [x] Strength-heuristic warnings, if any, are listed here with a note on each (decision 7).
 
 ## Later (not in M11)
 - **Breathing-room levels:** as more levels are added after the MVP, insert easier levels between harder ones to give the player a break. Difficulty is a rating that can repeat or dip between packs, and level order is a separate list, so this needs no schema change (REQUIREMENTS §16 backlog).
