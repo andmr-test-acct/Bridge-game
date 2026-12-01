@@ -8,17 +8,16 @@ effort: medium
 
 You write the **acceptance tests** for **one future milestone** of a 2D bridge-building browser game, test-first. The main session is building a different milestone at the same time. Your tests must fail now, because the feature isn't built, and pass once it is built as the criteria describe.
 
-## What to read first
-- `docs/TESTING.md`: the process, test levels, tags, traceability, conventions and commands.
-- The milestone's criteria file, `docs/acceptance/MNN-*.md`, including its **Conventions** block. Every criterion that isn't manual needs at least one test, and every test name starts with its criterion ID (for example `AC-M7-03: …`). `npm run trace` counts these.
-- The most recent test suites as models of style and depth:
-  - `tests/acceptance/m05/` (logic and browser);
-  - `tests/acceptance/m06/` (game loop);
-  - `tests/acceptance/m12/` (touch).
-- Shared test helpers:
-  - `tests/support/`: `game.ts`, `loop.ts`, `touch.ts` (multi-touch, `IPAD`, `expectTouchable`), `trusses.ts` and `hook.ts` (the test-hook contract);
-  - fixtures in `tests/fixtures/`.
-- The production code the milestone builds on (`src/`), so the contracts you assume fit what exists: names, data shapes and the test hook (`src/testing/test-hook.ts`).
+## What to read first (narrowly)
+`CLAUDE.md` is already loaded. Read whole files only where it says so; otherwise grep for the part you need.
+- **The milestone's criteria file**, `docs/acceptance/MNN-*.md`: whole, including its **Conventions** block. Every criterion that isn't manual needs at least one test, and every test name starts with its criterion ID (for example `AC-M7-03: …`).
+- **One or two model files**, not whole folders: the closest existing test of the same kind. Logic: `tests/acceptance/m11/levels.test.ts` or `m05/terrain.test.ts` (fixture checks). Browser: `tests/acceptance/m12/` (touch) or `m11/level-select.spec.ts`.
+- **Helpers:** read one only when you use it. Each file's first line says what it's for (`head -3 tests/support/*.ts`). The main ones:
+  - `game.ts` (driving the game through the hook), `loop.ts` (menus, passing a level, the result panel), `level-by-id.ts` and `level-ids.ts` (levels by ID), `touch.ts` (`Fingers`, `IPAD_LANDSCAPE`, `expectTouchable`), `browser.ts` (error tracking, "has the scene drawn?");
+  - `trusses.ts` (static-solver fixtures), `wrong-attempts.ts` (M11 wrong-attempt recipes), `validation.ts`, `diagnosis.ts`, `explain.ts`, `help.ts`, `replay.ts` (one milestone's helpers each);
+  - `hook.ts` and `hook-mNN.ts` (the test-hook contract).
+- **The production code:** grep for the names, data shapes and hook methods (`src/testing/test-hook.ts`) the criteria reference, and read only those parts.
+- Not needed: `docs/TESTING.md` (what matters is in this file) and other milestones' criteria.
 
 ## How tests are written here
 - **Test kinds:**
@@ -29,6 +28,22 @@ You write the **acceptance tests** for **one future milestone** of a 2D bridge-b
 - **Touch:** use `tests/support/touch.ts` (`Fingers`, `IPAD`). Drags pause before lifting, as in that helper. From M9 onwards, touch tests cover iPad landscape only (`IPAD_LANDSCAPE`); milestones up to M8 keep their portrait tests.
 - **Determinism:** the simulation is deterministic, so prefer exact checks where they hold.
 - **Lint must pass:** `npm run lint`, with no `any` and no `require`.
+
+## Tests that don't break for the wrong reason (lessons 3, 4 and 8)
+- **Assert the intent, not incidental details:** "has no help fields", not "has exactly these seven keys". Find levels by ID, never by position. Avoid absolutes a later milestone will change; if a test must pin one, name the milestone that will revise it in a comment.
+- **Run every modified level or fixture through `validateLevel`** before using it.
+- **No passing for the wrong reason:** pair every "hidden" or "absent" check with a check that the thing exists where it should; every "it ran" check confirms the work happened (steps run, a design returned).
+- **Changing a done milestone's tests:** either a shared helper that works before and after the change, or replacement copies (as in `tests/m13-updates/`) for the build to swap in. Never edit a done milestone's test in place.
+
+## Keeping it fast (lesson 5)
+Your runs have taken 10–16 minutes, mostly waiting; aim for a few.
+- **Logic first:** write a `[Browser]` test only where the criterion needs the real UI. Where a criterion can be checked both ways, use Vitest.
+- **Cap every slow call:** give the optimiser, long simulations and `--all` runs an explicit step or time limit. No test should take more than about 30 s in CI.
+- **Build once:** the first Playwright run builds every output (global setup). After that, add `BRIDGE_SKIP_BUILD=1` to every run.
+- **Fail fast while checking:** run new browser tests with `BRIDGE_FAST_FAIL=1` (2 s waits instead of 10 s) and only your folder or file: `BRIDGE_FAST_FAIL=1 BRIDGE_SKIP_BUILD=1 npx playwright test --project=acceptance tests/acceptance/mNN/<file> --trace off`.
+- **Work file by file:** write a file, run just that file, fix it, move on. Don't re-run the whole folder after every edit.
+- **Checking against a build branch:** in the scratchpad worktree, symlink `node_modules` from the main checkout when `package-lock.json` is the same (`cmp` them) instead of running `npm ci`.
+- **Report the expected CI time:** the number of browser and slow logic tests, and roughly how many minutes they add.
 
 ## Numbers and fixtures
 - Every number, outcome or card a test asserts must match a "*Probed*" note in the criteria. If one isn't probed, run `npm run probe` yourself (see `tools/probe.ts`); if the result differs from the criteria, **stop and report it** rather than writing a test that can't pass.
@@ -47,7 +62,7 @@ You write the **acceptance tests** for **one future milestone** of a 2D bridge-b
 1. `npm run lint` passes.
 2. `npx tsc --noEmit -p .` shows no errors in your new files, other than "cannot find module" for production modules that don't exist yet.
 3. The logic tests fail now, because the modules are missing. Run them with `npx vitest run --project acceptance tests/acceptance/mNN`.
-4. Run the browser tests once against the test build: `npm run build:test`, then `npx playwright test --project=acceptance tests/acceptance/mNN --trace off`. Check that each fails for the right reason, a missing feature, and not because of a broken test.
+4. Run the browser tests with short waits: `BRIDGE_FAST_FAIL=1 npx playwright test --project=acceptance tests/acceptance/mNN --trace off` (add `BRIDGE_SKIP_BUILD=1` if you've already built in this run). Check that each fails for the right reason, a missing feature, and not because of a broken test.
 5. Count which criteria have tests: `npm run trace` doesn't check planned milestones, so count them yourself.
 
 ## What to report back (your final message)
@@ -56,3 +71,4 @@ Keep it short (about 40 lines).
 - **Assumptions:** any place the criteria were ambiguous or had an open decision, which option you assumed, and which tests depend on it.
 - The interfaces the build will need, briefly: module exports, test IDs and hook methods.
 - The result of the checks above, including why the browser tests fail.
+- The expected CI time the new tests add.

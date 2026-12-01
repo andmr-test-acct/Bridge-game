@@ -1,6 +1,6 @@
 # Lessons learned (M8 to M13)
 
-What the build chat's feedback and the user's play-testing taught us about how this project writes criteria and tests. Each lesson has the evidence behind it and the rule it suggests. Written 2026-11-30 by the planning chat; lessons 1, 2 and 6 applied to the subagent instructions (`.claude/agents/`) and `docs/PLANNING-SESSION.md` on 2026-12-01 (with `tools/probe.ts`); the others not yet.
+What the build chat's feedback and the user's play-testing taught us about how this project writes criteria and tests. Each lesson has the evidence behind it and the rule it suggests. Written 2026-11-30 by the planning chat; lessons 1 to 6, 8 and 9 applied to the subagent instructions (`.claude/agents/`) and `docs/PLANNING-SESSION.md` on 2026-12-01 (with `tools/probe.ts` and `BRIDGE_FAST_FAIL`); lesson 7 not yet.
 
 ## 1. Criteria promised numbers the physics couldn't deliver
 **Evidence:**
