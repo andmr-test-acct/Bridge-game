@@ -1,5 +1,10 @@
 # CI: runs on pull requests, on pushes to main and on demand (REQUIREMENTS §14.3, TESTING.md §3). Revised 2026-11-30
 # (Actions minutes): it no longer runs on every push to every branch, and a change to docs only doesn't start it.
+# Revised 2026-12-01 (Actions minutes again): the heavy jobs (acceptance and e2e, about 25 minutes each) run only on a
+# pull request that is ready for review, and on demand. A draft pull request and a push to main (the merge of a pull
+# request that has just passed) run only the quick `test` job. That's safe only if the pull request was up to date with
+# main when its checks passed: if main has moved since, update the pull request from main first (CLAUDE.md). So: open a pull request as a draft, run the full suite
+# in the session while working, and mark it ready once, at the end; that's when the full CI runs.
 #
 # Jobs run in parallel, each with its own 30-minute timeout (AC-M10-15, revised 2026-11-29): one for everything quick
 # (lint, types, unit and integration tests, level validation, traceability), the acceptance tests in three jobs by
@@ -16,6 +21,7 @@ on:
       - '**/*.md'
       - '.claude/**'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -71,6 +77,8 @@ jobs:
   # a `done` milestone's failures block, an `in-progress` one's are only reported). tests/unit/tools/ci-workflow.test.ts
   # checks that every milestone in that file is in exactly one of them.
   acceptance-m02-m07:
+    # Heavy: only on a pull request that is ready for review, or on demand (see the top of this file).
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -101,6 +109,8 @@ jobs:
           if-no-files-found: ignore
 
   acceptance-m08-m09:
+    # Heavy: only on a pull request that is ready for review, or on demand (see the top of this file).
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -131,6 +141,8 @@ jobs:
           if-no-files-found: ignore
 
   acceptance-m10-m12:
+    # Heavy: only on a pull request that is ready for review, or on demand (see the top of this file).
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -161,6 +173,8 @@ jobs:
           if-no-files-found: ignore
 
   e2e:
+    # Heavy: only on a pull request that is ready for review, or on demand (see the top of this file).
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
