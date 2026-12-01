@@ -33,14 +33,15 @@ The project runs in two kinds of Claude Code session.
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
-## Current build: M13 Usability fixes, in slices (outline, updated 2026-12-01; not started)
-**Where it stands:** M11 is merged (PR #11). M13's criteria (`docs/acceptance/M13-usability.md`, 24 criteria) and failing tests (`tests/acceptance/m13/`, `tests/support/hook-m13.ts`, `m13-browser.ts`, `cards-m13.ts`, `tests/fixtures/m13/`, replacement copies of 19 earlier tests in `tests/m13-updates/`) are on the planning branch `claude/gallant-goldberg-0pilmn`. **Don't start building until** (1) the planning branch has reached `main` (a draft PR the user asked for), and (2) the planning chat has confirmed the slice grouping with the user and this section names the slice. If either isn't true, stop and say so.
+## Current build: M13 Usability fixes, in slices (updated 2026-12-01; not started)
+**Where it stands:** M11 is merged (PR #11). M13's criteria (`docs/acceptance/M13-usability.md`, 24 criteria) and failing tests (`tests/acceptance/m13/`, `tests/support/hook-m13.ts`, `m13-browser.ts`, `cards-m13.ts`, `tests/fixtures/m13/`, replacement copies of 19 earlier tests in `tests/m13-updates/`) are on the planning branch `claude/gallant-goldberg-0pilmn`. **Don't start building until** (1) the planning branch has reached `main` (draft PR #12, held until the user says so), and (2) the user says to start M13a. If either isn't true, stop and say so.
 
-**Slices, in build order (proposed 2026-12-01; the planning chat confirms with the user):**
-- **M13a Cards and text:** AC-M13-19, 20, 21, 22. Built first because it holds the physics-sensitive criteria and doesn't depend on the layout.
-- **M13b Building flow:** 06, 07, 08, 09, 10, 12.
-- **M13c Layout and camera:** 01, 02, 03, 04, 05.
-- **M13d Scene, results and touch:** 11, 13, 14, 15, 16, 17, 18, 24, then 23 ("nothing else changes") last. 17 and 18 use the free scene rectangle from 01 and 02, so they can't go before M13c.
+**Slices, in build order (agreed with the user 2026-12-01):**
+- **M13a Cards and text:** AC-M13-19, 20, 21. Built first because it holds the physics-sensitive criteria and doesn't depend on the layout.
+- **M13b Building flow:** 06, 07, 08, 09, 10, 22.
+- **M13c Layout and HUD:** 01, 02, 03, 04, 05.
+- **M13d Scene, results, analysis and touch:** 11, 12, 13, 14, 15, 16, 17, 18, 24, then 23 ("nothing else changes") last. 17 and 18 use the free scene rectangle from 01 and 02, so they can't go before M13c. It has 10 criteria: the planning chat may split it when M13c is built.
+- The spec files cover several slices, so run a slice's tests by criterion ID (`--grep AC-M13-nn`), not by file.
 
 **For each slice:**
 1. Branch `claude/bridge-m13a-build` (then `…m13b-build` and so on), from the latest `main`.
