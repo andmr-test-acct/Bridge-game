@@ -6,55 +6,50 @@ export type Outcome = 'passed' | 'failed' | 'no-tests';
 const STATUSES: readonly Status[] = ['planned', 'in-progress', 'done'];
 const ID = /^M(\d+)$/;
 
-export interface MilestoneEntry {
-  status: Status;
-  /** Criterion IDs built so far: only an in-progress milestone may have them, and then only these tests run. */
-  built?: string[];
-}
-
-const CRITERION = /^AC-M(\d+)-\d+$/;
-
-function entry(id: string, value: unknown): MilestoneEntry {
-  const bad = (what: string) => new Error(`Milestone ${id} ${what}`);
-  const statusOf = (s: unknown): Status => {
-    if (!STATUSES.includes(s as Status)) throw bad(`has invalid status "${String(s)}" (expected ${STATUSES.join(', ')})`);
-    return s as Status;
-  };
-  if (typeof value === 'string') return { status: statusOf(value) };
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw bad(`has an invalid value (expected a status string, or {"status": "in-progress", "built": [...]})`);
-  }
-  const { status, built } = value as { status?: unknown; built?: unknown };
-  const out: MilestoneEntry = { status: statusOf(status) };
-  if (built !== undefined) {
-    if (!Array.isArray(built)) throw bad('has "built" that is not a list of criterion IDs');
-    for (const c of built) {
-      const m = typeof c === 'string' ? CRITERION.exec(c) : null;
-      if (!m || m[1] !== id.slice(1)) throw bad(`has built criterion "${String(c)}" (expected AC-${id}-<number>)`);
-    }
-    if (out.status !== 'in-progress') throw bad('has a "built" list, which only an in-progress milestone may have');
-    out.built = [...(built as string[])];
-  }
-  return out;
-}
-
-/** Validate the contents of tests/milestones.json: each value is a status string or {status, built?}. */
-export function parseMilestoneEntries(json: unknown): Record<string, MilestoneEntry> {
+/** Validate the contents of tests/milestones.json. */
+export function parseMilestones(json: unknown): Record<string, Status> {
   const milestones = (json as { milestones?: unknown } | null)?.milestones;
   if (!milestones || typeof milestones !== 'object' || Array.isArray(milestones)) {
     throw new Error('milestones file must have a "milestones" object, e.g. {"milestones": {"M2": "in-progress"}}');
   }
-  const out: Record<string, MilestoneEntry> = {};
-  for (const [id, value] of Object.entries(milestones)) {
+  const out: Record<string, Status> = {};
+  for (const [id, status] of Object.entries(milestones)) {
     if (!ID.test(id)) throw new Error(`Invalid milestone ID "${id}" (expected M<number>, e.g. M2)`);
-    out[id] = entry(id, value);
+    if (!STATUSES.includes(status as Status)) {
+      throw new Error(`Milestone ${id} has invalid status "${String(status)}" (expected ${STATUSES.join(', ')})`);
+    }
+    out[id] = status as Status;
   }
   return out;
 }
 
-/** Just the statuses, from either form. */
-export function parseMilestones(json: unknown): Record<string, Status> {
-  return Object.fromEntries(Object.entries(parseMilestoneEntries(json)).map(([id, e]) => [id, e.status]));
+const CRITERION = /^AC-M(\d+)-\d+$/;
+
+/**
+ * The top-level "built" object of tests/milestones.json: for an in-progress milestone, the criteria built so far
+ * (only their tests run). Each key must be an in-progress milestone, each ID one of that milestone's own.
+ */
+export function parseBuilt(json: unknown, statuses: Record<string, Status>): Record<string, string[]> {
+  const built = (json as { built?: unknown } | null)?.built;
+  if (built === undefined) return {};
+  if (!built || typeof built !== 'object' || Array.isArray(built)) {
+    throw new Error('"built" must be an object, e.g. {"built": {"M13": ["AC-M13-19"]}}');
+  }
+  const out: Record<string, string[]> = {};
+  for (const [id, list] of Object.entries(built)) {
+    if (!ID.test(id)) throw new Error(`Invalid milestone ID "${id}" in "built" (expected M<number>, e.g. M13)`);
+    if (!(id in statuses)) throw new Error(`"built" names ${id}, which isn't in "milestones"`);
+    if (statuses[id] !== 'in-progress') {
+      throw new Error(`"built" has an entry for ${id}, which is ${statuses[id]}: only an in-progress milestone may have one (remove it)`);
+    }
+    if (!Array.isArray(list) || !list.length) throw new Error(`"built" for ${id} must be a non-empty list of criterion IDs`);
+    for (const c of list) {
+      const m = typeof c === 'string' ? CRITERION.exec(c) : null;
+      if (!m || m[1] !== id.slice(1)) throw new Error(`"built" for ${id} has "${String(c)}", which isn't one of ${id}'s criteria (expected AC-${id}-<number>)`);
+    }
+    out[id] = [...(list as string[])];
+  }
+  return out;
 }
 
 /**

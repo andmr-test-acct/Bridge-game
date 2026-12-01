@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { findFiles } from './lib/files';
-import { builtPattern, classify, exitCode, milestoneDir, parseMilestoneEntries, selectMilestones, type Classification, type Outcome } from './lib/gate';
+import { builtPattern, classify, exitCode, milestoneDir, parseBuilt, parseMilestones, selectMilestones, type Classification, type Outcome } from './lib/gate';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BIN = (name: string) => path.join(REPO, 'node_modules', '.bin', name);
@@ -29,7 +29,9 @@ const { values } = parseArgs({
 });
 
 const runners = new Set(values.runners.split(',').map((r) => r.trim()));
-const entries = parseMilestoneEntries(JSON.parse(fs.readFileSync(values.milestones, 'utf8')));
+const file: unknown = JSON.parse(fs.readFileSync(values.milestones, 'utf8'));
+const statuses = parseMilestones(file);
+const builtLists = parseBuilt(file, statuses);
 
 function run(cmd: string, args: string[]): boolean {
   console.log(`\n$ ${path.basename(cmd)} ${args.join(' ')}`);
@@ -66,10 +68,10 @@ function runMilestone(id: string, built: string[] | undefined): Outcome {
 }
 
 const results: [string, Classification][] = [];
-for (const id of selectMilestones(Object.keys(entries), values.only)) {
-  const { status, built } = entries[id];
+for (const id of selectMilestones(Object.keys(statuses), values.only)) {
+  const status = statuses[id];
   if (status !== 'planned') console.log(`\n=== ${id} (${status}) ===`);
-  results.push([id, classify(status, status === 'planned' ? undefined : runMilestone(id, built))]);
+  results.push([id, classify(status, status === 'planned' ? undefined : runMilestone(id, builtLists[id]))]);
 }
 
 console.log('\nAcceptance summary:');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { builtPattern, classify, exitCode, milestoneDir, parseMilestoneEntries, parseMilestones, selectMilestones, sortMilestoneIds } from '../../../tools/lib/gate';
+import { builtPattern, classify, exitCode, milestoneDir, parseBuilt, parseMilestones, selectMilestones, sortMilestoneIds } from '../../../tools/lib/gate';
 
 describe('parseMilestones', () => {
   it('accepts valid statuses', () => {
@@ -17,32 +17,30 @@ describe('parseMilestones', () => {
   });
 });
 
-describe('parseMilestones: the object form (an in-progress milestone with a built list)', () => {
-  const file = { milestones: { M2: 'done', M13: { status: 'in-progress', built: ['AC-M13-19', 'AC-M13-20'] }, M14: { status: 'in-progress' } } };
-
-  it('reads the status from either form', () => {
-    expect(parseMilestones(file)).toEqual({ M2: 'done', M13: 'in-progress', M14: 'in-progress' });
+describe('parseBuilt', () => {
+  const statuses = { M2: 'done', M13: 'in-progress', M14: 'planned' } as const;
+  it('is empty without a "built" key, and reads the lists of in-progress milestones', () => {
+    expect(parseBuilt({ milestones: statuses }, statuses)).toEqual({});
+    expect(parseBuilt({ milestones: statuses, built: { M13: ['AC-M13-19', 'AC-M13-20'] } }, statuses)).toEqual({ M13: ['AC-M13-19', 'AC-M13-20'] });
   });
-
-  it('gives the built list, if there is one, and none for a string or an object without one', () => {
-    expect(parseMilestoneEntries(file)).toEqual({
-      M2: { status: 'done' },
-      M13: { status: 'in-progress', built: ['AC-M13-19', 'AC-M13-20'] },
-      M14: { status: 'in-progress' },
-    });
+  it('the status parser ignores it', () => {
+    expect(parseMilestones({ milestones: statuses, built: { M13: ['AC-M13-19'] } })).toEqual(statuses);
   });
-
-  it('rejects bad values with a clear message', () => {
-    expect(() => parseMilestones({ milestones: { M13: { status: 'finished' } } })).toThrow(/M13.*finished/);
-    expect(() => parseMilestones({ milestones: { M13: {} } })).toThrow(/M13/);
-    expect(() => parseMilestones({ milestones: { M13: 7 } })).toThrow(/M13/);
-    expect(() => parseMilestones({ milestones: { M13: { status: 'in-progress', built: 'AC-M13-19' } } })).toThrow(/M13.*built/);
-    expect(() => parseMilestones({ milestones: { M13: { status: 'in-progress', built: ['AC-M12-01'] } } })).toThrow(/M13.*AC-M12-01/);
-    expect(() => parseMilestones({ milestones: { M13: { status: 'in-progress', built: ['19'] } } })).toThrow(/M13.*19/);
+  it('an entry for a milestone that is not in progress is an error that says so', () => {
+    expect(() => parseBuilt({ built: { M2: ['AC-M2-01'] } }, statuses)).toThrow(/M2.*done.*in-progress/);
+    expect(() => parseBuilt({ built: { M14: ['AC-M14-01'] } }, statuses)).toThrow(/M14.*planned/);
+    expect(() => parseBuilt({ built: { M99: ['AC-M99-01'] } }, statuses)).toThrow(/M99.*isn't in "milestones"/);
   });
-
-  it('only an in-progress milestone may have a built list', () => {
-    expect(() => parseMilestones({ milestones: { M13: { status: 'done', built: ['AC-M13-19'] } } })).toThrow(/M13.*in-progress/);
+  it('an ID that is not the milestone’s own, or not an ID, is an error naming it', () => {
+    expect(() => parseBuilt({ built: { M13: ['AC-M12-01'] } }, statuses)).toThrow(/M13.*AC-M12-01/);
+    expect(() => parseBuilt({ built: { M13: ['19'] } }, statuses)).toThrow(/M13.*"19"/);
+    expect(() => parseBuilt({ built: { M13: [7] } }, statuses)).toThrow(/M13/);
+  });
+  it('a bad shape is an error', () => {
+    expect(() => parseBuilt({ built: [] }, statuses)).toThrow(/"built" must be an object/);
+    expect(() => parseBuilt({ built: { M13: 'AC-M13-19' } }, statuses)).toThrow(/M13.*list/);
+    expect(() => parseBuilt({ built: { M13: [] } }, statuses)).toThrow(/M13.*non-empty/);
+    expect(() => parseBuilt({ built: { X1: ['AC-X1-1'] } }, statuses)).toThrow(/X1/);
   });
 });
 
