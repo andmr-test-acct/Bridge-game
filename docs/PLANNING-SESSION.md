@@ -97,7 +97,7 @@ Set in each agent's frontmatter (`model:`, `effort:`); override for one run with
 2. **Planning branch to `main`: done.** PR #12 merged on 2026-12-01 (`062400b`) after a full green CI; this branch was fast-forwarded to it. From now on, open a new draft PR from here when there's planning work for `main` (M14a's criteria and tests, for example).
 3. **M13 review: done (2026-12-01).** Probes recorded in `M13-usability.md` (AC-M13-19: Cable stays' anchors are 3 m above the road, so they qualify; Marsh, The canyon and Last crossing qualify too; a sagging deck on Cable stays couldn't be reproduced. AC-M13-20: today's card for the wood-deck fixture is `gap`). The test-writer checked all M13 tests against `main` (`docs/acceptance/M13-test-check.md`): 23 criteria fail for the right reason, AC-M13-23 passes by design, nothing is broken. Optional, for M13d: a fixture with a break in the play-on's last second, so one AC-M13-12 test can fail (needs the user's yes).
 4. **M13 build, in five slices (order agreed 2026-12-01, revised from the first a to d grouping):**
-   - **M13a Cards** (19, 20, 21): the pilot of the per-slice process. Ready; the user starts the build chat with the message in this chat.
+   - **M13a Cards** (19, 20, 21): the pilot of the per-slice process. **Being built and tested (build chat, reported by the user 2026-12-01).** When it's ready or merged, sync its doc changes here (lesson 7) and check its numbers before M13b.
    - **M13b Layout** (01–05): the foundation for d, e and M14e.
    - **M13c Building flow** (06–10, 22): its dialogs and hints sit in panels the layout moves.
    - **M13d Run scene and results** (11–15).
