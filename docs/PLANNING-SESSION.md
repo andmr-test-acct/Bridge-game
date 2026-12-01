@@ -32,6 +32,7 @@ Plan **one milestone ahead** of the build, not two, and split big milestones int
 6. The planning branch reaches `main` through a PR (or the build chat merges it), **after each slice**, so the branches don't drift.
 7. The **build chat** builds the slice, runs the full suite once, and gives the user a single-file build to play.
 8. The user play-tests; feedback becomes dated amendments (criteria and tests here, code there).
+   **Sync the docs after each build (lesson 7):** once a build branch is ready or merged, bring its doc changes here before planning the next slice: for each doc both branches changed, merge it three-way (`git merge-file`), never the code; for the others, take the build branch's copy. Then re-probe any number the build changed (`npm run probe`) and check the next slice's criteria still agree with it.
 9. The user signs off; the build chat marks it done, opens the PR and merges once every check is green.
 
 The **design-reviewer** subagent also builds the game, takes screenshots on a laptop and an iPad in landscape, and writes usability audits, mock-ups and briefs under `docs/design/`.
@@ -73,6 +74,6 @@ Set in each agent's frontmatter (`model:`, `effort:`); override for one run with
 1. **M11:** the user's sign-off, then the PR (after 1 December).
 2. **M13 build:** after M11 merges. The planning branch must reach the build first (merge it, or a PR to `main`). The build swaps in `tests/m13-updates/` as it builds each change.
 3. **M14 criteria:** from the brief, after M13 is under way.
-4. **Apply the rest of `docs/LESSONS.md`** to `.claude/agents/*.md` and `docs/BUILD-SESSION.md`. Lessons 1, 2, 3, 4, 5, 6, 8 and 9 were applied to the agent files on 2026-12-01; lesson 7 (the build chat updates criteria in the same commit; the planning chat syncs docs after each build) is still to do in `docs/BUILD-SESSION.md` and here.
+4. **`docs/LESSONS.md` applied** (2026-12-01). Lessons 1, 2, 3, 4, 5, 6, 8 and 9 were applied to the agent files on 2026-12-01; lesson 7 was applied to `docs/BUILD-SESSION.md` (rule 4) and step 8 above. All nine lessons are now applied.
 6. **M13 slicing:** M13's 24 approved criteria and tests were written before this process; decide whether to build them in slices (M13a, M13b…) and probe their numbers (e.g. the cable fix's anchor height) before the build.
 5. **Ways of working:** changes 1 to 4 applied 2026-12-01 (this file's "How a milestone goes", the agent files, `tools/probe.ts`). CI gating, `CLAUDE.md`, slimmer reading lists and faster test-writer runs (`BRIDGE_FAST_FAIL=1`) applied the same day; session hygiene and screenshots are in `CLAUDE.md`.
