@@ -160,7 +160,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Acceptance tests (gated by tests/milestones.json)
-        run: npm run test:acceptance -- --only M10,M11,M12
+        run: npm run test:acceptance -- --only M10,M11,M12,M13
 
       - name: Upload test reports
         if: failure()

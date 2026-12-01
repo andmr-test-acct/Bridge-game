@@ -44,11 +44,21 @@ export function mountExplainPanel(root: HTMLElement, game: Game): ExplainPanel {
   const what = el('p', { class: 'card-what', 'data-testid': 'card-what' });
   const whyHead = el('h3', {}, 'Why');
   const why = el('p', { class: 'card-why', 'data-testid': 'card-why' });
+  const physicsToggle = button('card-physics-toggle', 'The physics', () => setPhysics(!!physics.hidden), 'physics-toggle');
+  physicsToggle.setAttribute('aria-expanded', 'false');
+  const physics = el('p', { class: 'card-physics', 'data-testid': 'card-physics' });
+  physics.hidden = true;
+  const setPhysics = (open: boolean) => {
+    physics.hidden = !open;
+    physicsToggle.setAttribute('aria-expanded', String(open));
+    physicsToggle.textContent = open ? '▾ The physics' : '▸ The physics';
+  };
+  setPhysics(false);
   const fixHead = el('h3', {}, 'How to think about fixing it');
   const fix = el('ul', { class: 'card-fix', 'data-testid': 'card-fix' });
   const seeIt = button('card-see-it', 'See it', () => game.seeIt(), 'primary');
   seeIt.title = 'Open Force Analysis, or mark the problem on the bridge';
-  panel.append(head, title, whatHead, what, whyHead, why, fixHead, fix, seeIt);
+  panel.append(head, title, whatHead, what, whyHead, why, physicsToggle, physics, fixHead, fix, seeIt);
   root.append(panel);
 
   let shown = '';
@@ -60,6 +70,7 @@ export function mountExplainPanel(root: HTMLElement, game: Game): ExplainPanel {
     root.style.setProperty('--explain-w', `${EXPLAIN_PANEL_WIDTH}px`);
     if (!d || !open) {
       shown = '';
+      setPhysics(false);
       return;
     }
     panel.dataset.rule = d.rule;
@@ -72,6 +83,8 @@ export function mountExplainPanel(root: HTMLElement, game: Game): ExplainPanel {
       title.textContent = d.card.title;
       what.textContent = d.card.what;
       why.textContent = d.card.why;
+      physics.textContent = d.card.physics;
+      setPhysics(false);
       fix.replaceChildren(...d.card.fixes.map((f) => el('li', { 'data-testid': 'card-fix-option' }, f)));
     }
 

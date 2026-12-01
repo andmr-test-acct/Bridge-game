@@ -1,4 +1,5 @@
 // M9 acceptance: the diagnosis rules on their fixtures (AC-M9-01 to 07, AC-M9-18), the generic card's rule (AC-M9-08)
+// Revised 2026-11-30 for AC-M13-20: vehicle-left-road gains the variant 'not-road' (tried before 'gap'), tested in tests/acceptance/m13/cards.test.ts; these fixtures keep their variants.
 // and the priority order (AC-M9-09).
 //
 // Contract (docs/acceptance/M09-explanations.md, Conventions), src/learning/diagnosis/ (DOM-free), index.ts exports:
@@ -9,7 +10,7 @@
 //   RULES: readonly { id: RuleId; matches(ctx); card(ctx); seeIt(ctx) }[], in priority order:
 //     mechanism, vehicle-left-road, anchor-pullout, cable-slack-collapse, buckling, bottom-chord-tension, deck-overload,
 //     vehicle-stalled, generic.
-//   Variants: vehicle-left-road 'gap' | 'road-end' | 'tilt'; vehicle-stalled 'slope' | 'step' | 'stuck'; otherwise null.
+//   Variants: vehicle-left-road 'not-road' (M13) | 'gap' | 'road-end' | 'tilt'; vehicle-stalled 'slope' | 'step' | 'stuck'; otherwise null.
 // Fixtures: tests/fixtures/diagnosis/<name>.json, loaded by tests/support/diagnosis.ts. Each test first checks that its
 // fixture still fails the way the criterion describes (computed here from the simulation and the static solver).
 import { describe, expect, it } from 'vitest';

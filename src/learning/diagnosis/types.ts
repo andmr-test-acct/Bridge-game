@@ -20,7 +20,10 @@ export interface DiagnosisInput {
 export interface Card {
   title: string;
   what: string;
+  /** The plain lead: everyday words, at most 3 short sentences (AC-M13-19). */
   why: string;
+  /** "The physics": the textbook version of the Why, shown collapsed. */
+  physics: string;
   fixes: string[];
 }
 
