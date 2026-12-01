@@ -3,14 +3,14 @@
 The planning chat writes acceptance criteria, failing acceptance tests, design documents and the backlog. The build chat writes the code (`docs/BUILD-SESSION.md`). This file lets a new planning chat pick up where the last one stopped. Updated 2026-12-01, after the ways-of-working chat.
 
 ## Start here (a fresh planning chat)
-The user merges M11 to `main` before starting this chat, so the planning branch can take M11's docs and levels first.
+**M11 merged to `main` on 2026-12-01 (PR #11, `e65d56e`), done for levels 1–8;** levels 9 and 10 are still to be played, and their manual checks stay open in `docs/acceptance/M11-levels.md`. The files the M11 chat copied from here (`CLAUDE.md`, `docs/BUILD-SESSION.md`, `tools/probe.ts`, the CI workflows, `playwright.config.ts`, the two CI tests, `package.json`) were checked identical on both sides, so they won't conflict. The M11 branch also changed `docs/acceptance/M11-levels.md`, `README.md`, `M08-hints-solution.md` and `M10-validation.md`: take `main`'s copy, or merge three-way where this branch changed them too.
 1. **Model:** the user switches this chat to Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
 2. **Branch:** open the chat on `claude/gallant-goldberg-0pilmn` and pull it. If the session was given a different branch, fetch this one, work on it and push to it (the user has agreed to that); the handoff files exist only here.
 3. **Check M11 and bring `main` in.** `git fetch origin main`; check the M11 PR with `gh api "repos/andmr-test-acct/Bridge-game/pulls?state=closed&per_page=5"`.
    - **If M11 has merged:** merge `main` into this branch (step 9 of "How a milestone goes"). Take `main`'s copy of M11's docs and status (`docs/acceptance/M11-levels.md`, its row in `docs/acceptance/README.md`, `tests/milestones.json`, `docs/BUILD-SESSION.md`, `docs/playtest-notes.md`). The files the M11 chat copied from here (`CLAUDE.md`, `tools/probe.ts`, the CI workflows, `playwright.config.ts`, `tests/unit/tools/ci-gating.test.ts`) should match; if any differs, show the user before choosing. Where both sides changed a doc, merge it three-way. Run `npm run lint`, `npm run typecheck` and `npm test`, commit, push, and tell the user what changed. Then update "Where things stand" below.
    - **If M11 hasn't merged:** tell the user, and do only the parts of the next task that don't need M11's levels (see open item 3).
 4. **Read:** this file, then only what the next task needs. `CLAUDE.md` is already loaded; `docs/LESSONS.md` is already built into the agent files, so don't re-read it; don't read `docs/REQUIREMENTS.md` whole.
-5. **Next task: the M13 review** (open item 3). Decide with the user whether to build M13 in slices, and probe its numbers before the build starts, starting with the cable fix's anchor height on Cable stays (AC-M13-19). Then M14's criteria (open item 5).
+5. **Next task: the M13 review** (open item 3). Decide with the user whether to build M13 in slices, and probe its numbers before the build starts, starting with the cable fix's anchor height on Cable stays (AC-M13-19). Then rewrite `docs/BUILD-SESSION.md`'s "Current build" section for M13 (or its first slice); it still describes finishing M11. It reaches `main` with this branch's PR. Then M14's criteria (open item 5).
 
 ## What changed on 2026-12-01 (ways of working)
 To cut token use and Actions minutes, and to stop criteria the physics can't meet:
@@ -93,7 +93,7 @@ Set in each agent's frontmatter (`model:`, `effort:`); override for one run with
 - `tools/probe.ts`: the physics probe.
 
 ## Open items
-1. **M11:** the user's sign-off, then the PR (draft, then ready), merged before the next planning chat starts.
+1. **M11:** merged (PR #11, `e65d56e`). Still open: the user plays levels 9 and 10 and signs off their manual checks; any feedback becomes dated criteria for a small follow-up.
 2. **Merge `main` into this branch, then this branch to `main`:** first `main` into here (Start here, step 3), then a PR from here to `main` (draft, then ready; if `main` moves before it merges, update it from `main` and let the checks run again), so M13's tests and the new ways of working reach every chat. The M13 review can start before that PR merges.
 3. **M13 review (next):** M13's 24 criteria and tests were written before the new process. Decide with the user whether to build them in slices (M13a, M13b…), and probe their numbers first. Known risk: the cable fix's anchor height (AC-M13-19, revised to 2.5 m above the road; probe it on Cable stays). Once `main` (with M11) is merged in, `npm run probe` sees all ten levels. Only if M11 hasn't merged: probe M11's levels (such as Cable stays) in a scratchpad worktree of `claude/bridge-m11-build`, with `node_modules` symlinked and `tools/probe.ts` copied in. Record each result as a "*Probed*" note; any change to an approved criterion needs the user's agreement.
 4. **M13 build:** after items 1 to 3. The build swaps in `tests/m13-updates/` as it builds each change.
