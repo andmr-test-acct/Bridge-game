@@ -3,10 +3,11 @@
 The planning chat writes acceptance criteria, failing acceptance tests, design documents and the backlog. The build chat writes the code (`docs/BUILD-SESSION.md`). This file lets a new planning chat pick up where the last one stopped. Updated 2026-12-01, after the ways-of-working chat.
 
 ## Start here (a fresh planning chat)
-1. **Model:** switch this chat to Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
-2. **Branch:** `claude/gallant-goldberg-0pilmn`. Pull it first.
-3. **Read:** this file, then only what the next task needs. `CLAUDE.md` is already loaded; don't read `docs/REQUIREMENTS.md` whole.
-4. **Next task:** see "Open items". Ask the user which one before starting.
+1. **Model:** the user switches this chat to Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
+2. **Branch:** open the chat on `claude/gallant-goldberg-0pilmn` and pull it. If the session was given a different branch, fetch this one, work on it and push to it (the user has agreed to that); the handoff files exist only here.
+3. **Read:** this file, then only what the next task needs. `CLAUDE.md` is already loaded; `docs/LESSONS.md` is already built into the agent files, so don't re-read it; don't read `docs/REQUIREMENTS.md` whole.
+4. **Next task: the M13 review** (open item 3). Decide with the user whether to build M13 in slices, and probe its numbers before the build starts, starting with the cable fix's anchor height on Cable stays (AC-M13-19). Then M14's criteria (open item 5).
+5. **Meanwhile, M11 is in a separate build chat** (`docs/BUILD-SESSION.md`, "Current build: M11"). That chat copies `CLAUDE.md`, `docs/BUILD-SESSION.md`, `tools/probe.ts`, the CI files and `playwright.config.ts` from this branch unchanged, so those files will match when the branches merge. Don't change them here while M11 is open without telling the user.
 
 ## What changed on 2026-12-01 (ways of working)
 To cut token use and Actions minutes, and to stop criteria the physics can't meet:
@@ -91,7 +92,7 @@ Set in each agent's frontmatter (`model:`, `effort:`); override for one run with
 ## Open items
 1. **M11:** the user's sign-off, then the PR (draft, then ready). Merge it before this branch.
 2. **Merge this branch to `main`** after M11, so M13's tests and the new ways of working reach every chat.
-3. **M13 slicing and probing (decide before the build):** M13's 24 criteria and tests were written before the new process. Decide with the user whether to build them in slices (M13a, M13b…), and probe their numbers first. Known risk: the cable fix's anchor height (AC-M13-19, revised to 2.5 m above the road; probe it on Cable stays).
+3. **M13 review (next):** M13's 24 criteria and tests were written before the new process. Decide with the user whether to build them in slices (M13a, M13b…), and probe their numbers first. Known risk: the cable fix's anchor height (AC-M13-19, revised to 2.5 m above the road; probe it on Cable stays). Note: `npm run probe` sees only the levels on this branch (levels 1 to 3); for M11's levels (such as Cable stays), probe in a scratchpad worktree of `claude/bridge-m11-build` with `node_modules` symlinked and `tools/probe.ts` copied in, until M11 merges. Record each result as a "*Probed*" note; any change to an approved criterion needs the user's agreement.
 4. **M13 build:** after items 1 to 3. The build swaps in `tests/m13-updates/` as it builds each change.
 5. **M14 criteria:** from the brief, after M13 is under way, with the two-pass process.
 6. **First runs of the new process:** watch the first requirements-writer and test-writer runs. If the test-writer's tests on Sonnet are weaker, override it to Opus for that run and note it here.
