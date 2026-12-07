@@ -1,3 +1,4 @@
+// Revised 2026-12-07 (planning chat): the AC-M13-01 band test passes its size to failFixture, so the page isn't reset to 1024 × 700.
 // M13 acceptance: every panel has a fixed place (AC-M13-01), the camera frames the free scene rectangle (AC-M13-02),
 // the toolbar and the HUD don't move (AC-M13-03), and the hint panel fits its rail (AC-M13-05).
 //
@@ -80,7 +81,7 @@ for (const [name, size, dims] of VIEWPORTS) {
     test(`AC-M13-01: ${name}: the right rail (the explanation) is ${dims.right} px wide; the bottom band holds the result panel, the replay bar and the free body diagram, at most ${dims.band} px, between the rails`, async ({ page }) => {
       test.setTimeout(90_000);
       await page.setViewportSize(size);
-      await failFixture(page, build.url(), 'long-wood-strut');
+      await failFixture(page, build.url(), 'long-wood-strut', size);
       let l = await expectLayoutClean(page, 'the result panel');
       const band = region(l, 'bottom-band');
       expect(band.open).toBe(true);

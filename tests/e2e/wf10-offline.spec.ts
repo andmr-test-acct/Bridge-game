@@ -1,3 +1,4 @@
+// Revised 2026-12-07 for AC-M13-04: the status is read from "result-status", inside the result title.
 // WF-10 Offline single file (docs/TESTING.md §5): open bridge-game.html from file:// with the network off,
 // play level 1 to a win, then reload and check that progress was kept.
 import { pathToFileURL } from 'node:url';
@@ -22,7 +23,7 @@ test('WF-10: offline single file', async ({ page, context }) => {
   await clickDesign(page, l1.reference, l1.anchors, initialView(l1.buildArea, VIEWPORT));
   await byTestId(page, 'test-start').click();
   await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
-  await expect(byTestId(page, 'result-title')).toHaveText('Passed!');
+  await expect(byTestId(page, 'result-status')).toHaveText('Passed!');
   await byTestId(page, 'result-levels').click();
   await page.reload();
   await byTestId(page, 'menu-play').click();

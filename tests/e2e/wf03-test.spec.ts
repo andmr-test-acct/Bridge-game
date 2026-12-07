@@ -1,3 +1,4 @@
+// Revised 2026-12-07 for AC-M13-04: the status is read from "result-status", inside the result title.
 // WF-03 Test a bridge (docs/TESTING.md §5): build a bridge through the UI, run the
 // test, use pause and slow motion (buttons and keys), watch the car cross, then
 // reset back to Build mode with the design unchanged.
@@ -73,7 +74,7 @@ test('WF-03: test a bridge', async ({ page }) => {
   // M6: when the run stops, the result panel appears; Back to build returns with the design as it was.
   const beforeTest = await design(page);
   await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 20_000 });
-  await expect(byTestId(page, 'result-title')).toHaveText('Passed!');
+  await expect(byTestId(page, 'result-status')).toHaveText('Passed!');
   await byTestId(page, 'result-back').click();
   await expect(byTestId(page, 'result-panel')).toBeHidden();
   expect(await sim(page)).toBeNull();

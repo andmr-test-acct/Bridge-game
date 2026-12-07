@@ -42,6 +42,9 @@ Run the first pair of substitutions for `acceptance/…` files and the second pa
 | `acceptance/m09/why.spec.ts` | AC-M13-22, 18 | Show guide after Load into editor. Vehicle at position is chosen before looking for the slider. |
 | `acceptance/m12/placing.spec.ts` | AC-M13-07 | Esc ends the chain after a click-click placement, before the tap-tap placement and before AC-M12-05's new placement. |
 | `e2e/wf05-reload.spec.ts` | AC-M13-04 | "Passed!" is read from `result-status`. |
+| `e2e/wf03-test.spec.ts` | AC-M13-04 | "Passed!" is read from `result-status`, not the whole `result-title`. |
+| `e2e/wf06-over-budget.spec.ts` | AC-M13-04 | "Not passed — over budget by $…" is read from `result-status`. |
+| `e2e/wf10-offline.spec.ts` | AC-M13-04 | "Passed!" is read from `result-status`. |
 | `e2e/wf08-getting-help.spec.ts` | AC-M13-10, 22 | Clear everything. After Load into editor the guide is off, and Undo doesn't turn it back on. |
 
 ## Changed in place on this branch (correct before and after M13)
