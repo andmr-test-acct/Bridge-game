@@ -109,6 +109,9 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   let lastFree: ScreenRect | null = null;
   const sceneBounds = () => sceneOfInterest(game.level);
   const freeRect = (): ScreenRect => layoutCtl?.current().freeRect ?? { x: 0, y: 0, width: camera.viewport.width, height: camera.viewport.height };
+  const sameRect = (a: ScreenRect, b: ScreenRect) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+  // The camera and free rectangle from before the free rectangle last changed, and the camera after we adjusted it.
+  let shifted: { free: ScreenRect; before: { x: number; y: number; zoom: number }; after: { x: number; y: number; zoom: number } } | null = null;
   const centreOf = (r: ScreenRect) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
   const frameNow = () => {
     frameScene(camera, sceneBounds(), freeRect());
@@ -136,10 +139,23 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
         frameNow();
         needsFit = false;
       }
-    } else if (lastFree && (lastFree.x !== free.x || lastFree.y !== free.y || lastFree.width !== free.width || lastFree.height !== free.height)) {
-      if (autoFrame) frameNow();
-      else {
-        camera.keepWorldPointAt(camera.screenToWorld(centreOf(lastFree)), centreOf(free));
+    } else if (lastFree && !sameRect(lastFree, free)) {
+      if (autoFrame) {
+        shifted = null;
+        frameNow();
+      } else {
+        // Keep the world point at the old centre. If the free rectangle then returns to the size it had (a panel opened and
+        // closed), put the camera back exactly, so that the round trip doesn't leave rounding error behind.
+        const same = (v: { x: number; y: number; zoom: number }) => camera.center.x === v.x && camera.center.y === v.y && camera.zoom === v.zoom;
+        if (shifted && same(shifted.after) && sameRect(free, shifted.free)) {
+          camera.setView({ center: { x: shifted.before.x, y: shifted.before.y }, zoom: shifted.before.zoom });
+          shifted = null;
+        } else {
+          const before = shifted && same(shifted.after) ? shifted.before : { x: camera.center.x, y: camera.center.y, zoom: camera.zoom };
+          const origin = shifted && same(shifted.after) ? shifted.free : lastFree;
+          camera.keepWorldPointAt(camera.screenToWorld(centreOf(lastFree)), centreOf(free));
+          shifted = { free: origin, before, after: { x: camera.center.x, y: camera.center.y, zoom: camera.zoom } };
+        }
         lastFree = free;
       }
     }
