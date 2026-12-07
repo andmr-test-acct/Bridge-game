@@ -73,6 +73,8 @@ export class Builder {
   material: MaterialId;
   gridSize: number = GRID_SIZES[0];
   placing: { from: Vec2 } | null = null;
+  /** The joint the next member starts from while a click-click chain is going (AC-M13-07); null otherwise. */
+  chain: Vec2 | null = null;
   preview: Preview | null = null;
   selection: Selection | null = null;
   /** Snapped cursor position in the Build tool. */
@@ -97,7 +99,8 @@ export class Builder {
 
   constructor(readonly editor: Editor) {
     const allowed = editor.level.materials;
-    this.material = allowed.includes('wood') ? 'wood' : (allowed[0] ?? 'wood');
+    // Every visit starts on Road, if the level allows it (AC-M13-06).
+    this.material = allowed.includes('road') ? 'road' : (allowed[0] ?? 'road');
     editor.subscribe(() => this.dropStale());
   }
 
@@ -113,6 +116,7 @@ export class Builder {
       mirror: this.editor.mirror,
       gridSize: this.gridSize,
       placing: this.placing ? { from: { ...this.placing.from } } : null,
+      chain: this.chain ? { ...this.chain } : null,
       preview: this.preview ? { ...this.preview, to: { ...this.preview.to } } : null,
       selection: this.selection ? { ...this.selection } : null,
       canUndo: this.editor.canUndo,
@@ -125,8 +129,7 @@ export class Builder {
 
   setTool(tool: Tool): void {
     this.tool = tool;
-    this.placing = null;
-    this.preview = null;
+    this.cancelPlacement();
     this.drag = null;
     this.pressed = null;
     if (tool === 'build') this.selection = null;
@@ -298,12 +301,11 @@ export class Builder {
         this.sellPier(slot);
         return;
       }
+      const attached = this.editor.jointsAtPierTop(slot).length;
       const r = this.editor.buyPier(slot);
       this.report(r);
-      // A joint of the player's already on the pier's top stays separate: say so rather than reconnecting it (AC-M6-23).
-      const top = this.editor.level.pierSlots!.find((q) => q.id === slot)!;
-      const under = this.editor.design.joints.find((j) => Math.abs(j.x - top.x) < 1e-9 && Math.abs(j.y - top.y) < 1e-9);
-      if (r.ok && under) this.flash(`Pier bought. Joint ${under.id} is at the same spot but isn't attached to the pier: rebuild those members onto the pier.`);
+      // Your joints at the pier's top are attached to it when you buy it (AC-M13-08).
+      if (r.ok && attached) this.flash(attached === 1 ? 'Pier bought. Your joint at its top is now attached to it.' : 'Pier bought. Your joints at its top are now attached to it.');
       return;
     }
     if (!this.placing) {
@@ -324,8 +326,13 @@ export class Builder {
       return;
     }
     const r = this.place(p);
-    if (r.ok) this.cancelPlacement();
-    else this.report(r);
+    if (r.ok) {
+      // The next member starts where this one ended (AC-M13-07).
+      this.placing = { from: p.point };
+      this.chain = { ...p.point };
+      this.preview = null;
+      this.fromSplit = undefined;
+    } else this.report(r);
   }
 
   /** The pier slot whose outline (x ± 0.5 m, from its riverbed up to its top) contains p. */
@@ -407,6 +414,7 @@ export class Builder {
 
   private cancelPlacement(): void {
     this.placing = null;
+    this.chain = null;
     this.preview = null;
     this.fromSplit = undefined;
   }

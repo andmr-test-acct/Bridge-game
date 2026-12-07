@@ -53,6 +53,7 @@ export interface TestHook {
     mirror: boolean;
     gridSize: number;
     placing: { from: Vec2 } | null;
+    chain: Vec2 | null;
     preview: { to: Vec2; valid: boolean; reason?: string } | null;
     selection: { kind: 'member' | 'joint' | 'pier'; id: string } | null;
     canUndo: boolean;

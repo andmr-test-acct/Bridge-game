@@ -1,4 +1,6 @@
 // M9 acceptance: "Why this works" in hint 4 (AC-M9-15), the facts marked on the guide (AC-M9-16), and the compare view
+// Revised 2026-11-30 for AC-M13-22: Load into editor turns the full guide off, so Show guide brings it back before the guide is checked.
+// Revised 2026-11-30 for AC-M13-18: the vehicle slider shows only on Vehicle at position, so that load case is chosen before the slider is looked for.
 // (AC-M9-17).
 //
 // Contract (data-testid, docs/acceptance/M09-explanations.md, Conventions): in hint 4's item (M8 "hint-item",
@@ -32,6 +34,10 @@ async function fullGuide(page: Page) {
   await startLevel(page, 1);
   await revealTo(page, 4);
   expect((await hints(page)).guide, 'fixture check: the full guide').toBe('full');
+}
+/** After the guide comes back, the Why section's toggle is there again; open the section later as the test does. */
+async function openWhyIfShut(page: Page) {
+  await expect(byTestId(page, 'why-toggle')).toBeVisible();
 }
 async function openWhy(page: Page) {
   await expect(item4(page).locator('[data-testid="why-toggle"]')).toBeVisible();
@@ -162,6 +168,8 @@ test('AC-M9-16: while Why is open the facts’ members are highlighted with a #f
 test('AC-M9-16: a highlighted member you’ve already built gets its full alpha back while highlighted, stays matched, and fades again when the highlight goes', async ({ page }) => {
   await fullGuide(page);
   await byTestId(page, 'solution-load').click(); // your design is now the reference: every guide member is matched
+  await showGuide(page, 'full'); // AC-M13-22: loading turns the guide off
+  await openWhyIfShut(page);
   await nextFrame(page);
   const loaded = (await overlayM9(page))!;
   expect(loaded.members.every((m) => m.matched && Math.abs(m.alpha - 0.25) < 1e-9), 'fixture check: all matched, faded').toBe(true);
@@ -224,6 +232,7 @@ test('AC-M9-17: Compare opens the split screen: your design on the left, the sol
   expect(mine.members.map((m) => m.id).sort()).toEqual(own.members.map((m) => m.id).sort());
   expect(solution.members.map((m) => m.id).sort()).toEqual(starter(1).reference.members.map((m) => m.id).sort());
   expect((await analysisM5(page)).open, 'Force Analysis opens to drive the split').toBe(true);
+  await page.selectOption('[data-testid="load-case"]', 'vehicle'); // AC-M13-18: the slider is shown on Vehicle at position
   for (const id of ['load-case', 'vehicle-position']) await expect(byTestId(page, id)).toBeVisible();
   await expect(byTestId(page, 'analysis-explainer')).toBeVisible();
   expect(solution.figures.cost).toContain(money(referenceCost(starter(1))));

@@ -27,10 +27,11 @@ export function mountClearDialog(root: HTMLElement, game: Game): ClearDialog {
   const dialog = el('div', { class: 'hint-confirm', 'data-testid': 'clear-confirm', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'clear-confirm-title' });
   const title = el('h2', { id: 'clear-confirm-title' }, CLEAR_TITLE);
   const body = el('p', {}, CLEAR_BODY);
-  const ok = button('clear-confirm-ok', 'Clear', () => game.answerClear(true), 'primary');
+  const structure = button('clear-confirm-structure', 'Clear the structure (keep the road)', () => game.answerClear('structure'), 'primary');
+  const everything = button('clear-confirm-everything', 'Clear everything', () => game.answerClear('everything'));
   const cancel = button('clear-confirm-cancel', 'Cancel', () => game.answerClear(false));
   const actions = el('div', { class: 'hint-confirm-actions' });
-  actions.append(ok, cancel);
+  actions.append(structure, everything, cancel);
   dialog.append(title, body, actions);
   backdrop.append(dialog);
   backdrop.addEventListener('click', (e) => {
@@ -49,7 +50,9 @@ export function mountClearDialog(root: HTMLElement, game: Game): ClearDialog {
 
   const update = () => {
     backdrop.hidden = !game.clearConfirm || game.screen !== 'build' || !!game.test;
-    if (!backdrop.hidden && !dialog.contains(document.activeElement)) cancel.focus({ preventScroll: true });
+    // Keeping the road needs something that isn't road to remove; the default is then the structure, else Cancel.
+    structure.disabled = !game.editor.hasStructure;
+    if (!backdrop.hidden && !dialog.contains(document.activeElement)) (structure.disabled ? cancel : structure).focus({ preventScroll: true });
   };
   update();
   const off = game.subscribe(() => update());
