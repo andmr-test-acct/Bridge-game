@@ -1,6 +1,6 @@
 # M14: Visual Polish, Acceptance Criteria
 
-**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; other slices pass 1. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
+**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: pass 1 draft 2026-12-07 (decisions B1 to B9 open)**; other slices pass 1. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
 
 **M14a decisions (approved 2026-12-01, all as recommended):** (A1) members' touch pick radius stays AC-M12-03's 20 px (no member is drawn wider than 14.5 px from its centre line), replacing the design check's "about 22 px"; (A2) joints capped at 8–12 px radius, anchors at 9–24 px; (A3) the 8 px joint minimum stays, checked on Last crossing on the iPad in play-test; (A4) a broken member is two short outlined, splintered stubs (22% each), not halves; (A5) tested mostly as [Logic] through a DOM-free `drawnStructure(game, camera)`, with three browser tests; (A6) the toolbar's material swatches get a 1 px ink border in M14a.
 
@@ -607,9 +607,93 @@ Pass 2's probes are with the criteria above; these are pass 1's, kept for the re
 
 ---
 
+## M14b: vehicles and effects (pass 1 draft 2026-12-07)
+Draft outline (not approved). Built third, after M14c and after all of M13. Decisions are numbered B1 to B9 (below). This replaces the old M14b outline under "Later slices"; the IDs AC-M14-09 to 16 are kept, but 14 to 16 change topic (the splash and dust are new to M14b since decision C1, so the colour rules join AC-M14-09).
+
+**Scope.** On the canvas only: each vehicle's look (car, truck, heavy truck, the convoy's numbered trucks) in every look (Test mode, the replay and its ghost vehicles, Force Analysis, the compare view); the brief's must-have effects: the member snap, the break (splinters and a puff), a soil anchor's pull-out puff (decision 8), the splash and dust where wreckage crosses M14c's floor line or the frame's bottom edge (decision C1), and the win (the flag waves, confetti within budget). The rules every effect follows: deterministic, never physics, off in Force Analysis and the compare view, gentler with reduced motion.
+
+**Out of M14b:** the brief's nice-to-haves (pier drop, wheel dust, ambient life, camera shake: backlog, decision 15); headlights at dusk (nice-to-have; could join later); the stars popping in on the result panel (M14e); the scenery cache and frame-time tests (M14d); any hold before the result (none, decision C2). Nothing in the physics, the hook's existing reports, the level files or saved progress changes. The brief's "wreckage sinks and fades over 1.5 s" and "comes to rest on the floor" are already covered by M14c's clip at the line (the physics has no floor, so nothing can rest on it).
+
+### Conventions planned (to be fixed in pass 2)
+- **Vehicle looks** (`src/render/vehicle-looks.ts`, DOM-free): `VEHICLE_LOOKS: Record<VehicleId, { body; trim; windows; wheel; hub; lengthM; heightM }>` with the brief's §1.4 and §3.9 values. `drawnVehicles(game, camera): DrawnVehicle[]`, and `drawVehicle` draws from it, as `drawnStructure` works (M14a). `DrawnVehicle = { index; type: VehicleId; number: 1 | 2 | null; look: 'test' | 'replay' | 'ghost' | 'fa' | 'compare'; body; alpha; outline: { colour; width; dash: number[] }; wheels: { at: Vec2; radius: number }[]; tilt: number; box: Vec2[] }`, in CSS px. A combined static vehicle (Force Analysis's `truck-convoy`, four axles) is split back into its two trucks by `choiceVehicles`.
+- **Effects** (`src/render/effects.ts`, DOM-free): `effectsAt(source, frame, opts): Effect[]`, a pure function of the run's or replay's frames up to the frame shown, the crossings (`lineCrossings`, M14c), the scenery's colours and `reducedMotion`. Each effect is seeded from its member, anchor, joint or vehicle ID and its start frame. `Effect = { kind: 'snap' | 'break' | 'anchor-puff' | 'splash' | 'dust' | 'confetti' | 'flag'; source; startFrame: number | null; age: number; at: Vec2; particles: number; colours: string[]; alpha: number }`.
+- **Test hook:** `getDrawnVehicles(): DrawnVehicle[]` and `getEffects(): Effect[]`, both for the last frame drawn on the main canvas. `getDrawOrder()` (AC-M13-11) gains the layer name `effects`, after the joints and anchors and before the guide, labels and arrows.
+
+### Planned criteria (one line each)
+- **AC-M14-09** `[Logic]` Colours: one body colour per vehicle type (rule C4, as decided in B3), and the effect colours (decision B4) checked against the colours on screen when effects play.
+- **AC-M14-10** `[Logic]` + `[Browser]` Each vehicle is drawn as its type at the brief's size; wheels sit exactly where the physics puts them (within 0.5 px), and the body tilts with its front and rear wheels; the convoy's trucks carry roundels 1 (leading) and 2 in the run, the replay and Force Analysis.
+- **AC-M14-11** `[Browser]` The vehicle in every look (Test mode opaque, Force Analysis and the compare view at 40%, ghost vehicles with a dashed ink outline; decision B9), always behind the web members (AC-M13-11's order in every look, the result scene included), and hidden below the floor line with the structure (M14c).
+- **AC-M14-12** `[Logic]` + `[Browser]` The snap when you place a member: it grows from its start joint over 120 ms and its end joint's ring pops; the design changes at once; only on members you place (decision B7). (check in play-test)
+- **AC-M14-13** `[Logic]` + `[Browser]` The break: 6 to 10 splinters in the broken colour and a small puff at the break point, gone within 0.6 s; a soil anchor pulling out gets a puff in its bank's earth colour at the plate; both cope with a break on frame 0 (Last crossing).
+- **AC-M14-14** `[Logic]` + `[Browser]` The splash and the dust from M14c's crossings: 8 to 12 droplets in the foam colour and a ripple at a water line; a puff in the bed colour at a dry floor; a puff rising from the frame's bottom edge when that comes first; crowded crossings merged (decision B5).
+- **AC-M14-15** `[Logic]` + `[Browser]` The win: the flag waves on every win; 40 confetti over 0.8 s from the flag only when the run passes (within budget); no vehicle bounce (decision B2). (check in play-test)
+- **AC-M14-16** `[Logic]` + `[Browser]` Rules for every effect: a pure function of the frame shown (decision B6); never physics (identical `SimResult` and replay frames with reduced motion on and off); off in Force Analysis and the compare view; none in the result scene (AC-M13-13); each under 1 s; reduced motion as decided in B8.
+
+*CI time budget (estimate):* about 3.5 minutes of new tests: seven browser tests at about 20–30 s each, and logic tests of about 20 s (ten wrong attempts and ten references run to the end of their play-on, as in M14c). No acceptance job goes near 20 minutes.
+
+### Probe results (M14b, pass 1, 2026-12-07)
+Numbers marked *provisional* use M13b's framing, from its build branch (`claude/bridge-m13b-build` at `9f868c9`, not merged): *Re-probe once M13b is built*. The others don't depend on M13's layout.
+- *Probed 2026-12-07:* `npm run probe -- heavy-river --wrong heavy-river` → lose (vehicle_fell) at 2.4 s; first failure M18 buckling at t = 2.33 s; broke in order M18, M2, M1, M5 by 2.4 s (as in pass 1 of 2026-12-01).
+- *Probed 2026-12-07:* scratch `m14b/runs.ts` (each level's `--wrong` and reference, with AC-M13-12's play-on: 2 s after a loss, 1 s after a win). **Breaks and pull-outs** (not layout-dependent):
+
+  | Level | Result (s) | Member breaks | First break | Most breaks in any 0.6 s | Anchor pull-outs |
+  |---|---|---|---|---|---|
+  | First crossing | 0.55 | 1 | frame 94 | 1 | – |
+  | Wider gap | 0.70 | 8 | **frame 0** (M21) | 7 (7 in the last 0.6 s of the run) | – |
+  | Stronger stuff | 1.93 | 1 | frame 88 | 1 | – |
+  | Soft ground | 2.00 | 0 | – | – | A1, frame 100 |
+  | River crossing | 2.12 | 7 | frame 102 | 5 | – |
+  | Cable stays | 0.35 | 19 | frame 12 | **14** | – |
+  | Marsh | 0.53 | 0 | – | – | A1 frame 20, A2 frame 21 |
+  | Heavy river | 2.40 | 8 | frame 140 | 4 | – |
+  | The canyon | 0.73 | 4 | frame 43 | 2 | – |
+  | Last crossing | 0.33 | 3 | frame 0 (with A1, A2) | 5 | **A1 and A2, frame 0** |
+
+  So effects must cope with a break or pull-out on frame 0 (Wider gap and Last crossing, not just Last crossing). Breaks within 0.6 s of the run's end are cut short in the run (Wider gap: 7); the replay shows them as far as its last frame.
+- *Probed 2026-12-07:* `m14b/runs.ts`, references → every reference wins with no break. The vehicle drives on at 3 m/s after it finishes. A vehicle finishes when its **rear** wheel passes the flag, so at the win the last vehicle's rear axle is at the flag, and the win's 1 s play-on (AC-M13-12) fits the 0.8 s confetti.
+- *Probed 2026-12-07 (provisional):* scratch `m14b/win-frame.mts` (M13b's `layoutRects`, `sceneOfInterest` and `frameScene`; laptop 1280 × 800 and iPad 1024 × 768, rail open and closed, Test mode) → on 8 of the 10 levels the frame's right edge is **1 m past the flag** (Cable stays and Marsh: 5 m). At the win the rear axle is at the flag, so all of the vehicle but its rear overhang is already out of view; 0.3 s later (the brief's bounce) the rear axle is 0.1 m from the edge. The flag itself is in view. This is why B2 recommends no bounce.
+- *Probed 2026-12-07 (provisional):* scratch `m14b/crossings.mts` (M13b's real framing, the floor lines of M14c's probe) → the first crossing on each wrong attempt is the same as M14c's table (for example The canyon: frame edge at 2.25 / 1.98 s on the laptop with the rail open / closed, 2.48 / 2.15 s on the iPad; the run ends at 2.73 s). So M14c's approximated layout matched M13b as built so far.
+- *Probed 2026-12-07 (provisional):* `m14b/count.mts` → **crossings per wrong attempt** (each joint and vehicle once): 2 (First crossing) to 25 (Last crossing, laptop, rail closed); the most in any 0.6 s: 23 (Last crossing), 18 (The canyon), 13 (River crossing), 12 (Marsh). One splash of 8 to 12 droplets each would be up to about 270 droplets at once (decision B5).
+- *Probed 2026-12-07:* scratch `m14b/palette.mjs` (CIEDE2000, ramps sampled every 5% and every 1%):
+  - **Rule C4 against §1.1's table plus M14a's material fills and the road's guide dash:** car 20.1 (compression ramp), truck 18.5 (tension ramp), heavy truck 22.8 at 1% steps (the brief's 20.3, 18.6, 22.8 at 5%). Between types 25.4, 39.4, 56.6.
+  - **Against the building-feedback colours too:** heavy truck **16.5** from the snap target `#10b981`, truck 18.4 from hover `#3b82f6`. Below 18 (decision B3).
+  - **Confetti** against what's on screen in Test mode and the replay (ok, warn, danger, broken, highlight): lowest 21.6 (cream against highlight). Against all of §1.1, white is 9.9 from cable silver and grape 5.5 from the member arrows, but neither colour is on screen when confetti plays.
+  - **Mood dust and foam** against the Test-mode colours: lowest **6.4** (`river-dusk` earth against broken `#8d6e63`), then 7.8 (its bed), 8.0 (`alpine-afternoon` earth), 9.1 (`river-morning` bed against warn); 12 of the 28 earth, bed and foam colours are under 15. So the brief's "dust in the earth or bed colour" and its §6 item 6 ("no dust within ΔE 15 of a reserved colour") can't both hold (decision B4).
+  - Vehicle trim, windows, hubs and wheels are 5.9–15.8 from reserved colours (hubs 5.9 from cable silver): small details, not checked by the brief (pass 2 keeps it so unless you say otherwise).
+- *Read from the code:* `drawVehicle` (`src/render/design-renderer.ts`) draws one blue `#1e88e5` box at alpha 0.9 in Test mode, 0.55 in Force Analysis and 0.4 with a dashed blue outline for ghosts, with wheels of radius 0.3 m centred 0.3 m above the reported wheel points; the replay's frames carry wheels and state but no vehicle ID (order matches `getSim().vehicles`); Force Analysis's convoy is one combined vehicle with four axles labelled "Truck 1, …" and "Truck 2, …"; slow motion runs at 0.25×; there's no reduced-motion check in `src/` yet (M14c adds it); the result panel already says "Not passed — over budget by $X" on an over-budget win (design check item 4).
+
+### Interactions planned (which wins)
+- **Wheels where the physics puts them** wins over every effect; nothing moves a reported position.
+- **M14c's clip** hides effects below the line, like the structure; splashes are drawn at the line, rising above it.
+- **The result scene** (AC-M13-13) draws no effects, so a frame-0 pull-out on Last crossing can't show behind the panel.
+- **Physics colours win:** effects never cover a member for more than 300 ms in a way that hides its colour (the break puff fades by 0.3 s; check in play-test). Confetti may drift over the bridge for up to 0.8 s, but only after the win, when the colours no longer decide anything.
+- **Touch (M12):** no DOM control changes; the snap plays the same for a touch placement. Portrait on the iPad may need panning but mustn't break.
+- **Older saved data:** nothing saved changes, so older progress and designs load as before.
+
+### Dependencies
+- **M13d (AC-M13-11, `getDrawOrder()`):** the vehicle's draw order and the `effects` layer. Not built yet.
+- **M13b (framing, `getLayout().freeRect`):** the frame's bottom edge for puffs, and whether the winning vehicle is in view. Being built; every number marked provisional above is to be re-probed once it's merged.
+- **M13's play-on (AC-M13-12) and result scene (AC-M13-13):** the effects' timing and the clean result frame.
+- **M14c:** `lineCrossings`, the floor's bed, water and foam colours, each bank's fill, `clipY`, `wash` and `reducedMotion`, and the frozen scenery clock in browser tests (P1).
+- **M14a:** `deltaE2000` and the material fills for rule C4; the broken stubs the splinters come from.
+
+### Decisions for you (pass 1)
+Numbered so you can answer in one message. (play) marks a choice you'll see.
+- **B1. One slice or two?** Recommended: **one slice of 8 criteria (AC-M14-09 to 16)**, since M14b is built after all of M13 and after M14c, so both its dependencies are met. Alternatives: M14b1 vehicles (09 to 11, needs only M13d) and M14b2 effects (12 to 16, needs M14c), each play-tested on its own.
+- **B2. The win when the vehicle has left the frame (play).** At the win the last vehicle is almost out of view (probed above). Recommended: **no vehicle bounce; the flag waves and the confetti bursts from the flag, up and back over the bridge, so it stays in view.** Alternatives: bounce the last vehicle when its front wheels pass the flag (before the win is decided, so a run that then fails would have bounced); keep the brief's bounce at the win (mostly unseen, and the design check wanted it shortened under reduced motion anyway).
+- **B3. Which colours rule C4 keeps vehicles away from.** Recommended: **ΔE2000 ≥ 18 against §1.1's table, M14a's material fills and the road's guide dash (lowest 18.5), and ≥ 15 against the building-feedback colours (lowest 16.5)**, since a vehicle shows in Build only in Force Analysis at 40%. Alternatives: ≥ 18 against everything (the heavy truck's teal changes, for example to a bluer or darker teal, probed in pass 2); §1.1's table only, as the brief wrote it.
+- **B4. Effect colours (play).** Recommended: **effects over the bridge use fixed colours, checked at ΔE2000 ≥ 15 against the colours on screen when effects play (ok, warn, danger, broken, highlight): confetti in pink, violet, teal, grape, cream and white (lowest 21.6), and the break puff in cream `#fff4e0` at 70%, not earth, so it reads differently from the anchor puff (design check item 8); splinters are the broken colour on purpose. Effects of the ground (the anchor puff, floor dust, the splash) take the mood's earth, bed and foam, unchecked, since they happen at the bank or the floor, away from the members.** Alternatives: dust and splash in fixed neutral colours checked like the rest (the dust stops matching the ground); recolour the moods' earths and beds (redoes M14c's approved colours).
+- **B5. Many crossings at once.** Up to 23 crossings in 0.6 s (Last crossing). Recommended: **merge crossings less than 1 m and 0.25 s apart into one splash or puff, and draw at most 12 effects at once (later ones skipped, in a fixed order, so it stays deterministic).** Targets, to be probed once built. Alternatives: no limit (M14d's frame-time test is the guard); one effect per crossing with fewer droplets.
+- **B6. Effects when paused, scrubbed or ended (play).** Recommended: **an effect is worked out from the frame shown (its start frame, seed and age in simulation frames): pausing freezes it, scrubbing the replay shows it as it was at that frame, slow motion slows it, and the scene behind the result panel shows no effects.** Alternative: effects on wall-clock time (they'd finish while paused, and the replay wouldn't match the run).
+- **B7. The snap under test, and which placements snap.** Recommended: **the snap runs on the same clock as clouds and water; while that clock is frozen (every browser test, decision P1) the snap is drawn finished at once, so existing pixel tests aren't affected; the snap test unfreezes it. It plays on members you place (pointer, touch, keyboard, each chained member, both of a mirrored pair), not on undo, redo, loading, clearing or a design set through the test hook.** Alternative: the snap always runs on its own wall clock, and tests that read pixels after a placement wait 150 ms.
+- **B8. Reduced motion (play).** Recommended: **no confetti, the flag still, no snap growth or ring pop; splinters and puffs shown as one still frame that fades over 0.3 s; the splash just the ripple; the floor puff a short fade (C11).** Alternative: the brief's minimum (only confetti off, the splash just its ripple).
+- **B9. The vehicle's opacity (play).** Recommended: **opaque in Test mode and the replay (today 0.9), now that it's drawn behind the web members; 40% in Force Analysis and the compare view; the worst-case and "See it" ghost vehicles at 40% with a dashed ink outline in place of today's dashed blue.** Alternative: keep today's 0.9.
+
+---
+
 ## Later slices (pass 1 outline, not approved)
 
-**M14b: vehicles and effects** (no scenery needed). Built third.
+**M14b: vehicles and effects.** *Superseded 2026-12-07 by "M14b: vehicles and effects (pass 1 draft 2026-12-07)" above; the old outline is kept for the record.*
 - AC-M14-09 `[Logic]` One body colour per vehicle type; rule C4 (≥ ΔE2000 18 from every reserved colour, ramps sampled every 5%; ≥ 20 between types).
 - AC-M14-10 `[Browser]` Each vehicle is drawn as its type; wheels sit where the physics puts them; the convoy's trucks carry roundels 1 (leading) and 2. New hook `getDrawnVehicles()`.
 - AC-M14-11 `[Browser]` In Force Analysis the vehicle is drawn in its own colour at 40% alpha, behind the members; the draw order of AC-M13-11 holds in every look.
@@ -638,6 +722,7 @@ Pass 2's probes are with the criteria above; these are pass 1's, kept for the re
 - *Read from the code:* the grid is drawn over the whole canvas in every mode (`src/render/renderer.ts`); the convoy's trucks are "Truck 1" (leading) and "Truck 2" (`combinedVehicle`).
 
 ## Interactions to settle in the later slices
+*The M14b items below are taken up in M14b's pass 1 (2026-12-07): the frame-0 break in its probe results, the result scene in decision B6.*
 - **Wheels where the physics puts them** wins over every effect, except the win bounce, which moves the whole drawing after the vehicle reaches the flag, never the reported positions (M14b).
 - **The result scene** (AC-M13-13) shows frame b − 1, before the first break, so no break effect shows behind the result panel; the replay shows it (M14b).
 - **Last crossing's wrong attempt** breaks at t = 0 s (self-weight): the effects must cope with a break on frame 0 or 1 (M14b; M14a's look already does, AC-M14-04).
