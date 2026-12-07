@@ -1,6 +1,6 @@
 # M14: Visual Polish, Acceptance Criteria
 
-**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; M14c: pass 1 draft 2026-12-07; other slices pass 1. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
+**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; M14c: pass 1 draft 2026-12-07, decisions answered 2026-12-07 (pass 2 next); other slices pass 1. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
 
 **M14a decisions (approved 2026-12-01, all as recommended):** (A1) members' touch pick radius stays AC-M12-03's 20 px (no member is drawn wider than 14.5 px from its centre line), replacing the design check's "about 22 px"; (A2) joints capped at 8–12 px radius, anchors at 9–24 px; (A3) the 8 px joint minimum stays, checked on Last crossing on the iPad in play-test; (A4) a broken member is two short outlined, splintered stubs (22% each), not halves; (A5) tested mostly as [Logic] through a DOM-free `drawnStructure(game, camera)`, with three browser tests; (A6) the toolbar's material swatches get a 1 px ink border in M14a.
 
@@ -301,6 +301,18 @@ Built second, after M14a. Decisions below are numbered C1 to C10 (to keep them a
 - **Touch (M12):** no DOM control changes; the grid stays visible while you drag, since on an iPad it's the only cue for the snap spacing.
 
 **Questions for you on M14c** (numbered so you can answer in one message; (play) marks a player-facing choice for the design check):
+**M14c decisions answered 2026-12-07** (the user: "yes to all", with C8 revised; design check in `docs/design/m14c-pass1-check.md`):
+- **C1:** M14c hides what goes below the floor line and lists each crossing (`lineCrossings`); M14b draws the splash and dust.
+- **C2 and C10 (decided together):** keep the brief's floor depths. The puff fires when wreckage leaves the bottom of the frame or reaches the floor line, whichever comes first. **No extra hold:** AC-M13-12's 2 s play-on after a loss is unchanged. (On The canyon the floor is 0.9 to 6.3 m below the frame, so a landing is never visible and a hold would show nothing.) Re-check in the iPad play-test.
+- **C3:** the Force Analysis wash at 65% (worst C6 case 3.21:1), never above 70%; play-test that the scenery is still recognisable on the iPad.
+- **C4:** the grid in dark ink, 12% for minor lines and 20% for major, at least 1 device pixel wide on the iPad.
+- **C5:** grid spacing is the snap size (1, 0.5 or 0.25 m), major lines on whole metres, thinned when lines would be closer than 8 px (laptop) or 12 px (iPad); it updates at once when the snap changes.
+- **C6:** keep the brief's colours; green props stand at least **1 m** outside the build area (0.5 m is only 15 to 20 px on the iPad). Play-test a green grass cap beside a green "OK" member, and do a quick colour-blind check of ok green against brown earth.
+- **C7:** descriptive mood names (e.g. `meadow-morning`); default by ground: canyon, soil, pier slot, high rock, else meadow.
+- **C8 (revised):** each bank's ground is worked out by the game when a level loads (high rock if its top is above the road, soil if a soil anchor is on its edge, else rock), so the picture always matches the anchors' physics. No `ground` field. **`npm run validate-levels` prints each bank's ground** (for example "bank 2: soil (anchor A2)"), so the designer sees it.
+- **C9:** no scenery cache in M14c; bring it forward only if the iPad play-test feels slow.
+- **C11 (new, from the design check):** with reduced motion, the floor puff is a short fade, and clouds and water stay still; the longer view after a loss adds no movement.
+
 - **C1. Who draws the splash and the dust?** Recommended: M14c hides what goes below the line and lists each crossing (`lineCrossings`); M14b draws the splash and dust under its effect rules (seeded, simulation time, off in Force Analysis, reduced motion). Alternatives: M14c draws a simple splash and puff now and M14b restyles them (some work done twice); or M14c builds the effect rules early to draw them.
 - **C2. The hold before the result on deep floors (play).** Recommended: on levels whose floor is 10 m or more below the road (The canyon, Last crossing), the play-on after a loss is 3 s instead of 2 s, so the puff (0.6 s, starting 1.84 s after the result on The canyon) shows in the run and the replay. It revises AC-M13-12 there (`frameCount === resultFrame + 181`), and goes in the slice that draws the puff. Alternatives: 2.5 s (only 0.06 s to spare on The canyon's wrong attempt); the result panel waits 0.5 s of wall-clock while only the puff finishes (the replay unchanged, so its puff is cut off); no hold.
 - **C3. How strong is Force Analysis's wash? (play)** Recommended: 65% towards white (rule C6's worst case 3.21:1 at 1% steps). Alternatives: the brief's 55% (fails, 2.96:1); 60% (3.08, little room for a new mood); 55% with rule C6's threshold lowered to 2.9.
