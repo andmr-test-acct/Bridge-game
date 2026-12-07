@@ -67,3 +67,6 @@ The project runs in two kinds of Claude Code session.
 6. Update this section and list every doc you changed in your last message, so the planning chat can sync them (lesson 7).
 
 **Manual checks still owed:** levels 9 and 10 of M11 (the user plays them later), and the iPad checks for M6, M7, M8, M9 and M12 (when the user has a tablet).
+
+## Test-speed work (branch `claude/test-speed`, in progress 2026-12-07)
+Measurements and ten decisions for the user are in `docs/test-speed-measurements.md`. Nothing is decided yet, so build chats keep the current rules. Found on `main`: AC-M13-21 is flaky (4 of 20 runs fail with 1 worker, 15 of 20 with 3), and AC-M7-14 sits on its 0.5 s limit. Next: the user decides; the test-speed chat makes the changes and opens a draft PR.
