@@ -1,4 +1,5 @@
 // M9 acceptance: See it (AC-M9-14).
+// Revised 2026-11-30 for AC-M13-17 and AC-M13-02: See it centres its target in the free scene rectangle (between the rails), not the canvas, so "centred" is checked there.
 //
 // Contract (docs/acceptance/M09-explanations.md, Conventions): "card-see-it" leaves the result panel or the replay as
 // Back to build does, then sets up the target; the side panel stays open. SeeItTarget is
@@ -10,6 +11,7 @@
 // Hook: getExplanation(), getFocus(), getAnalysis() with positionText (M5), getEditor(), getCamera(), getHints() (M8).
 import { expect, test, type Page } from '@playwright/test';
 import { analysisM5, explanation, focus, resultM9 } from '../../support/hook-m09';
+import { layout } from '../../support/hook-m13';
 import { byTestId, clickAt, drawnArrows, editor, loadFixture, useTestBuild } from '../../support/game';
 import { diagnosisFixture, failureS, freeJoints, heavierEnd, playOut, type FixtureName } from '../../support/diagnosis';
 import { failFixture, openExplain, openFixture, panel } from '../../support/explain';
@@ -20,7 +22,11 @@ import { startLevelById } from '../../support/level-by-id';
 import { SOFT_GROUND } from '../../support/level-ids';
 
 const build = useTestBuild();
-const camera = (page: Page) => page.evaluate(() => window.__bridgeTest!.getCamera());
+/** The world x at the free scene rectangle's centre (AC-M13-02): where See it centres its target. */
+const freeCentreX = async (page: Page) => {
+  const l = await layout(page);
+  return (await page.evaluate((p) => window.__bridgeTest!.screenToWorld(p), { x: l.freeRect.x + l.freeRect.width / 2, y: l.freeRect.y + l.freeRect.height / 2 })).x;
+};
 const pctIn = (text: string, re: RegExp) => Number(re.exec(text)?.[1] ?? NaN);
 
 /** Fail a fixture, open the panel, press See it; return what's needed to check the target. */
@@ -123,7 +129,7 @@ for (const [name, from, to] of [
     const xs = [f.from!.x, f.to!.x].sort((p, q) => p - q);
     expect(xs[0]).toBeCloseTo(from, 6);
     expect(xs[1]).toBeCloseTo(to, 6);
-    expect(Math.abs((await camera(page)).center.x - (from + to) / 2), 'centred on it').toBeLessThanOrEqual(0.5);
+    expect(Math.abs((await freeCentreX(page)) - (from + to) / 2), 'centred on it, in the free scene rectangle').toBeLessThanOrEqual(0.5);
     expect((await explanation(page))!.seeIt.kind).toBe('build');
   });
 }
@@ -138,7 +144,7 @@ test('AC-M9-14: vehicle-left-road (tilt): Build, the tilted road members in focu
   expect([...f.ids].sort()).toEqual([...live.leftRoad!.members].sort());
   const pos = new Map([...fx.level.anchors, ...fx.design.joints].map((p) => [p.id, p.x]));
   const xs = fx.design.members.filter((m) => f.ids.includes(m.id)).flatMap((m) => [pos.get(m.a)!, pos.get(m.b)!]);
-  const c = (await camera(page)).center.x;
+  const c = await freeCentreX(page);
   expect(c).toBeGreaterThanOrEqual(Math.min(...xs) - 0.5);
   expect(c).toBeLessThanOrEqual(Math.max(...xs) + 0.5);
 });

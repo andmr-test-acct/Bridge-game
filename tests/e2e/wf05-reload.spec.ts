@@ -1,4 +1,5 @@
 // WF-05 Progress survives a reload (docs/TESTING.md §5), on the hosted (test) build and on the production
+// Revised 2026-11-30 for AC-M13-04: the status is "result-status" inside the result title.
 // single file opened from disk (which has no test hook, so it is checked through the UI alone).
 import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
@@ -31,12 +32,12 @@ test('WF-05: progress survives a reload (single file from disk)', async ({ page 
   await byTestId(page, 'menu-play').click();
   await byTestId(page, 'level-tile').first().click();
   const l1 = starterLevel(1) as unknown as { buildArea: { minX: number; minY: number; maxX: number; maxY: number }; anchors: { id: string; x: number; y: number }[]; reference: { joints: { id: string; x: number; y: number }[]; members: { a: string; b: string; material: string }[] } };
-  await clickDesign(page, l1.reference, l1.anchors, initialView(l1.buildArea, VIEWPORT));
+  await clickDesign(page, l1.reference, l1.anchors, await initialView(page, l1));
   await expect(byTestId(page, 'hud-members')).toHaveText(String(l1.reference.members.length));
   const cost = await byTestId(page, 'hud-cost').textContent();
   await byTestId(page, 'test-start').click();
   await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
-  await expect(byTestId(page, 'result-title')).toHaveText('Passed!');
+  await expect(byTestId(page, 'result-status')).toHaveText('Passed!');
   const stars = await byTestId(page, 'result-stars').getAttribute('data-stars');
   await byTestId(page, 'result-levels').click();
 

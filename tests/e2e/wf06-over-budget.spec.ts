@@ -1,3 +1,4 @@
+// Revised 2026-12-07 for AC-M13-04: the status is read from "result-status", inside the result title.
 // WF-06 Over budget (docs/TESTING.md §5): build a bridge that's too expensive and test it; the level fails with
 // an over-budget reason; reduce the cost, test again and pass.
 import { expect, test } from '@playwright/test';
@@ -23,7 +24,7 @@ test('WF-06: over budget, then reduce the cost and pass', async ({ page }) => {
   const over = await runTest(page);
   expect(over).toMatchObject({ outcome: 'win', passed: false, stars: 0 });
   expect(over.overBudgetBy).toBeGreaterThan(0);
-  await expect(byTestId(page, 'result-title')).toHaveText(/^Not passed — over budget by \$/);
+  await expect(byTestId(page, 'result-status')).toHaveText(/^Not passed — over budget by \$/);
 
   await byTestId(page, 'result-back').click();
   await byTestId(page, 'undo').click(); // back to the reference design

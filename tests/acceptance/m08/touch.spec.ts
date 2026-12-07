@@ -1,4 +1,5 @@
 // M8 acceptance: hints work by touch (AC-M8-20), in iPad emulation (touch, DPR 2) in both orientations.
+// Revised 2026-11-30 for AC-M13-01: "half the canvas in portrait" is dropped (portrait isn't a target since M9 decision 10); in landscape the hint panel lives in the left rail and the free scene rectangle keeps its minimum size.
 //
 // Contract: see hints.spec.ts, confirm.spec.ts, load.spec.ts and assisted.spec.ts. Every M8 control ("hint-button",
 // "hint-toggle", "hint-guide-partial", "hint-guide-full", "solution-load", "hint-confirm-ok", "hint-confirm-cancel")
@@ -14,6 +15,7 @@ import type { Vec2 } from '../../support/hook';
 import { drawnOverlay, hints } from '../../support/hook-m08';
 import { nextFrame, referencePositions, revealTo, showGuide, starter, toScreenAll } from '../../support/help';
 import { useDesign } from '../../support/loop';
+import { contains, layout } from '../../support/hook-m13';
 import { expectTouchable, Fingers, IPAD, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
 
 const build = useTestBuild();
@@ -168,17 +170,27 @@ test('AC-M8-20: tapping outside the confirmation cancels it', async ({ page }) =
   expect(await design(page), 'the tap edited nothing').toEqual(before);
 });
 
-test('AC-M8-20: iPad portrait: with all four hints showing, the toolbar, level note and hint panel leave at least half the canvas clear', async ({ page }) => {
+test('AC-M8-20: iPad landscape: with all four hints showing, the hint panel stays in the left rail and leaves the free scene rectangle at least 560 × 480 px (AC-M13-01, 02)', async ({ page }) => {
+  await openLevel1(page, IPAD_LANDSCAPE);
+  await revealTo(page, 4, 'tap');
+  await expect(byTestId(page, 'hint-panel').locator('[data-testid="hint-item"]')).toHaveCount(4);
+  const l = await layout(page);
+  const rail = l.regions.find((r) => r.id === 'left-rail')!;
+  expect(rail.open).toBe(true);
+  const panel = (await byTestId(page, 'hint-panel').boundingBox())!;
+  expect(contains(rail.rect, panel, 1), 'the hint panel is inside the left rail').toBe(true);
+  expect(l.freeRect.width).toBeGreaterThanOrEqual(560);
+  expect(l.freeRect.height).toBeGreaterThanOrEqual(480);
+});
+
+test('AC-M8-20: iPad portrait isn’t a target (M9 decision 10): with all four hints showing, nothing crashes and every hint can be reached', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
   await openLevel1(page, IPAD_PORTRAIT);
   await revealTo(page, 4, 'tap');
   await expect(byTestId(page, 'hint-panel').locator('[data-testid="hint-item"]')).toHaveCount(4);
-  await expect(byTestId(page, 'hint-toggle')).toHaveText('Hide hints');
-  const canvas = (await byTestId(page, 'scene-canvas').boundingBox())!;
-  let bottom = canvas.y;
-  for (const el of [page.locator('.toolbar'), byTestId(page, 'level-note'), byTestId(page, 'hint-panel')]) {
-    if (!(await el.isVisible())) continue;
-    const b = (await el.boundingBox())!;
-    bottom = Math.max(bottom, b.y + b.height);
-  }
-  expect(canvas.y + canvas.height - bottom, `clear below them, of ${canvas.height} px`).toBeGreaterThanOrEqual(canvas.height / 2);
+  const item4 = byTestId(page, 'hint-panel').locator('[data-testid="hint-item"][data-index="4"]');
+  await item4.scrollIntoViewIfNeeded();
+  await expect(item4).toBeVisible();
+  expect(errors).toEqual([]);
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Camera } from '../../../src/render/camera';
+import { Camera, frameScene, sceneScreenBox } from '../../../src/render/camera';
 
 const VIEW = { width: 800, height: 600 };
 
@@ -106,5 +106,32 @@ describe('Camera fitting and bounds', () => {
     snap.center.x = 99;
     expect(c.center.x).toBe(0);
     expect(snap).toMatchObject({ zoom: 50, minZoom: 5, maxZoom: 400 });
+  });
+});
+
+describe('frameScene (AC-M13-02)', () => {
+  const scene = { minX: 0, minY: 0, maxX: 10, maxY: 4 };
+  it('frames the scene in the free rectangle, centred on its tighter axis, at the largest zoom that fits', () => {
+    const cam = new Camera({ viewport: { width: 1000, height: 800 } });
+    const free = { x: 300, y: 100, width: 600, height: 500 };
+    const box = frameScene(cam, scene, free);
+    expect(cam.zoom).toBeCloseTo(60, 6); // 600 / 10: the width is the tighter axis
+    expect(box.width).toBeCloseTo(600, 6);
+    expect(box.x).toBeCloseTo(300, 6);
+    expect(box.y + box.height / 2).toBeCloseTo(100 + 250, 6);
+  });
+  it('uses the height when it is the tighter axis, and respects the zoom limits', () => {
+    const cam = new Camera({ viewport: { width: 1000, height: 800 }, maxZoom: 40 });
+    frameScene(cam, { minX: 0, minY: 0, maxX: 2, maxY: 20 }, { x: 0, y: 0, width: 1000, height: 400 });
+    expect(cam.zoom).toBe(20);
+    frameScene(cam, scene, { x: 0, y: 0, width: 1000, height: 800 });
+    expect(cam.zoom).toBe(40);
+  });
+  it('sceneScreenBox gives the same box after panning', () => {
+    const cam = new Camera({ viewport: { width: 800, height: 600 } });
+    frameScene(cam, scene, { x: 0, y: 0, width: 800, height: 600 });
+    const before = sceneScreenBox(cam, scene);
+    cam.keepWorldPointAt({ x: 5, y: 2 }, { x: 100, y: 100 });
+    expect(sceneScreenBox(cam, scene).x).not.toBeCloseTo(before.x, 1);
   });
 });

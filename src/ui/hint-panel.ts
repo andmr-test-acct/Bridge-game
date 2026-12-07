@@ -4,7 +4,7 @@ import { pierCost } from '../core/level';
 import type { Game } from '../game';
 import { HINT_TITLES, assistNote, confirmBody, confirmTitle, partialLine } from '../learning/hints';
 import { guideParts, referenceOf, solutionCost } from '../learning/solution';
-import { topLeftColumn } from './layout';
+import { leftRail } from './layout-dom';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -32,8 +32,33 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
   const toggle = button('hint-toggle', 'Hide hints', () => game.toggleHints());
   const note = el('div', { class: 'assist-note', 'data-testid': 'assist-note' });
   const list = el('div', { class: 'hint-list' });
-  panel.append(toggle, note, list);
-  topLeftColumn(root).append(panel);
+  // "More below ▾" sits at the panel's bottom edge while more of it is out of view (AC-M13-05).
+  const more = button('hint-more', 'More below ▾', () => scrollOneHint(), 'hint-more');
+  more.hidden = true;
+  panel.append(toggle, note, list, more);
+  leftRail(root).append(panel);
+
+  const hintItems = () => [...panel.querySelectorAll<HTMLElement>('[data-testid="hint-item"]')];
+  /** Scroll so `target` is fully in view above the "More below" button, if it isn't. */
+  const reveal = (target: HTMLElement) => {
+    const room = panel.clientHeight - (more.hidden ? 0 : more.offsetHeight) - 4;
+    const top = target.offsetTop;
+    const bottom = top + target.offsetHeight;
+    if (top < panel.scrollTop) panel.scrollTop = top;
+    else if (bottom > panel.scrollTop + room) panel.scrollTop = Math.min(top, bottom - room);
+  };
+  const scrollOneHint = () => {
+    const edge = panel.scrollTop + panel.clientHeight;
+    const next = hintItems().find((it) => it.offsetTop + it.offsetHeight > edge + 1);
+    if (next) panel.scrollTo({ top: Math.max(panel.scrollTop + 1, next.offsetTop - panel.offsetTop - 4) });
+    else panel.scrollTo({ top: panel.scrollHeight });
+  };
+  const syncMore = () => {
+    more.hidden = !(panel.scrollHeight > panel.clientHeight + panel.scrollTop + 1);
+  };
+  panel.addEventListener('scroll', syncMore);
+  let seenRevealed = 0;
+  let whySeen = false;
 
   // The confirmation: a modal dialog over a backdrop; a tap outside it, or Esc, cancels.
   const backdrop = el('div', { class: 'hint-backdrop', 'data-testid': 'hint-confirm-backdrop' });
@@ -114,7 +139,10 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
     list.hidden = collapsed;
 
     const key = JSON.stringify([game.level.id, revealed, game.guide, game.expanded, game.whyOpen, game.whyAvailable]);
-    if (key === renderedKey) return;
+    if (key === renderedKey) {
+      syncMore();
+      return;
+    }
     renderedKey = key;
     const hints = game.level.hints!;
     const items: HTMLElement[] = [];
@@ -150,6 +178,15 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
       }
     }
     list.replaceChildren(...items);
+    syncMore();
+    const items2 = hintItems();
+    if (revealed > seenRevealed && items2.length) reveal(items2[items2.length - 1]);
+    seenRevealed = revealed;
+    const whyNow = game.guide === 'full' && game.whyAvailable && game.whyOpen;
+    const section = panel.querySelector<HTMLElement>('[data-testid="why-section"]');
+    if (whyNow && !whySeen && section) reveal(section);
+    whySeen = whyNow;
+    syncMore();
   };
   update();
   const off = game.subscribe(() => update());
