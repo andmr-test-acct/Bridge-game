@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { builtPattern, classify, exitCode, milestoneDir, parseBuilt, parseMilestones, selectMilestones, sortMilestoneIds } from '../../../tools/lib/gate';
+import { builtPattern, classify, exitCode, milestoneDir, parseBuilt, parseMilestones, selectIds, selectMilestones, sortMilestoneIds } from '../../../tools/lib/gate';
 
 describe('parseMilestones', () => {
   it('accepts valid statuses', () => {
@@ -111,5 +111,35 @@ describe('selectMilestones (--only)', () => {
     expect(() => selectMilestones(all, '')).toThrow('--only needs milestone IDs');
     expect(() => selectMilestones(all, 'two')).toThrow('Invalid milestone ID');
     expect(() => selectMilestones(all, 'M7')).toThrow("isn't in the milestones file");
+  });
+});
+
+describe('selectIds (--ids)', () => {
+  const statuses = { M7: 'done', M9: 'done', M13: 'in-progress', M14: 'planned' } as const;
+  const built = { M13: ['AC-M13-01', 'AC-M13-19'] };
+
+  it('groups the IDs by milestone, in milestone order, once each', () => {
+    expect(selectIds('AC-M13-01, AC-M9-13,AC-M7-07,AC-M9-13', statuses, built)).toEqual({
+      byMilestone: { M7: ['AC-M7-07'], M9: ['AC-M9-13'], M13: ['AC-M13-01'] },
+      skipped: [],
+    });
+  });
+
+  it('is still gated: a planned milestone’s IDs and an unbuilt ID of an in-progress milestone are skipped, with the reason', () => {
+    const s = selectIds('AC-M13-03,AC-M14-01,AC-M13-19', statuses, built);
+    expect(s.byMilestone).toEqual({ M13: ['AC-M13-19'] });
+    expect(s.skipped.map((x) => x.id)).toEqual(['AC-M13-03', 'AC-M14-01']);
+    expect(s.skipped[0].reason).toMatch(/built list/);
+    expect(s.skipped[1].reason).toMatch(/planned/);
+  });
+
+  it('an in-progress milestone with no built list runs any of its IDs', () => {
+    expect(selectIds('AC-M13-03', statuses, {}).byMilestone).toEqual({ M13: ['AC-M13-03'] });
+  });
+
+  it('rejects an empty list, a malformed ID and a milestone that isn’t in the file', () => {
+    expect(() => selectIds(' , ', statuses, built)).toThrow(/needs criterion IDs/);
+    expect(() => selectIds('M13-01', statuses, built)).toThrow(/Invalid criterion ID/);
+    expect(() => selectIds('AC-M3-01', statuses, built)).toThrow(/M3 isn't in the milestones file/);
   });
 });
