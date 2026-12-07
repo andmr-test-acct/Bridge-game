@@ -21,8 +21,19 @@
 | C. Level moods (on B) | [c-level-moods.html](c-level-moods.html) | ![C laptop](c-level-moods-laptop.png) | ![C iPad](c-level-moods-ipad.png) |
 | D. Elements sheet for the brief (added 2026-11-30) | [d-elements.html](d-elements.html) | ![D laptop](d-elements-laptop.png) | ![D iPad](d-elements-ipad.png) |
 | E. Ten moods for the brief (added 2026-11-30) | [e-ten-moods.html](e-ten-moods.html) | ![E laptop](e-ten-moods-laptop.png) | ![E iPad](e-ten-moods-ipad.png) |
+| F. Vehicle looks, M14b decision B3 (added 2026-12-07) | [f-vehicle-looks.html](f-vehicle-looks.html) | ![F laptop](f-vehicle-looks-laptop.png) | ![F iPad](f-vehicle-looks-ipad.png) |
+| G. Vehicle visibility in a truss, M14b (added 2026-12-07) | [g-vehicle-visibility.html](g-vehicle-visibility.html) | ![G laptop](g-vehicle-visibility-laptop.png) | ![G iPad](g-vehicle-visibility-ipad.png) |
 
 **D and E** follow the decisions of 2026-11-30 and the [design brief](../brief.md). They use the brief's material colours (silver cable), vehicle colours (pink car, violet truck, teal heavy truck, numbered convoy), rock and soil anchors, the pier's three states, and the ten level moods. Where they differ from A to C, the brief wins.
+
+**F (vehicle looks):** three rows, A two-tone faces (brief), B soft gradient (body shade +12% at the top to -12% at the bottom), C flat colour with a low-contrast pattern per type (car dots, truck cream stripes, heavy truck diagonal hatching). Vehicles sit behind a Warren truss web. The bottom strip shows each option at 40% in Force Analysis.
+- **Delta-E 2000 against brief 1.1 (rule C4, at least 18)** (brief's own base values: car 20.3, truck 18.6, heavy 22.9): B car 20.7 and 19.4, pass. **B truck: lightest `#9970f7` is 17.0 (tension 45%), below 18; darkest `#7a51d8` is 17.9 (tension 80%), just below.** B heavy 22.0 and 23.4, pass. C patterns: car dots `#f27fb8` 20.9, pass; **truck stripe `#cbb0ea` 16.8 (tension 10%), below 18**; heavy hatch `#0b827e` 23.4, pass. A's own facets are the same as B's ends (truck lightest 17.0 too). Against the building-feedback colours too, the truck's darkest is 15.0 (member arrows `#6a1b9a`) and the heavy truck's lightest is 15.5 (snap `#10b981`).
+- **Colour-blind (Machado, full deuteranopia or protanopia):** car and heavy truck are the weak pair, in all three options (deuteranopia 8, protanopia 18 for car vs heavy; both go grey). Gradients in B change nothing; C's patterns and the differing silhouettes keep them apart. Truck stays distinct (blue) in all.
+- The screenshots are reduced to 256 colours.
+
+**G (vehicle visibility):** four looks (rows) on a dense Warren through truss with verticals (1.5 m panels), 1.5 m deep (left) and 3 m deep (right), in Test mode, with the chosen vehicle patterns (car dots, heavy truck crate hatching, truck two-tone faces). 1 today; 2 car about 2.0 m tall (van shape); 3 cream `#fff4e0` halo, 2 px outside the ink; 4 diagonals and verticals at 45% where they cross a vehicle's box (chords and deck stay opaque). Bottom strip: 3 and 4 with one diagonal snapped (`#8d6e63`) over the car.
+- **Delta-E 2000 against brief 1.1 (at least 18, ramps every 5%):** truck base `#8b5cf6` 18.7; **+8% (`#9469f7`) is 17.6, below 18**; -8% (`#8055e2`) 18.3, pass. So the truck uses base as its lit face and -8% as its shaded face. +5% would pass (18.1). Car dots `#f27fb8` 20.7 and heavy hatch `#0b827e` 24.1 pass. Halo cream is the trim colour, not reserved. The screenshots are reduced to 256 colours.
+- **Build cost:** the halo is one extra stroke pass per vehicle part (cheap). See-through needs the web drawn to a layer and composited twice, or per-member clipping; measure on an iPad.
 
 ---
 

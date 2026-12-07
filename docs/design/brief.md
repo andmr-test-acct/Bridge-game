@@ -315,6 +315,8 @@ Every member is drawn in three steps:
 
 ### 3.9 Vehicles
 
+*Revised 2026-12-07 (M14b, AC-M14-09 and 10, the user's decisions after mock-ups F and G):* the car is about 2.0 m tall (a small van shape, still 3.65 m long); the truck and heavy truck are both 2.6 m tall (the heavy truck's crate about 2.4 m, its exhaust up to 2.6 m). The car has dots and the heavy truck's crate diagonal hatching; the truck has two-tone faces (base `#8b5cf6` lit, `#8055e2` shaded) and no pattern. No halo, no see-through web. Where this section differs, AC-M14-09 to 11 win.
+
 All vehicles are low-poly, outlined, two-tone (facets 12% lighter or darker), with 8-facet wheels and pale hubs.
 - **Wheels sit exactly where the physics puts them.** The body is decoration around them and tilts with them. Body sizes and wheel positions:
 
