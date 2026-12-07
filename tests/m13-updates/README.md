@@ -52,6 +52,7 @@ Run the first pair of substitutions for `acceptance/…` files and the second pa
 ## Changed in place on this branch (correct before and after M13)
 
 - `tests/support/game.ts`: `placeMember` presses Esc after its second click only when a member was placed and a placement is still going. Before M13 nothing is pressed; from M13 that ends the chain. On the M11 build, the tests that use it (`m03/*`, `m08/guide.spec.ts`, `wf01`, `wf02`, `wf03`, `wf08`) pass: 40 of 40.
+- `tests/support/ui-only.ts`: `clickDesign` presses Escape after each member's second click, always (the single-file build has no hook to check `placing`). Before M13 the Escape does nothing here; from M13 it ends the chain. WF-04, 05, 08 and 10 use it. Agreed with the user 2026-12-07.
 
 ## Checked; no change needed
 
