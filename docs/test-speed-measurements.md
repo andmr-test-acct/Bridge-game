@@ -58,3 +58,12 @@ A heartbeat (no tracked task) wrote the time and uptime every 30 s from 12:06:21
 8. **CI.** **Recommended:** after decision 1, re-split the acceptance jobs from this PR's own CI timings (perhaps two jobs instead of three, saving about 78 s of minutes each); print every failing test ID in the job summary; cache the Playwright browser. Alternatives: only the summary; leave CI as it is.
 9. **Keep improving.** **Recommended:** the run log from decision 5 doubles as timing data; `docs/BUILD-SESSION.md` gets a five-line "test cost" note at each hand-over (local minutes, minutes lost by cause, CI wall time, slowest new tests, one lesson); rules for new tests go in `docs/TESTING.md` and `.claude/agents/test-writer.md` (fake clock unless the criterion is about timing; tolerances for geometry; no copies of app logic in support code without a guard test; a pre-slice grep for affected IDs and selectors); a review like this one every three milestones. Alternatives: only the hand-over note; nothing now.
 10. **AC-M2-10 re-running the unit tests, lint and types inside acceptance** (about 30 s). **Recommended:** leave it; small. Alternative: skip it when `test:all` has just run them (changes an approved test).
+
+## 6. After the changes (same machine, 2026-12-07)
+
+| Run | Before | After |
+|---|---|---|
+| Full acceptance, 1 worker (CI's setting), frozen run | about 31 min | **14 min 47 s**, every milestone passed |
+| Per milestone (1 worker) | M7 363 s, M8 339 s, M9 390 s | M2 52 s, M3 9, M4 9, M5 52, M6 56, M7 172, M8 166, M9 178, M10 51, M11 71, M12 17, M13 54 |
+| CI acceptance jobs (projected from the above plus 78 s setup) | 12.5, 13.9, 8.1 min | about 7.2, 7.0, 4.5 min; the three-job split is kept (two jobs would save about 1.3 job-minutes but take about 10 minutes) |
+| `--ids AC-M6-13,AC-M9-13` (15 tests) | not possible | 1 min 23 s |
