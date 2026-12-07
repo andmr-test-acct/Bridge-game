@@ -34,7 +34,7 @@ Recorded by the build chat while building M13b (Layout, AC-M13-01 to 05). Nothin
 
 The "final full run" in section 3 is `all3.log` (lint to M7) joined with `rest.log` and `e2e.log` (M8 to the end). That is the same commit, `694d37c`, but it is two runs, because the full run died.
 
-Build-chat time over the 4 hours: about 90 minutes of that was waiting on test runs that were then discarded or lost.
+Of the roughly 4 hours, about 100 minutes were dead time after two runs died, and about 50 more were spent on runs that went stale and were discarded.
 
 ## 3. The final full run
 
@@ -186,7 +186,7 @@ No PR for M13b exists yet, so there are no CI timings. I'll add them when you as
 
 ## 9. My view
 
-- **Lost time came from runs that died or went stale, not from test speed.** About 100 minutes went to runs I had to throw away, and an hour of that was me not checking whether the process was alive. A run should write its own start time, end time and exit code to its log, and I should check the process before reporting.
+- **Lost time came from runs that died or went stale, not from test speed.** About 100 minutes were dead time after two runs died, and most of that was me not checking whether the process was alive. A run should write its own start time, end time and exit code to its log, and I should check the process before reporting.
 - **A full run is about 37 minutes, and I ran it four times.** Per-slice runs by criterion ID (`--grep`) and per-milestone `--only` would have caught the portrait and e2e failures sooner. The runner gives no way to stop at the first failing stage.
 - **Worker count is 1 on a 4-CPU machine.** Most browser tests do not share state, so two or three workers could cut the 17 minutes of browser time a lot. I haven't tried it, and the "every way back to Build" tests may depend on timing.
 - **Repeated work:** Playwright rebuilds all three outputs on every invocation, AC-M2-10 reruns lint, typecheck and the whole unit suite inside acceptance, and a few tests (AC-M11-10 at 114 s, AC-M7-07, AC-M8-22) take a large share of the browser time.
