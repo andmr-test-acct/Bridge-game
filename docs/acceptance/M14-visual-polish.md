@@ -681,6 +681,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   ```
 - **Effects** (`src/render/effects.ts`, new, DOM-free):
   - `effectsAt(run, frame, view): Effect[]`, a pure function. `run` holds the run's or the replay's frames up to `frame` (`ReplayFrame`, M7), its member, node and support IDs, the crossings (`lineCrossings`, M14c), the win (frame and `passed`) and the goal flag's place, and the mood's colours (foam, bed, each bank's fill). `view` holds the camera, the free scene rectangle (`getLayout().freeRect`), `clipY` and `reducedMotion`.
+  - **The exact shapes** of `EffectRun`, `EffectView`, `Effect`, `SnapPlacement` and `DrawnVehicle`, and the meanings the criteria leave open (an effect is alive while its age is under its duration; angles are screen `atan2` from the rear wheel to the front; `Effect.at` in metres and `box` in CSS px; `merged` may or may not repeat `source`), are those in the header of `tests/support/hook-m14b.ts`. That header is the contract. *Revised 2026-12-07 (the test-writer fixed the shapes; the user agreed).*
   - `snapEffects(placements, clock, view): Effect[]` for the ring pop in Build, on the scenery clock (M14c's `motionClock`).
   - Each effect is seeded from its source ID and its start frame (a small seeded generator in `effects.ts`; `Math.random` is never used).
   ```
@@ -746,7 +747,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
 
     - The wheel radii and overhangs are mock-up G's; the heavy truck's crate and exhaust are lowered to fit 2.6 m.
     - *Read from the code:* `VEHICLES` (`src/core/vehicles.ts`) puts the axles at 0 and 2.5 m (car), 0 and 4 m (truck), 0, 4 and 5.5 m (heavy truck), so the rear overhangs are 0.45, 1.0 and 1.0 m.
-  - **Wheels where the physics puts them:** for each wheel k, `contact` is `camera.worldToScreen` of the reported wheel point (`getSim().vehicles[i].wheels[k]`, or the replay's on that frame, or `getAnalysis().vehicle.wheels`) within 0.5 px. `centre` is `wheelRadiusM × zoom` from `contact`, square to the line from the rear wheel to the front wheel, on the body's side.
+  - **Wheels where the physics puts them:** for each wheel k, `contact` is `camera.worldToScreen` of the reported wheel point (the replay's wheel points on that frame, which a paused Test-mode frame shares, or `getAnalysis().vehicle.wheels` in Force Analysis) within 0.5 px. *Revised 2026-12-07 (`getSim().vehicles` holds only names, so the tests read the replay's wheels; the user agreed): was "`getSim().vehicles[i].wheels[k]`, or the replay's on that frame, or `getAnalysis().vehicle.wheels`".* `centre` is `wheelRadiusM × zoom` from `contact`, square to the line from the rear wheel to the front wheel, on the body's side.
   - **The body tilts with the wheels:** `tilt` is the screen angle from the rear wheel's contact to the front wheel's; the box's bottom edge runs along it (within 0.01 rad) through the contacts. The box is `lengthM × zoom` long and `heightM × zoom` tall (each within 1 px), starting `frontOverhangM` ahead of the front wheel. Everything the vehicle draws (body, cab, crate, exhaust, wheels, roundel) lies inside the box plus 2 px.
     - *Probed 2026-12-07:* scratch `m14b/tilt.ts` → Soft ground's wrong attempt: the truck is falling from frame 120, tilted 17° nose up, its lowest wheel 2.96 m below the road at frame 144 (the line is 5.7 m down). The canyon's: the heavy truck hangs at −4° from frame 48.
   - **The convoy** (two trucks): `number` is 1 on the leading truck (`index` 0) and 2 on the other, in Test mode, the replay, the result scene and Force Analysis. The roundel is cream with an ink numeral, on the trailer, at least 7 px in radius (check in play-test). In Force Analysis the four-axle static load is drawn as two trucks.
@@ -872,7 +873,7 @@ Use the laptop and then the iPad (landscape), and look out for the following.
 - [ ] With iPadOS's Reduce Motion on: no confetti, no ring pop, still puffs that fade; the result panel still makes the win clear.
 - [ ] Nothing feels slow on the iPad during a big collapse (Cable stays, Last crossing).
 
-*CI time budget:* about 3.5 minutes of new tests: seven browser tests (AC-M14-10 to 16) at about 20–30 s each, and logic tests of about 20 s (the colour checks are instant; ten wrong attempts and ten references run to the end of their play-on for the effects, as in M14c). No acceptance job goes near 20 minutes.
+*CI time budget:* about 1.2 minutes of new tests: eleven browser tests (AC-M14-10 to 16), about 56 s in all, and logic tests of about 17 s (the colour checks are instant; ten wrong attempts and ten references run to the end of their play-on for the effects, as in M14c). No acceptance job goes near 20 minutes. *Revised 2026-12-07 (measured when the tests were written; the user agreed): was about 3.5 minutes, seven browser tests at 20–30 s each and logic tests of about 20 s.*
 
 ### Questions for you on M14b (pass 2)
 Numbered so you can answer in one message. (play) marks a choice you'll see.
