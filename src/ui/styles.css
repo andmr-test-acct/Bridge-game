@@ -1240,3 +1240,20 @@
   flex-wrap: wrap;
   gap: 0 8px;
 }
+
+/* Narrow screens (portrait, not a target): the cost display floats at the right end of the first row and the buttons flow round it,
+   so the top bar stays within its height. */
+@media (max-width: 900px) {
+  #ui .top-main {
+    display: block;
+  }
+
+  #ui .top-main > .hud {
+    float: right;
+    margin: 0 0 4px 10px;
+  }
+
+  #ui .top-main > .toolbar {
+    flex: none;
+  }
+}
