@@ -1,15 +1,15 @@
 // Helpers for M14b's logic tests: play a design out and assemble the `EffectRun` and `EffectView` that effectsAt works from
 // (shapes in tests/support/hook-m14b.ts), and build made-up runs for the rules a bundled level doesn't reach. Node only.
 // It only gathers what the sim, M14c's sceneryOf / floorOf / lineCrossings and the level already say; it holds no effect rule.
-import { Game } from '../../src/game';
-import type { LevelSpec } from '../../src/core/level';
-import { Camera } from '../../src/render/camera';
-import { MOODS, moodOf } from '../../src/render/moods';
-import { floorOf, lineCrossings, sceneryOf } from '../../src/render/scenery';
-import type { ReplayFrame } from '../../src/replay/frame';
-import type { Vec2 } from './hook';
-import type { EffectRun, EffectView } from './hook-m14b';
-import type { Crossing } from './hook-m14c';
+import { Game } from '../../../../src/game';
+import type { LevelSpec } from '../../../../src/core/level';
+import { Camera } from '../../../../src/render/camera';
+import { MOODS, moodOf } from '../../../../src/render/moods';
+import { floorOf, lineCrossings, sceneryOf } from '../../../../src/render/scenery';
+import type { ReplayFrame } from '../../../../src/replay/frame';
+import type { Vec2 } from '../../../support/hook';
+import type { EffectRun, EffectView } from '../../../support/hook-m14b';
+import type { Crossing } from '../../../support/hook-m14c';
 
 export interface Played {
   level: LevelSpec;

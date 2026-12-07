@@ -11,7 +11,7 @@
 //
 // Meanings the tests fix (the criteria leave them open; they are listed in the test-writing report):
 //   - `EffectRun` and `EffectView` are the shapes below. The criteria say only what `run` and `view` "hold"; tests build them with
-//     tests/support/effects-run.ts from the real sim, `sceneryOf`, `floorOf` and `lineCrossings` (M14c). `frames` may run past `frame`;
+//     tests/acceptance/m14/support/effects-run.ts from the real sim, `sceneryOf`, `floorOf` and `lineCrossings` (M14c). `frames` may run past `frame`;
 //     effectsAt reads frames[0..frame] only. `frame` 0 is "before the first step": nothing has happened yet.
 //   - An effect is alive while age < duration (so a 0.6 s effect that starts on frame f is gone on frame f + 36). `age` is
 //     (frame - startFrame) / 60 s; the snap's is on the clock.

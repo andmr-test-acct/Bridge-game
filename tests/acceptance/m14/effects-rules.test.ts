@@ -2,7 +2,7 @@
 // gentle over a member, in priority order, and gentler still with reduced motion. effectsAt on Heavy river's and other wrong attempts
 // and on made-up runs. Logic only; docs/acceptance/M14-visual-polish.md, "M14b: vehicles and effects".
 //
-// Contract (tests/support/hook-m14b.ts has the full list; tests/support/effects-run.ts assembles the `run` and `view`):
+// Contract (tests/support/hook-m14b.ts has the full list; tests/acceptance/m14/support/effects-run.ts assembles the `run` and `view`):
 //   src/render/effects.ts  effectsAt(run, frame, view): Effect[] in the order break, anchor-puff, splash, dust, flag, confetti, snap, then
 //                          by start frame; age = (frame - startFrame) / 60.
 // Meanings the tests fix: "over a member" is the effect's `box` on its start frame touching an unbroken member's segment widened by its
@@ -13,7 +13,7 @@ import { LEVELS } from '../../../src/levels';
 import { effectsAt } from '../../../src/render/effects';
 import { Game } from '../../../src/game';
 import { KIND_ORDER, type Effect } from '../../support/hook-m14b';
-import { effectRunOf, playOut, splashAt, synthRun, viewFor, type Played } from '../../support/effects-run';
+import { effectRunOf, playOut, splashAt, synthRun, viewFor, type Played } from './support/effects-run';
 import { byId } from '../../support/level-ids';
 import { wrongAttempt, wrongDesign } from '../../support/wrong-attempts';
 

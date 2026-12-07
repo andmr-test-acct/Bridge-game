@@ -2,7 +2,7 @@
 // reference (a pass), on its over-budget copy (a win that is not a pass) and on made-up views. Logic only;
 // docs/acceptance/M14-visual-polish.md, "M14b: vehicles and effects".
 //
-// Contract (tests/support/hook-m14b.ts has the full list; tests/support/effects-run.ts assembles the `run` and `view`):
+// Contract (tests/support/hook-m14b.ts has the full list; tests/acceptance/m14/support/effects-run.ts assembles the `run` and `view`):
 //   src/render/effects.ts  effectsAt(run, frame, view). run.win = { frame, passed } (the replay's result frame, passed = within budget).
 //   Fixture tests/fixtures/levels/m14b-over-budget.json: First crossing with a budget of $1,500 (stars $1,200 and $900).
 // Meanings the tests fix: `flag` effect: at = the pole's top (metres), from the win frame for 0.8 s; `confetti`: 40 pieces at the start,
@@ -15,7 +15,7 @@ import { loadLevel } from '../../../src/core/level-schema';
 import { LEVELS } from '../../../src/levels';
 import { effectsAt } from '../../../src/render/effects';
 import { CONFETTI_COLOURS } from '../../support/hook-m14b';
-import { effectRunOf, playOut, viewFor } from '../../support/effects-run';
+import { effectRunOf, playOut, viewFor } from './support/effects-run';
 import { byId } from '../../support/level-ids';
 import { REPO_ROOT } from '../../support/repo';
 

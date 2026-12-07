@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../../../src/levels';
 import { snapEffects } from '../../../src/render/effects';
 import { jointRadiusPx } from '../../../src/render/looks';
-import { viewFor } from '../../support/effects-run';
+import { viewFor } from './support/effects-run';
 import { byId } from '../../support/level-ids';
 
 const level = byId(LEVELS, 'first-crossing');

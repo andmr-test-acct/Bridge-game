@@ -15,7 +15,7 @@ import { LEVELS } from '../../../src/levels';
 import { Camera } from '../../../src/render/camera';
 import { drawnVehicles, VEHICLE_LOOKS } from '../../../src/render/vehicle-looks';
 import type { DrawnVehicle } from '../../support/hook-m14b';
-import { playOut } from '../../support/effects-run';
+import { playOut } from './support/effects-run';
 import { byId } from '../../support/level-ids';
 import { wrongAttempt, wrongDesign } from '../../support/wrong-attempts';
 

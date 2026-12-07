@@ -1,7 +1,7 @@
 // M14b acceptance, breaks and soil-anchor pull-outs (AC-M14-13): effectsAt on every level's wrong attempt (played out, with its
 // play-on) and on made-up runs. Logic only; docs/acceptance/M14-visual-polish.md, "M14b: vehicles and effects".
 //
-// Contract (tests/support/hook-m14b.ts has the full list; tests/support/effects-run.ts assembles the `run` and `view`):
+// Contract (tests/support/hook-m14b.ts has the full list; tests/acceptance/m14/support/effects-run.ts assembles the `run` and `view`):
 //   src/render/effects.ts  effectsAt(run, frame, view): Effect[]  (pure; an effect is alive while age < duration).
 // Meanings the tests fix: the first frame a member is `broken` (a soil anchor `released`) in the frames is the effect's startFrame;
 // `source` is the member or anchor ID; a break's `at` is the member's midpoint on that frame; the anchor puff's colours include its bank's
@@ -13,7 +13,7 @@ import { effectsAt } from '../../../src/render/effects';
 import { sceneryOf } from '../../../src/render/scenery';
 import type { Effect } from '../../support/hook-m14b';
 import { PUFF_COLOUR, SPLINTER_COLOUR } from '../../support/hook-m14b';
-import { effectRunOf, playOut, synthRun, viewFor, type Played } from '../../support/effects-run';
+import { effectRunOf, playOut, synthRun, viewFor, type Played } from './support/effects-run';
 import { byId } from '../../support/level-ids';
 import { wrongAttempt, wrongDesign } from '../../support/wrong-attempts';
 

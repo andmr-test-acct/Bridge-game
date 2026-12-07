@@ -2,7 +2,7 @@
 // effectsAt on made-up crossings (so each rule is exercised on its own) and on every wrong attempt. Logic only;
 // docs/acceptance/M14-visual-polish.md, "M14b: vehicles and effects".
 //
-// Contract (tests/support/hook-m14b.ts has the full list; tests/support/effects-run.ts assembles the `run` and `view`):
+// Contract (tests/support/hook-m14b.ts has the full list; tests/acceptance/m14/support/effects-run.ts assembles the `run` and `view`):
 //   src/render/effects.ts  effectsAt(run, frame, view). `run.crossings` are M14c's (frame, what, at, edge, kind) in M14c's order.
 // Meanings the tests fix: a splash or dust's `source` is the first crossing's joint ('J1') or vehicle ('vehicle 0'); `merged` holds the
 // joints or vehicles merged into it (the tests accept it with or without the source repeated); its `startFrame` is the crossing's frame;
@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../../../src/levels';
 import { effectsAt } from '../../../src/render/effects';
 import type { Effect } from '../../support/hook-m14b';
-import { effectRunOf, playOut, splashAt, synthRun, viewFor } from '../../support/effects-run';
+import { effectRunOf, playOut, splashAt, synthRun, viewFor } from './support/effects-run';
 import { byId } from '../../support/level-ids';
 import { wrongAttempt, wrongDesign } from '../../support/wrong-attempts';
 
