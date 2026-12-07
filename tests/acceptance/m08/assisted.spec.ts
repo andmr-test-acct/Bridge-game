@@ -20,11 +20,11 @@
 //   until it has no members left.", the first that applies; hidden when neither does.
 // Hook: getResult().assisted / .hintsUsed / .starStates, getProgress()[i].ownStars / .assistedStars / .hintsUsed.
 import { expect, test, type Page } from '@playwright/test';
-import { byTestId, loadFixture, useTestBuild } from '../support/game';
-import { designM8, hints, progressM8, resultM8 } from '../support/hook-m08';
-import { ASSIST_NOTE_ORIGIN, ASSIST_NOTE_VISIT, assistedLine, expectedStars, loadSolution, revealTo, starter, starsLabel, type DesignJson } from '../support/help';
-import { openApp, passWithReference, runTest, startLevel, useDesign } from '../support/loop';
-import { openReplay } from '../support/replay';
+import { byTestId, loadFixture, useTestBuild } from '../../support/game';
+import { designM8, hints, progressM8, resultM8 } from '../../support/hook-m08';
+import { ASSIST_NOTE_ORIGIN, ASSIST_NOTE_VISIT, assistedLine, expectedStars, loadSolution, revealTo, starter, starsLabel, type DesignJson } from '../../support/help';
+import { openApp, passWithReference, runTest, startLevel, useDesign } from '../../support/loop';
+import { openReplay } from '../../support/replay';
 
 const build = useTestBuild();
 const tile = (page: Page, i: number) => byTestId(page, 'level-tile').nth(i);

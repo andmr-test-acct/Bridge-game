@@ -5,9 +5,9 @@
 // (getSim().ended), nothing moves and only Reset works. A toggle button data-testid="test-speed" next to Test
 // switches the starting speed between Normal and Slow-mo ¼× (aria-pressed="true" when slow).
 import { expect, test, type Page } from '@playwright/test';
-import { byTestId, loadFixture, openLevel, useTestBuild } from '../support/game';
-import type { SimInfo } from '../support/hook';
-import { simM7 } from '../support/hook-m07';
+import { byTestId, loadFixture, openLevel, useTestBuild } from '../../support/game';
+import type { SimInfo } from '../../support/hook';
+import { simM7 } from '../../support/hook-m07';
 
 const build = useTestBuild();
 const sim = (page: Page): Promise<SimInfo | null> => page.evaluate(() => window.__bridgeTest!.getSim());

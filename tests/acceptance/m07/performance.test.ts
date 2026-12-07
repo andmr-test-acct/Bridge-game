@@ -16,14 +16,14 @@
 // The worst case is standingWarren(): 101 joints and 199 members on a support every fifth deck joint, so it stands
 // under its own weight and the car for the whole run. (warren(50) alone collapses at the start.)
 import { describe, expect, it } from 'vitest';
-import { parseDesign } from '../../src/core/design';
-import { anchorsWithPiers } from '../../src/core/level';
-import { VEHICLES } from '../../src/core/vehicles';
-import { LEVELS } from '../../src/levels';
-import { createSimulation, Simulation } from '../../src/physics/dynamic/simulation';
-import { ReplayPlayer, type ReplaySource } from '../../src/replay/player';
-import { RunLog } from '../../src/replay/run-log';
-import { median, standingWarren } from '../support/trusses';
+import { parseDesign } from '../../../src/core/design';
+import { anchorsWithPiers } from '../../../src/core/level';
+import { VEHICLES } from '../../../src/core/vehicles';
+import { LEVELS } from '../../../src/levels';
+import { createSimulation, Simulation } from '../../../src/physics/dynamic/simulation';
+import { ReplayPlayer, type ReplaySource } from '../../../src/replay/player';
+import { RunLog } from '../../../src/replay/run-log';
+import { median, standingWarren } from '../../support/trusses';
 
 /** The longest run with the default 60 s time limit, plus the 2 s play-on after a loss: frames 0 to 3,720. */
 const LONGEST = 62 * 60 + 1;

@@ -11,13 +11,13 @@
 // Hook: getReplay() (null unless the replay is open) and getSim().frame / .joints: see tests/support/hook-m07.ts.
 // The replay is dropped whenever you return to Build, by any route, and whenever another level is loaded.
 import { expect, test, type Page } from '@playwright/test';
-import { trackProblems, expectNoProblems } from '../support/browser';
-import { analysis, byTestId, design, editor, loadFixture, useTestBuild } from '../support/game';
-import { replay, simM7 } from '../support/hook-m07';
-import { resultScene } from '../support/hook-m13';
-import { openApp, passWithReference, result, runTest, screen, startLevel, starterLevel, useDesign } from '../support/loop';
-import { clickAndRead, failureMarkFrame, openReplay, openWarren, seek, warrenDesign } from '../support/replay';
-import { passCurrentLevel } from '../support/level-by-id';
+import { trackProblems, expectNoProblems } from '../../support/browser';
+import { analysis, byTestId, design, editor, loadFixture, useTestBuild } from '../../support/game';
+import { replay, simM7 } from '../../support/hook-m07';
+import { resultScene } from '../../support/hook-m13';
+import { openApp, passWithReference, result, runTest, screen, startLevel, starterLevel, useDesign } from '../../support/loop';
+import { clickAndRead, failureMarkFrame, openReplay, openWarren, seek, warrenDesign } from '../../support/replay';
+import { passCurrentLevel } from '../../support/level-by-id';
 
 const build = useTestBuild();
 const camera = (page: Page) => page.evaluate(() => window.__bridgeTest!.getCamera());

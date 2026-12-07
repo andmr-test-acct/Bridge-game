@@ -35,18 +35,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseDesign, serializeDesign, type Design } from '../../src/core/design';
-import { parseLevelSpec } from '../../src/core/level';
-import { MATERIALS } from '../../src/core/materials';
-import { VEHICLES, type VehicleId } from '../../src/core/vehicles';
-import { Game } from '../../src/game';
-import { createSimulation, Simulation, type SimModel } from '../../src/physics/dynamic/simulation';
-import { frameOf, type ReplayFrame } from '../../src/replay/frame';
-import { ReplayPlayer, type ReplaySource } from '../../src/replay/player';
-import { RunLog, type ReplayMark } from '../../src/replay/run-log';
-import { TestSession } from '../../src/ui/test-session';
-import { REPO_ROOT } from '../support/repo';
-import { loadTruss } from '../support/trusses';
+import { parseDesign, serializeDesign, type Design } from '../../../src/core/design';
+import { parseLevelSpec } from '../../../src/core/level';
+import { MATERIALS } from '../../../src/core/materials';
+import { VEHICLES, type VehicleId } from '../../../src/core/vehicles';
+import { Game } from '../../../src/game';
+import { createSimulation, Simulation, type SimModel } from '../../../src/physics/dynamic/simulation';
+import { frameOf, type ReplayFrame } from '../../../src/replay/frame';
+import { ReplayPlayer, type ReplaySource } from '../../../src/replay/player';
+import { RunLog, type ReplayMark } from '../../../src/replay/run-log';
+import { TestSession } from '../../../src/ui/test-session';
+import { REPO_ROOT } from '../../support/repo';
+import { loadTruss } from '../../support/trusses';
 
 const read = (rel: string) => fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures', rel), 'utf8');
 /** The play-on after the result (AC-M13-12): 60 frames after a win, 120 after a loss. */

@@ -16,12 +16,12 @@
 // more breaks in the play-on, several in one frame); steel under the car wins after about 5.5 s, so its replay is
 // over 8 s long.
 import { expect, test, type Page } from '@playwright/test';
-import { STRESS_COLOURS } from '../../src/render/stress-colours';
-import { byTestId, useTestBuild } from '../support/game';
-import { replay } from '../support/hook-m07';
-import type { ReplayInfo } from '../support/hook-m07';
-import { runTest } from '../support/loop';
-import { clickAndRead, failureMarkFrame, openReplay, openWarren, pauseReplay, replaySecondsOver, scrubber, seek, shown } from '../support/replay';
+import { STRESS_COLOURS } from '../../../src/render/stress-colours';
+import { byTestId, useTestBuild } from '../../support/game';
+import { replay } from '../../support/hook-m07';
+import type { ReplayInfo } from '../../support/hook-m07';
+import { runTest } from '../../support/loop';
+import { clickAndRead, failureMarkFrame, openReplay, openWarren, pauseReplay, replaySecondsOver, scrubber, seek, shown } from '../../support/replay';
 
 const build = useTestBuild();
 const camera = (page: Page) => page.evaluate(() => window.__bridgeTest!.getCamera());

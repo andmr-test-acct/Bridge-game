@@ -259,8 +259,9 @@ const HALO_PX = 8;
  */
 function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Game): void {
   const replay = game.replay;
-  const sim = replay?.player.sim ?? game.test!.sim;
-  const highlight = replay?.highlight ?? null;
+  const scene = game.resultScene?.player ? game.resultScene : null;
+  const sim = replay?.player.sim ?? scene?.player?.sim ?? game.test!.sim;
+  const highlight = replay ? replay.highlight : (scene?.highlight ?? null);
   const design = game.editor.design;
   const s = (p: Vec2) => camera.worldToScreen(p);
   ctx.save();
