@@ -176,6 +176,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - `--rock-anchors` turns every soil anchor into a rock anchor.
   - A restricted run never `--write`s. It reports its best cost, or "no checked design found within the budget" with exit code 3.
   - Checked on a fixture: with `--pier without`, River crossing's result buys no pier.
+  - *Revised 2026-12-01 (user's agreement):* the River crossing check never tested the pier: probed 2026-12-01, `optimiseLevel` on River crossing with `pier: 'without'` takes 20 s at 0 steps and 55 s at 30, and finds no checked design, so the pier assertion was skipped. It's now checked on the `fx-easy` fixture with one pier slot added (P1 at x = 4): with `--pier without` (5 steps) a checked design is found and buys no pier; with `--pier with` (5 steps, the reference buying P1) the design buys P1. The test takes about 2 s.
 
 ## The tool, its report and CI (step 4)
 - **AC-M10-13** `[Logic]` (§12). *Revised 2026-11-25 (exact output; the hint lines were revised on 2026-11-22).* **`validate-levels`.**

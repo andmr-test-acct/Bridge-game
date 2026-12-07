@@ -22,11 +22,9 @@ import type { Design } from '../../../src/core/design';
 import type { LevelSpec } from '../../../src/core/level';
 import { validateLevel } from '../../../src/core/level-schema';
 import { analyseDesign } from '../../../src/physics/static/analyse';
-import { LEVELS } from '../../../src/levels';
 import { optimiseLevel } from '../../../src/validation/optimiser';
 import { REPO_ROOT } from '../../support/repo';
 import { costOf, failingTrials, fixturePath, heavier, loaded, npmScript, rawFixture, runDesign, survives, tempDir, type Raw, type ValidationFixture } from '../../support/validation';
-import { byId } from '../../support/level-ids';
 
 interface OptimiserResult {
   best: { design: Design; cost: number } | null;
@@ -155,11 +153,26 @@ describe('AC-M10-16: restricted runs', () => {
     expectChecked(raw, level, r.best!);
   }, 60_000);
 
-  it('AC-M10-16: with --pier without, River crossing’s result buys no pier', () => {
-    const r = optimise(byId(LEVELS, 'river-crossing'), { seed: 1, steps: 30, pier: 'without' });
-    expect([r.stepsRun, r.stoppedByTimeLimit], 'the run happened').toEqual([30, false]);
-    if (r.best) expect(r.best.design.piers ?? []).toEqual([]);
-  }, 60_000);
+  // Revised 2026-12-01 (user's agreement): this used River crossing, where --pier without took 20 to 55 s and
+  // found no checked design, so the pier check never ran. It now uses fx-easy plus one mid-span pier slot.
+  it('AC-M10-16: with --pier without, the result buys no pier (and with --pier with, it does)', () => {
+    const raw = rawFixture('fx-easy');
+    raw.pierSlots = [{ id: 'P1', x: 4, y: -2, bottomY: -6, cost: 300 }];
+    expect(validateLevel(raw), 'fixture check: the level is valid').toEqual([]);
+    const { level } = loaded(raw);
+    const without = optimise(level, { seed: 1, steps: 5, pier: 'without' });
+    expect(without.stepsRun, 'the run happened').toBeGreaterThan(0);
+    expect(without.best, 'fixture check: a checked design exists without the pier').not.toBeNull();
+    expect(without.best!.design.piers ?? []).toEqual([]);
+    expectChecked(raw, level, without.best!);
+    // For "with", the reference must buy the pier too (the optimiser starts from a reference that fits the option).
+    const ref = raw.reference as Design;
+    const rawWith: Raw = { ...raw, reference: { ...ref, piers: ['P1'], members: [...ref.members, { id: 'M18', a: 'P1', b: 'J2', material: 'steel' }] } };
+    expect(validateLevel(rawWith), 'fixture check: the level with a pier in its reference is valid').toEqual([]);
+    const withPier = optimise(loaded(rawWith).level, { seed: 1, steps: 5, pier: 'with' });
+    expect(withPier.best, 'fixture check: a checked design exists with the pier').not.toBeNull();
+    expect(withPier.best!.design.piers, 'the option bites: with buys the pier').toEqual(['P1']);
+  }, 30_000);
 
   it('AC-M10-16: --rock-anchors turns every soil anchor into a rock anchor', () => {
     const raw = rawFixture('fragile');

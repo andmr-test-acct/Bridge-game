@@ -17,6 +17,9 @@ sed -e "s#'\.\./\.\./\.\./\.\./src/#'../../../src/#g" -e "s#'\.\./\.\./\.\./supp
 
 Run the first pair of substitutions for `acceptance/…` files and the second pair for `e2e/…` files; mixing them would rewrite paths twice. Some copies import `tests/support/hook-m13.ts`, which the build merges into the hook as usual.
 
+## Swapped in so far
+- **M13a (merged 2026-12-07, PR #13):** `acceptance/m09/cards.test.ts` and `acceptance/m09/rules.test.ts`. Their copies here are now the same as the live tests; don't swap them in again.
+
 ## The files
 
 | File | For | What changes |
