@@ -66,7 +66,8 @@ test('AC-M7-03: the scrubber runs over every frame; its value, the clock and the
     await expect(byTestId(page, 'replay-clock')).toHaveText(clockText(k));
   }
   // The clock keeps going past the result during the play-on; the result mark shows when the result came.
-  expect(last / 60).toBeGreaterThan(opened.resultFrame / 60 + 2.9);
+  // Revised 2026-12-07 (AC-M13-12: the play-on after a loss is 2 s)
+  expect(last / 60).toBeGreaterThan(opened.resultFrame / 60 + 1.9);
   expect(opened.marks.filter((m) => m.kind === 'result').map((m) => m.frame)).toEqual([opened.resultFrame]);
 });
 
