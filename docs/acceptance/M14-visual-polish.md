@@ -43,6 +43,7 @@ M13 moves the panels and rails, re-frames the camera and rebuilds the HUD, toolb
 | The sun's position and rule C5 (clear of the framed build area) | Placed as a fraction of the free scene rectangle, which AC-M13-01 and 02 define. M14c draws the sun in a fixed corner until then |
 | The contrast checks "as framed" and the 44 × 44 px touch re-check of the restyled chrome | Need M13's final layout |
 | Framing keeps at least 30 px clear to the right of the goal flag's pole, so its 24 px cloth is never cut (M14b's Q3; *added 2026-12-07*, the user agreed) | Re-probed on M13b: the cloth is cut by 0.2 px on Last crossing on the iPad, and the laptop has 29.8 px. A framing change, so it goes with the sun's placement rather than revising AC-M13-02 |
+| **A way back to hidden hints** (found in M13c's play-test; *added 2026-12-07*, the user agreed): once all four hints are revealed, while the hints are hidden (`hint-toggle`) or the left rail is collapsed, `hint-button` reads "Show hints" and is enabled; pressing it opens the rail, shows the hints and scrolls to the last one. While they're showing it reads "No more hints" and is disabled, as today. The label change mustn't move the toolbar (AC-M13-03). Revises AC-M8's hint-button wording (dated note) and its tests (`m08/clear.spec.ts` and its `tests/m13-updates/` copy, `m08/around-test.spec.ts`) | Today the only way back is the rail's own toggle, which is easy to miss. It's a gap in AC-M13-01 and 05, not a bug; kept out of M13 so M13 closes as planned, and it sits with M14e's panels and buttons |
 
 ---
 
