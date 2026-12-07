@@ -44,6 +44,7 @@
 ## Layout and browser behaviour
 - **AC-M12-13** `[Browser]`. **iPad layout.** At 1024 × 768 and 768 × 1024 (DPR 2):
   - *Revised by AC-M13-01 and AC-M13-03 (2026-11-30):* the toolbar, HUD and panels now have fixed places.
+  - *Revised 2026-12-07 (the user's agreement, from the M13b build; portrait isn't a target, M9 decision 10 and AC-M13-01):* in portrait (768 × 1024) only the overlap check below is dropped; "nothing is cut off" and the 44 × 44 px rule still apply in both orientations. The M13b top bar can't fit the toolbar beside the cost display at 768 px wide within its height cap, so the cost display floats below it under 900 px.
   - the toolbar and the cost display don't overlap each other;
   - nothing is cut off;
   - every button's touch target is at least **44 × 44 px**.

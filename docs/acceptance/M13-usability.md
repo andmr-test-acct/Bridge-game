@@ -91,6 +91,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **Long spans:** on The canyon and Last crossing, the high anchors are inside the free rectangle after fitting, and not under any panel (audit, §13).
   - Fit view has no keyboard shortcut, so AC-M12-19 needs nothing extra.
 - **AC-M13-03** `[Browser]` (audit #7; revises AC-M12-06 and AC-M12-13). **The toolbar and the HUD don't move.**
+  - *Revised 2026-12-07 (the user's agreement, from the M13b build):* AC-M13-03 is built and checked in slice M13c, not M13b, because its Delete-label case needs AC-M13-09's "Sell pier ($1,500)" label. The criterion and its test are unchanged; the test stays failing until M13c.
   - Every toolbar control has the same bounding box (within 0.5 px) in each of these states:
     - idle;
     - placing (Cancel shown);
