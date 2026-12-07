@@ -6,6 +6,8 @@ import { layoutRects, RAIL_TAB, type Layout, type OpenState, type Rect } from '.
 
 /** Space between a band panel and the edge of the band (px). */
 const INSET = 6;
+/** The result panel is at most this wide. Wide enough that a wider system font (CI uses DejaVu Sans) still fits its text and buttons in the band. */
+const RESULT_MAX_W = 720;
 
 export interface LayoutController {
   /** Measure and place everything; returns true when the free scene rectangle changed. */
@@ -127,9 +129,11 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
       e.style.maxHeight = 'none';
       return e.offsetHeight;
     };
+    // Measuring sets a panel to its natural height, which resets its scroll position; put it back afterwards.
+    const scrolls = [fbd, result, replay].map((e) => [e, e?.scrollTop ?? 0] as const);
     const heights: number[] = [];
     if (fbdOn) heights.push(measure(fbd!, fbdW));
-    if (resultOn) heights.push(measure(result!, Math.min(560, restW)));
+    if (resultOn) heights.push(measure(result!, Math.min(RESULT_MAX_W, restW)));
     if (replayOn) heights.push(measure(replay!, restW));
     if (heights.length) bandH = Math.max(...heights) + 2 * INSET;
 
@@ -158,8 +162,9 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
       e.style.maxHeight = `${maxH}px`;
     };
     if (fbdOn) put(fbd!, band.x + INSET, fbdW);
-    if (resultOn) put(result!, restX, Math.min(560, restW));
+    if (resultOn) put(result!, restX, Math.min(RESULT_MAX_W, restW));
     if (replayOn) put(replay!, restX, restW);
+    for (const [e, top] of scrolls) if (e && top > 0) e.scrollTop = top;
 
     // A tap beside the result panel and the other panels is Back to build: a clear layer over the whole screen, under every panel.
     const backdrop = q('[data-testid="result-backdrop"]');
