@@ -112,15 +112,22 @@ These are the player journeys that E2E tests cover. Each one starts in the miles
   | Command | What it runs |
   |---|---|
   | `npm test` | Unit and integration tests |
-  | `npm run test:acceptance` | Acceptance tests, filtered by milestone status |
+  | `npm run test:acceptance` | Acceptance tests, filtered by milestone status. `-- --only M8,M9` runs just those milestones; `-- --ids AC-M13-01,AC-M9-13` runs just those criteria's tests, still gated (a planned milestone's IDs, and an unbuilt ID of an in-progress milestone, are skipped and named); `-- --resume` skips milestones that already passed on this commit with a clean tree (after a run died). It builds once, prints the time of each milestone, and records each one in `.test-cache/runs.jsonl` |
   | `npm run test:e2e` | Playwright workflow tests |
   | `npm run trace` | The traceability report |
-  | `npm run test:all` | Everything |
+  | `npm run test:all` | Everything. Locally it's rarely needed: see §7 |
+  | `npm run test:frozen -- <script> [args]` | Runs an npm script on a frozen copy of the last commit (`.test-cache/frozen/`), with its own builds, logging to `.test-cache/logs/` between a START and an EXIT line. For any run over about 2 minutes (§7) |
+  | `npm run test:status` | The latest frozen run: still running, finished (exit code) or died (process gone, or the machine restarted), its last lines and the failing tests so far |
+  | `npm run failures -- <log>` | Every failing test in a log, once each. CI writes this list to a failing job's summary |
   | `npm run probe -- <level-id>` | What the physics does with a level and a design: cost, static worst case, simulation outcome, first failure and diagnosis card. Options `--design <file>`, `--wrong <id>`, `--heavier <factor>`, `--margin`, `--level-file <file>`, `--json`. Run it before writing any number into a criterion |
   | `npm run acceptance:logic` | Every acceptance test that runs in Vitest, with no filtering by status. Useful while working on a milestone |
   | `npm run acceptance:browser` | Every acceptance test that runs in Playwright, with no filtering by status. Set `BRIDGE_SKIP_BUILD=1` to reuse existing builds instead of rebuilding, and `BRIDGE_FAST_FAIL=1` for short waits (2 s, 20 s a test) when checking that new tests fail for the right reason |
+- **Environment variables for browser tests:** `BRIDGE_WORKERS=<n>` sets the number of Playwright workers (default 2 locally, 1 in CI); `BRIDGE_REAL_CLOCK=1` turns the fake clock off; `BRIDGE_SKIP_BUILD=1` and `BRIDGE_FAST_FAIL=1` as above.
 - **Test hook contract:** `tests/support/hook.ts` defines the shape of `window.__bridgeTest` that the tests rely on. Each milestone extends it, and the app must implement it in test builds.
-- **Determinism:** tests never depend on wall-clock time or unseeded randomness. The simulation runs on a fixed timestep and is advanced in steps by the test.
+- **Determinism:** tests never depend on wall-clock time or unseeded randomness. The simulation runs on a fixed timestep. Browser tests used to wait for each run in real time (about 15 s a crossing); since 2026-12-07 they use a fake clock (next point).
+- **Fake clock** (decided 2026-12-07, `docs/test-speed-measurements.md`): `useTestBuild()` installs Playwright's clock in every test's page. Time flows as normal, so nothing else changes, until a helper that waits for a run (`runTest`, so also `failFixture` and `passWithReference`) runs it forward quickly with `fastForwardUntil` (`tests/support/clock.ts`). The game steps the same fixed frames from the time between animation frames, so results and replays are identical; they arrive about twice as fast overall. A file whose criterion is about real-time playback opts out with `useTestBuild({ realClock: true })`. M14's scenery clock (`setSceneryClock`) and effects driven by simulation frames don't depend on it.
+- **Workers:** Playwright runs 2 spec files at a time locally (3 measured clean except AC-M13-21, which fails more often under load) and 1 in CI. The tests in one file run in order on one worker; tests must not share state.
+- **Layout and measured values** use tolerances, not exact equality. Test support code doesn't copy app logic; where it must, a guard test compares the copy with the app (as `ui-only-view.spec.ts` does for `initialView`).
 - **Browser tests read state, not pixels.** They inspect game state through a test hook, `window.__bridgeTest`, which only exists in test builds. Screenshot comparisons are avoided because they tend to fail randomly.
 - **Physics oracles:** physics tests compare against values worked out by hand or with an independent method, stored next to each fixture with its tolerance.
 - **Coverage targets:**
@@ -130,3 +137,20 @@ These are the player journeys that E2E tests cover. Each one starts in the miles
   - Acceptance criteria and their tests change only with your approval.
   - I can change implementation tests as the code is refactored, as long as they keep covering the same behaviour.
 - **Defects:** every bug fix starts with a test that reproduces the bug. It's an integration test, or an E2E test if the bug was in a user workflow.
+
+## 7. Running tests while building (decided 2026-12-07)
+
+Measured in `docs/test-speed-measurements.md`. A full local run took about 37 minutes, and in M13b more than half the test time went on runs that died, went stale or were killed. These rules keep local runs short and their results trustworthy. CI's single run when a PR is marked ready is the full regression.
+
+1. **Scope check before any run over about 2 minutes.** Write one line: the last green commit for that stage (`.test-cache/runs.jsonl`, or the last report), what `git diff --stat <green>..HEAD` touched, and the tiers you'll run.
+   - `src/`, `tools/`, a build or config file changed: unit and integration tests (`npm test`), lint and types, the slice's criteria (`npm run test:acceptance -- --ids …`), and every earlier milestone whose tests read what changed (grep `tests/` for the `data-testid` values, hook methods and helpers involved; run those milestones with `--only`). A change to shared layout or styles touches most browser milestones: run them all.
+   - Only tests or test support changed: `npm run trace` and the milestones whose files changed.
+   - Only docs changed: nothing.
+   A full local `npm run test:all` needs a stated reason.
+2. **Failures first.** Run the slice's own criteria and the milestones most likely to break first, and fix what fails before running the rest.
+3. **Long runs** (over about 2 minutes) go through `npm run test:frozen -- <script> [args]`, started as a tracked background task (Bash `run_in_background`, or keep a Monitor armed until it ends). **Never `nohup` or `setsid`:** an untracked process dies about 5 minutes after the chat goes idle (measured). Before saying a run is going, check `npm run test:status`; after a restart, re-run with `--resume`.
+4. **One run at a time,** and don't rebuild or edit while a run that isn't frozen is going.
+5. **A draft PR's checks aren't green CI.** A draft runs only the quick `test` job; the heavy jobs show as skipped.
+6. **Flaky tests:** a test that fails and then passes with no code change goes in the hand-over note. A test flaky twice gets fixed (with the user's agreement if it's an approved test).
+7. **Test cost note at each hand-over** (five lines in `docs/BUILD-SESSION.md`): local test minutes; minutes lost, by cause (died, stale, late failure, CI-only failure); CI wall time; the slowest new tests; one lesson. Lessons go to `docs/LESSONS.md`.
+8. **Review:** every three milestones, or when CI takes over 15 minutes or a local tiered run over 10, a short test-speed review starts from `.test-cache/runs.jsonl`, the hand-over notes and CI's job times.
