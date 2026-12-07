@@ -10,6 +10,7 @@ import { levelTitle } from './level-title';
 import { leftRail, topBar } from './layout-dom';
 import { LEVELS } from '../levels';
 import { outcomeText, SLOW_MOTION } from './test-session';
+import { setText } from './set-text';
 
 const MESSAGE_MS = 3000;
 
@@ -36,8 +37,8 @@ export function levelNoteText(level: { description?: string; pierSlots?: { cost:
   const slot = level.pierSlots?.[0];
   if (slot) {
     parts.push(
-      `To buy the pier (${money(slot.cost)}), tap or click its dashed outline; tap it again to sell it. ` +
-        "Members attach to the pier only once it's bought: joints you built at that spot before buying stay separate, so rebuild those members onto the pier.",
+      `To buy the pier (${money(slot.cost)}), tap or click its dashed outline. To sell it, select it with the Select tool and press Delete, or tap it again with the Build tool. ` +
+        "A joint you've already built at its top attaches to it when you buy it.",
     );
   }
   return parts.join(' ');
@@ -75,7 +76,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   cancelSlot.append(cancelPlacing);
   cancelPlacing.title = 'Stop placing this member (Esc)';
   const del = button('delete', 'Delete', () => b().deleteSelection());
-  del.title = 'Delete the selected member or joint (Delete / Backspace)';
+  del.title = 'Delete the selected member, joint or pier (Delete / Backspace)';
   const analysis = button('analysis-toggle', 'Force Analysis', () => game.analysis.toggle());
   analysis.title = 'Force Analysis (F): see tension and compression; select a joint for its free body diagram';
   const fit = button('fit-view', 'Fit view', () => root.dispatchEvent(new CustomEvent('fit-view')));
@@ -155,9 +156,9 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     // The HUD keeps its place in the replay, so the toolbar's rows don't move (AC-M13-03).
     hud.hidden = !building;
     hud.style.visibility = game.replay ? 'hidden' : '';
-    title.textContent = levelTitle(game.place, game.level, LEVELS);
+    setText(title, levelTitle(game.place, game.level, LEVELS));
     levelsBtn.hidden = game.place.kind === 'custom';
-    levelsBtn.textContent = game.place.kind === 'sandbox' ? '☰ Menu' : '☰ Levels';
+    setText(levelsBtn, game.place.kind === 'sandbox' ? '☰ Menu' : '☰ Levels');
     levelsBtn.disabled = testing;
     toolBuild.setAttribute('aria-pressed', String(builder.tool === 'build'));
     toolSelect.setAttribute('aria-pressed', String(builder.tool === 'select'));
@@ -170,7 +171,10 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       btn.setAttribute('aria-pressed', String(allowed && builder.material === id));
     });
     mirror.setAttribute('aria-pressed', String(game.editor.mirror));
-    grid.textContent = `Grid ${builder.gridSize} m`;
+    setText(grid, `Grid ${builder.gridSize} m`);
+    const sel = builder.selection;
+    const sold = sel?.kind === 'pier' ? (level.pierSlots ?? []).find((p) => p.id === sel.id) : undefined;
+    setText(del, sold ? `Sell pier (${money(sold.cost)})` : 'Delete');
     del.disabled = !builder.canDeleteSelection;
     cancelPlacing.style.visibility = !builder.placing || !!game.test ? 'hidden' : '';
     cancelPlacing.tabIndex = cancelPlacing.style.visibility ? -1 : 0;
@@ -190,7 +194,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     // The Hint button (M8): hidden in the sandbox; disabled on a level without hints, when none are left, and while testing.
     const revealed = game.hintsRevealed();
     hint.style.visibility = game.place.kind === 'sandbox' ? 'hidden' : '';
-    hint.textContent = game.hintsAvailable ? hintButtonLabel(revealed) : 'Hint';
+    setText(hint, game.hintsAvailable ? hintButtonLabel(revealed) : 'Hint');
     hint.title = game.hintsAvailable ? hintButtonTitle(revealed) : NO_HINTS_TITLE;
     hint.disabled = testing || !game.hintsAvailable || revealed >= HINT_COUNT || game.modalOpen;
     clear.disabled = !game.canClear;
@@ -199,12 +203,12 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     vehicle.value = game.vehicleChoice;
     vehicle.disabled = testing;
     const slowStart = game.startSpeed !== 1;
-    startSpeed.textContent = slowStart ? 'Speed: Slow-mo ¼×' : 'Speed: Normal';
+    setText(startSpeed, slowStart ? 'Speed: Slow-mo ¼×' : 'Speed: Normal');
     startSpeed.setAttribute('aria-pressed', String(slowStart));
 
     simBar.hidden = !testing || !building || !!game.replay;
     const note = levelNoteText(level);
-    levelNote.textContent = note;
+    setText(levelNote, note);
     levelNote.hidden = !building || testing || !note;
     if (session) {
       const ended = session.ended;
@@ -212,16 +216,16 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       pause.setAttribute('aria-pressed', String(!ended && session.paused));
       play.setAttribute('aria-pressed', String(!ended && !session.paused && session.speed === 1));
       slow.setAttribute('aria-pressed', String(!ended && !session.paused && session.speed !== 1));
-      clock.textContent = `${session.time.toFixed(1)} s`;
+      setText(clock, `${session.time.toFixed(1)} s`);
       const o = session.sim.outcome;
-      status.textContent = outcomeText(o);
+      setText(status, outcomeText(o));
       status.dataset.outcome = o?.outcome ?? '';
     }
 
     const model = hudModel({ cost: game.editor.cost(), budget: level.budget, members: game.editor.design.members.length });
-    cost.textContent = model.cost;
-    budget.textContent = model.budget;
-    members.textContent = model.members;
+    setText(cost, model.cost);
+    setText(budget, model.budget);
+    setText(members, model.members);
     cost.classList.toggle('over', model.overBudget);
     cost.dataset.overBudget = String(model.overBudget);
     over.hidden = !model.overBudget;
@@ -231,7 +235,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       const at = camera.worldToScreen(preview.to);
       const from = builder.placing!.from;
       const len = Math.hypot(preview.to.x - from.x, preview.to.y - from.y);
-      tooltip.textContent = preview.valid ? `${len.toFixed(2)} m · ${MATERIALS[builder.material].name}` : (preview.reason ?? 'Invalid');
+      setText(tooltip, preview.valid ? `${len.toFixed(2)} m · ${MATERIALS[builder.material].name}` : (preview.reason ?? 'Invalid'));
       tooltip.classList.toggle('invalid', !preview.valid);
       // On touch, above and to the left of the finger so it isn't hidden (AC-M12-02).
       tooltip.style.transform =
@@ -246,12 +250,13 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     const msg = builder.message;
     const age = msg ? Date.now() - msg.at : Infinity;
     if (msg && age < MESSAGE_MS) {
-      message.textContent = msg.text;
+      setText(message, msg.text);
       message.hidden = false;
       clearTimeout(messageTimer);
       messageTimer = setTimeout(update, MESSAGE_MS - age + 10);
     } else {
       message.hidden = true;
+      setText(message, '');
     }
   };
 

@@ -9,7 +9,7 @@
     "truss",
     "wood"
   ],
-  "description": "Rock banks 8 m apart. Get the car across.",
+  "description": "Rock banks 8 m apart. Get the car across. Click a bank, then click where the next joint goes: each piece starts where the last one ended. Wheels only roll on Road.",
   "gridSpacing": 1,
   "terrain": {
     "banks": [

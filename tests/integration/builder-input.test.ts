@@ -71,6 +71,7 @@ describe('BuilderInput + Builder + Editor', () => {
     game.builder.cycleGrid(); // 0.25 m
     click(0, 0);
     click(2, 0);
+    game.builder.cancel(); // ends the chain (AC-M13-07)
     click(2.14, 0.13); // 9.6 px away at 50 px/m
     click(2, 1.5);
     expect(game.editor.design.joints).toHaveLength(3);
@@ -118,8 +119,7 @@ describe('BuilderInput + Builder + Editor', () => {
     const { game, click, key } = setup();
     click(0, 0);
     click(1, 0);
-    click(1, 0);
-    click(2, 0);
+    click(2, 0); // the chain goes on from (1, 0) (AC-M13-07)
     game.builder.setTool('select');
     click(0.5, 0);
     key('Delete');

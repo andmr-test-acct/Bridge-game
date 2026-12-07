@@ -1,4 +1,5 @@
 // M9 acceptance: select a bought pier with the Select tool, then Delete sells it (AC-M9-24, decision 16, added
+// Revised 2026-11-30 for AC-M13-09: on a level with one pier slot the message after selling names no ID ("The pier was sold…").
 // 2026-11-29 from M9 play-testing).
 //
 // Contract (docs/acceptance/M09-explanations.md, AC-M9-24; hook addition in tests/support/hook-m09-amend.ts):
@@ -62,7 +63,7 @@ function sold(d: DesignJson): DesignJson {
 }
 const costOf = (level: LevelJson, d: DesignJson) => designCost(d as unknown as Design, anchorsWithPiers(level, d.piers)) + pierCost(level, d.piers);
 const attached = (d: DesignJson) => d.members.filter((m) => m.a === 'P1' || m.b === 'P1').length;
-const soldMessage = (n: number) => (n === 0 ? 'Pier P1 sold. Undo brings it back.' : `Pier P1 sold, with ${n} member${n === 1 ? '' : 's'} attached to it. Undo brings them back.`);
+const soldMessage = (n: number) => (n === 0 ? 'The pier was sold. Undo brings it back.' : `The pier was sold, with ${n} member${n === 1 ? '' : 's'} attached to it. Undo brings them back.`);
 
 const bought = (page: Page) => page.evaluate(() => window.__bridgeTest!.getLevel().pierSlots![0].bought);
 const selection = async (page: Page) => (await editorM9b(page)).selection;
@@ -205,9 +206,9 @@ test('AC-M9-24: the message after selling, with no members, one member and four'
     await expect(byTestId(page, 'message'), `${attached(d)} attached`).toHaveText(soldMessage(attached(d)));
   }
   expect([soldMessage(0), soldMessage(1), soldMessage(4)], 'the criteria’s wording').toEqual([
-    'Pier P1 sold. Undo brings it back.',
-    'Pier P1 sold, with 1 member attached to it. Undo brings them back.',
-    'Pier P1 sold, with 4 members attached to it. Undo brings them back.',
+    'The pier was sold. Undo brings it back.',
+    'The pier was sold, with 1 member attached to it. Undo brings them back.',
+    'The pier was sold, with 4 members attached to it. Undo brings them back.',
   ]);
 });
 

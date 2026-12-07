@@ -1,4 +1,6 @@
 // M8 acceptance (amended 2026-11-22, from play-testing): the Clear button (AC-M8-24), and Clear by touch (AC-M8-20).
+// Revised 2026-11-30 for AC-M13-10: Clear offers two choices; AC-M8-24's Clear is now "Clear everything" (clear-confirm-everything, Editor.clear({ keepRoad: false })), and the body reads "Undo brings it back."
+// Revised 2026-11-30 for AC-M13-22: Load into editor turns the guide off, so Show guide brings it back before the guide is checked.
 //
 // Contract (data-testid, docs/acceptance/M08-hints-solution.md, Conventions; decision 15): "clear-design" in the Build
 // toolbar, after "redo", on levels, in the sandbox and on custom levels. Disabled when the design is empty (no members,
@@ -14,7 +16,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, clickAt, cost, editor, level, openLevel, useTestBuild } from '../../support/game';
 import { designM8, drawnOverlay, hints } from '../../support/hook-m08';
-import { helpLevel, loadSolution, nextFrame, revealTo, starter, storage, unlockAll } from '../../support/help';
+import { helpLevel, loadSolution, nextFrame, revealTo, showGuide, starter, storage, unlockAll } from '../../support/help';
 import { openApp, startLevel, useDesign } from '../../support/loop';
 import { openReplay } from '../../support/replay';
 import { expectTouchable, Fingers, IPAD, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
@@ -23,7 +25,7 @@ import { RIVER_CROSSING } from '../../support/level-ids';
 
 const build = useTestBuild();
 const TITLE = 'Clear the bridge?';
-const BODY = "This removes every member and joint, and sells any pier you've bought. Undo brings it back.";
+const BODY = 'Undo brings it back.';
 const MESSAGE = 'Bridge cleared. Undo brings it back.';
 const dialog = (page: Page) => byTestId(page, 'clear-confirm');
 const SMALL = { schemaVersion: 1, joints: [{ id: 'K1', x: 2, y: 0 }], members: [{ id: 'R1', a: 'A1', b: 'K1', material: 'road' }] };
@@ -100,7 +102,7 @@ test('AC-M8-24: pressing Clear cancels a placement and asks, with the exact text
   expect(['dialog', 'alertdialog']).toContain(role);
   await expect(dialog(page)).toContainText(TITLE);
   await expect(dialog(page)).toContainText(BODY);
-  await expect(byTestId(page, 'clear-confirm-ok')).toHaveText('Clear');
+  await expect(byTestId(page, 'clear-confirm-everything')).toHaveText('Clear everything');
   await expect(byTestId(page, 'clear-confirm-cancel')).toHaveText('Cancel');
   await expect(byTestId(page, 'clear-confirm-backdrop')).toBeVisible();
 });
@@ -141,7 +143,7 @@ test('AC-M8-24: Clear removes the bridge and sells the pier as one undo step; $0
   await byTestId(page, 'tool-select').click();
 
   await byTestId(page, 'clear-design').click();
-  await byTestId(page, 'clear-confirm-ok').click();
+  await byTestId(page, 'clear-confirm-everything').click();
   await expect(dialog(page)).toBeHidden();
   const after = await designM8(page);
   expect([after.joints, after.members]).toEqual([[], []]);
@@ -166,10 +168,11 @@ test('AC-M8-24: clearing doesn’t end the visit; the guide stays shown, with no
   await openApp(page, build.url());
   await startLevel(page, 1);
   await loadSolution(page);
+  await showGuide(page, 'full'); // AC-M13-22: loading turns the guide off
   await nextFrame(page);
   expect((await drawnOverlay(page))!.members.every((m) => m.matched), 'fixture check: the loaded solution matches the whole guide').toBe(true);
   await byTestId(page, 'clear-design').click();
-  await byTestId(page, 'clear-confirm-ok').click();
+  await byTestId(page, 'clear-confirm-everything').click();
   await nextFrame(page);
   expect(await hints(page), 'the same, assisted visit, with the guide shown').toMatchObject({ visitAssisted: true, guide: 'full' });
   const o = await drawnOverlay(page);
@@ -184,7 +187,7 @@ test('AC-M8-24: the cleared design is saved as the last design at once, and come
   await startLevel(page, 1);
   await useDesign(page, starter(1).reference);
   await byTestId(page, 'clear-design').click();
-  await byTestId(page, 'clear-confirm-ok').click();
+  await byTestId(page, 'clear-confirm-everything').click();
   const saved = JSON.parse((await storage(page))['bridge-game.progress']!);
   expect(saved.levels['first-crossing'].last.members, 'saved at once').toEqual([]);
   await page.reload();
@@ -197,7 +200,7 @@ test('AC-M8-24: the cleared design is saved as the last design at once, and come
   await useDesign(page, helpLevel().reference);
   const before = await storage(page);
   await byTestId(page, 'clear-design').click();
-  await byTestId(page, 'clear-confirm-ok').click();
+  await byTestId(page, 'clear-confirm-everything').click();
   expect((await designM8(page)).members).toEqual([]);
   expect(await storage(page), 'a custom level: nothing saved').toEqual(before);
 });
@@ -219,7 +222,7 @@ test.describe('AC-M8-20 / AC-M8-24: Clear by touch', () => {
       await expectTouchable(page, byTestId(page, 'clear-design'));
       await byTestId(page, 'clear-design').tap();
       await expect(dialog(page)).toBeVisible();
-      await expectTouchable(page, page.locator('[data-testid="clear-confirm-ok"], [data-testid="clear-confirm-cancel"]'));
+      await expectTouchable(page, page.locator('[data-testid="clear-confirm-everything"], [data-testid="clear-confirm-cancel"]'));
 
       const box = (await dialog(page).boundingBox())!;
       const outside = box.y + box.height + 30 < size.height ? { x: size.width / 2, y: size.height - 10 } : { x: size.width / 2, y: Math.max(5, box.y - 20) };
@@ -228,7 +231,7 @@ test.describe('AC-M8-20 / AC-M8-24: Clear by touch', () => {
       expect((await designM8(page)).members.length).toBeGreaterThan(0);
 
       await byTestId(page, 'clear-design').tap();
-      await byTestId(page, 'clear-confirm-ok').tap();
+      await byTestId(page, 'clear-confirm-everything').tap();
       expect((await designM8(page)).members).toEqual([]);
       await byTestId(page, 'undo').tap();
       expect((await designM8(page)).members.length).toBeGreaterThan(0);

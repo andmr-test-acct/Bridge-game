@@ -1,4 +1,6 @@
 // WF-08 Getting help (docs/TESTING.md §5), in its M8 form: reveal hints 1 and 2 (text); reveal hint 3, cancel and then
+// Revised 2026-11-30 for AC-M13-10: the confirmation offers two choices; this workflow clears everything.
+// Revised 2026-11-30 for AC-M13-22: Load into editor turns the full guide off, and Undo doesn't turn it back on.
 // accept the confirmation, and trace part of the solution from the see-through guide; reveal hint 4, load the full
 // solution into the editor (one undo, then redo) and pass: the stars show semi-solid and the next level unlocks. Leave
 // the level and come back (here, by reloading), clear the bridge with Clear, then pass with a design built by hand: the
@@ -76,10 +78,12 @@ test('WF-08: getting help', async ({ page }) => {
 
   const mine = await design(page);
   await byTestId(page, 'solution-load').click();
+  expect((await hints(page)).guide, 'AC-M13-22: the guide is turned off').toBe('off');
   expect((await designM8(page)).origin).toBe('solution');
   expect((await design(page)).members).toHaveLength(l1.reference.members.length);
   await byTestId(page, 'undo').click();
   expect(await design(page)).toEqual(mine);
+  expect((await hints(page)).guide, 'Undo doesn\'t turn it back on').toBe('off');
   await byTestId(page, 'redo').click();
   expect((await designM8(page)).origin).toBe('solution');
 
@@ -112,7 +116,7 @@ test('WF-08: getting help', async ({ page }) => {
   const anchors = await page.evaluate(() => window.__bridgeTest!.getLevel().anchors);
   const pos = new Map([...anchors, ...l1.reference.joints].map((p) => [p.id, { x: p.x, y: p.y }]));
   await byTestId(page, 'clear-design').click();
-  await byTestId(page, 'clear-confirm-ok').click();
+  await byTestId(page, 'clear-confirm-everything').click();
   expect((await design(page)).members).toEqual([]);
   expect((await designM8(page)).origin).toBe('player');
   await expect(byTestId(page, 'assist-note')).toBeHidden();

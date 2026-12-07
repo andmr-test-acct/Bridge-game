@@ -213,6 +213,8 @@ describe('Why this works and the guide’s highlights', () => {
   it('a highlighted member you have built keeps its full alpha and stays matched', () => {
     const game = withFullGuide();
     game.loadSolution();
+    expect(game.guide, 'Load into editor turns the guide off (AC-M13-22)').toBe('off');
+    game.toggleGuide('full');
     expect(overlayShapes(game, camera())!.members.every((m) => m.matched && m.alpha === 0.25)).toBe(true);
     game.toggleWhy();
     const o = overlayShapes(game, camera())!;

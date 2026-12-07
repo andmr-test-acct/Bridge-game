@@ -1,4 +1,5 @@
 // M6 acceptance: the level note explains the pier (AC-M6-23).
+// Revised 2026-11-30 for AC-M13-08 and AC-M13-09: the note teaches selling with the Select tool and Delete, and buying the pier attaches your joint at its top (reversing the last bullet of AC-M6-23); for AC-M13-07, Esc ends the chain after placing.
 // Contract: data-testid="level-note" under the toolbar in Build; messages appear in data-testid="message".
 import { expect, test } from '@playwright/test';
 import { byTestId, clickAt, loadFixture, openLevel, useTestBuild } from '../../support/game';
@@ -6,14 +7,13 @@ import { openApp } from '../../support/loop';
 
 const build = useTestBuild();
 
-test('AC-M6-23: on a level with a pier slot, the note says how to buy and sell the pier and that it connects only once bought', async ({ page }) => {
+test('AC-M6-23: on a level with a pier slot, the note says how to buy and sell the pier, and that a joint at its top attaches when you buy it (AC-M13-09)', async ({ page }) => {
   await openLevel(page, build.url(), loadFixture('levels/m6-valid.json')); // pier slot P1 at (6, -2), $1,500
   const note = byTestId(page, 'level-note');
   await expect(note).toBeVisible();
-  await expect(note).toContainText(/tap .*dashed .*outline/i);
-  await expect(note).toContainText('$1,500');
-  await expect(note).toContainText(/tap it again to sell/i);
-  await expect(note).toContainText(/only once it.s bought/i);
+  await expect(note).toContainText(
+    "To buy the pier ($1,500), tap or click its dashed outline. To sell it, select it with the Select tool and press Delete, or tap it again with the Build tool. A joint you've already built at its top attaches to it when you buy it.",
+  );
 
   // Hidden while a test runs.
   await byTestId(page, 'test-start').click();
@@ -22,24 +22,24 @@ test('AC-M6-23: on a level with a pier slot, the note says how to buy and sell t
   await expect(note).toBeVisible();
 });
 
-test('AC-M6-23: buying the pier under one of your joints says that joint is not attached to it', async ({ page }) => {
+test('AC-M6-23: buying the pier under one of your joints attaches it, and says so (AC-M13-08)', async ({ page }) => {
   await openLevel(page, build.url(), loadFixture('levels/m6-valid.json'));
   await page.evaluate(() => window.__bridgeTest!.setCamera({ center: { x: 6, y: -1 }, zoom: 45 }));
   // Build a wood member ending exactly where the pier's top will be, before buying it.
   await clickAt(page, { x: 6, y: 0 });
   await clickAt(page, { x: 6, y: -2 });
+  await page.keyboard.press('Escape'); // AC-M13-07: end the chain
   const joint = (await page.evaluate(() => window.__bridgeTest!.getDesign())).joints.find((j) => j.x === 6 && j.y === -2)!;
   expect(joint).toBeDefined();
   await clickAt(page, { x: 6.2, y: -4 }); // inside the outline: buy
   expect((await page.evaluate(() => window.__bridgeTest!.getLevel().pierSlots))[0].bought).toBe(true);
   const message = byTestId(page, 'message');
   await expect(message).toBeVisible();
-  await expect(message).toContainText(joint.id);
-  await expect(message).toContainText(/isn.t attached to the pier/i);
-  // Nothing was connected for the player.
+  await expect(message).toHaveText('Pier bought. Your joint at its top is now attached to it.');
+  // The joint is attached: its member now ends on the pier, and the joint is gone.
   const d = await page.evaluate(() => window.__bridgeTest!.getDesign());
-  expect(d.joints.some((j) => j.id === joint.id)).toBe(true);
-  expect(d.members.some((m) => m.a === 'P1' || m.b === 'P1')).toBe(false);
+  expect(d.joints.some((j) => j.id === joint.id)).toBe(false);
+  expect(d.members.some((m) => m.a === 'P1' || m.b === 'P1')).toBe(true);
 });
 
 test('AC-M6-23: a level without a pier shows just its description; the note is hidden on the menus', async ({ page }) => {

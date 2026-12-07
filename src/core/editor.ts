@@ -98,12 +98,27 @@ export class Editor {
     return !!this.current.piers?.includes(id);
   }
 
-  /** Buy a pier slot: its top becomes an anchor and its cost is added. Undoable. */
+  /** Your joints at a pier slot's top (within 1e-6 m), which buying the pier attaches to it (AC-M13-08). */
+  jointsAtPierTop(id: string): string[] {
+    const slot = (this.level.pierSlots ?? []).find((p) => p.id === id);
+    if (!slot) return [];
+    return this.current.joints.filter((j) => Math.hypot(j.x - slot.x, j.y - slot.y) <= 1e-6).map((j) => j.id);
+  }
+
+  /**
+   * Buy a pier slot: its top becomes an anchor and its cost is added. Every joint of yours at its top is attached to it:
+   * its members are re-joined to the pier's anchor and the joint is removed. One undo step.
+   */
   buyPier(id: string): EditResult {
     if (!(this.level.pierSlots ?? []).some((p) => p.id === id)) return fail(`Unknown pier slot ${id}`);
     if (this.isPierBought(id)) return UNCHANGED;
+    const at = new Set(this.jointsAtPierTop(id));
     const next = structuredClone(this.current);
     next.piers = [...(next.piers ?? []), id];
+    if (at.size) {
+      next.members = next.members.map((m) => ({ ...m, a: at.has(m.a) ? id : m.a, b: at.has(m.b) ? id : m.b }));
+      next.joints = next.joints.filter((j) => !at.has(j.id));
+    }
     return this.commit(next);
   }
 
@@ -255,13 +270,29 @@ export class Editor {
   }
 
   /**
-   * Remove every member and joint and sell every bought pier, as one undoable step (M8, AC-M8-24). On a design that is
-   * already empty it changes nothing and adds no undo step.
+   * Clear the design as one undoable step (M8, AC-M8-24; AC-M13-10). `keepRoad: false` removes every member and joint and
+   * sells every bought pier. `keepRoad: true` removes every member that isn't road and the joints left with no member,
+   * and keeps the road, its joints and the bought piers. A design with nothing to remove changes nothing and adds no
+   * undo step.
    */
-  clear(): EditResult {
+  clear(opts: { keepRoad: boolean } = { keepRoad: false }): EditResult {
     const c = this.current;
-    if (!c.members.length && !c.joints.length && !c.piers?.length) return UNCHANGED;
-    return this.commit(emptyDesign());
+    if (!opts.keepRoad) {
+      if (!c.members.length && !c.joints.length && !c.piers?.length) return UNCHANGED;
+      return this.commit(emptyDesign());
+    }
+    const members = c.members.filter((m) => m.material === 'road');
+    if (members.length === c.members.length) return UNCHANGED;
+    const used = new Set(members.flatMap((m) => [m.a, m.b]));
+    const next = structuredClone(c);
+    next.members = members;
+    next.joints = c.joints.filter((j) => used.has(j.id));
+    return this.commit(next);
+  }
+
+  /** The design has a member that isn't road, so "Clear the structure" has something to remove (AC-M13-10). */
+  get hasStructure(): boolean {
+    return this.current.members.some((m) => m.material !== 'road');
   }
 
   /**

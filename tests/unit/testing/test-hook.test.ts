@@ -84,7 +84,7 @@ describe('createTestHook: builder (M3)', () => {
       origin: 'player',
     });
     expect(hook.getCost()).toBe(200);
-    expect(hook.getEditor()).toMatchObject({ tool: 'build', material: 'wood', mirror: false, gridSize: 1, placing: null, canUndo: true });
+    expect(hook.getEditor()).toMatchObject({ tool: 'build', material: 'road', mirror: false, gridSize: 1, placing: null, canUndo: true });
   });
 
   it('sets the camera and asks for a redraw', () => {
