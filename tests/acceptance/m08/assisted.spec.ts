@@ -1,4 +1,5 @@
 // M8 acceptance: passing with help and semi-solid stars (AC-M8-08), the result panel and level select with M7's
+// Revised 2026-11-30 for AC-M13-15: a tile never passed shows "Not played yet" in place of three empty stars (decision 7).
 // Replay (AC-M8-16), and the assist note in the hint panel (AC-M8-23, in the browser).
 //
 // Contract (data-testid, docs/acceptance/M08-hints-solution.md, Conventions; decision 10):
@@ -19,11 +20,11 @@
 //   until it has no members left.", the first that applies; hidden when neither does.
 // Hook: getResult().assisted / .hintsUsed / .starStates, getProgress()[i].ownStars / .assistedStars / .hintsUsed.
 import { expect, test, type Page } from '@playwright/test';
-import { byTestId, loadFixture, useTestBuild } from '../../support/game';
-import { designM8, hints, progressM8, resultM8 } from '../../support/hook-m08';
-import { ASSIST_NOTE_ORIGIN, ASSIST_NOTE_VISIT, assistedLine, expectedStars, loadSolution, revealTo, starter, starsLabel, type DesignJson } from '../../support/help';
-import { openApp, passWithReference, runTest, startLevel, useDesign } from '../../support/loop';
-import { openReplay } from '../../support/replay';
+import { byTestId, loadFixture, useTestBuild } from '../support/game';
+import { designM8, hints, progressM8, resultM8 } from '../support/hook-m08';
+import { ASSIST_NOTE_ORIGIN, ASSIST_NOTE_VISIT, assistedLine, expectedStars, loadSolution, revealTo, starter, starsLabel, type DesignJson } from '../support/help';
+import { openApp, passWithReference, runTest, startLevel, useDesign } from '../support/loop';
+import { openReplay } from '../support/replay';
 
 const build = useTestBuild();
 const tile = (page: Page, i: number) => byTestId(page, 'level-tile').nth(i);
@@ -58,6 +59,13 @@ async function expectTile(page: Page, i: number, own: number, withHelp: number, 
   await expect(t, what).toHaveAttribute('data-stars', String(own));
   await expect(t, what).toHaveAttribute('data-assisted-stars', String(withHelp));
   const stars = t.locator('[data-testid="level-star"]');
+  if (own === 0 && withHelp === 0) {
+    // AC-M13-15: never passed: "Not played yet", no star row.
+    await expect(t, what).toContainText('Not played yet');
+    await expect(stars, what).toHaveCount(0);
+    await expect(t.locator('[data-testid="level-tile-assisted"]'), `${what}: the M6 badge slot stays`).toHaveCount(1);
+    return;
+  }
   await expect(stars, what).toHaveCount(3);
   const states = expectedStars(own, withHelp);
   for (let k = 0; k < 3; k++) {
@@ -260,7 +268,7 @@ test('AC-M8-16: level-select tiles keep their M6 layout: semi-solid stars take t
   await runTest(page);
   await byTestId(page, 'result-levels').click();
   await expectTile(page, 0, 0, 3, 'semi-solid stars');
-  await expectTile(page, 1, 0, 0, 'empty stars');
+  await expectTile(page, 1, 0, 0, 'not played yet');
 
   type Box = { x: number; y: number; width: number; height: number };
   const [helped, plain] = [(await tile(page, 0).boundingBox())!, (await tile(page, 1).boundingBox())!];
@@ -271,9 +279,9 @@ test('AC-M8-16: level-select tiles keep their M6 layout: semi-solid stars take t
   expect(inside((await tile(page, 0).locator('.level-name').boundingBox())!, helped), 'the name is inside the tile').toBe(true);
   for (let k = 0; k < 3; k++) {
     const a = (await tile(page, 0).locator('[data-testid="level-star"]').nth(k).boundingBox())!;
-    const b = (await tile(page, 1).locator('[data-testid="level-star"]').nth(k).boundingBox())!;
+    const b = (await tile(page, 0).locator('[data-testid="level-star"]').nth(0).boundingBox())!; // AC-M13-15: tile 2 has no stars now
     expect(inside(a, helped), `semi-solid star ${k + 1} is inside the tile`).toBe(true);
-    expect(Math.abs(a.width - b.width), `star ${k + 1}: the same width as an empty star`).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(a.width - b.width), `star ${k + 1}: the same width as the first star`).toBeLessThanOrEqual(0.5);
     expect(Math.abs(a.height - b.height), `star ${k + 1}: the same height`).toBeLessThanOrEqual(0.5);
   }
 });

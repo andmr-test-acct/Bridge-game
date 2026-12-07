@@ -1,4 +1,5 @@
 // M7 acceptance: scrubbing (AC-M7-03), marks on the scrubber and Jump to failure (AC-M7-04), and playing, slow
+// Revised 2026-11-30 for AC-M13-12: after a loss the replay has resultFrame + 121 frames (a 2 s play-on; it was 3 s).
 // motion, stepping and keys (AC-M7-05).
 //
 // Contract (data-testid, see opening.spec.ts): "replay-scrubber" is an <input type="range"> with min 0,
@@ -15,12 +16,12 @@
 // more breaks in the play-on, several in one frame); steel under the car wins after about 5.5 s, so its replay is
 // over 8 s long.
 import { expect, test, type Page } from '@playwright/test';
-import { STRESS_COLOURS } from '../../../src/render/stress-colours';
-import { byTestId, useTestBuild } from '../../support/game';
-import { replay } from '../../support/hook-m07';
-import type { ReplayInfo } from '../../support/hook-m07';
-import { runTest } from '../../support/loop';
-import { clickAndRead, failureMarkFrame, openReplay, openWarren, pauseReplay, replaySecondsOver, scrubber, seek, shown } from '../../support/replay';
+import { STRESS_COLOURS } from '../../src/render/stress-colours';
+import { byTestId, useTestBuild } from '../support/game';
+import { replay } from '../support/hook-m07';
+import type { ReplayInfo } from '../support/hook-m07';
+import { runTest } from '../support/loop';
+import { clickAndRead, failureMarkFrame, openReplay, openWarren, pauseReplay, replaySecondsOver, scrubber, seek, shown } from '../support/replay';
 
 const build = useTestBuild();
 const camera = (page: Page) => page.evaluate(() => window.__bridgeTest!.getCamera());
@@ -51,7 +52,7 @@ const scrubValue = async (page: Page) => Number(await scrubber(page).inputValue(
 test('AC-M7-03: the scrubber runs over every frame; its value, the clock and the state are always the frame shown', async ({ page }) => {
   const opened = await woodReplay(page);
   const last = opened.frameCount - 1;
-  expect(opened.frameCount).toBe(opened.resultFrame + 181);
+  expect(opened.frameCount).toBe(opened.resultFrame + 121); // a loss: 2 s of play-on (AC-M13-12)
   await expect(scrubber(page)).toHaveAttribute('min', '0');
   await expect(scrubber(page)).toHaveAttribute('max', String(last));
   await expect(scrubber(page)).toHaveAttribute('step', '1');

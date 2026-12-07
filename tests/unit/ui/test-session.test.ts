@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { parseDesign } from '../../../src/core/design';
 import { parseLevelSpec } from '../../../src/core/level';
 import { STRESS_COLOURS } from '../../../src/render/stress-colours';
-import { outcomeText, PLAY_ON_SECONDS, SLOW_MOTION, TestSession } from '../../../src/ui/test-session';
+import { outcomeText, playOnSeconds, SLOW_MOTION, TestSession } from '../../../src/ui/test-session';
 import { REPO_ROOT } from '../../support/repo';
 
 const read = (rel: string) => fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures', rel), 'utf8');
@@ -52,16 +52,17 @@ describe('TestSession', () => {
 describe('TestSession: the end of a run (AC-M5-22)', () => {
   const timed = () => new TestSession(parseLevelSpec({ ...JSON.parse(read('levels/m4-analysis.json')), timeLimit: 0.5 }), parseDesign(read('designs/m4-king-post.json'), { anchorIds: ['A1', 'A2'] }));
 
-  it('the clock stops at the result; the scene plays on for PLAY_ON_SECONDS, then the run ends', () => {
+  it('the clock stops at the result; the scene plays on (2 s after a loss), then the run ends', () => {
     const s = timed();
     while (!s.sim.outcome) s.advance(1 / 60);
     expect(s.time).toBeCloseTo(0.5, 9);
     expect(s.ended).toBe(false);
     for (let i = 0; i < 60; i++) s.advance(1 / 60);
     expect(s.sim.time).toBeCloseTo(1.5, 9);
+    expect(s.ended).toBe(false);
     expect(s.info()).toMatchObject({ time: s.time, ended: false });
     for (let i = 0; i < 200; i++) s.advance(1 / 60);
-    expect(s.sim.time).toBeCloseTo(0.5 + PLAY_ON_SECONDS, 9);
+    expect(s.sim.time).toBeCloseTo(0.5 + playOnSeconds('lose'), 9);
     expect(s.info()).toMatchObject({ ended: true, outcome: { outcome: 'lose', reason: 'timeout' } });
     expect(s.advance(1)).toBe(0);
   });

@@ -1,11 +1,13 @@
 // M5 acceptance: a run stops at its result (AC-M5-22), and the speed can be chosen before a test (AC-M5-24).
+// Revised 2026-11-30 for AC-M13-12: the play-on is 1 s after a win and 2 s after a loss (it was 3 s).
 //
-// Contract: getSim().time stops at the time of the result; 3 simulated seconds later the run has ended
+// Contract: getSim().time stops at the time of the result; 1 simulated second later after a win, 2 after a loss, the run has ended
 // (getSim().ended), nothing moves and only Reset works. A toggle button data-testid="test-speed" next to Test
 // switches the starting speed between Normal and Slow-mo ¼× (aria-pressed="true" when slow).
 import { expect, test, type Page } from '@playwright/test';
-import { byTestId, loadFixture, openLevel, useTestBuild } from '../../support/game';
-import type { SimInfo } from '../../support/hook';
+import { byTestId, loadFixture, openLevel, useTestBuild } from '../support/game';
+import type { SimInfo } from '../support/hook';
+import { simM7 } from '../support/hook-m07';
 
 const build = useTestBuild();
 const sim = (page: Page): Promise<SimInfo | null> => page.evaluate(() => window.__bridgeTest!.getSim());
@@ -21,7 +23,7 @@ for (const [material, vehicle, outcome] of [
   ['wood', 'truck', 'lose'],
   ['steel', 'car', 'win'],
 ] as const) {
-  test(`AC-M5-22: the clock stops at the result (${material} + ${vehicle}: ${outcome}); 3 s later the run ends and only Reset works`, async ({ page }) => {
+  test(`AC-M5-22: the clock stops at the result (${material} + ${vehicle}: ${outcome}); ${outcome === 'win' ? '1 s' : '2 s'} later the run ends and only Reset works`, async ({ page }) => {
     await open(page, material, vehicle);
     await byTestId(page, 'test-start').click();
     await expect.poll(async () => (await sim(page))?.outcome?.outcome ?? null, { timeout: 20_000 }).toBe(outcome);
@@ -29,8 +31,8 @@ for (const [material, vehicle, outcome] of [
     await expect(byTestId(page, 'sim-clock')).toHaveText(`${atResult.toFixed(1)} s`);
     await expect(byTestId(page, 'sim-status')).not.toBeEmpty();
 
-    // The scene plays on, but the clock doesn't.
-    await page.waitForTimeout(1000);
+    // The scene plays on, but the clock doesn't. (Revised for AC-M13-12: a shorter play-on, so look sooner.)
+    await page.waitForTimeout(outcome === 'win' ? 300 : 800);
     const playing = (await sim(page))!;
     expect(playing.time).toBe(atResult);
     expect(playing.ended).toBe(false);
@@ -38,6 +40,8 @@ for (const [material, vehicle, outcome] of [
     // Then the run ends: nothing moves, and only Reset is available.
     await expect.poll(async () => (await sim(page))!.ended, { timeout: 5_000 }).toBe(true);
     const ended = JSON.stringify(await sim(page));
+    // It ended 60 frames (1 s) after a win's result, 120 (2 s) after a loss's.
+    expect((await simM7(page))!.frame).toBe(Math.round(atResult * 60) + (outcome === 'win' ? 60 : 120));
     await page.waitForTimeout(500);
     expect(JSON.stringify(await sim(page))).toBe(ended);
     expect((await sim(page))!.time).toBe(atResult);

@@ -8,9 +8,8 @@ import { RunLog } from '../replay/run-log';
 import { BROKEN_COLOUR, STRESS_COLOURS, STRESS_THRESHOLDS, stressBand, type StressBand } from '../render/stress-colours';
 
 export const SLOW_MOTION = 0.25;
-/** Simulated seconds the scene plays on after the result, before the run stops (AC-M5-22). */
-export const PLAY_ON_SECONDS = 3;
-const PLAY_ON_FRAMES = PLAY_ON_SECONDS * 60;
+/** Simulated seconds the scene plays on after the result, before the run stops: 1 after a win, 2 after a loss (AC-M13-12). */
+export const playOnSeconds = (outcome: Outcome['outcome']): number => (outcome === 'win' ? 1 : 2);
 /** Real time beyond this in one animation frame is dropped (e.g. after the tab was hidden). */
 const MAX_FRAME_SECONDS = 0.25;
 
@@ -31,7 +30,7 @@ export interface SimInfo {
   outcome: Outcome | null;
   /** The vehicles driving across, in order. */
   vehicles: string[];
-  /** True once the run has stopped, PLAY_ON_SECONDS after its result. */
+  /** True once the run has stopped, playOnSeconds(outcome) after its result. */
   ended: boolean;
   /** The frame index: it keeps counting through the play-on, while `time` stops at the result (M7). */
   frame: number;
@@ -77,9 +76,10 @@ export class TestSession {
     return this.sim.outcome ? this.sim.result().duration : this.sim.time;
   }
 
-  /** The run has stopped: its result came PLAY_ON_SECONDS ago. */
+  /** The run has stopped: its result came playOnSeconds(outcome) ago. */
   get ended(): boolean {
-    return !!this.sim.outcome && this.sim.frameIndex >= Math.round(this.sim.result().duration * 60) + PLAY_ON_FRAMES;
+    const outcome = this.sim.outcome;
+    return !!outcome && this.sim.frameIndex >= Math.round(this.sim.result().duration * 60) + playOnSeconds(outcome.outcome) * 60;
   }
 
   /** Advance by `realSeconds` of wall-clock time; returns the number of frames simulated. */
