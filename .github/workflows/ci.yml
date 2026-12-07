@@ -8,7 +8,8 @@
 #
 # Jobs run in parallel, each with its own 30-minute timeout (AC-M10-15, revised 2026-11-29): one for everything quick
 # (lint, types, unit and integration tests, level validation, traceability), the acceptance tests in three jobs by
-# milestone (together they take about 25 minutes, which no single job should), and one for the end-to-end workflows and
+# milestone (together about 15 minutes with the fake clock, measured 2026-12-07; the three are about 6, 6 and 3 minutes
+# of tests, so the split stays), and one for the end-to-end workflows and
 # the builds.
 # The first job keeps the name `test`, which is the check name the repository has always had.
 name: CI
