@@ -820,22 +820,25 @@
   display: inline-block;
 }
 
+/* A semi-solid star is half-filled: the left half solid, the right half an outline, all inside the star's own box (AC-M13-15). */
 #ui .star[data-state='assisted'] {
-  color: #fde9b8;
+  color: transparent;
+  background: linear-gradient(90deg, #f59e0b 50%, transparent 50%);
+  -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-stroke: 1.2px #f59e0b;
 }
 
-#ui .star[data-state='assisted']::after {
-  content: '';
-  position: absolute;
-  right: -1px;
-  bottom: 1px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  border: 1.5px solid #f59e0b;
-  background: #fff;
-  -webkit-text-stroke: 0;
+#ui .level-unplayed {
+  color: #6b7280;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+#ui .level-select-key {
+  margin: 6px 0 0;
+  color: #4b5563;
+  font-size: 13px;
 }
 
 #ui .result-assisted,
@@ -1260,4 +1263,35 @@
   #ui .top-main > .toolbar {
     flex: none;
   }
+}
+
+/* The result panel's compact form, while the explanation is open: title, stars and buttons in one row (AC-M13-14). */
+#ui .result-panel[data-compact='true'] {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+#ui .result-panel[data-compact='true'] .result-left {
+  flex: 0 1 auto;
+}
+
+#ui .result-panel[data-compact='true'] .result-right {
+  flex: 1 1 auto;
+}
+
+#ui .result-panel[data-compact='true'] .result-actions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
+#ui .result-panel[data-compact='true'] .result-actions button {
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+/* The row's buttons keep their natural size, Explain included (AC-M13-14). */
+#ui .result-actions button {
+  flex: 0 0 auto;
 }

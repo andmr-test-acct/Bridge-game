@@ -59,7 +59,9 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const levelsCard = el('div', { class: 'screen-card wide' });
   const grid = el('div', { class: 'level-grid' });
   const levelsBack = button('level-select-back', '← Menu', () => game.back());
-  levelsCard.append(el('h2', {}, 'Choose a level'), grid, levelsBack);
+  const levelsKeyLine = el('p', { class: 'level-select-key', 'data-testid': 'level-select-key' }, '◐ Earned with help: pass on your own to fill it in.');
+  levelsKeyLine.hidden = true;
+  levelsCard.append(el('h2', {}, 'Choose a level'), grid, levelsKeyLine, levelsBack);
   levels.append(levelsCard);
 
   // Result panel over the frozen scene; the backdrop counts as "Back to build".
@@ -83,15 +85,20 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const actions = el('div', { class: 'result-actions' });
   const back = button('result-back', 'Back to build', () => game.leaveResult('back'), 'primary');
   const next = button('result-next', 'Next level →', () => game.leaveResult('next'));
+  // After a pass with a next level, Next level is the main button (AC-M13-14); otherwise Back to build is.
+  const setPrimary = (forward: boolean) => {
+    next.classList.toggle('primary', forward);
+    back.classList.toggle('primary', !forward);
+  };
   const toLevels = button('result-levels', 'Level select', () => game.leaveResult('levels'));
   const replay = button('result-replay', '⏪ Replay', () => game.openReplay());
   replay.title = 'Watch the test again: scrub, step and slow it down';
-  actions.append(back, next, toLevels, replay);
+  actions.append(next, back, explain, replay, toLevels);
   // Two columns, so that the panel fits the bottom band (AC-M13-01): the result on the left, what to do on the right.
   const left = el('div', { class: 'result-left' });
   const right = el('div', { class: 'result-right' });
   left.append(title, stars, assistedNote, hintsLine, costLine, thresholds);
-  right.append(banner, explain, actions);
+  right.append(banner, actions);
   panel.append(left, right);
 
   const notice = el('div', { class: 'storage-notice', 'data-testid': 'storage-notice', role: 'status' }, STORAGE_NOTICE);
@@ -118,12 +125,14 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   window.addEventListener('keydown', onKey, true);
 
   let levelsKey = '';
+  let focusedFor: object | null = null;
   const update = () => {
     menu.hidden = game.screen !== 'menu';
     levels.hidden = game.screen !== 'levels';
     if (game.screen === 'levels') {
       const list = game.levelList();
       const key = JSON.stringify(list);
+      levelsKeyLine.hidden = !list.some((l) => l.unlocked && l.stars > l.ownStars);
       if (key !== levelsKey) {
         levelsKey = key;
         grid.replaceChildren(
@@ -141,13 +150,15 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
             tile.append(
               el('span', { class: 'level-number' }, String(i + 1)),
               el('span', { class: 'level-name' }, l.name),
-              l.unlocked
-                ? el('span', { class: 'level-stars', 'aria-label': starsLabel(l.ownStars, l.stars) })
-                : el('span', { class: 'level-stars', 'aria-label': '0 of 3 stars' }, '🔒'),
+              !l.unlocked
+                ? el('span', { class: 'level-stars', 'aria-label': '0 of 3 stars' }, '🔒')
+                : l.ownStars === 0 && l.stars === 0
+                  ? el('span', { class: 'level-stars level-unplayed', 'aria-label': 'Not played yet' }, 'Not played yet')
+                  : el('span', { class: 'level-stars', 'aria-label': starsLabel(l.ownStars, l.stars) }),
               el('span', { class: 'level-assisted', 'data-testid': 'level-tile-assisted' }),
             );
             const starBox = tile.querySelector('.level-stars');
-            if (l.unlocked && starBox) starBox.append(...starElements('level-star', starStates(l.ownStars, l.stars)));
+            if (l.unlocked && starBox && !starBox.classList.contains('level-unplayed')) starBox.append(...starElements('level-star', starStates(l.ownStars, l.stars)));
             tile.addEventListener('click', () => {
               if (l.unlocked) game.openLevel(i);
             });
@@ -164,23 +175,34 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       setText(titleLevel, levelTitle(game.place, game.level, LEVELS));
       setText(titleStatus, r.passed ? 'Passed!' : r.overBudgetBy !== null && r.outcome === 'win' ? `Not passed — over budget by ${money(r.overBudgetBy)}` : 'Not passed');
       title.dataset.passed = String(r.passed);
-      stars.hidden = !r.thresholds;
+      // Compact form while the explanation is open: the title, the stars and the buttons in one row (AC-M13-14).
+      const compact = !!game.explanation;
+      panel.dataset.compact = String(compact);
+      // After a loss there's no star row (AC-M13-15).
+      stars.hidden = !r.thresholds || r.outcome === 'lose';
       const states = game.resultStarStates();
       stars.dataset.stars = String(r.stars);
       stars.dataset.assisted = String(r.assisted);
       stars.replaceChildren(...starElements('result-star', states));
       const outlined = states.includes('assisted');
-      assistedNote.hidden = !(r.passed && r.assisted);
+      assistedNote.hidden = compact || !(r.passed && r.assisted);
       setText(assistedNote, r.passed && r.assisted ? assistedLine(game.visitAssisted, outlined) : '');
       const sandbox = game.place.kind === 'sandbox';
-      hintsLine.hidden = sandbox || r.hintsUsed === 0;
+      hintsLine.hidden = compact || sandbox || r.hintsUsed === 0;
       setText(hintsLine, hintsLine.hidden ? '' : `Hints used: ${r.hintsUsed} of 4`);
       setText(costLine, r.overBudgetBy !== null ? `Cost ${money(r.cost)}, over budget by ${money(r.overBudgetBy)}` : `Cost ${money(r.cost)}`);
-      thresholds.hidden = !r.thresholds;
+      costLine.hidden = compact;
+      thresholds.hidden = compact || !r.thresholds;
       setText(thresholds, r.thresholds ? `★★ at ${money(r.thresholds.two)} or less · ★★★ at ${money(r.thresholds.three)} or less` : '');
-      banner.hidden = !r.banner;
+      banner.hidden = compact || !r.banner;
       setText(banner, r.banner ?? '');
       next.hidden = !r.canGoNext;
+      setPrimary(r.canGoNext);
+      // Enter goes on to the next level: it has the keyboard focus when the panel appears.
+      if (focusedFor !== r) {
+        focusedFor = r;
+        if (r.canGoNext && !game.replay) queueMicrotask(() => next.focus());
+      }
       explain.hidden = !game.canExplain;
       explain.setAttribute('aria-pressed', String(!!game.explanation));
     }
