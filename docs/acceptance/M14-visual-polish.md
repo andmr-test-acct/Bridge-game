@@ -418,7 +418,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - **The floor** (`floorOf`, in metres). Let B be the lowest of the build area's bottom, every anchor and every pier slot's top (what you can build on).
     - `y` is the lowest bank point, unless that would put the water line less than 0.25 m below B: then `y = B − 0.25 − depth` and `lowered` is true. A level with no banks gets that same floor.
     - `lineY = y + depth`: the water's surface, or the bed where there's no water.
-    - A lowered floor makes `validate-levels` warn (code `floor-lowered`), word for word: "floor-lowered: the floor is drawn N m below the road, not at the banks' bottom (M m), so the water stays below where you can build" (question P6).
+    - A lowered floor makes `validate-levels` warn (code `floor-lowered`), word for word: "floor-lowered: the floor is drawn N m below the road, not at the banks' bottom (M m), so the water stays below where you can build" (question P6). N and M are plain decimals with trailing zeros dropped (8.75, 6). *Revised 2026-12-07 (the test-writer needed the format; the user agreed).*
     - *Probed 2026-12-07:* `ground.ts` and `crossings.ts` → no bundled level is lowered. The lines:
 
       | Level | Floor (below the road) | Line (below the road) |
@@ -572,7 +572,7 @@ Use the laptop and then the iPad (landscape), and look out for the following.
 - [ ] Panning shows depth without the background "swimming".
 - [ ] Nothing feels slow on the iPad. If it does, M14d's cache moves forward (decision C9).
 
-*CI time budget:* about 3.5 minutes of new tests: six browser tests (AC-M14-19 to 24) at about 20–30 s each, and logic tests of about 15 s (the colour rules, and the ten wrong attempts and ten references run to the end of their play-on). No acceptance job goes near 20 minutes.
+*CI time budget:* about 0.5 minutes of new tests: seven browser tests (AC-M14-19 to 24), about 15 s in all, and logic tests of about 10 s (the colour rules, and the ten wrong attempts and ten references run to the end of their play-on). No acceptance job goes near 20 minutes. *Revised 2026-12-07 (measured when the tests were written; the user agreed): was about 3.5 minutes, six browser tests at 20–30 s each and logic tests of about 15 s.*
 
 ### Questions for you on M14c (pass 2)
 Numbered so you can answer in one message. (play) marks a choice you'll see.
