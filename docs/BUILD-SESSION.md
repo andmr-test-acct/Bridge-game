@@ -45,6 +45,7 @@ The project runs in two kinds of Claude Code session.
 - **M13d Run scene and results:** 11, 12, 13, 14, 15.
 - **M13e Analysis and touch:** 16, 17, 18, 24, then 23 ("nothing else changes") last.
 - The spec files cover several slices, so run a slice's tests by criterion ID (`--grep AC-M13-nn`), not by file. You may start slice n+1 from slice n's branch while the user play-tests n.
+- M14 (Visual polish) is built only after M13 is finished.
 
 **For each slice:**
 1. Branch `claude/bridge-m13a-build` (then `…m13b-build` and so on), from the latest `main`.
