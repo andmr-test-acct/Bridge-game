@@ -23,7 +23,7 @@ Start and end are the log file's creation and last-write times, so each is accur
 | 9 | `sub` trace and M10, M12, M13 | 08:59:24 | 09:03:16 | 3.9 | Subset re-run | Exit 0 | Final pass |
 | 10 | CI run 1 on PR #15 (5 jobs) | 09:16:11 | 09:31:00 | 14.8 wall (47.4 job-min) | Everything | 2 of 5 jobs red | Useful: the only run on the CI font. See section 8 |
 | 11 | `dj` full acceptance, **local, CI-like font** | 09:39:40 | 10:09:33 | 29.9 | M2 to M13 | 1 failure (AC-M9-17) | Useful: reproduced CI's failures and showed what was left |
-| 12 | `dj-e2e`, same font | 10:09:33 | about 10:13 | about 4 | All e2e | see section 8 | Useful |
+| 12 | `dj-e2e`, same font | 10:09:33 | 10:13:31 | 4.0 | All 14 e2e tests | Pass (exit 0) | Useful |
 | – | About 12 targeted Playwright runs (`--grep` or one spec) | scattered | | about 12 in all | 1 to 28 tests each, 0.1 to 3.0 min | Mixed | Mostly useful, and cheap |
 
 Totals:
@@ -217,7 +217,7 @@ How long it took to find: CI finished at 09:31; the exact local reproduction was
 | Run | Result |
 |---|---|
 | `dj` acceptance, M2 to M13 (29.9 min) | All pass except AC-M9-17, which I fixed after (`2df0534`) |
-| `dj-e2e` | pending when written; see the PR |
+| `dj-e2e` (4.0 min) | All 14 pass |
 
 Timing is not affected by the font: M7 was 354 s against 348 s, M8 336 s against 336 s, M9 396 s against 396 s. M10's logic fell from 115 s to 75 s, because PR #14 rewrote AC-M10-16. M13's browser time was 126 s against 150 s, because fewer tests failed.
 

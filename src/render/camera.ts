@@ -121,7 +121,17 @@ export function frameScene(camera: Camera, scene: Bounds, free: ScreenRect): Scr
   const h = Math.max(scene.maxY - scene.minY, 1e-9);
   const zoom = Math.min(Math.max(free.width, 1) / w, Math.max(free.height, 1) / h);
   camera.setView({ zoom });
-  camera.keepWorldPointAt({ x: (scene.minX + scene.maxX) / 2, y: (scene.minY + scene.maxY) / 2 }, { x: free.x + free.width / 2, y: free.y + free.height / 2 });
+  // Put the scene's centre at the free rectangle's centre. The camera's centre is worked out from the scene and the
+  // rectangle alone, not from where the camera was, so framing the same scene in the same rectangle always gives the
+  // same camera, to the last bit (AC-M9-17 compares it exactly after the compare view opens and closes).
+  const z = camera.zoom;
+  const vp = camera.viewport;
+  camera.setView({
+    center: {
+      x: (scene.minX + scene.maxX) / 2 - (free.x + free.width / 2 - vp.width / 2) / z,
+      y: (scene.minY + scene.maxY) / 2 + (free.y + free.height / 2 - vp.height / 2) / z,
+    },
+  });
   return sceneScreenBox(camera, scene);
 }
 

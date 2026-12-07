@@ -95,6 +95,7 @@ These are the player journeys that E2E tests cover. Each one starts in the miles
 
 ## 6. Conventions
 
+- **Browser font:** Playwright launches Chromium with `tests/support/fonts.conf`, which maps `system-ui` and `sans-serif` to DejaVu Sans, a wide font, on every machine. The app's own font is `system-ui`, which resolves differently on each machine (it did on a laptop and on the CI runner), and a layout that fits a narrow font can overflow a wide one. Check layout in the pinned font, not in your own.
 - **File layout:**
 
   ```
