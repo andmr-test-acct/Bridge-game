@@ -1,6 +1,6 @@
 # M14: Visual Polish, Acceptance Criteria
 
-**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; M14c: pass 1 draft 2026-12-07, decisions answered 2026-12-07 (pass 2 next); other slices pass 1. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
+**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; M14c: pass 2 draft 2026-12-07, for approval; other slices pass 1. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
 
 **M14a decisions (approved 2026-12-01, all as recommended):** (A1) members' touch pick radius stays AC-M12-03's 20 px (no member is drawn wider than 14.5 px from its centre line), replacing the design check's "about 22 px"; (A2) joints capped at 8–12 px radius, anchors at 9–24 px; (A3) the 8 px joint minimum stays, checked on Last crossing on the iPad in play-test; (A4) a broken member is two short outlined, splintered stubs (22% each), not halves; (A5) tested mostly as [Logic] through a DOM-free `drawnStructure(game, camera)`, with three browser tests; (A6) the toolbar's material swatches get a 1 px ink border in M14a.
 
@@ -238,38 +238,336 @@ Use the laptop and then the iPad (landscape), and look out for the following.
 
 ---
 
-## Later slices (pass 1 outline, not approved)
+## M14c: moods and scenery (pass 2 draft 2026-12-07, for approval)
+Built second, after M14a (and after all of M13). Decisions are numbered C1 to C11. To keep them apart, the brief's contrast rules are written "rule C1" and so on. New questions from pass 2 are numbered P1 to P6 (below).
 
-### M14c: moods and scenery (pass 1 draft 2026-12-07, not approved)
-Built second, after M14a. Decisions below are numbered C1 to C10 (to keep them apart from M14a's A1 to A6 and the contrast rules, the contrast rules are written "rule C1" etc.).
+**M14c decisions answered 2026-12-07** (the user: "yes to all", with C8 revised; design check in `docs/design/m14c-pass1-check.md`):
+- **C1:** M14c hides what goes below the floor line and lists each crossing (`lineCrossings`); M14b draws the splash and dust.
+- **C2 and C10 (decided together):** keep the brief's floor depths. The puff fires when wreckage leaves the bottom of the frame or reaches the floor line, whichever comes first. **No extra hold:** AC-M13-12's 2 s play-on after a loss is unchanged. (On The canyon the floor is 0.9 to 6.3 m below the frame, so a landing is never visible and a hold would show nothing.) Re-check in the iPad play-test.
+- **C3:** the Force Analysis wash at 65% (worst C6 case 3.21:1), never above 70%; play-test that the scenery is still recognisable on the iPad.
+- **C4:** the grid in dark ink, 12% for minor lines and 20% for major, at least 1 device pixel wide on the iPad.
+- **C5:** grid spacing is the snap size (1, 0.5 or 0.25 m), major lines on whole metres, thinned when lines would be closer than 8 px (laptop) or 12 px (iPad); it updates at once when the snap changes.
+- **C6:** keep the brief's colours; green props stand at least **1 m** outside the build area (0.5 m is only 15 to 20 px on the iPad). Play-test a green grass cap beside a green "OK" member, and do a quick colour-blind check of ok green against brown earth.
+- **C7:** descriptive mood names (e.g. `meadow-morning`); default by ground: canyon, soil, pier slot, high rock, else meadow.
+- **C8 (revised):** each bank's ground is worked out by the game when a level loads (high rock if its top is above the road, soil if a soil anchor is on its edge, else rock), so the picture always matches the anchors' physics. No `ground` field. **`npm run validate-levels` prints each bank's ground** (for example "bank 2: soil (anchor A2)"), so the designer sees it.
+- **C9:** no scenery cache in M14c; bring it forward only if the iPad play-test feels slow.
+- **C11 (new, from the design check):** with reduced motion, the floor puff is a short fade, and clouds and water stay still; the longer view after a loss adds no movement.
 
-**Scope.** The background behind the bridge, in world space: ten moods as data and the level file's `mood` field; the sky, a sun in a fixed corner, clouds and two parallax ridges; terrain (rock and soil banks, high rock, the gorge's far wall, props); a floor to every gap, with water where the mood has it; hiding what falls below the floor or water line; Force Analysis's wash; the grid's new rules. Water and clouds move on wall-clock time.
+**Scope.** The background behind the bridge, in world space: ten moods as data and the level file's optional `mood` field; the sky, a sun in a fixed corner, clouds and two parallax ridges; terrain (rock, soil and high-rock banks worked out from the level, the gorge's far wall, props); a floor to every gap, with water where the mood has it; hiding what falls below the floor or water line, and listing each crossing for M14b; the canyons' depth haze; Force Analysis's wash; the grid's new rules; a scenery note in `validate-levels`. Water and clouds move on wall-clock time, and stand still with reduced motion.
 
-**Out of M14c:** the splash and dust drawings and the hold before the result (M14b, question C1); the sun's placement in the free scene rectangle and rule C5 (M14e); the scenery cache and frame-time tests (M14d, question C9); the vehicles' look and every effect (M14b). Nothing in the physics, the hook's reports, validation of existing fields or saved progress changes. `LEVEL_SCHEMA_VERSION` stays 2.
+**Out of M14c:** drawing the splash and dust (M14b draws them from M14c's crossings, decision C1); any hold before the result (none, C2); the sun's place in the free scene rectangle and rule C5 (M14e); the scenery cache and frame-time tests (M14d, C9); the vehicles' look and every effect (M14b). Nothing in the physics, the hook's existing reports, the validation of existing fields or saved progress changes. `LEVEL_SCHEMA_VERSION` stays 2.
 
-**Planned criteria** (one line each; pass 2 writes them in full):
-- **AC-M14-17** `[Logic]` Ten moods as data (`src/render/moods.ts`, DOM-free); each bundled level names its mood; a level with no `mood` loads with a default by terrain (question C7); an unknown mood fails `validateLevel` with `mood: unknown value 'x'`; older level files and saved progress load unchanged.
-- **AC-M14-18** `[Logic]` Rules C1, C3 and C6, computed from the palette for every mood in `MOODS` (so a mood added later is checked too), with ramps sampled every 1%; and the props rule (question C6).
-- **AC-M14-19** `[Logic]` + `[Browser]` Terrain from the level's banks and anchors: rock, soil and high rock (question C8), the gorge's far wall from road level to the floor, props only outside the build area. New DOM-free `sceneryOf(level, viewport)` and hook `getScenery()`; one browser wiring test.
-- **AC-M14-20** `[Logic]` + `[Browser]` A floor to every gap at the banks' lowest point, with water `depth` m deep where the mood has water; members, joints, wreckage and vehicles aren't drawn below that line (the hook still reports where they are); a DOM-free `lineCrossings(frames, scenery)` lists each crossing for M14b; the canyon's depth haze.
-- **AC-M14-21** `[Browser]` Water and clouds move on wall-clock time: they move while a test is paused, the replay's frames don't change, and under `prefers-reduced-motion: reduce` the clouds stand still. A test hook freezes the clock.
-- **AC-M14-22** `[Logic]` + `[Browser]` The sky's three stops, the sun in its mood's corner (none when overcast), 2, 3 or 5 clouds by time of day, and parallax 0.3× and 0.6× when you pan (the sky fixed).
-- **AC-M14-23** `[Logic]` + `[Browser]` Force Analysis (both colour modes) and the compare view wash the scenery towards white by the decided amount (question C3); closing Force Analysis removes it; members, labels and arrows are drawn above the wash.
-- **AC-M14-24** `[Logic]` + `[Browser]` The grid: Build only (hidden in Test mode, the replay, Force Analysis and the compare view), clipped to the build area, at the snap size you chose (question C5), in the decided colour (question C4), and kept while you drag. (check in play-test)
+### Conventions (M14c)
+These fix the interfaces the tests rely on. The full contract will be in the header of `tests/support/hook-m14.ts`, with M14a's.
 
-**Conventions to fix in pass 2** (sketch): `MOODS: Record<MoodId, Mood>` with the brief's §2 colours, `timeOfDay`, `floor: { kind, depth, bed, water: { surface, deep, foam } | null }` and `props`; `moodOf(level): { id; source: 'level' | 'default' }`; `sceneryOf(level, viewport)` → `{ mood, sky, sun, clouds, banks: { ground: 'rock' | 'soil' | 'high-rock' }[], farWall, floor: { y, lineY, kind, belowFrame }, props: { kind, box, colours }[], grid, wash, reducedMotion }`; `lineCrossings(frames, scenery)` → `{ frame, at: Vec2, kind: 'splash' | 'dust', what: { joint } | { vehicle }, belowFrame }[]`; hooks `getScenery()` and `setSceneryClock(seconds | null)`; `getDrawOrder()` gains layer names before `road-members` (`sky`, `far`, `near`, `terrain`, `water`, `wash`, `grid`).
+- **Moods** (`src/render/moods.ts`, new, DOM-free; colours are data, about 25 per mood):
+  ```
+  MoodId = 'meadow-morning' | 'meadow-midday' | 'quarry-midday' | 'farmland-afternoon' | 'river-morning'
+         | 'alpine-afternoon' | 'marsh-overcast' | 'river-dusk' | 'canyon-midday' | 'canyon-sunset'
+  FloorKind = 'stream' | 'scree' | 'ditch' | 'river' | 'white-water' | 'marsh' | 'canyon'
+  Mood = {
+    id: MoodId;
+    timeOfDay: 'morning' | 'midday' | 'afternoon' | 'overcast' | 'dusk' | 'sunset';
+    sky: [string, string, string];                  // top, middle, bottom
+    sun: { colour: string; side: 'left' | 'right' } | null;
+    clouds: { fill: string; shade: string };
+    far: string; near: string; horizonTrees: string; snowcaps: string | null;
+    earth: string; strata: string; cap: string; outcrop: string | null;
+    floor: { kind: FloorKind; bed: string; depth: number;            // depth of water, m
+             water: { surface: string; deep: string; foam: string } | null;
+             crossing: 'splash' | 'dust' };
+    vegetation: string[];                           // leaf, second leaf, trunk, then extras (reeds)
+    props: PropKind[];
+  }
+  ```
+  - `MOODS: Record<MoodId, Mood>`; `moodOf(level): { id: MoodId; source: 'level' | 'default' }`; `FA_WASH = 0.65`.
+  - **Derived colours** (`mix` is linear in sRGB, as in the brief): `bridgeBand(mood)` returns `skyTop`, `skyMid`, `skyBottom`, `washedFar = mix(far, skyBottom, 0.35)`, `washedNear = mix(near, skyBottom, 0.2)`, `farWall = mix(earth, skyBottom, 0.45)`, `earth` and `horizonTrees = mix(horizonTrees, skyBottom, 0.30)` (question P2). `soilCap(mood) = mix(cap, earth, 0.35)`.
+  - `mix(a, b, t)` joins `contrastRatio` and `deltaE2000` in `src/render/looks.ts` (M14a).
+- **Scenery** (`src/render/scenery.ts`, new, DOM-free):
+  - `groundOf(level): { ground: 'rock' | 'soil' | 'high-rock'; soilAnchors: string[] }[]`, one per bank, in file order.
+  - `floorOf(level, mood): { y; lineY; depth; kind; crossing; lowered: boolean }`, in metres.
+  - `sceneryOf(level, camera, opts): Scenery`, where `opts = { look: 'build' | 'test' | 'replay' | 'fa' | 'compare'; clock: number; reducedMotion: boolean; gridSize: number; coarsePointer: boolean }`. It says what `drawScenery` draws this frame, and `drawScenery` draws from it, as `drawnStructure` works for the bridge (M14a).
+  - `lineCrossings(frames: ReplayFrame[], nodes: string[], floor, viewBottomY: number): Crossing[]`.
+  ```
+  Scenery = {
+    mood: { id: MoodId; source: 'level' | 'default' };
+    look: 'build' | 'test' | 'replay' | 'fa' | 'compare';
+    sky: { stops: [string, string, string]; horizonY: number };                       // CSS px
+    sun: null | { at: Vec2; radius: number; colour: string; side: 'left' | 'right' };  // CSS px
+    clouds: { at: Vec2; fill: string; shade: string }[];                               // CSS px
+    parallax: { far: number; near: number };          // screen x of each ridge layer's origin, CSS px
+    banks: { index: number; ground: 'rock' | 'soil' | 'high-rock'; soilAnchors: string[];
+             fill: string; cap: string; outline: { colour: string; width: number } }[];
+    farWall: null | { box: Bounds; colour: string };                                    // metres
+    floor: { y: number; lineY: number; depth: number; kind: FloorKind; crossing: 'splash' | 'dust';
+             bed: string; water: { surface: string; deep: string; foam: string } | null;
+             lowered: boolean; clipY: number };          // y, lineY in metres; clipY in CSS px
+    haze: null | { top: number; bottom: number; colour: string; alpha: number };       // metres
+    props: { kind: PropKind; box: Bounds; colours: string[] }[];                        // metres
+    wash: number;                                        // 0, or FA_WASH
+    grid: null | { step: number; minPx: number; majorEvery: number; area: Bounds;
+                   minor: { colour: string; alpha: number }; major: { colour: string; alpha: number }; width: number };
+    motionClock: number;                                 // the seconds clouds and water were drawn at
+    reducedMotion: boolean;
+  }
+  Crossing = { frame: number; what: { joint: string } | { vehicle: number }; at: Vec2;   // metres
+               edge: 'line' | 'frame'; kind: 'splash' | 'dust' }
+  ```
+- **Drawing:** `drawScene(ctx, camera, scene, dpr)` is replaced by `drawScenery(ctx, camera, scenery, dpr)`. `app.ts` and the compare view's panes call it.
+- **Test hook:**
+  - `getScenery(): Scenery & { crossings: Crossing[] }`, for the last frame drawn on the main canvas. `crossings` lists those of the current run, or of the replay up to the frame shown; otherwise `[]`.
+  - `setSceneryClock(seconds: number | null)`: fixes the motion clock; `null` lets it run on wall-clock time (question P1).
+  - `getDrawOrder()` (AC-M13-11) gains the layer names `sky`, `far`, `near`, `terrain`, `water`, `wash` and `grid`, in that order, before every structure layer. A layer that draws nothing in a frame isn't listed (no `water` on the canyons, no `wash` in Build, no `grid` in Test mode).
+  - `getScene()` is unchanged (AC-M2-06): `grid.spacing` is still the level's `gridSpacing`. The drawn grid is in `getScenery().grid`.
+- **Reduced motion:** `matchMedia('(prefers-reduced-motion: reduce)')`, read at start and on its change event.
+- **Coarse pointer** (the grid's 12 px threshold): `(any-pointer: coarse)`, the same query as the stylesheet (M12).
+- **Fixtures** (probed below): each level's M11 wrong attempt (`--wrong`) and reference; Heavy river's wrong attempt at replay frame 210; a draft level file `m14c-shallow.json` (a build area reaching below the banks' bottom) for the lowered floor, written with the tests.
+- **Framing:** numbers that depend on where the frame's bottom edge lies use M13's planned panel sizes, as M14a's zooms do. *To be re-probed once M13b is built, before the tests are written.*
 
-**What M14c exposes for M14b:** `lineCrossings` (where, when and splash or dust, and whether it's below the frame); the floor's bed and foam colours and each bank's earth colour (dust, splash, decision 8's anchor puff); the `reducedMotion` flag; the clip line, so effects can be hidden below it too.
+### Moods and their colours
+- **AC-M14-17** `[Logic]` (§7.3, §11; brief §2, §6 item 4; decisions 6, C7). **Ten moods, one per level, as data.**
+  - `MOODS` holds exactly these ten moods. Their colours are the brief's §2 table, value for value (the test holds a copy of the table; derived colours are computed, not stored):
 
-**Dependencies.**
-- **M13:** the free scene rectangle and framing (AC-M13-01, 02) decide whether the line is in view; the play-on (AC-M13-12) and the result scene (AC-M13-13) bound when wreckage can reach the floor; `getDrawOrder()` (AC-M13-11) gains layer names; the colour modes (AC-M13-16) both get the wash. M13b is being built, so the framing numbers below are approximations, *to be re-probed once M13b is built*.
-- **M14a:** the clip line applies to `drawnStructure`'s members, joints and anchors; AC-M14-05's soil plate and rock footing now sit on mood earths (probed below); `contrastRatio` and `deltaE2000` are reused.
-- **M14b:** draws the splash and dust from `lineCrossings`, and the hold (question C2) if it goes there. Until M14b, wreckage just vanishes at the line in M14c's build.
-- **M14d:** caches what M14c draws; M14e moves the sun.
+    | Mood | Level | Time of day | Floor | Water depth | Crossing |
+    |---|---|---|---|---|---|
+    | `meadow-morning` | First crossing | morning | stream | 0.5 m | splash |
+    | `meadow-midday` | Wider gap | midday | stream | 0.5 m | splash |
+    | `quarry-midday` | Stronger stuff | midday | scree | 0.1 m (a trickle) | dust |
+    | `farmland-afternoon` | Soft ground | afternoon | ditch | 0.3 m | splash |
+    | `river-morning` | River crossing | morning | river | 1.6 m | splash |
+    | `alpine-afternoon` | Cable stays | afternoon | white-water | 1.6 m | splash |
+    | `marsh-overcast` | Marsh | overcast | marsh | 0.5 m | splash |
+    | `river-dusk` | Heavy river | dusk | river | 1.6 m | splash |
+    | `canyon-midday` | The canyon | midday | canyon | none | dust |
+    | `canyon-sunset` | Last crossing | sunset | canyon | none | dust |
 
-**Probe results (M14c).**
-- *Probed 2026-12-07:* `node -e` over `src/levels/*.json` → every bank is a rectangle; the lowest bank point is −6 m on eight levels and −14 m on The canyon and Last crossing (the brief's "14 m down"). The level files have no floor or water field, so the floor's y comes from the banks and its kind and depth from the mood. High rock (banks above road level): Cable stays (to 3 m), Marsh (to 5 m), The canyon and Last crossing (to 8 m). Soil anchors: Soft ground, Marsh (A1, A2) and Last crossing (A1, A2); on Last crossing A1 at (0, 0) also touches the high rock column, so "high rock" must be decided before "soil" (question C8).
-- *Probed 2026-12-07:* scratch `m14c/lines.ts` (each level's `--wrong` fixture, with AC-M13-12's 2 s play-on; line = floor + the brief's depth: stream and marsh 0.5 m, river and white water 1.6 m, ditch 0.3 m *(a guess)*, scree and canyon dry):
+    - `marsh-overcast` has `sun: null`. Both canyon moods have `water: null` and `depth: 0`. Marsh's `outcrop` is `#8a8580`; every other mood's is `null`.
+    - **The ditch's 0.3 m and the scree's 0.1 m are design choices:** the brief gives no depth ("a murky puddle", "a trickle"). No physics depends on them.
+    - *Probed 2026-12-07:* scratch `m14c/crossings.ts wrong` with Soft ground's water at 0, 0.1, 0.3 and 0.5 m → wreckage first reaches the line at 2.28, 2.27, 2.25 and 2.23 s, so the choice moves the first crossing by under 0.05 s. Stronger stuff at 0 or 0.1 m: 2.80 s both times.
+  - **Every bundled level names its mood** in a new optional field, `mood`, as in the table.
+  - **Validation** (`validateLevel`), word for word:
+    - "mood: unknown value 'jungle'" for a string that isn't a mood ID;
+    - "mood: must be a string" for any other type.
+    - A level without `mood` is valid.
+  - **A level without `mood`** gets one from its ground (decision C7), the first that applies:
+    1. its floor (the lowest bank point) is 10 m or more below the road → `canyon-midday`;
+    2. it has a soil anchor → `farmland-afternoon`;
+    3. it has a pier slot → `river-morning`;
+    4. it has high rock (a bank whose top is above the road) → `alpine-afternoon`;
+    5. otherwise → `meadow-morning`.
+    - `moodOf(level)` then returns `{ id, source: 'default' }`; with a named mood, `source: 'level'`.
+    - *Probed 2026-12-07:* scratch `m14c/ground.ts` (each level's floor, pier slots, soil anchors and high rock) with the order above → with `mood` removed, First crossing, Wider gap and Stronger stuff get `meadow-morning`; Soft ground and Marsh `farmland-afternoon` (soil comes before high rock); River crossing and Heavy river `river-morning`; Cable stays `alpine-afternoon`; The canyon and Last crossing `canyon-midday`. Five levels' named moods are their defaults; the other five are named on purpose.
+  - **Older data loads as before:**
+    - a v1 level file, and a v2 file without `mood`, load, validate and play with the default mood. `migrateLevel` doesn't add `mood`: the default is worked out when the level loads, never written;
+    - saved progress, designs and their storage keys don't change, and nothing about the mood is saved;
+    - a level loaded from a file (M11) with `"mood": "canyon-sunset"` shows that mood.
+- **AC-M14-18** `[Logic]` (§11; brief §1.6, §3.5, §6 items 3 and 6; decisions C3, C6). **Every mood passes the contrast rules, worked out from the palette.**
+  - For **every mood in `MOODS`** (so a mood added later is checked too), and every colour c in `bridgeBand(mood)`:
+    - **rule C1:** `contrastRatio(INK, c) ≥ 3.0`;
+    - **rule C3:** `deltaE2000(s, c) ≥ 15` for each stress colour s in `STRESS_COLOURS`.
+    - *Probed 2026-12-07:* scratch `m14c/moods.mjs` (pass 1) → rule C1 lowest 3.09:1 (`canyon-sunset`, sky top), next 3.46 (`river-dusk`); rule C3 lowest 16.9 (`canyon-midday`, danger against the earth), as the brief says.
+    - *Probed 2026-12-07:* scratch `node` check of the horizon trees, tinted towards the sky's bottom colour → at the brief's 25% tint, `river-morning`'s trees are **14.8** from ok green (fails rule C3); at 30% the lowest is 16.2 (`river-morning`) and ink against them at least 4.15:1 (`canyon-sunset`). So with question P2's 30% tint, rule C3's lowest becomes 16.2.
+  - **Rule C6 (Force Analysis), at `FA_WASH`:** for every colour `analysisColour(state, u, 1)` with state tension or compression and u = 0, 0.01, …, 1.50 (the overloaded range included), and the slack grey: the larger of (its contrast against `INK`) and (its lowest contrast against the band's colours washed as `mix(c, '#ffffff', FA_WASH)`) is ≥ 3.0.
+    - `FA_WASH` is 0.65, and the test also checks it's at most 0.70 (decision C3).
+    - *Probed 2026-12-07:* scratch `m14c/wash65.mts` with the real `analysisColour`, 303 colours → at 0.65 the lowest is **3.21:1** (`canyon-sunset`, tension `#3a6ead`); at the brief's 0.55 it's 2.96 (fails); at 0.70, 3.33.
+  - **Props (decision C6):** on every bundled level, every prop in `sceneryOf(…).props`:
+    - stands on a bank's top (its box's bottom within 0.05 m of the top at its x), except reeds, which stand on the floor;
+    - doesn't overlap the build area;
+    - if any of its colours is within ΔE2000 15 of a reserved colour, its box is at least **1 m** from the build area. The reserved colours are the brief's §1.1: the stress and broken colours, the Force Analysis ramps (sampled every 1%), slack, highlight, selection, the guide outline and the six building-feedback colours.
+    - *Probed 2026-12-07 (pass 1):* scratch `m14c/props.mjs` → 21 of the brief's leaf, cactus, cap, hay and strata colours are within ΔE2000 15 of a reserved colour (the closest, cactus `#4f9a4a`, is 2.4 from ok green), so the 1 m rule does the work. Reeds (`#8a8a3a`) are 17.5 from ok green and 18.9 from the reaction arrows, so they may stand in the water below the build area.
+    - *Risk:* where props stand can only be checked once they're placed; this test is the check.
+  - **The grass cap** is part of its bank, not a prop. Its ink outline carries it; a green cap beside an ok-green member is checked in play-test (decision C6).
+  - **The test reads the palette, not a copy of it:** `MOODS`, `STRESS_COLOURS`, `analysisColour` and `FA_WASH`.
+
+### Terrain, the floor and the line
+- **AC-M14-19** `[Logic]` + `[Browser]` (§7.1, §11; brief §3.1; decision C8; extends AC-M10-13). **The banks follow the level, and `validate-levels` prints them.**
+  - **Each bank's ground** (`groundOf(level)`, worked out when the level loads; no new field), the first that applies:
+    1. its top is above the road (the higher of `road.start.y` and `road.end.y`) → `high-rock`;
+    2. a soil anchor lies on its outline (within 0.01 m) → `soil`, with those anchors in `soilAnchors`;
+    3. otherwise → `rock`.
+    - *Probed 2026-12-07:* scratch `m14c/ground.ts` →
+
+      | Level | Banks |
+      |---|---|
+      | Soft ground | 1 soil (A1), 2 soil (A2) |
+      | Marsh | 1 soil (A1), 2 soil (A2), 3 and 4 high rock |
+      | Last crossing | 1 soil (A1), 2 soil (A2), 3 and 4 high rock. A1 and A2 also touch the rock columns, which stay high rock |
+      | Cable stays, The canyon | 1 and 2 rock, 3 and 4 high rock |
+      | The other five | 1 and 2 rock |
+
+  - **The anchors and banks agree:** every soil anchor lies on a bank that's soil or high rock, and every soil bank has at least one soil anchor. So the picture can't contradict the physics.
+  - **How each ground is drawn** (`getScenery().banks`; each outlined in `#1e1b2e`, 2.5 px):
+    - **rock:** `fill` is the mood's `earth`, with strata bands about every 1.6 m below the top and a cap band 0.25–0.45 m deep (`cap` is the mood's `cap`);
+    - **soil:** `fill` is `earth`, with wavy bands and pebble dots instead of strata; `cap` is `soilCap(mood)`, so it reads muddier;
+    - **high rock:** `fill` is the mood's `outcrop` where it has one (Marsh), else `earth`, with its own cap; the canyon moods add mesa bands.
+    - Everything beyond `fill`, `cap` and the outline is checked in play-test.
+  - **The gorge's far wall:** a box from `road.start.x` to `road.end.x`, from road level down to the floor's `y`, in `farWall`, drawn behind the banks.
+    - *Probed 2026-12-07:* `ground.ts` and the level files → on every bundled level the road's ends are the banks' inner top corners (for example First crossing: road 0 to 8 m, banks −6 to 0 and 8 to 14 m).
+  - **`validate-levels`** prints a note straight after "✓ schema" for each level that passes the schema:
+    - Soft ground: `  · scenery: mood farmland-afternoon; floor 6 m below the road (ditch, 0.3 m of water); bank 1: soil (anchor A1); bank 2: soil (anchor A2)`;
+    - Last crossing: `  · scenery: mood canyon-sunset; floor 14 m below the road (canyon, no water); bank 1: soil (anchor A1); bank 2: soil (anchor A2); bank 3: high rock; bank 4: high rock`;
+    - several soil anchors on one bank: `soil (anchors A1, A3)`; a level without `mood`: `mood meadow-morning (default)`.
+    - With `--json` it's a check `{ name: 'scenery', status: 'info', code: null, message: 'scenery: …' }`.
+    - It's a note, so the summary's counts don't change. A lowered floor adds a warning (AC-M14-20).
+    - *Probed 2026-12-07:* `npm run validate-levels -- --level soft-ground` → today's block is "✓ schema", seven more ✓ lines, then "· calibrated: best checked design $1,821, difficulty 4"; a note prints as "  · ". `tests/unit/validation/validate.test.ts` reads the calibration note as the last check, which is why the new note goes after "schema".
+  - **`[Browser]` wiring:** on Soft ground, `getScenery()` reports mood `farmland-afternoon` from the level and banks `soil` (A1) and `soil` (A2), and equals `sceneryOf(level, camera, …)` for that frame.
+- **AC-M14-20** `[Logic]` + `[Browser]` (§11; brief §3.2, §3.3; decisions 3, C1, C2, C10). **A floor to every gap; what falls past it is hidden, and each crossing is listed.**
+  - **The floor** (`floorOf`, in metres). Let B be the lowest of the build area's bottom, every anchor and every pier slot's top (what you can build on).
+    - `y` is the lowest bank point, unless that would put the water line less than 0.25 m below B: then `y = B − 0.25 − depth` and `lowered` is true. A level with no banks gets that same floor.
+    - `lineY = y + depth`: the water's surface, or the bed where there's no water.
+    - A lowered floor makes `validate-levels` warn (code `floor-lowered`), word for word: "floor-lowered: the floor is drawn N m below the road, not at the banks' bottom (M m), so the water stays below where you can build" (question P6).
+    - *Probed 2026-12-07:* `ground.ts` and `crossings.ts` → no bundled level is lowered. The lines:
+
+      | Level | Floor (below the road) | Line (below the road) |
+      |---|---|---|
+      | First crossing, Wider gap | 6 m | 5.5 m |
+      | Stronger stuff | 6 m | 5.9 m |
+      | Soft ground | 6 m | 5.7 m |
+      | River crossing, Cable stays, Heavy river | 6 m | 4.4 m (0.4 m below the build area, the closest) |
+      | Marsh | 6 m | 5.5 m |
+      | The canyon, Last crossing | 14 m | 14 m |
+
+  - **Drawing:**
+    - the bed fills from `y` down to the bottom of the view, across the whole width, behind the banks, so no sky shows under a bank (as it does today);
+    - water fills from `lineY` down to `y` wherever there's no bank, after the banks (layer `water`): a gradient from `surface` to `deep`, with a foam line in `foam` on top;
+    - the scree's trickle and the marsh's reeds are details checked in play-test.
+  - **Below the line is hidden.** Every layer after `grid` (members, vehicles, joints, anchors, piers, halos, rings, labels and arrows) is drawn only above `clipY`, the line's screen y. So a pier looks as if it stands in the river.
+    - **The hook is unchanged:** `getSim()`, `getReplay()` and `getDrawnStructure()` still report where everything is, below the line too.
+    - *Probed 2026-12-07:* `crossings.ts ref` → in the ten references no joint or wheel goes lower than 2 m below the road (First crossing and Wider gap), so nothing crosses on a win. River crossing's and Heavy river's pier reaches 6 m down, so its bottom 1.6 m is hidden by the water.
+  - **Crossings** (decisions C2 and C10: the puff fires where wreckage leaves the bottom of the frame or reaches the floor line, whichever comes first):
+    - `lineCrossings(frames, nodes, floor, viewBottomY)` lists the first frame on which each joint, and each vehicle's lowest wheel, goes below `max(floor.lineY, viewBottomY)`. Each joint and vehicle appears at most once, in frame order.
+    - `edge` is `'line'` when the line is the higher of the two, else `'frame'`. `at` is where it crossed on that frame. `kind` is the mood's `crossing`.
+    - `viewBottomY` is the world y of the free scene rectangle's bottom edge (`getLayout().freeRect`, AC-M13-02) on the frame drawn (question P3). In the replay the replay bar takes the bottom band, so that edge can be higher than in the run.
+    - The same frames and the same view always give the same list (deterministic).
+    - **On every wrong attempt** (each level's `--wrong`, with the 2 s play-on of AC-M13-12), the list isn't empty, and its first crossing comes after the result frame and before the run ends. So the result scene (frame b − 1, AC-M13-13) never has anything below the line.
+    - *Probed 2026-12-07:* scratch `m14c/crossings.ts wrong`, with M13's framing approximated (free rectangles 980 × 704 and 1280 × 704 on the laptop, 764 × 664 and 1024 × 664 on the iPad, rail open and closed). First crossing in seconds, and which edge:
+
+      | Level | Result | Run ends | Laptop, rail open / closed | iPad, rail open / closed |
+      |---|---|---|---|---|
+      | First crossing | 0.55 | 2.55 | frame 1.27 / frame 1.22 | line 1.32 / frame 1.22 |
+      | Wider gap | 0.70 | 2.70 | line 1.32 / frame 1.18 | line 1.32 / line 1.32 |
+      | Stronger stuff | 1.93 | 3.93 | line 2.80 / frame 2.70 | line 2.80 / line 2.80 |
+      | Soft ground | 2.00 | 4.00 | line 2.25 / frame 2.20 | line 2.25 / frame 2.22 |
+      | River crossing | 2.12 | 4.12 | line 2.53 on every viewport | |
+      | Cable stays | 0.35 | 2.35 | line 1.10 on every viewport | |
+      | Marsh | 0.53 | 2.53 | line 1.22 on every viewport | |
+      | Heavy river | 2.40 | 4.40 | line 3.23 on every viewport | |
+      | The canyon | 0.73 | 2.73 | frame 2.25 / frame 1.98 | frame 2.48 / frame 2.15 |
+      | Last crossing | 0.33 | 2.33 | frame 1.88 / frame 1.58 | line 1.88 / frame 1.77 |
+
+      On The canyon the first crossing is only 0.25–0.75 s before the run stops, so a 0.6 s puff may be cut short (accepted with decision C2; M14b's concern; re-check in the iPad play-test). *These times depend on M13b's framing: re-probe once it's built.*
+    - **On every reference:** the list is empty.
+  - **Depth haze** on moods whose floor is 10 m or more below the road (both canyons): a gradient from clear at 1 m below the build area's bottom to the sky's bottom colour at 80% at the floor, over the far wall and banks and under every structure layer (check in play-test).
+    - *Probed 2026-12-07:* scratch `node` check → ink against the hazed earth and far wall is at least 8.16:1 at 80% and 6.27:1 at 40% (`canyon-sunset`).
+  - **`[Browser]`:** Heavy river's wrong attempt, in the replay at frame 210: at least one joint lies below the line and inside the free scene rectangle. The pixel at that joint's screen position is not within 40 per channel of the joint's white (`#ffffff`); `getReplay()` still reports the joint there; and `getScenery().crossings` has an entry with `edge: 'line'` and `kind: 'splash'`.
+    - *Probed 2026-12-07:* scratch `m14c/below.ts heavy-river -4.4 -6.5` → on frame 210 (3.50 s) LT3 is at about (5.1, −4.8) m, and LJ1, LJ3, LT2 and LT4 between 5.1 and 5.8 m down; the result is on frame 144 and the replay ends on frame 264.
+
+### Sky, motion and parallax
+- **AC-M14-21** `[Logic]` + `[Browser]` (§11; brief §3.3, §3.4, §4; decision C11). **Water and clouds move on wall-clock time; reduced motion stills them.**
+  - **Motion** (from `motionClock`, check in play-test): each cloud drifts sideways at 2–4 px/s and wraps round; the water's surface is two summed sine waves (amplitude about 0.06 m, at about 1.6 and 1 radians per second), with about 14 pale shimmer triangles drifting at about 0.35 m/s.
+    - *Logic:* `sceneryOf` at clock 0 and clock 10 s puts each cloud 20–40 px apart (allowing for the wrap).
+  - **Wall-clock, not simulation time:** clouds and water keep moving in Build and while a test is paused. The replay's frames (`getReplay()`), `getSim()` and every other report are the same whatever the clock.
+  - **Reduced motion (decision C11):** with `prefers-reduced-motion: reduce`, `reducedMotion` is true and `motionClock` stays 0, so clouds and water stand still. A change of the setting takes effect on the next frame. (M14b's floor puff becomes a short fade; M14c adds no other motion.)
+  - **The test clock:** `setSceneryClock(s)` fixes `motionClock` at s seconds; `setSceneryClock(null)` lets it run. Automated browsers start with it fixed at 0 (question P1).
+  - **`[Browser]`:** on First crossing, start a test and pause it. With `setSceneryClock(null)`, two reads 1 s apart: `motionClock` has advanced by 0.8–1.2 s, a cloud has moved at least 2 px, and `getSim()`'s time hasn't changed. Then with reduced motion emulated (`page.emulateMedia({ reducedMotion: 'reduce' })`): `reducedMotion` is true, `motionClock` is 0, and two reads 1 s apart give the same cloud positions.
+- **AC-M14-22** `[Logic]` + `[Browser]` (§11; brief §3.4; extends AC-M13-11). **The sky, a sun, clouds and parallax, behind everything.**
+  - **Sky:** a vertical gradient through the mood's three stops: the top at the canvas's top, the middle halfway down to the horizon, the bottom at the horizon and below it. The horizon (`horizonY`) is road level's screen y, or 3 m above it on the canyon moods (check in play-test).
+  - **Sun:** none on `marsh-overcast`. Otherwise a 12-sided disc 26 px in radius, with a soft glow twice its size at 25% alpha, centred at 12% (`left`) or 88% (`right`) of the canvas's width and 22% of its height, fixed to the screen (check in play-test).
+    - Sides: morning and sunset on the left; midday, afternoon and dusk on the right.
+    - This holds until M14e places it in the free scene rectangle and keeps it clear of members (rule C5). See question P4 on its colour.
+  - **Clouds:** 2 at midday; 3 in the morning, afternoon, dusk and sunset; 5 when overcast. Fill and shade: `#ffffff` and `#cfe4f4` by day, `#f0a0a0` and `#a8607e` at dusk, `#f4a6a0` and `#a86a88` at sunset. Each lies in the top 40% of the canvas and is fixed to the screen apart from its drift.
+    - *Probed 2026-12-07:* scratch `node` check → every cloud colour has contrast at least 3.71:1 against ink and is at least ΔE2000 22.6 from every stress colour.
+  - **Parallax** (horizontal): when you pan by d CSS px, the far ridge's origin moves 0.3 d and the near ridge's 0.6 d (each within 0.5 px); terrain and the bridge move d; the sky, sun and clouds don't move. Vertically the ridges keep their horizon at `horizonY`. How the ridges scale when you zoom is checked in play-test.
+  - **Draw order:** `getDrawOrder()` begins `sky`, `far`, `near`, `terrain`, then `water` (when the mood has water), `wash` (AC-M14-23) and `grid` (AC-M14-24), and every structure layer of AC-M13-11 comes after them, in its existing order.
+    - *Extends AC-M13-11 (dated note to add on approval):* "*Extended by AC-M14-22 (2026-12-07):* the scenery's layers come first; the order of the structure layers is unchanged."
+  - **`[Browser]`:** on First crossing with the clock fixed: `sun.side` is `left` and there are 3 clouds. Drag the scene 100 px to the right with the mouse: `parallax.far` grows by 30 ± 0.5 px and `parallax.near` by 60 ± 0.5 px, while the sun and clouds don't move. In Build the draw order starts `sky, far, near, terrain, water, grid`.
+
+### Force Analysis's wash and the grid
+- **AC-M14-23** `[Logic]` + `[Browser]` (§4, §11; brief §1.6 rule C6, §7; decision C3). **Force Analysis washes the scenery, never the bridge.**
+  - `wash` is `FA_WASH` (0.65) while Force Analysis is open, in both colour modes (AC-M13-16), and in the compare view's panes (M9). It's 0 in Build with Force Analysis closed, in Test mode, in the replay and in the result scene.
+  - **How:** one `#ffffff` rectangle at alpha 0.65 over the whole canvas, in layer `wash`, after `water` and before every structure layer. So each scenery colour becomes `mix(c, '#ffffff', 0.65)`, as rule C6 assumes (AC-M14-18). Clouds and water are washed too.
+  - **Never the bridge:** members, joints, anchors, piers, the vehicle, arrows, labels, the guide and building feedback are drawn above it, unwashed; AC-M14-04's `fa` look is unchanged.
+  - **Closing Force Analysis** removes the wash on the next frame drawn.
+  - **`[Browser]`:** on First crossing with the reference loaded and the clock fixed, take a sky point outside the build area and clear of the sun and clouds. Its pixel in Force Analysis is within 4 per channel of `mix(its pixel in Build, '#ffffff', 0.65)`, in both colour modes. After closing Force Analysis it's back to the Build pixel, within 2 per channel.
+- **AC-M14-24** `[Logic]` + `[Browser]` (§3; decisions 7, C4, C5; check in play-test). **The grid shows where joints will land, only while you build.**
+  - **When:** `grid` is set only in Build with Force Analysis closed, including while you place, drag or select (on an iPad it's the only cue to the snap spacing). It's `null` in Test mode, the replay, the result scene, Force Analysis and the compare view.
+  - **Where:** only inside the build area's screen rectangle (`area` is the build area).
+  - **Spacing:** `step` is the smallest of 0.25, 0.5, 1, 2, 5, 10, 20 and 50 m that's at least the snap size you chose (`getEditor().gridSize`: 1, 0.5 or 0.25 m) and keeps lines at least `minPx` apart: 8 px, or 12 px when `(any-pointer: coarse)` matches. It changes on the next frame after you change the grid size (AC-M3-16).
+  - **Major lines:** on whole metres when `step` is under 1 m; every 5th line when it's 1 m or more (every 5 m at a 1 m step, as today) (question P5).
+  - **Look:** ink `#1e1b2e` at 12% alpha for minor lines and 20% for major ones, 1 CSS px wide and aligned to device pixels (2 device pixels on the iPad). No axis line: today's `COLOURS.axis` goes. If the lines are too faint on the iPad, 15% and 25% are the fallback (to be re-probed, not a new decision).
+    - *Probed 2026-12-07:* scratch `m14c/wash65.mts` → minor lines 1.10–1.27:1 and major lines 1.16–1.51:1 against every mood's sky stops, washed ridges, far wall, earth, water and bed (today's grid: 1.18 and 1.48).
+    - *Probed 2026-12-07:* arithmetic with M14a's default zooms (M13's framing approximated; *re-probe after M13b*) → at a 0.25 m snap: First crossing on the laptop (67.6 px/m) draws 0.25 m lines (16.9 px apart); Last crossing on the laptop (22.8 px/m) 0.5 m (11.4 px). On the iPad with touch (12 px), Last crossing (17.8 px/m) draws 1 m lines and First crossing (52.7 px/m) 0.25 m (13.2 px). At a 1 m snap every level draws 1 m lines on both.
+  - **On top of the grid:** the guide (AC-M8-13), building feedback and the structure.
+  - `getScene().grid.spacing` still reports the level's grid spacing (AC-M2-06).
+  - **`[Browser]`:** on First crossing on the laptop, in Build: `grid.step` follows the grid-size button through 1, 0.5 and 0.25 m, and `grid` is in the draw order. Start a test: `grid` is `null` and not in the draw order; the same in Force Analysis. On the iPad viewport (touch), `grid.minPx` is 12.
+
+### Interactions with earlier rules (which wins)
+- **The hook wins over the picture:** `getSim()`, `getReplay()` and `getDrawnStructure()` positions are unchanged; only the drawing is clipped at the line.
+- **Halos, rings and labels** on a member or joint below the line are hidden with it. The result scene (frame b − 1) never has anything below the line (probed: every first crossing is after the result).
+- **The physics colours win** over every mood colour; the wash never touches members, the guide, arrows or labels.
+- **The guide (AC-M8-13) and building feedback** are drawn above the grid.
+- **Piers and pier slots** are clipped like members, so they stand in the water.
+- **The compare view (M9):** each pane draws its own level's scenery at its own camera, washed, with no grid and no crossings.
+- **An unstable design in Force Analysis** (drawn in the Build look, AC-M14-04) still gets the wash, since Force Analysis is open.
+- **Reduced motion** stops only clouds and water (and M14b's effects); the simulation, the replay and the hook's reports are unaffected.
+- **Touch (M12):** no DOM control changes, so the 44 × 44 px rule and AC-M13-03 hold. Parallax follows a touch pan as it does a mouse pan. The grid uses the 12 px threshold under a coarse pointer.
+- **Portrait on the iPad** may need panning but mustn't break: the scenery fills a canvas of any shape, and the sun's fractions still apply.
+
+### Earlier criteria this revises, and tests likely to need updating
+Each extended criterion gets a dated note, "Extended by AC-M14-NN (2026-12-07)", once this file is approved. The test list is from searching `tests/` on this branch; M13's changes may move some lines.
+
+| Change | Old criteria | Tests likely to need updating |
+|---|---|---|
+| Scenery layers first in `getDrawOrder()` (AC-M14-22) | AC-M13-11 (extended; its order of structure layers is unchanged) | none expected: `tests/acceptance/m13/run-scene.spec.ts` checks the relative order of `road-members`, `vehicles` and `web-members` only |
+| The scenery note in `validate-levels` (AC-M14-19) | AC-M10-13 (extended: one more note line per level) | none expected: `tests/acceptance/m10/validate-levels.test.ts` matches every check line against `^ {2}[✓!✗·] \S`, and `tests/unit/validation/validate.test.ts` still finds the calibration note last |
+| The background from the mood; `drawScene` becomes `drawScenery`; the grid only in Build, inside the build area (AC-M14-19 to 24) | none (AC-M2-06 and AC-M3-16 keep their wording) | `tests/integration/renderer.test.ts` (fills of `COLOURS.sky`, `earth` and `grass`, and 1 m grid lines across the whole view: a dated update); `tests/unit/render/grid.test.ts` (the new step list and majors; its current cases still pass, read from the code); `tests/integration/explain-render.test.ts` if it records the compare pane's scene calls |
+| Moving clouds and water (AC-M14-21) | none | none if question P1 is agreed. Otherwise the before-and-after pixel comparisons in `tests/acceptance/m08/guide.spec.ts` (around lines 270–300), `tests/acceptance/m09/why.spec.ts` (193–197) and `tests/acceptance/m09/pier-select.spec.ts` (95–101) need `setSceneryClock(0)` |
+| Things below the line hidden (AC-M14-20) | none (AC-M5-23, AC-M7-10 and AC-M13-13 keep their wording; the hook is unchanged) | none found |
+
+### What M14c exposes for M14b
+- `lineCrossings` and `getScenery().crossings`: which joint or vehicle, on which frame, where, at which edge (`line` or `frame`), and splash or dust.
+- The floor's bed and water colours, and each bank's `fill` (dust, splash and decision 8's anchor puff in the bank's earth).
+- `reducedMotion`, `clipY` (so effects can be hidden below the line too) and `wash` (effects are off in Force Analysis).
+
+### Dependencies
+- **M13:** the free scene rectangle and framing (AC-M13-01, 02) decide where the frame's bottom edge lies; the play-on (AC-M13-12) and the result scene (AC-M13-13) bound when wreckage can cross; `getDrawOrder()` (AC-M13-11) gains layer names; both colour modes (AC-M13-16) get the wash. M13b is being built, so the framing numbers are approximations, *to be re-probed once M13b is built*.
+- **M14a:** the clip applies to `drawnStructure`'s members, joints, anchors and piers; AC-M14-05's soil plate and rock footing sit on mood earths (probed in pass 1: they read by their ink outline); `contrastRatio` and `deltaE2000` are reused, and `mix` joins them.
+- **M14b:** draws the splash and dust from the crossings. Until then, wreckage just disappears at the line or the frame's edge.
+- **M14d:** caches what M14c draws; **M14e:** moves the sun and adds rule C5.
+
+### Implementation tests expected
+- **Unit:** `mix`, `bridgeBand`, `soilCap`, `moodOf`, `groundOf` (a soil anchor on a high-rock corner), `floorOf` (lowered and not), `lineCrossings` (a joint that crosses the frame's edge first, one that crosses the line first, each once), the grid's step list and majors.
+- **Integration** (recording canvas): `drawScenery` draws the layers in order and agrees with `sceneryOf`; the clip is set before the first structure layer; the wash rectangle at alpha 0.65 in Force Analysis; the compare panes draw washed scenery with no grid.
+- **E2E:** none new. WF-01 (editing) and WF-12 (tablet) run unchanged, as a check that building still works over the new scenery.
+
+### Manual sign-off
+Use the laptop and then the iPad (landscape), and look out for the following.
+- [ ] Each of the ten levels has its own mood, and it looks right; the stress colours read at a glance in Test mode in every one.
+- [ ] A green grass cap beside a green "ok" member in Test mode doesn't blur. With Chrome's DevTools set to emulate deuteranopia (Rendering, "Emulate vision deficiencies"), ok green still stands out from the brown earth.
+- [ ] Soft ground, Marsh and Last crossing's banks look muddier than rock; the high rock on Cable stays, Marsh and the canyons reads as columns.
+- [ ] Wreckage vanishes cleanly into the water or off the bottom of the scene. On The canyon, on the iPad, the loss still reads, with no extra wait (decisions C2 and C10).
+- [ ] With Force Analysis open, the scene is still recognisable on the iPad (in daylight too), and the ramp colours read.
+- [ ] The grid is visible on the iPad, over the pale ridges and the far wall; it helps you place joints at 0.25 m; and it doesn't compete with the bridge.
+- [ ] The sun never sits behind the bridge in a distracting way (until M14e moves it).
+- [ ] Clouds and water move gently; with reduced motion on, nothing drifts.
+- [ ] Panning shows depth without the background "swimming".
+- [ ] Nothing feels slow on the iPad. If it does, M14d's cache moves forward (decision C9).
+
+*CI time budget:* about 3.5 minutes of new tests: six browser tests (AC-M14-19 to 24) at about 20–30 s each, and logic tests of about 15 s (the colour rules, and the ten wrong attempts and ten references run to the end of their play-on). No acceptance job goes near 20 minutes.
+
+### Questions for you on M14c (pass 2)
+Numbered so you can answer in one message. (play) marks a choice you'll see.
+- **P1. Should the scenery's clock start frozen in automated browsers?** Moving clouds and water could make existing before-and-after pixel tests flaky. Recommended: yes, frozen at 0 whenever `navigator.webdriver` is true, and the motion test lets it run with `setSceneryClock(null)`. Alternatives: each pixel test freezes it itself (about four existing tests change); or no freezing.
+- **P2. Horizon trees (play).** They sit at road level, behind the bridge, but the brief leaves them out of rule C3's band; at its 25% tint `river-morning`'s are 14.8 from ok green. Recommended: tint all horizon trees 30% towards the sky's bottom colour and check them under rules C1 and C3 (lowest 16.2). Alternatives: keep 25% and leave them unchecked (play-test only); or nudge only `river-morning`'s.
+- **P3. Which "bottom of the frame" fires the puff? (play)** Recommended: the free scene rectangle's bottom edge, so wreckage that slides under the replay bar puffs at the bar's edge, where you can see it. Alternative: the canvas's bottom, which in the replay is hidden under the bar.
+- **P4. The dusk and sunset suns (play).** `#ffc890` and `#ffd09a` are ΔE2000 13.6 from the warn amber, under rule C3's 15. Recommended: keep the brief's colours, with M14c's fixed upper corner, a play-test check, and M14e's rule C5 keeping the sun clear of members. Alternative: lighten both 20% towards white now (15.7 and 16.3) and add the sun to the rule C3 check.
+- **P5. Major grid lines at a 1 m snap (play).** Decision C5 puts majors on whole metres, but at a 1 m snap every line is a whole metre. Recommended: every 5th line is major at steps of 1 m or more (every 5 m, as today). Alternative: every line major at a 1 m snap (no minor lines).
+- **P6. A level whose build area reaches below its banks' bottom.** None of the ten does. Recommended: the drawn floor drops so the water stays at least 0.25 m below where you can build, and `validate-levels` warns (`floor-lowered`). Alternatives: make it a validation error; or do nothing (members built there would be hidden).
+
+### Probe results (M14c, pass 1, 2026-12-07)
+Pass 2's probes are with the criteria above; these are pass 1's, kept for the record.
+- *Probed 2026-12-07:* `node -e` over `src/levels/*.json` → every bank is a rectangle; the lowest bank point is −6 m on eight levels and −14 m on The canyon and Last crossing (the brief's "14 m down"). The level files have no floor or water field, so the floor's y comes from the banks and its kind and depth from the mood. High rock (banks above road level): Cable stays (to 3 m), Marsh (to 5 m), The canyon and Last crossing (to 8 m). Soil anchors: Soft ground, Marsh (A1, A2) and Last crossing (A1, A2); on Last crossing A1 at (0, 0) also touches the high rock column, so "high rock" must be decided before "soil" (decision C8).
+- *Probed 2026-12-07:* scratch `m14c/lines.ts` (each level's `--wrong` fixture, with AC-M13-12's 2 s play-on; line = floor + the brief's depth: stream and marsh 0.5 m, river and white water 1.6 m, ditch 0.3 m *(a design choice, AC-M14-17)*, scree and canyon dry; pass 2 gives the scree a 0.1 m trickle):
 
   | Level | Line (m) | Result (s) | Run ends (s) | First joint below line (s) | Joints below | Vehicle below line (s) |
   |---|---|---|---|---|---|---|
@@ -284,35 +582,16 @@ Built second, after M14a. Decisions below are numbered C1 to C10 (to keep them a
   | The canyon | −14 | 0.73 | 2.73 | **2.57** | 6 of 27 | – |
   | Last crossing | −14 | 0.33 | 2.33 | 1.88 | 20 of 31 | – |
 
-  Every wrong attempt reaches its line inside the play-on, but on The canyon only **0.16 s** before the run stops (Last crossing 0.45 s), less than a 0.6 s puff (question C2). The same script over the ten references: no joint or vehicle ever goes below −2 m, so nothing crosses on a win. Every build area's bottom (−1 to −6 m) is above its line, so nothing you can build sits below it.
-- *Probed 2026-12-07:* scratch `m14c/frame.ts` (M13's framing approximated as in M14a's `zoom.ts`: free rectangles 980 × 704 and 1280 × 704 on the laptop, 764 × 664 and 1024 × 664 on the iPad) → the line is in view on River crossing, Cable stays, Marsh and Heavy river on every viewport. On First crossing, Wider gap, Stronger stuff and Soft ground it's 0.3–0.7 m below the frame on some viewports (question C10). On The canyon it's 0.9–6.3 m below; on Last crossing 0.1–3.7 m below, except on the iPad with the rail open, where it's just in view.
+  Every wrong attempt reaches its line inside the play-on, but on The canyon only **0.16 s** before the run stops (Last crossing 0.45 s). The same script over the ten references: no joint or vehicle ever goes below −2 m, so nothing crosses on a win. Every build area's bottom (−1 to −6 m) is above its line, so nothing you can build sits below it.
+- *Probed 2026-12-07:* scratch `m14c/frame.ts` (M13's framing approximated as in M14a's `zoom.ts`: free rectangles 980 × 704 and 1280 × 704 on the laptop, 764 × 664 and 1024 × 664 on the iPad) → the line is in view on River crossing, Cable stays, Marsh and Heavy river on every viewport. On First crossing, Wider gap, Stronger stuff and Soft ground it's 0.3–0.7 m below the frame on some viewports. On The canyon it's 0.9–6.3 m below; on Last crossing 0.1–3.7 m below, except on the iPad with the rail open, where it's just in view.
 - *Probed 2026-12-07:* scratch `m14c/moods.mjs` (WCAG and CIEDE2000 over the brief's §2 table) → **rule C1** lowest 3.09:1 (Last crossing, sky top), then Heavy river 3.46; **rule C3** lowest 16.9 (The canyon, danger against the earth). Both match the brief.
-- *Probed 2026-12-07:* scratch `m14c/wash.mjs` → **rule C6 fails at the brief's 55% wash** once the ramps are sampled every 1%: 2.96:1 on Last crossing at 76% along the tension ramp (`#3368aa`), and 2.96 on compression; at 5% steps it passes by only 0.02. The brief's "4.08:1" only checked the ramps' ends. Worst case at 60% wash 3.08; at 65% 3.21; at 70% 3.34 (question C3). The darkest overloaded colours are 1.0:1 against ink, so they rely on the washed background.
-- *Probed 2026-12-07:* `m14c/moods.mjs`, the grid against the sky stops, washed ridges and far wall of each mood → white at 35%: 1.03–1.31:1 on pale skies (invisible) up to 2.01 on Last crossing; ink at 12%: 1.14–1.27; ink at 20%: 1.26–1.51. Today's grid on today's sky: minor 1.18, major 1.48 (question C4).
-- *Probed 2026-12-07:* scratch `m14c/props.mjs` → many of the brief's vegetation and cap colours are within ΔE2000 15 of a reserved colour: cactus `#4f9a4a` 2.4 from ok green, quarry leaf `#5aa04a` 2.7, dusk grass cap `#5f9a52` 4.3, alpine leaf 4.6, 8 leaf and cactus colours 6–11 from the reaction arrows' `#2e7d32`, hay 14.2 from warn, boulder strata 6.2 from slack. So the brief's §6 item 6 can't pass as written (question C6).
+- *Probed 2026-12-07:* scratch `m14c/wash.mjs` → **rule C6 fails at the brief's 55% wash** once the ramps are sampled every 1%: 2.96:1 on Last crossing at 76% along the tension ramp (`#3368aa`), and 2.96 on compression; at 5% steps it passes by only 0.02. The brief's "4.08:1" only checked the ramps' ends. Worst case at 60% wash 3.08; at 65% 3.21; at 70% 3.34. The darkest overloaded colours are 1.0:1 against ink, so they rely on the washed background.
+- *Probed 2026-12-07:* `m14c/moods.mjs`, the grid against the sky stops, washed ridges and far wall of each mood → white at 35%: 1.03–1.31:1 on pale skies (invisible) up to 2.01 on Last crossing; ink at 12%: 1.14–1.27; ink at 20%: 1.26–1.51. Today's grid on today's sky: minor 1.18, major 1.48.
+- *Probed 2026-12-07:* scratch `m14c/props.mjs` → many of the brief's vegetation and cap colours are within ΔE2000 15 of a reserved colour: cactus `#4f9a4a` 2.4 from ok green, quarry leaf `#5aa04a` 2.7, dusk grass cap `#5f9a52` 4.3, alpine leaf 4.6, 8 leaf and cactus colours 6–11 from the reaction arrows' `#2e7d32`, hay 14.2 from warn, boulder strata 6.2 from slack. So the brief's §6 item 6 can't pass as written (decision C6).
 - *Probed 2026-12-07:* `m14c/moods.mjs` → the soil plate `#b07a46` against the soil levels' earths: 1.16:1 (Soft ground), 1.10 (Marsh), 1.03 (Last crossing), ΔE 6–8; the rock footing against Stronger stuff's granite 1.23:1, ΔE 5.5. M14a's ink outline carries them (check in play-test).
 - *Read from the code:* the grid is drawn at `scene.gridSpacing` (`src/render/renderer.ts`), not at the snap size you pick (`GRID_SIZES = [1, 0.5, 0.25]`, `src/ui/builder.ts`); there's no reduced-motion check in `src/` yet; `tests/integration/renderer.test.ts` checks `COLOURS.sky` and `COLOURS.earth` fills, and will need a dated update.
 
-**Interactions (which wins).**
-- **The hook wins over the picture:** `getSim()`, `getReplay()` and `getDrawnStructure()` positions are unchanged; only drawing is clipped at the line.
-- **Halos, rings and labels** on a member or joint below the line are hidden with it; the result scene (frame b − 1) never has anything below the line (probed: the first crossing is always after the result).
-- **The physics colours win** over every mood colour; the wash never touches members, the guide, arrows or labels.
-- **The guide** (AC-M8-13) and building feedback are drawn above the grid.
-- **Touch (M12):** no DOM control changes; the grid stays visible while you drag, since on an iPad it's the only cue for the snap spacing.
-
-**Questions for you on M14c** (numbered so you can answer in one message; (play) marks a player-facing choice for the design check):
-**M14c decisions answered 2026-12-07** (the user: "yes to all", with C8 revised; design check in `docs/design/m14c-pass1-check.md`):
-- **C1:** M14c hides what goes below the floor line and lists each crossing (`lineCrossings`); M14b draws the splash and dust.
-- **C2 and C10 (decided together):** keep the brief's floor depths. The puff fires when wreckage leaves the bottom of the frame or reaches the floor line, whichever comes first. **No extra hold:** AC-M13-12's 2 s play-on after a loss is unchanged. (On The canyon the floor is 0.9 to 6.3 m below the frame, so a landing is never visible and a hold would show nothing.) Re-check in the iPad play-test.
-- **C3:** the Force Analysis wash at 65% (worst C6 case 3.21:1), never above 70%; play-test that the scenery is still recognisable on the iPad.
-- **C4:** the grid in dark ink, 12% for minor lines and 20% for major, at least 1 device pixel wide on the iPad.
-- **C5:** grid spacing is the snap size (1, 0.5 or 0.25 m), major lines on whole metres, thinned when lines would be closer than 8 px (laptop) or 12 px (iPad); it updates at once when the snap changes.
-- **C6:** keep the brief's colours; green props stand at least **1 m** outside the build area (0.5 m is only 15 to 20 px on the iPad). Play-test a green grass cap beside a green "OK" member, and do a quick colour-blind check of ok green against brown earth.
-- **C7:** descriptive mood names (e.g. `meadow-morning`); default by ground: canyon, soil, pier slot, high rock, else meadow.
-- **C8 (revised):** each bank's ground is worked out by the game when a level loads (high rock if its top is above the road, soil if a soil anchor is on its edge, else rock), so the picture always matches the anchors' physics. No `ground` field. **`npm run validate-levels` prints each bank's ground** (for example "bank 2: soil (anchor A2)"), so the designer sees it.
-- **C9:** no scenery cache in M14c; bring it forward only if the iPad play-test feels slow.
-- **C11 (new, from the design check):** with reduced motion, the floor puff is a short fade, and clouds and water stay still; the longer view after a loss adds no movement.
-
+### Pass 1 questions as asked (answered above)
 - **C1. Who draws the splash and the dust?** Recommended: M14c hides what goes below the line and lists each crossing (`lineCrossings`); M14b draws the splash and dust under its effect rules (seeded, simulation time, off in Force Analysis, reduced motion). Alternatives: M14c draws a simple splash and puff now and M14b restyles them (some work done twice); or M14c builds the effect rules early to draw them.
 - **C2. The hold before the result on deep floors (play).** Recommended: on levels whose floor is 10 m or more below the road (The canyon, Last crossing), the play-on after a loss is 3 s instead of 2 s, so the puff (0.6 s, starting 1.84 s after the result on The canyon) shows in the run and the replay. It revises AC-M13-12 there (`frameCount === resultFrame + 181`), and goes in the slice that draws the puff. Alternatives: 2.5 s (only 0.06 s to spare on The canyon's wrong attempt); the result panel waits 0.5 s of wall-clock while only the puff finishes (the replay unchanged, so its puff is cut off); no hold.
 - **C3. How strong is Force Analysis's wash? (play)** Recommended: 65% towards white (rule C6's worst case 3.21:1 at 1% steps). Alternatives: the brief's 55% (fails, 2.96:1); 60% (3.08, little room for a new mood); 55% with rule C6's threshold lowered to 2.9.
@@ -324,7 +603,9 @@ Built second, after M14a. Decisions below are numbered C1 to C10 (to keep them a
 - **C9. Speed before M14d.** Recommended: M14c draws the scenery every frame with no cache; if the M14c play-test feels slow on the iPad, the cache (decision 5) moves forward from M14d. Alternatives: build the cache in M14c now and leave only its tests to M14d.
 - **C10. Floors just below the frame on starter levels (play).** Recommended: keep the brief's depths (the floor at the banks' bottom); a crossing below the frame is reported `belowFrame`, and M14b shows its splash or puff at the bottom edge, as for the canyon. Alternatives: shallower drawn floors (for example the floor at 5 m down), so the line is in view on every viewport (a drawing-only change; the banks stay as they are).
 
-*CI time budget (estimate):* about 3 minutes of new tests: six browser tests (AC-M14-19 to 24) at 20–30 s each, and logic tests of about 15 s (the colour rules, and ten wrong attempts run to the end of the play-on for AC-M14-20).
+---
+
+## Later slices (pass 1 outline, not approved)
 
 **M14b: vehicles and effects** (no scenery needed). Built third.
 - AC-M14-09 `[Logic]` One body colour per vehicle type; rule C4 (≥ ΔE2000 18 from every reserved colour, ramps sampled every 5%; ≥ 20 between types).
