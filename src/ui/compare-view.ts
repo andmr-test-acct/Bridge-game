@@ -9,9 +9,6 @@ import { backingSize } from '../render/canvas-size';
 import { drawComparePane } from '../render/compare-view';
 import { CameraInput } from './input';
 
-const GAP = 8;
-/** The least width (px) left between the side panels for the compare view to sit beside them. */
-const MIN_BESIDE_PX = 420;
 /** Margin round the build area in the first view (metres). */
 const MARGIN_M = 1;
 
@@ -179,30 +176,6 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
     inputs = [];
   };
 
-  const bottomOf = (sel: string): number => {
-    const e = root.querySelector<HTMLElement>(sel);
-    if (!e || e.hidden) return 0;
-    const r = e.getBoundingClientRect();
-    return r.width > 0 && r.height > 0 ? r.bottom : 0;
-  };
-
-  const layout = () => {
-    // Below the toolbar and Force Analysis's bar; beside the hint panel on the left and the explanation panel on the right.
-    const top = Math.max(bottomOf('.toolbar'), bottomOf('[data-testid="level-note"]'), bottomOf('[data-testid="analysis-bar"]')) + GAP;
-    const hint = root.querySelector<HTMLElement>('[data-testid="hint-panel"]');
-    const explain = root.querySelector<HTMLElement>('[data-testid="explain-panel"]');
-    const left = hint && !hint.hidden ? hint.getBoundingClientRect().right + GAP : 10;
-    const right = explain && !explain.hidden ? window.innerWidth - explain.getBoundingClientRect().left + GAP : 10;
-    // Where the side panels leave too little room (a narrow, portrait screen), take the full width and sit over them,
-    // so the whole view, Close included, stays reachable.
-    const cramped = window.innerWidth - left - right < MIN_BESIDE_PX;
-    view.classList.toggle('compare-over-panels', cramped);
-    view.style.top = `${Math.round(top)}px`;
-    view.style.left = `${Math.round(cramped ? 10 : left)}px`;
-    view.style.right = `${Math.round(cramped ? 10 : right)}px`;
-    view.style.bottom = '10px';
-  };
-
   const figureRows = (pane: Pane, data: CompareData) => {
     const f = (pane.side === 'mine' ? data.mine : data.solution).figures;
     const key = JSON.stringify(f);
@@ -225,7 +198,6 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
     if (!isOpen && wasOpen) shut();
     wasOpen = isOpen;
     if (!isOpen) return;
-    layout();
     const data = game.compareData();
     if (data) {
       for (const p of both) figureRows(p, data);

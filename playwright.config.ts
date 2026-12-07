@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { defineConfig } from '@playwright/test';
 
 // Browser-level acceptance tests and E2E user-workflow tests (see docs/TESTING.md).
@@ -18,6 +19,8 @@ export default defineConfig({
   use: {
     browserName: 'chromium',
     trace: 'off',
+    // One font on every machine, so a layout that fits here fits in CI (tests/support/fonts.conf).
+    launchOptions: { env: { ...process.env, FONTCONFIG_FILE: path.resolve('tests/support/fonts.conf') } as Record<string, string> },
   },
   projects: [
     { name: 'acceptance', testDir: 'tests/acceptance', testMatch: '**/*.spec.ts' },

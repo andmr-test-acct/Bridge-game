@@ -9,6 +9,7 @@ import { mirrorAxisOf, parseLevelSpec, type LevelSpec } from '../core/level';
 import { loadLevel as loadLevelJson } from '../core/level-schema';
 import { serializeDesign } from '../core/design';
 import type { Game } from '../game';
+import type { LayoutInfo } from '../app';
 import { analysisArrows, type DrawnArrow } from '../render/analysis-arrows';
 import { analysisLabels, type DrawnLabel } from '../render/analysis-labels';
 import { anchorSymbols } from '../render/design-renderer';
@@ -26,6 +27,8 @@ import type { SimInfo } from '../ui/test-session';
 export interface TestHook {
   getScene(): { terrain: { banks: { polygon: Vec2[] }[] }; grid: { spacing: number } };
   getCamera(): CameraState;
+  /** M13: where every panel is, the free scene rectangle, the scene of interest on screen, and whether the camera re-frames. */
+  getLayout(): LayoutInfo;
   worldToScreen(p: Vec2): Vec2;
   screenToWorld(p: Vec2): Vec2;
   loadLevel(level: unknown): void;
@@ -124,6 +127,7 @@ export interface HookTarget {
   game: Game;
   camera: Camera;
   requestRender(): void;
+  layoutInfo?(): LayoutInfo;
   /** The compare view's info, when the UI is mounted. */
   compare?: { info(): CompareInfo | null } | null;
 }
@@ -135,6 +139,7 @@ export function createTestHook(app: HookTarget): TestHook {
       grid: { spacing: app.game.scene.gridSpacing },
     }),
     getCamera: () => app.camera.snapshot(),
+    getLayout: () => app.layoutInfo?.() ?? { viewport: app.camera.viewport, freeRect: { x: 0, y: 0, ...app.camera.viewport }, regions: [], sceneBox: { x: 0, y: 0, width: 0, height: 0 }, autoFrame: true },
     worldToScreen: (p) => app.camera.worldToScreen(p),
     screenToWorld: (p) => app.camera.screenToWorld(p),
 

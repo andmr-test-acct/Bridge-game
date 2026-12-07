@@ -32,7 +32,7 @@ test('WF-05: progress survives a reload (single file from disk)', async ({ page 
   await byTestId(page, 'menu-play').click();
   await byTestId(page, 'level-tile').first().click();
   const l1 = starterLevel(1) as unknown as { buildArea: { minX: number; minY: number; maxX: number; maxY: number }; anchors: { id: string; x: number; y: number }[]; reference: { joints: { id: string; x: number; y: number }[]; members: { a: string; b: string; material: string }[] } };
-  await clickDesign(page, l1.reference, l1.anchors, initialView(l1.buildArea, VIEWPORT));
+  await clickDesign(page, l1.reference, l1.anchors, await initialView(page, l1));
   await expect(byTestId(page, 'hud-members')).toHaveText(String(l1.reference.members.length));
   const cost = await byTestId(page, 'hud-cost').textContent();
   await byTestId(page, 'test-start').click();

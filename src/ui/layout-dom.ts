@@ -1,0 +1,200 @@
+// Places the DOM panels from layoutRects (M13, AC-M13-01) and reports the layout for the camera and the test hook.
+// Each panel keeps its own content and visibility (`hidden`); this module only reads which are showing, measures the
+// few that set their own height, and gives every panel its place. DOM.
+import type { Game } from '../game';
+import { layoutRects, RAIL_TAB, type Layout, type OpenState, type Rect } from './layout';
+
+/** Space between a band panel and the edge of the band (px). */
+const INSET = 6;
+/** The result panel is at most this wide. Wide enough that a wider system font (CI uses DejaVu Sans) still fits its text and buttons in the band. */
+const RESULT_MAX_W = 720;
+
+export interface LayoutController {
+  /** Measure and place everything; returns true when the free scene rectangle changed. */
+  update(): boolean;
+  current(): Layout & { viewport: { width: number; height: number } };
+  dispose(): void;
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text) e.textContent = text;
+  return e;
+}
+
+/** The top bar (level title, toolbar, HUD), created on first use. */
+export function topBar(root: HTMLElement): HTMLElement {
+  let bar = root.querySelector<HTMLElement>(':scope > .top-bar');
+  if (!bar) {
+    bar = el('div', { class: 'top-bar' });
+    root.prepend(bar);
+  }
+  return bar;
+}
+
+/** The left rail (level note and hints) and its Hide / Show tab, created on first use. */
+export function leftRail(root: HTMLElement): HTMLElement {
+  let rail = root.querySelector<HTMLElement>(':scope > .left-rail');
+  if (!rail) {
+    rail = el('div', { class: 'left-rail', 'data-testid': 'left-rail' });
+    const toggle = el('button', { type: 'button', class: 'rail-toggle', 'data-testid': 'left-rail-toggle' });
+    toggle.addEventListener('mousedown', (e) => e.preventDefault());
+    toggle.addEventListener('click', () => {
+      rail!.dataset.collapsed = String(rail!.dataset.collapsed !== 'true');
+      rail!.dispatchEvent(new CustomEvent('rail-toggle', { bubbles: true }));
+    });
+    rail.append(toggle);
+    root.append(rail);
+    syncToggle(rail);
+  }
+  return rail;
+}
+
+function syncToggle(rail: HTMLElement): void {
+  const collapsed = rail.dataset.collapsed === 'true';
+  const toggle = rail.querySelector<HTMLButtonElement>('[data-testid="left-rail-toggle"]')!;
+  toggle.textContent = collapsed ? '›' : '‹ Hide';
+  toggle.setAttribute('aria-expanded', String(!collapsed));
+  toggle.title = collapsed ? 'Show the level note and hints' : 'Hide the level note and hints';
+}
+
+const place = (e: HTMLElement, r: Rect) => {
+  e.style.left = `${r.x}px`;
+  e.style.top = `${r.y}px`;
+  e.style.width = `${r.width}px`;
+  e.style.height = `${r.height}px`;
+};
+
+export function mountLayout(root: HTMLElement, game: Game, onChange: () => void): LayoutController {
+  const q = (sel: string) => root.querySelector<HTMLElement>(sel);
+  const shown = (e: HTMLElement | null): e is HTMLElement => !!e && !e.hidden;
+  let last: Layout & { viewport: { width: number; height: number } } = { ...layoutRects({ width: window.innerWidth, height: window.innerHeight }, { topBarHeight: 0, analysisBarHeight: 0, leftRail: 'closed', rightRail: false, bandHeight: 0 }), viewport: { width: window.innerWidth, height: window.innerHeight } };
+  let lastFree: Rect | null = null;
+
+  const onRailToggle = () => {
+    const rail = q('.left-rail');
+    if (rail) syncToggle(rail);
+    update();
+    onChange();
+  };
+  root.addEventListener('rail-toggle', onRailToggle);
+
+  const update = (): boolean => {
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    const building = game.screen === 'build';
+    const top = q('.top-bar');
+    const analysis = q('[data-testid="analysis-bar"]');
+    const rail = q('.left-rail');
+    const noteOrHints = building && (shown(q('[data-testid="level-note"]')) || shown(q('[data-testid="hint-panel"]')));
+    const explain = q('[data-testid="explain-panel"]');
+    const fbd = q('[data-testid="fbd-panel"]');
+    const result = q('[data-testid="result-panel"]');
+    const replay = q('[data-testid="replay-bar"]');
+
+    // Natural heights of the top bar and the analysis bar at full width.
+    let topH = 0;
+    if (top) {
+      top.hidden = !building;
+      if (building) {
+        top.style.height = 'auto';
+        topH = top.getBoundingClientRect().height;
+      }
+    }
+    let anaH = 0;
+    const anaOn = building && shown(analysis);
+    if (analysis && anaOn) {
+      analysis.style.left = '0px';
+      analysis.style.width = `${viewport.width}px`;
+      analysis.style.height = 'auto';
+      anaH = analysis.getBoundingClientRect().height;
+    }
+
+    const railState: OpenState['leftRail'] = !noteOrHints ? 'closed' : rail?.dataset.collapsed === 'true' ? 'collapsed' : 'open';
+    const rightOn = building && shown(explain);
+    const base: OpenState = { topBarHeight: topH, analysisBarHeight: anaH, leftRail: railState, rightRail: rightOn, bandHeight: 0 };
+
+    // The bottom band: the free body diagram at its left, then the result panel or the replay bar.
+    const band = layoutRects(viewport, base).regions.find((r) => r.id === 'bottom-band')!.rect;
+    const fbdOn = building && shown(fbd);
+    const resultOn = building && shown(result);
+    const replayOn = building && shown(replay);
+    let bandH = 0;
+    const fbdW = fbdOn ? Math.min(300, band.width - 2 * INSET) : 0;
+    const restX = band.x + INSET + (fbdOn ? fbdW + INSET : 0);
+    const restW = Math.max(0, band.x + band.width - INSET - restX);
+    const measure = (e: HTMLElement, w: number) => {
+      e.style.width = `${w}px`;
+      e.style.height = 'auto';
+      e.style.maxHeight = 'none';
+      return e.offsetHeight;
+    };
+    // Measuring sets a panel to its natural height, which resets its scroll position; put it back afterwards.
+    const scrolls = [fbd, result, replay].map((e) => [e, e?.scrollTop ?? 0] as const);
+    const heights: number[] = [];
+    if (fbdOn) heights.push(measure(fbd!, fbdW));
+    if (resultOn) heights.push(measure(result!, Math.min(RESULT_MAX_W, restW)));
+    if (replayOn) heights.push(measure(replay!, restW));
+    if (heights.length) bandH = Math.max(...heights) + 2 * INSET;
+
+    const layout = layoutRects(viewport, { ...base, bandHeight: bandH });
+    const rect = (id: string) => layout.regions.find((r) => r.id === id)!.rect;
+
+    if (top && building) place(top, rect('top-bar'));
+    if (analysis && anaOn) {
+      analysis.style.top = `${rect('analysis-bar').y}px`;
+      analysis.style.height = `${rect('analysis-bar').height}px`;
+    }
+    if (rail) {
+      rail.hidden = railState === 'closed';
+      rail.dataset.state = railState;
+      if (railState !== 'closed') place(rail, rect('left-rail'));
+    }
+    if (explain && rightOn) place(explain, rect('right-rail'));
+
+    const b = rect('bottom-band');
+    const maxH = Math.max(0, b.height - 2 * INSET);
+    const put = (e: HTMLElement, x: number, w: number) => {
+      e.style.left = `${x}px`;
+      e.style.top = `${b.y + INSET}px`;
+      e.style.width = `${w}px`;
+      e.style.height = 'auto';
+      e.style.maxHeight = `${maxH}px`;
+    };
+    if (fbdOn) put(fbd!, band.x + INSET, fbdW);
+    if (resultOn) put(result!, restX, Math.min(RESULT_MAX_W, restW));
+    if (replayOn) put(replay!, restX, restW);
+    for (const [e, top] of scrolls) if (e && top > 0) e.scrollTop = top;
+
+    // A tap beside the result panel and the other panels is Back to build: a clear layer over the whole screen, under every panel.
+    const backdrop = q('[data-testid="result-backdrop"]');
+    if (backdrop) {
+      place(backdrop, { x: 0, y: 0, width: viewport.width, height: viewport.height });
+    }
+    // The compare view fills the free rectangle (AC-M13-01).
+    const compare = q('[data-testid="compare-view"]');
+    if (compare && shown(compare)) place(compare, layout.freeRect);
+    // The Test bar floats at the free rectangle's top left.
+    const sim = q('[data-testid="sim-bar"]');
+    if (sim && shown(sim)) {
+      sim.style.left = `${layout.freeRect.x + 8}px`;
+      sim.style.top = `${layout.freeRect.y + 8}px`;
+    }
+
+    last = { ...layout, viewport };
+    const f = layout.freeRect;
+    const changed = !lastFree || lastFree.x !== f.x || lastFree.y !== f.y || lastFree.width !== f.width || lastFree.height !== f.height;
+    lastFree = { ...f };
+    return changed;
+  };
+
+  return {
+    update,
+    current: () => last,
+    dispose() {
+      root.removeEventListener('rail-toggle', onRailToggle);
+    },
+  };
+}
+
+export { RAIL_TAB };

@@ -5,7 +5,6 @@ import { MATERIALS } from '../core/materials';
 import type { Game } from '../game';
 import type { LoadCase } from '../physics/static/analyse';
 import type { Camera } from '../render/camera';
-import { topLeftColumn } from './layout';
 
 const LOAD_CASES: [LoadCase, string][] = [
   ['self-weight', 'Self-weight'],
@@ -85,9 +84,9 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
 
   const tooltip = el('div', { 'data-testid': 'member-tooltip', class: 'tooltip member-tooltip' });
   const anchorLabels = el('div', { class: 'anchor-labels' });
-  topLeftColumn(root).append(bar);
-  root.append(fbd, tooltip, anchorLabels);
+  root.append(bar, fbd, tooltip, anchorLabels);
 
+  let fbdSig = '';
   const update = () => {
     const v = view();
     const info = v.info();
@@ -113,7 +112,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
       fbd.hidden = false;
       fbdTitle.textContent = `Free body diagram: ${info.fbd.joint}`;
       const members = new Map(game.editor.design.members.map((m) => [m.id, m]));
-      fbdRows.replaceChildren(
+      const rows = [
         ...info.fbd.arrows.flatMap((a) => {
           const row = el('div', { 'data-testid': 'fbd-row', class: `fbd-row ${a.kind}`, 'data-kind': a.kind, 'data-id': a.id });
           if (info.highlight?.kind === a.kind && info.highlight.id === a.id) row.dataset.highlighted = 'true';
@@ -145,7 +144,21 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
           );
           return [row, ...parts];
         }),
-      );
+      ];
+      // The same arrows as last time: update the rows where they are. Replacing them would detach the row under the pointer
+      // (so a hover on a row you scrolled to is lost) and, with wide text that needs scrolling, jump the panel.
+      const sig = `${info.fbd.joint}|` + rows.map((r) => `${r.className}:${r.dataset.id ?? ''}`).join('|');
+      if (sig === fbdSig && fbdRows.children.length === rows.length) {
+        rows.forEach((fresh, i) => {
+          const old = fbdRows.children[i] as HTMLElement;
+          if (old.textContent !== fresh.textContent) old.textContent = fresh.textContent;
+          if (fresh.dataset.highlighted) old.dataset.highlighted = 'true';
+          else delete old.dataset.highlighted;
+        });
+      } else {
+        fbdRows.replaceChildren(...rows);
+        fbdSig = sig;
+      }
       sumX.textContent = `ΣFx = ${kN2(info.fbd.sumFx)} kN`;
       sumY.textContent = `ΣFy = ${kN2(info.fbd.sumFy)} kN`;
     } else {

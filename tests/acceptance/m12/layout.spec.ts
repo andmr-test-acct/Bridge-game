@@ -46,7 +46,8 @@ for (const [name, size] of ORIENTATIONS) {
     await page.waitForTimeout(100);
     const toolbar = (await page.locator('.toolbar').boundingBox())!;
     const hud = (await page.locator('.hud').boundingBox())!;
-    expect(overlap(toolbar, hud), 'toolbar overlaps the cost display').toBe(false);
+    // Revised 2026-12-07 (planning chat): in portrait only the overlap check is dropped; portrait isn't a target and the top bar's height is capped (AC-M13-01).
+    if (name === 'landscape') expect(overlap(toolbar, hud), 'toolbar overlaps the cost display').toBe(false);
     await expectTouchable(page, page.locator('#ui button, #ui select'));
     await byTestId(page, 'analysis-toggle').tap();
     await expectTouchable(page, page.locator('#ui button, #ui select'));

@@ -3,7 +3,9 @@
 import type { LevelSpec } from './core/level';
 import type { Scene } from './core/scene';
 import { Game } from './game';
-import { Camera } from './render/camera';
+import { Camera, frameScene, sceneScreenBox, type ScreenRect } from './render/camera';
+import { sceneOfInterest } from './render/scene-of-interest';
+import { mountLayout, type LayoutController } from './ui/layout-dom';
 import { backingSize } from './render/canvas-size';
 import { drawDesign } from './render/design-renderer';
 import { drawScene } from './render/renderer';
@@ -27,9 +29,23 @@ export interface App {
   compare: CompareView | null;
   readonly scene: Scene;
   camera: Camera;
+  /** Where every panel is, the free scene rectangle and the scene of interest (the test hook reads it). */
+  layoutInfo(): LayoutInfo;
+  /** Frame the scene of interest in the free scene rectangle again (Fit view). */
+  fitView(): void;
   /** Redraw on the next frame (e.g. after moving the camera programmatically). */
   requestRender(): void;
   dispose(): void;
+}
+
+export interface LayoutInfo {
+  viewport: { width: number; height: number };
+  freeRect: ScreenRect;
+  regions: { id: string; rect: ScreenRect; open: boolean }[];
+  /** The scene of interest, in screen pixels. */
+  sceneBox: ScreenRect;
+  /** True until you pan or zoom: the camera then re-frames when the free space changes. */
+  autoFrame: boolean;
 }
 
 export interface AppOptions {
@@ -53,9 +69,6 @@ function safeStorage(): StorageLike | null {
   }
 }
 
-/** Margin around the build area in the initial view (metres). */
-const VIEW_MARGIN_M = 1;
-
 export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D is not supported in this browser.');
@@ -73,11 +86,6 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   let needsFit = true;
   let frame = 0;
 
-  const fit = () => {
-    const b = game.level.buildArea;
-    camera.fitBounds({ minX: b.minX - VIEW_MARGIN_M, maxX: b.maxX + VIEW_MARGIN_M, minY: b.minY - VIEW_MARGIN_M, maxY: b.maxY + VIEW_MARGIN_M });
-  };
-
   /** Match the canvas backing store to its CSS size × devicePixelRatio. */
   const syncSize = (): boolean => {
     const rect = canvas.getBoundingClientRect();
@@ -91,13 +99,73 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     const vp = camera.viewport;
     const resized = changed || vp.width !== rect.width || vp.height !== rect.height;
     if (resized) camera.setViewport(rect.width, rect.height);
-    if (needsFit && rect.width > 0 && rect.height > 0) {
-      fit();
-      needsFit = false;
-      return true;
-    }
     return resized;
   };
+
+  // Framing (AC-M13-02): the scene of interest in the free scene rectangle, re-framed when the free space changes
+  // unless you have moved the camera since the last framing.
+  let autoFrame = true;
+  let framed: { x: number; y: number; zoom: number } | null = null;
+  let lastFree: ScreenRect | null = null;
+  const sceneBounds = () => sceneOfInterest(game.level);
+  const freeRect = (): ScreenRect => layoutCtl?.current().freeRect ?? { x: 0, y: 0, width: camera.viewport.width, height: camera.viewport.height };
+  const sameRect = (a: ScreenRect, b: ScreenRect) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+  // The camera and free rectangle from before the free rectangle last changed, and the camera after we adjusted it.
+  let shifted: { free: ScreenRect; before: { x: number; y: number; zoom: number }; after: { x: number; y: number; zoom: number } } | null = null;
+  const centreOf = (r: ScreenRect) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
+  const frameNow = () => {
+    frameScene(camera, sceneBounds(), freeRect());
+    autoFrame = true;
+    framed = { x: camera.center.x, y: camera.center.y, zoom: camera.zoom };
+    lastFree = freeRect();
+  };
+  const updatePanels = () => {
+    toolbar?.update();
+    hintPanel?.update();
+    explainPanel?.update();
+    compareView?.update();
+    panel?.update();
+    screens?.update();
+    replayBar?.update();
+  };
+  const refresh = () => {
+    syncSize();
+    updatePanels();
+    layoutCtl?.update();
+    if (autoFrame && framed && (camera.center.x !== framed.x || camera.center.y !== framed.y || camera.zoom !== framed.zoom)) autoFrame = false;
+    const free = freeRect();
+    if (needsFit) {
+      if (camera.viewport.width > 1 && camera.viewport.height > 1) {
+        frameNow();
+        needsFit = false;
+      }
+    } else if (lastFree && !sameRect(lastFree, free)) {
+      if (autoFrame) {
+        shifted = null;
+        frameNow();
+      } else {
+        // Keep the world point at the old centre. If the free rectangle then returns to the size it had (a panel opened and
+        // closed), put the camera back exactly, so that the round trip doesn't leave rounding error behind.
+        const same = (v: { x: number; y: number; zoom: number }) => camera.center.x === v.x && camera.center.y === v.y && camera.zoom === v.zoom;
+        if (shifted && same(shifted.after) && sameRect(free, shifted.free)) {
+          camera.setView({ center: { x: shifted.before.x, y: shifted.before.y }, zoom: shifted.before.zoom });
+          shifted = null;
+        } else {
+          const before = shifted && same(shifted.after) ? shifted.before : { x: camera.center.x, y: camera.center.y, zoom: camera.zoom };
+          const origin = shifted && same(shifted.after) ? shifted.free : lastFree;
+          camera.keepWorldPointAt(camera.screenToWorld(centreOf(lastFree)), centreOf(free));
+          shifted = { free: origin, before, after: { x: camera.center.x, y: camera.center.y, zoom: camera.zoom } };
+        }
+        lastFree = free;
+      }
+    }
+  };
+  const onFitView = () => {
+    refresh();
+    frameNow();
+    dirty = true;
+  };
+  opts.ui?.addEventListener('fit-view', onFitView);
 
   const cameraInput = new CameraInput(canvas, window, camera, () => (dirty = true));
   const builderInput = new BuilderInput(canvas, window, game, camera, () => (dirty = true));
@@ -108,6 +176,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const clearDialog: ClearDialog | null = opts.ui ? mountClearDialog(opts.ui, game) : null;
   const explainPanel: ExplainPanel | null = opts.ui ? mountExplainPanel(opts.ui, game) : null;
   const compareView: CompareView | null = opts.ui ? mountCompareView(opts.ui, game, canvas, () => (dirty = true)) : null;
+  const layoutCtl: LayoutController | null = opts.ui ? mountLayout(opts.ui, game, () => refresh()) : null;
   game.centreCamera = (p) => {
     camera.setView({ center: p });
     dirty = true;
@@ -170,25 +239,17 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       const cur = history.state as { screen?: Screen; place?: Place } | null;
       if (JSON.stringify(cur) !== JSON.stringify(historyState())) history.pushState(historyState(), '');
     }
-    if (kind === 'level') {
-      needsFit = true;
-      syncSize();
-    }
+    if (kind === 'level') needsFit = true;
+    refresh();
     dirty = true;
   });
 
   const render = () => {
     const dpr = window.devicePixelRatio || 1;
+    refresh();
     drawScene(ctx, camera, game.scene, dpr);
     drawDesign(ctx, camera, game);
     compareView?.draw(dpr);
-    toolbar?.update();
-    hintPanel?.update();
-    explainPanel?.update();
-    compareView?.update();
-    panel?.update();
-    screens?.update();
-    replayBar?.update();
   };
 
   let lastTime: number | null = null;
@@ -224,6 +285,19 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       return game.scene;
     },
     camera,
+    layoutInfo() {
+      refresh();
+      const l = layoutCtl?.current();
+      const vp = { width: camera.viewport.width, height: camera.viewport.height };
+      return {
+        viewport: l?.viewport ?? vp,
+        freeRect: { ...freeRect() },
+        regions: (l?.regions ?? []).map((r) => ({ id: r.id, rect: { ...r.rect }, open: r.open })),
+        sceneBox: sceneScreenBox(camera, sceneBounds()),
+        autoFrame,
+      };
+    },
+    fitView: onFitView,
     requestRender() {
       dirty = true;
     },
@@ -232,6 +306,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       cameraInput.dispose();
       builderInput.dispose();
       offGame();
+      opts.ui?.removeEventListener('fit-view', onFitView);
+      layoutCtl?.dispose();
       toolbar?.dispose();
       hintPanel?.dispose();
       clearDialog?.dispose();
