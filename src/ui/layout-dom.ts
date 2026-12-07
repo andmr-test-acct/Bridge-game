@@ -161,10 +161,10 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     if (resultOn) put(result!, restX, Math.min(560, restW));
     if (replayOn) put(replay!, restX, restW);
 
-    // A tap on the scene beside the result panel is Back to build: a clear layer over the free rectangle only.
+    // A tap beside the result panel and the other panels is Back to build: a clear layer over the whole screen, under every panel.
     const backdrop = q('[data-testid="result-backdrop"]');
     if (backdrop) {
-      place(backdrop, layout.freeRect);
+      place(backdrop, { x: 0, y: 0, width: viewport.width, height: viewport.height });
     }
     // The compare view fills the free rectangle (AC-M13-01).
     const compare = q('[data-testid="compare-view"]');

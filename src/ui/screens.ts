@@ -86,7 +86,12 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const replay = button('result-replay', '⏪ Replay', () => game.openReplay());
   replay.title = 'Watch the test again: scrub, step and slow it down';
   actions.append(back, next, toLevels, replay);
-  panel.append(title, stars, assistedNote, hintsLine, costLine, thresholds, banner, explain, actions);
+  // Two columns, so that the panel fits the bottom band (AC-M13-01): the result on the left, what to do on the right.
+  const left = el('div', { class: 'result-left' });
+  const right = el('div', { class: 'result-right' });
+  left.append(title, stars, assistedNote, hintsLine, costLine, thresholds);
+  right.append(banner, explain, actions);
+  panel.append(left, right);
 
   const notice = el('div', { class: 'storage-notice', 'data-testid': 'storage-notice', role: 'status' }, STORAGE_NOTICE);
   notice.hidden = game.progress.available;
