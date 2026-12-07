@@ -1233,3 +1233,10 @@
   padding: 4px 8px;
   font-size: 12px;
 }
+
+/* Each part of the result title is its own block, so selecting one doesn't select the other (AC-M13-21). */
+#ui .result-panel [data-testid='result-title'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
