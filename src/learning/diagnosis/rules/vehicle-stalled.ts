@@ -46,7 +46,7 @@ function locate(ctx: Context): Where {
   return { variant: 'stuck' };
 }
 
-const WHY =
+const PHYSICS =
   'A vehicle drives on its wheels, and wheels need grip: on a steep slope they can\'t push the vehicle up. Real roads and this game\'s vehicles can\'t climb more than 25%, which is 1 in 4. A step in the road works the same way, because the vehicle then has to climb back up to the road.';
 
 export const vehicleStalled: Rule = {
@@ -60,7 +60,8 @@ export const vehicleStalled: Rule = {
       return {
         title: 'The road is too steep',
         what: `The ${v} got stuck: road member ${w.memberId} rises ${pct(w.rise!)}%, more than the 25% a vehicle can climb.`,
-        why: WHY,
+        why: 'That part of the road is too steep to drive up. Vehicles can climb a slope of 1 in 4 at most.',
+        physics: PHYSICS,
         fixes: ['Flatten that part of the road so no member rises more than 25%.', 'Line the bridge up with the approach road so the climb is spread over a longer stretch.'],
       };
     }
@@ -68,14 +69,16 @@ export const vehicleStalled: Rule = {
       return {
         title: 'There is a step in the road',
         what: `The ${v} got stuck at a step and the climb back up to the road: where the road meets the bridge at x = ${num(w.x!)} m, the bridge is ${num(Math.abs(w.drop!))} m ${w.drop! > 0 ? 'lower' : 'higher'} than the road.`,
-        why: WHY,
+        why: "There's a step where the road meets the bridge, and the vehicle can't climb over it.",
+        physics: PHYSICS,
         fixes: ['Line the bridge up with the approach road so there is no step where they meet.', 'Flatten the first and last pieces of road, so the climb is gentle.'],
       };
     }
     return {
       title: 'The vehicle stopped moving',
       what: `The ${v} stopped moving forward for ${num(ctx.level.stallSeconds ?? 5)} s.`,
-      why: WHY,
+      why: "The vehicle stopped and couldn't get going again. Look along the road for a steep part or a step.",
+      physics: PHYSICS,
       fixes: ['Look along the road for a slope steeper than 25% or a step where it meets the bridge.', 'Flatten that part of the road, or line it up with the approach road.'],
     };
   },

@@ -110,6 +110,24 @@ describe('road continuity and the left-the-road rule', () => {
     expect([d.rule, d.variant]).toEqual(['vehicle-left-road', 'tilt']);
     expect(d.seeIt).toEqual({ kind: 'build', focus: { kind: 'member', ids: ['M2'] } });
   });
+
+  it('not-road (AC-M13-20): other-material members along the road covering at least half the missing stretch; off the line or less than half stays a gap', () => {
+    const wood = (joints: Joint[], members: Member[]) => only(vehicleLeftRoad, design(joints, members), fell());
+    // Half exactly (4 of 8 m) counts, and the card names the stretch the members cover.
+    const half = wood([['J1', 2, 0], ['J2', 4, 0]], [['M1', 'A1', 'J1', 'wood'], ['M2', 'J1', 'J2', 'wood']]);
+    expect([half.rule, half.variant]).toEqual(['vehicle-left-road', 'not-road']);
+    expect(half.card.what).toBe("The road isn't continuous: from x = 0 m to x = 4 m your deck is wood, and wheels only roll on Road, so the car fell into the gap.");
+    // Less than half stays a gap.
+    expect(wood([['J1', 2, 0]], [['M1', 'A1', 'J1', 'wood']]).variant).toBe('gap');
+    // 0.2 m off the line is not along the road.
+    const off = wood([['J1', 2, 0.2], ['J2', 4, 0.2], ['J3', 6, 0.2]], [['M1', 'J1', 'J2', 'wood'], ['M2', 'J2', 'J3', 'wood'], ['M3', 'J3', 'A2', 'wood']]);
+    expect(off.variant).toBe('gap');
+    // 0.05 m off the line still is.
+    expect(wood([['J1', 2, 0.05], ['J2', 4, 0.05]], [['M1', 'A1', 'J1', 'wood'], ['M2', 'J1', 'J2', 'wood'], ['M3', 'J2', 'A2', 'steel']]).variant).toBe('not-road');
+    // Mixed materials are both named.
+    const mixed = wood([['J1', 4, 0]], [['M1', 'A1', 'J1', 'wood'], ['M2', 'J1', 'A2', 'steel']]);
+    expect(mixed.card.what).toContain('your deck is wood and steel');
+  });
 });
 
 describe('the mechanism rule', () => {
@@ -144,5 +162,34 @@ describe('the failure position and priority', () => {
     const d = diagnose({ level: LEVEL, design: LEVELS[0].reference, result: result({ outcome: 'win', reason: 'reached_goal' }), vehicles: [{ id: 'car', state: 'finished' }] });
     expect(d.rule).toBe('generic');
     expect(d.card.what).toMatch(/nothing to explain/);
+  });
+});
+
+describe('the plain lead, The physics and the cable fix (AC-M13-19)', () => {
+  const fell = (extra: Partial<SimResult> = {}) => result({ reason: 'vehicle_fell', ...extra });
+  it('every card has a plain lead and a different, longer physics text', () => {
+    for (const d of [diag(emptyDesign(), fell()), diag(REFERENCE, fell()), diag(emptyDesign(), result({ reason: 'timeout' }))]) {
+      expect(d.card.why.length).toBeGreaterThan(0);
+      expect(d.card.physics.length).toBeGreaterThan(0);
+      expect(d.card.physics).not.toBe(d.card.why);
+    }
+  });
+
+  it('the cable fix needs cable allowed and an anchor at least 2.5 m above the road', () => {
+    const fail = { ...result({ reason: null as never, failure: { memberId: 'M1', mode: 'tension', material: 'wood', force: 9, capacity: 8, utilisation: 1.1, loadCase: 'self-weight', vehicleXRatio: null } as never }) };
+    const withAnchor = (dy: number, cable: boolean): LevelSpec => ({
+      ...LEVEL,
+      materials: cable ? [...LEVEL.materials, 'cable'] : LEVEL.materials.filter((m) => m !== 'cable'),
+      anchors: [...LEVEL.anchors, { id: 'H', x: -1, y: LEVEL.road!.start.y + dy, type: 'rock' }],
+    });
+    const d = design([['J1', 3, 0], ['J2', 5, 0]], [['M1', 'J1', 'J2', 'wood']]);
+    const fix = (l: LevelSpec) => diagnose({ level: l, design: d, result: fail, vehicles: car });
+    const first = (l: LevelSpec) => fix(l).card.fixes[0];
+    const CABLE = 'Hold the middle up with cables from the high anchors.';
+    const r = fix(withAnchor(2.5, true));
+    expect(['bottom-chord-tension', 'deck-overload'], 'fixture check').toContain(r.rule);
+    expect(first(withAnchor(2.5, true))).toBe(CABLE);
+    expect(first(withAnchor(2.4, true))).not.toBe(CABLE);
+    expect(first(withAnchor(6, false))).not.toBe(CABLE);
   });
 });
