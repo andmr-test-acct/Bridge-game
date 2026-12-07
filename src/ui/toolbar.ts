@@ -256,6 +256,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       messageTimer = setTimeout(update, MESSAGE_MS - age + 10);
     } else {
       message.hidden = true;
+      setText(message, '');
     }
   };
 

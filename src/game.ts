@@ -283,6 +283,7 @@ export class Game {
   navigate(screen: Screen, place: Place = this.place): void {
     if (this.test) this.resetTest();
     this.resetVisit(); // every navigation ends the visit; one that opens Build begins a new one (AC-M8-23)
+    this.builder.newVisit(); // back on Build tool and Road, no chain (AC-M13-06, AC-M13-07)
     if (screen === 'build') {
       if (place.kind === 'level') {
         const level = LEVELS[place.index];

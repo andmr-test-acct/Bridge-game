@@ -68,6 +68,9 @@ export interface PointerAt {
   pointerType?: PointerType;
 }
 
+/** Every visit starts on Road, if the level allows it (AC-M13-06). */
+const startMaterial = (allowed: MaterialId[]): MaterialId => (allowed.includes('road') ? 'road' : (allowed[0] ?? 'road'));
+
 export class Builder {
   tool: Tool = 'build';
   material: MaterialId;
@@ -99,9 +102,19 @@ export class Builder {
 
   constructor(readonly editor: Editor) {
     const allowed = editor.level.materials;
-    // Every visit starts on Road, if the level allows it (AC-M13-06).
-    this.material = allowed.includes('road') ? 'road' : (allowed[0] ?? 'road');
+    this.material = startMaterial(allowed);
     editor.subscribe(() => this.dropStale());
+  }
+
+  /** A new visit: the Build tool and the starting material, nothing half placed, and nothing selected (AC-M13-06). */
+  newVisit(): void {
+    this.tool = 'build';
+    this.material = startMaterial(this.editor.level.materials);
+    this.cancelPlacement();
+    this.drag = null;
+    this.pressed = null;
+    this.selection = null;
+    this.emit();
   }
 
   subscribe(fn: () => void): () => void {
