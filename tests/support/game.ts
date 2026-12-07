@@ -4,6 +4,7 @@ import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { requireBuild } from './builds';
 import { expectSceneDrawn, waitForHook } from './browser';
+import { fakeClockWanted, installClock } from './clock';
 import type { AnalysisInfo, DesignInfo, DrawnArrow, DrawnLabel, EditorInfo, LevelInfo, Vec2 } from './hook';
 import { REPO_ROOT } from './repo';
 import { startStaticServer, type StaticServer } from './static-server';
@@ -19,8 +20,14 @@ export function loadFixture<T = Record<string, unknown>>(rel: string): T {
 /**
  * Serve the test build for every test in the calling file. Call at file top level.
  * A missing build is reported by each test rather than only the first.
+ * Each test's page gets the fake clock (support/clock.ts) unless `realClock` is set.
  */
-export function useTestBuild(): { url: () => string } {
+export function useTestBuild(options: { realClock?: boolean } = {}): { url: () => string } {
+  if (!options.realClock && fakeClockWanted()) {
+    test.beforeEach(async ({ page }) => {
+      await installClock(page);
+    });
+  }
   let server: StaticServer | undefined;
   let setupError: unknown;
   test.beforeAll(async () => {

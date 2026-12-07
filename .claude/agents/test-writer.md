@@ -26,7 +26,10 @@ You write the **acceptance tests** for **one future milestone** of a 2D bridge-b
 - **Contract header:** each file starts with a comment that fixes the interfaces the build must provide: module paths, exported names, data shapes, `data-testid` values and hook methods. Keep these consistent with the criteria's Conventions block, and add to that block if you need more.
 - **Precision:** assert what the criterion says: exact text, tolerances and numbers. Add a "fixture check" where a test only means something if its scenario really produces the situation; see `tests/acceptance/m05/terrain.test.ts`.
 - **Touch:** use `tests/support/touch.ts` (`Fingers`, `IPAD`). Drags pause before lifting, as in that helper. From M9 onwards, touch tests cover iPad landscape only (`IPAD_LANDSCAPE`); milestones up to M8 keep their portrait tests.
-- **Determinism:** the simulation is deterministic, so prefer exact checks where they hold.
+- **Determinism:** the simulation is deterministic, so prefer exact checks where they hold. Measured layout (positions, sizes, camera values after a change) gets a tolerance, not exact equality (AC-M9-17 failed on a 5e-16 difference).
+- **Fake clock (decided 2026-12-07):** `useTestBuild()` gives every page Playwright's fake clock, and `runTest`/`failFixture` run a test to its result quickly. To wait for a run some other way, use `fastForwardUntil(page, done)` from `tests/support/clock.ts`; never wait for a crossing in real time. Only a criterion about real-time playback opts out, with `useTestBuild({ realClock: true })` and a comment saying why.
+- **No copies of app logic in `tests/support/`:** read the value through the hook. If a helper must copy a rule (as `initialView` in `ui-only.ts` copies the camera framing), add a guard test that compares the copy with the app (as `ui-only-view.spec.ts` does).
+- **Selectors a change might break:** before writing tests that replace or revise a done milestone's behaviour, grep `tests/` for the `data-testid` values, hook methods and test IDs involved, and list every file that reads them in your report (M13b missed three e2e files this way).
 - **Lint must pass:** `npm run lint`, with no `any` and no `require`.
 
 ## Tests that don't break for the wrong reason (lessons 3, 4 and 8)
@@ -39,7 +42,8 @@ You write the **acceptance tests** for **one future milestone** of a 2D bridge-b
 Your runs have taken 10–16 minutes, mostly waiting; aim for a few.
 - **Logic first:** write a `[Browser]` test only where the criterion needs the real UI. Where a criterion can be checked both ways, use Vitest.
 - **Cap every slow call:** give the optimiser, long simulations and `--all` runs an explicit step or time limit. No test should take more than about 30 s in CI.
-- **Build once:** the first Playwright run builds every output (global setup). After that, add `BRIDGE_SKIP_BUILD=1` to every run.
+- **Build once:** the first Playwright run builds every output (global setup). After that, add `BRIDGE_SKIP_BUILD=1` to every run. (`npm run test:acceptance` does this itself.)
+- **Workers:** Playwright runs two spec files at a time locally. A file's tests run in order on one worker, so keep tests independent: each opens its own page and sets up its own state.
 - **Fail fast while checking:** run new browser tests with `BRIDGE_FAST_FAIL=1` (2 s waits instead of 10 s) and only your folder or file: `BRIDGE_FAST_FAIL=1 BRIDGE_SKIP_BUILD=1 npx playwright test --project=acceptance tests/acceptance/mNN/<file> --trace off`.
 - **Work file by file:** write a file, run just that file, fix it, move on. Don't re-run the whole folder after every edit.
 - **Checking against a build branch:** in the scratchpad worktree, symlink `node_modules` from the main checkout when `package-lock.json` is the same (`cmp` them) instead of running `npm ci`.

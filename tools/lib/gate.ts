@@ -103,3 +103,36 @@ export function classify(status: Status, outcome: Outcome | undefined): Classifi
 export function exitCode(results: Classification[]): 0 | 1 {
   return results.some((r) => r.blocking) ? 1 : 0;
 }
+
+
+export interface IdSelection {
+  /** The IDs to run, by milestone, in milestone order. */
+  byMilestone: Record<string, string[]>;
+  /** IDs the gate leaves out, with the reason (planned, or not yet built). */
+  skipped: { id: string; reason: string }[];
+}
+
+/**
+ * --ids "AC-M13-01,AC-M9-13": just those criteria's tests, still gated. A planned milestone's IDs are skipped, and so
+ * is an in-progress milestone's ID that isn't on its built list (when it has one). Each milestone keeps its status, so a
+ * failure blocks only for a done milestone.
+ */
+export function selectIds(ids: string, statuses: Record<string, Status>, built: Record<string, string[]>): IdSelection {
+  const wanted = [...new Set(ids.split(',').map((x) => x.trim()).filter(Boolean))];
+  if (!wanted.length) throw new Error('--ids needs criterion IDs, e.g. --ids AC-M13-01,AC-M9-13');
+  const byMilestone: Record<string, string[]> = {};
+  const skipped: IdSelection['skipped'] = [];
+  for (const id of wanted) {
+    const n = CRITERION.exec(id)?.[1];
+    const m = n === undefined ? undefined : `M${Number(n)}`;
+    if (!m) throw new Error(`Invalid criterion ID "${id}" in --ids (expected AC-M<number>-<number>, e.g. AC-M13-01)`);
+    const status = statuses[m];
+    if (!status) throw new Error(`--ids names ${id}, but ${m} isn't in the milestones file`);
+    if (status === 'planned') skipped.push({ id, reason: `${m} is planned` });
+    else if (built[m]?.length && !built[m].includes(id)) skipped.push({ id, reason: `${m} is in progress and ${id} isn't on its built list` });
+    else (byMilestone[m] ??= []).push(id);
+  }
+  const ordered: Record<string, string[]> = {};
+  for (const m of sortMilestoneIds(Object.keys(byMilestone))) ordered[m] = byMilestone[m];
+  return { byMilestone: ordered, skipped };
+}

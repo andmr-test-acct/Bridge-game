@@ -3,12 +3,13 @@
 # Revised 2026-12-01 (Actions minutes again): the heavy jobs (acceptance and e2e, about 25 minutes each) run only on a
 # pull request that is ready for review, and on demand. A draft pull request and a push to main (the merge of a pull
 # request that has just passed) run only the quick `test` job. That's safe only if the pull request was up to date with
-# main when its checks passed: if main has moved since, update the pull request from main first (CLAUDE.md). So: open a pull request as a draft, run the full suite
+# main when its checks passed: if main has moved since, update the pull request from main first (CLAUDE.md). So: open a pull request as a draft, run the tiered checks (TESTING.md §7)
 # in the session while working, and mark it ready once, at the end; that's when the full CI runs.
 #
 # Jobs run in parallel, each with its own 30-minute timeout (AC-M10-15, revised 2026-11-29): one for everything quick
 # (lint, types, unit and integration tests, level validation, traceability), the acceptance tests in three jobs by
-# milestone (together they take about 25 minutes, which no single job should), and one for the end-to-end workflows and
+# milestone (together about 15 minutes with the fake clock, measured 2026-12-07; the three are about 6, 6 and 3 minutes
+# of tests, so the split stays), and one for the end-to-end workflows and
 # the builds.
 # The first job keeps the name `test`, which is the check name the repository has always had.
 name: CI
@@ -92,11 +93,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The browser download is cached by lockfile (revised 2026-12-07); the system libraries still install each time.
+      - name: Cache Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
       - name: Acceptance tests (gated by tests/milestones.json)
-        run: npm run test:acceptance -- --only M2,M3,M4,M5,M6,M7
+        shell: bash
+        run: npm run test:acceptance -- --only M2,M3,M4,M5,M6,M7 2>&1 | tee test-output.log
+
+      # Every failing test, once each, in the job summary (revised 2026-12-07).
+      - name: List failing tests
+        if: failure()
+        run: npm run -s failures -- test-output.log --title "Failing acceptance tests" --summary
 
       - name: Upload test reports
         if: failure()
@@ -124,11 +138,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The browser download is cached by lockfile (revised 2026-12-07); the system libraries still install each time.
+      - name: Cache Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
       - name: Acceptance tests (gated by tests/milestones.json)
-        run: npm run test:acceptance -- --only M8,M9
+        shell: bash
+        run: npm run test:acceptance -- --only M8,M9 2>&1 | tee test-output.log
+
+      # Every failing test, once each, in the job summary (revised 2026-12-07).
+      - name: List failing tests
+        if: failure()
+        run: npm run -s failures -- test-output.log --title "Failing acceptance tests" --summary
 
       - name: Upload test reports
         if: failure()
@@ -156,11 +183,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The browser download is cached by lockfile (revised 2026-12-07); the system libraries still install each time.
+      - name: Cache Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
       - name: Acceptance tests (gated by tests/milestones.json)
-        run: npm run test:acceptance -- --only M10,M11,M12,M13
+        shell: bash
+        run: npm run test:acceptance -- --only M10,M11,M12,M13 2>&1 | tee test-output.log
+
+      # Every failing test, once each, in the job summary (revised 2026-12-07).
+      - name: List failing tests
+        if: failure()
+        run: npm run -s failures -- test-output.log --title "Failing acceptance tests" --summary
 
       - name: Upload test reports
         if: failure()
@@ -188,11 +228,23 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The browser download is cached by lockfile (revised 2026-12-07); the system libraries still install each time.
+      - name: Cache Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
       - name: End-to-end workflow tests
-        run: npm run test:e2e
+        shell: bash
+        run: npm run test:e2e 2>&1 | tee test-output.log
+
+      - name: List failing tests
+        if: failure()
+        run: npm run -s failures -- test-output.log --title "Failing end-to-end tests" --summary
 
       - name: Build site and single file
         run: |
