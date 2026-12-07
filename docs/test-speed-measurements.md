@@ -40,9 +40,13 @@ Written by the test-speed chat (branch `claude/test-speed`, open item 9 in `docs
 | A slice's targeted tiers (unit, the slice's IDs, two earlier milestones) | not used | about 3 to 5 min |
 | CI wall time | 13.9 min | about 6 to 7 min, projected (M8 and M9 at 1 worker take 6 min of tests with the fake clock); then re-split from real timings |
 
-## 4. Decisions for the user
+## 4. Idle-restart test
 
-Numbered as in the chat. Each lists **Recommended** first.
+A heartbeat (no tracked task) wrote the time and uptime every 30 s from 12:06:21, when this chat went idle. Its last line is 12:10:51; when the user next wrote, at 16:10, the machine had been up for 163 s. **The container's processes stop about 5 minutes after a chat goes idle; files on disk survive.** By contrast, the 25-minute worker sweep survived while the chat waited on an armed Monitor (a task the harness tracks). The three dead M13b runs were started with `nohup` or `setsid`, which the harness doesn't track. So: start long runs as tracked background tasks (Bash `run_in_background`, or keep a Monitor armed until the run ends), never as a bare `nohup`.
+
+## 5. Decisions
+
+**The user agreed to all ten as recommended on 2026-12-07.** Each lists **Recommended** first.
 
 1. **Fake clock for test runs.** **Recommended:** adopt it in `tests/support/` for every browser test (local and CI), with a per-test opt-out for anything that needs real time. M14 tests are written with it (it fast-forwards only inside `runTest`, so M14c's `setSceneryClock` freeze and effects driven by simulation frames are unaffected). Alternatives: local only (CI keeps real time); or don't adopt.
 2. **Playwright workers locally.** **Recommended:** 2 now, and 3 once AC-M13-21 is fixed; CI stays at 1 for now. Set through `BRIDGE_WORKERS` with the default in `playwright.config.ts`. Alternatives: 3 now (M13's flake will fail often); stay at 1.
