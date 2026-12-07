@@ -1126,6 +1126,10 @@
   min-width: 78px;
 }
 
+#ui .toolbar [data-testid='delete'] {
+  min-width: 150px;
+}
+
 #ui .toolbar [data-testid='hint-button'] {
   min-width: 92px;
 }

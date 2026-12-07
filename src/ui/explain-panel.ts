@@ -2,6 +2,7 @@
 // DOM. It sits below the HUD and the toolbar, and the result panel and the replay bar take the width left of it.
 // Test IDs are part of the M9 contract (docs/acceptance/M09-explanations.md).
 import type { Game } from '../game';
+import { setText } from './set-text';
 
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
@@ -41,7 +42,7 @@ export function mountExplainPanel(root: HTMLElement, game: Game): ExplainPanel {
   const setPhysics = (open: boolean) => {
     physics.hidden = !open;
     physicsToggle.setAttribute('aria-expanded', String(open));
-    physicsToggle.textContent = open ? '▾ The physics' : '▸ The physics';
+    setText(physicsToggle, open ? '▾ The physics' : '▸ The physics');
   };
   setPhysics(false);
   const fixHead = el('h3', {}, 'How to think about fixing it');
@@ -65,14 +66,14 @@ export function mountExplainPanel(root: HTMLElement, game: Game): ExplainPanel {
     panel.dataset.rule = d.rule;
     if (d.variant) panel.dataset.variant = d.variant;
     else delete panel.dataset.variant;
-    context.textContent = game.explanationContext;
+    setText(context, game.explanationContext);
     const key = JSON.stringify(d.card);
     if (key !== shown) {
       shown = key;
-      title.textContent = d.card.title;
-      what.textContent = d.card.what;
-      why.textContent = d.card.why;
-      physics.textContent = d.card.physics;
+      setText(title, d.card.title);
+      setText(what, d.card.what);
+      setText(why, d.card.why);
+      setText(physics, d.card.physics);
       setPhysics(false);
       fix.replaceChildren(...d.card.fixes.map((f) => el('li', { 'data-testid': 'card-fix-option' }, f)));
     }

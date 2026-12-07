@@ -1,4 +1,5 @@
 // M8 acceptance (amended 2026-11-22, from play-testing): Editor.clear() behind the Clear button (AC-M8-24), and the
+// Revised 2026-11-30 for AC-M13-10: clear() becomes clear({ keepRoad }); AC-M8-24's Clear is clear({ keepRoad: false }).
 // guide's drawing constants (AC-M8-13, decision 14).
 //
 // Contract (docs/acceptance/M08-hints-solution.md, Conventions):
@@ -18,7 +19,7 @@ import { GUIDE_ALPHA, GUIDE_DASH, GUIDE_MATCHED_ALPHA, GUIDE_MATCH_TOLERANCE, GU
 import { Progress } from '../../../src/storage/progress';
 import { byId } from '../../support/level-ids';
 
-type EditorM8 = Editor & { loadSolution(design: Design): EditResult; clear(): EditResult };
+type EditorM8 = Editor & { loadSolution(design: Design): EditResult; clear(opts: { keepRoad: boolean }): EditResult };
 type GameM8 = Game & { readonly visitAssisted: boolean; readonly confirm: null | 'partial' | 'full'; revealHint(): void; answerConfirm(ok: boolean): void };
 const originOf = (d: Design): unknown => (d as Design & { origin?: unknown }).origin;
 const RIVER = byId(LEVELS, 'river-crossing'); // pier slot P1; by ID (M11 decision 1)
@@ -33,7 +34,7 @@ describe('AC-M8-24: Editor.clear()', () => {
     let notified = 0;
     e.subscribe(() => notified++);
 
-    expect(e.clear()).toMatchObject({ ok: true, changed: true });
+    expect(e.clear({ keepRoad: false })).toMatchObject({ ok: true, changed: true });
     expect(notified, 'one change').toBe(1);
     const cleared = e.design;
     expect(cleared.members).toEqual([]);
@@ -56,11 +57,11 @@ describe('AC-M8-24: Editor.clear()', () => {
 
   it('AC-M8-24: on an empty design it changes nothing and adds no undo step; a bought pier on its own counts as something to clear', () => {
     const e = new Editor(RIVER) as EditorM8;
-    expect(e.clear()).toMatchObject({ ok: true, changed: false });
+    expect(e.clear({ keepRoad: false })).toMatchObject({ ok: true, changed: false });
     expect(e.canUndo).toBe(false);
 
     e.buyPier('P1');
-    expect(e.clear()).toMatchObject({ ok: true, changed: true });
+    expect(e.clear({ keepRoad: false })).toMatchObject({ ok: true, changed: true });
     expect(e.isPierBought('P1')).toBe(false);
     e.undo();
     expect(e.isPierBought('P1')).toBe(true);
@@ -77,7 +78,7 @@ describe('AC-M8-24: Editor.clear()', () => {
       if (game.confirm) game.answerConfirm(true);
     }
     expect(game.visitAssisted, 'fixture check').toBe(true);
-    (game.editor as EditorM8).clear();
+    (game.editor as EditorM8).clear({ keepRoad: false });
     expect(game.editor.design.members).toEqual([]);
     expect(game.visitAssisted).toBe(true);
     expect(game.level.id).toBe(LEVELS[0].id);

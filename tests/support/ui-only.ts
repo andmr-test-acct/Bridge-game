@@ -78,5 +78,6 @@ export async function clickDesign(page: Page, design: DesignJson, anchors: { id:
       const s = toScreen(pos.get(id)!);
       await page.mouse.click(s.x, s.y);
     }
+    await page.keyboard.press('Escape'); // ends the chain, so the next member starts afresh (AC-M13-07)
   }
 }

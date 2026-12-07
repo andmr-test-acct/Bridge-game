@@ -5,6 +5,7 @@ import type { Game } from '../game';
 import { HINT_TITLES, assistNote, confirmBody, confirmTitle, partialLine } from '../learning/hints';
 import { guideParts, referenceOf, solutionCost } from '../learning/solution';
 import { leftRail } from './layout-dom';
+import { setText } from './set-text';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -123,18 +124,18 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
     panel.hidden = !shown;
     backdrop.hidden = !confirm || game.screen !== 'build' || !!game.test;
     if (confirm) {
-      title.textContent = confirmTitle(confirm);
-      body.textContent = confirmBody(confirm);
+      setText(title, confirmTitle(confirm));
+      setText(body, confirmBody(confirm));
       if (!backdrop.hidden && !dialog.contains(document.activeElement)) ok.focus({ preventScroll: true });
     }
     if (!shown) return;
 
     const revealed = game.hintsRevealed();
     const collapsed = game.hintsCollapsed;
-    toggle.textContent = collapsed ? `Show hints (${revealed})` : 'Hide hints';
+    setText(toggle, collapsed ? `Show hints (${revealed})` : 'Hide hints');
     toggle.setAttribute('aria-expanded', String(!collapsed));
     const text = assistNote(game.visitAssisted, game.editor.design.origin === 'solution' ? 'solution' : 'player');
-    note.textContent = text ?? '';
+    setText(note, text ?? '');
     note.hidden = collapsed || !text;
     list.hidden = collapsed;
 

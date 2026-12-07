@@ -1,4 +1,5 @@
 // M12 acceptance: drag to place, live snapping, visible snap target, Cancel, invalid release
+// Revised 2026-11-30 for AC-M13-07: after a click-click placement the chain goes on from the last joint, so Esc ends it before the tap-tap placement.
 // (AC-M12-01, 02, 05, 06, 07). Level m3-builder: anchors A1 (0, -2) and A2 (8, -2); camera 50 px/m.
 //
 // Contract: getEditor().snapTarget names what the end being placed will connect to ({ kind: 'joint' | 'member', id })
@@ -49,6 +50,7 @@ test('AC-M12-01: drag to place, with a mouse and with a finger; click-click and 
   // Click, click and tap, tap.
   await clickAt(page, { x: 2, y: -1 });
   await clickAt(page, { x: 3, y: -1 });
+  await page.keyboard.press('Escape'); // AC-M13-07: end the chain
   await fingers.tap(await at(page, { x: 3, y: -1 }));
   await fingers.tap(await at(page, { x: 4, y: -1 }));
   expect((await design(page)).members).toHaveLength(4);
@@ -84,6 +86,7 @@ test('AC-M12-05: the joint or member span the end will connect to is reported (a
   await openLevel(page, build.url());
   await clickAt(page, { x: 0, y: -2 });
   await clickAt(page, { x: 2, y: -2 });
+  await page.keyboard.press('Escape'); // AC-M13-07: end the chain, so the next click starts a new placement
   const d = await design(page);
   const member = d.members[0].id;
   const joint = d.joints[0].id;

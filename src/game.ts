@@ -11,7 +11,7 @@ import { DEFAULT_LEVEL, sceneOf, type LevelSpec, type LoadedLevel } from './core
 import { VEHICLES, choiceVehicles, isVehicleId, vehicleChoiceOf, type VehicleChoice } from './core/vehicles';
 import type { Scene } from './core/scene';
 import { LEVELS } from './levels';
-import { CLEARED_MESSAGE, HINT_COUNT, LOADED_MESSAGE, type GuideKind } from './learning/hints';
+import { CLEARED_MESSAGE, CLEAR_STRUCTURE_MESSAGE, HINT_COUNT, LOADED_MESSAGE, type GuideKind } from './learning/hints';
 import { compareFigures, materialComparison, type CompareFigures, type MaterialComparison } from './learning/compare';
 import { diagnose, type Diagnosis, type Focus } from './learning/diagnosis';
 import { guideParts, referenceOf } from './learning/solution';
@@ -283,6 +283,7 @@ export class Game {
   navigate(screen: Screen, place: Place = this.place): void {
     if (this.test) this.resetTest();
     this.resetVisit(); // every navigation ends the visit; one that opens Build begins a new one (AC-M8-23)
+    this.builder.newVisit(); // back on Build tool and Road, no chain (AC-M13-06, AC-M13-07)
     if (screen === 'build') {
       if (place.kind === 'level') {
         const level = LEVELS[place.index];
@@ -532,13 +533,14 @@ export class Game {
     this.emit('change');
   }
 
-  /** Clear (true) or Cancel (false). Clearing is one undo step. */
-  answerClear(ok: boolean): void {
+  /** Clear the structure and keep the road ('structure'), clear everything ('everything'), or Cancel (false). One undo step. */
+  answerClear(choice: 'structure' | 'everything' | false): void {
     if (!this.clearConfirm) return;
     this.clearConfirm = false;
-    if (ok) {
+    if (choice) {
       this.builder.selection = null;
-      if (this.editor.clear().changed) this.builder.say(CLEARED_MESSAGE);
+      const keepRoad = choice === 'structure';
+      if (this.editor.clear({ keepRoad }).changed) this.builder.say(keepRoad ? CLEAR_STRUCTURE_MESSAGE : CLEARED_MESSAGE);
     }
     this.emit('change');
   }
@@ -608,7 +610,13 @@ export class Game {
     this.builder.cancel();
     this.builder.selection = null;
     const r = this.editor.loadSolution(ref);
-    if (r.ok) this.builder.say(LOADED_MESSAGE);
+    if (r.ok) {
+      // The design is now yours, so the full guide would draw it twice: turn it off. Show guide brings it back (AC-M13-22).
+      this.guide = 'off';
+      this.whyOpen = false;
+      this.builder.say(LOADED_MESSAGE);
+      this.emit('change');
+    }
   }
 
   private revealNext(): void {
