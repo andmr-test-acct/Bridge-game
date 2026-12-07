@@ -24,6 +24,9 @@ Start and end are the log file's creation and last-write times, so each is accur
 | 10 | CI run 1 on PR #15 (5 jobs) | 09:16:11 | 09:31:00 | 14.8 wall (47.4 job-min) | Everything | 2 of 5 jobs red | Useful: the only run on the CI font. See section 8 |
 | 11 | `dj` full acceptance, **local, CI-like font** | 09:39:40 | 10:09:33 | 29.9 | M2 to M13 | 1 failure (AC-M9-17) | Useful: reproduced CI's failures and showed what was left |
 | 12 | `dj-e2e`, same font | 10:09:33 | 10:13:31 | 4.0 | All 14 e2e tests | Pass (exit 0) | Useful |
+| 13 | `pin` subset under the pinned font (acceptance m04, m07/touch, m08, m09, m12 and the whole m13 folder, then e2e) | 10:19 | 10:35 (died) | about 16 | 195 tests reached | **Died** in a restart. 182 passed; the failures were later-slice M13 specs that I should have run through the gate | Partly useful |
+| 14 | Gated M13 (built criteria) and 3 e2e specs, pinned font | 10:43 | 10:45 | 2.6 | 41 logic, 29 browser, 4 e2e | All pass | Final local check |
+| 15 | CI run 2 on PR #15 (head `eecde16`, pinned font) | 10:46:40 | 11:00:33 | 13.9 wall | 5 jobs | **All green** | Final |
 | – | About 12 targeted Playwright runs (`--grep` or one spec) | scattered | | about 12 in all | 1 to 28 tests each, 0.1 to 3.0 min | Mixed | Mostly useful, and cheap |
 
 Totals:
@@ -76,6 +79,8 @@ Observation: one of the five (the two e2e tests that failed on the camera) is ca
 - **I did not notice either death for 58 and 41 min**, because I judged "still running" from an unchanged log, and a monitor that watches the log for text cannot report the absence of a process.
 - **Contamination:** `dist-test` is a single shared output directory, and `tests/support/global-setup.ts` rebuilds it at the start of every Playwright invocation. I also rebuilt it by hand while run 4 was going. Any rebuild during a run changes what later tests in that run exercise. Run 4's results can't be trusted for that reason.
 - **No timestamps in the logs.** The list reporter prints test durations but not wall-clock times, and `run-acceptance.ts` doesn't print a start or end for a milestone or for a stage. I had to rebuild the timeline from file creation and modification times. Lint, typecheck and trace times are not printed at all, so I measured them separately (5.9 s, 6.2 s, 0.2 s).
+
+**Confirmed for a third run, so the likely cause is a container restart.** A later run (`pin`, a subset of 195 tests under the pinned font) stopped writing at 10:35:29 with no exit line. At 10:42:03 `uptime` said the machine had been up **3 minutes** and no test process existed. Everything started in the container dies on a restart, even a process started with `setsid nohup`. Restarts happened at about 05:50, 07:24 and 10:36, roughly every 1.5 to 3 hours. Files on disk survive. A run longer than about 90 minutes, or one that has to survive a restart, can't be relied on here. A runner that records which stages finished could resume instead of starting again.
 
 ## 3. How the time inside a run is spread
 
@@ -222,6 +227,22 @@ How long it took to find: CI finished at 09:31; the exact local reproduction was
 Timing is not affected by the font: M7 was 354 s against 348 s, M8 336 s against 336 s, M9 396 s against 396 s. M10's logic fell from 115 s to 75 s, because PR #14 rewrote AC-M10-16. M13's browser time was 126 s against 150 s, because fewer tests failed.
 
 **Cost of the font mismatch in M13b:** one ready-to-draft-to-ready cycle on the PR, one failed CI round (15 min wall, 47 job-min), about 60 min of my time reproducing and re-running locally, and all of M13b's layout tuning, which was done against a font CI does not use.
+
+### CI run 2, after the fixes and the font pin
+
+Head `eecde16`, started 10:46:40 and finished 11:00:33 (13.9 min wall), **all five jobs green**:
+
+| Job | Finished | Duration |
+|---|---|---|
+| `test` | 10:50:38 | about 4.0 min |
+| `e2e` | 10:52:07 | about 5.5 min |
+| `acceptance-m10-m12` | 10:54:48 | about 8.2 min |
+| `acceptance-m02-m07` | 10:59:08 | about 12.5 min |
+| `acceptance-m08-m09` | 11:00:33 | about 13.9 min |
+
+Compared with run 1 the job durations are about the same (the previous 13.9 and 14.8 min for the two acceptance jobs that failed). So fixing the failures did not change the wall time, and the longest job (M8 and M9) is still the critical path. With the font pinned, local and CI now agree.
+
+**Cost of the CI findings to M13b:** run 1 to run 2 took 1 h 30 min (09:16 to 10:46), of which CI itself was about 15 min and the rest was diagnosis, a 30-minute local re-run with the matching font, fixes, and a restart that killed a verification run.
 
 ## 9. Structural findings for the test-speed chat (new in this addendum)
 
