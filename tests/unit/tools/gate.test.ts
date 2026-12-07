@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classify, exitCode, milestoneDir, parseMilestones, selectMilestones, sortMilestoneIds } from '../../../tools/lib/gate';
+import { builtPattern, classify, exitCode, milestoneDir, parseBuilt, parseMilestones, selectMilestones, sortMilestoneIds } from '../../../tools/lib/gate';
 
 describe('parseMilestones', () => {
   it('accepts valid statuses', () => {
@@ -14,6 +14,51 @@ describe('parseMilestones', () => {
     expect(() => parseMilestones({ milestones: { M2: 'finished' } })).toThrow(/M2.*finished/);
     expect(() => parseMilestones({ milestones: { X1: 'done' } })).toThrow(/X1/);
     expect(() => parseMilestones({})).toThrow(/milestones/);
+  });
+});
+
+describe('parseBuilt', () => {
+  const statuses = { M2: 'done', M13: 'in-progress', M14: 'planned' } as const;
+  it('is empty without a "built" key, and reads the lists of in-progress milestones', () => {
+    expect(parseBuilt({ milestones: statuses }, statuses)).toEqual({});
+    expect(parseBuilt({ milestones: statuses, built: { M13: ['AC-M13-19', 'AC-M13-20'] } }, statuses)).toEqual({ M13: ['AC-M13-19', 'AC-M13-20'] });
+  });
+  it('the status parser ignores it', () => {
+    expect(parseMilestones({ milestones: statuses, built: { M13: ['AC-M13-19'] } })).toEqual(statuses);
+  });
+  it('an entry for a milestone that is not in progress is an error that says so', () => {
+    expect(() => parseBuilt({ built: { M2: ['AC-M2-01'] } }, statuses)).toThrow(/M2.*done.*in-progress/);
+    expect(() => parseBuilt({ built: { M14: ['AC-M14-01'] } }, statuses)).toThrow(/M14.*planned/);
+    expect(() => parseBuilt({ built: { M99: ['AC-M99-01'] } }, statuses)).toThrow(/M99.*isn't in "milestones"/);
+  });
+  it('an ID that is not the milestone’s own, or not an ID, is an error naming it', () => {
+    expect(() => parseBuilt({ built: { M13: ['AC-M12-01'] } }, statuses)).toThrow(/M13.*AC-M12-01/);
+    expect(() => parseBuilt({ built: { M13: ['19'] } }, statuses)).toThrow(/M13.*"19"/);
+    expect(() => parseBuilt({ built: { M13: [7] } }, statuses)).toThrow(/M13/);
+  });
+  it('a bad shape is an error', () => {
+    expect(() => parseBuilt({ built: [] }, statuses)).toThrow(/"built" must be an object/);
+    expect(() => parseBuilt({ built: { M13: 'AC-M13-19' } }, statuses)).toThrow(/M13.*list/);
+    expect(() => parseBuilt({ built: { M13: [] } }, statuses)).toThrow(/M13.*non-empty/);
+    expect(() => parseBuilt({ built: { X1: ['AC-X1-1'] } }, statuses)).toThrow(/X1/);
+  });
+});
+
+describe('builtPattern', () => {
+  const re = new RegExp(builtPattern(['AC-M13-2', 'AC-M13-19']));
+  it('matches a title that starts with a built ID, alone or after describe titles and the project', () => {
+    expect(re.test('AC-M13-19: the card shows its plain lead')).toBe(true);
+    expect(re.test('[acceptance] › m13/cards.spec.ts › laptop (1280 × 800) › AC-M13-2: something')).toBe(true);
+    expect(re.test('describe AC-M13-19: x')).toBe(true);
+  });
+  it('is anchored: AC-M13-2 does not match AC-M13-20 or AC-M13-21, and an ID in the middle of a title does not count', () => {
+    expect(re.test('AC-M13-20: a deck that is not Road')).toBe(false);
+    expect(re.test('AC-M13-21: text can be selected')).toBe(false);
+    expect(re.test('AC-M13-190: nope')).toBe(false);
+    expect(re.test('AC-M13-11: sees (AC-M13-19) in passing')).toBe(false);
+  });
+  it('is a plain pattern both runners accept', () => {
+    expect(builtPattern(['AC-M13-19', 'AC-M13-20'])).toBe(String.raw`(?:^|\s)(?:AC-M13-19|AC-M13-20):`);
   });
 });
 

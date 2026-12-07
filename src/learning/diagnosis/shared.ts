@@ -64,3 +64,13 @@ export function memberTarget(ctx: Context, memberId: string): SeeItTarget {
 export function offEnding(state: string | undefined): string {
   return state === 'hanging' ? 'was left hanging off the edge' : 'fell into the gap';
 }
+
+/** An anchor at least this far (m) above the road makes a cable fix possible (AC-M13-19). */
+const HIGH_ANCHOR = 2.5;
+export const CABLE_FIX = 'Hold the middle up with cables from the high anchors.';
+
+/** The cable fix, first in the list, when the level allows cable and has an anchor well above the road. */
+export function withCableFix(ctx: Context, fixes: string[]): string[] {
+  const high = ctx.level.materials.includes('cable') && ctx.level.anchors.some((a) => a.y - ctx.road.start.y >= HIGH_ANCHOR - 1e-9);
+  return high ? [CABLE_FIX, ...fixes] : fixes;
+}

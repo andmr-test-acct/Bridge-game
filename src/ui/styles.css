@@ -964,3 +964,37 @@
   font-size: 13px;
   color: #374151;
 }
+
+/* Selectable text (AC-M13-21, decision 18): panel text can be selected and copied. The canvas, buttons, toolbar,
+   HUD and tiles stay unselectable (AC-M12-14). */
+#ui .card-context,
+#ui .card-title,
+#ui .card-what,
+#ui .card-why,
+#ui .card-physics,
+#ui .card-fix li,
+#ui .hint-item p,
+#ui .why-section p,
+#ui .why-facts li,
+#ui .level-note,
+#ui .result-panel h2,
+#ui .result-panel [data-testid='result-level'],
+#ui .result-panel [data-testid='result-status'],
+#ui .result-cost,
+#ui .result-thresholds,
+#ui .result-assisted,
+#ui .result-hints,
+#ui .failure-banner {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#ui .physics-toggle {
+  background: none;
+  border: none;
+  padding: 2px 0;
+  color: #4b5563;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}

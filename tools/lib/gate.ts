@@ -23,6 +23,44 @@ export function parseMilestones(json: unknown): Record<string, Status> {
   return out;
 }
 
+const CRITERION = /^AC-M(\d+)-\d+$/;
+
+/**
+ * The top-level "built" object of tests/milestones.json: for an in-progress milestone, the criteria built so far
+ * (only their tests run). Each key must be an in-progress milestone, each ID one of that milestone's own.
+ */
+export function parseBuilt(json: unknown, statuses: Record<string, Status>): Record<string, string[]> {
+  const built = (json as { built?: unknown } | null)?.built;
+  if (built === undefined) return {};
+  if (!built || typeof built !== 'object' || Array.isArray(built)) {
+    throw new Error('"built" must be an object, e.g. {"built": {"M13": ["AC-M13-19"]}}');
+  }
+  const out: Record<string, string[]> = {};
+  for (const [id, list] of Object.entries(built)) {
+    if (!ID.test(id)) throw new Error(`Invalid milestone ID "${id}" in "built" (expected M<number>, e.g. M13)`);
+    if (!(id in statuses)) throw new Error(`"built" names ${id}, which isn't in "milestones"`);
+    if (statuses[id] !== 'in-progress') {
+      throw new Error(`"built" has an entry for ${id}, which is ${statuses[id]}: only an in-progress milestone may have one (remove it)`);
+    }
+    if (!Array.isArray(list) || !list.length) throw new Error(`"built" for ${id} must be a non-empty list of criterion IDs`);
+    for (const c of list) {
+      const m = typeof c === 'string' ? CRITERION.exec(c) : null;
+      if (!m || m[1] !== id.slice(1)) throw new Error(`"built" for ${id} has "${String(c)}", which isn't one of ${id}'s criteria (expected AC-${id}-<number>)`);
+    }
+    out[id] = [...(list as string[])];
+  }
+  return out;
+}
+
+/**
+ * The pattern selecting the built criteria's tests, for Playwright's --grep and Vitest's -t. A title starts with its ID
+ * and a colon ("AC-M13-20: …"); the colon keeps AC-M13-2 from matching AC-M13-20, and the start-or-space before it
+ * lets it match after a describe title or Playwright's project and file prefix.
+ */
+export function builtPattern(built: string[]): string {
+  return String.raw`(?:^|\s)(?:${built.join('|')}):`;
+}
+
 const num = (id: string) => Number(ID.exec(id)?.[1] ?? NaN);
 
 /** "M2" → "m02": the folder holding that milestone's acceptance tests. */

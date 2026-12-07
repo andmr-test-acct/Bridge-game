@@ -23,7 +23,8 @@ export const mechanism: Rule = {
     return {
       title: 'Part of the bridge can fold',
       what: `Part of your bridge can move without stretching or squashing any member: ${free.length === 1 ? `joint ${free[0]} is` : `joints ${listAnd(free)} are`} free to move.`,
-      why: 'A square, or any four-sided panel with no diagonal, can fold flat, because its joints can swing without stretching or squashing any member. A triangle can\'t: its three sides fix its shape. So a bridge needs triangles wherever it has to hold its shape under load.',
+      why: `Part of your bridge can fold, like a square picture frame that can be pushed into a diamond. Triangles can't fold, so a bridge needs triangles everywhere it has to keep its shape.`,
+    physics: 'A square, or any four-sided panel with no diagonal, can fold flat, because its joints can swing without stretching or squashing any member. A triangle can\'t: its three sides fix its shape. So a bridge needs triangles wherever it has to hold its shape under load.',
       fixes: ['Triangulate it: add a diagonal across each square so every panel is made of triangles.', 'Check the supports: a roller holds a joint up but lets it slide sideways, so something else must hold the bridge in place.'],
     };
   },

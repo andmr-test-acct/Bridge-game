@@ -1,4 +1,5 @@
 // M9 acceptance: every card has the same four parts (AC-M9-10), the numbers on a card are right (AC-M9-11), the generic
+// Revised 2026-11-30 for AC-M13-19: M9's Why text, with its key relationships, is now the card's "physics"; `why` is the plain lead (tested in tests/acceptance/m13/cards.test.ts).
 // card's text (AC-M9-08), and the stalled card's text (AC-M9-18).
 //
 // Contract (docs/acceptance/M09-explanations.md, Conventions): diagnose(input).card is
@@ -44,6 +45,8 @@ interface Card {
 }
 type ResultM9 = SimResult & { leftRoad?: LeftRoad | null };
 
+/** The card's "The physics" text: M9's Why, unchanged (AC-M13-19). */
+const physicsOf = (card: object) => (card as { physics: string }).physics;
 const cache = new Map<FixtureName, ReturnType<typeof runOnce>>();
 const run = (name: FixtureName) => {
   if (!cache.has(name)) cache.set(name, runOnce(name));
@@ -98,11 +101,11 @@ describe('AC-M9-10: every card has the same four parts', () => {
       const { d, card } = run(name);
       expect(card.title.trim().length, 'a title').toBeGreaterThan(0);
       expect(card.what.trim().length, 'what happened').toBeGreaterThan(0);
-      const n = sentenceCount(card.why);
-      expect(n, `Why has 2 to 4 sentences: "${card.why}"`).toBeGreaterThanOrEqual(2);
+      const n = sentenceCount(physicsOf(card));
+      expect(n, `The physics has 2 to 4 sentences: "${physicsOf(card)}"`).toBeGreaterThanOrEqual(2);
       expect(n).toBeLessThanOrEqual(4);
       const keys = d.rule === 'vehicle-left-road' ? [d.variant === 'tilt' ? 'tilt' : 'continuous'] : (KEY[d.rule] ?? []);
-      for (const k of keys) expect(card.why, `${d.rule}'s Why contains "${k}"`).toContain(k);
+      for (const k of keys) expect(physicsOf(card), `${d.rule}'s physics contains "${k}"`).toContain(k);
       expect(card.fixes.length, 'two or three fix options').toBeGreaterThanOrEqual(2);
       expect(card.fixes.length).toBeLessThanOrEqual(3);
       for (const f of card.fixes) expect(f.trim().length).toBeGreaterThan(0);
@@ -214,7 +217,7 @@ describe('AC-M9-08: the generic card', () => {
     const { played, card } = run('wood-tie');
     const f = played.result.failure!;
     for (const part of [capital(f.material!), f.memberId!, 'tension', `${kn(f.force)} kN`, `${kn(f.capacity)} kN`, `${pct(f.utilisation)}%`]) expect(card.what).toContain(part);
-    expect(card.why).toContain('pulled harder than its material can take');
+    expect(physicsOf(card)).toContain('pulled harder than its material can take');
   });
 
   it('AC-M9-08: a timeout: "Time ran out after 2 s before every vehicle crossed."', () => {
@@ -249,9 +252,9 @@ describe('AC-M9-18: the vehicle got stuck', () => {
   it('AC-M9-18: in every variant, Why explains grip, and that a vehicle can’t climb more than 25% (1 in 4)', () => {
     for (const name of ['steep-road', 'step-road'] as const) {
       const { card } = run(name);
-      expect(card.why, name).toMatch(/grip/);
-      expect(card.why, name).toContain('25%');
-      expect(card.why, name).toContain('1 in 4');
+      expect(physicsOf(card), name).toMatch(/grip/);
+      expect(physicsOf(card), name).toContain('25%');
+      expect(physicsOf(card), name).toContain('1 in 4');
     }
   });
 });

@@ -33,21 +33,24 @@ The project runs in two kinds of Claude Code session.
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
-## Current build: M13 Usability fixes, in slices (updated 2026-12-01; not started)
+## Current build: M13 Usability fixes, in slices (updated 2026-12-01; M13a built, awaiting play-test)
 **Where it stands:** M11 is merged (PR #11). M13's criteria (`docs/acceptance/M13-usability.md`, 24 criteria) and failing tests (`tests/acceptance/m13/`, `tests/support/hook-m13.ts`, `m13-browser.ts`, `cards-m13.ts`, `tests/fixtures/m13/`, replacement copies of 19 earlier tests in `tests/m13-updates/`) are on the planning branch `claude/gallant-goldberg-0pilmn`. **Don't start building until** (1) the planning branch has reached `main` (draft PR #12, held until the user says so), and (2) the user says to start M13a. If either isn't true, stop and say so.
 
+**M13a status (branch `claude/bridge-m13a-build`, not yet merged):** AC-M13-19, 20 and 21 are built. `Card` gains `physics` (the old Why); `why` is the plain lead. `vehicle-left-road` has the `not-road` variant (tried before `gap`). The explanation panel has the `card-physics-toggle` / `card-physics` pair, collapsed for every new card. Panel text is `user-select: text` (list in `styles.css`, end of file). `bottom-chord-tension` and `deck-overload` get the cable fix first on levels with cable and an anchor 2.5 m or more above the road. `tests/milestones.json` has `"M13": "in-progress"`; `ci.yml`'s last acceptance job now runs M13 too (the CI-workflow test requires every milestone in a job). Swapped in: `tests/acceptance/m09/cards.test.ts`, `m09/rules.test.ts`. **Known:** the first AC-M13-21 spec needs `result-level` and `result-status` from AC-M13-04 (M13b); it stays failing until then (planning agreed). The M10 test "AC-M10-16: with --pier without" times out here and on `main`; planning is rewriting it, so don't touch it. **Owed:** the user's play-test of level 6.
+
 **Slices, in build order (agreed with the user 2026-12-01):**
-- **M13a Cards and text:** AC-M13-19, 20, 21. Built first because it holds the physics-sensitive criteria and doesn't depend on the layout.
-- **M13b Building flow:** 06, 07, 08, 09, 10, 22.
-- **M13c Layout and HUD:** 01, 02, 03, 04, 05.
-- **M13d Scene, results, analysis and touch:** 11, 12, 13, 14, 15, 16, 17, 18, 24, then 23 ("nothing else changes") last. 17 and 18 use the free scene rectangle from 01 and 02, so they can't go before M13c. It has 10 criteria: the planning chat may split it when M13c is built.
-- The spec files cover several slices, so run a slice's tests by criterion ID (`--grep AC-M13-nn`), not by file.
+- **M13a Cards:** AC-M13-19, 20, 21. The pilot of the per-slice process: small, logic-heavy, independent of the layout.
+- **M13b Layout:** 01, 02, 03, 04, 05. The foundation: fixed panels, the free scene rectangle, camera framing. AC-M13-04 brings `result-level` and `result-status`, so AC-M13-21's first spec ("the explanation's text and the result panel's text") stays failing until then (by design; the test is unchanged).
+- **M13c Building flow:** 06, 07, 08, 09, 10, 22.
+- **M13d Run scene and results:** 11, 12, 13, 14, 15.
+- **M13e Analysis and touch:** 16, 17, 18, 24, then 23 ("nothing else changes") last.
+- The spec files cover several slices, so run a slice's tests by criterion ID (`--grep AC-M13-nn`), not by file. You may start slice n+1 from slice n's branch while the user play-tests n.
 
 **For each slice:**
 1. Branch `claude/bridge-m13a-build` (then `…m13b-build` and so on), from the latest `main`.
-2. Build only that slice's criteria, test-first. Swap in the replacement copies from `tests/m13-updates/` for the earlier tests that slice changes (copy them over the originals, in the same commit as the change). M13 isn't in `tests/milestones.json` yet, so CI skips its tests. Add `"M13": "in-progress"` when the first slice starts: failing tests of later slices are then reported, not blocking. Mark it `done` only after the last slice.
+2. Build only that slice's criteria, test-first. Swap in the replacement copies from `tests/m13-updates/` for the earlier tests that slice changes (copy them over the originals, in the same commit as the change). M13 isn't in `tests/milestones.json` yet, so CI skips its tests. Keep `"M13": "in-progress"` in `tests/milestones.json` and list the built criteria under the top-level `built` key (`"built": { "M13": ["AC-M13-19", …] }`, TESTING.md §3): add each slice's criterion IDs as you build them, so that only built criteria's tests run and gate. After the last slice, change M13 to `"done"` and remove M13's `built` entry.
 3. Probe any number you rely on (`npm run probe -- <level-id>`). Known: AC-M13-19's cable fix shows when a level allows cable and has an anchor at least 2.5 m above the road: Cable stays (3 m), Marsh (5 m), The canyon and Last crossing (8 m) qualify; Heavy river doesn't. A sagging deck on Cable stays couldn't be reproduced with hand-made designs, so the user's play-test of level 6 is the check.
-4. Run `npm run lint`, `npm run typecheck`, `npm run trace` and the slice's tests, then `npm run test:all` once. Give the user a single-file build (`npm run build:single`) to play.
+4. Run `npm run lint`, `npm run typecheck`, `npm run trace` and the slice's tests, then `npm run test:all` once (its acceptance part covers only the built criteria). Give the user a single-file build (`npm run build:single`) to play.
 5. After play-test and sign-off of the slice: open a **draft** PR, mark it ready once, merge when the checks are green and `main` hasn't moved (see CLAUDE.md). Then the next slice.
 6. Update this section and list every doc you changed in your last message, so the planning chat can sync them (lesson 7).
 
