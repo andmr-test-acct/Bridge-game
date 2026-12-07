@@ -11,6 +11,17 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 5. **Next tasks** (ask the user which): (a) once M13b's layout is built, re-probe the default zoom, crossing times and grid steps, then have the test-writer write M14a's tests (and later M14c's); (b) M14b pass 1 (vehicles and effects), one slice ahead; (c) a draft planning PR to bring this branch's new commits to `main`; (d) anything from the user's play-tests (feedback becomes dated criteria and tests here).
 6. **Ways of working:** at most two agents at once; batch questions into one numbered list, each as "the question, then **Recommended: X**, then the alternatives"; run a design check on player-facing decisions before the user answers; keep this file current and pushed after every decision.
 
+## Sequencing after M13b (agreed 2026-12-07)
+0. **Now:** the M13b build chat pins the test font, gets PR #15 green, the user checks it at 1024 × 768, then it's marked ready and merged. Everything below waits for this merge.
+1. **After PR #15 merges, side by side** (they touch different files):
+   - **A. Test-speed chat** (`claude/test-speed`, from `main`): measure, put proposals to the user, make the agreed changes, draft PR, ready once, merge. It owns `playwright.config.ts`, `tests/support/`, `docs/TESTING.md` and `.claude/agents/`.
+   - **B. The third planning chat** (this branch, a fresh chat): docs sync, re-probe the M14 numbers marked *Re-probe once M13b is built*, one draft planning PR, ready once, merge. No tests yet. It doesn't wait for the test-speed chat.
+   - Either PR may merge first; the second updates from `main` and passes its checks again before merging.
+2. **After both PRs in step 1 have merged, side by side:**
+   - **M13c build chat** (`claude/bridge-m13c-build`, from `main`), with the faster test rules, the pinned font and the planning notes (AC-M13-03 in slice c; layout criteria at the pinned font).
+   - **Planning chat:** the test-writer writes M14a's tests, then M14c's and M14b's, under the test-speed chat's rules (including the fake-clock decision).
+3. **Then the usual rhythm:** play-test, merge and docs sync for M13c, M13d, M13e, planning one slice ahead; M14e pass 1 once M13c and M13d are built; M14d last.
+
 ## What changed on 2026-12-01 (ways of working)
 To cut token use and Actions minutes, and to stop criteria the physics can't meet:
 - **`npm run probe -- <level-id>`** (`tools/probe.ts`): shows what the physics really does with a level and a design (cost, static worst case, simulation outcome, first failure, diagnosis card, margin). Every number in a criterion must be probed and recorded ("*Probed YYYY-MM-DD:* …").
