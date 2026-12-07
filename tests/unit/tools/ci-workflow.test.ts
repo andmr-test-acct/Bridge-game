@@ -76,10 +76,13 @@ describe('ci.yml', () => {
     expect(all.test).toContain('npm run trace');
     expect(all.test).not.toContain('playwright install');
     for (const name of acceptanceJobs) {
-      expect(all[name], name).toMatch(/run: npm run test:acceptance -- --only M[\d,M]+$/m);
+      // Revised 2026-12-07 (test speed): the output also goes to a log (bash, so a failure isn't hidden by the pipe), and a
+      // failing job lists every failing test in its summary.
+      expect(all[name], name).toMatch(/shell: bash\n {8}run: npm run test:acceptance -- --only M[\d,M]+ 2>&1 \| tee test-output\.log$/m);
+      expect(all[name], name).toMatch(/if: failure\(\)\n {8}run: npm run -s failures -- test-output\.log .*--summary$/m);
       expect(all[name], name).toContain('playwright install');
     }
-    expect(all.e2e).toMatch(/run: npm run test:e2e$/m);
+    expect(all.e2e).toMatch(/shell: bash\n {8}run: npm run test:e2e 2>&1 \| tee test-output\.log$/m);
     expect(all.e2e).toContain('npm run build:single');
   });
 

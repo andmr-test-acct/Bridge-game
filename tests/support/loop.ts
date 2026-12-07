@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, type Page } from '@playwright/test';
 import { waitForHook } from './browser';
+import { fastForwardUntil } from './clock';
 import { byTestId, VIEWPORT } from './game';
 import type { ProgressInfo, ResultInfo, Screen } from './hook';
 import { REPO_ROOT } from './repo';
@@ -39,7 +40,9 @@ export async function useDesign(page: Page, design: unknown): Promise<void> {
 /** Press Test and wait for the result panel. */
 export async function runTest(page: Page): Promise<ResultInfo> {
   await byTestId(page, 'test-start').click();
-  await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
+  const panel = byTestId(page, 'result-panel');
+  await fastForwardUntil(page, () => panel.isVisible()); // with the fake clock (support/clock.ts); else no-op
+  await expect(panel).toBeVisible({ timeout: 30_000 });
   return (await result(page))!;
 }
 
