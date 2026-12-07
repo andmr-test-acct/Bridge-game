@@ -94,7 +94,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   }
   ```
 - **Test hook:** `getDrawnStructure(): DrawnStructure`, for the last frame drawn on the main canvas. `getDrawnAnchors()` is unchanged (AC-M4-26). `getDrawOrder()` (AC-M13-11) keeps its layer names: footings, plates and tags are part of `anchors`; pier ghosts, concrete and tags part of `piers`; halos part of their member's layer.
-- **Fixtures** (all probed below): First crossing's reference (all ok band), Heavy river's wrong attempt (danger, broken and overloaded), Soft ground's wrong attempt (a soil anchor pulls out), Last crossing's wrong attempt (anchors loose from frame 0, a break on frame 1), River crossing and Heavy river (pier slots), M4's `m4-pratt-cables` (slack cables).
+- **Fixtures** (all probed below): First crossing's reference (all ok band), Heavy river's wrong attempt (danger, broken and overloaded), Soft ground's wrong attempt (a soil anchor pulls out), Last crossing's wrong attempt (anchors loose and a break, both first shown on replay frame 1), River crossing and Heavy river (pier slots), M4's `m4-pratt-cables` (slack cables).
 - **Default zoom** below means the zoom AC-M13-02 frames a level at when it opens. Logic tests set the zoom directly, so they don't depend on M13's framing.
 
 ### Materials and widths
@@ -157,7 +157,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     - *Probed 2026-12-01:* scratch `danger.ts` over `createSimulation` with `wrongDesign` → Heavy river's wrong attempt: frame 140 (the frame before the first break, as AC-M13-13's result scene shows) has M17 at 0.99 and M18 at 1.00 in danger, 2 members in warn and 34 in ok; M18 breaks on frame 141. `npm run probe -- heavy-river --wrong heavy-river` → first failure M18 buckling at t = 2.33 s, then M2, M1 and M5 by 2.4 s.
     - *Probed 2026-12-01:* scratch `maxu.ts` over the reference runs → First crossing's highest utilisation over the whole run is 0.356 (M14, frame 101), so every member stays green with no halo; Heavy river's is 0.831 (M25, frame 370), so it shows warn but never a danger halo. `npm run probe -- first-crossing` → M14 at 36% static, a win at 4.17 s.
   - **A broken member** (`look: 'broken'`, question 4): fill `#8d6e63`, with its outline, as two `pieces`, each from its own end joint to 22% of the way along, with a splintered free end. The halo of AC-M7-10 goes round both pieces, as now.
-    - **A break on frame 1:** on Last crossing's wrong attempt, both soil anchors are loose from frame 0 and M8 is broken from frame 1; `drawnStructure` reports them so on the first frames of the replay without error.
+    - **A break on frame 1:** on Last crossing's wrong attempt, both soil anchors are loose and M8 is broken from replay frame 1 (frame 0 is before the first step); `drawnStructure` reports them so on the first frames of the replay without error. *Revised 2026-12-07 (the test-writer found that pull-outs timed at 0 s are first shown on frame 1; the user agreed): was "loose from frame 0".*
     - *Probed 2026-12-01:* `npm run probe -- last-crossing --wrong last-crossing` → A1 and A2 pull out at t = 0 s, M8 breaks at 0.01 s; `danger.ts` → first member break on frame 1, nothing in danger on frame 0.
   - **Force Analysis** (`look: 'fa'`), in both colour modes of AC-M13-16:
     - `fill` equals `getAnalysis().members[id].colour`, with the Build width, outline and the same neutral overlay;
@@ -237,7 +237,7 @@ Use the laptop and then the iPad (landscape), and look out for the following.
 - [ ] The flag reads as a finish line, not a warning.
 - [ ] Tapping and clicking members, joints and piers still selects what you meant, on both devices.
 
-*CI time budget:* about 1.5 minutes of new tests: three browser tests (AC-M14-02 pixels, AC-M14-03 swatches, AC-M14-04 wiring) at about 20–30 s each, and logic tests of about 10 s in all (the longest runs Heavy river's wrong attempt to frame 141). No acceptance job goes near 20 minutes.
+*CI time budget:* about 0.5 minutes of new tests: five browser tests (AC-M14-02 pixels and default-zoom order on both viewports, AC-M14-03 swatches, AC-M14-04 wiring), about 10 s in all, and logic tests of about 4 s (the longest runs Heavy river's wrong attempt to frame 141). No acceptance job goes near 20 minutes. *Revised 2026-12-07 (measured when the tests were written; the user agreed): was about 1.5 minutes, three browser tests at 20–30 s each and logic tests of about 10 s.*
 
 ---
 
