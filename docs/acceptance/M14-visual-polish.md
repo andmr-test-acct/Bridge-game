@@ -1,6 +1,6 @@
 # M14: Visual Polish, Acceptance Criteria
 
-**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: pass 2 draft 2026-12-07, for approval (decisions B1 to B9 recorded; questions Q1 to Q4 open; layout-dependent numbers provisional until M13b is merged)**; other slices pass 1. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
+**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: Approved 2026-12-07 (decisions B1 to B9 and Q1 to Q4 recorded; layout-dependent numbers provisional until M13b is merged)**; other slices pass 1. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
 
 **M14a decisions (approved 2026-12-01, all as recommended):** (A1) members' touch pick radius stays AC-M12-03's 20 px (no member is drawn wider than 14.5 px from its centre line), replacing the design check's "about 22 px"; (A2) joints capped at 8–12 px radius, anchors at 9–24 px; (A3) the 8 px joint minimum stays, checked on Last crossing on the iPad in play-test; (A4) a broken member is two short outlined, splintered stubs (22% each), not halves; (A5) tested mostly as [Logic] through a DOM-free `drawnStructure(game, camera)`, with three browser tests; (A6) the toolbar's material swatches get a 1 px ink border in M14a.
 
@@ -607,7 +607,9 @@ Pass 2's probes are with the criteria above; these are pass 1's, kept for the re
 
 ---
 
-## M14b: vehicles and effects (pass 2 draft 2026-12-07, for approval)
+## M14b: vehicles and effects (Approved 2026-12-07)
+**Approved 2026-12-07** by the user, with Q1 to Q4 answered as recommended: (Q1) breaks are never skipped, and with 16 or more alive a new break draws 3 splinters instead of 6 to 10; (Q2) at the frame's bottom edge on a water level, foam-coloured droplets rise from the edge, no ripple; (Q3) re-probe the flag's cloth once M13b is merged, and if it's still cut, M13 or M14e frames at least 30 px clear to the right of the pole; (Q4) the heavy truck's exhaust stops at 2.6 m and its crate at about 2.4 m (check in play-test). Numbers marked *Re-probe once M13b is built* stay provisional; the tests wait for M13b, like M14a's and M14c's.
+
 Built third, after M14c and after all of M13. Decisions are numbered B1 to B9; new questions from pass 2 are Q1 to Q4 (below). The IDs AC-M14-09 to 16 are kept from the old outline; 14 to 16 change topic (the splash and dust are new to M14b since decision C1, so the colour rules join AC-M14-09).
 
 **M14b decisions answered 2026-12-07** (the user; design check in `docs/design/m14b-pass1-check.md`; mock-ups F and G in `docs/design/mockups/`):
@@ -819,7 +821,7 @@ Each extended criterion gets a dated note, "Extended by AC-M14-NN (2026-12-07)",
 
 | Change | Old criteria or documents | Tests likely to need updating |
 |---|---|---|
-| The vehicles' look, sizes and opacity (AC-M14-09 to 11) | Brief §3.9 (car 1.65 → 2.0 m, heavy truck 3.1 → 2.6 m tall; dated note to add on approval); AC-M13-11's "the vehicle's colour and shape are unchanged until M14" (now changed; its order is unchanged); AC-M7-10's "see-through outline" (now 40% with a dashed ink outline) | none expected: no test reads `#1e88e5`, `#0d47a1` or `drawVehicle`. `tests/integration/explain-render.test.ts` counts `arc` calls above the joint count, which still holds (joints are arcs) |
+| The vehicles' look, sizes and opacity (AC-M14-09 to 11) | Brief §3.9 (car 1.65 → 2.0 m, heavy truck 3.1 → 2.6 m tall; dated note added 2026-12-07); AC-M13-11's "the vehicle's colour and shape are unchanged until M14" (now changed; its order is unchanged); AC-M7-10's "see-through outline" (now 40% with a dashed ink outline) | none expected: no test reads `#1e88e5`, `#0d47a1` or `drawVehicle`. `tests/integration/explain-render.test.ts` counts `arc` calls above the joint count, which still holds (joints are arcs) |
 | The convoy drawn as two trucks in Force Analysis (AC-M14-10) | AC-M5-21 (extended; `getAnalysis().vehicle.wheels` still has 4 wheels) | none: `tests/acceptance/m05/vehicle-picker.spec.ts` reads the hook |
 | `effects` in `getDrawOrder()` (AC-M14-16) | AC-M13-11 (extended) | none expected: `tests/acceptance/m13/run-scene.spec.ts` checks relative order only |
 | Effects in the replay (AC-M14-16) | AC-M7-12 (extended: the replay shows the run's effects too) | none |
