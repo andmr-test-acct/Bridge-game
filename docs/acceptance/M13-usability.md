@@ -36,6 +36,8 @@ M13 sets the positions, sizes and draw order that M14 relies on (brief §0).
 ## Conventions
 These details aren't fixed by the criteria themselves. The full interfaces will be in the headers of the test files in `tests/acceptance/m13/`.
 
+- *Revised 2026-12-07 (the user's agreement, from M13b's CI run):* **every layout criterion holds with the pinned test font, DejaVu Sans** (`system-ui` and `sans-serif` are mapped to it for all browser tests; see `docs/TESTING.md`). The game still uses the player's own system font (brief: no bundled fonts); DejaVu Sans is one of the widest, so a layout that fits it fits the narrower ones.
+
 - **Layout** (`src/ui/layout.ts`): one module that owns the panels' places.
   - `layoutRects(viewport, open): Layout` is DOM-free. It returns the rectangle of each region and the **free scene rectangle** (`freeRect`), in CSS pixels.
   - The regions are `top-bar` (toolbar, level title and HUD), `analysis-bar` (Force Analysis's bar, under the top bar), `left-rail` (level note and hints), `right-rail` (the explanation panel) and `bottom-band` (the result panel, the replay bar and the free body diagram).
@@ -68,6 +70,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Layout: fixed places for panels
 - **AC-M13-01** `[Browser]` (§2, decision 6; brief §0). **Every panel has a fixed place.**
+  - *Revised 2026-12-07 (the user's agreement, from M13b's CI run):* the result panel in the bottom band may be up to 720 px wide (was 560 px in the build), so its text and buttons fit the band with the test font; it stays between the rails.
   - **The top bar**, at the top, holds the level title on the left, the toolbar, and the HUD on the right. It's at most two rows high: at most 104 px on the iPad and at most 96 px at 1280 × 800.
   - **Force Analysis's bar** sits directly under the top bar, across the full width, while Force Analysis is open. It's at most 72 px high.
   - **The left rail** holds the level note and the hint panel, under the top bar (and the analysis bar if it's open), down to the bottom band or the bottom of the screen. It's 300 px wide on the laptop and 260 px on the iPad.
