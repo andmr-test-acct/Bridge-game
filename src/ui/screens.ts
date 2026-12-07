@@ -7,6 +7,7 @@ import { LEVELS } from '../levels';
 import { levelTitle } from './level-title';
 import type { StarState } from '../scoring/stars';
 import { starStates } from '../scoring/stars';
+import { setText } from './set-text';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -160,8 +161,8 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
     backdrop.hidden = !r || !!game.replay;
     panel.hidden = backdrop.hidden;
     if (r) {
-      titleLevel.textContent = levelTitle(game.place, game.level, LEVELS);
-      titleStatus.textContent = r.passed ? 'Passed!' : r.overBudgetBy !== null && r.outcome === 'win' ? `Not passed — over budget by ${money(r.overBudgetBy)}` : 'Not passed';
+      setText(titleLevel, levelTitle(game.place, game.level, LEVELS));
+      setText(titleStatus, r.passed ? 'Passed!' : r.overBudgetBy !== null && r.outcome === 'win' ? `Not passed — over budget by ${money(r.overBudgetBy)}` : 'Not passed');
       title.dataset.passed = String(r.passed);
       stars.hidden = !r.thresholds;
       const states = game.resultStarStates();
@@ -170,15 +171,15 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       stars.replaceChildren(...starElements('result-star', states));
       const outlined = states.includes('assisted');
       assistedNote.hidden = !(r.passed && r.assisted);
-      assistedNote.textContent = r.passed && r.assisted ? assistedLine(game.visitAssisted, outlined) : '';
+      setText(assistedNote, r.passed && r.assisted ? assistedLine(game.visitAssisted, outlined) : '');
       const sandbox = game.place.kind === 'sandbox';
       hintsLine.hidden = sandbox || r.hintsUsed === 0;
-      hintsLine.textContent = hintsLine.hidden ? '' : `Hints used: ${r.hintsUsed} of 4`;
-      costLine.textContent = r.overBudgetBy !== null ? `Cost ${money(r.cost)}, over budget by ${money(r.overBudgetBy)}` : `Cost ${money(r.cost)}`;
+      setText(hintsLine, hintsLine.hidden ? '' : `Hints used: ${r.hintsUsed} of 4`);
+      setText(costLine, r.overBudgetBy !== null ? `Cost ${money(r.cost)}, over budget by ${money(r.overBudgetBy)}` : `Cost ${money(r.cost)}`);
       thresholds.hidden = !r.thresholds;
-      thresholds.textContent = r.thresholds ? `★★ at ${money(r.thresholds.two)} or less · ★★★ at ${money(r.thresholds.three)} or less` : '';
+      setText(thresholds, r.thresholds ? `★★ at ${money(r.thresholds.two)} or less · ★★★ at ${money(r.thresholds.three)} or less` : '');
       banner.hidden = !r.banner;
-      banner.textContent = r.banner ?? '';
+      setText(banner, r.banner ?? '');
       next.hidden = !r.canGoNext;
       explain.hidden = !game.canExplain;
       explain.setAttribute('aria-pressed', String(!!game.explanation));

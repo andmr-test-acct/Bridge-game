@@ -196,8 +196,8 @@ export class Builder {
     }
     this.flash(
       attached === 0
-        ? `Pier ${id} sold. Undo brings it back.`
-        : `Pier ${id} sold, with ${attached} member${attached === 1 ? '' : 's'} attached to it. Undo brings them back.`,
+        ? 'The pier was sold. Undo brings it back.'
+        : `The pier was sold, with ${attached} member${attached === 1 ? '' : 's'} attached to it. Undo brings them back.`,
     );
   }
 

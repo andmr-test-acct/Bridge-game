@@ -3,6 +3,7 @@
 import type { Game } from '../game';
 import { STRESS_COLOURS } from '../render/stress-colours';
 import { replayClockText } from './replay-view';
+import { setText } from './set-text';
 
 /** Colour of the `result` mark on the scrubber: dark grey. */
 export const RESULT_MARK_COLOUR = '#424242';
@@ -87,7 +88,7 @@ export function mountReplayBar(root: HTMLElement, game: Game, leave: (to: 'resul
     const last = player.lastFrame;
     scrubber.max = String(last);
     if (scrubber.value !== String(player.frame)) scrubber.value = String(player.frame);
-    clock.textContent = replayClockText(player.frame);
+    setText(clock, replayClockText(player.frame));
     pause.setAttribute('aria-pressed', String(!player.playing));
     play.setAttribute('aria-pressed', String(player.playing && player.speed === 1));
     slow.setAttribute('aria-pressed', String(player.playing && player.speed !== 1));
@@ -97,7 +98,7 @@ export function mountReplayBar(root: HTMLElement, game: Game, leave: (to: 'resul
     explain.hidden = !game.canExplain;
     explain.setAttribute('aria-pressed', String(!!game.explanation));
     banner.hidden = !view.banner;
-    banner.textContent = view.banner ?? '';
+    setText(banner, view.banner ?? '');
 
     const key = `${last}|${JSON.stringify(player.source.marks)}`;
     if (key !== marksKey) {

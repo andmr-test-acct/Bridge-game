@@ -70,7 +70,7 @@ describe('pier selection (AC-M9-24)', () => {
     expect(game.editor.isPierBought(slot.id)).toBe(false);
     expect(game.editor.design.members.length).toBe(0);
     expect(game.builder.selection).toBeNull();
-    expect(game.builder.message?.text).toBe(`Pier ${slot.id} sold, with 2 members attached to it. Undo brings them back.`);
+    expect(game.builder.message?.text).toBe(`The pier was sold, with 2 members attached to it. Undo brings them back.`);
     expect(game.editor.design.joints.length).toBeLessThanOrEqual(j + 2);
     game.editor.undo();
     expect(game.editor.isPierBought(slot.id)).toBe(true);
@@ -83,12 +83,12 @@ describe('pier selection (AC-M9-24)', () => {
     game.builder.setTool('build');
     const p = inside(slot);
     tap(game, p.x, p.y);
-    expect(game.builder.message?.text).toBe(`Pier ${slot.id} sold. Undo brings it back.`);
+    expect(game.builder.message?.text).toBe(`The pier was sold. Undo brings it back.`);
     game.editor.undo();
     game.editor.addMember({ x: slot.x, y: slot.y }, { x: slot.x - 2, y: slot.y }, 'wood');
     game.builder.setTool('build');
     tap(game, p.x, p.y);
-    expect(game.builder.message?.text).toBe(`Pier ${slot.id} sold, with 1 member attached to it. Undo brings them back.`);
+    expect(game.builder.message?.text).toBe(`The pier was sold, with 1 member attached to it. Undo brings them back.`);
   });
 
   it('undoing the purchase drops a stale pier selection', () => {

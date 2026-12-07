@@ -5,6 +5,7 @@ import { MATERIALS } from '../core/materials';
 import type { Game } from '../game';
 import type { LoadCase } from '../physics/static/analyse';
 import type { Camera } from '../render/camera';
+import { setText } from './set-text';
 
 const LOAD_CASES: [LoadCase, string][] = [
   ['self-weight', 'Self-weight'],
@@ -94,23 +95,23 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     if (select.value !== info.loadCase) select.value = info.loadCase;
     sliderWrap.hidden = info.loadCase !== 'vehicle' && !game.compareOpen; // the compare view's panes follow it in any load case
     if (Number(slider.value) !== info.vehiclePosition) slider.value = String(info.vehiclePosition);
-    sliderLabel.textContent = info.positionText;
-    message.textContent = info.message ?? '';
+    setText(sliderLabel, info.positionText);
+    setText(message, info.message ?? '');
     message.hidden = !info.message;
-    explainer.textContent = info.open ? v.explainer() : '';
+    setText(explainer, info.open ? v.explainer() : '');
     const max = v.maxUtilisation;
     const over = info.members.filter((m) => m.utilisation > 1).length;
-    scale.textContent = info.stable
+    setText(scale, info.stable
       ? over
         ? `Darkest = 100% of capacity · ${over} overloaded (drawn thick)`
         : `Darkest = ${Math.round(max * 100)}% of capacity`
-      : '';
+      : '');
     scale.hidden = !info.stable;
 
     // FBD panel.
     if (info.fbd) {
       fbd.hidden = false;
-      fbdTitle.textContent = `Free body diagram: ${info.fbd.joint}`;
+      setText(fbdTitle, `Free body diagram: ${info.fbd.joint}`);
       const members = new Map(game.editor.design.members.map((m) => [m.id, m]));
       const rows = [
         ...info.fbd.arrows.flatMap((a) => {
@@ -136,7 +137,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
               : a.kind === 'load'
                 ? `acts ${direction(a.fx, a.fy)}`
                 : `pushes ${direction(a.fx, a.fy)}`;
-          row.textContent = `${name}: ${kN2(mag)} kN, ${how}  [Fx ${kN2(a.fx)}, Fy ${kN2(a.fy)}]`;
+          setText(row, `${name}: ${kN2(mag)} kN, ${how}  [Fx ${kN2(a.fx)}, Fy ${kN2(a.fy)}]`);
           if (a.kind !== 'load') return [row];
           // What the applied load is made of (AC-M5-26).
           const parts = info.fbd!.loadParts.map((p) =>
@@ -159,8 +160,8 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
         fbdRows.replaceChildren(...rows);
         fbdSig = sig;
       }
-      sumX.textContent = `ΣFx = ${kN2(info.fbd.sumFx)} kN`;
-      sumY.textContent = `ΣFy = ${kN2(info.fbd.sumFy)} kN`;
+      setText(sumX, `ΣFx = ${kN2(info.fbd.sumFx)} kN`);
+      setText(sumY, `ΣFy = ${kN2(info.fbd.sumFy)} kN`);
     } else {
       fbd.hidden = true;
     }
@@ -174,7 +175,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     const where = touch && hovered ? memberMidpoint(hovered) : b.pointer?.world;
     if (mi && where) {
       const at = camera.worldToScreen(where);
-      tooltip.textContent = `${hovered}: ${cap(mi.state)} ${Math.abs(mi.force).toFixed(1)} kN · capacity ${mi.capacity.toFixed(1)} kN · ${Math.round(mi.utilisation * 100)}% used`;
+      setText(tooltip, `${hovered}: ${cap(mi.state)} ${Math.abs(mi.force).toFixed(1)} kN · capacity ${mi.capacity.toFixed(1)} kN · ${Math.round(mi.utilisation * 100)}% used`);
       tooltip.style.transform = `translate(${Math.round(at.x + 14)}px, ${Math.round(at.y - 34)}px)`;
       tooltip.hidden = false;
     } else {
@@ -188,7 +189,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
         const anchor = game.level.anchors.find((a) => a.id === r.id)!;
         const at = camera.worldToScreen(anchor);
         const label = el('div', { 'data-testid': `anchor-label-${r.id}`, class: 'anchor-label' });
-        label.textContent = `Soil anchor: ${Math.hypot(r.fx, r.fy).toFixed(1)} kN of ${r.capacity!.toFixed(1)} kN (${Math.round(r.utilisation! * 100)}%)`;
+        setText(label, `Soil anchor: ${Math.hypot(r.fx, r.fy).toFixed(1)} kN of ${r.capacity!.toFixed(1)} kN (${Math.round(r.utilisation! * 100)}%)`);
         label.classList.toggle('over', r.utilisation! > 1);
         label.style.transform = `translate(${Math.round(at.x - 60)}px, ${Math.round(at.y + 20)}px)`;
         return label;
