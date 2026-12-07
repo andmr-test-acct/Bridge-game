@@ -3,9 +3,6 @@
 // Test IDs are part of the M9 contract (docs/acceptance/M09-explanations.md).
 import type { Game } from '../game';
 
-/** The panel's width (px); the result panel and the replay bar leave this much room. */
-export const EXPLAIN_PANEL_WIDTH = 320;
-const GAP = 8;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -20,13 +17,6 @@ function button(testId: string, label: string, onClick: () => void, cls = ''): H
   b.addEventListener('click', onClick);
   return b;
 }
-
-/** The bottom edge of an element, if it is showing. */
-const bottomOf = (e: Element | null): number => {
-  if (!e || (e as HTMLElement).hidden) return 0;
-  const r = e.getBoundingClientRect();
-  return r.width > 0 && r.height > 0 ? r.bottom : 0;
-};
 
 export interface ExplainPanel {
   update(): void;
@@ -67,7 +57,6 @@ export function mountExplainPanel(root: HTMLElement, game: Game): ExplainPanel {
     const open = !!d && game.screen === 'build';
     panel.hidden = !open;
     root.classList.toggle('explain-open', open);
-    root.style.setProperty('--explain-w', `${EXPLAIN_PANEL_WIDTH}px`);
     if (!d || !open) {
       shown = '';
       setPhysics(false);
@@ -88,15 +77,6 @@ export function mountExplainPanel(root: HTMLElement, game: Game): ExplainPanel {
       fix.replaceChildren(...d.card.fixes.map((f) => el('li', { 'data-testid': 'card-fix-option' }, f)));
     }
 
-    // Below the toolbar, the Force Analysis bar and a HUD at the top; above a HUD at the bottom (touch screens).
-    const vh = window.innerHeight;
-    const hud = root.querySelector<HTMLElement>('.hud');
-    const hudRect = hud && !hud.hidden ? hud.getBoundingClientRect() : null;
-    const hudAtTop = !!hudRect && hudRect.top < vh / 2;
-    const top = Math.max(bottomOf(root.querySelector('.toolbar')), bottomOf(root.querySelector('[data-testid="analysis-bar"]')), hudAtTop ? hudRect!.bottom : 0) + GAP;
-    const bottom = hudRect && !hudAtTop ? vh - hudRect.top + GAP : 10;
-    panel.style.top = `${Math.round(top)}px`;
-    panel.style.bottom = `${Math.round(bottom)}px`;
   };
   update();
   const off = game.subscribe(() => update());

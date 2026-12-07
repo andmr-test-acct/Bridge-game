@@ -104,3 +104,30 @@ export class Camera {
     return Math.min(this.maxZoom, Math.max(this.minZoom, z));
   }
 }
+
+export interface ScreenRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Frame `scene` (world bounds, the scene of interest) in `free` (screen pixels, the free scene rectangle): the largest
+ * zoom the camera allows at which it fits, centred in `free` (AC-M13-02). Returns the scene's box on screen.
+ */
+export function frameScene(camera: Camera, scene: Bounds, free: ScreenRect): ScreenRect {
+  const w = Math.max(scene.maxX - scene.minX, 1e-9);
+  const h = Math.max(scene.maxY - scene.minY, 1e-9);
+  const zoom = Math.min(Math.max(free.width, 1) / w, Math.max(free.height, 1) / h);
+  camera.setView({ zoom });
+  camera.keepWorldPointAt({ x: (scene.minX + scene.maxX) / 2, y: (scene.minY + scene.maxY) / 2 }, { x: free.x + free.width / 2, y: free.y + free.height / 2 });
+  return sceneScreenBox(camera, scene);
+}
+
+/** The scene's bounds on screen. */
+export function sceneScreenBox(camera: Camera, scene: Bounds): ScreenRect {
+  const a = camera.worldToScreen({ x: scene.minX, y: scene.maxY });
+  const b = camera.worldToScreen({ x: scene.maxX, y: scene.minY });
+  return { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y };
+}

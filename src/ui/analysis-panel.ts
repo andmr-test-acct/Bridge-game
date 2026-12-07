@@ -5,7 +5,6 @@ import { MATERIALS } from '../core/materials';
 import type { Game } from '../game';
 import type { LoadCase } from '../physics/static/analyse';
 import type { Camera } from '../render/camera';
-import { topLeftColumn } from './layout';
 
 const LOAD_CASES: [LoadCase, string][] = [
   ['self-weight', 'Self-weight'],
@@ -85,8 +84,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
 
   const tooltip = el('div', { 'data-testid': 'member-tooltip', class: 'tooltip member-tooltip' });
   const anchorLabels = el('div', { class: 'anchor-labels' });
-  topLeftColumn(root).append(bar);
-  root.append(fbd, tooltip, anchorLabels);
+  root.append(bar, fbd, tooltip, anchorLabels);
 
   const update = () => {
     const v = view();

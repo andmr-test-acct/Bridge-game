@@ -6,7 +6,9 @@ import type { Game } from '../game';
 import { HINT_COUNT, NO_HINTS_TITLE, hintButtonLabel, hintButtonTitle } from '../learning/hints';
 import type { Camera } from '../render/camera';
 import { hudModel } from './hud';
-import { topLeftColumn } from './layout';
+import { levelTitle } from './level-title';
+import { leftRail, topBar } from './layout-dom';
+import { LEVELS } from '../levels';
 import { outcomeText, SLOW_MOTION } from './test-session';
 
 const MESSAGE_MS = 3000;
@@ -68,11 +70,16 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const grid = button('grid-size', '', () => b().cycleGrid());
   grid.title = 'Grid size (G)';
   const cancelPlacing = button('cancel-placement', '✕ Cancel', () => b().cancel());
+  // Cancel has a slot of its own that keeps its space while it's hidden (AC-M13-03).
+  const cancelSlot = el('span', { class: 'cancel-slot' });
+  cancelSlot.append(cancelPlacing);
   cancelPlacing.title = 'Stop placing this member (Esc)';
   const del = button('delete', 'Delete', () => b().deleteSelection());
   del.title = 'Delete the selected member or joint (Delete / Backspace)';
   const analysis = button('analysis-toggle', 'Force Analysis', () => game.analysis.toggle());
   analysis.title = 'Force Analysis (F): see tension and compression; select a joint for its free body diagram';
+  const fit = button('fit-view', 'Fit view', () => root.dispatchEvent(new CustomEvent('fit-view')));
+  fit.title = 'Frame the whole scene again';
   const clear = button('clear-design', 'Clear', () => game.clearDesign());
   clear.title = 'Clear the whole bridge (asks first; Undo brings it back)';
   const hint = button('hint-button', 'Hint', () => game.revealHint());
@@ -84,7 +91,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   testStart.title = 'Test (T): drive the vehicles across and see if the bridge holds';
   testStart.classList.add('primary');
   // Sandbox only: which vehicle crosses (AC-M5-20).
-  const vehicleWrap = el('label', { class: 'vehicle-choice' }, 'Vehicle ');
+  const vehicleWrap = el('label', { class: 'vehicle-choice' });
+  vehicleWrap.append(el('span', { class: 'vehicle-label' }, 'Vehicle '));
   const vehicle = el('select', { 'data-testid': 'vehicle-picker', 'aria-label': 'Vehicle' });
   for (const c of VEHICLE_CHOICES) vehicle.append(el('option', { value: c }, vehicleChoiceLabel(c)));
   vehicle.addEventListener('change', () => isVehicleChoice(vehicle.value) && game.setVehicleChoice(vehicle.value));
@@ -93,7 +101,9 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   // Starting speed (AC-M5-24).
   const startSpeed = button('test-speed', '', () => game.setStartSpeed(game.startSpeed === 1 ? SLOW_MOTION : 1));
   startSpeed.title = 'Speed the test starts at: normal, or slow motion to watch closely';
-  bar.append(levelsBtn, toolBuild, toolSelect, del, cancelPlacing, el('span', { class: 'sep' }), ...materials, el('span', { class: 'sep' }), mirror, grid, undo, redo, clear, el('span', { class: 'sep' }), analysis, hint, vehicleWrap, startSpeed, testStart);
+  bar.append(levelsBtn, toolBuild, toolSelect, del, cancelSlot, ...materials, mirror, grid, undo, redo, clear, fit, analysis, hint, vehicleWrap, startSpeed, testStart);
+  // Groups are told apart by a gap, not a separator element, so that a wrapped row never starts or ends with one.
+  for (const first of [materials[0], mirror, analysis]) first.classList.add('group-start');
   const buildControls = [toolBuild, toolSelect, mirror, grid, analysis, testStart, startSpeed];
 
   // Level note (AC-M6-23): the level's description, and how its pier works.
@@ -115,7 +125,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const legend = el('span', { class: 'legend stress' });
   legend.innerHTML = '<i class="ok"></i>&lt;60% <i class="warn"></i>60–90% <i class="danger"></i>&gt;90%';
   simBar.append(pause, play, slow, reset, clock, legend, status);
-  topLeftColumn(root).append(levelNote, simBar);
+  leftRail(root).append(levelNote);
+  root.append(simBar);
 
   const hud = el('div', { class: 'hud', 'aria-live': 'polite' });
   const cost = el('span', { 'data-testid': 'hud-cost', class: 'hud-cost' });
@@ -126,8 +137,11 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
 
   const tooltip = el('div', { 'data-testid': 'placement-tooltip', class: 'tooltip' });
   const message = el('div', { 'data-testid': 'message', class: 'message', role: 'status' });
-  topLeftColumn(root).prepend(bar);
-  root.append(hud, tooltip, message);
+  const title = el('div', { class: 'level-title', 'data-testid': 'level-title' });
+  const main = el('div', { class: 'top-main' });
+  main.append(hud, bar);
+  topBar(root).append(title, main);
+  root.append(tooltip, message);
 
   let messageTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -138,7 +152,10 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     const testing = !!session;
     const building = game.screen === 'build';
     bar.hidden = !building;
-    hud.hidden = !building || !!game.replay;
+    // The HUD keeps its place in the replay, so the toolbar's rows don't move (AC-M13-03).
+    hud.hidden = !building;
+    hud.style.visibility = game.replay ? 'hidden' : '';
+    title.textContent = levelTitle(game.place, game.level, LEVELS);
     levelsBtn.hidden = game.place.kind === 'custom';
     levelsBtn.textContent = game.place.kind === 'sandbox' ? '☰ Menu' : '☰ Levels';
     levelsBtn.disabled = testing;
@@ -155,7 +172,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     mirror.setAttribute('aria-pressed', String(game.editor.mirror));
     grid.textContent = `Grid ${builder.gridSize} m`;
     del.disabled = !builder.canDeleteSelection;
-    cancelPlacing.hidden = !builder.placing || !!game.test;
+    cancelPlacing.style.visibility = !builder.placing || !!game.test ? 'hidden' : '';
+    cancelPlacing.tabIndex = cancelPlacing.style.visibility ? -1 : 0;
     analysis.setAttribute('aria-pressed', String(game.analysis.open));
     undo.disabled = !game.editor.canUndo;
     redo.disabled = !game.editor.canRedo;
@@ -171,13 +189,13 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
 
     // The Hint button (M8): hidden in the sandbox; disabled on a level without hints, when none are left, and while testing.
     const revealed = game.hintsRevealed();
-    hint.hidden = game.place.kind === 'sandbox';
+    hint.style.visibility = game.place.kind === 'sandbox' ? 'hidden' : '';
     hint.textContent = game.hintsAvailable ? hintButtonLabel(revealed) : 'Hint';
     hint.title = game.hintsAvailable ? hintButtonTitle(revealed) : NO_HINTS_TITLE;
     hint.disabled = testing || !game.hintsAvailable || revealed >= HINT_COUNT || game.modalOpen;
     clear.disabled = !game.canClear;
 
-    vehicleWrap.hidden = !game.canChooseVehicle;
+    vehicleWrap.style.visibility = game.canChooseVehicle ? '' : 'hidden';
     vehicle.value = game.vehicleChoice;
     vehicle.disabled = testing;
     const slowStart = game.startSpeed !== 1;
@@ -242,9 +260,9 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     update,
     dispose() {
       clearTimeout(messageTimer);
-      bar.remove();
+      title.remove();
+      main.remove();
       simBar.remove();
-      hud.remove();
       tooltip.remove();
       message.remove();
     },

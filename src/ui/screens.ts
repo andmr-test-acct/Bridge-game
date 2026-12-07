@@ -3,6 +3,8 @@
 // contract (docs/acceptance/M06-game-loop.md).
 import type { Game } from '../game';
 import { assistedLine, starsLabel } from '../learning/hints';
+import { LEVELS } from '../levels';
+import { levelTitle } from './level-title';
 import type { StarState } from '../scoring/stars';
 import { starStates } from '../scoring/stars';
 
@@ -66,6 +68,9 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   });
   const panel = el('div', { class: 'result-panel', 'data-testid': 'result-panel', role: 'dialog', 'aria-label': 'Result' });
   const title = el('h2', { 'data-testid': 'result-title' });
+  const titleLevel = el('span', { class: 'result-level', 'data-testid': 'result-level' });
+  const titleStatus = el('span', { class: 'result-status', 'data-testid': 'result-status' });
+  title.append(titleLevel, ' ', titleStatus);
   const stars = el('div', { class: 'result-stars', 'data-testid': 'result-stars' });
   const assistedNote = el('div', { 'data-testid': 'result-assisted', class: 'result-assisted' });
   const hintsLine = el('div', { 'data-testid': 'result-hints', class: 'result-hints' });
@@ -82,12 +87,11 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   replay.title = 'Watch the test again: scrub, step and slow it down';
   actions.append(back, next, toLevels, replay);
   panel.append(title, stars, assistedNote, hintsLine, costLine, thresholds, banner, explain, actions);
-  backdrop.append(panel);
 
   const notice = el('div', { class: 'storage-notice', 'data-testid': 'storage-notice', role: 'status' }, STORAGE_NOTICE);
   notice.hidden = game.progress.available;
 
-  root.append(menu, levels, backdrop, notice);
+  root.append(menu, levels, backdrop, panel, notice);
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
@@ -149,8 +153,10 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
 
     const r = game.screen === 'build' ? game.result : null;
     backdrop.hidden = !r || !!game.replay;
+    panel.hidden = backdrop.hidden;
     if (r) {
-      title.textContent = r.passed ? 'Passed!' : r.overBudgetBy !== null && r.outcome === 'win' ? `Not passed — over budget by ${money(r.overBudgetBy)}` : 'Not passed';
+      titleLevel.textContent = levelTitle(game.place, game.level, LEVELS);
+      titleStatus.textContent = r.passed ? 'Passed!' : r.overBudgetBy !== null && r.outcome === 'win' ? `Not passed — over budget by ${money(r.overBudgetBy)}` : 'Not passed';
       title.dataset.passed = String(r.passed);
       stars.hidden = !r.thresholds;
       const states = game.resultStarStates();

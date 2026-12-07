@@ -1,4 +1,5 @@
 // M6 acceptance: over budget (AC-M6-12), the result panel and the automatic return to Build (AC-M6-13), and the
+// Revised 2026-11-30 for AC-M13-04: the result title holds the level ("result-level") and the status ("result-status").
 // failure banner (AC-M6-14).
 //
 // Contract (data-testid): result panel "result-panel" with "result-title", "result-stars" (data-stars; hidden in the
@@ -26,7 +27,7 @@ test('AC-M6-12: an over-budget design can be tested, and the result is "Not pass
   expect(cost).toBeGreaterThan(500);
   const r = await runTest(page);
   expect(r).toMatchObject({ outcome: 'win', passed: false, stars: 0, overBudgetBy: cost - 500 });
-  await expect(byTestId(page, 'result-title')).toHaveText(`Not passed — over budget by ${money(cost - 500)}`);
+  await expect(byTestId(page, 'result-title').locator('[data-testid="result-status"]')).toHaveText(`Not passed — over budget by ${money(cost - 500)}`);
   await expect(byTestId(page, 'result-next')).toBeHidden();
 });
 
