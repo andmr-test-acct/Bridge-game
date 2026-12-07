@@ -33,6 +33,11 @@ export const DESIGN_COLOURS = {
   vehicle: '#1e88e5',
 };
 
+/** The layers drawn in the last frame, in order (AC-M13-11; read by the test hook). */
+let lastDrawOrder: string[] = [];
+export const getDrawOrder = (): string[] => [...lastDrawOrder];
+const isRoad = (material: keyof typeof MATERIALS): boolean => !!MATERIALS[material].deck;
+
 const MEMBER_WIDTH_PX = 5;
 const ROAD_WIDTH_PX = 8;
 
@@ -41,6 +46,7 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
   const level = game.level;
   const design = editor.design;
   const pos = editor.positions();
+  lastDrawOrder = [];
   if (builder.drag?.valid) pos.set(builder.drag.jointId, builder.drag.to);
   const s = (p: Vec2) => camera.worldToScreen(p);
 
@@ -81,7 +87,8 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
   // Members (selection highlight underneath). In Force Analysis, coloured by force.
   const analysis = game.analysis;
   const highlight = analysis.open ? analysis.highlight() : null;
-  for (const m of design.members) {
+  const vehicle = analysis.open ? analysis.vehicle() : null;
+  const drawBuildMember = (m: (typeof design.members)[number]): void => {
     const a = s(pos.get(m.a)!);
     const b = s(pos.get(m.b)!);
     const width = MATERIALS[m.material].deck ? ROAD_WIDTH_PX : MEMBER_WIDTH_PX;
@@ -98,7 +105,15 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
     } else {
       line(ctx, a, b, MATERIALS[m.material].colour, width);
     }
-  }
+  };
+  // Road members, then the vehicle, then web members, so the stress colours around a vehicle stay visible (AC-M13-11).
+  lastDrawOrder.push('road-members');
+  for (const m of design.members) if (isRoad(m.material)) drawBuildMember(m);
+  lastDrawOrder.push('vehicles');
+  // The vehicle (vehicle and worst-case load cases).
+  if (vehicle) drawVehicle(ctx, camera, vehicle.wheels, analysis.loadCase === 'envelope');
+  lastDrawOrder.push('web-members');
+  for (const m of design.members) if (!isRoad(m.material)) drawBuildMember(m);
 
   // Anchors: a pin is a triangle; a roller is a triangle on two wheels over a ground line.
   const anchors = game.editor.anchors();
@@ -178,10 +193,6 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
       if (p) circle(ctx, s(p), 11, null, DESIGN_COLOURS.invalid, 3);
     }
   }
-  // The vehicle (vehicle and worst-case load cases).
-  const vehicle = analysis.open ? analysis.vehicle() : null;
-  if (vehicle) drawVehicle(ctx, camera, vehicle.wheels, analysis.loadCase === 'envelope');
-
   const fbd = analysis.selectedJoint() ? analysis.freeBody(analysis.selectedJoint()!) : null;
   for (const arrow of analysisArrows(game, camera)) {
     const colour = arrow.overloaded
@@ -254,7 +265,7 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
   const s = (p: Vec2) => camera.worldToScreen(p);
   ctx.save();
   ctx.lineCap = 'round';
-  for (const m of design.members) {
+  const drawSimMember = (m: (typeof design.members)[number]): void => {
     const a = s(sim.position(m.a));
     const b = s(sim.position(m.b));
     const width = MATERIALS[m.material].deck ? ROAD_WIDTH_PX : MEMBER_WIDTH_PX;
@@ -273,7 +284,15 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
       if (halo) line(ctx, a, b, DESIGN_COLOURS.highlight, width + HALO_PX);
       line(ctx, a, b, style.colour, width);
     }
-  }
+  };
+  // Road members, then the vehicles (ghosts included), then web members (AC-M13-11).
+  lastDrawOrder.push('road-members');
+  for (const m of design.members) if (isRoad(m.material)) drawSimMember(m);
+  lastDrawOrder.push('vehicles');
+  if (highlight) for (const g of highlight.ghost) drawVehicle(ctx, camera, g.wheels, true);
+  for (const v of sim.vehicles) drawVehicle(ctx, camera, v.wheels, false, true);
+  lastDrawOrder.push('web-members');
+  for (const m of design.members) if (!isRoad(m.material)) drawSimMember(m);
   ctx.restore();
   for (const { id, symbol } of anchorSymbols(game.editor.anchors())) {
     const p = s(sim.position(id));
@@ -298,9 +317,7 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
   for (const j of design.joints) circle(ctx, s(sim.position(j.id)), 4, DESIGN_COLOURS.joint, DESIGN_COLOURS.jointEdge, 1.5);
   if (highlight) {
     for (const id of highlight.joints) circle(ctx, s(sim.position(id)), 10, null, DESIGN_COLOURS.highlight, 3.5);
-    for (const g of highlight.ghost) drawVehicle(ctx, camera, g.wheels, true);
   }
-  for (const v of sim.vehicles) drawVehicle(ctx, camera, v.wheels, false, true);
 }
 
 /** Pier slots (dashed outline with its price, or a solid pier once bought) and the goal flag (M6). */
