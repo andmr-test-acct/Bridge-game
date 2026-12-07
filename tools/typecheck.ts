@@ -1,6 +1,6 @@
 // Type-checks the project, gated by milestone status like the acceptance runner
 // (TESTING.md §3). Acceptance tests are written before the code they test, so
-// those of milestones that are not yet `done` are excluded until they are.
+// those of milestones that are not yet `done` (or not listed at all) are excluded until they are.
 //
 //   tsx tools/typecheck.ts
 import { spawnSync } from 'node:child_process';
@@ -11,9 +11,13 @@ import { milestoneDir, parseMilestones } from './lib/gate';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const statuses = parseMilestones(JSON.parse(fs.readFileSync(path.join(REPO, 'tests/milestones.json'), 'utf8')));
-const pending = Object.entries(statuses)
-  .filter(([, status]) => status !== 'done')
-  .map(([id]) => milestoneDir(id));
+// A milestone not yet listed in milestones.json counts as planned: its folder is skipped too.
+const done = new Set(Object.entries(statuses).filter(([, status]) => status === 'done').map(([id]) => milestoneDir(id)));
+const pending = fs
+  .readdirSync(path.join(REPO, 'tests', 'acceptance'), { withFileTypes: true })
+  .filter((d) => d.isDirectory() && /^m\d+$/.test(d.name) && !done.has(d.name))
+  .map((d) => d.name)
+  .sort();
 
 const dir = path.join(REPO, '.test-cache');
 fs.mkdirSync(dir, { recursive: true });
