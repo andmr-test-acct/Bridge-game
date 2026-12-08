@@ -47,6 +47,31 @@ test.describe('AC-M13-24: iPad landscape', () => {
     await touchable(page, ['card-physics-toggle']);
   });
 
+  // Added 2026-12-08 (planning, the iPad play-test): with touch on, the 44 px minimum made the toolbar wrap to three rows,
+  // and the lower rows fell out of the top bar, under the canvas, where a finger can't reach them.
+  test('AC-M13-24: with touch on, each toolbar control is the topmost element at its centre and inside the top bar', async ({ page }) => {
+    await openAt(page, build.url(), IPAD_LANDSCAPE, 'first-crossing');
+    const bar = (await page.locator('#ui .top-bar').boundingBox())!;
+    expect(bar.height, 'the top bar keeps its height').toBeLessThanOrEqual(104.5);
+    const controls = await page.locator('#ui .toolbar button, #ui .toolbar select, #ui .toolbar input').evaluateAll((els) =>
+      els
+        .map((el) => {
+          const r = (el as HTMLElement).getBoundingClientRect();
+          // Controls that aren't there at the moment (Cancel outside a placement, the vehicle picker outside the sandbox) are hidden.
+          if (r.width === 0 || r.height === 0 || getComputedStyle(el).visibility === 'hidden') return null;
+          const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          return { id: el.getAttribute('data-testid') ?? el.tagName, x: r.x, y: r.y, w: r.width, h: r.height, topmost: !!top && (top === el || el.contains(top)) };
+        })
+        .filter((c) => c !== null),
+    );
+    expect(controls.length, 'fixture check: the toolbar has controls').toBeGreaterThan(5);
+    for (const c of controls) {
+      expect(c.topmost, `${c.id} is the topmost element at its centre`).toBe(true);
+      expect(c.y, `${c.id} starts inside the top bar`).toBeGreaterThanOrEqual(bar.y - 1);
+      expect(c.y + c.h, `${c.id} ends inside the top bar`).toBeLessThanOrEqual(bar.y + bar.height + 1);
+    }
+  });
+
   test('AC-M13-24: chained placement tap by tap; a two-finger gesture during a chain stops it, with nothing placed', async ({ page }) => {
     await openAt(page, build.url(), IPAD_LANDSCAPE, 'first-crossing');
     await useDesign(page, { schemaVersion: 1, joints: [], members: [] });
