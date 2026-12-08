@@ -6,9 +6,8 @@ import { loadLevel, migrateLevel, validateLevel } from '../core/level-schema';
 import { VEHICLES, isVehicleId } from '../core/vehicles';
 import { checkFeasibility, type FeasibilityCheck } from './feasibility';
 import { OPTIMISER_VERSION } from './optimiser';
-import { lowestBankY, roadLevel } from '../render/ground';
-import { MOODS, moodOf } from '../render/moods';
-import { floorOf, groundOf } from '../render/scenery';
+import { floorOf, groundOf, lowestBankY, roadLevel } from '../core/ground';
+import { MOODS, moodOf } from '../core/moods';
 import { DEFAULT_SEEDS, checkReference, costOf, type RobustnessReport } from './robustness';
 
 export type CheckStatus = 'pass' | 'warn' | 'fail' | 'info';

@@ -1,4 +1,4 @@
-// The ten mood names a level file may give (M14c, AC-M14-17). The colours behind them live in src/render/moods.ts.
+// The ten mood names a level file may give (M14c, AC-M14-17). The colours behind them live in src/core/moods.ts.
 export const MOOD_IDS = [
   'meadow-morning',
   'meadow-midday',

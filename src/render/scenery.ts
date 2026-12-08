@@ -6,12 +6,12 @@ import type { ReplayFrame } from '../replay/frame';
 import { analysisColour, SLACK_COLOUR } from './analysis-colours';
 import type { Camera } from './camera';
 import { gridPlan, GRID_MINOR_ALPHA, GRID_MAJOR_ALPHA } from './grid';
-import { groundOf, lowestBankY, roadLevel, type Ground } from './ground';
+import { floorOf, groundOf, roadLevel, type Floor, type Ground } from '../core/ground';
 import { deltaE2000, INK } from './looks';
-import { bridgeBand, FA_WASH, MOODS, moodOf, soilCap, type FloorKind, type Mood, type MoodId, type PropKind } from './moods';
+import { bridgeBand, FA_WASH, MOODS, moodOf, soilCap, type Mood, type MoodId, type PropKind } from '../core/moods';
 import { BROKEN_COLOUR, STRESS_COLOURS } from './stress-colours';
 
-export { groundOf, type Ground };
+export { floorOf, groundOf, type Floor, type Ground };
 
 export type SceneryLook = 'build' | 'test' | 'replay' | 'fa' | 'compare';
 export interface SceneryOpts {
@@ -22,18 +22,6 @@ export interface SceneryOpts {
   /** The snap size you chose: 1, 0.5 or 0.25 m. */
   gridSize: number;
   coarsePointer: boolean;
-}
-
-export interface Floor {
-  y: number;
-  lineY: number;
-  depth: number;
-  kind: FloorKind;
-  crossing: 'splash' | 'dust';
-  lowered: boolean;
-  /** The mood's bed and water colours, so effects can match them (M14b). */
-  bed: string;
-  water: { surface: string; deep: string; foam: string } | null;
 }
 
 export interface Crossing {
@@ -76,17 +64,7 @@ export interface Scenery {
   reducedMotion: boolean;
 }
 
-// ---- the floor and the line ----
-
-/** The floor of the gap (AC-M14-20): the banks' lowest point, lowered if the water line would sit less than 0.25 m under what you can build on. */
-export function floorOf(level: LevelSpec, mood: Mood): Floor {
-  const { depth, kind, crossing } = mood.floor;
-  const reach = Math.min(level.buildArea.minY, ...level.anchors.map((a) => a.y), ...(level.pierSlots ?? []).map((p) => p.y));
-  const low = lowestBankY(level);
-  const lowered = low === null || low + depth > reach - 0.25 + 1e-9;
-  const y = lowered ? reach - 0.25 - depth : low;
-  return { y, lineY: y + depth, depth, kind, crossing, lowered: lowered && low !== null, bed: mood.floor.bed, water: mood.floor.water };
-}
+// ---- the line ----
 
 /**
  * The first frame on which each joint, and each vehicle's lowest wheel, goes below the line or the view's bottom edge,

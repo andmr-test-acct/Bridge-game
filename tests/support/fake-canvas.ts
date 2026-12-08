@@ -14,6 +14,9 @@ export function recordingContext(): { ctx: CanvasRenderingContext2D; calls: Call
       if (prop in target) return target[prop];
       return (...args: unknown[]) => {
         calls.push({ op: prop, args });
+        // Gradients are used by what's drawn with them (M14c), so hand back something that takes colour stops.
+        if (prop === 'createLinearGradient' || prop === 'createRadialGradient') return { addColorStop: () => undefined };
+        return undefined;
       };
     },
     set(target, prop: string, value) {

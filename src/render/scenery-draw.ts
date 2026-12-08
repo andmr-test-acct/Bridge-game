@@ -4,7 +4,7 @@ import type { Vec2 } from '../core/geometry';
 import type { LevelSpec } from '../core/level';
 import type { Camera } from './camera';
 import { INK, mix } from './looks';
-import { bridgeBand, MOODS, type Mood } from './moods';
+import { bridgeBand, MOODS, type Mood } from '../core/moods';
 import { CLOUD_MARGIN, type Prop, type Scenery } from './scenery';
 
 /** The layers drawn on the main canvas in the last frame, in order (read by getDrawOrder). */
@@ -305,7 +305,10 @@ function drawWater(ctx: CanvasRenderingContext2D, camera: Camera, s: Scenery, mo
 
   // The foam line on top.
   ctx.beginPath();
-  for (let x = -8; x <= width + 8; x += 8) (x === -8 ? ctx.moveTo(x, surfaceAt(x)) : ctx.lineTo(x, surfaceAt(x)));
+  for (let x = -8; x <= width + 8; x += 8) {
+    if (x === -8) ctx.moveTo(x, surfaceAt(x));
+    else ctx.lineTo(x, surfaceAt(x));
+  }
   ctx.strokeStyle = water.foam;
   ctx.lineWidth = 2;
   ctx.stroke();
@@ -336,7 +339,8 @@ function drawBank(ctx: CanvasRenderingContext2D, camera: Camera, polygon: Vec2[]
       ctx.beginPath();
       for (let x = left; x <= right + 10; x += 10) {
         const y = camera.worldToScreen({ x: 0, y: top - d }).y + Math.sin((x + d * 40) / 23) * zoom * 0.12;
-        x === left ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        if (x === left) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
       }
       ctx.stroke();
     }
