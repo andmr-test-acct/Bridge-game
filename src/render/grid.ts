@@ -42,3 +42,16 @@ export function gridLines(bounds: Bounds, spacing: number, zoom: number, opts: {
     horizontal: linesBetween(bounds.minY, bounds.maxY, step).map(({ v, major }) => ({ y: v, major })),
   };
 }
+
+// ---- The drawn grid while you build (M14c, AC-M14-24) ----
+
+/** Ink at this alpha for minor lines, and for major ones. */
+export const GRID_MINOR_ALPHA = 0.12;
+export const GRID_MAJOR_ALPHA = 0.2;
+const GRID_STEPS = [0.25, 0.5, 1, 2, 5, 10, 20, 50];
+
+/** The smallest step that's at least the snap size and keeps lines `minPx` apart; major lines on whole metres, or every 5th line from 1 m up. */
+export function gridPlan(snap: number, zoom: number, minPx: number): { step: number; minPx: number; majorEvery: number } {
+  const step = GRID_STEPS.find((s) => s >= snap - 1e-9 && s * zoom >= minPx) ?? GRID_STEPS[GRID_STEPS.length - 1];
+  return { step, minPx, majorEvery: step < 1 ? Math.round(1 / step) : 5 };
+}

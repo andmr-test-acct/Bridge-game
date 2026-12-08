@@ -4,6 +4,7 @@
   "name": "River crossing",
   "difficulty": 5,
   "pack": "main",
+  "mood": "river-morning",
   "tags": [
     "river",
     "pier",

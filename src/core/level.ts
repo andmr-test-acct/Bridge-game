@@ -5,6 +5,7 @@ import { isMaterialId, type MaterialId } from './materials';
 import { isVehicleId, type VehicleId } from './vehicles';
 import { DEMO_SCENE, type Scene, type TerrainBank } from './scene';
 import type { Design } from './design';
+import type { MoodId } from './mood-ids';
 
 export type Support = 'pin' | 'roller';
 
@@ -72,6 +73,8 @@ export interface LevelSpec {
   why?: string;
   /** How hard the level is, a whole number from 1 (easiest) to 10; calibration sets the budget and stars from it (M10). */
   difficulty?: number;
+  /** The look of the scenery behind the bridge (M14c); without it the game picks one from the ground. */
+  mood?: MoodId;
   /** The pack the level belongs to, a lower-case name such as "main" (M11, decision 5). */
   pack?: string;
   /** One to four lower-case words about the level, naming its terrain (M11). */
