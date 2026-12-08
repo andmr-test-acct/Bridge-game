@@ -43,7 +43,8 @@ The project runs in two kinds of Claude Code session.
 - **Expected, not a bug:** `npm run trace` lists AC-M14-29 to 40 (M14d/e) as having no tests yet.
 - **Resolved:** the unstable ring stays `#d32f2f` (user and planning agreed).
 - **Swapped in (planning, 2026-12-08):** `tests/acceptance/m08/guide.spec.ts` (from the planning branch's `tests/m14-updates`; M8 passes 67/67). Planning's PR #25 should merge first; free-joint ring stays `#d32f2f` (criterion text changes, not the test). Regression `--only M3..M13` otherwise passed.
-- **Next:** the user's play-test; fix what they find; after sign-off push the handoff, open the draft PR (not before), check `behind_by` 0, mark ready once.
+- **Signed off (user, 2026-12-08):** laptop play-test passed. **Manual checks still owed:** Last crossing (level 10) and some iPad checks (joints not crowding on the iPad, touch selection). Not a blocker. M14 as a whole stays in-progress; M14a is complete.
+- **Next:** draft PR, check `behind_by` 0, mark ready once; then M14c.
 
 ## Current build: M13 Usability fixes, in slices (updated 2026-12-08; M13 done, iPad checks owed)
 **Where it stands:** M11 is merged (PR #11). M13's criteria (`docs/acceptance/M13-usability.md`, 24 criteria) and failing tests (`tests/acceptance/m13/`, `tests/support/hook-m13.ts`, `m13-browser.ts`, `cards-m13.ts`, `tests/fixtures/m13/`, replacement copies of 19 earlier tests in `tests/m13-updates/`) are on the planning branch `claude/gallant-goldberg-0pilmn`. **Don't start building until** (1) the planning branch has reached `main` (draft PR #12, held until the user says so), and (2) the user says to start M13a. If either isn't true, stop and say so.
