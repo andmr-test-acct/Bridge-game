@@ -10,6 +10,24 @@ Branch `claude/bridge-m14c-build` (from `main` b152f1e). Built: AC-M14-17, 18, 1
 1. **AC-M14-20, `scenery-terrain.test.ts`, "a build area reaching below the banks lowers the floor…", the `just` case.** It sets the build area's bottom to **-5.2** and expects `lowered: true` and `y = -5.2 - 0.25 - 0.5`. On First crossing the floor is -6 and the line -5.5, so a build area bottom of -5.2 leaves the line 0.3 m below it, which is more than 0.25 m: not lowered. The case before it (-5.25, "exactly 0.25 m, not lowered") is right. The comment says "the line 0.2 m below the build area", which needs a bottom of **-5.3** and `y = -5.3 - 0.25 - 0.5 = -6.05`. The code follows the criterion text word for word. Please send a replacement copy (-5.3 in both places), or tell me to change the criterion.
 2. Nothing else. No test needed changing; the browser spec passed first time apart from two hook behaviours I added (below).
 
+## Play-test feedback (user, 2026-12-08, laptop; iPad not tested) and options for planning
+**Feedback.** The rest of M14c is good. About the floor and water:
+- Levels 1, 2, 3, 4 and 7: the water line (or ground line) looks too low. If they have water, the line should be higher; if not, the ground line should be a bit higher than today.
+- Level 6: the water line is right.
+- Levels 5 and 8: could be a bit higher.
+- Level 9: looks as if it has no bottom. The user is fine with that and wouldn't change it. Level 10 wasn't seen.
+
+**Why it looks low (probed numbers from AC-M14-20).** The floor is the banks' lowest point (6 m below the road on levels 1 to 8, 14 m on the canyons); the line is the floor plus the mood's water depth. Lines below the road: levels 1, 2 and 7 at 5.5 m, level 4 at 5.7 m, level 3 at 5.9 m (a 0.1 m trickle), levels 5, 6 and 8 at 4.4 m. The build area's bottom is 4 m down on levels 1, 2, 4, 5, 6, 7 and 8, so the line can't go higher than 4.25 m below the road (0.25 m under what you can build on). Levels 5 and 8 are already within 0.15 m of that limit. Level 3's build area bottom is 1 m down.
+
+**Options (all change approved numbers, so tests are planning's):**
+1. **Raise the lines, with a bed rise for dry ground (recommended).** Change the water depths so the line is about 4.5 m below the road on levels 1, 2, 4 and 7 (depth 1.5 on a 6 m floor: affects AC-M14-17's depth column and AC-M14-20's line table). Add an optional `rise` to a mood's floor for level 3's dry scree, so the ground line comes up in the gap while the banks keep their depth (small `floorOf` change; AC-M14-20's floor definition and its tests change). Levels 5 and 8 move from 4.4 to about 4.3 m (the limit is 4.25). Canyons unchanged.
+2. **Deepen the water only.** As option 1, but level 3's trickle and ground line stay where they are.
+3. **Leave as is.**
+
+**Checks needed whichever option is chosen.** Re-run `crossings.ts wrong` (and `npm run probe` where it applies): a higher line makes wreckage cross earlier. Every wrong attempt's first crossing must still come after the result frame and before the run ends (AC-M14-20). In the probed table the first crossings on levels 1, 2, 4 and 7 are at the bottom of the view and not at the line (Wider gap on the iPad is a borderline case), so I expect this to hold, but it isn't probed yet. Also re-check the pier on levels 5 and 8 (its bottom 1.6 m is hidden by the water today) and M14b's splash timing, which reads the line.
+
+**State.** Nothing has been changed for this feedback. AC-M14-20 is still off the `built` list (the sign-error test above); the planning replacement for that test could be done together with these changes.
+
 ## Decisions taken while building (please record)
 - **Browser-free scenery facts live in `src/core/`.** `validate-levels` must print the scenery note and the `floor-lowered` warning, and `src/validation` may not import `src/render` (lint rule, REQUIREMENTS §14.2). So `mood-ids.ts`, `colour.ts` (`mix`, re-exported by `looks.ts`), `ground.ts` (`groundOf`, `floorOf`) and `moods.ts` are in `src/core/`; `src/render/moods.ts` and `ground.ts` re-export them, so the tests' import paths hold.
 - **`drawScenery(ctx, camera, level, scenery, dpr, { record })`** takes the level as well: the bank polygons aren't in `Scenery`. The compare panes pass `record: false` so `getScenery()` keeps describing the main canvas.
