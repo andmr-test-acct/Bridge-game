@@ -1,3 +1,4 @@
+// Revised 2026-12-08 for AC-M13-25: the unstable warning's text is the new wording (the warning is also shown first and hides the slider, legend, scale, explainer and toggles; tests/acceptance/m13/unstable-warning.spec.ts checks that).
 // WF-02 Analyse while building (docs/TESTING.md §5): build a truss through the UI,
 // open Force Analysis, hover members, open a joint's free body diagram, change the
 // load case and vehicle position, edit the design and see the analysis follow. M9 (extended): after a failed test,
@@ -21,7 +22,7 @@ test('WF-02: analyse while building', async ({ page }) => {
   // Open Force Analysis: a straight deck between two pins can't carry a load at mid-span.
   await byTestId(page, 'analysis-toggle').click();
   await page.selectOption('[data-testid="load-case"]', 'self-weight'); // it opens on Worst case (AC-M5-27)
-  await expect(byTestId(page, 'analysis-message')).toHaveText('Structure is unstable — add bracing');
+  await expect(byTestId(page, 'analysis-message')).toHaveText("This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.");
   expect((await analysis(page)).freeJoints).toHaveLength(1);
 
   // Add a king post with the analysis open; it re-analyses as we build.

@@ -62,12 +62,27 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   slider.addEventListener('input', () => view().setPosition(Number(slider.value)));
   const sliderLabel = el('span', { 'data-testid': 'vehicle-position-label', class: 'slider-label' });
   sliderWrap.append(slider, sliderLabel);
-  const legend = el('span', { class: 'legend' });
+  const legend = el('span', { class: 'legend', 'data-testid': 'analysis-legend' });
   legend.innerHTML = '<i class="t"></i>Tension <i class="c"></i>Compression <i class="s"></i>Slack';
+  // Colour mode (AC-M13-16): scaled to the most-loaded member, or against a fixed 100% of capacity.
+  const modes = el('span', { class: 'colour-modes', role: 'group', 'aria-label': 'Colour scale' });
+  const modeButtons = (
+    [
+      ['scaled', 'Scaled'],
+      ['capacity', '% of capacity'],
+    ] as const
+  ).map(([mode, label]) => {
+    const b = el('button', { type: 'button', class: 'mode-toggle', 'data-testid': `analysis-mode-${mode}` }, label);
+    b.addEventListener('click', () => view().setColourMode(mode));
+    return [mode, b] as const;
+  });
+  modes.append(...modeButtons.map(([, b]) => b));
   const scale = el('span', { 'data-testid': 'analysis-scale', class: 'scale' });
+  const overloaded = el('span', { 'data-testid': 'analysis-overloaded', class: 'scale overloaded' });
   const explainer = el('div', { 'data-testid': 'analysis-explainer', class: 'analysis-explainer' });
   const message = el('div', { 'data-testid': 'analysis-message', class: 'analysis-message', role: 'alert' });
-  bar.append(el('span', { class: 'label' }, 'Load case'), select, sliderWrap, legend, scale, explainer, message);
+  const compareNote = el('span', { 'data-testid': 'analysis-compare-note', class: 'compare-note' });
+  bar.append(el('span', { class: 'label' }, 'Load case'), select, message, sliderWrap, compareNote, legend, modes, scale, overloaded, explainer);
 
   // Free body diagram.
   const fbd = el('div', { 'data-testid': 'fbd-panel', class: 'fbd-panel' });
@@ -93,19 +108,27 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     const info = v.info();
     bar.hidden = !info.open;
     if (select.value !== info.loadCase) select.value = info.loadCase;
-    sliderWrap.hidden = info.loadCase !== 'vehicle' && !game.compareOpen; // the compare view's panes follow it in any load case
+    // An unstable design has no solution to show: only the load case and the warning (AC-M13-25).
+    const unstable = info.stable === false;
+    // The compare view's slider shows only on Vehicle at position; on the other cases the bar says so (AC-M13-18).
+    sliderWrap.hidden = unstable || info.loadCase !== 'vehicle';
+    setText(compareNote, game.compareOpen && info.loadCase === 'envelope' ? 'Worst case: each bridge at its own worst position' : '');
+    compareNote.hidden = !game.compareOpen || info.loadCase !== 'envelope' || unstable;
+    legend.hidden = unstable;
+    modes.hidden = unstable;
+    explainer.hidden = unstable;
     if (Number(slider.value) !== info.vehiclePosition) slider.value = String(info.vehiclePosition);
     setText(sliderLabel, info.positionText);
     setText(message, info.message ?? '');
     message.hidden = !info.message;
-    setText(explainer, info.open ? v.explainer() : '');
+    setText(explainer, info.open && !unstable ? v.explainer() : '');
+    for (const [mode, b] of modeButtons) b.setAttribute('aria-pressed', String(info.colourMode === mode));
     const max = v.maxUtilisation;
     const over = info.members.filter((m) => m.utilisation > 1).length;
-    setText(scale, info.stable
-      ? over
-        ? `Darkest = 100% of capacity · ${over} overloaded (drawn thick)`
-        : `Darkest = ${Math.round(max * 100)}% of capacity`
-      : '');
+    // The scale label stays exactly as AC-M13-16 words it; the overload note is its own element beside it (AC-M4-21).
+    setText(scale, info.stable ? (info.colourMode === 'capacity' ? 'Darkest = 100% of capacity (fixed scale)' : `Darkest = ${Math.round(Math.min(max, 1) * 100)}% of capacity`) : '');
+    setText(overloaded, info.stable && over ? `${over} overloaded (drawn thick)` : '');
+    overloaded.hidden = !info.stable || !over;
     scale.hidden = !info.stable;
 
     // FBD panel.

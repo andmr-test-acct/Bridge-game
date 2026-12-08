@@ -23,6 +23,7 @@ Run the first pair of substitutions for `acceptance/…` files and the second pa
 - **M13c (2026-12-07, branch `claude/bridge-m13c-build`):** `acceptance/m06/pier-note.spec.ts`, `acceptance/m08/clear.spec.ts`, `acceptance/m08/clear.test.ts`, `acceptance/m09/pier-select.spec.ts`, `acceptance/m09/why.spec.ts` (its AC-M13-18 line comes with it), `acceptance/m12/placing.spec.ts` and `e2e/wf08-getting-help.spec.ts`. Swapped with the `acceptance/…` and `e2e/…` sed pairs above. Don't swap them in again.
 
 - **M13d (2026-12-07, branch `claude/bridge-m13d-build`):** `acceptance/m05/run-end.spec.ts`, `acceptance/m07/controls.spec.ts`, `acceptance/m07/opening.spec.ts`, `acceptance/m07/performance.test.ts`, `acceptance/m07/rerun.test.ts` and `acceptance/m08/assisted.spec.ts`. Swapped with the `acceptance/…` sed pair. Don't swap them in again.
+- **M13e (2026-12-08, branch `claude/bridge-m13e-build`):** `acceptance/m04/analysis-view.spec.ts`, `acceptance/m09/see-it.spec.ts`, `e2e/wf02-analyse.spec.ts` and `integration/analysis-view.test.ts`. Swapped with the `acceptance/…` pair (first two) and the `e2e/…` pair (last two). Don't swap them in again.
 
 ## The files
 

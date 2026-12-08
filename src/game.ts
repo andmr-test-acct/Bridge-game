@@ -504,14 +504,15 @@ export class Game {
     const design = this.editor.design;
     const loadCase = this.analysis.loadCase;
     const s = this.analysis.vehiclePosition;
-    const key = JSON.stringify([designKey(design), loadCase, s, this.level.id]);
+    const key = JSON.stringify([designKey(design), loadCase, s, this.level.id, this.analysis.colourMode]);
     if (this.compareCache?.key === key) return this.compareCache.data;
     const deck = deckFromDesign(level, design);
     const extent = deckExtent(deck);
     const frontX = loadCase === 'vehicle' && extent && vehicleTravel(deck, levelVehicle(level)) > 0 ? frontAxleX(deck, levelVehicle(level), s) : null;
     const materials = this.materialCache?.key === designKey(design) ? this.materialCache.value : materialComparison(level, design, ref);
     this.materialCache = { key: designKey(design), value: materials };
-    const data: CompareData = { loadCase, vehiclePosition: s, mine: compareFigures(level, design, loadCase, frontX), solution: compareFigures(level, ref, loadCase, frontX), materials };
+    const mode = this.analysis.colourMode;
+    const data: CompareData = { loadCase, vehiclePosition: s, mine: compareFigures(level, design, loadCase, frontX, mode), solution: compareFigures(level, ref, loadCase, frontX, mode), materials };
     this.compareCache = { key, data };
     return data;
   }

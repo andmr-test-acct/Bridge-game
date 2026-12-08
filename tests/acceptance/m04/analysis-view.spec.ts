@@ -1,3 +1,4 @@
+// Revised 2026-12-08 for AC-M13-25: the unstable warning's text is the new wording (the warning is also shown first and hides the slider, legend, scale, explainer and toggles; tests/acceptance/m13/unstable-warning.spec.ts checks that).
 // M4 acceptance: the Force Analysis view (docs/acceptance/M04-force-analysis.md).
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -104,7 +105,7 @@ test('AC-M4-13: hovering a member shows its force, capacity and utilisation, mat
 test('AC-M4-16: an unstable design says so, highlights free joints and shows no forces', async ({ page }) => {
   await open(page, 'm4-square');
   await byTestId(page, 'analysis-toggle').click();
-  await expect(byTestId(page, 'analysis-message')).toHaveText('Structure is unstable — add bracing');
+  await expect(byTestId(page, 'analysis-message')).toHaveText("This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.");
   const a = await analysis(page);
   expect(a.stable).toBe(false);
   expect([...a.freeJoints].sort()).toEqual(['J1', 'J2']);

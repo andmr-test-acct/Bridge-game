@@ -42,7 +42,7 @@ export interface CompareFigures {
  * One design under a load case. For 'vehicle', `frontX` is where the front wheels are (clamped to this design's deck);
  * for 'envelope' the design's own critical position is used; 'self-weight' has no vehicle.
  */
-export function compareFigures(level: LevelSpec, design: Design, loadCase: LoadCase, frontX: number | null): CompareFigures {
+export function compareFigures(level: LevelSpec, design: Design, loadCase: LoadCase, frontX: number | null, colourMode: 'scaled' | 'capacity' = 'scaled'): CompareFigures {
   const deck = deckFromDesign(level, design);
   const vehicle = levelVehicle(level);
   const extent = deckExtent(deck);
@@ -61,7 +61,7 @@ export function compareFigures(level: LevelSpec, design: Design, loadCase: LoadC
   const maxUtilisation = Math.max(0, ...Object.values(a.members).filter((m) => m.state !== 'slack').map((m) => m.utilisation));
   const members: CompareMember[] = ids.map((id) => {
     const m = a.members[id];
-    return { id, state: m.state, force: m.force, capacity: m.capacity, utilisation: m.utilisation, colour: analysisColour(m.state, m.utilisation, maxUtilisation), dashed: m.state === 'slack' };
+    return { id, state: m.state, force: m.force, capacity: m.capacity, utilisation: m.utilisation, colour: analysisColour(m.state, m.utilisation, colourMode === 'capacity' ? 1 : maxUtilisation), dashed: m.state === 'slack' };
   });
 
   // The most tension and compression: over the sweep for the worst case, else in this state.

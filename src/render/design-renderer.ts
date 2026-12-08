@@ -190,7 +190,10 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
   if (result && !result.stable) {
     for (const id of result.freeJoints) {
       const p = pos.get(id);
-      if (p) circle(ctx, s(p), 11, null, DESIGN_COLOURS.invalid, 3);
+      if (!p) continue;
+      // A white halo (2 px wider each side) first, so the ring shows against the dark road and the ground (AC-M13-25).
+      circle(ctx, s(p), FREE_RING_RADIUS, null, '#ffffff', FREE_RING_WIDTH + 4);
+      circle(ctx, s(p), FREE_RING_RADIUS, null, DESIGN_COLOURS.invalid, FREE_RING_WIDTH);
     }
   }
   const fbd = analysis.selectedJoint() ? analysis.freeBody(analysis.selectedJoint()!) : null;
@@ -478,6 +481,10 @@ function line(ctx: CanvasRenderingContext2D, a: Vec2, b: Vec2, colour: string, w
   ctx.lineTo(b.x, b.y);
   ctx.stroke();
 }
+
+/** Rings round free joints (AC-M13-25): at least 4 px wide and 14 px in radius. */
+const FREE_RING_RADIUS = 14;
+const FREE_RING_WIDTH = 4;
 
 function circle(ctx: CanvasRenderingContext2D, p: Vec2, r: number, fill: string | null, stroke: string, width: number): void {
   ctx.beginPath();

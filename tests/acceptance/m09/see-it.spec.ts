@@ -1,4 +1,5 @@
 // M9 acceptance: See it (AC-M9-14).
+// Revised 2026-12-08 for AC-M13-25: the unstable warning's text is the new wording (getAnalysis().message).
 // Revised 2026-11-30 for AC-M13-17 and AC-M13-02: See it centres its target in the free scene rectangle (between the rails), not the canvas, so "centred" is checked there.
 //
 // Contract (docs/acceptance/M09-explanations.md, Conventions): "card-see-it" leaves the result panel or the replay as
@@ -98,7 +99,7 @@ test('AC-M9-14: anchor pull-out: Force Analysis at the failure position with the
 test('AC-M9-14: cable slack collapse: Force Analysis at the failure position shows the truss unstable without the slack cable, the cable in focus', async ({ page }) => {
   const { s } = await seeIt(page, 'cable-compression');
   const a = await analysisM5(page);
-  expect(a).toMatchObject({ open: true, loadCase: 'vehicle', stable: false, message: 'Structure is unstable — add bracing' });
+  expect(a).toMatchObject({ open: true, loadCase: 'vehicle', stable: false, message: "This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest." });
   expect(a.vehiclePosition).toBeCloseTo(s!, 6);
   expect(a.freeJoints.length, 'free joints are ringed').toBeGreaterThan(0);
   expect(a.fbd).toBeNull();
@@ -109,7 +110,7 @@ test('AC-M9-14: mechanism: Force Analysis on Self-weight with the unstable messa
   const { fx } = await seeIt(page, 'square-unbraced');
   const free = freeJoints(fx.level, fx.design);
   const a = await analysisM5(page);
-  expect(a).toMatchObject({ open: true, loadCase: 'self-weight', stable: false, message: 'Structure is unstable — add bracing' });
+  expect(a).toMatchObject({ open: true, loadCase: 'self-weight', stable: false, message: "This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest." });
   expect([...a.freeJoints].sort()).toEqual([...free].sort());
   expect(a.fbd).toBeNull();
   const f = await focus(page);
