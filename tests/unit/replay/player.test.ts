@@ -22,7 +22,7 @@ function player(frameCount = 400, marks: ReplayMark[] = []) {
       return new CountingSim() as unknown as Simulation;
     },
     frameCount,
-    resultFrame: frameCount - 181,
+    resultFrame: frameCount - 121,
     marks,
   };
   return { p: new ReplayPlayer(source), built: () => built };

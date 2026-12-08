@@ -194,7 +194,7 @@ export interface SimInfo {
   outcome: null | { outcome: 'win' | 'lose'; reason: string };
   /** AC-M5-20: the vehicles driving across, in order, e.g. ["truck", "truck"]. */
   vehicles: string[];
-  /** AC-M5-22: true once the run has stopped (3 simulated seconds after its result). `time` stops at the result. */
+  /** AC-M5-22: true once the run has stopped (1 simulated second after a win, 2 after a loss). `time` stops at the result. */
   ended: boolean;
 }
 

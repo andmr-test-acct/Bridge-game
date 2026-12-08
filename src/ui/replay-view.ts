@@ -33,6 +33,19 @@ export interface ReplayInfo {
 /** The replay clock: the frame's simulated time to two decimals. */
 export const replayClockText = (frame: number): string => `${(frame / 60).toFixed(2)} s`;
 
+/** The first-failure highlight, read from a player that stands on the moment of failure (decision 1). */
+export function failureHighlight(player: ReplayPlayer, design: Design): ReplayHighlight | null {
+  const failure = player.failureMark;
+  if (!failure) return null;
+  const ends = failure.member ? design.members.find((m) => m.id === failure.member) : undefined;
+  return {
+    member: failure.member,
+    anchor: failure.anchor,
+    joints: failure.member ? (ends ? [ends.a, ends.b] : []) : failure.anchor ? [failure.anchor] : [],
+    ghost: player.sim.vehicles.map((v) => ({ id: v.id, wheels: v.wheels.map((w) => ({ x: w.x, y: w.y })) })),
+  };
+}
+
 export class ReplayView {
   readonly player: ReplayPlayer;
   readonly highlight: ReplayHighlight | null;
@@ -45,16 +58,9 @@ export class ReplayView {
   constructor(session: TestSession, design: Design, banner: string | null, startSpeed: number) {
     this.player = new ReplayPlayer(session.replaySource);
     this.banner = banner;
-    const failure = this.player.failureMark;
-    if (failure) {
+    if (this.player.failureMark) {
       this.player.jumpToFailure();
-      const ends = failure.member ? design.members.find((m) => m.id === failure.member) : undefined;
-      this.highlight = {
-        member: failure.member,
-        anchor: failure.anchor,
-        joints: failure.member ? (ends ? [ends.a, ends.b] : []) : failure.anchor ? [failure.anchor] : [],
-        ghost: this.player.sim.vehicles.map((v) => ({ id: v.id, wheels: v.wheels.map((w) => ({ x: w.x, y: w.y })) })),
-      };
+      this.highlight = failureHighlight(this.player, design);
     } else {
       this.highlight = null;
       if (startSpeed === SLOW_MOTION) this.player.slowMotion();

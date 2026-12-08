@@ -23,6 +23,7 @@ import { MAX_HINTS, Progress } from './storage/progress';
 import { AnalysisView } from './ui/analysis-view';
 import { Builder } from './ui/builder';
 import { ReplayView } from './ui/replay-view';
+import { ResultScene } from './ui/result-scene';
 import { TestSession } from './ui/test-session';
 
 export type Screen = 'menu' | 'levels' | 'build';
@@ -85,6 +86,8 @@ export class Game {
   progress: Progress;
   /** The result panel's content once a run has stopped; null otherwise. */
   result: ResultInfo | null = null;
+  /** What the scene shows behind the result panel (AC-M13-13). */
+  resultScene: ResultScene | null = null;
   /** Restores the camera after a test (set by the app). */
   keeper: TestStateKeeper | null = null;
   private beforeTest: { analysisOpen: boolean; kept: unknown } | null = null;
@@ -170,6 +173,7 @@ export class Game {
     this.test = null;
     this.replay = null;
     this.result = null;
+    this.resultScene = null;
     this.customHints = 0;
     this.resetVisit();
     for (const off of this.unsubscribe) off();
@@ -195,6 +199,7 @@ export class Game {
     this.builder.cancel();
     this.analysis.setOpen(false);
     this.result = null;
+    this.resultScene = null;
     this.test = new TestSession(this.vehicleLevel, this.editor.design, this.startSpeed);
     this.emit('change');
   }
@@ -205,6 +210,7 @@ export class Game {
     this.test = null;
     this.replay = null;
     this.result = null;
+    this.resultScene = null;
     // The explanation side panel stays open through every way back to Build that stays on the level (AC-M9-13, decision 15).
     const before = this.beforeTest;
     this.beforeTest = null;
@@ -251,6 +257,7 @@ export class Game {
       hintsUsed,
       leftRoad: r.leftRoad ?? null,
     };
+    this.resultScene = new ResultScene(t, t.design);
     this.emit('change');
   }
 

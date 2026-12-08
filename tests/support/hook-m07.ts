@@ -1,7 +1,7 @@
 // M7 part of the test-hook contract (docs/acceptance/M07-replay.md, "Test hook"). Kept apart from hook.ts while M7 is
 // planned; the main session merges it into hook.ts (and BridgeTestHook) when it builds M7.
 //
-//   getSim() gains `frame` (the live run's frame index: it keeps counting through the 3 s play-on while `time` stops
+//   getSim() gains `frame` (the live run's frame index: it keeps counting through the 1 s or 2 s play-on while `time` stops
 //   at the result) and `joints` (every anchor and joint on that frame, in metres). While the replay is open, getSim()
 //   still describes the stopped run, unchanged.
 //   getReplay() is null unless the replay is open. `members` (same shape as SimInfo.members), `joints` and `vehicles`
