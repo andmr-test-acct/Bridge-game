@@ -84,3 +84,11 @@ What the build chat's feedback and the user's play-testing taught us about how t
 - **Fixture ownership:** the build chat was rightly blocked from overwriting a planning fixture (Marsh's wrong attempt). The build chat proposes the change; the user approves it.
 
 **Applied in:** design-reviewer, "How to look at the game" ("Keep screenshots cheap"); `CLAUDE.md`, "Keeping cost down"; fixture ownership in `docs/BUILD-SESSION.md`, rule 4 (a change to a planning fixture needs the user's agreement).
+
+## 10. From M13c (added 2026-12-07 at the docs sync)
+- **Never rewrite unchanged text in a refresh loop.** **Evidence:** AC-M13-21's triple-click test failed in 8 of 12 runs on 3 workers. A per-frame refresh rewrote every panel's `textContent`, and replacing a text node discards any selection in it. **Rule:** UI code writes text only when it changed (`src/ui/set-text.ts`); when a failure shows only under load, log DOM mutations and selection events before blaming the test. Slices d and e add more live text (the replay clock, the result scene).
+- **Shared test helpers can carry old behaviour.** **Evidence:** `clickDesign` (`tests/support/ui-only.ts`) clicked each member's two joints with no Esc; under AC-M13-07's chaining WF-04, 05, 08 and 10 built the wrong bridge. `tests/m13-updates/README.md`'s "no change needed" list had missed them. **Rule:** when a criterion changes an input behaviour, grep `tests/support/` for helpers that drive it, not only the specs (the test-speed chat's pre-slice grep covers this).
+- **Push the handoff before marking a PR ready.** **Evidence:** a push after M13c's PR was marked ready cancelled its full CI run (about 7 minutes lost). **Rule:** finish every doc push, then mark ready once.
+
+**Applied in:** `docs/BUILD-SESSION.md` ("Current build", for slices d and e); `tests/m13-updates/README.md` (the `clickDesign` change, logged by the build chat).
+
