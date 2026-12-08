@@ -1,6 +1,6 @@
 # M14: Visual Polish, Acceptance Criteria
 
-**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: Approved 2026-12-07 (decisions B1 to B9 and Q1 to Q4 recorded; layout-dependent numbers provisional until M13b is merged)**; **M14e: pass 1 decisions approved 2026-12-08 (E1 to E13 as recommended, with the design check's guards); pass 2 draft 2026-12-08, for approval (questions Q1 to Q3 open)**; M14d pass 1. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
+**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: Approved 2026-12-07 (decisions B1 to B9 and Q1 to Q4 recorded; layout-dependent numbers provisional until M13b is merged)**; **M14e: pass 1 decisions approved 2026-12-08 (E1 to E13 as recommended, with the design check's guards); pass 2 criteria AC-M14-29 to 40 approved 2026-12-08 (Q1 to Q3 as recommended)**; M14d pass 1. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
 
 **M14a decisions (approved 2026-12-01, all as recommended):** (A1) members' touch pick radius stays AC-M12-03's 20 px (no member is drawn wider than 14.5 px from its centre line), replacing the design check's "about 22 px"; (A2) joints capped at 8–12 px radius, anchors at 9–24 px; (A3) the 8 px joint minimum stays, checked on Last crossing on the iPad in play-test; (A4) a broken member is two short outlined, splintered stubs (22% each), not halves; (A5) tested mostly as [Logic] through a DOM-free `drawnStructure(game, camera)`, with three browser tests; (A6) the toolbar's material swatches get a 1 px ink border in M14a.
 
@@ -928,13 +928,13 @@ Numbered so you can answer in one message. (play) marks a choice you'll see.
 
 ---
 
-## M14e: panels, buttons, icons, stars, sun (pass 2 draft 2026-12-08, for approval)
+## M14e: panels, buttons, icons, stars, sun (Approved 2026-12-08)
 
-**Decisions approved 2026-12-08** (the user agreed E1 to E13 as recommended, with the guards from the design check `docs/design/m14e-pass1-check.md`; mock-up `docs/design/m14e-mock.jpg`). Pass 2 re-probed everything marked "Re-probe once M13e is built" against `main` at `2eccf52` (probe results below). Three new questions (Q1 to Q3, below) come from those probes; the criteria are written with the recommended answers.
+**Decisions approved 2026-12-08** (the user agreed E1 to E13 as recommended, with the guards from the design check `docs/design/m14e-pass1-check.md`; mock-up `docs/design/m14e-mock.jpg`). Pass 2 re-probed everything marked "Re-probe once M13e is built" against `main` at `2eccf52` (probe results below). Three new questions (Q1 to Q3, below) came from those probes. **Pass 2 approved 2026-12-08:** the user approved AC-M14-29 to 40 and answered Q1 to Q3 as recommended: (Q1) the restyle adds no width: the 2 px border takes 1 px from the padding, toggles that are on keep normal weight (revising E4), toolbar icons are 14 px on touch too, Cancel's slot grows from 64 to 72 px, and touch toolbar controls sit 2 px apart; (Q2) "Scaled" gets ink text while on now, as an M13 play-test fix for the next build chat, with no criterion change; (Q3) See it's message is an opaque ink toast with white text, 10 px corners and no lip. Tests come next, in a fresh planning chat.
 - **E1:** two slices: M14e1 (AC-M14-29 to 35) first, then M14e2 (36 to 40).
 - **E2:** corners: panels 14 px, buttons 10 px, compact buttons 6 px. *Guard:* the 6 px goes with the compact button size (the laptop toolbar's 23.6 px buttons), not with "laptop"; touch buttons keep 10 px.
 - **E3:** a 3 px ink lip at 18% under panels and buttons; while held, the lip shrinks to 1 px and the button moves down 2 px (no movement with reduced motion). *Guard:* the lip is a box-shadow and the move a transform, so neither takes layout space; the bars mustn't clip the lip.
-- **E4:** a toggle that's on: tint `#f1e9f8`, grape border, a 2 px grape ring inside it (an inset shadow), grape text at weight 600. *Guard:* the bold width is reserved, so turning a toggle on never moves a neighbour (AC-M13-03). **Pass 2: the probe found no room for the bold on the iPad's toolbar; question Q1 proposes normal weight.**
+- **E4:** a toggle that's on: tint `#f1e9f8`, grape border, a 2 px grape ring inside it (an inset shadow), grape text at weight 600. *Guard:* the bold width is reserved, so turning a toggle on never moves a neighbour (AC-M13-03). *Revised 2026-12-08 (Q1, the iPad toolbar has no room for bold): grape text at normal weight; the tint, grape border and 2 px ring carry "on".*
 - **E5:** the game's own line icons on a 24-unit grid, 2 px stroke, round ends, `currentColor`; 14 px in the laptop toolbar, 16 px elsewhere. *Guard:* the laptop's first toolbar row has 35.4 px spare, so icon widths are measured before building; touch buttons set height and `min-width` so nothing shrinks them below 44 px. **Pass 2: Q1 proposes 14 px in the touch toolbar too.**
 - **E6:** every glyph in a control becomes an icon (the list in E6 below); the text stars in "★★ at $X or less" and Slow-mo's "¼×" stay as text.
 - **E7:** SVG stars with a 1.5 px ink outline, 20 px on the result panel and 16 px on tiles; two test files change (table below). Check the half-filled star at 16 px in play-test.
@@ -1147,8 +1147,8 @@ Use the laptop and then the iPad (landscape), and look out for the following.
 - [ ] The flag is never cut at the right edge.
 - [ ] The See it message reads well as an ink toast (Q3).
 
-### Questions for you on M14e (pass 2)
-Numbered so you can answer in one message. The criteria above are written with the recommended answers.
+### Questions for you on M14e (pass 2): answered 2026-12-08, all as recommended (recorded above)
+As asked:
 1. **The iPad toolbar has no room for E2 to E5 as written.** Today its second row has 6.2 px spare with "No more hints". A 2 px border adds 2 px to most buttons, bold "on" text adds 4 to 12 px per toggle (Force Analysis +11.9), and Test's icon about 5 px, so both rows would overflow and the toolbar would wrap under the canvas again (probed above).
    - **Recommended: the restyle adds no width.** The 2 px border takes 1 px from the padding; toggles that are on keep their normal weight (the tint, the grape border, the 2 px grape ring and grape text carry "on"); toolbar icons are 14 px on touch too; Cancel's slot grows from 64 to 72 px (its label already overflows by up to 2.6 px); on touch, toolbar controls sit 2 px apart, not 3. Estimated spare: iPad about 42 and 11 px, laptop about 27 and 147 px. The test requires at least 4 px per row.
    - Alternative: keep bold (E4 as agreed) and narrow the touch HUD from 140 to about 100 px to make room (the cost wraps onto four lines).
