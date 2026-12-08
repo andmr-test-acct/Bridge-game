@@ -37,6 +37,8 @@ export interface App {
   fitView(): void;
   /** Redraw on the next frame (e.g. after moving the camera programmatically). */
   requestRender(): void;
+  /** Draw now if something changed since the last frame (the test hook reads the last frame drawn). */
+  flushRender(): void;
   dispose(): void;
 }
 
@@ -345,6 +347,11 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     fitView: onFitView,
     requestRender() {
       dirty = true;
+    },
+    flushRender() {
+      if (!dirty) return;
+      render();
+      dirty = false;
     },
     dispose() {
       cancelAnimationFrame(frame);

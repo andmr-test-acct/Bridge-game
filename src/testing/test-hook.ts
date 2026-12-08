@@ -143,6 +143,7 @@ export interface HookTarget {
   game: Game;
   camera: Camera;
   requestRender(): void;
+  flushRender?(): void;
   layoutInfo?(): LayoutInfo;
   /** The compare view's info, when the UI is mounted. */
   compare?: { info(): CompareInfo | null } | null;
@@ -176,11 +177,15 @@ export function createTestHook(app: HookTarget): TestHook {
     getDrawOrder: () => getDrawOrder(),
     getDrawnStructure: () => getDrawnStructure(),
     getScenery: () => {
+      app.flushRender?.(); // the last frame drawn includes a camera move that its frame hasn't drawn yet
       const s = getLastScenery();
       if (!s) throw new Error('getScenery: nothing has been drawn yet');
       return JSON.parse(JSON.stringify({ ...s, crossings: crossingsNow(app, s) })) as Scenery & { crossings: Crossing[] };
     },
-    setSceneryClock: (seconds) => setSceneryClock(seconds),
+    setSceneryClock: (seconds) => {
+      setSceneryClock(seconds);
+      app.requestRender(); // the next frame is drawn at the new clock
+    },
     getResultScene: () => (app.game.result ? (app.game.resultScene?.info() ?? null) : null),
     worldToScreen: (p) => app.camera.worldToScreen(p),
     screenToWorld: (p) => app.camera.screenToWorld(p),
