@@ -90,6 +90,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **When an open panel changes the free rectangle** (decision 5):
     - if you haven't panned or zoomed since the last framing (`autoFrame` is true), the camera frames again;
     - otherwise it keeps the zoom and moves the view so that the world point that was at the old rectangle's centre is at the new one's centre.
+    - **except** while Test mode, the result panel or the replay is open: then the camera stays put (the same centre and zoom) when the free rectangle changes, so the left rail closing in Test mode doesn't move the view sideways (AC-M13-13). *Revised 2026-12-07 (found in the M13d build; AC-M13-13 needs the scene to stay still; the user agreed).*
   - **Minimum free space:** in Build with the left rail open, the free rectangle is at least 560 × 480 px on the iPad and at least 760 × 520 px on the laptop. With the result panel and the explanation open, it's at least 400 × 300 px on the iPad and at least 600 × 400 px on the laptop.
   - **Long spans:** on The canyon and Last crossing, the high anchors are inside the free rectangle after fitting, and not under any panel (audit, §13).
   - Fit view has no keyboard shortcut, so AC-M12-19 needs nothing extra.

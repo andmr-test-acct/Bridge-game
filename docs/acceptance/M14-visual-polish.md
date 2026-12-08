@@ -43,6 +43,7 @@ M13 moves the panels and rails, re-frames the camera and rebuilds the HUD, toolb
 | The sun's position and rule C5 (clear of the framed build area) | Placed as a fraction of the free scene rectangle, which AC-M13-01 and 02 define. M14c draws the sun in a fixed corner until then |
 | The contrast checks "as framed" and the 44 × 44 px touch re-check of the restyled chrome | Need M13's final layout |
 | Framing keeps at least 30 px clear to the right of the goal flag's pole, so its 24 px cloth is never cut (M14b's Q3; *added 2026-12-07*, the user agreed) | Re-probed on M13b: the cloth is cut by 0.2 px on Last crossing on the iPad, and the laptop has 29.8 px. A framing change, so it goes with the sun's placement rather than revising AC-M13-02 |
+| **A way back to hidden hints** (found in M13c's play-test; *added 2026-12-07*, the user agreed): once all four hints are revealed, while the hints are hidden (`hint-toggle`) or the left rail is collapsed, `hint-button` reads "Show hints" and is enabled; pressing it opens the rail, shows the hints and scrolls to the last one. While they're showing it reads "No more hints" and is disabled, as today. The label change mustn't move the toolbar (AC-M13-03). Revises AC-M8's hint-button wording (dated note) and its tests (`m08/clear.spec.ts` and its `tests/m13-updates/` copy, `m08/around-test.spec.ts`) | Today the only way back is the rail's own toggle, which is easy to miss. It's a gap in AC-M13-01 and 05, not a bug; kept out of M13 so M13 closes as planned, and it sits with M14e's panels and buttons |
 
 ---
 
@@ -93,7 +94,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   }
   ```
 - **Test hook:** `getDrawnStructure(): DrawnStructure`, for the last frame drawn on the main canvas. `getDrawnAnchors()` is unchanged (AC-M4-26). `getDrawOrder()` (AC-M13-11) keeps its layer names: footings, plates and tags are part of `anchors`; pier ghosts, concrete and tags part of `piers`; halos part of their member's layer.
-- **Fixtures** (all probed below): First crossing's reference (all ok band), Heavy river's wrong attempt (danger, broken and overloaded), Soft ground's wrong attempt (a soil anchor pulls out), Last crossing's wrong attempt (anchors loose from frame 0, a break on frame 1), River crossing and Heavy river (pier slots), M4's `m4-pratt-cables` (slack cables).
+- **Fixtures** (all probed below): First crossing's reference (all ok band), Heavy river's wrong attempt (danger, broken and overloaded), Soft ground's wrong attempt (a soil anchor pulls out), Last crossing's wrong attempt (anchors loose and a break, both first shown on replay frame 1), River crossing and Heavy river (pier slots), M4's `m4-pratt-cables` (slack cables).
 - **Default zoom** below means the zoom AC-M13-02 frames a level at when it opens. Logic tests set the zoom directly, so they don't depend on M13's framing.
 
 ### Materials and widths
@@ -156,7 +157,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     - *Probed 2026-12-01:* scratch `danger.ts` over `createSimulation` with `wrongDesign` → Heavy river's wrong attempt: frame 140 (the frame before the first break, as AC-M13-13's result scene shows) has M17 at 0.99 and M18 at 1.00 in danger, 2 members in warn and 34 in ok; M18 breaks on frame 141. `npm run probe -- heavy-river --wrong heavy-river` → first failure M18 buckling at t = 2.33 s, then M2, M1 and M5 by 2.4 s.
     - *Probed 2026-12-01:* scratch `maxu.ts` over the reference runs → First crossing's highest utilisation over the whole run is 0.356 (M14, frame 101), so every member stays green with no halo; Heavy river's is 0.831 (M25, frame 370), so it shows warn but never a danger halo. `npm run probe -- first-crossing` → M14 at 36% static, a win at 4.17 s.
   - **A broken member** (`look: 'broken'`, question 4): fill `#8d6e63`, with its outline, as two `pieces`, each from its own end joint to 22% of the way along, with a splintered free end. The halo of AC-M7-10 goes round both pieces, as now.
-    - **A break on frame 1:** on Last crossing's wrong attempt, both soil anchors are loose from frame 0 and M8 is broken from frame 1; `drawnStructure` reports them so on the first frames of the replay without error.
+    - **A break on frame 1:** on Last crossing's wrong attempt, both soil anchors are loose and M8 is broken from replay frame 1 (frame 0 is before the first step); `drawnStructure` reports them so on the first frames of the replay without error. *Revised 2026-12-07 (the test-writer found that pull-outs timed at 0 s are first shown on frame 1; the user agreed): was "loose from frame 0".*
     - *Probed 2026-12-01:* `npm run probe -- last-crossing --wrong last-crossing` → A1 and A2 pull out at t = 0 s, M8 breaks at 0.01 s; `danger.ts` → first member break on frame 1, nothing in danger on frame 0.
   - **Force Analysis** (`look: 'fa'`), in both colour modes of AC-M13-16:
     - `fill` equals `getAnalysis().members[id].colour`, with the Build width, outline and the same neutral overlay;
@@ -236,7 +237,7 @@ Use the laptop and then the iPad (landscape), and look out for the following.
 - [ ] The flag reads as a finish line, not a warning.
 - [ ] Tapping and clicking members, joints and piers still selects what you meant, on both devices.
 
-*CI time budget:* about 1.5 minutes of new tests: three browser tests (AC-M14-02 pixels, AC-M14-03 swatches, AC-M14-04 wiring) at about 20–30 s each, and logic tests of about 10 s in all (the longest runs Heavy river's wrong attempt to frame 141). No acceptance job goes near 20 minutes.
+*CI time budget:* about 0.5 minutes of new tests: five browser tests (AC-M14-02 pixels and default-zoom order on both viewports, AC-M14-03 swatches, AC-M14-04 wiring), about 10 s in all, and logic tests of about 4 s (the longest runs Heavy river's wrong attempt to frame 141). No acceptance job goes near 20 minutes. *Revised 2026-12-07 (measured when the tests were written; the user agreed): was about 1.5 minutes, three browser tests at 20–30 s each and logic tests of about 10 s.*
 
 ---
 
@@ -417,7 +418,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - **The floor** (`floorOf`, in metres). Let B be the lowest of the build area's bottom, every anchor and every pier slot's top (what you can build on).
     - `y` is the lowest bank point, unless that would put the water line less than 0.25 m below B: then `y = B − 0.25 − depth` and `lowered` is true. A level with no banks gets that same floor.
     - `lineY = y + depth`: the water's surface, or the bed where there's no water.
-    - A lowered floor makes `validate-levels` warn (code `floor-lowered`), word for word: "floor-lowered: the floor is drawn N m below the road, not at the banks' bottom (M m), so the water stays below where you can build" (question P6).
+    - A lowered floor makes `validate-levels` warn (code `floor-lowered`), word for word: "floor-lowered: the floor is drawn N m below the road, not at the banks' bottom (M m), so the water stays below where you can build" (question P6). N and M are plain decimals with trailing zeros dropped (8.75, 6). *Revised 2026-12-07 (the test-writer needed the format; the user agreed).*
     - *Probed 2026-12-07:* `ground.ts` and `crossings.ts` → no bundled level is lowered. The lines:
 
       | Level | Floor (below the road) | Line (below the road) |
@@ -571,7 +572,7 @@ Use the laptop and then the iPad (landscape), and look out for the following.
 - [ ] Panning shows depth without the background "swimming".
 - [ ] Nothing feels slow on the iPad. If it does, M14d's cache moves forward (decision C9).
 
-*CI time budget:* about 3.5 minutes of new tests: six browser tests (AC-M14-19 to 24) at about 20–30 s each, and logic tests of about 15 s (the colour rules, and the ten wrong attempts and ten references run to the end of their play-on). No acceptance job goes near 20 minutes.
+*CI time budget:* about 0.5 minutes of new tests: seven browser tests (AC-M14-19 to 24), about 15 s in all, and logic tests of about 10 s (the colour rules, and the ten wrong attempts and ten references run to the end of their play-on). No acceptance job goes near 20 minutes. *Revised 2026-12-07 (measured when the tests were written; the user agreed): was about 3.5 minutes, six browser tests at 20–30 s each and logic tests of about 15 s.*
 
 ### Questions for you on M14c (pass 2)
 Numbered so you can answer in one message. (play) marks a choice you'll see.
@@ -680,6 +681,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   ```
 - **Effects** (`src/render/effects.ts`, new, DOM-free):
   - `effectsAt(run, frame, view): Effect[]`, a pure function. `run` holds the run's or the replay's frames up to `frame` (`ReplayFrame`, M7), its member, node and support IDs, the crossings (`lineCrossings`, M14c), the win (frame and `passed`) and the goal flag's place, and the mood's colours (foam, bed, each bank's fill). `view` holds the camera, the free scene rectangle (`getLayout().freeRect`), `clipY` and `reducedMotion`.
+  - **The exact shapes** of `EffectRun`, `EffectView`, `Effect`, `SnapPlacement` and `DrawnVehicle`, and the meanings the criteria leave open (an effect is alive while its age is under its duration; angles are screen `atan2` from the rear wheel to the front; `Effect.at` in metres and `box` in CSS px; `merged` may or may not repeat `source`), are those in the header of `tests/support/hook-m14b.ts`. That header is the contract. *Revised 2026-12-07 (the test-writer fixed the shapes; the user agreed).*
   - `snapEffects(placements, clock, view): Effect[]` for the ring pop in Build, on the scenery clock (M14c's `motionClock`).
   - Each effect is seeded from its source ID and its start frame (a small seeded generator in `effects.ts`; `Math.random` is never used).
   ```
@@ -745,7 +747,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
 
     - The wheel radii and overhangs are mock-up G's; the heavy truck's crate and exhaust are lowered to fit 2.6 m.
     - *Read from the code:* `VEHICLES` (`src/core/vehicles.ts`) puts the axles at 0 and 2.5 m (car), 0 and 4 m (truck), 0, 4 and 5.5 m (heavy truck), so the rear overhangs are 0.45, 1.0 and 1.0 m.
-  - **Wheels where the physics puts them:** for each wheel k, `contact` is `camera.worldToScreen` of the reported wheel point (`getSim().vehicles[i].wheels[k]`, or the replay's on that frame, or `getAnalysis().vehicle.wheels`) within 0.5 px. `centre` is `wheelRadiusM × zoom` from `contact`, square to the line from the rear wheel to the front wheel, on the body's side.
+  - **Wheels where the physics puts them:** for each wheel k, `contact` is `camera.worldToScreen` of the reported wheel point (the replay's wheel points on that frame, which a paused Test-mode frame shares, or `getAnalysis().vehicle.wheels` in Force Analysis) within 0.5 px. *Revised 2026-12-07 (`getSim().vehicles` holds only names, so the tests read the replay's wheels; the user agreed): was "`getSim().vehicles[i].wheels[k]`, or the replay's on that frame, or `getAnalysis().vehicle.wheels`".* `centre` is `wheelRadiusM × zoom` from `contact`, square to the line from the rear wheel to the front wheel, on the body's side.
   - **The body tilts with the wheels:** `tilt` is the screen angle from the rear wheel's contact to the front wheel's; the box's bottom edge runs along it (within 0.01 rad) through the contacts. The box is `lengthM × zoom` long and `heightM × zoom` tall (each within 1 px), starting `frontOverhangM` ahead of the front wheel. Everything the vehicle draws (body, cab, crate, exhaust, wheels, roundel) lies inside the box plus 2 px.
     - *Probed 2026-12-07:* scratch `m14b/tilt.ts` → Soft ground's wrong attempt: the truck is falling from frame 120, tilted 17° nose up, its lowest wheel 2.96 m below the road at frame 144 (the line is 5.7 m down). The canyon's: the heavy truck hangs at −4° from frame 48.
   - **The convoy** (two trucks): `number` is 1 on the leading truck (`index` 0) and 2 on the other, in Test mode, the replay, the result scene and Force Analysis. The roundel is cream with an ink numeral, on the trailer, at least 7 px in radius (check in play-test). In Force Analysis the four-axle static load is drawn as two trucks.
@@ -871,7 +873,7 @@ Use the laptop and then the iPad (landscape), and look out for the following.
 - [ ] With iPadOS's Reduce Motion on: no confetti, no ring pop, still puffs that fade; the result panel still makes the win clear.
 - [ ] Nothing feels slow on the iPad during a big collapse (Cable stays, Last crossing).
 
-*CI time budget:* about 3.5 minutes of new tests: seven browser tests (AC-M14-10 to 16) at about 20–30 s each, and logic tests of about 20 s (the colour checks are instant; ten wrong attempts and ten references run to the end of their play-on for the effects, as in M14c). No acceptance job goes near 20 minutes.
+*CI time budget:* about 1.2 minutes of new tests: eleven browser tests (AC-M14-10 to 16), about 56 s in all, and logic tests of about 17 s (the colour checks are instant; ten wrong attempts and ten references run to the end of their play-on for the effects, as in M14c). No acceptance job goes near 20 minutes. *Revised 2026-12-07 (measured when the tests were written; the user agreed): was about 3.5 minutes, seven browser tests at 20–30 s each and logic tests of about 20 s.*
 
 ### Questions for you on M14b (pass 2)
 Numbered so you can answer in one message. (play) marks a choice you'll see.
