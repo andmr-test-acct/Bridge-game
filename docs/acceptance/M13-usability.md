@@ -301,6 +301,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - In iPad landscape, every new or moved control meets the 44 × 44 px rule and isn't cut off: `fit-view`, `left-rail-toggle`, `hint-more`, the two colour-mode toggles, `card-physics-toggle`, the three Clear buttons, and the result panel's buttons in both forms.
   - Chained placement works by touch (tap by tap), and a two-finger gesture during a chain stops it, with nothing placed (AC-M12-12).
     - *Noted 2026-12-08 (M13e build; the user agreed):* a two-finger gesture also takes back a member the first finger's tap had already placed, so nothing is left behind.
+  - *Revised 2026-12-08 (planning's probe found the toolbar wrapping to three rows under touch, with Force Analysis, Hint, Speed and Test under the canvas; the user agreed it's fixed in slice e):* with touch on at 1024 × 768, the top bar stays at most 104 px and every visible toolbar control is inside it and the topmost element at its centre. The build fits the toolbar in two rows (y = 6–50 and 54–98) by narrowing the HUD to a 140 px wrapping block under `any-pointer: coarse`; checked in `m13/touch.spec.ts`.
   - On the laptop at 1280 × 800, the same no-overlap and minimum-space rules (AC-M13-01 and 02) hold.
   - iPad portrait isn't a target: it may need panning, but nothing may crash or stop working.
 
