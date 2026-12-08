@@ -96,6 +96,8 @@ export class Builder {
   private pressed: { jointId: string; start: Vec2 } | null = null;
   /** A press in the Build tool: whether it started the placement, and whether it has moved (drag to place). */
   private buildPress: { start: Vec2; began: boolean; moved: boolean } | null = null;
+  /** The press now going placed a member (a tap of a chain). A second finger takes it back (AC-M13-24). */
+  private placedByPress = false;
   /** The member to split where the placement started, if it started on a span. */
   private fromSplit: SpanSplit | undefined;
   private readonly listeners = new Set<() => void>();
@@ -234,6 +236,7 @@ export class Builder {
 
   pointerDown(at: PointerAt): void {
     this.pointerType = at.pointerType ?? 'mouse';
+    this.placedByPress = false;
     if (this.tool === 'build') this.buildDown(at);
     else this.selectDown(at);
     this.emit();
@@ -269,6 +272,7 @@ export class Builder {
       this.report(this.editor.moveJoint(jointId, to));
     }
     this.pressed = null;
+    this.placedByPress = false;
     // Drag to place (AC-M12-01): a press that started a placement and moved places on release.
     const press = this.buildPress;
     this.buildPress = null;
@@ -284,6 +288,11 @@ export class Builder {
   /** A second finger landed: drop any placement or drag in progress, editing nothing (AC-M12-12). */
   abort(): void {
     this.cancelPlacement();
+    // The first finger's tap had already placed a member: a gesture means nothing is placed (AC-M13-24).
+    if (this.placedByPress) {
+      this.placedByPress = false;
+      this.editor.undo();
+    }
     this.drag = null;
     this.pressed = null;
     this.buildPress = null;
@@ -340,6 +349,7 @@ export class Builder {
     }
     const r = this.place(p);
     if (r.ok) {
+      this.placedByPress = true;
       // The next member starts where this one ended (AC-M13-07).
       this.placing = { from: p.point };
       this.chain = { ...p.point };
