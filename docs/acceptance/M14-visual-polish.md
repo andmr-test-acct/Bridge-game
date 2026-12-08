@@ -163,7 +163,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     - `fill` equals `getAnalysis().members[id].colour`, with the Build width, outline and the same neutral overlay;
     - an overloaded member (utilisation above 1) is `width + 4` wide, as today (AC-M4-21);
     - a slack cable keeps its ink outline, has `underlay` `#ffffff`, `fill` `#9e9e9e` and `dash` `[7, 6]` (AC-M4-12);
-    - an unstable design is drawn in the `build` look, with its free joints ringed in red, as today.
+    - an unstable design is drawn in the `build` look, with its free joints ringed in red, as today. *Revised 2026-12-08 (AC-M13-25; the user agreed):* the ring is at least 4 px wide, radius at least 14 px, over a white halo 2 px wider on each side; in M14a its red is the danger red `#e53935`.
     - *Probed 2026-12-01:* `npm run probe -- heavy-river --wrong heavy-river` → static worst case M17 at 153%, M18 at 146%, M16 at 109%: overloaded in Force Analysis on Worst case. M4's `m4-pratt-cables` fixture has K1 and K2 slack (AC-M4-12's test).
   - **The compare view** (M9): each pane's members, joints and anchors use the `fa` look and the same sizes at the pane's zoom (check in play-test; an integration test, no acceptance test).
   - **`[Browser]` wiring:** on First crossing with the reference, start a test and pause after about 1 s: every member in `getDrawnStructure()` has `look: 'test'`, its `fill` equals its `getSim().members` colour (all green on this run, probed above), and its outline is ink, 2.5 px. Then open Force Analysis in Build: every member has `look: 'fa'`.

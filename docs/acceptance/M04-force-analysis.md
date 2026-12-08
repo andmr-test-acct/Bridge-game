@@ -68,7 +68,7 @@
   - draws each arrow on the canvas in the correct direction and to scale;
   - shows ΣFx and ΣFy, each displayed as 0.00 kN.
 - **AC-M4-15** `[Browser]` (§4). The load case selector offers Self-weight, Vehicle at position (with a slider) and Worst case. Changing either the load case or the slider updates the colours and the free body diagram within 200 ms.
-- **AC-M4-16** `[Browser]` (§4). An unstable design shows the message "Structure is unstable — add bracing" and highlights the joints that are free to move. No forces are shown.
+- **AC-M4-16** `[Browser]` (§4). An unstable design shows the message "Structure is unstable — add bracing" and highlights the joints that are free to move. No forces are shown. *Revised by AC-M13-25 (2026-12-08):* the message is "This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.", shown first in the bar, and the rings are wider with a white halo.
 - **AC-M4-17** `[Browser]` (§4). Editing the design while Force Analysis is open runs the analysis again automatically. Analysing never changes the design itself: the design is identical before and after.
 - **AC-M4-18** `[Browser]` (§4). Anchor reactions are drawn as arrows. Soil anchors also show their capacity and utilisation.
 
