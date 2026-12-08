@@ -22,3 +22,7 @@ sed -e "s#'\.\./\.\./\.\./\.\./src/#'../../../src/#g" -e "s#'\.\./\.\./\.\./supp
 | File | For | What changes |
 |---|---|---|
 | `acceptance/m08/guide.spec.ts` | AC-M14-08 (revises AC-M8-13) | Each guide member's colour is the guide colour: the road's dash is `#7a8090`, the others their material's (new) colour. The on-top pixel test samples your own road member's drawn pixel, checked against an empty scene, instead of the road's flat fill. Checked 2026-12-08 on `claude/bridge-m14a-build`: 15 of 15 pass (the current file fails 5 there). |
+| `acceptance/m13/layout.spec.ts` | AC-M14-33 (revises AC-M13-05) | `hint-more` reads "More below" and holds a `chevron-down` icon, not "More below ▾" (line 385 and the test's name). Nothing else changes. M14e1. |
+| `acceptance/m13/results.spec.ts` | AC-M14-33 (revises AC-M13-15) | The level-select key line reads "Earned with help: pass on your own to fill it in." and holds a `star-half` icon, not "◐ …" (line 141). Nothing else changes. M14e1; AC-M14-36's star changes (M14e2) will need a second revision of this file's star checks, if any. |
+
+M14e1's other earlier tests need no copy: `m08/around-test.spec.ts:70-71` and `m08/hints.spec.ts:93, 281` read "No more hints" with the panel expanded (unchanged), and `tests/unit/learning/hints.test.ts` and `m08/hints-schema.test.ts:224` use the one-argument `hintButtonLabel`. The star-text tests (`m08/assisted.spec.ts:50, 73` and its `m13-updates` copy, `m06/flow.spec.ts:91`) belong to M14e2 (AC-M14-36).

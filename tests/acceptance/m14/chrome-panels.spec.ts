@@ -1,0 +1,174 @@
+// M14e1 acceptance, panels (AC-M14-30): opaque white, outlined in ink, with a lip; the full-width bars, the compare view and
+// the toast have their own looks; text colours; and no panel changes size. docs/acceptance/M14-visual-polish.md, "M14e1".
+//
+// Contract (what the build provides; the stylesheet takes its values from CHROME in src/ui/chrome.ts):
+//   panels: `level-note`, `hint-panel`, `explain-panel`, `result-panel`, `replay-bar`, `sim-bar`, `fbd-panel`, `hint-confirm`,
+//   `clear-confirm`, `storage-notice` (data-testid), and the menu's and level select's `.screen-card`: computed background
+//   rgb(255, 255, 255), a 2 px solid #1e1b2e border on every side, 14 px corners, box-shadow `0 3px 0 0 rgba(30, 27, 46, 0.18)`.
+//   full-width bars: `.top-bar` and `analysis-bar`: white, 0 radius, only a 2 px ink bottom border, the same lip.
+//   `compare-view`: white, 0 radius, a 2 px ink border, no shadow. `message` (the toast): ink fill, white text, 10 px, no shadow.
+//   Titles: `result-title`, `card-title` and `.screen-card h1/h2` at weight 700 in ink; other text in ink or muted (#5b5870).
+// Sizes: tests/fixtures/m14e/baseline-boxes.json holds each panel's box in each state before M14e (measured on `main` 3351ef5
+// with tests/support/m14e-states.ts's walk, DejaVu Sans, DPR 1); a panel's box must match it within 0.5 px (the extra border pixel
+// comes out of the padding). The baseline is data, not app logic: it is regenerated only if an earlier milestone moves a panel.
+// Walks: tests/support/m14e-states.ts (about 5 s per viewport with the fake clock).
+import fs from 'node:fs';
+import path from 'node:path';
+import { expect, test } from '@playwright/test';
+import { useTestBuild } from '../../support/game';
+import { openAt } from '../../support/m13-browser';
+import { REPO_ROOT } from '../../support/repo';
+import {
+  GRAPE_RGB, INK_RGB, VIEWPORTS, V_IPAD, V_LAPTOP, WHITE_RGB, factsOf, near, openWithoutStorage, walkAll,
+  type ElementFacts, type StateName, type Viewport,
+} from '../../support/m14e-states';
+
+const build = useTestBuild();
+const LIP = 'rgba(30, 27, 46, 0.18) 0px 3px 0px 0px';
+const MUTED_RGB = 'rgb(91, 88, 112)';
+const PANEL_IDS = ['level-note', 'hint-panel', 'explain-panel', 'result-panel', 'replay-bar', 'sim-bar', 'fbd-panel', 'hint-confirm', 'clear-confirm'];
+const PANELS = [...PANEL_IDS.map((t) => `[data-testid="${t}"]`), '#ui .screen-card'].join(', ');
+const BASELINE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m14e/baseline-boxes.json'), 'utf8')) as Record<string, Record<string, Record<string, number[]>>>;
+const name = (f: ElementFacts) => f.testid ?? f.cls.split(' ')[0];
+
+function expectPanel(f: ElementFacts, where: string) {
+  const s = f.style;
+  expect(s.background, `${where}: background`).toBe(WHITE_RGB);
+  for (const side of ['borderTop', 'borderRight', 'borderBottom', 'borderLeft'] as const) expect(s[side], `${where}: ${side}`).toBe(`2px solid ${INK_RGB}`);
+  expect(s.radius, `${where}: corners`).toBe('14px');
+  expect(s.shadow, `${where}: the lip`).toBe(LIP);
+}
+
+for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+  test.describe(vp.name, () => {
+    test.use({ hasTouch: vp.touch });
+
+    test(`AC-M14-30: ${vp.name}: every panel is opaque white with a 2 px ink border, 14 px corners and the lip; the bars, the compare view and the toast have theirs`, async ({ page }) => {
+      test.setTimeout(90_000);
+      const seen = new Set<string>();
+      await walkAll(page, build.url(), vp.size, async (state: StateName) => {
+        for (const f of await factsOf(page, PANELS)) {
+          seen.add(name(f));
+          expectPanel(f, `${state}: ${name(f)}`);
+        }
+        const top = (await factsOf(page, '#ui .top-bar'))[0];
+        seen.add('top-bar');
+        expect(top.style.background, `${state}: top bar fill`).toBe(WHITE_RGB);
+        expect(top.style.radius, `${state}: top bar square`).toBe('0px');
+        expect(top.style.borderBottom, `${state}: top bar bottom border`).toBe(`2px solid ${INK_RGB}`);
+        for (const side of ['borderTop', 'borderLeft', 'borderRight'] as const) expect(top.style[side], `${state}: top bar ${side}`).toMatch(/^0px /);
+        expect(top.style.shadow, `${state}: top bar lip`).toBe(LIP);
+        for (const bar of await factsOf(page, '[data-testid="analysis-bar"]')) {
+          seen.add('analysis-bar');
+          expect(bar.style.background, `${state}: analysis bar fill`).toBe(WHITE_RGB);
+          expect(bar.style.radius, `${state}: analysis bar square`).toBe('0px');
+          expect(bar.style.borderBottom, `${state}: analysis bar bottom border`).toBe(`2px solid ${INK_RGB}`);
+          for (const side of ['borderTop', 'borderLeft', 'borderRight'] as const) expect(bar.style[side], `${state}: analysis bar ${side}`).toMatch(/^0px /);
+          expect(bar.style.shadow, `${state}: analysis bar lip`).toBe(LIP);
+        }
+        for (const c of await factsOf(page, '[data-testid="compare-view"]')) {
+          seen.add('compare-view');
+          expect(c.style.background, 'compare view fill').toBe(WHITE_RGB);
+          expect(c.style.radius, 'compare view square').toBe('0px');
+          for (const side of ['borderTop', 'borderRight', 'borderBottom', 'borderLeft'] as const) expect(c.style[side], `compare view ${side}`).toBe(`2px solid ${INK_RGB}`);
+          expect(c.style.shadow, 'compare view: no lip').toBe('none');
+        }
+        for (const m of await factsOf(page, '[data-testid="message"]')) {
+          seen.add('message');
+          expect(m.style.background, 'toast fill').toBe(INK_RGB);
+          expect(m.style.color, 'toast text').toBe(WHITE_RGB);
+          expect(m.style.radius, 'toast corners').toBe('10px');
+          expect(m.style.shadow, 'toast: no lip').toBe('none');
+        }
+      });
+      // Every kind of panel was met somewhere in the walk, so "none failed" isn't "none looked at".
+      for (const id of [...PANEL_IDS, 'screen-card', 'top-bar', 'analysis-bar', 'compare-view', 'message']) expect(seen, `the walk met ${id}`).toContain(id);
+    });
+
+    test(`AC-M14-30: ${vp.name}: titles are weight 700 in ink, other text ink or muted`, async ({ page }) => {
+      test.setTimeout(90_000);
+      const titles = new Set<string>();
+      await walkAll(page, build.url(), vp.size, async (state: StateName) => {
+        for (const f of await factsOf(page, '[data-testid="result-title"], [data-testid="card-title"], #ui .screen-card h1, #ui .screen-card h2')) {
+          titles.add(name(f));
+          expect(f.style.color, `${state}: ${name(f)} colour`).toBe(INK_RGB);
+          expect(f.style.weight, `${state}: ${name(f)} weight`).toBe('700');
+        }
+        // Text leaves inside panels (not buttons, legends, the banner, the warning or the compare figures) are ink or muted.
+        const odd = await page.evaluate(
+          ({ sel, ok }) => {
+            const bad: string[] = [];
+            for (const root of Array.from(document.querySelectorAll<HTMLElement>(sel))) {
+              for (const el of [root, ...Array.from(root.querySelectorAll<HTMLElement>('*'))]) {
+                if (el.closest('button, .legend, [data-testid="failure-banner"], [data-testid="analysis-message"], .compare-figures, svg, select, input')) continue;
+                const direct = Array.from(el.childNodes).some((n) => n.nodeType === 3 && (n.textContent ?? '').trim() !== '');
+                const r = el.getBoundingClientRect();
+                if (!direct || r.width === 0 || getComputedStyle(el).visibility === 'hidden') continue;
+                const c = getComputedStyle(el).color;
+                if (!ok.includes(c)) bad.push(`${el.getAttribute('data-testid') ?? el.tagName.toLowerCase() + '.' + el.className}: ${c}`);
+              }
+            }
+            return bad;
+          },
+          { sel: PANELS, ok: [INK_RGB, MUTED_RGB, GRAPE_RGB] },
+        );
+        expect(odd, `${state}: text in a colour outside ink, muted and grape`).toEqual([]);
+      });
+      for (const id of ['result-title', 'card-title']) expect(titles, `the walk met ${id}`).toContain(id);
+    });
+  });
+}
+
+for (const vp of VIEWPORTS) {
+  test.describe(`${vp.name} sizes`, () => {
+    test.use({ hasTouch: vp.touch });
+
+    test(`AC-M14-30: ${vp.name}: each panel's box is what it was before M14e, within 0.5 px`, async ({ page }) => {
+      test.setTimeout(90_000);
+      const base = BASELINE[vp.name];
+      expect(Object.keys(base).length, 'fixture check: the baseline has states').toBeGreaterThan(15);
+      let compared = 0;
+      await walkAll(page, build.url(), vp.size, async (state: StateName) => {
+        const seen: Record<string, number> = {};
+        for (const f of await factsOf(page, PANELS)) {
+          const k = name(f);
+          const n = (seen[k] = (seen[k] ?? 0) + 1);
+          const was = base[state]?.[`${k}#${n}`];
+          expect(was, `${state}: the baseline has ${k}#${n}`).toBeTruthy();
+          // Only a restyled panel proves the border's pixel came out of the padding.
+          expect(f.style.borderTop, `${state}: ${k} is restyled`).toBe(`2px solid ${INK_RGB}`);
+          const now = [f.rect.x, f.rect.y, f.rect.width, f.rect.height];
+          for (let i = 0; i < 4; i++) expect(near(now[i], was[i], 0.5), `${state}: ${k} ${['x', 'y', 'width', 'height'][i]} was ${was[i]}, now ${now[i]}`).toBe(true);
+          compared++;
+        }
+      });
+      expect(compared, 'panels compared').toBeGreaterThan(25);
+    });
+  });
+}
+
+test('AC-M14-30: the storage notice is a panel too, and keeps its box', async ({ page }) => {
+  await page.setViewportSize(V_LAPTOP.size);
+  await openWithoutStorage(page, build.url());
+  const [f] = await factsOf(page, '[data-testid="storage-notice"]');
+  expectPanel(f, 'storage-notice');
+  const was = BASELINE.laptop['storage-notice']['storage-notice#1'];
+  expect(f.style.borderTop, 'restyled').toBe(`2px solid ${INK_RGB}`);
+  expect([f.rect.x, f.rect.y, f.rect.width, f.rect.height].map((v, i) => near(v, was[i], 0.5)), 'box as before').toEqual([true, true, true, true]);
+});
+
+for (const vp of VIEWPORTS) {
+  test.describe(`${vp.name} lip`, () => {
+    test.use({ hasTouch: vp.touch });
+
+    test(`AC-M14-30: ${vp.name}: the lip under the top bar's lowest row isn't clipped (3 px before the bar's edge)`, async ({ page }) => {
+      await openAt(page, build.url(), vp.size, 'first-crossing');
+      const [bar] = await factsOf(page, '#ui .top-bar');
+      expect(bar.style.shadow, 'the bar has its lip').toBe(LIP);
+      const rows = await factsOf(page, '#ui .toolbar button');
+      expect(rows.length, 'fixture check: toolbar controls').toBeGreaterThan(10);
+      const lowest = Math.max(...rows.map((r) => r.rect.y + r.rect.height));
+      expect(bar.rect.y + bar.rect.height - lowest, `the lowest row ends at ${lowest} in a bar ending at ${bar.rect.y + bar.rect.height}`).toBeGreaterThanOrEqual(3);
+    });
+  });
+}
