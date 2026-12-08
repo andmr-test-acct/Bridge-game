@@ -260,7 +260,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 - **AC-M8-05** `[Browser]` (§8). *Revised 2026-11-21 (the guide is part of hints 3 and 4).* **The guide leaves your design alone.**
   - Showing or hiding either guide doesn't change your design, the cost, the HUD or the undo history: `getDesign()`, `getCost()` and `canUndo`/`canRedo` stay as they were.
   - You can keep building with the guide on. Clicks and taps go through it: with the Select tool, a tap on a member of the guide selects only what's yours underneath, or nothing.
-- **AC-M8-13** `[Browser]` (§8, §14.1). *New; revised 2026-11-21 (partial and full; decision 12); revised 2026-11-22 (decision 14: dashed, on top, with matched members faded).* **How the guide is drawn.**
+- **AC-M8-13** `[Browser]` (§8, §14.1). *New; revised 2026-11-21 (partial and full; decision 12); revised 2026-11-22 (decision 14: dashed, on top, with matched members faded).* **How the guide is drawn.** *Revised by AC-M14-08 (2026-12-01):* the road's dash is `#7a8090`, not the road's material colour; the other materials' dashes follow their new fills. Replacement test `tests/m14-updates/acceptance/m08/guide.spec.ts` (2026-12-08).
   - **Members:** `getDrawnOverlay().kind` is `'partial'` or `'full'`.
     - The partial guide draws exactly the members of `partialIds(level)`, from the first third or the override. The full guide draws every reference member.
     - Each one runs between the screen positions of its two joints or anchors, within 0.5 px.
