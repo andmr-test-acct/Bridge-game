@@ -5,6 +5,10 @@
 // tests/unit/testing/test-hook.test.ts).
 import { getDrawOrder, getDrawnStructure } from '../render/design-renderer';
 import type { DrawnStructure } from '../render/structure';
+import { getLastScenery } from '../render/scenery-draw';
+import { lineCrossings, type Crossing, type Scenery } from '../render/scenery';
+import { setSceneryClock } from '../render/scenery-env';
+import { frameOf, type ReplayFrame } from '../replay/frame';
 import type { ResultSceneInfo } from '../ui/result-scene';
 import type { ReplayInfo } from '../ui/replay-view';
 import type { Bounds, Vec2 } from '../core/geometry';
@@ -35,6 +39,10 @@ export interface TestHook {
   getDrawOrder(): string[];
   /** What the last frame drew on the main canvas: members, joints, anchors, piers, flag, build area (AC-M14-02 to 07). */
   getDrawnStructure(): DrawnStructure;
+  /** What the last frame drew on the main canvas behind the bridge, and the line crossings of the run or replay so far (AC-M14-19 to 24). */
+  getScenery(): Scenery & { crossings: Crossing[] };
+  /** Fix the clouds' and water's clock at `seconds`, or null to let it run (AC-M14-21). */
+  setSceneryClock(seconds: number | null): void;
   getResultScene(): ResultSceneInfo | null;
   worldToScreen(p: Vec2): Vec2;
   screenToWorld(p: Vec2): Vec2;
@@ -135,9 +143,27 @@ export interface HookTarget {
   game: Game;
   camera: Camera;
   requestRender(): void;
+  flushRender?(): void;
   layoutInfo?(): LayoutInfo;
   /** The compare view's info, when the UI is mounted. */
   compare?: { info(): CompareInfo | null } | null;
+}
+
+/** The crossings of the current run, or of the replay up to the frame shown; none otherwise. Re-runs the simulation, so it's for tests only. */
+function crossingsNow(app: HookTarget, s: Scenery): Crossing[] {
+  const game = app.game;
+  const source = game.replay ? game.replay.player.source : game.test ? game.test.replaySource : null;
+  const upTo = game.replay ? game.replay.player.frame : game.test ? game.test.sim.frameIndex : 0;
+  if (!source) return [];
+  const sim = source.make();
+  const frames: ReplayFrame[] = [frameOf(sim)];
+  while (sim.frameIndex < upTo) {
+    sim.step();
+    frames.push(frameOf(sim));
+  }
+  const free = app.layoutInfo?.().freeRect ?? { x: 0, y: 0, ...app.camera.viewport };
+  const viewBottomY = app.camera.screenToWorld({ x: 0, y: free.y + free.height }).y;
+  return lineCrossings(frames, [...sim.nodes], s.floor, viewBottomY);
 }
 
 export function createTestHook(app: HookTarget): TestHook {
@@ -150,6 +176,16 @@ export function createTestHook(app: HookTarget): TestHook {
     getLayout: () => app.layoutInfo?.() ?? { viewport: app.camera.viewport, freeRect: { x: 0, y: 0, ...app.camera.viewport }, regions: [], sceneBox: { x: 0, y: 0, width: 0, height: 0 }, autoFrame: true },
     getDrawOrder: () => getDrawOrder(),
     getDrawnStructure: () => getDrawnStructure(),
+    getScenery: () => {
+      app.flushRender?.(); // the last frame drawn includes a camera move that its frame hasn't drawn yet
+      const s = getLastScenery();
+      if (!s) throw new Error('getScenery: nothing has been drawn yet');
+      return JSON.parse(JSON.stringify({ ...s, crossings: crossingsNow(app, s) })) as Scenery & { crossings: Crossing[] };
+    },
+    setSceneryClock: (seconds) => {
+      setSceneryClock(seconds);
+      app.requestRender(); // the next frame is drawn at the new clock
+    },
     getResultScene: () => (app.game.result ? (app.game.resultScene?.info() ?? null) : null),
     worldToScreen: (p) => app.camera.worldToScreen(p),
     screenToWorld: (p) => app.camera.screenToWorld(p),

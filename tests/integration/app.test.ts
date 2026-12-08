@@ -2,6 +2,7 @@
 // Browser globals are stubbed so this runs in Node.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { startApp } from '../../src/app';
+import { setSceneryClock } from '../../src/render/scenery-env';
 import { recordingContext, type Call } from '../support/fake-canvas';
 
 class FakeCanvasElement extends EventTarget {
@@ -32,13 +33,18 @@ let frames: FrameRequestCallback[];
 let win: EventTarget & { devicePixelRatio: number };
 
 beforeEach(() => {
+  // Clouds and water move on the clock (M14c), so a frame redraws by itself unless the clock is fixed.
+  setSceneryClock(0);
   frames = [];
   win = Object.assign(new EventTarget(), { devicePixelRatio: 2 });
   vi.stubGlobal('window', win);
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb));
   vi.stubGlobal('cancelAnimationFrame', vi.fn());
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  setSceneryClock(null);
+  vi.unstubAllGlobals();
+});
 
 const nextFrame = () => frames.shift()!(0);
 const draws = (c: FakeCanvasElement) => c.calls.filter((x) => x.op === 'setTransform').length;

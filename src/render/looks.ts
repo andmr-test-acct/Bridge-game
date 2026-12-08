@@ -1,6 +1,9 @@
 // How the bridge looks (M14a, AC-M14-01 to 08): materials, widths, sizes and colours. DOM-free, so the tests and the
 // hook can read the same numbers the renderer draws with.
+import { mix, rgbOf } from '../core/colour';
 import type { MaterialId } from '../core/materials';
+
+export { mix };
 import { snapRadii, type PointerType } from '../ui/snap-radii';
 
 export const INK = '#1e1b2e';
@@ -84,19 +87,7 @@ export const STRUCTURE_COLOURS = {
 
 // ---- colour maths ----
 
-function rgb(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1, 7), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-const hex2 = (v: number) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0');
-
-/** `a` mixed `t` (0 to 1) of the way towards `b`. */
-export function mix(a: string, b: string, t: number): string {
-  const [ar, ag, ab] = rgb(a);
-  const [br, bg, bb] = rgb(b);
-  return `#${hex2(ar + (br - ar) * t)}${hex2(ag + (bg - ag) * t)}${hex2(ab + (bb - ab) * t)}`;
-}
+const rgb = rgbOf;
 
 function luminance(hex: string): number {
   const lin = (c: number) => {

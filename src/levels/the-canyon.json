@@ -4,6 +4,7 @@
   "name": "The canyon",
   "difficulty": 9,
   "pack": "main",
+  "mood": "canyon-midday",
   "tags": [
     "canyon",
     "cable",
