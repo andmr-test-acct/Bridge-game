@@ -40,7 +40,7 @@ Run the first pair of substitutions for `acceptance/…` files and the second pa
 | `acceptance/m09/cards.test.ts` | AC-M13-19 | AC-M9-10's sentence count and key phrases are checked on `physics` (M9's Why), not `why`. |
 | `acceptance/m09/pier-select.spec.ts` | AC-M13-09 | The sold messages name no ID: "The pier was sold…". |
 | `acceptance/m09/rules.test.ts` | AC-M13-20 | Header only: `not-road` joins the variants. The fixtures keep theirs. |
-| `acceptance/m09/see-it.spec.ts` | AC-M13-17, 02 | "Centred" means centred in the free scene rectangle, not the canvas. |
+| `acceptance/m09/see-it.spec.ts` | AC-M13-17, 02, 25 | "Centred" means centred in the free scene rectangle, not the canvas. The two unstable `getAnalysis().message` checks read AC-M13-25's new wording (changed 2026-12-08). |
 | `acceptance/m09/why.spec.ts` | AC-M13-22, 18 | Show guide after Load into editor. Vehicle at position is chosen before looking for the slider. |
 | `acceptance/m12/placing.spec.ts` | AC-M13-07 | Esc ends the chain after a click-click placement, before the tap-tap placement and before AC-M12-05's new placement. |
 | `e2e/wf05-reload.spec.ts` | AC-M13-04, 02 | "Passed!" is read from `result-status`; the single-file test places the bridge with the new `initialView(page, level)`. |
@@ -48,6 +48,9 @@ Run the first pair of substitutions for `acceptance/…` files and the second pa
 | `e2e/wf06-over-budget.spec.ts` | AC-M13-04 | "Not passed — over budget by $…" is read from `result-status`. |
 | `e2e/wf10-offline.spec.ts` | AC-M13-04 | "Passed!" is read from `result-status`; the bridge is placed with the new `initialView(page, level)` (AC-M13-02 framing). |
 | `e2e/wf08-getting-help.spec.ts` | AC-M13-10, 22 | Clear everything. After Load into editor the guide is off, and Undo doesn't turn it back on. |
+| `acceptance/m04/analysis-view.spec.ts` | AC-M13-25 | AC-M4-16's unstable message is the new wording ("This bridge isn't stable, so no vehicle or forces are shown. …"). Nothing else changes. |
+| `e2e/wf02-analyse.spec.ts` | AC-M13-25 | The same new unstable message. |
+| `integration/analysis-view.test.ts` | AC-M13-25 | The same new message from `AnalysisView.info().message`. Its imports are one level deeper too: take `integration/…` back out with the `e2e/…` sed pair. |
 
 ## Changed in place on this branch (correct before and after M13)
 

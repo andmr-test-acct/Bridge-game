@@ -1,0 +1,133 @@
+{
+ "schemaVersion": 1,
+ "joints": [
+  {
+   "id": "J1",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "id": "J2",
+   "x": 4,
+   "y": 0
+  },
+  {
+   "id": "J3",
+   "x": 6,
+   "y": 0
+  },
+  {
+   "id": "T1",
+   "x": 1,
+   "y": 1.5
+  },
+  {
+   "id": "T2",
+   "x": 3,
+   "y": 1.5
+  },
+  {
+   "id": "T3",
+   "x": 5,
+   "y": 1.5
+  },
+  {
+   "id": "T4",
+   "x": 7,
+   "y": 1.5
+  }
+ ],
+ "members": [
+  {
+   "id": "M1",
+   "a": "A1",
+   "b": "J1",
+   "material": "road"
+  },
+  {
+   "id": "M2",
+   "a": "J1",
+   "b": "J2",
+   "material": "road"
+  },
+  {
+   "id": "M3",
+   "a": "J2",
+   "b": "J3",
+   "material": "road"
+  },
+  {
+   "id": "M4",
+   "a": "J3",
+   "b": "A2",
+   "material": "road"
+  },
+  {
+   "id": "M5",
+   "a": "A1",
+   "b": "T1",
+   "material": "wood"
+  },
+  {
+   "id": "M6",
+   "a": "T1",
+   "b": "J1",
+   "material": "wood"
+  },
+  {
+   "id": "M7",
+   "a": "J1",
+   "b": "T2",
+   "material": "wood"
+  },
+  {
+   "id": "M10",
+   "a": "T3",
+   "b": "J3",
+   "material": "wood"
+  },
+  {
+   "id": "M11",
+   "a": "J3",
+   "b": "T4",
+   "material": "wood"
+  },
+  {
+   "id": "M12",
+   "a": "T4",
+   "b": "A2",
+   "material": "wood"
+  },
+  {
+   "id": "M13",
+   "a": "T1",
+   "b": "T2",
+   "material": "wood"
+  },
+  {
+   "id": "M14",
+   "a": "T2",
+   "b": "T3",
+   "material": "wood"
+  },
+  {
+   "id": "M15",
+   "a": "T3",
+   "b": "T4",
+   "material": "wood"
+  },
+  {
+   "id": "M16",
+   "a": "A3",
+   "b": "J1",
+   "material": "wood"
+  },
+  {
+   "id": "M17",
+   "a": "A4",
+   "b": "J3",
+   "material": "wood"
+  }
+ ],
+ "description": "First crossing: the reference Warren truss without the two web members at mid-span road joint J2 (M8, M9), plus ties M16 and M17 from the lower anchors A3 and A4 so the rest is rigid. J2 joins only the two collinear road members: the design is unstable (AC-M13-25) and J2 is the only free joint. Adding M8 (T2 to J2) makes it stable."
+}
