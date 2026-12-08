@@ -41,8 +41,9 @@ The project runs in two kinds of Claude Code session.
 - **Tooling change (needs the user's eye):** `tools/run-acceptance.ts` now lists and runs only the files that hold the chosen or built criteria's tests (`mentionsCriteria` in `tools/lib/gate.ts`, unit-tested). Without it, M14b/c's planned files (which import modules not built yet) made the listing fail. CI's acceptance job now runs `--only M10,...,M14`.
 - **Build-owned tests updated:** `tests/integration/design-renderer.test.ts`, `hints-guide.test.ts` (member found by its fill stroke; road guide colour).
 - **Expected, not a bug:** `npm run trace` lists AC-M14-29 to 40 (M14d/e) as having no tests yet.
-- **Discrepancy:** AC-M14-04 says the unstable ring is danger red `#e53935`, but its test filters on `#d32f2f`, so the ring stays `#d32f2f`.
-- **Next:** earlier-milestone regression (`--only M3,M4,M5,M6,M7,M8,M9,M12,M13`, frozen run), then single-file build, draft PR, play-test, sign-off.
+- **Resolved:** the unstable ring stays `#d32f2f` (user and planning agreed).
+- **Swapped in (planning, 2026-12-08):** `tests/acceptance/m08/guide.spec.ts` (from the planning branch's `tests/m14-updates`; M8 passes 67/67). Planning's PR #25 should merge first; free-joint ring stays `#d32f2f` (criterion text changes, not the test). Regression `--only M3..M13` otherwise passed.
+- **Next:** the user's play-test; fix what they find; after sign-off push the handoff, open the draft PR (not before), check `behind_by` 0, mark ready once.
 
 ## Current build: M13 Usability fixes, in slices (updated 2026-12-08; M13 done, iPad checks owed)
 **Where it stands:** M11 is merged (PR #11). M13's criteria (`docs/acceptance/M13-usability.md`, 24 criteria) and failing tests (`tests/acceptance/m13/`, `tests/support/hook-m13.ts`, `m13-browser.ts`, `cards-m13.ts`, `tests/fixtures/m13/`, replacement copies of 19 earlier tests in `tests/m13-updates/`) are on the planning branch `claude/gallant-goldberg-0pilmn`. **Don't start building until** (1) the planning branch has reached `main` (draft PR #12, held until the user says so), and (2) the user says to start M13a. If either isn't true, stop and say so.
