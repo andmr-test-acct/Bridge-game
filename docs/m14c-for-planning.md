@@ -3,7 +3,7 @@
 Branch `claude/bridge-m14c-build` (from `main` b152f1e). Built: AC-M14-17, 18, 19, 21, 22, 23, 24, and AC-M14-20 apart from one test (below). Not yet signed off; the single-file play-test build and the draft PR come after.
 
 ## Results (local)
-- Unit and integration 612 tests, lint, typecheck clean. Slice IDs: all logic tests and all six browser tests pass, except the one below.
+- Unit and integration 608 tests, lint, typecheck clean. Slice IDs: all logic tests and all six browser tests pass, except the one below.
 - Frozen run `--only M3` to `M13`: see the bottom of this file once it's filled in.
 
 ## Needs planning (test changes are yours)
@@ -15,7 +15,7 @@ Branch `claude/bridge-m14c-build` (from `main` b152f1e). Built: AC-M14-17, 18, 1
 - **`drawScenery(ctx, camera, level, scenery, dpr, { record })`** takes the level as well: the bank polygons aren't in `Scenery`. The compare panes pass `record: false` so `getScenery()` keeps describing the main canvas.
 - **`floorOf` also returns `bed` and `water`.** M14b's `tests/acceptance/m14/support/effects-run.ts` reads `floor.water` and `floor.bed` from it; the criteria's convention lists only `y, lineY, depth, kind, crossing, lowered`. `Scenery.floor` adds `clipY`.
 - **`getScenery()` flushes a pending redraw first, and `setSceneryClock()` asks for a redraw.** Without them the AC-M14-22 drag test read the last frame drawn before the drag finished (27 px, not 30), and a frozen clock didn't redraw the frame that had been drawn with the running clock.
-- **The canvas redraws every frame while the scenery clock runs** (clouds and water move), unless reduced motion is on or the hook has fixed the clock. `tests/support/browser.ts` `waitForHook` fixes it at 0 (decision P1); `tests/integration/app.test.ts` does the same.
+- **The canvas redraws every frame while the scenery clock runs** (clouds and water move), unless reduced motion is on or the hook has fixed the clock. These redraws skip `refresh()` (panels and framing): my first version ran it every frame and made M8's iPad-portrait touch tests time out (the Hint button was reported as covered). `tests/support/browser.ts` `waitForHook` fixes it at 0 (decision P1); `tests/integration/app.test.ts` does the same.
 - **Water is painted under the banks** (so it shows only where there is no bank, whatever the bank outline). `getDrawOrder()` still lists `water` after `terrain`.
 - **Props:** placed on the flat tops of the banks, clear of the build area (1.05 m if a colour is within ΔE 15 of a reserved colour, else 0.1 m; narrower copies at 65% size when a bank has little room beside the build area). Boulders are pale stone (`#d8cbb8`, `#e8e2d8`, 15.6 and 17.2 from the nearest reserved colour): the brief's grey boulders sit near slack grey, and on Cable stays there is no room for a prop 1 m clear. Reeds stand on the floor beside each bank's foot.
 - **A level with no banks** gets `lowered: false` from `floorOf` (its `y` is still B - 0.25 - depth), so the validator never prints a warning with no banks' bottom to quote.

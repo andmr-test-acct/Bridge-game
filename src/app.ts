@@ -281,8 +281,12 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   });
 
   const render = () => {
-    const dpr = window.devicePixelRatio || 1;
     refresh();
+    draw();
+  };
+  /** Draws the frame without touching the panels or the framing: all that moving clouds and water need. */
+  const draw = () => {
+    const dpr = window.devicePixelRatio || 1;
     const env = sceneryEnv();
     const look: SceneryLook = game.replay ? 'replay' : game.test ? 'test' : game.analysis.open ? 'fa' : 'build';
     const scenery = sceneryOf(game.level, camera, { look, clock: env.clock, reducedMotion: env.reducedMotion, gridSize: game.builder.gridSize, coarsePointer: env.coarsePointer });
@@ -315,10 +319,11 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     }
     if (syncSize()) dirty = true;
     if (game.compareOpen) dirty = true; // the split screen's panes follow the sliders and the layout every frame
-    if (!sceneryClockIsFixed() && !sceneryEnv().reducedMotion) dirty = true; // clouds and water move on the wall clock (AC-M14-21)
     if (dirty) {
       render();
       dirty = false;
+    } else if (!sceneryClockIsFixed() && !sceneryEnv().reducedMotion) {
+      draw(); // clouds and water move on the wall clock (AC-M14-21)
     }
     frame = requestAnimationFrame(loop);
   };
