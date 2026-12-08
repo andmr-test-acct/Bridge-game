@@ -394,13 +394,14 @@ export class Editor {
   }
 
   /** Nearest member within `radius` of its centre line (world units). */
-  memberNear(p: Vec2, radius: number): string | null {
+  memberNear(p: Vec2, radius: number | ((material: MaterialId) => number)): string | null {
     const pos = this.positions();
     let best: string | null = null;
-    let bestDist = radius;
+    let bestDist = Infinity;
     for (const m of this.current.members) {
       const d = distanceToSegment(p, pos.get(m.a)!, pos.get(m.b)!);
-      if (d <= bestDist) {
+      const reach = typeof radius === 'number' ? radius : radius(m.material);
+      if (d <= reach && d <= bestDist) {
         best = m.id;
         bestDist = d;
       }

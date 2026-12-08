@@ -34,6 +34,19 @@ The project runs in two kinds of Claude Code session.
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
+## Current build: M14a, the bridge's look (branch `claude/bridge-m14a-build`, from `main` 2eccf52, started 2026-12-08)
+**Order:** M14a, then M14c, M14b, M14e (e1, e2; its tests aren't written yet, don't start) and M14d. M14 changes how things look, never where things sit or what the physics does.
+- **Built (commit 5b5a5f8), local and passing:** AC-M14-01 to 08 (all in `built`; `"M14": "in-progress"` in `tests/milestones.json`). Unit and integration 601/601, lint, typecheck, slice IDs (50 logic, 5 browser).
+- **New code:** `src/render/looks.ts` (palette, widths, sizes, `contrastRatio`, `deltaE2000`, `guideColour`), `structure.ts` (`drawnStructure`, DOM-free), `structure-draw.ts` (outlined members with patterns, joints, anchors on footings, piers, chequered flag), `src/ui/snap-radii.ts` (split from the builder to avoid a cycle), `Editor.memberNear` takes a per-material radius, `getDrawnStructure()` in the hook, the compare pane uses the same drawing, material colours in `materials.ts` follow the new fills, swatch border in `styles.css`.
+- **Tooling change (needs the user's eye):** `tools/run-acceptance.ts` now lists and runs only the files that hold the chosen or built criteria's tests (`mentionsCriteria` in `tools/lib/gate.ts`, unit-tested). Without it, M14b/c's planned files (which import modules not built yet) made the listing fail. CI's acceptance job now runs `--only M10,...,M14`.
+- **Build-owned tests updated:** `tests/integration/design-renderer.test.ts`, `hints-guide.test.ts` (member found by its fill stroke; road guide colour).
+- **Expected, not a bug:** `npm run trace` lists AC-M14-29 to 40 (M14d/e) as having no tests yet.
+- **Resolved:** the unstable ring stays `#d32f2f` (user and planning agreed).
+- **Swapped in (planning, 2026-12-08):** `tests/acceptance/m08/guide.spec.ts` (from the planning branch's `tests/m14-updates`; M8 passes 67/67). Planning's PR #25 should merge first; free-joint ring stays `#d32f2f` (criterion text changes, not the test). Regression `--only M3..M13` otherwise passed.
+- **Signed off (user, 2026-12-08):** laptop play-test passed. **Manual checks still owed:** Last crossing (level 10) and some iPad checks (joints not crowding on the iPad, touch selection). Not a blocker. M14 as a whole stays in-progress; M14a is complete.
+- **Trace gate (planning, 2026-12-08):** `tools/trace.ts` fails an in-progress milestone with a `built` list only for built criteria without a test; the rest are printed as UNBUILT warnings (TESTING.md §4). PR #26 is up for merge.
+- **Next (old):** draft PR, check `behind_by` 0, mark ready once; then M14c.
+
 ## Current build: M13 Usability fixes, in slices (updated 2026-12-08; M13 done, iPad checks owed)
 **Where it stands:** M11 is merged (PR #11). M13's criteria (`docs/acceptance/M13-usability.md`, 24 criteria) and failing tests (`tests/acceptance/m13/`, `tests/support/hook-m13.ts`, `m13-browser.ts`, `cards-m13.ts`, `tests/fixtures/m13/`, replacement copies of 19 earlier tests in `tests/m13-updates/`) are on the planning branch `claude/gallant-goldberg-0pilmn`. **Don't start building until** (1) the planning branch has reached `main` (draft PR #12, held until the user says so), and (2) the user says to start M13a. If either isn't true, stop and say so.
 

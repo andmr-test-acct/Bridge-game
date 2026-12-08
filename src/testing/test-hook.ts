@@ -3,7 +3,8 @@
 // production builds drop this module entirely (AC-M2-14).
 // The shape must satisfy tests/support/hook.ts (checked at compile time by
 // tests/unit/testing/test-hook.test.ts).
-import { getDrawOrder } from '../render/design-renderer';
+import { getDrawOrder, getDrawnStructure } from '../render/design-renderer';
+import type { DrawnStructure } from '../render/structure';
 import type { ResultSceneInfo } from '../ui/result-scene';
 import type { ReplayInfo } from '../ui/replay-view';
 import type { Bounds, Vec2 } from '../core/geometry';
@@ -32,6 +33,8 @@ export interface TestHook {
   /** M13: where every panel is, the free scene rectangle, the scene of interest on screen, and whether the camera re-frames. */
   getLayout(): LayoutInfo;
   getDrawOrder(): string[];
+  /** What the last frame drew on the main canvas: members, joints, anchors, piers, flag, build area (AC-M14-02 to 07). */
+  getDrawnStructure(): DrawnStructure;
   getResultScene(): ResultSceneInfo | null;
   worldToScreen(p: Vec2): Vec2;
   screenToWorld(p: Vec2): Vec2;
@@ -146,6 +149,7 @@ export function createTestHook(app: HookTarget): TestHook {
     getCamera: () => app.camera.snapshot(),
     getLayout: () => app.layoutInfo?.() ?? { viewport: app.camera.viewport, freeRect: { x: 0, y: 0, ...app.camera.viewport }, regions: [], sceneBox: { x: 0, y: 0, width: 0, height: 0 }, autoFrame: true },
     getDrawOrder: () => getDrawOrder(),
+    getDrawnStructure: () => getDrawnStructure(),
     getResultScene: () => (app.game.result ? (app.game.resultScene?.info() ?? null) : null),
     worldToScreen: (p) => app.camera.worldToScreen(p),
     screenToWorld: (p) => app.camera.screenToWorld(p),

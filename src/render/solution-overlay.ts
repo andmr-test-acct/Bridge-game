@@ -7,6 +7,7 @@ import { MATERIALS } from '../core/materials';
 import type { Game } from '../game';
 import { guideParts, referencePositions, referenceOf } from '../learning/solution';
 import type { Camera } from './camera';
+import { guideColour } from './looks';
 
 /** The dark outline under each dash, and the colour of the joint rings. */
 export const GUIDE_OUTLINE = '#111827';
@@ -100,7 +101,7 @@ export function overlayShapes(game: Game, camera: Camera): DrawnOverlay | null {
         material: m.material,
         from: s(m.a),
         to: s(m.b),
-        colour: MATERIALS[m.material].colour,
+        colour: guideColour(m.material),
         outline: { colour: GUIDE_OUTLINE, width: width + GUIDE_OUTLINE_EXTRA },
         // A highlighted member is always clearly visible, even one you've already built (it stays `matched`).
         alpha: matched && !highlighted ? GUIDE_MATCHED_ALPHA : GUIDE_ALPHA,

@@ -7,6 +7,7 @@ import { MATERIALS } from '../../src/core/materials';
 import { Game } from '../../src/game';
 import { Camera } from '../../src/render/camera';
 import { DESIGN_COLOURS, drawDesign } from '../../src/render/design-renderer';
+import { INK } from '../../src/render/looks';
 import { recordingContext } from '../support/fake-canvas';
 import { REPO_ROOT } from '../support/repo';
 
@@ -29,15 +30,15 @@ describe('drawDesign', () => {
     const { strokes } = draw(game);
     expect(strokes).toContain(MATERIALS.road.colour);
     expect(strokes).toContain(MATERIALS.wood.colour);
-    expect(strokes).toContain(DESIGN_COLOURS.buildArea);
+    expect(strokes, 'the build area is a thin ink line (AC-M14-06)').toContain(INK);
   });
 
   it('draws anchors and joints', () => {
     const game = new Game(LEVEL);
     game.editor.addMember({ x: 0, y: 0 }, { x: 2, y: 0 }, 'wood');
     const { fills } = draw(game);
-    expect(fills.filter((f) => f === DESIGN_COLOURS.anchor)).toHaveLength(2);
-    expect(fills.filter((f) => f === DESIGN_COLOURS.joint)).toHaveLength(2);
+    expect(fills.filter((f) => f === INK), 'an ink triangle for each anchor').toHaveLength(2);
+    expect(fills.filter((f) => f === DESIGN_COLOURS.joint), 'a white disc for each joint').toHaveLength(2);
   });
 
   it('draws an invalid preview in the invalid colour, a valid one in the material colour', () => {
