@@ -1,6 +1,6 @@
 # M14: Visual Polish, Acceptance Criteria
 
-**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: Approved 2026-12-07 (decisions B1 to B9 and Q1 to Q4 recorded; layout-dependent numbers provisional until M13b is merged)**; other slices pass 1. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
+**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: Approved 2026-12-07 (decisions B1 to B9 and Q1 to Q4 recorded; layout-dependent numbers provisional until M13b is merged)**; **M14e: pass 1 decisions approved 2026-12-08 (E1 to E13 as recommended, with the design check's guards; pass 2 waits for M13e)**; M14d pass 1. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
 
 **M14a decisions (approved 2026-12-01, all as recommended):** (A1) members' touch pick radius stays AC-M12-03's 20 px (no member is drawn wider than 14.5 px from its centre line), replacing the design check's "about 22 px"; (A2) joints capped at 8–12 px radius, anchors at 9–24 px; (A3) the 8 px joint minimum stays, checked on Last crossing on the iPad in play-test; (A4) a broken member is two short outlined, splintered stubs (22% each), not halves; (A5) tested mostly as [Logic] through a DOM-free `drawnStructure(game, camera)`, with three browser tests; (A6) the toolbar's material swatches get a 1 px ink border in M14a.
 
@@ -928,6 +928,172 @@ Numbered so you can answer in one message. (play) marks a choice you'll see.
 
 ---
 
+## M14e: panels, buttons, icons, stars, sun (pass 1 outline; decisions approved 2026-12-08)
+
+**Decisions approved 2026-12-08** (the user agreed E1 to E13 as recommended, with the guards from the design check `docs/design/m14e-pass1-check.md`; mock-up `docs/design/m14e-mock.jpg`). Pass 2 (the full criteria) and the tests wait until M13e is built and the items marked "Re-probe once M13e is built" are re-probed.
+- **E1:** two slices: M14e1 (AC-M14-29 to 35) first, then M14e2 (36 to 40).
+- **E2:** corners: panels 14 px, buttons 10 px, compact buttons 6 px. *Guard:* the 6 px goes with the compact button size (the laptop toolbar's 23.6 px buttons), not with "laptop"; touch buttons keep 10 px.
+- **E3:** a 3 px ink lip at 18% under panels and buttons; while held, the lip shrinks to 1 px and the button moves down 2 px (no movement with reduced motion). *Guard:* the lip is a box-shadow and the move a transform, so neither takes layout space; the bars mustn't clip the lip.
+- **E4:** a toggle that's on: tint `#f1e9f8`, grape border, a 2 px grape ring inside it (an inset shadow), grape text at weight 600. *Guard:* the bold width is reserved, so turning a toggle on never moves a neighbour (AC-M13-03).
+- **E5:** the game's own line icons on a 24-unit grid, 2 px stroke, round ends, `currentColor`; 14 px in the laptop toolbar, 16 px elsewhere. *Guard:* the laptop's first toolbar row has 35.4 px spare, so icon widths are measured before building; touch buttons set height and `min-width` so nothing shrinks them below 44 px.
+- **E6:** every glyph in a control becomes an icon (the list in E6 below); the text stars in "★★ at $X or less" and Slow-mo's "¼×" stay as text.
+- **E7:** SVG stars with a 1.5 px ink outline, 20 px on the result panel and 16 px on tiles; two test files change (table below). Check the half-filled star at 16 px in play-test.
+- **E8:** *the alternative, as the design check advised:* each earned star starts at 30% size and fades in, growing to 1.15 then 1 over 120 ms, each 120 ms after the one before; empty outlines are there at once; no pop with reduced motion. A star is never invisible, so tests don't wait on it.
+- **E9:** the sun at 12% / 88% of the free rectangle's width; 30% down (morning, sunset, dusk), 20% (afternoon), 12% (midday); moved straight up until 8 px clear of the framed build area; placed when the camera frames, fixed on screen otherwise. Play-test the 30% sun on the iPad.
+- **E10:** an M14e criterion (AC-M14-38) with a dated note on AC-M13-02: the camera frames the scene plus 30 px clear right of the pole.
+- **E11:** "Show hints"; the hint button's minimum width is set by "No more hints", so no label change moves Speed and Test (closes AC-M13-03's gap). Check that it fits the iPad's toolbar row.
+- **E12:** the result title is in ink.
+- **E13:** the 35% ink dim covers the whole screen for the two modal dialogs only; the menu and level select keep their pale wash; the result panel has none.
+- **Blocker found in pass 1:** the iPad touch toolbar bug (Risks below) goes to the M13e build chat under AC-M13-24 (raised 2026-12-08); AC-M14-34 is re-probed once it's fixed.
+Built fourth, after M14a, M14c and M14b (and after all of M13). **IDs start at AC-M14-29**, so M14d's unapproved outline keeps AC-M14-25 to 28. Decisions for this slice are numbered E1 to E13 (below). Probes ran against `main` at `853f8ec` (M13a to d built; M13e not merged; M14a to c not built yet, so the sun is placed as AC-M14-22 specifies, not as drawn).
+
+**Scope.** Exactly the "Deferred to M14e" table: the panels' and buttons' look (brief §1.5, §3.10); inline SVG icons in place of glyphs and emoji; the stars' look and pop-in (brief §4); the sun's place in the free scene rectangle and rule C5; the contrast checks "as framed" and the 44 × 44 px re-check of the restyled chrome; framing at least 30 px clear to the right of the flag pole; and a way back to hidden hints.
+
+**Out of M14e:** anything on the canvas apart from the sun's position (M14a to c); where panels sit and how big the rails and bands are (AC-M13-01); effects (M14b); speed and size (M14d). Nothing new is saved, so saved data from older versions loads as before (AC-M13-23 holds).
+
+**Proposed slices (decision E1):** two slices, each play-tested on its own.
+- **M14e1: panels, buttons, icons and hints** (AC-M14-29 to 35), built first: DOM and CSS only, no canvas, and it closes the hints gap the user found in M13c's play-test.
+- **M14e2: stars, sun, framing and contrast as framed** (AC-M14-36 to 40), built second: it changes M14c's sun and AC-M13-02's framing.
+
+### Planned criteria: M14e1 (panels, buttons, icons and hints)
+- **AC-M14-29** `[Logic]` (§11; brief §1.5, §3.10). The chrome's colours are data (`CHROME`: ink, muted, panel, grape, tint, dim, star), and computed checks hold: text at least 4.5:1 on its own fill; borders, icons and the stars' outline at least 3:1 against their fill and what's behind; a toggle that's on can be told from one that's off (E4).
+- **AC-M14-30** `[Browser]` (brief §3.10). Panels are opaque white, with a 2 px ink border, 14 px corners and the 3 px ink "lip" at 18% (E2, E3): top bar, analysis bar, level note, hint panel, explanation, result panel, replay bar, sim bar, free body diagram, compare view, dialogs and the menu and level-select cards. Full-width bars get a bottom border only, with square corners.
+- **AC-M14-31** `[Browser]` (brief §1.5, §3.10, audit issue 10). Buttons are white, with a 2 px ink border, the corners of E2 and the lip, which shrinks while pressed (E3). The main actions are grape with white text: Test, Next level, the main Back to build, See it and Play. Toggles that are on (`aria-pressed="true"`) take the on look (E4). Disabled controls are at 40%. The chrome uses no physics colours outside the legends, the failure banner, AC-M13-25's warning and the cards' figures, so Explain is an ordinary button (E12).
+- **AC-M14-32** `[Browser]` (brief §1.5, audit 36). The hint confirmation and Clear's dialog dim the whole screen, top bar included, with ink at 35%. The result panel still has no backdrop (AC-M13-01). The menu and level select keep their pale wash (E13).
+- **AC-M14-33** `[Logic]` + `[Browser]` (brief §3.10). Every control's glyph or emoji becomes an inline SVG icon from one `ICONS` set (E5, E6), marked `aria-hidden`. Each control's accessible name is its words (for example "Test", "Replay"), and its title tooltip is unchanged. A DOM scan in every screen and state finds no symbol or emoji character in any control's text.
+- **AC-M14-34** `[Browser]` (M12; AC-M13-01, 03, 24). **Nothing moves, and touch still works:**
+  - after the restyle, AC-M13-03 holds and the top bar stays within 96 px (laptop) and 104 px (iPad landscape);
+  - the hint button's box is the same for every label (E11), and the replay bar and result panel stay inside the bottom band's 200 px (laptop) and 180 px (iPad);
+  - on the iPad (touch, DPR 2), every visible control is at least 44 × 44 px, lies inside the viewport, and is the element found at its own centre, so nothing covers it.
+  - **Re-probe once M13e is built** (see Risks: today the iPad's toolbar wraps to three rows under touch).
+- **AC-M14-35** `[Browser]` (§8; revises AC-M8-01's wording). **A way back to hidden hints:**
+  - once all four hints are revealed, while you've hidden them (`hint-toggle`) or collapsed the left rail, `hint-button` reads "Show hints" (E11) and is enabled;
+  - pressing it opens the rail, expands the panel and scrolls the last hint fully into view;
+  - while the hints are showing it reads "No more hints" and is disabled, as today;
+  - in Test mode, on the result panel and in the replay it's disabled, with the label it had in Build;
+  - the label never moves the toolbar.
+
+### Planned criteria: M14e2 (stars, sun, framing, contrast as framed)
+- **AC-M14-36** `[Browser]` (brief §1.5; revises AC-M8-08's star text, AC-M13-15's key line). Stars are SVG (E7):
+  - solid is `#f5a623` with an ink outline;
+  - semi-solid has its left half filled and stays inside its own box (AC-M13-15);
+  - empty is an outline only.
+  - This applies on the tiles, the result panel and the key line. A locked tile shows a lock icon. `data-state` and the accessible names are unchanged.
+- **AC-M14-37** `[Browser]` (brief §4, "cheerful win"; decision C11). When the result panel appears after a pass, the earned stars pop in one after another (E8). Their state and names are set at once; only the drawing animates. With reduced motion they appear at once, and the compact form doesn't play the pop again.
+- **AC-M14-38** `[Logic]` + `[Browser]` (M14b Q3; revises AC-M13-02's centring, dated note). Framing keeps at least 30 px clear to the right of the goal flag's pole whenever the camera frames: opening a level, Fit view, and an automatic re-frame. Which rule wins where they meet is decision E10.
+- **AC-M14-39** `[Logic]` + `[Browser]` (brief §1.6 rule C5, §2 notes; revises AC-M14-22's sun bullet, dated note). The sun is placed as fractions of the free scene rectangle by time of day, then moved straight up if its disc would come within 8 px of the framed build area (E9). It's placed whenever the camera frames, and stays fixed on the screen otherwise. Marsh has no sun.
+- **AC-M14-40** `[Logic]` (brief §0, §1.6). **Contrast "as framed":** on all ten levels, at both sizes, with the rail open and closed, worked out DOM-free with `layoutRects`, `frameScene` and the sun's placement:
+  - the sun's disc is at least 8 px outside the framed build area;
+  - the flag pole has at least 30 px to its right;
+  - the sky gradient behind the framed build area, sampled every 4 px, meets rule C1 (at least 3.0:1 against ink) and rule C3 (ΔE2000 at least 15 from every stress colour).
+
+### Interactions (which wins), draft
+- **AC-M13-03 and 01 win** over every look choice: a radius, border, icon or label that would move a toolbar control between states, add a toolbar row or push the top bar past its height is changed, not the layout.
+- **Rule C5 wins over the sun's fraction.** The sun is a backdrop drawn first, so where you pan after framing, members simply draw over it.
+- **The 30 px flag rule** wins over AC-M13-02's "centred within 1 px", and the camera's zoom limits (M2) win over the 30 px. It doesn't apply after you've panned or zoomed (`autoFrame` false), as AC-M13-02's re-framing doesn't.
+- **Physics colours** stay in the stress and Force Analysis legends, the failure banner, AC-M13-25's unstable warning (pink box, dark red text) and the cards' figures.
+- **Reduced motion** (C11) stops the stars' pop and the press movement (E3). The look is otherwise the same.
+- **Unchanged:** an unstable design and a slack cable only touch the canvas, so M14e changes nothing for them. Nothing in the physics, `SimResult`, the hook's reports or saved progress changes.
+
+### Earlier criteria this revises, and tests likely to need updating
+| Change | Old criteria | Tests likely to need updating |
+|---|---|---|
+| "Show hints" (AC-M14-35) | AC-M8-01 (dated note) | `hintButtonLabel(n)` is called with one argument in `tests/unit/learning/hints.test.ts:24` and `tests/acceptance/m08/hints-schema.test.ts:224`; a new optional argument keeps them passing. Read from the code, `m08/hints.spec.ts`, `m08/around-test.spec.ts`, `m08/clear.spec.ts` and its `tests/m13-updates/` copy never assert the "all revealed and hidden" state, so none is expected to change (to confirm in pass 2) |
+| SVG stars (AC-M14-36) | AC-M8-08 ("the text of each star is ★ or ☆") | `tests/acceptance/m08/assisted.spec.ts:50, 73` and `tests/m13-updates/acceptance/m08/assisted.spec.ts:50, 73` (`toHaveText('★' / '☆')`) |
+| Icons in place of ▾ and ◐ (AC-M14-33, 36) | AC-M13-05 ("More below ▾"), AC-M13-15 (the key line's "◐") | `tests/acceptance/m13/layout.spec.ts:385`, `tests/acceptance/m13/results.spec.ts:141` |
+| The flag's 30 px (AC-M14-38) | AC-M13-02 (dated note) | none: `expectFramed` runs only on First crossing, which has 67.6 px (laptop) and 52.7 px (iPad) |
+| The sun's place (AC-M14-39) | AC-M14-22 (dated note) | `tests/acceptance/m14/scenery-sky-grid.test.ts:78–94` (12% / 88% of the width, 22% of the height) |
+| Grape in place of green and blue (AC-M14-31) | none (AC-M6-13 and AC-M13-14 test the `primary` class, not its colour) | none found by searching for the old colours |
+
+### Re-probe once M13e is built
+- **AC-M13-16's** two colour-mode toggles (`aria-pressed`) take the on look (AC-M14-31) and the touch re-check (AC-M14-34).
+- **AC-M13-25's** unstable warning keeps its pink box and dark red text (an exception like the failure banner), and must still fit within the bar's 72 px with 2 px borders.
+- **AC-M13-24's** touch sizes are the baseline for AC-M14-34, including the iPad's toolbar rows (Risks).
+- **AC-M13-17 and 18:** the compare view's "✕ Close" and See it's message get the new look and icons.
+- **AC-M13-23:** M14e saves nothing new.
+
+### Risks and dependencies
+- **The iPad's toolbar overflows today (an M13 matter, found by this probe).** With touch emulated at 1024 × 768, the 44 px minimum wraps the toolbar to three rows (144 px) inside the 104 px top bar. Force Analysis, Hint, Speed and **Test** sit at y = 102–146 px, under the scene canvas and the rail's tab, so they can't be tapped (`elementFromPoint` at (150, 130) finds the canvas).
+  - M13's layout tests run the iPad size without touch, and AC-M13-24's test checks only listed controls, so neither catches it.
+  - Suggested: raise it with the M13e build chat as part of AC-M13-24, before M14e. AC-M14-34 can't pass until it's fixed.
+- **M14c must be built** before M14e2: AC-M14-39 moves `Scenery.sun`. `sceneryOf`'s `opts` gains the placed sun (pass 2 contract).
+- **The 30 px rule** changes AC-M14-15's (M14b) confetti start slightly: the pole's top stays inside the frame (probed below).
+
+*CI time budget (estimate):* M14e1 about 2.5–3 minutes (about eight browser tests at 15–25 s, logic under 5 s); M14e2 about 1.5–2 minutes (about five browser tests; the DOM-free framing sweep, 40 framings, under 5 s). Neither pushes an acceptance job past 20 minutes on its own; to be checked against the job's length when the tests are written.
+
+### Decisions for you (E1 to E13): as asked (answered 2026-12-08, above)
+Numbered so you can answer in one message. (play) marks a choice you'll see; each is checked in play-test.
+- **E1. Slices.** **Recommended: two slices, M14e1 (29 to 35) first, then M14e2 (36 to 40).** Alternative: one slice of 12.
+- **E2. Corners (play).** **Recommended: panels 14 px and buttons 10 px, as the brief says, but 6 px on the laptop's compact toolbar buttons**, which are 23.6 px tall, so 10 px would make them almost pills. Alternative: 10 px everywhere.
+- **E3. The lip and the press (play).** **Recommended: the 3 px ink lip at 18% under panels and buttons. While a button is held, its lip shrinks to 1 px and the button moves down 2 px (no movement with reduced motion).** Alternative: only the lip shrinks.
+- **E4. A toggle that's on (play).** The brief's tint `#f1e9f8` is only 1.18:1 against white, and a grape border is 1.7:1 against an ink one, so on and off would be hard to tell apart. Today's "on" is solid blue. **Recommended: the tint, a grape border, grape text at weight 600, and a 2 px grape ring inside the border (so the edge reads as 4 px of grape).** Alternatives: the brief's tint and border only; or solid grape with white text (it then looks like a main action).
+- **E5. The icon set (play).** **Recommended: the game's own line icons, on a 24-unit grid, drawn 14 px in the laptop toolbar and 16 px elsewhere, with a 2 px stroke, round ends and `currentColor`.** Alternatives: filled icons; or replace only the emoji (🔒, ⏪, ⏮, ⏭) and keep the other glyphs.
+- **E6. Which glyphs become icons.** **Recommended: every glyph in a control:**
+  - ☰ Levels and Menu, ✕ Cancel, Close and Result, ▶ Test, Play and Step, ❚❚ Pause, ■ Reset, ◀ Step, ⏮ and ⏭ Mark, ⚠ Failure, ⏪ Replay;
+  - → Next level, ← Menu;
+  - ▾ More below, ▸ and ▾ The physics, ‹ and › on the rail's tab;
+  - the 🔒 on tiles and the ◐ in the key line.
+  - Keep the text stars in "★★ at $X or less" and the "¼×" in Slow-mo, since they're words, not controls.
+  - Alternative: leave the small arrows (▾, ▸, ‹, ›, →, ←) as text.
+- **E7. Stars (play).** **Recommended: SVG stars with a 1.5 px ink outline, 20 px on the result panel and 16 px on tiles. They have no text, so two test files change (table above).** Alternative: keep ★ and ☆ as text, styled with an outline in CSS (no test changes, but the shape depends on the system font).
+- **E8. Stars popping in (play).** **Recommended: the brief's 0 → 1.15 → 1 over 120 ms per star, each starting 120 ms after the one before, from the moment the panel appears. Only earned stars pop; empty outlines are there at once. With reduced motion there's no pop.** Note: Playwright treats a star at scale 0 as not visible for up to about 360 ms; tests that wait retry. Alternative: start at 30% size with a fade, so a star is never invisible.
+- **E9. Where the sun sits (play).** **Recommended:**
+  - x at 12% (left) or 88% (right) of the free rectangle's width, keeping M14c's sides;
+  - y at 30% of its height for morning, sunset and dusk ("low"), 20% for afternoon, and 12% for midday ("high");
+  - if the disc would come within 8 px of the framed build area, it moves straight up until it's 8 px clear;
+  - it's placed whenever the camera frames, and stays fixed on the screen otherwise: when the rail hides in Test mode, and when you pan or zoom.
+  - Probed: the move was needed on 11 of 36 framings, and the sun always fits (below).
+  - Alternatives: re-place it every frame (it follows your pans); or hide it when it would be inside the build area.
+- **E10. The flag's 30 px against AC-M13-02.** **Recommended: an M14e criterion with a dated note on AC-M13-02.** The camera frames the scene of interest plus 30 px to the right of the pole, and "centred" and "largest zoom" apply to that box. It costs at most 1.6% of zoom, and no M13 test changes. Alternative: draw the cloth to the left of the pole when it would be cut (no framing change; the flag then points the other way on two levels).
+- **E11. The "Show hints" label (play).** **Recommended: "Show hints", and the hint button's minimum width set by its longest label, "No more hints".** Today that label already widens the button from 82 to 96.5 px and moves Speed and Test 14.6 px to the right, a case AC-M13-03's list of states misses. Alternative: "Show hints (4)", matching the panel's own row (86.5 px of text).
+- **E12. The result title's colour (play).** Today "Passed!" is green and "Not passed" is red, which are physics colours in the chrome. **Recommended: the title in ink.** The stars and the failure banner carry pass and fail. Alternative: keep green and red there, as one more exception.
+- **E13. The backdrop dim (play).** **Recommended: ink at 35% over the whole screen for the two modal dialogs only. The menu and level select keep their pale wash, and the result panel keeps none.** Alternative: the 35% ink dim on the menu and level select too.
+
+### Probe results (M14e, pass 1, 2026-12-08)
+Scratch specs in `/tmp/claude-0/s/084240735335/scratchpad/m14eprobe/` (not in the repo). They read `getCamera()`, `getLayout()` and `worldToScreen()` in the test build (`npm run build:test` on `main` at `853f8ec`), at the pinned font (DejaVu Sans). The laptop is 1280 × 800 with a mouse; the iPad is 1024 × 768 with touch at DPR 2.
+- *Probed 2026-12-08:* scratch `framing.spec.ts`. **The flag pole's clearance** (from the pole to the free rectangle's right edge) equals the zoom × 1 m on eight levels, since the goal is 1 m inside the scene of interest's right edge. Cable stays and Marsh have 175 / 136 px.
+  - The camera no longer re-frames for a run (AC-M13-02's revision from M13d), so Test mode and the result keep Build's framing. M14b's re-probe (23.8 / 29.8 px) is superseded.
+  - Under 30 px:
+
+    | Level | Laptop, rail open | Laptop, rail closed | iPad, rail open | iPad, rail closed |
+    |---|---|---|---|---|
+    | Last crossing | 22.8 (cloth cut by 1.2) | 28.7 | **17.8 (cut by 6.2)** | 22.8 (cut by 1.2) |
+    | The canyon | 29.3 | 36.9 | 22.8 (cut by 1.2) | 29.3 |
+    | Heavy river | 33.2 | 41.9 | 25.9 | 33.2 |
+
+  - All the others are 31.8 px or more. The pole's top is 243–356 px below the free rectangle's top everywhere.
+  - Framing with the 30 px rule changes the zoom by at most 1.6% (Last crossing, iPad: 17.77 → 17.48 px/m).
+- *Probed 2026-12-08:* same. **The sun as AC-M14-22 places it** (12% / 88% of the canvas, 22% down, radius 26 px):
+  - with the left rail open, the left-hand sun (First crossing, River crossing, Last crossing) is under the rail, outside the free rectangle, at both sizes;
+  - its disc overlaps the framed build area on Soft ground (laptop, by 5.1 px; rail closed at both sizes) and with the rail closed on Wider gap and The canyon (laptop).
+- *Probed 2026-12-08:* scratch Python over the same framings. **E9's placement:**
+  - the sun moved up on 11 of 36 framings: Soft ground at all four, Heavy river at three, Wider gap and The canyon with the rail closed;
+  - it's always inside the free rectangle, with at least 11.6 px above the disc (Soft ground, laptop, rail closed) and at least 8.0 px clear of the build area;
+  - the free space above the framed build area is at least 66.4 px (First crossing, iPad, rail closed), enough for the 52 px disc.
+- *Probed 2026-12-08:* scratch `palette.py` (WCAG and CIEDE2000):
+  - **the sky gradient** sampled every 1% between its stops is never worse than at the stops: lowest ink contrast 3.09:1 (`canyon-sunset`), lowest ΔE2000 19.8 (`canyon-sunset`, against danger). So AC-M14-40's sky check holds for the ten moods.
+  - **Suns:** `river-dusk` and `canyon-sunset` are ΔE2000 13.6 from warn (M14c's P4), so keeping them out of the framed build area (C5) matters.
+  - **Chrome:** ink on white 16.78:1; muted `#5b5870` on white 6.83:1; white on grape 9.85:1; ink on the tint 14.18:1; muted on the tint 5.77:1; grape border against white 9.85:1 and against the tint 8.32:1.
+  - **Weak pairs:** the tint against white is 1.18:1 and ink against grape 1.7:1 (E4); the star `#f5a623` against white is 2.03:1, so its ink outline (8.28:1) carries it; a 35% ink dim over white is 2.17:1 against a white dialog.
+- *Probed 2026-12-08:* scratch `chrome.spec.ts`. **Today's chrome:**
+  - **Borders:** buttons have a 1 px `#c7cfdb` border (1.57:1 against white) and 7 px corners.
+  - **Panels:** 94–97% white; the result panel and screen cards are opaque, with 12 px and 14 px corners.
+  - **Colours:** the main action is green `#2e7d32` (white text 5.13:1); "on" is solid blue `#1f6feb` (4.63:1); disabled is 40%.
+  - **Stars:** ★ and ☆ in `#f59e0b` (2.15:1 against white), 18 px on the result panel and 14 px on tiles.
+  - **Backdrops:** the modal backdrop is `rgba(20, 30, 45, 0.35)` over the full screen; menus have a pale wash at 82%.
+- *Probed 2026-12-08:* same. **The toolbar's room:**
+  - **Laptop:** two rows in an 84 px top bar; the first row has 35.4 px spare (10 controls) and the second 166.8 px. Toolbar buttons are 23.6 px tall (12 px text, 5 px padding).
+  - **iPad (touch):** three rows (6, 54 and 102 px) in a 104 px top bar (Risks).
+  - **Glyph widths:** "▶ " is 13.4 px, "☰ " 14.6 px and "❚❚ " 27.9 px; a 14 px icon plus the 4 px gap is 18 px, so Test grows about 4.6 px and Levels stays inside its 70 px minimum.
+  - **Replay bar:** 100 px tall on the laptop (controls to x = 1171 of 1268) and 164 px on the iPad (two rows of controls), under the band's 200 / 180 px. The result panel is 160 px after a pass.
+- *Probed 2026-12-08:* scratch `hints.spec.ts` and `measure.spec.ts`. **The hint button:**
+  - it's 82 px wide with "Hint (4 left)" (68.7 px of text) and **96.5 px with "No more hints" (84.5 px)**, which moves the vehicle picker, Speed and Test 14.6 px to the right at both sizes;
+  - "Show hints" is 65.7 px and fits in 82 px;
+  - when the hints are hidden or the rail is collapsed, the button still reads "No more hints" and is disabled.
+- *Probed 2026-12-08:* `npm run probe -- first-crossing` → $1,821 of $2,750, a win at 4.17 s with no failure: the ★★★ fixture for the stars (★★★ at $1,910 or less).
+
+---
+
 ## Later slices (pass 1 outline, not approved)
 
 **M14b: vehicles and effects.** *Superseded 2026-12-07 by the "M14b: vehicles and effects" section above (pass 1, then pass 2); the old outline is kept for the record.*
@@ -940,7 +1106,7 @@ Numbered so you can answer in one message. (play) marks a choice you'll see.
 - AC-M14-15 `[Logic]` + `[Browser]` Effects never touch the physics (identical `SimResult` and replay frames with effects on and off); off in Force Analysis and the compare view; with reduced motion, no confetti, no snap growth and no bounce.
 - AC-M14-16 `[Logic]` Effect colours (confetti, dust) are ≥ ΔE2000 15 from every reserved colour; splinters use the broken colour on purpose.
 
-**M14e (after M13c and M13d):** the deferred list above, about 6 criteria; its pass 1 comes once M13 is built. Built fourth.
+**M14e: panels, buttons, icons, stars, sun.** *Pass 1 outline (2026-12-08) in its own section above, "M14e: panels, buttons, icons, stars, sun", as AC-M14-29 to 40 in two proposed slices (M14e1, M14e2). Built fourth.*
 
 **M14d: speed, size and "nothing else changes".** Built last.
 - AC-M14-25 `[Browser]` Two cached scenery layers (decision 5); they're rebuilt only on the brief's triggers, never during a test, the replay, hints, selection or Force Analysis toggling; a small pan doesn't rebuild, a resize does. New hook `getFrameStats()`.

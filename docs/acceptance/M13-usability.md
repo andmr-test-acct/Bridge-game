@@ -222,13 +222,17 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **In % of capacity**, the darkest shade always means 100%: each member's shade is `analysisColour(state, u, 1)`. The scale label reads "Darkest = 100% of capacity (fixed scale)". So a bridge at 36% looks pale.
   - Overloaded members are drawn as before in both modes.
   - The mode applies to the compare view's panes too. It's kept across levels for the session, but not saved (`getAnalysis().colourMode`).
+  - *Revised 2026-12-08 (M13e build; the user agreed):* the overload note ("N overloaded (drawn thick)") is its own span, `analysis-overloaded`, beside `analysis-scale`, so the scale label reads exactly as above in both modes. "For the session" means until the page reloads: the mode lives in memory only. The third test unlocks Soft ground before it sets the mode, because the unlock helper reloads the page.
 - **AC-M13-17** `[Browser]` (audit #9 and §5; revises AC-M9-14). **See it zooms in, and its labels don't pile up.**
   - **The zoom:** after See it, the camera frames the focus (the member, anchor, joints, gap line or point) together with the free body diagram's joint. They sit inside the free scene rectangle, with their box (at least 4 m wide) filling at most half its width, within the zoom limits. `autoFrame` is then false, so opening panels doesn't undo the zoom.
   - **The labels:** in a free body diagram, no two force labels (the kN values) overlap, and no force label overlaps an ID label (AC-M4-23). That's checked through `getDrawnLabels()`'s boxes, on the starter levels' See it targets. Labels move outwards along their arrows to make room.
+  - *Noted 2026-12-08 (M13e build; the user agreed):* the built zoom box fills about 40% of the free width. `frameRequest` replaces `game.centreCamera`.
   - **The tool:** when See it switches you to the Select tool, the message area says "The Select tool is on: tap a joint to see its forces."
 - **AC-M13-18** `[Browser]` (audit #9 and §11; revises AC-M9-17). **The compare view is readable.**
   - **Framing:** each pane frames its own design's scene of interest, as AC-M13-02 does. The two panes still pan and zoom together after that (M9 decision 11).
+    - *Revised 2026-12-08 (M13e build; the user agreed):* both panes share one camera, framed on the level's scene of interest widened to take in both designs' joints. Since the panes pan and zoom together, this is how "each pane frames its own design" is met.
   - **Rows that name a member** (`compare-row` with `data-member`) highlight it in both panes, with the #ffd54f highlight of AC-M9-17, while the pointer is over the row or after a tap on it.
+    - *Noted 2026-12-08 (M13e build; the user agreed):* in the other pane the highlight goes to the member in the same place (the same two joint positions), not the member with the same ID.
   - **The figures** are never cut off: each pane's figures scroll if they don't fit.
   - **The vehicle slider** is shown only on **Vehicle at position**. On **Worst case** the bar reads "Worst case: each bridge at its own worst position" instead.
   - **The materials line** (`compare-material-diff`) gains a pier clause before the cost sentence, when the two designs differ in piers:
@@ -296,6 +300,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 - **AC-M13-24** `[Browser]` (M12; iPad landscape). **Touch and size.**
   - In iPad landscape, every new or moved control meets the 44 × 44 px rule and isn't cut off: `fit-view`, `left-rail-toggle`, `hint-more`, the two colour-mode toggles, `card-physics-toggle`, the three Clear buttons, and the result panel's buttons in both forms.
   - Chained placement works by touch (tap by tap), and a two-finger gesture during a chain stops it, with nothing placed (AC-M12-12).
+    - *Noted 2026-12-08 (M13e build; the user agreed):* a two-finger gesture also takes back a member the first finger's tap had already placed, so nothing is left behind.
   - On the laptop at 1280 × 800, the same no-overlap and minimum-space rules (AC-M13-01 and 02) hold.
   - iPad portrait isn't a target: it may need panning, but nothing may crash or stop working.
 
