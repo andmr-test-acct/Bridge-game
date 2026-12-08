@@ -40,3 +40,19 @@ Build decision: the note "N overloaded (drawn thick)" is now its own span, `anal
 ## 5. Docs changed (for your sync)
 
 `docs/BUILD-SESSION.md` (M13e entry), `tests/m13-updates/README.md` (M13e swaps, hook.ts note), `tests/milestones.json` (`built`). No criteria file was changed; items 2 and 4 may want dated notes in `docs/acceptance/M13-usability.md`.
+
+## 6. iPad toolbar wrap with touch (planning's bug, 2026-12-08): reproduced and fixed
+
+**Still there on this branch:** yes. With touch on at 1024 × 768 the toolbar wrapped to three rows in the 104 px top bar. The third row (`analysis-toggle`, `hint-button`, `test-speed`, `test-start`) sat at y = 102 to 146, and `elementFromPoint` at each centre returned the canvas.
+
+**Cause:** with 44 px controls the toolbar needs about 1,430 px of row width. It got about 540 px: the HUD was a fixed 340 px, and each button had 7 px padding each side.
+
+**Fix** (`src/ui/styles.css`, last block, `@media (any-pointer: coarse)`; mouse layouts are unchanged):
+- toolbar button padding 4 px 4 px (was 4 px 7 px) and right margin 3 px (was 4 px);
+- the HUD is a 140 px block that wraps, right-aligned (was a 340 px nowrap flex row), so the toolbar gets about 750 px.
+
+**Top bar height with touch:** 104 px, unchanged. The toolbar is now two rows: row 1 at y = 6 to 50, row 2 at y = 54 to 98. Every control is inside the bar and the topmost element at its centre.
+
+**Check added** (`tests/acceptance/m13/touch.spec.ts`, "with touch on, each toolbar control is the topmost element at its centre and inside the top bar", dated 2026-12-08): the bar is at most 104 px, and each visible toolbar button, select and input is the topmost element at its centre and inside the bar. Controls with `visibility: hidden` (Cancel outside a placement, the vehicle picker outside the sandbox) are skipped. I confirmed it fails without the CSS (`analysis-toggle is the topmost element`) and passes with it.
+
+**For planning to look at:** the HUD is now a narrow wrapped block on touch devices. When over budget, "Over budget" wraps onto an extra line; it still fits the 92 px of the two rows.
