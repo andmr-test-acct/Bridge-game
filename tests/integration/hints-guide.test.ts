@@ -10,6 +10,7 @@ import { LEVELS } from '../../src/levels';
 import { starStates } from '../../src/scoring/stars';
 import { Camera } from '../../src/render/camera';
 import { DESIGN_COLOURS, drawDesign } from '../../src/render/design-renderer';
+import { guideColour } from '../../src/render/looks';
 import { GUIDE_DASH, GUIDE_MATCHED_ALPHA, GUIDE_OUTLINE, overlayShapes } from '../../src/render/solution-overlay';
 import { PROGRESS_KEY, Progress } from '../../src/storage/progress';
 import { recordingContext } from '../support/fake-canvas';
@@ -211,7 +212,8 @@ describe('the guide as drawn', () => {
     const first = dashed[0];
     const last = dashed[dashed.length - 1];
     const lastIndexOf = (pred: (c: (typeof calls)[number], i: number) => boolean) => calls.reduce((n, c, i) => (pred(c, i) ? i : n), -1);
-    const member = calls.findIndex((c, i) => c.op === 'set:lineWidth' && c.args[0] === 5 && calls[i - 1]?.args[0] === MATERIALS.wood.colour);
+    // Your wood member's fill is the first stroke in the wood colour (M14a: outline, then fill, then detail).
+    const member = calls.findIndex((c) => c.op === 'set:strokeStyle' && c.args[0] === MATERIALS.wood.colour);
     const joint = lastIndexOf((c) => c.op === 'set:fillStyle' && c.args[0] === DESIGN_COLOURS.joint);
     expect(first, 'after your members').toBeGreaterThan(member);
     expect(first, 'after your joints').toBeGreaterThan(joint);
@@ -231,7 +233,8 @@ describe('the guide as drawn', () => {
     const { ctx, calls } = recordingContext();
     drawDesign(ctx, camera(), game);
     const pier = calls.findIndex((c) => c.op === 'fillRect' && calls[calls.indexOf(c) - 1]?.args[0] === '#9ca3af' && calls[calls.indexOf(c) - 2]?.args[0] === 0.4);
-    const member = calls.findIndex((c, i) => c.op === 'set:lineWidth' && c.args[0] === 5 && calls[i - 1]?.args[0] === MATERIALS.wood.colour);
+    // Your wood member's fill is the first stroke in the wood colour (M14a: outline, then fill, then detail).
+    const member = calls.findIndex((c) => c.op === 'set:strokeStyle' && c.args[0] === MATERIALS.wood.colour);
     expect(pier, 'the see-through pier is drawn').toBeGreaterThan(-1);
     expect(pier).toBeLessThan(member);
   });
@@ -250,7 +253,7 @@ describe('matching the guide to your bridge', () => {
     game.editor.setMemberMaterial('M1', 'road');
     expect(matched()).toEqual(['M1']);
     const m = overlayShapes(game, cam)!.members.find((q) => q.id === 'M1')!;
-    expect([m.alpha, m.dash, m.outline.colour, m.colour]).toEqual([GUIDE_MATCHED_ALPHA, [10, 6], GUIDE_OUTLINE, MATERIALS.road.colour]);
+    expect([m.alpha, m.dash, m.outline.colour, m.colour]).toEqual([GUIDE_MATCHED_ALPHA, [10, 6], GUIDE_OUTLINE, guideColour('road')]);
     game.editor.deleteMember('M1');
     expect(matched()).toEqual([]);
   });

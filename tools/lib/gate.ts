@@ -61,6 +61,15 @@ export function builtPattern(built: string[]): string {
   return String.raw`(?:^|\s)(?:${built.join('|')}):`;
 }
 
+/**
+ * Whether a test file holds a test of one of these criteria: a quoted title that starts with an ID and a colon. With a
+ * `built` list or `--ids`, only these files are listed and run, so a planned slice's files (which import code that isn't
+ * built yet) can't stop the built slice's tests from being found.
+ */
+export function mentionsCriteria(source: string, ids: string[]): boolean {
+  return new RegExp(String.raw`['"\x60](?:${ids.join('|')}):`).test(source);
+}
+
 const num = (id: string) => Number(ID.exec(id)?.[1] ?? NaN);
 
 /** "M2" → "m02": the folder holding that milestone's acceptance tests. */

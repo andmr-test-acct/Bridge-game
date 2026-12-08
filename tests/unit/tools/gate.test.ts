@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { builtPattern, classify, exitCode, milestoneDir, parseBuilt, parseMilestones, selectIds, selectMilestones, sortMilestoneIds } from '../../../tools/lib/gate';
+import { builtPattern, classify, mentionsCriteria, exitCode, milestoneDir, parseBuilt, parseMilestones, selectIds, selectMilestones, sortMilestoneIds } from '../../../tools/lib/gate';
 
 describe('parseMilestones', () => {
   it('accepts valid statuses', () => {
@@ -141,5 +141,14 @@ describe('selectIds (--ids)', () => {
     expect(() => selectIds(' , ', statuses, built)).toThrow(/needs criterion IDs/);
     expect(() => selectIds('M13-01', statuses, built)).toThrow(/Invalid criterion ID/);
     expect(() => selectIds('AC-M3-01', statuses, built)).toThrow(/M3 isn't in the milestones file/);
+  });
+});
+
+describe('mentionsCriteria', () => {
+  it('finds a quoted title that starts with a chosen ID and a colon, and nothing else', () => {
+    expect(mentionsCriteria("it('AC-M14-02: widths', () => {})", ['AC-M14-02'])).toBe(true);
+    expect(mentionsCriteria('test(`AC-M14-02: widths`, async () => {})', ['AC-M14-01', 'AC-M14-02'])).toBe(true);
+    expect(mentionsCriteria("it('AC-M14-20: other', () => {})", ['AC-M14-02'])).toBe(false);
+    expect(mentionsCriteria('// AC-M14-02 is covered below', ['AC-M14-02'])).toBe(false);
   });
 });
