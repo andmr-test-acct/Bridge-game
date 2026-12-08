@@ -55,7 +55,11 @@ export async function expectSceneDrawn(page: Page): Promise<void> {
   await expect.poll(() => canvasColourCount(page), { message: 'scene canvas should not be blank' }).toBeGreaterThan(1);
 }
 
-/** Wait for the test hook to be installed (test builds and dev only). */
+/**
+ * Wait for the test hook to be installed (test builds and dev only), then freeze the scenery's clock at 0, so moving clouds and water
+ * never change a pixel between two reads (M14c, AC-M14-21, decision P1). The motion tests unfreeze it with setSceneryClock(null).
+ */
 export async function waitForHook(page: Page): Promise<void> {
   await page.waitForFunction(() => typeof window.__bridgeTest === 'object', undefined, { timeout: 10_000 });
+  await page.evaluate(() => (window.__bridgeTest as unknown as { setSceneryClock?: (s: number | null) => void }).setSceneryClock?.(0));
 }

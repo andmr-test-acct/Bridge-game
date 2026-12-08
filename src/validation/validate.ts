@@ -6,6 +6,9 @@ import { loadLevel, migrateLevel, validateLevel } from '../core/level-schema';
 import { VEHICLES, isVehicleId } from '../core/vehicles';
 import { checkFeasibility, type FeasibilityCheck } from './feasibility';
 import { OPTIMISER_VERSION } from './optimiser';
+import { lowestBankY, roadLevel } from '../render/ground';
+import { MOODS, moodOf } from '../render/moods';
+import { floorOf, groundOf } from '../render/scenery';
 import { DEFAULT_SEEDS, checkReference, costOf, type RobustnessReport } from './robustness';
 
 export type CheckStatus = 'pass' | 'warn' | 'fail' | 'info';
@@ -85,6 +88,29 @@ function describeFeasibility(level: LevelSpec, checks: readonly FeasibilityCheck
 const afterCode = (message: string) => message.replace(/^[a-z-]+: /, '');
 
 /** Every check on one level (AC-M10-13). `raw` is the level's JSON, as parsed. */
+const plain = (n: number): string => String(Math.round(n * 1e6) / 1e6);
+
+/** The scenery note (AC-M14-19) and, for a floor drawn lower than the banks end, its warning (AC-M14-20). */
+function sceneryChecks(level: LevelSpec): LevelCheck[] {
+  const m = moodOf(level);
+  const mood = MOODS[m.id];
+  const floor = floorOf(level, mood);
+  const road = roadLevel(level);
+  const water = mood.floor.depth > 0 && mood.floor.water ? `${plain(mood.floor.depth)} m of water` : 'no water';
+  const banks = groundOf(level).map((g, i) => {
+    const what = g.ground === 'high-rock' ? 'high rock' : g.ground;
+    const anchors = g.soilAnchors.length ? ` (anchor${g.soilAnchors.length > 1 ? 's' : ''} ${g.soilAnchors.join(', ')})` : '';
+    return `bank ${i + 1}: ${what}${anchors}`;
+  });
+  const message = [`scenery: mood ${m.id}${m.source === 'default' ? ' (default)' : ''}`, `floor ${plain(road - floor.y)} m below the road (${mood.floor.kind}, ${water})`, ...banks].join('; ');
+  const out = [check('scenery', 'info', null, message)];
+  const low = lowestBankY(level);
+  if (floor.lowered && low !== null) {
+    out.push(check('scenery', 'warn', 'floor-lowered', `floor-lowered: the floor is drawn ${plain(road - floor.y)} m below the road, not at the banks' bottom (${plain(road - low)} m), so the water stays below where you can build`));
+  }
+  return out;
+}
+
 export function validateLevelFully(raw: unknown, opts: ValidateOptions = {}): LevelReport {
   const file = opts.file ?? null;
   const index = opts.index ?? null;
@@ -116,6 +142,7 @@ export function validateLevelFully(raw: unknown, opts: ValidateOptions = {}): Le
   checks.push(check('schema', 'pass', null, 'schema'));
 
   const level = loadLevel(raw) as LevelSpec;
+  checks.push(...sceneryChecks(level));
   const fail = (name: string, code: string, message: string) => checks.push(check(name, 'fail', code, `${code}: ${message}`));
   const designOf = (json: unknown): Design => parseDesign(JSON.stringify(json), { anchorIds: [...level.anchors, ...(level.pierSlots ?? [])].map((a) => a.id) });
 

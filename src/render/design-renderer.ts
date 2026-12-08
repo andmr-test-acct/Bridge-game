@@ -7,6 +7,7 @@ import { MATERIALS } from '../core/materials';
 import type { Game } from '../game';
 import { analysisArrows } from './analysis-arrows';
 import { analysisLabels, type DrawnLabel } from './analysis-labels';
+import { getSceneryLayers } from './scenery-draw';
 import { drawOverlayLines, drawOverlayPiers, overlayShapes } from './solution-overlay';
 import type { Camera } from './camera';
 import { jointRadiusPx, OUTLINE_PX } from './looks';
@@ -48,12 +49,28 @@ const drawnStructureEmpty = (): DrawnStructure => ({ members: [], joints: [], an
 /** The width of a drawn member with its outline (px). */
 const outlinedWidth = (m: DrawnMember): number => m.width + (m.outline ? OUTLINE_PX * 2 : 0);
 
-export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: Game): void {
+/**
+ * Draws the design over the scenery. `clipY` (CSS px, from `Scenery.floor.clipY`) hides everything below the water line, so a pier
+ * stands in the river and wreckage disappears at the surface (AC-M14-20); the hook still reports where everything is.
+ */
+export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, clipY?: number): void {
+  const scenery = [...getSceneryLayers()];
+  ctx.save();
+  if (clipY !== undefined && Number.isFinite(clipY)) {
+    ctx.beginPath();
+    ctx.rect(0, 0, camera.viewport.width, Math.max(0, clipY));
+    ctx.clip();
+  }
+  drawDesignLayers(ctx, camera, game, scenery);
+  ctx.restore();
+}
+
+function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, scenery: string[]): void {
   const { editor, builder } = game;
   const level = game.level;
   const design = editor.design;
   const pos = editor.positions();
-  lastDrawOrder = [];
+  lastDrawOrder = scenery;
   if (builder.drag?.valid) pos.set(builder.drag.jointId, builder.drag.to);
   const s = (p: Vec2) => camera.worldToScreen(p);
   const ds = drawnStructure(game, camera);

@@ -31,6 +31,9 @@ export interface Floor {
   kind: FloorKind;
   crossing: 'splash' | 'dust';
   lowered: boolean;
+  /** The mood's bed and water colours, so effects can match them (M14b). */
+  bed: string;
+  water: { surface: string; deep: string; foam: string } | null;
 }
 
 export interface Crossing {
@@ -56,7 +59,7 @@ export interface Scenery {
   parallax: { far: number; near: number };
   banks: { index: number; ground: Ground; soilAnchors: string[]; fill: string; cap: string; outline: { colour: string; width: number } }[];
   farWall: null | { box: Bounds; colour: string };
-  floor: Floor & { bed: string; water: { surface: string; deep: string; foam: string } | null; clipY: number };
+  floor: Floor & { clipY: number };
   haze: null | { top: number; bottom: number; colour: string; alpha: number };
   props: Prop[];
   wash: number;
@@ -82,7 +85,7 @@ export function floorOf(level: LevelSpec, mood: Mood): Floor {
   const low = lowestBankY(level);
   const lowered = low === null || low + depth > reach - 0.25 + 1e-9;
   const y = lowered ? reach - 0.25 - depth : low;
-  return { y, lineY: y + depth, depth, kind, crossing, lowered: lowered && low !== null };
+  return { y, lineY: y + depth, depth, kind, crossing, lowered: lowered && low !== null, bed: mood.floor.bed, water: mood.floor.water };
 }
 
 /**
@@ -264,7 +267,7 @@ export function sceneryOf(level: LevelSpec, camera: Camera, opts: SceneryOpts): 
       return { index: i, ground: g.ground, soilAnchors: [...g.soilAnchors], fill, cap, outline: { colour: INK, width: 2.5 } };
     }),
     farWall: { box: { minX: roadEnds.start.x, maxX: roadEnds.end.x, minY: floor.y, maxY: road }, colour: band.farWall },
-    floor: { ...floor, bed: mood.floor.bed, water: mood.floor.water, clipY: camera.worldToScreen({ x: 0, y: floor.lineY }).y },
+    floor: { ...floor, clipY: camera.worldToScreen({ x: 0, y: floor.lineY }).y },
     haze: canyon ? { top: level.buildArea.minY - 1, bottom: floor.y, colour: mood.sky[2], alpha: 0.8 } : null,
     props: propsOf(level, mood, floor),
     wash: opts.look === 'fa' || opts.look === 'compare' ? FA_WASH : 0,

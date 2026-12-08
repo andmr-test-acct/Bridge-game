@@ -8,7 +8,9 @@ import { sceneOfInterest } from './render/scene-of-interest';
 import { mountLayout, type LayoutController } from './ui/layout-dom';
 import { backingSize } from './render/canvas-size';
 import { drawDesign } from './render/design-renderer';
-import { drawScene } from './render/renderer';
+import { drawScenery } from './render/scenery-draw';
+import { sceneryOf, type SceneryLook } from './render/scenery';
+import { onReducedMotionChange, sceneryClockIsFixed, sceneryEnv } from './render/scenery-env';
 import { BuilderInput } from './ui/builder-input';
 import { CameraInput } from './ui/input';
 import { mountAnalysisPanel, type AnalysisPanel } from './ui/analysis-panel';
@@ -279,10 +281,16 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const render = () => {
     const dpr = window.devicePixelRatio || 1;
     refresh();
-    drawScene(ctx, camera, game.scene, dpr);
-    drawDesign(ctx, camera, game);
+    const env = sceneryEnv();
+    const look: SceneryLook = game.replay ? 'replay' : game.test ? 'test' : game.analysis.open ? 'fa' : 'build';
+    const scenery = sceneryOf(game.level, camera, { look, clock: env.clock, reducedMotion: env.reducedMotion, gridSize: game.builder.gridSize, coarsePointer: env.coarsePointer });
+    drawScenery(ctx, camera, game.level, scenery, dpr);
+    // Everything after the grid is drawn only above the water line, so a pier stands in the river (AC-M14-20).
+    drawDesign(ctx, camera, game, scenery.floor.clipY);
     compareView?.draw(dpr);
   };
+  // Clouds and water move on the wall clock, so the canvas redraws every frame unless motion is off or the clock is fixed.
+  const offMotion = onReducedMotionChange(() => (dirty = true));
 
   let lastTime: number | null = null;
   const loop = (now: number = performance.now()) => {
@@ -305,6 +313,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     }
     if (syncSize()) dirty = true;
     if (game.compareOpen) dirty = true; // the split screen's panes follow the sliders and the layout every frame
+    if (!sceneryClockIsFixed() && !sceneryEnv().reducedMotion) dirty = true; // clouds and water move on the wall clock (AC-M14-21)
     if (dirty) {
       render();
       dirty = false;
@@ -342,6 +351,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       cameraInput.dispose();
       builderInput.dispose();
       offGame();
+      offMotion();
       opts.ui?.removeEventListener('fit-view', onFitView);
       layoutCtl?.dispose();
       toolbar?.dispose();
