@@ -23,6 +23,7 @@ Run the first pair of substitutions for `acceptance/…` files and the second pa
 - **M13c (2026-12-07, branch `claude/bridge-m13c-build`):** `acceptance/m06/pier-note.spec.ts`, `acceptance/m08/clear.spec.ts`, `acceptance/m08/clear.test.ts`, `acceptance/m09/pier-select.spec.ts`, `acceptance/m09/why.spec.ts` (its AC-M13-18 line comes with it), `acceptance/m12/placing.spec.ts` and `e2e/wf08-getting-help.spec.ts`. Swapped with the `acceptance/…` and `e2e/…` sed pairs above. Don't swap them in again.
 
 - **M13d (2026-12-07, branch `claude/bridge-m13d-build`):** `acceptance/m05/run-end.spec.ts`, `acceptance/m07/controls.spec.ts`, `acceptance/m07/opening.spec.ts`, `acceptance/m07/performance.test.ts`, `acceptance/m07/rerun.test.ts` and `acceptance/m08/assisted.spec.ts`. Swapped with the `acceptance/…` sed pair. Don't swap them in again.
+- **M13e (2026-12-08, branch `claude/bridge-m13e-build`):** `acceptance/m04/analysis-view.spec.ts`, `acceptance/m09/see-it.spec.ts`, `e2e/wf02-analyse.spec.ts` and `integration/analysis-view.test.ts`. Swapped with the `acceptance/…` pair (first two) and the `e2e/…` pair (last two). Don't swap them in again.
 
 ## The files
 
@@ -58,6 +59,8 @@ Run the first pair of substitutions for `acceptance/…` files and the second pa
 
 - `tests/support/game.ts`: `placeMember` presses Esc after its second click only when a member was placed and a placement is still going. Before M13 nothing is pressed; from M13 that ends the chain. On the M11 build, the tests that use it (`m03/*`, `m08/guide.spec.ts`, `wf01`, `wf02`, `wf03`, `wf08`) pass: 40 of 40.
 - `tests/support/ui-only.ts`: `clickDesign` presses Escape after each member's second click, always (the single-file build has no hook to check `placing`). Before M13 the Escape does nothing here; from M13 it ends the chain. WF-04, 05, 08 and 10 use it. Agreed with the user 2026-12-07.
+
+- `tests/support/hook.ts`: `DrawnLabel.kind` gains `'force'` (AC-M13-17: the kN labels join the ID labels in `getDrawnLabels()`; `hook-m13.ts` already says so). Type only. Build chat, 2026-12-08.
 
 ## Checked; no change needed
 

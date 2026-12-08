@@ -125,15 +125,14 @@ describe('See it', () => {
     expect(game.focus).toEqual({ kind: 'member', ids: [played.result.failure!.memberId] });
   });
 
-  it('a gap: Build with Force Analysis closed, a gap line in focus, and the camera asked to centre on it', () => {
+  it('a gap: Build with Force Analysis closed, a gap line in focus, and the camera asked to frame it (AC-M13-17)', () => {
     const { game } = failed('deck-gap');
-    let centred: { x: number; y: number } | null = null;
-    game.centreCamera = (p) => (centred = p);
     game.explain();
     game.seeIt();
     expect(game.analysis.open).toBe(false);
     expect(game.focus).toMatchObject({ kind: 'gap' });
-    expect(centred!.x).toBeCloseTo(5, 6);
+    const xs = game.frameRequest!.map((p) => p.x);
+    expect((Math.min(...xs) + Math.max(...xs)) / 2).toBeCloseTo(5, 6);
   });
 
   it('closes Force Analysis for a problem it can’t show, even if it was open before the test', () => {

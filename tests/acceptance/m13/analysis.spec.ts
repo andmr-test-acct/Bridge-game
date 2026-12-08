@@ -84,7 +84,11 @@ test('AC-M13-16: a calm bridge looks pale in % of capacity: First crossing’s r
 });
 
 test('AC-M13-16: the mode applies to the compare view and lasts the session across levels, but isn’t saved', async ({ page }) => {
+  // Revised 2026-12-08 (the helper's reload wiped the in-memory mode): Soft ground is unlocked first, because opening a
+  // locked level reloads the page. No reload falls between setting the mode and checking it.
   await openApp(page, build.url());
+  await startLevelById(page, 'soft-ground');
+  await byTestId(page, 'levels-button').click();
   await startLevelById(page, 'first-crossing');
   const before = await storage(page);
   await byTestId(page, 'analysis-toggle').click();
