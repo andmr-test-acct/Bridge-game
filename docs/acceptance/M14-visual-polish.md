@@ -246,6 +246,8 @@ Use the laptop and then the iPad (landscape), and look out for the following.
 ## M14c: moods and scenery (pass 2 draft 2026-12-07, for approval)
 Built second, after M14a (and after all of M13). Decisions are numbered C1 to C11. To keep them apart, the brief's contrast rules are written "rule C1" and so on. New questions from pass 2 are numbered P1 to P6 (below).
 
+**M14c build decisions (recorded 2026-12-08, from `docs/m14c-for-planning.md`; M14c signed off by the user 2026-12-08):** (1) browser-free scenery facts live in `src/core/` (`mood-ids.ts`, `colour.ts`, `ground.ts` with `groundOf` and `floorOf`, `moods.ts`), re-exported from `src/render/`, because `src/validation` may not import `src/render` (REQUIREMENTS §14.2); (2) `drawScenery` takes the level and a `record` option (Conventions); (3) `floorOf` also returns `bed` and `water`, and `Scenery.floor` adds `clipY` (Conventions); (4) `getScenery()` flushes a pending redraw first, and `setSceneryClock()` asks for a redraw; (5) the canvas redraws every frame while the scenery clock runs, unless reduced motion is on or the hook has fixed the clock; those redraws skip panel layout and framing; `tests/support/browser.ts` `waitForHook` fixes the clock at 0 (decision P1); (6) water is painted under the banks, so it shows only where there's no bank; `getDrawOrder()` still lists `water` after `terrain`; (7) props stand on the banks' flat tops, clear of the build area (1.05 m if a colour is within ΔE 15 of a reserved colour, else 0.1 m; 65% copies where a bank has little room); boulders are pale stone `#d8cbb8` and `#e8e2d8`, not the brief's grey, which sits near slack grey; reeds stand on the floor beside each bank's foot; (8) a level with no banks is never `lowered`, so the validator never quotes a banks' bottom it hasn't got; (9) `drawScene`, `COLOURS` and `src/render/renderer.ts` are removed. The floor rule itself was revised after the play-test (AC-M14-20, dated note).
+
 **M14c decisions answered 2026-12-07** (the user: "yes to all", with C8 revised; design check in `docs/design/m14c-pass1-check.md`):
 - **C1:** M14c hides what goes below the floor line and lists each crossing (`lineCrossings`); M14b draws the splash and dust.
 - **C2 and C10 (decided together):** keep the brief's floor depths. The puff fires when wreckage leaves the bottom of the frame or reaches the floor line, whichever comes first. **No extra hold:** AC-M13-12's 2 s play-on after a loss is unchanged. (On The canyon the floor is 0.9 to 6.3 m below the frame, so a landing is never visible and a hold would show nothing.) Re-check in the iPad play-test.
@@ -290,7 +292,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - `mix(a, b, t)` joins `contrastRatio` and `deltaE2000` in `src/render/looks.ts` (M14a).
 - **Scenery** (`src/render/scenery.ts`, new, DOM-free):
   - `groundOf(level): { ground: 'rock' | 'soil' | 'high-rock'; soilAnchors: string[] }[]`, one per bank, in file order.
-  - `floorOf(level, mood): { y; lineY; depth; kind; crossing; lowered: boolean }`, in metres.
+  - `floorOf(level, mood): { y; lineY; depth; kind; crossing; lowered: boolean }`, in metres. *Extended 2026-12-08 (M14c build):* it also returns the mood's `bed` and `water` colours (M14b's `effects-run.ts` reads them), and `Scenery.floor` adds `clipY`, the line's screen y.
   - `sceneryOf(level, camera, opts): Scenery`, where `opts = { look: 'build' | 'test' | 'replay' | 'fa' | 'compare'; clock: number; reducedMotion: boolean; gridSize: number; coarsePointer: boolean }`. It says what `drawScenery` draws this frame, and `drawScenery` draws from it, as `drawnStructure` works for the bridge (M14a).
   - `lineCrossings(frames: ReplayFrame[], nodes: string[], floor, viewBottomY: number): Crossing[]`.
   ```
@@ -318,7 +320,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   Crossing = { frame: number; what: { joint: string } | { vehicle: number }; at: Vec2;   // metres
                edge: 'line' | 'frame'; kind: 'splash' | 'dust' }
   ```
-- **Drawing:** `drawScene(ctx, camera, scene, dpr)` is replaced by `drawScenery(ctx, camera, scenery, dpr)`. `app.ts` and the compare view's panes call it.
+- **Drawing:** `drawScene(ctx, camera, scene, dpr)` is replaced by `drawScenery(ctx, camera, scenery, dpr)`. `app.ts` and the compare view's panes call it. *Revised 2026-12-08 (M14c build):* the signature is `drawScenery(ctx, camera, level, scenery, dpr, { record })`: it takes the level, because the bank polygons aren't in `Scenery`; the compare panes pass `record: false`, so `getScenery()` keeps describing the main canvas.
 - **Test hook:**
   - `getScenery(): Scenery & { crossings: Crossing[] }`, for the last frame drawn on the main canvas. `crossings` lists those of the current run, or of the replay up to the frame shown; otherwise `[]`.
   - `setSceneryClock(seconds: number | null)`: fixes the motion clock; `null` lets it run on wall-clock time (question P1).
