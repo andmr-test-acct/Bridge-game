@@ -5,25 +5,15 @@ import type { EditResult, Editor, SpanSplit } from '../core/editor';
 import type { Vec2 } from '../core/geometry';
 import type { MaterialId } from '../core/materials';
 import { snapPoint, snapToGrid, type SnapTarget } from '../core/snap';
+import { memberPickPx } from '../render/looks';
+import { snapRadii, type PointerType } from './snap-radii';
 
 export type Tool = 'build' | 'select';
 export const GRID_SIZES = [1, 0.5, 0.25] as const;
 
-/** Screen-pixel distances, converted to world units with the current zoom. */
-export const SNAP_RADIUS_PX = 12;
-export const MEMBER_PICK_PX = 8;
+export { SNAP_RADIUS_PX, MEMBER_PICK_PX, TOUCH_SNAP_RADIUS_PX, TOUCH_MEMBER_PICK_PX, snapRadii, type PointerType } from './snap-radii';
 export const DRAG_THRESHOLD_PX = 3;
-/** Fingers are bigger and less precise than a mouse (AC-M12-03). */
-export const TOUCH_SNAP_RADIUS_PX = 28;
-export const TOUCH_MEMBER_PICK_PX = 20;
 export const TOUCH_DRAG_THRESHOLD_PX = 8;
-
-export type PointerType = 'mouse' | 'touch' | 'pen';
-
-/** Snap and pick radii (CSS px) for a kind of pointer. */
-export function snapRadii(type: PointerType = 'mouse'): { joint: number; member: number } {
-  return type === 'touch' ? { joint: TOUCH_SNAP_RADIUS_PX, member: TOUCH_MEMBER_PICK_PX } : { joint: SNAP_RADIUS_PX, member: MEMBER_PICK_PX };
-}
 
 function dragThreshold(type: PointerType): number {
   return type === 'touch' ? TOUCH_DRAG_THRESHOLD_PX : DRAG_THRESHOLD_PX;
@@ -302,7 +292,7 @@ export class Builder {
   /** The member under the raw pointer (within the pick distance), if any. */
   hoveredMember(): string | null {
     const p = this.pointer;
-    return p ? this.editor.memberNear(p.world, snapRadii(p.pointerType).member * p.pxToWorld) : null;
+    return p ? this.editor.memberNear(p.world, this.pickRadius(p.pxToWorld, p.pointerType)) : null;
   }
 
   pointerLeave(): void {
@@ -370,6 +360,11 @@ export class Builder {
     return this.editor.addMember(this.placing!.from, end.point, this.material, splits);
   }
 
+  /** Pick distance by material, in world units: half the drawn width for a mouse, never under the minimum (AC-M14-02). */
+  private pickRadius(pxToWorld: number, type?: PointerType): (material: MaterialId) => number {
+    return (material) => memberPickPx(material, 1 / pxToWorld, type) * pxToWorld;
+  }
+
   private selectDown({ world, pxToWorld, pointerType }: PointerAt): void {
     const radii = snapRadii(pointerType);
     const joint = this.editor.jointNear(world, radii.joint * pxToWorld);
@@ -378,7 +373,7 @@ export class Builder {
       this.pressed = joint.anchor ? null : { jointId: joint.id, start: world };
       return;
     }
-    const member = this.editor.memberNear(world, radii.member * pxToWorld);
+    const member = this.editor.memberNear(world, this.pickRadius(pxToWorld, pointerType));
     if (member) {
       this.selection = { kind: 'member', id: member };
       return;

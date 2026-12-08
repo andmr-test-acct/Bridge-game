@@ -22,7 +22,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { findFiles } from './lib/files';
-import { builtPattern, classify, exitCode, milestoneDir, parseBuilt, parseMilestones, selectIds, selectMilestones, type Classification, type Outcome } from './lib/gate';
+import { builtPattern, classify, mentionsCriteria, exitCode, milestoneDir, parseBuilt, parseMilestones, selectIds, selectMilestones, type Classification, type Outcome } from './lib/gate';
 import { alreadyPassed, clock, duration, parseRecords, type RunRecord } from './lib/runlog';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -81,16 +81,18 @@ function count(cmd: string, args: string[], tally: (out: string) => number): num
 
 function runMilestone(id: string, built: string[] | undefined, ids: string[] | undefined): Outcome {
   const dir = path.resolve(values.root, milestoneDir(id));
-  const vitestFiles = runners.has('vitest') ? findFiles(dir, /\.test\.ts$/) : [];
-  const playwrightFiles = runners.has('playwright') ? findFiles(dir, /\.spec\.ts$/) : [];
-  if (vitestFiles.length + playwrightFiles.length === 0) return 'no-tests';
-
   // Only the chosen (--ids) or built criteria's tests, by title (gate.ts builtPattern); with neither, every test.
   const chosen = ids ?? (built?.length ? built : undefined);
   const pattern = chosen ? builtPattern(chosen) : undefined;
-  const vitestArgs = ['--config', path.join(REPO, 'tools/vitest.acceptance.config.ts'), '--dir', dir];
+  // With a chosen list, only the files holding those tests (a planned slice's files may import code that isn't built).
+  const holds = (f: string) => !chosen || mentionsCriteria(fs.readFileSync(f, 'utf8'), chosen);
+  const vitestFiles = (runners.has('vitest') ? findFiles(dir, /\.test\.ts$/) : []).filter(holds);
+  const playwrightFiles = (runners.has('playwright') ? findFiles(dir, /\.spec\.ts$/) : []).filter(holds);
+  if (vitestFiles.length + playwrightFiles.length === 0) return 'no-tests';
+  const rel = (f: string) => path.relative(REPO, f);
+  const vitestArgs = ['--config', path.join(REPO, 'tools/vitest.acceptance.config.ts'), ...(chosen ? vitestFiles.map(rel) : ['--dir', dir])];
   // `--project=` form: a separate value would swallow the path as another project name.
-  const playwrightArgs = ['--project=acceptance', path.relative(REPO, dir) + path.sep];
+  const playwrightArgs = ['--project=acceptance', ...(chosen ? playwrightFiles.map(rel) : [path.relative(REPO, dir) + path.sep])];
   // With a pattern, count first: a runner with nothing selected is skipped (Playwright fails on "no tests found").
   let v = vitestFiles.length;
   let p = playwrightFiles.length;

@@ -37,7 +37,7 @@ export const MATERIALS: MaterialTable = {
     massPerMetre: 150,
     costPerMetre: 100,
     maxLength: 2,
-    colour: '#4a4a4a',
+    colour: '#3a3d4a',
     deck: true,
   },
   wood: {
@@ -50,7 +50,7 @@ export const MATERIALS: MaterialTable = {
     massPerMetre: 20,
     costPerMetre: 50,
     maxLength: 2,
-    colour: '#b9834a',
+    colour: '#e39a4a',
     deck: false,
   },
   steel: {
@@ -63,7 +63,7 @@ export const MATERIALS: MaterialTable = {
     massPerMetre: 60,
     costPerMetre: 150,
     maxLength: 4,
-    colour: '#5f7690',
+    colour: '#8fb0d8',
     deck: false,
   },
   cable: {
@@ -76,7 +76,7 @@ export const MATERIALS: MaterialTable = {
     massPerMetre: 8,
     costPerMetre: 80,
     maxLength: 10,
-    colour: '#2b3a4a',
+    colour: '#d0d6de',
     deck: false,
   },
 };

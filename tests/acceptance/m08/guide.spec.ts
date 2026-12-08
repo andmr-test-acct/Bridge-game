@@ -21,9 +21,16 @@
 //   (AC-M12-04) still works.
 // First crossing's partial guide (AC-M8-11, the first third): road M1, diagonals M5–M7 and top chord M13, so joints
 // J1, T1 and T2. River crossing's partial guide stops short of the pier; its full guide shows P1.
+// Revised 2026-12-08 for AC-M14-08: each guide member's colour is AC-M14-08's guideColour(material): the road's dash is
+// #7a8090, the others their material's colour (M14a sets MATERIALS[m].colour to the new fills; AC-M14-08's own logic
+// test checks guideColour, and a build test keeps MATERIALS equal to MATERIAL_LOOKS, so this local copy can't drift). The on-top pixel test samples your own member's drawn pixel
+// (M14a draws the road with a centre strip and dashes) instead of assuming the road's flat fill.
 // Hook: getHints(), getDrawnOverlay() (tests/support/hook-m08.ts).
 import { expect, test, type Page } from '@playwright/test';
 import { MATERIALS } from '../../../src/core/materials';
+
+const GUIDE_ROAD = '#7a8090'; // AC-M14-08
+const guideColour = (m: keyof typeof MATERIALS): string => (m === 'road' ? GUIDE_ROAD : MATERIALS[m].colour);
 import { byTestId, clickAt, cost, design, editor, jointAt, level, moveTo, placeMember, toScreen, useTestBuild } from '../../support/game';
 import type { Vec2 } from '../../support/hook';
 import { designM8, drawnOverlay, GUIDE, hints, type DrawnOverlay, type HelpHook } from '../../support/hook-m08';
@@ -65,7 +72,7 @@ async function expectGuideMatches(page: Page, o: DrawnOverlay | null, lvl: Level
     const ends = (near(drawn.from, a) && near(drawn.to, b)) || (near(drawn.from, b) && near(drawn.to, a));
     expect(ends, `${what}: ${m.id} runs ${JSON.stringify(drawn.from)}–${JSON.stringify(drawn.to)}, expected ${JSON.stringify(a)}–${JSON.stringify(b)}`).toBe(true);
     expect(drawn.material, m.id).toBe(m.material);
-    expect(drawn.colour.toLowerCase(), `${m.id}: its material's colour`).toBe(MATERIALS[m.material as keyof typeof MATERIALS].colour.toLowerCase());
+    expect(drawn.colour.toLowerCase(), `${m.id}: its guide colour (AC-M14-08)`).toBe(guideColour(m.material as keyof typeof MATERIALS).toLowerCase());
     expect(drawn.outline.colour.toLowerCase(), `${m.id}: the dark outline`).toBe(GUIDE.outline);
     expect(drawn.dash, `${m.id}: dashed`).toEqual([...GUIDE.dash]);
     expect(drawn.width, m.id).toBe(m.material === 'road' ? GUIDE.roadWidth : GUIDE.memberWidth);
@@ -265,10 +272,18 @@ test('AC-M8-13: the guide’s dashed lines are drawn on top of your members, so 
   await page.mouse.move(2, 2);
   await nextFrame(page);
   const at = await toScreen(page, { x: 1.04, y: 1.5 }); // 2 px from T1: inside the first dash, inside T1's ring
-  const wood = hexToRgb(MATERIALS.wood.colour);
-  const road = hexToRgb(MATERIALS.road.colour);
-  const without = await pixelAt(page, at);
-  for (let i = 0; i < 3; i++) expect(Math.abs(without[i] - road[i]), `fixture check: your road member there (channel ${i})`).toBeLessThanOrEqual(3);
+  const wood = hexToRgb(guideColour('wood'));
+  // Your road member's own pixel there (M14a draws a centre strip and dashes, so not always the flat fill).
+  const road = await pixelAt(page, at);
+  await useDesign(page, { schemaVersion: 1, joints: [], members: [] });
+  await page.mouse.move(2, 2);
+  await nextFrame(page);
+  const empty = await pixelAt(page, at);
+  expect(road.slice(0, 3), 'fixture check: your road member is drawn there').not.toEqual(empty.slice(0, 3));
+  await useDesign(page, { schemaVersion: 1, joints: [{ id: 'K1', x: 0, y: 1.5 }, { id: 'K2', x: 2, y: 1.5 }], members: [{ id: 'W1', a: 'K1', b: 'K2', material: 'road' }] });
+  await page.mouse.move(2, 2);
+  await nextFrame(page);
+  expect(await pixelAt(page, at), 'fixture check: the same pixel again').toEqual(road);
 
   await revealTo(page, 3);
   await page.mouse.move(2, 2);
