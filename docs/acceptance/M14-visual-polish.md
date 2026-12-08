@@ -1078,7 +1078,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
 - **AC-M14-37** `[Browser]` (brief §4, "cheerful win"; decisions C11, E8; check in play-test). **The earned stars pop in, one after another.**
   - When the result panel opens after a pass, each earned star (solid or semi-solid) has one animation (`getAnimations()`): from scale 0.3 and opacity 0 to scale 1.15, then 1, over 120 ms, starting k × 120 ms after the panel opens (k = 0, 1, 2 for the 1st, 2nd and 3rd earned star). Empty stars have none.
   - A star is never at scale 0, so it's visible from the start. `data-state` and the names are set at once; only the drawing animates.
-  - **No pop again:** switching to the compact form (Explain) or back starts no new animation.
+  - **No pop again:** ~~switching to the compact form (Explain) or back starts no new animation~~ redrawing the result panel (later frames, a resize) starts no new animation. *Revised 2026-12-08 (found writing the tests: Explain is offered only after a loss, which shows no stars; the user agreed).*
   - **Reduced motion** (`page.emulateMedia({ reducedMotion: 'reduce' })`): no animation; the stars are there at once.
 - **AC-M14-38** `[Logic]` + `[Browser]` (M14b Q3; decision E10; revises AC-M13-02's centring, dated note). **The flag's cloth is never cut.**
   - **Whenever the camera frames** (a level opens, Fit view, an automatic re-frame while `autoFrame` is true), the goal flag's pole is at least 30 px left of the free rectangle's right edge (−0.5 px tolerance), so its 24 px cloth is in view.
@@ -1102,6 +1102,8 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - *Probed in pass 1:* the sky sampled every 1% between its stops is never worse than at the stops: lowest 3.09:1 and ΔE2000 19.8 (`canyon-sunset`). `river-dusk` and `canyon-sunset` suns are ΔE2000 13.6 from warn, which is why C5 matters.
 
 *CI time budget (M14e2):* about 1.5 minutes: about five browser tests (36 on the result panel and level select, 37, 38, 39) at 15–20 s, and logic tests (two 40-framing sweeps) under 5 s.
+
+*Test notes (2026-12-08, from writing M14e2's tests; the user agreed, all as recommended):* (1) the half star must be a half-star shape, not a `<clipPath>`: AC-M14-36's "fill box at most 50% + 0.5 px" is tested literally, and a clipPath child would fail AC-M13-15's "nothing outside the star" check. (2) M14c's sun test (`scenery-sky-grid.test.ts` lines 78–94) stays as it is until M14e2 is built; its revised copy is `tests/m14-updates/acceptance/m14/scenery-sky-grid.test.ts.txt` (a `.txt` so typecheck skips it), swapped in with M14e2. (3) `tests/support/m14e-framing.ts` calls `frameScene` through a typed alias so it compiles before and after the build; drop the alias once M14e2 is built. (4) AC-M14-37 is read through Web Animations slowed with DevTools, because the fake clock doesn't drive them; contract details are in `tests/support/hook-m14e.ts`'s header. Re-probed with the 30 px framing (2026-12-08): no criterion number changes.
 
 ### Interactions (which wins)
 - **AC-M13-01 and 03 win** over every look choice: a radius, border, icon, weight or label that would move a toolbar control between states, add a toolbar row, or change a bar's height is changed, not the layout (Q1).
