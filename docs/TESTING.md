@@ -71,7 +71,7 @@ The test-hook contract (`tests/support/hook.ts`) grows by one part per milestone
 ## 4. Traceability
 
 - Every criterion ID (`AC-Mxx-nn`) and workflow ID (`WF-nn`) must appear in at least one test title. Criteria tagged `[Manual]` are the exception.
-- `npm run trace` produces a report showing each criterion, its tests and their status. CI fails if a criterion belonging to an `in-progress` or `done` milestone has no test.
+- `npm run trace` produces a report showing each criterion, its tests and their status. CI fails if a criterion belonging to an `in-progress` or `done` milestone has no test. *Revised 2026-12-08: an in-progress milestone with a `built` list must cover its built criteria; the rest are warned about until it's done.*
 - Manual checks are recorded as a sign-off checklist in each milestone's acceptance file.
 
 ## 5. End-to-end user workflows

@@ -34,12 +34,14 @@ export function traceReport(
   criteria: Criterion[],
   covered: Set<string>,
   statuses: Record<string, Status>,
-): { rows: TraceRow[]; missing: Criterion[] } {
+  built: Record<string, string[]> = {},
+): { rows: TraceRow[]; missing: Criterion[]; warnings: Criterion[] } {
   const byMilestone = new Map<string, Criterion[]>();
   for (const c of criteria) byMilestone.set(c.milestone, [...(byMilestone.get(c.milestone) ?? []), c]);
 
   const rows: TraceRow[] = [];
   const missing: Criterion[] = [];
+  const warnings: Criterion[] = [];
   const ids = [...byMilestone.keys()].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
   for (const milestone of ids) {
     const list = byMilestone.get(milestone)!;
@@ -47,7 +49,13 @@ export function traceReport(
     const automated = list.filter((c) => c.level !== 'Manual');
     const uncovered = automated.filter((c) => !covered.has(c.id));
     const active = status === 'in-progress' || status === 'done';
-    if (active) missing.push(...uncovered);
+    // An in-progress milestone with a `built` list must cover what's built; its other gaps are warned about until it's done
+    // (revised 2026-12-08). A done milestone, or one with no `built` list, keeps the strict rule.
+    const builtList = status === 'in-progress' ? built[milestone] : undefined;
+    if (builtList?.length) {
+      missing.push(...uncovered.filter((c) => builtList.includes(c.id)));
+      warnings.push(...uncovered.filter((c) => !builtList.includes(c.id)));
+    } else if (active) missing.push(...uncovered);
     rows.push({
       milestone,
       status,
@@ -57,5 +65,5 @@ export function traceReport(
       missing: active ? uncovered.map((c) => c.id) : [],
     });
   }
-  return { rows, missing };
+  return { rows, missing, warnings };
 }

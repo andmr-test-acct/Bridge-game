@@ -47,4 +47,21 @@ describe('traceReport', () => {
     expect(traceReport(criteria, new Set(), { M97: 'planned' }).missing).toEqual([]);
     expect(traceReport(criteria, new Set(), {}).missing).toEqual([]);
   });
+
+  it('with a built list, fails only for a built criterion without a test; the rest warn (in-progress)', () => {
+    const built = { M97: ['AC-M97-01'] };
+    const failing = traceReport(criteria, new Set(), { M97: 'in-progress' }, built);
+    expect(failing.missing.map((c) => c.id)).toEqual(['AC-M97-01']);
+    expect(failing.warnings.map((c) => c.id)).toEqual(['AC-M97-03']);
+    const passing = traceReport(criteria, new Set(['AC-M97-01']), { M97: 'in-progress' }, built);
+    expect(passing.missing).toEqual([]);
+    expect(passing.warnings.map((c) => c.id)).toEqual(['AC-M97-03']);
+  });
+
+  it('a done milestone, or an in-progress one with no built list, keeps the strict rule', () => {
+    expect(traceReport(criteria, new Set(), { M97: 'done' }, { M97: ['AC-M97-01'] }).missing.map((c) => c.id)).toEqual(['AC-M97-01', 'AC-M97-03']);
+    const open = traceReport(criteria, new Set(), { M97: 'in-progress' }, {});
+    expect(open.missing.map((c) => c.id)).toEqual(['AC-M97-01', 'AC-M97-03']);
+    expect(open.warnings).toEqual([]);
+  });
 });
