@@ -15,7 +15,7 @@ sed -e "s#'\.\./\.\./\.\./\.\./src/#'../../../src/#g" -e "s#'\.\./\.\./\.\./supp
 ```
 
 ## Swapped in so far
-- None yet.
+- **M14a (merged 2026-12-08, PR #26):** `acceptance/m08/guide.spec.ts`. Its copy here is now the same as the live test; don't swap it in again.
 
 ## The files
 
