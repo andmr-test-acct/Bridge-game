@@ -7,7 +7,7 @@ import { MATERIALS } from '../core/materials';
 import type { Game } from '../game';
 import { simMemberStyle } from '../ui/test-session';
 import { analysisArrows } from './analysis-arrows';
-import { analysisLabels } from './analysis-labels';
+import { analysisLabels, type DrawnLabel } from './analysis-labels';
 import { drawOverlayLines, drawOverlayPiers, overlayShapes } from './solution-overlay';
 import type { Camera } from './camera';
 import { STRESS_COLOURS } from './stress-colours';
@@ -190,10 +190,12 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
   if (result && !result.stable) {
     for (const id of result.freeJoints) {
       const p = pos.get(id);
-      if (p) circle(ctx, s(p), 11, null, DESIGN_COLOURS.invalid, 3);
+      if (!p) continue;
+      // A white halo (2 px wider each side) first, so the ring shows against the dark road and the ground (AC-M13-25).
+      circle(ctx, s(p), FREE_RING_RADIUS, null, '#ffffff', FREE_RING_WIDTH + 4);
+      circle(ctx, s(p), FREE_RING_RADIUS, null, DESIGN_COLOURS.invalid, FREE_RING_WIDTH);
     }
   }
-  const fbd = analysis.selectedJoint() ? analysis.freeBody(analysis.selectedJoint()!) : null;
   for (const arrow of analysisArrows(game, camera)) {
     const colour = arrow.overloaded
       ? STRESS_COLOURS.danger
@@ -209,17 +211,13 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
       ctx.restore();
     }
     drawArrow(ctx, arrow.from, arrow.to, colour, arrow.head);
-    // Label free body diagram arrows with their size.
-    const f = fbd?.arrows.find((a) => a.kind === arrow.kind && a.id === arrow.id);
-    if (f) {
-      const mag = Math.hypot(f.fx, f.fy);
-      const tip = arrow.kind === 'member' ? arrow.to : arrow.from;
-      label(ctx, `${mag.toFixed(1)} kN`, tip, colour);
-    }
   }
 
   // ID labels for what the free body diagram mentions.
-  for (const l of analysisLabels(game, camera)) idLabel(ctx, l.id, l.at, l.kind === 'joint');
+  for (const l of analysisLabels(game, camera)) {
+    if (l.kind === 'force') forceLabel(ctx, l, l.overloaded ? STRESS_COLOURS.danger : l.arrowKind === 'reaction' ? DESIGN_COLOURS.reaction : l.arrowKind === 'load' ? DESIGN_COLOURS.load : DESIGN_COLOURS.memberArrow);
+    else idLabel(ctx, l.id, l.at, l.kind === 'joint');
+  }
 }
 
 /** What See it marks (M9, AC-M9-14): a halo round members, rings round anchors, joints and points, a dashed line across a gap. */
@@ -424,16 +422,16 @@ function drawArrow(ctx: CanvasRenderingContext2D, from: Vec2, to: Vec2, colour: 
   ctx.fill();
 }
 
-function label(ctx: CanvasRenderingContext2D, text: string, at: Vec2, colour: string): void {
+/** A force label in the box analysisLabels gave it, so that what is drawn is what the test hook reports. */
+function forceLabel(ctx: CanvasRenderingContext2D, l: DrawnLabel, colour: string): void {
   ctx.save();
   ctx.font = '600 12px system-ui, sans-serif';
-  const w = ctx.measureText(text).width;
-  const x = at.x + 6;
-  const y = at.y - 8;
   ctx.fillStyle = 'rgba(255,255,255,0.9)';
-  ctx.fillRect(x - 3, y - 11, w + 6, 15);
+  ctx.fillRect(l.box.x, l.box.y, l.box.width, l.box.height);
   ctx.fillStyle = colour;
-  ctx.fillText(text, x, y);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(l.text, l.at.x, l.at.y + 0.5);
   ctx.restore();
 }
 
@@ -478,6 +476,10 @@ function line(ctx: CanvasRenderingContext2D, a: Vec2, b: Vec2, colour: string, w
   ctx.lineTo(b.x, b.y);
   ctx.stroke();
 }
+
+/** Rings round free joints (AC-M13-25): at least 4 px wide and 14 px in radius. */
+const FREE_RING_RADIUS = 14;
+const FREE_RING_WIDTH = 4;
 
 function circle(ctx: CanvasRenderingContext2D, p: Vec2, r: number, fill: string | null, stroke: string, width: number): void {
   ctx.beginPath();

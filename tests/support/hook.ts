@@ -164,7 +164,8 @@ export interface DrawnArrow {
 
 /** An ID label drawn on the canvas in the last frame (AC-M4-23), in screen pixels. */
 export interface DrawnLabel {
-  kind: 'member' | 'joint';
+  /** 'force' labels (the kN values) join the ID labels from AC-M13-17; tests/support/hook-m13.ts has the full shape. */
+  kind: 'member' | 'joint' | 'force';
   id: string;
   /** Centre of the label. */
   at: Vec2;

@@ -1,3 +1,4 @@
+// Revised 2026-12-08 for AC-M13-25: the unstable warning's text is the new wording (the warning is also shown first and hides the slider, legend, scale, explainer and toggles; tests/acceptance/m13/unstable-warning.spec.ts checks that).
 // Integration: Game (editor + builder) + AnalysisView + arrow geometry.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,7 +46,7 @@ describe('AnalysisView', () => {
     game.editor.deleteMember('M5');
     expect(view.info().revision).toBe(r1 + 1);
     expect(view.info().stable).toBe(false);
-    expect(view.info().message).toBe('Structure is unstable — add bracing');
+    expect(view.info().message).toBe("This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.");
     expect(view.info().freeJoints).toEqual(['J1']);
   });
 

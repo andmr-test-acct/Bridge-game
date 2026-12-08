@@ -15,7 +15,11 @@ import type { MemberState } from '../physics/static/solver';
 import { analysisColour } from '../render/analysis-colours';
 import type { Builder } from './builder';
 
-export const UNSTABLE_MESSAGE = 'Structure is unstable — add bracing';
+export const UNSTABLE_MESSAGE =
+  "This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.";
+
+/** How members are shaded: scaled to the most-loaded member, or against a fixed 100% of capacity (AC-M13-16). */
+export type ColourMode = 'scaled' | 'capacity';
 
 export interface FbdArrow {
   kind: 'member' | 'load' | 'reaction';
@@ -70,6 +74,7 @@ export interface Highlight {
 export interface AnalysisInfo {
   open: boolean;
   loadCase: LoadCase;
+  colourMode: ColourMode;
   vehiclePosition: number;
   stable: boolean | null;
   message: string | null;
@@ -101,6 +106,8 @@ export class AnalysisView {
   /** Opens on the worst case: "will it hold?" is usually the question (AC-M5-27). */
   loadCase: LoadCase = 'envelope';
   vehiclePosition = 0.5;
+  /** Kept while the page is open, across levels; never saved (AC-M13-16). */
+  colourMode: ColourMode = 'scaled';
   revision = 0;
   result: DesignAnalysis | null = null;
   /** Set while the pointer is over a free body diagram row. */
@@ -126,6 +133,13 @@ export class AnalysisView {
   setLoadCase(loadCase: LoadCase): void {
     this.loadCase = loadCase;
     this.recompute();
+  }
+
+  setColourMode(mode: ColourMode): void {
+    if (mode === this.colourMode) return;
+    this.colourMode = mode;
+    this.revision++;
+    this.emit();
   }
 
   setPosition(s: number): void {
@@ -185,7 +199,7 @@ export class AnalysisView {
   memberInfo(id: string): AnalysisMemberInfo | null {
     const m = this.stableResult?.members[id];
     if (!m) return null;
-    return { id, ...m, colour: analysisColour(m.state, m.utilisation, this.maxUtilisation), dashed: m.state === 'slack' };
+    return { id, ...m, colour: analysisColour(m.state, m.utilisation, this.colourMode === 'capacity' ? 1 : this.maxUtilisation), dashed: m.state === 'slack' };
   }
 
   /** The vehicle to draw: at the slider for 'vehicle', at the critical position for 'envelope'. */
@@ -288,6 +302,7 @@ export class AnalysisView {
     return {
       open: this.open,
       loadCase: this.loadCase,
+      colourMode: this.colourMode,
       vehiclePosition: this.vehiclePosition,
       stable,
       message: stable === false ? UNSTABLE_MESSAGE : null,

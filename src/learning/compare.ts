@@ -36,13 +36,15 @@ export interface CompareFigures {
   critical: Governing | null;
   /** Keyed as the compare rows: cost, members, utilisation, tension, compression, reaction-{id} (or `unstable`). */
   figures: Record<string, string>;
+  /** The member a figure row names (utilisation, tension, compression), for highlighting it (AC-M13-18). */
+  figureMembers: Record<string, string>;
 }
 
 /**
  * One design under a load case. For 'vehicle', `frontX` is where the front wheels are (clamped to this design's deck);
  * for 'envelope' the design's own critical position is used; 'self-weight' has no vehicle.
  */
-export function compareFigures(level: LevelSpec, design: Design, loadCase: LoadCase, frontX: number | null): CompareFigures {
+export function compareFigures(level: LevelSpec, design: Design, loadCase: LoadCase, frontX: number | null, colourMode: 'scaled' | 'capacity' = 'scaled'): CompareFigures {
   const deck = deckFromDesign(level, design);
   const vehicle = levelVehicle(level);
   const extent = deckExtent(deck);
@@ -54,14 +56,14 @@ export function compareFigures(level: LevelSpec, design: Design, loadCase: LoadC
   const figures: Record<string, string> = { cost: money(cost), members: String(design.members.length) };
   if (!a.stable) {
     figures.unstable = UNSTABLE_FIGURE;
-    return { stable: false, freeJoints: [...a.freeJoints], members: [], vehicle: null, s: null, critical: null, figures };
+    return { stable: false, freeJoints: [...a.freeJoints], members: [], vehicle: null, s: null, critical: null, figures, figureMembers: {} };
   }
 
   const ids = Object.keys(a.members);
   const maxUtilisation = Math.max(0, ...Object.values(a.members).filter((m) => m.state !== 'slack').map((m) => m.utilisation));
   const members: CompareMember[] = ids.map((id) => {
     const m = a.members[id];
-    return { id, state: m.state, force: m.force, capacity: m.capacity, utilisation: m.utilisation, colour: analysisColour(m.state, m.utilisation, maxUtilisation), dashed: m.state === 'slack' };
+    return { id, state: m.state, force: m.force, capacity: m.capacity, utilisation: m.utilisation, colour: analysisColour(m.state, m.utilisation, colourMode === 'capacity' ? 1 : maxUtilisation), dashed: m.state === 'slack' };
   });
 
   // The most tension and compression: over the sweep for the worst case, else in this state.
@@ -88,6 +90,10 @@ export function compareFigures(level: LevelSpec, design: Design, loadCase: LoadC
   }
 
   figures.utilisation = critical ? `${critical.kind === 'anchor' ? 'soil anchor' : 'member'} ${critical.id} at ${pct(critical.utilisation)}%` : 'none';
+  const figureMembers: Record<string, string> = {};
+  if (critical?.kind === 'member') figureMembers.utilisation = critical.id;
+  if (tension.id) figureMembers.tension = tension.id;
+  if (compression.id) figureMembers.compression = compression.id;
   figures.tension = tension.id ? `member ${tension.id}, ${kn(tension.value)} kN` : 'none';
   figures.compression = compression.id ? `member ${compression.id}, ${kn(compression.value)} kN` : 'none';
   for (const anchor of anchorsWithPiers(level, design.piers)) {
@@ -99,7 +105,7 @@ export function compareFigures(level: LevelSpec, design: Design, loadCase: LoadC
   if (a.vehicleS !== null && loadCase !== 'self-weight' && deck.length) {
     drawn = { wheels: vehicleWheels(deck, vehicle, a.vehicleS).map((w) => ({ x: w.x, y: w.y })), frontX: frontAxleX(deck, vehicle, a.vehicleS) };
   }
-  return { stable: true, freeJoints: [], members, vehicle: drawn, s: a.vehicleS, critical, figures };
+  return { stable: true, freeJoints: [], members, vehicle: drawn, s: a.vehicleS, critical, figures, figureMembers };
 }
 
 // ---- Where your materials differ from the solution's (AC-M9-17, amended 2026-11-29) ----
@@ -174,6 +180,28 @@ export function materialComparison(level: LevelSpec, mine: Design, solution: Des
   }
 
   const costDifference = Math.round(totalCost(level, mine) - totalCost(level, solution));
+  // Piers (AC-M13-18): said before the cost sentence, when the designs differ in them.
+  const myPiers = new Set(mine.piers ?? []);
+  const theirPiers = new Set(solution.piers ?? []);
+  const sameSet = myPiers.size === theirPiers.size && [...myPiers].every((x) => theirPiers.has(x));
+  const pierClause = sameSet ? '' : theirPiers.size > myPiers.size ? "The solution buys the pier; you haven't. " : "You've bought the pier; the solution doesn't. ";
   const second = costDifference === 0 ? 'Your design costs the same as the solution.' : `Your design costs ${money(Math.abs(costDifference))} ${costDifference > 0 ? 'more' : 'less'}.`;
-  return { diffs, matched, costDifference, line: `${first} ${second}` };
+  return { diffs, matched, costDifference, line: `${first} ${pierClause}${second}` };
+}
+
+/** The member of `to` in the same place as member `id` of `from` (both ends within 0.01 m, either order), or null. */
+export function counterpartMember(level: LevelSpec, from: Design, to: Design, id: string): string | null {
+  const pf = positionsOf(from, anchorsWithPiers(level, from.piers));
+  const pt = positionsOf(to, anchorsWithPiers(level, to.piers));
+  const m = from.members.find((q) => q.id === id);
+  const a = m && pf.get(m.a);
+  const b = m && pf.get(m.b);
+  if (!a || !b) return null;
+  const close = (p: Vec2, q: Vec2) => Math.hypot(p.x - q.x, p.y - q.y) <= SAME_PLACE + 1e-9;
+  const hit = to.members.find((q) => {
+    const c = pt.get(q.a);
+    const d = pt.get(q.b);
+    return !!c && !!d && ((close(a, c) && close(b, d)) || (close(a, d) && close(b, c)));
+  });
+  return hit?.id ?? null;
 }

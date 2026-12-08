@@ -3,7 +3,7 @@
 import type { LevelSpec } from './core/level';
 import type { Scene } from './core/scene';
 import { Game } from './game';
-import { Camera, frameScene, sceneScreenBox, type ScreenRect } from './render/camera';
+import { Camera, frameBox, frameScene, sceneScreenBox, type ScreenRect } from './render/camera';
 import { sceneOfInterest } from './render/scene-of-interest';
 import { mountLayout, type LayoutController } from './ui/layout-dom';
 import { backingSize } from './render/canvas-size';
@@ -134,6 +134,18 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     layoutCtl?.update();
     if (autoFrame && framed && (camera.center.x !== framed.x || camera.center.y !== framed.y || camera.zoom !== framed.zoom)) autoFrame = false;
     const free = freeRect();
+    if (game.frameRequest && !needsFit) {
+      // See it: zoom on what it marks, in the free rectangle as the panels have left it (AC-M13-17). The camera is then
+      // the player's own: opening panels moves it by the usual rule and doesn't frame the scene again.
+      frameBox(camera, game.frameRequest, free);
+      game.frameRequest = null;
+      autoFrame = false;
+      framed = null;
+      shifted = null;
+      lastFree = free;
+      dirty = true;
+      return;
+    }
     if (needsFit) {
       if (camera.viewport.width > 1 && camera.viewport.height > 1) {
         frameNow();
@@ -201,10 +213,6 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const explainPanel: ExplainPanel | null = opts.ui ? mountExplainPanel(opts.ui, game) : null;
   const compareView: CompareView | null = opts.ui ? mountCompareView(opts.ui, game, canvas, () => (dirty = true)) : null;
   const layoutCtl: LayoutController | null = opts.ui ? mountLayout(opts.ui, game, () => refresh()) : null;
-  game.centreCamera = (p) => {
-    camera.setView({ center: p });
-    dirty = true;
-  };
   // Browser history: each screen is a history entry, so Back goes back a screen (AC-M6-06). The replay is an entry
   // of its own over the result panel, so Back from the replay goes back to the panel (AC-M7-07).
   let restoring = false;

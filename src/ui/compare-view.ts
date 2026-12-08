@@ -2,9 +2,11 @@
 // Analysis's load case and slider, with the key figures. It replaces the main canvas, and its two panes share one camera,
 // so panning or zooming either moves both. DOM. Nothing in it edits the design.
 import type { Vec2 } from '../core/geometry';
+import { counterpartMember } from '../learning/compare';
 import { referenceOf } from '../learning/solution';
 import type { CompareData, Game } from '../game';
-import { Camera } from '../render/camera';
+import { Camera, frameScene } from '../render/camera';
+import { sceneOfInterest } from '../render/scene-of-interest';
 import { backingSize } from '../render/canvas-size';
 import { drawComparePane } from '../render/compare-view';
 import { CameraInput } from './input';
@@ -155,6 +157,45 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
   const solution = makePane('solution', 'The solution');
   const both = [mine, solution];
 
+  // A row that names a member highlights it in both panes while the pointer is over the row, or after a tap on it
+  // (AC-M13-18); a second tap lets go.
+  let hovered: { side: 'mine' | 'solution'; id: string } | null = null;
+  let tapped: { side: 'mine' | 'solution'; id: string } | null = null;
+  const rowOf = (pane: Pane, target: EventTarget | null) => {
+    const row = (target as HTMLElement | null)?.closest<HTMLElement>('[data-member]');
+    return row?.dataset.member ? { side: pane.side, id: row.dataset.member } : null;
+  };
+  const setRow = (what: 'hover' | 'tap', v: typeof hovered) => {
+    const cur = what === 'hover' ? hovered : tapped;
+    if (cur?.side === v?.side && cur?.id === v?.id) return;
+    if (what === 'hover') hovered = v;
+    else tapped = v;
+    onChange();
+  };
+  for (const pane of both) {
+    pane.figures.addEventListener('mouseover', (e) => setRow('hover', rowOf(pane, e.target)));
+    pane.figures.addEventListener('mouseleave', () => setRow('hover', null));
+    pane.figures.addEventListener('click', (e) => {
+      const r = rowOf(pane, e.target);
+      setRow('tap', r && tapped?.side === r.side && tapped.id === r.id ? null : r);
+    });
+  }
+  /** The members highlighted in a pane: where the materials differ, and the member a row has picked out. */
+  const highlightedIn = (p: Pane, diffs: string[]): string[] => {
+    const out = [...diffs];
+    const level = game.vehicleLevel;
+    const ref = referenceOf(game.level);
+    for (const pick of [hovered, tapped]) {
+      if (!pick || !ref) continue;
+      if (pick.side === p.side) out.push(pick.id);
+      else {
+        const other = pick.side === 'mine' ? counterpartMember(level, game.editor.design, ref, pick.id) : counterpartMember(level, ref, game.editor.design, pick.id);
+        if (other) out.push(other);
+      }
+    }
+    return [...new Set(out)];
+  };
+
   // One camera for both panes: panning or zooming either moves both the same way (decision 11).
   const camera = new Camera({ minZoom: 5, maxZoom: 400 });
   let inputs: { dispose(): void }[] = [];
@@ -177,13 +218,16 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
   };
 
   const figureRows = (pane: Pane, data: CompareData) => {
-    const f = (pane.side === 'mine' ? data.mine : data.solution).figures;
-    const key = JSON.stringify(f);
+    const figs = pane.side === 'mine' ? data.mine : data.solution;
+    const f = figs.figures;
+    const key = JSON.stringify([f, figs.figureMembers]);
     if (key === pane.key) return;
     pane.key = key;
     pane.figures.replaceChildren(
       ...Object.entries(f).map(([k, v]) => {
+        const named = figs.figureMembers[k];
         const row = el('div', { class: 'compare-row', 'data-testid': 'compare-row', 'data-key': k });
+        if (named) row.dataset.member = named;
         row.append(el('span', { class: 'compare-label' }, LABELS[k] ?? (k.startsWith('reaction-') ? `${k.slice(9)} reaction` : k)), el('span', { class: 'compare-value' }, v));
         return row;
       }),
@@ -195,7 +239,11 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
     view.hidden = !isOpen;
     mainCanvas.style.visibility = isOpen ? 'hidden' : '';
     if (isOpen && !wasOpen) open();
-    if (!isOpen && wasOpen) shut();
+    if (!isOpen && wasOpen) {
+      shut();
+      hovered = null;
+      tapped = null;
+    }
     wasOpen = isOpen;
     if (!isOpen) return;
     const data = game.compareData();
@@ -224,13 +272,23 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
     const rect = mine.canvas.getBoundingClientRect();
     camera.setViewport(rect.width, rect.height);
     if (needsFit) {
-      const b = game.level.buildArea;
-      camera.fitBounds({ minX: b.minX - MARGIN_M, maxX: b.maxX + MARGIN_M, minY: b.minY - MARGIN_M, maxY: b.maxY + MARGIN_M });
+      // Each design's scene of interest, as AC-M13-02 frames it: the level's, widened to take in every joint of either design.
+      // Both panes are the same size and share the camera, so one framing serves both.
+      const scene = sceneOfInterest(game.level);
+      for (const d of [game.editor.design, ref]) {
+        for (const j of d.joints) {
+          scene.minX = Math.min(scene.minX, j.x - MARGIN_M);
+          scene.maxX = Math.max(scene.maxX, j.x + MARGIN_M);
+          scene.minY = Math.min(scene.minY, j.y - MARGIN_M);
+          scene.maxY = Math.max(scene.maxY, j.y + MARGIN_M);
+        }
+      }
+      frameScene(camera, scene, { x: 0, y: 0, width: rect.width, height: rect.height });
       needsFit = false;
     }
     const level = game.vehicleLevel;
-    drawComparePane(mine.ctx, camera, level, game.editor.design, data.mine, dpr, data.materials.diffs.map((d) => d.yours));
-    drawComparePane(solution.ctx, camera, level, ref, data.solution, dpr, data.materials.diffs.map((d) => d.solution));
+    drawComparePane(mine.ctx, camera, level, game.editor.design, data.mine, dpr, highlightedIn(mine, data.materials.diffs.map((d) => d.yours)));
+    drawComparePane(solution.ctx, camera, level, ref, data.solution, dpr, highlightedIn(solution, data.materials.diffs.map((d) => d.solution)));
   };
 
   const info = (): CompareInfo | null => {
@@ -240,7 +298,7 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
       const r = p.canvas.getBoundingClientRect();
       return {
         side: p.side,
-        highlighted: data.materials.diffs.map((d) => (p.side === 'mine' ? d.yours : d.solution)),
+        highlighted: highlightedIn(p, data.materials.diffs.map((d) => (p.side === 'mine' ? d.yours : d.solution))),
         stable: f.stable,
         members: f.members.map((m) => ({ ...m })),
         freeJoints: [...f.freeJoints],

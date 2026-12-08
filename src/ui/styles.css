@@ -227,7 +227,8 @@
 }
 
 #ui .analysis-message {
-  flex-basis: 100%;
+  flex: 1 1 320px;
+  min-width: 0;
   padding: 4px 8px;
   border-radius: 6px;
   background: #fdecea;
@@ -280,6 +281,31 @@
 }
 #ui .anchor-label.over {
   background: #d32f2f;
+}
+
+#ui .colour-modes {
+  display: inline-flex;
+  gap: 4px;
+}
+#ui .mode-toggle {
+  font: inherit;
+  font-size: 13px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px 10px;
+  border: 1px solid #c7cfdb;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+#ui .mode-toggle[aria-pressed='true'] {
+  background: #e8f0fe;
+  border-color: #3b6fd4;
+  font-weight: 600;
+}
+#ui .compare-note {
+  color: #374151;
+  font-size: 13px;
 }
 
 #ui .scale {
@@ -997,6 +1023,13 @@
   gap: 6px;
 }
 
+#ui .compare-row[data-member] {
+  cursor: pointer;
+}
+#ui .compare-row[data-member]:hover {
+  background: #fff3c4;
+}
+
 #ui .compare-row .compare-label {
   min-width: 6.5em;
   color: #6b7280;
@@ -1294,4 +1327,24 @@
 /* The row's buttons keep their natural size, Explain included (AC-M13-14). */
 #ui .result-actions button {
   flex: 0 0 auto;
+}
+
+/* Touch (AC-M13-24): 44 px controls need the top bar's two rows to hold them all. The toolbar's padding is trimmed and the
+   HUD narrows and wraps, so the toolbar has room for two rows and none falls out of the bar, under the canvas. */
+@media (any-pointer: coarse) {
+  #ui .toolbar button {
+    padding: 4px 4px;
+  }
+
+  #ui .toolbar > * {
+    margin: 0 3px 4px 0;
+  }
+
+  #ui .hud {
+    display: block;
+    width: 140px;
+    white-space: normal;
+    text-align: right;
+    line-height: 1.3;
+  }
 }
