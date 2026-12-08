@@ -67,13 +67,16 @@ export interface Floor {
   water: { surface: string; deep: string; foam: string } | null;
 }
 
-/** The floor of the gap (AC-M14-20): the banks' lowest point, lowered if the water line would sit less than 0.25 m under what you can build on. */
+/**
+ * The floor of the gap (AC-M14-20, revised 2026-12-08). B is the lowest of the build area's bottom, the anchors and the pier slot tops, R the road's height.
+ * Every floor but the canyon's: the water line is min(B, R - 4) - 0.4, so 4.4 m below the road on levels 1 to 8, and the floor is a depth below it.
+ * A canyon: the line is the lower of the banks' lowest point plus the depth and B - 0.4 (with no banks, the first rule).
+ */
 export function floorOf(level: LevelSpec, mood: Mood): Floor {
   const { depth, kind, crossing } = mood.floor;
   const reach = Math.min(level.buildArea.minY, ...level.anchors.map((a) => a.y), ...(level.pierSlots ?? []).map((p) => p.y));
   const low = lowestBankY(level);
-  const lowered = low === null || low + depth > reach - 0.25 + 1e-9;
-  const y = lowered ? reach - 0.25 - depth : low;
-  return { y, lineY: y + depth, depth, kind, crossing, lowered: lowered && low !== null, bed: mood.floor.bed, water: mood.floor.water };
+  const lineY = kind === 'canyon' && low !== null ? Math.min(low + depth, reach - 0.4) : Math.min(reach, roadLevel(level) - 4) - 0.4;
+  const y = lineY - depth;
+  return { y, lineY, depth, kind, crossing, lowered: low !== null && y < low - 1e-9, bed: mood.floor.bed, water: mood.floor.water };
 }
-
