@@ -4,6 +4,7 @@
   "name": "Marsh",
   "difficulty": 7,
   "pack": "main",
+  "mood": "marsh-overcast",
   "tags": [
     "soil",
     "rock",

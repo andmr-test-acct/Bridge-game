@@ -4,6 +4,7 @@
   "name": "Heavy river",
   "difficulty": 8,
   "pack": "main",
+  "mood": "river-dusk",
   "tags": [
     "river",
     "truss",

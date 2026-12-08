@@ -13,9 +13,10 @@ describe('validateLevelFully', () => {
   it('a good level passes every check, in the order of the report', () => {
     const r = run(rawFixture('fx-medium'));
     expect(r.status).toBe('pass');
-    expect(r.checks.map((c) => c.name)).toEqual(['schema', 'feasibility', 'reference', 'margin', 'budget', 'stars', 'hints', 'calibration']);
-    expect(r.checks[1].message).toMatch(/^feasibility: reach, supports, cost lower bound \(\$800 ≤ \$/);
-    expect(r.checks[2].message).toBe('reference passes: car, $1,821');
+    expect(r.checks.map((c) => c.name)).toEqual(['schema', 'scenery', 'feasibility', 'reference', 'margin', 'budget', 'stars', 'hints', 'calibration']);
+    expect(r.checks[1]).toMatchObject({ name: 'scenery', status: 'info', code: null });
+    expect(r.checks[2].message).toMatch(/^feasibility: reach, supports, cost lower bound \(\$800 ≤ \$/);
+    expect(r.checks[3].message).toBe('reference passes: car, $1,821');
     expect(r.checks.at(-1)).toMatchObject({ status: 'info', message: 'not calibrated yet' });
   });
 

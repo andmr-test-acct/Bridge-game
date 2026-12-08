@@ -2,17 +2,21 @@
 // with the vehicle under the load case, or plainly with its free joints ringed when the design is unstable.
 import { positionsOf, type Design } from '../core/design';
 import type { Vec2 } from '../core/geometry';
-import { anchorsWithPiers, sceneOf, type LevelSpec } from '../core/level';
+import { anchorsWithPiers, type LevelSpec } from '../core/level';
 import type { CompareFigures } from '../learning/compare';
 import type { Camera } from './camera';
 import { DESIGN_COLOURS, drawVehicle } from './design-renderer';
 import { anchorSizePx, INK, jointRadiusPx, STRUCTURE_COLOURS } from './looks';
-import { drawScene } from './renderer';
+import { drawScenery } from './scenery-draw';
+import { sceneryOf } from './scenery';
+import { sceneryEnv } from './scenery-env';
 import { wholeMember } from './structure';
 import { drawAnchor, drawJoint, drawMember, drawPier } from './structure-draw';
 
 export function drawComparePane(ctx: CanvasRenderingContext2D, camera: Camera, level: LevelSpec, design: Design, figures: CompareFigures, dpr: number, highlighted: readonly string[] = []): void {
-  drawScene(ctx, camera, sceneOf(level), dpr);
+  // Each pane draws its own level's scenery, washed, with no grid and no crossings (AC-M14-23, 24); the main canvas's record is left alone.
+  const env = sceneryEnv();
+  drawScenery(ctx, camera, level, sceneryOf(level, camera, { look: 'compare', clock: env.clock, reducedMotion: env.reducedMotion, gridSize: 1, coarsePointer: env.coarsePointer }), dpr, { record: false });
   const s = (p: Vec2) => camera.worldToScreen(p);
   const anchors = anchorsWithPiers(level, design.piers);
   const pos = positionsOf(design, anchors);

@@ -7,6 +7,7 @@ import type { Vec2 } from './geometry';
 import { LevelError, RESTRICTED_RUN_IDS, type LevelSpec, type LoadedLevel } from './level';
 import { isMaterialId } from './materials';
 import { isVehicleId } from './vehicles';
+import { isMoodId } from './mood-ids';
 import { parseDesign, type Design } from './design';
 import { MATERIALS } from './materials';
 import { firstThirdOf, firstThirdRange } from '../learning/solution';
@@ -49,6 +50,10 @@ export function validateLevel(raw: unknown): string[] {
   if (typeof l.id !== 'string' || !l.id) err('id', 'must be a non-empty string');
   if (l.name !== undefined && typeof l.name !== 'string') err('name', 'must be a string');
   if (l.description !== undefined && typeof l.description !== 'string') err('description', 'must be a string');
+  if (l.mood !== undefined) {
+    if (typeof l.mood !== 'string') err('mood', 'must be a string');
+    else if (!isMoodId(l.mood)) err('mood', `unknown value '${l.mood}'`);
+  }
   if (!finite(l.gridSpacing) || l.gridSpacing <= 0) err('gridSpacing', 'must be a number > 0');
 
   const banks = isObj(l.terrain) && Array.isArray(l.terrain.banks) ? l.terrain.banks : null;
