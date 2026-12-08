@@ -121,6 +121,8 @@ export class Game {
   private settling = false;
   /** Centres the camera on a point; set by the app (See it, AC-M9-14). */
   centreCamera: ((p: Vec2) => void) | null = null;
+  /** See it asks the app to zoom on these world points once the panels have settled (AC-M13-17). */
+  frameRequest: Vec2[] | null = null;
 
   /** The Clear confirmation is open (AC-M8-24). Not part of the visit's help state, but it ends with it. */
   clearConfirm = false;
@@ -424,6 +426,7 @@ export class Game {
       this.analysis.setOpen(true);
       this.builder.setTool('select');
       this.builder.selection = target.joint ? { kind: 'joint', id: target.joint } : null;
+      this.builder.say('The Select tool is on: tap a joint to see its forces.');
     } else {
       // A problem Force Analysis can't show (a gap, a tilt, a step): Build, with Force Analysis closed, even if it was open
       // before the test (AC-M9-14).
@@ -433,10 +436,8 @@ export class Game {
     this.focus = focus;
     const sel = this.builder.selection;
     this.focusSelection = sel ? `${sel.kind}:${sel.id}` : null;
-    if (target.kind === 'build' && focus) {
-      const c = this.focusCentre(focus);
-      if (c) this.centreCamera?.(c);
-    }
+    const points = this.focusPoints(focus, this.builder.selection);
+    if (points.length) this.frameRequest = points;
     this.emit('change');
   }
 
@@ -446,20 +447,28 @@ export class Game {
     this.emit('change');
   }
 
-  /** The middle of what a focus marks, for centring the camera. */
-  private focusCentre(f: Focus): Vec2 | null {
+  /** What a focus marks, with the selected joint, as world points to frame the camera on (AC-M13-17). */
+  private focusPoints(f: Focus | null, selection: { kind: string; id: string } | null): Vec2[] {
     const pos = this.editor.positions();
     const pts: Vec2[] = [];
-    if (f.from) pts.push(f.from);
-    if (f.to) pts.push(f.to);
-    if (f.kind === 'member') for (const id of f.ids) {
-      const m = this.editor.design.members.find((q) => q.id === id);
-      if (m) pts.push(pos.get(m.a)!, pos.get(m.b)!);
+    if (f) {
+      if (f.from) pts.push(f.from);
+      if (f.to) pts.push(f.to);
+      if (f.kind === 'member') {
+        for (const id of f.ids) {
+          const m = this.editor.design.members.find((q) => q.id === id);
+          if (m) pts.push(pos.get(m.a)!, pos.get(m.b)!);
+        }
+      } else {
+        for (const id of f.ids) {
+          const p = pos.get(id);
+          if (p) pts.push(p);
+        }
+      }
     }
-    if (!pts.length) return null;
-    const xs = pts.map((p) => p.x);
-    const ys = pts.map((p) => p.y);
-    return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+    const joint = selection?.kind === 'joint' ? pos.get(selection.id) : undefined;
+    if (joint) pts.push(joint);
+    return pts;
   }
 
   /** The facts for the level's "Why this works", or null (cached per level). */

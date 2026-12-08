@@ -141,3 +141,29 @@ export function sceneScreenBox(camera: Camera, scene: Bounds): ScreenRect {
   const b = camera.worldToScreen({ x: scene.maxX, y: scene.minY });
   return { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y };
 }
+
+/**
+ * Zoom on `points` (world): their box, at least 4 m wide, fills about 40% of the free rectangle's width (never more than
+ * half), and no more than 80% of its height, within the camera's zoom limits; the box is centred in `free` (AC-M13-17).
+ */
+export function frameBox(camera: Camera, points: Vec2[], free: ScreenRect): void {
+  let minX = Math.min(...points.map((p) => p.x));
+  let maxX = Math.max(...points.map((p) => p.x));
+  const minY = Math.min(...points.map((p) => p.y));
+  const maxY = Math.max(...points.map((p) => p.y));
+  if (maxX - minX < 4) {
+    const mid = (minX + maxX) / 2;
+    [minX, maxX] = [mid - 2, mid + 2];
+  }
+  const w = maxX - minX;
+  const h = Math.max(maxY - minY, 1e-9);
+  camera.setView({ zoom: Math.min((0.4 * Math.max(free.width, 1)) / w, (0.8 * Math.max(free.height, 1)) / h) });
+  const z = camera.zoom;
+  const vp = camera.viewport;
+  camera.setView({
+    center: {
+      x: (minX + maxX) / 2 - (free.x + free.width / 2 - vp.width / 2) / z,
+      y: (minY + maxY) / 2 + (free.y + free.height / 2 - vp.height / 2) / z,
+    },
+  });
+}
