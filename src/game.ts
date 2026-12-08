@@ -120,7 +120,6 @@ export class Game {
   private materialCache: { key: string; value: MaterialComparison } | null = null;
   private settling = false;
   /** Centres the camera on a point; set by the app (See it, AC-M9-14). */
-  centreCamera: ((p: Vec2) => void) | null = null;
   /** See it asks the app to zoom on these world points once the panels have settled (AC-M13-17). */
   frameRequest: Vec2[] | null = null;
 

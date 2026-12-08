@@ -213,10 +213,6 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const explainPanel: ExplainPanel | null = opts.ui ? mountExplainPanel(opts.ui, game) : null;
   const compareView: CompareView | null = opts.ui ? mountCompareView(opts.ui, game, canvas, () => (dirty = true)) : null;
   const layoutCtl: LayoutController | null = opts.ui ? mountLayout(opts.ui, game, () => refresh()) : null;
-  game.centreCamera = (p) => {
-    camera.setView({ center: p });
-    dirty = true;
-  };
   // Browser history: each screen is a history entry, so Back goes back a screen (AC-M6-06). The replay is an entry
   // of its own over the result panel, so Back from the replay goes back to the panel (AC-M7-07).
   let restoring = false;
