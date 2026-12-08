@@ -1,4 +1,5 @@
 // M7 acceptance: the replay opens from the result panel (AC-M7-09), leaving it (AC-M7-07), and saved data
+// Revised 2026-11-30 for AC-M13-12 (a 1 s play-on after a win) and AC-M13-13 (the scene behind the result panel shows the moment of failure, and shows it again on leaving the replay).
 // (AC-M7-15).
 //
 // Contract (data-testid): the M6 result panel ("result-panel") gains "result-replay". Replay hides the panel and
@@ -13,6 +14,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { trackProblems, expectNoProblems } from '../../support/browser';
 import { analysis, byTestId, design, editor, loadFixture, useTestBuild } from '../../support/game';
 import { replay, simM7 } from '../../support/hook-m07';
+import { resultScene } from '../../support/hook-m13';
 import { openApp, passWithReference, result, runTest, screen, startLevel, starterLevel, useDesign } from '../../support/loop';
 import { clickAndRead, failureMarkFrame, openReplay, openWarren, seek, warrenDesign } from '../../support/replay';
 import { passCurrentLevel } from '../../support/level-by-id';
@@ -119,7 +121,8 @@ test('AC-M7-07: Result, Esc and the browser’s Back go back to the result panel
   await openWarren(page, build.url(), 'wood', ['truck']);
   const before = await design(page);
   const r = await runTest(page);
-  const stopped = await simM7(page);
+  const stopped = await resultScene(page);
+  expect(stopped?.kind, 'fixture check: the wood truss fails, so the scene shows the moment of failure').toBe('failure');
   const panelText = await byTestId(page, 'result-panel').innerText();
 
   for (const leave of ['result', 'esc', 'back'] as const) {
@@ -137,7 +140,7 @@ test('AC-M7-07: Result, Esc and the browser’s Back go back to the result panel
     expect(await result(page), leave).toEqual(r);
     expect(await byTestId(page, 'result-panel').innerText(), leave).toBe(panelText);
     for (const b of ['result-back', 'result-levels', 'result-replay']) await expect(byTestId(page, b), `${leave}: ${b}`).toBeVisible();
-    expect(await simM7(page), `${leave}: the run's last frame, as it was`).toEqual(stopped);
+    expect(await resultScene(page), `${leave}: the moment of failure again, as it was (AC-M13-13)`).toEqual(stopped);
   }
 });
 
@@ -232,7 +235,7 @@ test('AC-M7-07: a new test makes a new replay', async ({ page }) => {
   const r = await runTest(page);
   expect(r.outcome).toBe('win');
   const second = await openReplay(page);
-  expect(second.frameCount).toBe(second.resultFrame + 181);
+  expect(second.frameCount).toBe(second.resultFrame + 61); // a win: 1 s of play-on (AC-M13-12)
   expect(second.resultFrame).not.toBe(first.resultFrame);
   expect(second.marks.map((m) => m.kind)).toEqual(['result']);
   expect((await seek(page, 0)).members.every((m) => !m.broken)).toBe(true);

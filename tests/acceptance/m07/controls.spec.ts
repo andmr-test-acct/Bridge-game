@@ -1,4 +1,5 @@
 // M7 acceptance: scrubbing (AC-M7-03), marks on the scrubber and Jump to failure (AC-M7-04), and playing, slow
+// Revised 2026-11-30 for AC-M13-12: after a loss the replay has resultFrame + 121 frames (a 2 s play-on; it was 3 s).
 // motion, stepping and keys (AC-M7-05).
 //
 // Contract (data-testid, see opening.spec.ts): "replay-scrubber" is an <input type="range"> with min 0,
@@ -51,7 +52,7 @@ const scrubValue = async (page: Page) => Number(await scrubber(page).inputValue(
 test('AC-M7-03: the scrubber runs over every frame; its value, the clock and the state are always the frame shown', async ({ page }) => {
   const opened = await woodReplay(page);
   const last = opened.frameCount - 1;
-  expect(opened.frameCount).toBe(opened.resultFrame + 181);
+  expect(opened.frameCount).toBe(opened.resultFrame + 121); // a loss: 2 s of play-on (AC-M13-12)
   await expect(scrubber(page)).toHaveAttribute('min', '0');
   await expect(scrubber(page)).toHaveAttribute('max', String(last));
   await expect(scrubber(page)).toHaveAttribute('step', '1');
@@ -65,7 +66,8 @@ test('AC-M7-03: the scrubber runs over every frame; its value, the clock and the
     await expect(byTestId(page, 'replay-clock')).toHaveText(clockText(k));
   }
   // The clock keeps going past the result during the play-on; the result mark shows when the result came.
-  expect(last / 60).toBeGreaterThan(opened.resultFrame / 60 + 2.9);
+  // Revised 2026-12-07 (AC-M13-12: the play-on after a loss is 2 s)
+  expect(last / 60).toBeGreaterThan(opened.resultFrame / 60 + 1.9);
   expect(opened.marks.filter((m) => m.kind === 'result').map((m) => m.frame)).toEqual([opened.resultFrame]);
 });
 

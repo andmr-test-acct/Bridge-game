@@ -1,10 +1,11 @@
 // M7 acceptance: the replay re-runs the test and stores nothing per frame (AC-M7-01), it matches the run bit for bit
+// Revised 2026-11-30 for AC-M13-12: the play-on is 60 frames (1 s) after a win and 120 (2 s) after a loss; it was 180.
 // however a frame is reached (AC-M7-02), and the marks (AC-M7-08).
 //
 // Contract (docs/acceptance/M07-replay.md, Conventions; decision 1: re-run, not recorded):
 //   Frames: frame 0 is the state when Test is pressed (after the static start); frame k is the state after k calls
 //   to sim.step(), at simulated time k/60 s. The replay covers every frame from 0 to the frame on which the run
-//   stops: resultFrame + 180, where resultFrame = round(SimResult.duration × 60).
+//   stops: resultFrame + 60 after a win, resultFrame + 120 after a loss, where resultFrame = round(SimResult.duration × 60).
 //   src/replay/frame.ts exports
 //     ReplayFrame = { index: number; time: number; joints: Float64Array (x, y interleaved, in sim.nodes order);
 //                     utilisation: Float64Array; broken: Uint8Array (both in sim.members order);
@@ -48,7 +49,8 @@ import { REPO_ROOT } from '../../support/repo';
 import { loadTruss } from '../../support/trusses';
 
 const read = (rel: string) => fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures', rel), 'utf8');
-const PLAY_ON_FRAMES = 180;
+/** The play-on after the result (AC-M13-12): 60 frames after a win, 120 after a loss. */
+const playOnFrames = (sim: Simulation) => (sim.result().outcome === 'win' ? 60 : 120);
 /** The longest possible run: the default 60 s time limit plus the play-on, with some slack. */
 const MAX_FRAMES = 63 * 60 + 60;
 
@@ -80,7 +82,7 @@ const soilPullOut = (): SimModel => ({
 function playOut(sim: Simulation, log?: RunLog, each?: (sim: Simulation) => void): number {
   let resultFrame: number | null = null;
   each?.(sim);
-  while (resultFrame === null || sim.frameIndex < resultFrame + PLAY_ON_FRAMES) {
+  while (resultFrame === null || sim.frameIndex < resultFrame + playOnFrames(sim)) {
     if (sim.frameIndex >= MAX_FRAMES) throw new Error('the run never reached a result');
     sim.step();
     log?.capture();
@@ -162,7 +164,7 @@ function frameDifference(f: ReplayFrame, sim: Simulation): string | null {
 // ---- AC-M7-01 ----
 
 describe('AC-M7-01: the replay re-runs the test; nothing is stored per frame', () => {
-  it('AC-M7-01: a test logs frames 0 to resultFrame + 180; nothing while paused or after the run stops; the replay shows frame k at k/60 s', () => {
+  it('AC-M7-01: a test logs frames 0 to resultFrame + 120 (a loss); nothing while paused or after the run stops; the replay shows frame k at k/60 s', () => {
     const session = new TestSession(level(['truck']), wood);
     const source = session.replaySource;
     expect(source.frameCount, 'frame 0 counts from the moment Test is pressed').toBe(1);
@@ -184,18 +186,18 @@ describe('AC-M7-01: the replay re-runs the test; nothing is stored per frame', (
     const resultFrame = Math.round(result.duration * 60);
     expect(result.outcome, 'fixture check: the wood truss loses under the truck').toBe('lose');
     expect(session.replaySource.resultFrame).toBe(resultFrame);
-    expect(session.sim.frameIndex, 'the run stops 180 frames after the result').toBe(resultFrame + PLAY_ON_FRAMES);
-    expect(session.replaySource.frameCount).toBe(resultFrame + 181);
+    expect(session.sim.frameIndex, 'the run stops 120 frames after a loss’s result').toBe(resultFrame + 120);
+    expect(session.replaySource.frameCount).toBe(resultFrame + 121);
 
     const player = new ReplayPlayer(session.replaySource);
-    for (const k of [0, 1, 59, 60, resultFrame, resultFrame + 180]) {
+    for (const k of [0, 1, 59, 60, resultFrame, resultFrame + 120]) {
       player.seek(k);
       expect(player.current().index).toBe(k);
       expect(player.current().time).toBe(k / 60);
     }
 
     for (let i = 0; i < 8; i++) session.advance(0.25);
-    expect(session.replaySource.frameCount, 'nothing is logged after the run stops').toBe(resultFrame + 181);
+    expect(session.replaySource.frameCount, 'nothing is logged after the run stops').toBe(resultFrame + 121);
   });
 
   it('AC-M7-01: nothing is logged in Build mode; each test starts its own log at frame 0', () => {
@@ -322,7 +324,7 @@ describe('AC-M7-02: the replay matches the run bit for bit', () => {
         liveFrames.push(f);
       });
       s.check(live);
-      expect(log.frameCount).toBe(resultFrame + 181);
+      expect(log.frameCount).toBe(resultFrame + 1 + playOnFrames(live));
       expect(liveFrames).toHaveLength(log.frameCount);
 
       // Stepping forward through every frame.
@@ -370,7 +372,7 @@ function observedBreaks(make: () => Simulation, soilAnchors: string[]): { member
   const out: { member: string | null; anchor: string | null; frame: number }[] = [];
   const seen = new Set<string>();
   let resultFrame: number | null = null;
-  while (resultFrame === null || sim.frameIndex < resultFrame + PLAY_ON_FRAMES) {
+  while (resultFrame === null || sim.frameIndex < resultFrame + playOnFrames(sim)) {
     sim.step();
     for (const id of sim.members) {
       if (!seen.has(id) && sim.member(id).broken) {

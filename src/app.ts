@@ -139,6 +139,9 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
         frameNow();
         needsFit = false;
       }
+    } else if (game.test) {
+      // Test mode, the result panel and the replay leave the camera where it is, whatever the panels do to the free
+      // rectangle (AC-M13-13); `lastFree` stays as it was in Build, so closing them goes back as before.
     } else if (lastFree && !sameRect(lastFree, free)) {
       if (autoFrame) {
         shifted = null;
@@ -159,6 +162,27 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
         lastFree = free;
       }
     }
+  };
+  // AC-M13-13: the camera doesn't move for the result scene, except up by the least amount that brings the failed
+  // member's ends (or the anchor) inside the free rectangle, out from under the bottom band.
+  const keepFailureInView = () => {
+    const scene = game.resultScene;
+    const player = scene?.player;
+    const h = scene?.highlight;
+    if (!scene || !player || !h) return;
+    refresh();
+    const free = freeRect();
+    const bottom = free.y + free.height - 24;
+    let over = 0;
+    for (const id of h.joints) {
+      const p = camera.worldToScreen(player.sim.position(id));
+      over = Math.max(over, p.y - bottom);
+    }
+    if (over <= 0) return;
+    const c = camera.center;
+    camera.setView({ center: { x: c.x, y: c.y - over / camera.zoom } });
+    // Still the framed view as far as the free rectangle is concerned: closing the panel frames it afresh.
+    framed = { x: camera.center.x, y: camera.center.y, zoom: camera.zoom };
   };
   const onFitView = () => {
     refresh();
@@ -265,6 +289,10 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       game.test.advance(elapsed);
       // The run has stopped: score it and show the result panel (AC-M6-13).
       if (game.test.ended && !game.result) game.finishTest();
+      const scene = game.resultScene;
+      if (scene && !scene.ready) {
+        if (scene.work()) keepFailureInView();
+      }
       dirty = true;
     }
     if (syncSize()) dirty = true;
