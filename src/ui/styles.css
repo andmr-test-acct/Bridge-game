@@ -1023,6 +1023,13 @@
   gap: 6px;
 }
 
+#ui .compare-row[data-member] {
+  cursor: pointer;
+}
+#ui .compare-row[data-member]:hover {
+  background: #fff3c4;
+}
+
 #ui .compare-row .compare-label {
   min-width: 6.5em;
   color: #6b7280;
