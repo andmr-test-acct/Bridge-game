@@ -1,6 +1,6 @@
 # M13: Usability Fixes, Acceptance Criteria
 
-**Status:** Approved 2026-11-30 (decisions recorded). 24 criteria (AC-M13-01 to 24). The user approved the updates to earlier milestones' tests listed below, each with a dated note.
+**Status:** Approved 2026-11-30 (decisions recorded). 24 criteria (AC-M13-01 to 24); AC-M13-25 added 2026-12-08 (the user agreed), so 25. The user approved the updates to earlier milestones' tests listed below, each with a dated note.
 **Goal:** fix what the usability audit and the M11 play-test found, through behaviour, layout and wording: panels with fixed places, a camera that frames what's left visible, quicker building, results that show what went wrong, and explanations in plain words. Then M14 can restyle the game without moving anything (REQUIREMENTS §16).
 **Built on:** the M11 build, branch `claude/bridge-m11-build`, which isn't merged yet. All ten levels, and M2 to M12 as built.
 **Inputs:**
@@ -299,6 +299,18 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - On the laptop at 1280 × 800, the same no-overlap and minimum-space rules (AC-M13-01 and 02) hold.
   - iPad portrait isn't a target: it may need panning, but nothing may crash or stop working.
 
+- **AC-M13-25** `[Browser]` + `[Logic]` (§4; audit: the user's play-test of First crossing, 2026-12-08; revises AC-M4-16; design mock-up `docs/design/fa-unstable-mockup.jpg`, version 2). **An unstable design's warning is always in view, and says why nothing is shown.** *Added 2026-12-08 (the user's play-test of First crossing, raised by the M13d build chat; the user agreed).*
+  - **The warning comes first.** With Force Analysis open on an unstable design (`getAnalysis().stable` is `false`), the bar (`analysis-bar`) shows only the load-case choice (`load-case`) and the warning (`analysis-message`), on its first row, in the existing warning box (pink background, dark red bold text). The vehicle slider (`vehicle-position`, `vehicle-position-label`), the legend (`analysis-legend`, a new test ID), the scale label (`analysis-scale`), the explainer (`analysis-explainer`) and the colour-mode toggles (`analysis-mode-scaled`, `analysis-mode-capacity`, AC-M13-16) are hidden, since none of them means anything without a solution.
+  - **Always in view:** at 1024 × 768, 1280 × 800 and in iPad landscape, the whole of `analysis-message` lies inside the bar's visible box (its scroll position at 0), within 1 px, with the bar still within its 72 px cap (AC-M13-01). The bar doesn't need scrolling to show it.
+  - **The wording** (replaces AC-M4-16's): "This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest." `getAnalysis().message` reports the same text.
+  - **When it becomes stable** (you add the missing member while Force Analysis is open, AC-M4-17), the warning goes and the slider, legend, scale, explainer and toggles come back, with the slider where it was.
+  - **Switching load case** keeps the warning first: every load case of an unstable design shows the same bar.
+  - **No vehicle:** an unstable design draws no vehicle in any load case, as today (AC-M4-16). M14b's AC-M14-10 already says so.
+  - **The rings stand out:** each free joint (`getAnalysis().freeJoints`) gets a red ring at least 4 px wide, with a radius at least 14 px, over a white halo at least 4 px wider than the ring (2 px each side), so it shows against the dark road and the ground. Checked by an integration test (recording canvas); in M14a the ring's colour becomes the danger red `#e53935` and AC-M14-05's "radius + 3" minimum still holds.
+  - **The compare view** (M9) keeps its short "Unstable — add bracing" pane text (AC-M9-17); only the bar's warning changes.
+  - *Revises AC-M4-16 (dated note added there):* "*Revised by AC-M13-25 (2026-12-08):* the message is 'This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.', shown first in the bar."
+  - *Slice:* M13e (Analysis and touch), built with AC-M13-16, since both change the bar.
+
 ## Earlier criteria this revises, and tests likely to need updating
 Each old criterion gets a dated note, "Revised by AC-M13-NN (2026-11-30)". The test-writer updates the tests below once this file is approved. The list is from searching `tests/` on `origin/claude/bridge-m11-build`.
 
@@ -315,6 +327,7 @@ Each old criterion gets a dated note, "Revised by AC-M13-NN (2026-11-30)". The t
 | Stars on tiles and the panel (AC-M13-15) | AC-M6-08, AC-M8-08 | `tests/acceptance/m06/flow.spec.ts`, `m08/assisted.spec.ts` |
 | The layout (AC-M13-01 to 03, 05) | AC-M8-20, AC-M9-13, AC-M9-21, AC-M12-06, AC-M12-13 | `tests/acceptance/m08/touch.spec.ts`, `m09/touch.spec.ts`, `m09/explain.spec.ts` (panel positions), `m12/layout.spec.ts`, `m06/flow.spec.ts` (AC-M6-22) |
 | The scene behind the result panel (AC-M13-13) | AC-M7-07 | `tests/acceptance/m07/opening.spec.ts` |
+| The unstable warning first, its wording and the rings (AC-M13-25, added 2026-12-08) | AC-M4-16 | `tests/acceptance/m04/analysis-view.spec.ts`, `tests/acceptance/m09/see-it.spec.ts` (and its `tests/m13-updates/` copy), `tests/e2e/wf02-analyse.spec.ts`, `tests/integration/analysis-view.test.ts`, `tests/support/hook.ts` (comment only) |
 | Drawing order (AC-M13-11) | none | `tests/integration/design-renderer.test.ts` |
 | See it, the compare view and Load into editor (AC-M13-17, 18, 22) | AC-M9-14, AC-M9-17, AC-M8-06 | `tests/acceptance/m09/see-it.spec.ts`, `m09/compare-materials.spec.ts`, `m09/why.spec.ts`, `tests/unit/learning/material-diff.test.ts`, `m08/load.spec.ts` |
 | A deck that isn't Road (AC-M13-20) | AC-M9-07 | `tests/acceptance/m09/rules.test.ts` (new variant only) |
