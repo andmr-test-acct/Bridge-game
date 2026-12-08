@@ -1,6 +1,6 @@
 # M14: Visual Polish, Acceptance Criteria
 
-**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: Approved 2026-12-07 (decisions B1 to B9 and Q1 to Q4 recorded; layout-dependent numbers provisional until M13b is merged)**; **M14e: pass 1 outline 2026-12-08 (AC-M14-29 to 40, decisions E1 to E13 open)**; M14d pass 1. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
+**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: Approved 2026-12-07 (decisions B1 to B9 and Q1 to Q4 recorded; layout-dependent numbers provisional until M13b is merged)**; **M14e: pass 1 decisions approved 2026-12-08 (E1 to E13 as recommended, with the design check's guards; pass 2 waits for M13e)**; M14d pass 1. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
 
 **M14a decisions (approved 2026-12-01, all as recommended):** (A1) members' touch pick radius stays AC-M12-03's 20 px (no member is drawn wider than 14.5 px from its centre line), replacing the design check's "about 22 px"; (A2) joints capped at 8–12 px radius, anchors at 9–24 px; (A3) the 8 px joint minimum stays, checked on Last crossing on the iPad in play-test; (A4) a broken member is two short outlined, splintered stubs (22% each), not halves; (A5) tested mostly as [Logic] through a DOM-free `drawnStructure(game, camera)`, with three browser tests; (A6) the toolbar's material swatches get a 1 px ink border in M14a.
 
@@ -928,7 +928,23 @@ Numbered so you can answer in one message. (play) marks a choice you'll see.
 
 ---
 
-## M14e: panels, buttons, icons, stars, sun (pass 1 draft outline, not approved)
+## M14e: panels, buttons, icons, stars, sun (pass 1 outline; decisions approved 2026-12-08)
+
+**Decisions approved 2026-12-08** (the user agreed E1 to E13 as recommended, with the guards from the design check `docs/design/m14e-pass1-check.md`; mock-up `docs/design/m14e-mock.jpg`). Pass 2 (the full criteria) and the tests wait until M13e is built and the items marked "Re-probe once M13e is built" are re-probed.
+- **E1:** two slices: M14e1 (AC-M14-29 to 35) first, then M14e2 (36 to 40).
+- **E2:** corners: panels 14 px, buttons 10 px, compact buttons 6 px. *Guard:* the 6 px goes with the compact button size (the laptop toolbar's 23.6 px buttons), not with "laptop"; touch buttons keep 10 px.
+- **E3:** a 3 px ink lip at 18% under panels and buttons; while held, the lip shrinks to 1 px and the button moves down 2 px (no movement with reduced motion). *Guard:* the lip is a box-shadow and the move a transform, so neither takes layout space; the bars mustn't clip the lip.
+- **E4:** a toggle that's on: tint `#f1e9f8`, grape border, a 2 px grape ring inside it (an inset shadow), grape text at weight 600. *Guard:* the bold width is reserved, so turning a toggle on never moves a neighbour (AC-M13-03).
+- **E5:** the game's own line icons on a 24-unit grid, 2 px stroke, round ends, `currentColor`; 14 px in the laptop toolbar, 16 px elsewhere. *Guard:* the laptop's first toolbar row has 35.4 px spare, so icon widths are measured before building; touch buttons set height and `min-width` so nothing shrinks them below 44 px.
+- **E6:** every glyph in a control becomes an icon (the list in E6 below); the text stars in "★★ at $X or less" and Slow-mo's "¼×" stay as text.
+- **E7:** SVG stars with a 1.5 px ink outline, 20 px on the result panel and 16 px on tiles; two test files change (table below). Check the half-filled star at 16 px in play-test.
+- **E8:** *the alternative, as the design check advised:* each earned star starts at 30% size and fades in, growing to 1.15 then 1 over 120 ms, each 120 ms after the one before; empty outlines are there at once; no pop with reduced motion. A star is never invisible, so tests don't wait on it.
+- **E9:** the sun at 12% / 88% of the free rectangle's width; 30% down (morning, sunset, dusk), 20% (afternoon), 12% (midday); moved straight up until 8 px clear of the framed build area; placed when the camera frames, fixed on screen otherwise. Play-test the 30% sun on the iPad.
+- **E10:** an M14e criterion (AC-M14-38) with a dated note on AC-M13-02: the camera frames the scene plus 30 px clear right of the pole.
+- **E11:** "Show hints"; the hint button's minimum width is set by "No more hints", so no label change moves Speed and Test (closes AC-M13-03's gap). Check that it fits the iPad's toolbar row.
+- **E12:** the result title is in ink.
+- **E13:** the 35% ink dim covers the whole screen for the two modal dialogs only; the menu and level select keep their pale wash; the result panel has none.
+- **Blocker found in pass 1:** the iPad touch toolbar bug (Risks below) goes to the M13e build chat under AC-M13-24 (raised 2026-12-08); AC-M14-34 is re-probed once it's fixed.
 Built fourth, after M14a, M14c and M14b (and after all of M13). **IDs start at AC-M14-29**, so M14d's unapproved outline keeps AC-M14-25 to 28. Decisions for this slice are numbered E1 to E13 (below). Probes ran against `main` at `853f8ec` (M13a to d built; M13e not merged; M14a to c not built yet, so the sun is placed as AC-M14-22 specifies, not as drawn).
 
 **Scope.** Exactly the "Deferred to M14e" table: the panels' and buttons' look (brief §1.5, §3.10); inline SVG icons in place of glyphs and emoji; the stars' look and pop-in (brief §4); the sun's place in the free scene rectangle and rule C5; the contrast checks "as framed" and the 44 × 44 px re-check of the restyled chrome; framing at least 30 px clear to the right of the flag pole; and a way back to hidden hints.
@@ -1005,7 +1021,7 @@ Built fourth, after M14a, M14c and M14b (and after all of M13). **IDs start at A
 
 *CI time budget (estimate):* M14e1 about 2.5–3 minutes (about eight browser tests at 15–25 s, logic under 5 s); M14e2 about 1.5–2 minutes (about five browser tests; the DOM-free framing sweep, 40 framings, under 5 s). Neither pushes an acceptance job past 20 minutes on its own; to be checked against the job's length when the tests are written.
 
-### Decisions for you (E1 to E13)
+### Decisions for you (E1 to E13): as asked (answered 2026-12-08, above)
 Numbered so you can answer in one message. (play) marks a choice you'll see; each is checked in play-test.
 - **E1. Slices.** **Recommended: two slices, M14e1 (29 to 35) first, then M14e2 (36 to 40).** Alternative: one slice of 12.
 - **E2. Corners (play).** **Recommended: panels 14 px and buttons 10 px, as the brief says, but 6 px on the laptop's compact toolbar buttons**, which are 23.6 px tall, so 10 px would make them almost pills. Alternative: 10 px everywhere.
