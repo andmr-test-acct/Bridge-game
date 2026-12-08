@@ -409,7 +409,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - **The gorge's far wall:** a box from `road.start.x` to `road.end.x`, from road level down to the floor's `y`, in `farWall`, drawn behind the banks.
     - *Probed 2026-12-07:* `ground.ts` and the level files → on every bundled level the road's ends are the banks' inner top corners (for example First crossing: road 0 to 8 m, banks −6 to 0 and 8 to 14 m).
   - **`validate-levels`** prints a note straight after "✓ schema" for each level that passes the schema:
-    - Soft ground: `  · scenery: mood farmland-afternoon; floor 6 m below the road (ditch, 0.3 m of water); bank 1: soil (anchor A1); bank 2: soil (anchor A2)`;
+    - Soft ground: `  · scenery: mood farmland-afternoon; floor 4.7 m below the road (ditch, 0.3 m of water); bank 1: soil (anchor A1); bank 2: soil (anchor A2)`; *revised 2026-12-08 (AC-M14-20's new floor rule): was "floor 6 m".*
     - Last crossing: `  · scenery: mood canyon-sunset; floor 14 m below the road (canyon, no water); bank 1: soil (anchor A1); bank 2: soil (anchor A2); bank 3: high rock; bank 4: high rock`;
     - several soil anchors on one bank: `soil (anchors A1, A3)`; a level without `mood`: `mood meadow-morning (default)`.
     - With `--json` it's a check `{ name: 'scenery', status: 'info', code: null, message: 'scenery: …' }`.
@@ -418,7 +418,13 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - **`[Browser]` wiring:** on Soft ground, `getScenery()` reports mood `farmland-afternoon` from the level and banks `soil` (A1) and `soil` (A2), and equals `sceneryOf(level, camera, …)` for that frame.
 - **AC-M14-20** `[Logic]` + `[Browser]` (§11; brief §3.2, §3.3; decisions 3, C1, C2, C10). **A floor to every gap; what falls past it is hidden, and each crossing is listed.**
   - **The floor** (`floorOf`, in metres). Let B be the lowest of the build area's bottom, every anchor and every pier slot's top (what you can build on).
-    - `y` is the lowest bank point, unless that would put the water line less than 0.25 m below B: then `y = B − 0.25 − depth` and `lowered` is true. A level with no banks gets that same floor.
+    - ~~`y` is the lowest bank point, unless that would put the water line less than 0.25 m below B: then `y = B − 0.25 − depth` and `lowered` is true. A level with no banks gets that same floor.~~
+    - *Revised 2026-12-08 (M14c play-test: the line looked too low on levels 1 to 4 and 7, below the bottom of the opening view; the user agreed):* the line is set first, and the bed sits the mood's depth below it. Let R be the road's height.
+      - **Every floor kind except `canyon`:** `lineY = min(B, R − 4) − 0.4`. On levels 1 to 8 that is 4.4 m below the road, where Cable stays' line already was. Each mood keeps its own depth (AC-M14-17 is unchanged); the ground under the water comes up instead.
+      - **Canyons** keep the banks' bottom: `lineY = min(lowest bank point + depth, B − 0.4)`. With no banks, a canyon follows the rule above.
+      - `y = lineY − depth`. `lowered` is true when there are banks and `y` is below their lowest point (then the bed is drawn below the banks' bottom, and `validate-levels` warns as below).
+      - This also settles the open test case with the sign error: build area 5.1 m down on First crossing puts the bed exactly at the banks' bottom (not lowered); 5.2 m down lowers it to 6.1 m.
+      - *Probed 2026-12-08* (scratch copy of the M14c build with this rule): screenshots of all ten levels on the laptop show the line in the opening view on every level; M14c's crossing tests pass unchanged (on every wrong attempt nothing goes below 4 m under the road before the result frame, and no reference goes below 2 m), as do M14b's logic tests and M14c's browser tests; the four revised tests in `scenery-terrain.test.ts` pass with the rule and fail on the build as it was.
     - `lineY = y + depth`: the water's surface, or the bed where there's no water.
     - A lowered floor makes `validate-levels` warn (code `floor-lowered`), word for word: "floor-lowered: the floor is drawn N m below the road, not at the banks' bottom (M m), so the water stays below where you can build" (question P6). N and M are plain decimals with trailing zeros dropped (8.75, 6). *Revised 2026-12-07 (the test-writer needed the format; the user agreed).*
     - *Probed 2026-12-07:* `ground.ts` and `crossings.ts` → no bundled level is lowered. The lines:
@@ -431,6 +437,8 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
       | River crossing, Cable stays, Heavy river | 6 m | 4.4 m (0.4 m below the build area, the closest) |
       | Marsh | 6 m | 5.5 m |
       | The canyon, Last crossing | 14 m | 14 m |
+
+      *Revised 2026-12-08 (the new rule above), the bed (`y`) and the line, below the road:* First crossing, Wider gap and Marsh 4.9 m and 4.4 m; Stronger stuff 4.5 m and 4.4 m; Soft ground 4.7 m and 4.4 m; River crossing, Cable stays and Heavy river 6 m and 4.4 m (unchanged); the canyons 14 m and 14 m (unchanged). The shallow fixture: bed 8.9 m, line 8.4 m, lowered; its warning reads "the floor is drawn 8.9 m below the road, not at the banks' bottom (6 m), …".
 
   - **Drawing:**
     - the bed fills from `y` down to the bottom of the view, across the whole width, behind the banks, so no sky shows under a bank (as it does today);
