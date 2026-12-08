@@ -9,6 +9,10 @@
 //   tools/validate-levels.ts and src/validation/validate.ts: a check { name: 'scenery', status: 'info', code: null, message }
 //                          straight after 'schema'; a warning check with code 'floor-lowered' for a lowered floor.
 // Fixture: tests/fixtures/levels/m14c-shallow.json (First crossing with a build area reaching 8 m down; the banks end at 6 m).
+// Revised 2026-12-08 for AC-M14-20's new floor rule (M14c play-test; the user agreed): the line sits 0.4 m below B (the lowest
+// place you can build), never higher than 4.4 m below the road; canyons keep the banks' bottom unless that is less than 0.4 m
+// below B; the bed is the line less the mood's depth; lowered means the bed is below the banks' bottom. This also replaces
+// the old 'just' case, whose numbers had a sign error (docs/m14c-for-planning.md).
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -131,7 +135,7 @@ describe('AC-M14-19: validate-levels prints each bank’s ground', () => {
     const lines = r.stdout.split('\n');
     const i = lines.indexOf('  ✓ schema');
     expect(i, `a "✓ schema" line in:\n${r.stdout}`).toBeGreaterThanOrEqual(0);
-    expect(lines[i + 1]).toBe('  · scenery: mood farmland-afternoon; floor 6 m below the road (ditch, 0.3 m of water); bank 1: soil (anchor A1); bank 2: soil (anchor A2)');
+    expect(lines[i + 1]).toBe('  · scenery: mood farmland-afternoon; floor 4.7 m below the road (ditch, 0.3 m of water); bank 1: soil (anchor A1); bank 2: soil (anchor A2)');
     expect(lines.filter((l) => l.startsWith('  · calibrated')).length, 'the calibration note is still last').toBe(1);
   }, 60_000);
 
@@ -168,19 +172,19 @@ describe('AC-M14-19: validate-levels prints each bank’s ground', () => {
 
 describe('AC-M14-20: a floor to every gap', () => {
   const LINES: Record<string, [number, number]> = {
-    'first-crossing': [-6, -5.5],
-    'wider-gap': [-6, -5.5],
-    'stronger-stuff': [-6, -5.9],
-    'soft-ground': [-6, -5.7],
+    'first-crossing': [-4.9, -4.4],
+    'wider-gap': [-4.9, -4.4],
+    'stronger-stuff': [-4.5, -4.4],
+    'soft-ground': [-4.7, -4.4],
     'river-crossing': [-6, -4.4],
     'cable-stays': [-6, -4.4],
     'heavy-river': [-6, -4.4],
-    marsh: [-6, -5.5],
+    marsh: [-4.9, -4.4],
     'the-canyon': [-14, -14],
     'last-crossing': [-14, -14],
   };
 
-  it('AC-M14-20: floorOf puts the floor at the banks’ bottom and the line at the water’s surface, as probed on every bundled level; none is lowered', () => {
+  it('AC-M14-20: floorOf puts the line 4.4 m below the road on levels 1 to 8 (0.4 m below where you can build, never higher) and the canyons’ at the banks’ bottom; the bed is the line less the depth; none is lowered', () => {
     for (const level of LEVELS) {
       const mood = moodFor(level);
       const f = floorOf(level, mood);
@@ -188,13 +192,13 @@ describe('AC-M14-20: a floor to every gap', () => {
       expect(f.y, `${level.id} floor`).toBeCloseTo(y, 9);
       expect(f.lineY, `${level.id} line`).toBeCloseTo(lineY, 9);
       expect([f.depth, f.kind, f.crossing, f.lowered], level.id).toEqual([mood.floor.depth, mood.floor.kind, mood.floor.crossing, false]);
-      // The line is at least 0.25 m below everything you can build on.
+      // The line is at least 0.4 m below everything you can build on.
       const lowest = Math.min(level.buildArea.minY, ...level.anchors.map((a) => a.y), ...(level.pierSlots ?? []).map((p) => p.y));
-      expect(f.lineY, `${level.id}: below where you can build`).toBeLessThanOrEqual(lowest - 0.25 + 1e-9);
+      expect(f.lineY, `${level.id}: below where you can build`).toBeLessThanOrEqual(lowest - 0.4 + 1e-9);
     }
   });
 
-  it('AC-M14-20: a build area reaching below the banks lowers the floor so the line is 0.25 m below it; exactly 0.25 m is not lowered; a level with no banks gets that floor too', () => {
+  it('AC-M14-20: a build area reaching low lowers the floor so the line is 0.4 m below it; a bed exactly at the banks’ bottom is not lowered; a level with no banks gets the same rule', () => {
     const level = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/levels/m14c-shallow.json'), 'utf8')) as LevelSpec & { mood: string };
     expect(validateLevel(level), 'fixture check: the shallow level is valid').toEqual([]);
     expect(Math.min(...level.terrain.banks.flatMap((b) => b.polygon.map((v) => v.y))), 'fixture check: the banks end at 6 m').toBe(-6);
@@ -202,23 +206,31 @@ describe('AC-M14-20: a floor to every gap', () => {
     const mood = MOODS['meadow-morning'];
     const f = floorOf(level, mood);
     expect(f.lowered).toBe(true);
-    expect(f.y).toBeCloseTo(-8 - 0.25 - 0.5, 9);
-    expect(f.lineY).toBeCloseTo(-8.25, 9);
+    expect(f.y).toBeCloseTo(-8 - 0.4 - 0.5, 9);
+    expect(f.lineY).toBeCloseTo(-8.4, 9);
 
     const first = byId(LEVELS, 'first-crossing');
-    const edge = floorOf({ ...first, buildArea: { ...first.buildArea, minY: -5.25 } }, mood);
-    expect([edge.lowered, edge.y, edge.lineY], 'the line exactly 0.25 m below the build area').toEqual([false, -6, -5.5]);
+    const edge = floorOf({ ...first, buildArea: { ...first.buildArea, minY: -5.1 } }, mood);
+    expect(edge.lowered, 'build area 5.1 m down: the bed exactly at the banks’ bottom').toBe(false);
+    expect(edge.y).toBeCloseTo(-6, 9);
+    expect(edge.lineY).toBeCloseTo(-5.5, 9);
     const just = floorOf({ ...first, buildArea: { ...first.buildArea, minY: -5.2 } }, mood);
-    expect(just.lowered, 'the line 0.2 m below the build area').toBe(true);
-    expect(just.y).toBeCloseTo(-5.2 - 0.25 - 0.5, 9);
+    expect(just.lowered, 'build area 5.2 m down: the bed 0.1 m below the banks’ bottom').toBe(true);
+    expect(just.y).toBeCloseTo(-5.2 - 0.4 - 0.5, 9);
 
     const none = floorOf({ ...first, terrain: { banks: [] } }, mood);
-    expect(none.y, 'no banks: the same floor').toBeCloseTo(Math.min(first.buildArea.minY, ...first.anchors.map((a) => a.y)) - 0.25 - 0.5, 9);
+    expect([none.lowered, none.lineY], 'no banks: the same rule (4.4 m below the road), never lowered').toEqual([false, expect.closeTo(-4.4, 9)]);
+    expect(none.y).toBeCloseTo(-4.4 - 0.5, 9);
 
     const pier = byId(LEVELS, 'river-crossing');
     const deepSlot = floorOf({ ...pier, pierSlots: pier.pierSlots!.map((p) => ({ ...p, y: -5.5 })) }, MOODS['river-morning']);
     expect(deepSlot.lowered, 'a pier slot whose top is 5.5 m down puts B at -5.5').toBe(true);
-    expect(deepSlot.y).toBeCloseTo(-5.5 - 0.25 - 1.6, 9);
+    expect(deepSlot.y).toBeCloseTo(-5.5 - 0.4 - 1.6, 9);
+
+    const canyon = byId(LEVELS, 'the-canyon');
+    const deepCanyon = floorOf({ ...canyon, buildArea: { ...canyon.buildArea, minY: -13.8 } }, MOODS['canyon-midday']);
+    expect(deepCanyon.lowered, 'a canyon whose build area reaches 13.8 m down: lowered 0.4 m below it').toBe(true);
+    expect(deepCanyon.lineY).toBeCloseTo(-14.2, 9);
   });
 
   it('AC-M14-20: validate-levels warns floor-lowered, word for word, for the shallow level, and not for a bundled level', () => {
@@ -227,7 +239,7 @@ describe('AC-M14-20: a floor to every gap', () => {
     const warn = r.checks.find((c) => c.code === 'floor-lowered');
     expect(warn, `a floor-lowered warning in ${JSON.stringify(r.checks.map((c) => c.name))}`).toBeDefined();
     expect(warn!.status).toBe('warn');
-    expect(warn!.message).toBe("floor-lowered: the floor is drawn 8.75 m below the road, not at the banks' bottom (6 m), so the water stays below where you can build");
+    expect(warn!.message).toBe("floor-lowered: the floor is drawn 8.9 m below the road, not at the banks' bottom (6 m), so the water stays below where you can build");
     const fine = validateLevelFully({ ...rawLevel('l01.json'), mood: 'meadow-morning' });
     expect(fine.checks.map((c) => c.code), 'First crossing has no such warning').not.toContain('floor-lowered');
     expect(fine.checks.some((c) => c.name === 'scenery'), 'fixture check: the note is there').toBe(true);
