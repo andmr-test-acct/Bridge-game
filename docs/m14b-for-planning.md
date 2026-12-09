@@ -5,7 +5,7 @@ Branch `claude/bridge-m14b-build` (from `main` 4ca92ea). Built: AC-M14-09 to 16.
 ## Results (local)
 - Unit and integration 608 tests, lint, typecheck, `npm run trace` clean.
 - Slice IDs (AC-M14-09 to 16): logic 39 of 40, browser 12 of 12. The one failure is a test bug (below).
-- Frozen run `--only M5,M6,M7,M8,M9,M13`: see the bottom of this file once it's filled in.
+- Frozen run `--only M5,M6,M7,M8,M9,M13`: all passed (M13 1m 54s; whole run 9m 17s).
 
 ## Needs planning (test changes are yours)
 1. **`tests/acceptance/m14/effects-snap.test.ts`, "both members of a mirrored pair each pop their own end joint; a later placement starts its own ring".** It places J1 at clock 10 and J3 at 10.1, then reads at **10.11** and expects only J3 ("J1 has ended"). J1's age is then 0.11 s, under the 0.12 s duration, so by the contract ("alive while age < duration") it's alive. The first test in the same file reads at 10 + 11 × 0.01 = 10.11 and expects the ring alive ("alive at 110 ms"). The two can't both hold. Recommended: read at **10.13** in the mirrored-pair test (J1's age 0.13 is over; J3's is 0.03 and its scale is about 1.21, above the test's 1.2). Please send a replacement copy, or tell me to change the criterion.
