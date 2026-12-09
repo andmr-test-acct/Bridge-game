@@ -349,13 +349,12 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     else {
       const vp = camera.viewport;
       const step = cacheStep(cacheRule, { level: game.level, width: vp.width, height: vp.height, dpr, centerX: camera.center.x, centerY: camera.center.y, zoom: camera.zoom }, t0);
-      if (cacheRule.key && step.state === "stale" && step.rule !== cacheRule) console.log("CHANGE", t0, JSON.stringify(freeRect()), JSON.stringify(lastFree), JSON.stringify(layoutCtl?.current()?.regions.map((r) => [r.id, r.open, r.rect])), JSON.stringify({ ...cacheRule.key, level: undefined }), "->", JSON.stringify({ ...step.rule.key, level: undefined }));
       cacheRule = step.rule;
       cacheState = step.state;
       if (step.rebuild) {
-        cacheLayers = layersOf(cacheLayers, canvas.width, canvas.height);
-        buildSceneryLayers(cacheLayers, camera, game.level, scenery, dpr);
-        recorder.rebuild(performance.now() - t0); console.log("REBUILD", t0, JSON.stringify({ ...step.rule.key, level: undefined }));
+        cacheLayers = typeof document === 'undefined' ? null : layersOf(cacheLayers, canvas.width, canvas.height);
+        if (cacheLayers) buildSceneryLayers(cacheLayers, camera, game.level, scenery, dpr);
+        recorder.rebuild(performance.now() - t0);
       }
       if (step.state === 'valid') cache = cacheLayers;
     }
