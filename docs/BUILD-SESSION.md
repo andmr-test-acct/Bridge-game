@@ -43,7 +43,8 @@ The project runs in two kinds of Claude Code session.
 - **AC-M14-41 (brought forward from M14d, planning 2026-12-09):** `sceneryFacts(level)` in `src/render/scenery.ts` (props, banks, floor without clipY, far wall; WeakMap per level object); `sceneryOf` reads it. `scenery-facts.test.ts` 3/3, M14 scenery tests and AC-M14-17 to 24 still pass. In `built`.
 - **Single-file size:** 340,925 bytes, +47,582 over the M13 build's 293,343 (M14's limit is +60 KB).
 - **Build-owned tests changed:** none so far.
-- **Next:** regression `--only M5,M6,M7,M8,M9,M13` (frozen run), single-file build for the play-test, summary for planning (`docs/m14b-for-planning.md`). Draft PR only after sign-off.
+- **Signed off (2026-12-09):** play-tested by planning. PR #31 (draft, then ready). Merge when full CI is green and `behind_by` is 0.
+- **Next:** M14e (two slices; tests not written yet), then M14d.
 
 ## Current build: M14c, moods and scenery (branch `claude/bridge-m14c-build`, from `main` b152f1e, started 2026-12-08)
 **Order:** M14a (done), M14c (this), M14b, M14e (two slices; tests not written, don't start) and M14d. M14 changes how things look, never where things sit or what the physics does.
