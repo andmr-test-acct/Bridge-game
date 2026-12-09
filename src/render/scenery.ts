@@ -217,16 +217,49 @@ function cloudsOf(mood: Mood, width: number, height: number, clock: number): Sce
   });
 }
 
+export interface SceneryFacts {
+  banks: Scenery['banks'];
+  farWall: Scenery['farWall'];
+  /** The floor without `clipY`, which depends on the camera. */
+  floor: Floor;
+  props: Prop[];
+}
+
+const factsCache = new WeakMap<LevelSpec, SceneryFacts>();
+
+/** What the scenery says about a level whatever the camera or clock (AC-M14-41): worked out once per level object, not every frame. */
+export function sceneryFacts(level: LevelSpec): SceneryFacts {
+  const hit = factsCache.get(level);
+  if (hit) return hit;
+  const mood = MOODS[moodOf(level).id];
+  const floor = floorOf(level, mood);
+  const band = bridgeBand(mood);
+  const grounds = groundOf(level);
+  const road = roadLevel(level);
+  const roadEnds = level.road ?? { start: { x: level.buildArea.minX, y: 0 }, end: { x: level.buildArea.maxX, y: 0 } };
+  const facts: SceneryFacts = {
+    banks: level.terrain.banks.map((_, i) => {
+      const g = grounds[i];
+      const fill = g.ground === 'high-rock' ? (mood.outcrop ?? mood.earth) : mood.earth;
+      const cap = g.ground === 'soil' ? soilCap(mood) : mood.cap;
+      return { index: i, ground: g.ground, soilAnchors: [...g.soilAnchors], fill, cap, outline: { colour: INK, width: 2.5 } };
+    }),
+    farWall: { box: { minX: roadEnds.start.x, maxX: roadEnds.end.x, minY: floor.y, maxY: road }, colour: band.farWall },
+    floor,
+    props: propsOf(level, mood, floor),
+  };
+  factsCache.set(level, facts);
+  return facts;
+}
+
 export function sceneryOf(level: LevelSpec, camera: Camera, opts: SceneryOpts): Scenery {
   const { width, height } = camera.viewport;
   const m = moodOf(level);
   const mood = MOODS[m.id];
-  const floor = floorOf(level, mood);
-  const band = bridgeBand(mood);
+  const facts = sceneryFacts(level);
+  const floor = facts.floor;
   const canyon = mood.floor.kind === 'canyon';
-  const grounds = groundOf(level);
   const road = roadLevel(level);
-  const roadEnds = level.road ?? { start: { x: level.buildArea.minX, y: 0 }, end: { x: level.buildArea.maxX, y: 0 } };
   const originX = camera.worldToScreen({ x: 0, y: 0 }).x;
   const clock = opts.reducedMotion ? 0 : opts.clock;
   const plan = opts.look === 'build' ? gridPlan(opts.gridSize, camera.zoom, opts.coarsePointer ? 12 : 8) : null;
@@ -238,16 +271,11 @@ export function sceneryOf(level: LevelSpec, camera: Camera, opts: SceneryOpts): 
     sun: mood.sun ? { at: { x: width * (mood.sun.side === 'left' ? 0.12 : 0.88), y: height * 0.22 }, radius: 26, colour: mood.sun.colour, side: mood.sun.side } : null,
     clouds: cloudsOf(mood, width, height, clock),
     parallax: { far: 0.3 * originX, near: 0.6 * originX },
-    banks: level.terrain.banks.map((_, i) => {
-      const g = grounds[i];
-      const fill = g.ground === 'high-rock' ? (mood.outcrop ?? mood.earth) : mood.earth;
-      const cap = g.ground === 'soil' ? soilCap(mood) : mood.cap;
-      return { index: i, ground: g.ground, soilAnchors: [...g.soilAnchors], fill, cap, outline: { colour: INK, width: 2.5 } };
-    }),
-    farWall: { box: { minX: roadEnds.start.x, maxX: roadEnds.end.x, minY: floor.y, maxY: road }, colour: band.farWall },
+    banks: facts.banks,
+    farWall: facts.farWall,
     floor: { ...floor, clipY: camera.worldToScreen({ x: 0, y: floor.lineY }).y },
     haze: canyon ? { top: level.buildArea.minY - 1, bottom: floor.y, colour: mood.sky[2], alpha: 0.8 } : null,
-    props: propsOf(level, mood, floor),
+    props: facts.props,
     wash: opts.look === 'fa' || opts.look === 'compare' ? FA_WASH : 0,
     grid: plan
       ? {
