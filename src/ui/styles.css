@@ -173,7 +173,7 @@
 }
 
 #ui .hud-cost.over {
-  color: var(--banner-text);
+  color: #d32f2f; /* AC-M3-11 wants a red cost; the HUD's over-budget state isn't in AC-M14-31's walk */
 }
 
 #ui .over-label {

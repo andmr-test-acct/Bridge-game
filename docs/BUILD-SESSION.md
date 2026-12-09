@@ -52,6 +52,7 @@ The project runs in two kinds of Claude Code session.
   7. `chrome-icons.spec.ts` tooltips: `titles.json` keeps one title per `data-testid` (the last one), but the test reads `.first()`, so `replay-mark` ("Break: M6" vs "First failure: M14") and `level-star` ("Earned with help" vs none) differ. *Proposed:* skip those two ids, or key the fixture by index.
 - **Update (planning fixed the seven test problems; five spec files taken from the planning branch, commit c0f744d):** `--only M13,M14` passed (M13 2m 12s, M14 4m 01s). The test-problem list above is resolved. Play-test is next; the PR (#33) stays a draft until the user signs off.
 - **Signed off (user, 2026-12-09):** laptop play-test passed. **iPad checks still owed** (toolbar rows, nothing cut off, hint 4 with Why open, touch sizes); not a blocker. PR #33 marked ready once. M14 as a whole stays in-progress; M14e2 is next.
+- **CI (ready run 1):** AC-M3-11 failed (the over-budget cost must be red; I had recoloured it to the banner's dark red). `.hud-cost.over` is `#d32f2f` again; the HUD's over-budget state isn't in AC-M14-31's walk. Lesson: I ran only `--only M13,M14` locally; the chrome also touches M3 to M7's text and colours, so run `--only M3,M5,M6,M7` for chrome work.
 - **Single-file size:** 346,701 bytes, +5,776 over the 340,925 at M14b (M14 total +53,358 of +60 KB, so about 6.6 KB is left for M14e2 and M14d). Single file: `dist-single/bridge-game.html`.
 - **Next:** results of `--only M13,M14` (below), the draft PR, then planning's answer on the test problems and the play-test.
 
