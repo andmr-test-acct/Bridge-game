@@ -1,3 +1,4 @@
+// Revised 2026-12-08 for AC-M14-33: the level-select key line's "◐" is a star-half icon (an svg), so the text reads "Earned with help: pass on your own to fill it in.".
 // M13 acceptance: the level's number and name (AC-M13-04), the result panel points you forward (AC-M13-14), and stars
 // read at a glance (AC-M13-15).
 //
@@ -138,7 +139,8 @@ test('AC-M13-15: a semi-solid star sits inside its own box, keeps its name, and 
   await byTestId(page, 'result-levels').click();
   const key = byTestId(page, 'level-select-key');
   await expect(key).toBeVisible();
-  await expect(key).toHaveText('◐ Earned with help: pass on your own to fill it in.');
+  await expect(key).toHaveText('Earned with help: pass on your own to fill it in.'); // Revised 2026-12-08 (AC-M14-33): the ◐ is an icon now
+  await expect(key.locator('svg[data-icon="star-half"]')).toHaveCount(1);
   const stars = page.locator('[data-testid="level-tile"]').first().locator('[data-testid="level-star"]');
   const n = await stars.count();
   for (let k = 0; k < n; k++) {

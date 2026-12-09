@@ -616,6 +616,12 @@ export class Game {
   }
 
   /** Hide hints / Show hints. */
+  /** Show the hint panel again, expanded (the Hint button's "Show hints", AC-M14-35). */
+  showHints(): void {
+    this.hintsCollapsed = false;
+    this.emit('change');
+  }
+
   toggleHints(): void {
     this.hintsCollapsed = !this.hintsCollapsed;
     this.emit('change');

@@ -4,6 +4,7 @@ import type { Game } from '../game';
 import { STRESS_COLOURS } from '../render/stress-colours';
 import { replayClockText } from './replay-view';
 import { setText } from './set-text';
+import { iconise } from './chrome';
 
 /** Colour of the `result` mark on the scrubber: dark grey. */
 export const RESULT_MARK_COLOUR = '#424242';
@@ -38,18 +39,18 @@ export function mountReplayBar(root: HTMLElement, game: Game, leave: (to: 'resul
   const p = () => game.replay?.player ?? null;
   const bar = el('div', { class: 'replay-bar', role: 'toolbar', 'aria-label': 'Replay', 'data-testid': 'replay-bar' });
 
-  const pause = button('replay-pause', '❚❚ Pause', 'Pause (P)', () => p()?.pause());
-  const play = button('replay-play', '▶ Play', 'Play at normal speed (P)', () => p()?.play());
+  const pause = iconise(button('replay-pause', 'Pause', 'Pause (P)', () => p()?.pause()));
+  const play = iconise(button('replay-play', 'Play', 'Play at normal speed (P)', () => p()?.play()));
   const slow = button('replay-slowmo', 'Slow-mo ¼×', 'Slow motion: a quarter of normal speed (S)', () => p()?.slowMotion());
-  const back = button('replay-step-back', '◀ Step', 'One frame back (,)', () => p()?.step(-1));
-  const forward = button('replay-step-forward', 'Step ▶', 'One frame forward (.)', () => p()?.step(1));
-  const prevMark = button('replay-prev-mark', '⏮ Mark', 'Previous mark', () => p()?.previousMark());
-  const jump = button('replay-jump-failure', '⚠ Failure', 'Jump to the moment of failure', () => p()?.jumpToFailure());
-  const nextMark = button('replay-next-mark', 'Mark ⏭', 'Next mark', () => p()?.nextMark());
+  const back = iconise(button('replay-step-back', 'Step', 'One frame back (,)', () => p()?.step(-1)));
+  const forward = iconise(button('replay-step-forward', 'Step', 'One frame forward (.)', () => p()?.step(1)));
+  const prevMark = iconise(button('replay-prev-mark', 'Mark', 'Previous mark', () => p()?.previousMark()));
+  const jump = iconise(button('replay-jump-failure', 'Failure', 'Jump to the moment of failure', () => p()?.jumpToFailure()));
+  const nextMark = iconise(button('replay-next-mark', 'Mark', 'Next mark', () => p()?.nextMark()));
   const clock = el('span', { class: 'sim-clock replay-clock', 'data-testid': 'replay-clock' });
   const legend = el('span', { class: 'legend stress' });
   legend.innerHTML = '<i class="ok"></i>&lt;60% <i class="warn"></i>60–90% <i class="danger"></i>&gt;90%';
-  const close = button('replay-close', '✕ Result', 'Back to the result (Esc)', () => leave('result'));
+  const close = iconise(button('replay-close', 'Result', 'Back to the result (Esc)', () => leave('result')));
   const toBuild = button('replay-build', 'Back to build', 'Back to building, with the design as it was', () => leave('build'));
   toBuild.classList.add('primary');
   const banner = el('div', { class: 'failure-banner replay-banner', 'data-testid': 'replay-banner', role: 'status' });

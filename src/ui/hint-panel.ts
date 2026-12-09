@@ -6,6 +6,7 @@ import { HINT_TITLES, assistNote, confirmBody, confirmTitle, partialLine } from 
 import { guideParts, referenceOf, solutionCost } from '../learning/solution';
 import { leftRail } from './layout-dom';
 import { setText } from './set-text';
+import { iconise } from './chrome';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -33,8 +34,8 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
   const toggle = button('hint-toggle', 'Hide hints', () => game.toggleHints());
   const note = el('div', { class: 'assist-note', 'data-testid': 'assist-note' });
   const list = el('div', { class: 'hint-list' });
-  // "More below ▾" sits at the panel's bottom edge while more of it is out of view (AC-M13-05).
-  const more = button('hint-more', 'More below ▾', () => scrollOneHint(), 'hint-more');
+  // "More below" sits at the panel's bottom edge while more of it is out of view (AC-M13-05).
+  const more = iconise(button('hint-more', 'More below', () => scrollOneHint(), 'hint-more'));
   more.hidden = true;
   panel.append(toggle, note, list, more);
   leftRail(root).append(panel);
@@ -58,6 +59,16 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
     more.hidden = !(panel.scrollHeight > panel.clientHeight + panel.scrollTop + 1);
   };
   panel.addEventListener('scroll', syncMore);
+  // "Show hints" (AC-M14-35): open the rail if it's collapsed, expand the panel and bring the last hint into view.
+  const showHints = () => {
+    const rail = panel.closest<HTMLElement>('.left-rail');
+    if (rail?.dataset.collapsed === 'true') rail.querySelector<HTMLElement>('[data-testid="left-rail-toggle"]')?.click();
+    game.showHints();
+    const last = hintItems().pop();
+    if (last) reveal(last);
+    syncMore();
+  };
+  root.addEventListener('show-hints', showHints);
   let seenRevealed = 0;
   let whySeen = false;
 
@@ -195,6 +206,7 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
     update,
     dispose() {
       off();
+      root.removeEventListener('show-hints', showHints);
       window.removeEventListener('keydown', onKey, true);
       panel.remove();
       backdrop.remove();

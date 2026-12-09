@@ -3,7 +3,7 @@
   inset: 0;
   pointer-events: none;
   font: 14px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: #1f2937;
+  color: var(--ink);
 }
 
 #ui .top-bar {
@@ -83,33 +83,71 @@
   white-space: nowrap;
 }
 
+/* ---- Buttons (M14e1, AC-M14-31): outlined, a lip that presses, grape for the main action, a clear "on" ---- */
 #ui button {
   font: inherit;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border: 1px solid #c7cfdb;
-  border-radius: 7px;
-  background: #fff;
-  color: inherit;
+  gap: 4px;
+  padding: 4px 9px;
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-button);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--lip);
   cursor: pointer;
-}
-
-#ui button:hover:not(:disabled) {
-  background: #eef3fb;
 }
 
 #ui button[aria-pressed='true'],
 #ui button[aria-pressed='true']:hover:not(:disabled) {
-  background: #1f6feb;
-  border-color: #1f6feb;
+  background: var(--tint);
+  border-color: var(--grape);
+  color: var(--grape);
+  box-shadow: var(--ring), var(--lip);
+}
+
+#ui button.primary,
+#ui button.primary:hover:not(:disabled) {
+  background: var(--grape);
+  border-color: var(--grape);
   color: #fff;
+  font-weight: 600;
+}
+
+#ui button.primary:hover:not(:disabled) {
+  background: var(--grape-hover);
+  border-color: var(--grape-hover);
+}
+
+#ui button:active:not(:disabled) {
+  transform: translateY(var(--press));
+  box-shadow: var(--lip-down);
+}
+
+#ui button[aria-pressed='true']:active:not(:disabled) {
+  box-shadow: var(--ring), var(--lip-down);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ui button:active:not(:disabled) {
+    transform: none;
+  }
 }
 
 #ui button:disabled {
-  opacity: 0.4;
+  opacity: var(--off);
+  box-shadow: none;
   cursor: not-allowed;
+}
+
+#ui button:disabled[aria-pressed='true'] {
+  box-shadow: var(--ring);
+}
+
+@media not all and (any-pointer: coarse) {
+  #ui .toolbar button {
+    border-radius: var(--r-compact);
+  }
 }
 
 #ui .swatch {
@@ -127,7 +165,7 @@
 }
 
 #ui .label {
-  color: #6b7280;
+  color: var(--muted);
 }
 
 #ui .hud-cost {
@@ -135,15 +173,15 @@
 }
 
 #ui .hud-cost.over {
-  color: #d32f2f;
+  color: var(--banner-text);
 }
 
 #ui .over-label {
   margin-left: 8px;
   padding: 1px 6px;
   border-radius: 5px;
-  background: #d32f2f;
-  color: #fff;
+  background: var(--banner-fill);
+  color: var(--banner-text);
   font-weight: 600;
 }
 
@@ -153,14 +191,14 @@
   top: 0;
   padding: 3px 7px;
   border-radius: 5px;
-  background: rgba(31, 41, 55, 0.9);
+  background: var(--ink);
   color: #fff;
   font-size: 12px;
   white-space: nowrap;
 }
 
 #ui .tooltip.invalid {
-  background: #d32f2f;
+  background: var(--banner-text);
 }
 
 #ui .message {
@@ -259,7 +297,7 @@
   font-variant-numeric: tabular-nums;
 }
 #ui .fbd-row.reaction {
-  color: #2e7d32;
+  font-weight: 600;
 }
 
 #ui .fbd-sum {
@@ -274,13 +312,13 @@
   top: 0;
   padding: 2px 6px;
   border-radius: 5px;
-  background: rgba(46, 125, 50, 0.92);
+  background: var(--ink);
   color: #fff;
   font-size: 12px;
   white-space: nowrap;
 }
 #ui .anchor-label.over {
-  background: #d32f2f;
+  background: var(--banner-text);
 }
 
 #ui .colour-modes {
@@ -292,30 +330,21 @@
   font-size: 13px;
   min-width: 44px;
   min-height: 44px;
-  padding: 2px 10px;
-  border: 1px solid #c7cfdb;
-  border-radius: 6px;
-  background: #fff;
-  cursor: pointer;
-}
-#ui .mode-toggle[aria-pressed='true'] {
-  background: #e8f0fe;
-  border-color: #3b6fd4;
-  font-weight: 600;
+  padding: 1px 9px;
 }
 #ui .compare-note {
-  color: #374151;
+  color: var(--ink);
   font-size: 13px;
 }
 
 #ui .scale {
-  color: #4b5563;
+  color: var(--muted);
   font-size: 12px;
 }
 
 #ui .analysis-explainer {
   flex-basis: 100%;
-  color: #374151;
+  color: var(--ink);
   font-size: 13px;
 }
 
@@ -329,17 +358,6 @@
 }
 
 /* ---- Test mode (M5) ---- */
-#ui button.primary:not(:disabled) {
-  background: #2e7d32;
-  border-color: #2e7d32;
-  color: #fff;
-  font-weight: 600;
-}
-
-#ui button.primary:hover:not(:disabled) {
-  background: #276b2b;
-}
-
 #ui .sim-bar {
   position: fixed;
   z-index: 14;
@@ -358,19 +376,11 @@
 #ui .sim-clock {
   min-width: 4.5em;
   font-variant-numeric: tabular-nums;
-  color: #374151;
+  color: var(--ink);
 }
 
 #ui .sim-status {
   font-weight: 600;
-}
-
-#ui .sim-status[data-outcome='win'] {
-  color: #2e7d32;
-}
-
-#ui .sim-status[data-outcome='lose'] {
-  color: #c62828;
 }
 
 #ui .legend.stress i {
@@ -398,7 +408,7 @@
 #ui .fbd-load-part {
   padding-left: 18px;
   font-size: 12px;
-  color: #4b5563;
+  color: var(--muted);
 }
 
 #ui .fbd-load-part::before {
@@ -407,7 +417,7 @@
 }
 
 #ui .fbd-load-part.wheel {
-  color: #1e3a8a;
+  font-weight: 600;
 }
 
 /* ---- Touch and tablet (M12) ---- */
@@ -489,21 +499,13 @@
 #ui .tagline {
   margin: 0 0 8px;
   text-align: center;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 #ui button.big {
   justify-content: center;
-  padding: 12px 18px;
+  padding: 11px 17px;
   font-size: 18px;
-}
-
-#ui button.primary,
-#ui .screen button.primary:hover {
-  background: #2e7d32;
-  border-color: #2e7d32;
-  color: #fff;
-  font-weight: 600;
 }
 
 #ui .level-grid {
@@ -519,7 +521,7 @@
   align-items: center;
   gap: 2px 10px;
   min-height: 72px;
-  padding: 10px 12px;
+  padding: 9px 11px;
   text-align: left;
 }
 
@@ -532,7 +534,7 @@
   grid-row: span 2;
   font-size: 26px;
   font-weight: 700;
-  color: #1f6feb;
+  color: var(--grape);
 }
 
 #ui .level-name {
@@ -577,14 +579,6 @@
   font-size: 18px;
 }
 
-#ui .result-panel h2[data-passed='true'] {
-  color: #2e7d32;
-}
-
-#ui .result-panel h2[data-passed='false'] {
-  color: #c62828;
-}
-
 #ui .result-stars {
   font-size: 22px;
   color: #f59e0b;
@@ -592,7 +586,7 @@
 }
 
 #ui .result-thresholds {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -634,7 +628,7 @@
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid #d5dbe5;
-  color: #374151;
+  color: var(--ink);
   font-size: 13px;
   pointer-events: auto;
 }
@@ -707,7 +701,7 @@
   height: 48px;
   margin-top: -20px;
   border-radius: 50%;
-  border: 2px solid #1565c0;
+  border: 2px solid var(--grape);
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 1px 4px rgba(30, 40, 60, 0.3);
 }
@@ -722,7 +716,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 2px solid #1565c0;
+  border: 2px solid var(--grape);
   background: rgba(255, 255, 255, 0.9);
 }
 
@@ -763,7 +757,7 @@
   border-radius: 8px 8px 0 0;
   box-shadow: inset 0 0 0 1px #d5dbe5;
   font-size: 13px;
-  color: #374151;
+  color: var(--ink);
   pointer-events: auto;
 }
 
@@ -798,8 +792,8 @@
 #ui .assist-note {
   padding: 4px 8px;
   border-radius: 6px;
-  background: #eef3fb;
-  color: #1e3a8a;
+  background: var(--tint);
+  color: var(--ink);
 }
 
 #ui .hint-backdrop {
@@ -808,7 +802,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(20, 30, 45, 0.35);
+  background: var(--dim);
   pointer-events: auto;
   z-index: 25;
 }
@@ -856,20 +850,20 @@
 }
 
 #ui .level-unplayed {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 13px;
   letter-spacing: 0;
 }
 
 #ui .level-select-key {
   margin: 6px 0 0;
-  color: #4b5563;
+  color: var(--muted);
   font-size: 13px;
 }
 
 #ui .result-assisted,
 #ui .result-hints {
-  color: #4b5563;
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -897,7 +891,7 @@
 #ui .explain-panel h3 {
   margin: 6px 0 0;
   font-size: 13px;
-  color: #4b5563;
+  color: var(--muted);
 }
 
 #ui .explain-panel p {
@@ -912,7 +906,7 @@
 }
 
 #ui .card-context {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -1032,16 +1026,16 @@
 
 #ui .compare-row .compare-label {
   min-width: 6.5em;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 #ui .compare-material-diff {
   padding: 4px 8px;
   border-radius: 6px;
-  background: #fff8dc;
-  border: 1px solid #f0c36d;
+  background: var(--tint);
+  border: 1px solid var(--grape);
   font-size: 13px;
-  color: #374151;
+  color: var(--ink);
 }
 
 /* Selectable text (AC-M13-21, decision 18): panel text can be selected and copied. The canvas, buttons, toolbar,
@@ -1069,13 +1063,8 @@
 }
 
 #ui .physics-toggle {
-  background: none;
-  border: none;
-  padding: 2px 0;
-  color: #4b5563;
+  align-self: flex-start;
   font-weight: 600;
-  text-align: left;
-  cursor: pointer;
 }
 
 /* ---- The left rail and the hint panel's "More below" (M13, AC-M13-01, 05) ---- */
@@ -1099,7 +1088,7 @@
 #ui .rail-toggle {
   flex: none;
   align-self: flex-end;
-  padding: 2px 8px;
+  padding: 1px 7px;
 }
 
 #ui .left-rail[data-state='collapsed'] {
@@ -1115,8 +1104,6 @@
   height: 44px;
   justify-content: center;
   padding: 0;
-  border-radius: 0 0 8px 0;
-  font-size: 20px;
 }
 
 #ui .hint-panel .hint-more {
@@ -1125,7 +1112,8 @@
   align-self: stretch;
   justify-content: center;
   margin-top: auto;
-  background: #eef3fb;
+  background: var(--panel);
+  bottom: -2px;
   font-weight: 600;
 }
 
@@ -1191,7 +1179,7 @@
 }
 
 #ui .toolbar button {
-  padding: 3px 5px;
+  padding: 2px 4px;
   font-size: 12px;
 }
 
@@ -1212,7 +1200,7 @@
 }
 
 #ui .toolbar [data-testid='hint-button'] {
-  min-width: 82px;
+  min-width: 96.5px;
 }
 
 #ui .toolbar [data-testid='test-speed'] {
@@ -1220,7 +1208,7 @@
 }
 
 #ui .cancel-slot {
-  width: 64px;
+  width: 72px;
 }
 
 #ui .hud {
@@ -1242,7 +1230,7 @@
 }
 
 #ui .result-panel button {
-  padding: 4px 8px;
+  padding: 3px 7px;
 }
 
 #ui .result-panel h2 {
@@ -1320,7 +1308,7 @@
 }
 
 #ui .result-panel[data-compact='true'] .result-actions button {
-  padding: 4px 8px;
+  padding: 3px 7px;
   white-space: nowrap;
 }
 
@@ -1333,11 +1321,15 @@
    HUD narrows and wraps, so the toolbar has room for two rows and none falls out of the bar, under the canvas. */
 @media (any-pointer: coarse) {
   #ui .toolbar button {
-    padding: 4px 4px;
+    padding: 3px 3px;
+  }
+
+  #ui .toolbar [data-testid='hint-button'] {
+    min-width: 94.5px;
   }
 
   #ui .toolbar > * {
-    margin: 0 3px 4px 0;
+    margin: 0 2px 4px 0;
   }
 
   #ui .hud {
@@ -1347,4 +1339,88 @@
     text-align: right;
     line-height: 1.3;
   }
+}
+
+/* ---- Panels, bars and the toast (M14e1, AC-M14-30). Each border pixel comes out of the padding, so no box changes size. ---- */
+#ui .level-note,
+#ui .hint-panel,
+#ui .explain-panel,
+#ui .result-panel,
+#ui .replay-bar,
+#ui .sim-bar,
+#ui .fbd-panel,
+#ui .hint-confirm,
+#ui .screen-card,
+#ui .storage-notice {
+  background: var(--panel);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-panel);
+  box-shadow: var(--lip);
+  color: var(--ink);
+}
+
+#ui .level-note { padding: 5px 9px; }
+#ui .hint-panel { padding: 2px 6px; }
+#ui .explain-panel { padding: 8px 12px; }
+#ui .fbd-panel { padding: 7px 11px; }
+#ui .sim-bar { padding: 5px 9.4px; }
+#ui .replay-bar { padding: 7px 9px; }
+#ui .result-panel { padding: 5px 11px; }
+#ui .hint-confirm { padding: 16px 20px; }
+#ui .screen-card { padding: 23px 27px; }
+#ui .storage-notice { padding: 5px 11px; }
+
+#ui .top-bar,
+#ui .analysis-bar {
+  background: var(--panel);
+  border: 0 solid var(--ink);
+  border-bottom-width: var(--bw);
+  border-radius: 0;
+  box-shadow: var(--lip);
+}
+
+#ui .top-bar { padding: 6px 10px 5px; }
+#ui .analysis-bar { padding: 4px 10px 3px; }
+
+#ui .compare-view {
+  padding: 5px;
+  background: var(--panel);
+  border: var(--bw) solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#ui .message {
+  background: var(--ink);
+  color: #fff;
+  border-radius: var(--r-button);
+  box-shadow: none;
+}
+
+#ui [data-testid='result-title'],
+#ui [data-testid='result-title'] > * {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+#ui svg[data-icon] {
+  flex: none;
+}
+
+#ui .level-select-key {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The Cancel slot sets the toolbar's row pitch (it was a line box of 39.2 px); keep it, so the top bar keeps its height (AC-M14-34). */
+#ui .toolbar .cancel-slot {
+  display: inline-flex;
+  align-items: center;
+  min-height: 39.2px;
+}
+
+#ui .level-stars svg {
+  vertical-align: top;
+  margin-top: 1px;
 }

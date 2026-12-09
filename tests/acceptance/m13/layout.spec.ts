@@ -1,3 +1,4 @@
+// Revised 2026-12-08 for AC-M14-33: "More below" is its words plus a chevron-down icon (an svg after the words), not the glyph "▾": the text reads "More below".
 // Revised 2026-12-07 (planning chat): the AC-M13-01 band test passes its size to failFixture, so the page isn't reset to 1024 × 700.
 // M13 acceptance: every panel has a fixed place (AC-M13-01), the camera frames the free scene rectangle (AC-M13-02),
 // the toolbar and the HUD don't move (AC-M13-03), and the hint panel fits its rail (AC-M13-05).
@@ -372,7 +373,7 @@ for (const [name, size, dims] of VIEWPORTS) {
       await expect.poll(async () => contains(await boxOf(page, 'hint-panel'), (await byTestId(page, 'why-section').boundingBox())!, 1), 'Why this works scrolled into view').toBe(true);
     });
 
-    test(`AC-M13-05: ${name}: "More below ▾" shows when there's more below, and tapping it scrolls down one hint; no item is cut off without it`, async ({ page }) => {
+    test(`AC-M13-05: ${name}: "More below" shows when there's more below, and tapping it scrolls down one hint; no item is cut off without it`, async ({ page }) => {
       await openAt(page, build.url(), size, 'first-crossing');
       await revealTo(page, 4);
       await showGuide(page, 'full');
@@ -382,7 +383,8 @@ for (const [name, size, dims] of VIEWPORTS) {
       const more = await panel.evaluate((el) => el.scrollHeight > el.clientHeight + el.scrollTop + 1);
       expect(more, 'fixture check: with the Why section open there’s more than fits').toBe(true);
       await expect(byTestId(page, 'hint-more')).toBeVisible();
-      await expect(byTestId(page, 'hint-more')).toHaveText('More below ▾');
+      await expect(byTestId(page, 'hint-more')).toHaveText('More below'); // Revised 2026-12-08 (AC-M14-33): the ▾ is an icon now
+      await expect(byTestId(page, 'hint-more').locator('svg[data-icon="chevron-down"]')).toHaveCount(1);
       const pb = await boxOf(page, 'hint-panel');
       const hm = await boxOf(page, 'hint-more');
       expect(hm.y + hm.height, 'at the panel’s bottom edge').toBeCloseTo(pb.y + pb.height, 0);
