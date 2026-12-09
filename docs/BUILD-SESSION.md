@@ -43,7 +43,7 @@ The project runs in two kinds of Claude Code session.
 - **AC-M14-41 (brought forward from M14d, planning 2026-12-09):** `sceneryFacts(level)` in `src/render/scenery.ts` (props, banks, floor without clipY, far wall; WeakMap per level object); `sceneryOf` reads it. `scenery-facts.test.ts` 3/3, M14 scenery tests and AC-M14-17 to 24 still pass. In `built`.
 - **Single-file size:** 340,925 bytes, +47,582 over the M13 build's 293,343 (M14's limit is +60 KB).
 - **Build-owned tests changed:** none so far.
-- **Signed off (2026-12-09):** play-tested by planning. PR #31 (draft, then ready). Merge when full CI is green and `behind_by` is 0.
+- **Signed off (2026-12-09) and merged:** PR #31, full CI green, `behind_by` 0. The quick job first failed on the 80% line-coverage gate (79.03%); `tests/integration/effects-draw.test.ts` fixed it (82.3%). The user deletes the merged branch `claude/bridge-m14b-build` on GitHub (the proxy refuses it).
 - **Next:** M14e (two slices; tests not written yet), then M14d.
 
 ## Current build: M14c, moods and scenery (branch `claude/bridge-m14c-build`, from `main` b152f1e, started 2026-12-08)
