@@ -35,14 +35,15 @@ async function allFour(page: Page, vp: Viewport) {
 async function expectItem4InView(page: Page, where: string) {
   const item = hintItem(page, 4);
   // Revised 2026-12-09 (M14e1 build; the user agreed; AC-M14-35's dated note): an item that fits the panel is fully in view; one taller
-  // than the panel (hint 4 with "Why this works" open on the iPad: 545 px in a 503 px panel) has its top at the panel's top instead.
+  // than the panel (hint 4 with "Why this works" open on the iPad: 545 px in a 503 px panel) has its top at the panel's top (within 8 px) instead.
   // Its buttons are in view either way (below).
   await expect
     .poll(async () => {
       const panel = (await byTestId(page, 'hint-panel').boundingBox())!;
       const box = (await item.boundingBox())!;
       if (box.height <= panel.height + 1) return contains(panel, box, 1);
-      return Math.abs(box.y - panel.y) <= 1;
+      // Its top is inside the panel, just below the panel's 2 px border (probed 2026-12-09: 2.1 px below the edge); allow up to 8 px.
+      return box.y - panel.y >= -1 && box.y - panel.y <= 8;
     }, `${where}: hint 4 fully in view, or its top at the panel's top if it's taller than the panel`)
     .toBe(true);
   for (const b of await item.locator('button').all()) {
