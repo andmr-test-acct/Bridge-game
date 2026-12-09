@@ -25,7 +25,7 @@ Branch `claude/bridge-m14b-build` (from `main` 4ca92ea). Built: AC-M14-09 to 16.
 - **Removed:** the blue vehicle colour `#1e88e5` and the old `drawVehicle` in `design-renderer.ts`.
 
 ## Build-owned tests changed
-None. Swapped in from planning: `tests/acceptance/m14/effects-snap.test.ts`.
+New `tests/integration/effects-draw.test.ts` (the quick job's 80% line-coverage gate failed at 79.03% without it; now 82.3%). Swapped in from planning: `tests/acceptance/m14/effects-snap.test.ts`.
 
 ## Docs changed
 `docs/BUILD-SESSION.md` (current build entry), this file. The criteria file is untouched; the dated "Extended by AC-M14-09 to 16" notes are yours to add.
