@@ -1,6 +1,6 @@
 # M14: Visual Polish, Acceptance Criteria
 
-**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: Approved 2026-12-07 (decisions B1 to B9 and Q1 to Q4 recorded; layout-dependent numbers provisional until M13b is merged)**; **M14e: pass 1 decisions approved 2026-12-08 (E1 to E13 as recommended, with the design check's guards); pass 2 criteria AC-M14-29 to 40 approved 2026-12-08 (Q1 to Q3 as recommended)**; M14d pass 1. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
+**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: Approved 2026-12-07 (decisions B1 to B9 and Q1 to Q4 recorded; layout-dependent numbers provisional until M13b is merged)**; **M14e: pass 1 decisions approved 2026-12-08 (E1 to E13 as recommended, with the design check's guards); pass 2 criteria AC-M14-29 to 40 approved 2026-12-08 (Q1 to Q3 as recommended)**; **M14d: Approved 2026-12-09 (AC-M14-25 to 28, 41 and 42; Q1 to Q5 as recommended; AC-M14-41 comes forward into M14b's build)**. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
 
 **M14a decisions (approved 2026-12-01, all as recommended):** (A1) members' touch pick radius stays AC-M12-03's 20 px (no member is drawn wider than 14.5 px from its centre line), replacing the design check's "about 22 px"; (A2) joints capped at 8–12 px radius, anchors at 9–24 px; (A3) the 8 px joint minimum stays, checked on Last crossing on the iPad in play-test; (A4) a broken member is two short outlined, splintered stubs (22% each), not halves; (A5) tested mostly as [Logic] through a DOM-free `drawnStructure(game, camera)`, with three browser tests; (A6) the toolbar's material swatches get a 1 px ink border in M14a.
 
@@ -16,11 +16,11 @@
 2. **Member widths:** the brief's widths in metres, capped at road 24 px, steel and wood 16 px, cable 6 px. The selection radius widens to half the drawn width. *Guards:* joint dots at least 8 px in radius; a touch pick radius of about 22 px whatever the width (see question 1); a cable's fill at least 3 px wide so its stress colour reads; say in the criterion that zooming in past the caps barely thickens members.
 3. **Below the floor:** hidden, with a splash or a dust puff where it crosses (M14c).
 4. **Confetti** only on a pass within budget; the bounce and the waving flag on every win (M14b).
-5. **Scenery cache:** the whole canvas plus a 25% margin (M14d).
+5. **Scenery cache:** the whole canvas plus a 25% margin (M14d). *Revised 2026-12-09 (M14d Q2): no margin; drawn live while the camera moves, rebuilt once it's still.*
 6. **Mood:** a `mood` field in the level file, with a default by terrain; an unknown mood is a validation error (M14c).
 7. **Grid:** Build mode only, inside the build area, pale; hidden in Test mode, the replay and Force Analysis (M14c).
 8. **A soil anchor pulling out:** a dust puff in the bank's earth colour (M14b); the plate and stakes move with the freed joint (M14a, AC-M14-05).
-9. **Size baseline:** the `main` build M14 starts from, stored in a file, +40 KB at most (M14d).
+9. **Size baseline:** the `main` build M14 starts from, stored in a file, +40 KB at most (M14d). *Revised 2026-12-09 (M14d Q5): +60 KB.*
 10. **Frame time in CI:** a loose bound in CI; the brief's 8 and 16 ms locally and on the iPad (M14d).
 11. **The road's guide dash** stays `#7a8090`, with a 3.0:1 threshold (AC-M14-08).
 
@@ -246,6 +246,8 @@ Use the laptop and then the iPad (landscape), and look out for the following.
 ## M14c: moods and scenery (pass 2 draft 2026-12-07, for approval)
 Built second, after M14a (and after all of M13). Decisions are numbered C1 to C11. To keep them apart, the brief's contrast rules are written "rule C1" and so on. New questions from pass 2 are numbered P1 to P6 (below).
 
+**M14c build decisions (recorded 2026-12-08, from `docs/m14c-for-planning.md`; M14c signed off by the user 2026-12-08):** (1) browser-free scenery facts live in `src/core/` (`mood-ids.ts`, `colour.ts`, `ground.ts` with `groundOf` and `floorOf`, `moods.ts`), re-exported from `src/render/`, because `src/validation` may not import `src/render` (REQUIREMENTS §14.2); (2) `drawScenery` takes the level and a `record` option (Conventions); (3) `floorOf` also returns `bed` and `water`, and `Scenery.floor` adds `clipY` (Conventions); (4) `getScenery()` flushes a pending redraw first, and `setSceneryClock()` asks for a redraw; (5) the canvas redraws every frame while the scenery clock runs, unless reduced motion is on or the hook has fixed the clock; those redraws skip panel layout and framing; `tests/support/browser.ts` `waitForHook` fixes the clock at 0 (decision P1); (6) water is painted under the banks, so it shows only where there's no bank; `getDrawOrder()` still lists `water` after `terrain`; (7) props stand on the banks' flat tops, clear of the build area (1.05 m if a colour is within ΔE 15 of a reserved colour, else 0.1 m; 65% copies where a bank has little room); boulders are pale stone `#d8cbb8` and `#e8e2d8`, not the brief's grey, which sits near slack grey; reeds stand on the floor beside each bank's foot; (8) a level with no banks is never `lowered`, so the validator never quotes a banks' bottom it hasn't got; (9) `drawScene`, `COLOURS` and `src/render/renderer.ts` are removed. The floor rule itself was revised after the play-test (AC-M14-20, dated note).
+
 **M14c decisions answered 2026-12-07** (the user: "yes to all", with C8 revised; design check in `docs/design/m14c-pass1-check.md`):
 - **C1:** M14c hides what goes below the floor line and lists each crossing (`lineCrossings`); M14b draws the splash and dust.
 - **C2 and C10 (decided together):** keep the brief's floor depths. The puff fires when wreckage leaves the bottom of the frame or reaches the floor line, whichever comes first. **No extra hold:** AC-M13-12's 2 s play-on after a loss is unchanged. (On The canyon the floor is 0.9 to 6.3 m below the frame, so a landing is never visible and a hold would show nothing.) Re-check in the iPad play-test.
@@ -290,7 +292,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - `mix(a, b, t)` joins `contrastRatio` and `deltaE2000` in `src/render/looks.ts` (M14a).
 - **Scenery** (`src/render/scenery.ts`, new, DOM-free):
   - `groundOf(level): { ground: 'rock' | 'soil' | 'high-rock'; soilAnchors: string[] }[]`, one per bank, in file order.
-  - `floorOf(level, mood): { y; lineY; depth; kind; crossing; lowered: boolean }`, in metres.
+  - `floorOf(level, mood): { y; lineY; depth; kind; crossing; lowered: boolean }`, in metres. *Extended 2026-12-08 (M14c build):* it also returns the mood's `bed` and `water` colours (M14b's `effects-run.ts` reads them), and `Scenery.floor` adds `clipY`, the line's screen y.
   - `sceneryOf(level, camera, opts): Scenery`, where `opts = { look: 'build' | 'test' | 'replay' | 'fa' | 'compare'; clock: number; reducedMotion: boolean; gridSize: number; coarsePointer: boolean }`. It says what `drawScenery` draws this frame, and `drawScenery` draws from it, as `drawnStructure` works for the bridge (M14a).
   - `lineCrossings(frames: ReplayFrame[], nodes: string[], floor, viewBottomY: number): Crossing[]`.
   ```
@@ -318,7 +320,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   Crossing = { frame: number; what: { joint: string } | { vehicle: number }; at: Vec2;   // metres
                edge: 'line' | 'frame'; kind: 'splash' | 'dust' }
   ```
-- **Drawing:** `drawScene(ctx, camera, scene, dpr)` is replaced by `drawScenery(ctx, camera, scenery, dpr)`. `app.ts` and the compare view's panes call it.
+- **Drawing:** `drawScene(ctx, camera, scene, dpr)` is replaced by `drawScenery(ctx, camera, scenery, dpr)`. `app.ts` and the compare view's panes call it. *Revised 2026-12-08 (M14c build):* the signature is `drawScenery(ctx, camera, level, scenery, dpr, { record })`: it takes the level, because the bank polygons aren't in `Scenery`; the compare panes pass `record: false`, so `getScenery()` keeps describing the main canvas.
 - **Test hook:**
   - `getScenery(): Scenery & { crossings: Crossing[] }`, for the last frame drawn on the main canvas. `crossings` lists those of the current run, or of the replay up to the frame shown; otherwise `[]`.
   - `setSceneryClock(seconds: number | null)`: fixes the motion clock; `null` lets it run on wall-clock time (question P1).
@@ -1277,6 +1279,189 @@ Scratch specs in `/tmp/claude-0/s/084240735335/scratchpad/m14eprobe/` (not in th
 
 ---
 
+## M14d: speed, size and "nothing else changes" (Approved 2026-12-09)
+
+**Approved 2026-12-09** by the user, all as recommended: (Q1) keep decision 5's two cached layers as well as AC-M14-41; (Q2) draw live while the camera moves and rebuild once it has been still for 150 ms, with no 25% margin (revises decision 5); (Q3) clouds passing in front of the ridges is accepted, checked in play-test; (Q4) frame time is the drawing's script time, the time between frames recorded but not bounded; (Q5) the size limit is +60 KB (61,440 bytes) over the M13 baseline, revising decision 9, and each slice records its growth in its build handoff. **AC-M14-41 comes forward:** it is built first in M14b's build (the probe found today's frames slow on the iPad canvas because `sceneryOf` re-checks the props' colours every frame), and its test is written now: `tests/acceptance/m14/scenery-facts.test.ts` (3 logic tests, about 1 s), with `support/scenery-cases.ts` and the fixture `tests/fixtures/m14d/scenery-before.json` (SHA-256 hashes of `sceneryOf`'s output for 10 levels × 2 cameras × 3 looks × 2 clocks, captured 2026-12-09 from `main` `4ca92ea`; checked: the three fail on `main`, and pass with a scratch `sceneryFacts` alongside all of M14c's logic tests, 45/45). `sceneryFacts`'s `floor` is `floorOf`'s, without `clipY`. The other M14d tests wait until M14b and M14e are built and re-probed.
+Built last, after M14b and M14e. The outline's IDs AC-M14-25 to 28 are kept; the two new criteria take the next free IDs, **AC-M14-41 and 42**. Questions for you are numbered Q1 to Q5 at the end of this section. Numbers marked "*Re-probe once M14b and M14e are built*" are today's, measured with M14a and M14c only; M14b adds effects to every frame, and M14e restyles the DOM.
+
+**What the probes changed (2026-12-08, against `main` at `4ca92ea`).** Details are under "Probe results (M14d, pass 2)".
+- **Today's slow part isn't the drawing.** `sceneryOf` checks every prop's colour against the reserved colours (CIEDE2000) on every frame. That's 3.7 ms of a 4.4 ms frame on the laptop, and 16.8 ms of a 21 ms frame on the iPad canvas with the CPU slowed 4×. Drawing the scenery and the bridge takes 2 to 4 ms there. Working the scenery's fixed facts out once per level (new AC-M14-41) cuts the drawing to about 3.6 ms, inside the brief's 8 ms, with no bitmaps at all (a scratch build, probed).
+- **Bitmaps help less in headless Chrome than the brief expected.** With the CPU slowed 4×, the canvas is painted on the slowed thread, outside the script time. Copying two full-canvas bitmaps at DPR 2 costs about 23 ms a frame there; the scenery's gradients and paths about 32 ms. On a real iPad, Safari paints on the GPU, where both are cheap. So the cache (decision 5) is kept, but its benefit can't be proved by a CI timing (Q1, Q4).
+- **Parallax and the brief's "translate the bitmaps while panning" don't mix.** The sky is fixed to the screen and the ridges move at 0.3 and 0.6 of a pan, so one bitmap can't be slid along. Recommended instead: draw live while the camera moves, and rebuild once it's still (Q2). The 25% margin then isn't needed.
+- **Size:** M14a and M14c have already added 29,598 bytes of the 40 KB (Q5).
+- **Nothing else has changed so far:** every level's reference and wrong attempt, their diagnosis and the validation report are identical to the M13 build's, apart from M14c's scenery note.
+
+**Scope.** Two cached scenery layers and their rebuild rule; the scenery's fixed facts worked out once per level; a frame-time measure in the test hook and its bounds; the single file's size against a stored baseline; and a check that the physics, the validation and the diagnosis are exactly as in the M13 build.
+
+**Out of M14d:** the compare view's panes (they keep drawing live, but share AC-M14-41's facts); idle redraws for moving clouds and water (unchanged: every frame while the scenery clock runs, as M14c built it); any change to what's drawn, apart from clouds now being painted over the ridges (Q3); the physics, the hook's existing reports, the level files and saved progress. `LEVEL_SCHEMA_VERSION` stays 2, and nothing new is saved.
+
+### Conventions (M14d)
+These fix the interfaces the tests rely on. The full contract will be in the header of `tests/support/hook-m14d.ts`.
+
+- **The scenery's fixed facts** (`src/render/scenery.ts`, DOM-free): `sceneryFacts(level): SceneryFacts`, memoised per level object (a `WeakMap`), so loading a level works them out once.
+  ```
+  SceneryFacts = { mood: { id: MoodId; source: 'level' | 'default' }; band: ReturnType<typeof bridgeBand>;
+                   grounds: Ground[]; floor: Floor; road: number; props: Prop[];
+                   farWall: Bounds; haze: null | { top: number; bottom: number; colour: string; alpha: number } }
+  ```
+  `sceneryOf(level, camera, opts)` reads them and adds only what depends on the camera, the clock and the look. Its result is unchanged (AC-M14-19 to 24).
+- **The cache** (`src/render/scenery-cache.ts`, new). Two offscreen canvases, each the size of the main canvas's backing store (CSS size × DPR), with no margin (Q2):
+  - **`back`:** the sky gradient, the sun, the far and near ridges, the horizon trees, the floor's bed and the gorge's far wall: everything drawn before the water today.
+  - **`front`:** the banks, the props and the canyons' depth haze: everything drawn after the water today, before the wash.
+  - **Drawn live every frame, in this order:** `back`, the clouds, the water, `front`, the wash, the grid, then the structure, vehicles and effects. So the banks still cover the water (M14c build decision 6), and the clouds are now painted over the ridges (Q3).
+- **The cache key:** the level object, the canvas's CSS width and height, the device pixel ratio, and the camera's centre and zoom. **Not** in the key: the look (Build, Test, replay, Force Analysis), the scenery clock, reduced motion, the coarse pointer, the grid size, the design, the selection, hints and the guide, the simulation, the colour mode, the result panel and the compare view.
+- **The rebuild rule:** when the key changes, the cache is `stale`. While it's stale, the scenery is drawn live, exactly as M14c draws it. On the first frame drawn once the key has been unchanged for **150 ms**, both layers are rebuilt together (one rebuild). The app asks for that frame itself, so it happens even when the scenery clock is fixed or reduced motion is on.
+- **Frame stats** (`src/render/frame-stats.ts`, new, DOM-free): `frameStatsOf(samples: number[]): { count; meanMs; p95Ms; maxMs }`. The 95th percentile is the nearest rank: the sorted samples' value at index ⌈0.95 n⌉ − 1. With no samples, each number is 0.
+- **What a frame's time is:** the script time of one call of the app's `draw()`, from just before the scenery is worked out to just after the last thing is drawn on the main canvas (the scenery, the cached layers or their rebuild, the live layers, the structure, vehicles, effects, labels and arrows, and the compare view's panes when open), measured with `performance.now()`. It excludes advancing the simulation and updating the DOM panels (Q4).
+- **Test hook** (test build only; the single file still has no hook, AC-M2-14):
+  ```
+  getFrameStats(): {
+    frames: FrameStats;                 // the drawn frames since the last reset (frameStatsOf over their times)
+    intervals: FrameStats;              // the time between the starts of consecutive drawn frames, in ms; reported, not bounded (Q4)
+    rebuilds: { count: number; maxMs: number };   // cache rebuilds since the last reset, and the slowest one's script time
+    cache: { state: 'valid' | 'stale' | 'off'; width: number; height: number };   // device px of each layer
+  }
+  resetFrameStats(): void              // clears frames, intervals and rebuilds; doesn't touch the cache
+  setSceneryCache(on: boolean): void   // off: the scenery is always drawn live (state 'off'); on again: stale, then rebuilt by the rule
+  ```
+  `getFrameStats()` never draws a frame (unlike `getScenery()`, which flushes a pending one), so reading it doesn't change what it reports. `getScenery()` and `getDrawOrder()` are unchanged: the clouds are still reported in `sky`.
+- **Fixtures** (probed below):
+  - **Frame time:** Heavy river's reference ($9,419 of $12,700, a win at 9.18 s, nothing fails), paused once the simulation's time is at least 4.5 s. The heavy truck is then mid-span: its wheels at 7.0 to 12.5 m on the 20 m gap (its centre passes 10 m at 4.58 s).
+  - **Size baseline:** `tests/fixtures/m14d/size-baseline.json`: `{ "file": "bridge-game.html", "bytes": 293343, "commit": "2eccf52", "measured": "2026-12-08", "how": "npx vite build --mode single, vite 7.3.7, vite-plugin-singlefile 2.3.4" }`. Commit `2eccf52` is the M13-done merge; `main` just before M14a was merged (`a5bde12`) has the same `src/`.
+  - **M13 baseline:** `tests/fixtures/m14d/m13-baseline.json`, written once by `tests/support/m13-baseline.ts`, run against a git worktree of `2eccf52`:
+    `npx tsx tests/support/m13-baseline.ts --root <worktree> --write`. The same file's `captureBaseline(root)` is what the test runs against the current tree. It imports `src/` by path under `root`, so it runs on M13's code unchanged. The fixture records the commit, the command and the date.
+
+### The scenery cache
+- **AC-M14-41** `[Logic]` (§11; brief §5.1). **The scenery's fixed facts are worked out once per level, not every frame.**
+  - `sceneryFacts(level)` returns the same object for the same level object every time, and a new one for a newly loaded level.
+  - `sceneryOf(level, camera, opts)` gives the same `Scenery` as before for every bundled level, look, camera and clock (deep-equal to M14c's result in the existing AC-M14-17 to 24 tests), and its `props`, `banks`, `floor` and `farWall` equal the facts'.
+  - **Speed (a target):** after a first call, 200 calls of `sceneryOf` on Heavy river with 200 different clocks and cameras take at most **1 ms each on average** in Node.
+    - *Probed 2026-12-08:* scratch `m14d/bench.mts` (Node, today's `sceneryOf`) → First crossing 3.4 ms a call, **Heavy river 10.5 ms**, Last crossing 0.5 ms. With the props worked out once (scratch build), the browser's time for `sceneryOf` dropped from 3.7 to 0.04 ms (laptop) and from 16.8 to 0.27 ms (iPad canvas, CPU slowed 4×).
+- **AC-M14-25** `[Logic]` + `[Browser]` (§11; brief §5.1; decision 5, revised by Q2). **Two cached layers, rebuilt only when the view changes.**
+  - **Layers:** `back` and `front`, as in the Conventions, each the main canvas's backing-store size: on the iPad (1024 × 768 at DPR 2) 2048 × 1536 device px, about 12.6 MB each.
+  - **Rebuilt (once, 150 ms after the last change)** when: a level opens (including the sandbox and a restart); the canvas changes size (a window resize, an iPad rotation); the device pixel ratio changes; the camera pans or zooms by any amount, whether by a gesture, the fit-view button or a re-framing (AC-M13-02, M14e's 30 px flag rule).
+  - **Never rebuilt** by: starting, pausing, stepping or ending a test; the replay and its scrubber; the result panel opening, if the camera doesn't move; Force Analysis opening or closing, or its colour mode; building, selecting, dragging a joint or buying a pier; hints, the guide and See it; the grid size; the scenery clock running or being fixed; reduced motion turning on or off; the compare view opening or closing.
+  - **While the camera moves** (a drag, a pinch, wheel zooming), every frame draws the scenery live and the cache stays `stale`; one rebuild follows 150 ms after the movement stops. So a gesture costs at most one rebuild (brief §5.2).
+  - **Logic:** the rule as a pure function over (cache key, time of the last key change, now), with the cases above: same key → nothing; a new key → stale; stale and still for 150 ms → rebuild; stale and changed again within 150 ms → still stale.
+  - **`[Browser]`** (laptop, fake clock, scenery clock fixed): open First crossing and let 200 ms pass: `rebuilds.count` is 1 and `cache.state` is `valid`. Reset the stats, then: load the reference; select a member; open and close Force Analysis; switch its colour mode; change the grid size; show a hint; start a test, run 1 s, pause, step, play to the end; open the replay and scrub it; close it; let the scenery clock run for 1 s; emulate reduced motion. `rebuilds.count` is still 0.
+  - **`[Browser]`, the camera** (same page, stats reset): drag the scene 40 px in eight 5 px mouse moves, 16 ms apart. During the drag `cache.state` is `stale` and `rebuilds.count` 0; 200 ms after release it's 1. Three wheel-zoom steps 50 ms apart add exactly 1 more. Resizing the viewport from 1280 × 800 to 1024 × 768 adds exactly 1 more, and `cache.width` becomes 1024.
+- **AC-M14-42** `[Browser]` (§11; brief §5.1; check in play-test). **The cached picture is the live picture.**
+  - With the scenery clock fixed at 0, a frame drawn from the cache matches the same frame drawn live (`setSceneryCache(false)`) within **3 per channel** at every sampled point (a target, to be probed when built), except within 52 px across and 32 px up or down of a cloud's `at` (`getScenery().clouds`), where clouds now cover the ridges (Q3).
+  - **Points:** a 32 × 24 grid over the canvas, on the laptop at DPR 1.
+  - **Cases:** First crossing in Build (water, the grid), Heavy river in Force Analysis (the wash over the cached layers) and The canyon in Test mode, paused at 0.3 s (the far wall and the haze, no water).
+  - *Re-probe once M14b and M14e are built:* M14b's effects and M14e's sun placement are drawn in these frames.
+
+### Speed and size
+- **AC-M14-26** `[Browser]` (§11; brief §5.2; decision 10). **A frame during a test is quick to draw.**
+  - **iPad canvas:** 1024 × 768, DPR 2, touch, the CPU slowed 4× (Chromium's `Emulation.setCPUThrottlingRate`), with the real clock (`useTestBuild({ realClock: true })`). Open the fixture, start the test, pause it at 4.5 s or later, let 200 ms pass (the cache is valid), slow the CPU, reset the stats, and read them after 120 drawn frames (at most 20 s; fewer than 60 frames fails).
+    - **In CI:** `frames.meanMs` ≤ **12** and `frames.p95Ms` ≤ **24** (decision 10's loose bound).
+    - **Locally** (no `CI` variable): the brief's **8 and 16 ms**.
+    - `rebuilds.count` is 0 over the 120 frames, and `cache.state` is `valid`.
+  - **A rebuild:** with the CPU slowed 4×, resize the viewport to 1024 × 700 and back: each rebuild's script time (`rebuilds.maxMs`) is ≤ **120 ms**.
+  - **Laptop:** 1280 × 800, DPR 1, not slowed, the same fixture: `frames.meanMs` ≤ **4** locally and ≤ **6** in CI.
+  - **The intervals** (`intervals`) are written to the test's output for the record, not bounded (Q4).
+  - *Probed 2026-12-08:* scratch `m14d/frames.mts` (a scratch build of `main` timing `draw()`'s parts; Heavy river's reference, the run going, 2 s) → **today it fails:**
+
+    | Build | Viewport | Draw time, mean (`sceneryOf` + scenery + bridge) | Interval mean / p95 |
+    |---|---|---|---|
+    | `main` today | iPad, CPU ×4 | 19.7 ms (16.2 + 1.6 + 1.9) | 95.1 / 97.4 ms |
+    | `main`, props worked out once (scratch) | iPad, CPU ×4 | 3.6 ms (0.2 + 1.7 + 1.7) | 81.6 / 83.7 ms |
+    | M13 (`2eccf52`) | iPad, CPU ×4 | (no scenery; whole frame 4.5 ms) | 22.6 / 25.1 ms |
+    | `main` today | laptop | 4.6 ms (4.0 + 0.3 + 0.3) | about 16.7 ms (120 frames in 2 s) |
+    | `main`, props worked out once | laptop | 0.7 ms | about 16.7 ms (120 frames in 2 s) |
+
+    The rebuild's time is to be probed when built; today's whole scenery drawing (what a rebuild draws) takes 1.6 to 2.1 ms of script on the slowed iPad canvas. *Re-probe once M14b and M14e are built.*
+- **AC-M14-27** `[Build]` (§14.3; brief §5.3; decision 9, Q5). **The single file stays small.**
+  - `dist-single/bridge-game.html`, built by `npm run build:single` (the acceptance run's global setup builds it), is at most ~~40 KB (40,960 bytes)~~ **60 KB (61,440 bytes)** larger than `bytes` in `tests/fixtures/m14d/size-baseline.json` (293,343). So at most ~~334,303~~ **354,783 bytes**. *Revised 2026-12-09 (Q5, the user agreed; revises decision 9).*
+  - The test's failure message gives the size, the baseline and the difference in bytes.
+  - **If the toolchain changes** (Vite or the single-file plugin is upgraded), the baseline is rebuilt at `2eccf52` with the new toolchain and the file updated with a dated note, so the 60 KB still measures M14's code only.
+  - *Probed 2026-12-08:* `npx vite build --mode single` → M13 (`2eccf52`): **293,343 bytes** (80,581 gzipped); after M14a (`3351ef5`): 300,925 (+7,582); `main` today (`4ca92ea`, M14a and M14c): **322,941 bytes (+29,598)**, 92,102 gzipped (+11,521). The CSS is unchanged (about 17.6 KB); the growth is all script. **11,362 bytes are left** for M14b, M14e and M14d. *Re-probe once M14b and M14e are built.* (Pass 1's "268 KB" was before M13; the brief's "about 130 KB" is older still.)
+- **AC-M14-28** `[Logic]` (§11, §12, §16; REQUIREMENTS §11's "the physics never depends on how things are drawn"). **Nothing else changes.**
+  - For each of the ten bundled levels, `captureBaseline(REPO_ROOT)` equals `tests/fixtures/m14d/m13-baseline.json` exactly:
+    - **Validation:** `validateLevel(raw)`'s errors; and `validateLevelFully(raw)`'s report with its `scenery` checks left out (M14c's AC-M14-19 and 20 add those on purpose), its time left out too.
+    - **For the reference and the M11 wrong attempt each:** the cost; Force Analysis's worst case (`analyseDesign(…, { loadCase: 'envelope' })`); the whole `SimResult` (outcome, reason, duration, peak utilisations, deflection, breaks, failure, left road); the vehicles' end states; the number of frames and a SHA-256 hash of every frame's joint positions and wheel positions, through AC-M13-12's 2 s play-on; and the diagnosis (rule, variant, card and See it) for a loss.
+  - **The validation fixtures** (`tests/fixtures/validation/*.json`, ten files): `validateLevelFully`'s report, without the `scenery` checks.
+  - Numbers are compared exactly (the simulation is deterministic, M5). The fixture stores readable summaries (outcome, reason, duration, first failure, diagnosis rule and title) and a hash of each entry's full JSON; on a mismatch the test names the level, the design and the first field that differs.
+  - *Probed 2026-12-08:* scratch `m14d/capture.mts` and `capture-full.mts`, run on a worktree of `2eccf52` and on `main` (`4ca92ea`) → **byte-identical**: ten references (all wins, 4.17 to 13.68 s), ten wrong attempts (all `vehicle_fell`, rules as AC-M11-13), 20 frame hashes, and all 20 validation reports once the one `scenery` check each is left out. The capture takes 1.4 s; `validateLevelFully` over the 20 files 11 s (Last crossing 4.0 s, The canyon 2.3 s).
+  - `npm run probe -- heavy-river` (2026-12-08) → "Cost $9,419 of budget $12,700 (74%)", "win (reached_goal) after 9.18 s", "no member or anchor failed", as in pass 1.
+
+### Interactions (which wins)
+- **The picture wins over the cache:** when the cache is stale, off or being rebuilt, the scenery is drawn live, so a frame is never blank or out of date (AC-M14-42).
+- **The physics, the replay and the hook's reports** don't read the cache. `getScenery()`, `getDrawOrder()`, `getDrawnStructure()` and the crossings are the same with the cache on or off.
+- **The frozen scenery clock (tests) and reduced motion:** clouds and water are live layers, so neither touches the cache. With either, the app draws only when something changes, as M14c built it; the 150 ms rebuild asks for its own frame. A frame-time test measures a paused run, which redraws every frame whatever the clock.
+- **Force Analysis's wash** is drawn live over the cached layers, so opening Force Analysis doesn't rebuild (rule C6 unchanged: the wash is still one white rectangle at 0.65).
+- **The line's clip (AC-M14-20)** applies only to the structure and effects, drawn after the cache, as now.
+- **The compare view (M9):** its panes draw live, with no cache of their own, but use AC-M14-41's facts. Opening it doesn't rebuild the main canvas's cache.
+- **An unstable design or a slack cable** changes only the structure's drawing; the cache is unaffected.
+- **Touch (M12):** a pinch or a touch pan is a camera change like a mouse one: live while moving, one rebuild after. No DOM control changes, so the 44 × 44 px rule and AC-M13-03 hold.
+- **Portrait on the iPad, and rotation:** a rotation resizes the canvas, so the cache rebuilds once; the layers take the new shape.
+- **Memory:** two layers at the main canvas's size, about 25 MB on the iPad (decision 5's 25% margin would have doubled that, to about 49 MB).
+
+### Earlier criteria and decisions this revises, and tests likely to need updating
+Each revision gets a dated note once this section is approved. The test list is from searching `tests/` on this branch.
+
+| Change | Old criteria or decisions | Tests likely to need updating |
+|---|---|---|
+| Clouds painted over the ridges (Q3) | AC-M14-22 (dated note: "clouds are drawn live over the cached backdrop; `getDrawOrder()` still lists them in `sky`") | none expected: `tests/acceptance/m14/scenery.spec.ts` checks the draw order's names and the clouds' and parallax numbers, which don't change |
+| No margin; live while the camera moves (Q2) | decision 5 ("plus a 25% margin"); brief §5.1's translate-while-panning | none |
+| The cache itself (C9 closed) | M14c decision C9 | `tests/integration/scenery-draw.test.ts`, if `drawScenery` is split into `back`, live and `front` parts (it records the canvas calls in order) |
+| Facts worked out once (AC-M14-41) | none (AC-M14-17 to 24 keep their wording) | none: `sceneryOf`'s result is unchanged |
+
+### Dependencies and risks
+- **M14b and M14e first.** Their effects, vehicles, sun and restyled DOM are in every measured frame and in the single file. AC-M14-26's and 27's numbers are re-probed when M14d's tests are written.
+- **The size budget is tight (Q5).** 11,362 bytes are left for two slices of drawing code and a third of chrome; the brief's own estimate for M14's drawing (28 to 38 KB) was low by about a third for M14a and c (their scope was 20.5 KB in the mock-up; built, 29.6 KB).
+- **CI machines vary.** The CI bounds are loose on purpose (decision 10). If a CI runner fails them while a local run passes the brief's numbers, that's for you to decide, not a reason to loosen the test silently.
+- **The iPad itself** paints on the GPU, so the headless numbers are a stand-in. The manual sign-off is the real check.
+
+### Implementation tests expected
+- **Unit:** `frameStatsOf` (mean, nearest-rank p95, empty); the rebuild rule as a pure function (same key, new key, 150 ms still, changed again within 150 ms); `sceneryFacts` memoised per level object.
+- **Integration** (recording canvas, fake timers): the `back` and `front` layers draw the calls M14c drew, in the same order, and the live part draws clouds, water, wash and grid between them; `app.ts` with a fake canvas rebuilds once after a level opens and not when the look changes.
+- **E2E:** none new. WF-01 (editing) and WF-12 (tablet) run unchanged, as a check that panning, pinching and building still work with the cache.
+
+### Manual sign-off
+Use the laptop and then the iPad (landscape), and look out for the following.
+- [ ] A run on Heavy river and on Last crossing looks smooth on the iPad, with nothing stuttering as the truck crosses.
+- [ ] Panning and pinching feel as smooth as before, the ridges still move at their own speeds while you pan, and nothing jumps or flickers when you stop (the rebuild).
+- [ ] Clouds in front of the ridges look natural (Q3).
+- [ ] Rotating the iPad, and opening and closing panels, never leaves a blank or stretched background.
+- [ ] Opening Force Analysis, starting a test and opening the replay are as quick as before.
+- [ ] Leaving the game in Build for a few minutes doesn't make the iPad warm (clouds and water still move every frame).
+
+*CI time budget:* about 2.5 minutes of new tests. Browser: AC-M14-25 two tests (about 20 s each), AC-M14-42 one test with three cases (about 25 s), AC-M14-26 two tests on the real clock (the slowed iPad canvas about 35 s, the laptop about 15 s). Logic: AC-M14-28 about 13 s (the capture 1.4 s, `validateLevelFully` over 20 files 11 s), AC-M14-41 about 3 s, AC-M14-27 under 1 s (it reads the file the global setup builds). No acceptance job goes near 20 minutes.
+
+### Probe results (M14d, pass 2, 2026-12-08)
+Against `main` at `4ca92ea` (M13, M14a and M14c built), with scratch scripts in `/tmp/claude-0/s/953575297287/scratchpad/m14d/` (not in the repo). "iPad canvas" is 1024 × 768 at DPR 2 with touch; "×4" is Chromium's CPU throttling at rate 4. Times are from headless Chromium on a 4-core sandbox.
+- *Probed 2026-12-08:* `npx vite build --mode single` in worktrees of `2eccf52`, `3351ef5` and `4ca92ea` → 293,343, 300,925 and 322,941 bytes (gzipped 80,581 and 92,102 for the first and last). Script grows from 275,225 to 304,831 bytes; CSS stays about 17.6 KB.
+- *Probed 2026-12-08:* scratch `frames.mts` (Heavy river's reference; each `requestAnimationFrame` callback timed; a scratch build of `main` that times `sceneryOf`, `drawScenery` and `drawDesign`). **How often the scenery is redrawn today:** with the scenery clock running (as for a player), on every animation frame, even in Build with nothing happening (121 redraws in 2 s on the laptop); with the clock fixed or reduced motion on, only when something changes (none in 2 s idle); during a test, every frame. Each redraw works out the whole scenery again, including the props' colour check, and draws all of it.
+  - **Per frame, today:** laptop, Build idle with the clock running: 4.4 ms (3.7 of it `sceneryOf`); during the test 5.6 ms (4.0). iPad canvas ×4, Build idle: 21.3 ms (16.8 `sceneryOf`, 2.1 the scenery, 1.8 the bridge), 23 frames in 2 s; during the test 29.1 ms, 22 frames in 2 s.
+  - **With the props worked out once (scratch):** laptop 0.8 ms idle, 1.5 ms in the test (the simulation's advance included). iPad canvas ×4: 3.9 ms idle, 13.1 ms in the test (with the simulation's advance, which grows as frames get further apart: at 13 frames a second each frame advances about 5 physics frames).
+  - **M13 (`2eccf52`), the same run:** iPad canvas ×4: 4.5 ms per frame, 22.6 ms between frames; laptop 0.9 ms.
+  - Unthrottled on the iPad canvas, `main` today runs at about 54 frames a second and the scratch build at 60.
+- *Probed 2026-12-08:* scratch `blit.mts` (a bare 2048 × 1536 canvas, ×4, 60 frames each) → time between frames: nothing drawn 16.2 ms; one solid fill 18.4; one full-canvas bitmap copied 25.5; two 39.0; a sky gradient, two ridge paths, banks and water 48.5. Unthrottled, all of them hold 60 frames a second. So in headless Chrome under ×4 the canvas's painting, not the script, sets the frame rate, and two cached bitmaps save about 30% of the scenery's painting.
+- *Probed 2026-12-08:* scratch `truck.mts` (Heavy river's reference) → the heavy truck's wheels span 0 to 20 m from 2.33 s to 7.0 s; at 4.5 s they're at 7.0 to 12.5 m; its centre passes mid-span (10 m) at 4.58 s.
+- *Probed 2026-12-08:* `capture.mts` and `capture-full.mts` on worktrees of `2eccf52` and `4ca92ea` → identical output (see AC-M14-28). Diagnosis rules of the ten wrong attempts: `mechanism` (First crossing), `buckling` (Wider gap, Stronger stuff, River crossing, Heavy river), `anchor-pullout` (Soft ground, Marsh, Last crossing), `cable-slack-collapse` (Cable stays), `bottom-chord-tension` (The canyon).
+- *Read from the code (2026-12-08):* `src/app.ts` `draw()` calls `sceneryOf` and `drawScenery` on every drawn frame; `src/render/scenery.ts` `propsOf` calls `nearReserved` (CIEDE2000 against the reserved colours, ramps included) for each prop; `drawScenery` paints the clouds before the ridges and the water before the banks; the compare view's panes call `sceneryOf` too.
+
+### Questions for you on M14d (pass 2): answered 2026-12-09, all as recommended (recorded at the top of this section)
+As asked. Numbered so you can answer in one message. (play) marks a choice you'll see.
+1. **Q1. Keep the bitmap cache, now that the probe found a cheaper fix?** Working the scenery's facts out once per level (AC-M14-41) already brings a frame inside the brief's 8 ms. The bitmaps save painting time, which only a real device or the play-test can show.
+   - Recommended: **keep decision 5's two cached layers as well as AC-M14-41** (the iPad is what matters, and painting the scenery is two-thirds of a slowed frame in the probe).
+   - Alternatives: AC-M14-41 only, no bitmaps (drops AC-M14-25 and 42; saves about 1 minute of CI, about 25 MB of the iPad's memory and some of the size budget; the cache could come back if the play-test feels slow); or bitmaps only, as the brief (fails the frame-time bound: 19.7 ms today).
+2. **Q2. Panning and zooming. (play)** The brief slides the cached bitmaps while you pan, with a 25% margin, but the sky is fixed and the ridges move at 0.3 and 0.6 of the pan, so one bitmap can't follow.
+   - Recommended: **draw the scenery live while the camera moves, and rebuild once it has been still for 150 ms; no margin** (one rebuild per gesture; half the memory).
+   - Alternatives: slide the bitmaps as the brief says (the parallax is wrong while you pan and jumps into place when you stop; about 49 MB on the iPad); or split the backdrop into sky, far and near bitmaps, each slid at its own speed (four full-canvas copies a frame, slower in the probe than drawing live).
+3. **Q3. Clouds over the ridges. (play)** With two layers, clouds are drawn on top of the backdrop, so a cloud low in the sky now passes in front of a ridge instead of behind it (the brief's §5.1 already lists clouds as drawn on top).
+   - Recommended: **accept it, and check it in the play-test.**
+   - Alternatives: a third cached layer, so clouds stay behind the ridges (one more full-canvas copy a frame: about 9 ms of painting at ×4 in the probe); or keep the clouds out of the top 40% band's overlap by lowering the ridges (a look change).
+4. **Q4. What "frame time" measures.** In headless Chrome with the CPU slowed, the canvas is painted outside the script, so the brief's "script and canvas time" can't be measured directly.
+   - Recommended: **bound the script time of drawing a frame (`draw()`, without the simulation's advance), and record the time between frames without bounding it.** Drawing is what M14 changed; the simulation's cost grows as frames get further apart, so including it would measure the machine's speed twice.
+   - Alternatives: also bound the time between frames in CI (for example ≤ 70 ms at ×4: today 95 ms, M13 22.6 ms; the number would need probing once built, and CI machines vary); or include the simulation's advance (the brief's wording; needs a looser bound).
+5. **Q5. The size limit.** M14a and M14c have used 29,598 of the 40 KB; M14b's effects and vehicles, M14e's icons and styles, and M14d's cache are still to come, and the brief's estimate was low by about a third so far.
+   - Recommended: **raise the limit to +60 KB (61,440 bytes over 293,343), and record each slice's growth in its build handoff**, so a surprise shows early. A 355 KB file still opens instantly from `file://`.
+   - Alternatives: keep +40 KB (11,362 bytes left; M14b and M14e would probably need trimming at the end); or count gzipped bytes instead (+11,521 so far; a limit of +16 KB), which is what GitHub Pages sends but not what the offline file weighs.
+
+---
+
 ## Later slices (pass 1 outline, not approved)
 
 **M14b: vehicles and effects.** *Superseded 2026-12-07 by the "M14b: vehicles and effects" section above (pass 1, then pass 2); the old outline is kept for the record.*
@@ -1291,11 +1476,7 @@ Scratch specs in `/tmp/claude-0/s/084240735335/scratchpad/m14eprobe/` (not in th
 
 **M14e: panels, buttons, icons, stars, sun.** *Pass 2 draft (2026-12-08) in its own section above, "M14e: panels, buttons, icons, stars, sun": AC-M14-29 to 40 in two slices (M14e1, M14e2). Built fourth.*
 
-**M14d: speed, size and "nothing else changes".** Built last.
-- AC-M14-25 `[Browser]` Two cached scenery layers (decision 5); they're rebuilt only on the brief's triggers, never during a test, the replay, hints, selection or Force Analysis toggling; a small pan doesn't rebuild, a resize does. New hook `getFrameStats()`.
-- AC-M14-26 `[Browser]` Frame time on the iPad canvas (1024 × 768, DPR 2, CPU slowed 4×, Heavy river, heavy truck mid-span): mean ≤ 12 ms and 95th percentile ≤ 24 ms in CI; the brief's 8 and 16 ms locally and on the iPad (decision 10); a rebuild ≤ 120 ms.
-- AC-M14-27 `[Build]` The single file grows by at most 40 KB over the stored baseline (decision 9).
-- AC-M14-28 `[Logic]` Nothing else changes: every level's reference and wrong-attempt `SimResult`, validation and diagnosis are identical to the M13 build's.
+**M14d: speed, size and "nothing else changes".** *Superseded 2026-12-08 by the pass 2 draft in its own section above, "M14d: speed, size and "nothing else changes"" (AC-M14-25 to 28, 41 and 42).*
 
 ## Probe results (pass 1, 2026-12-01)
 - *Probed 2026-12-01:* `npm run probe -- first-crossing` → win at 4.17 s, static worst case M14 at 36%: the "all green" fixture.

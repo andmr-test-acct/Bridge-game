@@ -182,7 +182,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **Clear itself is disabled** when the design is already empty, as before.
   - **Origin (AC-M8-07):** keeping the road leaves members, so a design loaded from the solution keeps `origin: 'solution'`. Clearing everything makes it your own.
   - Neither choice ends a visit (AC-M8-23).
-- **AC-M13-11** `[Browser]` (audit #5; brief §3.7; decision 3). **The vehicle is drawn behind the web members.**
+- **AC-M13-11** `[Browser]` (audit #5; brief §3.7; decision 3). **The vehicle is drawn behind the web members.** *Extended by AC-M14-22 (2026-12-07; note added 2026-12-08 when M14c was built):* the scenery's layers come first in `getDrawOrder()`; the order of the structure layers is unchanged.
   - In Build (Force Analysis's vehicle), in Test mode, in the replay (including its ghost vehicles), and in the scene behind the result panel, `getDrawOrder()` lists `road-members`, then `vehicles`, then `web-members`. Web members are every member that isn't road.
   - So the stress colours of the members around a vehicle stay visible.
   - The vehicle's colour and shape are unchanged until M14.
