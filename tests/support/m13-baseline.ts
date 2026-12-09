@@ -118,7 +118,7 @@ export async function captureBaseline(root: string): Promise<Baseline> {
     return {
       summary: {
         cost,
-        outcome: result.outcome,
+        outcome: String(result.outcome),
         reason: result.reason ?? null,
         duration: result.duration,
         firstFailure: result.failure ? `${result.failure.memberId ?? JSON.stringify(result.failure)} at ${result.failure.time ?? '?'}` : null,
