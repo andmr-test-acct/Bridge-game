@@ -1,6 +1,6 @@
 # M14: Visual Polish, Acceptance Criteria
 
-**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: Approved 2026-12-07 (decisions B1 to B9 and Q1 to Q4 recorded; layout-dependent numbers provisional until M13b is merged)**; **M14e: pass 1 decisions approved 2026-12-08 (E1 to E13 as recommended, with the design check's guards); pass 2 criteria AC-M14-29 to 40 approved 2026-12-08 (Q1 to Q3 as recommended)**; **M14d: Approved 2026-12-09 (AC-M14-25 to 28, 41 and 42; Q1 to Q5 as recommended; AC-M14-41 comes forward into M14b's build)**. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
+**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: Approved 2026-12-07 (decisions B1 to B9 and Q1 to Q4 recorded; layout-dependent numbers provisional until M13b is merged)**; **M14e: pass 1 decisions approved 2026-12-08 (E1 to E13 as recommended, with the design check's guards); pass 2 criteria AC-M14-29 to 40 approved 2026-12-08 (Q1 to Q3 as recommended); AC-M14-43 (firmer text) added 2026-12-09 (the user's choice)**; **M14d: Approved 2026-12-09 (AC-M14-25 to 28, 41 and 42; Q1 to Q5 as recommended; AC-M14-41 comes forward into M14b's build)**. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
 
 **M14a decisions (approved 2026-12-01, all as recommended):** (A1) members' touch pick radius stays AC-M12-03's 20 px (no member is drawn wider than 14.5 px from its centre line), replacing the design check's "about 22 px"; (A2) joints capped at 8–12 px radius, anchors at 9–24 px; (A3) the 8 px joint minimum stays, checked on Last crossing on the iPad in play-test; (A4) a broken member is two short outlined, splintered stubs (22% each), not halves; (A5) tested mostly as [Logic] through a DOM-free `drawnStructure(game, camera)`, with three browser tests; (A6) the toolbar's material swatches get a 1 px ink border in M14a.
 
@@ -20,7 +20,7 @@
 6. **Mood:** a `mood` field in the level file, with a default by terrain; an unknown mood is a validation error (M14c).
 7. **Grid:** Build mode only, inside the build area, pale; hidden in Test mode, the replay and Force Analysis (M14c).
 8. **A soil anchor pulling out:** a dust puff in the bank's earth colour (M14b); the plate and stakes move with the freed joint (M14a, AC-M14-05).
-9. **Size baseline:** the `main` build M14 starts from, stored in a file, +40 KB at most (M14d). *Revised 2026-12-09 (M14d Q5): +60 KB.*
+9. **Size baseline:** the `main` build M14 starts from, stored in a file, +40 KB at most (M14d). *Revised 2026-12-09 (M14d Q5): +60 KB. Revised again 2026-12-09 (after M14e1): +75 KB (370,143 bytes).*
 10. **Frame time in CI:** a loose bound in CI; the brief's 8 and 16 ms locally and on the iPad (M14d).
 11. **The road's guide dash** stays `#7a8090`, with a 3.0:1 threshold (AC-M14-08).
 
@@ -966,7 +966,7 @@ Built fourth, after M14a, M14c and M14b (and after all of M13). **IDs start at A
 
 **Slices (decision E1):**
 - **M14e1: panels, buttons, icons and hints** (AC-M14-29 to 35): DOM and CSS only, no canvas. It closes the hints gap the user found in M13c's play-test.
-- **M14e2: stars, sun, framing and contrast as framed** (AC-M14-36 to 40): it changes M14c's sun and AC-M13-02's framing.
+- **M14e2: stars, sun, framing and contrast as framed** (AC-M14-36 to 40, and 43 added 2026-12-09): it changes M14c's sun and AC-M13-02's framing.
 
 ### Conventions (M14e)
 These fix the interfaces the tests rely on. The full contract will be in the header of `tests/support/hook-m14e.ts`.
@@ -1001,7 +1001,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     - Each has a computed background of `rgb(255, 255, 255)` (alpha 1), a 2 px `#1e1b2e` border on every side, 14 px corners, and a box-shadow of `0 3px 0 0 rgba(30, 27, 46, 0.18)`.
   - **Full-width bars** (the top bar and Force Analysis's bar): opaque white, square corners, a 2 px ink bottom border only, and the same lip below.
   - **The compare view** (it fills the free rectangle): opaque white (today it's 97%), square corners, a 2 px ink border, no lip.
-  - **Text:** body text in ink, secondary text in muted, titles at weight 700 in ink.
+  - **Text:** body text in ink, secondary text in muted, titles at weight 700 in ink. *Revised by AC-M14-43 (2026-12-09, built in M14e2):* titles at weight 800, other text at 500 (600 where it is 600 today).
   - **The message toast** (`message`, where See it's "The Select tool is on: tap a joint to see its forces." appears): opaque ink with white text, 10 px corners, no lip (question Q3; check in play-test).
   - **Sizes don't change:** each panel's bounding box is the same as before M14e within 0.5 px on all three viewports (the extra border pixel comes out of the padding), so AC-M13-01's regions and AC-M13-25's 72 px cap hold.
     - *Probed 2026-12-08:* `chrome.spec.ts` → with an unstable design, Force Analysis's bar is 53.4 px; with the stable reference it's 72 px and already scrolls (90 px of content). A 2 px bottom border makes the unstable bar 54.4 px.
@@ -1015,8 +1015,8 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     - *Probed 2026-12-08:* `chrome.spec.ts` → **today "Scaled", when on, is white text on `#e8f0fe`: 1.15:1, almost invisible** (question Q2). This criterion's test checks the colour-mode toggles' text against their fill (at least 4.5:1) in both states.
   - **Disabled:** opacity 0.4, no lip and no press.
   - **The material swatches keep M14a's look (AC-M14-03, decision A6):** the 12 px colour chip inside each material button keeps its material fill, its 1 px ink border and its 3 px corners. The chip isn't a control, so it takes no lip, ring or 10 px corners. When the material is on, the chip's border stays ink (not grape), so cable's silver still reads against the tint by its border (11.47:1; silver against the tint alone is 1.24:1).
-  - **The result title is in ink** (E12): `result-level` and `result-status` are `#1e1b2e`, weight 700, for "Passed!", "Not passed" and "Not passed — over budget by $X". The stars and the failure banner carry pass and fail.
-  - **No physics colours in the chrome** (brief §1.5): no computed text, fill or border colour of a visible element in `#ui` is within ΔE2000 10 of a stress colour (`STRESS_COLOURS`), the broken colour, or today's chrome green `#2e7d32`, blue `#1f6feb` or red `#c62828`, except inside the stress and Force Analysis legends (`.legend`), the failure banner (`failure-banner`), the unstable warning (`analysis-message`, AC-M13-25: pink box, dark red text) and the compare view's figures (`.compare-figures`). Checked in Build, placing, Force Analysis (stable and unstable), Test mode, a pass and a loss on the result panel, the replay, the explanation and the compare view.
+  - **The result title is in ink** (E12): `result-level` and `result-status` are `#1e1b2e`, weight 700 (*revised by AC-M14-43, 2026-12-09, built in M14e2: 800*), for "Passed!", "Not passed" and "Not passed — over budget by $X". The stars and the failure banner carry pass and fail.
+  - **No physics colours in the chrome** (brief §1.5): no computed text, fill or border colour of a visible element in `#ui` is within ΔE2000 10 of a stress colour (`STRESS_COLOURS`), the broken colour, or today's chrome green `#2e7d32`, blue `#1f6feb` or red `#c62828`, except inside the stress and Force Analysis legends (`.legend`), the failure banner (`failure-banner`), the unstable warning (`analysis-message`, AC-M13-25: pink box, dark red text) and the compare view's figures (`.compare-figures`), and the replay scrubber's marks (`.replay-marks`: the failure mark is a stress colour by AC-M7-04; *added 2026-12-09, M14e1 build; the user agreed*). Checked in Build, placing, Force Analysis (stable and unstable), Test mode, a pass and a loss on the result panel, the replay, the explanation and the compare view.
 - **AC-M14-32** `[Browser]` (brief §1.5; audit 36; decision E13). **Only the two dialogs dim the screen.**
   - While the hint confirmation or Clear's dialog is open, its backdrop covers the whole viewport, top bar included, with `rgba(30, 27, 46, 0.35)`. The element at the top bar's centre is the backdrop.
   - The result panel has no backdrop (AC-M13-01): with the result panel open, a pixel of the scene away from the panel has the same colour as in Build, within 2 per channel.
@@ -1064,7 +1064,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - **`[Logic]`:** `hintButtonLabel(4, true)` is "Show hints"; `hintButtonLabel(n)` and `hintButtonLabel(n, false)` are as today for n = 0 to 4.
   - **In Build, once all four hints are revealed:**
     - while you've hidden them (`hint-toggle`, so the panel is collapsed) or collapsed the left rail (`left-rail-toggle`), `hint-button` reads "Show hints", is enabled, and its title is "Show your hints again" (check in play-test);
-    - pressing it opens the rail if it's collapsed, expands the panel (`hint-toggle` reads "Hide hints"), and scrolls the panel so hint 4's item, with its buttons, is fully in view (AC-M13-05's rule);
+    - pressing it opens the rail if it's collapsed, expands the panel (`hint-toggle` reads "Hide hints"), and scrolls the panel so hint 4's item, with its buttons, is fully in view (AC-M13-05's rule). *Revised 2026-12-09 (M14e1 build; the user agreed):* if the item is taller than the panel (hint 4 with "Why this works" open on the iPad: 545 px in a 503 px panel), its top is at the panel's top and its buttons are in view;
     - then it reads "No more hints" and is disabled, as today.
   - **With fewer than four revealed**, the button works as today (AC-M8-01): it reveals the next hint and expands the panel.
   - **In Test mode, on the result panel and in the replay** it's disabled, with the label it had in Build.
@@ -1111,6 +1111,14 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     - the flag pole has at least 30 px to its right;
     - the sky gradient (`Scenery.sky`), sampled every 4 px down the framed build area's height, is at least 3.0:1 against ink (rule C1) and at least ΔE2000 15 from every stress colour (rule C3).
   - *Probed in pass 1:* the sky sampled every 1% between its stops is never worse than at the stops: lowest 3.09:1 and ΔE2000 19.8 (`canyon-sunset`). `river-dusk` and `canyon-sunset` suns are ΔE2000 13.6 from warn, which is why C5 matters.
+
+- **AC-M14-43** `[Browser]` (*added 2026-12-09*, M14e1 play-test: "the text seems relatively thin" next to the blocky chrome; mock-up and fit check `docs/design/m14e-text-weight.md`; the user chose option B, medium text with extra-bold titles, no rounded font, the whole interface; revises AC-M14-30's and AC-M14-31's "weight 700", dated notes). **Firmer text, same sizes.**
+  - **Titles** (`result-title` and the `result-level` and `result-status` inside it, `card-title`, the menu's and level select's `.screen-card h1` and `h2`, and the top bar's level title, `level-title`) are at weight **800**, in ink.
+  - **Every other piece of text** in `#ui` (body text, labels, buttons on and off, the toast, the legends) is at weight **500**, or **600** where it is 600 today (emphasis such as `strong` may be heavier). No visible text in `#ui` has a computed weight below 500. Checked on the same walk as AC-M14-30 (every state, laptop and iPad).
+  - **Sizes don't change:** no font size changes, and no font is added (system fonts only, so nothing is added to the single file but a few CSS rules). Toggles keep one weight for on and off (AC-M14-31).
+  - **The fit holds** under the pinned test font, DejaVu Sans, which has only Book and Bold (500 shows as Book, 800 as Bold, as 700 did): every M14e1 size check (AC-M14-30, 34, 35) and AC-M13-01 and 03 still pass unchanged.
+  - *Checked 2026-12-09:* M14e1's build (`b18ac1f`) with option B's CSS added in a scratch copy: AC-M14-29 to 35 (with the copies of `chrome-panels.spec.ts` and `chrome-buttons.spec.ts`) and AC-M14-43, all pass on the laptop, the laptop at 1024 px and the iPad.
+  - *Probed 2026-12-09 (design-reviewer, `docs/design/m14e-text-weight.md`):* with Inter standing in for the system font, medium body text and semibold buttons (option A, heavier than this) caused no overflow or wrap and no new toolbar row; boxes grew 0.5–6 px. Option B is lighter than A on buttons. On Windows 10, Segoe UI has no medium, so body text there looks as today and only the titles change. Check in play-test on the Mac, iPad and Windows.
 
 *CI time budget (M14e2):* about 1.5 minutes: about five browser tests (36 on the result panel and level select, 37, 38, 39) at 15–20 s, and logic tests (two 40-framing sweeps) under 5 s.
 
@@ -1373,9 +1381,9 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
 
     The rebuild's time is to be probed when built; today's whole scenery drawing (what a rebuild draws) takes 1.6 to 2.1 ms of script on the slowed iPad canvas. *Re-probe once M14b and M14e are built.*
 - **AC-M14-27** `[Build]` (§14.3; brief §5.3; decision 9, Q5). **The single file stays small.**
-  - `dist-single/bridge-game.html`, built by `npm run build:single` (the acceptance run's global setup builds it), is at most ~~40 KB (40,960 bytes)~~ **60 KB (61,440 bytes)** larger than `bytes` in `tests/fixtures/m14d/size-baseline.json` (293,343). So at most ~~334,303~~ **354,783 bytes**. *Revised 2026-12-09 (Q5, the user agreed; revises decision 9).*
+  - `dist-single/bridge-game.html`, built by `npm run build:single` (the acceptance run's global setup builds it), is at most ~~40 KB (40,960 bytes)~~ ~~60 KB (61,440 bytes)~~ **75 KB (76,800 bytes)** larger than `bytes` in `tests/fixtures/m14d/size-baseline.json` (293,343). So at most ~~334,303~~ ~~354,783~~ **370,143 bytes**. *Revised 2026-12-09 (Q5, the user agreed; revises decision 9).* *Revised again 2026-12-09 (after M14e1; the user agreed): +75 KB. Measured on `main` `b2c51c8`: 346,690 bytes (+53,347), so only 8.1 KB was left for M14e2 and M14d (estimated 3–4 KB and 2–3 KB); M14b had grown more than expected. Each slice still records its growth in its build handoff.*
   - The test's failure message gives the size, the baseline and the difference in bytes.
-  - **If the toolchain changes** (Vite or the single-file plugin is upgraded), the baseline is rebuilt at `2eccf52` with the new toolchain and the file updated with a dated note, so the 60 KB still measures M14's code only.
+  - **If the toolchain changes** (Vite or the single-file plugin is upgraded), the baseline is rebuilt at `2eccf52` with the new toolchain and the file updated with a dated note, so the 75 KB still measures M14's code only.
   - *Probed 2026-12-08:* `npx vite build --mode single` → M13 (`2eccf52`): **293,343 bytes** (80,581 gzipped); after M14a (`3351ef5`): 300,925 (+7,582); `main` today (`4ca92ea`, M14a and M14c): **322,941 bytes (+29,598)**, 92,102 gzipped (+11,521). The CSS is unchanged (about 17.6 KB); the growth is all script. **11,362 bytes are left** for M14b, M14e and M14d. *Re-probe once M14b and M14e are built.* (Pass 1's "268 KB" was before M13; the brief's "about 130 KB" is older still.)
 - **AC-M14-28** `[Logic]` (§11, §12, §16; REQUIREMENTS §11's "the physics never depends on how things are drawn"). **Nothing else changes.**
   - For each of the ten bundled levels, `captureBaseline(REPO_ROOT)` equals `tests/fixtures/m14d/m13-baseline.json` exactly:

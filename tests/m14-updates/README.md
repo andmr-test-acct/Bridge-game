@@ -34,4 +34,11 @@ sed -e "s#'\.\./\.\./\.\./\.\./src/#'../../../src/#g" -e "s#'\.\./\.\./\.\./supp
 | `acceptance/m06/flow.spec.ts` | AC-M14-36 | Line 91: a tile's earned stars are counted by `data-state="solid"`, not read as `'★'.repeat(n)`. |
 | `acceptance/m14/scenery-sky-grid.test.ts.txt` | AC-M14-39 (revises AC-M14-22's sun bullet) | A copy of an M14 test, **not yet done**; kept as `.txt` because it imports M14c's modules, which don't exist yet (the type check would fail on it). Swap it in when M14e2 is built (`sed` as above, and drop the `.txt`), *after* M14c (the live file asserts M14c's fixed 12% / 88% x 22%, which M14c must pass first). The sun test checks the side, radius, colour and that `Scenery.sun.at` is the `sunAt` given; `view` passes a `sunAt`. The placement itself is tested in `acceptance/m14/sun-place.test.ts`. |
 
+**M14e2, added 2026-12-09 (AC-M14-43, firmer text):**
+
+| File | For | What changes |
+|---|---|---|
+| `acceptance/m14/chrome-panels.spec.ts` | AC-M14-43 (revises AC-M14-30's title weight) | Titles at weight 800, not 700 (the contract header, the test's name and one `toBe`). Based on the live file with the M14e1 build's fixes (2026-12-09). Swap in with M14e2. |
+| `acceptance/m14/chrome-buttons.spec.ts` | AC-M14-43 (revises AC-M14-31's result title weight) | `result-level` and `result-status` at weight 800, not 700. Based on the live file with the M14e1 build's fixes. Swap in with M14e2. |
+
 M14e1's other earlier tests need no copy: `m08/around-test.spec.ts:70-71` and `m08/hints.spec.ts:93, 281` read "No more hints" with the panel expanded (unchanged), and `tests/unit/learning/hints.test.ts` and `m08/hints-schema.test.ts:224` use the one-argument `hintButtonLabel`. The star-text tests (`m08/assisted.spec.ts:50, 73` and its `m13-updates` copy, `m06/flow.spec.ts:91`) belong to M14e2 (AC-M14-36).
