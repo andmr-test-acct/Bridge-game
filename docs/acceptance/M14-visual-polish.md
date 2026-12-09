@@ -1,6 +1,6 @@
 # M14: Visual Polish, Acceptance Criteria
 
-**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: Approved 2026-12-07 (decisions B1 to B9 and Q1 to Q4 recorded; layout-dependent numbers provisional until M13b is merged)**; **M14e: pass 1 decisions approved 2026-12-08 (E1 to E13 as recommended, with the design check's guards); pass 2 criteria AC-M14-29 to 40 approved 2026-12-08 (Q1 to Q3 as recommended)**; **M14d: Approved 2026-12-09 (AC-M14-25 to 28, 41 and 42; Q1 to Q5 as recommended; AC-M14-41 comes forward into M14b's build)**. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
+**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: Approved 2026-12-07 (decisions B1 to B9 and Q1 to Q4 recorded; layout-dependent numbers provisional until M13b is merged)**; **M14e: pass 1 decisions approved 2026-12-08 (E1 to E13 as recommended, with the design check's guards); pass 2 criteria AC-M14-29 to 40 approved 2026-12-08 (Q1 to Q3 as recommended); AC-M14-43 (firmer text) added 2026-12-09 (the user's choice)**; **M14d: Approved 2026-12-09 (AC-M14-25 to 28, 41 and 42; Q1 to Q5 as recommended; AC-M14-41 comes forward into M14b's build)**. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
 
 **M14a decisions (approved 2026-12-01, all as recommended):** (A1) members' touch pick radius stays AC-M12-03's 20 px (no member is drawn wider than 14.5 px from its centre line), replacing the design check's "about 22 px"; (A2) joints capped at 8–12 px radius, anchors at 9–24 px; (A3) the 8 px joint minimum stays, checked on Last crossing on the iPad in play-test; (A4) a broken member is two short outlined, splintered stubs (22% each), not halves; (A5) tested mostly as [Logic] through a DOM-free `drawnStructure(game, camera)`, with three browser tests; (A6) the toolbar's material swatches get a 1 px ink border in M14a.
 
@@ -966,7 +966,7 @@ Built fourth, after M14a, M14c and M14b (and after all of M13). **IDs start at A
 
 **Slices (decision E1):**
 - **M14e1: panels, buttons, icons and hints** (AC-M14-29 to 35): DOM and CSS only, no canvas. It closes the hints gap the user found in M13c's play-test.
-- **M14e2: stars, sun, framing and contrast as framed** (AC-M14-36 to 40): it changes M14c's sun and AC-M13-02's framing.
+- **M14e2: stars, sun, framing and contrast as framed** (AC-M14-36 to 40, and 43 added 2026-12-09): it changes M14c's sun and AC-M13-02's framing.
 
 ### Conventions (M14e)
 These fix the interfaces the tests rely on. The full contract will be in the header of `tests/support/hook-m14e.ts`.
@@ -1001,7 +1001,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     - Each has a computed background of `rgb(255, 255, 255)` (alpha 1), a 2 px `#1e1b2e` border on every side, 14 px corners, and a box-shadow of `0 3px 0 0 rgba(30, 27, 46, 0.18)`.
   - **Full-width bars** (the top bar and Force Analysis's bar): opaque white, square corners, a 2 px ink bottom border only, and the same lip below.
   - **The compare view** (it fills the free rectangle): opaque white (today it's 97%), square corners, a 2 px ink border, no lip.
-  - **Text:** body text in ink, secondary text in muted, titles at weight 700 in ink.
+  - **Text:** body text in ink, secondary text in muted, titles at weight 700 in ink. *Revised by AC-M14-43 (2026-12-09, built in M14e2):* titles at weight 800, other text at 500 (600 where it is 600 today).
   - **The message toast** (`message`, where See it's "The Select tool is on: tap a joint to see its forces." appears): opaque ink with white text, 10 px corners, no lip (question Q3; check in play-test).
   - **Sizes don't change:** each panel's bounding box is the same as before M14e within 0.5 px on all three viewports (the extra border pixel comes out of the padding), so AC-M13-01's regions and AC-M13-25's 72 px cap hold.
     - *Probed 2026-12-08:* `chrome.spec.ts` → with an unstable design, Force Analysis's bar is 53.4 px; with the stable reference it's 72 px and already scrolls (90 px of content). A 2 px bottom border makes the unstable bar 54.4 px.
@@ -1015,7 +1015,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     - *Probed 2026-12-08:* `chrome.spec.ts` → **today "Scaled", when on, is white text on `#e8f0fe`: 1.15:1, almost invisible** (question Q2). This criterion's test checks the colour-mode toggles' text against their fill (at least 4.5:1) in both states.
   - **Disabled:** opacity 0.4, no lip and no press.
   - **The material swatches keep M14a's look (AC-M14-03, decision A6):** the 12 px colour chip inside each material button keeps its material fill, its 1 px ink border and its 3 px corners. The chip isn't a control, so it takes no lip, ring or 10 px corners. When the material is on, the chip's border stays ink (not grape), so cable's silver still reads against the tint by its border (11.47:1; silver against the tint alone is 1.24:1).
-  - **The result title is in ink** (E12): `result-level` and `result-status` are `#1e1b2e`, weight 700, for "Passed!", "Not passed" and "Not passed — over budget by $X". The stars and the failure banner carry pass and fail.
+  - **The result title is in ink** (E12): `result-level` and `result-status` are `#1e1b2e`, weight 700 (*revised by AC-M14-43, 2026-12-09, built in M14e2: 800*), for "Passed!", "Not passed" and "Not passed — over budget by $X". The stars and the failure banner carry pass and fail.
   - **No physics colours in the chrome** (brief §1.5): no computed text, fill or border colour of a visible element in `#ui` is within ΔE2000 10 of a stress colour (`STRESS_COLOURS`), the broken colour, or today's chrome green `#2e7d32`, blue `#1f6feb` or red `#c62828`, except inside the stress and Force Analysis legends (`.legend`), the failure banner (`failure-banner`), the unstable warning (`analysis-message`, AC-M13-25: pink box, dark red text) and the compare view's figures (`.compare-figures`), and the replay scrubber's marks (`.replay-marks`: the failure mark is a stress colour by AC-M7-04; *added 2026-12-09, M14e1 build; the user agreed*). Checked in Build, placing, Force Analysis (stable and unstable), Test mode, a pass and a loss on the result panel, the replay, the explanation and the compare view.
 - **AC-M14-32** `[Browser]` (brief §1.5; audit 36; decision E13). **Only the two dialogs dim the screen.**
   - While the hint confirmation or Clear's dialog is open, its backdrop covers the whole viewport, top bar included, with `rgba(30, 27, 46, 0.35)`. The element at the top bar's centre is the backdrop.
@@ -1111,6 +1111,13 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     - the flag pole has at least 30 px to its right;
     - the sky gradient (`Scenery.sky`), sampled every 4 px down the framed build area's height, is at least 3.0:1 against ink (rule C1) and at least ΔE2000 15 from every stress colour (rule C3).
   - *Probed in pass 1:* the sky sampled every 1% between its stops is never worse than at the stops: lowest 3.09:1 and ΔE2000 19.8 (`canyon-sunset`). `river-dusk` and `canyon-sunset` suns are ΔE2000 13.6 from warn, which is why C5 matters.
+
+- **AC-M14-43** `[Browser]` (*added 2026-12-09*, M14e1 play-test: "the text seems relatively thin" next to the blocky chrome; mock-up and fit check `docs/design/m14e-text-weight.md`; the user chose option B, medium text with extra-bold titles, no rounded font, the whole interface; revises AC-M14-30's and AC-M14-31's "weight 700", dated notes). **Firmer text, same sizes.**
+  - **Titles** (`result-level` and `result-status` in `result-title`, `card-title`, the menu's and level select's `.screen-card h1` and `h2`, and the top bar's level title, `level-title`) are at weight **800**, in ink.
+  - **Every other piece of text** in `#ui` (body text, labels, buttons on and off, the toast, the legends) is at weight **500**, or **600** where it is 600 today (emphasis such as `strong` may be heavier). No visible text in `#ui` has a computed weight below 500. Checked on the same walk as AC-M14-30 (every state, laptop and iPad).
+  - **Sizes don't change:** no font size changes, and no font is added (system fonts only, so nothing is added to the single file but a few CSS rules). Toggles keep one weight for on and off (AC-M14-31).
+  - **The fit holds** under the pinned test font, DejaVu Sans, which has only Book and Bold (500 shows as Book, 800 as Bold, as 700 did): every M14e1 size check (AC-M14-30, 34, 35) and AC-M13-01 and 03 still pass unchanged.
+  - *Probed 2026-12-09 (design-reviewer, `docs/design/m14e-text-weight.md`):* with Inter standing in for the system font, medium body text and semibold buttons (option A, heavier than this) caused no overflow or wrap and no new toolbar row; boxes grew 0.5–6 px. Option B is lighter than A on buttons. On Windows 10, Segoe UI has no medium, so body text there looks as today and only the titles change. Check in play-test on the Mac, iPad and Windows.
 
 *CI time budget (M14e2):* about 1.5 minutes: about five browser tests (36 on the result panel and level select, 37, 38, 39) at 15–20 s, and logic tests (two 40-framing sweeps) under 5 s.
 
