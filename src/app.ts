@@ -91,7 +91,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   let needsFit = true;
   // The ring pop on each member you place (M14b, AC-M14-12): none while the clock is fixed or motion is reduced.
   const snaps: SnapPlacement[] = [];
-  game.builder.onPlaced = (ends) => {
+  game.onPlaced = (ends) => {
     const env = sceneryEnv();
     if (sceneryClockIsFixed() || env.reducedMotion) return;
     for (let i = snaps.length - 1; i >= 0; i--) if (env.clock - snaps[i].clock > 1) snaps.splice(i, 1);
@@ -295,9 +295,11 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     draw();
   };
   /** Draws the frame without touching the panels or the framing: all that moving clouds and water need. */
+  let drawnReduced: boolean | null = null;
   const draw = () => {
     const dpr = window.devicePixelRatio || 1;
     const env = sceneryEnv();
+    drawnReduced = env.reducedMotion;
     const look: SceneryLook = game.replay ? 'replay' : game.test ? 'test' : game.analysis.open ? 'fa' : 'build';
     const scenery = sceneryOf(game.level, camera, { look, clock: env.clock, reducedMotion: env.reducedMotion, gridSize: game.builder.gridSize, coarsePointer: env.coarsePointer });
     drawScenery(ctx, camera, game.level, scenery, dpr);
@@ -364,7 +366,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       dirty = true;
     },
     flushRender() {
-      if (!dirty) return;
+      // A change of the reduced-motion setting counts as a change, whether or not its event has arrived yet.
+      if (!dirty && sceneryEnv().reducedMotion === drawnReduced) return;
       render();
       dirty = false;
     },

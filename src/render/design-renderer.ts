@@ -154,12 +154,14 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   for (const m of placed) if (!isRoad(materialOf(m))) drawBuildMember(m);
 
   // Anchors: a pin is a triangle; a roller is a triangle on two wheels; rock and soil sit on footings.
+  lastDrawOrder.push('anchors');
   for (const a of ds.anchors) {
     drawAnchor(ctx, a);
     if (builder.selection?.kind === 'joint' && builder.selection.id === a.id) circle(ctx, a.at, jointR + 4, null, DESIGN_COLOURS.selection, 3);
   }
 
   // Joints.
+  lastDrawOrder.push('joints');
   for (const j of ds.joints) {
     if (builder.selection?.kind === 'joint' && builder.selection.id === j.id) circle(ctx, j.at, j.radius + 4, null, DESIGN_COLOURS.selection, 3);
     drawJoint(ctx, j);
@@ -296,7 +298,9 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
   lastDrawOrder.push('web-members');
   for (const m of ds.members) if (!isRoad(m.material)) drawSimMember(m);
   ctx.restore();
+  lastDrawOrder.push('anchors');
   for (const a of ds.anchors) drawAnchor(ctx, a);
+  lastDrawOrder.push('joints');
   for (const j of ds.joints) drawJoint(ctx, j);
   if (highlight) {
     const r = jointRadiusPx(camera.zoom) + 5;
