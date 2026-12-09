@@ -1,6 +1,6 @@
 # M14: Visual Polish, Acceptance Criteria
 
-**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: Approved 2026-12-07 (decisions B1 to B9 and Q1 to Q4 recorded; layout-dependent numbers provisional until M13b is merged)**; **M14e: pass 1 decisions approved 2026-12-08 (E1 to E13 as recommended, with the design check's guards); pass 2 criteria AC-M14-29 to 40 approved 2026-12-08 (Q1 to Q3 as recommended)**; **M14d: pass 2 draft 2026-12-08, for approval (questions Q1 to Q5 in its section)**. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
+**Status:** **M14a: Approved 2026-12-01 (decisions recorded)**; **M14c: Approved 2026-12-07 (decisions recorded)**; **M14b: Approved 2026-12-07 (decisions B1 to B9 and Q1 to Q4 recorded; layout-dependent numbers provisional until M13b is merged)**; **M14e: pass 1 decisions approved 2026-12-08 (E1 to E13 as recommended, with the design check's guards); pass 2 criteria AC-M14-29 to 40 approved 2026-12-08 (Q1 to Q3 as recommended)**; **M14d: Approved 2026-12-09 (AC-M14-25 to 28, 41 and 42; Q1 to Q5 as recommended; AC-M14-41 comes forward into M14b's build)**. Tests for M14a are written near the end of M13, after re-probing the default zoom against M13's built layout.
 
 **M14a decisions (approved 2026-12-01, all as recommended):** (A1) members' touch pick radius stays AC-M12-03's 20 px (no member is drawn wider than 14.5 px from its centre line), replacing the design check's "about 22 px"; (A2) joints capped at 8–12 px radius, anchors at 9–24 px; (A3) the 8 px joint minimum stays, checked on Last crossing on the iPad in play-test; (A4) a broken member is two short outlined, splintered stubs (22% each), not halves; (A5) tested mostly as [Logic] through a DOM-free `drawnStructure(game, camera)`, with three browser tests; (A6) the toolbar's material swatches get a 1 px ink border in M14a.
 
@@ -16,11 +16,11 @@
 2. **Member widths:** the brief's widths in metres, capped at road 24 px, steel and wood 16 px, cable 6 px. The selection radius widens to half the drawn width. *Guards:* joint dots at least 8 px in radius; a touch pick radius of about 22 px whatever the width (see question 1); a cable's fill at least 3 px wide so its stress colour reads; say in the criterion that zooming in past the caps barely thickens members.
 3. **Below the floor:** hidden, with a splash or a dust puff where it crosses (M14c).
 4. **Confetti** only on a pass within budget; the bounce and the waving flag on every win (M14b).
-5. **Scenery cache:** the whole canvas plus a 25% margin (M14d).
+5. **Scenery cache:** the whole canvas plus a 25% margin (M14d). *Revised 2026-12-09 (M14d Q2): no margin; drawn live while the camera moves, rebuilt once it's still.*
 6. **Mood:** a `mood` field in the level file, with a default by terrain; an unknown mood is a validation error (M14c).
 7. **Grid:** Build mode only, inside the build area, pale; hidden in Test mode, the replay and Force Analysis (M14c).
 8. **A soil anchor pulling out:** a dust puff in the bank's earth colour (M14b); the plate and stakes move with the freed joint (M14a, AC-M14-05).
-9. **Size baseline:** the `main` build M14 starts from, stored in a file, +40 KB at most (M14d).
+9. **Size baseline:** the `main` build M14 starts from, stored in a file, +40 KB at most (M14d). *Revised 2026-12-09 (M14d Q5): +60 KB.*
 10. **Frame time in CI:** a loose bound in CI; the brief's 8 and 16 ms locally and on the iPad (M14d).
 11. **The road's guide dash** stays `#7a8090`, with a 3.0:1 threshold (AC-M14-08).
 
@@ -1279,7 +1279,9 @@ Scratch specs in `/tmp/claude-0/s/084240735335/scratchpad/m14eprobe/` (not in th
 
 ---
 
-## M14d: speed, size and "nothing else changes" (pass 2 draft 2026-12-08, for approval)
+## M14d: speed, size and "nothing else changes" (Approved 2026-12-09)
+
+**Approved 2026-12-09** by the user, all as recommended: (Q1) keep decision 5's two cached layers as well as AC-M14-41; (Q2) draw live while the camera moves and rebuild once it has been still for 150 ms, with no 25% margin (revises decision 5); (Q3) clouds passing in front of the ridges is accepted, checked in play-test; (Q4) frame time is the drawing's script time, the time between frames recorded but not bounded; (Q5) the size limit is +60 KB (61,440 bytes) over the M13 baseline, revising decision 9, and each slice records its growth in its build handoff. **AC-M14-41 comes forward:** it is built first in M14b's build (the probe found today's frames slow on the iPad canvas because `sceneryOf` re-checks the props' colours every frame), and its test is written now: `tests/acceptance/m14/scenery-facts.test.ts` (3 logic tests, about 1 s), with `support/scenery-cases.ts` and the fixture `tests/fixtures/m14d/scenery-before.json` (SHA-256 hashes of `sceneryOf`'s output for 10 levels × 2 cameras × 3 looks × 2 clocks, captured 2026-12-09 from `main` `4ca92ea`; checked: the three fail on `main`, and pass with a scratch `sceneryFacts` alongside all of M14c's logic tests, 45/45). `sceneryFacts`'s `floor` is `floorOf`'s, without `clipY`. The other M14d tests wait until M14b and M14e are built and re-probed.
 Built last, after M14b and M14e. The outline's IDs AC-M14-25 to 28 are kept; the two new criteria take the next free IDs, **AC-M14-41 and 42**. Questions for you are numbered Q1 to Q5 at the end of this section. Numbers marked "*Re-probe once M14b and M14e are built*" are today's, measured with M14a and M14c only; M14b adds effects to every frame, and M14e restyles the DOM.
 
 **What the probes changed (2026-12-08, against `main` at `4ca92ea`).** Details are under "Probe results (M14d, pass 2)".
@@ -1370,9 +1372,9 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
 
     The rebuild's time is to be probed when built; today's whole scenery drawing (what a rebuild draws) takes 1.6 to 2.1 ms of script on the slowed iPad canvas. *Re-probe once M14b and M14e are built.*
 - **AC-M14-27** `[Build]` (§14.3; brief §5.3; decision 9, Q5). **The single file stays small.**
-  - `dist-single/bridge-game.html`, built by `npm run build:single` (the acceptance run's global setup builds it), is at most **40 KB (40,960 bytes)** larger than `bytes` in `tests/fixtures/m14d/size-baseline.json` (293,343). So at most **334,303 bytes**. (Q5 asks whether to raise this.)
+  - `dist-single/bridge-game.html`, built by `npm run build:single` (the acceptance run's global setup builds it), is at most ~~40 KB (40,960 bytes)~~ **60 KB (61,440 bytes)** larger than `bytes` in `tests/fixtures/m14d/size-baseline.json` (293,343). So at most ~~334,303~~ **354,783 bytes**. *Revised 2026-12-09 (Q5, the user agreed; revises decision 9).*
   - The test's failure message gives the size, the baseline and the difference in bytes.
-  - **If the toolchain changes** (Vite or the single-file plugin is upgraded), the baseline is rebuilt at `2eccf52` with the new toolchain and the file updated with a dated note, so the 40 KB still measures M14's code only.
+  - **If the toolchain changes** (Vite or the single-file plugin is upgraded), the baseline is rebuilt at `2eccf52` with the new toolchain and the file updated with a dated note, so the 60 KB still measures M14's code only.
   - *Probed 2026-12-08:* `npx vite build --mode single` → M13 (`2eccf52`): **293,343 bytes** (80,581 gzipped); after M14a (`3351ef5`): 300,925 (+7,582); `main` today (`4ca92ea`, M14a and M14c): **322,941 bytes (+29,598)**, 92,102 gzipped (+11,521). The CSS is unchanged (about 17.6 KB); the growth is all script. **11,362 bytes are left** for M14b, M14e and M14d. *Re-probe once M14b and M14e are built.* (Pass 1's "268 KB" was before M13; the brief's "about 130 KB" is older still.)
 - **AC-M14-28** `[Logic]` (§11, §12, §16; REQUIREMENTS §11's "the physics never depends on how things are drawn"). **Nothing else changes.**
   - For each of the ten bundled levels, `captureBaseline(REPO_ROOT)` equals `tests/fixtures/m14d/m13-baseline.json` exactly:
@@ -1440,8 +1442,8 @@ Against `main` at `4ca92ea` (M13, M14a and M14c built), with scratch scripts in 
 - *Probed 2026-12-08:* `capture.mts` and `capture-full.mts` on worktrees of `2eccf52` and `4ca92ea` → identical output (see AC-M14-28). Diagnosis rules of the ten wrong attempts: `mechanism` (First crossing), `buckling` (Wider gap, Stronger stuff, River crossing, Heavy river), `anchor-pullout` (Soft ground, Marsh, Last crossing), `cable-slack-collapse` (Cable stays), `bottom-chord-tension` (The canyon).
 - *Read from the code (2026-12-08):* `src/app.ts` `draw()` calls `sceneryOf` and `drawScenery` on every drawn frame; `src/render/scenery.ts` `propsOf` calls `nearReserved` (CIEDE2000 against the reserved colours, ramps included) for each prop; `drawScenery` paints the clouds before the ridges and the water before the banks; the compare view's panes call `sceneryOf` too.
 
-### Questions for you on M14d (pass 2)
-Numbered so you can answer in one message. (play) marks a choice you'll see.
+### Questions for you on M14d (pass 2): answered 2026-12-09, all as recommended (recorded at the top of this section)
+As asked. Numbered so you can answer in one message. (play) marks a choice you'll see.
 1. **Q1. Keep the bitmap cache, now that the probe found a cheaper fix?** Working the scenery's facts out once per level (AC-M14-41) already brings a frame inside the brief's 8 ms. The bitmaps save painting time, which only a real device or the play-test can show.
    - Recommended: **keep decision 5's two cached layers as well as AC-M14-41** (the iPad is what matters, and painting the scenery is two-thirds of a slowed frame in the probe).
    - Alternatives: AC-M14-41 only, no bitmaps (drops AC-M14-25 and 42; saves about 1 minute of CI, about 25 MB of the iPad's memory and some of the size budget; the cache could come back if the play-test feels slow); or bitmaps only, as the brief (fails the frame-time bound: 19.7 ms today).
