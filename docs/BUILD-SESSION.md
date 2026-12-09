@@ -48,6 +48,12 @@ The project runs in two kinds of Claude Code session.
 - **Results:** lint, typecheck and `npm test` (615) pass; `--only M14` passed (24 logic files, 99 browser) apart from the old AC-M14-25 test; after the revision `--ids AC-M14-25,26,27,28,42` passes (15 logic, 7 browser); WF-01 and WF-12 pass. AC-M14-26 meets the local bounds, so it also meets CI's.
 - **Next:** the draft PR when asked; then a play-test of the pan and zoom (the scenery is live while the camera moves, and clouds now pass over the ridges, Q3).
 
+## Fix: debugging logs left in M14d (branch `claude/bridge-m14d-fix`, from `main` 6f03a71, 2026-12-09)
+- Planning's review of PR #37 found two debugging `console.log` calls in `src/app.ts` `draw()` ("CHANGE", on every camera change, and "REBUILD"); they had shipped in the single file. They were left in when I restored `app.ts` from a scratch copy taken after adding them. Both are removed; `lastFree` is still used by the framing code, so it stays. Nothing else logs in `src/`.
+- **Also fixed, because the M14d handoff claimed it:** decision (3), "without `document` the cache isn't built and the scenery is drawn live", had never been applied (its edit silently didn't match). It is now: `typeof document === 'undefined'` gives no layers and the scenery is drawn live.
+- **Size:** single file **352,123 bytes** (the merged M14d build was 352,432, so the logs cost 309 bytes); +2,526 over the `main` before M14d (349,597); 18,020 bytes left under 370,143. The built file has no "CHANGE" or "REBUILD" text.
+- **Checks:** lint, typecheck, `npm test` (615) pass; `--ids AC-M14-25,26,27,42` pass (12 logic, 7 browser).
+
 ## Current build: M14e2, stars, flag cloth, sun, framing, firmer text (branch `claude/bridge-m14e2-build`, from `main` 4669e21, started 2026-12-09)
 **Order:** M14a, M14c, M14b, M14e1 (done), M14e2 (this: AC-M14-36 to 40 and 43), M14d last.
 - **Before building:** on `main` all 19 logic and 13 browser tests of M14e2 failed only because it wasn't built (missing `flagClothPx`, `placeSun`, `FLAG_*`; text stars; weight 700; 17.8 px clearance on Last crossing; no `sunPlacedAt`). Nothing else failed.
