@@ -4,7 +4,7 @@ import type { Bounds, Vec2 } from '../core/geometry';
 import type { LevelSpec } from '../core/level';
 import type { ReplayFrame } from '../replay/frame';
 import { analysisColour, SLACK_COLOUR } from './analysis-colours';
-import type { Camera } from './camera';
+import type { Camera, ScreenRect } from './camera';
 import { gridPlan, GRID_MINOR_ALPHA, GRID_MAJOR_ALPHA } from './grid';
 import { floorOf, groundOf, roadLevel, type Floor, type Ground } from '../core/ground';
 import { deltaE2000, INK } from './looks';
@@ -22,6 +22,42 @@ export interface SceneryOpts {
   /** The snap size you chose: 1, 0.5 or 0.25 m. */
   gridSize: number;
   coarsePointer: boolean;
+  /** The sun's centre on screen, as `placeSun` placed it at the last framing (AC-M14-39). Without it (the compare view) the sun is at 12% or 88% of the viewport's width and 22% of its height. */
+  sunAt?: Vec2 | null;
+}
+
+/** Where the sun goes in the free rectangle (fractions of its width and height) and how far it keeps from the build area (px). */
+export const SUN_PLACE = {
+  x: { left: 0.12, right: 0.88 },
+  y: { morning: 0.3, sunset: 0.3, dusk: 0.3, afternoon: 0.2, midday: 0.12 },
+  clearPx: 8,
+} as const;
+export const SUN_RADIUS = 26;
+
+/** Distance from `p` to the nearest point of `r`. */
+function distToRect(p: Vec2, r: ScreenRect): number {
+  const dx = Math.max(r.x - p.x, 0, p.x - (r.x + r.width));
+  const dy = Math.max(r.y - p.y, 0, p.y - (r.y + r.height));
+  return Math.hypot(dx, dy);
+}
+
+/**
+ * The sun's place (CSS px) in the free rectangle for `mood`, moved straight up until its disc is 8 px clear of the framed
+ * build area (rule C5); null when the mood has no sun (AC-M14-39).
+ */
+export function placeSun(mood: Mood, free: ScreenRect, buildArea: ScreenRect | null): { at: Vec2; radius: number } | null {
+  if (!mood.sun || mood.timeOfDay === 'overcast') return null;
+  const x = free.x + SUN_PLACE.x[mood.sun.side] * free.width;
+  let y = free.y + SUN_PLACE.y[mood.timeOfDay] * free.height;
+  if (buildArea) {
+    const need = SUN_RADIUS + SUN_PLACE.clearPx;
+    if (distToRect({ x, y }, buildArea) < need) {
+      const dx = Math.max(buildArea.x - x, 0, x - (buildArea.x + buildArea.width));
+      // Straight up: the disc's centre sits `need` from the area's nearest point (its top edge if the sun is over it, else its corner).
+      y = Math.min(y, buildArea.y - Math.sqrt(Math.max(need * need - dx * dx, 0)));
+    }
+  }
+  return { at: { x, y }, radius: SUN_RADIUS };
 }
 
 export interface Crossing {
@@ -268,7 +304,7 @@ export function sceneryOf(level: LevelSpec, camera: Camera, opts: SceneryOpts): 
     mood: m,
     look: opts.look,
     sky: { stops: [mood.sky[0], mood.sky[1], mood.sky[2]], horizonY: camera.worldToScreen({ x: 0, y: road + (canyon ? 3 : 0) }).y },
-    sun: mood.sun ? { at: { x: width * (mood.sun.side === 'left' ? 0.12 : 0.88), y: height * 0.22 }, radius: 26, colour: mood.sun.colour, side: mood.sun.side } : null,
+    sun: mood.sun ? { at: opts.sunAt ?? { x: width * (mood.sun.side === 'left' ? 0.12 : 0.88), y: height * 0.22 }, radius: SUN_RADIUS, colour: mood.sun.colour, side: mood.sun.side } : null,
     clouds: cloudsOf(mood, width, height, clock),
     parallax: { far: 0.3 * originX, near: 0.6 * originX },
     banks: facts.banks,

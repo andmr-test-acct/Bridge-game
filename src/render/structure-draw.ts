@@ -281,12 +281,12 @@ export function drawPier(ctx: CanvasRenderingContext2D, p: DrawnPier, box: { x: 
   ctx.restore();
 }
 
-/** The goal: an ink pole 1.6 m tall (`top` is its top, `base` its foot) and a 3 × 2 chequered flag, 24 × 16 px. */
-export function drawFlag(ctx: CanvasRenderingContext2D, base: Vec2, top: Vec2, wave?: readonly number[]): void {
+/** The goal: an ink pole 1.6 m tall (`top` is its top, `base` its foot) and a 3 × 2 chequered flag, `cloth` px (0.9 × 0.6 m, at least 24 × 16). */
+export function drawFlag(ctx: CanvasRenderingContext2D, base: Vec2, top: Vec2, cloth: { width: number; height: number }, wave?: readonly number[]): void {
   const [ink, light, dark] = STRUCTURE_COLOURS.flag;
   ctx.save();
   stroke(ctx, base, top, ink, 2, 'butt');
-  const cell = 8;
+  const cell = cloth.width / 3;
   // The win's wave (M14b): each column of the cloth moves up or down by its own amount; the pole stays put.
   const dy = (col: number) => wave?.[Math.min(col, 2)] ?? 0;
   for (let row = 0; row < 2; row++) {
@@ -297,7 +297,7 @@ export function drawFlag(ctx: CanvasRenderingContext2D, base: Vec2, top: Vec2, w
   }
   ctx.strokeStyle = ink;
   ctx.lineWidth = 1.5;
-  if (!wave) ctx.strokeRect(top.x, top.y, cell * 3, cell * 2);
+  if (!wave) ctx.strokeRect(top.x, top.y, cloth.width, cloth.height);
   else {
     ctx.beginPath();
     for (let col = 0; col <= 3; col++) ctx.lineTo(top.x + col * cell, top.y + dy(col));

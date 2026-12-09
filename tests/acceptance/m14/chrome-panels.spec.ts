@@ -7,7 +7,7 @@
 //   rgb(255, 255, 255), a 2 px solid #1e1b2e border on every side, 14 px corners, box-shadow `0 3px 0 0 rgba(30, 27, 46, 0.18)`.
 //   full-width bars: `.top-bar` and `analysis-bar`: white, 0 radius, only a 2 px ink bottom border, the same lip.
 //   `compare-view`: white, 0 radius, a 2 px ink border, no shadow. `message` (the toast): ink fill, white text, 10 px, no shadow.
-//   Titles: `result-title`, `card-title` and `.screen-card h1/h2` at weight 700 in ink; other text in ink or muted (#5b5870).
+//   Titles: `result-title`, `card-title` and `.screen-card h1/h2` at weight 800 in ink (revised 2026-12-09 for AC-M14-43; was 700); other text in ink or muted (#5b5870).
 // Sizes: tests/fixtures/m14e/baseline-boxes.json holds each panel's box in each state before M14e (measured on `main` 3351ef5
 // with tests/support/m14e-states.ts's walk, DejaVu Sans, DPR 1); a panel's box must match it within 0.5 px (the extra border pixel
 // comes out of the padding). The baseline is data, not app logic: it is regenerated only if an earlier milestone moves a panel.
@@ -88,14 +88,14 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       for (const id of [...PANEL_IDS, 'screen-card', 'top-bar', 'analysis-bar', 'compare-view', 'message']) expect(seen, `the walk met ${id}`).toContain(id);
     });
 
-    test(`AC-M14-30: ${vp.name}: titles are weight 700 in ink, other text ink or muted`, async ({ page }) => {
+    test(`AC-M14-30: ${vp.name}: titles are weight 800 in ink, other text ink or muted`, async ({ page }) => {
       test.setTimeout(90_000);
       const titles = new Set<string>();
       await walkAll(page, build.url(), vp.size, async (state: StateName) => {
         for (const f of await factsOf(page, '[data-testid="result-title"], [data-testid="card-title"], #ui .screen-card h1, #ui .screen-card h2')) {
           titles.add(name(f));
           expect(f.style.color, `${state}: ${name(f)} colour`).toBe(INK_RGB);
-          expect(f.style.weight, `${state}: ${name(f)} weight`).toBe('700');
+          expect(f.style.weight, `${state}: ${name(f)} weight`).toBe('800'); // Revised 2026-12-09 for AC-M14-43 (was 700).
         }
         // Text leaves inside panels (not buttons, legends, the banner, the warning or the compare figures) are ink or muted.
         const odd = await page.evaluate(

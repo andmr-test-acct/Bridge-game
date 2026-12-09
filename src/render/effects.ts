@@ -5,7 +5,7 @@
 import type { Vec2 } from '../core/geometry';
 import type { MaterialId } from '../core/materials';
 import type { ReplayFrame } from '../replay/frame';
-import type { Camera } from './camera';
+import { flagClothPx, type Camera } from './camera';
 import { INK, jointRadiusPx, memberWidthPx, OUTLINE_PX, STRUCTURE_COLOURS } from './looks';
 import type { Crossing } from './scenery';
 
@@ -101,7 +101,6 @@ const GROUND_CAP = 12;
 const MERGE_FRAMES = 15;
 const MERGE_M = 1;
 const POLE_M = 1.6;
-const CLOTH = { w: 24, h: 16 };
 /** The cloth's free edge moves by at most this much (px). */
 export const FLAG_WAVE_PX = 4;
 const CONFETTI_PIECES = 40;
@@ -259,7 +258,8 @@ function burstOrigin(flagTop: Vec2, view: EffectView): { x: number; y: number; c
   const t = view.camera.worldToScreen(flagTop);
   const r = view.freeRect;
   const inside = t.x >= r.x && t.x <= r.x + r.width && t.y >= r.y && t.y <= r.y + r.height;
-  return inside ? { x: t.x + CLOTH.w / 2, y: t.y + CLOTH.h / 2, corner: false } : { x: r.x + r.width - 24, y: r.y + 24, corner: true };
+  const cloth = flagClothPx(view.camera.zoom);
+  return inside ? { x: t.x + cloth.width / 2, y: t.y + cloth.height / 2, corner: false } : { x: r.x + r.width - 24, y: r.y + 24, corner: true };
 }
 
 function confettiParts(p: Plan, age: number, view: EffectView): Acc {
@@ -295,7 +295,8 @@ export function flagWave(age: number): [number, number, number] {
 function flagParts(p: Plan, age: number, view: EffectView): Acc {
   const a = acc();
   const t = view.camera.worldToScreen(p.at);
-  grow(a, t.x, t.y - FLAG_WAVE_PX, t.x + CLOTH.w, t.y + CLOTH.h + FLAG_WAVE_PX, 1);
+  const cloth = flagClothPx(view.camera.zoom);
+  grow(a, t.x, t.y - FLAG_WAVE_PX, t.x + cloth.width, t.y + cloth.height + FLAG_WAVE_PX, 1);
   void age;
   return a;
 }

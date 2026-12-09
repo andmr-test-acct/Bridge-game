@@ -19,6 +19,7 @@ import { hasFakeClock } from '../../support/clock';
 import { byTestId, editor, useTestBuild } from '../../support/game';
 import { drawOrder, IPAD_LANDSCAPE_M13, LAPTOP, layout } from '../../support/hook-m13';
 import { drawnStructure } from '../../support/hook-m14';
+import { layoutE } from '../../support/hook-m14e';
 import { scenery, setSceneryClock } from '../../support/hook-m14c';
 import { replay } from '../../support/hook-m07';
 import { bundledLevelJson } from '../../support/level-by-id';
@@ -68,7 +69,10 @@ test('AC-M14-19: on Soft ground, getScenery() reports mood farmland-afternoon fr
   const c = await camera(page);
   const level = levelOf('soft-ground');
   const cam = new Camera({ center: c.center, zoom: c.zoom, viewport: (await layout(page)).viewport });
-  const want = sceneryOf(level, cam, { look: 'build', clock: s.motionClock, reducedMotion: s.reducedMotion, gridSize: (await editor(page)).gridSize, coarsePointer: false });
+  // Revised 2026-12-09 for AC-M14-39 (M14e2 build; the user agreed): the sun is placed in the free sky at each framing, so pass the
+  // place the app chose (getLayout().sunPlacedAt). Before M14e2 it is undefined and sceneryOf keeps M14c's fixed sun.
+  const sunAt = (await layoutE(page)).sunPlacedAt ?? undefined;
+  const want = sceneryOf(level, cam, { look: 'build', clock: s.motionClock, reducedMotion: s.reducedMotion, gridSize: (await editor(page)).gridSize, coarsePointer: false, ...(sunAt ? { sunAt } : {}) } as Parameters<typeof sceneryOf>[2]);
   const { crossings, ...got } = s;
   expect(crossings, 'no crossings while building').toEqual([]);
   expect(got).toEqual(JSON.parse(JSON.stringify(want)));

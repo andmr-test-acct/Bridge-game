@@ -112,26 +112,69 @@ export interface ScreenRect {
   height: number;
 }
 
+/** The goal flag's room (M14e2, AC-M14-38): at least this many px right of the pole, and its cloth's width plus the gap. */
+export const FLAG_CLEAR_PX = 30;
+/** The flag's cloth is this wide in metres (0.6 m tall), never under `FLAG_MIN_CLOTH_PX` wide. */
+export const FLAG_CLOTH_M = 0.9;
+export const FLAG_GAP_PX = 6;
+export const FLAG_MIN_CLOTH_PX = 24;
+
+/** The flag's cloth on screen at `zoom` px per metre: 3 × 2 squares, 0.9 × 0.6 m, never under 24 × 16 px. */
+export function flagClothPx(zoom: number): { width: number; height: number } {
+  const width = Math.max(FLAG_MIN_CLOTH_PX, FLAG_CLOTH_M * zoom);
+  return { width, height: (width * 2) / 3 };
+}
+
+export interface FrameOptions {
+  /** World x of the goal flag's pole. */
+  clearRightOfX?: number;
+  /** The room right of the pole is `max(clearPx, clearM × zoom + gapPx)` px. */
+  clearPx?: number;
+  clearM?: number;
+  gapPx?: number;
+}
+
 /**
  * Frame `scene` (world bounds, the scene of interest) in `free` (screen pixels, the free scene rectangle): the largest
- * zoom the camera allows at which it fits, centred in `free` (AC-M13-02). Returns the scene's box on screen.
+ * zoom the camera allows at which it fits, centred in `free` (AC-M13-02). With `opts.clearRightOfX` the framed box is
+ * widened on the right so the pole has room (AC-M14-38); where it already has it the camera is the plain framing, to
+ * the last bit. Returns the scene's box on screen.
  */
-export function frameScene(camera: Camera, scene: Bounds, free: ScreenRect): ScreenRect {
+export function frameScene(camera: Camera, scene: Bounds, free: ScreenRect, opts: FrameOptions = {}): ScreenRect {
   const w = Math.max(scene.maxX - scene.minX, 1e-9);
   const h = Math.max(scene.maxY - scene.minY, 1e-9);
-  const zoom = Math.min(Math.max(free.width, 1) / w, Math.max(free.height, 1) / h);
-  camera.setView({ zoom });
-  // Put the scene's centre at the free rectangle's centre. The camera's centre is worked out from the scene and the
-  // rectangle alone, not from where the camera was, so framing the same scene in the same rectangle always gives the
-  // same camera, to the last bit (AC-M9-17 compares it exactly after the compare view opens and closes).
-  const z = camera.zoom;
-  const vp = camera.viewport;
-  camera.setView({
-    center: {
-      x: (scene.minX + scene.maxX) / 2 - (free.x + free.width / 2 - vp.width / 2) / z,
-      y: (scene.minY + scene.maxY) / 2 + (free.y + free.height / 2 - vp.height / 2) / z,
-    },
-  });
+  const fw = Math.max(free.width, 1);
+  const fh = Math.max(free.height, 1);
+  const place = (zoom: number, minX: number, maxX: number) => {
+    camera.setView({ zoom });
+    // Put the box's centre at the free rectangle's centre. The camera's centre is worked out from the box and the
+    // rectangle alone, not from where the camera was, so framing the same scene in the same rectangle always gives the
+    // same camera, to the last bit (AC-M9-17 compares it exactly after the compare view opens and closes).
+    const z = camera.zoom;
+    const vp = camera.viewport;
+    camera.setView({
+      center: {
+        x: (minX + maxX) / 2 - (free.x + free.width / 2 - vp.width / 2) / z,
+        y: (scene.minY + scene.maxY) / 2 + (free.y + free.height / 2 - vp.height / 2) / z,
+      },
+    });
+  };
+  const plain = Math.min(fw / w, fh / h);
+  place(plain, scene.minX, scene.maxX);
+  const goalX = opts.clearRightOfX;
+  if (goalX !== undefined) {
+    const c = opts.clearPx ?? 0;
+    const m = opts.clearM ?? 0;
+    const g = opts.gapPx ?? 0;
+    const room = (zoom: number) => Math.max(c, m * zoom + g);
+    if (free.x + free.width - camera.worldToScreen({ x: goalX, y: 0 }).x < room(camera.zoom)) {
+      // The box reaches `room` px past the pole: its width is the scene's, or the pole's distance from the left plus the room.
+      const d = goalX - scene.minX;
+      const z = Math.max(d > 0 ? Math.min(plain, (fw - c) / d, (fw - g) / (d + m)) : plain, 1e-9);
+      const used = Math.min(Math.max(z, camera.minZoom), camera.maxZoom);
+      place(z, scene.minX, Math.max(scene.maxX, goalX + room(used) / used));
+    }
+  }
   return sceneScreenBox(camera, scene);
 }
 
