@@ -3,7 +3,7 @@
 // few that set their own height, and gives every panel its place. DOM.
 import type { Game } from '../game';
 import { layoutRects, RAIL_TAB, type Layout, type OpenState, type Rect } from './layout';
-import { setText } from './set-text';
+import { setIcon, setLabel } from './chrome';
 
 /** Space between a band panel and the edge of the band (px). */
 const INSET = 6;
@@ -55,7 +55,10 @@ export function leftRail(root: HTMLElement): HTMLElement {
 function syncToggle(rail: HTMLElement): void {
   const collapsed = rail.dataset.collapsed === 'true';
   const toggle = rail.querySelector<HTMLButtonElement>('[data-testid="left-rail-toggle"]')!;
-  setText(toggle, collapsed ? '›' : '‹ Hide');
+  setLabel(toggle, collapsed ? '' : 'Hide');
+  setIcon(toggle, collapsed ? 'chevron-right' : 'chevron-left');
+  if (collapsed) toggle.setAttribute('aria-label', 'Show the level note and hints');
+  else toggle.removeAttribute('aria-label');
   toggle.setAttribute('aria-expanded', String(!collapsed));
   toggle.title = collapsed ? 'Show the level note and hints' : 'Hide the level note and hints';
 }

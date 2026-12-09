@@ -10,6 +10,7 @@ import { sceneOfInterest } from '../render/scene-of-interest';
 import { backingSize } from '../render/canvas-size';
 import { drawComparePane } from '../render/compare-view';
 import { CameraInput } from './input';
+import { iconise } from './chrome';
 
 /** Margin round the build area in the first view (metres). */
 const MARGIN_M = 1;
@@ -128,7 +129,7 @@ class PaneTouch {
 export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTMLCanvasElement, onChange: () => void = () => undefined): CompareView {
   const view = el('div', { class: 'compare-view', 'data-testid': 'compare-view', role: 'region', 'aria-label': 'Compare with the solution' });
   const head = el('div', { class: 'compare-head' });
-  const close = el('button', { type: 'button', 'data-testid': 'compare-close' }, '✕ Close');
+  const close = iconise(el('button', { type: 'button', 'data-testid': 'compare-close' }, 'Close'));
   close.addEventListener('mousedown', (e) => e.preventDefault());
   close.addEventListener('click', () => game.closeCompare());
   head.append(el('span', {}, 'Compare with my design'), close);
