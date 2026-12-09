@@ -8,7 +8,7 @@ import { levelTitle } from './level-title';
 import type { StarState } from '../scoring/stars';
 import { starStates } from '../scoring/stars';
 import { setText } from './set-text';
-import { icon, iconise } from './chrome';
+import { icon, iconise, starSvg } from './chrome';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -26,13 +26,32 @@ function button(testId: string, label: string, onClick: () => void, cls = ''): H
 
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
-/** Three star elements: ★ for solid and semi-solid stars, ☆ for empty ones (M8, decision 10). */
-function starElements(testId: string, states: readonly StarState[]): HTMLElement[] {
+/** Three star elements, each one drawn star (M14e2, AC-M14-36); `px` is the size: 20 on the result panel, 16 on tiles. */
+function starElements(testId: string, states: readonly StarState[], px: number): HTMLElement[] {
   return states.map((state) => {
-    const star = el('span', { class: 'star', 'data-testid': testId, 'data-state': state, role: 'img', 'aria-label': state === 'assisted' ? 'star earned with help' : state === 'solid' ? 'star earned' : 'star not earned' }, state === 'empty' ? '☆' : '★');
+    const star = el('span', { class: 'star', 'data-testid': testId, 'data-state': state, role: 'img', 'aria-label': state === 'assisted' ? 'star earned with help' : state === 'solid' ? 'star earned' : 'star not earned' });
+    star.append(starSvg(state, px));
     if (state === 'assisted') star.title = 'Earned with help';
     return star;
   });
+}
+
+/** Each earned star pops in: scale 0.3 to 1.15 to 1 and opacity 0 to 1 over 120 ms, k x 120 ms after the panel opens (AC-M14-37). */
+function popIn(stars: readonly HTMLElement[]): void {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  let k = 0;
+  for (const star of stars) {
+    if (star.dataset.state === 'empty') continue;
+    star.animate(
+      [
+        { transform: 'scale(0.3)', opacity: 0 },
+        { transform: 'scale(1.15)', opacity: 1, offset: 0.6 },
+        { transform: 'scale(1)', opacity: 1 },
+      ],
+      { duration: 120, delay: k * 120, fill: 'backwards', easing: 'ease-out' },
+    );
+    k++;
+  }
 }
 
 export interface Screens {
@@ -75,6 +94,8 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const titleLevel = el('span', { class: 'result-level', 'data-testid': 'result-level' });
   const titleStatus = el('span', { class: 'result-status', 'data-testid': 'result-status' });
   title.append(titleLevel, ' ', titleStatus);
+  let starsFor: unknown = null;
+  let starsSig = '';
   const stars = el('div', { class: 'result-stars', 'data-testid': 'result-stars' });
   const assistedNote = el('div', { 'data-testid': 'result-assisted', class: 'result-assisted' });
   const hintsLine = el('div', { 'data-testid': 'result-hints', class: 'result-hints' });
@@ -160,7 +181,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
             );
             const starBox = tile.querySelector('.level-stars');
             if (!l.unlocked) starBox?.append(icon('lock', 16));
-            if (l.unlocked && starBox && !starBox.classList.contains('level-unplayed')) starBox.append(...starElements('level-star', starStates(l.ownStars, l.stars)));
+            if (l.unlocked && starBox && !starBox.classList.contains('level-unplayed')) starBox.append(...starElements('level-star', starStates(l.ownStars, l.stars), 16));
             tile.addEventListener('click', () => {
               if (l.unlocked) game.openLevel(i);
             });
@@ -171,6 +192,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
     }
 
     const r = game.screen === 'build' ? game.result : null;
+    if (!r) starsFor = null;
     backdrop.hidden = !r || !!game.replay;
     panel.hidden = backdrop.hidden;
     if (r) {
@@ -185,7 +207,16 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       const states = game.resultStarStates();
       stars.dataset.stars = String(r.stars);
       stars.dataset.assisted = String(r.assisted);
-      stars.replaceChildren(...starElements('result-star', states));
+      // The stars are drawn again only when the result or what they show changes: a redraw would start the pop over (AC-M14-37).
+      const sig = `${r.stars}|${states.join(',')}`;
+      if (starsFor !== r || starsSig !== sig) {
+        const fresh = starsFor !== r;
+        starsFor = r;
+        starsSig = sig;
+        const row = starElements('result-star', states, 20);
+        stars.replaceChildren(...row);
+        if (fresh && r.passed && !stars.hidden) popIn(row);
+      }
       const outlined = states.includes('assisted');
       assistedNote.hidden = compact || !(r.passed && r.assisted);
       setText(assistedNote, r.passed && r.assisted ? assistedLine(game.visitAssisted, outlined) : '');

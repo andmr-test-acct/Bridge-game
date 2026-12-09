@@ -1,3 +1,4 @@
+// Revised 2026-12-08 for AC-M14-36: stars are SVGs with no text, so a tile's earned stars are counted by data-state, not read as '★' characters (line 91).
 // M6 acceptance: screens and navigation (AC-M6-06), unlocking (AC-M6-07), level select (AC-M6-08), the pier slot in
 // the UI (AC-M6-04), the sandbox (AC-M6-21) and touch rules for the new screens (AC-M6-22).
 //
@@ -88,7 +89,7 @@ test('AC-M6-08: level select shows each level’s best stars, whether it is lock
   const r = await passWithReference(page, 1);
   await byTestId(page, 'result-levels').click();
   await expect(tiles.nth(0)).toHaveAttribute('data-stars', String(r.stars));
-  await expect(tiles.nth(0)).toContainText('★'.repeat(r.stars));
+  await expect(tiles.nth(0).locator('[data-testid="level-star"][data-state="solid"]')).toHaveCount(r.stars); // AC-M14-36: was toContainText('★'.repeat(r.stars))
 });
 
 test('AC-M6-04: the pier slot is bought and sold by tapping its outline, with the cost following and undo', async ({ page }) => {

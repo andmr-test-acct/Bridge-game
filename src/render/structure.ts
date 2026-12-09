@@ -6,7 +6,7 @@ import { anchorsWithPiers } from '../core/level';
 import type { MaterialId } from '../core/materials';
 import type { Game } from '../game';
 import { simMemberStyle } from '../ui/test-session';
-import type { Camera } from './camera';
+import { flagClothPx, type Camera } from './camera';
 import {
   anchorSizePx,
   DETAIL_ROLES,
@@ -76,7 +76,7 @@ export interface DrawnStructure {
   joints: DrawnJoint[];
   anchors: DrawnAnchor[];
   piers: DrawnPier[];
-  goal: null | { at: Vec2; colours: string[] };
+  goal: null | { at: Vec2; colours: string[]; cloth: { width: number; height: number } };
   buildArea: { colour: string; alpha: number; width: number; dash: number[] };
 }
 
@@ -249,6 +249,6 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
     };
   });
 
-  const goal = level.goal && level.road ? { at: s({ x: level.goal.x, y: level.road.end.y }), colours: [...STRUCTURE_COLOURS.flag] } : null;
+  const goal = level.goal && level.road ? { at: s({ x: level.goal.x, y: level.road.end.y }), colours: [...STRUCTURE_COLOURS.flag], cloth: flagClothPx(camera.zoom) } : null;
   return { members, joints, anchors, piers, goal, buildArea: { colour: INK, alpha: 0.4, width: 1, dash: [] } };
 }

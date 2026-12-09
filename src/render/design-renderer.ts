@@ -9,7 +9,7 @@ import { analysisArrows } from './analysis-arrows';
 import { analysisLabels, type DrawnLabel } from './analysis-labels';
 import { getSceneryLayers } from './scenery-draw';
 import { drawOverlayLines, drawOverlayPiers, overlayShapes } from './solution-overlay';
-import type { Camera } from './camera';
+import { flagClothPx, type Camera } from './camera';
 import { jointRadiusPx, OUTLINE_PX } from './looks';
 import { STRESS_COLOURS } from './stress-colours';
 import { drawnStructure, SELECTION_COLOUR, type DrawnMember, type DrawnStructure } from './structure';
@@ -329,7 +329,7 @@ function drawPiersAndGoal(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   const goal = game.level.goal;
   const road = game.level.road;
   const waving = effects.find((e) => e.kind === 'flag');
-  if (goal && road) drawFlag(ctx, s({ x: goal.x, y: road.end.y }), s({ x: goal.x, y: road.end.y + 1.6 }), waving ? flagWave(waving.age) : undefined);
+  if (goal && road) drawFlag(ctx, s({ x: goal.x, y: road.end.y }), s({ x: goal.x, y: road.end.y + 1.6 }), flagClothPx(camera.zoom), waving ? flagWave(waving.age) : undefined);
 }
 
 /** Which symbol each anchor is drawn with (AC-M4-26). */
