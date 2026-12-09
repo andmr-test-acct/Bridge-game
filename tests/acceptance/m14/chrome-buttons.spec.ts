@@ -11,7 +11,7 @@
 //   `result-level` / `result-status`: #1e1b2e, weight 700 (every outcome).
 // Colour-mode toggles (AC-M13-16): text against fill at least 4.5:1, on and off (decided Q2). Physics colours: no computed text, fill
 // or border colour in #ui is within CIEDE2000 10 of STRESS_COLOURS, BROKEN_COLOUR, #2e7d32, #1f6feb or #c62828, except inside
-// `.legend`, `failure-banner`, `analysis-message` and `.compare-figures`.
+// `.legend`, `failure-banner`, `analysis-message`, `.compare-figures` and the replay scrubber's `.replay-marks` (revised 2026-12-09).
 import { expect, test } from '@playwright/test';
 import { contrastRatio, deltaE2000 } from '../../../src/render/looks';
 import { BROKEN_COLOUR, STRESS_COLOURS } from '../../../src/render/stress-colours';
@@ -105,7 +105,8 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       await walkAll(page, build.url(), vp.size, async (state: StateName) => {
         const colours = await page.evaluate(() => {
           const out: { where: string; prop: string; colour: string }[] = [];
-          const skip = '.legend, [data-testid="failure-banner"], [data-testid="analysis-message"], .compare-figures, [data-testid="analysis-legend"]';
+          // Revised 2026-12-09 (M14e1 build; the user agreed; AC-M14-31's dated note): the replay scrubber's marks keep AC-M7-04's stress colour.
+          const skip = '.legend, [data-testid="failure-banner"], [data-testid="analysis-message"], .compare-figures, [data-testid="analysis-legend"], .replay-marks';
           for (const el of Array.from(document.querySelectorAll<HTMLElement>('#ui *'))) {
             const r = el.getBoundingClientRect();
             const cs = getComputedStyle(el);
