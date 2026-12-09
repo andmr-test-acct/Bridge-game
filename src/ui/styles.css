@@ -1424,3 +1424,9 @@
   vertical-align: top;
   margin-top: 1px;
 }
+
+/* "More below" sits at the panel's bottom edge (AC-M13-05): the panel's border is 2 px now, so the button moves down over it
+   (the panel clips it there, and the panel's own border shows as the button's lower edge). */
+#ui .hint-panel .hint-more {
+  transform: translateY(var(--bw));
+}
