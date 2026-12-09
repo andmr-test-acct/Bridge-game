@@ -50,7 +50,7 @@ The project runs in two kinds of Claude Code session.
   5. `chrome-fit.spec.ts` (three tests: widths, room, touch walk): the "fixture check: restyled" reads `tool-build`, or the first button, which is on (grape border) in the Build state. *Proposed:* read a button that is off (for example `levels-button` or `fit-view`).
   6. `hints-show.spec.ts` on the iPad (three tests): hint 4's item, with "Why this works" open, is 545 px high and the panel 503 px, so it can't be fully in view (the laptop's panel is taller). The build scrolls the item's top to the panel's top, with its buttons in view. *Proposed:* on the iPad, don't open "Why this works" in `allFour`, or check the item's top and buttons only.
   7. `chrome-icons.spec.ts` tooltips: `titles.json` keeps one title per `data-testid` (the last one), but the test reads `.first()`, so `replay-mark` ("Break: M6" vs "First failure: M14") and `level-star` ("Earned with help" vs none) differ. *Proposed:* skip those two ids, or key the fixture by index.
-- **Single-file size:** 346,642 bytes, +5,717 over the 340,925 at M14b (M14 total +53,299 of +60 KB, so about 6.7 KB is left for M14e2 and M14d). Single file: `dist-single/bridge-game.html`.
+- **Single-file size:** 346,701 bytes, +5,776 over the 340,925 at M14b (M14 total +53,358 of +60 KB, so about 6.6 KB is left for M14e2 and M14d). Single file: `dist-single/bridge-game.html`.
 - **Next:** results of `--only M13,M14` (below), the draft PR, then planning's answer on the test problems and the play-test.
 
 ## Current build: M14b, vehicles and effects (branch `claude/bridge-m14b-build`, from `main` 4ca92ea, started 2026-12-09)
