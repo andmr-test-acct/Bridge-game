@@ -1233,6 +1233,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-height: 23.4px; /* the 18 px text line the stars replaced: the panel's box doesn't change (AC-M14-30) */
 }
 
 #ui .result-panel {
@@ -1413,7 +1414,8 @@
   min-height: 39.2px;
 }
 
-#ui .level-stars svg {
+#ui .level-stars > svg,
+#ui .level-stars .star {
   vertical-align: top;
   margin-top: 1px;
 }
