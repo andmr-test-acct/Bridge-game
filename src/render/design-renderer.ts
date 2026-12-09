@@ -14,6 +14,11 @@ import { jointRadiusPx, OUTLINE_PX } from './looks';
 import { STRESS_COLOURS } from './stress-colours';
 import { drawnStructure, SELECTION_COLOUR, type DrawnMember, type DrawnStructure } from './structure';
 import { drawAnchor, drawFlag, drawJoint, drawMember, drawPier, type Under } from './structure-draw';
+import { drawEffects } from './effects-draw';
+import { flagWave, type Effect } from './effects';
+import { frameEffects, type FxContext } from './effects-frame';
+import { drawVehicle } from './vehicle-draw';
+import { drawnVehicles, type DrawnVehicle } from './vehicle-looks';
 
 export const DESIGN_COLOURS = {
   buildArea: '#7f9cc4',
@@ -33,7 +38,6 @@ export const DESIGN_COLOURS = {
   memberArrow: '#6a1b9a',
   highlight: '#ffd54f',
   labelText: '#1f2937',
-  vehicle: '#1e88e5',
 };
 
 /** The layers drawn in the last frame, in order (AC-M13-11; read by the test hook). */
@@ -46,6 +50,12 @@ let lastStructure: DrawnStructure | null = null;
 export const getDrawnStructure = (): DrawnStructure => lastStructure ?? drawnStructureEmpty();
 const drawnStructureEmpty = (): DrawnStructure => ({ members: [], joints: [], anchors: [], piers: [], goal: null, buildArea: { colour: '', alpha: 0, width: 0, dash: [] } });
 
+/** What the last frame drew on the main canvas as vehicles and effects (AC-M14-10 to 16; read by the test hook). */
+let lastVehicles: DrawnVehicle[] = [];
+let lastEffects: Effect[] = [];
+export const getDrawnVehicles = (): DrawnVehicle[] => structuredClone(lastVehicles);
+export const getEffects = (): Effect[] => structuredClone(lastEffects);
+
 /** The width of a drawn member with its outline (px). */
 const outlinedWidth = (m: DrawnMember): number => m.width + (m.outline ? OUTLINE_PX * 2 : 0);
 
@@ -53,7 +63,7 @@ const outlinedWidth = (m: DrawnMember): number => m.width + (m.outline ? OUTLINE
  * Draws the design over the scenery. `clipY` (CSS px, from `Scenery.floor.clipY`) hides everything below the water line, so a pier
  * stands in the river and wreckage disappears at the surface (AC-M14-20); the hook still reports where everything is.
  */
-export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, clipY?: number): void {
+export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, clipY?: number, fx?: FxContext): void {
   const scenery = [...getSceneryLayers()];
   ctx.save();
   if (clipY !== undefined && Number.isFinite(clipY)) {
@@ -61,16 +71,19 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
     ctx.rect(0, 0, camera.viewport.width, Math.max(0, clipY));
     ctx.clip();
   }
-  drawDesignLayers(ctx, camera, game, scenery);
+  drawDesignLayers(ctx, camera, game, scenery, fx);
   ctx.restore();
 }
 
-function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, scenery: string[]): void {
+function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, scenery: string[], fx?: FxContext): void {
   const { editor, builder } = game;
   const level = game.level;
   const design = editor.design;
   const pos = editor.positions();
   lastDrawOrder = scenery;
+  lastVehicles = [];
+  const effects = frameEffects(game, camera, fx);
+  lastEffects = effects;
   if (builder.drag?.valid) pos.set(builder.drag.jointId, builder.drag.to);
   const s = (p: Vec2) => camera.worldToScreen(p);
   const ds = drawnStructure(game, camera);
@@ -107,21 +120,20 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   }
 
   ctx.lineCap = 'round';
-  drawPiersAndGoal(ctx, camera, game, ds);
+  drawPiersAndGoal(ctx, camera, game, ds, effects);
   // The solution guide (M8, decisions 14 and 17): its see-through piers go under the player's members, its dashed
   // lines and rings on top of the whole bridge, and the building feedback on top of those.
   const guide = overlayShapes(game, camera);
   if (guide) drawOverlayPiers(ctx, camera, game, guide);
 
   if (game.test) {
-    drawSimulation(ctx, camera, game, ds);
+    drawSimulation(ctx, camera, game, ds, effects);
     return;
   }
 
   // Members (selection and highlight underneath). In Force Analysis, coloured by force.
   const analysis = game.analysis;
   const highlight = analysis.open ? analysis.highlight() : null;
-  const vehicle = analysis.open ? analysis.vehicle() : null;
   const drawBuildMember = (m: DrawnMember): void => {
     const under: Under[] = [];
     if (m.selected) under.push({ colour: DESIGN_COLOURS.selection, extra: 6 });
@@ -135,7 +147,9 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   for (const m of placed) if (isRoad(materialOf(m))) drawBuildMember(m);
   lastDrawOrder.push('vehicles');
   // The vehicle (vehicle and worst-case load cases).
-  if (vehicle) drawVehicle(ctx, camera, vehicle.wheels, analysis.loadCase === 'envelope');
+  const faVehicles = drawnVehicles(game, camera, 'fa');
+  lastVehicles = faVehicles;
+  for (const v of faVehicles) drawVehicle(ctx, v);
   lastDrawOrder.push('web-members');
   for (const m of placed) if (!isRoad(materialOf(m))) drawBuildMember(m);
 
@@ -150,6 +164,8 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
     if (builder.selection?.kind === 'joint' && builder.selection.id === j.id) circle(ctx, j.at, j.radius + 4, null, DESIGN_COLOURS.selection, 3);
     drawJoint(ctx, j);
   }
+
+  drawEffectsLayer(ctx, effects);
 
   // The guide's dashed members and rings, over the bridge; then what See it marks, so the guide never hides it (M9).
   if (guide) drawOverlayLines(ctx, camera, game, guide);
@@ -259,7 +275,7 @@ const HALO_PX = 8;
  * Test mode: the simulated bridge in live stress colours, broken members, anchors and vehicles. In the replay
  * (M7), the frame shown, with the first failure haloed and the vehicles' outlines at the moment of failure.
  */
-function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure): void {
+function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure, effects: readonly Effect[]): void {
   const replay = game.replay;
   const scene = game.resultScene?.player ? game.resultScene : null;
   const sim = replay?.player.sim ?? scene?.player?.sim ?? game.test!.sim;
@@ -274,8 +290,9 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
   lastDrawOrder.push('road-members');
   for (const m of ds.members) if (isRoad(m.material)) drawSimMember(m);
   lastDrawOrder.push('vehicles');
-  if (highlight) for (const g of highlight.ghost) drawVehicle(ctx, camera, g.wheels, true);
-  for (const v of sim.vehicles) drawVehicle(ctx, camera, v.wheels, false, true);
+  const vehicles = drawnVehicles(game, camera, replay ? 'replay' : 'test');
+  lastVehicles = vehicles;
+  for (const v of vehicles) drawVehicle(ctx, v);
   lastDrawOrder.push('web-members');
   for (const m of ds.members) if (!isRoad(m.material)) drawSimMember(m);
   ctx.restore();
@@ -285,10 +302,18 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
     const r = jointRadiusPx(camera.zoom) + 5;
     for (const id of highlight.joints) circle(ctx, s(sim.position(id)), r, null, DESIGN_COLOURS.highlight, 3.5);
   }
+  drawEffectsLayer(ctx, effects);
+}
+
+/** The effects layer: listed in the draw order only on frames that draw an effect (M14c's rule). */
+function drawEffectsLayer(ctx: CanvasRenderingContext2D, effects: readonly Effect[]): void {
+  if (!effects.length) return;
+  lastDrawOrder.push('effects');
+  drawEffects(ctx, effects);
 }
 
 /** Pier slots (a ghost with its price, or a concrete pier once bought) and the goal flag (M6). */
-function drawPiersAndGoal(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure): void {
+function drawPiersAndGoal(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure, effects: readonly Effect[]): void {
   const s = (p: Vec2) => camera.worldToScreen(p);
   for (const slot of game.level.pierSlots ?? []) {
     const p = ds.piers.find((q) => q.id === slot.id);
@@ -299,7 +324,8 @@ function drawPiersAndGoal(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   }
   const goal = game.level.goal;
   const road = game.level.road;
-  if (goal && road) drawFlag(ctx, s({ x: goal.x, y: road.end.y }), s({ x: goal.x, y: road.end.y + 1.6 }));
+  const waving = effects.find((e) => e.kind === 'flag');
+  if (goal && road) drawFlag(ctx, s({ x: goal.x, y: road.end.y }), s({ x: goal.x, y: road.end.y + 1.6 }), waving ? flagWave(waving.age) : undefined);
 }
 
 /** Which symbol each anchor is drawn with (AC-M4-26). */
@@ -364,39 +390,6 @@ function forceLabel(ctx: CanvasRenderingContext2D, l: DrawnLabel, colour: string
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(l.text, l.at.x, l.at.y + 0.5);
-  ctx.restore();
-}
-
-/** A simple side-view vehicle sitting on its wheels; translucent when it marks the worst-case position. */
-export function drawVehicle(ctx: CanvasRenderingContext2D, camera: Camera, wheels: Vec2[], ghost: boolean, solid = false): void {
-  if (!wheels.length) return;
-  const r = 0.3; // wheel radius (m)
-  const front = wheels[0];
-  const rear = wheels[wheels.length - 1];
-  const s = (p: Vec2) => camera.worldToScreen(p);
-  ctx.save();
-  // See-through in Force Analysis, so the members behind it stay readable; nearly solid in Test mode.
-  ctx.globalAlpha = solid ? 0.9 : ghost ? 0.4 : 0.55;
-  // Body: from 0.6 m behind the rear axle to 0.6 m ahead of the front, sitting above the wheels.
-  const corners = [
-    { x: rear.x - 0.6, y: rear.y + r },
-    { x: front.x + 0.6, y: front.y + r },
-    { x: front.x + 0.6, y: front.y + r + 0.7 },
-    { x: rear.x - 0.6, y: rear.y + r + 0.7 },
-  ].map(s);
-  ctx.beginPath();
-  corners.forEach((c, i) => (i ? ctx.lineTo(c.x, c.y) : ctx.moveTo(c.x, c.y)));
-  ctx.closePath();
-  ctx.fillStyle = DESIGN_COLOURS.vehicle;
-  ctx.fill();
-  if (ghost) {
-    ctx.setLineDash([5, 4]);
-    ctx.strokeStyle = '#0d47a1';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  for (const w of wheels) circle(ctx, s({ x: w.x, y: w.y + r }), r * camera.zoom, '#263238', '#000000', 1);
   ctx.restore();
 }
 

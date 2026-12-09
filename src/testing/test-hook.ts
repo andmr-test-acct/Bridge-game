@@ -3,7 +3,9 @@
 // production builds drop this module entirely (AC-M2-14).
 // The shape must satisfy tests/support/hook.ts (checked at compile time by
 // tests/unit/testing/test-hook.test.ts).
-import { getDrawOrder, getDrawnStructure } from '../render/design-renderer';
+import { getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects } from '../render/design-renderer';
+import type { Effect } from '../render/effects';
+import type { DrawnVehicle } from '../render/vehicle-looks';
 import type { DrawnStructure } from '../render/structure';
 import { getLastScenery } from '../render/scenery-draw';
 import { lineCrossings, type Crossing, type Scenery } from '../render/scenery';
@@ -39,6 +41,10 @@ export interface TestHook {
   getDrawOrder(): string[];
   /** What the last frame drew on the main canvas: members, joints, anchors, piers, flag, build area (AC-M14-02 to 07). */
   getDrawnStructure(): DrawnStructure;
+  /** What the last frame drew on the main canvas as vehicles, in drawing order (AC-M14-10, 11). */
+  getDrawnVehicles(): DrawnVehicle[];
+  /** The effects the last frame drew on the main canvas, in priority order (AC-M14-12 to 16). */
+  getEffects(): Effect[];
   /** What the last frame drew on the main canvas behind the bridge, and the line crossings of the run or replay so far (AC-M14-19 to 24). */
   getScenery(): Scenery & { crossings: Crossing[] };
   /** Fix the clouds' and water's clock at `seconds`, or null to let it run (AC-M14-21). */
@@ -176,6 +182,14 @@ export function createTestHook(app: HookTarget): TestHook {
     getLayout: () => app.layoutInfo?.() ?? { viewport: app.camera.viewport, freeRect: { x: 0, y: 0, ...app.camera.viewport }, regions: [], sceneBox: { x: 0, y: 0, width: 0, height: 0 }, autoFrame: true },
     getDrawOrder: () => getDrawOrder(),
     getDrawnStructure: () => getDrawnStructure(),
+    getDrawnVehicles: () => {
+      app.flushRender?.();
+      return getDrawnVehicles();
+    },
+    getEffects: () => {
+      app.flushRender?.();
+      return getEffects();
+    },
     getScenery: () => {
       app.flushRender?.(); // the last frame drawn includes a camera move that its frame hasn't drawn yet
       const s = getLastScenery();

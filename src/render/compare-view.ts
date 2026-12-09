@@ -5,13 +5,16 @@ import type { Vec2 } from '../core/geometry';
 import { anchorsWithPiers, type LevelSpec } from '../core/level';
 import type { CompareFigures } from '../learning/compare';
 import type { Camera } from './camera';
-import { DESIGN_COLOURS, drawVehicle } from './design-renderer';
+import { DESIGN_COLOURS } from './design-renderer';
 import { anchorSizePx, INK, jointRadiusPx, STRUCTURE_COLOURS } from './looks';
 import { drawScenery } from './scenery-draw';
 import { sceneryOf } from './scenery';
 import { sceneryEnv } from './scenery-env';
 import { wholeMember } from './structure';
 import { drawAnchor, drawJoint, drawMember, drawPier } from './structure-draw';
+import { drawVehicle } from './vehicle-draw';
+import { splitLoad, vehiclesFromWheels } from './vehicle-looks';
+import { levelVehicle } from '../physics/static/analyse';
 
 export function drawComparePane(ctx: CanvasRenderingContext2D, camera: Camera, level: LevelSpec, design: Design, figures: CompareFigures, dpr: number, highlighted: readonly string[] = []): void {
   // Each pane draws its own level's scenery, washed, with no grid and no crossings (AC-M14-23, 24); the main canvas's record is left alone.
@@ -69,5 +72,5 @@ export function drawComparePane(ctx: CanvasRenderingContext2D, camera: Camera, l
     ctx.lineWidth = 3;
     ctx.stroke();
   }
-  if (figures.vehicle) drawVehicle(ctx, camera, figures.vehicle.wheels, false);
+  if (figures.vehicle) for (const v of vehiclesFromWheels(splitLoad(levelVehicle(level).id, figures.vehicle.wheels), camera, 'compare')) drawVehicle(ctx, v);
 }
