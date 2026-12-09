@@ -1304,6 +1304,8 @@ Built last, after M14b and M14e. The outline's IDs AC-M14-25 to 28 are kept; the
 
 **Out of M14d:** the compare view's panes (they keep drawing live, but share AC-M14-41's facts); idle redraws for moving clouds and water (unchanged: every frame while the scenery clock runs, as M14c built it); any change to what's drawn, apart from clouds now being painted over the ridges (Q3); the physics, the hook's existing reports, the level files and saved progress. `LEVEL_SCHEMA_VERSION` stays 2, and nothing new is saved.
 
+**Tests written 2026-12-09** (`tests/support/hook-m14d.ts` and seven files in `tests/acceptance/m14/`). The user agreed (2026-12-09) to the test-writer's readings: a live test's "step" is the replay's step forward; the camera drag uses the middle mouse button; the cloud exclusion is |dx| ≤ 52 and |dy| ≤ 32 px of a cloud's `at`; AC-M14-42 also needs over 60% of the points compared and more than 8 colours; opening a level rebuilds exactly once; AC-M14-26's resize allows one or more rebuilds. The rebuild rule is `cacheStep(rule, key, nowMs)` in `src/render/scenery-cache.ts` (contract in `hook-m14d.ts`).
+
 ### Conventions (M14d)
 These fix the interfaces the tests rely on. The full contract will be in the header of `tests/support/hook-m14d.ts`.
 
