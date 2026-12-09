@@ -6,13 +6,14 @@ export const HINT_COUNT = 4;
 export const HINT_TITLES = ['Getting started', 'The core idea', 'Part of the solution', 'The full solution'] as const;
 
 /** The Hint button's label: how many hints are left, then "No more hints". */
-export function hintButtonLabel(revealed: number): string {
+export function hintButtonLabel(revealed: number, hidden = false): string {
   const left = HINT_COUNT - revealed;
-  return left > 0 ? `Hint (${left} left)` : 'No more hints';
+  return left > 0 ? `Hint (${left} left)` : hidden ? 'Show hints' : 'No more hints';
 }
 
 /** The Hint button's title: the next hint, or why it can't be pressed. */
-export function hintButtonTitle(revealed: number): string {
+export function hintButtonTitle(revealed: number, hidden = false): string {
+  if (revealed >= HINT_COUNT && hidden) return 'Show your hints again';
   return revealed < HINT_COUNT ? `Next: ${HINT_TITLES[revealed]}` : 'All four hints are revealed';
 }
 

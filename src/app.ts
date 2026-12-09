@@ -16,6 +16,7 @@ import { BuilderInput } from './ui/builder-input';
 import { CameraInput } from './ui/input';
 import { mountAnalysisPanel, type AnalysisPanel } from './ui/analysis-panel';
 import { mountToolbar, type Toolbar } from './ui/toolbar';
+import { applyChrome } from './ui/chrome';
 import { mountHintPanel, type HintPanel } from './ui/hint-panel';
 import { mountClearDialog, type ClearDialog } from './ui/clear-dialog';
 import { mountExplainPanel, type ExplainPanel } from './ui/explain-panel';
@@ -219,6 +220,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
 
   const cameraInput = new CameraInput(canvas, window, camera, () => (dirty = true));
   const builderInput = new BuilderInput(canvas, window, game, camera, () => (dirty = true));
+  if (opts.ui) applyChrome(opts.ui);
   const toolbar: Toolbar | null = opts.ui ? mountToolbar(opts.ui, game, camera) : null;
   const panel: AnalysisPanel | null = opts.ui ? mountAnalysisPanel(opts.ui, game, camera) : null;
   // Mounted after the analysis bar, so the hint panel sits below it and never pushes it down over the scene.

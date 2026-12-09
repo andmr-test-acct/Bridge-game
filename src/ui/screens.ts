@@ -8,6 +8,7 @@ import { levelTitle } from './level-title';
 import type { StarState } from '../scoring/stars';
 import { starStates } from '../scoring/stars';
 import { setText } from './set-text';
+import { icon, iconise } from './chrome';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -58,8 +59,8 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const levels = el('div', { class: 'screen levels', 'data-testid': 'level-select', role: 'dialog', 'aria-label': 'Choose a level' });
   const levelsCard = el('div', { class: 'screen-card wide' });
   const grid = el('div', { class: 'level-grid' });
-  const levelsBack = button('level-select-back', '← Menu', () => game.back());
-  const levelsKeyLine = el('p', { class: 'level-select-key', 'data-testid': 'level-select-key' }, '◐ Earned with help: pass on your own to fill it in.');
+  const levelsBack = iconise(button('level-select-back', 'Menu', () => game.back()));
+  const levelsKeyLine = iconise(el('p', { class: 'level-select-key', 'data-testid': 'level-select-key' }, 'Earned with help: pass on your own to fill it in.'));
   levelsKeyLine.hidden = true;
   levelsCard.append(el('h2', {}, 'Choose a level'), grid, levelsKeyLine, levelsBack);
   levels.append(levelsCard);
@@ -84,14 +85,14 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   explain.title = 'Why did it fail? A short explanation, and what to try';
   const actions = el('div', { class: 'result-actions' });
   const back = button('result-back', 'Back to build', () => game.leaveResult('back'), 'primary');
-  const next = button('result-next', 'Next level →', () => game.leaveResult('next'));
+  const next = iconise(button('result-next', 'Next level', () => game.leaveResult('next')));
   // After a pass with a next level, Next level is the main button (AC-M13-14); otherwise Back to build is.
   const setPrimary = (forward: boolean) => {
     next.classList.toggle('primary', forward);
     back.classList.toggle('primary', !forward);
   };
   const toLevels = button('result-levels', 'Level select', () => game.leaveResult('levels'));
-  const replay = button('result-replay', '⏪ Replay', () => game.openReplay());
+  const replay = iconise(button('result-replay', 'Replay', () => game.openReplay()));
   replay.title = 'Watch the test again: scrub, step and slow it down';
   actions.append(next, back, explain, replay, toLevels);
   // Two columns, so that the panel fits the bottom band (AC-M13-01): the result on the left, what to do on the right.
@@ -151,13 +152,14 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
               el('span', { class: 'level-number' }, String(i + 1)),
               el('span', { class: 'level-name' }, l.name),
               !l.unlocked
-                ? el('span', { class: 'level-stars', 'aria-label': '0 of 3 stars' }, '🔒')
+                ? el('span', { class: 'level-stars', 'aria-label': '0 of 3 stars' })
                 : l.ownStars === 0 && l.stars === 0
                   ? el('span', { class: 'level-stars level-unplayed', 'aria-label': 'Not played yet' }, 'Not played yet')
                   : el('span', { class: 'level-stars', 'aria-label': starsLabel(l.ownStars, l.stars) }),
               el('span', { class: 'level-assisted', 'data-testid': 'level-tile-assisted' }),
             );
             const starBox = tile.querySelector('.level-stars');
+            if (!l.unlocked) starBox?.append(icon('lock', 16));
             if (l.unlocked && starBox && !starBox.classList.contains('level-unplayed')) starBox.append(...starElements('level-star', starStates(l.ownStars, l.stars)));
             tile.addEventListener('click', () => {
               if (l.unlocked) game.openLevel(i);

@@ -11,6 +11,7 @@ import { leftRail, topBar } from './layout-dom';
 import { LEVELS } from '../levels';
 import { outcomeText, SLOW_MOTION } from './test-session';
 import { setText } from './set-text';
+import { ICON_PX, iconise, setLabel } from './chrome';
 
 const MESSAGE_MS = 3000;
 
@@ -53,7 +54,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const b = () => game.builder;
 
   const bar = el('div', { class: 'toolbar', role: 'toolbar', 'aria-label': 'Builder tools' });
-  const levelsBtn = button('levels-button', '☰ Levels', () => game.back());
+  const levelsBtn = iconise(button('levels-button', 'Levels', () => game.back()), ICON_PX.toolbar);
   levelsBtn.title = 'Back to level select';
   const toolBuild = button('tool-build', 'Build', () => b().setTool('build'));
   const toolSelect = button('tool-select', 'Select', () => b().setTool('select'));
@@ -70,7 +71,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   mirror.title = 'Mirror tool (M): also place the reflected member';
   const grid = button('grid-size', '', () => b().cycleGrid());
   grid.title = 'Grid size (G)';
-  const cancelPlacing = button('cancel-placement', '✕ Cancel', () => b().cancel());
+  const cancelPlacing = iconise(button('cancel-placement', 'Cancel', () => b().cancel()), ICON_PX.toolbar);
   // Cancel has a slot of its own that keeps its space while it's hidden (AC-M13-03).
   const cancelSlot = el('span', { class: 'cancel-slot' });
   cancelSlot.append(cancelPlacing);
@@ -83,12 +84,12 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   fit.title = 'Frame the whole scene again';
   const clear = button('clear-design', 'Clear', () => game.clearDesign());
   clear.title = 'Clear the whole bridge (asks first; Undo brings it back)';
-  const hint = button('hint-button', 'Hint', () => game.revealHint());
+  const hint = button('hint-button', 'Hint', () => (game.hintsRevealed() >= HINT_COUNT ? root.dispatchEvent(new CustomEvent('show-hints')) : game.revealHint()));
   const undo = button('undo', 'Undo', () => b().undo());
   undo.title = 'Undo (Ctrl+Z)';
   const redo = button('redo', 'Redo', () => b().redo());
   redo.title = 'Redo (Ctrl+Y or Ctrl+Shift+Z)';
-  const testStart = button('test-start', '▶ Test', () => game.startTest());
+  const testStart = iconise(button('test-start', 'Test', () => game.startTest()), ICON_PX.toolbar);
   testStart.title = 'Test (T): drive the vehicles across and see if the bridge holds';
   testStart.classList.add('primary');
   // Sandbox only: which vehicle crosses (AC-M5-20).
@@ -113,13 +114,13 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   // Test bar (M5): shown in Test mode.
   const simBar = el('div', { class: 'sim-bar', role: 'toolbar', 'aria-label': 'Test controls', 'data-testid': 'sim-bar' });
   const t = () => game.test;
-  const pause = button('sim-pause', '❚❚ Pause', () => t()?.pause());
+  const pause = iconise(button('sim-pause', 'Pause', () => t()?.pause()));
   pause.title = 'Pause (P)';
-  const play = button('sim-play', '▶ Play', () => t()?.play());
+  const play = iconise(button('sim-play', 'Play', () => t()?.play()));
   play.title = 'Play at normal speed (P)';
   const slow = button('sim-slowmo', 'Slow-mo ¼×', () => t()?.slowMotion());
   slow.title = 'Slow motion: a quarter of normal speed (S)';
-  const reset = button('sim-reset', '■ Reset', () => game.resetTest());
+  const reset = iconise(button('sim-reset', 'Reset', () => game.resetTest()));
   reset.title = 'Back to building, with the design as it was (Esc)';
   const clock = el('span', { class: 'sim-clock', 'data-testid': 'sim-clock' });
   const status = el('span', { class: 'sim-status', 'data-testid': 'sim-status', role: 'status' });
@@ -158,7 +159,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     hud.style.visibility = game.replay ? 'hidden' : '';
     setText(title, levelTitle(game.place, game.level, LEVELS));
     levelsBtn.hidden = game.place.kind === 'custom';
-    setText(levelsBtn, game.place.kind === 'sandbox' ? '☰ Menu' : '☰ Levels');
+    setLabel(levelsBtn, game.place.kind === 'sandbox' ? 'Menu' : 'Levels');
     levelsBtn.disabled = testing;
     toolBuild.setAttribute('aria-pressed', String(builder.tool === 'build'));
     toolSelect.setAttribute('aria-pressed', String(builder.tool === 'select'));
@@ -194,9 +195,11 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     // The Hint button (M8): hidden in the sandbox; disabled on a level without hints, when none are left, and while testing.
     const revealed = game.hintsRevealed();
     hint.style.visibility = game.place.kind === 'sandbox' ? 'hidden' : '';
-    setText(hint, game.hintsAvailable ? hintButtonLabel(revealed) : 'Hint');
-    hint.title = game.hintsAvailable ? hintButtonTitle(revealed) : NO_HINTS_TITLE;
-    hint.disabled = testing || !game.hintsAvailable || revealed >= HINT_COUNT || game.modalOpen;
+    // With all four revealed and the hints out of sight (the panel hidden, or the rail collapsed) it brings them back (AC-M14-35).
+    const hidden = game.hintsCollapsed || root.querySelector<HTMLElement>('.left-rail')?.dataset.collapsed === 'true';
+    setText(hint, game.hintsAvailable ? hintButtonLabel(revealed, hidden) : 'Hint');
+    hint.title = game.hintsAvailable ? hintButtonTitle(revealed, hidden) : NO_HINTS_TITLE;
+    hint.disabled = testing || !game.hintsAvailable || (revealed >= HINT_COUNT && !hidden) || game.modalOpen;
     clear.disabled = !game.canClear;
 
     vehicleWrap.style.visibility = game.canChooseVehicle ? '' : 'hidden';

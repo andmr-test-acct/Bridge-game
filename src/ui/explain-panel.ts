@@ -3,6 +3,7 @@
 // Test IDs are part of the M9 contract (docs/acceptance/M09-explanations.md).
 import type { Game } from '../game';
 import { setText } from './set-text';
+import { iconise, setIcon } from './chrome';
 
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
@@ -28,21 +29,21 @@ export function mountExplainPanel(root: HTMLElement, game: Game): ExplainPanel {
   const panel = el('aside', { class: 'explain-panel', 'data-testid': 'explain-panel', role: 'complementary', 'aria-label': 'Explanation' });
   const head = el('div', { class: 'card-head' });
   const context = el('div', { class: 'card-context', 'data-testid': 'card-context' });
-  const close = button('card-close', '✕ Close', () => game.closeExplanation());
+  const close = iconise(button('card-close', 'Close', () => game.closeExplanation()));
   head.append(context, close);
   const title = el('h2', { class: 'card-title', 'data-testid': 'card-title' });
   const whatHead = el('h3', {}, 'What happened');
   const what = el('p', { class: 'card-what', 'data-testid': 'card-what' });
   const whyHead = el('h3', {}, 'Why');
   const why = el('p', { class: 'card-why', 'data-testid': 'card-why' });
-  const physicsToggle = button('card-physics-toggle', 'The physics', () => setPhysics(!!physics.hidden), 'physics-toggle');
+  const physicsToggle = iconise(button('card-physics-toggle', 'The physics', () => setPhysics(!!physics.hidden), 'physics-toggle'));
   physicsToggle.setAttribute('aria-expanded', 'false');
   const physics = el('p', { class: 'card-physics', 'data-testid': 'card-physics' });
   physics.hidden = true;
   const setPhysics = (open: boolean) => {
     physics.hidden = !open;
     physicsToggle.setAttribute('aria-expanded', String(open));
-    setText(physicsToggle, open ? '▾ The physics' : '▸ The physics');
+    setIcon(physicsToggle, open ? 'chevron-down' : 'chevron-right');
   };
   setPhysics(false);
   const fixHead = el('h3', {}, 'How to think about fixing it');

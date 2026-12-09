@@ -21,7 +21,7 @@ describe('hint texts', () => {
   });
 
   it('labels the Hint button with the hints left, then "No more hints"', () => {
-    expect([0, 1, 2, 3, 4].map(hintButtonLabel)).toEqual(['Hint (4 left)', 'Hint (3 left)', 'Hint (2 left)', 'Hint (1 left)', 'No more hints']);
+    expect([0, 1, 2, 3, 4].map((n) => hintButtonLabel(n))).toEqual(['Hint (4 left)', 'Hint (3 left)', 'Hint (2 left)', 'Hint (1 left)', 'No more hints']);
   });
 
   it('titles the button with the next hint, or says all are revealed', () => {
