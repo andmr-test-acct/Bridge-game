@@ -10,6 +10,7 @@ import type { DrawnStructure } from '../render/structure';
 import { getLastScenery } from '../render/scenery-draw';
 import { lineCrossings, type Crossing, type Scenery } from '../render/scenery';
 import { setSceneryClock } from '../render/scenery-env';
+import { frameStatsOf, type FrameStatsInfo } from '../render/frame-stats';
 import { frameOf, type ReplayFrame } from '../replay/frame';
 import type { ResultSceneInfo } from '../ui/result-scene';
 import type { ReplayInfo } from '../ui/replay-view';
@@ -49,6 +50,10 @@ export interface TestHook {
   getScenery(): Scenery & { crossings: Crossing[] };
   /** Fix the clouds' and water's clock at `seconds`, or null to let it run (AC-M14-21). */
   setSceneryClock(seconds: number | null): void;
+  /** M14d: frame times, cache rebuilds and the cache's state; never draws a frame. */
+  getFrameStats(): FrameStatsInfo;
+  resetFrameStats(): void;
+  setSceneryCache(on: boolean): void;
   getResultScene(): ResultSceneInfo | null;
   worldToScreen(p: Vec2): Vec2;
   screenToWorld(p: Vec2): Vec2;
@@ -151,6 +156,9 @@ export interface HookTarget {
   requestRender(): void;
   flushRender?(): void;
   layoutInfo?(): LayoutInfo;
+  frameStats?(): FrameStatsInfo;
+  resetFrameStats?(): void;
+  setSceneryCache?(on: boolean): void;
   /** The compare view's info, when the UI is mounted. */
   compare?: { info(): CompareInfo | null } | null;
 }
@@ -196,6 +204,9 @@ export function createTestHook(app: HookTarget): TestHook {
       if (!s) throw new Error('getScenery: nothing has been drawn yet');
       return JSON.parse(JSON.stringify({ ...s, crossings: crossingsNow(app, s) })) as Scenery & { crossings: Crossing[] };
     },
+    getFrameStats: () => app.frameStats?.() ?? { frames: frameStatsOf([]), intervals: frameStatsOf([]), rebuilds: { count: 0, maxMs: 0 }, cache: { state: 'off', width: 0, height: 0 } },
+    resetFrameStats: () => app.resetFrameStats?.(),
+    setSceneryCache: (on) => app.setSceneryCache?.(on),
     setSceneryClock: (seconds) => {
       setSceneryClock(seconds);
       app.requestRender(); // the next frame is drawn at the new clock
