@@ -20,7 +20,7 @@
 6. **Mood:** a `mood` field in the level file, with a default by terrain; an unknown mood is a validation error (M14c).
 7. **Grid:** Build mode only, inside the build area, pale; hidden in Test mode, the replay and Force Analysis (M14c).
 8. **A soil anchor pulling out:** a dust puff in the bank's earth colour (M14b); the plate and stakes move with the freed joint (M14a, AC-M14-05).
-9. **Size baseline:** the `main` build M14 starts from, stored in a file, +40 KB at most (M14d). *Revised 2026-12-09 (M14d Q5): +60 KB.*
+9. **Size baseline:** the `main` build M14 starts from, stored in a file, +40 KB at most (M14d). *Revised 2026-12-09 (M14d Q5): +60 KB. Revised again 2026-12-09 (after M14e1): +75 KB (370,143 bytes).*
 10. **Frame time in CI:** a loose bound in CI; the brief's 8 and 16 ms locally and on the iPad (M14d).
 11. **The road's guide dash** stays `#7a8090`, with a 3.0:1 threshold (AC-M14-08).
 
@@ -1381,9 +1381,9 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
 
     The rebuild's time is to be probed when built; today's whole scenery drawing (what a rebuild draws) takes 1.6 to 2.1 ms of script on the slowed iPad canvas. *Re-probe once M14b and M14e are built.*
 - **AC-M14-27** `[Build]` (§14.3; brief §5.3; decision 9, Q5). **The single file stays small.**
-  - `dist-single/bridge-game.html`, built by `npm run build:single` (the acceptance run's global setup builds it), is at most ~~40 KB (40,960 bytes)~~ **60 KB (61,440 bytes)** larger than `bytes` in `tests/fixtures/m14d/size-baseline.json` (293,343). So at most ~~334,303~~ **354,783 bytes**. *Revised 2026-12-09 (Q5, the user agreed; revises decision 9).*
+  - `dist-single/bridge-game.html`, built by `npm run build:single` (the acceptance run's global setup builds it), is at most ~~40 KB (40,960 bytes)~~ ~~60 KB (61,440 bytes)~~ **75 KB (76,800 bytes)** larger than `bytes` in `tests/fixtures/m14d/size-baseline.json` (293,343). So at most ~~334,303~~ ~~354,783~~ **370,143 bytes**. *Revised 2026-12-09 (Q5, the user agreed; revises decision 9).* *Revised again 2026-12-09 (after M14e1; the user agreed): +75 KB. Measured on `main` `b2c51c8`: 346,690 bytes (+53,347), so only 8.1 KB was left for M14e2 and M14d (estimated 3–4 KB and 2–3 KB); M14b had grown more than expected. Each slice still records its growth in its build handoff.*
   - The test's failure message gives the size, the baseline and the difference in bytes.
-  - **If the toolchain changes** (Vite or the single-file plugin is upgraded), the baseline is rebuilt at `2eccf52` with the new toolchain and the file updated with a dated note, so the 60 KB still measures M14's code only.
+  - **If the toolchain changes** (Vite or the single-file plugin is upgraded), the baseline is rebuilt at `2eccf52` with the new toolchain and the file updated with a dated note, so the 75 KB still measures M14's code only.
   - *Probed 2026-12-08:* `npx vite build --mode single` → M13 (`2eccf52`): **293,343 bytes** (80,581 gzipped); after M14a (`3351ef5`): 300,925 (+7,582); `main` today (`4ca92ea`, M14a and M14c): **322,941 bytes (+29,598)**, 92,102 gzipped (+11,521). The CSS is unchanged (about 17.6 KB); the growth is all script. **11,362 bytes are left** for M14b, M14e and M14d. *Re-probe once M14b and M14e are built.* (Pass 1's "268 KB" was before M13; the brief's "about 130 KB" is older still.)
 - **AC-M14-28** `[Logic]` (§11, §12, §16; REQUIREMENTS §11's "the physics never depends on how things are drawn"). **Nothing else changes.**
   - For each of the ten bundled levels, `captureBaseline(REPO_ROOT)` equals `tests/fixtures/m14d/m13-baseline.json` exactly:
