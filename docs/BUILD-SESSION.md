@@ -34,7 +34,8 @@ The project runs in two kinds of Claude Code session.
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
-## Current build: M14d, speed, size and "nothing else changes" (branch `claude/bridge-m14d-build`, from `main` ff1a9e9, started 2026-12-09)
+## Current build: M14d, speed, size and "nothing else changes" (branch `claude/bridge-m14d-build`, from `main` ff1a9e9, started 2026-12-09; **merged 2026-12-09**)
+**Status: merged.** PR #37 was merged into `main` as 6f03a71 after the full CI passed on a9f9bd8 (`main` hadn't moved, 0 behind); the user play-tested the single-file build first. AC-M14-25, 26, 27, 28 and 42 are on M14's `built` list. M14 itself stays `in-progress` until planning and the user sign it off (the trace rule needs every M14 criterion tested before `done`). Nothing is left to build in M14d.
 **Order:** M14a, M14c, M14b, M14e1, M14e2 (done), M14d last (AC-M14-25 to 28 and 42; AC-M14-41 was built in M14b).
 - **Before building:** on `main`, AC-M14-27 and 28 passed. AC-M14-25 (logic and browser), 26 (logic and browser) and 42 failed only because `getFrameStats`, `resetFrameStats`, `setSceneryCache`, `src/render/frame-stats.ts` and `src/render/scenery-cache.ts` didn't exist. Nothing failed for another reason.
 - **Built:** `frame-stats.ts` (`frameStatsOf`, `FrameRecorder`, `FrameStatsInfo`); `scenery-cache.ts` (`REBUILD_AFTER_MS`, `cacheStep`, `INITIAL_CACHE_RULE`, `layersOf`); `scenery-draw.ts` split into `drawBackLayer` (sky, sun, ridges, trees, bed, far wall), `drawFrontLayer` (banks, props, haze), `buildSceneryLayers`, and `drawScenery(…, { cache })`, which draws back, clouds, water, front, wash, grid, from the cache or live (same order either way; the recorded layer names are unchanged, clouds are listed inside `sky`); `app.ts` `draw()` timed with `performance.now()`, the rule stepped once per frame, a rebuild of both layers on the first frame after 150 ms of stillness, and the hook methods.
@@ -46,7 +47,7 @@ The project runs in two kinds of Claude Code session.
   - Frame times, Heavy river paused at 4.5 s, 120 frames: iPad ×4 mean 3.91 ms, p95 7.6, max 16.9 (limits 8 and 16 locally; intervals mean 67.9, p95 99.4, max 114.6, not bounded); laptop mean 0.88 ms, p95 1.1, max 4.8 (limit 4).
 - **Size:** single file 352,396 bytes, +2,799 over `main` (349,597); the limit is 370,143, so 17,747 bytes are left.
 - **Results:** lint, typecheck and `npm test` (615) pass; `--only M14` passed (24 logic files, 99 browser) apart from the old AC-M14-25 test; after the revision `--ids AC-M14-25,26,27,28,42` passes (15 logic, 7 browser); WF-01 and WF-12 pass. AC-M14-26 meets the local bounds, so it also meets CI's.
-- **Next:** the draft PR when asked; then a play-test of the pan and zoom (the scenery is live while the camera moves, and clouds now pass over the ridges, Q3).
+- **Next:** nothing for M14d. Open items for planning: marking M14 `done`; dated notes on any criteria the build touched (AC-M14-25's text was revised by planning on d529436). of the pan and zoom (the scenery is live while the camera moves, and clouds now pass over the ridges, Q3).
 
 ## Current build: M14e2, stars, flag cloth, sun, framing, firmer text (branch `claude/bridge-m14e2-build`, from `main` 4669e21, started 2026-12-09)
 **Order:** M14a, M14c, M14b, M14e1 (done), M14e2 (this: AC-M14-36 to 40 and 43), M14d last.
