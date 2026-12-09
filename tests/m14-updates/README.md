@@ -15,6 +15,7 @@ sed -e "s#'\.\./\.\./\.\./\.\./src/#'../../../src/#g" -e "s#'\.\./\.\./\.\./supp
 ```
 
 ## Swapped in so far
+- **M14e2 (2026-12-09, `claude/bridge-m14e2-build`):** `acceptance/m08/assisted.spec.ts`, `acceptance/m06/flow.spec.ts`, `acceptance/m14/scenery-sky-grid.test.ts`, `acceptance/m14/chrome-panels.spec.ts`, `acceptance/m14/chrome-buttons.spec.ts`.
 - **M14a (merged 2026-12-08, PR #26):** `acceptance/m08/guide.spec.ts`. Its copy here is now the same as the live test; don't swap it in again.
 
 ## The files

@@ -22,7 +22,7 @@ export interface SceneryOpts {
   /** The snap size you chose: 1, 0.5 or 0.25 m. */
   gridSize: number;
   coarsePointer: boolean;
-  /** The sun's centre on screen, as `placeSun` placed it at the last framing (AC-M14-39). Without it the sun is at its place in the viewport. */
+  /** The sun's centre on screen, as `placeSun` placed it at the last framing (AC-M14-39). Without it (the compare view) the sun is at 12% or 88% of the viewport's width and 22% of its height. */
   sunAt?: Vec2 | null;
 }
 
@@ -304,7 +304,7 @@ export function sceneryOf(level: LevelSpec, camera: Camera, opts: SceneryOpts): 
     mood: m,
     look: opts.look,
     sky: { stops: [mood.sky[0], mood.sky[1], mood.sky[2]], horizonY: camera.worldToScreen({ x: 0, y: road + (canyon ? 3 : 0) }).y },
-    sun: mood.sun ? { at: opts.sunAt ?? placeSun(mood, { x: 0, y: 0, width, height }, null)!.at, radius: SUN_RADIUS, colour: mood.sun.colour, side: mood.sun.side } : null,
+    sun: mood.sun ? { at: opts.sunAt ?? { x: width * (mood.sun.side === 'left' ? 0.12 : 0.88), y: height * 0.22 }, radius: SUN_RADIUS, colour: mood.sun.colour, side: mood.sun.side } : null,
     clouds: cloudsOf(mood, width, height, clock),
     parallax: { far: 0.3 * originX, near: 0.6 * originX },
     banks: facts.banks,
