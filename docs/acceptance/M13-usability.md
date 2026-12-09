@@ -94,6 +94,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **Minimum free space:** in Build with the left rail open, the free rectangle is at least 560 × 480 px on the iPad and at least 760 × 520 px on the laptop. With the result panel and the explanation open, it's at least 400 × 300 px on the iPad and at least 600 × 400 px on the laptop.
   - **Long spans:** on The canyon and Last crossing, the high anchors are inside the free rectangle after fitting, and not under any panel (audit, §13).
   - Fit view has no keyboard shortcut, so AC-M12-19 needs nothing extra.
+  - *Revised by AC-M14-38 (2026-12-08; added 2026-12-09):* the framed box is the scene of interest widened on the right to leave room for the goal flag's cloth past its pole (`max(30, flagClothPx(zoom).width + 6)` px, revised 2026-12-09); centring and the largest zoom apply to that box.
 - **AC-M13-03** `[Browser]` (audit #7; revises AC-M12-06 and AC-M12-13). **The toolbar and the HUD don't move.**
   - *Revised 2026-12-07 (the user's agreement, from the M13b build):* AC-M13-03 is built and checked in slice M13c, not M13b, because its Delete-label case needs AC-M13-09's "Sell pier ($1,500)" label. The criterion and its test are unchanged; the test stays failing until M13c.
   - Every toolbar control has the same bounding box (within 0.5 px) in each of these states:

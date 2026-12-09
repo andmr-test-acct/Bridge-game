@@ -1,0 +1,1 @@
+{ "file": "bridge-game.html", "bytes": 293343, "commit": "2eccf52", "measured": "2026-12-08", "how": "npx vite build --mode single, vite 7.3.7, vite-plugin-singlefile 2.3.4" }

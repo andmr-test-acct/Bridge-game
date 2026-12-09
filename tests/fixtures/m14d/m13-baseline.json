@@ -1,0 +1,519 @@
+{
+  "commit": "2eccf52",
+  "command": "npx tsx tests/support/m13-baseline.ts --root <worktree of 2eccf52> --write",
+  "captured": "2026-12-09",
+  "levels": {
+    "first-crossing": {
+      "validation": {
+        "errors": [],
+        "reportHash": "ba8a23588c218558a6262084c224df1077005fbf500b16ed0b781ac3fadc8cde",
+        "status": "pass"
+      },
+      "reference": {
+        "summary": {
+          "cost": 1821,
+          "outcome": "win",
+          "reason": "reached_goal",
+          "duration": 4.166666666666667,
+          "firstFailure": null,
+          "frames": 311,
+          "diagnosis": null
+        },
+        "fields": {
+          "cost": "3c98b2624d1e35016ae337691a8bdce3a639429a9cb34c3e7e04842ab8904b64",
+          "envelope": "54f410e8904ca3353e579af52e70bb495288a25ad80868954ca426995bcd2cfd",
+          "result": "c70d7ff77691d8b27a2d685367e86390db92b530b545cfab18e7cf86ba104fc6",
+          "vehicles": "1af0fcfed47e62424f991171a699cc475a3960492d1f5c6e2fa74e65e7049bea",
+          "frames": "a5c4391554d8c3cc39b0e745e5bd7831d061c2602ca1755d937e4da0ccb86e3c",
+          "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "hash": "ba27191e2371eb25047cf0b7abe5a46599124f4036c2b1bf840ff80f44488c06"
+      },
+      "wrong": {
+        "summary": {
+          "cost": 800,
+          "outcome": "lose",
+          "reason": "vehicle_fell",
+          "duration": 0.55,
+          "firstFailure": null,
+          "frames": 154,
+          "diagnosis": "mechanism: Part of the bridge can fold"
+        },
+        "fields": {
+          "cost": "1a1cf797fabe7f95836fabeca626907c77b3e6c9aff7c2290b396a238c69362e",
+          "envelope": "71d9186dacfccf2d53c879213f8df17e07454898bdd246501febf23016dc16ed",
+          "result": "0a73075c041b3f09b19f59e172f5f99f82321c6bc78e91e2e14d4cf10fe311ba",
+          "vehicles": "c55458218cc9634b2d80accf29e5de92e014ec530d5dc49e5aa20497d763a0cb",
+          "frames": "d864a516fa03f14c18159239aed4b764d0165d89cbee62480c41f0fb8475dff2",
+          "diagnosis": "04a914a701df14acea8ded494d2caab00ea56c7fde8fad6e6b3881e60d2446f5"
+        },
+        "hash": "674a9e5fcef6fec661abae0f408c0ab7fb3baee36afc94562070db8edef2676a"
+      }
+    },
+    "wider-gap": {
+      "validation": {
+        "errors": [],
+        "reportHash": "1492be8fcd56abc4003c896cb0370372b9e506f41013e01e300de477bf4d526c",
+        "status": "pass"
+      },
+      "reference": {
+        "summary": {
+          "cost": 2782,
+          "outcome": "win",
+          "reason": "reached_goal",
+          "duration": 5.5,
+          "firstFailure": null,
+          "frames": 391,
+          "diagnosis": null
+        },
+        "fields": {
+          "cost": "ec23bffbd8305b03c563a7474c48f21041389bea2837802eb9fd957cc4a0e2bb",
+          "envelope": "058029cd0ba440a63fd58d942e444ba6c64faaaf333fafc89f6aeebd51b47c40",
+          "result": "dcd7ed5c08784e5d252d729059cf39493352678d28ee645f5a0a05a22b92ef37",
+          "vehicles": "1af0fcfed47e62424f991171a699cc475a3960492d1f5c6e2fa74e65e7049bea",
+          "frames": "2dc4ba8aec0ab28759c87c966ab62e3116f28a4494777e557bd5593354f8ae58",
+          "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "hash": "047dffae1fad5e19702e8411dad6b77583234f03681499ada2475268c6d2030c"
+      },
+      "wrong": {
+        "summary": {
+          "cost": 2371,
+          "outcome": "lose",
+          "reason": "vehicle_fell",
+          "duration": 0.7,
+          "firstFailure": "M21 at 0",
+          "frames": 163,
+          "diagnosis": "buckling: A long member buckled"
+        },
+        "fields": {
+          "cost": "8833ec27c2d477f05ce8764b47ae89a38c0356f70f3b9b85651d52038d54c1b5",
+          "envelope": "9b0cbf925fd8bc27d971467549a94980d6190a28519fccef495263d12c6e0878",
+          "result": "1f147e80defa94008967f1698febec485aa9adfda2bffa723dd2232e75a2568e",
+          "vehicles": "c55458218cc9634b2d80accf29e5de92e014ec530d5dc49e5aa20497d763a0cb",
+          "frames": "82c873629984da1a54d2eac3552992841730e214b5f5565c877ad4140e8473a4",
+          "diagnosis": "7ff2031ca5442dce4488f450c0aecd6837c17eb468ed3ab786a1796dcaaecb05"
+        },
+        "hash": "18dab3bdc75844fc93b58d0825382c5865d097a490b98078c79adc5201194820"
+      }
+    },
+    "stronger-stuff": {
+      "validation": {
+        "errors": [],
+        "reportHash": "d5af56467eb1e81288873880990e30ae65e3a026a9c34698b702e6d7bc807bf8",
+        "status": "pass"
+      },
+      "reference": {
+        "summary": {
+          "cost": 3790,
+          "outcome": "win",
+          "reason": "reached_goal",
+          "duration": 6.166666666666667,
+          "firstFailure": null,
+          "frames": 431,
+          "diagnosis": null
+        },
+        "fields": {
+          "cost": "f3a075fa8dff3448949028b452b69067c07a3068938bc33543b031188e3ba06b",
+          "envelope": "3ee00c5d2b970dfb6be54dba2c87e699320dd5b7a7042e0e7de4c4a288a8d163",
+          "result": "7d5150c0acf83a21c675cb89733b53e8c43b17236d4865da75332e6830192a48",
+          "vehicles": "1af0fcfed47e62424f991171a699cc475a3960492d1f5c6e2fa74e65e7049bea",
+          "frames": "9deacab22c8130b6b790b9716d2ea0cd65a075d1da4df187606856f78d62d80c",
+          "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "hash": "3cf19ad51ef1193deb769df562114010fd5e6831e21b260fc2ce7f6b1790d94c"
+      },
+      "wrong": {
+        "summary": {
+          "cost": 2990,
+          "outcome": "lose",
+          "reason": "vehicle_fell",
+          "duration": 1.9333333333333333,
+          "firstFailure": "M24 at 1.4707547169811321",
+          "frames": 237,
+          "diagnosis": "buckling: A long member buckled"
+        },
+        "fields": {
+          "cost": "8c19996aa890257d05d9576583a5e056943aed0651142be0bd6e4ef462c9b4ad",
+          "envelope": "1fc6dd805fa500c0798f9bf2139faf69348f89397ca45cbb4f98b0652cd08212",
+          "result": "71feab4fa5ce8b4a8ba5afb96f23af2b482e24281ca17eddcd7cecfbce7461a8",
+          "vehicles": "bce106e3ed968d79cc487b88e5ed5da2863431469ec3cb5ac3dd12dc6dbadefa",
+          "frames": "dd74bafbf12b6a5a33d6cb8e35a3f2822abd3150d0084be6ab3daab9b6b73ce8",
+          "diagnosis": "e10f1e59c468cc9a3eceb2fce6e5644211d07de47e3c913bebfbdfd47c9c16fa"
+        },
+        "hash": "0ed4c0c55e9796c8fffd6708ad406f92b798dd3cf8f7f1f072e7afe018442bf4"
+      }
+    },
+    "soft-ground": {
+      "validation": {
+        "errors": [],
+        "reportHash": "01028a9a1d33620de905726e9e82457170c22ec4217865aa76e0d38538213d8c",
+        "status": "pass"
+      },
+      "reference": {
+        "summary": {
+          "cost": 1821,
+          "outcome": "win",
+          "reason": "reached_goal",
+          "duration": 4.666666666666667,
+          "firstFailure": null,
+          "frames": 341,
+          "diagnosis": null
+        },
+        "fields": {
+          "cost": "3c98b2624d1e35016ae337691a8bdce3a639429a9cb34c3e7e04842ab8904b64",
+          "envelope": "7db2cfc2d26206d2a08d49a42e6a054bedacfefb935891cb5c17c76ebc9c03d9",
+          "result": "4fd334095277b76f30a7e272978c25aeef8d1b0180791970debeaeaa7df22742",
+          "vehicles": "ed0e7323263f4946e53a82ef7c7cc589e9c545264abc906429a9d6e517632e89",
+          "frames": "da4706f627c09f941a82ce0a7b148cf7db58fcb4d21284961b8b707e8fde2512",
+          "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "hash": "eedff26967794e47e7595acd151a4d882471421f2238d0ebd64eb9d6419a7ff1"
+      },
+      "wrong": {
+        "summary": {
+          "cost": 3863,
+          "outcome": "lose",
+          "reason": "vehicle_fell",
+          "duration": 2,
+          "firstFailure": "{\"memberId\":null,\"anchorId\":\"A1\",\"material\":null,\"mode\":\"anchor_pullout\",\"force\":41.02618431468422,\"capacity\":40,\"utilisation\":1.0256546078671056,\"vehicleXRatio\":0.5000762195121274,\"neighbourForces\":[{\"memberId\":\"M1\",\"force\":10.724140298368212},{\"memberId\":\"M5\",\"force\":-19.32173475947817}],\"loadCase\":\"vehicle\",\"time\":1.6666666666666667} at 1.6666666666666667",
+          "frames": 241,
+          "diagnosis": "anchor-pullout: A soil anchor pulled out"
+        },
+        "fields": {
+          "cost": "5c3d91e81ae5415769fcf2fd11947852b168f13b4af38348888df2f7f8a5f971",
+          "envelope": "c163f9cd15f0c5b63775d43de6d45a669a951f22cc450a8168e6096c860c1465",
+          "result": "ee02711cde8275d222d769aba48a8c5601ceb28126f4da1ed2bff89b51ebbef1",
+          "vehicles": "7195f70ad4198d929920175548d62335a3430b1288bfec5b9b39d86190c2f89b",
+          "frames": "64d501f5f91b3035a69d503c1ba0a2d841d8639542b6f801ed9818aee6b3dd29",
+          "diagnosis": "9bc57fe47dfb6fefaddb44d07775dc216990c28e503986d6f33ecbabca0588eb"
+        },
+        "hash": "2a5dbe9aea13a0ff91d2b261ee572acf8f5a5b727808e2624bed02c26f25cf10"
+      }
+    },
+    "river-crossing": {
+      "validation": {
+        "errors": [],
+        "reportHash": "aa71111bef39acb371bf602cfabfcb3660145392721371ad3d432dee84c54b2b",
+        "status": "pass"
+      },
+      "reference": {
+        "summary": {
+          "cost": 5142,
+          "outcome": "win",
+          "reason": "reached_goal",
+          "duration": 7.333333333333333,
+          "firstFailure": null,
+          "frames": 501,
+          "diagnosis": null
+        },
+        "fields": {
+          "cost": "7465eeede3419aaa6def3cf3811bb4ce7416320da65fd60d6aa4d56cd3b4d0d3",
+          "envelope": "9ebe44ec61d22aafb11b709f663193767cc1f96d5698115155e5ce38a5a93f1c",
+          "result": "c3f3531e42eb3b0f8da78df7a01e420341b51405cfc41785a7db1cd9be23eda2",
+          "vehicles": "ed0e7323263f4946e53a82ef7c7cc589e9c545264abc906429a9d6e517632e89",
+          "frames": "0af0c7b3a365689bb4a06d11168966f027bf13aca675eb01529345a4f704ef14",
+          "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "hash": "f61a2e60203d3022fda70192822f5f120ace61499b7dcad3292be4b394b2ffea"
+      },
+      "wrong": {
+        "summary": {
+          "cost": 3742,
+          "outcome": "lose",
+          "reason": "vehicle_fell",
+          "duration": 2.1166666666666667,
+          "firstFailure": "M15 at 1.7044444444444444",
+          "frames": 248,
+          "diagnosis": "buckling: A long member buckled"
+        },
+        "fields": {
+          "cost": "f72b71f2cf7221d17e8e7dcb23ba1aebadee8813fb843860fa6894b9c658269c",
+          "envelope": "3c0079a4ce7f8fc8600fc3b995217101270ab7f0d780d237a60af7766e59eb20",
+          "result": "60ebe2f2e0b9b653e7eaaff21590b3d8bba71f91aab17dc02cca3591796aa79c",
+          "vehicles": "7195f70ad4198d929920175548d62335a3430b1288bfec5b9b39d86190c2f89b",
+          "frames": "1d50990d8c00e1e6d29c351386deab8e88a8464d08aebbb5514862997efe6e50",
+          "diagnosis": "6c0598db5935f7ec8e0d97730c30f2b95d415beab0390c8abeb7ebca335f6700"
+        },
+        "hash": "c10da288ee856ff79efb617b9445d555f3b89ed999ae5d331348ba416429573f"
+      }
+    },
+    "cable-stays": {
+      "validation": {
+        "errors": [],
+        "reportHash": "bf8bf2d6ae4e4ba6b0081940ba1596da0c0fe530c45fff9cac96873436dcbaa1",
+        "status": "pass"
+      },
+      "reference": {
+        "summary": {
+          "cost": 6092,
+          "outcome": "win",
+          "reason": "reached_goal",
+          "duration": 7.333333333333333,
+          "firstFailure": null,
+          "frames": 501,
+          "diagnosis": null
+        },
+        "fields": {
+          "cost": "ceebaec62de7f1274001081464a33512d697bd8e785521f72c8c4e6fc785f6b8",
+          "envelope": "37d6f2d4c50cd19dbd017b12c403737e0f01a6982731bcdb5bfb6082e4ed6377",
+          "result": "ceb01d991c725bb8eefb84c60981047d95db18f6e38a008dc56b86153236c032",
+          "vehicles": "ed0e7323263f4946e53a82ef7c7cc589e9c545264abc906429a9d6e517632e89",
+          "frames": "49b7840a25baed65066d7831f9b8eef8f12c808b25b15b18d4a05656906153dd",
+          "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "hash": "d310a5d23102753c934adfdbebd71d16a26f140ab464363ab73e7a4145ddfce5"
+      },
+      "wrong": {
+        "summary": {
+          "cost": 6837,
+          "outcome": "lose",
+          "reason": "vehicle_fell",
+          "duration": 0.35,
+          "firstFailure": "M9 at 0.1929971988795518",
+          "frames": 142,
+          "diagnosis": "cable-slack-collapse: A cable went slack and the bridge collapsed"
+        },
+        "fields": {
+          "cost": "463ffc4d4be108311e69566705eb7039d257d894ed562ca4d345cea7c84b9e36",
+          "envelope": "ea2982ce124f60286feb7208a7852b9aa4917ea98b76cef1e194bbd5dc6bc431",
+          "result": "5386420265a0ec3736b56c66f421c0fe9a9af2f66d01faadb1e9d6d828777895",
+          "vehicles": "6a764fc21306956a1b9c0dc25733f010afabb79c84e9fc3240e1a6d72567b251",
+          "frames": "bfe280422056320f4ec6de859705edc472f30b7a42f2c711613ed78c8f74bb81",
+          "diagnosis": "1a31c9126d398d451195a1dfc92c7ba487e8d433f2eb69819f87d9ecbe93381b"
+        },
+        "hash": "e4a4d0fd2f9adb89bf30ebb17c4e2cf3477310230ab2e01ad7606a84c40b63bf"
+      }
+    },
+    "marsh": {
+      "validation": {
+        "errors": [],
+        "reportHash": "89b8182db6111b0ea4e277f966b518f303c5b524d96dcbc89d95e2dbb55165d4",
+        "status": "warn"
+      },
+      "reference": {
+        "summary": {
+          "cost": 5739,
+          "outcome": "win",
+          "reason": "reached_goal",
+          "duration": 7.333333333333333,
+          "firstFailure": null,
+          "frames": 501,
+          "diagnosis": null
+        },
+        "fields": {
+          "cost": "6527ac2e8ca178a7008b388343f9709c309694f9ef9d0ae4d46dff4b6eeea102",
+          "envelope": "67644d6b46c244ca8ada4323354ce63a1fc449f4bedf197ef654ec760c5ddaf7",
+          "result": "d6066c933b411d470ca572c7b2822722378d8588ac0620798bc1d88ac64b9eab",
+          "vehicles": "ed0e7323263f4946e53a82ef7c7cc589e9c545264abc906429a9d6e517632e89",
+          "frames": "75ed73d8a8255a1bef4031e5a7518a1e15f2fb7f7d1aee60c14a2937457218fd",
+          "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "hash": "23b7c11a347d3ac24394acd9d200f39410052191203e9878b637cb099a9be6c0"
+      },
+      "wrong": {
+        "summary": {
+          "cost": 9067,
+          "outcome": "lose",
+          "reason": "vehicle_fell",
+          "duration": 0.5333333333333333,
+          "firstFailure": "{\"memberId\":null,\"anchorId\":\"A1\",\"material\":null,\"mode\":\"anchor_pullout\",\"force\":38.77512012489202,\"capacity\":30,\"utilisation\":1.2925040041630673,\"vehicleXRatio\":0.000043402777777563636,\"neighbourForces\":[{\"memberId\":\"M1\",\"force\":12.17237196362575},{\"memberId\":\"M9\",\"force\":-27.155832499988524}],\"loadCase\":\"vehicle\",\"time\":0.3333333333333333} at 0.3333333333333333",
+          "frames": 153,
+          "diagnosis": "anchor-pullout: A soil anchor pulled out"
+        },
+        "fields": {
+          "cost": "861696e54ec61780230bee68f2b18390858b5181ba6f541720976c72cdb7d932",
+          "envelope": "82d7b7bd008caa56ea353700df19d01c2534ba0c87259e8fd7745dc7c89b5267",
+          "result": "6778dd31e6e9deea3a1f57d7471e71c268386545652ac0cecad88e6f1d447c47",
+          "vehicles": "6a764fc21306956a1b9c0dc25733f010afabb79c84e9fc3240e1a6d72567b251",
+          "frames": "a2d7c5877c8d33bfb4aafc25e4a1dbfe805c55e63602f7ed8e51a4aa37b62cf0",
+          "diagnosis": "75991c790273eb81f39e94ebf9196f17460d8d1368a8f9c60e69dd5de654806f"
+        },
+        "hash": "f11cc6e1fde79ee62b2722c6d95b4c5a6a05226d78a35b85cea1916a5155b260"
+      }
+    },
+    "heavy-river": {
+      "validation": {
+        "errors": [],
+        "reportHash": "8bb109b88f45e92c47014c2f1f9050fc6c086bb3c8a43a0673b20c3ee1dd4481",
+        "status": "pass"
+      },
+      "reference": {
+        "summary": {
+          "cost": 9419,
+          "outcome": "win",
+          "reason": "reached_goal",
+          "duration": 9.183333333333334,
+          "firstFailure": null,
+          "frames": 612,
+          "diagnosis": null
+        },
+        "fields": {
+          "cost": "e83faad6630f2b9e40271ed9143575989697a1345ccd29b4b67d06ffb1498691",
+          "envelope": "8e56f61469bb13aaeaa6d9165ff3d2829689a9626e13aa7ef77c05969e9a9a83",
+          "result": "39f8e833b80cf41d2f1ecf2671dc5270db61192dd3d6f685723d54375df0b28f",
+          "vehicles": "900326d56e7b2ffa7b04ee838aeb5affb7a62bb140a09535e9a8f885952367de",
+          "frames": "a63b66dd13096d53e71872d6f4723349f4826a607de756a14d8c90b6a08e5697",
+          "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "hash": "297e135924310864804f5edba1e83a84ef281750d313e58ba8e5e62f1e1ea3e0"
+      },
+      "wrong": {
+        "summary": {
+          "cost": 7819,
+          "outcome": "lose",
+          "reason": "vehicle_fell",
+          "duration": 2.4,
+          "firstFailure": "M18 at 2.3341025641025643",
+          "frames": 265,
+          "diagnosis": "buckling: A long member buckled"
+        },
+        "fields": {
+          "cost": "7160a20005ff0a8b15433b2de977e30ca1fe8dbbdca615d412adc88111009534",
+          "envelope": "415a9d0e05e9ea113d81e7ceb9fc0efcc43f271a15aa08dde857a867aac622b3",
+          "result": "39c6dc8c9e352d198350d5f7b72f222f7d3a8559d3d82b28102aed73ead5f979",
+          "vehicles": "df2c0ef79aedc4df5ff1d8c31de84e31d5c6d993e3b8dc8bafdc3f5987d1c2e6",
+          "frames": "fedd91a36c542c275355bace63cb093041c2e8dbd2c7925f738d1652281c7572",
+          "diagnosis": "62079174b682f70dab297e526e4c96357db0915f0c9a956f5508fb11247990db"
+        },
+        "hash": "c6d77059858bdb691f9addd55c09b7181dabef207e1d6fb56c3dae734528d6b2"
+      }
+    },
+    "the-canyon": {
+      "validation": {
+        "errors": [],
+        "reportHash": "08b5ce8e7b37340095c4acd60f433e2f4781fc8f2e612741ab061b4332716ca2",
+        "status": "pass"
+      },
+      "reference": {
+        "summary": {
+          "cost": 11800,
+          "outcome": "win",
+          "reason": "reached_goal",
+          "duration": 10.516666666666666,
+          "firstFailure": null,
+          "frames": 692,
+          "diagnosis": null
+        },
+        "fields": {
+          "cost": "ae2f4d68fe9dae010a3f161f5224280c2d3baf83588e45294b48134b0de0e7db",
+          "envelope": "fe4fe089c2c569267b932fecb523235c4688b81bdd683ae524c80bb0435397a1",
+          "result": "a570657851f10ac74344b377387115e8b19fb6356951e9c05ba396eff60182d8",
+          "vehicles": "900326d56e7b2ffa7b04ee838aeb5affb7a62bb140a09535e9a8f885952367de",
+          "frames": "dc9331b3b08850c83c5ecb1378d877c0133777da7f098390bb56bb8f9ccf1271",
+          "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "hash": "baf94a63d534d078cca9c94cec5d68ed5fa1be122c873f2386266136c0e63f11"
+      },
+      "wrong": {
+        "summary": {
+          "cost": 7463,
+          "outcome": "lose",
+          "reason": "vehicle_fell",
+          "duration": 0.7333333333333333,
+          "firstFailure": "M6 at 0.7093896713615024",
+          "frames": 165,
+          "diagnosis": "bottom-chord-tension: The bottom chord was pulled apart"
+        },
+        "fields": {
+          "cost": "af1e1eb19b43f549bbacd014b8c8d84a986a51cacfb6e21b081bb1412b6d7c16",
+          "envelope": "2f99a5b3e3a2f945fec3f44070a0cd3f337e42f2075dd62d0a878b02d133b848",
+          "result": "cdd9a5daa54b927e9dddf6a5d0921e7d348db51dc9bddaadd1db38c35665f6b5",
+          "vehicles": "d73c6a784db0826243f7b468a88a18f8214d54ef571cd84ba4547d38b77c8394",
+          "frames": "17f26d7abecb459d86995865ffa7373f236fb4a0475268fd3eb79e761577ca34",
+          "diagnosis": "6433dc969d259cabc93bd8b4624f2384da67d0e5a48dd090da17bee46dcae599"
+        },
+        "hash": "d04d99d506e2f3097f8c878c0cc61bab2a1b7cc99ee05eb2059a31c699ff74e1"
+      }
+    },
+    "last-crossing": {
+      "validation": {
+        "errors": [],
+        "reportHash": "2d50b174d244f5fd7cd5ed1b1e532ad5e90a4b33d88c41d451b127f4b5f163e6",
+        "status": "pass"
+      },
+      "reference": {
+        "summary": {
+          "cost": 11934,
+          "outcome": "win",
+          "reason": "reached_goal",
+          "duration": 13.683333333333334,
+          "firstFailure": null,
+          "frames": 882,
+          "diagnosis": null
+        },
+        "fields": {
+          "cost": "a7d1f83b13cdd26e7cfb4f509e07680bf513024e10b7ceecce74969a78fc05cc",
+          "envelope": "778be8f4dc10baf9e86498e767c2e1aa6f56c338ca8a3a761efddfee525b46e1",
+          "result": "823bdbd881bd6e12fb110091b2404b7fa6534c4a75e63d29ddd9d4c0564f455e",
+          "vehicles": "c7c29f5be1cb3620dc5cd3a3700238eab9ac4d00316506971511d730a8c454a5",
+          "frames": "0b2df3494fb3b295ddd996a0097e3ee67cf16f782dcf46fdbbd64e4d45d5afd9",
+          "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "hash": "aac634dfef58d430fc6ce2976d4ffbc0e9cc467e920887cc0b4c469c04738d4e"
+      },
+      "wrong": {
+        "summary": {
+          "cost": 21988,
+          "outcome": "lose",
+          "reason": "vehicle_fell",
+          "duration": 0.3333333333333333,
+          "firstFailure": "{\"memberId\":null,\"anchorId\":\"A1\",\"material\":null,\"mode\":\"anchor_pullout\",\"force\":57.65940936990668,\"capacity\":50,\"utilisation\":1.1531881873981336,\"vehicleXRatio\":0,\"neighbourForces\":[{\"memberId\":\"M1\",\"force\":16.252660549742615},{\"memberId\":\"M15\",\"force\":-57.31669119235802}],\"loadCase\":\"self-weight\",\"time\":0} at 0",
+          "frames": 141,
+          "diagnosis": "anchor-pullout: A soil anchor pulled out"
+        },
+        "fields": {
+          "cost": "e11e86fd30b080bcdd2ee4fcfc0b319ef20fe9decec1c0358534ec4b344b22d6",
+          "envelope": "2fc223760b812b9f3f3bfecdfe74c41216dd413c495bee59e1afcc809ac0cba5",
+          "result": "d8f9dc4a9e8f5329a015d03854d3ff8ed082d60cbc53b944d65b9d767139b53f",
+          "vehicles": "aefa5cb74a15b7eab78f4e2691eb84b65d0e4a90604654171471a345181afeb9",
+          "frames": "b67cc541da57f7b9953ada85fa4925b66c0faacfa4303a2c7f8b6fc6b6c58749",
+          "diagnosis": "d31539448ddbe5e22adf078a2da5157fede2cebe7dcfaa9c2d30cbd44669f2ab"
+        },
+        "hash": "407d0262a387b8339ccdea5d0eb29f774440d30c02a2a7ac24a2ec5dc23e3896"
+      }
+    }
+  },
+  "fixtures": {
+    "fragile-nudged": {
+      "status": "fail",
+      "hash": "f786fab12d840072e7334a083a0830a7619cc4ad415cfdf3087ca735dc443d00"
+    },
+    "fragile": {
+      "status": "fail",
+      "hash": "e744b470ab9120541f512b7b021436f78165daa14704ba4b54918cb588c2cce4"
+    },
+    "fx-easy": {
+      "status": "fail",
+      "hash": "374cf744cc80d573b3a5326bc1c7c1011718225128d865943ed3f91da7b688ab"
+    },
+    "fx-medium": {
+      "status": "pass",
+      "hash": "3c37b2ae2c9a703e2e95ca0298b23c978ff187a40c91a7e2284ff13432c1aa29"
+    },
+    "fx-removable": {
+      "status": "fail",
+      "hash": "e2d4538903232ab5bd7b48dfa7c1768151c1d9acfe73fb1c908a9e08e476cff2"
+    },
+    "imp-budget": {
+      "status": "fail",
+      "hash": "72282d11aa5af516380e1b437dff0b1d9bac93679335a7bfe6943c9fc71f4841"
+    },
+    "imp-reach": {
+      "status": "fail",
+      "hash": "8b9031ea9f7972b4b4198e69bce950378e5a6ee2684ba464841ff206b78e50e6"
+    },
+    "imp-strength": {
+      "status": "fail",
+      "hash": "7434d673e8d15523d8ffc8bb84e06032d82f03e9cec8f7b1b311eb55add3ada4"
+    },
+    "imp-supports": {
+      "status": "fail",
+      "hash": "34f62a747d07836cb9466aa5706a051525a3fa1e81bf0ac847c7ee8652fa1379"
+    },
+    "ref-fails": {
+      "status": "fail",
+      "hash": "0f529f7b73bd08bfda292fc42e0e179f122b35bc6d4a453a5944c67ef6202b1f"
+    }
+  }
+}
