@@ -54,13 +54,16 @@ test('AC-M14-25: opening a level rebuilds the cache once and it is valid; then n
   await page.mouse.click(at.x, at.y);
   await pass(page, 50);
 
-  // Force Analysis open, colour mode, close
+  // Force Analysis re-frames the camera when it opens and closes (AC-M13-02), so each is a camera change: one rebuild, 150 ms after.
+  // Revised 2026-12-09 (Force Analysis re-frames the camera, AC-M13-02; the user agreed). Its colour mode never rebuilds.
   await byTestId(page, 'analysis-toggle').click();
-  await pass(page, 50);
+  await pass(page, 200);
   await byTestId(page, 'analysis-mode-capacity').click();
   await pass(page, 50);
   await byTestId(page, 'analysis-toggle').click();
-  await pass(page, 50);
+  await pass(page, 200);
+  expect((await frameStats(page)).rebuilds.count, 'Force Analysis opening and closing: one rebuild each').toBe(2);
+  await resetFrameStats(page);
 
   await byTestId(page, 'grid-size').click();
   await pass(page, 50);

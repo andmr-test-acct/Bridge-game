@@ -9,7 +9,9 @@ import { sceneOfInterest } from './render/scene-of-interest';
 import { mountLayout, type LayoutController } from './ui/layout-dom';
 import { backingSize } from './render/canvas-size';
 import { drawDesign } from './render/design-renderer';
-import { drawScenery } from './render/scenery-draw';
+import { buildSceneryLayers, drawScenery } from './render/scenery-draw';
+import { FrameRecorder, type FrameStatsInfo } from './render/frame-stats';
+import { cacheStep, INITIAL_CACHE_RULE, REBUILD_AFTER_MS, layersOf, type CacheRule, type SceneryLayers } from './render/scenery-cache';
 import { placeSun, sceneryOf, type SceneryLook } from './render/scenery';
 import type { SnapPlacement } from './render/effects';
 import { onReducedMotionChange, sceneryClockIsFixed, sceneryEnv } from './render/scenery-env';
@@ -42,6 +44,10 @@ export interface App {
   requestRender(): void;
   /** Draw now if something changed since the last frame (the test hook reads the last frame drawn). */
   flushRender(): void;
+  /** Test hook (M14d): frame times, cache rebuilds and state. */
+  frameStats(): FrameStatsInfo;
+  resetFrameStats(): void;
+  setSceneryCache(on: boolean): void;
   dispose(): void;
 }
 
@@ -324,16 +330,39 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   };
   /** Draws the frame without touching the panels or the framing: all that moving clouds and water need. */
   let drawnReduced: boolean | null = null;
+  // The scenery cache (M14d): drawn live while the view moves, rebuilt once it has been still for 150 ms.
+  const recorder = new FrameRecorder();
+  let cacheOn = true;
+  let cacheRule: CacheRule = INITIAL_CACHE_RULE;
+  let cacheLayers: SceneryLayers | null = null;
+  let cacheState: 'valid' | 'stale' | 'off' = 'stale';
   const draw = () => {
+    const t0 = performance.now();
     const dpr = window.devicePixelRatio || 1;
     const env = sceneryEnv();
     drawnReduced = env.reducedMotion;
     const look: SceneryLook = game.replay ? 'replay' : game.test ? 'test' : game.analysis.open ? 'fa' : 'build';
     const scenery = sceneryOf(game.level, camera, { sunAt, look, clock: env.clock, reducedMotion: env.reducedMotion, gridSize: game.builder.gridSize, coarsePointer: env.coarsePointer });
-    drawScenery(ctx, camera, game.level, scenery, dpr);
+    let cache: SceneryLayers | null = null;
+    if (!cacheOn) cacheState = 'off';
+    else if (game.screen !== 'build') cacheState = 'stale'; // the menu and the level list cover the canvas: no rebuild behind them
+    else {
+      const vp = camera.viewport;
+      const step = cacheStep(cacheRule, { level: game.level, width: vp.width, height: vp.height, dpr, centerX: camera.center.x, centerY: camera.center.y, zoom: camera.zoom }, t0);
+      cacheRule = step.rule;
+      cacheState = step.state;
+      if (step.rebuild) {
+        cacheLayers = typeof document === 'undefined' ? null : layersOf(cacheLayers, canvas.width, canvas.height);
+        if (cacheLayers) buildSceneryLayers(cacheLayers, camera, game.level, scenery, dpr);
+        recorder.rebuild(performance.now() - t0);
+      }
+      if (step.state === 'valid') cache = cacheLayers;
+    }
+    drawScenery(ctx, camera, game.level, scenery, dpr, { cache });
     // Everything after the grid is drawn only above the water line, so a pier stands in the river (AC-M14-20).
     drawDesign(ctx, camera, game, scenery.floor.clipY, { scenery, freeRect: freeRect(), reducedMotion: env.reducedMotion, clock: env.clock, snaps });
     compareView?.draw(dpr);
+    recorder.frame(t0, performance.now());
   };
   // Clouds and water move on the wall clock, so the canvas redraws every frame unless motion is off or the clock is fixed.
   const offMotion = onReducedMotionChange(() => (dirty = true));
@@ -362,8 +391,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     if (dirty) {
       render();
       dirty = false;
-    } else if (!sceneryClockIsFixed() && !sceneryEnv().reducedMotion) {
-      draw(); // clouds and water move on the wall clock (AC-M14-21)
+    } else if ((cacheState === 'stale' && game.screen === 'build' && performance.now() - cacheRule.changedAt >= REBUILD_AFTER_MS) || (!sceneryClockIsFixed() && !sceneryEnv().reducedMotion)) {
+      draw(); // clouds and water move on the wall clock (AC-M14-21); a stale cache asks for the frame that rebuilds it
     }
     frame = requestAnimationFrame(loop);
   };
@@ -393,6 +422,18 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     },
     fitView: onFitView,
     requestRender() {
+      dirty = true;
+    },
+    frameStats() {
+      return { ...recorder.report(), cache: { state: cacheState, width: cacheState === 'off' ? 0 : (cacheLayers?.back.width ?? 0), height: cacheState === 'off' ? 0 : (cacheLayers?.back.height ?? 0) } };
+    },
+    resetFrameStats() {
+      recorder.reset();
+    },
+    setSceneryCache(on: boolean) {
+      cacheOn = on;
+      cacheRule = INITIAL_CACHE_RULE;
+      cacheState = on ? 'stale' : 'off';
       dirty = true;
     },
     flushRender() {

@@ -6,6 +6,7 @@ import type { Camera } from './camera';
 import { INK, mix } from './looks';
 import { bridgeBand, MOODS, type Mood } from '../core/moods';
 import { CLOUD_MARGIN, type Prop, type Scenery } from './scenery';
+import type { SceneryLayers } from './scenery-cache';
 
 /** The layers drawn on the main canvas in the last frame, in order (read by getDrawOrder). */
 let lastLayers: string[] = [];
@@ -28,44 +29,35 @@ const poly = (ctx: CanvasRenderingContext2D, pts: Vec2[]): void => {
 export interface DrawSceneryOptions {
   /** Record the layers and the frame for the test hook: true for the main canvas, false for the compare view's panes. */
   record?: boolean;
+  /** Draw `back` and `front` from these cached layers (M14d) instead of drawing them live. */
+  cache?: SceneryLayers | null;
 }
 
-export function drawScenery(ctx: CanvasRenderingContext2D, camera: Camera, level: LevelSpec, s: Scenery, dpr: number, opts: DrawSceneryOptions = {}): void {
+/** What is drawn before the water: sky and sun, the two ridges, the horizon trees, the floor's bed and the gorge's far wall. */
+export function drawBackLayer(ctx: CanvasRenderingContext2D, camera: Camera, s: Scenery): void {
   const { width, height } = camera.viewport;
   const mood = MOODS[s.mood.id];
   const band = bridgeBand(mood);
-  const layers: string[] = [];
-  const sp = (p: Vec2): Vec2 => camera.worldToScreen(p);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.lineJoin = 'round';
-
-  // sky, sun and clouds
-  layers.push('sky');
   drawSky(ctx, s, width, height);
-
-  // far and near ridges, parallax
-  layers.push('far');
   drawRidge(ctx, s, width, height, camera.zoom, { origin: s.parallax.far, base: 120, amp: 60, colour: band.washedFar, seed: 1, snow: mood.snowcaps });
-  layers.push('near');
   drawRidge(ctx, s, width, height, camera.zoom, { origin: s.parallax.near, base: 58, amp: 30, colour: band.washedNear, seed: 7, snow: null });
   drawHorizonTrees(ctx, s, width, camera.zoom, band.horizonTrees);
-
-  // terrain: bed, gorge wall, water (under the banks, so it shows only where there's no bank), banks, props, depth haze
-  layers.push('terrain');
-  const floorTop = sp({ x: 0, y: s.floor.y }).y;
+  const floorTop = camera.worldToScreen({ x: 0, y: s.floor.y }).y;
   ctx.fillStyle = s.floor.bed;
   ctx.fillRect(0, floorTop, width, Math.max(0, height - floorTop));
   drawBed(ctx, camera, s, mood);
   if (s.farWall) drawFarWall(ctx, camera, s.farWall.box, s.farWall.colour);
-  if (s.floor.water) {
-    layers.push('water');
-    drawWater(ctx, camera, s, mood);
-  }
+}
+
+/** What is drawn after the water: the banks, the props and the canyons' depth haze. */
+export function drawFrontLayer(ctx: CanvasRenderingContext2D, camera: Camera, level: LevelSpec, s: Scenery): void {
+  const { width, height } = camera.viewport;
+  const mood = MOODS[s.mood.id];
   level.terrain.banks.forEach((bank, i) => drawBank(ctx, camera, bank.polygon, s.banks[i], mood));
   for (const p of s.props) drawProp(ctx, camera, p);
   if (s.haze) {
-    const top = sp({ x: 0, y: s.haze.top }).y;
-    const bottom = sp({ x: 0, y: s.haze.bottom }).y;
+    const top = camera.worldToScreen({ x: 0, y: s.haze.top }).y;
+    const bottom = camera.worldToScreen({ x: 0, y: s.haze.bottom }).y;
     if (bottom > top) {
       const g = ctx.createLinearGradient(0, top, 0, bottom);
       g.addColorStop(0, withAlpha(s.haze.colour, 0));
@@ -74,6 +66,46 @@ export function drawScenery(ctx: CanvasRenderingContext2D, camera: Camera, level
       ctx.fillRect(0, top, width, height - top);
     }
   }
+}
+
+/** Draws both cached layers' contents into `layers` (device px), once. */
+export function buildSceneryLayers(layers: SceneryLayers, camera: Camera, level: LevelSpec, s: Scenery, dpr: number): void {
+  const targets: [HTMLCanvasElement, () => void][] = [
+    [layers.back, () => drawBackLayer(layers.back.getContext('2d')!, camera, s)],
+    [layers.front, () => drawFrontLayer(layers.front.getContext('2d')!, camera, level, s)],
+  ];
+  for (const [canvas, draw] of targets) {
+    const c = canvas.getContext('2d')!;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.lineJoin = 'round';
+    draw();
+  }
+}
+
+/**
+ * Draws the scenery in this order: back, clouds, water, front, wash, grid. With `opts.cache`, back and front are copied from the
+ * cached layers; without it they're drawn live, so the picture is the same either way (AC-M14-42).
+ */
+export function drawScenery(ctx: CanvasRenderingContext2D, camera: Camera, level: LevelSpec, s: Scenery, dpr: number, opts: DrawSceneryOptions = {}): void {
+  const { width, height } = camera.viewport;
+  const mood = MOODS[s.mood.id];
+  const layers: string[] = ['sky', 'far', 'near', 'terrain'];
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.lineJoin = 'round';
+
+  if (opts.cache) ctx.drawImage(opts.cache.back, 0, 0, width, height);
+  else drawBackLayer(ctx, camera, s);
+  for (const c of s.clouds) {
+    if (c.at.x < -CLOUD_MARGIN || c.at.x > width + CLOUD_MARGIN) continue;
+    drawCloud(ctx, c);
+  }
+  // The water goes under the banks, so it shows only where there's no bank.
+  if (s.floor.water) {
+    layers.push('water');
+    drawWater(ctx, camera, s, mood);
+  }
+  if (opts.cache) ctx.drawImage(opts.cache.front, 0, 0, width, height);
+  else drawFrontLayer(ctx, camera, level, s);
 
   // Force Analysis's wash: white over the scenery, never over the bridge (drawn after, by drawDesign)
   if (s.wash > 0) {
@@ -129,11 +161,6 @@ function drawSky(ctx: CanvasRenderingContext2D, s: Scenery, width: number, heigh
       poly(ctx, [at, { x: at.x + Math.cos(a0) * radius, y: at.y + Math.sin(a0) * radius }, { x: at.x + Math.cos(a1) * radius, y: at.y + Math.sin(a1) * radius }]);
       ctx.fill();
     }
-  }
-
-  for (const c of s.clouds) {
-    if (c.at.x < -CLOUD_MARGIN || c.at.x > width + CLOUD_MARGIN) continue;
-    drawCloud(ctx, c);
   }
 }
 
