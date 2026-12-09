@@ -10,6 +10,7 @@ import { backingSize } from './render/canvas-size';
 import { drawDesign } from './render/design-renderer';
 import { drawScenery } from './render/scenery-draw';
 import { sceneryOf, type SceneryLook } from './render/scenery';
+import type { SnapPlacement } from './render/effects';
 import { onReducedMotionChange, sceneryClockIsFixed, sceneryEnv } from './render/scenery-env';
 import { BuilderInput } from './ui/builder-input';
 import { CameraInput } from './ui/input';
@@ -88,6 +89,15 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const camera = new Camera({ minZoom: 5, maxZoom: 400 });
   let dirty = true;
   let needsFit = true;
+  // The ring pop on each member you place (M14b, AC-M14-12): none while the clock is fixed or motion is reduced.
+  const snaps: SnapPlacement[] = [];
+  game.onPlaced = (ends) => {
+    const env = sceneryEnv();
+    if (sceneryClockIsFixed() || env.reducedMotion) return;
+    for (let i = snaps.length - 1; i >= 0; i--) if (env.clock - snaps[i].clock > 1) snaps.splice(i, 1);
+    for (const e of ends) snaps.push({ source: e.id, at: e.at, clock: env.clock });
+    dirty = true;
+  };
   let frame = 0;
 
   /** Match the canvas backing store to its CSS size × devicePixelRatio. */
@@ -285,14 +295,16 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     draw();
   };
   /** Draws the frame without touching the panels or the framing: all that moving clouds and water need. */
+  let drawnReduced: boolean | null = null;
   const draw = () => {
     const dpr = window.devicePixelRatio || 1;
     const env = sceneryEnv();
+    drawnReduced = env.reducedMotion;
     const look: SceneryLook = game.replay ? 'replay' : game.test ? 'test' : game.analysis.open ? 'fa' : 'build';
     const scenery = sceneryOf(game.level, camera, { look, clock: env.clock, reducedMotion: env.reducedMotion, gridSize: game.builder.gridSize, coarsePointer: env.coarsePointer });
     drawScenery(ctx, camera, game.level, scenery, dpr);
     // Everything after the grid is drawn only above the water line, so a pier stands in the river (AC-M14-20).
-    drawDesign(ctx, camera, game, scenery.floor.clipY);
+    drawDesign(ctx, camera, game, scenery.floor.clipY, { scenery, freeRect: freeRect(), reducedMotion: env.reducedMotion, clock: env.clock, snaps });
     compareView?.draw(dpr);
   };
   // Clouds and water move on the wall clock, so the canvas redraws every frame unless motion is off or the clock is fixed.
@@ -354,7 +366,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       dirty = true;
     },
     flushRender() {
-      if (!dirty) return;
+      // A change of the reduced-motion setting counts as a change, whether or not its event has arrived yet.
+      if (!dirty && sceneryEnv().reducedMotion === drawnReduced) return;
       render();
       dirty = false;
     },

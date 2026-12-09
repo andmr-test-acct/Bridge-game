@@ -4,6 +4,7 @@ import type { Design } from '../core/design';
 import type { LevelSpec } from '../core/level';
 import { createSimulation, type Outcome, type Simulation } from '../physics/dynamic/simulation';
 import type { ReplaySource } from '../replay/player';
+import { frameOf, type ReplayFrame } from '../replay/frame';
 import { RunLog } from '../replay/run-log';
 import { BROKEN_COLOUR, STRESS_COLOURS, STRESS_THRESHOLDS, stressBand, type StressBand } from '../render/stress-colours';
 
@@ -51,6 +52,8 @@ export class TestSession {
   speed = 1;
   private pending = 0;
   private readonly log: RunLog;
+  /** Every frame of the run so far, frame 0 first: the effects are worked out from them (M14b), in the run and in the replay. */
+  readonly frames: ReplayFrame[];
   /** The design being tested, as it was when the test started. */
   readonly design: Design;
   private readonly make: () => Simulation;
@@ -63,6 +66,7 @@ export class TestSession {
     this.make = () => createSimulation(levelCopy, designCopy);
     this.sim = this.make();
     this.log = new RunLog(this.sim);
+    this.frames = [frameOf(this.sim)];
     this.speed = speed;
   }
 
@@ -90,6 +94,7 @@ export class TestSession {
     while (this.pending >= this.sim.dt - 1e-12 && !this.ended) {
       this.sim.step();
       this.log.capture();
+      this.frames.push(frameOf(this.sim));
       this.pending -= this.sim.dt;
       frames++;
     }

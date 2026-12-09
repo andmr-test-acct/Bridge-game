@@ -128,6 +128,8 @@ export class Game {
   private pendingConfirm: { kind: GuideKind; reveal: boolean } | null = null;
   /** Hints revealed on a custom level: in memory only. */
   private customHints = 0;
+  /** Told when a member you place is in the design (the builder is replaced with each level, so this outlives it): the ring pop plays (M14b). */
+  onPlaced: ((ends: { id: string; at: { x: number; y: number } }[]) => void) | null = null;
   private readonly listeners = new Set<(kind: 'change' | 'level' | 'screen') => void>();
   private unsubscribe: (() => void)[] = [];
 
@@ -136,6 +138,7 @@ export class Game {
     this.level = level;
     this.editor = new Editor(level);
     this.builder = new Builder(this.editor);
+    this.builder.onPlaced = (ends) => this.onPlaced?.(ends);
     this.analysis = new AnalysisView(this);
     this.analysis.subscribe(() => this.emit('change'));
     this.vehicleChoice = defaultChoice(level);
@@ -181,6 +184,7 @@ export class Game {
     this.vehicleChoice = defaultChoice(level);
     this.editor = new Editor(level);
     this.builder = new Builder(this.editor);
+    this.builder.onPlaced = (ends) => this.onPlaced?.(ends);
     this.wire();
     this.analysis.invalidate();
     this.emit('level');

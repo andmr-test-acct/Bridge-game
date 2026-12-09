@@ -82,6 +82,8 @@ export class Builder {
   pointerType: PointerType = 'mouse';
   /** World points of the joints the solution guide shows: snap points while it's drawn (M8, AC-M8-14). */
   guidePoints: () => Vec2[] = () => [];
+  /** Told when a member you place is in the design, with its end joint (and its mirror's): the ring pop plays there (M14b, AC-M14-12). */
+  onPlaced: ((ends: { id: string; at: Vec2 }[]) => void) | null = null;
 
   private pressed: { jointId: string; start: Vec2 } | null = null;
   /** A press in the Build tool: whether it started the placement, and whether it has moved (drag to place). */
@@ -357,7 +359,22 @@ export class Builder {
   /** Add the member from the placement start to `end`, splitting members where either end is on a span. */
   private place(end: Snapped): EditResult {
     const splits = [this.fromSplit, end.split].filter((s): s is SpanSplit => !!s);
-    return this.editor.addMember(this.placing!.from, end.point, this.material, splits);
+    const r = this.editor.addMember(this.placing!.from, end.point, this.material, splits);
+    if (r.ok && this.onPlaced) this.onPlaced(this.endsOf(end.point));
+    return r;
+  }
+
+  /** The joints at the placed member's end, and at its mirror's end when the mirror is on. */
+  private endsOf(end: Vec2): { id: string; at: Vec2 }[] {
+    const pos = this.editor.positions();
+    const at = (p: Vec2) => {
+      for (const [id, q] of pos) if (Math.hypot(q.x - p.x, q.y - p.y) < 1e-6) return { id, at: { ...q } };
+      return null;
+    };
+    const ends = [at(end)];
+    if (this.editor.mirror) ends.push(at({ x: 2 * this.editor.mirrorAxisX - end.x, y: end.y }));
+    const out = ends.filter((e): e is { id: string; at: Vec2 } => !!e);
+    return out.filter((e, i) => out.findIndex((q) => q.id === e.id) === i);
   }
 
   /** Pick distance by material, in world units: half the drawn width for a mouse, never under the minimum (AC-M14-02). */
