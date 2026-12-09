@@ -52,12 +52,15 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
           expectPanel(f, `${state}: ${name(f)}`);
         }
         const top = (await factsOf(page, '#ui .top-bar'))[0];
+        // Revised 2026-12-09 (M14e1 build; the user agreed): the top bar is hidden on the menu and level select.
+        if (top) {
         seen.add('top-bar');
         expect(top.style.background, `${state}: top bar fill`).toBe(WHITE_RGB);
         expect(top.style.radius, `${state}: top bar square`).toBe('0px');
         expect(top.style.borderBottom, `${state}: top bar bottom border`).toBe(`2px solid ${INK_RGB}`);
         for (const side of ['borderTop', 'borderLeft', 'borderRight'] as const) expect(top.style[side], `${state}: top bar ${side}`).toMatch(/^0px /);
         expect(top.style.shadow, `${state}: top bar lip`).toBe(LIP);
+        }
         for (const bar of await factsOf(page, '[data-testid="analysis-bar"]')) {
           seen.add('analysis-bar');
           expect(bar.style.background, `${state}: analysis bar fill`).toBe(WHITE_RGB);
@@ -100,7 +103,8 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
             const bad: string[] = [];
             for (const root of Array.from(document.querySelectorAll<HTMLElement>(sel))) {
               for (const el of [root, ...Array.from(root.querySelectorAll<HTMLElement>('*'))]) {
-                if (el.closest('button, .legend, [data-testid="failure-banner"], [data-testid="analysis-message"], .compare-figures, svg, select, input')) continue;
+                // Revised 2026-12-09 (M14e1 build; the user agreed): the replay's failure banner has its own colours (CHROME.banner), and the text stars (`result-star`) carry pass and fail until AC-M14-36 draws them.
+                if (el.closest('button, .legend, [data-testid="failure-banner"], [data-testid="replay-banner"], [data-testid="result-star"], [data-testid="analysis-message"], .compare-figures, svg, select, input')) continue;
                 const direct = Array.from(el.childNodes).some((n) => n.nodeType === 3 && (n.textContent ?? '').trim() !== '');
                 const r = el.getBoundingClientRect();
                 if (!direct || r.width === 0 || getComputedStyle(el).visibility === 'hidden') continue;

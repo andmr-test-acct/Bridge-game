@@ -62,7 +62,8 @@ interface IconFacts {
 function iconFacts(page: Page, id: string): Promise<IconFacts> {
   return page.evaluate((tid) => {
     const el = document.querySelector<HTMLElement>(`[data-testid="${tid}"]`);
-    if (!el || el.getBoundingClientRect().width === 0) return { found: false } as IconFacts;
+    // Revised 2026-12-09 (M14e1 build; the user agreed): found only when visible. A hidden control (Cancel in Build, AC-M13-03) has no accessible name.
+    if (!el || el.getBoundingClientRect().width === 0 || getComputedStyle(el).visibility === 'hidden') return { found: false } as IconFacts;
     const svgs = Array.from(el.querySelectorAll<SVGElement>('svg[data-icon]'));
     const svg = svgs[0];
     const out: IconFacts = { found: true, count: svgs.length, icon: svg?.getAttribute('data-icon') ?? null, ariaHidden: svg?.getAttribute('aria-hidden') ?? null, size: [0, 0], attrs: {}, inToolbar: !!el.closest('.toolbar'), words: '', name: el.getAttribute('aria-label'), gap: null, after: null };
@@ -154,7 +155,8 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
         // Tooltips are unchanged (the hint button's title is AC-M14-35's).
         for (const [id, title] of Object.entries(TITLES[state] ?? {})) {
           if (id === 'hint-button') continue;
-          const now = await byTestId(page, id).first().getAttribute('title');
+          // Revised 2026-12-09 (M14e1 build; the user agreed): titles.json kept the last control per id, so read the last.
+          const now = await byTestId(page, id).last().getAttribute('title');
           expect(now, `${state}: title of ${id}`).toBe(title);
         }
       });
