@@ -61,8 +61,12 @@ describe('AC-M14-12: the ring pop', () => {
   it('AC-M14-12: both members of a mirrored pair each pop their own end joint; a later placement starts its own ring', () => {
     const two = [{ source: 'J1', at: { x: 2, y: 0 }, clock: 10 }, { source: 'J2', at: { x: 6, y: 0 }, clock: 10 }];
     expect(snapEffects(two, 10.02, view).map((e) => e.source).sort()).toEqual(['J1', 'J2']);
-    const chain = [...placed, { source: 'J3', at: { x: 4, y: 1 }, clock: 10.1 }];
-    const es = snapEffects(chain, 10.11, view);
+    // Revised 2026-12-09 (the M14b build found the old read at 10.11 s contradicted "alive while age < duration": J1 was
+    // 0.11 s old, still alive). J3 is placed while J1's ring is still going, and read 0.01 s later, after J1's has ended,
+    // so J3's scale is checked at the same young age as before, whatever the easing.
+    const chain = [...placed, { source: 'J3', at: { x: 4, y: 1 }, clock: 10.115 }];
+    expect(snapEffects(chain, 10.116, view).map((e) => e.source).sort(), 'J3 starts its own ring while J1’s is still going').toEqual(['J1', 'J3']);
+    const es = snapEffects(chain, 10.125, view);
     expect(es.map((e) => e.source), 'J1 has ended; J3 has begun').toEqual(['J3']);
     expect(es[0].scale).toBeGreaterThan(1.2);
   });

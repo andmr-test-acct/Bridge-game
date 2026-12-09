@@ -4,11 +4,11 @@ Branch `claude/bridge-m14b-build` (from `main` 4ca92ea). Built: AC-M14-09 to 16.
 
 ## Results (local)
 - Unit and integration 608 tests, lint, typecheck, `npm run trace` clean.
-- Slice IDs (AC-M14-09 to 16): logic 39 of 40, browser 12 of 12. The one failure is a test bug (below).
+- Slice IDs (AC-M14-09 to 16): logic 40 of 40 (after the snap test swap), browser 12 of 12.
 - Frozen run `--only M5,M6,M7,M8,M9,M13`: all passed (M13 1m 54s; whole run 9m 17s).
 
-## Needs planning (test changes are yours)
-1. **`tests/acceptance/m14/effects-snap.test.ts`, "both members of a mirrored pair each pop their own end joint; a later placement starts its own ring".** It places J1 at clock 10 and J3 at 10.1, then reads at **10.11** and expects only J3 ("J1 has ended"). J1's age is then 0.11 s, under the 0.12 s duration, so by the contract ("alive while age < duration") it's alive. The first test in the same file reads at 10 + 11 × 0.01 = 10.11 and expects the ring alive ("alive at 110 ms"). The two can't both hold. Recommended: read at **10.13** in the mirrored-pair test (J1's age 0.13 is over; J3's is 0.03 and its scale is about 1.21, above the test's 1.2). Please send a replacement copy, or tell me to change the criterion.
+## Needs planning
+1. (Settled: planning replaced `tests/acceptance/m14/effects-snap.test.ts`, 2026-12-09; swapped in from the planning branch; J3 placed at 10.115 s, read at 10.125 s; 4 of 4 pass. No criterion change.) The old mirrored-pair test contradicted the first test in the file at 10.11 s.
 
 ## Decisions taken while building (please record)
 - **Where the run's frames come from.** `TestSession.frames` keeps every frame of the run (`frameOf` after each step). The replay's effects are worked out from the same frames, so the replay shows the run's effects on every frame by construction (AC-M14-16). The cost is one `frameOf` per sim step.
@@ -25,7 +25,7 @@ Branch `claude/bridge-m14b-build` (from `main` 4ca92ea). Built: AC-M14-09 to 16.
 - **Removed:** the blue vehicle colour `#1e88e5` and the old `drawVehicle` in `design-renderer.ts`.
 
 ## Build-owned tests changed
-None.
+None. Swapped in from planning: `tests/acceptance/m14/effects-snap.test.ts`.
 
 ## Docs changed
 `docs/BUILD-SESSION.md` (current build entry), this file. The criteria file is untouched; the dated "Extended by AC-M14-09 to 16" notes are yours to add.
