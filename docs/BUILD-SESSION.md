@@ -34,6 +34,18 @@ The project runs in two kinds of Claude Code session.
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
+## Current build: M14b, vehicles and effects (branch `claude/bridge-m14b-build`, from `main` 4ca92ea, started 2026-12-09)
+**Order:** M14a and M14c (done), M14b (this), M14e (two slices; tests not written, don't start) and M14d last. M14 changes how things look, never where things sit or what the physics does.
+- **Built, passing locally:** AC-M14-09 to 16 and 41 (all in `built`). Logic 40/40 and browser 12/12 for the slice.
+- **New code:** `src/render/vehicle-looks.ts` (`VEHICLE_LOOKS`, `drawnVehicles`, `vehiclesFromWheels`, `splitLoad`), `vehicle-draw.ts` (the three shapes, tilted with the wheels), `effects.ts` (`effectsAt`, `snapEffects`, `partsOf`, `flagWave`; pure, seeded), `effects-draw.ts`, `effects-frame.ts` (which effects the frame shows, from the Test session's frames). `Game.onPlaced` and `Builder.onPlaced` feed the ring pop; `TestSession.frames` holds every frame of the run, so the replay shows the run's effects. The hook gained `getDrawnVehicles()` and `getEffects()`; `getDrawOrder()` now also lists `anchors` and `joints`, and `effects` after them on frames that draw one.
+- **Build decisions:** over-a-member (0.3 s) is tested on the effect's start box joined with the crossing's own point (a splash's box can't reach below the line, where the wreckage is); `Effect.at` for a line crossing is the crossing's `at`, for a frame-edge one the bottom edge; the confetti from the corner goes left and down (up would leave the frame at once); the ring pop is ink, 2.5 px; `flushRender` also redraws when the reduced-motion setting changed (the change event can arrive after the test's wait).
+- **Swapped in (planning, 2026-12-09):** `tests/acceptance/m14/effects-snap.test.ts` (the old mirrored-pair test contradicted the first one; 4/4 pass).
+- **AC-M14-41 (brought forward from M14d, planning 2026-12-09):** `sceneryFacts(level)` in `src/render/scenery.ts` (props, banks, floor without clipY, far wall; WeakMap per level object); `sceneryOf` reads it. `scenery-facts.test.ts` 3/3, M14 scenery tests and AC-M14-17 to 24 still pass. In `built`.
+- **Single-file size:** 340,925 bytes, +47,582 over the M13 build's 293,343 (M14's limit is +60 KB).
+- **Build-owned tests changed:** none so far.
+- **Signed off (2026-12-09):** play-tested by planning. PR #31 (draft, then ready). Merge when full CI is green and `behind_by` is 0.
+- **Next:** M14e (two slices; tests not written yet), then M14d.
+
 ## Current build: M14c, moods and scenery (branch `claude/bridge-m14c-build`, from `main` b152f1e, started 2026-12-08)
 **Order:** M14a (done), M14c (this), M14b, M14e (two slices; tests not written, don't start) and M14d. M14 changes how things look, never where things sit or what the physics does.
 - **Built, passing locally:** AC-M14-17 to 24 (all in `built`). `floorOf` follows the revised AC-M14-20 rule (planning, 2026-12-08; PR #28): line = min(B, R − 4) − 0.4 for every floor but the canyon's, so 4.4 m below the road on levels 1 to 8. Logic 42/42 and browser 7/7 for the slice.
