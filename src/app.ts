@@ -3,13 +3,14 @@
 import type { LevelSpec } from './core/level';
 import type { Scene } from './core/scene';
 import { Game } from './game';
-import { Camera, frameBox, frameScene, sceneScreenBox, type ScreenRect } from './render/camera';
+import { MOODS, moodOf } from './core/moods';
+import { Camera, FLAG_CLEAR_PX, FLAG_CLOTH_M, FLAG_GAP_PX, frameBox, frameScene, sceneScreenBox, type ScreenRect } from './render/camera';
 import { sceneOfInterest } from './render/scene-of-interest';
 import { mountLayout, type LayoutController } from './ui/layout-dom';
 import { backingSize } from './render/canvas-size';
 import { drawDesign } from './render/design-renderer';
 import { drawScenery } from './render/scenery-draw';
-import { sceneryOf, type SceneryLook } from './render/scenery';
+import { placeSun, sceneryOf, type SceneryLook } from './render/scenery';
 import type { SnapPlacement } from './render/effects';
 import { onReducedMotionChange, sceneryClockIsFixed, sceneryEnv } from './render/scenery-env';
 import { BuilderInput } from './ui/builder-input';
@@ -50,6 +51,9 @@ export interface LayoutInfo {
   regions: { id: string; rect: ScreenRect; open: boolean }[];
   /** The scene of interest, in screen pixels. */
   sceneBox: ScreenRect;
+  /** The level's build area on screen at the last framing (M14e2, AC-M14-39), and the sun's centre placed then. */
+  framedBuildArea: ScreenRect | null;
+  sunPlacedAt: { x: number; y: number } | null;
   /** True until you pan or zoom: the camera then re-frames when the free space changes. */
   autoFrame: boolean;
 }
@@ -101,6 +105,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   };
   let frame = 0;
 
+  let sunStale = false;
   /** Match the canvas backing store to its CSS size × devicePixelRatio. */
   const syncSize = (): boolean => {
     const rect = canvas.getBoundingClientRect();
@@ -113,7 +118,10 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     }
     const vp = camera.viewport;
     const resized = changed || vp.width !== rect.width || vp.height !== rect.height;
-    if (resized) camera.setViewport(rect.width, rect.height);
+    if (resized) {
+      camera.setViewport(rect.width, rect.height);
+      sunStale = true;
+    }
     return resized;
   };
 
@@ -128,8 +136,21 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   // The camera and free rectangle from before the free rectangle last changed, and the camera after we adjusted it.
   let shifted: { free: ScreenRect; before: { x: number; y: number; zoom: number }; after: { x: number; y: number; zoom: number } } | null = null;
   const centreOf = (r: ScreenRect) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
+  // The sun is placed when the camera frames and when the viewport is resized, and stays fixed on the screen otherwise (AC-M14-39).
+  let framedBuildArea: ScreenRect | null = null;
+  let sunAt: { x: number; y: number } | null = null;
+  const placeSunNow = () => {
+    const b = game.level.buildArea;
+    const a = camera.worldToScreen({ x: b.minX, y: b.maxY });
+    const c = camera.worldToScreen({ x: b.maxX, y: b.minY });
+    framedBuildArea = { x: a.x, y: a.y, width: c.x - a.x, height: c.y - a.y };
+    sunAt = placeSun(MOODS[moodOf(game.level).id], freeRect(), framedBuildArea)?.at ?? null;
+  };
   const frameNow = () => {
-    frameScene(camera, sceneBounds(), freeRect());
+    // The goal flag's cloth gets its room right of the pole (AC-M14-38).
+    const goal = game.level.goal;
+    frameScene(camera, sceneBounds(), freeRect(), goal ? { clearRightOfX: goal.x, clearPx: FLAG_CLEAR_PX, clearM: FLAG_CLOTH_M, gapPx: FLAG_GAP_PX } : {});
+    placeSunNow();
     autoFrame = true;
     framed = { x: camera.center.x, y: camera.center.y, zoom: camera.zoom };
     lastFree = freeRect();
@@ -147,6 +168,11 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     syncSize();
     updatePanels();
     layoutCtl?.update();
+    // A resized viewport places the sun again (before any re-framing, which places it too).
+    if (sunStale) {
+      sunStale = false;
+      if (!needsFit) placeSunNow();
+    }
     if (autoFrame && framed && (camera.center.x !== framed.x || camera.center.y !== framed.y || camera.zoom !== framed.zoom)) autoFrame = false;
     const free = freeRect();
     if (game.frameRequest && !needsFit) {
@@ -303,7 +329,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     const env = sceneryEnv();
     drawnReduced = env.reducedMotion;
     const look: SceneryLook = game.replay ? 'replay' : game.test ? 'test' : game.analysis.open ? 'fa' : 'build';
-    const scenery = sceneryOf(game.level, camera, { look, clock: env.clock, reducedMotion: env.reducedMotion, gridSize: game.builder.gridSize, coarsePointer: env.coarsePointer });
+    const scenery = sceneryOf(game.level, camera, { sunAt, look, clock: env.clock, reducedMotion: env.reducedMotion, gridSize: game.builder.gridSize, coarsePointer: env.coarsePointer });
     drawScenery(ctx, camera, game.level, scenery, dpr);
     // Everything after the grid is drawn only above the water line, so a pier stands in the river (AC-M14-20).
     drawDesign(ctx, camera, game, scenery.floor.clipY, { scenery, freeRect: freeRect(), reducedMotion: env.reducedMotion, clock: env.clock, snaps });
@@ -360,6 +386,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
         freeRect: { ...freeRect() },
         regions: (l?.regions ?? []).map((r) => ({ id: r.id, rect: { ...r.rect }, open: r.open })),
         sceneBox: sceneScreenBox(camera, sceneBounds()),
+        framedBuildArea: framedBuildArea && { ...framedBuildArea },
+        sunPlacedAt: sunAt && { ...sunAt },
         autoFrame,
       };
     },

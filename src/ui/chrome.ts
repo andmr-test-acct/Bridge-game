@@ -136,3 +136,23 @@ export function applyChrome(root: HTMLElement): void {
   };
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(`--${k}`, v);
 }
+
+/** The star's outline, and its left half (the semi-solid fill): a half-star shape, so nothing is clipped (AC-M14-36). */
+const STAR = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1-4.4-4.3 6.1-.9z';
+const STAR_LEFT = 'M12 3L9.2 8.6 3.1 9.5l4.4 4.3-1 6.1L12 17z';
+
+/** A drawn star, `px` square: ink outline (1.5 px), `#f5a623` fill when earned, its left half only when earned with help. */
+export function starSvg(state: 'solid' | 'assisted' | 'empty', px: number): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  for (const [k, v] of Object.entries({ width: String(px), height: String(px), viewBox: '2 2.2 20 20', fill: 'none', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+  const part = (name: 'fill' | 'outline', d: string, attrs: Record<string, string>) => {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('data-part', name);
+    for (const [k, v] of Object.entries(attrs)) path.setAttribute(k, v);
+    svg.append(path);
+  };
+  if (state !== 'empty') part('fill', state === 'assisted' ? STAR_LEFT : STAR, { fill: CHROME.star, stroke: 'none' });
+  part('outline', STAR, { fill: 'none', stroke: CHROME.ink, 'stroke-width': String(CHROME.starOutline), 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' });
+  return svg;
+}

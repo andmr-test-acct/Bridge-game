@@ -1,7 +1,6 @@
 // M14e2 logic helper: the 40 framings of AC-M14-38 and AC-M14-40 (ten levels, the laptop's and the iPad's sizes, the left rail open and
 // collapsed), worked out DOM-free with the app's own `layoutRects`, `sceneOfInterest` and `frameScene` (no rule is copied here: this only
-// puts the app's functions together the way the criteria say). `frameScene`'s fourth argument is M14e2's (AC-M14-38), so it's called through a
-// typed alias: this file compiles before and after the build.
+// puts the app's functions together the way the criteria say).
 import type { Bounds } from '../../src/core/geometry';
 import type { LoadedLevel } from '../../src/core/level';
 import { LEVELS } from '../../src/levels';
@@ -23,7 +22,7 @@ export interface FrameOpts {
 export const flagOpts = (goalX: number): FrameOpts => ({ clearRightOfX: goalX, clearPx: FLOOR_PX, clearM: CLOTH_M, gapPx: GAP_PX });
 import { CLOTH_M, FLOOR_PX, GAP_PX } from './m14e-flag';
 export { flagRoom } from './m14e-flag'; // the room right of the pole the criterion asks for at a zoom: max(30, cloth width + 6)
-export const frame = frameScene as unknown as (camera: Camera, scene: Bounds, free: ScreenRect, opts?: FrameOpts) => ScreenRect;
+export const frame: (camera: Camera, scene: Bounds, free: ScreenRect, opts?: FrameOpts) => ScreenRect = frameScene;
 
 /** The sizes of AC-M14-34 and 38: the top bar's height there (laptop 83.8, iPad 104). */
 export const SIZES = [

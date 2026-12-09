@@ -1,3 +1,5 @@
+// Revised 2026-12-08 for AC-M14-39: the sun is placed by `placeSun` in the free scene rectangle and handed to `sceneryOf` as `sunAt` (AC-M14-22's 12% / 88% x 22% of the canvas goes; the new
+// placement is tested in tests/acceptance/m14/sun-place.test.ts). Only the sun test below changes; `view` passes a `sunAt` (the tests that don't look at the sun use a fixed one).
 // M14c acceptance, what sceneryOf reports for the sky, motion, parallax, the wash and the grid (AC-M14-21 to 24, logic halves).
 // Logic only; docs/acceptance/M14-visual-polish.md, "M14c: moods and scenery".
 //
@@ -21,8 +23,10 @@ const camera = (zoom = 40, cx = 6, cy = 0) => new Camera({ center: { x: cx, y: c
 const view = (
   level: LevelSpec,
   cam: Camera,
-  o: Partial<{ look: SceneryLook; clock: number; reducedMotion: boolean; gridSize: number; coarsePointer: boolean }> = {},
-) => sceneryOf(level, cam, { look: 'build', clock: 0, reducedMotion: false, gridSize: 1, coarsePointer: false, ...o });
+  o: Partial<{ look: SceneryLook; clock: number; reducedMotion: boolean; gridSize: number; coarsePointer: boolean; sunAt: { x: number; y: number } | null }> = {},
+) => sceneryOf(level, cam, { look: 'build', clock: 0, reducedMotion: false, gridSize: 1, coarsePointer: false, sunAt: SUN_AT, ...o } as Parameters<typeof sceneryOf>[2]);
+/** Where the app would have placed the sun at the last framing (AC-M14-39); these tests only need it to be somewhere. */
+const SUN_AT = { x: 1126.4, y: 154 };
 const moodOfLevel = (level: LevelSpec): MoodId => moodOf(level).id as MoodId;
 
 // ---- AC-M14-21 ----
@@ -75,7 +79,7 @@ describe('AC-M14-22: the sky, a sun, clouds and parallax', () => {
     }
   });
 
-  it('AC-M14-22: the sun: none in Marsh; else a 26 px disc at 12% (left: morning, sunset) or 88% (right: midday, afternoon, dusk) of the width and 22% of the height, in the mood’s colour', () => {
+  it('AC-M14-22: the sun (as revised by AC-M14-39): none in Marsh; else a 26 px disc on the side the mood says (left: morning, sunset; right: midday, afternoon, dusk), in the mood’s colour, centred where sceneryOf was told (sunAt)', () => {
     const sides: Record<string, 'left' | 'right'> = { morning: 'left', sunset: 'left', midday: 'right', afternoon: 'right', dusk: 'right' };
     for (const level of LEVELS) {
       const mood = MOODS[moodOfLevel(level)];
@@ -89,8 +93,7 @@ describe('AC-M14-22: the sky, a sun, clouds and parallax', () => {
       expect([s.sun!.side, mood.sun!.side], `${level.id} (${mood.timeOfDay})`).toEqual([side, side]);
       expect(s.sun!.radius).toBe(26);
       expect(s.sun!.colour.toLowerCase()).toBe(mood.sun!.colour.toLowerCase());
-      expect(s.sun!.at.x, `${level.id} x`).toBeCloseTo(W * (side === 'left' ? 0.12 : 0.88), 3);
-      expect(s.sun!.at.y, `${level.id} y`).toBeCloseTo(H * 0.22, 3);
+      expect(s.sun!.at, `${level.id}: at sunAt`).toEqual(SUN_AT);
     }
   });
 

@@ -8,7 +8,7 @@
 //   transform, the lip still shrinks. `.primary`: fill and border #5a2d82, white text; hover is darker. `aria-pressed="true"`:
 //   fill #f1e9f8, border #5a2d82, an `inset 0 0 0 2px #5a2d82` ring in the shadow, text #5a2d82, the weight it has when off.
 //   `:disabled`: opacity 0.4, no lip, no press. `.swatch` inside a material button: 12 px, 1 px solid ink, 3 px corners, on or off.
-//   `result-level` / `result-status`: #1e1b2e, weight 700 (every outcome).
+//   `result-level` / `result-status`: #1e1b2e, weight 800 (every outcome; revised 2026-12-09 for AC-M14-43, was 700).
 // Colour-mode toggles (AC-M13-16): text against fill at least 4.5:1, on and off (decided Q2). Physics colours: no computed text, fill
 // or border colour in #ui is within CIEDE2000 10 of STRESS_COLOURS, BROKEN_COLOUR, #2e7d32, #1f6feb or #c62828, except inside
 // `.legend`, `failure-banner`, `analysis-message`, `.compare-figures` and the replay scrubber's `.replay-marks` (revised 2026-12-09).
@@ -258,7 +258,7 @@ test('AC-M14-31: toggling a tool, material, Mirror or Force Analysis on or off m
   }
 });
 
-test('AC-M14-31: the result title is ink and weight 700 for "Passed!", "Not passed" and "over budget"', async ({ page }) => {
+test('AC-M14-31: the result title is ink and weight 800 for "Passed!", "Not passed" and "over budget"', async ({ page }) => {
   test.setTimeout(60_000);
   await page.setViewportSize(V_LAPTOP.size);
   const titles: Record<string, string> = {};
@@ -267,7 +267,7 @@ test('AC-M14-31: the result title is ink and weight 700 for "Passed!", "Not pass
       const [f] = await factsOf(page, `[data-testid="${id}"]`);
       expect(f, `${key}: ${id} is shown`).toBeTruthy();
       expect(f.style.color, `${key}: ${id} colour`).toBe(INK_RGB);
-      expect(f.style.weight, `${key}: ${id} weight`).toBe('700');
+      expect(f.style.weight, `${key}: ${id} weight`).toBe('800'); // Revised 2026-12-09 for AC-M14-43 (was 700).
       if (id === 'result-status') titles[key] = f.text;
     }
   };

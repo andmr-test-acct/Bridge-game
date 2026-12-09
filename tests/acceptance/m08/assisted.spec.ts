@@ -1,3 +1,4 @@
+// Revised 2026-12-08 for AC-M14-36: stars are SVGs with no text (AC-M8-08 said the text of a star is ★ or ☆), so each star holds one svg and no text.
 // M8 acceptance: passing with help and semi-solid stars (AC-M8-08), the result panel and level select with M7's
 // Revised 2026-11-30 for AC-M13-15: a tile never passed shows "Not played yet" in place of three empty stars (decision 7).
 // Replay (AC-M8-16), and the assist note in the hint panel (AC-M8-23, in the browser).
@@ -7,8 +8,8 @@
 //   Result panel: "result-stars" keeps data-stars (this run's stars) and gains data-assisted ("true" | "false"); it
 //   holds three "result-star" elements with data-state solid | assisted | empty. After an assisted pass they follow
 //   starStates(ownStars, runStars) (a star is solid if you already own it, otherwise semi-solid); after your own pass
-//   every earned star is solid. A semi-solid star's accessible name is "star earned with help"; the text of a star is
-//   ★ (solid or semi-solid) or ☆ (empty). "result-assisted" (text, not a button): "Assisted: you saw the solution on
+//   every earned star is solid. A semi-solid star's accessible name is "star earned with help"; a star has no text (AC-M14-36: it holds one svg;
+//   it was ★ (solid or semi-solid) or ☆ (empty)). "result-assisted" (text, not a button): "Assisted: you saw the solution on
 //   this visit." or "Assisted: your design came from the solution." (the first that applies), plus " Stars earned with
 //   help stay outlined until you earn them with your own design." when a star is semi-solid. "result-hints": "Hints
 //   used: N of 4" once a hint has been revealed on the level; hidden otherwise and in the sandbox (decision 8).
@@ -47,7 +48,8 @@ async function expectResultStars(page: Page, runStars: number, assisted: boolean
   await expect(stars, what).toHaveCount(3);
   for (let k = 0; k < 3; k++) {
     await expect(stars.nth(k), `${what}: star ${k + 1}`).toHaveAttribute('data-state', states[k]);
-    await expect(stars.nth(k), `${what}: star ${k + 1} text`).toHaveText(states[k] === 'empty' ? '☆' : '★');
+    await expect(stars.nth(k), `${what}: star ${k + 1} has no text`).toHaveText(''); // AC-M14-36: was ★ / ☆
+    await expect(stars.nth(k).locator('svg'), `${what}: star ${k + 1} is one svg`).toHaveCount(1);
     if (states[k] === 'assisted') await expect(stars.nth(k), `${what}: star ${k + 1}`).toHaveAccessibleName('star earned with help');
   }
   expect((await resultM8(page))!.starStates, what).toEqual(states);
@@ -70,7 +72,8 @@ async function expectTile(page: Page, i: number, own: number, withHelp: number, 
   const states = expectedStars(own, withHelp);
   for (let k = 0; k < 3; k++) {
     await expect(stars.nth(k), `${what}: star ${k + 1}`).toHaveAttribute('data-state', states[k]);
-    await expect(stars.nth(k), `${what}: star ${k + 1} text`).toHaveText(states[k] === 'empty' ? '☆' : '★');
+    await expect(stars.nth(k), `${what}: star ${k + 1} has no text`).toHaveText(''); // AC-M14-36: was ★ / ☆
+    await expect(stars.nth(k).locator('svg'), `${what}: star ${k + 1} is one svg`).toHaveCount(1);
   }
   await expect(t.locator('[aria-label*="of 3 stars"]').first(), `${what}: the stars' label`).toHaveAttribute('aria-label', starsLabel(own, withHelp));
   const slot = t.locator('[data-testid="level-tile-assisted"]');
