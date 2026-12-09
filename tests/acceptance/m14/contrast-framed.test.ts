@@ -7,7 +7,7 @@
 // Revised 2026-12-09 (flag cloth in metres): the pole-clearance check is max(30, cloth width + 6) at the framing's zoom (`flagRoom`), and the
 // 40 framings use `flagOpts` (the zoom-dependent room). Sun numbers: re-probed 2026-12-09, see the sun line below.
 // Probed 2026-12-08 (pass 1, sampled every 1% between the stops): never worse than at the stops: lowest 3.09:1 against ink (canyon-sunset)
-// and lowest ΔE2000 19.8 (canyon-sunset, against danger). The sun moved up on 11 of 36 framings in pass 1; re-probed for this file with
+// and lowest ΔE2000 19.8 (canyon-sunset, against danger). The sun moved up on 11 of 36 framings in pass 1; re-probed 2026-12-09 with the cloth-in-metres room it is still 11 of 40; before that, with
 // AC-M14-38's framing (scratch probe, 40 framings): it moves on 11 of 40 (Soft ground x4, Heavy river x4, Wider gap x1, The canyon x2), is
 // always inside the free rectangle (at least 11.6 px below its top, Soft ground, laptop, rail collapsed) and exactly 8.00 px clear where it moved.
 import { describe, expect, it } from 'vitest';

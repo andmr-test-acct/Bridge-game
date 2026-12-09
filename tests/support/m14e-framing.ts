@@ -1,17 +1,17 @@
 // M14e2 logic helper: the 40 framings of AC-M14-38 and AC-M14-40 (ten levels, the laptop's and the iPad's sizes, the left rail open and
 // collapsed), worked out DOM-free with the app's own `layoutRects`, `sceneOfInterest` and `frameScene` (no rule is copied here: this only
-// puts the app's functions together the way the criteria say). `frameScene`'s fourth argument and the FLAG_* constants are M14e2's (AC-M14-38), so it's called through a
+// puts the app's functions together the way the criteria say). `frameScene`'s fourth argument is M14e2's (AC-M14-38), so it's called through a
 // typed alias: this file compiles before and after the build.
 import type { Bounds } from '../../src/core/geometry';
 import type { LoadedLevel } from '../../src/core/level';
 import { LEVELS } from '../../src/levels';
-import { Camera, FLAG_CLEAR_PX, FLAG_CLOTH_M, FLAG_GAP_PX, frameScene, type ScreenRect } from '../../src/render/camera';
+import { Camera, frameScene, type ScreenRect } from '../../src/render/camera';
 import { sceneOfInterest } from '../../src/render/scene-of-interest';
 import { layoutRects } from '../../src/ui/layout';
 
 // Revised 2026-12-09 (flag cloth in metres, AC-M14-38): the room right of the pole depends on the zoom, so `frameScene`'s options are
 // { clearRightOfX, clearPx = 30, clearM = 0, gapPx = 0 }: room(zoom) = max(clearPx, clearM x zoom + gapPx). The app passes
-// flagFrameOpts(goalX); the tests do the same through `flagOpts` below. `flagRoom` is the rule as the criteria state it (room = max(30,
+// the criteria's numbers (constants in ./m14e-flag); the tests do the same through `flagOpts` below. `flagRoom` is the rule as the criteria state it (room = max(30,
 // flagClothPx(zoom).width + 6)), written from the constants, so the tests check the camera against the criterion and not against frameScene.
 export interface FrameOpts {
   clearRightOfX?: number;
@@ -20,7 +20,8 @@ export interface FrameOpts {
   gapPx?: number;
 }
 /** The options the app gives frameScene for a goal flag at world x `goalX` (AC-M14-38). */
-export const flagOpts = (goalX: number): FrameOpts => ({ clearRightOfX: goalX, clearPx: FLAG_CLEAR_PX, clearM: FLAG_CLOTH_M, gapPx: FLAG_GAP_PX });
+export const flagOpts = (goalX: number): FrameOpts => ({ clearRightOfX: goalX, clearPx: FLOOR_PX, clearM: CLOTH_M, gapPx: GAP_PX });
+import { CLOTH_M, FLOOR_PX, GAP_PX } from './m14e-flag';
 export { flagRoom } from './m14e-flag'; // the room right of the pole the criterion asks for at a zoom: max(30, cloth width + 6)
 export const frame = frameScene as unknown as (camera: Camera, scene: Bounds, free: ScreenRect, opts?: FrameOpts) => ScreenRect;
 

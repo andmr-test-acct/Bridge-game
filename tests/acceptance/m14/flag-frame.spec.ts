@@ -20,7 +20,7 @@ const build = useTestBuild();
 test.use({ hasTouch: true });
 
 
-/** The pole's clearance, and the layout with the scene box widened to 30 px past the pole. */
+/** The pole's clearance, and the layout with the scene box widened to the room past the pole (30 px, or the cloth + 6). */
 async function framing(page: Page, goalX: number) {
   const l = await layoutE(page);
   const pole = await page.evaluate((x) => window.__bridgeTest!.worldToScreen({ x, y: 0 }).x, goalX);
