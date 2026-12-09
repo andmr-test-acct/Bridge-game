@@ -27,10 +27,17 @@
 //
 // ---- M14e2 (AC-M14-36 to 40) ----
 // Production modules and names the M14e2 tests import (docs/acceptance/M14-visual-polish.md, "Conventions (M14e)"):
-//   src/render/camera.ts   frameScene(camera, scene, free, opts?: { clearRightOfX?: number; clearPx?: number }): ScreenRect; FLAG_CLEAR_PX = 30.
-//       The box that is framed is the scene widened on its right so that `clearRightOfX` (a world x, the goal's) plus `clearPx` (default
-//       FLAG_CLEAR_PX) of screen fits; centring and "the largest zoom" apply to that box; the zoom limits win. Without `opts`, or when the pole
-//       already has the room, the camera is exactly what it was without the option.
+//   src/render/camera.ts   frameScene(camera, scene, free, opts?: { clearRightOfX?: number; clearPx?: number; clearM?: number; gapPx?: number }):
+//       ScreenRect; FLAG_CLEAR_PX = 30, FLAG_CLOTH_M = 0.9, FLAG_GAP_PX = 6, FLAG_MIN_CLOTH_PX = 24; flagClothPx(zoom) = { width: max(24,
+//       0.9 x zoom), height: width x 2/3 } (also drawn by drawDesign, and `drawnStructure(...).goal.cloth` in src/render/structure.ts).
+//       Revised 2026-12-09 (flag cloth in metres, AC-M14-38): the room right of the pole depends on the zoom the framing chooses:
+//       room(zoom) = max(clearPx, clearM x zoom + gapPx), defaults clearPx = FLAG_CLEAR_PX, clearM = 0, gapPx = 0; the app calls it with
+//       { clearRightOfX: goal.x, clearPx: FLAG_CLEAR_PX, clearM: FLAG_CLOTH_M, gapPx: FLAG_GAP_PX }, i.e. max(30, cloth width + 6) (the cloth's
+//       width is 0.9 x zoom once that exceeds 24; below 26.7 px/m the 24 px minimum makes the room 30). The box that is framed is the scene
+//       widened on its right so that the pole has that room (clearRightOfX is a world x); centring and "the largest zoom" apply to that box;
+//       the zoom limits win. Without `opts`, or when the pole already has the room at the zoom the plain framing gives, the camera is exactly
+//       what it was without the option (bit for bit). tests/support/m14e-flag.ts is the pure copy of the room rule for browser specs, with a
+//       guard test in flag-frame.test.ts.
 //   src/render/scenery.ts  SUN_PLACE (as the criteria), placeSun(mood, free, buildArea): { at: Vec2; radius: number } | null (CSS px; null
 //       for overcast), and `sceneryOf(level, camera, { ..., sunAt: Vec2 | null })`: `Scenery.sun.at` equals `sunAt` (the sun's other fields
 //       as in M14c). `sun` is null on an overcast mood. What `sceneryOf` does for a sunny mood with `sunAt: null` is not specified, so no test

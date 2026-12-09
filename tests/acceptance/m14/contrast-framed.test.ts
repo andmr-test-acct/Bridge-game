@@ -4,8 +4,10 @@
 // x), then placeSun(MOODS[mood], free, framed build area) and sceneryOf(level, framedCamera, { ..., sunAt }). `Scenery.sky` is M14c's: the gradient
 // runs from the mood's top colour at the canvas's top, through the middle colour halfway down to `horizonY`, to the bottom colour at `horizonY`
 // and below (AC-M14-22); sampled here every 4 px of screen y down the framed build area's height, colours mixed linearly in sRGB (`mix`).
+// Revised 2026-12-09 (flag cloth in metres): the pole-clearance check is max(30, cloth width + 6) at the framing's zoom (`flagRoom`), and the
+// 40 framings use `flagOpts` (the zoom-dependent room). Sun numbers: re-probed 2026-12-09, see the sun line below.
 // Probed 2026-12-08 (pass 1, sampled every 1% between the stops): never worse than at the stops: lowest 3.09:1 against ink (canyon-sunset)
-// and lowest ΔE2000 19.8 (canyon-sunset, against danger). The sun moved up on 11 of 36 framings in pass 1; re-probed for this file with
+// and lowest ΔE2000 19.8 (canyon-sunset, against danger). The sun moved up on 11 of 36 framings in pass 1; re-probed 2026-12-09 with the cloth-in-metres room it is still 11 of 40; before that, with
 // AC-M14-38's framing (scratch probe, 40 framings): it moves on 11 of 40 (Soft ground x4, Heavy river x4, Wider gap x1, The canyon x2), is
 // always inside the free rectangle (at least 11.6 px below its top, Soft ground, laptop, rail collapsed) and exactly 8.00 px clear where it moved.
 import { describe, expect, it } from 'vitest';
@@ -13,7 +15,7 @@ import { contrastRatio, deltaE2000, INK, mix } from '../../../src/render/looks';
 import { MOODS, moodOf } from '../../../src/render/moods';
 import { placeSun, sceneryOf } from '../../../src/render/scenery';
 import { STRESS_COLOURS } from '../../../src/render/stress-colours';
-import { discGap, framings } from '../../support/m14e-framing';
+import { discGap, flagRoom, framings } from '../../support/m14e-framing';
 import type { MoodId } from '../../support/hook-m14c';
 
 const sceneryFor = (f: ReturnType<typeof framings>[number], sunAt: { x: number; y: number } | null) =>
@@ -55,9 +57,9 @@ describe('AC-M14-40: contrast as framed, on every level', () => {
     }
   });
 
-  it('AC-M14-40: on all 40 framings the flag pole has at least 30 px to its right (29.5 with the tolerance)', () => {
+  it('AC-M14-40: on all 40 framings the flag pole has at least max(30, cloth width + 6) px to its right (0.5 less with the tolerance)', () => {
     for (const f of framings()) {
-      expect(f.free.x + f.free.width - f.poleX, f.where).toBeGreaterThanOrEqual(29.5);
+      expect(f.free.x + f.free.width - f.poleX, f.where).toBeGreaterThanOrEqual(flagRoom(f.camera.zoom) - 0.5);
     }
   });
 
