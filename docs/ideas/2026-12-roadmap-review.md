@@ -7,7 +7,7 @@ Written on `claude/sharp-babbage-wy341m` as a review for the user. It isn't crit
 **What private use changes:**
 - **You are the main player.** You asked for realism (real bridges, pier costs), so that moves up the order.
 - **Family members are the new players to watch.** They need an easy way to get the game onto their devices, and their own saves.
-- **Mixed ages and skill:** a relaxed way to play matters more than a leaderboard.
+- **Who it's for (the user, 2026-12-12):** adults and teenagers are the main players, so the puzzle depth, the realism and competing with each other matter most. Younger children enjoy the visuals and the mechanics (building, driving across, watching it collapse) without needing the physics. They're served by a playground (the sandbox, improved), not by making the levels easier.
 - **Comparing with each other** ("beat my $4,210") is the natural reason to come back, more than daily streaks with strangers.
 
 ## 1. What the second look changed
@@ -37,8 +37,17 @@ Once the game is at a link, **make it installable** (a web app manifest and an o
 ### 2b. Players on a shared device
 Saves are one record per browser (`bridge-game.progress` in `src/storage/progress.ts`). If two people play on the same iPad, they share one set of stars and overwrite each other's designs. **Add simple player profiles:** pick your name on the menu, and each name gets its own progress. It's small, and it uses the versioned save format that already exists.
 
-### 2c. A relaxed way to play
-For younger or less patient players: a **relaxed mode**, with a bigger budget (for example ×1.5) and no star pressure, and stars marked as relaxed (like the assisted stars from M8). The existing hints stay as they are.
+### 2c. A playground for younger children
+The menu already has a Sandbox. Make it a playground that needs no reading:
+- an unlimited budget, all materials, and big, picture-first buttons;
+- fun vehicles to pick from (a bus, a fire engine, a train, a monster truck) by tapping pictures;
+- a "heavier and heavier" button that keeps adding load until something breaks;
+- the collapse as the show: sound (§6), slow motion, splashes and wreckage.
+
+Adults and teenagers use the same playground to try ideas out. **Relaxed mode is dropped:** the four hint tiers already help an adult or teenager who's stuck, and younger children play in the playground instead.
+
+### 2e. Phones (a question)
+Teenagers mostly play on phones. The layout is built for a laptop and an iPad in landscape, and there's no phone layout (no small-screen breakpoints in `src/ui/styles.css`). A phone layout is real work (the toolbar alone fills an iPad's top bar). Decide whether family will play on phones, or on the laptop and iPad only.
 
 ### 2d. Watch one or two of them play
 Ask a family member to play levels 1 to 5 while you watch without helping. Note where they hesitate and where they stop. **What they'll meet (from screenshots of the build):** level 1 shows about 17 controls (Select, Delete, Mirror, Grid, Force Analysis, Hint, Speed, Fit view, Undo, Redo, Clear and four materials) and a paragraph of instructions. That's a lot to read before the first fun moment.
@@ -112,11 +121,11 @@ In rough order of value for the work:
 4. **Goals after ★★★:** challenges per level (no steel, fewer parts, low stress), using the objective registry, and the engineer's cost as a platinum mark.
 5. **Playing with family:** share codes for designs, sent as a message ("beat my $4,210 on The canyon"). The code opens the level with the design, and the other player sees exactly the same crossing (needs 3a, since family use different devices). Next, a **family challenge of the week**: one generated level, the same for everyone in the family, with each person's best cost shown when they share codes. No server is needed. This replaces the daily streak, which suits strangers more than family.
 6. **More to play:** 10 levels last about 1 to 2 hours, so more levels matter more than more features. The validation pipeline can verify generated levels (the source of the weekly challenge). *Probe* how long it takes to generate and verify one: if it's too slow for the browser, make the year's levels at build time (terrain settings only, which are small).
-7. **The sandbox for younger players:** any vehicle (a bus, a fire engine, a train), and a mode where the load keeps getting heavier until the bridge breaks. Watching it fail is the fun.
+7. **The playground for younger children (2c):** also where adults and teenagers try things out.
 8. **A light frame:** a map where each bridge you finish joins two towns and traffic starts using it. It shows your progress and needs almost no writing.
 
 ## 7. Suggested order (private use)
-1. **Ready for family (§2):** a private way to get the game (check the single file on the iPad first), player profiles, relaxed mode, installable from the link. Then watch one or two family members play.
+1. **Ready for family (§2):** a private way to get the game (check the single file on the iPad first), player profiles, installable from the link, and the playground for younger children (2c). Then watch a teenager and an adult play levels 1 to 5.
 2. **The "try it first" lane:** level-1 onboarding and unlocking tools, sound, the failure moment. Informed by step 1. Criteria come afterwards, for what you keep.
 3. **Lesson check (4b),** and retune the levels that fail it.
 4. **Pier placement and the economic span (§5),** with the cost model.
@@ -133,8 +142,9 @@ M14 still needs your play-test and sign-off before step 2's code starts.
 1. **Get the game to family first** (§2), before new features? **Recommended: yes.**
 2. **How family get it:** **Recommended: check the single file on your iPad first; if it doesn't run or keep saves there, an unlisted link with a password on a free host.** Alternative: the single file only, laptops only.
 3. **Player profiles** so family can share a device? **Recommended: yes,** if anyone will share an iPad. Skip it if everyone has their own.
-4. **A relaxed mode** (a bigger budget, stars marked relaxed) for younger or less patient players? **Recommended: yes.**
+4. **A playground for younger children** (the sandbox with fun vehicles, "heavier and heavier", no reading) instead of a relaxed mode? **Recommended: yes.**
 5. **A "try it first" lane** for feel work, with criteria written after the play-test? **Recommended: yes.** Physics and saves keep the criteria lane.
 6. **Add the lesson check and retune the levels that fail it** (Soft ground first), then **pier placement**, priced by depth with a ship channel? **Recommended: yes, in that order.**
 7. **The real-bridges pack before sharing and the weekly challenge?** **Recommended: yes,** because realism is what you want most. Alternative: sharing first, if family competing matters more to you.
 8. **Leave going public until later** (a name, open GitHub, Pages)? **Recommended: yes,** as you said. It's recorded in §7, step 8.
+9. **Phones:** will the teenagers want to play on phones? **Recommended: laptop and iPad only for now,** and ask them after they've played. A phone layout is a milestone of its own.
