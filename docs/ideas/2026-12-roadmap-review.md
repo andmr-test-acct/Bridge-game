@@ -1,127 +1,119 @@
-# Review of progress and what comes next (2026-12-12)
+# Review of progress and what comes next (2026-12-12, second pass)
 
-Written on `claude/sharp-babbage-wy341m` as a review for the user. It is not criteria, and it changes nothing in `src/` or `tests/`. Every number about the physics here is a guess until it's probed (`npm run probe`).
+Written on `claude/sharp-babbage-wy341m` as a review for the user. It isn't criteria, and it changes nothing in `src/` or `tests/`. The first pass (in this file's git history) was mostly ideas. This pass checks them against evidence: the level data, `npm run probe`, the repository's settings, the vehicle code, and a look at the built game as a new player sees it. Anything still marked *probe* is a guess until it's measured.
 
-## 1. Where the game stands
+## 1. What the second look changed
 
-- **Built:** M2 to M14. That's the full MVP (10 levels, builder, Force Analysis, Test mode, replay, hints, explanations, validation pipeline, touch), plus usability fixes (M13) and visual polish (M14). M14 still needs your play-test and sign-off.
-- **Size:** about 16,400 lines of source, about 43,000 lines of tests (323 files) and about 7,100 lines of docs.
-- **What's strong:** the layers are clean. `core/`, `physics/`, `scoring/` and `validation/` never touch the DOM. The physics is deterministic. Levels are data. The hooks for most planned features already exist: `LoadModifier` (wind and other loads), the objective registry (challenges), `pack`, `difficulty` and `tags` (packs), seeded randomness (daily challenges), and the optimiser (budgets and stars).
-- **What's thin for fun:** there's **no sound at all**, no goal after three stars, no reason to come back tomorrow, and no way to show anyone what you built. Levels use only the default objectives. Each river level has one pier slot at a fixed price (Heavy river: one slot at x = 10, $3,000).
-- **What's costly:** the process. M14 (visual polish) took about seven planning chats plus five build slices. Tests outnumber code by about 2.6 to 1. A lot of them are browser tests tied to one milestone's layout (`tests/m13-updates/`, `tests/m14-updates/`). This is now the main brake on speed and on Actions minutes.
-
-## 2. Architecture and refactoring
-
-**Recommendation: no big rewrite.** The overall structure is sound. Do two targeted pieces of work, and do each one only just before the feature that needs it.
-
-### 2a. Split the two "do everything" files (before the level editor or daily challenge)
-- `src/app.ts`: `startApp` is one closure of about 380 lines. It holds the camera, dirty flags, framing, the ring pops, the layout and the render loop. Split it into a **render scheduler** (frames, dirty flags and caches), a **camera and framing controller**, and the **wiring**.
-- `src/game.ts`: `Game` is a 750-line class. It mixes screen navigation, the state of a visit, hints and the guide, and Test-mode sessions. Split it into a small **screen and mode state machine** (menu → levels → build ⇄ analysis ⇄ test → result → replay) with one controller per mode. The level editor, sandbox and daily challenge each add a mode, and that's much cheaper with this in place.
-- The split keeps the test hook's contract (`window.__bridgeTest`), so the acceptance tests shouldn't change. That's the safety net.
-
-### 2b. Make the tests cheaper (do this soon: it pays back on every milestone)
-- **Retire superseded copies:** fold `tests/m13-updates/` and `tests/m14-updates/` into place, and delete what they replaced.
-- **Move behaviour down to logic tests:** where a browser test only checks a number that the game logic already knows, keep the logic test and drop the browser one. Keep a thin browser layer for layout, input and pictures.
-- **A regression tier:** once a milestone is done, its browser tests become a smaller "still works" set. The full set runs only when files it covers change.
-- **Lighter process for content:** a new level shouldn't need new acceptance criteria. The validation pipeline (§12) already proves that a level is solvable, calibrates it and checks its margin. Add a play-test checklist per pack, and keep full criteria for new *mechanics* only.
-
-### 2c. Groundwork for the ideas below
-- **A cost model** (`core/costs.ts`): today cost is `costPerMetre × length` plus a fixed pier price. Ideas 4a and 4b need cost to depend on the site (water depth, bed type, foundation type). One function that both the HUD and the optimiser call keeps them in step.
-- **Materials that work only in compression** (masonry, for arches) and **zones where you can't build** (a ship channel). Both are small changes to the solvers and the level schema, but they touch the physics, so probe them first.
-
-## 3. More levels, and real bridges
-
-The schema already supports packs, so the main cost of new levels is design and balancing, not code.
-
-### 3a. A "Bridges of the world" pack (recommended as the second pack)
-Each level is **inspired by** a real bridge type at a real kind of site, simplified to 2D and scaled down (members are 2 m long at most). After you pass, a **bridge card** shows the real bridge: its name, year, span, and one sentence on why it was built that way. It's cheap to make, it teaches, and it gives you something to collect.
-
-| Idea | Real-world example | New thing it needs |
+| First pass said | The evidence | Now |
 |---|---|---|
-| Stone arch | Roman aqueducts and old stone bridges | Masonry: cheap and heavy, strong in compression, **no tension** |
-| Warren or Pratt truss railway bridge | 19th-century railway trusses | A **train** (a long, heavy vehicle that's just a data entry) and a strict sag limit |
-| Cantilever | The Forth Bridge (Scotland) | Building out from the towers, and a tight middle span |
-| Cable-stayed | The Millau Viaduct (France) | Tall towers (a "tower" anchor or material) |
-| Suspension | The Golden Gate | Main cables and hangers, with a ship channel underneath |
-| Bascule or lifting bridge | Tower Bridge (London) | Moving supports (the `LoadModifier` "moving supports" in §10) |
+| Start with sound and goals (M15) | Nobody but you can play the game. The repository is private and GitHub Pages is off (`has_pages: false`). Nothing has been tested on a new player | **First, put it in front of 3 to 5 people and watch them play** (§2) |
+| Add pier placement for realism | The game's one pier decision has an obvious answer. On River crossing, the bridge without the pier costs 32% more ($6,809 against $5,142), which is past the ★★ line. Several "lessons" don't change the cheapest bridge (§4) | **First make the validation pipeline check that each level's lesson changes the answer.** Then add pier placement, designed with that check |
+| "Beat the engineer" is a big new hook | ★★★ is already set at the optimiser's best × 1.05 or less (§12), so beating the engineer is only about 5% past ★★★ | **A small "platinum" mark,** not a headline feature |
+| Share codes and a daily bridge rely on determinism | The vehicle physics uses `Math.sin`, `Math.cos` and `Math.atan2` (`src/physics/dynamic/vehicles.ts`, lines 264 to 406). JavaScript lets browsers compute these slightly differently, so the same design could pass on a laptop (Chrome) and fail on an iPad (Safari) | **Fix this before sharing or a daily challenge** (§3) |
+| The process is costly | Lesson 6: choices about what you see and do were reversed after play-testing, again and again. Fun can't be written as criteria in advance | **Add a quick "try it first" lane for feel work** (§3) |
+| Masonry (for arches) needs new physics | The static solver already handles members that work one way only (slack cables). Compression-only is the mirror image | **Cheaper than I said** (*probe* first) |
 
-Names of real bridges are facts, so using them is fine. Keep the art your own (the M14 style), not copies of photos.
+## 2. The biggest gap: no one else has played it
 
-### 3b. Other cheap ways to add levels
-- **Variants of the existing 10** using `LoadModifier`: "windy" and "stormy" tiers (§10). These reuse the terrain and need wind built first.
-- **Breathing-room levels** (backlog): easier ones between the hard ones.
-- **The wide gap where cables are essential** (backlog): a natural part of the cable-stayed level above.
-- **Aim for:** 3 packs of 10 levels, then let the level editor and the daily challenge supply the rest.
+The game is well built and well tested, but you can't learn what makes someone **come back** without players. Everything in §5 is a guess until then.
 
-## 4. Variables that make it more realistic
+- **Make it reachable.** Pick one:
+  1. **Recommended:** publish only the built single file from a separate public repository (or as a GitHub release), so the source stays private.
+  2. Make this repository public, and turn on the Pages deploy that's already written (`.github/workflows/deploy.yml`).
+  3. Host it somewhere else (Netlify, itch.io).
+- **Make it installable on the iPad:** a web app manifest and an offline service worker, so it opens full screen from the home screen and keeps its saves. Without this, "coming back" means finding a link again.
+- **Choose a name.** "Bridge Builder" was already the name of a well-known freeware game from about 2000. Pick a name of your own before anyone else sees it. A name also gives the game a personality.
+- **Watch 3 to 5 new players** play levels 1 to 5 without help. Note where they hesitate, what they say out loud, and where they stop. One afternoon of this beats any amount of guessing.
+- **What a new player meets (from screenshots of the build):** level 1 shows about 17 controls (Select, Delete, Mirror, Grid, Force Analysis, Hint, Speed, Fit view, Undo, Redo, Clear and four materials) and a paragraph of instructions. That's a lot to read before the first fun moment.
 
-**Rule of thumb:** add a variable only when it creates a **visible trade-off you can see while building**. Introduce it alone in one level, then mix it with the others. Too many variables at once makes the game feel like homework.
+## 3. Architecture and process
 
-### 4a. Piers you place yourself (recommended first: it's what you described)
-This grows the "Richer piers" backlog item into a proper mechanic:
-- **A riverbed profile:** the level gives the river's depth across the span. A pier's cost rises with depth (the slot data already has `bottomY`), so shallow water near the banks is cheap and the middle is expensive.
-- **A pier zone instead of a fixed slot:** you drag the pier anywhere in an allowed stretch, on the grid, and the price updates as you move it.
-- **A navigation channel:** a band where no pier (and no structure below a clearance line) is allowed. That forces a longer middle span, like real rivers with shipping.
-- **Bed type:** rock (normal price), or silt (dearer, because the pier needs deep piles).
-- **Then possibly more than one pier,** each with its own price.
-- **Physics:** easy, because a pier is just an anchor. **The work** is in the UI, the cost model (2c), and the **optimiser**, which now has to search over pier positions too. Probe how much longer calibration takes.
+### 3a. Make the physics the same on every device (before sharing or a daily bridge)
+- **The risk:** `Math.sin`, `Math.cos` and `Math.atan2` can differ in the last digit between Chrome (V8) and Safari (JavaScriptCore). The simulation runs thousands of steps, so a bridge right at its limit can pass on one and fail on the other. The optimiser also calibrates in Node (V8), while you play on Safari.
+- **The fix:** compute the vehicle's angle with vectors (direction = difference ÷ length), which needs only `+ − × ÷` and `Math.sqrt`. All of those are exact in every engine. Or use one small trig function of the game's own.
+- **The guard:** run the level references and a few fixtures in Playwright's WebKit as well as Chromium, and compare the results frame by frame. Run it only when files in `physics/` change.
+- **Why it matters:** replays, share codes ("beat my $4,210"), daily scores, and the promise that ★★★ is always reachable all depend on it.
 
-### 4b. Choosing foundations on soft ground
-Today soft soil has a fixed pull-out limit. Instead, let you **choose per anchor**: a cheap shallow footing (low limit) or a pile (dearer, high limit). It turns a hidden limit into a decision.
+### 3b. Two lanes of work
+- **The criteria lane (as now):** for physics, scoring, saves and anything another feature builds on. Correctness matters here, and the process works.
+- **A new "try it first" lane:** for feel (sound, effects, onboarding, the pace of the tutorial). Build a rough version quickly behind a switch (for example `?lab=sound`), play it, keep or throw it away, and **then** write criteria for what you keep. That stops weeks of criteria for choices that play-testing reverses.
 
-### 4c. Others, roughly from most to least worthwhile
-1. **Sag (deflection) limit:** a bridge that passes but sags too much loses a star. `PeakDeflection` is already a planned objective. It's realistic and easy to show.
-2. **Wind** (§10): already planned. It makes deep, thin designs risky.
-3. **Traffic:** several vehicles at once, braking, a train. Mostly data entries.
-4. **Clearance for ships or a road underneath:** a no-build zone. Cheap, and very real.
-5. **Materials with trade-offs:** masonry (3a) and possibly a high-strength steel that's light but expensive.
-6. **Skip for now:** temperature, corrosion, maintenance and lifetime cost. They're realistic but invisible while you build, so they add reading, not fun.
+### 3c. Tidy-ups (still worth doing, lower priority)
+- Split `src/app.ts` (`startApp`, about 380 lines in one function) and `src/game.ts` (a 750-line class) into a small sequence of screens with one controller each. Do it just before the level editor or the daily bridge, which add screens.
+- Trim the tests: fold `tests/m13-updates/` and `tests/m14-updates/` into place. There are 86 browser test files; move checks that only read a number into logic tests.
+- A cost model in one place (`core/costs.ts`), needed by §4.
 
-## 5. Making it fun enough to come back to
+## 4. Levels: make each decision real before adding more
 
-The core is already good: build, test, watch it fail, understand why, fix it. The gaps are feel, goals, a reason to come back, and something to show off. None of these need photorealism.
+### 4a. The levels teach less than the level table says
+| Level | The lesson it claims | The evidence |
+|---|---|---|
+| Soft ground (4) | Anchors pull out, so keep it light | Its best cost is **$1,821, the same as First crossing's**. Lesson 1 found rock anchors gave no saving |
+| River crossing (5) | A pier or a longer span? | Not buying the pier costs 32% more. The pier is always right |
+| Cable stays (6) | Cables carry only tension | A wood-only deep truss beats ★★★ (kept as an easter egg) |
 
-### 5a. Feel (cheap, big effect)
-- **Sound, made in code with Web Audio** (it works offline in the single file): a click when you place a member, wood and steel creaking as stress rises, a snap when a member breaks, a splash, a short tune when you pass. This is probably the **biggest feel improvement per hour of work** left. It needs a mute toggle, and it must respect reduced motion and quiet settings.
-- **The "extra visual effects" backlog:** a small camera shake on a heavy failure, dust behind the wheels, a pier dropping into place.
-- **Slow motion at the moment of failure:** the replay already has slow motion; play the first break in slow motion automatically.
-- **Faster retries:** one key or tap from failure back to building, with the camera where you left it.
+So most levels come down to "build a cheap truss". The challenge is the budget, not the level's idea. That's also why adding realistic variables alone won't help: **a variable is worth adding only if it changes the best answer.**
 
-### 5b. Goals after three stars
-- **Challenges per level** (the objective registry exists): no steel, fewer than N parts, peak stress ≤ 70%, no hints. Each one ticks a box on the level card.
-- **"Beat the engineer":** the optimiser already finds a cheap design for every level. Show its cost as the target, and give a gold badge for matching or beating it. Few bridge games can do this, and this one already has it.
-- **Personal bests:** your cheapest, lightest and least-stressed designs, kept side by side (the "Design gallery" in §11).
+### 4b. A "lesson check" in the validation pipeline
+AC-M11-07 already does this for the pier. Generalise it. Every level names its lesson and an alternative, and the optimiser checks two things:
+- **The lesson matters:** ignoring it (no pier, no cable, a heavy design on soft ground) costs at least *X*% more, or fails.
+- **It's still a choice:** where the level offers a trade-off, the other option is within *Y*% and under budget.
 
-### 5c. A reason to come back tomorrow
-- **A daily bridge:** a level generated from the date's seed and checked by the validation pipeline, the same for everyone, and offline. Keep a streak count. This is the strongest proven habit-forming feature, and §11 already planned for it.
-- **A light campaign map:** each bridge you finish connects two towns on a map, and traffic starts using it. This gives you progress you can see, with almost no story writing.
-- **Unlocks:** new vehicles (a bus, a train, a fire engine) and cosmetic paint colours or flags for your bridges, earned by stars and challenges.
+Then fix the levels that fail it, starting with Soft ground. The same check makes the level editor and a level generator safer later.
 
-### 5d. Creativity and showing off
-- **Sandbox with silly loads:** choose any vehicle, or a "how much can it take?" mode that makes the load heavier until something breaks. Your score is the biggest load it held.
-- **Share codes:** a design (or a home-made level) as a short code or URL. The deterministic physics means your friend sees exactly the same crossing. "Beat my $4,210 on The canyon" needs no server.
-- **The level editor** (§11): once the mode split (2a) is done, it reuses the builder.
+### 4c. Real bridges: by type and proportion, not by size
+- Members are at most 2 m long, and the solver is built for about 200 joints. The canyon's 24 m already counts as "very long". So a real bridge can only be its **type and shape** (an arch, a cantilever, cable-stays), not its scale. Say "inspired by" on the bridge card.
+- **Masonry** (cheap, heavy, strong in compression, no tension) gives arches. It's the mirror of the cable, so it's cheaper to add than I first said. *Probe* it on a 12 m arch.
+- **A train** is a data entry. **A ship channel** (no building below a line) is a small schema and editor change.
+- **Bridge cards** after you pass a level: the real bridge's name, year, span, and why it was built that way. They're cheap, they teach, and they give you something to collect.
 
-### 5e. Find out what actually works
-- **Play-test with someone new,** not only yourself. Watch where they stop playing.
-- **Local, private stats:** count attempts per level, time to first pass, and where people give up. They stay in `localStorage` and are shown only to you. That tells you which levels are too hard, without any tracking.
+## 5. Realism that changes decisions: piers and the "economic span"
 
-## 6. Suggested order
+This is the real engineering behind the decision you described:
+- A longer span costs more **per metre**, because the bridge needs more depth and more material to carry its own weight. So the cost of the bridge itself rises faster than its length.
+- Each pier has a cost that **rises with water depth** and with soft riverbeds.
+- So the cheapest number of piers, and where they go, **depends on the riverbed**. Shallow water near the banks makes piers there cheap. A deep middle, or a ship channel, pushes them apart.
 
-Each step is a milestone split into slices of about 6 to 8 criteria, as now.
+**As a mechanic:**
+- the river has a depth profile, and the pier slots already record a bottom (`bottomY`);
+- you drag a pier along the bed, and its price updates with depth;
+- there's a ship channel where piers aren't allowed;
+- then up to two piers.
 
-1. **M15 Feel and goals:** sound, the failure slow-motion and camera shake, challenges per level, and "beat the engineer". These mostly use hooks that already exist, and they have the biggest effect on fun for the least work.
-2. **Test-suite trim (2b),** alongside M15 in its own chat. It makes every later milestone cheaper.
-3. **M16 Pier placement and foundations (4a, 4b),** with the cost model (2c). This is the realism you asked for, built as a mechanic.
-4. **M17 Bridges of the world pack (3a),** with masonry, the train, the ship channel and bridge cards. It uses M16.
-5. **Architecture split (2a),** then **M18 Daily bridge, sandbox and share codes.**
-6. **Later:** wind and its level tiers, the level editor, and the campaign map.
+**Design rule:** use the lesson check (4b) to tune each river so that 0, 1 and 2 piers all cost within about 10% of each other. That's when placing a pier becomes a puzzle instead of an obvious purchase. *Probe* how much longer the optimiser takes when it also searches pier positions.
 
-## 7. Decisions for you
+**Later, real but bigger:** **foundations on soft ground** (a cheap footing or a dear pile, chosen per anchor). Also **building in stages**: real long bridges must stand up while they're half-built, with no props in deep water (the Forth Bridge was built out from its towers). Each stage must hold its own weight, which the static solver can check. It's realistic and new, but it's a big change to how you play, so it comes after the others.
 
-1. **Sign-off on M14:** play-test it and mark it done before anything new starts? **Recommended: yes**, so that new work starts from a settled base.
-2. **What comes next:** M15 "Feel and goals" (sound, challenges, beat the engineer) first, or start with the realism of pier placement (M16)? **Recommended: M15 first.** It makes every later level more fun, and it's cheap. Alternatives: M16 first; or both in parallel in separate chats.
-3. **The test-suite trim and lighter process for levels:** do them now? **Recommended: yes**, in a separate chat on its own branch, alongside M15.
-4. **The real-bridge pack:** keep the real names on the bridge cards (for example "Inspired by the Forth Bridge, 1890")? **Recommended: yes**, on cards only. Level names stay your own.
-5. **Variables to skip:** leave out temperature, corrosion and lifetime cost for now? **Recommended: yes.**
-6. **Where this goes:** turn the chosen items into backlog rows in `docs/REQUIREMENTS.md` §16, in the planning chat? **Recommended: yes**, once you've chosen.
+**Still skip:** temperature, corrosion and lifetime cost. You can't see them while you build.
+
+## 6. Fun, and a reason to come back (refined)
+
+In rough order of value for the work:
+1. **The first five minutes:** show only Road and Test on level 1. Bring in each tool on the level that needs it, with a short "new: Wood" moment. Each unlock is a small reward. Show the first click with an animated hand or ghost instead of a paragraph. *Check it with the new players from §2.*
+2. **Sound** in code (Web Audio, works offline): clicks, creaks as stress rises, a snap, a splash, a tune when you pass. It's probably still the biggest gain in feel.
+3. **The moment of failure** in slow motion, plus a small camera shake.
+4. **Goals after ★★★:** challenges per level (no steel, fewer parts, low stress), using the objective registry, and the engineer's cost as a platinum mark.
+5. **More to play:** 10 levels last about 1 to 2 hours. To keep people coming back, more levels matter more than more features. The validation pipeline is the asset here: it can verify generated levels. The **daily bridge** comes from the date's seed, is the same for everyone and works offline, with a streak count. It needs 3a first. *Probe* how long it takes to generate and verify one level: if it's too slow for the browser, make the year's levels at build time (terrain settings only, which are small).
+6. **Showing off:** share codes for designs and home-made levels (needs 3a), and a sandbox mode where the load keeps getting heavier until the bridge breaks.
+7. **A light frame:** a map where each bridge you finish joins two towns and traffic starts using it. It shows your progress and needs almost no writing.
+
+## 7. Suggested order
+1. **Get it played:** a name, a public build, installable on the iPad, 3 to 5 new players. Small and mostly not code.
+2. **The "try it first" lane:** level-1 onboarding and unlocking tools, sound, the failure moment. Informed by step 1. Criteria come afterwards, for what you keep.
+3. **Lesson check (4b),** and retune the levels that fail it.
+4. **Pier placement and the economic span (§5),** with the cost model.
+5. **Physics the same on every device (3a),** then share codes, the daily bridge and the sandbox's heavier loads.
+6. **Bridges of the world pack (4c),** with masonry, a train, a ship channel and bridge cards.
+7. **Later:** the screen split and test trim (3c, before the editor), the level editor, wind, building in stages.
+
+M14 still needs your play-test and sign-off before step 2's code starts.
+
+## 8. Decisions for you
+1. **Get new players before new features?** **Recommended: yes.**
+2. **How to publish:** **Recommended: the built single file only, from a separate public repository or a release.** Alternatives: make this repository public and turn on Pages; or itch.io or Netlify.
+3. **A new name** before it's public? **Recommended: yes.** Would you like a short list?
+4. **A "try it first" lane** for feel work, with criteria written after the play-test? **Recommended: yes.** It only applies to feel; physics and saves keep the criteria lane.
+5. **Add the lesson check to the validation pipeline, and retune the levels that fail it** (Soft ground first)? **Recommended: yes.**
+6. **Pier placement with depth-based prices and a ship channel,** tuned so that 0, 1 or 2 piers are close in cost? **Recommended: yes,** after decision 5.
+7. **Make the physics the same on every device** before share codes or a daily bridge? **Recommended: yes.**
+8. **Who is the game for?** This changes the priorities, so please say: (a) curious adults who like puzzles; (b) students learning structures (more Force Analysis, explanations and bridge cards); (c) your own family or friends (more sandbox and silliness); (d) something else.
