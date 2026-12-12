@@ -46,10 +46,10 @@ The menu already has a Sandbox. Make it a playground that needs no reading:
 
 Adults and teenagers use the same playground to try ideas out. **Relaxed mode is dropped:** the four hint tiers already help an adult or teenager who's stuck, and younger children play in the playground instead.
 
-### 2e. Phones (a question)
+### 2d. Phones (a question)
 Teenagers mostly play on phones. The layout is built for a laptop and an iPad in landscape, and there's no phone layout (no small-screen breakpoints in `src/ui/styles.css`). A phone layout is real work (the toolbar alone fills an iPad's top bar). Decide whether family will play on phones, or on the laptop and iPad only.
 
-### 2d. Watch one or two of them play
+### 2e. Watch one or two of them play
 Ask a family member to play levels 1 to 5 while you watch without helping. Note where they hesitate and where they stop. **What they'll meet (from screenshots of the build):** level 1 shows about 17 controls (Select, Delete, Mirror, Grid, Force Analysis, Hint, Speed, Fit view, Undo, Redo, Clear and four materials) and a paragraph of instructions. That's a lot to read before the first fun moment.
 
 ## 3. Architecture and process
