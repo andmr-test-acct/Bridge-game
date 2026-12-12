@@ -1,30 +1,47 @@
-# Review of progress and what comes next (2026-12-12, second pass)
+# Review of progress and what comes next (2026-12-12, third pass)
 
-Written on `claude/sharp-babbage-wy341m` as a review for the user. It isn't criteria, and it changes nothing in `src/` or `tests/`. The first pass (in this file's git history) was mostly ideas. This pass checks them against evidence: the level data, `npm run probe`, the repository's settings, the vehicle code, and a look at the built game as a new player sees it. Anything still marked *probe* is a guess until it's measured.
+Written on `claude/sharp-babbage-wy341m` as a review for the user. It isn't criteria, and it changes nothing in `src/` or `tests/`. The first pass (in this file's git history) was mostly ideas. The second pass checked them against evidence: the level data, `npm run probe`, the repository's settings, the vehicle code, and a look at the built game as a new player sees it. Anything still marked *probe* is a guess until it's measured.
+
+**Third pass (the user's direction, 2026-12-12): private use for now.** The game is for you, and for family you choose to share it with. Going public (a new name, a public repository or Pages, strangers as players) comes later. This pass changes §2, §6, §7 and §8 to match. §3 to §5 stand as they were, apart from small notes.
+
+**What private use changes:**
+- **You are the main player.** You asked for realism (real bridges, pier costs), so that moves up the order.
+- **Family members are the new players to watch.** They need an easy way to get the game onto their devices, and their own saves.
+- **Mixed ages and skill:** a relaxed way to play matters more than a leaderboard.
+- **Comparing with each other** ("beat my $4,210") is the natural reason to come back, more than daily streaks with strangers.
 
 ## 1. What the second look changed
 
 | First pass said | The evidence | Now |
 |---|---|---|
-| Start with sound and goals (M15) | Nobody but you can play the game. The repository is private and GitHub Pages is off (`has_pages: false`). Nothing has been tested on a new player | **First, put it in front of 3 to 5 people and watch them play** (§2) |
+| Start with sound and goals (M15) | Nobody but you can play the game. The repository is private and GitHub Pages is off (`has_pages: false`). Nothing has been tested on a new player | **First, make it ready for family and watch one or two of them play** (§2, third pass) |
 | Add pier placement for realism | The game's one pier decision has an obvious answer. On River crossing, the bridge without the pier costs 32% more ($6,809 against $5,142), which is past the ★★ line. Several "lessons" don't change the cheapest bridge (§4) | **First make the validation pipeline check that each level's lesson changes the answer.** Then add pier placement, designed with that check |
 | "Beat the engineer" is a big new hook | ★★★ is already set at the optimiser's best × 1.05 or less (§12), so beating the engineer is only about 5% past ★★★ | **A small "platinum" mark,** not a headline feature |
 | Share codes and a daily bridge rely on determinism | The vehicle physics uses `Math.sin`, `Math.cos` and `Math.atan2` (`src/physics/dynamic/vehicles.ts`, lines 264 to 406). JavaScript lets browsers compute these slightly differently, so the same design could pass on a laptop (Chrome) and fail on an iPad (Safari) | **Fix this before sharing or a daily challenge** (§3) |
 | The process is costly | Lesson 6: choices about what you see and do were reversed after play-testing, again and again. Fun can't be written as criteria in advance | **Add a quick "try it first" lane for feel work** (§3) |
 | Masonry (for arches) needs new physics | The static solver already handles members that work one way only (slack cables). Compression-only is the mirror image | **Cheaper than I said** (*probe* first) |
 
-## 2. The biggest gap: no one else has played it
+## 2. Ready for family (private)
 
-The game is well built and well tested, but you can't learn what makes someone **come back** without players. Everything in §5 is a guess until then.
+Family members are the first players other than you. What they need:
 
-- **Make it reachable.** Pick one:
-  1. **Recommended:** publish only the built single file from a separate public repository (or as a GitHub release), so the source stays private.
-  2. Make this repository public, and turn on the Pages deploy that's already written (`.github/workflows/deploy.yml`).
-  3. Host it somewhere else (Netlify, itch.io).
-- **Make it installable on the iPad:** a web app manifest and an offline service worker, so it opens full screen from the home screen and keeps its saves. Without this, "coming back" means finding a link again.
-- **Choose a name.** "Bridge Builder" was already the name of a well-known freeware game from about 2000. Pick a name of your own before anyone else sees it. A name also gives the game a personality.
-- **Watch 3 to 5 new players** play levels 1 to 5 without help. Note where they hesitate, what they say out loud, and where they stop. One afternoon of this beats any amount of guessing.
-- **What a new player meets (from screenshots of the build):** level 1 shows about 17 controls (Select, Delete, Mirror, Grid, Force Analysis, Hint, Speed, Fit view, Undo, Redo, Clear and four materials) and a paragraph of instructions. That's a lot to read before the first fun moment.
+### 2a. A private way to get the game
+Pick one. Neither makes the source public.
+1. **Send the single file** (`npm run build:single` makes one `.html` that works offline). It costs nothing and works well on a laptop. **On the iPad it's uncertain:** a file opened from the Files app may show only a preview that doesn't run the game or keep saves. *Check this on your iPad first.*
+2. **An unlisted link with a password** on a free host for static pages (for example Netlify, Cloudflare Pages, or a restricted itch.io page). On the iPad it can be added to the home screen, and it keeps saves. It needs an account there, and you upload the single file (by hand or from CI).
+
+GitHub Pages isn't an option while the repository is private: it needs a public repository or a paid plan, and a Pages site is public anyway. That stays in "later".
+
+Once the game is at a link, **make it installable** (a web app manifest and an offline service worker). It then opens full screen from the home screen and works without a connection. That matters on a family iPad.
+
+### 2b. Players on a shared device
+Saves are one record per browser (`bridge-game.progress` in `src/storage/progress.ts`). If two people play on the same iPad, they share one set of stars and overwrite each other's designs. **Add simple player profiles:** pick your name on the menu, and each name gets its own progress. It's small, and it uses the versioned save format that already exists.
+
+### 2c. A relaxed way to play
+For younger or less patient players: a **relaxed mode**, with a bigger budget (for example ×1.5) and no star pressure, and stars marked as relaxed (like the assisted stars from M8). The existing hints stay as they are.
+
+### 2d. Watch one or two of them play
+Ask a family member to play levels 1 to 5 while you watch without helping. Note where they hesitate and where they stop. **What they'll meet (from screenshots of the build):** level 1 shows about 17 controls (Select, Delete, Mirror, Grid, Force Analysis, Hint, Speed, Fit view, Undo, Redo, Clear and four materials) and a paragraph of instructions. That's a lot to read before the first fun moment.
 
 ## 3. Architecture and process
 
@@ -93,27 +110,31 @@ In rough order of value for the work:
 2. **Sound** in code (Web Audio, works offline): clicks, creaks as stress rises, a snap, a splash, a tune when you pass. It's probably still the biggest gain in feel.
 3. **The moment of failure** in slow motion, plus a small camera shake.
 4. **Goals after ★★★:** challenges per level (no steel, fewer parts, low stress), using the objective registry, and the engineer's cost as a platinum mark.
-5. **More to play:** 10 levels last about 1 to 2 hours. To keep people coming back, more levels matter more than more features. The validation pipeline is the asset here: it can verify generated levels. The **daily bridge** comes from the date's seed, is the same for everyone and works offline, with a streak count. It needs 3a first. *Probe* how long it takes to generate and verify one level: if it's too slow for the browser, make the year's levels at build time (terrain settings only, which are small).
-6. **Showing off:** share codes for designs and home-made levels (needs 3a), and a sandbox mode where the load keeps getting heavier until the bridge breaks.
-7. **A light frame:** a map where each bridge you finish joins two towns and traffic starts using it. It shows your progress and needs almost no writing.
+5. **Playing with family:** share codes for designs, sent as a message ("beat my $4,210 on The canyon"). The code opens the level with the design, and the other player sees exactly the same crossing (needs 3a, since family use different devices). Next, a **family challenge of the week**: one generated level, the same for everyone in the family, with each person's best cost shown when they share codes. No server is needed. This replaces the daily streak, which suits strangers more than family.
+6. **More to play:** 10 levels last about 1 to 2 hours, so more levels matter more than more features. The validation pipeline can verify generated levels (the source of the weekly challenge). *Probe* how long it takes to generate and verify one: if it's too slow for the browser, make the year's levels at build time (terrain settings only, which are small).
+7. **The sandbox for younger players:** any vehicle (a bus, a fire engine, a train), and a mode where the load keeps getting heavier until the bridge breaks. Watching it fail is the fun.
+8. **A light frame:** a map where each bridge you finish joins two towns and traffic starts using it. It shows your progress and needs almost no writing.
 
-## 7. Suggested order
-1. **Get it played:** a name, a public build, installable on the iPad, 3 to 5 new players. Small and mostly not code.
+## 7. Suggested order (private use)
+1. **Ready for family (§2):** a private way to get the game (check the single file on the iPad first), player profiles, relaxed mode, installable from the link. Then watch one or two family members play.
 2. **The "try it first" lane:** level-1 onboarding and unlocking tools, sound, the failure moment. Informed by step 1. Criteria come afterwards, for what you keep.
 3. **Lesson check (4b),** and retune the levels that fail it.
 4. **Pier placement and the economic span (§5),** with the cost model.
-5. **Physics the same on every device (3a),** then share codes, the daily bridge and the sandbox's heavier loads.
-6. **Bridges of the world pack (4c),** with masonry, a train, a ship channel and bridge cards.
+5. **Bridges of the world pack (4c),** with masonry, a train, a ship channel and bridge cards. Moved up, because you're the main player and realism is what you asked for.
+6. **Physics the same on every device (3a),** then family share codes, the weekly family challenge and the sandbox's vehicles and heavier loads.
 7. **Later:** the screen split and test trim (3c, before the editor), the level editor, wind, building in stages.
+8. **Later, if you decide to go public:** a name of your own ("Bridge Builder" was already a well-known freeware game), a public repository or Pages, and new players outside the family.
+
+**Cost of the process for a private game:** the full criteria-and-CI process makes sense for physics and saves. For a game only family plays, a bug in feel or looks costs little, so the "try it first" lane (3b) can cover more. You decide how far to take that.
 
 M14 still needs your play-test and sign-off before step 2's code starts.
 
-## 8. Decisions for you
-1. **Get new players before new features?** **Recommended: yes.**
-2. **How to publish:** **Recommended: the built single file only, from a separate public repository or a release.** Alternatives: make this repository public and turn on Pages; or itch.io or Netlify.
-3. **A new name** before it's public? **Recommended: yes.** Would you like a short list?
-4. **A "try it first" lane** for feel work, with criteria written after the play-test? **Recommended: yes.** It only applies to feel; physics and saves keep the criteria lane.
-5. **Add the lesson check to the validation pipeline, and retune the levels that fail it** (Soft ground first)? **Recommended: yes.**
-6. **Pier placement with depth-based prices and a ship channel,** tuned so that 0, 1 or 2 piers are close in cost? **Recommended: yes,** after decision 5.
-7. **Make the physics the same on every device** before share codes or a daily bridge? **Recommended: yes.**
-8. **Who is the game for?** This changes the priorities, so please say: (a) curious adults who like puzzles; (b) students learning structures (more Force Analysis, explanations and bridge cards); (c) your own family or friends (more sandbox and silliness); (d) something else.
+## 8. Decisions for you (third pass)
+1. **Get the game to family first** (§2), before new features? **Recommended: yes.**
+2. **How family get it:** **Recommended: check the single file on your iPad first; if it doesn't run or keep saves there, an unlisted link with a password on a free host.** Alternative: the single file only, laptops only.
+3. **Player profiles** so family can share a device? **Recommended: yes,** if anyone will share an iPad. Skip it if everyone has their own.
+4. **A relaxed mode** (a bigger budget, stars marked relaxed) for younger or less patient players? **Recommended: yes.**
+5. **A "try it first" lane** for feel work, with criteria written after the play-test? **Recommended: yes.** Physics and saves keep the criteria lane.
+6. **Add the lesson check and retune the levels that fail it** (Soft ground first), then **pier placement**, priced by depth with a ship channel? **Recommended: yes, in that order.**
+7. **The real-bridges pack before sharing and the weekly challenge?** **Recommended: yes,** because realism is what you want most. Alternative: sharing first, if family competing matters more to you.
+8. **Leave going public until later** (a name, open GitHub, Pages)? **Recommended: yes,** as you said. It's recorded in §7, step 8.
