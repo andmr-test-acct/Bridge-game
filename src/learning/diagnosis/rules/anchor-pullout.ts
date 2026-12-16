@@ -8,7 +8,7 @@ export const anchorPullout: Rule = {
   card: (ctx) => ({
     title: 'A soil anchor pulled out',
     what: failureWhat(ctx),
-    why: `The ground let go of the anchor. Soft ground can only grip so hard, and the heavier your bridge, the more of that grip it uses up. A lighter bridge leaves more grip for the vehicle.`,
+    why: `The ground let go of the anchor. Soft ground can only grip so hard, and each anchor carries its share of the bridge and the vehicle. More anchors share the load, and a lighter bridge leaves more grip for the vehicle.`,
     physics: 'Soil can hold only so much. Each soil anchor has a pull-out capacity, the largest force the ground can hold before the anchor comes loose. When the bridge\'s weight and the vehicle\'s push the anchor with more than that, it pulls out and the bridge loses its support.',
     fixes: [
       'Spread the load over more anchors: join the bridge to the ground at more points.',

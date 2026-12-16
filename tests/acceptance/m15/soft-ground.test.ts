@@ -91,7 +91,8 @@ describe('AC-M15-06: Soft ground’s words teach spreading the load', () => {
     expect(w.why).toMatch(/strut/i);
   });
 
-  it('AC-M15-06: the wrong attempt still gets the anchor-pullout card', () => {
+  it('AC-M15-06: the wrong attempt (the two-anchor wood truss) gets the anchor-pullout card', () => {
+    expect(wrongAttempt('soft-ground').design, 'the old reference').toEqual(rawFixture('fragile').reference);
     const l = level();
     const design = wrongDesign(l, wrongAttempt('soft-ground'));
     const played = playOut(l, design);
@@ -103,7 +104,8 @@ describe('AC-M15-06: Soft ground’s words teach spreading the load', () => {
     const l = level();
     const design = designOf(l, old().reference);
     const played = playOut(l, design);
-    const card = anchorPullout.card({ level: l, design, result: played.result, vehicles: played.vehicles, s: null } as unknown as Parameters<typeof anchorPullout.card>[0]);
-    expect(card.why).toBe('The ground let go of the anchor. Soft ground can only grip so hard, and each anchor carries its share of the bridge and the vehicle. More anchors share the load, and a lighter bridge leaves more grip for the vehicle.');
+    const d = diagnose({ level: l, design, result: played.result, vehicles: played.vehicles });
+    expect(d.rule).toBe(anchorPullout.id);
+    expect(d.card.why).toBe('The ground let go of the anchor. Soft ground can only grip so hard, and each anchor carries its share of the bridge and the vehicle. More anchors share the load, and a lighter bridge leaves more grip for the vehicle.');
   });
 });

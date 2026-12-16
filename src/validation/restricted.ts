@@ -2,6 +2,7 @@
 // away, to show that a new material or kind of terrain earns its place. Their results are stored in
 // `calibration.restricted`, and re-checked on every push and by calibrate-check. DOM-free.
 import type { LevelSpec, RestrictedRunId } from '../core/level';
+import type { Design } from '../core/design';
 import type { MaterialId } from '../core/materials';
 import { optimiseLevel, type OptimiserOptions, type OptimiserResult } from './optimiser';
 
@@ -44,6 +45,6 @@ export function runOptions(level: LevelSpec, run: RestrictedRunId): OptimiserOpt
 }
 
 /** Run one restricted run of a level with a seed and a number of steps. */
-export function runRestricted(level: LevelSpec, run: RestrictedRunId, opts: { seed: number; steps: number; timeLimit?: number }): OptimiserResult {
-  return optimiseLevel(level, { ...runOptions(level, run), seed: opts.seed, steps: opts.steps, ...(opts.timeLimit !== undefined ? { timeLimit: opts.timeLimit } : {}) });
+export function runRestricted(level: LevelSpec, run: RestrictedRunId, opts: { seed: number; steps: number; timeLimit?: number; known?: Design[] }): OptimiserResult {
+  return optimiseLevel(level, { ...runOptions(level, run), seed: opts.seed, steps: opts.steps, ...(opts.timeLimit !== undefined ? { timeLimit: opts.timeLimit } : {}), ...(opts.known?.length ? { known: opts.known } : {}) });
 }

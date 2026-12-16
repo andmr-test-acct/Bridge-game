@@ -91,6 +91,8 @@ export interface LevelCalibration {
   steps: number;
   /** OPTIMISER_VERSION when it was found. */
   optimiser: number;
+  /** The run started from the level's known designs too (M15, AC-M15-02); absent on results stored before M15. */
+  fromKnown?: boolean;
   /** The best design of each restricted run named for the level (M11, AC-M11-14); `null` when none was found. */
   restricted?: Partial<Record<RestrictedRunId, RestrictedResult>>;
 }
@@ -103,6 +105,8 @@ export interface RestrictedResult {
   design: Design | null;
   seed: number;
   steps: number;
+  /** The run started from the level's known designs too (M15, AC-M15-02). */
+  fromKnown?: boolean;
 }
 
 /** A level after loadLevel: road, goal and stars are always present. */

@@ -53,7 +53,7 @@ A "matters" check passes when ignoring the lesson costs at least 10% more: for a
 - **AC-M15-06** `[Logic]` (§8, §9). **Soft ground's words teach spreading the load.**
   - Its description, both text hints and `why` say "32 kN", and none says "40 kN".
   - Hint 2 and `why` mention the lower anchors. The `why` describes the reference: the truss, plus a braced strut from each lower anchor to the first deck joint.
-  - The wrong attempt (AC-M11-13, the steel two-anchor truss) still gets `anchor-pullout`.
+  - The wrong attempt (AC-M11-13) becomes the old two-anchor wood truss, and gets `anchor-pullout`. *Probed 2026-12-16 while building:* the steel version of the new reference passes, so steel is no longer the mistake here.
   - The `anchor-pullout` card's "why" (AC-M13-19) now reads: "The ground let go of the anchor. Soft ground can only grip so hard, and each anchor carries its share of the bridge and the vehicle. More anchors share the load, and a lighter bridge leaves more grip for the vehicle."
 - **AC-M15-07** `[Logic]` (decision 5, §5). **A deck end that slides a little still carries the wheel.**
   - The road lookup accepts a wheel up to 1 cm beyond the ends of a road member.

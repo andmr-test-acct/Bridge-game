@@ -24,6 +24,9 @@ import { decideOutcome, type Outcome } from './outcome';
 import { Terrain } from './terrain';
 import { convoy, FINISH_PAST, type DrivenVehicle, type Road, type Surface, type Vec2, type VehicleState } from './vehicles';
 
+/** How far past a road member's end a wheel still finds that member (m; AC-M15-07). */
+export const ROAD_TOLERANCE = 0.01;
+
 export type { Outcome, OutcomeReason } from './outcome';
 
 export interface SimLoad extends Load {
@@ -458,19 +461,25 @@ export class Simulation {
       surfaces: (x: number): Surface[] => {
         if (x <= start.x) return [{ y: start.y, slope: 0, segment: -1, t: 0 }];
         if (x >= end.x) return [{ y: end.y, slope: 0, segment: -1, t: 0 }];
-        const out: Surface[] = [];
-        for (const i of this.roadMembers) {
-          if (this.broken[i]) continue;
-          const a = this.ma[i];
-          const b = this.mb[i];
-          const xa = this.px[a];
-          const xb = this.px[b];
-          if (xa === xb || x < Math.min(xa, xb) || x > Math.max(xa, xb)) continue;
-          const t = (x - xa) / (xb - xa);
-          const slope = (this.py[b] - this.py[a]) / (xb - xa);
-          out.push({ y: this.py[a] + t * (this.py[b] - this.py[a]), slope, segment: i, t });
-        }
-        return out;
+        // Strictly within a member first; only if that finds nothing, up to ROAD_TOLERANCE past a member's end
+        // (AC-M15-07): a roller that slides a fraction of a millimetre must not open a gap the wheel falls into.
+        const lookup = (tol: number): Surface[] => {
+          const out: Surface[] = [];
+          for (const i of this.roadMembers) {
+            if (this.broken[i]) continue;
+            const a = this.ma[i];
+            const b = this.mb[i];
+            const xa = this.px[a];
+            const xb = this.px[b];
+            if (xa === xb || x < Math.min(xa, xb) - tol || x > Math.max(xa, xb) + tol) continue;
+            const t = Math.min(1, Math.max(0, (x - xa) / (xb - xa)));
+            const slope = (this.py[b] - this.py[a]) / (xb - xa);
+            out.push({ y: this.py[a] + t * (this.py[b] - this.py[a]), slope, segment: i, t });
+          }
+          return out;
+        };
+        const out = lookup(0);
+        return out.length ? out : lookup(ROAD_TOLERANCE);
       },
     };
   }
