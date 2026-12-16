@@ -32,7 +32,10 @@
 
 *CI time budget (estimate):* M16a about 1 minute of new logic tests (they read stored results and re-run stored designs; the optimiser runs only in `calibrate-check`, which grows by about 1.5 minutes). M16b about 2 minutes (4 to 5 browser tests).
 
-### Decisions for you (recommendation first)
+### Decisions: answered 2026-12-16 (the user)
+**All as recommended (1 to 9, 11 to 17), and decision 10 = (b), the `riverbed` field as the single source.** From the design check (13 to 17): tag on two lines, "Pier $3,400" / "4 m of water"; tags just below the water line, staggered in two rows 40 px apart where they would overlap; keep today's camera, with a guard that the bed's deepest point is on screen with at least 12 px below it; a slot's tap area stays ±0.5 m inside the build area and is at least 44 px wide only below it and on the tag (a tap on an empty grid point in the build area must start a member, not buy a pier); the compare line shows depths. Buying a pier you can't afford stays allowed (the cost goes red, as today): a criterion says so. Decision 11 (a): Heavy river becomes "a pier, or steel".
+
+### Decisions for you (recommendation first; now answered, see above)
 1. **How you place a pier:** (a) choose from fixed slots along the bed, each priced by its depth (recommended: today's format and saves keep working); (b) drag anywhere on the grid (new design format, anchors that move, slower calibration).
 2. **How many piers:** (a) no cap, prices decide (recommended: a third pier is +26% on Heavy river and over budget on River crossing); (b) a cap per level.
 3. **A ship channel:** (a) later, with the real-bridges pack (recommended); (b) now.
