@@ -20,7 +20,8 @@ There is one file per milestone. Each criterion traces back to a section of [REQ
 | M12 Touch and tablet controls (**built after M5**) | [M12-touch.md](M12-touch.md) | **Done** (19 criteria, passing in iPad emulation). Manual checks on a real iPad deferred until one is available |
 | M13 Usability fixes (first after the MVP) | [M13-usability.md](M13-usability.md) | **Done 2026-12-08** (25 criteria; slices a to e merged, PR #23 last). iPad checks owed: four in `docs/BUILD-SESSION.md` ("Manual checks still owed"). Approved 2026-11-30; AC-M13-25 added 2026-12-08. From the usability audit and the M11 play-test |
 | M14 Visual polish (renumbered from M13 on 2026-11-30) | `M14-visual-polish.md`: M14a (AC-M14-01 to 08) approved 2026-12-01; M14c (17 to 24) and M14b (09 to 16) approved 2026-12-07; M14a, b and c's failing tests on `main` (PR #19); M14e (AC-M14-29 to 40) approved 2026-12-08, its failing tests on `main` (PR #27); M14d (AC-M14-25 to 28, 41, 42) approved 2026-12-09; **built:** M14a (PR #26), M14c (PR #29, floor rule revised after play-test, PR #28) M14b with AC-M14-41 (PR #31), M14e1 (PR #33) and M14e2 with AC-M14-43 (PR #35), M14d's tests (PR #36) and M14d (PR #37, fix PR #38); all 43 criteria built; M14 `done` after the user's play-test and sign-off | — |
-| M15+ Post-MVP | Criteria will be written when each feature is planned | — |
+| M15 Lesson check (light route, 2026-12-16) | [M15-lessons.md](M15-lessons.md) | **Approved 2026-12-16** (decisions recorded; 7 automated criteria and 1 manual). Lesson report (`npm run lessons`), known designs as optimiser starts, the road gap fix, and Soft ground redesigned to spread the load. Sign-off is your play-test |
+| M16+ Post-MVP | Criteria will be written when each feature is planned | — |
 
 Milestone numbers are IDs, not build order. The build order is in REQUIREMENTS §16.
 
