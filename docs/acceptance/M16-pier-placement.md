@@ -184,6 +184,8 @@ You can play-test this slice on its own: each slot's ghost already shows its own
 
 *CI time budget (M16a):* about 1 minute of new logic tests. They read stored results, re-run the stored and fixture designs (about 1 s each, about 12 of them) and run the optimiser only on a small fixture, under 20 steps. `calibrate-check` grows by about 3 minutes, on its own job (AC-M16-04). No acceptance job gets near 20 minutes.
 
+*Revised 2026-12-16 (measured by the test-writer; the build doesn't exist yet, so an estimate): M16a's new tests take about 1.7 minutes, not 1 (the optimiser tests on the small fixture are about 60 s of it: each run is about 2.4 s whatever the step count). Still far from the 20-minute limit. Trimming `--write`'s `choose` CLI test would save about 20 s.*
+
 ## M16b: what you see and touch
 - **AC-M16-09** `[Logic]` + `[Browser]` (§3, §7.1; decisions 13 and 14). **Each slot's tag shows its price and its water** (check in play-test).
   - An unbought slot on a level with a riverbed: `tag` "Pier $2,150" (as AC-M14-06) and `depthTag` "1.5 m of water". A bought pier has neither. A level without a riverbed: one line, as today.
