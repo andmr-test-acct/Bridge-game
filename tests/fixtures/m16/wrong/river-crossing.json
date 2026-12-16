@@ -1,0 +1,273 @@
+{
+ "level": "river-crossing",
+ "description": "One wood truss with no pier: M15's fixture (the old reference without its pier, the two top chords joined, T4 to T5) written out as a design, so it doesn't depend on the reference (level 5).",
+ "rule": "buckling",
+ "design": {
+  "schemaVersion": 1,
+  "joints": [
+   {
+    "id": "J1",
+    "x": 2,
+    "y": 0
+   },
+   {
+    "id": "J2",
+    "x": 4,
+    "y": 0
+   },
+   {
+    "id": "J3",
+    "x": 6,
+    "y": 0
+   },
+   {
+    "id": "T1",
+    "x": 1,
+    "y": 1.5
+   },
+   {
+    "id": "T2",
+    "x": 3,
+    "y": 1.5
+   },
+   {
+    "id": "T3",
+    "x": 5,
+    "y": 1.5
+   },
+   {
+    "id": "T4",
+    "x": 7,
+    "y": 1.5
+   },
+   {
+    "id": "J4",
+    "x": 10,
+    "y": 0
+   },
+   {
+    "id": "J5",
+    "x": 12,
+    "y": 0
+   },
+   {
+    "id": "J6",
+    "x": 14,
+    "y": 0
+   },
+   {
+    "id": "T5",
+    "x": 9,
+    "y": 1.5
+   },
+   {
+    "id": "T6",
+    "x": 11,
+    "y": 1.5
+   },
+   {
+    "id": "T7",
+    "x": 13,
+    "y": 1.5
+   },
+   {
+    "id": "T8",
+    "x": 15,
+    "y": 1.5
+   },
+   {
+    "id": "WP1",
+    "x": 8,
+    "y": 0
+   }
+  ],
+  "members": [
+   {
+    "id": "M1",
+    "a": "A1",
+    "b": "J1",
+    "material": "road"
+   },
+   {
+    "id": "M2",
+    "a": "J1",
+    "b": "J2",
+    "material": "road"
+   },
+   {
+    "id": "M3",
+    "a": "J2",
+    "b": "J3",
+    "material": "road"
+   },
+   {
+    "id": "M4",
+    "a": "J3",
+    "b": "WP1",
+    "material": "road"
+   },
+   {
+    "id": "M5",
+    "a": "A1",
+    "b": "T1",
+    "material": "wood"
+   },
+   {
+    "id": "M6",
+    "a": "T1",
+    "b": "J1",
+    "material": "wood"
+   },
+   {
+    "id": "M7",
+    "a": "J1",
+    "b": "T2",
+    "material": "wood"
+   },
+   {
+    "id": "M8",
+    "a": "T2",
+    "b": "J2",
+    "material": "wood"
+   },
+   {
+    "id": "M9",
+    "a": "J2",
+    "b": "T3",
+    "material": "wood"
+   },
+   {
+    "id": "M10",
+    "a": "T3",
+    "b": "J3",
+    "material": "wood"
+   },
+   {
+    "id": "M11",
+    "a": "J3",
+    "b": "T4",
+    "material": "wood"
+   },
+   {
+    "id": "M12",
+    "a": "T4",
+    "b": "WP1",
+    "material": "wood"
+   },
+   {
+    "id": "M13",
+    "a": "T1",
+    "b": "T2",
+    "material": "wood"
+   },
+   {
+    "id": "M14",
+    "a": "T2",
+    "b": "T3",
+    "material": "wood"
+   },
+   {
+    "id": "M15",
+    "a": "T3",
+    "b": "T4",
+    "material": "wood"
+   },
+   {
+    "id": "M16",
+    "a": "WP1",
+    "b": "J4",
+    "material": "road"
+   },
+   {
+    "id": "M17",
+    "a": "J4",
+    "b": "J5",
+    "material": "road"
+   },
+   {
+    "id": "M18",
+    "a": "J5",
+    "b": "J6",
+    "material": "road"
+   },
+   {
+    "id": "M19",
+    "a": "J6",
+    "b": "A2",
+    "material": "road"
+   },
+   {
+    "id": "M20",
+    "a": "WP1",
+    "b": "T5",
+    "material": "wood"
+   },
+   {
+    "id": "M21",
+    "a": "T5",
+    "b": "J4",
+    "material": "wood"
+   },
+   {
+    "id": "M22",
+    "a": "J4",
+    "b": "T6",
+    "material": "wood"
+   },
+   {
+    "id": "M23",
+    "a": "T6",
+    "b": "J5",
+    "material": "wood"
+   },
+   {
+    "id": "M24",
+    "a": "J5",
+    "b": "T7",
+    "material": "wood"
+   },
+   {
+    "id": "M25",
+    "a": "T7",
+    "b": "J6",
+    "material": "wood"
+   },
+   {
+    "id": "M26",
+    "a": "J6",
+    "b": "T8",
+    "material": "wood"
+   },
+   {
+    "id": "M27",
+    "a": "T8",
+    "b": "A2",
+    "material": "wood"
+   },
+   {
+    "id": "M28",
+    "a": "T5",
+    "b": "T6",
+    "material": "wood"
+   },
+   {
+    "id": "M29",
+    "a": "T6",
+    "b": "T7",
+    "material": "wood"
+   },
+   {
+    "id": "M30",
+    "a": "T7",
+    "b": "T8",
+    "material": "wood"
+   },
+   {
+    "id": "M31",
+    "a": "T4",
+    "b": "T5",
+    "material": "wood"
+   }
+  ]
+ }
+}

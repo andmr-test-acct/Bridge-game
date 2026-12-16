@@ -1,0 +1,398 @@
+{
+  "schemaVersion": 2,
+  "id": "river-crossing",
+  "name": "River crossing",
+  "difficulty": 5,
+  "pack": "main",
+  "mood": "river-morning",
+  "tags": [
+    "river",
+    "pier",
+    "truss"
+  ],
+  "description": "A 16 m river. A pier in the middle costs money, but halves the span.",
+  "gridSpacing": 1,
+  "terrain": {
+    "banks": [
+      {
+        "polygon": [
+          {
+            "x": -6,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": -6
+          },
+          {
+            "x": -6,
+            "y": -6
+          }
+        ]
+      },
+      {
+        "polygon": [
+          {
+            "x": 16,
+            "y": 0
+          },
+          {
+            "x": 22,
+            "y": 0
+          },
+          {
+            "x": 22,
+            "y": -6
+          },
+          {
+            "x": 16,
+            "y": -6
+          }
+        ]
+      }
+    ]
+  },
+  "anchors": [
+    {
+      "id": "A1",
+      "x": 0,
+      "y": 0,
+      "type": "rock",
+      "support": "pin"
+    },
+    {
+      "id": "A2",
+      "x": 16,
+      "y": 0,
+      "type": "rock",
+      "support": "roller"
+    }
+  ],
+  "buildArea": {
+    "minX": -1,
+    "minY": -4,
+    "maxX": 17,
+    "maxY": 4
+  },
+  "mirrorAxisX": 8,
+  "road": {
+    "start": {
+      "x": 0,
+      "y": 0
+    },
+    "end": {
+      "x": 16,
+      "y": 0
+    }
+  },
+  "goal": {
+    "x": 17
+  },
+  "materials": [
+    "road",
+    "wood",
+    "steel"
+  ],
+  "vehicles": [
+    "truck"
+  ],
+  "budget": 8800,
+  "stars": {
+    "two": 7660,
+    "three": 6520
+  },
+  "hints": {
+    "text": [
+      "The river is 16 m wide, far more than any one piece can reach. The pier in the middle costs $1,500: tap its dashed outline to buy it, and select it and press Delete to sell it.",
+      "The forces in a bridge grow quickly with its span. A support in the middle turns one long span into two short ones, each about as long as First crossing."
+    ]
+  },
+  "why": "Buying the pier gives the bridge a third support, so it becomes two 8 m bridges, each the First crossing truss. For a single vehicle, halving the span roughly halves the force in the chords, so wood is enough even for the truck.",
+  "reference": {
+    "schemaVersion": 1,
+    "joints": [
+      {
+        "id": "J1",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "id": "J2",
+        "x": 4,
+        "y": 0
+      },
+      {
+        "id": "J3",
+        "x": 6,
+        "y": 0
+      },
+      {
+        "id": "T1",
+        "x": 1,
+        "y": 1.5
+      },
+      {
+        "id": "T2",
+        "x": 3,
+        "y": 1.5
+      },
+      {
+        "id": "T3",
+        "x": 5,
+        "y": 1.5
+      },
+      {
+        "id": "T4",
+        "x": 7,
+        "y": 1.5
+      },
+      {
+        "id": "J4",
+        "x": 10,
+        "y": 0
+      },
+      {
+        "id": "J5",
+        "x": 12,
+        "y": 0
+      },
+      {
+        "id": "J6",
+        "x": 14,
+        "y": 0
+      },
+      {
+        "id": "T5",
+        "x": 9,
+        "y": 1.5
+      },
+      {
+        "id": "T6",
+        "x": 11,
+        "y": 1.5
+      },
+      {
+        "id": "T7",
+        "x": 13,
+        "y": 1.5
+      },
+      {
+        "id": "T8",
+        "x": 15,
+        "y": 1.5
+      }
+    ],
+    "members": [
+      {
+        "id": "M1",
+        "a": "A1",
+        "b": "J1",
+        "material": "road"
+      },
+      {
+        "id": "M2",
+        "a": "J1",
+        "b": "J2",
+        "material": "road"
+      },
+      {
+        "id": "M3",
+        "a": "J2",
+        "b": "J3",
+        "material": "road"
+      },
+      {
+        "id": "M4",
+        "a": "J3",
+        "b": "P1",
+        "material": "road"
+      },
+      {
+        "id": "M5",
+        "a": "A1",
+        "b": "T1",
+        "material": "wood"
+      },
+      {
+        "id": "M6",
+        "a": "T1",
+        "b": "J1",
+        "material": "wood"
+      },
+      {
+        "id": "M7",
+        "a": "J1",
+        "b": "T2",
+        "material": "wood"
+      },
+      {
+        "id": "M8",
+        "a": "T2",
+        "b": "J2",
+        "material": "wood"
+      },
+      {
+        "id": "M9",
+        "a": "J2",
+        "b": "T3",
+        "material": "wood"
+      },
+      {
+        "id": "M10",
+        "a": "T3",
+        "b": "J3",
+        "material": "wood"
+      },
+      {
+        "id": "M11",
+        "a": "J3",
+        "b": "T4",
+        "material": "wood"
+      },
+      {
+        "id": "M12",
+        "a": "T4",
+        "b": "P1",
+        "material": "wood"
+      },
+      {
+        "id": "M13",
+        "a": "T1",
+        "b": "T2",
+        "material": "wood"
+      },
+      {
+        "id": "M14",
+        "a": "T2",
+        "b": "T3",
+        "material": "wood"
+      },
+      {
+        "id": "M15",
+        "a": "T3",
+        "b": "T4",
+        "material": "wood"
+      },
+      {
+        "id": "M16",
+        "a": "P1",
+        "b": "J4",
+        "material": "road"
+      },
+      {
+        "id": "M17",
+        "a": "J4",
+        "b": "J5",
+        "material": "road"
+      },
+      {
+        "id": "M18",
+        "a": "J5",
+        "b": "J6",
+        "material": "road"
+      },
+      {
+        "id": "M19",
+        "a": "J6",
+        "b": "A2",
+        "material": "road"
+      },
+      {
+        "id": "M20",
+        "a": "P1",
+        "b": "T5",
+        "material": "wood"
+      },
+      {
+        "id": "M21",
+        "a": "T5",
+        "b": "J4",
+        "material": "wood"
+      },
+      {
+        "id": "M22",
+        "a": "J4",
+        "b": "T6",
+        "material": "wood"
+      },
+      {
+        "id": "M23",
+        "a": "T6",
+        "b": "J5",
+        "material": "wood"
+      },
+      {
+        "id": "M24",
+        "a": "J5",
+        "b": "T7",
+        "material": "wood"
+      },
+      {
+        "id": "M25",
+        "a": "T7",
+        "b": "J6",
+        "material": "wood"
+      },
+      {
+        "id": "M26",
+        "a": "J6",
+        "b": "T8",
+        "material": "wood"
+      },
+      {
+        "id": "M27",
+        "a": "T8",
+        "b": "A2",
+        "material": "wood"
+      },
+      {
+        "id": "M28",
+        "a": "T5",
+        "b": "T6",
+        "material": "wood"
+      },
+      {
+        "id": "M29",
+        "a": "T6",
+        "b": "T7",
+        "material": "wood"
+      },
+      {
+        "id": "M30",
+        "a": "T7",
+        "b": "T8",
+        "material": "wood"
+      }
+    ],
+    "piers": [
+      "P1"
+    ]
+  },
+  "pierSlots": [
+    {
+      "id": "P1",
+      "x": 8,
+      "y": 0,
+      "bottomY": -8.4,
+      "cost": 3400
+    },
+    {
+      "id": "P2",
+      "x": 4,
+      "y": 0,
+      "bottomY": -5.9,
+      "cost": 2150
+    },
+    {
+      "id": "P3",
+      "x": 12,
+      "y": 0,
+      "bottomY": -5.9,
+      "cost": 2150
+    }
+  ]
+}
