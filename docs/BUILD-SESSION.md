@@ -50,7 +50,7 @@ Brief: the M16a prompt (AC-M16-01 to 08). M16 is `in-progress` in `tests/milesto
 - **Test cost, added since:** about 12 more minutes (one frozen run lost to a helper that imported `src/levels`, which Playwright can't load: 2.5 minutes).
 - **Play-test fix (2026-12-16, the user):** on River crossing and Heavy river, "Clear the structure (keep the road)" kept a bought pier; it should sell it and keep only the road. New criterion AC-M16-16 (tests first: `tests/acceptance/m16/clear-piers.test.ts`, both rivers), revising AC-M13-10 (and its decision 2) with dated notes in M13's criteria, `m13/editor.test.ts` and `m13/building.spec.ts`. `Editor.clear({ keepRoad: true })` now sells every pier; a road member on a pier's top ends at a new free joint there, so the road stays whole; `hasStructure` counts a bought pier. On `built`.
 - **Signed off 2026-12-16** (the user: "I've done the play test and it looks good"), with AC-M16-16 fixed and re-checked (AC-M8-24, AC-M13-10 and AC-M16-16 pass, logic and browser). Single file 364,395 bytes. M16 stays `in-progress` (M16b to come).
-- **Next:** draft PR #47 is open (2026-12-16; only the quick job runs). Mark it ready once for the full CI (`ccr/ready_for_review`); check `behind_by` is 0 before merging. The planning chat can now write M16b's browser tests against this code.
+- **Merged:** PR #47 merged into `main` 2026-12-16 (merge commit 2100b16) after the full CI passed on ca7839d. **Next:** the planning chat writes M16b's browser tests (AC-M16-09 to 15) against this code; M16 stays in-progress until M16b is built.
 
 
 ## Current build: lesson check, M15 done (branch `claude/sharp-meitner-19xjn8`, from `main` dc0f027, started 2026-12-16)
