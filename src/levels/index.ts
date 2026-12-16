@@ -20,7 +20,19 @@ import lastCrossing from './last-crossing.json';
  */
 export const BUNDLED_LEVEL_JSON: readonly unknown[] = [l01, widerGap, strongerStuff, l02, l03, cableStays, marsh, heavyRiver, theCanyon, lastCrossing];
 
-export const LEVELS: readonly LoadedLevel[] = BUNDLED_LEVEL_JSON.map((raw) => loadLevel(raw));
+/**
+ * Test builds only (M16a): replacement JSON for bundled levels, by ID, put on `window.__bridgeLevelOverrides` by a test's
+ * init script before the app starts. Earlier browser tests use it to play the two rivers as they were before M16
+ * (tests/support/m16-frozen-browser.ts). Production builds drop it with the test hook (AC-M2-14).
+ */
+const overrides: Record<string, unknown> | undefined =
+  typeof __BRIDGE_TEST_HOOK__ !== 'undefined' && __BRIDGE_TEST_HOOK__ ? (globalThis as { __bridgeLevelOverrides?: Record<string, unknown> }).__bridgeLevelOverrides : undefined;
+const withOverride = (raw: unknown): unknown => {
+  const id = (raw as { id?: unknown }).id;
+  return overrides && typeof id === 'string' && id in overrides ? overrides[id] : raw;
+};
+
+export const LEVELS: readonly LoadedLevel[] = BUNDLED_LEVEL_JSON.map((raw) => loadLevel(withOverride(raw)));
 
 export function levelIndex(id: string): number {
   return LEVELS.findIndex((l) => l.id === id);

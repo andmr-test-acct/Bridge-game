@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M9 acceptance: select a bought pier with the Select tool, then Delete sells it (AC-M9-24, decision 16, added
 // Revised 2026-11-30 for AC-M13-09: on a level with one pier slot the message after selling names no ID ("The pier was sold…").
 // 2026-11-29 from M9 play-testing).
@@ -28,16 +29,18 @@ import { byTestId, clickAt, cost, design, toScreen, useTestBuild } from '../../s
 import type { Vec2 } from '../../support/hook';
 import { designM8, hints } from '../../support/hook-m08';
 import { editorM9b } from '../../support/hook-m09-amend';
-import { hexToRgb, money, nextFrame, pixelAt, starter, unlockAll, type DesignJson, type LevelJson } from '../../support/help';
+import { hexToRgb, money, nextFrame, pixelAt, unlockAll, type DesignJson, type LevelJson } from '../../support/help';
 import { openReplay } from '../../support/replay';
 import { useDesign } from '../../support/loop';
 import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
 import { startLevelById } from '../../support/level-by-id';
 import { RIVER_CROSSING } from '../../support/level-ids';
+import { frozenRiverJson, useFrozenRivers } from '../../support/m16-frozen-browser';
 
 const build = useTestBuild();
+useFrozenRivers();
 const SELECTION_COLOUR = '#ffb300';
-const river = (): LevelJson => starter(3);
+const river = (): LevelJson => frozenRiverJson();
 const slotOf = (level: LevelJson) => level.pierSlots![0];
 
 /** Inside P1's block, well away from every joint and member (the nearest member is 3 m above). */

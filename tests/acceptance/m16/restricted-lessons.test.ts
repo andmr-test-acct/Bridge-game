@@ -22,7 +22,8 @@ import { LESSONS, keepsTo, lessonRows, lessonVerdict, storedCost, type RunRef } 
 import { RESTRICTED_RUNS, runOptions, runRestricted, runsFor } from '../../../src/validation/restricted';
 import { byId } from '../../support/level-ids';
 import { npmScript } from '../../support/validation';
-import { bedLevel, designFixture, probed, smallRaw, within, type RiverId } from './support/m16';
+import { anchorIdsOf, bedLevel, designFixture, probed, readFixture, smallRaw, within, type RiverId } from './support/m16';
+import { parseDesign } from '../../../src/core/design';
 import { loadLevel } from '../../../src/core/level-schema';
 
 const RIVER_RUNS = ['pier-without', 'one-pier', 'deep-pier'];
@@ -79,7 +80,8 @@ describe('AC-M16-04: what each run means', () => {
     const best = designFixture(l, 'designs/heavy-river-best.json'); // P2 + P5, all wood
     const one = designFixture(l, 'designs/heavy-river-one-pier.json'); // P3
     const steelNoPier = designFixture(l, 'designs/heavy-river-no-pier.json'); // steel and cable, no pier
-    const woodNoPier = designFixture(l, 'wrong/heavy-river.json'); // road and wood, no pier
+    // Revised 2026-12-16 (M16a build; the user agreed): the wrong-attempt file holds the design under `design`.
+    const woodNoPier = parseDesign(JSON.stringify(readFixture<{ design: unknown }>('wrong/heavy-river.json').design), { anchorIds: anchorIdsOf(l) }); // road and wood, no pier
     expect([best, one, steelNoPier, woodNoPier].map((d) => (d.piers ?? []).length), 'fixture check').toEqual([2, 1, 0, 0]);
     expect(steelNoPier.members.some((m) => m.material === 'steel' || m.material === 'cable'), 'fixture check: steel or cable is used').toBe(true);
     expect(woodNoPier.members.every((m) => m.material === 'road' || m.material === 'wood'), 'fixture check: wood only').toBe(true);

@@ -4,7 +4,9 @@
 // Errors are "<path>: <message>", e.g. "anchors[1].type: unknown value 'clay'", so
 // a level author can find the field at fault.
 import type { Vec2 } from './geometry';
-import { LevelError, RESTRICTED_RUN_IDS, type LevelSpec, type LoadedLevel } from './level';
+import { LevelError, RESTRICTED_RUN_IDS, pierPrice, riverbedYAt, type LevelSpec, type LoadedLevel } from './level';
+import { floorOf } from './ground';
+import { MOODS, moodOf } from './moods';
 import { isMaterialId } from './materials';
 import { isVehicleId } from './vehicles';
 import { isMoodId } from './mood-ids';
@@ -116,6 +118,7 @@ export function validateLevel(raw: unknown): string[] {
     else if (finite(two) && three > two) err('stars.three', 'must be at or under stars.two');
   }
 
+  const bed = l.riverbed === undefined ? undefined : checkRiverbed(l.riverbed, polygons, err);
   if (l.pierSlots !== undefined) {
     if (!Array.isArray(l.pierSlots)) err('pierSlots', 'must be a list');
     else
@@ -126,8 +129,20 @@ export function validateLevel(raw: unknown): string[] {
         else if (ids.has(s.id)) err(`${p}.id`, `'${s.id}' is already used`);
         else ids.add(s.id);
         if (!finite(s.x) || !finite(s.y)) err(p, 'must have numbers x and y (the top of the pier)');
-        if (!finite(s.bottomY) || (finite(s.y) && s.bottomY >= s.y)) err(`${p}.bottomY`, 'must be a number below y');
-        if (!finite(s.cost) || s.cost < 0) err(`${p}.cost`, 'must be a cost ≥ 0');
+        if (l.riverbed === undefined) {
+          if (!finite(s.bottomY) || (finite(s.y) && s.bottomY >= s.y)) err(`${p}.bottomY`, 'must be a number below y');
+          if (!finite(s.cost) || s.cost < 0) err(`${p}.cost`, 'must be a cost ≥ 0');
+          return;
+        }
+        // On a level with a riverbed (M16, AC-M16-02): the bed sets bottomY; cost is optional.
+        if (s.bottomY !== undefined) err(`${p}.bottomY`, 'leave this out on a level with a riverbed: the riverbed sets where the pier stands');
+        if (s.cost !== undefined && (!finite(s.cost) || s.cost < 0)) err(`${p}.cost`, 'must be a cost ≥ 0');
+        if (!bed || !finite(s.x) || !finite(s.y)) return;
+        const first = bed[0].x;
+        const last = bed[bed.length - 1].x;
+        if (s.x < first - EPS || s.x > last + EPS) return err(`${p}.x`, `${num(s.x)} is not over the riverbed (x from ${num(first)} to ${num(last)})`);
+        const at = riverbedYAt(bed, s.x);
+        if (s.y <= at) err(`${p}.y`, `must be above the riverbed (${num(at)} at x = ${num(s.x)})`);
       });
   }
   if (l.objectives !== undefined) {
@@ -159,6 +174,39 @@ export function validateLevel(raw: unknown): string[] {
 }
 
 type Err = (path: string, msg: string) => void;
+
+const BANK_TOUCH = 0.01;
+
+/** `riverbed` (M16, AC-M16-02): at least 2 points, x increasing, the ends on a bank's outline. Returns the points when usable. */
+function checkRiverbed(r: unknown, polygons: readonly (readonly Vec2[])[], err: Err): Vec2[] | undefined {
+  if (!isObj(r) || !Array.isArray(r.points)) {
+    err('riverbed', 'must be an object with a list of points, { "points": [{ "x": …, "y": … }, …] }');
+    return undefined;
+  }
+  const pts = r.points as unknown[];
+  if (pts.length < 2) {
+    err('riverbed.points', 'must have at least 2 points');
+    return undefined;
+  }
+  let ok = true;
+  pts.forEach((p, i) => {
+    if (!isPoint(p)) {
+      ok = false;
+      return err(`riverbed.points[${i}]`, 'must be a point with x and y');
+    }
+    const prev = pts[i - 1];
+    if (i > 0 && isPoint(prev) && p.x <= prev.x) {
+      ok = false;
+      err(`riverbed.points[${i}].x`, 'must be to the right of the point before it');
+    }
+  });
+  if (!ok) return undefined;
+  const points = pts as Vec2[];
+  for (const i of [0, points.length - 1]) {
+    if (!onTerrain(points[i], polygons, BANK_TOUCH)) err(`riverbed.points[${i}]`, "(x, y) is not on a bank's outline");
+  }
+  return points;
+}
 
 const whole = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n);
 
@@ -325,11 +373,26 @@ export function loadLevel(raw: unknown): LoadedLevel {
     a.type ??= 'rock';
     a.support ??= 'pin';
   }
+  if (spec.riverbed) fillSlotsFromRiverbed(spec);
   return spec as LoadedLevel;
 }
 
+/** On a level with a riverbed, each slot's bottomY, water and (unless it has its own) cost (M16, AC-M16-01, 02). */
+function fillSlotsFromRiverbed(spec: LevelSpec): void {
+  const points = spec.riverbed!.points;
+  const lineY = floorOf(spec, MOODS[moodOf(spec).id]).lineY;
+  for (const slot of spec.pierSlots ?? []) {
+    slot.bottomY = riverbedYAt(points, slot.x);
+    slot.water = Math.max(0, Math.round((lineY - slot.bottomY) * 100) / 100);
+    if (slot.cost === undefined) {
+      slot.cost = pierPrice(slot.water);
+      slot.priced = 'depth';
+    }
+  }
+}
+
 /** True when p lies on the boundary of one of the terrain polygons. */
-function onTerrain(p: Vec2, polygons: readonly (readonly Vec2[])[]): boolean {
+function onTerrain(p: Vec2, polygons: readonly (readonly Vec2[])[], tolerance = 1e-6): boolean {
   for (const poly of polygons) {
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
       const a = poly[j];
@@ -338,7 +401,7 @@ function onTerrain(p: Vec2, polygons: readonly (readonly Vec2[])[]): boolean {
       const dy = b.y - a.y;
       const len2 = dx * dx + dy * dy;
       const t = len2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2)) : 0;
-      if (Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy) < 1e-6) return true;
+      if (Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy) < tolerance + 1e-9) return true;
     }
   }
   return false;

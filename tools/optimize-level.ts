@@ -1,5 +1,5 @@
 // npm run optimize-level -- <level-id | --all> [--dir <folder>] [--seed n] [--steps n] [--start reference|mesh]
-//   [--materials a,b] [--pier with|without|free] [--rock-anchors] [--time-limit s] [--write] [--restricted] [--check]   (M10, M11)
+//   [--materials a,b] [--pier with|without|free|choose] [--piers P2,P5] [--rock-anchors] [--time-limit s] [--write] [--restricted] [--check]   (M10, M11)
 //
 // Looks for the cheapest design that passes the full margin, and reports what calibration would set the level's budget
 // and stars to; with --write it stores them (and the design) in the level's file. With --check it re-runs each
@@ -22,7 +22,7 @@ import { knownDesignsFor, knownStartsFor, parseKnown } from './lib/known';
 import type { Design } from '../src/core/design';
 
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
-const USAGE = 'Usage: npm run optimize-level -- <level-id | --all> [--dir <folder>] [--seed n] [--steps n] [--start reference|mesh] [--materials a,b] [--pier with|without|free] [--rock-anchors] [--time-limit s] [--write] [--restricted] [--check]';
+const USAGE = 'Usage: npm run optimize-level -- <level-id | --all> [--dir <folder>] [--seed n] [--steps n] [--start reference|mesh] [--materials a,b] [--pier with|without|free|choose] [--piers P2,P5] [--rock-anchors] [--time-limit s] [--write] [--restricted] [--check]';
 
 const intOption = (name: string, v: string | undefined, min: number): number | undefined => {
   if (v === undefined) return undefined;
@@ -41,6 +41,7 @@ function main(): number {
       start: { type: 'string' },
       materials: { type: 'string' },
       pier: { type: 'string' },
+      piers: { type: 'string' },
       'rock-anchors': { type: 'boolean', default: false },
       'time-limit': { type: 'string' },
       write: { type: 'boolean', default: false },
@@ -56,7 +57,9 @@ function main(): number {
   const start = values.start;
   if (start !== undefined && start !== 'reference' && start !== 'mesh') throw new UsageError(`--start must be reference or mesh (got "${start}")`);
   const pier = values.pier;
-  if (pier !== undefined && pier !== 'with' && pier !== 'without' && pier !== 'free') throw new UsageError(`--pier must be with, without or free (got "${pier}")`);
+  if (pier !== undefined && pier !== 'with' && pier !== 'without' && pier !== 'free' && pier !== 'choose') throw new UsageError(`--pier must be with, without, free or choose (got "${pier}")`);
+  if (pier !== undefined && values.piers !== undefined) throw new UsageError("--piers and --pier can't be used together");
+  const pierSet = values.piers === undefined ? undefined : values.piers.split(',').map((p) => p.trim()).filter(Boolean);
   let materials: MaterialId[] | undefined;
   if (values.materials !== undefined) {
     const list = values.materials.split(',').map((m) => m.trim());
@@ -71,7 +74,7 @@ function main(): number {
   const steps = intOption('steps', values.steps, 1);
 
   const entries = loadEntries({ dir: values.dir, level: values.all ? undefined : positionals[0] });
-  const restricted = materials !== undefined || (pier !== undefined && pier !== 'free') || values['rock-anchors'];
+  const restricted = materials !== undefined || (pier !== undefined && pier !== 'free' && pier !== 'choose') || pierSet !== undefined || values['rock-anchors'];
   let exit = 0;
   const bump = (code: number) => {
     exit = exit === 0 || code === 1 ? code : exit;
@@ -92,6 +95,11 @@ function main(): number {
       continue;
     }
 
+    const unknownSlot = pierSet?.find((p) => !(level.pierSlots ?? []).some((s) => s.id === p));
+    if (unknownSlot !== undefined) throw new UsageError(`--piers: unknown pier slot "${unknownSlot}"`);
+    // M16: on a level with two or more slots, calibration chooses the piers, and calibrate-check re-runs only stored sets.
+    const several = (level.pierSlots ?? []).length >= 2;
+
     if (values.check) {
       const cal = level.calibration;
       if (!cal) {
@@ -101,7 +109,7 @@ function main(): number {
       // Known designs only for results stored with fromKnown (M15, AC-M15-02), so older results re-run exactly as stored.
       const startsFor = (stored: { fromKnown?: boolean }): Design[] => parseKnown(level, knownStartsFor(level.id, stored));
       const known = startsFor(cal);
-      const r = optimiseLevel(level, { seed: cal.seed, steps: cal.steps, ...(timeLimit !== undefined ? { timeLimit } : {}), ...(known.length ? { known } : {}) });
+      const r = optimiseLevel(level, { seed: cal.seed, steps: cal.steps, ...(several ? { piers: cal.design.piers ?? [] } : {}), ...(timeLimit !== undefined ? { timeLimit } : {}), ...(known.length ? { known } : {}) });
       if (r.stoppedByTimeLimit) console.log(timeLimitMessage(r));
       if (!r.best) {
         console.error(`${label(level.id)}: no checked design found within the budget (recorded ${money(cal.bestCost)}). Recalibrate with \`npm run optimize-level -- ${level.id} --write\``);
@@ -116,7 +124,8 @@ function main(): number {
       } else console.log(`${label(level.id)}: best cost ${money(r.best.cost)}, within 10% of the recorded ${money(cal.bestCost)}`);
       // The restricted runs, each with its stored seed and steps: found or not found must stay so, and a cost must stay within 10%.
       for (const [run, was] of Object.entries(cal.restricted ?? {}) as [RestrictedRunId, RestrictedResult][]) {
-        const now = runRestricted(level, run, { seed: was.seed, steps: was.steps, ...(timeLimit !== undefined ? { timeLimit } : {}), known: startsFor(was) });
+        const storedSet = several && (run === 'one-pier' || run === 'two-piers') && was.design ? { piers: was.design.piers ?? [] } : {};
+        const now = runRestricted(level, run, { seed: was.seed, steps: was.steps, ...(timeLimit !== undefined ? { timeLimit } : {}), known: startsFor(was), ...storedSet });
         const recalibrate = `Recalibrate with \`npm run optimize-level -- ${level.id} --write --restricted\``;
         if ((now.best === null) !== (was.bestCost === null)) {
           console.error(`${label(level.id)}: the ${run} run ${now.best ? `now finds a design (${money(now.best.cost)})` : `no longer finds a design (it was ${money(was.bestCost!)})`}. ${recalibrate}`);
@@ -134,7 +143,9 @@ function main(): number {
 
     // Designs people have found are starts too (M15, AC-M15-02).
     const known = knownDesignsFor(level);
-    const result = optimiseLevel(level, { ...(known.length ? { known } : {}), ...(seed !== undefined ? { seed } : {}), ...(steps !== undefined ? { steps } : {}), ...(start ? { start } : {}), ...(materials ? { materials } : {}), ...(pier ? { pier } : {}), rockAnchors: values['rock-anchors'], ...(timeLimit !== undefined ? { timeLimit } : {}) });
+    const choose = pier === 'choose' || (values.write && several && !restricted);
+    const result = optimiseLevel(level, { ...(known.length ? { known } : {}), ...(seed !== undefined ? { seed } : {}), ...(steps !== undefined ? { steps } : {}), ...(start ? { start } : {}), ...(materials ? { materials } : {}), ...(pier ? { pier } : {}), ...(choose ? { pier: 'choose' as const } : {}), ...(pierSet ? { piers: pierSet } : {}), rockAnchors: values['rock-anchors'], ...(timeLimit !== undefined ? { timeLimit } : {}) });
+    for (const set of result.sets ?? []) console.log(`  piers ${set.piers.join(', ') || 'none'}: ${set.cost === null ? 'no checked design within the budget' : money(set.cost)}`);
     if (result.stoppedByTimeLimit) console.log(timeLimitMessage(result));
     if (!result.best) {
       console.error(`${label(level.id)}: no checked design found within the budget`);

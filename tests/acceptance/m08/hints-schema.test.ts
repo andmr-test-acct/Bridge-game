@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes.
 // M8 acceptance: where hints live in level JSON and how they're checked (AC-M8-10), the starter levels' hints
 // (AC-M8-11), and the four tiers' titles and the Hint button's label (AC-M8-01, as pure functions).
 //
@@ -32,7 +33,7 @@ import type { LevelSpec } from '../../../src/core/level';
 import { LEVEL_SCHEMA_VERSION, loadLevel, migrateLevel, validateLevel } from '../../../src/core/level-schema';
 import { HINT_COUNT, HINT_TITLES, hintButtonLabel } from '../../../src/learning/hints';
 import { firstThirdIds, partialIds } from '../../../src/learning/solution';
-import { BUNDLED_LEVEL_JSON, LEVELS } from '../../../src/levels';
+import { LEVELS_FROZEN as LEVELS, BUNDLED_JSON_FROZEN as BUNDLED_LEVEL_JSON } from '../../support/m16-frozen';
 import { REPO_ROOT } from '../../support/repo';
 import { byId, starterLevelsOf } from '../../support/level-ids';
 

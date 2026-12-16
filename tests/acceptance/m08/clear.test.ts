@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes.
 // M8 acceptance (amended 2026-11-22, from play-testing): Editor.clear() behind the Clear button (AC-M8-24), and the
 // Revised 2026-11-30 for AC-M13-10: clear() becomes clear({ keepRoad }); AC-M8-24's Clear is clear({ keepRoad: false }).
 // guide's drawing constants (AC-M8-13, decision 14).
@@ -14,7 +15,7 @@ import type { Design } from '../../../src/core/design';
 import { Editor, type EditResult } from '../../../src/core/editor';
 import { Game } from '../../../src/game';
 import { referenceOf } from '../../../src/learning/solution';
-import { LEVELS } from '../../../src/levels';
+import { LEVELS_FROZEN as LEVELS } from '../../support/m16-frozen';
 import { GUIDE_ALPHA, GUIDE_DASH, GUIDE_MATCHED_ALPHA, GUIDE_MATCH_TOLERANCE, GUIDE_OUTLINE, GUIDE_OUTLINE_EXTRA } from '../../../src/render/solution-overlay';
 import { Progress } from '../../../src/storage/progress';
 import { byId } from '../../support/level-ids';

@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-02 revises AC-M14-20's rows for the rivers): River crossing and Heavy river have a riverbed, so the line is 4.4 m and the bed 8.4 m below the road (the lowest bed point), and the depth is the line less the bed; the lowered-floor example uses the frozen River crossing.
 // M14c acceptance, terrain and the floor (AC-M14-19, AC-M14-20 apart from the crossings, which are in scenery-crossings.test.ts).
 // Logic only; docs/acceptance/M14-visual-polish.md, "M14c: moods and scenery".
 //
@@ -26,6 +27,7 @@ import { validateLevelFully } from '../../../src/validation/validate';
 import { byId } from '../../support/level-ids';
 import { REPO_ROOT } from '../../support/repo';
 import { npmScript } from '../../support/validation';
+import { frozenLevel } from '../../support/m16-frozen';
 
 const moodFor = (level: LevelSpec) => MOODS[moodOf(level).id];
 const scenic = (level: LevelSpec) =>
@@ -178,9 +180,9 @@ describe('AC-M14-20: a floor to every gap', () => {
     'wider-gap': [-4.9, -4.4],
     'stronger-stuff': [-4.5, -4.4],
     'soft-ground': [-4.7, -4.4],
-    'river-crossing': [-6, -4.4],
+    'river-crossing': [-8.4, -4.4],
     'cable-stays': [-6, -4.4],
-    'heavy-river': [-6, -4.4],
+    'heavy-river': [-8.4, -4.4],
     marsh: [-4.9, -4.4],
     'the-canyon': [-14, -14],
     'last-crossing': [-14, -14],
@@ -193,7 +195,8 @@ describe('AC-M14-20: a floor to every gap', () => {
       const [y, lineY] = LINES[level.id];
       expect(f.y, `${level.id} floor`).toBeCloseTo(y, 9);
       expect(f.lineY, `${level.id} line`).toBeCloseTo(lineY, 9);
-      expect([f.depth, f.kind, f.crossing, f.lowered], level.id).toEqual([mood.floor.depth, mood.floor.kind, mood.floor.crossing, false]);
+      const hasBed = !!(level as { riverbed?: unknown }).riverbed;
+      expect([f.depth, f.kind, f.crossing, f.lowered], level.id).toEqual([hasBed ? lineY - y : mood.floor.depth, mood.floor.kind, mood.floor.crossing, false]);
       // The line is at least 0.4 m below everything you can build on.
       const lowest = Math.min(level.buildArea.minY, ...level.anchors.map((a) => a.y), ...(level.pierSlots ?? []).map((p) => p.y));
       expect(f.lineY, `${level.id}: below where you can build`).toBeLessThanOrEqual(lowest - 0.4 + 1e-9);
@@ -224,7 +227,7 @@ describe('AC-M14-20: a floor to every gap', () => {
     expect([none.lowered, none.lineY], 'no banks: the same rule (4.4 m below the road), never lowered').toEqual([false, expect.closeTo(-4.4, 9)]);
     expect(none.y).toBeCloseTo(-4.4 - 0.5, 9);
 
-    const pier = byId(LEVELS, 'river-crossing');
+    const pier = frozenLevel('river-crossing');
     const deepSlot = floorOf({ ...pier, pierSlots: pier.pierSlots!.map((p) => ({ ...p, y: -5.5 })) }, MOODS['river-morning']);
     expect(deepSlot.lowered, 'a pier slot whose top is 5.5 m down puts B at -5.5').toBe(true);
     expect(deepSlot.y).toBeCloseTo(-5.5 - 0.4 - 1.6, 9);

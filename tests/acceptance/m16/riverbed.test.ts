@@ -144,7 +144,10 @@ describe('AC-M16-02: validate-levels\' scenery note', () => {
   // The reference, hints and why aren't needed here (and would make the run slow), so they're taken out.
   const report = (id: RiverId) => {
     const r = bedRaw(id);
+    // Revised 2026-12-16 (M16a build; the user agreed): the hints and why go too, as the comment says; without the reference they fail the schema step and the note never comes.
     delete r.reference;
+    delete r.hints;
+    delete r.why;
     return validateLevelFully(r, { index: 1 });
   };
 

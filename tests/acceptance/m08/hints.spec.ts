@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M8 acceptance: the Hint button reveals the four hints in order (AC-M8-01), and what's kept between visits
 // (AC-M8-02).
 //
@@ -21,8 +22,10 @@ import { HINT_TITLES, helpLevel, hintItem, money, nextFrame, partialIdsOf, parti
 import { openApp, passWithReference, startLevel } from '../../support/loop';
 import { startLevelById } from '../../support/level-by-id';
 import { RIVER_CROSSING } from '../../support/level-ids';
+import { frozenRiverJson, useFrozenRivers } from '../../support/m16-frozen-browser';
 
 const build = useTestBuild();
+useFrozenRivers();
 const items = (page: Page) => byTestId(page, 'hint-panel').locator('[data-testid="hint-item"]');
 
 async function expectStartsWith(l: Locator, prefix: string, what: string) {
@@ -139,7 +142,7 @@ test('AC-M8-01: the cost names the pier when the reference buys one', async ({ p
   await unlockAll(page, build.url());
   await startLevelById(page, RIVER_CROSSING);
   await revealTo(page, 4);
-  const river = starter(3);
+  const river = frozenRiverJson();
   expect(river.reference.piers, 'fixture check: River crossing’s reference buys its pier').toEqual(['P1']);
   await expect(byTestId(page, 'solution-cost')).toHaveText(`The solution costs ${money(referenceCost(river))}, including the pier (${money(river.pierSlots![0].cost)}).`);
 });

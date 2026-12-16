@@ -1,7 +1,8 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes.
 // Implementation tests for the M8 checks in validateLevel that the acceptance tests don't reach.
 import { describe, expect, it } from 'vitest';
 import { validateLevel } from '../../../src/core/level-schema';
-import { BUNDLED_LEVEL_JSON } from '../../../src/levels';
+import { BUNDLED_JSON_FROZEN as BUNDLED_LEVEL_JSON } from '../../support/m16-frozen';
 import { byId } from '../../support/level-ids';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any

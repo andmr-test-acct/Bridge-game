@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 and 06): River crossing and Heavy river were redesigned on purpose, so they are left out like Soft ground; the other seven must match.
 // M14d acceptance, AC-M14-28: nothing else changes. The physics, the validation and the diagnosis are exactly as in the M13 build.
 // Logic only (docs/acceptance/M14-visual-polish.md, "M14d", AC-M14-28 and Conventions).
 //
@@ -40,7 +41,7 @@ describe('AC-M14-28: nothing else changes (against the M13 build, 2eccf52)', () 
     const refs = Object.values(got.levels).filter((l) => l.reference && l.wrong).length;
     expect(refs, 'fixture check: a reference and a wrong attempt each').toBe(10);
     // Revised 2026-12-16 (M15): Soft ground was redesigned on purpose (AC-M15-05), so it's left out; the other nine must match.
-    const CHANGED_SINCE = ['soft-ground'];
+    const CHANGED_SINCE = ['soft-ground', 'river-crossing', 'heavy-river'];
     // The anchor-pullout card's "why" was reworded on purpose (AC-M13-19, revised 2026-12-16): for those runs the card's hash
     // and the entry's overall hash are left out; the rule and title (summary.diagnosis) and every other field still compare.
     const entry = (e: Baseline['levels'][string]['reference']) => {

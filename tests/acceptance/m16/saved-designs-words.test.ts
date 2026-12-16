@@ -72,7 +72,8 @@ describe('AC-M16-08: the words match the new rivers', () => {
       expect(l.hints?.text).toHaveLength(2);
       for (const t of texts) for (const old of OLD_PHRASES) expect(t, `"${old}"`).not.toContain(old);
       const prices = new Set((l.pierSlots as PierSlot[]).map((s) => `$${s.cost.toLocaleString('en-US')}`));
-      const amounts = texts.flatMap((t) => t.match(/\$[\d,]+/g) ?? []);
+      // Revised 2026-12-16 (M16a build; the user agreed): an amount ends on a digit, so a comma after it ("costs $2,150, not $3,400") isn't part of it.
+      const amounts = texts.flatMap((t) => t.match(/\$\d(?:[\d,]*\d)?/g) ?? []);
       for (const a of amounts) expect(prices.has(a), `${a} is a slot price (${[...prices].join(', ')})`).toBe(true);
       expect(texts.join(' '), 'the description or a hint mentions depth').toMatch(/deep|shallow/i);
     });
