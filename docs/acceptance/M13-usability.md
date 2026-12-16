@@ -156,6 +156,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - nothing when there's no joint at the top, as now.
   - The old message, "…isn't attached to the pier: rebuild those members onto the pier", is removed.
   - Selling is unchanged: members attached to the pier go with it (AC-M6-04, AC-M9-24).
+  - *Revised 2026-12-16 (M16 pier placement): `m13/editor.test.ts` loads the frozen River crossing (one slot, $1,500).*
 - **AC-M13-09** `[Browser]` (audit §4 and §12). **How to sell a pier is taught.**
   - **The level note** for a level with a pier slot reads exactly: "To buy the pier ({price}), tap or click its dashed outline. To sell it, select it with the Select tool and press Delete, or tap it again with the Build tool. A joint you've already built at its top attaches to it when you buy it." This replaces the AC-M6-23 text.
   - **River crossing's hint 1** (level data) ends with "…tap its dashed outline to buy it, and select it and press Delete to sell it." in place of "…tap it again to sell it". This revises AC-M8-11's table. Heavy river's hints are checked for the same wording.
@@ -164,6 +165,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - "The pier was sold. Undo brings it back.";
     - "The pier was sold, with 1 member attached to it. Undo brings them back.";
     - "The pier was sold, with 4 members attached to it. Undo brings them back."
+  - *Revised 2026-12-16 (M16 pier placement): 'Sell pier ($1,500)' is checked on the frozen River crossing; on the new rivers Sell names that slot's price (AC-M16-12).*
 - **AC-M13-10** `[Browser]` (decision 20; revises AC-M8-24). **Clear offers two choices.**
   - **Clear** (`clear-design`) opens `clear-confirm`, which reads exactly:
     - title: "Clear the bridge?";
@@ -240,6 +242,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - "The solution buys the pier; you haven't."
     - "You've bought the pier; the solution doesn't."
     - For example: "Your members that match the solution's use the same materials. The solution buys the pier; you haven't. Your design costs $1,400 less."
+  - *Revised 2026-12-16 (M16 pier placement): levels with several pier slots use AC-M16-13's wording (the number of piers and their depths); `m13/analysis.spec.ts` loads the frozen copy and keeps today's sentences.*
 
 ## Explanations
 - **AC-M13-19** `[Logic]` + `[Browser]` (decision 17; revises AC-M9-10). **Cards lead with plain words.**

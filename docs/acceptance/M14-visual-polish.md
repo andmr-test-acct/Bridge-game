@@ -193,6 +193,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - **A selected pier** (`state: 'selected'`): the same, with a 3 px `#ffb300` outline (AC-M9-24). It goes back to `bought` when the selection goes.
   - **The build area:** a thin solid line: `{ colour: '#1e1b2e', alpha: 0.4, width: 1, dash: [] }` (check in play-test).
   - **The only dashed outlines** in the scene's structure are unbought slots. The guide, the invalid preview, a slack cable in Force Analysis and the mirror axis stay dashed: they aren't outlines of things in the scene.
+  - *Revised 2026-12-16 (M16 pier placement): the ghost tags become two lines, 'Pier $3,400' and '4 m of water' (AC-M16-09). River crossing: P1 $3,400, P2 and P3 $2,150. Heavy river: P1 $3,400, P2 and P5 $1,900, P3 and P4 $2,650.*
 - **AC-M14-07** `[Logic]` (§11; brief §1.2, §3.8). **The goal flag is chequered, never red.**
   - `goal.colours` is exactly `['#1e1b2e', '#ffffff', '#222222']` in any order: an ink pole, 1.6 m tall from the road's end level as today, and a 3 × 2 chequered flag outlined in ink, 24 × 16 px. *Revised by AC-M14-38 (2026-12-09, M14a play-test: the cloth looked tiny next to everything else, which scales with the zoom; the user agreed; built in M14e2):* the cloth is 0.9 × 0.6 m, never smaller than 24 × 16 px.
   - No colour within ΔE2000 15 of `#e53935` is drawn for the flag, in any look.
@@ -420,6 +421,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     - It's a note, so the summary's counts don't change. A lowered floor adds a warning (AC-M14-20).
     - *Probed 2026-12-07:* `npm run validate-levels -- --level soft-ground` → today's block is "✓ schema", seven more ✓ lines, then "· calibrated: best checked design $1,821, difficulty 4"; a note prints as "  · ". `tests/unit/validation/validate.test.ts` reads the calibration note as the last check, which is why the new note goes after "schema".
   - **`[Browser]` wiring:** on Soft ground, `getScenery()` reports mood `farmland-afternoon` from the level and banks `soil` (A1) and `soil` (A2), and equals `sceneryOf(level, camera, …)` for that frame.
+  - *Revised 2026-12-16 (M16 pier placement): the scenery note for the two rivers: the bed comes from the level's `riverbed` line (AC-M16-02).*
 - **AC-M14-20** `[Logic]` + `[Browser]` (§11; brief §3.2, §3.3; decisions 3, C1, C2, C10). **A floor to every gap; what falls past it is hidden, and each crossing is listed.**
   - **The floor** (`floorOf`, in metres). Let B be the lowest of the build area's bottom, every anchor and every pier slot's top (what you can build on).
     - ~~`y` is the lowest bank point, unless that would put the water line less than 0.25 m below B: then `y = B − 0.25 − depth` and `lowered` is true. A level with no banks gets that same floor.~~
@@ -494,6 +496,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     - *Probed 2026-12-07:* scratch `node` check → ink against the hazed earth and far wall is at least 8.16:1 at 80% and 6.27:1 at 40% (`canyon-sunset`).
   - **`[Browser]`:** Heavy river's wrong attempt, in the replay at frame 210: at least one joint lies below the line and inside the free scene rectangle. The pixel at that joint's screen position is not within 40 per channel of the joint's white (`#ffffff`); `getReplay()` still reports the joint there; and `getScenery().crossings` has an entry with `edge: 'line'` and `kind: 'splash'`.
     - *Probed 2026-12-07:* scratch `m14c/below.ts heavy-river -4.4 -6.5` → on frame 210 (3.50 s) LT3 is at about (5.1, −4.8) m, and LJ1, LJ3, LT2 and LT4 between 5.1 and 5.8 m down; the result is on frame 144 and the replay ends on frame 264.
+  - *Revised 2026-12-16 (M16 pier placement): for a level with a `riverbed`, the floor is the bed's deepest point (8.4 m below the road on the two rivers, never `lowered`); levels without it are unchanged (AC-M16-02). Picture baselines that show either river are re-recorded.*
 
 ### Sky, motion and parallax
 - **AC-M14-21** `[Logic]` + `[Browser]` (§11; brief §3.3, §3.4, §4; decision C11). **Water and clouds move on wall-clock time; reduced motion stills them.**
@@ -1387,6 +1390,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
 
     The rebuild's time is to be probed when built; today's whole scenery drawing (what a rebuild draws) takes 1.6 to 2.1 ms of script on the slowed iPad canvas. *Re-probe once M14b and M14e are built.*
   - *Re-probed 2026-12-09 on `main` `c0ba6b5` (M14a, b, c, e built; AC-M14-41 built; no cache yet):* scratch `frames.cjs` (a test build of `main` with `draw()` timed as the Conventions define it; Heavy river's reference paused at 4.53 to 4.72 s; 120 frames; scenery clock fixed). **Laptop:** `draw()` mean 1.07 to 1.17 ms, p95 1.5 to 1.6 (3 runs); intervals 16.7 ms. **iPad canvas ×4:** mean 4.55 to 5.08 ms, p95 7.1 to 8.0, max 8.3 to 12.5 (4 runs); `drawScenery` alone 2.2 ms mean, 3.5 p95; intervals 97 to 111 ms mean, so 120 frames take 12 to 13.4 s (inside the 20 s cap). **Today's frames already meet every bound** (local 8 / 16 ms and 4 ms; CI 12 / 24 and 6): the frame-time tests fail on `main` only because `getFrameStats()` doesn't exist yet. No number changes.
+  - *Revised 2026-12-16 (M16 pier placement): the frame-time fixture becomes Heavy river's new reference ($8,503 of $11,450, a win at 9.17 s); the bounds are unchanged.*
 - **AC-M14-27** `[Build]` (§14.3; brief §5.3; decision 9, Q5). **The single file stays small.**
   - `dist-single/bridge-game.html`, built by `npm run build:single` (the acceptance run's global setup builds it), is at most ~~40 KB (40,960 bytes)~~ ~~60 KB (61,440 bytes)~~ **75 KB (76,800 bytes)** larger than `bytes` in `tests/fixtures/m14d/size-baseline.json` (293,343). So at most ~~334,303~~ ~~354,783~~ **370,143 bytes**. *Revised 2026-12-09 (Q5, the user agreed; revises decision 9).* *Revised again 2026-12-09 (after M14e1; the user agreed): +75 KB. Measured on `main` `b2c51c8`: 346,690 bytes (+53,347), so only 8.1 KB was left for M14e2 and M14d (estimated 3–4 KB and 2–3 KB); M14b had grown more than expected. Each slice still records its growth in its build handoff.*
   - The test's failure message gives the size, the baseline and the difference in bytes.

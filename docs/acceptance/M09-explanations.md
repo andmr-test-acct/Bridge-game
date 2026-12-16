@@ -403,6 +403,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - selling is an edit, so the design is saved as the last design (AC-M6-15);
     - if no members are left, the origin becomes your own (AC-M8-07);
     - the visit doesn't end (AC-M8-23).
+  - *Revised 2026-12-16 (M16 pier placement): a bought pier's block reaches the bed; below the build area the wider tap area applies (AC-M16-11). `m09/pier-select.spec.ts` loads the frozen River crossing.*
 
 ## Implementation tests expected
 - **Unit:**

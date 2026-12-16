@@ -190,6 +190,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **Guideline for authors, not enforced:** if the automatic first third holds half the reference members or more, give a smaller `partial` instead.
   - `loadLevel` keeps `hints` as written. A level without `hints`, and a v1 level fixture, still load, with no hints.
   - The schema version stays 2.
+  - *Revised 2026-12-16 (M16 pier placement): hint 3 shows every pier of the reference when the first third doesn't reach it (AC-M16-14). Tests that rely on River crossing's reference buying P1 load the frozen copy in `tests/fixtures/m16/before/`.*
 - **AC-M8-11** `[Logic]` (§7.3, §8). *Revised 2026-11-21 (four tiers; decision 12).* **The three starter levels have their hints.**
   - *Revised by AC-M13-09 (2026-11-30):* River crossing's hint 1 now teaches selling the pier with Select and Delete.
   - Each of `l01` to `l03` has `hints` with two texts and no `partial`, so hint 3 shows the first third of the span. Each passes the schema.
@@ -206,6 +207,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   | First crossing | x 0 to 8; up to x 2.67 | M1, M5, M6, M7 and M13: the first panel of road plus the first triangles (5 of 15 members) |
   | Soft ground | x 0 to 8; up to x 2.67 | M1, M5, M6, M7 and M13 (5 of 15). The reference is the same truss as on First crossing. *Revised 2026-12-16 (M15): M1, M5, M6, M7, M13, M16, M17 and M18 (8 of 21): the reference gained a braced strut from each lower anchor, and the left one is in the first third* |
   | River crossing | x 0 to 16; up to x 5.33 | M1, M2, M3, M5, M6, M7, M8, M9, M13 and M14: road to x 6 and the first triangles (10 of 30). No member reaches the pier, so no pier is shown |
+  - *Revised 2026-12-16 (M16 pier placement): hint 3 shows every pier of the reference (AC-M16-14); Heavy river's reference is all wood now. See the 'Changes to earlier criteria' list in M16.*
 
 - **AC-M8-12** `[Logic]` (§8, §12). **The reference follows the level's rules.** Load into editor must give a design the editor itself would allow. So, on top of the M6 structure check, `validateLevel` rejects a `reference` in which any of the following is true:
   - a member uses a material the level doesn't allow. Example: "reference.members[5]: steel isn't allowed on this level".
@@ -277,6 +279,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - This replaces "before your members… so a member you've traced covers its part of the guide". Fading matched members now does that job.
   - **Camera:** the guide follows pan and zoom. After `setCamera`, its positions match the new view.
   - **When it isn't drawn:** while Force Analysis is open, and in Test mode, on the result panel and in the replay. In all of these, `getDrawnOverlay()` is null. It comes back as it was when you return to Build, or when you close Force Analysis.
+  - *Revised 2026-12-16 (M16 pier placement): the guide follows the new references, piers included (AC-M16-14). Tests that rely on River crossing's old reference load the frozen copy in `tests/fixtures/m16/before/`.*
 - **AC-M8-14** `[Browser]` (§3, §8). *New (decision 5).* **Tracing snaps to the guide.**
   - While the guide is drawn, the joints it shows are snap points for placing members, like grid points. They use the AC-M12-03 joint radius: 12 px for a mouse and 28 px for touch.
   - Ending a member on one makes a new joint exactly there. If one of your joints is already there, the member connects to that joint instead.

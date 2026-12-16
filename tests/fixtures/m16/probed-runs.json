@@ -1,0 +1,43 @@
+{
+  "note": "M16 pass-2 probes, 2026-12-16: the real optimiser (OPTIMISER_VERSION 1), template starts, seed 1, 300 steps, at each level's final budget, on probe/<id>.json. 'mirror' means the best of the run and of a second run with the mirror image of the mirror set's design added as a known start. Targets for the build's own --write, not exact values.",
+  "river-crossing": {
+    "budget": 8800, "stars": { "two": 7660, "three": 6520 }, "difficulty": 5,
+    "sets": {
+      "none": { "cost": 6809, "seed2": 6778, "mirror": 6809, "secs": 10 },
+      "P1": { "cost": 7252, "mirror": 7252, "secs": 4 },
+      "P2": { "cost": 6523, "mirror": 6212, "secs": 6 },
+      "P3": { "cost": 6212, "mirror": 6212, "secs": 5 },
+      "P2,P3": { "cost": 7349, "mirror": 7249, "secs": 5 },
+      "P1,P2": { "cost": null, "secs": 18 },
+      "P1,P3": { "cost": null, "secs": 21 }
+    },
+    "runs": { "level": { "piers": ["P2"], "cost": 6212 }, "pier-without": 6809, "one-pier": { "piers": ["P2"], "cost": 6212 }, "deep-pier": { "piers": ["P1"], "cost": 7252 } },
+    "lessons": { "A pier, or a longer span?": "10% apart", "Where to put the pier": "+17%" }
+  },
+  "heavy-river": {
+    "budget": 11450, "stars": { "two": 10190, "three": 8920 }, "difficulty": 8,
+    "sets": {
+      "none": { "cost": 9373, "mirror": 9358, "secs": 15 },
+      "P1": { "cost": 9645, "mirror": 9645, "secs": 8 },
+      "P2": { "cost": 9185, "mirror": 9185, "secs": 15 },
+      "P3": { "cost": 8549, "secs": 8 },
+      "P4": { "cost": null, "mirror": null, "secs": 64 },
+      "P5": { "cost": 9059, "mirror": 9019, "secs": 20 },
+      "P2,P5": { "cost": 8503, "mirror": 8503, "secs": 8 },
+      "P2,P4": { "cost": 9263, "mirror": 9072, "secs": 8 },
+      "P3,P5": { "cost": 9222, "mirror": 9263, "secs": 9 },
+      "P3,P4": { "cost": 10111, "mirror": 10111, "secs": 9 },
+      "P2,P3": { "cost": 10305, "secs": 11 },
+      "P4,P5": { "cost": null, "mirror": null, "secs": 69 },
+      "P1,P2": { "cost": 10743, "mirror": 10743, "secs": 8 },
+      "P1,P5": { "cost": 10565, "mirror": 10565, "secs": 10 },
+      "P1,P3": { "cost": null, "secs": 47 },
+      "P1,P4": { "cost": null, "secs": 42 },
+      "P2,P3,P5": { "cost": 10682, "secs": 10 },
+      "P1,P2,P5": { "cost": 11422, "secs": 32 }
+    },
+    "no-pier-no-steel": { "materials": ["road", "wood"], "start": "mesh", "cost": null, "secs": 377 },
+    "runs": { "level": { "piers": ["P2", "P5"], "cost": 8503 }, "pier-without": 9358, "one-pier": { "piers": ["P3"], "cost": 8549 }, "two-piers": { "piers": ["P2", "P5"], "cost": 8503 }, "deep-pier": { "piers": ["P1"], "cost": 9645 }, "no-pier-no-steel": null },
+    "lessons": { "No pier, or one?": "9% apart", "One pier, or two?": "1% apart", "No pier, or two?": "10% apart", "Where to put the pier": "+13%", "Without a pier, the heavy truck needs steel": "passes (no design)" }
+  }
+}

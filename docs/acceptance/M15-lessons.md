@@ -39,10 +39,12 @@ A "matters" check passes when ignoring the lesson costs at least 10% more: for a
   - `lessonVerdict` gives `passes` or `fails`, with the difference in whole per cent.
   - Matters: ignoring at 1.10× the other passes; at 1.09× it fails; no design when ignoring passes; no design on the other side fails.
   - Choice: 1.15× apart passes, 1.16× fails, and a missing side fails.
+  - *Revised 2026-12-16 (M16 pier placement): the pier-choice check compares the runs named in AC-M16-04 (no pier against one pier; 0, 1 and 2 piers); the 15% and 10% thresholds are unchanged.*
 - **AC-M15-04** `[Logic]`. **`npm run lessons [-- <level-id>] [--run]` prints the lesson table.**
   - It prints one header row, then one row per check: level number and name, the lesson, the best cost with and without (`no design` when none), the difference, and the verdict. Levels 1 and 2 have one row saying `no lesson to check`.
   - It never prints a design. It exits 0 whatever the verdicts, and 2 for an unknown level or option.
   - Known designs count. *Probed 2026-12-16:* Cable stays' "without cables" is $5,604 (the known truss), not the stored $6,809, so it `fails`.
+  - *Revised 2026-12-16 (M16 pier placement): the pier rows become AC-M16-04's rows; 'A pier, or a longer span?' compares no pier with one pier.*
 - **AC-M15-05** `[Logic]` (decision 4, §7.1). **Soft ground's soil changes the answer.**
   - Soft ground has four soil anchors at 32 kN: A1 (0, 0) pin, A2 (8, 0) roller, A3 (0, −2) pin and A4 (8, −2) pin. Its terrain, road, build area and grid are unchanged.
   - The old reference's joints and members are all in the new reference, with the same IDs and positions.
