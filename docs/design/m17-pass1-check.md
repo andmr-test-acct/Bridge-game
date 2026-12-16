@@ -1,0 +1,29 @@
+# M17 pass-1 design check (code read only; no screenshots)
+
+Basis: `styles.css`. The level tile is a 2-row grid, min 72 px, grid columns of at least 150 px. The result panel is a fixed-place, two-column panel with 6 to 12 px padding and 3 px by 7 px buttons. Under `any-pointer: coarse`, every button becomes at least 44 px. So on an iPad the result panel's buttons grow, and the panel grows with them. I haven't measured it: pass 2 should have a screenshot test at 1024 × 768 and 1180 × 820 with the longest case (a pass, with the replay and explain buttons, plus the two new ones).
+
+1. **Decision 1 (unlock on pass, buttons on the result panel): OK.** It's the least surprising place. Change: show the two new buttons only after a pass, and put them in their own row under the old buttons, labelled as a group ("More on this level"). That keeps "Next level" and "Retry" in the same spot. Don't add a button to Build mode (decision 4a is right).
+2. **Level tile (one extra line): needs a change.** The tile has two rows already (name, stars). One line with variant stars, up to 3 ticks and "5.0 t" is about 25 characters at 12 px, which won't fit a 150 px column beside the number. Recommend: put it in a third row spanning the full tile width, and keep it to three short items: `★★☆  ✓✓·  5.0 t`. Give the tile min-height 92 px. Ten tiles, two to three per row on an iPad, then scroll the list (not the page). Say in pass 2 that the grid scrolls, rather than shrinking text below 12 px.
+3. **Ticks and stars without colour alone: change.** Use different shapes: ★ for stars, ✓ (a tick) for challenges, an empty ring "○" for an unmet one. Don't use ★ for challenges. Give each a `title`/aria text ("Challenge: No steel, done").
+4. **Do not show a locked line.** Levels not yet passed show no extra line at all (no greyed-out ghosts). OK, and it fits the "levels 9 and 10 stay a surprise" rule.
+5. **Decision 3 wording "Held 5.0 t (1.40× the truck)": mostly OK.** Tonnes first is right for adults; the multiple helps compare. Change: "It held 5.0 t (1.40 × the truck)" reads less like a ledger, and "It broke at 5.2 t" can sit on the next line. For the two-truck level, "each truck 4.0 t (1.10×)" is clear. Use a thin space and the same "×" everywhere (the draft mixes "×" and "x").
+6. **Instant search then replay: OK, with a counter.** A quick counter ("1.00× ✓ 1.05× ✓ … 1.45× ✗") is worth it only as a progress line while it runs (one line that updates, not a list). For level 10's 1 to 8 s wait, show "Testing 1.25× …" with the Cancel button; don't freeze the page. Then show the breaking load as a normal failure replay, then the score.
+7. **"Try a heavier load" and its name: OK.** "Loaded truck (5.4 t)" beats "Truck ×1.5" (decision 11a). Add the tonnes in the top bar, and use "heavier" consistently: "Heavier load" in the button, the tile and the title. Avoid "variant" and "condition" in anything the player reads; "Conditions" is fine as a heading only if it appears once.
+8. **Knowing you're not on the normal level: change.** A coloured banner strip under the top bar ("Heavier load: Heavy river · loaded heavy truck 10.8 t") with a "Back to the normal level" button that is always visible (not in a menu). Use the grape accent, not a physics colour. The result panel title should repeat it ("Level 6 · Heavy river, heavier load").
+9. **Failing a heavier load: OK.** The failure scene behind the panel (decision 7 in decisions.md) is the drama. Don't add a "you failed" fanfare. In the card or panel, say what to try ("Add members near the top" is the card's job). Add a "Back to the normal level" next to Retry.
+10. **Your bridge first: recommend yes, softly.** Load it, and highlight "Test" (a pulse on the button, not an automatic run). Add one line in the level note: "Your bridge from the normal level is here. Test it to see what the heavier load does." Auto-running would take the choice away from a teenager who wants to read the load first.
+11. **Challenge wording and where you read it: change.** Show the rules in a line under the stars in the level note ("Challenges: No steel · At most 25 parts · Force Analysis under 70%"), before you build. The tick state appears there too. Use "Force Analysis: no member above 70%" in full on the panel and "FA under 70%" nowhere. Avoid "Force Analysis ≤ 70%" in the UI: the symbol reads as maths to non-technical players.
+12. **Decision 7 (no hints in a heavier load): OK.** Show the hint button as absent, not greyed. The note says why in one line: "No hints in a heavier load."
+13. **Decision 12 (which design opens): OK.** Add a visible label on first open ("Opened your best design from the normal level").
+14. **Decision 6 (totals only on the level select): OK.** A single small line "Heavier-load stars 3/8, challenges 4/9" under the grid. Don't add a badge or a banner.
+15. **Laptop (1280 × 800):** there's room for all of the above. The pressure is on iPad landscape; the result panel is fixed-place, so a taller panel must not cover the failure scene's key part (decision 6).
+
+**Playground:** it fits as a tile on the level select after the ten levels (the draft says the playground reuses "How much can it take?"). Keep it out of the totals, and give it the same two buttons only if they appear in the test result there. Don't put a heavier load on it.
+
+**Reads confusingly in the draft:**
+- "Variant", "conditions", "heavier load", "challenge" are all used for the player's view. Pick: "Heavier load" and "Challenges"; "conditions" is for us.
+- "Held 5.0 t (1.40× the truck)" and "1.4 trucks" appear in different places: use only the first.
+- The tables use "≤" and "FA"; fine in the doc, not in the UI.
+- Spelling: "optimiser", "colour" are right; check "tonnes" (not "tons") everywhere in UI text.
+
+**Needs a quick play-test or mock-up before it's fixed:** the tile's third row at 150 px (mock-up: 10 tiles on 1180 × 820); the result panel with six buttons at touch size.
