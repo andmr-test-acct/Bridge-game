@@ -2,7 +2,7 @@
 // DOM-free, offline. The member colours are Force Analysis's.
 import { designCost, positionsOf, type Design } from '../core/design';
 import type { Vec2 } from '../core/geometry';
-import { anchorsWithPiers, pierCost, type LevelSpec } from '../core/level';
+import { anchorsWithPiers, pierCost, waterText, type LevelSpec } from '../core/level';
 import { MATERIALS, type MaterialId } from '../core/materials';
 import { analyseDesign, deckFromDesign, levelVehicle, modelFromDesign, type LoadCase } from '../physics/static/analyse';
 import { envelope, type Governing } from '../physics/static/envelope';
@@ -136,6 +136,33 @@ const nameOf = (m: MaterialId) => MATERIALS[m].name.toLowerCase();
 
 const totalCost = (level: LevelSpec, d: Design) => designCost(d, anchorsWithPiers(level, d.piers)) + pierCost(level, d.piers);
 
+const pierCount = (n: number) => (n === 0 ? 'no pier' : n === 1 ? '1 pier' : `${n} piers`);
+
+/** The metres of water at each of the slots, in order of x, as `waterText` says them; null if a slot has no depth (no riverbed). */
+function depthsOf(level: LevelSpec, ids: string[]): string[] | null {
+  const slots = ids.map((id) => (level.pierSlots ?? []).find((s) => s.id === id));
+  if (slots.some((s) => !s || s.water === undefined)) return null;
+  return slots.sort((a, b) => a!.x - b!.x).map((s) => waterText(s!.water!));
+}
+const listOf = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
+
+/** The pier sentence, with its trailing space, or '' when there is nothing to say (AC-M13-18 and AC-M16-13). */
+function pierSentence(level: LevelSpec, mine: string[], solution: string[]): string {
+  const sameSet = mine.length === solution.length && mine.every((x) => solution.includes(x));
+  if (sameSet) return '';
+  if ((level.pierSlots?.length ?? 0) < 2) return solution.length > mine.length ? "The solution buys the pier; you haven't. " : "You've bought the pier; the solution doesn't. ";
+  if (mine.length !== solution.length) return `The solution uses ${pierCount(solution.length)}; you use ${pierCount(mine.length)}. `;
+  const theirs = depthsOf(level, solution);
+  const yours = depthsOf(level, mine);
+  if (!theirs || !yours) return solution.length === 1 ? "The solution's pier is in another place. " : "The solution's piers are in other places. ";
+  if (solution.length === 1) {
+    const [t, y] = [Number(theirs[0]), Number(yours[0])];
+    if (t === y) return `The solution's pier is in the same depth of water (${theirs[0]} m), in another place. `;
+    return `The solution's pier is in ${t < y ? 'shallower' : 'deeper'} water (${theirs[0]} m, not ${yours[0]} m). `;
+  }
+  return `The solution's piers are in ${listOf(theirs.map((d) => `${d} m`))} of water; yours are in ${listOf(yours.map((d) => `${d} m`))}. `;
+}
+
 export function materialComparison(level: LevelSpec, mine: Design, solution: Design): MaterialComparison {
   const pm = positionsOf(mine, anchorsWithPiers(level, mine.piers));
   const ps = positionsOf(solution, anchorsWithPiers(level, solution.piers));
@@ -180,11 +207,8 @@ export function materialComparison(level: LevelSpec, mine: Design, solution: Des
   }
 
   const costDifference = Math.round(totalCost(level, mine) - totalCost(level, solution));
-  // Piers (AC-M13-18): said before the cost sentence, when the designs differ in them.
-  const myPiers = new Set(mine.piers ?? []);
-  const theirPiers = new Set(solution.piers ?? []);
-  const sameSet = myPiers.size === theirPiers.size && [...myPiers].every((x) => theirPiers.has(x));
-  const pierClause = sameSet ? '' : theirPiers.size > myPiers.size ? "The solution buys the pier; you haven't. " : "You've bought the pier; the solution doesn't. ";
+  // Piers (AC-M13-18, AC-M16-13): said before the cost sentence, when the designs differ in them.
+  const pierClause = pierSentence(level, mine.piers ?? [], solution.piers ?? []);
   const second = costDifference === 0 ? 'Your design costs the same as the solution.' : `Your design costs ${money(Math.abs(costDifference))} ${costDifference > 0 ? 'more' : 'less'}.`;
   return { diffs, matched, costDifference, line: `${first} ${pierClause}${second}` };
 }

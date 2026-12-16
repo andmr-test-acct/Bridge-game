@@ -232,6 +232,7 @@ You can play-test this slice on its own: each slot's ghost already shows its own
     - the same set: no clause.
   - Levels with one slot keep AC-M13-18's two sentences.
   - Tests: Heavy river's reference against a design on P3 only gives "The solution uses 2 piers; you use 1."; River crossing's reference against a design on P1 only gives "The solution's pier is in shallower water (1.5 m, not 4 m)."
+  - *Built 2026-12-16 (the user decided, 2026-12-16: "1 pier" in the table, and the test accepts "you use 1." in the one sentence; probe: `npx vitest run tests/acceptance/m16/compare-piers.test.ts` → 7 of 7):* `materialComparison` says "The solution uses 2 piers; you use 1 pier." (`pierSentence` in `src/learning/compare.ts`; `waterText` in `src/core/level.ts` writes the depths: metres to 0.1, a plain decimal). With three or more depths in a list they read "1 m, 2.5 m and 4 m". On a level with several slots but no riverbed (no depths: only fixtures), the counts clause still applies; for equal counts in different slots it says "The solution's pier is in another place." / "The solution's piers are in other places."
 - **AC-M16-14** `[Logic]` (§8; decision 7). **Hint 3 shows the reference's piers.**
   - `guideParts(level, 'partial').piers` lists every pier the reference buys, in the level's order, whether or not hint 3's members reach them. The full guide is unchanged.
   - Heavy river: hint 3's piers are `['P2', 'P5']` (today's rule would give only P2: P5 at x = 14 is past the first third). River crossing: `['P2']`.
