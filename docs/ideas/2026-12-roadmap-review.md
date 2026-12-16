@@ -192,3 +192,28 @@ M14 still needs your play-test and sign-off before step 2's code starts.
 1. **Heavier loads, "how much can it take?" and challenges:** no new physics, and it reuses the objective registry. It could follow the lesson check.
 2. **Earthquake:** the most dramatic, and it fits the existing hook with a small change. After pier placement.
 3. **Wind** (uplift and buffeting, then a hurricane tier), alongside the real-bridges pack, where the Tacoma Narrows card can sit.
+
+## 11. Sequencing (proposed 2026-12-16)
+
+**Constraints:**
+- **One planning chat at a time.** They share `claude/gallant-goldberg-0pilmn`.
+- **One build at a time touching levels and calibration.** The lesson check, pier placement, conditions and the real-bridges pack all change the level schema, the optimiser and each level's stored `calibration` block. Calibration data regenerated on two branches doesn't merge cleanly.
+- **Family profiles** (the user's other chat) change the progress save, and so do conditions (stars per condition). Conditions wait for profiles.
+- **The user's time** (answering decisions, play-testing) is the real bottleneck. At most one build and one planning chat at a time.
+
+**Proposed order:**
+
+| Step | Build chat | Planning chat, alongside it |
+|---|---|---|
+| Now | Lesson check (in progress) | Pier placement: pass 1, decisions, criteria |
+| 2 | Pier placement (redesigns River crossing and Heavy river) | Conditions, first slice: heavier loads, "how much can it take?", challenges |
+| 3 | Conditions, first slice | Real-bridges pack |
+| 4 | Real-bridges pack, slice 1 (masonry and the arch), then slice 2 (the train and the truss) | Earthquake, then wind, including the same physics on every device (§3a) |
+| 5 | Same physics on every device, then the earthquake | — |
+| 6 | Real-bridges pack, remaining slices, then wind (uplift and gusts, the Tacoma Narrows card) | — |
+
+**Why this order:**
+- **Pier placement goes first:** it's what the user asked for first, it follows on from the lesson check, and the river levels get redesigned once, before any conditions are calibrated on them.
+- **Conditions before the real-bridges pack:** it's smaller, it makes all ten existing levels worth replaying, and the new pack's levels get conditions from the start instead of being calibrated twice.
+- **Real bridges before the earthquake and wind:** the pack is the realism the user wants most. Wind belongs next to its Tacoma Narrows card.
+- **Same physics on every device before the earthquake:** shaking magnifies tiny differences between devices.
