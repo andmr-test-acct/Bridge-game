@@ -204,7 +204,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   | Level | Road, and the end of the first third | Hint 3 shows (checked against `src/levels/l0N.json`) |
   |---|---|---|
   | First crossing | x 0 to 8; up to x 2.67 | M1, M5, M6, M7 and M13: the first panel of road plus the first triangles (5 of 15 members) |
-  | Soft ground | x 0 to 8; up to x 2.67 | M1, M5, M6, M7 and M13 (5 of 15). The reference is the same truss as on First crossing |
+  | Soft ground | x 0 to 8; up to x 2.67 | M1, M5, M6, M7 and M13 (5 of 15). The reference is the same truss as on First crossing. *Revised 2026-12-16 (M15): M1, M5, M6, M7, M13, M16, M17 and M18 (8 of 21): the reference gained a braced strut from each lower anchor, and the left one is in the first third* |
   | River crossing | x 0 to 16; up to x 5.33 | M1, M2, M3, M5, M6, M7, M8, M9, M13 and M14: road to x 6 and the first triangles (10 of 30). No member reaches the pier, so no pier is shown |
 
 - **AC-M8-12** `[Logic]` (§8, §12). **The reference follows the level's rules.** Load into editor must give a design the editor itself would allow. So, on top of the M6 structure check, `validateLevel` rejects a `reference` in which any of the following is true:

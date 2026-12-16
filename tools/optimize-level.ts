@@ -164,13 +164,13 @@ function main(): number {
       for (const run of runsFor(level.id)) {
         // Against the budget and stars being set now, which is what the stored results are re-checked against.
         const r = runRestricted({ ...level, budget: want.budget, stars: want.stars }, run, { seed: result.seed, steps: result.steps, ...(timeLimit !== undefined ? { timeLimit } : {}), known });
-        restrictedResults[run] = { bestCost: r.best?.cost ?? null, design: r.best ? JSON.parse(JSON.stringify(r.best.design)) : null, seed: r.seed, steps: r.steps, fromKnown: true };
+        restrictedResults[run] = { bestCost: r.best?.cost ?? null, design: r.best ? JSON.parse(JSON.stringify(r.best.design)) : null, seed: r.seed, steps: r.steps, ...(known.length ? { fromKnown: true } : {}) };
         console.log(`  ${run}: ${r.best ? `best checked design costs ${money(r.best.cost)}` : 'no checked design found within the budget'}`);
       }
     }
     if (values.write && !result.stoppedByTimeLimit) {
       // Without --restricted, results stored earlier stay (calibrate-check flags them if they have drifted).
-      writeCalibration(entry, level, want, result, restrictedResults ?? level.calibration?.restricted);
+      writeCalibration(entry, level, want, result, restrictedResults ?? level.calibration?.restricted, known.length > 0);
     }
   }
   return exit;
@@ -180,12 +180,12 @@ function timeLimitMessage(r: OptimiserResult): string {
   return `Stopped by the time limit after ${r.stepsRun} of ${r.steps} steps: this result can't be reproduced. Re-run with --steps ${r.stepsRun} to reproduce it.`;
 }
 
-function writeCalibration(entry: LevelEntry, level: LevelSpec, want: ReturnType<typeof calibrate>, result: OptimiserResult, restricted?: Partial<Record<RestrictedRunId, RestrictedResult>>): void {
+function writeCalibration(entry: LevelEntry, level: LevelSpec, want: ReturnType<typeof calibrate>, result: OptimiserResult, restricted?: Partial<Record<RestrictedRunId, RestrictedResult>>, fromKnown = false): void {
   if (!entry.file || entry.text === null) throw new Error(`can't find the file of ${level.id} to write to`);
   const next = rewriteLevelFile(entry.text, {
     budget: want.budget,
     stars: want.stars,
-    calibration: { bestCost: result.best!.cost, design: JSON.parse(JSON.stringify(result.best!.design)), seed: result.seed, steps: result.steps, optimiser: OPTIMISER_VERSION, fromKnown: true, ...(restricted && Object.keys(restricted).length ? { restricted } : {}) },
+    calibration: { bestCost: result.best!.cost, design: JSON.parse(JSON.stringify(result.best!.design)), seed: result.seed, steps: result.steps, optimiser: OPTIMISER_VERSION, ...(fromKnown ? { fromKnown: true } : {}), ...(restricted && Object.keys(restricted).length ? { restricted } : {}) },
   });
   fs.writeFileSync(entry.file, next);
   console.log(`Wrote budget, stars and calibration to ${entry.file}`);

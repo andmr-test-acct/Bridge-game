@@ -31,7 +31,7 @@ A "matters" check passes when ignoring the lesson costs at least 10% more: for a
   - Soft ground has the new reference ($2,245) and the old two-anchor wood truss ($1,821), which passes only on the rock version.
 - **AC-M15-02** `[Logic]` (§12). **Calibration and restricted runs start from known designs.**
   - `optimiseLevel` takes `known: Design[]`. Each one that fits the run (allowed materials, the pier rule) is tried as a start alongside the usual starts. With none, the optimiser behaves exactly as before.
-  - `optimize-level -- <id> --write` (with or without `--restricted`) passes the level's known designs, and stores `fromKnown: true` on `calibration` and on each restricted result it writes.
+  - `optimize-level -- <id> --write` (with or without `--restricted`) passes the level's known designs, and stores `fromKnown: true` on `calibration` and on each restricted result it writes, when the level has known designs.
   - `calibrate-check` passes the known designs only to a result stored with `fromKnown: true`, so results stored before M15 re-run exactly as before.
   - The level schema accepts an optional boolean `fromKnown`. The exact errors are `calibration.fromKnown: must be true or false` and `calibration.restricted.<run>.fromKnown: must be true or false`.
   - *Probed 2026-12-16:* Cable stays' `no-cable` run, started from the wood truss, finds $5,063 in 1,000 steps.
@@ -62,7 +62,7 @@ A "matters" check passes when ignoring the lesson costs at least 10% more: for a
 - **AC-M15-08** `[Manual]`. **You play the new Soft ground** in the single-file build: the old light truss pulls out, spreading the load passes, and the hints and "Why this works" read well.
 
 ## Changes to earlier criteria (dated 2026-12-16)
-Revised with a dated note in their own files: AC-M5-28 (if its probe changes), AC-M10-17, AC-M11-06, AC-M11-09, AC-M11-13 (level 4's row), AC-M11-16, AC-M13-19 (the card's "why"), AC-M14-05 and AC-M14-10 (re-probed frames), AC-M14-19 (Soft ground's banks hold A1 and A3, A2 and A4).
+Each has a dated note in its own file: AC-M5-28 and 29 (the steel checks use the old two-anchor truss), AC-M8-11 (Soft ground's hint 3 gains the left strut, M16 to M18), AC-M10-17 (32 kN, the old reference kept inside the new one; M9's `soil-heavy` and `convoy-pullout` fixtures are pinned to the old anchors and reference), AC-M11-06, 09, 13 (level 4's row) and 16, AC-M13-19 (the card's "why"), AC-M14-05 (tags, and A1 loose on frame 100), AC-M14-19 (two soil anchors on each of Soft ground's banks), AC-M14-28 and 41 (Soft ground left out of the M13 and M14c baselines; the pull-out card's hash left out). AC-M14-10 needed no change.
 
 ## Sign-off checklist
 - [ ] AC-M15-08: you've played the new Soft ground.

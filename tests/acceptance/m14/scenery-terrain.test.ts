@@ -43,7 +43,8 @@ type Ground = 'rock' | 'soil' | 'high-rock';
 
 describe('AC-M14-19: the banks follow the level', () => {
   const GROUNDS: Record<string, { ground: Ground; soilAnchors: string[] }[]> = {
-    'soft-ground': [{ ground: 'soil', soilAnchors: ['A1'] }, { ground: 'soil', soilAnchors: ['A2'] }],
+    // Revised 2026-12-16 (M15): Soft ground has a lower soil anchor on each bank too.
+    'soft-ground': [{ ground: 'soil', soilAnchors: ['A1', 'A3'] }, { ground: 'soil', soilAnchors: ['A2', 'A4'] }],
     marsh: [{ ground: 'soil', soilAnchors: ['A1'] }, { ground: 'soil', soilAnchors: ['A2'] }, { ground: 'high-rock', soilAnchors: [] }, { ground: 'high-rock', soilAnchors: [] }],
     'last-crossing': [{ ground: 'soil', soilAnchors: ['A1'] }, { ground: 'soil', soilAnchors: ['A2'] }, { ground: 'high-rock', soilAnchors: [] }, { ground: 'high-rock', soilAnchors: [] }],
     'cable-stays': [{ ground: 'rock', soilAnchors: [] }, { ground: 'rock', soilAnchors: [] }, { ground: 'high-rock', soilAnchors: [] }, { ground: 'high-rock', soilAnchors: [] }],
@@ -87,7 +88,7 @@ describe('AC-M14-19: the banks follow the level', () => {
         if (b.ground === 'soil') expect(b.soilAnchors.length, `${level.id} bank ${i + 1}`).toBeGreaterThan(0);
       });
     }
-    expect(soilAnchors, 'fixture check: soil anchors were checked (Soft ground, Marsh, Last crossing)').toBe(6);
+    expect(soilAnchors, 'fixture check: soil anchors were checked (Soft ground, Marsh, Last crossing; 8 since M15, 2026-12-16)').toBe(8);
   });
 
   it('AC-M14-19: the scenery draws each ground: rock with the mood’s earth and cap, soil with the muddy cap, high rock with the outcrop where there is one; every bank outlined in #1e1b2e at 2.5 px', () => {
@@ -135,7 +136,7 @@ describe('AC-M14-19: validate-levels prints each bank’s ground', () => {
     const lines = r.stdout.split('\n');
     const i = lines.indexOf('  ✓ schema');
     expect(i, `a "✓ schema" line in:\n${r.stdout}`).toBeGreaterThanOrEqual(0);
-    expect(lines[i + 1]).toBe('  · scenery: mood farmland-afternoon; floor 4.7 m below the road (ditch, 0.3 m of water); bank 1: soil (anchor A1); bank 2: soil (anchor A2)');
+    expect(lines[i + 1]).toBe('  · scenery: mood farmland-afternoon; floor 4.7 m below the road (ditch, 0.3 m of water); bank 1: soil (anchors A1, A3); bank 2: soil (anchors A2, A4)'); // revised 2026-12-16 (M15)
     expect(lines.filter((l) => l.startsWith('  · calibrated')).length, 'the calibration note is still last').toBe(1);
   }, 60_000);
 
@@ -159,9 +160,10 @@ describe('AC-M14-19: validate-levels prints each bank’s ground', () => {
       message: 'scenery: mood canyon-sunset; floor 14 m below the road (canyon, no water); bank 1: soil (anchor A1); bank 2: soil (anchor A2); bank 3: high rock; bank 4: high rock',
     });
     const soft = rawLevel('l02.json') as { anchors: Record<string, unknown>[] };
-    const crowded = strip({ ...soft, mood: 'farmland-afternoon', anchors: [...soft.anchors, { ...soft.anchors[0], id: 'A3', y: -2 }] });
-    expect(validateLevel(crowded), 'fixture check: Soft ground with a third soil anchor on bank 1 is valid').toEqual([]);
-    expect(note(crowded).message).toContain('bank 1: soil (anchors A1, A3); bank 2: soil (anchor A2)');
+    // Revised 2026-12-16 (M15): Soft ground itself now has two soil anchors on each bank, so it is the crowded case.
+    const crowded = strip({ ...soft, mood: 'farmland-afternoon' });
+    expect(validateLevel(crowded), 'fixture check: Soft ground with two soil anchors on each bank is valid').toEqual([]);
+    expect(note(crowded).message).toContain('bank 1: soil (anchors A1, A3); bank 2: soil (anchors A2, A4)');
     const bare = strip(rawLevel('l01.json'));
     delete bare.mood;
     expect(note(bare).message).toContain('mood meadow-morning (default)');

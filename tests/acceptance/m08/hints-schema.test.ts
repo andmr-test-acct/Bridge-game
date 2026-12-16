@@ -184,7 +184,8 @@ describe('AC-M8-11: the starter levels have their hints', () => {
   // The members the criteria list for hint 3, checked against the reference designs in src/levels/l0N.json.
   const PARTIAL: Record<string, string[]> = {
     'first-crossing': ['M1', 'M5', 'M6', 'M7', 'M13'],
-    'soft-ground': ['M1', 'M5', 'M6', 'M7', 'M13'],
+    // Revised 2026-12-16 (M15): the reference gained a braced strut from each lower anchor; the left one is in the first third.
+    'soft-ground': ['M1', 'M5', 'M6', 'M7', 'M13', 'M16', 'M17', 'M18'],
     'river-crossing': ['M1', 'M2', 'M3', 'M5', 'M6', 'M7', 'M8', 'M9', 'M13', 'M14'],
   };
 
