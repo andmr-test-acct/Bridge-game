@@ -62,7 +62,7 @@ describe('AC-M15-05: Soft ground’s soil changes the answer', () => {
     const l = level();
     const ref = designOf(l, raw().reference);
     expect(checkReference(l, ref)).toMatchObject({ passes: true, robust: true });
-    expect(costOf(l, ref)).toBeLessThanOrEqual(l.stars.three);
+    expect(costOf(l, ref)).toBeLessThanOrEqual(l.stars!.three);
     const cal = raw().calibration as { bestCost: number; fromKnown?: boolean };
     expect(cal.fromKnown, 'recalibrated from the known designs').toBe(true);
     expect({ budget: l.budget, stars: l.stars }).toEqual(calibrate(cal.bestCost, l.difficulty));

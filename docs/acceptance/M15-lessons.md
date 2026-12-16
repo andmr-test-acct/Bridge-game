@@ -1,6 +1,6 @@
 # M15: Lesson check, Acceptance Criteria
 
-**Status:** **Approved 2026-12-16** (decisions below), being built on `claude/sharp-meitner-19xjn8`. Light route (agreed 2026-12-16): one chat probes, writes these criteria and their tests, builds, and hands over for your play-test, which is the sign-off.
+**Status:** **Done**, signed off on 2026-12-16 after your play-test (approved 2026-12-16; decisions below; built on `claude/sharp-meitner-19xjn8`). Light route (agreed 2026-12-16): one chat probes, writes these criteria and their tests, builds, and hands over for your play-test, which is the sign-off.
 **Goal:** every level's lesson changes the best answer. A lesson you can ignore at no cost isn't a lesson. A report shows where that holds, designs that people find become starting points for the optimiser, and Soft ground is redesigned so that its soil changes the answer.
 **Builds on:** M10 (optimiser, calibration, `calibrate-check`), M11 (restricted runs stored in `calibration.restricted`, AC-M11-06 to 09, 12 to 14), M9 (cards), M6 (saved designs load, AC-M6-15).
 
@@ -65,4 +65,4 @@ A "matters" check passes when ignoring the lesson costs at least 10% more: for a
 Each has a dated note in its own file: AC-M5-28 and 29 (the steel checks use the old two-anchor truss), AC-M8-11 (Soft ground's hint 3 gains the left strut, M16 to M18), AC-M10-17 (32 kN, the old reference kept inside the new one; M9's `soil-heavy` and `convoy-pullout` fixtures are pinned to the old anchors and reference), AC-M11-06, 09, 13 (level 4's row) and 16, AC-M13-19 (the card's "why"), AC-M14-05 (tags, and A1 loose on frame 100), AC-M14-19 (two soil anchors on each of Soft ground's banks), AC-M14-28 and 41 (Soft ground left out of the M13 and M14c baselines; the pull-out card's hash left out). AC-M14-10 needed no change.
 
 ## Sign-off checklist
-- [ ] AC-M15-08: you've played the new Soft ground.
+- [x] AC-M15-08: you've played the new Soft ground (signed off 2026-12-16: "seems fine").
