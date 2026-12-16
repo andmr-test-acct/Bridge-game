@@ -47,7 +47,20 @@ Light route (agreed 2026-12-16): one chat probes, proposes, writes short criteri
 - **Marsh drifted:** fresh soil best $5,178 (stored $5,739); fresh rock run $5,178 (stored $4,728, whose design still passes). Best known: rock $4,728 against soil $5,178, **+9.5%**, just under 10%.
 - Others re-ran as stored (Stronger stuff +21.5%; River crossing pier-without +32%; Heavy river $9,373 against $9,419).
 
-**Next:** the user answers the numbered questions (ID, thresholds, knownDesigns location, Soft ground idea, the road bug, Cable stays and Marsh). Then step 2 (criteria).
+**Decisions, 2026-12-16:** the user approved all seven recommendations: M15; thresholds 10% and 15%; known designs in `tests/fixtures/known-designs/`; Soft ground idea A at 32 kN; fix the road gap; Cable stays stored but not recalibrated; Marsh reported, with a backlog row.
+
+**Step 2 (criteria), done:** `docs/acceptance/M15-lessons.md` (AC-M15-01 to 07 logic, 08 manual). The dated revisions are in M10 (AC-M10-17), M11 (06, 09, 13's row, 16) and M13 (AC-M13-19's card "why"). M15 is `in-progress` in `tests/milestones.json` and in the README. Marsh has a backlog row in REQUIREMENTS §16.
+**Step 3 (tests and build):** the tests are in `tests/acceptance/m15/`; all 28 pass. Built:
+- `src/validation/lessons.ts` (thresholds, checks per level, verdicts, best known cost, table) and `tools/lessons.ts` (`npm run lessons [-- id] [--run]`);
+- `tools/lib/known.ts`, and the optimiser's `known` option (known designs are tried after the usual starts; none means exactly as before);
+- `optimize-level` passes known designs and writes `fromKnown: true`; `calibrate-check` passes them only to results stored with `fromKnown`; schema and types accept `fromKnown`;
+- the road gap fix: a tolerance of 1 cm, used only when the strict lookup finds nothing, so every older run is unchanged frame for frame;
+- the card's new "why";
+- Soft ground (`src/levels/l02.json`): four soil anchors at 32 kN, the four-anchor reference, new words, recalibrated to $2,245, budget $3,250, ★★ $2,800, ★★★ $2,350, rock-anchors $1,821;
+- known designs for Cable stays and Soft ground; Soft ground's wrong attempt is now the old two-anchor wood truss (the steel version of the new reference passes);
+- CI: M15 runs with M10 to M14; `calibrate.yml` also watches the known designs and the tools.
+
+**Still to do:** the earlier criteria's re-probed tests (AC-M5-28, AC-M8-11's hint 3, AC-M10-17, AC-M11-16, AC-M14-05, 10 and 19), after the regression run; then step 4: the single-file build for the user's play-test.
 
 ## Current build: M14d, speed, size and "nothing else changes" (branch `claude/bridge-m14d-build`, from `main` ff1a9e9, started 2026-12-09; **merged 2026-12-09**)
 **Status: merged** (PR #37, `main` 6f03a71; full CI green on a9f9bd8, 0 behind), then the fix below (PR #38, `main` 377b8a1). AC-M14-25 to 28 and 42 are on M14's `built` list. M14 stays `in-progress` until the user's play-test and sign-off. *(Status from the build branch's handoff commits 44453ba and 43c3aac, merged by hand in planning's docs sync, 2026-12-09.)*
