@@ -60,7 +60,10 @@ Light route (agreed 2026-12-16): one chat probes, proposes, writes short criteri
 - known designs for Cable stays and Soft ground; Soft ground's wrong attempt is now the old two-anchor wood truss (the steel version of the new reference passes);
 - CI: M15 runs with M10 to M14; `calibrate.yml` also watches the known designs and the tools.
 
-**Still to do:** the earlier criteria's re-probed tests (AC-M5-28, AC-M8-11's hint 3, AC-M10-17, AC-M11-16, AC-M14-05, 10 and 19), after the regression run; then step 4: the single-file build for the user's play-test.
+**Earlier criteria revised (done):** AC-M5-28/29, AC-M8-11, AC-M10-17, AC-M11-16, AC-M13-19, AC-M14-05, 19, 28 and 41, each with a dated note (the list is in M15-lessons.md). M9's `soil-heavy` and `convoy-pullout` fixtures are pinned to Soft ground's old anchors and reference. `fromKnown` is written only when a level has known designs.
+**Local results (2026-12-16):** unit and integration 615 passed; logic acceptance tests of M5, M8 to M11 and M13 to M15, 676 passed; typecheck clean; trace: M15 has 7 of 7 automated criteria covered. `calibrate-check` on Soft ground and Cable stays is within 10%. Browser tests not run locally (CI's ready run covers them; the M13 specs open Soft ground but don't pin its design).
+**Step 4 (done):** `npm run build:single` → `dist-single/bridge-game.html`, sent to the user for the play-test (AC-M15-08). Screenshot check: four "32 kN" anchors and the new description show.
+**Next:** the user's play-test of Soft ground is the sign-off. Then M15 becomes `done`, and a draft PR when the user asks. Fixes from the play-test go on this branch.
 
 ## Current build: M14d, speed, size and "nothing else changes" (branch `claude/bridge-m14d-build`, from `main` ff1a9e9, started 2026-12-09; **merged 2026-12-09**)
 **Status: merged** (PR #37, `main` 6f03a71; full CI green on a9f9bd8, 0 behind), then the fix below (PR #38, `main` 377b8a1). AC-M14-25 to 28 and 42 are on M14's `built` list. M14 stays `in-progress` until the user's play-test and sign-off. *(Status from the build branch's handoff commits 44453ba and 43c3aac, merged by hand in planning's docs sync, 2026-12-09.)*
