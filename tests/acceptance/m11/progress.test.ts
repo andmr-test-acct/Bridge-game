@@ -98,10 +98,12 @@ describe('AC-M11-16: re-set thresholds don’t re-score saved stars', () => {
       const now = byId(BUNDLED_LEVEL_JSON as (LevelSpec & { reference: Design })[], id);
       expect([now.terrain, now.road, now.buildArea, now.gridSpacing, now.pierSlots ?? null], `${id}: geometry`).toEqual([was.terrain, was.road, was.buildArea, was.gridSpacing, was.pierSlots ?? null]);
       const anchor = (a: LevelSpec['anchors'][number]) => ({ ...a, capacity: undefined });
-      expect(now.anchors.map(anchor), `${id}: anchors`).toEqual(was.anchors.map(anchor));
-      for (const a of now.anchors) if (a.type === 'soil') expect(a.capacity, `${id} ${a.id}`).toBe(40);
-      expect(now.reference.joints.map((j) => j.id), `${id}: reference joint IDs`).toEqual(was.reference.joints.map((j) => j.id));
-      expect(now.reference.members.map((m) => m.id), `${id}: reference member IDs`).toEqual(was.reference.members.map((m) => m.id));
+      // Revised 2026-12-16 (M15): Soft ground gains A3 and A4 and goes to 32 kN, and its reference gains members. The old
+      // anchors and reference IDs are kept (they come first), so saved designs still load.
+      expect(now.anchors.slice(0, was.anchors.length).map(anchor), `${id}: anchors`).toEqual(was.anchors.map(anchor));
+      for (const a of now.anchors) if (a.type === 'soil') expect(a.capacity, `${id} ${a.id}`).toBe(id === 'soft-ground' ? 32 : 40);
+      expect(now.reference.joints.map((j) => j.id).slice(0, was.reference.joints.length), `${id}: reference joint IDs`).toEqual(was.reference.joints.map((j) => j.id));
+      expect(now.reference.members.map((m) => m.id).slice(0, was.reference.members.length), `${id}: reference member IDs`).toEqual(was.reference.members.map((m) => m.id));
     });
   });
 

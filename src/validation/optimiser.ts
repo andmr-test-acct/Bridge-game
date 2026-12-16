@@ -33,6 +33,11 @@ export interface OptimiserOptions {
   rockAnchors?: boolean;
   /** Seconds; only a safety stop (default 300). */
   timeLimit?: number;
+  /**
+   * Designs people have found (M15, AC-M15-02), tried as starts besides the usual ones, made to fit the run like the
+   * reference. With none (the default), the optimiser behaves exactly as before.
+   */
+  known?: Design[];
 }
 
 export interface OptimiserResult {
@@ -94,9 +99,11 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
    * The reference, with any member in a material that isn't allowed made of the strongest one that is. A member too long
    * for that material is left out instead (the design is then checked like any other, so one that needed it is rejected).
    */
-  const adaptedReference = (): Design | null => {
-    if (!reference || !piersFit(reference)) return null;
-    const d = structuredClone(reference);
+  const adaptedReference = (): Design | null => adapt(reference);
+  /** Any design made to fit the run, as the reference is (M15: known designs too). */
+  function adapt(from: Design | null): Design | null {
+    if (!from || !piersFit(from)) return null;
+    const d = structuredClone(from);
     const p = positionsOf(d, anchorsWithPiers(work, d.piers));
     if (!strongest && d.members.some((m) => !allowed.includes(m.material))) return null;
     d.members = d.members.filter((m) => {
@@ -110,7 +117,7 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
     const used = new Set(d.members.flatMap((m) => [m.a, m.b]));
     d.joints = d.joints.filter((j) => used.has(j.id));
     return d;
-  };
+  }
   const mesh = (): Design => buildMesh(work, { materials: allowed, piers: pierOption === 'with' ? slots : [] });
   // The starts, in groups tried in turn: the reference made to fit (unless the mesh is asked for), conventional layouts
   // (when asked for), and last the mesh, which is also the fall-back when nothing before it gave a checked design.
@@ -402,6 +409,14 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
         }
       }
     }
+  }
+  // Known designs (M15): always tried, after the groups, whatever those found; each made to fit the run first.
+  for (const k of opts.known ?? []) {
+    const d = adapt(k);
+    if (!d) continue;
+    delete d.origin;
+    considerStart(d);
+    for (const downgrade of [false, true]) consider(fullyStressed(d, downgrade));
   }
   // From templates, restarts come back to the best of them: the first one is an arbitrary place to start over from.
   if (opts.start === 'template' && bestNow()) start = bestNow()!.design;

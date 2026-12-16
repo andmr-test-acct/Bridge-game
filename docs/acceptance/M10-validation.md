@@ -122,6 +122,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - AC-M5-28's check: the wood-to-steel version's static worst case is soil anchor A1 at over 100%;
     - that version's test still ends with A1 pulling out;
     - M9's `soil-heavy` and `convoy-pullout` fixtures still pull out A1.
+  - *Revised 2026-12-16 (M15, Soft ground redesigned):* Soft ground is now 32 kN, with four soil anchors (AC-M15-05). The test checks 32 kN on every anchor and no "39 kN" or "40 kN" in its words. The old reference must be kept inside the new one (same IDs and positions), not be equal to it. The wood-to-steel check uses the old two-anchor reference. The M9 fixtures `soil-heavy` and `convoy-pullout` keep Soft ground's old anchors (A1 and A2 at 40 kN) and old reference, and must still pull out A1.
 
 ## Optimiser and calibration (step 3)
 - **AC-M10-09** `[Logic]` (§12). *Revised 2026-11-25 (the algorithm).* **The optimiser finds a cheaper design it has checked.**

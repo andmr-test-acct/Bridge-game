@@ -184,6 +184,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     - *Probed 2026-12-01:* scratch `contrast.ts` → against today's bank earth `#9a7b5f`, the plate is **1.06:1** and the footing 1.49:1; the ink outline is 4.29:1. Until M14c's moods, the plate and footing read by their outline, not their fill (check in play-test).
   - **A loose anchor** (Test mode and the replay): `loose: true`. The triangle turns white with a `#d32f2f` outline, as today, and the plate, stakes and tag move with the freed joint (decision 8). The replay's ring (AC-M7-10) and "anchor pulled out" wording point at the same place.
     - *Probed 2026-12-01:* `npm run probe -- soft-ground --wrong soft-ground` → A1 pulls out at 103% (41.03 of 40 kN) at t = 1.67 s.
+  - *Revised 2026-12-16 (M15, Soft ground redesigned):* Soft ground's soil tags are "32 kN" on A1 to A4. Its wrong attempt is now the two-anchor wood truss, so A1 comes loose on frame 100 (re-probed; was 101).
 - **AC-M14-06** `[Logic]` (§7.1; brief §3.8; AC-M6-04, AC-M9-24). **Piers and the build area.**
   - **An unbought slot** (`state: 'slot'`): a ghost of the column, `#ffffff` at alpha 0.35, with a dashed ink outline (`dashed: true`) and a cream tag reading `"Pier $1,500"` (the cost with a thousands comma). An unbought slot is still not selectable (AC-M9-24) and still bought by a tap (AC-M6-04).
     - *Probed 2026-12-01:* scratch over `LEVELS` → River crossing P1 "Pier $1,500"; Heavy river P1 "Pier $3,000"; no other level has a slot.
@@ -393,6 +394,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     2. a soil anchor lies on its outline (within 0.01 m) → `soil`, with those anchors in `soilAnchors`;
     3. otherwise → `rock`.
     - *Probed 2026-12-07:* scratch `m14c/ground.ts` →
+  - *Revised 2026-12-16 (M15):* Soft ground's banks each hold two soil anchors (A1 and A3, A2 and A4), so the note reads "bank 1: soil (anchors A1, A3); bank 2: soil (anchors A2, A4)". Soft ground itself is now the several-anchors-on-one-bank case.
 
       | Level | Banks |
       |---|---|
@@ -1348,6 +1350,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - `sceneryOf(level, camera, opts)` gives the same `Scenery` as before for every bundled level, look, camera and clock (deep-equal to M14c's result in the existing AC-M14-17 to 24 tests), and its `props`, `banks`, `floor` and `farWall` equal the facts'.
   - **Speed (a target):** after a first call, 200 calls of `sceneryOf` on Heavy river with 200 different clocks and cameras take at most **1 ms each on average** in Node.
     - *Probed 2026-12-08:* scratch `m14d/bench.mts` (Node, today's `sceneryOf`) → First crossing 3.4 ms a call, **Heavy river 10.5 ms**, Last crossing 0.5 ms. With the props worked out once (scratch build), the browser's time for `sceneryOf` dropped from 3.7 to 0.04 ms (laptop) and from 16.8 to 0.27 ms (iPad canvas, CPU slowed 4×).
+  - *Revised 2026-12-16 (M15):* Soft ground's stored scenery hashes no longer apply (its anchors changed on purpose); its other checks still do.
 - **AC-M14-25** `[Logic]` + `[Browser]` (§11; brief §5.1; decision 5, revised by Q2). **Two cached layers, rebuilt only when the view changes.**
   - **Layers:** `back` and `front`, as in the Conventions, each the main canvas's backing-store size: on the iPad (1024 × 768 at DPR 2) 2048 × 1536 device px, about 12.6 MB each.
   - **Rebuilt (once, 150 ms after the last change)** when: a level opens (including the sandbox and a restart); the canvas changes size (a window resize, an iPad rotation); the device pixel ratio changes; the camera pans or zooms by any amount, whether by a gesture, the fit-view button or a re-framing (AC-M13-02, M14e's 30 px flag rule). Force Analysis opening or closing, when it re-frames the camera (AC-M13-02): one rebuild each, 150 ms after. *Revised 2026-12-09 (Force Analysis re-frames the camera, AC-M13-02; the user agreed): found in M14d's build, opening it shrinks the free rectangle by 72 px and moves the camera (zoom 67.59 → 64.42 on First crossing at 1280 × 800); closing it puts it back.*
@@ -1398,6 +1401,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - *Probed 2026-12-08:* scratch `m14d/capture.mts` and `capture-full.mts`, run on a worktree of `2eccf52` and on `main` (`4ca92ea`) → **byte-identical**: ten references (all wins, 4.17 to 13.68 s), ten wrong attempts (all `vehicle_fell`, rules as AC-M11-13), 20 frame hashes, and all 20 validation reports once the one `scenery` check each is left out. The capture takes 1.4 s; `validateLevelFully` over the 20 files 11 s (Last crossing 4.0 s, The canyon 2.3 s).
   - `npm run probe -- heavy-river` (2026-12-08) → "Cost $9,419 of budget $12,700 (74%)", "win (reached_goal) after 9.18 s", "no member or anchor failed", as in pass 1.
   - *Re-probed 2026-12-09 on `main` `c0ba6b5`:* `npm run probe -- heavy-river` → the same three lines; `--wrong heavy-river` → "lose (vehicle_fell) after 2.4 s", "first failure: M18 (wood) buckling at 100%, -61.69 of 61.69 kN, t = 2.33 s", as in pass 1. The full capture against `2eccf52` is run when the test's fixture is written.
+  - *Revised 2026-12-16 (M15):* Soft ground is left out of the comparison (redesigned on purpose, AC-M15-05). For runs that end in `anchor-pullout`, the card's hash is left out, because its "why" was reworded (AC-M13-19); the rule and title still compare. Every other field of the other nine levels, frame hashes included, still matches, which also shows the road gap fix (AC-M15-07) changed nothing else.
 
 ### Interactions (which wins)
 - **The picture wins over the cache:** when the cache is stale, off or being rebuilt, the scenery is drawn live, so a frame is never blank or out of date (AC-M14-42).

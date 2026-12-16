@@ -15,9 +15,13 @@ import { REPO_ROOT } from '../../support/repo';
 const build = useTestBuild();
 const levelJson = (n: number) => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, `src/levels/l0${n}.json`), 'utf8')) as { reference: { members: { material: string }[] } };
 
+// Revised 2026-12-16 (M15): Soft ground's new reference has struts to the lower anchors and passes in steel, so the steel
+// check uses the old two-anchor reference (tests/fixtures/validation/fragile.json) on today's level.
+const OLD_SOFT_REFERENCE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/validation/fragile.json'), 'utf8')).reference as { members: { material: string }[] };
+
 async function openWithReference(page: import('@playwright/test').Page, n: number, steel = false) {
   const level = levelJson(n);
-  const design = structuredClone(level.reference);
+  const design = structuredClone(steel && n === 2 ? OLD_SOFT_REFERENCE : level.reference);
   if (steel) for (const m of design.members) if (m.material === 'wood') m.material = 'steel';
   await openLevel(page, build.url(), level);
   await page.evaluate((json) => window.__bridgeTest!.loadDesign(json), JSON.stringify(design));

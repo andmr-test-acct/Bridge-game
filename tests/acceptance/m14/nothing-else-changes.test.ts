@@ -39,10 +39,21 @@ describe('AC-M14-28: nothing else changes (against the M13 build, 2eccf52)', () 
     expect(Object.keys(got.levels).length, 'fixture check: ten levels captured').toBe(10);
     const refs = Object.values(got.levels).filter((l) => l.reference && l.wrong).length;
     expect(refs, 'fixture check: a reference and a wrong attempt each').toBe(10);
-    const levelsOnly = (b: Baseline) => ({ ...b, fixtures: {} });
+    // Revised 2026-12-16 (M15): Soft ground was redesigned on purpose (AC-M15-05), so it's left out; the other nine must match.
+    const CHANGED_SINCE = ['soft-ground'];
+    // The anchor-pullout card's "why" was reworded on purpose (AC-M13-19, revised 2026-12-16): for those runs the card's hash
+    // and the entry's overall hash are left out; the rule and title (summary.diagnosis) and every other field still compare.
+    const entry = (e: Baseline['levels'][string]['reference']) => {
+      if (!e || !e.summary.diagnosis?.startsWith('anchor-pullout')) return e;
+      const { diagnosis: _d, ...fields } = e.fields;
+      return { ...e, fields, hash: '' };
+    };
+    const others = (levels: Baseline['levels']) =>
+      Object.fromEntries(Object.entries(levels).filter(([id]) => !CHANGED_SINCE.includes(id)).map(([id, l]) => [id, { ...l, reference: entry(l.reference), wrong: entry(l.wrong) }]));
+    const levelsOnly = (b: Baseline) => ({ ...b, levels: others(b.levels), fixtures: {} });
     const diff = firstDifference(levelsOnly(WANT), levelsOnly(got));
     expect(diff, diff ?? '').toBeNull();
-    expect(got.levels).toEqual(WANT.levels);
+    expect(others(got.levels)).toEqual(others(WANT.levels));
   });
 
   it('AC-M14-28: the ten validation fixtures’ reports (without the scenery checks) equal the M13 build’s', () => {
