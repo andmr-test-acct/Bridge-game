@@ -63,6 +63,7 @@ The geometry, costs and thresholds are set while authoring and are recorded here
     - **river:** there's at least one pier slot, between `road.start.x` and `road.end.x`;
     - **canyon:** no anchor or pier slot lies strictly between `road.start.x` and `road.end.x`; the banks reach at least 12 m below the road; and at least two anchors are 4 m or more above the road.
   - **Spans:** 8 m for "short" (levels 1 and 4), 12 to 14 m for "medium" (2 and 3), 16 to 20 m for "long" (5 to 8), and 24 m or more for "very long" (9 and 10).
+  - *Revised 2026-12-16 (M16 pier placement): rows 5 and 8: terrain 'River, three pier slots priced by depth' and 'River, five pier slots priced by depth'; level 8's lesson becomes 'A pier, or steel'; wrong attempts as AC-M16-08.*
 - **AC-M11-02** `[Logic]` (§6). *Revised 2026-11-29.* **Materials arrive in order and stay.**
   - Levels 1 and 2 allow road and wood.
   - Levels 3 to 5 add steel.
@@ -81,6 +82,7 @@ The geometry, costs and thresholds are set while authoring and are recorded here
   - a `why` text (AC-M9-20);
   - `difficulty` and `tags` (decision 5). `tags` is 1 to 4 lower-case words, for example `["truss", "wood"]`, and it must name the level's terrain.
   - **Hint 3 shows the key material** (*new 2026-11-29*): on level 3 it shows at least one steel member, and on levels 6 to 10 at least one cable. Where the first third doesn't, the level has a `hints.partial` override.
+  - *Revised 2026-12-16 (M16 pier placement): level 8's reference has no cable now, so level 8 is exempt from 'hint 3 shows the key material'; its hint 3 shows the piers instead (AC-M16-14).*
 - **AC-M11-05** `[Logic]` (§12). *Revised 2026-11-29.* **Every level is validated and calibrated.**
   - `npm run validate-levels` passes for all ten levels. Strength-heuristic warnings are allowed, but each is listed in the sign-off (decision 7).
   - Every level has a `calibration` (AC-M10-11), stored with `optimize-level --write`. Its `budget` and `stars` are exactly what `calibrate(calibration.bestCost, difficulty)` gives.
@@ -97,6 +99,7 @@ These checks use M10's restricted runs (AC-M10-16). Their results are stored and
   - A checked design exists with `--pier with` and another with `--pier without`, and both cost at or under the level's budget.
   - Neither best cost is more than 25% above the other, so neither choice is obviously wrong.
   - *Revised 2026-11-29 (from the M11 build):* on level 5 the limit is **35%**; level 8 keeps 25%. River crossing's pier costs $1,500, which is fixed, and the no-pier design costs 32% more than the one with the pier ($6,809 against $5,142), so the pier is the better choice but the other still works within the budget.
+  - *Revised 2026-12-16 (M16 pier placement): replaced by AC-M16-04's lesson rows (no pier against one pier; 0, 1 and 2 piers; the deepest spot alone).*
 - **AC-M11-08** `[Logic]` (§7.1). *Revised 2026-11-29.* **The canyon needs cables (levels 9 and 10).**
   - With `--materials road,wood,steel`, starting from the mesh, the run finds no checked design within the budget (exit code 3, AC-M10-16).
 - **AC-M11-09** `[Logic]` (§7.3). *Revised 2026-11-29.* **Cables matter (level 6).**
@@ -107,11 +110,13 @@ These checks use M10's restricted runs (AC-M10-16). Their results are stored and
 - **AC-M11-12** `[Logic]` (§6, §7.3). *New.* **Steel matters (levels 3 and 8).** With `--materials road,wood`, starting from the mesh:
   - on level 3, the best checked cost is above `stars.three`;
   - on level 8, no checked design is found within the budget.
+  - *Revised 2026-12-16 (M16 pier placement): level 8's steel check runs with no pier (`no-pier-no-steel`, AC-M16-04).*
 - **AC-M11-13** `[Logic]` (§9). *New.* **The typical wrong first attempt gets the intended card.**
   - For each level there's a fixture of the "typical wrong first attempt" in the table, in `tests/fixtures/levels-wrong/<id>.json`.
   - On the real level, its test fails.
   - M9's `diagnose` chooses the rule named in the table.
   - *Revised 2026-11-29 (from the M11 build):* on the real canyon, the long deck truss's bottom chord pulls apart before anything buckles, so level 9's card is `bottom-chord-tension` (not `buckling`). Level 10's wrong attempt is a deep all-steel Warren truss with no cables, resting on the two soil anchors; it is so heavy that soil anchor A1 pulls out (`anchor-pullout`). Cables tied to the soil anchors at road level can't pull an anchor out: they break or go slack first (`cable-slack-collapse`), so they aren't the attempt.
+  - *Revised 2026-12-16 (M16 pier placement): both rivers' wrong attempts are replaced by `tests/fixtures/m16/wrong/` (AC-M16-08).*
 
 ## Saved data from before M11
 - **AC-M11-15** `[Logic]` (§2, §11). *New (decision 1).* **Re-ordered levels stay open.**
@@ -138,6 +143,7 @@ These checks use M10's restricted runs (AC-M10-16). Their results are stored and
     - read the stored results and check the conditions of AC-M11-06 to 09 and 12 against today's budget and stars;
     - re-run each stored `design` with the margin (AC-M10-07) and recompute its cost. A result that no longer passes, or whose cost has moved by more than 10%, fails with the M10 drift message.
   - **`npm run calibrate-check`** (M10 decision 5: on pull requests that touch physics, materials, vehicles, levels or validation, and on demand) also re-runs every restricted run with its stored seed and steps. It fails when a condition no longer holds.
+  - *Revised 2026-12-16 (M16 pier placement): new run keys `one-pier`, `two-piers`, `deep-pier` and `no-pier-no-steel`; `pier-with` and `pier-without` are retired for the two rivers (AC-M16-04).*
 
 ## Player experience
 - **AC-M11-10** `[Browser]` (TESTING §5). *Revised 2026-11-22 for M8, and again 2026-11-29.* **WF-11, the full campaign.**

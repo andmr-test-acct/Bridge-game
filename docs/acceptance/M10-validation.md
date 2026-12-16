@@ -161,6 +161,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Without a `difficulty`, calibrating fails with "difficulty: needed to calibrate the budget (1 easiest to 10 hardest)".
   - **`--write`** sets `budget`, `stars` and `calibration` (`bestCost`, `design`, `seed`, `steps`, `optimiser`) in the level's JSON file. It changes nothing else: `reference`, `hints`, `why` and the layout of the rest of the file stay byte-for-byte the same (decision 3).
   - **Without `--write`**, the tool prints what it would set: "Would set: budget $2,500 → $2,750; ★★ $2,100 → $2,330; ★★★ $1,900 → $1,910." and writes nothing.
+  - *Revised 2026-12-16 (M16 pier placement): `--write` calibrates levels with two or more pier slots with `pier: 'choose'` (AC-M16-03); `calibration.design.piers` records the set.*
 - **AC-M10-12** `[Logic]` (§12). *Revised 2026-11-25 (two levels of drift check; decision 5).* **Drift.**
   - **The quick check, in `validate-levels` on every push:**
     - the stored `calibration.design` must still pass with the margin;
@@ -171,6 +172,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - it re-runs the optimiser with each level's stored `seed` and `steps`;
     - it fails when a new best cost differs by more than 10% from `calibration.bestCost`: "Level 2 (soft-ground): best cost changed −12% ($1,821 → $1,602). Recalibrate with `npm run optimize-level -- soft-ground --write`".
     - It runs on pull requests that touch `src/core/materials.ts`, `src/core/vehicles.ts`, `src/physics/**`, `src/levels/**` or `src/validation/**`, and on demand: `workflow_dispatch`, or locally with `npm run calibrate-check`, which runs `optimize-level -- --all --check` (AC-M10-15). *Revised 2026-11-25 (decision 5): there's no nightly run.*
+  - *Revised 2026-12-16 (M16 pier placement): `calibrate-check` re-runs only the stored pier sets (AC-M16-04).*
 - **AC-M10-16** `[Logic]` (§12; for M11's AC-M11-06 to 08). *New.* **Restricted runs.**
   - `--materials road,wood,steel` limits the optimiser to those materials, for example "no cables".
   - `--pier with` or `--pier without` fixes the pier, while `free` (the default) lets it be bought or sold.
@@ -178,6 +180,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - A restricted run never `--write`s. It reports its best cost, or "no checked design found within the budget" with exit code 3.
   - Checked on a fixture: with `--pier without`, River crossing's result buys no pier.
   - *Revised 2026-12-01 (user's agreement):* the River crossing check never tested the pier: probed 2026-12-01, `optimiseLevel` on River crossing with `pier: 'without'` takes 20 s at 0 steps and 55 s at 30, and finds no checked design, so the pier assertion was skipped. It's now checked on the `fx-easy` fixture with one pier slot added (P1 at x = 4): with `--pier without` (5 steps) a checked design is found and buys no pier; with `--pier with` (5 steps, the reference buying P1) the design buys P1. The test takes about 2 s.
+  - *Revised 2026-12-16 (M16 pier placement): the restricted run keys change (see AC-M11-14's note): `pier-with` is retired.*
 
 ## The tool, its report and CI (step 4)
 - **AC-M10-13** `[Logic]` (§12). *Revised 2026-11-25 (exact output; the hint lines were revised on 2026-11-22).* **`validate-levels`.**
@@ -210,6 +213,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     Each ✗ line starts with its reason code.
   - **`--json`** prints the same results as JSON, `{ levels: LevelReport[]; passed; failed; warnings; seconds }`, for CI and tests.
   - **Exit codes:** 0 when every level passes (warnings allowed), 1 when any fails, 2 on a usage error (an unknown flag, an unreadable folder, or no levels found).
+  - *Revised 2026-12-16 (M16 pier placement): `validate-levels` also prints the rivers' scenery note (the bed) and an info line for the feasibility lower bound with every pier bought (AC-M16-02).*
 - **AC-M10-14** `[Logic]` (§14.2). *Revised 2026-11-25.* **Node only.**
   - Validation and the optimiser run in Node without a browser.
   - `src/validation/` is already covered by the DOM-free lint rule (AC-M2-11). `tools/validate-levels.ts` and `tools/optimize-level.ts` import nothing from `src/ui` or `src/render`.

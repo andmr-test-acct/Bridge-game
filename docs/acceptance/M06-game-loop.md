@@ -29,6 +29,7 @@
   - *Revised by AC-M13-08 (2026-11-30):* buying a pier now attaches any of your joints at its top, in the same undo step.
   - **In the UI:** an unbought slot is drawn as a dashed pier outline with its price. Tapping or clicking it buys the pier: it's drawn solid, its anchor appears, and the cost display goes up. Tapping it again sells it, and any members attached to its anchor are removed in the same undoable step. Members can only attach to a pier once it's bought.
   - *Amended 2026-11-29 (from M9 play-testing):* a bought pier can also be selected with the Select tool and sold with Delete, as one undo step. That's specified and tested as M9's AC-M9-24, so this done criterion's tests don't change.
+  - *Revised 2026-12-16 (M16 pier placement): with the Build tool, a pier is bought or sold only from its part below the build area or its tag; inside the build area a press places a member (AC-M16-11). The Select tool still selects a bought pier anywhere in its column.*
 - **AC-M6-05** `[Logic]` (§7.1). A level's anchors keep their type (rock or soil) and their pull-out capacity all the way into the simulation.
 
 ## Flow and progression
@@ -80,6 +81,7 @@
     - that members attach to the pier only once it's bought, so joints you built at that spot before buying stay separate from it.
   - If you buy the pier while one of your joints already sits on its top, the message area says that joint isn't attached to the pier, and that you should rebuild those members onto the pier. The game doesn't connect them for you.
   - The note is hidden on the menus and while a test runs.
+  - *Revised 2026-12-16 (M16 pier placement): a level with several pier slots gets a note that gives the price rule instead of one price (AC-M16-08); one-slot levels keep this wording.*
 
 ## Saving progress
 - **AC-M6-15** `[Browser]` (§2). The following are saved to `localStorage`, and reloading the page restores them all:
