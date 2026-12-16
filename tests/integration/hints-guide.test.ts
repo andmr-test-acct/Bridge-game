@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes.
 // Integration (M8): hints, the visit and the confirmation, the guide drawn and snapped to, Load into editor, and the
 // result flowing into progress, the result panel's stars and the level list. Real Game, editor, builder, progress and
 // simulation; only storage and the canvas are stand-ins.
@@ -6,7 +7,7 @@ import type { Vec2 } from '../../src/core/geometry';
 import { MATERIALS } from '../../src/core/materials';
 import { Game } from '../../src/game';
 import { referenceOf } from '../../src/learning/solution';
-import { LEVELS } from '../../src/levels';
+import { LEVELS_FROZEN as LEVELS } from '../support/m16-frozen';
 import { starStates } from '../../src/scoring/stars';
 import { Camera } from '../../src/render/camera';
 import { DESIGN_COLOURS, drawDesign } from '../../src/render/design-renderer';

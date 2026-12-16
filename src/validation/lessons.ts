@@ -31,12 +31,18 @@ export interface LessonCheck {
 export const LESSONS: Record<string, LessonCheck[]> = {
   'stronger-stuff': [{ lesson: 'Put steel where the force is', kind: 'matters', with: 'level', without: 'no-steel', dearer: 'without' }],
   'soft-ground': [{ lesson: 'Spread the load (soil against rock)', kind: 'matters', with: 'level', without: 'rock-anchors', dearer: 'with' }],
-  'river-crossing': [{ lesson: 'A pier, or a longer span?', kind: 'choice', with: 'pier-with', without: 'pier-without' }],
+  'river-crossing': [
+    { lesson: 'A pier, or a longer span?', kind: 'choice', with: 'one-pier', without: 'pier-without' },
+    { lesson: 'Where to put the pier', kind: 'matters', with: 'one-pier', without: 'deep-pier', dearer: 'without' },
+  ],
   'cable-stays': [{ lesson: 'Cables only pull', kind: 'matters', with: 'level', without: 'no-cable', dearer: 'without' }],
   marsh: [{ lesson: 'Back to firm ground (soil against rock)', kind: 'matters', with: 'level', without: 'rock-anchors', dearer: 'with' }],
   'heavy-river': [
-    { lesson: 'A pier, or a longer span?', kind: 'choice', with: 'pier-with', without: 'pier-without' },
-    { lesson: 'Heavier loads need steel', kind: 'matters', with: 'level', without: 'no-steel', dearer: 'without' },
+    { lesson: 'No pier, or one?', kind: 'choice', with: 'one-pier', without: 'pier-without' },
+    { lesson: 'One pier, or two?', kind: 'choice', with: 'two-piers', without: 'one-pier' },
+    { lesson: 'No pier, or two?', kind: 'choice', with: 'two-piers', without: 'pier-without' },
+    { lesson: 'Where to put the pier', kind: 'matters', with: 'one-pier', without: 'deep-pier', dearer: 'without' },
+    { lesson: 'Without a pier, the heavy truck needs steel', kind: 'matters', with: 'pier-without', without: 'no-pier-no-steel', dearer: 'without' },
   ],
   'the-canyon': [{ lesson: 'Hang the deck from above', kind: 'matters', with: 'level', without: 'no-cable', dearer: 'without' }],
   'last-crossing': [
@@ -83,6 +89,9 @@ export function keepsTo(level: LevelSpec, ref: RunRef, design: Design): boolean 
   const opts = runOptions(level, ref);
   if (opts.materials && !design.members.every((m) => opts.materials!.includes(m.material))) return false;
   const piers = design.piers ?? [];
+  // M16: an exact set, or a number of piers.
+  if (opts.piers && !(opts.piers.length === piers.length && opts.piers.every((p) => piers.includes(p)))) return false;
+  if (opts.pierCount !== undefined && piers.length !== opts.pierCount) return false;
   if (opts.pier === 'without' && piers.length) return false;
   if (opts.pier === 'with' && !piers.length) return false;
   return design.members.every((m) => level.materials.includes(m.material));

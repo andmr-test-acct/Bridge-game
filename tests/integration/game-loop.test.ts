@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-05, AC-M16-07): the reference no longer buys P1 (River crossing's reference buys P2), so the test checks the piers the reference buys.
 // Integration: level → editor → simulation → objectives → result → progress and unlocking (M6),
 // pier purchase with cost and anchors, and navigation between screens.
 import { describe, expect, it } from 'vitest';
@@ -94,7 +95,9 @@ describe('the game loop', () => {
     expect(game.editor.anchors().some((a) => a.id === slot.id)).toBe(true);
     game.editor.undo();
     game.editor.loadDesign(JSON.stringify(LEVELS[river].reference));
-    expect(game.editor.isPierBought(slot.id)).toBe(true);
+    const bought = (LEVELS[river].reference as { piers?: string[] }).piers ?? [];
+    expect(bought.length, 'the reference buys a pier').toBeGreaterThan(0);
+    for (const id of bought) expect(game.editor.isPierBought(id), id).toBe(true);
     expect(runToEnd(game).passed).toBe(true);
   });
 

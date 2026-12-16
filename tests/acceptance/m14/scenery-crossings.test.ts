@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes. The wrong attempts are today's recipes (tests/fixtures/m16/before-wrong/).
 // M14c acceptance, the crossings (AC-M14-20): lineCrossings on made-up frames, then on every level's wrong attempt (with its
 // play-on) and every reference. Logic only; docs/acceptance/M14-visual-polish.md, "M14c: moods and scenery".
 //
@@ -11,11 +12,12 @@
 import { describe, expect, it } from 'vitest';
 import type { LevelSpec } from '../../../src/core/level';
 import { Game } from '../../../src/game';
-import { LEVELS } from '../../../src/levels';
+import { LEVELS_FROZEN as LEVELS } from '../../support/m16-frozen';
 import { MOODS, moodOf } from '../../../src/render/moods';
 import { floorOf, lineCrossings } from '../../../src/render/scenery';
 import type { ReplayFrame } from '../../../src/replay/frame';
-import { wrongAttempt, wrongDesign } from '../../support/wrong-attempts';
+import { wrongDesign } from '../../support/wrong-attempts';
+import { wrongAttemptBefore as wrongAttempt } from '../../support/m16-frozen';
 
 const FLOOR = { y: -6, lineY: -5.5, depth: 0.5, kind: 'stream' as const, crossing: 'splash' as const, lowered: false };
 

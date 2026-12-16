@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes.
 // M8 acceptance: where a design came from (AC-M8-07), and Load into editor as one undoable step (AC-M8-06, at the
 // editor level).
 //
@@ -21,7 +22,7 @@ import { DesignError, parseDesign, serializeDesign, type Design } from '../../..
 import { Editor, type EditResult } from '../../../src/core/editor';
 import { referenceOf } from '../../../src/learning/solution';
 import { Game } from '../../../src/game';
-import { LEVELS } from '../../../src/levels';
+import { LEVELS_FROZEN as LEVELS } from '../../support/m16-frozen';
 import { Progress } from '../../../src/storage/progress';
 import { REPO_ROOT } from '../../support/repo';
 import { byId } from '../../support/level-ids';

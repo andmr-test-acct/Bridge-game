@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // Revised 2026-12-08 for AC-M14-33: "More below" is its words plus a chevron-down icon (an svg after the words), not the glyph "▾": the text reads "More below".
 // Revised 2026-12-07 (planning chat): the AC-M13-01 band test passes its size to failFixture, so the page isn't reset to 1024 × 700.
 // M13 acceptance: every panel has a fixed place (AC-M13-01), the camera frames the free scene rectangle (AC-M13-02),
@@ -20,10 +21,12 @@ import { revealTo, showGuide } from '../../support/help';
 import { failFixture, openExplain } from '../../support/explain';
 import { openReplay } from '../../support/replay';
 import { runTest, useDesign } from '../../support/loop';
-import { bundledLevelJson, startLevelById } from '../../support/level-by-id';
+import { startLevelById } from '../../support/level-by-id';
 import { expectFramed, expectFreeAtLeast, expectLayoutClean, openAt, region } from '../../support/m13-browser';
+import { frozenBundledJson, useFrozenRivers } from '../../support/m16-frozen-browser';
 
 const build = useTestBuild();
+useFrozenRivers();
 const VIEWPORTS = [
   ['laptop', LAPTOP, { topBar: 96, left: 300, right: 340, band: 200 }],
   ['iPad', IPAD_LANDSCAPE_M13, { topBar: 104, left: 260, right: 300, band: 180 }],
@@ -111,7 +114,7 @@ for (const [name, size, dims] of VIEWPORTS) {
       await expectLayoutClean(page, 'Build with hints');
       await byTestId(page, 'analysis-toggle').click();
       await expectLayoutClean(page, 'Force Analysis');
-      await useDesign(page, bundledLevelJson('first-crossing').reference);
+      await useDesign(page, frozenBundledJson('first-crossing').reference);
       await byTestId(page, 'tool-select').click();
       await clickAt(page, { x: 2, y: 0 }); // joint J1: its free body diagram
       await expect(byTestId(page, 'fbd-panel')).toBeVisible();
@@ -136,7 +139,7 @@ for (const [name, size, dims] of VIEWPORTS) {
 
     test(`AC-M13-01: ${name}: the result panel doesn't dim the scene, and a tap on the scene is still Back to build`, async ({ page }) => {
       await openAt(page, build.url(), size, 'first-crossing');
-      await useDesign(page, bundledLevelJson('first-crossing').reference);
+      await useDesign(page, frozenBundledJson('first-crossing').reference);
       await runTest(page);
       const dims2 = await page.evaluate(() => {
         const panel = document.querySelector('[data-testid="result-panel"]')!;
@@ -227,7 +230,7 @@ for (const [name, size, dims] of VIEWPORTS) {
       for (const id of ['the-canyon', 'last-crossing']) {
         await openAt(page, build.url(), size, id);
         const lv = await page.evaluate(() => window.__bridgeTest!.getLevel());
-        const roadY = (bundledLevelJson(id) as unknown as { road: { start: { y: number } } }).road.start.y;
+        const roadY = (frozenBundledJson(id) as unknown as { road: { start: { y: number } } }).road.start.y;
         const high = lv.anchors.filter((a) => a.y - roadY >= 4);
         expect(high.length, `fixture check: ${id} has high anchors`).toBeGreaterThanOrEqual(2);
         const l = await layout(page);
@@ -276,7 +279,7 @@ for (const [name, size, dims] of VIEWPORTS) {
       await expect(byTestId(page, 'cancel-placement')).toBeVisible();
       await expectSame(idle, 'placing');
       await page.keyboard.press('Escape');
-      await useDesign(page, bundledLevelJson('river-crossing').reference);
+      await useDesign(page, frozenBundledJson('river-crossing').reference);
       await expectSame(idle, 'with a design');
       await byTestId(page, 'analysis-toggle').click();
       await expectSame(idle, 'Force Analysis open');
@@ -297,7 +300,7 @@ for (const [name, size, dims] of VIEWPORTS) {
       await byTestId(page, 'replay-build').click();
 
       // Over budget: the reference with a costly extra member.
-      const raw = bundledLevelJson('river-crossing') as unknown as { budget: number; reference: { members: { id: string; a: string; b: string; material: string }[] } };
+      const raw = frozenBundledJson('river-crossing') as unknown as { budget: number; reference: { members: { id: string; a: string; b: string; material: string }[] } };
       const heavy = structuredClone(raw.reference);
       for (const m of heavy.members) if (m.material === 'wood') m.material = 'steel';
       await useDesign(page, heavy);

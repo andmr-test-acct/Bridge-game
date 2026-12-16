@@ -1,11 +1,13 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes. The $1,500 pier and the $5,142 reference are the frozen River crossing.
 import { describe, expect, it, vi } from 'vitest';
 import type { LevelSpec } from '../../../src/core/level';
 import { loadLevel } from '../../../src/core/level-schema';
-import { LEVELS } from '../../../src/levels';
+import { LEVELS_FROZEN as LEVELS } from '../../support/m16-frozen';
 import { checkFeasibility, heaviestVehicleId } from '../../../src/validation/feasibility';
 import { checkReference, costOf, heavierVehicles, nudgeDesign, runDesign, survivesMargin } from '../../../src/validation/robustness';
-import { designOf, loaded, rawFixture, starterRaw } from '../../support/validation';
+import { designOf, loaded, rawFixture } from '../../support/validation';
 import { byId } from '../../support/level-ids';
+import { frozenRaw } from '../../support/m16-frozen';
 
 // These run whole analyses and simulations; on a slow runner with coverage on they need more than vitest's 5 s default.
 vi.setConfig({ testTimeout: 60_000 });
@@ -31,7 +33,7 @@ describe('feasibility', () => {
 
   it('the cost lower bound: a passing message names the budget; with piers it adds their cost', () => {
     expect(code(LEVELS[0], 'cost-lower-bound')[0].message).toBe(`cost-lower-bound: the road alone costs at least $800, within the budget of $${LEVELS[0].budget.toLocaleString('en-US')}`);
-    const river = starterRaw(3);
+    const river = frozenRaw('river-crossing') as ReturnType<typeof rawFixture>;
     const tight = loadLevel({ ...river, budget: 1700, stars: { two: 1600, three: 1500 }, reference: undefined, hints: undefined, why: undefined, calibration: undefined });
     const withPier = code(tight, 'cost-lower-bound').find((c) => c.variant === 'with-pier')!;
     expect(withPier.passed).toBe(false);

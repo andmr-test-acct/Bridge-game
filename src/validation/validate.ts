@@ -95,7 +95,11 @@ function sceneryChecks(level: LevelSpec): LevelCheck[] {
   const mood = MOODS[m.id];
   const floor = floorOf(level, mood);
   const road = roadLevel(level);
-  const water = mood.floor.depth > 0 && mood.floor.water ? `${plain(mood.floor.depth)} m of water` : 'no water';
+  const water = floor.riverbed
+    ? `a riverbed with up to ${plain(Math.round(floor.depth * 100) / 100)} m of water`
+    : mood.floor.depth > 0 && mood.floor.water
+      ? `${plain(mood.floor.depth)} m of water`
+      : 'no water';
   const banks = groundOf(level).map((g, i) => {
     const what = g.ground === 'high-rock' ? 'high rock' : g.ground;
     const anchors = g.soilAnchors.length ? ` (anchor${g.soilAnchors.length > 1 ? 's' : ''} ${g.soilAnchors.join(', ')})` : '';

@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M13 acceptance: a fixed "% of capacity" colour mode (AC-M13-16), See it zooms in and its labels don't pile up
 // (AC-M13-17), and the compare view is readable (AC-M13-18).
 //
@@ -26,10 +27,12 @@ import { focus } from '../../support/hook-m09';
 import { diagnosisFixture, type FixtureName } from '../../support/diagnosis';
 import { failFixture, openExplain } from '../../support/explain';
 import { revealTo, showGuide, storage } from '../../support/help';
-import { bundledLevelJson, startLevelById } from '../../support/level-by-id';
+import { startLevelById } from '../../support/level-by-id';
 import { openApp, useDesign } from '../../support/loop';
+import { frozenBundledJson, useFrozenRivers } from '../../support/m16-frozen-browser';
 
 const build = useTestBuild();
+useFrozenRivers();
 type State = 'tension' | 'compression' | 'slack';
 
 async function openCompare(page: Page) {
@@ -71,7 +74,7 @@ test('AC-M13-16: Scaled is the default; % of capacity shades each member against
 test('AC-M13-16: a calm bridge looks pale in % of capacity: First crossing’s reference, below 100%, isn’t shaded to the darkest', async ({ page }) => {
   await openApp(page, build.url());
   await startLevelById(page, 'first-crossing');
-  await useDesign(page, bundledLevelJson('first-crossing').reference);
+  await useDesign(page, frozenBundledJson('first-crossing').reference);
   await byTestId(page, 'analysis-toggle').click();
   await page.selectOption('[data-testid="load-case"]', 'envelope');
   const s = await analysisM13(page);
@@ -164,7 +167,7 @@ const project = (cam: { center: { x: number; y: number }; zoom: number }, r: Rec
 test('AC-M13-18: each pane frames its own design; hovering or tapping a row that names a member highlights it in both panes; the figures scroll', async ({ page }) => {
   await openApp(page, build.url());
   await startLevelById(page, 'first-crossing');
-  const ref = bundledLevelJson('first-crossing').reference as { joints: { id: string; x: number; y: number }[] };
+  const ref = frozenBundledJson('first-crossing').reference as { joints: { id: string; x: number; y: number }[] };
   await useDesign(page, ref);
   await revealTo(page, 4);
   await showGuide(page, 'full');
@@ -214,7 +217,7 @@ test('AC-M13-18: the vehicle slider shows only on Vehicle at position; on Worst 
 
 test('AC-M13-18: the materials line says when the designs differ in piers, before the cost sentence', async ({ page }) => {
   test.setTimeout(90_000);
-  const river = bundledLevelJson('river-crossing') as Record<string, unknown> & { reference: { joints: { id: string; x: number; y: number }[]; members: { id: string; a: string; b: string; material: string }[]; piers?: string[] } };
+  const river = frozenBundledJson('river-crossing') as Record<string, unknown> & { reference: { joints: { id: string; x: number; y: number }[]; members: { id: string; a: string; b: string; material: string }[]; piers?: string[] } };
   // River crossing's reference without its pier: the members on the pier's top meet at a joint there, and the two
   // trusses' top chords are joined.
   const noPier = structuredClone(river.reference);

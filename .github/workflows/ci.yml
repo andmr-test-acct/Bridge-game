@@ -195,7 +195,7 @@ jobs:
 
       - name: Acceptance tests (gated by tests/milestones.json)
         shell: bash
-        run: npm run test:acceptance -- --only M10,M11,M12,M13,M14,M15 2>&1 | tee test-output.log
+        run: npm run test:acceptance -- --only M10,M11,M12,M13,M14,M15,M16 2>&1 | tee test-output.log
 
       # Every failing test, once each, in the job summary (revised 2026-12-07).
       - name: List failing tests

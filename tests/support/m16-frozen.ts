@@ -1,7 +1,7 @@
 // Today's two river levels, frozen (M16, docs/acceptance/M16-pier-placement.md, "Frozen copies"). M16 redesigns River crossing and
 // Heavy river in place, so an earlier test that only needs "a level with one pier slot at a known place, bought by the reference"
 // loads these files (tests/fixtures/m16/before/<id>.json, today's level files verbatim) instead of the bundled levels. They still load
-// after M16: one slot each, with its own cost and bottomY, no riverbed. Used by the replacement copies in tests/m16-updates/.
+// after M16: one slot each, with its own cost and bottomY, no riverbed. Used by the M16a-revised copies of earlier tests (swapped in from tests/m16-updates/, now removed).
 import fs from 'node:fs';
 import path from 'node:path';
 import type { LoadedLevel } from '../../src/core/level';

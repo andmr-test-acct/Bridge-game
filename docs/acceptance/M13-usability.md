@@ -24,7 +24,7 @@ M13 sets the positions, sizes and draw order that M14 relies on (brief §0).
 
 **Open decisions (recommendations in bold; details at the end):**
 1. The scene behind the result panel: **the moment of failure, frame b − 1, with the M7 halo**, or the break frame b.
-2. "Clear the structure (keep the road)": **keeps bought piers**, or sells them too.
+2. "Clear the structure (keep the road)": **keeps bought piers**, or sells them too. *Revised 2026-12-16 (AC-M16-16): now sells them too.*
 3. **The vehicle is drawn behind the web members in M13**, which is only a change of drawing order, or that waits for M14.
 4. **Dragging to place makes one member and doesn't start a chain**, or it does.
 5. Re-framing when a panel opens: **only if you haven't moved the camera since the last framing, plus a Fit view button**, or always, or never.
@@ -178,6 +178,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - removes every member that isn't road;
     - removes the joints left with no member;
     - keeps every road member and its joints, and keeps the bought piers (decision 2).
+    - *Revised 2026-12-16 (AC-M16-16, the user, from the M16a play-test): it sells the bought piers too, so only the road is left; a road member on a pier's top ends at a free joint there instead. The button is also enabled when the design has a bought pier.*
 
     The message says: "Structure cleared; the road is kept. Undo brings it back." This button is disabled when the design has no members other than road.
   - **Clear everything** calls `Editor.clear({ keepRoad: false })`, as AC-M8-24's Clear did: everything goes and the piers are sold. The message says: "Bridge cleared. Undo brings it back."

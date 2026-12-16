@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes.
 // M8 acceptance: the reference follows the level's rules (AC-M8-12), and the solution comes only from the level's
 // reference (AC-M8-09).
 //
@@ -30,7 +31,7 @@ import { Editor, type EditResult } from '../../../src/core/editor';
 import { anchorsWithPiers, pierCost, type LevelSpec } from '../../../src/core/level';
 import { loadLevel, validateLevel } from '../../../src/core/level-schema';
 import { firstThirdIds, partialIds, partialOf, referenceOf, solutionCost } from '../../../src/learning/solution';
-import { BUNDLED_LEVEL_JSON, LEVELS } from '../../../src/levels';
+import { LEVELS_FROZEN as LEVELS, BUNDLED_JSON_FROZEN as BUNDLED_LEVEL_JSON } from '../../support/m16-frozen';
 import { REPO_ROOT } from '../../support/repo';
 import { byId, starterLevelsOf } from '../../support/level-ids';
 

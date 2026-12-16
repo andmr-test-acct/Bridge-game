@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes.
 // M13 acceptance: buying a pier attaches joints at its top (AC-M13-08), and Editor.clear({ keepRoad }) (the logic of
 // AC-M13-10).
 //
@@ -12,7 +13,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Design } from '../../../src/core/design';
 import { Editor } from '../../../src/core/editor';
-import { LEVELS } from '../../../src/levels';
+import { LEVELS_FROZEN as LEVELS } from '../../support/m16-frozen';
 import { byId } from '../../support/level-ids';
 
 type EditorM13 = Editor & { clear(opts: { keepRoad: boolean }): { ok: boolean; changed?: boolean } };
@@ -104,17 +105,20 @@ describe('AC-M13-08: buying a pier attaches joints at its top', () => {
 describe('AC-M13-10: Editor.clear({ keepRoad })', () => {
   const WITH_PIER = structuredClone(river().reference) as unknown as Design;
 
-  it('AC-M13-10: keepRoad: true removes every member that isn’t road and the joints left bare, and keeps the road, its joints and the piers, as one undo step', () => {
+  // Revised 2026-12-16 (AC-M16-16, the user, from the M16a play-test): keeping the road sells the piers too; a road member
+  // on the pier's top ends at a free joint there instead. Was: "and keeps the road, its joints and the piers".
+  it('AC-M13-10: keepRoad: true removes every member that isn’t road and the joints left bare, keeps the road and its joints, and sells the piers (AC-M16-16), as one undo step', () => {
     const e = editorWith(WITH_PIER);
     const before = json(e);
     expect(before.piers, 'fixture check: the reference buys P1').toEqual(['P1']);
     expect(e.clear({ keepRoad: true })).toMatchObject({ ok: true });
     const after = json(e);
     const road = before.members.filter((m) => m.material === 'road');
-    expect(after.members).toEqual(road);
+    expect(after.members.map((m) => m.id)).toEqual(road.map((m) => m.id));
     const used = new Set(road.flatMap((m) => [m.a, m.b]));
-    expect(after.joints).toEqual(before.joints.filter((j) => used.has(j.id)));
-    expect(after.piers).toEqual(['P1']);
+    for (const j of before.joints.filter((q) => used.has(q.id))) expect(after.joints, j.id).toContainEqual(j);
+    expect(after.piers ?? []).toEqual([]);
+    expect(after.members.some((m) => m.a === 'P1' || m.b === 'P1'), 'nothing ends on the sold pier').toBe(false);
     e.undo();
     expect(json(e), 'one Undo brings it all back').toEqual(before);
   });

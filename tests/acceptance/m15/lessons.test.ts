@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-04): River crossing's lesson rows are "A pier, or a longer span?" (one-pier against pier-without) and "Where to put the pier" (one-pier against deep-pier); the examples with 5142 and 6809 are only numbers and stay.
 // M15 acceptance: the lesson verdicts (AC-M15-03) and the `npm run lessons` report (AC-M15-04).
 // docs/acceptance/M15-lessons.md. Thresholds (decision 2): ignoring a lesson costs at least 10% more, or leaves no
 // design; a choice's two options are within 15% of each other.
@@ -31,7 +32,10 @@ describe('AC-M15-03: the verdicts follow the thresholds', () => {
   it('AC-M15-03: every level with a restricted run names its lesson checks, and levels 1 and 2 have none', () => {
     expect(Object.keys(LESSONS).sort()).toEqual(['cable-stays', 'heavy-river', 'last-crossing', 'marsh', 'river-crossing', 'soft-ground', 'stronger-stuff', 'the-canyon']);
     expect(LESSONS['soft-ground']).toEqual([expect.objectContaining({ kind: 'matters', with: 'level', without: 'rock-anchors', dearer: 'with' })]);
-    expect(LESSONS['river-crossing']).toEqual([expect.objectContaining({ kind: 'choice', with: 'pier-with', without: 'pier-without' })]);
+    expect(LESSONS['river-crossing']).toEqual([
+      expect.objectContaining({ kind: 'choice', with: 'one-pier', without: 'pier-without' }),
+      expect.objectContaining({ kind: 'matters', with: 'one-pier', without: 'deep-pier', dearer: 'without' }),
+    ]);
     expect(LESSONS['cable-stays']).toEqual([expect.objectContaining({ kind: 'matters', with: 'level', without: 'no-cable', dearer: 'without' })]);
   });
 });

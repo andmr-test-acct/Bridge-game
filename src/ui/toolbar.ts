@@ -1,6 +1,7 @@
 // Toolbar, HUD, placement tooltip and message toast (DOM). The test IDs are part
 // of the M3 test contract (docs/acceptance/M03-builder.md).
 import { MATERIAL_IDS, MATERIALS } from '../core/materials';
+import { PIER_BASE_PRICE, PIER_PRICE_PER_METRE } from '../core/level';
 import { VEHICLE_CHOICES, isVehicleChoice, vehicleChoiceLabel } from '../core/vehicles';
 import type { Game } from '../game';
 import { HINT_COUNT, NO_HINTS_TITLE, hintButtonLabel, hintButtonTitle } from '../learning/hints';
@@ -33,10 +34,20 @@ function button(testId: string, label: string, onClick: () => void): HTMLButtonE
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
 /** The level's description, plus how buying a pier works when the level has a pier slot (AC-M6-23). */
-export function levelNoteText(level: { description?: string; pierSlots?: { cost: number }[] }): string {
+export function levelNoteText(level: { description?: string; pierSlots?: { cost: number; priced?: string }[]; riverbed?: unknown }): string {
   const parts = level.description ? [level.description] : [];
-  const slot = level.pierSlots?.[0];
-  if (slot) {
+  const slots = level.pierSlots ?? [];
+  const slot = slots[0];
+  if (slot && (level.riverbed !== undefined || slots.length > 1)) {
+    // Several slots, or a riverbed (M16, AC-M16-08; revises AC-M6-23).
+    const first = slots.some((s) => s.priced === 'depth')
+      ? `Piers cost more in deeper water: ${money(PIER_BASE_PRICE)}, plus ${money(PIER_PRICE_PER_METRE)} for each metre of water.`
+      : "Each pier's price is on its tag.";
+    parts.push(
+      `${first} To buy a pier, tap or click its price tag, or its outline in the water. To sell it, select it with the Select tool and press Delete, or tap it again in the water. ` +
+        "A joint you've already built at its top attaches to it when you buy it.",
+    );
+  } else if (slot) {
     parts.push(
       `To buy the pier (${money(slot.cost)}), tap or click its dashed outline. To sell it, select it with the Select tool and press Delete, or tap it again with the Build tool. ` +
         "A joint you've already built at its top attaches to it when you buy it.",

@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M9 acceptance: where your materials differ from the solution's, in the compare view (AC-M9-17, amended 2026-11-29,
 // decision 17).
 //
@@ -25,12 +26,14 @@ import { byTestId, loadFixture, openLevel, useTestBuild } from '../../support/ga
 import type { Vec2 } from '../../support/hook';
 import { compareM9b, type CompareInfoM9b, type MaterialDiff } from '../../support/hook-m09-amend';
 import { diagnosisFixture } from '../../support/diagnosis';
-import { revealTo, starter, unlockAll, type DesignJson, type LevelJson } from '../../support/help';
+import { revealTo, unlockAll, type DesignJson, type LevelJson } from '../../support/help';
 import { useDesign } from '../../support/loop';
 import { startLevelById } from '../../support/level-by-id';
 import { RIVER_CROSSING } from '../../support/level-ids';
+import { frozenRiverJson, useFrozenRivers } from '../../support/m16-frozen-browser';
 
 const build = useTestBuild();
+useFrozenRivers();
 const LEVEL = () => loadFixture<LevelJson>('levels/m9-compare-materials.json');
 const SAME = "Your members that match the solution's use the same materials.";
 const NONE = "None of your members is in the same place as one of the solution's.";
@@ -211,7 +214,7 @@ test('AC-M9-17: with no member in the same place: "None of your members is in th
 
 test('AC-M9-17: on River crossing, a member on the bought pier is matched at the pier’s top', async ({ page }) => {
   test.setTimeout(90_000);
-  const level = starter(3);
+  const level = frozenRiverJson();
   const d = withMaterials(level, { M4: 'steel' }); // J3 to P1, the pier's top
   expect(level.reference.piers, 'fixture check: the solution buys the pier').toEqual(['P1']);
   expect(sameplace(level, d, level.reference).diffs, 'fixture check: M4 on P1').toEqual([{ yours: 'M4', solution: 'M4', yourMaterial: 'steel', solutionMaterial: 'road' }]);

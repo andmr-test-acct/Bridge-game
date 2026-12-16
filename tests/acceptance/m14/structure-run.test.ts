@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes. The wrong attempts are today's recipes (tests/fixtures/m16/before-wrong/).
 // M14a acceptance, what Test mode, the replay and Force Analysis draw (AC-M14-04, with AC-M14-05 and 07 in those looks),
 // checked as data through drawnStructure(game, camera). Contract: see structure-build.test.ts and tests/support/hook-m14.ts.
 //
@@ -14,7 +15,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseLevelSpec } from '../../../src/core/level';
 import { Game } from '../../../src/game';
-import { LEVELS } from '../../../src/levels';
+import { LEVELS_FROZEN as LEVELS } from '../../support/m16-frozen';
 import { Camera } from '../../../src/render/camera';
 import { drawDesign } from '../../../src/render/design-renderer';
 import { deltaE2000, jointRadiusPx, MATERIAL_LOOKS, memberWidthPx } from '../../../src/render/looks';
@@ -24,7 +25,8 @@ import { recordingContext, type Call } from '../../support/fake-canvas';
 import type { DrawnMember, DrawnStructure } from '../../support/hook-m14';
 import { byId } from '../../support/level-ids';
 import { REPO_ROOT } from '../../support/repo';
-import { wrongAttempt, wrongDesign } from '../../support/wrong-attempts';
+import { wrongDesign } from '../../support/wrong-attempts';
+import { wrongAttemptBefore as wrongAttempt } from '../../support/m16-frozen';
 
 const INK_HEX = '#1e1b2e';
 const camera = (zoom: number) => new Camera({ center: { x: 10, y: 0 }, zoom, viewport: { width: 1000, height: 600 } });

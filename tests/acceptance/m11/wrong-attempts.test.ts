@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-08, AC-M11-13): River crossing's and Heavy river's fixtures are the explicit designs in tests/fixtures/m16/wrong/ (the build copies them over tests/fixtures/levels-wrong/); Heavy river's card is bottom-chord-tension (PLAN_M16).
 // M11 acceptance: the typical wrong first attempt gets the intended card (AC-M11-13).
 //
 // Contract (docs/acceptance/M11-levels.md, AC-M11-13 and the table): for each level, tests/fixtures/levels-wrong/<id>.json
@@ -11,8 +12,15 @@ import type { LevelSpec } from '../../../src/core/level';
 import { diagnose } from '../../../src/learning/diagnosis';
 import { LEVELS } from '../../../src/levels';
 import { playOut } from '../../support/diagnosis';
-import { PLAN, tenLevels } from '../../support/m11';
-import { wrongAttempt, wrongDesign } from '../../support/wrong-attempts';
+import { tenLevels } from '../../support/m11';
+import { PLAN_M16 as PLAN } from '../../support/m16-plan';
+import fs from 'node:fs';
+import path from 'node:path';
+import { REPO_ROOT } from '../../support/repo';
+import { wrongAttempt as wrongAttemptFile, wrongDesign, type WrongAttempt } from '../../support/wrong-attempts';
+
+const wrongAttempt = (id: string): WrongAttempt =>
+  id === 'river-crossing' || id === 'heavy-river' ? (JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m16/wrong', `${id}.json`), 'utf8')) as WrongAttempt) : wrongAttemptFile(id);
 
 describe('AC-M11-13: the typical wrong first attempt gets the intended card', () => {
   it('AC-M11-13: (fixture check) there’s one fixture per level, each naming its level and the table’s card', () => {

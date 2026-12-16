@@ -23,9 +23,34 @@ export interface PierSlot {
   id: string;
   x: number;
   y: number;
-  /** The riverbed: the pier is drawn from here up to y. */
+  /** The riverbed: the pier is drawn from here up to y. On a level with a `riverbed`, filled in by loadLevel (M16). */
   bottomY: number;
+  /** On a level with a `riverbed`, the slot's own cost if given, else pierPrice(water) (M16, AC-M16-01). */
   cost: number;
+  /** Metres of water at the slot, to 0.01: only on a level with a `riverbed` (M16). */
+  water?: number;
+  /** Set when the price came from the depth rule (M16). */
+  priced?: 'depth';
+}
+
+/** The price rule (M16, AC-M16-01): $1,400 plus $500 per metre of water, rounded to the nearest $50 (halves up). */
+export const PIER_BASE_PRICE = 1400;
+export const PIER_PRICE_PER_METRE = 500;
+export function pierPrice(water: number): number {
+  return Math.round((PIER_BASE_PRICE + PIER_PRICE_PER_METRE * Math.max(0, water)) / 50) * 50;
+}
+
+/** The riverbed's height at x (straight lines between points; flat past either end). Exact at a point's own x. */
+export function riverbedYAt(points: readonly Vec2[], x: number): number {
+  if (!points.length) return NaN;
+  if (x <= points[0].x) return points[0].y;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    if (x === b.x) return b.y;
+    if (x < b.x) return a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x);
+  }
+  return points[points.length - 1].y;
 }
 
 /** An extra objective a level adds, by type (see src/scoring/objectives.ts). */
@@ -64,6 +89,8 @@ export interface LevelSpec {
   /** Cost thresholds for ★★ and ★★★ (AC-M6-10). */
   stars?: { two: number; three: number };
   pierSlots?: PierSlot[];
+  /** The river's bed, a line of points from bank to bank (M16, decision 10). Each slot stands on it. */
+  riverbed?: { points: Vec2[] };
   objectives?: ObjectiveSpec[];
   /** A design that passes the level (design JSON as an object). */
   reference?: unknown;
@@ -97,7 +124,8 @@ export interface LevelCalibration {
   restricted?: Partial<Record<RestrictedRunId, RestrictedResult>>;
 }
 
-export const RESTRICTED_RUN_IDS = ['rock-anchors', 'pier-with', 'pier-without', 'no-cable', 'no-steel'] as const;
+/** M16 adds one-pier, two-piers, deep-pier and no-pier-no-steel; pier-with stays valid for older files, but no level names it. */
+export const RESTRICTED_RUN_IDS = ['rock-anchors', 'pier-with', 'pier-without', 'no-cable', 'no-steel', 'one-pier', 'two-piers', 'deep-pier', 'no-pier-no-steel'] as const;
 export type RestrictedRunId = (typeof RESTRICTED_RUN_IDS)[number];
 
 export interface RestrictedResult {

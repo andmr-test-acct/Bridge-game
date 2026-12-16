@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-04, AC-M11-07, 12 and 14): the plan table is PLAN_M16 (the rivers' new runs); AC-M11-07 (the pier trade-off) is replaced by AC-M16-04's rows (tests/acceptance/m16/restricted-lessons.test.ts); level 8's steel check is no-pier-no-steel; the unknown-run message lists nine runs.
 // M11 acceptance: every level validated and calibrated (AC-M11-05); each new material or terrain earns its place, from
 // the stored restricted runs (AC-M11-06 to 09 and 12); the restricted results are stored and re-checked (AC-M11-14);
 // and the time limits (AC-M11-18).
@@ -35,7 +36,9 @@ import { calibrate } from '../../../src/validation/calibrate';
 import { RESTRICTED_RUNS } from '../../../src/validation/restricted';
 import { validateLevelFully } from '../../../src/validation/validate';
 import { REPO_ROOT } from '../../support/repo';
-import { PLAN, RESTRICTED_RUN_IDS, tenLevels, type RestrictedRunId } from '../../support/m11';
+import { RESTRICTED_RUN_IDS } from '../../../src/core/level';
+import { tenLevels, type RestrictedRunId } from '../../support/m11';
+import { PLAN_M16 as PLAN } from '../../support/m16-plan';
 import { costOf, designOf, failingTrials, money, npmScript, runDesign, starterRaw, survives, tempDir, topLevelBlocks, writeLevels, type CliResult, type Raw } from '../../support/validation';
 
 interface Stored {
@@ -174,22 +177,7 @@ describe('AC-M11-06: soft soil shapes the design (level 7)', () => {
   }
 });
 
-// Revised 2026-11-29 (from the M11 build): level 5's limit is 35%; level 8's stays 25%.
-const PIER_LIMIT: Record<number, number> = { 5: 0.35, 8: 0.25 };
-describe('AC-M11-07: the pier is a real trade-off (levels 5 and 8)', () => {
-  for (const n of [5, 8]) {
-    it(`AC-M11-07: level ${n}: checked designs with and without the pier, both within the budget, neither more than ${PIER_LIMIT[n] * 100}% above the other`, () => {
-      const { raw, level } = at(n);
-      const [w, wo] = [stored(raw, 'pier-with'), stored(raw, 'pier-without')];
-      expect([w.bestCost, wo.bestCost], 'both found').not.toContain(null);
-      for (const s of [w, wo]) expect(s.bestCost!).toBeLessThanOrEqual(raw.budget);
-      const [lo, hi] = [Math.min(w.bestCost!, wo.bestCost!), Math.max(w.bestCost!, wo.bestCost!)];
-      expect(hi, `${money(hi)} vs ${money(lo)}`).toBeLessThanOrEqual((1 + PIER_LIMIT[n]) * lo);
-      expect(designOf(level, w.design).piers?.length ?? 0, 'with: buys a pier').toBeGreaterThan(0);
-      expect(designOf(level, wo.design).piers ?? [], 'without: no pier').toEqual([]);
-    });
-  }
-});
+// AC-M11-07 (the pier is a real trade-off, levels 5 and 8) is replaced by AC-M16-04's rows: tests/acceptance/m16/restricted-lessons.test.ts.
 
 describe('AC-M11-08: the canyon needs cables (levels 9 and 10)', () => {
   for (const n of [9, 10]) {
@@ -227,8 +215,8 @@ describe('AC-M11-12: steel matters (levels 3 and 8)', () => {
     expect(s.bestCost!).toBeGreaterThan(raw.stars.three);
   });
 
-  it('AC-M11-12: level 8: with road and wood only, no checked design within the budget', () => {
-    const s = stored(at(8).raw, 'no-steel');
+  it('AC-M11-12: level 8: with road and wood only and no pier, no checked design within the budget', () => {
+    const s = stored(at(8).raw, 'no-pier-no-steel' as RestrictedRunId); // Revised 2026-12-16 (M16, decision 11): the steel check runs with no pier
     expect([s.bestCost, s.design]).toEqual([null, null]);
   });
 });
@@ -273,7 +261,6 @@ describe('AC-M11-14: the stored results are re-checked', () => {
   });
 
   const cases: [string, string, Record<string, unknown>, string][] = [
-    ['an unknown run', 'fast', {}, "calibration.restricted: 'fast' isn't a restricted run (rock-anchors, pier-with, pier-without, no-cable or no-steel)"],
     ['a negative bestCost', 'no-cable', { bestCost: -1 }, 'calibration.restricted.no-cable.bestCost: must be a cost ≥ 0, or null'],
     ['a fractional seed', 'no-cable', { seed: 1.5 }, 'calibration.restricted.no-cable.seed: must be a whole number'],
     ['zero steps', 'no-cable', { steps: 0 }, 'calibration.restricted.no-cable.steps: must be a whole number > 0'],
@@ -284,6 +271,13 @@ describe('AC-M11-14: the stored results are re-checked', () => {
       expect(validateLevel(withRun(run, s))).toEqual([message]);
     });
   }
+
+  it('AC-M11-14: an unknown run: "calibration.restricted: \'fast\' isn\'t a restricted run (…)", naming every run', () => {
+    const e = validateLevel(withRun('fast', {}));
+    expect(e).toHaveLength(1);
+    expect(e[0]).toMatch(/^calibration\.restricted: 'fast' isn't a restricted run \(.+ or .+\)$/);
+    for (const run of ['rock-anchors', 'pier-with', 'pier-without', 'no-cable', 'no-steel', 'one-pier', 'two-piers', 'deep-pier', 'no-pier-no-steel']) expect(e[0], run).toContain(run);
+  });
 
   it('AC-M11-14: a stored design follows the reference rules: steel on a level without it is rejected', () => {
     const raw = base();
@@ -330,10 +324,10 @@ function byIdRaw(id: string): LevelRaw {
 
 // Every run name is one of the five (a guard on the table in tests/support/m11.ts).
 describe('AC-M11-14: the run names', () => {
-  it('AC-M11-14: the plan names only the five runs', () => {
+  it('AC-M11-14: the plan names only the nine runs', () => {
     tenLevels(LEVELS);
     for (const p of PLAN) for (const r of p.restricted) expect(RESTRICTED_RUN_IDS).toContain(r);
-    expect(RESTRICTED_RUN_IDS).toEqual(['rock-anchors', 'pier-with', 'pier-without', 'no-cable', 'no-steel']);
+    expect([...RESTRICTED_RUN_IDS].sort()).toEqual(['deep-pier', 'no-cable', 'no-pier-no-steel', 'no-steel', 'one-pier', 'pier-with', 'pier-without', 'rock-anchors', 'two-piers']);
   });
 });
 

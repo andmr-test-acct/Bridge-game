@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes. Heavy river's and River crossing's wrong attempts are today's recipes (tests/fixtures/m16/before-wrong/), so every frame and member ID in this file is unchanged.
 // M14b acceptance, breaks and soil-anchor pull-outs (AC-M14-13): effectsAt on every level's wrong attempt (played out, with its
 // play-on) and on made-up runs. Logic only; docs/acceptance/M14-visual-polish.md, "M14b: vehicles and effects".
 //
@@ -8,14 +9,15 @@
 // `fill` (sceneryOf's banks). A roller that slides off its bearing is `released` too and gets no puff. Last crossing's wrong attempt has
 // A1, A2 and M8 first shown on frame 1 (probed here again, 2026-12-07); frame 0 is before the first step.
 import { describe, expect, it } from 'vitest';
-import { LEVELS } from '../../../src/levels';
+import { LEVELS_FROZEN as LEVELS } from '../../support/m16-frozen';
 import { effectsAt } from '../../../src/render/effects';
 import { sceneryOf } from '../../../src/render/scenery';
 import type { Effect } from '../../support/hook-m14b';
 import { PUFF_COLOUR, SPLINTER_COLOUR } from '../../support/hook-m14b';
 import { effectRunOf, playOut, synthRun, viewFor, type Played } from './support/effects-run';
 import { byId } from '../../support/level-ids';
-import { wrongAttempt, wrongDesign } from '../../support/wrong-attempts';
+import { wrongDesign } from '../../support/wrong-attempts';
+import { wrongAttemptBefore as wrongAttempt } from '../../support/m16-frozen';
 
 const lower = (cs: string[]) => cs.map((c) => c.toLowerCase());
 const cache = new Map<string, Played>();
