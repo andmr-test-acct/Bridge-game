@@ -1,6 +1,6 @@
 # Prompt for the M16b build chat
 
-Paste everything below the line into a fresh chat. Model: **Opus for the whole slice** (the user's choice for M16a, repeated here: a chat can't switch its own model, so start it on Opus).
+Paste everything below the line into a fresh chat. Model: **Sonnet at high effort** (the user's choice, 2026-12-16: M16b is drawing, tap areas and text, not physics or the optimiser), and **switch to Opus (`/model`) when a failure survives two attempts**. A chat can't switch its own model or effort, so the chat should tell the user when it's stuck and they switch.
 
 ---
 
