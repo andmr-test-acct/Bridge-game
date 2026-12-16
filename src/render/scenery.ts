@@ -268,7 +268,7 @@ export function sceneryFacts(level: LevelSpec): SceneryFacts {
   const hit = factsCache.get(level);
   if (hit) return hit;
   const mood = MOODS[moodOf(level).id];
-  const floor = floorOf(level, mood);
+  const floor = sceneFloor(floorOf(level, mood));
   const band = bridgeBand(mood);
   const grounds = groundOf(level);
   const road = roadLevel(level);
@@ -286,6 +286,13 @@ export function sceneryFacts(level: LevelSpec): SceneryFacts {
   };
   factsCache.set(level, facts);
   return facts;
+}
+
+/** The floor as the scenery keeps it: `riverbed` only on a level that has one (M16), so every other level's Scenery is exactly as before (AC-M14-41). */
+function sceneFloor(floor: Floor): Floor {
+  if (floor.riverbed) return floor;
+  const { riverbed: _none, ...rest } = floor;
+  return rest as Floor;
 }
 
 export function sceneryOf(level: LevelSpec, camera: Camera, opts: SceneryOpts): Scenery {

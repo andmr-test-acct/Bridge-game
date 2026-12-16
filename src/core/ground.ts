@@ -65,6 +65,8 @@ export interface Floor {
   /** The mood's bed and water colours, so effects can match them (M14b). */
   bed: string;
   water: { surface: string; deep: string; foam: string } | null;
+  /** The level's riverbed points (M16, AC-M16-02); null without one (the scenery's copy leaves the key out then, so older Scenery is unchanged). */
+  riverbed: Vec2[] | null;
 }
 
 /**
@@ -77,6 +79,12 @@ export function floorOf(level: LevelSpec, mood: Mood): Floor {
   const reach = Math.min(level.buildArea.minY, ...level.anchors.map((a) => a.y), ...(level.pierSlots ?? []).map((p) => p.y));
   const low = lowestBankY(level);
   const lineY = kind === 'canyon' && low !== null ? Math.min(low + depth, reach - 0.4) : Math.min(reach, roadLevel(level) - 4) - 0.4;
+  const bed = level.riverbed?.points;
+  if (bed?.length) {
+    // M16: the author drew the bed, so the floor is its lowest point and nothing is lowered.
+    const y = Math.min(...bed.map((p) => p.y));
+    return { y, lineY, depth: lineY - y, kind, crossing, lowered: false, bed: mood.floor.bed, water: mood.floor.water, riverbed: bed.map((p) => ({ x: p.x, y: p.y })) };
+  }
   const y = lineY - depth;
-  return { y, lineY, depth, kind, crossing, lowered: low !== null && y < low - 1e-9, bed: mood.floor.bed, water: mood.floor.water };
+  return { y, lineY, depth, kind, crossing, lowered: low !== null && y < low - 1e-9, bed: mood.floor.bed, water: mood.floor.water, riverbed: null };
 }
