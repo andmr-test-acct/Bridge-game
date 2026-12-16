@@ -258,7 +258,8 @@ test('AC-M9-14: none of this ends an M8 visit: an assisted visit stays assisted 
   test.setTimeout(90_000);
   await unlockAll(page, build.url());
   await startLevelById(page, SOFT_GROUND);
-  const steel = structuredClone(starter(2).reference);
+  // Revised 2026-12-16 (M15): the old two-anchor reference in steel (Soft ground's new reference passes in steel).
+  const steel = structuredClone(loadFixture<{ reference: ReturnType<typeof starter>['reference'] }>('validation/fragile.json').reference);
   for (const m of steel.members) if (m.material === 'wood') m.material = 'steel';
   await useDesign(page, steel);
   await revealTo(page, 3);
