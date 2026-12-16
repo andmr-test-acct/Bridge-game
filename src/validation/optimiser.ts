@@ -28,7 +28,12 @@ export interface OptimiserOptions {
   start?: 'reference' | 'mesh' | 'template';
   /** Limit the design to these materials (road must be among them). */
   materials?: MaterialId[];
-  pier?: 'with' | 'without' | 'free';
+  /** 'choose' (M16): try no pier and every set of 1 or 2 affordable slots, each as `piers`, and keep the cheapest. */
+  pier?: 'with' | 'without' | 'free' | 'choose';
+  /** M16: the design buys exactly these slots (overrides `pier`), with the mirror-image start. */
+  piers?: string[];
+  /** With 'choose' (M16's `one-pier` and `two-piers` runs): only sets of exactly this many slots. */
+  pierCount?: number;
   /** Treat every soil anchor as a rock anchor. */
   rockAnchors?: boolean;
   /** Seconds; only a safety stop (default 300). */
@@ -46,6 +51,8 @@ export interface OptimiserResult {
   steps: number;
   stepsRun: number;
   stoppedByTimeLimit: boolean;
+  /** With `pier: 'choose'` (M16): every set tried, in order, and its best checked cost (null: none). */
+  sets?: { piers: string[]; cost: number | null }[];
 }
 
 /** The static target: no member or soil anchor over this utilisation. */
@@ -72,11 +79,116 @@ const DIRECTIONS: [number, number][] = [
   [-1, -1],
 ];
 
+/** One plain run for exactly this pier set, cached by set within a `choose` (the mirror start re-uses runs). */
+type RunCache = Map<string, OptimiserResult>;
+
 export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): OptimiserResult {
+  if (opts.piers) return optimiseSet(level, opts, opts.piers, new Map());
+  if (opts.pier === 'choose') return chooseSet(level, opts);
+  return optimiseOnce(level, opts);
+}
+
+/** The sets `choose` tries (M16): none, then each slot, then each pair, in `pierSlots` order; those whose piers alone cost more than the budget are skipped. */
+export function pierSetsToTry(level: LevelSpec): { piers: string[]; affordable: boolean }[] {
+  const slots = level.pierSlots ?? [];
+  const sets: string[][] = [[], ...slots.map((s) => [s.id])];
+  for (let i = 0; i < slots.length; i++) for (let j = i + 1; j < slots.length; j++) sets.push([slots[i].id, slots[j].id]);
+  return sets.map((piers) => ({ piers, affordable: pierCost(level, piers) <= level.budget + EPS }));
+}
+
+function chooseSet(level: LevelSpec, opts: OptimiserOptions): OptimiserResult {
+  const cache: RunCache = new Map();
+  const sets: { piers: string[]; cost: number | null }[] = [];
+  let chosen: OptimiserResult | null = null;
+  let stepsRun = 0;
+  let stopped = false;
+  for (const { piers, affordable } of pierSetsToTry(level)) {
+    if (opts.pierCount !== undefined && piers.length !== opts.pierCount) continue;
+    if (!affordable) {
+      sets.push({ piers, cost: null });
+      continue;
+    }
+    const r = optimiseSet(level, opts, piers, cache);
+    stepsRun += r.stepsRun;
+    stopped ||= r.stoppedByTimeLimit;
+    sets.push({ piers, cost: r.best?.cost ?? null });
+    if (r.best && (!chosen?.best || r.best.cost < chosen.best.cost - EPS)) chosen = r;
+  }
+  return { best: chosen?.best ?? null, seed: opts.seed ?? 1, steps: opts.steps ?? 2000, stepsRun, stoppedByTimeLimit: stopped, sets };
+}
+
+/** The slot set mirrored about the level's mirror axis (M16), or null with no `mirrorAxisX` or a slot with no twin. */
+export function mirrorSetOf(level: LevelSpec, piers: readonly string[]): string[] | null {
+  if (typeof level.mirrorAxisX !== 'number') return null;
+  const axis = level.mirrorAxisX;
+  const slots = level.pierSlots ?? [];
+  const out: string[] = [];
+  for (const id of piers) {
+    const s = slots.find((p) => p.id === id);
+    const twin = s && slots.find((q) => Math.abs(q.x - (2 * axis - s.x)) < EPS && Math.abs(q.y - s.y) < EPS);
+    if (!twin) return null;
+    out.push(twin.id);
+  }
+  return out;
+}
+
+/** A design mirrored about x = axis: joints move, and each anchor or slot id becomes its twin's (M16's mirror start). Null when a place has no twin. */
+export function mirrorDesignAbout(level: LevelSpec, design: Design, axis: number): Design | null {
+  const places = [...level.anchors, ...(level.pierSlots ?? [])];
+  const ids = new Map<string, string>();
+  for (const p of places) {
+    const twin = places.find((q) => Math.abs(q.x - (2 * axis - p.x)) < EPS && Math.abs(q.y - p.y) < EPS);
+    if (twin) ids.set(p.id, twin.id);
+  }
+  const placeIds = new Set(places.map((p) => p.id));
+  const map = (id: string): string | null => (placeIds.has(id) ? (ids.get(id) ?? null) : id);
+  const out = structuredClone(design);
+  out.joints = out.joints.map((j) => ({ ...j, x: 2 * axis - j.x }));
+  const members = [];
+  for (const m of out.members) {
+    const a = map(m.a);
+    const b = map(m.b);
+    if (a === null || b === null) return null;
+    members.push({ ...m, a, b });
+  }
+  out.members = members;
+  if (out.piers) {
+    const piers = out.piers.map(map);
+    if (piers.some((p) => p === null)) return null;
+    out.piers = piers as string[];
+  }
+  delete out.origin;
+  return out;
+}
+
+const setKey = (piers: readonly string[]) => [...piers].sort().join(',');
+const sameSetOf = (a: readonly string[], b: readonly string[]) => setKey(a) === setKey(b);
+
+/** `piers: set` (M16): a plain run for the set, then, for a set that isn't its own mirror image, a second run with the mirror set's best, mirrored, as a known start. The cheaper wins (a tie: the first). */
+function optimiseSet(level: LevelSpec, opts: OptimiserOptions, piers: readonly string[], cache: RunCache): OptimiserResult {
+  const plain = (set: readonly string[]): OptimiserResult => {
+    const key = setKey(set);
+    if (!cache.has(key)) cache.set(key, optimiseOnce(level, { ...opts, pier: undefined, piers: [...set] }));
+    return cache.get(key)!;
+  };
+  const first = plain(piers);
+  const mirror = mirrorSetOf(level, piers);
+  if (!mirror || sameSetOf(mirror, piers)) return first;
+  const twin = plain(mirror).best;
+  const start = twin && mirrorDesignAbout(level, twin.design, level.mirrorAxisX!);
+  if (!start) return first;
+  const second = optimiseOnce(level, { ...opts, pier: undefined, piers: [...piers], known: [...(opts.known ?? []), start] });
+  const better = second.best && (!first.best || second.best.cost < first.best.cost - EPS);
+  return better ? { ...second, stepsRun: first.stepsRun + second.stepsRun } : first;
+}
+
+function optimiseOnce(level: LevelSpec, opts: OptimiserOptions): OptimiserResult {
   const seed = opts.seed ?? 1;
   const steps = opts.steps ?? 2000;
   const timeLimit = opts.timeLimit ?? 300;
   const pierOption = opts.pier ?? 'free';
+  /** M16: exactly this set of slots, when given. */
+  const pierSet = opts.piers;
   const t0 = performance.now();
   const timedOut = () => (performance.now() - t0) / 1000 >= timeLimit;
   const result = (best: OptimiserResult['best'], stepsRun: number, stoppedByTimeLimit: boolean): OptimiserResult => ({ best, seed, steps, stepsRun, stoppedByTimeLimit });
@@ -93,7 +205,8 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
   // ---- The start ----
   const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x) => b.includes(x));
   const reference = work.reference ? (structuredClone(work.reference) as Design) : null;
-  const piersFit = (d: Design) => pierOption === 'free' || (pierOption === 'without' ? !d.piers?.length : sameSet(d.piers ?? [], slots));
+  const piersFit = (d: Design) =>
+    pierSet ? sameSet(d.piers ?? [], pierSet) : pierOption === 'free' || (pierOption === 'without' ? !d.piers?.length : sameSet(d.piers ?? [], slots));
   const strongest = strongestMaterial(nonDeck);
   /**
    * The reference, with any member in a material that isn't allowed made of the strongest one that is. A member too long
@@ -118,11 +231,13 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
     d.joints = d.joints.filter((j) => used.has(j.id));
     return d;
   }
-  const mesh = (): Design => buildMesh(work, { materials: allowed, piers: pierOption === 'with' ? slots : [] });
+  const mesh = (): Design => buildMesh(work, { materials: allowed, piers: pierSet ?? (pierOption === 'with' ? slots : []) });
   // The starts, in groups tried in turn: the reference made to fit (unless the mesh is asked for), conventional layouts
   // (when asked for), and last the mesh, which is also the fall-back when nothing before it gave a checked design.
-  const adapted = opts.start === 'mesh' || opts.start === 'template' ? null : adaptedReference();
-  const templates = opts.start === 'template' ? templateStarts(work, allowed, pierOption === 'with' ? slots : pierOption === 'without' ? [] : (reference?.piers ?? [])) : [];
+  // With a pier set (M16): the template layouts for the set and the reference when it buys exactly that set, unless the mesh is asked for.
+  const useTemplates = opts.start === 'template' || (!!pierSet && opts.start !== 'mesh');
+  const adapted = opts.start === 'mesh' || (opts.start === 'template' && !pierSet) ? null : adaptedReference();
+  const templates = useTemplates ? templateStarts(work, allowed, pierSet ?? (pierOption === 'with' ? slots : pierOption === 'without' ? [] : (reference?.piers ?? []))) : [];
   const groups: Design[][] = [adapted ? [adapted] : [], templates, [mesh()]].filter((g) => g.length);
   for (const g of groups) for (const d of g) delete d.origin;
   const meshGroup = groups.length - 1;
@@ -419,7 +534,7 @@ export function optimiseLevel(level: LevelSpec, opts: OptimiserOptions = {}): Op
     for (const downgrade of [false, true]) consider(fullyStressed(d, downgrade));
   }
   // From templates, restarts come back to the best of them: the first one is an arbitrary place to start over from.
-  if (opts.start === 'template' && bestNow()) start = bestNow()!.design;
+  if (useTemplates && bestNow()) start = bestNow()!.design;
 
   // ---- Annealing ----
   let current = bestNow()?.design ?? overBudgetStarts[0]?.design ?? (chosen ? polished : start);

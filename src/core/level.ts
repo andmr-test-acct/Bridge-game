@@ -124,7 +124,8 @@ export interface LevelCalibration {
   restricted?: Partial<Record<RestrictedRunId, RestrictedResult>>;
 }
 
-export const RESTRICTED_RUN_IDS = ['rock-anchors', 'pier-with', 'pier-without', 'no-cable', 'no-steel'] as const;
+/** M16 adds one-pier, two-piers, deep-pier and no-pier-no-steel; pier-with stays valid for older files, but no level names it. */
+export const RESTRICTED_RUN_IDS = ['rock-anchors', 'pier-with', 'pier-without', 'no-cable', 'no-steel', 'one-pier', 'two-piers', 'deep-pier', 'no-pier-no-steel'] as const;
 export type RestrictedRunId = (typeof RESTRICTED_RUN_IDS)[number];
 
 export interface RestrictedResult {
