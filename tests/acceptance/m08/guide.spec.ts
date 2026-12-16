@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M8 acceptance: the guide leaves your design alone (AC-M8-05), how it is drawn (AC-M8-13) and tracing snaps to it
 // (AC-M8-14).
 //
@@ -40,8 +41,10 @@ import { openReplay } from '../../support/replay';
 import { Fingers, IPAD } from '../../support/touch';
 import { startLevelById } from '../../support/level-by-id';
 import { RIVER_CROSSING } from '../../support/level-ids';
+import { frozenRiverJson, useFrozenRivers } from '../../support/m16-frozen-browser';
 
 const build = useTestBuild();
+useFrozenRivers();
 const CAMERA = { center: { x: 4, y: 0 }, zoom: 50 };
 const setCamera = (page: Page, c: { center?: Vec2; zoom?: number }) => page.evaluate((v) => window.__bridgeTest!.setCamera(v), c);
 const near = (p: Vec2, q: Vec2, tol = 0.5) => Math.abs(p.x - q.x) <= tol && Math.abs(p.y - q.y) <= tol;
@@ -176,7 +179,7 @@ test('AC-M8-13: the partial guide draws exactly the partial members and their jo
 test('AC-M8-13: a pier the members shown attach to is drawn see-through until you buy it: River crossing’s full guide shows P1, its partial guide doesn’t', async ({ page }) => {
   await unlockAll(page, build.url());
   await startLevelById(page, RIVER_CROSSING);
-  const river = starter(3);
+  const river = frozenRiverJson();
   const slot = river.pierSlots![0];
   await setCamera(page, { center: { x: slot.x, y: -1 }, zoom: 40 });
   await revealTo(page, 3);
@@ -203,7 +206,7 @@ test('AC-M8-13: a pier the members shown attach to is drawn see-through until yo
 
 test('AC-M8-13: with a level’s override, the partial guide draws exactly the listed members, and the pier one of them reaches', async ({ page }) => {
   // River crossing as a custom level, with hint 3 overridden to the left truss's road and the members on the pier.
-  const river = starter(3);
+  const river = frozenRiverJson();
   const override: LevelJson = { ...river, id: 'm8-river-override', hints: { text: ['One.', 'Two.'], partial: ['M1', 'M2', 'M3', 'M4', 'M12'] } };
   await openApp(page, build.url());
   await page.evaluate((l) => window.__bridgeTest!.loadLevel(l), override);
@@ -300,7 +303,7 @@ test('AC-M8-13: the guide’s dashed lines are drawn on top of your members, so 
 test('AC-M8-13: see-through piers are drawn before your members, so a filled pier never covers your bridge', async ({ page }) => {
   await unlockAll(page, build.url());
   await startLevelById(page, RIVER_CROSSING);
-  const slot = starter(3).pierSlots![0];
+  const slot = frozenRiverJson().pierSlots![0];
   await setCamera(page, { center: { x: slot.x, y: -1 }, zoom: 40 });
   // Your wood member crossing the pier slot at y = −1, the pier not bought.
   await useDesign(page, { schemaVersion: 1, joints: [{ id: 'K1', x: slot.x - 1, y: -1 }, { id: 'K2', x: slot.x + 1, y: -1 }], members: [{ id: 'W1', a: 'K1', b: 'K2', material: 'wood' }] });

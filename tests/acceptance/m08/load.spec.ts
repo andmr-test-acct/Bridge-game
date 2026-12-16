@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M8 acceptance: Load into editor, with one undo (AC-M8-06).
 //
 // Contract (data-testid, docs/acceptance/M08-hints-solution.md, Conventions): hint 4's item holds "hint-guide-full",
@@ -15,8 +16,10 @@ import { LOADED_MESSAGE, money, referenceCost, revealTo, showGuide, starter, sto
 import { openApp, startLevel, useDesign } from '../../support/loop';
 import { startLevelById } from '../../support/level-by-id';
 import { RIVER_CROSSING } from '../../support/level-ids';
+import { frozenRiverJson, useFrozenRivers } from '../../support/m16-frozen-browser';
 
 const build = useTestBuild();
+useFrozenRivers();
 const setCamera = (page: Page, c: { center: { x: number; y: number }; zoom: number }) => page.evaluate((v) => window.__bridgeTest!.setCamera(v), c);
 const sorted = <T extends { id: string }>(xs: T[]) => [...xs].sort((a, b) => a.id.localeCompare(b.id));
 const memberShape = (ms: { id: string; a: string; b: string; material: string }[]) => sorted(ms.map(({ id, a, b, material }) => ({ id, a, b, material })));
@@ -52,7 +55,7 @@ test('AC-M8-06: Load into editor gives the reference, with its pier, as one undo
   const costBefore = await cost(page);
   expect(before.origin).toBe('player');
   expect(await piersBought(page)).toEqual([]);
-  const river = starter(3);
+  const river = frozenRiverJson();
   const solutionCost = referenceCost(river);
 
   await byTestId(page, 'tool-select').click();
@@ -95,7 +98,7 @@ test('AC-M8-06: Load into editor gives the reference, with its pier, as one undo
 test('AC-M8-06: the loaded design is saved as the last design straight away, and comes back with origin "solution"', async ({ page }) => {
   await unlockAll(page, build.url());
   await startLevelById(page, RIVER_CROSSING);
-  const river = starter(3);
+  const river = frozenRiverJson();
   await revealTo(page, 4);
   await byTestId(page, 'solution-load').click();
   const saved = JSON.parse((await storage(page))['bridge-game.progress']!);

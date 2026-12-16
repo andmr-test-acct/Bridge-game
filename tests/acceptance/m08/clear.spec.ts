@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M8 acceptance (amended 2026-11-22, from play-testing): the Clear button (AC-M8-24), and Clear by touch (AC-M8-20).
 // Revised 2026-11-30 for AC-M13-10: Clear offers two choices; AC-M8-24's Clear is now "Clear everything" (clear-confirm-everything, Editor.clear({ keepRoad: false })), and the body reads "Undo brings it back."
 // Revised 2026-11-30 for AC-M13-22: Load into editor turns the guide off, so Show guide brings it back before the guide is checked.
@@ -22,8 +23,10 @@ import { openReplay } from '../../support/replay';
 import { expectTouchable, Fingers, IPAD, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
 import { startLevelById } from '../../support/level-by-id';
 import { RIVER_CROSSING } from '../../support/level-ids';
+import { useFrozenRivers } from '../../support/m16-frozen-browser';
 
 const build = useTestBuild();
+useFrozenRivers();
 const TITLE = 'Clear the bridge?';
 const BODY = 'Undo brings it back.';
 const MESSAGE = 'Bridge cleared. Undo brings it back.';

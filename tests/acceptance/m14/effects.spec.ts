@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M14b acceptance, the effects in the browser (AC-M14-12 to 16): the ring pop, breaks and pull-outs, splash and dust, the win, and the
 // rules every effect follows. The replay is the main window onto effects (an effect is worked out from the frame shown, B6), so most tests
 // seek it to the frames the criteria name.
@@ -18,7 +19,6 @@ import { byTestId, design, openLevel, placeMember, useTestBuild } from '../../su
 import { drawOrder, LAPTOP, layout } from '../../support/hook-m13';
 import { CONFETTI_COLOURS, effects, PUFF_COLOUR, SPLINTER_COLOUR, type Effect } from '../../support/hook-m14b';
 import { scenery, setSceneryClock } from '../../support/hook-m14c';
-import { bundledLevelJson } from '../../support/level-by-id';
 import { result, runTest, useDesign } from '../../support/loop';
 import { openAt } from '../../support/m13-browser';
 import { pass, pauseRun, runUntilFrame } from '../../support/m14b-browser';
@@ -26,9 +26,12 @@ import { openReplay, pauseReplay, seek } from '../../support/replay';
 import { REPO_ROOT } from '../../support/repo';
 import { wrongAttempt, wrongDesign } from '../../support/wrong-attempts';
 import { simM7, replay as replayOf } from '../../support/hook-m07';
+import { frozenBundledJson, useFrozenRivers } from '../../support/m16-frozen-browser';
+import { wrongAttemptBefore } from '../../support/m16-frozen';
 
 const build = useTestBuild();
-const levelOf = (id: string) => loadLevel(bundledLevelJson(id));
+useFrozenRivers();
+const levelOf = (id: string) => loadLevel(frozenBundledJson(id));
 const lower = (cs: string[]) => cs.map((c) => c.toLowerCase());
 const ofKind = (es: Effect[], kind: string) => es.filter((e) => e.kind === kind);
 const WIN_FRAME = 250; // First crossing's reference wins at 4.17 s (npm run probe -- first-crossing), frame 250 (scratch, 2026-12-07)
@@ -94,7 +97,7 @@ test('AC-M14-12: placing a member pops its end joint’s ring only while the sce
   await pass(page, 16);
   expect((await design(page)).members.length, 'redo brought it back').toBe(2);
   expect(await snaps(), 'no pop on redo').toEqual([]);
-  await page.evaluate((j) => window.__bridgeTest!.loadDesign(j), JSON.stringify(bundledLevelJson('first-crossing').reference));
+  await page.evaluate((j) => window.__bridgeTest!.loadDesign(j), JSON.stringify(frozenBundledJson('first-crossing').reference));
   await pass(page, 16);
   expect((await design(page)).members.length, 'fixture check: the reference loaded').toBeGreaterThan(5);
   expect(await snaps(), 'no pop on loadDesign').toEqual([]);
@@ -106,7 +109,7 @@ test('AC-M14-13: Heavy river’s wrong attempt in the replay: the break from M18
   test.setTimeout(90_000);
   await openAt(page, build.url(), LAPTOP, 'heavy-river');
   await setSceneryClock(page, 0);
-  await useDesign(page, wrongDesign(levelOf('heavy-river'), wrongAttempt('heavy-river')));
+  await useDesign(page, wrongDesign(levelOf('heavy-river'), wrongAttemptBefore('heavy-river')));
 
   // AC-M14-16: a paused run holds its effects (two reads 0.5 s apart are the same). Frame 150 is inside M18's 0.6 s.
   await byTestId(page, 'test-start').click();
@@ -215,7 +218,7 @@ test('AC-M14-15: First crossing’s reference ($1,821 of $2,750): about 0.3 s af
   test.setTimeout(90_000);
   await openAt(page, build.url(), LAPTOP, 'first-crossing');
   await setSceneryClock(page, 0);
-  await useDesign(page, bundledLevelJson('first-crossing').reference);
+  await useDesign(page, frozenBundledJson('first-crossing').reference);
   await byTestId(page, 'test-start').click();
   await runUntilFrame(page, WIN_FRAME + 18);
   const s = (await simM7(page))!;
@@ -263,7 +266,7 @@ test('AC-M14-16: with reduced motion the same run gives the same result and repl
   test.setTimeout(120_000);
   await openAt(page, build.url(), LAPTOP, 'heavy-river');
   await setSceneryClock(page, 0);
-  const wrong = wrongDesign(levelOf('heavy-river'), wrongAttempt('heavy-river'));
+  const wrong = wrongDesign(levelOf('heavy-river'), wrongAttemptBefore('heavy-river'));
   const frames = [0, 100, 141, 144, 210];
   const sample = async () => {
     const out: unknown[] = [];
@@ -305,7 +308,7 @@ test('AC-M14-16: with reduced motion the same run gives the same result and repl
   // First crossing's reference still wins and passes, and cheers with the panel alone.
   await openAt(page, build.url(), LAPTOP, 'first-crossing');
   await setSceneryClock(page, 0);
-  await useDesign(page, bundledLevelJson('first-crossing').reference);
+  await useDesign(page, frozenBundledJson('first-crossing').reference);
   await byTestId(page, 'test-start').click();
   await runUntilFrame(page, WIN_FRAME + 18);
   await pass(page, 30);

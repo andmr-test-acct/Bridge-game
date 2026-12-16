@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M13 acceptance: a level starts on Road (AC-M13-06), placing chains on from the last joint (AC-M13-07), the message
 // after buying a pier over your joints (AC-M13-08), how to sell a pier is taught (AC-M13-09), Clear offers two choices
 // (AC-M13-10), and Load into editor turns the guide off (AC-M13-22).
@@ -28,10 +29,12 @@ import { byTestId, clickAt, cost, design, dragFromTo, moveTo, useTestBuild } fro
 import { designM8, hints } from '../../support/hook-m08';
 import { editorM13 } from '../../support/hook-m13';
 import { loadSolution, revealTo, showGuide } from '../../support/help';
-import { bundledLevelJson, startLevelById } from '../../support/level-by-id';
+import { startLevelById } from '../../support/level-by-id';
 import { openApp, useDesign } from '../../support/loop';
+import { frozenBundledJson, useFrozenRivers } from '../../support/m16-frozen-browser';
 
 const build = useTestBuild();
+useFrozenRivers();
 const EMPTY = { schemaVersion: 1, joints: [], members: [] };
 const near = (p: { x: number; y: number } | null, q: { x: number; y: number }) => !!p && Math.hypot(p.x - q.x, p.y - q.y) < 1e-6;
 const levelOpen = async (page: Page, id: string) => {
@@ -65,7 +68,7 @@ test('AC-M13-06: a level opens on the Build tool and Road, even with a saved des
 });
 
 test('AC-M13-06: level 1’s note says how placing and Road work', async ({ page }) => {
-  expect(String((bundledLevelJson('first-crossing') as { description?: string }).description)).toContain(L1_NOTE);
+  expect(String((frozenBundledJson('first-crossing') as { description?: string }).description)).toContain(L1_NOTE);
   await levelOpen(page, 'first-crossing');
   await expect(byTestId(page, 'level-note')).toContainText(L1_NOTE);
 });
@@ -209,9 +212,9 @@ test('AC-M13-08: buying the pier over your joints says they’re attached: one j
 // ---- AC-M13-09 ----
 
 test('AC-M13-09: the level note says how to buy and sell the pier; River crossing’s hint 1 too, and Heavy river’s hints use the same wording', async ({ page }) => {
-  const river = bundledLevelJson('river-crossing') as unknown as { hints: { text: string[] } };
+  const river = frozenBundledJson('river-crossing') as unknown as { hints: { text: string[] } };
   expect(river.hints.text[0].endsWith('tap its dashed outline to buy it, and select it and press Delete to sell it.'), river.hints.text[0]).toBe(true);
-  const heavy = bundledLevelJson('heavy-river') as unknown as { hints: { text: string[] } };
+  const heavy = frozenBundledJson('heavy-river') as unknown as { hints: { text: string[] } };
   for (const t of heavy.hints.text) {
     expect(t, 'Heavy river: not the old wording').not.toContain('tap it again to sell it');
     if (/\bsell\b/.test(t)) expect(t).toContain('select it and press Delete to sell it');
@@ -222,7 +225,7 @@ test('AC-M13-09: the level note says how to buy and sell the pier; River crossin
 
 test('AC-M13-09: while the pier is selected Delete reads "Sell pier ($1,500)"; the message after selling names no ID', async ({ page }) => {
   test.setTimeout(90_000);
-  const full = bundledLevelJson('river-crossing').reference as { members: { a: string; b: string }[] };
+  const full = frozenBundledJson('river-crossing').reference as { members: { a: string; b: string }[] };
   const one = { schemaVersion: 1, piers: ['P1'], joints: [{ id: 'J1', x: 9, y: 1 }], members: [{ id: 'M1', a: 'P1', b: 'J1', material: 'wood' }] };
   const bare = { schemaVersion: 1, piers: ['P1'], joints: [], members: [] };
   await levelOpen(page, 'river-crossing');
@@ -248,7 +251,7 @@ const dialog = (page: Page) => byTestId(page, 'clear-confirm');
 
 test('AC-M13-10: Clear asks "Clear the bridge?" / "Undo brings it back." with three choices; keep the road is the default and Enter chooses it', async ({ page }) => {
   await levelOpen(page, 'river-crossing');
-  const ref = bundledLevelJson('river-crossing').reference as { members: { material: string }[] };
+  const ref = frozenBundledJson('river-crossing').reference as { members: { material: string }[] };
   await useDesign(page, ref);
   await byTestId(page, 'clear-design').click();
   await expect(dialog(page).locator('#clear-confirm-title')).toHaveText('Clear the bridge?');
@@ -271,7 +274,7 @@ test('AC-M13-10: Clear asks "Clear the bridge?" / "Undo brings it back." with th
 
 test('AC-M13-10: Clear everything sells the pier; keep the road is disabled with nothing but road; Cancel, Esc and outside change nothing; Clear is disabled when empty', async ({ page }) => {
   await levelOpen(page, 'river-crossing');
-  const ref = bundledLevelJson('river-crossing').reference;
+  const ref = frozenBundledJson('river-crossing').reference;
   await useDesign(page, ref);
   const before = await design(page);
   for (const how of ['cancel', 'esc', 'outside'] as const) {
