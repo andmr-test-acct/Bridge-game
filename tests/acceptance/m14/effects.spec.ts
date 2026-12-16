@@ -24,10 +24,9 @@ import { openAt } from '../../support/m13-browser';
 import { pass, pauseRun, runUntilFrame } from '../../support/m14b-browser';
 import { openReplay, pauseReplay, seek } from '../../support/replay';
 import { REPO_ROOT } from '../../support/repo';
-import { wrongAttempt, wrongDesign } from '../../support/wrong-attempts';
+import { wrongAttempt, wrongDesign, type WrongAttempt } from '../../support/wrong-attempts';
 import { simM7, replay as replayOf } from '../../support/hook-m07';
-import { frozenBundledJson, useFrozenRivers } from '../../support/m16-frozen-browser';
-import { wrongAttemptBefore } from '../../support/m16-frozen';
+import { frozenBundledJson, useFrozenRivers, wrongAttemptBeforeM16 } from '../../support/m16-frozen-browser';
 
 const build = useTestBuild();
 useFrozenRivers();
@@ -109,7 +108,7 @@ test('AC-M14-13: Heavy river’s wrong attempt in the replay: the break from M18
   test.setTimeout(90_000);
   await openAt(page, build.url(), LAPTOP, 'heavy-river');
   await setSceneryClock(page, 0);
-  await useDesign(page, wrongDesign(levelOf('heavy-river'), wrongAttemptBefore('heavy-river')));
+  await useDesign(page, wrongDesign(levelOf('heavy-river'), wrongAttemptBeforeM16('heavy-river') as WrongAttempt));
 
   // AC-M14-16: a paused run holds its effects (two reads 0.5 s apart are the same). Frame 150 is inside M18's 0.6 s.
   await byTestId(page, 'test-start').click();
@@ -266,7 +265,7 @@ test('AC-M14-16: with reduced motion the same run gives the same result and repl
   test.setTimeout(120_000);
   await openAt(page, build.url(), LAPTOP, 'heavy-river');
   await setSceneryClock(page, 0);
-  const wrong = wrongDesign(levelOf('heavy-river'), wrongAttemptBefore('heavy-river'));
+  const wrong = wrongDesign(levelOf('heavy-river'), wrongAttemptBeforeM16('heavy-river') as WrongAttempt);
   const frames = [0, 100, 141, 144, 210];
   const sample = async () => {
     const out: unknown[] = [];
