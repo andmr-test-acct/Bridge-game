@@ -17,6 +17,7 @@ A 2D bridge-building browser game, built milestone by milestone, test-first. Typ
 | Lessons from M8 to M13 | `docs/LESSONS.md` |
 | Design decisions and brief | `docs/design/decisions.md`, `docs/design/brief.md` |
 | Milestone status for CI | `tests/milestones.json` |
+| Roadmap after M14, and prompts for the next chats | `docs/ideas/` (the order is in `2026-12-roadmap-review.md` §11) |
 
 ## Rules that apply everywhere
 - **Probe before you promise.** Before writing or disputing any number, failure, diagnosis card or "this level teaches X": `npm run probe -- <level-id>` (options: `--design <file>`, `--wrong <id>`, `--heavier 1.1`, `--margin`, `--level-file <file>`, `--json`). Quote what it prints.
