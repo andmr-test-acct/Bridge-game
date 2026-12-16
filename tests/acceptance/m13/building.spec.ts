@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16b (AC-M16-11): the purchase clicks of 'AC-M13-08: buying the pier over your joints…' are below the build area.
 // Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M13 acceptance: a level starts on Road (AC-M13-06), placing chains on from the last joint (AC-M13-07), the message
 // after buying a pier over your joints (AC-M13-08), how to sell a pier is taught (AC-M13-09), Clear offers two choices
@@ -196,7 +197,7 @@ test('AC-M13-08: buying the pier over your joints says they’re attached: one j
     await useDesign(page, d);
     const before = await cost(page);
     await byTestId(page, 'tool-build').click();
-    await clickAt(page, { x: 8.3, y: -3 });
+    await clickAt(page, { x: 8.3, y: -5 }); // Revised 2026-12-16 for AC-M16-11 (M16b): below the build area, not inside it (was y: -3)
     expect(await page.evaluate(() => window.__bridgeTest!.getLevel().pierSlots![0].bought)).toBe(true);
     expect(await cost(page), 'only the pier’s price').toBe(before + 1500);
     await expect(byTestId(page, 'message')).toHaveText(text);
@@ -204,7 +205,7 @@ test('AC-M13-08: buying the pier over your joints says they’re attached: one j
   }
   await useDesign(page, EMPTY);
   await page.waitForTimeout(3100); // let the last message go
-  await clickAt(page, { x: 8.3, y: -3 });
+  await clickAt(page, { x: 8.3, y: -5 }); // as above (was y: -3)
   expect(await page.evaluate(() => window.__bridgeTest!.getLevel().pierSlots![0].bought)).toBe(true);
   await expect(byTestId(page, 'message')).not.toContainText('Pier bought');
 });

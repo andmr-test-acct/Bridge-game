@@ -60,7 +60,7 @@ export class BuilderInput {
 
   private at(e: PointerLike) {
     const type: PointerType = e.pointerType === 'touch' || e.pointerType === 'pen' ? e.pointerType : 'mouse';
-    return { world: this.camera.screenToWorld(this.screen(e)), pxToWorld: 1 / this.camera.zoom, pointerType: type };
+    return { world: this.camera.screenToWorld(this.screen(e)), pxToWorld: 1 / this.camera.zoom, pointerType: type, onTags: true };
   }
 
   private onDown(e: PointerLike): void {

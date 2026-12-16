@@ -139,10 +139,11 @@ const totalCost = (level: LevelSpec, d: Design) => designCost(d, anchorsWithPier
 const pierCount = (n: number) => (n === 0 ? 'no pier' : n === 1 ? '1 pier' : `${n} piers`);
 
 /** The metres of water at each of the slots, in order of x, as `waterText` says them; null if a slot has no depth (no riverbed). */
-function depthsOf(level: LevelSpec, ids: string[]): string[] | null {
-  const slots = ids.map((id) => (level.pierSlots ?? []).find((s) => s.id === id));
-  if (slots.some((s) => !s || s.water === undefined)) return null;
-  return slots.sort((a, b) => a!.x - b!.x).map((s) => waterText(s!.water!));
+function depthsOf(level: LevelSpec, ids: string[]): string[] {
+  return ids
+    .map((id) => (level.pierSlots ?? []).find((s) => s.id === id)!)
+    .sort((a, b) => a.x - b.x)
+    .map((s) => waterText(s.water ?? 0));
 }
 const listOf = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
 
@@ -152,13 +153,10 @@ function pierSentence(level: LevelSpec, mine: string[], solution: string[]): str
   if (sameSet) return '';
   if ((level.pierSlots?.length ?? 0) < 2) return solution.length > mine.length ? "The solution buys the pier; you haven't. " : "You've bought the pier; the solution doesn't. ";
   if (mine.length !== solution.length) return `The solution uses ${pierCount(solution.length)}; you use ${pierCount(mine.length)}. `;
-  const theirs = depthsOf(level, solution);
-  const yours = depthsOf(level, mine);
-  if (!theirs || !yours) return solution.length === 1 ? "The solution's pier is in another place. " : "The solution's piers are in other places. ";
+  const [theirs, yours] = [depthsOf(level, solution), depthsOf(level, mine)];
   if (solution.length === 1) {
     const [t, y] = [Number(theirs[0]), Number(yours[0])];
-    if (t === y) return `The solution's pier is in the same depth of water (${theirs[0]} m), in another place. `;
-    return `The solution's pier is in ${t < y ? 'shallower' : 'deeper'} water (${theirs[0]} m, not ${yours[0]} m). `;
+    return t === y ? `The solution's pier is in the same depth of water (${theirs[0]} m), in another place. ` : `The solution's pier is in ${t < y ? 'shallower' : 'deeper'} water (${theirs[0]} m, not ${yours[0]} m). `;
   }
   return `The solution's piers are in ${listOf(theirs.map((d) => `${d} m`))} of water; yours are in ${listOf(yours.map((d) => `${d} m`))}. `;
 }

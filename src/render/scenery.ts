@@ -1,7 +1,8 @@
 // What the scenery behind the bridge shows in one frame (M14c, AC-M14-19 to 24). DOM-free: `sceneryOf` says what
 // `drawScenery` draws, as `drawnStructure` does for the bridge (M14a), so the tests and the hook read the same numbers.
 import type { Bounds, Vec2 } from '../core/geometry';
-import type { LevelSpec } from '../core/level';
+import { mix } from '../core/colour';
+import { riverbedYAt, type LevelSpec } from '../core/level';
 import type { ReplayFrame } from '../replay/frame';
 import { analysisColour, SLACK_COLOUR } from './analysis-colours';
 import type { Camera, ScreenRect } from './camera';
@@ -12,6 +13,17 @@ import { bridgeBand, FA_WASH, MOODS, moodOf, soilCap, type Mood, type MoodId, ty
 import { BROKEN_COLOUR, STRESS_COLOURS } from './stress-colours';
 
 export { floorOf, groundOf, type Floor, type Ground };
+
+/** One stretch of the riverbed, drawn as a flat facet (M16b, AC-M16-10): the points' x range and its colour. */
+export interface BedFacet {
+  x0: number;
+  x1: number;
+  colour: string;
+}
+/** The floor as the scenery keeps it: `riverbed` and `bedFacets` only on a level that has a riverbed, so every other level's Scenery is as before (AC-M14-41). */
+export type SceneFloor = Floor & { bedFacets?: BedFacet[] };
+/** How much lighter or darker than the mood's bed colour a facet is: the share of the way to white or to black. */
+export const BED_SHADE = 0.08;
 
 export type SceneryLook = 'build' | 'test' | 'replay' | 'fa' | 'compare';
 export interface SceneryOpts {
@@ -83,7 +95,7 @@ export interface Scenery {
   parallax: { far: number; near: number };
   banks: { index: number; ground: Ground; soilAnchors: string[]; fill: string; cap: string; outline: { colour: string; width: number } }[];
   farWall: null | { box: Bounds; colour: string };
-  floor: Floor & { clipY: number };
+  floor: SceneFloor & { clipY: number };
   haze: null | { top: number; bottom: number; colour: string; alpha: number };
   props: Prop[];
   wash: number;
@@ -223,10 +235,12 @@ export function propsOf(level: LevelSpec, mood: Mood, floor: Floor): Prop[] {
   if (mood.props.includes('reeds')) {
     const road = level.road ?? { start: { x: area.minX, y: 0 }, end: { x: area.maxX, y: 0 } };
     const colours = propColours('reeds', mood);
-    const height = floor.depth + 0.2;
     const xs = [road.start.x + 0.4, road.start.x + 0.9, road.start.x + 1.4, road.end.x - 0.75, road.end.x - 1.25, road.end.x - 1.75];
     for (const x of xs) {
-      const box: Bounds = { minX: x, maxX: x + PROP_SIZE.reeds.w, minY: floor.y, maxY: floor.y + height };
+      // On a riverbed the reeds stand on the bed at their own x (M16b); otherwise on the flat floor.
+      const foot = floor.riverbed ? riverbedYAt(floor.riverbed, x + PROP_SIZE.reeds.w / 2) : floor.y;
+      const height = floor.riverbed ? floor.lineY - foot + 0.2 : floor.depth + 0.2;
+      const box: Bounds = { minX: x, maxX: x + PROP_SIZE.reeds.w, minY: foot, maxY: foot + height };
       if (fits(box, colours)) out.push({ kind: 'reeds', box, colours });
     }
   }
@@ -289,8 +303,13 @@ export function sceneryFacts(level: LevelSpec): SceneryFacts {
 }
 
 /** The floor as the scenery keeps it: `riverbed` only on a level that has one (M16), so every other level's Scenery is exactly as before (AC-M14-41). */
-function sceneFloor(floor: Floor): Floor {
-  if (floor.riverbed) return floor;
+function sceneFloor(floor: Floor): SceneFloor {
+  const bed = floor.riverbed;
+  if (bed) {
+    // One facet per stretch, alternately up to 8% lighter and darker than the mood's bed colour.
+    const bedFacets = bed.slice(1).map((p, i) => ({ x0: bed[i].x, x1: p.x, colour: mix(floor.bed, i % 2 ? '#000000' : '#ffffff', BED_SHADE) }));
+    return { ...floor, bedFacets };
+  }
   const { riverbed: _none, ...rest } = floor;
   return rest as Floor;
 }

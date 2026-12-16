@@ -6,7 +6,9 @@
 import { getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects } from '../render/design-renderer';
 import type { Effect } from '../render/effects';
 import type { DrawnVehicle } from '../render/vehicle-looks';
-import type { DrawnStructure } from '../render/structure';
+import type { DrawnStructure, PxBox } from '../render/structure';
+import { waterLineOf } from '../core/moods';
+import { pierTapAreas } from '../ui/pier-taps';
 import { getLastScenery } from '../render/scenery-draw';
 import { lineCrossings, type Crossing, type Scenery } from '../render/scenery';
 import { setSceneryClock } from '../render/scenery-env';
@@ -42,6 +44,8 @@ export interface TestHook {
   getDrawOrder(): string[];
   /** What the last frame drew on the main canvas: members, joints, anchors, piers, flag, build area (AC-M14-02 to 07). */
   getDrawnStructure(): DrawnStructure;
+  /** M16b: the Build tool's pier tap areas at the current camera, in CSS px (AC-M16-11). */
+  getPierTapAreas(): { id: string; rects: PxBox[] }[];
   /** What the last frame drew on the main canvas as vehicles, in drawing order (AC-M14-10, 11). */
   getDrawnVehicles(): DrawnVehicle[];
   /** The effects the last frame drew on the main canvas, in priority order (AC-M14-12 to 16). */
@@ -190,6 +194,18 @@ export function createTestHook(app: HookTarget): TestHook {
     getLayout: () => app.layoutInfo?.() ?? { viewport: app.camera.viewport, freeRect: { x: 0, y: 0, ...app.camera.viewport }, regions: [], sceneBox: { x: 0, y: 0, width: 0, height: 0 }, framedBuildArea: null, sunPlacedAt: null, autoFrame: true },
     getDrawOrder: () => getDrawOrder(),
     getDrawnStructure: () => getDrawnStructure(),
+    getPierTapAreas: () => {
+      const level = app.game.level;
+      const camera = app.camera;
+      return pierTapAreas(level, waterLineOf(level), 1 / camera.zoom).map((a) => ({
+        id: a.id,
+        rects: a.rects.map((r) => {
+          const tl = camera.worldToScreen({ x: r.minX, y: r.maxY });
+          const br = camera.worldToScreen({ x: r.maxX, y: r.minY });
+          return { x: tl.x, y: tl.y, w: br.x - tl.x, h: br.y - tl.y };
+        }),
+      }));
+    },
     getDrawnVehicles: () => {
       app.flushRender?.();
       return getDrawnVehicles();
