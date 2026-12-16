@@ -17,7 +17,7 @@ This brief was written on 2026-12-16, before several milestones it depends on we
    - "Start here" in `docs/PLANNING-SESSION.md` and "Current build" in `docs/BUILD-SESSION.md`;
    - the merged PRs since then (`gh api "repos/andmr-test-acct/Bridge-game/pulls?state=closed&per_page=30"`);
    - the criteria files of these milestones: the lesson check, pier placement, conditions part 1, the real-bridges pack, family features (profiles, the playground) and feel work (sound, effects), as far as each exists.
-2. **Re-read the plan:** `docs/ideas/2026-12-roadmap-review.md` §10 and §11 on branch `claude/sharp-babbage-wy341m`, if it hasn't been moved to `main`. Read only those sections.
+2. **Re-read the plan:** `docs/ideas/2026-12-roadmap-review.md` §10 and §11 on `main`. Read only those sections.
 3. **Check each assumption below** against the code and docs as they are now: what exists, what changed, and what was decided differently. Mark each one as still true, changed (say how) or no longer relevant.
 4. **Write an updated task list** for this milestone. Name what has been done elsewhere already, what's new, and what's gone. Also note anything in the rest of the roadmap (§11) that now looks out of order or out of date.
 5. **Show the user** the checked assumptions and the updated task list in one short message (numbered, with recommendations first), and **wait for their agreement before pass 1**. Save it in `docs/PLANNING-SESSION.md` and push it.
