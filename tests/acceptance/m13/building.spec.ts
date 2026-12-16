@@ -20,7 +20,7 @@
 //   "The pier was sold. Undo brings it back." / "…, with 1 member attached to it. Undo brings them back." / "…, with 4
 //   members attached to it. Undo brings them back."
 //   Clear: "clear-confirm" with the title "Clear the bridge?", the body "Undo brings it back." and the buttons
-//   "clear-confirm-structure" (the default: focused, Enter chooses it; disabled when there's nothing but road),
+//   "clear-confirm-structure" (the default: focused, Enter chooses it; disabled when there's nothing but road and no bought pier; it sells the piers too, AC-M16-16),
 //   "clear-confirm-everything" and "clear-confirm-cancel". Messages: "Structure cleared; the road is kept. Undo brings it
 //   back." and "Bridge cleared. Undo brings it back."
 //   After Load into editor, getHints().guide is 'off'; Show guide brings it back; Undo doesn't; the visit stays assisted.
@@ -266,7 +266,8 @@ test('AC-M13-10: Clear asks "Clear the bridge?" / "Undo brings it back." with th
   const d = await design(page);
   expect(d.members.map((m) => m.material).every((m) => m === 'road'), 'only road left').toBe(true);
   expect(d.members.length).toBe(ref.members.filter((m) => m.material === 'road').length);
-  expect(await page.evaluate(() => window.__bridgeTest!.getLevel().pierSlots![0].bought), 'the pier is kept').toBe(true);
+  // Revised 2026-12-16 (AC-M16-16, the user, from the M16a play-test): keeping the road sells the pier too. Was: 'the pier is kept'.
+  expect(await page.evaluate(() => window.__bridgeTest!.getLevel().pierSlots![0].bought), 'the pier is sold').toBe(false);
   await expect(byTestId(page, 'message')).toHaveText('Structure cleared; the road is kept. Undo brings it back.');
   await byTestId(page, 'undo').click();
   expect((await design(page)).members.length, 'Undo brings it back').toBe(ref.members.length);

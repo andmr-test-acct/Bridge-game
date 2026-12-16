@@ -271,9 +271,9 @@ export class Editor {
 
   /**
    * Clear the design as one undoable step (M8, AC-M8-24; AC-M13-10). `keepRoad: false` removes every member and joint and
-   * sells every bought pier. `keepRoad: true` removes every member that isn't road and the joints left with no member,
-   * and keeps the road, its joints and the bought piers. A design with nothing to remove changes nothing and adds no
-   * undo step.
+   * sells every bought pier. `keepRoad: true` removes every member that isn't road, sells every bought pier and removes
+   * the joints left with no member (AC-M16-16, revising AC-M13-10): a road member that ended on a pier's top ends at a new
+   * free joint there instead, so the road stays whole. A design with nothing to remove changes nothing and adds no undo step.
    */
   clear(opts: { keepRoad: boolean } = { keepRoad: false }): EditResult {
     const c = this.current;
@@ -281,18 +281,26 @@ export class Editor {
       if (!c.members.length && !c.joints.length && !c.piers?.length) return UNCHANGED;
       return this.commit(emptyDesign());
     }
-    const members = c.members.filter((m) => m.material === 'road');
-    if (members.length === c.members.length) return UNCHANGED;
-    const used = new Set(members.flatMap((m) => [m.a, m.b]));
+    if (!this.hasStructure) return UNCHANGED;
     const next = structuredClone(c);
-    next.members = members;
-    next.joints = c.joints.filter((j) => used.has(j.id));
+    next.members = next.members.filter((m) => m.material === 'road');
+    const used = new Set(next.members.flatMap((m) => [m.a, m.b]));
+    next.joints = next.joints.filter((j) => used.has(j.id));
+    // Each sold pier's top becomes a free joint wherever a kept road member ends on it (the reverse of AC-M13-08).
+    for (const id of next.piers ?? []) {
+      if (!next.members.some((m) => m.a === id || m.b === id)) continue;
+      const slot = (this.level.pierSlots ?? []).find((p) => p.id === id)!;
+      const jid = nextId('J', next.joints.map((j) => j.id));
+      next.joints.push({ id: jid, x: slot.x, y: slot.y });
+      next.members = next.members.map((m) => ({ ...m, a: m.a === id ? jid : m.a, b: m.b === id ? jid : m.b }));
+    }
+    delete next.piers;
     return this.commit(next);
   }
 
-  /** The design has a member that isn't road, so "Clear the structure" has something to remove (AC-M13-10). */
+  /** The design has a member that isn't road, or a bought pier, so "Clear the structure" has something to remove (AC-M13-10, AC-M16-16). */
   get hasStructure(): boolean {
-    return this.current.members.some((m) => m.material !== 'road');
+    return this.current.members.some((m) => m.material !== 'road') || !!this.current.piers?.length;
   }
 
   /**
