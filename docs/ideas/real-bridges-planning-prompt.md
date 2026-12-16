@@ -1,6 +1,6 @@
 # Prompt for the real-bridges pack planning chat
 
-Paste everything below the line into a fresh chat **once the pier placement and conditions (first slice) criteria are approved** (they're all planning chats on the same branch, so run them one after the other; see the review's §11). Use Opus: this is criteria, physics and level design.
+Paste everything below the line into a fresh chat **once the pier placement and conditions (first slice) criteria are approved** (they're all planning chats on the same branch, so run them one after the other; see the review's §11). Model: Sonnet at medium effort for the chat (the project's rule, `docs/PLANNING-SESSION.md`, "Model and effort for each task"); the requirements-writer runs on Opus at high effort by itself. Run the design-reviewer on Opus for the bridge cards' look and the pack's level select.
 
 ---
 
