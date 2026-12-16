@@ -96,3 +96,7 @@ What the build chat's feedback and the user's play-testing taught us about how t
 - **A handoff written after the merge doesn't reach `main`.** **Evidence:** M13e's handoff commit, pushed after PR #23 merged, needed PR #24 to land. **Rule:** push the handoff to the PR's branch before merging; anything later goes in the next PR.
 - **Merged branches can't be deleted from a session.** **Evidence:** the proxy refuses remote branch deletion (HTTP 403), so build branches piled up. **Rule:** the chat that merges a PR lists its branch for the user to delete on GitHub.
 
+
+## 12. From M16a (added 2026-12-16)
+- **Vitest collects a frozen worktree's tests.** **Evidence:** a gated slice run from the main checkout also ran every test in `.test-cache/frozen/<commit>/tests/` (about 1.2 minutes doubled). **Rule:** remove finished frozen worktrees (`git worktree remove --force .test-cache/frozen/<commit>`) before running Vitest in the main checkout.
+- **A level redesign reaches browser tests too.** **Evidence:** M16a's logic copies pinned earlier tests to the frozen rivers, but 27 browser tests in done milestones (M8, M9, M13) still loaded the bundled rivers and failed. **Rule:** when a slice changes a bundled level, list every browser spec that loads it and give the slice their pinned copies, or the slice can't merge on its own.
