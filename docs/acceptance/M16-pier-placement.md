@@ -43,6 +43,7 @@
 8. **The lesson check:** (a) River crossing: no pier against one within 15%; Heavy river: 0, 1 and 2 within 15%; both: the deepest spot alone at least 10% dearer than the best single (recommended); (b) 0, 1 and 2 within 15% on both (River crossing probes 13.7%, a thin margin).
 9. **Where the price comes from:** (a) one rule for the game, in code, from the water depth; a slot's own `cost` still wins (recommended); (b) a number per slot, as today.
 10. **The riverbed:** (a) the banks' outline sloped into the river, the water reaching the bed (recommended); (b) a new `riverbed` field.
+    **Decided 2026-12-16 (the user): (b), the `riverbed` field as the single source.** An optional line of points from bank to bank. Levels without it keep today's flat floor. The scenery draws the bed from it (low-poly facets in the bank colours); bank outlines stay simple; each slot's `bottomY` is checked against it (or derived from it); a silt type or a ship channel can later become a property of a stretch of the line. Pass 2 rewrites AC-M16-02 (schema and exact errors, drawing, slot check) and AC-M14-20's river rows accordingly.
 11. **Heavy river's steel lesson:** (a) it becomes "a pier, or steel": the steel check runs with no pier, the wrong attempt becomes a no-pier wood truss, and the reference may be all wood (recommended); (b) keep "steel needed" (no bed probed so far supports it).
 12. **The ID and slices:** M16, in two slices, M16a then M16b (recommended).
 
