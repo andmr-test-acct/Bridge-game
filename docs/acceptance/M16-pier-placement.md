@@ -224,6 +224,7 @@ You can play-test this slice on its own: each slot's ghost already shows its own
   - On River crossing, from the reference (P2 bought), buying P1 and then P3 gives `piers` `['P2', 'P1', 'P3']` and adds $3,400 and $2,150; three undos go back to the reference, one step each.
   - There's no limit but the budget, and the budget doesn't stop you: that design costs $11,762 against $8,800, and `hudState().overBudget` is true (`hud-over-budget` shows, as today).
   - Sell's label names the selected pier's own price: with P1 selected, "Sell pier ($3,400)"; with P2, "Sell pier ($2,150)" (AC-M9-24, AC-M13-09).
+  - *Revised 2026-12-16 (the user decided, M16b build; probe: `npx vitest run tests/acceptance/m16/several-piers.test.ts` → 4 of 4, passing on M16a's code):* loading the reference is itself an undo step (`Editor.loadDesign` commits), so buying P1 and then P3 is taken back by **two** undos; a third would unload the reference. "Three undos" above counts the load. No code changed for this criterion.
 - **AC-M16-13** `[Logic]` (§9; AC-M13-18; decisions 7 and 17). **The compare line says how the piers differ** (check in play-test).
   - On a level with more than one slot, the pier clause before the cost sentence is:
     - different numbers: "The solution uses 2 piers; you use 1." ("no pier", "1 pier", "N piers" on either side, for example "The solution uses 1 pier; you use no pier.");
