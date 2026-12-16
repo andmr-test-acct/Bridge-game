@@ -165,3 +165,30 @@ M14 still needs your play-test and sign-off before step 2's code starts.
 - **What's missing:** a one-table report command; per-lesson thresholds; designs found by people stored as optimiser starting points (the Cable stays case shows the optimiser can miss a design by 18%); and retuning Soft ground.
 - **Suggestion:** fold the two river levels into step 4 (pier placement redesigns them anyway). Step 3 then covers only the report, the human-found designs, and Soft ground's redesign.
 - **Next, the user wants:** step 4 (pier placement) and step 5 (the real-bridges pack).
+
+## 10. Making the existing levels interesting again (2026-12-16)
+
+**The idea:** each level gets **conditions** that unlock once you've passed it normally: heavier loads, an earthquake, a storm. Each has its own stars. The hook is that **your own bridge goes first**: "will my bridge survive the earthquake?" It costs nothing to try, the failure is dramatic, and then you strengthen it.
+
+**What exists (checked in the code):** both solvers already accept `LoadModifier`s (`src/physics/loads/modifiers.ts`). The static solver applies them once, at time 0; the simulation applies them every substep. But **no modifier types exist yet**, there's no level JSON field for them, and nothing is drawn. A modifier gets only joint positions today (`ModifierNode`: id, x and y), with no masses and no members.
+
+### 10a. Ideas, from cheapest to dearest
+1. **Heavier loads:** a heavier vehicle, a convoy, or (later) the train. It's only data. Each variant needs its own calibration (budget and stars).
+2. **"How much can it take?":** run your passing bridge with the load stepping up until something breaks. Your score is the biggest load it held ("my bridge held 2.6 trucks"). It works on every level, suits family competition, and is the same idea as the playground's "heavier and heavier".
+3. **Challenges per level** (the objective registry exists): no steel, fewer than N parts, peak stress ≤ 70%, a sag limit, no hints.
+4. **Earthquake:** the ground shakes from side to side (and a little up and down), with a seed so it's the same every time. Shaking the anchors together is the same as pushing every joint with a force equal to its mass × the ground's acceleration, so it fits the existing hook once modifiers know joint masses. **It's realistic for Force Analysis too:** real design codes use an "equivalent static" sideways force (a fraction of the bridge's weight), and Force Analysis can show exactly that. Soft-soil anchors make it sharper. It rewards light, braced designs.
+5. **Wind and hurricanes:** a steady part plus seeded gusts, a wind sock, and trees and rain moving in the M14 scenery. **A realism catch:** in real life, wind mostly pushes a bridge **sideways, across the river**, which a 2D side view can't show. In this view, the realistic effects are **uplift and buffeting** (gusts lifting and dropping the deck: the Tacoma Narrows story) and drag on tall towers and cables. Plan wind as those, not as a push along the road. Modifiers would need each member's exposed length.
+6. **Snow and ice:** extra weight along the deck. It's simple, but it's close to "heavier loads".
+7. **Flood:** rising water and debris loads on piers. It fits with pier placement (piers in deep water). Later.
+
+### 10b. Rules for conditions
+- **The condition must matter:** the base level's cheapest design must fail, or cost clearly more, under it. The lesson check report (§9) checks this per variant.
+- **Explanations:** the M9 cards need new causes ("a gust lifted the deck", "the shaking pulled anchor A1 out").
+- **Levels 9 and 10:** their conditions unlock only after they've been passed, so they stay fresh.
+- **Size:** a condition is only a few bytes. Calibration designs stored per variant aren't, so they're kept out of the bundle, or variants have no hint 4 (§4c's size check applies).
+- **Determinism:** gusts and shaking are seeded. Cross-device determinism (§3a) matters more here, because shaking magnifies tiny differences.
+
+### 10c. Suggested order
+1. **Heavier loads, "how much can it take?" and challenges:** no new physics, and it reuses the objective registry. It could follow the lesson check.
+2. **Earthquake:** the most dramatic, and it fits the existing hook with a small change. After pier placement.
+3. **Wind** (uplift and buffeting, then a hurricane tier), alongside the real-bridges pack, where the Tacoma Narrows card can sit.
