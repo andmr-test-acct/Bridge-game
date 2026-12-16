@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M14-06 as AC-M16-01 revises it): the ghost tags are River crossing P1 "Pier $3,400", P2 and P3 "Pier $2,150"; Heavy river P1 "Pier $3,400", P2 and P5 "Pier $1,900", P3 and P4 "Pier $2,650" (the second line, AC-M16-09, is M16b's); Heavy river has five slots.
 // M14a acceptance, what Build draws (AC-M14-02, 03, 05, 06, 07), checked as data through drawnStructure(game, camera).
 //
 // Contract (docs/acceptance/M14-visual-polish.md, M14a Conventions; types in tests/support/hook-m14.ts):
@@ -267,8 +268,8 @@ describe('AC-M14-05: joints and anchors', () => {
 // ---- AC-M14-06: piers and the build area ----
 
 describe('AC-M14-06: piers and the build area', () => {
-  it('AC-M14-06: an unbought slot is a ghost: white at alpha 0.35, dashed ink outline, tagged "Pier $1,500" or "Pier $3,000"', () => {
-    const slots: Record<string, string> = {};
+  it('AC-M14-06: an unbought slot is a ghost: white at alpha 0.35, dashed ink outline, tagged with its own price, "Pier $3,400" and so on', () => {
+    const slots: Record<string, string[]> = {};
     for (const level of LEVELS) {
       const s = structure(new Game(level), camera(50));
       for (const p of s.piers) {
@@ -277,10 +278,13 @@ describe('AC-M14-06: piers and the build area', () => {
         expect(p.fill.toLowerCase()).toBe('#ffffff');
         expect(p.alpha).toBe(0.35);
         expect(p.outline.colour.toLowerCase()).toBe(INK_HEX);
-        slots[level.id] = `${p.id} ${p.tag}`;
+        (slots[level.id] ??= []).push(`${p.id} ${p.tag}`);
       }
     }
-    expect(slots, 'only River crossing and Heavy river have a slot').toEqual({ 'river-crossing': 'P1 Pier $1,500', 'heavy-river': 'P1 Pier $3,000' });
+    expect(slots, 'only River crossing and Heavy river have slots').toEqual({
+      'river-crossing': ['P1 Pier $3,400', 'P2 Pier $2,150', 'P3 Pier $2,150'],
+      'heavy-river': ['P1 Pier $3,400', 'P2 Pier $1,900', 'P3 Pier $2,650', 'P4 Pier $2,650', 'P5 Pier $1,900'],
+    });
   });
 
   it('AC-M14-06: a bought pier is solid concrete #cbc5bd with an ink outline; a selected one has a 3 px #ffb300 outline and goes back when deselected', () => {
@@ -338,8 +342,8 @@ describe('AC-M14-06: piers and the build area', () => {
     const game = new Game(byId(LEVELS, 'heavy-river'));
     game.editor.addMember({ x: 0, y: 0 }, { x: 2, y: 0 }, 'road');
     const s = structure(game, camera(50));
-    expect(s.piers.length, 'fixture check: a slot is drawn').toBe(1);
-    expect(s.piers.filter((p) => p.dashed).map((p) => p.state)).toEqual(['slot']);
+    expect(s.piers.length, 'fixture check: five slots are drawn').toBe(5);
+    expect(s.piers.filter((p) => p.dashed).map((p) => p.state)).toEqual(['slot', 'slot', 'slot', 'slot', 'slot']);
     expect(s.members.every((m) => m.dash.length === 0 && (m.outline?.width ?? 0) <= 2.5)).toBe(true);
     expect(s.buildArea.dash).toEqual([]);
   });

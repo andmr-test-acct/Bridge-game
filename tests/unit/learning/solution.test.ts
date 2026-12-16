@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -5,7 +6,7 @@ import { designCost } from '../../../src/core/design';
 import { anchorsWithPiers } from '../../../src/core/level';
 import { loadLevel } from '../../../src/core/level-schema';
 import { firstThirdIds, firstThirdRange, guideParts, partialIds, partialOf, referenceOf, referencePositions, solutionCost } from '../../../src/learning/solution';
-import { LEVELS } from '../../../src/levels';
+import { LEVELS_FROZEN as LEVELS } from '../../support/m16-frozen';
 import { REPO_ROOT } from '../../support/repo';
 import { byId } from '../../support/level-ids';
 

@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M11-16, AC-M16-07): River crossing keeps its terrain, road, build area, anchors and P1 (same ID and place), but gains slots P2 and P3 and an optimiser-made reference, so its slots beyond P1 and its reference IDs aren't compared.
 // M11 acceptance: re-ordered levels stay open (AC-M11-15), and re-set thresholds don't re-score saved stars
 // (AC-M11-16).
 //
@@ -96,12 +97,14 @@ describe('AC-M11-16: re-set thresholds don’t re-score saved stars', () => {
     STARTER_LEVEL_IDS.forEach((id, i) => {
       const was = before((i + 1) as 1 | 2 | 3);
       const now = byId(BUNDLED_LEVEL_JSON as (LevelSpec & { reference: Design })[], id);
-      expect([now.terrain, now.road, now.buildArea, now.gridSpacing, now.pierSlots ?? null], `${id}: geometry`).toEqual([was.terrain, was.road, was.buildArea, was.gridSpacing, was.pierSlots ?? null]);
+      const places = (l: { pierSlots?: { id: string; x: number; y: number }[] }) => (l.pierSlots ?? []).filter((s) => id !== 'river-crossing' || s.id === 'P1').map((s) => [s.id, s.x, s.y]);
+      expect([now.terrain, now.road, now.buildArea, now.gridSpacing, places(now)], `${id}: geometry`).toEqual([was.terrain, was.road, was.buildArea, was.gridSpacing, places(was)]);
       const anchor = (a: LevelSpec['anchors'][number]) => ({ ...a, capacity: undefined });
       // Revised 2026-12-16 (M15): Soft ground gains A3 and A4 and goes to 32 kN, and its reference gains members. The old
       // anchors and reference IDs are kept (they come first), so saved designs still load.
       expect(now.anchors.slice(0, was.anchors.length).map(anchor), `${id}: anchors`).toEqual(was.anchors.map(anchor));
       for (const a of now.anchors) if (a.type === 'soil') expect(a.capacity, `${id} ${a.id}`).toBe(id === 'soft-ground' ? 32 : 40);
+      if (id === 'river-crossing') return; // the reference is the optimiser's (M16)
       expect(now.reference.joints.map((j) => j.id).slice(0, was.reference.joints.length), `${id}: reference joint IDs`).toEqual(was.reference.joints.map((j) => j.id));
       expect(now.reference.members.map((m) => m.id).slice(0, was.reference.members.length), `${id}: reference member IDs`).toEqual(was.reference.members.map((m) => m.id));
     });

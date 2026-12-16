@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes. The $1,600 road and $1,500 pier arithmetic is the frozen River crossing's (the new one has three slots, and buying all of them is over its budget: AC-M16-05).
 // M10 acceptance: the feasibility checks, step 1 (AC-M10-01 to 05).
 //
 // Contract (docs/acceptance/M10-validation.md, Conventions), src/validation/feasibility.ts (DOM-free):
@@ -15,10 +16,11 @@ import type { LevelSpec } from '../../../src/core/level';
 import { loadLevel } from '../../../src/core/level-schema';
 import { MATERIALS } from '../../../src/core/materials';
 import { VEHICLES } from '../../../src/core/vehicles';
-import { LEVELS } from '../../../src/levels';
+import { LEVELS_FROZEN as LEVELS } from '../../support/m16-frozen';
 import { checkFeasibility } from '../../../src/validation/feasibility';
-import { rawFixture, starterRaw, type Raw } from '../../support/validation';
+import { rawFixture, type Raw } from '../../support/validation';
 import { byId, starterLevelsOf } from '../../support/level-ids';
+import { frozenRaw } from '../../support/m16-frozen';
 
 interface FeasibilityCheck {
   code: 'reach' | 'supports' | 'cost-lower-bound' | 'strength-heuristic';
@@ -148,7 +150,7 @@ describe('AC-M10-05: with and without the pier', () => {
   });
 
   it('AC-M10-05: a level fails a check only if both variants fail', () => {
-    const river = starterRaw(3);
+    const river = frozenRaw('river-crossing') as Raw;
     // A budget between the road alone ($1,600) and the road plus the pier ($3,100): only the pier variant fails.
     const between = feasibility(level({ ...river, budget: 2000, stars: { two: 1900, three: 1800 } }));
     const cost = checksOf(between, 'cost-lower-bound');

@@ -109,12 +109,13 @@ function chooseSet(level: LevelSpec, opts: OptimiserOptions): OptimiserResult {
       continue;
     }
     const r = optimiseSet(level, opts, piers, cache);
-    stepsRun += r.stepsRun;
+    stepsRun = Math.max(stepsRun, Math.min(r.stepsRun, opts.steps ?? 2000));
     stopped ||= r.stoppedByTimeLimit;
     sets.push({ piers, cost: r.best?.cost ?? null });
     if (r.best && (!chosen?.best || r.best.cost < chosen.best.cost - EPS)) chosen = r;
   }
-  return { best: chosen?.best ?? null, seed: opts.seed ?? 1, steps: opts.steps ?? 2000, stepsRun, stoppedByTimeLimit: stopped, sets };
+  // stepsRun is the chosen set's (its own first run), so "after N of M steps" reads as for any run; with none chosen, the most any set ran.
+  return { best: chosen?.best ?? null, seed: opts.seed ?? 1, steps: opts.steps ?? 2000, stepsRun: chosen ? Math.min(chosen.stepsRun, opts.steps ?? 2000) : stepsRun, stoppedByTimeLimit: stopped, sets };
 }
 
 /** The slot set mirrored about the level's mirror axis (M16), or null with no `mirrorAxisX` or a slot with no twin. */

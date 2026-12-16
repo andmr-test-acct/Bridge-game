@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes. The wrong attempts are today's recipes (tests/fixtures/m16/before-wrong/).
 // M14b acceptance, the rules every effect follows (AC-M14-16, the logic half): worked out from the frame shown, never physics, short,
 // gentle over a member, in priority order, and gentler still with reduced motion. effectsAt on Heavy river's and other wrong attempts
 // and on made-up runs. Logic only; docs/acceptance/M14-visual-polish.md, "M14b: vehicles and effects".
@@ -9,13 +10,14 @@
 // drawn width (memberWidthPx, M14a); the tests use only clear cases. "Box doesn't change with age" under reduced motion is compared per
 // effect (kind, source, startFrame). Where reduced motion and these rules meet M13d's play-on: the run's end is read from the frames.
 import { describe, expect, it } from 'vitest';
-import { LEVELS } from '../../../src/levels';
+import { LEVELS_FROZEN as LEVELS } from '../../support/m16-frozen';
 import { effectsAt } from '../../../src/render/effects';
 import { Game } from '../../../src/game';
 import { KIND_ORDER, type Effect } from '../../support/hook-m14b';
 import { effectRunOf, playOut, splashAt, synthRun, viewFor, type Played } from './support/effects-run';
 import { byId } from '../../support/level-ids';
-import { wrongAttempt, wrongDesign } from '../../support/wrong-attempts';
+import { wrongDesign } from '../../support/wrong-attempts';
+import { wrongAttemptBefore as wrongAttempt } from '../../support/m16-frozen';
 
 const cache = new Map<string, Played>();
 function wrong(id: string): Played {

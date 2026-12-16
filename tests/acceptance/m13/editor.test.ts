@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes.
 // M13 acceptance: buying a pier attaches joints at its top (AC-M13-08), and Editor.clear({ keepRoad }) (the logic of
 // AC-M13-10).
 //
@@ -12,7 +13,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Design } from '../../../src/core/design';
 import { Editor } from '../../../src/core/editor';
-import { LEVELS } from '../../../src/levels';
+import { LEVELS_FROZEN as LEVELS } from '../../support/m16-frozen';
 import { byId } from '../../support/level-ids';
 
 type EditorM13 = Editor & { clear(opts: { keepRoad: boolean }): { ok: boolean; changed?: boolean } };

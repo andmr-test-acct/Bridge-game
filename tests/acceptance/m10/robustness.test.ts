@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes.
 // M10 acceptance: the reference passes (AC-M10-06), the robustness margin (AC-M10-07), and a fragile reference is
 // rejected (AC-M10-08).
 //
@@ -22,7 +23,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Design } from '../../../src/core/design';
 import type { LevelSpec } from '../../../src/core/level';
-import { LEVELS } from '../../../src/levels';
+import { LEVELS_FROZEN as LEVELS } from '../../support/m16-frozen';
 import { levelVehicles } from '../../../src/physics/dynamic/simulation';
 import { mulberry32 } from '../../../src/validation/random';
 import { checkReference, heavierVehicles, nudgeDesign } from '../../../src/validation/robustness';

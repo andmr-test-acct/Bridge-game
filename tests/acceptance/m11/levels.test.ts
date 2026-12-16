@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M11-04): Heavy river's reference is all wood, with no cable, so level 8 is exempt from "hint 3 shows the key material"; its hint 3 shows the piers instead (AC-M16-14, M16b).
 // M11 acceptance: ten levels in the planned order (AC-M11-01), materials (AC-M11-02), vehicles (AC-M11-03), every level
 // complete (AC-M11-04), each "Why this works" names its lesson (AC-M11-19), and `pack` and `tags` (AC-M11-20).
 //
@@ -128,6 +129,7 @@ describe('AC-M11-04: every level is complete', () => {
     PLAN.forEach((p, i) => {
       const key = p.n === 3 ? 'steel' : p.n >= 6 ? 'cable' : null;
       if (!key) return;
+      if (p.id === 'heavy-river') return; // exempt (M16): its hint 3 shows the piers instead
       const ref = (BUNDLED_LEVEL_JSON[i] as { reference: { members: { id: string; material: string }[] } }).reference;
       const shown = new Set(partialIds(ls[i]) ?? []);
       expect(ref.members.some((m) => shown.has(m.id) && m.material === key), `level ${p.n} (${p.id}): hint 3 shows ${key}`).toBe(true);

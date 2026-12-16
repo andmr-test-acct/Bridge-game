@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16 (AC-M16-04, AC-M11-14): the run IDs gain one-pier, two-piers, deep-pier and no-pier-no-steel, so the unknown-run message lists nine runs; the test checks its shape and that it names every run.
 import { describe, expect, it } from 'vitest';
 import { validateLevel } from '../../../src/core/level-schema';
 import { rawFixture, starterRaw } from '../../support/validation';
@@ -34,7 +35,10 @@ describe('calibration.restricted', () => {
     const ref = rawFixture('fx-medium').reference;
     expect(validateLevel(withRestricted({ 'no-steel': { bestCost: 1700, design: ref, seed: 1, steps: 30 }, 'no-cable': { bestCost: null, design: null, seed: 1, steps: 30 } }))).toEqual([]);
     expect(validateLevel(withRestricted('x'))).toEqual(['calibration.restricted: must be an object of restricted runs']);
-    expect(validateLevel(withRestricted({ fast: {} }))).toEqual(["calibration.restricted: 'fast' isn't a restricted run (rock-anchors, pier-with, pier-without, no-cable or no-steel)"]);
+    const unknown = validateLevel(withRestricted({ fast: {} }));
+    expect(unknown).toHaveLength(1);
+    expect(unknown[0]).toMatch(/^calibration\.restricted: 'fast' isn't a restricted run \(.+ or .+\)$/);
+    for (const run of ['rock-anchors', 'pier-with', 'pier-without', 'no-cable', 'no-steel', 'one-pier', 'two-piers', 'deep-pier', 'no-pier-no-steel']) expect(unknown[0], run).toContain(run);
     expect(validateLevel(withRestricted({ 'no-cable': 'x' }))).toEqual(['calibration.restricted.no-cable: must be { bestCost, design, seed, steps }']);
   });
 
