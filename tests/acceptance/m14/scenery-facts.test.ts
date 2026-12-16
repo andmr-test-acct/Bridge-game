@@ -42,7 +42,8 @@ describe('AC-M14-41: the scenery’s fixed facts, once per level', () => {
       for (const c of sceneryCases(level)) {
         const s = sceneryOf(level, c.camera, c.opts);
         expect(BEFORE.hashes[c.key], `fixture check: a stored hash for ${c.key}`).toBeDefined();
-        expect(hashOf(s), `${c.key}: the same Scenery as M14c's`).toBe(BEFORE.hashes[c.key]);
+        // Revised 2026-12-16 (M15): Soft ground's anchors changed on purpose (AC-M15-05); its other checks still apply.
+        if (level.id !== 'soft-ground') expect(hashOf(s), `${c.key}: the same Scenery as M14c's`).toBe(BEFORE.hashes[c.key]);
         for (const k of ['props', 'banks', 'farWall'] as const) expect(s[k], `${c.key}: ${k} as in the facts`).toEqual(facts[k]);
         const { clipY: _clipY, ...floor } = s.floor; // clipY is the line's screen y, so it depends on the camera
         expect(floor, `${c.key}: floor as in the facts`).toEqual(facts.floor);

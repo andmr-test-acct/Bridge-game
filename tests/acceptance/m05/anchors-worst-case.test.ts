@@ -17,7 +17,10 @@ import { createSimulation } from '../../../src/physics/dynamic/simulation';
 import { analyseDesign, deckFromDesign, levelVehicle } from '../../../src/physics/static/analyse';
 import { sweepPositions } from '../../../src/physics/static/envelope';
 import { frontAxleX, frontWheelsText } from '../../../src/physics/static/vehicle-loads';
+import fs from 'node:fs';
+import path from 'node:path';
 import { byId } from '../../support/level-ids';
+import { REPO_ROOT } from '../../support/repo';
 
 const referenceOf = (level: LoadedLevel, swap?: 'steel'): Design => {
   const anchorIds = [...level.anchors.map((a) => a.id), ...(level.pierSlots ?? []).map((p) => p.id)];
@@ -25,11 +28,15 @@ const referenceOf = (level: LoadedLevel, swap?: 'steel'): Design => {
   return swap ? { ...d, members: d.members.map((m) => (m.material === 'wood' ? { ...m, material: swap } : m)) } : d;
 };
 const soft = byId(LEVELS, 'soft-ground'); // by ID: level 2 before M11, level 4 after (M11 decision 1)
+// Revised 2026-12-16 (M15): Soft ground's new reference has struts to the lower anchors, and in steel it passes. The steel
+// checks use the old two-anchor reference (the wood truss of tests/fixtures/validation/fragile.json), on today's level.
+const OLD_REFERENCE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/validation/fragile.json'), 'utf8')).reference as unknown;
+const softOld = { ...soft, reference: OLD_REFERENCE } as LoadedLevel;
 const ratioAcross = (level: LoadedLevel, x: number) => (x - level.road.start.x) / (level.road.end.x - level.road.start.x);
 
 describe('AC-M5-28: the worst case includes the soil anchors', () => {
   it('AC-M5-28: level 2 in steel: the worst case is soil anchor A1 over 100%, where A1 is most loaded', () => {
-    const steel = referenceOf(soft, 'steel');
+    const steel = referenceOf(softOld, 'steel');
     const env = analyseDesign(soft, steel, { loadCase: 'envelope' });
     expect(env.critical).toMatchObject({ kind: 'anchor', id: 'A1' });
     expect(env.critical!.utilisation).toBeGreaterThan(1);
@@ -49,7 +56,7 @@ describe('AC-M5-28: the worst case includes the soil anchors', () => {
   });
 
   it('AC-M5-28: the test of that design fails with A1 pulling out, near the worst case (within 10% of the span)', () => {
-    const steel = referenceOf(soft, 'steel');
+    const steel = referenceOf(softOld, 'steel');
     const env = analyseDesign(soft, steel, { loadCase: 'envelope' });
     const deck = deckFromDesign(soft, steel);
     const predicted = ratioAcross(soft, frontAxleX(deck, levelVehicle(soft), env.vehicleS!));
@@ -113,7 +120,7 @@ describe('AC-M5-29: "% across" is where the front wheels are, as a share of the 
   });
 
   it('AC-M5-29: the same measure as the failure banner (SimResult.failure.vehicleXRatio)', () => {
-    const steel = referenceOf(soft, 'steel');
+    const steel = referenceOf(softOld, 'steel');
     const r = createSimulation(soft, steel).runUntilDone(60);
     const f = r.failure!;
     // The banner's percentage is the front axle across the road over the gap: the same formula as above.

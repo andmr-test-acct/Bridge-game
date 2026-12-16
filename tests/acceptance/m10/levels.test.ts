@@ -23,7 +23,7 @@ import { createSimulation } from '../../../src/physics/dynamic/simulation';
 import { analyseDesign } from '../../../src/physics/static/analyse';
 import { checkReference } from '../../../src/validation/robustness';
 import { diagnosisFixture } from '../../support/diagnosis';
-import { failingTrials, loaded, rawFixture, runDesign, starterRaw, survives, type Raw } from '../../support/validation';
+import { designOf, failingTrials, loaded, rawFixture, runDesign, starterRaw, survives, type Raw } from '../../support/validation';
 
 const valid = () => rawFixture('fx-medium');
 const withCal = (c: Record<string, unknown>) => ({ ...valid(), calibration: { bestCost: 1821, design: valid().reference, seed: 1, steps: 30, optimiser: 1, ...c } });
@@ -82,20 +82,26 @@ describe('AC-M10-19: difficulty and calibration in the level JSON', () => {
 describe('AC-M10-17: the starter levels pass step 2, with Soft ground at 40 kN', () => {
   it('AC-M10-17: src/levels/l02.json holds 40 kN, and its description, hints and why never say 39 kN', () => {
     const raw = starterRaw(2) as Raw & { anchors: { capacity?: number }[]; description: string; hints?: { text: string[] }; why?: string };
-    expect(raw.anchors.map((a) => a.capacity)).toEqual([40, 40]);
-    expect(raw.description).toContain('40 kN');
+    // Revised 2026-12-16 (M15, AC-M15-05): four soil anchors at 32 kN; no "39 kN" or "40 kN" left in its words.
+    expect(raw.anchors.map((a) => a.capacity)).toEqual([32, 32, 32, 32]);
+    expect(raw.description).toContain('32 kN');
     expect(raw.hints, 'Soft ground has its hints (M8)').toBeDefined();
-    expect(raw.hints!.text[1]).toContain('40 kN');
+    expect(raw.hints!.text[1]).toContain('32 kN');
     const text = [raw.description, ...raw.hints!.text, raw.why ?? ''].join('\n');
     expect(text).not.toContain('39 kN');
-    if (raw.why) expect(raw.why).toContain('40 kN');
+    expect(text).not.toContain('40 kN');
+    if (raw.why) expect(raw.why).toContain('32 kN');
   });
 
   // Revised 2026-11-29 (M11): M11's calibration re-sets every level's budget and stars, so only the reference is compared.
   it('AC-M10-17: nothing else in Soft ground changes: its reference is as before', () => {
     const raw = starterRaw(2);
     const before = rawFixture('fragile'); // Soft ground as it was, at 39 kN
-    expect(raw.reference).toEqual(before.reference);
+    // Revised 2026-12-16 (M15): the old reference is kept inside the new one, with the same IDs and places.
+    const now = raw.reference as { joints: unknown[]; members: unknown[] };
+    const was = before.reference as { joints: unknown[]; members: unknown[] };
+    for (const j of was.joints) expect(now.joints).toContainEqual(j);
+    for (const m of was.members) expect(now.members).toContainEqual(m);
   });
 
   it('AC-M10-17: First crossing, Soft ground and River crossing each pass AC-M10-06 and 07', () => {
@@ -108,8 +114,10 @@ describe('AC-M10-17: the starter levels pass step 2, with Soft ground at 40 kN',
   });
 
   it('AC-M10-17: at 40 kN the lesson holds: the wood-to-steel version’s worst case is A1 over 100%, and its test pulls A1 out', () => {
-    const { level, reference } = loaded(starterRaw(2));
-    expect(level.anchors.map((a) => a.capacity), 'fixture check: 40 kN').toEqual([40, 40]);
+    // Revised 2026-12-16 (M15): on today's Soft ground (32 kN), with the old two-anchor reference.
+    const { level } = loaded(starterRaw(2));
+    const reference = designOf(level, rawFixture('fragile').reference);
+    expect(level.anchors.map((a) => a.capacity), 'fixture check: 32 kN').toEqual([32, 32, 32, 32]);
     const steel: Design = { ...reference!, members: reference!.members.map((m) => (m.material === 'wood' ? { ...m, material: 'steel' as const } : m)) };
     const env = analyseDesign(level, steel, { loadCase: 'envelope' });
     expect(env.critical).toMatchObject({ kind: 'anchor', id: 'A1' });
@@ -121,7 +129,8 @@ describe('AC-M10-17: the starter levels pass step 2, with Soft ground at 40 kN',
   it('AC-M10-17: M9’s soil-heavy and convoy-pullout fixtures still pull out A1', () => {
     for (const name of ['soil-heavy', 'convoy-pullout'] as const) {
       const fx = diagnosisFixture(name);
-      expect((fx.level as LevelSpec).anchors.map((a) => a.capacity), `${name} on today's Soft ground`).toEqual([40, 40]);
+      // Revised 2026-12-16 (M15): the fixtures keep Soft ground's old anchors, A1 and A2 at 40 kN.
+      expect((fx.level as LevelSpec).anchors.map((a) => a.capacity), `${name} on the old Soft ground`).toEqual([40, 40]);
       const r = createSimulation(fx.level, fx.design).runUntilDone();
       expect(r.failure, name).toMatchObject({ anchorId: 'A1', mode: 'anchor_pullout' });
     }

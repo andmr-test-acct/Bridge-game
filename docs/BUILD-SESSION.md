@@ -34,6 +34,37 @@ The project runs in two kinds of Claude Code session.
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
+## Current build: lesson check, M15 done (branch `claude/sharp-meitner-19xjn8`, from `main` dc0f027, started 2026-12-16)
+Light route (agreed 2026-12-16): one chat probes, proposes, writes short criteria and tests, builds, and hands over for a play-test. Brief: `docs/ideas/lesson-check-chat-prompt.md` on `claude/sharp-babbage-wy341m`. M15 looked free (no open PRs, no branch claims it); **ID not yet confirmed by the user.**
+
+**Step 1 (probing), done 2026-12-16.** `npm run calibrate-check` re-run in full; scratch variants in the session scratchpad (not kept). What it found:
+- **Soft ground:** soil $1,821 = rock $1,821. On the reference, A1 is already at 91% of 40 kN, but no cheaper design exists on rock, so the soil never changes the answer.
+- **Soft ground idea A (recommended): spread the load.** Soil 40 → 32 kN; add soil pins A3 (0, −2) and A4 (8, −2), First crossing's layout. Every two-anchor truss fails (the wood reference: A1 at 114%). Hand-built four-anchor design (the reference plus a braced strut from each lower anchor up to the first deck joint, joints L1 (1, −1), L2 (7, −1)): $2,245, A1 at 87%, passes the margin. Rock: $1,821. So soil costs **+23%**. At 34 kN an under-deck truss tied to A3/A4 passes at $1,933 (+6%), so 34 is too soft a limit; at 32 it passes the game but not the margin. A1/A2/reference IDs kept; only adds.
+- **Idea B: the heavy truck at 40 kN.** Even four anchors pull out (A1 108%); it also borrows level 8's vehicle. Not recommended.
+- **Idea C: steel against wood (Stronger stuff's shape on soil).** Fails: the steel design loads the anchors *less* (25.7 kN against 27.3 kN), because it needs fewer members.
+- **Bug found (existing, also on First crossing):** a member from a lower anchor to an under-deck truss makes the roller A2 slide about 0.26 mm left; the road lookup (`makeRoad` in `src/physics/dynamic/simulation.ts`) has no tolerance, so the front wheel finds no road in that gap and the car "tilts" at x = 8 m with nothing broken. A 1 cm tolerance fixes it in probing (patch not committed).
+- **Cable stays:** the $5,604 wood truss rebuilt (trapezoid, road joints every 2 m, mid chord y = 1.5 at odd x, top chord y = 3 at even x from 2 to 14; 51 members; probes $5,604, 91%, robust). Starting from it, the optimiser finds **$5,063 without cables, and the same with cables allowed**: cables are worth nothing there today.
+- **Marsh drifted:** fresh soil best $5,178 (stored $5,739); fresh rock run $5,178 (stored $4,728, whose design still passes). Best known: rock $4,728 against soil $5,178, **+9.5%**, just under 10%.
+- Others re-ran as stored (Stronger stuff +21.5%; River crossing pier-without +32%; Heavy river $9,373 against $9,419).
+
+**Decisions, 2026-12-16:** the user approved all seven recommendations: M15; thresholds 10% and 15%; known designs in `tests/fixtures/known-designs/`; Soft ground idea A at 32 kN; fix the road gap; Cable stays stored but not recalibrated; Marsh reported, with a backlog row.
+
+**Step 2 (criteria), done:** `docs/acceptance/M15-lessons.md` (AC-M15-01 to 07 logic, 08 manual). The dated revisions are in M10 (AC-M10-17), M11 (06, 09, 13's row, 16) and M13 (AC-M13-19's card "why"). M15 is `in-progress` in `tests/milestones.json` and in the README. Marsh has a backlog row in REQUIREMENTS §16.
+**Step 3 (tests and build):** the tests are in `tests/acceptance/m15/`; all 28 pass. Built:
+- `src/validation/lessons.ts` (thresholds, checks per level, verdicts, best known cost, table) and `tools/lessons.ts` (`npm run lessons [-- id] [--run]`);
+- `tools/lib/known.ts`, and the optimiser's `known` option (known designs are tried after the usual starts; none means exactly as before);
+- `optimize-level` passes known designs and writes `fromKnown: true`; `calibrate-check` passes them only to results stored with `fromKnown`; schema and types accept `fromKnown`;
+- the road gap fix: a tolerance of 1 cm, used only when the strict lookup finds nothing, so every older run is unchanged frame for frame;
+- the card's new "why";
+- Soft ground (`src/levels/l02.json`): four soil anchors at 32 kN, the four-anchor reference, new words, recalibrated to $2,245, budget $3,250, ★★ $2,800, ★★★ $2,350, rock-anchors $1,821;
+- known designs for Cable stays and Soft ground; Soft ground's wrong attempt is now the old two-anchor wood truss (the steel version of the new reference passes);
+- CI: M15 runs with M10 to M14; `calibrate.yml` also watches the known designs and the tools.
+
+**Earlier criteria revised (done):** AC-M5-28/29, AC-M8-11, AC-M10-17, AC-M11-16, AC-M13-19, AC-M14-05, 19, 28 and 41, each with a dated note (the list is in M15-lessons.md). M9's `soil-heavy` and `convoy-pullout` fixtures are pinned to Soft ground's old anchors and reference. `fromKnown` is written only when a level has known designs.
+**Local results (2026-12-16):** unit and integration 615 passed; logic acceptance tests of M5, M8 to M11 and M13 to M15, 676 passed; typecheck clean; trace: M15 has 7 of 7 automated criteria covered. `calibrate-check` on Soft ground and Cable stays is within 10%. Browser tests not run locally (CI's ready run covers them; the M13 specs open Soft ground but don't pin its design).
+**Step 4 (done):** `npm run build:single` → `dist-single/bridge-game.html`, sent to the user for the play-test (AC-M15-08). Screenshot check: four "32 kN" anchors and the new description show.
+**Signed off 2026-12-16:** the user play-tested Soft ground ("seems fine"). M15 is `done` in `tests/milestones.json`; `main` merged in (docs only). **PR #41 merged into `main` 2026-12-16** (merge commit fbf50b4) after the full CI passed on 4fde4ba. Two browser tests (AC-M5-28, AC-M9-14) needed fixing on the way. `main` had gained docs-only commits (PR #42); the user chose to merge without re-running CI. **Next:** the next chats (pier placement, new loads) start from `main`.
+
 ## Current build: M14d, speed, size and "nothing else changes" (branch `claude/bridge-m14d-build`, from `main` ff1a9e9, started 2026-12-09; **merged 2026-12-09**)
 **Status: merged** (PR #37, `main` 6f03a71; full CI green on a9f9bd8, 0 behind), then the fix below (PR #38, `main` 377b8a1). AC-M14-25 to 28 and 42 are on M14's `built` list. M14 stays `in-progress` until the user's play-test and sign-off. *(Status from the build branch's handoff commits 44453ba and 43c3aac, merged by hand in planning's docs sync, 2026-12-09.)*
 **Order:** M14a, M14c, M14b, M14e1, M14e2 (done), M14d last (AC-M14-25 to 28 and 42; AC-M14-41 was built in M14b).

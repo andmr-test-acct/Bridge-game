@@ -143,7 +143,9 @@ Found on level 2: a steel-heavy bridge pulled out soil anchor A1 in the test, bu
   - A soil anchor over 100% at the critical position is drawn in the danger colour, like an overloaded member, and the analysis panel's anchor row shows its percentage.
   - **Check (level 2, Soft ground):** its reference design with every wood member changed to steel, under the truck. The worst case is soil anchor A1 at over 100%, at a position within 0.2 m of where A1 is most loaded in a sweep of single positions. The test of the same design fails with A1 pulling out, and the front wheels are within 10% of the span of the worst case's front-wheel position.
   - A design whose members and anchors are all under capacity is unchanged: the critical position is still the most-loaded member's.
+  - *Revised 2026-12-16 (M15):* Soft ground's new reference passes in steel (it has struts to the lower anchors), so the steel checks use the old two-anchor reference on today's level.
 - **AC-M5-29** `[Browser]` (§4). **"% across" means the same thing everywhere.**
   - Force Analysis, the failure banner (AC-M6-14) and the result describe the vehicle's position the same way: where its **front wheels** are, as a percentage of the gap (0% at the start of the road over the gap, 100% at its end).
   - The front wheels can be past 100% while the rear wheels are still on the bridge. Then the explainer says so: "front wheels past the far bank, rear wheels 80% across".
   - The Vehicle-at-position slider keeps its range (0 = the vehicle just coming on, 1 = just leaving), and its label shows the front wheels' position in the same words.
+  - *Revised 2026-12-16 (M15):* its logic check uses the same old two-anchor steel truss as AC-M5-28.

@@ -185,6 +185,7 @@ function checkCalibration(l: Json, anchorAndSlotIds: Set<string>, err: Err): voi
   if (!whole(c.seed)) err('calibration.seed', 'must be a whole number');
   if (!(whole(c.steps) && c.steps > 0)) err('calibration.steps', 'must be a whole number > 0');
   if (!whole(c.optimiser)) err('calibration.optimiser', 'must be a whole number');
+  if (c.fromKnown !== undefined && typeof c.fromKnown !== 'boolean') err('calibration.fromKnown', 'must be true or false');
   let design: Design | null = null;
   try {
     design = parseDesign(JSON.stringify(c.design), { anchorIds: [...anchorAndSlotIds] });
@@ -212,6 +213,7 @@ function checkRestricted(r: unknown, l: Json, anchorAndSlotIds: Set<string>, err
     if (!costOk) err(`${at}.bestCost`, 'must be a cost ≥ 0, or null');
     if (!whole(v.seed)) err(`${at}.seed`, 'must be a whole number');
     if (!(whole(v.steps) && v.steps > 0)) err(`${at}.steps`, 'must be a whole number > 0');
+    if (v.fromKnown !== undefined && typeof v.fromKnown !== 'boolean') err(`${at}.fromKnown`, 'must be true or false');
     if (costOk && (v.bestCost === null) !== (v.design === null)) err(at, 'bestCost and design must both be null, or both be set');
     if (v.design === null || v.design === undefined) continue;
     let design: Design | null = null;

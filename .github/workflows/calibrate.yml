@@ -13,6 +13,9 @@ on:
       - 'src/physics/**'
       - 'src/levels/**'
       - 'src/validation/**'
+      - 'tests/fixtures/known-designs/**'
+      - 'tools/optimize-level.ts'
+      - 'tools/lib/known.ts'
   workflow_dispatch:
 
 permissions:

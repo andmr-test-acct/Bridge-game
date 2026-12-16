@@ -10,7 +10,7 @@
     "truss",
     "wood"
   ],
-  "description": "Soft soil: each anchor holds 40 kN before it pulls out. Heavy bridges push harder on the ground, so keep it light.",
+  "description": "Soft soil: each anchor holds only 32 kN before it pulls out. On just the two top anchors, even a light truss is too much. Two more soil anchors wait lower down the banks: spread the load.",
   "gridSpacing": 1,
   "terrain": {
     "banks": [
@@ -62,7 +62,7 @@
       "x": 0,
       "y": 0,
       "type": "soil",
-      "capacity": 40,
+      "capacity": 32,
       "support": "pin"
     },
     {
@@ -70,8 +70,24 @@
       "x": 8,
       "y": 0,
       "type": "soil",
-      "capacity": 40,
+      "capacity": 32,
       "support": "roller"
+    },
+    {
+      "id": "A3",
+      "x": 0,
+      "y": -2,
+      "type": "soil",
+      "capacity": 32,
+      "support": "pin"
+    },
+    {
+      "id": "A4",
+      "x": 8,
+      "y": -2,
+      "type": "soil",
+      "capacity": 32,
+      "support": "pin"
     }
   ],
   "buildArea": {
@@ -80,7 +96,7 @@
     "maxX": 9,
     "maxY": 4
   },
-  "mirrorAxisX": 4.0,
+  "mirrorAxisX": 4,
   "road": {
     "start": {
       "x": 0,
@@ -102,13 +118,13 @@
   "vehicles": [
     "truck"
   ],
-  "budget": 2650,
+  "budget": 3250,
   "stars": {
-    "two": 2280,
-    "three": 1910
+    "two": 2800,
+    "three": 2350
   },
   "calibration": {
-    "bestCost": 1821,
+    "bestCost": 2245,
     "design": {
       "schemaVersion": 1,
       "joints": [
@@ -146,6 +162,16 @@
           "id": "T4",
           "x": 7,
           "y": 1.5
+        },
+        {
+          "id": "L1",
+          "x": 1,
+          "y": -1
+        },
+        {
+          "id": "L2",
+          "x": 7,
+          "y": -1
         }
       ],
       "members": [
@@ -238,12 +264,49 @@
           "a": "T3",
           "b": "T4",
           "material": "wood"
+        },
+        {
+          "id": "M16",
+          "a": "A3",
+          "b": "L1",
+          "material": "wood"
+        },
+        {
+          "id": "M17",
+          "a": "L1",
+          "b": "J1",
+          "material": "wood"
+        },
+        {
+          "id": "M18",
+          "a": "L1",
+          "b": "A1",
+          "material": "wood"
+        },
+        {
+          "id": "M19",
+          "a": "A4",
+          "b": "L2",
+          "material": "wood"
+        },
+        {
+          "id": "M20",
+          "a": "L2",
+          "b": "J3",
+          "material": "wood"
+        },
+        {
+          "id": "M21",
+          "a": "L2",
+          "b": "A2",
+          "material": "wood"
         }
       ]
     },
     "seed": 1,
     "steps": 300,
     "optimiser": 1,
+    "fromKnown": true,
     "restricted": {
       "rock-anchors": {
         "bestCost": 1821,
@@ -380,17 +443,18 @@
           ]
         },
         "seed": 1,
-        "steps": 300
+        "steps": 300,
+        "fromKnown": true
       }
     }
   },
   "hints": {
     "text": [
-      "You have road, wood and steel. Steel is strong, but it weighs three times as much as wood per metre, and everything the bridge weighs ends up on the two soil anchors.",
-      "Each soil anchor holds only 40 kN before it pulls out. The lighter the bridge, the more of that grip is left for the truck. Force Analysis shows how much of each anchor's grip your bridge uses."
+      "Each soil anchor holds only 32 kN. A light wood truss on the two top anchors still pulls one out: the whole bridge and the truck end up on just two anchors.",
+      "Use the lower anchors, 2 m down each bank. A strut from a lower anchor up to the first deck joint takes part of the load, so no 32 kN anchor holds too much. Force Analysis shows each anchor’s share."
     ]
   },
-  "why": "It's the First crossing truss, built in wood rather than steel. Wood is light, so most of each anchor's 40 kN grip is left for the truck. The load path is the same: road, diagonals, top chord, then the end diagonals into the anchors.",
+  "why": "It’s the First crossing truss in light wood, plus a braced strut from each of the lower anchors up to the first deck joint. The struts carry part of the bridge and the truck down into the lower anchors, so no single anchor has to hold more than its 32 kN. Four anchors share what two couldn’t carry: that’s how you build on soft ground.",
   "reference": {
     "schemaVersion": 1,
     "joints": [
@@ -428,6 +492,16 @@
         "id": "T4",
         "x": 7,
         "y": 1.5
+      },
+      {
+        "id": "L1",
+        "x": 1,
+        "y": -1
+      },
+      {
+        "id": "L2",
+        "x": 7,
+        "y": -1
       }
     ],
     "members": [
@@ -519,6 +593,42 @@
         "id": "M15",
         "a": "T3",
         "b": "T4",
+        "material": "wood"
+      },
+      {
+        "id": "M16",
+        "a": "A3",
+        "b": "L1",
+        "material": "wood"
+      },
+      {
+        "id": "M17",
+        "a": "L1",
+        "b": "J1",
+        "material": "wood"
+      },
+      {
+        "id": "M18",
+        "a": "L1",
+        "b": "A1",
+        "material": "wood"
+      },
+      {
+        "id": "M19",
+        "a": "A4",
+        "b": "L2",
+        "material": "wood"
+      },
+      {
+        "id": "M20",
+        "a": "L2",
+        "b": "J3",
+        "material": "wood"
+      },
+      {
+        "id": "M21",
+        "a": "L2",
+        "b": "A2",
         "material": "wood"
       }
     ]

@@ -27,6 +27,7 @@
     "validate-levels": "tsx tools/validate-levels.ts",
     "optimize-level": "tsx tools/optimize-level.ts",
     "probe": "tsx tools/probe.ts",
+    "lessons": "tsx tools/lessons.ts",
     "calibrate-check": "tsx tools/optimize-level.ts --all --check",
     "acceptance:logic": "vitest run --project acceptance",
     "acceptance:browser": "playwright test --project acceptance"

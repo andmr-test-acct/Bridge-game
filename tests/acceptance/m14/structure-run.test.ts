@@ -252,19 +252,20 @@ describe('AC-M14-04: the replay of Heavy river’s wrong attempt', () => {
 // ---- Loose anchors and a break on frame 1 ----
 
 describe('AC-M14-05 and AC-M14-04: loose anchors', () => {
-  it('AC-M14-05: on Soft ground’s wrong attempt A1 is loose from frame 101 (t = 1.67 s) and A2 never; the tag and ground stay', () => {
+  it('AC-M14-05: on Soft ground’s wrong attempt A1 is loose from frame 100 (t = 1.67 s; revised 2026-12-16, M15) and A2 never; the tag and ground stay', () => {
     const game = replayOf('soft-ground');
     const view = game.replay!;
     const cam = camera(50);
-    expect(view.player.failureMark!.frame, 'fixture check: A1 pulls out on frame 101').toBe(101);
+    // Revised 2026-12-16 (M15): the wrong attempt is now the two-anchor wood truss on 32 kN soil; A1 pulls out on frame 100.
+    expect(view.player.failureMark!.frame, 'fixture check: A1 pulls out on frame 100').toBe(100);
+    view.player.seek(99);
+    expect(structure(game, cam).anchors.map((a) => a.loose)).toEqual([false, false, false, false]);
     view.player.seek(100);
-    expect(structure(game, cam).anchors.map((a) => a.loose)).toEqual([false, false]);
-    view.player.seek(101);
     const s = structure(game, cam);
     const a1 = s.anchors.find((a) => a.id === 'A1')!;
     const a2 = s.anchors.find((a) => a.id === 'A2')!;
     expect([a1.loose, a2.loose]).toEqual([true, false]);
-    expect([a1.ground, a1.tag]).toEqual(['soil', '40 kN']);
+    expect([a1.ground, a1.tag]).toEqual(['soil', '32 kN']);
     expect(close(a1.at, cam.worldToScreen(view.player.sim.position('A1')))).toBe(true);
   });
 

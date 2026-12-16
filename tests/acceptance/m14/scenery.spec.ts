@@ -58,12 +58,12 @@ const within = (got: number[], want: number[], tol: number) => got.every((v, i) 
 
 // ---- AC-M14-19 ----
 
-test('AC-M14-19: on Soft ground, getScenery() reports mood farmland-afternoon from the level and two soil banks (A1, A2), and equals sceneryOf for that frame', async ({ page }) => {
+test('AC-M14-19: on Soft ground, getScenery() reports mood farmland-afternoon from the level and two soil banks (A1 and A3, A2 and A4; revised 2026-12-16, M15), and equals sceneryOf for that frame', async ({ page }) => {
   await open(page, LAPTOP, 'soft-ground');
   await expect.poll(async () => (await scenery(page)).mood.id, { message: 'the scenery has been drawn' }).toBe('farmland-afternoon');
   const s = await scenery(page);
   expect(s.mood.source).toBe('level');
-  expect(s.banks.map((b) => [b.ground, b.soilAnchors])).toEqual([['soil', ['A1']], ['soil', ['A2']]]);
+  expect(s.banks.map((b) => [b.ground, b.soilAnchors])).toEqual([['soil', ['A1', 'A3']], ['soil', ['A2', 'A4']]]);
   expect(s.look).toBe('build');
 
   const c = await camera(page);

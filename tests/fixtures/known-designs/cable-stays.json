@@ -1,0 +1,433 @@
+{
+  "designs": [
+    {
+      "name": "Deep wood trapezoid truss, no cables",
+      "by": "play-test (rebuilt from the screenshot)",
+      "found": "2026-12-01",
+      "cost": 5604,
+      "design": {
+        "schemaVersion": 1,
+        "joints": [
+          {
+            "id": "R2",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "id": "R4",
+            "x": 4,
+            "y": 0
+          },
+          {
+            "id": "R6",
+            "x": 6,
+            "y": 0
+          },
+          {
+            "id": "R8",
+            "x": 8,
+            "y": 0
+          },
+          {
+            "id": "R10",
+            "x": 10,
+            "y": 0
+          },
+          {
+            "id": "R12",
+            "x": 12,
+            "y": 0
+          },
+          {
+            "id": "R14",
+            "x": 14,
+            "y": 0
+          },
+          {
+            "id": "P1",
+            "x": 1,
+            "y": 1.5
+          },
+          {
+            "id": "P3",
+            "x": 3,
+            "y": 1.5
+          },
+          {
+            "id": "P5",
+            "x": 5,
+            "y": 1.5
+          },
+          {
+            "id": "P7",
+            "x": 7,
+            "y": 1.5
+          },
+          {
+            "id": "P9",
+            "x": 9,
+            "y": 1.5
+          },
+          {
+            "id": "P11",
+            "x": 11,
+            "y": 1.5
+          },
+          {
+            "id": "P13",
+            "x": 13,
+            "y": 1.5
+          },
+          {
+            "id": "P15",
+            "x": 15,
+            "y": 1.5
+          },
+          {
+            "id": "T2",
+            "x": 2,
+            "y": 3
+          },
+          {
+            "id": "T4",
+            "x": 4,
+            "y": 3
+          },
+          {
+            "id": "T6",
+            "x": 6,
+            "y": 3
+          },
+          {
+            "id": "T8",
+            "x": 8,
+            "y": 3
+          },
+          {
+            "id": "T10",
+            "x": 10,
+            "y": 3
+          },
+          {
+            "id": "T12",
+            "x": 12,
+            "y": 3
+          },
+          {
+            "id": "T14",
+            "x": 14,
+            "y": 3
+          }
+        ],
+        "members": [
+          {
+            "id": "M1",
+            "a": "A1",
+            "b": "R2",
+            "material": "road"
+          },
+          {
+            "id": "M2",
+            "a": "R2",
+            "b": "R4",
+            "material": "road"
+          },
+          {
+            "id": "M3",
+            "a": "R4",
+            "b": "R6",
+            "material": "road"
+          },
+          {
+            "id": "M4",
+            "a": "R6",
+            "b": "R8",
+            "material": "road"
+          },
+          {
+            "id": "M5",
+            "a": "R8",
+            "b": "R10",
+            "material": "road"
+          },
+          {
+            "id": "M6",
+            "a": "R10",
+            "b": "R12",
+            "material": "road"
+          },
+          {
+            "id": "M7",
+            "a": "R12",
+            "b": "R14",
+            "material": "road"
+          },
+          {
+            "id": "M8",
+            "a": "R14",
+            "b": "A2",
+            "material": "road"
+          },
+          {
+            "id": "M9",
+            "a": "A1",
+            "b": "P1",
+            "material": "wood"
+          },
+          {
+            "id": "M10",
+            "a": "P1",
+            "b": "R2",
+            "material": "wood"
+          },
+          {
+            "id": "M11",
+            "a": "R2",
+            "b": "P3",
+            "material": "wood"
+          },
+          {
+            "id": "M12",
+            "a": "P3",
+            "b": "R4",
+            "material": "wood"
+          },
+          {
+            "id": "M13",
+            "a": "R4",
+            "b": "P5",
+            "material": "wood"
+          },
+          {
+            "id": "M14",
+            "a": "P5",
+            "b": "R6",
+            "material": "wood"
+          },
+          {
+            "id": "M15",
+            "a": "R6",
+            "b": "P7",
+            "material": "wood"
+          },
+          {
+            "id": "M16",
+            "a": "P7",
+            "b": "R8",
+            "material": "wood"
+          },
+          {
+            "id": "M17",
+            "a": "R8",
+            "b": "P9",
+            "material": "wood"
+          },
+          {
+            "id": "M18",
+            "a": "P9",
+            "b": "R10",
+            "material": "wood"
+          },
+          {
+            "id": "M19",
+            "a": "R10",
+            "b": "P11",
+            "material": "wood"
+          },
+          {
+            "id": "M20",
+            "a": "P11",
+            "b": "R12",
+            "material": "wood"
+          },
+          {
+            "id": "M21",
+            "a": "R12",
+            "b": "P13",
+            "material": "wood"
+          },
+          {
+            "id": "M22",
+            "a": "P13",
+            "b": "R14",
+            "material": "wood"
+          },
+          {
+            "id": "M23",
+            "a": "R14",
+            "b": "P15",
+            "material": "wood"
+          },
+          {
+            "id": "M24",
+            "a": "P15",
+            "b": "A2",
+            "material": "wood"
+          },
+          {
+            "id": "M25",
+            "a": "P1",
+            "b": "P3",
+            "material": "wood"
+          },
+          {
+            "id": "M26",
+            "a": "P3",
+            "b": "P5",
+            "material": "wood"
+          },
+          {
+            "id": "M27",
+            "a": "P5",
+            "b": "P7",
+            "material": "wood"
+          },
+          {
+            "id": "M28",
+            "a": "P7",
+            "b": "P9",
+            "material": "wood"
+          },
+          {
+            "id": "M29",
+            "a": "P9",
+            "b": "P11",
+            "material": "wood"
+          },
+          {
+            "id": "M30",
+            "a": "P11",
+            "b": "P13",
+            "material": "wood"
+          },
+          {
+            "id": "M31",
+            "a": "P13",
+            "b": "P15",
+            "material": "wood"
+          },
+          {
+            "id": "M32",
+            "a": "P1",
+            "b": "T2",
+            "material": "wood"
+          },
+          {
+            "id": "M33",
+            "a": "T2",
+            "b": "P3",
+            "material": "wood"
+          },
+          {
+            "id": "M34",
+            "a": "P3",
+            "b": "T4",
+            "material": "wood"
+          },
+          {
+            "id": "M35",
+            "a": "T4",
+            "b": "P5",
+            "material": "wood"
+          },
+          {
+            "id": "M36",
+            "a": "P5",
+            "b": "T6",
+            "material": "wood"
+          },
+          {
+            "id": "M37",
+            "a": "T6",
+            "b": "P7",
+            "material": "wood"
+          },
+          {
+            "id": "M38",
+            "a": "P7",
+            "b": "T8",
+            "material": "wood"
+          },
+          {
+            "id": "M39",
+            "a": "T8",
+            "b": "P9",
+            "material": "wood"
+          },
+          {
+            "id": "M40",
+            "a": "P9",
+            "b": "T10",
+            "material": "wood"
+          },
+          {
+            "id": "M41",
+            "a": "T10",
+            "b": "P11",
+            "material": "wood"
+          },
+          {
+            "id": "M42",
+            "a": "P11",
+            "b": "T12",
+            "material": "wood"
+          },
+          {
+            "id": "M43",
+            "a": "T12",
+            "b": "P13",
+            "material": "wood"
+          },
+          {
+            "id": "M44",
+            "a": "P13",
+            "b": "T14",
+            "material": "wood"
+          },
+          {
+            "id": "M45",
+            "a": "T14",
+            "b": "P15",
+            "material": "wood"
+          },
+          {
+            "id": "M46",
+            "a": "T2",
+            "b": "T4",
+            "material": "wood"
+          },
+          {
+            "id": "M47",
+            "a": "T4",
+            "b": "T6",
+            "material": "wood"
+          },
+          {
+            "id": "M48",
+            "a": "T6",
+            "b": "T8",
+            "material": "wood"
+          },
+          {
+            "id": "M49",
+            "a": "T8",
+            "b": "T10",
+            "material": "wood"
+          },
+          {
+            "id": "M50",
+            "a": "T10",
+            "b": "T12",
+            "material": "wood"
+          },
+          {
+            "id": "M51",
+            "a": "T12",
+            "b": "T14",
+            "material": "wood"
+          }
+        ]
+      }
+    }
+  ]
+}
