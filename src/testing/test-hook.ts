@@ -197,7 +197,7 @@ export function createTestHook(app: HookTarget): TestHook {
     getPierTapAreas: () => {
       const level = app.game.level;
       const camera = app.camera;
-      return pierTapAreas(level, waterLineOf(level), 1 / camera.zoom).map((a) => ({
+      return pierTapAreas(level, waterLineOf(level), 1 / camera.zoom, (id) => app.game.editor.isPierBought(id)).map((a) => ({
         id: a.id,
         rects: a.rects.map((r) => {
           const tl = camera.worldToScreen({ x: r.minX, y: r.maxY });

@@ -358,7 +358,7 @@ export class Builder {
   /** The slot whose Build-tool tap area (AC-M16-11) holds p. */
   private pierTapAt(p: Vec2, pxToWorld: number, onTags: boolean): string | null {
     const level = this.editor.level;
-    return level.pierSlots?.length ? pierTapAt(level, onTags ? waterLineOf(level) : null, p, pxToWorld) : null;
+    return level.pierSlots?.length ? pierTapAt(level, onTags ? waterLineOf(level) : null, p, pxToWorld, (id) => this.editor.isPierBought(id)) : null;
   }
 
   /** Add the member from the placement start to `end`, splitting members where either end is on a span. */

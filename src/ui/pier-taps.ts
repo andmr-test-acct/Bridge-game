@@ -51,9 +51,9 @@ const without = (r: WorldRect, c: WorldRect): WorldRect[] =>
 
 /**
  * Every slot's Build-tool tap areas, with `pxToWorld` metres per px and `lineY` the water line's height (the tags hang from it).
- * The column is first; the tag, cut back wherever another slot's column (or an earlier slot's tag) is.
+ * The column is first; the tag (unless the pier is bought), cut back wherever another slot's column (or an earlier slot's tag) is.
  */
-export function pierTapAreas(level: Slots, lineY: number | null, pxToWorld: number): PierTapArea[] {
+export function pierTapAreas(level: Slots, lineY: number | null, pxToWorld: number, bought: (id: string) => boolean = () => false): PierTapArea[] {
   const slots = level.pierSlots ?? [];
   const columns = new Map(slots.map((s) => [s.id, columnBelow(level, s, pxToWorld)]));
   const places = lineY === null ? [] : tagPlaces(level, 1 / pxToWorld);
@@ -62,7 +62,7 @@ export function pierTapAreas(level: Slots, lineY: number | null, pxToWorld: numb
     const rects: WorldRect[] = [];
     const column = columns.get(slot.id);
     if (column) rects.push(column);
-    const place = places.find((p) => p.id === slot.id);
+    const place = bought(slot.id) ? undefined : places.find((p) => p.id === slot.id); // a bought pier has no tag
     if (place && lineY !== null) {
       const top = lineY - tagTopBelowLine(place.row) * pxToWorld;
       let pieces: WorldRect[] = [{ minX: slot.x - (place.w / 2) * pxToWorld, maxX: slot.x + (place.w / 2) * pxToWorld, minY: top - place.h * pxToWorld, maxY: top }];
@@ -78,9 +78,9 @@ export function pierTapAreas(level: Slots, lineY: number | null, pxToWorld: numb
 const inside = (p: Vec2, r: WorldRect) => p.x >= r.minX && p.x <= r.maxX && p.y >= r.minY && p.y <= r.maxY;
 
 /** The slot whose tap area holds the press, or null. Only below the build area: a press at or above its bottom edge isn't a pier press. */
-export function pierTapAt(level: Slots, lineY: number | null, p: Vec2, pxToWorld: number): string | null {
+export function pierTapAt(level: Slots, lineY: number | null, p: Vec2, pxToWorld: number, bought?: (id: string) => boolean): string | null {
   if (!(p.y < level.buildArea.minY)) return null;
-  return pierTapAreas(level, lineY, pxToWorld).find((a) => a.rects.some((r) => inside(p, r)))?.id ?? null;
+  return pierTapAreas(level, lineY, pxToWorld, bought).find((a) => a.rects.some((r) => inside(p, r)))?.id ?? null;
 }
 
 /**

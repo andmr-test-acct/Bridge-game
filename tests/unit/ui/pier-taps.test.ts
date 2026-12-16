@@ -36,6 +36,12 @@ describe('pierTapAreas', () => {
     const areas = pierTapAreas(heavy, null, IPAD);
     expect(areas.every((a) => a.rects.length === 1)).toBe(true);
   });
+  it('gives a bought pier no tag area: the tag is gone, so a tap where it was buys nothing and sells nothing', () => {
+    const line = waterLineOf(heavy);
+    const onTag = { x: 6 - 30 * IPAD, y: -4.4 - 20 * IPAD };
+    expect(pierTapAt(heavy, line, onTag, IPAD, (id) => id === 'P2')).toBeNull();
+    expect(pierTapAreas(heavy, line, IPAD, (id) => id === 'P2').find((a) => a.id === 'P2')!.rects).toHaveLength(1);
+  });
   it('has no area for a slot whose bed isn’t below the build area', () => {
     const shallow = { ...crossing, buildArea: { ...crossing.buildArea, minY: -9 } };
     expect(pierTapAreas(shallow, null, IPAD).every((a) => a.rects.length === 0)).toBe(true);
