@@ -34,6 +34,21 @@ The project runs in two kinds of Claude Code session.
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
+## Current build: lesson check, M15 proposed (branch `claude/sharp-meitner-19xjn8`, from `main` dc0f027, started 2026-12-16)
+Light route (agreed 2026-12-16): one chat probes, proposes, writes short criteria and tests, builds, and hands over for a play-test. Brief: `docs/ideas/lesson-check-chat-prompt.md` on `claude/sharp-babbage-wy341m`. M15 looked free (no open PRs, no branch claims it); **ID not yet confirmed by the user.**
+
+**Step 1 (probing), done 2026-12-16.** `npm run calibrate-check` re-run in full; scratch variants in the session scratchpad (not kept). What it found:
+- **Soft ground:** soil $1,821 = rock $1,821. On the reference, A1 is already at 91% of 40 kN, but no cheaper design exists on rock, so the soil never changes the answer.
+- **Soft ground idea A (recommended): spread the load.** Soil 40 → 32 kN; add soil pins A3 (0, −2) and A4 (8, −2), First crossing's layout. Every two-anchor truss fails (the wood reference: A1 at 114%). Hand-built four-anchor design (the reference plus a braced strut from each lower anchor up to the first deck joint, joints L1 (1, −1), L2 (7, −1)): $2,245, A1 at 87%, passes the margin. Rock: $1,821. So soil costs **+23%**. At 34 kN an under-deck truss tied to A3/A4 passes at $1,933 (+6%), so 34 is too soft a limit; at 32 it passes the game but not the margin. A1/A2/reference IDs kept; only adds.
+- **Idea B: the heavy truck at 40 kN.** Even four anchors pull out (A1 108%); it also borrows level 8's vehicle. Not recommended.
+- **Idea C: steel against wood (Stronger stuff's shape on soil).** Fails: the steel design loads the anchors *less* (25.7 kN against 27.3 kN), because it needs fewer members.
+- **Bug found (existing, also on First crossing):** a member from a lower anchor to an under-deck truss makes the roller A2 slide about 0.26 mm left; the road lookup (`makeRoad` in `src/physics/dynamic/simulation.ts`) has no tolerance, so the front wheel finds no road in that gap and the car "tilts" at x = 8 m with nothing broken. A 1 cm tolerance fixes it in probing (patch not committed).
+- **Cable stays:** the $5,604 wood truss rebuilt (trapezoid, road joints every 2 m, mid chord y = 1.5 at odd x, top chord y = 3 at even x from 2 to 14; 51 members; probes $5,604, 91%, robust). Starting from it, the optimiser finds **$5,063 without cables, and the same with cables allowed**: cables are worth nothing there today.
+- **Marsh drifted:** fresh soil best $5,178 (stored $5,739); fresh rock run $5,178 (stored $4,728, whose design still passes). Best known: rock $4,728 against soil $5,178, **+9.5%**, just under 10%.
+- Others re-ran as stored (Stronger stuff +21.5%; River crossing pier-without +32%; Heavy river $9,373 against $9,419).
+
+**Next:** the user answers the numbered questions (ID, thresholds, knownDesigns location, Soft ground idea, the road bug, Cable stays and Marsh). Then step 2 (criteria).
+
 ## Current build: M14d, speed, size and "nothing else changes" (branch `claude/bridge-m14d-build`, from `main` ff1a9e9, started 2026-12-09; **merged 2026-12-09**)
 **Status: merged** (PR #37, `main` 6f03a71; full CI green on a9f9bd8, 0 behind), then the fix below (PR #38, `main` 377b8a1). AC-M14-25 to 28 and 42 are on M14's `built` list. M14 stays `in-progress` until the user's play-test and sign-off. *(Status from the build branch's handoff commits 44453ba and 43c3aac, merged by hand in planning's docs sync, 2026-12-09.)*
 **Order:** M14a, M14c, M14b, M14e1, M14e2 (done), M14d last (AC-M14-25 to 28 and 42; AC-M14-41 was built in M14b).
