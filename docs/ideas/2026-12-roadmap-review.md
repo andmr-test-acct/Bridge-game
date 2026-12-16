@@ -148,3 +148,20 @@ M14 still needs your play-test and sign-off before step 2's code starts.
 7. **The real-bridges pack before sharing and the weekly challenge?** **Recommended: yes,** because realism is what you want most. Alternative: sharing first, if family competing matters more to you.
 8. **Leave going public until later** (a name, open GitHub, Pages)? **Recommended: yes,** as you said. It's recorded in §7, step 8.
 9. **Phones:** will the teenagers want to play on phones? **Recommended: laptop and iPad only for now,** and ask them after they've played. A phone layout is a milestone of its own.
+
+## 9. Status (2026-12-16)
+- **The user is working on** steps 1 (ready for family) and 2 (feel, tried first) of §7.
+- **Step 3, the lesson check, is mostly built already.** M11's restricted runs (AC-M11-06 to 09, 12 and 14) are stored in each level's `calibration.restricted` and re-checked in CI. Stored results:
+
+| Level | Lesson | Stored result | Verdict |
+|---|---|---|---|
+| Soft ground | keep it light (soil) | rock anchors $1,821, the same as on soil | doesn't bite: the cheapest design is already the lightest, so a number tweak won't fix it. It needs a redesign |
+| River crossing | pier or span | with the pier $5,142, without it $6,809 (+32%) | the pier always wins. A pier price of about $2,500 to $3,300 (now $1,500) brings them within 10% (arithmetic: the pier is a fixed add-on) |
+| Heavy river | pier or span | with the pier $9,419, without it $9,373 | the pier is worth nothing |
+| Cable stays | cables | without cables $6,809 against $6,092 | the optimiser is wrong here: a wood-only truss found in play-testing costs $5,604, below both |
+| Last crossing | soil | rock anchors $11,934, the same | soil doesn't bite; cables do (no design without them) |
+| Marsh, Stronger stuff, The canyon | soil, steel, cables | $4,728 against $5,739; $4,606 against $3,790; nothing without cables | they work |
+
+- **What's missing:** a one-table report command; per-lesson thresholds; designs found by people stored as optimiser starting points (the Cable stays case shows the optimiser can miss a design by 18%); and retuning Soft ground.
+- **Suggestion:** fold the two river levels into step 4 (pier placement redesigns them anyway). Step 3 then covers only the report, the human-found designs, and Soft ground's redesign.
+- **Next, the user wants:** step 4 (pier placement) and step 5 (the real-bridges pack).
