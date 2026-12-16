@@ -1,6 +1,6 @@
 # Prompt for the pier placement planning chat
 
-Paste everything below the line into a fresh chat. Use Opus: this is criteria, physics and design choices.
+Paste everything below the line into a fresh chat. Model: Sonnet at medium effort for the chat (the project's rule, `docs/PLANNING-SESSION.md`, "Model and effort for each task"); the requirements-writer runs on Opus at high effort by itself. For the design check, run the design-reviewer on Opus (the Agent tool's model override): pier placement is a new mechanic you touch.
 
 ---
 

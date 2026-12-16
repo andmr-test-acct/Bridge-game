@@ -1,6 +1,6 @@
 # Prompt for the new loads (conditions, part 1) planning chat
 
-Paste everything below the line into a fresh chat **once the pier placement criteria are approved** (planning chats share a branch, so they run one after the other; see the review's §11). Use Opus: this is criteria, scoring and design choices.
+Paste everything below the line into a fresh chat **once the pier placement criteria are approved** (planning chats share a branch, so they run one after the other; see the review's §11). Model: Sonnet at medium effort for the chat (the project's rule, `docs/PLANNING-SESSION.md`, "Model and effort for each task"); the requirements-writer runs on Opus at high effort by itself.
 
 ---
 
