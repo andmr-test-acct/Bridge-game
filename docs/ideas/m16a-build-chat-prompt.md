@@ -1,6 +1,6 @@
 # Prompt for the M16a build chat
 
-Paste everything below the line into a fresh chat. Model: Sonnet at medium effort by default; switch to Opus (`/model`) for the optimiser's `choose` search, calibration and any failure that resists two attempts (the project's rule, `docs/BUILD-SESSION.md` rule 7).
+Paste everything below the line into a fresh chat. Model: **Opus for the whole slice** (the user's choice, 2026-12-16): most of M16a is the optimiser's `choose` search, calibration and level redesign, which `docs/BUILD-SESSION.md` rule 7 says need Opus. A chat can't switch its own model, so start it on Opus.
 
 ---
 
