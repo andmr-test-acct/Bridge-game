@@ -185,16 +185,17 @@ export function firstDifference(want: Baseline, got: Baseline): string | null {
 // ---- Command line ----
 const isMain = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  const { values } = parseArgs({ options: { root: { type: 'string' }, write: { type: 'boolean' } } });
+  const { values } = parseArgs({ options: { root: { type: 'string' }, write: { type: 'boolean' }, commit: { type: 'string' } } });
   if (!values.root) {
-    console.error('usage: npx tsx tests/support/m13-baseline.ts --root <dir> [--write]');
+    console.error('usage: npx tsx tests/support/m13-baseline.ts --root <dir> [--commit <id the root holds>] [--write]');
     process.exit(2);
   }
   const root = path.resolve(values.root);
   const baseline = await captureBaseline(root);
   const file: BaselineFile = {
-    commit: '2eccf52',
-    command: 'npx tsx tests/support/m13-baseline.ts --root <worktree of 2eccf52> --write',
+    // First written from 2eccf52 (M13). Re-recorded 2026-12-17 from the same-physics build (src/core/trig.ts), with the user's agreement.
+    commit: values.commit ?? '2eccf52',
+    command: `npx tsx tests/support/m13-baseline.ts --root <worktree of ${values.commit ?? '2eccf52'}> --commit ${values.commit ?? '2eccf52'} --write`,
     captured: new Date().toISOString().slice(0, 10),
     ...baseline,
   };

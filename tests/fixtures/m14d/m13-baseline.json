@@ -1,7 +1,7 @@
 {
-  "commit": "2eccf52",
-  "command": "npx tsx tests/support/m13-baseline.ts --root <worktree of 2eccf52> --write",
-  "captured": "2026-12-09",
+  "commit": "1e5efb0",
+  "command": "npx tsx tests/support/m13-baseline.ts --root <worktree of 1e5efb0> --commit 1e5efb0 --write",
+  "captured": "2026-12-17",
   "levels": {
     "first-crossing": {
       "validation": {
@@ -21,13 +21,13 @@
         },
         "fields": {
           "cost": "3c98b2624d1e35016ae337691a8bdce3a639429a9cb34c3e7e04842ab8904b64",
-          "envelope": "54f410e8904ca3353e579af52e70bb495288a25ad80868954ca426995bcd2cfd",
-          "result": "c70d7ff77691d8b27a2d685367e86390db92b530b545cfab18e7cf86ba104fc6",
+          "envelope": "a763954898fa31362839c897a2d8b3b2cf112851fcbc3670106d6147ea8d4dc2",
+          "result": "2964f7908657d9651291b412a7ba669126695686c6d04fc32b41c50ff9c9eace",
           "vehicles": "1af0fcfed47e62424f991171a699cc475a3960492d1f5c6e2fa74e65e7049bea",
-          "frames": "a5c4391554d8c3cc39b0e745e5bd7831d061c2602ca1755d937e4da0ccb86e3c",
+          "frames": "e5517aacc35ef5eab7f5a5c50f0997287715ab1f4d161cc31c31e111ab11329e",
           "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
         },
-        "hash": "ba27191e2371eb25047cf0b7abe5a46599124f4036c2b1bf840ff80f44488c06"
+        "hash": "9a52b4bd384a26f7dd700c8da1477cfd2e73c4b39a9c346a0196436c092ec1d2"
       },
       "wrong": {
         "summary": {
@@ -68,13 +68,13 @@
         },
         "fields": {
           "cost": "ec23bffbd8305b03c563a7474c48f21041389bea2837802eb9fd957cc4a0e2bb",
-          "envelope": "058029cd0ba440a63fd58d942e444ba6c64faaaf333fafc89f6aeebd51b47c40",
-          "result": "dcd7ed5c08784e5d252d729059cf39493352678d28ee645f5a0a05a22b92ef37",
+          "envelope": "6228134f07b116018263a0ff5707b5799141536608fe1f22344ac4a7abba6148",
+          "result": "4b7a9c4a174905c4b28a4f90d9fb2b28045555e74f607a3a464008ef0bf2243d",
           "vehicles": "1af0fcfed47e62424f991171a699cc475a3960492d1f5c6e2fa74e65e7049bea",
-          "frames": "2dc4ba8aec0ab28759c87c966ab62e3116f28a4494777e557bd5593354f8ae58",
+          "frames": "f9f6118dfca9d8864fbc0e4b4ace91e828b98df5f1df3e7c7b6462577c2290a6",
           "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
         },
-        "hash": "047dffae1fad5e19702e8411dad6b77583234f03681499ada2475268c6d2030c"
+        "hash": "b2f5826de162b0c937b8859855db5c73f105a8e79d121be11dcd2775474ad798"
       },
       "wrong": {
         "summary": {
@@ -147,12 +147,12 @@
     "soft-ground": {
       "validation": {
         "errors": [],
-        "reportHash": "01028a9a1d33620de905726e9e82457170c22ec4217865aa76e0d38538213d8c",
+        "reportHash": "95ad54c483672e07656b322abcbb505d2451c5e48d7ad2ab4fbc5bc2fbefe582",
         "status": "pass"
       },
       "reference": {
         "summary": {
-          "cost": 1821,
+          "cost": 2245,
           "outcome": "win",
           "reason": "reached_goal",
           "duration": 4.666666666666667,
@@ -161,45 +161,45 @@
           "diagnosis": null
         },
         "fields": {
-          "cost": "3c98b2624d1e35016ae337691a8bdce3a639429a9cb34c3e7e04842ab8904b64",
-          "envelope": "7db2cfc2d26206d2a08d49a42e6a054bedacfefb935891cb5c17c76ebc9c03d9",
-          "result": "4fd334095277b76f30a7e272978c25aeef8d1b0180791970debeaeaa7df22742",
+          "cost": "e0b372a86dbfe71bdb7bf19790cacabd2ad2c4d145087a94d842fe6ffe2eef8b",
+          "envelope": "eea20009d5fdec25e4fc828877f41a01496e55fb14ae5dfa4e2530dc96e1d962",
+          "result": "8b82f3552d3e4c71f30a9fbb6299b351032f27ec4389960ad3fc667c508ab88d",
           "vehicles": "ed0e7323263f4946e53a82ef7c7cc589e9c545264abc906429a9d6e517632e89",
-          "frames": "da4706f627c09f941a82ce0a7b148cf7db58fcb4d21284961b8b707e8fde2512",
+          "frames": "56f8e73b40219650ff97b0e52bf4a6c68d3d34592e1ae296e1af483640c1a1ed",
           "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
         },
-        "hash": "eedff26967794e47e7595acd151a4d882471421f2238d0ebd64eb9d6419a7ff1"
+        "hash": "f4f9ede178c192f10fa174dc185b6c00c2009d46f5c25d839fbd86e126cfc4ba"
       },
       "wrong": {
         "summary": {
-          "cost": 3863,
+          "cost": 1821,
           "outcome": "lose",
           "reason": "vehicle_fell",
-          "duration": 2,
-          "firstFailure": "{\"memberId\":null,\"anchorId\":\"A1\",\"material\":null,\"mode\":\"anchor_pullout\",\"force\":41.02618431468422,\"capacity\":40,\"utilisation\":1.0256546078671056,\"vehicleXRatio\":0.5000762195121274,\"neighbourForces\":[{\"memberId\":\"M1\",\"force\":10.724140298368212},{\"memberId\":\"M5\",\"force\":-19.32173475947817}],\"loadCase\":\"vehicle\",\"time\":1.6666666666666667} at 1.6666666666666667",
-          "frames": 241,
+          "duration": 1.95,
+          "firstFailure": "{\"memberId\":null,\"anchorId\":\"A1\",\"material\":null,\"mode\":\"anchor_pullout\",\"force\":37.035436253838476,\"capacity\":32,\"utilisation\":1.1573573829324524,\"vehicleXRatio\":0.5000000000000286,\"neighbourForces\":[{\"memberId\":\"M1\",\"force\":8.297720226657646},{\"memberId\":\"M5\",\"force\":-14.94104606927311}],\"loadCase\":\"vehicle\",\"time\":1.6662962962962962} at 1.6662962962962962",
+          "frames": 238,
           "diagnosis": "anchor-pullout: A soil anchor pulled out"
         },
         "fields": {
-          "cost": "5c3d91e81ae5415769fcf2fd11947852b168f13b4af38348888df2f7f8a5f971",
-          "envelope": "c163f9cd15f0c5b63775d43de6d45a669a951f22cc450a8168e6096c860c1465",
-          "result": "ee02711cde8275d222d769aba48a8c5601ceb28126f4da1ed2bff89b51ebbef1",
+          "cost": "3c98b2624d1e35016ae337691a8bdce3a639429a9cb34c3e7e04842ab8904b64",
+          "envelope": "d26dafea383cbb8b970ff2b446c0774e785cf90647f257d6a35349c3782d5ebf",
+          "result": "ee282f51f4c23e6046b55b9d5685bd6593a32f1ce33fd53b3b80bc72ba30d40e",
           "vehicles": "7195f70ad4198d929920175548d62335a3430b1288bfec5b9b39d86190c2f89b",
-          "frames": "64d501f5f91b3035a69d503c1ba0a2d841d8639542b6f801ed9818aee6b3dd29",
-          "diagnosis": "9bc57fe47dfb6fefaddb44d07775dc216990c28e503986d6f33ecbabca0588eb"
+          "frames": "c7b08b0e2e8f0f84a2babb5d2cbb5fb1b354e7a91b461bf32e5031bd82480f0f",
+          "diagnosis": "605af5afa50f52e5a0faaf97d020e07f20783a8e4b3211c2d125a0b4ae76ea90"
         },
-        "hash": "2a5dbe9aea13a0ff91d2b261ee572acf8f5a5b727808e2624bed02c26f25cf10"
+        "hash": "8fb0b7930306aae2f153c6332219676d3f6a5078eaf96a89a23d10d3337c1d45"
       }
     },
     "river-crossing": {
       "validation": {
         "errors": [],
-        "reportHash": "aa71111bef39acb371bf602cfabfcb3660145392721371ad3d432dee84c54b2b",
+        "reportHash": "fa09578c771e437830d7f9234dac24cc419c0b9a27cca1843ef90cf7d33ccbaa",
         "status": "pass"
       },
       "reference": {
         "summary": {
-          "cost": 5142,
+          "cost": 6212,
           "outcome": "win",
           "reason": "reached_goal",
           "duration": 7.333333333333333,
@@ -208,14 +208,14 @@
           "diagnosis": null
         },
         "fields": {
-          "cost": "7465eeede3419aaa6def3cf3811bb4ce7416320da65fd60d6aa4d56cd3b4d0d3",
-          "envelope": "9ebe44ec61d22aafb11b709f663193767cc1f96d5698115155e5ce38a5a93f1c",
-          "result": "c3f3531e42eb3b0f8da78df7a01e420341b51405cfc41785a7db1cd9be23eda2",
+          "cost": "fc68db482144dc595c5fbca030f941a5fa7ebfce6cc262d338c2d4c69b6482ef",
+          "envelope": "d5dcc172935da5af38e31e6b0d4bbc0fe9199bb48387014945472b5ed0093f84",
+          "result": "4dcc8fa1477e22e001a0847fc3fb23a5fb3e4e76dfc8e3477b9c9a37f38ab8cd",
           "vehicles": "ed0e7323263f4946e53a82ef7c7cc589e9c545264abc906429a9d6e517632e89",
-          "frames": "0af0c7b3a365689bb4a06d11168966f027bf13aca675eb01529345a4f704ef14",
+          "frames": "fbe2364a4ba39a3ed92564a6ccf4f1cb875270f526e86752c5bc608282567c94",
           "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
         },
-        "hash": "f61a2e60203d3022fda70192822f5f120ace61499b7dcad3292be4b394b2ffea"
+        "hash": "15c46029949a4e2debb73ee31b4f0d87a74fb8a10e88905fcec4dbbda9402755"
       },
       "wrong": {
         "summary": {
@@ -229,13 +229,13 @@
         },
         "fields": {
           "cost": "f72b71f2cf7221d17e8e7dcb23ba1aebadee8813fb843860fa6894b9c658269c",
-          "envelope": "3c0079a4ce7f8fc8600fc3b995217101270ab7f0d780d237a60af7766e59eb20",
-          "result": "60ebe2f2e0b9b653e7eaaff21590b3d8bba71f91aab17dc02cca3591796aa79c",
+          "envelope": "3237958b060d61012ee37920d5378ba4c3c79479b89ea703b4a1c037be5abbc7",
+          "result": "afa2cbf1d0604ea3734f90a833103d2791a43c2b3d0a4f503c1617d24f391f1e",
           "vehicles": "7195f70ad4198d929920175548d62335a3430b1288bfec5b9b39d86190c2f89b",
-          "frames": "1d50990d8c00e1e6d29c351386deab8e88a8464d08aebbb5514862997efe6e50",
+          "frames": "76c1b77e2bd205e416bc4369836e0ddf6517e0e88959bc58dd5dd65144a9909d",
           "diagnosis": "6c0598db5935f7ec8e0d97730c30f2b95d415beab0390c8abeb7ebca335f6700"
         },
-        "hash": "c10da288ee856ff79efb617b9445d555f3b89ed999ae5d331348ba416429573f"
+        "hash": "095cd3ab2719d31cc76071c07809ef4bf98b8929f4df771321209e23e0075c63"
       }
     },
     "cable-stays": {
@@ -256,13 +256,13 @@
         },
         "fields": {
           "cost": "ceebaec62de7f1274001081464a33512d697bd8e785521f72c8c4e6fc785f6b8",
-          "envelope": "37d6f2d4c50cd19dbd017b12c403737e0f01a6982731bcdb5bfb6082e4ed6377",
-          "result": "ceb01d991c725bb8eefb84c60981047d95db18f6e38a008dc56b86153236c032",
+          "envelope": "a497005a259caf9b2209b2f72a0f5a62c6429ef63a322546a2df9c32fda4462a",
+          "result": "ddf0d7b1a5712a7d7fd5abb3ff81468f760ef7b440dc3e28f812ac3a2d85855d",
           "vehicles": "ed0e7323263f4946e53a82ef7c7cc589e9c545264abc906429a9d6e517632e89",
-          "frames": "49b7840a25baed65066d7831f9b8eef8f12c808b25b15b18d4a05656906153dd",
+          "frames": "2d09e6eb80b6d176322980ebb43c472e756cadc8c504af173a56824c43fdcecb",
           "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
         },
-        "hash": "d310a5d23102753c934adfdbebd71d16a26f140ab464363ab73e7a4145ddfce5"
+        "hash": "e052ea0d7c4e7678363dbcca08412a5bf0c5559f4b67d566727f71fc24d5f7ac"
       },
       "wrong": {
         "summary": {
@@ -277,12 +277,12 @@
         "fields": {
           "cost": "463ffc4d4be108311e69566705eb7039d257d894ed562ca4d345cea7c84b9e36",
           "envelope": "ea2982ce124f60286feb7208a7852b9aa4917ea98b76cef1e194bbd5dc6bc431",
-          "result": "5386420265a0ec3736b56c66f421c0fe9a9af2f66d01faadb1e9d6d828777895",
+          "result": "133ce1042b23177400d798b40755b3a41e8608bc1fed2f437f419d444deba8c5",
           "vehicles": "6a764fc21306956a1b9c0dc25733f010afabb79c84e9fc3240e1a6d72567b251",
-          "frames": "bfe280422056320f4ec6de859705edc472f30b7a42f2c711613ed78c8f74bb81",
+          "frames": "5ebf7f10ae1376aea28e8e0fe2e68028dd01612f412bf57717d189e3050bd3ff",
           "diagnosis": "1a31c9126d398d451195a1dfc92c7ba487e8d433f2eb69819f87d9ecbe93381b"
         },
-        "hash": "e4a4d0fd2f9adb89bf30ebb17c4e2cf3477310230ab2e01ad7606a84c40b63bf"
+        "hash": "648fe8957df1f2670c9738a6c3de8fe081bfb1ccada7b4b742ffca01dcdbf831"
       }
     },
     "marsh": {
@@ -303,13 +303,13 @@
         },
         "fields": {
           "cost": "6527ac2e8ca178a7008b388343f9709c309694f9ef9d0ae4d46dff4b6eeea102",
-          "envelope": "67644d6b46c244ca8ada4323354ce63a1fc449f4bedf197ef654ec760c5ddaf7",
-          "result": "d6066c933b411d470ca572c7b2822722378d8588ac0620798bc1d88ac64b9eab",
+          "envelope": "2807bb2c3accc1f7882e75dfae8f34d63e3e3c7cd8c85a69b14919c1ec5cba19",
+          "result": "bf466ba09f7862990edc926f59f836b2fd962686536a06138466babbf8239645",
           "vehicles": "ed0e7323263f4946e53a82ef7c7cc589e9c545264abc906429a9d6e517632e89",
-          "frames": "75ed73d8a8255a1bef4031e5a7518a1e15f2fb7f7d1aee60c14a2937457218fd",
+          "frames": "c5a1ea480e7ad1e4d6c9a48ce31f38dfbd453494a615c44461a534aa522f2b15",
           "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
         },
-        "hash": "23b7c11a347d3ac24394acd9d200f39410052191203e9878b637cb099a9be6c0"
+        "hash": "7e51170aceb3465d397f8e5369aac0757f9c1f9f5d271bc82007af1208ea4feb"
       },
       "wrong": {
         "summary": {
@@ -317,66 +317,66 @@
           "outcome": "lose",
           "reason": "vehicle_fell",
           "duration": 0.5333333333333333,
-          "firstFailure": "{\"memberId\":null,\"anchorId\":\"A1\",\"material\":null,\"mode\":\"anchor_pullout\",\"force\":38.77512012489202,\"capacity\":30,\"utilisation\":1.2925040041630673,\"vehicleXRatio\":0.000043402777777563636,\"neighbourForces\":[{\"memberId\":\"M1\",\"force\":12.17237196362575},{\"memberId\":\"M9\",\"force\":-27.155832499988524}],\"loadCase\":\"vehicle\",\"time\":0.3333333333333333} at 0.3333333333333333",
+          "firstFailure": "{\"memberId\":null,\"anchorId\":\"A1\",\"material\":null,\"mode\":\"anchor_pullout\",\"force\":38.77512012489201,\"capacity\":30,\"utilisation\":1.292504004163067,\"vehicleXRatio\":0.000043402777777563636,\"neighbourForces\":[{\"memberId\":\"M1\",\"force\":12.17237196362575},{\"memberId\":\"M9\",\"force\":-27.155832499988524}],\"loadCase\":\"vehicle\",\"time\":0.3333333333333333} at 0.3333333333333333",
           "frames": 153,
           "diagnosis": "anchor-pullout: A soil anchor pulled out"
         },
         "fields": {
           "cost": "861696e54ec61780230bee68f2b18390858b5181ba6f541720976c72cdb7d932",
           "envelope": "82d7b7bd008caa56ea353700df19d01c2534ba0c87259e8fd7745dc7c89b5267",
-          "result": "6778dd31e6e9deea3a1f57d7471e71c268386545652ac0cecad88e6f1d447c47",
+          "result": "d2f191d3b04adfc8a1f8f4d154da852db542a13311a4cd68818cb6816854ecd6",
           "vehicles": "6a764fc21306956a1b9c0dc25733f010afabb79c84e9fc3240e1a6d72567b251",
           "frames": "a2d7c5877c8d33bfb4aafc25e4a1dbfe805c55e63602f7ed8e51a4aa37b62cf0",
-          "diagnosis": "75991c790273eb81f39e94ebf9196f17460d8d1368a8f9c60e69dd5de654806f"
+          "diagnosis": "14eec14fe091c3d1386c7f2eb101b184b6f56ced7bae7fc12c8f8e3eb6e7cefb"
         },
-        "hash": "f11cc6e1fde79ee62b2722c6d95b4c5a6a05226d78a35b85cea1916a5155b260"
+        "hash": "5d1ef6ee962876a57ddba5b1f6e4b9c08da09f93a6e10a0dee461fb2bb8044c5"
       }
     },
     "heavy-river": {
       "validation": {
         "errors": [],
-        "reportHash": "8bb109b88f45e92c47014c2f1f9050fc6c086bb3c8a43a0673b20c3ee1dd4481",
+        "reportHash": "a254315b4c883abec5f12270346bd4c29acbc5f4d82986cb7a593e41dcf6bae9",
         "status": "pass"
       },
       "reference": {
         "summary": {
-          "cost": 9419,
+          "cost": 8503,
           "outcome": "win",
           "reason": "reached_goal",
-          "duration": 9.183333333333334,
+          "duration": 9.166666666666666,
           "firstFailure": null,
-          "frames": 612,
+          "frames": 611,
           "diagnosis": null
         },
         "fields": {
-          "cost": "e83faad6630f2b9e40271ed9143575989697a1345ccd29b4b67d06ffb1498691",
-          "envelope": "8e56f61469bb13aaeaa6d9165ff3d2829689a9626e13aa7ef77c05969e9a9a83",
-          "result": "39f8e833b80cf41d2f1ecf2671dc5270db61192dd3d6f685723d54375df0b28f",
+          "cost": "fa7c73f19c30cb6360aaa69692325397b36ff396448a26b4599dae476c8ddfe5",
+          "envelope": "40f10379b27920a1d6c206576e6de2a1161b6ecd6a95adb891362a76a220ddca",
+          "result": "0d697bd7ff4830b98041553dc0584041d419ad88a3302e820639d6509127d665",
           "vehicles": "900326d56e7b2ffa7b04ee838aeb5affb7a62bb140a09535e9a8f885952367de",
-          "frames": "a63b66dd13096d53e71872d6f4723349f4826a607de756a14d8c90b6a08e5697",
+          "frames": "16e89973e721f88d755917f1d1c4020e652dc282a78b899c882bc0d77a48c760",
           "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
         },
-        "hash": "297e135924310864804f5edba1e83a84ef281750d313e58ba8e5e62f1e1ea3e0"
+        "hash": "a6e3bdb71644804ac8ddd74856858312b7bf94b942ec7a3b92e87b78278e6354"
       },
       "wrong": {
         "summary": {
-          "cost": 7819,
+          "cost": 7406,
           "outcome": "lose",
           "reason": "vehicle_fell",
-          "duration": 2.4,
-          "firstFailure": "M18 at 2.3341025641025643",
-          "frames": 265,
-          "diagnosis": "buckling: A long member buckled"
+          "duration": 2.3333333333333335,
+          "firstFailure": "M63 at 1.8425925925925926",
+          "frames": 261,
+          "diagnosis": "bottom-chord-tension: The bottom chord was pulled apart"
         },
         "fields": {
-          "cost": "7160a20005ff0a8b15433b2de977e30ca1fe8dbbdca615d412adc88111009534",
-          "envelope": "415a9d0e05e9ea113d81e7ceb9fc0efcc43f271a15aa08dde857a867aac622b3",
-          "result": "39c6dc8c9e352d198350d5f7b72f222f7d3a8559d3d82b28102aed73ead5f979",
+          "cost": "1074600eb3cf241c574966c7c28cb365037977f3159128e3b9f48f3fe67f2400",
+          "envelope": "beaeda67e54250834331fc2ae86d172f59a868d6cb60ee436a5265fb64c06f29",
+          "result": "0f5404ae86db2e9293d4ceed1ae73d183e8e3b82ebce327cfabb8d452bcf33ab",
           "vehicles": "df2c0ef79aedc4df5ff1d8c31de84e31d5c6d993e3b8dc8bafdc3f5987d1c2e6",
-          "frames": "fedd91a36c542c275355bace63cb093041c2e8dbd2c7925f738d1652281c7572",
-          "diagnosis": "62079174b682f70dab297e526e4c96357db0915f0c9a956f5508fb11247990db"
+          "frames": "9126950cbb77c8e398b30c082447419c61f37253e852e4b2155098de02daf2fd",
+          "diagnosis": "71964824e68563d5bd68eff0e6b76db3b58e700e8aac7a328f44666035d5cba6"
         },
-        "hash": "c6d77059858bdb691f9addd55c09b7181dabef207e1d6fb56c3dae734528d6b2"
+        "hash": "1a47fb51d2eae73c07e5eb380a0426bb32df09a372815fc56b5598c761951070"
       }
     },
     "the-canyon": {
@@ -397,13 +397,13 @@
         },
         "fields": {
           "cost": "ae2f4d68fe9dae010a3f161f5224280c2d3baf83588e45294b48134b0de0e7db",
-          "envelope": "fe4fe089c2c569267b932fecb523235c4688b81bdd683ae524c80bb0435397a1",
-          "result": "a570657851f10ac74344b377387115e8b19fb6356951e9c05ba396eff60182d8",
+          "envelope": "ef973b3364b49fe2198998a3dab38707c6866924006616cf3d2f2650289aa4c7",
+          "result": "e53ce13e13ee4c6369012a6973408a8be566a68dcf6d80fc9b607bbc9e1192aa",
           "vehicles": "900326d56e7b2ffa7b04ee838aeb5affb7a62bb140a09535e9a8f885952367de",
-          "frames": "dc9331b3b08850c83c5ecb1378d877c0133777da7f098390bb56bb8f9ccf1271",
+          "frames": "84d57bde5b916edb49f0cd5f609128dfd3ce2053b064d623abbdcc6eba0f3c8a",
           "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
         },
-        "hash": "baf94a63d534d078cca9c94cec5d68ed5fa1be122c873f2386266136c0e63f11"
+        "hash": "c7399e985bd9898bd36df5b005e88bafb5e5be94cb33d2a15a40de50460abe4d"
       },
       "wrong": {
         "summary": {
@@ -417,13 +417,13 @@
         },
         "fields": {
           "cost": "af1e1eb19b43f549bbacd014b8c8d84a986a51cacfb6e21b081bb1412b6d7c16",
-          "envelope": "2f99a5b3e3a2f945fec3f44070a0cd3f337e42f2075dd62d0a878b02d133b848",
-          "result": "cdd9a5daa54b927e9dddf6a5d0921e7d348db51dc9bddaadd1db38c35665f6b5",
+          "envelope": "1b61ce467fe6cd7645d20f926e3378cffee2e7c1c26a8f259cb3519c121ac7b8",
+          "result": "cf5bdf73b9d97accbc81b059e3cacf2c5a3d88d8afc4a557f9940d29dae3721e",
           "vehicles": "d73c6a784db0826243f7b468a88a18f8214d54ef571cd84ba4547d38b77c8394",
-          "frames": "17f26d7abecb459d86995865ffa7373f236fb4a0475268fd3eb79e761577ca34",
+          "frames": "4d1edd1cdc254f2710d3dd8e9f223c87eec145d7f46b3ca3f1fb01b0bc8a659d",
           "diagnosis": "6433dc969d259cabc93bd8b4624f2384da67d0e5a48dd090da17bee46dcae599"
         },
-        "hash": "d04d99d506e2f3097f8c878c0cc61bab2a1b7cc99ee05eb2059a31c699ff74e1"
+        "hash": "650559b056414f6fe29930fc2f15145d1d1152f8a4cf34430ac0d5aba319b367"
       }
     },
     "last-crossing": {
@@ -444,13 +444,13 @@
         },
         "fields": {
           "cost": "a7d1f83b13cdd26e7cfb4f509e07680bf513024e10b7ceecce74969a78fc05cc",
-          "envelope": "778be8f4dc10baf9e86498e767c2e1aa6f56c338ca8a3a761efddfee525b46e1",
-          "result": "823bdbd881bd6e12fb110091b2404b7fa6534c4a75e63d29ddd9d4c0564f455e",
+          "envelope": "5c492776404014a3d5d4dad86ad64d63a878e26d388aa4fe4e20dc4b4e81b335",
+          "result": "7bead6bcc7748103d7e1d54602daa07b39b65dac0a50f9709446bee53e695f52",
           "vehicles": "c7c29f5be1cb3620dc5cd3a3700238eab9ac4d00316506971511d730a8c454a5",
-          "frames": "0b2df3494fb3b295ddd996a0097e3ee67cf16f782dcf46fdbbd64e4d45d5afd9",
+          "frames": "042480d0896f7df48d294eccc0035d76d05a84e91141d74af97444d37c15abea",
           "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
         },
-        "hash": "aac634dfef58d430fc6ce2976d4ffbc0e9cc467e920887cc0b4c469c04738d4e"
+        "hash": "d343fdb645ce4fe8d6d6d60c98528082b40a511cf0af0d7552c901cc512f3f6b"
       },
       "wrong": {
         "summary": {
@@ -458,19 +458,19 @@
           "outcome": "lose",
           "reason": "vehicle_fell",
           "duration": 0.3333333333333333,
-          "firstFailure": "{\"memberId\":null,\"anchorId\":\"A1\",\"material\":null,\"mode\":\"anchor_pullout\",\"force\":57.65940936990668,\"capacity\":50,\"utilisation\":1.1531881873981336,\"vehicleXRatio\":0,\"neighbourForces\":[{\"memberId\":\"M1\",\"force\":16.252660549742615},{\"memberId\":\"M15\",\"force\":-57.31669119235802}],\"loadCase\":\"self-weight\",\"time\":0} at 0",
+          "firstFailure": "{\"memberId\":null,\"anchorId\":\"A1\",\"material\":null,\"mode\":\"anchor_pullout\",\"force\":57.65940936978968,\"capacity\":50,\"utilisation\":1.1531881873957934,\"vehicleXRatio\":0,\"neighbourForces\":[{\"memberId\":\"M1\",\"force\":16.252660549742615},{\"memberId\":\"M15\",\"force\":-57.31669119223602}],\"loadCase\":\"self-weight\",\"time\":0} at 0",
           "frames": 141,
           "diagnosis": "anchor-pullout: A soil anchor pulled out"
         },
         "fields": {
           "cost": "e11e86fd30b080bcdd2ee4fcfc0b319ef20fe9decec1c0358534ec4b344b22d6",
-          "envelope": "2fc223760b812b9f3f3bfecdfe74c41216dd413c495bee59e1afcc809ac0cba5",
-          "result": "d8f9dc4a9e8f5329a015d03854d3ff8ed082d60cbc53b944d65b9d767139b53f",
+          "envelope": "e69ff188a8bf5c2cd6918f594fd74a5e274b00d53ff3dd4ed9c75720e3afe27c",
+          "result": "c058bc46744560b9289cd43e2d60e2a805cdccd4435024ef36f45b260c909fb3",
           "vehicles": "aefa5cb74a15b7eab78f4e2691eb84b65d0e4a90604654171471a345181afeb9",
-          "frames": "b67cc541da57f7b9953ada85fa4925b66c0faacfa4303a2c7f8b6fc6b6c58749",
-          "diagnosis": "d31539448ddbe5e22adf078a2da5157fede2cebe7dcfaa9c2d30cbd44669f2ab"
+          "frames": "298e5e94aa9085edde7e9443df544fb4cf42541d68d914d50c7dc4ea74fc3478",
+          "diagnosis": "63d0cb7deeab8f86368e7a171b1ea1aa7f403cd901d54935827ca2deee6ac6c5"
         },
-        "hash": "407d0262a387b8339ccdea5d0eb29f774440d30c02a2a7ac24a2ec5dc23e3896"
+        "hash": "4923e63abb78c7f0b8d6dc42e831e3b5583b392311e2b408882ada45b6395e9c"
       }
     }
   },

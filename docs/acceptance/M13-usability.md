@@ -302,6 +302,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - nothing new is saved in `localStorage`. The colour mode, the rail's collapsed state and the chain are kept for the session only;
     - saved designs and progress load as before.
   - **The mirror tool is unchanged:** it's off at the start, isn't remembered per level, and works as AC-M3-20 and 21 say (decision 19).
+  - *Revised 2026-12-17 (same physics on every device, PR #51; the user agreed):* `tests/fixtures/m13/m11-results.json`'s two runs were re-recorded from the same-physics build (`src/core/trig.ts`). Only peak utilisations and the deflection moved, in the last digits (for example M14 0.35638901337797435 → 0.3563890133776143); outcome, reason, duration, failure and breaks are unchanged. The test stays exact. Old and new values: `docs/ideas/same-physics-test-changes.md`. Probe: `npm run probe -- first-crossing` → "Cost $1,821 of budget $2,750 (66%)", "win (reached_goal) after 4.17 s".
 - **AC-M13-24** `[Browser]` (M12; iPad landscape). **Touch and size.**
   - In iPad landscape, every new or moved control meets the 44 × 44 px rule and isn't cut off: `fit-view`, `left-rail-toggle`, `hint-more`, the two colour-mode toggles, `card-physics-toggle`, the three Clear buttons, and the result panel's buttons in both forms.
   - Chained placement works by touch (tap by tap), and a two-finger gesture during a chain stops it, with nothing placed (AC-M12-12).
