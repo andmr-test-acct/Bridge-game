@@ -10,6 +10,7 @@ import { analyseDesign, deckFromDesign, levelVehicle, modelFromDesign, type Desi
 import { solveTruss } from '../../physics/static/solver';
 import { deckExtent, vehicleTravel } from '../../physics/static/vehicle-loads';
 import type { DiagnosisInput } from './types';
+import { hypot } from '../../core/trig';
 
 export interface MemberGeometry {
   id: string;
@@ -69,7 +70,7 @@ export function buildContext(input: DiagnosisInput): Context {
     const b = positions.get(m.b);
     if (!a || !b) continue;
     const [l, r] = a.x <= b.x ? [a, b] : [b, a];
-    geometries.set(m.id, { id: m.id, a, b, length: Math.hypot(b.x - a.x, b.y - a.y), rise: r.x - l.x > EPS ? (r.y - l.y) / (r.x - l.x) : null });
+    geometries.set(m.id, { id: m.id, a, b, length: hypot(b.x - a.x, b.y - a.y), rise: r.x - l.x > EPS ? (r.y - l.y) / (r.x - l.x) : null });
   }
 
   // The failure position in Force Analysis's terms (Conventions).

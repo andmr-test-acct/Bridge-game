@@ -8,6 +8,7 @@ import { VEHICLES, isVehicleId, type VehicleId } from '../core/vehicles';
 import { analyseDesign } from '../physics/static/analyse';
 import { buildMesh } from './mesh';
 import { isStable } from './stability';
+import { hypot } from '../core/trig';
 
 export type FeasibilityCode = 'reach' | 'supports' | 'cost-lower-bound' | 'strength-heuristic';
 export type PierVariant = 'no-pier' | 'with-pier';
@@ -61,7 +62,7 @@ function reach(level: LevelSpec, piers: readonly string[], variant: PierVariant 
   while (queue.length) {
     const i = queue.pop()!;
     for (let j = 0; j < nodes.length; j++) {
-      if (seen[j] || Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y) > maxLen + EPS) continue;
+      if (seen[j] || hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y) > maxLen + EPS) continue;
       seen[j] = true;
       queue.push(j);
     }
@@ -117,7 +118,7 @@ function supports(level: LevelSpec, piers: readonly string[], variant: PierVaria
 
 function costLowerBound(level: LevelSpec, piers: readonly string[], variant: PierVariant | null): FeasibilityCheck {
   const road = roadOf(level);
-  const length = Math.hypot(road.end.x - road.start.x, road.end.y - road.start.y);
+  const length = hypot(road.end.x - road.start.x, road.end.y - road.start.y);
   const perMetre = MATERIALS.road.costPerMetre;
   const roadCost = length * perMetre;
   const pierTotal = (level.pierSlots ?? []).filter((p) => piers.includes(p.id)).reduce((s, p) => s + p.cost, 0);

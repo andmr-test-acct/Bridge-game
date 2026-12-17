@@ -7,6 +7,7 @@ import type { Design, Joint, Member } from '../core/design';
 import { anchorsWithPiers, type LevelSpec } from '../core/level';
 import { MATERIALS, type MaterialId } from '../core/materials';
 import { strongestMaterial } from './mesh';
+import { hypot } from '../core/trig';
 
 const EPS = 1e-6;
 const PANEL = 2; // the road's longest piece
@@ -31,7 +32,7 @@ export function templateStarts(level: LevelSpec, allowed: readonly MaterialId[],
     for (const depth of DEPTHS) {
       if (y0 + depth > ba.maxY + EPS) continue;
       if (layout === 'box' && y0 - depth < ba.minY - EPS) continue;
-      if (Math.hypot(PANEL / 2, depth) > maxLen + EPS || PANEL > maxLen + EPS) continue;
+      if (hypot(PANEL / 2, depth) > maxLen + EPS || PANEL > maxLen + EPS) continue;
       const joints: Joint[] = [];
       const members: Member[] = [];
       const add = (a: string, b: string, material: MaterialId) => members.push({ id: `M${members.length + 1}`, a, b, material });

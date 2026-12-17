@@ -7,6 +7,7 @@ import type { Vehicle } from '../../core/vehicles';
 import { compressionCapacity, tensionCapacity } from './capacity';
 import { forcesWithSystem, solveTruss, totalLoads, TrussSystem, type StaticResult, type TrussModel } from './solver';
 import { deckExtent, frontAxleX, vehicleNodeLoads, vehicleTravel, type DeckSegment } from './vehicle-loads';
+import { hypot } from '../../core/trig';
 
 export interface EnvelopeResult {
   positions: { s: number; frontX: number }[];
@@ -57,7 +58,7 @@ export function envelope(model: TrussModel, deck: readonly DeckSegment[], vehicl
       const a = nodes.get(m.a)!;
       const b = nodes.get(m.b)!;
       const mat = materials[m.material];
-      return [m.id, { t: tensionCapacity(mat), c: compressionCapacity(mat, Math.hypot(b.x - a.x, b.y - a.y)) }];
+      return [m.id, { t: tensionCapacity(mat), c: compressionCapacity(mat, hypot(b.x - a.x, b.y - a.y)) }];
     }),
   );
 
@@ -79,7 +80,7 @@ export function envelope(model: TrussModel, deck: readonly DeckSegment[], vehicl
         .filter((m) => m.a === sup.node || m.b === sup.node)
         .map((m) => {
           const other = nodes.get(m.a === sup.node ? m.b : m.a)!;
-          const len = Math.hypot(other.x - here.x, other.y - here.y);
+          const len = hypot(other.x - here.x, other.y - here.y);
           return { id: m.id, ux: (other.x - here.x) / len, uy: (other.y - here.y) / len };
         });
       return { sup, members };
@@ -131,7 +132,7 @@ export function envelope(model: TrussModel, deck: readonly DeckSegment[], vehicl
         const load = applied.get(sup.node) ?? { fx: 0, fy: 0 };
         const rx = sup.x ? -(fx + load.fx) : 0;
         const ry = sup.y ? -(fy + load.fy) : 0;
-        const util = Math.hypot(rx, ry) / sup.capacity!;
+        const util = hypot(rx, ry) / sup.capacity!;
         if (util > worst) {
           worst = util;
           worstS = p.s;

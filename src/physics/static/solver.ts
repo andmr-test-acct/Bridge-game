@@ -6,6 +6,7 @@ import { GRAVITY } from '../constants';
 import { modifierLoads, type LoadModifier } from '../loads/modifiers';
 import { compressionCapacity, tensionCapacity } from './capacity';
 import { BandedMatrix, nullspaceDofs } from './linalg';
+import { hypot } from '../../core/trig';
 
 export interface TrussNode {
   id: string;
@@ -118,7 +119,7 @@ export class TrussSystem {
     for (const m of model.members) {
       const a = this.nodes.get(m.a)!;
       const b = this.nodes.get(m.b)!;
-      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      const len = hypot(b.x - a.x, b.y - a.y);
       this.memberGeom.set(m.id, { len, c: (b.x - a.x) / len, s: (b.y - a.y) / len, ea: materials[m.material].axialStiffness });
       if (!active.has(m.id)) continue;
       const ids = this.memberDofs(m).filter((d) => d >= 0);
@@ -212,7 +213,7 @@ export function selfWeightLoads(model: TrussModel, materials: MaterialTable = MA
     const a = pos.get(m.a);
     const b = pos.get(m.b);
     if (!a || !b) throw new Error(`Member ${m.id} references unknown node "${a ? m.b : m.a}"`);
-    const w = (materials[m.material].massPerMetre * Math.hypot(b.x - a.x, b.y - a.y) * GRAVITY) / 1000;
+    const w = (materials[m.material].massPerMetre * hypot(b.x - a.x, b.y - a.y) * GRAVITY) / 1000;
     loads.push({ node: m.a, fx: 0, fy: -w / 2 }, { node: m.b, fx: 0, fy: -w / 2 });
   }
   return loads;
@@ -304,7 +305,7 @@ function buildResult(sys: TrussSystem, u: Float64Array, forces: Map<string, numb
       fx,
       fy,
       capacity: soil ? sup.capacity! : null,
-      utilisation: soil ? Math.hypot(fx, fy) / sup.capacity! : null,
+      utilisation: soil ? hypot(fx, fy) / sup.capacity! : null,
     };
   }
   return { stable: true, members, reactions, appliedLoads, slack };

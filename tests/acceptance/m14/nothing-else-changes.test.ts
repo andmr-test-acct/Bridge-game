@@ -22,7 +22,8 @@ beforeAll(async () => {
 
 describe('AC-M14-28: nothing else changes (against the M13 build, 2eccf52)', () => {
   it('AC-M14-28: fixture check: the baseline covers all ten bundled levels (reference and wrong attempt) and the ten validation fixtures', () => {
-    expect(WANT.commit).toBe('2eccf52');
+    // Revised 2026-12-17 (same physics on every device, PR #51; the user agreed): re-recorded from the same-physics build.
+    expect(WANT.commit).toBe('1e5efb0');
     const ids = BUNDLED_LEVEL_JSON.map((r) => (r as { id: string }).id);
     expect(ids).toHaveLength(10);
     for (const id of ids) {

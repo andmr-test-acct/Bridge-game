@@ -23,6 +23,7 @@ import { staticDisplacements, type Load, type MemberState, type TrussModel } fro
 import { decideOutcome, type Outcome } from './outcome';
 import { Terrain } from './terrain';
 import { convoy, FINISH_PAST, type DrivenVehicle, type Road, type Surface, type Vec2, type VehicleState } from './vehicles';
+import { hypot } from '../../core/trig';
 
 /** How far past a road member's end a wheel still finds that member (m; AC-M15-07). */
 export const ROAD_TOLERANCE = 0.01;
@@ -256,7 +257,7 @@ export class Simulation {
       const a = this.node(mb.a);
       const b = this.node(mb.b);
       const mat = materials[mb.material];
-      const len = Math.hypot(this.x0[b] - this.x0[a], this.y0[b] - this.y0[a]);
+      const len = hypot(this.x0[b] - this.x0[a], this.y0[b] - this.y0[a]);
       this.ma[i] = a;
       this.mb[i] = b;
       this.restLength[i] = len;
@@ -278,7 +279,7 @@ export class Simulation {
     this.invMass = new Float64Array(n);
     let omegaSq = 0;
     for (let i = 0; i < n; i++) {
-      const inertia = Math.max(mass[i], MIN_MASS, (2.5 * springSum[i]) / MAX_FREQUENCY ** 2);
+      const inertia = Math.max(mass[i], MIN_MASS, (2.5 * springSum[i]) / (MAX_FREQUENCY * MAX_FREQUENCY));
       this.invMass[i] = 1 / inertia;
       omegaSq = Math.max(omegaSq, (2.5 * springSum[i]) / inertia);
     }
@@ -561,7 +562,7 @@ export class Simulation {
       this.rx[i] = s.x ? -fx[i] : 0;
       this.ry[i] = s.y ? -fy[i] : 0;
       if (s.capacity !== null) {
-        const r = Math.hypot(this.rx[i], this.ry[i]);
+        const r = hypot(this.rx[i], this.ry[i]);
         if (r > s.capacity) this.releaseAnchor(s, r, t);
       }
       // A roller that has slid off its bearing (only in a collapse) drops. Not a failure in itself.
@@ -606,7 +607,7 @@ export class Simulation {
       // Remove the speed into the rock; friction takes up to μ × that from the sliding speed.
       let ux = vx[i] - vn * pen.nx;
       let uy = vy[i] - vn * pen.ny;
-      const slide = Math.hypot(ux, uy);
+      const slide = hypot(ux, uy);
       const keep = slide > 0 ? Math.max(0, slide - GROUND_FRICTION * -vn) / slide : 0;
       ux *= keep;
       uy *= keep;
