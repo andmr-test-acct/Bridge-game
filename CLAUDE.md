@@ -18,6 +18,7 @@ A 2D bridge-building browser game, built milestone by milestone, test-first. Typ
 | Design decisions and brief | `docs/design/decisions.md`, `docs/design/brief.md` |
 | Milestone status for CI | `tests/milestones.json` |
 | Roadmap after M14, and prompts for the next chats | `docs/ideas/` (the order is in `2026-12-roadmap-review.md` §11) |
+| Technical design questions (packs, module boundaries, what a change forces us to re-test) | the `architect` agent (`.claude/agents/architect.md`, Opus); its notes are in `docs/architecture/` |
 
 ## Rules that apply everywhere
 - **Probe before you promise.** Before writing or disputing any number, failure, diagnosis card or "this level teaches X": `npm run probe -- <level-id>` (options: `--design <file>`, `--wrong <id>`, `--heavier 1.1`, `--margin`, `--level-file <file>`, `--json`). Quote what it prints.
