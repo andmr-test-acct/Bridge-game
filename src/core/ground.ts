@@ -3,6 +3,7 @@
 import type { Vec2 } from './geometry';
 import type { LevelSpec } from './level';
 import type { FloorKind, Mood } from './moods';
+import { hypot } from './trig';
 
 export type Ground = 'rock' | 'soil' | 'high-rock';
 export interface BankGround {
@@ -26,7 +27,7 @@ function distanceToSegment(p: Vec2, a: Vec2, b: Vec2): number {
   const dy = b.y - a.y;
   const len2 = dx * dx + dy * dy;
   const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2));
-  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+  return hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
 }
 
 const onOutline = (p: Vec2, polygon: Vec2[]): boolean => polygon.some((v, i) => distanceToSegment(p, v, polygon[(i + 1) % polygon.length]) <= SOIL_TOUCH);

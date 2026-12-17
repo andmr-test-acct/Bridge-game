@@ -17,6 +17,7 @@ import type { Vec2 } from './geometry';
 import { anchorsWithPiers, mirrorAxisOf, pierCost, type Anchor, type LevelSpec } from './level';
 import { MATERIALS, type MaterialId, type MaterialTable } from './materials';
 import { clean, type SnapTarget } from './snap';
+import { hypot } from './trig';
 
 /** Split member `member` at point `at` (on its span) as part of an edit. */
 export interface SpanSplit {
@@ -102,7 +103,7 @@ export class Editor {
   jointsAtPierTop(id: string): string[] {
     const slot = (this.level.pierSlots ?? []).find((p) => p.id === id);
     if (!slot) return [];
-    return this.current.joints.filter((j) => Math.hypot(j.x - slot.x, j.y - slot.y) <= 1e-6).map((j) => j.id);
+    return this.current.joints.filter((j) => hypot(j.x - slot.x, j.y - slot.y) <= 1e-6).map((j) => j.id);
   }
 
   /**
@@ -204,15 +205,15 @@ export class Editor {
       if (len2 === 0) continue;
       const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2));
       const q = { x: a.x + t * dx, y: a.y + t * dy };
-      const d = Math.hypot(p.x - q.x, p.y - q.y);
-      if (d > radius || Math.hypot(q.x - a.x, q.y - a.y) <= radius || Math.hypot(q.x - b.x, q.y - b.y) <= radius) continue;
+      const d = hypot(p.x - q.x, p.y - q.y);
+      if (d > radius || hypot(q.x - a.x, q.y - a.y) <= radius || hypot(q.x - b.x, q.y - b.y) <= radius) continue;
       if (best && d >= best.d) continue;
       let at = { x: clean(q.x), y: clean(q.y) };
       if (grid) {
         const g = { x: clean(Math.round(p.x / grid) * grid), y: clean(Math.round(p.y / grid) * grid) };
         const onMember = distanceToSegment(g, a, b) < 1e-9;
-        const clearOfEnds = Math.hypot(g.x - a.x, g.y - a.y) > EPS && Math.hypot(g.x - b.x, g.y - b.y) > EPS;
-        if (onMember && clearOfEnds && Math.hypot(g.x - p.x, g.y - p.y) <= radius) at = g;
+        const clearOfEnds = hypot(g.x - a.x, g.y - a.y) > EPS && hypot(g.x - b.x, g.y - b.y) > EPS;
+        if (onMember && clearOfEnds && hypot(g.x - p.x, g.y - p.y) <= radius) at = g;
       }
       best = { member: m.id, at, d };
     }
@@ -349,7 +350,7 @@ export class Editor {
     const mat = this.materials[material];
     if (!this.level.materials.includes(material)) return fail(`${mat.name} is locked on this level`);
     if (!this.inBuildArea(a) || !this.inBuildArea(b)) return fail('Outside the build area');
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    const len = hypot(b.x - a.x, b.y - a.y);
     if (len < EPS) return fail('Member has zero length');
     if (len > mat.maxLength + EPS) return fail(`Max length ${mat.maxLength.toFixed(1)} m`);
     const ia = this.idAt(a, design);
@@ -392,7 +393,7 @@ export class Editor {
     let best: SnapTarget | null = null;
     let bestDist = radius;
     for (const t of this.snapTargets()) {
-      const d = Math.hypot(t.x - p.x, t.y - p.y);
+      const d = hypot(t.x - p.x, t.y - p.y);
       if (d <= bestDist) {
         best = t;
         bestDist = d;
@@ -513,5 +514,5 @@ function distanceToSegment(p: Vec2, a: Vec2, b: Vec2): number {
   const dy = b.y - a.y;
   const len2 = dx * dx + dy * dy;
   const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2));
-  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+  return hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
 }

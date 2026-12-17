@@ -8,7 +8,7 @@ export function tensionCapacity(m: Material): number {
 
 /** Euler buckling load for a pin-ended strut: π²·EI / L² (kN). */
 export function eulerLoad(m: Material, length: number): number {
-  return (Math.PI ** 2 * m.bucklingStiffness) / (length * length);
+  return (Math.PI * Math.PI * m.bucklingStiffness) / (length * length);
 }
 
 export function compressionCapacity(m: Material, length: number): number {

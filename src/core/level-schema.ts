@@ -14,6 +14,7 @@ import { parseDesign, type Design } from './design';
 import { MATERIALS } from './materials';
 import { firstThirdOf, firstThirdRange } from '../learning/solution';
 import { isObjectiveType } from '../scoring/registry';
+import { hypot } from './trig';
 
 export const LEVEL_SCHEMA_VERSION = 2;
 
@@ -318,7 +319,7 @@ function checkReference(ref: Design, l: Json, err: Err, at: string): void {
     const a = pos.get(m.a);
     const b = pos.get(m.b);
     if (!a || !b) return;
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    const len = hypot(b.x - a.x, b.y - a.y);
     const mat = MATERIALS[m.material];
     if (len < EPS) err(p, 'Member has zero length');
     else if (len > mat.maxLength + EPS) err(p, `Max length ${mat.maxLength.toFixed(1)} m for ${mat.name}`);
@@ -401,7 +402,7 @@ function onTerrain(p: Vec2, polygons: readonly (readonly Vec2[])[], tolerance = 
       const dy = b.y - a.y;
       const len2 = dx * dx + dy * dy;
       const t = len2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2)) : 0;
-      if (Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy) < tolerance + 1e-9) return true;
+      if (hypot(p.x - a.x - t * dx, p.y - a.y - t * dy) < tolerance + 1e-9) return true;
     }
   }
   return false;

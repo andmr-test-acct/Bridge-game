@@ -1,6 +1,7 @@
 // Bridge design: player-made joints and the members between joints/anchors.
 import type { Vec2 } from './geometry';
 import { isMaterialId, MATERIALS, type MaterialId, type MaterialTable } from './materials';
+import { hypot } from './trig';
 
 export const DESIGN_SCHEMA_VERSION = 1;
 
@@ -46,7 +47,7 @@ export function memberLength(m: Member, positions: Map<string, Vec2>): number {
   const a = positions.get(m.a);
   const b = positions.get(m.b);
   if (!a || !b) throw new DesignError(`Member ${m.id} references an unknown joint`);
-  return Math.hypot(b.x - a.x, b.y - a.y);
+  return hypot(b.x - a.x, b.y - a.y);
 }
 
 /** Total cost in whole dollars: Σ length × cost per metre, rounded to the nearest $1. */

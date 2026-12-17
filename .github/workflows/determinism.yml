@@ -1,0 +1,64 @@
+# Same physics on every device (docs/ideas/same-physics-spec.md, guard c; decided 2026-12-17): run the stored frame
+# fingerprints (tests/determinism) in Chromium and in WebKit, Safari's engine, so a change that makes the browsers
+# disagree with Node (where the optimiser calibrates) is caught before it reaches the iPad.
+# Only when the physics or the code it uses changes, and, like CI's heavy jobs, only on a pull request that is ready
+# for review (or on demand), to save Actions minutes. The Node half runs in CI's quick `test` job as a unit test.
+name: Determinism
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'src/core/**'
+      - 'src/physics/**'
+      - 'src/levels/**'
+      - 'tests/support/determinism*.ts'
+      - 'tests/determinism/**'
+      - 'tests/fixtures/determinism/**'
+      - 'playwright.determinism.config.ts'
+      - '.github/workflows/determinism.yml'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: determinism-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browsers:
+    if: github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-determinism-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Chromium and WebKit
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Frame fingerprints in Chromium and WebKit
+        run: npm run test:determinism
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: determinism-results
+          path: test-results/determinism/
+          if-no-files-found: ignore

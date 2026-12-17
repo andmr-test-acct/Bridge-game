@@ -5,6 +5,7 @@ import { listAnd, num, pctAcross } from '../../format';
 import type { Context } from '../context';
 import type { Rule } from '../rule';
 import { offEnding } from '../shared';
+import { hypot } from '../../../core/trig';
 
 type Variant = 'gap' | 'road-end' | 'tilt' | 'not-road';
 
@@ -33,7 +34,7 @@ function deckY(ctx: Context, x: number, fallback: number): number {
 
 /** How far a point is from the straight line through the road's two ends. */
 function offLine(p: Vec2, a: Vec2, b: Vec2): number {
-  const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const len = hypot(b.x - a.x, b.y - a.y) || 1;
   return Math.abs((b.x - a.x) * (a.y - p.y) - (a.x - p.x) * (b.y - a.y)) / len;
 }
 

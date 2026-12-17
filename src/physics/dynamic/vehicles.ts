@@ -17,6 +17,7 @@
 //     than sinking through the bank.
 import { CONVOY_GAP, wheelbase, type Vehicle } from '../../core/vehicles';
 import { Terrain } from './terrain';
+import { atan2, cos, hypot, sin } from '../../core/trig';
 
 export { CONVOY_GAP };
 
@@ -221,7 +222,7 @@ export class DrivenVehicle {
     const ry = surfaces[last]!.y;
     const dx = this.wheelX[0] - rx;
     const dy = surfaces[0]!.y - ry;
-    const len = Math.hypot(dx, dy);
+    const len = hypot(dx, dy);
     if (len === 0) return false;
     const ux = dx / len;
     const uy = dy / len;
@@ -261,24 +262,24 @@ export class DrivenVehicle {
       side = -1;
     }
     const dx = this.wheelX[0] - this.wheelX[last];
-    const angle = Math.atan2(this.wheelY[last] - this.wheelY[0], dx); // + when the nose is lower
+    const angle = atan2(this.wheelY[last] - this.wheelY[0], dx); // + when the nose is lower
     if (pivot >= 0) {
       const at = { x: this.wheelX[pivot], y: surfaces[pivot]!.y };
       const reach = Math.max(1e-3, Math.abs(edge - at.x));
-      const rest = Math.min(MAX_HANG_ANGLE, Math.atan2(CLEARANCE, reach));
+      const rest = Math.min(MAX_HANG_ANGLE, atan2(CLEARANCE, reach));
       const current = side === 1 ? angle : -angle;
       this.off = { pivot, at, angle: Math.max(0, current), rest: Math.max(rest, current), side, vy: 0 };
       this.state = 'hanging';
       this.placeRigid();
     } else {
       // Fall in one piece: a rigid body along the current wheel line, starting at rest.
-      const angleRearToFront = Math.atan2(this.wheelY[0] - this.wheelY[last], dx);
+      const angleRearToFront = atan2(this.wheelY[0] - this.wheelY[last], dx);
       const dist = axles.map((a) => wheelbase(this.spec) - a.offset); // ahead of the rear wheel
       const comAlong = axles.reduce((sum, a, i) => sum + a.share * dist[i], 0);
       const along = dist.map((d) => d - comAlong);
-      const ux = Math.cos(angleRearToFront);
-      const uy = Math.sin(angleRearToFront);
-      const radius2 = axles.reduce((sum, a, i) => sum + a.share * along[i] ** 2, 0);
+      const ux = cos(angleRearToFront);
+      const uy = sin(angleRearToFront);
+      const radius2 = axles.reduce((sum, a, i) => sum + a.share * along[i] * along[i], 0);
       this.body = {
         cx: this.wheelX[last] + ux * comAlong,
         cy: this.wheelY[last] + uy * comAlong,
@@ -325,8 +326,8 @@ export class DrivenVehicle {
   /** Where the rock overlaps the vehicle: wheels inside rock, and rock corners inside its body. */
   private contacts(terrain: Terrain): Contact[] {
     const b = this.body!;
-    const ux = Math.cos(b.angle);
-    const uy = Math.sin(b.angle);
+    const ux = cos(b.angle);
+    const uy = sin(b.angle);
     const out: Contact[] = [];
     for (const a of b.along) {
       const x = b.cx + ux * a;
@@ -386,8 +387,8 @@ export class DrivenVehicle {
   /** Wheels from the falling body's pose. */
   private placeBody(): void {
     const b = this.body!;
-    const ux = Math.cos(b.angle);
-    const uy = Math.sin(b.angle);
+    const ux = cos(b.angle);
+    const uy = sin(b.angle);
     b.along.forEach((a, i) => {
       this.wheelX[i] = b.cx + ux * a;
       this.wheelY[i] = b.cy + uy * a;
@@ -402,8 +403,8 @@ export class DrivenVehicle {
     // Ahead of the pivot goes down for side +1 (nose down); behind it goes down for side −1 (tail down).
     for (let i = 0; i < axles.length; i++) {
       const along = pivotOffset - axles[i].offset; // + ahead of the pivot
-      this.wheelX[i] = off.at.x + along * Math.cos(off.angle);
-      this.wheelY[i] = off.at.y - off.side * along * Math.sin(off.angle);
+      this.wheelX[i] = off.at.x + along * cos(off.angle);
+      this.wheelY[i] = off.at.y - off.side * along * sin(off.angle);
     }
   }
 

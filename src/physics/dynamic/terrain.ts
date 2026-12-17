@@ -1,3 +1,4 @@
+import { hypot } from '../../core/trig';
 // Terrain contact for Test mode (AC-M5-25): the rock that bridge joints and
 // falling vehicles can't pass through. Polygons in world metres. DOM-free.
 
@@ -60,7 +61,7 @@ export class Terrain {
         const t = len2 > 0 ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / len2)) : 0;
         const qx = a.x + t * dx;
         const qy = a.y + t * dy;
-        const d = Math.hypot(x - qx, y - qy);
+        const d = hypot(x - qx, y - qy);
         if (d < nearest) {
           nearest = d;
           px = qx;
