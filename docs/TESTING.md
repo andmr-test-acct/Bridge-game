@@ -145,6 +145,7 @@ Measured in `docs/test-speed-measurements.md`. A full local run took about 37 mi
 
 1. **Scope check before any run over about 2 minutes.** Write one line: the last green commit for that stage (`.test-cache/runs.jsonl`, or the last report), what `git diff --stat <green>..HEAD` touched, and the tiers you'll run.
    - `src/`, `tools/`, a build or config file changed: unit and integration tests (`npm test`), lint and types, the slice's criteria (`npm run test:acceptance -- --ids …`), and every earlier milestone whose tests read what changed (grep `tests/` for the `data-testid` values, hook methods and helpers involved; run those milestones with `--only`). A change to shared layout or styles touches most browser milestones: run them all.
+   - **A physics change** (`src/physics/`, `src/core/trig.ts`, vehicles, materials, anything that moves a last digit): also run `--only M13,M14`. They compare results exactly with older builds (AC-M13-23, AC-M14-28 and their fixtures), so a last-digit change fails them, and the same-physics build (2026-12-17) missed this locally and found it only in CI. Also run `npm run test:determinism`, and `calibrate-check` once (about 15 minutes, tracked) to see whether any level's cost moved. Re-recording a fixture needs the user's agreement.
    - Only tests or test support changed: `npm run trace` and the milestones whose files changed.
    - Only docs changed: nothing.
    A full local `npm run test:all` needs a stated reason.
