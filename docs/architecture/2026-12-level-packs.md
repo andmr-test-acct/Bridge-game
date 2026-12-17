@@ -13,7 +13,7 @@ First user: M18, "Bridges of the world" (`docs/acceptance/M18-real-bridges.md`, 
 
 **Answer in short:** keep `LEVELS` and `BUNDLED_LEVEL_JSON` as the **main pack only, frozen at ten**, and add a small **pack registry** beside them (Option B). Each pack has its own folder, order, unlock rule, lesson table and determinism fingerprints. The level IDs stay global and the save stays as it is. Leave run-time extension loading (Option C) for later; shape the registry so it can be added.
 
-A limit to say plainly: most of M18 is **new engine code** (stone, the train, given towers, the ship channel, cards). That is shared code whatever we choose, and it still needs today's full tiers (TESTING.md §7, rule 1 for physics). Option B saves test runs on the **level-data steps** of M18 and on **every later pack** that uses features the game already has.
+A limit to say plainly: most of M18 is **new engine code** (stone, the train, given towers, the ship channel, cards). That is shared code whatever we choose, and it still needs today's full tiers (TESTING.md §7, rule 1 for physics). Option B saves test runs on the **level-data steps** of M18 and on **every later pack** that uses features the game already has. *(2026-12-17: stone no longer needs engine code: it is an ordinary material with a small pull strength, and nothing under `src/physics/` changes for it.)*
 
 ## 2. The coupling today (measured)
 
@@ -118,7 +118,7 @@ In M18a (the first slice), as one "packs" step, before any pack level:
 3. `game.ts`, `screens.ts`, `toolbar.ts`, `app.ts` read the registry; the D10 rule is data in `PackDef.opensWhen`.
 4. `vite.config.ts`: strip regex over sub-folders; D12's compact references in the same transform, with a unit test that `loadLevel(compact(raw))` equals `loadLevel(raw)` for every level of every pack.
 5. `tools/lib/levels.ts` (`pack`, sub-folders); `--pack` and `--all-packs` on `validate-levels`, `lessons`, `optimize-level --check`; CI's validate step uses `--all-packs`.
-6. `src/levels/world/checks.ts` for `LESSONS` and `RESTRICTED_RUNS` rows; `lessonsFor(id)`; the `no-masonry` and `locomotive-only` runs go there and in `restricted.ts`'s `runOptions`.
+6. `src/levels/world/checks.ts` for `LESSONS` and `RESTRICTED_RUNS` rows; `lessonsFor(id)`; the `locomotive-only` run goes there and in `restricted.ts`'s `runOptions`. *(2026-12-17: no `no-masonry` run; the user ruled out comparing stone levels with wood.)*
 7. Determinism: `hashes-world.json` and a world case list.
 8. The guard test, and level-list helpers so M18 can run M14's per-level checks over the pack.
 9. With your agreement, a dated revision of the four tile-count browser tests (scope to `[data-pack="main"]`).
@@ -141,7 +141,7 @@ This step is shared code: it runs today's full tiers once (all browser milestone
 - Older saves load: no save change in A or B; C keeps unknown IDs.
 - Levels 9 and 10 designs appear nowhere.
 - The single file stays within its limit: 322,731 of 370,143 bytes today (M18 pass 1, probed 2026-12-17). B adds the pack's data either way; the size spec runs for every pack change.
-- Touch on iPad landscape: the pack sections are covered by AC-M18-06.
+- Touch on iPad landscape: the pack sections are covered by AC-M18-04 (pass-1 ID AC-M18-06; renumbered 2026-12-17).
 - Approved tests change only with your agreement: B needs four, dated.
 
 ## 8. Decisions for you
