@@ -157,3 +157,6 @@ This step is shared code: it runs today's full tiers once (all browser milestone
 - The design check's "show only the level's materials" toolbar change (pass 1 check, item 12) is a shared UI change on every level: it re-runs the browser milestones that read the toolbar (M3, M12, M14 at least), pack or not.
 - `tests/m13-updates/` and `tests/m14-updates/` hold copies that read `LEVELS` and count tiles; they aren't run, but any future adoption of them should follow the same scoping.
 - AC-M7-14 (seek time) failed once in the scratch run, unrelated to levels; it is the known wall-clock test (`docs/test-speed-measurements.md`).
+
+## The user's decisions (2026-12-17)
+Questions 23 (a pack registry, Option B), 24 (one folder per pack), 25 (the level select as one screen with a section per pack, with a one-time dated revision of four tile-count browser tests), 26 (tools default to the main pack, with `--pack` and `--all-packs`; CI uses `--all-packs`), 27 (**no namespace in the save**: level IDs are unique across packs, checked by a unit test and `validate-levels --all-packs`, and never renamed) and 28 (a "pack-only change" rule in `docs/TESTING.md` §7) were all **agreed as recommended**. The unlock rule in `PackDef.opensWhen` uses a count of **8** (a star on at least 8 of the first ten levels), not 5 as written above (the user's change to D10).
