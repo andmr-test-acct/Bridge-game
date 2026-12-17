@@ -22,6 +22,7 @@ Checked 2026-12-17 by reading each Wikipedia page's plain text (the `extracts` A
 3. **Millau's reason** for choosing cable-stays over other types: not on the page in one line (it records the 1996 jury choice and the 1,000 m "Great Eastern" alternatives). Needs a decision or a second page.
 4. **The Pont du Gard's longest arch span**: not read. Only needed if it becomes a card.
 5. **Golden Gate and the shipping channel**: the page says the strait is a mile wide and the water 372 ft deep, but this session did not read a line saying ships set the clearance. "Clearance above high water averages 220 feet (67 m)" is on the page. Don't claim ships set it without a source.
+6. **Brooklyn Bridge, New York, USA** (the user's candidate for a possible tenth "stone towers" level, M18 backlog; read 2026-12-17 from the page's plain text, **not confirmed by the user yet**): "a cable-stayed suspension bridge ... spanning the East River"; "Opened on May 24, 1883"; "main span of 1,595.5 feet (486.3 m)"; "uses a hybrid design combining elements of cable-stayed and suspension bridges, with both vertical and diagonal suspender cables"; the two towers "are 278 feet (85 m) tall" and "built of limestone, granite, and Rosendale cement"; "an early example of a steel-wire suspension bridge". Designed by John A. Roebling; chief engineer Washington Roebling, assisted by Emily Warren Roebling.
 
 ## Added 2026-12-17 (second reading: more levels, and the user's Astoria and Tokyo Gate examples)
 
