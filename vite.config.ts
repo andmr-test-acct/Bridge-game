@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { stripCalibration } from './tools/lib/strip-calibration';
 
 // Build modes (REQUIREMENTS §14.3):
 //   vite build                -> dist/                        production site, no test hook
@@ -21,6 +22,25 @@ function renameSingleFile(outDir: string): Plugin {
   };
 }
 
+/**
+ * Drop each bundled level's `calibration` block (about 56 KB the game never reads) from the production and single-file builds.
+ * Not the test build (some browser tests may read what the bundle holds) and not the dev server. Vitest uses vitest.config.ts,
+ * so tests and tools keep reading the full source files. `enforce: 'pre'` runs this before Vite's own JSON-to-module step.
+ */
+function stripLevelCalibration(): Plugin {
+  const levelFile = /[\\/]src[\\/]levels[\\/][^\\/]+\.json$/;
+  return {
+    name: 'bridge:strip-level-calibration',
+    apply: (_config, env) => env.command === 'build' && env.mode !== 'test',
+    enforce: 'pre',
+    transform(code, id) {
+      const file = id.split('?')[0];
+      if (!levelFile.test(file)) return null;
+      return { code: stripCalibration(code), map: null };
+    },
+  };
+}
+
 export default defineConfig(({ command, mode }) => {
   const single = mode === 'single';
   const outDir = single ? 'dist-single' : mode === 'test' ? 'dist-test' : 'dist';
@@ -35,6 +55,6 @@ export default defineConfig(({ command, mode }) => {
       emptyOutDir: true,
       target: 'es2022',
     },
-    plugins: single ? [viteSingleFile({ removeViteModuleLoader: true }), renameSingleFile(outDir)] : [],
+    plugins: [stripLevelCalibration(), ...(single ? [viteSingleFile({ removeViteModuleLoader: true }), renameSingleFile(outDir)] : [])],
   };
 });
