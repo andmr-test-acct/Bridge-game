@@ -68,8 +68,7 @@ Scripts are in the planning chat's scratchpad (`probe-variants.ts`, `opt-variant
 | 6 | Cable stays (truck) | fails, bottom chord | fails | heavy truck: fails | fails |
 | 7 | Marsh (truck) | fails, A1 pulls out | fails | heavy truck: fails, pull-out | holds |
 | 8 | Heavy river (heavy truck) | fails, member pulled apart | fails | none bigger | heavy + truck, two heavy: hold |
-| 9 | The canyon | fails | fails | none bigger | both hold |
-| 10 | Last crossing (two trucks) | fails | fails | heavy + truck: fails | three trucks: hold |
+| 9, 10 | *withheld (levels 9 and 10 stay fresh; probed, numbers kept out of this file)* |
 
 **A convoy of the same vehicle almost never matters:** the gap between vehicles keeps their loads apart. Heavier single vehicles do.
 
@@ -95,9 +94,7 @@ Three ways of finding a passing design for the variant, because the optimiser al
 | 8 | heavy truck ×1.25 | $17,115 (+101%) | $9,044 (+6%), 3 swaps | **$8,665 (+2%)** | too small a change |
 | 8 | heavy truck ×1.5 | $19,086 (+124%) | $9,784 (+15%), 7 swaps | **$9,280 (+9%)**, P2 + P5, adds steel and cable | **heavy truck ×1.5**: budget $12,500, ★★ $11,120, ★★★ $9,740 |
 | 8 | heavy truck ×2 | $18,522 (+118%) | | | |
-| 9 | heavy truck ×1.25 | stopped by the time limit after 4 steps | stuck, +6% | — | **to be probed** |
-| 10 | two trucks ×1.25 | no design (mesh start) | stuck at an anchor | — | **none** |
-| 10 | heavy truck + truck | with rock anchors: stopped by the time limit at step 0 | stuck at an anchor | — | **none** |
+| 9, 10 | *withheld (levels 9 and 10 stay fresh; probed, numbers kept out of this file)* |
 
 **What this shows:**
 - **Today's optimiser badly overstates a variant's cost**, because it only walks from designs that already pass: +101% to +136% on the rivers, where the same optimiser seeded with the strengthened design finds +2% to +9%. M17c needs the strengthen start (AC-M17-17), or the budgets would be absurdly generous.
@@ -119,8 +116,7 @@ Three ways of finding a passing design for the variant, because the optimiser al
 | 6 | **1.15×** (5, 0.2 s) | 1.19× | one flip, at 1.20× |
 | 7 | **1.15×** (5, 0.3 s) | 1.20× | one flip, at 1.20× |
 | 8 | **1.20×** (6, 0.4 s) | 1.20× | one flip, at 1.25× |
-| 9 | **1.10×** (4, 0.7 s) | 1.14× | one flip, at 1.15× |
-| 10 | **1.10×** (4, 1.2 s) | 1.13× | one flip, at 1.15× |
+| 9, 10 | *withheld (levels 9 and 10 stay fresh; probed, numbers kept out of this file)* |
 
 - **Cheap:** a single run takes 20 ms (level 1) to 400 ms (level 10) in Node. A whole search takes at most 1.3 s on these designs. The worst case at the cap (5.00×, 81 runs) is about 2 s on level 1; a level-10 bridge that held 2× would need 21 runs, about 8 s. To be measured in the browser in pass 2.
 - **Stable:** nudging the joints by up to 2% of the grid (the margin's nudge) moves the bisection score by at most 0.08×: Wider gap 1.96× → 1.91×, 1.91×, 2.04×; River crossing 1.49× → 1.44×, 1.43×, 1.49×; Heavy river 1.20× → 1.20×, 1.20×, 1.19×; Cable stays 1.19× → 1.11×, 1.17×, 1.18×. So steps of 5% are about as fine as the score is meaningful.
@@ -142,8 +138,7 @@ What a challenge can read today: `ObjectiveContext` has the design (parts, mater
 | 6 | $5,604 (known wood truss) | 51 | road, wood | 91% | 9.7 mm |
 | 7 | $5,739 | 33 | road, wood, cable | 56% | 7.5 mm |
 | 8 | $8,503 | 39 | road, wood; P2 + P5 | 85% | 4.6 mm |
-| 9 | $11,800 | 60 | — | 89% | 11.7 mm |
-| 10 | $11,934 | 69 | — | 89% | 20.2 mm |
+| 9, 10 | *withheld (levels 9 and 10 stay fresh; probed, numbers kept out of this file)* |
 
 **Probed challenges** (the cheapest known breaks it; the best design that meets it, its rise, and whether it fits the budget):
 
@@ -164,12 +159,9 @@ What a challenge can read today: `ObjectiveContext` has the design (parts, mater
 | 7 | Force Analysis ≤ 70% | no design | — | no | `ST=0.7 stress.ts` |
 | 8 | No steel | the cheapest is all wood | 0% | — | stored |
 | 8 | No piers | $9,358 | +10% (10.06%) | yes | M16 fixture |
-| 9 | No cables | no design (stored) | — | no | stored |
-| 9 | No steel | no design found (stopped by the time limit: inconclusive) | — | ? | `--materials road,wood,cable` |
-| 10 | No cables | no design (stored) | — | no | stored |
-| 10 | No steel | no design within the budget | — | no | `--materials road,wood,cable` |
+| 9, 10 | *withheld (levels 9 and 10 stay fresh; probed, numbers kept out of this file)* |
 
-**Still to be probed (pass 2):** part-count limits on every level (needs a scratch optimiser with a part cap); Force Analysis limits on River crossing and Heavy river (the `piers` path always tries the stored best, so the scratch run returned it unchanged); the canyon's no-steel run without a time limit; part count and stress on levels 9 and 10 (numbers only).
+**Still to be probed (pass 2):** part-count limits on every level (needs a scratch optimiser with a part cap); Force Analysis limits on River crossing and Heavy river (the `piers` path always tries the stored best, so the scratch run returned it unchanged); levels 9 and 10: verdicts only, no designs; part count and stress on levels 9 and 10 (numbers only).
 **Not proposed:** `PeakDeflection` (sag is 2 to 20 mm everywhere: you can't see it, and nothing in the game shows it); `NoHints` (it doesn't change how you build, and M8 already marks a pass with help).
 **So far, challenges change the answer on levels 2, 3, 5 and 8 only.** Two or three per level needs the part-count probes; levels 1, 4, 6, 7, 9 and 10 may end with none or one.
 
