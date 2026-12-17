@@ -114,6 +114,7 @@ These are the player journeys that E2E tests cover. Each one starts in the miles
   | `npm test` | Unit and integration tests |
   | `npm run test:acceptance` | Acceptance tests, filtered by milestone status. `-- --only M8,M9` runs just those milestones; `-- --ids AC-M13-01,AC-M9-13` runs just those criteria's tests, still gated (a planned milestone's IDs, and an unbuilt ID of an in-progress milestone, are skipped and named); `-- --resume` skips milestones that already passed on this commit with a clean tree (after a run died). It builds once, prints the time of each milestone, and records each one in `.test-cache/runs.jsonl` |
   | `npm run test:e2e` | Playwright workflow tests |
+  | `npm run test:determinism` | Same physics on every device: the stored frame fingerprints in Chromium and WebKit (`--project chromium` for one). Run it when `src/core` or `src/physics` changes; CI's Determinism workflow runs it on a ready pull request that touches them |
   | `npm run trace` | The traceability report |
   | `npm run test:all` | Everything. Locally it's rarely needed: see §7 |
   | `npm run test:frozen -- <script> [args]` | Runs an npm script on a frozen copy of the last commit (`.test-cache/frozen/`), with its own builds, logging to `.test-cache/logs/` between a START and an EXIT line. For any run over about 2 minutes (§7) |
