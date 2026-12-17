@@ -8,7 +8,8 @@ import { hashAll } from '../../support/determinism';
 import { determinismCases, HASHES_FILE, readHashes, type HashesFile } from '../../support/determinism-cases';
 
 describe('the same physics everywhere: stored frame fingerprints', () => {
-  it('Node gives the stored fingerprint for every run', () => {
+  // About 1 s plain, about 8 s under coverage (CI's test:coverage): allow a minute.
+  it('Node gives the stored fingerprint for every run', { timeout: 60_000 }, () => {
     const runs = hashAll(determinismCases());
     if (process.env.BRIDGE_WRITE_HASHES === '1') {
       const out: HashesFile = { note: process.env.BRIDGE_HASHES_NOTE ?? 'Written by BRIDGE_WRITE_HASHES=1.', runs };
