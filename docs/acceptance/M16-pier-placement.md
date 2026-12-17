@@ -1,6 +1,6 @@
 # M16: Pier placement, Acceptance Criteria
 
-**Status:** **Approved 2026-12-16** (the user, "Approved"; decisions recorded below; Q1 to Q3 answered as recommended, confirmed by the user 2026-12-16). **M16a built** (2026-12-16, `claude/gallant-maxwell-b8lw84`): AC-M16-01 to 08, and AC-M16-16 from the play-test. **Signed off by the user 2026-12-16** ("I've done the play test and it looks good"). **M16b built 2026-12-16** (AC-M16-09 to 14, `claude/adoring-edison-3i2i7l`): waiting for the user's play-test (AC-M16-15), which signs it off. M16 stays in progress until then. Slices M16a (AC-M16-01 to 08) and M16b (AC-M16-09 to 15).
+**Status:** **Approved 2026-12-16** (the user, "Approved"; decisions recorded below; Q1 to Q3 answered as recommended, confirmed by the user 2026-12-16). **M16a built** (2026-12-16, `claude/gallant-maxwell-b8lw84`): AC-M16-01 to 08, and AC-M16-16 from the play-test. **Signed off by the user 2026-12-16** ("I've done the play test and it looks good"). **M16b built 2026-12-16** (AC-M16-09 to 14, `claude/adoring-edison-3i2i7l`). **Play-tested and signed off by the user 2026-12-17** (AC-M16-15: "this looks good", after one change from the play-test, flat bed bottoms, dated in Conventions). **M16 is done.** Slices M16a (AC-M16-01 to 08) and M16b (AC-M16-09 to 15).
 **Goal:** where a river is deep, a pier costs more. So how many piers you buy, and where, depends on the river. Both river levels are redesigned so that no pier, one pier and (on Heavy river) two piers are all real choices, and putting your pier in the deepest water is a mistake you can see the cost of.
 **Builds on:** M6 (pier slots, saved designs, AC-M6-04, 15 and 23), M8 (hint 3, the guide), M9 (selling a pier, AC-M9-24; cards), M10 (optimiser, calibration, `calibrate-check`), M11 (restricted runs, AC-M11-07, 12 and 14; wrong attempts, AC-M11-13), M12 (44 px touch targets), M13 (buying attaches joints, AC-M13-08; the compare line, AC-M13-18), M14 (the floor and water line, AC-M14-20; the pier ghost, AC-M14-06), M15 (the lesson check and its thresholds).
 **Out of scope:** levels 9 and 10 (nothing changes, and nothing here shows their designs); the real-bridges pack; a ship channel and riverbed types (decisions 3 and 4: later, as properties of stretches of the `riverbed` line); foundations on soft ground; building in stages; sets of three or more piers in the optimiser (you can still buy them); feel, sound and family features.
@@ -253,6 +253,7 @@ You can play-test this slice on its own: each slot's ghost already shows its own
 - **E2E:** none new.
 
 ## Manual sign-off (AC-M16-15)
+**Signed off by the user 2026-12-17** (both rivers, after the flat-bed change; the single file was 370,012 bytes).
 - On each river, can you tell why one pier costs more than another, from the tags and the bed, without reading the note?
 - Do "Pier $2,150" and "1.5 m of water" read well? Does "of water" make sense, or does it look like the pier's height?
 - On Heavy river on the iPad: are the two rows of tags clear, and can you tap the one you mean? Is it obvious that you buy a pier below the build area or on its tag (Q1)?
