@@ -1,0 +1,216 @@
+{
+ "note": "Written 2026-12-17 (same physics on every device: src/core/trig.ts). Every frame's node and wheel positions, FNV-1a in two lanes; a checkpoint every 60 frames and the whole run last. Float64 bytes are little-endian on every device the game runs on.",
+ "runs": {
+  "first-crossing/reference": {
+   "frames": 250,
+   "checkpoints": [
+    "55064b131d38993c",
+    "d62d7515db0e67df",
+    "3222c666d743300d",
+    "a8c557a7954fa22a",
+    "7a76988c3eb2089a"
+   ]
+  },
+  "wider-gap/reference": {
+   "frames": 330,
+   "checkpoints": [
+    "690c77ac560ce4fb",
+    "ff77204dae90db45",
+    "7d9db98a943b6c71",
+    "65facee5a5aed703",
+    "ff377ae8d7f9f62d",
+    "5576615057654541"
+   ]
+  },
+  "stronger-stuff/reference": {
+   "frames": 370,
+   "checkpoints": [
+    "7981d4ebd5dadc20",
+    "cf4128ad10f9aa35",
+    "4eeefc5d3334b8e7",
+    "34164f1211ac5a3c",
+    "d7ad10082debd63e",
+    "e640c49cfb6baecf",
+    "6483e4afc88cdad1"
+   ]
+  },
+  "soft-ground/reference": {
+   "frames": 280,
+   "checkpoints": [
+    "d909f57b31f81148",
+    "191449d2f826eb38",
+    "b0849ca36b08dfb5",
+    "a4be902561c4a205",
+    "e6443ea06c875b7b"
+   ]
+  },
+  "river-crossing/reference": {
+   "frames": 440,
+   "checkpoints": [
+    "7428e4295a6776ea",
+    "0e6cd6602477b4c9",
+    "42dfd7ccf63ce044",
+    "cd7c8acfac955c6d",
+    "4644503e5aa13a94",
+    "d3a54976b58351a1",
+    "854f0743faef5124",
+    "584a9a0e3bf3a216"
+   ]
+  },
+  "cable-stays/reference": {
+   "frames": 440,
+   "checkpoints": [
+    "42236047a90c7f8a",
+    "990ae98989223628",
+    "76a3d6db8cfe1d2a",
+    "6dfceea404fdc4e9",
+    "40b13f2fcb4835dc",
+    "1a6abfed83abf7b2",
+    "22a071fbd8887241",
+    "36d6173adb38f08c"
+   ]
+  },
+  "marsh/reference": {
+   "frames": 440,
+   "checkpoints": [
+    "dee67a8bac34ea33",
+    "66db781c8f3cafdc",
+    "255bd2a1db50e4bb",
+    "1654a538739709b5",
+    "b783be5ca116b8e4",
+    "2fba0fdfc0682829",
+    "3b0537fb9854a870",
+    "92480395065ebbfd"
+   ]
+  },
+  "heavy-river/reference": {
+   "frames": 550,
+   "checkpoints": [
+    "0e6dda18600318fd",
+    "6a08ab3288785c85",
+    "9bcd311745eb33c2",
+    "83263621691c52a5",
+    "ae8da0a4516fc956",
+    "112cbe5079ca317e",
+    "d491ad2b877d1630",
+    "973f9400e6cc480d",
+    "28fc7b2fd66c1141",
+    "1d26d59fd61fbc02"
+   ]
+  },
+  "the-canyon/reference": {
+   "frames": 631,
+   "checkpoints": [
+    "fda13838f9bba928",
+    "53564717eef6d603",
+    "2f1f157444d47016",
+    "cd53b7a16dd03e52",
+    "9e6290b71f0fee3c",
+    "0ea8381369ffd045",
+    "0388a489afb35801",
+    "75cae50cc75a8480",
+    "4c88d89ee15d205f",
+    "0549e525e7e2fe99",
+    "69b88b36d23eb0d8"
+   ]
+  },
+  "last-crossing/reference": {
+   "frames": 821,
+   "checkpoints": [
+    "5485a73dca098b83",
+    "8092414b7ea49279",
+    "bdd314caa5e997ca",
+    "1aef54a09371ad68",
+    "01efd61ff8d103f5",
+    "a6ba9f26d4e360fe",
+    "9c485639cfb31fca",
+    "26d7472b3d0e8271",
+    "1abdda5408df65ce",
+    "d4de38486dc7d2aa",
+    "5cbf5aca2c1f645d",
+    "932f02db0ddb4453",
+    "b6b3ac9dd23a1b2a",
+    "a58f6f2aab2e6382"
+   ]
+  },
+  "wrong/cable-stays": {
+   "frames": 21,
+   "checkpoints": [
+    "b1832076eaee41b8"
+   ]
+  },
+  "wrong/first-crossing": {
+   "frames": 33,
+   "checkpoints": [
+    "9f29feedef507602"
+   ]
+  },
+  "wrong/heavy-river": {
+   "frames": 140,
+   "checkpoints": [
+    "479eb9dadb0a63fa",
+    "671bfa6106c4264f",
+    "25331d97714c2c50"
+   ]
+  },
+  "wrong/last-crossing": {
+   "frames": 20,
+   "checkpoints": [
+    "8e9e7b886c31b44e"
+   ]
+  },
+  "wrong/marsh": {
+   "frames": 32,
+   "checkpoints": [
+    "112846c9aea4d9b2"
+   ]
+  },
+  "wrong/river-crossing": {
+   "frames": 127,
+   "checkpoints": [
+    "d4bf1b9500d159d6",
+    "f5309257014e1487",
+    "373872213139c589"
+   ]
+  },
+  "wrong/soft-ground": {
+   "frames": 117,
+   "checkpoints": [
+    "c3f1064ce404b793",
+    "14680351113dca0c"
+   ]
+  },
+  "wrong/stronger-stuff": {
+   "frames": 116,
+   "checkpoints": [
+    "66802bdff8807758",
+    "7b619a923625a5ef"
+   ]
+  },
+  "wrong/the-canyon": {
+   "frames": 44,
+   "checkpoints": [
+    "658abf2bb4a4fa25"
+   ]
+  },
+  "wrong/wider-gap": {
+   "frames": 42,
+   "checkpoints": [
+    "293d73923de5a39f"
+   ]
+  },
+  "first-crossing/balance-warren": {
+   "frames": 474,
+   "checkpoints": [
+    "4e4094c44e12ca21",
+    "47888e156b622c91",
+    "e9bd8132a3456745",
+    "82a2cf7715aded03",
+    "bf8ee844e521e61c",
+    "c00985c6ff93178c",
+    "e48b2c3c05196612",
+    "7330bccdeae759ad"
+   ]
+  }
+ }
+}

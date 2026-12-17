@@ -1,5 +1,6 @@
 // Snapping a world point to existing joints/anchors or to the grid.
 import type { Vec2 } from './geometry';
+import { hypot } from './trig';
 
 export interface SnapTarget extends Vec2 {
   id: string;
@@ -27,7 +28,7 @@ export function snapPoint(p: Vec2, grid: number, targets: readonly SnapTarget[],
   let best: SnapTarget | null = null;
   let bestDist = radius;
   for (const t of targets) {
-    const d = Math.hypot(t.x - p.x, t.y - p.y);
+    const d = hypot(t.x - p.x, t.y - p.y);
     if (d <= bestDist) {
       best = t;
       bestDist = d;

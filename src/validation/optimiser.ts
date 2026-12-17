@@ -17,6 +17,7 @@ import { templateStarts } from './templates';
 import { mulberry32 } from './random';
 import { checkReference } from './robustness';
 import { isStable as stable } from './stability';
+import { hypot } from '../core/trig';
 
 /** Increased whenever the algorithm changes: a calibration stored by an older version is only a warning (AC-M10-12). */
 export const OPTIMISER_VERSION = 1;
@@ -224,7 +225,7 @@ function optimiseOnce(level: LevelSpec, opts: OptimiserOptions): OptimiserResult
       if (allowed.includes(m.material)) return true;
       const a = p.get(m.a)!;
       const b = p.get(m.b)!;
-      if (Math.hypot(a.x - b.x, a.y - b.y) > MATERIALS[strongest!].maxLength + EPS) return false;
+      if (hypot(a.x - b.x, a.y - b.y) > MATERIALS[strongest!].maxLength + EPS) return false;
       m.material = strongest!;
       return true;
     });
@@ -279,7 +280,7 @@ function optimiseOnce(level: LevelSpec, opts: OptimiserOptions): OptimiserResult
   // ---- Fully stressed pass ----
   const pos = (d: Design) => positionsOf(d, anchorsWithPiers(work, d.piers));
   const nodeAt = (d: Design, p: { x: number; y: number }): string | null => {
-    for (const [id, q] of pos(d)) if (Math.hypot(q.x - p.x, q.y - p.y) < 1e-6) return id;
+    for (const [id, q] of pos(d)) if (hypot(q.x - p.x, q.y - p.y) < 1e-6) return id;
     return null;
   };
   /** Does the road, without this member, still run from the road's start to its end? */
@@ -314,7 +315,7 @@ function optimiseOnce(level: LevelSpec, opts: OptimiserOptions): OptimiserResult
     const p = pos(d);
     const a = p.get(m.a)!;
     const b = p.get(m.b)!;
-    return Math.hypot(a.x - b.x, a.y - b.y);
+    return hypot(a.x - b.x, a.y - b.y);
   };
 
   /** The fully stressed pass (AC-M10-09): remove what carries almost nothing, downgrade the rest, until nothing changes. */
@@ -562,7 +563,7 @@ function optimiseOnce(level: LevelSpec, opts: OptimiserOptions): OptimiserResult
     const price = (m: Member) => {
       const a = pos2.get(m.a)!;
       const b = pos2.get(m.b)!;
-      return Math.hypot(a.x - b.x, a.y - b.y) * MATERIALS[m.material].costPerMetre;
+      return hypot(a.x - b.x, a.y - b.y) * MATERIALS[m.material].costPerMetre;
     };
     const total = candidates.reduce((n, m) => n + price(m), 0);
     let pick = random() * total;
@@ -599,14 +600,14 @@ function optimiseOnce(level: LevelSpec, opts: OptimiserOptions): OptimiserResult
       const x = Number((j.x + dx * grid).toFixed(9));
       const y = Number((j.y + dy * grid).toFixed(9));
       if (x < ba.minX - EPS || x > ba.maxX + EPS || y < ba.minY - EPS || y > ba.maxY + EPS) return null;
-      for (const q of pos(d).values()) if (Math.hypot(q.x - x, q.y - y) < 1e-6) return null;
+      for (const q of pos(d).values()) if (hypot(q.x - x, q.y - y) < 1e-6) return null;
       const next: Design = { ...d, joints: d.joints.map((q) => (q.id === j.id ? { ...q, x, y } : q)) };
       const p = pos(next);
       for (const m of next.members) {
         if (m.a !== j.id && m.b !== j.id) continue;
         const a = p.get(m.a)!;
         const b = p.get(m.b)!;
-        if (Math.hypot(a.x - b.x, a.y - b.y) > MATERIALS[m.material].maxLength + EPS) return null;
+        if (hypot(a.x - b.x, a.y - b.y) > MATERIALS[m.material].maxLength + EPS) return null;
       }
       return next;
     }

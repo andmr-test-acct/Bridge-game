@@ -8,6 +8,7 @@ import { compressionCapacity, tensionCapacity } from './capacity';
 import { envelope, type Governing } from './envelope';
 import { solveTruss, type MemberForce, type Reaction, type TrussModel } from './solver';
 import { vehicleNodeLoads, type DeckSegment } from './vehicle-loads';
+import { hypot } from '../../core/trig';
 
 export type LoadCase = 'self-weight' | 'vehicle' | 'envelope';
 
@@ -123,7 +124,7 @@ function memberLengths(model: TrussModel): Map<string, number> {
     model.members.map((m) => {
       const a = pos.get(m.a)!;
       const b = pos.get(m.b)!;
-      return [m.id, Math.hypot(b.x - a.x, b.y - a.y)];
+      return [m.id, hypot(b.x - a.x, b.y - a.y)];
     }),
   );
 }

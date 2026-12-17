@@ -10,6 +10,7 @@ import { deckExtent, frontAxleX, vehicleTravel, vehicleWheels } from '../physics
 import { analysisColour } from '../render/analysis-colours';
 import { kn, pct } from './format';
 import { reactionText } from './why';
+import { hypot } from '../core/trig';
 
 export const UNSTABLE_FIGURE = 'Unstable — add bracing';
 
@@ -164,7 +165,7 @@ function pierSentence(level: LevelSpec, mine: string[], solution: string[]): str
 export function materialComparison(level: LevelSpec, mine: Design, solution: Design): MaterialComparison {
   const pm = positionsOf(mine, anchorsWithPiers(level, mine.piers));
   const ps = positionsOf(solution, anchorsWithPiers(level, solution.piers));
-  const close = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y) <= SAME_PLACE + 1e-9;
+  const close = (a: Vec2, b: Vec2) => hypot(a.x - b.x, a.y - b.y) <= SAME_PLACE + 1e-9;
   const diffs: MaterialDiff[] = [];
   let matched = 0;
   for (const m of mine.members) {
@@ -219,7 +220,7 @@ export function counterpartMember(level: LevelSpec, from: Design, to: Design, id
   const a = m && pf.get(m.a);
   const b = m && pf.get(m.b);
   if (!a || !b) return null;
-  const close = (p: Vec2, q: Vec2) => Math.hypot(p.x - q.x, p.y - q.y) <= SAME_PLACE + 1e-9;
+  const close = (p: Vec2, q: Vec2) => hypot(p.x - q.x, p.y - q.y) <= SAME_PLACE + 1e-9;
   const hit = to.members.find((q) => {
     const c = pt.get(q.a);
     const d = pt.get(q.b);

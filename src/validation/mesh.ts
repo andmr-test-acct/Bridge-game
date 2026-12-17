@@ -5,6 +5,7 @@ import type { Design, Joint, Member } from '../core/design';
 import type { Vec2 } from '../core/geometry';
 import { anchorsWithPiers, type LevelSpec } from '../core/level';
 import { MATERIALS, type MaterialId } from '../core/materials';
+import { hypot } from '../core/trig';
 
 const EPS = 1e-6;
 
@@ -69,7 +70,7 @@ export function buildMesh(level: LevelSpec, opts: MeshOptions = {}): Design {
     if (pairs.has(k)) return;
     const pa = pos.get(a)!;
     const pb = pos.get(b)!;
-    if (Math.hypot(pa.x - pb.x, pa.y - pb.y) > MATERIALS[material].maxLength + EPS) return;
+    if (hypot(pa.x - pb.x, pa.y - pb.y) > MATERIALS[material].maxLength + EPS) return;
     pairs.add(k);
     members.push({ id: `M${members.length + 1}`, a, b, material });
   };
@@ -77,7 +78,7 @@ export function buildMesh(level: LevelSpec, opts: MeshOptions = {}): Design {
   // The road first, so its pieces take the place of the mesh's.
   const road = level.road;
   if (road) {
-    const length = Math.hypot(road.end.x - road.start.x, road.end.y - road.start.y);
+    const length = hypot(road.end.x - road.start.x, road.end.y - road.start.y);
     const n = Math.max(1, Math.ceil(length / g - 1e-9));
     const ids = Array.from({ length: n + 1 }, (_, i) => node({ x: road.start.x + ((road.end.x - road.start.x) * i) / n, y: road.start.y + ((road.end.y - road.start.y) * i) / n }));
     for (let i = 0; i < n; i++) link(ids[i], ids[i + 1], 'road');
