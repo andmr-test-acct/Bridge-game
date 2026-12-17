@@ -44,3 +44,20 @@ Oldest truss bridge, for a possible breather card: Kapellbrücke, Switzerland, "
 |---|---|---|---|---|
 | Stone viaduct (better match than the Pont du Gard) | **Charles Bridge**, over the Vltava, Prague, Czechia | "construction started in 1357 ... finished in the early 15th century"; "completed 45 years later in 1402" | "516 metres long and nearly 10 metres wide"; "a bow bridge with 16 arches shielded by ice guards"; individual arch spans not on the page | It "replaced the old Judith Bridge ... severely damaged by a flood in 1342". Floods damaged pillars in 1432; in 1496 "the third arch ... broke down after one of the pillars lowered, being undermined by the water"; three arches were torn down in the 1890 flood. It was the only crossing of the Vltava until 1841 |
 | Stone arch (alternative to Alcántara) | **Rialto Bridge**, Grand Canal, Venice, Italy | "Construction began in 1588 and was completed in 1591"; designed by Antonio da Ponte | "a single span"; the span in metres was not on the text I read | It replaced a wooden bridge with a movable central section "that could be raised to allow the passage of tall ships" (the wooden one collapsed in 1444 and 1524). Earlier stone proposals with "several arches" were judged inappropriate "to the situation"; "the engineering of the bridge was considered so audacious that architect Vincenzo Scamozzi predicted future ruin". Two ramps lead to a central portico, with rows of shops |
+
+## Candidate examples for the card, to pick from later (the user's list, read 2026-12-17)
+
+The user will choose which real bridge each card shows. Facts below are from each page's own text; fuller reasons are read when one is picked.
+
+**Level 2, covered wooden truss**
+- **Kapellbrücke (Chapel Bridge), Lucerne, Switzerland.** "a covered wooden footbridge" over the Reuss; "originally built c.1365"; "the oldest wooden covered bridge in Europe, as well as the world's oldest surviving truss bridge"; almost burned down on 18 August 1993 and was rebuilt, reopening 14 April 1994. Note: a footbridge, so the card says what it was, not that it carried trucks.
+- **Cornish–Windsor Covered Bridge, over the Connecticut River, New Hampshire to Vermont, USA.** "two-span, timber Town lattice-truss ... covered bridge"; built 1866; "approximately 449 feet (137 m) long and 24 feet (7 m) wide"; uses a lattice truss "patented in 1820 and 1835 by Ithiel Town"; the longest covered bridge in the United States until 2008.
+- Also read earlier: Howe truss (patent 1840) and McConnell's Mill Covered Bridge, Pennsylvania.
+
+**Level 4, tied arch (bowstring)**
+- **Fort Pitt Bridge, Pittsburgh, USA.** "a steel, double-decked bowstring arch bridge" over the Monongahela; "opened in June 1959"; "the world's first computer-designed bowstring arch bridge"; designed by George S. Richardson.
+- **Fremont Bridge, Portland, Oregon, USA.** "a steel tied-arch bridge" over the Willamette; opened 15 November 1973; "center span ... 902 feet (275 m) long"; "the second longest tied-arch bridge in the world (after Caiyuanba Bridge ...)".
+- **Puente de la Barqueta, Seville, Spain.** The page text I could read says only: it spans the Alfonso XIII channel of the Guadalquivir, was "built between 1989 and 1992" for Expo'92, and is the main gate for it. **It does not state the bridge type, so it isn't yet confirmed as a tied arch.** Confirm the type before it is used.
+- Also read earlier: the tied-arch principle (the tie takes the arch's push, so it suits "areas of unstable soil").
+
+**Other levels** (already in the tables above): Stone arch: Alcántara, Rialto. Stone viaduct: Charles Bridge, Pont du Gard. Railway truss: Hayden Railroad Bridge. Steel arch: Sydney Harbour Bridge. Cable-stayed: Millau Viaduct. Cantilever: Tokyo Gate, Forth, Astoria–Megler. Suspension: Golden Gate.
