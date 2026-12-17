@@ -53,4 +53,12 @@ Replaces the five-choice list of earlier on 2026-12-17, after your new direction
 - Results are per device, as before (Chrome and Safari can differ at a bridge's limit).
 - Levels 9 and 10: the ladder appears only after a pass; reasons there are generic ("Too heavy for this level."); no designs in any file.
 
+**Design check of the ladder (2026-12-17, `docs/design/m17-pass1-check.md`, with a mock-up at laptop and iPad sizes): all defaults.**
+- Tile: one icon per open rung (outlined, filled with a tick when passed, with aria text); greyed rungs are not shown on the tile; levels with nothing to try show nothing (one line on the result panel: "Nothing heavier to try here yet."). Truck and heavy truck icons get a letter or a longer body.
+- Result panel: a "Heavier load" block under the old buttons (Next level and Retry stay put); each row has the name and weight, the budget, the state and a 44 px Try button; capped at two open rows and one muted greyed line ("Too heavy for ..."); the heading is "More to try" only when challenges exist too.
+- Banner: grape, "Back to the normal level" (44 px), Test pulses, no auto-run; the level name is dropped from it.
+- Your own bridge over a rung's budget: the cost turns red and the result is "Not yet: over budget". After a pass, the next open rung is offered first.
+- Levels 9 and 10: the same code path; before a pass they look like any other tile; after a pass only icons and "Too heavy for this level."; no screenshots of them in `docs/`.
+- Needs the play-test: the truck and heavy truck icons on a real iPad, and whether the panel's buttons wrap at touch size.
+
 **Pass 2 also probes:** each open rung at 2,000 steps (the budgets are targets to ±10% until then); Last crossing's heavy truck with the mesh start (verdict only); part-count limits on every level; Force Analysis limits on the two rivers; the ladder's code size in the build.
