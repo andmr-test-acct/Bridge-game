@@ -3,7 +3,7 @@
 import { mix } from './colour';
 import { isMoodId, MOOD_IDS, type MoodId } from './mood-ids';
 import type { LevelSpec } from './level';
-import { defaultMoodFacts } from './ground';
+import { defaultMoodFacts, floorOf } from './ground';
 
 export { MOOD_IDS, type MoodId };
 
@@ -76,7 +76,7 @@ export const MOODS: Record<MoodId, Mood> = {
   'river-morning': mood({
     id: 'river-morning', timeOfDay: 'morning', sky: ['#66b9ee', '#a6dbf5', '#f0f8ec'], sun: { colour: '#fff3b8', side: 'left' }, clouds: DAY,
     far: '#93acdf', near: '#9ccf97', horizonTrees: '#5f9e74', snowcaps: null, earth: '#b86f3f', strata: '#985a30', cap: '#5ccf3f', outcrop: null,
-    floor: { kind: 'river', bed: '#e2b66b', depth: 1.6, water: { surface: '#2fc0e8', deep: '#1272b4', foam: '#c8f4ff' }, crossing: 'splash' },
+    floor: { kind: 'river', bed: '#bfa579', depth: 1.6, water: { surface: '#2fc0e8', deep: '#1272b4', foam: '#c8f4ff' }, crossing: 'splash' },
     vegetation: ['#2e9e4f', '#7fd13b', '#7a4a2a', REEDS], props: ['tree', 'bush', 'reeds'],
   }),
   'alpine-afternoon': mood({
@@ -136,3 +136,8 @@ export function bridgeBand(mood: Mood): { skyTop: string; skyMid: string; skyBot
 
 /** A soil bank's cap reads muddier than a rock bank's: the cap mixed towards the earth. */
 export const soilCap = (mood: Mood): string => mix(mood.cap, mood.earth, 0.35);
+
+/** The water line's height on a level with a riverbed, where a pier's tag hangs from (M16b); null on any other level. */
+export function waterLineOf(level: LevelSpec): number | null {
+  return level.riverbed ? floorOf(level, MOODS[moodOf(level).id]).lineY : null;
+}

@@ -2,6 +2,7 @@
 // piers and the chequered flag. Shared by the main view and the compare panes.
 import type { Vec2 } from '../core/geometry';
 import { INK, OUTLINE_PX, STRUCTURE_COLOURS } from './looks';
+import { TAG_FONT } from './pier-tags';
 import type { DrawnAnchor, DrawnJoint, DrawnMember, DrawnPier } from './structure';
 
 /** A band drawn under a member's outline: the selection, a halo. `extra` is added to the outlined width. */
@@ -260,7 +261,8 @@ export function drawPier(ctx: CanvasRenderingContext2D, p: DrawnPier, box: { x: 
   ctx.lineWidth = p.outline.width;
   ctx.strokeRect(x, y, w, h);
   ctx.setLineDash([]);
-  if (p.tag) {
+  // A level without a riverbed keeps its one-line tag in the middle of the column; the others' tags come later (drawPierTag).
+  if (p.tag && !p.tagBox && !p.water) {
     ctx.font = '600 12px system-ui, sans-serif';
     const tw = textWidth(ctx, p.tag) + 12;
     const cx = x + w / 2;
@@ -278,6 +280,29 @@ export function drawPier(ctx: CanvasRenderingContext2D, p: DrawnPier, box: { x: 
     ctx.textBaseline = 'middle';
     ctx.fillText(p.tag, cx, cy + 0.5);
   }
+  ctx.restore();
+}
+
+/** A pier's tag on a level with a riverbed (M16b, AC-M16-09): a white box with an ink outline, the price and the water on two lines. */
+export function drawPierTag(ctx: CanvasRenderingContext2D, p: DrawnPier): void {
+  const b = p.tagBox;
+  if (!b || !p.tag) return;
+  ctx.save();
+  ctx.font = TAG_FONT;
+  ctx.fillStyle = STRUCTURE_COLOURS.tagFill;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect?.(b.x, b.y, b.w, b.h, 5);
+  if (!ctx.roundRect) ctx.rect(b.x, b.y, b.w, b.h);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = STRUCTURE_COLOURS.tagText;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const lines = p.depthTag ? [p.tag, p.depthTag] : [p.tag];
+  const step = 14;
+  lines.forEach((line, i) => ctx.fillText(line, b.x + b.w / 2, b.y + b.h / 2 + (i - (lines.length - 1) / 2) * step + 0.5));
   ctx.restore();
 }
 

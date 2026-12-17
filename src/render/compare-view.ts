@@ -10,6 +10,7 @@ import { anchorSizePx, INK, jointRadiusPx, STRUCTURE_COLOURS } from './looks';
 import { drawScenery } from './scenery-draw';
 import { sceneryOf } from './scenery';
 import { sceneryEnv } from './scenery-env';
+import { drawPierWater } from './pier-water';
 import { wholeMember } from './structure';
 import { drawAnchor, drawJoint, drawMember, drawPier } from './structure-draw';
 import { drawVehicle } from './vehicle-draw';
@@ -29,7 +30,9 @@ export function drawComparePane(ctx: CanvasRenderingContext2D, camera: Camera, l
     if (!design.piers?.includes(slot.id)) continue;
     const tl = s({ x: slot.x - 0.5, y: slot.y });
     const br = s({ x: slot.x + 0.5, y: slot.bottomY });
-    drawPier(ctx, { id: slot.id, state: 'bought', tag: null, dashed: false, fill: STRUCTURE_COLOURS.concrete, alpha: 1, outline: { colour: INK, width: 2 } }, { x: tl.x, y: tl.y, w: br.x - tl.x, h: br.y - tl.y });
+    const box = { x: tl.x, y: tl.y, w: br.x - tl.x, h: br.y - tl.y };
+    drawPier(ctx, { id: slot.id, state: 'bought', tag: null, depthTag: null, tagBox: null, box, water: null, dashed: false, fill: STRUCTURE_COLOURS.concrete, alpha: 1, outline: { colour: INK, width: 2 } }, box);
+    drawPierWater(ctx, camera, level, box);
   }
 
   const info = new Map(figures.members.map((m) => [m.id, m]));

@@ -8,6 +8,7 @@ import type { Game } from '../game';
 import { guideParts, referencePositions, referenceOf } from '../learning/solution';
 import type { Camera } from './camera';
 import { guideColour } from './looks';
+import { drawPierWater } from './pier-water';
 
 /** The dark outline under each dash, and the colour of the joint rings. */
 export const GUIDE_OUTLINE = '#111827';
@@ -129,6 +130,7 @@ export function drawOverlayPiers(ctx: CanvasRenderingContext2D, camera: Camera, 
     ctx.globalAlpha = PIER_ALPHA;
     ctx.fillStyle = PIER_COLOUR;
     ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+    drawPierWater(ctx, camera, game.level, { x: tl.x, y: tl.y, w: br.x - tl.x, h: br.y - tl.y });
   }
   ctx.restore();
 }

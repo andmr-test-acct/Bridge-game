@@ -13,7 +13,8 @@ import { flagClothPx, type Camera } from './camera';
 import { jointRadiusPx, OUTLINE_PX } from './looks';
 import { STRESS_COLOURS } from './stress-colours';
 import { drawnStructure, SELECTION_COLOUR, type DrawnMember, type DrawnStructure } from './structure';
-import { drawAnchor, drawFlag, drawJoint, drawMember, drawPier, type Under } from './structure-draw';
+import { drawPierWater } from './pier-water';
+import { drawAnchor, drawFlag, drawJoint, drawMember, drawPier, drawPierTag, type Under } from './structure-draw';
 import { drawEffects } from './effects-draw';
 import { flagWave, type Effect } from './effects';
 import { frameEffects, type FxContext } from './effects-frame';
@@ -66,16 +67,19 @@ const outlinedWidth = (m: DrawnMember): number => m.width + (m.outline ? OUTLINE
 export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, clipY?: number, fx?: FxContext): void {
   const scenery = [...getSceneryLayers()];
   ctx.save();
-  if (clipY !== undefined && Number.isFinite(clipY)) {
+  // Everything below the water line is hidden, except the piers of a level with a riverbed, which reach down to the bed with the
+  // water drawn over them (M16b): those are drawn before the clip is applied.
+  const clip = (): void => {
+    if (clipY === undefined || !Number.isFinite(clipY)) return;
     ctx.beginPath();
     ctx.rect(0, 0, camera.viewport.width, Math.max(0, clipY));
     ctx.clip();
-  }
-  drawDesignLayers(ctx, camera, game, scenery, fx);
+  };
+  drawDesignLayers(ctx, camera, game, scenery, clip, fx);
   ctx.restore();
 }
 
-function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, scenery: string[], fx?: FxContext): void {
+function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, scenery: string[], clip: () => void, fx?: FxContext): void {
   const { editor, builder } = game;
   const level = game.level;
   const design = editor.design;
@@ -120,11 +124,17 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   }
 
   ctx.lineCap = 'round';
+  // A level without a riverbed hides its piers below the water line; one with a riverbed draws them down to the bed first (M16b).
+  const underwater = !!level.riverbed;
+  if (!underwater) clip();
   drawPiersAndGoal(ctx, camera, game, ds, effects);
   // The solution guide (M8, decisions 14 and 17): its see-through piers go under the player's members, its dashed
   // lines and rings on top of the whole bridge, and the building feedback on top of those.
   const guide = overlayShapes(game, camera);
   if (guide) drawOverlayPiers(ctx, camera, game, guide);
+  // The tags come last of the piers, over the water drawn on them (AC-M16-10).
+  for (const p of ds.piers) drawPierTag(ctx, p);
+  if (underwater) clip();
 
   if (game.test) {
     drawSimulation(ctx, camera, game, ds, effects);
@@ -325,6 +335,7 @@ function drawPiersAndGoal(ctx: CanvasRenderingContext2D, camera: Camera, game: G
     const tl = s({ x: slot.x - 0.5, y: slot.y });
     const br = s({ x: slot.x + 0.5, y: slot.bottomY });
     drawPier(ctx, p, { x: tl.x, y: tl.y, w: br.x - tl.x, h: br.y - tl.y });
+    drawPierWater(ctx, camera, game.level, p.box);
   }
   const goal = game.level.goal;
   const road = game.level.road;

@@ -21,9 +21,11 @@ const rawOf = (id: string) => byId(BUNDLED_LEVEL_JSON as Raw[], id) as Raw;
 const levelOf = (id: string) => byId(LEVELS, id) as LevelSpec & { calibration: Raw['calibration'] };
 const before = (id: RiverId) => readFixture<Raw>(`before/${id}.json`);
 
+// Revised 2026-12-17 (flat bed bottoms, the user's call after the M16b play-test): River crossing's deepest point is a flat 6 m to 10 m, Heavy
+// river's 9.5 m to 10.5 m. Every slot keeps its x and depth, so SLOTS below is unchanged.
 const BED: Record<RiverId, [number, number][]> = {
-  'river-crossing': [[0, -5.4], [4, -5.9], [8, -8.4], [12, -5.9], [16, -5.4]],
-  'heavy-river': [[0, -5.0], [6, -5.4], [8, -6.9], [10, -8.4], [12, -6.9], [14, -5.4], [20, -5.0]],
+  'river-crossing': [[0, -5.4], [4, -5.9], [6, -8.4], [10, -8.4], [12, -5.9], [16, -5.4]],
+  'heavy-river': [[0, -5.0], [6, -5.4], [8, -6.9], [9.5, -8.4], [10.5, -8.4], [12, -6.9], [14, -5.4], [20, -5.0]],
 };
 const SLOTS: Record<RiverId, [string, number, number, number][]> = {
   'river-crossing': [['P1', 8, 4, 3400], ['P2', 4, 1.5, 2150], ['P3', 12, 1.5, 2150]],
