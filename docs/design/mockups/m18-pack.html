@@ -1,0 +1,267 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>M18 Bridges of the world: mock-up (static)</title>
+<style>
+:root{--grape:#5a2d82;--tint:#f1e9f8;--ink:#1e1b2e;--muted:#5b5870;--line:#d5dbe5;--stone:#c2b49c;--mortar:#7a6a55}
+*{box-sizing:border-box}
+body{margin:0;background:#dfe9f3;font:500 14px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink)}
+h3.sec{margin:0;padding:10px 12px 4px;font-size:15px;color:var(--grape)}
+p.note{margin:0 12px 8px;font-size:12px;color:var(--muted);max-width:980px}
+.btn{font:inherit;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:6px 12px;box-shadow:0 2px 0 var(--ink);min-height:44px;min-width:44px;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.btn.primary{background:var(--grape);border-color:var(--grape);color:#fff;font-weight:600}
+.btn[disabled]{opacity:.45}
+.btn[aria-pressed=true]{background:var(--tint);border-color:var(--grape);box-shadow:0 0 0 2px var(--grape)}
+.sw{width:14px;height:14px;border-radius:3px;border:1px solid var(--ink);display:inline-block}
+.sw.stone{background:linear-gradient(var(--mortar),var(--mortar)) 50% 0/1.5px 50% no-repeat,linear-gradient(var(--mortar),var(--mortar)) 0 50%/100% 1.5px no-repeat,linear-gradient(var(--mortar),var(--mortar)) 25% 100%/1.5px 50% no-repeat,var(--stone)}
+/* (a) device frame with scene, result panel and card */
+.frame{position:relative;width:100%;height:var(--h);overflow:hidden;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.frame canvas{position:absolute;inset:0}
+.topbar{position:absolute;left:0;right:0;top:0;height:var(--tb);background:#fff;border-bottom:2px solid var(--ink);display:flex;align-items:center;padding:0 10px;font-weight:700;gap:12px}
+.topbar span{font-weight:500;color:var(--muted);font-size:12px}
+.result{position:absolute;left:6px;bottom:6px;width:720px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 16px rgba(30,40,60,.2);padding:8px 14px;display:grid;grid-template-columns:minmax(140px,.8fr) minmax(0,1.2fr);gap:4px 14px}
+.result h2{margin:0;font-size:18px}
+.stars{color:#f5a623;font-size:22px;-webkit-text-stroke:1px var(--ink);letter-spacing:2px}
+.thr{color:var(--muted);font-size:13px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.acts .small{font-size:13px}
+.card{position:absolute;right:6px;bottom:6px;width:var(--cw);background:#fff;border:2px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink),0 6px 18px rgba(30,40,60,.25);padding:8px 10px 8px 12px}
+.card .kick{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--grape)}
+.card h4{margin:0 0 2px;font-size:17px}
+.card .facts{font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.card .why{font-size:13px;margin:0 0 6px}
+.card .scale{font-size:12px;border-top:1px solid var(--line);padding-top:4px;margin-bottom:4px}
+.card .row{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.card .x{position:absolute;right:4px;top:4px;border:none;box-shadow:none;font-size:20px}
+.tbc{background:#fff4e0;border:1px dashed #b06f2e;border-radius:4px;padding:0 3px;font-size:11.5px;color:#7a4a20;white-space:nowrap}
+/* (b) level select */
+.screen{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:14px 22px 16px;width:720px;margin:8px 12px;display:inline-block;vertical-align:top}
+.screen h2{margin:0 0 6px;font-size:22px}
+.pack{display:flex;align-items:baseline;gap:10px;margin:8px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.pack b{font-size:15px}.pack span{font-size:12.5px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;min-height:72px;padding:9px 11px;border:2px solid var(--ink);border-radius:10px;background:#fff;box-shadow:0 3px 0 var(--ink)}
+.tile .n{grid-row:span 2;font-size:26px;font-weight:700;color:var(--grape)}
+.tile .nm{font-weight:600;font-size:14px}
+.tile .st{font-size:14px;color:#f5a623;-webkit-text-stroke:.6px var(--ink)}
+.tile .np{font-size:12.5px;color:var(--muted)}
+.tile.lk{opacity:.5}
+.lockline{display:flex;align-items:center;gap:10px;background:var(--tint);border:1px solid var(--grape);border-radius:10px;padding:8px 12px;margin:0 0 8px;color:var(--grape);font-weight:600}
+.pips i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--grape);margin-right:3px}.pips i.on{background:var(--grape)}
+.foot{display:flex;gap:10px;margin-top:12px}.foot .btn{flex:1;justify-content:center}
+.cap{font-size:12px;color:var(--muted);margin-top:6px}
+/* (c) book */
+.book{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bc{border:2px solid var(--ink);border-radius:10px;padding:8px 10px;min-height:118px;background:#fff;box-shadow:0 3px 0 var(--ink);display:grid;grid-template-rows:auto auto 1fr;gap:2px}
+.bc canvas{width:100%;height:46px;background:#eef4f9;border-radius:6px}
+.bc .t{font-weight:700;font-size:14px}.bc .s{font-size:12px;color:var(--muted)}
+.bc.lk{background:#f4f2f7;box-shadow:none;border-color:#9b98ab;color:var(--muted)}
+.bc.lk .t{color:var(--muted)}
+.wrap{display:flex;flex-wrap:wrap;align-items:flex-start}
+table.ct{border-collapse:collapse;font-size:12px;margin:6px 12px;background:#fff}
+table.ct td,table.ct th{border:1px solid var(--line);padding:3px 6px;text-align:right}
+table.ct th{background:#f4f2f7}
+table.ct td:first-child,table.ct th:first-child{text-align:left}
+.toast{position:absolute;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 10px;font-weight:700;box-shadow:0 3px 0 var(--ink)}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 12px;align-items:center}
+</style></head><body>
+
+<h3 class="sec">(a) The result panel after a first pass, with the bridge card (Level 5 · Cantilever)</h3>
+<p class="note">The card sits in the free corner to the right of the result panel (1024 px: 286 px free; 1280 px: 542 px). It appears about 0.6 s after the panel, on the first pass only. Close (×, 44 px) or Esc closes it; tapping the scene doesn't. "About the real bridge" in the panel reopens it. Next level and Retry don't move.</p>
+<div class="frame" id="fa"><canvas id="ca"></canvas>
+ <div class="topbar">Level 5 · Cantilever <span>Bridges of the world</span></div>
+ <div class="result"><div><h2>Level 5 · Cantilever&nbsp; Passed!</h2><div class="stars">★★☆</div><div>Cost $27,940</div><div class="thr">★★ at $30,500 or less · ★★★ at $27,500 or less</div></div>
+  <div class="acts"><button class="btn primary">Next level →</button><button class="btn">Back to build</button><button class="btn">⏪ Replay</button><button class="btn">Level select</button><button class="btn small">▣ About the real bridge</button></div></div>
+ <div class="card"><button class="btn x" aria-label="Close">×</button>
+  <div class="kick">Inspired by a real bridge</div>
+  <h4>Forth Bridge</h4>
+  <div class="facts">Firth of Forth, Scotland · opened 1890<br>Two main spans of 518 m</div>
+  <p class="why">Each main span is two cantilever arms that hold a light girder in the middle. It was the first major structure in Britain built of steel.</p>
+  <div class="scale">Your bridge: 32 m. One of its main spans: 518 m.</div>
+  <div class="row"><button class="btn small">Bridge book (3 of 6)</button></div>
+ </div>
+</div>
+
+<h3 class="sec">(b) The level select: the second pack under its own heading, locked (left) and open (right)</h3>
+<p class="note">Tiles are the game's 150 px column, at least 72 px tall (every tile is a 44 px target). The lock line says what to do and how far you are. Numbers restart in each pack. At 1024 × 768 the two cards are shown side by side only on this page; in the game it's one card, centred.</p>
+<div class="wrap">
+<div class="screen" id="sl"><h2>Choose a level</h2>
+ <div class="pack"><b>First bridges</b><span>10 levels</span></div>
+ <div class="grid">
+  <div class="tile"><span class="n">1</span><span class="nm">First crossing</span><span class="st">★★★</span></div>
+  <div class="tile"><span class="n">2</span><span class="nm">Wider gap</span><span class="st">★★☆</span></div>
+  <div class="tile"><span class="n">3</span><span class="nm">Stronger stuff</span><span class="st">★☆☆</span></div>
+  <div class="tile"><span class="n">4</span><span class="nm">Soft ground</span><span class="np">Not played yet</span></div>
+  <div class="tile lk"><span class="n">5</span><span class="nm">River crossing</span><span class="np">🔒</span></div>
+  <div class="tile lk"><span class="n">6</span><span class="nm">Cable stays</span><span class="np">🔒</span></div>
+  <div class="tile lk"><span class="n">7</span><span class="nm">Marsh</span><span class="np">🔒</span></div>
+  <div class="tile lk"><span class="n">8</span><span class="nm">Heavy river</span><span class="np">🔒</span></div>
+  <div class="tile lk"><span class="n">9</span><span class="nm">The canyon</span><span class="np">🔒</span></div>
+  <div class="tile lk"><span class="n">10</span><span class="nm">Last crossing</span><span class="np">🔒</span></div>
+ </div>
+ <div class="pack"><b>Bridges of the world</b><span>6 levels, each inspired by a real bridge</span></div>
+ <div class="lockline"><span>🔒</span><span>Get a star on any 5 levels above to open these. You have 3 of 5.</span><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+ <div class="grid">
+  <div class="tile lk"><span class="n">1</span><span class="nm">Stone arch</span><span class="np">🔒</span></div>
+  <div class="tile lk"><span class="n">2</span><span class="nm">Stone viaduct</span><span class="np">🔒</span></div>
+  <div class="tile lk"><span class="n">3</span><span class="nm">Railway truss</span><span class="np">🔒</span></div>
+  <div class="tile lk"><span class="n">4</span><span class="nm">Cable-stayed</span><span class="np">🔒</span></div>
+  <div class="tile lk"><span class="n">5</span><span class="nm">Cantilever</span><span class="np">🔒</span></div>
+  <div class="tile lk"><span class="n">6</span><span class="nm">Suspension</span><span class="np">🔒</span></div>
+ </div>
+ <div class="foot"><button class="btn">← Menu</button></div>
+ <div class="cap" id="capl"></div>
+</div>
+<div class="screen" id="so"><h2>Choose a level</h2>
+ <div class="pack"><b>First bridges</b><span>8 of 10 with a star</span></div>
+ <div class="grid">
+  <div class="tile"><span class="n">1</span><span class="nm">First crossing</span><span class="st">★★★</span></div>
+  <div class="tile"><span class="n">2</span><span class="nm">Wider gap</span><span class="st">★★☆</span></div>
+  <div class="tile"><span class="n">3</span><span class="nm">Stronger stuff</span><span class="st">★★★</span></div>
+  <div class="tile"><span class="n">4</span><span class="nm">Soft ground</span><span class="st">★★☆</span></div>
+  <div class="tile"><span class="n">…</span><span class="nm">(rows 2 and 3 as left)</span><span class="np">&nbsp;</span></div>
+ </div>
+ <div class="pack"><b>Bridges of the world</b><span>6 levels, each inspired by a real bridge</span></div>
+ <div class="grid">
+  <div class="tile"><span class="n">1</span><span class="nm">Stone arch</span><span class="st">★★★</span></div>
+  <div class="tile"><span class="n">2</span><span class="nm">Stone viaduct</span><span class="st">★★☆</span></div>
+  <div class="tile"><span class="n">3</span><span class="nm">Railway truss</span><span class="st">★☆☆</span></div>
+  <div class="tile"><span class="n">4</span><span class="nm">Cable-stayed</span><span class="np">Not played yet</span></div>
+  <div class="tile lk"><span class="n">5</span><span class="nm">Cantilever</span><span class="np">🔒</span></div>
+  <div class="tile lk"><span class="n">6</span><span class="nm">Suspension</span><span class="np">🔒</span></div>
+ </div>
+ <div class="foot"><button class="btn">← Menu</button><button class="btn">▣ Bridge book (3 of 6)</button></div>
+ <div class="cap" id="capo"></div>
+</div></div>
+
+<h3 class="sec">(c) The bridge book (opened from the level select; a card per passed level)</h3>
+<div class="screen" style="width:auto;max-width:980px"><h2>Bridge book</h2>
+ <p class="note" style="margin:0 0 8px">A card for each level of Bridges of the world you pass. Tap a card to read it.</p>
+ <div class="book">
+  <div class="bc"><canvas data-k="arch"></canvas><span class="t">Alcántara Bridge</span><span class="s">Over the Tagus, Spain · built 104 to 106 AD · largest arch 28.8 m</span></div>
+  <div class="bc"><canvas data-k="viaduct"></canvas><span class="t">Stone viaduct <span class="tbc">bridge to confirm</span></span><span class="s">Name, place, year and span <span class="tbc">to confirm</span></span></div>
+  <div class="bc"><canvas data-k="truss"></canvas><span class="t">Railway truss <span class="tbc">bridge to confirm</span></span><span class="s">Warren truss, patented 1848 · a named bridge <span class="tbc">to confirm</span></span></div>
+  <div class="bc lk"><canvas data-k="lock"></canvas><span class="t">Cable-stayed</span><span class="s">Pass Level 4 · Cable-stayed to add this card.</span></div>
+  <div class="bc lk"><canvas data-k="lock"></canvas><span class="t">Cantilever</span><span class="s">Pass Level 5 · Cantilever to add this card.</span></div>
+  <div class="bc lk"><canvas data-k="lock"></canvas><span class="t">Suspension</span><span class="s">Pass Level 6 · Suspension to add this card.</span></div>
+ </div>
+ <div class="foot"><button class="btn">← Levels</button></div>
+ <p class="note" style="margin:8px 0 0">Locked cards name only the level (the tile already shows it), never the real bridge. When a card is open: the same card as in (a), with Close and "Play this level".</p>
+</div>
+
+<h3 class="sec">(d) Stone in the picker and on a bridge (12 m arch, drawn at 38 px/m, the iPad's scale for a 12 m level)</h3>
+<div class="toolbar"><button class="btn" aria-pressed="true"><span class="sw" style="background:#3a3d4a"></span>Road</button><button class="btn"><span class="sw" style="background:#e39a4a"></span>Wood</button><button class="btn"><span class="sw" style="background:#8fb0d8"></span>Steel</button><button class="btn"><span class="sw" style="background:#d0d6de"></span>Cable</button><button class="btn"><span class="sw stone"></span>Stone</button>
+ <span style="font-size:12px;color:var(--muted)">44 px buttons. Measured: a fifth material button wraps the iPad toolbar to three rows (96 → 144 px). Fix: show only this level's materials.</span></div>
+<canvas id="cd" style="display:block;margin:0 12px"></canvas>
+<table class="ct"><tr><th>Stone #c2b49c, ΔE2000 (normal / deuteranopia / protanopia)</th><th>Road</th><th>Wood</th><th>Steel</th><th>Cable</th><th>Pier concrete</th><th>Slack grey</th><th>Broken</th><th>Ok</th><th>Warn</th><th>Danger</th><th>Highlight</th><th>Selection</th></tr>
+<tr><td>ΔE2000</td><td>51/52/50</td><td>17.7/15.5/16.1</td><td>27/30/28</td><td>17.6/17.8/17.6</td><td><b>7.8</b>/7.8/8.0</td><td><b>12.7</b>/13.2/12.3</td><td>24/21/23</td><td>27.6/16.7/17.0</td><td>21/21/21</td><td>35/20/29</td><td>21/21/22</td><td>22/21/21</td></tr>
+<tr><td>Contrast with ink outline #1e1b2e</td><td colspan="12" style="text-align:left">8.2:1 (rule C2-style ≥ 3:1). Mortar #7a6a55 against the fill 2.6:1.</td></tr></table>
+
+<h3 class="sec">(e) Given towers (suspension level), the ship channel, a refused member, the Golden Gate card, and the train</h3>
+<div class="frame" id="fe" style="--h:430px"><canvas id="ce"></canvas>
+ <div class="toast" id="toast">⚓ Keep the ship channel clear</div>
+ <div class="card" style="--cw:300px;bottom:auto;top:8px"><button class="btn x" aria-label="Close">×</button>
+  <div class="kick">Inspired by a real bridge</div><h4>Golden Gate Bridge</h4>
+  <div class="facts">San Francisco, USA · opened 1937<br>Main span 1,280 m</div>
+  <p class="why">A suspension design was chosen, using the latest advances in bridge design and metals. The strait has strong tides and currents, and the water is 372 ft (113 m) deep in the middle.</p>
+ </div>
+</div>
+<canvas id="ct" style="display:block;margin:6px 12px 12px"></canvas>
+
+<script>
+const W=()=>document.documentElement.clientWidth, IPAD=W()<1100;
+const INK='#1e1b2e';
+const LOOK={road:{f:'#3a3d4a',w:.34,min:4.5},wood:{f:'#e39a4a',w:.2,min:4.5},steel:{f:'#8fb0d8',w:.24,min:4.5},cable:{f:'#d0d6de',w:.075,min:3},stone:{f:'#c2b49c',w:.3,min:5.5}};
+function setup(cv,w,h){const d=devicePixelRatio||1;cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';const c=cv.getContext('2d');c.scale(d,d);return c}
+function cam(ppm,ox,oy){return p=>[ox+p[0]*ppm,oy-p[1]*ppm]}
+function member(c,T,ppm,a,b,mat,mode,fill){const L=LOOK[mat];const w=Math.max(L.min,L.w*1.15*ppm);const A=T(a),B=T(b);c.lineCap=mat==='cable'?'round':'butt';
+ c.strokeStyle=INK;c.lineWidth=w+5;line(c,A,B);
+ if(mode==='slack'){c.strokeStyle='#fff';c.lineWidth=w;line(c,A,B);c.setLineDash([6,4]);c.strokeStyle='#9e9e9e';line(c,A,B);c.setLineDash([]);return}
+ c.strokeStyle=fill||L.f;c.lineWidth=w;line(c,A,B);
+ const dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+ const over=mode==='test';
+ if(mat==='stone'){c.strokeStyle=over?'rgba(0,0,0,.25)':'#7a6a55';c.lineWidth=1.5;const step=Math.max(8,.5*ppm);for(let s=step;s<len-2;s+=step){const off=(Math.round(s/step)%2)?w*.25:0;c.beginPath();c.moveTo(A[0]+ux*s+nx*w/2,A[1]+uy*s+ny*w/2);c.lineTo(A[0]+ux*s-nx*w/2,A[1]+uy*s-ny*w/2);c.stroke()}
+  c.strokeStyle=over?'rgba(255,255,255,.18)':'#d8ccb6';c.lineWidth=1.2;line(c,[A[0]+nx*(w/2-1.2),A[1]+ny*(w/2-1.2)],[B[0]+nx*(w/2-1.2),B[1]+ny*(w/2-1.2)])}
+ if(mat==='road'){c.strokeStyle=over?'rgba(255,255,255,.18)':'#5a5f6b';c.lineWidth=w*.22;line(c,[A[0]+nx*w*.36,A[1]+ny*w*.36],[B[0]+nx*w*.36,B[1]+ny*w*.36]);c.setLineDash([5,5]);c.strokeStyle='#fff';c.lineWidth=1.2;line(c,A,B);c.setLineDash([])}
+ if(mat==='steel'){c.strokeStyle=over?'rgba(0,0,0,.22)':'#4f6d92';c.lineWidth=w*.22;for(const k of[1,-1])line(c,[A[0]+nx*k*w*.39,A[1]+ny*k*w*.39],[B[0]+nx*k*w*.39,B[1]+ny*k*w*.39])}
+ if(mat==='wood'){c.strokeStyle=over?'rgba(0,0,0,.22)':'#b06f2e';c.lineWidth=1;c.setLineDash([len*.3,len*.1]);line(c,[A[0]+nx*w*.15,A[1]+ny*w*.15],[B[0]+nx*w*.15,B[1]+ny*w*.15]);c.setLineDash([])}
+ if(mat==='cable'){c.strokeStyle=over?'rgba(0,0,0,.3)':'#5d6673';c.lineWidth=1;for(let s=3;s<len;s+=5){c.beginPath();c.moveTo(A[0]+ux*s+nx*1.5-ux*1.5,A[1]+uy*s+ny*1.5-uy*1.5);c.lineTo(A[0]+ux*s-nx*1.5+ux*1.5,A[1]+uy*s-ny*1.5+uy*1.5);c.stroke()}}}
+function line(c,A,B){c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.stroke()}
+function joint(c,T,ppm,p){const r=Math.max(4,.12*ppm);const P=T(p);c.fillStyle='#fff';c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.arc(P[0],P[1],r,0,7);c.fill();c.stroke()}
+function pin(c,T,ppm,p,roller){const s=Math.max(9,.34*ppm);const P=T(p);c.fillStyle=INK;c.beginPath();c.moveTo(P[0],P[1]);c.lineTo(P[0]-s,P[1]+s*1.2);c.lineTo(P[0]+s,P[1]+s*1.2);c.fill();c.fillStyle='#9aa0aa';c.strokeStyle=INK;c.lineWidth=2;c.fillRect(P[0]-s*1.4,P[1]+s*1.2,s*2.8,s*.6);c.strokeRect(P[0]-s*1.4,P[1]+s*1.2,s*2.8,s*.6)}
+function sky(c,w,h,top,mid,bot){const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,top);g.addColorStop(.6,mid);g.addColorStop(1,bot);c.fillStyle=g;c.fillRect(0,0,w,h)}
+function hills(c,w,y,col,amp,seed){c.fillStyle=col;c.beginPath();c.moveTo(0,y);for(let x=0;x<=w;x+=40)c.lineTo(x,y-amp*(.5+.5*Math.sin(x*.011+seed)*Math.cos(x*.004+seed*2)));c.lineTo(w,y+400);c.lineTo(0,y+400);c.fill()}
+function bank(c,pts,fill){c.fillStyle=fill;c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();c.stroke()}
+function water(c,x0,x1,y,h,top,deep){const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,top);g.addColorStop(1,deep);c.fillStyle=g;c.fillRect(x0,y,x1-x0,h);c.strokeStyle='#d0f4ff';c.lineWidth=2;line(c,[x0,y],[x1,y])}
+function truck(c,T,ppm,x,y,body){const P=T([x,y]);const L=5.75*ppm,H=2.6*ppm;c.fillStyle=body;c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.roundRect(P[0]-L/2,P[1]-H-.5*ppm,L*.7,H*.85,4);c.fill();c.stroke();c.beginPath();c.roundRect(P[0]+L*.22,P[1]-H*.75-.5*ppm,L*.28,H*.6,4);c.fill();c.stroke();c.fillStyle='#9fe6ff';c.fillRect(P[0]+L*.3,P[1]-H*.68-.5*ppm,L*.14,H*.22);for(const k of[-.35,.3]){c.fillStyle='#2a2738';c.beginPath();c.arc(P[0]+k*L,P[1]-.45*ppm,.45*ppm,0,7);c.fill();c.fillStyle='#e8e6f0';c.beginPath();c.arc(P[0]+k*L,P[1]-.45*ppm,.18*ppm,0,7);c.fill()}}
+function concrete(c,T,ppm,x,y0,y1,wM){const A=T([x-wM/2,y1]),B=T([x+wM/2,y0]);c.fillStyle='#a9a39b';c.strokeStyle=INK;c.lineWidth=2.5;c.fillRect(A[0],A[1],B[0]-A[0],B[1]-A[1]);c.fillStyle='#cbc5bd';c.fillRect(A[0],A[1],(B[0]-A[0])*.45,B[1]-A[1]);c.strokeRect(A[0],A[1],B[0]-A[0],B[1]-A[1])}
+
+/* (a) */
+(function(){const f=document.getElementById('fa');const w=W(),h=IPAD?768:800;f.style.setProperty('--h',h+'px');f.style.setProperty('--tb',(IPAD?96:72)+'px');f.style.setProperty('--cw',(IPAD?280:330)+'px');
+ const c=setup(document.getElementById('ca'),w,h);sky(c,w,h,'#6e9fd8','#a8d0ee','#eaf4fb');hills(c,w,h*.52,'#b4c7e4',60,1);hills(c,w,h*.58,'#a9c9a6',40,3);
+ const ppm=IPAD?19:24.4, ox=IPAD?372:446, oy=h*.6;const T=cam(ppm,ox,oy);
+ water(c,ox,ox+32*ppm,oy+3*ppm,h,'#2fc0e8','#1272b4');bank(c,[[0,oy],[ox,oy],[ox,h],[0,h]],'#b86f3f');bank(c,[[ox+32*ppm,oy],[w,oy],[w,h],[ox+32*ppm,h]],'#b86f3f');
+ for(const px of[8,24])concrete(c,T,ppm,px,-12,-0.4,1.4);
+ const J=[];const top=x=>{const d=Math.min(Math.abs(x-8),Math.abs(x-24));return Math.max(1.5,5-d*0.45)};
+ for(let x=0;x<32;x+=2)member(c,T,ppm,[x,0],[x+2,0],'road');
+ for(let x=2;x<32;x+=2){member(c,T,ppm,[x-2,top(x-2)*(x-2>0?1:0)],[x,top(x)],'steel');member(c,T,ppm,[x,0],[x,top(x)],'steel');member(c,T,ppm,[x<16?x-2:x+2,0],[x,top(x)],'steel')}
+ member(c,T,ppm,[30,top(30)],[32,0],'steel');for(const px of[8,24])member(c,T,ppm,[px,0],[px,-0.4],'steel');
+ truck(c,T,ppm,33.5,0,'#8b5cf6');for(let x=2;x<32;x+=2){joint(c,T,ppm,[x,0]);joint(c,T,ppm,[x,top(x)])}pin(c,T,ppm,[0,0]);pin(c,T,ppm,[32,0]);
+})();
+
+/* (b) captions with measured heights */
+for(const [id,cap] of[['sl','capl'],['so','capo']]){const r=document.getElementById(id).getBoundingClientRect();document.getElementById(cap).textContent=`This card: ${Math.round(r.height)} px tall (iPad screen 768 px; the real one has rows 2 and 3 of the first pack too).`}
+
+/* (c) icons */
+document.querySelectorAll('.bc canvas').forEach(cv=>{const r=cv.getBoundingClientRect();const c=setup(cv,r.width,46);const k=cv.dataset.k;c.strokeStyle=k==='lock'?'#b9b6c6':INK;c.lineWidth=3;c.fillStyle=k==='arch'||k==='viaduct'?'#c2b49c':'#8fb0d8';const m=r.width/2;
+ if(k==='arch'){c.beginPath();c.moveTo(m-60,40);c.lineTo(m-60,14);c.lineTo(m+60,14);c.lineTo(m+60,40);c.lineTo(m+40,40);c.arc(m,40,40,0,Math.PI,true);c.closePath();c.fill();c.stroke()}
+ else if(k==='viaduct'){c.beginPath();c.moveTo(m-80,40);c.lineTo(m-80,12);c.lineTo(m+80,12);c.lineTo(m+80,40);for(let i=2;i>=-2;i--){const cx=m+i*32;c.lineTo(cx+12,40);c.arc(cx,40,12,0,Math.PI,true)}c.closePath();c.fill();c.stroke()}
+ else if(k==='truss'){c.beginPath();c.moveTo(m-80,36);c.lineTo(m+80,36);c.moveTo(m-64,12);c.lineTo(m+64,12);for(let i=0;i<5;i++){c.moveTo(m-80+i*32,36);c.lineTo(m-64+i*32,12);c.lineTo(m-48+i*32,36)}c.stroke()}
+ else{c.font='20px system-ui';c.fillStyle='#9b98ab';c.fillText('🔒',m-10,32)}});
+
+/* (d) stone scene: Build look, Test look, Force Analysis with a slack stone member */
+(function(){const w=Math.min(W()-24,1250),h=175;const c=setup(document.getElementById('cd'),w,h);c.fillStyle='#eaf4fb';c.fillRect(0,0,w,h);
+ const ppm=Math.min(38.1,(w-60)/3/12.8);const panels=[['Build',null],['Test (stress colours)','test'],['Force Analysis','fa']];
+ panels.forEach(([name,mode],i)=>{const ox=14+i*(w/3)+ppm*.3,oy=62;const T=cam(ppm,ox,oy);
+  if(mode==='fa'){c.fillStyle='rgba(255,255,255,.55)'}
+  c.fillStyle=mode==='fa'?'#ecd9c8':'#b86f3f';c.fillRect(ox-ppm*.3,oy,ppm*.3,140);c.fillRect(ox+12*ppm,oy,ppm*.6,140);c.strokeStyle=INK;c.lineWidth=2.5;line(c,[ox,oy],[ox,oy+140]);line(c,[ox+12*ppm,oy],[ox+12*ppm,oy+140]);
+  const arch=[];for(let k=0;k<=8;k++){const x=k*1.5;arch.push([x,-1.7+1.2*(1-((x-6)/6)**2)])}
+  const tens=['#bdd7ee','#5b8ec4','#2a64a8'],comp=['#fcbba1','#e0705c','#b52a2a'];
+  for(let k=0;k<12;k+=2)member(c,T,ppm,[k,0],[k+2,0],'road',mode==='test'?'test':null,mode==='test'?'#43a047':mode==='fa'?tens[1]:null);
+  for(let k=1;k<8;k++){const p=arch[k];if(Math.abs(p[0]%2)<.01||k%2==0){}
+   const slack=mode==='fa'&&k===2; member(c,T,ppm,[p[0],0],p,'wood',slack?null:(mode==='test'?'test':null),mode==='test'?(k===4?'#fbc02d':'#43a047'):mode==='fa'?tens[k%3]:null)}
+  for(let k=0;k<8;k++){const slack=mode==='fa'&&k===1;member(c,T,ppm,arch[k],arch[k+1],'stone',slack?'slack':(mode==='test'?'test':null),mode==='test'?(k===3||k===4?'#fbc02d':'#43a047'):mode==='fa'?comp[(k+1)%3]:null)}
+  for(const p of arch)joint(c,T,ppm,p);for(let k=2;k<12;k+=2)joint(c,T,ppm,[k,0]);pin(c,T,ppm,[0,0]);pin(c,T,ppm,[12,0]);
+  c.fillStyle=INK;c.font='600 13px system-ui';c.fillText(name,ox,18);
+  if(mode==='fa'){const P=T([(arch[1][0]+arch[2][0])/2,(arch[1][1]+arch[2][1])/2]);c.font='600 12px system-ui';const tx="Slack: stone can't pull";const tw=c.measureText(tx).width;c.fillStyle='#fff4e0';c.strokeStyle=INK;c.lineWidth=1.5;c.fillRect(P[0]-10,P[1]+18,tw+12,20);c.strokeRect(P[0]-10,P[1]+18,tw+12,20);c.fillStyle=INK;c.fillText(tx,P[0]-4,P[1]+32)}
+ });})();
+
+/* (e) towers, channel, refused member */
+(function(){const f=document.getElementById('fe');const w=W(),h=430;const c=setup(document.getElementById('ce'),w,h);sky(c,w,h,'#4f9fe0','#9fcff0','#f3f0e6');hills(c,w,250,'#b4c0dc',50,2);
+ const ppm=IPAD?19:24.4,ox=IPAD?150:200,oy=225;const T=cam(ppm,ox,oy);
+ water(c,ox,ox+32*ppm,oy+4*ppm,h,'#2fc0e8','#1272b4');bank(c,[[0,oy],[ox,oy],[ox,h],[0,h]],'#9a7a5a');bank(c,[[ox+32*ppm,oy],[w,oy],[w,h],[ox+32*ppm,h]],'#9a7a5a');
+ // ship channel: x 10..22 m, from water (-4) up to clearance -0.6
+ const A=T([10,-0.6]),B=T([22,-4]);c.save();c.beginPath();c.rect(A[0],A[1],B[0]-A[0],B[1]-A[1]);c.clip();c.fillStyle='rgba(255,255,255,.28)';c.fillRect(A[0],A[1],B[0]-A[0],B[1]-A[1]);c.strokeStyle='rgba(30,27,46,.18)';c.lineWidth=2;for(let x=A[0]-200;x<B[0];x+=14)line(c,[x,B[1]],[x+(B[1]-A[1]),A[1]]);c.restore();
+ c.strokeStyle='rgba(30,27,46,.55)';c.lineWidth=1.5;c.strokeRect(A[0],A[1],B[0]-A[0],B[1]-A[1]);
+ for(const x of[A[0],B[0]]){for(let i=0;i<6;i++){c.fillStyle=i%2?'#fff':INK;c.fillRect(x-3,A[1]+i*((B[1]-A[1])/6),6,(B[1]-A[1])/6)}c.strokeStyle=INK;c.strokeRect(x-3,A[1],6,B[1]-A[1])}
+ c.fillStyle='#fff4e0';c.strokeStyle=INK;c.lineWidth=1.5;c.font='600 12px system-ui';const lab='Ship channel · keep clear';const lw=c.measureText(lab).width+12;c.fillRect((A[0]+B[0])/2-lw/2,A[1]+8,lw,20);c.strokeRect((A[0]+B[0])/2-lw/2,A[1]+8,lw,20);c.fillStyle=INK;c.fillText(lab,(A[0]+B[0])/2-lw/2+6,A[1]+22);
+ // ship silhouette
+ const S=T([13,-4]);c.fillStyle='#fff4e0';c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.moveTo(S[0],S[1]);c.lineTo(S[0]+5*ppm,S[1]);c.lineTo(S[0]+5.6*ppm,S[1]-1*ppm);c.lineTo(S[0]-.6*ppm,S[1]-1*ppm);c.closePath();c.fill();c.stroke();c.fillRect(S[0]+1*ppm,S[1]-2*ppm,2*ppm,1*ppm);c.strokeRect(S[0]+1*ppm,S[1]-2*ppm,2*ppm,1*ppm);
+ // towers (given): x 6 and 26, from -4 to +8
+ for(const tx of[6,26]){concrete(c,T,ppm,tx,-4,8,1.2);pin(c,T,ppm,[tx,8])}
+ for(let x=0;x<32;x+=2)member(c,T,ppm,[x,0],[x+2,0],'road');
+ const sag=x=>x<6?7.6*x/6:x>26?7.6*(32-x)/6:1.2+6.4*((x-16)/10)**2;const xs=[0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32];for(let i=0;i<xs.length-1;i++)member(c,T,ppm,[xs[i],xs[i]===0||xs[i]===32?0:sag(xs[i])],[xs[i+1],xs[i+1]===32?0:sag(xs[i+1])],'cable');for(const x of xs)if(x>6&&x<26)member(c,T,ppm,[x,0],[x,sag(x)],'cable');
+ for(let x=2;x<32;x+=2)joint(c,T,ppm,[x,0]);pin(c,T,ppm,[0,0]);pin(c,T,ppm,[32,0]);
+ // refused member: preview red dashed into channel
+ const P1=T([14,0]),P2=T([15,-2.5]);c.strokeStyle='#d32f2f';c.lineWidth=4;c.setLineDash([8,6]);line(c,P1,P2);c.setLineDash([]);c.strokeStyle='#d32f2f';c.lineWidth=3;c.strokeRect(A[0],A[1],B[0]-A[0],B[1]-A[1]);
+ const t=document.getElementById('toast');t.style.left=(P2[0]+14)+'px';t.style.top=(P2[1]-8)+'px';
+ truck(c,T,ppm,-3,0,'#8b5cf6');
+})();
+
+/* (f) the train */
+(function(){const w=Math.min(W()-24,900),h=110;const c=setup(document.getElementById('ct'),w,h);c.fillStyle='#fff';c.fillRect(0,0,w,h);const ppm=19;const T=cam(ppm,20,95);
+ c.strokeStyle=INK;c.lineWidth=7;line(c,T([0,0]),T([40,0]));c.strokeStyle='#5a5f6b';c.lineWidth=2;line(c,T([0,.12]),T([40,.12]));
+ const body='#446655',trim='#fff4e0';
+ function car(x0,len,loco,n){const P=T([x0,0]);const H=(loco?2.8:2.4)*ppm;c.fillStyle=body;c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.roundRect(P[0],P[1]-H-.6*ppm,len*ppm,H,4);c.fill();c.stroke();
+  if(loco){c.fillStyle=trim;c.fillRect(P[0]+len*ppm-2.2*ppm,P[1]-H-.6*ppm+.4*ppm,1.6*ppm,.8*ppm);c.fillStyle='#9fe6ff';c.fillRect(P[0]+len*ppm-2*ppm,P[1]-H-.6*ppm+.5*ppm,1.2*ppm,.6*ppm);c.fillStyle=trim;c.fillRect(P[0],P[1]-1.5*ppm,len*ppm,.25*ppm)}
+  else{c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1;for(let s=1;s<len;s+=1)line(c,[P[0]+s*ppm,P[1]-H-.6*ppm+3],[P[0]+s*ppm,P[1]-.6*ppm-3]);c.fillStyle=trim;c.beginPath();c.arc(P[0]+len*ppm/2,P[1]-H/2-.6*ppm,.5*ppm,0,7);c.fill();c.strokeStyle=INK;c.stroke();c.fillStyle=INK;c.font='700 11px system-ui';c.fillText(n,P[0]+len*ppm/2-3,P[1]-H/2-.6*ppm+4)}
+  for(const ax of(loco?[.6,1.6,len-1.6,len-.6]:[.6,1.6,len-1.6,len-.6])){const Q=T([x0+ax,0]);c.fillStyle='#2a2738';c.beginPath();c.arc(Q[0],Q[1]-.45*ppm,.42*ppm,0,7);c.fill();c.fillStyle='#e8e6f0';c.beginPath();c.arc(Q[0],Q[1]-.45*ppm,.16*ppm,0,7);c.fill()}}
+ car(1,8.6,false,'2');car(12.6,8.6,false,'1');car(24.2,9.2,true);c.fillStyle=INK;c.font='600 12px system-ui';c.fillText('The train (slate green #446655, one colour for the type): locomotive 12 t, two wagons 8 t, 4 axles each, 3 m gaps. Drawn at 19 px/m (32 m on the iPad).',20,16);})();
+</script></body></html>
