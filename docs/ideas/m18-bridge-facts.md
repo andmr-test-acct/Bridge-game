@@ -1,0 +1,24 @@
+# Bridge card facts for the "Bridges of the world" pack (M18)
+
+Checked 2026-12-17 by reading each Wikipedia page's plain text (the `extracts` API). Figures are quoted as the page gives them. **Nothing here is from memory.** Where a page is silent, the row says "not stated". The cards say "inspired by", never "a copy of". Each card stays short: name, year, span, one or two sentences of why.
+
+## Verified (page quoted)
+
+| Card | Name and place | Year | Span (the page's words) | Why it is built that way (the page's words, shortened) |
+|---|---|---|---|---|
+| Stone arch | Alcántara Bridge, over the Tagus, Spain | "built over the Tagus River between 104 and 106 AD by an order of the Roman emperor Trajan" | Six arches; "clear spans ... 13.6 m, 23.4 m, 28.8 m, 27.4 m, 21.9 m and 13.8 m". Largest 28.8 m. Length originally 190 m | The page doesn't give a structural reason for this bridge. Use the arch page's general line below, not a claim about Alcántara |
+| Stone arch (general) | Arch bridge page | n/a | n/a | "Stone, brick, and other such materials are strong in compression ... but cannot resist much force in tension. As a result, masonry arch bridges are designed to be kept under constant compression." Also: "very heavy, requiring extensive foundations" |
+| Aqueduct arches | Pont du Gard, near Vers-Pont-du-Gard, France | "built in the first century AD" | "three tiers of arches ... stands 48.8 m high" (a height; no span figure was read) | Built "to carry water over 50 km to the Roman colony of Nemausus (Nîmes)"; gradient "1 cm in 182.4 m" |
+| Cantilever | Forth Bridge, Firth of Forth, Scotland | "Completed in 1890" (opened 4 March 1890); designed by Sir John Fowler and Sir Benjamin Baker | "two main spans of 1,700 feet (518.16 m)". Each main span is "two 680 ft (207.3 m) cantilever arms supporting a central 350 feet (106.7 m) span truss". Total length 2,467 m | "built on the principle of the cantilever bridge, where a cantilever beam supports a light central girder". Also: "the first major structure in Britain to be constructed of steel". The page shows the cantilever arms in tension and the struts in compression |
+| Cable-stayed | Millau Viaduct, Tarn gorge, France | "completed in 2004" (opened 16 December 2004); design led by Michel Virlogeux with Norman Foster | "six central spans measure 342 metres", two outer spans 204 m; deck 2,460 m long; "structural height of 343 metres" | A "multispan cable-stayed" design chosen by the jury in July 1996 to cross the gorge. The page doesn't give a one-line structural reason: write the card from the spans and height |
+| Suspension | Golden Gate Bridge, San Francisco, USA | "opened to the public on May 27, 1937" | "main span is 4,200 feet (1,280 m)" | "A suspension-bridge design was chosen, using recent advances in bridge design and metallurgy." The strait has "strong, swirling tides and currents, with water 372 ft deep at the center of the channel". Moisseiff's "deflection theory": a flexible roadway "would flex in the wind ... transmitting forces via suspension cables to the bridge towers" |
+| Lifting (parked) | Tower Bridge, London | "built between 1886 and 1894", opened 30 June 1894 | "two 213-foot (65 m) bridge towers" and a central pair of bascules; central opening "200 feet clear" | Built to connect east London "while allowing shipping to access the Pool of London": the bascules open for ships |
+| Truss | Warren truss page | "patented it in 1848" by James Warren and Willoughby Theobald Monzani | n/a | "a weight-saving design based on equilateral triangles ... each individual strut, beam, or tie is only subject to tension or compression" |
+
+## Still to confirm (not found in what I read)
+
+1. **A real railway bridge for the railway-truss card.** The Warren truss page names none (its "Bridges" section is empty). The Pratt truss page was not read (the site limited requests). Needs a named bridge, year and span from a page. Until then the card can name only the truss type (patent year 1848) and a generic railway claim must not be written.
+2. **Alcántara's reason** ("why it was built that way"): the page has none. Options: use the arch page's compression line on the card, as a general statement about stone arches, or find a source.
+3. **Millau's reason** for choosing cable-stays over other types: not on the page in one line (it records the 1996 jury choice and the 1,000 m "Great Eastern" alternatives). Needs a decision or a second page.
+4. **The Pont du Gard's longest arch span**: not read. Only needed if it becomes a card.
+5. **Golden Gate and the shipping channel**: the page says the strait is a mile wide and the water 372 ft deep, but this session did not read a line saying ships set the clearance. "Clearance above high water averages 220 feet (67 m)" is on the page. Don't claim ships set it without a source.
