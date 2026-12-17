@@ -34,6 +34,11 @@ The project runs in two kinds of Claude Code session.
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
+## Current build: same physics on every device (branch `claude/pensive-darwin-9pqv2b`, from `main` 374c655, started 2026-12-17)
+- **Task:** roadmap review §3a. Spec: `docs/ideas/same-physics-spec.md`. **Waiting for the user's approval** (its §6 decisions 1 to 3). Nothing in `src/` changed yet.
+- **Prototype measured** (not committed): own `sin`/`cos`/`atan2` in `src/core/trig.ts`, `Math.hypot` → `Math.sqrt(x*x + y*y)`, `**` → `*`. Over 80 runs and 10 margin checks, no pass/fail, failure, frame count, cost or margin result moved; peak utilisation moved by at most 4e-10; `npm test` passed. The measuring script is described in the spec §3 (rebuild it from that if the scratch copy is gone).
+- **Next:** after approval, build test-first per the spec §5.
+
 ## Current build: strip `calibration` from the shipped builds (branch `claude/wizardly-curie-er056k`, from `main` 79671da, 2026-12-17)
 Not a milestone. Task spec: `docs/ideas/strip-calibration-build-task.md` (on the planning branch).
 - **Built:** `stripCalibration(json)` in `tools/lib/strip-calibration.ts` (drops the top-level key, keeps the other keys and their order, passes invalid JSON and non-objects through); a Vite plugin `bridge:strip-level-calibration` in `vite.config.ts` (`enforce: 'pre'`, `transform` on `src/levels/*.json`, only when `command === 'build' && mode !== 'test'`, so `dist/` and `dist-single/` are stripped; `dist-test/`, `npm run dev`, Vitest, `calibrate-check`, `probe`, `lessons` and `optimize-level` still read the full source).
