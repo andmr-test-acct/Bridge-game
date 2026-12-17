@@ -40,6 +40,11 @@ export function pierPrice(water: number): number {
   return Math.round((PIER_BASE_PRICE + PIER_PRICE_PER_METRE * Math.max(0, water)) / 50) * 50;
 }
 
+/** A slot's water as the player reads it: metres to the nearest 0.1, a plain decimal ("4", "1.5"). */
+export function waterText(water: number): string {
+  return String(Math.round(water * 10) / 10);
+}
+
 /** The riverbed's height at x (straight lines between points; flat past either end). Exact at a point's own x. */
 export function riverbedYAt(points: readonly Vec2[], x: number): number {
   if (!points.length) return NaN;

@@ -59,7 +59,7 @@ export const resetFrameStats = (page: Page): Promise<void> => page.evaluate(() =
 export const setSceneryCache = (page: Page, on: boolean): Promise<void> => page.evaluate((v) => (window.__bridgeTest as unknown as FrameStatsHook).setSceneryCache(v), on);
 
 /**
- * AC-M14-26's fixture: Heavy river's reference ($9,419 of $12,700, a win at 9.18 s), the test started and paused once the simulation's
+ * AC-M14-26's fixture: Heavy river's reference ($8,503 of $11,450, a win at 9.17 s: revised 2026-12-16 for M16, AC-M16-06; the code is unchanged), the test started and paused once the simulation's
  * time is at least 4.5 s (the heavy truck mid-span). The scenery clock is fixed at 0. Works on the fake clock and on the real one.
  */
 export async function openHeavyRiverPaused(page: Page, url: string, size: { width: number; height: number }): Promise<void> {

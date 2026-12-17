@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16b (AC-M16-14), in 'cuts the reference down to the members shown…'.
 // Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -63,12 +64,13 @@ describe('partialIds, guideParts and partialOf', () => {
   it('cuts the reference down to the members shown, their joints and the piers they attach to', () => {
     const parts = guideParts(RIVER, 'partial')!;
     expect(parts.members.map((m) => m.id)).toEqual(partialIds(RIVER));
-    expect(parts.piers, 'River crossing’s first third stops short of the pier').toEqual([]);
+    // Revised 2026-12-16 for AC-M16-14 (M16b): hint 3 lists every pier the reference buys, though the first third stops short of it.
+    expect(parts.piers, 'River crossing’s first third stops short of the pier, but hint 3 shows it').toEqual(['P1']);
     expect(guideParts(RIVER, 'full')!.piers).toEqual(['P1']);
     expect(guideParts(RIVER, 'full')!.members).toHaveLength(30);
     const part = partialOf(RIVER)!;
     expect(part.members).toEqual(parts.members);
-    expect(part.piers).toBeUndefined();
+    expect(part.piers).toEqual(['P1']);
   });
 
   it('has no guide at all without a reference', () => {

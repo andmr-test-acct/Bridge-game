@@ -3,9 +3,11 @@
 // BuilderInput translates browser events into calls on this class.
 import type { EditResult, Editor, SpanSplit } from '../core/editor';
 import type { Vec2 } from '../core/geometry';
+import { waterLineOf } from '../core/moods';
 import type { MaterialId } from '../core/materials';
 import { snapPoint, snapToGrid, type SnapTarget } from '../core/snap';
 import { memberPickPx } from '../render/looks';
+import { pierSelectAt, pierTapAt } from './pier-taps';
 import { snapRadii, type PointerType } from './snap-radii';
 
 export type Tool = 'build' | 'select';
@@ -56,6 +58,8 @@ export interface PointerAt {
   pxToWorld: number;
   /** Default 'mouse'. */
   pointerType?: PointerType;
+  /** A press on the canvas: a slot's price tag is a tap area too (AC-M16-11). The logic tests' bare world points leave it out. */
+  onTags?: boolean;
 }
 
 /** Every visit starts on Road, if the level allows it (AC-M13-06). */
@@ -306,10 +310,11 @@ export class Builder {
 
   // ---- internals ----
 
-  private buildDown({ world, pxToWorld, pointerType }: PointerAt): void {
+  private buildDown({ world, pxToWorld, pointerType, onTags }: PointerAt): void {
     const p = this.snap(world, pxToWorld, pointerType ?? 'mouse');
-    // A tap inside a pier slot's outline (away from any joint) buys or sells the pier (AC-M6-04).
-    const slot = !this.placing && p.target?.kind !== 'joint' ? this.pierSlotAt(world) : null;
+    // A tap in a pier slot's tap area (away from any joint) buys or sells the pier (AC-M6-04, AC-M16-11). The area is below the
+    // build area, and on the tag: a press inside the build area starts a member.
+    const slot = !this.placing && p.target?.kind !== 'joint' ? this.pierTapAt(world, pxToWorld, !!onTags) : null;
     if (slot) {
       if (this.editor.isPierBought(slot)) {
         this.sellPier(slot);
@@ -350,10 +355,10 @@ export class Builder {
     } else this.report(r);
   }
 
-  /** The pier slot whose outline (x ± 0.5 m, from its riverbed up to its top) contains p. */
-  private pierSlotAt(p: Vec2): string | null {
-    const s = (this.editor.level.pierSlots ?? []).find((q) => Math.abs(p.x - q.x) <= 0.5 && p.y >= q.bottomY && p.y <= q.y);
-    return s?.id ?? null;
+  /** The slot whose Build-tool tap area (AC-M16-11) holds p. */
+  private pierTapAt(p: Vec2, pxToWorld: number, onTags: boolean): string | null {
+    const level = this.editor.level;
+    return level.pierSlots?.length ? pierTapAt(level, onTags ? waterLineOf(level) : null, p, pxToWorld, (id) => this.editor.isPierBought(id)) : null;
   }
 
   /** Add the member from the placement start to `end`, splitting members where either end is on a span. */
@@ -395,9 +400,9 @@ export class Builder {
       this.selection = { kind: 'member', id: member };
       return;
     }
-    // Inside a bought pier's block, away from any joint or member: select the pier (AC-M9-24). An unbought slot isn't selectable.
-    const pier = this.pierSlotAt(world);
-    this.selection = pier && this.editor.isPierBought(pier) ? { kind: 'pier', id: pier } : null;
+    // On a bought pier, away from any joint or member: select the pier (AC-M9-24, AC-M16-11). An unbought slot isn't selectable.
+    const pier = pierSelectAt(this.editor.level, (id) => this.editor.isPierBought(id), world, pxToWorld);
+    this.selection = pier ? { kind: 'pier', id: pier } : null;
   }
 
   /**

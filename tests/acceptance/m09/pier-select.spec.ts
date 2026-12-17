@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16b (AC-M16-11): the Build tool's tap-to-sell and tap-to-buy test taps below the build area.
 // Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M9 acceptance: select a bought pier with the Select tool, then Delete sells it (AC-M9-24, decision 16, added
 // Revised 2026-11-30 for AC-M13-09: on a level with one pier slot the message after selling names no ID ("The pier was sold…").
@@ -45,6 +46,8 @@ const slotOf = (level: LevelJson) => level.pierSlots![0];
 
 /** Inside P1's block, well away from every joint and member (the nearest member is 3 m above). */
 const IN_BLOCK: Vec2 = { x: 8.3, y: -3 };
+/** Revised 2026-12-16 for AC-M16-11 (M16b): the Build tool buys and sells only below the build area (y < -4); the frozen pier's bed is at -6. */
+const BELOW_BUILD: Vec2 = { x: 8.3, y: -5 };
 /** Empty space, in the river beside the block. */
 const EMPTY_SPACE: Vec2 = { x: 4, y: -3 };
 
@@ -216,16 +219,16 @@ test('AC-M9-24: the message after selling, with no members, one member and four'
 });
 
 // Decision 19: the "Pier P1 sold…" message also appears after the Build tool's tap-to-sell.
-test('AC-M9-24: the Build tool’s tap still buys and sells the pier (AC-M6-04), and selling that way gives the same message', async ({ page }) => {
+test('AC-M9-24: the Build tool’s tap, below the build area, still buys and sells the pier (AC-M6-04, AC-M16-11), and selling that way gives the same message', async ({ page }) => {
   const level = river();
   const d = FULL();
   await onRiver(page, d);
   await byTestId(page, 'tool-build').click();
-  await clickAt(page, IN_BLOCK);
+  await clickAt(page, BELOW_BUILD);
   expect(await bought(page), 'the Build tool’s tap sells it').toBe(false);
   expect(await cost(page)).toBe(costOf(level, sold(d)));
   await expect(byTestId(page, 'message')).toHaveText(soldMessage(4));
-  await clickAt(page, IN_BLOCK);
+  await clickAt(page, BELOW_BUILD);
   expect(await bought(page), 'and buys it again').toBe(true);
 });
 

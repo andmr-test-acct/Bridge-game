@@ -3,6 +3,7 @@
 // are CSS px.
 import type { Vec2 } from '../core/geometry';
 import { anchorsWithPiers } from '../core/level';
+import { waterLineOf } from '../core/moods';
 import type { MaterialId } from '../core/materials';
 import type { Game } from '../game';
 import { simMemberStyle } from '../ui/test-session';
@@ -19,6 +20,7 @@ import {
   STRUCTURE_COLOURS,
   type MemberPattern,
 } from './looks';
+import { tagLines, tagPlaces, tagTopBelowLine } from './pier-tags';
 import { BROKEN_COLOUR } from './stress-colours';
 
 export type MemberLook = 'build' | 'preview' | 'invalid' | 'test' | 'broken' | 'fa';
@@ -61,10 +63,26 @@ export interface DrawnAnchor {
   loose: boolean;
 }
 
+export interface PxBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 export interface DrawnPier {
   id: string;
   state: 'slot' | 'bought' | 'selected';
+  /** The tag's first line, "Pier $2,150"; null once bought. */
   tag: string | null;
+  /** The tag's second line, "1.5 m of water": an unbought slot on a level with a riverbed (M16b, AC-M16-09). */
+  depthTag: string | null;
+  /** The tag's box (both lines), centred on the slot below the water line; null once bought and on a level without a riverbed. */
+  tagBox: PxBox | null;
+  /** The pier's column, from its top down to the bed, x ± 0.5 m, bought or not (AC-M16-10). */
+  box: PxBox;
+  /** The water drawn again over the part below the line, on a level with a riverbed; its screen y and opacity. */
+  water: { y: number; alpha: number } | null;
   dashed: boolean;
   fill: string;
   alpha: number;
@@ -80,6 +98,8 @@ export interface DrawnStructure {
   buildArea: { colour: string; alpha: number; width: number; dash: number[] };
 }
 
+/** The water drawn again over a pier's part below the line (AC-M16-10). */
+export const PIER_WATER_ALPHA = 0.6;
 export const INVALID_COLOUR = '#d32f2f';
 export const SELECTION_COLOUR = '#ffb300';
 /** The fraction of a broken member left hanging from each end. */
@@ -164,7 +184,6 @@ export function invalidMember(from: Vec2, to: Vec2, material: MaterialId): Drawn
   };
 }
 
-const thousands = (n: number) => n.toLocaleString('en-US');
 
 /** What `drawDesign` draws this frame. */
 export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
@@ -233,15 +252,27 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
   });
 
   const selection = builder.selection;
+  const places = tagPlaces(level, camera.zoom);
+  const lineY = waterLineOf(level);
+  const lineScreen = lineY === null ? null : s({ x: 0, y: lineY }).y;
   const piers: DrawnPier[] = (level.pierSlots ?? []).map((slot) => {
+    const tl = s({ x: slot.x - 0.5, y: slot.y });
+    const br = s({ x: slot.x + 0.5, y: slot.bottomY });
+    const common = { box: { x: tl.x, y: tl.y, w: br.x - tl.x, h: br.y - tl.y }, water: lineScreen === null ? null : { y: lineScreen, alpha: PIER_WATER_ALPHA } };
     if (!editor.isPierBought(slot.id)) {
-      return { id: slot.id, state: 'slot', tag: `Pier $${thousands(slot.cost)}`, dashed: true, fill: '#ffffff', alpha: 0.35, outline: { colour: INK, width: 2 } };
+      const lines = tagLines(slot);
+      const place = places.find((p) => p.id === slot.id);
+      const tagBox = place && lineScreen !== null ? { x: s({ x: slot.x, y: 0 }).x - place.w / 2, y: lineScreen + tagTopBelowLine(place.row), w: place.w, h: place.h } : null;
+      return { id: slot.id, state: 'slot', tag: lines[0], depthTag: lines[1] ?? null, tagBox, ...common, dashed: true, fill: '#ffffff', alpha: 0.35, outline: { colour: INK, width: 2 } };
     }
     const selected = !game.test && selection?.kind === 'pier' && selection.id === slot.id;
     return {
       id: slot.id,
       state: selected ? 'selected' : 'bought',
       tag: null,
+      depthTag: null,
+      tagBox: null,
+      ...common,
       dashed: false,
       fill: STRUCTURE_COLOURS.concrete,
       alpha: 1,

@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16b (AC-M16-14 and AC-M16-11), in 'AC-M8-13: a pier the reference buys is drawn see-through…'.
 // Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M8 acceptance: the guide leaves your design alone (AC-M8-05), how it is drawn (AC-M8-13) and tracing snaps to it
 // (AC-M8-14).
@@ -176,7 +177,7 @@ test('AC-M8-13: the partial guide draws exactly the partial members and their jo
   await expectGuideMatches(page, await drawnOverlay(page), first, 'partial', 'partial, after setCamera');
 });
 
-test('AC-M8-13: a pier the members shown attach to is drawn see-through until you buy it: River crossing’s full guide shows P1, its partial guide doesn’t', async ({ page }) => {
+test('AC-M8-13: a pier the reference buys is drawn see-through until you buy it: River crossing’s partial and full guides both show P1 (AC-M16-14, M16b)', async ({ page }) => {
   await unlockAll(page, build.url());
   await startLevelById(page, RIVER_CROSSING);
   const river = frozenRiverJson();
@@ -186,8 +187,9 @@ test('AC-M8-13: a pier the members shown attach to is drawn see-through until yo
   await nextFrame(page);
   let o = await drawnOverlay(page);
   await expectGuideMatches(page, o, river, 'partial', 'River crossing’s partial guide');
-  expect(guideOf(river, 'partial').piers, 'fixture check: the first third doesn’t reach the pier').toEqual([]);
-  expect(o!.piers).toEqual([]);
+  // Revised 2026-12-16 for AC-M16-14 (M16b): hint 3 shows every pier the reference buys, though the first third doesn't reach it.
+  expect(guideOf(river, 'partial').piers, 'fixture check: the first third doesn’t reach the pier (the helper keeps the old rule)').toEqual([]);
+  expect(o!.piers, 'but hint 3 shows the reference’s pier').toEqual(['P1']);
   expect((await hints(page)).partialSource).toBe('first-third');
   await revealTo(page, 4);
   await nextFrame(page);
@@ -196,7 +198,7 @@ test('AC-M8-13: a pier the members shown attach to is drawn see-through until yo
   expect(o!.piers).toEqual(['P1']);
 
   await byTestId(page, 'tool-build').click();
-  await clickAt(page, { x: slot.x + 0.2, y: (slot.y + slot.bottomY) / 2 }); // inside the dashed outline (AC-M6-04)
+  await clickAt(page, { x: slot.x + 0.2, y: -5 }); // below the build area, inside the dashed outline (AC-M6-04; revised 2026-12-16 for AC-M16-11: was the outline's middle, y = -3, now inside the build area)
   expect((await level(page)).pierSlots[0].bought, 'fixture check: the pier is bought').toBe(true);
   await nextFrame(page);
   o = await drawnOverlay(page);

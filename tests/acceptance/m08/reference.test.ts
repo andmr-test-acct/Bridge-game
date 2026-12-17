@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16b (AC-M16-14: hint 3 shows every pier the reference buys; two checks in 'AC-M8-09: partialOf is the reference cut down…').
 // Revised 2026-12-16 for M16 (AC-M16-05 to 07, "Frozen copies"): the rivers are the frozen level files of tests/fixtures/m16/before/ (one pier slot, P1, as before); nothing else changes.
 // M8 acceptance: the reference follows the level's rules (AC-M8-12), and the solution comes only from the level's
 // reference (AC-M8-09).
@@ -171,11 +172,12 @@ describe('AC-M8-09: the solution comes only from the level’s reference', () =>
       expect(part!.members, `${level.id}: exactly those members, as in the reference`).toEqual(ref.members.filter((m) => ids!.includes(m.id)));
       const ends = new Set(part!.members.flatMap((m) => [m.a, m.b]));
       expect(part!.joints, `${level.id}: only their joints`).toEqual(ref.joints.filter((j) => ends.has(j.id)));
-      const slots = (level.pierSlots ?? []).map((p) => p.id).filter((id) => ends.has(id));
-      expect(part!.piers ?? [], `${level.id}: the piers they attach to`).toEqual(slots);
+      // Revised 2026-12-16 for AC-M16-14 (M16b): hint 3 shows every pier the reference buys, in the level's order, whether or not its members reach them.
+      const slots = (level.pierSlots ?? []).map((p) => p.id).filter((id) => (ref.piers ?? []).includes(id));
+      expect(part!.piers ?? [], `${level.id}: every pier the reference buys`).toEqual(slots);
     }
-    // River crossing's first third stops short of the pier, so hint 3 shows no pier (AC-M8-11).
-    expect((partialOf(byId(LEVELS, 'river-crossing')) as Design).piers ?? []).toEqual([]);
+    // Revised 2026-12-16 for AC-M16-14 (M16b): River crossing's first third stops short of the pier, but hint 3 now shows the reference's pier (the frozen copy's P1) all the same.
+    expect((partialOf(byId(LEVELS, 'river-crossing')) as Design).piers ?? []).toEqual(['P1']);
   });
 
   it('AC-M8-09: with an override, partialOf holds the listed members, and the pier one of them attaches to', () => {

@@ -1,6 +1,6 @@
 // M16: the pier price rule, the riverbed's interpolation, the floor and the level note for several slots.
 import { describe, expect, it } from 'vitest';
-import { pierPrice, riverbedYAt, type LevelSpec } from '../../../src/core/level';
+import { pierPrice, riverbedYAt, waterText, type LevelSpec } from '../../../src/core/level';
 import { floorOf } from '../../../src/core/ground';
 import { MOODS } from '../../../src/core/moods';
 import { levelNoteText } from '../../../src/ui/toolbar';
@@ -70,5 +70,11 @@ describe('levelNoteText', () => {
   });
   it('no slots: only the description', () => {
     expect(levelNoteText({ description: 'D.' })).toBe('D.');
+  });
+});
+
+describe('waterText', () => {
+  it('is metres to the nearest 0.1, a plain decimal', () => {
+    expect([4, 1.5, 2.5, 1, 0, 2.75, 7.15].map(waterText)).toEqual(['4', '1.5', '2.5', '1', '0', '2.8', '7.2']);
   });
 });

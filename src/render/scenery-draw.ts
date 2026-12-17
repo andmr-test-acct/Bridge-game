@@ -5,7 +5,7 @@ import type { LevelSpec } from '../core/level';
 import type { Camera } from './camera';
 import { INK, mix } from './looks';
 import { bridgeBand, MOODS, type Mood } from '../core/moods';
-import { CLOUD_MARGIN, type Prop, type Scenery } from './scenery';
+import { CLOUD_MARGIN, type BedFacet, type Prop, type Scenery } from './scenery';
 import type { SceneryLayers } from './scenery-cache';
 
 /** The layers drawn on the main canvas in the last frame, in order (read by getDrawOrder). */
@@ -43,6 +43,12 @@ export function drawBackLayer(ctx: CanvasRenderingContext2D, camera: Camera, s: 
   drawRidge(ctx, s, width, height, camera.zoom, { origin: s.parallax.near, base: 58, amp: 30, colour: band.washedNear, seed: 7, snow: null });
   drawHorizonTrees(ctx, s, width, camera.zoom, band.horizonTrees);
   const floorTop = camera.worldToScreen({ x: 0, y: s.floor.y }).y;
+  if (s.floor.riverbed && s.floor.bedFacets) {
+    // The far wall first: the bed lies over its foot, and the water over the wall above the bed (M16b).
+    if (s.farWall) drawFarWall(ctx, camera, s.farWall.box, s.farWall.colour);
+    drawRiverbed(ctx, camera, s.floor.riverbed, s.floor.bedFacets, s.floor.bed);
+    return;
+  }
   ctx.fillStyle = s.floor.bed;
   ctx.fillRect(0, floorTop, width, Math.max(0, height - floorTop));
   drawBed(ctx, camera, s, mood);
@@ -254,6 +260,26 @@ function drawHorizonTrees(ctx: CanvasRenderingContext2D, s: Scenery, width: numb
 
 // ---- terrain ----
 
+/**
+ * The riverbed (M16b, AC-M16-10): the bed colour from the line's ends outwards and down, then one flat facet for each stretch of
+ * the line, from the line to the bottom of the view, each its own shade.
+ */
+function drawRiverbed(ctx: CanvasRenderingContext2D, camera: Camera, bed: readonly Vec2[], facets: readonly BedFacet[], colour: string): void {
+  const { width, height } = camera.viewport;
+  const pts = bed.map((p) => camera.worldToScreen(p));
+  const first = pts[0];
+  const last = pts[pts.length - 1];
+  ctx.fillStyle = colour;
+  poly(ctx, [{ x: Math.min(-8, first.x), y: first.y }, ...pts, { x: Math.max(width + 8, last.x), y: last.y }, { x: Math.max(width + 8, last.x), y: height }, { x: Math.min(-8, first.x), y: height }]);
+  ctx.fill();
+  facets.forEach((f, i) => {
+    ctx.fillStyle = f.colour;
+    // Overlap the neighbours by a hair, so no seam of the colour below shows between facets.
+    poly(ctx, [pts[i], { x: pts[i + 1].x + 0.5, y: pts[i + 1].y }, { x: pts[i + 1].x + 0.5, y: height }, { x: pts[i].x, y: height }]);
+    ctx.fill();
+  });
+}
+
 function drawBed(ctx: CanvasRenderingContext2D, camera: Camera, s: Scenery, mood: Mood): void {
   const { width } = camera.viewport;
   const top = camera.worldToScreen({ x: 0, y: s.floor.y }).y;
@@ -310,6 +336,17 @@ function drawWater(ctx: CanvasRenderingContext2D, camera: Camera, s: Scenery, mo
   const g = ctx.createLinearGradient(0, top, 0, bottom);
   g.addColorStop(0, water.surface);
   g.addColorStop(1, water.deep);
+  ctx.save();
+  // On a riverbed the water fills only down to the bed, between its first and last points (M16b, AC-M16-10).
+  if (s.floor.riverbed) {
+    const bed = s.floor.riverbed.map((p) => camera.worldToScreen(p));
+    ctx.beginPath();
+    ctx.moveTo(bed[0].x, top - 40);
+    ctx.lineTo(bed[bed.length - 1].x, top - 40);
+    for (let i = bed.length - 1; i >= 0; i--) ctx.lineTo(bed[i].x, bed[i].y);
+    ctx.closePath();
+    ctx.clip();
+  }
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.moveTo(-8, bottom);
@@ -329,6 +366,8 @@ function drawWater(ctx: CanvasRenderingContext2D, camera: Camera, s: Scenery, mo
     poly(ctx, [{ x: p.x - size, y: p.y + size * 0.3 }, { x: p.x + size * 0.6, y: p.y - size * 0.2 }, { x: p.x + size, y: p.y + size * 0.3 }]);
     ctx.fill();
   }
+
+  ctx.restore();
 
   // The foam line on top.
   ctx.beginPath();

@@ -1,3 +1,4 @@
+// Revised 2026-12-16 for M16b (AC-M16-11): the purchase click is below the build area.
 // M6 acceptance: the level note explains the pier (AC-M6-23).
 // Revised 2026-11-30 for AC-M13-08 and AC-M13-09: the note teaches selling with the Select tool and Delete, and buying the pier attaches your joint at its top (reversing the last bullet of AC-M6-23); for AC-M13-07, Esc ends the chain after placing.
 // Contract: data-testid="level-note" under the toolbar in Build; messages appear in data-testid="message".
@@ -31,7 +32,8 @@ test('AC-M6-23: buying the pier under one of your joints attaches it, and says s
   await page.keyboard.press('Escape'); // AC-M13-07: end the chain
   const joint = (await page.evaluate(() => window.__bridgeTest!.getDesign())).joints.find((j) => j.x === 6 && j.y === -2)!;
   expect(joint).toBeDefined();
-  await clickAt(page, { x: 6.2, y: -4 }); // inside the outline: buy
+  // Revised 2026-12-16 for AC-M16-11 (M16b): with the Build tool a press inside the build area (y >= -4) starts a member; a pier is bought from its part below the build area (the slot's bottom is -6).
+  await clickAt(page, { x: 6.2, y: -4.5 });
   expect((await page.evaluate(() => window.__bridgeTest!.getLevel().pierSlots))[0].bought).toBe(true);
   const message = byTestId(page, 'message');
   await expect(message).toBeVisible();

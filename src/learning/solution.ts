@@ -67,7 +67,7 @@ export function partialIds(level: LevelSpec): string[] | null {
   return hints.partial ? [...hints.partial] : firstThirdIds(level);
 }
 
-/** What a guide shows: its members, their joints, and the pier slots they attach to (in the level's order). */
+/** What a guide shows: its members, their joints, and its piers (in the level's order). */
 export interface GuideParts {
   members: Member[];
   joints: Joint[];
@@ -87,11 +87,13 @@ export function guideParts(level: LevelSpec, kind: 'partial' | 'full'): GuidePar
   return {
     members,
     joints: ref.joints.filter((j) => ends.has(j.id)),
-    piers: (level.pierSlots ?? []).map((p) => p.id).filter((id) => ends.has(id)),
+    // The full guide shows the piers its members attach to. Hint 3 shows every pier the reference buys (AC-M16-14), whether or
+    // not its first third reaches them: Heavy river's P5 is past it.
+    piers: (level.pierSlots ?? []).map((p) => p.id).filter((id) => (kind === 'partial' ? (ref.piers ?? []).includes(id) : ends.has(id))),
   };
 }
 
-/** The reference cut down to the members hint 3 shows, their joints, and the piers they attach to. */
+/** The reference cut down to the members hint 3 shows, their joints, and every pier the reference buys. */
 export function partialOf(level: LevelSpec): Design | null {
   const parts = guideParts(level, 'partial');
   if (!parts) return null;
