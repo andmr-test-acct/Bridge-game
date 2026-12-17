@@ -1,4 +1,4 @@
-# Same physics on every device: spec (draft for approval, 2026-12-17)
+# Same physics on every device: spec (approved 2026-12-17)
 
 Branch `claude/pensive-darwin-9pqv2b` (the session's own branch, from `main` 374c655). Roadmap review §3a. No level, budget, star line, material, vehicle mass, optimiser algorithm, render code or criterion changes.
 
@@ -45,7 +45,12 @@ Accuracy against Node's `Math.*` (2 million random values): `sin` and `cos` with
 4. Checks: lint, typecheck, `npm test`, the new tests, `npm run test:acceptance -- --only M5,M10,M11,M15,M16`, and `npm run calibrate-check` once (tracked background task, about 15 minutes; I report its result rather than recalibrating). Size against AC-M14-27 (370,143 bytes). If any approved test's hard-coded number moves, I list old and new values and ask you.
 5. Handoff in `docs/BUILD-SESSION.md`.
 
-## 6. Decisions for you
+## 6. Decisions (answered 2026-12-17)
+**Answers:** 1. approved (own `sin`/`cos`/`atan2`, angle kept). 2. (a) add the WebKit job, run only when physics or core files change. 3. (a) allowed: the session moved to a personal "Bridge-game" environment that allows Playwright's download hosts, so WebKit runs here.
+
+**Evidence from WebKit (2026-12-17):** 20,000 random inputs each, compared with Node. Today's `Math.*` in WebKit differs from Node in `sin` 632, `cos` 664, `atan2` 3,478, `hypot` 6,700 and `x ** 2.5` 10,937 cases; even Chromium differs from Node in `sin`, `cos`, `atan2` and `**` (not `hypot`). The new `trig.ts` functions gave 0 differences in 100,000 results in both browsers.
+
+The questions as asked:
 1. **Approve the approach** (own `sin`/`cos`/`atan2` keeping the angle, and `hypot` → `Math.sqrt`)? Recommended: yes. Alternative: a unit direction vector for the vehicle (more change to the physics, no extra benefit that I can see).
 2. **WebKit job in CI (guard c):** (a) add it, run only when physics or core files change (recommended: it's the only real check against Safari, and costs minutes only on physics changes); (b) write it but leave it switched off; (c) skip it.
 3. **A WebKit try in this chat:** it needs the environment to allow Playwright's download hosts (`cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `playwright.azureedge.net`). (a) allow them and I run guard (b) in WebKit here once; (b) don't (recommended if you'd rather not widen the network: CI covers it under 2a).

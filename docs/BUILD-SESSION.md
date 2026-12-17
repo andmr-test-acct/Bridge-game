@@ -35,9 +35,9 @@ The project runs in two kinds of Claude Code session.
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
 ## Current build: same physics on every device (branch `claude/pensive-darwin-9pqv2b`, from `main` 374c655, started 2026-12-17)
-- **Task:** roadmap review §3a. Spec: `docs/ideas/same-physics-spec.md`. **Waiting for the user's approval** (its §6 decisions 1 to 3). Nothing in `src/` changed yet.
+- **Task:** roadmap review §3a. Spec: `docs/ideas/same-physics-spec.md`. **Approved 2026-12-17** (decisions in its §6: own trig, WebKit CI job on physics changes, WebKit allowed here via the personal "Bridge-game" environment). WebKit is installed in this container (`npx playwright install webkit` and `install-deps webkit`).
 - **Prototype measured** (not committed): own `sin`/`cos`/`atan2` in `src/core/trig.ts`, `Math.hypot` → `Math.sqrt(x*x + y*y)`, `**` → `*`. Over 80 runs and 10 margin checks, no pass/fail, failure, frame count, cost or margin result moved; peak utilisation moved by at most 4e-10; `npm test` passed. The measuring script is described in the spec §3 (rebuild it from that if the scratch copy is gone).
-- **Next:** after approval, build test-first per the spec §5.
+- **In progress:** building test-first per the spec §5.
 
 ## Current build: strip `calibration` from the shipped builds (branch `claude/wizardly-curie-er056k`, from `main` 79671da, 2026-12-17)
 Not a milestone. Task spec: `docs/ideas/strip-calibration-build-task.md` (on the planning branch).
