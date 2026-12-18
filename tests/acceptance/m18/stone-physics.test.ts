@@ -158,7 +158,7 @@ describe('AC-M18-10: static and simulation agree on the Stone arch', () => {
   it('AC-M18-10: the rule holds for every design: a simulation win means static stable at most 100%; a member over 100% under the bridge’s own weight means the simulation loses', () => {
     const designs = [referenceDesign(), wrongDesign(), ...knownDesigns().map((k) => k.design)];
     for (const d of designs) {
-      const { env, self, result, stableMax, selfMax } = both(d);
+      const { env, result, stableMax, selfMax } = both(d);
       if (result.outcome === 'win') {
         expect(env.stable).toBe(true);
         expect(stableMax).toBeLessThanOrEqual(1);

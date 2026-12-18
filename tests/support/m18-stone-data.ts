@@ -18,7 +18,16 @@ export const referenceFixture = (): Json => read('tests/fixtures/m18/stone-arch-
 export const wrongFixture = (): Json => read('tests/fixtures/levels-wrong/stone-arch.json');
 export interface KnownDesign { name: string; by: string; found: string; cost: number; design: unknown }
 /** The five known designs of AC-M18-13, with their stored costs (2,744; 3,409; 3,849; 4,254; 4,797). */
-export const knownFixture = (): KnownDesign[] => (read('tests/fixtures/known-designs/stone-arch.json') as unknown as { designs: KnownDesign[] }).designs;
+export const KNOWN_FIXTURE_HOME = 'tests/fixtures/m18/known-designs-stone-arch.json';
+export const KNOWN_FIXTURE_FINAL = 'tests/fixtures/known-designs/stone-arch.json';
+/**
+ * Until the build moves the file to its final place (with the M15 test's revised copy, tests/m18-updates/README.md), it waits in
+ * tests/fixtures/m18/, because the folder's own M15 test (AC-M15-01) fails on a file for a level that isn't in LEVELS.
+ */
+export const knownFixture = (): KnownDesign[] => {
+  const file = fs.existsSync(path.join(REPO_ROOT, KNOWN_FIXTURE_FINAL)) ? KNOWN_FIXTURE_FINAL : KNOWN_FIXTURE_HOME;
+  return (read(file) as unknown as { designs: KnownDesign[] }).designs;
+};
 /** The hand fixtures of AC-M18-10 (a stone bar hanging; a stone strut pushed): a static-solver model each. */
 export const handFixture = (name: 'hanging' | 'pushed'): { description: string; model: Json } => read(`tests/fixtures/stone/${name}.json`) as unknown as { description: string; model: Json };
 /** The shipped Stone arch's raw JSON, written by the build. */

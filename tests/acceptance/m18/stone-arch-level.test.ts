@@ -20,6 +20,7 @@ import { createSimulation } from '../../../src/physics/dynamic/simulation';
 import { analyseDesign } from '../../../src/physics/static/analyse';
 import { costOf, designIn, knownDesigns, referenceDesign, referenceFromFixture, stoneArch, worldPack } from '../../support/m18-stone';
 import { referenceFixture, shippedStoneArchRaw, type Json } from '../../support/m18-stone-data';
+import { loadKnownDesigns } from '../../../tools/lib/known';
 import { npmScript } from '../../support/validation';
 
 type Spec = LevelSpec & { pack?: string; mood?: string; description?: string; hints?: { text: string[] }; why?: string; calibration?: { bestCost: number; seed?: number; steps?: number; fromKnown?: boolean; design?: unknown } };
@@ -199,6 +200,13 @@ describe('AC-M18-13: known designs', () => {
     }
     for (const k of known.slice(0, 3)) expect(knownDesignCost(level, 'level', k.design), `${k.name} passes the margin`).toBe(k.cost);
     expect(known.map((k) => stars(level, k.cost))).toEqual([3, 2, 1, 0, 0]);
+  });
+
+  it('AC-M18-13: the known designs are stored at tests/fixtures/known-designs/stone-arch.json in M15’s format, found by the tools (the build moves them there from tests/fixtures/m18/ with the M15 test’s revised copy)', () => {
+    const stored = loadKnownDesigns('stone-arch');
+    expect(stored.length, 'five known designs at the criterion’s path').toBe(5);
+    expect(stored.map((k) => k.cost)).toEqual([2744, 3409, 3849, 4254, 4797]);
+    for (const k of stored) expect(Object.keys(k).sort()).toEqual(['by', 'cost', 'design', 'found', 'name']);
   });
 
   it('AC-M18-13: the cheapest known design is the optimiser’s $2,744 (the reference is $2,974, not the cheapest)', () => {
