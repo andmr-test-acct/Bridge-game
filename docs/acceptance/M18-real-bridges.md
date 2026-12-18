@@ -1,6 +1,6 @@
 # M18: Bridges of the world (working title)
 
-**Status:** **M18a approved 2026-12-17 (the user):** M18a1 and M18a2, AC-M18-01 to 15. Slices M18b to M18d are one-line lists, **not yet approved**; M18e is a backlog item. *Revised 2026-12-17 (the user's thirteenth batch: approval, and the optimiser's $2,744 design became the Stone arch's reference).* Approved criteria change only with the user's agreement, marked "*Revised YYYY-MM-DD (reason)*". `tests/milestones.json` is not edited from this file.
+**Status:** **M18a approved 2026-12-17 (the user):** M18a1 and M18a2, AC-M18-01 to 15. **M18b: pass 2 draft (2026-12-18), not yet approved**, as two slices, M18b1 (AC-M18-16 to 21) and M18b2 (AC-M18-22 to 27). Slices M18c (AC-M18-28 to 32) and M18d (AC-M18-33 to 40) are one-line lists, **not yet approved**; M18e is a backlog item. *Revised 2026-12-17 (the user's thirteenth batch: approval). Revised 2026-12-18 (fourteenth batch: the Stone arch's reference is the symmetric $2,974 arch).* Approved criteria change only with the user's agreement, marked "*Revised YYYY-MM-DD (reason)*". `tests/milestones.json` is not edited from this file.
 **Goal:** a second pack of nine levels, each **inspired by** a real bridge type at a real kind of site. After you pass one, a **bridge card** names a real bridge of that type (slice b). The game's own M14 style; no photos or logos.
 **Builds on:** M6 (levels, progress, unlocking), M8 (hints, reference), M9 (diagnosis cards), M10 and M11 (validation, calibration, restricted runs, AC-M11-15), M12 (touch), M13 (fixed layout, result panel), M14 (looks, the size limit AC-M14-27), M15 (lesson check, known designs, 10% and 15% rules), M16 (pier slots, `riverbed`, test-build level overrides).
 **Out of scope (whole milestone):** levels 9 and 10 (nothing changes; no document shows their designs); a tenth pack level; a sag limit; moving supports (a lifting or swing bridge); conditions (M17 is parked); stone in the sandbox (the sandbox keeps today's four materials); feel, sound and family features.
@@ -11,23 +11,15 @@ The nine levels, in play order: 1 Stone arch, 2 Covered wooden truss, 3 Stone vi
 - **M18a: the pack foundation, stone and level 1.** Too big for one slice (15 criteria), so it's split. Both halves can be built by one build chat in turn; M18a1 is checked with a test-only fixture pack, and the play-test comes after M18a2.
   - **M18a1: level packs (foundation)**, AC-M18-01 to 08 (below).
   - **M18a2: stone and the Stone arch**, AC-M18-09 to 15 (below).
-- **M18b: the train, bridge cards and the bridge book, Stone viaduct and Railway truss** (planned, one line each; **not yet approved**):
-  - AC-M18-16 `[Logic]` the train: `locomotive` and `wagon` vehicles, a convoy through `vehicles` (no schema change); static and simulation over 12 axles.
-  - AC-M18-17 `[Browser]` the train's looks (slate green `#446655`), result text "the train", the sandbox picker offers it.
-  - AC-M18-18 `[Logic]` a `card` field in the level JSON: name, place, year phrase, span phrase, why, more examples; validated; "Inspired by a real bridge".
-  - AC-M18-19 `[Browser]` the card beside the result panel on the first pass; "About the real bridge" afterwards.
-  - AC-M18-20 `[Browser]` the bridge book on the level select; "Bridge book" replaces Next at a pack's last level.
-  - AC-M18-21 `[Logic]` Stone viaduct level: materials Road and Stone only, plus pier slots; no wood and no comparison with wood (question 1 (b), settled); a car (question 8), its spans and lessons to be probed with stone's 20 kN pull (AC-M18-09). Card example: the Charles Bridge (already verified in `docs/ideas/m18-bridge-facts.md`).
-  - AC-M18-22 `[Logic]` Railway truss level (the train; a `locomotive-only` run).
-  - AC-M18-23 `[Manual]` play-test of M18a and M18b, and the card facts.
+- **M18b: the train, bridge cards and the bridge book, Stone viaduct and Railway truss**: pass 2 draft (2026-12-18), **not yet approved**, split into M18b1 (AC-M18-16 to 21) and M18b2 (AC-M18-22 to 27); see "M18b: pass 2 draft" below.
 - **M18c: Covered wooden truss, Tied arch, Steel arch** (no new engine features; **not yet approved**):
-  - AC-M18-24 `[Logic]` Covered wooden truss level. AC-M18-25 `[Logic]` Tied arch level. AC-M18-26 `[Logic]` Steel arch level. AC-M18-27 `[Browser]` the three by touch at 1024 × 768 (toolbar, framing). AC-M18-28 `[Manual]` play-test.
+  - AC-M18-28 `[Logic]` Covered wooden truss level. AC-M18-29 `[Logic]` Tied arch level. AC-M18-30 `[Logic]` Steel arch level. AC-M18-31 `[Browser]` the three by touch at 1024 × 768 (toolbar, framing). AC-M18-32 `[Manual]` play-test.
 - **M18d: given towers, the ship channel, Cable-stayed, Cantilever, Suspension** (**not yet approved**):
-  - AC-M18-29 `[Logic]` given towers. AC-M18-30 `[Logic]` the ship channel rule and its messages. AC-M18-31 `[Browser]` towers and channel drawn, the refusal by touch. AC-M18-32 `[Logic]` Cable-stayed level. AC-M18-33 `[Logic]` Cantilever level. AC-M18-34 `[Logic]` Suspension level. AC-M18-35 `[Browser]` frame time of the largest level (AC-M14-26's method). AC-M18-36 `[Manual]` play-test.
+  - AC-M18-33 `[Logic]` given towers. AC-M18-34 `[Logic]` the ship channel rule and its messages. AC-M18-35 `[Browser]` towers and channel drawn, the refusal by touch. AC-M18-36 `[Logic]` Cable-stayed level. AC-M18-37 `[Logic]` Cantilever level. AC-M18-38 `[Logic]` Suspension level. AC-M18-39 `[Browser]` frame time of the largest level (AC-M14-26's method). AC-M18-40 `[Manual]` play-test.
 
 - **M18e (backlog, not scheduled): bridge 10, a stone-towers level inspired by the Brooklyn Bridge** (see "Backlog: bridge 10" below). No criteria or IDs yet.
 
-*Renumbered 2026-12-17:* M18a2 went from 8 criteria to 7, so the planned IDs of M18b to M18d moved down by one (old AC-M18-17 is now AC-M18-16, and so on to old 37, now 36).
+*Renumbered 2026-12-17:* M18a2 went from 8 criteria to 7, so the planned IDs of M18b to M18d moved down by one. *Renumbered 2026-12-18:* M18b's pass 2 has 12 criteria (AC-M18-16 to 27), so M18c is now AC-M18-28 to 32 and M18d AC-M18-33 to 40.
 
 ### Backlog: bridge 10, an iconic stone bridge (the user, 2026-12-17; agreed 2026-12-17, question 10; not in M18a)
 - **The Charles Bridge (Prague)** is a row of stone arches on piers: that is the planned **Stone viaduct** (level 3, Road and Stone plus pier slots), and its facts are already verified (1357 to 1402, 516 m, 16 arches). **Agreed:** it is the Stone viaduct's card example (AC-M18-21), not a new level.
@@ -208,11 +200,11 @@ None on its own: M18a1 changes nothing you can see in the shipped game. Its manu
   - **No physics files change:** a unit test fails if any file under `src/physics/` contains `masonry` or `Stone` (stone is never a special case there). The build chat also checks `git diff --stat <M18a2 base> -- src/physics` is empty before the PR (a checklist item, not a test).
   - **Stone acts like any material:** in the simulation a stone member breaks in tension at its `tensionCapacity` and in compression at its compression capacity (crushing, or buckling above about 1.99 m), and the static check uses the same two limits. A hand fixture (`tests/fixtures/stone/`: one stone member hanging a weight from an anchor, and one under a load pushing it) checks both: the hanging one breaks once its pull passes 20 kN and stands below it; the pushed one stands up to 200 kN.
   - **Static and simulation agree** on the Stone arch's reference, every known design and the wrong attempt: if the simulation wins, the static check says stable with every member at most 100%; if the static check finds a member over 100% under the bridge's own weight, the simulation loses.
-    - *Probed 2026-12-17* (20 kN, car): reference stable 67%, win 5.52 s; the four known designs stable 71 to 89%, win, robust; the stone truss wrong attempt stable but 654% (the bottom chord M33), lose (vehicle_fell, 0.58 s; stone diagonal M13 pulled apart under its own weight at t = 0).
+    - *Probed 2026-12-17* (20 kN, car): reference stable 62%, win 5.52 s; the five known designs stable 67 to 89%, win, robust; the stone truss wrong attempt stable but 654% (the bottom chord M33), lose (vehicle_fell, 0.58 s; stone diagonal M13 pulled apart under its own weight at t = 0).
   - **Main levels unchanged:** the main determinism fingerprints in `tests/fixtures/determinism/` match unchanged (`npm run test:determinism`), and every stored main-level design gives today's static result (the 35-design comparison stays as a test, now a guard rather than a probe of a new loop).
   - **Determinism:** the Stone arch reference's simulation, run twice, gives identical results bit for bit; its fingerprint is in `hashes-world.json` and matches in Node, Chromium and WebKit.
     - *Probed 2026-12-17:* the reference run twice in Node → identical (`JSON.stringify` of the result).
-  - **Time:** the reference's static envelope and simulation together under 0.3 s in Node (target). *Probed 2026-12-17:* `probe` on the first reference → 0.15 s; on the reference with the margin check → 0.66 s.
+  - **Time:** the reference's static envelope and simulation together under 0.3 s in Node (target). *Probed 2026-12-17:* `probe` on the first reference → 0.15 s; on the reference with the margin check → 0.49 s (*probed 2026-12-18*).
   - *Revised 2026-12-17 (question 6 (a)):* replaces the old AC-M18-10 (the sturdier one-way loop) and AC-M18-11 (stone never pulls).
 
 #### What you see
@@ -248,25 +240,24 @@ None on its own: M18a1 changes nothing you can see in the shipped game. Its manu
 - **AC-M18-13** `[Logic]` (§7, §8, §9, §12; M11, M15, M16). **Stone arch (the second pack's level 1).** *Revised 2026-12-17 (questions 1, 6, 7 and 8 settled: no wood, stone pulls a little, $70/m, a car).*
   - **Geometry:** `id` "stone-arch", `name` "Stone arch", `pack` "world", `difficulty` 3 `(check in play-test)`, rock banks with vertical faces at x = 0 and x = 12, road from (0, 0) to (12, 0), goal x = 13. Anchors: A1 (0, 0) pin, A2 (12, 0) roller, A3 (0, −1.5) pin, A4 (12, −1.5) pin (the springing ledges). Build area x −1 to 13, y −4 to **0** (below the road only). `gridSpacing` 0.5 `(check in play-test)`: the reference needs the 0.25 m grid for its heights. `mirrorAxisX` 6. **Vehicle: car.** **Materials: road, masonry.**
   - The level note includes "Build below the road, as on a stone bridge." `(check in play-test)`. A tap or click above the road gives the existing "Outside the build area".
-  - **Reference** (Road and Stone only; the optimiser's best, *revised 2026-12-17, the user's answer 2 (b)*). Member IDs renumbered in order (J1 to J12, M1 to M25; the optimiser's own IDs had gaps):
-    - road joints J1 to J7 at x = 1.5, 3, 4.5, 6, 7.5, 9, 10.5 (y = 0); the road M1 to M8 from A1 to A2;
-    - **left half, a full stone arch:** ring A3 → (1.5, −0.75) → (3, −0.5) → (4.5, −0.25) → the road at (6, 0); stone posts at x = 1.5, 3 and 4.5; diagonals A1 → (1.5, −0.75), (1.5, −0.75) → (3, 0) and (3, −0.5) → (4.5, 0);
-    - **right half, thinner:** ring A4 → (10.5, −0.75) → (9, −0.5) → the road at **(7.5, 0)**, so there is no stone between x = 6 and 7.5 and **the road piece there (M5) is part of the arch**; stone posts at x = 9 and 10.5; diagonals (9, 0) → (10.5, −0.75) and (10.5, −0.75) → A2.
-    - **12 joints, 25 members (8 road, 17 stone).**
-    - *Probed 2026-12-17* (20 kN, $70/m, car; scratch worktree with only the stone entry; `probe --level-file <draft> --design <it> --margin`; the optimiser's IDs and the renumbered copy give the same numbers): **$2,744**; static stable, **governed by the road at 67%**: the first two road pieces on the left, M1 and M2, are **pulled**, 80.8 kN of 120; M5 (the road between 6 and 7.5 m) is squeezed, 55.7 kN; the most-pulled stone piece is the end diagonal M25, **11.2 kN of 20 (56%)**; the most-squeezed stone, the first ring piece M9, 103.7 kN of 200 (52%); 5 of the 17 stone pieces pull at some car position (3 posts, 2 diagonals, all under 11.3 kN); simulation **win, 5.52 s**; **Margin: passes, robust** (0.66 s). `--heavier` 1.1 and 1.5: **win**; 2.0: loses, first failure the road piece M1 pulled apart (120 kN). Run twice in Node: identical.
-    - *Probed 2026-12-17:* with the **truck** → lose (vehicle_fell, 2.35 s), first failure **the road piece M1 pulled apart** (not stone).
-    - **What you see** (hint 4, and Force Analysis on it): a lopsided arch. The left half is a stone arch with posts that rises to touch the road at mid-span; the right half reaches the road 1.5 m further right, so a short stretch of road between them is part of the arch. In Force Analysis almost all the stone is squeezed (12 of 17 pieces never pull; the rest pull a little), and the **road is pulled near the left bank**: it acts as a tie, holding the top of the arch in place.
-    - **Does it keep the lesson?** Yes for "stone is weak when pulled": the stone is squeezed, and the one part that pulls hard is the road, which is strong when pulled (120 kN). It is weaker for "the arch pushes down and out onto the ledges": part of the push goes into the road and its bank anchor, not the ledges, and the shape isn't the even arch the hints describe `(check in play-test)`. *Probed alternative* (not chosen; the user may prefer it): the left half mirrored onto the right, a symmetric arch with no road tie: 13 joints, 28 members, **$2,974** (★★, just above the ★★★ line $2,880), road 62% in compression, stone at most 10.0 kN of pull (50%), win, margin robust, `--heavier 2.0` wins.
-  - **Calibration** (D17: from the reference and known designs only, never the mesh; budget formula AC-M10-11, difficulty 3): stored `calibration` `{ bestCost: 2744, seed: 3, steps: 300, fromKnown: true }` with its design (the reference itself); **budget $4,000, ★★ $3,440, ★★★ $2,880** (targets; `calibrate-check --pack world` keeps them within 10%). The reference is the best design, so the formula holds unchanged: budget = 1.46 × $2,744, rounded ($4,000), and the reference earns ★★★. Nothing moved when the reference changed.
+  - **Reference** (Road and Stone only), a symmetric stone arch. *Revised 2026-12-18 (the user chose the symmetric arch; it replaces the optimiser's $2,744 design, which becomes a known design).*
+    - Joints: road J1 to J7 at x = 1.5, 3, 4.5, 6, 7.5, 9, 10.5 (y = 0); ring J8 to J13 at (1.5, −0.75), (3, −0.5), (4.5, −0.25), (7.5, −0.25), (9, −0.5), (10.5, −0.75). The crown of the arch is the road joint J4 at (6, 0).
+    - Members: road M1 to M8 (A1 to A2); the stone ring M9 to M16, A3 → J8 → J9 → J10 → J4 → J11 → J12 → J13 → A4; stone posts M17 to M22 from each ring joint up to the road; stone diagonals M23 to M28 in the three panels nearest each bank (A1–J8, J8–J2, J9–J3 and their mirror images); the two panels beside the crown have none.
+    - **13 joints, 28 members (8 road, 20 stone).** Symmetric about x = 6.
+    - *Probed 2026-12-18* (20 kN, $70/m, car; scratch worktree with only the stone entry; `probe --level-file <draft> --design <it> --margin`): **$2,974**; static stable, **governed by the road at 62%** (M5, squeezed, 65.5 kN, the piece just right of the crown); the most-pulled stone pieces are the posts M18 and M21, **10.0 kN of 20 (50%)**; the most-squeezed stone, the springing piece M9, 82.7 kN of 200 (41%); 6 of the 20 stone pieces pull at some car position (4 posts, 2 diagonals); simulation **win, 5.52 s**; **Margin: passes, robust** (0.49 s). `--heavier` 1.1, 1.5 and **2.0: win**; 2.5: loses (the road piece M5 buckles). Run twice in Node: identical. At 15 kN it still passes, robust (stone 67%).
+    - *Probed 2026-12-18:* with the **truck** → lose (vehicle_fell, 4.08 s; the road piece M5 buckles). So the truck is too heavy for it; on this reference it is the road beside the crown that gives way, not the stone.
+    - **What you see** (hint 4, and Force Analysis on it): an even stone arch from ledge to ledge, touching the road at mid-span, with short stone posts and braces near the banks. Almost all the stone is squeezed; four posts and two braces pull a little (at most half of stone's 20 kN). The road is squeezed, not used as a tie. This matches the lesson: shape the stone so it's squeezed.
+  - **Calibration** (D17: from the reference and known designs only, never the mesh; budget formula AC-M10-11, difficulty 3): stored `calibration` `{ bestCost: 2744, seed: 3, steps: 300, fromKnown: true }` with its design (the optimiser's best, also a known design); **budget $4,000, ★★ $3,440, ★★★ $2,880** (targets; `calibrate-check --pack world` keeps them within 10%). The budget formula uses the best known cost, $2,744, not the reference's, so nothing moved: budget = 1.46 × $2,744, rounded ($4,000). *Revised 2026-12-18:* the reference ($2,974) earns **★★**, $94 over the ★★★ line; three stars need a cheaper bridge than the hint's.
     - *Probed 2026-12-17* (20 kN, $70/m, car; `optimize-level stone-arch --dir <draft> --start reference --steps 300 --seed 1|2|3`, with the three known designs in `tests/fixtures/known-designs/stone-arch.json`): best **$2,855 / $2,974 / $2,744**; at **600 steps, seeds 4 and 5: $2,744** both, so $2,744 looks like the floor of this search. About 90 s a 300-step run in Node.
-    - **The best design** is the reference above. At 15 kN it still passes, robust (stone 75%).
-    - **What moved** (from the earlier figures worked out from the first reference's cost: budget $5,000, ★★ $4,290, ★★★ $3,570): the lines fell to **$4,000 / $3,440 / $2,880**. The reference ($2,744) earns ★★★. Of the known designs, the first reference ($3,409) earns ★★, $3,849 earns ★, and $4,254 and $4,797 are **over budget** (known designs only need to pass the margin, AC-M15-02, so they stay). The wrong attempt ($3,508) is under budget, but fails anyway.
+    - **The best design** ($2,744, a lopsided arch: see the known designs) is not the reference; it sets the stars.
+    - **What moved** (from the earlier figures worked out from the first reference's cost: budget $5,000, ★★ $4,290, ★★★ $3,570): the lines fell to **$4,000 / $3,440 / $2,880**. The reference ($2,974) earns ★★. Of the known designs, $2,744 earns ★★★, $3,409 ★★, $3,849 ★, and $4,254 and $4,797 are **over budget** (known designs only need to pass the margin, AC-M15-02, so they stay). The wrong attempt ($3,508) is under budget, but fails anyway.
   - **Hints:** two text hints, then hint 3 (the first third) and hint 4 (the solution) from the reference; a `why` text. Draft text, none of it mentions wood or steel `(check in play-test)`:
     - Hint 1: "Stone holds well when it's squeezed, but only a little when it's pulled. Build an arch below the road, from ledge to ledge."
-    - Hint 2: "Rest the road on short stone posts standing on the arch, and add a few braces. The top of the arch can touch the road." (rewritten 2026-12-17 for the new reference, which doesn't brace every panel)
+    - Hint 2: "Rest the road on short stone posts standing on the arch, and brace the panels near the banks. The top of the arch can touch the road." (*revised 2026-12-18* to match the symmetric reference)
     - Why: "Builders chose stone because it lasts for centuries. The arch keeps the stone squeezed: the car's weight pushes down and out along the curve onto the ledges. Stone holds only a little when pulled, so this bridge is for a car; a heavy truck would need a stronger bridge."
   - **Lesson check (M15): none.** `lessonsFor('stone-arch')` and `runsFor('stone-arch')` return `[]`. `npm run lessons -- --pack world` prints one row, "1 Stone arch  no lesson to check", with the With, Without, Difference and Verdict columns empty, and exits 0 (`lessonRows` already does this; *checked 2026-12-17* in the code, `src/validation/lessons.ts` lines 134 to 137). The level teaches "stone is weak when pulled" through its wrong attempt and card (AC-M18-12).
   - **Known designs** (`tests/fixtures/known-designs/stone-arch.json`), all Road and Stone, springing −1.5, costs at $70/m. *Probed 2026-12-17* (20 kN, car, `checkReference`):
+    - **$2,744**, the optimiser's best and **the cheapest known** (*revised 2026-12-18: a known design, not the reference*): the left half of the reference, but on the right the ring meets the road at (7.5, 0), so the road from 6 to 7.5 m is part of the arch; fewer posts and braces on the right. 12 joints, 25 members (8 road, 17 stone). Road 67% (the two road pieces nearest the left bank are pulled, 80.8 kN: the road acts as a tie); stone at most 11.2 kN of pull (56%); win 5.52 s; robust; `--heavier 1.5` wins, 2.0 loses (a road piece pulled apart). ★★★.
     - **$3,409**, the first reference (*revised 2026-12-17: no longer the reference*): stone ring joints every 1.5 m at x = 1.5 to 10.5 with y = −0.75, −0.5, −0.25, 0, −0.25, −0.5, −0.75, stone posts and X braces in each panel; 13 joints, 32 members (8 road, 24 stone); road 71%, stone at most 11.7 kN of pull (59%); win 5.52 s; robust; `--heavier 2.0` wins; with the truck it loses (a stone diagonal pulled apart). ★★.
     - **$3,849** (1.5 m panels, crown 0.25 m below the road, 14 joints, 37 members; 79%, robust).
     - **$4,254** (1 m panels, no posts, 22 joints, 48 members; 89%, robust).
@@ -295,7 +286,7 @@ None on its own: M18a1 changes nothing you can see in the shipped game. Its manu
 - [ ] Trying a truss under the road first (as on the first levels) gives "Stone is weak when pulled", and the card's advice gets you to a passing arch.
 - [ ] Force Analysis on your arch: the stone pieces that pull show small numbers, and the ones near the limit make sense.
 - [ ] Your cheapest bridge, and whether the budget ($4,000) and stars (★★ $3,440, ★★★ $2,880) feel fair at $70/m.
-- [ ] Hint 4's lopsided reference: does it read as a stone arch, and is it clear why the road near the left bank is pulled? If not, swap in the symmetric alternative ($2,974, AC-M18-13).
+- [ ] Hint 4's reference reads as a stone arch, and earning ★★ with it (not ★★★) feels fair: the three-star bridge is about $100 cheaper.
 
 *CI time budget (M18a2, estimate):* about **2 minutes** of new tests: unit and integration about 30 s (each Stone arch simulation about 0.1 s; the margin check about 1 s; `validate-levels --pack world` with the margin's nudged runs about 10 to 20 s; the 35-design comparison about 1 s); 2 browser tests (look and button; Stone arch by touch) at 15 to 30 s each. Optimiser runs stay in `calibrate-check`, outside the acceptance job (*probed 2026-12-17:* about 90 s for the Stone arch's 300-step run). With M18a1, M18a adds about **4.5 minutes**; no acceptance job passes about 20 minutes.
 
@@ -344,7 +335,7 @@ The three type errors (`Record<MaterialId, …>` literals with four keys) also f
   - `npm run test:determinism` with the world fingerprint added (Node, Chromium, WebKit). **Not** a physics re-run: nothing in `src/physics/` changes, so the main fingerprints can't move; this run only adds the Stone arch's.
   - **No `calibrate-check` on the cable levels** (or any main level): the solver is unchanged, the optimiser takes its materials from each level's list, and no main level lists stone. *(The pass-2 draft needed it because of the new one-way loop; that's gone.)*
 - **After that, a change only to the world pack's files** (`src/levels/world/**`, its fixtures, `tests/acceptance/m18/**`) uses the "pack-only change" set (the architect's note, section 4): `npm test`, `validate-levels --pack world`, `lessons --pack world`, `--only M18`, `build:single` with AC-M14-27, the world determinism fingerprints, and `calibrate-check --pack world` when the reference, materials or geometry change. It skips M2 to M16 acceptance and e2e.
-- **Size:** the stone entry, its look and the two card texts add an estimated 1 to 1.5 KB; the level about 2.1 KB (1.8 KB of text, about 0.3 KB of compact reference for 12 joints and 25 members). *Target after M18a2:* at most **317,000 bytes** (to be measured; limit 370,143).
+- **Size:** the stone entry, its look and the two card texts add an estimated 1 to 1.5 KB; the level about 2.1 KB (1.8 KB of text, about 0.3 KB of compact reference for 13 joints and 28 members). *Target after M18a2:* at most **317,000 bytes** (to be measured; limit 370,143).
 
 ## Settled (pass 2 questions, agreed 2026-12-17)
 1. **No wood on stone levels.** Agreed 2026-12-17 (settled; it was tentative): stone levels offer Road and Stone only, are not compared with wood, and have no lesson check; the lesson is carried by the wrong attempt and its card.
@@ -364,7 +355,7 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
   - **Truck** (ring joints on the 0.25 m grid, 1 and 1.5 m panels, springing −1.5 to −2.5, posts or none, X braces or none, A2 a roller or a pin; 4,488 designs at each of 20, 25 and 30 kN; 964 at each of 35 and 40 kN, springing −1.5 to −2 and A2 a roller only). Robust designs with springing −1.5 to −2 and A2 a roller: **0 at 20 kN, 1 at 25, 4 at 30, 8 at 35, 21 at 40**. At springing −1.5 the only one is `e15` (1 m panels, ring −1.25, −1, −0.75, −0.5, −0.25, −0.25, posts, X braces): 22 joints, 59 members (12 road, 47 stone), $2,741; at 30 kN road 85%, stone 80% (the posts pull most, 24.1 kN; 25 of 47 stone pieces pull at some truck position), robust; `--heavier` 1.1 to 1.3 win, 1.4 loses; at 25 kN it passes but isn't robust; at 20 kN it loses.
   - **The 40 kN design** (`t40`, springing −2, 22 joints, 57 members, $2,819): unchanged solver → stable 88% (stone diagonal M57, 35.1 kN), win 6.02 s, margin passes, robust; `--heavier 1.1` and 1.2 win, 1.3 loses; at 30 kN it loses (M57 at 117%).
   - **Car** (1,200 kg; the same families, springing −1.5 to −2, A2 a roller; 964 designs at each of 5, 10, 15, 20 kN): robust designs **0 at 5 and 10 kN, 8 at 15, 27 at 20**. Stone that can't pull (`wt0`, springing −1.5 to −3, A2 a roller or a pin): **5,552 designs, none won**; the car reference with no-pull stone → "NOT stable (mechanism)", lose 0.63 s.
-  - **The first car reference** (`car15`, now a known design), the reference (`cal70/renum.json`) and the symmetric alternative (`cal70/symL.json`): see AC-M18-13. **The wrong attempt** (`wr1`): see AC-M18-12.
+  - **The first car reference** (`car15`, now a known design), the optimiser's best (`cal70/renum.json`) and the reference, the symmetric arch (`cal70/symT.json`, tidy IDs): see AC-M18-13. **The wrong attempt** (`wr1`): see AC-M18-12.
   - **Calibration at $70/m** (worktree `m18a/wt4`, the same stone-only patch; level and known designs in `m18a/cal70/`): `optimize-level --start reference --steps 300`, seeds 1 to 3 → $2,855, $2,974, $2,744; 600 steps, seeds 4 and 5 → $2,744; `--write` (seed 3) → budget $4,000, ★★ $3,440, ★★★ $2,880 (AC-M18-13).
 - **Earlier rounds (kept as a record; superseded by question 6 (a)).** The first pass 2 round (wood-post arches, a prototype one-way loop, the `no-masonry` gap of +5.1%) and the revision round after question 1 (b) (about 5,000 Road-and-Stone truck designs with stone unable to pull: none won; the car, 1,880: none; 8 m and 6 m spans: none; the LP checks) are in this file's git history and the scratchpad's `m18a/` folder. Their one lasting result: **a pin-jointed stone arch that can't pull doesn't carry a moving vehicle**, which is why stone now pulls a little.
 - **Single file:** 322,731 bytes at `HEAD`; 311,230 with compact references (−11,501).
@@ -372,7 +363,7 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
 
 ## Risks and dependencies (M18a)
 - **The pull value is a stand-in.** 20 kN is tuned to this level, not to real stone. If a later milestone adds bending to the physics (a faithful stone model), stone's pull goes back to 0 and the Stone arch and Stone viaduct are re-probed.
-- **The reference is the optimiser's best** ($2,744): lopsided, and it uses the road near the left bank as a tie. It keeps "stone is weak when pulled" but shows a less even arch than the hints describe; the play-test checks it, and a symmetric alternative ($2,974, robust) is probed (AC-M18-13). The first round's oddity (a best dearer than its own start, $2,924 against $2,789) didn't recur: every seed beat the reference.
+- **The reference isn't the cheapest design** (*revised 2026-12-18*): the symmetric arch ($2,974) earns ★★; the cheapest known ($2,744) leans on the road as a tie. Fine for teaching (the hint shows the clean shape), but a player who copies hint 4 won't get three stars.
 - **The Stone viaduct (M18b)** uses the same stone, so it carries a car too, probably; its spans between piers are to be probed (AC-M18-21).
 - **Stone that buckles** (pieces just under 2 m, above 197 kN) would get the `buckling` card, whose fixes mention steel. No probed design came close (most push 144 kN); revisit if play-testing finds it.
 - **The design check (`docs/design/m18-pass1-check.md`, item 13)** suggested the card say "use wood"; AC-M18-12's text replaces it (that file is left as it was).
@@ -380,6 +371,248 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
 - **Shared code:** the registry, toolbar, result panel, build transform, material table and card wording are shared, so M18a re-runs the browser milestones once (above). Later pack-only changes don't.
 - **Older copies of the game:** they never open a stone design (stone is allowed only on the second pack's levels, which they don't have); `parseDesign` would reject one (`Member … has unknown material "masonry"`). No save change.
 - **Other documents** (`docs/PLANNING-SESSION.md`, `docs/design/m18-pass1-check.md`, `docs/architecture/2026-12-level-packs.md`) still use the pass-2 numbering (AC-M18-16 onwards moved down by one); update them when the criteria are approved.
+
+## M18b: pass 2 draft (2026-12-18), not yet approved
+**Goal:** two more levels and the pack's reward. You cross a river on **three short stone arches** (Stone viaduct), you carry a **train** over a long steel truss (Railway truss), and after each pass you meet the **real bridge** behind the level on a card, kept in a **bridge book**.
+**Split:** 12 criteria, so two slices, each built and play-tested on its own. *Renumbered 2026-12-18:* M18b was planned as AC-M18-16 to 23; it is now AC-M18-16 to 27, so M18c is AC-M18-28 to 32 and M18d AC-M18-33 to 40 (none of them approved).
+- **M18b1: cards, the bridge book and the Stone viaduct**, AC-M18-16 to 21. No engine change: a level JSON field, two UI pieces and a stone level.
+- **M18b2: the train and the Railway truss**, AC-M18-22 to 27. Two new vehicles in the core vehicle table, so it re-runs more (see "What the build chat re-runs (M18b)").
+- The slices can be built in either order. **Recommended: M18b1 first** (it finishes the stone story and touches no core tables).
+
+**Out of scope (M18b):** a sag limit (D8); the scale line on the card ("Your bridge: 18 m. The real one: 516 m", design check item 8: polish, later); cards on the main ten levels; the train on main levels; the levels of M18c and M18d.
+
+**Pack order after M18b:** `WORLD_LEVEL_JSON = [stone-arch, stone-viaduct, railway-truss]`, numbered 1 to 3 within the pack. When M18c adds Covered wooden truss (between Stone arch and Stone viaduct) and Tied arch (before Railway truss), the numbers become 1, 3 and 5. Saves are by ID, so nothing is lost; a level with stars of its own stays open (AC-M18-02). **Difficulty never goes down within a pack** (`validate-levels`): Stone arch 3, Stone viaduct 4, Railway truss 4; M18c's two levels must then be 3 or 4 and 4.
+
+---
+
+## M18b1: cards, the bridge book and the Stone viaduct
+
+**Conventions (M18b1):**
+- **The card field** (level JSON, optional; required on every `world` level from M18b1 on, see AC-M18-16):
+  ```json
+  "card": {
+    "name": "Charles Bridge",
+    "place": "Prague, Czechia",
+    "year": "built 1357 to 1402",
+    "span": "16 arches, 516 m long",
+    "why": "…",
+    "more": ["Pont du Gard, France"]
+  }
+  ```
+  - `name`, `place`, `year`, `span`, `why`: non-empty strings. `year` and `span` are **short phrases** (design check item 7), in metres with thousands commas.
+  - `more`: 0 to 4 strings, each "<name>, <country>" (the user's addition: other bridges of the same type, names and countries only).
+  - Limits: `name` and `place` at most 40 characters each, `year` and `span` at most 32, each `more` entry at most 48, `why` at most 240 (about two sentences).
+  - `src/core/level.ts` gains `interface BridgeCard { name; place; year; span; why; more: string[] }` and `LevelSpec.card?: BridgeCard`. The calibration strip keeps `card` (it's shipped text).
+- **Facts:** card text comes only from `docs/ideas/m18-bridge-facts.md`'s verified rows. A fact not there is written "to source" in this file and never shipped. The user picks each card's main example later; until then the level files carry the **template** below with the recommended candidate.
+- **Game** (`src/game.ts`): `ResultInfo` gains `firstPass: boolean` (this run's result gave the level its first star) and `card: BridgeCard | null` (the level's card, or null: main levels, the sandbox).
+- **DOM:**
+  - The card: `data-testid="bridge-card"` (a dialog beside the result panel), with `bridge-card-kicker` ("Inspired by a real bridge"), `bridge-card-name`, `bridge-card-place`, `bridge-card-year`, `bridge-card-span`, `bridge-card-why`, `bridge-card-more` (the line "More like this: …"), `bridge-card-close` (a 44 px "×"), and, opened from the book, `bridge-card-play` ("Play this level").
+  - The result panel: `result-about-bridge` ("About the real bridge"); at a pack's last level `result-bridge-book` ("Bridge book").
+  - The level select: `level-bridge-book` ("Bridge book (n of m)"), in the second pack's section header, only while the pack is open.
+  - The book: `data-testid="bridge-book"` (a dialog), one `bridge-book-entry` per level of the pack in order, with `data-level-id` and `data-state="open"` or `"locked"`; `bridge-book-close`.
+- **Test hooks:** `getResult()` gains `firstPass` and `card` (the name, or null); new `getCard(): { open: boolean; levelId: string | null; from: 'result' | 'book' | null }` and `getBook(): { open: boolean; entries: { levelId: string; state: 'open' | 'locked' }[] }`.
+- **Stone viaduct files:** `src/levels/world/stone-viaduct.json`; `tests/fixtures/levels-wrong/stone-viaduct.json`; `tests/fixtures/known-designs/stone-viaduct.json`; rows in `src/levels/world/checks.ts` (question 2).
+- **Stone and price** as M18a: stone pulls up to 20 kN, $70/m; piers by M16's rule.
+
+### Criteria (M18b1)
+
+#### The bridge card
+- **AC-M18-16** `[Logic]` (§8, §11; D9). **A `card` in the level file, checked.**
+  - `loadLevel` accepts a level with a `card` as in Conventions and keeps it unchanged; a level without one loads as today (every main level).
+  - Validation errors (exact text), each with the field path:
+    - a missing or empty field: `card.<field>: must be a non-empty string`;
+    - too long: `card.<field>: is <n> characters long (at most <max>)`;
+    - `card.more`: `must be a list of at most 4 names`; an entry not "<name>, <country>": `card.more[<i>]: write it as "<name>, <country>"`.
+  - `validate-levels --pack world` fails a world level with no card: `card: every level in the Bridges of the world pack needs a card`. The main pack is unchanged (AC-M10-13's output).
+  - The build keeps `card` in the shipped level (the calibration strip removes only `calibration`); the compact form (AC-M18-08) round-trips it.
+  - **Card text, as templates** (the user picks the main examples; nothing below is shipped until confirmed in the facts file). Each line says where it comes from:
+    - **Stone arch** (candidate: Alcántara Bridge): name "Alcántara Bridge"; place "over the Tagus, Spain"; year "built 104 to 106 AD" (*verified*); span "largest arch 28.8 m" (*verified*); why (general, from the arch page, not a claim about Alcántara; *verified*): "Stone is strong when squeezed but can't resist much pulling, so a stone arch is shaped to keep every stone squeezed."; more: "Rialto Bridge, Italy" (*verified*).
+    - **Stone viaduct** (candidate: Charles Bridge; agreed 2026-12-17, question 10): name "Charles Bridge"; place "Prague, Czechia"; year "built 1357 to 1402" (*verified*); span "16 arches, 516 m long" (*verified*); why: **to source** (the page gives the flood history, not why it was built as many arches; a general line about arches on piers is a fallback, wording to be agreed); more: "Pont du Gard, France" (*verified*; an aqueduct, so the card says "aqueduct" if it is shown).
+    - **Railway truss** (candidate: Hayden Railroad Bridge): name "Hayden Railroad Bridge"; place "Springfield, Oregon, USA"; year "built 1882" (*verified*); span **to source**; why **to source** (the truss page's railway lines are general: the Baltimore truss "is mainly used for rail bridges"); more: "Bollman Truss Railroad Bridge, USA" (*verified*). Still-to-confirm item 1 of the facts file applies.
+  - A test checks the three world levels each have a card that passes validation; it doesn't check facts (the manual sign-off does).
+- **AC-M18-17** `[Browser]` (§2, §8; M13; M12). **The card beside the result panel, on your first pass.** `(check in play-test)` for timing and placement.
+  - When a run gives a world level its **first star** (`firstPass`), the card opens beside the result panel about 0.6 s after the panel (design check item 6). It shows, in order: "Inspired by a real bridge", the name, the place, the year phrase, the span phrase, the why, and "More like this: <more joined with listAnd>" (no line when `more` is empty).
+  - It never covers the result panel's buttons: at 1024 × 768 and 1280 × 800, the card's box doesn't overlap Next level, Retry, Back to build or Level select, and those buttons don't move (their boxes are the same with and without the card, within 1 px).
+  - Close (×, at least 44 × 44 px) or Esc closes it. A tap on the scene doesn't. Closing it doesn't change the result.
+  - On a later pass, a failed run, a main level or the sandbox, no card opens. On a passed world level, the panel shows **About the real bridge** (`result-about-bridge`, at least 44 × 44 px), which opens the same card.
+  - With touch at 1024 × 768: everything in the card is visible without scrolling the page (the card may scroll inside itself), and the card's text is at least 14 px.
+  - The test uses a fixture world pack (`__bridgePackOverrides`, AC-M18-01) whose first level has a short card, so it doesn't depend on the chosen examples.
+
+#### The bridge book
+- **AC-M18-18** `[Browser]` (§2, §11; D10, D11). **The bridge book, and "Bridge book" at the pack's last level.**
+  - While the second pack is open, its section header has **Bridge book (n of m)** (`level-bridge-book`, at least 44 × 44 px), where n counts the pack's levels with a star and m the pack's levels. While the pack is closed, there is no button.
+  - It opens the book: one entry per level of the pack, in order. A level with a star shows its card's name and place and opens the card (with Close and **Play this level**). A level without a star is locked and reads "Pass Level <n> · <level name> to add this card." (design check item 10): it never names the real bridge.
+  - Play this level opens that level's Build (as tapping its tile does).
+  - **At the pack's last level**, after a pass, the result panel's main button is **Bridge book** (`result-bridge-book`), which opens the book; Back to build and Level select stay. Main levels are unchanged (no button at Last crossing; AC-M18-05's rule there stays).
+  - *Revises AC-M18-05 (approved 2026-12-17), dated "Revised YYYY-MM-DD (M18b1: Bridge book at the pack's last level)" when M18b1 is approved; that criterion already says "M18b replaces this with 'Bridge book'".*
+  - With touch at 1024 × 768: the book fits the screen or scrolls inside itself; every entry and button is at least 44 × 44 px; Close and Esc close it.
+
+#### The Stone viaduct
+- **AC-M18-19** `[Logic]` (§7, §8, §9, §12; M11, M15, M16). **Stone viaduct (the second pack's level 2 for now; level 3 after M18c).**
+  - **Geometry:** `id` "stone-viaduct", `name` "Stone viaduct", `pack` "world", `difficulty` 4 `(check in play-test)`. Rock banks with vertical faces at x = 0 and x = 18; road from (0, 0) to (18, 0); goal x = 19. Anchors: A1 (0, 0) pin, A2 (18, 0) roller, A3 (0, −1.5) pin, A4 (18, −1.5) pin (the springing ledges). **Pier slots P1 (6, −1.5) and P2 (12, −1.5)**: the pier tops are springing points for the arches. A riverbed from (0, −4.5) through (2, −5) and (16, −5) to (18, −4.5), so each pier stands in 0.6 m of water and costs **$1,700** (M16's rule: $1,400 + $500 × 0.6, rounded to $50). Build area x −1 to 19, y −4 to **0** (below the road). `gridSpacing` 0.5. `mirrorAxisX` 9. **Vehicle: car. Materials: road, masonry.** No wood.
+    - *Probed 2026-12-18* (scratch worktree with the stone entry at 20 kN and $70/m; level built by `via.ts`): `loadLevel` → "P1 $1700 water 0.6, P2 $1700 water 0.6".
+  - The level note includes "Build below the road. One stone arch can't reach across; the river has room for piers." `(check in play-test)`.
+  - **Reference:** both piers; three equal stone arches of 6 m (A3 → P1, P1 → P2, P2 → A4), each with ring joints every 1 m at heights −0.75, −0.25, 0, −0.25, −0.75 (the crown touches the road); stone posts from each ring joint below the road up to it; stone X braces in the two panels at each end of each arch; road pieces 1 m long. **29 joints, 72 members (18 road, 54 stone).** Symmetric.
+    - *Probed 2026-12-18:* `probe --level-file <draft> --design <it> --margin` → **$9,288** (with the piers' $3,400); static stable, governed by a stone post (M28) **pulling 12.2 kN of 20 (61%)**; the most any stone is squeezed is 22.5 kN; 21 of 54 stone pieces pull a little at some car position; simulation **win, 7.52 s**; **Margin: passes, robust** (1.05 s). `--heavier` 1.5 and **2.0: win**. At 15 kN it still passes, robust (81%). Run twice in Node: identical.
+    - *Probed 2026-12-18:* with the **truck** → lose (3.6 s; a stone post pulled apart, M43). So, as on the Stone arch, a truck would need more.
+  - **Calibration** (D17: reference and known designs; budget formula AC-M10-11, difficulty 4): budget **$11,900**, ★★ **$10,300**, ★★★ **$8,700**; the reference earns ★★.
+    - *Probed 2026-12-18:* `optimize-level stone-viaduct --start reference --steps 300 --seed 1` → best **$8,288** (both piers), the same with `--pier free`; the optimiser's own pier report: **no pier: no design; P1 only: no design; P2 only: no design; P1 and P2: $8,288**. `--pier without` (templates and mesh, 600 s limit) → "no checked design found". About 4 to 5 minutes a run with three runs side by side.
+  - **Known designs:** the optimiser's best, **$8,288**: both piers, 28 joints, 59 members (18 road, 41 stone), a thinned, uneven version of the reference; static 74%; win 7.5 s; robust; `--heavier 1.5` loses. ★★★.
+  - **Lesson check** (question 2, recommended): rows in the pack's tables: `RESTRICTED_RUNS['stone-viaduct'] = ['pier-without', 'one-pier']` (existing run IDs; no new run) and `LESSONS['stone-viaduct'] = [{ lesson: 'Short arches need piers', kind: 'matters', with: 'level', without: 'pier-without', dearer: 'without' }, { lesson: 'One pier is not enough', kind: 'matters', with: 'level', without: 'one-pier', dearer: 'without' }]`. Both pass, because the restricted runs find no design (`lessonVerdict`: no design on the dearer side passes). `npm run lessons -- --pack world` prints those two rows with the verdict "passes". No comparison with wood (question 1, settled).
+  - **Hints** (draft, `(check in play-test)`; none mentions wood or steel):
+    - Hint 1: "One stone arch can't reach across this river: it would be far too flat. Buy both piers and build three short arches."
+    - Hint 2: "Spring each arch from a ledge or a pier top, and let its top touch the road. Stand short stone posts on the arches, and brace the panels near each pier."
+    - Why: "A stone arch can only be so long and flat before it pushes too hard. So stone bridges cross wide rivers on piers: a row of short arches, each kept squeezed. Stone holds only a little when pulled, so this one is for a car."
+  - **Wrong attempt** (`tests/fixtures/levels-wrong/stone-viaduct.json`): **one long arch with no piers**, ring joints every 1 m from A3 to A4 at heights −1.25, −1, −0.75, −0.75, −0.5, −0.5, −0.25, −0.25, 0, then the mirror image; stone posts; X braces in the outer panels. 33 joints, 84 members (18 road, 66 stone).
+    - *Probed 2026-12-18:* **$6,676**; static stable but 257% (M40); simulation lose (vehicle_fell, 0.75 s), first failure **the road M9 squeezed at 114% (136.9 kN of 120) under its own weight**; card **`deck-overload`, "The road was overloaded"**, whose first fix is "Add supports under the deck, such as a pier, so each stretch of road has a shorter span." So today's card already teaches the lesson; no new card.
+    - *Probed 2026-12-18:* other no-pier shapes (flatter, or with braces everywhere) → deck-overload, or `mechanism` when a ring joint is left without a post; none stood.
+  - `validate-levels --pack world` passes it with no errors; M14's per-level checks run on it (AC-M18-01).
+- **AC-M18-20** `[Browser]` (§3, §12; M12, M16). **Stone viaduct by touch.**
+  - At 1024 × 768 with touch, with the Stone arch passed: the level opens; the toolbar's material buttons are Road and Stone only, in one row; both pier slots are shown with their price ($1,700) and can be bought and sold by tap (M16's controls, at least 44 × 44 px).
+  - Hint 4's Load into editor gives the reference (with both piers bought); testing it, the car crosses and the result panel shows "Passed!".
+  - Nothing is cut off; the whole 18 m opens in view (framing as M14's per-level check).
+- **AC-M18-21** `[Manual]`. **Play-test of M18b1** (below).
+
+### Implementation tests expected (M18b1)
+- **Unit:** the card schema and messages; `ResultInfo.firstPass` (first star only; not on a replay, a failed run, a main level or the sandbox); the lesson rows and `lessons --pack world`; the strip and compact round trip with a card.
+- **Integration:** the Stone viaduct's reference, known design and wrong attempt (static against simulation, the card); `validate-levels --pack world`.
+- **Browser:** the card on a first pass (fixture pack), About the real bridge, the book and its locked entries, Bridge book at the pack's last level, the Stone viaduct by touch.
+- **E2E:** none new (WF-11 already reaches the pack's level select).
+
+### Manual sign-off (M18b1)
+- [ ] The card arrives at the right moment and doesn't get in the way of Next; you want to read it.
+- [ ] "Inspired by a real bridge" reads right; the year and span phrases make sense; "More like this" is short.
+- [ ] **Card facts:** each shipped card's facts match `docs/ideas/m18-bridge-facts.md`, and you've picked the main example for each (Stone arch, Stone viaduct).
+- [ ] The bridge book feels like a reward; locked entries don't spoil the real bridge.
+- [ ] Stone viaduct: it's clear you need the piers; three short arches feel like a stone viaduct; the piers read apart from the stone (concrete against stone: the design check's note, item 11).
+- [ ] Budget ($11,900) and stars (★★ $10,300, ★★★ $8,700) feel fair.
+
+*CI time budget (M18b1, estimate):* about **3 minutes** of new tests: unit and integration about 40 s (the viaduct's margin check about 1 s; `validate-levels --pack world` about 20 to 30 s with three levels; `lessons --pack world` reads stored results); 5 browser tests (the card, About the real bridge, the book, Bridge book at the last level, the viaduct by touch) at 15 to 30 s each. The viaduct's optimiser runs (about 4 to 5 minutes each, three runs with the lesson's two restricted runs) stay in `calibrate-check`, outside the acceptance job.
+
+---
+
+## M18b2: the train and the Railway truss
+
+**Conventions (M18b2):**
+- **Vehicles** (`src/core/vehicles.ts`): `VEHICLE_IDS = ['car', 'truck', 'heavy-truck', 'locomotive', 'wagon']` (appended). New constant `ROAD_VEHICLE_IDS = ['car', 'truck', 'heavy-truck'] as const` (the main pack's vehicles; tests that loop over "every vehicle" use it, as `MAIN_MATERIAL_IDS` in M18a).
+  - `locomotive`: name "Locomotive", 12,000 kg, axles at 0, 1.5, 6.5 and 8 m, 25% each (29.4 kN an axle).
+  - `wagon`: name "Wagon", 8,000 kg (question 4: 12,000 kg), the same axles (19.6 kN an axle).
+  - A level's train is `"vehicles": ["locomotive", "wagon", "wagon"]`: the existing convoy, `CONVOY_GAP` 3 m. **No schema change.** 12 axles, 30 m from the first axle to the last, 28 t.
+- **The train as one load** (`combinedVehicle`): a list that is a locomotive followed by wagons gets `id: 'train'`, `name: 'Train'`, and axle labels "Locomotive, front axle", "Locomotive, axle 2", …, "Wagon 1, rear axle", "Wagon 2, front axle" (wagons counted from the locomotive, design check item 14). Every other list is unchanged.
+- **Names in text:** wherever the game names a vehicle in running text (the result's `vehicle`, the failure banner, the margin message in `robustness.ts`, the card's "when" and Force Analysis sentences), a locomotive or a wagon is called **"the train"** ("The train fell into the gap", "with the train in the same place"). Axle labels keep the carriage.
+- **Sandbox** (question 3, recommended (a)): `VEHICLE_CHOICES` gains `'train'` (after `'truck-convoy'`): `choiceVehicles('train')` = `['locomotive', 'wagon', 'wagon']`; label "Train (28.0 t)". `vehicleChoiceOf` returns null for a list that is no choice (today it would return `'locomotive'` for a lone locomotive: a type error, *probed with `tsc`*).
+- **Looks** (`src/render/vehicle-looks.ts`): `VEHICLE_LOOKS.locomotive` and `.wagon`: body `#446655` (slate green, D7), cream trim `#fff4e0`; locomotive: a cab window and a stripe; wagon: plank lines; wagons carry cream roundels "1" and "2" counted from the locomotive (design check item 14). Sizes are targets `(check in play-test)`: about 9 m long, 0.5 m overhang, wheel radius 0.45 m. `DrawnVehicle.number` is the wagon's number (1, 2) and null for the locomotive; `splitLoad('train', wheels)` splits the 12 wheels back into three carriages (4 each).
+- **Railway truss files:** `src/levels/world/railway-truss.json`; `tests/fixtures/levels-wrong/railway-truss.json`; `tests/fixtures/known-designs/railway-truss.json`; `tests/fixtures/determinism/hashes-world.json` gains its reference.
+
+### Criteria (M18b2)
+
+#### The train
+- **AC-M18-22** `[Logic]` (§5, §7; M5; D7). **A locomotive and two wagons, as a convoy.**
+  - `VEHICLES.locomotive` and `VEHICLES.wagon` hold exactly the entries in Conventions; shares sum to 1; `wheelbase` 8 m each.
+  - `levelVehicle` of a level with the train is `combinedVehicle`'s train: id `train`, name "Train", 28,000 kg, 12 axles at 0, 1.5, 6.5, 8, 11, 12.5, 17.5, 19, 22, 23.5, 28.5 and 30 m, with the labels in Conventions.
+  - **Static:** the envelope sweeps all 12 axles across the road, as for any convoy. **Simulation:** three carriages, each a rigid body, following at the convoy gap; the run is won when all three are past the goal.
+  - **Determinism:** the Railway truss reference's run, twice, is identical bit for bit; its fingerprint is in `hashes-world.json` and matches in Node, Chromium and WebKit.
+  - **Time:** on the Railway truss reference, the static envelope at most 150 ms and the simulation at most 1.5 s in Node (targets).
+    - *Probed 2026-12-18* (scratch worktree with both vehicles added): reference envelope **63 to 70 ms**; simulation **18.67 s simulated in 746 to 782 ms (0.67 to 0.70 ms a frame)**, against the truck on the same bridge 10.0 s in 271 ms (0.45 ms a frame); run twice → identical. (Three optimiser runs were running alongside, so these are upper values.)
+  - Main levels: no main level lists a locomotive or wagon; their fingerprints don't change (they don't use the new entries).
+- **AC-M18-23** `[Logic]` (§5, §9; M5, M9, M13). **"The train" in what you read, and the sandbox choice.**
+  - The result's `vehicle` is "train"; banners read "The train fell into the gap." and "The train was left hanging off the edge."; the margin message reads "the train fell into the gap (…)"; the diagnosis card's sentences say "the train" (*probed 2026-12-18:* today they say "the locomotive" in the margin message and "the vehicle's front wheels" in the card).
+  - Axle labels in cards and Force Analysis name the carriage: "Wagon 2, rear axle".
+  - With question 3 (a): the sandbox picker offers "Train (28.0 t)" last; choosing it puts the three carriages on the road; `vehicleChoiceOf(['locomotive', 'wagon', 'wagon'])` is `'train'`; a lone locomotive or wagon is no choice (null).
+  - Every message for the car, truck, heavy truck and two trucks is unchanged (the M5, M9 and M13 text fixtures pass as today).
+- **AC-M18-24** `[Browser]` (§4, §5; M14; M12). **The train's look.**
+  - In Test mode and the replay on the Railway truss, three carriages are drawn: a locomotive and two wagons, body `#446655`, cream trim, wagons with roundels "1" and "2". `getDrawnVehicles()` reports types `locomotive`, `wagon`, `wagon`, numbers null, 1, 2.
+  - In Force Analysis (vehicle load case) the train's ghost is drawn as three carriages over its 12 wheel points.
+  - Contrast (M14's rule C4): the body against the scenery and each material at least the design check's figures (ΔE2000 ≥ 15 from every material colour; *computed in the design check, 2026-12-17*: at least 23.7 from every reserved and material colour).
+  - With question 3 (a): in the sandbox, by touch at 1024 × 768, the picker offers the train and the train crosses a sandbox bridge.
+
+#### The Railway truss
+- **AC-M18-25** `[Logic]` (§7, §8, §9, §12; M11, M15). **Railway truss (the second pack's level 3 for now; level 5 after M18c).**
+  - **Geometry:** `id` "railway-truss", `name` "Railway truss", `pack` "world", `difficulty` 4 `(check in play-test)`. Rock banks with vertical faces at x = 0 and x = 24; road (the track) from (0, 0) to (24, 0); goal x = 25. Anchors A1 (0, 0) pin, A2 (24, 0) roller. Build area x −1 to 25, y −4 to 5 (above and below the track). `gridSpacing` 1. `mirrorAxisX` 12. **Vehicles: the train. Materials: road, steel.**
+  - The level note includes "Carry the whole train: a locomotive and two wagons." `(check in play-test)`.
+  - **Reference:** a steel truss above and below the track: road pieces every 2 m; a top chord 2.5 m above and a bottom chord 2.5 m below, each from the panel point at x = 2 to x = 22, joined to the anchors by sloping end pieces; steel verticals at every panel point, above and below; steel diagonals in every panel, sloping down towards the middle above the track and up towards it below. **33 joints, 78 members (12 road, 66 steel).**
+    - *Probed 2026-12-18* (8 t wagons): **$28,176**; static stable, **88%** (a steel chord); simulation **win, 18.67 s**; the three carriages finish; **Margin: passes, robust** (4.63 s). With the locomotive alone: 76%, win 11.35 s.
+    - *Probed 2026-12-18:* 2 m deep above and below ($25,182): the train → lose (a chord pulled apart, 5.72 s), the locomotive alone → win (91%). 3 m above only ($16,840): lose with any of the three loads (the road, acting as the bottom chord, pulled apart).
+  - **Calibration** (D17; difficulty 4): from the optimiser's best with the train, **$23,860** (seed 1, 300 steps, from the reference) → **budget $34,200, ★★ $29,630, ★★★ $25,050**. The reference ($28,176) earns ★★.
+    - *Probed 2026-12-18* (8 t wagons): `optimize-level railway-truss --start reference --steps 300` → seed 1 $23,860, seed 2 $24,743 (budget $35,500 from seed 2). Values change if question 4 changes the wagon's mass.
+  - **Lesson check:** **no lesson row** (question 4, recommended (a)). The level's lesson ("a long, heavy train needs a deep truss, above and below the track") is carried by the wrong attempt and its card, not by a lesson-check row.
+    - *Probed 2026-12-18, the planned "locomotive only" row:* with 8 t wagons, the optimiser's best for the locomotive alone is **$24,011** (seed 1; seed 2 $25,239; from a 2 m deep start, both seeds stay at $25,182) and **it carries the whole train** (93%, win, robust, 1.1× wins). The train's best is $23,860. So designing for the locomotive alone costs nothing extra: **no lesson** (0%, against the 10% rule).
+    - *Probed 2026-12-18, 12 t wagons (a 36 t train):* the locomotive's best ($24,011) fails with the train (a steel chord at 104%); the train's best is **$26,300** (seed 1 from a ±3 m box; seed 2 $27,612): **+9.5%**, just under the 10% rule, so the row would fail. The ±2.5 m reference doesn't carry the 36 t train robustly; the ±3 m box ($31,280) does (83%, robust). With 16 t wagons the ±3 m box fails (a chord at 100%, lose at 10.93 s); a 16 t level is not probed.
+  - **Hints** (draft, `(check in play-test)`):
+    - Hint 1: "The whole train is on the bridge at once: about 28 tonnes, more than twice the locomotive. Build a deep truss."
+    - Hint 2: "The track can't be the truss's bottom edge: it would be pulled apart. Put steel chords above and below it, and tie them together with verticals and diagonals."
+    - Why: "Railway bridges carry long, heavy trains, so they are usually deep steel trusses. The deeper the truss, the less its top and bottom edges are squeezed and pulled."
+  - **Known designs:** (`tests/fixtures/known-designs/railway-truss.json`), all Road and Steel, the train with 8 t wagons. *Probed 2026-12-18* (`probe --design --margin`, `--heavier 1.1`):
+    - **$23,860**, the optimiser's best with the train: 33 joints, 69 members (12 road); static 86%; win 18.68 s; robust (5.89 s); 1.1× wins. ★★★.
+    - **$24,011**, the optimiser's best with the locomotive alone: 33 joints, 70 members (12 road); with the train static 93%; win 18.68 s; robust (6.05 s); 1.1× wins. ★★★.
+    - **$28,176**, the reference (88%, robust, 1.1× wins). ★★.
+    - **$31,280**, the ±3 m box (76%, robust). ★.
+    - A near miss, kept out of the fixture (it loses): the ±2 m box, $25,182: the train → lose at 5.72 s (a chord pulled apart); the locomotive alone → win (91%).
+  - **Wrong attempt** (`tests/fixtures/levels-wrong/railway-truss.json`): a truss above the track only, as on the first levels: a steel top chord 3 m up, verticals and diagonals, **the track as the bottom chord**. 22 joints, 45 members (12 road, 33 steel).
+    - *Probed 2026-12-18:* **$16,840**; static stable but 258%; simulation lose (vehicle_fell, 1.4 s), first failure **the road M6 pulled apart (120 kN) at mid-span**; card **`bottom-chord-tension`, "The bottom chord was pulled apart"** ("Make the truss deeper…", "Use a stronger chord…"). The second fix suggests steel, which this level has, so it fits. Its "what" says "the vehicle's front wheels"; with AC-M18-23 it says "the train's front wheels".
+  - `validate-levels --pack world` passes it; M14's per-level checks run on it.
+- **AC-M18-26** `[Browser]` (§3, §12; M12). **Railway truss by touch.**
+  - At 1024 × 768 with touch: the level opens (all 24 m and the build area in view, as M14's framing check); the toolbar's material buttons are Road and Steel, in one row; Hint 4's Load into editor gives the reference; testing it, the three carriages cross and the result panel shows "Passed!".
+- **AC-M18-27** `[Manual]`. **Play-test of M18b2** (below).
+
+### Implementation tests expected (M18b2)
+- **Unit:** the two vehicle entries; `combinedVehicle` for a train (id, name, axle offsets and labels); `vehicleChoiceOf` and the train choice; "the train" in the banner, the margin message and the card sentences; `splitLoad('train')`.
+- **Integration:** the Railway truss reference, known designs and wrong attempt (static against simulation; the card); determinism (world fingerprint); `validate-levels --pack world`; `lessons --pack world`.
+- **Browser:** the train drawn (types, colours, roundels), the Force Analysis ghost, the Railway truss by touch, and (question 3 (a)) the sandbox train by touch.
+
+### Manual sign-off (M18b2)
+- [ ] The train looks like a train (locomotive and two wagons), reads apart from the trucks, and its crossing (about 19 s) doesn't drag.
+- [ ] "The train fell into the gap" and "Wagon 2, rear axle" read naturally.
+- [ ] Railway truss: the hint about the whole train helps; building above and below the track feels natural; the budget and stars feel fair.
+- [ ] In the sandbox, the train is fun on your own bridges (question 3).
+
+*CI time budget (M18b2, estimate):* about **3.5 minutes** of new tests: unit and integration about 1 minute (each train simulation about 0.8 s; the Railway truss margin check about 5 s; `validate-levels --pack world` grows by about 10 s); 4 browser tests (the train drawn, its Force Analysis ghost, the level by touch, the sandbox train) at 20 to 30 s each (a train crossing is about 19 s of game time, run on the fake clock). Optimiser runs (about 4 to 5 minutes each at 24 m) stay in `calibrate-check`. With M18b1, M18b adds about **6.5 minutes**; no acceptance job passes about 20 minutes.
+
+---
+
+## Earlier criteria and tests that M18b affects
+**Need a dated revision and a replacement copy in `tests/m18-updates/`** (question 5):
+
+| Slice | Criterion | File | Why it fails | The copy |
+|---|---|---|---|---|
+| M18b2 | AC-M5-20 (the vehicle picker) | `tests/acceptance/m05/vehicle-picker.spec.ts` (line 35) | expects exactly four options | expect the four, then "Train (28.0 t)" (only with question 3 (a)) |
+| M18b2 | (unit, M5) | `tests/unit/core/vehicles.test.ts` (lines 7 and 15) | `VEHICLE_CHOICES` mapped to exactly four | add the train (only with question 3 (a)) |
+| M18b2 | AC-M14-09 (vehicle looks) | `tests/acceptance/m14/vehicles-looks.test.ts` (lines 18 and 60) | loops over `VEHICLE_IDS` against a three-row table; type errors | loop over `ROAD_VEHICLE_IDS` |
+| M18b2 | AC-M14-10/11 (vehicles drawn) | `tests/acceptance/m14/vehicles-drawn.test.ts` (lines 105, 140) and `tests/support/hook-m14b.ts` (`VehicleType`) | type errors: `'locomotive'` isn't a `VehicleType` | widen `VehicleType` to `VehicleId` |
+| M18b1 | AC-M18-05 (approved) | its own criterion | "no Next level button at a pack's last level" | a dated revision: "Bridge book" there (AC-M18-18) |
+
+*Probed 2026-12-18:* `tsc --noEmit` on the scratch worktree with both vehicles added → exactly these type errors (`src/core/vehicles.ts:116`, `vehicles-drawn.test.ts:105` and `:140`, `vehicles-looks.test.ts:60` three times), apart from M18a's stone ones. `grep` for `VEHICLE_IDS` and `VEHICLE_CHOICES` in `tests/` → the two files above.
+
+**Don't need a revision** (checked): the M6 and M11 level lists (the train is only on a world level); the main levels' fingerprints and calibration (no main level uses the train or a card); AC-M10-13 (default output); AC-M15's main lesson table.
+
+## What the build chat re-runs (M18b)
+- **M18b1** (card field, result panel, level select, book, a world level):
+  - every browser milestone's acceptance and e2e once (the result panel and level select are on every screen path);
+  - `--only M6,M11,M13,M18` locally (result panel, level select, the pack);
+  - after that, the pack-only set for world-level changes (M18a's rule).
+- **M18b2** (vehicles in the core table, banner and card wording, vehicle drawing, the sandbox picker):
+  - `npm run typecheck` with the copies swapped in;
+  - `--only M5,M9,M13,M14,M18` (vehicles, cards, banner, looks); M12 for the sandbox picker by touch;
+  - `npm run test:determinism` (main and world): the main fingerprints must not move (no main level uses the train);
+  - **no `calibrate-check` on main levels** (their vehicles and the solver are unchanged); `calibrate-check --pack world` for the Railway truss.
+  - A new vehicle is core code, so this step can't use the pack-only set (the architect's note, section 4).
+- **Size:** the card and book UI about 3 to 5 KB with CSS; three cards about 1.2 KB; the viaduct about 2.5 KB; the train's entries and looks about 1.5 to 2.5 KB; the Railway truss about 2.5 KB. *Target after M18b:* at most **330,000 bytes** (to be measured; limit 370,143).
+
+## Questions for you (M18b)
+1. **Split and order.** M18b has 12 criteria, so two slices: M18b1 (cards, bridge book, Stone viaduct) and M18b2 (train, Railway truss). **Recommended: yes, M18b1 first.** Alternatives: train first; or one slice (too big).
+2. **Stone viaduct lesson rows (piers).** Question 1 ruled out comparing stone with wood, not lessons about piers. Without both piers no design exists (*probed*). **Recommended: add the two rows ("Short arches need piers", "One pier is not enough")**, using the existing runs `pier-without` and `one-pier`. Alternative: no lesson row (the wrong attempt and its card carry it).
+3. **The train in the sandbox.** **Recommended: (a) add "Train (28.0 t)" to the picker** (revising two M5 tests, above). Alternative: (b) only on the Railway truss (no revision).
+4. **The Railway truss's lesson.** With 8 t wagons, a bridge built for the locomotive alone carries the whole train at no extra cost (*probed*), so a "locomotive only" lesson row would teach nothing. With 12 t wagons the difference is 9.5%, just under the 10% rule; heavier wagons break the reference. **Recommended: (a) keep 8 t wagons and drop the lesson row;** the level teaches "build deep, above and below the track" through the wrong attempt (the track pulled apart, "The bottom chord was pulled apart"). Alternatives: (b) 12 t wagons with the ±3 m box as the reference, still no row (the train is heavier, but the lesson is no stronger); (c) 12 t wagons and a looser rule for this level (a special case, not recommended). Honestly: the lesson is weak as a "whole train against one locomotive" lesson; it is sound as a "deep truss" lesson.
+5. **Revising earlier tests** (the table above), as M18a: copies in `tests/m18-updates/`. **Recommended: yes.**
+6. **Card examples.** Stone arch: Alcántara (recommended) or Rialto. Stone viaduct: Charles Bridge (agreed). Railway truss: Hayden Railroad Bridge (recommended; its span and "why" are still to source) or a card naming only the truss type. **Recommended: as listed; the facts are confirmed before the slice ships.**
+
+## Pass 2 probes (M18b, 2026-12-18)
+Scratch worktree `m18a/wt6` (`HEAD` plus the stone entry at 20 kN and $70/m, and the two vehicles; the wagon's mass from `WAGON`), scripts `via.ts` (viaducts), `rail.ts` (railway trusses), `simtime.ts`, `card.ts`, `det.ts`, `tens.ts`; levels and logs in the scratchpad's `m18b/` folder. Nothing in this repo's `src/` or `tests/`. Levels 9 and 10: not used.
+- **Stone viaduct:** 18 m with three 6 m arches (1 m panels) → win, robust, $9,288; with 1.5 m panels → stone pulled apart under its own weight. 24 m with three 8 m arches and 16 m with two 8 m arches (parabola shapes, springing −1.5 and −2) → lose (stone pulled apart at t < 0.3 s): **8 m arches were not found to work**, so the level uses 6 m. One pier with a 12 m arch and a 6 m arch (the Stone arch's reference reused) → lose ($6,637, stone pulled apart at 4.27 s). The optimiser's pier report: only both piers give a design.
+- **Railway truss:** see AC-M18-25. Through truss 3 m (track as bottom chord) at 24 and 32 m: lose. Box truss ±3 m at 32 m: lose with the train and with the locomotive alone. Optimiser runs (8 t wagons, 300 steps): the train, seeds 1 and 2 → $23,860, $24,743; the locomotive alone → $24,011, $25,239 (from the reference) and $25,182 twice (from the ±2 m box, no improvement). 12 t wagons: from the ±2.5 m reference → $79,963 both seeds (the start isn't robust, so the search goes wrong); from the ±3 m box → $26,300, $27,612. A 16 t run was stopped unfinished (its start already fails).
+
+
+---
 
 ## Answers so far (the user, 2026-12-17; recorded here, not yet "approved criteria")
 - **D1:** the ID is **M18**. The number of slices is decided after the other decisions.
@@ -402,6 +635,7 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
 - **Twelfth batch (2026-12-17), "Yes to all", on the five open questions of the pass 2 rewrite:** (1) no wood on stone levels is **settled** (no longer tentative); (7) stone costs **$70/m**; (8) **option A**: the Stone arch carries a **car**, and stone pulls up to **20 kN** (±5); (9) the stone card gets **both stone variants** and the **"Stone" name fix**; (10) the **bridge 10 backlog** is recorded (Charles Bridge as the Stone viaduct's card; a Brooklyn-type level as M18e, after M18d). M18a is **not yet approved**.
 - **Earlier answers, for the record (from the planning handoff, 2026-12-17):** question 1 = (b) was first given as **tentative** ("revisit after the stone-only probes come back"); question 6 = (a) "for now", with option (d) (stone with bending) noted as a possible later milestone of its own; question 2 = (a) (copies in `tests/m18-updates/` for AC-M3-08, AC-M14-01, AC-M14-03, AC-M14-08 and the M14 fixture check, plus the four tile-count tests); questions 3, 4 and 5 agreed. The handoff numbers question 6's answer and the car-only note as answers 29 and 30.
 - **Thirteenth batch (2026-12-17):** (1) **M18a approved** (M18a1 and M18a2, AC-M18-01 to 15). (2) Option **(b)**: the optimiser's $2,744 design is the Stone arch's **reference**, so it earns three stars; the first reference ($3,409) becomes a known design. M18b to M18d are not approved.
+- **Fourteenth batch (2026-12-18):** the Stone arch's **reference is the symmetric arch** ($2,974, 13 joints, 28 members, no road tie; it earns ★★), replacing the $2,744 design chosen in the thirteenth batch, which stays as the cheapest known design and sets the stars. The user then asked for **M18b pass 2**.
 - **Eighth batch (2026-12-17):** M18 in **four slices** (M18a the pack foundation, stone and the Stone arch; M18b the train, cards, bridge book, Stone viaduct and Railway truss; M18c Covered wooden truss, Tied arch, Steel arch; M18d given towers, ship channel, Cable-stayed, Cantilever, Suspension); nine levels in the order above; start pass 2 with M18a.
 
 ## Pass 1 probes (2026-12-17, kept for slices b to d)
@@ -449,7 +683,7 @@ How a row works (`src/validation/lessons.ts`): a level ID maps to checks `{ less
 ### 5. The train
 - **No schema change:** a level's `vehicles` list is already a convoy (`levelVehicle` → `combinedVehicle`, `CONVOY_GAP` 3 m between carriages). Add `locomotive` and `wagon` to `VEHICLE_IDS` (`src/core/vehicles.ts`) and use `"vehicles": ["locomotive", "wagon", "wagon"]`.
 - *Probed 2026-12-17:* `train.ts` with a locomotive 12 t (4 axles at 0, 1.5, 6.5 and 8 m: 29.4 kN each) and wagons 8 t (19.6 kN each): 28 t, 12 axles, 30 m from first to last axle. The static envelope takes 15 to 32 ms; the simulation runs all three carriages (16 m arch: win at 16.0 s, 0.69 s in Node; 32 m cable-stayed: win at 21.3 s, 1.5 s in Node). The heavy truck's largest axle is 26.5 kN, so the road (120 kN) carries each axle; wheel loads split between a road piece's two joints by position, as today.
-- **The simulation's vehicle code** (`src/physics/dynamic/vehicles.ts`) handles any number of axles; each carriage is a rigid body and the carriages follow each other at the convoy gap, so a train needs no physics change. Messages would say "the Locomotive" or "the Wagon" rather than "the train" (now AC-M18-17).
+- **The simulation's vehicle code** (`src/physics/dynamic/vehicles.ts`) handles any number of axles; each carriage is a rigid body and the carriages follow each other at the convoy gap, so a train needs no physics change. Messages would say "the Locomotive" or "the Wagon" rather than "the train" (now AC-M18-23).
 - **The parked ladder (M17):** the train becomes a rung (`["locomotive", "wagon", "wagon"]`) with no save change, because conditions would have their own key. Note for M17: on levels 1 to 10 (8 to 20 m) the train would act like its locomotive alone (probe above), so it's a "heavy single vehicle" rung there.
 
 ### 6. The level select and unlocking
