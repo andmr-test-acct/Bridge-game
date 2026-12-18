@@ -1,0 +1,230 @@
+// M18a2 acceptance: the Stone arch, the second pack's level 1 (AC-M18-13). Logic only (plus the two tools, run as commands).
+//
+// Contract (docs/acceptance/M18-real-bridges.md, Conventions (M18a2) and AC-M18-13):
+//   src/levels/world/stone-arch.json is the level (`WORLD_LEVEL_JSON = [stoneArch]`); the registry (src/levels/packs.ts) lists it
+//   as the world pack's only level. tests/fixtures/m18/stone-arch-draft.json is the probed draft the build may start from.
+//   Geometry, the symmetric reference (13 joints, 28 members, $2,974, ★★), the calibration ($4,000 / $3,440 / $2,880, the stored
+//   best $2,744 with seed 3, 300 steps, fromKnown), two hints and a why text without wood or steel, no lesson check, and the five
+//   known designs in tests/fixtures/known-designs/stone-arch.json. `validate-levels --pack world` passes it; `lessons --pack
+//   world` prints "1 Stone arch  no lesson to check". Hint and why wording is "(check in play-test)": only its intent is checked.
+import { describe, expect, it } from 'vitest';
+import { Editor } from '../../../src/core/editor';
+import type { LevelSpec } from '../../../src/core/level';
+import { MATERIALS } from '../../../src/core/materials';
+import { MOOD_IDS } from '../../../src/core/mood-ids';
+import { toolbarMaterials } from '../../../src/ui/toolbar';
+import { knownDesignCost, lessonsFor } from '../../../src/validation/lessons';
+import { runsFor } from '../../../src/validation/restricted';
+import { checkReference } from '../../../src/validation/robustness';
+import { createSimulation } from '../../../src/physics/dynamic/simulation';
+import { analyseDesign } from '../../../src/physics/static/analyse';
+import { costOf, designIn, knownDesigns, referenceDesign, referenceFromFixture, stoneArch, worldPack } from '../../support/m18-stone';
+import { referenceFixture, shippedStoneArchRaw, type Json } from '../../support/m18-stone-data';
+import { npmScript } from '../../support/validation';
+
+type Spec = LevelSpec & { pack?: string; mood?: string; description?: string; hints?: { text: string[] }; why?: string; calibration?: { bestCost: number; seed?: number; steps?: number; fromKnown?: boolean; design?: unknown } };
+const spec = () => stoneArch() as Spec;
+const stars = (level: LevelSpec, cost: number) => (cost > level.budget ? 0 : cost <= level.stars.three ? 3 : cost <= level.stars.two ? 2 : 1);
+const pairs = (d: ReturnType<typeof referenceDesign>, level: LevelSpec) => {
+  const pos = new Map<string, string>();
+  for (const a of level.anchors) pos.set(a.id, `${a.x},${a.y}`);
+  for (const j of d.joints) pos.set(j.id, `${j.x},${j.y}`);
+  return d.members.map((m) => `${[pos.get(m.a), pos.get(m.b)].sort().join('|')}:${m.material}`).sort();
+};
+
+describe('AC-M18-13: the level’s geometry', () => {
+  it('AC-M18-13: the world pack lists the Stone arch first: id "stone-arch", name "Stone arch", pack "world", a mood from the list', () => {
+    expect(worldPack().levels[0].id).toBe('stone-arch');
+    const l = spec();
+    expect([l.id, l.name, l.pack]).toEqual(['stone-arch', 'Stone arch', 'world']);
+    expect(MOOD_IDS as readonly string[]).toContain(l.mood);
+    expect(l.difficulty, 'a difficulty (3, check in play-test)').toBeGreaterThanOrEqual(1);
+  });
+
+  it('AC-M18-13: rock banks with vertical faces at x = 0 and x = 12, road (0, 0) to (12, 0), goal x = 13; anchors A1 (0, 0) pin, A2 (12, 0) roller, A3 (0, −1.5) pin, A4 (12, −1.5) pin', () => {
+    const l = stoneArch();
+    expect(l.road).toEqual({ start: { x: 0, y: 0 }, end: { x: 12, y: 0 } });
+    expect(l.goal).toMatchObject({ x: 13 });
+    expect(l.anchors.map((a) => [a.id, a.x, a.y, a.support ?? 'pin'])).toEqual([
+      ['A1', 0, 0, 'pin'],
+      ['A2', 12, 0, 'roller'],
+      ['A3', 0, -1.5, 'pin'],
+      ['A4', 12, -1.5, 'pin'],
+    ]);
+    expect(l.anchors.every((a) => a.type === 'rock')).toBe(true);
+    const banks = (l.terrain as unknown as { banks: { polygon: { x: number; y: number }[] }[] }).banks;
+    expect(banks.length).toBe(2);
+    const [left, right] = banks.map((b) => b.polygon);
+    expect(Math.max(...left.map((p) => p.x)), 'left bank’s face at x = 0').toBe(0);
+    expect(Math.min(...right.map((p) => p.x)), 'right bank’s face at x = 12').toBe(12);
+    expect(left.filter((p) => p.x === 0).length, 'a vertical face (two corners at x = 0)').toBeGreaterThanOrEqual(2);
+    expect(right.filter((p) => p.x === 12).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('AC-M18-13: build area x −1 to 13 and y −4 to 0 (below the road only); mirror axis 6; a car; materials road and stone', () => {
+    const l = stoneArch();
+    expect(l.buildArea).toEqual({ minX: -1, minY: -4, maxX: 13, maxY: 0 });
+    expect(l.mirrorAxisX).toBe(6);
+    expect(l.vehicles).toEqual(['car']);
+    expect([...l.materials].sort()).toEqual(['masonry', 'road']);
+    expect(l.gridSpacing, 'the reference needs the 0.25 m grid for its heights, so the grid can go that fine').toBeLessThanOrEqual(0.5);
+  });
+
+  it('AC-M18-13: a tap above the road is refused with "Outside the build area"; below it, a member is accepted (so the refusal is about the area)', () => {
+    const editor = new Editor(stoneArch());
+    const above = editor.validateMember({ x: 3, y: 0.5 }, { x: 4, y: 0.5 }, 'road');
+    expect(above.ok).toBe(false);
+    expect(above.reason).toBe('Outside the build area');
+    expect(editor.validateMember({ x: 3, y: -0.5 }, { x: 4, y: -0.5 }, 'masonry').ok).toBe(true);
+    expect(editor.validateMember({ x: 3, y: -0.5 }, { x: 4, y: -0.5 }, 'wood').reason, 'wood is not on this level').toBe('Wood is locked on this level');
+  });
+
+  it('AC-M18-13: the level note says to build below the road (check in play-test: the words, not the wording)', () => {
+    expect(spec().description ?? '').toMatch(/below the road/i);
+  });
+
+  it('AC-M18-13: the toolbar for this level is Road then Stone (toolbarMaterials)', () => {
+    const level = stoneArch();
+    const fn = toolbarMaterials as unknown as (...a: unknown[]) => string[];
+    expect(fn(level, worldPack())).toEqual(['road', 'masonry']);
+  });
+});
+
+describe('AC-M18-13: the reference (a symmetric stone arch)', () => {
+  it('AC-M18-13: 13 joints and 28 members (8 road, 20 stone): road joints at x = 1.5 to 10.5 (y = 0), ring joints at y = −0.75, −0.5, −0.25, [crown at the road joint (6, 0)], −0.25, −0.5, −0.75', () => {
+    const level = stoneArch();
+    const d = referenceDesign(level);
+    expect(d.joints.length).toBe(13);
+    expect(d.members.length).toBe(28);
+    expect(d.members.filter((m) => m.material === 'road').length).toBe(8);
+    expect(d.members.filter((m) => m.material === 'masonry').length).toBe(20);
+    const at = (x: number) => d.joints.filter((j) => Math.abs(j.x - x) < 1e-9).map((j) => j.y).sort((a, b) => b - a);
+    expect(at(1.5)).toEqual([0, -0.75]);
+    expect(at(3)).toEqual([0, -0.5]);
+    expect(at(4.5)).toEqual([0, -0.25]);
+    expect(at(6), 'the crown of the arch is the road joint at (6, 0)').toEqual([0]);
+    expect(at(7.5)).toEqual([0, -0.25]);
+    expect(at(9)).toEqual([0, -0.5]);
+    expect(at(10.5)).toEqual([0, -0.75]);
+  });
+
+  it('AC-M18-13: it is the criterion’s design: the same members between the same points as tests/fixtures/m18/stone-arch-reference.json, and symmetric about x = 6', () => {
+    const level = stoneArch();
+    const d = referenceDesign(level);
+    expect(pairs(d, level)).toEqual(pairs(referenceFromFixture(level), level));
+    const mirror = (p: string) => p.split('|').map((pt) => { const [x, y] = pt.split(':')[0].split(',').map(Number); return `${12 - x},${y}`; }).sort().join('|');
+    const withMat = pairs(d, level).map((s) => ({ ends: s.split(':')[0], mat: s.split(':')[1] }));
+    const set = new Set(pairs(d, level));
+    for (const m of withMat) expect(set.has(`${mirror(m.ends)}:${m.mat}`), `${m.ends} (${m.mat}) has its mirror image`).toBe(true);
+    expect(JSON.stringify(level.reference)).toContain('"M28"');
+    expect(referenceFixture()).toBeDefined();
+  });
+
+  it('AC-M18-13: it costs $2,974 and passes with the margin check; the road governs the static envelope (62%) and the most-pulled stone carries about 10 kN', () => {
+    const level = stoneArch();
+    const d = referenceDesign(level);
+    expect(costOf(level, d)).toBe(2974);
+    const r = checkReference(level, d);
+    expect([r.passes, r.robust]).toEqual([true, true]);
+    const sim = createSimulation(level, d);
+    expect(sim.runUntilDone(70).outcome).toBe('win');
+    const env = analyseDesign(level, d, { loadCase: 'envelope' });
+    expect(env.stable).toBe(true);
+    const roadId = d.members.find((m) => m.id === env.critical?.id)?.material;
+    expect(roadId, 'the road governs (M5, the piece beside the crown)').toBe('road');
+    expect(env.critical!.utilisation).toBeGreaterThan(0.6);
+    expect(env.critical!.utilisation).toBeLessThan(0.64);
+    const pulls = d.members.filter((m) => m.material === 'masonry').map((m) => env.members[m.id]).filter((m) => m.state === 'tension');
+    expect(pulls.length, '6 of the 20 stone pieces pull at some car position (4 posts, 2 braces): at least some do').toBeGreaterThan(0);
+    expect(Math.max(...pulls.map((m) => m.force)), 'the most-pulled pieces carry about 10.0 kN').toBeGreaterThan(9.5);
+    expect(Math.max(...pulls.map((m) => m.force))).toBeLessThan(10.5);
+  });
+
+  it('AC-M18-13: with the truck it loses (so the level is for a car): a truck version of the level fails the reference', () => {
+    const level = { ...stoneArch(), vehicles: ['truck'] } as LevelSpec;
+    const r = createSimulation(level, referenceDesign(stoneArch())).runUntilDone(70);
+    expect(r.outcome).toBe('lose');
+  });
+});
+
+describe('AC-M18-13: calibration, stars and hints', () => {
+  it('AC-M18-13: budget $4,000, ★★ at $3,440 and ★★★ at $2,880; the reference earns ★★ (the three-star bridge is cheaper than the hint’s)', () => {
+    const level = stoneArch();
+    expect([level.budget, level.stars.two, level.stars.three]).toEqual([4000, 3440, 2880]);
+    expect(stars(level, costOf(level, referenceDesign(level)))).toBe(2);
+    expect(costOf(level, referenceDesign(level)) - level.stars.three, 'about $100 over the three-star line').toBeLessThan(120);
+  });
+
+  it('AC-M18-13: the stored calibration is { bestCost 2744, seed 3, steps 300, fromKnown true } with its design, which costs $2,744 and is one of the known designs', () => {
+    const raw = shippedStoneArchRaw() as Json & { calibration?: Spec['calibration'] };
+    const cal = raw.calibration!;
+    expect(cal, 'the level file keeps its calibration (the build strips it from shipped bundles only)').toBeDefined();
+    expect([cal.bestCost, cal.seed, cal.steps, cal.fromKnown]).toEqual([2744, 3, 300, true]);
+    const level = stoneArch();
+    const d = designIn(level, cal.design);
+    expect(costOf(level, d)).toBe(2744);
+    expect(knownDesigns(level).map((k) => k.cost)).toContain(2744);
+    expect(stars(level, 2744)).toBe(3);
+  });
+
+  it('AC-M18-13: two text hints and a why text, in everyday words about stone and an arch, none mentioning wood or steel', () => {
+    const l = spec();
+    expect(l.hints?.text.length).toBe(2);
+    for (const t of [...l.hints!.text, l.why ?? '']) {
+      expect(t.length).toBeGreaterThan(20);
+      expect(t, 'no wood or steel on a stone level').not.toMatch(/\b(wood|wooden|steel)\b/i);
+    }
+    expect(l.hints!.text.join(' ').toLowerCase()).toContain('arch');
+    expect(l.hints!.text.join(' ').toLowerCase()).toContain('stone');
+    expect((l.why ?? '').toLowerCase()).toMatch(/car/);
+    expect((l.why ?? '').toLowerCase()).toMatch(/truck/);
+  });
+
+  it('AC-M18-13: lesson check: none: lessonsFor and runsFor of "stone-arch" are empty', () => {
+    expect(lessonsFor('stone-arch')).toEqual([]);
+    expect(runsFor('stone-arch')).toEqual([]);
+  });
+});
+
+describe('AC-M18-13: known designs', () => {
+  it('AC-M18-13: five known designs, all Road and Stone with their stored costs ($2,744, $3,409, $3,849, $4,254, $4,797), winning on the level; the first three pass the margin (the last two only fail on the budget)', () => {
+    const level = stoneArch();
+    const known = knownDesigns(level);
+    expect(known.map((k) => k.cost)).toEqual([2744, 3409, 3849, 4254, 4797]);
+    for (const k of known) {
+      expect(new Set(k.design.members.map((m) => m.material)), k.name).toEqual(new Set(['road', 'masonry']));
+      expect(costOf(level, k.design), `${k.name}: stored cost`).toBe(k.cost);
+      expect(createSimulation(level, k.design).runUntilDone(70).outcome, k.name).toBe('win');
+      expect(Math.min(...k.design.joints.map((j) => j.y)), `${k.name}: springing at −1.5, no deeper than the ledges`).toBeGreaterThanOrEqual(-1.5);
+    }
+    for (const k of known.slice(0, 3)) expect(knownDesignCost(level, 'level', k.design), `${k.name} passes the margin`).toBe(k.cost);
+    expect(known.map((k) => stars(level, k.cost))).toEqual([3, 2, 1, 0, 0]);
+  });
+
+  it('AC-M18-13: the cheapest known design is the optimiser’s $2,744 (the reference is $2,974, not the cheapest)', () => {
+    const level = stoneArch();
+    expect(Math.min(...knownDesigns(level).map((k) => k.cost))).toBe(2744);
+    expect(costOf(level, referenceDesign(level))).toBeGreaterThan(2744);
+  });
+});
+
+describe('AC-M18-13: the tools on the world pack', () => {
+  it('AC-M18-13: validate-levels --pack world passes the Stone arch with no errors (reference, margin, calibration, budget, stars, hints)', { timeout: 120_000 }, () => {
+    const r = npmScript('validate-levels', ['--pack', 'world'], 100_000);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toContain('stone-arch');
+    expect(r.stdout).toMatch(/1 passed, 0 failed/);
+    expect(r.stdout).toMatch(/margin/);
+    expect(r.stdout).not.toMatch(/✗/);
+  });
+
+  it('AC-M18-13: lessons --pack world prints one row "1 Stone arch  no lesson to check", the figures columns empty, and exits 0', { timeout: 120_000 }, () => {
+    const r = npmScript('lessons', ['--pack', 'world'], 100_000);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout.match(/no lesson to check/g)?.length).toBe(1);
+    expect(r.stdout).toMatch(/^\s*1 Stone arch\s+no lesson to check\s*$/m);
+    expect(r.stdout, 'no dollar figures in the row').not.toMatch(/Stone arch.*\$/);
+    expect(MATERIALS.masonry.name).toBe('Stone');
+  });
+});
+
