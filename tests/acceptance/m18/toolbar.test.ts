@@ -36,6 +36,14 @@ describe('AC-M18-06: toolbarMaterials', () => {
     expect(toolbar.toolbarMaterials({ ...fx, materials: ['road'] }, world)).toEqual(['road']);
   });
 
+  it('AC-M18-06: a world level whose materials omit road still gets Road, first, then its own materials in table order', async () => {
+    const { toolbar, packs } = await withFixturePack();
+    const world = packs.PACKS[1];
+    const fx = world.levels[0];
+    expect(toolbar.toolbarMaterials({ ...fx, materials: ['steel', 'cable'] }, world)).toEqual(['road', 'steel', 'cable']);
+    expect(toolbar.toolbarMaterials({ ...fx, materials: ['cable', 'wood'] }, world)).toEqual(['road', 'wood', 'cable']);
+  });
+
   it('AC-M18-06: the same level gives four on the main toolbar and its own on the world toolbar', async () => {
     const { toolbar, packs } = await withFixturePack();
     const fx = packs.PACKS[1].levels[0];

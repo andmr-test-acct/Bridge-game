@@ -7,11 +7,14 @@
 //   tools/lib/levels.ts exports packProblems(packs = PACKS): string[] (an assumption, see the report): the problems that
 //   `validate-levels --all-packs` prints for the packs' IDs and `pack` fields, word for word as AC-M18-01 gives them.
 //   Test builds and Vitest read globalThis.__bridgePackOverrides (a pack's raw levels by pack id) when src/levels/packs.ts loads.
+import fs from 'node:fs';
+import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BUNDLED_LEVEL_JSON, LEVELS } from '../../../src/levels';
 import { WORLD_LEVEL_JSON } from '../../../src/levels/world';
 import { ALL_LEVELS, PACKS, packOf } from '../../../src/levels/packs';
 import { PLAN_IDS, PLAN } from '../../support/m11';
+import { REPO_ROOT } from '../../support/repo';
 import { clearPackOverrides, withFixturePack } from '../../support/m18-node';
 import { fixtureLevels } from '../../support/m18-packs';
 
@@ -90,7 +93,17 @@ describe('AC-M18-01: the checks `validate-levels --all-packs` makes (packProblem
     const stray = { ...fixtureLevels()[0], pack: 'main' }; // listed in world, says main
     const { tools } = await withFixturePack([stray]);
     const problems = tools.packProblems();
-    // The criterion's "<id>" is read as the id of the pack it's listed in; a level ID is accepted too (see the report).
-    expect(problems.some((p) => /pack: "main" doesn't match the pack it's listed in \("(world|world-fixture-1)"\)/.test(p)), problems.join(' | ')).toBe(true);
+    // "<id>" is the id of the pack the level is listed in (agreed 2026-12-18).
+    expect(problems.some((p) => p.includes('pack: "main" doesn\'t match the pack it\'s listed in ("world")')), problems.join(' | ')).toBe(true);
+    expect(problems.some((p) => p.includes('("world-fixture-1")'))).toBe(false);
+  });
+
+  it('AC-M18-01: the ID check runs on every validate-levels run, not only --all-packs (source-level: the tool calls packProblems unconditionally)', () => {
+    const src = fs.readFileSync(path.join(REPO_ROOT, 'tools/validate-levels.ts'), 'utf8');
+    expect(src, 'the tool calls packProblems').toMatch(/packProblems\(/);
+    const lines = src.split('\n');
+    const at = lines.findIndex((l) => /packProblems\(/.test(l));
+    expect(lines[at], 'not on a line guarded by the all-packs flag').not.toMatch(/all-?packs|allPacks/i);
+    expect(lines[at - 1] ?? '', 'not directly under an if on the all-packs flag').not.toMatch(/if\s*\(.*(all-?packs|allPacks)/i);
   });
 });
