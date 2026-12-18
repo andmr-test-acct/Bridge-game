@@ -102,19 +102,25 @@ test('AC-M18-11: Force Analysis: a stone member shows tension or compression lik
   const legend = ((await byTestId(page, 'analysis-legend').textContent()) ?? '').replace(/\s+/g, ' ').trim();
   expect(legend).toBe('Tension Compression Slack');
 
-  // Hover the stone member that pulls hardest (or, if none pulls in this view, the one that is squeezed most).
+  // Hover the stone member that pulls hardest and the one squeezed hardest: each tooltip is today's wording.
   const pulled = stones.filter((m) => m.state === 'tension').sort((x, y) => y.utilisation - x.utilisation)[0];
-  const target = pulled ?? [...stones].sort((x, y) => y.utilisation - x.utilisation)[0];
+  const squeezed = stones.filter((m) => m.state === 'compression').sort((x, y) => y.utilisation - x.utilisation)[0];
+  expect(pulled, 'fixture check: some stone piece pulls at the worst car position (4 posts and 2 braces do)').toBeDefined();
+  expect(squeezed, 'fixture check: some stone piece is squeezed').toBeDefined();
   const d = await design(page);
   const lv = await level(page);
   const pos = (id: string) => d.joints.find((j) => j.id === id) ?? lv.anchors.find((q) => q.id === id)!;
-  const mem = d.members.find((m) => m.id === target.id)!;
-  const [pa, pb] = [pos(mem.a), pos(mem.b)];
-  await moveTo(page, { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 });
   const tip = byTestId(page, 'member-tooltip');
-  await expect(tip).toBeVisible();
-  const word = target.state === 'tension' ? 'Tension' : 'Compression';
-  const cap = target.state === 'tension' ? MATERIALS.masonry.tensionCapacity : target.capacity;
-  await expect(tip).toHaveText(`${target.id}: ${word} ${Math.abs(target.force).toFixed(1)} kN · capacity ${cap.toFixed(1)} kN · ${Math.round(target.utilisation * 100)}% used`);
-  await expect(tip).not.toContainText(/slack/i);
+  for (const target of [pulled, squeezed]) {
+    const mem = d.members.find((m) => m.id === target.id)!;
+    const [pa, pb] = [pos(mem.a), pos(mem.b)];
+    await moveTo(page, { x: 6, y: -3 }); // empty space, so the tooltip is re-made for the next member
+    await moveTo(page, { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 });
+    await expect(tip, `${target.id}'s tooltip`).toBeVisible();
+    const word = target.state === 'tension' ? 'Tension' : 'Compression';
+    const cap = target.state === 'tension' ? MATERIALS.masonry.tensionCapacity : target.capacity;
+    expect(cap, `${target.id}'s capacity is a real figure`).toBeGreaterThan(0);
+    await expect(tip).toHaveText(`${target.id}: ${word} ${Math.abs(target.force).toFixed(1)} kN · capacity ${cap.toFixed(1)} kN · ${Math.round(target.utilisation * 100)}% used`);
+    await expect(tip).not.toContainText(/slack/i);
+  }
 });
