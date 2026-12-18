@@ -87,7 +87,7 @@ describe('AC-M18-13: the level’s geometry', () => {
   it('AC-M18-13: the toolbar for this level is Road then Stone (toolbarMaterials)', () => {
     const level = stoneArch();
     const fn = toolbarMaterials as unknown as (...a: unknown[]) => string[];
-    expect(fn(level, worldPack())).toEqual(['road', 'masonry']);
+    expect(fn(level)).toEqual(['road', 'masonry']);
   });
 });
 
