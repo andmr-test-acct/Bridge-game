@@ -86,7 +86,7 @@ The nine levels, in play order: 1 Stone arch, 2 Covered wooden truss, 3 Stone vi
   4. `packProblems(packs = PACKS): string[]` is exported from `tools/lib/levels.ts`. It returns the pack-ID and `pack`-field problems (AC-M18-01's two messages), so tests can run it on the fixture pack, which the CLI can't take.
   5. In AC-M18-01's message `pack: "<value>" doesn't match the pack it's listed in ("<id>")`, `<id>` is the **pack's** ID, not the level's.
   6. `loadEntries({ allPacks: true })` numbers each level within its own pack. `getPacks()` returns `have` and `need` as `null` for an always-open pack (the main pack).
-  7. `toolbarMaterials(level)` takes the level only (it finds the pack from the level). For a pack level it always includes Road, even if the level's `materials` omits it (wheels roll only on Road), and the order is the level's own `materials` order with Road first. This replaces AC-M18-06's "(level, pack)" and "in material-table order"; main levels are unchanged.
+  7. `toolbarMaterials(level)` takes the level only (it finds the pack from the level). For a pack level it always includes Road, even if the level's `materials` omits it (wheels roll only on Road), and the order stays the material-table order (Road, Wood, Steel, Cable, with the level's unused ones left out), so Road is always first and the buttons keep the same places from level to level. *Revised 2026-12-19 (the user chose the table order over the level's own order).* This replaces AC-M18-06's "(level, pack)"; main levels are unchanged.
   8. The size target after M18a1 stays **313,000 bytes**, an exact "at most" assertion in `size.spec.ts`. M18a2 raises it to **317,000** with its own test.
   9. The pack ID-uniqueness check (and the `pack` match) runs on **every** `validate-levels` run, including `--level <id>` and `--pack <id>` (it is cheap), not only with `--all-packs`.
 
@@ -143,7 +143,7 @@ The nine levels, in play order: 1 Stone arch, 2 Covered wooden truss, 3 Stone vi
 
 #### The toolbar
 - **AC-M18-06** `[Logic]` + `[Browser]` (§3, §6; M12, M13). **A pack-scoped toolbar.**
-  - *Revised 2026-12-19 (the user agreed; test-writer's M18a1 question 7):* the function is `toolbarMaterials(level): MaterialId[]` (it finds the pack from the level), always includes Road for a pack level, and returns the level's own `materials` order with Road first. See Conventions item 7.
+  - *Revised 2026-12-19 (the user agreed; test-writer's M18a1 question 7):* the function is `toolbarMaterials(level): MaterialId[]` (it finds the pack from the level), always includes Road for a pack level, and returns them in material-table order (Road first). See Conventions item 7; the user chose the table order on 2026-12-19.
   - New pure function `toolbarMaterials(level, pack): MaterialId[]` (in `src/ui/toolbar.ts` or a DOM-free helper):
     - `all-materials` (main): exactly today's list, `['road', 'wood', 'steel', 'cable']`, with the level's unavailable ones disabled and titled "Locked on this level" as today. Main levels never show a fifth button.
     - `own-materials` (world): only the level's `materials`, in material-table order, with Road always first.
@@ -325,6 +325,7 @@ None on its own: M18a1 changes nothing you can see in the shipped game. Its manu
 | M18a2 | AC-M14-08 (guide contrast) | `tests/acceptance/m14/looks.test.ts` (line 266) | `probed[masonry]` undefined; a type error | loop over `MAIN_MATERIAL_IDS` |
 | M18a2 | AC-M14-03 (swatches) | `tests/acceptance/m14/look.spec.ts` (line 124) | expects a `material-masonry` button on Heavy river; a type error | loop over `MAIN_MATERIAL_IDS` |
 | M18a2 | (fixture check, M14) | `tests/acceptance/m14/structure-build.test.ts` (line 376) | Heavy river's materials equal `MATERIAL_IDS` | equal `MAIN_MATERIAL_IDS` |
+| M18a2 | AC-M15-01 (known designs) | `tests/acceptance/m15/known-designs.test.ts` | fails on any file in `tests/fixtures/known-designs/` for a level that is not in `LEVELS`; the Stone arch's known designs are a pack level's | skip files for levels that are not main levels; the Stone arch's file lives at `tests/fixtures/m18/known-designs-stone-arch.json` until the build moves it to its criterion path with this copy *(Clarified 2026-12-19, the user agreed; found by the M18a2 test-writer)* |
 
 The three type errors (`Record<MaterialId, …>` literals with four keys) also fail `npm run typecheck` for M14, which is `done`, so the copies must land in the same change as the material.
 *Probed 2026-12-17:* `tsc --noEmit` on the scratch worktree with `masonry` added → exactly those three errors (`look.spec.ts:126`, `looks.test.ts:49`, `looks.test.ts:268`) plus `looks.ts` (the build's own).
