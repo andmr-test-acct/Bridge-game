@@ -32,6 +32,11 @@ The nine levels, in play order: 1 Stone arch, 2 Covered wooden truss, 3 Stone vi
 
 ---
 
+## Calibration notes (all nine levels)
+*Clarified 2026-12-19 (the user agreed; no change to any number or to the schema).* This applies to the calibration paragraph of each of the nine level criteria: Stone arch AC-M18-13, Covered wooden truss AC-M18-28, Stone viaduct AC-M18-19, Tied arch AC-M18-29, Railway truss AC-M18-25, Steel arch AC-M18-30, Cable-stayed AC-M18-35, Cantilever AC-M18-40 and Suspension AC-M18-41.
+- `calibration.bestCost` is the level's engineer's cost, kept for Replay (challenges and marks), planned; no new field.
+- M18 adds no engineer's-cost or challenge fields to the level format; the Replay milestone adds them. The figures found so far are in "Notes for Replay" (near the end).
+
 ## M18a1: Level packs (foundation)
 **Goal:** the game can hold a second pack without changing the first ten levels or their tests. You see one level select with a section per pack; the second pack opens once you have a star on any 8 of the first ten levels.
 **Scope:** the pack registry (the architect's Option B), unlocking, Next, the level select sections, the result panel's unlock line, the pack-scoped toolbar, tools, the build transform (calibration strip in sub-folders, compact references). **Not in M18a1:** stone and the Stone arch (M18a2). In M18a1 the `world` pack is registered with **no levels**, and a pack with no levels shows no section, so the shipped game looks exactly as today. The browser tests use a test-only fixture pack (see Conventions).
@@ -987,18 +992,19 @@ Scratch folder `m18c/` in the scratchpad: `gen.ts` builds a draft level and desi
 Recorded for the Replay planning (the former M17). Nothing here is a criterion or a schema field.
 - **Engineer's cost** (the cheapest robust design calibration found; the optimiser counts only designs that pass the margin and are robust, `optimiser.ts`), and **one bonus challenge** that passes the 10% rule (the cheapest known design breaks it; meeting it costs at least 10% more, within budget):
 
-| # | Level | Engineer's cost | Found by | Bonus challenge |
-|---|---|---|---|---|
-| 1 | Stone arch | $2,744 | seed 3, 300 steps, from known designs | not probed |
-| 2 | Covered wooden truss | $7,462 | seed 2, 300 steps | not probed |
-| 3 | Stone viaduct | $8,288 | seed 1, 300 steps | not probed ("one pier" is impossible: no design) |
-| 4 | Tied arch | $11,966 | seed 2, 300 steps | not probed |
-| 5 | Railway truss | $23,860 | seed 1, 300 steps (8 t wagons) | not probed ("locomotive only" gives nothing, AC-M18-25) |
-| 6 | Steel arch | $17,950 | seed 2, 300 steps | not probed |
-| 7 | Cable-stayed | $16,098 | seed 2, 300 steps (re-run with the tower rule) | **none found**: "No steel" was tried; road and cables only ($13,820 to $17,279, three shapes) pass but none is robust |
-| 8 | Cantilever | $20,820 | seed 1, 300 steps | none found (not probed beyond the no-pier run, which is over budget) |
-| 9 | Suspension | $22,309 | seed 2, 300 steps | none found ("No steel": no robust design without the steel stiffening truss) |
+| # | Level | Engineer's cost | Found by | Bonus challenge | Re-check after build |
+|---|---|---|---|---|---|
+| 1 | Stone arch | $2,744 | seed 3, 300 steps, from known designs | not probed | no |
+| 2 | Covered wooden truss | $7,462 | seed 2, 300 steps | not probed | no |
+| 3 | Stone viaduct | $8,288 | seed 1, 300 steps | not probed ("one pier" is impossible: no design) | no |
+| 4 | Tied arch | $11,966 | seed 2, 300 steps | not probed | no |
+| 5 | Railway truss | $23,860 | seed 1, 300 steps (8 t wagons) | not probed ("locomotive only" gives nothing, AC-M18-25) | no |
+| 6 | Steel arch | $17,950 | seed 2, 300 steps | not probed | no |
+| 7 | Cable-stayed | $16,098 | seed 2, 300 steps (re-run with the tower rule) | **none found**: "No steel" was tried; road and cables only ($13,820 to $17,279, three shapes) pass but none is robust | **yes**: re-run calibration once the tower rule is built; the stored `bestCost` may change (one Cable-stayed best had a joint inside a tower) |
+| 8 | Cantilever | $20,820 | seed 1, 300 steps | none found (not probed beyond the no-pier run, which is over budget) | **yes**: re-run calibration once the tower rule is built; the stored `bestCost` may change (one Cable-stayed best had a joint inside a tower) |
+| 9 | Suspension | $22,309 | seed 2, 300 steps | none found ("No steel": no robust design without the steel stiffening truss) | **yes**: re-run calibration once the tower rule is built; the stored `bestCost` may change (one Cable-stayed best had a joint inside a tower) |
 
+- **Left to the Replay chat** (*2026-12-19*): the bonus challenges of levels 1 to 6 (marked "not probed" above) are left to the Replay planning; M18 doesn't probe or build them. M18 adds no engineer's-cost or challenge fields to the level format; the Replay milestone adds them (see "Calibration notes" at the top).
 - **"No stone" on the stone levels doesn't work like "No steel":** the Stone arch and Stone viaduct offer only Road and Stone, and the optimiser builds every member off the road line from non-road materials (`nonDeck` in `optimiser.ts`), so without stone there is no design. As a challenge it would be impossible, which fails the rule's "within budget" half.
 - **The train** stays ordinary vehicle data (`VEHICLES.locomotive`, `VEHICLES.wagon`, AC-M18-22), tied to no level: the Railway truss lists it like any vehicle, so a later Heavy loads pack can reuse it.
 - **Screens:** the bridge card is AC-M18-17 (AC-M18-19 is the Stone viaduct). It sits **beside** the result panel, in the free corner on the right: 286 px wide on the iPad, and the card takes 280 px of it, 225 to 260 px tall (design check item 6). So a "More to try" block can't go beside the card on the iPad. It belongs inside the result panel (its left column, where AC-M18-05's "New: Bridges of the world is open" line goes) or under the card. **Room at 1024 × 768 is not measured:** the Replay planning should measure the worst case, a first pass that also opens the pack (the card, the pack line and the block together).
@@ -1013,7 +1019,7 @@ Scratch folder `m18d/` in the scratchpad (`mk.py` and the three level scripts; l
 
 ---
 
-## Answers so far (the user, 2026-12-17; recorded here, not yet "approved criteria")
+## Answers so far (the user, 2026-12-17 to 19; a record of each batch of answers)
 - **D1:** the ID is **M18**. The number of slices is decided after the other decisions.
 - **D2 revised:** the pack gets **8 to 10 levels**, not six. The user likes the six and wants more. Candidates for the extra levels are in the question list (numbers 2a and 2b).
 - **D3 (32 m, about 120 joints), D4 (stone's numbers and look), D5 (the sturdier one-way loop), D6 (build below the road on the stone arch), D7 (the train, slate green), D14 (ship channel), D15 (conditions later; *superseded 2026-12-18: the ladder is dropped; Replay (challenges and marks) is planned separately*), 19 (headings "First bridges" and "Suspension"), 20 (Next at the pack's last level shows "Bridge book")**: agreed as recommended.
