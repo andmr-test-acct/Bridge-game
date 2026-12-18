@@ -170,6 +170,9 @@ The nine levels, in play order: 1 Stone arch, 2 Covered wooden truss, 3 Stone vi
 - **Integration:** game loop with the fixture pack: pass to the eighth star, `packOpened` set once; Next inside the fixture pack; no Next at its last level.
 - **E2E:** none new (WF-11 is revised in M18a2, when the shipped pack first has a level).
 
+### Build notes (M18a1, not criteria; 2026-12-19, the user agreed)
+- **A test-only pack override for the tools (AC-M18-07).** The CLIs can't take a fixture pack today, so the test of "the uniqueness check runs on every `validate-levels` run, also under `--level` and `--pack`" (Conventions item 9) reads the tool's source (`packProblems(` is called and isn't behind the all-packs flag). That check is brittle to how the tool is written. While building AC-M18-07, add a test-only way to give the tools an extra pack (for example the same `__bridgePackOverrides` route or a `--dir` pack, available only in the test build), and replace the source check with a real run: a duplicated level ID across packs must fail under `--level`, `--pack` and `--all-packs`. Then update `tests/acceptance/m18/packs.test.ts` (the build chat may change that one test; say so in the PR text).
+
 ### Manual sign-off (M18a1)
 None on its own: M18a1 changes nothing you can see in the shipped game. Its manual checks are folded into M18a2's.
 
