@@ -79,6 +79,16 @@ The nine levels, in play order: 1 Stone arch, 2 Covered wooden truss, 3 Stone vi
   - `k`: a material code: `r` road, `w` wood, `s` steel, `c` cable, `m` masonry (M18a2).
   - `J` and `M`: the joint and member IDs, space-separated, only when they aren't `J1, J2, …` and `M1, M2, …` in order. `p`: the design's `piers`, if any.
   - `src/core/level-schema.ts` gains `expandReference(raw)`, applied by `loadLevel` before validation when `reference` has a `j` key.
+- **Test-writer's questions (M18a1).** *Clarified 2026-12-19 (the user agreed; test-writer's M18a1 questions).* No ID or number changes; where a line below is more exact than the text above, this list applies.
+  1. `compactLevelJson` is exported from `tools/lib/strip-calibration.ts`.
+  2. `expandReference(raw)` takes a level's raw JSON object and returns it with `reference` in the full form; a level already in the full form is returned unchanged.
+  3. `toolbarMaterials` is exported from `src/ui/toolbar.ts`, and that module must load in Node (no DOM at import time).
+  4. `packProblems(packs = PACKS): string[]` is exported from `tools/lib/levels.ts`. It returns the pack-ID and `pack`-field problems (AC-M18-01's two messages), so tests can run it on the fixture pack, which the CLI can't take.
+  5. In AC-M18-01's message `pack: "<value>" doesn't match the pack it's listed in ("<id>")`, `<id>` is the **pack's** ID, not the level's.
+  6. `loadEntries({ allPacks: true })` numbers each level within its own pack. `getPacks()` returns `have` and `need` as `null` for an always-open pack (the main pack).
+  7. `toolbarMaterials(level)` takes the level only (it finds the pack from the level). For a pack level it always includes Road, even if the level's `materials` omits it (wheels roll only on Road), and the order is the level's own `materials` order with Road first. This replaces AC-M18-06's "(level, pack)" and "in material-table order"; main levels are unchanged.
+  8. The size target after M18a1 stays **313,000 bytes**, an exact "at most" assertion in `size.spec.ts`. M18a2 raises it to **317,000** with its own test.
+  9. The pack ID-uniqueness check (and the `pack` match) runs on **every** `validate-levels` run, including `--level <id>` and `--pack <id>` (it is cheap), not only with `--all-packs`.
 
 ### Criteria (M18a1)
 
@@ -87,7 +97,7 @@ The nine levels, in play order: 1 Stone arch, 2 Covered wooden truss, 3 Stone vi
   - `LEVELS` and `BUNDLED_LEVEL_JSON` hold exactly the ten main levels, in today's order (AC-M11-01's IDs and names).
   - `PACKS` is `[main, world]`. `ALL_LEVELS` is main's ten followed by world's levels; `ALL_LEVELS[i] === LEVELS[i]` for i = 0 to 9.
   - `packOf(id)` returns the pack a level is listed in; null for an unknown ID. Every level's JSON `pack` equals its pack's `id`.
-  - **IDs are unique across packs.** A unit test checks every pack. `validate-levels --all-packs` fails a level whose ID is used in more than one pack with `id: "<id>" is used in more than one pack (<pack>, <pack>)`, and a level whose `pack` differs from the pack it's listed in with `pack: "<value>" doesn't match the pack it's listed in ("<id>")`.
+  - **IDs are unique across packs.** A unit test checks every pack. `validate-levels --all-packs` fails a level whose ID is used in more than one pack with `id: "<id>" is used in more than one pack (<pack>, <pack>)`, and a level whose `pack` differs from the pack it's listed in with `pack: "<value>" doesn't match the pack it's listed in ("<id>")`, where `<id>` is the pack's ID (clarified 2026-12-19, Conventions item 5). The checks run on every `validate-levels` run (Conventions item 9).
   - **Guard:** a unit test fails if any file under `tests/acceptance/m02` to `m16`, `tests/integration`, `tests/e2e`, or any unit test written before M18 imports `src/levels/packs` or `src/levels/world`. (The earlier tests then provably don't depend on the pack.)
   - **Level-list helpers:** M14's, M11's and M15's per-level helpers that M18 reuses take a level list as an argument, so M18's own tests can run them over the world pack (from M18a2).
 
@@ -133,6 +143,7 @@ The nine levels, in play order: 1 Stone arch, 2 Covered wooden truss, 3 Stone vi
 
 #### The toolbar
 - **AC-M18-06** `[Logic]` + `[Browser]` (§3, §6; M12, M13). **A pack-scoped toolbar.**
+  - *Revised 2026-12-19 (the user agreed; test-writer's M18a1 question 7):* the function is `toolbarMaterials(level): MaterialId[]` (it finds the pack from the level), always includes Road for a pack level, and returns the level's own `materials` order with Road first. See Conventions item 7.
   - New pure function `toolbarMaterials(level, pack): MaterialId[]` (in `src/ui/toolbar.ts` or a DOM-free helper):
     - `all-materials` (main): exactly today's list, `['road', 'wood', 'steel', 'cable']`, with the level's unavailable ones disabled and titled "Locked on this level" as today. Main levels never show a fifth button.
     - `own-materials` (world): only the level's `materials`, in material-table order, with Road always first.
@@ -338,7 +349,7 @@ The three type errors (`Record<MaterialId, …>` literals with four keys) also f
   - `npm run test:determinism` with the world fingerprint added (Node, Chromium, WebKit). **Not** a physics re-run: nothing in `src/physics/` changes, so the main fingerprints can't move; this run only adds the Stone arch's.
   - **No `calibrate-check` on the cable levels** (or any main level): the solver is unchanged, the optimiser takes its materials from each level's list, and no main level lists stone. *(The pass-2 draft needed it because of the new one-way loop; that's gone.)*
 - **After that, a change only to the world pack's files** (`src/levels/world/**`, its fixtures, `tests/acceptance/m18/**`) uses the "pack-only change" set (the architect's note, section 4): `npm test`, `validate-levels --pack world`, `lessons --pack world`, `--only M18`, `build:single` with AC-M14-27, the world determinism fingerprints, and `calibrate-check --pack world` when the reference, materials or geometry change. It skips M2 to M16 acceptance and e2e.
-- **Size:** the stone entry, its look and the two card texts add an estimated 1 to 1.5 KB; the level about 2.1 KB (1.8 KB of text, about 0.3 KB of compact reference for 13 joints and 28 members). *Target after M18a2:* at most **317,000 bytes** (to be measured; limit 370,143).
+- **Size:** the stone entry, its look and the two card texts add an estimated 1 to 1.5 KB; the level about 2.1 KB (1.8 KB of text, about 0.3 KB of compact reference for 13 joints and 28 members). *Target after M18a2:* at most **317,000 bytes** (to be measured; limit 370,143). M18a2's own test raises `size.spec.ts`'s exact "at most" assertion from M18a1's 313,000 to 317,000 (clarified 2026-12-19, M18a1 Conventions item 8).
 
 ## Settled (pass 2 questions, agreed 2026-12-17)
 1. **No wood on stone levels.** Agreed 2026-12-17 (settled; it was tentative): stone levels offer Road and Stone only, are not compared with wood, and have no lesson check; the lesson is carried by the wrong attempt and its card.
