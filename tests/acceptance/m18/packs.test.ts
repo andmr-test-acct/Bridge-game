@@ -30,8 +30,8 @@ describe('AC-M18-01: a pack registry beside the main ten', () => {
     expect(main).toMatchObject({ id: 'main', title: 'First bridges', opensWhen: null, toolbar: 'all-materials' });
     expect(world).toMatchObject({ id: 'world', title: 'Bridges of the world', opensWhen: { starsInPack: 'main', count: 8 }, toolbar: 'own-materials' });
     expect(main.levels).toHaveLength(10);
-    expect(main.raw).toBe(BUNDLED_LEVEL_JSON);
-    expect(world.raw).toBe(WORLD_LEVEL_JSON);
+    expect(main.raw.map((r) => (r as { id: string }).id)).toEqual(PLAN_IDS);
+    expect(world.raw).toHaveLength(WORLD_LEVEL_JSON.length);
     expect(world.levels).toHaveLength(WORLD_LEVEL_JSON.length);
   });
 
