@@ -28,7 +28,12 @@ fs.writeFileSync(
     {
       extends: '../tsconfig.json',
       include: ['../src', '../tests', '../tools', '../*.config.ts'],
-      exclude: ['../node_modules', ...pending.map((m) => `../tests/acceptance/${m}/**`)],
+      exclude: [
+        '../node_modules',
+        ...pending.map((m) => `../tests/acceptance/${m}/**`),
+        // Replacement copies of earlier tests (tests/mNN-updates/) are written before the code they need; they are checked once their milestone is done.
+        ...pending.map((m) => `../tests/${m}-updates/**`),
+      ],
     },
     null,
     2,

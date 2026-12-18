@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "levels": {
+    "first-crossing": {
+      "stars": 1,
+      "ownStars": 1,
+      "assistedStars": 0,
+      "hints": 0,
+      "best": null,
+      "last": null
+    },
+    "wider-gap": {
+      "stars": 1,
+      "ownStars": 1,
+      "assistedStars": 0,
+      "hints": 0,
+      "best": null,
+      "last": null
+    },
+    "stronger-stuff": {
+      "stars": 1,
+      "ownStars": 1,
+      "assistedStars": 0,
+      "hints": 0,
+      "best": null,
+      "last": null
+    },
+    "soft-ground": {
+      "stars": 1,
+      "ownStars": 1,
+      "assistedStars": 0,
+      "hints": 0,
+      "best": null,
+      "last": null
+    },
+    "river-crossing": {
+      "stars": 1,
+      "ownStars": 1,
+      "assistedStars": 0,
+      "hints": 0,
+      "best": null,
+      "last": null
+    },
+    "cable-stays": {
+      "stars": 1,
+      "ownStars": 1,
+      "assistedStars": 0,
+      "hints": 0,
+      "best": null,
+      "last": null
+    },
+    "marsh": {
+      "stars": 1,
+      "ownStars": 1,
+      "assistedStars": 0,
+      "hints": 0,
+      "best": null,
+      "last": null
+    }
+  }
+}

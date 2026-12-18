@@ -1,0 +1,41 @@
+{
+ "description": "One stone bar hanging from a rock anchor P, pulled down at Q. The test sets loads[0].fy so the bar's tension is the figure it wants (AC-M18-10). 1 m long.",
+ "model": {
+  "nodes": [
+   {
+    "id": "P",
+    "x": 0,
+    "y": 1
+   },
+   {
+    "id": "Q",
+    "x": 0,
+    "y": 0
+   }
+  ],
+  "members": [
+   {
+    "id": "bar",
+    "a": "P",
+    "b": "Q",
+    "material": "masonry"
+   }
+  ],
+  "supports": [
+   {
+    "node": "P",
+    "x": true,
+    "y": true,
+    "type": "rock"
+   }
+  ],
+  "loads": [
+   {
+    "node": "Q",
+    "fx": 0,
+    "fy": 0,
+    "ramp": 1
+   }
+  ]
+ }
+}

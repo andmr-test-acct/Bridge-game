@@ -1,0 +1,35 @@
+// M18a1 acceptance: the shipped single file after the compact references (AC-M18-08, "Size"), and that it still plays.
+//
+// Contract: dist-single/bridge-game.html (npm run build:single, built by the acceptance run's global setup) stays within
+// AC-M14-27's limit (370,143 bytes; tests/acceptance/m14/single-size.spec.ts keeps checking that) and, after M18a1, at most
+// 313,000 bytes (the criterion's target: the compaction saves about 11.5 KB of 322,731, the registry adds an estimated 1.5 to
+// 3 KB). M18a2's target (317,000) revises this number; M18a2's tests carry the new one.
+// It opens no page except the last test, which loads the file and plays level 1 with the compact references in the bundle.
+import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { expect, test } from '@playwright/test';
+import { requireBuild } from '../../support/builds';
+import { expectNoProblems, trackProblems } from '../../support/browser';
+import { byTestId } from '../../support/game';
+
+const LIMIT = 370_143;
+const TARGET_M18A1 = 313_000;
+
+test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 313,000 bytes (the M18a1 target)', () => {
+  const bytes = fs.statSync(requireBuild('single')).size;
+  expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
+  expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+  expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the M18a1 target is ${TARGET_M18A1.toLocaleString('en-US')}`).toBeLessThanOrEqual(TARGET_M18A1);
+});
+
+test('AC-M18-08: the single file still loads: a level select with at least the ten main tiles, and level 1 opens (references in the compact form)', async ({ page }) => {
+  const problems = trackProblems(page);
+  await page.goto(pathToFileURL(requireBuild('single')).href);
+  await expect(byTestId(page, 'main-menu')).toBeVisible();
+  await byTestId(page, 'menu-play').click();
+  const tiles = byTestId(page, 'level-tile');
+  expect(await tiles.count()).toBeGreaterThanOrEqual(10);
+  await tiles.first().click();
+  await expect(byTestId(page, 'tool-build')).toBeVisible();
+  expectNoProblems(problems);
+});

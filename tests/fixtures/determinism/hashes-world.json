@@ -1,0 +1,22 @@
+{
+ "note": "Written 2026-12-18 by M18a2 test-writer, from tests/fixtures/m18/stone-arch-draft.json with the stone entry of AC-M18-09 (scratch copy; src/ untouched): the Stone arch reference and its wrong attempt. Same format and hash as hashes.json (tests/support/m18-determinism.ts). Rewrite deliberately only, as hashes.json.",
+ "runs": {
+  "stone-arch/reference": {
+   "frames": 331,
+   "checkpoints": [
+    "a3548316b5c3ce36",
+    "bf3a48780c203e89",
+    "070cbd68333102e2",
+    "02c37c628b48f3de",
+    "633ba08947d63905",
+    "30d1460a971bd0df"
+   ]
+  },
+  "wrong/stone-arch": {
+   "frames": 35,
+   "checkpoints": [
+    "d6ae1df8c5979b4d"
+   ]
+  }
+ }
+}

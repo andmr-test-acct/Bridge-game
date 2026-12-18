@@ -1,0 +1,307 @@
+{
+ "fixture/long-wood-strut": {
+  "rule": "buckling",
+  "variant": null,
+  "title": "A long member buckled",
+  "what": "Wood member M14 failed in buckling at 100% of its capacity (61.7 kN against 61.7 kN) when the truck's front wheels were 66% across. Force Analysis, with the truck in the same place, shows 101%.",
+  "why": "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take: twice as long holds only a quarter as much.",
+  "physics": "A long, slender member under compression bends sideways before it crushes. The compression it can carry falls with the square of its length (capacity ∝ 1/L²), so a strut twice as long carries only a quarter as much. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
+  "fixes": [
+   "You could shorten it by adding a joint and bracing the middle, so each piece is half as long and carries about four times the load.",
+   "Use a stiffer material (steel is stronger, but heavier and dearer)."
+  ],
+  "banner": "Wood member M14 failed in buckling at 100% of capacity when the truck was at 66% of the span."
+ },
+ "fixture/shallow-truss": {
+  "rule": "bottom-chord-tension",
+  "variant": null,
+  "title": "The bottom chord was pulled apart",
+  "what": "Road member M4 failed in tension at 100% of its capacity (120.0 kN against 120.0 kN) when the truck's front wheels were 45% across. Force Analysis, with the truck in the same place, shows 100%.",
+  "why": "The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is pulled hardest. A taller bridge is pulled much less, because its top and bottom are further apart.",
+  "physics": "A bridge bends under load, and the bending is greatest at mid-span, where it pulls the bottom chord apart. The pull in the chord is roughly the bending moment ÷ depth, so a shallow truss needs a much bigger chord force than a deep one. Once that force passes what the material can take in tension, the chord snaps.",
+  "fixes": [
+   "Make the truss deeper: more depth means less force in the chords (but longer diagonals, which cost more and can buckle).",
+   "Use a stronger chord (steel is stronger, but heavier and dearer).",
+   "Shorten the span with a pier or a support in the middle, if the level has a place for one."
+  ],
+  "banner": "Road member M4 failed in tension at 100% of capacity when the truck was at 45% of the span."
+ },
+ "fixture/square-unbraced": {
+  "rule": "mechanism",
+  "variant": null,
+  "title": "Part of the bridge can fold",
+  "what": "Part of your bridge can move without stretching or squashing any member: joints J1, J2, J3, T0, T1, T2, T3 and T4 are free to move.",
+  "why": "Part of your bridge can fold, like a square picture frame that can be pushed into a diamond. Triangles can't fold, so a bridge needs triangles everywhere it has to keep its shape.",
+  "physics": "A square, or any four-sided panel with no diagonal, can fold flat, because its joints can swing without stretching or squashing any member. A triangle can't: its three sides fix its shape. So a bridge needs triangles wherever it has to hold its shape under load.",
+  "fixes": [
+   "Triangulate it: add a diagonal across each square so every panel is made of triangles.",
+   "Check the supports: a roller holds a joint up but lets it slide sideways, so something else must hold the bridge in place."
+  ],
+  "banner": "The car was left hanging off the edge."
+ },
+ "fixture/soil-heavy": {
+  "rule": "anchor-pullout",
+  "variant": null,
+  "title": "A soil anchor pulled out",
+  "what": "Soil anchor A1 pulled out: the ground had to hold 41.0 kN but can hold only 40.0 kN (103%), when the truck's front wheels were 50% across. Force Analysis, with the truck in the same place, shows 103%.",
+  "why": "The ground let go of the anchor. Soft ground can only grip so hard, and each anchor carries its share of the bridge and the vehicle. More anchors share the load, and a lighter bridge leaves more grip for the vehicle.",
+  "physics": "Soil can hold only so much. Each soil anchor has a pull-out capacity, the largest force the ground can hold before the anchor comes loose. When the bridge's weight and the vehicle's push the anchor with more than that, it pulls out and the bridge loses its support.",
+  "fixes": [
+   "Spread the load over more anchors: join the bridge to the ground at more points.",
+   "Reduce the load on the anchor: a lighter bridge (wood rather than steel) pushes less on the soil.",
+   "Reshape the bridge so the members at that anchor carry the load into the ground rather than pulling it out."
+  ],
+  "banner": "Soil anchor A1 pulled out at 103% of its capacity when the truck was at 50% of the span."
+ },
+ "fixture/cable-compression": {
+  "rule": "cable-slack-collapse",
+  "variant": null,
+  "title": "A cable went slack and the bridge collapsed",
+  "what": "Road member M3 failed in tension at 100% of its capacity (120.1 kN against 120.0 kN) when the car's front wheels were 7% across.",
+  "why": "A cable is like a rope: it can pull, but it can't push. This one was in a place where something had to push, so it went floppy and the bridge lost that support.",
+  "physics": "A cable can only pull: it goes slack as soon as it is asked to push. Here a cable that needed to act as a strut went slack, so the rest of the bridge lost part of its support and the load took a different path. A cable is only useful where the force on it is a pull.",
+  "fixes": [
+   "Replace the cable with a wood or steel member, which can push as well as pull (it must then carry the compression without buckling).",
+   "Reshape the bridge so the cable stays in tension: a cable that hangs from above, or ties two points apart, is pulled rather than pushed."
+  ],
+  "banner": "Road member M3 failed in tension at 100% of capacity when the car was at 7% of the span."
+ },
+ "fixture/long-deck-span": {
+  "rule": "deck-overload",
+  "variant": null,
+  "title": "The road was overloaded",
+  "what": "Road member M1 failed in tension at 100% of its capacity (120.0 kN against 120.0 kN) when the truck's front wheels were 27% across. Force Analysis, with the truck in the same place, shows 99%. The test can go higher, because the bridge moves and bounces as the truck drives on.",
+  "why": "The road was helping to hold the bridge up, and it was pulled or pushed harder than it can take. The longer the stretch between supports, and the flatter the bridge beside it, the harder the road has to work.",
+  "physics": "The road carries part of the bridge's pull between its supports, and a chord's force grows with the span and shrinks with depth: chord force ≈ bending moment ÷ depth. A long stretch of road with little truss depth beside it takes a big force. When that passes what the road can take, the road member fails.",
+  "fixes": [
+   "Add supports under the deck, such as a pier, so each stretch of road has a shorter span.",
+   "Build a deeper truss to carry the deck, which cuts the force in the road."
+  ],
+  "banner": "Road member M1 failed in tension at 100% of capacity when the truck was at 27% of the span."
+ },
+ "fixture/deck-gap": {
+  "rule": "vehicle-left-road",
+  "variant": "gap",
+  "title": "There is a gap in the road",
+  "what": "The road isn't continuous: there's a gap from x = 4 m to x = 6 m, so the car was left hanging off the edge.",
+  "why": "There's a hole in the road. Wheels need road under them all the way across, and where it's missing the vehicle drops through.",
+  "physics": "A vehicle needs road under every wheel, and the road has to be continuous from one bank to the other. Where it isn't, a wheel finds nothing to roll on and the vehicle drops. Nothing needs to break for this to happen.",
+  "fixes": [
+   "Check that the road runs continuously from one anchor to the other, with no missing pieces.",
+   "Road pieces are limited in length, so join several end to end to cross the whole gap."
+  ],
+  "banner": "The car was left hanging off the edge."
+ },
+ "fixture/deck-short": {
+  "rule": "vehicle-left-road",
+  "variant": "road-end",
+  "title": "The road stops short of the bank",
+  "what": "The road stops at x = 6 m, 2 m short of the far bank, so the car fell into the gap.",
+  "why": "The road doesn't reach the bank. Wheels need road all the way across, so the vehicle ran off the end.",
+  "physics": "A vehicle needs road under every wheel, and the road has to be continuous from one bank to the other. If it stops short of a bank, the wheels run off its end. Nothing needs to break for this to happen.",
+  "fixes": [
+   "Extend the road until it meets the approach road on both banks.",
+   "Road pieces are limited in length, so check that the last piece reaches the anchor."
+  ],
+  "banner": "The car fell into the gap."
+ },
+ "fixture/tilt": {
+  "rule": "vehicle-left-road",
+  "variant": "tilt",
+  "title": "The deck tilted too far",
+  "what": "Nothing broke, but the road slopes too steeply for the car to drive on where its front wheels were, 37% across, so it fell into the gap.",
+  "why": "The road sloped too steeply for the vehicle to stay on. A road sags and tips when it isn't held up well enough.",
+  "physics": "The deck doesn't have to break for a vehicle to leave it. If the road tilts too steeply between the front and rear wheels, the wheels can't stay on the surface and the vehicle tips off. A deck sags and tilts when it isn't stiff enough or isn't well supported.",
+  "fixes": [
+   "Stiffen the deck: brace it with triangles so it can't sag and tilt.",
+   "Check the supports and rollers: a roller lets the deck slide sideways, so make sure something holds it in place."
+  ],
+  "banner": "The car fell into the gap."
+ },
+ "fixture/steep-road": {
+  "rule": "vehicle-stalled",
+  "variant": "slope",
+  "title": "The road is too steep",
+  "what": "The car got stuck: road member M2 rises 50%, more than the 25% a vehicle can climb.",
+  "why": "That part of the road is too steep to drive up. Vehicles can climb a slope of 1 in 4 at most.",
+  "physics": "A vehicle drives on its wheels, and wheels need grip: on a steep slope they can't push the vehicle up. Real roads and this game's vehicles can't climb more than 25%, which is 1 in 4. A step in the road works the same way, because the vehicle then has to climb back up to the road.",
+  "fixes": [
+   "Flatten that part of the road so no member rises more than 25%.",
+   "Line the bridge up with the approach road so the climb is spread over a longer stretch."
+  ],
+  "banner": "The car got stuck."
+ },
+ "fixture/step-road": {
+  "rule": "vehicle-stalled",
+  "variant": "step",
+  "title": "There is a step in the road",
+  "what": "The car got stuck at a step and the climb back up to the road: where the road meets the bridge at x = 0 m, the bridge is 0.25 m lower than the road.",
+  "why": "There's a step where the road meets the bridge, and the vehicle can't climb over it.",
+  "physics": "A vehicle drives on its wheels, and wheels need grip: on a steep slope they can't push the vehicle up. Real roads and this game's vehicles can't climb more than 25%, which is 1 in 4. A step in the road works the same way, because the vehicle then has to climb back up to the road.",
+  "fixes": [
+   "Line the bridge up with the approach road so there is no step where they meet.",
+   "Flatten the first and last pieces of road, so the climb is gentle."
+  ],
+  "banner": "The car got stuck."
+ },
+ "fixture/wood-tie": {
+  "rule": "generic",
+  "variant": null,
+  "title": "A member was pulled apart",
+  "what": "Wood member M26 failed in tension at 100% of its capacity (60.0 kN against 60.0 kN) when the truck's front wheels were 24% across. Force Analysis, with the truck in the same place, shows 99%. The test can go higher, because the bridge moves and bounces as the truck drives on.",
+  "why": "This piece was pulled harder than its material can take, and it snapped. Steel takes more than wood, and how hard each piece is pulled depends on the shape of your bridge.",
+  "physics": "A member in tension is being pulled apart, and it broke because it was pulled harder than its material can take. Every material has a limit like this, and wood's is lower than steel's. The force in a member depends on the shape of the bridge as well as on the load.",
+  "fixes": [
+   "Use a stronger material for that member (steel is stronger, but heavier and dearer).",
+   "Share the load: add members so the force is spread over more of them."
+  ],
+  "banner": "Wood member M26 failed in tension at 100% of capacity when the truck was at 24% of the span."
+ },
+ "fixture/self-weight-buckle": {
+  "rule": "buckling",
+  "variant": null,
+  "title": "A long member buckled",
+  "what": "Wood member M20 failed in buckling at 154% of its capacity (94.9 kN against 61.7 kN) under the bridge's own weight, before the car reached the bridge.",
+  "why": "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take: twice as long holds only a quarter as much.",
+  "physics": "A long, slender member under compression bends sideways before it crushes. The compression it can carry falls with the square of its length (capacity ∝ 1/L²), so a strut twice as long carries only a quarter as much. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
+  "fixes": [
+   "You could shorten it by adding a joint and bracing the middle, so each piece is half as long and carries about four times the load.",
+   "Use a stiffer material (steel is stronger, but heavier and dearer)."
+  ],
+  "banner": "Wood member M20 failed in buckling at 154% of capacity when the car was at 0% of the span."
+ },
+ "fixture/timeout": {
+  "rule": "generic",
+  "variant": null,
+  "title": "Time ran out",
+  "what": "Time ran out after 2 s before every vehicle crossed.",
+  "why": "Nothing broke, but the vehicles didn't all get across before time ran out.",
+  "physics": "Nothing broke, but the vehicles did not all get across in time. A vehicle that is slowed down, held up behind another, or stopped by the road ahead can run out the clock. The time limit is part of the level.",
+  "fixes": [
+   "Check that the road is level and continuous, so the vehicles can keep moving.",
+   "Watch the replay to see where the vehicles slow down or stop."
+  ],
+  "banner": "Time ran out before every vehicle crossed."
+ },
+ "fixture/convoy-pullout": {
+  "rule": "anchor-pullout",
+  "variant": null,
+  "title": "A soil anchor pulled out",
+  "what": "Soil anchor A1 pulled out: the ground had to hold 41.7 kN but can hold only 40.0 kN (104%), when the car's front wheels were 100% across. Force Analysis, with the car in the same place, shows 55%. The test can go higher, because the bridge moves and bounces as the car drives on.",
+  "why": "The ground let go of the anchor. Soft ground can only grip so hard, and each anchor carries its share of the bridge and the vehicle. More anchors share the load, and a lighter bridge leaves more grip for the vehicle.",
+  "physics": "Soil can hold only so much. Each soil anchor has a pull-out capacity, the largest force the ground can hold before the anchor comes loose. When the bridge's weight and the vehicle's push the anchor with more than that, it pulls out and the bridge loses its support.",
+  "fixes": [
+   "Spread the load over more anchors: join the bridge to the ground at more points.",
+   "Reduce the load on the anchor: a lighter bridge (wood rather than steel) pushes less on the soil.",
+   "Reshape the bridge so the members at that anchor carry the load into the ground rather than pulling it out."
+  ],
+  "banner": "Soil anchor A1 pulled out at 104% of its capacity when the car was at 100% of the span."
+ },
+ "wrong/first-crossing": {
+  "rule": "mechanism",
+  "variant": null,
+  "title": "Part of the bridge can fold",
+  "what": "Part of your bridge can move without stretching or squashing any member: joints J1, J2 and J3 are free to move.",
+  "why": "Part of your bridge can fold, like a square picture frame that can be pushed into a diamond. Triangles can't fold, so a bridge needs triangles everywhere it has to keep its shape.",
+  "physics": "A square, or any four-sided panel with no diagonal, can fold flat, because its joints can swing without stretching or squashing any member. A triangle can't: its three sides fix its shape. So a bridge needs triangles wherever it has to hold its shape under load.",
+  "fixes": [
+   "Triangulate it: add a diagonal across each square so every panel is made of triangles.",
+   "Check the supports: a roller holds a joint up but lets it slide sideways, so something else must hold the bridge in place."
+  ],
+  "banner": "The car was left hanging off the edge."
+ },
+ "wrong/wider-gap": {
+  "rule": "buckling",
+  "variant": null,
+  "title": "A long member buckled",
+  "what": "Wood member M21 failed in buckling at 109% of its capacity (67.5 kN against 61.7 kN) under the bridge's own weight, before the car reached the bridge.",
+  "why": "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take: twice as long holds only a quarter as much.",
+  "physics": "A long, slender member under compression bends sideways before it crushes. The compression it can carry falls with the square of its length (capacity ∝ 1/L²), so a strut twice as long carries only a quarter as much. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
+  "fixes": [
+   "You could shorten it by adding a joint and bracing the middle, so each piece is half as long and carries about four times the load.",
+   "Use a stiffer material (steel is stronger, but heavier and dearer)."
+  ],
+  "banner": "Wood member M21 failed in buckling at 109% of capacity when the car was at 0% of the span."
+ },
+ "wrong/stronger-stuff": {
+  "rule": "buckling",
+  "variant": null,
+  "title": "A long member buckled",
+  "what": "Wood member M24 failed in buckling at 100% of its capacity (61.7 kN against 61.7 kN) when the car's front wheels were 24% across. Force Analysis, with the car in the same place, shows 100%.",
+  "why": "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take: twice as long holds only a quarter as much.",
+  "physics": "A long, slender member under compression bends sideways before it crushes. The compression it can carry falls with the square of its length (capacity ∝ 1/L²), so a strut twice as long carries only a quarter as much. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
+  "fixes": [
+   "You could shorten it by adding a joint and bracing the middle, so each piece is half as long and carries about four times the load.",
+   "Use a stiffer material (steel is stronger, but heavier and dearer)."
+  ],
+  "banner": "Wood member M24 failed in buckling at 100% of capacity when the car was at 24% of the span."
+ },
+ "wrong/soft-ground": {
+  "rule": "anchor-pullout",
+  "variant": null,
+  "title": "A soil anchor pulled out",
+  "what": "Soil anchor A1 pulled out: the ground had to hold 37.0 kN but can hold only 32.0 kN (116%), when the truck's front wheels were 50% across. Force Analysis, with the truck in the same place, shows 116%.",
+  "why": "The ground let go of the anchor. Soft ground can only grip so hard, and each anchor carries its share of the bridge and the vehicle. More anchors share the load, and a lighter bridge leaves more grip for the vehicle.",
+  "physics": "Soil can hold only so much. Each soil anchor has a pull-out capacity, the largest force the ground can hold before the anchor comes loose. When the bridge's weight and the vehicle's push the anchor with more than that, it pulls out and the bridge loses its support.",
+  "fixes": [
+   "Spread the load over more anchors: join the bridge to the ground at more points.",
+   "Reduce the load on the anchor: a lighter bridge (wood rather than steel) pushes less on the soil.",
+   "Reshape the bridge so the members at that anchor carry the load into the ground rather than pulling it out."
+  ],
+  "banner": "Soil anchor A1 pulled out at 116% of its capacity when the truck was at 50% of the span."
+ },
+ "wrong/river-crossing": {
+  "rule": "buckling",
+  "variant": null,
+  "title": "A long member buckled",
+  "what": "Wood member M15 failed in buckling at 100% of its capacity (61.7 kN against 61.7 kN) when the truck's front wheels were 26% across. Force Analysis, with the truck in the same place, shows 101%.",
+  "why": "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take: twice as long holds only a quarter as much.",
+  "physics": "A long, slender member under compression bends sideways before it crushes. The compression it can carry falls with the square of its length (capacity ∝ 1/L²), so a strut twice as long carries only a quarter as much. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
+  "fixes": [
+   "You could shorten it by adding a joint and bracing the middle, so each piece is half as long and carries about four times the load.",
+   "Use a stiffer material (steel is stronger, but heavier and dearer)."
+  ],
+  "banner": "Wood member M15 failed in buckling at 100% of capacity when the truck was at 26% of the span."
+ },
+ "wrong/cable-stays": {
+  "rule": "cable-slack-collapse",
+  "variant": null,
+  "title": "A cable went slack and the bridge collapsed",
+  "what": "Wood member M9 failed in tension at 100% of its capacity (60.2 kN against 60.0 kN) under the bridge's own weight, before the truck reached the bridge.",
+  "why": "A cable is like a rope: it can pull, but it can't push. This one was in a place where something had to push, so it went floppy and the bridge lost that support.",
+  "physics": "A cable can only pull: it goes slack as soon as it is asked to push. Here a cable that needed to act as a strut went slack, so the rest of the bridge lost part of its support and the load took a different path. A cable is only useful where the force on it is a pull.",
+  "fixes": [
+   "Replace the cable with a wood or steel member, which can push as well as pull (it must then carry the compression without buckling).",
+   "Reshape the bridge so the cable stays in tension: a cable that hangs from above, or ties two points apart, is pulled rather than pushed."
+  ],
+  "banner": "Wood member M9 failed in tension at 100% of capacity when the truck was at 0% of the span."
+ },
+ "wrong/marsh": {
+  "rule": "anchor-pullout",
+  "variant": null,
+  "title": "A soil anchor pulled out",
+  "what": "Soil anchor A1 pulled out: the ground had to hold 38.8 kN but can hold only 30.0 kN (129%), when the truck's front wheels were 0% across. Force Analysis, with the truck in the same place, shows 129%.",
+  "why": "The ground let go of the anchor. Soft ground can only grip so hard, and each anchor carries its share of the bridge and the vehicle. More anchors share the load, and a lighter bridge leaves more grip for the vehicle.",
+  "physics": "Soil can hold only so much. Each soil anchor has a pull-out capacity, the largest force the ground can hold before the anchor comes loose. When the bridge's weight and the vehicle's push the anchor with more than that, it pulls out and the bridge loses its support.",
+  "fixes": [
+   "Spread the load over more anchors: join the bridge to the ground at more points.",
+   "Reduce the load on the anchor: a lighter bridge (wood rather than steel) pushes less on the soil.",
+   "Reshape the bridge so the members at that anchor carry the load into the ground rather than pulling it out."
+  ],
+  "banner": "Soil anchor A1 pulled out at 129% of its capacity when the truck was at 0% of the span."
+ },
+ "wrong/heavy-river": {
+  "rule": "bottom-chord-tension",
+  "variant": null,
+  "title": "The bottom chord was pulled apart",
+  "what": "Wood member M63 failed in tension at 100% of its capacity (60.0 kN against 60.0 kN) when the heavy truck's front wheels were 23% across. Force Analysis, with the heavy truck in the same place, shows 100%.",
+  "why": "The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is pulled hardest. A taller bridge is pulled much less, because its top and bottom are further apart.",
+  "physics": "A bridge bends under load, and the bending is greatest at mid-span, where it pulls the bottom chord apart. The pull in the chord is roughly the bending moment ÷ depth, so a shallow truss needs a much bigger chord force than a deep one. Once that force passes what the material can take in tension, the chord snaps.",
+  "fixes": [
+   "Make the truss deeper: more depth means less force in the chords (but longer diagonals, which cost more and can buckle).",
+   "Use a stronger chord (steel is stronger, but heavier and dearer).",
+   "Shorten the span with a pier or a support in the middle, if the level has a place for one."
+  ],
+  "banner": "Wood member M63 failed in tension at 100% of capacity when the heavy truck was at 23% of the span."
+ }
+}
