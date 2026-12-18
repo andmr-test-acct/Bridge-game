@@ -15,7 +15,6 @@ import { BUNDLED_LEVEL_JSON, LEVELS } from '../../../src/levels';
 import { WORLD_LEVEL_JSON } from '../../../src/levels/world';
 import { ALL_LEVELS, PACKS, packOf } from '../../../src/levels/packs';
 import { PLAN_IDS, PLAN } from '../../support/m11';
-import { REPO_ROOT } from '../../support/repo';
 import { clearPackOverrides, withFixturePack } from './support/m18-node';
 import { fixtureLevels } from '../../support/m18-packs';
 import { npmScript } from '../../support/validation';
