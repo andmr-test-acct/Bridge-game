@@ -1,5 +1,7 @@
 # M17 conditions, part 1: the decisions list (revised 2026-12-17, the ladder)
 
+> **Superseded 2026-12-18.** The ladder of loads is dropped: heavier loads become a separate pack after M18, and M17 is re-scoped as Replay (challenges and marks). See [M17-parked.md](M17-parked.md). This file is kept for its probes only; every figure pre-dates the 2026-12-17 physics change and must be re-probed.
+
 Replaces the five-choice list of earlier on 2026-12-17, after your new direction: one ladder of loads, pass or fail, no stars, a budget per rung, greyed where the ground can't take it. The probes behind each point are in `M17-conditions.md`. **Nothing here is approved.** Answer by number; "default" means the recommendation goes into pass 2 unless you object.
 
 ## Part A: eight choices that need you
