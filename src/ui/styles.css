@@ -515,41 +515,21 @@
 }
 
 /* One section per pack on the level select (M18a1); with a single section it looks as the bare grid did. */
-#ui .level-packs {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
+#ui .level-packs,
 #ui .level-pack {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
-
 #ui .level-pack h3 {
   margin: 0;
-  font-size: 17px;
-  font-weight: 800;
 }
-
-#ui .level-pack-lock {
+/* The lock line, and a pack's title small beside a level's name outside the main pack. */
+#ui .level-pack-lock,
+#ui .pack-label {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
-}
-
-/* The pack's title, small, beside a level's name outside the main pack (M18a1). */
-#ui .pack-label {
-  display: block;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-#ui .result-pack-opened {
-  font-weight: 700;
+  font-size: 12px;
 }
 
 #ui .level-tile {

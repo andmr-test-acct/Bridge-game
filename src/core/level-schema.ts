@@ -371,21 +371,19 @@ const CODE_TO_MATERIAL: Record<string, string> = { r: 'road', w: 'wood', s: 'ste
  * reference) is returned as it came.
  */
 export function expandReference(raw: unknown): unknown {
-  if (!isObj(raw) || !isObj(raw.reference) || !('j' in raw.reference)) return raw;
-  const c = raw.reference;
-  if (!Array.isArray(c.j) || !Array.isArray(c.m)) return raw;
-  const ids = (list: unknown, prefix: string, n: number): string[] =>
-    typeof list === 'string' ? list.split(' ') : Array.from({ length: n }, (_, i) => `${prefix}${i + 1}`);
-  const jointIds = ids(c.J, 'J', c.j.length);
-  const memberIds = ids(c.M, 'M', c.m.length);
-  const end = (e: unknown) => (typeof e === 'number' ? jointIds[e] : e);
-  const design: Json = {
+  const c = isObj(raw) && isObj(raw.reference) ? raw.reference : null;
+  if (!c || !Array.isArray(c.j) || !Array.isArray(c.m)) return raw;
+  const names = (list: unknown, prefix: string, n: number): string[] => (typeof list === 'string' ? list.split(' ') : Array.from({ length: n }, (_, i) => prefix + (i + 1)));
+  const js = names(c.J, 'J', c.j.length);
+  const ms = names(c.M, 'M', c.m.length);
+  const end = (e: unknown) => (typeof e === 'number' ? js[e] : e);
+  const reference: Json = {
     schemaVersion: 1,
-    joints: c.j.map((p: number[], i: number) => ({ id: jointIds[i], x: p[0], y: p[1] })),
-    members: c.m.map((m: unknown[], i: number) => ({ id: memberIds[i], a: end(m[0]), b: end(m[1]), material: CODE_TO_MATERIAL[m[2] as string] ?? m[2] })),
+    joints: c.j.map(([x, y]: number[], i) => ({ id: js[i], x, y })),
+    members: c.m.map(([a, b, k]: unknown[], i) => ({ id: ms[i], a: end(a), b: end(b), material: CODE_TO_MATERIAL[k as string] ?? k })),
   };
-  if (Array.isArray(c.p) && c.p.length) design.piers = c.p;
-  return { ...raw, reference: design };
+  if (Array.isArray(c.p) && c.p.length) reference.piers = c.p;
+  return { ...raw, reference };
 }
 
 /** Upgrade, validate (throwing LevelError with every problem) and fill in defaults. */
