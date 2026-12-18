@@ -24,7 +24,7 @@ import { npmScript } from '../../support/validation';
 
 type Spec = LevelSpec & { pack?: string; mood?: string; description?: string; hints?: { text: string[] }; why?: string; calibration?: { bestCost: number; seed?: number; steps?: number; fromKnown?: boolean; design?: unknown } };
 const spec = () => stoneArch() as Spec;
-const stars = (level: LevelSpec, cost: number) => (cost > level.budget ? 0 : cost <= level.stars.three ? 3 : cost <= level.stars.two ? 2 : 1);
+const stars = (level: LevelSpec, cost: number) => (cost > level.budget ? 0 : cost <= level.stars!.three ? 3 : cost <= level.stars!.two ? 2 : 1);
 const pairs = (d: ReturnType<typeof referenceDesign>, level: LevelSpec) => {
   const pos = new Map<string, string>();
   for (const a of level.anchors) pos.set(a.id, `${a.x},${a.y}`);
@@ -150,9 +150,9 @@ describe('AC-M18-13: the reference (a symmetric stone arch)', () => {
 describe('AC-M18-13: calibration, stars and hints', () => {
   it('AC-M18-13: budget $4,000, ★★ at $3,440 and ★★★ at $2,880; the reference earns ★★ (the three-star bridge is cheaper than the hint’s)', () => {
     const level = stoneArch();
-    expect([level.budget, level.stars.two, level.stars.three]).toEqual([4000, 3440, 2880]);
+    expect([level.budget, level.stars!.two, level.stars!.three]).toEqual([4000, 3440, 2880]);
     expect(stars(level, costOf(level, referenceDesign(level)))).toBe(2);
-    expect(costOf(level, referenceDesign(level)) - level.stars.three, 'about $100 over the three-star line').toBeLessThan(120);
+    expect(costOf(level, referenceDesign(level)) - level.stars!.three, 'about $100 over the three-star line').toBeLessThan(120);
   });
 
   it('AC-M18-13: the stored calibration is { bestCost 2744, seed 3, steps 300, fromKnown true } with its design, which costs $2,744 and is one of the known designs', () => {
