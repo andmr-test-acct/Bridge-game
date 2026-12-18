@@ -8,6 +8,7 @@
 //   `validate-levels --all-packs` prints for the packs' IDs and `pack` fields, word for word as AC-M18-01 gives them.
 //   Test builds and Vitest read globalThis.__bridgePackOverrides (a pack's raw levels by pack id) when src/levels/packs.ts loads.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BUNDLED_LEVEL_JSON, LEVELS } from '../../../src/levels';
@@ -17,6 +18,7 @@ import { PLAN_IDS, PLAN } from '../../support/m11';
 import { REPO_ROOT } from '../../support/repo';
 import { clearPackOverrides, withFixturePack } from './support/m18-node';
 import { fixtureLevels } from '../../support/m18-packs';
+import { npmScript } from '../../support/validation';
 
 afterEach(() => clearPackOverrides());
 
@@ -98,12 +100,33 @@ describe('AC-M18-01: the checks `validate-levels --all-packs` makes (packProblem
     expect(problems.some((p) => p.includes('("world-fixture-1")'))).toBe(false);
   });
 
-  it('AC-M18-01: the ID check runs on every validate-levels run, not only --all-packs (source-level: the tool calls packProblems unconditionally)', () => {
-    const src = fs.readFileSync(path.join(REPO_ROOT, 'tools/validate-levels.ts'), 'utf8');
-    expect(src, 'the tool calls packProblems').toMatch(/packProblems\(/);
-    const lines = src.split('\n');
-    const at = lines.findIndex((l) => /packProblems\(/.test(l));
-    expect(lines[at], 'not on a line guarded by the all-packs flag').not.toMatch(/all-?packs|allPacks/i);
-    expect(lines[at - 1] ?? '', 'not directly under an if on the all-packs flag').not.toMatch(/if\s*\(.*(all-?packs|allPacks)/i);
+  // Revised 2026-12-19 (Build notes (M18a1), the user agreed): a real run of the tool, with a test-only extra pack, replaces the
+  // old check that read the tool's source. BRIDGE_PACK_OVERRIDES names a JSON file { "world": [levels] } that tools/lib/pack-override.ts
+  // puts on globalThis.__bridgePackOverrides (the fixture-pack route of the browser and Vitest tests).
+  describe('the ID check runs on every validate-levels run: --level, --pack and --all-packs', () => {
+    const MESSAGE = 'id: "first-crossing" is used in more than one pack (main, world)';
+    const run = (args: string[]) => {
+      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'm18-packs-')), 'overrides.json');
+      fs.writeFileSync(file, JSON.stringify({ world: [{ ...fixtureLevels()[0], id: 'first-crossing' }] }));
+      process.env.BRIDGE_PACK_OVERRIDES = file;
+      try {
+        return npmScript('validate-levels', args);
+      } finally {
+        delete process.env.BRIDGE_PACK_OVERRIDES;
+      }
+    };
+    for (const args of [['--level', 'first-crossing'], ['--pack', 'main', '--level', 'first-crossing'], ['--pack', 'world'], ['--all-packs', '--level', 'first-crossing']]) {
+      it(`AC-M18-01: a level ID used in two packs fails \`validate-levels ${args.join(' ')}\` (exit 1, with the message)`, () => {
+        const r = run(args);
+        expect(r.stdout + r.stderr).toContain(MESSAGE);
+        expect(r.status, r.stdout + r.stderr).toBe(1);
+      });
+    }
+
+    it('AC-M18-01: fixture check: without the extra pack the same run is clean (exit 0, no pack message)', () => {
+      const r = npmScript('validate-levels', ['--level', 'first-crossing']);
+      expect(r.stdout + r.stderr).not.toContain('is used in more than one pack');
+      expect(r.status, r.stdout + r.stderr).toBe(0);
+    });
   });
 });
