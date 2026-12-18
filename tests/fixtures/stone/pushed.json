@@ -1,0 +1,45 @@
+{
+ "description": "One stone strut, 1 m long: pinned at the bottom B, held sideways at the top T, pushed down at T. The test sets loads[0].fy so the strut's compression is the figure it wants (AC-M18-10).",
+ "model": {
+  "nodes": [
+   {
+    "id": "B",
+    "x": 0,
+    "y": 0
+   },
+   {
+    "id": "T",
+    "x": 0,
+    "y": 1
+   }
+  ],
+  "members": [
+   {
+    "id": "strut",
+    "a": "B",
+    "b": "T",
+    "material": "masonry"
+   }
+  ],
+  "supports": [
+   {
+    "node": "B",
+    "x": true,
+    "y": true
+   },
+   {
+    "node": "T",
+    "x": true,
+    "y": false
+   }
+  ],
+  "loads": [
+   {
+    "node": "T",
+    "fx": 0,
+    "fy": 0,
+    "ramp": 1
+   }
+  ]
+ }
+}

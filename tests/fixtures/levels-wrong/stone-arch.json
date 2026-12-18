@@ -1,0 +1,308 @@
+{
+ "level": "stone-arch",
+ "description": "A real first try: a truss under the road in stone, held only at the two road anchors (A1, A2), not at the springing ledges. Road joints every 1 m; bottom joints at x = 1, 3, 5, 7, 9, 11 (y = -1), each joined to the road joints at x - 1, x and x + 1, with a chord between the bottom joints. 17 joints, 35 members (12 road, 23 stone).",
+ "rule": "generic",
+ "variant": "stone-pulled",
+ "design": {
+  "schemaVersion": 1,
+  "joints": [
+   {
+    "id": "R1",
+    "x": 1,
+    "y": 0
+   },
+   {
+    "id": "R2",
+    "x": 2,
+    "y": 0
+   },
+   {
+    "id": "R3",
+    "x": 3,
+    "y": 0
+   },
+   {
+    "id": "R4",
+    "x": 4,
+    "y": 0
+   },
+   {
+    "id": "R5",
+    "x": 5,
+    "y": 0
+   },
+   {
+    "id": "R6",
+    "x": 6,
+    "y": 0
+   },
+   {
+    "id": "R7",
+    "x": 7,
+    "y": 0
+   },
+   {
+    "id": "R8",
+    "x": 8,
+    "y": 0
+   },
+   {
+    "id": "R9",
+    "x": 9,
+    "y": 0
+   },
+   {
+    "id": "R10",
+    "x": 10,
+    "y": 0
+   },
+   {
+    "id": "R11",
+    "x": 11,
+    "y": 0
+   },
+   {
+    "id": "B1",
+    "x": 1,
+    "y": -1
+   },
+   {
+    "id": "B2",
+    "x": 3,
+    "y": -1
+   },
+   {
+    "id": "B3",
+    "x": 5,
+    "y": -1
+   },
+   {
+    "id": "B4",
+    "x": 7,
+    "y": -1
+   },
+   {
+    "id": "B5",
+    "x": 9,
+    "y": -1
+   },
+   {
+    "id": "B6",
+    "x": 11,
+    "y": -1
+   }
+  ],
+  "members": [
+   {
+    "id": "M1",
+    "a": "A1",
+    "b": "R1",
+    "material": "road"
+   },
+   {
+    "id": "M2",
+    "a": "R1",
+    "b": "R2",
+    "material": "road"
+   },
+   {
+    "id": "M3",
+    "a": "R2",
+    "b": "R3",
+    "material": "road"
+   },
+   {
+    "id": "M4",
+    "a": "R3",
+    "b": "R4",
+    "material": "road"
+   },
+   {
+    "id": "M5",
+    "a": "R4",
+    "b": "R5",
+    "material": "road"
+   },
+   {
+    "id": "M6",
+    "a": "R5",
+    "b": "R6",
+    "material": "road"
+   },
+   {
+    "id": "M7",
+    "a": "R6",
+    "b": "R7",
+    "material": "road"
+   },
+   {
+    "id": "M8",
+    "a": "R7",
+    "b": "R8",
+    "material": "road"
+   },
+   {
+    "id": "M9",
+    "a": "R8",
+    "b": "R9",
+    "material": "road"
+   },
+   {
+    "id": "M10",
+    "a": "R9",
+    "b": "R10",
+    "material": "road"
+   },
+   {
+    "id": "M11",
+    "a": "R10",
+    "b": "R11",
+    "material": "road"
+   },
+   {
+    "id": "M12",
+    "a": "R11",
+    "b": "A2",
+    "material": "road"
+   },
+   {
+    "id": "M13",
+    "a": "B1",
+    "b": "A1",
+    "material": "masonry"
+   },
+   {
+    "id": "M14",
+    "a": "B1",
+    "b": "R1",
+    "material": "masonry"
+   },
+   {
+    "id": "M15",
+    "a": "B1",
+    "b": "R2",
+    "material": "masonry"
+   },
+   {
+    "id": "M16",
+    "a": "B2",
+    "b": "R2",
+    "material": "masonry"
+   },
+   {
+    "id": "M17",
+    "a": "B2",
+    "b": "R3",
+    "material": "masonry"
+   },
+   {
+    "id": "M18",
+    "a": "B2",
+    "b": "R4",
+    "material": "masonry"
+   },
+   {
+    "id": "M19",
+    "a": "B3",
+    "b": "R4",
+    "material": "masonry"
+   },
+   {
+    "id": "M20",
+    "a": "B3",
+    "b": "R5",
+    "material": "masonry"
+   },
+   {
+    "id": "M21",
+    "a": "B3",
+    "b": "R6",
+    "material": "masonry"
+   },
+   {
+    "id": "M22",
+    "a": "B4",
+    "b": "R6",
+    "material": "masonry"
+   },
+   {
+    "id": "M23",
+    "a": "B4",
+    "b": "R7",
+    "material": "masonry"
+   },
+   {
+    "id": "M24",
+    "a": "B4",
+    "b": "R8",
+    "material": "masonry"
+   },
+   {
+    "id": "M25",
+    "a": "B5",
+    "b": "R8",
+    "material": "masonry"
+   },
+   {
+    "id": "M26",
+    "a": "B5",
+    "b": "R9",
+    "material": "masonry"
+   },
+   {
+    "id": "M27",
+    "a": "B5",
+    "b": "R10",
+    "material": "masonry"
+   },
+   {
+    "id": "M28",
+    "a": "B6",
+    "b": "R10",
+    "material": "masonry"
+   },
+   {
+    "id": "M29",
+    "a": "B6",
+    "b": "R11",
+    "material": "masonry"
+   },
+   {
+    "id": "M30",
+    "a": "B6",
+    "b": "A2",
+    "material": "masonry"
+   },
+   {
+    "id": "M31",
+    "a": "B1",
+    "b": "B2",
+    "material": "masonry"
+   },
+   {
+    "id": "M32",
+    "a": "B2",
+    "b": "B3",
+    "material": "masonry"
+   },
+   {
+    "id": "M33",
+    "a": "B3",
+    "b": "B4",
+    "material": "masonry"
+   },
+   {
+    "id": "M34",
+    "a": "B4",
+    "b": "B5",
+    "material": "masonry"
+   },
+   {
+    "id": "M35",
+    "a": "B5",
+    "b": "B6",
+    "material": "masonry"
+   }
+  ]
+ }
+}

@@ -1,0 +1,27 @@
+// M18a2: file-based data for the Stone arch tests (Node only; imports nothing from src/, so Playwright specs can use it too).
+// The criteria's designs live in tests/fixtures/ (see docs/acceptance/M18-real-bridges.md, AC-M18-12 and 13); the level itself
+// is src/levels/world/stone-arch.json, which the build writes (tests/fixtures/m18/stone-arch-draft.json is the checked draft).
+import fs from 'node:fs';
+import path from 'node:path';
+import { REPO_ROOT } from './repo';
+
+export type Json = Record<string, unknown>;
+export const STONE_ARCH_ID = 'stone-arch';
+
+const read = (rel: string): Json => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8')) as Json;
+
+/** The draft level (the build copies it to src/levels/world/stone-arch.json): the criterion's level, probed 2026-12-18. */
+export const draftLevel = (): Json => read('tests/fixtures/m18/stone-arch-draft.json');
+/** The symmetric reference of AC-M18-13: 13 joints, 28 members (8 road, 20 stone), $2,974. */
+export const referenceFixture = (): Json => read('tests/fixtures/m18/stone-arch-reference.json');
+/** The wrong attempt of AC-M18-12 (M11's format: level, description, rule, variant, design). */
+export const wrongFixture = (): Json => read('tests/fixtures/levels-wrong/stone-arch.json');
+export interface KnownDesign { name: string; by: string; found: string; cost: number; design: unknown }
+/** The five known designs of AC-M18-13, with their stored costs (2,744; 3,409; 3,849; 4,254; 4,797). */
+export const knownFixture = (): KnownDesign[] => (read('tests/fixtures/known-designs/stone-arch.json') as unknown as { designs: KnownDesign[] }).designs;
+/** The hand fixtures of AC-M18-10 (a stone bar hanging; a stone strut pushed): a static-solver model each. */
+export const handFixture = (name: 'hanging' | 'pushed'): { description: string; model: Json } => read(`tests/fixtures/stone/${name}.json`) as unknown as { description: string; model: Json };
+/** The shipped Stone arch's raw JSON, written by the build. */
+export const shippedStoneArchRaw = (): Json => read('src/levels/world/stone-arch.json');
+
+export const STONE_ARCH_FILE = path.join(REPO_ROOT, 'src/levels/world/stone-arch.json');
