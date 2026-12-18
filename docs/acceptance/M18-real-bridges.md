@@ -1,9 +1,9 @@
 # M18: Bridges of the world (working title)
 
-**Status:** **M18a approved 2026-12-17 (the user):** M18a1 and M18a2, AC-M18-01 to 15. **M18b approved 2026-12-18 (the user):** M18b1 (AC-M18-16 to 21) and M18b2 (AC-M18-22 to 27). **M18c: pass 2 draft (2026-12-18), not yet approved** (AC-M18-28 to 32). M18d (AC-M18-33 to 40) is a one-line list, **not yet approved**; M18e is a backlog item. *Revised 2026-12-17 (the user's thirteenth batch: approval). Revised 2026-12-18 (fourteenth batch: the Stone arch's reference is the symmetric $2,974 arch). Revised 2026-12-18 (fifteenth batch: M18b approved; AC-M18-05 revised for Bridge book).* Approved criteria change only with the user's agreement, marked "*Revised YYYY-MM-DD (reason)*". `tests/milestones.json` is not edited from this file.
+**Status:** **M18a approved 2026-12-17 (the user):** M18a1 and M18a2, AC-M18-01 to 15. **M18b approved 2026-12-18 (the user):** M18b1 (AC-M18-16 to 21) and M18b2 (AC-M18-22 to 27). **M18c approved 2026-12-18 (the user):** AC-M18-28 to 32. **M18d: pass 2 draft (2026-12-18), not yet approved** (AC-M18-33 to 44). M18e is a backlog item. *Revised 2026-12-17 (the user's thirteenth batch: approval). Revised 2026-12-18 (fourteenth batch: the Stone arch's reference is the symmetric $2,974 arch). Revised 2026-12-18 (fifteenth batch: M18b approved; AC-M18-05 revised for Bridge book). Revised 2026-12-18 (sixteenth batch: M18c approved).* Approved criteria change only with the user's agreement, marked "*Revised YYYY-MM-DD (reason)*". `tests/milestones.json` is not edited from this file.
 **Goal:** a second pack of nine levels, each **inspired by** a real bridge type at a real kind of site. After you pass one, a **bridge card** names a real bridge of that type (slice b). The game's own M14 style; no photos or logos.
 **Builds on:** M6 (levels, progress, unlocking), M8 (hints, reference), M9 (diagnosis cards), M10 and M11 (validation, calibration, restricted runs, AC-M11-15), M12 (touch), M13 (fixed layout, result panel), M14 (looks, the size limit AC-M14-27), M15 (lesson check, known designs, 10% and 15% rules), M16 (pier slots, `riverbed`, test-build level overrides).
-**Out of scope (whole milestone):** levels 9 and 10 (nothing changes; no document shows their designs); a tenth pack level; a sag limit; moving supports (a lifting or swing bridge); conditions (M17 is parked); stone in the sandbox (the sandbox keeps today's four materials); feel, sound and family features.
+**Out of scope (whole milestone):** levels 9 and 10 (nothing changes; no document shows their designs); a tenth pack level; a sag limit; moving supports (a lifting or swing bridge); Replay (challenges and marks), planned (the former M17; not part of M18); stone in the sandbox (the sandbox keeps today's four materials); feel, sound and family features.
 
 ## Slices (agreed 2026-12-17)
 The nine levels, in play order: 1 Stone arch, 2 Covered wooden truss, 3 Stone viaduct, 4 Tied arch, 5 Railway truss, 6 Steel arch, 7 Cable-stayed, 8 Cantilever, 9 Suspension.
@@ -12,9 +12,8 @@ The nine levels, in play order: 1 Stone arch, 2 Covered wooden truss, 3 Stone vi
   - **M18a1: level packs (foundation)**, AC-M18-01 to 08 (below).
   - **M18a2: stone and the Stone arch**, AC-M18-09 to 15 (below).
 - **M18b: the train, bridge cards and the bridge book, Stone viaduct and Railway truss**: **approved 2026-12-18 (the user)**, split into M18b1 (AC-M18-16 to 21) and M18b2 (AC-M18-22 to 27); see "M18b: approved 2026-12-18" below.
-- **M18c: Covered wooden truss, Tied arch, Steel arch** (no new engine features): **pass 2 draft (2026-12-18), not yet approved**, one slice, AC-M18-28 to 32; see "M18c: pass 2 draft" below.
-- **M18d: given towers, the ship channel, Cable-stayed, Cantilever, Suspension** (**not yet approved**):
-  - AC-M18-33 `[Logic]` given towers. AC-M18-34 `[Logic]` the ship channel rule and its messages. AC-M18-35 `[Browser]` towers and channel drawn, the refusal by touch. AC-M18-36 `[Logic]` Cable-stayed level. AC-M18-37 `[Logic]` Cantilever level. AC-M18-38 `[Logic]` Suspension level. AC-M18-39 `[Browser]` frame time of the largest level (AC-M14-26's method). AC-M18-40 `[Manual]` play-test.
+- **M18c: Covered wooden truss, Tied arch, Steel arch** (no new engine features): **approved 2026-12-18 (the user)**, one slice, AC-M18-28 to 32; see "M18c: approved 2026-12-18" below.
+- **M18d: given towers, the ship channel, Cable-stayed, Cantilever, Suspension**: **pass 2 draft (2026-12-18), not yet approved**, two slices: M18d1 (AC-M18-33 to 37) and M18d2 (AC-M18-38 to 44); see "M18d: pass 2 draft" below. *Renumbered 2026-12-18: planned as AC-M18-33 to 40.*
 
 - **M18e (backlog, not scheduled): bridge 10, a stone-towers level inspired by the Brooklyn Bridge** (see "Backlog: bridge 10" below). No criteria or IDs yet.
 
@@ -616,12 +615,12 @@ Scratch worktree `m18a/wt6` (`HEAD` plus the stone entry at 20 kN and $70/m, and
 
 ---
 
-## M18c: pass 2 draft (2026-12-18), not yet approved
+## M18c: approved 2026-12-18 (the user)
 **Goal:** three more levels, so the pack has six. You build a **two-storey wooden truss** that carries a truck (Covered wooden truss), an **arch tied by its own road** on soft ground (Tied arch), and a **braced steel arch** across a rock gorge (Steel arch). Each has its card. No engine change, no new vehicle, no new material.
 **Size:** 5 criteria (AC-M18-28 to 32), so one slice. **No renumbering:** M18d stays AC-M18-33 to 40.
-**A pack-only change** (the architect's note, section 4) if question 2 is (a) and question 3 is (a): only `src/levels/world/**`, its fixtures and M18's tests change.
+**A pack-only change** (the architect's note, section 4; questions 2 and 3 settled as (a)): only `src/levels/world/**`, its fixtures and M18's tests change.
 
-**Out of scope (M18c):** a roof mechanic (the "covered" part is the card and, at most, scenery: question 3); new restricted runs; changes to the diagnosis cards (question 2); M18d's levels.
+**Out of scope (M18c):** a roof, as a mechanic or as scenery (settled: question 3 (a)); new restricted runs; changes to the diagnosis cards (settled: question 2 (a)); M18d's levels.
 
 **Pack order after M18c** (difficulty never goes down within the pack, `validate-levels`):
 
@@ -663,9 +662,9 @@ Scratch worktree `m18a/wt6` (`HEAD` plus the stone entry at 20 kN and $70/m, and
     - Hint 1: "Wood comes in pieces no longer than 2 m, so a one-storey truss is too shallow for a truck. Build it two storeys high."
     - Hint 2: "Keep the panels 1 m wide so every diagonal fits, and brace each panel in both storeys. The road is the truss's bottom edge."
     - Why: "Timber comes in short pieces, so wooden bridges were built as deep, close-knit trusses. Covered bridges added a roof to keep the wood dry."
-  - **Card** (main example, question 5; recommended **Cornish–Windsor Covered Bridge**): name "Cornish–Windsor Covered Bridge"; place "New Hampshire and Vermont, USA"; year "built 1866" (*verified*); span "137 m long, two spans" (*verified*: "approximately 449 feet (137 m) long", "two-span"); why (general, from the covered-bridge page; *verified*): "The roof keeps rain off the wooden truss. An uncovered wooden bridge may last only about 20 years; a covered one can last over 100."; more: "Kapellbrücke, Switzerland", "McConnell's Mill Covered Bridge, USA" (both read on their pages; *verified*).
+  - **Card** (agreed 2026-12-18: **Cornish–Windsor Covered Bridge**): name "Cornish–Windsor Covered Bridge"; place "New Hampshire and Vermont, USA"; year "built 1866" (*verified*); span "137 m long, two spans" (*verified*: "approximately 449 feet (137 m) long", "two-span"); why (general, from the covered-bridge page; *verified*): "The roof keeps rain off the wooden truss. An uncovered wooden bridge may last only about 20 years; a covered one can last over 100."; more: "Kapellbrücke, Switzerland", "McConnell's Mill Covered Bridge, USA" (both read on their pages; *verified*).
   - **Wrong attempt** (`tests/fixtures/levels-wrong/covered-truss.json`): **one storey**, 1.5 m deep, 1 m panels, Pratt diagonals, the same chords and verticals. 34 joints (32 built), 65 members (16 road, 49 wood).
-    - *Probed 2026-12-18:* **$5,117**; static stable but **141%**; simulation **lose** (vehicle_fell, 3.37 s), first failure **the top chord (M22) crushed, 90 of 90 kN, at 2.2 s**; card **`generic`, "A member was crushed"**. Its first fix ("Use a stronger material … steel") names a material this level doesn't have, as on Wider gap today (question 2).
+    - *Probed 2026-12-18:* **$5,117**; static stable but **141%**; simulation **lose** (vehicle_fell, 3.37 s), first failure **the top chord (M22) crushed, 90 of 90 kN, at 2.2 s**; card **`generic`, "A member was crushed"**. Its first fix ("Use a stronger material … steel") names a material this level doesn't have, as on Wider gap today (settled: question 2 (a), left as it is).
   - `validate-levels --pack world` passes it; M14's per-level checks (mood, scenery, framing) run on it.
 
 - **AC-M18-29** `[Logic]` (§7, §8, §9, §12; M10, M11, M15). **Tied arch (the second pack's level 4).**
@@ -688,7 +687,7 @@ Scratch worktree `m18a/wt6` (`HEAD` plus the stone entry at 20 kN and $70/m, and
     - Hint 1: "An arch pushes outwards at its feet. Soft ground can't hold that push, so an arch on the low ledges will tear them out."
     - Hint 2: "Build the arch above the road, from one end of the road to the other. The road ties the arch's feet together, so the ground only has to hold the bridge up. Hang the road from the arch and brace each panel."
     - Why: "A tied arch carries its outward push in a tie between its feet, not in the ground. That's why it suits soft ground."
-  - **Card** (question 5; recommended **Fremont Bridge**): name "Fremont Bridge"; place "Portland, Oregon, USA"; year "opened 1973" (*verified*: opened 15 November 1973); span "main span 275 m" (*verified*: "902 feet (275 m)"); why (general, from the tied-arch page, not a claim about Fremont; *verified*): "A tied arch's outward push is carried by a tie joining its ends, not by the ground, so it can stand on soft soil."; more: "Fort Pitt Bridge, USA" (*verified*: "a steel, double-decked bowstring arch bridge"). **Puente de la Barqueta (Seville) is not used**: its page doesn't state its type (unconfirmed candidate only).
+  - **Card** (agreed 2026-12-18: **Fremont Bridge**): name "Fremont Bridge"; place "Portland, Oregon, USA"; year "opened 1973" (*verified*: opened 15 November 1973); span "main span 275 m" (*verified*: "902 feet (275 m)"); why (general, from the tied-arch page, not a claim about Fremont; *verified*): "A tied arch's outward push is carried by a tie joining its ends, not by the ground, so it can stand on soft soil."; more: "Fort Pitt Bridge, USA" (*verified*: "a steel, double-decked bowstring arch bridge"). **Puente de la Barqueta (Seville) is not used**: its page doesn't state its type (unconfirmed candidate only).
   - **Wrong attempt** (`tests/fixtures/levels-wrong/tied-arch.json`): **a steel arch below the road on the soft ledges**, as on the stone levels: ring joints every 2 m from A3 to A4 at depths 3, 2, 1.25, 0.75, 0.5, 0.5 (then the mirror image), steel posts to the road, steel X braces in every panel. 22 joints (18 built), 49 members (10 road, 39 steel).
     - *Probed 2026-12-18:* **$13,891**; static stable but **170%** (anchor A4); simulation **lose** (vehicle_fell, 2.2 s), first failure **anchor A3 pulled out (80 of 80 kN) at 0.61 s**; card **`anchor-pullout`, "A soil anchor pulled out"** (fixes: more anchors, a lighter bridge, reshape). **The same design on rock anchors wins, robust**, which is the lesson.
   - `validate-levels --pack world` passes it; M14's per-level checks run on it (the banks read as soil: `ground.ts` marks a bank soil when a soil anchor is on its outline).
@@ -700,19 +699,19 @@ Scratch worktree `m18a/wt6` (`HEAD` plus the stone entry at 20 kN and $70/m, and
   - **Reference:** a steel arch rib from A3 to A4: an upper chord with joints every 2 m at depths below the road of 5, 3.5, 2.5, 1.75, 1.25, 0.75, 0.5 (x = 0 to 12, then the mirror image), and a lower chord at depths 5, 5, 4.5, 3.75, 3.25, 3, 2.75; steel verticals between the chords and one steel diagonal per panel; steel posts from every upper-chord joint up to the road; road pieces 2 m long. **37 joints (33 built), 68 members (12 road, 56 steel).** Symmetric.
     - *Probed 2026-12-18:* **$20,027**; static stable, governed by a rib chord (M13) at **72%**; simulation **win, 10.5 s**; **Margin: passes, robust**. `--heavier 1.5` wins; `--heavier 2` loses. Run twice: identical.
     - *Probed 2026-12-18 (shape):* a shallower rib (lower chord 1 m higher at the crown) costs $18,488 and also passes (72%, robust); with the ledges 4 m down instead of 5, both ribs tried lose (a chord crushed at 250 kN), so the ledges are 5 m down. A single steel arch with X braces to the road (as on the Stone arch) loses: the road is pulled apart or buckles (deck-overload or buckling card). A steel deck truss 3 m deep from A1 and A2 only loses under its own weight (the road, as its top chord, buckles).
-  - **Calibration** (D17: 24 m but only 68 members, so the optimiser was used; difficulty 5, factor 1.411): from the optimiser's best, **$17,950** → **budget $25,350, ★★ $22,100, ★★★ $18,840**. The reference earns ★★ (the $18,488 rib would earn ★★★; question 4).
+  - **Calibration** (D17: 24 m but only 68 members, so the optimiser was used; difficulty 5, factor 1.411): from the optimiser's best, **$17,950** → **budget $25,350, ★★ $22,100, ★★★ $18,840**. The reference earns ★★ (settled 2026-12-18, question 4; the $18,488 rib earns ★★★).
     - *Probed 2026-12-18:* `optimize-level steel-arch --start reference --steps 300` (from the $18,488 rib) → seed 1 **$18,018**, seed 2 **$17,950**.
   - **Known designs** (`tests/fixtures/known-designs/steel-arch.json`), all Road and Steel, the heavy truck. *Probed 2026-12-18:*
     - **$17,950**, the optimiser's best: 33 built joints, 67 members (12 road, 55 steel); 85%; win 10.52 s; robust. ★★★.
     - **$18,488**, the shallower rib: 72%; robust; `--heavier 1.5` wins. ★★★.
     - **$20,027**, the reference. ★★.
     - **$22,696**, the reference's chords with X braces in every rib panel (78 members; 76%; robust). ★.
-  - **Lesson check:** **no lesson row.** The lesson ("brace the arch into a rib; the rock takes its push") would need a run without the low ledges, and no such restricted run exists (question 6). `npm run lessons -- --pack world` prints "no lesson to check" for it, as expected.
+  - **Lesson check:** **no lesson row.** The lesson ("brace the arch into a rib; the rock takes its push") would need a run without the low ledges, and no such restricted run exists (settled 2026-12-18, question 6: no row). `npm run lessons -- --pack world` prints "no lesson to check" for it, as expected.
   - **Hints** (draft, `(check in play-test)`):
     - Hint 1: "The rock walls can take a big push, so spring an arch from the low ledges. Steel pulls as well as it pushes, so the arch can be a truss."
     - Hint 2: "Build the arch as two curved steel chords with triangles between them, and stand posts on it to hold up the road. One curve with posts only would fold."
     - Why: "Steel is strong both ways, so a steel arch can be a braced rib that spans much further than stone. The rock walls of the gorge take its push."
-  - **Card** (question 5; recommended **Sydney Harbour Bridge**): name "Sydney Harbour Bridge"; place "Sydney, Australia"; year "opened 1932" (*verified*); span "arch span 504 m" (*verified*); why **to source** (the page has no one-line reason; a ship blocker, not a test blocker); more: **to source** (the page says the design was "a rough copy of the Hell Gate Bridge"; "Hell Gate Bridge, USA" can be added once its type is read on its own page). *Note:* Sydney is a **through** arch (the road passes through the arch part-way up); the level is a **deck** arch. "Inspired by" covers it; question 5 offers an alternative.
+  - **Card** (agreed 2026-12-18: **Sydney Harbour Bridge**): name "Sydney Harbour Bridge"; place "Sydney, Australia"; year "opened 1932" (*verified*); span "arch span 504 m" (*verified*); why **to source** (the page has no one-line reason; a ship blocker, not a test blocker); more: **to source** (the page says the design was "a rough copy of the Hell Gate Bridge"; "Hell Gate Bridge, USA" can be added once its type is read on its own page). *Note:* Sydney is a **through** arch (the road passes through the arch part-way up); the level is a **deck** arch. "Inspired by" covers it; question 5 offers an alternative.
   - **Wrong attempt** (`tests/fixtures/levels-wrong/steel-arch.json`): **a single steel curve with posts only**, the reference's upper chord from A3 to A4 with steel posts to the road and no bracing. 26 joints (22 built), 35 members (12 road, 23 steel).
     - *Probed 2026-12-18:* **$9,303**; static **not stable (mechanism)**; simulation **lose** (0.65 s; the road buckles as the arch folds); card **`mechanism`, "Part of the bridge can fold"**, whose first fix is "Triangulate it: add a diagonal across each square so every panel is made of triangles." That is the lesson.
   - `validate-levels --pack world` passes it; M14's per-level checks run on it.
@@ -751,18 +750,18 @@ Scratch worktree `m18a/wt6` (`HEAD` plus the stone entry at 20 kN and $70/m, and
 If M18b's tests are written to follow the list (recommended in the table), M18c needs no copies at all. **Don't need a revision:** main levels (nothing changes); AC-M15's main lesson table; the main fingerprints.
 
 ## What the build chat re-runs (M18c)
-- **If questions 2 and 3 are (a)**, M18c is a **pack-only change**: `npm test` (unit and integration), `validate-levels --pack world`, `lessons --pack world`, `calibrate-check --pack world` for the three new levels and the Tied arch's `rock-anchors` run (tracked, about 25 minutes with four runs), `--only M18`, the single-file size spec, `npm run test:determinism` (the pack's file only). No earlier milestone's acceptance tests.
-- If question 3 is (b) (a roof drawn as scenery): add `--only M14` (looks and frame time) and the full browser run once; not pack-only.
+- M18c is a **pack-only change** (questions 2 and 3 settled as (a)): `npm test` (unit and integration), `validate-levels --pack world`, `lessons --pack world`, `calibrate-check --pack world` for the three new levels and the Tied arch's `rock-anchors` run (tracked, about 25 minutes with four runs), `--only M18`, the single-file size spec, `npm run test:determinism` (the pack's file only). No earlier milestone's acceptance tests.
 - **Size** (AC-M14-27): three levels in the compact form, an estimated 2.5 to 3.5 KB each (the Covered wooden truss's reference is the largest: 114 members), plus three cards about 1.2 KB. *Estimate after M18c:* about **340,000 bytes** (M18b's target 330,000 plus about 9 to 11 KB), **to be measured**; limit 370,143.
   - *Measured 2026-12-18:* the three draft level files with full references, minified JSON: 7,860, 3,314 and 5,306 bytes (16.5 KB); the compact form (AC-M18-08) saves roughly half of the reference part (to be measured on the build).
 
-## Questions for you (M18c)
-1. **Levels, vehicles and spans as in the pack table?** Covered wooden truss 16 m with a truck (a car would make it Wider gap again, *probed*), Tied arch 20 m with a truck on 80 kN soil, Steel arch 24 m with the heavy truck. Difficulty 3, 4, 5. **Recommended: yes.**
-2. **The wrong attempt's card on the Covered wooden truss** says "Use a stronger material … steel", but the level has no steel (Wider gap shows the same today). **Recommended: (a) leave the card as it is** (Hint 1 points to two storeys; the change stays pack-only). Alternative: (b) when a level has no steel, the generic card's first fix reads "Share the load: make the bridge deeper, or add members, so each piece carries less" (diagnosis code; changes First crossing's and Wider gap's cards too, so M9's text fixtures for them are revised).
-3. **A roof on the Covered wooden truss?** **Recommended: (a) no roof**: "covered" is the card's story only. Alternative: (b) a roof drawn as scenery above the build area (renderer code, about 1 to 2 KB; a fixed roof can't follow the shape you build, and it isn't selectable; M14's looks and frame time re-run; not pack-only). The roof never carries load either way.
-4. **The Steel arch's reference.** The optimiser's best is only 3% below the $18,488 rib, so that rib would earn ★★★. **Recommended: the deeper $20,027 rib, which earns ★★** (as the Stone arch, fourteenth batch). Alternative: the $18,488 rib (★★★).
-5. **Card examples.** Covered wooden truss: **Cornish–Windsor Covered Bridge** (recommended; a road bridge, like the level) or Kapellbrücke (a footbridge; the oldest surviving truss bridge). Tied arch: **Fremont Bridge** (recommended) or Fort Pitt Bridge. Steel arch: **Sydney Harbour Bridge** (recommended, though it is a through arch and the level is a deck arch; its "why" is to source) or a deck-arch example still to be found. **Recommended: as listed; facts confirmed before shipping.**
-6. **The Steel arch's lesson check.** **Recommended: none** (the wrong attempt and its "Triangulate it" card carry the lesson). Alternative: a new restricted run without the low ledges (`no-springing`, validation code; it would compare an arch with a truss from the road's ends), not probed.
+## Settled (M18c questions, agreed 2026-12-18: "Yes to all, approve M18c")
+1. **Levels, spans, vehicles and difficulty** as in the pack table: Covered wooden truss 16 m, truck, difficulty 3; Tied arch 20 m, truck, 80 kN soil, 4; Steel arch 24 m, heavy truck, 5.
+2. **The Covered wooden truss's wrong-attempt card** stays as it is (the generic card; no diagnosis change).
+3. **No roof**: "covered" is the card's story only. M18c stays a pack-only change.
+4. **The Steel arch's reference** is the deeper **$20,027** rib (★★); the $18,488 rib is a known design (★★★).
+5. **Cards:** Cornish–Windsor Covered Bridge, Fremont Bridge, Sydney Harbour Bridge. Barqueta is not used.
+6. **No lesson check for the Steel arch** (the wrong attempt and its "Triangulate it" card carry the lesson).
+- **Ship blockers for M18c (not for the tests):** the Sydney Harbour Bridge's "why" and "more" line are to source; the Cornish–Windsor and Fremont card lines are confirmed against their rows in `docs/ideas/m18-bridge-facts.md` before shipping. Tests check the cards' fields and layout, not the words.
 
 ## Risks (M18c)
 - **The Tied arch's lesson row depends on a known design.** The optimiser run with `--rock-anchors`, started from the tied reference, stays at $12,043 (+0.6%: the row would fail). The row passes only because the $10,153 arch on the low ledges is in the known-designs fixture. `calibrate-check` should keep that design.
@@ -780,10 +779,237 @@ Scratch folder `m18c/` in the scratchpad: `gen.ts` builds a draft level and desi
 
 ---
 
+## M18d: pass 2 draft (2026-12-18), not yet approved
+**Goal:** the pack's last three levels, the long spans. You hang a road from **given towers** with a fan of cables (Cable-stayed), reach across a river from **two piers** with a cantilever truss (Cantilever), and hang a road from a **main cable** between two towers while ships pass below (Suspension). Two small engine features come with them: **given towers** (D13) and the **ship channel** (D14).
+**Split:** 12 criteria, so two slices, each built and play-tested on its own. *Renumbered 2026-12-18:* M18d was planned as AC-M18-33 to 40; it is now **AC-M18-33 to 44** (nothing comes after it).
+- **M18d1: given towers and the Cable-stayed level**, AC-M18-33 to 37.
+- **M18d2: the ship channel, Cantilever, Suspension and the frame-time check**, AC-M18-38 to 44.
+- Recommended order: **M18d1 first** (towers are needed by both cable levels).
+
+**Not pack-only:** both features touch the level schema, the editor, the renderer and (for towers) the optimiser, so each slice uses today's re-run rules (`docs/TESTING.md` §7), not the pack-only set. See "What the build chat re-runs (M18d)".
+
+**Out of scope (M18d):** towers you build yourself (D13: given); moving or lifting decks (D16); wind; a sag limit (D8); the train on these levels; a tenth level (M18e, backlog, unscheduled).
+
+**Pack order after M18d** (difficulty never goes down within a pack; the `difficulty` field allows 1 to 10, `level-schema.ts`):
+
+| # | Level | Difficulty | Span | Vehicle | Materials |
+|---|---|---|---|---|---|
+| 6 | Steel arch | 5 | 24 m | heavy truck | Road, Steel |
+| 7 | **Cable-stayed** | **6** | **32 m** | **heavy truck** | **Road, Steel, Cable** (+ 2 given towers) |
+| 8 | **Cantilever** | **6** | **32 m** | **heavy truck** | **Road, Steel** (+ 2 pier slots) |
+| 9 | **Suspension** | **7** | **32 m** | **heavy truck** | **Road, Steel, Cable** (+ 2 given towers, ship channel) |
+
+`WORLD_LEVEL_JSON` gains `cable-stayed`, `cantilever`, `suspension` at the end. The Suspension becomes the pack's last level, so "Bridge book" moves there. 32 m is D3's largest span; a 32 m level opens at 18.8 px/m on the iPad and the touch snap radius there is 1.49 m (design check).
+
+**Probe set-up (both slices):** draft levels and designs built by a scratch script (`m18d/mk.py`, `cs.py`, `cant.py`, `sus.py` in the scratchpad) and run through `npm run probe -- --level-file … --design … [--margin | --heavier n | --json]` and `optimize-level <id> --dir … [--materials road,steel | --pier without] [--write]` on this branch's `HEAD`. **The two new rules don't exist yet**, so the probes stand in for them: towers are anchors with nothing blocking their footprint, and the ship channel is the build area's floor at the road (see AC-M18-38). Levels 9 and 10: not used.
+
+---
+
+## M18d1: given towers and the Cable-stayed level
+
+**Conventions (M18d1):**
+- **Level field** (`src/core/level.ts`, `level-schema.ts`): optional `towers: Tower[]`, `interface Tower { id: string; x: number; width: number; bottomY: number; topY: number }`: a tower body from `bottomY` (the riverbed or the ground) up to `topY`, centred on `x`. It is **scenery**: no price, not selectable, no member. What you attach to are ordinary **anchors** the level places on it (rock pins), listed in `anchors` as today.
+- **Validation** (exact text, each with the path): `towers[i].width: must be from 0.5 to 2 m`; `towers[i]: topY must be above the road`; `towers[i]: has no anchor on it` (at least one anchor inside its box); `towers[i]: the road's ends can't be inside a tower`. The reference and every known design: `reference.joints[j]: inside tower <id>` for a joint strictly inside a tower's box (its anchors are not joints).
+- **The rule** (D13, "the build area excludes the tower footprint"): a joint can't be placed or moved **strictly inside** a tower's box; the tower's anchors can be used as joints, as any anchor. **Members may pass across a tower** (the road goes through it, as a real deck passes between a tower's legs) `(check in play-test)`. One helper, `insideTower(level, p): string | null` in `src/core/level.ts`, is used by the editor (`validateMember`, `validateMove`, splitting a member), the schema check, and the optimiser's joint moves, mesh, templates and reach check (`src/validation/optimiser.ts`, `mesh.ts`, `templates.ts`, `feasibility.ts`).
+- **Message:** "That's a tower: join to its anchors" `(check in play-test)`, shown as "Outside the build area" is today.
+- **Look** (`src/render/scenery.ts`): a tower is drawn behind the bridge as a tall column in a scenery colour (concrete grey, `check in play-test`), with its anchors drawn as anchors. Drawn in the cached scenery layer (no cost per frame).
+- **Test hook:** `getLevel()` (or the level hook in use) reports `towers` as in the file; `getEditorMessage()` (existing flash hook) reports the refusal text.
+- **Cable-stayed files:** `src/levels/world/cable-stayed.json`, its wrong attempt, known designs and fingerprint.
+
+### Criteria (M18d1)
+- **AC-M18-33** `[Logic]` (§3, §7, §12; D13). **Given towers.**
+  - `loadLevel` accepts `towers` as in Conventions and rejects each bad case with its exact message; a level without `towers` loads as today (every main level, every earlier pack level: their files and fingerprints don't change).
+  - The editor refuses a joint strictly inside a tower (adding a member to such a point, moving a joint there, splitting a member there) with "That's a tower: join to its anchors"; a joint on the tower's edge or outside it is allowed; a member from a tower anchor is allowed; a member crossing the tower is allowed.
+  - The optimiser never proposes a joint inside a tower (a test runs 50 steps on the Cable-stayed level and checks every checked design), and `validate-levels` reports a reference or known design with such a joint.
+  - **No physics change:** the solver and simulation see the tower's anchors as rock pins, as today.
+    - *Probed 2026-12-18:* anchors high above the road need no schema change today (`level-schema.ts` checks only an anchor's id, position, type and support; anchors may be outside the build area, `Editor.inBuildArea`). The probes below use exactly that.
+  - **The cable loop must not throw** (*found 2026-12-18*): the static solver's cable loop stops after 25 rounds and throws "Cable slack iteration did not converge" (`solver.ts`, `MAX_CABLE_ITERATIONS`); an optimiser run on the Suspension draft **crashed** with that error. Question 3 decides the fix; whichever it is, Force Analysis, the test's static check and the optimiser treat such a design as **not stable** (as a mechanism), never as an error.
+- **AC-M18-34** `[Browser]` (§3, §4; M12, M14). **Towers on screen, and the refusal by touch.**
+  - On the Cable-stayed level at 1024 × 768 with touch: both towers are drawn from the river to above their top anchors, behind the bridge, in view with the whole span; their anchors look like the other anchors and are at least the usual anchor tap size.
+  - Tapping inside a tower (not on an anchor) with a material selected shows "That's a tower: join to its anchors" and adds nothing; dragging a joint into a tower leaves it where it was, with the same message; drawing a member from a tower anchor works.
+  - The towers are part of the cached scenery: the frame-time check (AC-M18-43) covers them.
+- **AC-M18-35** `[Logic]` (§7, §8, §9, §12; M11, M15). **Cable-stayed (the second pack's level 7).**
+  - **Geometry:** `id` "cable-stayed", `name` "Cable-stayed", `pack` "world", `difficulty` 6 `(check in play-test)`. Rock banks with vertical faces at x = 0 and x = 32, down to y = −10; road (0, 0) to (32, 0); goal x = 33. Anchors: A1 (0, 0) pin, A2 (32, 0) roller, **T1 (9, 7) and T2 (23, 7) pins at the tops of two given towers** (`towers`: x 9 and 23, width 0.5, from y = −10 to 7.5). Build area x −1 to 33, y −4 to 8. `gridSpacing` 1. `mirrorAxisX` 16. **Vehicle: heavy truck. Materials: road, steel, cable.**
+    - *Why these towers* (*probed 2026-12-18*): a cable is at most 10 m long (`materials.ts`), so towers at the banks can't reach the middle; two towers in the river at x = 9 and 23 with tops 7 m up reach every road joint (the longest cable, to the middle, is 9.9 m).
+  - The level note includes "Two towers stand in the river. Hang the road from them with cables." `(check in play-test)`.
+  - **Reference:** a **fan of cables** from each tower top to every road joint on its side (2 m apart; the middle joint at x = 16 from both towers): 16 cables; **a steel strip 0.5 m under the road**, from x = 2 to 30, hung from every road joint by a short cable and joined to the road's ends by sloping steel pieces; road pieces 2 m. **30 built joints, 63 members (16 road, 16 steel, 31 cable).** Symmetric; no joint inside a tower.
+    - *Probed 2026-12-18:* **$19,239**; static stable, governed by a road piece near the right tower at **66%**; simulation **win, 13.18 s**; **Margin: passes, robust**. `--heavier 1.5` wins; `--heavier 2` loses (a road piece buckles). Run twice: identical.
+    - *Probed 2026-12-18 (shape):* road and cables only ($13,820) win but are **not robust** (at 1.1× a road piece near the roller end buckles): the strip under the road is what stops it. A 1 m steel truss under the road instead: $25,637 (71%, robust), dearer.
+  - **Calibration** (D17; difficulty 6, factor 1.389): from the optimiser's best, **$16,098** → **budget $22,400, ★★ $19,650, ★★★ $16,900**. The reference earns ★★.
+    - *Probed 2026-12-18:* `optimize-level cable-stayed --start reference --steps 300` (from a 1 m truss start, $25,637) → seed 1 **$16,466**, seed 2 **$16,098**; each ran in a few minutes. **Without the tower rule**: seed 1's best has a joint at (9, −1), inside the left tower, so the figures are re-run once AC-M18-33 exists (they can only rise).
+  - **Known designs** (*probed 2026-12-18*): **$16,466** (the optimiser's seed 1 best: 25 built joints, 52 members, 29 cables; to be replaced by a best with no joint in a tower); **$19,239**, the reference (★★); **$25,637**, the 1 m truss version (★, robust). **For the `no-cable` run only:** **$40,237**, a steel truss 3 m above and below the road from bank to bank (88%, robust; no joint in a tower).
+  - **Lesson check:** `RESTRICTED_RUNS['cable-stayed'] = ['no-cable']`; `LESSONS['cable-stayed'] = [{ lesson: 'Hang the road from the towers', kind: 'matters', with: 'level', without: 'no-cable', dearer: 'without' }]`.
+    - *Probed 2026-12-18:* the level's best $16,098 against the `no-cable` run's best known **$40,237** (the known design; the optimiser's own `--materials road,steel` run found only $144,603 in 300 steps): **+150%**, passes easily. The pass-1 risk (steel reaching the tower tops) doesn't bite: steel pieces are at most 4 m and a chain of them folds.
+  - **Hints** (draft, `(check in play-test)`):
+    - Hint 1: "The towers do the hard work. Run a cable from a tower top to every road joint near it, like a fan."
+    - Hint 2: "The cables pull the road towards the towers, which squeezes it. Stiffen it with a steel strip just under the road, hung from it by short cables."
+    - Why: "A cable-stayed bridge hangs its road straight from tall towers. Each cable carries a share of the road, so the road between towers can be light."
+  - **Card** (main example: **Millau Viaduct**): name "Millau Viaduct"; place "Tarn gorge, France"; year "completed 2004" (*verified*); span "six main spans of 342 m" (*verified*: "six central spans measure 342 metres"); why **to source** (the page gives no one-line reason; a ship blocker, not a test blocker); more: **to source**.
+  - **Wrong attempt** (`tests/fixtures/levels-wrong/cable-stayed.json`): **a steel truss 3 m above the road from bank to bank, ignoring the towers**: chords and sloping ends, verticals and diagonals every 2 m. 30 built joints, 61 members (16 road, 45 steel).
+    - *Probed 2026-12-18:* **$21,719**; static stable but 282%; simulation **lose** (0.33 s), first failure **the road pulled apart under the bridge's own weight** (126.7 of 120 kN); card **`deck-overload`, "The road was overloaded"**, whose first fix on this level is **"Hold the middle up with cables from the high anchors."** (`withCableFix`: the level has cable and anchors at least 2.5 m above the road). That is the lesson.
+  - `validate-levels --pack world` passes it; M14's per-level checks run on it (mood `river-morning` `(check in play-test)`).
+- **AC-M18-36** `[Browser]` (§3, §12; M12). **Cable-stayed by touch.**
+  - At 1024 × 768 with touch (the pack's levels 1 to 6 passed, from a fixture save): the level opens with the whole span, both towers and the build area in view; the toolbar shows Road, Steel and Cable in **one row**; Hint 4's Load into editor gives the reference; testing it, the heavy truck crosses and the result panel shows "Passed!".
+- **AC-M18-37** `[Manual]`. **Play-test of M18d1** (below).
+
+### Implementation tests expected (M18d1)
+- **Unit:** the `towers` field and its messages; `insideTower`; the editor's refusals; the cable loop never throws (a fixture that needed more than 25 rounds).
+- **Integration:** the optimiser never puts a joint in a tower (50 steps); the Cable-stayed reference, known designs and wrong attempt; `lessons --pack world` (the new row passes); determinism (world fingerprints).
+- **Browser:** towers drawn, the refusal by touch, the level by touch.
+
+### Manual sign-off (M18d1)
+- [ ] The towers look like towers, not rock; it's clear you attach to their tops.
+- [ ] A refused tap inside a tower explains itself.
+- [ ] Building a fan of 16 cables by touch at 32 m is not fiddly (snap radius 1.49 m).
+- [ ] The strip under the road (Hint 2) makes sense once the road buckles.
+
+*CI time budget (M18d1, estimate):* about **3 minutes**: unit and integration about 1 minute (the 50-step optimiser test about 15 to 30 s; the margin check about 1 s); 3 browser tests at 20 to 30 s.
+
+---
+
+## M18d2: the ship channel, Cantilever and Suspension
+
+**Conventions (M18d2):**
+- **Level field:** optional `shipChannel: { minX: number; maxX: number; topY: number }`: a lane from the water up to `topY` (below the road), drawn as water with a marked lane and a ship outline `(check in play-test)`.
+- **How it keeps clear** (question 4, recommended (b)): **the build area does it.** A level with a channel must have its build area's floor at or above `topY` wherever the channel is (`validate-levels`: `shipChannel: the build area reaches into the channel`); so nothing new runs in the editor's checks or the optimiser. The only new behaviour: a tap or drag that is outside the build area **and** inside the channel shows **"Keep the ship channel clear"** instead of "Outside the build area" `(check in play-test)`.
+- **Suspension and Cantilever files** as the other levels.
+
+### Criteria (M18d2)
+- **AC-M18-38** `[Logic]` (§3, §7; D14). **The ship channel.**
+  - `loadLevel` accepts `shipChannel`; rejects `minX >= maxX`, a `topY` at or above the road, and a channel not over the gap, each with an exact message; a level without it loads as today.
+  - With question 4 (b): `validate-levels` fails a level whose build area reaches into its channel (message above); the editor's refusal for a point in the channel reads "Keep the ship channel clear"; every other refusal text is unchanged.
+  - With question 4 (a) instead (a full keep-clear rule): joints can't be inside the channel and members can't cross it, in the editor, the schema check and the optimiser (as towers), with the same message.
+- **AC-M18-39** `[Browser]` (§3, §4; M12). **The channel on screen, and the refusal by touch.**
+  - On the Suspension level at 1024 × 768 with touch: the channel is drawn under the road between the towers; tapping in it shows "Keep the ship channel clear" and adds nothing; tapping below the road outside the channel shows "Outside the build area".
+- **AC-M18-40** `[Logic]` (§7, §8, §9, §12; M11, M15, M16). **Cantilever (the second pack's level 8).**
+  - **Geometry:** `id` "cantilever", `name` "Cantilever", `pack` "world", `difficulty` 6 `(check in play-test)`. Rock banks with vertical faces at x = 0 and x = 32; road (0, 0) to (32, 0); goal x = 33. Anchors A1 (0, 0) pin, A2 (32, 0) roller. A riverbed from (0, −4) through (2, −6) and (30, −6) to (32, −4). **Pier slots P1 (10, 0) and P2 (22, 0)**, each **$2,200** (M16's rule: water 1.6 m). Build area x −1 to 33, y −4 to 4. `gridSpacing` 1. `mirrorAxisX` 16. **Vehicle: heavy truck. Materials: road, steel.**
+    - *Probed 2026-12-18:* `loadLevel` → "P1 water 1.6, cost 2200; P2 the same".
+  - The level note includes "Two piers can stand in the river. Reach out from them." `(check in play-test)`.
+  - **Reference:** both piers; a steel truss **above the road**, deepest over the piers: heights every 2 m from the bank 0, 1, 1.5, 2, 2.5, 3 (x = 10, over P1), then 2, 1.5, 1 towards the middle (mirror image on the right); a top chord, a vertical at every road joint, one diagonal per panel (alternating); road pieces 2 m. **28 built joints, 61 members (16 road, 45 steel).**
+    - *Probed 2026-12-18:* **$22,641** (with the piers' $4,400); static stable, **75%** (a road piece near the bank); simulation **win, 13.17 s**; **Margin: passes, robust**. `--heavier 1.5` **loses** (a road piece buckles at 2.77 s). Run twice: identical.
+    - *Probed 2026-12-18 (shape):* the same shape only 2 m deep over the piers: **$21,363** (71%, robust; it would earn ★★★, so it is a known design, as question 4 of M18c chose for the Steel arch). Built **below** the road instead, the road buckles (lose). Steel above and below the road (box): $37,682 to $53,685, robust but at only 22 to 32%.
+  - **Calibration** (D17; difficulty 6, factor 1.389): from the optimiser's best, **$20,820** → **budget $28,950, ★★ $25,410, ★★★ $21,860**. The reference earns ★★.
+    - *Probed 2026-12-18:* `optimize-level cantilever --start reference --steps 300` (from the 2 m deep truss, $21,363) → seed 1 **$20,820**, seed 2 **$21,058**; both keep both piers.
+  - **Known designs** (*probed 2026-12-18*): **$20,820**, the optimiser's best (both piers; 28 built joints, 61 members: 16 road, 45 steel; 76%; robust) ★★★; **$21,363**, the 2 m deep truss ★★★; **$22,641**, the reference ★★. **For the `pier-without` run only:** **$40,237**, steel 3 m above and below the road from bank to bank (88%, robust); over this level's budget, which is the lesson.
+  - **Lesson check:** `RESTRICTED_RUNS['cantilever'] = ['pier-without']`; `LESSONS['cantilever'] = [{ lesson: 'Reach out from the piers', kind: 'matters', with: 'level', without: 'pier-without', dearer: 'without' }]`.
+    - *Probed 2026-12-18:* the level's best $20,820 against the `pier-without` run's best known **$40,237**: **+93%, passes**. (The pass-1 probe, on another shape, gave +32%.) The optimiser's own `--pier without` run (300 steps, from templates) found only **$149,045**, so the row relies on the hand-built known design, as the cable levels do.
+  - **Hints** (draft, `(check in play-test)`):
+    - Hint 1: "32 m is too far for one truss over a heavy truck. Buy both piers and build out from them."
+    - Hint 2: "Make the truss deepest over the piers, where it bends most, and shallower towards the banks and the middle."
+    - Why: "A cantilever bridge reaches out from its piers in balance, like two arms, so long spans can be built without support underneath."
+  - **Card** (main example: **Forth Bridge**, question 5): name "Forth Bridge"; place "Firth of Forth, Scotland"; year "opened 1890" (*verified*); span "two main spans of 518 m" (*verified*); why (*verified*): "Built on the cantilever principle: arms reaching out from the towers carry a light central span."; more: "Astoria–Megler Bridge, USA", "Tokyo Gate Bridge, Japan" (*verified*).
+  - **Wrong attempt:** **no piers**, a steel truss 3 m above the road from bank to bank. 30 built joints, 61 members.
+    - *Probed 2026-12-18:* **$21,719**; static 282%; simulation **lose** (0.33 s), the road pulled apart under the bridge's own weight; card **`deck-overload`, "The road was overloaded"**, whose first fix is "Add supports under the deck, such as a pier, so each stretch of road has a shorter span." (no cable on this level, so no cable fix). That is the lesson.
+- **AC-M18-41** `[Logic]` (§7, §8, §9, §12; M11, M15). **Suspension (the second pack's level 9, its last).**
+  - **Geometry:** `id` "suspension", `name` "Suspension", `pack` "world", `difficulty` 7 `(check in play-test)`. Rock banks with vertical faces at x = 0 and x = 32, down to −10; road (0, 0) to (32, 0); goal x = 33. Anchors A1 (0, 0) pin, A2 (32, 0) roller, **T1 (5, 8) and T2 (27, 8) at the tops of two given towers** (x 5 and 27, width 0.5, from −10 to 8.5). **Ship channel** x 8 to 24, up to y = −0.5. Build area x −1 to 33, **y 0 to 9** (nothing below the road). `gridSpacing` 0.25 (the main cable's heights) `(check in play-test)`. `mirrorAxisX` 16. **Vehicle: heavy truck. Materials: road, steel, cable.**
+  - The level note includes "Ships pass under the middle. Hang the road from a cable between the towers." `(check in play-test)`.
+  - **Reference:** **a main cable** from T1 to T2 through joints every 2 m (x = 6 to 26) at heights 6.75, 5, 3.5, 2.25, 1.75, 1.5, 1.75, 2.25, 3.5, 5, 6.75; **a cable hanger** from each of those joints down to the road; on each side span, **cables** from the tower top to the road joints at x = 2 and 4 (30 and 28); a **steel stiffening truss 1.5 m above the road** (a top chord from x = 2 to 30, sloping ends, a vertical at every road joint and one diagonal per panel). **40 built joints, 87 members (16 road, 44 steel, 27 cable).** Symmetric; no joint inside a tower.
+    - *Probed 2026-12-18:* **$24,518**; static stable, **79%** (a road piece near the left tower); simulation **win, 13.18 s**; **Margin: passes, robust**. `--heavier 1.5` wins; `--heavier 2` loses (a road piece buckles). Run twice: identical.
+    - *Probed 2026-12-18 (shape):* the main cable and hangers alone ($11,168): **mechanism** (the cable changes shape under the truck). Adding cable X braces between the hangers: still a mechanism (they go slack). A stiffening truss 1 m deep: loses (a road piece buckles); 1.5 m: passes. With heights on a 0.5 m grid the reference is not stable (a free joint), so the level needs the 0.25 m grid.
+  - **Calibration** (D17; difficulty 7, factor 1.367): from the optimiser's best, **$22,309** → **budget $30,500, ★★ $26,960, ★★★ $23,420**. The reference earns ★★.
+    - *Probed 2026-12-18:* `optimize-level suspension --start reference --steps 300` → seed 2 **$22,309**; **seed 1 crashed** with "Cable slack iteration did not converge" (question 3). In a scratch worktree with the loop's cap raised to 200 and then 1,000 rounds, seed 1 still crashed: the loop goes round in circles, so a bigger cap doesn't help.
+  - **Known designs** (*probed 2026-12-18*): **$22,309**, the optimiser's best (40 built joints, 83 members: 16 road, 40 steel, 27 cable; 85%; win; robust; no joint in a tower) ★★★; **$24,518**, the reference ★★. **For the `no-cable` run only:** **$28,698**, the reference's shape in steel (a steel "main cable" and steel hangers, each hanger over 4 m in two pieces, braced to its neighbours; 44 built joints, 93 members; 68%; robust).
+  - **Lesson check:** `RESTRICTED_RUNS['suspension'] = ['no-cable']`; `LESSONS['suspension'] = [{ lesson: 'Hang the road from a cable', kind: 'matters', with: 'level', without: 'no-cable', dearer: 'without' }]`.
+    - *Probed 2026-12-18:* the optimiser's own `--materials road,steel` run (300 steps) found **no design**; the hand-built steel design above wins at **$28,698**, so the `no-cable` run's best known is $28,698 against the level's $22,309: **+28.6%, passes**. Without that known design the row would pass only because nothing was found, which is weak evidence; the fixture keeps it.
+  - **Hints** (draft, `(check in play-test)`):
+    - Hint 1: "Ships need the space under the road, so you can't build there. Hang a cable from one tower top to the other, sagging in the middle, and hang the road from it."
+    - Hint 2: "A hanging cable changes shape when the truck rolls along. Stiffen the road with a shallow steel truss on top of it."
+    - Why: "A suspension bridge hangs its road from a main cable draped over tall towers. Cables are very strong when pulled, so the span can be long and nothing needs to stand in the water between the towers."
+  - **Card** (main example: **Golden Gate Bridge**): name "Golden Gate Bridge"; place "San Francisco, USA"; year "opened 1937" (*verified*); span "main span 1,280 m" (*verified*); why (*verified*, shortened): "A suspension design was chosen, using recent advances in bridge design and metallurgy. The water is 113 m deep at the centre of the channel." (372 ft; the page doesn't say ships set the clearance, so the card doesn't claim it); more: **to source**.
+  - **Wrong attempt:** **the main cable and hangers with no stiffening truss.** 26 built joints, 43 members (16 road, 27 cable).
+    - *Probed 2026-12-18:* **$11,168**; static **not stable (mechanism)**; simulation **lose** (stalled, 8.65 s); card **`mechanism`, "Part of the bridge can fold"** ("Triangulate it: …"). It fits Hint 2.
+- **AC-M18-42** `[Browser]` (§2, §3, §12; M12, M18a). **Both levels by touch, and the pack of nine.**
+  - At 1024 × 768 with touch, for the Cantilever and the Suspension (earlier pack levels passed, from a fixture save): the level opens with the span, towers, channel and build area in view; the toolbar shows only the level's materials in one row; on the Cantilever both pier slots show "$2,200" and can be bought and sold by tap; Hint 4's Load into editor gives the reference; testing it, the heavy truck crosses and "Passed!" shows.
+  - The level select's second section shows **nine tiles**, numbered 1 to 9, each at least 44 × 44 px, nothing cut off (scrolling inside the card if needed).
+  - The Suspension is the pack's last level: after a pass, its main button is **Bridge book**; the Steel arch now has Next level. The book has nine entries.
+- **AC-M18-43** `[Browser]` (§11; AC-M14-26's method). **A frame is quick to draw on the largest pack level.**
+  - Fixture: the Suspension level (towers and channel drawn) with a dense 32 m design of **about 110 joints and 270 members** (`tests/fixtures/designs/m18-dense-32m.json`, a valid design on that level: no joint in a tower, nothing below the road).
+  - AC-M14-26's method and bounds: iPad canvas (1024 × 768, DPR 2, CPU slowed 4×), 120 frames during a test: **in CI mean ≤ 12 ms, p95 ≤ 24 ms; locally 8 and 16 ms**; no rebuilds; laptop mean ≤ 4 ms (6 in CI).
+    - *Probed 2026-12-17 (design check):* a 32 m box truss of 111 joints and 275 members (no towers) drew in **10.4 ms mean, 16.2 ms p95** on the slowed iPad canvas: inside the CI bounds, **over the local 8 ms mean** (risk: the local bound may fail; towers are in the cached layer, so they should add nothing per frame; to be measured).
+- **AC-M18-44** `[Manual]`. **Play-test of M18d2** (below).
+
+### Implementation tests expected (M18d2)
+- **Unit:** `shipChannel` and its messages; the editor's channel message.
+- **Integration:** the Cantilever and Suspension references, known designs and wrong attempts; `lessons --pack world` (two new rows); determinism.
+- **Browser:** the channel drawn and refused by touch; both levels by touch; nine tiles; Bridge book at the Suspension; the frame-time check.
+
+### Manual sign-off (M18d2)
+- [ ] The channel and its ship read clearly; "Keep the ship channel clear" explains a refused tap.
+- [ ] Cantilever: buying piers and building out from them feels natural after the no-pier truss breaks.
+- [ ] Suspension: the sagging cable is buildable by touch on the 0.25 m grid at 32 m; the stiffening truss (Hint 2) makes sense.
+- [ ] The heavy truck's crossings (about 13 s) don't drag; the nine-tile pack fits the iPad.
+- [ ] The three cards read well; budgets and stars feel fair.
+
+*CI time budget (M18d2, estimate):* about **4 minutes**: unit and integration about 1 minute; 4 browser tests at 20 to 30 s, plus the frame-time test (about 40 s with the slowed CPU). Optimiser runs stay in `calibrate-check --pack world` (six more runs, about 5 minutes each, tracked). No acceptance job passes about 20 minutes.
+
+## Earlier criteria and tests that M18d affects
+| Criterion | Why it changes | What to do |
+|---|---|---|
+| **AC-M18-30 (approved)** "the second pack's level 6, **its last**" | no longer the last level | a dated revision (question 6): "level 6" |
+| **AC-M18-31 (approved)** "six tiles"; "The Steel arch is the pack's last level … Bridge book"; "The book has six entries" | nine tiles; the Suspension is last | a dated revision (question 6), or tests that read the count and last level from `WORLD_LEVEL_JSON` (then only the text changes) |
+| AC-M18-18 (book; Bridge book at the last level) | the last level moves again | none if its test follows the list (as recommended in M18c) |
+| AC-M18-06 (toolbar, two-row guard) | three more pack levels | runs on them through the level list; no change |
+| M14's per-level checks (mood, scenery, framing) | three more levels; towers and channel in the scenery | run on them through the level list; a tower must not break the framing check |
+| `solver.ts` cable loop (question 3) | core physics | with (a), only designs that throw today change (they become "not stable"); with (b), **every** milestone that uses cables re-runs and every fingerprint is checked |
+
+## What the build chat re-runs (M18d)
+- **M18d1** (schema, editor, optimiser helper, scenery; the cable-loop fix): `npm test`; `validate-levels` (all packs); `--only M3,M4,M6,M7,M10,M11,M12,M14,M18` (editor rules, physics with cables, levels, optimiser, touch, scenery); `npm run test:determinism` (main and world: **no main fingerprint may move**; with question 3 (a) none can, because only designs that throw today change); `calibrate-check --pack world` for the Cable-stayed; with question 3 (b) also `calibrate-check` on the main levels with cables (cable stays, marsh, heavy river, the canyon, last crossing; tracked, about 15 minutes).
+- **M18d2** (schema, an editor message, scenery, two levels): `npm test`; `validate-levels --pack world`; `--only M12,M14,M18`; the frame-time check; `calibrate-check --pack world` for the two levels.
+- **Size** (AC-M14-27): three levels about 3 to 4 KB each in the compact form (references of 61 to 87 members); towers, channel, messages and drawing about 2 to 3 KB. *Estimate after M18d:* about **353,000 bytes** (M18c's estimate 340,000 plus 12 to 15 KB), **to be measured**; limit 370,143 (the user decides if it rises, 12a). That leaves about 17 KB: see "Notes for Replay" (flagged).
+
+## Questions for you (M18d)
+1. **Split and order:** M18d1 (towers, Cable-stayed) then M18d2 (channel, Cantilever, Suspension, frame time)? **Recommended: yes.**
+2. **Levels as in the table:** all three 32 m with the heavy truck; difficulty 6, 6, 7; towers in the river for both cable levels (a 10 m cable can't reach the middle from towers on the banks). **Recommended: yes.**
+3. **The cable loop** (found while probing: the optimiser crashed on a suspension design). **Recommended: (a) catch it: a design whose cables don't settle in 25 rounds is reported as not stable** (no change to any design that works today, so no fingerprint moves). Alternative: (b) a new loop that steps back when dropping a cable makes things worse (D5's idea; changes core physics; re-runs every cable level's calibration). *Probed 2026-12-18:* the throw is in `equilibrium` (`solver.ts`); `staticDisplacements` already catches it; `solveStatic`, the envelope and the optimiser don't, and Force Analysis (`analysis-view.ts`) calls `analyseDesign` without a catch, so the same design could stop the game's Force Analysis today, on any level with cables. Raising the cap to 200 and 1,000 rounds didn't stop it (the loop cycles), so (b) would need a new loop, not just a bigger number.
+4. **The ship channel.** D14 agreed a keep-clear box. **Recommended: (b) the build area keeps it clear** (the Suspension's build area starts at the road; the channel is drawn, and a tap in it says "Keep the ship channel clear"): the same for you as a player, no optimiser change. Alternative: (a) a full keep-clear rule inside the build area (editor, schema and optimiser, as towers), only needed if a later level wants building below the road beside a channel.
+5. **Card examples:** Millau Viaduct (Cable-stayed; "why" to source), Forth Bridge (Cantilever; Tokyo Gate and Astoria–Megler in "more"), Golden Gate Bridge (Suspension). **Recommended: as listed; facts confirmed before shipping.**
+6. **Revise AC-M18-30 and AC-M18-31 (approved, M18c)** when M18d is approved: "level 6, its last" becomes "level 6"; "six tiles … book has six entries … the Steel arch is the last level" become nine and the Suspension. **Recommended: yes**, dated, as AC-M18-05 was.
+7. **Towers block joints only, not members** (the road passes through a tower, as between a real tower's legs). **Recommended: yes** `(check in play-test)`. Alternative: members can't cross a tower either (then the road needs a gap rule).
+8. **Size headroom** (flagged in "Notes for Replay"): after M18d about 17 KB of the 47 KB is left. **Recommended: measure after each slice and decide on the limit (12a) when the Heavy loads pack is planned**; trim card text only if a slice goes over. Alternative: raise the limit now.
+
+## Risks (M18d)
+- **The cable loop** can throw on suspension-like designs (question 3).
+- **Calibration without the tower rule:** the Cable-stayed optimiser's seed 1 best put a joint inside a tower; every M18d calibration is re-run once AC-M18-33 exists.
+- **The lesson rows lean on known designs:** the Suspension's `no-cable` row (+28.6%), the Cable-stayed's (+150%) and the Cantilever's `pier-without` row (+93%) all use a hand-built design, because the optimiser's own restricted runs found nothing or something poor ($144,603, $149,045). `calibrate-check` must keep those designs in the fixtures.
+- **Frame time:** the design check's 32 m measurement (10.4 ms mean) is over the local 8 ms bound.
+- **Touch at 32 m:** the snap radius (1.49 m) is wider than the 1 m grid and much wider than the Suspension's 0.25 m grid; building the main cable may be fiddly (play-test).
+- **Card facts:** Millau's "why" and "more", and Golden Gate's "more", are to source (ship blockers).
+- **Size:** about 353,000 bytes after M18d, estimated; close enough to the limit that it must be measured after each slice.
+
+## Notes for Replay (challenges and marks), planned (not criteria; 2026-12-18)
+Recorded for the Replay planning (the former M17). Nothing here is a criterion or a schema field.
+- **Engineer's cost** (the cheapest robust design calibration found; the optimiser counts only designs that pass the margin and are robust, `optimiser.ts`), and **one bonus challenge** that passes the 10% rule (the cheapest known design breaks it; meeting it costs at least 10% more, within budget):
+
+| # | Level | Engineer's cost | Found by | Bonus challenge |
+|---|---|---|---|---|
+| 1 | Stone arch | $2,744 | seed 3, 300 steps, from known designs | not probed |
+| 2 | Covered wooden truss | $7,462 | seed 2, 300 steps | not probed |
+| 3 | Stone viaduct | $8,288 | seed 1, 300 steps | not probed ("one pier" is impossible: no design) |
+| 4 | Tied arch | $11,966 | seed 2, 300 steps | not probed |
+| 5 | Railway truss | $23,860 | seed 1, 300 steps (8 t wagons) | not probed ("locomotive only" gives nothing, AC-M18-25) |
+| 6 | Steel arch | $17,950 | seed 2, 300 steps | not probed |
+| 7 | Cable-stayed | $16,098 | seed 2, 300 steps (re-run with the tower rule) | **none found**: "No steel" was tried; road and cables only ($13,820 to $17,279, three shapes) pass but none is robust |
+| 8 | Cantilever | $20,820 | seed 1, 300 steps | none found (not probed beyond the no-pier run, which is over budget) |
+| 9 | Suspension | $22,309 | seed 2, 300 steps | none found ("No steel": no robust design without the steel stiffening truss) |
+
+- **"No stone" on the stone levels doesn't work like "No steel":** the Stone arch and Stone viaduct offer only Road and Stone, and the optimiser builds every member off the road line from non-road materials (`nonDeck` in `optimiser.ts`), so without stone there is no design. As a challenge it would be impossible, which fails the rule's "within budget" half.
+- **The train** stays ordinary vehicle data (`VEHICLES.locomotive`, `VEHICLES.wagon`, AC-M18-22), tied to no level: the Railway truss lists it like any vehicle, so a later Heavy loads pack can reuse it.
+- **Screens:** the bridge card is AC-M18-17 (AC-M18-19 is the Stone viaduct). It sits **beside** the result panel, in the free corner on the right: 286 px wide on the iPad, and the card takes 280 px of it, 225 to 260 px tall (design check item 6). So a "More to try" block can't go beside the card on the iPad. It belongs inside the result panel (its left column, where AC-M18-05's "New: Bridges of the world is open" line goes) or under the card. **Room at 1024 × 768 is not measured:** the Replay planning should measure the worst case, a first pass that also opens the pack (the card, the pack line and the block together).
+- **Size headroom** (AC-M14-27, limit 370,143 bytes): **flagged.** The pack started with 322,731 bytes measured (47,412 left). Estimates: about 313,000 after M18a1 (compact references), 330,000 after M18b, 340,000 after M18c and **353,000 after M18d**, so about **17,000 bytes are left**: **the pack uses about 30 KB, nearly two thirds of the 47 KB.** Replay (about 3 to 5 KB plus about 20 bytes a level, about 0.4 KB for 19 levels) fits; a Heavy loads pack (several levels at 3 to 4 KB each) probably doesn't. Options: (1) compact references are already in (D12); (2) trim card text (nine cards, about 3.6 KB; perhaps 1 to 1.5 KB saved); (3) drop `reference` from a few levels (loses hints 3 and 4); (4) raise the limit (your decision, 12a). All figures are estimates until each slice's build is measured.
+
+## Pass 2 probes (M18d, 2026-12-18)
+Scratch folder `m18d/` in the scratchpad (`mk.py` and the three level scripts; logs `opt-*.log`). All on `HEAD`, except the cable-loop cap test in a scratch worktree. Nothing in `src/` or `tests/`.
+- **Cable-stayed:** towers at the banks can't work (a cable is at most 10 m); towers at x = 9 and 23, 7 m high. Road and cables only: $13,820, wins but not robust (a road piece near the roller buckles at 1.1×); with a 1 m steel truss under the road $25,637 to $30,333 (robust); with a steel strip 0.5 m under the road on steel posts $19,764, on cable hangers $19,239 (the reference). A steel truss above the road from bank to bank: loses under its own weight. Optimiser: seeds 1 and 2 $16,466, $16,098; steel only (`--materials road,steel`) $144,603.
+- **Cantilever:** both piers, steel above the road: 2 m deep over the piers $21,363, 3 m $22,641 (both robust); below the road: loses (road buckles); above and below: $37,682 to $53,685 (22 to 32%). No piers: 3 m above only loses under its own weight; above and below (±3 m) $40,237 (robust). Optimiser: seeds 1 and 2 $20,820, $21,058; `--pier without` $149,045.
+- **Suspension:** main cable and hangers alone: mechanism; with cable X braces: mechanism; with a steel stiffening truss 1 m deep: loses (road buckles), 1.5 m: $24,518 (robust); on a 0.5 m grid the reference has a free joint. Steel only, the same shape: $28,698 (robust). Optimiser: seed 2 $22,309; seed 1 crashed (cable loop), also with the cap at 200 and 1,000 rounds in a scratch worktree; steel only: no design found.
+- **Determinism:** each reference's `probe --json`, run twice, gave identical output (MD5, timings removed).
+
+---
+
 ## Answers so far (the user, 2026-12-17; recorded here, not yet "approved criteria")
 - **D1:** the ID is **M18**. The number of slices is decided after the other decisions.
 - **D2 revised:** the pack gets **8 to 10 levels**, not six. The user likes the six and wants more. Candidates for the extra levels are in the question list (numbers 2a and 2b).
-- **D3 (32 m, about 120 joints), D4 (stone's numbers and look), D5 (the sturdier one-way loop), D6 (build below the road on the stone arch), D7 (the train, slate green), D14 (ship channel), D15 (conditions later), 19 (headings "First bridges" and "Suspension"), 20 (Next at the pack's last level shows "Bridge book")**: agreed as recommended.
+- **D3 (32 m, about 120 joints), D4 (stone's numbers and look), D5 (the sturdier one-way loop), D6 (build below the road on the stone arch), D7 (the train, slate green), D14 (ship channel), D15 (conditions later; *superseded 2026-12-18: the ladder is dropped; Replay (challenges and marks) is planned separately*), 19 (headings "First bridges" and "Suspension"), 20 (Next at the pack's last level shows "Bridge book")**: agreed as recommended.
 - **Second batch (2026-12-17):** **D9 (cards) agreed**, with an addition: each card also has **an extra line naming more examples of the same type of bridge** (names and countries only, each one checked against a page; the candidates are in `docs/ideas/m18-bridge-facts.md`). The user chooses the main example for each card later. **D10 (bridge book): yes. 21 (card facts): yes. D11 (Next stays within a pack, "Bridge book" at the pack's last level): agreed.**
 - **D10 unlock rule revised by the user:** the pack opens only after the player has earned a star on **at least 8 of the first ten levels** (not 5). Reading to confirm: "8 levels" means eight levels with a star, in any order, so levels 1 to 8 are enough and levels 9 and 10 are never required. The lock line becomes "Get a star on any 8 levels above to open these. You have 3 of 8." The unlock moment line stays ("New: Bridges of the world is open").
 - **Third batch (2026-12-17):** **D8 agreed** (no sag limit; leave it out). **D12 agreed** (compact references at build time). **12a agreed** (the single-file limit may rise, for example by 25 KB, if the measured size needs it; the user gives the final word once measured). **D16 agreed** (lifting or swing bridge left for later). **D17 agreed** (long levels calibrated from the reference and known designs only). **22a agreed** (a build chat marks M14 `done`; planning doesn't edit `tests/milestones.json`). **22b agreed** (the planning branch is fast-forwarded to this session's branch).
@@ -803,6 +1029,7 @@ Scratch folder `m18c/` in the scratchpad: `gen.ts` builds a draft level and desi
 - **Thirteenth batch (2026-12-17):** (1) **M18a approved** (M18a1 and M18a2, AC-M18-01 to 15). (2) Option **(b)**: the optimiser's $2,744 design is the Stone arch's **reference**, so it earns three stars; the first reference ($3,409) becomes a known design. M18b to M18d are not approved.
 - **Fourteenth batch (2026-12-18):** the Stone arch's **reference is the symmetric arch** ($2,974, 13 joints, 28 members, no road tie; it earns ★★), replacing the $2,744 design chosen in the thirteenth batch, which stays as the cheapest known design and sets the stars. The user then asked for **M18b pass 2**.
 - **Fifteenth batch (2026-12-18): "Yes to all, approve M18b, start M18c pass 2".** **M18b approved** (M18b1 AC-M18-16 to 21, M18b2 AC-M18-22 to 27), with every recommended option: M18b1 first; both viaduct lesson rows; the train in the sandbox picker; 8 t wagons and no Railway truss lesson row; test copies in `tests/m18-updates/`; cards Alcántara, Charles Bridge and Hayden (facts confirmed before shipping); AC-M18-05 revised for Bridge book. See "Settled (M18b questions)". The user then asked for **M18c pass 2**.
+- **Sixteenth batch (2026-12-18): "Yes to all, approve M18c, start M18d pass 2".** **M18c approved** (AC-M18-28 to 32) with every recommended option: the levels as in the pack table; the generic card left as it is; no roof; the $20,027 rib as the Steel arch's reference; cards Cornish–Windsor, Fremont and Sydney Harbour (facts confirmed before shipping); no Steel arch lesson row. See "Settled (M18c questions)". The user then asked for **M18d pass 2**.
 - **Eighth batch (2026-12-17):** M18 in **four slices** (M18a the pack foundation, stone and the Stone arch; M18b the train, cards, bridge book, Stone viaduct and Railway truss; M18c Covered wooden truss, Tied arch, Steel arch; M18d given towers, ship channel, Cable-stayed, Cantilever, Suspension); nine levels in the order above; start pass 2 with M18a.
 
 ## Pass 1 probes (2026-12-17, kept for slices b to d)
@@ -851,7 +1078,7 @@ How a row works (`src/validation/lessons.ts`): a level ID maps to checks `{ less
 - **No schema change:** a level's `vehicles` list is already a convoy (`levelVehicle` → `combinedVehicle`, `CONVOY_GAP` 3 m between carriages). Add `locomotive` and `wagon` to `VEHICLE_IDS` (`src/core/vehicles.ts`) and use `"vehicles": ["locomotive", "wagon", "wagon"]`.
 - *Probed 2026-12-17:* `train.ts` with a locomotive 12 t (4 axles at 0, 1.5, 6.5 and 8 m: 29.4 kN each) and wagons 8 t (19.6 kN each): 28 t, 12 axles, 30 m from first to last axle. The static envelope takes 15 to 32 ms; the simulation runs all three carriages (16 m arch: win at 16.0 s, 0.69 s in Node; 32 m cable-stayed: win at 21.3 s, 1.5 s in Node). The heavy truck's largest axle is 26.5 kN, so the road (120 kN) carries each axle; wheel loads split between a road piece's two joints by position, as today.
 - **The simulation's vehicle code** (`src/physics/dynamic/vehicles.ts`) handles any number of axles; each carriage is a rigid body and the carriages follow each other at the convoy gap, so a train needs no physics change. Messages would say "the Locomotive" or "the Wagon" rather than "the train" (now AC-M18-23).
-- **The parked ladder (M17):** the train becomes a rung (`["locomotive", "wagon", "wagon"]`) with no save change, because conditions would have their own key. Note for M17: on levels 1 to 10 (8 to 20 m) the train would act like its locomotive alone (probe above), so it's a "heavy single vehicle" rung there.
+- **The parked ladder (M17):** the train becomes a rung (`["locomotive", "wagon", "wagon"]`) with no save change, because conditions would have their own key. Note for M17: on levels 1 to 10 (8 to 20 m) the train would act like its locomotive alone (probe above), so it's a "heavy single vehicle" rung there. *Superseded 2026-12-18: the ladder is dropped; Replay (challenges and marks) is planned separately. The train stays ordinary vehicle data (AC-M18-22), tied to no level, for a later Heavy loads pack.*
 
 ### 6. The level select and unlocking
 - **Files and functions:** `src/ui/screens.ts` (the `levels` grid in `update`: group tiles by `pack` with a heading; numbering per pack); `src/game.ts` `levelList()` (add `pack`) and `canGoNext` (Next stays within a pack); `src/storage/progress.ts` `Progress.unlocked(id)` (today: the previous level in the whole list needs 1 star, so pack 2's first level would need Last crossing); `src/levels/index.ts` (`BUNDLED_LEVEL_JSON` order; pack 2 after level 10); `src/ui/level-title.ts` `levelTitle` (already numbers within a pack). `validate-levels`' "difficulty never goes down" already works per pack (M11 decision 3). `styles.css` for the headings.
@@ -882,7 +1109,7 @@ Full text: `docs/architecture/2026-12-level-packs.md`. Recommendation (**Option 
 - **D12. Size fix.** Recommended: **compact references at build time** (about −62%). Or: raise the limit; or no references (loses hints 3 and 4).
 - **D13. Towers.** Recommended: **given by the level** (fixed anchors, drawn as towers). Or: built from members.
 - **D14. Ship channel.** Recommended: a keep-clear box from the water up to a clearance height, refused with a message ("Keep the ship channel clear") `(check in play-test)`; only on the Suspension level.
-- **D15. Conditions later.** Recommended: keep these levels' format ready for M17's ladder; the train is the ladder's top rung on the railway levels only; no calibration for conditions now.
+- **D15. Conditions later.** Recommended: keep these levels' format ready for M17's ladder; the train is the ladder's top rung on the railway levels only; no calibration for conditions now. *Superseded 2026-12-18: the ladder is dropped; Replay (challenges and marks) is planned separately.*
 - **D16. Moving supports.** Recommended: **leave the lifting or swing bridge for later** (its own milestone, with `LoadModifier`).
 - **D17. Calibration of long levels.** Recommended: calibrate from the reference, templates and known designs only (no mesh); store the results; `calibrate-check` re-runs them outside the acceptance job.
 
