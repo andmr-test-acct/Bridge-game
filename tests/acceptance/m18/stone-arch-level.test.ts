@@ -18,7 +18,7 @@ import { runsFor } from '../../../src/validation/restricted';
 import { checkReference } from '../../../src/validation/robustness';
 import { createSimulation } from '../../../src/physics/dynamic/simulation';
 import { analyseDesign } from '../../../src/physics/static/analyse';
-import { costOf, designIn, knownDesigns, referenceDesign, referenceFromFixture, stoneArch, worldPack } from '../../support/m18-stone';
+import { costOf, designIn, knownDesigns, referenceDesign, referenceFromFixture, stoneArch, worldPack } from './support/m18-stone';
 import { referenceFixture, shippedStoneArchRaw, type Json } from '../../support/m18-stone-data';
 import { loadKnownDesigns } from '../../../tools/lib/known';
 import { npmScript } from '../../support/validation';

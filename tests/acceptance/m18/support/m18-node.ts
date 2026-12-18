@@ -3,7 +3,7 @@
 // src/levels/packs.ts reads the override as src/levels/index.ts reads __bridgeLevelOverrides. Call `withFixturePack()` in a
 // test (or beforeAll), then import the modules from the object it returns: each call gets fresh module instances.
 import { vi } from 'vitest';
-import { fixtureLevels } from './m18-packs';
+import { fixtureLevels } from '../../../support/m18-packs';
 
 type G = { __bridgePackOverrides?: Record<string, unknown[]> };
 
@@ -11,13 +11,13 @@ export async function withFixturePack(world: unknown[] = fixtureLevels()) {
   (globalThis as G).__bridgePackOverrides = { world };
   vi.resetModules();
   return {
-    packs: await import('../../src/levels/packs'),
-    game: await import('../../src/game'),
-    progress: await import('../../src/storage/progress'),
-    title: await import('../../src/ui/level-title'),
-    toolbar: await import('../../src/ui/toolbar'),
-    levels: await import('../../src/levels'),
-    tools: await import('../../tools/lib/levels'),
+    packs: await import('../../../../src/levels/packs'),
+    game: await import('../../../../src/game'),
+    progress: await import('../../../../src/storage/progress'),
+    title: await import('../../../../src/ui/level-title'),
+    toolbar: await import('../../../../src/ui/toolbar'),
+    levels: await import('../../../../src/levels'),
+    tools: await import('../../../../tools/lib/levels'),
   };
 }
 

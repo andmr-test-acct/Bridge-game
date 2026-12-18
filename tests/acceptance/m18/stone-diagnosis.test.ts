@@ -15,7 +15,7 @@ import { diagnose, RULES } from '../../../src/learning/diagnosis';
 import { MATERIALS } from '../../../src/core/materials';
 import type { SimResult } from '../../../src/physics/dynamic/simulation';
 import { playOut } from '../../support/diagnosis';
-import { stoneArch, wrongDesign, referenceDesign } from '../../support/m18-stone';
+import { stoneArch, wrongDesign, referenceDesign } from './support/m18-stone';
 import { wrongFixture } from '../../support/m18-stone-data';
 import { runDesign } from '../../support/validation';
 

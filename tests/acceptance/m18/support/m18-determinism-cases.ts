@@ -3,9 +3,9 @@
 // "<level>/reference" and "wrong/<level>", as in tests/fixtures/determinism/hashes-world.json.
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseDesign } from '../../src/core/design';
-import { PACKS } from '../../src/levels/packs';
-import { REPO_ROOT } from './repo';
+import { parseDesign } from '../../../../src/core/design';
+import { PACKS } from '../../../../src/levels/packs';
+import { REPO_ROOT } from '../../../support/repo';
 
 export interface WorldCaseJson {
   name: string;

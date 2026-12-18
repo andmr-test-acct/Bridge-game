@@ -13,14 +13,15 @@ import { expect, test } from '@playwright/test';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SUPPORT = fs.existsSync(path.resolve(HERE, '../support')) ? path.resolve(HERE, '../support') : path.resolve(HERE, '../../support');
 const META_URL = JSON.stringify(pathToFileURL(path.join(SUPPORT, 'repo.ts')).href);
-const build = (entry: string, platform: 'node' | 'browser') =>
-  buildSync({ entryPoints: [path.join(SUPPORT, entry)], bundle: true, platform, format: platform === 'node' ? 'cjs' : 'iife', globalName: 'DeterminismWorld', target: 'es2020', define: platform === 'node' ? { 'import.meta.url': META_URL } : {}, write: false, logLevel: 'error' })
+const M18_SUPPORT = path.join(SUPPORT, '../acceptance/m18/support');
+const buildAt = (dir: string, entry: string, platform: 'node' | 'browser') =>
+  buildSync({ entryPoints: [path.join(dir, entry)], bundle: true, platform, format: platform === 'node' ? 'cjs' : 'iife', globalName: 'DeterminismWorld', target: 'es2020', define: platform === 'node' ? { 'import.meta.url': META_URL } : {}, write: false, logLevel: 'error' })
     .outputFiles![0].text;
 
 /** The world cases, built in Node. */
 function cases(): { name: string }[] {
   const mod = { exports: {} as { worldCaseJson: () => { name: string }[] } };
-  new Function('module', 'exports', 'require', build('m18-determinism-cases.ts', 'node'))(mod, mod.exports, createRequire(import.meta.url));
+  new Function('module', 'exports', 'require', buildAt(M18_SUPPORT, 'm18-determinism-cases.ts', 'node'))(mod, mod.exports, createRequire(import.meta.url));
   return mod.exports.worldCaseJson();
 }
 
@@ -29,7 +30,7 @@ test('the world fingerprints (Stone arch reference and wrong attempt) match test
   const list = cases();
   expect(list.map((c) => c.name).sort(), 'fixture check: the cases are the stored ones').toEqual(Object.keys(stored.runs as object).sort());
   await page.setContent('<!doctype html><title>determinism</title>');
-  await page.addScriptTag({ content: build('m18-determinism-browser.ts', 'browser') });
+  await page.addScriptTag({ content: buildAt(M18_SUPPORT, 'm18-determinism-browser.ts', 'browser') });
   const runs = await page.evaluate((c) => (window as unknown as { DeterminismWorld: { hashAll: (x: unknown) => unknown } }).DeterminismWorld.hashAll(c), list);
   expect(runs).toEqual(stored.runs);
 });

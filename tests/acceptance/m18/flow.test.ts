@@ -10,7 +10,7 @@
 // globalThis.__bridgePackOverrides (tests/support/m18-node.ts). Runs use each level's own reference design, read at run time.
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Game } from '../../../src/game';
-import { clearPackOverrides, memoryStorage, withFixturePack } from '../../support/m18-node';
+import { clearPackOverrides, memoryStorage, withFixturePack } from './support/m18-node';
 import { PLAN_IDS } from '../../support/m11';
 import { WORLD_TITLE } from '../../support/m18-packs';
 import fs from 'node:fs';

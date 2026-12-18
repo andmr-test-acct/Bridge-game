@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { clearPackOverrides, memoryStorage, withFixturePack } from '../../support/m18-node';
+import { clearPackOverrides, memoryStorage, withFixturePack } from './support/m18-node';
 import { savedProgress } from '../../support/m18-packs';
 import { PLAN_IDS } from '../../support/m11';
 import { REPO_ROOT } from '../../support/repo';

@@ -18,7 +18,7 @@ import config from '../../../vite.config';
 import { loadLevel } from '../../../src/core/level-schema';
 import * as schema from '../../../src/core/level-schema';
 import { compactLevelJson } from '../../../tools/lib/strip-calibration';
-import { clearPackOverrides, withFixturePack } from '../../support/m18-node';
+import { clearPackOverrides, withFixturePack } from './support/m18-node';
 import { fixtureLevels, levelJsonById, type Json } from '../../support/m18-packs';
 import { REPO_ROOT } from '../../support/repo';
 

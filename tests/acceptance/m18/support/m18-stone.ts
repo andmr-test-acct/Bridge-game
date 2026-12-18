@@ -1,10 +1,10 @@
 // M18a2: the Stone arch as the game loads it (the second pack's registry), and the designs of the criteria parsed against it.
 // Node only. Needs src/levels/packs.ts (M18a1) and src/levels/world/stone-arch.json (M18a2).
-import { parseDesign, type Design } from '../../src/core/design';
-import type { LevelSpec } from '../../src/core/level';
-import { PACKS } from '../../src/levels/packs';
-import { knownFixture, referenceFixture, STONE_ARCH_ID, wrongFixture } from './m18-stone-data';
-import { costOf } from './validation';
+import { parseDesign, type Design } from '../../../../src/core/design';
+import type { LevelSpec } from '../../../../src/core/level';
+import { PACKS } from '../../../../src/levels/packs';
+import { knownFixture, referenceFixture, STONE_ARCH_ID, wrongFixture } from '../../../support/m18-stone-data';
+import { costOf } from '../../../support/validation';
 
 export const worldPack = () => PACKS.find((p) => p.id === 'world')!;
 

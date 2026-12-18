@@ -7,7 +7,7 @@
 //   the level's pack's toolbar 'own-materials' (world): only the level's `materials`, in material-table order, Road first.
 // The disabled-and-titled "Locked on this level" states of main levels are DOM and stay as today (the existing M3 and M14 tests).
 import { afterEach, describe, expect, it } from 'vitest';
-import { clearPackOverrides, withFixturePack } from '../../support/m18-node';
+import { clearPackOverrides, withFixturePack } from './support/m18-node';
 
 afterEach(() => clearPackOverrides());
 

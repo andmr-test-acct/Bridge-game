@@ -9,7 +9,7 @@
 // Not testable in M18a1 (the shipped world pack has no levels): "--pack world" numbering through the CLI ("Level 1 (<id>)") and
 // `lessons --pack world`; the library tests below cover the numbering with the fixture pack, and M18a2's tests the CLI.
 import { afterEach, describe, expect, it } from 'vitest';
-import { clearPackOverrides, withFixturePack } from '../../support/m18-node';
+import { clearPackOverrides, withFixturePack } from './support/m18-node';
 import { npmScript } from '../../support/validation';
 
 afterEach(() => clearPackOverrides());

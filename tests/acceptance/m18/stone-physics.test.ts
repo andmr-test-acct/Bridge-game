@@ -19,7 +19,7 @@ import type { TrussModel } from '../../../src/physics/static/solver';
 import hashesMain from '../../fixtures/determinism/hashes.json';
 import { hashRunOn } from '../../support/m18-determinism';
 import { handFixture } from '../../support/m18-stone-data';
-import { costOf, designIn, knownDesigns, referenceDesign, stoneArch, wrongDesign } from '../../support/m18-stone';
+import { costOf, designIn, knownDesigns, referenceDesign, stoneArch, wrongDesign } from './support/m18-stone';
 import { readStaticBaseline, staticHashes } from '../../support/m18-static';
 import { designOf } from '../../support/validation';
 import { REPO_ROOT } from '../../support/repo';
