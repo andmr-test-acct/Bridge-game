@@ -1,6 +1,6 @@
 # M18: Bridges of the world (working title)
 
-**Status:** **M18a approved 2026-12-17 (the user):** M18a1 and M18a2, AC-M18-01 to 15. **M18b approved 2026-12-18 (the user):** M18b1 (AC-M18-16 to 21) and M18b2 (AC-M18-22 to 27). **M18c approved 2026-12-18 (the user):** AC-M18-28 to 32. **M18d: pass 2 draft (2026-12-18), not yet approved** (AC-M18-33 to 44). M18e is a backlog item. *Revised 2026-12-17 (the user's thirteenth batch: approval). Revised 2026-12-18 (fourteenth batch: the Stone arch's reference is the symmetric $2,974 arch). Revised 2026-12-18 (fifteenth batch: M18b approved; AC-M18-05 revised for Bridge book). Revised 2026-12-18 (sixteenth batch: M18c approved).* Approved criteria change only with the user's agreement, marked "*Revised YYYY-MM-DD (reason)*". `tests/milestones.json` is not edited from this file.
+**Status:** **M18a approved 2026-12-17 (the user):** M18a1 and M18a2, AC-M18-01 to 15. **M18b approved 2026-12-18 (the user):** M18b1 (AC-M18-16 to 21) and M18b2 (AC-M18-22 to 27). **M18c approved 2026-12-18 (the user):** AC-M18-28 to 32. **M18d approved 2026-12-19 (the user):** M18d1 (AC-M18-33 to 37, and AC-M18-45) and M18d2 (AC-M18-38 to 44). **M18 is approved in full (M18a to M18d, AC-M18-01 to 45); M18e is backlog.** AC-M18-45 (the cable-solver guard) was added at approval with the next free ID, so no approved ID moved. *Revised 2026-12-17 (the user's thirteenth batch: approval). Revised 2026-12-18 (fourteenth batch: the Stone arch's reference is the symmetric $2,974 arch). Revised 2026-12-18 (fifteenth batch: M18b approved; AC-M18-05 revised for Bridge book). Revised 2026-12-18 (sixteenth batch: M18c approved). Revised 2026-12-19 (seventeenth batch: M18d approved; AC-M18-30 and 31 revised; AC-M18-45 added).* Approved criteria change only with the user's agreement, marked "*Revised YYYY-MM-DD (reason)*". `tests/milestones.json` is not edited from this file.
 **Goal:** a second pack of nine levels, each **inspired by** a real bridge type at a real kind of site. After you pass one, a **bridge card** names a real bridge of that type (slice b). The game's own M14 style; no photos or logos.
 **Builds on:** M6 (levels, progress, unlocking), M8 (hints, reference), M9 (diagnosis cards), M10 and M11 (validation, calibration, restricted runs, AC-M11-15), M12 (touch), M13 (fixed layout, result panel), M14 (looks, the size limit AC-M14-27), M15 (lesson check, known designs, 10% and 15% rules), M16 (pier slots, `riverbed`, test-build level overrides).
 **Out of scope (whole milestone):** levels 9 and 10 (nothing changes; no document shows their designs); a tenth pack level; a sag limit; moving supports (a lifting or swing bridge); Replay (challenges and marks), planned (the former M17; not part of M18); stone in the sandbox (the sandbox keeps today's four materials); feel, sound and family features.
@@ -13,7 +13,7 @@ The nine levels, in play order: 1 Stone arch, 2 Covered wooden truss, 3 Stone vi
   - **M18a2: stone and the Stone arch**, AC-M18-09 to 15 (below).
 - **M18b: the train, bridge cards and the bridge book, Stone viaduct and Railway truss**: **approved 2026-12-18 (the user)**, split into M18b1 (AC-M18-16 to 21) and M18b2 (AC-M18-22 to 27); see "M18b: approved 2026-12-18" below.
 - **M18c: Covered wooden truss, Tied arch, Steel arch** (no new engine features): **approved 2026-12-18 (the user)**, one slice, AC-M18-28 to 32; see "M18c: approved 2026-12-18" below.
-- **M18d: given towers, the ship channel, Cable-stayed, Cantilever, Suspension**: **pass 2 draft (2026-12-18), not yet approved**, two slices: M18d1 (AC-M18-33 to 37) and M18d2 (AC-M18-38 to 44); see "M18d: pass 2 draft" below. *Renumbered 2026-12-18: planned as AC-M18-33 to 40.*
+- **M18d: given towers, the ship channel, Cable-stayed, Cantilever, Suspension**: **approved 2026-12-19 (the user)**, two slices: M18d1 (AC-M18-33 to 37, and AC-M18-45) and M18d2 (AC-M18-38 to 44); see "M18d: approved 2026-12-19" below. *Renumbered 2026-12-18: planned as AC-M18-33 to 40.*
 
 - **M18e (backlog, not scheduled): bridge 10, a stone-towers level inspired by the Brooklyn Bridge** (see "Backlog: bridge 10" below). No criteria or IDs yet.
 
@@ -692,7 +692,7 @@ Scratch worktree `m18a/wt6` (`HEAD` plus the stone entry at 20 kN and $70/m, and
     - *Probed 2026-12-18:* **$13,891**; static stable but **170%** (anchor A4); simulation **lose** (vehicle_fell, 2.2 s), first failure **anchor A3 pulled out (80 of 80 kN) at 0.61 s**; card **`anchor-pullout`, "A soil anchor pulled out"** (fixes: more anchors, a lighter bridge, reshape). **The same design on rock anchors wins, robust**, which is the lesson.
   - `validate-levels --pack world` passes it; M14's per-level checks run on it (the banks read as soil: `ground.ts` marks a bank soil when a soil anchor is on its outline).
 
-- **AC-M18-30** `[Logic]` (§7, §8, §9, §12; M11, M15). **Steel arch (the second pack's level 6, its last).**
+- **AC-M18-30** `[Logic]` (§7, §8, §9, §12; M11, M15). **Steel arch (the second pack's level 6).** *Revised 2026-12-19 (the user agreed; the Steel arch is no longer the pack's last level). Before: "level 6, its last".*
   - **Geometry:** `id` "steel-arch", `name` "Steel arch", `pack` "world", `difficulty` 5 `(check in play-test)`. **A rock gorge**: banks with vertical faces at x = 0 and x = 24, down to y = −12; road from (0, 0) to (24, 0); goal x = 25. Anchors, all rock: A1 (0, 0) pin, A2 (24, 0) roller, **A3 (0, −5) pin and A4 (24, −5) pin** (ledges on the gorge walls). Build area x −1 to 25, y −7 to 2. `gridSpacing` 0.25 `(check in play-test)`. `mirrorAxisX` 12. **Vehicle: heavy truck. Materials: road, steel.**
   - The level note includes "A deep gorge with solid rock walls. The heavy truck must cross." `(check in play-test)`.
   - **How the three arch levels differ** (each is probed below): the Stone arch keeps every stone squeezed on a short span; the Tied arch puts its push into the road because the ground is soft; the **Steel arch** is twice as long as the Stone arch and carries the heaviest truck, so its arch is a **braced rib** (two curved chords with triangles between them), which works only because steel pulls as well as pushes, and the **rock walls take its push**.
@@ -716,11 +716,11 @@ Scratch worktree `m18a/wt6` (`HEAD` plus the stone entry at 20 kN and $70/m, and
     - *Probed 2026-12-18:* **$9,303**; static **not stable (mechanism)**; simulation **lose** (0.65 s; the road buckles as the arch folds); card **`mechanism`, "Part of the bridge can fold"**, whose first fix is "Triangulate it: add a diagonal across each square so every panel is made of triangles." That is the lesson.
   - `validate-levels --pack world` passes it; M14's per-level checks run on it.
 
-- **AC-M18-31** `[Browser]` (§3, §12; M12, M14, M18a). **The three levels by touch, and the pack of six.**
+- **AC-M18-31** `[Browser]` (§3, §12; M12, M14, M18a). **The three levels by touch, and the pack.** *Revised 2026-12-19 (the user agreed; after M18d the pack has nine tiles and the Suspension is its last level). Until M18d is built, the counts below are six and the Steel arch is last; tests read the count and the last level from `WORLD_LEVEL_JSON`.*
   - At 1024 × 768 with touch, for each of the three levels (with the levels before it passed, from a fixture save): the level opens with **the whole span and build area in view** (M14's framing check; 16, 20 and 24 m, all within the 32 m that the scale probe opened at 18.8 px/m); the toolbar shows only the level's materials (Road and Wood; Road, Steel and Wood; Road and Steel) in **one row** (the two-row guard of AC-M18-06 holds; measured in the test); Hint 4's Load into editor gives the reference; testing it, the vehicle crosses and the result panel shows "Passed!".
   - On the Tied arch, the soil anchors are drawn as soil (M14's soil look) and the low ledges are visibly anchors.
-  - The level select's second section shows **six tiles** in pack order, numbered 1 to 6, each at least 44 × 44 px, and nothing is cut off (scrolling inside the card if needed, as AC-M18-04).
-  - The Steel arch is the pack's last level: after a pass its result panel's main button is **Bridge book**; the Railway truss now has **Next level** (to the Steel arch). The book has six entries.
+  - The level select's second section shows **one tile per pack level** in pack order (six after M18c, nine after M18d), numbered from 1, each at least 44 × 44 px, and nothing is cut off (scrolling inside the card if needed, as AC-M18-04).
+  - The Railway truss has **Next level** (to the Steel arch). The pack's last level (the Steel arch after M18c, the Suspension after M18d) has **Bridge book** as its result panel's main button after a pass; the book has one entry per pack level.
 - **AC-M18-32** `[Manual]`. **Play-test of M18c** (below).
 
 ### Implementation tests expected (M18c)
@@ -779,12 +779,12 @@ Scratch folder `m18c/` in the scratchpad: `gen.ts` builds a draft level and desi
 
 ---
 
-## M18d: pass 2 draft (2026-12-18), not yet approved
+## M18d: approved 2026-12-19 (the user)
 **Goal:** the pack's last three levels, the long spans. You hang a road from **given towers** with a fan of cables (Cable-stayed), reach across a river from **two piers** with a cantilever truss (Cantilever), and hang a road from a **main cable** between two towers while ships pass below (Suspension). Two small engine features come with them: **given towers** (D13) and the **ship channel** (D14).
-**Split:** 12 criteria, so two slices, each built and play-tested on its own. *Renumbered 2026-12-18:* M18d was planned as AC-M18-33 to 40; it is now **AC-M18-33 to 44** (nothing comes after it).
-- **M18d1: given towers and the Cable-stayed level**, AC-M18-33 to 37.
+**Split:** 13 criteria, so two slices, each built and play-tested on its own. *Renumbered 2026-12-18:* M18d was planned as AC-M18-33 to 40; it is **AC-M18-33 to 44**, plus **AC-M18-45** (added at approval, 2026-12-19, in M18d1).
+- **M18d1: given towers, the cable-solver guard and the Cable-stayed level**, AC-M18-33 to 37 and AC-M18-45.
 - **M18d2: the ship channel, Cantilever, Suspension and the frame-time check**, AC-M18-38 to 44.
-- Recommended order: **M18d1 first** (towers are needed by both cable levels).
+- **Order (settled 2026-12-19): M18d1 first** (towers are needed by both cable levels).
 
 **Not pack-only:** both features touch the level schema, the editor, the renderer and (for towers) the optimiser, so each slice uses today's re-run rules (`docs/TESTING.md` §7), not the pack-only set. See "What the build chat re-runs (M18d)".
 
@@ -801,7 +801,7 @@ Scratch folder `m18c/` in the scratchpad: `gen.ts` builds a draft level and desi
 
 `WORLD_LEVEL_JSON` gains `cable-stayed`, `cantilever`, `suspension` at the end. The Suspension becomes the pack's last level, so "Bridge book" moves there. 32 m is D3's largest span; a 32 m level opens at 18.8 px/m on the iPad and the touch snap radius there is 1.49 m (design check).
 
-**Probe set-up (both slices):** draft levels and designs built by a scratch script (`m18d/mk.py`, `cs.py`, `cant.py`, `sus.py` in the scratchpad) and run through `npm run probe -- --level-file … --design … [--margin | --heavier n | --json]` and `optimize-level <id> --dir … [--materials road,steel | --pier without] [--write]` on this branch's `HEAD`. **The two new rules don't exist yet**, so the probes stand in for them: towers are anchors with nothing blocking their footprint, and the ship channel is the build area's floor at the road (see AC-M18-38). Levels 9 and 10: not used.
+**Probe set-up (both slices):** draft levels and designs built by a scratch script (`m18d/mk.py`, `cs.py`, `cant.py`, `sus.py` in the scratchpad) and run through `npm run probe -- --level-file … --design … [--margin | --heavier n | --json]` and `optimize-level <id> --dir … [--materials road,steel | --pier without] [--write]` on this branch's `HEAD`. **The tower rule didn't exist when probed**, so towers were anchors with nothing blocking their footprint; the ship channel is the build area's floor at the road, exactly as AC-M18-38 settles it. Levels 9 and 10: not used.
 
 ---
 
@@ -823,11 +823,17 @@ Scratch folder `m18c/` in the scratchpad: `gen.ts` builds a draft level and desi
   - The optimiser never proposes a joint inside a tower (a test runs 50 steps on the Cable-stayed level and checks every checked design), and `validate-levels` reports a reference or known design with such a joint.
   - **No physics change:** the solver and simulation see the tower's anchors as rock pins, as today.
     - *Probed 2026-12-18:* anchors high above the road need no schema change today (`level-schema.ts` checks only an anchor's id, position, type and support; anchors may be outside the build area, `Editor.inBuildArea`). The probes below use exactly that.
-  - **The cable loop must not throw** (*found 2026-12-18*): the static solver's cable loop stops after 25 rounds and throws "Cable slack iteration did not converge" (`solver.ts`, `MAX_CABLE_ITERATIONS`); an optimiser run on the Suspension draft **crashed** with that error. Question 3 decides the fix; whichever it is, Force Analysis, the test's static check and the optimiser treat such a design as **not stable** (as a mechanism), never as an error.
+  - The cable solver's guard is AC-M18-45 (below).
 - **AC-M18-34** `[Browser]` (§3, §4; M12, M14). **Towers on screen, and the refusal by touch.**
   - On the Cable-stayed level at 1024 × 768 with touch: both towers are drawn from the river to above their top anchors, behind the bridge, in view with the whole span; their anchors look like the other anchors and are at least the usual anchor tap size.
   - Tapping inside a tower (not on an anchor) with a material selected shows "That's a tower: join to its anchors" and adds nothing; dragging a joint into a tower leaves it where it was, with the same message; drawing a member from a tower anchor works.
   - The towers are part of the cached scenery: the frame-time check (AC-M18-43) covers them.
+- **AC-M18-45** `[Logic]` (§5, §9; M4, M7, M9). **The cable solver never throws.** *Added 2026-12-19 at approval (question 3 (a)); the next free ID, so no approved ID moved. Built in M18d1.*
+  - **What was found** (*probed 2026-12-18*): the static solver's cable loop (`equilibrium` in `src/physics/static/solver.ts`) gives up after 25 rounds and **throws** "Cable slack iteration did not converge". `staticDisplacements` catches it; `solveStatic`, the envelope (`analyseDesign`), the optimiser and Force Analysis (`src/ui/analysis-view.ts`) don't. An optimiser run on the Suspension draft (seed 1, 300 steps) crashed with it; raising the limit to 200 and 1,000 rounds didn't help (the loop goes round in circles).
+  - **The guard (settled: question 3 (a)):** when the loop doesn't settle, the result is **not stable**, exactly as for a mechanism (`stable: false`, the slack cables listed), never an error. No new loop and no new limit: every design that settles today gives exactly today's numbers.
+  - **What you see:** a normal "not stable" result. Force Analysis shows the design as not stable (as for a design that can fold) and doesn't crash; a test run goes on to the simulation as for any unstable design; the diagnosis card is the one the simulation's result leads to (no new card, no new text).
+  - **Tests:** a fixture design that makes today's loop throw (`tests/fixtures/designs/cable-loop-cycle.json`; the build chat saves it by catching the design at the throw in the Suspension run above, or builds a smaller case) gives `stable: false` from `solveStatic`, from `analyseDesign` (envelope and one vehicle position) and in Force Analysis (a browser check that the panel opens and says not stable, with no error in the console); the optimiser skips it and carries on.
+  - **Nothing else moves:** every main and world fingerprint (`npm run test:determinism`) and every stored calibration stay as they are (only designs that threw before change).
 - **AC-M18-35** `[Logic]` (§7, §8, §9, §12; M11, M15). **Cable-stayed (the second pack's level 7).**
   - **Geometry:** `id` "cable-stayed", `name` "Cable-stayed", `pack` "world", `difficulty` 6 `(check in play-test)`. Rock banks with vertical faces at x = 0 and x = 32, down to y = −10; road (0, 0) to (32, 0); goal x = 33. Anchors: A1 (0, 0) pin, A2 (32, 0) roller, **T1 (9, 7) and T2 (23, 7) pins at the tops of two given towers** (`towers`: x 9 and 23, width 0.5, from y = −10 to 7.5). Build area x −1 to 33, y −4 to 8. `gridSpacing` 1. `mirrorAxisX` 16. **Vehicle: heavy truck. Materials: road, steel, cable.**
     - *Why these towers* (*probed 2026-12-18*): a cable is at most 10 m long (`materials.ts`), so towers at the banks can't reach the middle; two towers in the river at x = 9 and 23 with tops 7 m up reach every road joint (the longest cable, to the middle, is 9.9 m).
@@ -871,14 +877,14 @@ Scratch folder `m18c/` in the scratchpad: `gen.ts` builds a draft level and desi
 
 **Conventions (M18d2):**
 - **Level field:** optional `shipChannel: { minX: number; maxX: number; topY: number }`: a lane from the water up to `topY` (below the road), drawn as water with a marked lane and a ship outline `(check in play-test)`.
-- **How it keeps clear** (question 4, recommended (b)): **the build area does it.** A level with a channel must have its build area's floor at or above `topY` wherever the channel is (`validate-levels`: `shipChannel: the build area reaches into the channel`); so nothing new runs in the editor's checks or the optimiser. The only new behaviour: a tap or drag that is outside the build area **and** inside the channel shows **"Keep the ship channel clear"** instead of "Outside the build area" `(check in play-test)`.
+- **How it keeps clear** (settled 2026-12-19, question 4 (b)): **the build area does it.** A level with a channel must have its build area's floor at or above `topY` wherever the channel is (`validate-levels`: `shipChannel: the build area reaches into the channel`); so nothing new runs in the editor's checks or the optimiser. The only new behaviour: a tap or drag that is outside the build area **and** inside the channel shows **"Keep the ship channel clear"** instead of "Outside the build area" `(check in play-test)`.
 - **Suspension and Cantilever files** as the other levels.
 
 ### Criteria (M18d2)
 - **AC-M18-38** `[Logic]` (§3, §7; D14). **The ship channel.**
   - `loadLevel` accepts `shipChannel`; rejects `minX >= maxX`, a `topY` at or above the road, and a channel not over the gap, each with an exact message; a level without it loads as today.
-  - With question 4 (b): `validate-levels` fails a level whose build area reaches into its channel (message above); the editor's refusal for a point in the channel reads "Keep the ship channel clear"; every other refusal text is unchanged.
-  - With question 4 (a) instead (a full keep-clear rule): joints can't be inside the channel and members can't cross it, in the editor, the schema check and the optimiser (as towers), with the same message.
+  - `validate-levels` fails a level whose build area reaches into its channel (message above); the editor's refusal for a point in the channel reads "Keep the ship channel clear"; every other refusal text is unchanged. Nothing changes in the editor's placement checks or the optimiser.
+  - *A full keep-clear rule inside the build area (question 4 (a)) was considered and not chosen (2026-12-19).*
 - **AC-M18-39** `[Browser]` (§3, §4; M12). **The channel on screen, and the refusal by touch.**
   - On the Suspension level at 1024 × 768 with touch: the channel is drawn under the road between the towers; tapping in it shows "Keep the ship channel clear" and adds nothing; tapping below the road outside the channel shows "Outside the build area".
 - **AC-M18-40** `[Logic]` (§7, §8, §9, §12; M11, M15, M16). **Cantilever (the second pack's level 8).**
@@ -897,7 +903,7 @@ Scratch folder `m18c/` in the scratchpad: `gen.ts` builds a draft level and desi
     - Hint 1: "32 m is too far for one truss over a heavy truck. Buy both piers and build out from them."
     - Hint 2: "Make the truss deepest over the piers, where it bends most, and shallower towards the banks and the middle."
     - Why: "A cantilever bridge reaches out from its piers in balance, like two arms, so long spans can be built without support underneath."
-  - **Card** (main example: **Forth Bridge**, question 5): name "Forth Bridge"; place "Firth of Forth, Scotland"; year "opened 1890" (*verified*); span "two main spans of 518 m" (*verified*); why (*verified*): "Built on the cantilever principle: arms reaching out from the towers carry a light central span."; more: "Astoria–Megler Bridge, USA", "Tokyo Gate Bridge, Japan" (*verified*).
+  - **Card** (agreed 2026-12-19: **Forth Bridge**): name "Forth Bridge"; place "Firth of Forth, Scotland"; year "opened 1890" (*verified*); span "two main spans of 518 m" (*verified*); why (*verified*): "Built on the cantilever principle: arms reaching out from the towers carry a light central span."; more: "Astoria–Megler Bridge, USA", "Tokyo Gate Bridge, Japan" (*verified*).
   - **Wrong attempt:** **no piers**, a steel truss 3 m above the road from bank to bank. 30 built joints, 61 members.
     - *Probed 2026-12-18:* **$21,719**; static 282%; simulation **lose** (0.33 s), the road pulled apart under the bridge's own weight; card **`deck-overload`, "The road was overloaded"**, whose first fix is "Add supports under the deck, such as a pier, so each stretch of road has a shorter span." (no cable on this level, so no cable fix). That is the lesson.
 - **AC-M18-41** `[Logic]` (§7, §8, §9, §12; M11, M15). **Suspension (the second pack's level 9, its last).**
@@ -907,7 +913,7 @@ Scratch folder `m18c/` in the scratchpad: `gen.ts` builds a draft level and desi
     - *Probed 2026-12-18:* **$24,518**; static stable, **79%** (a road piece near the left tower); simulation **win, 13.18 s**; **Margin: passes, robust**. `--heavier 1.5` wins; `--heavier 2` loses (a road piece buckles). Run twice: identical.
     - *Probed 2026-12-18 (shape):* the main cable and hangers alone ($11,168): **mechanism** (the cable changes shape under the truck). Adding cable X braces between the hangers: still a mechanism (they go slack). A stiffening truss 1 m deep: loses (a road piece buckles); 1.5 m: passes. With heights on a 0.5 m grid the reference is not stable (a free joint), so the level needs the 0.25 m grid.
   - **Calibration** (D17; difficulty 7, factor 1.367): from the optimiser's best, **$22,309** → **budget $30,500, ★★ $26,960, ★★★ $23,420**. The reference earns ★★.
-    - *Probed 2026-12-18:* `optimize-level suspension --start reference --steps 300` → seed 2 **$22,309**; **seed 1 crashed** with "Cable slack iteration did not converge" (question 3). In a scratch worktree with the loop's cap raised to 200 and then 1,000 rounds, seed 1 still crashed: the loop goes round in circles, so a bigger cap doesn't help.
+    - *Probed 2026-12-18:* `optimize-level suspension --start reference --steps 300` → seed 2 **$22,309**; **seed 1 crashed** with "Cable slack iteration did not converge" (AC-M18-45). Re-run once the guard exists. In a scratch worktree with the loop's cap raised to 200 and then 1,000 rounds, seed 1 still crashed: the loop goes round in circles, so a bigger cap doesn't help.
   - **Known designs** (*probed 2026-12-18*): **$22,309**, the optimiser's best (40 built joints, 83 members: 16 road, 40 steel, 27 cable; 85%; win; robust; no joint in a tower) ★★★; **$24,518**, the reference ★★. **For the `no-cable` run only:** **$28,698**, the reference's shape in steel (a steel "main cable" and steel hangers, each hanger over 4 m in two pieces, braced to its neighbours; 44 built joints, 93 members; 68%; robust).
   - **Lesson check:** `RESTRICTED_RUNS['suspension'] = ['no-cable']`; `LESSONS['suspension'] = [{ lesson: 'Hang the road from a cable', kind: 'matters', with: 'level', without: 'no-cable', dearer: 'without' }]`.
     - *Probed 2026-12-18:* the optimiser's own `--materials road,steel` run (300 steps) found **no design**; the hand-built steel design above wins at **$28,698**, so the `no-cable` run's best known is $28,698 against the level's $22,309: **+28.6%, passes**. Without that known design the row would pass only because nothing was found, which is weak evidence; the fixture keeps it.
@@ -945,30 +951,31 @@ Scratch folder `m18c/` in the scratchpad: `gen.ts` builds a draft level and desi
 ## Earlier criteria and tests that M18d affects
 | Criterion | Why it changes | What to do |
 |---|---|---|
-| **AC-M18-30 (approved)** "the second pack's level 6, **its last**" | no longer the last level | a dated revision (question 6): "level 6" |
-| **AC-M18-31 (approved)** "six tiles"; "The Steel arch is the pack's last level … Bridge book"; "The book has six entries" | nine tiles; the Suspension is last | a dated revision (question 6), or tests that read the count and last level from `WORLD_LEVEL_JSON` (then only the text changes) |
+| **AC-M18-30 (approved)** "the second pack's level 6, **its last**" | no longer the last level | **revised 2026-12-19** (the user agreed): "level 6" |
+| **AC-M18-31 (approved)** "six tiles"; "The Steel arch is the pack's last level … Bridge book"; "The book has six entries" | nine tiles; the Suspension is last | **revised 2026-12-19** (the user agreed): counts and the last level follow the pack; tests read the count and last level from `WORLD_LEVEL_JSON` (then only the text changes) |
 | AC-M18-18 (book; Bridge book at the last level) | the last level moves again | none if its test follows the list (as recommended in M18c) |
 | AC-M18-06 (toolbar, two-row guard) | three more pack levels | runs on them through the level list; no change |
 | M14's per-level checks (mood, scenery, framing) | three more levels; towers and channel in the scenery | run on them through the level list; a tower must not break the framing check |
-| `solver.ts` cable loop (question 3) | core physics | with (a), only designs that throw today change (they become "not stable"); with (b), **every** milestone that uses cables re-runs and every fingerprint is checked |
+| `solver.ts` cable loop (AC-M18-45) | core physics | only designs that throw today change (they become "not stable"); the cable milestones' tests re-run (below); no fingerprint may move. *A new loop (question 3 (b)) was considered and not chosen (2026-12-19).* |
 
 ## What the build chat re-runs (M18d)
-- **M18d1** (schema, editor, optimiser helper, scenery; the cable-loop fix): `npm test`; `validate-levels` (all packs); `--only M3,M4,M6,M7,M10,M11,M12,M14,M18` (editor rules, physics with cables, levels, optimiser, touch, scenery); `npm run test:determinism` (main and world: **no main fingerprint may move**; with question 3 (a) none can, because only designs that throw today change); `calibrate-check --pack world` for the Cable-stayed; with question 3 (b) also `calibrate-check` on the main levels with cables (cable stays, marsh, heavy river, the canyon, last crossing; tracked, about 15 minutes).
+- **M18d1** (schema, editor, optimiser helper, scenery; the cable-solver guard, AC-M18-45): `npm test`; `validate-levels` (all packs); `--only M3,M4,M6,M7,M10,M11,M12,M14,M18` (editor rules, physics with cables, levels, optimiser, touch, scenery); `npm run test:determinism` (main and world: **no fingerprint may move**; none can, because AC-M18-45 changes only designs that throw today); `calibrate-check --pack world` for the Cable-stayed. No main-level calibration re-run.
 - **M18d2** (schema, an editor message, scenery, two levels): `npm test`; `validate-levels --pack world`; `--only M12,M14,M18`; the frame-time check; `calibrate-check --pack world` for the two levels.
 - **Size** (AC-M14-27): three levels about 3 to 4 KB each in the compact form (references of 61 to 87 members); towers, channel, messages and drawing about 2 to 3 KB. *Estimate after M18d:* about **353,000 bytes** (M18c's estimate 340,000 plus 12 to 15 KB), **to be measured**; limit 370,143 (the user decides if it rises, 12a). That leaves about 17 KB: see "Notes for Replay" (flagged).
 
-## Questions for you (M18d)
-1. **Split and order:** M18d1 (towers, Cable-stayed) then M18d2 (channel, Cantilever, Suspension, frame time)? **Recommended: yes.**
-2. **Levels as in the table:** all three 32 m with the heavy truck; difficulty 6, 6, 7; towers in the river for both cable levels (a 10 m cable can't reach the middle from towers on the banks). **Recommended: yes.**
-3. **The cable loop** (found while probing: the optimiser crashed on a suspension design). **Recommended: (a) catch it: a design whose cables don't settle in 25 rounds is reported as not stable** (no change to any design that works today, so no fingerprint moves). Alternative: (b) a new loop that steps back when dropping a cable makes things worse (D5's idea; changes core physics; re-runs every cable level's calibration). *Probed 2026-12-18:* the throw is in `equilibrium` (`solver.ts`); `staticDisplacements` already catches it; `solveStatic`, the envelope and the optimiser don't, and Force Analysis (`analysis-view.ts`) calls `analyseDesign` without a catch, so the same design could stop the game's Force Analysis today, on any level with cables. Raising the cap to 200 and 1,000 rounds didn't stop it (the loop cycles), so (b) would need a new loop, not just a bigger number.
-4. **The ship channel.** D14 agreed a keep-clear box. **Recommended: (b) the build area keeps it clear** (the Suspension's build area starts at the road; the channel is drawn, and a tap in it says "Keep the ship channel clear"): the same for you as a player, no optimiser change. Alternative: (a) a full keep-clear rule inside the build area (editor, schema and optimiser, as towers), only needed if a later level wants building below the road beside a channel.
-5. **Card examples:** Millau Viaduct (Cable-stayed; "why" to source), Forth Bridge (Cantilever; Tokyo Gate and Astoria–Megler in "more"), Golden Gate Bridge (Suspension). **Recommended: as listed; facts confirmed before shipping.**
-6. **Revise AC-M18-30 and AC-M18-31 (approved, M18c)** when M18d is approved: "level 6, its last" becomes "level 6"; "six tiles … book has six entries … the Steel arch is the last level" become nine and the Suspension. **Recommended: yes**, dated, as AC-M18-05 was.
-7. **Towers block joints only, not members** (the road passes through a tower, as between a real tower's legs). **Recommended: yes** `(check in play-test)`. Alternative: members can't cross a tower either (then the road needs a gap rule).
-8. **Size headroom** (flagged in "Notes for Replay"): after M18d about 17 KB of the 47 KB is left. **Recommended: measure after each slice and decide on the limit (12a) when the Heavy loads pack is planned**; trim card text only if a slice goes over. Alternative: raise the limit now.
+## Settled (M18d questions, agreed 2026-12-19: approved)
+1. **Split and order:** M18d1 (towers, the cable-solver guard, Cable-stayed) first, then M18d2 (channel, Cantilever, Suspension, frame time).
+2. **Levels as in the table:** all three 32 m with the heavy truck; difficulty 6, 6, 7; towers in the river for both cable levels.
+3. **The cable loop:** (a) a design whose cables don't settle is reported as **not stable**; no new loop (AC-M18-45). *(b), a new loop, was considered and not chosen.*
+4. **The ship channel:** (b) the build area keeps it clear; the channel is drawn and a tap in it says "Keep the ship channel clear"; no optimiser change. *(a), a full keep-clear rule, was considered and not chosen.*
+5. **Cards:** Millau Viaduct, Forth Bridge (Tokyo Gate and Astoria–Megler in "more"), Golden Gate Bridge. Facts confirmed before shipping.
+6. **AC-M18-30 and AC-M18-31 revised** (done, dated 2026-12-19).
+7. **Towers block joints only, not members** `(check in play-test)`.
+8. **Size:** measured after each slice; the limit (12a) is decided when the Heavy loads pack is planned.
+- **Ship blockers for M18d (not for the tests):** Millau's "why" and "more", Golden Gate's "more".
 
 ## Risks (M18d)
-- **The cable loop** can throw on suspension-like designs (question 3).
+- **The cable loop** can throw on suspension-like designs today; AC-M18-45 guards it. If the Suspension's calibration hits many such designs, the optimiser's best may still be weaker than the hand-built designs.
 - **Calibration without the tower rule:** the Cable-stayed optimiser's seed 1 best put a joint inside a tower; every M18d calibration is re-run once AC-M18-33 exists.
 - **The lesson rows lean on known designs:** the Suspension's `no-cable` row (+28.6%), the Cable-stayed's (+150%) and the Cantilever's `pier-without` row (+93%) all use a hand-built design, because the optimiser's own restricted runs found nothing or something poor ($144,603, $149,045). `calibrate-check` must keep those designs in the fixtures.
 - **Frame time:** the design check's 32 m measurement (10.4 ms mean) is over the local 8 ms bound.
@@ -1030,9 +1037,10 @@ Scratch folder `m18d/` in the scratchpad (`mk.py` and the three level scripts; l
 - **Fourteenth batch (2026-12-18):** the Stone arch's **reference is the symmetric arch** ($2,974, 13 joints, 28 members, no road tie; it earns ★★), replacing the $2,744 design chosen in the thirteenth batch, which stays as the cheapest known design and sets the stars. The user then asked for **M18b pass 2**.
 - **Fifteenth batch (2026-12-18): "Yes to all, approve M18b, start M18c pass 2".** **M18b approved** (M18b1 AC-M18-16 to 21, M18b2 AC-M18-22 to 27), with every recommended option: M18b1 first; both viaduct lesson rows; the train in the sandbox picker; 8 t wagons and no Railway truss lesson row; test copies in `tests/m18-updates/`; cards Alcántara, Charles Bridge and Hayden (facts confirmed before shipping); AC-M18-05 revised for Bridge book. See "Settled (M18b questions)". The user then asked for **M18c pass 2**.
 - **Sixteenth batch (2026-12-18): "Yes to all, approve M18c, start M18d pass 2".** **M18c approved** (AC-M18-28 to 32) with every recommended option: the levels as in the pack table; the generic card left as it is; no roof; the $20,027 rib as the Steel arch's reference; cards Cornish–Windsor, Fremont and Sydney Harbour (facts confirmed before shipping); no Steel arch lesson row. See "Settled (M18c questions)". The user then asked for **M18d pass 2**.
+- **Seventeenth batch (2026-12-19): M18d approved** (AC-M18-33 to 44, plus AC-M18-45 added at approval). Every recommended option except where noted: M18d1 first; the levels as in the table; **question 3 = (a)**: catch the cable-loop throw and report "not stable", no new loop (AC-M18-45); **question 4 = (b)**: the build area keeps the ship channel clear, no optimiser change; cards Millau, Forth (with Tokyo Gate and Astoria–Megler), Golden Gate; AC-M18-30 and 31 revised; towers block joints only; size measured after each slice, the limit decided when the Heavy loads pack is planned. **M18 is approved in full.**
 - **Eighth batch (2026-12-17):** M18 in **four slices** (M18a the pack foundation, stone and the Stone arch; M18b the train, cards, bridge book, Stone viaduct and Railway truss; M18c Covered wooden truss, Tied arch, Steel arch; M18d given towers, ship channel, Cable-stayed, Cantilever, Suspension); nine levels in the order above; start pass 2 with M18a.
 
-## Pass 1 probes (2026-12-17, kept for slices b to d)
+## Pass 1 probes (2026-12-17, a record; the slices' own probes replace them)
 Scratch scripts are in the session's scratchpad (`scale.ts`, `scale2.ts`, `train.ts`, `scratch-arch.ts`, `sizeprobe.sh`, `masonry-scratch.patch`); none are in the repo. Masonry was tried in a **scratch git worktree** (a separate checkout in the scratchpad, never this repo's `src/`): a `masonry` entry in the material table and the cable rule mirrored in the static solver, the envelope and the simulation (148-line patch). "Node" times are one core of the 4-core sandbox. The designs below are generated layouts (all steel apart from the road), not optimised answers, so their costs are upper bounds. Levels 9 and 10: no designs used or shown.
 
 ### 1. Scale
@@ -1113,7 +1121,8 @@ Full text: `docs/architecture/2026-12-level-packs.md`. Recommendation (**Option 
 - **D16. Moving supports.** Recommended: **leave the lifting or swing bridge for later** (its own milestone, with `LoadModifier`).
 - **D17. Calibration of long levels.** Recommended: calibrate from the reference, templates and known designs only (no mesh); store the results; `calibrate-check` re-runs them outside the acceptance job.
 
-## Risks and dependencies (pass 1, kept for slices b to d)
+## Risks and dependencies (pass 1, a record)
+*2026-12-19: every slice is now approved and probed; each slice's own Risks list replaces this one (for example, all the lessons below were probed in M18b to M18d).*
 - **The stone loop (D5)** is the largest risk: today's loop calls a stable stone arch a mechanism and would throw on longer ones.
 - **Lessons not yet probed:** Stone viaduct, Railway truss (needs a `locomotive-only` run the optimiser doesn't support), Cable-stayed (no-cable), Cantilever's shape, Suspension (needs the channel).
 - **Bridge facts:** none written here; another agent checks them; you confirm any it can't.

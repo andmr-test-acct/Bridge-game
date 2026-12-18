@@ -206,11 +206,14 @@ M14 still needs your play-test and sign-off before step 2's code starts.
 | Step | Build chat | Planning chat, alongside it |
 |---|---|---|
 | Now | Lesson check (in progress) | Pier placement: pass 1, decisions, criteria |
-| 2 | Pier placement (redesigns River crossing and Heavy river) | Conditions, first slice: heavier loads, "how much can it take?", challenges |
-| 3 | Conditions, first slice | Real-bridges pack |
+| 2 | Pier placement (redesigns River crossing and Heavy river) | Real-bridges pack (criteria approved 2026-12-19) |
+| 3 | Real-bridges pack | Replay (challenges and marks) |
 | 4 | Real-bridges pack, slice 1 (masonry and the arch), then slice 2 (the train and the truss) | Earthquake, then wind, including the same physics on every device (§3a) |
 | 5 | Same physics on every device, then the earthquake | — |
 | 6 | Real-bridges pack, remaining slices, then wind (uplift and gusts, the Tacoma Narrows card) | — |
+| 7 | Replay (challenges and marks) | Heavy loads pack (after the real-bridges pack), or the earthquake and wind: you choose |
+
+*Revised 2026-12-18/19 (the user's decision, recorded in `docs/acceptance/M17-parked.md`): "Conditions, first slice" (the ladder of heavier loads) is dropped and replaced by **Replay (challenges and marks)**, planned after the real-bridges pack's criteria. Heavier loads move to a **Heavy loads pack (after the real-bridges pack)**. Conditions part 2 (earthquake and wind) now builds on the Replay milestone's "More to try" list and save. The reasons below about conditions are kept as a record.*
 
 **Why this order:**
 - **Pier placement goes first:** it's what the user asked for first, it follows on from the lesson check, and the river levels get redesigned once, before any conditions are calibrated on them.
