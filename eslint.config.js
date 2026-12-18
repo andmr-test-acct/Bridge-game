@@ -26,7 +26,7 @@ const DOM_GLOBALS = [
 ].map((name) => ({ name, message: `"${name}" is a browser API; this module must run in Node (REQUIREMENTS §14.2).` }));
 
 export default tseslint.config(
-  { ignores: ['node_modules/', 'dist/', 'dist-single/', 'dist-test/', 'coverage/', 'test-results/', 'playwright-report/', '.test-cache/', '.claude/'] },
+  { ignores: ['node_modules/', 'dist/', 'dist-single/', 'dist-test/', 'coverage/', 'test-results/', 'playwright-report/', '.test-cache/', '.claude/', 'docs/ideas/'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
