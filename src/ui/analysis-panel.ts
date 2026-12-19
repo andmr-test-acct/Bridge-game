@@ -64,6 +64,8 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   sliderWrap.append(slider, sliderLabel);
   const legend = el('span', { class: 'legend', 'data-testid': 'analysis-legend' });
   legend.innerHTML = '<i class="t"></i>Tension <i class="c"></i>Compression <i class="s"></i>Slack';
+  // On a level with stone (M18a2): one line saying what red and blue mean for stone. It goes where the legend goes.
+  const stoneLegend = el('span', { class: 'legend-stone', 'data-testid': 'analysis-legend-stone' }, 'Stone: red is squeezed, as it should be. A little blue (pulled) is allowed, but its limit is low.');
   // Colour mode (AC-M13-16): scaled to the most-loaded member, or against a fixed 100% of capacity.
   const modes = el('span', { class: 'colour-modes', role: 'group', 'aria-label': 'Colour scale' });
   const modeButtons = (
@@ -82,7 +84,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   const explainer = el('div', { 'data-testid': 'analysis-explainer', class: 'analysis-explainer' });
   const message = el('div', { 'data-testid': 'analysis-message', class: 'analysis-message', role: 'alert' });
   const compareNote = el('span', { 'data-testid': 'analysis-compare-note', class: 'compare-note' });
-  bar.append(el('span', { class: 'label' }, 'Load case'), select, message, sliderWrap, compareNote, legend, modes, scale, overloaded, explainer);
+  bar.append(el('span', { class: 'label' }, 'Load case'), select, message, sliderWrap, compareNote, legend, stoneLegend, modes, scale, overloaded, explainer);
 
   // Free body diagram.
   const fbd = el('div', { 'data-testid': 'fbd-panel', class: 'fbd-panel' });
@@ -115,6 +117,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     setText(compareNote, game.compareOpen && info.loadCase === 'envelope' ? 'Worst case: each bridge at its own worst position' : '');
     compareNote.hidden = !game.compareOpen || info.loadCase !== 'envelope' || unstable;
     legend.hidden = unstable;
+    stoneLegend.hidden = unstable || !game.level.materials.includes('masonry');
     modes.hidden = unstable;
     explainer.hidden = unstable;
     if (Number(slider.value) !== info.vehiclePosition) slider.value = String(info.vehiclePosition);

@@ -93,7 +93,7 @@ export const MATERIALS: MaterialTable = {
     massPerMetre: 150,
     costPerMetre: 70,
     maxLength: 2,
-    colour: '#c2b49c',
+    colour: '#aca69c',
     deck: false,
   },
 };

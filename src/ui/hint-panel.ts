@@ -103,6 +103,9 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
     return b;
   };
 
+  /** While a hint's guide is on, a line under its button says so: the guide can be faint on some levels (M18a2). */
+  const guideLine = (kind: 'partial' | 'full'): HTMLElement[] => (game.guide === kind ? [el('p', { class: 'hint-guide-on', 'data-testid': 'hint-guide-on' }, 'The guide is now drawn on the canvas.')] : []);
+
   const item = (index: number, expanded: boolean): HTMLElement => {
     const it = el('div', { class: 'hint-item', 'data-testid': 'hint-item', 'data-index': String(index), 'data-expanded': String(expanded) });
     it.append(el('div', { class: 'hint-head' }, `Hint ${index}: ${HINT_TITLES[index - 1]}`));
@@ -167,7 +170,7 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
         const expanded = game.expanded.partial;
         const it = item(3, expanded);
         if (expanded) it.append(el('p', {}, partialLine(guideParts(game.level, 'partial')?.members.length ?? 0, referenceOf(game.level)?.members.length ?? 0)));
-        it.append(guideButton('partial'));
+        it.append(guideButton('partial'), ...guideLine('partial'));
         items.push(it);
       } else {
         const it = item(4, game.expanded.full);
@@ -184,7 +187,7 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
             actions.append(toggle, button('why-compare', 'Compare with my design', () => game.openCompare()));
           }
         }
-        it.append(actions);
+        it.append(actions, ...guideLine('full'));
         if (game.guide === 'full' && game.whyAvailable && game.whyOpen) it.append(whySection());
         items.push(it);
       }

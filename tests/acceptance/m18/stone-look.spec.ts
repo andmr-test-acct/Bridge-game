@@ -4,8 +4,8 @@
 // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-11; Conventions (M18a2); tests/support/hook-m18a2.ts):
 //   On the Stone arch the toolbar's material buttons are Road and Stone only ("material-road", "material-masonry"), in one row at
 //   1024 × 768 (check in play-test); Road is selected on opening. The Stone button reads "Stone", is at least 44 × 44 px, has a
-//   ".swatch" filled #c2b49c with a 1 px solid #1e1b2e border, and its title is "Stone: $<MATERIALS.masonry.costPerMetre>/m,
-//   max 2 m". getDrawnStructure() reports stone members with pattern 'mortar', fill '#c2b49c' and width memberWidthPx('masonry',
+//   ".swatch" filled #aca69c (M18a2 revision; was #c2b49c) with a 1 px solid #1e1b2e border, and its title is "Stone: $<MATERIALS.masonry.costPerMetre>/m,
+//   max 2 m". getDrawnStructure() reports stone members with pattern 'mortar', fill '#aca69c' (M18a2 revision) and width memberWidthPx('masonry',
 //   zoom) within 0.01 px. Force Analysis shows a stone member's tooltip as "<ID>: Tension|Compression <f> kN · capacity <c> kN ·
 //   <n>% used" (member-tooltip); the legend keeps "Tension Compression Slack": no slack wording for stone.
 // Revised 2026-12-19 (the user: Force Analysis should say a little blue stone is allowed; AC-M18-11): on a level whose materials include
@@ -31,7 +31,7 @@ const build = useTestBuild();
 test.use(IPAD);
 const VIEWPORT = { width: 1024, height: 768 };
 const INK_RGB = [30, 27, 46];
-const STONE_RGB = [0xc2, 0xb4, 0x9c];
+const STONE_RGB = [0xac, 0xa6, 0x9c]; // M18a2 revision (was #c2b49c)
 const rgb = (c: string) => (c.match(/\d+/g) ?? []).slice(0, 3).map(Number);
 
 async function openStoneArch(page: Page, viewport: { width: number; height: number } = VIEWPORT) {
@@ -78,7 +78,7 @@ test('AC-M18-11: the Stone arch’s toolbar shows Road and Stone only, in one ro
   await expect(stone).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('AC-M18-11: on the bridge a stone member draws as stone: fill #c2b49c, pattern "mortar", width memberWidthPx("masonry", zoom) within 0.01 px; the road keeps its own look', async ({ page }) => {
+test('AC-M18-11: on the bridge a stone member draws as stone: fill #aca69c, pattern "mortar", width memberWidthPx("masonry", zoom) within 0.01 px; the road keeps its own look', async ({ page }) => {
   await openStoneArch(page);
   const reference = referenceFixture() as { members: { id: string; material: string }[] };
   await useDesign(page, reference);
@@ -90,8 +90,9 @@ test('AC-M18-11: on the bridge a stone member draws as stone: fill #c2b49c, patt
   expect([stones.length, roads.length], '20 stone members and 8 road members').toEqual([20, 8]);
   for (const m of stones) {
     expect(m.pattern, `${m.id} pattern`).toBe('mortar');
-    expect(m.fill.toLowerCase(), `${m.id} fill`).toBe('#c2b49c');
+    expect(m.fill.toLowerCase(), `${m.id} fill`).toBe('#aca69c'); // M18a2 revision
     expect(m.look).toBe('build');
+    expect(m.detail.map((d) => d.colour.toLowerCase()), `${m.id}: three detail entries, in order`).toEqual(['#3d3830', '#c9c4ba', '#948e84']); // M18a2 revision
     expect(Math.abs(m.width - memberWidthPx('masonry' as never, zoom)), `${m.id} width at zoom ${zoom}`).toBeLessThan(0.01);
     expect(m.outline).toEqual({ colour: '#1e1b2e', width: 2.5 });
   }

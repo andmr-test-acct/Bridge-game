@@ -499,6 +499,8 @@ function optimiseOnce(level: LevelSpec, opts: OptimiserOptions): OptimiserResult
     // The start itself counts, even when it's over the static target (the reference only has to pass the margin).
     const cost = costOf(d);
     if (cost > work.budget) return considerOverBudget(d);
+    // Only a start cheaper than the best so far can replace it (it used to take the last passing one, however dear).
+    if (best && cost >= best.cost) return;
     const key = JSON.stringify([d.joints, d.members, d.piers]);
     if (checked.has(key)) return;
     checked.add(key);

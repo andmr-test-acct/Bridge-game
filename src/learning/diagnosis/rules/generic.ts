@@ -21,7 +21,7 @@ export const generic: Rule = {
       return {
         title: 'Stone is weak when pulled',
         what: failureWhat(ctx),
-        why: "Stone holds well when it's squeezed, but its blocks hold on to each other only a little, so this piece was pulled apart. A stone bridge works by its shape: the load keeps every stone squeezed.",
+        why: 'In this game, stone can take a small pull, but its limit is low. In Force Analysis, red stone is squeezed and happy; blue stone is stretched. Keep the blue pieces few and short.',
         physics:
           'Masonry is strong in compression and weak in tension: mortar and the grip between blocks resist only a small pull. An arch is shaped so the load runs down and out along it to the supports, keeping the stones in compression. A frame that hangs from the road, like a truss under it, needs some parts to pull.',
         fixes: ['Shape the stone into an arch from ledge to ledge, so the load pushes down and out along it.', 'Rest the road on the arch, so the weight presses on the stone instead of hanging from it.'],

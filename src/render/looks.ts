@@ -29,7 +29,7 @@ export const MATERIAL_LOOKS: Record<MaterialId, MaterialLook> = {
   wood: { fill: '#e39a4a', details: { grain: '#b06f2e', edge: '#f0b878' }, widthM: 0.2, minPx: 4.5, capPx: 16, pattern: 'grain' },
   steel: { fill: '#8fb0d8', details: { flanges: '#4f6d92', rivets: '#e6eef8' }, widthM: 0.24, minPx: 4.5, capPx: 16, pattern: 'flanges' },
   cable: { fill: '#d0d6de', details: { ticks: '#5d6673' }, widthM: 0.075, minPx: 3, capPx: 6, pattern: 'ticks' },
-  masonry: { fill: '#c2b49c', details: { mortar: '#7a6a55', highlight: '#d8ccb6' }, widthM: 0.3, minPx: 5.5, capPx: 18, pattern: 'mortar' },
+  masonry: { fill: '#aca69c', details: { mortar: '#3d3830', highlight: '#c9c4ba', dark: '#948e84' }, widthM: 0.3, minPx: 5.5, capPx: 18, pattern: 'mortar' },
 };
 
 /** The detail roles of each pattern, in the order they are drawn (and reported). */
@@ -38,7 +38,7 @@ export const DETAIL_ROLES: Record<MemberPattern, string[]> = {
   grain: ['grain', 'edge'],
   flanges: ['flanges', 'rivets'],
   ticks: ['ticks'],
-  mortar: ['mortar', 'highlight'],
+  mortar: ['mortar', 'highlight', 'dark'],
 };
 
 /** Test mode and Force Analysis keep the pattern but make it a neutral overlay on the physics colour (AC-M14-04). */
@@ -50,8 +50,9 @@ export const NEUTRAL_OVERLAY: Record<string, { colour: string; alpha: number }> 
   flanges: { colour: '#000000', alpha: 0.25 },
   rivets: { colour: '#ffffff', alpha: 0.18 },
   ticks: { colour: '#000000', alpha: 0.3 },
-  mortar: { colour: '#000000', alpha: 0.3 },
+  mortar: { colour: '#000000', alpha: 0.4 },
   highlight: { colour: '#ffffff', alpha: 0.18 },
+  dark: { colour: '#000000', alpha: 0.14 },
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -72,7 +73,34 @@ export const anchorSizePx = (zoom: number): number => clamp(0.34 * zoom, 9, 24);
 
 /** The guide's dash colour: the fill, except the road, whose fill is too dark against the guide's outline. */
 export const GUIDE_ROAD_COLOUR = '#7a8090';
-export const guideColour = (material: MaterialId): string => (material === 'road' ? GUIDE_ROAD_COLOUR : MATERIAL_LOOKS[material].fill);
+/** Stone's guide is cream: its own fill is too like the build area's (M18a2, the second exception beside the road). */
+export const GUIDE_STONE_COLOUR = '#f6f0e2';
+export const guideColour = (material: MaterialId): string => (material === 'road' ? GUIDE_ROAD_COLOUR : material === 'masonry' ? GUIDE_STONE_COLOUR : MATERIAL_LOOKS[material].fill);
+
+/** Stone's block lengths in units of 0.05 m (mean 0.5 m), used in turn from a member's start (M18a2, Direction B). */
+const BLOCK = [10, 7, 12, 9, 13, 8, 11, 10];
+
+/**
+ * Where the joints between a stone member's blocks fall, in metres from its start, for a piece `lengthM` long drawn at `zoom` px/m.
+ * Pure: the same piece gives the same joints every time. The walk stops at the first candidate less than 0.25 m from the end (the last
+ * block takes the remainder); a candidate under 8 px from the last kept joint or from the end is skipped.
+ */
+export function stoneJoints(lengthM: number, zoom: number): number[] {
+  const out: number[] = [];
+  const total = lengthM / 0.05;
+  let u = 0;
+  let last = 0;
+  for (let k = 0; k < 1000; k++) {
+    u += BLOCK[k % 8];
+    if (total - u < 5 - 1e-9) break;
+    const t = u * 0.05;
+    if ((t - last) * zoom >= 8 - 1e-9 && (lengthM - t) * zoom >= 8 - 1e-9) {
+      out.push(t);
+      last = t;
+    }
+  }
+  return out;
+}
 
 export const STRUCTURE_COLOURS = {
   joint: '#ffffff',

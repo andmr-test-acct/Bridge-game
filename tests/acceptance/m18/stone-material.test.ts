@@ -3,7 +3,7 @@
 // Contract (docs/acceptance/M18-real-bridges.md, Conventions (M18a2) and AC-M18-09), src/core/materials.ts:
 //   MATERIAL_IDS = ['road', 'wood', 'steel', 'cable', 'masonry'] (appended); MAIN_MATERIAL_IDS = ['road', 'wood', 'steel', 'cable'];
 //   MATERIALS.masonry = { id: 'masonry', name: 'Stone', tensionCapacity: 20 (a target, ±5 kN), compressionCapacity: 200,
-//     bucklingStiffness: 80, axialStiffness: 300_000, massPerMetre: 150, costPerMetre: 70, maxLength: 2, colour: '#c2b49c', deck: false }.
+//     bucklingStiffness: 80, axialStiffness: 300_000, massPerMetre: 150, costPerMetre: 70, maxLength: 2, colour: '#aca69c', deck: false }. // M18a2 revision
 //   Capacities come from src/physics/static/capacity.ts as for every material. A design with a masonry member parses; the
 //   editor refuses one on a level that doesn't list it with its existing message "Stone is locked on this level".
 import { describe, expect, it } from 'vitest';
@@ -28,7 +28,7 @@ describe('AC-M18-09: stone in the material table', () => {
 
   it('AC-M18-09: MATERIALS.masonry holds the entry in Conventions (name "Stone"; a pull strength of 20 kN, ±5)', () => {
     const { tensionCapacity: pull, ...rest } = stone();
-    expect(rest).toEqual({ id: 'masonry', name: 'Stone', compressionCapacity: 200, bucklingStiffness: 80, axialStiffness: 300_000, massPerMetre: 150, costPerMetre: 70, maxLength: 2, colour: '#c2b49c', deck: false });
+    expect(rest).toEqual({ id: 'masonry', name: 'Stone', compressionCapacity: 200, bucklingStiffness: 80, axialStiffness: 300_000, massPerMetre: 150, costPerMetre: 70, maxLength: 2, colour: '#aca69c', deck: false }); // M18a2 revision (Direction B: the light tint)
     expect(pull, 'tensionCapacity is a target of 20 kN, ±5').toBeGreaterThanOrEqual(15);
     expect(pull).toBeLessThanOrEqual(25);
     expect(stone().name).toBe('Stone');
