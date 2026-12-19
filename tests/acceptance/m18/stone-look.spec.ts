@@ -4,27 +4,38 @@
 // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-11; Conventions (M18a2); tests/support/hook-m18a2.ts):
 //   On the Stone arch the toolbar's material buttons are Road and Stone only ("material-road", "material-masonry"), in one row at
 //   1024 × 768 (check in play-test); Road is selected on opening. The Stone button reads "Stone", is at least 44 × 44 px, has a
-//   ".swatch" filled #c2b49c with a 1 px solid #1e1b2e border, and its title is "Stone: $<MATERIALS.masonry.costPerMetre>/m,
-//   max 2 m". getDrawnStructure() reports stone members with pattern 'mortar', fill '#c2b49c' and width memberWidthPx('masonry',
+//   ".swatch" filled #aca69c (M18a2 revision; was #c2b49c) with a 1 px solid #1e1b2e border, and its title is "Stone: $<MATERIALS.masonry.costPerMetre>/m,
+//   max 2 m". getDrawnStructure() reports stone members with pattern 'mortar', fill '#aca69c' (M18a2 revision) and width memberWidthPx('masonry',
 //   zoom) within 0.01 px. Force Analysis shows a stone member's tooltip as "<ID>: Tension|Compression <f> kN · capacity <c> kN ·
-//   <n>% used" (member-tooltip); the legend stays "Tension Compression Slack": no slack wording for stone.
+//   <n>% used" (member-tooltip); the legend keeps "Tension Compression Slack": no slack wording for stone.
+// Revised 2026-12-19 (the user: Force Analysis should say a little blue stone is allowed; AC-M18-11): on a level whose materials include
+//   masonry, Force Analysis shows one line under the legend, data-testid="analysis-legend-stone", reading exactly "Stone: red is
+//   squeezed, as it should be. A little blue (pulled) is allowed, but its limit is low." It is hidden whenever the legend is (an unstable
+//   design) and absent on a level without stone; it lies inside the viewport at 1024 × 768 and 1280 × 800. Before: "no legend change".
+//   No stone colour, mortar or guide test changes here (that is decided in another chat).
 import { expect, test, type Page } from '@playwright/test';
 import { MATERIALS } from '../../../src/core/materials';
 import { memberWidthPx } from '../../../src/render/looks';
 import { analysis, byTestId, design, editor, level, moveTo, useTestBuild } from '../../support/game';
 import { openApp, screen, useDesign } from '../../support/loop';
+import { startLevelById } from '../../support/level-by-id';
+import { FIRST_CROSSING } from '../../support/level-ids';
 import { drawnStructureM18 } from '../../support/hook-m18a2';
 import { useSavedProgressOn } from '../../support/m18-packs';
-import { referenceFixture } from '../../support/m18-stone-data';
+import { IPAD } from '../../support/touch';
+import { foldFixture, referenceFixture } from '../../support/m18-stone-data';
 
 const build = useTestBuild();
+// Revised 2026-12-19 (the user agreed; M18a2 build, merged here): run with touch. The 44 × 44 px rule is for touch (styles.css `any-pointer: coarse`),
+// so with a mouse the Stone button is 23.6 px high, as Road's is. Probed: a patched copy with test.use(IPAD) passes.
+test.use(IPAD);
 const VIEWPORT = { width: 1024, height: 768 };
 const INK_RGB = [30, 27, 46];
-const STONE_RGB = [0xc2, 0xb4, 0x9c];
+const STONE_RGB = [0xac, 0xa6, 0x9c]; // M18a2 revision (was #c2b49c)
 const rgb = (c: string) => (c.match(/\d+/g) ?? []).slice(0, 3).map(Number);
 
-async function openStoneArch(page: Page) {
-  await page.setViewportSize(VIEWPORT);
+async function openStoneArch(page: Page, viewport: { width: number; height: number } = VIEWPORT) {
+  await page.setViewportSize(viewport);
   await useSavedProgressOn(page, 'm18-stars-1-to-8');
   await openApp(page, build.url());
   await byTestId(page, 'menu-play').click();
@@ -67,7 +78,7 @@ test('AC-M18-11: the Stone arch’s toolbar shows Road and Stone only, in one ro
   await expect(stone).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('AC-M18-11: on the bridge a stone member draws as stone: fill #c2b49c, pattern "mortar", width memberWidthPx("masonry", zoom) within 0.01 px; the road keeps its own look', async ({ page }) => {
+test('AC-M18-11: on the bridge a stone member draws as stone: fill #aca69c, pattern "mortar", width memberWidthPx("masonry", zoom) within 0.01 px; the road keeps its own look', async ({ page }) => {
   await openStoneArch(page);
   const reference = referenceFixture() as { members: { id: string; material: string }[] };
   await useDesign(page, reference);
@@ -79,8 +90,9 @@ test('AC-M18-11: on the bridge a stone member draws as stone: fill #c2b49c, patt
   expect([stones.length, roads.length], '20 stone members and 8 road members').toEqual([20, 8]);
   for (const m of stones) {
     expect(m.pattern, `${m.id} pattern`).toBe('mortar');
-    expect(m.fill.toLowerCase(), `${m.id} fill`).toBe('#c2b49c');
+    expect(m.fill.toLowerCase(), `${m.id} fill`).toBe('#aca69c'); // M18a2 revision
     expect(m.look).toBe('build');
+    expect(m.detail.map((d) => d.colour.toLowerCase()), `${m.id}: three detail entries, in order`).toEqual(['#3d3830', '#c9c4ba', '#948e84']); // M18a2 revision
     expect(Math.abs(m.width - memberWidthPx('masonry' as never, zoom)), `${m.id} width at zoom ${zoom}`).toBeLessThan(0.01);
     expect(m.outline).toEqual({ colour: '#1e1b2e', width: 2.5 });
   }
@@ -100,7 +112,8 @@ test('AC-M18-11: Force Analysis: a stone member shows tension or compression lik
   for (const m of stones) expect(['tension', 'compression'], `${m.id}: no slack state for stone`).toContain(m.state);
   expect(a.members.some((m) => m.dashed && stoneIds.has(m.id)), 'no dashed (slack) stone member').toBe(false);
   const legend = ((await byTestId(page, 'analysis-legend').textContent()) ?? '').replace(/\s+/g, ' ').trim();
-  expect(legend).toBe('Tension Compression Slack');
+  // Revised 2026-12-19: the stone line sits under the legend (it may or may not be inside its element), so the entries are checked at the start.
+  expect(legend.startsWith('Tension Compression Slack'), legend).toBe(true);
 
   // Hover the stone member that pulls hardest and the one squeezed hardest: each tooltip is today's wording.
   const pulled = stones.filter((m) => m.state === 'tension').sort((x, y) => y.utilisation - x.utilisation)[0];
@@ -123,4 +136,49 @@ test('AC-M18-11: Force Analysis: a stone member shows tension or compression lik
     await expect(tip).toHaveText(`${target.id}: ${word} ${Math.abs(target.force).toFixed(1)} kN · capacity ${cap.toFixed(1)} kN · ${Math.round(target.utilisation * 100)}% used`);
     await expect(tip).not.toContainText(/slack/i);
   }
+});
+
+// Revised 2026-12-19 (the user): the stone line in the Force Analysis legend (AC-M18-11).
+const STONE_LEGEND = 'Stone: red is squeezed, as it should be. A little blue (pulled) is allowed, but its limit is low.';
+
+for (const viewport of [VIEWPORT, { width: 1280, height: 800 }]) {
+  test(`AC-M18-11: on the Stone arch, with the reference loaded and Force Analysis open, the stone legend line is visible with its exact text and inside the ${viewport.width} × ${viewport.height} viewport`, async ({ page }) => {
+    await openStoneArch(page, viewport);
+    await useDesign(page, referenceFixture());
+    await byTestId(page, 'analysis-toggle').click();
+    const a = await analysis(page);
+    expect(a.open && a.stable, 'fixture check: the reference is analysed, so the legend shows').toBe(true);
+    await expect(byTestId(page, 'analysis-legend'), 'the legend itself is visible').toBeVisible();
+    const line = byTestId(page, 'analysis-legend-stone');
+    await expect(line).toBeVisible();
+    expect(((await line.textContent()) ?? '').replace(/\s+/g, ' ').trim()).toBe(STONE_LEGEND);
+    const box = (await line.boundingBox())!;
+    expect(box.x, 'not cut off on the left').toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, 'not cut off on the right').toBeLessThanOrEqual(viewport.width);
+    expect(box.y + box.height, 'not cut off at the bottom').toBeLessThanOrEqual(viewport.height);
+  });
+}
+
+test('AC-M18-11: the stone legend line is hidden when the legend is (an unstable stone design)', async ({ page }) => {
+  await openStoneArch(page);
+  await useDesign(page, foldFixture());
+  await byTestId(page, 'analysis-toggle').click();
+  const a = await analysis(page);
+  expect(a.open, 'fixture check: Force Analysis is open').toBe(true);
+  expect(a.stable, 'fixture check: the folding design is unstable').toBe(false);
+  await expect(byTestId(page, 'analysis-legend')).toBeHidden();
+  await expect(byTestId(page, 'analysis-legend-stone')).toBeHidden();
+});
+
+test('AC-M18-11: on a level without stone (First crossing) the stone legend line is absent while the legend itself shows', async ({ page }) => {
+  await page.setViewportSize(VIEWPORT);
+  await openApp(page, build.url());
+  await startLevelById(page, FIRST_CROSSING);
+  await byTestId(page, 'analysis-toggle').click();
+  const a = await analysis(page);
+  expect(a.open, 'fixture check: Force Analysis is open').toBe(true);
+  expect(a.stable, 'fixture check: an empty design analyses as stable, so the legend shows').toBe(true);
+  await expect(byTestId(page, 'analysis-legend'), 'the legend is there: the stone line is missing for the right reason').toBeVisible();
+  await expect(byTestId(page, 'analysis-legend-stone')).toBeHidden();
 });

@@ -1,7 +1,7 @@
 // Draws what `drawnStructure` describes (M14a): outlined members with their patterns, joints, anchors on their footings,
 // piers and the chequered flag. Shared by the main view and the compare panes.
 import type { Vec2 } from '../core/geometry';
-import { INK, OUTLINE_PX, STRUCTURE_COLOURS } from './looks';
+import { INK, OUTLINE_PX, STRUCTURE_COLOURS, stoneJoints } from './looks';
 import { TAG_FONT } from './pier-tags';
 import type { DrawnAnchor, DrawnJoint, DrawnMember, DrawnPier } from './structure';
 
@@ -69,6 +69,34 @@ function drawPattern(ctx: CanvasRenderingContext2D, m: DrawnMember, a: Vec2, b: 
       ctx.arc(a.x + f.d.x * t, a.y + f.d.y * t, Math.max(1, w * 0.07), 0, Math.PI * 2);
       ctx.fill();
     }
+  } else if (m.pattern === 'mortar') {
+    // Stone, irregular courses (M18a2, Direction B): blocks of uneven length from the piece's start, alternately light (the fill) and
+    // dark, a light edge on the upper side, and a full-width 2 px joint between blocks. Draw order: dark blocks, edge, joints.
+    const [mortar, highlight, dark] = m.detail;
+    const joints = stoneJoints(f.len / (m.zoom ?? 16), m.zoom ?? 16);
+    const ends = [0, ...joints.map((t) => t * (m.zoom ?? 16)), f.len];
+    ctx.setLineDash([]);
+    ctx.globalAlpha = m.alpha * dark.alpha;
+    for (let i = 1; i + 1 < ends.length; i += 2) {
+      const p0 = { x: a.x + f.d.x * ends[i], y: a.y + f.d.y * ends[i] };
+      const p1 = { x: a.x + f.d.x * ends[i + 1], y: a.y + f.d.y * ends[i + 1] };
+      stroke(ctx, p0, p1, dark.colour, w, 'butt');
+    }
+    band(w / 2 - 0.5, 1, highlight);
+    ctx.setLineDash([]);
+    ctx.globalAlpha = m.alpha * mortar.alpha;
+    ctx.strokeStyle = mortar.colour;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'butt';
+    ctx.beginPath();
+    for (const t of joints) {
+      const p = { x: a.x + f.d.x * t * (m.zoom ?? 16), y: a.y + f.d.y * t * (m.zoom ?? 16) };
+      const p0 = off(p, f.n, -w / 2);
+      const p1 = off(p, f.n, w / 2);
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+    }
+    ctx.stroke();
   } else {
     ctx.globalAlpha = m.alpha * c0.alpha;
     ctx.strokeStyle = c0.colour;
@@ -90,7 +118,7 @@ function drawPattern(ctx: CanvasRenderingContext2D, m: DrawnMember, a: Vec2, b: 
 /** A member: bands under it, then the outline, the fill and the pattern (brief §3.6). */
 export function drawMember(ctx: CanvasRenderingContext2D, m: DrawnMember, under: Under[] = []): void {
   ctx.save();
-  const cap: CanvasLineCap = m.material === 'wood' ? 'butt' : 'round';
+  const cap: CanvasLineCap = m.material === 'wood' || m.material === 'masonry' ? 'butt' : 'round';
   const outlined = m.width + (m.outline ? m.outline.width * 2 : 0);
   if (m.look === 'invalid') {
     ctx.setLineDash(m.dash);

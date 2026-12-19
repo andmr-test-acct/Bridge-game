@@ -128,7 +128,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   // Starting speed (AC-M5-24).
   const startSpeed = button('test-speed', '', () => game.setStartSpeed(game.startSpeed === 1 ? SLOW_MOTION : 1));
   startSpeed.title = 'Speed the test starts at: normal, or slow motion to watch closely';
-  bar.append(levelsBtn, toolBuild, toolSelect, del, cancelSlot, ...materials, mirror, grid, undo, redo, clear, fit, analysis, hint, vehicleWrap, startSpeed, testStart);
+  let shownMaterials = MAIN_BUTTONS.join(',');
+  bar.append(levelsBtn, toolBuild, toolSelect, del, cancelSlot, ...materials.filter((_, i) => MAIN_BUTTONS.includes(MATERIAL_IDS[i])), mirror, grid, undo, redo, clear, fit, analysis, hint, vehicleWrap, startSpeed, testStart);
   // Groups are told apart by a gap, not a separator element, so that a wrapped row never starts or ends with one.
   for (const first of [materials[0], mirror, analysis]) first.classList.add('group-start');
   const buildControls = [toolBuild, toolSelect, mirror, grid, analysis, testStart, startSpeed];
@@ -193,6 +194,15 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     toolBuild.setAttribute('aria-pressed', String(builder.tool === 'build'));
     toolSelect.setAttribute('aria-pressed', String(builder.tool === 'select'));
     const shown = toolbarMaterials(level);
+    // Only the buttons the level shows are on the page (a Stone arch has no Wood button at all, AC-M18-14), in table order.
+    const shownKey = shown.join(',');
+    if (shownKey !== shownMaterials) {
+      shownMaterials = shownKey;
+      for (const [i, id] of MATERIAL_IDS.entries()) {
+        if (shown.includes(id)) mirror.before(materials[i]);
+        else materials[i].remove();
+      }
+    }
     MATERIAL_IDS.forEach((id, i) => {
       const btn = materials[i];
       btn.hidden = !shown.includes(id);

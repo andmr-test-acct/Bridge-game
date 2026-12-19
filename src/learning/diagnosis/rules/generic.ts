@@ -1,13 +1,42 @@
 import { num } from '../../format';
+import type { Context } from '../context';
 import type { Rule } from '../rule';
 import { failureWhat, memberTarget } from '../shared';
+
+/** The first failure is a stone member (M18a2): in tension 'stone-pulled', in compression 'stone-crushed'. Buckling stays plain. */
+function stoneVariant(ctx: Context): 'stone-pulled' | 'stone-crushed' | null {
+  const f = ctx.result.failure;
+  if (f?.memberId && f.material === 'masonry') return f.mode === 'tension' ? 'stone-pulled' : f.mode === 'compression' ? 'stone-crushed' : null;
+  return null;
+}
 
 export const generic: Rule = {
   id: 'generic',
   matches: () => true,
-  variant: () => null,
+  variant: (ctx) => stoneVariant(ctx),
   card: (ctx) => {
     const f = ctx.result.failure;
+    const stone = stoneVariant(ctx);
+    if (f?.memberId && stone === 'stone-pulled') {
+      return {
+        title: 'Stone is weak when pulled',
+        what: failureWhat(ctx),
+        why: 'In this game, stone can take a small pull, but its limit is low. In Force Analysis, red stone is squeezed and happy; blue stone is stretched. Keep the blue pieces few and short.',
+        physics:
+          'Masonry is strong in compression and weak in tension: mortar and the grip between blocks resist only a small pull. An arch is shaped so the load runs down and out along it to the supports, keeping the stones in compression. A frame that hangs from the road, like a truss under it, needs some parts to pull.',
+        fixes: ['Shape the stone into an arch from ledge to ledge, so the load pushes down and out along it.', 'Rest the road on the arch, so the weight presses on the stone instead of hanging from it.'],
+      };
+    }
+    if (f?.memberId && stone === 'stone-crushed') {
+      return {
+        title: 'A stone piece was crushed',
+        what: failureWhat(ctx),
+        why: 'This piece was squeezed harder than stone can take. A deeper arch, or more pieces sharing the load, squeezes each one less.',
+        physics:
+          'A member in compression is being squeezed, and it broke because it was squeezed harder than stone can take. How hard each piece is squeezed depends on the shape of the arch as well as on the load: a deeper arch pushes less hard.',
+        fixes: ['Make the arch deeper, so it pushes less hard.', 'Add pieces so the load is shared.'],
+      };
+    }
     if (f?.memberId) {
       const tension = f.mode === 'tension';
       return {

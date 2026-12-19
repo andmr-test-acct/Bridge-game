@@ -254,6 +254,13 @@
   border-radius: 2px;
   vertical-align: middle;
 }
+#ui .legend-stone {
+  flex: 1 0 100%;
+  font-size: 0.85em;
+}
+#ui .legend-stone[hidden] {
+  display: none;
+}
 #ui .legend .t {
   background: #08458f;
 }

@@ -1,8 +1,8 @@
 // The one-line failure banner (REQUIREMENTS §5; AC-M6-14). DOM-free.
+import { materialName } from '../core/materials';
 import type { SimResult, VehicleInfo } from '../physics/dynamic/simulation';
 
 const pct = (r: number) => `${Math.round(r * 100)}%`;
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * What went wrong, in one sentence; null when every vehicle crossed. `vehicle` is the
@@ -15,7 +15,7 @@ export function failureBanner(result: SimResult, vehicles: readonly Pick<Vehicle
   const f = result.failure;
   const when = f?.vehicleXRatio !== null && f?.vehicleXRatio !== undefined ? ` when the ${name} was at ${pct(f.vehicleXRatio)} of the span` : '';
   if (f?.memberId && f.material) {
-    return `${cap(f.material)} member ${f.memberId} failed in ${f.mode} at ${pct(f.utilisation)} of capacity${when}.`;
+    return `${materialName(f.material)} member ${f.memberId} failed in ${f.mode} at ${pct(f.utilisation)} of capacity${when}.`;
   }
   if (f?.anchorId) return `Soil anchor ${f.anchorId} pulled out at ${pct(f.utilisation)} of its capacity${when}.`;
   if (f?.mode === 'mechanism') return 'The structure folded up: part of it can move freely. Add bracing.';

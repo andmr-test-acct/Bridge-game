@@ -12,12 +12,14 @@ const read = (rel: string): Json => JSON.parse(fs.readFileSync(path.join(REPO_RO
 
 /** The draft level (the build copies it to src/levels/world/stone-arch.json): the criterion's level, probed 2026-12-18. */
 export const draftLevel = (): Json => read('tests/fixtures/m18/stone-arch-draft.json');
-/** The symmetric reference of AC-M18-13: 13 joints, 28 members (8 road, 20 stone), $2,974. */
+/** The symmetric reference of AC-M18-13: 13 joints, 28 members (8 road, 20 stone), $3,111 (revised 2026-12-19: ledges at −2 m). */
 export const referenceFixture = (): Json => read('tests/fixtures/m18/stone-arch-reference.json');
+/** The reference without its six diagonals (M23 to M28): the fold card's stone sentence (AC-M18-12), added 2026-12-19. */
+export const foldFixture = (): Json => read('tests/fixtures/m18/stone-arch-fold.json');
 /** The wrong attempt of AC-M18-12 (M11's format: level, description, rule, variant, design). */
 export const wrongFixture = (): Json => read('tests/fixtures/levels-wrong/stone-arch.json');
 export interface KnownDesign { name: string; by: string; found: string; cost: number; design: unknown }
-/** The five known designs of AC-M18-13, with their stored costs (2,744; 3,409; 3,849; 4,254; 4,797). */
+/** The eight known designs of AC-M18-13, with their stored costs (2,759; 2,783; 3,013; 3,308; 3,447; 3,482; 4,345; 4,888), revised 2026-12-19. */
 export const KNOWN_FIXTURE_HOME = 'tests/fixtures/m18/known-designs-stone-arch.json';
 export const KNOWN_FIXTURE_FINAL = 'tests/fixtures/known-designs/stone-arch.json';
 /**

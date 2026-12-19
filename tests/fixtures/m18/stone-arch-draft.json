@@ -10,8 +10,8 @@
   "arch",
   "stone"
  ],
- "description": "Build below the road, as on a stone bridge.",
- "gridSpacing": 0.5,
+ "description": "Build mostly below the road, as on a stone bridge; the road may rise a little in the middle.",
+ "gridSpacing": 0.25,
  "terrain": {
   "banks": [
    {
@@ -74,14 +74,14 @@
   {
    "id": "A3",
    "x": 0,
-   "y": -1.5,
+   "y": -2,
    "type": "rock",
    "support": "pin"
   },
   {
    "id": "A4",
    "x": 12,
-   "y": -1.5,
+   "y": -2,
    "type": "rock",
    "support": "pin"
   }
@@ -90,7 +90,7 @@
   "minX": -1,
   "minY": -4,
   "maxX": 13,
-  "maxY": 0
+  "maxY": 0.75
  },
  "mirrorAxisX": 6,
  "road": {
@@ -113,13 +113,13 @@
  "vehicles": [
   "car"
  ],
- "budget": 4000,
+ "budget": 4050,
  "stars": {
-  "two": 3440,
-  "three": 2880
+  "two": 3470,
+  "three": 2890
  },
  "calibration": {
-  "bestCost": 2744,
+  "bestCost": 2759,
   "design": {
    "schemaVersion": 1,
    "joints": [
@@ -160,7 +160,7 @@
     },
     {
      "id": "J8",
-     "x": 1.5,
+     "x": 1.25,
      "y": -0.75
     },
     {
@@ -176,12 +176,12 @@
     {
      "id": "J12",
      "x": 9,
-     "y": -0.5
+     "y": -0.25
     },
     {
      "id": "J13",
-     "x": 10.5,
-     "y": -0.75
+     "x": 10.75,
+     "y": -0.5
     }
    ],
    "members": [
@@ -271,32 +271,32 @@
     },
     {
      "id": "M17",
-     "a": "J1",
-     "b": "J8",
+     "a": "J8",
+     "b": "J1",
      "material": "masonry"
     },
     {
      "id": "M18",
-     "a": "J2",
-     "b": "J9",
+     "a": "J9",
+     "b": "J2",
      "material": "masonry"
     },
     {
      "id": "M19",
-     "a": "J3",
-     "b": "J10",
+     "a": "J10",
+     "b": "J3",
      "material": "masonry"
     },
     {
      "id": "M21",
-     "a": "J6",
-     "b": "J12",
+     "a": "J12",
+     "b": "J6",
      "material": "masonry"
     },
     {
      "id": "M22",
-     "a": "J7",
-     "b": "J13",
+     "a": "J13",
+     "b": "J7",
      "material": "masonry"
     },
     {
@@ -306,9 +306,21 @@
      "material": "masonry"
     },
     {
+     "id": "M24",
+     "a": "A2",
+     "b": "J13",
+     "material": "masonry"
+    },
+    {
      "id": "M25",
      "a": "J8",
      "b": "J2",
+     "material": "masonry"
+    },
+    {
+     "id": "M26",
+     "a": "J13",
+     "b": "J6",
      "material": "masonry"
     },
     {
@@ -319,20 +331,8 @@
     },
     {
      "id": "M28",
-     "a": "J5",
-     "b": "J12",
-     "material": "masonry"
-    },
-    {
-     "id": "M30",
-     "a": "J6",
-     "b": "J13",
-     "material": "masonry"
-    },
-    {
-     "id": "M32",
-     "a": "J13",
-     "b": "A2",
+     "a": "J12",
+     "b": "J5",
      "material": "masonry"
     }
    ]
@@ -344,8 +344,8 @@
  },
  "hints": {
   "text": [
-   "Stone holds well when it's squeezed, but only a little when it's pulled. Build an arch below the road, from ledge to ledge.",
-   "Rest the road on short stone posts standing on the arch, and brace the panels near the banks. The top of the arch can touch the road."
+   "Stone holds well when it's squeezed, but only a little when it's pulled. Build an arch from ledge to ledge, mostly below the road. The road may rise a little in the middle.",
+   "Start the arch 1.5 m out from each ledge and 1 m above it, then rise gently until it touches the road in the middle. Stand short stone posts on the arch, and brace the panels near the banks: on a real bridge, the stone fill does that job."
   ]
  },
  "why": "Builders chose stone because it lasts for centuries. The arch keeps the stone squeezed: the car's weight pushes down and out along the curve onto the ledges. Stone holds only a little when pulled, so this bridge is for a car; a heavy truck would need a stronger bridge.",
@@ -390,7 +390,7 @@
    {
     "id": "J8",
     "x": 1.5,
-    "y": -0.75
+    "y": -1
    },
    {
     "id": "J9",
@@ -400,12 +400,12 @@
    {
     "id": "J10",
     "x": 4.5,
-    "y": -0.25
+    "y": -0.5
    },
    {
     "id": "J11",
     "x": 7.5,
-    "y": -0.25
+    "y": -0.5
    },
    {
     "id": "J12",
@@ -415,7 +415,7 @@
    {
     "id": "J13",
     "x": 10.5,
-    "y": -0.75
+    "y": -1
    }
   ],
   "members": [
@@ -559,26 +559,26 @@
    },
    {
     "id": "M24",
-    "a": "J8",
-    "b": "J2",
-    "material": "masonry"
-   },
-   {
-    "id": "M25",
-    "a": "J9",
-    "b": "J3",
-    "material": "masonry"
-   },
-   {
-    "id": "M26",
     "a": "A2",
     "b": "J13",
     "material": "masonry"
    },
    {
-    "id": "M27",
+    "id": "M25",
+    "a": "J8",
+    "b": "J2",
+    "material": "masonry"
+   },
+   {
+    "id": "M26",
     "a": "J13",
     "b": "J6",
+    "material": "masonry"
+   },
+   {
+    "id": "M27",
+    "a": "J9",
+    "b": "J3",
     "material": "masonry"
    },
    {

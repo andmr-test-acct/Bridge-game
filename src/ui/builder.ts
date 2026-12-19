@@ -101,6 +101,9 @@ export class Builder {
   constructor(readonly editor: Editor) {
     const allowed = editor.level.materials;
     this.material = startMaterial(allowed);
+    // The snap opens at the level's grid when it is one of the sizes (1, 0.5, 0.25), else at 1 m (M18a2: the Stone arch opens on 0.25 m).
+    const spacing = editor.level.gridSpacing;
+    if ((GRID_SIZES as readonly number[]).includes(spacing)) this.gridSize = spacing;
     editor.subscribe(() => this.dropStale());
   }
 

@@ -119,26 +119,28 @@ describe('AC-M18-10: static and simulation agree on the Stone arch', () => {
     return { env, self, result, stableMax: env.stable ? maxUse(env) : Infinity, selfMax: self.stable ? maxUse(self) : Infinity };
   }
 
-  it('AC-M18-10: the reference: static stable with every member at most 100% (62%, the road governs), the simulation wins in 5.52 s', () => {
+  // Revised 2026-12-19 (the user: ledges at −2 m, the $3,111 reference): 48%, win 5.5 s (was 62%, 5.52 s).
+  it('AC-M18-10: the reference: static stable with every member at most 100% (48%, the road governs), the simulation wins in 5.5 s', () => {
     const { env, result, stableMax } = both(referenceDesign());
     expect(env.stable).toBe(true);
     expect(stableMax).toBeLessThanOrEqual(1);
-    expect(stableMax, 'probed 62%').toBeGreaterThan(0.6);
-    expect(stableMax).toBeLessThan(0.64);
+    expect(stableMax, 'probed 48%').toBeGreaterThan(0.46);
+    expect(stableMax).toBeLessThan(0.5);
     expect(result.outcome).toBe('win');
-    expect(result.duration).toBeCloseTo(5.52, 1);
+    expect(result.duration).toBeCloseTo(5.5, 1);
   });
 
-  it('AC-M18-10: every known design: the simulation wins, and the static check is stable with every member at most 100% (67 to 89%)', () => {
+  // Revised 2026-12-19 (the user: eight known designs on the −2 m ledges, 50 to 87%; the $3,849 design is dropped because it breaks this rule).
+  it('AC-M18-10: every known design: the simulation wins, and the static check is stable with every member at most 100% (50 to 87%)', () => {
     const known = knownDesigns();
-    expect(known.length, 'fixture check: five known designs').toBe(5);
+    expect(known.length, 'fixture check: eight known designs').toBe(8);
     for (const k of known) {
       const { env, result, stableMax } = both(k.design);
       expect(env.stable, k.name).toBe(true);
       expect(result.outcome, k.name).toBe('win');
       expect(stableMax, k.name).toBeLessThanOrEqual(1);
-      expect(stableMax, `${k.name}: probed 67 to 89%`).toBeGreaterThan(0.66);
-      expect(stableMax, k.name).toBeLessThan(0.9);
+      expect(stableMax, `${k.name}: probed 50 to 87%`).toBeGreaterThan(0.49);
+      expect(stableMax, k.name).toBeLessThan(0.88);
     }
   });
 
@@ -220,9 +222,10 @@ describe('AC-M18-10: determinism and time of the Stone arch reference', () => {
     expect(Math.min(...times), times.map((t) => t.toFixed(2)).join(', ')).toBeLessThan(0.3);
   });
 
-  it('AC-M18-10: the shipped level’s cost for the reference is $2,974 (fixture check for the figures above)', () => {
+  // Revised 2026-12-19 (the user: the $3,111 reference on the −2 m ledges; was $2,974).
+  it('AC-M18-10: the shipped level’s cost for the reference is $3,111 (fixture check for the figures above)', () => {
     const level = stoneArch();
-    expect(costOf(level, referenceDesign(level))).toBe(2974);
-    expect(costOf(level, designIn(level, level.reference))).toBe(2974);
+    expect(costOf(level, referenceDesign(level))).toBe(3111);
+    expect(costOf(level, designIn(level, level.reference))).toBe(3111);
   });
 });
