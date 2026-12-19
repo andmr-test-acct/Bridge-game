@@ -1,0 +1,86 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>M18a2 stone look: mock-up (static)</title>
+<style>body{margin:0;background:#dfe9f3;font:600 13px system-ui,sans-serif;color:#1e1b2e}
+.g{display:grid;gap:6px;padding:6px}.c{background:#fff;border:2px solid #1e1b2e;border-radius:8px;overflow:hidden}.c h4{margin:0;padding:3px 8px;font-size:13px}
+canvas{display:block}</style></head><body><div id="root"></div>
+<script>
+const ARCH={"members": [[[0, 0], [1.5, 0], "road"], [[1.5, 0], [3, 0], "road"], [[3, 0], [4.5, 0], "road"], [[4.5, 0], [6, 0], "road"], [[6, 0], [7.5, 0], "road"], [[7.5, 0], [9, 0], "road"], [[9, 0], [10.5, 0], "road"], [[10.5, 0], [12, 0], "road"], [[0, -1.5], [1.5, -0.75], "masonry"], [[1.5, -0.75], [3, -0.5], "masonry"], [[3, -0.5], [4.5, -0.25], "masonry"], [[4.5, -0.25], [6, 0], "masonry"], [[6, 0], [7.5, -0.25], "masonry"], [[7.5, -0.25], [9, -0.5], "masonry"], [[9, -0.5], [10.5, -0.75], "masonry"], [[10.5, -0.75], [12, -1.5], "masonry"], [[1.5, -0.75], [1.5, 0], "masonry"], [[3, -0.5], [3, 0], "masonry"], [[4.5, -0.25], [4.5, 0], "masonry"], [[7.5, -0.25], [7.5, 0], "masonry"], [[9, -0.5], [9, 0], "masonry"], [[10.5, -0.75], [10.5, 0], "masonry"], [[0, 0], [1.5, -0.75], "masonry"], [[1.5, -0.75], [3, 0], "masonry"], [[3, -0.5], [4.5, 0], "masonry"], [[12, 0], [10.5, -0.75], "masonry"], [[10.5, -0.75], [9, 0], "masonry"], [[9, -0.5], [7.5, 0], "masonry"]], "anchors": [{"id": "A1", "x": 0, "y": 0, "type": "rock", "support": "pin"}, {"id": "A2", "x": 12, "y": 0, "type": "rock", "support": "roller"}, {"id": "A3", "x": 0, "y": -1.5, "type": "rock", "support": "pin"}, {"id": "A4", "x": 12, "y": -1.5, "type": "rock", "support": "pin"}]};
+const INK='#1e1b2e',BUILD='#c8ac95',STRESS={ok:'#43a047',warn:'#fbc02d',danger:'#e53935'};
+const LOOKS={road:{fill:'#3a3d4a',w:.34,min:4.5,cap:24},wood:{fill:'#e39a4a',w:.2,min:4.5,cap:16},steel:{fill:'#8fb0d8',w:.24,min:4.5,cap:16},cable:{fill:'#d0d6de',w:.075,min:3,cap:6}};
+// stone directions: fill, mortar colour/alpha-neutral, line width, spacing in metres, min px, style
+const DIRS={
+ cur:{name:'Today: beige, thin half-width mortar',fill:'#c2b49c',mortar:'#7a6a55',hi:'#d8ccb6',lw:1.2,sp:.5,min:8,half:true,neutral:['#000',.3]},
+ A:{name:'A. Cut blocks: darker grey-brown body, full-width dark joints',fill:'#a59f95',mortar:'#3d3830',hi:'#c9c4ba',lw:2,sp:.5,min:9,neutral:['#000',.4]},
+ B:{name:'B. Irregular courses: two tones, uneven block lengths',fill:'#a59f95',mortar:'#3d3830',hi:'#c9c4ba',lw:2,sp:.5,min:9,irregular:true,neutral:['#000',.4]},
+ C:{name:'C. Pale mortar on a dark stone body',fill:'#8c867c',mortar:'#ece5d6',hi:'#b3ad a2'.replace(' ',''),lw:2,sp:.5,min:9,neutral:['#000',.4]}
+};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function wpx(mat,z){if(mat==='masonry')return clamp(.3*1.15*z,5.5,18);const l=LOOKS[mat];return clamp(l.w*1.15*z,l.min,l.cap)}
+function hash(i){let x=Math.sin(i*127.1+3.7)*43758.5453;return x-Math.floor(x)}
+function seg(ctx,a,b,col,w,cap){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap=cap;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+function member(ctx,a,b,mat,z,o){ // o: {dir, fillOverride, neutral}
+ const len=Math.hypot(b.x-a.x,b.y-a.y),d={x:(b.x-a.x)/len,y:(b.y-a.y)/len};let n={x:d.y,y:-d.x};if(n.y>0)n={x:-n.x,y:-n.y};
+ const w=wpx(mat,z),cap=(mat==='wood'||mat==='masonry')?'butt':'round';
+ const D=o.dir,fill=o.fill||(mat==='masonry'?D.fill:LOOKS[mat].fill);
+ seg(ctx,a,b,INK,w+5,cap);seg(ctx,a,b,fill,w,cap);
+ const off=(p,k)=>({x:p.x+n.x*k,y:p.y+n.y*k}),at=t=>({x:a.x+d.x*t,y:a.y+d.y*t});
+ if(mat==='road'){seg(ctx,off(a,w/2-w*.11),off(b,w/2-w*.11),o.fill?'rgba(255,255,255,.18)':'#5a5f6b',w*.22,'butt');ctx.setLineDash([6,6]);ctx.globalAlpha=o.fill?.5:1;seg(ctx,a,b,'#fff',Math.max(1.2,w*.08),'butt');ctx.setLineDash([]);ctx.globalAlpha=1}
+ else if(mat==='wood'){ctx.setLineDash([9,5]);seg(ctx,off(a,-w*.18),off(b,-w*.18),o.fill?'rgba(0,0,0,.25)':'#b06f2e',1,'butt');ctx.setLineDash([]);}
+ else if(mat==='steel'){for(const k of[w/2-w*.11,-(w/2-w*.11)])seg(ctx,off(a,k),off(b,k),o.fill?'rgba(0,0,0,.25)':'#4f6d92',w*.22,'butt')}
+ else if(mat==='cable'){}
+ else if(mat==='masonry'){
+  const hiC=o.fill?'rgba(255,255,255,.18)':D.hi,mC=o.fill?D.neutral[0]:D.mortar,mA=o.fill?D.neutral[1]:1;
+  seg(ctx,off(a,w/2-1),off(b,w/2-1),hiC,1,'butt');
+  const step=Math.max(D.min,D.sp*z);ctx.lineCap='butt';
+  ctx.strokeStyle=mC;ctx.lineWidth=D.lw;ctx.globalAlpha=mA;ctx.beginPath();
+  let t=step/2,i=0;const tones=[];
+  if(D.irregular){t=0;let prev=0;while(true){const L=step*(.7+.6*hash(i+len*.37));t+=L;if(t>=len-3)break;tones.push([prev,t,i]);const p=at(t);ctx.moveTo(...Object.values(off(p,-w/2)).slice(0,2));const q=off(p,w/2);ctx.lineTo(q.x,q.y);prev=t;i++}tones.push([prev,len,i]);}
+  else for(;t<len-2;t+=step,i++){const p=at(t);const lo=D.half?(i%2?-w/2:-w*.1):-w/2,hi=D.half?(i%2?w*.1:w/2):w/2;const p0=off(p,lo),p1=off(p,hi);ctx.moveTo(p0.x,p0.y);ctx.lineTo(p1.x,p1.y)}
+  ctx.stroke();ctx.globalAlpha=1;
+  if(D.irregular&&!o.fill){for(const[t0,t1,k] of tones){if(k%2){seg(ctx,at(t0+1),at(t1-1),'rgba(0,0,0,.12)',w-2,'butt')}else seg(ctx,at(t0+1),at(t1-1),'rgba(255,255,255,.14)',w-2,'butt')}}
+ }
+}
+function joint(ctx,p,z){ctx.beginPath();ctx.arc(p.x,p.y,clamp(.12*z,8,12),0,7);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.stroke()}
+function scene(ctx,W,H,z,dir,opt={}){
+ // build-area beige, banks, water: a simplified Stone arch
+ const ox=W/2-6*z,oy=opt.oy??H*.34;const S=p=>({x:ox+p[0]*z,y:oy-p[1]*z});
+ ctx.fillStyle='#bfe2f2';ctx.fillRect(0,0,W,H);ctx.fillStyle=BUILD;ctx.fillRect(ox-1*z,oy-0*z,14*z,Math.min(4*z,H-oy));
+ ctx.fillStyle='#49c2e9';ctx.fillRect(0,oy+2.9*z,W,H);
+ ctx.fillStyle='#b8693a';ctx.fillRect(0,oy,ox,H);ctx.fillRect(ox+12*z,oy,W,H);ctx.fillStyle='#5fb14a';ctx.fillRect(0,oy,ox,4);ctx.fillRect(ox+12*z,oy,W,4);
+ ctx.fillStyle=INK;ctx.fillRect(ox-1,oy,2,H);ctx.fillRect(ox+12*z-1,oy,2,H);
+ const ms=opt.nobridge?[]:ARCH.members;
+ const order=ms.map((m,i)=>i).sort((i,j)=>(ms[i][2]==='road')-(ms[j][2]==='road'));
+ for(const i of order){const[m0,m1,mat]=ms[i];let fill=null;
+  if(opt.stress){const u=(Math.abs(Math.sin(i*2.3))*.9+.05);fill=u>.8?STRESS.danger:u>.5?STRESS.warn:STRESS.ok}
+  member(ctx,S(m0),S(m1),mat,z,{dir:DIRS[dir],fill})}
+ const seen=new Set();for(const[m0,m1] of ms)for(const p of[m0,m1]){const k=p+'';if(!seen.has(k)){seen.add(k);joint(ctx,S(p),z)}}
+ for(const a of ARCH.anchors.slice(0,2)){const p=S([a.x,a.y]);ctx.fillStyle=INK;ctx.beginPath();ctx.moveTo(p.x,p.y-12);ctx.lineTo(p.x-12,p.y+6);ctx.lineTo(p.x+12,p.y+6);ctx.fill()}
+}
+function guide(ctx,W,H,z,colour,loaded,dir){ // hint-3 style guide: 5px ink outline, 3px fill, dash [10,6], alpha .9
+ scene(ctx,W,H,z,dir,{nobridge:!loaded,oy:.8*z});
+ const ox=W/2-6*z,oy=.8*z;const S=p=>({x:ox+p[0]*z,y:oy-p[1]*z});
+ ctx.globalAlpha=.9;ctx.setLineDash([10,6]);
+ for(const[m0,m1,mat]of ARCH.members.filter((_,i)=>[0,1,2,8,9,10,16,17,22,23,24].includes(i)&&true)){const a=S(m0),b=S(m1);const road=mat==='road';
+  seg(ctx,a,b,'#111827',(road?4:3)+2,'butt');seg(ctx,a,b,road?'#7a8090':colour,road?4:3,'butt')}
+ ctx.setLineDash([]);ctx.globalAlpha=1;
+}
+function panel(title,W,H,fn){const c=document.createElement('div');c.className='c';c.innerHTML='<h4>'+title+'</h4>';const cv=document.createElement('canvas');cv.width=W;cv.height=H;c.appendChild(cv);fn(cv.getContext('2d'),W,H);return c}
+const q=new URLSearchParams(location.search),page=q.get('p')||'arch',root=document.getElementById('root');
+const g=document.createElement('div');g.className='g';root.appendChild(g);
+if(page==='arch'){const z=+q.get('z'),W=Math.floor((innerWidth-18)/2),H=Math.round(4.3*z);g.style.gridTemplateColumns='1fr 1fr';
+ for(const k of['cur','A','B','C'])g.appendChild(panel(DIRS[k].name,W,H,(ctx,W,H)=>scene(ctx,W,H,z,k,{oy:.8*z})));}
+if(page==='zoomout'){ // zoomed out + stress, per direction, 2 cols x 4 rows? : rows = dir, cols = build / force analysis
+ g.style.gridTemplateColumns='1fr 1fr';const z=+q.get('z'),W=Math.floor((innerWidth-18)/2),H=Math.round(4.3*z);
+ for(const k of['cur','A','B','C']){g.appendChild(panel(DIRS[k].name+' (build, zoomed out)',W,H,(ctx,W,H)=>scene(ctx,W,H,z,k,{oy:.8*z})));g.appendChild(panel('Force Analysis colours (stand-in bands)',W,H,(ctx,W,H)=>scene(ctx,W,H,z,k,{stress:true,oy:.8*z})))}}
+if(page==='mats'){ // five materials side by side, build look and neutral stress look, at z (real), z small
+ const z=+q.get('z');g.style.gridTemplateColumns='1fr';const W=innerWidth-12,H=Math.floor((innerHeight-18)/4)-26;
+ for(const k of['cur','A','B','C'])g.appendChild(panel(DIRS[k].name+': road, wood, steel, cable, stone (build, then stress colours)',W,H,(ctx,W,H)=>{
+  ctx.fillStyle=BUILD;ctx.fillRect(0,0,W,H);
+  const row=(y,stress)=>{['road','wood','steel','cable','masonry'].forEach((m,i)=>{const x0=20+i*(W-40)/5,a={x:x0,y:y},b={x:x0+(W-40)/5-34,y:y-(i%2?12:-12)};
+   const f=stress?[STRESS.ok,STRESS.warn,STRESS.ok,STRESS.danger,STRESS.warn][i]:null;member(ctx,a,b,m,z,{dir:DIRS[k],fill:f});joint(ctx,a,z);joint(ctx,b,z);
+   ctx.fillStyle=INK;ctx.font='600 11px system-ui';ctx.fillText(m==='masonry'?'stone':m,x0,y+30)})};
+  row(H*.28,false);row(H*.72,true)}))}
+if(page==='guide'){ // guide candidates: empty canvas and over a loaded stone bridge
+ const z=+q.get('z'),W=Math.floor((innerWidth-18)/2),H=Math.round(4.3*z);g.style.gridTemplateColumns='1fr 1fr';
+ const cands=[['today #c2b49c','#c2b49c'],['cream #f6f0e2','#f6f0e2']];
+ for(const[t,c]of cands){g.appendChild(panel('Guide '+t+', empty build area',W,H,(ctx,W,H)=>guide(ctx,W,H,z,c,false,'cur')));g.appendChild(panel('Guide '+t+' over '+(t.startsWith('cream')?'look A stone':'today\'s stone')+'',W,H,(ctx,W,H)=>guide(ctx,W,H,z,c,true,t.startsWith('cream')?'A':'cur')))}}
+</script></body></html>

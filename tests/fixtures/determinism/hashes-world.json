@@ -1,21 +1,21 @@
 {
- "note": "Written 2026-12-18 by M18a2 test-writer, from tests/fixtures/m18/stone-arch-draft.json with the stone entry of AC-M18-09 (scratch copy; src/ untouched): the Stone arch reference and its wrong attempt. Same format and hash as hashes.json (tests/support/m18-determinism.ts). Rewrite deliberately only, as hashes.json.",
+ "note": "Written 2026-12-18 by M18a2 test-writer, from tests/fixtures/m18/stone-arch-draft.json with the stone entry of AC-M18-09 (scratch copy; src/ untouched): the Stone arch reference and its wrong attempt. Same format and hash as hashes.json (tests/support/m18-determinism.ts). Rewrite deliberately only, as hashes.json. Revised 2026-12-19 (the user: the Stone arch's ledges at -2 m, 0.25 m grid, the $3,111 reference): both runs re-hashed from tests/fixtures/m18/stone-arch-draft.json.",
  "runs": {
   "stone-arch/reference": {
-   "frames": 331,
+   "frames": 330,
    "checkpoints": [
-    "a3548316b5c3ce36",
-    "bf3a48780c203e89",
-    "070cbd68333102e2",
-    "02c37c628b48f3de",
-    "633ba08947d63905",
-    "30d1460a971bd0df"
+    "1e4c77f15841e4a6",
+    "54e6cc4646bd53b3",
+    "792da36f359d7f17",
+    "0e9320c52d5bac52",
+    "73aeaee788b64695",
+    "bfba6d777ed2918b"
    ]
   },
   "wrong/stone-arch": {
    "frames": 35,
    "checkpoints": [
-    "d6ae1df8c5979b4d"
+    "47d0e6b8e67690cd"
    ]
   }
  }
