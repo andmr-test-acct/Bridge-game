@@ -1,9 +1,9 @@
 // M18a2 acceptance: the shipped single file after stone and the Stone arch (AC-M18-08's size line, raised by M18a2).
 //
 // Contract (docs/acceptance/M18-real-bridges.md, "What the build chat re-runs", Size): dist-single/bridge-game.html stays within
-// AC-M14-27's limit (370,143 bytes) and, after M18a2, at most 319,000 bytes (M18a1's size.spec.ts says 315,000 after the build measured 314,417; the user agreed
+// AC-M14-27's limit (370,143 bytes) and, after M18a2, at most 321,000 bytes (Revised 2026-12-19, the user agreed: was 319,000 then 320,000, to pay for the Stone arch changes: the stone legend line, the fold sentence, the snap rule; M18a1's size.spec.ts says 315,000 after the build measured 314,417; the user agreed
 // 2026-12-19 to 315,000 for M18a1 and 319,000 for M18a2, M18a2's estimate being 317,500 to 318,000). When this file is in, the build changes
-// size.spec.ts's number to 319,000 (or deletes the old test), so two files don't disagree. The second test checks the shipped build lists the Stone arch (a fresh profile, so its tile is locked).
+// size.spec.ts's number to 321,000 (or deletes the old test), so two files don't disagree. The second test checks the shipped build lists the Stone arch (a fresh profile, so its tile is locked).
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
@@ -12,9 +12,9 @@ import { expectNoProblems, trackProblems } from '../../support/browser';
 import { byTestId } from '../../support/game';
 
 const LIMIT = 370_143;
-const TARGET_M18A2 = 319_000;
+const TARGET_M18A2 = 321_000;
 
-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 319,000 bytes (the M18a2 target)', () => {
+test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 321,000 bytes (the M18a2 target)', () => {
   const bytes = fs.statSync(requireBuild('single')).size;
   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);

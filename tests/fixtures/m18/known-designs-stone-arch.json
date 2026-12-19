@@ -1,10 +1,233 @@
 {
  "designs": [
   {
-   "name": "Lopsided arch, the optimiser's best (the road from 6 to 7.5 m is part of the arch on the right)",
+   "name": "Lopsided arch, the optimiser's best (the road from 6 to 9 m is part of the arch on the right)",
    "by": "optimiser (planning probe)",
-   "found": "2026-12-17",
-   "cost": 2744,
+   "found": "2026-12-19",
+   "cost": 2759,
+   "design": {
+    "schemaVersion": 1,
+    "joints": [
+     {
+      "id": "J1",
+      "x": 1.5,
+      "y": 0
+     },
+     {
+      "id": "J2",
+      "x": 3,
+      "y": 0
+     },
+     {
+      "id": "J3",
+      "x": 4.5,
+      "y": 0
+     },
+     {
+      "id": "J4",
+      "x": 6,
+      "y": 0
+     },
+     {
+      "id": "J5",
+      "x": 7.5,
+      "y": 0
+     },
+     {
+      "id": "J6",
+      "x": 9,
+      "y": 0
+     },
+     {
+      "id": "J7",
+      "x": 10.5,
+      "y": 0
+     },
+     {
+      "id": "J8",
+      "x": 1.25,
+      "y": -0.75
+     },
+     {
+      "id": "J9",
+      "x": 3,
+      "y": -0.5
+     },
+     {
+      "id": "J10",
+      "x": 4.5,
+      "y": -0.25
+     },
+     {
+      "id": "J12",
+      "x": 9,
+      "y": -0.25
+     },
+     {
+      "id": "J13",
+      "x": 10.75,
+      "y": -0.5
+     }
+    ],
+    "members": [
+     {
+      "id": "M1",
+      "a": "A1",
+      "b": "J1",
+      "material": "road"
+     },
+     {
+      "id": "M2",
+      "a": "J1",
+      "b": "J2",
+      "material": "road"
+     },
+     {
+      "id": "M3",
+      "a": "J2",
+      "b": "J3",
+      "material": "road"
+     },
+     {
+      "id": "M4",
+      "a": "J3",
+      "b": "J4",
+      "material": "road"
+     },
+     {
+      "id": "M5",
+      "a": "J4",
+      "b": "J5",
+      "material": "road"
+     },
+     {
+      "id": "M6",
+      "a": "J5",
+      "b": "J6",
+      "material": "road"
+     },
+     {
+      "id": "M7",
+      "a": "J6",
+      "b": "J7",
+      "material": "road"
+     },
+     {
+      "id": "M8",
+      "a": "J7",
+      "b": "A2",
+      "material": "road"
+     },
+     {
+      "id": "M9",
+      "a": "A3",
+      "b": "J8",
+      "material": "masonry"
+     },
+     {
+      "id": "M10",
+      "a": "J8",
+      "b": "J9",
+      "material": "masonry"
+     },
+     {
+      "id": "M11",
+      "a": "J9",
+      "b": "J10",
+      "material": "masonry"
+     },
+     {
+      "id": "M12",
+      "a": "J10",
+      "b": "J4",
+      "material": "masonry"
+     },
+     {
+      "id": "M15",
+      "a": "J12",
+      "b": "J13",
+      "material": "masonry"
+     },
+     {
+      "id": "M16",
+      "a": "J13",
+      "b": "A4",
+      "material": "masonry"
+     },
+     {
+      "id": "M17",
+      "a": "J8",
+      "b": "J1",
+      "material": "masonry"
+     },
+     {
+      "id": "M18",
+      "a": "J9",
+      "b": "J2",
+      "material": "masonry"
+     },
+     {
+      "id": "M19",
+      "a": "J10",
+      "b": "J3",
+      "material": "masonry"
+     },
+     {
+      "id": "M21",
+      "a": "J12",
+      "b": "J6",
+      "material": "masonry"
+     },
+     {
+      "id": "M22",
+      "a": "J13",
+      "b": "J7",
+      "material": "masonry"
+     },
+     {
+      "id": "M23",
+      "a": "A1",
+      "b": "J8",
+      "material": "masonry"
+     },
+     {
+      "id": "M24",
+      "a": "A2",
+      "b": "J13",
+      "material": "masonry"
+     },
+     {
+      "id": "M25",
+      "a": "J8",
+      "b": "J2",
+      "material": "masonry"
+     },
+     {
+      "id": "M26",
+      "a": "J13",
+      "b": "J6",
+      "material": "masonry"
+     },
+     {
+      "id": "M27",
+      "a": "J9",
+      "b": "J3",
+      "material": "masonry"
+     },
+     {
+      "id": "M28",
+      "a": "J12",
+      "b": "J5",
+      "material": "masonry"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Lopsided arch, the optimiser's best on the old ledges (the road from 6 to 7.5 m is part of the arch on the right)",
+   "by": "optimiser (planning probe)",
+   "found": "2026-12-19",
+   "cost": 2783,
    "design": {
     "schemaVersion": 1,
     "joints": [
@@ -218,6 +441,498 @@
       "id": "M32",
       "a": "J13",
       "b": "A2",
+      "material": "masonry"
+     }
+    ]
+   }
+  },
+  {
+   "name": "The old symmetric reference: ring 0.75, 0.5, 0.25 m below the road, posts and diagonals",
+   "by": "planning probe",
+   "found": "2026-12-19",
+   "cost": 3013,
+   "design": {
+    "schemaVersion": 1,
+    "joints": [
+     {
+      "id": "J1",
+      "x": 1.5,
+      "y": 0
+     },
+     {
+      "id": "J2",
+      "x": 3,
+      "y": 0
+     },
+     {
+      "id": "J3",
+      "x": 4.5,
+      "y": 0
+     },
+     {
+      "id": "J4",
+      "x": 6,
+      "y": 0
+     },
+     {
+      "id": "J5",
+      "x": 7.5,
+      "y": 0
+     },
+     {
+      "id": "J6",
+      "x": 9,
+      "y": 0
+     },
+     {
+      "id": "J7",
+      "x": 10.5,
+      "y": 0
+     },
+     {
+      "id": "J8",
+      "x": 1.5,
+      "y": -0.75
+     },
+     {
+      "id": "J9",
+      "x": 3,
+      "y": -0.5
+     },
+     {
+      "id": "J10",
+      "x": 4.5,
+      "y": -0.25
+     },
+     {
+      "id": "J11",
+      "x": 7.5,
+      "y": -0.25
+     },
+     {
+      "id": "J12",
+      "x": 9,
+      "y": -0.5
+     },
+     {
+      "id": "J13",
+      "x": 10.5,
+      "y": -0.75
+     }
+    ],
+    "members": [
+     {
+      "id": "M1",
+      "a": "A1",
+      "b": "J1",
+      "material": "road"
+     },
+     {
+      "id": "M2",
+      "a": "J1",
+      "b": "J2",
+      "material": "road"
+     },
+     {
+      "id": "M3",
+      "a": "J2",
+      "b": "J3",
+      "material": "road"
+     },
+     {
+      "id": "M4",
+      "a": "J3",
+      "b": "J4",
+      "material": "road"
+     },
+     {
+      "id": "M5",
+      "a": "J4",
+      "b": "J5",
+      "material": "road"
+     },
+     {
+      "id": "M6",
+      "a": "J5",
+      "b": "J6",
+      "material": "road"
+     },
+     {
+      "id": "M7",
+      "a": "J6",
+      "b": "J7",
+      "material": "road"
+     },
+     {
+      "id": "M8",
+      "a": "J7",
+      "b": "A2",
+      "material": "road"
+     },
+     {
+      "id": "M9",
+      "a": "A3",
+      "b": "J8",
+      "material": "masonry"
+     },
+     {
+      "id": "M10",
+      "a": "J8",
+      "b": "J9",
+      "material": "masonry"
+     },
+     {
+      "id": "M11",
+      "a": "J9",
+      "b": "J10",
+      "material": "masonry"
+     },
+     {
+      "id": "M12",
+      "a": "J10",
+      "b": "J4",
+      "material": "masonry"
+     },
+     {
+      "id": "M13",
+      "a": "J4",
+      "b": "J11",
+      "material": "masonry"
+     },
+     {
+      "id": "M14",
+      "a": "J11",
+      "b": "J12",
+      "material": "masonry"
+     },
+     {
+      "id": "M15",
+      "a": "J12",
+      "b": "J13",
+      "material": "masonry"
+     },
+     {
+      "id": "M16",
+      "a": "J13",
+      "b": "A4",
+      "material": "masonry"
+     },
+     {
+      "id": "M17",
+      "a": "J8",
+      "b": "J1",
+      "material": "masonry"
+     },
+     {
+      "id": "M18",
+      "a": "J9",
+      "b": "J2",
+      "material": "masonry"
+     },
+     {
+      "id": "M19",
+      "a": "J10",
+      "b": "J3",
+      "material": "masonry"
+     },
+     {
+      "id": "M20",
+      "a": "J11",
+      "b": "J5",
+      "material": "masonry"
+     },
+     {
+      "id": "M21",
+      "a": "J12",
+      "b": "J6",
+      "material": "masonry"
+     },
+     {
+      "id": "M22",
+      "a": "J13",
+      "b": "J7",
+      "material": "masonry"
+     },
+     {
+      "id": "M23",
+      "a": "A1",
+      "b": "J8",
+      "material": "masonry"
+     },
+     {
+      "id": "M24",
+      "a": "J8",
+      "b": "J2",
+      "material": "masonry"
+     },
+     {
+      "id": "M25",
+      "a": "J9",
+      "b": "J3",
+      "material": "masonry"
+     },
+     {
+      "id": "M26",
+      "a": "A2",
+      "b": "J13",
+      "material": "masonry"
+     },
+     {
+      "id": "M27",
+      "a": "J13",
+      "b": "J6",
+      "material": "masonry"
+     },
+     {
+      "id": "M28",
+      "a": "J12",
+      "b": "J5",
+      "material": "masonry"
+     }
+    ]
+   }
+  },
+  {
+   "name": "A gentle hump: the reference with the road joints raised to 0.25, 0.5, 0.5, 0.5, 0.25 m",
+   "by": "planning probe",
+   "found": "2026-12-19",
+   "cost": 3308,
+   "design": {
+    "schemaVersion": 1,
+    "joints": [
+     {
+      "id": "J1",
+      "x": 1.5,
+      "y": 0
+     },
+     {
+      "id": "J2",
+      "x": 3,
+      "y": 0.25
+     },
+     {
+      "id": "J3",
+      "x": 4.5,
+      "y": 0.5
+     },
+     {
+      "id": "J4",
+      "x": 6,
+      "y": 0.5
+     },
+     {
+      "id": "J5",
+      "x": 7.5,
+      "y": 0.5
+     },
+     {
+      "id": "J6",
+      "x": 9,
+      "y": 0.25
+     },
+     {
+      "id": "J7",
+      "x": 10.5,
+      "y": 0
+     },
+     {
+      "id": "J8",
+      "x": 1.5,
+      "y": -1
+     },
+     {
+      "id": "J9",
+      "x": 3,
+      "y": -0.5
+     },
+     {
+      "id": "J10",
+      "x": 4.5,
+      "y": -0.5
+     },
+     {
+      "id": "J11",
+      "x": 7.5,
+      "y": -0.5
+     },
+     {
+      "id": "J12",
+      "x": 9,
+      "y": -0.5
+     },
+     {
+      "id": "J13",
+      "x": 10.5,
+      "y": -1
+     }
+    ],
+    "members": [
+     {
+      "id": "M1",
+      "a": "A1",
+      "b": "J1",
+      "material": "road"
+     },
+     {
+      "id": "M2",
+      "a": "J1",
+      "b": "J2",
+      "material": "road"
+     },
+     {
+      "id": "M3",
+      "a": "J2",
+      "b": "J3",
+      "material": "road"
+     },
+     {
+      "id": "M4",
+      "a": "J3",
+      "b": "J4",
+      "material": "road"
+     },
+     {
+      "id": "M5",
+      "a": "J4",
+      "b": "J5",
+      "material": "road"
+     },
+     {
+      "id": "M6",
+      "a": "J5",
+      "b": "J6",
+      "material": "road"
+     },
+     {
+      "id": "M7",
+      "a": "J6",
+      "b": "J7",
+      "material": "road"
+     },
+     {
+      "id": "M8",
+      "a": "J7",
+      "b": "A2",
+      "material": "road"
+     },
+     {
+      "id": "M9",
+      "a": "A3",
+      "b": "J8",
+      "material": "masonry"
+     },
+     {
+      "id": "M10",
+      "a": "J8",
+      "b": "J9",
+      "material": "masonry"
+     },
+     {
+      "id": "M11",
+      "a": "J9",
+      "b": "J10",
+      "material": "masonry"
+     },
+     {
+      "id": "M12",
+      "a": "J10",
+      "b": "J4",
+      "material": "masonry"
+     },
+     {
+      "id": "M13",
+      "a": "J4",
+      "b": "J11",
+      "material": "masonry"
+     },
+     {
+      "id": "M14",
+      "a": "J11",
+      "b": "J12",
+      "material": "masonry"
+     },
+     {
+      "id": "M15",
+      "a": "J12",
+      "b": "J13",
+      "material": "masonry"
+     },
+     {
+      "id": "M16",
+      "a": "J13",
+      "b": "A4",
+      "material": "masonry"
+     },
+     {
+      "id": "M17",
+      "a": "J8",
+      "b": "J1",
+      "material": "masonry"
+     },
+     {
+      "id": "M18",
+      "a": "J9",
+      "b": "J2",
+      "material": "masonry"
+     },
+     {
+      "id": "M19",
+      "a": "J10",
+      "b": "J3",
+      "material": "masonry"
+     },
+     {
+      "id": "M20",
+      "a": "J11",
+      "b": "J5",
+      "material": "masonry"
+     },
+     {
+      "id": "M21",
+      "a": "J12",
+      "b": "J6",
+      "material": "masonry"
+     },
+     {
+      "id": "M22",
+      "a": "J13",
+      "b": "J7",
+      "material": "masonry"
+     },
+     {
+      "id": "M23",
+      "a": "A1",
+      "b": "J8",
+      "material": "masonry"
+     },
+     {
+      "id": "M24",
+      "a": "A2",
+      "b": "J13",
+      "material": "masonry"
+     },
+     {
+      "id": "M25",
+      "a": "J8",
+      "b": "J2",
+      "material": "masonry"
+     },
+     {
+      "id": "M26",
+      "a": "J13",
+      "b": "J6",
+      "material": "masonry"
+     },
+     {
+      "id": "M27",
+      "a": "J9",
+      "b": "J3",
+      "material": "masonry"
+     },
+     {
+      "id": "M28",
+      "a": "J12",
+      "b": "J5",
       "material": "masonry"
      }
     ]
@@ -226,8 +941,8 @@
   {
    "name": "Stone ring every 1.5 m with posts and X braces (the first reference)",
    "by": "planning probe",
-   "found": "2026-12-17",
-   "cost": 3409,
+   "found": "2026-12-19",
+   "cost": 3447,
    "design": {
     "schemaVersion": 1,
     "joints": [
@@ -494,52 +1209,52 @@
    }
   },
   {
-   "name": "1.5 m panels, crown 0.25 m below the road",
+   "name": "A higher hump: the road joints at 0.25, 0.5, 0.75, 0.75, 0.75, 0.5, 0.25 m",
    "by": "planning probe",
-   "found": "2026-12-17",
-   "cost": 3849,
+   "found": "2026-12-19",
+   "cost": 3482,
    "design": {
     "schemaVersion": 1,
     "joints": [
      {
       "id": "J1",
       "x": 1.5,
-      "y": 0
+      "y": 0.25
      },
      {
       "id": "J2",
       "x": 3,
-      "y": 0
+      "y": 0.5
      },
      {
       "id": "J3",
       "x": 4.5,
-      "y": 0
+      "y": 0.75
      },
      {
       "id": "J4",
       "x": 6,
-      "y": 0
+      "y": 0.75
      },
      {
       "id": "J5",
       "x": 7.5,
-      "y": 0
+      "y": 0.75
      },
      {
       "id": "J6",
       "x": 9,
-      "y": 0
+      "y": 0.5
      },
      {
       "id": "J7",
       "x": 10.5,
-      "y": 0
+      "y": 0.25
      },
      {
       "id": "J8",
       "x": 1.5,
-      "y": -0.75
+      "y": -1
      },
      {
       "id": "J9",
@@ -549,27 +1264,22 @@
      {
       "id": "J10",
       "x": 4.5,
-      "y": -0.25
+      "y": -0.5
      },
      {
       "id": "J11",
-      "x": 6,
-      "y": -0.25
+      "x": 7.5,
+      "y": -0.5
      },
      {
       "id": "J12",
-      "x": 7.5,
-      "y": -0.25
-     },
-     {
-      "id": "J13",
       "x": 9,
       "y": -0.5
      },
      {
-      "id": "J14",
+      "id": "J13",
       "x": 10.5,
-      "y": -0.75
+      "y": -1
      }
     ],
     "members": [
@@ -642,157 +1352,103 @@
      {
       "id": "M12",
       "a": "J10",
-      "b": "J11",
+      "b": "J4",
       "material": "masonry"
      },
      {
       "id": "M13",
+      "a": "J4",
+      "b": "J11",
+      "material": "masonry"
+     },
+     {
+      "id": "M14",
       "a": "J11",
       "b": "J12",
       "material": "masonry"
      },
      {
-      "id": "M14",
+      "id": "M15",
       "a": "J12",
       "b": "J13",
       "material": "masonry"
      },
      {
-      "id": "M15",
-      "a": "J13",
-      "b": "J14",
-      "material": "masonry"
-     },
-     {
       "id": "M16",
-      "a": "J14",
+      "a": "J13",
       "b": "A4",
       "material": "masonry"
      },
      {
       "id": "M17",
-      "a": "J1",
-      "b": "J8",
+      "a": "J8",
+      "b": "J1",
       "material": "masonry"
      },
      {
       "id": "M18",
-      "a": "J2",
-      "b": "J9",
-      "material": "masonry"
-     },
-     {
-      "id": "M19",
-      "a": "J3",
-      "b": "J10",
-      "material": "masonry"
-     },
-     {
-      "id": "M20",
-      "a": "J4",
-      "b": "J11",
-      "material": "masonry"
-     },
-     {
-      "id": "M21",
-      "a": "J5",
-      "b": "J12",
-      "material": "masonry"
-     },
-     {
-      "id": "M22",
-      "a": "J6",
-      "b": "J13",
-      "material": "masonry"
-     },
-     {
-      "id": "M23",
-      "a": "J7",
-      "b": "J14",
-      "material": "masonry"
-     },
-     {
-      "id": "M24",
-      "a": "A1",
-      "b": "J8",
-      "material": "masonry"
-     },
-     {
-      "id": "M25",
-      "a": "J1",
-      "b": "J9",
-      "material": "masonry"
-     },
-     {
-      "id": "M26",
-      "a": "J8",
+      "a": "J9",
       "b": "J2",
       "material": "masonry"
      },
      {
-      "id": "M27",
-      "a": "J2",
-      "b": "J10",
-      "material": "masonry"
-     },
-     {
-      "id": "M28",
-      "a": "J9",
+      "id": "M19",
+      "a": "J10",
       "b": "J3",
       "material": "masonry"
      },
      {
-      "id": "M29",
-      "a": "J3",
-      "b": "J11",
-      "material": "masonry"
-     },
-     {
-      "id": "M30",
-      "a": "J10",
-      "b": "J4",
-      "material": "masonry"
-     },
-     {
-      "id": "M31",
-      "a": "J4",
-      "b": "J12",
-      "material": "masonry"
-     },
-     {
-      "id": "M32",
+      "id": "M20",
       "a": "J11",
       "b": "J5",
       "material": "masonry"
      },
      {
-      "id": "M33",
-      "a": "J5",
-      "b": "J13",
-      "material": "masonry"
-     },
-     {
-      "id": "M34",
+      "id": "M21",
       "a": "J12",
       "b": "J6",
       "material": "masonry"
      },
      {
-      "id": "M35",
-      "a": "J6",
-      "b": "J14",
-      "material": "masonry"
-     },
-     {
-      "id": "M36",
+      "id": "M22",
       "a": "J13",
       "b": "J7",
       "material": "masonry"
      },
      {
-      "id": "M37",
-      "a": "J14",
-      "b": "A2",
+      "id": "M23",
+      "a": "A1",
+      "b": "J8",
+      "material": "masonry"
+     },
+     {
+      "id": "M24",
+      "a": "A2",
+      "b": "J13",
+      "material": "masonry"
+     },
+     {
+      "id": "M25",
+      "a": "J8",
+      "b": "J2",
+      "material": "masonry"
+     },
+     {
+      "id": "M26",
+      "a": "J13",
+      "b": "J6",
+      "material": "masonry"
+     },
+     {
+      "id": "M27",
+      "a": "J9",
+      "b": "J3",
+      "material": "masonry"
+     },
+     {
+      "id": "M28",
+      "a": "J12",
+      "b": "J5",
       "material": "masonry"
      }
     ]
@@ -801,8 +1457,8 @@
   {
    "name": "1 m panels, no posts",
    "by": "planning probe",
-   "found": "2026-12-17",
-   "cost": 4254,
+   "found": "2026-12-19",
+   "cost": 4345,
    "design": {
     "schemaVersion": 1,
     "joints": [
@@ -1212,8 +1868,8 @@
   {
    "name": "1 m panels with posts",
    "by": "planning probe",
-   "found": "2026-12-17",
-   "cost": 4797,
+   "found": "2026-12-19",
+   "cost": 4888,
    "design": {
     "schemaVersion": 1,
     "joints": [
