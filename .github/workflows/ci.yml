@@ -61,6 +61,10 @@ jobs:
         run: npm run test:coverage
 
       - name: Validate levels
+        run: npm run validate-levels
+
+      # M18a1: every pack, and the level IDs across packs. A separate step because AC-M10-15 pins the step above to the main pack.
+      - name: Validate every level pack
         run: npm run validate-levels -- --all-packs
 
       - name: Traceability (every criterion has a test)
