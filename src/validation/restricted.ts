@@ -4,6 +4,7 @@
 import type { LevelSpec, RestrictedRunId } from '../core/level';
 import type { Design } from '../core/design';
 import type { MaterialId } from '../core/materials';
+import { WORLD_RESTRICTED_RUNS } from '../levels/world/checks';
 import { optimiseLevel, type OptimiserOptions, type OptimiserResult } from './optimiser';
 
 export type { RestrictedRunId } from '../core/level';
@@ -25,7 +26,7 @@ export const RESTRICTED_RUNS: Record<string, RestrictedRunId[]> = {
 /** Levels whose cable-free run must start from the mesh (AC-M11-08: no design is found at all). */
 const MESH_NO_CABLE = new Set(['the-canyon', 'last-crossing']);
 
-export const runsFor = (levelId: string): RestrictedRunId[] => RESTRICTED_RUNS[levelId] ?? [];
+export const runsFor = (levelId: string): RestrictedRunId[] => RESTRICTED_RUNS[levelId] ?? WORLD_RESTRICTED_RUNS[levelId] ?? [];
 
 /** The slot standing in the deepest water (lowest bottomY; a tie: the first in pierSlots), as a set; none without slots. */
 export function deepestSlot(level: LevelSpec): string[] {

@@ -6,6 +6,7 @@ import type { Design } from '../core/design';
 import type { LevelSpec, RestrictedRunId } from '../core/level';
 import { checkReference, costOf } from './robustness';
 import { runOptions } from './restricted';
+import { WORLD_LESSONS } from '../levels/world/checks';
 
 /** Ignoring a lesson must cost at least this much more (decision 2). */
 export const MATTERS_LIMIT = 0.1;
@@ -50,6 +51,9 @@ export const LESSONS: Record<string, LessonCheck[]> = {
     { lesson: 'Cables to the high rock', kind: 'matters', with: 'level', without: 'no-cable', dearer: 'without' },
   ],
 };
+
+/** A level's lesson checks, from its pack's table (M18a1: the main table, then the world pack's). */
+export const lessonsFor = (levelId: string): LessonCheck[] => LESSONS[levelId] ?? WORLD_LESSONS[levelId] ?? [];
 
 export interface Verdict {
   verdict: 'passes' | 'fails';
@@ -132,7 +136,7 @@ export interface LessonRow {
 
 /** One row per check of a level (one row saying there's nothing to check for a level without checks). */
 export function lessonRows(n: number, level: LevelSpec, known: Design[], fresh: Partial<Record<RunRef, number | null>> = {}): LessonRow[] {
-  const checks = LESSONS[level.id] ?? [];
+  const checks = lessonsFor(level.id);
   const name = level.name ?? level.id;
   if (!checks.length) return [{ n, name, lesson: 'no lesson to check', with: null, without: null, kind: null, verdict: null }];
   return checks.map((c) => {

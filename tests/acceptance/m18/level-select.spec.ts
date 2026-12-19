@@ -79,7 +79,7 @@ test('AC-M18-04: while closed: names shown, tiles locked with the lock icon, the
     await expect(tile).toHaveAttribute('data-locked', 'true');
     await expect(tile.locator('.level-name')).toHaveText(`Fixture bridge ${i + 1}`);
     await expect(tile.locator('svg[data-icon="lock"]'), 'the lock icon, as a locked main tile has').toHaveCount(1);
-    await tile.click();
+    await tile.click({ force: true }); // Revised 2026-12-19 (test-defect fix, the user agreed): a locked tile is aria-disabled, as M6's flow test also forces
     expect(await screen(page), 'tapping a locked tile does nothing').toBe('levels');
   }
   expect((await getPacks(page))[1]).toMatchObject({ id: 'world', open: false, have: 3, need: 8 });
@@ -94,7 +94,7 @@ test('AC-M18-04: once open: no lock line, the first tile is open, the rest follo
   await expect(byTestId(page, 'level-pack-lock')).toHaveCount(0);
   await expect(tilesIn(page, 'world').nth(0)).toHaveAttribute('data-locked', 'false');
   await expect(tilesIn(page, 'world').nth(1)).toHaveAttribute('data-locked', 'true');
-  await tilesIn(page, 'world').nth(1).click();
+  await tilesIn(page, 'world').nth(1).click({ force: true }); // locked (aria-disabled): see above
   expect(await screen(page), 'the second fixture level needs a star on the first').toBe('levels');
   await tilesIn(page, 'world').nth(0).click();
   await expect.poll(() => screen(page)).toBe('build');
@@ -152,7 +152,7 @@ test.describe('AC-M18-04: iPad landscape', () => {
       // The second section is reachable by touch: a tap on its first tile (open case) or nothing happens (closed case).
       const first = tilesIn(page, 'world').first();
       await first.scrollIntoViewIfNeeded();
-      await first.tap();
+      await first.tap({ force: true }); // closed: the tile is locked (aria-disabled), so force the tap
       expect(await screen(page)).toBe(have === null ? 'build' : 'levels');
     });
   }

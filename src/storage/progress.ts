@@ -98,9 +98,14 @@ export class Progress {
    * with or without help (M11, AC-M11-15), so that levels stay open when the order changes.
    */
   unlocked(id: string): boolean {
-    const i = this.levelIds.indexOf(id);
-    if (i <= 0) return i === 0 || !this.levelIds.length;
-    return this.stars(this.levelIds[i - 1]) >= 1 || this.stars(id) >= 1;
+    return this.unlockedIn(this.levelIds, id);
+  }
+
+  /** The same rule over any ordered list: a pack's own order (M18, AC-M18-02). */
+  unlockedIn(order: readonly string[], id: string): boolean {
+    const i = order.indexOf(id);
+    if (i <= 0) return i === 0 || !order.length;
+    return this.stars(order[i - 1]) >= 1 || this.stars(id) >= 1;
   }
 
   best(id: string): BestDesign | null {

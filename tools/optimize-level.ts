@@ -1,5 +1,6 @@
 // npm run optimize-level -- <level-id | --all> [--dir <folder>] [--seed n] [--steps n] [--start reference|mesh]
 //   [--materials a,b] [--pier with|without|free|choose] [--piers P2,P5] [--rock-anchors] [--time-limit s] [--write] [--restricted] [--check]   (M10, M11)
+//   [--pack <id> | --all-packs]   (M18a1: the main pack by default; with a level id the level is found in any pack)
 //
 // Looks for the cheapest design that passes the full margin, and reports what calibration would set the level's budget
 // and stars to; with --write it stores them (and the design) in the level's file. With --check it re-runs each
@@ -22,7 +23,7 @@ import { knownDesignsFor, knownStartsFor, parseKnown } from './lib/known';
 import type { Design } from '../src/core/design';
 
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
-const USAGE = 'Usage: npm run optimize-level -- <level-id | --all> [--dir <folder>] [--seed n] [--steps n] [--start reference|mesh] [--materials a,b] [--pier with|without|free|choose] [--piers P2,P5] [--rock-anchors] [--time-limit s] [--write] [--restricted] [--check]';
+const USAGE = 'Usage: npm run optimize-level -- <level-id | --all> [--dir <folder>] [--seed n] [--steps n] [--start reference|mesh] [--materials a,b] [--pier with|without|free|choose] [--piers P2,P5] [--rock-anchors] [--time-limit s] [--write] [--restricted] [--check] [--pack <id> | --all-packs]';
 
 const intOption = (name: string, v: string | undefined, min: number): number | undefined => {
   if (v === undefined) return undefined;
@@ -36,6 +37,8 @@ function main(): number {
     options: {
       all: { type: 'boolean', default: false },
       dir: { type: 'string' },
+      pack: { type: 'string' },
+      'all-packs': { type: 'boolean', default: false },
       seed: { type: 'string' },
       steps: { type: 'string' },
       start: { type: 'string' },
@@ -73,7 +76,8 @@ function main(): number {
   const seed = intOption('seed', values.seed, Number.MIN_SAFE_INTEGER);
   const steps = intOption('steps', values.steps, 1);
 
-  const entries = loadEntries({ dir: values.dir, level: values.all ? undefined : positionals[0] });
+  if (values.pack !== undefined && values['all-packs']) throw new UsageError("--pack and --all-packs can't be used together");
+  const entries = loadEntries({ dir: values.dir, level: values.all ? undefined : positionals[0], pack: values.pack, allPacks: values['all-packs'] });
   const restricted = materials !== undefined || (pier !== undefined && pier !== 'free' && pier !== 'choose') || pierSet !== undefined || values['rock-anchors'];
   let exit = 0;
   const bump = (code: number) => {
