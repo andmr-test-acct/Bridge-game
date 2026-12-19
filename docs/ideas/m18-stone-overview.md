@@ -63,9 +63,14 @@ So at 20 kN the car has room, but only because the designs sit in a narrow famil
 
 ## 6. Play-test feedback so far (the user, 2026-12-19, on M18a2)
 
-1. **Stone looks like grey wood, not stone.** The design-reviewer is working on three directions and a guide colour (`docs/design/m18a2-stone-look.md`, when it lands).
-2. **The Stone arch is hard**: stone behaves differently from other materials and needs more precise placement. This is the topic for the new session. Details to follow from you.
-3. **Hint 3 seemed to load nothing**: the build chat could not reproduce it. A likely cause: stone's guide colour is nearly the colour of the empty beige build area. Tell us what was on screen (the button label, any dialog).
+1. **Stone looks like grey wood, not stone.** The design-reviewer wrote three directions and a guide colour: `docs/design/m18a2-stone-look.md`, mock-ups in `docs/design/mockups/m18a2-stone.html`. It recommends direction A (cut blocks, darker body, full-width joints) and a cream guide `#f6f0e2`; **waiting for the user's decision** (also whether to widen the guide core for all materials, recommended no, and a hint-button wording change).
+2. **The Stone arch is hard** (the user, 2026-12-19, in their own words, recorded for the difficulty session; nothing is solved yet):
+   - **Placement needs a lot more precision** than the other materials.
+   - **The arch shape is simple to understand but tricky to design.** The user says this could be a mental block: they are not used to stone bridges looking like the triangulated structures of wood or steel bridges.
+   - **For the same reason, stone "pulling" did not make sense** to them. A real stone bridge is not thought of as holding any pull, so the 20 kN stand-in (section 3) reads as odd.
+   - Possibly related, from the build chat's reading (not confirmed): the level opens on a 0.5 m grid, but the reference's ring heights need the 0.25 m grid (section 5).
+   - Instruction: do not solve these in the M18a2 chat; they are the topic of a separate difficulty session.
+3. **Hint 3 seemed to load nothing**: the build chat could not reproduce it, and the design-reviewer confirmed the likely cause: the guide turns on at once, but on an empty canvas only thin dark dashes show (stone's guide colour is 1.05:1 against the beige build area), and pressing "Show guide" again turns it off. The user has not yet said what was on screen.
 
 ## 7. Levers for the difficulty discussion (not decisions; none probed except where stated)
 
