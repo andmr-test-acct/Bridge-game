@@ -1,5 +1,7 @@
 # M18a1: failed tests, for the planning chat (build chat, 2026-12-19)
 
+**Update 2026-12-19: the user agreed to A1 to A3 (all three are fixed on the branch) and to the size targets (315,000 and 319,000; merged). Only B, M18a2's Stone arch test, should still fail in the slice run.**
+
 Slice run on the final commit (`npm run test:acceptance -- --ids AC-M18-01 … 08`, frozen): **63 of 71 logic tests and 12 of 16 browser tests pass; 12 fail**. None is a build defect. The user was asked on 2026-12-19 whether the build chat may change the approved tests and **skipped the question**, so nothing below has been changed. Each fix was checked on a throwaway patched copy (all pass with it, then the copy was deleted).
 
 ## A. Test defects (approved tests; need the user's agreement to change) — 11 failures
