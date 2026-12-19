@@ -8,9 +8,13 @@
 //     print what they print today. An unknown pack: exit 2 with `no pack with the id "<id>"`.
 // Not testable in M18a1 (the shipped world pack has no levels): "--pack world" numbering through the CLI ("Level 1 (<id>)") and
 // `lessons --pack world`; the library tests below cover the numbering with the fixture pack, and M18a2's tests the CLI.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { clearPackOverrides, withFixturePack } from './support/m18-node';
 import { npmScript } from '../../support/validation';
+import { REPO_ROOT } from '../../support/repo';
 
 afterEach(() => clearPackOverrides());
 
@@ -58,7 +62,10 @@ describe('AC-M18-07: loadEntries by pack', () => {
 
   it('AC-M18-07: --dir keeps working: a folder is one list, numbered by file name', async () => {
     const { tools } = await withFixturePack();
-    const entries = tools.loadEntries({ dir: 'tests/fixtures/m18' });
+    // Revised 2026-12-19 (a test-defect fix, the user agreed): tests/fixtures/m18 now holds M18a2's files too, so list a folder of just the two.
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'm18-dir-'));
+    for (const f of ['world-fixture-1.json', 'world-fixture-2.json']) fs.copyFileSync(path.join(REPO_ROOT, 'tests/fixtures/m18', f), path.join(dir, f));
+    const entries = tools.loadEntries({ dir });
     expect(entries.map((e) => e.index)).toEqual([1, 2]);
     expect(entries.map((e) => tools.idOf(e.raw))).toEqual(['world-fixture-1', 'world-fixture-2']);
   });

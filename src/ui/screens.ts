@@ -3,7 +3,7 @@
 // contract (docs/acceptance/M06-game-loop.md).
 import type { Game } from '../game';
 import { assistedLine, starsLabel } from '../learning/hints';
-import { LEVELS } from '../levels';
+import { ALL_LEVELS, packLabelOf } from '../levels/packs';
 import { levelTitle } from './level-title';
 import type { StarState } from '../scoring/stars';
 import { starStates } from '../scoring/stars';
@@ -77,7 +77,8 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   // Level select.
   const levels = el('div', { class: 'screen levels', 'data-testid': 'level-select', role: 'dialog', 'aria-label': 'Choose a level' });
   const levelsCard = el('div', { class: 'screen-card wide' });
-  const grid = el('div', { class: 'level-grid' });
+  // One section per pack that has levels (M18a1): its heading, a lock line while it's closed, and its tiles.
+  const grid = el('div', { class: 'level-packs' });
   const levelsBack = iconise(button('level-select-back', 'Menu', () => game.back()));
   const levelsKeyLine = iconise(el('p', { class: 'level-select-key', 'data-testid': 'level-select-key' }, 'Earned with help: pass on your own to fill it in.'));
   levelsKeyLine.hidden = true;
@@ -100,6 +101,9 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const assistedNote = el('div', { 'data-testid': 'result-assisted', class: 'result-assisted' });
   const hintsLine = el('div', { 'data-testid': 'result-hints', class: 'result-hints' });
   const costLine = el('div', { 'data-testid': 'result-cost', class: 'result-cost' });
+  // "New: Bridges of the world is open", under the cost lines, on the result that opens a pack (M18a1, AC-M18-05).
+  const packOpened = el('div', { 'data-testid': 'result-pack-opened', class: 'result-pack-opened' });
+  const packLabelEl = el('div', { 'data-testid': 'result-pack-label', class: 'pack-label' });
   const thresholds = el('div', { 'data-testid': 'result-thresholds', class: 'result-thresholds' });
   const banner = el('div', { 'data-testid': 'failure-banner', class: 'failure-banner', role: 'alert' });
   const explain = button('result-explain', 'Explain', () => game.explain());
@@ -119,7 +123,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   // Two columns, so that the panel fits the bottom band (AC-M13-01): the result on the left, what to do on the right.
   const left = el('div', { class: 'result-left' });
   const right = el('div', { class: 'result-right' });
-  left.append(title, stars, assistedNote, hintsLine, costLine, thresholds);
+  left.append(title, packLabelEl, stars, assistedNote, hintsLine, costLine, thresholds, packOpened);
   right.append(banner, actions);
   panel.append(left, right);
 
@@ -153,39 +157,52 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
     levels.hidden = game.screen !== 'levels';
     if (game.screen === 'levels') {
       const list = game.levelList();
-      const key = JSON.stringify(list);
+      const packs = game.packList().filter((p) => p.levels.length > 0);
+      const key = JSON.stringify([list, packs]);
       levelsKeyLine.hidden = !list.some((l) => l.unlocked && l.stars > l.ownStars);
       if (key !== levelsKey) {
         levelsKey = key;
         grid.replaceChildren(
-          ...list.map((l, i) => {
-            const tile = el('button', {
-              type: 'button',
-              class: 'level-tile',
-              'data-testid': 'level-tile',
-              'data-level-id': l.id,
-              'data-stars': String(l.ownStars),
-              'data-assisted-stars': String(l.stars),
-              'data-locked': String(!l.unlocked),
-              'aria-disabled': String(!l.unlocked),
-            });
-            tile.append(
-              el('span', { class: 'level-number' }, String(i + 1)),
-              el('span', { class: 'level-name' }, l.name),
-              !l.unlocked
-                ? el('span', { class: 'level-stars', 'aria-label': '0 of 3 stars' })
-                : l.ownStars === 0 && l.stars === 0
-                  ? el('span', { class: 'level-stars level-unplayed', 'aria-label': 'Not played yet' }, 'Not played yet')
-                  : el('span', { class: 'level-stars', 'aria-label': starsLabel(l.ownStars, l.stars) }),
-              el('span', { class: 'level-assisted', 'data-testid': 'level-tile-assisted' }),
+          ...packs.map((p) => {
+            const section = el('section', { class: 'level-pack', 'data-testid': 'level-pack', 'data-pack': p.id });
+            // With only one section the heading would say nothing, so the level select looks as it did before M18.
+            if (packs.length > 1) section.append(el('h3', { 'data-testid': 'level-pack-title' }, p.title));
+            if (!p.open) section.append(el('p', { class: 'level-pack-lock', 'data-testid': 'level-pack-lock' }, `Get a star on any ${p.need} levels above to open these. You have ${p.have} of ${p.need}.`));
+            const tiles = el('div', { class: 'level-grid' });
+            tiles.append(
+              ...list.flatMap((l, i) => {
+                if (l.pack !== p.id) return [];
+                const tile = el('button', {
+                  type: 'button',
+                  class: 'level-tile',
+                  'data-testid': 'level-tile',
+                  'data-level-id': l.id,
+                  'data-stars': String(l.ownStars),
+                  'data-assisted-stars': String(l.stars),
+                  'data-locked': String(!l.unlocked),
+                  'aria-disabled': String(!l.unlocked),
+                });
+                tile.append(
+                  el('span', { class: 'level-number' }, String(l.number)),
+                  el('span', { class: 'level-name' }, l.name),
+                  !l.unlocked
+                    ? el('span', { class: 'level-stars', 'aria-label': '0 of 3 stars' })
+                    : l.ownStars === 0 && l.stars === 0
+                      ? el('span', { class: 'level-stars level-unplayed', 'aria-label': 'Not played yet' }, 'Not played yet')
+                      : el('span', { class: 'level-stars', 'aria-label': starsLabel(l.ownStars, l.stars) }),
+                  el('span', { class: 'level-assisted', 'data-testid': 'level-tile-assisted' }),
+                );
+                const starBox = tile.querySelector('.level-stars');
+                if (!l.unlocked) starBox?.append(icon('lock', 16));
+                if (l.unlocked && starBox && !starBox.classList.contains('level-unplayed')) starBox.append(...starElements('level-star', starStates(l.ownStars, l.stars), 16));
+                tile.addEventListener('click', () => {
+                  if (l.unlocked) game.openLevel(i);
+                });
+                return [tile];
+              }),
             );
-            const starBox = tile.querySelector('.level-stars');
-            if (!l.unlocked) starBox?.append(icon('lock', 16));
-            if (l.unlocked && starBox && !starBox.classList.contains('level-unplayed')) starBox.append(...starElements('level-star', starStates(l.ownStars, l.stars), 16));
-            tile.addEventListener('click', () => {
-              if (l.unlocked) game.openLevel(i);
-            });
-            return tile;
+            section.append(tiles);
+            return section;
           }),
         );
       }
@@ -196,7 +213,12 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
     backdrop.hidden = !r || !!game.replay;
     panel.hidden = backdrop.hidden;
     if (r) {
-      setText(titleLevel, levelTitle(game.place, game.level, LEVELS));
+      setText(titleLevel, levelTitle(game.place, game.level, ALL_LEVELS));
+      const packLabel = game.place.kind === 'level' ? packLabelOf(game.level.id) : null;
+      packLabelEl.hidden = !packLabel;
+      setText(packLabelEl, packLabel ?? '');
+      setText(packOpened, r.packOpened ? `New: ${r.packOpened} is open` : '');
+      packOpened.hidden = !r.packOpened;
       setText(titleStatus, r.passed ? 'Passed!' : r.overBudgetBy !== null && r.outcome === 'win' ? `Not passed — over budget by ${money(r.overBudgetBy)}` : 'Not passed');
       title.dataset.passed = String(r.passed);
       // Compact form while the explanation is open: the title, the stars and the buttons in one row (AC-M13-14).

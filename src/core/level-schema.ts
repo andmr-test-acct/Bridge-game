@@ -363,9 +363,32 @@ function checkHints(l: Json, ref: Design | null, hasReference: boolean, err: Err
   }
 }
 
+const CODE_TO_MATERIAL: Record<string, string> = { r: 'road', w: 'wood', s: 'steel', c: 'cable', m: 'masonry' };
+
+/**
+ * M18a1 (AC-M18-08): the shipped builds write a level's `reference` in a compact form, { j: [x, y][], m: [a, b, k][], J?, M?, p? }
+ * (see tools/lib/strip-calibration.ts). This gives the full design back; a level already in the full form (or without a
+ * reference) is returned as it came.
+ */
+export function expandReference(raw: unknown): unknown {
+  const c = isObj(raw) && isObj(raw.reference) ? raw.reference : null;
+  if (!c || !Array.isArray(c.j) || !Array.isArray(c.m)) return raw;
+  const names = (list: unknown, prefix: string, n: number): string[] => (typeof list === 'string' ? list.split(' ') : Array.from({ length: n }, (_, i) => prefix + (i + 1)));
+  const js = names(c.J, 'J', c.j.length);
+  const ms = names(c.M, 'M', c.m.length);
+  const end = (e: unknown) => (typeof e === 'number' ? js[e] : e);
+  const reference: Json = {
+    schemaVersion: 1,
+    joints: c.j.map(([x, y]: number[], i) => ({ id: js[i], x, y })),
+    members: c.m.map(([a, b, k]: unknown[], i) => ({ id: ms[i], a: end(a), b: end(b), material: CODE_TO_MATERIAL[k as string] ?? k })),
+  };
+  if (Array.isArray(c.p) && c.p.length) reference.piers = c.p;
+  return { ...(raw as Json), reference };
+}
+
 /** Upgrade, validate (throwing LevelError with every problem) and fill in defaults. */
 export function loadLevel(raw: unknown): LoadedLevel {
-  const up = migrateLevel(raw);
+  const up = migrateLevel(expandReference(raw));
   const errors = validateLevel(up);
   if (errors.length) throw new LevelError(`Invalid level: ${errors.join('; ')}`);
   const spec = structuredClone(up) as LevelSpec;
