@@ -39,3 +39,22 @@ For `e2e/…` files use `-e "s#'\.\./\.\./support/#'../support/#g"` instead of t
 ## Checked
 
 On a scratch worktree with only the stone entry, the packs shim and the diagnosis variants added (never committed): the copies of `m03/materials`, `m14/looks`, `m14/structure-build` and `m15/known-designs` pass, and all copies typecheck. The browser copies (`look.spec`, `campaign`, `level-select`, `wf11`) are checked for syntax and types only; they need M18a1's level select to run.
+
+
+# M18b1 (cards, the bridge book and the Stone viaduct)
+
+Three more replacement copies, in `acceptance/m18/`. Each changed line ends with `// M18b1 revision`, and the first line says what changed. Swap each in **in the same change as the Stone viaduct** (the originals fail once the pack has two levels, or once `hashes-world.json` holds the viaduct's runs). Same swap as above; these three also import `./support/…`, which needs no edit.
+
+| File | For | What changes | When it breaks |
+|---|---|---|---|
+| `acceptance/m18/stone-arch-touch.spec.ts` | AC-M18-14 | the last test expects **Next level** (the Stone arch is no longer the pack's last level) instead of no `result-next` | the viaduct is in the pack |
+| `acceptance/m18/stone-arch-level.test.ts` | AC-M18-13 | `validate-levels --pack world` prints "2 levels: 2 passed, 0 failed" (was "1 passed, 0 failed") | the viaduct is in the pack |
+| `acceptance/m18/stone-physics.test.ts` | AC-M18-10 | `hashes-world.json` must **contain** the Stone arch's two runs (was: be exactly those two) | the build records the viaduct's hashes |
+
+**For the build chat (not a copy, but needed at the same time):**
+- `tests/fixtures/determinism/hashes-world.json` needs the viaduct's two runs, `stone-viaduct/reference` and `wrong/stone-viaduct`. The cases come from `tests/acceptance/m18/support/m18-determinism-cases.ts`, which loops over the world levels (so they appear by themselves); the hashes are for the build to record, with the same tool as the Stone arch's (`tests/support/m18-determinism.ts`). `determinism/determinism-world.spec.ts` compares the case names with the stored keys exactly and fails until they are there. I did not invent hashes.
+- `tests/fixtures/m18/known-designs-stone-viaduct.json` moves to `tests/fixtures/known-designs/stone-viaduct.json` with the Stone arch's file (AC-M15-01's M18 copy ignores non-main files; `stone-viaduct-level.test.ts` has a test that fails until the file is there).
+- `tests/fixtures/levels-wrong/stone-viaduct.json` is already at its final path. `tests/fixtures/m18/stone-viaduct-draft.json` is the checked draft of `src/levels/world/stone-viaduct.json`; **its card's `why` is a placeholder ("TO SOURCE …"), which is a ship blocker**.
+- `size-m18a2.spec.ts` pins 321,000 bytes (the size after M18a2). M18b raises the target to 330,000 (AC-M18-16's size note); the build chat writes the M18b size test (not in these slices).
+
+**Checked, no copy needed** (read for assumptions about a one-level world pack, a last-level result panel without a main button, the level select header, and `--pack world` output): `acceptance/m18/{result-panel,level-select,flow,packs,tools,unlocking,toolbar,hint-guide-line,stone-look,size-m18a2,stone-arch-grid,stone-diagnosis,stone-cards-unchanged,stone-material,build}`, `tests/unit/levels/packs.test.ts`, `tests/e2e/wf11-campaign.spec.ts` (and its copy here), `tests/acceptance/m11/{campaign,level-select}.spec.ts`. Those use the two-level fixture pack, where the book and the cards need no change (a fixture level without a card must still work: the book then has nothing to show for it, which M18b1's tests don't touch). `stone-look.spec.ts` and `hint-guide-line.spec.ts` open the Stone arch by tile ID, so the viaduct after it changes nothing; they pass the Stone arch's first pass, where its card opens beside the result panel (they don't use the result panel).
