@@ -25,6 +25,7 @@ import { mountClearDialog, type ClearDialog } from './ui/clear-dialog';
 import { mountExplainPanel, type ExplainPanel } from './ui/explain-panel';
 import { mountCompareView, type CompareView } from './ui/compare-view';
 import { mountScreens, type Screens } from './ui/screens';
+import { mountBridgeCard, type BridgeCardView } from './ui/bridge-card';
 import { mountReplayBar, type ReplayBar } from './ui/replay-bar';
 import { ALL_LEVELS } from './levels/packs';
 import { Progress, type StorageLike } from './storage/progress';
@@ -168,6 +169,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     compareView?.update();
     panel?.update();
     screens?.update();
+    bridgeCard?.update();
     replayBar?.update();
   };
   const refresh = () => {
@@ -278,6 +280,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     if (to === 'build') game.leaveResult('back');
   };
   const screens: Screens | null = opts.ui && opts.gameLoop ? mountScreens(opts.ui, game, () => leaveReplay('result')) : null;
+  const bridgeCard: BridgeCardView | null = opts.ui && opts.gameLoop ? mountBridgeCard(opts.ui, game) : null;
   const replayBar: ReplayBar | null = opts.ui ? mountReplayBar(opts.ui, game, leaveReplay) : null;
   const onPop = (e: PopStateEvent) => {
     if (ignorePop) {
@@ -457,6 +460,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       compareView?.dispose();
       panel?.dispose();
       screens?.dispose();
+      bridgeCard?.dispose();
       replayBar?.dispose();
       window.removeEventListener('popstate', onPop);
     },

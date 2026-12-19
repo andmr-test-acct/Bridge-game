@@ -164,6 +164,7 @@ export function validateLevel(raw: unknown): string[] {
     if (reference) checkReference(reference, l, err, 'reference');
   }
   checkPackAndTags(l, err);
+  if (l.card !== undefined) checkCard(l.card, err);
   checkCalibration(l, ids, err);
   if (l.hints !== undefined) checkHints(l, reference, l.reference !== undefined, err);
   if (l.why !== undefined) {
@@ -207,6 +208,25 @@ function checkRiverbed(r: unknown, polygons: readonly (readonly Vec2[])[], err: 
     if (!onTerrain(points[i], polygons, BANK_TOUCH)) err(`riverbed.points[${i}]`, "(x, y) is not on a bank's outline");
   }
   return points;
+}
+
+const CARD_LIMITS: [string, number][] = [['name', 40], ['place', 40], ['year', 32], ['span', 32], ['why', 240]];
+const MORE_MAX = 48;
+
+/** `card` (M18b1, AC-M18-16): five short texts and 0 to 4 "<name>, <country>" lines. */
+function checkCard(c: unknown, err: Err): void {
+  if (!isObj(c)) return err('card', 'must be an object with name, place, year, span, why and more');
+  for (const [field, max] of CARD_LIMITS) {
+    const v = c[field];
+    if (typeof v !== 'string' || !v.trim()) err(`card.${field}`, 'must be a non-empty string');
+    else if (v.length > max) err(`card.${field}`, `is ${v.length} characters long (at most ${max})`);
+  }
+  const more = c.more;
+  if (!Array.isArray(more) || more.length > 4) return err('card.more', 'must be a list of at most 4 names');
+  more.forEach((m, i) => {
+    if (typeof m !== 'string' || !/^[^,]+, ?[^,].*$/.test(m.trim())) err(`card.more[${i}]`, 'write it as "<name>, <country>"');
+    else if (m.length > MORE_MAX) err(`card.more[${i}]`, `is ${m.length} characters long (at most ${MORE_MAX})`);
+  });
 }
 
 const whole = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n);

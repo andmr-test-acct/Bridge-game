@@ -64,6 +64,20 @@ export interface ObjectiveSpec {
   [param: string]: unknown;
 }
 
+/** The real bridge behind a world level, shown on a card after the first pass and kept in the bridge book (M18b1, AC-M18-16). */
+export interface BridgeCard {
+  name: string;
+  place: string;
+  /** A short phrase, such as "built 1357 to 1402". */
+  year: string;
+  /** A short phrase, such as "16 arches, 516 m long". */
+  span: string;
+  /** One or two sentences on why it is built this way. */
+  why: string;
+  /** 0 to 4 other bridges of the same type, each "<name>, <country>". */
+  more: string[];
+}
+
 export interface LevelSpec {
   /** 1 for older levels; 2 adds road, goal, stars, pier slots, objectives and a reference design (M6). */
   schemaVersion: 1 | 2;
@@ -111,6 +125,8 @@ export interface LevelSpec {
   pack?: string;
   /** One to four lower-case words about the level, naming its terrain (M11). */
   tags?: string[];
+  /** The real bridge behind the level (M18b1): required on every level of the world pack, absent on the main levels. */
+  card?: BridgeCard;
   /** The optimiser's best design and how it was found, stored by `optimize-level --write` (M10). */
   calibration?: LevelCalibration;
 }

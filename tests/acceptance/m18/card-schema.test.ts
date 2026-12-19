@@ -78,10 +78,10 @@ describe('AC-M18-16: loadLevel and the card', () => {
     expect(cardErrors({ ...GOOD, more: 'Rialto Bridge, Italy' }), 'a string is not a list').toEqual(['card.more: must be a list of at most 4 names']);
     expect(cardErrors({ ...GOOD, more: ['Rialto Bridge, Italy', 'Rialto Bridge'] })).toEqual(['card.more[1]: write it as "<name>, <country>"']);
     expect(cardErrors({ ...GOOD, more: ['Rialto Bridge, Italy', 7] })).toEqual(['card.more[1]: write it as "<name>, <country>"']);
-    const long = `${x(45)}, Land`;
+    const long = `${x(46)}, Land`; // M18b1 revision (arithmetic: ", Land" is 6 characters, so x(45) made 51, not 52)
     expect(long.length).toBe(52);
     expect(cardErrors({ ...GOOD, more: [long] })).toEqual(['card.more[0]: is 52 characters long (at most 48)']);
-    expect(cardErrors({ ...GOOD, more: [`${x(41)}, Land`] }), '48 characters is allowed').toEqual([]);
+    expect(cardErrors({ ...GOOD, more: [`${x(42)}, Land`] }), '48 characters is allowed').toEqual([]);
   });
 
   it('AC-M18-16: loadLevel throws, with the card message in it', () => {

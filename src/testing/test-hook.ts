@@ -122,7 +122,15 @@ export interface TestHook {
     leftRoad: LeftRoad | null;
     /** M18: the title of the pack this result opened, else null. */
     packOpened: string | null;
+    /** M18b1: this run's result gave the level its first star. */
+    firstPass: boolean;
+    /** M18b1: the level's bridge card name on a pass of a world level, else null. */
+    card: string | null;
   } | null;
+  /** M18b1: the bridge card; levelId and from are null while it is closed. */
+  getCard(): { open: boolean; levelId: string | null; from: 'result' | 'book' | null };
+  /** M18b1: the bridge book; its entries are the open book's pack's levels, in order. */
+  getBook(): { open: boolean; entries: { levelId: string; state: 'open' | 'locked' }[] };
   /** M9: the open explanation side panel's card; null while it is closed. */
   getExplanation(): (Diagnosis['card'] & { rule: Diagnosis['rule']; variant: string | null; context: string; seeIt: Diagnosis['seeIt'] }) | null;
   /** M9: what See it marks in Build, or null. */
@@ -283,6 +291,12 @@ export function createTestHook(app: HookTarget): TestHook {
       void _n;
       return { ...structuredClone(rest), starStates: app.game.resultStarStates() };
     },
+    getCard: () => {
+      const v = app.game.cardView;
+      const open = !!v && (v.from === 'book' || !app.game.replay);
+      return { open, levelId: v?.levelId ?? null, from: v?.from ?? null };
+    },
+    getBook: () => ({ open: app.game.bookPack !== null, entries: app.game.bookEntries().map((e) => ({ levelId: e.levelId, state: e.state })) }),
     getHints: () => {
       const g = app.game;
       const available = g.hintsAvailable;

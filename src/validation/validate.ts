@@ -143,6 +143,11 @@ export function validateLevelFully(raw: unknown, opts: ValidateOptions = {}): Le
     return done();
   }
   checks.push(check('schema', 'pass', null, 'schema'));
+  // Every level of the world pack shows a real bridge on a card (M18b1, AC-M18-16); the main pack has none.
+  if (isObj(raw) && raw.pack === 'world') {
+    if (raw.card === undefined) checks.push(check('card', 'fail', 'card', 'card: every level in the Bridges of the world pack needs a card'));
+    else checks.push(check('card', 'pass', null, 'card'));
+  }
 
   const level = loadLevel(raw) as LevelSpec;
   checks.push(...sceneryChecks(level));
