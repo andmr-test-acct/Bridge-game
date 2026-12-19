@@ -63,7 +63,7 @@ So at 20 kN the car has room, but only because the designs sit in a narrow famil
 
 ## 6. Play-test feedback so far (the user, 2026-12-19, on M18a2)
 
-1. **Stone looks like grey wood, not stone.** The design-reviewer wrote three directions and a guide colour: `docs/design/m18a2-stone-look.md`, mock-ups in `docs/design/mockups/m18a2-stone.html`. It recommends direction A (cut blocks, darker body, full-width joints) and a cream guide `#f6f0e2`; **waiting for the user's decision** (also whether to widen the guide core for all materials, recommended no, and a hint-button wording change).
+1. **Stone looks like grey wood, not stone.** The design-reviewer wrote three directions and a guide colour: `docs/design/m18a2-stone-look.md`, mock-ups in `docs/design/mockups/m18a2-stone.html`. **Decided 2026-12-19 (the user): Direction B** (irregular courses, about +200 to +250 bytes, about 50 over the 319,000 target), the cream guide `#f6f0e2` for stone, guide core stays 3 px for all materials, and a hint-button wording change (exact wording to be proposed in the difficulty session). The user is OK with raising the size limit for this, but **size changes are on hold** because another planning chat is also changing size; the 319,000 target and the 370,143 limit stay as they are for now.
 2. **The Stone arch is hard** (the user, 2026-12-19, in their own words, recorded for the difficulty session; nothing is solved yet):
    - **Placement needs a lot more precision** than the other materials.
    - **The arch shape is simple to understand but tricky to design.** The user says this could be a mental block: they are not used to stone bridges looking like the triangulated structures of wood or steel bridges.
