@@ -18,6 +18,10 @@ sed -e "s#'\.\./\.\./\.\./\.\./#'../../../#g" -e "s#'\.\./\.\./\.\./support/#'..
 
 For `e2e/…` files use `-e "s#'\.\./\.\./support/#'../support/#g"` instead of the second expression (and no first one). `determinism/determinism-world.spec.ts` needs no edit: move it to `tests/determinism/`.
 
+## Edited in place later
+
+- **2026-12-19, `acceptance/m14/chrome-panels.spec.ts` (AC-M14-30, the first test)**: the level select's `screen-card` compares x and width only (it grows with the world pack's section); every other panel and state keeps all four sides, and `tests/fixtures/m14e/baseline-boxes.json` is not re-recorded. Edited directly in `tests/acceptance/m14/`; the lines end `// M18a2 revision`. No copy here.
+
 ## The files
 
 | File | For | What changes | Needs before it compiles |
