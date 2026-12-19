@@ -1,3 +1,4 @@
+// Revised 2026-12-18 for M18a2 (the M14 fixture check): Heavy river's materials are the four main ones. Changed lines end with "M18a2 revision". Needs MAIN_MATERIAL_IDS.
 // Revised 2026-12-16 for M16 (AC-M14-06 as AC-M16-01 revises it): the ghost tags are River crossing P1 "Pier $3,400", P2 and P3 "Pier $2,150"; Heavy river P1 "Pier $3,400", P2 and P5 "Pier $1,900", P3 and P4 "Pier $2,650" (the second line, AC-M16-09, is M16b's); Heavy river has five slots.
 // M14a acceptance, what Build draws (AC-M14-02, 03, 05, 06, 07), checked as data through drawnStructure(game, camera).
 //
@@ -8,7 +9,7 @@
 // fill, pattern and detail colours. Every ring drawn round a joint is at least the joint's radius + 3 px (AC-M14-05),
 // seen here through a recording canvas: an arc whose next stroke is in the ring's colour.
 import { describe, expect, it } from 'vitest';
-import { MATERIAL_IDS, type MaterialId } from '../../../src/core/materials';
+import { MAIN_MATERIAL_IDS, type MaterialId } from '../../../src/core/materials'; // M18a2 revision
 import { Game } from '../../../src/game';
 import { LEVELS } from '../../../src/levels';
 import { Camera } from '../../../src/render/camera';
@@ -374,6 +375,6 @@ describe('AC-M14-07: the goal flag is chequered, never red', () => {
 // A guard for the data the tests above lean on.
 describe('M14a fixtures', () => {
   it('fixture check: the four materials are all allowed on Heavy river', () => {
-    expect([...byId(LEVELS, 'heavy-river').materials].sort()).toEqual([...MATERIAL_IDS].sort());
+    expect([...byId(LEVELS, 'heavy-river').materials].sort()).toEqual([...MAIN_MATERIAL_IDS].sort()); // M18a2 revision
   });
 });

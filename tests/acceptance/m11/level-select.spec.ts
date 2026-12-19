@@ -1,3 +1,4 @@
+// Revised 2026-12-18 for M18a2 (AC-M11-17): the tiles are read from the main section (ten, as before). Changed lines end with "M18a2 revision". Needs the level select's pack sections (M18a1).
 // M11 acceptance: level select with ten levels (AC-M11-17).
 //
 // Contract (docs/acceptance/M11-levels.md, AC-M11-17; M6's level select, AC-M6-08 and 22): one "level-tile" per level
@@ -11,7 +12,7 @@ import { openApp } from '../../support/loop';
 import { expectTouchable, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
 
 const build = useTestBuild();
-const tiles = (page: Page) => byTestId(page, 'level-tile');
+const tiles = (page: Page) => page.locator('[data-testid="level-pack"][data-pack="main"] [data-testid="level-tile"]'); // M18a2 revision: the main section's tiles
 
 async function openLevelSelect(page: Page, size: { width: number; height: number }) {
   await page.setViewportSize(size);

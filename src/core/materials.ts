@@ -2,8 +2,10 @@
 // Units: forces in kN, EI in kN·m², mass in kg/m, cost in $/m, length in m.
 // Values are starting points; they are tuned during balancing (M11).
 
-export const MATERIAL_IDS = ['road', 'wood', 'steel', 'cable'] as const;
+export const MATERIAL_IDS = ['road', 'wood', 'steel', 'cable', 'masonry'] as const;
 export type MaterialId = (typeof MATERIAL_IDS)[number];
+/** The main pack's four materials (the sandbox and the main toolbar); stone (masonry) belongs to the world pack (M18a2). */
+export const MAIN_MATERIAL_IDS = ['road', 'wood', 'steel', 'cable'] as const;
 
 export interface Material {
   id: MaterialId;
@@ -79,8 +81,28 @@ export const MATERIALS: MaterialTable = {
     colour: '#d0d6de',
     deck: false,
   },
+  // Stone (M18a2): strong when squeezed, weak when pulled. Its small pull strength stands in for a real arch's thickness, fill
+  // and grip; a pin-jointed truss has no bending, so with none at all no stone arch could carry a vehicle.
+  masonry: {
+    id: 'masonry',
+    name: 'Stone',
+    tensionCapacity: 20,
+    compressionCapacity: 200,
+    bucklingStiffness: 80,
+    axialStiffness: 300_000,
+    massPerMetre: 150,
+    costPerMetre: 70,
+    maxLength: 2,
+    colour: '#c2b49c',
+    deck: false,
+  },
 };
 
 export function isMaterialId(v: unknown): v is MaterialId {
   return typeof v === 'string' && (MATERIAL_IDS as readonly string[]).includes(v);
+}
+
+/** A material's name for messages: "Stone", not "Masonry" (M18a2). For the four main materials it's the capitalised ID. */
+export function materialName(id: string): string {
+  return isMaterialId(id) ? MATERIALS[id].name : id.charAt(0).toUpperCase() + id.slice(1);
 }

@@ -15,13 +15,15 @@ import { byTestId } from '../../support/game';
 const LIMIT = 370_143;
 // Revised 2026-12-19 (the user agreed): 313,000 became 315,000. Measured 314,417 (compaction -11,499, unpack code +604, registry,
 // level-select sections, toolbar, game and CSS about +2,600; the estimate for the last was 1.5 to 3 KB).
-const TARGET_M18A1 = 315_000;
+// Revised 2026-12-19 (M18a2 build; planned in the criteria's "What the build chat re-runs" and in size-m18a2.spec.ts): 315,000 became
+// 319,000 after stone and the Stone arch (measured 318,651), so this file and size-m18a2.spec.ts don't disagree.
+const TARGET_M18A1 = 319_000;
 
-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 315,000 bytes (the M18a1 target)', () => {
+test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 319,000 bytes (the M18a2 target; M18a1 had 315,000)', () => {
   const bytes = fs.statSync(requireBuild('single')).size;
   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
-  expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the M18a1 target is ${TARGET_M18A1.toLocaleString('en-US')}`).toBeLessThanOrEqual(TARGET_M18A1);
+  expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the target is ${TARGET_M18A1.toLocaleString('en-US')}`).toBeLessThanOrEqual(TARGET_M18A1);
 });
 
 test('AC-M18-08: the single file still loads: a level select with at least the ten main tiles, and level 1 opens (references in the compact form)', async ({ page }) => {

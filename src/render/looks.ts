@@ -12,7 +12,7 @@ export const OUTLINE_PX = 2.5;
 /** Members are drawn this much wider than their physical width (brief §3.6). */
 export const MEMBER_SCALE = 1.15;
 
-export type MemberPattern = 'road-dashes' | 'grain' | 'flanges' | 'ticks';
+export type MemberPattern = 'road-dashes' | 'grain' | 'flanges' | 'ticks' | 'mortar';
 
 export interface MaterialLook {
   fill: string;
@@ -29,6 +29,7 @@ export const MATERIAL_LOOKS: Record<MaterialId, MaterialLook> = {
   wood: { fill: '#e39a4a', details: { grain: '#b06f2e', edge: '#f0b878' }, widthM: 0.2, minPx: 4.5, capPx: 16, pattern: 'grain' },
   steel: { fill: '#8fb0d8', details: { flanges: '#4f6d92', rivets: '#e6eef8' }, widthM: 0.24, minPx: 4.5, capPx: 16, pattern: 'flanges' },
   cable: { fill: '#d0d6de', details: { ticks: '#5d6673' }, widthM: 0.075, minPx: 3, capPx: 6, pattern: 'ticks' },
+  masonry: { fill: '#c2b49c', details: { mortar: '#7a6a55', highlight: '#d8ccb6' }, widthM: 0.3, minPx: 5.5, capPx: 18, pattern: 'mortar' },
 };
 
 /** The detail roles of each pattern, in the order they are drawn (and reported). */
@@ -37,6 +38,7 @@ export const DETAIL_ROLES: Record<MemberPattern, string[]> = {
   grain: ['grain', 'edge'],
   flanges: ['flanges', 'rivets'],
   ticks: ['ticks'],
+  mortar: ['mortar', 'highlight'],
 };
 
 /** Test mode and Force Analysis keep the pattern but make it a neutral overlay on the physics colour (AC-M14-04). */
@@ -48,6 +50,8 @@ export const NEUTRAL_OVERLAY: Record<string, { colour: string; alpha: number }> 
   flanges: { colour: '#000000', alpha: 0.25 },
   rivets: { colour: '#ffffff', alpha: 0.18 },
   ticks: { colour: '#000000', alpha: 0.3 },
+  mortar: { colour: '#000000', alpha: 0.3 },
+  highlight: { colour: '#ffffff', alpha: 0.18 },
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));

@@ -35,6 +35,8 @@ export interface DrawnMember {
   width: number;
   outline: { colour: string; width: number } | null;
   pattern: MemberPattern | null;
+  /** Screen px per metre when drawn (spaces the mortar lines of stone; M18a2). */
+  zoom?: number;
   /** In the order of `DETAIL_ROLES[pattern]`. */
   detail: { colour: string; alpha: number }[];
   alpha: number;
@@ -145,6 +147,7 @@ export function wholeMember(spec: MemberSpec): DrawnMember {
     width,
     outline: { colour: INK, width: OUTLINE_PX },
     pattern: look.pattern,
+    zoom: spec.zoom,
     detail: detailFor(spec.material, neutral),
     alpha: spec.look === 'preview' ? 0.55 : 1,
     dash: spec.dashed ? [7, 6] : [],

@@ -69,6 +69,28 @@ function drawPattern(ctx: CanvasRenderingContext2D, m: DrawnMember, a: Vec2, b: 
       ctx.arc(a.x + f.d.x * t, a.y + f.d.y * t, Math.max(1, w * 0.07), 0, Math.PI * 2);
       ctx.fill();
     }
+  } else if (m.pattern === 'mortar') {
+    // Stone: a mortar line across the member every 0.5 m (at least 8 px apart, so fewer when zoomed out), alternate ones offset
+    // along the member's width; square ends, with a light edge on the upper side.
+    band(w / 2 - 1, 1, c1);
+    ctx.setLineDash([]);
+    ctx.globalAlpha = m.alpha * c0.alpha;
+    ctx.strokeStyle = c0.colour;
+    ctx.lineWidth = 1.2;
+    ctx.lineCap = 'butt';
+    const step = Math.max(8, 0.5 * (m.zoom ?? 16));
+    ctx.beginPath();
+    let i = 0;
+    for (let t = step / 2; t < f.len - 2; t += step, i++) {
+      const p = { x: a.x + f.d.x * t, y: a.y + f.d.y * t };
+      const lo = i % 2 ? -w / 2 : -w * 0.1;
+      const hi = i % 2 ? w * 0.1 : w / 2;
+      const p0 = off(p, f.n, lo);
+      const p1 = off(p, f.n, hi);
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+    }
+    ctx.stroke();
   } else {
     ctx.globalAlpha = m.alpha * c0.alpha;
     ctx.strokeStyle = c0.colour;
@@ -90,7 +112,7 @@ function drawPattern(ctx: CanvasRenderingContext2D, m: DrawnMember, a: Vec2, b: 
 /** A member: bands under it, then the outline, the fill and the pattern (brief §3.6). */
 export function drawMember(ctx: CanvasRenderingContext2D, m: DrawnMember, under: Under[] = []): void {
   ctx.save();
-  const cap: CanvasLineCap = m.material === 'wood' ? 'butt' : 'round';
+  const cap: CanvasLineCap = m.material === 'wood' || m.material === 'masonry' ? 'butt' : 'round';
   const outlined = m.width + (m.outline ? m.outline.width * 2 : 0);
   if (m.look === 'invalid') {
     ctx.setLineDash(m.dash);

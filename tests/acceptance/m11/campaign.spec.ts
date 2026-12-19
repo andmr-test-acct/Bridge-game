@@ -1,3 +1,4 @@
+// Revised 2026-12-18 for M18a2 (AC-M11-10): the ten tiles are counted inside the main section (the second pack has a tile of its own). Changed lines end with "M18a2 revision". Needs the level select's pack sections (M18a1).
 // M11 acceptance: WF-11, the full campaign (AC-M11-10).
 //
 // Contract (docs/acceptance/M11-levels.md, AC-M11-10; TESTING §5 WF-11): from a fresh profile, each of the ten levels
@@ -22,7 +23,7 @@ test('AC-M11-10: WF-11: from a fresh profile, every level in turn, passed with h
   const problems = trackProblems(page);
   await openApp(page, build.url());
   await byTestId(page, 'menu-play').click();
-  const tiles = byTestId(page, 'level-tile');
+  const tiles = page.locator('[data-testid="level-pack"][data-pack="main"] [data-testid="level-tile"]'); // M18a2 revision: the main section's ten tiles
   await expect(tiles, 'ten levels').toHaveCount(10);
   for (let i = 1; i < 10; i++) await expect(tiles.nth(i), `fixture check: a fresh profile: level ${i + 1} locked`).toHaveAttribute('data-locked', 'true');
 

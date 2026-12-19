@@ -1,3 +1,4 @@
+// Revised 2026-12-18 for M18a2 (AC-M14-01, AC-M14-08): the four-row tables loop over MAIN_MATERIAL_IDS (stone's look and contrast are tested in tests/acceptance/m18/stone-look.test.ts). Changed lines end with "M18a2 revision". Needs MAIN_MATERIAL_IDS.
 // M14a acceptance, the numbers behind the look: materials (AC-M14-01), widths and picking (AC-M14-02) and the guide's
 // colours (AC-M14-08). Logic only; docs/acceptance/M14-visual-polish.md, "M14a: the bridge's new look".
 //
@@ -12,7 +13,7 @@
 // The Select tool's member pick (Builder, src/ui/builder.ts) uses memberPickPx with zoom = 1 / pxToWorld.
 // overlayShapes(...).members[].colour uses guideColour (AC-M14-08).
 import { describe, expect, it } from 'vitest';
-import { MATERIAL_IDS, MATERIALS, type MaterialId } from '../../../src/core/materials';
+import { MAIN_MATERIAL_IDS, MATERIAL_IDS, MATERIALS, type MaterialId } from '../../../src/core/materials'; // M18a2 revision
 import { Game } from '../../../src/game';
 import { LEVELS } from '../../../src/levels';
 import { Camera } from '../../../src/render/camera';
@@ -46,13 +47,13 @@ describe('AC-M14-01: each material has a look of its own', () => {
     expect(OUTLINE_PX).toBe(2.5);
     expect(MEMBER_SCALE).toBe(1.15);
     expect(Object.keys(MATERIAL_LOOKS).sort()).toEqual([...MATERIAL_IDS].sort());
-    const table: Record<MaterialId, { fill: string; details: string[]; widthM: number; minPx: number; capPx: number; pattern: string }> = {
+    const table: Record<(typeof MAIN_MATERIAL_IDS)[number], { fill: string; details: string[]; widthM: number; minPx: number; capPx: number; pattern: string }> = { // M18a2 revision
       road: { fill: '#3a3d4a', details: ['#5a5f6b', '#ffffff'], widthM: 0.34, minPx: 4.5, capPx: 24, pattern: 'road-dashes' },
       wood: { fill: '#e39a4a', details: ['#b06f2e', '#f0b878'], widthM: 0.2, minPx: 4.5, capPx: 16, pattern: 'grain' },
       steel: { fill: '#8fb0d8', details: ['#4f6d92', '#e6eef8'], widthM: 0.24, minPx: 4.5, capPx: 16, pattern: 'flanges' },
       cable: { fill: '#d0d6de', details: ['#5d6673'], widthM: 0.075, minPx: 3, capPx: 6, pattern: 'ticks' },
     };
-    for (const id of MATERIAL_IDS) {
+    for (const id of MAIN_MATERIAL_IDS) { // M18a2 revision: the table has the four main materials; stone's row is tested in tests/acceptance/m18/stone-look.test.ts
       const look = MATERIAL_LOOKS[id];
       const want = table[id];
       expect(look.fill.toLowerCase(), `${id} fill`).toBe(want.fill);
@@ -265,8 +266,8 @@ describe('AC-M14-08: the guide’s colours follow the new fills', () => {
 
   it('AC-M14-08: each guide colour against the guide’s dark outline #111827 has contrast of at least 3.0:1 (probed: 4.49, 7.59, 7.91, 12.13)', () => {
     expect(GUIDE_OUTLINE).toBe('#111827');
-    const probed: Record<MaterialId, number> = { road: 4.49, wood: 7.59, steel: 7.91, cable: 12.13 };
-    for (const m of MATERIAL_IDS) {
+    const probed: Record<(typeof MAIN_MATERIAL_IDS)[number], number> = { road: 4.49, wood: 7.59, steel: 7.91, cable: 12.13 }; // M18a2 revision
+    for (const m of MAIN_MATERIAL_IDS) { // M18a2 revision: stone's contrast is tested in tests/acceptance/m18/stone-look.test.ts
       const ratio = contrastRatio(guideColour(m), GUIDE_OUTLINE);
       expect(ratio, m).toBeGreaterThanOrEqual(3.0);
       expect(Math.abs(ratio - probed[m]), `${m} against the probe`).toBeLessThan(0.006);

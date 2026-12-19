@@ -1,3 +1,4 @@
+// Revised 2026-12-18 for M18a2 (AC-M15-01): tests/fixtures/known-designs/ gets stone-arch.json, a second-pack level's file, which the main-pack checks below don't cover. Changed lines end with "M18a2 revision". Nothing new is needed in src/ to compile it.
 // M15 acceptance: known designs are stored and re-checked (AC-M15-01), and calibration and restricted runs start from
 // them (AC-M15-02). docs/acceptance/M15-lessons.md, decision 3: tests/fixtures/known-designs/<level-id>.json holds
 // { designs: [{ name, by, found, cost, design }] }.
@@ -18,7 +19,7 @@ import { costOf, designOf, npmScript, rawFixture, starterRaw, tempDir, writeLeve
 const DIR = path.join(REPO_ROOT, 'tests/fixtures/known-designs');
 interface Known { name: string; by: string; found: string; cost: number; design: unknown }
 const read = (id: string): Known[] => (JSON.parse(fs.readFileSync(path.join(DIR, `${id}.json`), 'utf8')) as { designs: Known[] }).designs;
-const files = () => (fs.existsSync(DIR) ? fs.readdirSync(DIR).filter((f) => f.endsWith('.json')) : []);
+const files = () => (fs.existsSync(DIR) ? fs.readdirSync(DIR).filter((f) => f.endsWith('.json') && LEVELS.some((l) => l.id === f.replace(/\.json$/, ''))) : []); // M18a2 revision: the folder also holds the second pack's files (stone-arch.json), tested in tests/acceptance/m18/stone-arch-level.test.ts; earlier tests don't import the pack (AC-M18-01)
 
 describe('AC-M15-01: known designs are stored and re-checked', () => {
   it('AC-M15-01: the folder holds a file for Cable stays and Soft ground, each named for a bundled level, in the agreed shape', () => {
