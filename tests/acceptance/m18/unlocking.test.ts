@@ -20,9 +20,10 @@ const text = (name: string) => fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtu
 /** Today's rule for the main ten, worked out here from the stars alone (AC-M6, AC-M11-15). */
 const expectedMainOpen = (stars: (id: string) => number, i: number): boolean => i === 0 || stars(PLAN_IDS[i - 1]) >= 1 || stars(PLAN_IDS[i]) >= 1;
 
+// Revised 2026-12-19 (a test-defect fix, the user agreed): `load` takes a save's NAME and reads its text; it passed the name to the storage.
 async function load(save: string | null) {
   const m = await withFixturePack();
-  const progress = new m.progress.Progress(memoryStorage(save ?? undefined), m.packs.ALL_LEVELS.map((l) => l.id));
+  const progress = new m.progress.Progress(memoryStorage(save === null ? undefined : text(save)), m.packs.ALL_LEVELS.map((l) => l.id));
   const [main, world] = m.packs.PACKS;
   return { ...m, p: progress, main, world };
 }
@@ -116,9 +117,9 @@ describe('AC-M18-02: the second pack opens after 8 stars in the first', () => {
 
 describe('AC-M18-02: older saves', () => {
   it('AC-M18-02: a save written before M18 loads with every star, hint count, best and last design unchanged', async () => {
-    const raw = text('m11-before-m11'); // M11's profile, also written before M18
+    const raw = text('m11-before-m11'); // M11's profile, also written before M18 (read here to compare; `load` takes the save's name)
     const saved = JSON.parse(raw) as { levels: Record<string, { stars: number; ownStars: number; assistedStars: number; hints: number; best: unknown; last: unknown }> };
-    const { p } = await load(raw);
+    const { p } = await load('m11-before-m11');
     const ids = Object.keys(saved.levels);
     expect(ids.length, 'fixture check: the save has records').toBeGreaterThan(0);
     for (const id of ids) {

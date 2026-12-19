@@ -63,6 +63,10 @@ jobs:
       - name: Validate levels
         run: npm run validate-levels
 
+      # M18a1: every pack, and the level IDs across packs. A separate step because AC-M10-15 pins the step above to the main pack.
+      - name: Validate every level pack
+        run: npm run validate-levels -- --all-packs
+
       - name: Traceability (every criterion has a test)
         run: npm run trace
 
@@ -195,7 +199,7 @@ jobs:
 
       - name: Acceptance tests (gated by tests/milestones.json)
         shell: bash
-        run: npm run test:acceptance -- --only M10,M11,M12,M13,M14,M15,M16 2>&1 | tee test-output.log
+        run: npm run test:acceptance -- --only M10,M11,M12,M13,M14,M15,M16,M18 2>&1 | tee test-output.log
 
       # Every failing test, once each, in the job summary (revised 2026-12-07).
       - name: List failing tests

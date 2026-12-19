@@ -1,6 +1,7 @@
 // Toolbar, HUD, placement tooltip and message toast (DOM). The test IDs are part
 // of the M3 test contract (docs/acceptance/M03-builder.md).
-import { MATERIAL_IDS, MATERIALS } from '../core/materials';
+import { MATERIAL_IDS, MATERIALS, type MaterialId } from '../core/materials';
+import type { LevelSpec } from '../core/level';
 import { PIER_BASE_PRICE, PIER_PRICE_PER_METRE } from '../core/level';
 import { VEHICLE_CHOICES, isVehicleChoice, vehicleChoiceLabel } from '../core/vehicles';
 import type { Game } from '../game';
@@ -9,12 +10,25 @@ import type { Camera } from '../render/camera';
 import { hudModel } from './hud';
 import { levelTitle } from './level-title';
 import { leftRail, topBar } from './layout-dom';
-import { LEVELS } from '../levels';
+import { ALL_LEVELS, packLabelOf, packOf } from '../levels/packs';
 import { outcomeText, SLOW_MOTION } from './test-session';
 import { setText } from './set-text';
 import { ICON_PX, iconise, setLabel } from './chrome';
 
 const MESSAGE_MS = 3000;
+
+/** The main pack's toolbar: every material, the level's unavailable ones locked (as before M18). */
+const MAIN_BUTTONS: readonly MaterialId[] = ['road', 'wood', 'steel', 'cable'];
+
+/**
+ * The material buttons a level's toolbar shows, in material-table order (M18a1, AC-M18-06). A pack with 'all-materials' (main,
+ * the sandbox, a custom level) shows the four, and the level's unavailable ones are locked; one with 'own-materials' shows only
+ * the level's own, and always Road, since wheels roll only on Road.
+ */
+export function toolbarMaterials(level: Pick<LevelSpec, 'id' | 'materials'>): MaterialId[] {
+  if (packOf(level.id)?.toolbar !== 'own-materials') return [...MAIN_BUTTONS];
+  return MATERIAL_IDS.filter((id) => id === 'road' || level.materials.includes(id));
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -168,14 +182,20 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     // The HUD keeps its place in the replay, so the toolbar's rows don't move (AC-M13-03).
     hud.hidden = !building;
     hud.style.visibility = game.replay ? 'hidden' : '';
-    setText(title, levelTitle(game.place, game.level, LEVELS));
+    // A level outside the main pack carries its pack's title, small, under its name (M18, AC-M18-05).
+    const packLabel = game.place.kind === 'level' ? packLabelOf(game.level.id) : null;
+    const titleText = levelTitle(game.place, game.level, ALL_LEVELS);
+    if (!packLabel) setText(title, titleText);
+    else if (title.firstChild?.textContent !== titleText || title.lastElementChild?.textContent !== packLabel) title.replaceChildren(titleText, el('span', { class: 'pack-label', 'data-testid': 'level-pack-label' }, packLabel));
     levelsBtn.hidden = game.place.kind === 'custom';
     setLabel(levelsBtn, game.place.kind === 'sandbox' ? 'Menu' : 'Levels');
     levelsBtn.disabled = testing;
     toolBuild.setAttribute('aria-pressed', String(builder.tool === 'build'));
     toolSelect.setAttribute('aria-pressed', String(builder.tool === 'select'));
+    const shown = toolbarMaterials(level);
     MATERIAL_IDS.forEach((id, i) => {
       const btn = materials[i];
+      btn.hidden = !shown.includes(id);
       const allowed = level.materials.includes(id);
       const m = MATERIALS[id];
       btn.disabled = !allowed;

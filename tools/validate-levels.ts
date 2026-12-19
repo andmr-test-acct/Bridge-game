@@ -1,21 +1,27 @@
-// npm run validate-levels -- [--dir <folder>] [--level <id>] [--json] [--verbose]   (M10, AC-M10-13)
+// npm run validate-levels -- [--dir <folder>] [--pack <id> | --all-packs] [--level <id>] [--json] [--verbose]   (M10, AC-M10-13; M18a1)
 //
 // Checks every level: the schema, feasibility, the reference and its margin, the budget and stars, the hints and
 // "Why this works", and the stored calibration. Exit 0 when every level passes (warnings allowed), 1 when any fails,
-// 2 on a usage error. A problem is reported against its file; a stack trace only with --verbose.
+// 2 on a usage error. A problem is reported against its file; a stack trace only with --verbose. With no pack option it works
+// on the main pack, as before M18; --pack <id> on one pack, --all-packs on every pack, and --level <id> finds a level in any pack.
+// Every run also checks the packs' level IDs and `pack` fields (AC-M18-01) and fails on a problem.
 import { parseArgs } from 'node:util';
 import { formatJson, formatReport, summarise } from '../src/validation/report';
 import { failedFileReport, validateLevelFully, type LevelReport } from '../src/validation/validate';
-import { UsageError, loadEntries } from './lib/levels';
+import { UsageError, loadEntries, packProblems } from './lib/levels';
 
 function main(): number {
   const { values } = parseArgs({
-    options: { dir: { type: 'string' }, level: { type: 'string' }, json: { type: 'boolean', default: false }, verbose: { type: 'boolean', default: false } },
+    options: { dir: { type: 'string' }, pack: { type: 'string' }, 'all-packs': { type: 'boolean', default: false }, level: { type: 'string' }, json: { type: 'boolean', default: false }, verbose: { type: 'boolean', default: false } },
     strict: true,
     allowPositionals: false,
   });
+  if (values.pack !== undefined && values['all-packs']) throw new UsageError("--pack and --all-packs can't be used together");
   const t0 = performance.now();
-  const entries = loadEntries({ dir: values.dir, level: values.level });
+  const entries = loadEntries({ dir: values.dir, level: values.level, pack: values.pack, allPacks: values['all-packs'] });
+  // The IDs and `pack` fields of every pack, whatever else was asked for (cheap, so never behind a flag).
+  const problems = packProblems();
+  for (const problem of problems) console.error(`validate-levels: ${problem}`);
   const reports: LevelReport[] = entries.map((e) => {
     if (e.problem) return failedFileReport(e.file, 'schema', e.problem, e.index);
     try {
@@ -28,7 +34,7 @@ function main(): number {
   const seconds = Math.max(0.001, Number(((performance.now() - t0) / 1000).toFixed(1)) || Number(((performance.now() - t0) / 1000).toFixed(3)));
   const summary = summarise(reports, seconds);
   console.log(values.json ? formatJson(summary) : formatReport(summary));
-  return summary.failed ? 1 : 0;
+  return summary.failed || problems.length ? 1 : 0;
 }
 
 try {
@@ -36,7 +42,7 @@ try {
 } catch (e) {
   if (e instanceof UsageError || (e instanceof TypeError && /Unknown option|argument/i.test(e.message)) || (e as { code?: string }).code?.startsWith('ERR_PARSE_ARGS')) {
     console.error(`validate-levels: ${(e as Error).message}`);
-    console.error('Usage: npm run validate-levels -- [--dir <folder>] [--level <id>] [--json] [--verbose]');
+    console.error('Usage: npm run validate-levels -- [--dir <folder>] [--pack <id> | --all-packs] [--level <id>] [--json] [--verbose]');
     process.exitCode = 2;
   } else {
     console.error(`validate-levels: ${(e as Error).message}`);

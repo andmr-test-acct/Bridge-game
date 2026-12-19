@@ -10,7 +10,7 @@ import type { Vec2 } from './core/geometry';
 import { DEFAULT_LEVEL, sceneOf, type LevelSpec, type LoadedLevel } from './core/level';
 import { VEHICLES, choiceVehicles, isVehicleId, vehicleChoiceOf, type VehicleChoice } from './core/vehicles';
 import type { Scene } from './core/scene';
-import { LEVELS } from './levels';
+import { ALL_LEVELS, PACKS, levelOpen, packOf, packOpen, packProgress } from './levels/packs';
 import { CLEARED_MESSAGE, CLEAR_STRUCTURE_MESSAGE, HINT_COUNT, LOADED_MESSAGE, type GuideKind } from './learning/hints';
 import { compareFigures, materialComparison, type CompareFigures, type MaterialComparison } from './learning/compare';
 import { diagnose, type Diagnosis, type Focus } from './learning/diagnosis';
@@ -46,8 +46,10 @@ export interface ResultInfo {
   failure: null | { memberId: string | null; anchorId: string | null; material: string | null; mode: string; utilisation: number; vehicleXRatio: number | null };
   /** Thresholds to show, for levels that have them (not the sandbox). */
   thresholds: { two: number; three: number } | null;
-  /** A next level exists and is now unlocked. */
+  /** A next level exists, in the same pack, and is now unlocked. */
   canGoNext: boolean;
+  /** The title of a pack this result opened (M18, AC-M18-03), else null. */
+  packOpened: string | null;
   /** The pass was assisted: the visit saw the solution, or the design came from it (AC-M8-23). */
   assisted: boolean;
   /** Hints revealed on the level when the run was scored. */
@@ -133,7 +135,7 @@ export class Game {
   private readonly listeners = new Set<(kind: 'change' | 'level' | 'screen') => void>();
   private unsubscribe: (() => void)[] = [];
 
-  constructor(level: LevelSpec = DEFAULT_LEVEL, progress: Progress = new Progress(null, LEVELS.map((l) => l.id))) {
+  constructor(level: LevelSpec = DEFAULT_LEVEL, progress: Progress = new Progress(null, ALL_LEVELS.map((l) => l.id))) {
     this.progress = progress;
     this.level = level;
     this.editor = new Editor(level);
@@ -242,8 +244,13 @@ export class Game {
     const evaluation = sandbox ? null : evaluateLevel({ level, design, result: r, cost, hintsUsed, assisted });
     const passed = evaluation ? evaluation.passed : r.outcome === 'win';
     const stars = evaluation?.stars ?? 0;
+    const openBefore = PACKS.map((p) => packOpen(p, this.progress));
     if (this.place.kind === 'level' && evaluation) this.progress.recordResult(this.level.id, { stars, cost, design, assisted });
+    const opened = PACKS.find((p, i) => !openBefore[i] && packOpen(p, this.progress));
     const next = this.place.kind === 'level' ? this.place.index + 1 : -1;
+    // Next stays inside the pack (M18, AC-M18-03): Last crossing never leads into the second pack.
+    const nextLevel = next > 0 ? ALL_LEVELS[next] : undefined;
+    const canGoNext = passed && !!nextLevel && packOf(nextLevel.id) === packOf(this.level.id) && levelOpen(nextLevel.id, this.progress);
     const f = r.failure;
     this.result = {
       passed,
@@ -256,7 +263,8 @@ export class Game {
       banner: failureBanner(r, vehicles, names),
       failure: f ? { memberId: f.memberId, anchorId: f.anchorId, material: f.material, mode: f.mode, utilisation: f.utilisation, vehicleXRatio: f.vehicleXRatio } : null,
       thresholds: sandbox || !this.level.stars ? null : { ...this.level.stars },
-      canGoNext: passed && next > 0 && next < LEVELS.length && this.progress.unlocked(LEVELS[next].id),
+      canGoNext,
+      packOpened: opened?.title ?? null,
       assisted,
       hintsUsed,
       leftRoad: r.leftRoad ?? null,
@@ -297,8 +305,8 @@ export class Game {
     this.builder.newVisit(); // back on Build tool and Road, no chain (AC-M13-06, AC-M13-07)
     if (screen === 'build') {
       if (place.kind === 'level') {
-        const level = LEVELS[place.index];
-        if (!level || !this.progress.unlocked(level.id)) return;
+        const level = ALL_LEVELS[place.index];
+        if (!level || !levelOpen(level.id, this.progress)) return;
         this.enter(place, level, this.progress.last(level.id));
       } else if (place.kind === 'sandbox') {
         this.enter(place, DEFAULT_LEVEL, this.progress.last(SANDBOX_ID));
@@ -333,18 +341,28 @@ export class Game {
     else if (this.screen === 'build') this.navigate(this.place.kind === 'sandbox' ? 'menu' : 'levels');
   }
 
-  /** The bundled levels with their progress (level select). */
-  levelList(): { id: string; name: string; stars: number; ownStars: number; assistedStars: number; hintsUsed: number; unlocked: boolean; bestCost: number | null }[] {
-    return LEVELS.map((l) => ({
+  /** Every pack's levels with their progress, main first (level select); `number` counts within the pack, from 1 (M18). */
+  levelList(): { id: string; name: string; stars: number; ownStars: number; assistedStars: number; hintsUsed: number; unlocked: boolean; bestCost: number | null; pack: string; number: number }[] {
+    return PACKS.flatMap((p) => p.levels.map((l, n) => ({ l, pack: p.id, number: n + 1 }))).map(({ l, pack, number }) => ({
       id: l.id,
+      pack,
+      number,
       name: l.name ?? l.id,
       stars: this.progress.stars(l.id),
       ownStars: this.progress.ownStars(l.id),
       assistedStars: this.progress.assistedStars(l.id),
       hintsUsed: this.progress.hintsRevealed(l.id),
-      unlocked: this.progress.unlocked(l.id),
+      unlocked: levelOpen(l.id, this.progress),
       bestCost: this.progress.best(l.id)?.cost ?? null,
     }));
+  }
+
+  /** Each pack, in registry order, with whether it is open and how far off opening it is (M18; null for an always-open pack). */
+  packList(): { id: string; title: string; open: boolean; have: number | null; need: number | null; levels: string[] }[] {
+    return PACKS.map((p) => {
+      const prog = packProgress(p, this.progress);
+      return { id: p.id, title: p.title, open: packOpen(p, this.progress), have: prog?.have ?? null, need: prog?.need ?? null, levels: p.levels.map((l) => l.id) };
+    });
   }
 
   /** How the result panel draws its three stars (AC-M8-08): after an assisted pass, your own stars solid and the rest of the run's semi-solid. */

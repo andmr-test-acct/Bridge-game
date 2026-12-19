@@ -101,7 +101,10 @@ export interface TestHook {
   /** The replay, or null unless it's open (M7). */
   getReplay(): ReplayInfo | null;
   getScreen(): 'menu' | 'levels' | 'build';
-  getProgress(): { id: string; name: string; stars: number; ownStars: number; assistedStars: number; hintsUsed: number; unlocked: boolean; bestCost: number | null }[];
+  /** M18: every pack's levels, main first; `pack` is the pack's id and `number` the level's place within it, from 1. */
+  getProgress(): { id: string; name: string; stars: number; ownStars: number; assistedStars: number; hintsUsed: number; unlocked: boolean; bestCost: number | null; pack: string; number: number }[];
+  /** M18: one entry per registered pack, in registry order (`have` and `need` are null for an always-open pack). */
+  getPacks(): { id: string; title: string; open: boolean; have: number | null; need: number | null; levels: string[] }[];
   getResult(): {
     passed: boolean;
     stars: number;
@@ -117,6 +120,8 @@ export interface TestHook {
     starStates: StarState[];
     /** M9: the first vehicle to leave the road, if any. */
     leftRoad: LeftRoad | null;
+    /** M18: the title of the pack this result opened, else null. */
+    packOpened: string | null;
   } | null;
   /** M9: the open explanation side panel's card; null while it is closed. */
   getExplanation(): (Diagnosis['card'] & { rule: Diagnosis['rule']; variant: string | null; context: string; seeIt: Diagnosis['seeIt'] }) | null;
@@ -269,6 +274,7 @@ export function createTestHook(app: HookTarget): TestHook {
     getReplay: () => app.game.replay?.info() ?? null,
     getScreen: () => app.game.screen,
     getProgress: () => app.game.levelList(),
+    getPacks: () => app.game.packList(),
     getResult: () => {
       const r = app.game.screen === 'build' ? app.game.result : null;
       if (!r) return null;
