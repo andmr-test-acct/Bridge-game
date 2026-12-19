@@ -1,5 +1,7 @@
 # Updated tests for M18a2 (stone and the Stone arch)
 
+**Swapped in 2026-12-19 by the M18a2 build** (all nine files are now at their real paths under `tests/`); this folder is kept as the record.
+
 Replacement copies of earlier milestones' tests, revised for M18a2 (`docs/acceptance/M18-real-bridges.md`, "Earlier criteria and tests that M18a affects"), plus one new browser test that can't run until the build exists. The runners don't pick up this folder, so it can't break CI. The M18a2 build swaps each file in **in the same change as the stone material**, because the originals stop compiling or passing once `masonry` exists.
 
 Each changed line ends with `// M18a2 revision`; the first line of each file says what changed. Base: the files on `claude/jolly-fermat-zvck5w` at `124d1f1`.

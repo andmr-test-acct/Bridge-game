@@ -15,9 +15,13 @@ import { analysis, byTestId, design, editor, level, moveTo, useTestBuild } from 
 import { openApp, screen, useDesign } from '../../support/loop';
 import { drawnStructureM18 } from '../../support/hook-m18a2';
 import { useSavedProgressOn } from '../../support/m18-packs';
+import { IPAD } from '../../support/touch';
 import { referenceFixture } from '../../support/m18-stone-data';
 
 const build = useTestBuild();
+// Revised 2026-12-19 (the user agreed; M18a2 build): run with touch. The 44 × 44 px rule is for touch (styles.css `any-pointer: coarse`),
+// so with a mouse the Stone button is 23.6 px high, as Road's is. Probed: a patched copy with test.use(IPAD) passes.
+test.use(IPAD);
 const VIEWPORT = { width: 1024, height: 768 };
 const INK_RGB = [30, 27, 46];
 const STONE_RGB = [0xc2, 0xb4, 0x9c];
