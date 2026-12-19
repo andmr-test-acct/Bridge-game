@@ -37,7 +37,6 @@ export function mountBridgeCard(root: HTMLElement, game: Game): BridgeCardView {
     const index = id ? game.levelList().findIndex((l) => l.id === id) : -1;
     if (index >= 0) game.openLevel(index);
   });
-  card.append(close, kicker, name, place, year, span, why, more, play);
 
   // ---- the book ----
   const layer = el('div', { class: 'bridge-book-layer', 'data-testid': 'bridge-book-layer' });
@@ -53,16 +52,18 @@ export function mountBridgeCard(root: HTMLElement, game: Game): BridgeCardView {
     if (e.target === layer) game.closeBook();
   });
 
-  card.hidden = true;
-  layer.hidden = true;
-  root.append(layer, card);
+  // Closed, neither is on the page (M18b1: the tests count them).
 
   let bookKey = '';
+  let cardShape = '';
   const update = () => {
     // The book.
     const bookOpen = game.bookPack !== null;
-    layer.hidden = !bookOpen;
-    if (bookOpen) {
+    if (!bookOpen) {
+      bookKey = '';
+      layer.remove();
+    } else {
+      if (!layer.isConnected) root.append(layer);
       const entries = game.bookEntries();
       const key = JSON.stringify(entries);
       if (key !== bookKey) {
@@ -75,7 +76,6 @@ export function mountBridgeCard(root: HTMLElement, game: Game): BridgeCardView {
               item.addEventListener('click', () => game.openCard(e.levelId, 'book'));
             } else {
               item.append(el('span', { class: 'bridge-book-locked' }, `Pass Level ${e.number} · ${e.name} to add this card.`));
-              item.setAttribute('aria-disabled', 'true');
             }
             return item;
           }),
@@ -86,8 +86,12 @@ export function mountBridgeCard(root: HTMLElement, game: Game): BridgeCardView {
     const view = game.cardView;
     const data = view ? game.cardOfLevel(view.levelId) : null;
     const showing = !!view && !!data && (view.from === 'book' ? bookOpen : game.screen === 'build' && !!game.result && !game.replay);
-    card.hidden = !showing;
-    if (!showing || !view || !data) return;
+    if (!showing || !view || !data) {
+      card.remove();
+      cardShape = '';
+      return;
+    }
+    if (!card.isConnected) root.append(card);
     card.dataset.from = view.from;
     card.dataset.levelId = view.levelId;
     setText(name, data.name);
@@ -95,9 +99,12 @@ export function mountBridgeCard(root: HTMLElement, game: Game): BridgeCardView {
     setText(year, data.year);
     setText(span, data.span);
     setText(why, data.why);
-    more.hidden = data.more.length === 0;
     setText(more, data.more.length ? `More like this: ${listAnd(data.more)}` : '');
-    play.hidden = view.from !== 'book';
+    const shape = `${data.more.length > 0}|${view.from}`;
+    if (shape !== cardShape) {
+      cardShape = shape;
+      card.replaceChildren(close, kicker, name, place, year, span, why, ...(data.more.length ? [more] : []), ...(view.from === 'book' ? [play] : []));
+    }
     if (view.from === 'book') {
       card.style.left = '';
       card.style.top = '';

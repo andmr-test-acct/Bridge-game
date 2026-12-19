@@ -126,7 +126,15 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const toLevels = button('result-levels', 'Level select', () => game.leaveResult('levels'));
   const replay = iconise(button('result-replay', 'Replay', () => game.openReplay()));
   replay.title = 'Watch the test again: scrub, step and slow it down';
-  actions.append(next, bookBtn, back, about, explain, replay, toLevels);
+  // About the real bridge and Bridge book are on the page only when they apply (M18b1).
+  let actionsKey = '';
+  const placeActions = (withAbout: boolean, withBook: boolean) => {
+    const key = `${withAbout}|${withBook}`;
+    if (key === actionsKey) return;
+    actionsKey = key;
+    actions.replaceChildren(next, ...(withBook ? [bookBtn] : []), back, ...(withAbout ? [about] : []), explain, replay, toLevels);
+  };
+  placeActions(false, false);
   // Two columns, so that the panel fits the bottom band (AC-M13-01): the result on the left, what to do on the right.
   const left = el('div', { class: 'result-left' });
   const right = el('div', { class: 'result-right' });
@@ -273,8 +281,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       banner.hidden = compact || !r.banner;
       setText(banner, r.banner ?? '');
       next.hidden = !r.canGoNext;
-      about.hidden = !(r.passed && r.card);
-      bookBtn.hidden = !game.bookAtEnd;
+      placeActions(r.passed && !!r.card, game.bookAtEnd);
       setPrimary(r.canGoNext, game.bookAtEnd);
       // Enter goes on to the next level: it has the keyboard focus when the panel appears.
       if (focusedFor !== r) {

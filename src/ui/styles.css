@@ -1605,3 +1605,7 @@
   color: var(--muted);
   font-size: 13px;
 }
+#ui .result-panel [data-testid='result-about-bridge'] {
+  min-width: 44px;
+  min-height: 44px;
+}
