@@ -6,8 +6,8 @@
 //   { open, levelId, from: 'result' | 'book' | null }. data-testid: bridge-card (dialog), bridge-card-kicker ("Inspired by a real
 //   bridge"), bridge-card-name, -place, -year, -span, -why, bridge-card-more ("More like this: <more joined with listAnd>", absent
 //   when `more` is empty), bridge-card-close (a 44 px "×"), result-about-bridge ("About the real bridge", on a passed world level).
-//   There is no Retry button in the game (the criterion's "Retry" is read as the result panel's own buttons: Next level, Back to
-//   build, Replay and Level select, result-next / -back / -replay / -levels). Placement and timing are "(check in play-test)":
+//   The buttons are Next level, Replay, Back to build and Level select (result-next / -replay / -back / -levels; AC-M18-17
+//   revised 2026-12-19: Replay, not Retry, as on the screen). Placement and timing are "(check in play-test)":
 //   only that the card exists after its delay and doesn't cover or move the buttons is checked.
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, useTestBuild } from '../../support/game';

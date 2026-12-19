@@ -496,8 +496,9 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
   - The result panel: `result-about-bridge` ("About the real bridge"); at a pack's last level `result-bridge-book` ("Bridge book").
   - The level select: `level-bridge-book` ("Bridge book (n of m)"), in the second pack's section header, only while the pack is open.
   - The book: `data-testid="bridge-book"` (a dialog), one `bridge-book-entry` per level of the pack in order, with `data-level-id` and `data-state="open"` or `"locked"`; `bridge-book-close`.
-- **Test hooks:** `getResult()` gains `firstPass` and `card` (the name, or null); new `getCard(): { open: boolean; levelId: string | null; from: 'result' | 'book' | null }` and `getBook(): { open: boolean; entries: { levelId: string; state: 'open' | 'locked' }[] }`.
+- **Test hooks:** `getResult()` gains `firstPass` and `card` (the name, or null; *clarified 2026-12-19, the user agreed:* the level's card name on every pass of a world level, null only on main levels and the sandbox; `firstPass` alone decides whether the card opens by itself); new `getCard(): { open: boolean; levelId: string | null; from: 'result' | 'book' | null }` and `getBook(): { open: boolean; entries: { levelId: string; state: 'open' | 'locked' }[] }`.
 - **Stone viaduct files:** `src/levels/world/stone-viaduct.json`; `tests/fixtures/levels-wrong/stone-viaduct.json`; `tests/fixtures/known-designs/stone-viaduct.json`; rows in `src/levels/world/checks.ts` (question 2).
+- **Where the card rule lives** (*build note, 2026-12-19, the user agreed; no criterion change*): "card: every level in the Bridges of the world pack needs a card" goes in the shared validation function (`validateLevelFully`), where the other level checks live, so `validate-levels --pack world` reports it. Both tests stay: the function (`card-schema.test.ts`) and the command with `--dir`.
 - **Stone and price** as M18a: stone pulls up to 20 kN, $70/m; piers by M16's rule.
 
 ### Criteria (M18b1)
@@ -518,7 +519,7 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
   - A test checks the three world levels each have a card that passes validation; it doesn't check facts (the manual sign-off does).
 - **AC-M18-17** `[Browser]` (§2, §8; M13; M12). **The card beside the result panel, on your first pass.** `(check in play-test)` for timing and placement.
   - When a run gives a world level its **first star** (`firstPass`), the card opens beside the result panel about 0.6 s after the panel (design check item 6). It shows, in order: "Inspired by a real bridge", the name, the place, the year phrase, the span phrase, the why, and "More like this: <more joined with listAnd>" (no line when `more` is empty).
-  - It never covers the result panel's buttons: at 1024 × 768 and 1280 × 800, the card's box doesn't overlap Next level, Retry, Back to build or Level select, and those buttons don't move (their boxes are the same with and without the card, within 1 px).
+  - It never covers the result panel's buttons: at 1024 × 768 and 1280 × 800, the card's box doesn't overlap Next level, Replay, Back to build or Level select, and those buttons don't move (their boxes are the same with and without the card, within 1 px). *Revised 2026-12-19 (the user: the result panel has no Retry button; Replay is what is on the screen). Before: "Next level, Retry, Back to build or Level select".*
   - Close (×, at least 44 × 44 px) or Esc closes it. A tap on the scene doesn't. Closing it doesn't change the result.
   - On a later pass, a failed run, a main level or the sandbox, no card opens. On a passed world level, the panel shows **About the real bridge** (`result-about-bridge`, at least 44 × 44 px), which opens the same card.
   - With touch at 1024 × 768: everything in the card is visible without scrolling the page (the card may scroll inside itself), and the card's text is at least 14 px.
@@ -570,7 +571,7 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
   - At 1024 × 768 with touch, with the Stone arch passed: the level opens; the toolbar's material buttons are Road and Stone only, in one row; both pier slots are shown with their price ($1,700) and can be bought and sold by tap (M16's controls, at least 44 × 44 px).
   - Hint 4's Load into editor gives the reference (with both piers bought); testing it, the car crosses and the result panel shows "Passed!".
   - Nothing is cut off; **the whole 24 m opens in view** (framing as M14's per-level check). *Revised 2026-12-19 (the user: one pier was enough at 18 m; 24 m closes it)* Before: "the whole 18 m".
-    - It should frame like The canyon (24 m, build area x −1 to 25); not yet checked in a browser. At this width the 0.25 m snap points are about 8 px apart (an estimate) `(check in play-test)`: you may want to zoom in.
+    - The whole 24 m opens in view, **at least as large as The canyon** (24 m, build area x −1 to 25). *Revised 2026-12-19 (the user: The canyon's 15 m tall build area sets its zoom, 22.58 px/m at 1024 × 768, so the viaduct, 4 m tall, opens larger; the same framing can't be asserted). Before: "It should frame like The canyon (24 m, build area x −1 to 25); not yet checked in a browser."* The test also checks the snap points are 6 to 11 px apart. At this width the 0.25 m snap points are about 8 px apart (an estimate) `(check in play-test)`: you may want to zoom in.
 - **AC-M18-21** `[Manual]`. **Play-test of M18b1** (below).
 
 ### Implementation tests expected (M18b1)
