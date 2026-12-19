@@ -1,0 +1,154 @@
+{
+ "schemaVersion": 2,
+ "id": "stone-viaduct",
+ "name": "Stone viaduct",
+ "difficulty": 4,
+ "pack": "world",
+ "mood": "river-morning",
+ "tags": [
+  "rock",
+  "arch",
+  "stone",
+  "river"
+ ],
+ "description": "Build below the road. One stone arch can't reach across; the river has room for piers.",
+ "gridSpacing": 0.25,
+ "terrain": {
+  "banks": [
+   {
+    "polygon": [
+     {
+      "x": -6,
+      "y": 0
+     },
+     {
+      "x": 0,
+      "y": 0
+     },
+     {
+      "x": 0,
+      "y": -6
+     },
+     {
+      "x": -6,
+      "y": -6
+     }
+    ]
+   },
+   {
+    "polygon": [
+     {
+      "x": 24,
+      "y": 0
+     },
+     {
+      "x": 30,
+      "y": 0
+     },
+     {
+      "x": 30,
+      "y": -6
+     },
+     {
+      "x": 24,
+      "y": -6
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "id": "A1",
+   "x": 0,
+   "y": 0,
+   "type": "rock",
+   "support": "pin"
+  },
+  {
+   "id": "A2",
+   "x": 24,
+   "y": 0,
+   "type": "rock",
+   "support": "roller"
+  },
+  {
+   "id": "A3",
+   "x": 0,
+   "y": -1.5,
+   "type": "rock",
+   "support": "pin"
+  },
+  {
+   "id": "A4",
+   "x": 24,
+   "y": -1.5,
+   "type": "rock",
+   "support": "pin"
+  }
+ ],
+ "buildArea": {
+  "minX": -1,
+  "minY": -4,
+  "maxX": 25,
+  "maxY": 0
+ },
+ "mirrorAxisX": 12,
+ "road": {
+  "start": {
+   "x": 0,
+   "y": 0
+  },
+  "end": {
+   "x": 24,
+   "y": 0
+  }
+ },
+ "goal": {
+  "x": 25
+ },
+ "materials": [
+  "road",
+  "masonry"
+ ],
+ "vehicles": [
+  "car"
+ ],
+ "budget": 99000,
+ "stars": {
+  "two": 98000,
+  "three": 97000
+ },
+ "riverbed": {
+  "points": [
+   {
+    "x": 0,
+    "y": -4.5
+   },
+   {
+    "x": 2,
+    "y": -5
+   },
+   {
+    "x": 22,
+    "y": -5
+   },
+   {
+    "x": 24,
+    "y": -4.5
+   }
+  ]
+ },
+ "pierSlots": [
+  {
+   "id": "P1",
+   "x": 8,
+   "y": -1.5
+  },
+  {
+   "id": "P2",
+   "x": 16,
+   "y": -1.5
+  }
+ ]
+}
