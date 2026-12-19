@@ -17,9 +17,10 @@ const LIMIT = 370_143;
 // level-select sections, toolbar, game and CSS about +2,600; the estimate for the last was 1.5 to 3 KB).
 // Revised 2026-12-19 (M18a2 build; planned in the criteria's "What the build chat re-runs" and in size-m18a2.spec.ts): 315,000 became
 // 319,000 after stone and the Stone arch (measured 318,830), so this file and size-m18a2.spec.ts don't disagree.
-const TARGET_M18A1 = 319_000;
+// Revised again 2026-12-19 (the user: one target, 321,000, covers the stone look and the Stone arch changes; measured 320,245).
+const TARGET_M18A1 = 321_000; // M18a2 revision
 
-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 319,000 bytes (the M18a2 target; M18a1 had 315,000)', () => {
+test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 321,000 bytes (the M18a2 target; M18a1 had 315,000)', () => {
   const bytes = fs.statSync(requireBuild('single')).size;
   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
