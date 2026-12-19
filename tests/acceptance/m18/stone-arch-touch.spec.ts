@@ -1,3 +1,4 @@
+// M18b1 copy of tests/acceptance/m18/stone-arch-touch.spec.ts: AC-M18-14's last test expects Next level (the Stone arch is no longer the pack's last level). Everything else is identical.
 // M18a2 acceptance: the Stone arch by touch (AC-M18-14). iPad landscape (1024 × 768, DPR 2), the shipped second pack, from a
 // save with stars on 8 main levels (tests/fixtures/progress/m18-stars-1-to-8.json).
 //
@@ -9,7 +10,7 @@
 //   (getLevel().buildArea is minY -4, maxY 0.75). The snap opens on the level's grid: the "grid-size" button reads "Grid 0.25 m" and
 //   getEditor().gridSize is 0.25 when the level opens. A finger drag from a joint to a point more than 0.75 m above the road is
 //   refused with "Outside the build area" (data-testid="message") and adds no member; one that ends 0.5 m above it is accepted. Hint 4's Load into editor ("solution-load")
-//   gives the 28-member reference; Test ("test-start") passes it: "result-status" reads "Passed!" and there is no "result-next".
+//   gives the 28-member reference; Test ("test-start") passes it: "result-status" reads "Passed!" and, from M18b1, "result-next" is there (Next level, to the Stone viaduct). // M18b1 revision
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, design, editor, level, toScreen, useTestBuild } from '../../support/game';
 import { loadSolution } from '../../support/help';
@@ -95,7 +96,7 @@ test('AC-M18-14: a finger drag to a point more than 0.75 m above the road (1 m) 
   expect(d.joints[0].y).toBeCloseTo(0.5, 6);
 });
 
-test('AC-M18-14: hint 4’s Load into editor gives the reference; testing it, the car crosses and the result panel shows "Passed!" with no Next level button', async ({ page }) => {
+test('AC-M18-14: hint 4’s Load into editor gives the reference; testing it, the car crosses and the result panel shows "Passed!" with Next level (to the Stone viaduct)', async ({ page }) => {
   await (await openStoneArchByTouch(page)).tap();
   await expect.poll(() => screen(page)).toBe('build');
   await loadSolution(page, 'tap');
@@ -105,7 +106,8 @@ test('AC-M18-14: hint 4’s Load into editor gives the reference; testing it, th
   const r = await runTest(page);
   expect(r.passed).toBe(true);
   await expect(byTestId(page, 'result-status')).toHaveText('Passed!');
-  await expect(byTestId(page, 'result-next'), 'it is the pack’s last level in M18a').toBeHidden();
+  await expect(byTestId(page, 'result-next'), 'Next level (to the Stone viaduct): the Stone arch is no longer the pack’s last level').toBeVisible(); // M18b1 revision
+  await expect(byTestId(page, 'result-next')).toHaveText(/Next level/); // M18b1 revision
   await expect(byTestId(page, 'result-levels'), 'the panel is there: Level select').toBeVisible();
   await expect(byTestId(page, 'result-back'), 'and Back to build').toBeVisible();
 });

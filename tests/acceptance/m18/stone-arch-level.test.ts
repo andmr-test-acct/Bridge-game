@@ -1,3 +1,4 @@
+// M18b1 copy of tests/acceptance/m18/stone-arch-level.test.ts: `validate-levels --pack world` now summarises two levels ("2 levels: 2 passed, 0 failed"). Everything else is identical.
 // M18a2 acceptance: the Stone arch, the second pack's level 1 (AC-M18-13). Logic only (plus the two tools, run as commands).
 //
 // Contract (docs/acceptance/M18-real-bridges.md, Conventions (M18a2) and AC-M18-13):
@@ -247,7 +248,7 @@ describe('AC-M18-13: the tools on the world pack', () => {
     const r = npmScript('validate-levels', ['--pack', 'world'], 100_000);
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout).toContain('stone-arch');
-    expect(r.stdout).toMatch(/1 passed, 0 failed/);
+    expect(r.stdout).toMatch(/2 levels: 2 passed, 0 failed/); // M18b1 revision: the pack now has the Stone viaduct too
     expect(r.stdout).toMatch(/margin/);
     expect(r.stdout).not.toMatch(/✗/);
   });
