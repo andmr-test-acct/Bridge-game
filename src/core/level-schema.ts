@@ -383,7 +383,7 @@ export function expandReference(raw: unknown): unknown {
     members: c.m.map(([a, b, k]: unknown[], i) => ({ id: ms[i], a: end(a), b: end(b), material: CODE_TO_MATERIAL[k as string] ?? k })),
   };
   if (Array.isArray(c.p) && c.p.length) reference.piers = c.p;
-  return { ...raw, reference };
+  return { ...(raw as Json), reference };
 }
 
 /** Upgrade, validate (throwing LevelError with every problem) and fill in defaults. */
