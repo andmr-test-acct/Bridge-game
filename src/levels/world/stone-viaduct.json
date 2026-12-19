@@ -1273,13 +1273,15 @@
         "bestCost": null,
         "design": null,
         "seed": 1,
-        "steps": 300
+        "steps": 300,
+        "fromKnown": true
       },
       "one-pier": {
         "bestCost": null,
         "design": null,
         "seed": 1,
-        "steps": 300
+        "steps": 300,
+        "fromKnown": true
       }
     }
   },
