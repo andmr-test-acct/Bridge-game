@@ -62,3 +62,7 @@ The user will choose which real bridge each card shows. Facts below are from eac
 - Also read earlier: the tied-arch principle (the tie takes the arch's push, so it suits "areas of unstable soil").
 
 **Other levels** (already in the tables above): Stone arch: Alcántara, Rialto. Stone viaduct: Charles Bridge, Pont du Gard. Railway truss: Hayden Railroad Bridge. Steel arch: Sydney Harbour Bridge. Cable-stayed: Millau Viaduct. Cantilever: Tokyo Gate, Forth, Astoria–Megler. Suspension: Golden Gate.
+
+## Added 2026-12-20 (fourth reading: Hayden Railroad Bridge, the page's plain text)
+
+**Hayden Railroad Bridge**, Springfield, Oregon, over the McKenzie River. "a truss bridge"; "constructed of wrought iron"; "a through-truss design … a double-intersection Pratt truss, or a Whipple-Murphy truss"; "pin-connected"; made by Phoenix Bridge Works. "In 1882, the bridge was fabricated by Clarke, Reeves & Company, Phoenixville Bridge Works"; erected in 1882 near Corinne, Utah, "as part of the first transcontinental railroad", replacing a wooden bridge. "Re-erected" over the McKenzie in 1901 by Southern Pacific. The Marcola branch carried lumber ("primary use was the distribution of lumber"); "the last train traveled over it on September 3, 1987"; retired 1989; a pedestrian bridge from 2019. "the oldest intact bridge in the state of Oregon"; "fewer than 75" such wrought-iron bridges exist. **No span or length is on the page.** This closes still-to-confirm item 1's year and type; the span stays unsourced (the card uses a phrase instead).
