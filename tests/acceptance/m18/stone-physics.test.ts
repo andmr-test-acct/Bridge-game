@@ -1,3 +1,4 @@
+// M18b1 copy of tests/acceptance/m18/stone-physics.test.ts: hashes-world.json now also holds the Stone viaduct's runs, so the key check is "contains", not "equals". Everything else is identical.
 // M18a2 acceptance: stone in the physics, with no engine change (AC-M18-10). Logic only.
 //
 // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-10): nothing under src/physics/ names masonry or stone; a stone member
@@ -201,7 +202,7 @@ describe('AC-M18-10: determinism and time of the Stone arch reference', () => {
   it('AC-M18-10: its fingerprint (and the wrong attempt’s) matches tests/fixtures/determinism/hashes-world.json', () => {
     const stored = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/determinism/hashes-world.json'), 'utf8')) as { runs: Record<string, { frames: number; checkpoints: string[] }> };
     const level = stoneArch();
-    expect(Object.keys(stored.runs).sort()).toEqual(['stone-arch/reference', 'wrong/stone-arch']);
+    expect(Object.keys(stored.runs), 'the Stone arch’s two runs are stored (the viaduct’s are added by M18b1)').toEqual(expect.arrayContaining(['stone-arch/reference', 'wrong/stone-arch'])); // M18b1 revision
     const ref = hashRunOn(level, referenceDesign(level));
     expect(ref.frames, 'fixture check: a full crossing').toBeGreaterThan(300);
     expect(ref).toEqual(stored.runs['stone-arch/reference']);

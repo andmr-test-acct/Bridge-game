@@ -3,7 +3,7 @@
 // contract (docs/acceptance/M06-game-loop.md).
 import type { Game } from '../game';
 import { assistedLine, starsLabel } from '../learning/hints';
-import { ALL_LEVELS, packLabelOf } from '../levels/packs';
+import { ALL_LEVELS, packLabelOf, packOf } from '../levels/packs';
 import { levelTitle } from './level-title';
 import type { StarState } from '../scoring/stars';
 import { starStates } from '../scoring/stars';
@@ -88,7 +88,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   // Result panel over the frozen scene; the backdrop counts as "Back to build".
   const backdrop = el('div', { class: 'result-backdrop', 'data-testid': 'result-backdrop' });
   backdrop.addEventListener('click', (e) => {
-    if (e.target === backdrop) game.leaveResult('back');
+    if (e.target === backdrop && !game.cardView && game.bookPack === null) game.leaveResult('back');
   });
   const panel = el('div', { class: 'result-panel', 'data-testid': 'result-panel', role: 'dialog', 'aria-label': 'Result' });
   const title = el('h2', { 'data-testid': 'result-title' });
@@ -112,14 +112,29 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const back = button('result-back', 'Back to build', () => game.leaveResult('back'), 'primary');
   const next = iconise(button('result-next', 'Next level', () => game.leaveResult('next')));
   // After a pass with a next level, Next level is the main button (AC-M13-14); otherwise Back to build is.
-  const setPrimary = (forward: boolean) => {
+  const setPrimary = (forward: boolean, book = false) => {
     next.classList.toggle('primary', forward);
-    back.classList.toggle('primary', !forward);
+    bookBtn.classList.toggle('primary', book);
+    back.classList.toggle('primary', !forward && !book);
   };
+  // The real bridge behind a passed world level, and at the pack's last level the main button (M18b1, AC-M18-17, AC-M18-18).
+  const about = button('result-about-bridge', 'About the real bridge', () => game.openCard(game.level.id, 'result'));
+  const bookBtn = button('result-bridge-book', 'Bridge book', () => {
+    const pack = packOf(game.level.id);
+    if (pack) game.openBook(pack.id);
+  });
   const toLevels = button('result-levels', 'Level select', () => game.leaveResult('levels'));
   const replay = iconise(button('result-replay', 'Replay', () => game.openReplay()));
   replay.title = 'Watch the test again: scrub, step and slow it down';
-  actions.append(next, back, explain, replay, toLevels);
+  // About the real bridge and Bridge book are on the page only when they apply (M18b1).
+  let actionsKey = '';
+  const placeActions = (withAbout: boolean, withBook: boolean) => {
+    const key = `${withAbout}|${withBook}`;
+    if (key === actionsKey) return;
+    actionsKey = key;
+    actions.replaceChildren(next, ...(withBook ? [bookBtn] : []), back, ...(withAbout ? [about] : []), explain, replay, toLevels);
+  };
+  placeActions(false, false);
   // Two columns, so that the panel fits the bottom band (AC-M13-01): the result on the left, what to do on the right.
   const left = el('div', { class: 'result-left' });
   const right = el('div', { class: 'result-right' });
@@ -135,7 +150,12 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
     if (game.screen === 'menu') return;
-    if (game.screen === 'levels') {
+    if (game.cardView || game.bookPack !== null) {
+      if (game.cardView) game.closeCard();
+      else game.closeBook();
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    } else if (game.screen === 'levels') {
       game.back();
       e.preventDefault();
     } else if (game.replay) {
@@ -166,7 +186,16 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
           ...packs.map((p) => {
             const section = el('section', { class: 'level-pack', 'data-testid': 'level-pack', 'data-pack': p.id });
             // With only one section the heading would say nothing, so the level select looks as it did before M18.
-            if (packs.length > 1) section.append(el('h3', { 'data-testid': 'level-pack-title' }, p.title));
+            if (packs.length > 1) {
+              const head = el('div', { class: 'level-pack-head' });
+              head.append(el('h3', { 'data-testid': 'level-pack-title' }, p.title));
+              // A pack other than the first has a bridge book, once it is open (M18b1, AC-M18-18).
+              if (p.id !== 'main' && p.open) {
+                const n = game.bookCount(p.id);
+                head.append(button('level-bridge-book', `Bridge book (${n.have} of ${n.total})`, () => game.openBook(p.id), 'level-bridge-book'));
+              }
+              section.append(head);
+            }
             if (!p.open) section.append(el('p', { class: 'level-pack-lock', 'data-testid': 'level-pack-lock' }, `Get a star on any ${p.need} levels above to open these. You have ${p.have} of ${p.need}.`));
             const tiles = el('div', { class: 'level-grid' });
             tiles.append(
@@ -252,7 +281,8 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       banner.hidden = compact || !r.banner;
       setText(banner, r.banner ?? '');
       next.hidden = !r.canGoNext;
-      setPrimary(r.canGoNext);
+      placeActions(r.passed && !!r.card, game.bookAtEnd);
+      setPrimary(r.canGoNext, game.bookAtEnd);
       // Enter goes on to the next level: it has the keyboard focus when the panel appears.
       if (focusedFor !== r) {
         focusedFor = r;
