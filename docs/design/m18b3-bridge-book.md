@@ -1,5 +1,9 @@
 # M18b3 bridge book: mock-up notes (design check, 2026-12-20)
 
+## Chosen (the user, 2026-12-20): option C2 = C (passport) on A's grape cover
+C's ruled cream paper, taped-in postcard drawing and stamp slots, on A's deep-grape cover (`#3f1f5c`) with A's numbered ribbon tabs on the right edge (both the tabs and the six slots are `bridge-book-entry`-style controls; build one set and style it, or keep the tabs only on laptop if the footer feels crowded; recommend tabs plus slots, as drawn). Screenshots: `mockups/m18b3-{laptop,ipad}-c2-{open,locked}.jpg`; open the HTML with no parameters. Settled: the book opens on the newest stamped spread (spread 1 if none); the stamp shows name, place and PASSED. The stamp sits on the paper, only its top edge overlapping the postcard's corner, so the drawing stays clear and the stamp text reads. A locked spread has no button by default (question 3 still open). Rechecked at both sizes: every control at least 48 px (tabs 52 x 58), text at least 14 px, no page scroll.
+The rest of this file describes A, B and C as first shown; where it says A or C, read C2.
+
 For the user to approve before AC-M18-16 and AC-M18-18 are revised. Open `docs/design/mockups/m18b3-bridge-book.html` in a browser. Parameters: `?o=A|B|C` (option), `?s=passed|locked|card|drawings`, `?i=0..5` (spread). Sample "about" wording is invented to fill the layout; the real text comes only from verified rows of `docs/ideas/m18-bridge-facts.md`.
 
 ## Screenshots (deviceScaleFactor 1, JPEG; laptop 1280 x 800, iPad landscape 1024 x 768)

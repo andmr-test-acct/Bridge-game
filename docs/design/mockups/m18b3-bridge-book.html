@@ -68,11 +68,22 @@ body.C .frame svg{border:2px solid var(--ink)}
 .mini.cur{outline:3px solid var(--grape);outline-offset:2px}
 .mini.passed{background:var(--tint);color:var(--grape)}
 .mini.locked{border-style:dashed;color:#7d7a90}
+/* Option C2 (chosen): passport C on A's grape cover, with A's numbered side tabs plus the stamp slots */
+body.C2 .page{background:repeating-linear-gradient(transparent 0 31px,rgba(91,88,112,.18) 31px 32px),var(--cream)}
+body.C2 .minis{display:flex;gap:8px}
+body.C2 .frame{transform:rotate(-1.5deg);border:0;outline:2px dashed var(--ink);outline-offset:-8px;padding:14px;background:#fff;box-shadow:0 3px 0 var(--lip),0 0 0 2px var(--ink)}
+body.C2 .frame svg{border:2px solid var(--ink)}
+body.C2 .stampbox{right:-6px;bottom:-124px;width:176px;height:176px}
+body.C2 .cap{margin-top:16px}
+body.C2 .tab.cur{background:var(--cream)}
+body.C2 .mini.cur{outline-color:#fff}
 /* iPad landscape and smaller */
 @media (max-width:1100px){
  .page{padding:18px 22px 16px}
  .right h3{font-size:27px} .place{font-size:17px;margin-bottom:10px} .about{font-size:17px}
  .stampbox{width:128px;height:128px;right:-10px;bottom:-52px}
+ body.C2 .stampbox{width:140px;height:140px;right:-4px;bottom:-104px}
+ .mini{width:48px;height:48px}
  .locked-h{font-size:22px}
  .wrap{width:min(1180px,calc(100vw - 20px));height:min(740px,calc(100vh - 20px))}
 }
@@ -88,7 +99,7 @@ body.C .frame svg{border:2px solid var(--ink)}
 <div id="root"></div>
 <script>
 const q=new URLSearchParams(location.search);
-const opt=q.get('o')||'A', st=q.get('s')||'passed', idx=+(q.get('i')||0);
+const opt=q.get('o')||'C2', st=q.get('s')||'passed', idx=+(q.get('i')||0);
 document.body.className=opt;
 /* ---- the three drawings. Palette from brief 1.2 / 1.3 / section 2 only. ---- */
 const INK='#1e1b2e';
