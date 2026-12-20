@@ -1,6 +1,6 @@
 // M18a2 part of the test-hook contract (docs/acceptance/M18-real-bridges.md, "Conventions (M18a2)", "Test hooks").
 // Kept apart from hook-m14.ts until the build merges it in. No new hook method: getDrawnStructure() (M14) now also reports stone.
-//   a stone member (material 'masonry') is drawn with pattern 'mortar'; its fill is '#c2b49c'; its width is memberWidthPx('masonry', zoom).
+//   a stone member (material 'masonry') is drawn with pattern 'mortar'; its fill is '#aca69c' (the light tint; revised 2026-12-19, Direction B: three detail entries, mortar #3d3830, highlight #c9c4ba, dark #948e84); its width is memberWidthPx('masonry', zoom).
 // When the build widens hook-m14.ts's MaterialId ('masonry') and MemberPattern ('mortar'), these two types can go.
 import type { Page } from '@playwright/test';
 import type { DrawnMember, DrawnStructure } from './hook-m14';

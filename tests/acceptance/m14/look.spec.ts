@@ -1,3 +1,4 @@
+// Revised 2026-12-18 for M18a2 (AC-M14-02, AC-M14-03): the level tiles are read from the main section (the second pack's tile is in another section), and the swatch loop covers the four main materials. Changed lines end with "M18a2 revision". Needs MAIN_MATERIAL_IDS and the level select's pack sections (M18a1).
 // M14a acceptance, the browser wiring (AC-M14-02, 03, 04): the pixels of an outlined member, the default zoom read from the
 // app on every level, the toolbar's swatches, and the hook following Test mode and Force Analysis.
 //
@@ -10,7 +11,7 @@
 // The default zoom is read with getCamera() after the level opens (the framing of AC-M13-02, at the pinned font), never
 // hard-coded. Everything here uses the fake clock (useTestBuild).
 import { expect, test, type Page } from '@playwright/test';
-import { MATERIAL_IDS, type MaterialId } from '../../../src/core/materials';
+import { MAIN_MATERIAL_IDS, type MaterialId } from '../../../src/core/materials'; // M18a2 revision
 import { memberWidthPx } from '../../../src/render/looks';
 import { SCENE_CANVAS } from '../../support/hook';
 import { fastForwardUntil } from '../../support/clock';
@@ -101,7 +102,7 @@ for (const [name, size] of [
     await page.setViewportSize(size);
     await openApp(page, build.url());
     await byTestId(page, 'menu-play').click();
-    const LEVEL_IDS = await byTestId(page, 'level-tile').evaluateAll((ts) => ts.map((t) => t.getAttribute('data-level-id') ?? ''));
+    const LEVEL_IDS = await page.locator('[data-testid="level-pack"][data-pack="main"] [data-testid="level-tile"]').evaluateAll((ts) => ts.map((t) => t.getAttribute('data-level-id') ?? '')); // M18a2 revision: the main section's tiles
     expect(LEVEL_IDS.length, 'ten levels').toBe(10);
     await seedProgress(page, build.url(), Object.fromEntries(LEVEL_IDS.map((id) => [id, { stars: 1, best: null, last: null }])));
     const seen: string[] = [];
@@ -123,8 +124,8 @@ for (const [name, size] of [
 
 test('AC-M14-03: each material button’s swatch has the new fill as its background and a 1 px #1e1b2e border', async ({ page }) => {
   await openAt(page, build.url(), LAPTOP, 'heavy-river'); // all four materials are allowed here
-  const fills: Record<MaterialId, string> = { road: '#3a3d4a', wood: '#e39a4a', steel: '#8fb0d8', cable: '#d0d6de' };
-  for (const id of MATERIAL_IDS) {
+  const fills: Record<(typeof MAIN_MATERIAL_IDS)[number], string> = { road: '#3a3d4a', wood: '#e39a4a', steel: '#8fb0d8', cable: '#d0d6de' }; // M18a2 revision
+  for (const id of MAIN_MATERIAL_IDS) { // M18a2 revision: Heavy river shows the four main materials; stone's swatch is tested in tests/acceptance/m18/stone-look.spec.ts
     const button = byTestId(page, `material-${id}`);
     await expect(button, `${id} button`).toBeVisible();
     const swatch = button.locator('.swatch');

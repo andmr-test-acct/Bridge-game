@@ -1,6 +1,7 @@
 // Pieces several rules share: the "What happened" sentences for a failed member or anchor, Force Analysis's figure
 // beside the test's (decision 5), and See it's targets for a failed member (M9, AC-M9-11, AC-M9-14). DOM-free.
-import { capital, kn, pct, pctAcross } from '../format';
+import { materialName } from '../../core/materials';
+import { kn, pct, pctAcross } from '../format';
 import type { Context } from './context';
 import type { Focus, SeeItTarget } from './types';
 
@@ -14,7 +15,7 @@ function when(ctx: Context): string {
 /** "Wood member M14 failed in buckling at 100% of its capacity (… kN against … kN) when the truck's front wheels were 66% across." */
 export function memberSentence(ctx: Context): string {
   const f = ctx.result.failure!;
-  return `${capital(f.material ?? 'unknown')} member ${f.memberId} failed in ${f.mode} at ${pct(f.utilisation)}% of its capacity (${kn(f.force)} kN against ${kn(f.capacity)} kN) ${when(ctx)}`;
+  return `${materialName(f.material ?? 'unknown')} member ${f.memberId} failed in ${f.mode} at ${pct(f.utilisation)}% of its capacity (${kn(f.force)} kN against ${kn(f.capacity)} kN) ${when(ctx)}`;
 }
 
 /** "Soil anchor A1 pulled out: the ground had to hold … kN but can hold only … kN (…%), when …" */

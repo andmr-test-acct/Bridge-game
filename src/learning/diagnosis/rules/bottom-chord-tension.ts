@@ -20,6 +20,8 @@ function hasMemberBelow(ctx: Context, id: string, mid: Vec2): boolean {
 export function isMidSpanBottomChord(ctx: Context): boolean {
   const f = ctx.result.failure;
   if (!f?.memberId || f.mode !== 'tension') return false;
+  // A stone bottom chord gets the stone card (generic), not 'make the truss deeper ... use steel' (M18a2).
+  if (f.material === 'masonry') return false;
   const g = ctx.geometry(f.memberId);
   if (!g || g.length === 0) return false;
   if (Math.abs(g.b.y - g.a.y) > 0.01 * g.length) return false;

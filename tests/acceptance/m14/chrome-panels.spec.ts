@@ -142,7 +142,9 @@ for (const vp of VIEWPORTS) {
           // Only a restyled panel proves the border's pixel came out of the padding.
           expect(f.style.borderTop, `${state}: ${k} is restyled`).toBe(`2px solid ${INK_RGB}`);
           const now = [f.rect.x, f.rect.y, f.rect.width, f.rect.height];
-          for (let i = 0; i < 4; i++) expect(near(now[i], was[i], 0.5), `${state}: ${k} ${['x', 'y', 'width', 'height'][i]} was ${was[i]}, now ${now[i]}`).toBe(true);
+          // M18a2 revision (found 2026-12-19; the user chose this): the level select's card grows with the world pack's section, so only its x and width are compared.
+          const sides = state === 'level-select' && k === 'screen-card' ? [0, 2] : [0, 1, 2, 3]; // M18a2 revision
+          for (const i of sides) expect(near(now[i], was[i], 0.5), `${state}: ${k} ${['x', 'y', 'width', 'height'][i]} was ${was[i]}, now ${now[i]}`).toBe(true); // M18a2 revision
           compared++;
         }
       });
