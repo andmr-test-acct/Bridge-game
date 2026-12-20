@@ -34,12 +34,13 @@ const spec = () => stoneViaduct() as Spec;
 const stars = (level: LevelSpec, cost: number) => (cost > level.budget ? 0 : cost <= level.stars!.three ? 3 : cost <= level.stars!.two ? 2 : 1);
 
 describe('AC-M18-19: the level’s geometry', () => {
-  it('AC-M18-19: the world pack lists the Stone arch, then the Stone viaduct; id "stone-viaduct", name "Stone viaduct", pack "world", difficulty 4, a mood from the list', () => {
+  it('AC-M18-19: the world pack lists the Stone arch, then the Stone viaduct; id "stone-viaduct", name "Stone viaduct", pack "world", difficulty 4, mood "river-dusk" (Revised 2026-12-20: Heavy river\'s background)', () => {
     expect(worldPack().levels.map((l) => l.id).slice(0, 2)).toEqual(['stone-arch', 'stone-viaduct']);
     const l = spec();
     expect([l.id, l.name, l.pack]).toEqual(['stone-viaduct', 'Stone viaduct', 'world']);
     expect(l.difficulty, 'difficulty 4 (check in play-test), and never below the Stone arch’s 3').toBe(4);
     expect(MOOD_IDS as readonly string[]).toContain(l.mood);
+    expect(l.mood, 'Revised 2026-12-20 (the user): the viaduct uses Heavy river’s mood').toBe('river-dusk');
   });
 
   it('AC-M18-19: banks with vertical faces at x = 0 and x = 24, road (0, 0) to (24, 0), goal x = 25; A1 (0, 0) pin, A2 (24, 0) roller, A3 (0, −1.5) pin, A4 (24, −1.5) pin', () => {

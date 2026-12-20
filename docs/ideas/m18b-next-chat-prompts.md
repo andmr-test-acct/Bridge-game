@@ -1,4 +1,6 @@
-# Prompts for the next two M18 chats (written 2026-12-19)
+# Prompts for the next M18 chats (written 2026-12-19; updated 2026-12-20 after the M18b1 play-test)
+
+Order: 1 the M18b1 build, 3 the M18b3 criteria pass, then 2 M18b2's tests (after M18b3 is planned).
 
 ## 1. M18b1 build chat
 
@@ -19,6 +21,7 @@ Settled with the user (2026-12-19), already in the criteria:
 3. The "needs a card" rule goes in `validateLevelFully`; `validate-levels --pack world` reports it.
 4. `getResult().card` is the card's name on every pass of a world level; null on main levels and the sandbox. `firstPass` alone decides whether the card opens by itself.
 5. The size test after M18b (at most 330,000 bytes) is yours: write or revise it with a measured number.
+6. *Twentieth batch (2026-12-20, after the play-test):* every card has a `link` to the bridge's English Wikipedia page ("Read more on Wikipedia", `bridge-card-link`; `bridge-book-link` on open book entries; new tab), and the Stone viaduct's mood is `river-dusk`. The draft fixture and the tests already have both. Don't build pier choice, drawings or the diary book: that is M18b3.
 
 The Stone viaduct (24 m, revised 2026-12-19): pier slots P1 (8, −1.5) and P2 (16, −1.5) at $1,700; `gridSpacing` 0.25; build area y −4 to 0; car; Road and Stone. Reference $10,650 (robust, wins 9.52 s); budget $13,200, ★★ $11,420, ★★★ $9,630; calibration $9,177 (seed 1, 300 steps). `WORLD_RESTRICTED_RUNS['stone-viaduct'] = ['pier-without', 'one-pier']` and the two `WORLD_LESSONS` rows of AC-M18-19. Store the restricted results with `npm run optimize-level -- stone-viaduct --write --restricted --steps 300 --seed 1` (**step count, never a time limit**; about 15 minutes in all: run it with `npm run test:frozen` as a tracked background task). Both must find no design.
 
@@ -30,7 +33,7 @@ Re-run (per "What the build chat re-runs (M18b)"): unit, the M18b1 ids (`npm run
 
 ## 2. M18b2 test chat (planning)
 
-You are a PLANNING chat for the bridge game (CLAUDE.md "Planning chat"). Work on branch `claude/gallant-goldberg-0pilmn` (merge `main` into it first). Never change `src/`. Task: write the failing acceptance tests for slice **M18b2** (AC-M18-22 to 27: the train (locomotive and two 8 t wagons), "the train" in running text, the sandbox's "Train (28.0 t)", the train's looks, and the Railway truss level). Do not start M18c.
+You are a PLANNING chat for the bridge game (CLAUDE.md "Planning chat"). Work on branch `claude/gallant-goldberg-0pilmn` (merge `main` into it first). Never change `src/`. Task: write the failing acceptance tests for slice **M18b2** (AC-M18-22 to 27: the train (locomotive and two 8 t wagons), "the train" in running text, the sandbox's "Train (28.0 t)", the train's looks, and the Railway truss level). Do not start M18c. Read the M18b3 outline too (it comes first and may change the card fields).
 
 Read first (narrowly): CLAUDE.md; `docs/PLANNING-SESSION.md` ("Start here"); `.claude/agents/test-writer.md`; `docs/TESTING.md`. In `docs/acceptance/M18-real-bridges.md`: the Status line, "Calibration notes", the M18b2 section (Conventions, AC-M18-22 to 27, "Implementation tests expected", "Manual sign-off (M18b2)", CI budget), "Earlier criteria and tests that M18b affects" (the four M18b2 rows: AC-M5-20 vehicle picker, the M5 `vehicles` unit test, AC-M14-09 and AC-M14-10/11), "What the build chat re-runs (M18b)", "Settled (M18b questions)" and "Pass 2 probes (M18b)". Look at the M18b1 tests you build on: `tests/acceptance/m18/card*.ts`, `bridge-book.spec.ts`, `tests/support/hook-m18b1.ts`, `tests/m18-updates/README.md`.
 
@@ -48,3 +51,16 @@ Then run the test-writer agent (Sonnet, medium) for M18b2, with these rules:
 - Update `docs/PLANNING-SESSION.md` ("Start here") when you finish, and push.
 
 Final report to the user, about 40 lines: tests per criterion, which fail and why, the replacement copies, measured CI time against the budget, and numbered questions (each with a recommendation).
+
+## 3. M18b3 criteria chat (planning)
+
+You are a PLANNING chat for the bridge game (CLAUDE.md "Planning chat"). Work on branch `claude/gallant-goldberg-0pilmn` (merge `main` into it first). Never change `src/`. Task: write the criteria for slice **M18b3** (the M18b1 play-test changes), outlined in `docs/acceptance/M18-real-bridges.md` under "## M18b3". Criteria only: no tests until the user approves.
+
+Read first (narrowly): CLAUDE.md; `docs/PLANNING-SESSION.md` ("Start here"); the M18b1 and M18b3 sections of the criteria file; `docs/ideas/m18-bridge-facts.md`; `docs/design/brief.md`.
+
+The user decided (2026-12-20):
+1. **Pier choice:** the Stone viaduct offers five slots, at x = 6, 8, 12, 16 and 18 (at −1.5). Probe first, with the requirements-writer, on a scratch worktree of the latest branch with stone (`main` once M18b1 merges). One pier must still fail; re-probe the budget, stars, known designs and both lesson rows (`--steps 300`, never a time limit; run long ones with `npm run test:frozen` as tracked background tasks). If one pier wins with some slot, say so and give options.
+2. **Pictures:** a drawing of each bridge in the game's own style (no photos), about 1 to 2 KB each; the Wikipedia link is the way to photos.
+3. **The bridge book:** larger, a travel diary with pages, one bridge per spread, a stamp when passed (an empty outline while locked), and a new card field `about` (one or two sentences about the bridge, from verified facts only; mark any fact not there "to source"). The book shows `about`, not the physics `why`. Ask the design-reviewer agent for a mock-up first (laptop and iPad landscape), for the user to approve.
+
+New criteria take the next free IDs after AC-M18-45; revisions to AC-M18-16, 18, 19 and 20 are dated. Estimate size and CI time. Give the user numbered questions, each with a recommendation. Commit small, push, and update `docs/PLANNING-SESSION.md` before you stop.
