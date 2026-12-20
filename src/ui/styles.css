@@ -1609,3 +1609,17 @@
   min-width: 44px;
   min-height: 44px;
 }
+#ui .bridge-card-link,
+#ui .bridge-book-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--accent, #4b2a8a);
+}
+#ui .bridge-book-entry {
+  cursor: pointer;
+  border: 2px solid #1a1a2e;
+  border-radius: 8px;
+  background: #fff;
+}

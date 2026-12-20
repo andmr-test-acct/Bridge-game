@@ -4,7 +4,7 @@
   "name": "Stone viaduct",
   "difficulty": 4,
   "pack": "world",
-  "mood": "river-morning",
+  "mood": "river-dusk",
   "tags": [
     "rock",
     "arch",
@@ -1293,6 +1293,7 @@
     "why": "A stone arch can only be so long and flat, so stone bridges cross wide rivers as a row of short arches on piers, each kept squeezed.",
     "more": [
       "Pont du Gard, France"
-    ]
+    ],
+    "link": "https://en.wikipedia.org/wiki/Charles_Bridge"
   }
 }

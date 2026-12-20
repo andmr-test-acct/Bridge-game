@@ -221,6 +221,7 @@ function checkCard(c: unknown, err: Err): void {
     if (typeof v !== 'string' || !v.trim()) err(`card.${field}`, 'must be a non-empty string');
     else if (v.length > max) err(`card.${field}`, `is ${v.length} characters long (at most ${max})`);
   }
+  if (typeof c.link !== 'string' || c.link.length > 120 || !/^https:\/\/en\.wikipedia\.org\/wiki\/\S+$/.test(c.link)) err('card.link', 'must be a link to a page on en.wikipedia.org');
   const more = c.more;
   if (!Array.isArray(more) || more.length > 4) return err('card.more', 'must be a list of at most 4 names');
   more.forEach((m, i) => {

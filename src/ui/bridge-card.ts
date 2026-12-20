@@ -30,6 +30,7 @@ export function mountBridgeCard(root: HTMLElement, game: Game): BridgeCardView {
   const span = el('div', { class: 'bridge-card-span', 'data-testid': 'bridge-card-span' });
   const why = el('p', { class: 'bridge-card-why', 'data-testid': 'bridge-card-why' });
   const more = el('p', { class: 'bridge-card-more', 'data-testid': 'bridge-card-more' });
+  const link = el('a', { class: 'bridge-card-link', 'data-testid': 'bridge-card-link', target: '_blank', rel: 'noopener' }, 'Read more on Wikipedia');
   const play = el('button', { type: 'button', class: 'primary bridge-card-play', 'data-testid': 'bridge-card-play' }, 'Play this level');
   play.addEventListener('mousedown', (e) => e.preventDefault());
   play.addEventListener('click', () => {
@@ -70,10 +71,21 @@ export function mountBridgeCard(root: HTMLElement, game: Game): BridgeCardView {
         bookKey = key;
         list.replaceChildren(
           ...entries.map((e) => {
-            const item = el('button', { type: 'button', class: 'bridge-book-entry', 'data-testid': 'bridge-book-entry', 'data-level-id': e.levelId, 'data-state': e.state });
+            const item = el('div', { class: 'bridge-book-entry', 'data-testid': 'bridge-book-entry', 'data-level-id': e.levelId, 'data-state': e.state });
             if (e.state === 'open' && e.card) {
               item.append(el('span', { class: 'bridge-book-name' }, e.card.name), el('span', { class: 'bridge-book-place' }, e.card.place), el('span', { class: 'bridge-book-level' }, `Level ${e.number} · ${e.name}`));
+              const a = el('a', { class: 'bridge-book-link', 'data-testid': 'bridge-book-link', href: e.card.link, target: '_blank', rel: 'noopener' }, 'Read more on Wikipedia');
+              a.addEventListener('click', (ev) => ev.stopPropagation());
+              item.append(a);
+              item.setAttribute('role', 'button');
+              item.tabIndex = 0;
               item.addEventListener('click', () => game.openCard(e.levelId, 'book'));
+              item.addEventListener('keydown', (ev) => {
+                if (ev.target === item && (ev.key === 'Enter' || ev.key === ' ')) {
+                  ev.preventDefault();
+                  game.openCard(e.levelId, 'book');
+                }
+              });
             } else {
               item.append(el('span', { class: 'bridge-book-locked' }, `Pass Level ${e.number} · ${e.name} to add this card.`));
             }
@@ -99,11 +111,12 @@ export function mountBridgeCard(root: HTMLElement, game: Game): BridgeCardView {
     setText(year, data.year);
     setText(span, data.span);
     setText(why, data.why);
+    link.setAttribute('href', data.link);
     setText(more, data.more.length ? `More like this: ${listAnd(data.more)}` : '');
     const shape = `${data.more.length > 0}|${view.from}`;
     if (shape !== cardShape) {
       cardShape = shape;
-      card.replaceChildren(close, kicker, name, place, year, span, why, ...(data.more.length ? [more] : []), ...(view.from === 'book' ? [play] : []));
+      card.replaceChildren(close, kicker, name, place, year, span, why, ...(data.more.length ? [more] : []), link, ...(view.from === 'book' ? [play] : []));
     }
     if (view.from === 'book') {
       card.style.left = '';

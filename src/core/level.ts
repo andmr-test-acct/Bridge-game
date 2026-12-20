@@ -76,6 +76,8 @@ export interface BridgeCard {
   why: string;
   /** 0 to 4 other bridges of the same type, each "<name>, <country>". */
   more: string[];
+  /** A page on en.wikipedia.org about the bridge, opened in a new tab (M18b1, revised 2026-12-20). */
+  link: string;
 }
 
 export interface LevelSpec {
