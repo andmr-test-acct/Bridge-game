@@ -38,7 +38,8 @@ For M18b3 point 1 (pier choice). Probes only: no criterion is changed here.
 
 - No two-pier set beats $9,177, so **if the slot at 12 is dropped, the budget and stars don't change**: `calibrate(9177, 4)` → budget **$13,200**, ★★ **$11,420**, ★★★ **$9,630** (as now). The 6/18 and 6/16 designs earn ★★ ($9,410 and $9,693 are between $9,630 and $11,420).
 - **If the slot at 12 stays** and one pier becomes a fair answer, the best is $8,151: `calibrate(8151, 4)` → budget **$11,700**, ★★ **$10,130**, ★★★ **$8,550**. The reference ($10,650) would then earn one star only, and the $9,177 known design ★★.
-- The five-slot recalibration (`optimize-level stone-viaduct --dir lv5w --start reference --steps 300 --seed 1 --write --restricted`, 16 pier sets then the two restricted runs) was still running after 35 minutes of CPU when this note was written; see "Still to run".
+- *Probed:* the five-slot recalibration through `npm run test:frozen -- optimize-level stone-viaduct --dir lv5w --start reference --steps 300 --seed 1 --write --restricted` (known designs as on the branch; the 16 sets took about 58 minutes) → "piers none: no checked design within the budget; piers P1 … P5: no checked design within the budget; **piers P1, P2: $9,177**; every other pair: no checked design within the budget … best checked design costs **$9,177** (the reference costs $10,650), after 300 of 300 steps (seed 1). Would set: budget $13,200 → $13,200; ★★ $11,420 → $11,420; ★★★ $9,630 → $9,630." then "pier-without: no checked design found within the budget".
+  - So **the optimiser alone misses every new set**, including the one-pier $8,151 and the $9,410 and $9,693 pairs that it finds once it starts from a hand-built design. Stored results from the branch's known designs would understate the level: the budget looks unchanged, and the one-pier row "passes".
 
 ## 3. Known design and wrong attempt
 - *Probed:* `probe stone-viaduct --design known9177.json --margin` (five slots) → "Cost **$9,177** of budget $13,200 (70%) … governs: member M49 at 63% … win (reached_goal) after 9.5 s … **Margin: passes, robust**". It buys "P1, P2", which still load as 8 and 16.
@@ -64,5 +65,6 @@ Measured with a scratch browser test on the five-slot build (`worldToScreen`, `g
 4. **Widen the river again** so the middle slot leaves arches over 15 m (about 32 m). Not probed; it changes the framing (smaller on the iPad) and every number.
 
 ## Still to run
-- The five-slot `--write --restricted` run (in the scratch worktree), for the full per-set report; and, for option 1, the same with four slots, then `npm run lessons -- --pack world` on the recalibrated file. Expected: best $9,177 for P1, P2; restricted runs find nothing (the 6/8/16/18 singles all fail by hand too).
+- For option 1, the same `--write --restricted` run with four slots (started in the scratch worktree, with the 6/18 and 6/16 hand-built designs added to the known designs as starts), then `npm run lessons -- --pack world` on the recalibrated file. Expected: best $9,177 for P1, P2; restricted runs find nothing (the 6/8/16/18 singles all fail by hand too).
+- **For the build:** whichever option, add the hand-built designs for the new sets to `tests/fixtures/known-designs/stone-viaduct.json` (they are starts), or the stored runs will miss them.
 - Sets with P4 in pairs (not needed unless option 2).
