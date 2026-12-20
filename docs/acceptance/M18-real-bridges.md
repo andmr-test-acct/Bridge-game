@@ -600,13 +600,14 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
 - **E2E:** none new (WF-11 already reaches the pack's level select).
 
 ### Manual sign-off (M18b1)
-- [ ] The card arrives at the right moment and doesn't get in the way of Next; you want to read it.
-- [ ] "Inspired by a real bridge" reads right; the year and span phrases make sense; "More like this" is short.
-- [ ] **Card facts:** each shipped card's facts match `docs/ideas/m18-bridge-facts.md`, and you've picked the main example for each (Stone arch, Stone viaduct).
-- [ ] The bridge book feels like a reward; locked entries don't spoil the real bridge.
-- [ ] Stone viaduct: it's clear you need the piers; three short arches feel like a stone viaduct; the piers read apart from the stone (concrete against stone: the design check's note, item 11).
-- [ ] Budget ($13,200) and stars (★★ $11,420, ★★★ $9,630) feel fair. *Revised 2026-12-19 (the user: one pier was enough at 18 m; 24 m closes it)* Before: $11,900, ★★ $10,300, ★★★ $8,700.
-- [ ] Stone viaduct at 24 m: the whole river fits on the iPad, and placing joints on the 0.25 m grid isn't fiddly (or zoom helps).
+- [x] The card arrives at the right moment and doesn't get in the way of Next; you want to read it.
+- [x] "Inspired by a real bridge" reads right; the year and span phrases make sense; "More like this" is short.
+- [x] **Card facts:** each shipped card's facts match `docs/ideas/m18-bridge-facts.md`, and you've picked the main example for each (Stone arch, Stone viaduct).
+- [x] The bridge book feels like a reward; locked entries don't spoil the real bridge.
+- [x] Stone viaduct: it's clear you need the piers; three short arches feel like a stone viaduct; the piers read apart from the stone (concrete against stone: the design check's note, item 11).
+- [x] Budget ($13,200) and stars (★★ $11,420, ★★★ $9,630) feel fair. *Revised 2026-12-19 (the user: one pier was enough at 18 m; 24 m closes it)* Before: $11,900, ★★ $10,300, ★★★ $8,700.
+- [x] Stone viaduct at 24 m: the whole river fits on the iPad, and placing joints on the 0.25 m grid isn't fiddly (or zoom helps).
+- *Signed off 2026-12-20 (the user: "play tested - everything looks good"), including the Wikipedia links and the river-dusk background.*
 
 *CI time budget (M18b1, estimate):* about **3 minutes** of new tests: unit and integration about 40 s (the viaduct's margin check about 2 s (a 9.5 s crossing at 24 m); `validate-levels --pack world` about 20 to 30 s with three levels; `lessons --pack world` reads stored results); 5 browser tests (the card, About the real bridge, the book, Bridge book at the last level, the viaduct by touch) at 15 to 30 s each. The viaduct's optimiser runs (about 5 minutes for the best; about 3.5 and 7 minutes for the lesson's two restricted runs, which must use `--steps 300`, not a time limit) stay in `calibrate-check`, outside the acceptance job. *Revised 2026-12-19 (24 m).*
 
