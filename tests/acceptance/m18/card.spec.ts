@@ -67,6 +67,10 @@ test('AC-M18-17: first pass at 1024 x 768: the card opens after the panel with i
   await expect(byTestId(page, 'bridge-card-span')).toHaveText(c.span);
   await expect(byTestId(page, 'bridge-card-why')).toHaveText(c.why);
   await expect(byTestId(page, 'bridge-card-more')).toHaveText(MORE(c));
+  const link = byTestId(page, 'bridge-card-link'); // M18b1 revision 2026-12-20: the Wikipedia link
+  await expect(link).toHaveAttribute('href', c.link);
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', /noopener/);
   const ys = await Promise.all(['kicker', 'name', 'place', 'year', 'span', 'why', 'more'].map(async (k) => (await byTestId(page, `bridge-card-${k}`).boundingBox())!.y));
   expect(ys, 'in order, top to bottom').toEqual([...ys].sort((a, b) => a - b));
   expect(new Set(ys).size, 'each on its own line').toBe(7);

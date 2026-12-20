@@ -4,7 +4,7 @@
  "name": "Stone viaduct",
  "difficulty": 4,
  "pack": "world",
- "mood": "river-morning",
+ "mood": "river-dusk",
  "tags": [
   "rock",
   "arch",
@@ -1291,6 +1291,7 @@
   "why": "TO SOURCE (placeholder, not ship text): why Charles Bridge has many arches on piers.",
   "more": [
    "Pont du Gard, France"
-  ]
+  ],
+  "link": "https://en.wikipedia.org/wiki/Charles_Bridge"
  }
 }

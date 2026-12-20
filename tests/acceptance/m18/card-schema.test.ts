@@ -1,13 +1,14 @@
 // M18b1 acceptance: the bridge card in the level file (AC-M18-16). Logic only.
 //
 // Contract (docs/acceptance/M18-real-bridges.md, Conventions (M18b1) "The card field" and AC-M18-16):
-//   src/core/level.ts: `interface BridgeCard { name; place; year; span; why; more: string[] }` and `LevelSpec.card?: BridgeCard`.
+//   src/core/level.ts: `interface BridgeCard { name; place; year; span; why; more: string[]; link: string }` (link: M18b1 revision 2026-12-20) and `LevelSpec.card?: BridgeCard`.
 //   validateLevel(raw) (src/core/level-schema.ts) returns, for a bad card, these exact strings (one per problem):
 //     `card.<field>: must be a non-empty string`            (missing or empty name, place, year, span or why)
 //     `card.<field>: is <n> characters long (at most <max>)` (name, place 40; year, span 32; why 240)
 //     `card.more: must be a list of at most 4 names`          (more is not a list, or has over 4 entries)
 //     `card.more[<i>]: write it as "<name>, <country>"`       (an entry without a comma-separated country)
 //     `card.more[<i>]: is <n> characters long (at most 48)`
+//     `card.link: must be a link to a page on en.wikipedia.org` (missing, or not "https://en.wikipedia.org/wiki/<page>"; at most 120 characters)
 //   loadLevel throws a LevelError whose message contains them (as for any schema error).
 //   validate-levels: a level whose `pack` is "world" and that has no card fails with the message
 //     `card: every level in the Bridges of the world pack needs a card`; both the library (validateLevelFully(raw)'s report, in a
@@ -29,7 +30,7 @@ import { npmScript, tempDir, writeLevels } from '../../support/validation';
 type Json = Record<string, unknown>;
 const fixture = (n: 1 | 2): Json => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, `tests/fixtures/m18/world-card-fixture-${n}.json`), 'utf8')) as Json;
 const plain = (n: 1 | 2): Json => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, `tests/fixtures/m18/world-fixture-${n}.json`), 'utf8')) as Json;
-const GOOD = { name: 'Fixture Bridge One', place: 'Testville, Nowhere', year: 'built 1900', span: 'one span, 8 m', why: 'A short line.', more: ['Bridge Alpha, Land A'] };
+const GOOD = { name: 'Fixture Bridge One', place: 'Testville, Nowhere', year: 'built 1900', span: 'one span, 8 m', why: 'A short line.', more: ['Bridge Alpha, Land A'], link: 'https://en.wikipedia.org/wiki/Arch_bridge' };
 const withCard = (card: unknown): Json => ({ ...plain(1), card });
 const errorsOf = (raw: unknown): string[] => validateLevel(migrateLevel(raw));
 const cardErrors = (card: unknown) => errorsOf(withCard(card)).filter((e) => e.startsWith('card'));
@@ -82,6 +83,20 @@ describe('AC-M18-16: loadLevel and the card', () => {
     expect(long.length).toBe(52);
     expect(cardErrors({ ...GOOD, more: [long] })).toEqual(['card.more[0]: is 52 characters long (at most 48)']);
     expect(cardErrors({ ...GOOD, more: [`${x(42)}, Land`] }), '48 characters is allowed').toEqual([]);
+  });
+
+  it('AC-M18-16: `link` (Revised 2026-12-20): required, "https://en.wikipedia.org/wiki/<page>", at most 120 characters; else "card.link: must be a link to a page on en.wikipedia.org"', () => {
+    const msg = ['card.link: must be a link to a page on en.wikipedia.org'];
+    const { link: _omit, ...noLink } = GOOD;
+    void _omit;
+    expect(cardErrors(noLink), 'missing').toEqual(msg);
+    for (const bad of ['', 'http://en.wikipedia.org/wiki/Arch_bridge', 'https://example.com/wiki/Arch_bridge', 'https://en.wikipedia.org/', 'https://en.wikipedia.org/wiki/', 7]) {
+      expect(cardErrors({ ...GOOD, link: bad }), String(bad)).toEqual(msg);
+    }
+    const base = 'https://en.wikipedia.org/wiki/';
+    expect(cardErrors({ ...GOOD, link: base + x(120 - base.length) }), '120 characters is allowed').toEqual([]);
+    expect(cardErrors({ ...GOOD, link: base + x(121 - base.length) }), '121 is too long').toEqual(msg);
+    expect(cardErrors({ ...GOOD, link: 'https://en.wikipedia.org/wiki/Alc%C3%A1ntara_Bridge' }), 'an encoded page name').toEqual([]);
   });
 
   it('AC-M18-16: loadLevel throws, with the card message in it', () => {
@@ -146,12 +161,12 @@ describe('AC-M18-16: every world level has a card that passes validation', () =>
   });
 
   it('AC-M18-16: the Stone arch’s verified items: Alcántara Bridge, over the Tagus, Spain, built 104 to 106 AD, largest arch 28.8 m, more: Rialto Bridge, Italy', () => {
-    expect(byId('stone-arch')!.card).toMatchObject({ name: 'Alcántara Bridge', place: 'over the Tagus, Spain', year: 'built 104 to 106 AD', span: 'largest arch 28.8 m', more: ['Rialto Bridge, Italy'] });
+    expect(byId('stone-arch')!.card).toMatchObject({ name: 'Alcántara Bridge', place: 'over the Tagus, Spain', year: 'built 104 to 106 AD', span: 'largest arch 28.8 m', more: ['Rialto Bridge, Italy'], link: 'https://en.wikipedia.org/wiki/Alc%C3%A1ntara_Bridge' });
   });
 
   it('AC-M18-16: the Stone viaduct’s verified items: Charles Bridge, Prague, Czechia, built 1357 to 1402, 16 arches, 516 m long, more including Pont du Gard (its why is not pinned: to source)', () => {
     const card = byId('stone-viaduct')!.card as Json & { more: string[] };
-    expect(card).toMatchObject({ name: 'Charles Bridge', place: 'Prague, Czechia', year: 'built 1357 to 1402', span: '16 arches, 516 m long' });
+    expect(card).toMatchObject({ name: 'Charles Bridge', place: 'Prague, Czechia', year: 'built 1357 to 1402', span: '16 arches, 516 m long', link: 'https://en.wikipedia.org/wiki/Charles_Bridge' });
     expect(card.more.some((m) => m.startsWith('Pont du Gard'))).toBe(true);
     expect(typeof card.why).toBe('string');
   });

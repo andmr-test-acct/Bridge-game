@@ -75,6 +75,8 @@ test('AC-M18-18: the book button reads "Bridge book (n of m)" in the second pack
   expect(e.entries).toEqual([{ levelId: 'world-fixture-1', state: 'open' }, { levelId: 'world-fixture-2', state: 'locked' }]);
   await expect(entries(page).nth(0)).toContainText(cardOf(1).name);
   await expect(entries(page).nth(0)).toContainText(cardOf(1).place);
+  await expect(entries(page).nth(0).getByTestId('bridge-book-link'), 'M18b1 revision 2026-12-20: an open entry links to Wikipedia').toHaveAttribute('href', cardOf(1).link);
+  await expect(entries(page).nth(1).getByTestId('bridge-book-link'), 'a locked entry has no link').toHaveCount(0);
   await expect(entries(page).nth(1)).toContainText('Pass Level 2 · Fixture bridge 2 to add this card.');
   await entries(page).nth(1).click();
   expect((await getCard(page)).open, 'a locked entry opens nothing').toBe(false);

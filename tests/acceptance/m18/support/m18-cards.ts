@@ -12,7 +12,7 @@ import { REPO_ROOT } from '../../../support/repo';
 import type { ResultInfo } from '../../../support/hook';
 
 export const cardLevels = (): Json[] => [1, 2].map((n) => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, `tests/fixtures/m18/world-card-fixture-${n}.json`), 'utf8')) as Json);
-export const cardOf = (n: 1 | 2) => cardLevels()[n - 1].card as { name: string; place: string; year: string; span: string; why: string; more: string[] };
+export const cardOf = (n: 1 | 2) => cardLevels()[n - 1].card as { name: string; place: string; year: string; span: string; why: string; more: string[]; link: string };
 export const cardRef = (id: string) => cardLevels().find((l) => l.id === id)!.reference;
 export const FIX = ['world-fixture-1', 'world-fixture-2'] as const;
 
