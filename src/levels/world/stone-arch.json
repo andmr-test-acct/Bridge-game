@@ -588,5 +588,16 @@
         "material": "masonry"
       }
     ]
+  },
+  "card": {
+    "name": "Alcántara Bridge",
+    "place": "over the Tagus, Spain",
+    "year": "built 104 to 106 AD",
+    "span": "largest arch 28.8 m",
+    "why": "Stone is strong when squeezed but can't resist much pulling, so a stone arch is shaped to keep every stone squeezed.",
+    "more": [
+      "Rialto Bridge, Italy"
+    ],
+    "link": "https://en.wikipedia.org/wiki/Alc%C3%A1ntara_Bridge"
   }
 }

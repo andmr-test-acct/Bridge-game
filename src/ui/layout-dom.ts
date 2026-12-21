@@ -175,6 +175,17 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     if (backdrop) {
       place(backdrop, { x: 0, y: 0, width: viewport.width, height: viewport.height });
     }
+    // The bridge card beside the result panel: in the free rectangle, at its right, so it never covers the panel's buttons (M18b1, AC-M18-17).
+    const bridgeCard = q('[data-testid="bridge-card"]');
+    if (bridgeCard && shown(bridgeCard) && bridgeCard.dataset.from === 'result') {
+      const f = layout.freeRect;
+      const w = Math.max(0, Math.min(340, f.width - 16));
+      bridgeCard.style.width = `${w}px`;
+      bridgeCard.style.left = `${f.x + f.width - w - 8}px`;
+      bridgeCard.style.top = `${f.y + 8}px`;
+      bridgeCard.style.height = 'auto';
+      bridgeCard.style.maxHeight = `${Math.max(0, f.height - 16)}px`;
+    }
     // The compare view fills the free rectangle (AC-M13-01).
     const compare = q('[data-testid="compare-view"]');
     if (compare && shown(compare)) place(compare, layout.freeRect);

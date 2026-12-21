@@ -64,3 +64,22 @@ Three more replacement copies, in `acceptance/m18/`. Each changed line ends with
 - `size-m18a2.spec.ts` pins 321,000 bytes (the size after M18a2). M18b raises the target to 330,000 (AC-M18-16's size note); the build chat writes the M18b size test (not in these slices).
 
 **Checked, no copy needed** (read for assumptions about a one-level world pack, a last-level result panel without a main button, the level select header, and `--pack world` output): `acceptance/m18/{result-panel,level-select,flow,packs,tools,unlocking,toolbar,hint-guide-line,stone-look,size-m18a2,stone-arch-grid,stone-diagnosis,stone-cards-unchanged,stone-material,build}`, `tests/unit/levels/packs.test.ts`, `tests/e2e/wf11-campaign.spec.ts` (and its copy here), `tests/acceptance/m11/{campaign,level-select}.spec.ts`. Those use the two-level fixture pack, where the book and the cards need no change (a fixture level without a card must still work: the book then has nothing to show for it, which M18b1's tests don't touch). `stone-look.spec.ts` and `hint-guide-line.spec.ts` open the Stone arch by tile ID, so the viaduct after it changes nothing; they pass the Stone arch's first pass, where its card opens beside the result panel (they don't use the result panel).
+
+
+# M18b3 (the M18b1 play-test changes: AC-M18-46 to 54)
+
+New tests are at their real paths (`tests/acceptance/m18/b3-*.ts` and `.spec.ts`, helpers `support/m18b3-*.ts`, contract `tests/support/hook-m18b3.ts`). Four replacement copies of M18b1 tests wait in `acceptance/m18/`, because the criteria revise what those tests assert. Each changed line ends `// M18b3 revision`; the first line says what changed. Swap them in **in the same change as the build of M18b3** (the originals fail once the book is a diary, the viaduct has four slots, or a card needs `about` and `picture`). Same swap as above (the sed turns `../../../../src` into `../../../src` and `../../../support` into `../../support`); the `./support/…` imports need no edit.
+
+| File | For | What changes |
+|---|---|---|
+| `acceptance/m18/card-schema.test.ts` | AC-M18-16 | `GOOD` has `about` and `picture`; the card fixtures are the b3 ones (`world-card-b3-1`, `-2`) |
+| `acceptance/m18/bridge-book.spec.ts` | AC-M18-18 | the book is a diary (spreads and tabs, no list; no card opened from it; Play this level and the link in an open spread; none on a locked one); uses the b3 two-level pack |
+| `acceptance/m18/stone-viaduct-level.test.ts` | AC-M18-19 | four slots P1 8, P2 16, P3 6, P4 18; hint 1 "Buy two piers, and build three short arches. Which two is up to you." |
+| `acceptance/m18/stone-viaduct-touch.spec.ts` | AC-M18-20 | all four slots show $1,700 and are bought and sold by tap, each with a 44 x 44 px tap area |
+
+**Fixtures (new names, nothing shared edited):**
+- `tests/fixtures/m18/world-card-b3-1.json`, `-2.json`, `-3.json`: the card fixtures with `about` and `picture` (three levels, for the book's three spreads). **Selectors the swap touches:** the unchanged M18b1 files that read `world-card-fixture-1` and `-2` through `cardLevels()` (`card.spec.ts`, `level-select.spec.ts` and `result-panel.spec.ts` via `support/m18-cards.ts`) need those two fixtures to carry `about` and `picture` once the schema requires them. At the swap, overwrite `world-card-fixture-1.json` and `-2.json` with the `world-card-b3-1.json` and `-2.json` files (they are supersets; only `card.about` and `card.picture` are added). Also read the card (`card.spec.ts`: its layout checks now see the drawing inside the card).
+- `tests/fixtures/m18/stone-viaduct-draft-b3.json`: the checked draft with four slots, the new hint 1, and the card's `about` and `picture` (its card `why` is still the placeholder: ship blocker). It replaces `stone-viaduct-draft.json`, which the build must not copy any more.
+- `tests/fixtures/m18/known-designs-stone-viaduct-b3.json`: **moves to `tests/fixtures/known-designs/stone-viaduct.json`**, replacing M18b1's one-design file (the same step as before; it is a superset).
+- `tests/fixtures/m18/pictures-b3.json`: the three drawings and `about` lines (Stone arch, Stone viaduct, Railway truss), for the build to copy into the level files (the Railway truss's waits for M18b2). 
+- `tests/fixtures/m18/viaduct-one-pier-fails.json`: one-pier designs (one for each slot) that still lose.

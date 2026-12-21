@@ -1,5 +1,5 @@
 {
- "note": "Written 2026-12-18 by M18a2 test-writer, from tests/fixtures/m18/stone-arch-draft.json with the stone entry of AC-M18-09 (scratch copy; src/ untouched): the Stone arch reference and its wrong attempt. Same format and hash as hashes.json (tests/support/m18-determinism.ts). Rewrite deliberately only, as hashes.json. Revised 2026-12-19 (the user: the Stone arch's ledges at -2 m, 0.25 m grid, the $3,111 reference): both runs re-hashed from tests/fixtures/m18/stone-arch-draft.json.",
+ "note": "Written 2026-12-18 by M18a2 test-writer, from tests/fixtures/m18/stone-arch-draft.json with the stone entry of AC-M18-09 (scratch copy; src/ untouched): the Stone arch reference and its wrong attempt. Same format and hash as hashes.json (tests/support/m18-determinism.ts). Rewrite deliberately only, as hashes.json. Revised 2026-12-19 (the user: the Stone arch's ledges at -2 m, 0.25 m grid, the $3,111 reference): both runs re-hashed from tests/fixtures/m18/stone-arch-draft.json. Added 2026-12-19 (M18b1): stone-viaduct/reference and wrong/stone-viaduct, hashed from the shipped Stone viaduct (tests/support/m18-determinism.ts).",
  "runs": {
   "stone-arch/reference": {
    "frames": 330,
@@ -16,6 +16,27 @@
    "frames": 35,
    "checkpoints": [
     "47d0e6b8e67690cd"
+   ]
+  },
+  "stone-viaduct/reference": {
+   "frames": 571,
+   "checkpoints": [
+    "6efbd855aa6dad45",
+    "632ce0f8b2b6756c",
+    "fac7bc5ee42e6c68",
+    "4fc5167a6d07fb46",
+    "c5c0e7b923ed48d2",
+    "30c773e979d6ca49",
+    "2391d00b8f3c06af",
+    "9cac691fc21b8f0f",
+    "2efb7210d3534333",
+    "bc3a11555c8c7fc0"
+   ]
+  },
+  "wrong/stone-viaduct": {
+   "frames": 30,
+   "checkpoints": [
+    "b12c87523b1a9b7d"
    ]
   }
  }

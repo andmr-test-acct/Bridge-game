@@ -5,5 +5,11 @@ import type { LessonCheck } from '../../validation/lessons';
 
 // The Stone arch has no lesson check and no restricted run (M18a2, AC-M18-13): it teaches "stone is weak when pulled" through its
 // wrong attempt and card. Its restricted-run row is empty, as First crossing's is; it has no lesson row at all.
-export const WORLD_LESSONS: Record<string, LessonCheck[]> = {};
-export const WORLD_RESTRICTED_RUNS: Record<string, RestrictedRunId[]> = { 'stone-arch': [] };
+// The Stone viaduct (M18b1, AC-M18-19): both rows hold at 24 m, because the stored restricted runs find no design (by step count).
+export const WORLD_LESSONS: Record<string, LessonCheck[]> = {
+  'stone-viaduct': [
+    { lesson: 'Short arches need piers', kind: 'matters', with: 'level', without: 'pier-without', dearer: 'without' },
+    { lesson: 'One pier is not enough', kind: 'matters', with: 'level', without: 'one-pier', dearer: 'without' },
+  ],
+};
+export const WORLD_RESTRICTED_RUNS: Record<string, RestrictedRunId[]> = { 'stone-arch': [], 'stone-viaduct': ['pier-without', 'one-pier'] };
