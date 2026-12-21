@@ -24,7 +24,7 @@ import { REPO_ROOT } from '../../support/repo';
 import { npmScript } from '../../support/validation';
 import { costOf, worldPack } from './support/m18-stone';
 import { shippedViaductRaw, stoneViaduct, viaductWrong, viaductReference } from './support/m18-viaduct';
-import { BEST, designOn, draftB3, EXPECTED_KNOWN, KNOWN_FINAL, knownB3, onePierFails, type KnownB3 } from './support/m18b3-viaduct';
+import { designOn, draftB3, EXPECTED_KNOWN, KNOWN_FINAL, knownB3, onePierFails, type KnownB3 } from './support/m18b3-viaduct';
 
 type Cal = { bestCost: number; restricted?: Record<string, { bestCost: number | null; design: unknown; seed: number; steps: number }> };
 const SLOTS = [['P1', 8], ['P2', 16], ['P3', 6], ['P4', 18]] as const;
@@ -33,7 +33,7 @@ const WANT_SLOTS = SLOTS.map(([id, x]) => [id, x, -1.5, 1700, 0.6]);
 const win = (l: LevelSpec, d: ReturnType<typeof designOn>) => createSimulation(l, d).runUntilDone(70).outcome === 'win';
 const NEW_HINT = 'Buy two piers, and build three short arches. Which two is up to you.';
 
-/** One stored design for a pier set that wins and passes the margin, at a cost between the best ($9,177) and the probed ceiling. */
+/** One stored design for a pier set that wins and passes the margin, at no more than the probed ceiling. */
 function checkKnown(l: LevelSpec, known: KnownB3[]) {
   expect(known.length, 'one design for each of the four pier sets').toBeGreaterThanOrEqual(4);
   for (const e of EXPECTED_KNOWN) {
@@ -48,7 +48,6 @@ function checkKnown(l: LevelSpec, known: KnownB3[]) {
     }
     const best = Math.min(...mine.map((k) => k.cost));
     expect(best, `${e.label}: at most the probed $${e.ceiling}`).toBeLessThanOrEqual(e.ceiling);
-    expect(best, `${e.label}: no two-pier set beats $${BEST}`).toBeGreaterThanOrEqual(BEST);
   }
 }
 

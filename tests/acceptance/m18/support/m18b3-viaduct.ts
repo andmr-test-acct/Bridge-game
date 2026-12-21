@@ -18,8 +18,7 @@ export const draftB3 = (): LevelSpec => loadLevel(draftB3Raw());
 export interface KnownB3 { name: string; by: string; found: string; cost: number; design: unknown }
 /**
  * The four known designs M18b3 stores (M15's format), one for each of these pier sets. `ceiling` is the cost the criterion's probe found
- * ($9,294, $9,410, $9,693; the optimiser, seed 1, 300 steps, from hand-built starts); a stored design must cost no more than that, and no
- * less than $9,177 (no two-pier set beats the best). The designs in tests/fixtures/m18/ are the ones this slice's writer could rebuild (see the report).
+ * ($9,294, $9,410, $9,693; the optimiser, seed 1, 300 steps, from hand-built starts); a stored design must cost no more than that. (No lower bound: see the report on $9,103.) The designs in tests/fixtures/m18/ are the ones this slice's writer could rebuild (see the report).
  */
 export const KNOWN_B3 = 'tests/fixtures/m18/known-designs-stone-viaduct-b3.json';
 export const KNOWN_FINAL = 'tests/fixtures/known-designs/stone-viaduct.json';
@@ -30,7 +29,6 @@ export const EXPECTED_KNOWN: { label: string; piers: string[]; ceiling: number }
   { label: '6 m + 18 m', piers: ['P3', 'P4'], ceiling: 9410 },
   { label: '6 m + 16 m', piers: ['P2', 'P3'], ceiling: 9693 },
 ];
-export const BEST = 9177;
 
 export interface OnePier { name: string; piers: string[]; design: unknown }
 /** Designs that buy one pier and still lose: the nearest ones found (a long arch over a pier at one slot). */
