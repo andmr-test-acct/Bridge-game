@@ -4,7 +4,7 @@
 // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-53; hook-m16's getDrawnStructure().piers[i].tagBox and getPierTapAreas()):
 //   All four slots (P1 8, P2 16, P3 6, P4 18) show a tag containing "$1,700"; every tag's box is inside the screen (none cut off) and no two tags
 //   overlap; each slot's tap areas (union of rects) hold a 44 x 44 px square (M16's rule), even where two slots are 2 m apart and their tags stack in
-//   two rows. The opening zoom keeps the 0.25 m snap points 6 to 11 px apart. Buying P3 and P4 by tap and loading the $9,410 known design
+//   two rows. The opening zoom keeps the 0.25 m snap points 6 to 11 px apart. Buying P3 and P4 by tap and loading the known 6 m + 18 m design ($9,802, every member within its length limit)
 //   (tests/fixtures/m18/known-designs-stone-viaduct-b3.json), the car crosses and the panel says "Passed!".
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +21,7 @@ const build = useTestBuild();
 test.use(IPAD);
 
 const IDS = ['P1', 'P2', 'P3', 'P4'];
-const known9410 = (): unknown => (JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m18/known-designs-stone-viaduct-b3.json'), 'utf8')) as { designs: { cost: number; design: unknown }[] }).designs.find((d) => d.cost === 9410)!.design;
+const known9410 = (): unknown => (JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m18/known-designs-stone-viaduct-b3.json'), 'utf8')) as { designs: { cost: number; design: { piers?: string[] } }[] }).designs.find((d) => (d.design.piers ?? []).join() === 'P3,P4')!.design;
 
 async function openViaduct(page: Page) {
   await page.setViewportSize(IPAD_LANDSCAPE);
@@ -105,7 +105,7 @@ test('AC-M18-53: each slot is bought by a tap on its tap area and sold again, in
   expect(await page.evaluate(() => window.__bridgeTest!.getCost()), 'bought and sold again: nothing owed').toBe(0);
 });
 
-test('AC-M18-53: buying P3 and P4 and loading the $9,410 design, the car crosses and the panel says "Passed!"; the opening zoom keeps the snap points 6 to 11 px apart', async ({ page }) => {
+test('AC-M18-53: buying P3 and P4 and loading the 6 m + 18 m known design ($9,802), the car crosses and the panel says "Passed!"; the opening zoom keeps the snap points 6 to 11 px apart', async ({ page }) => {
   await openViaduct(page);
   const area = (await level(page)).buildArea;
   const [tl, br] = [await scr(page, { x: area.minX, y: area.maxY }), await scr(page, { x: area.maxX, y: area.minY })];
@@ -121,7 +121,7 @@ test('AC-M18-53: buying P3 and P4 and loading the $9,410 design, the car crosses
   await expect.poll(() => bought(page), 'P3 and P4 bought by tap').toEqual(['P3', 'P4']);
   await useDesign(page, known9410());
   expect(await bought(page), 'the design buys the same two').toEqual(['P3', 'P4']);
-  expect(await page.evaluate(() => window.__bridgeTest!.getCost()), 'the $9,410 design').toBe(9410);
+  expect(await page.evaluate(() => window.__bridgeTest!.getCost()), 'the 6 m + 18 m known design ($9,802)').toBe(9410);
   const r = await runTest(page);
   expect(r.passed).toBe(true);
   await expect(byTestId(page, 'result-status')).toHaveText('Passed!');

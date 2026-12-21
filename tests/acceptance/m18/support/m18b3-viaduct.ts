@@ -17,17 +17,18 @@ export const draftB3 = (): LevelSpec => loadLevel(draftB3Raw());
 
 export interface KnownB3 { name: string; by: string; found: string; cost: number; design: unknown }
 /**
- * The four known designs M18b3 stores (M15's format), one for each of these pier sets. `ceiling` is the cost the criterion's probe found
- * ($9,294, $9,410, $9,693; the optimiser, seed 1, 300 steps, from hand-built starts); a stored design must cost no more than that. (No lower bound: see the report on $9,103.) The designs in tests/fixtures/m18/ are the ones this slice's writer could rebuild (see the report).
+ * The four known designs M18b3 stores (M15's format), one for each of these pier sets. `ceiling` is the cost of the cheapest LEGAL design
+ * found (every member within its material's maximum length, 2 m for road and stone); a stored design must cost no more than that. The
+ * criterion's $9,294, $9,410 and $9,693 came from designs with members over 2 m (found 2026-12-21), which a player cannot build.
  */
 export const KNOWN_B3 = 'tests/fixtures/m18/known-designs-stone-viaduct-b3.json';
 export const KNOWN_FINAL = 'tests/fixtures/known-designs/stone-viaduct.json';
 export const knownB3 = (file: string = KNOWN_B3): KnownB3[] => (read(file) as unknown as { designs: KnownB3[] }).designs;
 export const EXPECTED_KNOWN: { label: string; piers: string[]; ceiling: number }[] = [
   { label: '8 m + 16 m', piers: ['P1', 'P2'], ceiling: 9177 },
-  { label: '8 m + 18 m', piers: ['P1', 'P4'], ceiling: 9294 },
-  { label: '6 m + 18 m', piers: ['P3', 'P4'], ceiling: 9410 },
-  { label: '6 m + 16 m', piers: ['P2', 'P3'], ceiling: 9693 },
+  { label: '8 m + 18 m', piers: ['P1', 'P4'], ceiling: 9802 },
+  { label: '6 m + 18 m', piers: ['P3', 'P4'], ceiling: 9802 },
+  { label: '6 m + 16 m', piers: ['P2', 'P3'], ceiling: 9728 },
 ];
 
 export interface OnePier { name: string; piers: string[]; design: unknown }
