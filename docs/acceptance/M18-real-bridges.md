@@ -505,7 +505,7 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
   ```
   - `name`, `place`, `year`, `span`, `why`: non-empty strings. `year` and `span` are **short phrases** (design check item 7), in metres with thousands commas.
   - `more`: 0 to 4 strings, each "<name>, <country>" (the user's addition: other bridges of the same type, names and countries only).
-  - `link`: required, "https://en.wikipedia.org/wiki/<page>" (the real bridge's English Wikipedia page), at most 120 characters; else `card.link: must be a link to a page on en.wikipedia.org`. *Revised 2026-12-20 (twentieth batch, the user, after the M18b1 play-test: a Wikipedia link on each card).*
+  - `link`: required, "https://en.wikipedia.org/wiki/<page>" (the real bridge's English Wikipedia page), at most 120 characters; else `card.link: must be a link to a page on en.wikipedia.org`. *Approved 2026-12-21 (the user): M18b3, AC-M18-46 to 54, with the revisions to AC-M18-16, 18, 19 and 20 dated 2026-12-20. Revised 2026-12-20 (twentieth batch, the user, after the M18b1 play-test: a Wikipedia link on each card).*
   - Limits: `name` and `place` at most 40 characters each, `year` and `span` at most 32, each `more` entry at most 48, `why` at most 240 (about two sentences).
   - `src/core/level.ts` gains `interface BridgeCard { name; place; year; span; why; more: string[]; link: string }` and `LevelSpec.card?: BridgeCard`. The calibration strip keeps `card` (it's shipped text).
 - **Facts:** card text comes only from `docs/ideas/m18-bridge-facts.md`'s verified rows. A fact not there is written "to source" in this file and never shipped. The main examples are agreed (2026-12-18, question 6); the level files carry the **templates** below until each "to source" item is confirmed.
@@ -524,7 +524,7 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
 
 #### The bridge card
 - **AC-M18-16** `[Logic]` (§8, §11; D9). **A `card` in the level file, checked.**
-  - *Revised 2026-12-20 (M18b3, the user: the book shows an `about` line and each card has a drawing; draft until approved):* the card also has `about` (at most 200 characters) and `picture` (an SVG, at most 2,048 bytes), validated as AC-M18-46 says. `BridgeCard` gains both fields.
+  - *Revised 2026-12-20 (M18b3, the user: the book shows an `about` line and each card has a drawing; approved 2026-12-21):* the card also has `about` (at most 200 characters) and `picture` (an SVG, at most 2,048 bytes), validated as AC-M18-46 says. `BridgeCard` gains both fields.
   - `loadLevel` accepts a level with a `card` as in Conventions and keeps it unchanged; a level without one loads as today (every main level).
   - Validation errors (exact text), each with the field path:
     - a missing or empty field: `card.<field>: must be a non-empty string`;
@@ -547,7 +547,7 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
 
 #### The bridge book
 - **AC-M18-18** `[Browser]` (§2, §11; D10, D11). **The bridge book, and "Bridge book" at the pack's last level.**
-  - *Revised 2026-12-20 (M18b3, the user: a larger travel diary; draft until approved):* the book is the paged diary of AC-M18-50 and 51 (one spread per level, a stamp when passed, `about` instead of `why`, an empty outline while locked, no button on a locked spread). The buttons `level-bridge-book` and `result-bridge-book`, the locked wording and Play this level stay; the list of `bridge-book-entry` rows becomes one tab per level.
+  - *Revised 2026-12-20 (M18b3, the user: a larger travel diary; approved 2026-12-21):* the book is the paged diary of AC-M18-50 and 51 (one spread per level, a stamp when passed, `about` instead of `why`, an empty outline while locked, no button on a locked spread). The buttons `level-bridge-book` and `result-bridge-book`, the locked wording and Play this level stay; the list of `bridge-book-entry` rows becomes one tab per level.
   - While the second pack is open, its section header has **Bridge book (n of m)** (`level-bridge-book`, at least 44 × 44 px), where n counts the pack's levels with a star and m the pack's levels. While the pack is closed, there is no button.
   - It opens the book: one entry per level of the pack, in order. A level with a star shows its card's name and place and a Wikipedia link (Revised 2026-12-20 (twentieth batch, the user, after the M18b1 play-test: a Wikipedia link on each card).), and opens the card (with Close and **Play this level**). A level without a star is locked and reads "Pass Level <n> · <level name> to add this card." (design check item 10): it never names the real bridge.
   - Play this level opens that level's Build (as tapping its tile does).
@@ -557,7 +557,7 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
 
 #### The Stone viaduct
 - **AC-M18-19** `[Logic]` (§7, §8, §9, §12; M11, M15, M16). **Stone viaduct (the second pack's level 2 for now; level 3 after M18c).**
-  - *Revised 2026-12-20 (M18b3, the user: choose the piers; draft until approved, see AC-M18-52):* the pier slots become P1 (8), P2 (16), P3 (6), P4 (18) (the user asked for five, with 12; the probe found one pier wins at 12, so the user chose four slots, dropping it); hint 1 changes. Everything else here stands.
+  - *Revised 2026-12-20 (M18b3, the user: choose the piers; approved 2026-12-21, see AC-M18-52):* the pier slots become P1 (8), P2 (16), P3 (6), P4 (18) (the user asked for five, with 12; the probe found one pier wins at 12, so the user chose four slots, dropping it); hint 1 changes. Everything else here stands.
   - **Geometry:** `id` "stone-viaduct", `name` "Stone viaduct", `pack` "world", `difficulty` 4 `(check in play-test)`. Rock banks with vertical faces at x = 0 and x = **24**; road from (0, 0) to (**24**, 0); goal x = **25**. Anchors: A1 (0, 0) pin, A2 (**24**, 0) roller, A3 (0, −1.5) pin, A4 (**24**, −1.5) pin (the springing ledges). **Pier slots P1 (8, −1.5) and P2 (16, −1.5)**: the pier tops are springing points for the arches. A riverbed from (0, −4.5) through (2, −5) and (**22**, −5) to (**24**, −4.5), so each pier stands in 0.6 m of water and costs **$1,700** (M16's rule: $1,400 + $500 × 0.6, rounded to $50). Build area x −1 to **25**, y −4 to **0** (below the road). `gridSpacing` 0.25 (revised below). `mirrorAxisX` **12**. **Vehicle: car. Materials: road, masonry.** No wood. Mood **`river-dusk`** (Heavy river's background). *Revised 2026-12-20 (twentieth batch, the user, after the M18b1 play-test: a different background). Before: `river-morning` (the probe level's; not in the criterion).*
     - *Revised 2026-12-19 (the user: one pier was enough at 18 m; 24 m closes it)* Before: banks at x = 0 and 18; road to (18, 0); goal x = 19; A2 (18, 0), A4 (18, −1.5); pier slots P1 (6, −1.5), P2 (12, −1.5); riverbed flat from x 2 to 16, rising to (18, −4.5); build area x −1 to 19; `mirrorAxisX` 9. The ledges, pier tops, build area height, grid, car, materials and pier price are unchanged.
     - *Probed 2026-12-18* (18 m, scratch worktree with the stone entry at 20 kN and $70/m; level built by `via.ts`): `loadLevel` → "P1 $1700 water 0.6, P2 $1700 water 0.6".
@@ -590,7 +590,7 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
     - *Probed 2026-12-18* (18 m, a record): $6,676; road M9 at 114%; `deck-overload`. Other no-pier shapes → `deck-overload`, or `mechanism` when a ring joint has no post.
   - `validate-levels --pack world` passes it with no errors; M14's per-level checks run on it (AC-M18-01).
 - **AC-M18-20** `[Browser]` (§3, §12; M12, M16). **Stone viaduct by touch.**
-  - *Revised 2026-12-20 (M18b3; draft until approved):* "both pier slots are shown" becomes all the level's slots, each tap area at least 44 × 44 px and no tags overlapping (AC-M18-53); Hint 4's reference still buys P1 and P2.
+  - *Revised 2026-12-20 (M18b3; approved 2026-12-21):* "both pier slots are shown" becomes all the level's slots, each tap area at least 44 × 44 px and no tags overlapping (AC-M18-53); Hint 4's reference still buys P1 and P2.
   - At 1024 × 768 with touch, with the Stone arch passed: the level opens; the toolbar's material buttons are Road and Stone only, in one row; both pier slots are shown with their price ($1,700) and can be bought and sold by tap (M16's controls, at least 44 × 44 px).
   - Hint 4's Load into editor gives the reference (with both piers bought); testing it, the car crosses and the result panel shows "Passed!".
   - Nothing is cut off; **the whole 24 m opens in view** (framing as M14's per-level check). *Revised 2026-12-19 (the user: one pier was enough at 18 m; 24 m closes it)* Before: "the whole 18 m".
@@ -616,7 +616,7 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
 
 ---
 
-## M18b3: the M18b1 play-test changes (criteria DRAFT 2026-12-20; for the user to approve; no tests yet)
+## M18b3: the M18b1 play-test changes (approved 2026-12-21, the user; AC-M18-46 to 54; no tests yet)
 Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as suggested"). Points 3 (links) and 5 (mood) went into M18b1 as revisions. The rest is this slice, after M18b1 and before M18b2's tests. New IDs **AC-M18-46 to 54**; revisions to AC-M18-16, 18, 19 and 20 are dated below. **On hold (the user, 2026-12-20):** the ten main levels opening on Grid 0.5 m (a separate small change; not part of M18b).
 
 **Decided 2026-12-20 (the user), book design (mock-up `docs/design/mockups/m18b3-bridge-book.html`, notes `docs/design/m18b3-bridge-book.md`, screenshots `docs/design/mockups/m18b3-{laptop,ipad}-c2-*.jpg`):** style **C2** (passport pages on A's grape cover, A's numbered tabs on the right edge, six stamp slots along the bottom); the book opens on the **newest stamped spread** (spread 1 if none); the stamp shows the **name and place with PASSED**; a **locked spread has no button**.
