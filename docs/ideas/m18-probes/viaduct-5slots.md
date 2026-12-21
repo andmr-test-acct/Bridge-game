@@ -33,7 +33,8 @@ For M18b3 point 1 (pier choice). Probes only: no criterion is changed here.
 | P1, P2 | | $10,650 (reference) | | `probe stone-viaduct --margin` → "Cost $10,650 of budget $13,200 (81%) … governs: member M34 at 68% … win (reached_goal) after 9.52 s … Margin: passes, robust" |
 | P3, P5 (6, 18) | 6, 12, 6 | **$9,410** | optimiser from a hand-built $9,739 start (from the reference alone: "no checked design found within the budget", exit 3) | "Cost $9,410 … governs: member M39 at 81% … win (reached_goal) after 9.52 s … Margin: passes, robust" |
 | P3, P2 (6, 16), mirror P1, P5 | 6, 10, 8 | **$9,693** | optimiser from a hand-built $10,008 start | "Cost $9,693 … governs: member M35 at 83% … win (reached_goal) after 9.5 s … Margin: passes, robust" |
-| P3, P1 (6, 8), mirror P2, P5 | 6, 2, 16 | none expected | a 16 m arch fails (section 1) | not run |
+| P1, P5 (8, 18) | 8, 10, 6 | **$9,294** | four-slot recalibration run, with the hand-built designs as starts (section "Four slots") | not yet probed with `--margin` separately (the optimiser's "checked" includes the margin check) |
+| P3, P1 (6, 8), mirror P2, P5 | 6, 2, 16 | none | four-slot run: "piers P1, P3: no checked design within the budget"; "piers P2, P5: …" the same | a 16 m arch fails (section 1) |
 | sets with P4 (12) | | not run | one pier at 12 already costs $8,151; a second pier adds $1,700 | not run |
 
 - No two-pier set beats $9,177, so **if the slot at 12 is dropped, the budget and stars don't change**: `calibrate(9177, 4)` → budget **$13,200**, ★★ **$11,420**, ★★★ **$9,630** (as now). The 6/18 and 6/16 designs earn ★★ ($9,410 and $9,693 are between $9,630 and $11,420).
@@ -64,7 +65,16 @@ Measured with a scratch browser test on the five-slot build (`worldToScreen`, `g
 3. **Five slots without a middle one**, for example 4, 6, 8, 16, 18 (lopsided) or six slots 4, 6, 8, 16, 18, 20. Not probed: a slot at 4 leaves a 20 m arch for one pier (fails), and 4/20 gives a 16 m middle arch (fails), so it adds slots that are a trap rather than a choice.
 4. **Widen the river again** so the middle slot leaves arches over 15 m (about 32 m). Not probed; it changes the framing (smaller on the iPad) and every number.
 
+## Four slots (6, 8, 16, 18): recalibration
+- *Probed:* `optimize-level stone-viaduct --dir lv4w --start reference --steps 300 --seed 1 --write --restricted` (slots P1 8, P2 16, P3 6, P5 18; the known designs plus the hand-built 6/18 and 6/16 designs as starts; about 20 minutes for the sets) → "piers none: no checked design within the budget; piers P1, P2, P3, P5: no checked design within the budget; **piers P1, P2: $9,177**; piers P1, P3: no checked design …; **piers P1, P5: $9,294; piers P2, P3: $9,693**; piers P2, P5: no checked design …; **piers P3, P5: $9,410** … best checked design costs **$9,177** … Would set: budget $13,200 → $13,200; ★★ $11,420 → $11,420; ★★★ $9,630 → $9,630."
+- So with four slots every number in AC-M18-19's calibration stays; three pier pairs are real choices (8/16 for ★★★, 6/18 and 8/18 or 6/16 for ★★).
+
 ## Still to run
-- For option 1, the same `--write --restricted` run with four slots (started in the scratch worktree, with the 6/18 and 6/16 hand-built designs added to the known designs as starts), then `npm run lessons -- --pack world` on the recalibrated file. Expected: best $9,177 for P1, P2; restricted runs find nothing (the 6/8/16/18 singles all fail by hand too).
+- The restricted runs of both recalibrations (after the sets), then `npm run lessons -- --pack world` on the recalibrated four-slot file. Expected: both rows pass with four slots (the 6/8/16/18 singles all fail, by the optimiser and by hand).
 - **For the build:** whichever option, add the hand-built designs for the new sets to `tests/fixtures/known-designs/stone-viaduct.json` (they are starts), or the stored runs will miss them.
 - Sets with P4 in pairs (not needed unless option 2).
+
+## Results of the long runs (added 2026-12-21; the probing agent stopped at a usage limit after both had finished)
+**Five slots** (`optimize-level stone-viaduct --start reference --steps 300 --seed 1 --write --restricted`, `test:frozen`, 66 m 50 s, exit 0): every pier set except P1, P2 printed "no checked design within the budget" (the log's ids: P1 8, P2 16, P3 6, P4 12, P5 18); "piers P1, P2: **$9,177**"; best "$9,177 (the reference costs $10,650), after 300 of 300 steps (seed 1)"; "Would set: budget $13,200 → $13,200; ★★ $11,420 → $11,420; ★★★ $9,630 → $9,630"; `pier-without: no checked design found within the budget`; `one-pier: no checked design found within the budget`. **That last line is wrong for five slots** (a one-pier design wins at 12, $8,151): the optimiser from the reference can't find it, as in section 4.
+
+**Four slots** (slots 8, 16, 6, 18; log ids P1, P2, P3, P5; `run-4w.log`, exit 0): "piers P1, P2: **$9,177**"; "P1, P5 (8 and 18): **$9,294**"; "P2, P3 (16 and 6): **$9,693**"; "P3, P5 (6 and 18): **$9,410**"; every single pier and "P1, P3" and "P2, P5" (both leave a 16 m arch): "no checked design within the budget". Best "$9,177 … after 300 of 300 steps (seed 1)"; "Would set: budget $13,200 → **$13,200**; ★★ $11,420 → **$11,420**; ★★★ $9,630 → **$9,630**"; `pier-without` and `one-pier`: "no checked design found within the budget" (both lesson rows hold). This agrees with the hand searches in section 1 (no single slot among 6, 8, 16, 18 wins). Not run: `npm run lessons -- --pack world` (it reads results stored with the recalibrated level, which the build chat writes).
