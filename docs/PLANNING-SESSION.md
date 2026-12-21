@@ -69,16 +69,24 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 
 **M17 re-scoped (user, 2026-12-18; PR #53, merged; side chat on `claude/zealous-thompson-bvuh8j`, now finished).** The ladder of loads is dropped. M17 is now **Replay (challenges and marks)** for levels 1 to 10: at most one bonus challenge per level (10% rule), "gap to best" only with 3 stars and a cost above the engineer's cost, an engineer's mark for matching or beating it (a fixed figure per level), "load your best design", and one "More to try" list and extras save that the earthquake and wind reuse. Heavier loads become a separate **Heavy loads pack** after M18. The levels 9 and 10 rule is unchanged. Full record: `docs/acceptance/M17-parked.md`. The M18 chat was sent a note (record each level's engineer's cost and one candidate challenge in its probe notes; no new fields). **Next, after M18's criteria are approved:** (1) apply the six shared-file edits listed at the end of `M17-parked.md` (if not done already); (2) start the Replay chat from `docs/ideas/replay-planning-prompt.md`. The Heavy loads pack (`docs/ideas/heavy-loads-pack-planning-prompt.md`) waits until M18 is built; the earthquake and wind prompt now builds on Replay.
 
-## Sequencing after M13b (agreed 2026-12-07)
-0. **Now:** the M13b build chat pins the test font, gets PR #15 green, the user checks it at 1024 × 768, then it's marked ready and merged. Everything below waits for this merge.
-1. **After PR #15 merges, side by side** (they touch different files):
-   - **A. Test-speed chat** (`claude/test-speed`, from `main`): measure, put proposals to the user, make the agreed changes, draft PR, ready once, merge. It owns `playwright.config.ts`, `tests/support/`, `docs/TESTING.md` and `.claude/agents/`.
-   - **B. The third planning chat** (this branch, a fresh chat): docs sync, re-probe the M14 numbers marked *Re-probe once M13b is built*, one draft planning PR, ready once, merge. No tests yet. It doesn't wait for the test-speed chat.
-   - Either PR may merge first; the second updates from `main` and passes its checks again before merging.
-2. **After both PRs in step 1 have merged, side by side:**
-   - **M13c build chat** (`claude/bridge-m13c-build`, from `main`), with the faster test rules, the pinned font and the planning notes (AC-M13-03 in slice c; layout criteria at the pinned font).
-   - **Planning chat:** the test-writer writes M14a's tests, then M14c's and M14b's, under the test-speed chat's rules (including the fake-clock decision).
-3. **Then the usual rhythm:** play-test, merge and docs sync for M13c, M13d, M13e, planning one slice ahead; M14e pass 1 once M13c and M13d are built; M14d last.
+## Build order (current; agreed 2026-12-21)
+This is the one current order. It replaces the M13b sequencing that stood here (2026-12-07; in git history) and the table in `docs/ideas/2026-12-roadmap-review.md` §11. Detail: `docs/ideas/2026-12-review-direction.md`. One build and one planning chat at a time; the planning chat works one step ahead.
+
+| Step | Build | Status or notes |
+|---|---|---|
+| 1 | **M18b3** (drawings, travel-diary book, four viaduct pier slots) | Being built 2026-12-21. When signed off, **M18 pauses**: stays `in-progress` in `tests/milestones.json`, with AC-M18-46 to 53 added to `built` |
+| 2 | **M19a Editing** (provisional): Erase, main levels open on Grid 0.5 m, Lay road, seeded edit tests | Criteria not yet written (a planning chat can draft them while M18b3 builds) |
+| 3 | **M19b First steps** (provisional): guided Level 1, plain-English hints, unsupported-road card, Force Analysis discovery | Criteria not yet written |
+| 4 | **Play-test** with 2 or 3 fresh adults, one on a real iPad | Then decide whether a separate Learn to play level or pre-built roads are needed (would be M19c) |
+| 5 | **Resume M18: M18b2** (the train, Railway truss) | Approved; tests not written. Revise its hint text to the new style first |
+| 6 | **M18c** (Covered wooden truss, Tied arch, Steel arch) | Approved; tests not written. New hint style |
+| 7 | **Backward replay decision and long-span baseline** | Before M18d1. Replay fix only if the user agrees (it would revise AC-M7-01 and 14) |
+| 8 | **M18d1** (towers, Cable-stayed, AC-M18-45 cable guard), then **M18d2** (ship channel, Cantilever, Suspension) | Approved; tests not written. M18 `done` after M18d2 |
+| 9 | **M17 Replay (challenges and marks)** | Re-scoped 2026-12-18, **not yet planned** (it waits for M18, it isn't paused). Plan the sandbox of cleared levels and save resilience with it or straight after (both reuse saved designs) |
+| 10 | **Heavy loads pack** or **earthquake and wind**: the user chooses | As recorded 2026-12-18/19. Earthquake and wind build on M17. Same physics on every device is already done (2026-12-17) |
+| Later | Backlog in `docs/REQUIREMENTS.md`: player profiles, save export and import, accessibility, mirror tool rework, M18e (bridge 10), and the rest | Each gets criteria when scheduled |
+
+**Done since the last order was written:** lesson check (M15), pier placement (M16), same physics on every device, M18a1, M18a2, M18b1.
 
 ## What changed on 2026-12-01 (ways of working)
 To cut token use and Actions minutes, and to stop criteria the physics can't meet:

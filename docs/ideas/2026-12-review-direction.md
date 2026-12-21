@@ -17,7 +17,7 @@ The user commissioned an independent review after a friends-and-family play-test
 | 7 | **Resume M18:** M18b2, then M18c, then M18d1 and M18d2 | Decide R1 and take the R2 baseline before M18d1. Revise approved hint text in M18b2 to M18d2 to the new style before each is built (dated revisions, with the user's agreement). |
 | 8 | **M17** Replay (challenges and marks), with the sandbox of cleared levels (U7) planned alongside or straight after | The save checks (S1) come back with it. |
 
-Milestone numbers are provisional: M19 is the next free number. The user decides the final names when the criteria are written.
+The full order, including what comes after M17, is the "Build order (current)" table in `docs/PLANNING-SESSION.md`. Milestone numbers are provisional: M19 is the next free number. The user decides the final names when the criteria are written.
 
 **Decided on the way (2026-12-21, the user):**
 - Usability comes before save resilience: the game is in a limited preview, so the save fixes (S1, S2) wait in the backlog.
