@@ -129,7 +129,13 @@ export function validateLevelFully(raw: unknown, opts: ValidateOptions = {}): Le
   } catch (e) {
     errors = [`level: ${(e as Error).message}`];
   }
+  const needsAboutPicture = (): boolean => {
+    const c = isObj(raw) && raw.pack === 'world' && isObj(raw.card) ? raw.card : null;
+    return c !== null && (!c.about || !c.picture);
+  };
+  const worldMessage = 'card: every level in the Bridges of the world pack needs about and picture';
   if (errors.length) {
+    if (needsAboutPicture()) checks.push(check('card', 'fail', 'card', worldMessage));
     const group = (re: RegExp) => errors.filter((e) => re.test(e));
     const hints = group(/^hints[.[:]/);
     const why = group(/^why[.[:]/);
@@ -146,6 +152,7 @@ export function validateLevelFully(raw: unknown, opts: ValidateOptions = {}): Le
   // Every level of the world pack shows a real bridge on a card (M18b1, AC-M18-16); the main pack has none.
   if (isObj(raw) && raw.pack === 'world') {
     if (raw.card === undefined) checks.push(check('card', 'fail', 'card', 'card: every level in the Bridges of the world pack needs a card'));
+    else if (needsAboutPicture()) checks.push(check('card', 'fail', 'card', worldMessage));
     else checks.push(check('card', 'pass', null, 'card'));
   }
 

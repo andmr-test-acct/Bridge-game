@@ -1,3 +1,4 @@
+// M18b3 copy of tests/acceptance/m18/stone-viaduct-level.test.ts: AC-M18-19 as revised for four pier slots (P1 8, P2 16, P3 6, P4 18) and hint 1 "Buy two piers…". Everything else is identical. Each changed line ends with `// M18b3 revision`.
 // M18b1 acceptance: the Stone viaduct, the second pack's level 2 (AC-M18-19). Logic only (plus the two tools, run as commands).
 //
 // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-19, revised 2026-12-19 for the 24 m level):
@@ -63,11 +64,13 @@ describe('AC-M18-19: the level’s geometry', () => {
     expect(right.filter((p) => p.x === 24).length).toBeGreaterThanOrEqual(2);
   });
 
-  it('AC-M18-19: pier slots P1 (8, −1.5) and P2 (16, −1.5) each cost $1,700 in 0.6 m of water (loadLevel, M16’s rule); riverbed (0, −4.5), (2, −5), (22, −5), (24, −4.5)', () => {
+  it('AC-M18-19: pier slots P1 (8, −1.5), P2 (16, −1.5), P3 (6, −1.5) and P4 (18, −1.5) each cost $1,700 in 0.6 m of water (loadLevel, M16’s rule); riverbed (0, −4.5), (2, −5), (22, −5), (24, −4.5)', () => { // M18b3 revision
     const l = stoneViaduct();
-    expect((l.pierSlots ?? []).map((p) => [p.id, p.x, p.y, p.cost, p.water])).toEqual([
+    expect((l.pierSlots ?? []).map((p) => [p.id, p.x, p.y, p.cost, p.water])).toEqual([ // M18b3 revision
       ['P1', 8, -1.5, 1700, 0.6],
       ['P2', 16, -1.5, 1700, 0.6],
+      ['P3', 6, -1.5, 1700, 0.6], // M18b3 revision
+      ['P4', 18, -1.5, 1700, 0.6], // M18b3 revision
     ]);
     expect((l as unknown as { riverbed: { points: { x: number; y: number }[] } }).riverbed.points.map((p) => [p.x, p.y])).toEqual([[0, -4.5], [2, -5], [22, -5], [24, -4.5]]);
   });
@@ -196,14 +199,15 @@ describe('AC-M18-19: calibration and known designs', () => {
 });
 
 describe('AC-M18-19: hints and why', () => {
-  it('AC-M18-19: two text hints and a why, none mentioning wood or steel; hint 1 says to buy both piers and build three short arches', () => {
+  it('AC-M18-19: two text hints and a why, none mentioning wood or steel; hint 1 says to buy two piers and build three short arches (M18b3)', () => {
     const l = spec();
     expect(l.hints?.text.length).toBe(2);
     for (const t of [...l.hints!.text, l.why ?? '']) {
       expect(t.length).toBeGreaterThan(20);
       expect(t).not.toMatch(/\b(wood|wooden|steel)\b/i);
     }
-    expect(l.hints!.text[0]).toMatch(/both piers/i);
+    expect(l.hints!.text[0], 'M18b3 revision: hint 1 is "Buy two piers, and build three short arches. Which two is up to you."').toContain('Buy two piers, and build three short arches. Which two is up to you.'); // M18b3 revision
+    expect(l.hints!.text[0]).not.toMatch(/both piers/i); // M18b3 revision
     expect(l.hints!.text[0]).toMatch(/three short arches/i);
     expect(l.hints!.text[1], 'confirmed by the user, 2026-12-19: an 8 m arch braced only at its ends folds').toMatch(/brace every panel under the road\.$/);
     expect((l.why ?? '').toLowerCase()).toMatch(/pier/);

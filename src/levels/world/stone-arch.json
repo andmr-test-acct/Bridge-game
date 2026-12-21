@@ -598,6 +598,8 @@
     "more": [
       "Rialto Bridge, Italy"
     ],
-    "link": "https://en.wikipedia.org/wiki/Alc%C3%A1ntara_Bridge"
+    "link": "https://en.wikipedia.org/wiki/Alc%C3%A1ntara_Bridge",
+    "about": "A Roman emperor, Trajan, ordered it built over the Tagus. It has six arches, and the largest spans 28.8 m.",
+    "picture": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 120\"><rect width=\"200\" height=\"120\" fill=\"#5bb8e8\"/><rect y=\"52\" width=\"200\" height=\"68\" fill=\"#a8dcf2\"/><path d=\"M0 60h24v60H0z M176 60h24v60h-24z\" fill=\"#8a8f99\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M0 60h24v7H0z M176 60h24v7h-24z\" fill=\"#6cbf4a\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><rect y=\"98\" width=\"200\" height=\"22\" fill=\"#7fcfe6\"/><path d=\"M0 98h200\" stroke=\"#e0f6fc\" stroke-width=\"2\"/><path d=\"M20 44h160v54H20z\" fill=\"#cbc5bd\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M42 98V78a24 24 0 0 1 48 0v20z M110 98V78a24 24 0 0 1 48 0v20z M26 98V90a6 6 0 0 1 12 0v8z M162 98V90a6 6 0 0 1 12 0v8z\" fill=\"#a8dcf2\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M88 22h24v22H88z\" fill=\"#cbc5bd\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M96 44V35a4 4 0 0 1 8 0v9z\" fill=\"#5bb8e8\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M20 44h160\" stroke=\"#1e1b2e\" stroke-width=\"2.4\"/></svg>"
   }
 }
