@@ -7,7 +7,7 @@ import { frontAxleX, deckExtent, vehicleTravel } from './physics/static/vehicle-
 import { deckFromDesign, levelVehicle } from './physics/static/analyse';
 import type { LeftRoad } from './physics/dynamic/simulation';
 import type { Vec2 } from './core/geometry';
-import { DEFAULT_LEVEL, sceneOf, type LevelSpec, type LoadedLevel } from './core/level';
+import { DEFAULT_LEVEL, sceneOf, type BridgeCard, type LevelSpec, type LoadedLevel } from './core/level';
 import { VEHICLES, choiceVehicles, isVehicleId, vehicleChoiceOf, type VehicleChoice } from './core/vehicles';
 import type { Scene } from './core/scene';
 import { ALL_LEVELS, PACKS, levelOpen, packOf, packOpen, packProgress } from './levels/packs';
@@ -56,7 +56,17 @@ export interface ResultInfo {
   hintsUsed: number;
   /** The first vehicle to leave the road, if any (M9). */
   leftRoad: LeftRoad | null;
+  /** This run's result gave the level its first star (M18b1, AC-M18-17); alone it decides whether the card opens by itself. */
+  firstPass: boolean;
+  /** The name of the level's bridge card on a pass of a world level; null on a failed run, a main level and the sandbox (M18b1). */
+  card: string | null;
 }
+
+/** Where the open bridge card came from: beside the result panel, or from the bridge book (M18b1). */
+export type CardSource = 'result' | 'book';
+
+/** The card opens this long after the result panel (design check item 6). */
+export const CARD_DELAY_MS = 600;
 
 /** The three levels of the visit's guide (AC-M8-01). */
 export type GuideState = 'off' | GuideKind;
@@ -93,6 +103,11 @@ export class Game {
   /** Restores the camera after a test (set by the app). */
   keeper: TestStateKeeper | null = null;
   private beforeTest: { analysisOpen: boolean; kept: unknown } | null = null;
+  /** The open bridge card (M18b1): which level's, and whether it came from the result panel or the book. */
+  cardView: { levelId: string; from: CardSource } | null = null;
+  /** The bridge book is open (M18b1), for this pack. */
+  bookPack: string | null = null;
+  private cardTimer: ReturnType<typeof setTimeout> | null = null;
 
   // ---- the visit's help state (M8, AC-M8-23). None of it is saved. ----
   /** True from accepting the confirmation until the visit ends. */
@@ -217,6 +232,8 @@ export class Game {
     this.replay = null;
     this.result = null;
     this.resultScene = null;
+    this.cancelCardTimer();
+    if (this.cardView?.from === 'result') this.cardView = null;
     // The explanation side panel stays open through every way back to Build that stays on the level (AC-M9-13, decision 15).
     const before = this.beforeTest;
     this.beforeTest = null;
@@ -245,6 +262,7 @@ export class Game {
     const passed = evaluation ? evaluation.passed : r.outcome === 'win';
     const stars = evaluation?.stars ?? 0;
     const openBefore = PACKS.map((p) => packOpen(p, this.progress));
+    const hadStar = this.progress.stars(this.level.id) >= 1;
     if (this.place.kind === 'level' && evaluation) this.progress.recordResult(this.level.id, { stars, cost, design, assisted });
     const opened = PACKS.find((p, i) => !openBefore[i] && packOpen(p, this.progress));
     const next = this.place.kind === 'level' ? this.place.index + 1 : -1;
@@ -268,9 +286,80 @@ export class Game {
       assisted,
       hintsUsed,
       leftRoad: r.leftRoad ?? null,
+      firstPass: this.place.kind === 'level' && stars >= 1 && !hadStar,
+      card: passed && this.place.kind === 'level' ? (this.level.card?.name ?? null) : null,
     };
+    // The card opens by itself on the first star only, a moment after the panel.
+    if (this.result.firstPass && this.result.card) {
+      const shown = this.result;
+      this.cardTimer = setTimeout(() => {
+        this.cardTimer = null;
+        if (this.result === shown && !this.cardView) this.openCard(this.level.id, 'result');
+      }, CARD_DELAY_MS);
+    }
     this.resultScene = new ResultScene(t, t.design);
     this.emit('change');
+  }
+
+  // ---- bridge cards and the bridge book (M18b1) ----
+
+  private cancelCardTimer(): void {
+    if (this.cardTimer !== null) clearTimeout(this.cardTimer);
+    this.cardTimer = null;
+  }
+
+  /** The card of a level of any pack, or null. */
+  cardOfLevel(levelId: string): BridgeCard | null {
+    return ALL_LEVELS.find((l) => l.id === levelId)?.card ?? null;
+  }
+
+  /** Open a level's card. From the result panel only while that result is showing; from the book only for a level with a star. */
+  openCard(levelId: string, from: CardSource): void {
+    if (!this.cardOfLevel(levelId)) return;
+    if (from === 'result' && !(this.result?.passed && this.level.id === levelId)) return;
+    if (from === 'book' && this.progress.stars(levelId) < 1) return;
+    this.cardView = { levelId, from };
+    this.emit('change');
+  }
+
+  closeCard(): void {
+    if (!this.cardView) return;
+    this.cardView = null;
+    this.emit('change');
+  }
+
+  /** The bridge book of a pack (a pack other than the main one). */
+  openBook(packId: string): void {
+    const pack = PACKS.find((p) => p.id === packId);
+    if (!pack || packId === 'main' || !packOpen(pack, this.progress)) return;
+    this.bookPack = packId;
+    this.emit('change');
+  }
+
+  closeBook(): void {
+    if (this.bookPack === null) return;
+    this.bookPack = null;
+    this.cardView = null;
+    this.emit('change');
+  }
+
+  /** One entry per level of the open book's pack: open once the level has a star. */
+  bookEntries(): { levelId: string; name: string; number: number; state: 'open' | 'locked'; card: BridgeCard | null }[] {
+    const pack = PACKS.find((p) => p.id === this.bookPack);
+    return (pack?.levels ?? []).map((l, i) => ({ levelId: l.id, name: l.name ?? l.id, number: i + 1, state: this.progress.stars(l.id) >= 1 && l.card ? 'open' : 'locked', card: l.card ?? null }));
+  }
+
+  /** How many of a pack's levels have a star, and how many it has (the level select's "Bridge book (n of m)"). */
+  bookCount(packId: string): { have: number; total: number } {
+    const levels = PACKS.find((p) => p.id === packId)?.levels ?? [];
+    return { have: levels.filter((l) => this.progress.stars(l.id) >= 1).length, total: levels.length };
+  }
+
+  /** After a pass at the last level of a pack other than the main one, the result panel's main button is Bridge book. */
+  get bookAtEnd(): boolean {
+    if (!this.result?.passed || this.place.kind !== 'level') return false;
+    const pack = packOf(this.level.id);
+    return !!pack && pack.id !== 'main' && pack.levels[pack.levels.length - 1]?.id === this.level.id;
   }
 
   /** Open the replay over the stopped run (AC-M7-09). The result panel comes back when it closes. */
@@ -290,6 +379,7 @@ export class Game {
   /** Leave the result panel. Every way out returns to Build first (AC-M6-13). */
   leaveResult(action: 'back' | 'next' | 'levels'): void {
     if (!this.test) return;
+    this.cardView = null;
     const canGoNext = this.result?.canGoNext ?? false;
     this.resetTest();
     if (action === 'next' && canGoNext && this.place.kind === 'level') this.openLevel(this.place.index + 1);
@@ -301,6 +391,8 @@ export class Game {
   /** Show a screen (and, for Build, a place). Every navigation goes through here. */
   navigate(screen: Screen, place: Place = this.place): void {
     if (this.test) this.resetTest();
+    this.cardView = null; // a card or the book never outlives a navigation (M18b1)
+    this.bookPack = null;
     this.resetVisit(); // every navigation ends the visit; one that opens Build begins a new one (AC-M8-23)
     this.builder.newVisit(); // back on Build tool and Road, no chain (AC-M13-06, AC-M13-07)
     if (screen === 'build') {

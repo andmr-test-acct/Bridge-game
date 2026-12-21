@@ -100,3 +100,9 @@ What the build chat's feedback and the user's play-testing taught us about how t
 ## 12. From M16a (added 2026-12-16)
 - **Vitest collects a frozen worktree's tests.** **Evidence:** a gated slice run from the main checkout also ran every test in `.test-cache/frozen/<commit>/tests/` (about 1.2 minutes doubled). **Rule:** remove finished frozen worktrees (`git worktree remove --force .test-cache/frozen/<commit>`) before running Vitest in the main checkout.
 - **A level redesign reaches browser tests too.** **Evidence:** M16a's logic copies pinned earlier tests to the frozen rivers, but 27 browser tests in done milestones (M8, M9, M13) still loaded the bundled rivers and failed. **Rule:** when a slice changes a bundled level, list every browser spec that loads it and give the slice their pinned copies, or the slice can't merge on its own.
+
+## 13. From M18b1 (added 2026-12-19)
+- **Check the file layout a writing tool needs before a 15-minute run.** **Evidence:** `optimize-level --write` ran its whole search, then failed at the very end ("the level file has no budget to replace") because the draft level was in a 1-space layout and the tool rewrites only the 2-space one; 15 minutes lost. **Rule:** before a long `--write` run, re-indent the level file (`JSON.stringify(x, null, 2)`) or try the write on a copy with `--steps 1`.
+- **Don't pipe a tracked run into `head`.** **Evidence:** `npm run test:frozen -- … | head -5` killed the run with SIGPIPE; the status said "DIED". **Rule:** start frozen runs plainly in the background and read the log.
+- **A hidden element is still on the page.** **Evidence:** M18b1's tests count elements (`toHaveCount(0)`), so `hidden` buttons and dialogs failed them. **Rule:** where a test says "no X", build X only while it applies.
+
