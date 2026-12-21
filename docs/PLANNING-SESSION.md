@@ -75,7 +75,7 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 | Step | Build | Status or notes |
 |---|---|---|
 | 1 | **M18b3** (drawings, travel-diary book, four viaduct pier slots) | Being built 2026-12-21. When signed off, **M18 pauses**: stays `in-progress` in `tests/milestones.json`, with AC-M18-46 to 53 added to `built` |
-| 2 | **M19a Editing** (provisional): Erase, main levels open on Grid 0.5 m, Lay road, seeded edit tests | Criteria not yet written (a planning chat can draft them while M18b3 builds) |
+| 2 | **M19a Editing** (provisional): Erase, main levels open on Grid 0.5 m, Lay road, seeded edit tests | Criteria not yet written (a planning chat can draft them while M18b3 builds; prompt: `docs/ideas/m19a-planning-prompt.md`). Tests only after M18b3 merges |
 | 3 | **M19b First steps** (provisional): guided Level 1, plain-English hints, unsupported-road card, Force Analysis discovery | Criteria not yet written |
 | 4 | **Play-test** with 2 or 3 fresh adults, one on a real iPad | Then decide whether a separate Learn to play level or pre-built roads are needed (would be M19c) |
 | 5 | **Resume M18: M18b2** (the train, Railway truss) | Approved; tests not written. Revise its hint text to the new style first |
