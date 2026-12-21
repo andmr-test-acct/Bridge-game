@@ -55,8 +55,20 @@ const without = (r: WorldRect, c: WorldRect): WorldRect[] =>
  */
 export function pierTapAreas(level: Slots, lineY: number | null, pxToWorld: number, bought: (id: string) => boolean = () => false): PierTapArea[] {
   const slots = level.pierSlots ?? [];
-  const columns = new Map(slots.map((s) => [s.id, columnBelow(level, s, pxToWorld)]));
   const places = lineY === null ? [] : tagPlaces(level, 1 / pxToWorld);
+  // A short column (under 44 px) of an unbought slot reaches down past its own tag (M18b3, AC-M18-53), so a second row's tag, which neighbouring columns
+  // cut back to a sliver, still leaves the slot a strip at least 44 px wide and as tall as the tag's bottom edge.
+  const columns = new Map(
+    slots.map((s) => {
+      const c = columnBelow(level, s, pxToWorld);
+      const place = lineY === null || bought(s.id) ? undefined : places.find((p) => p.id === s.id);
+      if (!place || lineY === null || (c && (c.maxY - c.minY) / pxToWorld >= 44)) return [s.id, c];
+      const tagBottom = lineY - (tagTopBelowLine(place.row) + place.h) * pxToWorld;
+      const half = tapHalfWidth(level, s, pxToWorld);
+      const top = Math.min(s.y, level.buildArea.minY);
+      return [s.id, c ? { ...c, minY: Math.min(c.minY, tagBottom) } : { minX: s.x - half, maxX: s.x + half, minY: tagBottom, maxY: top }];
+    }),
+  );
   const taken: { id: string; rects: WorldRect[] }[] = [];
   return slots.map((slot) => {
     const rects: WorldRect[] = [];
