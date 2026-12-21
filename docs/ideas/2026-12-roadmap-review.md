@@ -215,6 +215,8 @@ M14 still needs your play-test and sign-off before step 2's code starts.
 
 *Revised 2026-12-18/19 (the user's decision, recorded in `docs/acceptance/M17-parked.md`): "Conditions, first slice" (the ladder of heavier loads) is dropped and replaced by **Replay (challenges and marks)**, planned after the real-bridges pack's criteria. Heavier loads move to a **Heavy loads pack (after the real-bridges pack)**. Conditions part 2 (earthquake and wind) now builds on the Replay milestone's "More to try" list and save. The reasons below about conditions are kept as a record.*
 
+*Revised 2026-12-21 (the user, after the independent review): finish M18b3, then pause M18 for usability (M19a Editing, M19b First steps) and a play-test, then resume M18 with M18b2. See `docs/ideas/2026-12-review-direction.md`.*
+
 **Why this order:**
 - **Pier placement goes first:** it's what the user asked for first, it follows on from the lesson check, and the river levels get redesigned once, before any conditions are calibrated on them.
 - **Conditions before the real-bridges pack:** it's smaller, it makes all ten existing levels worth replaying, and the new pack's levels get conditions from the start instead of being calibrated twice.
