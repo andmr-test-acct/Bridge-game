@@ -1,0 +1,1975 @@
+{
+ "designs": [
+  {
+   "name": "One pier at P2 (16 m): the nearest one-pier design found, $7,816 (probe 2026-12-19)",
+   "piers": [
+    "P2"
+   ],
+   "design": {
+    "schemaVersion": 1,
+    "joints": [
+     {
+      "id": "J1",
+      "x": 1.25,
+      "y": 0
+     },
+     {
+      "id": "J2",
+      "x": 2.5,
+      "y": 0
+     },
+     {
+      "id": "J3",
+      "x": 3.75,
+      "y": 0
+     },
+     {
+      "id": "J4",
+      "x": 5,
+      "y": 0
+     },
+     {
+      "id": "J5",
+      "x": 6.5,
+      "y": 0
+     },
+     {
+      "id": "J6",
+      "x": 8,
+      "y": 0
+     },
+     {
+      "id": "J7",
+      "x": 9.5,
+      "y": 0
+     },
+     {
+      "id": "J8",
+      "x": 11,
+      "y": 0
+     },
+     {
+      "id": "J9",
+      "x": 12.25,
+      "y": 0
+     },
+     {
+      "id": "J10",
+      "x": 13.5,
+      "y": 0
+     },
+     {
+      "id": "J11",
+      "x": 14.75,
+      "y": 0
+     },
+     {
+      "id": "J12",
+      "x": 16,
+      "y": 0
+     },
+     {
+      "id": "J13",
+      "x": 17.25,
+      "y": 0
+     },
+     {
+      "id": "J14",
+      "x": 18.75,
+      "y": 0
+     },
+     {
+      "id": "J15",
+      "x": 20,
+      "y": 0
+     },
+     {
+      "id": "J16",
+      "x": 21.25,
+      "y": 0
+     },
+     {
+      "id": "J17",
+      "x": 22.75,
+      "y": 0
+     },
+     {
+      "id": "J18",
+      "x": 1.25,
+      "y": -1
+     },
+     {
+      "id": "J19",
+      "x": 2.5,
+      "y": -0.75
+     },
+     {
+      "id": "J20",
+      "x": 3.75,
+      "y": -0.5
+     },
+     {
+      "id": "J21",
+      "x": 5,
+      "y": -0.25
+     },
+     {
+      "id": "J22",
+      "x": 6.5,
+      "y": -0.25
+     },
+     {
+      "id": "J23",
+      "x": 9.5,
+      "y": -0.25
+     },
+     {
+      "id": "J24",
+      "x": 11,
+      "y": -0.25
+     },
+     {
+      "id": "J25",
+      "x": 12.25,
+      "y": -0.5
+     },
+     {
+      "id": "J26",
+      "x": 13.5,
+      "y": -0.75
+     },
+     {
+      "id": "J27",
+      "x": 14.75,
+      "y": -1
+     },
+     {
+      "id": "J28",
+      "x": 17.25,
+      "y": -0.5
+     },
+     {
+      "id": "J29",
+      "x": 18.75,
+      "y": -0.25
+     },
+     {
+      "id": "J30",
+      "x": 21.25,
+      "y": -0.25
+     },
+     {
+      "id": "J31",
+      "x": 22.75,
+      "y": -0.5
+     }
+    ],
+    "members": [
+     {
+      "id": "M1",
+      "a": "A1",
+      "b": "J1",
+      "material": "road"
+     },
+     {
+      "id": "M2",
+      "a": "J1",
+      "b": "J2",
+      "material": "road"
+     },
+     {
+      "id": "M3",
+      "a": "J2",
+      "b": "J3",
+      "material": "road"
+     },
+     {
+      "id": "M4",
+      "a": "J3",
+      "b": "J4",
+      "material": "road"
+     },
+     {
+      "id": "M5",
+      "a": "J4",
+      "b": "J5",
+      "material": "road"
+     },
+     {
+      "id": "M6",
+      "a": "J5",
+      "b": "J6",
+      "material": "road"
+     },
+     {
+      "id": "M7",
+      "a": "J6",
+      "b": "J7",
+      "material": "road"
+     },
+     {
+      "id": "M8",
+      "a": "J7",
+      "b": "J8",
+      "material": "road"
+     },
+     {
+      "id": "M9",
+      "a": "J8",
+      "b": "J9",
+      "material": "road"
+     },
+     {
+      "id": "M10",
+      "a": "J9",
+      "b": "J10",
+      "material": "road"
+     },
+     {
+      "id": "M11",
+      "a": "J10",
+      "b": "J11",
+      "material": "road"
+     },
+     {
+      "id": "M12",
+      "a": "J11",
+      "b": "J12",
+      "material": "road"
+     },
+     {
+      "id": "M13",
+      "a": "J12",
+      "b": "J13",
+      "material": "road"
+     },
+     {
+      "id": "M14",
+      "a": "J13",
+      "b": "J14",
+      "material": "road"
+     },
+     {
+      "id": "M15",
+      "a": "J14",
+      "b": "J15",
+      "material": "road"
+     },
+     {
+      "id": "M16",
+      "a": "J15",
+      "b": "J16",
+      "material": "road"
+     },
+     {
+      "id": "M17",
+      "a": "J16",
+      "b": "J17",
+      "material": "road"
+     },
+     {
+      "id": "M18",
+      "a": "J17",
+      "b": "A2",
+      "material": "road"
+     },
+     {
+      "id": "M19",
+      "a": "A3",
+      "b": "J18",
+      "material": "masonry"
+     },
+     {
+      "id": "M20",
+      "a": "J18",
+      "b": "J19",
+      "material": "masonry"
+     },
+     {
+      "id": "M21",
+      "a": "J19",
+      "b": "J20",
+      "material": "masonry"
+     },
+     {
+      "id": "M22",
+      "a": "J20",
+      "b": "J21",
+      "material": "masonry"
+     },
+     {
+      "id": "M23",
+      "a": "J21",
+      "b": "J22",
+      "material": "masonry"
+     },
+     {
+      "id": "M24",
+      "a": "J22",
+      "b": "J6",
+      "material": "masonry"
+     },
+     {
+      "id": "M25",
+      "a": "J6",
+      "b": "J23",
+      "material": "masonry"
+     },
+     {
+      "id": "M26",
+      "a": "J23",
+      "b": "J24",
+      "material": "masonry"
+     },
+     {
+      "id": "M27",
+      "a": "J24",
+      "b": "J25",
+      "material": "masonry"
+     },
+     {
+      "id": "M28",
+      "a": "J25",
+      "b": "J26",
+      "material": "masonry"
+     },
+     {
+      "id": "M29",
+      "a": "J26",
+      "b": "J27",
+      "material": "masonry"
+     },
+     {
+      "id": "M30",
+      "a": "J27",
+      "b": "P2",
+      "material": "masonry"
+     },
+     {
+      "id": "M31",
+      "a": "J18",
+      "b": "J1",
+      "material": "masonry"
+     },
+     {
+      "id": "M32",
+      "a": "J19",
+      "b": "J2",
+      "material": "masonry"
+     },
+     {
+      "id": "M33",
+      "a": "J20",
+      "b": "J3",
+      "material": "masonry"
+     },
+     {
+      "id": "M34",
+      "a": "J21",
+      "b": "J4",
+      "material": "masonry"
+     },
+     {
+      "id": "M35",
+      "a": "J22",
+      "b": "J5",
+      "material": "masonry"
+     },
+     {
+      "id": "M36",
+      "a": "J23",
+      "b": "J7",
+      "material": "masonry"
+     },
+     {
+      "id": "M37",
+      "a": "J24",
+      "b": "J8",
+      "material": "masonry"
+     },
+     {
+      "id": "M38",
+      "a": "J25",
+      "b": "J9",
+      "material": "masonry"
+     },
+     {
+      "id": "M39",
+      "a": "J26",
+      "b": "J10",
+      "material": "masonry"
+     },
+     {
+      "id": "M40",
+      "a": "J27",
+      "b": "J11",
+      "material": "masonry"
+     },
+     {
+      "id": "M41",
+      "a": "A1",
+      "b": "J18",
+      "material": "masonry"
+     },
+     {
+      "id": "M42",
+      "a": "J12",
+      "b": "J27",
+      "material": "masonry"
+     },
+     {
+      "id": "M43",
+      "a": "J18",
+      "b": "J2",
+      "material": "masonry"
+     },
+     {
+      "id": "M44",
+      "a": "J27",
+      "b": "J10",
+      "material": "masonry"
+     },
+     {
+      "id": "M45",
+      "a": "J19",
+      "b": "J3",
+      "material": "masonry"
+     },
+     {
+      "id": "M46",
+      "a": "J26",
+      "b": "J9",
+      "material": "masonry"
+     },
+     {
+      "id": "M47",
+      "a": "J20",
+      "b": "J4",
+      "material": "masonry"
+     },
+     {
+      "id": "M48",
+      "a": "J25",
+      "b": "J8",
+      "material": "masonry"
+     },
+     {
+      "id": "M49",
+      "a": "J21",
+      "b": "J5",
+      "material": "masonry"
+     },
+     {
+      "id": "M50",
+      "a": "J24",
+      "b": "J7",
+      "material": "masonry"
+     },
+     {
+      "id": "M51",
+      "a": "P2",
+      "b": "J28",
+      "material": "masonry"
+     },
+     {
+      "id": "M52",
+      "a": "J28",
+      "b": "J29",
+      "material": "masonry"
+     },
+     {
+      "id": "M53",
+      "a": "J29",
+      "b": "J15",
+      "material": "masonry"
+     },
+     {
+      "id": "M54",
+      "a": "J15",
+      "b": "J30",
+      "material": "masonry"
+     },
+     {
+      "id": "M55",
+      "a": "J30",
+      "b": "J31",
+      "material": "masonry"
+     },
+     {
+      "id": "M56",
+      "a": "J31",
+      "b": "A4",
+      "material": "masonry"
+     },
+     {
+      "id": "M57",
+      "a": "J28",
+      "b": "J13",
+      "material": "masonry"
+     },
+     {
+      "id": "M58",
+      "a": "J29",
+      "b": "J14",
+      "material": "masonry"
+     },
+     {
+      "id": "M59",
+      "a": "J30",
+      "b": "J16",
+      "material": "masonry"
+     },
+     {
+      "id": "M60",
+      "a": "J31",
+      "b": "J17",
+      "material": "masonry"
+     },
+     {
+      "id": "M61",
+      "a": "J12",
+      "b": "J28",
+      "material": "masonry"
+     },
+     {
+      "id": "M62",
+      "a": "A2",
+      "b": "J31",
+      "material": "masonry"
+     },
+     {
+      "id": "M63",
+      "a": "J28",
+      "b": "J14",
+      "material": "masonry"
+     },
+     {
+      "id": "M64",
+      "a": "J31",
+      "b": "J16",
+      "material": "masonry"
+     }
+    ],
+    "piers": [
+     "P2"
+    ]
+   }
+  },
+  {
+   "name": "One pier at P1 (8 m): 8 m and 16 m arches, braced like the reference",
+   "piers": [
+    "P1"
+   ],
+   "design": {
+    "schemaVersion": 1,
+    "joints": [
+     {
+      "id": "J1",
+      "x": 1.25,
+      "y": -0.5
+     },
+     {
+      "id": "J2",
+      "x": 2.75,
+      "y": -0.25
+     },
+     {
+      "id": "J3",
+      "x": 4,
+      "y": 0
+     },
+     {
+      "id": "J4",
+      "x": 5.25,
+      "y": -0.25
+     },
+     {
+      "id": "J5",
+      "x": 6.75,
+      "y": -0.5
+     },
+     {
+      "id": "J6",
+      "x": 1.25,
+      "y": 0
+     },
+     {
+      "id": "J7",
+      "x": 2.75,
+      "y": 0
+     },
+     {
+      "id": "J8",
+      "x": 5.25,
+      "y": 0
+     },
+     {
+      "id": "J9",
+      "x": 6.75,
+      "y": 0
+     },
+     {
+      "id": "J10",
+      "x": 8,
+      "y": 0
+     },
+     {
+      "id": "J11",
+      "x": 10,
+      "y": -0.75
+     },
+     {
+      "id": "J12",
+      "x": 12,
+      "y": -0.5
+     },
+     {
+      "id": "J13",
+      "x": 14,
+      "y": -0.5
+     },
+     {
+      "id": "J14",
+      "x": 16,
+      "y": -0.25
+     },
+     {
+      "id": "J15",
+      "x": 16,
+      "y": 0
+     },
+     {
+      "id": "J16",
+      "x": 18,
+      "y": -0.5
+     },
+     {
+      "id": "J17",
+      "x": 20,
+      "y": -0.5
+     },
+     {
+      "id": "J18",
+      "x": 22,
+      "y": -0.75
+     },
+     {
+      "id": "J19",
+      "x": 10,
+      "y": 0
+     },
+     {
+      "id": "J20",
+      "x": 12,
+      "y": 0
+     },
+     {
+      "id": "J21",
+      "x": 14,
+      "y": 0
+     },
+     {
+      "id": "J22",
+      "x": 18,
+      "y": 0
+     },
+     {
+      "id": "J23",
+      "x": 20,
+      "y": 0
+     },
+     {
+      "id": "J24",
+      "x": 22,
+      "y": 0
+     }
+    ],
+    "members": [
+     {
+      "id": "M1",
+      "a": "A3",
+      "b": "J1",
+      "material": "masonry"
+     },
+     {
+      "id": "M2",
+      "a": "J1",
+      "b": "J2",
+      "material": "masonry"
+     },
+     {
+      "id": "M3",
+      "a": "J2",
+      "b": "J3",
+      "material": "masonry"
+     },
+     {
+      "id": "M4",
+      "a": "J3",
+      "b": "J4",
+      "material": "masonry"
+     },
+     {
+      "id": "M5",
+      "a": "J4",
+      "b": "J5",
+      "material": "masonry"
+     },
+     {
+      "id": "M6",
+      "a": "J5",
+      "b": "P1",
+      "material": "masonry"
+     },
+     {
+      "id": "M7",
+      "a": "J1",
+      "b": "J6",
+      "material": "masonry"
+     },
+     {
+      "id": "M8",
+      "a": "J2",
+      "b": "J7",
+      "material": "masonry"
+     },
+     {
+      "id": "M9",
+      "a": "J4",
+      "b": "J8",
+      "material": "masonry"
+     },
+     {
+      "id": "M10",
+      "a": "J5",
+      "b": "J9",
+      "material": "masonry"
+     },
+     {
+      "id": "M11",
+      "a": "A3",
+      "b": "J6",
+      "material": "masonry"
+     },
+     {
+      "id": "M12",
+      "a": "A1",
+      "b": "J1",
+      "material": "masonry"
+     },
+     {
+      "id": "M13",
+      "a": "J1",
+      "b": "J7",
+      "material": "masonry"
+     },
+     {
+      "id": "M14",
+      "a": "J2",
+      "b": "J6",
+      "material": "masonry"
+     },
+     {
+      "id": "M15",
+      "a": "J4",
+      "b": "J9",
+      "material": "masonry"
+     },
+     {
+      "id": "M16",
+      "a": "J5",
+      "b": "J8",
+      "material": "masonry"
+     },
+     {
+      "id": "M17",
+      "a": "P1",
+      "b": "J9",
+      "material": "masonry"
+     },
+     {
+      "id": "M18",
+      "a": "J10",
+      "b": "J5",
+      "material": "masonry"
+     },
+     {
+      "id": "M19",
+      "a": "P1",
+      "b": "J11",
+      "material": "masonry"
+     },
+     {
+      "id": "M20",
+      "a": "J11",
+      "b": "J12",
+      "material": "masonry"
+     },
+     {
+      "id": "M21",
+      "a": "J12",
+      "b": "J13",
+      "material": "masonry"
+     },
+     {
+      "id": "M22",
+      "a": "J13",
+      "b": "J14",
+      "material": "masonry"
+     },
+     {
+      "id": "M23",
+      "a": "J14",
+      "b": "J15",
+      "material": "masonry"
+     },
+     {
+      "id": "M24",
+      "a": "J14",
+      "b": "J16",
+      "material": "masonry"
+     },
+     {
+      "id": "M25",
+      "a": "J16",
+      "b": "J17",
+      "material": "masonry"
+     },
+     {
+      "id": "M26",
+      "a": "J17",
+      "b": "J18",
+      "material": "masonry"
+     },
+     {
+      "id": "M27",
+      "a": "J18",
+      "b": "A4",
+      "material": "masonry"
+     },
+     {
+      "id": "M28",
+      "a": "J11",
+      "b": "J19",
+      "material": "masonry"
+     },
+     {
+      "id": "M29",
+      "a": "J12",
+      "b": "J20",
+      "material": "masonry"
+     },
+     {
+      "id": "M30",
+      "a": "J13",
+      "b": "J21",
+      "material": "masonry"
+     },
+     {
+      "id": "M31",
+      "a": "J16",
+      "b": "J22",
+      "material": "masonry"
+     },
+     {
+      "id": "M32",
+      "a": "J17",
+      "b": "J23",
+      "material": "masonry"
+     },
+     {
+      "id": "M33",
+      "a": "J18",
+      "b": "J24",
+      "material": "masonry"
+     },
+     {
+      "id": "M34",
+      "a": "P1",
+      "b": "J19",
+      "material": "masonry"
+     },
+     {
+      "id": "M35",
+      "a": "J10",
+      "b": "J11",
+      "material": "masonry"
+     },
+     {
+      "id": "M36",
+      "a": "A4",
+      "b": "J24",
+      "material": "masonry"
+     },
+     {
+      "id": "M37",
+      "a": "A2",
+      "b": "J18",
+      "material": "masonry"
+     },
+     {
+      "id": "M38",
+      "a": "A1",
+      "b": "J6",
+      "material": "road"
+     },
+     {
+      "id": "M39",
+      "a": "J6",
+      "b": "J7",
+      "material": "road"
+     },
+     {
+      "id": "M40",
+      "a": "J7",
+      "b": "J3",
+      "material": "road"
+     },
+     {
+      "id": "M41",
+      "a": "J3",
+      "b": "J8",
+      "material": "road"
+     },
+     {
+      "id": "M42",
+      "a": "J8",
+      "b": "J9",
+      "material": "road"
+     },
+     {
+      "id": "M43",
+      "a": "J9",
+      "b": "J10",
+      "material": "road"
+     },
+     {
+      "id": "M44",
+      "a": "J10",
+      "b": "J19",
+      "material": "road"
+     },
+     {
+      "id": "M45",
+      "a": "J19",
+      "b": "J20",
+      "material": "road"
+     },
+     {
+      "id": "M46",
+      "a": "J20",
+      "b": "J21",
+      "material": "road"
+     },
+     {
+      "id": "M47",
+      "a": "J21",
+      "b": "J15",
+      "material": "road"
+     },
+     {
+      "id": "M48",
+      "a": "J15",
+      "b": "J22",
+      "material": "road"
+     },
+     {
+      "id": "M49",
+      "a": "J22",
+      "b": "J23",
+      "material": "road"
+     },
+     {
+      "id": "M50",
+      "a": "J23",
+      "b": "J24",
+      "material": "road"
+     },
+     {
+      "id": "M51",
+      "a": "J24",
+      "b": "A2",
+      "material": "road"
+     }
+    ],
+    "piers": [
+     "P1"
+    ]
+   }
+  },
+  {
+   "name": "One pier at P3 (6 m): 6 m and 18 m arches, braced like the reference",
+   "piers": [
+    "P3"
+   ],
+   "design": {
+    "schemaVersion": 1,
+    "joints": [
+     {
+      "id": "J1",
+      "x": 1,
+      "y": -0.5
+     },
+     {
+      "id": "J2",
+      "x": 2,
+      "y": -0.25
+     },
+     {
+      "id": "J3",
+      "x": 3,
+      "y": 0
+     },
+     {
+      "id": "J4",
+      "x": 4,
+      "y": -0.25
+     },
+     {
+      "id": "J5",
+      "x": 5,
+      "y": -0.5
+     },
+     {
+      "id": "J6",
+      "x": 1,
+      "y": 0
+     },
+     {
+      "id": "J7",
+      "x": 2,
+      "y": 0
+     },
+     {
+      "id": "J8",
+      "x": 4,
+      "y": 0
+     },
+     {
+      "id": "J9",
+      "x": 5,
+      "y": 0
+     },
+     {
+      "id": "J10",
+      "x": 6,
+      "y": 0
+     },
+     {
+      "id": "J11",
+      "x": 8,
+      "y": -0.75
+     },
+     {
+      "id": "J12",
+      "x": 10,
+      "y": -0.5
+     },
+     {
+      "id": "J13",
+      "x": 12,
+      "y": -0.5
+     },
+     {
+      "id": "J14",
+      "x": 14,
+      "y": -0.25
+     },
+     {
+      "id": "J15",
+      "x": 15,
+      "y": 0
+     },
+     {
+      "id": "J16",
+      "x": 16,
+      "y": -0.25
+     },
+     {
+      "id": "J17",
+      "x": 18,
+      "y": -0.5
+     },
+     {
+      "id": "J18",
+      "x": 20,
+      "y": -0.5
+     },
+     {
+      "id": "J19",
+      "x": 22,
+      "y": -0.75
+     },
+     {
+      "id": "J20",
+      "x": 8,
+      "y": 0
+     },
+     {
+      "id": "J21",
+      "x": 10,
+      "y": 0
+     },
+     {
+      "id": "J22",
+      "x": 12,
+      "y": 0
+     },
+     {
+      "id": "J23",
+      "x": 14,
+      "y": 0
+     },
+     {
+      "id": "J24",
+      "x": 16,
+      "y": 0
+     },
+     {
+      "id": "J25",
+      "x": 18,
+      "y": 0
+     },
+     {
+      "id": "J26",
+      "x": 20,
+      "y": 0
+     },
+     {
+      "id": "J27",
+      "x": 22,
+      "y": 0
+     }
+    ],
+    "members": [
+     {
+      "id": "M1",
+      "a": "A3",
+      "b": "J1",
+      "material": "masonry"
+     },
+     {
+      "id": "M2",
+      "a": "J1",
+      "b": "J2",
+      "material": "masonry"
+     },
+     {
+      "id": "M3",
+      "a": "J2",
+      "b": "J3",
+      "material": "masonry"
+     },
+     {
+      "id": "M4",
+      "a": "J3",
+      "b": "J4",
+      "material": "masonry"
+     },
+     {
+      "id": "M5",
+      "a": "J4",
+      "b": "J5",
+      "material": "masonry"
+     },
+     {
+      "id": "M6",
+      "a": "J5",
+      "b": "P3",
+      "material": "masonry"
+     },
+     {
+      "id": "M7",
+      "a": "J1",
+      "b": "J6",
+      "material": "masonry"
+     },
+     {
+      "id": "M8",
+      "a": "J2",
+      "b": "J7",
+      "material": "masonry"
+     },
+     {
+      "id": "M9",
+      "a": "J4",
+      "b": "J8",
+      "material": "masonry"
+     },
+     {
+      "id": "M10",
+      "a": "J5",
+      "b": "J9",
+      "material": "masonry"
+     },
+     {
+      "id": "M11",
+      "a": "A3",
+      "b": "J6",
+      "material": "masonry"
+     },
+     {
+      "id": "M12",
+      "a": "A1",
+      "b": "J1",
+      "material": "masonry"
+     },
+     {
+      "id": "M13",
+      "a": "J1",
+      "b": "J7",
+      "material": "masonry"
+     },
+     {
+      "id": "M14",
+      "a": "J2",
+      "b": "J6",
+      "material": "masonry"
+     },
+     {
+      "id": "M15",
+      "a": "J4",
+      "b": "J9",
+      "material": "masonry"
+     },
+     {
+      "id": "M16",
+      "a": "J5",
+      "b": "J8",
+      "material": "masonry"
+     },
+     {
+      "id": "M17",
+      "a": "P3",
+      "b": "J9",
+      "material": "masonry"
+     },
+     {
+      "id": "M18",
+      "a": "J10",
+      "b": "J5",
+      "material": "masonry"
+     },
+     {
+      "id": "M19",
+      "a": "P3",
+      "b": "J11",
+      "material": "masonry"
+     },
+     {
+      "id": "M20",
+      "a": "J11",
+      "b": "J12",
+      "material": "masonry"
+     },
+     {
+      "id": "M21",
+      "a": "J12",
+      "b": "J13",
+      "material": "masonry"
+     },
+     {
+      "id": "M22",
+      "a": "J13",
+      "b": "J14",
+      "material": "masonry"
+     },
+     {
+      "id": "M23",
+      "a": "J14",
+      "b": "J15",
+      "material": "masonry"
+     },
+     {
+      "id": "M24",
+      "a": "J15",
+      "b": "J16",
+      "material": "masonry"
+     },
+     {
+      "id": "M25",
+      "a": "J16",
+      "b": "J17",
+      "material": "masonry"
+     },
+     {
+      "id": "M26",
+      "a": "J17",
+      "b": "J18",
+      "material": "masonry"
+     },
+     {
+      "id": "M27",
+      "a": "J18",
+      "b": "J19",
+      "material": "masonry"
+     },
+     {
+      "id": "M28",
+      "a": "J19",
+      "b": "A4",
+      "material": "masonry"
+     },
+     {
+      "id": "M29",
+      "a": "J11",
+      "b": "J20",
+      "material": "masonry"
+     },
+     {
+      "id": "M30",
+      "a": "J12",
+      "b": "J21",
+      "material": "masonry"
+     },
+     {
+      "id": "M31",
+      "a": "J13",
+      "b": "J22",
+      "material": "masonry"
+     },
+     {
+      "id": "M32",
+      "a": "J14",
+      "b": "J23",
+      "material": "masonry"
+     },
+     {
+      "id": "M33",
+      "a": "J16",
+      "b": "J24",
+      "material": "masonry"
+     },
+     {
+      "id": "M34",
+      "a": "J17",
+      "b": "J25",
+      "material": "masonry"
+     },
+     {
+      "id": "M35",
+      "a": "J18",
+      "b": "J26",
+      "material": "masonry"
+     },
+     {
+      "id": "M36",
+      "a": "J19",
+      "b": "J27",
+      "material": "masonry"
+     },
+     {
+      "id": "M37",
+      "a": "P3",
+      "b": "J20",
+      "material": "masonry"
+     },
+     {
+      "id": "M38",
+      "a": "J10",
+      "b": "J11",
+      "material": "masonry"
+     },
+     {
+      "id": "M39",
+      "a": "A4",
+      "b": "J27",
+      "material": "masonry"
+     },
+     {
+      "id": "M40",
+      "a": "A2",
+      "b": "J19",
+      "material": "masonry"
+     },
+     {
+      "id": "M41",
+      "a": "A1",
+      "b": "J6",
+      "material": "road"
+     },
+     {
+      "id": "M42",
+      "a": "J6",
+      "b": "J7",
+      "material": "road"
+     },
+     {
+      "id": "M43",
+      "a": "J7",
+      "b": "J3",
+      "material": "road"
+     },
+     {
+      "id": "M44",
+      "a": "J3",
+      "b": "J8",
+      "material": "road"
+     },
+     {
+      "id": "M45",
+      "a": "J8",
+      "b": "J9",
+      "material": "road"
+     },
+     {
+      "id": "M46",
+      "a": "J9",
+      "b": "J10",
+      "material": "road"
+     },
+     {
+      "id": "M47",
+      "a": "J10",
+      "b": "J20",
+      "material": "road"
+     },
+     {
+      "id": "M48",
+      "a": "J20",
+      "b": "J21",
+      "material": "road"
+     },
+     {
+      "id": "M49",
+      "a": "J21",
+      "b": "J22",
+      "material": "road"
+     },
+     {
+      "id": "M50",
+      "a": "J22",
+      "b": "J23",
+      "material": "road"
+     },
+     {
+      "id": "M51",
+      "a": "J23",
+      "b": "J15",
+      "material": "road"
+     },
+     {
+      "id": "M52",
+      "a": "J15",
+      "b": "J24",
+      "material": "road"
+     },
+     {
+      "id": "M53",
+      "a": "J24",
+      "b": "J25",
+      "material": "road"
+     },
+     {
+      "id": "M54",
+      "a": "J25",
+      "b": "J26",
+      "material": "road"
+     },
+     {
+      "id": "M55",
+      "a": "J26",
+      "b": "J27",
+      "material": "road"
+     },
+     {
+      "id": "M56",
+      "a": "J27",
+      "b": "A2",
+      "material": "road"
+     }
+    ],
+    "piers": [
+     "P3"
+    ]
+   }
+  },
+  {
+   "name": "One pier at P4 (18 m): 18 m and 6 m arches, braced like the reference",
+   "piers": [
+    "P4"
+   ],
+   "design": {
+    "schemaVersion": 1,
+    "joints": [
+     {
+      "id": "J1",
+      "x": 2,
+      "y": -0.75
+     },
+     {
+      "id": "J2",
+      "x": 4,
+      "y": -0.5
+     },
+     {
+      "id": "J3",
+      "x": 6,
+      "y": -0.5
+     },
+     {
+      "id": "J4",
+      "x": 8,
+      "y": -0.25
+     },
+     {
+      "id": "J5",
+      "x": 9,
+      "y": 0
+     },
+     {
+      "id": "J6",
+      "x": 10,
+      "y": -0.25
+     },
+     {
+      "id": "J7",
+      "x": 12,
+      "y": -0.5
+     },
+     {
+      "id": "J8",
+      "x": 14,
+      "y": -0.5
+     },
+     {
+      "id": "J9",
+      "x": 16,
+      "y": -0.75
+     },
+     {
+      "id": "J10",
+      "x": 2,
+      "y": 0
+     },
+     {
+      "id": "J11",
+      "x": 4,
+      "y": 0
+     },
+     {
+      "id": "J12",
+      "x": 6,
+      "y": 0
+     },
+     {
+      "id": "J13",
+      "x": 8,
+      "y": 0
+     },
+     {
+      "id": "J14",
+      "x": 10,
+      "y": 0
+     },
+     {
+      "id": "J15",
+      "x": 12,
+      "y": 0
+     },
+     {
+      "id": "J16",
+      "x": 14,
+      "y": 0
+     },
+     {
+      "id": "J17",
+      "x": 16,
+      "y": 0
+     },
+     {
+      "id": "J18",
+      "x": 18,
+      "y": 0
+     },
+     {
+      "id": "J19",
+      "x": 19,
+      "y": -0.5
+     },
+     {
+      "id": "J20",
+      "x": 20,
+      "y": -0.25
+     },
+     {
+      "id": "J21",
+      "x": 21,
+      "y": 0
+     },
+     {
+      "id": "J22",
+      "x": 22,
+      "y": -0.25
+     },
+     {
+      "id": "J23",
+      "x": 23,
+      "y": -0.5
+     },
+     {
+      "id": "J24",
+      "x": 19,
+      "y": 0
+     },
+     {
+      "id": "J25",
+      "x": 20,
+      "y": 0
+     },
+     {
+      "id": "J26",
+      "x": 22,
+      "y": 0
+     },
+     {
+      "id": "J27",
+      "x": 23,
+      "y": 0
+     }
+    ],
+    "members": [
+     {
+      "id": "M1",
+      "a": "A3",
+      "b": "J1",
+      "material": "masonry"
+     },
+     {
+      "id": "M2",
+      "a": "J1",
+      "b": "J2",
+      "material": "masonry"
+     },
+     {
+      "id": "M3",
+      "a": "J2",
+      "b": "J3",
+      "material": "masonry"
+     },
+     {
+      "id": "M4",
+      "a": "J3",
+      "b": "J4",
+      "material": "masonry"
+     },
+     {
+      "id": "M5",
+      "a": "J4",
+      "b": "J5",
+      "material": "masonry"
+     },
+     {
+      "id": "M6",
+      "a": "J5",
+      "b": "J6",
+      "material": "masonry"
+     },
+     {
+      "id": "M7",
+      "a": "J6",
+      "b": "J7",
+      "material": "masonry"
+     },
+     {
+      "id": "M8",
+      "a": "J7",
+      "b": "J8",
+      "material": "masonry"
+     },
+     {
+      "id": "M9",
+      "a": "J8",
+      "b": "J9",
+      "material": "masonry"
+     },
+     {
+      "id": "M10",
+      "a": "J9",
+      "b": "P4",
+      "material": "masonry"
+     },
+     {
+      "id": "M11",
+      "a": "J1",
+      "b": "J10",
+      "material": "masonry"
+     },
+     {
+      "id": "M12",
+      "a": "J2",
+      "b": "J11",
+      "material": "masonry"
+     },
+     {
+      "id": "M13",
+      "a": "J3",
+      "b": "J12",
+      "material": "masonry"
+     },
+     {
+      "id": "M14",
+      "a": "J4",
+      "b": "J13",
+      "material": "masonry"
+     },
+     {
+      "id": "M15",
+      "a": "J6",
+      "b": "J14",
+      "material": "masonry"
+     },
+     {
+      "id": "M16",
+      "a": "J7",
+      "b": "J15",
+      "material": "masonry"
+     },
+     {
+      "id": "M17",
+      "a": "J8",
+      "b": "J16",
+      "material": "masonry"
+     },
+     {
+      "id": "M18",
+      "a": "J9",
+      "b": "J17",
+      "material": "masonry"
+     },
+     {
+      "id": "M19",
+      "a": "A3",
+      "b": "J10",
+      "material": "masonry"
+     },
+     {
+      "id": "M20",
+      "a": "A1",
+      "b": "J1",
+      "material": "masonry"
+     },
+     {
+      "id": "M21",
+      "a": "P4",
+      "b": "J17",
+      "material": "masonry"
+     },
+     {
+      "id": "M22",
+      "a": "J18",
+      "b": "J9",
+      "material": "masonry"
+     },
+     {
+      "id": "M23",
+      "a": "P4",
+      "b": "J19",
+      "material": "masonry"
+     },
+     {
+      "id": "M24",
+      "a": "J19",
+      "b": "J20",
+      "material": "masonry"
+     },
+     {
+      "id": "M25",
+      "a": "J20",
+      "b": "J21",
+      "material": "masonry"
+     },
+     {
+      "id": "M26",
+      "a": "J21",
+      "b": "J22",
+      "material": "masonry"
+     },
+     {
+      "id": "M27",
+      "a": "J22",
+      "b": "J23",
+      "material": "masonry"
+     },
+     {
+      "id": "M28",
+      "a": "J23",
+      "b": "A4",
+      "material": "masonry"
+     },
+     {
+      "id": "M29",
+      "a": "J19",
+      "b": "J24",
+      "material": "masonry"
+     },
+     {
+      "id": "M30",
+      "a": "J20",
+      "b": "J25",
+      "material": "masonry"
+     },
+     {
+      "id": "M31",
+      "a": "J22",
+      "b": "J26",
+      "material": "masonry"
+     },
+     {
+      "id": "M32",
+      "a": "J23",
+      "b": "J27",
+      "material": "masonry"
+     },
+     {
+      "id": "M33",
+      "a": "P4",
+      "b": "J24",
+      "material": "masonry"
+     },
+     {
+      "id": "M34",
+      "a": "J18",
+      "b": "J19",
+      "material": "masonry"
+     },
+     {
+      "id": "M35",
+      "a": "J19",
+      "b": "J25",
+      "material": "masonry"
+     },
+     {
+      "id": "M36",
+      "a": "J20",
+      "b": "J24",
+      "material": "masonry"
+     },
+     {
+      "id": "M37",
+      "a": "J22",
+      "b": "J27",
+      "material": "masonry"
+     },
+     {
+      "id": "M38",
+      "a": "J23",
+      "b": "J26",
+      "material": "masonry"
+     },
+     {
+      "id": "M39",
+      "a": "A4",
+      "b": "J27",
+      "material": "masonry"
+     },
+     {
+      "id": "M40",
+      "a": "A2",
+      "b": "J23",
+      "material": "masonry"
+     },
+     {
+      "id": "M41",
+      "a": "A1",
+      "b": "J10",
+      "material": "road"
+     },
+     {
+      "id": "M42",
+      "a": "J10",
+      "b": "J11",
+      "material": "road"
+     },
+     {
+      "id": "M43",
+      "a": "J11",
+      "b": "J12",
+      "material": "road"
+     },
+     {
+      "id": "M44",
+      "a": "J12",
+      "b": "J13",
+      "material": "road"
+     },
+     {
+      "id": "M45",
+      "a": "J13",
+      "b": "J5",
+      "material": "road"
+     },
+     {
+      "id": "M46",
+      "a": "J5",
+      "b": "J14",
+      "material": "road"
+     },
+     {
+      "id": "M47",
+      "a": "J14",
+      "b": "J15",
+      "material": "road"
+     },
+     {
+      "id": "M48",
+      "a": "J15",
+      "b": "J16",
+      "material": "road"
+     },
+     {
+      "id": "M49",
+      "a": "J16",
+      "b": "J17",
+      "material": "road"
+     },
+     {
+      "id": "M50",
+      "a": "J17",
+      "b": "J18",
+      "material": "road"
+     },
+     {
+      "id": "M51",
+      "a": "J18",
+      "b": "J24",
+      "material": "road"
+     },
+     {
+      "id": "M52",
+      "a": "J24",
+      "b": "J25",
+      "material": "road"
+     },
+     {
+      "id": "M53",
+      "a": "J25",
+      "b": "J21",
+      "material": "road"
+     },
+     {
+      "id": "M54",
+      "a": "J21",
+      "b": "J26",
+      "material": "road"
+     },
+     {
+      "id": "M55",
+      "a": "J26",
+      "b": "J27",
+      "material": "road"
+     },
+     {
+      "id": "M56",
+      "a": "J27",
+      "b": "A2",
+      "material": "road"
+     }
+    ],
+    "piers": [
+     "P4"
+    ]
+   }
+  }
+ ]
+}
