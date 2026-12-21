@@ -6,6 +6,7 @@
 **Out of scope (whole milestone):** levels 9 and 10 (nothing changes; no document shows their designs); a tenth pack level; a sag limit; moving supports (a lifting or swing bridge); Replay (challenges and marks), planned (the former M17; not part of M18); stone in the sandbox (the sandbox keeps today's four materials); feel, sound and family features.
 
 ## Slices (agreed 2026-12-17)
+*Paused after M18b3 (the user, 2026-12-21): usability work (M19) comes next, then M18 resumes with M18b2, M18c, M18d1, M18d2. No criterion or ID changes; the resume checklist is in `docs/ideas/2026-12-review-direction.md`.*
 The nine levels, in play order: 1 Stone arch, 2 Covered wooden truss, 3 Stone viaduct, 4 Tied arch, 5 Railway truss, 6 Steel arch, 7 Cable-stayed, 8 Cantilever, 9 Suspension.
 
 - **M18a: the pack foundation, stone and level 1.** Too big for one slice (15 criteria), so it's split. Both halves can be built by one build chat in turn; M18a1 is checked with a test-only fixture pack, and the play-test comes after M18a2.
