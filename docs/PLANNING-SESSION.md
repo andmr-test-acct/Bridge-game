@@ -78,7 +78,7 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 |---|---|---|
 | 1 | **M18b3** (drawings, travel-diary book, four viaduct pier slots) | Being built 2026-12-21. When signed off, **M18 pauses**: stays `in-progress` in `tests/milestones.json`, with AC-M18-46 to 53 added to `built` |
 | 2 | **M19a Editing** (provisional): Erase, main levels open on Grid 0.5 m, Lay road, seeded edit tests | Criteria pass 1 drafted 2026-12-21: `docs/acceptance/M19-usability.md`, questions in `M19a-questions.md`; waiting for the user's answers. Tests only after M18b3 merges |
-| 3 | **M19b First steps** (provisional): guided Level 1, plain-English hints, unsupported-road card, Force Analysis discovery | Criteria not yet written |
+| 3 | **M19b First steps** (provisional): guided Level 1, plain-English hints, unsupported-road card, Force Analysis discovery | Criteria not yet written; start after M19a's criteria are approved (prompt: `docs/ideas/m19b-planning-prompt.md`). Tests only after M19a merges |
 | 4 | **Play-test** with 2 or 3 fresh adults, one on a real iPad | Then decide whether a separate Learn to play level or pre-built roads are needed (would be M19c) |
 | 5 | **Resume M18: M18b2** (the train, Railway truss) | Approved; tests not written. Revise its hint text to the new style first |
 | 6 | **M18c** (Covered wooden truss, Tied arch, Steel arch) | Approved; tests not written. New hint style |
