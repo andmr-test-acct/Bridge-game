@@ -4,7 +4,7 @@
 
 **Direction:** [../ideas/2026-12-review-direction.md](../ideas/2026-12-review-direction.md) (agreed 2026-12-21). **Review items:** U4 (Erase), U6 (opening grid), U2 (Lay road, the cheaper alternative to pre-built roads), A3 (seeded edit tests), in [../ideas/2026-12-independent-review.md](../ideas/2026-12-independent-review.md).
 
-**Tests:** not yet written. M19a's failing tests wait until M18b3 has merged to `main`, then the user approves these criteria.
+**Tests:** not yet written. M18b3 merged to `main` on 2026-12-22 (PR #59), and these criteria are approved, so the failing tests can be written now.
 
 ---
 
@@ -50,7 +50,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
   Simulation (vehicles as the level): lose (vehicle_fell) after 0.55 s; max deflection 1.33 m
   Diagnosis: mechanism: "Part of the bridge can fold"
   ```
-  River crossing, no piers: "Cost $1,600 of budget $8,800 (18%)", "NOT stable (mechanism); free joints J1, J2, J3, J4, J5, J6, J7", the truck falls after 0.55 s. So Lay road on its own never wins, and it costs what laying the same pieces by hand costs. The probe doesn't check the 2.0 m length limit, so AC-M19-05 checks it itself.
+  River crossing, no piers: "Cost $1,600 of budget $8,800 (18%)", "NOT stable (mechanism); free joints J1, J2, J3, J4, J5, J6, J7", the truck falls after 0.55 s. So Lay road on its own never wins, and it costs what laying the same pieces by hand costs. *Checked again 2026-12-22 on merged `main`:* the probe now warns about pieces that are too long (PR #63). The same road with its first two pieces joined into one prints "Warning: A player can't build this design. These members are too long: M2 (road): 4.000 m (limit 2.000 m)". AC-M19-05 still checks the length itself, without relying on the probe.
 - **The toolbar at 1024 × 768** (the `main` single file, 333,660 bytes, measured 2026-12-21): row 1 is Levels, Build, Select, **Delete (150 px wide, x 286 to 436)**, Cancel, Road, Wood, Steel, Cable, Mirror; row 2 is Grid, Undo, Redo, Clear, Fit view, Force Analysis, Hint, Speed, Test. Erase (about 55 px) and Lay road (about 80 px) fit in Delete's 150 px.
 
 ### Criteria
@@ -88,7 +88,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
   - **Test helpers:** `tests/support/ui-only.ts` sets the grid it needs by reading `grid-size` and pressing it until it reads the size wanted, never by counting presses.
 
 - **AC-M19-05** `[Logic]` (U2; decisions 3, 11). **Lay road lays the shortest-count road of ordinary pieces.**
-  - **Pieces:** `Editor.layRoad()` adds n Road members along the level's road, from its start to its end, where n is the smallest count whose pieces are at most Road's `maxLength` (2.0 m); all n are the same length. On every main level and the sandbox that's 2.0 m: for example 4 pieces on First crossing, 14 on Last crossing. No piece is longer than 2.0 m (checked by the test itself, since the probe and the optimiser don't check lengths).
+  - **Pieces:** `Editor.layRoad()` adds n Road members along the level's road, from its start to its end, where n is the smallest count whose pieces are at most Road's `maxLength` (2.0 m); all n are the same length. On every main level and the sandbox that's 2.0 m: for example 4 pieces on First crossing, 14 on Last crossing. No piece is longer than 2.0 m (checked by the test itself, without relying on the probe's warning).
   - **Joints:** the ends join the road-level anchors (A1 and A2). A joint point that's already a joint, an anchor or a bought pier's top is reused; otherwise a new free joint is made. On River crossing with P1 bought, the road joins P1's anchor at (8, 0); with no pier bought, the joint at (8, 0) is a free joint that attaches when you buy P1 (AC-M13-08).
   - **All or nothing, one undo:** the road is one undo step; one undo removes every piece, one redo puts them back. If any piece fails the editor's checks (for example a member in the way), nothing is added, no undo step is added, and the result says why.
   - **When it isn't offered** *(Q6)*: `canLayRoad` is false on a level without `road` in its materials, on a world-pack level, and when the design already has any Road member. `layRoad()` then changes nothing.
@@ -112,7 +112,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
 - **AC-M19-08** `[Browser]` + `[Logic]` (AC-M13-03; AC-M14-27). **The toolbar still fits, and the file stays small.**
   - **AC-M13-03 still holds**, with Erase and Lay road in place of Delete: every toolbar control keeps its box (within 0.5 px) in every state AC-M13-03 lists, plus "Erase on". The "Delete's label" case is dropped (there's no Delete button).
   - **Laptop (1280 × 720) and iPad (1024 × 768, touch):** the toolbar keeps two rows; Erase and Lay road are fully on screen, don't overlap any control, and meet the 44 × 44 px touch rule (AC-M12-13). No other control moves from where it is on `main` today.
-  - **Size:** the single file stays within AC-M14-27's limit (370,143 bytes). *Target after M19a:* at most **M18b3's measured size + 3,000 bytes** *(pass 1 said + 3,000; 2026-12-22: + 500 for the long press, then − 500 with no selection button (Q3 d))*, the number fixed when M18b3 merges (estimate: Erase and its icon, cursor and highlight about 1.2 KB; the long press and its ring about 0.4 KB; Lay road about 0.8 KB; the grid rule a few bytes). `size.spec.ts` gets the new number.
+  - **Size:** the single file stays within AC-M14-27's limit (370,143 bytes). *Target after M19a:* at most **348,165 bytes** (M18b3's measured 345,165 + 3,000, as approved; *fixed 2026-12-22 when M18b3 merged; `size.spec.ts` on `main` records 345,165*) (estimate: Erase and its icon, cursor and highlight about 1.2 KB; the long press and its ring about 0.4 KB; Lay road about 0.8 KB; the grid rule a few bytes). `size.spec.ts` gets the new number.
 
 - **AC-M19-09** `[Manual]` (U4, U6, U2; P1 prepares for it). **Play-test: editing feels quick.** Signed off by the user, on a laptop and on an iPad (a real one if possible):
   - On First crossing, you can lay the road, build a truss, make a mistake and fix it with Erase without changing tools twice, and win.
@@ -149,7 +149,8 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
 - **M16:** `pier-taps.spec.ts`: selling through `delete`.
 - **M18:** `stone-arch-grid.test.ts` (sandbox and First crossing now 0.5, not 1), `stone-arch-touch.spec.ts`, `stone-viaduct-touch.spec.ts`, `b3-viaduct-piers-touch.spec.ts` (and the `m18-updates` copies): `delete` and grid-size; `size.spec.ts`: the new target.
 - **`tests/support/ui-only.ts`**: `placeDesignByClicking` presses `grid-size` once to reach 0.5 m; with 0.5 m as the opening size that press would give 0.25 m. Set the grid by reading the label (AC-M19-04).
-- The test-writer greps `tests/` for `"delete"` and `grid-size` once M18b3 has merged, since M18b3 adds specs.
+- **`tests/acceptance/m16/several-piers.test.ts`**: the river note's "select it with the Select tool and press Delete" sentence (AC-M16-08).
+- *Checked 2026-12-22 on merged `main` (with M18b3's specs):* a search of `tests/` for the `delete` test ID, `grid-size` and "Sell pier" finds 25 files, all listed above; `several-piers.test.ts` is the only one that wasn't listed before.
 
 ### What the build chat re-runs
 Unit tests; `--ids AC-M19-01..09`'s automated criteria; `--only M3,M9,M12,M13,M14,M16,M18` (the builder, the toolbar, the snap and the pier controls are shared); WF-01, WF-02, WF-09, WF-12. No physics or calibration change, so no calibration runs.
