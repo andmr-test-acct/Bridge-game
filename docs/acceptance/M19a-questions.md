@@ -2,7 +2,7 @@
 
 The criteria are in [M19-usability.md](M19-usability.md), written to the recommended option for each question. Answer by number, for example "1a, 2a, 3b…". Nothing is approved until you say so.
 
-**Q1. Where does "Sell pier" go once the toolbar Delete button is gone?** (Today `src/ui/toolbar.ts:219` turns Delete into "Sell pier ($1,500)" while a pier is selected; AC-M13-09 teaches that.)
+**Q1. Where does "Sell pier" go once the toolbar Delete button is gone?** *Answered 2026-12-22: (b). Selling should take the attached pieces, since you'd redo them anyway; undo and zoom make a stray iPad tap easy to fix.* (Today `src/ui/toolbar.ts:219` turns Delete into "Sell pier ($1,500)" while a pier is selected; AC-M13-09 teaches that.)
 - **(a) Recommended:** Erase never sells a pier. Sell from the button beside a selected pier (Q3), or with Delete/Backspace, or by tapping the pier again with the Build tool (as today). A pier costs $1,500 and takes its attached members with it, so it shouldn't go with one stray Erase tap. The level note says "press Sell pier" instead of "press Delete".
 - (b) Erase on a bought pier also sells it (one undo, the same message), as well as (a)'s controls.
 - (c) Erase sells it, and there's no button beside the selection (only the keyboard and the Build-tool tap).
