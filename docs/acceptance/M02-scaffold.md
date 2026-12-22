@@ -21,7 +21,7 @@
 - **AC-M2-11** `[Build]` (§14.2). The ESLint import rule stops `src/core`, `src/physics`, `src/scoring`, `src/learning/diagnosis` and `src/validation` from importing DOM code or `src/ui`/`src/render`. A deliberately rule-breaking test fixture fails lint.
 - **AC-M2-12** `[Logic]` (TESTING §3). *Given* `tests/milestones.json`, *then* the acceptance runner behaves by status:
   - for a `done` milestone, a failing test fails the run;
-  - for an `in-progress` milestone, a failing test is reported but doesn't fail the run;
+  - for an `in-progress` milestone, a failing test is reported but doesn't fail the run. *Revised 2026-12-22 (user: a finished criterion stayed broken through two merges):* once the milestone has a `built` list, only the listed criteria's tests run, and a failure there fails the run;
   - for a `planned` milestone, its tests are skipped.
 - **AC-M2-13** `[Logic]` (TESTING §4). *Given* an acceptance file that contains a criterion ID that isn't tagged `[Manual]` and that no test title mentions, *when* `npm run trace` runs for an `in-progress` milestone, *then* it exits with a non-zero code and names the missing ID.
 - **AC-M2-14** `[Browser]` (TESTING §6). The test build exposes `window.__bridgeTest`. Neither the production `dist/` build nor `bridge-game.html` exposes it.

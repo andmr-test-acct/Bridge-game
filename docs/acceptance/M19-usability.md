@@ -169,7 +169,9 @@ Unit tests; `--ids AC-M19-01..09`'s automated criteria; `--only M3,M9,M12,M13,M1
 
 **Goal:** an adult who has never played can start Level 1 without help, fail, understand what to try next, retry and win. The engineering stays there for players who want it.
 
-**Tests:** not written. They wait for M19a to merge to `main`.
+**Tests:** M19b1's (AC-M19-10 to 15) in `tests/acceptance/m19/`; replacement copies of earlier tests in `tests/m19-updates/slice4/`. M19b2's aren't written.
+
+**M19b1 built (AC-M19-10 to 15) 2026-12-22.** Single file 352,856 bytes (limit 353,338). **M19b1 signed off by the user 2026-12-22 (AC-M19-16).**
 
 ### Decisions
 
@@ -230,6 +232,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - **Erase** (`tool-erase` and E) is disabled while Force Analysis is open. Build stays available, so you can still build and watch the forces change (AC-M4-17).
   - Checked on the iPad with Erase on: open Force Analysis, tap a piece, see its tooltip, and `getDesign()` is unchanged with no new undo step.
   - *Revised 2026-12-22 (two gaps found writing the tests):* by mouse, if it was opened from Erase, closing it returns you to Erase, as by touch. A slack piece's tooltip says "loose", as the legend does. The user agreed.
+  - *Revised 2026-12-22 (play safety, found building; the user agreed):* if you pick a tool while Force Analysis is open (Build, or Select even when it's already on), closing it leaves you on that tool. So Erase never comes back under your next tap unasked. A test run that closes and reopens Force Analysis leaves your tool as it was.
 - **AC-M19-14** `[Browser]` (U5; revises AC-M4-21, AC-M13-16). **The colours are explained in plain words.**
   - The legend reads "Blue: being pulled · Red: being squeezed · Grey: loose". Its title gives the terms: "Pulled is tension, squeezed is compression, loose is slack."
   - The member tooltip reads, for example, "M14: squeezed 21.9 kN · can take 61.7 kN · 36% used".
@@ -238,6 +241,8 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - The bar still fits at 1280 × 720 and 1024 × 768 with nothing overlapping. The Stone legend is unchanged.
 - **AC-M19-15** `[Logic]` (AC-M14-27). **Size.** The single file is at most **M19a's measured size + 5,000 bytes** (estimate: hint texts and their Whys 2.7 KB, cards 1 KB, Force Analysis 0.8 KB). The number is fixed when M19a merges.
 - **AC-M19-16** `[Manual]`. **Your play-test of M19b1,** on a laptop and an iPad: read every hint in place; lay a plain road, fail, and follow each card in turn to a win; use Force Analysis without being told how.
+
+  *Signed off 2026-12-22 (the user: "I play tested and this looks fine"). The build played was the one from before AC-M19-13's "a tool you picked stays" revision; devices not stated.*
 
 ### Criteria: M19b2, the guided Level 1
 

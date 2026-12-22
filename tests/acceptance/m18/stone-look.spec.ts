@@ -1,3 +1,4 @@
+// M19b1 revision, 2026-12-22: the legend and tooltip are in plain words (AC-M19-14): "pulled"/"squeezed", "can take"; the stone line is unchanged.
 // M18a2 acceptance, the browser half of AC-M18-11: stone's button, its look on the bridge and its Force Analysis tooltip.
 // Uses the shipped second pack (no fixture pack), opened from a save with stars on 8 main levels.
 //
@@ -99,7 +100,7 @@ test('AC-M18-11: on the bridge a stone member draws as stone: fill #aca69c, patt
   for (const m of roads) expect(m.pattern, `${m.id} is still road`).toBe('road-dashes');
 });
 
-test('AC-M18-11: Force Analysis: a stone member shows tension or compression like any member; its tooltip reads "<ID>: Tension <f> kN · capacity 20.0 kN · <n>% used"; no slack wording and the legend is unchanged', async ({ page }) => {
+test('AC-M18-11: Force Analysis: a stone member is shown pulled or squeezed like any member; its tooltip reads "<ID>: pulled <f> kN · can take 20.0 kN · <n>% used"; no stone wording in the legend', async ({ page }) => {
   await openStoneArch(page);
   const reference = referenceFixture() as { members: { id: string; material: string }[] };
   await useDesign(page, reference);
@@ -113,7 +114,7 @@ test('AC-M18-11: Force Analysis: a stone member shows tension or compression lik
   expect(a.members.some((m) => m.dashed && stoneIds.has(m.id)), 'no dashed (slack) stone member').toBe(false);
   const legend = ((await byTestId(page, 'analysis-legend').textContent()) ?? '').replace(/\s+/g, ' ').trim();
   // Revised 2026-12-19: the stone line sits under the legend (it may or may not be inside its element), so the entries are checked at the start.
-  expect(legend.startsWith('Tension Compression Slack'), legend).toBe(true);
+  expect(legend, legend).toBe('Blue: being pulled · Red: being squeezed · Grey: loose'); // M19b1 revision
 
   // Hover the stone member that pulls hardest and the one squeezed hardest: each tooltip is today's wording.
   const pulled = stones.filter((m) => m.state === 'tension').sort((x, y) => y.utilisation - x.utilisation)[0];
@@ -130,10 +131,10 @@ test('AC-M18-11: Force Analysis: a stone member shows tension or compression lik
     await moveTo(page, { x: 6, y: -3 }); // empty space, so the tooltip is re-made for the next member
     await moveTo(page, { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 });
     await expect(tip, `${target.id}'s tooltip`).toBeVisible();
-    const word = target.state === 'tension' ? 'Tension' : 'Compression';
+    const word = target.state === 'tension' ? 'pulled' : 'squeezed'; // M19b1 revision
     const cap = target.state === 'tension' ? MATERIALS.masonry.tensionCapacity : target.capacity;
     expect(cap, `${target.id}'s capacity is a real figure`).toBeGreaterThan(0);
-    await expect(tip).toHaveText(`${target.id}: ${word} ${Math.abs(target.force).toFixed(1)} kN · capacity ${cap.toFixed(1)} kN · ${Math.round(target.utilisation * 100)}% used`);
+    await expect(tip).toHaveText(`${target.id}: ${word} ${Math.abs(target.force).toFixed(1)} kN · can take ${cap.toFixed(1)} kN · ${Math.round(target.utilisation * 100)}% used`);
     await expect(tip).not.toContainText(/slack/i);
   }
 });

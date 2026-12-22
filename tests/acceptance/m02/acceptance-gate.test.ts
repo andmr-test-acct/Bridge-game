@@ -2,13 +2,14 @@
 //
 // CLI contract (tools/run-acceptance.ts):
 //   tsx tools/run-acceptance.ts [--milestones <file>] [--root <dir>] [--runners vitest,playwright]
-//   - <file> is {"milestones": {"M2": "planned"|"in-progress"|"done", ...}}
+//   - <file> is {"milestones": {"M2": "planned"|"in-progress"|"done", ...}, "built": {"M3": ["AC-M3-01", ...]}}
 //     (default tests/milestones.json)
 //   - milestone "M<n>" maps to the folder <root>/m<nn> (zero-padded to 2 digits)
 //     (default root tests/acceptance)
 //   - prints one summary line per milestone containing its ID and one of:
 //     "passed", "failed (blocking)", "failed (non-blocking)", "skipped"
-//   - exits non-zero only if a "done" milestone has a failing test.
+//   - exits non-zero only if a "done" milestone has a failing test, or an "in-progress" one has a failing test of a
+//     criterion on its "built" list (revised 2026-12-22: the user agreed).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -17,10 +18,10 @@ import { REPO_ROOT, runTool, tail } from '../../support/repo';
 
 const FIXTURE_ROOT = path.join(REPO_ROOT, 'tests/fixtures/acceptance-gate');
 
-function gate(statuses: Record<string, string>) {
+function gate(statuses: Record<string, string>, built?: Record<string, string[]>) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-'));
   const file = path.join(dir, 'milestones.json');
-  fs.writeFileSync(file, JSON.stringify({ milestones: statuses }));
+  fs.writeFileSync(file, JSON.stringify({ milestones: statuses, built }));
   return runTool('run-acceptance.ts', ['--milestones', file, '--root', FIXTURE_ROOT, '--runners', 'vitest']);
 }
 
@@ -34,6 +35,18 @@ describe('AC-M2-12: acceptance runner gates by milestone status', () => {
     expect(r.code, tail(r.output)).toBe(0);
     expect(line(r.output, 'M90')).toMatch(/passed/i);
     expect(line(r.output, 'M91')).toMatch(/failed \(non-blocking\)/i);
+  });
+
+  it('AC-M2-12: a failing test of a built criterion fails the run, though its milestone is in progress', () => {
+    const r = gate({ M90: 'done', M92: 'in-progress' }, { M92: ['AC-M92-01'] });
+    expect(r.code, tail(r.output)).not.toBe(0);
+    expect(r.output).toMatch(/^\s+M92: failed \(blocking\)/m);
+  });
+
+  it('AC-M2-12: with a built list, failing tests of the other criteria do not run or fail the run', () => {
+    const r = gate({ M90: 'done', M92: 'in-progress' }, { M92: ['AC-M92-02'] });
+    expect(r.code, tail(r.output)).toBe(0);
+    expect(r.output).toMatch(/^\s+M92: passed/m);
   });
 
   it('AC-M2-12: a failing done milestone fails the run', () => {

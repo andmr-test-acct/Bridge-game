@@ -76,8 +76,19 @@ Savings are projected from the timings above unless marked measured.
 | 7 | **Batch decisions and handoff commits:** all of a slice's questions in one message, one handoff update per batch | Fewer round trips. M19a's nine answers came in six rounds | You answer more at once |
 | 8 | **Don't wait for the heavy jobs on planning PRs** that change only docs and `planned` milestones' tests | About 18 min each (PRs #46, #48 and #64) | Less useful once 1 is done |
 
+**Decided 2026-12-22 (the user, all as recommended):**
+- **1, 2 and 3: done** (PRs #66 to #69). Proposal 2 kept the step counts and split the check into four jobs instead.
+- **4: yes.** The agents read only their slice; one file per slice from the next new milestone after M19.
+- **5: yes, from M19b2 on.** M19b1's copies were already written. A copy had silently dropped the "middle of three timings" agreed for AC-M7-14 on 2026-12-07 (added by PR #17, lost in PR #20). It's back. All 71 copies swapped in so far were then checked against the tests they replaced: this was the only loss, and no copy brought back lines that had been removed.
+- **6: yes.** AC-M2-12 revised; M14 marked `done`.
+- **7: yes.** **8: no,** because the full run is now short enough.
+- **Two Playwright workers in CI, and no font download:** see "Two workers in CI" below.
+- **AC-M7-14's limit** is 1 s for The canyon and Last crossing, and stays 0.5 s for the rest.
+
+**Two workers in CI (measured 2026-12-22):** four hand-started runs on this branch. Job times in the first: M14 6.2 to 3.6 min, M2/M12/M18 7.3 to 4.1, M9/M10 6.1 to 3.4; M5/M11/M13 gained nothing. In the second, AC-M7-14 took 0.511 s against 0.5 s before any browser test had started, and one job sat on the font download for 14 minutes until it was cancelled. `playwright install --with-deps` fetched nine font packages the tests don't use (they pin DejaVu Sans), usually in seconds but sometimes in 4 to 7 minutes. Without it, the third and fourth runs passed; the third took 5.2 minutes in all.
+
 **Not recommended:**
-- **More Playwright workers in CI, for now.** Four workers here took 9.6 minutes against about 19 minutes of browser tests on CI's one worker: about twice as fast, not four times, with this 4-CPU machine overloaded (load about 7). More jobs give a bigger gain without tests competing for the processor. Two workers in CI could be tried after proposal 1.
+- **More than two Playwright workers in CI.** Four workers here took 9.6 minutes against about 19 minutes of browser tests on CI's one worker: about twice as fast, not four times, with this 4-CPU machine overloaded (load about 7). More jobs give a bigger gain without tests competing for the processor.
 - **Cutting tests.** The time is in how they're grouped, not in a few bad ones.
 
 ## 4. Measured in this container (4 CPUs)

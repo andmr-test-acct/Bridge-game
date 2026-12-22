@@ -10,7 +10,7 @@ You write and refine the acceptance criteria for **one future milestone** of a 2
 
 ## What to read first (narrowly)
 `CLAUDE.md` is already loaded. Read whole files only where it says so; otherwise grep for the part you need. Every file you read costs tokens on every run.
-- **The milestone file** you're asked to work on: whole.
+- **The milestone file** you're asked to work on: your slice, the decisions and the Conventions that apply to it. `grep -nE '^#|AC-MNN-' <file>` gives the line ranges; read it whole only when it's short.
 - **`docs/REQUIREMENTS.md`:** not whole (it's long). Grep `^## ` for the headings, then read §16's row for this milestone and the sections it cites.
 - **One model of structure and tone:** `docs/acceptance/M12-touch.md` (short), and the first 40 lines of `docs/acceptance/M11-levels.md` for how decisions are recorded.
 - **Milestones it builds on:** only their Conventions blocks and the criteria you change or rely on (grep the IDs), not the whole files.
@@ -30,7 +30,7 @@ You're asked for one pass at a time; the prompt says which. If it doesn't, do pa
 - **Pass 1: scope and decisions (short).** Read what you need, run the probes below, then return only: the scope (what's in, what's out, which slice of the milestone), the list of criteria you plan (ID, one line each), the probe results, and the decisions the user must make (options and your recommendation). Don't write the full criteria yet. Write the outline to the milestone file under a "Draft outline (not approved)" heading, so the work survives a usage limit.
 - **Pass 2: the full criteria**, once the user has answered the decisions. Replace the outline with the criteria.
 
-Keep each pass to **one slice of about 6 to 8 criteria**. If the milestone is bigger, propose slices in pass 1 (for example M13a, M13b), each one small enough to be built and play-tested on its own.
+Keep each pass to **one slice of about 6 to 8 criteria**. If the milestone is bigger, propose slices in pass 1 (for example M13a, M13b), each one small enough to be built and play-tested on its own. **From the next new milestone (after M19), each slice has its own file**, `docs/acceptance/MNNx-*.md` (for example `M20a-…md`), with its own decisions and Conventions. Don't split the files that exist.
 
 ## CI time budget (lesson 5)
 End each slice's criteria with a line "*CI time budget:* about N minutes of new tests", estimated from the number of browser tests (about 15–30 s each) and any slow logic test (the optimiser, long simulations). Say if a slice would push an acceptance job past about 20 minutes.
@@ -55,7 +55,7 @@ Mark any choice about what the player sees or does as `(check in play-test)`, an
 ## What to report back (your final message)
 Keep it short (about 40 lines): the detail belongs in the milestone file.
 - A short summary of what changed and why, grouped by theme.
-- **Decisions the user must make:** each one as a question, with options and your recommendation. Don't make these decisions silently. Number them so the user can answer in one message.
+- **Decisions the user must make:** each one as a question, with options and your recommendation. Don't make these decisions silently. Number them so the user can answer in one message, and include every question the slice raises now: a later round costs the user another reply. Hold a new question for the next batch unless it blocks the work.
 - **Probes:** the commands you ran and what they showed, briefly, and any number still unprobed.
 - **Risks or dependencies** on other milestones.
 - The path of every file you changed.

@@ -883,11 +883,15 @@
   },
   "hints": {
     "text": [
-      "Cable is new: it's strong and cheap, but it only pulls. Two stays hang from the high rock behind each bank. Tap Cable, then a high anchor, then a road joint, to hold the deck up from above.",
-      "A cable can pull a joint up, but it goes slack the moment it's pushed, so never use it as a strut. Hang the deck from the stays, and keep a light wood truss under the road to spread the truck's weight between them."
+      "Cable is new. It's strong, but it can only pull. Choose Cable, then join the high rock behind a bank to a road joint, to hold the road up from above.",
+      "A cable goes loose if it's pushed, so never use one as a prop. Use cables from both banks, and a light row of wood triangles along the road between them."
+    ],
+    "why": [
+      "Engineers call these cables stays. They pull straight on the rock, so the rest of the bridge carries less.",
+      "The triangles spread the truck's weight between the cables."
     ]
   },
-  "why": "A cable only pulls, so it can hold the deck up from the high rock but can't push it. The stays take much of the truck's weight straight to the rock, so the truss under the road can stay light. That's why the cable is the cheapest way to carry load here, and why a cable used as a strut would go slack and fall.",
+  "why": "A cable only pulls, so it can hold the deck up from the high rock but can't push it. The stays take much of the truck's weight straight to the rock, so the truss along the road can stay light. That's why the cable is the cheapest way to carry load here, and why a cable used as a strut would go slack and fall.",
   "reference": {
     "schemaVersion": 1,
     "joints": [
