@@ -402,6 +402,8 @@
   "span": "one span, 9 m",
   "why": "Another short line.",
   "more": [],
-  "link": "https://en.wikipedia.org/wiki/Truss_bridge"
+  "link": "https://en.wikipedia.org/wiki/Truss_bridge",
+  "about": "A short line about the second fixture bridge, which adds a fact.",
+  "picture": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 120\"><rect width=\"200\" height=\"120\" fill=\"#66b9ee\"/><rect y=\"100\" width=\"200\" height=\"20\" fill=\"#2fc0e8\"/><path d=\"M30 80h140M30 50h140M30 50v30M100 50v30M170 50v30M30 50l70 30M100 50l70 30\" fill=\"none\" stroke=\"#1e1b2e\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>"
  }
 }

@@ -1,3 +1,4 @@
+// M18b3 copy of tests/acceptance/m18/stone-viaduct-touch.spec.ts: AC-M18-20 as revised for four pier slots (P1 8, P2 16, P3 6, P4 18): all four show $1,700 and are bought and sold by tap, each with a 44 x 44 px tap area. Everything else is identical. Changed lines end `// M18b3 revision`.
 // M18b1 acceptance: the Stone viaduct by touch (AC-M18-20). iPad landscape (1024 x 768, DPR 2), the shipped second pack, from a save
 // with stars on 8 main levels and on the Stone arch (tests/fixtures/progress/m18-stars-1-to-8-and-stone-arch.json). Fake clock.
 //
@@ -51,7 +52,7 @@ function unionHasSquare(rects: { x: number; y: number; w: number; h: number }[],
 const scr = (page: Page, p: { x: number; y: number }) => page.evaluate((q) => window.__bridgeTest!.worldToScreen(q), p);
 const bought = (page: Page) => page.evaluate(() => window.__bridgeTest!.getLevel().pierSlots.filter((s) => s.bought).map((s) => s.id));
 
-test('AC-M18-20: with the Stone arch passed the Stone viaduct is open (level 2); its toolbar is Road and Stone only, in one row; both piers show $1,700 and are bought and sold by tap', async ({ page }) => {
+test('AC-M18-20: with the Stone arch passed the Stone viaduct is open (level 2); its toolbar is Road and Stone only, in one row; all four piers show $1,700 and are bought and sold by tap (M18b3)', async ({ page }) => {
   const tile = await openViaduct(page);
   await expect(tile).toHaveAttribute('data-locked', 'false');
   await expect(tile.locator('.level-number')).toHaveText('2');
@@ -72,11 +73,11 @@ test('AC-M18-20: with the Stone arch passed the Stone viaduct is open (level 2);
   expect(Math.max(...boxes.map((b) => b.top)) - Math.min(...boxes.map((b) => b.top)), 'one row: the buttons share a top').toBeLessThanOrEqual(2);
   await nextFrame(page);
   const piers = await drawnPiers(page);
-  expect(piers.map((p) => p.id).sort()).toEqual(['P1', 'P2']);
+  expect(piers.map((p) => p.id).sort()).toEqual(['P1', 'P2', 'P3', 'P4']); // M18b3 revision
   for (const p of piers) expect(p.tag ?? '', `${p.id}'s tag shows its price`).toContain('$1,700');
   const areas = await pierTapAreas(page);
   const fingers = await Fingers.on(page);
-  for (const id of ['P1', 'P2']) {
+  for (const id of ['P1', 'P2', 'P3', 'P4']) { // M18b3 revision
     const rects = areas.find((a) => a.id === id)!.rects;
     expect(unionHasSquare(rects, 44), `${id}: a 44 x 44 px square fits in its tap areas ${JSON.stringify(rects)} (M16's rule)`).toBe(true);
     // Where M16's own test taps: in the slot's column, half way between the build area's bottom and the riverbed.
@@ -101,7 +102,7 @@ test('AC-M18-20: with the Stone arch passed the Stone viaduct is open (level 2);
   expect(await page.evaluate(() => window.__bridgeTest!.getCost()), 'bought and sold again: nothing owed').toBe(0);
 });
 
-test('AC-M18-20: hint 4’s Load into editor gives the reference with both piers bought (72 members); testing it, the car crosses and the panel shows "Passed!"', async ({ page }) => {
+test('AC-M18-20: hint 4’s Load into editor gives the reference with piers P1 and P2 bought (72 members); testing it, the car crosses and the panel shows "Passed!"', async ({ page }) => {
   await (await openViaduct(page)).tap();
   await expect.poll(() => screen(page)).toBe('build');
   await loadSolution(page, 'tap');

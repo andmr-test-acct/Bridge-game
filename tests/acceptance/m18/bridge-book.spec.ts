@@ -1,39 +1,40 @@
-// M18b1 acceptance: the bridge book and "Bridge book" at the pack's last level (AC-M18-18). Fixture pack `world` of two levels with
-// short cards (tests/fixtures/m18/world-card-fixture-1 and -2.json; level names "Fixture bridge 1" and "Fixture bridge 2", card names
-// "Fixture Bridge One" and "Fixture Bridge Two"). Fake clock (useTestBuild).
+// M18b3 copy of tests/acceptance/m18/bridge-book.spec.ts: AC-M18-18 as revised for the travel-diary book (AC-M18-50 and 51 say how the
+// book itself behaves; this keeps what AC-M18-18 still says). The list of entries becomes one spread and one tab per level; a locked spread
+// says what to pass and never names the bridge; an open spread links to Wikipedia and has Play this level (the card no longer opens from
+// the book). The buttons `level-bridge-book` and `result-bridge-book` and the last-level panel are unchanged. It uses the b3 card fixtures
+// (support/m18b3-cards.ts, two levels), so the fixture swap is not needed for it. Changed or new lines end `// M18b3 revision`.
 //
-// Contract (docs/acceptance/M18-real-bridges.md, Conventions (M18b1) and AC-M18-18; tests/support/hook-m18b1.ts):
-//   Level select: `level-bridge-book` ("Bridge book (n of m)": n = pack levels with a star, m = pack levels) inside the section
-//   data-testid="level-pack" data-pack="world", only while that pack is open; none in the main section.
-//   The book: `bridge-book` (dialog), one `bridge-book-entry` per pack level in order, with data-level-id and data-state "open" or
-//   "locked"; an open entry shows the card's name and place and, tapped, opens the card (getCard().from === 'book') with
-//   `bridge-card-close` and `bridge-card-play` ("Play this level", which opens that level's Build); a locked entry reads
-//   "Pass Level <n> · <level name> to add this card." and never names the real bridge. `bridge-book-close`, and Esc, close it.
-//   Result panel at the pack's last level after a pass: `result-bridge-book` ("Bridge book", opens the book) with Back to build
-//   (result-back) and Level select (result-levels) still there and no result-next. Last crossing (main) is unchanged.
-//   getBook() is { open, entries: { levelId, state }[] }.
+// Contract (docs/acceptance/M18-real-bridges.md, AC-M18-18 revised 2026-12-20, Conventions (M18b3); tests/support/hook-m18b3.ts):
+//   Level select: `level-bridge-book` ("Bridge book (n of m)") inside the section data-pack="world", only while that pack is open; none in
+//   the main section. The book: `bridge-book`, one `bridge-book-entry` tab per level and one `bridge-book-page` (the current spread). A locked
+//   spread reads "Pass Level <n> · <level name> to add this card." and never names the real bridge; an open one has `bridge-book-name`,
+//   `-place`, `bridge-book-link` (href the card's link) and `bridge-book-play` (Play this level: that level's Build). `bridge-book-close`
+//   and Esc close it. Result panel at the pack's last level after a pass: `result-bridge-book` ("Bridge book", opens the book) with Back to
+//   build (result-back) and Level select (result-levels) still there and no result-next. Last crossing (main) is unchanged.
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, useTestBuild } from '../../support/game';
-import { getBook, getCard } from '../../support/hook-m18b1';
+import { getBookB3 } from '../../support/hook-m18b3';
 import { openApp, runTest, screen, useDesign } from '../../support/loop';
 import { levelJsonById, PROGRESS_KEY, savedProgress, usePackFixtureOn, useSavedProgressOn } from '../../support/m18-packs';
 import { IPAD, IPAD_LANDSCAPE } from '../../support/touch';
-import { cardLevels, cardOf, openCardLevel, passReference, waitForCard } from './support/m18-cards';
+import { waitForCard } from './support/m18-cards';
+import { b3Card, b3Levels, openLevelB3, passReferenceB3 } from './support/m18b3-cards'; // M18b3 revision
 
 const build = useTestBuild();
 const world = (page: Page) => page.locator('[data-testid="level-pack"][data-pack="world"]');
 const bookButton = (page: Page) => world(page).locator('[data-testid="level-bridge-book"]');
-const entries = (page: Page) => byTestId(page, 'bridge-book-entry');
+const tabs = (page: Page) => byTestId(page, 'bridge-book-entry');
+const spread = (page: Page) => byTestId(page, 'bridge-book-page'); // M18b3 revision
 
 async function openSelect(page: Page, save: string, touch = false) {
-  await usePackFixtureOn(page, cardLevels());
+  await usePackFixtureOn(page, b3Levels(2)); // M18b3 revision
   await useSavedProgressOn(page, save);
   await openApp(page, build.url());
   await (touch ? byTestId(page, 'menu-play').tap() : byTestId(page, 'menu-play').click());
   await expect(byTestId(page, 'level-select')).toBeVisible();
 }
 
-test('AC-M18-18: the book button reads "Bridge book (n of m)" in the second pack’s header only while the pack is open; its locked entries say what to pass and never name the bridge; an open entry opens the card; Play this level opens that level’s Build', async ({ page }) => {
+test('AC-M18-18: the book button reads "Bridge book (n of m)" in the second pack’s header only while the pack is open; its locked spreads say what to pass and never name the bridge; an open spread links to Wikipedia; Play this level opens that level’s Build', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   // Closed pack (a fresh save): the section is there with its lock line, and there is no button.
   await openSelect(page, 'm18-fresh');
@@ -49,48 +50,44 @@ test('AC-M18-18: the book button reads "Bridge book (n of m)" in the second pack
   await expect(byTestId(page, 'level-bridge-book')).toHaveCount(1);
   const b = (await bookButton(page).boundingBox())!;
   expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
-  // The book with nothing earned: two locked entries, in order, that don't name the real bridge.
+  // The book with nothing earned: two locked spreads, in order, that don't name the real bridge.
   await bookButton(page).click();
   await expect(byTestId(page, 'bridge-book')).toBeVisible();
-  expect(await getBook(page)).toEqual({ open: true, entries: [{ levelId: 'world-fixture-1', state: 'locked' }, { levelId: 'world-fixture-2', state: 'locked' }] });
-  await expect(entries(page)).toHaveCount(2);
-  expect(await entries(page).evaluateAll((es) => es.map((e) => [e.getAttribute('data-level-id'), e.getAttribute('data-state')]))).toEqual([['world-fixture-1', 'locked'], ['world-fixture-2', 'locked']]);
-  await expect(entries(page).nth(0)).toContainText('Pass Level 1 · Fixture bridge 1 to add this card.');
-  await expect(entries(page).nth(1)).toContainText('Pass Level 2 · Fixture bridge 2 to add this card.');
-  const real = [cardOf(1), cardOf(2)].flatMap((c) => [c.name, c.place]);
+  expect(await getBookB3(page)).toEqual({ open: true, page: 0, levelId: 'world-fixture-1', entries: [{ levelId: 'world-fixture-1', state: 'locked' }, { levelId: 'world-fixture-2', state: 'locked' }] }); // M18b3 revision
+  await expect(tabs(page)).toHaveCount(2);
+  expect(await tabs(page).evaluateAll((es) => es.map((e) => [e.getAttribute('data-level-id'), e.getAttribute('data-state')]))).toEqual([['world-fixture-1', 'locked'], ['world-fixture-2', 'locked']]);
+  await expect(spread(page)).toContainText('Pass Level 1 · Fixture bridge 1 to add this card.'); // M18b3 revision
+  await tabs(page).nth(1).click(); // M18b3 revision
+  await expect(spread(page)).toContainText('Pass Level 2 · Fixture bridge 2 to add this card.'); // M18b3 revision
+  const real = [b3Card(1), b3Card(2)].flatMap((c) => [c.name, c.place]);
   const book = (await byTestId(page, 'bridge-book').innerText()).toLowerCase();
   for (const t of real) expect(book, `a locked book never says "${t}"`).not.toContain(t.toLowerCase());
   await byTestId(page, 'bridge-book-close').click();
   await expect(byTestId(page, 'bridge-book')).toHaveCount(0);
-  // Earn the first card: the count and the entry change.
+  // Earn the first card: the count and the spread change.
   await page.locator('[data-testid="level-tile"][data-level-id="world-fixture-1"]').click();
   await expect.poll(() => screen(page)).toBe('build');
-  await passReference(page, 'world-fixture-1');
+  await passReferenceB3(page, 1); // M18b3 revision
   await waitForCard(page);
   await byTestId(page, 'bridge-card-close').click();
   await byTestId(page, 'result-levels').click();
   await expect(bookButton(page)).toHaveText('Bridge book (1 of 2)');
   await bookButton(page).click();
-  const e = await getBook(page);
+  const e = await getBookB3(page);
   expect(e.entries).toEqual([{ levelId: 'world-fixture-1', state: 'open' }, { levelId: 'world-fixture-2', state: 'locked' }]);
-  await expect(entries(page).nth(0)).toContainText(cardOf(1).name);
-  await expect(entries(page).nth(0)).toContainText(cardOf(1).place);
-  await expect(entries(page).nth(0).getByTestId('bridge-book-link'), 'M18b1 revision 2026-12-20: an open entry links to Wikipedia').toHaveAttribute('href', cardOf(1).link);
-  await expect(entries(page).nth(1).getByTestId('bridge-book-link'), 'a locked entry has no link').toHaveCount(0);
-  await expect(entries(page).nth(1)).toContainText('Pass Level 2 · Fixture bridge 2 to add this card.');
-  await entries(page).nth(1).click();
-  expect((await getCard(page)).open, 'a locked entry opens nothing').toBe(false);
-  await entries(page).nth(0).click();
-  const info = await getCard(page);
-  expect([info.open, info.levelId, info.from]).toEqual([true, 'world-fixture-1', 'book']);
-  await expect(byTestId(page, 'bridge-card-name')).toHaveText(cardOf(1).name);
-  await expect(byTestId(page, 'bridge-card-play')).toHaveText('Play this level');
-  await expect(byTestId(page, 'bridge-card-close')).toBeVisible();
-  await byTestId(page, 'bridge-card-play').click();
+  expect([e.page, e.levelId], 'M18b3 revision: it opens on the newest stamped spread').toEqual([0, 'world-fixture-1']); // M18b3 revision
+  await expect(byTestId(page, 'bridge-book-name')).toHaveText(b3Card(1).name); // M18b3 revision
+  await expect(byTestId(page, 'bridge-book-place')).toHaveText(b3Card(1).place); // M18b3 revision
+  await expect(byTestId(page, 'bridge-book-link'), 'an open spread links to Wikipedia').toHaveAttribute('href', b3Card(1).link);
+  await tabs(page).nth(1).click(); // M18b3 revision
+  await expect(byTestId(page, 'bridge-book-link'), 'a locked spread has no link').toHaveCount(0);
+  await expect(byTestId(page, 'bridge-book-play'), 'and no button (M18b3: no "go to level" button)').toHaveCount(0); // M18b3 revision
+  await tabs(page).nth(0).click(); // M18b3 revision
+  await expect(byTestId(page, 'bridge-book-play')).toContainText('Play this level'); // M18b3 revision
+  await byTestId(page, 'bridge-book-play').click(); // M18b3 revision
   await expect.poll(() => screen(page)).toBe('build');
   expect(await page.evaluate(() => window.__bridgeTest!.getLevel().id), 'its Build, as the tile opens it').toBe('world-fixture-1');
-  expect((await getCard(page)).open).toBe(false);
-  expect((await getBook(page)).open).toBe(false);
+  expect((await getBookB3(page)).open).toBe(false);
 });
 
 test.describe('by touch', () => {
@@ -98,15 +95,15 @@ test.describe('by touch', () => {
 
   test('AC-M18-18: at the pack’s last level the main button is "Bridge book" (with Back to build and Level select, no Next); it opens the book, which fits the screen, has controls of at least 44 x 44 px, and closes by × and Esc; Last crossing is unchanged', async ({ page }) => {
     await page.setViewportSize(IPAD_LANDSCAPE);
-    await openCardLevel(page, build.url(), 'world-fixture-1', { touch: true });
-    await passReference(page, 'world-fixture-1');
+    await openLevelB3(page, build.url(), 'world-fixture-1', { touch: true, levels: 2 }); // M18b3 revision
+    await passReferenceB3(page, 1);
     await expect(byTestId(page, 'result-next'), 'fixture check: Next is there at level 1').toBeVisible();
     await expect(byTestId(page, 'result-bridge-book'), 'but no Bridge book there').toHaveCount(0);
     await waitForCard(page);
     await byTestId(page, 'bridge-card-close').tap();
     await byTestId(page, 'result-next').tap();
     await expect.poll(() => page.evaluate(() => window.__bridgeTest!.getLevel().id)).toBe('world-fixture-2');
-    await passReference(page, 'world-fixture-2');
+    await passReferenceB3(page, 2);
     await waitForCard(page);
     await byTestId(page, 'bridge-card-close').tap();
     const btn = byTestId(page, 'result-bridge-book');
@@ -119,9 +116,10 @@ test.describe('by touch', () => {
     expect(Math.min(bb.width, bb.height)).toBeGreaterThanOrEqual(44);
     await btn.tap();
     await expect(byTestId(page, 'bridge-book')).toBeVisible();
-    const bk = await getBook(page);
+    const bk = await getBookB3(page);
     expect(bk.open).toBe(true);
     expect(bk.entries, 'both cards earned').toEqual([{ levelId: 'world-fixture-1', state: 'open' }, { levelId: 'world-fixture-2', state: 'open' }]);
+    expect([bk.page, bk.levelId], 'M18b3 revision: the newest stamped spread').toEqual([1, 'world-fixture-2']); // M18b3 revision
     const box = (await byTestId(page, 'bridge-book').boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.y).toBeGreaterThanOrEqual(0);
@@ -131,16 +129,16 @@ test.describe('by touch', () => {
       const c = (await byTestId(page, id).boundingBox())!;
       expect(Math.min(c.width, c.height), id).toBeGreaterThanOrEqual(44);
     }
-    for (const en of await entries(page).all()) {
+    for (const en of await tabs(page).all()) {
       const c = (await en.boundingBox())!;
-      expect(Math.min(c.width, c.height), 'an entry').toBeGreaterThanOrEqual(44);
+      expect(Math.min(c.width, c.height), 'a tab').toBeGreaterThanOrEqual(44);
     }
     await byTestId(page, 'bridge-book-close').tap();
-    expect((await getBook(page)).open).toBe(false);
+    expect((await getBookB3(page)).open).toBe(false);
     await btn.tap();
-    expect((await getBook(page)).open).toBe(true);
+    expect((await getBookB3(page)).open).toBe(true);
     await page.keyboard.press('Escape');
-    expect((await getBook(page)).open, 'Esc closes it').toBe(false);
+    expect((await getBookB3(page)).open, 'Esc closes it').toBe(false);
     await expect(byTestId(page, 'result-panel'), 'the result panel is still there').toBeVisible();
     // Last crossing: the main pack's last level is unchanged: no Next, no Bridge book, Back to build is the main button.
     await byTestId(page, 'result-levels').tap();

@@ -1,3 +1,4 @@
+// M18b3 copy of tests/acceptance/m18/card-schema.test.ts: AC-M18-16 with the two fields M18b3 adds (`about`, `picture`, AC-M18-46): GOOD has them and the card fixtures are the b3 ones (world-card-b3-1 and -2, which have them). Everything else is identical. Changed lines end `// M18b3 revision`.
 // M18b1 acceptance: the bridge card in the level file (AC-M18-16). Logic only.
 //
 // Contract (docs/acceptance/M18-real-bridges.md, Conventions (M18b1) "The card field" and AC-M18-16):
@@ -28,9 +29,9 @@ import { REPO_ROOT } from '../../support/repo';
 import { npmScript, tempDir, writeLevels } from '../../support/validation';
 
 type Json = Record<string, unknown>;
-const fixture = (n: 1 | 2): Json => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, `tests/fixtures/m18/world-card-fixture-${n}.json`), 'utf8')) as Json;
+const fixture = (n: 1 | 2): Json => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, `tests/fixtures/m18/world-card-b3-${n}.json`), 'utf8')) as Json;
 const plain = (n: 1 | 2): Json => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, `tests/fixtures/m18/world-fixture-${n}.json`), 'utf8')) as Json;
-const GOOD = { name: 'Fixture Bridge One', place: 'Testville, Nowhere', year: 'built 1900', span: 'one span, 8 m', why: 'A short line.', more: ['Bridge Alpha, Land A'], link: 'https://en.wikipedia.org/wiki/Arch_bridge' };
+const GOOD = { name: 'Fixture Bridge One', place: 'Testville, Nowhere', year: 'built 1900', span: 'one span, 8 m', why: 'A short line.', more: ['Bridge Alpha, Land A'], link: 'https://en.wikipedia.org/wiki/Arch_bridge', about: 'A short line about the bridge.', picture: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120"><path d="M0 0h10v10z" fill="#aabbcc" stroke="none"/></svg>' }; // M18b3 revision
 const withCard = (card: unknown): Json => ({ ...plain(1), card });
 const errorsOf = (raw: unknown): string[] => validateLevel(migrateLevel(raw));
 const cardErrors = (card: unknown) => errorsOf(withCard(card)).filter((e) => e.startsWith('card'));
@@ -79,10 +80,10 @@ describe('AC-M18-16: loadLevel and the card', () => {
     expect(cardErrors({ ...GOOD, more: 'Rialto Bridge, Italy' }), 'a string is not a list').toEqual(['card.more: must be a list of at most 4 names']);
     expect(cardErrors({ ...GOOD, more: ['Rialto Bridge, Italy', 'Rialto Bridge'] })).toEqual(['card.more[1]: write it as "<name>, <country>"']);
     expect(cardErrors({ ...GOOD, more: ['Rialto Bridge, Italy', 7] })).toEqual(['card.more[1]: write it as "<name>, <country>"']);
-    const long = `${x(46)}, Land`; // M18b1 revision (arithmetic: ", Land" is 6 characters, so x(45) made 51, not 52)
+    const long = `${x(46)}, Land`; // M18b1 revision (arithmetic: x(45) is 51 characters; the user agreed the fix 2026-12-20)
     expect(long.length).toBe(52);
     expect(cardErrors({ ...GOOD, more: [long] })).toEqual(['card.more[0]: is 52 characters long (at most 48)']);
-    expect(cardErrors({ ...GOOD, more: [`${x(42)}, Land`] }), '48 characters is allowed').toEqual([]);
+    expect(cardErrors({ ...GOOD, more: [`${x(42)}, Land`] }), "48 characters is allowed").toEqual([]);
   });
 
   it('AC-M18-16: `link` (Revised 2026-12-20): required, "https://en.wikipedia.org/wiki/<page>", at most 120 characters; else "card.link: must be a link to a page on en.wikipedia.org"', () => {
@@ -161,7 +162,7 @@ describe('AC-M18-16: every world level has a card that passes validation', () =>
   });
 
   it('AC-M18-16: the Stone arch’s verified items: Alcántara Bridge, over the Tagus, Spain, built 104 to 106 AD, largest arch 28.8 m, more: Rialto Bridge, Italy', () => {
-    expect(byId('stone-arch')!.card).toMatchObject({ name: 'Alcántara Bridge', place: 'over the Tagus, Spain', year: 'built 104 to 106 AD', span: 'largest arch 28.8 m', more: ['Rialto Bridge, Italy'], link: 'https://en.wikipedia.org/wiki/Alc%C3%A1ntara_Bridge' });
+    expect(byId('stone-arch')!.card).toMatchObject({ name: 'Alcántara Bridge', place: 'over the Tagus, Spain', year: 'built 104 to 106 AD', span: 'largest arch 28.8 m', more: ['Rialto Bridge, Italy', 'Pont du Gard, France'], /* M18b3 revision (2026-12-22, play-test: a few similar bridges) */ link: 'https://en.wikipedia.org/wiki/Alc%C3%A1ntara_Bridge' });
   });
 
   it('AC-M18-16: the Stone viaduct’s verified items: Charles Bridge, Prague, Czechia, built 1357 to 1402, 16 arches, 516 m long, more including Pont du Gard (its why is not pinned: to source)', () => {

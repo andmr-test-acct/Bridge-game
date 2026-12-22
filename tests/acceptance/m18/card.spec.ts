@@ -65,13 +65,13 @@ test('AC-M18-17: first pass at 1024 x 768: the card opens after the panel with i
   await expect(byTestId(page, 'bridge-card-place')).toHaveText(c.place);
   await expect(byTestId(page, 'bridge-card-year')).toHaveText(c.year);
   await expect(byTestId(page, 'bridge-card-span')).toHaveText(c.span);
-  await expect(byTestId(page, 'bridge-card-why')).toHaveText(c.why);
+  await expect(byTestId(page, 'bridge-card-about')).toHaveText((c as unknown as { about: string }).about); // M18b3 revision (2026-12-22, play-test: the card describes the bridge, the physics line moves to the book)
   await expect(byTestId(page, 'bridge-card-more')).toHaveText(MORE(c));
   const link = byTestId(page, 'bridge-card-link'); // M18b1 revision 2026-12-20: the Wikipedia link
   await expect(link).toHaveAttribute('href', c.link);
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(link).toHaveAttribute('rel', /noopener/);
-  const ys = await Promise.all(['kicker', 'name', 'place', 'year', 'span', 'why', 'more'].map(async (k) => (await byTestId(page, `bridge-card-${k}`).boundingBox())!.y));
+  const ys = await Promise.all(['kicker', 'name', 'place', 'year', 'span', 'about', 'more'].map(async (k) => (await byTestId(page, `bridge-card-${k}`).boundingBox())!.y));
   expect(ys, 'in order, top to bottom').toEqual([...ys].sort((a, b) => a - b));
   expect(new Set(ys).size, 'each on its own line').toBe(7);
   const close = (await byTestId(page, 'bridge-card-close').boundingBox())!;
@@ -170,7 +170,7 @@ test.describe('by touch', () => {
     expect(card.y).toBeGreaterThanOrEqual(0);
     expect(card.x + card.width).toBeLessThanOrEqual(vp.width + 0.5);
     expect(card.y + card.height).toBeLessThanOrEqual(vp.height + 0.5);
-    const sizes = await page.evaluate(() => ['kicker', 'name', 'place', 'year', 'span', 'why', 'more'].map((k) => [k, parseFloat(getComputedStyle(document.querySelector(`[data-testid="bridge-card-${k}"]`)!).fontSize)] as const));
+    const sizes = await page.evaluate(() => ['kicker', 'name', 'place', 'year', 'span', 'about', 'more'].map((k) => [k, parseFloat(getComputedStyle(document.querySelector(`[data-testid="bridge-card-${k}"]`)!).fontSize)] as const));
     for (const [k, px] of sizes) expect(px, `${k} text size`).toBeGreaterThanOrEqual(14);
     expect(await page.evaluate(() => document.scrollingElement!.scrollHeight <= window.innerHeight + 1 && document.scrollingElement!.scrollWidth <= window.innerWidth + 1), 'the page doesn’t scroll').toBe(true);
     const close = (await byTestId(page, 'bridge-card-close').boundingBox())!;

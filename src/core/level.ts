@@ -76,6 +76,10 @@ export interface BridgeCard {
   why: string;
   /** 0 to 4 other bridges of the same type, each "<name>, <country>". */
   more: string[];
+  /** One or two sentences about the real bridge, shown in the bridge book (M18b3, at most 200 characters). */
+  about: string;
+  /** A small SVG drawing of the bridge (M18b3, viewBox 0 0 200 120, at most 2,048 bytes). */
+  picture: string;
   /** A page on en.wikipedia.org about the bridge, opened in a new tab (M18b1, revised 2026-12-20). */
   link: string;
 }
