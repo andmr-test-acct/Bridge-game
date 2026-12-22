@@ -39,8 +39,19 @@ The three-milestone review that `docs/TESTING.md` §7, rule 8 asks for. It follo
 | The canyon `no-cable` | **55 of 300, stopped by the limit** | 20 min 19 s | None |
 
 - **The canyon is cut off in every CI run** (303 to 313 s). Its start-up is most of the 5 minutes, and each step takes about 17 s here. All 300 steps would take about 90 minutes here (estimated).
-- **Heavy river depends on the machine:** it finished on 22 December (288 s) and was almost certainly cut off on 19 and 20 December (301 and 303 s).
+- **Heavy river is right at the limit.** It finished in 288 s on 22 December, and again in 303 s on PR #68, the first run that says whether it was cut off (the limit is only checked between steps, so a finished run can end just past 300 s). The 301 and 303 s runs on 19 and 20 December may have finished or been cut off: the old log can't say. A slower machine will cut it off.
 - **The check doesn't say so.** `optimize-level --check` prints the time-limit message for a level's main run only, not for its restricted runs.
+
+**Measured on PR #68 (the three-part check, merged 2026-12-22).** The calibration check took 7.3 minutes, against 14 to 17 before: Heavy river 7.2, The canyon 6.4, the rest 3.8. The canyon's `no-cable` run was cut off after **9 of 300 steps**. The full CI run beside it took 6.6 minutes.
+
+**The stone levels' re-check, measured 2026-12-22** (`calibrate-check -- --pack world`, this container, a 30-minute limit so that nothing was cut off). The user agreed to add both to CI's check: the Stone viaduct as a fourth part, the Stone arch with "everything else", which now covers every pack:
+
+| Run | Result | Time |
+|---|---|---|
+| Stone arch | $2,759, as recorded | 5 s |
+| Stone viaduct | $9,177, as recorded | 8 s |
+| Stone viaduct, `pier-without` | No design, as recorded | 3 min 1 s |
+| Stone viaduct, `one-pier` (four pier positions) | No design, as recorded | 14 min 24 s (about 3 min 36 s a position) |
 
 ## 2. Problems found on the way
 

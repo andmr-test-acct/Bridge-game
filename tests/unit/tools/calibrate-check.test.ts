@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BUNDLED_LEVEL_JSON } from '../../../src/levels';
 import { cutOffLine, noDesignLine } from '../../../tools/lib/cut-off';
+import { idOf, loadEntries } from '../../../tools/lib/levels';
 import { REPO_ROOT } from '../../support/repo';
 import { npmScript, rawFixture, tempDir, writeLevels } from '../../support/validation';
 
@@ -23,14 +23,21 @@ describe('calibrate.yml: the check runs in parallel parts that cover every level
     expect(parts).toHaveLength([...cal.matchAll(/^ +- \{ part:/gm)].length);
   });
 
-  it('names only levels that exist', () => {
-    const ids = (BUNDLED_LEVEL_JSON as { id: string }[]).map((l) => l.id);
+  it('names only levels that exist, and checks every level of every pack exactly once (the stone levels too)', () => {
+    const ids = loadEntries({ allPacks: true }).map((e) => idOf(e.raw)!);
+    expect(ids).toEqual(expect.arrayContaining(['stone-arch', 'stone-viaduct']));
     for (const id of parts.flatMap((p) => p.ids)) expect(ids).toContain(id);
+    const checked = parts.flatMap((p) => ids.filter((id) => p.ids.includes(id) === (p.option === '--only')));
+    expect([...checked].sort()).toEqual([...ids].sort());
+  });
+
+  it('gives the Stone viaduct a part of its own: its one-pier run is the longest of all', () => {
+    expect(parts).toContainEqual({ part: 'stone-viaduct', option: '--only', ids: ['stone-viaduct'] });
   });
 
   it('runs every part to the end, and hands each its own levels', () => {
     expect(cal).toMatch(/^ {6}fail-fast: false$/m);
-    expect(cal).toMatch(/run: npm run optimize-level -- --all --check \$\{\{ matrix\.levels \}\}$/m);
+    expect(cal).toMatch(/run: npm run optimize-level -- --all --check --all-packs \$\{\{ matrix\.levels \}\}$/m);
   });
 });
 
