@@ -5,7 +5,7 @@
 //   or, after a touch, "Tap a piece to see how hard it's working." Hidden once a piece has been inspected (its `member-tooltip`
 //   shown), until the page is reloaded.
 //   By touch, opening Force Analysis from Build or Erase switches to Select; closing it returns to the tool you had. By mouse the
-//   tool stays, except Erase switches to Select. While it's open `tool-erase` is disabled and E does nothing; Build stays usable.
+//   tool stays, except Erase switches to Select, and closing returns to Erase. While it's open `tool-erase` is disabled and E does nothing; Build stays usable.
 import { expect, test, type Page } from '@playwright/test';
 import type { Design } from '../../../src/core/design';
 import { byTestId, design, loadFixture, moveTo, useTestBuild } from '../../support/game';
@@ -102,6 +102,15 @@ test.describe('laptop (mouse)', () => {
     expect(await toolInUse(page)).toBe('build');
     await byTestId(page, 'analysis-toggle').click();
     await expect(byTestId(page, 'tool-erase'), 'on again once it’s closed').toBeEnabled();
+  });
+
+  test('AC-M19-13: mouse: opened from Erase, closing it returns you to Erase', async ({ page }) => {
+    await open(page, V_LAPTOP);
+    await byTestId(page, 'tool-erase').click();
+    await byTestId(page, 'analysis-toggle').click();
+    expect(await toolInUse(page)).toBe('select');
+    await byTestId(page, 'analysis-toggle').click();
+    expect(await toolInUse(page)).toBe('erase');
   });
 
   test('AC-M19-13: opening with the F key also turns Erase off', async ({ page }) => {

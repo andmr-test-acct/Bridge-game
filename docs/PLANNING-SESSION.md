@@ -6,11 +6,11 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 **Now (2026-12-22):**
 - **M19a Editing:** built and merged (PR #70). The single file is **348,338** bytes.
 - **M19b First steps:** approved (AC-M19-10 to 22), in two slices: M19b1 (hints, two new `mechanism` cards, Force Analysis, a new hint opens a collapsed left rail; 10 to 16) and M19b2 (guided First crossing; 17 to 22). Answers: `docs/acceptance/M19b-questions.md`. Approved wording: `docs/ideas/m19b-hint-wording.md`. Size: M19b1 at most **353,338**; M19b2 at most M19b1's measured size + 4,000.
-- **M19b1's failing tests are written** (`tests/acceptance/m19/`, replacement copies in `tests/m19-updates/slice4/`). Not in M19's `built` list. **Waiting on the user:** (1) AC-M19-12 says every `mechanism` wrong attempt keeps today's card, but First crossing's is road only, which must give `bare-road` (the tests choose `bare-road`; recommended: note it in the criterion); (2) by mouse, closing Force Analysis opened from Erase: untested (recommended: back to Erase); (3) a slack piece's tooltip (recommended: "loose"; the m04 copy expects it); (4) add notes to AC-M8-20 and AC-M14-30, whose copies changed.
+- **M19b1's failing tests are written** (`tests/acceptance/m19/`, replacement copies in `tests/m19-updates/slice4/`). Not in M19's `built` list. The user agreed all four follow-ups on 2026-12-22; they're marked in AC-M19-12 and 13, AC-M8-20 and AC-M14-30.
 - **Size warning for the build:** a throwaway prototype came to 353,230 bytes of the 353,338 limit. Watch it from the start.
 - **M18 is paused** after M18b3 (PR #59). The resume checklist is in `docs/ideas/2026-12-review-direction.md`.
 
-**Next task:** the user's answers above; then the build chat builds M19b1 (it takes this branch's tests); then M19b2's tests.
+**Next task:** the build chat builds M19b1 (it takes this branch's tests); then M19b2's tests.
 
 **Starting a planning chat:**
 1. **Model:** Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
