@@ -1,3 +1,4 @@
+// M19a revision (slice 2), 2026-12-22: AC-M13-09: the note’s wording, and the pier sold with Erase in place of the "Sell pier" button (AC-M19-03).
 // Revised 2026-12-16 for M16b (AC-M16-11): the purchase clicks of 'AC-M13-08: buying the pier over your joints…' are below the build area.
 // Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M13 acceptance: a level starts on Road (AC-M13-06), placing chains on from the last joint (AC-M13-07), the message
@@ -43,7 +44,7 @@ const levelOpen = async (page: Page, id: string) => {
   await startLevelById(page, id);
 };
 const L1_NOTE = 'Click a bank, then click where the next joint goes: each piece starts where the last one ended. Wheels only roll on Road.';
-const PIER_NOTE = "To buy the pier ($1,500), tap or click its dashed outline. To sell it, select it with the Select tool and press Delete, or tap it again with the Build tool. A joint you've already built at its top attaches to it when you buy it.";
+const PIER_NOTE = "To buy the pier ($1,500), tap or click its dashed outline. To sell it, tap it with the Erase tool, or tap it again with the Build tool. A joint you've already built at its top attaches to it when you buy it."; // M19a revision
 
 // ---- AC-M13-06 ----
 
@@ -224,25 +225,22 @@ test('AC-M13-09: the level note says how to buy and sell the pier; River crossin
   await expect(byTestId(page, 'level-note')).toContainText(PIER_NOTE);
 });
 
-test('AC-M13-09: while the pier is selected Delete reads "Sell pier ($1,500)"; the message after selling names no ID', async ({ page }) => {
+test('AC-M13-09: the Erase tool sells the pier (there is no Delete button); the message after selling names no ID', async ({ page }) => { // M19a revision (AC-M19-01, 03)
   test.setTimeout(90_000);
   const full = frozenBundledJson('river-crossing').reference as { members: { a: string; b: string }[] };
   const one = { schemaVersion: 1, piers: ['P1'], joints: [{ id: 'J1', x: 9, y: 1 }], members: [{ id: 'M1', a: 'P1', b: 'J1', material: 'wood' }] };
   const bare = { schemaVersion: 1, piers: ['P1'], joints: [], members: [] };
   await levelOpen(page, 'river-crossing');
+  await expect(byTestId(page, 'delete'), 'no Delete button, so no "Sell pier" label').toHaveCount(0); // M19a revision
+  await byTestId(page, 'tool-erase').click(); // M19a revision: Erase stays on
   for (const [d, text] of [
     [bare, 'The pier was sold. Undo brings it back.'],
     [one, 'The pier was sold, with 1 member attached to it. Undo brings them back.'],
     [full, 'The pier was sold, with 4 members attached to it. Undo brings them back.'],
   ] as const) {
     await useDesign(page, d);
-    await byTestId(page, 'tool-select').click();
-    const label = await byTestId(page, 'delete').textContent();
     await clickAt(page, { x: 8.3, y: -3 });
-    await expect(byTestId(page, 'delete')).toHaveText('Sell pier ($1,500)');
-    await byTestId(page, 'delete').click();
     await expect(byTestId(page, 'message')).toHaveText(text);
-    await expect(byTestId(page, 'delete'), 'its own label again').toHaveText(label!);
   }
 });
 

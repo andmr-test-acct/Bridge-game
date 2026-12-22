@@ -3,7 +3,7 @@
 import type { Vec2 } from '../core/geometry';
 import { INK, OUTLINE_PX, STRUCTURE_COLOURS, stoneJoints } from './looks';
 import { TAG_FONT } from './pier-tags';
-import type { DrawnAnchor, DrawnJoint, DrawnMember, DrawnPier } from './structure';
+import { ERASE_DASH, type DrawnAnchor, type DrawnJoint, type DrawnMember, type DrawnPier } from './structure';
 
 /** A band drawn under a member's outline: the selection, a halo. `extra` is added to the outlined width. */
 export interface Under {
@@ -145,6 +145,18 @@ export function drawMember(ctx: CanvasRenderingContext2D, m: DrawnMember, under:
     drawPattern(ctx, m, p.from, p.to);
   }
   if (m.look === 'broken') for (const p of m.pieces) splinter(ctx, p.from, p.to, m.width + OUTLINE_PX * 2);
+  const f = m.erase && frame(m.from, m.to);
+  if (f) {
+    const k = m.width / 2 + OUTLINE_PX;
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.setLineDash(ERASE_DASH);
+    ctx.beginPath();
+    for (const p of [off(m.from, f.n, k), off(m.to, f.n, k), off(m.to, f.n, -k), off(m.from, f.n, -k)]) ctx.lineTo(p.x, p.y);
+    ctx.closePath();
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -168,6 +180,8 @@ function splinter(ctx: CanvasRenderingContext2D, a: Vec2, b: Vec2, width: number
 }
 
 export function drawJoint(ctx: CanvasRenderingContext2D, j: DrawnJoint): void {
+  ctx.save();
+  if (j.alpha) ctx.globalAlpha = j.alpha;
   ctx.beginPath();
   ctx.arc(j.at.x, j.at.y, j.radius, 0, Math.PI * 2);
   ctx.fillStyle = j.fill;
@@ -175,6 +189,7 @@ export function drawJoint(ctx: CanvasRenderingContext2D, j: DrawnJoint): void {
   ctx.strokeStyle = j.ring.colour;
   ctx.lineWidth = j.ring.width;
   ctx.stroke();
+  ctx.restore();
 }
 
 /** An anchor: its footing, then the triangle (and wheels), then a soil anchor's tag. */

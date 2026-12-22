@@ -1,8 +1,9 @@
+// M19a revision, 2026-12-22 (the user agreed): AC-M14-33: 'eraser' joins the icons, on tool-erase (AC-M19-01).
 // M14e1 acceptance, the icon data (AC-M14-33's [Logic] part). docs/acceptance/M14-visual-polish.md, "Conventions (M14e)".
 //
 // Contract (src/ui/chrome.ts):
 //   IconName = 'menu' | 'close' | 'play' | 'pause' | 'stop' | 'step-back' | 'step-forward' | 'mark-prev' | 'mark-next' | 'warning'
-//              | 'replay' | 'arrow-left' | 'arrow-right' | 'chevron-down' | 'chevron-right' | 'chevron-left' | 'lock' | 'star-half'
+//              | 'replay' | 'arrow-left' | 'arrow-right' | 'chevron-down' | 'chevron-right' | 'chevron-left' | 'lock' | 'star-half' | 'eraser'
 //   ICONS: Record<IconName, string>: each icon's SVG paths on a 0 0 24 24 grid, strokes only. The string is either one path's `d`
 //     data, or markup holding `d="..."` attributes (<path d="..."/> elements); the test accepts both (an assumption the criteria
 //     leave open). No `fill` other than "none" appears in it.
@@ -14,7 +15,7 @@ import { CONTROL_ICONS, ICONS } from '../../../src/ui/chrome';
 
 const NAMES = [
   'menu', 'close', 'play', 'pause', 'stop', 'step-back', 'step-forward', 'mark-prev', 'mark-next', 'warning',
-  'replay', 'arrow-left', 'arrow-right', 'chevron-down', 'chevron-right', 'chevron-left', 'lock', 'star-half',
+  'replay', 'arrow-left', 'arrow-right', 'chevron-down', 'chevron-right', 'chevron-left', 'lock', 'star-half', 'eraser', // M19a revision
 ];
 
 /** All the path data strings in an ICONS entry. */
@@ -116,6 +117,7 @@ describe('AC-M14-33: the icon data', () => {
       'level-select-back': 'arrow-left',
       'hint-more': 'chevron-down',
       'level-select-key': 'star-half',
+      'tool-erase': 'eraser', // M19a revision
     };
     for (const [id, name] of Object.entries(table)) expect(CONTROL_ICONS[id], id).toBe(name);
     expect(['chevron-right', 'chevron-down'], 'card-physics-toggle').toContain(CONTROL_ICONS['card-physics-toggle']);

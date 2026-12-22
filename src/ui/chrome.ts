@@ -23,7 +23,7 @@ export const CHROME = {
 
 export type IconName =
   | 'menu' | 'close' | 'play' | 'pause' | 'stop' | 'step-back' | 'step-forward' | 'mark-prev' | 'mark-next' | 'warning'
-  | 'replay' | 'arrow-left' | 'arrow-right' | 'chevron-down' | 'chevron-right' | 'chevron-left' | 'lock' | 'star-half';
+  | 'replay' | 'eraser' | 'arrow-left' | 'arrow-right' | 'chevron-down' | 'chevron-right' | 'chevron-left' | 'lock' | 'star-half';
 
 /** Each icon's path data on a 24-unit grid; strokes only. */
 export const ICONS: Record<IconName, string> = {
@@ -44,12 +44,14 @@ export const ICONS: Record<IconName, string> = {
   'chevron-right': 'M9 6l6 6-6 6',
   'chevron-left': 'M15 6l-6 6 6 6',
   lock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
+  eraser: 'M8 21l-5-6L14 3l7 7-9 11zM8 9l7 7M12 21h9',
   'star-half': 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1-4.4-4.3 6.1-.9zM12 3v14',
 };
 
 /** The icon on each control, by data-testid. A toggle whose icon follows its state lists its closed or default one. */
 export const CONTROL_ICONS: Record<string, IconName> = {
   'levels-button': 'menu',
+  'tool-erase': 'eraser',
   'cancel-placement': 'close',
   'compare-close': 'close',
   'card-close': 'close',

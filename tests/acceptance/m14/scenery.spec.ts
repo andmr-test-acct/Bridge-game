@@ -1,3 +1,4 @@
+// M19a revision, 2026-12-22 (AC-M19-04): AC-M14-24 walks the grid sizes from the new opening size, 0.5 m.
 // M14c acceptance, the browser wiring (AC-M14-19 to 24): the scenery the hook reports, what below the line looks like, motion on
 // the clock, the sky and parallax, Force Analysis's wash, and the grid.
 //
@@ -206,16 +207,16 @@ test('AC-M14-23: in Force Analysis a sky pixel is the Build pixel mixed 65% towa
 
 // ---- AC-M14-24 ----
 
-test('AC-M14-24: on the laptop, grid.step follows the grid-size button through 1, 0.5 and 0.25 m, in the draw order in Build; null and out of the order in Test mode and Force Analysis; getScene() keeps the level’s spacing', async ({ page }) => {
+test('AC-M14-24: on the laptop, grid.step follows the grid-size button through 0.5, 0.25 and 1 m, in the draw order in Build; null and out of the order in Test mode and Force Analysis; getScene() keeps the level’s spacing', async ({ page }) => { // M19a revision
   await open(page, LAPTOP, 'first-crossing');
   await useDesign(page, bundledLevelJson('first-crossing').reference);
   await expect.poll(async () => (await scenery(page)).grid?.minPx, { message: 'a grid in Build' }).toBe(8);
   const zoom = (await camera(page)).zoom;
   expect(zoom * 0.25, 'fixture check: at the default zoom 0.25 m lines are 8 px or more apart (probed 16.9 px)').toBeGreaterThanOrEqual(8);
-  for (const want of [1, 0.5, 0.25]) {
+  for (const want of [0.5, 0.25, 1]) { // M19a revision: First crossing opens on 0.5 m
     await expect.poll(async () => (await editor(page)).gridSize, { message: `the grid size is ${want}` }).toBe(want);
     await expect.poll(async () => (await scenery(page)).grid?.step, { message: `grid.step follows the snap size ${want}` }).toBe(want);
-    if (want !== 0.25) await byTestId(page, 'grid-size').click();
+    if (want !== 1) await byTestId(page, 'grid-size').click(); // M19a revision
   }
   expect(await drawOrder(page), 'grid is in the draw order in Build').toContain('grid');
   const g = (await scenery(page)).grid!;

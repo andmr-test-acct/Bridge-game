@@ -1,3 +1,4 @@
+// M19a revision, 2026-12-22 (AC-M19-04): Heavy river opens on 0.5 m, so the test that expects 1 m snap points sets the 1 m grid.
 // M16b acceptance, the logic half of AC-M16-11: slots are easy to tap, and don't get in the way of building (the Builder).
 //
 // Contract (docs/acceptance/M16-pier-placement.md, AC-M16-11 and Q1 (a); src/ui/builder.ts):
@@ -49,6 +50,8 @@ describe('AC-M16-11: in the build area, the Build tool starts a member and never
       [6.2, -3.9, { x: 6, y: -4 }],
     ] as const) {
       const g = gameOn('heavy-river');
+      for (let i = 0; i < 3 && g.builder.gridSize !== 1; i++) g.builder.cycleGrid(); // M19a revision
+      expect(g.builder.gridSize, 'fixture check: the 1 m grid').toBe(1); // M19a revision
       press(g, x, y, IPAD_HEAVY);
       expect(boughtIds(g, 'heavy-river'), `press at (${x}, ${y})`).toEqual([]);
       expect(g.builder.placing?.from, `press at (${x}, ${y})`).toEqual(snapped);

@@ -1,15 +1,10 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-22): build M19a slice 1; M18 is paused
-- **Done:** M18b3 is signed off and merged (PR #59). M18a1, M18a2, M18b1 and M18b3 are built. M18 stays `in-progress`.
-- **Next: M19 usability** (order agreed 2026-12-21, `docs/ideas/2026-12-review-direction.md`): **M19a Editing**, then **M19b First steps**, then a play-test with fresh players.
-  - **M19a is ready to build: slice 1 (AC-M19-04 and 05) is next, and nothing is built yet.** Its criteria and tests are on `main` (PR #64, merged 2026-12-22). Work on `claude/bridge-m19a-build`, from the latest `main`. Stop after slice 1 and give the user the results and the measured file size. Criteria: AC-M19-01 to 09 in `docs/acceptance/M19-usability.md`, approved. Tests: `tests/acceptance/m19/`. Hook contract: `tests/support/hook-m19.ts`.
-  - **Build it in a Claude build chat, one slice at a time:** **1** = AC-M19-04, 05; **2** = 01, 02, 03, 06, 08; **3** = 07 (its tests should pass as soon as slice 1 is built; fix what they find).
-  - **At the start of each slice:** in `tests/milestones.json`, set M19 to `in-progress` with a `built` list of the criteria built so far, this slice's included. Swap in the slice's copies (`cp -r tests/m19-updates/slice1/. tests/`, then `slice2`; slice 3 has none). Update the unit and integration tests that `tests/m19-updates/README.md` names.
-  - **Watch the size:** the target is 348,663 bytes. A rough build of everything came to 349,569, and slice 1 alone to 346,259, so slice 2 has to be compact.
-  - **Known failure, not M19:** `tests/acceptance/m18/guard.test.ts` (AC-M18-01) fails on `main`, because `tests/integration/bridge-card-view.test.ts` imports the world pack. It doesn't block CI while M18 is `in-progress`; fix it before M18 is finished.
-  - M19b is approved (AC-M19-10 to 22), but its tests wait for M19a to merge.
-  - *Update 2026-12-22:* AC-M18-01 is fixed (PR #66), so the known-failure note above is out of date. Remove it with the next edit here.
+## Start here (2026-12-22): M19a is merged; M19b's tests come next; M18 is paused
+- **Done:** M18b3 (PR #59). **M19a, Editing (AC-M19-01 to 09): signed off and merged 2026-12-22 (PR #70)**; CI's full run passed. Records: `docs/history/M19a-build.md`. M18a1, M18a2, M18b1 and M18b3 are built. M18 and M19 stay `in-progress`.
+- **Next: M19b's failing tests** (First steps, AC-M19-10 to 22, approved), written by the **planning chat**, M19b1 first. Bring its branch up to date with `main` first.
+- **Then build M19b** in a build chat from the latest `main`, once those tests are on `main`: **M19b1** (AC-M19-10 to 16), then **M19b2** (AC-M19-17 to 22). After M19b, a play-test with fresh players.
+- **Size:** the single file is **348,338** bytes after M19a. M19b's limits are set from this figure (AC-M19-15, 21).
 - **When M18 resumes (after M19 and its play-test):**
   1. **M18b2** (the train, Railway truss; AC-M18-22 to 27, approved, no tests). First revise its hint text to M19b's plain style (with the user's agreement). Raise the single-file size target (346,500 leaves 875 bytes). Add the Railway truss's `about` (two sentences, verified facts only), `more` and drawing; fix its drawing in `tests/fixtures/m18/pictures-b3.json` to the M18b3 style (water-coloured openings, no line under them). The book then gets its third spread.
   2. **M18c** (AC-M18-28 to 32), new hint style from the start.

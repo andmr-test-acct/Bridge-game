@@ -16,9 +16,19 @@
     "M15": "done",
     "M16": "done",
     "M18": "in-progress",
-    "M19": "planned"
+    "M19": "in-progress"
   },
   "built": {
+    "M19": [
+      "AC-M19-01",
+      "AC-M19-02",
+      "AC-M19-03",
+      "AC-M19-04",
+      "AC-M19-05",
+      "AC-M19-06",
+      "AC-M19-07",
+      "AC-M19-08"
+    ],
     "M14": [
       "AC-M14-01",
       "AC-M14-02",

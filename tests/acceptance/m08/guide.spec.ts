@@ -1,3 +1,4 @@
+// M19a revision, 2026-12-22 (AC-M19-04): levels open on 0.5 m, so the two AC-M8-14 tests that expect 1 m snap points set the 1 m grid.
 // Revised 2026-12-16 for M16b (AC-M16-14 and AC-M16-11), in 'AC-M8-13: a pier the reference buys is drawn see-through…'.
 // Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M8 acceptance: the guide leaves your design alone (AC-M8-05), how it is drawn (AC-M8-13) and tracing snaps to it
@@ -357,11 +358,19 @@ test('AC-M8-13: the guide isn’t drawn while Force Analysis is open, in Test mo
 
 // ---- AC-M8-14 ----
 
+/** Press the grid button until it reads 1 m. */ // M19a revision
+async function oneMetreGrid(page: Page) { // M19a revision
+  const grid = byTestId(page, 'grid-size'); // M19a revision
+  for (let i = 0; i < 3 && (await grid.textContent()) !== 'Grid 1 m'; i++) await grid.click(); // M19a revision
+  await expect(grid).toHaveText('Grid 1 m'); // M19a revision
+} // M19a revision
+
 // Decision 5: the guide's joints are snap points while it is drawn.
 test('AC-M8-14: with the partial guide, ending a member on its joint T1 makes a new joint exactly there; with the guide off it snaps to the 1 m grid', async ({ page }) => {
   await firstCrossing(page, 3);
   await byTestId(page, 'tool-build').click();
   await byTestId(page, 'material-wood').click();
+  await oneMetreGrid(page); // M19a revision
   expect((await editor(page)).gridSize, 'fixture check: a 1 m grid').toBe(1);
 
   await clickAt(page, { x: 0, y: 0 });
@@ -392,6 +401,7 @@ test('AC-M8-14: only the joints the guide shows are snap points: T3 snaps with t
   await firstCrossing(page, 3);
   await byTestId(page, 'tool-build').click();
   await byTestId(page, 'material-wood').click();
+  await oneMetreGrid(page); // M19a revision
   await clickAt(page, { x: 4, y: 0 }); // the guide's J2: a joint of the partial guide
   await moveTo(page, { x: 5.1, y: 1.45 }); // near T3 (5, 1.5), which only the full guide shows
   expect((await editor(page)).preview?.to, 'partial guide: the grid').toEqual({ x: 5, y: 1 });

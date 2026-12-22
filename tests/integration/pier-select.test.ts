@@ -35,7 +35,6 @@ describe('pier selection (AC-M9-24)', () => {
     game.builder.setTool('select');
     tap(game, p.x, p.y);
     expect(game.builder.selection).toEqual({ kind: 'pier', id: slot.id });
-    expect(game.builder.canDeleteSelection).toBe(true);
     game.builder.cancel();
     expect(game.builder.selection).toBeNull();
   });

@@ -10,7 +10,9 @@ import { memberPickPx } from '../render/looks';
 import { pierSelectAt, pierTapAt } from './pier-taps';
 import { snapRadii, type PointerType } from './snap-radii';
 
-export type Tool = 'build' | 'select';
+export type Tool = 'build' | 'select' | 'erase';
+/** How long a press on a free joint is held before Erase removes it (AC-M19-01). */
+export const ERASE_HOLD_MS = 500;
 export const GRID_SIZES = [1, 0.5, 0.25] as const;
 
 export { SNAP_RADIUS_PX, MEMBER_PICK_PX, TOUCH_SNAP_RADIUS_PX, TOUCH_MEMBER_PICK_PX, snapRadii, type PointerType } from './snap-radii';
@@ -65,10 +67,13 @@ export interface PointerAt {
 /** Every visit starts on Road, if the level allows it (AC-M13-06). */
 const startMaterial = (allowed: MaterialId[]): MaterialId => (allowed.includes('road') ? 'road' : (allowed[0] ?? 'road'));
 
+/** The snap size a level opens on: 0.25 m for a level drawn on that, else 0.5 m (AC-M19-04). */
+const openingGrid = (spacing: number): number => (spacing === 0.25 ? 0.25 : 0.5);
+
 export class Builder {
   tool: Tool = 'build';
   material: MaterialId;
-  gridSize: number = GRID_SIZES[0];
+  gridSize: number;
   placing: { from: Vec2 } | null = null;
   /** The joint the next member starts from while a click-click chain is going (AC-M13-07); null otherwise. */
   chain: Vec2 | null = null;
@@ -90,6 +95,9 @@ export class Builder {
   onPlaced: ((ends: { id: string; at: Vec2 }[]) => void) | null = null;
 
   private pressed: { jointId: string; start: Vec2 } | null = null;
+  /** A press with Erase on, which ends as a click or tap, or on a free joint as a hold. */
+  private erasing: { at: PointerAt; joint: string | null; since: number } | null = null;
+  private beforeErase: Tool = 'build';
   /** A press in the Build tool: whether it started the placement, and whether it has moved (drag to place). */
   private buildPress: { start: Vec2; began: boolean; moved: boolean } | null = null;
   /** The press now going placed a member (a tap of a chain). A second finger takes it back (AC-M13-24). */
@@ -101,16 +109,15 @@ export class Builder {
   constructor(readonly editor: Editor) {
     const allowed = editor.level.materials;
     this.material = startMaterial(allowed);
-    // The snap opens at the level's grid when it is one of the sizes (1, 0.5, 0.25), else at 1 m (M18a2: the Stone arch opens on 0.25 m).
-    const spacing = editor.level.gridSpacing;
-    if ((GRID_SIZES as readonly number[]).includes(spacing)) this.gridSize = spacing;
+    this.gridSize = openingGrid(editor.level.gridSpacing);
     editor.subscribe(() => this.dropStale());
   }
 
-  /** A new visit: the Build tool and the starting material, nothing half placed, and nothing selected (AC-M13-06). */
+  /** A new visit: the Build tool, the starting material and grid, nothing half placed, and nothing selected (AC-M13-06, AC-M19-04). */
   newVisit(): void {
     this.tool = 'build';
     this.material = startMaterial(this.editor.level.materials);
+    this.gridSize = openingGrid(this.editor.level.gridSpacing);
     this.cancelPlacement();
     this.drag = null;
     this.pressed = null;
@@ -141,7 +148,12 @@ export class Builder {
 
   // ---- toolbar actions ----
 
+  /** Choosing Erase while it's on goes back to the tool before it (AC-M19-02). */
   setTool(tool: Tool): void {
+    if (tool === 'erase') {
+      if (this.tool === 'erase') tool = this.beforeErase;
+      else this.beforeErase = this.tool;
+    }
     this.tool = tool;
     this.cancelPlacement();
     this.drag = null;
@@ -153,6 +165,7 @@ export class Builder {
   /** Choose the build material; with a member selected, also change that member. */
   setMaterial(id: MaterialId): void {
     if (!this.editor.level.materials.includes(id)) return;
+    if (this.tool === 'erase') this.setTool('build');
     this.material = id;
     if (this.tool === 'select' && this.selection?.kind === 'member') {
       this.report(this.editor.setMemberMaterial(this.selection.id, id));
@@ -182,10 +195,9 @@ export class Builder {
     this.editor.redo();
   }
 
-  /** True when the selection is a member or a joint other than an anchor. */
-  get canDeleteSelection(): boolean {
-    const s = this.selection;
-    return !!s && (s.kind !== 'joint' || !this.editor.isAnchor(s.id));
+  layRoad(): void {
+    this.report(this.editor.layRoad());
+    this.emit();
   }
 
   deleteSelection(): void {
@@ -203,6 +215,70 @@ export class Builder {
     this.emit();
   }
 
+  /** A click or tap with Erase (AC-M19-01): removes the member there, else sells the pier there, and says which. */
+  eraseAt(world: Vec2, pxToWorld: number): Selection | null {
+    const t = this.eraseTarget(world, pxToWorld);
+    if (t?.kind === 'member') this.report(this.editor.deleteMember(t.id));
+    else if (t) this.sellPier(t.id);
+    return t;
+  }
+
+  /** The long press with Erase: removes the free joint there with its members. */
+  eraseJointAt(world: Vec2, pxToWorld: number): Selection | null {
+    const id = this.freeJointAt(world, pxToWorld);
+    if (!id) return null;
+    this.report(this.editor.deleteJoint(id));
+    return { kind: 'joint', id };
+  }
+
+  /** The joint being held with Erase, and how much of the hold has passed (0 to 1). */
+  get hold(): { jointId: string; progress: number } | null {
+    const e = this.erasing;
+    return e?.joint ? { jointId: e.joint, progress: Math.min(1, (Date.now() - e.since) / ERASE_HOLD_MS) } : null;
+  }
+
+  /** What Erase would remove now, for drawing: the held joint, else what a click under the mouse would; each with its members. */
+  eraseIds(): Set<string> {
+    const ids = new Set<string>();
+    if (this.tool !== 'erase') return ids;
+    const joint = this.erasing?.joint;
+    const p = this.pointer;
+    const t: Selection | null = joint ? { kind: 'joint', id: joint } : p && p.pointerType !== 'touch' ? this.eraseTarget(p.world, p.pxToWorld) : null;
+    if (!t) return ids;
+    ids.add(t.id);
+    if (t.kind !== 'member') for (const m of this.editor.design.members) if (m.a === t.id || m.b === t.id) ids.add(m.id);
+    return ids;
+  }
+
+  /** Joints are no target (a short piece stays reachable at its ends), but an anchor is left alone. */
+  private eraseTarget(world: Vec2, pxToWorld: number): Selection | null {
+    if (this.editor.jointNear(world, snapRadii(this.pointerType).joint * pxToWorld)?.anchor) return null;
+    const member = this.editor.memberNear(world, this.pickRadius(pxToWorld, this.pointerType));
+    if (member) return { kind: 'member', id: member };
+    const pier = this.pierSelectAt(world, pxToWorld);
+    return pier ? { kind: 'pier', id: pier } : null;
+  }
+
+  private freeJointAt(world: Vec2, pxToWorld: number): string | null {
+    const j = this.editor.jointNear(world, snapRadii(this.pointerType).joint * pxToWorld);
+    return j && !j.anchor ? j.id : null;
+  }
+
+  private eraseDown(at: PointerAt): void {
+    const press = (this.erasing = { at, joint: this.freeJointAt(at.world, at.pxToWorld), since: Date.now() });
+    if (!press.joint) return;
+    setTimeout(() => {
+      if (this.erasing !== press) return; // let go, moved or cancelled
+      this.erasing = null;
+      this.eraseJointAt(at.world, at.pxToWorld);
+      this.emit();
+    }, ERASE_HOLD_MS);
+  }
+
+  private pierSelectAt(world: Vec2, pxToWorld: number): string | null {
+    return pierSelectAt(this.editor.level, (id) => this.editor.isPierBought(id), world, pxToWorld, waterLineOf(this.editor.level));
+  }
+
   /** Sell a bought pier, one undo step, and say what went with it (AC-M9-24, decision 19). */
   private sellPier(id: string): void {
     const attached = this.editor.design.members.filter((m) => m.a === id || m.b === id).length;
@@ -218,8 +294,12 @@ export class Builder {
     );
   }
 
-  /** Esc: cancel a drag, then a placement, then the selection. */
+  /** Esc: leave Erase; else cancel a drag, then a placement, then the selection. */
   cancel(): void {
+    if (this.tool === 'erase') {
+      this.setTool('erase');
+      return;
+    }
     if (this.drag || this.pressed) {
       this.drag = null;
       this.pressed = null;
@@ -237,7 +317,8 @@ export class Builder {
     this.pointerType = at.pointerType ?? 'mouse';
     this.placedByPress = false;
     if (this.tool === 'build') this.buildDown(at);
-    else this.selectDown(at);
+    else if (this.tool === 'select') this.selectDown(at);
+    else this.eraseDown(at);
     this.emit();
   }
 
@@ -245,6 +326,9 @@ export class Builder {
     const { world, pxToWorld } = at;
     const type = (this.pointerType = at.pointerType ?? 'mouse');
     this.pointer = { ...at };
+    // Moving past the drag threshold: no click and no hold (no drag-erasing).
+    const e = this.erasing;
+    if (e && Math.hypot(world.x - e.at.world.x, world.y - e.at.world.y) > dragThreshold(type) * pxToWorld) this.erasing = null;
     if (this.tool === 'build') {
       const snapped = this.snap(world, pxToWorld, type);
       this.hover = snapped.point;
@@ -272,6 +356,9 @@ export class Builder {
     }
     this.pressed = null;
     this.placedByPress = false;
+    const e = this.erasing;
+    this.erasing = null;
+    if (e) this.eraseAt(e.at.world, e.at.pxToWorld);
     // Drag to place (AC-M12-01): a press that started a placement and moved places on release.
     const press = this.buildPress;
     this.buildPress = null;
@@ -404,7 +491,7 @@ export class Builder {
       return;
     }
     // On a bought pier, away from any joint or member: select the pier (AC-M9-24, AC-M16-11). An unbought slot isn't selectable.
-    const pier = pierSelectAt(this.editor.level, (id) => this.editor.isPierBought(id), world, pxToWorld, waterLineOf(this.editor.level));
+    const pier = this.pierSelectAt(world, pxToWorld);
     this.selection = pier ? { kind: 'pier', id: pier } : null;
   }
 
@@ -460,6 +547,7 @@ export class Builder {
     this.chain = null;
     this.preview = null;
     this.fromSplit = undefined;
+    this.erasing = null; // and a press with Erase on (a tool change, undo, a second finger)
   }
 
   /** Show a message to the player (the message area). */
