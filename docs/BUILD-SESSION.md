@@ -4,14 +4,13 @@
 - **Done:** M18b3 is signed off and merged (PR #59). M18a1, M18a2, M18b1 and M18b3 are built. M18 stays `in-progress`.
 - **Next: M19 usability** (order agreed 2026-12-21, `docs/ideas/2026-12-review-direction.md`): **M19a Editing**, then **M19b First steps**, then a play-test with fresh players.
   - **M19a's three slices (AC-M19-01 to 08) are built** on `claude/bridge-m19a-build` (records below; no PR).
-  - **Left before sign-off:** the user's play-test (AC-M19-09); then merge `main` in (10 commits ahead on 2026-12-22, merges cleanly, no `src/` changes, and has the AC-M18-01 fix), and open a draft PR when asked, for CI's full run.
+  - **`main` merged into the branch 2026-12-22** (no `src/` changes). PR #69 (CI and docs) may reach `main` first: before marking a PR ready, check whether `main` has moved and merge it in again.
+  - **Sign-off (AC-M19-09):** the user wrote on 2026-12-22 that they've play-tested and are good with it, then asked for the build and checklist and no PR until they've play-tested and signed off. **Confirm the sign-off with them** before marking the criteria file and opening a draft PR.
   - **Agreed by the user 2026-12-22, and done:** AC-M14-33 gains the `eraser` icon (criteria and `chrome-icons.test.ts`); AC-M19-01's anchor rule stays as built.
   - **Build it in a Claude build chat, one slice at a time:** **1** = AC-M19-04, 05; **2** = 01, 02, 03, 06, 08; **3** = 07 (its tests should pass as soon as slice 1 is built; fix what they find).
   - **At the start of each slice:** in `tests/milestones.json`, set M19 to `in-progress` with a `built` list of the criteria built so far, this slice's included. Swap in the slice's copies (`cp -r tests/m19-updates/slice1/. tests/`, then `slice2`; slice 3 has none). Update the unit and integration tests that `tests/m19-updates/README.md` names.
   - **Size:** the single file is **348,338** bytes (target 348,663, so 325 spare). M19b's limits are set from this figure (AC-M19-15, 21).
-  - **Known failure, not M19:** `tests/acceptance/m18/guard.test.ts` (AC-M18-01) fails on `main`, because `tests/integration/bridge-card-view.test.ts` imports the world pack. It doesn't block CI while M18 is `in-progress`; fix it before M18 is finished.
   - M19b is approved (AC-M19-10 to 22), but its tests wait for M19a to merge.
-  - *Update 2026-12-22:* AC-M18-01 is fixed (PR #66), so the known-failure note above is out of date. Remove it with the next edit here.
 - **When M18 resumes (after M19 and its play-test):**
   1. **M18b2** (the train, Railway truss; AC-M18-22 to 27, approved, no tests). First revise its hint text to M19b's plain style (with the user's agreement). Raise the single-file size target (346,500 leaves 875 bytes). Add the Railway truss's `about` (two sentences, verified facts only), `more` and drawing; fix its drawing in `tests/fixtures/m18/pictures-b3.json` to the M18b3 style (water-coloured openings, no line under them). The book then gets its third spread.
   2. **M18c** (AC-M18-28 to 32), new hint style from the start.
