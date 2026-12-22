@@ -261,6 +261,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
 - **AC-M19-18** `[Browser]` (U1). **The guide shows you where, and never gets in the way.**
   - `guide-panel` takes the level note's place in the left rail on First crossing, with the step's text, "Step n of 6" and **Skip** (`guide-skip`).
   - The control to press next is outlined (`data-guide="true"`). In `forces`, which is optional, both Force Analysis and Test are outlined. In `triangles` and `tops`, rings on the canvas mark the next points, at 1.5 m above the road and all on the 0.5 m grid. They take no clicks, and you can place a piece anywhere else.
+  - *Revised 2026-12-22 (tops not at 1.5 m, the user agreed):* in `tops`, the rings are on your own tops, whatever their height. In `triangles` they stay at 1.5 m.
   - "Click" shows for a mouse and "Tap" for touch, following the last pointer used.
   - Nothing is placed, tested or chosen for you.
 - **AC-M19-19** `[Browser]` (U1; Q2, Q3). **It's shown once, and you can bring it back.**

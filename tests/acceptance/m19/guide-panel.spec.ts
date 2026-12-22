@@ -19,7 +19,7 @@ const fixture = (name: string) => loadFixture(`m19/${name}.json`);
 
 const ringsAt = async (page: Page) => (await guideRings(page)).map((r) => `${r.x},${r.y}`);
 
-/** Every ring is 1.5 m above the road, on the 0.5 m grid, and lets clicks through to the canvas. */
+/** For the triangles step, and tops built at 1.5 m: every ring is 1.5 m above the road, on the 0.5 m grid, and lets clicks through to the canvas. */
 async function expectRingRules(page: Page) {
   const rings = await guideRings(page);
   expect(rings.length, 'rings shown').toBeGreaterThan(0);
@@ -110,6 +110,16 @@ test('AC-M19-18: by mouse, the text, the outlines and the rings follow each step
 
   expect(await test_(page, hand), 'Test works with Force Analysis open').toBe(true);
   await expectGuide(page, null, DONE);
+});
+
+test('AC-M19-18: in the tops step the rings are on your own tops, whatever their height', async ({ page }) => {
+  await openFirstCrossing(page, build.url());
+  const low = loadFixture<{ joints: { id: string; x: number; y: number }[] }>('m19/loose-tops.json');
+  await useDesign(page, { ...low, joints: low.joints.map((j) => (j.id.startsWith('T') ? { ...j, y: 1 } : j)) });
+  await expectGuide(page, 4, TOPS);
+  await expect.poll(() => ringsAt(page)).toContain('1,1');
+  expect(await ringsAt(page)).toContain('3,1');
+  expect((await guideRings(page)).map((r) => r.y), 'none at 1.5 m').not.toContain(1.5);
 });
 
 test('AC-M19-18: a stable bridge that fails says "Close!" and outlines Explain; Test works without Force Analysis', async ({ page }) => {
