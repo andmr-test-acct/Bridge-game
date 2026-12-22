@@ -8,8 +8,8 @@ import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
 const LIMIT = 370_143;
-// TODO (after M19b1 merges): replace with M19b1's measured size + 4,000. Provisional: b1's ceiling, 353,338, + 4,000.
-const TARGET_M19B2 = 357_338;
+// M19b1's measured size on main, 352,898 bytes, + 4,000.
+const TARGET_M19B2 = 356_898;
 
 test('AC-M19-21: dist-single/bridge-game.html, with the guide in it, is at most M19b1’s size + 4,000 bytes', () => {
   const file = requireBuild('single');

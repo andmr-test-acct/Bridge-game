@@ -9,7 +9,7 @@ import { hints, type ResultInfoM8 } from '../../support/hook-m08';
 import { startLevelById } from '../../support/level-by-id';
 import { openApp, result, useDesign } from '../../support/loop';
 import { expectGuide, guideKey, mouseHand, openFirstCrossing, panel, test_ } from './support/guide';
-import { DONE, forces, ROAD, TEST, triangles } from './support/guide-texts';
+import { DONE, forces, RETEST, ROAD, TEST, triangles } from './support/guide-texts';
 
 const build = useTestBuild();
 const fixture = (name: string) => loadFixture(`m19/${name}.json`);
@@ -82,6 +82,22 @@ test('AC-M19-19: leaving and returning, or reloading, picks up at the right step
   await reopen(page);
   expect((await design(page)).members.length, 'fixture check: the bridge is still there').toBe(6);
   await expectGuide(page, 3, triangles(1));
+});
+
+// Unlike M19b1's Force Analysis prompt, which stays away until a reload, the guide counts an inspected piece per visit.
+test('AC-M19-17: "inspected a piece" counts for this visit only: leave the level and the step is "forces" again', async ({ page }) => {
+  await openFirstCrossing(page, build.url());
+  await useDesign(page, fixture('joined-1.5m'));
+  await expectGuide(page, 5, forces());
+  const hand = mouseHand(page);
+  await hand.press('analysis-toggle');
+  await hand.look({ x: 1, y: 0 });
+  await expect(byTestId(page, 'member-tooltip'), 'fixture check: inspected').toBeVisible();
+  await expectGuide(page, 6, RETEST);
+
+  await reopen(page);
+  expect((await design(page)).members.length, 'fixture check: the bridge is still there').toBe(15);
+  await expectGuide(page, 5, forces());
 });
 
 test('AC-M19-19: it isn’t a hint: hints work while it’s on, and the pass earns stars unassisted; passing finishes it', async ({ page }) => {

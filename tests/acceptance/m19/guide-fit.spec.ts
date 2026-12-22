@@ -16,6 +16,33 @@ const build = useTestBuild();
 
 const meet = (a: Box, b: Box) => a.x < b.x + b.width - 0.5 && b.x < a.x + a.width - 0.5 && a.y < b.y + b.height - 0.5 && b.y < a.y + a.height - 0.5;
 
+/** Text in the panel that's cut off in width or height: by the screen, or by any box around it that hides its overflow. */
+const clippedText = (page: Page) =>
+  panel(page).evaluate((root) => {
+    const out: string[] = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent!.trim();
+      if (!text) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) {
+        let cut = r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1;
+        for (let e = node.parentElement; e && !cut; e = e.parentElement) {
+          const style = getComputedStyle(e);
+          const box = e.getBoundingClientRect();
+          if (style.overflowX !== 'visible') cut = r.left < box.left - 1 || r.right > box.right + 1;
+          if (!cut && style.overflowY !== 'visible') cut = r.top < box.top - 1 || r.bottom > box.bottom + 1;
+        }
+        if (cut) {
+          out.push(text);
+          break;
+        }
+      }
+    }
+    return out;
+  });
+
 async function expectFits(page: Page, where: string, toolbar: Boxes) {
   const vp = page.viewportSize()!;
   const box = (await panel(page).boundingBox())!;
@@ -24,7 +51,7 @@ async function expectFits(page: Page, where: string, toolbar: Boxes) {
   expect(box.y, where).toBeGreaterThanOrEqual(rail.y - 0.5);
   expect(box.x + box.width, where).toBeLessThanOrEqual(rail.x + rail.width + 0.5);
   expect(box.y + box.height, `${where}: inside the screen`).toBeLessThanOrEqual(vp.height + 0.5);
-  expect(await panel(page).evaluate((e) => e.scrollHeight - e.clientHeight), `${where}: no text cut off`).toBeLessThanOrEqual(1);
+  expect(await clippedText(page), `${where}: text cut off`).toEqual([]);
   const rings = await guideRings(page);
   const canvas = (await byTestId(page, 'scene-canvas').boundingBox())!;
   const now = await toolbarBoxes(page);
