@@ -10,7 +10,9 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 - **Size warning for the build:** a throwaway prototype came to 353,230 bytes of the 353,338 limit. Watch it from the start.
 - **M18 is paused** after M18b3 (PR #59). The resume checklist is in `docs/ideas/2026-12-review-direction.md`.
 
-**Next task:** the build chat builds M19b1 (it takes this branch's tests); then M19b2's tests.
+- **M19b2's new failing tests are written** (AC-M19-17 to 21; contract in their headers, hook in `tests/support/hook-m19b2.ts`). **Waiting on the user:** where the guide's rings go if the tops aren't 1.5 m high; whether the tests' other assumptions stand ("Close!" only for the bridge that just failed; the guide stays up beside a result; Wood outlined until chosen). The Explain panel may stay open after Back to build and block clicks at 1280 x 720 (reported by the test-writer, not re-checked).
+
+**Next task:** the user's answers above. After M19b1 merges: the slice5 replacement copies (list in `tests/m19-updates/README.md`), the size figure `TARGET_M19B2`, and a run of the guide tests against the built b1.
 
 **Starting a planning chat:**
 1. **Model:** Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.

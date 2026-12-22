@@ -83,3 +83,32 @@ Swap in with: `cp -r tests/m19-updates/slice4/. tests/` (slices 1 to 3 are alrea
 | `acceptance/m18/size.spec.ts`, `size-m18a2.spec.ts`, `acceptance/m19/size-m19a.spec.ts` | AC-M19-15 | the target is 353,338 bytes |
 
 No unit, integration or E2E test needed a change when tried against a throwaway prototype of M19b1. The criteria also named `wf02`, `wf04`, `wf07`, `wf08`, the M8 hint tests, `m11/levels`, `m16/rivers`, `m13/cards`, `m13/touch`, `m12/touch-ui`, `m14/look` and `m14/hints-show`; none of them breaks.
+
+## slice5: to do after M19b1 merges (M19b2, the guided Level 1; AC-M19-17 to 21)
+
+No copies yet. The guide shows on First crossing while it has no star and `bridge-game.guide` isn't `done`: it replaces the level note,
+outlines controls and draws rings. Found by searching `tests/`, not yet run against a build. Base the copies on slice4's files.
+
+**Fix in one place first.** Have the shared openers set `bridge-game.guide` = `done` (an init script, or a helper) unless the test is
+about the guide: `tests/support/level-by-id.ts` (`startLevelById`), `loop.ts` (`openApp`, `startLevel`) and `m13-browser.ts` (`openAt`).
+`support/help.ts`'s `storage()` and `support/explain.ts`'s copy list every localStorage key, so the new key shows up in snapshots
+(m07/opening, m09/saved compare before with after: a flag set before the first snapshot is harmless). The M19b2 specs need the guide,
+so the shared setting must be opt-out for them (`tests/acceptance/m19/support/guide.ts` uses `openApp` and `startLevelById`).
+
+**Read `level-note` on First crossing (will meet the guide):** `acceptance/m13/building.spec.ts` (AC-M13-06), `m13/cards.spec.ts`
+(selectable text), `m13/layout.spec.ts` (AC-M13-05: the panel sits below the note), `m06/pier-note.spec.ts` (checks it's hidden on
+other levels: probably fine), `m14/chrome-panels.spec.ts` (AC-M14-30, panel list and heights), `support/m13-browser.ts` (left-rail
+panel list: add `guide-panel` if the layout checks should cover it).
+
+**Open First crossing in a fresh browser without reading the note (layout, pictures or outlines may change):** `m06/flow`, `result`,
+`saving`; `m07/opening`; `m08/*` (hints, touch: the guide takes height in the rail); `m09/explain`, `saved`, `touch`, `why`;
+`m11/campaign`, `level-select`; `m13/analysis`, `layout`, `results`, `run-scene`, `touch`, `unstable-warning`; `m14/chrome-buttons`,
+`chrome-dialogs`, `chrome-fit`, `effects`, `look`, `scenery*`, `stars-*`, `support/m14e-states.ts`; `m18/result-panel`, `toolbar`,
+`hint-guide-line`; `m19/analysis-*`, `erase*`, `hint-rail`, `lay-road-button`, `toolbar-fit`; `e2e/wf04`, `wf05`, `wf06`, `wf08`,
+`wf10`, `wf11`, `ui-only-view` (production builds: no hook, so set the key by init script).
+
+**Size:** `acceptance/m19/size-m19b1.spec.ts` and slice4's `m18/size.spec.ts`, `size-m18a2.spec.ts`, `m19/size-m19a.spec.ts` hold the
+file to 353,338 bytes. They need M19b2's figure (M19b1's measured size + 4,000). Set the same figure in
+`acceptance/m19/size-m19b2.spec.ts` (`TARGET_M19B2`, now a provisional 357,338).
+
+**Contract:** merge `tests/support/hook-m19b2.ts` (`getGuide()`) into `hook.ts`.
