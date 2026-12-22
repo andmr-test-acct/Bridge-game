@@ -167,9 +167,11 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
     }
     const revealed = game.hintsRevealed();
     // A new hint opens a collapsed rail (AC-M19-11); arriving on a level with hints already revealed doesn't.
-    if (seen === game.level.id && revealed > seenCount) openRail();
+    const asked = seen === game.level.id && revealed > seenCount;
     seen = game.level.id;
     seenCount = revealed;
+    // Recorded first: opening the rail lays the screen out again, which calls this back at once.
+    if (asked) openRail();
     if (!shown) return;
 
     const collapsed = game.hintsCollapsed;
