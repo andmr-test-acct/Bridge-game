@@ -82,7 +82,7 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 | 2 | **M19a Editing** (provisional): Erase, main levels open on Grid 0.5 m, Lay road, seeded edit tests | **Criteria approved 2026-12-22** (AC-M19-01 to 09, `docs/acceptance/M19-usability.md`). M18b3 has merged, so the tests are next |
 | 3 | **M19b First steps** (provisional): guided Level 1, plain-English hints, unsupported-road cards, Force Analysis discovery | Criteria pass 1 drafted 2026-12-22 (AC-M19-10 to 22, `docs/acceptance/M19-usability.md`); waiting for the user's answers (`M19b-questions.md`). Tests only after M19a merges |
 | 4 | **Play-test** with 2 or 3 fresh adults, one on a real iPad | Then decide whether a separate Learn to play level or pre-built roads are needed (would be M19c) |
-| 5 | **Resume M18: M18b2** (the train, Railway truss) | Approved; tests not written. Revise its hint text to the new style first |
+| 5 | **Resume M18: M18b2** (the train, Railway truss) | Approved; tests not written. Revise its hint text to the new style first, and reword the shipped Stone arch and Stone viaduct hints in the same slice (the user, 2026-12-22) |
 | 6 | **M18c** (Covered wooden truss, Tied arch, Steel arch) | Approved; tests not written. New hint style |
 | 7 | **Backward replay decision and long-span baseline** | Before M18d1. Replay fix only if the user agrees (it would revise AC-M7-01 and 14) |
 | 8 | **M18d1** (towers, Cable-stayed, AC-M18-45 cable guard), then **M18d2** (ship channel, Cantilever, Suspension) | Approved; tests not written. M18 `done` after M18d2 |
