@@ -1298,8 +1298,12 @@
   },
   "hints": {
     "text": [
-      "The river is 16 m wide, far more than any one piece can reach. You can build one long bridge, or buy a pier and build two shorter ones. Each pier's price is on its tag: the deeper the water, the dearer the pier.",
-      "A pier in the middle makes two equal spans, but it stands in the deepest water. A pier in the shallows costs much less. It leaves one long span and one short one, so the long span needs a stronger top chord."
+      "The river is 16 m wide. You can build one long bridge, or buy a pier and build two shorter ones. The price is on each pier's tag: deeper water costs more.",
+      "A pier in the middle is the dearest. One in the shallows costs much less, but it leaves one long side. Make the top of the long side stronger."
+    ],
+    "why": [
+      "The shorter the gap between supports, the less the bridge is squeezed along the top and pulled along the bottom.",
+      "The top is squeezed hardest over the longest gap. All in wood with no pier, the worst piece is at 196% of what it can hold."
     ]
   },
   "why": "The pier stands in the shallows, 4 m from the left bank, in 1.5 m of water, so it costs $2,150, not $3,400 like the one in the middle. That leaves a 4 m span and a 12 m span. The top chord is squeezed hardest over the long span, so three of its pieces there are steel, and everything else is wood. A bridge with no pier costs a little more, and one on the middle pier more again.",

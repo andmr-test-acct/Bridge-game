@@ -1,3 +1,4 @@
+// M19b1 revision, 2026-12-22: Force Analysis opens on % of capacity (AC-M19-14), so the Scaled test chooses Scaled first.
 // M4 acceptance: clarity improvements added after play-testing (AC-M4-19 to AC-M4-22).
 import { expect, test, type Page } from '@playwright/test';
 import { analysis, byTestId, clickAt, drawnArrows, loadDesignFixture, loadFixture, openLevel, useTestBuild } from '../../support/game';
@@ -60,6 +61,7 @@ test('AC-M4-20: each load case explains what it models; the worst case shows its
 
 test('AC-M4-21: the most-used member is drawn darkest and the scale label states its utilisation', async ({ page }) => {
   await openKingPost(page);
+  await byTestId(page, 'analysis-mode-scaled').click(); // M19b1 revision
   const a = await analysis(page);
   const top = a.members.reduce((p, q) => (q.utilisation > p.utilisation ? q : p));
   // Self-weight only: a lightly loaded state, the case that used to look washed out.

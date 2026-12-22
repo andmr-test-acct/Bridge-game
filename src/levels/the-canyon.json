@@ -688,8 +688,12 @@
   },
   "hints": {
     "text": [
-      "The canyon is too deep and too wide for any support in the middle: no pier, nothing to build on. The high rock on both walls is your anchor point.",
-      "Don't build up from the road; hang the deck from above. A cable strung between the high anchors can carry the deck through hangers, so the deck needs little more than a light truss."
+      "The canyon is too deep for piers. The high rock on both walls is firm, so that's what you can use.",
+      "You can't hold the road up from below, so hang it from above. Which material only pulls, and what firm rock could you tie it to? The road still needs its triangles."
+    ],
+    "why": [
+      "A 24 m bridge resting only on the banks is pulled apart along the bottom.",
+      "Engineers call this a suspension bridge. Cables only pull, and pulling is all it takes to hold the road up."
     ]
   },
   "why": "With nothing to stand on in the middle, the deck hangs from a main cable strung between the high rock on both walls, through hangers. Cables only pull, which is all a suspended deck needs. Hang the deck, don't hold it up.",

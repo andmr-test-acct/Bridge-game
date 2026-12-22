@@ -115,6 +115,7 @@ export class Builder {
 
   /** A new visit: the Build tool, the starting material and grid, nothing half placed, and nothing selected (AC-M13-06, AC-M19-04). */
   newVisit(): void {
+    this.held = null;
     this.tool = 'build';
     this.material = startMaterial(this.editor.level.materials);
     this.gridSize = openingGrid(this.editor.level.gridSpacing);
@@ -154,12 +155,31 @@ export class Builder {
       if (this.tool === 'erase') tool = this.beforeErase;
       else this.beforeErase = this.tool;
     }
+    this.held = null; // a tool you pick stays: Force Analysis hands nothing back over it
     this.tool = tool;
     this.cancelPlacement();
     this.drag = null;
     this.pressed = null;
     if (tool === 'build') this.selection = null;
     this.emit();
+  }
+
+  /** The tool Force Analysis took over from, to hand back when it closes. */
+  private held: Tool | null = null;
+
+  /** Force Analysis opening or closing (AC-M19-13): Erase, and Build by touch, give way to Select until it closes. */
+  inspect(open: boolean): void {
+    if (open) {
+      const was = this.tool;
+      if (was !== 'erase' && !(was === 'build' && this.pointerType !== 'mouse')) return;
+      this.setTool('select');
+      this.held = was;
+    } else if (this.held) {
+      const back = this.held;
+      // Back through the tool before Erase, so that Escape still returns there.
+      if (back === 'erase') this.setTool(this.beforeErase);
+      this.setTool(back);
+    }
   }
 
   /** Choose the build material; with a member selected, also change that member. */

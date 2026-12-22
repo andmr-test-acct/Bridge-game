@@ -53,6 +53,11 @@ export interface Context {
 
 const EPS = 1e-9;
 
+/** Solved with cables able to push, so a cable doing a strut's job isn't mistaken for a mechanism. */
+export function solvePushing(level: LevelSpec, design: Design) {
+  return solveTruss(modelFromDesign(level, { ...design, members: design.members.map((m) => (m.material === 'cable' ? { ...m, material: 'steel' as const } : m)) }));
+}
+
 export function buildContext(input: DiagnosisInput): Context {
   const { level, design, result, vehicles } = input;
   const road = levelRoad(level) ?? { start: { x: 0, y: 0 }, end: { x: 1, y: 0 } };
@@ -123,9 +128,7 @@ export function buildContext(input: DiagnosisInput): Context {
     },
     mechanism: () => {
       if (mechanism) return mechanism;
-      // Cables count as able to push here, so a cable doing a strut's job isn't mistaken for a mechanism.
-      const pushing: Design = { ...design, members: design.members.map((m) => (m.material === 'cable' ? { ...m, material: 'steel' as const } : m)) };
-      const r = design.members.length ? solveTruss(modelFromDesign(level, pushing)) : null;
+      const r = design.members.length ? solvePushing(level, design) : null;
       mechanism = r && !r.stable ? { unstable: true, free: [...r.freeNodes] } : { unstable: false, free: [] };
       return mechanism;
     },

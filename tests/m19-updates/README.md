@@ -62,3 +62,24 @@ The build also adds `'erase'` to `getEditor().tool` in `tests/support/hook.ts` (
 ## slice3: AC-M19-07 (random edit sequences)
 
 No earlier test changes. It needs only slice 1's `Editor.layRoad()`.
+
+## slice4: M19b1 (AC-M19-10 to 15: plain-English hints, the two road cards, Force Analysis, size)
+
+Swap in with: `cp -r tests/m19-updates/slice4/. tests/` (slices 1 to 3 are already in `tests/`; slice4 is based on those files).
+
+| File | For | What changes |
+|---|---|---|
+| `acceptance/m04/analysis-view.spec.ts` | AC-M19-14 | AC-M4-13: the tooltip says "pulled", "squeezed" or "loose", not the state's name |
+| `acceptance/m04/clarity.spec.ts` | AC-M19-14 | AC-M4-21: chooses Scaled first, which is no longer the default |
+| `acceptance/m08/touch.spec.ts` | AC-M19-11 | AC-M8-20: the panel can scroll with "Why?" in it, so each control is scrolled into view, then measured; "Why?" is measured too |
+| `acceptance/m10/levels.test.ts` | AC-M19-10 | AC-M10-17: "32 kN" is in hint 1's Why, not hint 2 |
+| `acceptance/m13/analysis.spec.ts` | AC-M19-14 | AC-M13-16: Scaled is chosen, not assumed; a reload gives % of capacity |
+| `acceptance/m13/building.spec.ts` | AC-M19-10 | AC-M13-06: First crossing's new description |
+| `acceptance/m14/chrome-panels.spec.ts` | AC-M19-10, 11 | AC-M14-30: plays First crossing with its old words (`fixtures/m19/before-first-crossing.json`); in the failed-test states the level note's height isn't compared |
+| `acceptance/m14/nothing-else-changes.test.ts` | AC-M19-12 | AC-M14-28: First crossing's road-only attempt has the bare-road card |
+| `acceptance/m15/soft-ground.test.ts` | AC-M19-10 | AC-M15-06: no kN figure in the hints; "lower supports" |
+| `acceptance/m18/stone-cards-unchanged.test.ts` | AC-M19-12 | AC-M18-12: the same road-only card |
+| `acceptance/m18/stone-look.spec.ts` | AC-M19-14 | AC-M18-11: the legend and tooltip words (the stone line is unchanged) |
+| `acceptance/m18/size.spec.ts`, `size-m18a2.spec.ts`, `acceptance/m19/size-m19a.spec.ts` | AC-M19-15 | the target is 353,338 bytes |
+
+No unit, integration or E2E test needed a change when tried against a throwaway prototype of M19b1. The criteria also named `wf02`, `wf04`, `wf07`, `wf08`, the M8 hint tests, `m11/levels`, `m16/rivers`, `m13/cards`, `m13/touch`, `m12/touch-ui`, `m14/look` and `m14/hints-show`; none of them breaks.

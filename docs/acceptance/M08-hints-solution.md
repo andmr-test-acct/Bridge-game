@@ -418,6 +418,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 ## Touch and layout
 - **AC-M8-20** `[Browser]` (M12). *New.* **Hints work by touch.**
   - *Revised by AC-M13-01 and AC-M13-05 (2026-11-30):* the hint panel lives in the left rail at full height and scrolls; portrait is no longer a target.
+  - *Revised 2026-12-22 (AC-M19-11, the user agreed):* with "Why?" the panel can scroll, so each control is scrolled into view and then measured. `hint-why-toggle` is measured too.
   - In both iPad orientations (1024 × 768 and 768 × 1024, DPR 2), each of these meets the 44 × 44 px rule and isn't cut off:
     - `hint-button` and `hint-toggle`;
     - `hint-guide-partial`, `hint-guide-full` and `solution-load`;

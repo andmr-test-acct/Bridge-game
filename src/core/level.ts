@@ -119,8 +119,9 @@ export interface LevelSpec {
   objectives?: ObjectiveSpec[];
   /** A design that passes the level (design JSON as an object). */
   reference?: unknown;
-  /** Two text hints, and optionally the reference members hint 3 shows (M8); without `partial`, the first third of the span. */
-  hints?: { text: [string, string]; partial?: string[] };
+  /** Two text hints, each with an optional "Why?" (M19b), and optionally the reference members hint 3 shows (M8); without
+   *  `partial`, the first third of the span. */
+  hints?: { text: [string, string]; why?: [string, string]; partial?: string[] };
   /** "Why this works": a short written explanation of the reference design (M9). */
   why?: string;
   /** How hard the level is, a whole number from 1 (easiest) to 10; calibration sets the budget and stars from it (M10). */

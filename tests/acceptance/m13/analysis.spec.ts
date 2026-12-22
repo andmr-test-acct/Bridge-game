@@ -1,3 +1,4 @@
+// M19b1 revision, 2026-12-22: Force Analysis opens on % of capacity, not Scaled (AC-M19-14, revising AC-M13-16).
 // Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M13 acceptance: a fixed "% of capacity" colour mode (AC-M13-16), See it zooms in and its labels don't pile up
 // (AC-M13-17), and the compare view is readable (AC-M13-18).
@@ -44,11 +45,12 @@ async function openCompare(page: Page) {
 
 // ---- AC-M13-16 ----
 
-test('AC-M13-16: Scaled is the default; % of capacity shades each member against 100% and says so; overloaded members look the same in both', async ({ page }) => {
+test('AC-M13-16: Scaled shades to the most-loaded member; % of capacity shades each member against 100% and says so; overloaded members look the same in both', async ({ page }) => {
   await failFixture(page, build.url(), 'long-wood-strut');
   await byTestId(page, 'result-back').click();
   await byTestId(page, 'analysis-toggle').click();
   await page.selectOption('[data-testid="load-case"]', 'envelope');
+  await byTestId(page, 'analysis-mode-scaled').click(); // M19b1 revision: no longer the default
   await expect(byTestId(page, 'analysis-mode-scaled')).toHaveAttribute('aria-pressed', 'true');
   await expect(byTestId(page, 'analysis-mode-capacity')).toHaveAttribute('aria-pressed', 'false');
   const scaled = await analysisM13(page);
@@ -102,16 +104,19 @@ test('AC-M13-16: the mode applies to the compare view and lasts the session acro
   const c = await openCompare(page);
   for (const p of c.panes) for (const m of p.members) expect(m.colour, `${p.side} ${m.id}`).toBe(analysisColour(m.state as State, m.utilisation, 1));
   await byTestId(page, 'compare-close').click();
+  await byTestId(page, 'analysis-toggle').click(); // M19b1 revision: choose Scaled, the mode that isn't the default
+  await byTestId(page, 'analysis-mode-scaled').click(); // M19b1 revision
+  await byTestId(page, 'analysis-toggle').click(); // M19b1 revision
   await byTestId(page, 'levels-button').click();
   await startLevelById(page, 'soft-ground');
-  expect((await analysisM13(page)).colourMode, 'kept across levels').toBe('capacity');
+  expect((await analysisM13(page)).colourMode, 'kept across levels').toBe('scaled'); // M19b1 revision
   const saved = await storage(page);
   for (const k of Object.keys(saved)) expect(['bridge-game.progress', ...Object.keys(before)], `nothing new saved: ${k}`).toContain(k);
-  expect(JSON.stringify(saved), 'the colour mode isn’t saved').not.toMatch(/colourMode|"capacity"/);
+  expect(JSON.stringify(saved), 'the colour mode isn’t saved').not.toMatch(/colourMode|"scaled"/); // M19b1 revision
   await page.reload();
   await expect(byTestId(page, 'main-menu')).toBeVisible();
   await startLevelById(page, 'first-crossing');
-  expect((await analysisM13(page)).colourMode, 'not saved: Scaled after a reload').toBe('scaled');
+  expect((await analysisM13(page)).colourMode, 'not saved: % of capacity after a reload').toBe('capacity'); // M19b1 revision
 });
 
 // ---- AC-M13-17 ----

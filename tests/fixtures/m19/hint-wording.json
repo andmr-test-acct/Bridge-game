@@ -1,0 +1,110 @@
+{
+  "source": "docs/ideas/m19b-hint-wording.md (approved 2026-12-22), copied by script, word for word",
+  "levels": {
+    "first-crossing": {
+      "text": [
+        "Cars only drive on Road, and no piece can be longer than 2 m. Lay the road from bank to bank first. It can't hold itself up, so add wood next.",
+        "Squares fold flat; triangles keep their shape. Build wood triangles along the road, and don't leave their tops loose."
+      ],
+      "why": [
+        "The pieces are joined by pins that can swing. A row of them with nothing above or below folds as soon as a car drives on.",
+        "If nothing joins the tops, the triangles can tip towards each other and the road still folds."
+      ]
+    },
+    "wider-gap": {
+      "text": [
+        "This gap is 12 m. Start as before: road from bank to bank, then a row of wood triangles with their tops joined.",
+        "If the pieces along the top bend and give way, make the bridge taller. Try putting the tops about 1.5 m above the road."
+      ],
+      "why": [
+        "The same shape works here, but a longer bridge is squeezed harder along its top.",
+        "A long, thin piece that's squeezed (engineers say in compression) bends sideways: it buckles. A taller bridge is squeezed less."
+      ]
+    },
+    "stronger-stuff": {
+      "text": [
+        "There's only 1 m of room above the road, so this bridge has to be low. Start with the road and a row of triangles, then test it to see which pieces give way.",
+        "Wood along the top can't take the squeeze here. Steel is stronger but costs more, so use it only in the middle of the top, where the squeeze is hardest."
+      ],
+      "why": [
+        "A low bridge is squeezed much harder along its top than a tall one.",
+        "Force Analysis shows where: look for the darkest red pieces. All in wood, the worst one is at 132% of what it can hold."
+      ]
+    },
+    "soft-ground": {
+      "text": [
+        "Test a light bridge on the two top supports, and watch which one pulls out. No support can hold much here, so more of them need to help.",
+        "Use the two lower supports as well. Build up from each one to the road in wood, so all four share the weight. Keep the long parts stiff with triangles."
+      ],
+      "why": [
+        "Each support (engineers say anchor) holds 32 kN here. First crossing's bridge, with the truck on it, asks 114% of that from the left one.",
+        "Four supports share what two can't hold. Force Analysis shows how much each one carries."
+      ]
+    },
+    "river-crossing": {
+      "text": [
+        "The river is 16 m wide. You can build one long bridge, or buy a pier and build two shorter ones. The price is on each pier's tag: deeper water costs more.",
+        "A pier in the middle is the dearest. One in the shallows costs much less, but it leaves one long side. Make the top of the long side stronger."
+      ],
+      "why": [
+        "The shorter the gap between supports, the less the bridge is squeezed along the top and pulled along the bottom.",
+        "The top is squeezed hardest over the longest gap. All in wood with no pier, the worst piece is at 196% of what it can hold."
+      ]
+    },
+    "cable-stays": {
+      "text": [
+        "Cable is new. It's strong, but it can only pull. Choose Cable, then join the high rock behind a bank to a road joint, to hold the road up from above.",
+        "A cable goes loose if it's pushed, so never use one as a prop. Use cables from both banks, and a light row of wood triangles along the road between them."
+      ],
+      "why": [
+        "Engineers call these cables stays. They pull straight on the rock, so the rest of the bridge carries less.",
+        "The triangles spread the truck's weight between the cables."
+      ]
+    },
+    "marsh": {
+      "text": [
+        "The ground at both edges is soft and can't hold much. A little way back there's firm rock. Look at the supports to see which is which.",
+        "Keep the bridge light, and run cables from the firm rock to the road near each bank, so the marsh carries less."
+      ],
+      "why": [
+        "Each support in the marsh pulls out at 30 kN. The ones in the rock don't pull out.",
+        "Force Analysis shows how close each soft support is to its limit. An all-steel bridge with no cables asks 195% from the left one."
+      ]
+    },
+    "heavy-river": {
+      "text": [
+        "This truck weighs twice as much as the one on River crossing, and the river is wider. More piers mean shorter gaps, but deeper water costs more. How many do you need, and where?",
+        "With no pier, wood alone can't cross 20 m under this truck. With piers in the shallows, the gaps are short enough for wood."
+      ],
+      "why": [
+        "The shorter the gap between piers, the less the bridge is squeezed along the top and pulled along the bottom.",
+        "Even in a bridge 3 m tall, the worst wood piece would be at 237% of what it can hold."
+      ]
+    },
+    "the-canyon": {
+      "text": [
+        "The canyon is too deep for piers. The high rock on both walls is firm, so that's what you can use.",
+        "You can't hold the road up from below, so hang it from above. Which material only pulls, and what firm rock could you tie it to? The road still needs its triangles."
+      ],
+      "why": [
+        "A 24 m bridge resting only on the banks is pulled apart along the bottom.",
+        "Engineers call this a suspension bridge. Cables only pull, and pulling is all it takes to hold the road up."
+      ]
+    },
+    "last-crossing": {
+      "text": [
+        "28 m across, two trucks, and soft soil at both edges. The soil can't hold much, but the high rock on the walls is firm.",
+        "Use what you've learned: hang the road from cables tied to the high rock, and keep it light. A heavy bridge resting on the soil will pull the supports out."
+      ],
+      "why": [
+        "Each support in the soil pulls out at 50 kN.",
+        "An all-steel bridge with no cables asks 233% of what the left support can hold."
+      ]
+    }
+  },
+  "descriptions": {
+    "first-crossing": "Get the car across an 8 m gap. Lay a road from bank to bank, then hold it up with wood. To add a piece, choose where it starts, then where it ends. Wheels only roll on Road.",
+    "wider-gap": "Rock banks 12 m apart. A longer bridge needs to be taller too.",
+    "soft-ground": "Soft soil: a support pulls out if it carries more than 32 kN. With just the two top supports, even a light bridge is too heavy. Two more wait lower down the banks: share the load."
+  }
+}

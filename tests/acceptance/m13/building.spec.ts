@@ -1,3 +1,4 @@
+// M19b1 revision, 2026-12-22: First crossing's description, which is level 1's note, is reworded (AC-M19-10, revising AC-M13-06).
 // M19a revision (slice 2), 2026-12-22: AC-M13-09: the note’s wording, and the pier sold with Erase in place of the "Sell pier" button (AC-M19-03).
 // Revised 2026-12-16 for M16b (AC-M16-11): the purchase clicks of 'AC-M13-08: buying the pier over your joints…' are below the build area.
 // Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
@@ -43,7 +44,7 @@ const levelOpen = async (page: Page, id: string) => {
   await openApp(page, build.url());
   await startLevelById(page, id);
 };
-const L1_NOTE = 'Click a bank, then click where the next joint goes: each piece starts where the last one ended. Wheels only roll on Road.';
+const L1_NOTE = 'To add a piece, choose where it starts, then where it ends. Wheels only roll on Road.'; // M19b1 revision
 const PIER_NOTE = "To buy the pier ($1,500), tap or click its dashed outline. To sell it, tap it with the Erase tool, or tap it again with the Build tool. A joint you've already built at its top attaches to it when you buy it."; // M19a revision
 
 // ---- AC-M13-06 ----
