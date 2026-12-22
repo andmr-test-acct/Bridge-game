@@ -90,7 +90,7 @@ What the build chat's feedback and the user's play-testing taught us about how t
 - **Shared test helpers can carry old behaviour.** **Evidence:** `clickDesign` (`tests/support/ui-only.ts`) clicked each member's two joints with no Esc; under AC-M13-07's chaining WF-04, 05, 08 and 10 built the wrong bridge. `tests/m13-updates/README.md`'s "no change needed" list had missed them. **Rule:** when a criterion changes an input behaviour, grep `tests/support/` for helpers that drive it, not only the specs (the test-speed chat's pre-slice grep covers this).
 - **Push the handoff before marking a PR ready.** **Evidence:** a push after M13c's PR was marked ready cancelled its full CI run (about 7 minutes lost). **Rule:** finish every doc push, then mark ready once.
 
-**Applied in:** `docs/BUILD-SESSION.md` ("Current build", for slices d and e); `tests/m13-updates/README.md` (the `clickDesign` change, logged by the build chat).
+**Applied in:** `docs/history/BUILD-SESSION-to-2026-12-22.md` (M13, for slices d and e); `tests/m13-updates/README.md` (the `clickDesign` change, logged by the build chat).
 
 ## 11. From M13e (added 2026-12-08 at the docs sync)
 - **A handoff written after the merge doesn't reach `main`.** **Evidence:** M13e's handoff commit, pushed after PR #23 merged, needed PR #24 to land. **Rule:** push the handoff to the PR's branch before merging; anything later goes in the next PR.
