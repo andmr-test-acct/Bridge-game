@@ -10,7 +10,7 @@ import { analysisLabels, type DrawnLabel } from './analysis-labels';
 import { getSceneryLayers } from './scenery-draw';
 import { drawOverlayLines, drawOverlayPiers, overlayShapes } from './solution-overlay';
 import { flagClothPx, type Camera } from './camera';
-import { jointRadiusPx, OUTLINE_PX } from './looks';
+import { INK, jointRadiusPx, OUTLINE_PX } from './looks';
 import { STRESS_COLOURS } from './stress-colours';
 import { drawnStructure, SELECTION_COLOUR, type DrawnMember, type DrawnStructure } from './structure';
 import { drawPierWater } from './pier-water';
@@ -175,6 +175,16 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   for (const j of ds.joints) {
     if (builder.selection?.kind === 'joint' && builder.selection.id === j.id) circle(ctx, j.at, j.radius + 4, null, DESIGN_COLOURS.selection, 3);
     drawJoint(ctx, j);
+  }
+  // The ring that fills while a joint is held with Erase (AC-M19-01).
+  const h = ds.hold;
+  if (h) {
+    circle(ctx, h.at, h.radius, null, '#ffffff', 7);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(h.at.x, h.at.y, h.radius, -Math.PI / 2, Math.PI * (2 * h.progress - 0.5));
+    ctx.stroke();
   }
 
   drawEffectsLayer(ctx, effects);

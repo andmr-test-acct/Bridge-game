@@ -1,3 +1,4 @@
+// M19a revision (slice 2), 2026-12-22: AC-M18-53: a pier is sold with Erase in place of the "Sell pier" button (AC-M19-03).
 // M18b3 acceptance: choosing piers on the Stone viaduct by touch (AC-M18-53, revising AC-M18-20). iPad landscape (1024 x 768, DPR 2), the
 // shipped second pack, from a save with stars on 8 main levels and on the Stone arch (tests/fixtures/progress/m18-stars-1-to-8-and-stone-arch.json). Fake clock.
 //
@@ -95,11 +96,11 @@ test('AC-M18-53: each slot is bought by a tap on its tap area and sold again, in
     expect(await bought(page)).not.toContain(id);
     await fingers.tap(at);
     await expect.poll(() => bought(page), `${id} bought by tap`).toContain(id);
-    await byTestId(page, 'tool-select').tap();
+    const before = await page.evaluate(() => window.__bridgeTest!.getCost()); // M19a revision
+    await byTestId(page, 'tool-erase').tap(); // M19a revision: Erase sells the pier you tap
     await fingers.tap(at);
-    await expect(byTestId(page, 'delete'), `${id} selected`).toHaveText('Sell pier ($1,700)');
-    await byTestId(page, 'delete').tap();
     await expect.poll(() => bought(page), `${id} sold`).not.toContain(id);
+    expect(await page.evaluate(() => window.__bridgeTest!.getCost()), `${id}: $1,700 comes off`).toBe(before - 1700); // M19a revision
     await byTestId(page, 'tool-build').tap();
   }
   expect(await page.evaluate(() => window.__bridgeTest!.getCost()), 'bought and sold again: nothing owed').toBe(0);

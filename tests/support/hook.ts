@@ -62,7 +62,7 @@ export interface DesignInfo {
 }
 
 export interface EditorInfo {
-  tool: 'build' | 'select';
+  tool: 'build' | 'select' | 'erase';
   /** Currently selected build material. */
   material: string;
   mirror: boolean;

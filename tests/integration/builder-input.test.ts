@@ -132,18 +132,17 @@ describe('BuilderInput + Builder + Editor', () => {
     expect(game.builder.info().selection).toBeNull();
   });
 
-  it('canDeleteSelection is true only for a selected member or non-anchor joint', () => {
-    const { game, click } = setup();
+  it('the Delete key leaves a selected anchor alone and deletes a selected member', () => {
+    const { game, click, key } = setup();
     click(0, -2);
     click(1, -1);
-    expect(game.builder.canDeleteSelection).toBe(false);
     game.builder.setTool('select');
     click(0, -2); // anchor
-    expect(game.builder.canDeleteSelection).toBe(false);
+    key('Delete');
+    expect(game.editor.design.members).toHaveLength(1);
     click(0.5, -1.5); // member
-    expect(game.builder.canDeleteSelection).toBe(true);
-    click(1, -1); // joint
-    expect(game.builder.canDeleteSelection).toBe(true);
+    key('Delete');
+    expect(game.editor.design.members).toHaveLength(0);
   });
 
   it('select tool: drags a joint with grid snap, and reverts an invalid drop with a message', () => {

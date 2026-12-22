@@ -52,19 +52,15 @@ export function levelNoteText(level: { description?: string; pierSlots?: { cost:
   const parts = level.description ? [level.description] : [];
   const slots = level.pierSlots ?? [];
   const slot = slots[0];
-  if (slot && (level.riverbed !== undefined || slots.length > 1)) {
-    // Several slots, or a riverbed (M16, AC-M16-08; revises AC-M6-23).
+  if (slot) {
+    // Several slots, or a riverbed, have their own wording (M16, AC-M16-08; revises AC-M6-23).
+    const wet = level.riverbed !== undefined || slots.length > 1;
     const first = slots.some((s) => s.priced === 'depth')
       ? `Piers cost more in deeper water: ${money(PIER_BASE_PRICE)}, plus ${money(PIER_PRICE_PER_METRE)} for each metre of water.`
       : "Each pier's price is on its tag.";
     parts.push(
-      `${first} To buy a pier, tap or click its price tag, or its outline in the water. To sell it, select it with the Select tool and press Delete, or tap it again in the water. ` +
-        "A joint you've already built at its top attaches to it when you buy it.",
-    );
-  } else if (slot) {
-    parts.push(
-      `To buy the pier (${money(slot.cost)}), tap or click its dashed outline. To sell it, select it with the Select tool and press Delete, or tap it again with the Build tool. ` +
-        "A joint you've already built at its top attaches to it when you buy it.",
+      wet ? `${first} To buy a pier, tap or click its price tag, or its outline in the water.` : `To buy the pier (${money(slot.cost)}), tap or click its dashed outline.`,
+      `To sell it, tap it with the Erase tool, or tap it again ${wet ? 'in the water' : 'with the Build tool'}. A joint you've already built at its top attaches to it when you buy it.`,
     );
   }
   return parts.join(' ');
@@ -101,8 +97,12 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const cancelSlot = el('span', { class: 'cancel-slot' });
   cancelSlot.append(cancelPlacing);
   cancelPlacing.title = 'Stop placing this member (Esc)';
-  const del = button('delete', 'Delete', () => b().deleteSelection());
-  del.title = 'Delete the selected member, joint or pier (Delete / Backspace)';
+  const erase = iconise(button('tool-erase', 'Erase', () => b().setTool('erase')), ICON_PX.toolbar);
+  erase.title = 'Erase tool (E): click a piece to remove it';
+  const road = button('lay-road', 'Lay road', () => b().layRoad());
+  // The two share one slot of a fixed width (AC-M19-08).
+  const editSlot = el('span', { class: 'edit-slot' });
+  editSlot.append(erase, road);
   const analysis = button('analysis-toggle', 'Force Analysis', () => game.analysis.toggle());
   analysis.title = 'Force Analysis (F): see tension and compression; select a joint for its free body diagram';
   const fit = button('fit-view', 'Fit view', () => root.dispatchEvent(new CustomEvent('fit-view')));
@@ -129,10 +129,10 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const startSpeed = button('test-speed', '', () => game.setStartSpeed(game.startSpeed === 1 ? SLOW_MOTION : 1));
   startSpeed.title = 'Speed the test starts at: normal, or slow motion to watch closely';
   let shownMaterials = MAIN_BUTTONS.join(',');
-  bar.append(levelsBtn, toolBuild, toolSelect, del, cancelSlot, ...materials.filter((_, i) => MAIN_BUTTONS.includes(MATERIAL_IDS[i])), mirror, grid, undo, redo, clear, fit, analysis, hint, vehicleWrap, startSpeed, testStart);
+  bar.append(levelsBtn, toolBuild, toolSelect, editSlot, cancelSlot, ...materials.filter((_, i) => MAIN_BUTTONS.includes(MATERIAL_IDS[i])), mirror, grid, undo, redo, clear, fit, analysis, hint, vehicleWrap, startSpeed, testStart);
   // Groups are told apart by a gap, not a separator element, so that a wrapped row never starts or ends with one.
   for (const first of [materials[0], mirror, analysis]) first.classList.add('group-start');
-  const buildControls = [toolBuild, toolSelect, mirror, grid, analysis, testStart, startSpeed];
+  const buildControls = [toolBuild, toolSelect, erase, mirror, grid, analysis, testStart, startSpeed];
 
   // Level note (AC-M6-23): the level's description, and how its pier works.
   const levelNote = el('div', { class: 'level-note', 'data-testid': 'level-note', role: 'note' });
@@ -193,6 +193,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     levelsBtn.disabled = testing;
     toolBuild.setAttribute('aria-pressed', String(builder.tool === 'build'));
     toolSelect.setAttribute('aria-pressed', String(builder.tool === 'select'));
+    erase.setAttribute('aria-pressed', String(builder.tool === 'erase'));
     const shown = toolbarMaterials(level);
     // Only the buttons the level shows are on the page (a Stone arch has no Wood button at all, AC-M18-14), in table order.
     const shownKey = shown.join(',');
@@ -214,21 +215,24 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     });
     mirror.setAttribute('aria-pressed', String(game.editor.mirror));
     setText(grid, `Grid ${builder.gridSize} m`);
-    const sel = builder.selection;
-    const sold = sel?.kind === 'pier' ? (level.pierSlots ?? []).find((p) => p.id === sel.id) : undefined;
-    setText(del, sold ? `Sell pier (${money(sold.cost)})` : 'Delete');
-    del.disabled = !builder.canDeleteSelection;
+    road.disabled = testing || game.compareOpen || !game.editor.canLayRoad;
+    road.title =
+      level.pack === 'world'
+        ? 'The road is part of this puzzle: lay it piece by piece.'
+        : game.editor.canLayRoad
+          ? 'Lay Road across the gap in 2 m pieces (one undo)'
+          : "There's already road on the bridge. Undo or Clear to lay it again.";
     cancelPlacing.style.visibility = !builder.placing || !!game.test ? 'hidden' : '';
     cancelPlacing.tabIndex = cancelPlacing.style.visibility ? -1 : 0;
     analysis.setAttribute('aria-pressed', String(game.analysis.open));
     undo.disabled = !game.editor.canUndo;
     redo.disabled = !game.editor.canRedo;
     if (testing) {
-      for (const c of [...buildControls, ...materials, del, undo, redo]) c.disabled = true;
+      for (const c of [...buildControls, ...materials, undo, redo]) c.disabled = true;
     } else if (game.compareOpen) {
       // Nothing in the compare view edits the design (AC-M9-17).
       for (const c of buildControls) c.disabled = false;
-      for (const c of [toolBuild, toolSelect, mirror, grid, ...materials, del, undo, redo]) c.disabled = true;
+      for (const c of [toolBuild, toolSelect, erase, mirror, grid, ...materials, undo, redo]) c.disabled = true;
     } else {
       for (const c of buildControls) c.disabled = false;
     }

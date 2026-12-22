@@ -6,6 +6,7 @@ import { anchorsWithPiers } from '../core/level';
 import { waterLineOf } from '../core/moods';
 import type { MaterialId } from '../core/materials';
 import type { Game } from '../game';
+import { snapRadii } from '../ui/snap-radii';
 import { simMemberStyle } from '../ui/test-session';
 import { flagClothPx, type Camera } from './camera';
 import {
@@ -45,6 +46,8 @@ export interface DrawnMember {
   dangerHalo: null | { colour: '#e53935'; alpha: 0.35; width: number };
   selected: boolean;
   pieces: { from: Vec2; to: Vec2 }[];
+  /** Erase would remove it: drawn faded in a dashed outline (M19a). */
+  erase?: boolean;
 }
 
 export interface DrawnJoint {
@@ -53,6 +56,8 @@ export interface DrawnJoint {
   radius: number;
   fill: string;
   ring: { colour: string; width: number };
+  /** Below 1 when Erase would remove it. */
+  alpha?: number;
 }
 
 export interface DrawnAnchor {
@@ -89,6 +94,7 @@ export interface DrawnPier {
   fill: string;
   alpha: number;
   outline: { colour: string; width: number };
+  erase?: boolean;
 }
 
 export interface DrawnStructure {
@@ -98,10 +104,15 @@ export interface DrawnStructure {
   piers: DrawnPier[];
   goal: null | { at: Vec2; colours: string[]; cloth: { width: number; height: number } };
   buildArea: { colour: string; alpha: number; width: number; dash: number[] };
+  /** The ring round a joint held with Erase. */
+  hold?: { jointId: string; progress: number; at: Vec2; radius: number };
 }
 
 /** The water drawn again over a pier's part below the line (AC-M16-10). */
 export const PIER_WATER_ALPHA = 0.6;
+/** How faded what Erase would remove is drawn, and its outline's dashes (M19a, decision 9). */
+export const ERASE_ALPHA = 0.35;
+export const ERASE_DASH = [5, 4];
 export const INVALID_COLOUR = '#d32f2f';
 export const SELECTION_COLOUR = '#ffb300';
 /** The fraction of a broken member left hanging from each end. */
@@ -202,6 +213,8 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
 
   const members: DrawnMember[] = [];
   const analysis = game.analysis;
+  const erase = builder.eraseIds();
+  const add = (m: DrawnMember) => members.push(erase.has(m.id!) ? { ...m, erase: true, alpha: ERASE_ALPHA, outline: null } : m);
   for (const m of design.members) {
     const from = at(m.a);
     const to = at(m.b);
@@ -220,9 +233,9 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
     const info = analysis.open ? analysis.memberInfo(m.id) : null;
     if (info) {
       const w = wholeMember({ id: m.id, material: m.material, look: 'fa', from, to, zoom, fill: info.dashed ? SLACK_FILL : info.colour, selected, extra: info.utilisation > 1 ? 4 : 0, dashed: info.dashed });
-      members.push(w);
+      add(w);
     } else {
-      members.push(wholeMember({ id: m.id, material: m.material, look: 'build', from, to, zoom, selected }));
+      add(wholeMember({ id: m.id, material: m.material, look: 'build', from, to, zoom, selected }));
     }
   }
   // The placement preview (Build, Force Analysis).
@@ -238,6 +251,7 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
     radius: jointRadiusPx(zoom),
     fill: STRUCTURE_COLOURS.joint,
     ring: { colour: STRUCTURE_COLOURS.jointRing, width: 2 },
+    ...(erase.has(j.id) && { alpha: ERASE_ALPHA }),
   }));
 
   const levelAnchorIds = new Set(level.anchors.map((a) => a.id));
@@ -269,7 +283,7 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
       return { id: slot.id, state: 'slot', tag: lines[0], depthTag: lines[1] ?? null, tagBox, ...common, dashed: true, fill: '#ffffff', alpha: 0.35, outline: { colour: INK, width: 2 } };
     }
     const selected = !game.test && selection?.kind === 'pier' && selection.id === slot.id;
-    return {
+    const bought: DrawnPier = {
       id: slot.id,
       state: selected ? 'selected' : 'bought',
       tag: null,
@@ -281,8 +295,12 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
       alpha: 1,
       outline: selected ? { colour: SELECTION_COLOUR, width: 3 } : { colour: INK, width: 2 },
     };
+    return erase.has(slot.id) ? { ...bought, erase: true, dashed: true, alpha: ERASE_ALPHA, outline: { colour: INK, width: 2 } } : bought;
   });
 
   const goal = level.goal && level.road ? { at: s({ x: level.goal.x, y: level.road.end.y }), colours: [...STRUCTURE_COLOURS.flag], cloth: flagClothPx(camera.zoom) } : null;
-  return { members, joints, anchors, piers, goal, buildArea: { colour: INK, alpha: 0.4, width: 1, dash: [] } };
+  const held = builder.hold;
+  // Wide enough to show round a finger.
+  const hold = held && pos.has(held.jointId) ? { ...held, at: at(held.jointId), radius: snapRadii(builder.pointerType).joint + 4 } : undefined;
+  return { members, joints, anchors, piers, goal, buildArea: { colour: INK, alpha: 0.4, width: 1, dash: [] }, hold };
 }

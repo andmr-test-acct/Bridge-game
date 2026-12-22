@@ -1,3 +1,4 @@
+// M19a revision (slice 2), 2026-12-22: AC-M16-08: the note teaches selling with the Erase tool (AC-M19-03).
 // M16a acceptance: a pier's price comes from its water depth (AC-M16-01).
 //
 // Contract (docs/acceptance/M16-pier-placement.md, Conventions):
@@ -149,8 +150,8 @@ describe('AC-M16-01 / AC-M16-08: the level note', () => {
     const t = note(l);
     expect(t.startsWith(`${l.description} ${FIRST} `), t).toBe(true);
     expect(t).toContain('tap or click its price tag');
-    expect(t).toContain('Select tool');
-    expect(t).toContain('Delete');
+    expect(t).toContain('To sell it, tap it with the Erase tool, or tap it again in the water.'); // M19a revision
+    expect(t).not.toContain('press Delete'); // M19a revision
     expect(t).toContain("A joint you've already built at its top attaches to it when you buy it.");
     expect(t, 'no price of a single pier').not.toContain('$1,500');
     expect(t).not.toContain('dashed outline');

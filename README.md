@@ -21,7 +21,9 @@ A 2D bridge-building puzzle game that runs in the browser. You build bridges acr
 - **Zoom:** use the mouse wheel, pinch on a trackpad, or press **+** / **−**. The view zooms around the cursor. On a touch screen, pinch.
 - **Build tool (B):** click a start point, then an end point, to place a member, or press and drag from start to end. Points snap to the grid, to a nearby joint, or onto the middle of an existing member (which is split there). Whatever the end will connect to is highlighted. **Esc** or the **Cancel** button stops a placement; so does tapping the start point again.
 - **Touch (iPad):** everything works with a finger. Snapping reaches further, buttons are finger-sized, the length tooltip sits above-left of your finger, and tapping a member (with the Select tool) shows its force when Force Analysis is open. A second finger always means pan and zoom, and cancels whatever the first finger was doing.
-- **Select tool (V):** click a member or joint to select it, and drag joints to move them. To remove the selection, use the toolbar's **Delete** button or press **Delete**/**Backspace** (the "delete" key on a Mac). With a member selected, clicking a material changes it.
+- **Select tool (V):** click a member or joint to select it, and drag joints to move them. Press **Delete**/**Backspace** (the "delete" key on a Mac) to remove the selection. With a member selected, clicking a material changes it.
+- **Erase (E):** click or tap a piece to remove it, one at a time; a bought pier is sold with the members on it. To remove a joint and its members, press and hold it for half a second. **Esc**, **E** or the button again goes back to the tool you had.
+- **Lay road:** lays Road across the gap in 2 m pieces, as one undo step. It's off once any road is on the bridge, and on the stone bridges.
 - **Mirror (M):** each member you place is also placed reflected across the centre line.
 - **Grid (G):** cycles the grid size through 1 m, 0.5 m and 0.25 m. Levels open on 0.5 m (the stone bridges on 0.25 m).
 - **Undo:** Ctrl/⌘+Z. **Redo:** Ctrl+Y or Ctrl/⌘+Shift+Z.

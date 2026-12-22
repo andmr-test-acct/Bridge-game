@@ -1,3 +1,4 @@
+// M19a revision (slice 2), 2026-12-22: AC-M12-19: Delete’s on-screen control is the Erase tool (AC-M19-03); on top of the slice 1 copy.
 // M19a revision, 2026-12-22 (AC-M19-04): the sandbox opens on 0.5 m, so one tap of the grid button gives 0.25 m.
 // M12 acceptance: iPad layout (AC-M12-13), no browser interference (AC-M12-14), Test mode and Force Analysis by
 // touch (AC-M12-17, AC-M12-18), and an on-screen control for every keyboard shortcut (AC-M12-19).
@@ -174,15 +175,17 @@ test('AC-M12-19: every keyboard shortcut has an on-screen control that works by 
   expect((await ed()).placing).not.toBeNull();
   await byTestId(page, 'cancel-placement').tap();
   expect((await ed()).placing).toBeNull();
-  // Delete, and Esc to clear a selection (tap empty space), with the Select tool.
+  // Esc to clear a selection (tap empty space), with the Select tool; then E, Erase, which is Delete by touch. // M19a revision
   await byTestId(page, 'tool-select').tap();
   const n = (await design(page)).members.length;
   await fingers.tap(await toScreen(page, { x: 1, y: 0 }));
   expect((await ed()).selection?.kind).toBe('member');
-  await byTestId(page, 'delete').tap();
-  expect((await design(page)).members).toHaveLength(n - 1);
   await fingers.tap(await toScreen(page, { x: 6, y: 3 }));
   expect((await ed()).selection).toBeNull();
+  await byTestId(page, 'tool-erase').tap(); // M19a revision
+  await expect(byTestId(page, 'tool-erase')).toHaveAttribute('aria-pressed', 'true'); // M19a revision
+  await fingers.tap(await toScreen(page, { x: 1, y: 0 })); // M19a revision
+  expect((await design(page)).members).toHaveLength(n - 1); // M19a revision
   // Ctrl+Z / Ctrl+Y.
   await byTestId(page, 'undo').tap();
   expect((await design(page)).members).toHaveLength(n);
