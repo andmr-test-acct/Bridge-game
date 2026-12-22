@@ -1,0 +1,714 @@
+{
+ "laptop": {
+  "first-crossing": {
+   "levels-button": {
+    "x": 120,
+    "y": 13.796875,
+    "width": 70,
+    "height": 23.59375
+   },
+   "tool-build": {
+    "x": 193,
+    "y": 13.796875,
+    "width": 42.125,
+    "height": 23.59375
+   },
+   "tool-select": {
+    "x": 238.125,
+    "y": 13.796875,
+    "width": 49.03125,
+    "height": 23.59375
+   },
+   "delete": {
+    "x": 290.15625,
+    "y": 13.796875,
+    "width": 150,
+    "height": 23.59375
+   },
+   "cancel-placement": {
+    "x": 443.15625,
+    "y": 13.796875,
+    "width": 70.65625,
+    "height": 23.59375
+   },
+   "material-road": {
+    "x": 526.15625,
+    "y": 13.796875,
+    "width": 60.125,
+    "height": 23.59375
+   },
+   "material-wood": {
+    "x": 589.28125,
+    "y": 13.796875,
+    "width": 63.46875,
+    "height": 23.59375
+   },
+   "material-steel": {
+    "x": 655.75,
+    "y": 13.796875,
+    "width": 60.421875,
+    "height": 23.59375
+   },
+   "material-cable": {
+    "x": 719.171875,
+    "y": 13.796875,
+    "width": 64.078125,
+    "height": 23.59375
+   },
+   "mirror-toggle": {
+    "x": 794.25,
+    "y": 13.796875,
+    "width": 47.359375,
+    "height": 23.59375
+   },
+   "grid-size": {
+    "x": 844.609375,
+    "y": 13.796875,
+    "width": 75.59375,
+    "height": 23.59375
+   },
+   "undo": {
+    "x": 120,
+    "y": 49.1875,
+    "width": 43.359375,
+    "height": 23.59375
+   },
+   "redo": {
+    "x": 166.359375,
+    "y": 49.1875,
+    "width": 42.140625,
+    "height": 23.59375
+   },
+   "clear-design": {
+    "x": 211.5,
+    "y": 49.1875,
+    "width": 43.390625,
+    "height": 23.59375
+   },
+   "fit-view": {
+    "x": 257.890625,
+    "y": 49.1875,
+    "width": 57.515625,
+    "height": 23.59375
+   },
+   "analysis-toggle": {
+    "x": 326.40625,
+    "y": 49.1875,
+    "width": 97.734375,
+    "height": 23.59375
+   },
+   "hint-button": {
+    "x": 427.140625,
+    "y": 49.1875,
+    "width": 96.5,
+    "height": 23.59375
+   },
+   "vehicle-picker": {
+    "x": 526.640625,
+    "y": 49.484375,
+    "width": 96,
+    "height": 23
+   },
+   "test-speed": {
+    "x": 625.640625,
+    "y": 49.1875,
+    "width": 108,
+    "height": 23.59375
+   },
+   "test-start": {
+    "x": 736.640625,
+    "y": 49.1875,
+    "width": 57.609375,
+    "height": 23.59375
+   }
+  },
+  "sandbox": {
+   "levels-button": {
+    "x": 120,
+    "y": 13.796875,
+    "width": 70,
+    "height": 23.59375
+   },
+   "tool-build": {
+    "x": 193,
+    "y": 13.796875,
+    "width": 42.125,
+    "height": 23.59375
+   },
+   "tool-select": {
+    "x": 238.125,
+    "y": 13.796875,
+    "width": 49.03125,
+    "height": 23.59375
+   },
+   "delete": {
+    "x": 290.15625,
+    "y": 13.796875,
+    "width": 150,
+    "height": 23.59375
+   },
+   "cancel-placement": {
+    "x": 443.15625,
+    "y": 13.796875,
+    "width": 70.65625,
+    "height": 23.59375
+   },
+   "material-road": {
+    "x": 526.15625,
+    "y": 13.796875,
+    "width": 60.125,
+    "height": 23.59375
+   },
+   "material-wood": {
+    "x": 589.28125,
+    "y": 13.796875,
+    "width": 63.46875,
+    "height": 23.59375
+   },
+   "material-steel": {
+    "x": 655.75,
+    "y": 13.796875,
+    "width": 60.421875,
+    "height": 23.59375
+   },
+   "material-cable": {
+    "x": 719.171875,
+    "y": 13.796875,
+    "width": 64.078125,
+    "height": 23.59375
+   },
+   "mirror-toggle": {
+    "x": 794.25,
+    "y": 13.796875,
+    "width": 47.359375,
+    "height": 23.59375
+   },
+   "grid-size": {
+    "x": 844.609375,
+    "y": 13.796875,
+    "width": 75.59375,
+    "height": 23.59375
+   },
+   "undo": {
+    "x": 120,
+    "y": 49.1875,
+    "width": 43.359375,
+    "height": 23.59375
+   },
+   "redo": {
+    "x": 166.359375,
+    "y": 49.1875,
+    "width": 42.140625,
+    "height": 23.59375
+   },
+   "clear-design": {
+    "x": 211.5,
+    "y": 49.1875,
+    "width": 43.390625,
+    "height": 23.59375
+   },
+   "fit-view": {
+    "x": 257.890625,
+    "y": 49.1875,
+    "width": 57.515625,
+    "height": 23.59375
+   },
+   "analysis-toggle": {
+    "x": 326.40625,
+    "y": 49.1875,
+    "width": 97.734375,
+    "height": 23.59375
+   },
+   "hint-button": {
+    "x": 427.140625,
+    "y": 49.1875,
+    "width": 96.5,
+    "height": 23.59375
+   },
+   "vehicle-picker": {
+    "x": 526.640625,
+    "y": 49.484375,
+    "width": 96,
+    "height": 23
+   },
+   "test-speed": {
+    "x": 625.640625,
+    "y": 49.1875,
+    "width": 108,
+    "height": 23.59375
+   },
+   "test-start": {
+    "x": 736.640625,
+    "y": 49.1875,
+    "width": 57.609375,
+    "height": 23.59375
+   }
+  },
+  "stone-arch": {
+   "levels-button": {
+    "x": 120,
+    "y": 13.796875,
+    "width": 70,
+    "height": 23.59375
+   },
+   "tool-build": {
+    "x": 193,
+    "y": 13.796875,
+    "width": 42.125,
+    "height": 23.59375
+   },
+   "tool-select": {
+    "x": 238.125,
+    "y": 13.796875,
+    "width": 49.03125,
+    "height": 23.59375
+   },
+   "delete": {
+    "x": 290.15625,
+    "y": 13.796875,
+    "width": 150,
+    "height": 23.59375
+   },
+   "cancel-placement": {
+    "x": 443.15625,
+    "y": 13.796875,
+    "width": 70.65625,
+    "height": 23.59375
+   },
+   "material-road": {
+    "x": 526.15625,
+    "y": 13.796875,
+    "width": 60.125,
+    "height": 23.59375
+   },
+   "material-masonry": {
+    "x": 589.28125,
+    "y": 13.796875,
+    "width": 64.65625,
+    "height": 23.59375
+   },
+   "mirror-toggle": {
+    "x": 664.9375,
+    "y": 13.796875,
+    "width": 47.359375,
+    "height": 23.59375
+   },
+   "grid-size": {
+    "x": 715.296875,
+    "y": 13.796875,
+    "width": 75.59375,
+    "height": 23.59375
+   },
+   "undo": {
+    "x": 793.890625,
+    "y": 13.796875,
+    "width": 43.359375,
+    "height": 23.59375
+   },
+   "redo": {
+    "x": 840.25,
+    "y": 13.796875,
+    "width": 42.140625,
+    "height": 23.59375
+   },
+   "clear-design": {
+    "x": 885.390625,
+    "y": 13.796875,
+    "width": 43.390625,
+    "height": 23.59375
+   },
+   "fit-view": {
+    "x": 120,
+    "y": 49.1875,
+    "width": 57.515625,
+    "height": 23.59375
+   },
+   "analysis-toggle": {
+    "x": 188.515625,
+    "y": 49.1875,
+    "width": 97.734375,
+    "height": 23.59375
+   },
+   "hint-button": {
+    "x": 289.25,
+    "y": 49.1875,
+    "width": 96.5,
+    "height": 23.59375
+   },
+   "vehicle-picker": {
+    "x": 388.75,
+    "y": 49.484375,
+    "width": 96,
+    "height": 23
+   },
+   "test-speed": {
+    "x": 487.75,
+    "y": 49.1875,
+    "width": 108,
+    "height": 23.59375
+   },
+   "test-start": {
+    "x": 598.75,
+    "y": 49.1875,
+    "width": 57.609375,
+    "height": 23.59375
+   }
+  }
+ },
+ "ipad": {
+  "first-crossing": {
+   "levels-button": {
+    "x": 120,
+    "y": 6,
+    "width": 70,
+    "height": 44
+   },
+   "tool-build": {
+    "x": 192,
+    "y": 6,
+    "width": 44,
+    "height": 44
+   },
+   "tool-select": {
+    "x": 238,
+    "y": 6,
+    "width": 47.03125,
+    "height": 44
+   },
+   "delete": {
+    "x": 287.03125,
+    "y": 6,
+    "width": 150,
+    "height": 44
+   },
+   "cancel-placement": {
+    "x": 439.03125,
+    "y": 6,
+    "width": 68.65625,
+    "height": 44
+   },
+   "material-road": {
+    "x": 521.03125,
+    "y": 6,
+    "width": 58.125,
+    "height": 44
+   },
+   "material-wood": {
+    "x": 581.15625,
+    "y": 6,
+    "width": 61.46875,
+    "height": 44
+   },
+   "material-steel": {
+    "x": 644.625,
+    "y": 6,
+    "width": 58.421875,
+    "height": 44
+   },
+   "material-cable": {
+    "x": 705.046875,
+    "y": 6,
+    "width": 62.078125,
+    "height": 44
+   },
+   "mirror-toggle": {
+    "x": 777.125,
+    "y": 6,
+    "width": 45.359375,
+    "height": 44
+   },
+   "grid-size": {
+    "x": 120,
+    "y": 54,
+    "width": 73.59375,
+    "height": 44
+   },
+   "undo": {
+    "x": 195.59375,
+    "y": 54,
+    "width": 44,
+    "height": 44
+   },
+   "redo": {
+    "x": 241.59375,
+    "y": 54,
+    "width": 44,
+    "height": 44
+   },
+   "clear-design": {
+    "x": 287.59375,
+    "y": 54,
+    "width": 44,
+    "height": 44
+   },
+   "fit-view": {
+    "x": 333.59375,
+    "y": 54,
+    "width": 55.515625,
+    "height": 44
+   },
+   "analysis-toggle": {
+    "x": 399.109375,
+    "y": 54,
+    "width": 95.734375,
+    "height": 44
+   },
+   "hint-button": {
+    "x": 496.84375,
+    "y": 54,
+    "width": 94.5,
+    "height": 44
+   },
+   "vehicle-picker": {
+    "x": 593.34375,
+    "y": 54,
+    "width": 96,
+    "height": 44
+   },
+   "test-speed": {
+    "x": 691.34375,
+    "y": 54,
+    "width": 108,
+    "height": 44
+   },
+   "test-start": {
+    "x": 801.34375,
+    "y": 54,
+    "width": 55.609375,
+    "height": 44
+   }
+  },
+  "sandbox": {
+   "levels-button": {
+    "x": 120,
+    "y": 6,
+    "width": 70,
+    "height": 44
+   },
+   "tool-build": {
+    "x": 192,
+    "y": 6,
+    "width": 44,
+    "height": 44
+   },
+   "tool-select": {
+    "x": 238,
+    "y": 6,
+    "width": 47.03125,
+    "height": 44
+   },
+   "delete": {
+    "x": 287.03125,
+    "y": 6,
+    "width": 150,
+    "height": 44
+   },
+   "cancel-placement": {
+    "x": 439.03125,
+    "y": 6,
+    "width": 68.65625,
+    "height": 44
+   },
+   "material-road": {
+    "x": 521.03125,
+    "y": 6,
+    "width": 58.125,
+    "height": 44
+   },
+   "material-wood": {
+    "x": 581.15625,
+    "y": 6,
+    "width": 61.46875,
+    "height": 44
+   },
+   "material-steel": {
+    "x": 644.625,
+    "y": 6,
+    "width": 58.421875,
+    "height": 44
+   },
+   "material-cable": {
+    "x": 705.046875,
+    "y": 6,
+    "width": 62.078125,
+    "height": 44
+   },
+   "mirror-toggle": {
+    "x": 777.125,
+    "y": 6,
+    "width": 45.359375,
+    "height": 44
+   },
+   "grid-size": {
+    "x": 120,
+    "y": 54,
+    "width": 73.59375,
+    "height": 44
+   },
+   "undo": {
+    "x": 195.59375,
+    "y": 54,
+    "width": 44,
+    "height": 44
+   },
+   "redo": {
+    "x": 241.59375,
+    "y": 54,
+    "width": 44,
+    "height": 44
+   },
+   "clear-design": {
+    "x": 287.59375,
+    "y": 54,
+    "width": 44,
+    "height": 44
+   },
+   "fit-view": {
+    "x": 333.59375,
+    "y": 54,
+    "width": 55.515625,
+    "height": 44
+   },
+   "analysis-toggle": {
+    "x": 399.109375,
+    "y": 54,
+    "width": 95.734375,
+    "height": 44
+   },
+   "hint-button": {
+    "x": 496.84375,
+    "y": 54,
+    "width": 94.5,
+    "height": 44
+   },
+   "vehicle-picker": {
+    "x": 593.34375,
+    "y": 54,
+    "width": 96,
+    "height": 44
+   },
+   "test-speed": {
+    "x": 691.34375,
+    "y": 54,
+    "width": 108,
+    "height": 44
+   },
+   "test-start": {
+    "x": 801.34375,
+    "y": 54,
+    "width": 55.609375,
+    "height": 44
+   }
+  },
+  "stone-arch": {
+   "levels-button": {
+    "x": 120,
+    "y": 6,
+    "width": 70,
+    "height": 44
+   },
+   "tool-build": {
+    "x": 192,
+    "y": 6,
+    "width": 44,
+    "height": 44
+   },
+   "tool-select": {
+    "x": 238,
+    "y": 6,
+    "width": 47.03125,
+    "height": 44
+   },
+   "delete": {
+    "x": 287.03125,
+    "y": 6,
+    "width": 150,
+    "height": 44
+   },
+   "cancel-placement": {
+    "x": 439.03125,
+    "y": 6,
+    "width": 68.65625,
+    "height": 44
+   },
+   "material-road": {
+    "x": 521.03125,
+    "y": 6,
+    "width": 58.125,
+    "height": 44
+   },
+   "material-masonry": {
+    "x": 581.15625,
+    "y": 6,
+    "width": 62.65625,
+    "height": 44
+   },
+   "mirror-toggle": {
+    "x": 653.8125,
+    "y": 6,
+    "width": 45.359375,
+    "height": 44
+   },
+   "grid-size": {
+    "x": 701.171875,
+    "y": 6,
+    "width": 73.59375,
+    "height": 44
+   },
+   "undo": {
+    "x": 776.765625,
+    "y": 6,
+    "width": 44,
+    "height": 44
+   },
+   "redo": {
+    "x": 120,
+    "y": 54,
+    "width": 44,
+    "height": 44
+   },
+   "clear-design": {
+    "x": 166,
+    "y": 54,
+    "width": 44,
+    "height": 44
+   },
+   "fit-view": {
+    "x": 212,
+    "y": 54,
+    "width": 55.515625,
+    "height": 44
+   },
+   "analysis-toggle": {
+    "x": 277.515625,
+    "y": 54,
+    "width": 95.734375,
+    "height": 44
+   },
+   "hint-button": {
+    "x": 375.25,
+    "y": 54,
+    "width": 94.5,
+    "height": 44
+   },
+   "vehicle-picker": {
+    "x": 471.75,
+    "y": 54,
+    "width": 96,
+    "height": 44
+   },
+   "test-speed": {
+    "x": 569.75,
+    "y": 54,
+    "width": 108,
+    "height": 44
+   },
+   "test-start": {
+    "x": 679.75,
+    "y": 54,
+    "width": 55.609375,
+    "height": 44
+   }
+  }
+ }
+}

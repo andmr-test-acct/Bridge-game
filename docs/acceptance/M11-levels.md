@@ -83,6 +83,7 @@ The geometry, costs and thresholds are set while authoring and are recorded here
   - `difficulty` and `tags` (decision 5). `tags` is 1 to 4 lower-case words, for example `["truss", "wood"]`, and it must name the level's terrain.
   - **Hint 3 shows the key material** (*new 2026-11-29*): on level 3 it shows at least one steel member, and on levels 6 to 10 at least one cable. Where the first third doesn't, the level has a `hints.partial` override.
   - *Revised 2026-12-16 (M16 pier placement): level 8's reference has no cable now, so level 8 is exempt from 'hint 3 shows the key material'; its hint 3 shows the piers instead (AC-M16-14).*
+  - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* the ten levels' hint texts are the plain-English ones, each with a "Why?" (AC-M19-10). The check that every "N kN" matches a soil support covers `hints.why` too.
 - **AC-M11-05** `[Logic]` (§12). *Revised 2026-11-29.* **Every level is validated and calibrated.**
   - `npm run validate-levels` passes for all ten levels. Strength-heuristic warnings are allowed, but each is listed in the sign-off (decision 7).
   - Every level has a `calibration` (AC-M10-11), stored with `optimize-level --write`. Its `budget` and `stars` are exactly what `calibrate(calibration.bestCost, difficulty)` gives.

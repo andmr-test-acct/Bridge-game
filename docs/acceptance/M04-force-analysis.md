@@ -84,6 +84,7 @@
   - a scale label (`analysis-scale`) states the utilisation the darkest shade represents, for example "Darkest = 4% of capacity";
   - members above 100% are drawn thicker, and the scale label says they are overloaded.
     - *Revised 2026-12-08 (M13e build; the user agreed):* the overload note sits in its own span, `analysis-overloaded`, beside the scale label, so `analysis-scale` keeps its exact wording (AC-M13-16).
+  - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* the legend reads "Blue: being pulled · Red: being squeezed · Grey: loose", with the terms in its title, and Force Analysis opens on "% of capacity" (AC-M19-14).
 - **AC-M4-22** `[Browser]` (§4). **Free body diagram direction is clear.**
   - Every arrow in the free body diagram is drawn with an arrowhead at least 10 px long, at the end the force points to, over a light outline.
   - Each row in the panel states the direction in words:

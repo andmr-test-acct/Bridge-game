@@ -17,7 +17,7 @@ A 2D bridge-building browser game, built milestone by milestone, test-first. Typ
 | Lessons from M8 to M13 | `docs/LESSONS.md` |
 | Design decisions and brief | `docs/design/decisions.md`, `docs/design/brief.md` |
 | Milestone status for CI | `tests/milestones.json` |
-| Roadmap after M14, and prompts for the next chats | `docs/ideas/` (the order is in `2026-12-roadmap-review.md` §11) |
+| Roadmap and build order, and prompts for the next chats | The current order: "Build order (current)" in `docs/PLANNING-SESSION.md`; prompts and notes in `docs/ideas/` |
 | Technical design questions (packs, module boundaries, what a change forces us to re-test) | the `architect` agent (`.claude/agents/architect.md`, Opus); its notes are in `docs/architecture/` |
 
 ## Rules that apply everywhere
