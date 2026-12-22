@@ -225,6 +225,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **`.github/workflows/calibrate.yml`** runs `npm run optimize-level -- --all --check`:
     - on pull requests whose paths match AC-M10-12's list, and on `workflow_dispatch`. It has **no `schedule` trigger** (*revised 2026-11-25, decision 5*);
     - with a 90-minute timeout, and each level limited to its stored `steps` and a 300 s safety limit.
+    - *Revised 2026-12-22 (build speed; agreed with the user): it runs in three parts side by side, each with `--all --check`: `--only heavy-river`, `--only the-canyon`, and `--except heavy-river,the-canyon` for every other level of the main pack, so a new level there is always covered. The runs, their steps and their limits are the same as before.*
   - `package.json` gains the scripts `validate-levels`, `optimize-level` and `calibrate-check`.
   - A test reads both workflow files and `package.json`, and checks these triggers (including that there's no `schedule`), commands, scripts and timeouts.
 - **AC-M10-18** `[Logic]` (§12). *New.* **Failure paths are reported, not thrown.**
