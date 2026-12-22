@@ -156,3 +156,123 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
 Unit tests; `--ids AC-M19-01..09`'s automated criteria; `--only M3,M9,M12,M13,M14,M16,M18` (the builder, the toolbar, the snap and the pier controls are shared); WF-01, WF-02, WF-09, WF-12. No physics or calibration change, so no calibration runs.
 
 *CI time budget (estimate):* about 1.5 minutes of new tests: AC-M19-07 under 10 s; the other logic tests about 2 s; about 10 browser tests at about 6 s each.
+
+---
+
+## M19b: First steps
+
+**Status:** **pass 1, drafted 2026-12-22; not approved.** Thirteen criteria, AC-M19-10 to 22, in two slices (Q6): **M19b1** (hints, cards, Force Analysis; AC-M19-10 to 16) and **M19b2** (guided Level 1; AC-M19-17 to 22). Questions: [M19b-questions.md](M19b-questions.md). Each *(Qn)* tag marks where a criterion follows the recommended answer. Hint wording for line-by-line review: [../ideas/m19b-hint-wording.md](../ideas/m19b-hint-wording.md).
+
+**Goal:** an adult who has never played can start Level 1 without help, fail, understand what to try next, retry and win. The engineering stays there for players who want it.
+
+**Tests:** not written. They wait for approval and for M19a to merge to `main`.
+
+### Decisions
+
+Agreed with the user (2026-12-21, and item 5 on 2026-12-22): the scope is a guided Level 1, plain-English hints for the ten main levels, a card for a road with nothing holding it up, Force Analysis discovery, and showing a new hint when the left rail is collapsed. Out of scope: world-pack hints, a separate tutorial level, pre-built roads, "show the most stressed piece", save resilience, sound and animation.
+
+Proposed, waiting for the user: Q1 to Q11 in the questions file.
+
+### What we checked (2026-12-22, merged `main`)
+
+- **Two wood pieces above each road piece are not enough.** The agreed card advice was "connect each end of a road piece to a point above it with two wood pieces". Probed on First crossing (`npm run probe -- first-crossing --design …`):
+
+  | Design | Cost | Result |
+  |---|---|---|
+  | Road only | $800 | "NOT stable (mechanism); free joints J1, J2, J3"; the car falls after 0.55 s |
+  | Road and one triangle | $980 | the same, 0.55 s |
+  | Road and four triangles, tops loose | $1,521 | "NOT stable (mechanism)"; the car falls after 0.55 s |
+  | The same, tops joined, 0.5 m high | $1,547 | "M14 (wood) buckling at 100%"; "A long member buckled" |
+  | Tops joined, 1 m high | $1,666 | wins; worst piece 52% |
+  | Tops joined, 1.5 m high (the reference) | $1,821 | wins; worst piece 36% |
+
+  All the failures but the 0.5 m one get "Part of the bridge can fold", whose first fix is "add a diagonal across each square". So the cards need a second step: join the tops.
+- **Hints and the left rail:** with the rail collapsed, Hint reveals the hint but the rail stays shut (reproduced, hints 1 to 3). `Game.revealHint` clears `hintsCollapsed` only; `showHints` in `src/ui/hint-panel.ts` already opens the rail.
+- **Force Analysis stays open while you edit** (AC-M4-17). By touch, a tap inspects a piece only with the Select tool (`src/ui/analysis-panel.ts`, AC-M12-15). With M19a's Erase on, a tap would delete it.
+- **Progress** is saved under `bridge-game.progress`, version 1. A version it doesn't know is put aside as corrupt, so the guide's flag must not change that format.
+- **Size:** `main` is 345,663 bytes today; the limit is 370,143.
+
+### Criteria: M19b1, hints, cards and Force Analysis
+
+- **AC-M19-10** `[Logic]` (U3; revises the texts of AC-M8-11, M11 and M16). **The ten main levels' hints are in plain English.**
+  - Hints 1 and 2 of each main level read exactly as the approved table in `docs/ideas/m19b-hint-wording.md`, and so do the three level descriptions there *(Q11)*.
+  - No hint 1 or 2 contains any of: chord, strut, truss, deck, stays, hanger, buckle (or buckling), tension, compression, capacity, kN, anchor, moment (ignoring case, as whole words or their plurals).
+  - Each is at most 240 characters. Each level has `hints.why`, two texts of at most 160 characters *(Q8)*. The schema accepts a level without `why` (the world levels), and rejects one that isn't exactly two non-empty texts within the limit.
+  - Cable stays' "Why this works" says the triangles are along the road, not "under the road": its reference has them above.
+  - Nothing else in a level file changes: geometry, budget, stars, references and calibration are as before.
+- **AC-M19-11** `[Browser]` (U3; AC-M8-01, AC-M14-35). **You always see the hint you asked for, and can ask why.**
+  - Pressing Hint with the left rail collapsed opens the rail, expands the panel and brings the new hint fully into view (AC-M14-35's rule). Checked for hint 1, hint 2, and hint 3 after `hint-confirm-ok`. Cancelling the confirmation leaves the rail as it was.
+  - The button counts down as today, and one press reveals one hint.
+  - Hints 1 and 2 have a **Why?** button (`hint-why-toggle`), closed at first. Pressing it shows the text (`hint-why`) and sets `aria-expanded`. A hint without `why` has no button. *(Q8.)*
+  - Laptop and iPad (1024 × 768, touch).
+- **AC-M19-12** `[Logic]` (U3; revises AC-M9-03, AC-M13-19's table and AC-M9-11's fixes). **A plain road gets advice that works.**
+  - `mechanism` gains two variants, on levels whose materials include wood and not masonry. They're tried in this order, before today's card, which is otherwise unchanged. The rule's ID, priority and match don't change.
+  - **`bare-road`:** at least one free joint of the road has only Road pieces on it.
+    - Title: "Nothing is holding the road up"
+    - What happened: "Your road is a row of pieces joined end to end, and nothing holds up the joints between them. So it folds as soon as the {vehicle} drives on."
+    - Why: "Road pieces can swing where they join, like the links of a chain. Triangles can't fold, so they keep the road straight."
+    - Fixes: "Make a triangle on each road piece: join both its ends to a point above it with two wood pieces." and "Then join the tops of the triangles to each other with wood."
+  - **`loose-tops`:** the design has two or more tops (joints off the road line whose pieces all go to the road), and adding a wood piece between each neighbouring pair of tops would make it stable *(Q7)*.
+    - Title: "The tops of your triangles are loose"
+    - What happened: "Each triangle keeps its shape, but nothing joins one to the next. So they tip, and the road folds between them."
+    - Why: "The road joints work like hinges. Joining the tops stops the triangles tipping towards each other."
+    - Fixes: "Join the top of each triangle to the next one with a wood piece." and "Keep the tops about 1 m or more above the road: a very low bridge is squeezed too hard."
+  - **See it** is as today for `mechanism`. The physics text is as today.
+  - **Checked on:** road only, and road with one triangle, give `bare-road`; four loose triangles give `loose-tops`; `square-unbraced` and every existing `mechanism` fixture and wrong attempt keep today's card; the Stone arch keeps `stone`. Following `bare-road`'s two fixes with 1.5 m tops wins (the table above).
+- **AC-M19-13** `[Browser]` (U5; revises AC-M12-15 and 18). **Force Analysis tells you how to look at a piece, and looking never changes the bridge.**
+  - On a stable bridge with Force Analysis open, `analysis-prompt` reads "Hover over a piece to see how hard it's working." or, after a touch, "Tap a piece to see how hard it's working." It goes once you've inspected one piece, and stays away until the page is reloaded.
+  - **By touch,** opening Force Analysis from Build or Erase switches to Select, so a tap inspects. Closing it returns you to the tool you had. By mouse the tool stays, because hovering already works, except that Erase switches to Select. *(Q9.)*
+  - **Erase** (`tool-erase` and E) is disabled while Force Analysis is open. Build stays available, so you can still build and watch the forces change (AC-M4-17).
+  - Checked on the iPad with Erase on: open Force Analysis, tap a piece, see its tooltip, and `getDesign()` is unchanged with no new undo step.
+- **AC-M19-14** `[Browser]` (U5; revises AC-M4-21, AC-M13-16). **The colours are explained in plain words.**
+  - The legend reads "Blue: being pulled · Red: being squeezed · Grey: loose". Its title gives the terms: "Pulled is tension, squeezed is compression, loose is slack."
+  - The member tooltip reads, for example, "M14: squeezed 21.9 kN · can take 61.7 kN · 36% used".
+  - Force Analysis opens on **% of capacity** *(Q5)*. The mode is still kept for the session.
+  - One line (`analysis-mode-note`) explains the mode that's on: "Darker means closer to breaking." for % of capacity, and "Darkest is your hardest-working piece, even if it's safe." for Scaled.
+  - The bar still fits at 1280 × 720 and 1024 × 768 with nothing overlapping. The Stone legend is unchanged.
+- **AC-M19-15** `[Logic]` (AC-M14-27). **Size.** The single file is at most **M19a's measured size + 5,000 bytes** (estimate: hint texts and their Whys 2.7 KB, cards 1 KB, Force Analysis 0.8 KB). The number is fixed when M19a merges.
+- **AC-M19-16** `[Manual]`. **Your play-test of M19b1,** on a laptop and an iPad: read every hint in place; lay a plain road, fail, and follow each card in turn to a win; use Force Analysis without being told how.
+
+### Criteria: M19b2, the guided Level 1
+
+- **AC-M19-17** `[Logic]` (U1). **The guide's steps follow the bridge you have.** A DOM-free `guideStep(design, lastResult)` returns one step, worked out from the design, never from a script. So Undo, Erase and Clear move it back by themselves *(Q3)*.
+
+  | Step | Shown when | Text |
+  |---|---|---|
+  | `road` | the road isn't complete | "First, a road. Press **Lay road**." |
+  | `test` | the road is complete, no wood, not yet tested | "Will it hold? Press **Test** and see." |
+  | `triangles` | tested and failed, and a road piece has no triangle | "The road folded, because nothing holds it up. Choose **Wood**. {Click|Tap} the left support, then the ring above the road, then the next road joint. Carry on to the other side: {n} of 4 triangles." |
+  | `tops` | every road piece has a triangle, and the tops aren't all joined | "Now join the tops of the triangles, from left to right." |
+  | `retest` | the design is stable | "That looks stiff. Press **Test** again." |
+  | `done` | First crossing is passed | "You built a bridge! Triangles kept it from folding." |
+
+  - A triangle is two wood pieces from a road piece's ends to one shared joint, at any height, above or below the road. A stable bridge of any other shape goes straight to `retest`.
+  - If a stable bridge fails its test, the step says "Close! Press **Explain** to see which piece gave way."
+  - Checked: the designs in the table above give `test` (then `triangles` after a failed test), `triangles`, `tops`, `retest`, `retest` and `retest`.
+- **AC-M19-18** `[Browser]` (U1). **The guide shows you where, and never gets in the way.**
+  - `guide-panel` takes the level note's place in the left rail on First crossing, with the step's text, "Step n of 5" and **Skip** (`guide-skip`).
+  - The control to press next is outlined (`data-guide="true"`). In `triangles` and `tops`, rings on the canvas mark the next points, at 1.5 m above the road and all on the 0.5 m grid. They take no clicks, and you can place a piece anywhere else.
+  - "Click" shows for a mouse and "Tap" for touch, following the last pointer used.
+  - Nothing is placed, tested or chosen for you.
+- **AC-M19-19** `[Browser]` (U1; Q2, Q3). **It's shown once, and you can bring it back.**
+  - It shows on First crossing when that level has no star and the guide hasn't been finished or skipped. No other level, nor the sandbox, ever shows it.
+  - Finishing or skipping is remembered in its own storage key, `bridge-game.guide` = `done`. `bridge-game.progress` keeps its format and version. If storage isn't available, it's remembered until the page is reloaded, and nothing breaks.
+  - **Show me again** (`guide-again`) sits under First crossing's level note. It starts the guide at the step your bridge is on, and doesn't clear your bridge.
+  - Leaving the level and returning, or reloading, picks up at the right step.
+  - The guide isn't a hint: it doesn't count as one, doesn't make a pass assisted, and stars are earned normally. Hints work as usual while it's on.
+- **AC-M19-20** `[Browser]` (U1, U3). **The beginner's path works without the guide.** One test, with the guide skipped: a road piece across the whole gap is refused with "Max length 2.0 m"; lay the road; test; the car falls; Explain shows `bare-road`; Back to build keeps all four pieces; add four triangles; test; Explain shows `loose-tops`; join the tops; test; win; Wider gap unlocks. A second test follows the guide from first launch to the win using only what it outlines, on the iPad by touch.
+- **AC-M19-21** `[Browser]` + `[Logic]` (AC-M13-01 and 03, AC-M14-27). **It fits.** At 1280 × 720 and 1024 × 768, every step's text is fully visible, the panel and rings cover no toolbar control, and AC-M13-03's boxes don't move. The single file is at most **M19b1's measured size + 4,000 bytes**.
+- **AC-M19-22** `[Manual]`. **Your play-test of M19b2,** then the agreed play-test (P1) with 2 or 3 people who have never played, one on a real iPad.
+
+### Earlier criteria this would revise (marked only once approved)
+
+AC-M4-21 (legend), AC-M8-01 and AC-M14-35 (the rail), AC-M8-10 (schema: `hints.why`), AC-M8-11 and the M11 and M16 hint texts, AC-M9-03 and AC-M13-19 (new variants), AC-M12-15 and 18 (inspecting by touch), AC-M13-16 (default mode), AC-M19-01 (Erase is off in Force Analysis).
+
+### Earlier tests likely to need updating
+
+- **Workflows:** `wf02-analyse`, `wf04-first-time`, `wf07-learn-from-failure`, `wf08-getting-help`.
+- **Hint and level texts:** `m08/hints.spec.ts`, `m08/hints-schema.test.ts`, `m11/levels.test.ts`, `m15/soft-ground.test.ts`, `m16/rivers.test.ts`, `m13/building.spec.ts`, `m14/hints-show.spec.ts`.
+- **Cards:** the `m09` card tests and `m13/cards.test.ts`, `m13/cards.spec.ts`; `m18/stone-diagnosis.test.ts` should pass unchanged.
+- **Force Analysis:** `m13/analysis.spec.ts`, `m13/touch.spec.ts`, `m12/touch-ui.spec.ts`, `m14/look.spec.ts`, `m18/stone-look.spec.ts`.
+- **First crossing in a fresh browser:** any test reading `level-note` there now meets the guide. The helpers should set `bridge-game.guide` unless the test is about the guide.
+- To be confirmed by a search of `tests/` once M19a has merged.
