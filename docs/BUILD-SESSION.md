@@ -4,7 +4,7 @@
 - **Fix first (waits for the user):** `npm run typecheck` fails on the merged branch, so CI would too. The `slice4` copy of `tests/acceptance/m14/nothing-else-changes.test.ts` drops a `diagnosis` field its type requires; it shows now that M14 is `done` on `main`. Proposed, types only, one line: `summary: summary as typeof e.summary,` in `bare`'s return. Tried: type check, lint, trace and AC-M14-28 pass with it. Not applied (an approved test).
 - **Done:** M18b3 (PR #59). **M19a, Editing (AC-M19-01 to 09): merged (PR #70).** Records: `docs/history/M19a-build.md`. M18a1, M18a2, M18b1 and M18b3 are built. M18 and M19 stay `in-progress`.
 - **M19b1 (AC-M19-10 to 15): built** on `claude/happy-volta-igchua` (see "Current build" below). **Next: your play-test (AC-M19-16)**, then a PR when you ask. **M19b2** (AC-M19-17 to 22) comes after the planning chat writes its tests.
-- **Size:** the single file is **352,852** bytes after M19b1 (limit 353,338). M19b2's limit is this + 4,000 = **356,852**.
+- **Size:** the single file is **352,856** bytes after M19b1 (limit 353,338). M19b2's limit is this + 4,000 = **356,856**.
 - **When M18 resumes (after M19 and its play-test):**
   1. **M18b2** (the train, Railway truss; AC-M18-22 to 27, approved, no tests). First revise its hint text to M19b's plain style (with the user's agreement). Raise the single-file size target (346,500 leaves 875 bytes). Add the Railway truss's `about` (two sentences, verified facts only), `more` and drawing; fix its drawing in `tests/fixtures/m18/pictures-b3.json` to the M18b3 style (water-coloured openings, no line under them). The book then gets its third spread.
   2. **M18c** (AC-M18-28 to 32), new hint style from the start.

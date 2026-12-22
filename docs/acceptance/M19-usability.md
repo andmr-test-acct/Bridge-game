@@ -171,7 +171,7 @@ Unit tests; `--ids AC-M19-01..09`'s automated criteria; `--only M3,M9,M12,M13,M1
 
 **Tests:** M19b1's (AC-M19-10 to 15) in `tests/acceptance/m19/`; replacement copies of earlier tests in `tests/m19-updates/slice4/`. M19b2's aren't written.
 
-**M19b1 built (AC-M19-10 to 15) 2026-12-22.** Single file 352,852 bytes (limit 353,338). Waiting for your play-test (AC-M19-16).
+**M19b1 built (AC-M19-10 to 15) 2026-12-22.** Single file 352,856 bytes (limit 353,338). Waiting for your play-test (AC-M19-16).
 
 ### Decisions
 
