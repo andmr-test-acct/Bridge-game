@@ -44,6 +44,15 @@ The three-milestone review that `docs/TESTING.md` §7, rule 8 asks for. It follo
 
 **Measured on PR #68 (the three-part check, merged 2026-12-22).** The calibration check took 7.3 minutes, against 14 to 17 before: Heavy river 7.2, The canyon 6.4, the rest 3.8. The canyon's `no-cable` run was cut off after **9 of 300 steps**. The full CI run beside it took 6.6 minutes.
 
+**The stone levels' re-check, measured 2026-12-22** (`calibrate-check -- --pack world`, this container, a 30-minute limit so that nothing was cut off; CI doesn't run it yet):
+
+| Run | Result | Time |
+|---|---|---|
+| Stone arch | $2,759, as recorded | 5 s |
+| Stone viaduct | $9,177, as recorded | 8 s |
+| Stone viaduct, `pier-without` | No design, as recorded | 3 min 1 s |
+| Stone viaduct, `one-pier` (four pier positions) | No design, as recorded | 14 min 24 s (about 3 min 36 s a position) |
+
 ## 2. Problems found on the way
 
 1. **A test is failing on `main` and nothing blocks it.** AC-M18-01's guard fails because `tests/integration/bridge-card-view.test.ts` (added in PR #59) imports the pack. M18 is `in-progress`, so CI only reports it. PR #59 and PR #63 both merged with it failing.

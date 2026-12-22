@@ -108,7 +108,7 @@ Set in each agent's frontmatter (`model:`, `effort:`); override for one run with
 11. **Level 6 can be beaten with wood alone** ($5,604). The user chose to leave it, as an easter egg (2026-12-01).
 12. **Merged branches** can't be deleted from a session. List them for the user to delete on GitHub.
 
-13. **CI's calibration check covers only levels 1 to 10.** The Stone arch and the Stone viaduct have stored results that it never re-checks. The user wants to come back to this after the check is split into parts (2026-12-22). Time their re-check first (`npm run calibrate-check -- --pack world`), then add a part for them.
+13. **CI's calibration check covers only levels 1 to 10.** The Stone arch and the Stone viaduct have stored results that it never re-checks. The user wants to come back to this after the check is split into parts (2026-12-22). Their re-check was timed on 2026-12-22 (17 min 38 s here, everything as recorded; table in `docs/test-speed-review-2026-12-22.md`). How to add it to CI is waiting for the user's answer.
 14. **The canyon's stored `no-cable` result says 300 steps,** but the longest run measured reached 55 and found nothing (dated note on AC-M11-14).
 
 **Next test-speed review:** after three more whole milestones (TESTING.md §7, rule 8). The last was 2026-12-22.
