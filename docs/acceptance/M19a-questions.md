@@ -16,7 +16,7 @@ The criteria are in [M19-usability.md](M19-usability.md), written to the recomme
 - (b) Keep a toolbar Delete button next to Erase (two removal buttons side by side: likely confusing, and Lay road then needs another slot).
 - (c) In Select, pressing Erase with something selected deletes it (one button, but turning a tool on would then remove things, which the review ruled out).
 
-**Q4. Erase's highlight colour (red already means "squeezed" in Force Analysis).**
+**Q4. Erase's highlight colour (red already means "squeezed" in Force Analysis).** *Answered 2026-12-22: (a), after seeing mock-ups of all three (`docs/design/mockups/m19a-erase-highlight.png`).*
 - **(a) Recommended:** no colour: the targeted piece is drawn faded, with a dashed outline in the dark ink colour, plus an eraser cursor. Works for colour-blind players too.
 - (b) Orange outline.
 - (c) Red anyway (as the review suggested), since Force Analysis is a separate view.
