@@ -1,14 +1,12 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-22): M19a is built, waiting for the user's play-test; M18 is paused
+## Start here (2026-12-22): M19a is signed off, its PR not yet opened; M18 is paused
 - **Done:** M18b3 is signed off and merged (PR #59). M18a1, M18a2, M18b1 and M18b3 are built. M18 stays `in-progress`.
 - **Next: M19 usability** (order agreed 2026-12-21, `docs/ideas/2026-12-review-direction.md`): **M19a Editing**, then **M19b First steps**, then a play-test with fresh players.
-  - **M19a's three slices (AC-M19-01 to 08) are built** on `claude/bridge-m19a-build` (records below; no PR).
+  - **M19a (AC-M19-01 to 09) is built and signed off** (the user, 2026-12-22), on `claude/bridge-m19a-build` (records below). **Next: open its draft PR when the user asks.**
   - **`main` merged into the branch 2026-12-22** (no `src/` changes). PR #69 (CI and docs) may reach `main` first: before marking a PR ready, check whether `main` has moved and merge it in again.
-  - **Sign-off (AC-M19-09):** the user wrote on 2026-12-22 that they've play-tested and are good with it, then asked for the build and checklist and no PR until they've play-tested and signed off. **Confirm the sign-off with them** before marking the criteria file and opening a draft PR.
+  - **M19 stays `in-progress`** in `tests/milestones.json` until M19b is built.
   - **Agreed by the user 2026-12-22, and done:** AC-M14-33 gains the `eraser` icon (criteria and `chrome-icons.test.ts`); AC-M19-01's anchor rule stays as built.
-  - **Build it in a Claude build chat, one slice at a time:** **1** = AC-M19-04, 05; **2** = 01, 02, 03, 06, 08; **3** = 07 (its tests should pass as soon as slice 1 is built; fix what they find).
-  - **At the start of each slice:** in `tests/milestones.json`, set M19 to `in-progress` with a `built` list of the criteria built so far, this slice's included. Swap in the slice's copies (`cp -r tests/m19-updates/slice1/. tests/`, then `slice2`; slice 3 has none). Update the unit and integration tests that `tests/m19-updates/README.md` names.
   - **Size:** the single file is **348,338** bytes (target 348,663, so 325 spare). M19b's limits are set from this figure (AC-M19-15, 21).
   - M19b is approved (AC-M19-10 to 22), but its tests wait for M19a to merge.
 - **When M18 resumes (after M19 and its play-test):**

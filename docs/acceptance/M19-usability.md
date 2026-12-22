@@ -1,6 +1,6 @@
 # M19: Usability after the independent review, Acceptance Criteria
 
-**Status:** **M19a (Editing) approved 2026-12-22 (the user)**, AC-M19-01 to 09, with nine criteria, the size target and the seeded-test sizes as written. The earlier criteria it revises are marked in their files. Nine criteria, AC-M19-01 to 09. The questions and answers are in [M19a-questions.md](M19a-questions.md); a *(Qn)* tag marks where a criterion follows an answer. M19b (First steps) is not yet written. Milestone numbers are provisional.
+**Status:** **M19a (Editing) approved 2026-12-22 (the user)**, AC-M19-01 to 09, with nine criteria, the size target and the seeded-test sizes as written. The earlier criteria it revises are marked in their files. Nine criteria, AC-M19-01 to 09. The questions and answers are in [M19a-questions.md](M19a-questions.md); a *(Qn)* tag marks where a criterion follows an answer. **M19a built (AC-M19-01 to 08) and signed off by the user 2026-12-22 (AC-M19-09).** M19b (First steps) is approved (see its section). Milestone numbers are provisional.
 
 **Direction:** [../ideas/2026-12-review-direction.md](../ideas/2026-12-review-direction.md) (agreed 2026-12-21). **Review items:** U4 (Erase), U6 (opening grid), U2 (Lay road, the cheaper alternative to pre-built roads), A3 (seeded edit tests), in [../ideas/2026-12-independent-review.md](../ideas/2026-12-independent-review.md).
 
@@ -121,6 +121,8 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
   - Selling a pier on River crossing with Erase is easy to find, by mouse and by touch, and a stray tap that sells it is easy to undo.
   - 0.5 m feels right for the first levels, and the grid isn't cluttered (if it is, note it for M19b: stronger 1 m lines).
   - Lay road's road is the one you'd have built by hand.
+
+  *Signed off 2026-12-22 (the user: "I have play tested and good to sign off").*
 
 ### Earlier criteria this revises (marked in their files 2026-12-22)
 
