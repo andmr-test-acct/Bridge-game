@@ -1,12 +1,13 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-22): M19a slice 1 is built, slice 2 is next; M18 is paused
+## Start here (2026-12-22): M19a slices 1 and 2 are built, slice 3 is next; M18 is paused
 - **Done:** M18b3 is signed off and merged (PR #59). M18a1, M18a2, M18b1 and M18b3 are built. M18 stays `in-progress`.
 - **Next: M19 usability** (order agreed 2026-12-21, `docs/ideas/2026-12-review-direction.md`): **M19a Editing**, then **M19b First steps**, then a play-test with fresh players.
-  - **M19a slice 1 (AC-M19-04 and 05) is built** on `claude/bridge-m19a-build` (record below; no PR). **Slice 2 is next**, on the same branch. Its criteria and tests are on `main` (PR #64, merged 2026-12-22). Criteria: AC-M19-01 to 09 in `docs/acceptance/M19-usability.md`, approved. Tests: `tests/acceptance/m19/`. Hook contract: `tests/support/hook-m19.ts`.
+  - **M19a slices 1 and 2 (AC-M19-01 to 06 and 08) are built** on `claude/bridge-m19a-build` (records below; no PR). **Slice 3 (AC-M19-07) is next**, on the same branch.
+  - **Waiting for the user:** (a) two logic tests in `tests/acceptance/m14/chrome-icons.test.ts` fail because AC-M14-33 lists the icons and M19a adds `eraser`; proposed: add `eraser` to the test's list and `tool-erase` → `eraser` to its table, and mark AC-M14-33 *Revised*. (b) AC-M19-01's "on an anchor" is built as "the anchor is the nearest joint within the joint radius"; confirm, or ask for any tap within the radius. Criteria: AC-M19-01 to 09 in `docs/acceptance/M19-usability.md`, approved. Tests: `tests/acceptance/m19/`. Hook contract: `tests/support/hook-m19.ts`.
   - **Build it in a Claude build chat, one slice at a time:** **1** = AC-M19-04, 05; **2** = 01, 02, 03, 06, 08; **3** = 07 (its tests should pass as soon as slice 1 is built; fix what they find).
   - **At the start of each slice:** in `tests/milestones.json`, set M19 to `in-progress` with a `built` list of the criteria built so far, this slice's included. Swap in the slice's copies (`cp -r tests/m19-updates/slice1/. tests/`, then `slice2`; slice 3 has none). Update the unit and integration tests that `tests/m19-updates/README.md` names.
-  - **Watch the size:** the target is 348,663 bytes. After slice 1 the single file is **346,220**, so slice 2 has 2,443. It took about 3,300 in the rough build (349,569 in all, against 346,259 for slice 1), so find about 900 bytes.
+  - **Size:** the single file is **348,338** bytes (target 348,663, so 325 spare). M19b's limits are set from this figure (AC-M19-15, 21).
   - **Known failure, not M19:** `tests/acceptance/m18/guard.test.ts` (AC-M18-01) fails on `main`, because `tests/integration/bridge-card-view.test.ts` imports the world pack. It doesn't block CI while M18 is `in-progress`; fix it before M18 is finished.
   - M19b is approved (AC-M19-10 to 22), but its tests wait for M19a to merge.
 - **When M18 resumes (after M19 and its play-test):**
@@ -49,6 +50,13 @@ The project runs in two kinds of Claude Code session.
 - Determinism matters: the simulation runs in fixed 1/60 s frames and must give identical results every time (the M7 replay re-runs it).
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
+
+## Current build: M19a slice 2, Erase and the Lay road button (same branch, 2026-12-22)
+- **Built:** `Tool` gains `'erase'`; `Builder.eraseAt`, `eraseJointAt`, `hold`, `eraseIds`, `layRoad`, `ERASE_HOLD_MS` (`src/ui/builder.ts`); `tool-erase` and `lay-road` share a 150 px slot and Delete is gone (`toolbar.ts`); E key; `eraser` icon; faded pieces with a dashed outline, the hold's ring and the eraser cursor (`structure.ts`, `structure-draw.ts`, `design-renderer.ts`, `.erasing` in `styles.css`); hook `getErase()`. A tap on a pier top does nothing (it's an anchor). Delete and Backspace still act on a selection kept while Erase is on.
+- **To fit the size:** CSS declarations that a later rule with the same selector overrode in full, and two unused classes (`.sep`, `.top-left`), are removed. Nothing on screen changes (the toolbar boxes match `main` within 0.5 px).
+- **Tests:** slice 2 copies swapped in; `level-note.test.ts`, and two tests of the removed `canDeleteSelection`, updated. `npm test` 708 pass; lint, typecheck, trace clean; the whole acceptance suite passes except AC-M14-33's two logic tests (above) and the known AC-M18-01 guard; e2e 15 pass. `built` = AC-M19-01 to 06 and 08.
+- **Manual checks (AC-M19-09), laptop and iPad:** lay the road, build a truss, fix a mistake with Erase, win; leave Erase with Esc, E or the button; pan and zoom without erasing; hold a joint by mouse and by finger; tap short pieces without zooming; sell a River crossing pier with Erase and undo it.
+- **Test cost note:** local test minutes about 30 (whole acceptance 25, e2e 1.5, slice and unit runs about 3); lost about 1 (a slice run also collected slice 1's frozen copy); CI wall time: none yet; slowest new tests: the toolbar state checks (9 s iPad, 5 s laptop); lesson: remove `.test-cache/frozen/` worktrees after a frozen run, before running tests from the checkout.
 
 ## Current build: M19a slice 1, opening grid and Lay road (branch `claude/bridge-m19a-build`, from `main` e93cc55, 2026-12-22)
 - **Built:** `openingGrid()` in `src/ui/builder.ts` (0.25 m for a 0.25 m level, else 0.5 m; `newVisit` puts it back); `Editor.canLayRoad` and `Editor.layRoad()` in `src/core/editor.ts` (A1 to A2, since the sandbox has no `road` field). No button yet: that's slice 2. README's Grid line says what levels open on.
