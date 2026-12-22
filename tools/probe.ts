@@ -3,9 +3,11 @@
 //
 // A quick look at what the real physics does, before anyone writes a number into a criterion (docs/LESSONS.md, lesson 1).
 // It loads a level, takes a design (the level's reference by default, a design file, or an M11 wrong-attempt fixture),
-// and prints: the cost against the budget; the static worst case (stable or not, slack cables, what governs and the
+// and prints: the cost against the budget; a warning listing all over-length members; the static worst case
+// (stable or not, slack cables, what governs and the
 // most-used members); the simulation's outcome (reason, time, first failure, deflection, any vehicle off the road);
 // on a failure, the diagnosis card (M9); and with --margin, the reference margin check (10% heavier, nudged runs).
+// With --json, overLength is always present and contains unrounded lengths. --top only limits the static list.
 // Read-only: it never writes a file. Exit codes: 0 done (whatever the outcome), 2 a usage error, 1 anything else.
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -18,6 +20,7 @@ import { diagnose } from '../src/learning/diagnosis';
 import { checkReference, costOf, heavierVehicles } from '../src/validation/robustness';
 import { wrongAttempt, wrongDesign, type WrongAttempt } from '../tests/support/wrong-attempts';
 import { UsageError, loadEntries } from './lib/levels';
+import { overLengthMembers } from './lib/over-length';
 
 const USAGE =
   'Usage: npm run probe -- <level-id> [--dir <folder> | --level-file <file>] [--design <file> | --wrong <id|file>] [--heavier <factor>] [--margin] [--top n] [--json]';
@@ -86,6 +89,7 @@ function main(): number {
 
   const t0 = performance.now();
   const cost = costOf(level, design);
+  const overLength = overLengthMembers(level, design);
 
   // ---- Static worst case (what Force Analysis shows) ----
   const env = analyseDesign(level, design, { loadCase: 'envelope' });
@@ -107,6 +111,7 @@ function main(): number {
     design: source,
     cost: Math.round(cost),
     budget: level.budget,
+    overLength,
     static: {
       stable: env.stable,
       freeJoints: env.freeJoints,
@@ -140,6 +145,11 @@ function main(): number {
   const lines = [
     `Level ${out.level}, design: ${out.design}`,
     `Cost ${money(out.cost)} of budget ${money(out.budget)} (${pct(out.cost / out.budget)})`,
+    ...(overLength.length ? [
+      "Warning: A player can't build this design. These members are too long:",
+      ...overLength.map(({ id, material, length, maxLength }) =>
+        `  ${id} (${material}): ${length.toFixed(3)} m (limit ${maxLength.toFixed(3)} m)`),
+    ] : []),
     '',
     `Static worst case: ${s.stable ? 'stable' : 'NOT stable (mechanism)'}${s.freeJoints.length ? `; free joints ${s.freeJoints.join(', ')}` : ''}${s.slack.length ? `; slack ${s.slack.join(', ')}` : ''}`,
     s.governing ? `  governs: ${s.governing.kind} ${s.governing.id} at ${pct(s.governing.utilisation)}, vehicle at s = ${s.worstCaseVehicleS === null ? '?' : r2(s.worstCaseVehicleS)}` : '  governs: (none)',
