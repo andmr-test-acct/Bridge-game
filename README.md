@@ -1,10 +1,12 @@
 # Bridge-game
 
-A 2D bridge-building puzzle game that runs in the browser. You build bridges across rock cliffs, soft soil, rivers and canyons using wood, steel and cables. A test vehicle then drives across under real structural physics. The game also explains *why* a bridge stands or fails.
+A 2D bridge-building puzzle game that runs in the browser. You build bridges across rock cliffs, soft soil, rivers and canyons using wood, steel, cables and stone. A test vehicle then drives across under real structural physics. The game also explains *why* a bridge stands or fails.
 
 **Sandbox:** the starting level has a 12 m gap with an anchor at road level and another 2 m down each cliff face. A road segment braced up from the lower anchor makes a stable triangle straight away. The right bank's road-level anchor is a **roller** (drawn on little wheels): it holds the bridge up but lets it slide sideways, like a real bridge bearing, so the deck carries tension. Every material is available, with a $10,000 budget.
 
-**Status:** Milestones 3 to 6 and 12 (touch and tablet) are built: there's a main menu, three starter levels with stars, a sandbox, saved progress, and a result screen after each test. You can design bridges in a sandbox level, see the forces in them with Force Analysis, and press **Test** to drive vehicles across and watch whether the bridge holds. Levels, scoring and the result screen arrive in milestone 6. See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full plan.
+**Status (December 2026):** playable, and still being built. There are ten levels with stars, and two of a second set based on real bridges (it opens once you have a star on eight of the ten). There's also a sandbox, hints, replays, saved progress, and explanations of why a bridge failed. It works with a mouse or by touch. See [docs/acceptance/README.md](docs/acceptance/README.md) for what's done, and [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full plan.
+
+**Copyright:** © 2026. All rights reserved. This is a personal project: you're welcome to look, but please ask before reusing anything.
 
 ## Playing
 
@@ -12,7 +14,7 @@ A 2D bridge-building puzzle game that runs in the browser. You build bridges acr
 |---|---|
 | Single file (no install) | Download the `bridge-game` artifact from the latest **CI** run in the Actions tab, or build it with `npm run build:single`. Then double-click `bridge-game.html` |
 | Local development | Install Node.js 22 or newer, then run `npm install` and `npm run dev`. Open the address it prints |
-| GitHub Pages | Make the repository public, then go to Settings → Pages and set the source to **GitHub Actions**. Each push to `main` then publishes the game |
+| GitHub Pages | Not switched on. To publish the game, go to Settings → Pages and set the source to **GitHub Actions**; each push to `main` then publishes it |
 
 **Playing:** choose **Play** for the levels (each unlocks the next once you pass it with at least one star) or **Sandbox** to build freely with every material. Pass a level by getting every vehicle across within the budget; cheaper bridges earn more stars. On river levels, tap the dashed pier outline to buy a pier (tap again to sell it). After each test, a result panel shows the stars or what went wrong; any way out of it returns you to building, exactly as you were. Your stars and designs are saved in the browser.
 
@@ -37,7 +39,7 @@ A 2D bridge-building puzzle game that runs in the browser. You build bridges acr
   - **Pause / Play (P)**, **Slow-mo (S)** at a quarter speed, and **Reset (Esc)**, which goes back to building with your design exactly as it was.
   - **Speed** (next to Test) picks whether a test starts at normal speed or in slow motion.
   - **Vehicle** (sandbox only) picks what crosses: a car, a truck, a heavy truck or two trucks. Force Analysis uses the same vehicle.
-  - The clock stops at the result. The scene plays on for 3 seconds, then stops until you press Reset.
+  - The clock stops at the result. The scene plays on for a second or two, then stops until you press Reset.
   - A vehicle that leaves the road keeps its shape. If it's still mostly on the bank it hangs off the edge; otherwise it falls into the gap.
   - Building is locked while a test runs.
 
