@@ -7,10 +7,9 @@
 # in the session while working, and mark it ready once, at the end; that's when the full CI runs.
 #
 # Jobs run in parallel, each with its own 30-minute timeout (AC-M10-15, revised 2026-11-29): one for everything quick
-# (lint, types, unit and integration tests, level validation, traceability), the acceptance tests in three jobs by
-# milestone (together about 15 minutes with the fake clock, measured 2026-12-07; the three are about 6, 6 and 3 minutes
-# of tests, so the split stays), and one for the end-to-end workflows and
-# the builds.
+# (lint, types, unit and integration tests, level validation, traceability), the acceptance tests in six jobs by
+# milestone (about 4 to 6 minutes of tests each; revised 2026-12-22, was three), and one for the end-to-end workflows
+# and the builds.
 # The first job keeps the name `test`, which is the check name the repository has always had.
 name: CI
 
@@ -78,12 +77,25 @@ jobs:
           path: coverage/
           if-no-files-found: ignore
 
-  # The acceptance tests, in three parallel jobs by milestone (each milestone keeps its status in tests/milestones.json:
-  # a `done` milestone's failures block, an `in-progress` one's are only reported). tests/unit/tools/ci-workflow.test.ts
-  # checks that every milestone in that file is in exactly one of them.
-  acceptance-m02-m07:
+  # The acceptance tests, in six parallel jobs (each milestone keeps its status in tests/milestones.json: a `done`
+  # milestone's failures block, an `in-progress` one's are only reported). Balanced by measured time (revised 2026-12-22,
+  # docs/test-speed-review-2026-12-22.md). A new milestone joins the shortest group; when a group passes about 7 minutes of
+  # tests, rebalance or add one. tests/unit/tools/ci-workflow.test.ts checks that every milestone is in exactly one group.
+  acceptance:
+    name: acceptance (${{ matrix.milestones }})
     # Heavy: only on a pull request that is ready for review, or on demand (see the top of this file).
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
+    strategy:
+      # One group's failure doesn't cancel the others, so a run always lists every failing test.
+      fail-fast: false
+      matrix:
+        include:
+          - { group: a, milestones: 'M14' }
+          - { group: b, milestones: 'M9,M10' }
+          - { group: c, milestones: 'M4,M6,M8,M15,M19' }
+          - { group: d, milestones: 'M2,M12,M18' }
+          - { group: e, milestones: 'M3,M7,M16' }
+          - { group: f, milestones: 'M5,M11,M13' }
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -109,7 +121,7 @@ jobs:
 
       - name: Acceptance tests (gated by tests/milestones.json)
         shell: bash
-        run: npm run test:acceptance -- --only M2,M3,M4,M5,M6,M7 2>&1 | tee test-output.log
+        run: npm run test:acceptance -- --only ${{ matrix.milestones }} 2>&1 | tee test-output.log
 
       # Every failing test, once each, in the job summary (revised 2026-12-07).
       - name: List failing tests
@@ -120,97 +132,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: test-reports-acceptance-m02-m07
-          path: |
-            playwright-report/
-            test-results/
-          if-no-files-found: ignore
-
-  acceptance-m08-m09:
-    # Heavy: only on a pull request that is ready for review, or on demand (see the top of this file).
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      # The browser download is cached by lockfile (revised 2026-12-07); the system libraries still install each time.
-      - name: Cache Playwright browser
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
-
-      - name: Acceptance tests (gated by tests/milestones.json)
-        shell: bash
-        run: npm run test:acceptance -- --only M8,M9 2>&1 | tee test-output.log
-
-      # Every failing test, once each, in the job summary (revised 2026-12-07).
-      - name: List failing tests
-        if: failure()
-        run: npm run -s failures -- test-output.log --title "Failing acceptance tests" --summary
-
-      - name: Upload test reports
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-reports-acceptance-m08-m09
-          path: |
-            playwright-report/
-            test-results/
-          if-no-files-found: ignore
-
-  acceptance-m10-m12:
-    # Heavy: only on a pull request that is ready for review, or on demand (see the top of this file).
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      # The browser download is cached by lockfile (revised 2026-12-07); the system libraries still install each time.
-      - name: Cache Playwright browser
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
-
-      - name: Acceptance tests (gated by tests/milestones.json)
-        shell: bash
-        run: npm run test:acceptance -- --only M10,M11,M12,M13,M14,M15,M16,M18,M19 2>&1 | tee test-output.log
-
-      # Every failing test, once each, in the job summary (revised 2026-12-07).
-      - name: List failing tests
-        if: failure()
-        run: npm run -s failures -- test-output.log --title "Failing acceptance tests" --summary
-
-      - name: Upload test reports
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-reports-acceptance-m10-m12
+          name: test-reports-acceptance-${{ matrix.group }}
           path: |
             playwright-report/
             test-results/

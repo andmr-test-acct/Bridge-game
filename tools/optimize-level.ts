@@ -1,6 +1,7 @@
 // npm run optimize-level -- <level-id | --all> [--dir <folder>] [--seed n] [--steps n] [--start reference|mesh]
 //   [--materials a,b] [--pier with|without|free|choose] [--piers P2,P5] [--rock-anchors] [--time-limit s] [--write] [--restricted] [--check]   (M10, M11)
 //   [--pack <id> | --all-packs]   (M18a1: the main pack by default; with a level id the level is found in any pack)
+//   [--only a,b | --except a,b]   (with --all: just those levels, or all but those; CI's calibration check runs in parts)
 //
 // Looks for the cheapest design that passes the full margin, and reports what calibration would set the level's budget
 // and stars to; with --write it stores them (and the design) in the level's file. With --check it re-runs each
@@ -18,12 +19,13 @@ import { OPTIMISER_VERSION, optimiseLevel, type OptimiserResult } from '../src/v
 import { DRIFT_TOLERANCE } from '../src/validation/validate';
 import { costOf } from '../src/validation/robustness';
 import { UsageError, idOf, loadEntries, type LevelEntry } from './lib/levels';
+import { cutOffLine, noDesignLine } from './lib/cut-off';
 import { rewriteLevelFile } from './lib/rewrite';
 import { knownDesignsFor, knownStartsFor, parseKnown } from './lib/known';
 import type { Design } from '../src/core/design';
 
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
-const USAGE = 'Usage: npm run optimize-level -- <level-id | --all> [--dir <folder>] [--seed n] [--steps n] [--start reference|mesh] [--materials a,b] [--pier with|without|free|choose] [--piers P2,P5] [--rock-anchors] [--time-limit s] [--write] [--restricted] [--check] [--pack <id> | --all-packs]';
+const USAGE = 'Usage: npm run optimize-level -- <level-id | --all> [--only a,b | --except a,b] [--dir <folder>] [--seed n] [--steps n] [--start reference|mesh] [--materials a,b] [--pier with|without|free|choose] [--piers P2,P5] [--rock-anchors] [--time-limit s] [--write] [--restricted] [--check] [--pack <id> | --all-packs]';
 
 const intOption = (name: string, v: string | undefined, min: number): number | undefined => {
   if (v === undefined) return undefined;
@@ -39,6 +41,8 @@ function main(): number {
       dir: { type: 'string' },
       pack: { type: 'string' },
       'all-packs': { type: 'boolean', default: false },
+      only: { type: 'string' },
+      except: { type: 'string' },
       seed: { type: 'string' },
       steps: { type: 'string' },
       start: { type: 'string' },
@@ -77,7 +81,10 @@ function main(): number {
   const steps = intOption('steps', values.steps, 1);
 
   if (values.pack !== undefined && values['all-packs']) throw new UsageError("--pack and --all-packs can't be used together");
-  const entries = loadEntries({ dir: values.dir, level: values.all ? undefined : positionals[0], pack: values.pack, allPacks: values['all-packs'] });
+  if (values.only !== undefined && values.except !== undefined) throw new UsageError("--only and --except can't be used together");
+  if ((values.only !== undefined || values.except !== undefined) && !values.all) throw new UsageError('--only and --except go with --all');
+  const loaded = loadEntries({ dir: values.dir, level: values.all ? undefined : positionals[0], pack: values.pack, allPacks: values['all-packs'] });
+  const entries = selectEntries(loaded, values.only, values.except);
   const restricted = materials !== undefined || (pier !== undefined && pier !== 'free' && pier !== 'choose') || pierSet !== undefined || values['rock-anchors'];
   let exit = 0;
   const bump = (code: number) => {
@@ -130,6 +137,7 @@ function main(): number {
       for (const [run, was] of Object.entries(cal.restricted ?? {}) as [RestrictedRunId, RestrictedResult][]) {
         const storedSet = several && (run === 'one-pier' || run === 'two-piers') && was.design ? { piers: was.design.piers ?? [] } : {};
         const now = runRestricted(level, run, { seed: was.seed, steps: was.steps, ...(timeLimit !== undefined ? { timeLimit } : {}), known: startsFor(was), ...storedSet });
+        if (now.stoppedByTimeLimit) console.log(`${label(level.id)}: ${cutOffLine(run, now)}`);
         const recalibrate = `Recalibrate with \`npm run optimize-level -- ${level.id} --write --restricted\``;
         if ((now.best === null) !== (was.bestCost === null)) {
           console.error(`${label(level.id)}: the ${run} run ${now.best ? `now finds a design (${money(now.best.cost)})` : `no longer finds a design (it was ${money(was.bestCost!)})`}. ${recalibrate}`);
@@ -140,7 +148,7 @@ function main(): number {
             console.error(`${label(level.id)}: the ${run} run's best cost changed ${move < 0 ? '−' : '+'}${Math.round(Math.abs(move) * 100)}% (${money(was.bestCost)} → ${money(now.best.cost)}). ${recalibrate}`);
             bump(1);
           } else console.log(`${label(level.id)}: the ${run} run, ${money(now.best.cost)}, is within 10% of the recorded ${money(was.bestCost)}`);
-        } else console.log(`${label(level.id)}: the ${run} run still finds no design, as recorded`);
+        } else console.log(`${label(level.id)}: ${noDesignLine(run, now)}`);
       }
       continue;
     }
@@ -189,6 +197,18 @@ function main(): number {
     }
   }
   return exit;
+}
+
+/** The levels --only names, or all but those --except names. An unknown id is an error, so a renamed level can't drop out unseen. */
+function selectEntries(entries: LevelEntry[], only: string | undefined, except: string | undefined): LevelEntry[] {
+  const text = only ?? except;
+  if (text === undefined) return entries;
+  const ids = text.split(',').map((s) => s.trim()).filter(Boolean);
+  const option = only !== undefined ? '--only' : '--except';
+  if (!ids.length) throw new UsageError(`${option}: give at least one level id`);
+  const unknown = ids.find((id) => !entries.some((e) => idOf(e.raw) === id));
+  if (unknown !== undefined) throw new UsageError(`${option}: no level with the id "${unknown}"`);
+  return entries.filter((e) => ids.includes(idOf(e.raw) ?? '') === (only !== undefined));
 }
 
 function timeLimitMessage(r: OptimiserResult): string {

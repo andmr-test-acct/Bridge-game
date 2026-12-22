@@ -1,0 +1,10 @@
+# Handoff history
+
+Past builds and planning chats, moved out of the two handoff files so that a new chat doesn't read them. Nothing here is current. Search by milestone or criterion ID (`grep -n "M16a" docs/history/*.md`); don't read a file whole.
+
+| File | Holds |
+|---|---|
+| `BUILD-SESSION-to-2026-12-22.md` | Every build from M13a to M18b3: what was built, decisions made while building, test cost notes |
+| `PLANNING-SESSION-to-2026-12-22.md` | Every planning chat from M11 to M19's criteria: decisions, probe results, what was asked and answered |
+
+**Adding to it:** when a slice merges, move its section from the live handoff file to `docs/history/<MNN>-build.md` or `<MNN>-planning.md`, unchanged.

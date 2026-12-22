@@ -58,10 +58,11 @@ describe('ci.yml triggers (revised 2026-11-30, Actions minutes)', () => {
 
 describe('ci.yml', () => {
   const all = jobs();
-  const acceptanceJobs = Object.keys(all).filter((n) => n.startsWith('acceptance'));
+  // One acceptance job, run once per group of milestones (revised 2026-12-22, build speed: six balanced groups, was three jobs).
+  const groups = [...all.acceptance.matchAll(/^ {10}- \{ group: (\w+), milestones: '([M\d,]+)' \}$/gm)].map((m) => ({ group: m[1], milestones: m[2].split(',') }));
 
-  it('has the quick job named test, the acceptance jobs by milestone, and an e2e job', () => {
-    expect(Object.keys(all)).toEqual(['test', 'acceptance-m02-m07', 'acceptance-m08-m09', 'acceptance-m10-m12', 'e2e']);
+  it('has the quick job named test, the acceptance job, and an e2e job', () => {
+    expect(Object.keys(all)).toEqual(['test', 'acceptance', 'e2e']);
   });
 
   it('gives every job its own 30-minute timeout', () => {
@@ -75,20 +76,26 @@ describe('ci.yml', () => {
     expect(all.test).toContain('npm run validate-levels');
     expect(all.test).toContain('npm run trace');
     expect(all.test).not.toContain('playwright install');
-    for (const name of acceptanceJobs) {
-      // Revised 2026-12-07 (test speed): the output also goes to a log (bash, so a failure isn't hidden by the pipe), and a
-      // failing job lists every failing test in its summary.
-      expect(all[name], name).toMatch(/shell: bash\n {8}run: npm run test:acceptance -- --only M[\d,M]+ 2>&1 \| tee test-output\.log$/m);
-      expect(all[name], name).toMatch(/if: failure\(\)\n {8}run: npm run -s failures -- test-output\.log .*--summary$/m);
-      expect(all[name], name).toContain('playwright install');
-    }
+    // Revised 2026-12-07 (test speed): the output also goes to a log (bash, so a failure isn't hidden by the pipe), and a
+    // failing job lists every failing test in its summary.
+    expect(all.acceptance).toMatch(/shell: bash\n {8}run: npm run test:acceptance -- --only \$\{\{ matrix\.milestones \}\} 2>&1 \| tee test-output\.log$/m);
+    expect(all.acceptance).toMatch(/if: failure\(\)\n {8}run: npm run -s failures -- test-output\.log .*--summary$/m);
+    expect(all.acceptance).toContain('playwright install');
     expect(all.e2e).toMatch(/shell: bash\n {8}run: npm run test:e2e 2>&1 \| tee test-output\.log$/m);
     expect(all.e2e).toContain('npm run build:single');
   });
 
-  it('runs every milestone of tests/milestones.json in exactly one acceptance job, so the gating covers them all', () => {
+  it('runs the acceptance groups in parallel: six, each with its own report, and one failing never cancels the others', () => {
+    expect(groups).toHaveLength(6);
+    expect(new Set(groups.map((g) => g.group)).size).toBe(6);
+    expect(all.acceptance).toMatch(/^ {6}fail-fast: false$/m);
+    expect(all.acceptance).not.toContain('max-parallel');
+    expect(all.acceptance).toContain('name: test-reports-acceptance-${{ matrix.group }}\n');
+  });
+
+  it('runs every milestone of tests/milestones.json in exactly one acceptance group, so the gating covers them all', () => {
     const milestones = Object.keys((JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/milestones.json'), 'utf8')) as { milestones: Record<string, string> }).milestones);
-    const covered = acceptanceJobs.flatMap((name) => /--only ([\w,]+)/.exec(all[name])![1].split(','));
+    const covered = groups.flatMap((g) => g.milestones);
     expect([...covered].sort()).toEqual([...milestones].sort());
   });
 
