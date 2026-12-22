@@ -29,6 +29,29 @@ Three unit and integration tests also assume the 1 m opening. They aren't approv
 
 The build also has to put the opening size back on a new visit (`Builder.newVisit`): reopening the same level reuses its Builder.
 
-## slice2: AC-M19-01, 02, 03, 06 and 08
+## slice2: AC-M19-01, 02, 03, 06 and 08 (Delete goes; Erase, Lay road and the new note wording arrive)
 
-Filled in later. A file that also has a slice1 copy above gets a slice2 copy based on that one.
+Swap in after slice1, with: `cp -r tests/m19-updates/slice2/. tests/`
+
+Files marked * also have a slice1 copy; their slice2 copy is based on it.
+
+| File | For | What changes |
+|---|---|---|
+| `acceptance/m03/editing.spec.ts` * | AC-M19-03 | AC-M3-24: the Erase tool replaces the Delete button |
+| `acceptance/m06/pier-note.spec.ts` | AC-M19-03 | the note's wording (not in the criteria's list) |
+| `acceptance/m09/pier-select.spec.ts` | AC-M19-01, 03 | the pier is sold by Erase, not the Delete button |
+| `acceptance/m12/layout.spec.ts` * | AC-M19-03 | AC-M12-19: Delete's on-screen control is Erase |
+| `acceptance/m12/touch-ui.spec.ts` | AC-M19-01 | AC-M12-16: the member is removed with Erase |
+| `acceptance/m13/building.spec.ts` | AC-M19-03 | the note's wording; the pier sold with Erase, no "Sell pier" label (the frozen river's hint check is unchanged) |
+| `acceptance/m13/layout.spec.ts` | AC-M19-08 | AC-M13-03: no "Delete's label" case; "Erase on" added; still checks every level |
+| `acceptance/m14/chrome-icons.spec.ts` | AC-M19-03 | AC-M14-33: the Delete button's recorded tooltip is skipped (not in the criteria's list) |
+| `acceptance/m16/pier-taps.spec.ts` | AC-M19-03 | AC-M16-12: each pier sold with Erase takes its own price off, in place of the "Sell pier" label |
+| `acceptance/m16/price-rule.test.ts` | AC-M19-03 | AC-M16-08: the note's wording (not in the criteria's list) |
+| `acceptance/m18/b3-viaduct-piers-touch.spec.ts` | AC-M19-03 | AC-M18-53: sold with Erase |
+| `acceptance/m18/stone-viaduct-touch.spec.ts` | AC-M19-03 | AC-M18-20: sold with Erase |
+| `e2e/wf02-analyse.spec.ts` | AC-M19-03 | the hanger is deleted with Erase |
+| `e2e/wf12-tablet.spec.ts` | AC-M19-01, 03 | the hanger is deleted with Erase |
+
+Listed in the criteria but not changed, because nothing in them breaks: `e2e/wf01-editing` (deletes with the Delete key), `m09/why.spec.ts`, `m14/scenery-cache.spec.ts`, `m16/several-piers.test.ts` (only a comment names the Sell label), `m18/stone-arch-touch.spec.ts`. The copies under `m13-updates`, `m14-updates` and `m18-updates` are records and aren't run.
+
+One unit test isn't an approved test, so the build updates it: `tests/unit/ui/level-note.test.ts` (the note's wording). The size target in the slice1 copies of `m18/size*.spec.ts` also holds for slice 2.
