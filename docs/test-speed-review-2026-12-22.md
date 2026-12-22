@@ -10,7 +10,7 @@ The three-milestone review that `docs/TESTING.md` §7, rule 8 asks for. It follo
 |---|---|---|---|
 | `acceptance-m02-m07` | 12.5 to 13.9 | 6.6 to 8.9 | 6.2 to 9.3 |
 | `acceptance-m08-m09` | 13.1 to 14.8 | 5.4 to 8.9 | 5.9 to 8.8 |
-| **`acceptance-m10-m12`** | 6.3 to 8.3 | 4.5 to 9.8 | **10.7 to 18.2** |
+| **`acceptance-m10-m12`** | 6.3 to 8.3 | 4.5 to 9.8 | **10.7 to 19.8** |
 | `e2e` | 5.2 to 5.5 | 2.6 to 4.2 | 2.4 to 3.7 |
 | `test` | 4.0 to 5.0 | 2.7 to 5.0 | 2.1 to 5.2 |
 | Calibration check (when it runs) | not run | 11.1 to 15.1 | 13.6 to 18.2 |
@@ -26,6 +26,8 @@ The three-milestone review that `docs/TESTING.md` §7, rule 8 asks for. It follo
 - **Changing old tests costs more than the change.** M19a's tests (PR #64) carry 26 whole-file copies of earlier tests: 4,323 lines, of which 260 lines differ (added plus removed).
 - **About half of all commits on `main` since 16 December (98 of 193) touch a handoff file.**
 
+**Added after PR #64 (M19a's tests, merged 13:01 UTC).** `acceptance-m10-m12` took 19.8 minutes, the slowest run so far; every other job had finished in 7.5 minutes or less. It ran the same milestones as PR #59 (M19 is `planned`, so it was skipped), but each took about 20% to 85% longer: M14 5 min 59 s, M18 4 min 18 s, M10 1 min 26 s. The likely cause is a slower GitHub machine. With proposal 1's split, the longest job at these timings would have been about 7.5 minutes. The PR changed nothing in `src/`, so it is also a case for proposal 8.
+
 ## 2. Problems found on the way
 
 1. **A test is failing on `main` and nothing blocks it.** AC-M18-01's guard fails because `tests/integration/bridge-card-view.test.ts` (added in PR #59) imports the pack. M18 is `in-progress`, so CI only reports it. PR #59 and PR #63 both merged with it failing.
@@ -38,14 +40,14 @@ Savings are projected from the timings above unless marked measured.
 
 | # | Change | Saves | Cost or risk |
 |---|---|---|---|
-| 1 | **Split acceptance into six balanced jobs** (longest about 4.3 min of tests, plus about 1.3 min of setup): M14; M9, M10; M8, M6, M15, M4; M18, M2, M12; M7, M16, M3; M13, M11, M5. M19 joins the shortest | CI from 13 to 18 min down to about 6 | Edits `ci.yml` and `tests/unit/tools/ci-workflow.test.ts`. If the repository goes private again, about 4 more job-minutes a run |
+| 1 | **Split acceptance into six balanced jobs** (longest about 4.3 min of tests, plus about 1.3 min of setup): M14; M9, M10; M8, M6, M15, M4; M18, M2, M12; M7, M16, M3; M13, M11, M5. M19 joins the shortest | CI from 13 to 20 min down to about 6 | Edits `ci.yml` and `tests/unit/tools/ci-workflow.test.ts`. If the repository goes private again, about 4 more job-minutes a run |
 | 2 | **Stop the two calibration runs waiting out the clock:** a fixed, lower step count for those two, and print a message when any run is cut off | Calibration from about 15 min to about 5 | Changes stored values, so it needs your agreement. The check gets no weaker if they are being cut off today; confirm that first |
 | 3 | **Trim both handoff files** to what's current (about 10 KB each) and move the history to `docs/history/` | Over 20,000 tokens per new chat, and faster starts | One tidy-up. The history stays searchable |
 | 4 | **One criteria file per slice** from M19 on, and tell both writer agents to read only their slice | Up to 60,000 tokens per agent run on a milestone like M18 | Small edits to two agent files. M18's file can stay as it is |
 | 5 | **Patches, not whole-file copies,** when a slice changes earlier tests | Most of the copied lines, and a patch fails loudly if the original has moved | The build chat applies patches. PR #64 stays as it is |
 | 6 | **Let built criteria block CI** even while their milestone is `in-progress`, and fix AC-M18-01 | Failures found in the PR that causes them | Changes AC-M2-12's gating rule, so it needs your agreement |
 | 7 | **Batch decisions and handoff commits:** all of a slice's questions in one message, one handoff update per batch | Fewer round trips. M19a's nine answers came in six rounds | You answer more at once |
-| 8 | **Don't wait for the heavy jobs on planning PRs** that change only docs and `planned` milestones' tests | About 18 min each (PRs #46 and #48) | Less useful once 1 is done |
+| 8 | **Don't wait for the heavy jobs on planning PRs** that change only docs and `planned` milestones' tests | About 18 min each (PRs #46, #48 and #64) | Less useful once 1 is done |
 
 **Not recommended:**
 - **More Playwright workers in CI, for now.** Four workers here took 9.6 minutes against about 19 minutes of browser tests on CI's one worker: about twice as fast, not four times, with this 4-CPU machine overloaded (load about 7). More jobs give a bigger gain without tests competing for the processor. Two workers in CI could be tried after proposal 1.
