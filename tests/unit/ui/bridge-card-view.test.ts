@@ -1,12 +1,13 @@
 // The bridge card and the bridge book's DOM (M18b1 AC-M18-17; M18b3 AC-M18-49, 50), mounted on a fake DOM over the real Game.
+// A unit test, not an integration one: it reads the world pack, which AC-M18-01 keeps out of tests/integration.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Game, CARD_DELAY_MS } from '../../src/game';
-import { ALL_LEVELS } from '../../src/levels/packs';
-import { LEVELS } from '../../src/levels';
-import { Progress } from '../../src/storage/progress';
-import { mountBridgeCard } from '../../src/ui/bridge-card';
-import type { Design } from '../../src/core/design';
-import { FakeElement, fakeDocument } from '../support/fake-dom';
+import { Game, CARD_DELAY_MS } from '../../../src/game';
+import { ALL_LEVELS } from '../../../src/levels/packs';
+import { LEVELS } from '../../../src/levels';
+import { Progress } from '../../../src/storage/progress';
+import { mountBridgeCard } from '../../../src/ui/bridge-card';
+import type { Design } from '../../../src/core/design';
+import { FakeElement, fakeDocument } from '../../support/fake-dom';
 
 const arch = ALL_LEVELS.find((l) => l.id === 'stone-arch')!;
 const viaduct = ALL_LEVELS.find((l) => l.id === 'stone-viaduct')!;

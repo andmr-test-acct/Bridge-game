@@ -1,6 +1,6 @@
 # Build speed review (2026-12-22)
 
-The three-milestone review that `docs/TESTING.md` §7, rule 8 asks for. It follows `docs/test-speed-measurements.md` (2026-12-07). **Nothing here is agreed yet:** no workflow, test or rule has changed. Sources: every GitHub Actions run since 1 December, the job logs of three full runs (20 and 22 December), the commit history, and timing runs in this container.
+The three-milestone review that `docs/TESTING.md` §7, rule 8 asks for. It follows `docs/test-speed-measurements.md` (2026-12-07). **Agreed 2026-12-22 (the user):** proposal 1 (six acceptance jobs), and the AC-M18-01 fix from proposal 6 (not its gating change). `bridge-card-view.test.ts` moved to `tests/unit/ui/`, where the guard allows a test written since M18 to read the pack. The other proposals are still open. Sources: every GitHub Actions run since 1 December, the job logs of three full runs (20 and 22 December), the commit history, and timing runs in this container.
 
 ## 1. Where the time goes
 
@@ -40,7 +40,7 @@ Savings are projected from the timings above unless marked measured.
 
 | # | Change | Saves | Cost or risk |
 |---|---|---|---|
-| 1 | **Split acceptance into six balanced jobs** (longest about 4.3 min of tests, plus about 1.3 min of setup): M14; M9, M10; M8, M6, M15, M4; M18, M2, M12; M7, M16, M3; M13, M11, M5. M19 joins the shortest | CI from 13 to 20 min down to about 6 | Edits `ci.yml` and `tests/unit/tools/ci-workflow.test.ts`. If the repository goes private again, about 4 more job-minutes a run |
+| 1 | **Split acceptance into six balanced jobs** (longest about 4.3 min of tests, plus about 1.3 min of setup): M14; M9, M10; M4, M6, M8, M15, M19; M2, M12, M18; M3, M7, M16; M5, M11, M13 | CI from 13 to 20 min down to about 6 | Edits `ci.yml` and `tests/unit/tools/ci-workflow.test.ts`. If the repository goes private again, about 4 more job-minutes a run |
 | 2 | **Stop the two calibration runs waiting out the clock:** a fixed, lower step count for those two, and print a message when any run is cut off | Calibration from about 15 min to about 5 | Changes stored values, so it needs your agreement. The check gets no weaker if they are being cut off today; confirm that first |
 | 3 | **Trim both handoff files** to what's current (about 10 KB each) and move the history to `docs/history/` | Over 20,000 tokens per new chat, and faster starts | One tidy-up. The history stays searchable |
 | 4 | **One criteria file per slice** from M19 on, and tell both writer agents to read only their slice | Up to 60,000 tokens per agent run on a milestone like M18 | Small edits to two agent files. M18's file can stay as it is |
