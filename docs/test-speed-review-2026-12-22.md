@@ -44,7 +44,7 @@ The three-milestone review that `docs/TESTING.md` §7, rule 8 asks for. It follo
 
 **Measured on PR #68 (the three-part check, merged 2026-12-22).** The calibration check took 7.3 minutes, against 14 to 17 before: Heavy river 7.2, The canyon 6.4, the rest 3.8. The canyon's `no-cable` run was cut off after **9 of 300 steps**. The full CI run beside it took 6.6 minutes.
 
-**The stone levels' re-check, measured 2026-12-22** (`calibrate-check -- --pack world`, this container, a 30-minute limit so that nothing was cut off; CI doesn't run it yet):
+**The stone levels' re-check, measured 2026-12-22** (`calibrate-check -- --pack world`, this container, a 30-minute limit so that nothing was cut off). The user agreed to add both to CI's check: the Stone viaduct as a fourth part, the Stone arch with "everything else", which now covers every pack:
 
 | Run | Result | Time |
 |---|---|---|
