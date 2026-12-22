@@ -304,7 +304,7 @@ test('AC-M9-24: selling is an edit: saved as the last design; with no members le
 test.describe('AC-M9-24: by touch, in iPad landscape', () => {
   test.use(IPAD);
 
-  test('AC-M9-24: a tap anywhere on the bought block selects the pier and the Erase tool sells it; a tap on an unbought slot selects nothing', async ({ page }) => {
+  test('AC-M9-24: a tap anywhere on the bought block selects the pier and the Erase tool sells it; a tap on an unbought slot selects nothing', async ({ page }) => { // M19a revision
     await page.setViewportSize(IPAD_LANDSCAPE);
     const level = river();
     await onRiver(page, FULL());

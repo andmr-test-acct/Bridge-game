@@ -69,7 +69,12 @@ async function stateChecks(page: Page, url: string, view: ViewName) {
   await setGridByLabel(page, 0.5);
   await expect(byTestId(page, 'tool-erase'), 'fixture check: M19a’s toolbar').toBeVisible();
   const idle = await toolbarBoxes(page);
-  const same = async (where: string) => expectSameBoxes(await toolbarBoxes(page), idle, where);
+  // The same controls, none gone or added (in Test mode and the replay the toolbar stays, disabled), each in its box.
+  const same = async (where: string) => {
+    const now = await toolbarBoxes(page);
+    expect(Object.keys(now).sort(), `${where}: the same controls as on opening`).toEqual(Object.keys(idle).sort());
+    expectSameBoxes(now, idle, where);
+  };
   const level = bundledLevelJson('river-crossing') as unknown as {
     budget: number;
     reference: { piers?: string[]; members: { material: string }[] };

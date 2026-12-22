@@ -49,9 +49,16 @@ Files marked * also have a slice1 copy; their slice2 copy is based on it.
 | `acceptance/m16/price-rule.test.ts` | AC-M19-03 | AC-M16-08: the note's wording (not in the criteria's list) |
 | `acceptance/m18/b3-viaduct-piers-touch.spec.ts` | AC-M19-03 | AC-M18-53: sold with Erase |
 | `acceptance/m18/stone-viaduct-touch.spec.ts` | AC-M19-03 | AC-M18-20: sold with Erase |
+| `e2e/wf01-editing.spec.ts` | AC-M19-01 | the journey also erases one member, undone and redone with the session; the keyboard deletion is kept |
 | `e2e/wf02-analyse.spec.ts` | AC-M19-03 | the hanger is deleted with Erase |
-| `e2e/wf12-tablet.spec.ts` | AC-M19-01, 03 | the hanger is deleted with Erase |
+| `e2e/wf12-tablet.spec.ts` | AC-M19-01, 03 | the hanger is deleted by an Erase tap; a free joint and its members by a 0.5 s press and hold, then undone |
 
-Listed in the criteria but not changed, because nothing in them breaks: `e2e/wf01-editing` (deletes with the Delete key), `m09/why.spec.ts`, `m14/scenery-cache.spec.ts`, `m16/several-piers.test.ts` (only a comment names the Sell label), `m18/stone-arch-touch.spec.ts`. The copies under `m13-updates`, `m14-updates` and `m18-updates` are records and aren't run.
+Listed in the criteria but not changed, because nothing in them breaks: `m09/why.spec.ts`, `m14/scenery-cache.spec.ts`, `m16/several-piers.test.ts` (only a comment names the Sell label), `m18/stone-arch-touch.spec.ts`. The copies under `m13-updates`, `m14-updates` and `m18-updates` are records and aren't run.
 
 One unit test isn't an approved test, so the build updates it: `tests/unit/ui/level-note.test.ts` (the note's wording). The size target in the slice1 copies of `m18/size*.spec.ts` also holds for slice 2.
+
+The build also adds `'erase'` to `getEditor().tool` in `tests/support/hook.ts` (and can merge in `hook-m19.ts`): until then `npm run typecheck` fails in `tests/unit/testing/test-hook.test.ts`.
+
+## slice3: AC-M19-07 (random edit sequences)
+
+No earlier test changes. It needs only slice 1's `Editor.layRoad()`.

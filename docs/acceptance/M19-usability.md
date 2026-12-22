@@ -4,7 +4,7 @@
 
 **Direction:** [../ideas/2026-12-review-direction.md](../ideas/2026-12-review-direction.md) (agreed 2026-12-21). **Review items:** U4 (Erase), U6 (opening grid), U2 (Lay road, the cheaper alternative to pre-built roads), A3 (seeded edit tests), in [../ideas/2026-12-independent-review.md](../ideas/2026-12-independent-review.md).
 
-**Tests:** not yet written. M18b3 merged to `main` on 2026-12-22 (PR #59), and these criteria are approved, so the failing tests can be written now.
+**Tests:** AC-M19-01 to 08 written and reviewed 2026-12-22, in `tests/acceptance/m19/`; replacement copies of earlier tests in `tests/m19-updates/` (its README has the swap commands). Build slices: **1** = AC-M19-04, 05; **2** = 01, 02, 03, 06, 08; **3** = 07.
 
 ---
 

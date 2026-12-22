@@ -86,7 +86,7 @@ test('AC-M3-24: the Erase tool is the on-screen way to delete: the Delete button
   await byTestId(page, 'tool-erase').click(); // M19a revision
   await clickAt(page, { x: 1.5, y: -1 }); // M19a revision
   const d = await design(page); // M19a revision
-  expect(d.members).toHaveLength(1);
+  expect(d.members).toHaveLength(1); // M19a revision
   expect(jointAt(d, { x: 2, y: -1 }), 'the orphan joint goes too').toBeUndefined(); // M19a revision
 });
 test('AC-M3-16: grid size cycles 0.5 → 0.25 → 1 → 0.5 m and new points snap to it', async ({ page }) => { // M19a revision

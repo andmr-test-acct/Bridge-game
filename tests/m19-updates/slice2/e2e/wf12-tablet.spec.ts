@@ -1,6 +1,6 @@
-// M19a revision (slice 2), 2026-12-22: the hanger is deleted by a tap with the Erase tool; the Delete button is gone (AC-M19-01, 03).
+// M19a revision (slice 2), 2026-12-22: the hanger is deleted by a tap with the Erase tool, and a joint by press and hold; the Delete button is gone (AC-M19-01, 03).
 // WF-12 Build on a tablet (docs/TESTING.md §5), with iPad emulation: pan and zoom with two fingers,
-// drag-place a truss including joining onto a member's span, delete with the Erase tool, undo
+// drag-place a truss including joining onto a member's span, delete with the Erase tool, undo // M19a revision
 // and redo; the design and the cost display stay consistent throughout.
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, cost, design, openLevel, toScreen, useTestBuild } from '../support/game';
@@ -62,6 +62,23 @@ test('WF-12: build on a tablet', async ({ page }) => {
   await fingers.tap(await at({ x: 1, y: -1.5 }));
   expect((await design(page)).members).toHaveLength(5);
   await expectCostShown(page);
+
+  // ... and press and hold the apex, a free joint, for 0.5 s: it goes with its two members; one undo brings them back. // M19a revision
+  const held = await design(page); // M19a revision
+  const apex = held.joints.find((j) => j.x === 1 && j.y === -1)!; // M19a revision
+  expect(held.members.filter((m) => m.a === apex.id || m.b === apex.id), 'fixture check: two members on the apex').toHaveLength(2); // M19a revision
+  const finger = await at(apex); // M19a revision
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 200); // M19a revision: the hold is timed on the stopped fake clock
+  await fingers.down([finger]); // M19a revision
+  await page.clock.runFor(550); // M19a revision
+  await expect.poll(async () => (await design(page)).joints.some((j) => j.id === apex.id), 'the joint goes while the finger is still down').toBe(false); // M19a revision
+  await fingers.up(); // M19a revision
+  await page.clock.resume(); // M19a revision
+  expect((await design(page)).members, 'its members go with it, and only those').toEqual(held.members.filter((m) => m.a !== apex.id && m.b !== apex.id)); // M19a revision
+  await expectCostShown(page); // M19a revision
+  await byTestId(page, 'undo').tap(); // M19a revision
+  await expect.poll(() => design(page), 'one undo').toEqual(held); // M19a revision
+  await expectCostShown(page); // M19a revision
 
   // 4. Undo and redo.
   await byTestId(page, 'undo').tap();

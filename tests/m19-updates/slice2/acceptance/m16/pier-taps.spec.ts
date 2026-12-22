@@ -104,7 +104,7 @@ test('AC-M16-11: with the Build tool a tap inside a slot’s column in the build
   expect(await bought(page), 'no pier bought').toEqual([]);
 });
 
-test('AC-M16-12: each pier sells for its own price: erasing P1 takes $3,400 off, P2 $2,150 (River crossing, several bought)', async ({ page }) => {
+test('AC-M16-12: each pier sells for its own price: erasing P1 takes $3,400 off, P2 $2,150 (River crossing, several bought)', async ({ page }) => { // M19a revision
   await openAt(page, build.url(), IPAD_LANDSCAPE, 'river-crossing');
   const fingers = await Fingers.on(page);
   const level = await page.evaluate(() => window.__bridgeTest!.getLevel());

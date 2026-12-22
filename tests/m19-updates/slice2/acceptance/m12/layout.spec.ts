@@ -185,7 +185,7 @@ test('AC-M12-19: every keyboard shortcut has an on-screen control that works by 
   await byTestId(page, 'tool-erase').tap(); // M19a revision
   await expect(byTestId(page, 'tool-erase')).toHaveAttribute('aria-pressed', 'true'); // M19a revision
   await fingers.tap(await toScreen(page, { x: 1, y: 0 })); // M19a revision
-  expect((await design(page)).members).toHaveLength(n - 1);
+  expect((await design(page)).members).toHaveLength(n - 1); // M19a revision
   // Ctrl+Z / Ctrl+Y.
   await byTestId(page, 'undo').tap();
   expect((await design(page)).members).toHaveLength(n);
