@@ -53,6 +53,8 @@ The three-milestone review that `docs/TESTING.md` §7, rule 8 asks for. It follo
 | Stone viaduct, `pier-without` | No design, as recorded | 3 min 1 s |
 | Stone viaduct, `one-pier` (four pier positions) | No design, as recorded | 14 min 24 s (about 3 min 36 s a position) |
 
+**Measured on PR #69 (the stone levels added, merged 2026-12-22).** The four-part check, started by hand, took 9.8 minutes: Stone viaduct 9.7, Heavy river 7.8, The canyon 6.1, the rest 4.4. Every stone run finished. Heavy river's `no-pier-no-steel` run was cut off after 222 of 300 steps, and The canyon's `no-cable` after 11. In the CI run beside it, the M3, M7 and M16 group took 13.5 minutes instead of about 6, because "Install Playwright browser" took 7 min 34 s instead of 18 s. Its tests took the usual 5 minutes.
+
 ## 2. Problems found on the way
 
 1. **A test is failing on `main` and nothing blocks it.** AC-M18-01's guard fails because `tests/integration/bridge-card-view.test.ts` (added in PR #59) imports the pack. M18 is `in-progress`, so CI only reports it. PR #59 and PR #63 both merged with it failing.
