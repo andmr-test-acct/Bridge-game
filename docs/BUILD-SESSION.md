@@ -1,5 +1,17 @@
 # Build sessions: how the work is split
 
+## Start here (2026-12-22): next is M19, and M18 is paused
+- **Done:** M18b3 is signed off and merged (PR #59). M18a1, M18a2, M18b1 and M18b3 are built. M18 stays `in-progress`.
+- **Next: M19 usability** (order agreed 2026-12-21, `docs/ideas/2026-12-review-direction.md`): **M19a Editing**, then **M19b First steps**, then a play-test with fresh players.
+  - M19a is not ready to build. Its criteria are a first draft, **not approved**, on the planning branch `claude/gallant-goldberg-0pilmn` (not yet on `main`): `docs/acceptance/M19-usability.md`, with nine open questions in `docs/acceptance/M19a-questions.md`.
+  - **So the next chat is the planning chat** (on that branch, start with `docs/PLANNING-SESSION.md`): the user answers Q1 to Q9, criteria are revised and approved, then the tests are written. A build chat starts after that. The size target for M19a is set from M18b3's build, **345,625 bytes**.
+- **When M18 resumes (after M19 and its play-test):**
+  1. **M18b2** (the train, Railway truss; AC-M18-22 to 27, approved, no tests). First revise its hint text to M19b's plain style (with the user's agreement). Raise the single-file size target (346,500 leaves 875 bytes). Add the Railway truss's `about` (two sentences, verified facts only), `more` and drawing; fix its drawing in `tests/fixtures/m18/pictures-b3.json` to the M18b3 style (water-coloured openings, no line under them). The book then gets its third spread.
+  2. **M18c** (AC-M18-28 to 32), new hint style from the start.
+  3. Before **M18d1:** decide the backward-replay question (R1) and take the long-span baseline (R2). Then M18d1 (AC-M18-33 to 37, 45) and M18d2 (AC-M18-38 to 44).
+  - Full checklist: "M18 resume checklist" in `docs/ideas/2026-12-review-direction.md`. No criterion ID changes. M18's status line in `docs/acceptance/README.md` needs a fresh look then.
+- **Still owed:** the iPad check of the bridge book's tabs against Safari's toolbar (with the other owed iPad checks).
+
 The project runs in two kinds of Claude Code session.
 
 | Session | Does | Doesn't |
