@@ -11,7 +11,7 @@ The criteria are in [M19-usability.md](M19-usability.md), under "M19b", written 
 - (b) A field in the progress save: a save-format change.
 - (c) Nothing saved: show it until First crossing has a star. Then Skip only lasts until you reload.
 
-**Q3. What if you go off script?**
+**Q3. What if you go off script?** *Answered 2026-12-22: (a).*
 - **(a) Recommended:** the step is worked out from your bridge. Undo, Erase and Clear move it back; a different bridge that's stable goes straight to "Test again". It never blocks anything, and Skip is always there.
 - (b) A fixed script that waits for the exact action: easier to build, but it gets stuck.
 

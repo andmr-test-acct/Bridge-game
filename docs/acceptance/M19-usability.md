@@ -171,7 +171,7 @@ Unit tests; `--ids AC-M19-01..09`'s automated criteria; `--only M3,M9,M12,M13,M1
 
 Agreed with the user (2026-12-21, and item 5 on 2026-12-22): the scope is a guided Level 1, plain-English hints for the ten main levels, a card for a road with nothing holding it up, Force Analysis discovery, and showing a new hint when the left rail is collapsed. Out of scope: world-pack hints, a separate tutorial level, pre-built roads, "show the most stressed piece", save resilience, sound and animation.
 
-Answered 2026-12-22, all (a): **Q1** guide First crossing itself; **Q2** "shown once" has its own storage key; **Q5** Force Analysis opens on "% of capacity"; **Q6** two slices, M19b1 then M19b2; **Q8** engineering words go behind a "Why?" under hints 1 and 2; **Q10** the two M19a corrections, made in AC-M19-03 and AC-M19-08. Still open: Q3, Q4, Q7, Q9, Q11 and the hint wording.
+Answered 2026-12-22, all (a): **Q1** guide First crossing itself; **Q2** "shown once" has its own storage key; **Q5** Force Analysis opens on "% of capacity"; **Q6** two slices, M19b1 then M19b2; **Q8** engineering words go behind a "Why?" under hints 1 and 2; **Q10** the two M19a corrections, made in AC-M19-03 and AC-M19-08. **Q3** the guide's step follows your bridge. Still open: Q4, Q7, Q9, Q11 and the hint wording.
 
 ### What we checked (2026-12-22, merged `main`)
 
@@ -241,11 +241,12 @@ Answered 2026-12-22, all (a): **Q1** guide First crossing itself; **Q2** "shown 
   |---|---|---|
   | `road` | the road isn't complete | "First, a road. Press **Lay road**." |
   | `test` | the road is complete, no wood, not yet tested | "Will it hold? Press **Test** and see." |
-  | `triangles` | tested and failed, and a road piece has no triangle | "The road folded, because nothing holds it up. Choose **Wood**. {Click|Tap} the left support, then the ring above the road, then the next road joint. Carry on to the other side: {n} of 4 triangles." |
+  | `triangles` | the road is complete, a road piece has no triangle, and you've either failed a test on this visit or placed some wood | "The road folded, because nothing holds it up. Choose **Wood**. {Click|Tap} the left support, then the ring above the road, then the next road joint. Carry on to the other side: {n} of 4 triangles." |
   | `tops` | every road piece has a triangle, and the tops aren't all joined | "Now join the tops of the triangles, from left to right." |
   | `retest` | the design is stable | "That looks stiff. Press **Test** again." |
   | `done` | First crossing is passed | "You built a bridge! Triangles kept it from folding." |
 
+  - The last test isn't saved, so after a reload a road with no wood shows `test` again.
   - A triangle is two wood pieces from a road piece's ends to one shared joint, at any height, above or below the road. A stable bridge of any other shape goes straight to `retest`.
   - If a stable bridge fails its test, the step says "Close! Press **Explain** to see which piece gave way."
   - Checked: the designs in the table above give `test` (then `triangles` after a failed test), `triangles`, `tops`, `retest`, `retest` and `retest`.
