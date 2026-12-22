@@ -18,7 +18,7 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 5. **Ways of working:** at most two agents at once; put all of a slice's questions (criteria, design check and tests) in one numbered list, sent once, with one handoff update per batch of answers, each as "the question, then **Recommended: X**, then the alternatives"; run a design check on player-facing decisions before the user answers; keep this file current and pushed after every decision.
 
 ## Build order (current; agreed 2026-12-21)
-This is the one current order. It replaces the M13b sequencing that stood here (2026-12-07; in git history) and the table in `docs/ideas/2026-12-roadmap-review.md` §11. Detail: `docs/ideas/2026-12-review-direction.md`. One build and one planning chat at a time; the planning chat works one step ahead.
+This is the one current order. It replaces the M13b sequencing that stood here (2026-12-07; in git history) and the table in `docs/ideas/2026-12-roadmap-review.md` §11. Detail: `docs/ideas/2026-12-review-direction.md`. One build and one planning chat at a time, plus one small **side lane** (agreed 2026-12-22; below the table); the planning chat works one step ahead.
 
 | Step | Build | Status or notes |
 |---|---|---|
@@ -27,12 +27,23 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 | 3 | **M19b First steps** (provisional): M19b1 hints, cards and Force Analysis; M19b2 guided Level 1 | **Criteria approved 2026-12-22** (AC-M19-10 to 22, `docs/acceptance/M19-usability.md`). Tests only after M19a merges |
 | 4 | **Play-test** with 2 or 3 fresh adults, one on a real iPad | Then decide whether a separate Learn to play level or pre-built roads are needed (would be M19c) |
 | 5 | **Resume M18: M18b2** (the train, Railway truss) | Approved; tests not written. Revise its hint text to the new style first, and reword the shipped Stone arch and Stone viaduct hints in the same slice (the user, 2026-12-22) |
-| 6 | **M18c** (Covered wooden truss, Tied arch, Steel arch) | Approved; tests not written. New hint style |
-| 7 | **Backward replay decision and long-span baseline** | Before M18d1. Replay fix only if the user agrees (it would revise AC-M7-01 and 14) |
-| 8 | **M18d1** (towers, Cable-stayed, AC-M18-45 cable guard), then **M18d2** (ship channel, Cantilever, Suspension) | Approved; tests not written. M18 `done` after M18d2 |
+| 6 | **M18c** (Covered wooden truss, Tied arch, Steel arch) | Approved; tests not written. New hint style. **Open:** whether it moves ahead of M18b2, beside M19b2 (side lane, below). **Settle the size limit before it's built** (open item 8) |
+| 7 | **Backward replay decision and long-span baseline** | The baseline is taken early, on the side lane. The replay decision comes before M18d1. Replay fix only if the user agrees (it would revise AC-M7-01 and 14) |
+| 8 | **M18d1** (towers, Cable-stayed; the AC-M18-45 cable guard is built early, on the side lane), then **M18d2** (ship channel, Cantilever, Suspension) | Approved; tests not written. M18 `done` after M18d2 |
 | 9 | **M17 Replay (challenges and marks)** | Re-scoped 2026-12-18, **not yet planned** (it waits for M18, it isn't paused). Plan the sandbox of cleared levels and save resilience with it or straight after (both reuse saved designs) |
 | 10 | **Heavy loads pack** or **earthquake and wind**: the user chooses | As recorded 2026-12-18/19. Earthquake and wind build on M17. Same physics on every device is already done (2026-12-17) |
 | Later | Backlog in `docs/REQUIREMENTS.md`: player profiles, save export and import, accessibility, mirror tool rework, M18e (bridge 10), and the rest | Each gets criteria when scheduled |
+
+### The side lane (agreed 2026-12-22, the user)
+One small extra task at a time, beside the main build. It must not touch the files the main build is changing. Each task has its own chat and branch, and its PR goes to `main` like any other: whichever PR merges second is updated from `main` and re-checked first (CLAUDE.md, "Merge only what was tested").
+
+| Order | Task | Status |
+|---|---|---|
+| 1 | **Cable solver guard** (AC-M18-45, moved forward from M18d1) | Agreed, not started. Prompt A in `docs/ideas/side-lane-prompts.md` |
+| 2 | **Long-span speed baseline** (review R2; measuring only) | Agreed, not started. Prompt B in the same file |
+| Then | **Ask the user:** does M18c go ahead of M18b2, beside the M19b2 build? | Put off by the user until 1 and 2 are done. Recommended: yes, if M19b2 is still being built. M18c only adds levels and doesn't need the train. Against: its hints would use the new style before the play-test has confirmed it |
+
+**Not for the side lane while M19b is being built** (same files): the mirror tool, retuning Marsh, and "show the most stressed piece".
 
 **Done since the last order was written:** lesson check (M15), pier placement (M16), same physics on every device, M18a1, M18a2, M18b1.
 
@@ -98,7 +109,7 @@ Set in each agent's frontmatter (`model:`, `effort:`); override for one run with
 5. **M18b2:** the Hayden Bridge wording is agreed. For the later levels' cards, check `docs/ideas/m18-bridge-facts.md` for facts not yet sourced (Millau's reason for using cable stays, for one). The user picks the main example for each card. Reword the shipped Stone arch and Stone viaduct hints in the same slice.
 6. **M18d1:** decide the backward replay (it would revise AC-M7-01 and 14) and take the long-span baseline first.
 7. **M17 Replay:** re-scoped, not planned. Record: `docs/acceptance/M17-parked.md`; prompt: `docs/ideas/replay-planning-prompt.md`. The probe numbers in `docs/ideas/m17-probes/` are older than the same-physics change (2026-12-17), so re-run them. Levels 9 and 10 stay out of any document that would show their designs.
-8. **Heavy loads pack:** the user decides then whether to raise the 370,143-byte limit on the single file.
+8. **The 370,143-byte limit on the single file: decide before M18c is built** (the user, 2026-12-22; it was to wait for the Heavy loads pack). M18 is likely to pass it. Estimates, from M19b2's limit and M18's own estimates: M19b2 up to 356,898; M18b2 about 362,000 to 364,000; M18c about 371,000 to 375,000; M18d2 about 383,000 to 390,000. Options: raise it (about 400,000 would cover M18), or find savings. Bring measured sizes to the decision. The Heavy loads pack will need its own look.
 
 **Known, nothing scheduled:**
 9. **Marsh's calibration has drifted:** the check finds $5,178 against the recorded $5,739 (rock-anchors run: $5,178 against $4,728). Both are inside the 10% line, so nothing fails.
