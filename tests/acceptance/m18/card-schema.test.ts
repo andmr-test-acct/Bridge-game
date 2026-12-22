@@ -162,7 +162,7 @@ describe('AC-M18-16: every world level has a card that passes validation', () =>
   });
 
   it('AC-M18-16: the Stone arch’s verified items: Alcántara Bridge, over the Tagus, Spain, built 104 to 106 AD, largest arch 28.8 m, more: Rialto Bridge, Italy', () => {
-    expect(byId('stone-arch')!.card).toMatchObject({ name: 'Alcántara Bridge', place: 'over the Tagus, Spain', year: 'built 104 to 106 AD', span: 'largest arch 28.8 m', more: ['Rialto Bridge, Italy'], link: 'https://en.wikipedia.org/wiki/Alc%C3%A1ntara_Bridge' });
+    expect(byId('stone-arch')!.card).toMatchObject({ name: 'Alcántara Bridge', place: 'over the Tagus, Spain', year: 'built 104 to 106 AD', span: 'largest arch 28.8 m', more: ['Rialto Bridge, Italy', 'Pont du Gard, France'], /* M18b3 revision (2026-12-22, play-test: a few similar bridges) */ link: 'https://en.wikipedia.org/wiki/Alc%C3%A1ntara_Bridge' });
   });
 
   it('AC-M18-16: the Stone viaduct’s verified items: Charles Bridge, Prague, Czechia, built 1357 to 1402, 16 arches, 516 m long, more including Pont du Gard (its why is not pinned: to source)', () => {

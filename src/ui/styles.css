@@ -1552,12 +1552,12 @@
 #ui .bridge-card-place,
 #ui .bridge-card-year,
 #ui .bridge-card-span,
-#ui .bridge-card-why,
+#ui .bridge-card-about,
 #ui .bridge-card-more {
   margin: 0;
   font-size: 14px;
 }
-#ui .bridge-card-why {
+#ui .bridge-card-about {
   margin-top: 6px;
 }
 #ui .bridge-card-more {
@@ -1726,6 +1726,16 @@
   margin: 4px 0 0;
   font-size: 18px;
   line-height: 1.45;
+}
+#ui .bridge-book-more,
+#ui .bridge-book-why {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+#ui .bridge-book-why {
+  padding-top: 8px;
+  border-top: 1px solid rgba(90, 45, 130, 0.35);
 }
 #ui .bridge-book-actions {
   display: flex;

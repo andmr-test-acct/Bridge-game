@@ -85,7 +85,10 @@ test('AC-M18-50: an open spread shows the drawing, a stamp with the name, place 
   expect(stampText).toContain('passed');
   expect(stampText, 'no date on the stamp').not.toMatch(/\d/);
   for (const [id, text] of [['name', c.name], ['place', c.place], ['year', c.year], ['span', c.span], ['about', c.about]] as const) await expect(byTestId(page, `bridge-book-${id}`), id).toHaveText(text);
-  await expect(spread(page), 'the `why` line stays on the card, not in the book').not.toContainText(c.why);
+  // M18b3 revision (2026-12-22, play-test): the book also lists similar bridges and ends with the `why` line.
+  await expect(byTestId(page, 'bridge-book-why')).toHaveText(c.why);
+  if (c.more.length) for (const m of c.more) await expect(byTestId(page, 'bridge-book-more')).toContainText(m);
+  else await expect(byTestId(page, 'bridge-book-more')).toHaveCount(0);
   const link = byTestId(page, 'bridge-book-link');
   await expect(link).toHaveAttribute('href', c.link);
   await expect(link, 'it opens in a new tab').toHaveAttribute('target', '_blank');
@@ -115,7 +118,7 @@ test('AC-M18-50: a locked spread has an empty frame, an empty outline stamp, "Pa
   for (const t of [c.name, c.place, 'passed']) expect(stampText, `an empty outline: no "${t}"`).not.toContain(t.toLowerCase());
   // No button and no link, and none of the open spread's parts.
   expect(await spread(page).locator('button, a, [role="button"], [role="link"]').count(), 'no button and no link').toBe(0);
-  for (const id of ['bridge-book-play', 'bridge-book-link', 'bridge-book-about', 'bridge-book-name', 'bridge-book-place', 'bridge-book-year', 'bridge-book-span']) await expect(byTestId(page, id), id).toHaveCount(0);
+  for (const id of ['bridge-book-play', 'bridge-book-link', 'bridge-book-about', 'bridge-book-more', 'bridge-book-why', 'bridge-book-name', 'bridge-book-place', 'bridge-book-year', 'bridge-book-span']) await expect(byTestId(page, id), id).toHaveCount(0);
   // Nothing names the real bridge: the page's text and markup, and its tab. (Spread 3 only: spreads 1 is open and may name its own bridge.)
   const html = await spread(page).evaluate((e) => e.outerHTML + (e as HTMLElement).innerText);
   for (const t of [c.name, c.place, c.year, c.span, c.about, 'wikipedia']) expect(html.toLowerCase(), `the locked spread never says "${t}"`).not.toContain(t.toLowerCase());

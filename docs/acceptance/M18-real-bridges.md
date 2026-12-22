@@ -692,6 +692,16 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 - **Known test defects, fixed 2026-12-22 (the user agreed; each marked *Revised*):** (1) `b3-viaduct-piers-touch.spec.ts` line 125 expects `getCost()` to be **9410**; the criterion (revised 2026-12-21) and the test's own title say $9,802, and the design costs 9802. (2) `b3-card-drawing.spec.ts`, the last test: it saves a star on Fixture 1 first, then passes it again; that is not a first pass, so no card opens (AC-M18-17). Proposed: start with no stars (`openSelectB3(page, url, [])`) for that half, or click `result-about-bridge`. (3) `size.spec.ts` and `size-m18a2.spec.ts` still pin 334,500: the build is **345,165 bytes** (target 334,500 + 12,000 = 346,500). (4) `card-schema.test.ts` has M18b1's arithmetic slip again (x(45) is 51 characters): re-fixed with `x(46)` and `x(42)`, as the user agreed on 2026-12-20.
 - **Fixtures:** `known-designs-stone-viaduct-b3.json` is **also** kept at `tests/fixtures/m18/` because `b3-viaduct-slots.test.ts` reads it there; the shipped file is `tests/fixtures/known-designs/stone-viaduct.json`.
 
+### Play-test changes (M18b3, *Revised 2026-12-22*, the user's play-test)
+- **AC-M18-16 / 17 / 49, the card:** it shows **`about`** (about the bridge) in place of `why`. `bridge-card-why` becomes `bridge-card-about`. The physics line moves to the book.
+- **AC-M18-50, the book:** after `about` come `bridge-book-more` ("More like this: …", left out when `more` is empty) and `bridge-book-why` (the card's `why`). Both only on open spreads.
+- **AC-M18-48, the `about` lines** (each two sentences, from verified rows of the facts file; wording to be confirmed by the user):
+  - Stone arch: "A Roman emperor, Trajan, ordered it built to cross the Tagus. Its six arches are all different widths, from under 14 m to nearly 29 m, and the bridge was originally 190 m long."
+  - Stone viaduct: "It replaced a bridge wrecked by a flood in 1342, and was Prague's only crossing of the Vltava until 1841. In 1496 one of its own arches fell after the water undermined a pillar."
+- **`more`:** Stone arch: Rialto Bridge (Italy), Pont du Gard (France). Stone viaduct: Pont du Gard (France), Alcántara Bridge (Spain).
+- **AC-M18-47, the drawings:** the arch openings are the water's colour, with no line between them and the water (no highlight line, no stroke under the arches). The Railway truss drawing in `tests/fixtures/m18/pictures-b3.json` still has the old style: fix it in M18b2.
+- **Not decided:** the user saw no locked spread for bridges not built yet (the Railway truss). The book has one spread per level in the pack, so it arrives with M18b2.
+
 ### Manual sign-off (M18b3)
 - [ ] The drawings read as their bridges in the game's own style, and none looks like a photo or a force colour.
 - [ ] The book feels like a travel diary: the stamp is satisfying, the locked page is a quiet "not yet", and it fits your iPad (check the tabs against Safari's toolbar).

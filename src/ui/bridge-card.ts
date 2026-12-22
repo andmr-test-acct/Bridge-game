@@ -45,7 +45,7 @@ export function mountBridgeCard(root: HTMLElement, game: Game): BridgeCardView {
   const place = el('div', { class: 'bridge-card-place', 'data-testid': 'bridge-card-place' });
   const year = el('div', { class: 'bridge-card-year', 'data-testid': 'bridge-card-year' });
   const span = el('div', { class: 'bridge-card-span', 'data-testid': 'bridge-card-span' });
-  const why = el('p', { class: 'bridge-card-why', 'data-testid': 'bridge-card-why' });
+  const about = el('p', { class: 'bridge-card-about', 'data-testid': 'bridge-card-about' });
   const more = el('p', { class: 'bridge-card-more', 'data-testid': 'bridge-card-more' });
   const link = el('a', { class: 'bridge-card-link', 'data-testid': 'bridge-card-link', target: '_blank', rel: 'noopener' }, 'Read more on Wikipedia');
   const play = el('button', { type: 'button', class: 'primary bridge-card-play', 'data-testid': 'bridge-card-play' }, 'Play this level');
@@ -166,6 +166,8 @@ export function mountBridgeCard(root: HTMLElement, game: Game): BridgeCardView {
         el('div', { class: 'bridge-book-place', 'data-testid': 'bridge-book-place' }, card.place),
         chips,
         el('p', { class: 'bridge-book-about', 'data-testid': 'bridge-book-about' }, card.about),
+        ...(card.more.length ? [el('p', { class: 'bridge-book-more', 'data-testid': 'bridge-book-more' }, `More like this: ${listAnd(card.more)}.`)] : []),
+        el('p', { class: 'bridge-book-why', 'data-testid': 'bridge-book-why' }, card.why),
         el('div', { class: 'bridge-book-actions' }),
       );
       right.lastElementChild!.append(link, play);
@@ -226,13 +228,13 @@ export function mountBridgeCard(root: HTMLElement, game: Game): BridgeCardView {
     setText(place, data.place);
     setText(year, data.year);
     setText(span, data.span);
-    setText(why, data.why);
+    setText(about, data.about);
     link.setAttribute('href', data.link);
     setText(more, data.more.length ? `More like this: ${listAnd(data.more)}` : '');
     const shape = `${data.more.length > 0}|${view.from}`;
     if (shape !== cardShape) {
       cardShape = shape;
-      card.replaceChildren(close, kicker, cardDrawing.box, name, place, year, span, why, ...(data.more.length ? [more] : []), link, ...(view.from === 'book' ? [play] : []));
+      card.replaceChildren(close, kicker, cardDrawing.box, name, place, year, span, about, ...(data.more.length ? [more] : []), link, ...(view.from === 'book' ? [play] : []));
     }
     if (view.from === 'book') {
       card.style.left = '';

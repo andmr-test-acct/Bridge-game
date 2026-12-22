@@ -11,7 +11,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { byTestId, useTestBuild } from '../../support/game';
 import { getBookB3 } from '../../support/hook-m18b3';
 import { getCard } from '../../support/hook-m18b1';
-import { b3Card, openBookFromSelect, openLevelB3, openSelectB3, passReferenceB3 } from './support/m18b3-cards';
+import { b3Card, openBookFromSelect, openLevelB3, passReferenceB3 } from './support/m18b3-cards';
 import { overlap, waitForCard, type Box } from './support/m18-cards';
 
 const build = useTestBuild();
@@ -68,7 +68,7 @@ for (const size of [{ width: 1024, height: 768 }, { width: 1280, height: 800 }])
     expect(card.y).toBeGreaterThanOrEqual(0);
     expect(card.x + card.width).toBeLessThanOrEqual(size.width + 0.5);
     expect(card.y + card.height).toBeLessThanOrEqual(size.height + 0.5);
-    for (const id of ['bridge-card-kicker', 'bridge-card-drawing', 'bridge-card-name', 'bridge-card-place', 'bridge-card-year', 'bridge-card-span', 'bridge-card-why', 'bridge-card-more', 'bridge-card-link', 'bridge-card-close']) {
+    for (const id of ['bridge-card-kicker', 'bridge-card-drawing', 'bridge-card-name', 'bridge-card-place', 'bridge-card-year', 'bridge-card-span', 'bridge-card-about', 'bridge-card-more', 'bridge-card-link', 'bridge-card-close']) {
       const b = (await byTestId(page, id).boundingBox())!;
       expect(b, `${id} is in the card`).not.toBeNull();
       expect(b.x, id).toBeGreaterThanOrEqual(card.x - 1);
