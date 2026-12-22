@@ -632,7 +632,7 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
 
 ---
 
-## M18b3: the M18b1 play-test changes (approved 2026-12-21, the user; AC-M18-46 to 54; no tests yet)
+## M18b3: the M18b1 play-test changes (approved 2026-12-21, the user; AC-M18-46 to 54; built and signed off 2026-12-22)
 Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as suggested"). Points 3 (links) and 5 (mood) went into M18b1 as revisions. The rest is this slice, after M18b1 and before M18b2's tests. New IDs **AC-M18-46 to 54**; revisions to AC-M18-16, 18, 19 and 20 are dated below. **On hold (the user, 2026-12-20):** the ten main levels opening on Grid 0.5 m (a separate small change; not part of M18b).
 
 **Decided 2026-12-20 (the user), book design (mock-up `docs/design/mockups/m18b3-bridge-book.html`, notes `docs/design/m18b3-bridge-book.md`, screenshots `docs/design/mockups/m18b3-{laptop,ipad}-c2-*.jpg`):** style **C2** (passport pages on A's grape cover, A's numbered tabs on the right edge, six stamp slots along the bottom); the book opens on the **newest stamped spread** (spread 1 if none); the stamp shows the **name and place with PASSED**; a **locked spread has no button**.
@@ -686,11 +686,29 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
   - *Not chosen (2026-12-20): five slots with one pier winning ($8,151; budget $11,700 / ★★ $10,130 / ★★★ $8,550), and a 32 m river.*
 - **AC-M18-53** `[Browser]` (§3, §12; M12, M16). **Choosing piers by touch.** *Revises AC-M18-20.* At 1024 × 768 with touch: all four slots show their $1,700 tags, none cut off and no two overlapping; **each slot's tap area is at least 44 × 44 px** (M16's rule). *Probed 2026-12-20:* with slots 2 m apart the tags stack in two rows and the second row's tap areas are only 44 × 25 px, so the build must fix it (the tap area reaching down to its own tag, shorter tags, or one row). Buying P3 and P4 and loading the $9,802 design (*Revised 2026-12-21: was $9,410, an over-length design*), the car crosses and the panel says "Passed!". The opening zoom is as AC-M18-20 (snap points 6 to 11 px apart; *probed 2026-12-20:* 6.2 px at 24.88 px/m).
 
+### Build record (M18b3, 2026-12-21; decisions made while building, none changes a number or an approved criterion)
+- **Schema:** `checkCard` gains `about` (200 characters) and `checkPicture` (non-empty, at most 2,048 UTF-8 bytes, starts `<svg` with `viewBox="0 0 200 120"`, element and attribute lists, `#rrggbb` or `none`; each disallowed name is reported once). `validateLevelFully` adds the world message on both the schema-failure and success paths.
+- **Pier tap areas (AC-M18-53):** a slot whose tag is in the **second row** and whose column is under 44 px tall gets a column that reaches down to its own tag's bottom edge (`slotColumn` in `src/ui/pier-taps.ts`). The Select tool uses the same area (`pierSelectAt` takes the water line), so a pier bought by a tap there can be selected by a tap there. Rivers (their columns are deep) are unchanged: M16's tests pass.
+- **Book:** `Game.bookPage` and `turnBook(n)`; `openBook` starts on the newest stamped spread. The tabs are the only controls outside `bridge-book-page`. The stamp is an inline SVG (curved text on two arcs, grape, `mix-blend-mode: multiply`, `aria-hidden`); a locked spread has the dashed empty ring and no text. A swipe is read from pointer events (touch and pen only). A card can no longer be opened from the book (nothing links to it); `openCard(…, 'book')` stays in `Game` unused.
+- **Known test defects, fixed 2026-12-22 (the user agreed; each marked *Revised*):** (1) `b3-viaduct-piers-touch.spec.ts` line 125 expects `getCost()` to be **9410**; the criterion (revised 2026-12-21) and the test's own title say $9,802, and the design costs 9802. (2) `b3-card-drawing.spec.ts`, the last test: it saves a star on Fixture 1 first, then passes it again; that is not a first pass, so no card opens (AC-M18-17). Proposed: start with no stars (`openSelectB3(page, url, [])`) for that half, or click `result-about-bridge`. (3) `size.spec.ts` and `size-m18a2.spec.ts` still pin 334,500: the build is **345,165 bytes** (target 334,500 + 12,000 = 346,500). (4) `card-schema.test.ts` has M18b1's arithmetic slip again (x(45) is 51 characters): re-fixed with `x(46)` and `x(42)`, as the user agreed on 2026-12-20.
+- **Fixtures:** `known-designs-stone-viaduct-b3.json` is **also** kept at `tests/fixtures/m18/` because `b3-viaduct-slots.test.ts` reads it there; the shipped file is `tests/fixtures/known-designs/stone-viaduct.json`.
+
+### Play-test changes (M18b3, *Revised 2026-12-22*, the user's play-test)
+- **AC-M18-16 / 17 / 49, the card:** it shows **`about`** (about the bridge) in place of `why`. `bridge-card-why` becomes `bridge-card-about`. The physics line moves to the book.
+- **AC-M18-50, the book:** after `about` come `bridge-book-more` ("More like this: …", left out when `more` is empty) and `bridge-book-why` ("Why this structure works: " then the card's `why`, the whole sentence in italics; added 2026-12-22, the user). Both only on open spreads.
+- **AC-M18-48, the `about` lines** (each two sentences, from verified rows of the facts file; confirmed at sign-off 2026-12-22):
+  - Stone arch: "A Roman emperor, Trajan, ordered it built to cross the Tagus. Its six arches are all different widths, from under 14 m to nearly 29 m, and the bridge was originally 190 m long."
+  - Stone viaduct: "It replaced a bridge wrecked by a flood in 1342, and was Prague's only crossing of the Vltava until 1841. In 1496 one of its own arches fell after the water undermined a pillar."
+- **`more`:** Stone arch: Rialto Bridge (Italy), Pont du Gard (France). Stone viaduct: Pont du Gard (France), Alcántara Bridge (Spain).
+- **AC-M18-47, the drawings:** the arch openings are the water's colour, with no line between them and the water (no highlight line, no stroke under the arches). The Railway truss drawing in `tests/fixtures/m18/pictures-b3.json` still has the old style: fix it in M18b2.
+- **Not decided:** the user saw no locked spread for bridges not built yet (the Railway truss). The book has one spread per level in the pack, so it arrives with M18b2.
+
 ### Manual sign-off (M18b3)
-- [ ] The drawings read as their bridges in the game's own style, and none looks like a photo or a force colour.
-- [ ] The book feels like a travel diary: the stamp is satisfying, the locked page is a quiet "not yet", and it fits your iPad (check the tabs against Safari's toolbar).
-- [ ] **Facts:** each `about` matches `docs/ideas/m18-bridge-facts.md`; the Railway truss's matches the Hayden page (read 2026-12-20).
-- [ ] The piers: choosing is clear, one pier fails, and the budget and stars feel fair.
+*Signed off 2026-12-22 (the user: "mark as passed"), after the play-test changes below. The iPad check (Safari's toolbar) is still owed until a tablet is used, as for earlier milestones.*
+- [x] The drawings read as their bridges in the game's own style, and none looks like a photo or a force colour.
+- [x] The book feels like a travel diary: the stamp is satisfying, the locked page is a quiet "not yet", and it fits your iPad (check the tabs against Safari's toolbar).
+- [x] **Facts:** each `about` matches `docs/ideas/m18-bridge-facts.md`; the Railway truss's matches the Hayden page (read 2026-12-20).
+- [x] The piers: choosing is clear, one pier fails, and the budget and stars feel fair.
 
 *Size and CI (M18b3, estimate):* new tests about 30 logic (schema 12, pictures 5, `about` 4, slots and lessons 9) and 6 browser tests (card drawing, book spread and locked, paging, fit at two sizes, piers by touch); about **2.5 to 3 minutes** of CI (logic about 30 s; browser 15 to 30 s each). The optimiser runs (about 10 minutes for the pier sets, about 7 for the one-pier lesson) stay in `calibrate-check`. Build: about one chat (book, three drawings, schema, slots, tap-area fix). Single-file size: drawings about 3.5 KB raw plus the book's code; propose a target of M18b1's 334,500 **plus 12,000** (to be measured).
 

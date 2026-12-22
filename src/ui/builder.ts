@@ -404,7 +404,7 @@ export class Builder {
       return;
     }
     // On a bought pier, away from any joint or member: select the pier (AC-M9-24, AC-M16-11). An unbought slot isn't selectable.
-    const pier = pierSelectAt(this.editor.level, (id) => this.editor.isPierBought(id), world, pxToWorld);
+    const pier = pierSelectAt(this.editor.level, (id) => this.editor.isPierBought(id), world, pxToWorld, waterLineOf(this.editor.level));
     this.selection = pier ? { kind: 'pier', id: pier } : null;
   }
 

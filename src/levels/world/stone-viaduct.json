@@ -149,11 +149,21 @@
       "id": "P2",
       "x": 16,
       "y": -1.5
+    },
+    {
+      "id": "P3",
+      "x": 6,
+      "y": -1.5
+    },
+    {
+      "id": "P4",
+      "x": 18,
+      "y": -1.5
     }
   ],
   "hints": {
     "text": [
-      "One stone arch can't reach across this river: it would be far too flat. Buy both piers and build three short arches.",
+      "One stone arch can't reach across this river: it would be far too flat. Buy two piers, and build three short arches. Which two is up to you.",
       "Spring each arch from a ledge or a pier top, and let its top touch the road. Stand short stone posts on the arches, and brace every panel under the road."
     ]
   },
@@ -1292,8 +1302,11 @@
     "span": "16 arches, 516 m long",
     "why": "A stone arch can only be so long and flat, so stone bridges cross wide rivers as a row of short arches on piers, each kept squeezed.",
     "more": [
-      "Pont du Gard, France"
+      "Pont du Gard, France",
+      "Alcántara Bridge, Spain"
     ],
-    "link": "https://en.wikipedia.org/wiki/Charles_Bridge"
+    "link": "https://en.wikipedia.org/wiki/Charles_Bridge",
+    "about": "It replaced a bridge wrecked by a flood in 1342, and was Prague's only crossing of the Vltava until 1841. In 1496 one of its own arches fell after the water undermined a pillar.",
+    "picture": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 120\"><rect width=\"200\" height=\"120\" fill=\"#5bb8e8\"/><rect y=\"52\" width=\"200\" height=\"68\" fill=\"#a8dcf2\"/><rect y=\"100\" width=\"200\" height=\"20\" fill=\"#7fcfe6\"/><path d=\"M30 100V66h144v34\" fill=\"#cbc5bd\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M36 100V92a10 10 0 0 1 20 0v8 M64 100V92a10 10 0 0 1 20 0v8 M92 100V92a10 10 0 0 1 20 0v8 M120 100V92a10 10 0 0 1 20 0v8 M148 100V92a10 10 0 0 1 20 0v8\" fill=\"#7fcfe6\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M12 66V38h22v28z M170 66V48h16v18z\" fill=\"#cbc5bd\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M9 38l14-20 14 20z M167 48l11-14 11 14z\" fill=\"#5c6270\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M30 66h144\" stroke=\"#1e1b2e\" stroke-width=\"2.4\"/><path d=\"M42 60v6M62 60v6M82 60v6M102 60v6M122 60v6M142 60v6M158 60v6\" stroke=\"#1e1b2e\" stroke-width=\"2\"/></svg>"
   }
 }

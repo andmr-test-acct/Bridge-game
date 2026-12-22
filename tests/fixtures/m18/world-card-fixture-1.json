@@ -406,6 +406,8 @@
    "Bridge Beta, Land B",
    "Bridge Gamma, Land C"
   ],
-  "link": "https://en.wikipedia.org/wiki/Arch_bridge"
+  "link": "https://en.wikipedia.org/wiki/Arch_bridge",
+  "about": "A short line about the first fixture bridge.",
+  "picture": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 120\"><rect width=\"200\" height=\"120\" fill=\"#5bb8e8\"/><rect y=\"90\" width=\"200\" height=\"30\" fill=\"#7fcfe6\"/><path d=\"M30 50h140v40H30z\" fill=\"#cbc5bd\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M70 90V74a30 30 0 0 1 60 0v16z\" fill=\"#a8dcf2\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg>"
  }
 }

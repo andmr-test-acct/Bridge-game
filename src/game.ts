@@ -107,6 +107,8 @@ export class Game {
   cardView: { levelId: string; from: CardSource } | null = null;
   /** The bridge book is open (M18b1), for this pack. */
   bookPack: string | null = null;
+  /** The spread on show in the open book (M18b3, AC-M18-50): a 0-based index into the pack. */
+  bookPage = 0;
   private cardTimer: ReturnType<typeof setTimeout> | null = null;
 
   // ---- the visit's help state (M8, AC-M8-23). None of it is saved. ----
@@ -333,6 +335,16 @@ export class Game {
     const pack = PACKS.find((p) => p.id === packId);
     if (!pack || packId === 'main' || !packOpen(pack, this.progress)) return;
     this.bookPack = packId;
+    // It opens on the newest stamped spread (the passed level with the highest index), or the first when none is passed (M18b3).
+    this.bookPage = Math.max(0, pack.levels.map((l) => this.progress.stars(l.id) >= 1 && !!l.card).lastIndexOf(true));
+    this.emit('change');
+  }
+
+  /** Turn the open book to spread `n` (ignored outside the pack's spreads). */
+  turnBook(n: number): void {
+    const total = PACKS.find((p) => p.id === this.bookPack)?.levels.length ?? 0;
+    if (this.bookPack === null || !Number.isInteger(n) || n < 0 || n >= total || n === this.bookPage) return;
+    this.bookPage = n;
     this.emit('change');
   }
 

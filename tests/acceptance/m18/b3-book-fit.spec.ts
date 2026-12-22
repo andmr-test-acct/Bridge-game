@@ -71,7 +71,7 @@ async function checkFit(page: Page, size: { width: number; height: number }, tou
     const stampBox = (await stamp.boundingBox())!;
     expect(stampBox, `spread ${i + 1}: the stamp is there`).not.toBeNull();
     const others: Box[] = [];
-    for (const id of ['bridge-book-name', 'bridge-book-place', 'bridge-book-year', 'bridge-book-span', 'bridge-book-about', 'bridge-book-link', 'bridge-book-play', 'bridge-book-prev', 'bridge-book-next', 'bridge-book-close']) {
+    for (const id of ['bridge-book-name', 'bridge-book-place', 'bridge-book-year', 'bridge-book-span', 'bridge-book-about', 'bridge-book-more', 'bridge-book-why', 'bridge-book-link', 'bridge-book-play', 'bridge-book-prev', 'bridge-book-next', 'bridge-book-close']) {
       if (await byTestId(page, id).count()) others.push((await byTestId(page, id).boundingBox())!);
     }
     const locked = state === 'locked';

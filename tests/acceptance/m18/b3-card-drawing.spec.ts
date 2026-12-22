@@ -11,7 +11,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { byTestId, useTestBuild } from '../../support/game';
 import { getBookB3 } from '../../support/hook-m18b3';
 import { getCard } from '../../support/hook-m18b1';
-import { b3Card, openBookFromSelect, openLevelB3, openSelectB3, passReferenceB3 } from './support/m18b3-cards';
+import { b3Card, openBookFromSelect, openLevelB3, passReferenceB3 } from './support/m18b3-cards';
 import { overlap, waitForCard, type Box } from './support/m18-cards';
 
 const build = useTestBuild();
@@ -68,7 +68,7 @@ for (const size of [{ width: 1024, height: 768 }, { width: 1280, height: 800 }])
     expect(card.y).toBeGreaterThanOrEqual(0);
     expect(card.x + card.width).toBeLessThanOrEqual(size.width + 0.5);
     expect(card.y + card.height).toBeLessThanOrEqual(size.height + 0.5);
-    for (const id of ['bridge-card-kicker', 'bridge-card-drawing', 'bridge-card-name', 'bridge-card-place', 'bridge-card-year', 'bridge-card-span', 'bridge-card-why', 'bridge-card-more', 'bridge-card-link', 'bridge-card-close']) {
+    for (const id of ['bridge-card-kicker', 'bridge-card-drawing', 'bridge-card-name', 'bridge-card-place', 'bridge-card-year', 'bridge-card-span', 'bridge-card-about', 'bridge-card-more', 'bridge-card-link', 'bridge-card-close']) {
       const b = (await byTestId(page, id).boundingBox())!;
       expect(b, `${id} is in the card`).not.toBeNull();
       expect(b.x, id).toBeGreaterThanOrEqual(card.x - 1);
@@ -82,18 +82,19 @@ for (const size of [{ width: 1024, height: 768 }, { width: 1280, height: 800 }])
   });
 }
 
+// M18b3 revision (2026-12-22; the user agreed): the same checks in the other order. A pass of a level that already has a star is not a first
+// pass, so no card opens; so the first pass comes first (no stars), and the book is opened afterwards, when the level has its star.
 test('AC-M18-49: opened from the book, the same picture: the book’s open spread shows the card’s drawing', async ({ page }) => {
+  await openLevelB3(page, build.url(), 'world-fixture-1');
   await page.setViewportSize({ width: 1024, height: 768 });
-  await openSelectB3(page, build.url(), [1]);
-  await openBookFromSelect(page);
-  const b = await getBookB3(page);
-  expect([b.open, b.levelId], 'fixture check: the book opens on the one stamped spread').toEqual([true, 'world-fixture-1']);
-  expect(await showsPicture(page, 'bridge-book-drawing', b3Card(1).picture), 'the book shows the level’s picture').toBe(true);
-  expect((await getCard(page)).open, 'the card is closed').toBe(false);
-  await byTestId(page, 'bridge-book-close').click();
-  await expect(byTestId(page, 'bridge-book')).toHaveCount(0);
-  await page.locator('[data-testid="level-tile"][data-level-id="world-fixture-1"]').click();
   await passReferenceB3(page, 1);
   await waitForCard(page);
-  expect(await showsPicture(page, 'bridge-card-drawing', b3Card(1).picture), 'the card shows the same picture').toBe(true);
+  expect(await showsPicture(page, 'bridge-card-drawing', b3Card(1).picture), 'the card shows the level’s picture').toBe(true);
+  await byTestId(page, 'bridge-card-close').click();
+  await byTestId(page, 'result-levels').click();
+  await openBookFromSelect(page);
+  const b = await getBookB3(page);
+  expect([b.open, b.levelId], 'the book opens on the one stamped spread').toEqual([true, 'world-fixture-1']);
+  expect(await showsPicture(page, 'bridge-book-drawing', b3Card(1).picture), 'the book shows the same picture').toBe(true);
+  expect((await getCard(page)).open, 'the card is closed').toBe(false);
 });

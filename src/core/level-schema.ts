@@ -210,7 +210,34 @@ function checkRiverbed(r: unknown, polygons: readonly (readonly Vec2[])[], err: 
   return points;
 }
 
-const CARD_LIMITS: [string, number][] = [['name', 40], ['place', 40], ['year', 32], ['span', 32], ['why', 240]];
+const CARD_LIMITS: [string, number][] = [['name', 40], ['place', 40], ['year', 32], ['span', 32], ['why', 240], ['about', 200]];
+const PICTURE_MAX = 2048;
+const PICTURE_TAGS = new Set(['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon']);
+const PICTURE_ATTRS = new Set('viewBox xmlns d x y width height cx cy r rx ry x1 y1 x2 y2 points fill stroke stroke-width stroke-linecap stroke-linejoin opacity transform'.split(' '));
+
+/** `card.picture` (M18b3, AC-M18-46): one small SVG in a fixed vocabulary, so the game can draw it with no scripts or images. */
+function checkPicture(v: unknown, err: Err): void {
+  if (typeof v !== 'string' || !v.trim()) return err('card.picture', 'must be a non-empty string');
+  const bytes = new TextEncoder().encode(v).length;
+  if (bytes > PICTURE_MAX) err('card.picture', `is ${bytes} bytes long (at most ${PICTURE_MAX})`);
+  if (!/^<svg[\s>]/.test(v) || !/^<svg[^>]*\sviewBox="0 0 200 120"/.test(v)) return err('card.picture', 'must start with <svg and use viewBox="0 0 200 120"');
+  const seen = new Set<string>();
+  const bad = (n: string): void => {
+    if (!seen.has(n)) {
+      seen.add(n);
+      err('card.picture', `${n} is not allowed`);
+    }
+  };
+  let colours = false;
+  for (const m of v.matchAll(/<\/?([A-Za-z][\w:-]*)([^>]*)>/g)) {
+    if (!PICTURE_TAGS.has(m[1])) bad(m[1]);
+    for (const a of m[2].matchAll(/([\w:-]+)\s*=\s*"([^"]*)"/g)) {
+      if (!PICTURE_ATTRS.has(a[1])) bad(a[1]);
+      else if ((a[1] === 'fill' || a[1] === 'stroke') && a[2] !== 'none' && !/^#[0-9a-fA-F]{6}$/.test(a[2])) colours = true;
+    }
+  }
+  if (colours) err('card.picture', 'colours must be #rrggbb or none');
+}
 const MORE_MAX = 48;
 
 /** `card` (M18b1, AC-M18-16): five short texts and 0 to 4 "<name>, <country>" lines. */
@@ -222,6 +249,7 @@ function checkCard(c: unknown, err: Err): void {
     else if (v.length > max) err(`card.${field}`, `is ${v.length} characters long (at most ${max})`);
   }
   if (typeof c.link !== 'string' || c.link.length > 120 || !/^https:\/\/en\.wikipedia\.org\/wiki\/\S+$/.test(c.link)) err('card.link', 'must be a link to a page on en.wikipedia.org');
+  checkPicture(c.picture, err);
   const more = c.more;
   if (!Array.isArray(more) || more.length > 4) return err('card.more', 'must be a list of at most 4 names');
   more.forEach((m, i) => {

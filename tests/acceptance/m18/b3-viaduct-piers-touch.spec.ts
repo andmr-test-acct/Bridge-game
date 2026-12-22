@@ -121,7 +121,7 @@ test('AC-M18-53: buying P3 and P4 and loading the 6 m + 18 m known design ($9,80
   await expect.poll(() => bought(page), 'P3 and P4 bought by tap').toEqual(['P3', 'P4']);
   await useDesign(page, known9410());
   expect(await bought(page), 'the design buys the same two').toEqual(['P3', 'P4']);
-  expect(await page.evaluate(() => window.__bridgeTest!.getCost()), 'the 6 m + 18 m known design ($9,802)').toBe(9410);
+  expect(await page.evaluate(() => window.__bridgeTest!.getCost()), 'the 6 m + 18 m known design ($9,802)').toBe(9802); // M18b3 revision (2026-12-22: was 9410, an over-length design; the user agreed)
   const r = await runTest(page);
   expect(r.passed).toBe(true);
   await expect(byTestId(page, 'result-status')).toHaveText('Passed!');

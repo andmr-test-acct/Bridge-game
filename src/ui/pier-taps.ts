@@ -35,6 +35,19 @@ export function tapHalfWidth(level: Slots, slot: PierSlot, pxToWorld: number): n
   return half;
 }
 
+/**
+ * A slot's column, below the build area. A second-row tag's own column that is under 44 px tall reaches down past its tag
+ * (M18b3, AC-M18-53), because the neighbouring columns cut that tag back to a sliver; the bought pier keeps the same area to be selected.
+ */
+function slotColumn(level: Slots, slot: PierSlot, lineY: number | null, pxToWorld: number): WorldRect | null {
+  const c = columnBelow(level, slot, pxToWorld);
+  const place = lineY === null ? undefined : tagPlaces(level, 1 / pxToWorld).find((p) => p.id === slot.id);
+  if (!place || lineY === null || place.row !== 1 || (c && (c.maxY - c.minY) / pxToWorld >= 44)) return c;
+  const minY = lineY - (tagTopBelowLine(1) + place.h) * pxToWorld;
+  const half = tapHalfWidth(level, slot, pxToWorld);
+  return c ? { ...c, minY: Math.min(c.minY, minY) } : { minX: slot.x - half, maxX: slot.x + half, minY, maxY: Math.min(slot.y, level.buildArea.minY) };
+}
+
 /** The part of a slot's column below the build area, or null when the slot's bed isn't below it. */
 function columnBelow(level: Slots, slot: PierSlot, pxToWorld: number): WorldRect | null {
   const top = Math.min(slot.y, level.buildArea.minY);
@@ -55,8 +68,8 @@ const without = (r: WorldRect, c: WorldRect): WorldRect[] =>
  */
 export function pierTapAreas(level: Slots, lineY: number | null, pxToWorld: number, bought: (id: string) => boolean = () => false): PierTapArea[] {
   const slots = level.pierSlots ?? [];
-  const columns = new Map(slots.map((s) => [s.id, columnBelow(level, s, pxToWorld)]));
   const places = lineY === null ? [] : tagPlaces(level, 1 / pxToWorld);
+  const columns = new Map(slots.map((s) => [s.id, slotColumn(level, s, lineY, pxToWorld)]));
   const taken: { id: string; rects: WorldRect[] }[] = [];
   return slots.map((slot) => {
     const rects: WorldRect[] = [];
@@ -87,11 +100,11 @@ export function pierTapAt(level: Slots, lineY: number | null, p: Vec2, pxToWorld
  * The bought pier a Select-tool press is on: anywhere in its column, x ± 0.5 m from its top to the bed, and below the build area
  * in its wider area (the column's, not the tag's: a bought pier has no tag).
  */
-export function pierSelectAt(level: Slots, bought: (id: string) => boolean, p: Vec2, pxToWorld: number): string | null {
+export function pierSelectAt(level: Slots, bought: (id: string) => boolean, p: Vec2, pxToWorld: number, lineY: number | null = null): string | null {
   for (const slot of level.pierSlots ?? []) {
     if (!bought(slot.id)) continue;
     if (p.y < level.buildArea.minY) {
-      const c = columnBelow(level, slot, pxToWorld);
+      const c = slotColumn(level, slot, lineY, pxToWorld);
       if (c && inside(p, c)) return slot.id;
     } else if (Math.abs(p.x - slot.x) <= COLUMN_HALF_M && p.y >= slot.bottomY && p.y <= slot.y) return slot.id;
   }
