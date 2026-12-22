@@ -23,7 +23,7 @@ Agreed with the user 2026-12-21 (the scope):
 Proposed in pass 1, waiting for the user (recommended options; the full choices are in the questions file):
 
 6. *(Q1, answered 2026-12-22: (b))* **Erase sells a bought pier**, with every member attached to it, as one undo step, with the AC-M13-09 message (you'd redo the pieces near the pier anyway). The other ways stay: select it and press the **Sell pier ($1,500)** button beside it (Q3), press Delete or Backspace, or tap it again with the Build tool. *The user accepted the risk of a stray tap on an iPad: undo and zoom are easy there.*
-7. *(Q2)* **Erase never removes joints.** It removes members (Road included). A joint goes when its last member goes, as today (AC-M3-13). Deleting a joint, and its members, stays a Select action (AC-M3-14), with the on-screen button from Q3, so it works by touch.
+7. *(Q2, answered 2026-12-22: (c), with a long press by mouse too)* **A tap or click never removes a joint; a long press does.** In Erase, joints aren't tap targets, so a tap goes to the nearest member within its radius, even right at its end (a 0.5 m piece is about 26 px long on the iPad at First crossing's opening zoom, inside the 28 px joint radius at both ends). **Pressing and holding a free joint for 0.5 s**, by mouse or by touch, removes it and every member on it, as one undo step (AC-M3-14's rule). Anchors and pier tops are never removed. Select and `selection-delete` (Q3) still delete a joint too.
 8. *(Q3)* **Deleting a selection in Select:** a small button appears beside the selection on the canvas, `selection-delete`. It reads "Delete", or "Sell pier ($1,500)" with the pier's price. It replaces the toolbar's Delete button for AC-M12-19.
 9. *(Q4)* **Erase's highlight is not a colour:** the targeted piece is drawn faded, with a dashed outline in the toolbar's dark ink colour. Red stays for "squeezed" and blue for "pulled".
 10. *(Q5)* **Erase ignores the mirror tool:** it removes only the piece you click, as Delete does today. The mirror tool stays a placing aid.
@@ -59,8 +59,9 @@ Proposed in pass 1, waiting for the user (recommended options; the full choices 
   - **The tool.** The toolbar has **Erase** (`tool-erase`) after Select, with an eraser icon and the title "Erase tool (E): click a piece to remove it". While Erase is on, `tool-erase` has `aria-pressed="true"` and Build and Select have `"false"`. *(Q9 for the key.)*
   - **What it removes.** With Erase on, a click or tap on a member (Road included) removes that member and nothing else, as `deleteMember` does: a joint left with no members goes too (AC-M3-13). Erase stays on afterwards, so a second click removes a second member.
   - **Selling a pier.** A click or tap on a bought pier, away from any member (the Select tool's pier area, `pierSelectAt`), sells it with every member attached to it, as one undo step, and shows the AC-M13-09 message ("The pier was sold, with 4 members attached to it. Undo brings them back."). A member under the pointer wins over the pier. With a mouse, hovering a bought pier draws it and its attached members faded, so you see what goes. Erase stays on. *(Q1.)*
-  - **What it leaves alone.** A click or tap on a joint, an anchor, an unbought pier slot, the terrain or empty space removes nothing, adds no undo step and leaves Erase on. *(Q2.)*
-  - **Targeting** uses the Select tool's hit rules and radii (AC-M12-03): with a mouse, the member under the pointer is drawn faded, with a dashed dark outline, and the cursor is an eraser; nothing is highlighted over a joint. *(Q4.)*
+  - **What it leaves alone.** A click or tap (a press shorter than 0.5 s) on an anchor, an unbought pier slot, the terrain or empty space removes nothing, adds no undo step and leaves Erase on. A short press on a joint isn't aimed at the joint: it goes to the nearest member within the member radius (AC-M12-03: 20 px touch, 8 px mouse), or does nothing if there's none. *(Q2.)*
+  - **Removing a joint: press and hold** *(Q2)*. Pressing a free joint (the joint radius, AC-M12-03) and holding still for **0.5 s**, by mouse or by touch, removes the joint and every member on it, as one undo step, and leaves Erase on. While you hold, a ring fills around the joint and the joint and its members are drawn faded. Releasing before 0.5 s does what a short press does (above). Moving further than the drag threshold (3 px mouse, 8 px touch) cancels the hold and pans. A second finger cancels it (AC-M12-12). Holding on an anchor or a pier's top does nothing; holding on a member or a bought pier does what a tap does. Browser tests drive the hold with the fake clock (`tests/support/clock.ts`).
+  - **Targeting** uses the Select tool's member and pier hit rules and radii (AC-M12-03), with joints left out: with a mouse, the member under the pointer is drawn faded, with a dashed dark outline, and the cursor is an eraser. *(Q4.)*
   - **No drag-erasing.** Pressing on a member and dragging across others removes at most the member the press began on, and only if the press ends as a click or tap (AC-M12-12: gestures never edit). A drag on empty space pans, as in the other tools. A two-finger pan or pinch removes nothing.
   - **Mirror.** With the mirror tool on, Erase removes only the member you clicked. *(Q5.)*
   - **Touch:** on the iPad project (1024 × 768, touch), a tap on a road member removes it, a second tap on a wood member removes that, and a two-finger pan between them removes nothing. On River crossing with P1 bought and members on its top, a tap on P1's column sells it and its members; one undo brings them all back.
@@ -70,7 +71,7 @@ Proposed in pass 1, waiting for the user (recommended options; the full choices 
   - **Undo.** Each removal is exactly one undo step: after three removals, three undos bring back the design exactly (`getDesign()` deep-equal, joint and member IDs included), and three redos remove them again.
   - **Leaving.** Esc, E or pressing `tool-erase` again returns to the tool you had before Erase (Build or Select). Pressing Build or Select goes to that tool. Pressing a material button goes to Build with that material. Starting a test leaves Erase; after "Back to build" you're in the tool you had before Erase.
   - **A new visit** (opening a level, AC-M13-06) starts in Build, never Erase.
-  - **Logic:** `Builder` has `tool === 'erase'` and remembers the previous tool; `Builder.eraseAt(world, pxToWorld)` returns what it removed (or null) and calls `deleteMember` once.
+  - **Logic:** `Builder` has `tool === 'erase'` and remembers the previous tool; `Builder.eraseAt(world, pxToWorld)` returns what it removed (or null) and calls `deleteMember` or `sellPier` once; `Builder.eraseJointAt(world, pxToWorld)` (the long press) calls `deleteJoint` once and returns null on an anchor or pier top. The 0.5 s hold is a named constant.
 
 - **AC-M19-03** `[Browser]` (U4; AC-M12-19; decisions 6, 7, 8). **Deleting a selection and selling a pier still work, by keyboard and by touch.**
   - **Delete and Backspace** in Select delete the selection as today (AC-M3-13, AC-M3-14), and sell a selected pier (AC-M9-24).
@@ -110,11 +111,11 @@ Proposed in pass 1, waiting for the user (recommended options; the full choices 
 - **AC-M19-08** `[Browser]` + `[Logic]` (AC-M13-03; AC-M14-27). **The toolbar still fits, and the file stays small.**
   - **AC-M13-03 still holds**, with Erase and Lay road in place of Delete: every toolbar control keeps its box (within 0.5 px) in every state AC-M13-03 lists, plus "Erase on". The "Delete's label" case is dropped (the label lives on `selection-delete` now).
   - **Laptop (1280 × 720) and iPad (1024 × 768, touch):** the toolbar keeps two rows; Erase and Lay road are fully on screen, don't overlap any control, and meet the 44 × 44 px touch rule (AC-M12-13). No other control moves from where it is on `main` today.
-  - **Size:** the single file stays within AC-M14-27's limit (370,143 bytes). *Target after M19a:* at most **M18b3's measured size + 3,000 bytes**, the number fixed when M18b3 merges (estimate: Erase and its icon, cursor and highlight about 1.2 KB; `selection-delete` about 0.6 KB; Lay road about 0.8 KB; the grid rule a few bytes). `size.spec.ts` gets the new number.
+  - **Size:** the single file stays within AC-M14-27's limit (370,143 bytes). *Target after M19a:* at most **M18b3's measured size + 3,500 bytes** *(was + 3,000 in pass 1; + 500 for the long press and its ring, 2026-12-22)*, the number fixed when M18b3 merges (estimate: Erase and its icon, cursor and highlight about 1.2 KB; `selection-delete` about 0.6 KB; the long press and its ring about 0.4 KB; Lay road about 0.8 KB; the grid rule a few bytes). `size.spec.ts` gets the new number.
 
 - **AC-M19-09** `[Manual]` (U4, U6, U2; P1 prepares for it). **Play-test: editing feels quick.** Signed off by the user, on a laptop and on an iPad (a real one if possible):
   - On First crossing, you can lay the road, build a truss, make a mistake and fix it with Erase without changing tools twice, and win.
-  - Erase is easy to find and to leave; you never erase something you didn't mean to by panning or zooming.
+  - Erase is easy to find and to leave; you never erase something you didn't mean to by panning or zooming. The long press on a joint is easy to discover and to do, by mouse and by finger, and short pieces are easy to erase by tap without zooming.
   - Selling a pier on River crossing with Erase is easy to find, by mouse and by touch, and a stray tap that sells it is easy to undo.
   - 0.5 m feels right for the first levels, and the grid isn't cluttered (if it is, note it for M19b: stronger 1 m lines).
   - Lay road's road is the one you'd have built by hand.
@@ -123,7 +124,7 @@ Proposed in pass 1, waiting for the user (recommended options; the full choices 
 
 | Criterion | Change |
 |---|---|
-| AC-M3-13, AC-M3-14 | The rules stay. The control: Delete/Backspace in Select, `selection-delete`, and Erase for members |
+| AC-M3-13, AC-M3-14 | The rules stay. The controls: Delete/Backspace in Select, `selection-delete`, Erase's tap for members and its 0.5 s press and hold for a joint |
 | AC-M3-24 | The toolbar Delete button is replaced by `selection-delete` (decision 8) and Erase |
 | AC-M12-15 | No change to the rule; Erase's hover highlight has a touch equivalent only as the removal itself (a tap erases). Noted, not revised |
 | AC-M12-16 | "deleting with the toolbar button" becomes "with `selection-delete`" |

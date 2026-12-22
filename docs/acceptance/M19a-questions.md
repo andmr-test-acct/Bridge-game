@@ -7,7 +7,7 @@ The criteria are in [M19-usability.md](M19-usability.md), written to the recomme
 - (b) Erase on a bought pier also sells it (one undo, the same message), as well as (a)'s controls.
 - (c) Erase sells it, and there's no button beside the selection (only the keyboard and the Build-tool tap).
 
-**Q2. Does Erase remove joints?**
+**Q2. Does Erase remove joints?** *Answered 2026-12-22: (c). Joints aren't tap targets in Erase; pressing and holding a free joint for 0.5 s removes it and its members, by mouse and by touch alike.*
 - **(a) Recommended:** never. Erase removes members only (Road included); a joint goes when its last member goes (AC-M3-13). Deleting a joint and all its members stays in Select (AC-M3-14), with the button from Q3, so it works by touch (AC-M12-19). Reason: with finger-sized radii a tap near a member's end often lands on the joint, and erasing a joint takes every member on it.
 - (b) Erase on a free joint removes it and its members, as AC-M3-14 does. Anchors and pier tops never.
 
@@ -43,5 +43,5 @@ The criteria are in [M19-usability.md](M19-usability.md), written to the recomme
 
 **Also for your approval (no choice needed unless you disagree):**
 - Nine criteria rather than 6 to 8: the play-test is its own `[Manual]` criterion (AC-M19-09).
-- Size target: M18b3's measured size + 3,000 bytes (estimate about 2.6 KB), fixed when M18b3 merges. Limit 370,143 unchanged.
+- Size target: M18b3's measured size + 3,500 bytes (estimate about 3 KB, with the long press), fixed when M18b3 merges. Limit 370,143 unchanged.
 - The seeded tests: at least 20 sequences of 60 edits on three levels, under 10 s.
