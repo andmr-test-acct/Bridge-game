@@ -65,6 +65,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
   - **No drag-erasing.** Pressing on a member and dragging across others removes at most the member the press began on, and only if the press ends as a click or tap (AC-M12-12: gestures never edit). A drag on empty space pans, as in the other tools. A two-finger pan or pinch removes nothing.
   - **Mirror.** With the mirror tool on, Erase removes only the member you clicked. *(Q5.)*
   - **Touch:** on the iPad project (1024 × 768, touch), a tap on a road member removes it, a second tap on a wood member removes that, and a two-finger pan between them removes nothing. On River crossing with P1 bought and members on its top, a tap on P1's column sells it and its members; one undo brings them all back.
+  - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* from M19b1, Erase is disabled while Force Analysis is open (AC-M19-13). M19a's own tests don't check Erase with Force Analysis open.
 
 - **AC-M19-02** `[Logic]` + `[Browser]` (U4; decision 1). **Erase fits around the other tools.**
   - **Turning it on** from Build cancels any unfinished placement (Cancel hides, as Esc does today). Turning it on from Select keeps the selection drawn; Erase never deletes the selection by itself. Turning it on removes nothing and adds no undo step.
@@ -161,17 +162,17 @@ Unit tests; `--ids AC-M19-01..09`'s automated criteria; `--only M3,M9,M12,M13,M1
 
 ## M19b: First steps
 
-**Status:** **pass 1, drafted 2026-12-22; not approved.** Thirteen criteria, AC-M19-10 to 22, in two slices (Q6): **M19b1** (hints, cards, Force Analysis; AC-M19-10 to 16) and **M19b2** (guided Level 1; AC-M19-17 to 22). Questions: [M19b-questions.md](M19b-questions.md). Each *(Qn)* tag marks where a criterion follows the recommended answer. Hint wording for line-by-line review: [../ideas/m19b-hint-wording.md](../ideas/m19b-hint-wording.md).
+**Status:** **approved 2026-12-22 (the user).** Thirteen criteria, AC-M19-10 to 22, in two slices (Q6): **M19b1** (hints, cards, Force Analysis; AC-M19-10 to 16) and **M19b2** (guided Level 1; AC-M19-17 to 22). Questions: [M19b-questions.md](M19b-questions.md). Each *(Qn)* tag marks where a criterion follows an answer. Approved hint wording: [../ideas/m19b-hint-wording.md](../ideas/m19b-hint-wording.md).
 
 **Goal:** an adult who has never played can start Level 1 without help, fail, understand what to try next, retry and win. The engineering stays there for players who want it.
 
-**Tests:** not written. They wait for approval and for M19a to merge to `main`.
+**Tests:** not written. They wait for M19a to merge to `main`.
 
 ### Decisions
 
 Agreed with the user (2026-12-21, and item 5 on 2026-12-22): the scope is a guided Level 1, plain-English hints for the ten main levels, a card for a road with nothing holding it up, Force Analysis discovery, and showing a new hint when the left rail is collapsed. Out of scope: world-pack hints, a separate tutorial level, pre-built roads, "show the most stressed piece", save resilience, sound and animation.
 
-Answered 2026-12-22, all (a): **Q1** guide First crossing itself; **Q2** "shown once" has its own storage key; **Q5** Force Analysis opens on "% of capacity"; **Q6** two slices, M19b1 then M19b2; **Q8** engineering words go behind a "Why?" under hints 1 and 2; **Q10** the two M19a corrections, made in AC-M19-03 and AC-M19-08. **Q3** the guide's step follows your bridge. **Q4 (c)** a Force Analysis step before the second test (the user chose it over the recommended (a)). **Q7** a second card, for loose tops. **Q9** by touch, Force Analysis switches to Select and back; Erase is off while it's open. **Q11 (b)** reword the three level descriptions, with a line on First crossing about adding a piece. Still open: the hint wording.
+Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2** "shown once" has its own storage key; **Q5** Force Analysis opens on "% of capacity"; **Q6** two slices, M19b1 then M19b2; **Q8** engineering words go behind a "Why?" under hints 1 and 2; **Q10** the two M19a corrections, made in AC-M19-03 and AC-M19-08. **Q3** the guide's step follows your bridge. **Q4 (c)** a Force Analysis step before the second test (the user chose it over the recommended (a)). **Q7** a second card, for loose tops. **Q9** by touch, Force Analysis switches to Select and back; Erase is off while it's open. **Q11 (b)** reword the three level descriptions, with a line on First crossing about adding a piece. The hint wording was approved line by line.
 
 ### What we checked (2026-12-22, merged `main`)
 
@@ -267,14 +268,14 @@ Answered 2026-12-22, all (a): **Q1** guide First crossing itself; **Q2** "shown 
 - **AC-M19-21** `[Browser]` + `[Logic]` (AC-M13-01 and 03, AC-M14-27). **It fits.** At 1280 × 720 and 1024 × 768, every step's text is fully visible, the panel and rings cover no toolbar control, and AC-M13-03's boxes don't move. The single file is at most **M19b1's measured size + 4,000 bytes**.
 - **AC-M19-22** `[Manual]`. **Your play-test of M19b2,** then the agreed play-test (P1) with 2 or 3 people who have never played, one on a real iPad.
 
-### Earlier criteria this would revise (marked only once approved)
+### Earlier criteria this revises (marked in their files 2026-12-22)
 
-AC-M4-21 (legend), AC-M8-01 and AC-M14-35 (the rail), AC-M8-10 (schema: `hints.why`), AC-M8-11 and the M11 and M16 hint texts, AC-M9-03 and AC-M13-19 (new variants), AC-M12-15 and 18 (inspecting by touch), AC-M13-16 (default mode), AC-M19-01 (Erase is off in Force Analysis).
+AC-M4-21 (legend), AC-M8-01 and AC-M14-35 (the rail), AC-M8-10 (schema: `hints.why`), AC-M8-11 and the M11 and M16 hint texts, AC-M9-03 and AC-M13-19 (new variants), AC-M10-17 and AC-M15-06 (Soft ground's "32 kN" leaves the hints), AC-M12-15 and 18 (inspecting by touch), AC-M13-16 (default mode), AC-M19-01 (Erase is off in Force Analysis).
 
 ### Earlier tests likely to need updating
 
 - **Workflows:** `wf02-analyse`, `wf04-first-time`, `wf07-learn-from-failure`, `wf08-getting-help`.
-- **Hint and level texts:** `m08/hints.spec.ts`, `m08/hints-schema.test.ts`, `m11/levels.test.ts`, `m15/soft-ground.test.ts`, `m16/rivers.test.ts`, `m13/building.spec.ts`, `m14/hints-show.spec.ts`.
+- **Hint and level texts:** `m08/hints.spec.ts`, `m08/hints-schema.test.ts`, `m10/levels.test.ts` (hint 2 contains "32 kN"), `m11/levels.test.ts`, `m15/soft-ground.test.ts` (both hints say "32 kN"), `m16/rivers.test.ts`, `m13/building.spec.ts`, `m14/hints-show.spec.ts`.
 - **Cards:** the `m09` card tests and `m13/cards.test.ts`, `m13/cards.spec.ts`; `m18/stone-diagnosis.test.ts` should pass unchanged.
 - **Force Analysis:** `m13/analysis.spec.ts`, `m13/touch.spec.ts`, `m12/touch-ui.spec.ts`, `m14/look.spec.ts`, `m18/stone-look.spec.ts`.
 - **First crossing in a fresh browser:** any test reading `level-note` there now meets the guide. The helpers should set `bridge-game.guide` unless the test is about the guide.

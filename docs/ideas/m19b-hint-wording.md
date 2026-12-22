@@ -1,6 +1,6 @@
-# M19b: new hint wording, for you to review line by line
+# M19b: new hint wording (approved)
 
-Drafted 2026-12-22. **Approved by the user 2026-12-22:** First crossing, Wider gap, Stronger stuff, Soft ground and River crossing (hints and Whys). The other five are being reviewed. Hints 1 and 2 of the ten main levels, each with an optional **Why?** (Q8). Order: the order you play them. "Checked" quotes `npm run probe` on 2026-12-22 (`--wrong <level>`, the reference, or a design made for the check).
+Drafted 2026-12-22. **Approved by the user 2026-12-22**, all ten levels, the three descriptions and the Cable stays fix. Hints 1 and 2 of the ten main levels, each with an optional **Why?** (Q8). Order: the order you play them. "Checked" quotes `npm run probe` on 2026-12-22 (`--wrong <level>`, the reference, or a design made for the check).
 
 **Rules used:** say what to do first; no engineering word in the hint itself (none of: chord, strut, truss, deck, stays, hanger, buckle, tension, compression, capacity, kN, anchor, moment); the engineering word may appear in **Why?**, explained once; "squeezed", "pulled", "support" and "piece" throughout; wording that works for a mouse and a finger; at most 240 characters.
 
@@ -78,7 +78,7 @@ Drafted 2026-12-22. **Approved by the user 2026-12-22:** First crossing, Wider g
 
 ## The canyon
 
-*Hint 2 redrafted 2026-12-22: the user asked for it to give away less. Awaiting their OK.*
+*Hint 2 redrafted 2026-12-22, because the user asked for it to give away less; approved.*
 
 | | Today | New | Why? |
 |---|---|---|---|

@@ -191,10 +191,12 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - `loadLevel` keeps `hints` as written. A level without `hints`, and a v1 level fixture, still load, with no hints.
   - The schema version stays 2.
   - *Revised 2026-12-16 (M16 pier placement): hint 3 shows every pier of the reference when the first third doesn't reach it (AC-M16-14). Tests that rely on River crossing's reference buying P1 load the frozen copy in `tests/fixtures/m16/before/`.*
+  - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* a level may have `hints.why`, exactly two texts of at most 160 characters (AC-M19-10).
 - **AC-M8-11** `[Logic]` (§7.3, §8). *Revised 2026-11-21 (four tiers; decision 12).* **The three starter levels have their hints.**
   - *Revised by AC-M13-09 (2026-11-30):* River crossing's hint 1 now teaches selling the pier with Select and Delete.
   - Each of `l01` to `l03` has `hints` with two texts and no `partial`, so hint 3 shows the first third of the span. Each passes the schema.
   - The tests check the structure, the length limit and the members of hint 3 (`partialIds`), as listed below. The texts are for your manual sign-off; the tests don't check the wording.
+  - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* the hint texts are the plain-English ones in `docs/ideas/m19b-hint-wording.md` (AC-M19-10). Hints 3 and 4 are unchanged.
 
   | Level | Hint 1: Getting started | Hint 2: The core idea |
   |---|---|---|
@@ -233,6 +235,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Revealing hint 3 turns the partial guide on. Revealing hint 4 turns the full guide on in its place.
   - Only one guide is shown at a time. Showing one turns the other off, and pressing the guide that's showing hides it.
   - **Hide hints** (`hint-toggle`) collapses the whole panel to one row reading "Show hints (N)", and expands it again. Collapsing hides nothing that has been revealed, and leaves the guide as it is.
+  - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* a press also opens a collapsed left rail, so you always see the new hint; hints 1 and 2 can have a "Why?" (AC-M19-11).
 - **AC-M8-04** `[Browser]` (§1, §8). *Revised 2026-11-21: the confirmation now comes before hint 3, not before Show Solution.* **The guide asks first.**
   - Any action that would show the guide on a visit that isn't yet assisted first opens a dialog (`hint-confirm`). That means revealing hint 3, revealing hint 4, or pressing a **Show guide** button.
   - Its text is exactly:

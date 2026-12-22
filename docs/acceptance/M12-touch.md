@@ -55,6 +55,7 @@
   - no long-press menu or callout appears.
 - **AC-M12-15** `[Browser]`. **Hover has a touch equivalent.** Anything shown on mouse hover in M4 and M5, such as a member's force tooltip, is shown on touch by tapping the member, and dismissed by tapping empty space.
   - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* no change. With the Erase tool, a tap removes the piece (no hover preview on touch); the faded preview shows only during a press and hold on a joint (AC-M19-01).
+  - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* opening Force Analysis by touch switches to Select, so a tap inspects a piece, and closing it returns your tool (AC-M19-13).
 - **AC-M12-16** `[Browser]`. **Select tool by touch.** Selecting, dragging joints (with live validity feedback) and deleting with the toolbar button all work by touch, using the touch radii from AC-M12-03.
   - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* selecting and dragging joints by touch stay; deleting by touch moves to the Erase tool (AC-M19-01, AC-M19-03), since the toolbar Delete button is gone.
 
@@ -66,6 +67,7 @@
   - The load-case dropdown and the vehicle-position slider can be used with a finger: the slider's thumb is at least 44 px tall, and dragging it moves the vehicle.
   - Tapping a joint with the Select tool opens its free body diagram.
   - In portrait, the free body diagram panel isn't cut off. If it's taller than the space it has, it scrolls.
+  - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* as AC-M12-15; Erase is off while Force Analysis is open (AC-M19-13).
 - **AC-M12-19** `[Browser]`. **No keyboard needed.** Every action that has a keyboard shortcut also has an on-screen control:
   - building: B, V, M, G, F, Delete, Esc, Ctrl/⌘+Z and Ctrl/⌘+Y;
   - Test mode: T, P, S and Esc;

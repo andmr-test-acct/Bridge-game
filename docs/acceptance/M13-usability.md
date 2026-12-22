@@ -229,6 +229,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Overloaded members are drawn as before in both modes.
   - The mode applies to the compare view's panes too. It's kept across levels for the session, but not saved (`getAnalysis().colourMode`).
   - *Revised 2026-12-08 (M13e build; the user agreed):* the overload note ("N overloaded (drawn thick)") is its own span, `analysis-overloaded`, beside `analysis-scale`, so the scale label reads exactly as above in both modes. "For the session" means until the page reloads: the mode lives in memory only. The third test unlocks Soft ground before it sets the mode, because the unlock helper reloads the page.
+  - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* "% of capacity" is the default, and one line explains the mode that's on (AC-M19-14).
 - **AC-M13-17** `[Browser]` (audit #9 and §5; revises AC-M9-14). **See it zooms in, and its labels don't pile up.**
   - **The zoom:** after See it, the camera frames the focus (the member, anchor, joints, gap line or point) together with the free body diagram's joint. They sit inside the free scene rectangle, with their box (at least 4 m wide) filling at most half its width, within the zoom limits. `autoFrame` is then false, so opening panels doesn't undo the zoom.
   - **The labels:** in a free body diagram, no two force labels (the kN values) overlap, and no force label overlaps an ID label (AC-M4-23). That's checked through `getDrawnLabels()`'s boxes, on the starter levels' See it targets. Labels move outwards along their arrows to make room.
@@ -253,6 +254,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **The plain lead uses none of these words** (ignoring case): chord, ∝, moment, ÷, compression, tension, utilisation, capacity, kN, strut. AC-M9-10's key phrases ("∝ 1/L²", "÷ depth", "only pull" and so on) now appear in **The physics**, and its tests move there.
   - "What happened", the fixes and See it are unchanged (AC-M9-11), apart from the level-aware fix below.
   - **The plain leads**, word for word (`{…}` is filled in from the card):
+  - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* `mechanism` gains the variants `bare-road` and `loose-tops`, each with its own plain lead (AC-M19-12).
 
   | Rule (variant) | Plain lead (`why`) |
   |---|---|
