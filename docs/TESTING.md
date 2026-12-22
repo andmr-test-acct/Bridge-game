@@ -48,7 +48,8 @@ The acceptance criteria for every milestone are in [`docs/acceptance/`](acceptan
 | Status | Acceptance tests | Effect on CI |
 |---|---|---|
 | `done` | Run | **Blocks** if any fail |
-| `in-progress` | Run | Reported, but doesn't block, so you can watch them turn green |
+| `in-progress`, with a `built` list | Only the built criteria's run | **Blocks** if any fail: those criteria are finished (*revised 2026-12-22*) |
+| `in-progress`, no `built` list | Run | Reported, but doesn't block, so you can watch them turn green |
 | `planned` | Skipped | None |
 
 A milestone that's in progress can list the criteria built so far, so that only their tests run (the others stay as good as planned until their slice is built). The list goes under a separate top-level `built` key, and every milestone value stays a plain status string:
@@ -123,11 +124,11 @@ These are the player journeys that E2E tests cover. Each one starts in the miles
   | `npm run probe -- <level-id>` | What the physics does with a level and a design: cost, static worst case, simulation outcome, first failure and diagnosis card. Options `--design <file>`, `--wrong <id>`, `--heavier <factor>`, `--margin`, `--level-file <file>`, `--json`. Run it before writing any number into a criterion |
   | `npm run acceptance:logic` | Every acceptance test that runs in Vitest, with no filtering by status. Useful while working on a milestone |
   | `npm run acceptance:browser` | Every acceptance test that runs in Playwright, with no filtering by status. Set `BRIDGE_SKIP_BUILD=1` to reuse existing builds instead of rebuilding, and `BRIDGE_FAST_FAIL=1` for short waits (2 s, 20 s a test) when checking that new tests fail for the right reason |
-- **Environment variables for browser tests:** `BRIDGE_WORKERS=<n>` sets the number of Playwright workers (default 2 locally, 1 in CI); `BRIDGE_REAL_CLOCK=1` turns the fake clock off; `BRIDGE_SKIP_BUILD=1` and `BRIDGE_FAST_FAIL=1` as above.
+- **Environment variables for browser tests:** `BRIDGE_WORKERS=<n>` sets the number of Playwright workers (default 2); `BRIDGE_REAL_CLOCK=1` turns the fake clock off; `BRIDGE_SKIP_BUILD=1` and `BRIDGE_FAST_FAIL=1` as above.
 - **Test hook contract:** `tests/support/hook.ts` defines the shape of `window.__bridgeTest` that the tests rely on. Each milestone extends it, and the app must implement it in test builds.
 - **Determinism:** tests never depend on wall-clock time or unseeded randomness. The simulation runs on a fixed timestep. Browser tests used to wait for each run in real time (about 15 s a crossing); since 2026-12-07 they use a fake clock (next point).
 - **Fake clock** (decided 2026-12-07, `docs/test-speed-measurements.md`): `useTestBuild()` installs Playwright's clock in every test's page. Time flows as normal, so nothing else changes, until a helper that waits for a run (`runTest`, so also `failFixture` and `passWithReference`) runs it forward quickly with `fastForwardUntil` (`tests/support/clock.ts`). The game steps the same fixed frames from the time between animation frames, so results and replays are identical; they arrive about twice as fast overall. A file whose criterion is about real-time playback opts out with `useTestBuild({ realClock: true })`. M14's scenery clock (`setSceneryClock`) and effects driven by simulation frames don't depend on it.
-- **Workers:** Playwright runs 2 spec files at a time locally (3 measured clean except AC-M13-21, which fails more often under load) and 1 in CI. The tests in one file run in order on one worker; tests must not share state.
+- **Workers:** Playwright runs 2 spec files at a time locally and, since 2026-12-22, in CI (a public repository's machines have 4 CPUs; if the repository goes private they have 2, so measure again; numbers in `docs/test-speed-review-2026-12-22.md`). The tests in one file run in order on one worker; tests must not share state.
 - **Layout and measured values** use tolerances, not exact equality. Test support code doesn't copy app logic; where it must, a guard test compares the copy with the app (as `ui-only-view.spec.ts` does for `initialView`).
 - **Browser tests read state, not pixels.** They inspect game state through a test hook, `window.__bridgeTest`, which only exists in test builds. Screenshot comparisons are avoided because they tend to fail randomly.
 - **Physics oracles:** physics tests compare against values worked out by hand or with an independent method, stored next to each fixture with its tolerance.

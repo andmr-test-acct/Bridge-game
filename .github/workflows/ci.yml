@@ -98,9 +98,6 @@ jobs:
           - { group: f, milestones: 'M5,M11,M13' }
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Two spec files at a time (trial, 2026-12-22): one worker was the setting for the smaller machines of a private repository.
-    env:
-      BRIDGE_WORKERS: '2'
     steps:
       - uses: actions/checkout@v4
 
@@ -151,9 +148,6 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Two spec files at a time (trial, 2026-12-22): one worker was the setting for the smaller machines of a private repository.
-    env:
-      BRIDGE_WORKERS: '2'
     steps:
       - uses: actions/checkout@v4
 

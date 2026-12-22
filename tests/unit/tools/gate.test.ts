@@ -83,9 +83,12 @@ describe('classify / exitCode', () => {
     expect(classify('in-progress', 'passed').label).toBe('passed');
   });
 
-  it('failures block only for done milestones', () => {
+  it('failures block for done milestones, and for the built criteria of one in progress', () => {
     expect(classify('done', 'failed')).toEqual({ label: 'failed (blocking)', blocking: true });
     expect(classify('in-progress', 'failed')).toEqual({ label: 'failed (non-blocking)', blocking: false });
+    expect(classify('in-progress', 'failed', true)).toEqual({ label: 'failed (blocking)', blocking: true });
+    expect(classify('in-progress', 'passed', true).blocking).toBe(false);
+    expect(classify('planned', undefined, true).blocking).toBe(false);
   });
 
   it('a milestone with no tests counts as failed', () => {
