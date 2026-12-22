@@ -30,6 +30,18 @@ The three-milestone review that `docs/TESTING.md` §7, rule 8 asks for. It follo
 
 **Measured on PR #66 (the six-job split, merged 2026-12-22).** The whole CI run took 8.0 minutes, against 19.8 for PR #64's. The slowest group, M14, took 7.6 minutes (6 min 26 s of tests); the other five took 4.6 to 6.6. That is at the slow end of the projection (6 to 7.5 minutes). M14 on its own now sets the time, so splitting its tests in two is the next step if CI needs to be faster.
 
+**The two slow calibration runs, measured 2026-12-22** (this container, about half the speed of the fastest CI machine; the tool's own options for each run, seed 1, a 20-minute limit instead of 5):
+
+| Run | Steps done | Time | Design found |
+|---|---|---|---|
+| Heavy river `no-pier-no-steel` | 300 of 300 | 10 min 3 s | None |
+| The canyon `no-cable`, 1 step asked for | 1 of 1 | 4 min 28 s | None |
+| The canyon `no-cable` | **55 of 300, stopped by the limit** | 20 min 19 s | None |
+
+- **The canyon is cut off in every CI run** (303 to 313 s). Its start-up is most of the 5 minutes, and each step takes about 17 s here. All 300 steps would take about 90 minutes here (estimated).
+- **Heavy river depends on the machine:** it finished on 22 December (288 s) and was almost certainly cut off on 19 and 20 December (301 and 303 s).
+- **The check doesn't say so.** `optimize-level --check` prints the time-limit message for a level's main run only, not for its restricted runs.
+
 ## 2. Problems found on the way
 
 1. **A test is failing on `main` and nothing blocks it.** AC-M18-01's guard fails because `tests/integration/bridge-card-view.test.ts` (added in PR #59) imports the pack. M18 is `in-progress`, so CI only reports it. PR #59 and PR #63 both merged with it failing.
