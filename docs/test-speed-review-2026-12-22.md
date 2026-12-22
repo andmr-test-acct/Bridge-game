@@ -1,6 +1,6 @@
 # Build speed review (2026-12-22)
 
-The three-milestone review that `docs/TESTING.md` §7, rule 8 asks for. It follows `docs/test-speed-measurements.md` (2026-12-07). **Agreed 2026-12-22 (the user):** proposal 1 (six acceptance jobs), and the AC-M18-01 fix from proposal 6 (not its gating change). `bridge-card-view.test.ts` moved to `tests/unit/ui/`, where the guard allows a test written since M18 to read the pack. Proposal 3 (trim the handoff files) was agreed and done the same day: `docs/history/` holds exact copies of the old ones. The other proposals are still open. Sources: every GitHub Actions run since 1 December, the job logs of three full runs (20 and 22 December), the commit history, and timing runs in this container.
+The three-milestone review that `docs/TESTING.md` §7, rule 8 asks for. It follows `docs/test-speed-measurements.md` (2026-12-07). **Agreed 2026-12-22 (the user):** proposal 1 (six acceptance jobs), and the AC-M18-01 fix from proposal 6 (not its gating change). `bridge-card-view.test.ts` moved to `tests/unit/ui/`, where the guard allows a test written since M18 to read the pack. Proposal 3 (trim the handoff files) was agreed and done the same day: `docs/history/` holds exact copies of the old ones. Proposal 2 was changed when measured (the user agreed, 2026-12-22): the calibration check runs in three parallel parts and says when a run was cut off, and **no step counts change**. Full CI already takes about 8 minutes, so a check of 7 to 8 minutes holds nothing up, and fewer steps would only weaken it. The other proposals are still open. Sources: every GitHub Actions run since 1 December, the job logs of three full runs (20 and 22 December), the commit history, and timing runs in this container.
 
 ## 1. Where the time goes
 
@@ -29,6 +29,18 @@ The three-milestone review that `docs/TESTING.md` §7, rule 8 asks for. It follo
 **Added after PR #64 (M19a's tests, merged 13:01 UTC).** `acceptance-m10-m12` took 19.8 minutes, the slowest run so far; every other job had finished in 7.5 minutes or less. It ran the same milestones as PR #59 (M19 is `planned`, so it was skipped), but each took about 20% to 85% longer: M14 5 min 59 s, M18 4 min 18 s, M10 1 min 26 s. The likely cause is a slower GitHub machine. With proposal 1's split, the longest job at these timings would have been about 7.5 minutes. The PR changed nothing in `src/`, so it is also a case for proposal 8.
 
 **Measured on PR #66 (the six-job split, merged 2026-12-22).** The whole CI run took 8.0 minutes, against 19.8 for PR #64's. The slowest group, M14, took 7.6 minutes (6 min 26 s of tests); the other five took 4.6 to 6.6. That is at the slow end of the projection (6 to 7.5 minutes). M14 on its own now sets the time, so splitting its tests in two is the next step if CI needs to be faster.
+
+**The two slow calibration runs, measured 2026-12-22** (this container, about half the speed of the fastest CI machine; the tool's own options for each run, seed 1, a 20-minute limit instead of 5):
+
+| Run | Steps done | Time | Design found |
+|---|---|---|---|
+| Heavy river `no-pier-no-steel` | 300 of 300 | 10 min 3 s | None |
+| The canyon `no-cable`, 1 step asked for | 1 of 1 | 4 min 28 s | None |
+| The canyon `no-cable` | **55 of 300, stopped by the limit** | 20 min 19 s | None |
+
+- **The canyon is cut off in every CI run** (303 to 313 s). Its start-up is most of the 5 minutes, and each step takes about 17 s here. All 300 steps would take about 90 minutes here (estimated).
+- **Heavy river depends on the machine:** it finished on 22 December (288 s) and was almost certainly cut off on 19 and 20 December (301 and 303 s).
+- **The check doesn't say so.** `optimize-level --check` prints the time-limit message for a level's main run only, not for its restricted runs.
 
 ## 2. Problems found on the way
 

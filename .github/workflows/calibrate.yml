@@ -2,6 +2,8 @@
 # seed and steps, and fails when a level's best cost has moved by more than 10%. It runs on pull requests that touch
 # what the costs depend on, and on demand. There is no schedule: with limited GitHub access, a nightly failure would go
 # unseen (decision 5). Locally: npm run calibrate-check.
+# It runs in three parts side by side (revised 2026-12-22, build speed): the two levels that take longest, and everything
+# else. A new level falls into "the-rest" by itself; tests/unit/tools/calibrate-check.test.ts checks that the parts match.
 name: Calibration check
 
 on:
@@ -27,10 +29,18 @@ concurrency:
 
 jobs:
   calibrate:
+    name: calibrate (${{ matrix.part }})
     # Not on a draft pull request (revised 2026-12-01, Actions minutes): it runs once the pull request is ready.
     if: github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: heavy-river, levels: '--only heavy-river' }
+          - { part: the-canyon, levels: '--only the-canyon' }
+          - { part: the-rest, levels: '--except heavy-river,the-canyon' }
     steps:
       - uses: actions/checkout@v4
 
@@ -43,5 +53,5 @@ jobs:
         run: npm ci
 
       # Each level runs its stored steps; the tool's own 300 s safety limit stops a runaway one.
-      - name: Re-run the optimiser on every calibrated level
-        run: npm run optimize-level -- --all --check
+      - name: Re-run the optimiser on this part's calibrated levels
+        run: npm run optimize-level -- --all --check ${{ matrix.levels }}

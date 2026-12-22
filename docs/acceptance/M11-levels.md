@@ -145,6 +145,8 @@ These checks use M10's restricted runs (AC-M10-16). Their results are stored and
     - re-run each stored `design` with the margin (AC-M10-07) and recompute its cost. A result that no longer passes, or whose cost has moved by more than 10%, fails with the M10 drift message.
   - **`npm run calibrate-check`** (M10 decision 5: on pull requests that touch physics, materials, vehicles, levels or validation, and on demand) also re-runs every restricted run with its stored seed and steps. It fails when a condition no longer holds.
   - *Revised 2026-12-16 (M16 pier placement): new run keys `one-pier`, `two-piers`, `deep-pier` and `no-pier-no-steel`; `pier-with` and `pier-without` are retired for the two rivers (AC-M16-04).*
+  - *Revised 2026-12-22 (agreed with the user): when the time limit cuts off a restricted run, `calibrate-check` says so and how far it got, and doesn't say "still finds no design, as recorded". It doesn't fail for that alone.*
+  - *Note 2026-12-22: The canyon's `no-cable` result is stored as "no design, 300 steps", but the longest run measured since reached 55 steps (20 minutes) and found none. In CI it's cut off at 5 minutes every time. Heavy river's `no-pier-no-steel` run was confirmed over all 300 steps. See `docs/test-speed-review-2026-12-22.md`.*
 
 ## Player experience
 - **AC-M11-10** `[Browser]` (TESTING §5). *Revised 2026-11-22 for M8, and again 2026-11-29.* **WF-11, the full campaign.**
