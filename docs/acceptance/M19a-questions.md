@@ -21,7 +21,7 @@ The criteria are in [M19-usability.md](M19-usability.md), written to the recomme
 - (b) Orange outline.
 - (c) Red anyway (as the review suggested), since Force Analysis is a separate view.
 
-**Q5. Erase with the mirror tool on.**
+**Q5. Erase with the mirror tool on.** *Answered 2026-12-22: (a).*
 - **(a) Recommended:** Erase removes only the piece you click, as Delete does today. The mirror tool stays a placing aid (its rework is out of scope).
 - (b) Erase also removes the mirrored piece, if one is there exactly (one undo for both).
 
@@ -31,13 +31,13 @@ The criteria are in [M19-usability.md](M19-usability.md), written to the recomme
 - **6.3 When some road already exists.** **(a) Recommended:** disabled once any Road piece is on the bridge; Undo or "Clear everything" brings it back. Simple and predictable. (b) It fills only the missing stretches (harder: your joints may not be on 2 m points).
 - **6.4 Undo.** **(a) Recommended:** the whole road is one undo step. (b) One undo per piece.
 
-**Q7. Milestone number and name.** **(a) Recommended:** M19a, "Editing", criteria AC-M19-01 to 09, in `docs/acceptance/M19-usability.md`; M19b continues the IDs. (b) Another number or name (say which).
+**Q7. Milestone number and name.** *Answered 2026-12-22: (a).* **(a) Recommended:** M19a, "Editing", criteria AC-M19-01 to 09, in `docs/acceptance/M19-usability.md`; M19b continues the IDs. (b) Another number or name (say which).
 
-**Q8. Which levels open on 0.5 m?** (Not in the brief, but the rule needs it.)
+**Q8. Which levels open on 0.5 m?** *Answered 2026-12-22: (a).* (Not in the brief, but the rule needs it.)
 - **(a) Recommended:** every level whose `gridSpacing` is 1: the main ten, the sandbox, and the later 1 m world levels (Railway truss, Cable-stayed, Cantilever). Finer grids open on their own (Stone arch and viaduct 0.25 m). One simple rule.
 - (b) Only the main ten; the sandbox and 1 m world levels stay on 1 m.
 
-**Q9. A keyboard shortcut for Erase.**
+**Q9. A keyboard shortcut for Erase.** *Answered 2026-12-22: (a).*
 - **(a) Recommended:** E (free today). Added to AC-M12-19's list; the button covers touch. No shortcut for Lay road.
 - (b) No shortcut.
 
