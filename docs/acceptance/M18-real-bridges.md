@@ -694,7 +694,7 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 
 ### Play-test changes (M18b3, *Revised 2026-12-22*, the user's play-test)
 - **AC-M18-16 / 17 / 49, the card:** it shows **`about`** (about the bridge) in place of `why`. `bridge-card-why` becomes `bridge-card-about`. The physics line moves to the book.
-- **AC-M18-50, the book:** after `about` come `bridge-book-more` ("More like this: …", left out when `more` is empty) and `bridge-book-why` (the card's `why`). Both only on open spreads.
+- **AC-M18-50, the book:** after `about` come `bridge-book-more` ("More like this: …", left out when `more` is empty) and `bridge-book-why` ("Why this structure works: " then the card's `why`; lead-in added 2026-12-22, the user). Both only on open spreads.
 - **AC-M18-48, the `about` lines** (each two sentences, from verified rows of the facts file; wording to be confirmed by the user):
   - Stone arch: "A Roman emperor, Trajan, ordered it built to cross the Tagus. Its six arches are all different widths, from under 14 m to nearly 29 m, and the bridge was originally 190 m long."
   - Stone viaduct: "It replaced a bridge wrecked by a flood in 1342, and was Prague's only crossing of the Vltava until 1841. In 1496 one of its own arches fell after the water undermined a pillar."

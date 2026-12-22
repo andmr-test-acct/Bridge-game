@@ -86,7 +86,7 @@ test('AC-M18-50: an open spread shows the drawing, a stamp with the name, place 
   expect(stampText, 'no date on the stamp').not.toMatch(/\d/);
   for (const [id, text] of [['name', c.name], ['place', c.place], ['year', c.year], ['span', c.span], ['about', c.about]] as const) await expect(byTestId(page, `bridge-book-${id}`), id).toHaveText(text);
   // M18b3 revision (2026-12-22, play-test): the book also lists similar bridges and ends with the `why` line.
-  await expect(byTestId(page, 'bridge-book-why')).toHaveText(c.why);
+  await expect(byTestId(page, 'bridge-book-why')).toHaveText(`Why this structure works: ${c.why}`); // M18b3 revision (2026-12-22, the user: the line's lead-in)
   if (c.more.length) for (const m of c.more) await expect(byTestId(page, 'bridge-book-more')).toContainText(m);
   else await expect(byTestId(page, 'bridge-book-more')).toHaveCount(0);
   const link = byTestId(page, 'bridge-book-link');

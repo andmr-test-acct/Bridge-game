@@ -167,7 +167,7 @@ export function mountBridgeCard(root: HTMLElement, game: Game): BridgeCardView {
         chips,
         el('p', { class: 'bridge-book-about', 'data-testid': 'bridge-book-about' }, card.about),
         ...(card.more.length ? [el('p', { class: 'bridge-book-more', 'data-testid': 'bridge-book-more' }, `More like this: ${listAnd(card.more)}.`)] : []),
-        el('p', { class: 'bridge-book-why', 'data-testid': 'bridge-book-why' }, card.why),
+        el('p', { class: 'bridge-book-why', 'data-testid': 'bridge-book-why' }, `Why this structure works: ${card.why}`),
         el('div', { class: 'bridge-book-actions' }),
       );
       right.lastElementChild!.append(link, play);
