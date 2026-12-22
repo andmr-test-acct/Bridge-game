@@ -78,10 +78,12 @@ Drafted 2026-12-22. **Approved by the user 2026-12-22:** First crossing, Wider g
 
 ## The canyon
 
+*Hint 2 redrafted 2026-12-22: the user asked for it to give away less. Awaiting their OK.*
+
 | | Today | New | Why? |
 |---|---|---|---|
 | Hint 1 | The canyon is too deep and too wide for any support in the middle: no pier, nothing to build on. The high rock on both walls is your anchor point. | The canyon is too deep for piers. The high rock on both walls is firm, so that's what you can use. | A 24 m bridge resting only on the banks is pulled apart along the bottom. |
-| Hint 2 | Don't build up from the road; hang the deck from above. A cable strung between the high anchors can carry the deck through hangers, so the deck needs little more than a light truss. | Hang the road from above. Run a line of cables from one high rock to the other, dipping in the middle, and hang the road from it. The road still needs triangles to keep it stiff. | Engineers call this a suspension bridge. Cables only pull, and pulling is all it takes to hold the road up. |
+| Hint 2 | Don't build up from the road; hang the deck from above. A cable strung between the high anchors can carry the deck through hangers, so the deck needs little more than a light truss. | You can't hold the road up from below, so hang it from above. Which material only pulls, and what firm rock could you tie it to? The road still needs its triangles. | Engineers call this a suspension bridge. Cables only pull, and pulling is all it takes to hold the road up. |
 
 *Checked:* No cables: "M6 road tension 293%". Reference (13 cable pieces): 89%.
 
