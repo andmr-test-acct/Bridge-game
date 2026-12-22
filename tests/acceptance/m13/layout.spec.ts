@@ -1,3 +1,4 @@
+// M19a revision (slice 2), 2026-12-22: AC-M13-03: no Delete button, so no "Delete’s label" case; "Erase on" is added as a state (AC-M19-08).
 // Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // Revised 2026-12-08 for AC-M14-33: "More below" is its words plus a chevron-down icon (an svg after the words), not the glyph "▾": the text reads "More below".
 // Revised 2026-12-07 (planning chat): the AC-M13-01 band test passes its size to failFixture, so the page isn't reset to 1024 × 700.
@@ -290,8 +291,12 @@ for (const [name, size, dims] of VIEWPORTS) {
       await clickAt(page, { x: 2, y: 0 });
       await expectSame(idle, 'a joint selected');
       await clickAt(page, { x: 8.3, y: -3 });
-      await expect(byTestId(page, 'delete'), 'fixture check: the pier selected').toHaveText('Sell pier ($1,500)');
+      expect((await page.evaluate(() => window.__bridgeTest!.getEditor())).selection, 'fixture check: the pier selected').toEqual({ kind: 'pier', id: 'P1' }); // M19a revision
       await expectSame(idle, 'a pier selected');
+      await byTestId(page, 'tool-erase').click(); // M19a revision
+      await expect(byTestId(page, 'tool-erase')).toHaveAttribute('aria-pressed', 'true'); // M19a revision
+      await expectSame(idle, 'Erase on'); // M19a revision
+      await byTestId(page, 'tool-build').click(); // M19a revision
       await byTestId(page, 'test-start').click();
       await expectSame(idle, 'Test mode');
       await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });

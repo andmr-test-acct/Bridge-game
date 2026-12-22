@@ -1,3 +1,4 @@
+// M19a revision (slice 2), 2026-12-22: AC-M14-33: the Delete button is gone, so its recorded tooltip is skipped (AC-M19-03).
 // M14e1 acceptance, icons in the browser (AC-M14-33's [Browser] part). docs/acceptance/M14-visual-polish.md, "M14e1".
 //
 // Contract (src/ui/chrome.ts icon(name, px), used by the toolbar, replay bar, result panel, explanation, hint panel and screens):
@@ -154,7 +155,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
         }
         // Tooltips are unchanged (the hint button's title is AC-M14-35's).
         for (const [id, title] of Object.entries(TITLES[state] ?? {})) {
-          if (id === 'hint-button') continue;
+          if (id === 'hint-button' || id === 'delete') continue; // M19a revision: no Delete button
           // Revised 2026-12-09 (M14e1 build; the user agreed): titles.json kept the last control per id, so read the last.
           const now = await byTestId(page, id).last().getAttribute('title');
           expect(now, `${state}: title of ${id}`).toBe(title);

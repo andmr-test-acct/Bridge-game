@@ -1,8 +1,10 @@
+// M19a revision (slice 2), 2026-12-22: the journey also removes a member with the Erase tool (AC-M19-01).
 // WF-01 Editing session (docs/TESTING.md §5): place members with grid snap,
 // switch materials, use the mirror tool, change a material, drag a joint,
 // delete, then undo and redo the whole session. Design and HUD stay
 // consistent throughout.
 import { expect, test, type Page } from '@playwright/test';
+import { MATERIALS } from '../../src/core/materials'; // M19a revision
 import { byTestId, clickAt, cost, design, dragFromTo, editor, jointAt, openLevel, placeMember, useTestBuild } from '../support/game';
 
 const build = useTestBuild();
@@ -61,6 +63,17 @@ test('WF-01: editing session with snap, materials, mirror, drag, delete and full
   expect((await design(page)).members).toHaveLength(5);
   await expectHudConsistent(page);
 
+  // Erase the mirrored diagonal on the right: one click, one member. // M19a revision
+  const beforeErase = { design: await design(page), cost: await cost(page) }; // M19a revision
+  await byTestId(page, 'tool-erase').click(); // M19a revision
+  await clickAt(page, { x: 7.5, y: -1.5 }); // M19a revision
+  const erased = await design(page); // M19a revision
+  expect(erased.members, 'one member gone').toHaveLength(4); // M19a revision
+  expect(beforeErase.design.members.filter((m) => !erased.members.some((n) => n.id === m.id)).map((m) => m.material)).toEqual(['wood']); // M19a revision
+  expect(jointAt(erased, { x: 7, y: -1 }), 'and its joint, left with no member').toBeUndefined(); // M19a revision
+  expect(Math.abs(beforeErase.cost - (await cost(page)) - Math.SQRT2 * MATERIALS.wood.costPerMetre), 'its cost comes off').toBeLessThanOrEqual(1); // M19a revision
+  await expectHudConsistent(page); // M19a revision
+
   // Undo the whole session, then redo it.
   const final = await design(page);
   const finalCost = await cost(page);
@@ -71,7 +84,7 @@ test('WF-01: editing session with snap, materials, mirror, drag, delete and full
     await expectHudConsistent(page);
     expect(undos).toBeLessThan(20);
   }
-  expect(undos).toBe(7);
+  expect(undos).toBe(8); // M19a revision: the Erase click is one more step
   expect(await design(page)).toMatchObject({ joints: [], members: [] }); // getDesign() also reports origin (M8)
   await expect(byTestId(page, 'hud-cost')).toHaveText('$0');
 

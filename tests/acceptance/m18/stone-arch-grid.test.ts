@@ -1,3 +1,4 @@
+// M19a revision, 2026-12-22 (AC-M19-04): 1 m levels and odd spacings now open on 0.5 m, not 1 m.
 // M18a2 acceptance: the snap opens at the level's grid (Conventions (M18a2), "The snap opens at the level's grid"; AC-M18-13). Logic only.
 // Added 2026-12-19 (the user: the Stone arch must open on "Grid 0.25 m"; the design-reviewer saw it open on "Grid 1 m").
 //
@@ -21,16 +22,16 @@ describe('AC-M18-13: a new Builder opens at the level’s grid', () => {
     expect(builderFor(level).gridSize).toBe(0.25);
   });
 
-  it('AC-M18-13: First crossing and the sandbox (gridSpacing 1) still open on 1 m', () => {
+  it('AC-M18-13: First crossing and the sandbox (gridSpacing 1) open on 0.5 m', () => { // M19a revision
     const first = LEVELS.find((l) => l.id === FIRST_CROSSING)!;
     expect(first.gridSpacing, 'fixture check: First crossing asks for 1').toBe(1);
-    expect(builderFor(first).gridSize).toBe(1);
-    expect(builderFor(DEFAULT_LEVEL).gridSize).toBe(1);
+    expect(builderFor(first).gridSize).toBe(0.5); // M19a revision
+    expect(builderFor(DEFAULT_LEVEL).gridSize).toBe(0.5); // M19a revision
   });
 
-  it('AC-M18-13: a spacing that is not one of the snap sizes (here 0.4) opens on 1 m; 0.5 opens on 0.5 m', () => {
+  it('AC-M18-13: a spacing that is not one of the snap sizes (here 0.4) opens on 0.5 m; so does 0.5', () => { // M19a revision
     expect(GRID_SIZES as readonly number[], 'fixture check: the snap sizes').toEqual([1, 0.5, 0.25]);
-    expect(builderFor({ ...stoneArch(), gridSpacing: 0.4 }).gridSize).toBe(1);
+    expect(builderFor({ ...stoneArch(), gridSpacing: 0.4 }).gridSize).toBe(0.5); // M19a revision
     expect(builderFor({ ...stoneArch(), gridSpacing: 0.5 }).gridSize).toBe(0.5);
   });
 

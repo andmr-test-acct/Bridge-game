@@ -1,3 +1,4 @@
+// M19a revision (slice 2), 2026-12-22: AC-M16-12: the "Sell pier" label is gone; each pier sold with Erase takes its own price off (AC-M19-03).
 // M16b acceptance, the browser half of AC-M16-11 (taps by touch on Heavy river, iPad landscape 1024 x 768 at DPR 2) and the Sell
 // label of AC-M16-12. Plays the BUNDLED (new) rivers, default camera. Fake clock (useTestBuild).
 //
@@ -103,7 +104,7 @@ test('AC-M16-11: with the Build tool a tap inside a slot’s column in the build
   expect(await bought(page), 'no pier bought').toEqual([]);
 });
 
-test('AC-M16-12: Sell’s label names the selected pier’s own price: "Sell pier ($3,400)" for P1, "Sell pier ($2,150)" for P2 (River crossing, several bought)', async ({ page }) => {
+test('AC-M16-12: each pier sells for its own price: erasing P1 takes $3,400 off, P2 $2,150 (River crossing, several bought)', async ({ page }) => { // M19a revision
   await openAt(page, build.url(), IPAD_LANDSCAPE, 'river-crossing');
   const fingers = await Fingers.on(page);
   const level = await page.evaluate(() => window.__bridgeTest!.getLevel());
@@ -118,12 +119,14 @@ test('AC-M16-12: Sell’s label names the selected pier’s own price: "Sell pie
   }
   expect((await bought(page)).sort(), 'three piers').toEqual(['P1', 'P2', 'P3']);
   expect(await page.evaluate(() => window.__bridgeTest!.getCost()), 'allowed over budget: 3,400 + 2,150 + 2,150').toBe(7700);
-  await byTestId(page, 'tool-select').tap();
-  for (const [id, label] of [['P1', 'Sell pier ($3,400)'], ['P2', 'Sell pier ($2,150)']] as const) {
+  await byTestId(page, 'tool-erase').tap(); // M19a revision: there is no Sell button; Erase sells the pier you tap
+  for (const [id, price] of [['P1', 3400], ['P2', 2150]] as const) { // M19a revision
     const s = level.pierSlots.find((q) => q.id === id)!;
     const top = await screen(page, { x: s.x, y: 0 });
     const bed = (await screen(page, { x: s.x, y: s.bottomY })).y;
+    const before = await page.evaluate(() => window.__bridgeTest!.getCost()); // M19a revision
     await fingers.tap({ x: top.x, y: (buildBottom + bed) / 2 });
-    await expect(byTestId(page, 'delete'), `${id} selected`).toHaveText(label);
+    await expect.poll(() => bought(page), `${id} sold`).not.toContain(id); // M19a revision
+    expect(await page.evaluate(() => window.__bridgeTest!.getCost()), `${id}: its own price comes off`).toBe(before - price); // M19a revision
   }
 });

@@ -1,3 +1,4 @@
+// M19a revision (slice 2), 2026-12-22: a pier is sold with Erase in place of the "Sell pier" button (AC-M19-03).
 // M18b3 copy of tests/acceptance/m18/stone-viaduct-touch.spec.ts: AC-M18-20 as revised for four pier slots (P1 8, P2 16, P3 6, P4 18): all four show $1,700 and are bought and sold by tap, each with a 44 x 44 px tap area. Everything else is identical. Changed lines end `// M18b3 revision`.
 // M18b1 acceptance: the Stone viaduct by touch (AC-M18-20). iPad landscape (1024 x 768, DPR 2), the shipped second pack, from a save
 // with stars on 8 main levels and on the Stone arch (tests/fixtures/progress/m18-stars-1-to-8-and-stone-arch.json). Fake clock.
@@ -89,14 +90,14 @@ test('AC-M18-20: with the Stone arch passed the Stone viaduct is open (level 2);
     expect(await bought(page)).not.toContain(id);
     await fingers.tap(at);
     await expect.poll(() => bought(page), `${id} bought by tap`).toContain(id);
-    // Sell it: select it with the Select tool (a tap), then the Delete button reads "Sell pier ($1,700)" (M16, AC-M16-12).
-    await byTestId(page, 'tool-select').tap();
+    // Sell it with the Erase tool: one tap on the pier (AC-M19-01). // M19a revision
+    const before = await page.evaluate(() => window.__bridgeTest!.getCost()); // M19a revision
+    const erase = (await byTestId(page, 'tool-erase').boundingBox())!; // M19a revision
+    expect(Math.min(erase.width, erase.height), 'Erase is touchable').toBeGreaterThanOrEqual(44); // M19a revision
+    await byTestId(page, 'tool-erase').tap(); // M19a revision
     await fingers.tap(at);
-    await expect(byTestId(page, 'delete'), `${id} selected`).toHaveText('Sell pier ($1,700)');
-    const del = (await byTestId(page, 'delete').boundingBox())!;
-    expect(Math.min(del.width, del.height), 'Sell is touchable').toBeGreaterThanOrEqual(44);
-    await byTestId(page, 'delete').tap();
     await expect.poll(() => bought(page), `${id} sold`).not.toContain(id);
+    expect(await page.evaluate(() => window.__bridgeTest!.getCost()), `${id}: $1,700 comes off`).toBe(before - 1700); // M19a revision
     await byTestId(page, 'tool-build').tap();
   }
   expect(await page.evaluate(() => window.__bridgeTest!.getCost()), 'bought and sold again: nothing owed').toBe(0);

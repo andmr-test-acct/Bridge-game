@@ -1,3 +1,4 @@
+// M19a revision (slice 2), 2026-12-22: the Delete button is gone; the Erase tool sells the pier (AC-M19-01, 03).
 // Revised 2026-12-16 for M16b (AC-M16-11): the Build tool's tap-to-sell and tap-to-buy test taps below the build area.
 // Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M9 acceptance: select a bought pier with the Select tool, then Delete sells it (AC-M9-24, decision 16, added
@@ -102,7 +103,7 @@ test('AC-M9-24: a click inside a bought pier’s block selects it, outlined in #
   const plain = await pixelAt(page, at);
 
   await selectPier(page);
-  await expect(byTestId(page, 'delete'), 'the Delete button is enabled').toBeEnabled();
+  await expect(byTestId(page, 'delete'), 'no Delete button').toHaveCount(0); // M19a revision
   await page.mouse.move(2, 2);
   await nextFrame(page);
   const outlined = await pixelAt(page, at);
@@ -127,7 +128,6 @@ test('AC-M9-24: a joint or member near the click still wins: the pier’s top is
   // 0.14 m from the top (6 px at zoom 40, inside the 12 px joint radius), also inside the block.
   await clickAt(page, { x: 8.1, y: -0.1 });
   expect(await selection(page), 'the pier’s top, as a joint').toEqual({ kind: 'joint', id: 'P1' });
-  await expect(byTestId(page, 'delete'), 'an anchor can’t be deleted').toBeDisabled();
   await page.keyboard.press('Delete');
   expect(await bought(page)).toBe(true);
   expect(await design(page)).toEqual(before);
@@ -148,12 +148,13 @@ test('AC-M9-24: an unbought slot can’t be selected: a click on its outline sel
   }
   expect(await cost(page)).toBe(before.cost);
   expect(await design(page)).toEqual(before.design);
-  await expect(byTestId(page, 'delete')).toBeDisabled();
+  await page.keyboard.press('Delete'); // M19a revision
+  expect(await design(page), 'nothing to delete').toEqual(before.design); // M19a revision
 });
 
 // ---- Selling it ----
 
-for (const how of ['Delete', 'Backspace', 'the delete button'] as const) {
+for (const how of ['Delete', 'Backspace', 'the Erase tool'] as const) { // M19a revision
   test(`AC-M9-24: with the pier selected, ${how} sells it with its members and orphaned joints, as one undo step; Undo brings it back, Redo sells it again`, async ({ page }) => {
     const level = river();
     const d = ONE(); // its member's far joint J1 has no other member, so it goes too
@@ -163,8 +164,10 @@ for (const how of ['Delete', 'Backspace', 'the delete button'] as const) {
     const before = { design: await design(page), cost: await cost(page) };
     expect(before.cost, 'fixture check: the cost as worked out here').toBe(costOf(level, d));
     await selectPier(page);
-    if (how === 'the delete button') await byTestId(page, 'delete').click();
-    else await page.keyboard.press(how);
+    if (how === 'the Erase tool') { // M19a revision
+      await byTestId(page, 'tool-erase').click(); // M19a revision
+      await clickAt(page, IN_BLOCK); // M19a revision
+    } else await page.keyboard.press(how); // M19a revision
 
     expect(await bought(page), 'sold').toBe(false);
     const now = await design(page);
@@ -240,8 +243,7 @@ test('AC-M9-24: selecting and selling are disabled in Test mode, on the result p
   const before = await design(page);
   await selectPier(page);
   const expectNoSale = async (where: string) => {
-    const del = byTestId(page, 'delete');
-    if (await del.isVisible()) await expect(del, `${where}: the Delete button`).toBeDisabled();
+    await expect(byTestId(page, 'delete'), `${where}: no Delete button`).toHaveCount(0); // M19a revision
     await page.keyboard.press('Delete');
     await page.keyboard.press('Backspace');
     expect(await bought(page), `${where}: still bought`).toBe(true);
@@ -302,7 +304,7 @@ test('AC-M9-24: selling is an edit: saved as the last design; with no members le
 test.describe('AC-M9-24: by touch, in iPad landscape', () => {
   test.use(IPAD);
 
-  test('AC-M9-24: a tap anywhere on the bought block selects the pier and the Delete button sells it; a tap on an unbought slot selects nothing', async ({ page }) => {
+  test('AC-M9-24: a tap anywhere on the bought block selects the pier and the Erase tool sells it; a tap on an unbought slot selects nothing', async ({ page }) => { // M19a revision
     await page.setViewportSize(IPAD_LANDSCAPE);
     const level = river();
     await onRiver(page, FULL());
@@ -313,12 +315,14 @@ test.describe('AC-M9-24: by touch, in iPad landscape', () => {
       await fingers.tap(await toScreen(page, p));
       expect(await selection(page), `a tap at (${p.x}, ${p.y})`).toEqual({ kind: 'pier', id: 'P1' });
     }
-    await byTestId(page, 'delete').tap();
+    await byTestId(page, 'tool-erase').tap(); // M19a revision
+    await fingers.tap(await toScreen(page, IN_BLOCK)); // M19a revision
     expect(await bought(page), 'sold by touch').toBe(false);
     expect(await cost(page)).toBe(costOf(level, sold(FULL())));
     await expect(byTestId(page, 'message')).toHaveText(soldMessage(4));
 
     // Now the slot isn't bought: a tap on it selects nothing and buys nothing.
+    await byTestId(page, 'tool-select').tap(); // M19a revision
     await fingers.tap(await toScreen(page, IN_BLOCK));
     expect(await selection(page)).toBeNull();
     expect(await bought(page)).toBe(false);

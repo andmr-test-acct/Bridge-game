@@ -34,7 +34,10 @@ export class BuilderInput {
     this.listen(target, 'pointerdown', (e) => this.onDown(e as PointerLike));
     this.listen(target, 'pointermove', (e) => this.onMove(e as PointerLike));
     this.listen(target, 'pointerup', (e) => this.onUp(e as PointerLike));
-    this.listen(target, 'pointercancel', (e) => this.onUp(e as PointerLike));
+    this.listen(target, 'pointercancel', (e) => {
+      if (this.game.builder.tool === 'erase') this.game.builder.abort(); // a cancelled press erases nothing
+      this.onUp(e as PointerLike);
+    });
     this.listen(target, 'pointerleave', (e) => {
       if ((e as PointerLike).pointerType !== 'touch') this.game.builder.pointerLeave();
     });
@@ -164,6 +167,8 @@ export class BuilderInput {
       b.setTool('build');
     } else if (key === 'v') {
       b.setTool('select');
+    } else if (key === 'e') {
+      b.setTool('erase');
     } else if (key === 'm') {
       b.toggleMirror();
     } else if (key === 'g') {

@@ -6,7 +6,8 @@
 import { getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects } from '../render/design-renderer';
 import type { Effect } from '../render/effects';
 import type { DrawnVehicle } from '../render/vehicle-looks';
-import type { DrawnStructure, PxBox } from '../render/structure';
+import { ERASE_DASH, type DrawnStructure, type PxBox } from '../render/structure';
+import { INK } from '../render/looks';
 import { waterLineOf } from '../core/moods';
 import { pierTapAreas } from '../ui/pier-taps';
 import { getLastScenery } from '../render/scenery-draw';
@@ -44,6 +45,11 @@ export interface TestHook {
   getDrawOrder(): string[];
   /** What the last frame drew on the main canvas: members, joints, anchors, piers, flag, build area (AC-M14-02 to 07). */
   getDrawnStructure(): DrawnStructure;
+  /** M19a: what the last frame drew faded because Erase would remove it, and the ring of a held joint (AC-M19-01). */
+  getErase(): {
+    faded: { kind: 'member' | 'joint' | 'pier'; id: string; alpha: number; outline: { colour: string; dash: number[] } | null }[];
+    hold: { jointId: string; progress: number } | null;
+  };
   /** M16b: the Build tool's pier tap areas at the current camera, in CSS px (AC-M16-11). */
   getPierTapAreas(): { id: string; rects: PxBox[] }[];
   /** What the last frame drew on the main canvas as vehicles, in drawing order (AC-M14-10, 11). */
@@ -207,6 +213,18 @@ export function createTestHook(app: HookTarget): TestHook {
     getLayout: () => app.layoutInfo?.() ?? { viewport: app.camera.viewport, freeRect: { x: 0, y: 0, ...app.camera.viewport }, regions: [], sceneBox: { x: 0, y: 0, width: 0, height: 0 }, framedBuildArea: null, sunPlacedAt: null, autoFrame: true },
     getDrawOrder: () => getDrawOrder(),
     getDrawnStructure: () => getDrawnStructure(),
+    getErase: () => {
+      const d = getDrawnStructure();
+      const dashed = { colour: INK, dash: [...ERASE_DASH] };
+      return {
+        faded: [
+          ...d.members.filter((m) => m.erase).map((m) => ({ kind: 'member' as const, id: m.id!, alpha: m.alpha, outline: dashed })),
+          ...d.joints.filter((j) => j.alpha !== undefined).map((j) => ({ kind: 'joint' as const, id: j.id, alpha: j.alpha!, outline: null })),
+          ...d.piers.filter((q) => q.erase).map((q) => ({ kind: 'pier' as const, id: q.id, alpha: q.alpha, outline: { colour: q.outline.colour, dash: [6, 5] } })),
+        ],
+        hold: d.hold ? { jointId: d.hold.jointId, progress: d.hold.progress } : null,
+      };
+    },
     getPierTapAreas: () => {
       const level = app.game.level;
       const camera = app.camera;

@@ -1,3 +1,4 @@
+// M19a revision (slice 2), 2026-12-22: AC-M12-16 deletes with the Erase tool in place of the toolbar button (AC-M19-01).
 // M12 acceptance: hover has a touch equivalent (AC-M12-15), and the Select tool works by touch (AC-M12-16).
 // Level m4-analysis with the king post: A1 (0, 0), J1 (2, 0), J2 (2, 2), A2 (4, 0); camera 80 px/m.
 import { expect, test, type Page } from '@playwright/test';
@@ -49,9 +50,10 @@ test('AC-M12-16: by touch, the Select tool selects joints and members with the t
   expect((await design(page)).joints.find((j) => j.id === 'J2')).toMatchObject({ x: 2, y: 3 });
   await expect(byTestId(page, 'message')).toBeVisible();
 
-  // A member, tapped 15 px away, then deleted with the button.
+  // A member, tapped 15 px away, then removed with the Erase tool. // M19a revision
   await fingers.tap(await screen(page, { x: 1, y: 15 * PX }));
   expect((await editor(page)).selection).toEqual({ kind: 'member', id: 'M1' });
-  await byTestId(page, 'delete').tap();
+  await byTestId(page, 'tool-erase').tap(); // M19a revision
+  await fingers.tap(await screen(page, { x: 1, y: 15 * PX })); // M19a revision
   expect((await design(page)).members.map((m) => m.id)).not.toContain('M1');
 });

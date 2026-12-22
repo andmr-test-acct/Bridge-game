@@ -364,6 +364,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     drawScenery(ctx, camera, game.level, scenery, dpr, { cache });
     // Everything after the grid is drawn only above the water line, so a pier stands in the river (AC-M14-20).
     drawDesign(ctx, camera, game, scenery.floor.clipY, { scenery, freeRect: freeRect(), reducedMotion: env.reducedMotion, clock: env.clock, snaps });
+    canvas.classList?.toggle('erasing', game.builder.eraseIds().size > 0);
     compareView?.draw(dpr);
     recorder.frame(t0, performance.now());
   };
@@ -390,6 +391,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       dirty = true;
     }
     if (syncSize()) dirty = true;
+    if (game.builder.hold) dirty = true; // the ring fills
     if (game.compareOpen) dirty = true; // the split screen's panes follow the sliders and the layout every frame
     if (dirty) {
       render();

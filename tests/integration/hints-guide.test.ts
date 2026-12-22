@@ -282,6 +282,7 @@ describe('snapping to the guide', () => {
   it('ends a member exactly on a guide joint within the radius while the guide is drawn, and on the grid otherwise', () => {
     const { game } = newGame();
     game.openCustom(LEVELS[0]);
+    game.builder.gridSize = 1; // coarser than the guide joint's spacing, so the two snaps differ
     for (let i = 0; i < 3; i++) reveal(game);
     game.builder.pointerDown(at({ x: 0, y: 0 }));
     game.builder.pointerMove(at({ x: 1.1, y: 1.45 }));

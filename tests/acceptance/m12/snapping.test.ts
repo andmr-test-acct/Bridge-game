@@ -1,3 +1,4 @@
+// M19a revision, 2026-12-22 (AC-M19-04): levels open on 0.5 m, so the tests that need another size set it by name.
 // M12 acceptance: finger-sized snapping (AC-M12-03) and connecting to a member's span (AC-M12-04).
 //
 // Contract (src/ui/builder.ts):
@@ -23,6 +24,12 @@ function setup() {
   return { editor, builder };
 }
 
+/** Cycle the grid button until it is at this size. */ // M19a revision
+function setGrid(b: Builder, size: number) { // M19a revision
+  for (let i = 0; i < 3 && b.gridSize !== size; i++) b.cycleGrid(); // M19a revision
+  expect(b.gridSize, 'fixture check: the grid size').toBe(size); // M19a revision
+} // M19a revision
+
 /** Click (press and release in place) at a world point. */
 function click(b: Builder, x: number, y: number, pointerType: 'mouse' | 'touch' = 'mouse') {
   const at = { world: { x, y }, pxToWorld: PX, pointerType };
@@ -44,8 +51,7 @@ describe('AC-M12-03: finger-sized snap radii', () => {
       ['mouse', false],
     ] as const) {
       const { editor, builder } = setup();
-      builder.cycleGrid();
-      builder.cycleGrid(); // 0.25 m grid, so the grid point near the press is not the joint
+      setGrid(builder, 0.25); // M19a revision: 0.25 m grid, so the grid point near the press is not the joint
       expect(editor.addMember({ x: 0, y: -2 }, { x: 2, y: -2 }, 'wood').ok).toBe(true);
       // (2.3, -2.4) is 0.5 m = 25 px from the joint at (2, -2); its nearest grid point is (2.25, -2.5).
       click(builder, 2.3, -2.4, type);
@@ -90,6 +96,7 @@ describe('AC-M12-04: connecting to a member’s span', () => {
 
   it('AC-M12-04: starting on a span away from any grid point splits at the closest point on the member', () => {
     const { editor, builder } = setup();
+    setGrid(builder, 1); // M19a revision: the point is 'away from any grid point' on the 1 m grid
     editor.addMember({ x: 0, y: -2 }, { x: 2, y: -2 }, 'wood');
     click(builder, 1.4, -1.9); // 5 px above the span; the nearest grid point (1, -2) is 20 px away
     click(builder, 2, -1); // 1.17 m away: within wood's 2 m

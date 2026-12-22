@@ -1,3 +1,4 @@
+// M19a revision (slice 2), 2026-12-22: the level note teaches selling with the Erase tool (AC-M19-03).
 // Revised 2026-12-16 for M16b (AC-M16-11): the purchase click is below the build area.
 // M6 acceptance: the level note explains the pier (AC-M6-23).
 // Revised 2026-11-30 for AC-M13-08 and AC-M13-09: the note teaches selling with the Select tool and Delete, and buying the pier attaches your joint at its top (reversing the last bullet of AC-M6-23); for AC-M13-07, Esc ends the chain after placing.
@@ -13,7 +14,7 @@ test('AC-M6-23: on a level with a pier slot, the note says how to buy and sell t
   const note = byTestId(page, 'level-note');
   await expect(note).toBeVisible();
   await expect(note).toContainText(
-    "To buy the pier ($1,500), tap or click its dashed outline. To sell it, select it with the Select tool and press Delete, or tap it again with the Build tool. A joint you've already built at its top attaches to it when you buy it.",
+    "To buy the pier ($1,500), tap or click its dashed outline. To sell it, tap it with the Erase tool, or tap it again with the Build tool. A joint you've already built at its top attaches to it when you buy it.", // M19a revision
   );
 
   // Hidden while a test runs.
