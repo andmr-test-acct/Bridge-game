@@ -631,7 +631,7 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
 
 ---
 
-## M18b3: the M18b1 play-test changes (approved 2026-12-21, the user; AC-M18-46 to 54; no tests yet)
+## M18b3: the M18b1 play-test changes (approved 2026-12-21, the user; AC-M18-46 to 54; built and signed off 2026-12-22)
 Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as suggested"). Points 3 (links) and 5 (mood) went into M18b1 as revisions. The rest is this slice, after M18b1 and before M18b2's tests. New IDs **AC-M18-46 to 54**; revisions to AC-M18-16, 18, 19 and 20 are dated below. **On hold (the user, 2026-12-20):** the ten main levels opening on Grid 0.5 m (a separate small change; not part of M18b).
 
 **Decided 2026-12-20 (the user), book design (mock-up `docs/design/mockups/m18b3-bridge-book.html`, notes `docs/design/m18b3-bridge-book.md`, screenshots `docs/design/mockups/m18b3-{laptop,ipad}-c2-*.jpg`):** style **C2** (passport pages on A's grape cover, A's numbered tabs on the right edge, six stamp slots along the bottom); the book opens on the **newest stamped spread** (spread 1 if none); the stamp shows the **name and place with PASSED**; a **locked spread has no button**.
@@ -694,8 +694,8 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 
 ### Play-test changes (M18b3, *Revised 2026-12-22*, the user's play-test)
 - **AC-M18-16 / 17 / 49, the card:** it shows **`about`** (about the bridge) in place of `why`. `bridge-card-why` becomes `bridge-card-about`. The physics line moves to the book.
-- **AC-M18-50, the book:** after `about` come `bridge-book-more` ("More like this: …", left out when `more` is empty) and `bridge-book-why` ("Why this structure works: " then the card's `why`; lead-in added 2026-12-22, the user). Both only on open spreads.
-- **AC-M18-48, the `about` lines** (each two sentences, from verified rows of the facts file; wording to be confirmed by the user):
+- **AC-M18-50, the book:** after `about` come `bridge-book-more` ("More like this: …", left out when `more` is empty) and `bridge-book-why` ("Why this structure works: " then the card's `why`, the whole sentence in italics; added 2026-12-22, the user). Both only on open spreads.
+- **AC-M18-48, the `about` lines** (each two sentences, from verified rows of the facts file; confirmed at sign-off 2026-12-22):
   - Stone arch: "A Roman emperor, Trajan, ordered it built to cross the Tagus. Its six arches are all different widths, from under 14 m to nearly 29 m, and the bridge was originally 190 m long."
   - Stone viaduct: "It replaced a bridge wrecked by a flood in 1342, and was Prague's only crossing of the Vltava until 1841. In 1496 one of its own arches fell after the water undermined a pillar."
 - **`more`:** Stone arch: Rialto Bridge (Italy), Pont du Gard (France). Stone viaduct: Pont du Gard (France), Alcántara Bridge (Spain).
@@ -703,10 +703,11 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 - **Not decided:** the user saw no locked spread for bridges not built yet (the Railway truss). The book has one spread per level in the pack, so it arrives with M18b2.
 
 ### Manual sign-off (M18b3)
-- [ ] The drawings read as their bridges in the game's own style, and none looks like a photo or a force colour.
-- [ ] The book feels like a travel diary: the stamp is satisfying, the locked page is a quiet "not yet", and it fits your iPad (check the tabs against Safari's toolbar).
-- [ ] **Facts:** each `about` matches `docs/ideas/m18-bridge-facts.md`; the Railway truss's matches the Hayden page (read 2026-12-20).
-- [ ] The piers: choosing is clear, one pier fails, and the budget and stars feel fair.
+*Signed off 2026-12-22 (the user: "mark as passed"), after the play-test changes below. The iPad check (Safari's toolbar) is still owed until a tablet is used, as for earlier milestones.*
+- [x] The drawings read as their bridges in the game's own style, and none looks like a photo or a force colour.
+- [x] The book feels like a travel diary: the stamp is satisfying, the locked page is a quiet "not yet", and it fits your iPad (check the tabs against Safari's toolbar).
+- [x] **Facts:** each `about` matches `docs/ideas/m18-bridge-facts.md`; the Railway truss's matches the Hayden page (read 2026-12-20).
+- [x] The piers: choosing is clear, one pier fails, and the budget and stars feel fair.
 
 *Size and CI (M18b3, estimate):* new tests about 30 logic (schema 12, pictures 5, `about` 4, slots and lessons 9) and 6 browser tests (card drawing, book spread and locked, paging, fit at two sizes, piers by touch); about **2.5 to 3 minutes** of CI (logic about 30 s; browser 15 to 30 s each). The optimiser runs (about 10 minutes for the pier sets, about 7 for the one-pier lesson) stay in `calibrate-check`. Build: about one chat (book, three drawings, schema, slots, tap-area fix). Single-file size: drawings about 3.5 KB raw plus the book's code; propose a target of M18b1's 334,500 **plus 12,000** (to be measured).
 
