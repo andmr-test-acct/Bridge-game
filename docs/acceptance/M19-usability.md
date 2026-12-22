@@ -201,7 +201,7 @@ Answered 2026-12-22, all (a): **Q1** guide First crossing itself; **Q2** "shown 
   - Cable stays' "Why this works" says the triangles are along the road, not "under the road": its reference has them above.
   - Nothing else in a level file changes: geometry, budget, stars, references and calibration are as before.
 - **AC-M19-11** `[Browser]` (U3; AC-M8-01, AC-M14-35). **You always see the hint you asked for, and can ask why.**
-  - Pressing Hint with the left rail collapsed opens the rail, expands the panel and brings the new hint fully into view (AC-M14-35's rule). Checked for hint 1, hint 2, and hint 3 after `hint-confirm-ok`. Cancelling the confirmation leaves the rail as it was.
+  - Pressing Hint with the left rail collapsed opens the rail, expands the panel and brings the new hint fully into view (AC-M14-35's rule). Checked for all four hints, hint 3 after `hint-confirm-ok`. Cancelling the confirmation leaves the rail as it was.
   - The button counts down as today, and one press reveals one hint.
   - Hints 1 and 2 have a **Why?** button (`hint-why-toggle`), closed at first. Pressing it shows the text (`hint-why`) and sets `aria-expanded`. A hint without `why` has no button. *(Q8.)*
   - Laptop and iPad (1024 × 768, touch).
