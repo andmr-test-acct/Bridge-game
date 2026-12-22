@@ -1,12 +1,12 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-22): build M19a slice 1; M18 is paused
+## Start here (2026-12-22): M19a slice 1 is built, slice 2 is next; M18 is paused
 - **Done:** M18b3 is signed off and merged (PR #59). M18a1, M18a2, M18b1 and M18b3 are built. M18 stays `in-progress`.
 - **Next: M19 usability** (order agreed 2026-12-21, `docs/ideas/2026-12-review-direction.md`): **M19a Editing**, then **M19b First steps**, then a play-test with fresh players.
-  - **M19a is ready to build: slice 1 (AC-M19-04 and 05) is next, and nothing is built yet.** Its criteria and tests are on `main` (PR #64, merged 2026-12-22). Work on `claude/bridge-m19a-build`, from the latest `main`. Stop after slice 1 and give the user the results and the measured file size. Criteria: AC-M19-01 to 09 in `docs/acceptance/M19-usability.md`, approved. Tests: `tests/acceptance/m19/`. Hook contract: `tests/support/hook-m19.ts`.
+  - **M19a slice 1 (AC-M19-04 and 05) is built** on `claude/bridge-m19a-build` (record below; no PR). **Slice 2 is next**, on the same branch. Its criteria and tests are on `main` (PR #64, merged 2026-12-22). Criteria: AC-M19-01 to 09 in `docs/acceptance/M19-usability.md`, approved. Tests: `tests/acceptance/m19/`. Hook contract: `tests/support/hook-m19.ts`.
   - **Build it in a Claude build chat, one slice at a time:** **1** = AC-M19-04, 05; **2** = 01, 02, 03, 06, 08; **3** = 07 (its tests should pass as soon as slice 1 is built; fix what they find).
   - **At the start of each slice:** in `tests/milestones.json`, set M19 to `in-progress` with a `built` list of the criteria built so far, this slice's included. Swap in the slice's copies (`cp -r tests/m19-updates/slice1/. tests/`, then `slice2`; slice 3 has none). Update the unit and integration tests that `tests/m19-updates/README.md` names.
-  - **Watch the size:** the target is 348,663 bytes. A rough build of everything came to 349,569, and slice 1 alone to 346,259, so slice 2 has to be compact.
+  - **Watch the size:** the target is 348,663 bytes. After slice 1 the single file is **346,220**, so slice 2 has 2,443. It took about 3,300 in the rough build (349,569 in all, against 346,259 for slice 1), so find about 900 bytes.
   - **Known failure, not M19:** `tests/acceptance/m18/guard.test.ts` (AC-M18-01) fails on `main`, because `tests/integration/bridge-card-view.test.ts` imports the world pack. It doesn't block CI while M18 is `in-progress`; fix it before M18 is finished.
   - M19b is approved (AC-M19-10 to 22), but its tests wait for M19a to merge.
 - **When M18 resumes (after M19 and its play-test):**
@@ -49,6 +49,12 @@ The project runs in two kinds of Claude Code session.
 - Determinism matters: the simulation runs in fixed 1/60 s frames and must give identical results every time (the M7 replay re-runs it).
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
+
+## Current build: M19a slice 1, opening grid and Lay road (branch `claude/bridge-m19a-build`, from `main` e93cc55, 2026-12-22)
+- **Built:** `openingGrid()` in `src/ui/builder.ts` (0.25 m for a 0.25 m level, else 0.5 m; `newVisit` puts it back); `Editor.canLayRoad` and `Editor.layRoad()` in `src/core/editor.ts` (A1 to A2, since the sandbox has no `road` field). No button yet: that's slice 2. README's Grid line says what levels open on.
+- **Tests:** slice 1 copies swapped in; the three tests named in `tests/m19-updates/README.md` updated (the guide-snap one now sets the 1 m grid, because 0.5 m puts the grid point on the guide joint). `npm test` 708 pass; lint, typecheck, trace clean; AC-M19-04 and 05 pass; `--only M2,M3,M8,M9,M12,M13,M14,M16,M18` passes except the known AC-M18-01 guard; e2e 15 pass. M19 is `in-progress`, `built` = AC-M19-04, 05.
+- **Size:** 346,220 bytes (`main`: 345,663).
+- **Test cost note:** local test minutes about 20 (earlier milestones 16, e2e 1.3, unit and slice about 2); lost: none; CI wall time: none yet; slowest new tests: the four opening-grid browser tests (1 to 1.5 s each); lesson: when a default changes, check that an updated expected value can still tell the two behaviours apart.
 
 ## Current build: M18b3, the bridge book, pictures and four viaduct piers (branch `claude/bridge-m18b3-build`, from `claude/gallant-goldberg-0pilmn` 4534798, 2026-12-21)
 Brief: AC-M18-46 to 53 (54 is the user's play-test). Not M18b2, not M19. **Signed off 2026-12-22 (below). No PR opened.** `built` now lists AC-M18-46 to 53 except 49 (see below: it lists 49 too, its last test is a test defect).
