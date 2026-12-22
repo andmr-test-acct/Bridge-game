@@ -3,6 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoProblems, trackProblems } from '../../support/browser';
 import { analysis, byTestId, loadFixture, useTestBuild } from '../../support/game';
+import { explanation } from '../../support/hook-m09';
 import { LAPTOP } from '../../support/hook-m13';
 import { runTest, useDesign } from '../../support/loop';
 import { openAt } from '../../support/m13-browser';
@@ -37,9 +38,16 @@ test('AC-M18-45: Force Analysis opens and says not stable, with no error, when t
   expectNoProblems(problems);
 });
 
-test('AC-M18-45: a test run of that design plays out to a result, with no error', async ({ page }) => {
+// The design fails its test (a road piece buckles). Explain asks the static solver about the moment of failure, where the
+// cables don't settle, so before the guard pressing it did nothing. (Added 2026-12-22 at the user's request.)
+test('AC-M18-45: a test run of that design plays out, and Explain shows the card for its failure, with no error', async ({ page }) => {
   const problems = trackProblems(page);
   await openWithFixture(page);
-  await runTest(page);
+  const r = await runTest(page);
+  expect(r.passed, 'fixture check: the design fails its test').toBe(false);
+  await byTestId(page, 'result-explain').click();
+  await expect.poll(async () => (await explanation(page))?.rule ?? null, { message: 'the card for the failure', timeout: 5_000 }).toBe('buckling');
+  expect((await explanation(page))!.title).toBe('A long member buckled');
+  await expect(byTestId(page, 'explain-panel')).toContainText('A long member buckled');
   expectNoProblems(problems);
 });
