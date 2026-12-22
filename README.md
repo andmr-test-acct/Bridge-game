@@ -23,7 +23,7 @@ A 2D bridge-building puzzle game that runs in the browser. You build bridges acr
 - **Touch (iPad):** everything works with a finger. Snapping reaches further, buttons are finger-sized, the length tooltip sits above-left of your finger, and tapping a member (with the Select tool) shows its force when Force Analysis is open. A second finger always means pan and zoom, and cancels whatever the first finger was doing.
 - **Select tool (V):** click a member or joint to select it, and drag joints to move them. To remove the selection, use the toolbar's **Delete** button or press **Delete**/**Backspace** (the "delete" key on a Mac). With a member selected, clicking a material changes it.
 - **Mirror (M):** each member you place is also placed reflected across the centre line.
-- **Grid (G):** cycles the grid size through 1 m, 0.5 m and 0.25 m.
+- **Grid (G):** cycles the grid size through 1 m, 0.5 m and 0.25 m. Levels open on 0.5 m (the stone bridges on 0.25 m).
 - **Undo:** Ctrl/⌘+Z. **Redo:** Ctrl+Y or Ctrl/⌘+Shift+Z.
 - **Force Analysis (F):** colours each member by its force: blue for tension, red for compression, grey dashes for a slack cable. The darker the colour, the closer the member is to its limit.
   - Hover over a member to see its force, its capacity and the percentage used.

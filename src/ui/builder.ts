@@ -65,10 +65,13 @@ export interface PointerAt {
 /** Every visit starts on Road, if the level allows it (AC-M13-06). */
 const startMaterial = (allowed: MaterialId[]): MaterialId => (allowed.includes('road') ? 'road' : (allowed[0] ?? 'road'));
 
+/** The snap size a level opens on: 0.25 m for a level drawn on that, else 0.5 m (AC-M19-04). */
+const openingGrid = (spacing: number): number => (spacing === 0.25 ? 0.25 : 0.5);
+
 export class Builder {
   tool: Tool = 'build';
   material: MaterialId;
-  gridSize: number = GRID_SIZES[0];
+  gridSize: number;
   placing: { from: Vec2 } | null = null;
   /** The joint the next member starts from while a click-click chain is going (AC-M13-07); null otherwise. */
   chain: Vec2 | null = null;
@@ -101,16 +104,15 @@ export class Builder {
   constructor(readonly editor: Editor) {
     const allowed = editor.level.materials;
     this.material = startMaterial(allowed);
-    // The snap opens at the level's grid when it is one of the sizes (1, 0.5, 0.25), else at 1 m (M18a2: the Stone arch opens on 0.25 m).
-    const spacing = editor.level.gridSpacing;
-    if ((GRID_SIZES as readonly number[]).includes(spacing)) this.gridSize = spacing;
+    this.gridSize = openingGrid(editor.level.gridSpacing);
     editor.subscribe(() => this.dropStale());
   }
 
-  /** A new visit: the Build tool and the starting material, nothing half placed, and nothing selected (AC-M13-06). */
+  /** A new visit: the Build tool, the starting material and grid, nothing half placed, and nothing selected (AC-M13-06, AC-M19-04). */
   newVisit(): void {
     this.tool = 'build';
     this.material = startMaterial(this.editor.level.materials);
+    this.gridSize = openingGrid(this.editor.level.gridSpacing);
     this.cancelPlacement();
     this.drag = null;
     this.pressed = null;

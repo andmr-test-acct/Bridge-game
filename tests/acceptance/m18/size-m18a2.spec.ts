@@ -1,3 +1,4 @@
+// M19a revision, 2026-12-22: the target is 348,663 bytes (main measured 345,663 + 3,000; the user agreed). Was 346,500.
 // M18a2 acceptance: the shipped single file after stone and the Stone arch (AC-M18-08's size line, raised by M18a2).
 //
 // Contract (docs/acceptance/M18-real-bridges.md, "What the build chat re-runs", Size): dist-single/bridge-game.html stays within
@@ -13,9 +14,9 @@ import { byTestId } from '../../support/game';
 
 const LIMIT = 370_143;
 // Revised 2026-12-19 (M18b1 build): 321,000 became 333,000, the same number as size.spec.ts (measured 332,561 after the cards, the book and the Stone viaduct).
-const TARGET_M18A2 = 346_500; // M18b3 revision (2026-12-22: 334,500 + 12,000 for the book, pictures and viaduct; measured 345,165; the user agreed). Was 334,500 // M18b1 revision (2026-12-20: 333,000 became 334,500 for the Wikipedia link; measured 333,660)
+const TARGET_M18A2 = 348_663; // M19a revision, 2026-12-22, main measured 345,663 + 3,000; the user agreed. Was 346,500 (M18b3)
 
-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 346,500 bytes (the M18b3 target; M18a2 had 321,000)', () => {
+test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 348,663 bytes (the M19a target; M18a2 had 321,000)', () => { // M19a revision
   const bytes = fs.statSync(requireBuild('single')).size;
   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);

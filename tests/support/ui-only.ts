@@ -1,3 +1,4 @@
+// M19a revision, 2026-12-22 (AC-M19-04): clickDesign sets the 0.5 m grid by reading `grid-size`, not by pressing it once.
 // Driving the production builds, which have no test hook: the camera's initial fit is
 // worked out the same way the app does it (AC-M13-02: the scene of interest, centred in the
 // free scene rectangle, which is read from the page), so world points can be clicked.
@@ -67,7 +68,9 @@ type DesignJson = { joints: { id: string; x: number; y: number }[]; members: { a
 /** Place every member of a design by clicking, material by material (grid set to 0.5 m first). */
 export async function clickDesign(page: Page, design: DesignJson, anchors: { id: string; x: number; y: number }[], toScreen: (p: Vec2) => Vec2) {
   const pos = new Map<string, Vec2>([...anchors, ...design.joints].map((p) => [p.id, { x: p.x, y: p.y }]));
-  await page.locator('[data-testid="grid-size"]').click(); // 1 m → 0.5 m
+  const grid = page.locator('[data-testid="grid-size"]'); // M19a revision: set the size by reading the label
+  for (let i = 0; i < 3 && (await grid.textContent()) !== 'Grid 0.5 m'; i++) await grid.click(); // M19a revision
+  if ((await grid.textContent()) !== 'Grid 0.5 m') throw new Error('grid-size never read "Grid 0.5 m"'); // M19a revision
   let material = '';
   for (const m of design.members) {
     if (m.material !== material) {

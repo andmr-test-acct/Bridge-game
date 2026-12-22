@@ -188,6 +188,27 @@ export class Editor {
     return this.commit(next);
   }
 
+  /** Lay road is offered: Road is allowed, the level isn't a world one, and no road is on the bridge yet (AC-M19-05). */
+  get canLayRoad(): boolean {
+    const { materials, pack } = this.level;
+    return materials.includes('road') && pack !== 'world' && !this.current.members.some((m) => m.material === 'road');
+  }
+
+  /** Road from A1 to A2 in the fewest equal pieces within its length limit: one undo step, all or nothing. No mirroring. */
+  layRoad(): EditResult {
+    if (!this.canLayRoad) return UNCHANGED;
+    const [from, to] = ['A1', 'A2'].map((id) => this.level.anchors.find((a) => a.id === id)!);
+    const n = Math.ceil((to.x - from.x) / this.materials.road.maxLength - EPS);
+    const at = (i: number) => ({ x: clean(from.x + ((to.x - from.x) * i) / n), y: from.y });
+    let next = this.current;
+    for (let i = 0; i < n; i++) {
+      const check = this.validateMember(at(i), at(i + 1), 'road', next);
+      if (!check.ok) return check;
+      next = this.withMember(next, at(i), at(i + 1), 'road');
+    }
+    return this.commit(next);
+  }
+
   /**
    * The nearest point on a member's span within `radius` of p (world units), not
    * within `radius` of either end of that member. A grid point lying on the member

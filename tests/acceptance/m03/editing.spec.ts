@@ -1,3 +1,4 @@
+// M19a revision, 2026-12-22 (AC-M19-04): the builder fixture (gridSpacing 1) now opens on 0.5 m, so AC-M3-16's cycle starts there.
 // M3 acceptance: deleting, dragging and grid size.
 import { expect, test } from '@playwright/test';
 import { byTestId, clickAt, design, dragFromTo, editor, jointAt, openLevel, placeMember, useTestBuild } from '../../support/game';
@@ -97,16 +98,16 @@ test('AC-M3-24: the toolbar Delete button deletes the selection and is enabled o
   expect(await design(page)).toMatchObject({ joints: [], members: [] });
 });
 
-test('AC-M3-16: grid size cycles 1 → 0.5 → 0.25 → 1 m and new points snap to it', async ({ page }) => {
+test('AC-M3-16: grid size cycles 0.5 → 0.25 → 1 → 0.5 m and new points snap to it', async ({ page }) => { // M19a revision
   const sizes: number[] = [(await editor(page)).gridSize];
   for (let i = 0; i < 3; i++) {
     await byTestId(page, 'grid-size').click();
     sizes.push((await editor(page)).gridSize);
   }
-  expect(sizes).toEqual([1, 0.5, 0.25, 1]);
+  expect(sizes).toEqual([0.5, 0.25, 1, 0.5]); // M19a revision
 
-  await byTestId(page, 'grid-size').click();
-  await byTestId(page, 'grid-size').click(); // 0.25 m
+  for (let i = 0; i < 3 && (await byTestId(page, 'grid-size').textContent()) !== 'Grid 0.25 m'; i++) await byTestId(page, 'grid-size').click(); // M19a revision
+  await expect(byTestId(page, 'grid-size')).toHaveText('Grid 0.25 m'); // M19a revision
   await placeMember(page, { x: 0.27, y: 0.6 }, { x: 1.1, y: 0.6 });
   const d = await design(page);
   expect(jointAt(d, { x: 0.25, y: 0.5 }, 0)).toBeDefined();

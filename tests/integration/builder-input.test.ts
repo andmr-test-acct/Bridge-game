@@ -209,7 +209,7 @@ describe('BuilderInput + Builder + Editor', () => {
     key('m');
     expect(game.editor.mirror).toBe(true);
     key('g');
-    expect(game.builder.gridSize).toBe(0.5);
+    expect(game.builder.gridSize).toBe(0.25);
   });
 
   it('undo clears a selection that no longer exists', () => {

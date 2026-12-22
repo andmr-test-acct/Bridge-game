@@ -1,3 +1,4 @@
+// M19a revision, 2026-12-22 (AC-M19-04): the sandbox opens on 0.5 m, so one tap of the grid button gives 0.25 m.
 // M12 acceptance: iPad layout (AC-M12-13), no browser interference (AC-M12-14), Test mode and Force Analysis by
 // touch (AC-M12-17, AC-M12-18), and an on-screen control for every keyboard shortcut (AC-M12-19).
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -164,7 +165,7 @@ test('AC-M12-19: every keyboard shortcut has an on-screen control that works by 
   expect((await ed()).mirror).toBe(true);
   await byTestId(page, 'mirror-toggle').tap();
   await byTestId(page, 'grid-size').tap();
-  expect((await ed()).gridSize).toBe(0.5);
+  expect((await ed()).gridSize).toBe(0.25); // M19a revision
   await byTestId(page, 'analysis-toggle').tap();
   expect((await analysis(page)).open).toBe(true);
   await byTestId(page, 'analysis-toggle').tap();
