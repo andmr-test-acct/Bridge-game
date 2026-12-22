@@ -1,9 +1,10 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-22): M19a slices 1 and 2 are built, slice 3 is next; M18 is paused
+## Start here (2026-12-22): M19a is built, waiting for the user's play-test; M18 is paused
 - **Done:** M18b3 is signed off and merged (PR #59). M18a1, M18a2, M18b1 and M18b3 are built. M18 stays `in-progress`.
 - **Next: M19 usability** (order agreed 2026-12-21, `docs/ideas/2026-12-review-direction.md`): **M19a Editing**, then **M19b First steps**, then a play-test with fresh players.
-  - **M19a slices 1 and 2 (AC-M19-01 to 06 and 08) are built** on `claude/bridge-m19a-build` (records below; no PR). **Slice 3 (AC-M19-07) is next**, on the same branch.
+  - **M19a's three slices (AC-M19-01 to 08) are built** on `claude/bridge-m19a-build` (records below; no PR).
+  - **Left before sign-off:** the user's play-test (AC-M19-09); then merge `main` in (10 commits ahead on 2026-12-22, merges cleanly, no `src/` changes, and has the AC-M18-01 fix), and open a draft PR when asked, for CI's full run.
   - **Agreed by the user 2026-12-22, and done:** AC-M14-33 gains the `eraser` icon (criteria and `chrome-icons.test.ts`); AC-M19-01's anchor rule stays as built.
   - **Build it in a Claude build chat, one slice at a time:** **1** = AC-M19-04, 05; **2** = 01, 02, 03, 06, 08; **3** = 07 (its tests should pass as soon as slice 1 is built; fix what they find).
   - **At the start of each slice:** in `tests/milestones.json`, set M19 to `in-progress` with a `built` list of the criteria built so far, this slice's included. Swap in the slice's copies (`cp -r tests/m19-updates/slice1/. tests/`, then `slice2`; slice 3 has none). Update the unit and integration tests that `tests/m19-updates/README.md` names.
@@ -50,6 +51,11 @@ The project runs in two kinds of Claude Code session.
 - Determinism matters: the simulation runs in fixed 1/60 s frames and must give identical results every time (the M7 replay re-runs it).
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
+
+## Current build: M19a slice 3, random edit sequences (same branch, 2026-12-22)
+- **AC-M19-07 passes on the code as it stood:** 7 tests in under 1 s, no bug found, no change in `src/`. `built` = AC-M19-01 to 08.
+- **Checks:** lint, typecheck, trace clean; `npm test` 708 pass; `--ids` AC-M19-01 to 08 pass (71 logic, 28 browser tests). Single file unchanged at 348,338 bytes. The whole acceptance suite and e2e weren't re-run (no code change since slice 2).
+- **Test cost note:** local test minutes about 3; lost under 1 (an install stopped partway and was redone); CI wall time: none yet; slowest new tests: AC-M19-07, about 0.5 s for all seven; lesson: none new.
 
 ## Current build: M19a slice 2, Erase and the Lay road button (same branch, 2026-12-22)
 - **Built:** `Tool` gains `'erase'`; `Builder.eraseAt`, `eraseJointAt`, `hold`, `eraseIds`, `layRoad`, `ERASE_HOLD_MS` (`src/ui/builder.ts`); `tool-erase` and `lay-road` share a 150 px slot and Delete is gone (`toolbar.ts`); E key; `eraser` icon; faded pieces with a dashed outline, the hold's ring and the eraser cursor (`structure.ts`, `structure-draw.ts`, `design-renderer.ts`, `.erasing` in `styles.css`); hook `getErase()`. A tap on a pier top does nothing (it's an anchor). Delete and Backspace still act on a selection kept while Erase is on.
