@@ -35,7 +35,7 @@ The criteria are in [M19-usability.md](M19-usability.md), under "M19b", written 
 - **(a) Recommended:** a small "Why?" under hints 1 and 2, closed at first. It adds an optional field to the level files.
 - (b) Drop them from the hints; they stay in Explain and "Why this works".
 
-**Q9. Inspecting by touch in Force Analysis.**
+**Q9. Inspecting by touch in Force Analysis.** *Answered 2026-12-22: (a).*
 - **(a) Recommended:** opening it switches to Select and closing it switches back. Erase is disabled while it's open; Build still works.
 - (b) Keep your tool, and make every tap inspect: you couldn't build with it open, which works today.
 
