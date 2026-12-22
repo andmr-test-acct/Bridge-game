@@ -193,7 +193,7 @@ M14 still needs your play-test and sign-off before step 2's code starts.
 2. **Earthquake:** the most dramatic, and it fits the existing hook with a small change. After pier placement.
 3. **Wind** (uplift and buffeting, then a hurricane tier), alongside the real-bridges pack, where the Tacoma Narrows card can sit.
 
-## 11. Sequencing (proposed 2026-12-16)
+## 11. Sequencing (proposed 2026-12-16; superseded 2026-12-21, see the note below the table)
 
 **Constraints:**
 - **One planning chat at a time.** They share `claude/gallant-goldberg-0pilmn`.
@@ -215,7 +215,7 @@ M14 still needs your play-test and sign-off before step 2's code starts.
 
 *Revised 2026-12-18/19 (the user's decision, recorded in `docs/acceptance/M17-parked.md`): "Conditions, first slice" (the ladder of heavier loads) is dropped and replaced by **Replay (challenges and marks)**, planned after the real-bridges pack's criteria. Heavier loads move to a **Heavy loads pack (after the real-bridges pack)**. Conditions part 2 (earthquake and wind) now builds on the Replay milestone's "More to try" list and save. The reasons below about conditions are kept as a record.*
 
-*Revised 2026-12-21 (the user, after the independent review): finish M18b3, then pause M18 for usability (M19a Editing, M19b First steps) and a play-test, then resume M18 with M18b2. See `docs/ideas/2026-12-review-direction.md`.*
+*Superseded 2026-12-21 (the user, after the independent review): the current order is the "Build order (current)" table in `docs/PLANNING-SESSION.md`. In short: finish M18b3, pause M18 for usability (M19a Editing, M19b First steps) and a play-test, resume M18 with M18b2, then M17, then the Heavy loads pack or the earthquake and wind. This table is kept as history.*
 
 **Why this order:**
 - **Pier placement goes first:** it's what the user asked for first, it follows on from the lesson check, and the river levels get redesigned once, before any conditions are calibrated on them.
