@@ -1,6 +1,6 @@
 # M19: Usability after the independent review, Acceptance Criteria
 
-**Status:** **M19a (Editing) drafted 2026-12-21, pass 1; not approved.** Nine criteria, AC-M19-01 to 09. The open questions are in [M19a-questions.md](M19a-questions.md); every place a criterion depends on an answer is marked *(pending Qn)* and is written to the recommended option. M19b (First steps) is not yet written. Milestone numbers are provisional.
+**Status:** **M19a (Editing) pass 2, 2026-12-22: every question answered; waiting for the user's approval.** Nine criteria, AC-M19-01 to 09. The questions and answers are in [M19a-questions.md](M19a-questions.md); a *(Qn)* tag marks where a criterion follows an answer. M19b (First steps) is not yet written. Milestone numbers are provisional.
 
 **Direction:** [../ideas/2026-12-review-direction.md](../ideas/2026-12-review-direction.md) (agreed 2026-12-21). **Review items:** U4 (Erase), U6 (opening grid), U2 (Lay road, the cheaper alternative to pre-built roads), A3 (seeded edit tests), in [../ideas/2026-12-independent-review.md](../ideas/2026-12-independent-review.md).
 
@@ -20,21 +20,21 @@ Agreed with the user 2026-12-21 (the scope):
 4. **Seeded edit-sequence tests**: IDs stay unique, costs stay finite, endpoints stay valid, and undo and restore are exact.
 5. **Out of scope:** mirror tool rework, any toolbar redesign beyond Erase (and the Lay road button), the tutorial, hint wording, Force Analysis, save changes.
 
-Proposed in pass 1, waiting for the user (recommended options; the full choices are in the questions file):
+Settled by the user's answers, 2026-12-22 (the choices are in the questions file):
 
 6. *(Q1, answered 2026-12-22: (b))* **Erase sells a bought pier**, with every member attached to it, as one undo step, with the AC-M13-09 message (you'd redo the pieces near the pier anyway). The other ways stay: select it and press Delete or Backspace, or tap it again with the Build tool. *The user accepted the risk of a stray tap on an iPad: undo and zoom are easy there.*
 7. *(Q2, answered 2026-12-22: (c), with a long press by mouse too)* **A tap or click never removes a joint; a long press does.** In Erase, joints aren't tap targets, so a tap goes to the nearest member within its radius, even right at its end (a 0.5 m piece is about 26 px long on the iPad at First crossing's opening zoom, inside the 28 px joint radius at both ends). **Pressing and holding a free joint for 0.5 s**, by mouse or by touch, removes it and every member on it, as one undo step (AC-M3-14's rule). Anchors and pier tops are never removed. Select with the Delete key still deletes a joint too.
 8. *(Q3, answered 2026-12-22: (d))* **Erase is the on-screen way to delete.** No button is added beside a selection, and the toolbar's Delete button goes. Delete and Backspace still delete the selection in Select on a keyboard; AC-M12-19's on-screen control for them is the Erase tool. The "Sell pier ($1,500)" label goes too: you see the price on the dashed outline before you buy, and in the message after you sell. By touch, Select is for selecting, dragging joints and changing a member's material.
 9. *(Q4, answered 2026-12-22: (a), after seeing mock-ups: `docs/design/mockups/m19a-erase-highlight.png`)* **Erase's highlight is not a colour:** the targeted piece is drawn faded, with a dashed outline in the toolbar's dark ink colour. Red stays for "squeezed" and blue for "pulled".
-10. *(Q5)* **Erase ignores the mirror tool:** it removes only the piece you click, as Delete does today. The mirror tool stays a placing aid.
-11. *(Q6)* **Lay road:**
+10. *(Q5, answered 2026-12-22: (a))* **Erase ignores the mirror tool:** it removes only the piece you click, as Delete does today. The mirror tool stays a placing aid.
+11. *(Q6, answered 2026-12-22: (a) for all four parts)* **Lay road:**
     - the button `lay-road` sits in the old Delete slot, beside Erase, so no other toolbar control moves;
     - it's offered on the ten main levels and the sandbox; on the world levels it's there but disabled, because their roads are part of the arch puzzle (the Stone arch's reference road uses 1.5 m pieces, the Stone viaduct's 1.25 m and 1.5 m);
     - it's disabled once any Road piece is on the bridge (Undo or Clear takes you back);
     - the whole road is one undo step.
-12. *(Q7)* **Milestone:** M19a, "Editing". Criterion IDs AC-M19-01 onwards; M19b continues the numbering.
-13. *(Q8)* **Which levels open on 0.5 m:** every level whose `gridSpacing` is 1 opens on 0.5 m (the ten main levels, the sandbox, and the later 1 m world levels: Railway truss, Cable-stayed, Cantilever). A level with a finer `gridSpacing` opens on it (Stone arch and Stone viaduct 0.25 m; Covered wooden truss 0.5 m).
-14. *(Q9)* **Keyboard shortcut for Erase:** E (free today: `src/ui/builder-input.ts` uses B, V, M, G, F, T, P, S, Delete, Backspace, Esc and Ctrl/⌘+Z/Y). Lay road gets no shortcut.
+12. *(Q7, answered 2026-12-22: (a))* **Milestone:** M19a, "Editing". Criterion IDs AC-M19-01 onwards; M19b continues the numbering.
+13. *(Q8, answered 2026-12-22: (a))* **Which levels open on 0.5 m:** every level whose `gridSpacing` is 1 opens on 0.5 m (the ten main levels, the sandbox, and the later 1 m world levels: Railway truss, Cable-stayed, Cantilever). A level with a finer `gridSpacing` opens on it (Stone arch and Stone viaduct 0.25 m; Covered wooden truss 0.5 m).
+14. *(Q9, answered 2026-12-22: (a))* **Keyboard shortcut for Erase:** E (free today: `src/ui/builder-input.ts` uses B, V, M, G, F, T, P, S, Delete, Backspace, Esc and Ctrl/⌘+Z/Y). Lay road gets no shortcut.
 
 ### What we checked (2026-12-21)
 
