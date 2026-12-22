@@ -64,6 +64,9 @@ export function mountReplayBar(root: HTMLElement, game: Game, leave: (to: 'resul
   const marks = el('div', { class: 'replay-marks', 'aria-hidden': 'true' });
   track.append(scrubber, marks);
   scrubber.addEventListener('pointerdown', () => p()?.pause());
+  // A key steps from the scrubber's own value, so bring that up to date first: the replay may have moved since the last
+  // animation frame (CI failure of AC-M7-05, 2026-12-22).
+  scrubber.addEventListener('keydown', () => update());
   scrubber.addEventListener('input', () => {
     const player = p();
     if (!player) return;
