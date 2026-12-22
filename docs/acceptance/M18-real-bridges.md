@@ -1053,7 +1053,7 @@ Scratch folder `m18c/` in the scratchpad: `gen.ts` builds a draft level and desi
   - On the Cable-stayed level at 1024 × 768 with touch: both towers are drawn from the river to above their top anchors, behind the bridge, in view with the whole span; their anchors look like the other anchors and are at least the usual anchor tap size.
   - Tapping inside a tower (not on an anchor) with a material selected shows "That's a tower: join to its anchors" and adds nothing; dragging a joint into a tower leaves it where it was, with the same message; drawing a member from a tower anchor works.
   - The towers are part of the cached scenery: the frame-time check (AC-M18-43) covers them.
-- **AC-M18-45** `[Logic]` (§5, §9; M4, M7, M9). **The cable solver never throws.** *Added 2026-12-19 at approval (question 3 (a)); the next free ID, so no approved ID moved. Built in M18d1.*
+- **AC-M18-45** `[Logic]` (§5, §9; M4, M7, M9). **The cable solver never throws.** *Added 2026-12-19 at approval (question 3 (a)); the next free ID, so no approved ID moved. Built in M18d1.* *Revised 2026-12-22 (the user agreed: built early, on its own, beside M19b; the criterion itself is unchanged).*
   - **What was found** (*probed 2026-12-18*): the static solver's cable loop (`equilibrium` in `src/physics/static/solver.ts`) gives up after 25 rounds and **throws** "Cable slack iteration did not converge". `staticDisplacements` catches it; `solveStatic`, the envelope (`analyseDesign`), the optimiser and Force Analysis (`src/ui/analysis-view.ts`) don't. An optimiser run on the Suspension draft (seed 1, 300 steps) crashed with it; raising the limit to 200 and 1,000 rounds didn't help (the loop goes round in circles).
   - **The guard (settled: question 3 (a)):** when the loop doesn't settle, the result is **not stable**, exactly as for a mechanism (`stable: false`, the slack cables listed), never an error. No new loop and no new limit: every design that settles today gives exactly today's numbers.
   - **What you see:** a normal "not stable" result. Force Analysis shows the design as not stable (as for a design that can fold) and doesn't crash; a test run goes on to the simulation as for any unstable design; the diagnosis card is the one the simulation's result leads to (no new card, no new text).
@@ -1196,7 +1196,7 @@ Scratch folder `m18c/` in the scratchpad: `gen.ts` builds a draft level and desi
 5. **Cards:** Millau Viaduct, Forth Bridge (Tokyo Gate and Astoria–Megler in "more"), Golden Gate Bridge. Facts confirmed before shipping.
 6. **AC-M18-30 and AC-M18-31 revised** (done, dated 2026-12-19).
 7. **Towers block joints only, not members** `(check in play-test)`.
-8. **Size:** measured after each slice; the limit (12a) is decided when the Heavy loads pack is planned.
+8. **Size:** measured after each slice; the limit (12a) is decided when the Heavy loads pack is planned. *Revised 2026-12-22 (the user agreed): the limit is decided before M18c is built, because M19 has used some of the room; figures in `docs/PLANNING-SESSION.md`, open item 8.*
 - **Ship blockers for M18d (not for the tests):** Millau's "why" and "more", Golden Gate's "more".
 
 ## Risks (M18d)
