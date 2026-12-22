@@ -4,11 +4,13 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 
 ## Start here (a fresh planning chat)
 **Now (2026-12-22):**
-- **M19a Editing:** criteria approved (AC-M19-01 to 09), tests merged (PR #64), and a Claude build chat is building slice 1 on `claude/bridge-m19a-build`. The steps are at the top of `docs/BUILD-SESSION.md`. The size target is **348,663** bytes, and it's tight: a rough build of everything came to 349,569.
-- **M19b First steps:** approved (AC-M19-10 to 22), in two slices: M19b1 (hints, two new `mechanism` cards, Force Analysis, a new hint opens a collapsed left rail; 10 to 16) and M19b2 (guided First crossing; 17 to 22). Answers: `docs/acceptance/M19b-questions.md`. Approved wording: `docs/ideas/m19b-hint-wording.md`. Size: M19b1 at most M19a's measured size + 5,000; M19b2 at most M19b1's + 4,000.
+- **M19a Editing:** built and merged (PR #70). The single file is **348,338** bytes.
+- **M19b First steps:** approved (AC-M19-10 to 22), in two slices: M19b1 (hints, two new `mechanism` cards, Force Analysis, a new hint opens a collapsed left rail; 10 to 16) and M19b2 (guided First crossing; 17 to 22). Answers: `docs/acceptance/M19b-questions.md`. Approved wording: `docs/ideas/m19b-hint-wording.md`. Size: M19b1 at most **353,338**; M19b2 at most M19b1's measured size + 4,000.
+- **M19b1's failing tests are written** (`tests/acceptance/m19/`, replacement copies in `tests/m19-updates/slice4/`). Not in M19's `built` list. The user agreed all four follow-ups on 2026-12-22; they're marked in AC-M19-12 and 13, AC-M8-20 and AC-M14-30.
+- **Size warning for the build:** a throwaway prototype came to 353,230 bytes of the 353,338 limit. Watch it from the start.
 - **M18 is paused** after M18b3 (PR #59). The resume checklist is in `docs/ideas/2026-12-review-direction.md`.
 
-**Next task:** M19b's failing tests, once M19a has merged. Bring the planning branch up to date with `main` first.
+**Next task:** the build chat builds M19b1 (it takes this branch's tests); then M19b2's tests.
 
 **Starting a planning chat:**
 1. **Model:** Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
@@ -23,8 +25,8 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 | Step | Build | Status or notes |
 |---|---|---|
 | 1 | **M18b3** (drawings, travel-diary book, four viaduct pier slots) | **Built, signed off and merged 2026-12-22** (PR #59; iPad check owed, see `docs/BUILD-SESSION.md`). **M18 is paused** |
-| 2 | **M19a Editing** (provisional): Erase, main levels open on Grid 0.5 m, Lay road, seeded edit tests | **Criteria approved 2026-12-22** (AC-M19-01 to 09, `docs/acceptance/M19-usability.md`). Tests merged 2026-12-22 (PR #64); the build is next, slice 1 first |
-| 3 | **M19b First steps** (provisional): M19b1 hints, cards and Force Analysis; M19b2 guided Level 1 | **Criteria approved 2026-12-22** (AC-M19-10 to 22, `docs/acceptance/M19-usability.md`). Tests only after M19a merges |
+| 2 | **M19a Editing** (provisional): Erase, main levels open on Grid 0.5 m, Lay road, seeded edit tests | **Built and merged** (AC-M19-01 to 09; tests PR #64, build PR #70) |
+| 3 | **M19b First steps** (provisional): M19b1 hints, cards and Force Analysis; M19b2 guided Level 1 | **Criteria approved 2026-12-22** (AC-M19-10 to 22, `docs/acceptance/M19-usability.md`). M19a has merged; M19b1's tests come first |
 | 4 | **Play-test** with 2 or 3 fresh adults, one on a real iPad | Then decide whether a separate Learn to play level or pre-built roads are needed (would be M19c) |
 | 5 | **Resume M18: M18b2** (the train, Railway truss) | Approved; tests not written. Revise its hint text to the new style first, and reword the shipped Stone arch and Stone viaduct hints in the same slice (the user, 2026-12-22) |
 | 6 | **M18c** (Covered wooden truss, Tied arch, Steel arch) | Approved; tests not written. New hint style. **Open:** whether it moves ahead of M18b2, beside M19b2 (side lane, below). **Settle the size limit before it's built** (open item 8) |

@@ -1367,8 +1367,12 @@
   },
   "hints": {
     "text": [
-      "A canyon 28 m across, with a convoy of two trucks and soft soil at both rims. The road level is soil that holds only 50 kN, but the high rock on the walls is firm.",
-      "Put everything you've learned together: hang the deck from cables tied to the high rock, keep it light, and never put the load on the soil. A heavy bridge resting on the soil rims will pull them out."
+      "28 m across, two trucks, and soft soil at both edges. The soil can't hold much, but the high rock on the walls is firm.",
+      "Use what you've learned: hang the road from cables tied to the high rock, and keep it light. A heavy bridge resting on the soil will pull the supports out."
+    ],
+    "why": [
+      "Each support in the soil pulls out at 50 kN.",
+      "An all-steel bridge with no cables asks 233% of what the left support can hold."
     ]
   },
   "why": "The soil rims can only hold 50 kN, so the load has to go to the rock above. The main cable is anchored to the high rock, the deck hangs from it, and the deck stays light, so the soil carries almost nothing. Tie your cables to the rock, never to the soil.",

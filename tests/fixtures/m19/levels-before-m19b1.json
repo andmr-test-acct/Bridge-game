@@ -1,0 +1,16 @@
+{
+  "note": "The ten main levels on 2026-12-22, before M19b1: a SHA-256 of each file as JSON with its keys sorted, leaving out description, hints.text, hints.why and (Cable stays only) why. A later, agreed change to a level updates its entry.",
+  "cableStaysWhy": "A cable only pulls, so it can hold the deck up from the high rock but can't push it. The stays take much of the truck's weight straight to the rock, so the truss under the road can stay light. That's why the cable is the cheapest way to carry load here, and why a cable used as a strut would go slack and fall.",
+  "hashes": {
+    "cable-stays": "f4b6a75739cc59fee5b7419e95b1371ff0e3f775844408193de0cfbad774a286",
+    "heavy-river": "d560ea99d190df7b34c6579c2e91e7977348d547ea392beb8dec15e5ee068a07",
+    "first-crossing": "1105a8671081150cb8c0d98cebb9587673395653a9831c44316ef4961e975047",
+    "soft-ground": "938d4463157fbd2c15cb966b711b002c16522db0e25c5b42f5467368dab08b53",
+    "river-crossing": "3832b3790d68314a06b1bdfd105e3159e1ce538c1fb4f0b55ab2d47c75b6e29e",
+    "last-crossing": "a3a7404846921f226ffbd216ae9cb03028ede4533c796b279c3816941ad482a9",
+    "marsh": "5fd361ec63551413858f7765871e322a30dcd678bc6a3adfe1bbf1343439e014",
+    "stronger-stuff": "f9a3095b7c9a60cf46918d8f5fef0f82f332e71f8b984bbbb3a5858ff2796ace",
+    "the-canyon": "8eda9885c74dc492aebf78ec775f7b72e34d951cbf8126111ff138c0e8d7d1d4",
+    "wider-gap": "170417621c70c9ad6fb62948801406d6bf445a00a539531ec89b1580bc4e971c"
+  }
+}

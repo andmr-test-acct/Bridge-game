@@ -1,3 +1,4 @@
+// M19b1 revision, 2026-12-22: Soft ground's plain-English hints (AC-M19-10): no kN figure in the hints, and they say "lower supports".
 // M15 acceptance: Soft ground's soil changes the answer (AC-M15-05) and its words teach spreading the load (AC-M15-06).
 // docs/acceptance/M15-lessons.md, decision 4: 32 kN, soil pins A3 (0, -2) and A4 (8, -2); A1, A2 and the old reference's
 // IDs stay. The old reference is in tests/fixtures/validation/fragile.json (Soft ground as it was).
@@ -71,22 +72,20 @@ describe('AC-M15-05: Soft ground’s soil changes the answer', () => {
 
 describe('AC-M15-06: Soft ground’s words teach spreading the load', () => {
   const words = () => {
-    const r = raw() as Raw & { description: string; hints: { text: string[] }; why: string };
-    return { description: r.description, hints: r.hints.text, why: r.why };
+    const r = raw() as Raw & { description: string; hints: { text: string[]; why: string[] }; why: string };
+    return { description: r.description, hints: r.hints.text, hintWhys: r.hints.why, why: r.why }; // M19b1 revision
   };
 
-  it('AC-M15-06: the description, both hints and why say 32 kN, and none says 40 kN', () => {
+  it('AC-M15-06: the description, hint 1’s Why and why say 32 kN, and no words say 40 kN', () => { // M19b1 revision
     const w = words();
     expect(w.hints).toHaveLength(2);
-    for (const [k, t] of [['description', w.description], ['hint 1', w.hints[0]], ['hint 2', w.hints[1]], ['why', w.why]] as const) {
-      expect(t, k).toContain('32 kN');
-      expect(t, k).not.toContain('40 kN');
-    }
+    for (const [k, t] of [['description', w.description], ['hint 1’s Why', w.hintWhys[0]], ['why', w.why]] as const) expect(t, k).toContain('32 kN'); // M19b1 revision
+    for (const t of [w.description, ...w.hints, ...w.hintWhys, w.why]) expect(t).not.toContain('40 kN'); // M19b1 revision
   });
 
-  it('AC-M15-06: hint 2 and why mention the lower anchors, and why describes the struts from them', () => {
+  it('AC-M15-06: hint 2 mentions the lower supports and why the lower anchors, and why describes the struts from them', () => { // M19b1 revision
     const w = words();
-    expect(w.hints[1]).toMatch(/lower anchors/i);
+    expect(w.hints[1]).toMatch(/lower supports/i); // M19b1 revision
     expect(w.why).toMatch(/lower anchors/i);
     expect(w.why).toMatch(/strut/i);
   });

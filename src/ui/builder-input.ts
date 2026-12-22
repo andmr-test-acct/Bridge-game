@@ -12,6 +12,7 @@ import type { PointerType } from './builder';
 import type { InputTarget } from './input';
 
 type PointerLike = Event & { button?: number; pointerId?: number; clientX?: number; clientY?: number; pointerType?: string };
+const pointerKind = (type: string | undefined): PointerType => (type === 'touch' || type === 'pen' ? type : 'mouse');
 type KeyLike = Event & { key?: string; code?: string; ctrlKey?: boolean; metaKey?: boolean; shiftKey?: boolean; repeat?: boolean };
 
 export class BuilderInput {
@@ -31,6 +32,8 @@ export class BuilderInput {
     private readonly camera: Camera,
     private readonly onCameraChange: () => void = () => {},
   ) {
+    // The last pointer used anywhere, toolbar included: Force Analysis asks by touch or by mouse (AC-M19-13).
+    this.listen(keys, 'pointerdown', (e) => (this.game.builder.pointerType = pointerKind((e as PointerLike).pointerType)));
     this.listen(target, 'pointerdown', (e) => this.onDown(e as PointerLike));
     this.listen(target, 'pointermove', (e) => this.onMove(e as PointerLike));
     this.listen(target, 'pointerup', (e) => this.onUp(e as PointerLike));
@@ -62,8 +65,7 @@ export class BuilderInput {
   }
 
   private at(e: PointerLike) {
-    const type: PointerType = e.pointerType === 'touch' || e.pointerType === 'pen' ? e.pointerType : 'mouse';
-    return { world: this.camera.screenToWorld(this.screen(e)), pxToWorld: 1 / this.camera.zoom, pointerType: type, onTags: true };
+    return { world: this.camera.screenToWorld(this.screen(e)), pxToWorld: 1 / this.camera.zoom, pointerType: pointerKind(e.pointerType), onTags: true };
   }
 
   private onDown(e: PointerLike): void {
@@ -168,7 +170,7 @@ export class BuilderInput {
     } else if (key === 'v') {
       b.setTool('select');
     } else if (key === 'e') {
-      b.setTool('erase');
+      if (!this.game.analysis.open) b.setTool('erase');
     } else if (key === 'm') {
       b.toggleMirror();
     } else if (key === 'g') {

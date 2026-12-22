@@ -380,6 +380,8 @@ function checkHints(l: Json, ref: Design | null, hasReference: boolean, err: Err
   const h = l.hints;
   if (!isObj(h)) return err('hints', 'must be { "text": [hint 1, hint 2], "partial"?: [reference member IDs] }');
   if (!hasReference) err('hints', 'hints 3 and 4 need a reference design');
+  const why = h.why;
+  if (why !== undefined && !(Array.isArray(why) && why.length === 2 && why.every((t) => typeof t === 'string' && t.trim() && t.length <= 160))) err('hints.why', 'must be 2 texts of at most 160 characters');
   if (!Array.isArray(h.text) || h.text.length !== 2) err('hints.text', 'must be a list of exactly 2 hints');
   else
     h.text.forEach((t, i) => {

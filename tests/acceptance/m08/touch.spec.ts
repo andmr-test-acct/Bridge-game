@@ -1,3 +1,4 @@
+// M19b1 revision, 2026-12-22: with "Why?" on hints 1 and 2 the panel can scroll, so AC-M8-20 scrolls each control into view before measuring it, and measures "Why?" too (AC-M19-11).
 // M8 acceptance: hints work by touch (AC-M8-20), in iPad emulation (touch, DPR 2) in both orientations.
 // Revised 2026-11-30 for AC-M13-01: "half the canvas in portrait" is dropped (portrait isn't a target since M9 decision 10); in landscape the hint panel lives in the left rail and the free scene rectangle keeps its minimum size.
 //
@@ -26,7 +27,16 @@ const ORIENTATIONS = [
 ] as const;
 type Box = { x: number; y: number; width: number; height: number };
 const overlap = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-const HINT_CONTROLS = ['hint-button', 'hint-toggle', 'hint-guide-partial', 'hint-guide-full', 'solution-load'].map((id) => `[data-testid="${id}"]`).join(', ');
+const HINT_CONTROLS = ['hint-button', 'hint-toggle', 'hint-guide-partial', 'hint-guide-full', 'solution-load', 'hint-why-toggle'].map((id) => `[data-testid="${id}"]`).join(', ');
+
+/** M19b1 revision: the hint panel scrolls, so each of its controls is brought into view and then measured. */
+async function expectReachable(page: Page, controls: Locator) { // M19b1 revision
+  for (const c of await controls.all()) { // M19b1 revision
+    if (!(await c.isVisible())) continue; // M19b1 revision
+    await c.scrollIntoViewIfNeeded(); // M19b1 revision
+    await expectTouchable(page, c); // M19b1 revision
+  } // M19b1 revision
+} // M19b1 revision
 
 /** Open level 1 by touch alone, in the given viewport. */
 async function openLevel1(page: Page, size: { width: number; height: number }) {
@@ -64,7 +74,7 @@ for (const [name, size] of ORIENTATIONS) {
     await byTestId(page, 'hint-confirm-ok').tap();
     await revealTo(page, 4, 'tap');
     for (const id of ['hint-toggle', 'hint-guide-partial', 'hint-guide-full', 'solution-load']) await expect(byTestId(page, id), id).toBeVisible();
-    await expectTouchable(page, page.locator(HINT_CONTROLS));
+    await expectReachable(page, page.locator(HINT_CONTROLS)); // M19b1 revision
 
     const toolbar = page.locator('.toolbar');
     const hud = page.locator('.hud');
@@ -78,7 +88,7 @@ for (const [name, size] of ORIENTATIONS) {
     await fingers.tap(await toScreen(page, { x: 4, y: 0 }));
     await expect(byTestId(page, 'fbd-panel')).toBeVisible();
     await expectPanelClear(page, [toolbar, hud, byTestId(page, 'analysis-bar'), byTestId(page, 'fbd-panel')], 'Force Analysis');
-    await expectTouchable(page, page.locator(HINT_CONTROLS));
+    await expectReachable(page, page.locator(HINT_CONTROLS)); // M19b1 revision
   });
 
   test(`AC-M8-20: iPad ${name}: the result panel’s buttons, Replay included, meet the touch rules with the M8 lines showing`, async ({ page }) => {

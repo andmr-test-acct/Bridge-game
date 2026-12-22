@@ -1,3 +1,4 @@
+// M19b1 revision, 2026-12-22: Soft ground's hint 2 no longer says "32 kN"; its Why under hint 1 does (AC-M19-10).
 // M10 acceptance: `difficulty` and `calibration` in the level JSON (AC-M10-19), and the starter levels pass step 2,
 // with Soft ground at 40 kN (AC-M10-17).
 //
@@ -86,7 +87,7 @@ describe('AC-M10-17: the starter levels pass step 2, with Soft ground at 40 kN',
     expect(raw.anchors.map((a) => a.capacity)).toEqual([32, 32, 32, 32]);
     expect(raw.description).toContain('32 kN');
     expect(raw.hints, 'Soft ground has its hints (M8)').toBeDefined();
-    expect(raw.hints!.text[1]).toContain('32 kN');
+    expect((raw.hints as { why?: string[] }).why![0]).toContain('32 kN'); // M19b1 revision: the figure moved from hint 2 to hint 1's Why
     const text = [raw.description, ...raw.hints!.text, raw.why ?? ''].join('\n');
     expect(text).not.toContain('39 kN');
     expect(text).not.toContain('40 kN');
