@@ -20,7 +20,7 @@ The criteria are in [M19-usability.md](M19-usability.md), under "M19b", written 
 - (b) One optional step after the win.
 
 **Q5. Which colours does Force Analysis open on?** Picture: `docs/design/mockups/m19b-force-analysis-modes.jpg` (left: today's "Scaled"; right: "% of capacity").
-- **(a) Recommended:** "% of capacity". Darker means closer to breaking. Today First crossing's safest bridge shows a dark red piece that's only 36% used, which looks like danger.
+- **(a) Recommended:** "% of capacity". Darker means closer to breaking. Today First crossing's reference bridge shows a dark red piece that's only 36% used, which looks like danger.
 - (b) Keep "Scaled": stronger contrast, and no change to old tests.
 
 **Q6. Split the work?**

@@ -187,7 +187,7 @@ Proposed, waiting for the user: Q1 to Q11 in the questions file.
   | Tops joined, 1.5 m high (the reference) | $1,821 | wins; worst piece 36% |
 
   All the failures but the 0.5 m one get "Part of the bridge can fold", whose first fix is "add a diagonal across each square". So the cards need a second step: join the tops.
-- **Hints and the left rail:** with the rail collapsed, Hint reveals the hint but the rail stays shut (reproduced, hints 1 to 3). `Game.revealHint` clears `hintsCollapsed` only; `showHints` in `src/ui/hint-panel.ts` already opens the rail.
+- **Hints and the left rail:** with the rail collapsed, Hint reveals the hint but the rail stays shut (reproduced with hint 3; hints 1 and 2 go through the same code). `Game.revealHint` clears `hintsCollapsed` only; `showHints` in `src/ui/hint-panel.ts` already opens the rail.
 - **Force Analysis stays open while you edit** (AC-M4-17). By touch, a tap inspects a piece only with the Select tool (`src/ui/analysis-panel.ts`, AC-M12-15). With M19a's Erase on, a tap would delete it.
 - **Progress** is saved under `bridge-game.progress`, version 1. A version it doesn't know is put aside as corrupt, so the guide's flag must not change that format.
 - **Size:** `main` is 345,663 bytes today; the limit is 370,143.
