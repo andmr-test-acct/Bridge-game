@@ -57,6 +57,7 @@ A "matters" check passes when ignoring the lesson costs at least 10% more: for a
   - Hint 2 and `why` mention the lower anchors. The `why` describes the reference: the truss, plus a braced strut from each lower anchor to the first deck joint.
   - The wrong attempt (AC-M11-13) becomes the old two-anchor wood truss, and gets `anchor-pullout`. *Probed 2026-12-16 while building:* the steel version of the new reference passes, so steel is no longer the mistake here.
   - The `anchor-pullout` card's "why" (AC-M13-19) now reads: "The ground let go of the anchor. Soft ground can only grip so hard, and each anchor carries its share of the bridge and the vehicle. More anchors share the load, and a lighter bridge leaves more grip for the vehicle."
+  - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* the two hints no longer say "32 kN"; the description, hint 1's "Why?" and `why` do. None says "40 kN". Hint 2 says "the two lower supports", not "lower anchors" (AC-M19-10).
 - **AC-M15-07** `[Logic]` (decision 5, §5). **A deck end that slides a little still carries the wheel.**
   - The road lookup accepts a wheel up to 1 cm beyond the ends of a road member.
   - On First crossing, the old reference turned upside down (its top joints at y = −1.5) plus a wood tie from A3 to T1 crosses with the car.

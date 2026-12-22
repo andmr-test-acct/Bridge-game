@@ -167,7 +167,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - "The pier was sold, with 1 member attached to it. Undo brings them back.";
     - "The pier was sold, with 4 members attached to it. Undo brings them back."
   - *Revised 2026-12-16 (M16 pier placement): 'Sell pier ($1,500)' is checked on the frozen River crossing; on the new rivers Sell names that slot's price (AC-M16-12).*
-  - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* the level note reads "…To sell it, tap it with the Erase tool, or tap it again with the Build tool. …", and River crossing's hint 1 ends "…tap its dashed outline to buy it, and tap it with the Erase tool to sell it." The "Sell pier ($1,500)" label case is dropped (no Delete button). The sold messages stay (AC-M19-03).
+  - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* the level note reads "…To sell it, tap it with the Erase tool, or tap it again with the Build tool. …". (River crossing's hint 1 was replaced by M16 and doesn't mention selling.) The "Sell pier ($1,500)" label case is dropped (no Delete button). The sold messages stay (AC-M19-03).
 - **AC-M13-10** `[Browser]` (decision 20; revises AC-M8-24). **Clear offers two choices.**
   - **Clear** (`clear-design`) opens `clear-confirm`, which reads exactly:
     - title: "Clear the bridge?";
@@ -229,6 +229,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Overloaded members are drawn as before in both modes.
   - The mode applies to the compare view's panes too. It's kept across levels for the session, but not saved (`getAnalysis().colourMode`).
   - *Revised 2026-12-08 (M13e build; the user agreed):* the overload note ("N overloaded (drawn thick)") is its own span, `analysis-overloaded`, beside `analysis-scale`, so the scale label reads exactly as above in both modes. "For the session" means until the page reloads: the mode lives in memory only. The third test unlocks Soft ground before it sets the mode, because the unlock helper reloads the page.
+  - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* "% of capacity" is the default, and one line explains the mode that's on (AC-M19-14).
 - **AC-M13-17** `[Browser]` (audit #9 and §5; revises AC-M9-14). **See it zooms in, and its labels don't pile up.**
   - **The zoom:** after See it, the camera frames the focus (the member, anchor, joints, gap line or point) together with the free body diagram's joint. They sit inside the free scene rectangle, with their box (at least 4 m wide) filling at most half its width, within the zoom limits. `autoFrame` is then false, so opening panels doesn't undo the zoom.
   - **The labels:** in a free body diagram, no two force labels (the kN values) overlap, and no force label overlaps an ID label (AC-M4-23). That's checked through `getDrawnLabels()`'s boxes, on the starter levels' See it targets. Labels move outwards along their arrows to make room.
@@ -253,6 +254,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **The plain lead uses none of these words** (ignoring case): chord, ∝, moment, ÷, compression, tension, utilisation, capacity, kN, strut. AC-M9-10's key phrases ("∝ 1/L²", "÷ depth", "only pull" and so on) now appear in **The physics**, and its tests move there.
   - "What happened", the fixes and See it are unchanged (AC-M9-11), apart from the level-aware fix below.
   - **The plain leads**, word for word (`{…}` is filled in from the card):
+  - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* `mechanism` gains the variants `bare-road` and `loose-tops`, each with its own plain lead (AC-M19-12).
 
   | Rule (variant) | Plain lead (`why`) |
   |---|---|

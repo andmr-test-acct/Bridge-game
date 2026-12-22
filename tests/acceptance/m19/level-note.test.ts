@@ -3,9 +3,8 @@
 // Contract: levelNoteText (src/ui/toolbar.ts), as today, with the "To sell it" sentence changed. The browser shows it in
 // data-testid="level-note" (erase-deleting.spec.ts looks there).
 //
-// NOT TESTED, for the user to decide: AC-M19-03 also says River crossing's hint 1 ends "…tap its dashed outline to buy it, and tap it
-// with the Erase tool to sell it." M16 rewrote that hint, and it no longer mentions buying by the outline, or selling, at all. Until the
-// user decides whether that sentence comes back, the only check on the hints is that none teaches the old way. That check passes today.
+// The hints: AC-M19-03's sentence about River crossing's hint 1 was dropped (revised 2026-12-22, M19b Q10), as M16 had already replaced
+// that hint. The only check on the hints is that none teaches the old way. That check passes before M19a.
 import { describe, expect, it } from 'vitest';
 import { BUNDLED_LEVEL_JSON, LEVELS } from '../../../src/levels';
 import { WORLD_LEVEL_JSON } from '../../../src/levels/world';

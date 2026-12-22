@@ -52,10 +52,10 @@ The full order, including what comes after M17, is the "Build order (current)" t
 Observe first placement, first test, response to failure, finding help, editing, first win and whether they carry on. Record where coaching was needed, device, browser and time to first action. Also check that progress survives a renamed or moved file on the browsers used (S3), and run the owed iPad checks (M6, M7, M8, M12, M13) on the real iPad.
 
 ## M18 resume checklist (paused after M18b3)
-- M18b2 (AC-M18-22 to 27): approved, no tests yet. Revise its hint text to the new style first.
+- M18b2 (AC-M18-22 to 27): approved, no tests yet. Revise its hint text to the new style first (rules at the top of `docs/ideas/m19b-hint-wording.md`, with a "Why?" for hints 1 and 2). **In the same slice, reword the shipped Stone arch and Stone viaduct hints the same way** (the user, 2026-12-22; for example "Spring each arch" and "brace the panels"), after the play-test shows whether the style works. Probe each claim.
 - M18c (AC-M18-28 to 32): approved, no tests. New hint style from the start.
 - Before M18d1: decide R1 (backward replay) and take the R2 baseline (simulation time, drawing, seek and memory on First crossing, Last crossing, Stone viaduct and a large sandbox design).
-- M18d1 (AC-M18-33 to 37 and AC-M18-45) and M18d2 (AC-M18-38 to 44): approved, no tests. AC-M18-45 (cable solver never throws, N1) stays in M18d1.
+- M18d1 (AC-M18-33 to 37 and AC-M18-45) and M18d2 (AC-M18-38 to 44): approved, no tests. Revise their hint texts (Cable-stayed, Cantilever, Suspension) to the new style before writing tests (added 2026-12-22). AC-M18-45 (cable solver never throws, N1) stays in M18d1.
 - No criterion ID changes. The status line in `docs/acceptance/README.md` for M18 is stale (it says M18a2 is being revised): fix it when M18 resumes.
 
 ## Every review item

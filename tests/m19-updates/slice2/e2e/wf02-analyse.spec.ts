@@ -1,4 +1,4 @@
-// M19a revision (slice 2), 2026-12-22: the hanger is deleted with the Erase tool; the Delete button is gone (AC-M19-03).
+// M19a revision (slice 2), 2026-12-22: the hanger is deleted with the Delete key; the Delete button is gone (AC-M19-03). Not with Erase: M19b turns it off while Force Analysis is open.
 // Revised 2026-12-08 for AC-M13-25: the unstable warning's text is the new wording (the warning is also shown first and hides the slider, legend, scale, explainer and toggles; tests/acceptance/m13/unstable-warning.spec.ts checks that).
 // WF-02 Analyse while building (docs/TESTING.md §5): build a truss through the UI,
 // open Force Analysis, hover members, open a joint's free body diagram, change the
@@ -65,9 +65,8 @@ test('WF-02: analyse while building', async ({ page }) => {
 
   // Edit while analysing: delete the hanger, then undo.
   const before = await design(page);
-  await byTestId(page, 'tool-erase').click(); // M19a revision
   await clickAt(page, { x: 2, y: 1 });
-  await byTestId(page, 'tool-select').click(); // M19a revision
+  await page.keyboard.press('Delete'); // M19a revision
   await expect.poll(async () => (await analysis(page)).stable).toBe(false);
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await analysis(page)).stable).toBe(true);
@@ -75,8 +74,8 @@ test('WF-02: analyse while building', async ({ page }) => {
 
   // M9: break the bridge, test it, and Explain then See it from the result panel lands in Force Analysis.
   await byTestId(page, 'analysis-toggle').click();
-  await byTestId(page, 'tool-erase').click(); // M19a revision
   await clickAt(page, { x: 2, y: 1 });
+  await page.keyboard.press('Delete'); // M19a revision
   await byTestId(page, 'test-start').click();
   await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
   await byTestId(page, 'result-explain').click();

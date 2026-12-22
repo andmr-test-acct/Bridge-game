@@ -1075,6 +1075,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - **In Test mode, on the result panel and in the replay** it's disabled, with the label it had in Build.
   - **Its box never changes:** its minimum width is that of "No more hints" (94.5 px on the iPad today, 96.5 px on the laptop), so its box is the same for all three labels and for "Hint (N left)", within 0.5 px (AC-M14-34).
   - *Probed 2026-12-08:* `chrome.spec.ts` → today, with the hints hidden, the button still reads "No more hints" and is disabled. "Show hints" is 65.7 px of text, so it fits.
+  - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* with fewer than four hints revealed, a press also opens a collapsed left rail and brings the new hint into view (AC-M19-11).
 
 *CI time budget (M14e1):* about 3 minutes of new tests: about ten browser tests (AC-M14-30 and 31 walk the states on two viewports, 32, 33's scan, 34 on three viewports, 35 twice) at 15–20 s each, and logic tests under 5 s. Probes of the same walks took 1–4 s each locally with the fake clock. With M14a to c's tests, no acceptance job goes near 20 minutes.
 
