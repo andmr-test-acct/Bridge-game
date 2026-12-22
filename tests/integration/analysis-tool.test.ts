@@ -35,12 +35,46 @@ describe('Force Analysis and the tool in use', () => {
     expect(b.tool).toBe('select');
     key('e');
     expect(b.tool).toBe('select');
-    key('b');
-    expect(b.tool).toBe('build');
     key('f');
     expect(b.tool).toBe('erase');
     b.setTool('erase');
     expect(b.tool).toBe('select');
+  });
+
+  it.each([
+    ['b', 'build'],
+    ['v', 'select'],
+  ])('keeps a tool you pick while it is open (%s), instead of handing Erase back', (pick, tool) => {
+    const { game, key } = setup();
+    key('e');
+    key('f');
+    key(pick);
+    key('f');
+    expect(game.builder.tool).toBe(tool);
+  });
+
+  it('leaves your tool alone when a test closes it and brings it back', () => {
+    const { game, key, press } = setup();
+    press('touch');
+    key('f');
+    key('b');
+    game.startTest();
+    game.resetTest();
+    expect(game.analysis.open, 'fixture check: open again after the test').toBe(true);
+    expect(game.builder.tool).toBe('build');
+    key('f');
+    expect(game.builder.tool).toBe('build');
+  });
+
+  it('still hands the tool back after a test, when you picked none', () => {
+    const { game, key } = setup();
+    key('e');
+    key('f');
+    game.startTest();
+    game.resetTest();
+    expect(game.builder.tool).toBe('select');
+    key('f');
+    expect(game.builder.tool).toBe('erase');
   });
 
   it('takes Build over only after a touch or a pen, anywhere on the page', () => {

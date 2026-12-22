@@ -58,7 +58,7 @@ describe('AC-M14-28: nothing else changes (against the M13 build, 2eccf52)', () 
       if (!e) return e; // M19b1 revision
       const { diagnosis: _d, ...fields } = e.fields; // M19b1 revision
       const { diagnosis: _s, ...summary } = e.summary; // M19b1 revision
-      return { ...e, fields, summary, hash: '' }; // M19b1 revision
+      return { ...e, fields, summary: summary as typeof e.summary, hash: '' }; // M19b1 revision (cast: types only, agreed 2026-12-22)
     }; // M19b1 revision
     const others = (levels: Baseline['levels']) =>
       Object.fromEntries(

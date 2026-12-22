@@ -125,8 +125,9 @@ export class AnalysisView {
     this.setOpen(!this.open);
   }
 
-  setOpen(open: boolean): void {
-    if (open !== this.open) this.source.builder.inspect(open);
+  /** `hand` is false when a test closes it and brings it back: your tool stays as it was. */
+  setOpen(open: boolean, hand = true): void {
+    if (hand && open !== this.open) this.source.builder.inspect(open);
     this.open = open;
     this.recompute();
   }

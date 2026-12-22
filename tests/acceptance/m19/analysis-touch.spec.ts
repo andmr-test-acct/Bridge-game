@@ -6,6 +6,7 @@
 //   shown), until the page is reloaded.
 //   By touch, opening Force Analysis from Build or Erase switches to Select; closing it returns to the tool you had. By mouse the
 //   tool stays, except Erase switches to Select, and closing returns to Erase. While it's open `tool-erase` is disabled and E does nothing; Build stays usable.
+//   A tool you pick while it's open stays when you close it (revised 2026-12-22).
 import { expect, test, type Page } from '@playwright/test';
 import type { Design } from '../../../src/core/design';
 import { byTestId, design, loadFixture, moveTo, useTestBuild } from '../../support/game';
@@ -111,6 +112,20 @@ test.describe('laptop (mouse)', () => {
     expect(await toolInUse(page)).toBe('select');
     await byTestId(page, 'analysis-toggle').click();
     expect(await toolInUse(page)).toBe('erase');
+  });
+
+  // Revised 2026-12-22 (play safety; the user agreed): a tool you pick while it's open stays, so Erase can't come back unasked.
+  test('AC-M19-13: mouse: a tool picked while it’s open stays when you close it, so Erase doesn’t come back', async ({ page }) => {
+    await open(page, V_LAPTOP);
+    // Build, and Select although it is already the tool in use.
+    for (const pick of ['build', 'select'] as const) {
+      await byTestId(page, 'tool-erase').click();
+      await byTestId(page, 'analysis-toggle').click();
+      expect(await toolInUse(page), 'fixture check').toBe('select');
+      await byTestId(page, `tool-${pick}`).click();
+      await byTestId(page, 'analysis-toggle').click();
+      expect(await toolInUse(page)).toBe(pick);
+    }
   });
 
   test('AC-M19-13: opening with the F key also turns Erase off', async ({ page }) => {

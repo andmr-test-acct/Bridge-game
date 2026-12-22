@@ -220,7 +220,7 @@ export class Game {
     this.pendingConfirm = null;
     this.clearConfirm = false;
     this.builder.cancel();
-    this.analysis.setOpen(false);
+    this.analysis.setOpen(false, false);
     this.result = null;
     this.resultScene = null;
     this.test = new TestSession(this.vehicleLevel, this.editor.design, this.startSpeed);
@@ -240,7 +240,7 @@ export class Game {
     const before = this.beforeTest;
     this.beforeTest = null;
     if (before) {
-      this.analysis.setOpen(before.analysisOpen);
+      this.analysis.setOpen(before.analysisOpen, false);
       if (before.kept !== undefined) this.keeper?.restore(before.kept);
     }
     this.emit('change');
@@ -548,7 +548,8 @@ export class Game {
       this.analysis.setLoadCase(target.loadCase);
       if (target.s !== null) this.analysis.setPosition(target.s);
       this.analysis.setOpen(true);
-      this.builder.setTool('select');
+      // Not if it's already Select: that would count as your pick, and lose the tool Force Analysis is holding for you.
+      if (this.builder.tool !== 'select') this.builder.setTool('select');
       this.builder.selection = target.joint ? { kind: 'joint', id: target.joint } : null;
       this.builder.say('The Select tool is on: tap a joint to see its forces.');
     } else {

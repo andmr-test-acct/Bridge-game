@@ -155,6 +155,7 @@ export class Builder {
       if (this.tool === 'erase') tool = this.beforeErase;
       else this.beforeErase = this.tool;
     }
+    this.held = null; // a tool you pick stays: Force Analysis hands nothing back over it
     this.tool = tool;
     this.cancelPlacement();
     this.drag = null;
@@ -169,14 +170,15 @@ export class Builder {
   /** Force Analysis opening or closing (AC-M19-13): Erase, and Build by touch, give way to Select until it closes. */
   inspect(open: boolean): void {
     if (open) {
-      if (this.tool !== 'erase' && !(this.tool === 'build' && this.pointerType !== 'mouse')) return;
-      this.held = this.tool;
+      const was = this.tool;
+      if (was !== 'erase' && !(was === 'build' && this.pointerType !== 'mouse')) return;
       this.setTool('select');
+      this.held = was;
     } else if (this.held) {
+      const back = this.held;
       // Back through the tool before Erase, so that Escape still returns there.
-      if (this.held === 'erase') this.setTool(this.beforeErase);
-      this.setTool(this.held);
-      this.held = null;
+      if (back === 'erase') this.setTool(this.beforeErase);
+      this.setTool(back);
     }
   }
 
