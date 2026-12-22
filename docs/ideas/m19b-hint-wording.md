@@ -35,7 +35,7 @@ Drafted 2026-12-22; not approved. Hints 1 and 2 of the ten main levels, each wit
 
 | | Today | New | Why? |
 |---|---|---|---|
-| Hint 1 | Each soil anchor holds only 32 kN. A light wood truss on the two top anchors still pulls one out: the whole bridge and the truck end up on just two anchors. | The ground is soft here: a support pulls out if it has to hold too much. With only the two top supports, even a light bridge is too heavy. | Each support (engineers say anchor) holds 32 kN here. First crossing's bridge, with the truck on it, asks 114% of that from the left one. |
+| Hint 1 | Each soil anchor holds only 32 kN. A light wood truss on the two top anchors still pulls one out: the whole bridge and the truck end up on just two anchors. | Test a light bridge on the two top supports, and watch which one pulls out. No support can hold much here, so more of them need to help. | Each support (engineers say anchor) holds 32 kN here. First crossing's bridge, with the truck on it, asks 114% of that from the left one. |
 | Hint 2 | Use the lower anchors, 2 m down each bank. A strut from a lower anchor up to the first deck joint takes part of the load, so no 32 kN anchor holds too much. Force Analysis shows each anchor’s share. | Use the two lower supports as well. Build up from each one to the road in wood, so all four share the weight. Keep the long parts stiff with triangles. | Four supports share what two can't hold. Force Analysis shows how much each one carries. |
 
 *Checked:* Two top supports only: "anchor A1 at 114%". Reference, four supports: 87%.
@@ -94,11 +94,11 @@ Drafted 2026-12-22; not approved. Hints 1 and 2 of the ten main levels, each wit
 
 *Checked:* All steel, no cables: "anchor A1 at 233%". Reference: 90%.
 
-## Level descriptions with engineering words (Q11)
+## Level descriptions with engineering words (Q11, approved 2026-12-22: (b))
 
 | Level | Today | New |
 |---|---|---|
-| First crossing | Rock banks 8 m apart. Get the car across. Click a bank, then click where the next joint goes: each piece starts where the last one ended. Wheels only roll on Road. | Get the car across an 8 m gap. Lay a road from bank to bank, then hold it up with wood. Wheels only roll on Road. |
+| First crossing | Rock banks 8 m apart. Get the car across. Click a bank, then click where the next joint goes: each piece starts where the last one ended. Wheels only roll on Road. | Get the car across an 8 m gap. Lay a road from bank to bank, then hold it up with wood. To add a piece, choose where it starts, then where it ends. Wheels only roll on Road. |
 | Wider gap | Rock banks 12 m apart. A longer span needs a deeper truss. | Rock banks 12 m apart. A longer bridge needs to be taller too. |
 | Soft ground | Soft soil: each anchor holds only 32 kN before it pulls out. On just the two top anchors, even a light truss is too much. Two more soil anchors wait lower down the banks: spread the load. | Soft soil: a support pulls out if it carries more than 32 kN. With just the two top supports, even a light bridge is too heavy. Two more wait lower down the banks: share the load. |
 

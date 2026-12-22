@@ -43,7 +43,7 @@ The criteria are in [M19-usability.md](M19-usability.md), under "M19b", written 
 - **10.1 River crossing's hint 1.** AC-M19-03 says it ends "tap its dashed outline to buy it, and tap it with the Erase tool to sell it". That was my mistake: M16 replaced that hint, and today's says nothing about buying or selling. **(a) Recommended:** drop that sentence from AC-M19-03; the level note already teaches it. (b) Add it to the new hint.
 - **10.2 Size target.** I used 345,165 bytes, from a comment in the test. `main` measures 345,663 today. **(a) Recommended:** 348,663 (345,663 + 3,000). (b) Keep 348,165.
 
-**Q11. Level descriptions.** Three use engineering words or mouse wording (First crossing, Wider gap, Soft ground).
+**Q11. Level descriptions.** *Answered 2026-12-22: (b), offered in the discussion: as (a), plus "To add a piece, choose where it starts, then where it ends." on First crossing.* Three use engineering words or mouse wording (First crossing, Wider gap, Soft ground).
 - **(a) Recommended:** change them with the hints; the new wording is at the end of the wording file.
 - (b) Hints only.
 
