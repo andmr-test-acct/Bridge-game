@@ -13,8 +13,9 @@
 // it's stopped by a signal.
 //
 // planned     -> skipped
-// in-progress -> run; failures reported but do not fail the run. With a "built" list ({"status": "in-progress",
-//                "built": ["AC-M13-19", …]}) only the tests of those criteria run; the rest are treated as planned.
+// in-progress -> run; failures reported but do not fail the run. With an entry in the top-level "built" object
+//                ("built": {"M13": ["AC-M13-19", …]}) only the tests of those criteria run, and their failures fail the
+//                run, because they are finished; the rest are treated as planned.
 // done        -> run; failures fail the run
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -130,7 +131,7 @@ for (const id of milestones) {
   const outcome = status === 'planned' ? undefined : runMilestone(id, builtLists[id], ids);
   const seconds = (Date.now() - t0) / 1000;
   if (outcome) record({ at: new Date().toISOString(), ...key, clean, outcome, seconds: Math.round(seconds * 10) / 10 });
-  results.push([id, classify(status, outcome), outcome ? duration(seconds) : '']);
+  results.push([id, classify(status, outcome, !!builtLists[id]?.length), outcome ? duration(seconds) : '']);
 }
 
 console.log('\nAcceptance summary:');

@@ -117,7 +117,12 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+        # Without --with-deps, which fetches 22 MB of fonts the tests don't use from a server that is sometimes slow (up to
+        # 7 minutes). GitHub's machines already have the libraries, and the one font the tests pin (tests/support/fonts.conf).
+        run: |
+          fc-list | grep -q 'DejaVuSans.ttf' || (sudo apt-get update && sudo apt-get install -y fonts-dejavu-core)
+          fc-list | grep 'DejaVuSans.ttf'
+          npx playwright install chromium
 
       - name: Acceptance tests (gated by tests/milestones.json)
         shell: bash
@@ -162,7 +167,12 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+        # Without --with-deps, which fetches 22 MB of fonts the tests don't use from a server that is sometimes slow (up to
+        # 7 minutes). GitHub's machines already have the libraries, and the one font the tests pin (tests/support/fonts.conf).
+        run: |
+          fc-list | grep -q 'DejaVuSans.ttf' || (sudo apt-get update && sudo apt-get install -y fonts-dejavu-core)
+          fc-list | grep 'DejaVuSans.ttf'
+          npx playwright install chromium
 
       - name: End-to-end workflow tests
         shell: bash
