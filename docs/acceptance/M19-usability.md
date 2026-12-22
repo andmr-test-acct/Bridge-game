@@ -1,6 +1,6 @@
 # M19: Usability after the independent review, Acceptance Criteria
 
-**Status:** **M19a (Editing) pass 2, 2026-12-22: every question answered; waiting for the user's approval.** Nine criteria, AC-M19-01 to 09. The questions and answers are in [M19a-questions.md](M19a-questions.md); a *(Qn)* tag marks where a criterion follows an answer. M19b (First steps) is not yet written. Milestone numbers are provisional.
+**Status:** **M19a (Editing) approved 2026-12-22 (the user)**, AC-M19-01 to 09, with nine criteria, the size target and the seeded-test sizes as written. The earlier criteria it revises are marked in their files. Nine criteria, AC-M19-01 to 09. The questions and answers are in [M19a-questions.md](M19a-questions.md); a *(Qn)* tag marks where a criterion follows an answer. M19b (First steps) is not yet written. Milestone numbers are provisional.
 
 **Direction:** [../ideas/2026-12-review-direction.md](../ideas/2026-12-review-direction.md) (agreed 2026-12-21). **Review items:** U4 (Erase), U6 (opening grid), U2 (Lay road, the cheaper alternative to pre-built roads), A3 (seeded edit tests), in [../ideas/2026-12-independent-review.md](../ideas/2026-12-independent-review.md).
 
@@ -78,7 +78,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
   - **The toolbar's Delete button is gone:** `delete` isn't on the page, and nothing is drawn beside a selection. *(Q3.)*
   - **Every deletion has an on-screen way, through Erase** (AC-M12-19): a member by a tap, a bought pier by a tap (with its members), a free joint by a 0.5 s press and hold (with its members).
   - **Touch:** on the iPad project, with nothing but touch: erase a member; press and hold a free joint until it goes with its members (AC-M3-14); on River crossing, tap a bought pier with Erase and see "The pier was sold, with N members attached to it. Undo brings them back."; then select a joint with Select and drag it, which still works (AC-M12-16).
-  - **Text:** the level note for one pier slot reads exactly "To buy the pier ({price}), tap or click its dashed outline. To sell it, tap it with the Erase tool, or tap it again with the Build tool. A joint you've already built at its top attaches to it when you buy it." River crossing's hint 1 ends "…tap its dashed outline to buy it, and tap it with the Erase tool to sell it." Heavy river's hints are checked for the same wording. *(Revises AC-M13-09 and the AC-M16 note for several slots; wording follows Q1 (b).)*
+  - **Text:** the level note for one pier slot reads exactly "To buy the pier ({price}), tap or click its dashed outline. To sell it, tap it with the Erase tool, or tap it again with the Build tool. A joint you've already built at its top attaches to it when you buy it." River crossing's hint 1 ends "…tap its dashed outline to buy it, and tap it with the Erase tool to sell it." Heavy river's hints are checked for the same wording. On levels with a riverbed (AC-M16-08's note), "To sell it, tap it with the Erase tool, or tap it again in the water." replaces the Select-and-Delete sentence. *(Revises AC-M13-09 and the AC-M16 note for several slots; wording follows Q1 (b).)*
 
 - **AC-M19-04** `[Logic]` + `[Browser]` (U6; decisions 2, 13). **Levels open on Grid 0.5 m, except finer specialist grids.**
   - **Rule:** a new `Builder` opens at 0.5 m when its level's `gridSpacing` is 1, and at the level's `gridSpacing` when that's 0.5 or 0.25. Any other spacing opens on 0.5 m. *(Q8.)*
@@ -121,7 +121,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
   - 0.5 m feels right for the first levels, and the grid isn't cluttered (if it is, note it for M19b: stronger 1 m lines).
   - Lay road's road is the one you'd have built by hand.
 
-### Earlier criteria this revises (to be marked when approved)
+### Earlier criteria this revises (marked in their files 2026-12-22)
 
 | Criterion | Change |
 |---|---|
@@ -132,7 +132,8 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
 | AC-M12-19 | The building list gains E (Erase); Delete's on-screen control is the Erase tool |
 | AC-M13-03 | Erase and Lay road replace Delete; "Delete's label" case dropped; "Erase on" added as a state |
 | AC-M13-09 | The note and River crossing's hint 1 teach selling with the Erase tool; the "Sell pier ($1,500)" label case is dropped |
-| AC-M16 (note for several slots) | The same wording change as AC-M13-09 |
+| AC-M9-24 | Delete/Backspace still sell; the "Sell pier ($1,500)" label goes |
+| AC-M16-08 (the note for levels with a riverbed) | "To sell it, tap it with the Erase tool, or tap it again in the water." |
 | M18a2 convention "The snap opens at the level's grid" (M18-real-bridges.md) | 1 m levels open on 0.5 m (AC-M19-04) |
 
 ### Earlier tests likely to need updating

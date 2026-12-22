@@ -54,7 +54,9 @@
   - no text gets selected;
   - no long-press menu or callout appears.
 - **AC-M12-15** `[Browser]`. **Hover has a touch equivalent.** Anything shown on mouse hover in M4 and M5, such as a member's force tooltip, is shown on touch by tapping the member, and dismissed by tapping empty space.
+  - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* no change. With the Erase tool, a tap removes the piece (no hover preview on touch); the faded preview shows only during a press and hold on a joint (AC-M19-01).
 - **AC-M12-16** `[Browser]`. **Select tool by touch.** Selecting, dragging joints (with live validity feedback) and deleting with the toolbar button all work by touch, using the touch radii from AC-M12-03.
+  - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* selecting and dragging joints by touch stay; deleting by touch moves to the Erase tool (AC-M19-01, AC-M19-03), since the toolbar Delete button is gone.
 
 ## Test mode and Force Analysis by touch (added 2026-11-21, after M5)
 - **AC-M12-17** `[Browser]`. **Test mode by touch.**
@@ -68,6 +70,7 @@
   - building: B, V, M, G, F, Delete, Esc, Ctrl/⌘+Z and Ctrl/⌘+Y;
   - Test mode: T, P, S and Esc;
   - camera: Space + drag, the arrow keys and `+`/`−`. Two-finger gestures cover these on touch.
+  - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* the building list gains E (Erase, `tool-erase`). Delete's on-screen control is the Erase tool (a tap for a member or pier, a press and hold for a joint).
 
 ## Implementation tests expected
 - **Unit:**
