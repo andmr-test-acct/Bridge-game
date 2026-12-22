@@ -71,10 +71,17 @@ describe('AC-M7-14: seeking is quick', () => {
       const source = sourceFor(() => createSimulation(level, design));
       expect(source.marks.find((m) => m.kind === 'result'), 'fixture check: the reference run has a result').toBeTruthy();
 
-      const player = new ReplayPlayer(source);
-      const toEnd = seconds(() => player.seek(source.frameCount - 1));
-      expect(player.frame).toBe(source.frameCount - 1);
-      expect(toEnd, `seek to the end ${toEnd.toFixed(3)} s`).toBeLessThan(0.5);
+      // Revised 2026-12-07 (user, test-speed decision 3): the middle of three timings, each from a fresh player, so one
+      // slow moment on a busy machine doesn't fail it; the 0.5 s limit is unchanged.
+      let player = new ReplayPlayer(source);
+      const ends: number[] = [];
+      for (let i = 0; i < 3; i++) {
+        player = new ReplayPlayer(source);
+        ends.push(seconds(() => player.seek(source.frameCount - 1)));
+        expect(player.frame).toBe(source.frameCount - 1);
+      }
+      const toEnd = median(ends);
+      expect(toEnd, `seek to the end ${toEnd.toFixed(3)} s (middle of ${ends.map((t) => t.toFixed(3)).join(', ')})`).toBeLessThan(0.5);
 
       const next = random(7);
       const times: number[] = [];
