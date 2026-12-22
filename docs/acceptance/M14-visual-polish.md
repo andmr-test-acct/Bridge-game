@@ -977,7 +977,7 @@ Built fourth, after M14a, M14c and M14b (and after all of M13). **IDs start at A
 These fix the interfaces the tests rely on. The full contract will be in the header of `tests/support/hook-m14e.ts`.
 - **Chrome** (`src/ui/chrome.ts`, new, DOM-free):
   - `CHROME = { ink: '#1e1b2e', muted: '#5b5870', panel: '#ffffff', grape: '#5a2d82', onGrape: '#ffffff', tint: '#f1e9f8', dim: { colour: '#1e1b2e', alpha: 0.35 }, lip: { colour: '#1e1b2e', alpha: 0.18, px: 3, pressedPx: 1, pressMovePx: 2 }, border: 2, ring: 2, radius: { panel: 14, button: 10, compact: 6 }, disabledOpacity: 0.4, star: '#f5a623', starOutline: 1.5, warning: { fill: '#fdecea', text: '#b71c1c' }, banner: { fill: '#fdecea', text: '#8a1c1c' }, toast: { fill: '#1e1b2e', text: '#ffffff' } }`. The stylesheet takes its values from these (as CSS custom properties set at start, or written out with a test that they match).
-  - `IconName = 'menu' | 'close' | 'play' | 'pause' | 'stop' | 'step-back' | 'step-forward' | 'mark-prev' | 'mark-next' | 'warning' | 'replay' | 'arrow-left' | 'arrow-right' | 'chevron-down' | 'chevron-right' | 'chevron-left' | 'lock' | 'star-half'`.
+  - `IconName = 'menu' | 'close' | 'play' | 'pause' | 'stop' | 'step-back' | 'step-forward' | 'mark-prev' | 'mark-next' | 'warning' | 'replay' | 'arrow-left' | 'arrow-right' | 'chevron-down' | 'chevron-right' | 'chevron-left' | 'lock' | 'star-half' | 'eraser'`. *(`eraser`: see AC-M14-33's 2026-12-22 revision.)*
   - `ICONS: Record<IconName, string>`: each icon's SVG paths on a `0 0 24 24` grid, strokes only.
   - `CONTROL_ICONS: Record<string, IconName>`: the icon on each control, by `data-testid` (decision E6; the list is in AC-M14-33).
   - `icon(name, px)`: an `<svg>` with `data-icon="{name}"`, `aria-hidden="true"`, `width` and `height` `px`, `viewBox="0 0 24 24"`, `fill="none"`, `stroke="currentColor"`, `stroke-width="2"`, `stroke-linecap="round"`, `stroke-linejoin="round"` and `vector-effect="non-scaling-stroke"` on each path, so the stroke is 2 px at any size.
@@ -1049,6 +1049,9 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     | `left-rail-toggle` | `chevron-left` ("Hide") when open, `chevron-right` alone when collapsed |
     | a locked tile's star row | `lock` |
     | the key line `level-select-key` | `star-half` (AC-M14-36's semi-solid star) |
+    | `tool-erase` | `eraser` |
+
+    *Revised 2026-12-22 (the user agreed, from the M19a build): the `eraser` row is added for the Erase tool (AC-M19-01).*
 
   - **`[Logic]`:** every `ICONS` entry parses as SVG paths inside `0 0 24 24`, has no fill, and every `CONTROL_ICONS` value is an `IconName`.
   - **`[Browser]` scan:** in every state of AC-M14-31's list, plus level select (with a locked tile and a semi-solid star) and the menu, no visible control's text, nor a tile's star row, nor the key line, contains a character in the ranges U+2190–U+2BFF, U+2039, U+203A or U+1F300–U+1FAFF. The text stars in `result-thresholds` ("★★ at $X or less") and "Slow-mo ¼×" aren't controls' glyphs and stay.

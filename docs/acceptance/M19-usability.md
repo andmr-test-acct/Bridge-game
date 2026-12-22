@@ -132,6 +132,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
 | AC-M12-16 | Select by touch keeps selecting and dragging joints; "deleting with the toolbar button" moves to the Erase tool (AC-M19-01) |
 | AC-M12-19 | The building list gains E (Erase); Delete's on-screen control is the Erase tool |
 | AC-M13-03 | Erase and Lay road replace Delete; "Delete's label" case dropped; "Erase on" added as a state |
+| AC-M14-33 | An `eraser` icon joins the list, on `tool-erase` (added 2026-12-22 from the build; the user agreed) |
 | AC-M13-09 | The note teaches selling with the Erase tool; the "Sell pier ($1,500)" label case is dropped |
 | AC-M9-24 | Delete/Backspace still sell; the "Sell pier ($1,500)" label goes |
 | AC-M16-08 (the note for levels with a riverbed) | "To sell it, tap it with the Erase tool, or tap it again in the water." |
