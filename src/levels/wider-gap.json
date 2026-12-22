@@ -10,7 +10,7 @@
     "truss",
     "wood"
   ],
-  "description": "Rock banks 12 m apart. A longer span needs a deeper truss.",
+  "description": "Rock banks 12 m apart. A longer bridge needs to be taller too.",
   "gridSpacing": 1,
   "terrain": {
     "banks": [
@@ -326,8 +326,12 @@
   },
   "hints": {
     "text": [
-      "The gap is 12 m now. The road still comes in 2 m pieces and wood still holds it up: start with the road, then build triangles above it.",
-      "A longer span squeezes the top chord harder, and a long thin strut bends sideways (it buckles). Make the truss deeper, about 1.5 m, so each chord carries less."
+      "This gap is 12 m. Start as before: road from bank to bank, then a row of wood triangles with their tops joined.",
+      "If the pieces along the top bend and give way, make the bridge taller. Try putting the tops about 1.5 m above the road."
+    ],
+    "why": [
+      "The same shape works here, but a longer bridge is squeezed harder along its top.",
+      "A long, thin piece that's squeezed (engineers say in compression) bends sideways: it buckles. A taller bridge is squeezed less."
     ]
   },
   "why": "It's First crossing's truss, but longer and deeper. The force in a chord is roughly the bending moment divided by the depth of the truss, so a deep truss squeezes the top chord less. A shallow one would put so much squeeze on a thin wood strut that it would buckle.",

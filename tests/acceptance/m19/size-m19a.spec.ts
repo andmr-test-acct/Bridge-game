@@ -1,8 +1,9 @@
+// M19b1 revision, 2026-12-22: the size target is 353,338 bytes (M19a measured 348,338 + 5,000, AC-M19-15). Was 348,663.
 // M19a slice 2 acceptance: the shipped single file stays small (AC-M19-08, the size half). No page is opened.
 //
 // Contract: dist-single/bridge-game.html (npm run build:single, built by the acceptance run's global setup) is within
-// AC-M14-27's limit of 370,143 bytes and, after M19a, at most 348,663 bytes (main's measured 345,663 + 3,000; revised
-// 2026-12-22, the user agreed: it was 348,165, from a wrong figure for M18b3).
+// AC-M14-27's limit of 370,143 bytes and, after M19b1, at most 353,338 bytes (M19a's measured 348,338 + 5,000). // M19b1 revision
+// (After M19a the target was 348,663: main's measured 345,663 + 3,000; revised 2026-12-22, the user agreed.) // M19b1 revision
 // The size itself passes before M19a is built. So that the test can't pass without the feature, it first checks that the
 // file measured is one with M19a's two toolbar buttons in it.
 import fs from 'node:fs';
@@ -10,9 +11,9 @@ import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
 const LIMIT = 370_143;
-const TARGET_M19A = 348_663;
+const TARGET_M19A = 353_338; // M19b1 revision
 
-test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 348,663 bytes and within the 370,143 limit', () => {
+test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 353,338 bytes and within the 370,143 limit', () => { // M19b1 revision
   const file = requireBuild('single');
   const html = fs.readFileSync(file, 'utf8');
   expect(html.includes('tool-erase'), 'fixture check: a build with Erase').toBe(true);

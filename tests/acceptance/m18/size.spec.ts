@@ -1,3 +1,4 @@
+// M19b1 revision, 2026-12-22: the size target is 353,338 bytes (M19a measured 348,338 + 5,000, AC-M19-15). Was 348,663.
 // M19a revision, 2026-12-22: the target is 348,663 bytes (main measured 345,663 + 3,000; the user agreed). Was 346,500.
 // M18a1 acceptance: the shipped single file after the compact references (AC-M18-08, "Size"), and that it still plays.
 //
@@ -22,9 +23,9 @@ const LIMIT = 370_143;
 // Revised 2026-12-19 (M18b1 build; the criteria's "at most 330,000" was an estimate "to be measured", and the user left the number to the build):
 // 321,000 became 333,000. Measured 332,561 (M18a2 320,245; +12,316: the Stone viaduct and the Stone arch's card about 3.4 KB, the card and book UI,
 // the level-select button and the CSS about 8.9 KB).
-const TARGET_M18A1 = 348_663; // M19a revision, 2026-12-22, main measured 345,663 + 3,000; the user agreed. Was 346,500 (M18b3)
+const TARGET_M18A1 = 353_338; // M19b1 revision: was 348,663 (M19a), then 346,500 (M18b3)
 
-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 348,663 bytes (the M19a target; M18a2 had 321,000, M18a1 315,000)', () => { // M19a revision
+test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 353,338 bytes (the M19b1 target; M18a2 had 321,000, M18a1 315,000)', () => { // M19b1 revision
   const bytes = fs.statSync(requireBuild('single')).size;
   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);

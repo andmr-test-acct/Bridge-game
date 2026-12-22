@@ -25,7 +25,10 @@ export function kN2(v: number): string {
   return (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
 }
 
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const WORDS = { tension: 'pulled', compression: 'squeezed', slack: 'loose' };
+
+/** You've inspected a piece: the prompt stays away until the page is reloaded (AC-M19-13). */
+let inspected = false;
 
 /** "down", "up and to the left", … for a force vector (y up). */
 export function direction(fx: number, fy: number): string {
@@ -63,7 +66,8 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   const sliderLabel = el('span', { 'data-testid': 'vehicle-position-label', class: 'slider-label' });
   sliderWrap.append(slider, sliderLabel);
   const legend = el('span', { class: 'legend', 'data-testid': 'analysis-legend' });
-  legend.innerHTML = '<i class="t"></i>Tension <i class="c"></i>Compression <i class="s"></i>Slack';
+  legend.title = 'Pulled is tension, squeezed is compression, loose is slack.';
+  legend.innerHTML = '<i class="t"></i>Blue: being pulled · <i class="c"></i>Red: being squeezed · <i class="s"></i>Grey: loose';
   // On a level with stone (M18a2): one line saying what red and blue mean for stone. It goes where the legend goes.
   const stoneLegend = el('span', { class: 'legend-stone', 'data-testid': 'analysis-legend-stone' }, 'Stone: red is squeezed, as it should be. A little blue (pulled) is allowed, but its limit is low.');
   // Colour mode (AC-M13-16): scaled to the most-loaded member, or against a fixed 100% of capacity.
@@ -79,12 +83,17 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     return [mode, b] as const;
   });
   modes.append(...modeButtons.map(([, b]) => b));
+  const modeNote = el('span', { 'data-testid': 'analysis-mode-note', class: 'scale' });
+  const prompt = el('span', { 'data-testid': 'analysis-prompt', class: 'scale' });
   const scale = el('span', { 'data-testid': 'analysis-scale', class: 'scale' });
   const overloaded = el('span', { 'data-testid': 'analysis-overloaded', class: 'scale overloaded' });
-  const explainer = el('div', { 'data-testid': 'analysis-explainer', class: 'analysis-explainer' });
+  const explainer = el('span', { 'data-testid': 'analysis-explainer' });
   const message = el('div', { 'data-testid': 'analysis-message', class: 'analysis-message', role: 'alert' });
   const compareNote = el('span', { 'data-testid': 'analysis-compare-note', class: 'compare-note' });
-  bar.append(el('span', { class: 'label' }, 'Load case'), select, message, sliderWrap, compareNote, legend, stoneLegend, modes, scale, overloaded, explainer);
+  // One flowing paragraph: the bar is short, and each of these on a line of its own would push the explanation out of it.
+  const text = el('div', { 'data-testid': 'analysis-text', class: 'analysis-explainer' });
+  text.append(prompt, ' ', modeNote, ' ', scale, ' ', overloaded, ' ', explainer);
+  bar.append(el('span', { class: 'label' }, 'Load case'), select, message, sliderWrap, compareNote, legend, stoneLegend, modes, text);
 
   // Free body diagram.
   const fbd = el('div', { 'data-testid': 'fbd-panel', class: 'fbd-panel' });
@@ -118,8 +127,8 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     compareNote.hidden = !game.compareOpen || info.loadCase !== 'envelope' || unstable;
     legend.hidden = unstable;
     stoneLegend.hidden = unstable || !game.level.materials.includes('masonry');
-    modes.hidden = unstable;
-    explainer.hidden = unstable;
+    modes.hidden = text.hidden = unstable;
+    setText(modeNote, info.colourMode === 'capacity' ? 'Darker means closer to breaking.' : "Darkest is your hardest-working piece, even if it's safe.");
     if (Number(slider.value) !== info.vehiclePosition) slider.value = String(info.vehiclePosition);
     setText(sliderLabel, info.positionText);
     setText(message, info.message ?? '');
@@ -201,12 +210,16 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     const where = touch && hovered ? memberMidpoint(hovered) : b.pointer?.world;
     if (mi && where) {
       const at = camera.worldToScreen(where);
-      setText(tooltip, `${hovered}: ${cap(mi.state)} ${Math.abs(mi.force).toFixed(1)} kN · capacity ${mi.capacity.toFixed(1)} kN · ${Math.round(mi.utilisation * 100)}% used`);
+      inspected = true;
+      setText(tooltip, `${hovered}: ${WORDS[mi.state]} ${Math.abs(mi.force).toFixed(1)} kN · can take ${mi.capacity.toFixed(1)} kN · ${Math.round(mi.utilisation * 100)}% used`);
       tooltip.style.transform = `translate(${Math.round(at.x + 14)}px, ${Math.round(at.y - 34)}px)`;
       tooltip.hidden = false;
     } else {
       tooltip.hidden = true;
     }
+
+    prompt.hidden = inspected || !info.stable || game.compareOpen;
+    setText(prompt, `${b.pointerType === 'mouse' ? 'Hover over' : 'Tap'} a piece to see how hard it's working.`);
 
     // Soil anchor labels.
     const labels = info.reactions

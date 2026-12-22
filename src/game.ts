@@ -120,8 +120,8 @@ export class Game {
   confirm: GuideKind | null = null;
   /** The hint panel is collapsed to its one row. */
   hintsCollapsed = false;
-  /** Hint 3 and hint 4 are expanded on this visit (they start collapsed on a new visit). */
-  expanded: { partial: boolean; full: boolean } = { partial: false, full: false };
+  /** Hint 3 and hint 4 are expanded on this visit, and hint 1's and 2's "Why?" open (all shut on a new visit). */
+  expanded: { partial: boolean; full: boolean; 1?: boolean; 2?: boolean } = { partial: false, full: false };
   // ---- explanations (M9). None of it is saved. ----
   /** The open side panel's card, or null while it is closed (AC-M9-13). */
   explanation: Diagnosis | null = null;

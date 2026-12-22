@@ -1,3 +1,4 @@
+// M19b1 revision, 2026-12-22: First crossing's road-only wrong attempt has a new card (bare-road, AC-M19-12); its other fields still compare.
 // Revised 2026-12-16 for M16 (AC-M16-05 and 06): River crossing and Heavy river were redesigned on purpose, so they are left out like Soft ground; the other seven must match.
 // M14d acceptance, AC-M14-28: nothing else changes. The physics, the validation and the diagnosis are exactly as in the M13 build.
 // Logic only (docs/acceptance/M14-visual-polish.md, "M14d", AC-M14-28 and Conventions).
@@ -50,8 +51,21 @@ describe('AC-M14-28: nothing else changes (against the M13 build, 2eccf52)', () 
       const { diagnosis: _d, ...fields } = e.fields;
       return { ...e, fields, hash: '' };
     };
+    // M19b1 revision: First crossing's wrong attempt is the road on its own, which now gets the bare-road card (AC-M19-12). Its
+    // diagnosis and overall hash are left out; cost, Force Analysis, SimResult, vehicle states and frames still compare.
+    expect(got.levels['first-crossing'].wrong!.summary.diagnosis).toBe('mechanism/bare-road: Nothing is holding the road up'); // M19b1 revision
+    const bare = (e: Baseline['levels'][string]['wrong']) => { // M19b1 revision
+      if (!e) return e; // M19b1 revision
+      const { diagnosis: _d, ...fields } = e.fields; // M19b1 revision
+      const { diagnosis: _s, ...summary } = e.summary; // M19b1 revision
+      return { ...e, fields, summary, hash: '' }; // M19b1 revision
+    }; // M19b1 revision
     const others = (levels: Baseline['levels']) =>
-      Object.fromEntries(Object.entries(levels).filter(([id]) => !CHANGED_SINCE.includes(id)).map(([id, l]) => [id, { ...l, reference: entry(l.reference), wrong: entry(l.wrong) }]));
+      Object.fromEntries(
+        Object.entries(levels)
+          .filter(([id]) => !CHANGED_SINCE.includes(id))
+          .map(([id, l]) => [id, { ...l, reference: entry(l.reference), wrong: id === 'first-crossing' ? bare(l.wrong) : entry(l.wrong) }]), // M19b1 revision
+      );
     const levelsOnly = (b: Baseline) => ({ ...b, levels: others(b.levels), fixtures: {} });
     const diff = firstDifference(levelsOnly(WANT), levelsOnly(got));
     expect(diff, diff ?? '').toBeNull();

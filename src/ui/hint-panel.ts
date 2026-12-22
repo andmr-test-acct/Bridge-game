@@ -59,10 +59,13 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
     more.hidden = !(panel.scrollHeight > panel.clientHeight + panel.scrollTop + 1);
   };
   panel.addEventListener('scroll', syncMore);
-  // "Show hints" (AC-M14-35): open the rail if it's collapsed, expand the panel and bring the last hint into view.
-  const showHints = () => {
+  const openRail = () => {
     const rail = panel.closest<HTMLElement>('.left-rail');
     if (rail?.dataset.collapsed === 'true') rail.querySelector<HTMLElement>('[data-testid="left-rail-toggle"]')?.click();
+  };
+  // "Show hints" (AC-M14-35): open the rail if it's collapsed, expand the panel and bring the last hint into view.
+  const showHints = () => {
+    openRail();
     game.showHints();
     const last = hintItems().pop();
     if (last) reveal(last);
@@ -70,6 +73,9 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
   };
   root.addEventListener('show-hints', showHints);
   let seenRevealed = 0;
+  // The level and count last seen: a count that goes up on the same level is a hint you just asked for.
+  let seen = '';
+  let seenCount = 0;
   let whySeen = false;
 
   // The confirmation: a modal dialog over a backdrop; a tap outside it, or Esc, cancels.
@@ -112,6 +118,23 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
     return it;
   };
 
+  /** "Why?" under hints 1 and 2, closed at first; it opens in place, so the button keeps the focus (AC-M19-11). */
+  const whyOf = (it: HTMLElement, n: 1 | 2, why: string): HTMLElement[] => {
+    const text = el('p', { 'data-testid': 'hint-why' }, why);
+    const b = button('hint-why-toggle', 'Why?', () => {
+      game.expanded[n] = !game.expanded[n];
+      sync();
+      reveal(it);
+      syncMore();
+    });
+    const sync = () => {
+      text.hidden = !game.expanded[n];
+      b.setAttribute('aria-expanded', String(!text.hidden));
+    };
+    sync();
+    return [b, text];
+  };
+
   /** The costs line of hint 4: the reference's cost, naming the pier(s) it buys. */
   const costText = (): string => {
     const total = solutionCost(game.level) ?? 0;
@@ -142,9 +165,13 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
       setText(body, confirmBody(confirm));
       if (!backdrop.hidden && !dialog.contains(document.activeElement)) ok.focus({ preventScroll: true });
     }
+    const revealed = game.hintsRevealed();
+    // A new hint opens a collapsed rail (AC-M19-11); arriving on a level with hints already revealed doesn't.
+    if (seen === game.level.id && revealed > seenCount) openRail();
+    seen = game.level.id;
+    seenCount = revealed;
     if (!shown) return;
 
-    const revealed = game.hintsRevealed();
     const collapsed = game.hintsCollapsed;
     setText(toggle, collapsed ? `Show hints (${revealed})` : 'Hide hints');
     toggle.setAttribute('aria-expanded', String(!collapsed));
@@ -165,6 +192,7 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
       if (n <= 2) {
         const it = item(n, true);
         it.append(el('p', {}, hints.text[n - 1]));
+        if (hints.why) it.append(...whyOf(it, n as 1 | 2, hints.why[n - 1]));
         items.push(it);
       } else if (n === 3) {
         const expanded = game.expanded.partial;

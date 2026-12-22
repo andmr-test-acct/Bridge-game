@@ -107,7 +107,7 @@ export class AnalysisView {
   loadCase: LoadCase = 'envelope';
   vehiclePosition = 0.5;
   /** Kept while the page is open, across levels; never saved (AC-M13-16). */
-  colourMode: ColourMode = 'scaled';
+  colourMode: ColourMode = 'capacity';
   revision = 0;
   result: DesignAnalysis | null = null;
   /** Set while the pointer is over a free body diagram row. */
@@ -126,6 +126,7 @@ export class AnalysisView {
   }
 
   setOpen(open: boolean): void {
+    if (open !== this.open) this.source.builder.inspect(open);
     this.open = open;
     this.recompute();
   }

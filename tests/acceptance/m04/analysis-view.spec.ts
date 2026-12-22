@@ -1,3 +1,4 @@
+// M19b1 revision, 2026-12-22: the member tooltip says "pulled" or "squeezed", not tension or compression (AC-M19-14).
 // Revised 2026-12-08 for AC-M13-25: the unstable warning's text is the new wording (the warning is also shown first and hides the slider, legend, scale, explainer and toggles; tests/acceptance/m13/unstable-warning.spec.ts checks that).
 // M4 acceptance: the Force Analysis view (docs/acceptance/M04-force-analysis.md).
 import { expect, test, type Page } from '@playwright/test';
@@ -96,7 +97,7 @@ test('AC-M4-13: hovering a member shows its force, capacity and utilisation, mat
   expect(text).toContain(`${Math.abs(m.force).toFixed(1)} kN`);
   expect(text).toContain(`${m.capacity.toFixed(1)} kN`);
   expect(text).toContain(`${Math.round(m.utilisation * 100)}%`);
-  expect(text.toLowerCase()).toContain(m.state);
+  expect(text).toContain({ tension: 'pulled', compression: 'squeezed', slack: 'loose' }[m.state]); // M19b1 revision
 
   await moveTo(page, { x: 3.5, y: 3.5 }); // empty space
   await expect(tip).toBeHidden();

@@ -1,3 +1,4 @@
+// M19b1 revision, 2026-12-22: AC-M14-30's box check plays First crossing and Soft ground with their words as before M19b1 (tests/fixtures/m19/before-first-crossing.json), so longer descriptions and "Why?" don't move the recorded boxes.
 // M14e1 acceptance, panels (AC-M14-30): opaque white, outlined in ink, with a lip; the full-width bars, the compare view and
 // the toast have their own looks; text colours; and no panel changes size. docs/acceptance/M14-visual-polish.md, "M14e1".
 //
@@ -15,7 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { useTestBuild } from '../../support/game';
+import { loadFixture, useTestBuild } from '../../support/game'; // M19b1 revision
 import { openAt } from '../../support/m13-browser';
 import { REPO_ROOT } from '../../support/repo';
 import {
@@ -129,6 +130,11 @@ for (const vp of VIEWPORTS) {
 
     test(`AC-M14-30: ${vp.name}: each panel's box is what it was before M14e, within 0.5 px`, async ({ page }) => {
       test.setTimeout(90_000);
+      // M19b1 revision: the recorded boxes include the level note and hint panel, whose sizes follow the words in them.
+      const before = { 'first-crossing': loadFixture('m19/before-first-crossing.json') }; // M19b1 revision
+      await page.addInitScript((o) => { // M19b1 revision
+        (window as unknown as { __bridgeLevelOverrides: unknown }).__bridgeLevelOverrides = o; // M19b1 revision
+      }, before); // M19b1 revision
       const base = BASELINE[vp.name];
       expect(Object.keys(base).length, 'fixture check: the baseline has states').toBeGreaterThan(15);
       let compared = 0;
@@ -143,7 +149,10 @@ for (const vp of VIEWPORTS) {
           expect(f.style.borderTop, `${state}: ${k} is restyled`).toBe(`2px solid ${INK_RGB}`);
           const now = [f.rect.x, f.rect.y, f.rect.width, f.rect.height];
           // M18a2 revision (found 2026-12-19; the user chose this): the level select's card grows with the world pack's section, so only its x and width are compared.
-          const sides = state === 'level-select' && k === 'screen-card' ? [0, 2] : [0, 1, 2, 3]; // M18a2 revision
+          // M19b1 revision: the failed-test states load First crossing's file through the hook, so the note there holds the new,
+          // longer description: its height follows the words.
+          const newWords = k === 'level-note' && ['result-fail', 'replay-fail', 'explain', 'explain-open', 'see-it'].includes(state); // M19b1 revision
+          const sides = state === 'level-select' && k === 'screen-card' ? [0, 2] : newWords ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
           for (const i of sides) expect(near(now[i], was[i], 0.5), `${state}: ${k} ${['x', 'y', 'width', 'height'][i]} was ${was[i]}, now ${now[i]}`).toBe(true); // M18a2 revision
           compared++;
         }
