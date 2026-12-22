@@ -22,9 +22,9 @@ Agreed with the user 2026-12-21 (the scope):
 
 Proposed in pass 1, waiting for the user (recommended options; the full choices are in the questions file):
 
-6. *(Q1, answered 2026-12-22: (b))* **Erase sells a bought pier**, with every member attached to it, as one undo step, with the AC-M13-09 message (you'd redo the pieces near the pier anyway). The other ways stay: select it and press the **Sell pier ($1,500)** button beside it (Q3), press Delete or Backspace, or tap it again with the Build tool. *The user accepted the risk of a stray tap on an iPad: undo and zoom are easy there.*
-7. *(Q2, answered 2026-12-22: (c), with a long press by mouse too)* **A tap or click never removes a joint; a long press does.** In Erase, joints aren't tap targets, so a tap goes to the nearest member within its radius, even right at its end (a 0.5 m piece is about 26 px long on the iPad at First crossing's opening zoom, inside the 28 px joint radius at both ends). **Pressing and holding a free joint for 0.5 s**, by mouse or by touch, removes it and every member on it, as one undo step (AC-M3-14's rule). Anchors and pier tops are never removed. Select and `selection-delete` (Q3) still delete a joint too.
-8. *(Q3)* **Deleting a selection in Select:** a small button appears beside the selection on the canvas, `selection-delete`. It reads "Delete", or "Sell pier ($1,500)" with the pier's price. It replaces the toolbar's Delete button for AC-M12-19.
+6. *(Q1, answered 2026-12-22: (b))* **Erase sells a bought pier**, with every member attached to it, as one undo step, with the AC-M13-09 message (you'd redo the pieces near the pier anyway). The other ways stay: select it and press Delete or Backspace, or tap it again with the Build tool. *The user accepted the risk of a stray tap on an iPad: undo and zoom are easy there.*
+7. *(Q2, answered 2026-12-22: (c), with a long press by mouse too)* **A tap or click never removes a joint; a long press does.** In Erase, joints aren't tap targets, so a tap goes to the nearest member within its radius, even right at its end (a 0.5 m piece is about 26 px long on the iPad at First crossing's opening zoom, inside the 28 px joint radius at both ends). **Pressing and holding a free joint for 0.5 s**, by mouse or by touch, removes it and every member on it, as one undo step (AC-M3-14's rule). Anchors and pier tops are never removed. Select with the Delete key still deletes a joint too.
+8. *(Q3, answered 2026-12-22: (d))* **Erase is the on-screen way to delete.** No button is added beside a selection, and the toolbar's Delete button goes. Delete and Backspace still delete the selection in Select on a keyboard; AC-M12-19's on-screen control for them is the Erase tool. The "Sell pier ($1,500)" label goes too: you see the price on the dashed outline before you buy, and in the message after you sell. By touch, Select is for selecting, dragging joints and changing a member's material.
 9. *(Q4)* **Erase's highlight is not a colour:** the targeted piece is drawn faded, with a dashed outline in the toolbar's dark ink colour. Red stays for "squeezed" and blue for "pulled".
 10. *(Q5)* **Erase ignores the mirror tool:** it removes only the piece you click, as Delete does today. The mirror tool stays a placing aid.
 11. *(Q6)* **Lay road:**
@@ -73,10 +73,11 @@ Proposed in pass 1, waiting for the user (recommended options; the full choices 
   - **A new visit** (opening a level, AC-M13-06) starts in Build, never Erase.
   - **Logic:** `Builder` has `tool === 'erase'` and remembers the previous tool; `Builder.eraseAt(world, pxToWorld)` returns what it removed (or null) and calls `deleteMember` or `sellPier` once; `Builder.eraseJointAt(world, pxToWorld)` (the long press) calls `deleteJoint` once and returns null on an anchor or pier top. The 0.5 s hold is a named constant.
 
-- **AC-M19-03** `[Browser]` (U4; AC-M12-19; decisions 6, 7, 8). **Deleting a selection and selling a pier still work, by keyboard and by touch.**
-  - **Delete and Backspace** in Select delete the selection as today (AC-M3-13, AC-M3-14), and sell a selected pier (AC-M9-24).
-  - **The toolbar's Delete button is gone** (`delete` isn't on the page). Its on-screen replacement is `selection-delete`, a button drawn beside the selection while the Select tool has one: it reads "Delete" for a member or a free joint and "Sell pier ($1,500)" (the slot's price, AC-M16-12) for a bought pier. It never covers the selected piece, stays inside the canvas, and hides with the selection, in Test mode and in the replay. Pressing it does what the Delete key does. *(Q3.)*
-  - **Touch:** on the iPad project, select a joint by tap and tap `selection-delete`: the joint and its members go (AC-M3-14). Select a bought pier and tap "Sell pier ($1,500)": it's sold, with the AC-M13-09 message.
+- **AC-M19-03** `[Browser]` (U4; AC-M12-19; decisions 6, 7, 8). **Deleting still works by keyboard, and Erase covers it by touch.**
+  - **Delete and Backspace** in Select delete the selection as today (AC-M3-13, AC-M3-14), and sell a selected pier (AC-M9-24), with the same messages.
+  - **The toolbar's Delete button is gone:** `delete` isn't on the page, and nothing is drawn beside a selection. *(Q3.)*
+  - **Every deletion has an on-screen way, through Erase** (AC-M12-19): a member by a tap, a bought pier by a tap (with its members), a free joint by a 0.5 s press and hold (with its members).
+  - **Touch:** on the iPad project, with nothing but touch: erase a member; press and hold a free joint until it goes with its members (AC-M3-14); on River crossing, tap a bought pier with Erase and see "The pier was sold, with N members attached to it. Undo brings them back."; then select a joint with Select and drag it, which still works (AC-M12-16).
   - **Text:** the level note for one pier slot reads exactly "To buy the pier ({price}), tap or click its dashed outline. To sell it, tap it with the Erase tool, or tap it again with the Build tool. A joint you've already built at its top attaches to it when you buy it." River crossing's hint 1 ends "…tap its dashed outline to buy it, and tap it with the Erase tool to sell it." Heavy river's hints are checked for the same wording. *(Revises AC-M13-09 and the AC-M16 note for several slots; wording follows Q1 (b).)*
 
 - **AC-M19-04** `[Logic]` + `[Browser]` (U6; decisions 2, 13). **Levels open on Grid 0.5 m, except finer specialist grids.**
@@ -109,9 +110,9 @@ Proposed in pass 1, waiting for the user (recommended options; the full choices 
   - A failing seed prints the seed and the edit list, so the build chat can replay it. Runtime under 10 s.
 
 - **AC-M19-08** `[Browser]` + `[Logic]` (AC-M13-03; AC-M14-27). **The toolbar still fits, and the file stays small.**
-  - **AC-M13-03 still holds**, with Erase and Lay road in place of Delete: every toolbar control keeps its box (within 0.5 px) in every state AC-M13-03 lists, plus "Erase on". The "Delete's label" case is dropped (the label lives on `selection-delete` now).
+  - **AC-M13-03 still holds**, with Erase and Lay road in place of Delete: every toolbar control keeps its box (within 0.5 px) in every state AC-M13-03 lists, plus "Erase on". The "Delete's label" case is dropped (there's no Delete button).
   - **Laptop (1280 × 720) and iPad (1024 × 768, touch):** the toolbar keeps two rows; Erase and Lay road are fully on screen, don't overlap any control, and meet the 44 × 44 px touch rule (AC-M12-13). No other control moves from where it is on `main` today.
-  - **Size:** the single file stays within AC-M14-27's limit (370,143 bytes). *Target after M19a:* at most **M18b3's measured size + 3,500 bytes** *(was + 3,000 in pass 1; + 500 for the long press and its ring, 2026-12-22)*, the number fixed when M18b3 merges (estimate: Erase and its icon, cursor and highlight about 1.2 KB; `selection-delete` about 0.6 KB; the long press and its ring about 0.4 KB; Lay road about 0.8 KB; the grid rule a few bytes). `size.spec.ts` gets the new number.
+  - **Size:** the single file stays within AC-M14-27's limit (370,143 bytes). *Target after M19a:* at most **M18b3's measured size + 3,000 bytes** *(pass 1 said + 3,000; 2026-12-22: + 500 for the long press, then − 500 with no selection button (Q3 d))*, the number fixed when M18b3 merges (estimate: Erase and its icon, cursor and highlight about 1.2 KB; the long press and its ring about 0.4 KB; Lay road about 0.8 KB; the grid rule a few bytes). `size.spec.ts` gets the new number.
 
 - **AC-M19-09** `[Manual]` (U4, U6, U2; P1 prepares for it). **Play-test: editing feels quick.** Signed off by the user, on a laptop and on an iPad (a real one if possible):
   - On First crossing, you can lay the road, build a truss, make a mistake and fix it with Erase without changing tools twice, and win.
@@ -124,20 +125,20 @@ Proposed in pass 1, waiting for the user (recommended options; the full choices 
 
 | Criterion | Change |
 |---|---|
-| AC-M3-13, AC-M3-14 | The rules stay. The controls: Delete/Backspace in Select, `selection-delete`, Erase's tap for members and its 0.5 s press and hold for a joint |
-| AC-M3-24 | The toolbar Delete button is replaced by `selection-delete` (decision 8) and Erase |
+| AC-M3-13, AC-M3-14 | The rules stay. The controls: Delete/Backspace in Select, and Erase's tap for members and its 0.5 s press and hold for a joint |
+| AC-M3-24 | The toolbar Delete button is replaced by the Erase tool (decision 8) |
 | AC-M12-15 | No change to the rule; Erase's hover highlight has a touch equivalent only as the removal itself (a tap erases). Noted, not revised |
-| AC-M12-16 | "deleting with the toolbar button" becomes "with `selection-delete`" |
-| AC-M12-19 | The building list gains E (Erase) and Delete's control becomes `selection-delete` |
+| AC-M12-16 | Select by touch keeps selecting and dragging joints; "deleting with the toolbar button" moves to the Erase tool (AC-M19-01) |
+| AC-M12-19 | The building list gains E (Erase); Delete's on-screen control is the Erase tool |
 | AC-M13-03 | Erase and Lay road replace Delete; "Delete's label" case dropped; "Erase on" added as a state |
-| AC-M13-09 | The note and River crossing's hint 1 teach selling with the Erase tool; the Sell label moves to `selection-delete` |
+| AC-M13-09 | The note and River crossing's hint 1 teach selling with the Erase tool; the "Sell pier ($1,500)" label case is dropped |
 | AC-M16 (note for several slots) | The same wording change as AC-M13-09 |
 | M18a2 convention "The snap opens at the level's grid" (M18-real-bridges.md) | 1 m levels open on 0.5 m (AC-M19-04) |
 
 ### Earlier tests likely to need updating
 
 - **`tests/e2e/wf01-editing.spec.ts`**: deleting through the toolbar button; add Erase.
-- **`tests/e2e/wf12-tablet.spec.ts`**: Delete by touch becomes `selection-delete`; the opening grid.
+- **`tests/e2e/wf12-tablet.spec.ts`**: deleting by touch moves to Erase (tap, and press and hold for a joint); the opening grid.
 - **`tests/e2e/wf02-analyse.spec.ts`** and **`tests/m13-updates/e2e/wf02-analyse.spec.ts`**: use the `delete` button.
 - **M3:** `tests/acceptance/m03/editing.spec.ts` (AC-M3-24's button; grid-size), `placing.spec.ts` (grid-size; clicks that assume the 1 m snap).
 - **M9:** `tests/acceptance/m09/pier-select.spec.ts`, `why.spec.ts` (and their `m13-updates` copies): Sell through `delete`.

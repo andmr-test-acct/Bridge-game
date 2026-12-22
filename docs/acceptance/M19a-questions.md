@@ -11,7 +11,7 @@ The criteria are in [M19-usability.md](M19-usability.md), written to the recomme
 - **(a) Recommended:** never. Erase removes members only (Road included); a joint goes when its last member goes (AC-M3-13). Deleting a joint and all its members stays in Select (AC-M3-14), with the button from Q3, so it works by touch (AC-M12-19). Reason: with finger-sized radii a tap near a member's end often lands on the joint, and erasing a joint takes every member on it.
 - (b) Erase on a free joint removes it and its members, as AC-M3-14 does. Anchors and pier tops never.
 
-**Q3. The on-screen control for deleting a selection in Select (AC-M12-19).**
+**Q3. The on-screen control for deleting a selection in Select (AC-M12-19).** *Answered 2026-12-22: (d), offered after Q1 and Q2: no button beside the selection; Erase is the on-screen way to delete; the "Sell pier ($1,500)" label goes.*
 - **(a) Recommended:** a small button drawn beside the selection on the canvas (`selection-delete`), reading "Delete", or "Sell pier ($1,500)" for a pier. It's where your eyes are, and the toolbar doesn't grow.
 - (b) Keep a toolbar Delete button next to Erase (two removal buttons side by side: likely confusing, and Lay road then needs another slot).
 - (c) In Select, pressing Erase with something selected deletes it (one button, but turning a tool on would then remove things, which the review ruled out).
@@ -43,5 +43,5 @@ The criteria are in [M19-usability.md](M19-usability.md), written to the recomme
 
 **Also for your approval (no choice needed unless you disagree):**
 - Nine criteria rather than 6 to 8: the play-test is its own `[Manual]` criterion (AC-M19-09).
-- Size target: M18b3's measured size + 3,500 bytes (estimate about 3 KB, with the long press), fixed when M18b3 merges. Limit 370,143 unchanged.
+- Size target: M18b3's measured size + 3,000 bytes (estimate about 2.4 KB), fixed when M18b3 merges. Limit 370,143 unchanged.
 - The seeded tests: at least 20 sequences of 60 edits on three levels, under 10 s.
