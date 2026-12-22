@@ -171,7 +171,7 @@ Unit tests; `--ids AC-M19-01..09`'s automated criteria; `--only M3,M9,M12,M13,M1
 
 Agreed with the user (2026-12-21, and item 5 on 2026-12-22): the scope is a guided Level 1, plain-English hints for the ten main levels, a card for a road with nothing holding it up, Force Analysis discovery, and showing a new hint when the left rail is collapsed. Out of scope: world-pack hints, a separate tutorial level, pre-built roads, "show the most stressed piece", save resilience, sound and animation.
 
-Answered 2026-12-22, all (a): **Q1** guide First crossing itself; **Q2** "shown once" has its own storage key; **Q5** Force Analysis opens on "% of capacity"; **Q6** two slices, M19b1 then M19b2; **Q8** engineering words go behind a "Why?" under hints 1 and 2; **Q10** the two M19a corrections, made in AC-M19-03 and AC-M19-08. **Q3** the guide's step follows your bridge. **Q4 (c)** a Force Analysis step before the second test (the user chose it over the recommended (a)). Still open: Q7, Q9, Q11 and the hint wording.
+Answered 2026-12-22, all (a): **Q1** guide First crossing itself; **Q2** "shown once" has its own storage key; **Q5** Force Analysis opens on "% of capacity"; **Q6** two slices, M19b1 then M19b2; **Q8** engineering words go behind a "Why?" under hints 1 and 2; **Q10** the two M19a corrections, made in AC-M19-03 and AC-M19-08. **Q3** the guide's step follows your bridge. **Q4 (c)** a Force Analysis step before the second test (the user chose it over the recommended (a)). **Q7** a second card, for loose tops. Still open: Q9, Q11 and the hint wording.
 
 ### What we checked (2026-12-22, merged `main`)
 
@@ -243,7 +243,7 @@ Answered 2026-12-22, all (a): **Q1** guide First crossing itself; **Q2** "shown 
   | `test` | the road is complete, no wood, not yet tested | "Will it hold? Press **Test** and see." |
   | `triangles` | the road is complete, a road piece has no triangle, and you've either failed a test on this visit or placed some wood | "The road folded, because nothing holds it up. Choose **Wood**. {Click|Tap} the left support, then the ring above the road, then the next road joint. Carry on to the other side: {n} of 4 triangles." |
   | `tops` | every road piece has a triangle, and the tops aren't all joined | "Now join the tops of the triangles, from left to right." |
-  | `forces` *(Q4)* | the design is stable, and you haven't inspected a piece yet | "It won't fold now. Before you test it, press **Force Analysis**, then {hover over|tap} a piece to see how hard it's working. Darker means closer to breaking." |
+  | `forces` *(Q4)* | the design is stable, and you haven't inspected a piece yet | "It won't fold now. Before you test it, if you want to know how much stress there is on the bridge, press **Force Analysis**, then {hover over|tap} a piece to see how hard it's working. Darker means closer to breaking." *(the user's wording, 2026-12-22)* |
   | `retest` | the design is stable, and you've inspected a piece | "Now press **Test** again." If any piece is over 100% in the worst case: "A piece is past its limit (it's drawn thick). Try taller triangles, or press **Test** and see." |
   | `done` | First crossing is passed | "You built a bridge! Triangles kept it from folding." |
 
@@ -254,7 +254,7 @@ Answered 2026-12-22, all (a): **Q1** guide First crossing itself; **Q2** "shown 
   - Checked: the designs in the table above give `test` (then `triangles` after a failed test), `triangles`, `tops`, and `forces` for the three with joined tops. Once a piece is inspected, those three give `retest`: the 0.5 m one with the "past its limit" text (103% in the probe), the 1 m and 1.5 m ones with "Now press Test again".
 - **AC-M19-18** `[Browser]` (U1). **The guide shows you where, and never gets in the way.**
   - `guide-panel` takes the level note's place in the left rail on First crossing, with the step's text, "Step n of 6" and **Skip** (`guide-skip`).
-  - The control to press next is outlined (`data-guide="true"`). In `triangles` and `tops`, rings on the canvas mark the next points, at 1.5 m above the road and all on the 0.5 m grid. They take no clicks, and you can place a piece anywhere else.
+  - The control to press next is outlined (`data-guide="true"`). In `forces`, which is optional, both Force Analysis and Test are outlined. In `triangles` and `tops`, rings on the canvas mark the next points, at 1.5 m above the road and all on the 0.5 m grid. They take no clicks, and you can place a piece anywhere else.
   - "Click" shows for a mouse and "Tap" for touch, following the last pointer used.
   - Nothing is placed, tested or chosen for you.
 - **AC-M19-19** `[Browser]` (U1; Q2, Q3). **It's shown once, and you can bring it back.**

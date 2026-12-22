@@ -27,7 +27,7 @@ The criteria are in [M19-usability.md](M19-usability.md), under "M19b", written 
 - **(a) Recommended:** two slices. M19b1: hints, cards, Force Analysis (7 criteria). M19b2: the guided level (6). M19b1 first, because the guide relies on its cards.
 - (b) One slice of 13: too big for one build.
 
-**Q7. A second card for loose tops?** New, from the probes: four triangles on the road still fold until their tops are joined.
+**Q7. A second card for loose tops?** *Answered 2026-12-22: (a).* New, from the probes: four triangles on the road still fold until their tops are joined.
 - **(a) Recommended:** yes. Without it, a player who does what the first card says fails again and is told to "add a diagonal across each square".
 - (b) Only the first card, with both steps in it.
 
