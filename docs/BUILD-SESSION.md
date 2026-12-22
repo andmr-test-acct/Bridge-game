@@ -1,10 +1,11 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-22): M19b1 is built; one type fix needs your yes, then your play-test
-- **Fix first (waits for the user):** `npm run typecheck` fails on the merged branch, so CI would too. The `slice4` copy of `tests/acceptance/m14/nothing-else-changes.test.ts` drops a `diagnosis` field its type requires; it shows now that M14 is `done` on `main`. Proposed, types only, one line: `summary: summary as typeof e.summary,` in `bare`'s return. Tried: type check, lint, trace and AC-M14-28 pass with it. Not applied (an approved test).
+## Start here (2026-12-22): M19b1 is built and signed off; no PR yet
 - **Done:** M18b3 (PR #59). **M19a, Editing (AC-M19-01 to 09): merged (PR #70).** Records: `docs/history/M19a-build.md`. M18a1, M18a2, M18b1 and M18b3 are built. M18 and M19 stay `in-progress`.
-- **M19b1 (AC-M19-10 to 15): built** on `claude/happy-volta-igchua` (see "Current build" below). **Next: your play-test (AC-M19-16)**, then a PR when you ask. **M19b2** (AC-M19-17 to 22) comes after the planning chat writes its tests.
-- **Size:** the single file is **352,856** bytes after M19b1 (limit 353,338). M19b2's limit is this + 4,000 = **356,856**.
+- **M19b1 (AC-M19-10 to 16): built and signed off** on `claude/happy-volta-igchua`. **Next: a PR to `main`, when the user asks.** When it merges, move "Current build" below to `docs/history/M19b-build.md`.
+- **Then M19b2** (AC-M19-17 to 22), once the planning chat's tests are on `main`.
+- **Size:** the single file is **352,898** bytes after M19b1 (limit 353,338). M19b2's limit is this + 4,000 = **356,898**.
+- **Before marking M19 `done`:** `npm run typecheck` then includes `tests/m19-updates/`, whose copies sit a folder deeper than the earlier ones, so their imports don't resolve (380 errors, tried 2026-12-22). Proposed: leave `tests/*-updates/*/` out in `tools/typecheck.ts`.
 - **When M18 resumes (after M19 and its play-test):**
   1. **M18b2** (the train, Railway truss; AC-M18-22 to 27, approved, no tests). First revise its hint text to M19b's plain style (with the user's agreement). Raise the single-file size target (346,500 leaves 875 bytes). Add the Railway truss's `about` (two sentences, verified facts only), `more` and drawing; fix its drawing in `tests/fixtures/m18/pictures-b3.json` to the M18b3 style (water-coloured openings, no line under them). The book then gets its third spread.
   2. **M18c** (AC-M18-28 to 32), new hint style from the start.
@@ -58,9 +59,9 @@ The project runs in two kinds of Claude Code session.
 - The bar's prompt, mode note, scale and explanation run as one paragraph (`analysis-text`): the bar is capped at 72 px, and on separate lines they pushed the explanation out of sight.
 - `builder.pointerType` now follows the last press anywhere on the page, toolbar included.
 - "Why?" state is kept in `game.expanded`, so it closes on a new visit.
-- As AC-M19-13 words it, closing Force Analysis gives Erase back even if you chose Build while it was open. **Open question for the user.**
+- A tool you pick while Force Analysis is open stays when you close it (AC-M19-13 revised, the user agreed). A test closing and reopening it hands nothing over.
 
-**Doc changes:** the M19 criteria file's status and tests lines only. No criterion text changed.
+**Doc changes:** the M19 criteria file (status and tests lines, AC-M19-13's dated revision, AC-M19-16's sign-off) and the M19 row in `docs/acceptance/README.md`. The AC-M14-28 copy got a type-only cast (agreed).
 
 **Test cost note**
 1. Local: about 40 minutes (full acceptance 29, M2/M7/M8/M19 again after merging `main` 7, E2E 1.5).
