@@ -6,7 +6,7 @@
 //   Builder.cancel()             (Esc) with Erase on: back to the tool before Erase
 //   Builder.setMaterial(id)      with Erase on: Build, with that material; the selected member keeps its own
 //   Builder.eraseAt(world, pxToWorld): { kind: 'member' | 'pier', id } | null
-//                                a click or tap: the member at `world` by the Select tool's rules, else the bought pier; joints left out.
+//                                a click or tap: nothing on an anchor; else the member at `world` by the Select tool's rules, else the bought pier; joints left out.
 //                                Calls Editor.deleteMember or Editor.sellPier once, or neither and returns null.
 //   Builder.eraseJointAt(world, pxToWorld): { kind: 'joint', id } | null
 //                                the long press: the free joint within the joint radius. Calls Editor.deleteJoint once, or returns null
@@ -111,6 +111,17 @@ describe('AC-M19-02: Erase in the Builder', () => {
     expect(counts()).toEqual([0, 0, 1]);
     expect(editor.design.members.map((m) => m.id)).toEqual(['M5', 'M6', 'M7']);
     expect(builder.message?.text).toBe('The pier was sold, with 4 members attached to it. Undo brings them back.');
+  });
+
+  it('AC-M19-02: eraseAt on an anchor with a member on it removes nothing (AC-M19-01, revised 2026-12-22); further along, the member goes', () => {
+    const { editor, builder, counts } = setUp();
+    expect(editor.addMember({ x: 0, y: 0 }, { x: 2, y: 0 }, 'road').ok, 'fixture check: a road piece on A1').toBe(true);
+    const before = editor.design;
+    builder.setTool('erase');
+    for (const x of [0, 4 * PX]) expect(builder.eraseAt({ x, y: 0 }, PX), `${x} m from A1`).toBeNull();
+    expect(editor.design).toEqual(before);
+    expect(counts()).toEqual([0, 0, 0]);
+    expect(builder.eraseAt({ x: 1, y: 0 }, PX)).toEqual({ kind: 'member', id: 'M8' });
   });
 
   it('AC-M19-02: eraseJointAt removes the free joint with one deleteJoint; null on an anchor, a pier top or a member away from joints', () => {

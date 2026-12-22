@@ -63,7 +63,7 @@ test('AC-M19-01: touch: pressing and holding a joint for 0.5 s removes it with i
   await expectNoEdit(page, before, 'a hold that slid 20 px');
 
   // A second finger.
-  const t2b = await near(page, { x: 3, y: 1.5 }); // the slide may have panned
+  const t2b = await near(page, { x: 3, y: 1.5 });
   const second = { x: t2b.x + 150, y: t2b.y - 60 };
   await fingers.down([t2b]);
   await advance(page, 300);
@@ -88,13 +88,15 @@ test('AC-M19-01: touch: pressing and holding a joint for 0.5 s removes it with i
   await expect.poll(() => design(page), 'one undo').toEqual(before);
 });
 
-test('AC-M19-01: touch: a tap on P1’s column on River crossing sells it with the members on it; one undo brings them all back', async ({ page }) => {
+test('AC-M19-01: touch: a tap on an anchor with a member on it removes nothing; a tap on P1’s column on River crossing sells it with the members on it; one undo brings them all back', async ({ page }) => {
   await openWith(page, build.url(), IPAD_LANDSCAPE, 'river-crossing', PIER);
   const before = await design(page);
   const cost = () => page.evaluate(() => window.__bridgeTest!.getCost());
   const costBefore = await cost();
   const fingers = await Fingers.on(page);
   await byTestId(page, 'tool-erase').tap();
+  await fingers.tap(await near(page, { x: 0, y: 0 }, 4)); // the anchor A1, on M8 too
+  await expectNoEdit(page, before, 'a tap on the anchor A1');
   await fingers.tap(await near(page, IN_P1));
   await expect.poll(() => memberIds(page)).toEqual(['M5', 'M6', 'M7', 'M8']);
   expect(await page.evaluate(() => window.__bridgeTest!.getLevel().pierSlots.filter((s) => s.bought))).toEqual([]);

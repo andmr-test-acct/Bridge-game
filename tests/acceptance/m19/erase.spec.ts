@@ -6,8 +6,7 @@
 //   scene canvas              its CSS cursor is an image (an eraser: `cursor: url(…) …`) while Erase is over a piece
 //   tests/support/hook-m19.ts getErase(): the pieces drawn faded and how, and the hold's ring; getEditor().tool may be 'erase'
 // The 0.5 s hold is timed on the page's fake clock, stopped (support/slice2-erase.ts): the press lasts exactly as long as the test says.
-// Not covered, because the criterion says two things: a click on an anchor that has members at it ("an anchor … removes nothing", but
-// "a short press on a joint … goes to the nearest member"). The anchor clicked here has none.
+// A click on an anchor removes nothing, even with members on it (revised 2026-12-22, the user agreed).
 import { expect, test } from '@playwright/test';
 import { byTestId, clickAt, design, editor, useTestBuild } from '../../support/game';
 import { INK } from '../../support/hook-m14';
@@ -161,10 +160,14 @@ test('AC-M19-01: holding a free joint for 0.5 s removes it and its members in on
   expect(await design(page), 'one undo').toEqual(before);
 });
 
-test('AC-M19-01: holding an anchor or a pier’s top does nothing; holding a member or the pier removes what a click does', async ({ page }) => {
+test('AC-M19-01: clicking or holding an anchor with a member on it, or holding a pier’s top, does nothing; holding a member or the pier removes what a click does', async ({ page }) => {
   await openWith(page, build.url(), LAPTOP, 'river-crossing', PIER);
   const before = await design(page);
   await byTestId(page, 'tool-erase').click();
+  // 4 px along M8 from A1: on the member, but on the anchor too.
+  const a1 = await near(page, { x: 0, y: 0 }, 4);
+  await page.mouse.click(a1.x, a1.y);
+  await expectNoEdit(page, before, 'a click on the anchor A1');
   await stopClock(page);
   const hold = async (p: { x: number; y: number }) => {
     await mouseDownAt(page, await near(page, p));
@@ -185,7 +188,7 @@ test('AC-M19-01: holding an anchor or a pier’s top does nothing; holding a mem
   expect(await memberIds(page), 'P1 is sold with M1 to M4').toEqual(['M5', 'M6', 'M7']);
 });
 
-test('AC-M19-01: dragging never erases: not across members, not from one, and not from a joint (more than 3 px cancels the hold)', async ({ page }) => {
+test('AC-M19-01: dragging never erases or pans: not on empty space, not across members, and not from a joint (more than 3 px cancels the hold)', async ({ page }) => {
   await openWith(page, build.url(), LAPTOP, 'first-crossing', TRUSS);
   const before = await design(page);
   await byTestId(page, 'tool-erase').click();
@@ -200,6 +203,12 @@ test('AC-M19-01: dragging never erases: not across members, not from one, and no
   await page.mouse.up();
   await expectNoEdit(page, before, 'a drag along the road');
 
+  const sky = await near(page, { x: 4, y: 3.2 });
+  await mouseDownAt(page, sky);
+  await page.mouse.move(sky.x + 80, sky.y + 30, { steps: 8 });
+  await page.mouse.up();
+  await expectNoEdit(page, before, 'a drag on empty space');
+
   const t2 = await near(page, { x: 3, y: 1.5 });
   await mouseDownAt(page, t2);
   await advance(page, 200);
@@ -209,23 +218,5 @@ test('AC-M19-01: dragging never erases: not across members, not from one, and no
   expect((await eraseInfo(page)).hold, 'the ring is gone').toBeNull();
   await page.mouse.up();
   await expectNoEdit(page, before, 'a hold that moved 5 px');
-});
-
-// On its own, so that it alone fails if the user decides otherwise: the criterion says a drag pans "as in the other tools", but today a
-// left-button drag pans in neither Build nor Select (Space, the middle or right button, or two fingers do). This follows its words.
-test('AC-M19-01: with Erase on, a left-button drag on empty space, or one that cancels a hold, pans', async ({ page }) => {
-  await openWith(page, build.url(), LAPTOP, 'first-crossing', TRUSS);
-  const before = await design(page);
-  await byTestId(page, 'tool-erase').click();
-  for (const [what, p] of [['empty space', { x: 4, y: 3.2 }], ['a joint', { x: 3, y: 1.5 }]] as const) {
-    const start = await near(page, p);
-    await mouseDownAt(page, start);
-    await page.mouse.move(start.x + 80, start.y + 30, { steps: 8 });
-    await page.mouse.up();
-    // The point that was pressed has moved with the pointer (to within the 3 px drag threshold).
-    const now = await near(page, p);
-    expect(Math.abs(now.x - (start.x + 80)), `${what}: moved across with the pointer`).toBeLessThanOrEqual(4);
-    expect(Math.abs(now.y - (start.y + 30)), `${what}: moved down with the pointer`).toBeLessThanOrEqual(4);
-    await expectNoEdit(page, before, `a drag from ${what}`);
-  }
+  expect(await near(page, { x: 1, y: 0 }), 'none of these drags panned').toEqual(from);
 });

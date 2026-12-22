@@ -6,7 +6,7 @@
 //   "tool-erase" and "lay-road" replace "delete". At 1280 x 720 (mouse) and 1024 x 768 (touch) the toolbar keeps two rows,
 //   both are fully on screen and overlap no control, and every other control's box is within 0.5 px of the box it has on
 //   main before M19a (tests/fixtures/m19/toolbar-boxes.json). Every control keeps its box in every state AC-M13-03 lists, and
-//   with Erase on. The 44 x 44 px rule (AC-M12-13) is a touch rule: it is checked on the iPad. On the laptop the toolbar's
+//   with Erase on. The 44 x 44 px rule (AC-M12-13) is for the iPad only (revised 2026-12-22, the user agreed). On the laptop the toolbar's
 //   buttons are 23.6 px high today and must not move, so Erase and Lay road are checked there to be as high as Build.
 // The level-by-level half of AC-M13-03 stays with the M13 layout test (its M19a replacement copy).
 import { expect, test, type Page } from '@playwright/test';
