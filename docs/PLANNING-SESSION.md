@@ -12,6 +12,8 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 
 - **M19b2's new failing tests are written** (AC-M19-17 to 21; contract in their headers, hook in `tests/support/hook-m19b2.ts`). The user agreed four follow-ups on 2026-12-22 (in AC-M19-18). The Explain panel may stay open after Back to build and block clicks at 1280 x 720 (reported by the test-writer, not re-checked).
 
+**M18b2 (2026-12-22):** criteria checked and hint wording drafted (`docs/ideas/m18b2-hint-wording.md`, not approved); questions sent to the user, no tests yet. M19b2 is **not built**: its tests are only on this branch.
+
 **Next task:** after M19b1 merges: the slice5 replacement copies (list in `tests/m19-updates/README.md`), the size figure `TARGET_M19B2`, and a run of the guide tests against the built b1.
 
 **Starting a planning chat:**
