@@ -1,9 +1,9 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-22): M19b1 is built and signed off; no PR yet
-- **Done:** M18b3 (PR #59). **M19a, Editing (AC-M19-01 to 09): merged (PR #70).** Records: `docs/history/M19a-build.md`. M18a1, M18a2, M18b1 and M18b3 are built. M18 and M19 stay `in-progress`.
-- **M19b1 (AC-M19-10 to 16): built and signed off** on `claude/happy-volta-igchua`. **Next: a PR to `main`, when the user asks.** When it merges, move "Current build" below to `docs/history/M19b-build.md`.
-- **Then M19b2** (AC-M19-17 to 22), once the planning chat's tests are on `main`.
+## Start here (2026-12-22): M19b1 is merged; M19b2's tests come next
+- **Done:** M18b3 (PR #59). **M19a, Editing (AC-M19-01 to 09): merged (PR #70).** **M19b1 (AC-M19-10 to 16): signed off and merged (PR #75)**; CI's full run passed. Records: `docs/history/M19a-build.md`, `docs/history/M19b-build.md`. M18a1, M18a2, M18b1 and M18b3 are built. M18 and M19 stay `in-progress`.
+- **Next: M19b2's failing tests** (guided First crossing, AC-M19-17 to 22, approved), written by the **planning chat**, from the latest `main`.
+- **Then build M19b2** in a build chat, once those tests are on `main`. After it, a play-test with fresh players. Earlier tests it changes come as a patch (rule 3).
 - **Size:** the single file is **352,898** bytes after M19b1 (limit 353,338). M19b2's limit is this + 4,000 = **356,898**.
 - **Before marking M19 `done`:** `npm run typecheck` then includes `tests/m19-updates/`, whose copies sit a folder deeper than the earlier ones, so their imports don't resolve (380 errors, tried 2026-12-22). Proposed: leave `tests/*-updates/*/` out in `tools/typecheck.ts`.
 - **When M18 resumes (after M19 and its play-test):**
@@ -50,25 +50,8 @@ The project runs in two kinds of Claude Code session.
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
-## Current build: M19b1, hints, road cards and Force Analysis (branch `claude/happy-volta-igchua`, 2026-12-22)
-**Built** (AC-M19-10 to 15, all on the `built` list): the approved hint and description wording with a Why? on hints 1 and 2; a new hint opens a collapsed left rail; `mechanism` variants `bare-road` and `loose-tops`; Force Analysis's prompt, mode note, plain legend and tooltip, opening on % of capacity; Erase off while it's open, with Select taking over from Erase (and from Build by touch or pen) until it closes. `tests/m19-updates/slice4/` swapped in (originals checked unchanged since the copies were made).
-
-**Checks on `main` 271919f merged in:** 721 unit and integration tests; all acceptance milestones pass; 15 E2E workflows. After the AC-M19-13 revision, M2 to M5, M7, M9, M12, M13, M19 and the 15 E2E passed again (the other milestones were not re-run; CI runs all).
-
-**Decisions made while building**
-- The bar's prompt, mode note, scale and explanation run as one paragraph (`analysis-text`): the bar is capped at 72 px, and on separate lines they pushed the explanation out of sight.
-- `builder.pointerType` now follows the last press anywhere on the page, toolbar included.
-- "Why?" state is kept in `game.expanded`, so it closes on a new visit.
-- A tool you pick while Force Analysis is open stays when you close it (AC-M19-13 revised, the user agreed). A test closing and reopening it hands nothing over.
-
-**Doc changes:** the M19 criteria file (status and tests lines, AC-M19-13's dated revision, AC-M19-16's sign-off) and the M19 row in `docs/acceptance/README.md`. The AC-M14-28 copy got a type-only cast (agreed).
-
-**Test cost note**
-1. Local: about 50 minutes (full acceptance 29, re-runs after merging `main` 7 and after the revision 10, E2E 3).
-2. Lost: little; AC-M7-14 (timing) failed once on the older code and passed with `main`'s fix. The type error was found late, by M2.
-3. CI wall time: none yet (no PR).
-4. Slowest new tests: the four-hint rail test and the Force Analysis prompt test, about 3 s each.
-5. Lesson: the bar test checks width only; look at the screenshots for text clipped by a fixed height.
+## Current build: none
+The build in progress goes above the line below: what was built, decisions made while building, test results, the five-line test cost note, and what's next. Past records are in `docs/history/` (search by milestone; don't read a file whole).
 
 ## Lessons that still apply
 From past builds; the full list is `docs/LESSONS.md`.
