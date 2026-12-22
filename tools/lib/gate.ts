@@ -101,10 +101,14 @@ export interface Classification {
   blocking: boolean;
 }
 
-export function classify(status: Status, outcome: Outcome | undefined): Classification {
+/**
+ * `built`: an in-progress milestone has a built list, so only finished criteria ran, and a failure blocks as it does for
+ * a done one (AC-M2-12, revised 2026-12-22). Without a list its tests may still be waiting for their code: reported only.
+ */
+export function classify(status: Status, outcome: Outcome | undefined, built = false): Classification {
   if (status === 'planned') return { label: 'skipped (planned)', blocking: false };
   if (outcome === 'passed') return { label: 'passed', blocking: false };
-  const blocking = status === 'done';
+  const blocking = status === 'done' || built;
   const base = blocking ? 'failed (blocking)' : 'failed (non-blocking)';
   return { label: outcome === 'no-tests' ? `${base}: no acceptance tests found` : base, blocking };
 }

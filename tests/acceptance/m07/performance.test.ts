@@ -63,18 +63,29 @@ const seconds = (f: () => void) => {
   return (performance.now() - t) / 1000;
 };
 
+/** Seconds to the last frame. Revised 2026-12-22 (user): 1 s for the two biggest starter levels, 0.5 s for the rest. */
+const END_LIMIT: Record<string, number> = { 'the-canyon': 1, 'last-crossing': 1 };
+
 describe('AC-M7-14: seeking is quick', () => {
   for (const level of LEVELS) {
-    it(`AC-M7-14: ${level.id}: seeking to the last frame takes under 0.5 s, and the median random seek under 0.25 s`, () => {
+    const endLimit = END_LIMIT[level.id] ?? 0.5;
+    it(`AC-M7-14: ${level.id}: seeking to the last frame takes under ${endLimit} s, and the median random seek under 0.25 s`, () => {
       const anchorIds = anchorsWithPiers(level, (level.pierSlots ?? []).map((p) => p.id)).map((a) => a.id);
       const design = parseDesign(JSON.stringify(level.reference), { anchorIds });
       const source = sourceFor(() => createSimulation(level, design));
       expect(source.marks.find((m) => m.kind === 'result'), 'fixture check: the reference run has a result').toBeTruthy();
 
-      const player = new ReplayPlayer(source);
-      const toEnd = seconds(() => player.seek(source.frameCount - 1));
-      expect(player.frame).toBe(source.frameCount - 1);
-      expect(toEnd, `seek to the end ${toEnd.toFixed(3)} s`).toBeLessThan(0.5);
+      // Revised 2026-12-07 (user, test-speed decision 3): the middle of three timings, each from a fresh player, so one
+      // slow moment on a busy machine doesn't fail it.
+      let player = new ReplayPlayer(source);
+      const ends: number[] = [];
+      for (let i = 0; i < 3; i++) {
+        player = new ReplayPlayer(source);
+        ends.push(seconds(() => player.seek(source.frameCount - 1)));
+        expect(player.frame).toBe(source.frameCount - 1);
+      }
+      const toEnd = median(ends);
+      expect(toEnd, `seek to the end ${toEnd.toFixed(3)} s (middle of ${ends.map((t) => t.toFixed(3)).join(', ')})`).toBeLessThan(endLimit);
 
       const next = random(7);
       const times: number[] = [];

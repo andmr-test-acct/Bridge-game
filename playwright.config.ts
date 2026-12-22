@@ -7,9 +7,9 @@ import { defineConfig } from '@playwright/test';
 // BRIDGE_FAST_FAIL=1 shortens the waits, for checking that new acceptance tests fail for the right reason before a
 // feature exists: a missing control then fails in 2 s instead of waiting out 10 s (or 60 s for the whole test).
 const FAST = process.env.BRIDGE_FAST_FAIL === '1';
-// Workers (decided 2026-12-07, docs/test-speed-measurements.md): 2 locally, 1 in CI; BRIDGE_WORKERS overrides.
+// Workers: 2, locally (decided 2026-12-07) and in CI (2026-12-22, docs/TESTING.md §5); BRIDGE_WORKERS overrides.
 // Spec files run in parallel; the tests in one file run in order on one worker.
-const WORKERS = Number(process.env.BRIDGE_WORKERS) || (process.env.CI ? 1 : 2);
+const WORKERS = Number(process.env.BRIDGE_WORKERS) || 2;
 
 export default defineConfig({
   globalSetup: './tests/support/global-setup.ts',

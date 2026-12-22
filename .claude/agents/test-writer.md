@@ -10,7 +10,7 @@ You write the **acceptance tests** for **one future milestone** of a 2D bridge-b
 
 ## What to read first (narrowly)
 `CLAUDE.md` is already loaded. Read whole files only where it says so; otherwise grep for the part you need.
-- **The milestone's criteria file**, `docs/acceptance/MNN-*.md`: whole, including its **Conventions** block. Every criterion that isn't manual needs at least one test, and every test name starts with its criterion ID (for example `AC-M7-03: …`).
+- **The milestone's criteria file**, `docs/acceptance/MNN-*.md`: only your slice, plus the decisions and the **Conventions** that apply to it. Run `grep -nE '^#|AC-MNN-' <file>` first, then read those line ranges; read it whole only when it holds just your slice (M18's file is 289 KB). Every criterion that isn't manual needs at least one test, and every test name starts with its criterion ID (for example `AC-M7-03: …`).
 - **One or two model files**, not whole folders: the closest existing test of the same kind. Logic: `tests/acceptance/m11/levels.test.ts` or `m05/terrain.test.ts` (fixture checks). Browser: `tests/acceptance/m12/` (touch) or `m11/level-select.spec.ts`.
 - **Helpers:** read one only when you use it. Each file's first line says what it's for (`head -3 tests/support/*.ts`). The main ones:
   - `game.ts` (driving the game through the hook), `loop.ts` (menus, passing a level, the result panel), `level-by-id.ts` and `level-ids.ts` (levels by ID), `touch.ts` (`Fingers`, `IPAD_LANDSCAPE`, `expectTouchable`), `browser.ts` (error tracking, "has the scene drawn?");
@@ -36,7 +36,11 @@ You write the **acceptance tests** for **one future milestone** of a 2D bridge-b
 - **Assert the intent, not incidental details:** "has no help fields", not "has exactly these seven keys". Find levels by ID, never by position. Avoid absolutes a later milestone will change; if a test must pin one, name the milestone that will revise it in a comment.
 - **Run every modified level or fixture through `validateLevel`** before using it.
 - **No passing for the wrong reason:** pair every "hidden" or "absent" check with a check that the thing exists where it should; every "it ran" check confirms the work happened (steps run, a design returned).
-- **Changing a done milestone's tests:** either a shared helper that works before and after the change, or replacement copies (as in `tests/m13-updates/`) for the build to swap in. Never edit a done milestone's test in place.
+- **Changing a done milestone's tests:** either a shared helper that works before and after the change, or a **patch** for the build to apply. Never edit a done milestone's test in place, and don't hand over whole-file copies: one silently undid an agreed fix (AC-M7-14, 2026-12-07). To make the patch:
+  1. `git worktree add --detach <scratchpad>/patch HEAD`, and edit the earlier tests there. Mark each changed place `// MNN revision`.
+  2. From that worktree, `git diff > <main checkout>/tests/mNN-updates/sliceN.patch`.
+  3. In the main checkout, `git apply --check tests/mNN-updates/sliceN.patch` must pass. Then remove the worktree.
+  4. In `tests/mNN-updates/README.md`, list each file, the criterion it changes for, and what changes. The build applies it with `git apply --3way`, which stops at a clash instead of overwriting.
 
 ## Keeping it fast (lesson 5)
 Your runs have taken 10–16 minutes, mostly waiting; aim for a few.
