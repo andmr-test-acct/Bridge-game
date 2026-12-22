@@ -78,7 +78,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
   - **The toolbar's Delete button is gone:** `delete` isn't on the page, and nothing is drawn beside a selection. *(Q3.)*
   - **Every deletion has an on-screen way, through Erase** (AC-M12-19): a member by a tap, a bought pier by a tap (with its members), a free joint by a 0.5 s press and hold (with its members).
   - **Touch:** on the iPad project, with nothing but touch: erase a member; press and hold a free joint until it goes with its members (AC-M3-14); on River crossing, tap a bought pier with Erase and see "The pier was sold, with N members attached to it. Undo brings them back."; then select a joint with Select and drag it, which still works (AC-M12-16).
-  - **Text:** the level note for one pier slot reads exactly "To buy the pier ({price}), tap or click its dashed outline. To sell it, tap it with the Erase tool, or tap it again with the Build tool. A joint you've already built at its top attaches to it when you buy it." River crossing's hint 1 ends "…tap its dashed outline to buy it, and tap it with the Erase tool to sell it." Heavy river's hints are checked for the same wording. On levels with a riverbed (AC-M16-08's note), "To sell it, tap it with the Erase tool, or tap it again in the water." replaces the Select-and-Delete sentence. *(Revises AC-M13-09 and the AC-M16 note for several slots; wording follows Q1 (b).)*
+  - **Text:** the level note for one pier slot reads exactly "To buy the pier ({price}), tap or click its dashed outline. To sell it, tap it with the Erase tool, or tap it again with the Build tool. A joint you've already built at its top attaches to it when you buy it." *Revised 2026-12-22 (the user agreed, M19b Q10): the sentence about River crossing's hint 1 is dropped. M16 had already replaced that hint, and neither river's hints mention buying or selling; the level note teaches it.* On levels with a riverbed (AC-M16-08's note), "To sell it, tap it with the Erase tool, or tap it again in the water." replaces the Select-and-Delete sentence. *(Revises AC-M13-09 and the AC-M16 note for several slots; wording follows Q1 (b).)*
 
 - **AC-M19-04** `[Logic]` + `[Browser]` (U6; decisions 2, 13). **Levels open on Grid 0.5 m, except finer specialist grids.**
   - **Rule:** a new `Builder` opens at 0.5 m when its level's `gridSpacing` is 1, and at the level's `gridSpacing` when that's 0.5 or 0.25. Any other spacing opens on 0.5 m. *(Q8.)*
@@ -112,7 +112,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
 - **AC-M19-08** `[Browser]` + `[Logic]` (AC-M13-03; AC-M14-27). **The toolbar still fits, and the file stays small.**
   - **AC-M13-03 still holds**, with Erase and Lay road in place of Delete: every toolbar control keeps its box (within 0.5 px) in every state AC-M13-03 lists, plus "Erase on". The "Delete's label" case is dropped (there's no Delete button).
   - **Laptop (1280 × 720) and iPad (1024 × 768, touch):** the toolbar keeps two rows; Erase and Lay road are fully on screen, don't overlap any control, and meet the 44 × 44 px touch rule (AC-M12-13). No other control moves from where it is on `main` today.
-  - **Size:** the single file stays within AC-M14-27's limit (370,143 bytes). *Target after M19a:* at most **348,165 bytes** (M18b3's measured 345,165 + 3,000, as approved; *fixed 2026-12-22 when M18b3 merged; `size.spec.ts` on `main` records 345,165*) (estimate: Erase and its icon, cursor and highlight about 1.2 KB; the long press and its ring about 0.4 KB; Lay road about 0.8 KB; the grid rule a few bytes). `size.spec.ts` gets the new number.
+  - **Size:** the single file stays within AC-M14-27's limit (370,143 bytes). *Target after M19a:* at most **348,663 bytes** (345,663 + 3,000). *Revised 2026-12-22 (the user agreed, M19b Q10): was 348,165, from an old figure in a test comment; `main` with PR #63 measures 345,663 (`npx vite build --mode single`).* (estimate: Erase and its icon, cursor and highlight about 1.2 KB; the long press and its ring about 0.4 KB; Lay road about 0.8 KB; the grid rule a few bytes). `size.spec.ts` gets the new number.
 
 - **AC-M19-09** `[Manual]` (U4, U6, U2; P1 prepares for it). **Play-test: editing feels quick.** Signed off by the user, on a laptop and on an iPad (a real one if possible):
   - On First crossing, you can lay the road, build a truss, make a mistake and fix it with Erase without changing tools twice, and win.
@@ -131,7 +131,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
 | AC-M12-16 | Select by touch keeps selecting and dragging joints; "deleting with the toolbar button" moves to the Erase tool (AC-M19-01) |
 | AC-M12-19 | The building list gains E (Erase); Delete's on-screen control is the Erase tool |
 | AC-M13-03 | Erase and Lay road replace Delete; "Delete's label" case dropped; "Erase on" added as a state |
-| AC-M13-09 | The note and River crossing's hint 1 teach selling with the Erase tool; the "Sell pier ($1,500)" label case is dropped |
+| AC-M13-09 | The note teaches selling with the Erase tool; the "Sell pier ($1,500)" label case is dropped |
 | AC-M9-24 | Delete/Backspace still sell; the "Sell pier ($1,500)" label goes |
 | AC-M16-08 (the note for levels with a riverbed) | "To sell it, tap it with the Erase tool, or tap it again in the water." |
 | M18a2 convention "The snap opens at the level's grid" (M18-real-bridges.md) | 1 m levels open on 0.5 m (AC-M19-04) |
@@ -171,7 +171,7 @@ Unit tests; `--ids AC-M19-01..09`'s automated criteria; `--only M3,M9,M12,M13,M1
 
 Agreed with the user (2026-12-21, and item 5 on 2026-12-22): the scope is a guided Level 1, plain-English hints for the ten main levels, a card for a road with nothing holding it up, Force Analysis discovery, and showing a new hint when the left rail is collapsed. Out of scope: world-pack hints, a separate tutorial level, pre-built roads, "show the most stressed piece", save resilience, sound and animation.
 
-Proposed, waiting for the user: Q1 to Q11 in the questions file.
+Answered 2026-12-22, all (a): **Q1** guide First crossing itself; **Q2** "shown once" has its own storage key; **Q5** Force Analysis opens on "% of capacity"; **Q6** two slices, M19b1 then M19b2; **Q8** engineering words go behind a "Why?" under hints 1 and 2; **Q10** the two M19a corrections, made in AC-M19-03 and AC-M19-08. Still open: Q3, Q4, Q7, Q9, Q11 and the hint wording.
 
 ### What we checked (2026-12-22, merged `main`)
 

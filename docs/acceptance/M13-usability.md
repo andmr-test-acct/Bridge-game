@@ -167,7 +167,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - "The pier was sold, with 1 member attached to it. Undo brings them back.";
     - "The pier was sold, with 4 members attached to it. Undo brings them back."
   - *Revised 2026-12-16 (M16 pier placement): 'Sell pier ($1,500)' is checked on the frozen River crossing; on the new rivers Sell names that slot's price (AC-M16-12).*
-  - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* the level note reads "…To sell it, tap it with the Erase tool, or tap it again with the Build tool. …", and River crossing's hint 1 ends "…tap its dashed outline to buy it, and tap it with the Erase tool to sell it." The "Sell pier ($1,500)" label case is dropped (no Delete button). The sold messages stay (AC-M19-03).
+  - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* the level note reads "…To sell it, tap it with the Erase tool, or tap it again with the Build tool. …". (River crossing's hint 1 was replaced by M16 and doesn't mention selling.) The "Sell pier ($1,500)" label case is dropped (no Delete button). The sold messages stay (AC-M19-03).
 - **AC-M13-10** `[Browser]` (decision 20; revises AC-M8-24). **Clear offers two choices.**
   - **Clear** (`clear-design`) opens `clear-confirm`, which reads exactly:
     - title: "Clear the bridge?";
