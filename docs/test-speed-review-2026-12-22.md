@@ -79,7 +79,7 @@ Savings are projected from the timings above unless marked measured.
 **Decided 2026-12-22 (the user, all as recommended):**
 - **1, 2 and 3: done** (PRs #66 to #69). Proposal 2 kept the step counts and split the check into four jobs instead.
 - **4: yes.** The agents read only their slice; one file per slice from the next new milestone after M19.
-- **5: yes, from M19b2 on.** M19b1's copies were already written. A copy had silently dropped the "middle of three timings" agreed for AC-M7-14 on 2026-12-07 (added by PR #17, lost in PR #20). It's back. Of the 70 copies made so far, 26 differ from what they replaced in a way worth a look; the 7 most suspicious were checked by hand and this was the only real loss.
+- **5: yes, from M19b2 on.** M19b1's copies were already written. A copy had silently dropped the "middle of three timings" agreed for AC-M7-14 on 2026-12-07 (added by PR #17, lost in PR #20). It's back. All 71 copies swapped in so far were then checked against the tests they replaced: this was the only loss, and no copy brought back lines that had been removed.
 - **6: yes.** AC-M2-12 revised; M14 marked `done`.
 - **7: yes.** **8: no,** because the full run is now short enough.
 - **Two Playwright workers in CI, and no font download:** see "Two workers in CI" below.
