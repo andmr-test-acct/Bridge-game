@@ -9,16 +9,18 @@
 import { expect, type Page } from '@playwright/test';
 import { fastForwardUntil } from '../../../support/clock';
 import { byTestId } from '../../../support/game';
+import { GUIDE_KEY, keepGuide } from '../../../support/guide-flag';
 import { startLevelById } from '../../../support/level-by-id';
 import { openApp } from '../../../support/loop';
 import { Fingers } from '../../../support/touch';
 
-export const GUIDE_KEY = 'bridge-game.guide';
+export { GUIDE_KEY };
 export const panel = (page: Page) => byTestId(page, 'guide-panel');
 export const guideKey = (page: Page) => page.evaluate((k) => localStorage.getItem(k), GUIDE_KEY);
 
 /** A new visitor's First crossing. */
 export async function openFirstCrossing(page: Page, url: string, size = { width: 1280, height: 720 }) {
+  keepGuide(page);
   await page.setViewportSize(size);
   await openApp(page, url);
   await startLevelById(page, 'first-crossing');

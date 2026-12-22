@@ -4,6 +4,7 @@
 // pass. bridge-game.progress stays version 1.
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, design, loadFixture, useTestBuild } from '../../support/game';
+import { keepGuide } from '../../support/guide-flag';
 import { hintItem, seedProgress } from '../../support/help';
 import { hints, type ResultInfoM8 } from '../../support/hook-m08';
 import { startLevelById } from '../../support/level-by-id';
@@ -40,6 +41,7 @@ test('AC-M19-19: only First crossing shows it: not Wider gap, nor the sandbox', 
 });
 
 test('AC-M19-19: a level with a star doesn’t show it, but has "Show me again" under its note', async ({ page }) => {
+  keepGuide(page);
   await seedProgress(page, build.url(), { 'first-crossing': { stars: 1, best: null, last: null } });
   await startLevelById(page, 'first-crossing');
   await expect(byTestId(page, 'level-note')).toBeVisible();
