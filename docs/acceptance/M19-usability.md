@@ -171,7 +171,7 @@ Unit tests; `--ids AC-M19-01..09`'s automated criteria; `--only M3,M9,M12,M13,M1
 
 Agreed with the user (2026-12-21, and item 5 on 2026-12-22): the scope is a guided Level 1, plain-English hints for the ten main levels, a card for a road with nothing holding it up, Force Analysis discovery, and showing a new hint when the left rail is collapsed. Out of scope: world-pack hints, a separate tutorial level, pre-built roads, "show the most stressed piece", save resilience, sound and animation.
 
-Answered 2026-12-22, all (a): **Q1** guide First crossing itself; **Q2** "shown once" has its own storage key; **Q5** Force Analysis opens on "% of capacity"; **Q6** two slices, M19b1 then M19b2; **Q8** engineering words go behind a "Why?" under hints 1 and 2; **Q10** the two M19a corrections, made in AC-M19-03 and AC-M19-08. **Q3** the guide's step follows your bridge. Still open: Q4, Q7, Q9, Q11 and the hint wording.
+Answered 2026-12-22, all (a): **Q1** guide First crossing itself; **Q2** "shown once" has its own storage key; **Q5** Force Analysis opens on "% of capacity"; **Q6** two slices, M19b1 then M19b2; **Q8** engineering words go behind a "Why?" under hints 1 and 2; **Q10** the two M19a corrections, made in AC-M19-03 and AC-M19-08. **Q3** the guide's step follows your bridge. **Q4 (c)** a Force Analysis step before the second test (the user chose it over the recommended (a)). Still open: Q7, Q9, Q11 and the hint wording.
 
 ### What we checked (2026-12-22, merged `main`)
 
@@ -235,7 +235,7 @@ Answered 2026-12-22, all (a): **Q1** guide First crossing itself; **Q2** "shown 
 
 ### Criteria: M19b2, the guided Level 1
 
-- **AC-M19-17** `[Logic]` (U1). **The guide's steps follow the bridge you have.** A DOM-free `guideStep(design, lastResult)` returns one step, worked out from the design, never from a script. So Undo, Erase and Clear move it back by themselves *(Q3)*.
+- **AC-M19-17** `[Logic]` (U1). **The guide's steps follow the bridge you have.** A DOM-free `guideStep(design, lastResult, inspected)` returns one step, worked out from the design, the last test on this visit, and whether you've inspected a piece in Force Analysis on this visit. It's never a script. So Undo, Erase and Clear move it back by themselves *(Q3)*.
 
   | Step | Shown when | Text |
   |---|---|---|
@@ -243,15 +243,17 @@ Answered 2026-12-22, all (a): **Q1** guide First crossing itself; **Q2** "shown 
   | `test` | the road is complete, no wood, not yet tested | "Will it hold? Press **Test** and see." |
   | `triangles` | the road is complete, a road piece has no triangle, and you've either failed a test on this visit or placed some wood | "The road folded, because nothing holds it up. Choose **Wood**. {Click|Tap} the left support, then the ring above the road, then the next road joint. Carry on to the other side: {n} of 4 triangles." |
   | `tops` | every road piece has a triangle, and the tops aren't all joined | "Now join the tops of the triangles, from left to right." |
-  | `retest` | the design is stable | "That looks stiff. Press **Test** again." |
+  | `forces` *(Q4)* | the design is stable, and you haven't inspected a piece yet | "It won't fold now. Before you test it, press **Force Analysis**, then {hover over|tap} a piece to see how hard it's working. Darker means closer to breaking." |
+  | `retest` | the design is stable, and you've inspected a piece | "Now press **Test** again." If any piece is over 100% in the worst case: "A piece is past its limit (it's drawn thick). Try taller triangles, or press **Test** and see." |
   | `done` | First crossing is passed | "You built a bridge! Triangles kept it from folding." |
 
   - The last test isn't saved, so after a reload a road with no wood shows `test` again.
-  - A triangle is two wood pieces from a road piece's ends to one shared joint, at any height, above or below the road. A stable bridge of any other shape goes straight to `retest`.
+  - A triangle is two wood pieces from a road piece's ends to one shared joint, at any height, above or below the road. A stable bridge of any other shape goes straight to `forces`, or to `retest` if you've already inspected a piece.
+  - `forces` never blocks **Test**: you can test without opening Force Analysis, and a pass goes to `done`. Pressing Test with Force Analysis open works as it does today.
   - If a stable bridge fails its test, the step says "Close! Press **Explain** to see which piece gave way."
-  - Checked: the designs in the table above give `test` (then `triangles` after a failed test), `triangles`, `tops`, `retest`, `retest` and `retest`.
+  - Checked: the designs in the table above give `test` (then `triangles` after a failed test), `triangles`, `tops`, and `forces` for the three with joined tops. Once a piece is inspected, those three give `retest`: the 0.5 m one with the "past its limit" text (103% in the probe), the 1 m and 1.5 m ones with "Now press Test again".
 - **AC-M19-18** `[Browser]` (U1). **The guide shows you where, and never gets in the way.**
-  - `guide-panel` takes the level note's place in the left rail on First crossing, with the step's text, "Step n of 5" and **Skip** (`guide-skip`).
+  - `guide-panel` takes the level note's place in the left rail on First crossing, with the step's text, "Step n of 6" and **Skip** (`guide-skip`).
   - The control to press next is outlined (`data-guide="true"`). In `triangles` and `tops`, rings on the canvas mark the next points, at 1.5 m above the road and all on the 0.5 m grid. They take no clicks, and you can place a piece anywhere else.
   - "Click" shows for a mouse and "Tap" for touch, following the last pointer used.
   - Nothing is placed, tested or chosen for you.
@@ -261,7 +263,7 @@ Answered 2026-12-22, all (a): **Q1** guide First crossing itself; **Q2** "shown 
   - **Show me again** (`guide-again`) sits under First crossing's level note. It starts the guide at the step your bridge is on, and doesn't clear your bridge.
   - Leaving the level and returning, or reloading, picks up at the right step.
   - The guide isn't a hint: it doesn't count as one, doesn't make a pass assisted, and stars are earned normally. Hints work as usual while it's on.
-- **AC-M19-20** `[Browser]` (U1, U3). **The beginner's path works without the guide.** One test, with the guide skipped: a road piece across the whole gap is refused with "Max length 2.0 m"; lay the road; test; the car falls; Explain shows `bare-road`; Back to build keeps all four pieces; add four triangles; test; Explain shows `loose-tops`; join the tops; test; win; Wider gap unlocks. A second test follows the guide from first launch to the win using only what it outlines, on the iPad by touch.
+- **AC-M19-20** `[Browser]` (U1, U3). **The beginner's path works without the guide.** One test, with the guide skipped: a road piece across the whole gap is refused with "Max length 2.0 m"; lay the road; test; the car falls; Explain shows `bare-road`; Back to build keeps all four pieces; add four triangles; test; Explain shows `loose-tops`; join the tops; test; win; Wider gap unlocks. A second test follows the guide from first launch to the win using only what it outlines, Force Analysis included, on the iPad by touch.
 - **AC-M19-21** `[Browser]` + `[Logic]` (AC-M13-01 and 03, AC-M14-27). **It fits.** At 1280 × 720 and 1024 × 768, every step's text is fully visible, the panel and rings cover no toolbar control, and AC-M13-03's boxes don't move. The single file is at most **M19b1's measured size + 4,000 bytes**.
 - **AC-M19-22** `[Manual]`. **Your play-test of M19b2,** then the agreed play-test (P1) with 2 or 3 people who have never played, one on a real iPad.
 

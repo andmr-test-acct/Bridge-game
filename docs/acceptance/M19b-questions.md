@@ -15,7 +15,7 @@ The criteria are in [M19-usability.md](M19-usability.md), under "M19b", written 
 - **(a) Recommended:** the step is worked out from your bridge. Undo, Erase and Clear move it back; a different bridge that's stable goes straight to "Test again". It never blocks anything, and Skip is always there.
 - (b) A fixed script that waits for the exact action: easier to build, but it gets stuck.
 
-**Q4. Should the guide include a Force Analysis step?**
+**Q4. Should the guide include a Force Analysis step?** *Answered 2026-12-22: (c), offered in the discussion: a step before the second test.*
 - **(a) Recommended:** no. The first win should come quickly, and Force Analysis gets its own prompt (AC-M19-13).
 - (b) One optional step after the win.
 
