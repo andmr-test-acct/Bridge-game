@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "joints": [
+    {
+      "id": "J1",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "id": "J2",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "id": "J3",
+      "x": 6,
+      "y": 0
+    }
+  ],
+  "members": [
+    {
+      "id": "M1",
+      "a": "A1",
+      "b": "J1",
+      "material": "road"
+    },
+    {
+      "id": "M2",
+      "a": "J1",
+      "b": "J2",
+      "material": "road"
+    },
+    {
+      "id": "M3",
+      "a": "J2",
+      "b": "J3",
+      "material": "road"
+    },
+    {
+      "id": "M4",
+      "a": "J3",
+      "b": "A2",
+      "material": "road"
+    }
+  ]
+}
