@@ -175,7 +175,8 @@ The criteria are `docs/ideas/guide-fixes-criteria.md` (agreed 2026-12-23). Apply
 
 **Checked 2026-12-23.**
 - On today's code with the patch: 49 of 68 tests in `guide-fixes.test.ts` and `guide-step.test.ts` failed, and 15 of 30 browser tests in the guide files, each for the missing feature. The few new tests that passed check what mustn't change.
-- Against a throwaway version (not pushed): see the numbers below.
+- Against a throwaway version (not pushed), on `claude/bridge-m18b2-build` with the patch: 737 of 737 unit and integration tests, typecheck and lint pass, and `npm run test:acceptance -- --only M13,M19` passes (M19's browser run: 85 passed). The texts fit at 1280 x 720 and 1024 x 768.
+- Size with the throwaway version: 369,090 bytes on the M18b2 branch (368,371 + 719), within 369,371. On `main`, 362,246 + 723.
 - `git apply --check` passes on this branch, `main` (`53cbbd2`) and `claude/bridge-m18b2-build` (`ecdf0e3`).
 - The four older 362,500 size tests fail on `main` with the fixes (362,969 bytes), until M18b2 raises them to 370,000. So build this after M18b2.
 
