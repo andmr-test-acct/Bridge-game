@@ -35,7 +35,7 @@
 5. The ID is M22 (Q1), built after M20b and M21 (Q2).
 6. This change adds two small things in `src/sandbox/`: the `CampaignView` type, and the save's name in what `open()` returns (Q3).
 7. When a save can't be opened or written, the game holds the reason in `Game.sandboxMessage`. The sandbox screens show it (Q4).
-8. At most 13,500 bytes more, and 414,000 in all (Q5). AC-S1-08 gets a dated note (Q6).
+8. At most 13,500 bytes more, and 414,000 in all (Q5). AC-S1-08 no longer limits growth (Q6, answered 2026-12-23).
 
 ## Conventions (M22)
 - **`Game`** takes a third, optional argument, the browser's storage: `new Game(level, progress, storage)`. It builds its own `SandboxStore` from it, as `Game.sandboxStore` (null without storage). The app passes the same storage as `Progress` gets.
@@ -108,12 +108,12 @@
 ---
 
 ## Approved criteria this touches
-Nothing here is changed yet. Only the first two rows need your agreement.
+This draft changes nothing here. Only the first row still needs your agreement.
 
 | Criterion | Effect |
 |---|---|
-| **AC-S1-08** (the single file grows by 0 bytes) | **Needs a dated note** (Q6). It can't hold once the game uses the store. Its test compares every build with 395,071 bytes, so **any** growth on `main` fails it, M20b's included |
 | **Earlier size targets** (M18, M19, M20, M21) | **Their tests need higher totals**, as each slice has done before (Q5). AC-M14-27's 430,000 stays |
+| AC-S1-08 (S1's size) | Stays, as revised 2026-12-23 in PR #107 (the user agreed): only the 430,000 limit applies after slice (a) |
 | AC-S1-01 to 07 | Stay. `open()` also returns the name; their tests use partial matches, so they still pass |
 | AC-M2-11 (browser-free folders) | Stays. One more folder follows the rule |
 | AC-M5-20, AC-M6-21, AC-M8-19 (the sandbox, its vehicles, no hints) | Stay, and now apply to sandbox saves too |

@@ -24,11 +24,7 @@ The draft criteria are in [../acceptance/M22-sandbox-integration.md](../acceptan
 
 *Coming next, not needed today:* the 430,000 limit looks too low for all that's planned. M20a's estimate has the rest of M18 adding about 23,500 to 28,500 bytes. On top of this change that gives **about 436,000 to 441,000**, before any sandbox screens. I'd settle it when M18c or the sandbox screens are planned, whichever is first.
 
-**Q6. May AC-S1-08 get a dated note?** It says the single file grows by 0 bytes, and its test compares every later build with 395,071. That can't hold once the game uses the store.
-- **(a) Recommended:** yes: "*Revised (date) (M22; the user agreed): this held for slice (a), and was checked when it merged. Later slices have their own size limits.*" The growth check goes, and the 430,000 check stays.
-- (b) Keep it, and update its number at every merge. The test would then only repeat the last measurement.
-
-**This one is needed sooner than the rest.** PR #107 makes AC-S1-08 a blocking check. The M20b build is already 397,363 bytes, so once both are on `main`, the check fails whichever merges first.
+**Q6. May AC-S1-08 get a dated note?** *Answered 2026-12-23 (the user): yes.* Its zero-growth check applied to slice (a), which met it. From now on only the 430,000 limit applies. The note and its test are in PR #107 (`52191e7`).
 
 ## For the sandbox team (no answer needed)
 - **The budget still shows** in a sandbox save ("$4,050 left", "Over budget by…") until the sandbox screens hide it (Arch §8).
