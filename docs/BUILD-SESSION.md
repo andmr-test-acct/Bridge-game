@@ -58,7 +58,8 @@ The project runs in two kinds of Claude Code session.
 - **Checked (2026-12-23, after the second play-test changes):** unit and integration 733, lint, types, trace, M19b2's tests with the size test, AC-M14-30, and all 15 end-to-end pass. The last full acceptance run passed on `fd5ae99`, before the changes since.
 - **WF-05's single-file test** now dismisses the guide first, as WF-10 does (revised, the user agreed): the card moves the view, so its clicks missed.
 - **Second play-test (2026-12-23, both agreed, built):** `guide-again` says "Show me the guide"; in `tops`, two unjoined neighbours further apart than wood's 2 m give "{n} and {n+1} are too far apart to join. Press **Select** and drag them closer." (first such pair; before every other `tops` text; marks show in any tool; both named marks keep their numbers). Rebuilding the triangles is deliberately not mentioned. Fixture `tests/fixtures/m19/far-tops.json`.
-- **Next:** the user's play-test (AC-M19-22), then fresh players. Sign-off, then the PR. Before marking M19 `done`, see the typecheck note above.
+- **Play-tested by the user, 2026-12-23: "looks good"** (the user's part of AC-M19-22).
+- **Next:** the fresh players (the rest of AC-M19-22: 2 or 3 who have never played, one on a real iPad), then sign-off and the PR (only when asked). `main` is ahead, so merge it in and re-test before the PR. Before marking M19 `done`, see the typecheck note above.
 
 ## Lessons that still apply
 From past builds; the full list is `docs/LESSONS.md`.
