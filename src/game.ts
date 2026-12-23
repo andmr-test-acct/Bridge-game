@@ -120,7 +120,7 @@ export class Game {
   /** This level opened empty because its saved bridge couldn't be used (M21, AC-M21-02). */
   emptied = false;
   /** While a saved bridge is put back: opening a level writes nothing (AC-M21-04). */
-  private restoring = false;
+  private quiet = false;
   /** Which guide is on. */
   guide: GuideState = 'off';
   /** The confirmation that is open, if any. */
@@ -880,12 +880,12 @@ export class Game {
     this.loadLevel(level);
     this.emptied = this.progress.isLost(this.saveKey!);
     if (saved && fits(saved, level)) {
-      this.restoring = true;
+      this.quiet = true;
       this.editor.restore(saved);
-      this.restoring = false;
+      this.quiet = false;
     } else if (saved) {
       this.emptied = true;
-      this.progress.keepCopy();
+      this.progress.keep();
     }
   }
 
@@ -904,7 +904,7 @@ export class Game {
         this.focus = null; // any edit clears what See it marked
         if (this.hasDesign) this.tour.met = true; // the welcome card is for a bridge not yet begun
         this.analysis.invalidate();
-        const key = this.restoring ? null : this.saveKey;
+        const key = this.quiet ? null : this.saveKey;
         if (key) {
           this.emptied = false;
           this.progress.saveLast(key, this.editor.design);

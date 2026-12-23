@@ -131,7 +131,7 @@ export class Progress {
   }
 
   /** Copy the save as it is now before the next write: it holds a bridge that doesn't fit its level. */
-  keepCopy(): void {
+  keep(): void {
     this.toCopy ??= this.read(PROGRESS_KEY);
   }
 
@@ -240,18 +240,22 @@ export class Progress {
         this.note = 'whole';
         this.toCopy = text;
         this.copy();
-        if (!this.failed) this.write(() => this.storage!.removeItem(PROGRESS_KEY));
+        if (!this.failed) this.io(() => this.storage!.removeItem(PROGRESS_KEY));
       }
     }
-    // Storage that is already full shows from the start.
-    this.write(() => {
-      this.storage!.setItem(PROBE_KEY, '1');
-      this.storage!.removeItem(PROBE_KEY);
-    });
     return true;
   }
 
-  private write(action: () => void): void {
+  /** The app's check at start-up, so that storage that is already full shows from the start (AC-M21-06). */
+  probe(): void {
+    if (!this.available || this.newer) return;
+    this.io(() => {
+      this.storage!.setItem(PROBE_KEY, '1');
+      this.storage!.removeItem(PROBE_KEY);
+    });
+  }
+
+  private io(action: () => void): void {
     try {
       action();
     } catch {
@@ -260,7 +264,7 @@ export class Progress {
   }
 
   private copy(): void {
-    this.write(() => {
+    this.io(() => {
       this.storage!.setItem(`${PROGRESS_KEY}.corrupt`, this.toCopy!);
       this.toCopy = null;
     });
@@ -269,7 +273,7 @@ export class Progress {
   private save(): void {
     if (!this.available || this.newer) return;
     this.failed = false;
-    this.write(() => {
+    this.io(() => {
       // Another tab may have saved a newer version since this one started.
       const now = this.storage!.getItem(PROGRESS_KEY);
       if (now !== null && isNewer(json(now))) {

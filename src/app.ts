@@ -87,7 +87,9 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D is not supported in this browser.');
 
-  const game = new Game(opts.level, opts.gameLoop ? new Progress(safeStorage(), ALL_LEVELS.map((l) => l.id)) : undefined);
+  const progress = opts.gameLoop ? new Progress(safeStorage(), ALL_LEVELS.map((l) => l.id)) : undefined;
+  progress?.probe();
+  const game = new Game(opts.level, progress);
   game.keeper = {
     save: () => camera.snapshot(),
     restore: (saved) => {
