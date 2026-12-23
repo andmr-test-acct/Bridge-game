@@ -14,6 +14,8 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-23 | 4 | Timing: sandbox logic (slices (a) and (b)) runs on the side lane during M20, touching only sandbox files. Sandbox screens wait until M20a/b merge |
 | 2026-12-23 | 7 | The `architect` agent writes `docs/architecture/2026-12-sandbox.md` before any sandbox code. It fixes the destination type, the read-only campaign accessor, how two saves of one level are told apart, the storage format and measured caps, and the lint and coverage rules |
 | 2026-12-23 | F | The sandbox team confirmed it can work to the final instructions. The trial is authorised: the "Sandbox milestone" section of `AGENTS.md` is in force once this merges to `main`. First steps: the sandbox team's criteria session for slice (a); the architecture note; save resilience criteria by the main planning chat |
+| 2026-12-23 | ID | Milestone number **M21 "Expanded sandbox"** allocated by the Claude session (the next free number; `docs/acceptance/README.md` reserved M21+ for post-MVP). Registered in `tests/milestones.json` when its first tests merge |
 
 ## Still open
-- Nothing from SB0. Next owner decision: continue, adjust or stop after slice (a).
+- The architecture note's decisions (`docs/architecture/2026-12-sandbox.md` §14, 1 to 7) and its two open questions. Needed before the slice (a) criteria session starts.
+- After slice (a): continue, adjust or stop.
