@@ -101,6 +101,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     if (top) {
       top.hidden = !building;
       if (building) {
+        top.style.width = `${viewport.width}px`; // before measuring: at the old width it wraps differently
         top.style.height = 'auto';
         topH = top.getBoundingClientRect().height;
       }
