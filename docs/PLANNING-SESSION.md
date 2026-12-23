@@ -16,7 +16,7 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 **Decided 2026-12-23 (the user): no start-up wait when the game is played from the file.** It lost no progress in about 2,700 reloads and restarts; the WF-05 and WF-10 failures came from a test helper (PR #92). For the play-test, prefer a web address to the file.
 
 **Next tasks:**
-- **Build:** the guide fixes (row 6a). Prompt: `docs/ideas/guide-fixes-build-prompt.md`.
+- **Build:** the guide fixes (row 6a) are built on `claude/bridge-guide-fixes-build`, and the user is play-testing them. **Decided 2026-12-23 from the play-test (the user):** while the guide is showing, wood can't cut the road; a start or end partway along it goes to the nearest road joint. After Skip or the first win, building works as before. The build chat revises AC-M19-18 and adds the tests. The size limit stays 370,284.
 - **Planning:** M20c (row 6b), in its own chat on `claude/m20c-design`: design round, then criteria, then failing tests, with the user's approval after each.
 - **Don't start M20a** (row 6c) until the user says so.
 
