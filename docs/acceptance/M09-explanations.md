@@ -241,6 +241,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - while the replay plays, is scrubbed or stepped, and while you switch between the result panel and the replay, in either direction;
     - after See it (AC-M9-14), in Force Analysis or Build;
     - through every other return to Build that stays on the level: **Back to build**, the replay's **Back to build**, Esc on the result panel, and a tap outside the result panel (*restored 2026-11-29, decision 15*);
+      *Revised 2026-12-23 (AC-M19-18):* except while First crossing's guide is showing, when these close it.
     - in Build, including while you edit. `card-context` then notes a changed design.
   - **It closes** with:
     - **Close** (`card-close`);
