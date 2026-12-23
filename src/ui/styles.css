@@ -235,9 +235,6 @@
   #ui .toolbar select {
     font-size: 11.5px;
   }
-  #ui .sim-bar .sim-clock {
-    width: 70px;
-  }
   #ui .toolbar [data-testid='levels-button'] {
     width: 70px;
   }
@@ -526,7 +523,7 @@
 }
 
 /* ---- Test mode (M5) ---- */
-/* One row in the toolbar's place, as high as one of its rows (AC-M20-29). The clock is as wide as Levels, so the title stays put. */
+/* One row in the toolbar's place, as high as one of its rows (AC-M20-29). The clock is as wide as Levels (set in toolbar.ts). */
 #ui .sim-bar {
   flex: 1;
   min-width: 0;

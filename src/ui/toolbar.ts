@@ -213,14 +213,17 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     const testing = !!session;
     const building = game.screen === 'build';
     const inTest = testing && building;
-    bar.hidden = !building || testing;
-    simBar.hidden = !inTest;
     if (inTest && title.parentElement !== simBar) {
+      // The clock takes Levels' place and width, measured (a font can make it wider than its box), so the title stays put.
+      const width = levelsBtn.getBoundingClientRect().width;
+      clock.style.width = width ? `${width}px` : '';
       clock.after(title, fit);
     } else if (!inTest && title.parentElement === simBar) {
       levelsBtn.after(title);
       split.prepend(fit);
     }
+    bar.hidden = !building || testing;
+    simBar.hidden = !inTest;
     // In the replay only the title and Fit view show; behind the result panel its own buttons take over (AC-M20-28).
     clock.style.visibility = game.replay ? 'hidden' : '';
     legend.hidden = status.hidden = !!game.replay;
