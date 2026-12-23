@@ -1,6 +1,6 @@
 # M22: Sandbox integration, Acceptance Criteria
 
-**Status:** **Draft 2026-12-23, not approved.** The user agreed the decisions below the same day (Q1 to Q5 as recommended, and Q6: [../ideas/2026-12-sandbox-integration-questions.md](../ideas/2026-12-sandbox-integration-questions.md)). The criteria still need the user's approval.
+**Status:** **Approved 2026-12-23 (the user).** The user agreed the decisions below the same day (Q1 to Q5 as recommended, and Q6: [../ideas/2026-12-sandbox-integration-questions.md](../ideas/2026-12-sandbox-integration-questions.md)).
 
 **Goal:** the game can open a sandbox save and keep it up to date, and nothing you do there can change your campaign.
 
@@ -111,7 +111,7 @@
 ---
 
 ## Approved criteria this touches
-This draft changes nothing here. Only the first row means a change to earlier tests, agreed 2026-12-23 (Q5).
+M22's criteria change none of these files. Only the first row means a change to earlier tests, agreed 2026-12-23 (Q5).
 
 | Criterion | Effect |
 |---|---|

@@ -1,6 +1,6 @@
 # Sandbox integration: questions (2026-12-23)
 
-The draft criteria are in [../acceptance/M22-sandbox-integration.md](../acceptance/M22-sandbox-integration.md), 9 of them. "Tried" means a throwaway version, not in the repository. **Answered 2026-12-23 (the user): Q1 to Q5 (a), as recommended, and Q6 yes.** The criteria themselves aren't approved yet.
+The criteria are in [../acceptance/M22-sandbox-integration.md](../acceptance/M22-sandbox-integration.md), 9 of them. "Tried" means a throwaway version, not in the repository. **Answered 2026-12-23 (the user): Q1 to Q5 (a), as recommended, and Q6 yes.** The criteria were approved the same day.
 
 **Q1. What number does it get?** *Answered 2026-12-23 (the user): (a).*
 - **(a) Recommended: M22,** a Claude-owned milestone, as M21 is. It has its own status in CI, and the sandbox team's S1 file stays theirs. The README's "M22+ Post-MVP" row would become "M23+".
