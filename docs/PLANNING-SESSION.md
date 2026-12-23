@@ -30,7 +30,7 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 | 3 | **M19b First steps** (provisional): M19b1 hints, cards and Force Analysis; M19b2 guided Level 1 | **Criteria approved 2026-12-22** (AC-M19-10 to 22, `docs/acceptance/M19-usability.md`). **M19b1 built, signed off and merged** (PRs #75, #76). M19b2's tests are written, not yet on `main` |
 | 4 | **Play-test** with 2 or 3 fresh adults, one on a real iPad | Then decide whether a separate Learn to play level or pre-built roads are needed (would be M19c) |
 | 5 | **Resume M18: M18b2** (the train, Railway truss) | Approved; tests not written. Revise its hint text to the new style first, and reword the shipped Stone arch and Stone viaduct hints in the same slice (the user, 2026-12-22) |
-| 6 | **M18c** (Covered wooden truss, Tied arch, Steel arch) | Approved; tests not written. New hint style. **Open:** whether it moves ahead of M18b2, beside M19b2 (side lane, below). **Settle the size limit before it's built** (open item 8) |
+| 6 | **M18c** (Covered wooden truss, Tied arch, Steel arch) | Approved; tests not written. New hint style. **Settle the size limit before it's built** (open item 8) |
 | 7 | **Backward replay decision and long-span baseline** | The baseline is taken early, on the side lane. The replay decision comes before M18d1. Replay fix only if the user agrees (it would revise AC-M7-01 and 14) |
 | 8 | **M18d1** (towers, Cable-stayed; the AC-M18-45 cable guard is built early, on the side lane), then **M18d2** (ship channel, Cantilever, Suspension) | Approved; tests not written. M18 `done` after M18d2 |
 | 9 | **M17 Replay (challenges and marks)** | Re-scoped 2026-12-18, **not yet planned** (it waits for M18, it isn't paused). Plan the sandbox of cleared levels and save resilience with it or straight after (both reuse saved designs) |
@@ -42,9 +42,9 @@ One small extra task at a time, beside the main build. It must not touch the fil
 
 | Order | Task | Status |
 |---|---|---|
-| 1 | **Cable solver guard** (AC-M18-45, moved forward from M18d1) | **Built 2026-12-22**, on `claude/bridge-m18-45-cable-guard`; PR when the user asks |
-| 2 | **Long-span speed baseline** (review R2; measuring only) | Agreed, not started. Prompt B in the same file |
-| Then | **Ask the user:** does M18c go ahead of M18b2, beside the M19b2 build? | Put off by the user until 1 and 2 are done. Recommended: yes, if M19b2 is still being built. M18c only adds levels and doesn't need the train. Against: its hints would use the new style before the play-test has confirmed it |
+| 1 | **Cable solver guard** (AC-M18-45, moved forward from M18d1) | **Built and merged** (PR #79) |
+| 2 | **Long-span speed baseline** (review R2; measuring only) | **Done 2026-12-23**, on `claude/long-span-baseline` (`docs/ideas/2026-12-long-span-baseline.md`); PR when the user asks. The backward replay decision (R1) is with the user |
+| Then | M18c ahead of M18b2? | **No longer a question (2026-12-23):** M18b2's tests were already being written, so the order stays M18b2, then M18c |
 
 **Not for the side lane while M19b is being built** (same files): the mirror tool, retuning Marsh, and "show the most stressed piece".
 
