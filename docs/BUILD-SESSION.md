@@ -2,9 +2,10 @@
 
 ## Start here (2026-12-23): M20c2 (the level selection) is built; it waits for your play-test
 - **M20c2** (AC-M20-08 to 15; AC-M20-16 is the user's): branch `claude/bridge-m20c2-build`, from `main` at d6f0aa3. No PR until the user asks (then a draft; push first, let that run start, then mark ready and check the full jobs run). New: `src/ui/level-select.ts`, `level-pictures.ts`; `selectorLight` in `start-state.ts`; `opening-scene.ts` draws both screens. `bookEntries()` gives `title`, without the name while a level is locked.
-  - **Size:** 389,757 bytes (+5,573 on `main`'s 384,184; limit 390,184, so 427 spare).
+  - **Size:** 389,773 bytes (+5,589 on `main`'s 384,184; limit 390,184, so 411 spare).
   - **Checks (commit 4b8f9e5):** typecheck, lint, trace; 760 unit and integration tests (coverage 81.57% of lines); AC-M20-08 to 15 (6 logic, 54 browser); acceptance for M6, M8, M11, M13, M14, M18, M19 and M20 (M6, M14, M18 and M20 again after the last fix); end-to-end (18). No physics change. **Not run:** other milestones' browser tests, a real iPad, Safari.
   - **Test cost note:** local test minutes about 25; lost: about 7 (locked cards had no assisted-badge slot, so two earlier tests failed and four milestones ran again); CI wall time: no PR yet; slowest new tests: under 10 s each. Lesson: keep every `data-testid` slot on a locked card too; grep the tests for each before redrawing a control.
+  - **First feedback (the user, 2026-12-23):** likes it overall; the Bridge book button was easy to miss, so its label is now bold. Not signed off yet. A more prominent button is not planned anywhere.
   - **Play-test:** the files are made in the session, not committed. Items 5 to 8 and 10 to 14 of "Manual sign-off" in M20's criteria; the iPad ones (10 to 14) are owed before M20c is signed off.
 - **M18b2** is signed off and merged (PR #93). Build record in [M18-real-bridges.md](acceptance/M18-real-bridges.md).
 - **Done:** **M20c1** (PR #96; `docs/history/M20c1-build.md`, iPad check owed). **M19** and its replay fix (PRs #70, #75, #85, #88, and the guide fixes, #95; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
