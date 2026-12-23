@@ -322,7 +322,7 @@ src/
   render/      canvas renderer, camera/zoom, stress colours, FBD arrows, ghost overlay
   ui/          DOM overlay: menus, toolbar, HUD, analysis panel, result screen
   editor/      build tools, grid snap, mirror, command-pattern undo/redo
-  replay/      run log + re-run player + scrubber
+  replay/      run log + player (shows the test's kept frames) + scrubber
   storage/     localStorage progress + designs (versioned)
   levels/      packs/<pack>/levelNN.json
 tools/         Node CLIs: optimize-level, validate-levels
@@ -394,7 +394,7 @@ Milestone numbers are IDs. This list is in build order, and M12 is built straigh
 5. **Dynamic simulation.** Constraints, gravity, breakage, cables, anchors, stress colours, vehicles, and the `LoadModifier` hook.
 - **M12 (built after M5): Touch and tablet controls.** Drag to place with live snapping, finger-sized snap areas, connecting to a member's span, two-finger pan and pinch zoom, trackpad and keyboard camera controls, a Cancel button, an iPad layout, and Test mode and Force Analysis by touch. See [acceptance/M12-touch.md](acceptance/M12-touch.md).
 6. **Game loop.** Level loader and validator, win and lose detection, objectives and stars, the result screen and failure banner, and saving progress.
-7. **Replay.** Re-running the test for replay (no stored frames), slow motion, and a scrubber that marks the first failure.
+7. **Replay.** Watching the test again (first by re-running it; from the frames it keeps since the 2026-12-23 revision, AC-M19-24 to 28), slow motion, and a scrubber that marks the first failure.
 8. **Hints and the solution guide.** Four hint tiers, the see-through guide, loading into the editor, and assisted (semi-solid) stars.
 9. **Physics explanations.** The diagnosis rules, explanation cards with "See it" links, "Why this works", and the compare view.
 10. **Level validation pipeline.** The feasibility checks, the robustness runner, the optimiser CLI, calibration, and the CI checks.
@@ -429,7 +429,7 @@ Milestone numbers are IDs. This list is in build order, and M12 is built straigh
 | Save resilience (independent review S1, S2) | 2026-12-21 | Saved `best` and `last` designs are not checked before use (a bad one can throw when the level opens); one malformed level record, or a save from a newer version, moves the whole save aside (`parse()` in `src/storage/progress.ts`); a write that fails mid-session isn't shown (AC-M6-17 reads `available` once). Deferred by the user (limited preview). Bring back with the sandbox of cleared levels, M17, player profiles or any save change |
 | Sandbox of cleared levels (independent review U7) | 2026-12-21 | Open a cleared level in the sandbox from your saved bridge, just the road, or empty. Never changes stars, unlocks, hints or saved designs. Plan with or after M17 (which loads your best design); needs save resilience first. Later decisions: do assisted passes count, an optional budget, other materials and vehicles. No terrain editor |
 | Save export and import (independent review S3) | 2026-12-21 | Whether progress survives a renamed or moved file is browser-dependent: check in the next play-test. Export and import only if friends want to carry progress across versions. No accounts or backend |
-| Backward replay speed (independent review R1) | 2026-12-21 | **Decided 2026-12-23:** draw backward seeks from the frames `TestSession` already keeps, as a small slice of its own after M18c and before M18d1. Not built. Revises AC-M7-01 and AC-M7-14 (agreed in principle; wording approved when the slice is planned). Needs a size estimate, and the file size limit settled first. Today a step back on Last crossing takes about 0.5 s on a laptop, 1.6 s with the CPU slowed 4 times (`docs/ideas/2026-12-long-span-baseline.md`) |
+| Backward replay speed (independent review R1) | 2026-12-21 | **Decided 2026-12-23:** draw backward seeks from the frames `TestSession` already keeps, as a small slice of its own. **Moved forward the same day:** before M18b2. **Ready to build** from `claude/replay-fix-plan`; not built. Criteria approved and tests written the same day (AC-M19-24 to 28; revises AC-M7-01, 02, 14 and 15 and AC-M9-19; record in `docs/ideas/replay-fix-criteria.md`). It doesn't wait for the file size limit. Today a step back on Last crossing takes about 0.5 s on a laptop, 1.6 s with the CPU slowed 4 times (`docs/ideas/2026-12-long-span-baseline.md`) |
 | Long-span performance baseline (independent review R2) | 2026-12-21 | **Done 2026-12-23:** `docs/ideas/2026-12-long-span-baseline.md`. Repeat it after M18d1. Not yet tried on a real tablet. AC-M18-43 covers drawing on the largest pack level |
 | Pre-built roads or a separate Learn to play level (independent review U1, U2) | 2026-12-21 | Only if the play-test after M19b shows the guided Level 1 and "Lay road" aren't enough. Pre-built roads touch the level schema, saves, Clear, hints, calibration, known designs and fingerprints |
 | Force Analysis: show the most stressed piece (independent review U5) | 2026-12-21 | A button that highlights the most stressed piece for the chosen load case. After M19b |

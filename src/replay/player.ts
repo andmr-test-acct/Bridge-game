@@ -1,55 +1,101 @@
-// The replay player (M7, decision 1): it shows frame k by running a fresh simulation k frames. Seeking forward
-// steps its simulation on; seeking backward re-runs from frame 0. DOM-free.
+// The replay player (M7): it shows frame k by looking it up in the frames the test kept. It runs no simulation, so
+// seeking backward costs the same as forward (AC-M19-24 and 25). DOM-free.
 import type { Simulation } from '../physics/dynamic/simulation';
-import { frameOf, type ReplayFrame } from './frame';
+import type { ReplayFrame } from './frame';
 import type { ReplayMark } from './run-log';
 
 export const REPLAY_SLOW_MOTION = 0.25;
 /** Real time beyond this in one call is dropped, as in TestSession. */
 const MAX_FRAME_SECONDS = 0.25;
 
-/** What a replay needs: a way to rebuild the run's simulation, plus the run's length and marks. */
+/** What a replay needs: the run's frames, its length and its marks. */
 export interface ReplaySource {
+  /** Builds a simulation identical to the run's. The replay never calls it; the test hook and tests do. */
   make(): Simulation;
+  /** The run's own simulation, read only for its IDs and `dt`. */
+  sim: Simulation;
+  /** The run's own frames, frame 0 first: read, never changed. */
+  frames: readonly ReplayFrame[];
   frameCount: number;
   resultFrame: number | null;
   marks: readonly ReplayMark[];
 }
 
+/** The frame shown, read as a simulation is, with only what the drawing reads. */
+export type FrameView = Pick<Simulation, 'nodes' | 'members' | 'supportIds' | 'frameIndex' | 'position' | 'released'> & {
+  readonly vehicles: Pick<Simulation['vehicles'][number], 'id' | 'wheels' | 'state'>[];
+  member(id: string): Pick<ReturnType<Simulation['member']>, 'utilisation' | 'broken'>;
+};
+
+/** Each ID's place in a frame's arrays. Joint and member IDs can be the same, so each kind has its own map. */
+const places = (ids: readonly string[]) => new Map(ids.map((id, i) => [id, i]));
+
+function place(map: ReadonlyMap<string, number>, kind: string, id: string): number {
+  const i = map.get(id);
+  if (i === undefined) throw new Error(`Unknown ${kind} "${id}"`);
+  return i;
+}
+
+/** A read-only view of whichever frame `shown` returns. */
+function viewOf(run: Simulation, shown: () => ReplayFrame): FrameView {
+  const { nodes, members, supportIds } = run;
+  const vehicleIds = run.vehicles.map((v) => v.id);
+  const nodeAt = places(nodes);
+  const memberAt = places(members);
+  const supportAt = places(supportIds);
+  return {
+    nodes,
+    members,
+    supportIds,
+    get frameIndex() {
+      return shown().index;
+    },
+    get vehicles() {
+      return shown().vehicles.map((v, i) => ({ id: vehicleIds[i], wheels: v.wheels, state: v.state }));
+    },
+    position(id) {
+      const i = place(nodeAt, 'node', id);
+      const { joints } = shown();
+      return { x: joints[2 * i], y: joints[2 * i + 1] };
+    },
+    member(id) {
+      const i = place(memberAt, 'member', id);
+      const f = shown();
+      return { utilisation: f.utilisation[i], broken: f.broken[i] === 1 };
+    },
+    released(id) {
+      const i = supportAt.get(id);
+      return i !== undefined && shown().released[i] === 1;
+    },
+  };
+}
+
 export class ReplayPlayer {
   playing = false;
   speed = 1;
-  private simulation: Simulation;
-  private restartCount = 0;
+  /** The frame shown, read as a simulation is. */
+  readonly sim: FrameView;
+  private shown = 0;
   private pending = 0;
   private readonly markFrames: number[];
 
   constructor(readonly source: ReplaySource) {
-    this.simulation = source.make();
+    this.sim = viewOf(source.sim, () => this.current());
     this.markFrames = [...new Set(source.marks.map((m) => m.frame))].sort((a, b) => a - b);
   }
 
   /** The frame shown. */
   get frame(): number {
-    return this.simulation.frameIndex;
-  }
-
-  /** The player's own simulation, on the frame shown. */
-  get sim(): Simulation {
-    return this.simulation;
-  }
-
-  /** How many times it has re-run from frame 0. */
-  get restarts(): number {
-    return this.restartCount;
+    return this.shown;
   }
 
   get lastFrame(): number {
     return Math.max(0, this.source.frameCount - 1);
   }
 
+  /** The kept frame itself, not a copy. */
   current(): ReplayFrame {
-    return frameOf(this.simulation);
+    return this.source.frames[this.shown];
   }
 
   /** The `failure` mark, if anything broke. */
@@ -64,12 +110,7 @@ export class ReplayPlayer {
   }
 
   seek(frame: number): void {
-    const k = Math.min(this.lastFrame, Math.max(0, Math.round(frame)));
-    if (k < this.frame) {
-      this.simulation = this.source.make();
-      this.restartCount++;
-    }
-    while (this.frame < k) this.simulation.step();
+    this.shown = Math.min(this.lastFrame, Math.max(0, Math.round(frame)));
   }
 
   step(direction: 1 | -1): void {
@@ -129,10 +170,10 @@ export class ReplayPlayer {
   advance(realSeconds: number): number {
     if (!this.playing || !(realSeconds > 0)) return 0;
     this.pending += Math.min(realSeconds, MAX_FRAME_SECONDS) * this.speed;
-    const dt = this.simulation.dt;
+    const dt = this.source.sim.dt;
     let frames = 0;
     while (this.pending >= dt - 1e-12 && this.frame < this.lastFrame) {
-      this.simulation.step();
+      this.shown++;
       this.pending -= dt;
       frames++;
     }

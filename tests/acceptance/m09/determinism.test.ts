@@ -6,14 +6,14 @@
 //   network, and it never changes its input.
 //   src/learning/why.ts: whyFacts(level: LevelSpec): WhyFacts | null.
 //   src/learning/compare.ts: compareFigures(level, design, loadCase: 'self-weight' | 'vehicle' | 'envelope', frontX: number | null): CompareFigures.
-//   M7: TestSession(level, design).replaySource and ReplayPlayer(source) re-run the test; the re-run's SimResult equals
+//   M7: TestSession(level, design).replaySource.make() builds the test's simulation again (Replay fix revision, 2026-12-23: the replay
+//   itself no longer re-runs the test, so this steps a fresh one); the re-run's SimResult equals
 //   the live one (AC-M7-02), leftRoad included.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseDesign } from '../../../src/core/design';
 import { diagnose } from '../../../src/learning/diagnosis';
 import { whyFacts } from '../../../src/learning/why';
 import { LEVELS } from '../../../src/levels';
-import { ReplayPlayer } from '../../../src/replay/player';
 import { TestSession } from '../../../src/ui/test-session';
 import { anchorIdsOf, diagnosisFixture, DIAGNOSIS_FIXTURES, playOut, standingWarrenLevel } from '../../support/diagnosis';
 import { median } from '../../support/trusses';
@@ -56,19 +56,20 @@ describe('AC-M9-19: the same failure always gets the same card', () => {
   }
 
   for (const name of ['long-wood-strut', 'soil-heavy', 'deck-gap', 'tilt', 'steep-road'] as const) {
-    it(`AC-M9-19: ${name}: the diagnosis of the replay's re-run equals the live run's`, () => {
+    it(`AC-M9-19: ${name}: the diagnosis of a fresh re-run of the test equals the live run's`, () => {
       const fx = diagnosisFixture(name);
       const session = new TestSession(fx.level, fx.design);
       for (let i = 0; i < 2000 && !session.ended; i++) session.advance(0.25);
       expect(session.ended, 'fixture check: the run ends').toBe(true);
       const live = session.sim.result();
-      const player = new ReplayPlayer(session.replaySource);
-      player.seek(session.replaySource.frameCount - 1);
-      const replayed = player.sim.result();
+      // Replay fix revision: was a ReplayPlayer sought to the last frame.
+      const again = session.replaySource.make();
+      while (again.frameIndex < session.sim.frameIndex) again.step();
+      const replayed = again.result();
       expect(replayed, 'fixture check: the re-run’s SimResult equals the live one (AC-M7-02), leftRoad included').toEqual(live);
       const states = (sim: { vehicles: { id: string; state: string }[] }) => sim.vehicles.map((v) => ({ id: v.id, state: v.state }));
       const a = diagnose({ level: fx.level, design: fx.design, result: live, vehicles: states(session.sim) });
-      const b = diagnose({ level: fx.level, design: fx.design, result: replayed, vehicles: states(player.sim) });
+      const b = diagnose({ level: fx.level, design: fx.design, result: replayed, vehicles: states(again) });
       expect(JSON.stringify(b)).toBe(JSON.stringify(a));
     });
   }

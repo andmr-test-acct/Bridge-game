@@ -352,7 +352,7 @@ All vehicles are low-poly, outlined, two-tone (facets 12% lighter or darker), wi
 ## 4. Motion and effects
 
 **Rules for every effect:**
-- **Deterministic:** an effect is seeded from the member or vehicle ID and the simulation frame it starts on, and driven by simulation time (except idle motion). So the replay, which re-runs the simulation, shows the same effect, and the failure moment shown behind the result panel (decision 7) is a clean frame.
+- **Deterministic:** an effect is seeded from the member or vehicle ID and the simulation frame it starts on, and driven by simulation time (except idle motion). So the replay, which shows the run's own frames, shows the same effect, and the failure moment shown behind the result panel (decision 7) is a clean frame.
 - **Never physics:** no effect changes the simulation or the test hook's reports.
 - **Off in Force Analysis** and in the compare view.
 - **Short:** under 1 s. Never over a member for more than 300 ms.

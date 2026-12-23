@@ -18,7 +18,7 @@ You're a **planning chat** for the bridge game. Your task: plan **conditions, pa
 **Things you must check:**
 - **Each condition must matter:** the level's normal cheapest design must fail, or cost clearly more, under a heavier-load variant, and a challenge must change the answer. Use the lesson check milestone's `npm run lessons` report and thresholds (merged before this; read its criteria). Extend the report to variants if needed.
 - **Calibration per variant:** a budget and stars for each variant come from the optimiser. Measure the CI cost of 10 levels × N variants, and propose how few variants keep it affordable.
-- **The single-file size:** about 18 KB is left under the M14d limit (370,143 bytes), and the real-bridges pack needs room too. Keep variant data small (a vehicle ID, a scale and star lines). Store per-variant calibration designs outside the bundle, or give variants no hint 4.
+- **The single-file size:** about 18 KB is left under the M14d limit (370,143 bytes then; 410,000 since 2026-12-23), and the real-bridges pack needs room too. Keep variant data small (a vehicle ID, a scale and star lines). Store per-variant calibration designs outside the bundle, or give variants no hint 4.
 - **Saves:** stars and personal bests per condition change the progress save. The family profiles work (another chat) also changes it. Read what's on `main` first, and use the versioned save format with a migration.
 - **Levels 9 and 10:** the user is keeping them fresh. Their conditions unlock only after they're passed, and your criteria and probes mustn't show the user their solutions.
 - **Pier placement** will have redesigned River crossing and Heavy river. Plan conditions on the new versions, not the old ones.

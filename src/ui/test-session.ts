@@ -3,7 +3,7 @@
 import type { Design } from '../core/design';
 import type { LevelSpec } from '../core/level';
 import { createSimulation, type Outcome, type Simulation } from '../physics/dynamic/simulation';
-import type { ReplaySource } from '../replay/player';
+import type { FrameView, ReplaySource } from '../replay/player';
 import { frameOf, type ReplayFrame } from '../replay/frame';
 import { RunLog } from '../replay/run-log';
 import { BROKEN_COLOUR, STRESS_COLOURS, STRESS_THRESHOLDS, stressBand, type StressBand } from '../render/stress-colours';
@@ -40,7 +40,7 @@ export interface SimInfo {
 }
 
 /** How a member is shown in Test mode: its band colour, or the broken colour. */
-export function simMemberStyle(sim: Simulation, id: string): SimMemberInfo {
+export function simMemberStyle(sim: Pick<FrameView, 'member'>, id: string): SimMemberInfo {
   const m = sim.member(id);
   const band = stressBand(m.utilisation, STRESS_THRESHOLDS);
   return { id, utilisation: m.utilisation, band, colour: m.broken ? BROKEN_COLOUR : STRESS_COLOURS[band], broken: m.broken };
@@ -52,14 +52,14 @@ export class TestSession {
   speed = 1;
   private pending = 0;
   private readonly log: RunLog;
-  /** Every frame of the run so far, frame 0 first: the effects are worked out from them (M14b), in the run and in the replay. */
+  /** Every frame of the run so far, frame 0 first: the effects are worked out from them (M14b), and the replay shows them. */
   readonly frames: ReplayFrame[];
   /** The design being tested, as it was when the test started. */
   readonly design: Design;
   private readonly make: () => Simulation;
 
   constructor(level: LevelSpec, design: Design, speed = 1) {
-    // The replay re-runs the test from these inputs, so keep copies that later edits can't touch.
+    // `make` rebuilds the run from these inputs (for tests and the test hook), so keep copies that later edits can't touch.
     const levelCopy = structuredClone(level);
     const designCopy = structuredClone(design);
     this.design = designCopy;
@@ -70,9 +70,9 @@ export class TestSession {
     this.speed = speed;
   }
 
-  /** What the replay needs: the run's inputs, its length so far and its marks (nothing per frame). */
+  /** What the replay needs: the run's frames, its length so far and its marks. `frames` is the session's own array. */
   get replaySource(): ReplaySource {
-    return { make: this.make, frameCount: this.log.frameCount, resultFrame: this.log.resultFrame, marks: this.log.marks };
+    return { make: this.make, sim: this.sim, frames: this.frames, frameCount: this.log.frameCount, resultFrame: this.log.resultFrame, marks: this.log.marks };
   }
 
   /** Simulated seconds on the clock: it stops at the result. */

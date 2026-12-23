@@ -99,9 +99,6 @@ New tests are at their real paths (`tests/acceptance/m18/b3-*.ts` and `.spec.ts`
 | `tests/acceptance/m18/b3-viaduct-slots.test.ts` | AC-M18-52 | hint 1 says "one on each side of the middle" |
 | `tests/acceptance/m19/hint-wording.test.ts` | AC-M19-10 | world levels now have a "Why?" |
 | `tests/acceptance/m19/road-cards.test.ts` | AC-M19-12 (revised by AC-M18-56) | "a level without wood keeps today's card" uses road and cable, not road and steel |
-
-**Not finished: the size targets.** They wait until the replay fix has merged (the user, 2026-12-23), because its patch changes the same files. Then:
-- AC-M18-57 and `tests/acceptance/m18/size-m18b2.spec.ts`: **370,000** bytes.
-- Add to this patch, at 370,000: `tests/acceptance/m18/size.spec.ts`, `size-m18a2.spec.ts`, `tests/acceptance/m19/size-m19a.spec.ts`, `size-m19b1.spec.ts`, `size-m19b2.spec.ts`, and the replay fix's `size-replay-fix.spec.ts` if it would fail (the user agreed to raising the older targets; the criteria are marked: AC-M18-08, AC-M19-08, 15 and 21).
+| `tests/acceptance/m18/size.spec.ts`, `size-m18a2.spec.ts`, `tests/acceptance/m19/size-m19a.spec.ts`, `size-m19b1.spec.ts`, `size-m19b2.spec.ts`, `size-replay-fix.spec.ts` | size targets (362,500 after the replay fix) | 370,000, as AC-M18-57 (the user agreed 2026-12-23; the criteria are marked: AC-M18-08, AC-M19-08, 15, 21 and 28) |
 
 The build updates these unit tests itself: `tests/unit/levels/packs.test.ts`, `bridge-book-pages.test.ts`, `tests/unit/tools/calibrate-check.test.ts`.
