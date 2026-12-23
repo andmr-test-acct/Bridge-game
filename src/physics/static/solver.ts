@@ -195,7 +195,7 @@ export class TrussSystem {
     return { c: g.c, s: g.s, len: g.len };
   }
 
-  /** Nodes that can move without resistance (call only when factor() failed). */
+  /** Nodes that can move without resistance (none when factor() succeeded). */
   freeNodes(): string[] {
     const dense: number[][] = Array.from({ length: this.n }, (_, i) => Array.from({ length: this.n }, (_, j) => this.matrix.get(i, j)));
     const moving = nullspaceDofs(dense);
@@ -315,18 +315,23 @@ type Equilibrium =
   | { stable: true; sys: TrussSystem; u: Float64Array; forces: Map<string, number> }
   | { stable: false; sys: TrussSystem; slack: string[] };
 
-/** Find the cable active set and displacements for `loads` (self-weight etc. already included). */
+/**
+ * Find the cable active set and displacements for `loads` (self-weight etc. already included). Cables that never settle
+ * (the loop can go round in circles) count as not stable, as a mechanism does (AC-M18-45).
+ */
 function equilibrium(model: TrussModel, materials: MaterialTable, loads: readonly Load[]): Equilibrium {
   const active = new Set(model.members.map((m) => m.id));
   const slackOf = () => model.members.filter((m) => !active.has(m.id)).map((m) => m.id);
 
-  for (let iter = 0; iter < MAX_CABLE_ITERATIONS; iter++) {
+  for (let iter = 1; ; iter++) {
     const sys = new TrussSystem(model, materials, active);
     if (!sys.factor()) return { stable: false, sys, slack: slackOf() };
     const u = sys.displacements(sys.loadVector(loads));
     const forces = new Map<string, number>();
     for (const m of model.members) if (active.has(m.id)) forces.set(m.id, sys.memberForce(u, m));
     if (cablesConsistent(sys, u, forces)) return { stable: true, sys, u, forces };
+
+    if (iter === MAX_CABLE_ITERATIONS) return { stable: false, sys, slack: slackOf() };
 
     // Cables can only pull: drop compressed ones, restore slack ones that would stretch.
     const scale = Math.max(1e-9, ...[...forces.values()].map(Math.abs));
@@ -341,7 +346,6 @@ function equilibrium(model: TrussModel, materials: MaterialTable, loads: readonl
       }
     }
   }
-  throw new Error('Cable slack iteration did not converge');
 }
 
 /** Solve a truss: member forces, reactions, or the joints that are free to move. */
