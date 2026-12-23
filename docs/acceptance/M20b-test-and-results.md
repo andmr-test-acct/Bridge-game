@@ -6,7 +6,7 @@
 
 **Direction:** `docs/ideas/2026-12-visual-review-response.md`, sections 1, 2, 5 and 7 (agreed 2026-12-23). **Order:** built after M20a (`M20a-toolbar.md`), on top of its toolbar. IDs carry on from AC-M20-27.
 
-**Mock-ups:** `docs/design/mockups/m20b-*.jpg` (listed at the end). They're screenshots of a throwaway version of the game, kept out of the repository. Its toolbar is a quick copy of M20a's, so its spacing differs by a few pixels from the approved mock-ups. Where a mock-up and a criterion differ, the criterion wins.
+**Mock-ups:** `docs/design/mockups/m20b-*.jpg` (listed at the end). They're screenshots of a throwaway version of the game, kept out of the repository, on top of M20a's real toolbar (`claude/bridge-m20a-build` at `de32c9f`, built but not yet play-tested). Where a mock-up and a criterion differ, the criterion wins.
 
 **Out:** physics, scoring, stars, unlocking, the replay's own bar and the save format. The toolbar, budget and grid (M20a). The opening and level selection (M20c). The guide's Force Analysis step. What Explain, Replay and the bridge card do.
 
@@ -52,8 +52,8 @@ These are for you to decide; the numbers are the questions at the end.
   - No amber or green in it, except in the stress key.
 
 - **AC-M20-29** `[Browser]` (agreed 1; revises AC-M13-01, AC-M14-34, AC-M20-19). **It fits, and the bridge doesn't move.**
-  - **One row,** 46 px high with compact rows and 56 px with tall ones (±0.5), from the start of the test until you're back in Build. *(Question 1. Measured on the throwaway toolbar; to be measured again on M20a's.)*
-  - Every control is wholly inside it, none overlaps another and no word is cut off, with the longest title ("Bridges of the world 2 · Covered wooden truss"), "Slow-mo ¼×" on, and the longest outcome ("Success: every vehicle made it across"). The outcome may take two lines on the iPad. With touch, every button is at least 44 × 44 px.
+  - **One row,** 46 px high with compact rows and 56 px with tall ones (±0.5), from the start of the test until you're back in Build. *(Question 1. Measured on M20a's real toolbar.)*
+  - Every control is wholly inside it, none overlaps another and no word is cut off, with the longest title ("Bridges of the world 2 · Covered wooden truss"), "Slow-mo ¼×" on, and the longest outcome ("Success: every vehicle made it across"). The outcome may take two lines on the iPad. With touch, every button is at least 44 × 44 px. *Measured in the widest font: it all fits at the three sizes.*
   - **The camera is the same** before, during and after a test: the same centre and zoom, so every joint is drawn at the same point. *Measured: the same at 1366 × 768 and on the iPad.*
   - **With Force Analysis open,** the bridge moves up when its bar closes and comes back with it, as today. *Measured: 36 px, on the laptop and the iPad. (Question 4)*
   - **Back in Build,** every toolbar control is in the box it had before (within 0.5 px), and everything AC-M6-13 lists is as it was.
@@ -145,8 +145,8 @@ These are for you to decide; the numbers are the questions at the end.
 ## The rest
 
 - **AC-M20-36** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,600 bytes** larger than `main` before this slice, and at most **400,000 bytes**. The overall limit stays 430,000.
-  - *Measured 2026-12-23:* a throwaway version of the whole slice adds **3,104 bytes** (397,267 to 400,371) to a throwaway M20a. It has everything above, except the last row of the table in AC-M20-32 and the wrap under 1000 px. That leaves just under 500 bytes for those two and for play-test changes.
-  - M20a may reach 396,166 (390,166 + 6,000), and 396,166 + 3,600 = 399,766. If M20a ends smaller, the 3,600 is what counts.
+  - *Measured 2026-12-23:* a throwaway version of the whole slice adds **3,120 bytes** to M20a's build (395,068 to 398,188). It has everything above, except the last row of the table in AC-M20-32 and the wrap under 1000 px. That leaves just under 500 bytes for those two and for play-test changes.
+  - Today that would allow 395,068 + 3,600 = 398,668. The 400,000 leaves room for M20a's own play-test changes: it may reach 396,166, and 396,166 + 3,600 = 399,766.
 
 - **AC-M20-37** `[Manual]`. **You sign off M20b,** on a laptop and on a real iPad (the list is under "Manual sign-off").
 
@@ -205,7 +205,7 @@ IDs don't change. Nothing is marked in the files until you agree.
 **Checked and unchanged:** AC-M5-15 (stress colours), AC-M5-21 (Force Analysis uses the same vehicle), AC-M6-14 (the banner), AC-M7-01 to 07 (the replay, except as above), AC-M13-02 and 13 (framing), AC-M14-32 (no dimming), AC-M18-16 to 18 (cards and the book), AC-M19-17 and 18 (the guide's words).
 
 ### Tests that change
-*Found by running them, 2026-12-23,* against the throwaway version, with M20a's patch in place. **Of the 791 earlier browser tests, 733 passed and 58 failed:**
+*Found by running them, 2026-12-23,* against an earlier throwaway version, with M20a's patch in place and a rough copy of its toolbar, because the real one wasn't pushed yet. They haven't been run again on the real toolbar; the measurements and mock-ups have. **Of the 791 earlier browser tests, 733 passed and 58 failed:**
 - **35 because of M20b.** Every one comes from a change proposed here (the table below).
 - 11 are size targets, over because the throwaway M20a is bigger than the real one may be.
 - 8 come from the throwaway toolbar itself, and fail without M20b too.
@@ -226,15 +226,17 @@ After the win panel was rearranged, the 281 tests nearest to it ran again: no ne
 **Logic tests** (the 719 of M5 to M8, M13, M14, M19 and M20): 717 pass. One failed because the throwaway version put the best cost in `ResultInfo` (AC-M8-21), which is why the Conventions keep it out. The other is the throwaway toolbar's. `m14/chrome-icons.test.ts` will also need its list changed when Back to build loses its icon. The logic tests of the other milestones weren't run.
 
 ## What depends on M20a's finished toolbar
-Check these again once M20a is built. The tests are written only after that, and only when you say so.
+**Already checked on M20a's build** (`de32c9f`, 2026-12-23): the two bar heights, the title and the outcome in the widest font, the camera, the double click, the focus, every panel height, the piers and the size. All the numbers in this file hold there.
+
+**Check again if M20a's play-test changes the toolbar.** The tests are written only after that, and only when you say so.
 1. **The two bar heights** (46 and 56 px): they're M20a's first row plus its padding.
 2. **Where the title and Test are,** since the title stays put and Back to build takes Test's place.
 3. **Fit view:** how it's joined to the grid arrow, since the arrow goes during a test and Fit view stays.
 4. **How the toolbar hides:** its place, its focus and its boxes when it comes back.
 5. **M20a's own tests** that look at the toolbar in Test mode and the replay (`toolbar-fit`, `toolbar-places`).
 6. **The size,** from `main` with M20a in it.
-7. **The width of the longest title,** and whether the outcome still fits beside it on the iPad.
-8. **The hint panel on the Stone arch,** where M20a adds the grid message above it.
+7. **The earlier browser tests,** run again on the real toolbar.
+8. **The hint panel on the Stone arch,** under M20a's grid message. *Measured: with one and with two hints it fits without scrolling, at the three sizes.*
 
 ## Implementation tests expected
 - **Unit:** `bestText`'s table; `toggleSlow` from each state; `nextLevelName` for every level and save; the band and bar heights in `layout.ts`.
