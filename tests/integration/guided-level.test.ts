@@ -54,7 +54,7 @@ describe('the guided First crossing', () => {
     expect(game.tourShown).toBe(true);
     runToEnd(game);
     expect(game.tourShown).toBe(true);
-    expect(game.tourStep().id).toBe('triangles');
+    expect(game.tourStep().id).toBe('fell');
   });
 
   it('closes Explain on the way back to Build, except by See it, and not once skipped', () => {
@@ -134,7 +134,7 @@ describe('the guided First crossing', () => {
     expect(game.tourShown).toBe(false);
   });
 
-  it('a win over budget is not "Close!"', () => {
+  it('a win over budget says so, not "Close!"', () => {
     const { game } = newGame();
     game.openLevel(0);
     // The reference's bridge with spare wood across it: still stands, but costs more than the budget.
@@ -145,6 +145,8 @@ describe('the guided First crossing', () => {
     expect(game.editor.cost(), 'fixture check: over budget').toBeGreaterThan(first.budget);
     const r = runToEnd(game);
     expect([r.outcome, r.passed], 'fixture check: it crosses but does not pass').toEqual(['win', false]);
-    expect(game.tourStep().id).toBe('forces');
+    expect(game.tourStep().id).toBe('over-budget');
+    game.leaveResult('back');
+    expect(game.tourStep().text).toBe('Take some pieces out, then press Test.');
   });
 });

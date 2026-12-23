@@ -51,18 +51,12 @@ The project runs in two kinds of Claude Code session.
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
 ## Current build: M19b2, the guided First crossing (branch `claude/bridge-m19b2-build`, 2026-12-23)
-- **Built:** AC-M19-17 to 21. `src/learning/guide.ts` (step from the bridge, DOM-free), `src/ui/guide-panel.ts`, the game's `tour` state ("tour", since `guide` is the solution's), rings in the renderer, flag `bridge-game.guide`. `slice5.patch` applied cleanly; `getGuide` is in `hook.ts`.
-- **Full run 2026-12-23** (commit `8ecebfa`): e2e 15 passed; acceptance fails in two places only, items 0 and 1 below.
-- **Waiting for the user (nothing changed without them):**
-  0. **AC-M14-30** (3 sizes, `chrome-panels`): "Show me again" (AC-M19-19) pushes First crossing's hint panel 36 px down. Proposed: the test hides `guide-again` before measuring (tried: passes).
-  1. **AC-M19-21's iPad walk fails** (`guide-fit.spec.ts`): it taps (4, 0.5) on the 0.5 m bridge; at 1024 × 768 (about 41 px/m) that's within a finger's 28 px of joint J2, so the joint is picked, as M19b1 does it. No point of that bridge is clear of a joint. Proposed: inspect on `joined-1.5m` first, then load the 0.5 m one (tried on a temporary copy: both screens pass).
-  2. The `triangles` text says "{n} of {road pieces} triangles", not "of 4", so a road laid by hand in shorter pieces doesn't read "8 of 4". Lay road gives 4.
-  3. Play-test points: with a road piece laid by hand, step 1 says "Press Lay road" while it's greyed out; after Back to build, "Close! Press Explain" has no Explain button (Test is outlined instead).
-- **Choices where the criteria were silent:** triangles and joined tops but still not stable → the step 2 text; a win over budget is not "Close!".
-- **Size:** 356,876 of 356,898 bytes (**22 spare**). `vite.config.ts` now strips `index.html`'s comments and line breaks to get there. A play-test fix will probably need a new limit.
-- **Test cost note:** new tests are 1 integration file (8 tests); slowest new acceptance file `guide-fit` (~10 s a screen); full `test:acceptance` + e2e run once, since the layout and shared openers changed.
-- **Played by the user 2026-12-23: five points,** in `docs/ideas/m19b2-playtest-feedback.md` with recommendations. Not signed off. Proposed: the planning chat revises AC-M19-17 and 18 with tests first, then this branch builds them.
-- **Next:** that planning pass, the changes, the play-test again, then fresh players. Sign-off, then the PR. Before marking M19 `done`, see the typecheck note above.
+- **Rebuilt after the play-test:** AC-M19-17 to 21 (revised) and 23, from `slice6.patch`. Criteria, decisions and mock-ups are on `claude/zen-babbage-k1ajse` (`docs/acceptance/M19-usability.md`, `docs/ideas/m19b2-playtest-decisions.md`, `docs/design/m19b2-guide-card.md`), not on this branch yet.
+- **Where:** `src/learning/guide.ts` (steps, marks, when the wood ends; DOM-free), `src/ui/guide-panel.ts` (welcome and step cards), `layout-dom.ts` (where the cards go; the scene gives up 40 px at the top), marks in the renderer, `Builder.chainEnds`, `navigate` closes Force Analysis.
+- **Size:** 361,509 of 362,000 bytes (491 spare); 361,492 with `main` of 2026-12-23 merged.
+- **Checked:** unit and integration 733 pass, lint, types, trace. M19b2's 23 browser and logic tests pass.
+- **Seen while building, not changed:** with the Select tool on and Wood already chosen, "Press Wood" does nothing, since pressing Wood doesn't switch to Build. Ask the user before adding an outline on Build.
+- **Next:** the user's play-test (AC-M19-22), then fresh players. Sign-off, then the PR. Before marking M19 `done`, see the typecheck note above.
 
 ## Lessons that still apply
 From past builds; the full list is `docs/LESSONS.md`.

@@ -135,6 +135,13 @@ for (const vp of VIEWPORTS) {
       await page.addInitScript((o) => { // M19b1 revision
         (window as unknown as { __bridgeLevelOverrides: unknown }).__bridgeLevelOverrides = o; // M19b1 revision
       }, before); // M19b1 revision
+      // M19b2 revision, 2026-12-23 (the user agreed): "Show me again" (AC-M19-19) sits under First crossing's note and moves the
+      // hint panel down, so it's hidden here: this test is about the panels' restyling.
+      await page.addInitScript(() => { // M19b2 revision
+        addEventListener('DOMContentLoaded', () => { // M19b2 revision
+          document.head.append(Object.assign(document.createElement('style'), { textContent: '#ui [data-testid="guide-again"] { display: none; }' })); // M19b2 revision
+        }); // M19b2 revision
+      }); // M19b2 revision
       const base = BASELINE[vp.name];
       expect(Object.keys(base).length, 'fixture check: the baseline has states').toBeGreaterThan(15);
       let compared = 0;

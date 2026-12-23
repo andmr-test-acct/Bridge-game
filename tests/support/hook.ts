@@ -244,7 +244,7 @@ export interface GameLoopHook {
 // ---- M19b2 additions (docs/acceptance/M19-usability.md; the types and accessors are in hook-m19b2.ts) ----
 
 export interface GuidedLevelHook {
-  /** Null when the guide isn't showing; else the rings drawn on the main canvas in the last frame. */
+  /** Null when the guide isn't showing; else the numbered marks drawn on the main canvas in the last frame. */
   getGuide(): import('./hook-m19b2').GuideInfo | null;
 }
 

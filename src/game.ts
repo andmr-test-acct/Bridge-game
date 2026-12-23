@@ -14,7 +14,7 @@ import { ALL_LEVELS, PACKS, levelOpen, packOf, packOpen, packProgress } from './
 import { CLEARED_MESSAGE, CLEAR_STRUCTURE_MESSAGE, HINT_COUNT, LOADED_MESSAGE, type GuideKind } from './learning/hints';
 import { compareFigures, materialComparison, type CompareFigures, type MaterialComparison } from './learning/compare';
 import { diagnose, type Diagnosis, type Focus } from './learning/diagnosis';
-import { GUIDE_LEVEL, guideStep, type GuideStep, type LastResult } from './learning/guide';
+import { finishes, GUIDE_LEVEL, guideStep, type GuideStep, type LastResult } from './learning/guide';
 import { guideParts, referenceOf } from './learning/solution';
 import { whyFacts, type WhyFacts } from './learning/why';
 import { failureBanner } from './scoring/banner';
@@ -125,10 +125,10 @@ export class Game {
   expanded: { partial: boolean; full: boolean; 1?: boolean; 2?: boolean } = { partial: false, full: false };
   // ---- the guided First crossing (M19b2). "tour" here, since `guide` is the solution's. ----
   /**
-   * For this visit: a piece inspected in Force Analysis (set by its panel), the last test, "Show me again" pressed, and
-   * whether the result on screen is the pass that finished the guide.
+   * For this visit: a piece inspected in Force Analysis (set by its panel), the last test, "Show me again" pressed,
+   * whether the result on screen is the pass that finished the guide, and whether the welcome card has been met.
    */
-  tour: { seen?: boolean; last?: LastResult | null; asked?: boolean; won?: boolean } = {};
+  tour: { seen?: boolean; last?: LastResult | null; asked?: boolean; won?: boolean; met?: boolean } = {};
   // ---- explanations (M9). None of it is saved. ----
   /** The open side panel's card, or null while it is closed (AC-M9-13). */
   explanation: Diagnosis | null = null;
@@ -244,7 +244,7 @@ export class Game {
     this.cancelCardTimer();
     if (this.cardView?.from === 'result') this.cardView = null;
     // The explanation side panel stays open through every way back to Build that stays on the level (AC-M9-13, decision 15),
-    // except while the guide is showing: it would cover the bridge and its rings (AC-M19-18).
+    // except while the guide is showing: it would cover the bridge and its marks (AC-M19-18).
     if (this.tour.won) this.tour = { seen: this.tour.seen }; // the finished guide goes with its result
     if (this.tourOn) this.explanation = null;
     const before = this.beforeTest;
@@ -302,8 +302,8 @@ export class Game {
       firstPass: this.place.kind === 'level' && stars >= 1 && !hadStar,
       card: passed && this.place.kind === 'level' ? (this.level.card?.name ?? null) : null,
     };
-    // The guide hears of a pass, or of a run that was lost: a win over budget is neither.
-    this.tour.last = (passed ? toured : r.outcome !== 'win') ? { passed, design } : null;
+    // The guide hears of the run: a pass it saw, a loss, or a bridge that held and still didn't pass (over budget).
+    this.tour.last = passed && !toured ? null : { passed, held: !passed && r.outcome === 'win', design };
     if (passed && toured) this.progress.guideDone = this.tour.won = true;
     // The card opens by itself on the first star only, a moment after the panel.
     if (this.result.firstPass && this.result.card) {
@@ -421,6 +421,7 @@ export class Game {
     this.bookPack = null;
     this.resetVisit(); // every navigation ends the visit; one that opens Build begins a new one (AC-M8-23)
     this.builder.newVisit(); // back on Build tool and Road, no chain (AC-M13-06, AC-M13-07)
+    this.analysis.setOpen(false, false); // a level always opens in the normal view (AC-M19-23)
     if (screen === 'build') {
       if (place.kind === 'level') {
         const level = ALL_LEVELS[place.index];
@@ -541,11 +542,29 @@ export class Game {
     return this.screen === 'build' && !this.replay && (!this.test || !!this.result) && this.tourOn;
   }
 
-  tourStep(): GuideStep {
-    return guideStep(this.editor.design, this.tour.last, this.tour.seen, this.builder.pointerType);
+  /** The welcome card is up: nothing built, and not yet answered on this visit (AC-M19-19). */
+  get tourGreeting(): boolean {
+    return this.tourShown && !this.result && !this.tour.met && !this.tour.asked && !this.hasDesign;
   }
 
-  /** "Show me again" (true) or Skip (false). */
+  tourStep(): GuideStep {
+    const b = this.builder;
+    return guideStep(this.editor.design, this.tour.last, this.tour.seen, b.pointerType, {
+      result: !!this.result,
+      explain: !!this.explanation,
+      analysing: this.analysis.open,
+      wood: b.tool === 'build' && b.material === 'wood',
+      from: b.placing?.from,
+    });
+  }
+
+  /** "Show me how" on the welcome card. */
+  startTour(): void {
+    this.tour.met = true;
+    this.emit('change');
+  }
+
+  /** "Show me again" (true), or Skip and "I'll work it out" (false). */
   askTour(asked: boolean): void {
     this.progress.guideDone = !asked;
     this.tour.asked = asked;
@@ -865,9 +884,11 @@ export class Game {
 
   private wire(): void {
     this.builder.guidePoints = () => this.guideJoints();
+    this.builder.chainEnds = (before) => this.tourShown && finishes(before, this.editor.design);
     this.unsubscribe = [
       this.editor.subscribe(() => {
         this.focus = null; // any edit clears what See it marked
+        if (this.hasDesign) this.tour.met = true; // the welcome card is for a bridge not yet begun
         this.analysis.invalidate();
         const key = this.saveKey;
         if (key) this.progress.saveLast(key, this.editor.design);

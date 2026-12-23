@@ -1745,6 +1745,20 @@
   color: var(--accent, #4b2a8a);
 }
 
-/* The guided First crossing (M19b2). */
-#ui .guide-panel { max-height: none; border-color: #c85a00; }
-#ui [data-guide] { outline: 3px solid #c85a00; }
+/* The guided First crossing (M19b2): a cream card at the top of the scene, or beside the result; and the control to press next. */
+#ui .guide-card { position: fixed; z-index: 12; box-sizing: border-box; max-width: 680px; min-height: 88px; margin: 0 auto; padding: 8px 14px; background: #fff4e0; border: 2px solid var(--ink); border-left: 10px solid #b34f00; border-radius: 14px; box-shadow: var(--lip); pointer-events: auto; }
+#ui .guide-card.beside { max-width: 360px; margin: 0; }
+#ui [data-testid=guide-welcome] { max-width: 400px; }
+#ui .guide-card b { font-weight: 800; font-size: 15px; }
+#ui .guide-card small { margin-left: 8px; color: var(--muted); font-size: 13px; }
+#ui .guide-card p { margin: 4px 0; font-size: 19px; }
+#ui .guide-card p b { font-size: inherit; }
+#ui .guide-card p:empty { display: none; }
+#ui .guide-card.beside p { font-size: 17px; }
+#ui [data-testid=guide-skip] { float: right; margin-left: 8px; }
+#ui [data-testid=guide-welcome] p { font-size: 15px; margin-bottom: 8px; }
+#ui [data-guide] { outline: 3px solid #b34f00; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { #ui [data-guide] { animation: guide-pulse 1.6s infinite; } }
+@keyframes guide-pulse { from { box-shadow: 0 0 0 5px #b34f0080; } to { box-shadow: 0 0 0 13px #b34f0000; } }
+/* A tooltip is read over the card. */
+#ui .tooltip { z-index: 13; }

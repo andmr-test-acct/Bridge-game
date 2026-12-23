@@ -1,4 +1,4 @@
-// M19b2 revision, 2026-12-22: the size target is 356,898 bytes (M19b1 measured 352,898 + 4,000, AC-M19-21). Was 353,338.
+// M19b2 revision, 2026-12-23: the size target is 362,000 bytes (AC-M19-21, after the play-test). Was 356,898, and 353,338 before that.
 // M19b1 acceptance: the single file stays small (AC-M19-15). No page is opened.
 //
 // Contract: dist-single/bridge-game.html (npm run build:single, built by the acceptance run's global setup) is within
@@ -10,9 +10,9 @@ import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
 const LIMIT = 370_143;
-const TARGET_M19B1 = 356_898; // M19b2 revision: was 353_338
+const TARGET_M19B1 = 362_000; // M19b2 revision: was 353_338
 
-test('AC-M19-15: dist-single/bridge-game.html, with M19b1 in it, is at most 356,898 bytes and within the 370,143 limit', () => { // M19b2 revision
+test('AC-M19-15: dist-single/bridge-game.html, with M19b1 in it, is at most 362,000 bytes and within the 370,143 limit', () => { // M19b2 revision
   const file = requireBuild('single');
   const html = fs.readFileSync(file, 'utf8');
   for (const id of ['hint-why-toggle', 'analysis-prompt', 'analysis-mode-note']) expect(html.includes(id), `fixture check: a build with ${id}`).toBe(true);
