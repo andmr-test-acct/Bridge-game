@@ -59,7 +59,7 @@ describe('ci.yml triggers (revised 2026-11-30, Actions minutes)', () => {
 describe('ci.yml', () => {
   const all = jobs();
   // One acceptance job, run once per group of milestones (revised 2026-12-22, build speed: six balanced groups, was three jobs).
-  const groups = [...all.acceptance.matchAll(/^ {10}- \{ group: (\w+), milestones: '([M\d,]+)' \}$/gm)].map((m) => ({ group: m[1], milestones: m[2].split(',') }));
+  const groups = [...all.acceptance.matchAll(/^ {10}- \{ group: (\w+), milestones: '([MS\d,]+)' \}$/gm)].map((m) => ({ group: m[1], milestones: m[2].split(',') }));
 
   it('has the quick job named test, the acceptance job, and an e2e job', () => {
     expect(Object.keys(all)).toEqual(['test', 'acceptance', 'e2e']);

@@ -4,7 +4,8 @@ export type Status = 'planned' | 'in-progress' | 'done';
 export type Outcome = 'passed' | 'failed' | 'no-tests';
 
 const STATUSES: readonly Status[] = ['planned', 'in-progress', 'done'];
-const ID = /^M(\d+)$/;
+// Main milestones are M<number>; the sandbox team's are S<number> (docs/sandbox/decisions.md, 2026-12-23).
+const ID = /^([MS])(\d+)$/;
 
 /** Validate the contents of tests/milestones.json. */
 export function parseMilestones(json: unknown): Record<string, Status> {
@@ -14,7 +15,7 @@ export function parseMilestones(json: unknown): Record<string, Status> {
   }
   const out: Record<string, Status> = {};
   for (const [id, status] of Object.entries(milestones)) {
-    if (!ID.test(id)) throw new Error(`Invalid milestone ID "${id}" (expected M<number>, e.g. M2)`);
+    if (!ID.test(id)) throw new Error(`Invalid milestone ID "${id}" (expected M<number> or S<number>, e.g. M2)`);
     if (!STATUSES.includes(status as Status)) {
       throw new Error(`Milestone ${id} has invalid status "${String(status)}" (expected ${STATUSES.join(', ')})`);
     }
@@ -23,7 +24,13 @@ export function parseMilestones(json: unknown): Record<string, Status> {
   return out;
 }
 
-const CRITERION = /^AC-M(\d+)-\d+$/;
+const CRITERION = /^AC-([MS])(\d+)-\d+$/;
+
+/** "AC-M13-02" → "M13", "AC-S9-02" → "S9"; undefined for anything that isn't a criterion ID. */
+export function criterionMilestone(id: string): string | undefined {
+  const m = CRITERION.exec(id);
+  return m ? `${m[1]}${Number(m[2])}` : undefined;
+}
 
 /**
  * The top-level "built" object of tests/milestones.json: for an in-progress milestone, the criteria built so far
@@ -37,15 +44,14 @@ export function parseBuilt(json: unknown, statuses: Record<string, Status>): Rec
   }
   const out: Record<string, string[]> = {};
   for (const [id, list] of Object.entries(built)) {
-    if (!ID.test(id)) throw new Error(`Invalid milestone ID "${id}" in "built" (expected M<number>, e.g. M13)`);
+    if (!ID.test(id)) throw new Error(`Invalid milestone ID "${id}" in "built" (expected M<number> or S<number>, e.g. M13)`);
     if (!(id in statuses)) throw new Error(`"built" names ${id}, which isn't in "milestones"`);
     if (statuses[id] !== 'in-progress') {
       throw new Error(`"built" has an entry for ${id}, which is ${statuses[id]}: only an in-progress milestone may have one (remove it)`);
     }
     if (!Array.isArray(list) || !list.length) throw new Error(`"built" for ${id} must be a non-empty list of criterion IDs`);
     for (const c of list) {
-      const m = typeof c === 'string' ? CRITERION.exec(c) : null;
-      if (!m || m[1] !== id.slice(1)) throw new Error(`"built" for ${id} has "${String(c)}", which isn't one of ${id}'s criteria (expected AC-${id}-<number>)`);
+      if (typeof c !== 'string' || criterionMilestone(c) !== id) throw new Error(`"built" for ${id} has "${String(c)}", which isn't one of ${id}'s criteria (expected AC-${id}-<number>)`);
     }
     out[id] = [...(list as string[])];
   }
@@ -70,15 +76,21 @@ export function mentionsCriteria(source: string, ids: string[]): boolean {
   return new RegExp(String.raw`['"\x60](?:${ids.join('|')}):`).test(source);
 }
 
-const num = (id: string) => Number(ID.exec(id)?.[1] ?? NaN);
+const num = (id: string) => Number(ID.exec(id)?.[2] ?? NaN);
+const prefix = (id: string) => ID.exec(id)?.[1] ?? '';
 
-/** "M2" → "m02": the folder holding that milestone's acceptance tests. */
+/** "M2" → "m02", "S1" → "s01": the folder holding that milestone's acceptance tests. */
 export function milestoneDir(id: string): string {
-  return `m${String(num(id)).padStart(2, '0')}`;
+  return `${prefix(id).toLowerCase()}${String(num(id)).padStart(2, '0')}`;
+}
+
+/** M milestones first, then S, each by number. */
+export function compareMilestones(a: string, b: string): number {
+  return prefix(a).localeCompare(prefix(b)) || num(a) - num(b);
 }
 
 export function sortMilestoneIds(ids: string[]): string[] {
-  return [...ids].sort((a, b) => num(a) - num(b));
+  return [...ids].sort(compareMilestones);
 }
 
 /**
@@ -90,7 +102,7 @@ export function selectMilestones(all: string[], only: string | undefined): strin
   const wanted = only.split(',').map((x) => x.trim()).filter(Boolean);
   if (!wanted.length) throw new Error('--only needs milestone IDs, e.g. --only M2,M3');
   for (const id of wanted) {
-    if (!ID.test(id)) throw new Error(`Invalid milestone ID "${id}" in --only (expected M<number>, e.g. M2)`);
+    if (!ID.test(id)) throw new Error(`Invalid milestone ID "${id}" in --only (expected M<number> or S<number>, e.g. M2)`);
     if (!all.includes(id)) throw new Error(`--only names ${id}, which isn't in the milestones file`);
   }
   return sortMilestoneIds([...new Set(wanted)]);
@@ -136,9 +148,8 @@ export function selectIds(ids: string, statuses: Record<string, Status>, built: 
   const byMilestone: Record<string, string[]> = {};
   const skipped: IdSelection['skipped'] = [];
   for (const id of wanted) {
-    const n = CRITERION.exec(id)?.[1];
-    const m = n === undefined ? undefined : `M${Number(n)}`;
-    if (!m) throw new Error(`Invalid criterion ID "${id}" in --ids (expected AC-M<number>-<number>, e.g. AC-M13-01)`);
+    const m = criterionMilestone(id);
+    if (!m) throw new Error(`Invalid criterion ID "${id}" in --ids (expected AC-M<number>-<number> or AC-S<number>-<number>, e.g. AC-M13-01)`);
     const status = statuses[m];
     if (!status) throw new Error(`--ids names ${id}, but ${m} isn't in the milestones file`);
     if (status === 'planned') skipped.push({ id, reason: `${m} is planned` });
