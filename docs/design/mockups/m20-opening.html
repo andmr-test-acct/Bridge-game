@@ -1,0 +1,55 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>M20 mock-up: the opening screen, drawn in code</title><style>*{box-sizing:border-box}body{margin:0;overflow:hidden}svg{position:absolute;inset:0;display:block}
+main{position:absolute;left:0;right:0;top:4.5vh;text-align:center}h1{margin:0;font:900 min(13.2vh,8.6vw)/.92 ui-rounded,"Nunito","Arial Rounded MT Bold",system-ui,sans-serif;letter-spacing:-.03em;color:#fff6df;-webkit-text-stroke:.16em #4a2170;paint-order:stroke fill;filter:drop-shadow(0 .06em 0 #2b1245)}
+button{display:block;margin:0 auto;font:700 20px system-ui,sans-serif;width:270px;height:54px;border-radius:14px;border:3px solid #1e1b2e;background:#fff;color:#1e1b2e;box-shadow:0 4px 0 #1e1b2e55}button.p{background:#5a2d82;color:#fff;margin:2.6vh auto 12px}button.p+button{width:220px;height:46px;font-size:17px}nav{position:absolute;left:12px;bottom:12px;z-index:2;display:flex;gap:6px}nav button{all:unset;font:600 13px system-ui,sans-serif;background:#fff;border:2px solid #1e1b2e;border-radius:8px;padding:5px 10px;cursor:pointer}</style>
+<div id=a></div><main><h1>Bridge<br>Builder</h1><button class=p>▶&nbsp; Play</button><button>Sandbox</button></main><nav><button onclick="show('morning')">Morning</button><button onclick="show('golden')">Golden Hour</button></nav>
+<script>
+// Mock-up only (2026-12-23): not game code. Both lights are the same drawing with another palette.
+const PAL={
+ morning:{sky:['#4fb3f2','#bfe8fb'],sun:'#ffe98a',ray:'#fff3b8',cloud:['#ffffff','#d5e9f7'],far:'#a9b8e6',far2:'#8fa2da',snow:'#ffffff',hill:['#8fd08a','#5fb56a'],tree:'#2f8f55',water:['#3fbfe6','#7bdcf2'],glint:'#e8fbff',cliff:['#d98f68','#b96d4c'],grass:'#63cf4c',stone:['#efd9b0','#d3b684'],bush:'#4cb85a'},
+ golden:{sky:['#8f6ad0','#ffb98a'],sun:'#fff0a6',ray:'#ffd59a',cloud:['#ffd3b5','#f2a08f'],far:'#9a80cf',far2:'#7b62b8',snow:'#ffe3d0',hill:['#6f9a7c','#47795f'],tree:'#235a4c',water:['#2f8fb8','#ffc98f'],glint:'#fff1c9',cliff:['#d07a55','#9c4f45'],grass:'#8fb84a',stone:['#f3cf9c','#cc9a6c'],bush:'#5f9a45'}};
+function opening(W,H,p){
+ const k='#1e1b2e',s=Math.min(H/768,W/1100),L=[],r=n=>Math.round(n*10)/10;
+ const path=(d,f,w=0,x='')=>L.push(`<path d="${d}" fill="${f}"${w?` stroke="${k}" stroke-width="${r(w*s)}" stroke-linejoin="round"`:''}${x}/>`);
+ const poly=(a,f,w,x)=>path('M'+a.map(q=>r(q[0])+' '+r(q[1])).join('L')+'Z',f,w,x);
+ const line=(a,c,w)=>L.push(`<path d="M${a.map(q=>r(q[0])+' '+r(q[1])).join('L')}" fill="none" stroke="${c}" stroke-width="${r(w*s)}" stroke-linecap="round" stroke-linejoin="round"/>`);
+ const beam=(a,c,w)=>{line(a,k,w+5);line(a,c,w)},dot=(x,y,q,f,w=3)=>L.push(`<circle cx="${r(x)}" cy="${r(y)}" r="${r(q*s)}" fill="${f}" stroke="${k}" stroke-width="${w*s}"/>`);
+ let seed=7;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+ const grad=(id,c)=>`<linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`;
+ path(`M0 0H${W}V${H}H0Z`,'url(#s)');
+ const sx=W*.8,sy=H*.15;for(let i=0;i<14;i++){const a=i*Math.PI/7;poly([[sx,sy],[sx+Math.cos(a-.09)*150*s,sy+Math.sin(a-.09)*150*s],[sx+Math.cos(a+.09)*150*s,sy+Math.sin(a+.09)*150*s]],p.ray,0,' opacity=".55"')}
+ L.push(`<circle cx="${sx}" cy="${sy}" r="${52*s}" fill="${p.sun}"/>`);
+ for(const [x,y,z] of [[.1,.1,1.25],[.27,.2,.7],[.93,.09,1.1],[.7,.27,.6]]){const X=W*x,Y=H*y,q=z*s;poly([[-80,18],[-70,-6],[-42,-14],[-24,-38],[8,-44],[30,-24],[58,-22],[84,6],[78,20]].map(a=>[X+a[0]*q,Y+a[1]*q]),p.cloud[0]);poly([[-80,18],[-52,2],[-20,10],[6,-2],[40,8],[78,20]].map(a=>[X+a[0]*q,Y+a[1]*q]),p.cloud[1])}
+ for(const [x,h,w,f] of [[.2,250,300,p.far],[.44,170,260,p.far],[.86,270,330,p.far],[.66,180,240,p.far2],[.04,190,260,p.far2]]){const X=W*x,Y=H*.6,t=Y-h*s;poly([[X-w*s,Y],[X-w*.45*s,t+h*.5*s],[X,t],[X+w*.4*s,t+h*.42*s],[X+w*s,Y]],f);poly([[X,t],[X-w*.17*s,t+h*.19*s],[X-w*.07*s,t+h*.16*s],[X,t+h*.26*s],[X+w*.08*s,t+h*.15*s],[X+w*.16*s,t+h*.17*s]],p.snow)}
+ const hill=(y,a,f)=>{let d=`M0 ${H}L0 ${r(y)}`;for(let i=0;i<=24;i++)d+=`L${r(W*i/24)} ${r(y-Math.sin(i*.9)*a*s-Math.sin(i*.37+1)*a*1.3*s)}`;path(d+`L${W} ${H}Z`,f)};
+ const pine=(x,y,z,f=p.tree,w=0)=>{for(let j=0;j<3;j++)poly([[x-(22-j*5)*z*s,y-j*17*z*s],[x,y-(38+j*17)*z*s],[x+(22-j*5)*z*s,y-j*17*z*s]],f,w)};
+ hill(H*.55,14,p.hill[0]);for(let i=0;i<46;i++)pine(W*R(),H*(.55+R()*.03),.55+R()*.35,p.hill[1]);
+ path(`M0 ${r(H*.62)}H${W}V${H}H0Z`,'url(#w)');
+ for(let i=0;i<34;i++){const x=W*R(),y=H*(.65+R()*.34),z=(14+R()*40)*s;path(`M${r(x)} ${r(y)}h${r(z)}l${r(-z*.3)} ${r(3*s)}Z`,p.glint,0,' opacity=".75"')}
+ const cliff=(a,top)=>{poly(a,p.cliff[0],4);const m=a.map(q=>q[0]),x0=Math.min(...m),x1=Math.max(...m),yb=Math.max(...a.map(q=>q[1]));for(let i=1;i<4;i++){const x=x0+(x1-x0)*(i/4+.04);poly([[x,top+26*s+i*13*s],[x+26*s,top+60*s+i*20*s],[x+10*s,Math.min(yb-12*s,top+150*s+i*18*s)],[x-9*s,top+90*s]],p.cliff[1])}
+  const g=a.filter(q=>q[1]<top+14*s);poly([[g[0][0]-6*s,top-6*s],[g[g.length-1][0]+6*s,top-6*s],[g[g.length-1][0]+4*s,top+12*s],...[.8,.6,.4,.2].map((t,i)=>[g[0][0]+(g[g.length-1][0]-g[0][0])*t,top+(i%2?10:20)*s]),[g[0][0]-4*s,top+12*s]],p.grass,4)};
+ // Left: a small suspension bridge between two cliffs.
+ {const y=H*.43,a=130*s,b=345*s;cliff([[-10,y],[a,y],[a+10*s,y+110*s],[a+44*s,H*.68],[-10,H*.68]],y);cliff([[b,y],[b+92*s,y],[b+110*s,y+90*s],[b+150*s,H*.68],[b-34*s,H*.68],[b-8*s,y+70*s]],y);
+  const u=a-26*s,v=b+26*s,t=y-112*s,c=x=>{const q=(x-(u+v)/2)/((v-u)/2);return y-22*s-q*q*(90*s)};
+  const cb=[];for(let i=0;i<=16;i++){const x=u+(v-u)*i/16;cb.push([x,c(x)])}for(let i=2;i<15;i+=2)line([cb[i],[cb[i][0],y]],k,2.5);
+  beam([[u-70*s,y-4*s],...cb,[v+56*s,y-4*s]],'#c9ced8',4);beam([[u-26*s,y],[v+26*s,y]],'#3b3f4c',11);for(const x of [u,v])beam([[x,y+4*s],[x,t-4*s]],'#8a63c9',12);
+  pine(30*s,y-4*s,1.3,p.tree,3);pine(b+80*s,y-4*s,1.05,p.tree,3)}
+ // Right: a stone viaduct.
+ {const y=H*.42,n=3,w=112*s,x0=W-n*w-36*s,b=H*.68;const d=[`M${r(x0-26*s)} ${r(y)}H${W+20}V${r(b)}`];for(let i=n;i>=0;i--){const xr=x0+i*w+13*s,xl=x0+i*w-13*s;if(i<n)d.push(`V${r(b)}H${r(xr)}V${r(y+88*s)}`);else d.push(`H${r(xr)}V${r(y+88*s)}`);if(i===n)d[1]=`H${r(xl)}V${r(y+88*s)}`;if(i)d.push(`${i===n?'':`M${r(xl)} ${r(y+88*s)}`}`)}
+  // Drawn simply: a wall with arched openings on top.
+  poly([[x0-26*s,y],[W+20,y],[W+20,b],[x0-26*s,b]],p.stone[0],4);
+  for(let i=1;i<6;i++)line([[x0-22*s,y+i*36*s],[W,y+i*36*s]],p.stone[1],2);
+  for(let i=0;i<n+1;i++){const l=x0+i*w+13*s,q=w-26*s;path(`M${r(l)} ${r(b+4*s)}V${r(y+88*s)}a${r(q/2)} ${r(q/2)} 0 0 1 ${r(q)} 0V${r(b+4*s)}Z`,'url(#o)',4);path(`M${r(l-9*s)} ${r(y+88*s)}a${r(q/2+9*s)} ${r(q/2+9*s)} 0 0 1 ${r(q+18*s)} 0`,'none',0,` stroke="${p.stone[1]}" stroke-width="${7*s}"`)}
+  beam([[x0-34*s,y-5*s],[W+20,y-5*s]],'#3b3f4c',13);line([[x0-20*s,y-5*s],[W,y-5*s]],'#fff',2);L[L.length-1]=L[L.length-1].replace('fill="none"',`fill="none" stroke-dasharray="${12*s} ${10*s}"`);
+  const X=W-190*s,Y=y-12*s;poly([[-44,-8],[-42,-26],[-26,-29],[-14,-47],[18,-47],[32,-28],[46,-24],[47,-8]].map(a=>[X+a[0]*s,Y+a[1]*s]),'#ec4899',4);poly([[-20,-29],[-11,-42],[0,-42],[0,-29]].map(a=>[X+a[0]*s,Y+a[1]*s]),'#a5e8ff',2.5);poly([[5,-42],[15,-42],[25,-29],[5,-29]].map(a=>[X+a[0]*s,Y+a[1]*s]),'#a5e8ff',2.5);for(const q of [-25,27])dot(X+q*s,Y-6*s,10,k,0),dot(X+q*s,Y-6*s,4.5,'#eee',0);
+  poly([[x0-90*s,b+20*s],[x0-60*s,b-34*s],[x0-8*s,b-44*s],[x0+40*s,b-10*s],[W,b-24*s],[W+20,b+26*s]],p.grass,4);for(const [q,z] of [[-40,1],[60,.8],[190,1.1],[300,.9]])pine(x0+q*s,b-10*s,z,p.tree,3)}
+ // Front: the timber truss with the truck behind its web.
+ {const y=H*.9,x0=W*.06,x1=W*.94,n=8,w=(x1-x0)/n,h=128*s;
+  for(const [a,b,f] of [[-20,x0+26*s,1],[x1-26*s,W+20,-1]]){poly([[a,y+14*s],[b,y+14*s],[b+(f>0?14:0)*s,H+20],[a-(f<0?14:0)*s,H+20]],p.cliff[0],4)}
+  beam([[-20,y],[W+20,y]],'#3b3f4c',20);line([[0,y],[W,y]],'#fff',2.5);L[L.length-1]=L[L.length-1].replace('fill="none"',`fill="none" stroke-dasharray="${18*s} ${14*s}"`);
+  const X=W*.5,Y=y-13*s;poly([[-112,-20],[-112,-104],[36,-104],[36,-20]].map(a=>[X+a[0]*s,Y+a[1]*s]),'#8b5cf6',4);poly([[-112,-34],[36,-34],[36,-24],[-112,-24]].map(a=>[X+a[0]*s,Y+a[1]*s]),'#fdf3e0');poly([[40,-20],[40,-84],[76,-84],[100,-50],[106,-20]].map(a=>[X+a[0]*s,Y+a[1]*s]),'#fdf3e0',4);poly([[48,-52],[48,-75],[71,-75],[86,-52]].map(a=>[X+a[0]*s,Y+a[1]*s]),'#a5e8ff',3);for(const q of [-70,68])dot(X+q*s,Y-14*s,20,k,0),dot(X+q*s,Y-14*s,9,'#e9e7ef',0);
+  const wood='#e9a145',B=i=>[x0+i*w,y-2*s],T=i=>[x0+(i+.5)*w,y-h];for(let i=0;i<n;i++){beam([B(i),T(i)],wood,13);beam([T(i),B(i+1)],wood,13)}beam([T(0),T(n-1)],wood,14);for(let i=0;i<=n;i++)dot(...B(i),8.5,'#fff',3.5);for(let i=0;i<n;i++)dot(...T(i),8.5,'#fff',3.5);
+  for(const [x,z] of [[.015,1.3],[.05,.8],[.955,.9],[.99,1.4]])path(`M${r(W*x-60*z*s)} ${H+6}q${r(4*s)} ${r(-52*z*s)} ${r(38*z*s)} ${r(-48*z*s)}q${r(26*z*s)} ${r(-34*z*s)} ${r(52*z*s)} ${r(-4*z*s)}q${r(38*z*s)} ${r(2*z*s)} ${r(34*z*s)} ${r(54*z*s)}Z`,p.bush,4)}
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>${grad('s',p.sky)}${grad('w',p.water)}${grad('o',[p.hill[0],p.hill[1]])}</defs>${L.join('')}</svg>`;
+}
+let light='morning';const show=l=>{light=l||light;document.getElementById('a').innerHTML=opening(innerWidth,innerHeight,PAL[light])};addEventListener('resize',()=>show());show();
+</script>

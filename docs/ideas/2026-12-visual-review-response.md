@@ -1,0 +1,112 @@
+# Response to the visual design and onboarding reviews (2026-12-23)
+
+**Status: a proposal. Nothing here is agreed until the user answers the questions at the end.** It answers the "Builder Handoff v7" (visual design) and the "First Crossing onboarding review", checked against `main` at 33176d1. The two reviews themselves are with the user, not in the repository.
+
+**Mock-ups:** `docs/design/mockups/m20-toolbar.png` and `m20-opening.jpg`. The `.html` files beside them open in a browser and let you switch between states.
+
+**The handoff is a day behind `main`:** it was written before M19b2 merged. M19 is now closed, the single file is 361,887 bytes, and the limit is already 410,000 (not "17 KB left").
+
+## 1. What to adopt, change or reject
+
+| Proposal | Verdict | Why, and what changes |
+|---|---|---|
+| Resize bug | **Done** | Fixed on `claude/modest-pasteur-46ep1k`, with a test that fails without the fix |
+| Toolbar B1 or B2 | **B2's grouping, B1's outlines** | Section 2 |
+| Grid moved away | **Adopt** | In a small menu on Fit view. Section 2 |
+| Spending bar | **Adopt** | Grape, never amber or green: those colours mean stress. Over budget: red text, stripes and "Over budget by $X" |
+| Compact hint panel | **Change** | Keep it in its place at the left, but only as tall as its text. The review's floating card sits over the bank, where you build. It still grows downwards and scrolls, so nothing jumps |
+| Single Test bar | **Change** | One row in place of the greyed-out toolbar. The bridge stays exactly where it was. **Reset** goes: it already does what "Back to build" does. Pause and Play become one button |
+| Win screen | **Change** | Add your best cost, and the next level's name on the button. Keep the panel at the bottom: the review's card is about 270 px tall (our limit is 200) and would cover piers. Keep the star targets. Keep "Back to build", not "Improve" |
+| Hidden locked levels | **Adopt** | Number and padlock only, also for screen readers. A locked collection becomes one row with its progress: nine identical padlocks tell you nothing and wouldn't fit without scrolling |
+| Level pictures | **Adopt** | Drawn by the game from each unlocked level's own empty scene, so no image files |
+| Opening screen | **Adopt the collage, drawn in code** | Section 3 |
+| "Opens on level select" | **No bug found** | A fresh start and a reload both open the menu. Only the Levels button in a level goes straight to the list, which is what the review asks for |
+| Heading font | **Reject for now** | Extra weight for little gain. The title can be drawn with what's there |
+
+### The onboarding review
+All five points are fair. The first is a real trap.
+
+| Point | Verdict | Notes |
+|---|---|---|
+| 1. Starting at the wrong joint | **Adopt first** | Reproduced. It also happens when joining the tops (step 4), which the review didn't test. The text becomes "Press **Esc**, then start at 1." (touch: "Tap **Cancel**…"). The number must be the next useful point: it isn't always 1 |
+| 2. "1 of 4 triangles done" | **Adopt** | |
+| 3. Say why | **Adopt, with a condition** | "The road folded at its joints" only after a fall: you can add wood without testing first. "Join the tops so the triangles can't tip over" is right: probed on 2026-12-22, loose tops do fall |
+| 4. Make Force Analysis quieter | **Wait for the play-test** | You chose this step on purpose (M19b, Q4). New players will show whether it slows them down |
+| 5. Finish cleanly | **Adopt** | No Skip after a win. Praise triangles only if the bridge has them |
+
+## 2. The toolbar and the grid
+
+![Toolbar](../design/mockups/m20-toolbar.png)
+
+- **Row 1:** Levels, the title, Undo, Redo, Clear, Fit view with the grid menu; then Force Analysis, Hint, Speed and a large Test at the right.
+- **Row 2:** Build, Select, Erase; the materials; Lay road, Mirror, Cancel's reserved place; then the budget at the right, under Test.
+- **Why this mix:** B2 puts the things you use together side by side. B1 keeps our approved outlined buttons; B2's pale ones would undo M14.
+- **It's no taller than today:** 84 px on a laptop and 104 px on the iPad. The review's versions are about 110 and 116 px, over the approved limits of 96 and 104 (AC-M13-01), and would take space from the scene. Laptop buttons still grow from 24 to 32 px.
+- **Checked in the mock-up** at 1366, 1180 and 1024 px, in our widest test font: over budget, $99,999 with 999 members, Cancel showing, the sandbox's vehicle picker and a world level. Everything fits, and iPad buttons are at least 44 × 44 px. Only "Covered wooden truss" is cut short, so long names need a second line or smaller text.
+- **The review's mock-ups leave out two things:** Cancel's place, and the sandbox's vehicle picker. The picker can use Hint's place, because the sandbox has no hints.
+
+**The grid:** an arrow joined to Fit view opens 0.25, 0.5 and 1 m. Fit view stays one tap, and **G** still works. The arrow shows the size whenever it isn't 0.5 m, in a fixed width, so nothing moves.
+
+**When to introduce it:** the Stone viaduct. Its reference design needs 0.25 m, and it already opens on that, so the arrow reads "0.25 m" from the start. One sentence in that level's note is enough.
+
+## 3. The opening screen
+
+![Opening](../design/mockups/m20-opening.jpg)
+
+**Recommended: draw the collage in code, in the game's own flat style. Use Morning by default and Golden Hour once you've passed all ten levels.** You like both, and they're the same drawing with different colours.
+
+| | The paintings | Drawn in code |
+|---|---|---|
+| Size | About 100 to 190 KB each at laptop size (70 to 280 KB across the sizes and qualities tried) | **7 KB for both**, before the title and buttons |
+| iPad shape | Needs a second painting | The same drawing adjusts |
+| Look | Richer, but a jump in style when the level opens | Plainer, and matches the levels |
+| Title and buttons | Painted in, so they need removing | Real text and buttons |
+| New name at launch | Repaint | Change the text |
+
+- **The honest cost:** it's plainer than the paintings. The mock-up is a first pass; I'd give it one proper design round (rocks, trees, the title's shape) before judging.
+- **Morning first,** because level 1 is a morning meadow.
+- **The left-hand bridge** is a suspension bridge in my version. The review's cable span between cliffs gives away the idea of level 6.
+- **Buttons:** Play and Sandbox for a new player. With saved progress: **Continue** (your next level), Choose a level, Sandbox. No timer or intro.
+- **How:** one inline SVG, built when the menu opens (5 to 19 ms here) and removed when you leave. It never runs during a level. No looping animation at first.
+
+## 4. Grouping and order
+
+| Order | Work | Why here |
+|---|---|---|
+| Now | **Resize fix** | Done; waiting for your word on a PR |
+| 1 | **Guide fixes:** onboarding points 1, 2, 3 and 5 | Small, and new players are the ones who'd hit point 1. If the play-test is already arranged, don't delay it |
+| 2 | **Play-test with new players**, on today's toolbar | Gives us something to compare with |
+| 3 | **M18b2** (the train) is built, while M20a is planned | Its tests are ready; M20a has no criteria yet. Waiting would leave the build idle |
+| 4 | **M20a:** toolbar, budget, grid | Uses what the play-test shows |
+| 5 | **M20b:** Test bar, win panel, hint height | |
+| 6 | **M18c** (three levels) | |
+| 7 | **M20c:** opening, hidden levels, level pictures | A natural pause before M18d, the riskiest part of M18 |
+| 8 | Replay fix, M18d1, M18d2, then M17, as now | |
+
+This differs from the handoff in one way: **M18b2 goes before the toolbar**, not after both gameplay slices.
+
+## 5. What it affects
+
+**Approved criteria that would need a dated change** (IDs stay the same; exact wording comes to you with each slice):
+
+| Slice | Criteria |
+|---|---|
+| Guide fixes | AC-M19-17 and 18 (texts, Skip after a win) |
+| M20a | AC-M13-03, AC-M19-06 and 08 (where controls sit), AC-M19-04 (the grid button), AC-M14-31 (button height; Undo, Redo and Clear without a border), AC-M14-33 (new icons), AC-M3-11 (the budget) |
+| M20b | AC-M13-03 (the toolbar stays in Test mode today), AC-M13-05 (hint panel height), AC-M6-13 (Reset, best cost) |
+| M20c | AC-M6-06 (Continue), AC-M6-08 and AC-M18-04 (names of locked levels) |
+
+- **Tests:** keep every control's test ID. Test appears in 50 test files and the result panel in 51, so renaming would be costly; moving them isn't. The grid button is in 12 files, and those need changing.
+- **The guide** highlights controls by ID, so it follows them to their new places. Its card needs a fresh fit check.
+- **File size (estimates, except the opening's 7 KB):** M20a 3 to 5 KB, M20b 2 to 3 KB, M20c 10 to 14 KB. With M18 finished (391,000 to 396,000 bytes) that comes to about 406,000 to 418,000. I'd raise the limit once, to **430,000**, when M20c is planned. Each slice keeps its own lower target.
+- **Speed:** no change while building or testing. Level pictures are drawn once and kept; M20c needs a time limit for that, measured on a real iPad.
+- **Not touched:** physics, scoring, stars, unlocking, replay and the save format. The best cost is already saved; the win panel only has to read the old one before it's replaced. It counts unassisted passes only, as now.
+
+## 6. Questions
+Answer in one message; "all recommended" is enough.
+
+1. **Toolbar:** the mix in section 2? **Recommended: yes.** Otherwise B1 or B2 as drawn, with a taller bar.
+2. **Opening:** drawn in code, Morning first and Golden Hour as the reward? **Recommended: yes**, with one design round for you to approve. Otherwise a painting, at 100 KB or more.
+3. **Guide fixes** (points 1, 2, 3 and 5) before the play-test? **Recommended: yes.** Otherwise after it.
+4. **M18b2 before the toolbar?** **Recommended: yes.** Otherwise M20a and M20b first, as the handoff says.
+5. **Size limit 430,000**, set when M20c is planned? **Recommended: yes.**
