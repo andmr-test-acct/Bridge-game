@@ -62,6 +62,19 @@ One small extra task at a time, beside the main build. It must not touch the fil
 
 **Done since the last order was written:** lesson check (M15), pier placement (M16), same physics on every device, M18a1, M18a2, M18b1.
 
+### The sandbox lane (agreed 2026-12-23, the user)
+The expanded sandbox (the backlog's "sandbox of cleared levels", now owned by the sandbox team) runs as its own lane. **Its milestones use an S prefix:** S1 is "Expanded sandbox", with criteria `AC-S1-nn` and tests in `tests/acceptance/s01/`. The sandbox team (Codex) writes its own criteria, tests and build, in separate sessions, under the "Sandbox milestone (trial)" section of `AGENTS.md`. A Claude session reviews each phase, and the user approves. Decisions: `docs/sandbox/decisions.md`. Design: `docs/architecture/2026-12-sandbox.md`. The sandbox team's handoff: `docs/sandbox/STATUS.md`. Claude's reviews: `docs/sandbox/reviews/`.
+
+| Step | Who | Status or notes |
+|---|---|---|
+| S1 slice (a): storage and session logic, `src/sandbox/` only | Sandbox team | **Criteria approved 2026-12-23** (AC-S1-01 to 08, PR #103). **Tests:** written and reviewed (Codex's tests at `5c59056`, AC-S1-08 revised to `[Build]`; Claude's import and storage guards). **Approved and merged 2026-12-23** (PR #104), S1 registered as `planned` in CI group e. **Build:** Codex, prompt in `docs/sandbox/sb-a-build-prompt.md`; Claude reviews the pushed SHA, then the trial pauses for the user's decision. Both teams' tests merge to `main` with S1 registered as `planned` in `tests/milestones.json`, then the build starts. Touches no shared file |
+| Save resilience (malformed designs at start-up, newer save versions, visible failed writes) | Main planning chat: criteria and tests. Build: Codex or Claude | **Not started.** Must merge **before S1 slice (b)**. Player-facing (touches AC-M6-17), so it needs criteria. `startState()` now reads saves at start-up (M20c1), so it matters for the campaign too |
+| Shared change: the `sandbox-save` place, typed save routing in `src/game.ts`, the campaign view adapter, lint and coverage rules for `src/sandbox/` | Claude, with its own criteria | **Waits for M20a to merge** (same files). Design in the architecture note §3 to §5 and §10. Re-tests M6 to M9, M12, M13, M18 to M20 |
+| S1 slice (b): the catalogue and starting designs | Sandbox team | After save resilience and the shared change |
+| S1 UI | Sandbox team | After M20a and M20b merge |
+
+**Pause after slice (a):** the user decides whether to continue, adjust or stop the trial before slice (b) begins.
+
 ## How a milestone goes
 Plan **one milestone ahead** of the build, not two, and split big milestones into **slices of about 6 to 8 criteria** (M13a, M13b…), each built and play-tested on its own. A slice that turns out wrong then costs one slice of rework, not a milestone.
 
