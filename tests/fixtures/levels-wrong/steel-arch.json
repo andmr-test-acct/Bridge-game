@@ -1,0 +1,333 @@
+{
+ "level": "steel-arch",
+ "description": "One steel curve from low ledge to low ledge with posts to the road, and no triangles. 26 joints counting the four anchors, 35 members (12 road, 23 steel).",
+ "rule": "mechanism",
+ "variant": null,
+ "design": {
+  "schemaVersion": 1,
+  "joints": [
+   {
+    "id": "R2",
+    "x": 2,
+    "y": 0
+   },
+   {
+    "id": "R4",
+    "x": 4,
+    "y": 0
+   },
+   {
+    "id": "R6",
+    "x": 6,
+    "y": 0
+   },
+   {
+    "id": "R8",
+    "x": 8,
+    "y": 0
+   },
+   {
+    "id": "R10",
+    "x": 10,
+    "y": 0
+   },
+   {
+    "id": "R12",
+    "x": 12,
+    "y": 0
+   },
+   {
+    "id": "R14",
+    "x": 14,
+    "y": 0
+   },
+   {
+    "id": "R16",
+    "x": 16,
+    "y": 0
+   },
+   {
+    "id": "R18",
+    "x": 18,
+    "y": 0
+   },
+   {
+    "id": "R20",
+    "x": 20,
+    "y": 0
+   },
+   {
+    "id": "R22",
+    "x": 22,
+    "y": 0
+   },
+   {
+    "id": "U2",
+    "x": 2,
+    "y": -3.5
+   },
+   {
+    "id": "U4",
+    "x": 4,
+    "y": -2.5
+   },
+   {
+    "id": "U6",
+    "x": 6,
+    "y": -1.75
+   },
+   {
+    "id": "U8",
+    "x": 8,
+    "y": -1.25
+   },
+   {
+    "id": "U10",
+    "x": 10,
+    "y": -0.75
+   },
+   {
+    "id": "U12",
+    "x": 12,
+    "y": -0.5
+   },
+   {
+    "id": "U14",
+    "x": 14,
+    "y": -0.75
+   },
+   {
+    "id": "U16",
+    "x": 16,
+    "y": -1.25
+   },
+   {
+    "id": "U18",
+    "x": 18,
+    "y": -1.75
+   },
+   {
+    "id": "U20",
+    "x": 20,
+    "y": -2.5
+   },
+   {
+    "id": "U22",
+    "x": 22,
+    "y": -3.5
+   }
+  ],
+  "members": [
+   {
+    "id": "M1",
+    "a": "A1",
+    "b": "R2",
+    "material": "road"
+   },
+   {
+    "id": "M2",
+    "a": "R2",
+    "b": "R4",
+    "material": "road"
+   },
+   {
+    "id": "M3",
+    "a": "R4",
+    "b": "R6",
+    "material": "road"
+   },
+   {
+    "id": "M4",
+    "a": "R6",
+    "b": "R8",
+    "material": "road"
+   },
+   {
+    "id": "M5",
+    "a": "R8",
+    "b": "R10",
+    "material": "road"
+   },
+   {
+    "id": "M6",
+    "a": "R10",
+    "b": "R12",
+    "material": "road"
+   },
+   {
+    "id": "M7",
+    "a": "R12",
+    "b": "R14",
+    "material": "road"
+   },
+   {
+    "id": "M8",
+    "a": "R14",
+    "b": "R16",
+    "material": "road"
+   },
+   {
+    "id": "M9",
+    "a": "R16",
+    "b": "R18",
+    "material": "road"
+   },
+   {
+    "id": "M10",
+    "a": "R18",
+    "b": "R20",
+    "material": "road"
+   },
+   {
+    "id": "M11",
+    "a": "R20",
+    "b": "R22",
+    "material": "road"
+   },
+   {
+    "id": "M12",
+    "a": "R22",
+    "b": "A2",
+    "material": "road"
+   },
+   {
+    "id": "M13",
+    "a": "A3",
+    "b": "U2",
+    "material": "steel"
+   },
+   {
+    "id": "M14",
+    "a": "U2",
+    "b": "U4",
+    "material": "steel"
+   },
+   {
+    "id": "M15",
+    "a": "U4",
+    "b": "U6",
+    "material": "steel"
+   },
+   {
+    "id": "M16",
+    "a": "U6",
+    "b": "U8",
+    "material": "steel"
+   },
+   {
+    "id": "M17",
+    "a": "U8",
+    "b": "U10",
+    "material": "steel"
+   },
+   {
+    "id": "M18",
+    "a": "U10",
+    "b": "U12",
+    "material": "steel"
+   },
+   {
+    "id": "M19",
+    "a": "U12",
+    "b": "U14",
+    "material": "steel"
+   },
+   {
+    "id": "M20",
+    "a": "U14",
+    "b": "U16",
+    "material": "steel"
+   },
+   {
+    "id": "M21",
+    "a": "U16",
+    "b": "U18",
+    "material": "steel"
+   },
+   {
+    "id": "M22",
+    "a": "U18",
+    "b": "U20",
+    "material": "steel"
+   },
+   {
+    "id": "M23",
+    "a": "U20",
+    "b": "U22",
+    "material": "steel"
+   },
+   {
+    "id": "M24",
+    "a": "U22",
+    "b": "A4",
+    "material": "steel"
+   },
+   {
+    "id": "M25",
+    "a": "U2",
+    "b": "R2",
+    "material": "steel"
+   },
+   {
+    "id": "M26",
+    "a": "U4",
+    "b": "R4",
+    "material": "steel"
+   },
+   {
+    "id": "M27",
+    "a": "U6",
+    "b": "R6",
+    "material": "steel"
+   },
+   {
+    "id": "M28",
+    "a": "U8",
+    "b": "R8",
+    "material": "steel"
+   },
+   {
+    "id": "M29",
+    "a": "U10",
+    "b": "R10",
+    "material": "steel"
+   },
+   {
+    "id": "M30",
+    "a": "U12",
+    "b": "R12",
+    "material": "steel"
+   },
+   {
+    "id": "M31",
+    "a": "U14",
+    "b": "R14",
+    "material": "steel"
+   },
+   {
+    "id": "M32",
+    "a": "U16",
+    "b": "R16",
+    "material": "steel"
+   },
+   {
+    "id": "M33",
+    "a": "U18",
+    "b": "R18",
+    "material": "steel"
+   },
+   {
+    "id": "M34",
+    "a": "U20",
+    "b": "R20",
+    "material": "steel"
+   },
+   {
+    "id": "M35",
+    "a": "U22",
+    "b": "R22",
+    "material": "steel"
+   }
+  ]
+ }
+}

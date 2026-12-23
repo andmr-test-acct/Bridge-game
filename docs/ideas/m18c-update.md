@@ -1,6 +1,6 @@
-# M18c brought up to date (proposals, 2026-12-23)
+# M18c brought up to date (agreed 2026-12-23)
 
-For AC-M18-28 to 32. **Nothing here is agreed until the user says so**; the questions are at the end. "Checked" quotes `npm run probe` and `optimize-level` on 2026-12-23, on three draft levels in a scratch copy of today's game.
+For AC-M18-28 to 32. **Agreed 2026-12-23: the user agreed to all eight recommendations** (section 7). The criteria now have them. "Checked" quotes `npm run probe` and `optimize-level` on 2026-12-23, on three draft levels in a scratch copy of today's game.
 
 **In short:** the three levels still work, and every reference design gives the figures in the criteria. Six things need a decision: two budgets, one span on a card, a cut-off label, a cut-off stamp, a level that locks again, and the file size.
 
@@ -66,7 +66,7 @@ They live in one file, `tests/fixtures/m18/wording-c.json`. They follow the rule
 
 **Where the card facts come from:** `m18-bridge-facts.md`, "Fifth reading". The Sydney Harbour Bridge's "why" and "more" now have sources, so that ship blocker is closed once you confirm the wording. Its "why" joins two pages: Sydney's says the foundations are angled, and the arch bridge page says why an arch needs that.
 
-**The drawings** (1,394, 1,330 and 1,799 bytes; the limit is 2,048): in the Bridge book in `docs/design/mockups/m18c-book.jpg`. The drawings themselves are in `tests/fixtures/m18/pictures-c.json`.
+**The drawings** (1,394, 1,330 and 1,799 bytes; the limit is 2,048): in the Bridge book in `docs/design/mockups/m18c-book.jpg`. The drawings themselves are in the three drafts, `tests/fixtures/m18/<id>-draft.json`.
 
 ## 2. The criteria beside today's game
 

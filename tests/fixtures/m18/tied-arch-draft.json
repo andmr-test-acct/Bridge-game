@@ -1,0 +1,447 @@
+{
+ "schemaVersion": 2,
+ "id": "tied-arch",
+ "name": "Tied arch",
+ "difficulty": 4,
+ "pack": "world",
+ "mood": "farmland-afternoon",
+ "tags": [
+  "soil",
+  "arch",
+  "steel"
+ ],
+ "gridSpacing": 0.25,
+ "terrain": {
+  "banks": [
+   {
+    "polygon": [
+     {
+      "x": -6,
+      "y": 0
+     },
+     {
+      "x": 0,
+      "y": 0
+     },
+     {
+      "x": 0,
+      "y": -7
+     },
+     {
+      "x": -6,
+      "y": -7
+     }
+    ]
+   },
+   {
+    "polygon": [
+     {
+      "x": 20,
+      "y": 0
+     },
+     {
+      "x": 26,
+      "y": 0
+     },
+     {
+      "x": 26,
+      "y": -7
+     },
+     {
+      "x": 20,
+      "y": -7
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "id": "A1",
+   "x": 0,
+   "y": 0,
+   "type": "soil",
+   "capacity": 80,
+   "support": "pin"
+  },
+  {
+   "id": "A2",
+   "x": 20,
+   "y": 0,
+   "type": "soil",
+   "capacity": 80,
+   "support": "roller"
+  },
+  {
+   "id": "A3",
+   "x": 0,
+   "y": -3,
+   "type": "soil",
+   "capacity": 80,
+   "support": "pin"
+  },
+  {
+   "id": "A4",
+   "x": 20,
+   "y": -3,
+   "type": "soil",
+   "capacity": 80,
+   "support": "pin"
+  }
+ ],
+ "buildArea": {
+  "minX": -1,
+  "minY": -5,
+  "maxX": 21,
+  "maxY": 5
+ },
+ "mirrorAxisX": 10,
+ "road": {
+  "start": {
+   "x": 0,
+   "y": 0
+  },
+  "end": {
+   "x": 20,
+   "y": 0
+  }
+ },
+ "goal": {
+  "x": 21
+ },
+ "materials": [
+  "road",
+  "steel",
+  "wood"
+ ],
+ "vehicles": [
+  "truck"
+ ],
+ "budget": 17200,
+ "stars": {
+  "two": 14880,
+  "three": 12560
+ },
+ "reference": {
+  "schemaVersion": 1,
+  "joints": [
+   {
+    "id": "R2",
+    "x": 2,
+    "y": 0
+   },
+   {
+    "id": "R4",
+    "x": 4,
+    "y": 0
+   },
+   {
+    "id": "R6",
+    "x": 6,
+    "y": 0
+   },
+   {
+    "id": "R8",
+    "x": 8,
+    "y": 0
+   },
+   {
+    "id": "R10",
+    "x": 10,
+    "y": 0
+   },
+   {
+    "id": "R12",
+    "x": 12,
+    "y": 0
+   },
+   {
+    "id": "R14",
+    "x": 14,
+    "y": 0
+   },
+   {
+    "id": "R16",
+    "x": 16,
+    "y": 0
+   },
+   {
+    "id": "R18",
+    "x": 18,
+    "y": 0
+   },
+   {
+    "id": "T2",
+    "x": 2,
+    "y": 1.5
+   },
+   {
+    "id": "T4",
+    "x": 4,
+    "y": 2.5
+   },
+   {
+    "id": "T6",
+    "x": 6,
+    "y": 3
+   },
+   {
+    "id": "T8",
+    "x": 8,
+    "y": 3.25
+   },
+   {
+    "id": "T10",
+    "x": 10,
+    "y": 3.5
+   },
+   {
+    "id": "T12",
+    "x": 12,
+    "y": 3.25
+   },
+   {
+    "id": "T14",
+    "x": 14,
+    "y": 3
+   },
+   {
+    "id": "T16",
+    "x": 16,
+    "y": 2.5
+   },
+   {
+    "id": "T18",
+    "x": 18,
+    "y": 1.5
+   }
+  ],
+  "members": [
+   {
+    "id": "M1",
+    "a": "A1",
+    "b": "R2",
+    "material": "road"
+   },
+   {
+    "id": "M2",
+    "a": "R2",
+    "b": "R4",
+    "material": "road"
+   },
+   {
+    "id": "M3",
+    "a": "R4",
+    "b": "R6",
+    "material": "road"
+   },
+   {
+    "id": "M4",
+    "a": "R6",
+    "b": "R8",
+    "material": "road"
+   },
+   {
+    "id": "M5",
+    "a": "R8",
+    "b": "R10",
+    "material": "road"
+   },
+   {
+    "id": "M6",
+    "a": "R10",
+    "b": "R12",
+    "material": "road"
+   },
+   {
+    "id": "M7",
+    "a": "R12",
+    "b": "R14",
+    "material": "road"
+   },
+   {
+    "id": "M8",
+    "a": "R14",
+    "b": "R16",
+    "material": "road"
+   },
+   {
+    "id": "M9",
+    "a": "R16",
+    "b": "R18",
+    "material": "road"
+   },
+   {
+    "id": "M10",
+    "a": "R18",
+    "b": "A2",
+    "material": "road"
+   },
+   {
+    "id": "M11",
+    "a": "A1",
+    "b": "T2",
+    "material": "steel"
+   },
+   {
+    "id": "M12",
+    "a": "T2",
+    "b": "T4",
+    "material": "steel"
+   },
+   {
+    "id": "M13",
+    "a": "T4",
+    "b": "T6",
+    "material": "steel"
+   },
+   {
+    "id": "M14",
+    "a": "T6",
+    "b": "T8",
+    "material": "steel"
+   },
+   {
+    "id": "M15",
+    "a": "T8",
+    "b": "T10",
+    "material": "steel"
+   },
+   {
+    "id": "M16",
+    "a": "T10",
+    "b": "T12",
+    "material": "steel"
+   },
+   {
+    "id": "M17",
+    "a": "T12",
+    "b": "T14",
+    "material": "steel"
+   },
+   {
+    "id": "M18",
+    "a": "T14",
+    "b": "T16",
+    "material": "steel"
+   },
+   {
+    "id": "M19",
+    "a": "T16",
+    "b": "T18",
+    "material": "steel"
+   },
+   {
+    "id": "M20",
+    "a": "T18",
+    "b": "A2",
+    "material": "steel"
+   },
+   {
+    "id": "M21",
+    "a": "T2",
+    "b": "R2",
+    "material": "steel"
+   },
+   {
+    "id": "M22",
+    "a": "T4",
+    "b": "R4",
+    "material": "steel"
+   },
+   {
+    "id": "M23",
+    "a": "T6",
+    "b": "R6",
+    "material": "steel"
+   },
+   {
+    "id": "M24",
+    "a": "T8",
+    "b": "R8",
+    "material": "steel"
+   },
+   {
+    "id": "M25",
+    "a": "T10",
+    "b": "R10",
+    "material": "steel"
+   },
+   {
+    "id": "M26",
+    "a": "T12",
+    "b": "R12",
+    "material": "steel"
+   },
+   {
+    "id": "M27",
+    "a": "T14",
+    "b": "R14",
+    "material": "steel"
+   },
+   {
+    "id": "M28",
+    "a": "T16",
+    "b": "R16",
+    "material": "steel"
+   },
+   {
+    "id": "M29",
+    "a": "T18",
+    "b": "R18",
+    "material": "steel"
+   },
+   {
+    "id": "M30",
+    "a": "T2",
+    "b": "R4",
+    "material": "steel"
+   },
+   {
+    "id": "M31",
+    "a": "T4",
+    "b": "R6",
+    "material": "steel"
+   },
+   {
+    "id": "M32",
+    "a": "T6",
+    "b": "R8",
+    "material": "steel"
+   },
+   {
+    "id": "M33",
+    "a": "T8",
+    "b": "R10",
+    "material": "steel"
+   },
+   {
+    "id": "M34",
+    "a": "R10",
+    "b": "T12",
+    "material": "steel"
+   },
+   {
+    "id": "M35",
+    "a": "R12",
+    "b": "T14",
+    "material": "steel"
+   },
+   {
+    "id": "M36",
+    "a": "R14",
+    "b": "T16",
+    "material": "steel"
+   },
+   {
+    "id": "M37",
+    "a": "R16",
+    "b": "T18",
+    "material": "steel"
+   }
+  ]
+ },
+ "card": {
+  "picture": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 120\"><rect width=\"200\" height=\"120\" fill=\"#7cc4ea\"/><rect y=\"52\" width=\"200\" height=\"68\" fill=\"#c3e6f0\"/><path d=\"M0 84h22v36H0z M178 84h22v36h-22z\" fill=\"#a9764a\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M0 84h22v7H0z M178 84h22v7h-22z\" fill=\"#8fbf4a\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><rect y=\"104\" width=\"200\" height=\"16\" fill=\"#7fcfe6\"/><path d=\"M18 76h12l3 34H15z M170 76h12l3 34h-18z\" fill=\"#cbc5bd\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M39.2 55.4V72M54.4 42.6V72M69.6 33.4V72M84.8 27.8V72M100 26V72M115.2 27.8V72M130.4 33.4V72M145.6 42.6V72M160.8 55.4V72\" stroke=\"#1e1b2e\" stroke-width=\"1.8\"/><path d=\"M24 72L39.2 55.4L54.4 42.6L69.6 33.4L84.8 27.8L100 26L115.2 27.8L130.4 33.4L145.6 42.6L160.8 55.4L176 72\" fill=\"none\" stroke=\"#1e1b2e\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 72L39.2 55.4L54.4 42.6L69.6 33.4L84.8 27.8L100 26L115.2 27.8L130.4 33.4L145.6 42.6L160.8 55.4L176 72\" fill=\"none\" stroke=\"#8fb0d8\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M6 72h188v7H6z\" fill=\"#3a3d4a\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M6 74.5h188\" stroke=\"#8a8f99\" stroke-width=\"1.2\"/></svg>"
+ }
+}

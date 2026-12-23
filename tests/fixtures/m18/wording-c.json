@@ -1,5 +1,5 @@
 {
-  "_note": "M18c (AC-M18-28 to 30): every word of the three new world levels. Drafted 2026-12-23, for the user to agree. To change one, ask the user, then change it here and in src/levels/world/<id>.json.",
+  "_note": "M18c (AC-M18-28 to 30): every word of the three new world levels. Agreed by the user 2026-12-23. To change one, ask the user, then change it here and in src/levels/world/<id>.json.",
   "levels": {
     "covered-truss": {
       "description": "Wood only, and a truck. Build above the road, as on a covered bridge.",
