@@ -11,12 +11,12 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 
 **M18b2 is built, played and signed off** (PR #93, 2026-12-23; the build record is in `docs/BUILD-SESSION.md`). The play-test added AC-M18-58 to 60.
 
-**Size:** 369,284 bytes after M18b2 (its limit was 370,000). The guide fixes add about 720, so **the limit for them is 371,000** (the user, 2026-12-23), and at most 1,000 more than M18b2. M20c comes next and needs its own target, set with its criteria (estimate 16,000 to 18,000 bytes; overall limit 430,000 then). M18c's target is settled when its tests are planned.
+**Size:** 370,498 bytes with the guide fixes (their limit was 370,584). M20c's targets are 386,500 after its first slice and 392,000 after its second; the overall limit goes to 430,000 with it. M18c's target is settled when its tests are planned.
 
 **Decided 2026-12-23 (the user): no start-up wait when the game is played from the file.** It lost no progress in about 2,700 reloads and restarts; the WF-05 and WF-10 failures came from a test helper (PR #92). For the play-test, prefer a web address to the file.
 
 **Next tasks:**
-- **Build:** the guide fixes (row 6a) are built on `claude/bridge-guide-fixes-build`, and the user is play-testing them. **Decided 2026-12-23 from the play-test (the user):** while the guide is showing, wood can't cut the road; a start or end partway along it goes to the nearest road joint. After Skip or the first win, building works as before. The build chat revises AC-M19-18 and adds the tests. Built at `b9b3fa4`, 370,498 bytes. **The size limit is now 1,300 bytes over M18b2 (370,584), was 1,000** (the user, 2026-12-23, in the build chat); 371,000 stays the ceiling. Next: the user's play-test, then the PR when they ask.
+- **Build:** nothing until M20c's failing tests are finished. **The guide fixes (row 6a) are built, signed off and merged** (PR #95, 2026-12-23; 370,498 bytes). From the play-test: while the guide is showing, wood can't cut the road (AC-M19-18).
 - **Planning:** M20c (row 6b), in its own chat on `claude/m20c-design`: design and criteria approved 2026-12-23; the failing tests are being written.
 - **M20a** (row 6c): **start its requirements once M20c's failing tests are finished and checked** (the user, 2026-12-23), in a separate chat, from the agreed combined toolbar mock-up (`docs/design/mockups/m20-toolbar.html`). Give it its own criteria file. Stop for the user's approval before any tests. Not before then.
 
@@ -37,7 +37,7 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 | 3 | **M19b First steps** (provisional): M19b1 hints, cards and Force Analysis; M19b2 guided Level 1 | **Criteria approved 2026-12-22** (AC-M19-10 to 22, `docs/acceptance/M19-usability.md`). **M19b1 built, signed off and merged** (PRs #75, #76). M19b2 built and merged (PR #85); M19 closed |
 | 5 | **Replay fix: going back is drawn from the kept frames** (review R1), a small slice of its own (AC-M19-24 to 28) | **Built, signed off and merged 2026-12-23** (PR #88). **M19 stayed done** |
 | 6 | **Resume M18: M18b2** (the train, Railway truss) | **Built and signed off 2026-12-23** (PR #93; AC-M18-22 to 27, 55 to 60) |
-| 6a | **Guide fixes** (onboarding review points 1, 2, 3 and 5; a small slice, wording changes AC-M19-17 and 18) | **Agreed 2026-12-23: after M18b2.** **Wording and criteria agreed 2026-12-23 (all ten decisions)**: `docs/ideas/guide-fixes-criteria.md`. Failing tests written (`tests/m19-updates/guide-fixes.patch`). **Next to build:** `docs/ideas/guide-fixes-build-prompt.md` |
+| 6a | **Guide fixes** (onboarding review points 1, 2, 3 and 5; AC-M19-17, 18, 21, 29) | **Built, signed off and merged 2026-12-23** (PR #95) |
 | 6b | **M20c** (opening screen, hidden locked levels, level pictures) | **Moved up 2026-12-23 (the user).** First comes one more design round for the user to approve, which can be done while 6 and 6a are built. The level select must be designed for nine world levels, though only three exist by then. The size limit goes to 430,000 when it's planned. `docs/ideas/2026-12-visual-review-response.md` |
 | 6c | **M20a** (toolbar, budget, grid), then **M20b** (Test bar, win panel, hint height) | **Agreed 2026-12-23.** **M20a's requirements start once M20c's tests are finished** (the user, 2026-12-23). `docs/ideas/2026-12-visual-review-response.md` |
 | 6d | **Play-test** with 2 or 3 fresh adults, one on a real iPad | **Moved after the redesign, 6b and 6c (the user, 2026-12-23):** new players then see the new look. Then decide whether a separate Learn to play level or pre-built roads are needed (would be M19c) |
