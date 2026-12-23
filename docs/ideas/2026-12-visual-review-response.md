@@ -85,9 +85,9 @@ All five points are fair. The first is a real trap.
 | 5 | **M20b:** Test bar, win panel, hint height | |
 | 6 | **M18c** (three levels) | |
 | 7 | **M20c:** opening, hidden levels, level pictures | A natural pause before M18d, the riskiest part of M18 |
-| 8 | Replay fix, M18d1, M18d2, then M17, as now | |
+| 8 | M18d1, M18d2, then M17, as now (the replay fix went in on 2026-12-23, #88) | |
 
-This differs from the handoff in one way: **M18b2 goes before the toolbar**, not after both gameplay slices.
+This differs from the handoff in one way: **M18b2 goes before the toolbar**, not after both gameplay slices. The user agreed on 2026-12-23.
 
 ## 5. What it affects
 
