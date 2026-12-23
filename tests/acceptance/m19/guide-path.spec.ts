@@ -3,6 +3,7 @@
 //
 // Probed (npm run probe -- first-crossing --design …, 2026-12-22): the bare road ($800) and four loose triangles ($1,521) are
 // mechanisms and the car falls; the tops joined at 1.5 m ($1,821) win.
+// Guide fixes revision, 2026-12-23: after a real fall the card says the road folded.
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, design, editor, moveTo, useTestBuild } from '../../support/game';
 import { guideMarks } from '../../support/hook-m19b2';
@@ -10,7 +11,7 @@ import { explanation } from '../../support/hook-m09';
 import { progress } from '../../support/loop';
 import { IPAD, IPAD_LANDSCAPE } from '../../support/touch';
 import { expectGuide, expectOutlined, guideKey, mouseHand, openWelcome, panel, test_, touchHand, welcome, type Hand, type World } from './support/guide';
-import { DONE, FELL, FORCES, inspect, RETEST, ROAD, TEST, tops, triangles, WOOD } from './support/guide-texts';
+import { DONE, FELL, FOLDED_WOOD, FORCES, inspect, RETEST, ROAD, TEST, tops, triangles } from './support/guide-texts';
 
 const build = useTestBuild();
 
@@ -97,7 +98,7 @@ test.describe('iPad (touch)', () => {
     await expectOutlined(page, ['result-back']);
     await hand.press('result-back');
 
-    await expectGuide(page, 3, WOOD);
+    await expectGuide(page, 3, FOLDED_WOOD); // Guide fixes revision
     await expectOutlined(page, ['material-wood']);
     await hand.press('material-wood');
     await expectGuide(page, 3, triangles(1, 0, 'touch'));

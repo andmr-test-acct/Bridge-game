@@ -1,5 +1,6 @@
 // M19b2 acceptance: the guide's steps follow the bridge you have (AC-M19-17), and its numbered marks (AC-M19-18, logic part).
 // Revised 2026-12-23 after the play-test (docs/ideas/m19b2-playtest-decisions.md): new words, numbered marks, steps beside a result.
+// Guide fixes revision, 2026-12-23 (docs/ideas/guide-fixes-criteria.md): new words, `LastResult.fell`, and pieces started where they don't help.
 //
 // Contract for the build:
 //   module src/learning/guide.ts, DOM-free:
@@ -11,8 +12,9 @@
 //       pointer?: 'mouse' | 'touch',                 // the last pointer used; default 'mouse'
 //       now?: GuideNow,                              // what's on screen; default {}
 //     ): GuideStep;
-//     export type LastResult = { passed: boolean; held?: boolean; design: Design };
-//                              // `held`: every vehicle crossed, but it isn't a pass (over budget). `design`: the bridge tested
+//     export type LastResult = { passed: boolean; held?: boolean; fell?: boolean; design: Design };
+//                              // `held`: every vehicle crossed, but it isn't a pass (over budget). `design`: the bridge tested.
+//                              // Guide fixes revision: `fell`: a vehicle fell and no piece or anchor broke; left out, false
 //     export interface GuideNow {
 //       result?: boolean;                            // that test's result panel is up
 //       explain?: boolean;                           // Explain is open
@@ -42,7 +44,7 @@ import { LEVELS } from '../../../src/levels';
 import { analyseDesign } from '../../../src/physics/static/analyse';
 import { loadFixture } from '../../support/game';
 import { byId } from '../../support/level-ids';
-import { BUILD, CLOSE, DONE, FELL, FORCES, FORCES_OTHER, GAVE_WAY, inspect, OVER_LIMIT, RETEST, ROAD, ROAD_GO_ON, stopNote, TAKE_OUT, TEST, TOO_DEAR, tooFar, tops, TOPS_BUILD, TOPS_WOOD, triangles, WOOD } from './support/guide-texts';
+import { BUILD, CLOSE, DONE, FELL, FORCES, FORCES_OTHER, GAVE_WAY, inspect, clearNote, FOLDED_BUILD, FOLDED_WOOD, OVER_LIMIT, RETEST, ROAD, ROAD_GO_ON, stopNote, stuck, TAKE_OUT, TEST, TOO_DEAR, tooFar, tops, TOPS_BUILD, TOPS_WOOD, triangles, WOOD } from './support/guide-texts';
 
 const level = byId(LEVELS, 'first-crossing');
 const design = (name: string): Design => parseDesign(JSON.stringify(loadFixture(`m19/${name}.json`)), { anchorIds: level.anchors.map((a) => a.id) });
@@ -86,6 +88,7 @@ const FOUR = flat([0, 2, 4, 6, 8]);
 const EIGHT = flat([0, 1, 2, 3, 4, 5, 6, 7, 8]);
 
 const failed = (d: Design) => ({ passed: false, design: d });
+const folded = (d: Design) => ({ passed: false, fell: true, design: d }); // Guide fixes revision
 const dear = (d: Design) => ({ passed: false, held: true, design: d });
 const PASSED = { passed: true, design: REF };
 const LAYING: GuideNow = { wood: true };
@@ -135,8 +138,9 @@ describe('AC-M19-17: the step follows the bridge', () => {
   });
 
   it('AC-M19-17: "triangles" after a failed test of the bare road, or once some wood is placed: first Wood, then the marks and the count', () => {
-    for (const [d, last, n] of [[ROAD_ONLY, failed(ROAD_ONLY), 0], [ONE, null, 1], [ONE, failed(ROAD_ONLY), 1]] as const) {
-      expectStep(step(d, last), 'triangles', 3, WOOD);
+    // Guide fixes revision: after a fold of the whole road, the card says what happened.
+    for (const [d, last, n, wood] of [[ROAD_ONLY, folded(ROAD_ONLY), 0, FOLDED_WOOD], [ONE, null, 1, WOOD], [ONE, folded(ROAD_ONLY), 1, FOLDED_WOOD]] as const) {
+      expectStep(step(d, last), 'triangles', 3, wood);
       expect(step(d, last).outline).toEqual(['material-wood']);
       expectStep(step(d, last, false, LAYING), 'triangles', 3, triangles(1, n));
     }
@@ -158,7 +162,7 @@ describe('AC-M19-17: the step follows the bridge', () => {
   it('AC-M19-17: with Build not on, "triangles" and "tops" say "Press Build", outline Build and show no marks', () => {
     const OFF: GuideNow = { offBuild: true };
     for (const [d, last, id, n, text] of [
-      [ROAD_ONLY, failed(ROAD_ONLY), 'triangles', 3, BUILD],
+      [ROAD_ONLY, folded(ROAD_ONLY), 'triangles', 3, FOLDED_BUILD], // Guide fixes revision
       [ONE, null, 'triangles', 3, BUILD],
       [LOOSE, null, 'tops', 4, TOPS_BUILD],
       [LOOSE, failed(LOOSE), 'tops', 4, TOPS_BUILD],
@@ -307,6 +311,7 @@ describe('AC-M19-17: beside a result, and back in Build', () => {
     expectStep(step(ONE_M, dear(REF)), 'forces', 5, FORCES);
   });
 
+  // Guide fixes revision: the triangles get the credit only here (guide-fixes.test.ts has the other bridges).
   it('AC-M19-17: "done" once First crossing is passed, inspected or not, pointing at Next level', () => {
     for (const inspected of [false, true]) {
       const s = step(REF, PASSED, inspected, RESULT);
@@ -350,19 +355,23 @@ describe('AC-M19-18: the numbered marks', () => {
   });
 
   it('AC-M19-18: your own top counts: 2 moves to it, above or below the road', () => {
-    for (const y of [1, 2, -1]) {
+    for (const y of [1, 0.5, -1]) { // Guide fixes revision: was 2, which wood can't reach from (2, 0)
       const s = step(drawn(FOUR, [[0, 0, 1, y]]), FAILED, false, from(1, y));
       expect(marks(s)).toEqual([`1@0,0 done`, `2@1,${y} done`, `3@2,0 next`]);
     }
   });
 
-  it('AC-M19-18: a piece started somewhere that doesn’t help: no mark is next, and the note says how to stop', () => {
+  // Guide fixes revision: the main text says how to stop, and the second line offers Clear once there's wood.
+  it('AC-M19-18: a piece started somewhere that doesn’t help: no mark is next, and the card says how to stop and where to start', () => {
     for (const p of [[6, 0], [5, 3], [8, 0]] as const) {
       const s = step(ONE, FAILED, false, from(p[0], p[1]));
       expect(s.marks.map((m) => m.state), `from ${p}`).not.toContain('next');
       expect(s.marks).toHaveLength(3);
-      expect(s.text).toBe(triangles(1, 1));
-      expect(s.note).toBe(stopNote());
+      expect(s.text).toBe(stuck(1, 1));
+      expect(s.note).toBe(clearNote());
+      const bare = step(ROAD_ONLY, FAILED, false, from(p[0], p[1]));
+      expect(bare.text).toBe(stuck(1, 0));
+      expect(bare.note, 'no wood, so nothing to clear').toBeNull();
     }
   });
 
@@ -461,8 +470,13 @@ describe('AC-M19-17: strange bridges', () => {
               expect(s.marks.filter((m) => m.state === 'next').length, why).toBeLessThanOrEqual(1);
               expect(s.marks.map((m) => m.n), why).toEqual(s.marks.map((_, i) => i + 1));
               expect(new Set(s.marks.map((m) => `${m.x},${m.y}`)).size, `${why}: one mark at a point`).toBe(s.marks.length);
-              const count = /(\d+) of (\d+) done/.exec(s.text);
-              if (count) expect(Number(count[1]), why).toBeLessThan(Number(count[2]));
+              // Guide fixes revision: the count's words changed. Every triangles text with Wood in hand has a count, so a
+              // pattern that stops matching fails here instead of checking nothing.
+              const count = /(\d+) of (\d+) triangles done\./.exec(s.text);
+              if (s.id === 'triangles') {
+                expect(count, `${why}: a count in "${s.text}"`).not.toBeNull();
+                expect(Number(count![1]), why).toBeLessThan(Number(count![2]));
+              }
               // The next mark is never where the piece already starts: a click there would cancel it (AC-M12-06).
               const next = s.marks.find((m) => m.state === 'next');
               if (next && at) expect([next.x, next.y], why).not.toEqual([at.x, at.y]);

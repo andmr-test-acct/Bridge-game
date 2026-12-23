@@ -98,6 +98,9 @@ export class Builder {
   /** Asked after a tap places a member, with the design as it was before: true ends the chain there (the guide, AC-M19-18). */
   chainEnds: (before: Design) => boolean = () => false;
 
+  /** True while wood mustn't cut the road (the guide, AC-M19-18). */
+  keepRoad: () => boolean = () => false;
+
   private pressed: { jointId: string; start: Vec2 } | null = null;
   /** A press with Erase on, which ends as a click or tap, or on a free joint as a hold. */
   private erasing: { at: PointerAt; joint: string | null; since: number } | null = null;
@@ -191,6 +194,7 @@ export class Builder {
     if (!this.editor.level.materials.includes(id)) return;
     if (this.tool === 'erase') this.setTool('build');
     this.material = id;
+    if (this.fromSplit && this.keepRoad()) this.cancelPlacement(); // a start on the road, picked before Wood was
     if (this.tool === 'select' && this.selection?.kind === 'member') {
       this.report(this.editor.setMemberMaterial(this.selection.id, id));
     }
@@ -480,7 +484,7 @@ export class Builder {
   /** Add the member from the placement start to `end`, splitting members where either end is on a span. */
   private place(end: Snapped): EditResult {
     const splits = [this.fromSplit, end.split].filter((s): s is SpanSplit => !!s);
-    const r = this.editor.addMember(this.placing!.from, end.point, this.material, splits);
+    const r = this.editor.addMember(this.placing!.from, end.point, this.material, splits, this.keepRoad());
     if (r.ok && this.onPlaced) this.onPlaced(this.endsOf(end.point));
     return r;
   }
@@ -521,11 +525,17 @@ export class Builder {
     this.selection = pier ? { kind: 'pier', id: pier } : null;
   }
 
+  private snap(world: Vec2, pxToWorld: number, type: PointerType = 'mouse'): Snapped {
+    const s = this.aim(world, pxToWorld, type);
+    const end = s.target?.kind !== 'joint' && this.keepRoad() ? this.editor.roadEnd(s.point, world) : null;
+    return end ? { point: end.point, target: { kind: 'joint', id: end.id } } : s;
+  }
+
   /**
    * Snap to your own joint or anchor, else a member's span (AC-M12-04), else a joint of the solution guide (AC-M8-14),
    * else the grid. A guide joint makes a new joint exactly there, unless it lies on a member's span, which is split there.
    */
-  private snap(world: Vec2, pxToWorld: number, type: PointerType = 'mouse'): Snapped {
+  private aim(world: Vec2, pxToWorld: number, type: PointerType): Snapped {
     const radius = snapRadii(type).joint * pxToWorld;
     const targets = this.editor.snapTargets();
     let best: SnapTarget | null = null;

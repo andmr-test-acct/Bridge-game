@@ -1,3 +1,4 @@
+// Guide fixes revision, 2026-12-23: the size target is 371,000 bytes (AC-M19-29; was 370,000), agreed by the user: M18b2 left 716 bytes.
 // M18b2 revision, 2026-12-23: the size target is 370,000 bytes (AC-M18-57; was 362,500), agreed by the user: the train and the Railway truss grow the file.
 // Replay fix revision, 2026-12-23: the size target is 362,500 bytes (AC-M19-28; was 362,000) and the overall limit 410,000 (AC-M14-27; was 370,143).
 // M19b2 revision, 2026-12-23: the size target is 362,000 bytes (AC-M19-21, after the play-test). Was 356,898, and 353,338 before that.
@@ -14,9 +15,9 @@ import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
 const LIMIT = 410_000; // Replay fix revision: was 370_143
-const TARGET_M19A = 370_000; // M18b2 revision: was 362_500
+const TARGET_M19A = 371_000; // Guide fixes revision: was 370_000
 
-test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 370,000 bytes and within the 410,000 limit', () => { // M18b2 revision
+test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 371,000 bytes and within the 410,000 limit', () => { // Guide fixes revision
   const file = requireBuild('single');
   const html = fs.readFileSync(file, 'utf8');
   expect(html.includes('tool-erase'), 'fixture check: a build with Erase').toBe(true);
