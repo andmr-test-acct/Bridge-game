@@ -8,6 +8,8 @@
 
 ## M20c: the opening and the level selection
 
+**Tests:** written 2026-12-23, in `tests/acceptance/m20/`; patches to earlier tests in `tests/m20-updates/` (its README has what was checked). **Build prompts:** `docs/ideas/m20c1-build-prompt.md`, then `docs/ideas/m20c2-build-prompt.md`.
+
 **Goal:** a player opens the game to a picture that says what it is, carries on with one tap, and chooses a level from pictures. Locked levels stay a surprise.
 
 **Design:** `docs/design/m20c-design-round.md`; open `docs/design/mockups/m20c-mockup.html`. The mock-up shows the look. Where it and these criteria differ, the criteria win.
@@ -116,11 +118,11 @@
   - Resizing or turning the screen redraws the scenery to fit, and keeps the keyboard focus where it was.
   - *Measured on the mock-up, all six sizes, two fonts: the tightest gap is 11 px.*
 
-- **AC-M20-06** `[Build]` (AC-M14-27). **Size, M20c1.** The single file is at most **16,000 bytes** larger than `main` before this slice, and at most **386,500 bytes**. The overall limit becomes **430,000** (decision 11). *Measured 2026-12-23: 370,498 with the guide fixes; a throwaway version of this slice came to 386,080 (+15,582), so only about 400 bytes are spare.*
+- **AC-M20-06** `[Build]` (AC-M14-27). **Size, M20c1.** The single file is at most **16,000 bytes** larger than `main` before this slice, and at most **386,500 bytes**. The overall limit becomes **430,000** (decision 11). *Measured 2026-12-23: 370,498 with the guide fixes; a throwaway version of this slice came to 386,184 (+15,686), so only about 300 bytes are spare.*
 
 - **AC-M20-07** `[Manual]`. **You sign off the opening,** on a laptop and on a real iPad. The list is under "Manual sign-off".
 
-*CI time budget (M20c1):* about 1.5 minutes: AC-M20-01 under 1 s, and about 9 browser tests.
+*CI time budget (M20c1):* about 30 seconds: 18 browser tests, and AC-M20-01 under 1 s (measured 2026-12-23).
 
 ---
 
@@ -191,11 +193,11 @@
   - **Contrast, measured in both lights:** every word on a card, button, message, pill or row is at least **4.5:1** against its own background, locked cards included. The title's and heading's letters are at least 4.5:1 against their own dark edge. A locked card's border, the filled dots and the purple outline are at least **3:1** against what they sit on. *Measured on the mock-up: words at least 7.6:1; a locked card's border 4.5:1.*
   - **Motion:** nothing on either screen moves by itself, whatever the setting: no running animations or transitions while you watch. With reduced motion on, both screens look the same, scrolling a card into view is instant, and the button press follows AC-M14-31.
 
-- **AC-M20-15** `[Build]` (AC-M14-27). **Size, M20c2.** At most **6,000 bytes** larger than `main` before this slice, and at most **392,000 bytes**; overall 430,000. *Measured 2026-12-23: a throwaway version of both slices came to 391,208 (+5,128), so about 800 bytes are spare.*
+- **AC-M20-15** `[Build]` (AC-M14-27). **Size, M20c2.** At most **6,000 bytes** larger than `main` before this slice, and at most **392,000 bytes**; overall 430,000. *Measured 2026-12-23: a throwaway version of both slices came to 391,404 (+5,220), so about 600 bytes are spare.*
 
 - **AC-M20-16** `[Manual]`. **You sign off the level selection,** on a laptop and on a real iPad, with the timings below.
 
-*CI time budget (M20c2):* about 3 minutes: about 16 browser tests, most on one page each.
+*CI time budget (M20c2):* about 1 minute: 53 short browser tests (measured 2026-12-23).
 
 ---
 
