@@ -91,8 +91,8 @@
   - the last design for each level;
   - the best design for each level.
 - **AC-M6-16** `[Logic]` (§2). The best design is replaced only when a new result is better: more stars first, then a lower cost when stars are equal.
-- **AC-M6-17** `[Browser]` (§14.3). If `localStorage` throws an error or isn't available, the game still runs. It shows one notice, "Progress can't be saved in this browser", and doesn't crash.
-- **AC-M6-18** `[Logic]` (§11). Saved data that is corrupt or unreadable is put aside, and the game starts with a fresh profile and no crash. Saved data from an older version is upgraded.
+- **AC-M6-17** `[Browser]` (§14.3). If `localStorage` throws an error or isn't available, the game still runs. It shows one notice, "Progress can't be saved in this browser", and doesn't crash. *Revised 2026-12-23 (M21; the user agreed): when storage can be read but not written, see AC-M21-06.*
+- **AC-M6-18** `[Logic]` (§11). Saved data that is corrupt or unreadable is put aside, and the game starts with a fresh profile and no crash. Saved data from an older version is upgraded. *Revised 2026-12-23 (M21; the user agreed): one damaged level (AC-M21-03) or a save from a newer version (AC-M21-05) no longer counts as corrupt.*
 
 ## Implementation tests expected
 - **Unit:**
