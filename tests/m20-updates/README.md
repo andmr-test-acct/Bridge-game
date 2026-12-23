@@ -92,6 +92,6 @@ Criteria: `docs/acceptance/M20a-toolbar.md` (AC-M20-17 to 27; approved 2026-12-2
 - **Deliberate faults** in the throwaway version were caught: a click on the scene that also builds, Escape reaching the game, the words touching the bar, and a cut-off outline.
 - **Size:** 389,781 bytes, 5,597 more than `main` (384,184). So about 400 of the 6,000 bytes are spare.
 - **Not checked:** a real iPad.
-- **Again with M20c2 in** (194237e, 390,166 bytes): the patch needed new context in `size-m20c2.spec.ts` (the real measured size); its changes are the same. Types, lint and trace pass, and 14 of the 15 logic tests fail for missing features, as before. The browser tests weren't run again, and the trial version wasn't rebuilt on top of M20c2.
+- **Again with M20c2 in** (194237e, 390,166 bytes): the patch needed new context in `size-m20c2.spec.ts` (the real measured size); its changes are the same. Types, lint and trace pass, and 14 of the 15 logic tests fail for missing features, as before. The trial version, rebuilt on top of M20c2 (721fada), passes all 68 new browser tests and the 44 M20 and icon logic tests, and measures 395,755 bytes (+5,589; 411 under the limit).
 
 *CI time:* M20a, 68 browser tests, about 1 minute; the logic tests take under 1 s.
