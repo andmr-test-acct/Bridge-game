@@ -1,13 +1,10 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-23): the replay fix is built and play-tested; its PR is open as a draft
-- **Replay fix** (AC-M19-24 to 28; M19 stays `done`, `tests/milestones.json` untouched): built on `claude/bridge-m19-replay-fix-build`, which starts from `claude/replay-fix-plan`. The replay shows the test's kept frames and runs no simulation. `replay-fix.patch` is applied. Size 362,217 bytes (limit 362,500). Local checks pass (2026-12-23): type check, lint, trace, coverage, the slice's criteria, M7 to M9, M13, M14 and M19, and E2E.
-- **Test cost:** the earlier milestones took 14 minutes, the slice's criteria about 1; nothing re-run; no full `test:all` (CI's ready run is the full regression).
-- **Play-tested 2026-12-23 (the user): looks good.**
-- **Next:** the draft PR to `main`. When the user says so, check `main` hasn't moved, mark it ready (full CI once), and merge when green.
+## Start here (2026-12-23): M19 and its replay fix are done
+- **Replay fix** (review R1; AC-M19-24 to 28): **signed off 2026-12-23** (the user, after trying it), PR #88; record in `docs/history/M19-replay-fix-build.md`. The replay shows the test's kept frames and runs no simulation.
 - **Done:** **M19** (PRs #70, #75, #85; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
 - **Next:** M18 can resume (below). M18b2's failing tests are on `main` (PR #80).
-- **Size:** on `main` the single file is 361,887 bytes (362,000 target; 362,217 and 362,500 with the replay fix, AC-M19-28; 370,000 from M18b2, AC-M18-57).
+- **Size:** the single file is 362,217 bytes (362,500 target, AC-M19-28; 370,000 from M18b2, AC-M18-57).
 - **Web page:** not published until GitHub Pages is switched on (Settings → Pages → Source: GitHub Actions).
 - **When M18 resumes (after M19 and its play-test):**
   1. **M18b2** (the train, Railway truss; AC-M18-22 to 27, approved; its failing tests are on `main`). First revise its hint text to M19b's plain style (with the user's agreement). (The size target is AC-M18-57's 370,000.) Add the Railway truss's `about` (two sentences, verified facts only), `more` and drawing; fix its drawing in `tests/fixtures/m18/pictures-b3.json` to the M18b3 style (water-coloured openings, no line under them). The book then gets its third spread.
