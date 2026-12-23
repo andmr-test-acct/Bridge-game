@@ -1,3 +1,4 @@
+// Guide fixes revision, 2026-12-23: the size target is 371,000 bytes (AC-M19-29; was 370,000), agreed by the user: M18b2 left 716 bytes.
 // M18b2 acceptance: the single file stays small (AC-M18-57). No page is opened.
 //
 // Contract: dist-single/bridge-game.html (npm run build:single, built by the acceptance run's global setup) is within
@@ -9,9 +10,9 @@ import { requireBuild } from '../../support/builds';
 
 const LIMIT = 410_000;
 // The replay fix's limit 362,500 + 7,500 (agreed 2026-12-23; was 369,500, and 364,400 before M19b2's play-test).
-const TARGET_M18B2 = 370_000;
+const TARGET_M18B2 = 371_000; // Guide fixes revision: was 370_000
 
-test('AC-M18-57: dist-single/bridge-game.html, with the Railway truss in it, is at most 370,000 bytes', () => {
+test('AC-M18-57: dist-single/bridge-game.html, with the Railway truss in it, is at most 371,000 bytes', () => { // Guide fixes revision
   const file = requireBuild('single');
   const html = fs.readFileSync(file, 'utf8');
   for (const text of ['railway-truss', 'locomotive']) expect(html.includes(text), `fixture check: a build with ${text}`).toBe(true);

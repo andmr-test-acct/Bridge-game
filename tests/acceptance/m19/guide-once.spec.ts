@@ -2,6 +2,7 @@
 //
 // Contract: tests/acceptance/m19/support/guide.ts. "finished" is First crossing passed, so bridge-game.guide is "done" from the
 // pass. bridge-game.progress stays version 1. Revised 2026-12-23 (play-test): the welcome card.
+// Guide fixes revision, 2026-12-23: after a real fall the card says the road folded, until you reload or leave.
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, design, loadFixture, useTestBuild } from '../../support/game';
 import { keepGuide } from '../../support/guide-flag';
@@ -10,7 +11,7 @@ import { hints, type ResultInfoM8 } from '../../support/hook-m08';
 import { startLevelById } from '../../support/level-by-id';
 import { openApp, result, useDesign } from '../../support/loop';
 import { expectGuide, guideKey, mouseHand, openFirstCrossing, openWelcome, panel, test_, welcome } from './support/guide';
-import { DONE, FORCES, RETEST, ROAD, ROAD_GO_ON, TEST, WOOD } from './support/guide-texts';
+import { DONE, FOLDED_WOOD, FORCES, RETEST, ROAD, ROAD_GO_ON, TEST, WOOD } from './support/guide-texts';
 
 const build = useTestBuild();
 const fixture = (name: string) => loadFixture(`m19/${name}.json`);
@@ -112,7 +113,7 @@ test('AC-M19-19: leaving and returning, or reloading, picks up at the right step
   await mouseHand(page).press('lay-road');
   expect(await test_(page, mouseHand(page)), 'fixture check: fails').toBe(false);
   await byTestId(page, 'result-back').click();
-  await expectGuide(page, 3, WOOD);
+  await expectGuide(page, 3, FOLDED_WOOD); // Guide fixes revision
   // The last test isn't saved: after a reload a road with no wood shows "test" again.
   await reload(page);
   expect((await design(page)).members.length, 'fixture check: the road was saved').toBe(4);

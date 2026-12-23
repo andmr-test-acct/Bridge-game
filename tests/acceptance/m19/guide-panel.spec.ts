@@ -3,13 +3,14 @@
 // Contract: tests/acceptance/m19/support/guide.ts (test IDs, data-guide, storage) and tests/support/hook-m19b2.ts (getGuide().marks).
 // The texts are AC-M19-17's (support/guide-texts.ts); guide-step.test.ts fixes guideStep and every state of the marks, so the tests
 // here only check that the screen follows it.
+// Guide fixes revision, 2026-12-23: after a real fall the card says the road folded.
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, design, editor, loadFixture, useTestBuild } from '../../support/game';
 import { guideInfo, guideMarks, markList } from '../../support/hook-m19b2';
 import { useDesign } from '../../support/loop';
 import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
 import { expectGuide, expectOutlined, mouseHand, openFirstCrossing, openWelcome, panel, screenOf, test_, touchHand, welcome, type World } from './support/guide';
-import { BUILD, CLOSE, DONE, FELL, FORCES, GAVE_WAY, HEADING, inspect, RETEST, ROAD, ROAD_GO_ON, stopNote, TAKE_OUT, TEST, TOO_DEAR, tooFar, tops, TOPS_BUILD, TOPS_WOOD, triangles, WELCOME, WOOD } from './support/guide-texts';
+import { BUILD, CLOSE, DONE, FELL, FOLDED_WOOD, FORCES, GAVE_WAY, HEADING, inspect, RETEST, ROAD, ROAD_GO_ON, stopNote, TAKE_OUT, TEST, TOO_DEAR, tooFar, tops, TOPS_BUILD, TOPS_WOOD, triangles, WELCOME, WOOD } from './support/guide-texts';
 
 const build = useTestBuild();
 const fixture = (name: string) => loadFixture(`m19/${name}.json`);
@@ -92,7 +93,7 @@ test('AC-M19-18: by mouse, the text, the outlines and the marks follow each step
   await expectGuide(page, null, FELL);
   await expectOutlined(page, ['result-back']);
   await hand.press('result-back');
-  await expectGuide(page, 3, WOOD);
+  await expectGuide(page, 3, FOLDED_WOOD); // Guide fixes revision
   await expectOutlined(page, ['material-wood']);
   expect((await editor(page)).material, 'Wood is not chosen for you').toBe('road');
   await hand.press('material-wood');

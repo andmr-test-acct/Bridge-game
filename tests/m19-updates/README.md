@@ -160,7 +160,7 @@ The criteria are `docs/ideas/guide-fixes-criteria.md` (agreed 2026-12-23). Apply
 |---|---|---|
 | `guide-fixes.test.ts` (new) | AC-M19-17, 18 | every new text, mouse and touch; section 3's table; mark 2; the line about Clear; the four cases with no "folded"; "never stuck" (seed 20261223); following only the card from 14 awkward starts; text lengths; the game sets `fell` |
 | `guide-fixes.spec.ts` (new) | AC-M19-18 | a wrong start by mouse (Esc, then Clear keeping the road) and by touch (Cancel); a win with no road triangles, with no Skip |
-| `size-guide-fixes.spec.ts` (new) | AC-M19-29 | at most M18b2's size + 1,000 bytes, and at most 371,000 |
+| `size-guide-fixes.spec.ts` (new) | AC-M19-29 | at most M18b2's size + 1,000 bytes, and at most 371,000 (+ 1,300 since the build, agreed 2026-12-23) |
 | `size-m19a`, `size-m19b1`, `size-m19b2`, `size-replay-fix`, and `m18/size`, `size-m18a2`, `size-m18b2` | AC-M18-08, 57; AC-M19-08, 15, 21, 28 | the target goes from 370,000 to 371,000 (agreed 2026-12-23) |
 | `tests/fixtures/m19/no-triangles.json` (new) | AC-M19-17 | wins with no triangle on any road piece. Probed: $1,869, stable, worst 28%, win after 4.17 s |
 | `support/guide-texts.ts` | AC-M19-17 | the new texts |

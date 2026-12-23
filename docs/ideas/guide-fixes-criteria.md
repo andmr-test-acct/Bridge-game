@@ -1,6 +1,6 @@
 # Guide fixes: acceptance criteria
 
-**Status: all ten decisions agreed by the user, 2026-12-23** (1 and 3 to 10 as recommended; 2 with an added line about Clear). The texts and criteria below are the agreed ones. Build order row 6a: straight after M18b2. It covers points 1, 2, 3 and 5 of the onboarding review. Nothing in the approved files has changed yet: they're marked in the same pull request as the tests and code. The failing tests are written (`tests/m19-updates/guide-fixes.patch`). Next: the build, once M18b2 is merged (`docs/ideas/guide-fixes-build-prompt.md`).
+**Status: built 2026-12-23** on `claude/bridge-guide-fixes-build` (370,498 bytes, limit 370,584, with the play-test fix that keeps the road whole); signed off by the user 2026-12-23 (AC-M19-30). All ten decisions agreed by the user, 2026-12-23 (1 and 3 to 10 as recommended; 2 with an added line about Clear). The criteria are marked in `M19-usability.md`, under "Guide fixes" and in AC-M19-17, 18 and 21.
 
 **In:** the words on the guide's card in First crossing, one fix to where mark 2 sits (decision 5), and Skip after a win.
 **Out:** Force Analysis's step (review point 4: it waits for the play-test). Physics, scoring, unlocking, the replay, hints and the save format. Level 2 (Wider gap) never shows the guide, and that stays (AC-M19-19).
@@ -62,6 +62,7 @@ The recommended option was agreed each time; 2 gained a second line.
     - (a) **At most 1,000 bytes more than M18b2 measures, and still within 370,000. Recommended.** My estimate is 700 to 900 (section 3), with the line about Clear.
     - (b) Only the 370,000 limit.
     - *Revised 2026-12-23 (the user agreed):* M18b2 measured 369,284 after its play-test, so the limit is now **371,000**. The 1,000 stays, so at most 370,284.
+    - *Revised 2026-12-23 (the user agreed):* after the play-test fix (wood can't cut the road while the guide shows), **1,300**, so at most **370,584**. Measured 370,498. The criterion in `M19-usability.md` is the current one.
 
 ---
 
