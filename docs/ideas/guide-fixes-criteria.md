@@ -1,6 +1,6 @@
 # Guide fixes: draft acceptance criteria
 
-**Status: DRAFT 2026-12-23, not approved.** Build order row 6a: after M18b2, before the play-test with new players. It covers points 1, 2, 3 and 5 of the onboarding review. Nothing in the approved files has changed yet.
+**Status: DRAFT 2026-12-23. The user agreed decisions 1 and 3 to 10 as recommended the same day; decision 2 is open** (they asked whether the text should also offer Clear, for a player left with badly placed pieces). Build order row 6a: after M18b2, before the play-test with new players. It covers points 1, 2, 3 and 5 of the onboarding review. Nothing in the approved files has changed yet.
 
 **In:** the words on the guide's card in First crossing, one fix to where mark 2 sits (decision 5), and Skip after a win.
 **Out:** Force Analysis's step (review point 4: it waits for the play-test). Physics, scoring, unlocking, the replay, hints and the save format. Level 2 (Wider gap) never shows the guide, and that stays (AC-M19-19).
