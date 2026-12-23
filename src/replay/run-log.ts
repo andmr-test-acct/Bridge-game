@@ -1,5 +1,5 @@
 // The run log (M7, decision 1): while a test runs it notes the frame of each break and of the result, and nothing
-// per frame. The replay re-runs the test to show any frame. DOM-free.
+// per frame. The frames themselves are kept by the test (TestSession), and the replay shows those. DOM-free.
 import type { Simulation } from '../physics/dynamic/simulation';
 
 export interface ReplayMark {
