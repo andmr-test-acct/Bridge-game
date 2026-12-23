@@ -56,7 +56,7 @@ The project runs in two kinds of Claude Code session.
 - **Added 2026-12-23 (the user agreed, twice):** with Select or Erase on, `triangles` and `tops` say "Press **Build**", outline Build and show no marks, whichever material is chosen; "Press **Wood**" only with Build on. So the card never asks you to press Wood with a piece selected (that turns the piece into wood; the material buttons are unchanged). AC-M19-17 and 18 revised; tests written first.
 - **Size:** 361,661 of 362,000 bytes (339 spare). Merging `main` (2026-12-23) made it a little smaller, measured before the "Press Build" changes.
 - **Checked:** unit and integration 733 pass, lint, types, trace; M19b2's browser and logic tests pass. The full acceptance run passed on `fd5ae99` (all milestones, 32 min), before the "Press Build" changes.
-- **End-to-end (2026-12-23): 14 pass, 1 fails**, and CI would block on it: WF-05's single-file test. It clicks world points worked out without the guide's card, which takes 40 px of the view, so its clicks miss. Adding `skipGuide(page)` after `goto` (as WF-10 does) makes it pass (tried on a copy). **Waiting for the user to agree that test change.**
+- **End-to-end (2026-12-23): all 15 pass.** WF-05's single-file test now dismisses the guide first, as WF-10 does (revised, the user agreed): the card moves the view, so its clicks missed.
 - **Next:** the user's play-test (AC-M19-22), then fresh players. Sign-off, then the PR. Before marking M19 `done`, see the typecheck note above.
 
 ## Lessons that still apply
