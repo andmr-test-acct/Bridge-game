@@ -1,52 +1,31 @@
 # Sandbox handoff
 
-**S1 expanded sandbox, slice (a) · Build complete, awaiting Claude review**
+**2026-12-23 · S1 slice (b) and UI · Criteria drafted, awaiting Claude review and user decisions**
 
 | Revision | SHA or branch |
 |---|---|
-| Build branch | `codex/sb-a-build` |
-| Approved criteria | `df855bb3f46ca7a9680e01df464ca1da657b8459` with the approved AC-S1-08 Build revision |
-| Approved tests | `5c59056` plus Claude's guards, merged in #104 |
-| Starting main and merge base | `65d7e88bb5feb49b68d4ce2866c0a4c6c71623e0` |
-| Last tested code | `fa97a1ecd0627e954acd7181ce5fd3039cb9a608` |
+| Branch | `codex/sb-bu-criteria` |
+| Starting origin/main, including #107 and #108 | `bfda46016a862a43cfc16cb4e8bf366cb50c416a` |
+| Last criteria commit | `97445699cad8ea2f88a367b03bbd5f361abe2f89` |
+| Approved slice (a) | Criteria `df855bb` with AC-S1-08 revisions, tests `5c59056` plus Claude's guards, build `0ab9dda` merged in #107 |
+| Approved (b) and UI criteria SHA | Pending review and user approval |
 
-The user approved the [criteria](../acceptance/S1-sandbox.md) and both teams' tests on 2026-12-23. S1 remains planned. Only this handoff changed after the tested commit.
+The following handoff commit changes only this status and the [next prompt](S1-b-tests-prompt.md). Use the full pushed branch head supplied in the session summary for review.
 
-## What changed
+## Decisions and scope
 
-The store creates, opens, edits, renames and deletes remixes through injected storage. It scans current keys for each list or change, checks each intermediate storage total before writing and keeps a successful save if its index write fails. Opening reads the requested key afresh without repairing the index. The first vehicle choice is implicit until selected. Two saves can share a name.
+The user continued the trial. One planning session covers both slices. Each still has separate tests and build sessions. S1 is in progress. AC-S1-01 to 08 stay intact. Only the 430,000-byte overall check remains in AC-S1-08.
 
-The import check follows the approved fault order and preserves the supplied design, including the original pier list. Seven unit tests cover additional cases including duplicate index entries, impossible dates, blocked reads and repeated pier purchases. Nothing in the game imports the store. Campaign saves, screens, shared configuration and approved inputs are unchanged.
+The [draft](../acceptance/S1-sandbox.md) adds AC-S1-09 to 13 for the catalogue and starting designs and AC-S1-14 to 23 for the browser and manual journey. M22's approved criteria merged in #108. Its build supplies the campaign view, named saves, routing and reasons in `Game.sandboxMessage`. Slice (b) builds after M21 and M22 merge. The UI follows those builds, slice (b) and M20b.
 
-## Evidence on the tested code
+Read the merged store and checked the opening, toolbar, editor, pack data and M20b criteria on its build branch. Documentation only. No tests or builds run, no PR. No campaign or guide data touched.
 
-| Run | Run count | Passed | Failed | Skipped |
-|---|---:|---:|---:|---:|
-| `npm run acceptance:logic -- tests/acceptance/s01/` including all six guards | 262 | 262 | 0 | 0 |
-| `BRIDGE_FAST_FAIL=1 npx playwright test tests/acceptance/s01/ --project acceptance` | 3 | 3 | 0 | 0 |
-| `npm test` via `npm run test:frozen -- test` in 106 files | 778 | 778 | 0 | 0 |
+## Open questions and next step
 
-Lint, typecheck and trace passed. The standard typecheck skips m18, m20 and s01. A separate TypeScript check of src and tests/acceptance/s01 returned zero diagnostics. Trace found tests for 8/8 S1 criteria and reported 14 existing unbuilt M18 warnings. No earlier acceptance milestones ran.
+1. Which UI files and shared hooks may the sandbox team edit?
+2. What growth is allowed in each build? Check earlier size targets with Claude.
+3. Separate Remixes entry or a chooser under Sandbox?
+4. Allow Road on world copies?
+5. Automatic saving alone or also Save a copy?
 
-### AC-S1-08
-
-Node v24.22.3, clean `npm ci` then `npm run build:single` at each revision. Main was still at the same merge base on recheck.
-
-| Revision | SHA | dist-single/bridge-game.html |
-|---|---|---:|
-| Main | `65d7e88bb5feb49b68d4ce2866c0a4c6c71623e0` | 395,071 bytes |
-| Build | `fa97a1ecd0627e954acd7181ce5fd3039cb9a608` | 395,071 bytes |
-
-Both files were non-empty and identical by `cmp`. Growth was 0 bytes, within the 430,000 byte ceiling. The approved MAIN_BYTES still matches.
-
-### Test cost
-
-- Local checks took about six minutes including the frozen suite (3 min 20 s).
-- Less than a minute lost to a blocked tsx pipe. Retried with local IPC enabled.
-- No CI run or PR.
-- The seven new unit tests took 72 ms together in the frozen run.
-- Running S1 directly catches issues the planned milestone gate would skip.
-
-## Next step
-
-No open build questions or manual UI checks. Claude reviews the exact pushed handoff SHA. Fix any must-fix findings on this branch, then wait for Claude's recheck and user approval. Pause after slice (a) for the user's continue, adjust or stop decision in the [decision log](decisions.md). Game integration belongs to Claude.
+Options and recommendations are at the top of the draft. Claude reviews the exact handoff SHA. Resolve must-fix findings on this branch, get Claude's recheck and the user's decisions and approval, then merge before the [slice (b) tests phase](S1-b-tests-prompt.md). No UI tests in that phase. Reserve laptop and real iPad landscape sign-off for the UI build.
