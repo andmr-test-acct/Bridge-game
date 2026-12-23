@@ -23,55 +23,241 @@
   z-index: 20;
 }
 
+#ui .top-bar {
+  padding: 7px 10px 5px;
+}
+
+/* The toolbar (M20a): two rows, each with its right-hand group at the end. */
+#ui .toolbar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+
+#ui .tb-row,
+#ui .tb-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+#ui .tb-end,
+#ui .hud {
+  margin-left: auto;
+}
+
+#ui .sep {
+  width: 2px;
+  height: 22px;
+  background: #d5dbe5;
+  margin: 0 2px;
+}
+
+#ui .toolbar button,
+#ui .toolbar select {
+  box-sizing: border-box;
+  height: 32px;
+  padding: 2px 7px;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#ui .toolbar select {
+  padding: 0;
+  border: 2px solid var(--ink);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+#ui .toolbar [data-testid='undo'],
+#ui .toolbar [data-testid='redo'],
+#ui .toolbar [data-testid='clear-design'] {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#ui .toolbar [data-testid='test-start'] {
+  min-width: 88px;
+  font-size: 14px;
+}
+
+/* Fixed widths where the words change, so nothing moves (AC-M13-03). */
+#ui .toolbar [data-testid='levels-button'] {
+  width: 76px;
+}
+#ui .toolbar [data-testid='grid-size'] {
+  width: 72px;
+}
+#ui .toolbar [data-testid='hint-button'],
+#ui .toolbar select {
+  width: 112px;
+}
+#ui .toolbar [data-testid='test-speed'] {
+  width: 140px;
+}
+
+/* Fit view and the grid's arrow, joined. */
+#ui .split {
+  display: flex;
+}
+#ui .toolbar .split [data-testid='fit-view'] {
+  border-radius: 8px 0 0 8px;
+}
+#ui .toolbar .split [data-testid='grid-size'] {
+  border-radius: 0 8px 8px 0;
+  margin-left: -2px;
+}
+
+#ui .grid-menu {
+  position: fixed;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 6px;
+  padding: 8px 10px 10px;
+  background: var(--panel);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-button);
+  box-shadow: var(--lip);
+  font-weight: 600;
+  pointer-events: auto;
+  z-index: 31;
+}
+#ui .grid-menu span {
+  grid-column: 1 / -1;
+}
+
+/* Read, but not seen. */
+#ui .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The level's number over its name (AC-M20-20). */
 #ui .level-title {
-  flex: none;
-  align-self: center;
-  font-weight: 700;
-  line-height: 1.2;
+  width: 190px;
+  line-height: 1.15;
   user-select: text;
   -webkit-user-select: text;
 }
-
-/* The HUD sits at the right end, beside the toolbar, whose buttons wrap in their own box. */
-#ui .top-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: flex-start;
-}
-
-#ui .top-main > .toolbar {
-  flex: 1;
-  min-width: 0;
-}
-
-#ui .toolbar {
+#ui .level-title .number {
   display: block;
-  padding: 0;
-  line-height: 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+#ui .level-title .name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
-#ui .toolbar > * {
-  line-height: 1.3;
-  margin: 0 3px 4px 0;
-  vertical-align: middle;
-}
-
-#ui .toolbar .group-start {
-  margin-left: 8px;
-}
-
+/* The budget, under Test (AC-M20-21). */
 #ui .hud {
-  order: 2;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0;
-  box-sizing: border-box;
-  margin: 0 0 4px 10px;
-  padding: 4px 6px;
+  align-self: flex-end;
+  width: 392px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  row-gap: 1px;
+  font-size: 11.5px;
+  line-height: 1.25;
   white-space: nowrap;
+  color: var(--muted);
+}
+#ui .hud .figures {
+  grid-area: 1 / 2;
+  color: var(--ink);
+}
+#ui .hud .words {
+  grid-area: 1 / 1;
+}
+#ui .hud .meter {
+  grid-area: 2 / 1 / 3 / 3;
+  box-sizing: border-box;
+  height: 7px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  overflow: hidden;
+}
+#ui .meter span {
+  display: block;
+  height: 100%;
+  background: var(--grape);
+}
+#ui .meter.over span {
+  background: repeating-linear-gradient(45deg, #b3261e 0 4px, #fff 4px 7px);
+}
+
+@media (max-width: 1199.98px) {
+  #ui .hud {
+    width: 262px;
+    display: block;
+    text-align: right;
+  }
+  #ui .hud .figures,
+  #ui .hud .meter,
+  #ui .hud .words {
+    display: block;
+  }
+  #ui .hud .figures {
+    line-height: 16px;
+  }
+  #ui .hud .words {
+    margin-top: 1px;
+    line-height: 14px;
+  }
+  #ui .level-title {
+    width: 134px;
+  }
+  #ui .toolbar,
+  #ui .toolbar button {
+    font-size: 11.5px;
+  }
+  #ui .toolbar button {
+    padding: 2px 3px;
+  }
+  #ui .toolbar select {
+    font-size: 11.5px;
+  }
+  #ui .toolbar [data-testid='levels-button'] {
+    width: 70px;
+  }
+  #ui .toolbar [data-testid='grid-size'] {
+    width: 72px;
+  }
+  #ui .toolbar [data-testid='hint-button'],
+  #ui .toolbar select {
+    width: 102px;
+  }
+  #ui .toolbar [data-testid='test-speed'] {
+    width: 130px;
+  }
+}
+
+/* 44 px rows with touch, or in a window under 1200 px wide (AC-M20-19). */
+@media (any-pointer: coarse), (max-width: 1199.98px) {
+  #ui .toolbar {
+    gap: 4px;
+  }
+  #ui .toolbar button,
+  #ui .toolbar select {
+    height: 44px;
+  }
+  #ui .top-bar {
+    padding-top: 5px;
+  }
 }
 
 /* ---- Buttons (M14e1, AC-M14-31): outlined, a lip that presses, grape for the main action, a clear "on" ---- */
@@ -136,12 +322,6 @@
   box-shadow: var(--ring);
 }
 
-@media not all and (any-pointer: coarse) {
-  #ui .toolbar button {
-    border-radius: var(--r-compact);
-  }
-}
-
 #ui .swatch {
   width: 12px;
   height: 12px;
@@ -149,25 +329,14 @@
   border: 1px solid #1e1b2e;
 }
 
-#ui .label {
-  color: var(--muted);
-}
-
 #ui .hud-cost {
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
 }
 
-#ui .hud-cost.over {
-  color: #d32f2f; /* AC-M3-11 wants a red cost; the HUD's over-budget state isn't in AC-M14-31's walk */
-}
-
-#ui .over-label {
-  margin-left: 8px;
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: var(--banner-fill);
-  color: var(--banner-text);
-  font-weight: 600;
+#ui .hud .over {
+  color: #b3261e;
+  font-weight: 700;
 }
 
 #ui .tooltip {
@@ -426,10 +595,6 @@
     height: 44px;
   }
 
-  #ui .hud {
-    top: auto;
-    bottom: 10px;
-  }
 }
 
 /* ---- Game loop screens (M6) ---- */
@@ -1323,69 +1488,9 @@
   flex: none;
 }
 
-/* ---- The toolbar's controls: compact, and fixed widths where the label changes, so nothing moves (AC-M13-03) ---- */
-#ui .toolbar button {
-  padding: 2px 4px;
-  gap: 4px;
-  font-size: 12px;
-  justify-content: center;
-}
-
-#ui .toolbar .vehicle-choice {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-}
-
-#ui .toolbar .vehicle-choice select {
-  width: 96px;
-  padding: 2px 3px;
-}
-
-/* Erase and Lay road share the width the Delete button had (AC-M19-08). */
-#ui .edit-slot {
-  display: inline-flex;
-  gap: 3px;
-  width: 150px;
-}
-
-#ui .edit-slot button {
-  flex: 1;
-}
-
 /* The scene while Erase is over a piece. */
 .erasing {
   cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='white' stroke='%231e1b2e' stroke-width='2'><path d='M8 21l-5-6L14 3l7 7-9 11z'/></svg>") 5 18, pointer;
-}
-
-#ui .level-title {
-  width: 100px;
-}
-
-#ui .toolbar .vehicle-choice > :not(select) {
-  display: none;
-}
-
-#ui .toolbar [data-testid='levels-button'] {
-  min-width: 70px;
-}
-
-#ui .toolbar [data-testid='grid-size'] {
-  min-width: 70px;
-}
-
-#ui .toolbar [data-testid='hint-button'] {
-  min-width: 96.5px;
-}
-
-#ui .toolbar [data-testid='test-speed'] {
-  min-width: 108px;
-}
-
-#ui .hud {
-  width: 318px;
-  font-size: 12px;
 }
 
 #ui .result-left,
@@ -1442,23 +1547,6 @@
   gap: 0 8px;
 }
 
-/* Narrow screens (portrait, not a target): the cost display floats at the right end of the first row and the buttons flow round it,
-   so the top bar stays within its height. */
-@media (max-width: 900px) {
-  #ui .top-main {
-    display: block;
-  }
-
-  #ui .top-main > .hud {
-    float: right;
-    margin: 0 0 4px 10px;
-  }
-
-  #ui .top-main > .toolbar {
-    flex: none;
-  }
-}
-
 /* The result panel's compact form, while the explanation is open: title, stars and buttons in one row (AC-M13-14). */
 #ui .result-panel[data-compact='true'] {
   display: flex;
@@ -1488,30 +1576,6 @@
 /* The row's buttons keep their natural size, Explain included (AC-M13-14). */
 #ui .result-actions button {
   flex: 0 0 auto;
-}
-
-/* Touch (AC-M13-24): 44 px controls need the top bar's two rows to hold them all. The toolbar's padding is trimmed and the
-   HUD narrows and wraps, so the toolbar has room for two rows and none falls out of the bar, under the canvas. */
-@media (any-pointer: coarse) {
-  #ui .toolbar button {
-    padding: 3px 3px;
-  }
-
-  #ui .toolbar [data-testid='hint-button'] {
-    min-width: 94.5px;
-  }
-
-  #ui .toolbar > * {
-    margin: 0 2px 4px 0;
-  }
-
-  #ui .hud {
-    display: block;
-    width: 140px;
-    white-space: normal;
-    text-align: right;
-    line-height: 1.3;
-  }
 }
 
 /* ---- Panels, bars and the toast (M14e1, AC-M14-30). Each border pixel comes out of the padding, so no box changes size. ---- */
@@ -1550,7 +1614,6 @@
   box-shadow: var(--lip);
 }
 
-#ui .top-bar { padding: 6px 10px 5px; }
 #ui .analysis-bar { padding: 4px 10px 3px; }
 
 #ui .compare-view {
@@ -1583,14 +1646,6 @@
   display: flex;
   align-items: center;
   gap: 4px;
-}
-
-/* The Cancel slot sets the toolbar's row pitch (it was a line box of 39.2 px); keep it, so the top bar keeps its height (AC-M14-34). */
-#ui .toolbar .cancel-slot {
-  display: inline-flex;
-  align-items: center;
-  min-height: 39.2px;
-  width: 72px;
 }
 
 #ui .level-stars > svg,

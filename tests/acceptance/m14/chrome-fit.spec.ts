@@ -2,8 +2,8 @@
 //
 // Contract (decision Q1, approved 2026-12-08: the restyle adds no width): the top bar is 83.8 px high on the laptop (1280 x 800) and
 // 104 px on the 1024 mouse and the iPad (1024 x 768; the iPad has touch); the toolbar has two rows on the laptop and the iPad
-// (iPad: y = 6-50 and 54-98) and fits inside the bar on the 1024 mouse; with all four hints revealed and Force Analysis on, each
-// row's last child of `.toolbar` (hidden slots included) ends at least 4 px before the toolbar's right edge (laptop and iPad); the
+// (iPad: y = 5-49 and 53-97, M20a revision) and fits inside the bar on the 1024 mouse; with all four hints revealed and Force Analysis on, each
+// row has at least 20 px between its two groups (laptop and iPad; M20a revision); the
 // hint button's box, and every other toolbar control's, is the same with "Hint (N left)", "No more hints" and "Show hints" (AC-M14-35);
 // no visible button's content overflows its box; on the iPad (touch, DPR 2) every visible control in every state is at least 44 x 44,
 // inside the viewport and the topmost element at its centre; the replay bar and the result panel stay within the bottom band
@@ -19,11 +19,11 @@ const build = useTestBuild();
 const TOP_BAR = { laptop: 83.8, '1024 mouse': 104, iPad: 104 } as const;
 const BAND = { laptop: 200, '1024 mouse': 180, iPad: 180 } as const;
 
-/** The toolbar's direct children with a box (hidden slots count), grouped into rows by their top edge. */
+/** The toolbar's controls with a box (a hidden Cancel counts), grouped into rows by their centre. */ // M20a revision
 async function toolbarRows(page: Page) {
   return page.evaluate(() => {
     const bar = document.querySelector('#ui .toolbar')!.getBoundingClientRect();
-    const kids = Array.from(document.querySelectorAll<HTMLElement>('#ui .toolbar > *'))
+    const kids = Array.from(document.querySelectorAll<HTMLElement>('#ui .toolbar button, #ui .toolbar select'))
       .map((el) => el.getBoundingClientRect())
       .filter((r) => r.width > 0 && r.height > 0);
     const rows = new Map<number, { top: number; bottom: number; right: number }>();
@@ -52,7 +52,8 @@ for (const vp of VIEWPORTS) {
       if (vp === V_IPAD) {
         expect(rows.length, 'two rows').toBe(2);
         const got = [rows[0].top, rows[0].bottom, rows[1].top, rows[1].bottom];
-        [6, 50, 54, 98].forEach((want, i) => expect(Math.abs(got[i] - want), `row edge ${i} is ${got[i]}, wanted ${want} (rows ${JSON.stringify(rows)})`).toBeLessThanOrEqual(1));
+        [5, 49, 53, 97].forEach( // M20a revision: was 6, 50, 54, 98
+          (want, i) => expect(Math.abs(got[i] - want), `row edge ${i} is ${got[i]}, wanted ${want} (rows ${JSON.stringify(rows)})`).toBeLessThanOrEqual(1));
       } else if (vp === V_LAPTOP) {
         expect(rows.length, `two rows (${JSON.stringify(rows)})`).toBe(2);
       } else {
@@ -137,7 +138,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
   test.describe(`${vp.name} room`, () => {
     test.use({ hasTouch: vp.touch });
 
-    test(`AC-M14-34: ${vp.name}: in the widest state (four hints revealed, Force Analysis on), each toolbar row ends at least 4 px before the toolbar's right edge`, async ({ page }) => {
+    test(`AC-M14-34: ${vp.name}: in the widest state (four hints revealed, Force Analysis on), the toolbar keeps two rows inside its edge, with room between each row's two groups`, async ({ page }) => {
       test.setTimeout(60_000);
       await openAt(page, build.url(), vp.size, 'first-crossing');
       await revealTo(page, 4);
@@ -149,7 +150,12 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       expect(restyled.style.borderTop, 'fixture check: restyled (M14e1)').toBe('2px solid rgb(30, 27, 46)');
       const { right, rows } = await toolbarRows(page);
       expect(rows.length, 'two rows').toBe(2);
-      for (const [i, r] of rows.entries()) expect(right - r.right, `row ${i + 1} ends at ${r.right}, the toolbar at ${right}`).toBeGreaterThanOrEqual(4);
+      // M20a revision: the right-hand group ends at the edge, and the room is in the middle (AC-M20-19).
+      for (const [i, r] of rows.entries()) expect(r.right, `row ${i + 1} ends at ${r.right}, the toolbar at ${right}`).toBeLessThanOrEqual(right + 0.5);
+      const at = async (sel: string) => (await page.locator(sel).boundingBox())!;
+      const [grid, fa, cancel, hud] = [await at('[data-testid="grid-size"]'), await at('[data-testid="analysis-toggle"]'), await at('[data-testid="cancel-placement"]'), await at('.hud')];
+      expect(fa.x - grid.x - grid.width, 'room in the first row').toBeGreaterThanOrEqual(20);
+      expect(hud.x - cancel.x - cancel.width, 'room in the second row').toBeGreaterThanOrEqual(20);
     });
   });
 }
@@ -163,7 +169,7 @@ test.describe('iPad touch', () => {
     let reachable = 0;
     await walkAll(page, build.url(), V_IPAD.size, async (state: StateName) => {
       // Revised 2026-12-09 (M14e1 build; the user agreed): read a button that is off and not a main action (those borders are grape).
-      const [restyled] = await factsOf(page, '#ui button:not(.level-tile):not([aria-pressed="true"]):not(.primary)');
+      const [restyled] = await factsOf(page, '#ui button:not(.level-tile):not([aria-pressed="true"]):not(.primary):not([data-testid="undo"]):not([data-testid="redo"]):not([data-testid="clear-design"])'); // M20a revision: those three have no outline
       expect(restyled.style.borderTop, `${state}: fixture check: restyled (M14e1)`).toBe('2px solid rgb(30, 27, 46)');
       // Behind a dialog's dim the screen's controls can't be reached (that is what the dim is for): there, only the dialog's own.
       const modal = state === 'clear-dialog' ? 'clear-confirm' : state === 'hint-dialog' ? 'hint-confirm' : null;
