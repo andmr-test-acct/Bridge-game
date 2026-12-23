@@ -4,6 +4,8 @@ export const REBUILD_AFTER_MS = 150;
 
 export interface CacheKey {
   level: object;
+  /** A train is on the level: its land is drawn further out (AC-M18-59). */
+  train?: boolean;
   width: number;
   height: number;
   dpr: number;
@@ -19,7 +21,7 @@ export interface CacheRule {
 export const INITIAL_CACHE_RULE: CacheRule = { key: null, changedAt: 0, built: false };
 
 const sameKey = (a: CacheKey | null, b: CacheKey): boolean =>
-  !!a && a.level === b.level && a.width === b.width && a.height === b.height && a.dpr === b.dpr && a.centerX === b.centerX && a.centerY === b.centerY && a.zoom === b.zoom;
+  !!a && a.level === b.level && a.train === b.train && a.width === b.width && a.height === b.height && a.dpr === b.dpr && a.centerX === b.centerX && a.centerY === b.centerY && a.zoom === b.zoom;
 
 /** One frame of the rule. Never mutates `rule`; `rebuild` is true on exactly one call per key. */
 export function cacheStep(rule: CacheRule, key: CacheKey, nowMs: number): { rule: CacheRule; state: 'valid' | 'stale'; rebuild: boolean } {

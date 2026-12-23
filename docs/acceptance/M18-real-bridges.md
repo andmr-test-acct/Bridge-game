@@ -719,6 +719,8 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 
 ## M18b2: the train and the Railway truss
 
+**Status:** **built and signed off 2026-12-23** (the user; AC-M18-22 to 27 and 55 to 57, with AC-M18-58 to 60 from the play-test). Branch `claude/bridge-m18b2-build`.
+
 **Conventions (M18b2):**
 - **Vehicles** (`src/core/vehicles.ts`): `VEHICLE_IDS = ['car', 'truck', 'heavy-truck', 'locomotive', 'wagon']` (appended). New constant `ROAD_VEHICLE_IDS = ['car', 'truck', 'heavy-truck'] as const` (the main pack's vehicles; tests that loop over "every vehicle" use it, as `MAIN_MATERIAL_IDS` in M18a).
   - `locomotive`: name "Locomotive", 12,000 kg, axles at 0, 1.5, 6.5 and 8 m, 25% each (29.4 kN an axle).
@@ -727,7 +729,7 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 - **The train as one load** (`combinedVehicle`): a list that is a locomotive followed by wagons gets `id: 'train'`, `name: 'Train'`, and axle labels "Locomotive, front axle", "Locomotive, axle 2", …, "Wagon 1, rear axle", "Wagon 2, front axle" (wagons counted from the locomotive, design check item 14). Every other list is unchanged.
 - **Names in text:** wherever the game names a vehicle in running text (the result's `vehicle`, the failure banner, the margin message in `robustness.ts`, the card's "when" and Force Analysis sentences), a locomotive or a wagon is called **"the train"** ("The train fell into the gap", "with the train in the same place"). Axle labels keep the carriage.
 - **Sandbox** (settled 2026-12-18, question 3 (a)): `VEHICLE_CHOICES` gains `'train'` (after `'truck-convoy'`): `choiceVehicles('train')` = `['locomotive', 'wagon', 'wagon']`; label "Train (28.0 t)". `vehicleChoiceOf` returns null for a list that is no choice (today it would return `'locomotive'` for a lone locomotive: a type error, *probed with `tsc`*).
-- **Looks** (`src/render/vehicle-looks.ts`): `VEHICLE_LOOKS.locomotive` and `.wagon`: body `#446655` (slate green, D7), cream trim `#fff4e0`; locomotive: a cab window and a stripe; wagon: plank lines; wagons carry cream roundels "1" and "2" counted from the locomotive (design check item 14). Sizes are targets `(check in play-test)`: about 9 m long, 0.5 m overhang, wheel radius 0.45 m. `DrawnVehicle.number` is the wagon's number (1, 2) and null for the locomotive; `splitLoad('train', wheels)` splits the 12 wheels back into three carriages (4 each).
+- **Looks** (`src/render/vehicle-looks.ts`): `VEHICLE_LOOKS.locomotive` and `.wagon`: body `#446655` (slate green, D7), cream trim `#fff4e0`; locomotive: a cab window and a stripe; wagon: plank lines; wagons carry cream roundels "1" and "2" counted from the locomotive (design check item 14). Sizes are targets `(check in play-test)`: about 9 m long, 0.5 m overhang, wheel radius 0.45 m. *Revised 2026-12-23 (the user, after the play-test; AC-M18-60):* the locomotive is 9 m long and 2.4 m tall; a wagon is 9.4 m long, 2.2 m tall, with a 0.9 m front overhang, so both gaps between bodies are 1.6 m and a coupling spans each. `DrawnVehicle.number` is the wagon's number (1, 2) and null for the locomotive; `splitLoad('train', wheels)` splits the 12 wheels back into three carriages (4 each).
 - **Railway truss files:** `src/levels/world/railway-truss.json`; `tests/fixtures/levels-wrong/railway-truss.json`; `tests/fixtures/known-designs/railway-truss.json`; `tests/fixtures/determinism/hashes-world.json` gains its reference.
 
 ### Criteria (M18b2)
@@ -766,7 +768,7 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
     - *Probed 2026-12-18, 12 t wagons (a 36 t train):* the locomotive's best ($24,011) fails with the train (a steel chord at 104%); the train's best is **$26,300** (seed 1 from a ±3 m box; seed 2 $27,612): **+9.5%**, just under the 10% rule, so the row would fail. The ±2.5 m reference doesn't carry the 36 t train robustly; the ±3 m box ($31,280) does (83%, robust). With 16 t wagons the ±3 m box fails (a chord at 100%, lose at 10.93 s); a 16 t level is not probed.
   - **Words** *(Revised 2026-12-23, the user: replaces the drafted hints)*: the description, hints 1 and 2, each hint's "Why?", "Why this works" and the card's words are those in **`tests/fixtures/m18/wording-b2.json`**, the one file to change them in. The wording is final. *Revised 2026-12-23 (the user: new players tried the plain hint style and found the hints easier to understand, so the wording is final).*
     - *Probed 2026-12-22:* 2 m of truss above and below → lose (106%); 2.5 m → 88%, win, robust; 3 m → 76%; 3 m above only → the road at 258%, lose. The train's axles span 30 m, so at most 24 t is on the 24 m road at once (the drafted "the whole train is on the bridge at once" was wrong).
-  - **Card and scenery** *(added 2026-12-23, the user: every world level has needed a card with a drawing since M18b3)*: the card is as in the wording fixture (name, place, year, span, why, more, link, about), with the M18b3 drawing restyled (openings in the water's colour, no line under them). `mood` "farmland-afternoon", `tags` ["rock", "truss", "steel"]. The bridge book gains a third page.
+  - **Card and scenery** *(added 2026-12-23, the user: every world level has needed a card with a drawing since M18b3)*: the card is as in the wording fixture (name, place, year, span, why, more, link, about), with the M18b3 drawing restyled (openings in the water's colour, no line under them). `mood` "alpine-afternoon", `tags` ["rock", "truss", "steel"]. The bridge book gains a third page. *Revised 2026-12-23 (the user, after the play-test: a different background colour scheme). Before: "farmland-afternoon".*
   - **The level as drafted:** `tests/fixtures/m18/railway-truss-draft.json` (geometry, reference and card drawing; no words). The shipped level is that draft with the words, then calibrated.
   - **Known designs:** (`tests/fixtures/known-designs/railway-truss.json`), all Road and Steel, the train with 8 t wagons. *Probed 2026-12-18* (`probe --design --margin`, `--heavier 1.1`):
     - **$23,860**, the optimiser's best with the train: 33 joints, 69 members (12 road); static 86%; win 18.68 s; robust (5.89 s); 1.1× wins. ★★★.
@@ -802,10 +804,27 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 - **Browser:** the train drawn (types, colours, roundels), the Force Analysis ghost, the Railway truss by touch, and the sandbox train by touch.
 
 ### Manual sign-off (M18b2)
-- [ ] The train looks like a train (locomotive and two wagons), reads apart from the trucks, and its crossing (about 19 s) doesn't drag.
+*Signed off 2026-12-23 (the user), after the play-test, the three changes (AC-M18-58 to 60) and a new background. The user did not comment on the second and fourth lines.*
+- [x] The train looks like a train (locomotive and two wagons), reads apart from the trucks, and its crossing (about 19 s) doesn't drag.
 - [ ] "The train fell into the gap" and "Wagon 2, rear axle" read naturally.
-- [ ] Railway truss: the hint about the whole train helps; building above and below the track feels natural; the budget and stars feel fair.
+- [x] Railway truss: the hint about the whole train helps; building above and below the track feels natural; the budget and stars feel fair.
 - [ ] In the sandbox, the train is fun on your own bridges (question 3).
+
+### Build record (M18b2, 2026-12-23; decisions made while building, none changes a number or an approved criterion)
+- **Text:** one function, `vehicleWord` (`src/core/vehicles.ts`), names a vehicle in the result, the banner, the margin message and the cards: a locomotive or a wagon is "train". The tool messages of `feasibility.ts` still say "locomotive": that check really does use the locomotive alone.
+- **Looks:** the plank lines are `#2f483c`, reported as pattern kind `two-tone` (the hook's type has no new kind).
+- **Calibration:** the level keeps the plain run the criterion names (seed 1, 300 steps, from the reference, no known designs), so it has no `fromKnown`.
+  - *Probed 2026-12-23:* `optimize-level railway-truss --start reference --steps 300 --write` also starts from the known designs, and then finds **$22,744** (margin passes, static 85%), which would set budget $32,600, ★★ $28,240, ★★★ $23,880. Not used. **Don't re-run `--write` on this level** without setting the known-designs file aside, or the budget moves.
+- **Opening view:** M13's framing includes the vehicles' starting positions, so all 30 m of train are framed. At 1024 × 768 the bridge opens at about **13 px per metre** (the Stone viaduct: about 25). To judge in the play-test.
+- **Drawing:** `pictures-b3.json`'s Railway truss drawing lost its water line, as AC-M18-47's note asked; it now equals the draft's and the shipped one.
+- **Size:** 363,340 bytes after the train (slice 1), **368,371** with the level and words (1,629 spare under AC-M18-57).
+
+### Play-test changes (M18b2, *Revised 2026-12-23*, the user's play-test)
+The user played the build. **Budget:** fine for a train (kept). **Hints 1 and 2:** good; hint 2 helps most. **Three changes asked for**, as new criteria:
+- **AC-M18-58** `[Browser]` (§3; revises AC-M13-02 for trains only). **The opening view is close enough to build in.** Of a train, the scene of interest holds only the locomotive's start (front axle 1 m before the road), not the wagons'. At 1024 × 768 the Railway truss opens at **18 px a metre or more** (it was 13), with the whole build area and the locomotive's start in view. Every level without a train is framed as before.
+- **AC-M18-59** `[Browser]` (§4; M14). **The land goes on under the whole train.** On a level, or the sandbox, with a train, the outer ends of the banks are drawn 60 m further out, so the wagons stand on land as they arrive and the train does after the finish. Drawing only: the level file, the physics and the props don't change.
+- **AC-M18-60** `[Browser]` (§4; M14). **A smaller engine that looks like one, and a train that is joined up.** The locomotive is a small steam engine (cab, round-nosed boiler, chimney, dome, cowcatcher, two big driving wheels on a rod), 2.4 m tall (was 2.6). A coupling joins each carriage to the next. Its length stays 9 m: the wheels are 8 m apart in the physics, so a shorter engine would mean new loads and a new calibration.
+  - *Measured 2026-12-23:* single file **369,286 bytes** (714 spare under AC-M18-57).
 
 *CI time budget (M18b2, estimate):* about **3.5 minutes** of new tests: unit and integration about 1 minute (each train simulation about 0.8 s; the Railway truss margin check about 5 s; `validate-levels --pack world` grows by about 10 s); 4 browser tests (the train drawn, its Force Analysis ghost, the level by touch, the sandbox train) at 20 to 30 s each (a train crossing is about 19 s of game time, run on the fake clock). Optimiser runs (about 4 to 5 minutes each at 24 m) stay in `calibrate-check`. With M18b1, M18b adds about **6.5 minutes**; no acceptance job passes about 20 minutes.
 

@@ -180,9 +180,10 @@ describe('AC-M19-12: everything else keeps today’s card', () => {
     expect(got).toEqual({ 'fixture/square-unbraced': null, 'wrong/first-crossing': 'bare-road' });
   });
 
+  // Revised 2026-12-23 (AC-M18-56: steel levels now get the road cards too), so the level here has neither wood nor steel. // M18b2 revision
   it('AC-M19-12: a level without wood keeps today’s card (passes before M19b1: a guard)', () => {
     const json = structuredClone(byId(BUNDLED_LEVEL_JSON, 'first-crossing'));
-    json.materials = ['road', 'steel'];
+    json.materials = ['road', 'cable']; // M18b2 revision
     delete json.reference;
     delete json.hints;
     delete json.why;
