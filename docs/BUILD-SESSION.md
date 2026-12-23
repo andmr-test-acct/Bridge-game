@@ -1,13 +1,12 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-22): M19b1 is merged; M19b2's tests come next
-- **Done:** M18b3 (PR #59). **M19a, Editing (AC-M19-01 to 09): merged (PR #70).** **M19b1 (AC-M19-10 to 16): signed off and merged (PR #75)**; CI's full run passed. Records: `docs/history/M19a-build.md`, `docs/history/M19b-build.md`. M18a1, M18a2, M18b1 and M18b3 are built. M18 and M19 stay `in-progress`.
-- **Next: M19b2's failing tests** (guided First crossing, AC-M19-17 to 22, approved), written by the **planning chat**, from the latest `main`.
-- **Then build M19b2** in a build chat, once those tests are on `main`. After it, a play-test with fresh players. Earlier tests it changes come as a patch (rule 3).
-- **Size:** the single file is **352,898** bytes after M19b1 (limit 353,338). M19b2's limit is this + 4,000 = **356,898**.
-- **Before marking M19 `done`:** `npm run typecheck` then includes `tests/m19-updates/`, whose copies sit a folder deeper than the earlier ones, so their imports don't resolve (380 errors, tried 2026-12-22). Proposed: leave `tests/*-updates/*/` out in `tools/typecheck.ts`.
+## Start here (2026-12-23): M19 is done
+- **Done:** **M19** (PRs #70, #75, #85; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
+- **Next:** M18 can resume (below). M18b2's failing tests are on `main` (PR #80).
+- **Size:** the single file is 361,887 bytes (362,000 target; 362,500 from the replay fix, AC-M19-28; 370,000 from M18b2, AC-M18-57).
+- **Web page:** not published until GitHub Pages is switched on (Settings → Pages → Source: GitHub Actions).
 - **When M18 resumes (after M19 and its play-test):**
-  1. **M18b2** (the train, Railway truss; AC-M18-22 to 27, approved, no tests). First revise its hint text to M19b's plain style (with the user's agreement). Raise the single-file size target (346,500 leaves 875 bytes). Add the Railway truss's `about` (two sentences, verified facts only), `more` and drawing; fix its drawing in `tests/fixtures/m18/pictures-b3.json` to the M18b3 style (water-coloured openings, no line under them). The book then gets its third spread.
+  1. **M18b2** (the train, Railway truss; AC-M18-22 to 27, approved; its failing tests are on `main`). First revise its hint text to M19b's plain style (with the user's agreement). (The size target is AC-M18-57's 370,000.) Add the Railway truss's `about` (two sentences, verified facts only), `more` and drawing; fix its drawing in `tests/fixtures/m18/pictures-b3.json` to the M18b3 style (water-coloured openings, no line under them). The book then gets its third spread.
   2. **M18c** (AC-M18-28 to 32), new hint style from the start.
   3. Before **M18d1:** decide the backward-replay question (R1) and take the long-span baseline (R2). Then M18d1 (AC-M18-33 to 37, 45) and M18d2 (AC-M18-38 to 44).
   - Full checklist: "M18 resume checklist" in `docs/ideas/2026-12-review-direction.md`. No criterion ID changes. M18's status line in `docs/acceptance/README.md` needs a fresh look then.
@@ -49,9 +48,6 @@ The project runs in two kinds of Claude Code session.
 - Determinism matters: the simulation runs in fixed 1/60 s frames and must give identical results every time (the M7 replay re-runs it).
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
-
-## Current build: none
-The build in progress goes above the line below: what was built, decisions made while building, test results, the five-line test cost note, and what's next. Past records are in `docs/history/` (search by milestone; don't read a file whole).
 
 ## Lessons that still apply
 From past builds; the full list is `docs/LESSONS.md`.

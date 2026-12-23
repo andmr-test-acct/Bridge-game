@@ -4,7 +4,7 @@
 
 **Renumbered after approval:** the new criteria were approved as AC-M19-23 to 27. M19b2's play-test had already taken AC-M19-23 in another chat, so they are **AC-M19-24 to 28**, in the same order. Only the numbers changed.
 
-**Size, still open:** M19b2's limit is now 362,000 (was 356,898) and M18b2's target 369,500 (was 364,400), both agreed in that chat. With the 500 bytes agreed here they would be **362,500** and **370,000**. The final numbers are set once M19b2 has merged. 370,000 is only 143 bytes under the overall limit (370,143), which has to be decided before M18b2 is built.
+**Size, final (2026-12-23):** M19b2 merged with a limit of 362,000 (it measures 361,887), so the replay fix's is **362,500** and M18b2's **370,000**. The overall limit is 410,000 (was 370,143). Where the text below gives other numbers, they are from the draft.
 
 **What changes for you:** stepping back, jumping back and dragging back in a replay no longer freeze. Nothing else looks or scores differently.
 
@@ -82,7 +82,7 @@ AC-M7-02 stays as strict: every number, `Object.is`, the same six runs, every fr
 
 ## 3. New criteria: AC-M19-24 to 28
 
-They go in **M19**, as a small slice named "Replay fix". M19 is "Usability after the independent review", and R1 comes from that review. New IDs in M7 would turn `main` red, because M7 is `done` and all its tests must pass; M19 is in progress and lists what's built.
+They go in **M19**, as a small slice named "Replay fix". M19 is "Usability after the independent review", and R1 comes from that review. New IDs in M7 would turn `main` red, because M7 is `done` and all its tests must pass; M19 was in progress then, and listed what was built. *(It is `done` since 2026-12-23 and stays done, so the tests and the fix reach `main` in one PR.)*
 
 - **AC-M19-24** `[Logic]` (R1; revises AC-M7-01). **The replay runs no physics.**
   - After a run has stopped, no simulation is built and none is stepped by: opening the replay; each of its controls (play, slow-mo, step, scrub, jump to failure, previous and next mark); closing it; or the scene behind the result panel.
@@ -101,13 +101,13 @@ They go in **M19**, as a small slice named "Replay fix". M19 is "Usability after
   - Opening the replay copies no frames, and using it changes none.
   - Back to build, starting another test, and changing level each drop the test, its frames, the replay and the result scene.
   - After three tests of the large sandbox design, each replayed and left with Back to build, the page holds at most **1 MB** more than after the first. *(Measured: 0.2 MB, today and with the prototype. One run's frames are 2.2 MB, so keeping even one would fail.)*
-- **AC-M19-28** `[Browser]` (AC-M14-27). **Size.** The single file is at most **M19b2's final limit + 500 bytes**: 357,398 with today's 356,898. The 370,143 limit stays. *(Prototype: +87.)*
+- **AC-M19-28** `[Browser]` (AC-M14-27). **Size.** The single file is at most **362,500 bytes** (M19b2's limit, 362,000, + 500). The overall limit is 410,000. *(Prototype: +87.)*
 
 ## 4. Size targets that move with it
 
-- **AC-M18-57** (M18b2): 364,400 → **364,900** (+500).
+- **AC-M18-57** (M18b2): 369,500 → **370,000** (+500).
 - The same +500 in the tests for AC-M18-08, AC-M19-08, AC-M19-15 and AC-M19-21, which carry the current target.
-- M19b2 has 22 bytes to spare, and its play-test changes will probably raise its limit. Both numbers above then rise by the same amount.
+- The five earlier size tests go to 362,500 with the replay fix, and to 370,000 with M18b2.
 
 ## 5. Existing tests that must change
 

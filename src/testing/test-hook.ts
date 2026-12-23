@@ -3,7 +3,7 @@
 // production builds drop this module entirely (AC-M2-14).
 // The shape must satisfy tests/support/hook.ts (checked at compile time by
 // tests/unit/testing/test-hook.test.ts).
-import { getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects } from '../render/design-renderer';
+import { getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects, getTourMarks, markRadiusPx } from '../render/design-renderer';
 import type { Effect } from '../render/effects';
 import type { DrawnVehicle } from '../render/vehicle-looks';
 import { ERASE_DASH, type DrawnStructure, type PxBox } from '../render/structure';
@@ -22,6 +22,7 @@ import { mirrorAxisOf, parseLevelSpec, type LevelSpec } from '../core/level';
 import { loadLevel as loadLevelJson } from '../core/level-schema';
 import { serializeDesign } from '../core/design';
 import type { Game } from '../game';
+import type { GuideMark } from '../learning/guide';
 import type { LayoutInfo } from '../app';
 import { analysisArrows, type DrawnArrow } from '../render/analysis-arrows';
 import { analysisLabels, type DrawnLabel } from '../render/analysis-labels';
@@ -65,6 +66,8 @@ export interface TestHook {
   resetFrameStats(): void;
   setSceneryCache(on: boolean): void;
   getResultScene(): ResultSceneInfo | null;
+  /** M19b2: the guided First crossing's marks on the last frame, or null while neither card is showing (AC-M19-18). */
+  getGuide(): { marks: (GuideMark & { screen: Vec2; radius: number })[] } | null;
   worldToScreen(p: Vec2): Vec2;
   screenToWorld(p: Vec2): Vec2;
   loadLevel(level: unknown): void;
@@ -259,6 +262,10 @@ export function createTestHook(app: HookTarget): TestHook {
       app.requestRender(); // the next frame is drawn at the new clock
     },
     getResultScene: () => (app.game.result ? (app.game.resultScene?.info() ?? null) : null),
+    getGuide: () => {
+      app.flushRender?.();
+      return app.game.tourShown ? { marks: (app.game.test ? [] : getTourMarks()).map((m) => ({ ...m, screen: app.camera.worldToScreen(m), radius: markRadiusPx(m.state) })) } : null;
+    },
     worldToScreen: (p) => app.camera.worldToScreen(p),
     screenToWorld: (p) => app.camera.screenToWorld(p),
 

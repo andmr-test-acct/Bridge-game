@@ -15,6 +15,7 @@ import { byTestId, design, toScreen, useTestBuild } from '../../support/game';
 import type { Vec2 } from '../../support/hook';
 import { drawnOverlay, hints } from '../../support/hook-m08';
 import { nextFrame, referencePositions, revealTo, showGuide, starter, toScreenAll } from '../../support/help';
+import { skipGuide } from '../../support/guide-flag';
 import { useDesign } from '../../support/loop';
 import { contains, layout } from '../../support/hook-m13';
 import { expectTouchable, Fingers, IPAD, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
@@ -41,6 +42,7 @@ async function expectReachable(page: Page, controls: Locator) { // M19b1 revisio
 /** Open level 1 by touch alone, in the given viewport. */
 async function openLevel1(page: Page, size: { width: number; height: number }) {
   await page.setViewportSize(size);
+  await skipGuide(page); // M19b2 revision
   await page.goto(build.url());
   await page.waitForFunction(() => typeof window.__bridgeTest === 'object');
   await byTestId(page, 'menu-play').tap();

@@ -2,6 +2,7 @@
 // dragging and messages. Works in world coordinates and has no DOM dependency;
 // BuilderInput translates browser events into calls on this class.
 import type { EditResult, Editor, SpanSplit } from '../core/editor';
+import type { Design } from '../core/design';
 import type { Vec2 } from '../core/geometry';
 import { waterLineOf } from '../core/moods';
 import type { MaterialId } from '../core/materials';
@@ -93,6 +94,9 @@ export class Builder {
   guidePoints: () => Vec2[] = () => [];
   /** Told when a member you place is in the design, with its end joint (and its mirror's): the ring pop plays there (M14b, AC-M14-12). */
   onPlaced: ((ends: { id: string; at: Vec2 }[]) => void) | null = null;
+
+  /** Asked after a tap places a member, with the design as it was before: true ends the chain there (the guide, AC-M19-18). */
+  chainEnds: (before: Design) => boolean = () => false;
 
   private pressed: { jointId: string; start: Vec2 } | null = null;
   /** A press with Erase on, which ends as a click or tap, or on a free joint as a hold. */
@@ -454,9 +458,11 @@ export class Builder {
       this.cancelPlacement();
       return;
     }
+    const before = this.editor.design;
     const r = this.place(p);
     if (r.ok) {
       this.placedByPress = true;
+      if (this.chainEnds(before)) return this.cancelPlacement();
       // The next member starts where this one ended (AC-M13-07).
       this.placing = { from: p.point };
       this.chain = { ...p.point };

@@ -43,6 +43,12 @@ function stripLevelCalibration(): Plugin {
   };
 }
 
+/** index.html's comments, line breaks and indentation ship as written, so drop them before the script is inlined (M19b2, AC-M19-21). */
+const compactHtml: Plugin = {
+  name: 'bridge:compact-html',
+  transformIndexHtml: { order: 'pre', handler: (html) => html.replace(/\/\*.*?\*\/|\n\s*/g, '') },
+};
+
 export default defineConfig(({ command, mode }) => {
   const single = mode === 'single';
   const outDir = single ? 'dist-single' : mode === 'test' ? 'dist-test' : 'dist';
@@ -57,6 +63,6 @@ export default defineConfig(({ command, mode }) => {
       emptyOutDir: true,
       target: 'es2022',
     },
-    plugins: [stripLevelCalibration(), ...(single ? [viteSingleFile({ removeViteModuleLoader: true }), renameSingleFile(outDir)] : [])],
+    plugins: [compactHtml, stripLevelCalibration(), ...(single ? [viteSingleFile({ removeViteModuleLoader: true }), renameSingleFile(outDir)] : [])],
   };
 });

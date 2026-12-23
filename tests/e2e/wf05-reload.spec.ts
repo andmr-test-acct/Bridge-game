@@ -4,6 +4,7 @@
 import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { requireBuild } from '../support/builds';
+import { skipGuide } from '../support/guide-flag';
 import { byTestId, design, VIEWPORT, useTestBuild } from '../support/game';
 import { openApp, passWithReference, progress, startLevel, starterLevel } from '../support/loop';
 import { clickDesign, initialView } from '../support/ui-only';
@@ -28,6 +29,7 @@ test('WF-05: progress survives a reload (hosted build)', async ({ page }) => {
 test('WF-05: progress survives a reload (single file from disk)', async ({ page }) => {
   test.setTimeout(90_000);
   await page.setViewportSize(VIEWPORT);
+  await skipGuide(page); // Revised 2026-12-23 (the guide's card moves the view; the user agreed)
   await page.goto(pathToFileURL(requireBuild('single')).href);
   await byTestId(page, 'menu-play').click();
   await byTestId(page, 'level-tile').first().click();

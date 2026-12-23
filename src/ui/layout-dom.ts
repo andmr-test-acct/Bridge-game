@@ -90,7 +90,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     const top = q('.top-bar');
     const analysis = q('[data-testid="analysis-bar"]');
     const rail = q('.left-rail');
-    const noteOrHints = building && (shown(q('[data-testid="level-note"]')) || shown(q('[data-testid="hint-panel"]')));
+    const noteOrHints = building && (!!q('.level-note:not([hidden])') || shown(q('[data-testid="hint-panel"]')));
     const explain = q('[data-testid="explain-panel"]');
     const fbd = q('[data-testid="fbd-panel"]');
     const result = q('[data-testid="result-panel"]');
@@ -174,6 +174,22 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     const backdrop = q('[data-testid="result-backdrop"]');
     if (backdrop) {
       place(backdrop, { x: 0, y: 0, width: viewport.width, height: viewport.height });
+    }
+    // The guide's card (AC-M19-18 and 21): at the top centre of the scene, or beside the result panel.
+    const guide = q('.guide-card:not([hidden])');
+    if (building && guide) {
+      const f = layout.freeRect;
+      const left = resultOn ? restX + Math.min(RESULT_MAX_W, restW) + INSET : f.x + 8;
+      guide.classList.toggle('beside', resultOn);
+      guide.style.left = `${left}px`;
+      guide.style.right = `${resultOn ? INSET : viewport.width - f.x - f.width + 8}px`;
+      guide.style.top = resultOn ? 'auto' : `${f.y + 8}px`;
+      guide.style.bottom = resultOn ? `${INSET}px` : 'auto';
+      // The scene gives the card a little room, so it sits above the build area.
+      if (!resultOn) {
+        f.y += 40;
+        f.height -= 40;
+      }
     }
     // The bridge card beside the result panel: in the free rectangle, at its right, so it never covers the panel's buttons (M18b1, AC-M18-17).
     const bridgeCard = q('[data-testid="bridge-card"]');
