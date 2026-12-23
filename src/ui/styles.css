@@ -438,34 +438,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(243, 245, 249, 0.82);
   pointer-events: auto;
   z-index: 20;
-}
-
-#ui .screen-card {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 12px;
-  min-width: 280px;
-  max-width: calc(100vw - 32px);
-  max-height: calc(100vh - 32px);
-  overflow-y: auto;
-  box-sizing: border-box;
-  background: #fff;
-  border: 1px solid #d5dbe5;
-  border-radius: 14px;
-  box-shadow: 0 8px 30px rgba(30, 40, 60, 0.18);
-}
-
-#ui .screen-card.wide {
-  width: min(720px, calc(100vw - 32px));
-}
-
-#ui .screen-card h2 {
-  margin: 0;
-  font-size: 22px;
 }
 
 /* ---- The opening (M20c1; the look is docs/design/mockups/m20c-mockup.html) ---- */
@@ -474,7 +448,6 @@
   justify-content: flex-start;
   padding-top: 3.4vh;
   overflow: auto;
-  background: none;
 }
 #ui .scenery {
   position: fixed;
@@ -612,22 +585,189 @@
   bottom: 8px;
 }
 
+/* ---- The level selection (M20c2; the look is docs/design/mockups/m20c-mockup.html) ---- */
+#ui .levels {
+  display: block;
+  overflow: auto;
+  scroll-padding: 12px;
+}
+#ui .level-page {
+  position: relative;
+  max-width: 1112px;
+  margin: 0 auto;
+  padding: 10px 24px 12px;
+}
+#ui .level-head,
+#ui .level-pack-head,
+#ui .level-closed {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#ui .level-head {
+  min-height: 45px;
+}
+#ui .level-head button {
+  min-height: 44px;
+}
+#ui .levels h1 {
+  margin: 0;
+  font: 900 31px / 1 ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  color: #fff6df;
+  -webkit-text-stroke: 6px #4a2170;
+  paint-order: stroke fill;
+}
+#ui .levels h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+#ui .level-select-key,
+#ui .level-pack-head h2 {
+  margin: 0;
+  padding: 2px 13px;
+  background: var(--panel);
+  border: var(--bw) solid var(--ink);
+  border-radius: 99px;
+}
+#ui .level-select-key {
+  margin-left: auto;
+}
+#ui .level-pack-head {
+  justify-content: space-between;
+  min-height: 26px;
+  margin: 6px 0 8px;
+}
+#ui .level-closed {
+  margin-top: 14px;
+  padding: 11px 18px;
+  background: #e9edf4;
+  border: 2.5px solid #6b6883;
+  border-radius: var(--r-panel);
+  color: #4a4760;
+}
+#ui .level-closed h2 {
+  color: var(--ink);
+}
+#ui .level-closed + .level-grid {
+  margin-top: 8px;
+}
+#ui .level-dots {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+#ui .level-dots i {
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid #6b6883;
+  background: var(--panel);
+}
+#ui .level-dots i[data-filled='true'] {
+  background: var(--grape);
+}
 #ui .level-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
 }
-
-/* One section per pack on the level select (M18a1); with a single section it looks as the bare grid did. */
-#ui .level-packs,
-#ui .level-pack {
+#ui .level-tile {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  height: clamp(130px, (100vh - 196px) / 4, 141px);
+  padding: 0;
+  scroll-margin: 14px;
+  overflow: hidden;
+  border-width: 2.5px;
+  text-align: left;
+}
+#ui .level-tile canvas {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+  border-bottom: 2.5px solid var(--ink);
+}
+#ui .level-body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 10px;
+  line-height: 1.1;
 }
-#ui .level-pack h3 {
+#ui .level-number {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  min-width: 28px;
+  border-radius: 99px;
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  font: 800 16px / 24px system-ui, sans-serif;
+  text-align: center;
+  color: var(--grape);
+}
+#ui .level-name {
+  font-weight: 700;
+}
+#ui .level-stars {
+  display: flex;
+  align-items: center;
+  height: 18px;
+}
+#ui .level-stars .star + .star {
+  margin-left: 2px;
+}
+#ui .level-tile[data-locked='true'] {
+  align-items: center;
+  justify-content: center;
+  background: #e9edf4;
+  border-color: #6b6883;
+  box-shadow: none;
+  color: #4a4760;
+  cursor: default;
+}
+#ui [data-locked='true'] .level-number {
+  background: none;
+  border-color: transparent;
+  color: #4a4760;
+}
+/* The level Continue opens: a purple outline and a small arrow. */
+#ui .level-tile:has(.level-next) {
+  border-color: var(--grape);
+  box-shadow: 0 0 0 2px var(--grape), 0 0 0 4px #fff;
+}
+#ui .level-tile:has(.level-next) .level-body {
+  padding-right: 40px;
+}
+#ui .level-next {
+  position: absolute;
+  right: 6px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--grape);
+}
+#ui .level-next .play {
   margin: 0;
 }
+#ui .level-tile:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+#ui .level-assisted:empty {
+  display: none;
+}
+
 /* The lock line, and a pack's title small beside a level's name outside the main pack. */
 #ui .level-pack-lock,
 #ui .pack-label {
@@ -635,43 +775,9 @@
   color: var(--muted);
   font-size: 12px;
 }
-
-#ui .level-tile {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto auto;
-  align-items: center;
-  gap: 2px 10px;
-  min-height: 72px;
-  padding: 9px 11px;
-  text-align: left;
-}
-
-#ui .level-tile[data-locked='true'] {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-#ui .level-number {
-  grid-row: span 2;
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--grape);
-}
-
-#ui .level-name {
-  font-weight: 600;
-}
-
-#ui .level-stars {
-  color: var(--ink);
-}
-#ui .level-stars .star + .star {
-  margin-left: 2px;
-}
-
-#ui .level-assisted:empty {
-  display: none;
+#ui .level-closed .level-pack-lock {
+  color: #4a4760;
+  font-size: 14px;
 }
 
 #ui .result-backdrop {
@@ -956,15 +1062,9 @@
 
 
 #ui .level-unplayed {
-  color: var(--muted);
+  color: #4a4760;
   font-size: 13px;
   letter-spacing: 0;
-}
-
-#ui .level-select-key {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 13px;
 }
 
 #ui .result-assisted,
@@ -1423,7 +1523,6 @@
 #ui .sim-bar,
 #ui .fbd-panel,
 #ui .hint-confirm,
-#ui .screen-card,
 #ui .storage-notice {
   background: var(--panel);
   border: var(--bw) solid var(--ink);
@@ -1440,7 +1539,6 @@
 #ui .replay-bar { padding: 7px 9px; }
 #ui .result-panel { padding: 5px 11px; }
 #ui .hint-confirm { padding: 16px 20px; }
-#ui .screen-card { padding: 23px 27px; }
 #ui .storage-notice { padding: 5px 11px; }
 
 #ui .top-bar,
@@ -1481,6 +1579,7 @@
 }
 
 #ui .level-select-key {
+  font-size: 13px;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -1517,19 +1616,11 @@
 #ui .level-title,
 #ui [data-testid='result-title'],
 #ui [data-testid='result-title'] > *,
-#ui .card-title,
-#ui .screen-card h2 {
+#ui .card-title {
   font-weight: 800;
 }
 
 /* ---- The bridge card and the bridge book (M18b1, AC-M18-17, AC-M18-18) ---- */
-#ui .level-pack-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
 #ui .level-bridge-book {
   min-width: 44px;
   min-height: 44px;

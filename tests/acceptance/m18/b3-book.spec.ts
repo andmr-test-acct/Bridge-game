@@ -9,7 +9,7 @@
 //   `bridge-book-name`, `-place`, `-year`, `-span`, `bridge-book-about` (the card's `about`, never its `why`), `bridge-book-link` (href =
 //   the card's link, target _blank), `bridge-book-play` ("Play this level": opens that level's Build).
 //   Locked: an empty frame (no <svg> picture), `bridge-book-stamp` data-state="locked" with no name or place, the text
-//   "Pass Level <n> · <level name> to add this card.", no button and no link, and nothing naming the real bridge anywhere in it or its tab.
+//   "Pass Level <n> to add this card." (with the level's name once it can be played: M20c2 revision), no button and no link, and nothing naming the real bridge anywhere in it or its tab.
 //   Paging: `bridge-book-prev` / `-next` (disabled at the ends), a swipe of more than 60 px (touch), the numbered tabs (`bridge-book-entry`,
 //   data-level-id, data-state, aria-current on the current one; a locked tab's aria-label is exactly "Level <n>, not yet visited"),
 //   ArrowLeft / ArrowRight; each changes getBook().page by the expected amount. `bridge-book-close` or Esc closes it.
@@ -100,7 +100,7 @@ test('AC-M18-50: an open spread shows the drawing, a stamp with the name, place 
   expect((await getBookB3(page)).open, 'the book is closed').toBe(false);
 });
 
-test('AC-M18-50: a locked spread has an empty frame, an empty outline stamp, "Pass Level n · name to add this card.", no button or link, and nothing that names the real bridge, in its page, its drawing or its tab', async ({ page }) => {
+test('AC-M18-50: a locked spread has an empty frame, an empty outline stamp, "Pass Level n to add this card.", no button or link, and nothing that names the real bridge, in its page, its drawing or its tab', async ({ page }) => {
   await openBook(page, [1]);
   expect((await getBookB3(page)).page, 'fixture check: it opens on the one stamped spread, 0').toBe(0);
   await tabs(page).nth(2).click();
@@ -108,7 +108,8 @@ test('AC-M18-50: a locked spread has an empty frame, an empty outline stamp, "Pa
   const c = b3Card(3);
   await expect(spread(page)).toHaveCount(1);
   await expect(spread(page)).toHaveAttribute('data-state', 'locked');
-  await expect(spread(page)).toContainText(`Pass Level 3 · ${NAMES[3]} to add this card.`);
+  await expect(spread(page)).toContainText('Pass Level 3 to add this card.'); // M20c2 revision: level 3 is locked, so the book doesn't name it (AC-M20-11)
+  await expect(spread(page)).not.toContainText(NAMES[3]); // M20c2 revision
   // An empty frame: there, but no picture of the bridge.
   await expect(byTestId(page, 'bridge-book-drawing')).toBeVisible();
   expect(await byTestId(page, 'bridge-book-drawing').locator('svg[viewBox="0 0 200 120"]').count(), 'no <svg> picture').toBe(0);

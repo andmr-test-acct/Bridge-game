@@ -10,9 +10,9 @@ import { requireBuild } from '../../support/builds';
 
 const LIMIT = 430_000; // M20c1 revision: was 410_000
 // The replay fix's limit 362,500 + 7,500 (agreed 2026-12-23; was 369,500, and 364,400 before M19b2's play-test).
-const TARGET_M18B2 = 386_500; // M20c1 revision: was 371_000
+const TARGET_M18B2 = 392_000; // M20c2 revision: was 386_500
 
-test('AC-M18-57: dist-single/bridge-game.html, with the Railway truss in it, is at most 386,500 bytes', () => { // M20c1 revision (was 371,000)
+test('AC-M18-57: dist-single/bridge-game.html, with the Railway truss in it, is at most 392,000 bytes', () => { // M20c2 revision (was 386,500)
   const file = requireBuild('single');
   const html = fs.readFileSync(file, 'utf8');
   for (const text of ['railway-truss', 'locomotive']) expect(html.includes(text), `fixture check: a build with ${text}`).toBe(true);
