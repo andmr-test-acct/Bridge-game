@@ -1,6 +1,6 @@
 # M19: Usability after the independent review, Acceptance Criteria
 
-**Status:** **M19a (Editing) approved 2026-12-22 (the user)**, AC-M19-01 to 09, with nine criteria, the size target and the seeded-test sizes as written. The earlier criteria it revises are marked in their files. Nine criteria, AC-M19-01 to 09. The questions and answers are in [M19a-questions.md](M19a-questions.md); a *(Qn)* tag marks where a criterion follows an answer. **M19a built (AC-M19-01 to 08) and signed off by the user 2026-12-22 (AC-M19-09).** M19b (First steps) is approved (see its section). Milestone numbers are provisional.
+**Status:** **Done 2026-12-23** (the user). M19b2 (AC-M19-17 to 23) merged in PR #85. Play-test feedback from other players is kept outside M19. **M19a (Editing) approved 2026-12-22 (the user)**, AC-M19-01 to 09, with nine criteria, the size target and the seeded-test sizes as written. The earlier criteria it revises are marked in their files. Nine criteria, AC-M19-01 to 09. The questions and answers are in [M19a-questions.md](M19a-questions.md); a *(Qn)* tag marks where a criterion follows an answer. **M19a built (AC-M19-01 to 08) and signed off by the user 2026-12-22 (AC-M19-09).** M19b (First steps) is approved (see its section). Milestone numbers are provisional.
 
 **Direction:** [../ideas/2026-12-review-direction.md](../ideas/2026-12-review-direction.md) (agreed 2026-12-21). **Review items:** U4 (Erase), U6 (opening grid), U2 (Lay road, the cheaper alternative to pre-built roads), A3 (seeded edit tests), in [../ideas/2026-12-independent-review.md](../ideas/2026-12-independent-review.md).
 
@@ -256,15 +256,24 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   | `road` | the road isn't complete, and no road is laid | "Your car needs a road. Press **Lay road**." |
   | `road` | the road isn't complete, and some is laid by hand (Lay road is greyed out) | "Keep going: lay road all the way to the other side." |
   | `test` | the road is complete, no wood, not yet tested | "Will it hold? Press **Test** to find out." |
-  | `triangles` | the road is complete, a road piece has no triangle, and you've either failed a test on this visit or placed some wood; Wood isn't in hand | "The road needs holding up. Press **Wood**." |
+  | `triangles` | the road is complete, a road piece has no triangle, and you've either failed a test on this visit or placed some wood; the Build tool is on and Wood isn't chosen | "The road needs holding up. Press **Wood**." |
+  | `triangles` | the same, with the Build tool not on (Select or Erase), whichever material is chosen | "The road needs holding up. Press **Build**." |
   | `triangles` | the same, with Wood in hand | "Make a triangle: click 1, 2 and 3. {n} of {road pieces} done." Then "Now click 2. …" and "Now click 3. …" as you go |
-  | `tops` | every road piece has a triangle, and the tops aren't all joined; Wood isn't in hand | "Now join the tops. Press **Wood**." |
+  | `tops` | two neighbouring tops that aren't joined are further apart than wood can reach (the first such pair from the left), whichever tool is on, even while wood is being laid | "{n} and {n+1} are too far apart to join. Press **Select** and drag them closer." |
+  | `tops` | every road piece has a triangle, and the tops aren't all joined; the Build tool is on and Wood isn't chosen | "Now join the tops. Press **Wood**." |
+  | `tops` | the same, with the Build tool not on (Select or Erase), whichever material is chosen | "Now join the tops. Press **Build**." |
   | `tops` | the same, with Wood in hand | "Now join the tops: click 1, 2, 3 and 4." (as many as there are tops). Then "Now click 2." and so on |
   | `forces` *(Q4)* | the design is stable, and you haven't inspected a piece yet | "The triangles are done! Press **Force Analysis** to see how hard each piece is working, or press **Test**." |
   | `forces` | the same, with Force Analysis open | "Point at (touch: Tap) any piece. Darker means closer to breaking." |
   | `retest` | the design is stable, and you've inspected a piece | "Now press **Test**." If any piece is over 100% in the worst case: "One piece is working too hard. Try taller triangles, or press **Test** and see." |
   | `retest` | the stable bridge that just failed is still in front of you | "One piece gave way. Make your triangles taller, then press **Test**." |
   | `retest` | the bridge that was just over budget is still in front of you | "Take some pieces out, then press **Test**." |
+
+  *Revised 2026-12-23 (Select left on with Wood chosen; the user agreed): the two `Build` rows are new, and the rows above them say "Wood isn't chosen" (was "isn't in hand"). Wood is *in hand* when it's chosen and the Build tool is on.*
+
+  *Revised 2026-12-23 (Wood pressed with a piece selected turned it into wood; the user agreed): the card says "Press **Build**" whenever the Build tool isn't on, whichever material is chosen, and "Press **Wood**" only with Build on. What a material button does to a selected piece is unchanged.*
+
+  *Revised 2026-12-23 (second play-test; the user agreed): the first `tops` row is new. It comes before the other three `tops` texts. The length is wood's maximum (2 m).*
 
   Beside a result, there's no step number:
 
@@ -289,7 +298,9 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - **Then the card** (`guide-panel`): the heading "Let's build your first bridge", "Step n of 6", the step's text and **Skip** (`guide-skip`). It sits at the top centre of the scene, under the toolbar (and the Force Analysis bar), not in the left rail. The level note is hidden meanwhile, and the rail closes unless a hint is open.
   - **Beside a result,** the card moves next to the result panel. While Explain is open next to a result, the card steps aside and the outline stays.
   - **The control to press next is outlined** (`data-guide="true"`) and pulses gently; with reduced motion the outline stays still. A control that's greyed out or already chosen isn't outlined. In `forces`, both Force Analysis and Test are outlined.
-  - **Numbered marks on the bridge** (`getGuide().marks`), only while Wood is in hand:
+  - *Revised 2026-12-23 (Select left on with Wood chosen; the user agreed). Revised 2026-12-23 (Wood pressed with a piece selected turned it into wood; the user agreed):* while the Build tool isn't on (Select or Erase), in `triangles` and `tops`, **Build** (`tool-build`) is outlined, not Wood, whichever material is chosen, and no marks show until Build is on. Wood is outlined only with Build on.
+  - *Revised 2026-12-23 (second play-test; the user agreed):* when two tops are too far apart to join, **Select** (`tool-select`) is outlined until it's chosen, and the marks show whichever tool is on, with {n+1} as the next one. Both named marks keep their numbers, even while you lay from {n}.
+  - **Numbered marks on the bridge** (`getGuide().marks`), only while Wood is in hand (and as above):
     - `triangles`: 1, 2 and 3 on the leftmost road piece with no triangle. They're its left end, the point 1.5 m above its middle (on the 0.5 m grid), and its right end. If you've put a leg to a joint of your own, 2 moves there.
     - `tops`: 1, 2, 3 … on your own tops from left to right, whatever their height. A top shared by two road pieces has one mark.
     - The next one to click stands out by size, an extra ring and its fill, not by colour alone. The ones done have a tick. The text moves on with each click.
@@ -305,8 +316,8 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
 - **AC-M19-19** `[Browser]` (U1; Q2, Q3). **It's shown once, and you can bring it back.**
   - It shows on First crossing when that level has no star and the guide hasn't been finished or skipped. No other level, nor the sandbox, ever shows it.
   - Finishing or skipping is remembered in its own storage key, `bridge-game.guide` = `done`. `bridge-game.progress` keeps its format and version. If storage isn't available, it's remembered until the page is reloaded, and nothing breaks.
-  - **Show me again** (`guide-again`) sits under First crossing's level note. It starts the guide at the step your bridge is on, and doesn't clear your bridge.
-  - *Added 2026-12-23 (the user agreed):* **the welcome card** (AC-M19-18) shows only while nothing is built. Once you press either button or place a piece, it doesn't come back on that visit. **I'll work it out** does the same as Skip. **Show me again** goes straight to the steps.
+  - **Show me the guide** (`guide-again`) sits under First crossing's level note. It starts the guide at the step your bridge is on, and doesn't clear your bridge. *Revised 2026-12-23 (second play-test; the user agreed): the button was "Show me again".*
+  - *Added 2026-12-23 (the user agreed):* **the welcome card** (AC-M19-18) shows only while nothing is built. Once you press either button or place a piece, it doesn't come back on that visit. **I'll work it out** does the same as Skip. **Show me the guide** goes straight to the steps.
   - Leaving the level and returning, or reloading, picks up at the right step.
   - The guide isn't a hint: it doesn't count as one, doesn't make a pass assisted, and stars are earned normally. Hints work as usual while it's on.
 - **AC-M19-20** `[Browser]` (U1, U3). **The beginner's path works without the guide.** One test, with the guide skipped: a road piece across the whole gap is refused with "Max length 2.0 m"; lay the road; test; the car falls; Explain shows `bare-road`; Back to build keeps all four pieces; add four triangles; test; Explain shows `loose-tops`; join the tops; test; win; Wider gap unlocks. A second test follows the guide from first launch to the win using only what it outlines, Force Analysis included, on the iPad by touch. *Revised 2026-12-23: from the welcome card ("I'll work it out" in the first test, "Show me how" in the second); in the second, the marks are tapped in order and the wood ends by itself.*
@@ -317,6 +328,8 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - *The test inspects a piece on the 1.5 m bridge, not the 0.5 m one, where every point is within a finger's reach of a joint (the user agreed 2026-12-23).*
   - The single file is at most **362,000 bytes** *(revised 2026-12-23, the user agreed; was M19b1's measured size + 4,000 = 356,898)*. *Measured 2026-12-23:* a throwaway version that passes these tests is 361,697 bytes. From M18b2 this size target is 369,500 bytes (AC-M18-57); the 370,143 limit stays.
 - **AC-M19-22** `[Manual]`. **Your play-test of M19b2,** then the agreed play-test (P1) with 2 or 3 people who have never played, one on a real iPad.
+
+  *Signed off 2026-12-23. The user play-tested M19b2 ("looks good"). Then the user: "other players have played. Feedback is captured in a different thread and won't be part of m19. we can close m19 for now".*
 - **AC-M19-23** `[Browser]` (added 2026-12-23, your play-test; adds to AC-M13-06). **A level always opens in the normal view.** Opening a level or the sandbox closes Force Analysis, by Next level, Level select or the menu, and also when it's the same level again. Back to build after a test still brings it back if it was open (as today).
   - *Checked 2026-12-23 on `d6f95fe`:* with Force Analysis left on in First crossing, Wider gap opened with it on by all three routes tried, with the guide or without.
 

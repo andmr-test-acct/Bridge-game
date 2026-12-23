@@ -5,12 +5,12 @@
 // mechanisms and the car falls; the tops joined at 1.5 m ($1,821) win.
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, design, editor, moveTo, useTestBuild } from '../../support/game';
-import { guideRings } from '../../support/hook-m19b2';
+import { guideMarks } from '../../support/hook-m19b2';
 import { explanation } from '../../support/hook-m09';
 import { progress } from '../../support/loop';
 import { IPAD, IPAD_LANDSCAPE } from '../../support/touch';
-import { expectGuide, expectOutlined, guideKey, mouseHand, openFirstCrossing, panel, test_, touchHand, type Hand, type World } from './support/guide';
-import { DONE, forces, RETEST, ROAD, TEST, TOPS, triangles } from './support/guide-texts';
+import { expectGuide, expectOutlined, guideKey, mouseHand, openWelcome, panel, test_, touchHand, welcome, type Hand, type World } from './support/guide';
+import { DONE, FELL, FORCES, inspect, RETEST, ROAD, TEST, tops, triangles, WOOD } from './support/guide-texts';
 
 const build = useTestBuild();
 
@@ -27,8 +27,9 @@ async function chain(page: Page, hand: Hand, points: World[]) {
 
 test('AC-M19-20: without the guide: refused, road, fall, Explain, triangles, fall, Explain, tops, win, Wider gap unlocks', async ({ page }) => {
   test.setTimeout(90_000);
-  await openFirstCrossing(page, build.url());
-  await byTestId(page, 'guide-skip').click();
+  await openWelcome(page, build.url());
+  await byTestId(page, 'guide-decline').click();
+  await expect(welcome(page)).toBeHidden();
   await expect(panel(page)).toBeHidden();
   const hand = mouseHand(page);
   expect(await widerGapOpen(page)).toBe(false);
@@ -71,47 +72,52 @@ test.describe('iPad (touch)', () => {
 
   test('AC-M19-20: following only what the guide outlines, Force Analysis included, from first launch to the win', async ({ page }) => {
     test.setTimeout(90_000);
-    await openFirstCrossing(page, build.url(), IPAD_LANDSCAPE);
+    await openWelcome(page, build.url(), IPAD_LANDSCAPE);
     const hand = await touchHand(page);
-    /** Tap a point the guide rings. */
-    const ringed = async (p: World) => {
-      await expect.poll(async () => (await guideRings(page)).map((r) => `${r.x},${r.y}`), `a ring at ${p.x},${p.y}`).toContain(`${p.x},${p.y}`);
-      await hand.at(p);
+    /** Tap whatever mark the guide says is next, until none is. */
+    const tapMarks = async (max: number) => {
+      const tapped: string[] = [];
+      for (let i = 0; i < max; i++) {
+        const next = (await guideMarks(page)).find((m) => m.state === 'next');
+        if (!next) break;
+        await hand.at(next);
+        tapped.push(`${next.x},${next.y}`);
+      }
+      return tapped;
     };
 
+    await hand.press('guide-start');
     await expectGuide(page, 1, ROAD);
     await expectOutlined(page, ['lay-road']);
     await hand.press('lay-road');
     await expectGuide(page, 2, TEST);
     await expectOutlined(page, ['test-start']);
     expect(await test_(page, hand)).toBe(false);
+    await expectGuide(page, null, FELL);
+    await expectOutlined(page, ['result-back']);
     await hand.press('result-back');
 
-    await expectGuide(page, 3, triangles(0, 'touch'));
+    await expectGuide(page, 3, WOOD);
     await expectOutlined(page, ['material-wood']);
     await hand.press('material-wood');
-    // "Tap the left support, then the ring above the road, then the next road joint. Carry on to the other side."
-    await hand.at(ZIGZAG[0]);
-    for (let k = 1; k < ZIGZAG.length; k += 2) {
-      await ringed(ZIGZAG[k]);
-      await hand.at(ZIGZAG[k + 1]);
-    }
-    if ((await editor(page)).placing) await hand.press('cancel-placement');
+    await expectGuide(page, 3, triangles(1, 0, 'touch'));
+    // Nine taps for the triangles, then four for the tops, with nothing else pressed in between: the wood ends by itself.
+    expect(await tapMarks(ZIGZAG.length)).toEqual(ZIGZAG.map((p) => `${p.x},${p.y}`));
+    await expectGuide(page, 4, tops(1, 'touch'));
+    expect(await tapMarks(TOP_POINTS.length)).toEqual(TOP_POINTS.map((p) => `${p.x},${p.y}`));
+    expect((await editor(page)).placing, 'nothing left half laid').toBeNull();
 
-    await expectGuide(page, 4, TOPS);
-    await ringed(TOP_POINTS[0]);
-    for (const p of TOP_POINTS.slice(1)) await ringed(p);
-    if ((await editor(page)).placing) await hand.press('cancel-placement');
-
-    await expectGuide(page, 5, forces('touch'));
+    await expectGuide(page, 5, FORCES);
     await expectOutlined(page, ['analysis-toggle', 'test-start']);
     await hand.press('analysis-toggle');
+    await expectGuide(page, 5, inspect('touch'));
     await hand.look({ x: 1, y: 0 });
     await expect(byTestId(page, 'member-tooltip')).toBeVisible();
     await expectGuide(page, 6, RETEST);
     await expectOutlined(page, ['test-start']);
     expect(await test_(page, hand), 'win').toBe(true);
     await expectGuide(page, null, DONE);
+    await expectOutlined(page, ['result-next']);
     expect(await guideKey(page)).toBe('done');
     expect(await widerGapOpen(page)).toBe(true);
   });

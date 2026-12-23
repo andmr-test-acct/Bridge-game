@@ -54,9 +54,28 @@ const maxStars = (...n: Stars[]): Stars => Math.max(...n) as Stars;
 
 const emptyRecord = (): LevelRecord => ({ stars: 0, ownStars: 0, assistedStars: 0, hints: 0, best: null, last: null });
 
+/** The guided First crossing's own key (M19b2): the progress keeps its format. */
+export const GUIDE_KEY = 'bridge-game.guide';
+
 export class Progress {
   readonly available: boolean;
   private data: SavedData = { version: PROGRESS_VERSION, levels: {} };
+  /** What this page remembers of the guide, for when storage refuses. */
+  private guideSkipped = false;
+
+  /** The guided First crossing has been finished or skipped (AC-M19-19). */
+  get guideDone(): boolean {
+    return this.guideSkipped || (this.available && this.storage!.getItem(GUIDE_KEY) === 'done');
+  }
+
+  set guideDone(done: boolean) {
+    this.guideSkipped = done;
+    try {
+      this.storage?.setItem(GUIDE_KEY, done ? 'done' : '');
+    } catch {
+      // full or refused: this page still remembers
+    }
+  }
 
   constructor(
     private readonly storage: StorageLike | null,

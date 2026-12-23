@@ -21,6 +21,7 @@ import { mountAnalysisPanel, type AnalysisPanel } from './ui/analysis-panel';
 import { mountToolbar, type Toolbar } from './ui/toolbar';
 import { applyChrome } from './ui/chrome';
 import { mountHintPanel, type HintPanel } from './ui/hint-panel';
+import { mountGuidePanel, type GuidePanel } from './ui/guide-panel';
 import { mountClearDialog, type ClearDialog } from './ui/clear-dialog';
 import { mountExplainPanel, type ExplainPanel } from './ui/explain-panel';
 import { mountCompareView, type CompareView } from './ui/compare-view';
@@ -171,6 +172,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     screens?.update();
     bridgeCard?.update();
     replayBar?.update();
+    guidePanel?.update(); // last: it outlines controls the others have just drawn
   };
   const refresh = () => {
     syncSize();
@@ -257,6 +259,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   if (opts.ui) applyChrome(opts.ui);
   const toolbar: Toolbar | null = opts.ui ? mountToolbar(opts.ui, game, camera) : null;
   const panel: AnalysisPanel | null = opts.ui ? mountAnalysisPanel(opts.ui, game, camera) : null;
+  const guidePanel: GuidePanel | null = opts.ui ? mountGuidePanel(opts.ui, game) : null;
   // Mounted after the analysis bar, so the hint panel sits below it and never pushes it down over the scene.
   const hintPanel: HintPanel | null = opts.ui ? mountHintPanel(opts.ui, game) : null;
   const clearDialog: ClearDialog | null = opts.ui ? mountClearDialog(opts.ui, game) : null;
@@ -464,6 +467,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       screens?.dispose();
       bridgeCard?.dispose();
       replayBar?.dispose();
+      guidePanel?.dispose();
       window.removeEventListener('popstate', onPop);
     },
   };

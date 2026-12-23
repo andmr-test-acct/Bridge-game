@@ -4,6 +4,7 @@ import path from 'node:path';
 import { expect, type Page } from '@playwright/test';
 import { waitForHook } from './browser';
 import { fastForwardUntil } from './clock';
+import { skipGuide } from './guide-flag';
 import { byTestId, VIEWPORT } from './game';
 import type { ProgressInfo, ResultInfo, Screen } from './hook';
 import { REPO_ROOT } from './repo';
@@ -20,6 +21,7 @@ export const result = (page: Page): Promise<ResultInfo | null> => page.evaluate(
 /** Open the app on the main menu. */
 export async function openApp(page: Page, url: string): Promise<void> {
   if (!page.viewportSize()) await page.setViewportSize(VIEWPORT);
+  await skipGuide(page); // M19b2 revision: First crossing without the guide
   await page.goto(url);
   await waitForHook(page);
   await expect(byTestId(page, 'main-menu')).toBeVisible();
@@ -27,6 +29,7 @@ export async function openApp(page: Page, url: string): Promise<void> {
 
 /** Main menu (or level select) → level n's Build screen. */
 export async function startLevel(page: Page, n: number): Promise<void> {
+  await skipGuide(page); // M19b2 revision
   if ((await screen(page)) === 'menu') await byTestId(page, 'menu-play').click();
   await byTestId(page, 'level-tile').nth(n - 1).click();
   await expect.poll(() => screen(page)).toBe('build');

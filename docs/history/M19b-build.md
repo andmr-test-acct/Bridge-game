@@ -21,3 +21,14 @@ Moved unchanged from `docs/BUILD-SESSION.md` when each slice merged. M19b1: PR #
 3. CI wall time: none yet (no PR).
 4. Slowest new tests: the four-hint rail test and the Force Analysis prompt test, about 3 s each.
 5. Lesson: the bar test checks width only; look at the screenshots for text clipped by a fixed height.
+
+## Current build: M19b2, the guided First crossing (branch `claude/bridge-m19b2-build`, 2026-12-23)
+- **Rebuilt after the play-test:** AC-M19-17 to 21 (revised) and 23, from `slice6.patch`. Criteria: `docs/acceptance/M19-usability.md`; decisions and mock-ups: `docs/ideas/m19b2-playtest-decisions.md`, `docs/design/m19b2-guide-card.md`. When merging `main` (planning branch, PR #84), the criteria file kept this branch's revisions.
+- **Where:** `src/learning/guide.ts` (steps, marks, when the wood ends; DOM-free), `src/ui/guide-panel.ts` (welcome and step cards), `layout-dom.ts` (where the cards go; the scene gives up 40 px at the top), marks in the renderer, `Builder.chainEnds`, `navigate` closes Force Analysis.
+- **Added 2026-12-23 (the user agreed, twice):** with Select or Erase on, `triangles` and `tops` say "Press **Build**", outline Build and show no marks, whichever material is chosen; "Press **Wood**" only with Build on. So the card never asks you to press Wood with a piece selected (that turns the piece into wood; the material buttons are unchanged). AC-M19-17 and 18 revised; tests written first.
+- **Size:** 361,904 of 362,000 bytes (96 spare). Ask the user before raising the limit. `main`'s one game change (`solver.ts`) made it a little smaller when measured earlier on 2026-12-23.
+- **Checked (2026-12-23, after the second play-test changes):** unit and integration 733, lint, types, trace, M19b2's tests with the size test, AC-M14-30, and all 15 end-to-end pass. The last full acceptance run passed on `fd5ae99`, before the changes since.
+- **WF-05's single-file test** now dismisses the guide first, as WF-10 does (revised, the user agreed): the card moves the view, so its clicks missed.
+- **Second play-test (2026-12-23, both agreed, built):** `guide-again` says "Show me the guide"; in `tops`, two unjoined neighbours further apart than wood's 2 m give "{n} and {n+1} are too far apart to join. Press **Select** and drag them closer." (first such pair; before every other `tops` text; marks show in any tool; both named marks keep their numbers). Rebuilding the triangles is deliberately not mentioned. Fixture `tests/fixtures/m19/far-tops.json`.
+- **Play-tested by the user, 2026-12-23: "looks good"** (the user's part of AC-M19-22).
+- **Next:** the fresh players (the rest of AC-M19-22: 2 or 3 who have never played, one on a real iPad), then sign-off. Fixes from that are a new branch from `main` and a new PR. Before marking M19 `done`, see the typecheck note above. Size room is small: 113 bytes.

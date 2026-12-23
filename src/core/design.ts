@@ -63,6 +63,11 @@ export function designCost(
   return Math.round(Math.round(total * 1e6) / 1e6);
 }
 
+/** A design as two are compared (editor.design is a copy each time): its joints, members and piers. */
+export function designKey(d: Design): string {
+  return JSON.stringify([d.joints, d.members, [...(d.piers ?? [])].sort()]);
+}
+
 export function serializeDesign(design: Design): string {
   return JSON.stringify(design, null, 2);
 }

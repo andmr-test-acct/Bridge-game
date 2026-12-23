@@ -5,6 +5,7 @@ import type { Vec2 } from '../core/geometry';
 import type { Anchor } from '../core/level';
 import { MATERIALS } from '../core/materials';
 import type { Game } from '../game';
+import type { GuideMark } from '../learning/guide';
 import { analysisArrows } from './analysis-arrows';
 import { analysisLabels, type DrawnLabel } from './analysis-labels';
 import { getSceneryLayers } from './scenery-draw';
@@ -57,6 +58,13 @@ let lastEffects: Effect[] = [];
 export const getDrawnVehicles = (): DrawnVehicle[] => structuredClone(lastVehicles);
 export const getEffects = (): Effect[] => structuredClone(lastEffects);
 
+/** The guided First crossing's numbered marks on the last frame (M19b2, AC-M19-18; read by the test hook). */
+let lastMarks: GuideMark[] = [];
+export const getTourMarks = (): GuideMark[] => structuredClone(lastMarks);
+/** A mark's outer radius in px, rings included: the next one is bigger and has a second ring, not only another colour. */
+export const markRadiusPx = (state: GuideMark['state']): number => (state === 'next' ? 28 : 18);
+const MARK_COLOUR = '#b34f00';
+
 /** The width of a drawn member with its outline (px). */
 const outlinedWidth = (m: DrawnMember): number => m.width + (m.outline ? OUTLINE_PX * 2 : 0);
 
@@ -86,6 +94,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   const pos = editor.positions();
   lastDrawOrder = scenery;
   lastVehicles = [];
+  lastMarks = [];
   const effects = frameEffects(game, camera, fx);
   lastEffects = effects;
   if (builder.drag?.valid) pos.set(builder.drag.jointId, builder.drag.to);
@@ -195,6 +204,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
     const m = drawnMember(id);
     return m ? outlinedWidth(m) : 0;
   });
+  for (const m of (lastMarks = game.tourShown ? game.tourStep().marks : [])) drawMark(ctx, s(m), m);
 
   // Placement preview.
   const preview = ds.members.find((m) => m.id === null);
@@ -231,7 +241,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   if (result && !result.stable) {
     for (const id of result.freeJoints) {
       const p = pos.get(id);
-      if (!p) continue;
+      if (!p || lastMarks.some((m) => m.x === p.x && m.y === p.y)) continue; // the guide's number stays readable
       // A white halo (2 px wider each side) first, so the ring shows against the dark road and the ground (AC-M13-25).
       const r = Math.max(FREE_RING_RADIUS, jointR + 4);
       circle(ctx, s(p), r, null, '#ffffff', FREE_RING_WIDTH + 4);
@@ -260,6 +270,25 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
     if (l.kind === 'force') forceLabel(ctx, l, l.overloaded ? STRESS_COLOURS.danger : l.arrowKind === 'reaction' ? DESIGN_COLOURS.reaction : l.arrowKind === 'load' ? DESIGN_COLOURS.load : DESIGN_COLOURS.memberArrow);
     else idLabel(ctx, l.id, l.at, l.kind === 'joint');
   }
+}
+
+/** A numbered mark: an ink ring and a white halo, so it reads over anything; a tick once done. */
+function drawMark(ctx: CanvasRenderingContext2D, p: Vec2, m: GuideMark): void {
+  const next = m.state === 'next';
+  const r = next ? 17 : 14;
+  if (next) {
+    circle(ctx, p, 25, null, '#fff', 6);
+    circle(ctx, p, 25, null, MARK_COLOUR, 3);
+  }
+  circle(ctx, p, r + 2, null, '#fff', 4);
+  circle(ctx, p, r, next ? MARK_COLOUR : '#fff', INK, 2);
+  ctx.save();
+  ctx.fillStyle = next ? '#fff' : INK;
+  ctx.font = `800 ${next ? 21 : 17}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(m.state === 'done' ? '✓' : String(m.n), p.x, p.y + 1);
+  ctx.restore();
 }
 
 /** What See it marks (M9, AC-M9-14): a halo round members, rings round anchors, joints and points, a dashed line across a gap. */
