@@ -23,9 +23,9 @@ describe('calibrate.yml: the check runs in parallel parts that cover every level
     expect(parts).toHaveLength([...cal.matchAll(/^ +- \{ part:/gm)].length);
   });
 
-  it('names only levels that exist, and checks every level of every pack exactly once (the stone levels too)', () => {
+  it('names only levels that exist, and checks every level of every pack exactly once (the world levels too)', () => {
     const ids = loadEntries({ allPacks: true }).map((e) => idOf(e.raw)!);
-    expect(ids).toEqual(expect.arrayContaining(['stone-arch', 'stone-viaduct']));
+    expect(ids).toEqual(expect.arrayContaining(['stone-arch', 'stone-viaduct', 'railway-truss']));
     for (const id of parts.flatMap((p) => p.ids)) expect(ids).toContain(id);
     const checked = parts.flatMap((p) => ids.filter((id) => p.ids.includes(id) === (p.option === '--only')));
     expect([...checked].sort()).toEqual([...ids].sort());

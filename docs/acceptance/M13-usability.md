@@ -42,7 +42,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - `layoutRects(viewport, open): Layout` is DOM-free. It returns the rectangle of each region and the **free scene rectangle** (`freeRect`), in CSS pixels.
   - The regions are `top-bar` (toolbar, level title and HUD), `analysis-bar` (Force Analysis's bar, under the top bar), `left-rail` (level note and hints), `right-rail` (the explanation panel) and `bottom-band` (the result panel, the replay bar and the free body diagram).
   - The DOM panels are placed from it. `topLeftColumn` is replaced.
-- **Framing** (`src/render/camera.ts`): `frameScene(camera, sceneBox, freeRect)`, where `sceneBox` is the level's **scene of interest**. That's the build area, every anchor, every pier slot's top, `road.start`, `road.end`, and the vehicles' starting positions (the front axle 1 m before the road, M5), with a 1 m margin.
+- **Framing** (`src/render/camera.ts`): `frameScene(camera, sceneBox, freeRect)`, where `sceneBox` is the level's **scene of interest**. That's the build area, every anchor, every pier slot's top, `road.start`, `road.end`, and the vehicles' starting positions (the front axle 1 m before the road, M5), with a 1 m margin. *Revised 2026-12-23 (the user, after the M18b2 play-test): of a train, only the locomotive's starting position counts (M18, AC-M18-58).*
 - **Builder** (`src/ui/builder.ts`): the starting material, `chain: Vec2 | null` (the joint the next member starts from), and `fitView()`.
 - **Editor** (`src/core/editor.ts`):
   - `buyPier(id)` attaches joints at the pier's top (AC-M13-08);

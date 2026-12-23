@@ -25,6 +25,7 @@ import { costOf, designIn, knownDesigns, referenceDesign, referenceFromFixture, 
 import { referenceFixture, shippedStoneArchRaw, type Json } from '../../support/m18-stone-data';
 import { loadKnownDesigns } from '../../../tools/lib/known';
 import { npmScript } from '../../support/validation';
+import { loadFixture } from '../../support/game'; // M18b2 revision
 
 type Spec = LevelSpec & { pack?: string; mood?: string; description?: string; hints?: { text: string[] }; why?: string; calibration?: { bestCost: number; seed?: number; steps?: number; fromKnown?: boolean; design?: unknown } };
 const spec = () => stoneArch() as Spec;
@@ -190,11 +191,10 @@ describe('AC-M18-13: calibration, stars and hints', () => {
   });
 
   // Revised 2026-12-19 (the user: hint 2 says where the first joint goes; hint 1 says the road may rise).
+  // Revised 2026-12-23 (the user: the world levels' hints are in plain English, AC-M18-55). // M18b2 revision
   it('AC-M18-13: hints 1 and 2 read exactly as the criterion says', () => {
-    expect(spec().hints?.text).toEqual([
-      "Stone holds well when it's squeezed, but only a little when it's pulled. Build an arch from ledge to ledge, mostly below the road. The road may rise a little in the middle.",
-      "Start the arch 1.5 m out from each ledge and 1 m above it, then rise gently until it touches the road in the middle. Stand short stone posts on the arch, and brace the panels near the banks: on a real bridge, the stone fill does that job.",
-    ]);
+    const wording = loadFixture<{ levels: Record<string, { hints: { text: string[] } }> }>('m18/wording-b2.json'); // M18b2 revision
+    expect(spec().hints?.text).toEqual(wording.levels['stone-arch'].hints.text); // M18b2 revision
   });
 
   it('AC-M18-13: lesson check: none: lessonsFor and runsFor of "stone-arch" are empty', () => {
@@ -248,15 +248,16 @@ describe('AC-M18-13: the tools on the world pack', () => {
     const r = npmScript('validate-levels', ['--pack', 'world'], 100_000);
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout).toContain('stone-arch');
-    expect(r.stdout).toMatch(/2 levels: 2 passed, 0 failed/); // M18b1 revision: the pack now has the Stone viaduct too
+    expect(r.stdout).toMatch(/3 levels: 3 passed, 0 failed/); // M18b2 revision: and the Railway truss
     expect(r.stdout).toMatch(/margin/);
     expect(r.stdout).not.toMatch(/✗/);
   });
 
+  // M18b2 revision: the Railway truss has no lesson check either, so there are two such rows.
   it('AC-M18-13: lessons --pack world prints one row "1 Stone arch  no lesson to check", the figures columns empty, and exits 0', { timeout: 120_000 }, () => {
     const r = npmScript('lessons', ['--pack', 'world'], 100_000);
     expect(r.status, r.stdout + r.stderr).toBe(0);
-    expect(r.stdout.match(/no lesson to check/g)?.length).toBe(1);
+    expect(r.stdout.match(/no lesson to check/g)?.length).toBe(2); // M18b2 revision
     expect(r.stdout).toMatch(/^\s*1 Stone arch\s+no lesson to check\s*$/m);
     expect(r.stdout, 'no dollar figures in the row').not.toMatch(/Stone arch.*\$/);
     expect(MATERIALS.masonry.name).toBe('Stone');

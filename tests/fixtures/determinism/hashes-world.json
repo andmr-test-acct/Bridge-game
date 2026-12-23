@@ -1,5 +1,5 @@
 {
- "note": "Written 2026-12-18 by M18a2 test-writer, from tests/fixtures/m18/stone-arch-draft.json with the stone entry of AC-M18-09 (scratch copy; src/ untouched): the Stone arch reference and its wrong attempt. Same format and hash as hashes.json (tests/support/m18-determinism.ts). Rewrite deliberately only, as hashes.json. Revised 2026-12-19 (the user: the Stone arch's ledges at -2 m, 0.25 m grid, the $3,111 reference): both runs re-hashed from tests/fixtures/m18/stone-arch-draft.json. Added 2026-12-19 (M18b1): stone-viaduct/reference and wrong/stone-viaduct, hashed from the shipped Stone viaduct (tests/support/m18-determinism.ts).",
+ "note": "Written 2026-12-18 by M18a2 test-writer, from tests/fixtures/m18/stone-arch-draft.json with the stone entry of AC-M18-09 (scratch copy; src/ untouched): the Stone arch reference and its wrong attempt. Same format and hash as hashes.json (tests/support/m18-determinism.ts). Rewrite deliberately only, as hashes.json. Revised 2026-12-19 (the user: the Stone arch's ledges at -2 m, 0.25 m grid, the $3,111 reference): both runs re-hashed from tests/fixtures/m18/stone-arch-draft.json. Added 2026-12-19 (M18b1): stone-viaduct/reference and wrong/stone-viaduct, hashed from the shipped Stone viaduct (tests/support/m18-determinism.ts). Added 2026-12-23 (M18b2): railway-truss/reference and wrong/railway-truss, hashed from the shipped Railway truss.",
  "runs": {
   "stone-arch/reference": {
    "frames": 330,
@@ -37,6 +37,34 @@
    "frames": 30,
    "checkpoints": [
     "b12c87523b1a9b7d"
+   ]
+  },
+  "railway-truss/reference": {
+   "frames": 900,
+   "checkpoints": [
+    "a706cc3b754640c5",
+    "0672fc5448abe19f",
+    "330f467a80e645ad",
+    "607aab4b2dc4f387",
+    "9a02503559700bf2",
+    "3e63e45983ee2853",
+    "5765ad4892a1fbec",
+    "bc12b0c643ebaf14",
+    "daa6aa2acb8f85d3",
+    "68b0b5fa2f1f0a69",
+    "4b2d5a1d75d3db20",
+    "bb9df62ceda754ec",
+    "4477c5fd495b4d88",
+    "5bbf770d49cb3e07",
+    "d9241bc07d8323be",
+    "d9241bc07d8323be"
+   ]
+  },
+  "wrong/railway-truss": {
+   "frames": 84,
+   "checkpoints": [
+    "4ccf5759e532700b",
+    "33ec0b4f771ff71e"
    ]
   }
  }

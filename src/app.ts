@@ -349,22 +349,24 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     drawnReduced = env.reducedMotion;
     const look: SceneryLook = game.replay ? 'replay' : game.test ? 'test' : game.analysis.open ? 'fa' : 'build';
     const scenery = sceneryOf(game.level, camera, { sunAt, look, clock: env.clock, reducedMotion: env.reducedMotion, gridSize: game.builder.gridSize, coarsePointer: env.coarsePointer });
+    // With the sandbox's chosen vehicle, so the land runs on under its train too.
+    const land = game.vehicleLevel;
     let cache: SceneryLayers | null = null;
     if (!cacheOn) cacheState = 'off';
     else if (game.screen !== 'build') cacheState = 'stale'; // the menu and the level list cover the canvas: no rebuild behind them
     else {
       const vp = camera.viewport;
-      const step = cacheStep(cacheRule, { level: game.level, width: vp.width, height: vp.height, dpr, centerX: camera.center.x, centerY: camera.center.y, zoom: camera.zoom }, t0);
+      const step = cacheStep(cacheRule, { level: game.level, train: land.vehicles?.[0] === 'locomotive', width: vp.width, height: vp.height, dpr, centerX: camera.center.x, centerY: camera.center.y, zoom: camera.zoom }, t0);
       cacheRule = step.rule;
       cacheState = step.state;
       if (step.rebuild) {
         cacheLayers = typeof document === 'undefined' ? null : layersOf(cacheLayers, canvas.width, canvas.height);
-        if (cacheLayers) buildSceneryLayers(cacheLayers, camera, game.level, scenery, dpr);
+        if (cacheLayers) buildSceneryLayers(cacheLayers, camera, land, scenery, dpr);
         recorder.rebuild(performance.now() - t0);
       }
       if (step.state === 'valid') cache = cacheLayers;
     }
-    drawScenery(ctx, camera, game.level, scenery, dpr, { cache });
+    drawScenery(ctx, camera, land, scenery, dpr, { cache });
     // Everything after the grid is drawn only above the water line, so a pier stands in the river (AC-M14-20).
     drawDesign(ctx, camera, game, scenery.floor.clipY, { scenery, freeRect: freeRect(), reducedMotion: env.reducedMotion, clock: env.clock, snaps });
     canvas.classList?.toggle('erasing', game.builder.eraseIds().size > 0);

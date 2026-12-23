@@ -39,6 +39,8 @@ function overLength(l: LevelSpec, d: ReturnType<typeof designOn>): string[] {
   return d.members.filter((m) => Math.hypot(pos.get(m.a)!.x - pos.get(m.b)!.x, pos.get(m.a)!.y - pos.get(m.b)!.y) > MATERIALS[m.material].maxLength + 1e-9).map((m) => m.id);
 }
 const NEW_HINT = 'Buy two piers, and build three short arches. Which two is up to you.';
+// Revised 2026-12-23 (the user: plain-English hints, AC-M18-55). The shipped level names the two piers; the M18b3 draft keeps the old words. // M18b2 revision
+const PLAIN_HINT = 'Buy two piers, one on each side of the middle, and build three short arches.'; // M18b2 revision
 
 /** One stored design for a pier set that wins and passes the margin, at no more than the cheapest legal cost found. */
 function checkKnown(l: LevelSpec, known: KnownB3[]) {
@@ -116,8 +118,8 @@ describe('AC-M18-52: the shipped Stone viaduct', () => {
     expect(costOf(l, viaductWrong(l))).toBe(9179);
   });
 
-  it('AC-M18-52: hint 1 is "Buy two piers, and build three short arches. Which two is up to you."', () => {
-    expect(stoneViaduct().hints!.text[0]).toContain(NEW_HINT);
+  it('AC-M18-52: hint 1 is "Buy two piers, one on each side of the middle, and build three short arches."', () => { // M18b2 revision
+    expect(stoneViaduct().hints!.text[0]).toContain(PLAIN_HINT); // M18b2 revision
   });
 
   it('AC-M18-52: the known designs are at tests/fixtures/known-designs/stone-viaduct.json: one for each of the four pier sets (8+16, 8+18, 6+18, 6+16), at no more than $9,177, $9,802, $9,802 and $9,728; each wins and passes the margin on the shipped level', () => {
