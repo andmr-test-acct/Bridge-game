@@ -719,7 +719,7 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 
 ## M18b2: the train and the Railway truss
 
-**Status:** built 2026-12-23 (AC-M18-22 to 26 and 55 to 57); play-tested the same day, and the three changes asked for are built (AC-M18-58 to 60, below). The sign-off (AC-M18-27) is still to come. Branch `claude/bridge-m18b2-build`.
+**Status:** **built and signed off 2026-12-23** (the user; AC-M18-22 to 27 and 55 to 57, with AC-M18-58 to 60 from the play-test). Branch `claude/bridge-m18b2-build`.
 
 **Conventions (M18b2):**
 - **Vehicles** (`src/core/vehicles.ts`): `VEHICLE_IDS = ['car', 'truck', 'heavy-truck', 'locomotive', 'wagon']` (appended). New constant `ROAD_VEHICLE_IDS = ['car', 'truck', 'heavy-truck'] as const` (the main pack's vehicles; tests that loop over "every vehicle" use it, as `MAIN_MATERIAL_IDS` in M18a).
@@ -804,9 +804,10 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 - **Browser:** the train drawn (types, colours, roundels), the Force Analysis ghost, the Railway truss by touch, and the sandbox train by touch.
 
 ### Manual sign-off (M18b2)
-- [ ] The train looks like a train (locomotive and two wagons), reads apart from the trucks, and its crossing (about 19 s) doesn't drag.
+*Signed off 2026-12-23 (the user), after the play-test, the three changes (AC-M18-58 to 60) and a new background. The user did not comment on the second and fourth lines.*
+- [x] The train looks like a train (locomotive and two wagons), reads apart from the trucks, and its crossing (about 19 s) doesn't drag.
 - [ ] "The train fell into the gap" and "Wagon 2, rear axle" read naturally.
-- [ ] Railway truss: the hint about the whole train helps; building above and below the track feels natural; the budget and stars feel fair.
+- [x] Railway truss: the hint about the whole train helps; building above and below the track feels natural; the budget and stars feel fair.
 - [ ] In the sandbox, the train is fun on your own bridges (question 3).
 
 ### Build record (M18b2, 2026-12-23; decisions made while building, none changes a number or an approved criterion)
