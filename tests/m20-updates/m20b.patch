@@ -1,0 +1,659 @@
+diff --git a/tests/acceptance/m05/run-end.spec.ts b/tests/acceptance/m05/run-end.spec.ts
+index 8b4592e..507946b 100644
+--- a/tests/acceptance/m05/run-end.spec.ts
++++ b/tests/acceptance/m05/run-end.spec.ts
+@@ -5,6 +5,7 @@
+ // (getSim().ended), nothing moves and only Reset works. A toggle button data-testid="test-speed" next to Test
+ // switches the starting speed between Normal and Slow-mo ¼× (aria-pressed="true" when slow).
+ import { expect, test, type Page } from '@playwright/test';
++import { runAt } from '../../support/test-speed'; // M20b revision
+ import { byTestId, loadFixture, openLevel, useTestBuild } from '../../support/game';
+ import type { SimInfo } from '../../support/hook';
+ import { simM7 } from '../../support/hook-m07';
+@@ -45,12 +46,12 @@ for (const [material, vehicle, outcome] of [
+     await page.waitForTimeout(500);
+     expect(JSON.stringify(await sim(page))).toBe(ended);
+     expect((await sim(page))!.time).toBe(atResult);
+-    for (const id of ['sim-pause', 'sim-play', 'sim-slowmo']) await expect(byTestId(page, id)).toBeDisabled();
+-    await expect(byTestId(page, 'sim-reset')).toBeEnabled();
++    // M20b revision: the result panel's Back to build is the way back, so the Test bar's buttons have gone (AC-M20-28).
++    for (const id of ['sim-pause', 'sim-slowmo', 'sim-reset']) await expect(byTestId(page, id)).toBeHidden();
+     // From M6 (AC-M6-13) the result panel appears over the stopped run, and leaving it is the way back to Build.
+     const panel = byTestId(page, 'result-panel');
+-    if (await panel.isVisible()) await byTestId(page, 'result-back').click();
+-    else await byTestId(page, 'sim-reset').click();
++    await expect(panel).toBeVisible(); // M20b revision
++    await byTestId(page, 'result-back').click();
+     expect(await sim(page)).toBeNull();
+   });
+ }
+@@ -64,7 +65,7 @@ test('AC-M5-24: choosing Slow-mo before a test starts it at 0.25×; the choice i
+ 
+   await byTestId(page, 'test-start').click();
+   expect((await sim(page))!).toMatchObject({ speed: 0.25, paused: false });
+-  await byTestId(page, 'sim-play').click(); // the Test bar still changes the speed during a run
++  await runAt(page, 1); // the Test bar still changes the speed during a run (M20b revision)
+   expect((await sim(page))!.speed).toBe(1);
+   await byTestId(page, 'sim-reset').click();
+ 
+diff --git a/tests/acceptance/m05/test-mode.spec.ts b/tests/acceptance/m05/test-mode.spec.ts
+index 9536627..787349d 100644
+--- a/tests/acceptance/m05/test-mode.spec.ts
++++ b/tests/acceptance/m05/test-mode.spec.ts
+@@ -1,5 +1,6 @@
+ // M5 acceptance: Test mode in the browser (AC-M5-15 to AC-M5-17).
+ import { expect, test, type Page } from '@playwright/test';
++import { runAt } from '../../support/test-speed'; // M20b revision
+ import { byTestId, design, loadFixture, openLevel, useTestBuild } from '../../support/game';
+ import type { SimInfo } from '../../support/hook';
+ 
+@@ -57,13 +58,11 @@ test('AC-M5-16: Pause stops time; Slow-mo runs at 0.25× (±5%); Play resumes',
+   expect((await sim(page))!.paused).toBe(true);
+   expect(await simSecondsOver(page, 500)).toBe(0);
+ 
+-  await byTestId(page, 'sim-slowmo').click();
+-  expect((await sim(page))!).toMatchObject({ paused: false, speed: 0.25 });
++  await runAt(page, 0.25); // M20b revision
+   const slow = await simSecondsOver(page, 4000);
+   expect(Math.abs(slow - 1) / 1, `slow motion gave ${slow.toFixed(3)} s in 4 s`).toBeLessThanOrEqual(0.05);
+ 
+-  await byTestId(page, 'sim-play').click();
+-  expect((await sim(page))!).toMatchObject({ paused: false, speed: 1 });
++  await runAt(page, 1); // M20b revision
+   expect(await simSecondsOver(page, 1000)).toBeGreaterThan(0.8);
+ });
+ 
+diff --git a/tests/acceptance/m06/result.spec.ts b/tests/acceptance/m06/result.spec.ts
+index 2d95cd0..9627047 100644
+--- a/tests/acceptance/m06/result.spec.ts
++++ b/tests/acceptance/m06/result.spec.ts
+@@ -9,6 +9,7 @@
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { expect, test, type Page } from '@playwright/test';
++import { runAt } from '../../support/test-speed'; // M20b revision
+ import { analysis, byTestId, design, editor, loadFixture, openLevel, useTestBuild } from '../../support/game';
+ import type { SimInfo } from '../../support/hook';
+ import { openApp, passWithReference, result, runTest, startLevel, starterLevel, useDesign } from '../../support/loop';
+@@ -95,7 +96,7 @@ test('AC-M6-13: the starting speed and vehicle choice are kept; the sandbox pane
+   await byTestId(page, 'test-speed').click(); // Slow-mo start
+   await byTestId(page, 'test-start').click();
+   expect((await sim(page))!.speed).toBe(0.25);
+-  await byTestId(page, 'sim-play').click(); // finish at normal speed
++  await runAt(page, 1); // finish at normal speed (M20b revision)
+   await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
+   await expect(byTestId(page, 'result-stars')).toBeHidden();
+   await byTestId(page, 'result-back').click();
+diff --git a/tests/acceptance/m07/frames.spec.ts b/tests/acceptance/m07/frames.spec.ts
+index 0a69ea9..2bc67ac 100644
+--- a/tests/acceptance/m07/frames.spec.ts
++++ b/tests/acceptance/m07/frames.spec.ts
+@@ -11,6 +11,7 @@
+ // frame up to the failure is seen; it then finishes at 1×.
+ import { expect, test, type Page } from '@playwright/test';
+ import { BROKEN_COLOUR, STRESS_COLOURS, STRESS_THRESHOLDS } from '../../../src/render/stress-colours';
++import { runAt } from '../../support/test-speed'; // M20b revision
+ import { byTestId, loadDesignFixture, loadFixture, openLevel, useTestBuild } from '../../support/game';
+ import { replay, simM7, type ReplayInfo } from '../../support/hook-m07';
+ import { runTest, useDesign } from '../../support/loop';
+@@ -48,10 +49,10 @@ async function liveWoodRun(page: Page, pauseAfter = 40) {
+   expect(paused.paused).toBe(true);
+   await page.waitForTimeout(200);
+   expect((await simM7(page))!.frame, 'paused').toBe(paused.frame);
+-  await byTestId(page, 'sim-slowmo').click();
++  await runAt(page, 0.25); // M20b revision
+   await expect.poll(() => firstBrokenSample(page), { timeout: 30_000 }).not.toBeNull();
+   const b = (await firstBrokenSample(page))!;
+-  await byTestId(page, 'sim-play').click();
++  await runAt(page, 1); // M20b revision
+   await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
+   const result = (await page.evaluate(() => window.__bridgeTest!.getResult()))!;
+   const frames = await sampledFrames(page);
+diff --git a/tests/acceptance/m07/opening.spec.ts b/tests/acceptance/m07/opening.spec.ts
+index 088f10b..036756a 100644
+--- a/tests/acceptance/m07/opening.spec.ts
++++ b/tests/acceptance/m07/opening.spec.ts
+@@ -11,6 +11,7 @@
+ // Hook: getReplay() (null unless the replay is open) and getSim().frame / .joints: see tests/support/hook-m07.ts.
+ // The replay is dropped whenever you return to Build, by any route, and whenever another level is loaded.
+ import { expect, test, type Page } from '@playwright/test';
++import { runAt } from '../../support/test-speed'; // M20b revision
+ import { trackProblems, expectNoProblems } from '../../support/browser';
+ import { analysis, byTestId, design, editor, loadFixture, useTestBuild } from '../../support/game';
+ import { replay, simM7 } from '../../support/hook-m07';
+@@ -74,7 +75,7 @@ test('AC-M7-09: with Slow-mo chosen as the starting speed, a win replays at 0.25
+   await byTestId(page, 'test-speed').click(); // Slow-mo ¼× start
+   await byTestId(page, 'test-start').click();
+   expect((await simM7(page))!.speed).toBe(0.25);
+-  await byTestId(page, 'sim-play').click(); // finish the run at 1×; the starting speed is still Slow-mo
++  await runAt(page, 1); // finish the run at 1×; the starting speed is still Slow-mo (M20b revision)
+   await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
+   const opened = await clickAndRead(page, 'result-replay');
+   expect(opened).toMatchObject({ frame: 0, playing: true, speed: 0.25 });
+diff --git a/tests/acceptance/m12/layout.spec.ts b/tests/acceptance/m12/layout.spec.ts
+index a7b5646..7025cb4 100644
+--- a/tests/acceptance/m12/layout.spec.ts
++++ b/tests/acceptance/m12/layout.spec.ts
+@@ -3,6 +3,7 @@
+ // M12 acceptance: iPad layout (AC-M12-13), no browser interference (AC-M12-14), Test mode and Force Analysis by
+ // touch (AC-M12-17, AC-M12-18), and an on-screen control for every keyboard shortcut (AC-M12-19).
+ import { expect, test, type Locator, type Page } from '@playwright/test';
++import { runAt } from '../../support/test-speed'; // M20b revision
+ import { analysis, byTestId, clickAt, design, editor, loadFixture, openLevel, toScreen, useTestBuild } from '../../support/game';
+ import type { SimInfo } from '../../support/hook';
+ import { Fingers, IPAD, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
+@@ -200,10 +201,8 @@ test('AC-M12-19: every keyboard shortcut has an on-screen control that works by
+   await byTestId(page, 'test-start').tap();
+   await byTestId(page, 'sim-pause').tap();
+   expect((await sim(page))!.paused).toBe(true);
+-  await byTestId(page, 'sim-slowmo').tap();
+-  expect((await sim(page))!).toMatchObject({ paused: false, speed: 0.25 });
+-  await byTestId(page, 'sim-play').tap();
+-  expect((await sim(page))!.speed).toBe(1);
++  await runAt(page, 0.25, 'tap'); // M20b revision
++  await runAt(page, 1, 'tap'); // M20b revision
+   await byTestId(page, 'sim-reset').tap();
+   expect(await sim(page)).toBeNull();
+   await clickAt(page, { x: 6, y: 3 }); // (mouse still works too)
+diff --git a/tests/acceptance/m13/cards.spec.ts b/tests/acceptance/m13/cards.spec.ts
+index 13965ed..a872a70 100644
+--- a/tests/acceptance/m13/cards.spec.ts
++++ b/tests/acceptance/m13/cards.spec.ts
+@@ -49,7 +49,10 @@ async function expectSelectable(page: Page, l: Locator, what: string) {
+   expect(await userSelect(l), `${what}: user-select`).toBe('text');
+   await l.first().click({ clickCount: 3 });
+   const sel = await page.evaluate(() => window.getSelection()?.toString() ?? '');
+-  expect(norm(sel), `${what}: selecting it gives its text`).toBe(norm((await l.first().innerText()) ?? ''));
++  const text = (await l.first().innerText()) ?? '';
++  // M20b revision: each star target has its own line (AC-M20-34), and a triple click selects one line.
++  if (what === 'result-thresholds') expect(text.split('\n').map(norm), `${what}: selecting it gives one of its lines`).toContain(norm(sel));
++  else expect(norm(sel), `${what}: selecting it gives its text`).toBe(norm(text));
+   await page.evaluate(() => window.getSelection()?.removeAllRanges());
+ }
+ 
+diff --git a/tests/acceptance/m13/layout.spec.ts b/tests/acceptance/m13/layout.spec.ts
+index 0108476..3af7cc2 100644
+--- a/tests/acceptance/m13/layout.spec.ts
++++ b/tests/acceptance/m13/layout.spec.ts
+@@ -298,11 +298,12 @@ for (const [name, size, dims] of VIEWPORTS) {
+       await expectSame(idle, 'Erase on'); // M19a revision
+       await byTestId(page, 'tool-build').click(); // M19a revision
+       await byTestId(page, 'test-start').click();
+-      await expectSame(idle, 'Test mode');
++      await expect(byTestId(page, 'tool-build'), 'M20b revision: the toolbar isn’t shown during a test').toBeHidden();
+       await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
+       await openReplay(page);
+-      await expectSame(idle, 'the replay');
++      await expect(byTestId(page, 'tool-build'), 'M20b revision: nor in the replay').toBeHidden();
+       await byTestId(page, 'replay-build').click();
++      await expectSame(idle, 'back in Build'); // M20b revision
+ 
+       // Over budget: the reference with a costly extra member.
+       const raw = frozenBundledJson('river-crossing') as unknown as { budget: number; reference: { members: { id: string; a: string; b: string; material: string }[] } };
+@@ -365,14 +366,14 @@ for (const [name, size, dims] of VIEWPORTS) {
+ 
+     // ---- AC-M13-05 ----
+ 
+-    test(`AC-M13-05: ${name}: the hint panel takes the rail's height below the level note; each new hint scrolls fully into view, hint 4's buttons too`, async ({ page }) => {
++    test(`AC-M13-05: ${name}: the hint panel sits below the level note, as tall as its text; each new hint scrolls fully into view, hint 4's buttons too`, async ({ page }) => {
+       await openAt(page, build.url(), size, 'first-crossing');
+       await revealTo(page, 1);
+       const rail = (await byTestId(page, 'left-rail').boundingBox())!;
+       const note = await byTestId(page, 'level-note').boundingBox();
+       const panel = await boxOf(page, 'hint-panel');
+       expect(panel.y, 'below the level note').toBeGreaterThanOrEqual((note ? note.y + note.height : rail.y) - 0.5);
+-      expect(panel.y + panel.height, 'down to the rail’s bottom: not capped at 26 %').toBeCloseTo(rail.y + rail.height, 0);
++      expect(panel.y + panel.height, 'inside the rail (M20b revision: as tall as its text, AC-M20-35)').toBeLessThanOrEqual(rail.y + rail.height + 0.5);
+       for (let n = 2; n <= 4; n++) {
+         await revealTo(page, n);
+         const item = page.locator(`[data-testid="hint-item"][data-index="${n}"]`);
+diff --git a/tests/acceptance/m14/chrome-buttons.spec.ts b/tests/acceptance/m14/chrome-buttons.spec.ts
+index d640cbf..e5af13b 100644
+--- a/tests/acceptance/m14/chrome-buttons.spec.ts
++++ b/tests/acceptance/m14/chrome-buttons.spec.ts
+@@ -52,7 +52,8 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+       let disabled = 0;
+       const toggleWeights = new Set<string>();
+       await walkAll(page, build.url(), vp.size, async (state: StateName) => {
+-        const toolbarIds = new Set((await factsOf(page, '#ui .toolbar button')).map((t) => t.testid));
++        if (state === 'test') await page.mouse.move(vp.size.width / 2, vp.size.height / 2); // M20b revision: off Back to build, which is where Test was pressed
++        const toolbarIds = new Set((await factsOf(page, '#ui .top-bar button')).map((t) => t.testid)); // M20b revision: the Test bar's too
+         for (const f of await factsOf(page, BUTTONS)) {
+           const id = f.testid ?? f.text;
+           const where = `${state}: ${id}`;
+diff --git a/tests/acceptance/m14/chrome-fit.spec.ts b/tests/acceptance/m14/chrome-fit.spec.ts
+index 26d6f3a..1dfc816 100644
+--- a/tests/acceptance/m14/chrome-fit.spec.ts
++++ b/tests/acceptance/m14/chrome-fit.spec.ts
+@@ -123,7 +123,10 @@ for (const vp of VIEWPORTS) {
+         const [bar2] = await factsOf(page, '#ui .top-bar');
+         if (bar2) {
+           expect(bar2.style.borderBottom, `${state}: restyled top bar`).toBe('2px solid rgb(30, 27, 46)');
+-          expect(Math.abs(bar2.rect.height - TOP_BAR[vp.name]), `${state}: the top bar is ${bar2.rect.height} px`).toBeLessThanOrEqual(0.5);
++          // M20b revision: one row high from the start of a test until you're back in Build (AC-M20-29).
++          const oneRow = ['test', 'result-pass', 'result-fail', 'replay', 'replay-fail', 'explain', 'explain-open'].includes(state);
++          const high = oneRow ? (TOP_BAR[vp.name] > 100 ? 56 : 46) : TOP_BAR[vp.name];
++          expect(Math.abs(bar2.rect.height - high), `${state}: the top bar is ${bar2.rect.height} px`).toBeLessThanOrEqual(0.5);
+           barsSeen++;
+         }
+       });
+@@ -174,6 +177,8 @@ test.describe('iPad touch', () => {
+       // Behind a dialog's dim the screen's controls can't be reached (that is what the dim is for): there, only the dialog's own.
+       const modal = state === 'clear-dialog' ? 'clear-confirm' : state === 'hint-dialog' ? 'hint-confirm' : null;
+       const sel = modal ? `[data-testid="${modal}"] button` : state === 'menu' || state === 'level-select' ? '#ui .screen:not([hidden]) button' : '#ui button, #ui select';
++      // M20b revision: the explanation is taller beside a one-row bar, and opening The physics leaves its Close half scrolled out.
++      if (state === 'see-it') await byTestId(page, 'card-close').scrollIntoViewIfNeeded();
+       const controls = await page.evaluate((q) => {
+         const out: { id: string; x: number; y: number; w: number; h: number; scrolledOut: boolean; topmost: boolean }[] = [];
+         for (const el of Array.from(document.querySelectorAll<HTMLElement>(q))) {
+diff --git a/tests/acceptance/m14/chrome-icons.spec.ts b/tests/acceptance/m14/chrome-icons.spec.ts
+index cf6154c..3deb72e 100644
+--- a/tests/acceptance/m14/chrome-icons.spec.ts
++++ b/tests/acceptance/m14/chrome-icons.spec.ts
+@@ -32,18 +32,16 @@ const TABLE: Record<string, { icon: string; words: string; after?: boolean }> =
+   'card-close': { icon: 'close', words: 'Close' },
+   'replay-close': { icon: 'close', words: 'Result' },
+   'test-start': { icon: 'play', words: 'Test' },
+-  'sim-play': { icon: 'play', words: 'Play' },
+   'replay-play': { icon: 'play', words: 'Play' },
+   'replay-step-forward': { icon: 'step-forward', words: 'Step', after: true },
+   'replay-step-back': { icon: 'step-back', words: 'Step' },
+-  'sim-pause': { icon: 'pause', words: 'Pause' },
++  'sim-pause': { icon: 'pause', words: 'Pause' }, // M20b revision: 'sim-play' is the same button, paused (AC-M20-30)
+   'replay-pause': { icon: 'pause', words: 'Pause' },
+-  'sim-reset': { icon: 'stop', words: 'Reset' },
+   'replay-prev-mark': { icon: 'mark-prev', words: 'Mark' },
+   'replay-next-mark': { icon: 'mark-next', words: 'Mark', after: true },
+   'replay-jump-failure': { icon: 'warning', words: 'Failure' },
+   'result-replay': { icon: 'replay', words: 'Replay' },
+-  'result-next': { icon: 'arrow-right', words: 'Next level', after: true },
++  'result-next': { icon: 'arrow-right', words: 'Next level: .+', after: true }, // M20b revision
+   'level-select-back': { icon: 'arrow-left', words: 'Menu' },
+   'hint-more': { icon: 'chevron-down', words: 'More below', after: true },
+ };
+@@ -70,7 +68,7 @@ function iconFacts(page: Page, id: string): Promise<IconFacts> {
+     if (!el || el.getBoundingClientRect().width === 0 || getComputedStyle(el).visibility === 'hidden') return { found: false } as IconFacts;
+     const svgs = Array.from(el.querySelectorAll<SVGElement>('svg[data-icon]'));
+     const svg = svgs[0];
+-    const out: IconFacts = { found: true, count: svgs.length, icon: svg?.getAttribute('data-icon') ?? null, ariaHidden: svg?.getAttribute('aria-hidden') ?? null, size: [0, 0], attrs: {}, inToolbar: !!el.closest('.toolbar'), words: '', name: el.getAttribute('aria-label'), gap: null, after: null };
++    const out: IconFacts = { found: true, count: svgs.length, icon: svg?.getAttribute('data-icon') ?? null, ariaHidden: svg?.getAttribute('aria-hidden') ?? null, size: [0, 0], attrs: {}, inToolbar: !!el.closest('.top-bar') /* M20b revision: the Test bar's too */, words: '', name: el.getAttribute('aria-label'), gap: null, after: null };
+     for (const a of ['viewBox', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin']) out.attrs[a] = svg?.getAttribute(a) ?? null;
+     if (svg) {
+       const r = svg.getBoundingClientRect();
+@@ -159,6 +157,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+         // Tooltips are unchanged (the hint button's title is AC-M14-35's).
+         for (const [id, title] of Object.entries(TITLES[state] ?? {})) {
+           if (id === 'hint-button' || id === 'delete') continue; // M19a revision: no Delete button
++          if (id === 'sim-play' || (id.startsWith('sim-') && state !== 'test')) continue; // M20b revision: one button with Pause; they go once the result is up
+           // Revised 2026-12-09 (M14e1 build; the user agreed): titles.json kept the last control per id, so read the last.
+           const now = await byTestId(page, id).last().getAttribute('title');
+           expect(now, `${state}: title of ${id}`).toBe(title);
+diff --git a/tests/acceptance/m14/chrome-icons.test.ts b/tests/acceptance/m14/chrome-icons.test.ts
+index d8a82f2..dd9b4d4 100644
+--- a/tests/acceptance/m14/chrome-icons.test.ts
++++ b/tests/acceptance/m14/chrome-icons.test.ts
+@@ -110,9 +110,8 @@ describe('AC-M14-33: the icon data', () => {
+       'replay-play': 'play',
+       'replay-step-forward': 'step-forward',
+       'replay-step-back': 'step-back',
+-      'sim-pause': 'pause',
++      'sim-pause': 'pause', // M20b revision: 'sim-reset' has no icon
+       'replay-pause': 'pause',
+-      'sim-reset': 'stop',
+       'replay-prev-mark': 'mark-prev',
+       'replay-next-mark': 'mark-next',
+       'replay-jump-failure': 'warning',
+diff --git a/tests/acceptance/m14/chrome-panels.spec.ts b/tests/acceptance/m14/chrome-panels.spec.ts
+index d6a930e..1e610b5 100644
+--- a/tests/acceptance/m14/chrome-panels.spec.ts
++++ b/tests/acceptance/m14/chrome-panels.spec.ts
+@@ -27,7 +27,8 @@ import {
+ const build = useTestBuild();
+ const LIP = 'rgba(30, 27, 46, 0.18) 0px 3px 0px 0px';
+ const MUTED_RGB = 'rgb(91, 88, 112)';
+-const PANEL_IDS = ['level-note', 'hint-panel', 'explain-panel', 'result-panel', 'replay-bar', 'sim-bar', 'fbd-panel', 'hint-confirm', 'clear-confirm'];
++const PANEL_IDS = ['level-note', 'hint-panel', 'explain-panel', 'result-panel', 'replay-bar', 'fbd-panel', 'hint-confirm', 'clear-confirm'];
++// M20b revision: the Test bar is part of the top bar, not a panel (AC-M20-28).
+ const PANELS = PANEL_IDS.map((t) => `[data-testid="${t}"]`).join(', '); // M20c2 revision: the menu and level select are scenes, not panels (AC-M20-04, 09)
+ const BASELINE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m14e/baseline-boxes.json'), 'utf8')) as Record<string, Record<string, Record<string, number[]>>>;
+ const name = (f: ElementFacts) => f.testid ?? f.cls.split(' ')[0];
+@@ -158,7 +159,10 @@ for (const vp of VIEWPORTS) {
+           // M19b1 revision: the failed-test states load First crossing's file through the hook, so the note there holds the new,
+           // longer description: its height follows the words.
+           const newWords = k === 'level-note' && ['result-fail', 'replay-fail', 'explain', 'explain-open', 'see-it'].includes(state); // M19b1 revision
+-          const sides = newWords ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
++          // M20b revision: the result panel is laid out again (AC-M20-34), the hint panel is as tall as its text (AC-M20-35), and beside a
++          // result the explanation starts higher up, under the one-row Test bar (AC-M20-29).
++          const besideResult = k === 'explain-panel' && ['explain', 'explain-open'].includes(state);
++          const sides = k === 'result-panel' ? [0] : besideResult ? [0, 2] : newWords || k === 'hint-panel' ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
+           for (const i of sides) expect(near(now[i], was[i], 0.5), `${state}: ${k} ${['x', 'y', 'width', 'height'][i]} was ${was[i]}, now ${now[i]}`).toBe(true); // M18a2 revision
+           compared++;
+         }
+diff --git a/tests/acceptance/m18/size-m18a2.spec.ts b/tests/acceptance/m18/size-m18a2.spec.ts
+index 777848f..0732647 100644
+--- a/tests/acceptance/m18/size-m18a2.spec.ts
++++ b/tests/acceptance/m18/size-m18a2.spec.ts
+@@ -20,9 +20,9 @@ import { useSavedProgressOn } from '../../support/m18-packs'; // M20c2 revision
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+ // Revised 2026-12-19 (M18b1 build): 321,000 became 333,000, the same number as size.spec.ts (measured 332,561 after the cards, the book and the Stone viaduct).
+-const TARGET_M18A2 = 398_000; // M20a revision: was 392_000
++const TARGET_M18A2 = 400_000; // M20a revision: was 392_000 // M20b revision: was 398_000
+ 
+-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 398,000 bytes (M20a’s target; M18a2 had 321,000)', () => { // M20a revision (was 392,000)
++test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 400,000 bytes (M20a’s target; M18a2 had 321,000)', () => { // M20a revision (was 392,000)
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+diff --git a/tests/acceptance/m18/size-m18b2.spec.ts b/tests/acceptance/m18/size-m18b2.spec.ts
+index 34607c4..499dbc7 100644
+--- a/tests/acceptance/m18/size-m18b2.spec.ts
++++ b/tests/acceptance/m18/size-m18b2.spec.ts
+@@ -10,9 +10,9 @@ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+ // The replay fix's limit 362,500 + 7,500 (agreed 2026-12-23; was 369,500, and 364,400 before M19b2's play-test).
+-const TARGET_M18B2 = 398_000; // M20a revision: was 392_000
++const TARGET_M18B2 = 400_000; // M20a revision: was 392_000 // M20b revision: was 398_000
+ 
+-test('AC-M18-57: dist-single/bridge-game.html, with the Railway truss in it, is at most 398,000 bytes', () => { // M20a revision (was 392,000)
++test('AC-M18-57: dist-single/bridge-game.html, with the Railway truss in it, is at most 400,000 bytes', () => { // M20a revision (was 392,000)
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const text of ['railway-truss', 'locomotive']) expect(html.includes(text), `fixture check: a build with ${text}`).toBe(true);
+diff --git a/tests/acceptance/m18/size.spec.ts b/tests/acceptance/m18/size.spec.ts
+index 05dd8a5..a093129 100644
+--- a/tests/acceptance/m18/size.spec.ts
++++ b/tests/acceptance/m18/size.spec.ts
+@@ -27,9 +27,9 @@ const LIMIT = 430_000; // M20c1 revision: was 410_000
+ // Revised 2026-12-19 (M18b1 build; the criteria's "at most 330,000" was an estimate "to be measured", and the user left the number to the build):
+ // 321,000 became 333,000. Measured 332,561 (M18a2 320,245; +12,316: the Stone viaduct and the Stone arch's card about 3.4 KB, the card and book UI,
+ // the level-select button and the CSS about 8.9 KB).
+-const TARGET_M18A1 = 398_000; // M20a revision: was 392_000
++const TARGET_M18A1 = 400_000; // M20a revision: was 392_000 // M20b revision: was 398_000
+ 
+-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 398,000 bytes (M20a’s target; M18a2 had 321,000, M18a1 315,000)', () => { // M20a revision (was 392,000)
++test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 400,000 bytes (M20a’s target; M18a2 had 321,000, M18a1 315,000)', () => { // M20a revision (was 392,000)
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+diff --git a/tests/acceptance/m19/guide-fit.spec.ts b/tests/acceptance/m19/guide-fit.spec.ts
+index 6b41e5f..349e479 100644
+--- a/tests/acceptance/m19/guide-fit.spec.ts
++++ b/tests/acceptance/m19/guide-fit.spec.ts
+@@ -58,7 +58,8 @@ async function expectFits(page: Page, where: string, toolbar: Boxes, card = pane
+   const now = await toolbarBoxes(page);
+   const canvas = (await byTestId(page, 'scene-canvas').boundingBox())!;
+   const marks = (await guideMarks(page)).map((m) => ({ x: canvas.x + m.screen.x - m.radius, y: canvas.y + m.screen.y - m.radius, width: 2 * m.radius, height: 2 * m.radius }));
+-  for (const [id, b] of Object.entries(now)) {
++  // M20b revision: beside a result the toolbar isn't shown (AC-M20-28).
++  for (const [id, b] of (await byTestId(page, 'test-start').isVisible()) ? Object.entries(now) : []) {
+     expect(meet(box, b), `${where}: the card covers ${id}`).toBe(false);
+     for (const mark of marks) expect(meet(mark, b), `${where}: a mark covers ${id}`).toBe(false);
+     const was = toolbar[id];
+diff --git a/tests/acceptance/m19/lay-road-button.spec.ts b/tests/acceptance/m19/lay-road-button.spec.ts
+index b02fe91..c1fda7d 100644
+--- a/tests/acceptance/m19/lay-road-button.spec.ts
++++ b/tests/acceptance/m19/lay-road-button.spec.ts
+@@ -100,13 +100,13 @@ test('AC-M19-06: disabled in Test mode and in the replay, enabled again back in
+   await openForToolbar(page, build.url(), 'laptop', 'first-crossing');
+   await expectEnabled(page, 'before the test'); // an empty bridge, so road on the bridge isn't why it's disabled below
+   await byTestId(page, 'test-start').click();
+-  await expect(layRoad(page)).toBeVisible();
++  await expect(layRoad(page), 'M20b revision: the toolbar isn’t shown').toBeHidden();
+   await expect(layRoad(page), 'Test mode').toBeDisabled();
+   const panel = byTestId(page, 'result-panel');
+   await fastForwardUntil(page, () => panel.isVisible());
+   await expect(panel).toBeVisible({ timeout: 30_000 });
+   await openReplay(page);
+-  await expect(layRoad(page)).toBeVisible();
++  await expect(layRoad(page), 'M20b revision: nor in the replay').toBeHidden();
+   await expect(layRoad(page), 'the replay').toBeDisabled();
+   await byTestId(page, 'replay-build').click();
+   await expectEnabled(page, 'back in Build');
+diff --git a/tests/acceptance/m19/size-guide-fixes.spec.ts b/tests/acceptance/m19/size-guide-fixes.spec.ts
+index b841c12..be6d8cc 100644
+--- a/tests/acceptance/m19/size-guide-fixes.spec.ts
++++ b/tests/acceptance/m19/size-guide-fixes.spec.ts
+@@ -8,9 +8,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+-const TARGET = 398_000; // M20a revision: was 392_000
++const TARGET = 400_000; // M20a revision: was 392_000 // M20b revision: was 398_000
+ 
+-test('AC-M19-29: dist-single/bridge-game.html, with the guide fixes in it, is at most 398,000 bytes', () => { // M20a revision (was 392,000)
++test('AC-M19-29: dist-single/bridge-game.html, with the guide fixes in it, is at most 400,000 bytes', () => { // M20a revision (was 392,000)
+   const file = requireBuild('single');
+   expect(fs.readFileSync(file, 'utf8').includes('Want to start again?'), 'fixture check: a build with the guide fixes').toBe(true);
+   const bytes = fs.statSync(file).size;
+diff --git a/tests/acceptance/m19/size-m19a.spec.ts b/tests/acceptance/m19/size-m19a.spec.ts
+index 23ed575..a1a05dd 100644
+--- a/tests/acceptance/m19/size-m19a.spec.ts
++++ b/tests/acceptance/m19/size-m19a.spec.ts
+@@ -15,9 +15,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+-const TARGET_M19A = 398_000; // M20a revision: was 392_000
++const TARGET_M19A = 400_000; // M20a revision: was 392_000 // M20b revision: was 398_000
+ 
+-test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 398,000 bytes and within the 430,000 limit', () => { // M20a revision (was 392,000)
++test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 400,000 bytes and within the 430,000 limit', () => { // M20a revision (was 392,000)
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   expect(html.includes('tool-erase'), 'fixture check: a build with Erase').toBe(true);
+diff --git a/tests/acceptance/m19/size-m19b1.spec.ts b/tests/acceptance/m19/size-m19b1.spec.ts
+index cd357c8..60e147f 100644
+--- a/tests/acceptance/m19/size-m19b1.spec.ts
++++ b/tests/acceptance/m19/size-m19b1.spec.ts
+@@ -13,9 +13,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+-const TARGET_M19B1 = 398_000; // M20a revision: was 392_000
++const TARGET_M19B1 = 400_000; // M20a revision: was 392_000 // M20b revision: was 398_000
+ 
+-test('AC-M19-15: dist-single/bridge-game.html, with M19b1 in it, is at most 398,000 bytes and within the 430,000 limit', () => { // M20a revision (was 392,000)
++test('AC-M19-15: dist-single/bridge-game.html, with M19b1 in it, is at most 400,000 bytes and within the 430,000 limit', () => { // M20a revision (was 392,000)
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const id of ['hint-why-toggle', 'analysis-prompt', 'analysis-mode-note']) expect(html.includes(id), `fixture check: a build with ${id}`).toBe(true);
+diff --git a/tests/acceptance/m19/size-m19b2.spec.ts b/tests/acceptance/m19/size-m19b2.spec.ts
+index 4bf8e6b..3ce7d96 100644
+--- a/tests/acceptance/m19/size-m19b2.spec.ts
++++ b/tests/acceptance/m19/size-m19b2.spec.ts
+@@ -12,9 +12,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+-const TARGET_M19B2 = 398_000; // M20a revision: was 392_000
++const TARGET_M19B2 = 400_000; // M20a revision: was 392_000 // M20b revision: was 398_000
+ 
+-test('AC-M19-21: dist-single/bridge-game.html, with the guide in it, is at most 398,000 bytes', () => { // M20a revision (was 392,000)
++test('AC-M19-21: dist-single/bridge-game.html, with the guide in it, is at most 400,000 bytes', () => { // M20a revision (was 392,000)
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const id of ['guide-panel', 'guide-skip', 'guide-again', 'guide-welcome']) expect(html.includes(id), `fixture check: a build with ${id}`).toBe(true);
+diff --git a/tests/acceptance/m19/size-replay-fix.spec.ts b/tests/acceptance/m19/size-replay-fix.spec.ts
+index c6f712a..1be2157 100644
+--- a/tests/acceptance/m19/size-replay-fix.spec.ts
++++ b/tests/acceptance/m19/size-replay-fix.spec.ts
+@@ -10,9 +10,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+-const TARGET = 398_000; // M20a revision: was 392_000
++const TARGET = 400_000; // M20a revision: was 392_000 // M20b revision: was 398_000
+ 
+-test('AC-M19-28: dist-single/bridge-game.html, with the replay fix in it, is at most 398,000 bytes', () => { // M20a revision (was 392,000)
++test('AC-M19-28: dist-single/bridge-game.html, with the replay fix in it, is at most 400,000 bytes', () => { // M20a revision (was 392,000)
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the target is ${TARGET.toLocaleString('en-US')}`).toBeLessThanOrEqual(TARGET);
+diff --git a/tests/acceptance/m19/toolbar-fit.spec.ts b/tests/acceptance/m19/toolbar-fit.spec.ts
+index 61cffac..be64427 100644
+--- a/tests/acceptance/m19/toolbar-fit.spec.ts
++++ b/tests/acceptance/m19/toolbar-fit.spec.ts
+@@ -70,7 +70,7 @@ async function stateChecks(page: Page, url: string, view: ViewName) {
+   await setGridByLabel(page, 0.5);
+   await expect(byTestId(page, 'tool-erase'), 'fixture check: M19a’s toolbar').toBeVisible();
+   const idle = await toolbarBoxes(page);
+-  // The same controls, none gone or added (in Test mode and the replay the toolbar stays, disabled), each in its box.
++  // The same controls, none gone or added, each in its box (M20b revision: the toolbar isn't shown in a test or the replay).
+   const same = async (where: string) => {
+     const now = await toolbarBoxes(page);
+     expect(Object.keys(now).sort(), `${where}: the same controls as on opening`).toEqual(Object.keys(idle).sort());
+@@ -110,13 +110,14 @@ async function stateChecks(page: Page, url: string, view: ViewName) {
+   await byTestId(page, 'tool-build').click();
+ 
+   await byTestId(page, 'test-start').click();
+-  await same('Test mode');
++  await expect(byTestId(page, 'tool-build'), 'M20b revision: the toolbar isn’t shown during a test').toBeHidden();
+   const panel = byTestId(page, 'result-panel');
+   await fastForwardUntil(page, () => panel.isVisible());
+   await expect(panel).toBeVisible({ timeout: 30_000 });
+   await openReplay(page);
+-  await same('the replay');
++  await expect(byTestId(page, 'tool-build'), 'M20b revision: nor in the replay').toBeHidden();
+   await byTestId(page, 'replay-build').click();
++  await same('back in Build'); // M20b revision
+ 
+   const heavy = structuredClone(level.reference);
+   for (const m of heavy.members) if (m.material === 'wood') m.material = 'steel';
+diff --git a/tests/acceptance/m20/size-m20a.spec.ts b/tests/acceptance/m20/size-m20a.spec.ts
+index a28d430..3960d4f 100644
+--- a/tests/acceptance/m20/size-m20a.spec.ts
++++ b/tests/acceptance/m20/size-m20a.spec.ts
+@@ -8,12 +8,12 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000;
+-const TARGET_M20A = 398_000;
+-const GROWTH_M20A = 6_000;
++const TARGET_M20A = 400_000; // M20b revision: was 398_000
++const GROWTH_M20A = 9_600; // M20b revision: 3,600 more, for M20b
+ // dist-single/bridge-game.html on main with M20c2 (bd59c8d), measured 2026-12-23.
+ const MAIN_BEFORE_M20A = 390_166;
+ 
+-test('AC-M20-26: dist-single/bridge-game.html, with the new toolbar in it, is at most 398,000 bytes and 6,000 more than before', () => {
++test('AC-M20-26: dist-single/bridge-game.html, with the new toolbar in it, is at most 400,000 bytes and 6,000 more than before', () => {
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const text of ['grid-menu', 'hud-bar', 'grid-note']) expect(html.includes(text), `fixture check: a build with ${text}`).toBe(true);
+diff --git a/tests/acceptance/m20/size-m20c1.spec.ts b/tests/acceptance/m20/size-m20c1.spec.ts
+index 4d80529..b685ae4 100644
+--- a/tests/acceptance/m20/size-m20c1.spec.ts
++++ b/tests/acceptance/m20/size-m20c1.spec.ts
+@@ -8,13 +8,13 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000;
+-const TARGET_M20C1 = 398_000; // M20a revision: was 392_000
++const TARGET_M20C1 = 400_000; // M20a revision: was 392_000 // M20b revision: was 398_000
+ // FOR THE BUILD: measure `main` again before starting (npm run build:single) and put its size here. 370,498 on
+ // 2026-12-23, on the signed-off guide fixes (claude/bridge-guide-fixes-build).
+ const MAIN_BEFORE_M20C1 = 370_498;
+-const MOST_ADDED = 28_000; // M20a revision: was 22_000; M20a adds up to 6,000
++const MOST_ADDED = 31_600; // M20a revision: was 22_000; M20a adds up to 6,000 // M20b revision: was 28_000
+ 
+-test('AC-M20-06: dist-single/bridge-game.html, with the new opening in it, is at most 398,000 bytes and 16,000 over main', () => { // M20a revision (was 392,000)
++test('AC-M20-06: dist-single/bridge-game.html, with the new opening in it, is at most 400,000 bytes and 16,000 over main', () => { // M20a revision (was 392,000)
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const text of ['menu-continue', 'screen-scenery']) expect(html.includes(text), `fixture check: a build with ${text}`).toBe(true);
+diff --git a/tests/acceptance/m20/size-m20c2.spec.ts b/tests/acceptance/m20/size-m20c2.spec.ts
+index aca7a37..a7900f6 100644
+--- a/tests/acceptance/m20/size-m20c2.spec.ts
++++ b/tests/acceptance/m20/size-m20c2.spec.ts
+@@ -8,12 +8,12 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000;
+-const TARGET_M20C2 = 398_000; // M20a revision: was 392_000
+-const GROWTH_M20C2 = 12_000; // M20a revision: was 6_000; M20a adds up to 6,000
++const TARGET_M20C2 = 400_000; // M20a revision: was 392_000 // M20b revision: was 398_000
++const GROWTH_M20C2 = 15_600; // M20b revision: 3,600 more, for M20b // M20a revision: was 6_000; M20a adds up to 6,000
+ // Measured 2026-12-23 on main after M20c1 was merged (d6f0aa3).
+ const MAIN_BEFORE_M20C2 = 384_184;
+ 
+-test('AC-M20-15: dist-single/bridge-game.html, with the new level selection in it, is at most 398,000 bytes and 6,000 more than before', () => { // M20a revision (was 392,000)
++test('AC-M20-15: dist-single/bridge-game.html, with the new level selection in it, is at most 400,000 bytes and 6,000 more than before', () => { // M20a revision (was 392,000)
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const text of ['level-picture', 'level-next']) expect(html.includes(text), `fixture check: a build with ${text}`).toBe(true);
+diff --git a/tests/acceptance/m20/toolbar-fit.spec.ts b/tests/acceptance/m20/toolbar-fit.spec.ts
+index 71d5d52..138ffeb 100644
+--- a/tests/acceptance/m20/toolbar-fit.spec.ts
++++ b/tests/acceptance/m20/toolbar-fit.spec.ts
+@@ -113,16 +113,15 @@ for (const view of MAIN_VIEWS) {
+       }
+ 
+       await press(page, view, 'test-start');
+-      await same('Test mode');
++      await expect(byTestId(page, 'tool-build'), 'M20b revision: the toolbar isn’t shown during a test').toBeHidden();
+       const panel = byTestId(page, 'result-panel');
+       await fastForwardUntil(page, () => panel.isVisible());
+       await expect(panel).toBeVisible({ timeout: 30_000 });
+-      await same('the result panel');
+-      const hud = await hudBox(page);
++      await expect(byTestId(page, 'tool-build'), 'nor with the result panel').toBeHidden(); // M20b revision
+       await openReplay(page);
+-      await same('the replay');
+-      await expect(byTestId(page, 'hud-cost'), 'the budget is hidden in the replay').toBeHidden();
+-      expect(await hudBox(page), 'and keeps its place').toEqual(hud);
++      for (const id of ['tool-build', 'hud-cost']) await expect(byTestId(page, id), `${id} is hidden in the replay`).toBeHidden(); // M20b revision
++      await press(page, view, 'replay-build'); // M20b revision
++      await same('back in Build'); // M20b revision
+     });
+ 
+     test(`AC-M20-19: ${view.name}: every control keeps its box on every main level and in the sandbox, with each vehicle`, async ({ page }) => {
+diff --git a/tests/acceptance/m20/toolbar-places.spec.ts b/tests/acceptance/m20/toolbar-places.spec.ts
+index 0597631..f9c0e57 100644
+--- a/tests/acceptance/m20/toolbar-places.spec.ts
++++ b/tests/acceptance/m20/toolbar-places.spec.ts
+@@ -134,7 +134,7 @@ test.describe('laptop, by keyboard', () => {
+     await page.keyboard.press('Escape');
+     await useDesign(page, bundledLevelJson('first-crossing').reference);
+     expect((await runTest(page)).passed, 'fixture check').toBe(true);
+-    await expect(byTestId(page, 'result-next')).toHaveText('Next level');
++    await expect(byTestId(page, 'result-next')).toHaveText(/^Next level: /); // M20b revision
+     await expect(byTestId(page, 'result-back')).toHaveText('Back to build');
+   });
+ });
+diff --git a/tests/e2e/wf03-test.spec.ts b/tests/e2e/wf03-test.spec.ts
+index 91959b8..c4871ea 100644
+--- a/tests/e2e/wf03-test.spec.ts
++++ b/tests/e2e/wf03-test.spec.ts
+@@ -3,6 +3,7 @@
+ // test, use pause and slow motion (buttons and keys), watch the car cross, then
+ // reset back to Build mode with the design unchanged.
+ import { expect, test, type Page } from '@playwright/test';
++import { runAt } from '../support/test-speed'; // M20b revision
+ import { byTestId, clickAt, design, loadFixture, openLevel, placeMember, useTestBuild } from '../support/game';
+ import type { SimInfo } from '../support/hook';
+ 
+@@ -35,12 +36,11 @@ test('WF-03: test a bridge', async ({ page }) => {
+ 
+   // Pause, then resume in slow motion.
+   await byTestId(page, 'sim-pause').click();
+-  await expect(byTestId(page, 'sim-pause')).toHaveAttribute('aria-pressed', 'true');
+-  await expect(byTestId(page, 'sim-play')).toHaveAttribute('aria-pressed', 'false');
++  await expect(byTestId(page, 'sim-play')).toHaveText('Play'); // M20b revision: one button
+   const paused = (await sim(page))!.time;
+   await page.waitForTimeout(300);
+   expect((await sim(page))!.time).toBe(paused);
+-  await byTestId(page, 'sim-slowmo').click();
++  await runAt(page, 0.25); // M20b revision
+   await expect.poll(async () => (await sim(page))!.time).toBeGreaterThan(paused);
+   expect((await sim(page))!.speed).toBe(0.25);
+   await expect(byTestId(page, 'sim-slowmo')).toHaveAttribute('aria-pressed', 'true');
+@@ -50,7 +50,7 @@ test('WF-03: test a bridge', async ({ page }) => {
+   expect((await sim(page))!.paused).toBe(true);
+   await page.keyboard.press('p');
+   expect((await sim(page))!.paused).toBe(false);
+-  await byTestId(page, 'sim-play').click();
++  await runAt(page, 1); // M20b revision
+ 
+   // The car crosses: a win, shown in the Test bar. Nothing broke.
+   await expect.poll(async () => (await sim(page))!.outcome, { timeout: 15_000 }).toEqual({ outcome: 'win', reason: 'reached_goal' });

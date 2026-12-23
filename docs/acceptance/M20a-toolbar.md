@@ -44,6 +44,7 @@
 ## The toolbar
 
 - **AC-M20-17** `[Browser]` (agreed 1, 3; revises AC-M19-06, 08). **Where everything is.**
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* this is for Build. During a test, on the result panel and in the replay, AC-M20-28 says what's shown.
   - **Row 1:** Levels, the level's title, Undo, Redo, Clear, Fit view with the grid arrow joined to it; then, at the right, Force Analysis, Hint, Speed, Test.
   - **Row 2:** Build, Select, Erase; the materials; Lay road, Mirror, Cancel's place; then, at the right, the budget, under Test.
   - **Tab** goes through the buttons in that order. A hidden Cancel is skipped.
@@ -59,6 +60,7 @@
   - **No amber or green** in the toolbar except the material swatches. The over-budget red is `#b3261e`. *Measured 2026-12-23: 6.5:1 on white, and ΔE 11.8 from the nearest stress colour (the limit is 10). Today's red, `#d32f2f`, is only 4.6 away.*
 
 - **AC-M20-19** `[Browser]` (agreed 2, 4; M12; revises AC-M13-03, AC-M14-34). **It fits, and nothing moves.**
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* this is for Build. During a test, AC-M20-29 gives the bar's height.
   - **Height:** 84 px (±0.5) with compact rows and 104 px with tall ones. That's what it is today on the laptop and the iPad, so no level is framed differently.
   - **Exactly two rows.** Every control is wholly inside the bar and the screen, none overlaps another, and no label is cut off. With touch, every control is at least 44 × 44 px.
   - **Nothing moves:** each control keeps its box (within 0.5 px) in every state in AC-M13-03's list, and with Erase on, the grid menu open, each grid size, both speeds, every Hint label and every vehicle. It also keeps its box from one main level to the next, and in the sandbox.

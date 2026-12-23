@@ -91,6 +91,7 @@
 
 ## Opening and leaving the replay
 - **AC-M7-09** `[Browser]` (§2, §5). **The replay opens from the result panel.**
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* the toolbar isn't shown in the replay: the level's title and Fit view are (AC-M20-28). The Test bar's Reset reads "Back to build".
   - The M6 result panel has a **Replay** button (`result-replay`) after every run that reached a result. That includes wins, losses and the sandbox. A run ended early with the Test bar's Reset has no result panel and so no replay.
   - **Replay** hides the panel and shows the replay bar over the same scene. This is the one button on the panel that doesn't return to Build (AC-M6-13).
   - **After a failure** (there's a `failure` mark), the replay opens paused at the moment of failure, with the first failure highlighted (AC-M7-10).
@@ -118,6 +119,7 @@
   - **Previous mark** and **Next mark** pause at the nearest mark before or after the frame shown. Several marks on the same frame count as one. Each button is disabled when there's no mark in its direction.
   - This replaces the first draft's "0.5 s before the failure, while playing".
 - **AC-M7-05** `[Browser]` (§5). *Revised 2026-11-21.* **Playing, slow motion and stepping.**
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* only the Test bar changes (AC-M20-30). The replay keeps its three buttons, and they do what AC-M5-16 said before that.
   - **Pause**, **Play** (1×) and **Slow-mo ¼×** work as in the Test bar (AC-M5-16). Over 4 s of real time, the replay moves on 4 s or 1 s of simulated time respectively, within 5%.
   - **Step back** and **Step forward** pause and move exactly one frame. Step back does nothing at frame 0, and Step forward does nothing at the last frame.
   - Playing stops, paused, on the last frame. Play from the last frame starts again from frame 0.

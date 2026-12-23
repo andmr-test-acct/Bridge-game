@@ -95,3 +95,56 @@ Criteria: `docs/acceptance/M20a-toolbar.md` (AC-M20-17 to 27; approved 2026-12-2
 - **Again with M20c2 in** (194237e, 390,166 bytes): the patch needed new context in `size-m20c2.spec.ts` (the real measured size); its changes are the same. Types, lint and trace pass, and 14 of the 15 logic tests fail for missing features, as before. The trial version, rebuilt on top of M20c2 (721fada), passes all 68 new browser tests and the 44 M20 and icon logic tests, and measures 395,755 bytes (+5,589; 411 under the limit).
 
 *CI time:* M20a, 68 browser tests, about 1 minute; the logic tests take under 1 s.
+
+# M20b, the Test bar, the win panel and the hint panel
+
+Criteria: `docs/acceptance/M20b-test-and-results.md` (AC-M20-28 to 38; approved 2026-12-23). The new tests are in `tests/acceptance/m20/`, beside the others: `best-cost`, `run-speed` and `pier-words` (`.test.ts`); `test-bar`, `test-bar-controls`, `win-panel`, `hint-height` and `size-m20b` (`.spec.ts`); helpers in `support/test-run.ts`. They run once the build adds their criteria to `built` in `tests/milestones.json`.
+
+| Criterion | Tests |
+|---|---|
+| AC-M20-28 what's in the Test bar | `test-bar.spec` |
+| AC-M20-29 it fits, and the bridge stays still | `test-bar.spec` |
+| AC-M20-30 Pause, Play and Slow-mo | `run-speed.test`, `test-bar-controls.spec` |
+| AC-M20-31 changing from one bar to the other | `test-bar-controls.spec` |
+| AC-M20-32 your best cost | `best-cost.test`, `win-panel.spec` |
+| AC-M20-33 the next level's name | `best-cost.test`, `win-panel.spec` |
+| AC-M20-34 the win panel fits, and clears the piers | `win-panel.spec` |
+| AC-M20-35 the hint panel's height | `hint-height.spec` |
+| AC-M20-36 size | `size-m20b.spec` |
+| AC-M20-37 | manual |
+| AC-M20-38 what piers cost, once | `pier-words.test` |
+
+## Earlier tests: `m20b.patch`
+
+`git apply --3way tests/m20-updates/m20b.patch`, on `main` with M20a. Changed places are marked `M20b revision`. All of it was agreed in the criteria ("Earlier criteria these change").
+
+| File (`tests/acceptance/` unless it says) | For | What changes |
+|---|---|---|
+| `m05/run-end`, `m05/test-mode`, `m06/result`, `m07/opening`, `m07/frames`, `m12/layout`; `tests/e2e/wf03-test` | AC-M5-16, 22, 24, AC-M12-19 | the speed is set with `runAt` (`tests/support/test-speed.ts`, new; it works before and after M20b); once the run stops, the Test bar's buttons have gone |
+| `m13/layout` | AC-M13-03, 05 | the toolbar isn't shown in a test or the replay, and comes back in the same places; the hint panel ends inside the rail |
+| `m14/chrome-buttons`, `chrome-icons` (`.spec` and `.test`), `chrome-panels`, `chrome-fit` | AC-M14-30, 31, 33, 34 | the Test bar's buttons look like the toolbar's, and it isn't a floating panel; Back to build has no icon there; the bar is one row high in a test; on the iPad the explanation is taller beside a result, so its Close button is scrolled back into view before it's checked; the pointer is moved off Back to build before its colour is read |
+| `m13/cards` | AC-M13-21, AC-M20-34 | each star target has its own line, so a triple click selects one of them |
+| `m19/guide-fit`, `lay-road-button`, `toolbar-fit` | AC-M19-06, 08, 21 | the toolbar isn't there beside a result, in a test or in the replay |
+| `m20/toolbar-places`, `toolbar-fit` | AC-M20-17, 19 | the same, and the Next button's words |
+| the size tests in `m18`, `m19` and `m20` | AC-M20-36 | 400,000 bytes (was 398,000); the growth allowed since M20c1, M20c2 and M20a is 3,600 more |
+
+## For the build
+- **`MAIN_BEFORE_M20B`** in `size-m20b.spec.ts` is 395,071 (`main` at c985bc5). Measure `main` again before you start.
+- **Two presses in one place:** Test and Back to build share a place. The rule in AC-M20-31 must still let a quick *separate* press through: by mouse, only the second click of a double click is ignored (`event.detail`). The first throwaway version went by time alone, and four earlier tests that press Back to build and then Test failed.
+- **`.sim-clock`** is the replay's clock too, so a new look for the Test bar's clock must not reach it.
+- **`src/scoring/best.ts` formats the money itself:** lint stops `src/scoring` from importing `src/ui`.
+- **Neither the best cost nor the next name goes into `ResultInfo`** (AC-M8-21's test compares it with help and without).
+- **`result-thresholds`** is one element with two lines in it; its text can still be selected (AC-M13-21).
+- **Force Analysis:** `startTest` closes it before the run is there, which is why the bridge moves 36 px. That's agreed (answer 4); leave it.
+
+## Checked 2026-12-23, on `main` with M20a in it (`c985bc5`)
+- **On `main` as it is:** `run-speed` and `pier-words` fail, `best-cost` can't load (no `src/scoring/best`), and 54 of the 61 browser tests fail, each for a missing feature. The other seven check what must stay the same (a double press, separate presses, leaving by a click or by Back, Force Analysis), so they pass before and after.
+- **Against a throwaway version of M20b** (not pushed): all 33 logic and 61 browser tests pass.
+- **All 853 browser tests, with `m20b.patch`,** against the same version: 845 passed. The eight others showed what the patch still missed (`m13/cards`, `m14/chrome-buttons`, `chrome-icons` and `chrome-fit`, `m19/toolbar-fit`). It covers them now, and those files pass.
+- **2,288 unit, integration and logic tests, with the patch:** 2,287 passed. The last is lint (AC-M2-10): the throwaway `src/scoring/best.ts` imported from `src/ui`. Fixed, and lint passes.
+- **Deliberate faults** in the throwaway version were all caught: no guard on a double press; a guard by time alone; Slow-mo starting a paused test; the focus going to a button; the best read after saving; a pass with help counted as your best; a locked level named; a 720 px panel; the star targets on one line; the hint panel at full height; the Test bar's buttons staying with the result.
+- **With CI's font hinting** (`hintslight`): all of `tests/acceptance/m20/` ran: 201 of 202 passed. The other was a fault in a new test, not a matter of fonts: by touch it could press Back to build within 0.4 s of Test, which is a double tap. Its helper now waits; 30 of 30 repeats pass.
+- **Size:** 398,164 bytes, 3,093 more than `main` (395,071). So about 500 of the 3,600 bytes are spare.
+- **Not checked:** a real iPad.
+
+*CI time:* M20b, 61 browser tests, 3.6 minutes here with three workers, because nearly every one runs a whole crossing; the logic tests take under 5 s.
