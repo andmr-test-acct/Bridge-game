@@ -1,6 +1,6 @@
 # M22: Sandbox integration, Acceptance Criteria
 
-**Status:** **Draft 2026-12-23, not approved.** Written to the recommended options in [../ideas/2026-12-sandbox-integration-questions.md](../ideas/2026-12-sandbox-integration-questions.md). "M22" is itself a question (Q1).
+**Status:** **Draft 2026-12-23, not approved.** The user agreed the decisions below the same day (Q1 to Q5 as recommended, and Q6: [../ideas/2026-12-sandbox-integration-questions.md](../ideas/2026-12-sandbox-integration-questions.md)). The criteria still need the user's approval.
 
 **Goal:** the game can open a sandbox save and keep it up to date, and nothing you do there can change your campaign.
 
@@ -8,7 +8,7 @@
 
 **Who:** Claude builds it. The sandbox team's slice (b) and screens depend on it.
 
-**Size:** one slice, 8 criteria. **CI time budget:** at most 1 minute more (mostly logic tests; one browser spec file, with one crossing).
+**Size:** one slice, 9 criteria. **CI time budget:** at most 1 minute more (mostly logic tests; one browser spec file, with one crossing).
 
 **Out of scope:** any button or list that opens a save; the catalogue of cleared levels; hiding the budget (until the sandbox screens, a save still shows "$4,050 left"); any change to a save format, physics or a level. **You can't reach any of this in the game yet,** so there's nothing to play-test.
 
@@ -25,17 +25,17 @@
 | **The store doesn't return a save's name** when it opens one, but the title needs it | `src/sandbox/store.ts`, `Session` (PR #107) |
 
 ## Decisions
-**Already agreed** (`docs/sandbox/decisions.md`):
+**From the sandbox's decision log** (`docs/sandbox/decisions.md`):
 1. The place is `{ kind: 'sandbox-save'; saveId }`, and its level's ID is `sandbox:<saveId>`. `inSandbox(place)` is true for it and for the default sandbox (Arch 1 to 7).
 2. Saving goes through one typed destination, so a new kind of place doesn't compile until it's routed (Arch §3).
 3. The sandbox reads your campaign only through `CampaignView` (Arch §5). A last design that came from the solution isn't offered (Arch Q1). That includes one you've edited since: the mark stays until the bridge is empty (`src/core/editor.ts:524`).
 4. A copy keeps its level's own materials as well as the sandbox's four (E).
 
-**Proposed here** (the Q numbers are the questions file's):
+**Agreed 2026-12-23, the user** (the Q numbers are the questions file's):
 5. The ID is M22 (Q1), built after M20b and M21 (Q2).
 6. This change adds two small things in `src/sandbox/`: the `CampaignView` type, and the save's name in what `open()` returns (Q3).
 7. When a save can't be opened or written, the game holds the reason in `Game.sandboxMessage`. The sandbox screens show it (Q4).
-8. At most 13,500 bytes more, and 414,000 in all (Q5). AC-S1-08 no longer limits growth (Q6, answered 2026-12-23).
+8. At most 13,500 bytes more, and 414,000 in all (Q5). AC-S1-08 no longer limits growth (Q6).
 
 ## Conventions (M22)
 - **`Game`** takes a third, optional argument, the browser's storage: `new Game(level, progress, storage)`. It builds its own `SandboxStore` from it, as `Game.sandboxStore` (null without storage). The app passes the same storage as `Progress` gets.
@@ -88,9 +88,11 @@
   - It and a sandbox save are different places: open one, then the other, and each shows its own bridge.
   - Existing sandbox tests pass unchanged.
 
-- **AC-M22-06** `[Logic]` + `[Browser]` (Arch §4; decision E; AC-M6-13, 21; AC-M8-19; AC-M20-17 to 20). **A sandbox save behaves like the sandbox.**
-  - **`[Logic]`** A run that holds passes, even over the copied budget, with no stars, no "over budget", no Next, no bridge card and no "New best!" line. The win is celebrated as in the default sandbox. Hints, the guide, "Why this works" and the grid message are never offered.
-  - **`[Browser]`** The first button reads **Menu**, Hint isn't there, and the vehicle picker is in its place. The toolbar and the result panel show **the save's name**, on its own, with no level number. In the toolbar, an ordinary 40-character name shows in full on two lines, at 1366 × 768 and at 1024 × 768 (touch). A wider one ends in "…", with the whole name in its tooltip (AC-M20-20). *Tried: "My stone arch with forty characters in i" fits at both sizes.*
+- **AC-M22-06** `[Logic]` (Arch §4; AC-M6-13, 21; AC-M8-19). **A sandbox save plays by the sandbox's rules.**
+  - A run that holds passes, even over the copied budget, with no stars, no "over budget", no Next, no bridge card and no "New best!" line. The win is celebrated as in the default sandbox. Hints, the guide, "Why this works" and the grid message are never offered.
+
+- **AC-M22-09** `[Browser]` (Arch §4; decision E; AC-M6-06; AC-M8-19; AC-M20-17 to 20). **A sandbox save looks like the sandbox.** *(Split from AC-M22-06 on 2026-12-23, so it takes the next free number.)*
+  - The first button reads **Menu**, Hint isn't there, and the vehicle picker is in its place. The toolbar and the result panel show **the save's name**, on its own, with no level number. In the toolbar, an ordinary 40-character name shows in full on two lines, at 1366 × 768 and at 1024 × 768 (touch). A wider one ends in "…", with the whole name in its tooltip (AC-M20-20). *Tried: "My stone arch with forty characters in i" fits at both sizes.*
   - **Materials:** a copy of the Stone arch or the Stone viaduct shows Road, Wood, Steel, Cable and **Stone**, and all five work. Any other copy shows the usual four. *Tried 2026-12-23 in the wide test font: five buttons fit in the second row. On the iPad, 21 px is left between Cancel's place and the budget (AC-M20-19 asks for 20).*
   - **Browser Back** into a save opens it. If the save has been deleted, you stay where you are, with no page error, and the buttons still work.
 
@@ -102,18 +104,19 @@
   - S1's import guard still passes.
 
 - **AC-M22-08** `[Build]` (AC-M14-27; Arch §12). **Size.** The single file is at most **13,500 bytes** larger than `main` before this slice, and at most **414,000 bytes** in all. The overall limit stays 430,000.
+  - ***Note 2026-12-23:*** *430,000 looks too low for what's planned. With M20a's estimate for the rest of M18 (23,500 to 28,500 more), the file reaches about **436,000 to 441,000** before any sandbox screens. Decide when M18c or the sandbox screens are planned, whichever is first.*
   - *Measured 2026-12-23:* the throwaway version adds **12,388 bytes** (395,071 to 407,459). The store and the level check it needs are about 10,800 of that, the routing about 1,200 and the campaign view about 400. Arch §12 guessed 4 to 8 KB.
   - *How the total is made:* the M20b build so far (397,363) + M21's most (2,500) + 13,500 = 413,363. Measure `main` again before the build.
 
 ---
 
 ## Approved criteria this touches
-This draft changes nothing here. Only the first row still needs your agreement.
+This draft changes nothing here. Only the first row means a change to earlier tests, agreed 2026-12-23 (Q5).
 
 | Criterion | Effect |
 |---|---|
 | **Earlier size targets** (M18, M19, M20, M21) | **Their tests need higher totals**, as each slice has done before (Q5). AC-M14-27's 430,000 stays |
-| AC-S1-08 (S1's size) | Stays, as revised 2026-12-23 in PR #107 (the user agreed): only the 430,000 limit applies after slice (a) |
+| AC-S1-08 (S1's size) | Stays, and needs nothing from M22. It was revised 2026-12-23 in PR #107 (the user agreed): only the 430,000 limit applies after slice (a) |
 | AC-S1-01 to 07 | Stay. `open()` also returns the name; their tests use partial matches, so they still pass |
 | AC-M2-11 (browser-free folders) | Stays. One more folder follows the rule |
 | AC-M5-20, AC-M6-21, AC-M8-19 (the sandbox, its vehicles, no hints) | Stay, and now apply to sandbox saves too |
