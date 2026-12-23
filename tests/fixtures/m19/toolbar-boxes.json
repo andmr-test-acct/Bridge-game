@@ -394,21 +394,21 @@
     "height": 44
    },
    "analysis-toggle": {
-    "x": 578.5,
+    "x": 574.5,
     "y": 5,
     "width": 103.5,
     "height": 44
    },
    "hint-button": {
-    "x": 686,
+    "x": 682,
     "y": 5,
     "width": 102,
     "height": 44
    },
    "test-speed": {
-    "x": 792,
+    "x": 788,
     "y": 5,
-    "width": 130,
+    "width": 134,
     "height": 44
    },
    "test-start": {
@@ -516,21 +516,21 @@
     "height": 44
    },
    "analysis-toggle": {
-    "x": 578.5,
+    "x": 574.5,
     "y": 5,
     "width": 103.5,
     "height": 44
    },
    "vehicle-picker": {
-    "x": 686,
+    "x": 682,
     "y": 5,
     "width": 102,
     "height": 44
    },
    "test-speed": {
-    "x": 792,
+    "x": 788,
     "y": 5,
-    "width": 130,
+    "width": 134,
     "height": 44
    },
    "test-start": {
@@ -638,21 +638,21 @@
     "height": 44
    },
    "analysis-toggle": {
-    "x": 578.5,
+    "x": 574.5,
     "y": 5,
     "width": 103.5,
     "height": 44
    },
    "hint-button": {
-    "x": 686,
+    "x": 682,
     "y": 5,
     "width": 102,
     "height": 44
    },
    "test-speed": {
-    "x": 792,
+    "x": 788,
     "y": 5,
-    "width": 130,
+    "width": 134,
     "height": 44
    },
    "test-start": {
