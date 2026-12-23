@@ -551,6 +551,7 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
 
 #### The bridge book
 - **AC-M18-18** `[Browser]` (§2, §11; D10, D11). **The bridge book, and "Bridge book" at the pack's last level.**
+  - *Revised 2026-12-23 (M20c; the user agreed), from the build of M20c2:* a page whose level is still locked doesn't give its name: "Pass Level 3 to add this card." (AC-M20-11). Once the level can be played, the name shows as before.
   - *Revised 2026-12-20 (M18b3, the user: a larger travel diary; approved 2026-12-21):* the book is the paged diary of AC-M18-50 and 51 (one spread per level, a stamp when passed, `about` instead of `why`, an empty outline while locked, no button on a locked spread). The buttons `level-bridge-book` and `result-bridge-book`, the locked wording and Play this level stay; the list of `bridge-book-entry` rows becomes one tab per level.
   - While the second pack is open, its section header has **Bridge book (n of m)** (`level-bridge-book`, at least 44 × 44 px), where n counts the pack's levels with a star and m the pack's levels. While the pack is closed, there is no button.
   - It opens the book: one entry per level of the pack, in order. A level with a star shows its card's name and place and a Wikipedia link (Revised 2026-12-20 (twentieth batch, the user, after the M18b1 play-test: a Wikipedia link on each card).), and opens the card (with Close and **Play this level**). A level without a star is locked and reads "Pass Level <n> · <level name> to add this card." (design check item 10): it never names the real bridge.
@@ -665,6 +666,7 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 
 #### The bridge book
 - **AC-M18-50** `[Browser]` (§2, §11; D10, D11). **The travel-diary book.** *Replaces the list in AC-M18-18 (revised below).*
+  - *Revised 2026-12-23 (M20c; the user agreed), from the build of M20c2:* a page whose level is still locked doesn't give its name: "Pass Level 3 to add this card." (AC-M20-11). Once the level can be played, the name shows as before.
   - The **Bridge book (n of m)** button (`level-bridge-book`) and the last-level **Bridge book** button (`result-bridge-book`) are unchanged. They open the book.
   - **One spread per level**, in the pack's order. The book opens on the **newest stamped spread** (the passed level with the highest index; ties don't arise), or on spread 1 when no level is passed.
   - An **open** spread (the level has a star): the drawing, the stamp (`data-state="passed"`, showing the name, the place and PASSED; no date), the name, place, year and span, **`about`** (not `why`), the Wikipedia link and **Play this level**.

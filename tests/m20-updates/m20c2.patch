@@ -165,6 +165,61 @@ index f156b68..64ea5bd 100644
  
  for (const vp of VIEWPORTS as Viewport[]) {
    test.describe(vp.name, () => {
+diff --git a/tests/acceptance/m18/b3-book.spec.ts b/tests/acceptance/m18/b3-book.spec.ts
+index 3d544f1..c7aac41 100644
+--- a/tests/acceptance/m18/b3-book.spec.ts
++++ b/tests/acceptance/m18/b3-book.spec.ts
+@@ -9,7 +9,7 @@
+ //   `bridge-book-name`, `-place`, `-year`, `-span`, `bridge-book-about` (the card's `about`, never its `why`), `bridge-book-link` (href =
+ //   the card's link, target _blank), `bridge-book-play` ("Play this level": opens that level's Build).
+ //   Locked: an empty frame (no <svg> picture), `bridge-book-stamp` data-state="locked" with no name or place, the text
+-//   "Pass Level <n> · <level name> to add this card.", no button and no link, and nothing naming the real bridge anywhere in it or its tab.
++//   "Pass Level <n> to add this card." (with the level's name once it can be played: M20c2 revision), no button and no link, and nothing naming the real bridge anywhere in it or its tab.
+ //   Paging: `bridge-book-prev` / `-next` (disabled at the ends), a swipe of more than 60 px (touch), the numbered tabs (`bridge-book-entry`,
+ //   data-level-id, data-state, aria-current on the current one; a locked tab's aria-label is exactly "Level <n>, not yet visited"),
+ //   ArrowLeft / ArrowRight; each changes getBook().page by the expected amount. `bridge-book-close` or Esc closes it.
+@@ -100,7 +100,7 @@ test('AC-M18-50: an open spread shows the drawing, a stamp with the name, place
+   expect((await getBookB3(page)).open, 'the book is closed').toBe(false);
+ });
+ 
+-test('AC-M18-50: a locked spread has an empty frame, an empty outline stamp, "Pass Level n · name to add this card.", no button or link, and nothing that names the real bridge, in its page, its drawing or its tab', async ({ page }) => {
++test('AC-M18-50: a locked spread has an empty frame, an empty outline stamp, "Pass Level n to add this card.", no button or link, and nothing that names the real bridge, in its page, its drawing or its tab', async ({ page }) => {
+   await openBook(page, [1]);
+   expect((await getBookB3(page)).page, 'fixture check: it opens on the one stamped spread, 0').toBe(0);
+   await tabs(page).nth(2).click();
+@@ -108,7 +108,8 @@ test('AC-M18-50: a locked spread has an empty frame, an empty outline stamp, "Pa
+   const c = b3Card(3);
+   await expect(spread(page)).toHaveCount(1);
+   await expect(spread(page)).toHaveAttribute('data-state', 'locked');
+-  await expect(spread(page)).toContainText(`Pass Level 3 · ${NAMES[3]} to add this card.`);
++  await expect(spread(page)).toContainText('Pass Level 3 to add this card.'); // M20c2 revision: level 3 is locked, so the book doesn't name it (AC-M20-11)
++  await expect(spread(page)).not.toContainText(NAMES[3]); // M20c2 revision
+   // An empty frame: there, but no picture of the bridge.
+   await expect(byTestId(page, 'bridge-book-drawing')).toBeVisible();
+   expect(await byTestId(page, 'bridge-book-drawing').locator('svg[viewBox="0 0 200 120"]').count(), 'no <svg> picture').toBe(0);
+diff --git a/tests/acceptance/m18/bridge-book.spec.ts b/tests/acceptance/m18/bridge-book.spec.ts
+index 6f2543e..4d8f45d 100644
+--- a/tests/acceptance/m18/bridge-book.spec.ts
++++ b/tests/acceptance/m18/bridge-book.spec.ts
+@@ -7,7 +7,7 @@
+ // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-18 revised 2026-12-20, Conventions (M18b3); tests/support/hook-m18b3.ts):
+ //   Level select: `level-bridge-book` ("Bridge book (n of m)") inside the section data-pack="world", only while that pack is open; none in
+ //   the main section. The book: `bridge-book`, one `bridge-book-entry` tab per level and one `bridge-book-page` (the current spread). A locked
+-//   spread reads "Pass Level <n> · <level name> to add this card." and never names the real bridge; an open one has `bridge-book-name`,
++//   spread reads "Pass Level <n> · <level name> to add this card." (no level name while the level is locked: M20c2 revision) and never names the real bridge; an open one has `bridge-book-name`,
+ //   `-place`, `bridge-book-link` (href the card's link) and `bridge-book-play` (Play this level: that level's Build). `bridge-book-close`
+ //   and Esc close it. Result panel at the pack's last level after a pass: `result-bridge-book` ("Bridge book", opens the book) with Back to
+ //   build (result-back) and Level select (result-levels) still there and no result-next. Last crossing (main) is unchanged.
+@@ -58,7 +58,8 @@ test('AC-M18-18: the book button reads "Bridge book (n of m)" in the second pack
+   expect(await tabs(page).evaluateAll((es) => es.map((e) => [e.getAttribute('data-level-id'), e.getAttribute('data-state')]))).toEqual([['world-fixture-1', 'locked'], ['world-fixture-2', 'locked']]);
+   await expect(spread(page)).toContainText('Pass Level 1 · Fixture bridge 1 to add this card.'); // M18b3 revision
+   await tabs(page).nth(1).click(); // M18b3 revision
+-  await expect(spread(page)).toContainText('Pass Level 2 · Fixture bridge 2 to add this card.'); // M18b3 revision
++  await expect(spread(page)).toContainText('Pass Level 2 to add this card.'); // M20c2 revision: level 2 is locked, so the book doesn't name it (AC-M20-11)
++  await expect(spread(page)).not.toContainText('Fixture bridge 2'); // M20c2 revision
+   const real = [b3Card(1), b3Card(2)].flatMap((c) => [c.name, c.place]);
+   const book = (await byTestId(page, 'bridge-book').innerText()).toLowerCase();
+   for (const t of real) expect(book, `a locked book never says "${t}"`).not.toContain(t.toLowerCase());
 diff --git a/tests/acceptance/m18/level-select.spec.ts b/tests/acceptance/m18/level-select.spec.ts
 index ac97080..e811919 100644
 --- a/tests/acceptance/m18/level-select.spec.ts
