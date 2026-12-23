@@ -16,6 +16,7 @@ import { CONTROL_ICONS, ICONS } from '../../../src/ui/chrome';
 const NAMES = [
   'menu', 'close', 'play', 'pause', 'stop', 'step-back', 'step-forward', 'mark-prev', 'mark-next', 'warning',
   'replay', 'arrow-left', 'arrow-right', 'chevron-down', 'chevron-right', 'chevron-left', 'lock', 'star-half', 'eraser', // M19a revision
+  'undo', 'redo', 'fit', // M20a revision
 ];
 
 /** All the path data strings in an ICONS entry. */
@@ -96,7 +97,10 @@ describe('AC-M14-33: the icon data', () => {
   it('AC-M14-33: every CONTROL_ICONS value is an IconName, and the table of controls is as the criterion lists it', () => {
     for (const [id, name] of Object.entries(CONTROL_ICONS)) expect(NAMES, `${id} -> ${name}`).toContain(name);
     const table: Record<string, string> = {
-      'levels-button': 'menu',
+      'levels-button': 'chevron-left', // M20a revision: was 'menu'
+      undo: 'undo', // M20a revision
+      redo: 'redo', // M20a revision
+      'fit-view': 'fit', // M20a revision
       'cancel-placement': 'close',
       'compare-close': 'close',
       'card-close': 'close',

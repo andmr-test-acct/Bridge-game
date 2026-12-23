@@ -6,6 +6,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { MATERIALS } from '../../src/core/materials'; // M19a revision
 import { byTestId, clickAt, cost, design, dragFromTo, editor, jointAt, openLevel, placeMember, useTestBuild } from '../support/game';
+import { setGrid } from '../support/grid'; // M20a revision
 
 const build = useTestBuild();
 const money = (n: number) => `$${n.toLocaleString('en-US')}`;
@@ -50,7 +51,7 @@ test('WF-01: editing session with snap, materials, mirror, drag, delete and full
   await expectHudConsistent(page);
 
   // Drag the apex joint on a finer grid.
-  await byTestId(page, 'grid-size').click(); // 0.5 m
+  await setGrid(page, 0.25); // M20a revision
   await dragFromTo(page, { x: 1, y: -1 }, { x: 1.05, y: -0.45 });
   d = await design(page);
   expect(jointAt(d, { x: 1, y: -0.5 }, 0)).toBeDefined();

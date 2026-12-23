@@ -3,6 +3,7 @@
 // M3 acceptance: deleting, dragging and grid size.
 import { expect, test } from '@playwright/test';
 import { byTestId, clickAt, design, dragFromTo, editor, jointAt, openLevel, placeMember, useTestBuild } from '../../support/game';
+import { setGrid } from '../../support/grid'; // M20a revision
 
 const build = useTestBuild();
 
@@ -64,7 +65,7 @@ test('AC-M3-15: a drop that would make a member too long puts the joint back', a
 });
 
 test('AC-M3-15: a drop outside the build area puts the joint back', async ({ page }) => {
-  await byTestId(page, 'grid-size').click(); // 0.5 m
+  await setGrid(page, 0.25); // M20a revision
   await placeMember(page, { x: 1, y: 2 }, { x: 2, y: 2 });
   await byTestId(page, 'tool-select').click();
   const before = await design(page);
@@ -89,16 +90,15 @@ test('AC-M3-24: the Erase tool is the on-screen way to delete: the Delete button
   expect(d.members).toHaveLength(1); // M19a revision
   expect(jointAt(d, { x: 2, y: -1 }), 'the orphan joint goes too').toBeUndefined(); // M19a revision
 });
-test('AC-M3-16: grid size cycles 0.5 → 0.25 → 1 → 0.5 m and new points snap to it', async ({ page }) => { // M19a revision
+test('AC-M3-16: G cycles the grid size 0.5 → 0.25 → 1 → 0.5 m, the menu sets it, and new points snap to it', async ({ page }) => { // M19a revision
   const sizes: number[] = [(await editor(page)).gridSize];
   for (let i = 0; i < 3; i++) {
-    await byTestId(page, 'grid-size').click();
+    await page.keyboard.press('g'); // M20a revision: the button opens a menu
     sizes.push((await editor(page)).gridSize);
   }
   expect(sizes).toEqual([0.5, 0.25, 1, 0.5]); // M19a revision
 
-  for (let i = 0; i < 3 && (await byTestId(page, 'grid-size').textContent()) !== 'Grid 0.25 m'; i++) await byTestId(page, 'grid-size').click(); // M19a revision
-  await expect(byTestId(page, 'grid-size')).toHaveText('Grid 0.25 m'); // M19a revision
+  await setGrid(page, 0.25); // M20a revision
   await placeMember(page, { x: 0.27, y: 0.6 }, { x: 1.1, y: 0.6 });
   const d = await design(page);
   expect(jointAt(d, { x: 0.25, y: 0.5 }, 0)).toBeDefined();

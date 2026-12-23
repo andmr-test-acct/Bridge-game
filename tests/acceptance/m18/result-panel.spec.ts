@@ -51,9 +51,9 @@ test('AC-M18-05: the result that opens the pack shows "New: Bridges of the world
   expect((await getPackResult(page))!.packOpened).toBeNull();
 });
 
-test('AC-M18-05: on the second pack’s levels, Next goes to the next level of the pack; titles read "Level n · <name>" with the pack label; the pack’s last level has no Next', async ({ page }) => {
+test('AC-M18-05: on the second pack’s levels, Next goes to the next level of the pack; the toolbar’s title has the pack’s name, and the result’s reads "Level n · <name>"; the pack’s last level has no Next', async ({ page }) => {
   await openTile(page, 'm18-before-m18-all-ten', 'world-fixture-1');
-  await expect(byTestId(page, 'level-title')).toContainText('Level 1 · Fixture bridge 1');
+  await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 1 · Fixture bridge 1'); // M20a revision
   await expect(byTestId(page, 'level-pack-label')).toContainText(WORLD_TITLE);
   await pass(page, 'world-fixture-1');
   await expect(byTestId(page, 'result-level')).toContainText('Level 1 · Fixture bridge 1');
@@ -61,7 +61,7 @@ test('AC-M18-05: on the second pack’s levels, Next goes to the next level of t
   await expect(byTestId(page, 'result-next')).toBeVisible();
   await byTestId(page, 'result-next').click();
   await expect.poll(() => page.evaluate(() => window.__bridgeTest!.getLevel().id)).toBe('world-fixture-2');
-  await expect(byTestId(page, 'level-title')).toContainText('Level 2 · Fixture bridge 2');
+  await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Fixture bridge 2'); // M20a revision
   await expect(byTestId(page, 'level-pack-label')).toContainText(WORLD_TITLE);
   await pass(page, 'world-fixture-2');
   await expect(byTestId(page, 'result-level')).toContainText('Level 2 · Fixture bridge 2');

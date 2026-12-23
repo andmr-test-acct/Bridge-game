@@ -11,14 +11,14 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 
 **M18b2 is built, played and signed off** (PR #93, 2026-12-23; the build record is in `docs/BUILD-SESSION.md`). The play-test added AC-M18-58 to 60.
 
-**Size:** 369,284 bytes after M18b2 (its limit was 370,000). The guide fixes add about 720, so **the limit for them is 371,000** (the user, 2026-12-23), and at most 1,000 more than M18b2. M20c comes next and needs its own target, set with its criteria (estimate 16,000 to 18,000 bytes; overall limit 430,000 then). M18c's target is settled when its tests are planned.
+**Size:** 390,166 bytes with the level selection. M20a may add 6,000 bytes at most. The overall limit is 430,000. M20a's target is 398,000. M18c's target is settled when its tests are planned.
 
 **Decided 2026-12-23 (the user): no start-up wait when the game is played from the file.** It lost no progress in about 2,700 reloads and restarts; the WF-05 and WF-10 failures came from a test helper (PR #92). For the play-test, prefer a web address to the file.
 
 **Next tasks:**
-- **Build:** the guide fixes (row 6a). Prompt: `docs/ideas/guide-fixes-build-prompt.md`.
-- **Planning:** M20c (row 6b), in its own chat on `claude/m20c-design`: design round, then criteria, then failing tests, with the user's approval after each.
-- **Don't start M20a** (row 6c) until the user says so.
+- **Build:** **M20a**, the toolbar, the budget and the grid (AC-M20-17 to 27, one slice), in its own chat on `claude/bridge-m20a-build` (the user, 2026-12-23: start it once #98 is merged; `docs/ideas/m20a-build-prompt.md`). It starts from this branch, which holds M20a's criteria, tests and patch; they reach `main` with the build. Limits: 6,000 bytes over `main` and 398,000 in all; about 400 spare in the trial version. `m20a.patch` was refreshed for M20c2, and M20a's owed revisions (AC-M18-05 and 14, AC-M19-04, 06 and 08) and README row are done.
+- **M20c is built, signed off on the laptop and merged:** the opening (PR #96) and the level selection (PR #98; 390,166 bytes). From the level selection's play-test: the Bridge book button has a book icon, sits beside its heading and matches its size (AC-M20-09). **Owed before M20c is signed off:** the user's iPad check of both slices.
+- **Planning:** the user asked on 2026-12-23 whether to plan the next slice. Recommended: M20b's requirements now, in their own chat, and its tests once M20a's toolbar is settled; then the safer-saves requirements (sandbox decision C, `docs/sandbox/decisions.md`). Waiting for the user's yes.
 
 **Starting a planning chat:**
 1. **Model:** Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
@@ -37,9 +37,9 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 | 3 | **M19b First steps** (provisional): M19b1 hints, cards and Force Analysis; M19b2 guided Level 1 | **Criteria approved 2026-12-22** (AC-M19-10 to 22, `docs/acceptance/M19-usability.md`). **M19b1 built, signed off and merged** (PRs #75, #76). M19b2 built and merged (PR #85); M19 closed |
 | 5 | **Replay fix: going back is drawn from the kept frames** (review R1), a small slice of its own (AC-M19-24 to 28) | **Built, signed off and merged 2026-12-23** (PR #88). **M19 stayed done** |
 | 6 | **Resume M18: M18b2** (the train, Railway truss) | **Built and signed off 2026-12-23** (PR #93; AC-M18-22 to 27, 55 to 60) |
-| 6a | **Guide fixes** (onboarding review points 1, 2, 3 and 5; a small slice, wording changes AC-M19-17 and 18) | **Agreed 2026-12-23: after M18b2.** **Wording and criteria agreed 2026-12-23 (all ten decisions)**: `docs/ideas/guide-fixes-criteria.md`. Failing tests written (`tests/m19-updates/guide-fixes.patch`). **Next to build:** `docs/ideas/guide-fixes-build-prompt.md` |
-| 6b | **M20c** (opening screen, hidden locked levels, level pictures) | **Design approved 2026-12-23 (the user):** `docs/design/m20c-design-round.md`, branch `claude/m20c-design`. **Criteria approved 2026-12-23** (AC-M20-01 to 16, slices M20c1 and M20c2): `docs/acceptance/M20-visual-redesign.md`. **Failing tests and patches written the same day** (`tests/m20-updates/README.md`). **Next to build:** `docs/ideas/m20c1-build-prompt.md`, then `m20c2-build-prompt.md`, once branch `claude/m20c-design` is in `main`. The iPad checks must pass before sign-off and before 6d. Must fit nine world levels. The size limit goes to 430,000. `docs/ideas/2026-12-visual-review-response.md` |
-| 6c | **M20a** (toolbar, budget, grid), then **M20b** (Test bar, win panel, hint height) | **Agreed 2026-12-23.** **Don't start M20a yet** (the user, 2026-12-23): ask first. `docs/ideas/2026-12-visual-review-response.md` |
+| 6a | **Guide fixes** (onboarding review points 1, 2, 3 and 5; AC-M19-17, 18, 21, 29) | **Built, signed off and merged 2026-12-23** (PR #95) |
+| 6b | **M20c** (opening screen, hidden locked levels, level pictures) | **Built, signed off on the laptop and merged 2026-12-23** (PRs #96 and #98; AC-M20-01 to 16, `docs/acceptance/M20-visual-redesign.md`; design `docs/design/m20c-design-round.md`). **The iPad checks are owed,** and must pass before sign-off and before 6d |
+| 6c | **M20a** (toolbar, budget, grid), then **M20b** (Test bar, win panel, hint height) | **Agreed 2026-12-23.** **M20a's criteria approved 2026-12-23:** `docs/acceptance/M20a-toolbar.md`; failing tests written the same day; **building**. M20b's requirements: waiting for the user's yes. `docs/ideas/2026-12-visual-review-response.md` |
 | 6d | **Play-test** with 2 or 3 fresh adults, one on a real iPad | **Moved after the redesign, 6b and 6c (the user, 2026-12-23):** new players then see the new look. Then decide whether a separate Learn to play level or pre-built roads are needed (would be M19c) |
 | 7 | **M18c** (Covered wooden truss, Tied arch, Steel arch) | Approved; tests not written. New hint style. The overall size limit is settled: 410,000 (open item 8) |
 | 8 | **M18d1** (towers, Cable-stayed; the AC-M18-45 cable guard is built early, on the side lane), then **M18d2** (ship channel, Cantilever, Suspension) | Approved; tests not written. M18 `done` after M18d2 |

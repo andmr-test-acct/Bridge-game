@@ -39,11 +39,12 @@ export interface Sizes {
 /** The collapsed left rail's tab width (px). */
 export const RAIL_TAB = 44;
 
-/** Laptop sizes from 1200 px wide, iPad sizes below (decision 9). */
+/** Laptop sizes from 1200 px wide, iPad sizes below (decision 9). The top bar is 84 px with 32 px rows and 104 with 44 px ones
+ *  (M20a, AC-M20-19); under 1000 px wide its rows wrap and it grows. */
 export function sizesFor(viewport: { width: number; height: number }): Sizes {
   return viewport.width >= 1200
-    ? { topBar: 96, analysisBar: 72, leftRail: 300, rightRail: 340, band: 200 }
-    : { topBar: 104, analysisBar: 72, leftRail: 260, rightRail: 300, band: 180 };
+    ? { topBar: 104, analysisBar: 72, leftRail: 300, rightRail: 340, band: 200 }
+    : { topBar: viewport.width < 1000 ? Infinity : 104, analysisBar: 72, leftRail: 260, rightRail: 300, band: 180 };
 }
 
 export function layoutRects(viewport: { width: number; height: number }, open: OpenState): Layout {

@@ -18,6 +18,7 @@ import { drawnStructureM18 } from '../../support/hook-m18a2';
 import { openApp, runTest, screen } from '../../support/loop';
 import { useSavedProgressOn, WORLD_TITLE } from '../../support/m18-packs';
 import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
+import { setGrid } from '../../support/grid'; // M20a revision
 
 const build = useTestBuild();
 test.use(IPAD);
@@ -45,7 +46,7 @@ test('AC-M18-14: the level select shows "Stone arch" open as the second pack’s
   expect(box.height).toBeGreaterThanOrEqual(44);
   await tile.tap();
   await expect.poll(() => screen(page)).toBe('build');
-  await expect(byTestId(page, 'level-title')).toContainText('Level 1 · Stone arch');
+  await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 1 · Stone arch'); // M20a revision
   await expect(byTestId(page, 'level-pack-label')).toContainText(WORLD_TITLE);
   expect((await level(page)).id).toBe('stone-arch');
 });
@@ -74,8 +75,7 @@ test('AC-M18-14: when the level opens the grid button reads "Grid 0.25 m" and th
   await expect.poll(() => screen(page)).toBe('build');
   await expect(byTestId(page, 'grid-size')).toHaveText('Grid 0.25 m');
   expect((await editor(page)).gridSize).toBe(0.25);
-  await byTestId(page, 'grid-size').tap();
-  await expect(byTestId(page, 'grid-size'), 'the button still cycles, 0.25 m to 1 m').toHaveText('Grid 1 m');
+  await setGrid(page, 1, 'tap'); // M20a revision: chosen from the menu
 });
 
 // Revised 2026-12-19 (the user: a slight hump is allowed): refused only above 0.75 m; 0.5 m above the road is accepted (before: any height above it was refused).

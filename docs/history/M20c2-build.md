@@ -1,0 +1,11 @@
+# M20c2 (the level selection): build record
+
+Moved unchanged from `docs/BUILD-SESSION.md` when it merged (PR #98).
+
+## Start here (2026-12-23): M20c2 (the level selection) is signed off on the laptop; its PR is opened when the user asks
+- **M20c2** (AC-M20-08 to 15; AC-M20-16 is the user's): branch `claude/bridge-m20c2-build`, from `main` at d6f0aa3. No PR until the user asks (then a draft; push first, let that run start, then mark ready and check the full jobs run). New: `src/ui/level-select.ts`, `level-pictures.ts`; `selectorLight` in `start-state.ts`; `opening-scene.ts` draws both screens. `bookEntries()` gives `title`, without the name while a level is locked.
+  - **Size:** 390,166 bytes (+5,982 on `main`'s 384,184; limit 390,184, so **only 18 spare**: any later fix needs trimming first, or the user's agreement to a higher limit).
+  - **Checks (commit 4b8f9e5):** typecheck, lint, trace; 760 unit and integration tests (coverage 81.57% of lines); AC-M20-08 to 15 (6 logic, 54 browser); acceptance for M6, M8, M11, M13, M14, M18, M19 and M20 (M6, M14, M18 and M20 again after the last fix); end-to-end (18). No physics change. **Not run:** other milestones' browser tests, a real iPad, Safari.
+  - **Test cost note:** local test minutes about 25; lost: about 7 (locked cards had no assisted-badge slot, so two earlier tests failed and four milestones ran again); CI wall time: no PR yet; slowest new tests: under 10 s each. Lesson: keep every `data-testid` slot on a locked card too; grep the tests for each before redrawing a control.
+  - **First feedback (the user, 2026-12-23):** likes it overall; the Bridge book button was easy to miss, so they then chose a clearer button (book icon, beside the heading, 17 px like both headings, box as tall as the heading, 44 px tap area; patch from the design-review chat, `claude/modest-pasteur-46ep1k`). **Signed off by the user on the laptop 2026-12-23** ("Signed off"). No iPad check reported: sign-off items 9 to 14 are owed before M20c is signed off and before the new-player play-test.
+  - **Play-test:** the files are made in the session, not committed. Items 5 to 8 and 10 to 14 of "Manual sign-off" in M20's criteria; the iPad ones (10 to 14) are owed before M20c is signed off.
