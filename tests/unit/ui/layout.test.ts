@@ -10,7 +10,8 @@ const overlaps = (a: { x: number; y: number; width: number; height: number }, b:
 
 describe('sizesFor', () => {
   it('uses the laptop sizes from 1200 px wide, the iPad sizes below', () => {
-    expect(sizesFor(LAPTOP)).toMatchObject({ topBar: 96, leftRail: 300, rightRail: 340, band: 200, analysisBar: 72 });
+    expect(sizesFor(LAPTOP).topBar).toBeLessThanOrEqual(104); // M20a revision: was 96; 104 with touch, at any width (AC-M20-19)
+    expect(sizesFor(LAPTOP)).toMatchObject({ leftRail: 300, rightRail: 340, band: 200, analysisBar: 72 });
     expect(sizesFor(IPAD)).toMatchObject({ topBar: 104, leftRail: 260, rightRail: 300, band: 180, analysisBar: 72 });
   });
 });

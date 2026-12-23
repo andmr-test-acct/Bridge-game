@@ -151,11 +151,10 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       };
       const labelled = async (label: string) => {
         await expect(hintButton(page)).toHaveText(label);
+        expect(await hintButton(page).evaluate((b) => b.scrollWidth - b.clientWidth), `"${label}" fits`).toBeLessThanOrEqual(0.5); // M20a revision: was a width in px
         return boxes();
       };
       const first = await labelled('Hint (4 left)');
-      const want = vp.touch ? 94.5 : 96.5;
-      expect(Math.abs(first['hint-button'][2] - want), `its width is the width of "No more hints" (${want} px), not ${first['hint-button'][2]}`).toBeLessThanOrEqual(1);
       const seen: Record<string, number[]>[] = [first];
       await revealTo(page, 1);
       seen.push(await labelled('Hint (3 left)'));

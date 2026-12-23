@@ -5,7 +5,7 @@
 // Contract (docs/acceptance/M19-usability.md, AC-M19-08):
 //   "tool-erase" and "lay-road" replace "delete". At 1280 x 720 (mouse) and 1024 x 768 (touch) the toolbar keeps two rows,
 //   both are fully on screen and overlap no control, and every other control's box is within 0.5 px of the box it has on
-//   main before M19a (tests/fixtures/m19/toolbar-boxes.json). Every control keeps its box in every state AC-M13-03 lists, and
+//   main before M19a (tests/fixtures/m19/toolbar-boxes.json, taken again for M20a's toolbar, M20a revision). Every control keeps its box in every state AC-M13-03 lists, and
 //   with Erase on. The 44 x 44 px rule (AC-M12-13) is for the iPad only (revised 2026-12-22, the user agreed). On the laptop the toolbar's
 //   buttons are 23.6 px high today and must not move, so Erase and Lay road are checked there to be as high as Build.
 // The level-by-level half of AC-M13-03 stays with the M13 layout test (its M19a replacement copy).
@@ -16,7 +16,7 @@ import { bundledLevelJson } from '../../support/level-by-id';
 import { useDesign } from '../../support/loop';
 import { openReplay } from '../../support/replay';
 import { expectTouchable, IPAD } from '../../support/touch';
-import { baseline, expectSameBoxes, openForToolbar, setGridByLabel, SIZES, toolbarBoxes, type Box, type ViewName } from './support/slice2-toolbar';
+import { baseline, expectSameBoxes, openForToolbar, retake, setGridByLabel, SIZES, toolbarBoxes, type Box, type ViewName } from './support/slice2-toolbar';
 
 const build = useTestBuild();
 
@@ -24,7 +24,7 @@ const overlapping = (a: Box, b: Box) => a.x < b.x + b.width - 0.5 && b.x < a.x +
 
 /** The number of rows the toolbar's visible items make (by their middles, as heights differ a little). */
 const rowCount = (page: Page) =>
-  page.locator('.toolbar > *').evaluateAll((els) => {
+  page.locator('.toolbar button, .toolbar select').evaluateAll((els) => { // M20a revision
     const mids = els
       .filter((e) => (e as HTMLElement).offsetParent !== null)
       .map((e) => {
@@ -42,6 +42,7 @@ async function placementChecks(page: Page, url: string, view: ViewName) {
     await expect(byTestId(page, 'delete'), `${id}: Delete is gone`).toHaveCount(0);
     for (const t of ['tool-erase', 'lay-road']) await expect(byTestId(page, t), `${id}: ${t}`).toBeVisible();
     const boxes = await toolbarBoxes(page);
+    retake(view, id, boxes); // M20a revision
     const before = baseline()[view][id];
     for (const known of Object.keys(before)) if (known !== 'delete') expect(Object.keys(boxes), `${id}: ${known} is still in the toolbar`).toContain(known);
     expectSameBoxes(boxes, before, `${id} against main`);

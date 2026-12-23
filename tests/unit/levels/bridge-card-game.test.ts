@@ -119,5 +119,6 @@ describe('the bridge book', () => {
     game.openLevel(indexOf(last.id));
     runLevel(game, last.reference);
     expect(game.bookAtEnd).toBe(true);
-  });
+    // Two whole crossings, about 5 s on CI's slower machines: its own limit, as for other slow simulations.
+  }, 20_000);
 });

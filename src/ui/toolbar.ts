@@ -13,7 +13,8 @@ import { leftRail, topBar } from './layout-dom';
 import { ALL_LEVELS, packLabelOf, packOf } from '../levels/packs';
 import { outcomeText, SLOW_MOTION } from './test-session';
 import { setText } from './set-text';
-import { ICON_PX, iconise, setLabel } from './chrome';
+import { ICON_PX, icon, iconise, setLabel } from './chrome';
+import { mountGridMenu } from './grid-menu';
 
 const MESSAGE_MS = 3000;
 
@@ -90,48 +91,54 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   });
   const mirror = button('mirror-toggle', 'Mirror', () => b().toggleMirror());
   mirror.title = 'Mirror tool (M): also place the reflected member';
-  const grid = button('grid-size', '', () => b().cycleGrid());
+  // The arrow beside Fit view: it says the size in use, hidden from sight at the usual 0.5 m (AC-M20-22).
+  const grid = button('grid-size', '', () => {});
   grid.title = 'Grid size (G)';
+  const gridWord = el('span', { class: 'sr' }, 'Grid ');
+  const gridValue = el('span');
+  grid.append(gridWord, gridValue, icon('chevron-down', ICON_PX.toolbar));
+  const gridMenu = mountGridMenu(root, grid, b);
   const cancelPlacing = iconise(button('cancel-placement', 'Cancel', () => b().cancel()), ICON_PX.toolbar);
-  // Cancel has a slot of its own that keeps its space while it's hidden (AC-M13-03).
-  const cancelSlot = el('span', { class: 'cancel-slot' });
-  cancelSlot.append(cancelPlacing);
   cancelPlacing.title = 'Stop placing this member (Esc)';
   const erase = iconise(button('tool-erase', 'Erase', () => b().setTool('erase')), ICON_PX.toolbar);
   erase.title = 'Erase tool (E): click a piece to remove it';
   const road = button('lay-road', 'Lay road', () => b().layRoad());
-  // The two share one slot of a fixed width (AC-M19-08).
-  const editSlot = el('span', { class: 'edit-slot' });
-  editSlot.append(erase, road);
   const analysis = button('analysis-toggle', 'Force Analysis', () => game.analysis.toggle());
   analysis.title = 'Force Analysis (F): see tension and compression; select a joint for its free body diagram';
-  const fit = button('fit-view', 'Fit view', () => root.dispatchEvent(new CustomEvent('fit-view')));
+  const fit = iconise(button('fit-view', 'Fit view', () => root.dispatchEvent(new CustomEvent('fit-view'))), ICON_PX.toolbar);
   fit.title = 'Frame the whole scene again';
   const clear = button('clear-design', 'Clear', () => game.clearDesign());
   clear.title = 'Clear the whole bridge (asks first; Undo brings it back)';
   const hint = button('hint-button', 'Hint', () => (game.hintsRevealed() >= HINT_COUNT ? root.dispatchEvent(new CustomEvent('show-hints')) : game.revealHint()));
-  const undo = button('undo', 'Undo', () => b().undo());
+  const undo = iconise(button('undo', 'Undo', () => b().undo()), ICON_PX.toolbar);
   undo.title = 'Undo (Ctrl+Z)';
-  const redo = button('redo', 'Redo', () => b().redo());
+  const redo = iconise(button('redo', 'Redo', () => b().redo()), ICON_PX.toolbar);
   redo.title = 'Redo (Ctrl+Y or Ctrl+Shift+Z)';
   const testStart = iconise(button('test-start', 'Test', () => game.startTest()), ICON_PX.toolbar);
   testStart.title = 'Test (T): drive the vehicles across and see if the bridge holds';
   testStart.classList.add('primary');
   // Sandbox only: which vehicle crosses (AC-M5-20).
-  const vehicleWrap = el('label', { class: 'vehicle-choice' });
-  vehicleWrap.append(el('span', { class: 'vehicle-label' }, 'Vehicle '));
   const vehicle = el('select', { 'data-testid': 'vehicle-picker', 'aria-label': 'Vehicle' });
   for (const c of VEHICLE_CHOICES) vehicle.append(el('option', { value: c }, vehicleChoiceLabel(c)));
   vehicle.addEventListener('change', () => isVehicleChoice(vehicle.value) && game.setVehicleChoice(vehicle.value));
   vehicle.title = 'The vehicle that crosses in Test mode and loads the bridge in Force Analysis';
-  vehicleWrap.append(vehicle);
   // Starting speed (AC-M5-24).
   const startSpeed = button('test-speed', '', () => game.setStartSpeed(game.startSpeed === 1 ? SLOW_MOTION : 1));
   startSpeed.title = 'Speed the test starts at: normal, or slow motion to watch closely';
   let shownMaterials = MAIN_BUTTONS.join(',');
-  bar.append(levelsBtn, toolBuild, toolSelect, editSlot, cancelSlot, ...materials.filter((_, i) => MAIN_BUTTONS.includes(MATERIAL_IDS[i])), mirror, grid, undo, redo, clear, fit, analysis, hint, vehicleWrap, startSpeed, testStart);
-  // Groups are told apart by a gap, not a separator element, so that a wrapped row never starts or ends with one.
-  for (const first of [materials[0], mirror, analysis]) first.classList.add('group-start');
+  // Two rows, each with a left and a right group, in Tab order (AC-M20-17).
+  const title = el('div', { class: 'level-title', 'data-testid': 'level-title' });
+  const hud = el('div', { class: 'hud', 'aria-live': 'polite' });
+  const split = el('span', { class: 'split' });
+  split.append(fit, grid);
+  const end = el('span', { class: 'tb-end' });
+  end.append(analysis, hint, vehicle, startSpeed, testStart);
+  const rows = [el('div', { class: 'tb-row' }), el('div', { class: 'tb-row' })];
+  const sep = () => el('span', { class: 'sep', 'aria-hidden': 'true' });
+  const lastSep = sep();
+  rows[0].append(levelsBtn, title, undo, redo, clear, split, end);
+  rows[1].append(toolBuild, toolSelect, erase, sep(), ...materials.filter((_, i) => MAIN_BUTTONS.includes(MATERIAL_IDS[i])), lastSep, road, mirror, cancelPlacing, hud);
+  bar.append(...rows);
   const buildControls = [toolBuild, toolSelect, erase, mirror, grid, analysis, testStart, startSpeed];
 
   // Level note (AC-M6-23): the level's description, and how its pier works.
@@ -156,23 +163,32 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   leftRail(root).append(levelNote);
   root.append(simBar);
 
-  const hud = el('div', { class: 'hud', 'aria-live': 'polite' });
+  // The figures, the bar, then the words, which a wide screen draws beside the figures (AC-M20-21).
+  const figures = el('span', { class: 'figures' });
   const cost = el('span', { 'data-testid': 'hud-cost', class: 'hud-cost' });
   const budget = el('span', { 'data-testid': 'hud-budget' });
+  figures.append(el('span', { class: 'sr' }, 'Cost '), cost, ' / ', budget);
+  const meter = el('span', { class: 'meter', 'data-testid': 'hud-bar', 'aria-hidden': 'true' });
+  const fill = el('span');
+  meter.append(fill);
+  const words = el('span', { class: 'words' });
+  const left = el('span', { 'data-testid': 'hud-left' });
+  const over = el('span', { 'data-testid': 'hud-over-budget', class: 'over' });
   const members = el('span', { 'data-testid': 'hud-members' });
-  const over = el('span', { 'data-testid': 'hud-over-budget', class: 'over-label' }, 'Over budget');
-  hud.append(el('span', { class: 'label' }, 'Cost '), cost, el('span', { class: 'label' }, ' / '), budget, el('span', { class: 'label' }, ' · Members '), members, over);
+  const noun = el('span');
+  words.append(left, over, ' · ', members, noun);
+  hud.append(figures, meter, words);
 
   const tooltip = el('div', { 'data-testid': 'placement-tooltip', class: 'tooltip' });
   const message = el('div', { 'data-testid': 'message', class: 'message', role: 'status' });
-  const title = el('div', { class: 'level-title', 'data-testid': 'level-title' });
-  const main = el('div', { class: 'top-main' });
-  main.append(hud, bar);
-  topBar(root).append(title, main);
+  topBar(root).append(bar);
   root.append(tooltip, message);
 
   let messageTimer: ReturnType<typeof setTimeout> | undefined;
 
+  let menuLevel = game.level;
+  // A folded rail opens for the grid's message, once a visit (AC-M20-24).
+  let noteOpened = false;
   const update = () => {
     const builder = b();
     const level = game.level;
@@ -181,13 +197,25 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     const building = game.screen === 'build';
     bar.hidden = !building;
     // The HUD keeps its place in the replay, so the toolbar's rows don't move (AC-M13-03).
-    hud.hidden = !building;
     hud.style.visibility = game.replay ? 'hidden' : '';
     // A level outside the main pack carries its pack's title, small, under its name (M18, AC-M18-05).
     const packLabel = game.place.kind === 'level' ? packLabelOf(game.level.id) : null;
     const titleText = levelTitle(game.place, game.level, ALL_LEVELS);
-    if (!packLabel) setText(title, titleText);
-    else if (title.firstChild?.textContent !== titleText || title.lastElementChild?.textContent !== packLabel) title.replaceChildren(titleText, el('span', { class: 'pack-label', 'data-testid': 'level-pack-label' }, packLabel));
+    if (title.dataset.text !== titleText) {
+      title.dataset.text = titleText;
+      // A pack level: its number above its name, "Level 4" or the collection's title and number (AC-M20-20).
+      const at = game.place.kind === 'level' ? titleText.indexOf(' · ') : -1;
+      const name = el('span', { class: 'name' }, at < 0 ? titleText : titleText.slice(at + 3));
+      name.title = name.textContent!;
+      title.replaceChildren(name);
+      if (at >= 0) {
+        const number = el('span', { class: 'number' });
+        const n = titleText.slice(0, at);
+        if (packLabel) number.append(el('span', { 'data-testid': 'level-pack-label' }, packLabel), n.slice(n.lastIndexOf(' ')));
+        else number.append(n);
+        title.prepend(number, el('span', { class: 'sr' }, ' · '));
+      }
+    }
     levelsBtn.hidden = game.place.kind === 'custom';
     setLabel(levelsBtn, game.place.kind === 'sandbox' ? 'Menu' : 'Levels');
     levelsBtn.disabled = testing;
@@ -200,7 +228,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     if (shownKey !== shownMaterials) {
       shownMaterials = shownKey;
       for (const [i, id] of MATERIAL_IDS.entries()) {
-        if (shown.includes(id)) mirror.before(materials[i]);
+        if (shown.includes(id)) lastSep.before(materials[i]);
         else materials[i].remove();
       }
     }
@@ -214,7 +242,10 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       btn.setAttribute('aria-pressed', String(allowed && builder.material === id));
     });
     mirror.setAttribute('aria-pressed', String(game.editor.mirror));
-    setText(grid, `Grid ${builder.gridSize} m`);
+    setText(gridValue, `${builder.gridSize} m`);
+    gridValue.className = builder.gridSize === 0.5 ? 'sr' : '';
+    gridMenu.update(!building || testing || game.compareOpen || game.modalOpen || menuLevel !== level);
+    menuLevel = level;
     road.disabled = testing || game.compareOpen || !game.editor.canLayRoad;
     road.title =
       level.pack === 'world'
@@ -241,7 +272,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
 
     // The Hint button (M8): hidden in the sandbox; disabled on a level without hints, when none are left, and while testing.
     const revealed = game.hintsRevealed();
-    hint.style.visibility = game.place.kind === 'sandbox' ? 'hidden' : '';
+    hint.hidden = game.place.kind === 'sandbox';
     // With all four revealed and the hints out of sight (the panel hidden, or the rail collapsed) it brings them back (AC-M14-35).
     const hidden = game.hintsCollapsed || root.querySelector<HTMLElement>('.left-rail')?.dataset.collapsed === 'true';
     setText(hint, game.hintsAvailable ? hintButtonLabel(revealed, hidden) : 'Hint');
@@ -249,7 +280,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     hint.disabled = testing || !game.hintsAvailable || (revealed >= HINT_COUNT && !hidden) || game.modalOpen;
     clear.disabled = !game.canClear;
 
-    vehicleWrap.style.visibility = game.canChooseVehicle ? '' : 'hidden';
+    vehicle.hidden = !game.canChooseVehicle;
     vehicle.value = game.vehicleChoice;
     vehicle.disabled = testing;
     const slowStart = game.startSpeed !== 1;
@@ -258,7 +289,19 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
 
     simBar.hidden = !testing || !building || !!game.replay;
     const note = levelNoteText(level);
-    setText(levelNote, note);
+    const key = note + game.gridNote;
+    if (levelNote.dataset.text !== key) {
+      levelNote.dataset.text = key;
+      levelNote.textContent = note;
+      if (game.gridNote) {
+        const p = el('p', { 'data-testid': 'grid-note' });
+        p.innerHTML =
+          game.gridNote === 'first'
+            ? 'This level starts with a finer <b>0.25&nbsp;m&nbsp;grid</b>. You can change it with the arrow beside <b>Fit view</b>.'
+            : 'This level starts on the <b>0.25&nbsp;m&nbsp;grid</b> too.';
+        levelNote.append(p);
+      }
+    }
     levelNote.hidden = !building || testing || !note || game.tourShown;
     if (session) {
       const ended = session.ended;
@@ -273,12 +316,25 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     }
 
     const model = hudModel({ cost: game.editor.cost(), budget: level.budget, members: game.editor.design.members.length });
+    setText(left, model.left);
+    left.hidden = model.overBudget;
+    setText(over, model.over);
+    setText(noun, model.members === '1' ? ' member' : ' members');
+    fill.style.width = `${model.used}%`;
+    meter.classList.toggle('over', model.overBudget);
     setText(cost, model.cost);
     setText(budget, model.budget);
     setText(members, model.members);
     cost.classList.toggle('over', model.overBudget);
     cost.dataset.overBudget = String(model.overBudget);
     over.hidden = !model.overBudget;
+
+    if (!game.gridNote) noteOpened = false;
+    else if (!noteOpened) {
+      noteOpened = true; // first: opening the rail calls this back at once
+      const rail = leftRail(root);
+      if (rail.dataset.collapsed === 'true') rail.querySelector<HTMLElement>('[data-testid="left-rail-toggle"]')!.click();
+    }
 
     const preview = builder.placing ? builder.preview : null;
     if (preview) {
@@ -315,8 +371,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     update,
     dispose() {
       clearTimeout(messageTimer);
-      title.remove();
-      main.remove();
+      gridMenu.dispose();
+      bar.remove();
       simBar.remove();
       tooltip.remove();
       message.remove();
