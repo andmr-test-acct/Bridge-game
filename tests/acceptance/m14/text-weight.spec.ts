@@ -10,7 +10,7 @@ import { useTestBuild } from '../../support/game';
 import { VIEWPORTS, factsOf, walkAll, type StateName, type Viewport } from '../../support/m14e-states';
 
 const build = useTestBuild();
-const TITLES = '[data-testid="result-title"], [data-testid="result-level"], [data-testid="result-status"], [data-testid="card-title"], [data-testid="level-title"], #ui .screen-card h1, #ui .screen-card h2';
+const TITLES = '[data-testid="result-title"], [data-testid="result-level"], [data-testid="result-status"], [data-testid="card-title"], [data-testid="level-title"]'; // M20c2 revision: the menu's and level select's titles are cream letters with a dark edge (AC-M20-04, 14)
 
 for (const vp of VIEWPORTS as Viewport[]) {
   test.describe(vp.name, () => {

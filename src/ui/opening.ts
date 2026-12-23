@@ -22,7 +22,7 @@ export function button(testId: string, label: string, onClick: () => void, cls =
   return b;
 }
 
-const PLAY = '<svg class="play" viewBox="0 0 12 14" aria-hidden="true"><path d="M1.5 1.5v11L11 7z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+export const PLAY = '<svg class="play" viewBox="0 0 12 14" aria-hidden="true"><path d="M1.5 1.5v11L11 7z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 
 export function mountOpening(game: Game): { menu: HTMLElement; update(shown: boolean): void; dispose(): void } {
   const menu = el('div', { class: 'screen menu', 'data-testid': 'main-menu', role: 'dialog', 'aria-label': 'Main menu' });

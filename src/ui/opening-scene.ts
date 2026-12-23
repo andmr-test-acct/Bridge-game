@@ -1,21 +1,32 @@
-// The opening's picture (M20c1, AC-M20-04): sky, mountains, water, three bridges and a truck, as one SVG string of the
-// window's size. Ported from docs/design/mockups/m20c-src/scene.js (always Morning, with the whole collage). Drawn in code:
-// no image, font or request. `data-part` groups mark the solid parts, which buttons keep clear of.
+// The pictures behind the opening (M20c1, AC-M20-04: sky, mountains, water, three bridges and a truck) and the level
+// selection (M20c2, AC-M20-08: the same land with a grassy near shore, at Morning or Golden Hour), as one SVG string of the
+// window's size. Ported from docs/design/mockups/m20c-src/scene.js. Drawn in code: no image, font or request. `data-part`
+// groups mark the solid parts, which buttons keep clear of.
 
 type Pt = number[];
 
 const INK = '#1e1b2e';
-const SHADE = '#1272b4';
 const ROCK = ['#eeb389', '#d98f68', '#b96d4c', '#985339'];
-const GRASS = ['#8ee35e', '#57c144', '#3b9a3c'];
-const LEAF = ['#8fdc58', '#58b84f', '#379048'];
-const PINE = ['#46b56a', '#2b8a52', '#1f6f45'];
 const STONE = ['#f4e2bd', '#e3c998', '#bf9c69'];
-const FAR = ['#86c793', '#5aa974', '#3f9560'];
-const RANGE = [['#b9c6ee', '#a3b1e0'], ['#9fb0e2', '#8799d2']];
-const TRUNK = '#7a4a2a';
 
-export function openingScene(W: number, H: number): string {
+// The two lights: only what both screens draw differs; the cliffs and viaduct are the opening's, so always Morning.
+const MORNING = {
+  sky: ['#4fb3f2', '#cdeefc'], sun: '#ffe98a', ray: '#fff3b8', cloud: ['#fff', '#d5e9f7'], range: [['#b9c6ee', '#a3b1e0'], ['#9fb0e2', '#8799d2']], snow: ['#fff', '#dfe8fa'], haze: '#dff3fb',
+  hill: ['#a5dba0', '#7fcb80'], far: ['#86c793', '#5aa974', '#3f9560'], pine: ['#46b56a', '#2b8a52', '#1f6f45'], leaf: ['#8fdc58', '#58b84f', '#379048'], water: ['#36b3de', '#8be0f3'],
+  glint: '#eafcff', shade: '#1272b4', rock: ROCK, grass: ['#8ee35e', '#57c144', '#3b9a3c'], trunk: '#7a4a2a',
+};
+const GOLDEN: typeof MORNING = {
+  sky: ['#8f6ad0', '#ffc093'], sun: '#fff0a6', ray: '#ffd59a', cloud: ['#ffd3b5', '#f2a08f'], range: [['#b592cf', '#9a7cc4'], ['#9378c4', '#775fb0']], snow: ['#ffe9d6', '#f0c2c0'], haze: '#ffcfa6',
+  hill: ['#93a985', '#6f9a7c'], far: ['#6f9a7a', '#4b7d68', '#356455'], pine: ['#4f9468', '#2b6a53', '#1d4d43'], leaf: ['#c9c25a', '#86a04a', '#567c46'], water: ['#4a83b8', '#ffc894'],
+  glint: '#fff1c9', shade: '#5a4a90', rock: ['#f5b07e', '#d6845c', '#ab5a4a', '#83424a'], grass: ['#c8cf62', '#93b14c', '#64893f'], trunk: '#5f3a30',
+};
+
+/** The opening's picture, always Morning. */
+export const openingScene = (W: number, H: number): string => scene(W, H, MORNING, true, 'morning');
+/** The level selection's: the land and the near shore, no bridge or truck. */
+export const selectorScene = (W: number, H: number, light: 'morning' | 'golden'): string => scene(W, H, light === 'golden' ? GOLDEN : MORNING, false, light);
+
+function scene(W: number, H: number, p: typeof MORNING, collage: boolean, light: string): string {
   const s = Math.min(H / 768, W / 1100);
   const L: string[] = [];
   let seed = 7;
@@ -50,19 +61,19 @@ export function openingScene(W: number, H: number): string {
       for (const q of [[-24, 0, 20], [22, 2, 18], [0, -18, 24], [-2, 2, 20]]) if (q[2] + g > 2) dot(x + (q[0] + dx) * z * s, y + (q[1] + dy) * z * s, (q[2] + g) * z, f);
   };
   const tree = (x: number, y: number, z: number) => {
-    beam([[x, y], [x, y - 34 * z * s]], TRUNK, 7 * z);
-    blob(x, y - 52 * z * s, z, LEAF);
+    beam([[x, y], [x, y - 34 * z * s]], p.trunk, 7 * z);
+    blob(x, y - 52 * z * s, z, p.leaf);
   };
   const pine = (x: number, y: number, z: number) => {
-    beam([[x, y], [x, y - 14 * z * s]], TRUNK, 7 * z);
+    beam([[x, y], [x, y - 14 * z * s]], p.trunk, 7 * z);
     for (let j = 0; j < 3; j++) {
       const w = 27 - j * 6;
       const b = -10 - j * 20;
       const t = b - 36 + j * 2;
       const tier = (a: Pt[], f: string, o?: number) => poly(at(x, y, a, z * s), f, o);
-      tier([[-w, b], [0, t], [w, b], [w * 0.45, b + 5], [0, b + 1], [-w * 0.5, b + 5]], PINE[1], 3);
-      tier([[0, t + 3], [w - 4, b - 1], [w * 0.45, b + 2], [w * 0.12, b - 9]], PINE[0]);
-      tier([[-w + 5, b - 1], [-w * 0.5, b + 2], [-w * 0.2, b - 5], [-w * 0.35, b - 12]], PINE[2]);
+      tier([[-w, b], [0, t], [w, b], [w * 0.45, b + 5], [0, b + 1], [-w * 0.5, b + 5]], p.pine[1], 3);
+      tier([[0, t + 3], [w - 4, b - 1], [w * 0.45, b + 2], [w * 0.12, b - 9]], p.pine[0]);
+      tier([[-w + 5, b - 1], [-w * 0.5, b + 2], [-w * 0.2, b - 5], [-w * 0.35, b - 12]], p.pine[2]);
     }
   };
   // A faceted cliff: a jittered grid of triangles, lit from the right, then the grass over its edge.
@@ -96,19 +107,19 @@ export function openingScene(W: number, H: number): string {
       const w = x1 - x0 + 16 * s;
       const lip = (d: number) => [[l, y - 9 * s], [l + w, y - 9 * s], ...Array.from({ length: n + 1 }, (_, i) => [l + w * (1 - i / n), y + (i % 2 ? 19 : 7) * d * s])];
       poly(lip(1.45), ROCK[3], 0, faint(0.55));
-      poly(lip(1), GRASS[1], 4);
-      poly([[l + 4 * s, y - 7 * s], [l + w - 4 * s, y - 7 * s], [l + w - 4 * s, y], [l + 4 * s, y - s]], GRASS[0]);
+      poly(lip(1), p.grass[1], 4);
+      poly([[l + 4 * s, y - 7 * s], [l + w - 4 * s, y - 7 * s], [l + w - 4 * s, y], [l + 4 * s, y - s]], p.grass[0]);
     });
   const boulder = (x: number, y: number, z: number) => {
     const face = (a: Pt[], f: string, o?: number) => poly(at(x, y, a, z * s), f, o);
-    face([[-30, 0], [-24, -18], [-6, -28], [16, -23], [30, 0]], ROCK[1], 3.5);
-    face([[-6, -26], [15, -21], [27, -2], [6, -10]], ROCK[0]);
-    face([[-27, -2], [-22, -17], [-8, -12], [-4, -2]], ROCK[2]);
+    face([[-30, 0], [-24, -18], [-6, -28], [16, -23], [30, 0]], p.rock[1], 3.5);
+    face([[-6, -26], [15, -21], [27, -2], [6, -10]], p.rock[0]);
+    face([[-27, -2], [-22, -17], [-8, -12], [-4, -2]], p.rock[2]);
   };
   // Under a cliff at the water line: a soft reflection and a line of foam.
   const shore = (a: number, b: number, y: number) => {
-    poly([[a, y], [b, y], [b - 16 * s, y + 24 * s], [b - 34 * s, y + 20 * s], [a + (b - a) * 0.5, y + 42 * s], [a + 20 * s, y + 22 * s]], SHADE, 0, faint(0.28));
-    line([[a - 12 * s, y + s], [a + (b - a) * 0.3, y + 4 * s], [a + (b - a) * 0.7, y + s], [b + 14 * s, y + 3 * s]], '#eafcff', 7);
+    poly([[a, y], [b, y], [b - 16 * s, y + 24 * s], [b - 34 * s, y + 20 * s], [a + (b - a) * 0.5, y + 42 * s], [a + 20 * s, y + 22 * s]], p.shade, 0, faint(0.28));
+    line([[a - 12 * s, y + s], [a + (b - a) * 0.3, y + 4 * s], [a + (b - a) * 0.7, y + s], [b + 14 * s, y + 3 * s]], p.glint, 7);
   };
   const wheel = (x: number, y: number, q: number, hub: number) => {
     dot(x, y, q, INK);
@@ -130,21 +141,21 @@ export function openingScene(W: number, H: number): string {
   for (let i = 0; i < 14; i++) {
     const a = (i * Math.PI) / 7;
     const q = (i % 2 ? 122 : 158) * s;
-    poly([[sx, sy], [sx + Math.cos(a - 0.09) * q, sy + Math.sin(a - 0.09) * q], [sx + Math.cos(a + 0.09) * q, sy + Math.sin(a + 0.09) * q]], '#fff3b8', 0, faint(0.5));
+    poly([[sx, sy], [sx + Math.cos(a - 0.09) * q, sy + Math.sin(a - 0.09) * q], [sx + Math.cos(a + 0.09) * q, sy + Math.sin(a + 0.09) * q]], p.ray, 0, faint(0.5));
   }
-  dot(sx, sy, 66, '#fff3b8');
-  dot(sx, sy, 52, '#ffe98a');
+  dot(sx, sy, 66, p.ray);
+  dot(sx, sy, 52, p.sun);
   for (const [x, y, z] of [[0.1, 0.1, 1.25], [0.27, 0.2, 0.7], [0.94, 0.09, 1.1], [0.69, 0.29, 0.6]]) {
-    poly(at(W * x, H * y, [[-80, 18], [-70, -6], [-42, -14], [-24, -38], [8, -44], [30, -24], [58, -22], [84, 6], [78, 20]], z * s), '#fff');
-    poly(at(W * x, H * y, [[-80, 18], [-52, 2], [-20, 10], [6, -2], [40, 8], [78, 20]], z * s), '#d5e9f7');
+    poly(at(W * x, H * y, [[-80, 18], [-70, -6], [-42, -14], [-24, -38], [8, -44], [30, -24], [58, -22], [84, 6], [78, 20]], z * s), p.cloud[0]);
+    poly(at(W * x, H * y, [[-80, 18], [-52, 2], [-20, 10], [6, -2], [40, 8], [78, 20]], z * s), p.cloud[1]);
   }
   for (const [x, h, w, c] of [[0.04, 200, 260, 0], [0.44, 185, 260, 0], [0.68, 200, 240, 0], [0.2, 265, 290, 1], [0.56, 130, 200, 1], [0.87, 285, 320, 1]]) {
     const t = -h;
     const peak = (a: Pt[], f: string) => poly(at(W * x, H * 0.6, a), f);
-    peak([[-w, 0], [-w * 0.6, t * 0.42], [-w * 0.42, t * 0.5], [0, t], [w * 0.36, t * 0.6], [w * 0.5, t * 0.56], [w, 0]], RANGE[c][0]);
-    peak([[-w, 0], [-w * 0.6, t * 0.42], [-w * 0.42, t * 0.5], [0, t], [w * 0.05, t * 0.7], [-w * 0.1, t * 0.5], [w * 0.02, t * 0.25], [-w * 0.12, 0]], RANGE[c][1]);
-    peak([[0, t], [-w * 0.2, t * 0.76], [-w * 0.1, t * 0.8], [-w * 0.05, t * 0.7], [w * 0.05, t * 0.79], [w * 0.11, t * 0.72], [w * 0.15, t * 0.84]], '#fff');
-    peak([[0, t], [-w * 0.2, t * 0.76], [-w * 0.1, t * 0.8], [-w * 0.05, t * 0.7], [w * 0.03, t * 0.78]], '#dfe8fa');
+    peak([[-w, 0], [-w * 0.6, t * 0.42], [-w * 0.42, t * 0.5], [0, t], [w * 0.36, t * 0.6], [w * 0.5, t * 0.56], [w, 0]], p.range[c][0]);
+    peak([[-w, 0], [-w * 0.6, t * 0.42], [-w * 0.42, t * 0.5], [0, t], [w * 0.05, t * 0.7], [-w * 0.1, t * 0.5], [w * 0.02, t * 0.25], [-w * 0.12, 0]], p.range[c][1]);
+    peak([[0, t], [-w * 0.2, t * 0.76], [-w * 0.1, t * 0.8], [-w * 0.05, t * 0.7], [w * 0.05, t * 0.79], [w * 0.11, t * 0.72], [w * 0.15, t * 0.84]], p.snow[0]);
+    peak([[0, t], [-w * 0.2, t * 0.76], [-w * 0.1, t * 0.8], [-w * 0.05, t * 0.7], [w * 0.03, t * 0.78]], p.snow[1]);
   }
   path(`M0 ${r(H * 0.38)}H${W}V${r(H * 0.62)}H0Z`, 'url(#oh)');
   const hy = (i: number, y: number, a: number, f: number) => y - (Math.sin(i * 0.9 + f) * a + Math.sin(i * 0.37 + 1 + f) * a * 1.3) * s;
@@ -155,21 +166,35 @@ export function openingScene(W: number, H: number): string {
       const x = (W * t) / 24;
       const Y = hy(t, H * y, a, f) + 5 * s;
       const q = (0.75 + R() * 0.5) * z;
-      for (let m = 0; m < 3; m++) poly(at(x, Y, [[-17 + m * 4, -m * 13], [0, -30 - m * 13], [17 - m * 4, -m * 13]], q * s), FAR[j]);
-      poly(at(x, Y, [[0, 0], [-17, 0], [0, -56]], q * s), FAR[j + 1], 0, faint(0.45));
+      for (let m = 0; m < 3; m++) poly(at(x, Y, [[-17 + m * 4, -m * 13], [0, -30 - m * 13], [17 - m * 4, -m * 13]], q * s), p.far[j]);
+      poly(at(x, Y, [[0, 0], [-17, 0], [0, -56]], q * s), p.far[j + 1], 0, faint(0.45));
     }
-    path(`M0 ${H}L${pts(ridge(y, a, f))}L${W} ${H}Z`, ['#a5dba0', '#7fcb80'][j]);
+    path(`M0 ${H}L${pts(ridge(y, a, f))}L${W} ${H}Z`, p.hill[j]);
   });
-  line(ridge(0.585, 9, 2).map((q) => [q[0], q[1] + 14 * s]), '#a5dba0', 5, faint(0.5));
+  line(ridge(0.585, 9, 2).map((q) => [q[0], q[1] + 14 * s]), p.hill[0], 5, faint(0.5));
   // ---- Water ----
   path(`M0 ${r(H * 0.62)}H${W}V${H}H0Z`, 'url(#ow)');
-  path(`M0 ${r(H * 0.62)}H${W}v${r(9 * s)}H0Z`, SHADE, 0, faint(0.3));
+  path(`M0 ${r(H * 0.62)}H${W}v${r(9 * s)}H0Z`, p.shade, 0, faint(0.3));
   for (let i = 0; i < 40; i++) {
     const y = R();
     const z = (12 + R() * 46) * s * (0.5 + y);
-    path(`M${r(W * R())} ${r(H * (0.645 + y * 0.35))}h${r(z)}l${r(-z * 0.3)} ${r((2 + 2 * y) * s)}Z`, '#eafcff', 0, faint(0.7));
+    path(`M${r(W * R())} ${r(H * (0.645 + y * 0.35))}h${r(z)}l${r(-z * 0.3)} ${r((2 + 2 * y) * s)}Z`, p.glint, 0, faint(0.7));
   }
 
+  // ---- Level selection: the near shore, low in the middle and higher at the corners ----
+  if (!collage) {
+    const g = (u: number, d: number) => H * (0.955 - 0.16 * Math.pow(Math.abs(u - 0.5) * 2, 2.2)) + (Math.sin(u * 17) * 5 + d) * s;
+    const top = (d: number) => Array.from({ length: 21 }, (_, i) => [((W + 24) * i) / 20 - 12, g(i / 20, d)]);
+    shore(W * 0.02, W * 0.98, H * 0.95);
+    path(`M-12 ${H + 9}L${pts(top(0))}L${W + 12} ${H + 9}Z`, p.grass[1], 4.5);
+    path(`M${pts(top(4))}L${pts(top(17).reverse())}Z`, p.grass[0]);
+    path(`M-12 ${H + 9}L${pts(top(46))}L${W + 12} ${H + 9}Z`, p.grass[2], 0, faint(0.6));
+    part('near-tree', () => {
+      for (const [u, z, f] of [[0.075, 1.25, pine], [0.03, 1.7, pine], [0.12, 1, tree], [0.9, 1.05, tree], [0.94, 1.5, pine], [0.985, 1.25, pine]] as const) f(W * u, g(u, 16), z);
+    });
+    for (const [u, d, z] of [[0.2, 14, 1], [0.235, 16, 0.6], [0.83, 16, 0.85]]) boulder(W * u, g(u, d), z);
+    for (const [u, y, z] of [[0.012, 6, 1.5], [0.988, 6, 1.5], [0.155, 2, 0.8], [0.86, 2, 0.8]]) blob(W * u, H - y * s, z, p.leaf);
+  } else {
   const y = H * 0.43;
   const b = H * 0.68;
   const inner = Math.min(W / 2 - 178 * s, 500 * s);
@@ -226,8 +251,8 @@ export function openingScene(W: number, H: number): string {
     road(x0 - 34 * s, W + 20, y - 6 * s, 13);
     car(Math.min(x0 + 2.05 * w, W - 60 * s), y - 14 * s);
     const f = b + 22 * s;
-    poly([[x0 - 70 * s, f], [x0 - 48 * s, b - 24 * s], [x0 + 4 * s, b - 36 * s], [x0 + 70 * s, b - 14 * s], [x0 + 190 * s, b - 28 * s], [W + 20, b - 20 * s], [W + 20, f + 6 * s]], GRASS[1], 4.5);
-    poly([[x0 - 44 * s, b - 21 * s], [x0 + 4 * s, b - 32 * s], [x0 + 70 * s, b - 11 * s], [x0 + 190 * s, b - 24 * s], [W + 20, b - 17 * s], [W + 20, b - 6 * s], [x0 + 80 * s, b], [x0 + 6 * s, b - 20 * s]], GRASS[0]);
+    poly([[x0 - 70 * s, f], [x0 - 48 * s, b - 24 * s], [x0 + 4 * s, b - 36 * s], [x0 + 70 * s, b - 14 * s], [x0 + 190 * s, b - 28 * s], [W + 20, b - 20 * s], [W + 20, f + 6 * s]], p.grass[1], 4.5);
+    poly([[x0 - 44 * s, b - 21 * s], [x0 + 4 * s, b - 32 * s], [x0 + 70 * s, b - 11 * s], [x0 + 190 * s, b - 24 * s], [W + 20, b - 17 * s], [W + 20, b - 6 * s], [x0 + 80 * s, b], [x0 + 6 * s, b - 20 * s]], p.grass[0]);
     shore(x0 - 76 * s, W, f + 2 * s);
     part('near-tree', () => pine(x0 - 17 * s, b - 18 * s, 1.1));
     tree(x0 + 62 * s, b - 4 * s, 0.75);
@@ -275,10 +300,11 @@ export function openingScene(W: number, H: number): string {
       for (let i = 0; i <= n; i++) dot(B(i)[0], B(i)[1], 9.5, '#fff', 3.5);
       for (let i = 0; i < n; i++) dot(T(i)[0], T(i)[1], 9.5, '#fff', 3.5);
     });
-    blob(W * 0.012, H - 14 * s, 1.5, GRASS);
-    blob(W * 0.055, H + 2 * s, 0.95, LEAF);
-    blob(W * 0.988, H - 14 * s, 1.55, GRASS);
-    blob(W * 0.945, H + 2 * s, 0.9, LEAF);
+    blob(W * 0.012, H - 14 * s, 1.5, p.grass);
+    blob(W * 0.055, H + 2 * s, 0.95, p.leaf);
+    blob(W * 0.988, H - 14 * s, 1.55, p.grass);
+    blob(W * 0.945, H + 2 * s, 0.9, p.leaf);
   }
-  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" data-light="morning"><defs>${grad('os', '#4fb3f2', '#cdeefc')}${grad('ow', '#36b3de', '#8be0f3')}<linearGradient id="oh" x2="0" y2="1"><stop stop-color="#dff3fb" stop-opacity="0"/><stop offset="1" stop-color="#dff3fb" stop-opacity=".85"/></linearGradient><pattern id="ob" width="${r(44 * s)}" height="${r(36 * s)}" patternUnits="userSpaceOnUse"><path d="M0 1H99M0 ${r(18 * s)}H99M${r(8 * s)} 0V${r(18 * s)}M${r(30 * s)} ${r(18 * s)}V${r(36 * s)}" stroke="${STONE[1]}" stroke-width="${r(2.2 * s)}" fill="none"/></pattern></defs>${L.join('')}</svg>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" data-light="${light}"><defs>${grad('os', p.sky[0], p.sky[1])}${grad('ow', p.water[0], p.water[1])}<linearGradient id="oh" x2="0" y2="1"><stop stop-color="${p.haze}" stop-opacity="0"/><stop offset="1" stop-color="${p.haze}" stop-opacity=".85"/></linearGradient><pattern id="ob" width="${r(44 * s)}" height="${r(36 * s)}" patternUnits="userSpaceOnUse"><path d="M0 1H99M0 ${r(18 * s)}H99M${r(8 * s)} 0V${r(18 * s)}M${r(30 * s)} ${r(18 * s)}V${r(36 * s)}" stroke="${STONE[1]}" stroke-width="${r(2.2 * s)}" fill="none"/></pattern></defs>${L.join('')}</svg>`;
 }

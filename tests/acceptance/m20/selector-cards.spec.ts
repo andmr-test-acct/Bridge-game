@@ -135,3 +135,25 @@ test('AC-M20-09: the key line only with a star earned with help; the Bridge book
   await expect(byTestId(page, 'level-select-key')).toBeVisible();
   await expect(byTestId(page, 'level-select-key')).toContainText('Earned with help');
 });
+
+test("AC-M20-09: the Bridge book: a book icon, beside its heading, both collection headings in its text size, its box as tall as the heading, 44 px to tap", async ({ page }) => {
+  await openSelect(page, build.url(), { save: PROFILES.main8 });
+  const book = byTestId(page, 'level-bridge-book');
+  await expect(book.locator('svg[aria-hidden="true"]')).toBeVisible();
+  await expect(book).toContainText('Bridge book (0 of 3)');
+  const heading = section(page, 'world').locator('[data-testid="level-pack-title"]');
+  const h = await boxOf(heading);
+  const b = await boxOf(book);
+  expect(b.x - (h.x + h.width), 'beside the heading, not across the row').toBeGreaterThanOrEqual(0);
+  expect(b.x - (h.x + h.width)).toBeLessThanOrEqual(24);
+  expect(b.height, 'tap area').toBeGreaterThanOrEqual(44);
+  const size = await book.evaluate((el) => getComputedStyle(el).fontSize);
+  for (const pack of ['main', 'world']) await expect(section(page, pack).locator('[data-testid="level-pack-title"]')).toHaveCSS('font-size', size);
+  // The whole drawn box: a computed height leaves out its padding and border.
+  const drawn = await book.evaluate((el) => {
+    const s = getComputedStyle(el, '::before');
+    const extra = s.boxSizing === 'border-box' ? [] : [s.paddingTop, s.paddingBottom, s.borderTopWidth, s.borderBottomWidth];
+    return [s.height, ...extra].reduce((sum, v) => sum + parseFloat(v), 0);
+  });
+  expect(Math.abs(drawn - h.height), `box ${drawn} px, heading ${h.height} px`).toBeLessThanOrEqual(0.5);
+});

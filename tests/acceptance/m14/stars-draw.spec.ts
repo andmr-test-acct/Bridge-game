@@ -171,7 +171,7 @@ test('AC-M14-36: after a pass with help (one star already yours), the result pan
   await expectRow(page, row.locator('[data-testid="result-star"]'), expectedStars(1, 3), 20, 'result panel, assisted');
 });
 
-test('AC-M14-36: level select: tile stars are 16 px SVGs in each state with the same labels; a locked tile shows the lock icon, "0 of 3 stars"; the key line has a star-half icon; Not played yet stays; no glyph in any star row', async ({ page }) => {
+test('AC-M14-36: level select: tile stars are 16 px SVGs in each state with the same labels; a locked tile shows the lock icon and no stars; the key line has a star-half icon; Not played yet stays; no glyph in any star row', async ({ page }) => {
   test.setTimeout(60_000);
   await seedProgress(page, build.url(), {
     ...SEMI_SOLID_PROGRESS, // First crossing: one solid and two semi-solid stars
@@ -192,11 +192,12 @@ test('AC-M14-36: level select: tile stars are 16 px SVGs in each state with the 
   await expect(unplayed).toContainText('Not played yet');
   await expect(unplayed.locator('[data-testid="level-star"]')).toHaveCount(0);
 
-  // A locked tile: the lock icon, its label unchanged.
+  // A locked tile: the lock icon, and no stars. M20c2 revision: its name says it's locked (AC-M20-11); it was "0 of 3 stars".
   const locked = page.locator('[data-testid="level-tile"][data-locked="true"]').first();
   await expect(locked, 'fixture check: a locked tile').toBeVisible();
-  await expect(locked.locator('.level-stars svg[data-icon="lock"]')).toHaveCount(1);
-  await expect(locked.locator('.level-stars')).toHaveAttribute('aria-label', '0 of 3 stars');
+  await expect(locked.locator('svg[data-icon="lock"]')).toHaveCount(1);
+  await expect(locked).toHaveAccessibleName(/, locked\.$/);
+  await expect(locked.locator('[data-testid="level-star"]')).toHaveCount(0);
 
   // The key line: its words, a 16 px semi-solid star icon in place of "◐".
   const key = byTestId(page, 'level-select-key');
@@ -208,7 +209,7 @@ test('AC-M14-36: level select: tile stars are 16 px SVGs in each state with the 
   expect([Math.round(box.width), Math.round(box.height)], 'the key line’s star is 16 px').toEqual([16, 16]);
 
   // AC-M14-33's glyph scan, widened to every tile's star row (and the key line): no ★ ☆ ◐ 🔒.
-  const rows = await page.locator('[data-testid="level-tile"] .level-stars, [data-testid="level-select-key"]').evaluateAll((els) => els.map((e) => e.textContent ?? ''));
+  const rows = await page.locator('[data-testid="level-tile"], [data-testid="level-select-key"]').evaluateAll((els) => els.map((e) => e.textContent ?? '')); // M20c2 revision: whole cards
   expect(rows.length, 'fixture check: the scan met the tiles').toBeGreaterThan(5);
   for (const t of rows) expect(GLYPHS.test(t), `a star row or the key line holds a glyph: "${t}"`).toBe(false);
 });

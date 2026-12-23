@@ -8,9 +8,9 @@ import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
 const LIMIT = 430_000; // M20c1 revision: was 410_000
-const TARGET = 386_500; // M20c1 revision: was at most 1,300 over M18b2's 369,284, and 371,000; the guide fixes met that (370,498)
+const TARGET = 392_000; // M20c2 revision: was 386_500
 
-test('AC-M19-29: dist-single/bridge-game.html, with the guide fixes in it, is at most 386,500 bytes', () => {
+test('AC-M19-29: dist-single/bridge-game.html, with the guide fixes in it, is at most 392,000 bytes', () => {
   const file = requireBuild('single');
   expect(fs.readFileSync(file, 'utf8').includes('Want to start again?'), 'fixture check: a build with the guide fixes').toBe(true);
   const bytes = fs.statSync(file).size;

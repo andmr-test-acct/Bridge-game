@@ -22,6 +22,7 @@ import { mirrorAxisOf, parseLevelSpec, type LevelSpec } from '../core/level';
 import { loadLevel as loadLevelJson } from '../core/level-schema';
 import { serializeDesign } from '../core/design';
 import type { Game } from '../game';
+import { pictureLog } from '../ui/level-pictures';
 import { startState, type StartState } from '../ui/start-state';
 import type { GuideMark } from '../learning/guide';
 import type { LayoutInfo } from '../app';
@@ -167,6 +168,8 @@ export interface TestHook {
   getBestDesign(levelId: string): string | null;
   /** M20c1: what the opening is worked out from (src/ui/start-state.ts). */
   getStartState(): StartState;
+  /** M20c2: the level pictures drawn since the page loaded, in order. */
+  getLevelPictures(): { drawn: string[]; ms: number[]; maxPerFrame: number };
 }
 
 /** Level JSON in any version: current levels go through the schema; older v1 test fixtures that predate it still load. */
@@ -364,6 +367,7 @@ export function createTestHook(app: HookTarget): TestHook {
       return b ? serializeDesign(b.design) : null;
     },
     getStartState: () => startState(app.game.progress),
+    getLevelPictures: () => ({ drawn: [...pictureLog.drawn], ms: [...pictureLog.ms], maxPerFrame: pictureLog.maxPerFrame }),
   };
 }
 

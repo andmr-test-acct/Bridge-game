@@ -10,8 +10,8 @@ import { requireBuild } from '../../support/builds';
 const LIMIT = 430_000;
 const TARGET_M20C2 = 392_000;
 const GROWTH_M20C2 = 6_000;
-// FOR THE BUILD: measure dist-single/bridge-game.html on main after M20c1 is merged and lower this to it (386,500 is M20c1's limit).
-const MAIN_BEFORE_M20C2 = 386_500;
+// Measured 2026-12-23 on main after M20c1 was merged (d6f0aa3).
+const MAIN_BEFORE_M20C2 = 384_184;
 
 test('AC-M20-15: dist-single/bridge-game.html, with the new level selection in it, is at most 392,000 bytes and 6,000 more than before', () => {
   const file = requireBuild('single');
