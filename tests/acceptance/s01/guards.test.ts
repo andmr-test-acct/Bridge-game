@@ -6,14 +6,16 @@
 // - Import guard: no file under src/sandbox/ imports anything outside src/sandbox, src/core and src/levels (so never
 //   src/storage, src/game, src/app, src/ui, src/render or src/physics, nor a package); none uses browser storage or the DOM
 //   directly; none names a campaign key; none calls clear().
-// - Storage harness: GuardedStorage (support/guarded-storage.ts) catches every write, removal or clear outside the
-//   sandbox's keys and any change to the campaign's. The scenario that drives the real store through it is added once
-//   the store's API is settled by the S1 tests.
+// - Storage guard: GuardedStorage (support/guarded-storage.ts) catches every write, removal or clear outside the
+//   sandbox's keys and any change to the campaign's. The real store is driven through it: create, edit, rename, open,
+//   list, a damaged save, a damaged index that is backed up and rebuilt, and delete.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GUIDE_KEY, PROGRESS_KEY } from '../../../src/storage/progress';
 import { REPO_ROOT } from '../../support/repo';
+import { SandboxStore } from '../../../src/sandbox/store';
+import { design, remix } from './fixtures';
 import { GuardedStorage, SANDBOX_PREFIX } from './support/guarded-storage';
 
 const SANDBOX_DIR = path.join(REPO_ROOT, 'src/sandbox');
@@ -84,7 +86,7 @@ describe('AC-S1-06: guard: sandbox code never reaches campaign storage or browse
     expect(problems(at('store.ts'), fine)).toEqual([]);
   });
 
-  it('AC-S1-06: guard fixture check: the guard looks at the sandbox store (src/sandbox/store.ts exists; fails until slice (a) is built)', () => {
+  it('AC-S1-06: guard fixture check: the guard looks at the sandbox store (src/sandbox/store.ts exists)', () => {
     const files = walk(SANDBOX_DIR).map((f) => path.relative(REPO_ROOT, f));
     expect(files).toContain(path.join('src', 'sandbox', 'store.ts'));
   });
@@ -122,5 +124,37 @@ describe('AC-S1-06: guard: the storage harness catches anything outside the sand
     expect(doc.version).toBe(1);
     expect(Object.values(doc.levels as Record<string, { stars: number }>).filter((l) => l.stars > 0).length).toBeGreaterThanOrEqual(8);
     expect(doc.levels.sandbox.last.members.length).toBe(1);
+  });
+});
+
+describe('AC-S1-06: guard: the sandbox store never writes, removes or clears outside its own keys', () => {
+  it('AC-S1-06: guard: a full session of saves, a damaged save and a damaged index leave every campaign key byte for byte and touch only bridge-game.sandbox.*', () => {
+    const storage = new GuardedStorage({
+      [`${SANDBOX_PREFIX}save.s9`]: '{"version":1,"id":"s9",', // a damaged save, kept as it is
+      [`${SANDBOX_PREFIX}index`]: '{"version":1,"nextId":', // a damaged index: backed up, then rebuilt
+    });
+    let now = new Date('2026-12-23T12:00:00.000Z');
+    const open = () => new SandboxStore(storage, () => now);
+
+    const store = open();
+    store.load();
+    const first = store.create(remix());
+    const second = store.create({ ...remix(), name: 'Second' });
+    const id = first?.ok ? first.id : 's1';
+    now = new Date('2026-12-23T12:05:00.000Z');
+    store.edit(id, design(0.25), 'train');
+    store.rename(id, 'Renamed');
+    store.open(id);
+    store.open('s9');
+    if (second?.ok) store.remove(second.id);
+    store.remove('s9');
+    open().load(); // a fresh store reads it all back
+
+    // Fixture check: the store really used the storage, so the guard can't pass by watching nothing.
+    const sandboxWrites = storage.calls.filter((c) => (c.op === 'setItem' || c.op === 'removeItem') && c.key!.startsWith(SANDBOX_PREFIX));
+    expect(sandboxWrites.length, 'the store wrote its own keys').toBeGreaterThanOrEqual(4);
+    // The guard.
+    expect(storage.foreignCalls()).toEqual([]);
+    expect(storage.changedProtectedKeys()).toEqual([]);
   });
 });
