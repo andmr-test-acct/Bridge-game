@@ -32,7 +32,7 @@ import type { Vec2 } from './hook';
 import type { Rect } from './hook-m13';
 import type { Crossing } from './hook-m14c';
 
-export type VehicleType = 'car' | 'truck' | 'heavy-truck';
+export type VehicleType = 'car' | 'truck' | 'heavy-truck' | 'locomotive' | 'wagon'; // M18b2 revision
 export type VehicleDrawLook = 'test' | 'ghost' | 'fa' | 'compare';
 export type EffectKind = 'break' | 'anchor-puff' | 'splash' | 'dust' | 'flag' | 'confetti' | 'snap';
 

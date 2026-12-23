@@ -17,8 +17,13 @@ export interface Vehicle {
   axles: Axle[];
 }
 
-export const VEHICLE_IDS = ['car', 'truck', 'heavy-truck'] as const;
+export const VEHICLE_IDS = ['car', 'truck', 'heavy-truck', 'locomotive', 'wagon'] as const;
+/** The main pack's vehicles, without the train's two (M18b2). */
+export const ROAD_VEHICLE_IDS = ['car', 'truck', 'heavy-truck'] as const;
 export type VehicleId = (typeof VEHICLE_IDS)[number];
+
+/** A locomotive's and a wagon's: two pairs, 8 m from the first to the last. */
+const RAIL_AXLES: Axle[] = [0, 1.5, 6.5, 8].map((offset) => ({ offset, share: 0.25 }));
 
 export const VEHICLES: Record<VehicleId, Vehicle> = {
   car: {
@@ -49,10 +54,18 @@ export const VEHICLES: Record<VehicleId, Vehicle> = {
       { offset: 5.5, share: 0.375 },
     ],
   },
+  locomotive: { id: 'locomotive', name: 'Locomotive', mass: 12000, axles: RAIL_AXLES },
+  wagon: { id: 'wagon', name: 'Wagon', mass: 8000, axles: RAIL_AXLES },
 };
 
 export function isVehicleId(v: unknown): v is VehicleId {
   return typeof v === 'string' && (VEHICLE_IDS as readonly string[]).includes(v);
+}
+
+/** A vehicle in running text (M18b2): a locomotive or a wagon is "the train". */
+export function vehicleWord(id: string): string {
+  if (id === 'locomotive' || id === 'wagon') return 'train';
+  return isVehicleId(id) ? VEHICLES[id].name.toLowerCase() : id;
 }
 
 /** Where an axle sits on a vehicle with `count` axles: front, middle or rear (or "axle n" beyond three). */
@@ -76,48 +89,52 @@ export function wheelbase(v: Vehicle): number {
 export const CONVOY_GAP = 3;
 
 /** What the sandbox's vehicle picker offers (AC-M5-20). */
-export const VEHICLE_CHOICES = ['car', 'truck', 'heavy-truck', 'truck-convoy'] as const;
+export const VEHICLE_CHOICES = ['car', 'truck', 'heavy-truck', 'truck-convoy', 'train'] as const;
 export type VehicleChoice = (typeof VEHICLE_CHOICES)[number];
 
 export function isVehicleChoice(v: unknown): v is VehicleChoice {
   return typeof v === 'string' && (VEHICLE_CHOICES as readonly string[]).includes(v);
 }
 
+const CONVOYS: Partial<Record<VehicleChoice, VehicleId[]>> = { 'truck-convoy': ['truck', 'truck'], train: ['locomotive', 'wagon', 'wagon'] };
+
 /** The vehicles a choice puts on the road, in order. */
 export function choiceVehicles(choice: VehicleChoice): VehicleId[] {
-  return choice === 'truck-convoy' ? ['truck', 'truck'] : [choice];
+  return [...(CONVOYS[choice] ?? [choice as VehicleId])];
 }
 
-/** The choice matching a list of vehicles (the convoy for two trucks), or null. */
+/** The choice matching a list of vehicles (the convoy for two trucks, the train), or null: a lone locomotive or wagon is none. */
 export function vehicleChoiceOf(ids: readonly VehicleId[]): VehicleChoice | null {
-  if (ids.length === 2 && ids[0] === 'truck' && ids[1] === 'truck') return 'truck-convoy';
-  return ids.length === 1 ? ids[0] : null;
+  return VEHICLE_CHOICES.find((c) => choiceVehicles(c).join() === ids.join()) ?? null;
 }
 
 export function vehicleChoiceLabel(choice: VehicleChoice): string {
   if (choice === 'truck-convoy') return 'Two trucks (convoy)';
-  const v = VEHICLES[choice];
+  const v = combinedVehicle(choiceVehicles(choice).map((id) => VEHICLES[id]));
   return `${v.name} (${(v.mass / 1000).toFixed(1)} t)`;
 }
 
 /**
  * A convoy as one vehicle, for static load cases: every axle of every vehicle,
  * spaced as they drive (CONVOY_GAP between vehicles), with shares of the total weight.
+ * A locomotive pulling wagons is the "Train", its wagons counted from the locomotive (M18b2).
  */
 export function combinedVehicle(vehicles: readonly Vehicle[]): Vehicle {
   if (vehicles.length === 1) return vehicles[0];
   const mass = vehicles.reduce((s, v) => s + v.mass, 0);
+  const train = vehicles[0].id === 'locomotive' && vehicles.slice(1).every((v) => v.id === 'wagon');
   const axles: Axle[] = [];
   let start = 0;
   vehicles.forEach((v, k) => {
-    v.axles.forEach((a, i) => axles.push({ offset: start + a.offset, share: (a.share * v.mass) / mass, label: `${v.name} ${k + 1}, ${axlePosition(i, v.axles.length)}` }));
+    const name = train ? (k ? `${v.name} ${k}` : v.name) : `${v.name} ${k + 1}`;
+    v.axles.forEach((a, i) => axles.push({ offset: start + a.offset, share: (a.share * v.mass) / mass, label: `${name}, ${axlePosition(i, v.axles.length)}` }));
     start += wheelbase(v) + CONVOY_GAP;
   });
   const ids = vehicles.map((v) => v.id);
-  const choice = vehicleChoiceOf(ids.filter(isVehicleId));
+  const convoy = vehicleChoiceOf(ids.filter(isVehicleId)) === 'truck-convoy';
   return {
-    id: choice === 'truck-convoy' ? 'truck-convoy' : ids.join('+'),
-    name: choice === 'truck-convoy' ? 'Two trucks' : vehicles.map((v) => v.name).join(' + '),
+    id: train ? 'train' : convoy ? 'truck-convoy' : ids.join('+'),
+    name: train ? 'Train' : convoy ? 'Two trucks' : vehicles.map((v) => v.name).join(' + '),
     mass,
     axles,
   };

@@ -4,7 +4,7 @@ import type { Design } from '../../core/design';
 import type { Vec2 } from '../../core/geometry';
 import { anchorsWithPiers, type LevelSpec } from '../../core/level';
 import { MATERIALS } from '../../core/materials';
-import { VEHICLES, isVehicleId } from '../../core/vehicles';
+import { vehicleWord } from '../../core/vehicles';
 import { levelRoad, type SimResult } from '../../physics/dynamic/simulation';
 import { analyseDesign, deckFromDesign, levelVehicle, modelFromDesign, type DesignAnalysis } from '../../physics/static/analyse';
 import { solveTruss } from '../../physics/static/solver';
@@ -65,9 +65,8 @@ export function buildContext(input: DiagnosisInput): Context {
   for (const a of anchorsWithPiers(level, design.piers)) positions.set(a.id, { x: a.x, y: a.y });
   for (const j of design.joints) positions.set(j.id, { x: j.x, y: j.y });
 
-  const vehicleName = (id: string) => (isVehicleId(id) ? VEHICLES[id].name.toLowerCase() : id);
   const leadVehicle = vehicles.find((v) => v.state !== 'finished') ?? vehicles[0];
-  const lead = { id: leadVehicle?.id ?? 'car', name: leadVehicle ? vehicleName(leadVehicle.id) : 'vehicle' };
+  const lead = { id: leadVehicle?.id ?? 'car', name: leadVehicle ? vehicleWord(leadVehicle.id) : 'vehicle' };
 
   const geometries = new Map<string, MemberGeometry>();
   for (const m of design.members) {
@@ -102,7 +101,7 @@ export function buildContext(input: DiagnosisInput): Context {
     vehicles,
     road,
     positions,
-    vehicleName,
+    vehicleName: vehicleWord,
     lead,
     s,
     geometry: (id) => geometries.get(id),

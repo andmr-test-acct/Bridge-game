@@ -73,7 +73,9 @@ function wheel(ctx: Ctx, l: VehicleLook, x: number, line: number): void {
   filled(ctx, l.hub);
 }
 
-function roundel(ctx: Ctx, l: VehicleLook, x: number, y: number, radius: number, n: number, line: number): void {
+/** The number on a convoy's truck or a wagon, at least 8 px in radius. */
+function roundel(ctx: Ctx, l: VehicleLook, x: number, y: number, dv: DrawnVehicle, line: number): void {
+  const radius = Math.max(0.3, 8 / (Math.hypot(dv.box[1].x - dv.box[0].x, dv.box[1].y - dv.box[0].y) / l.lengthM));
   ctx.beginPath();
   ctx.arc(x, -y, radius, 0, Math.PI * 2);
   filled(ctx, l.trim);
@@ -84,7 +86,7 @@ function roundel(ctx: Ctx, l: VehicleLook, x: number, y: number, radius: number,
   ctx.font = `700 ${radius * 1.5}px system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(String(n), x, -y + radius * 0.08);
+  ctx.fillText(String(dv.number), x, -y + radius * 0.08);
 }
 
 function car(ctx: Ctx, l: VehicleLook, dv: DrawnVehicle, line: number): void {
@@ -135,7 +137,7 @@ function truck(ctx: Ctx, l: VehicleLook, dv: DrawnVehicle, line: number): void {
   body(ctx, l.trim, line);
   poly(ctx, [[4.15, 1.9], [4.8, 1.9], [5.35, 1.3], [4.15, 1.3]]);
   filled(ctx, l.windows);
-  if (dv.number) roundel(ctx, l, 2.0, 1.6, Math.max(0.3, 8 / (Math.hypot(dv.box[1].x - dv.box[0].x, dv.box[1].y - dv.box[0].y) / l.lengthM)), dv.number, line * 0.8);
+  if (dv.number) roundel(ctx, l, 2.0, 1.6, dv, line * 0.8);
   wheel(ctx, l, 1.0, line);
   wheel(ctx, l, 5.0, line);
 }
@@ -167,6 +169,29 @@ function heavy(ctx: Ctx, l: VehicleLook, dv: DrawnVehicle, line: number): void {
   wheel(ctx, l, 6.5, line);
 }
 
+function train(ctx: Ctx, l: VehicleLook, dv: DrawnVehicle, line: number): void {
+  // A locomotive with its cab at the back and a cream stripe, or a planked wagon with its number.
+  const loco = !dv.number;
+  poly(ctx, loco ? [[0.05, 0.5], [0.05, 2.6], [2.4, 2.6], [2.4, 2.1], [8.3, 2.1], [8.95, 1.4], [8.95, 0.5]] : [[0.05, 0.5], [0.05, 2.2], [8.95, 2.2], [8.95, 0.5]]);
+  body(ctx, dv.body, line);
+  if (loco) {
+    rect(ctx, 0.45, 1.6, 2.0, 2.3);
+    filled(ctx, l.windows);
+    rect(ctx, 0.05, 0.9, 8.95, 1.15);
+    filled(ctx, l.trim);
+  } else {
+    ctx.beginPath();
+    for (let x = 0.9; x < 8.9; x += 0.9) {
+      ctx.moveTo(x, -0.55);
+      ctx.lineTo(x, -2.15);
+    }
+    ctx.strokeStyle = dv.pattern.colour;
+    ctx.stroke();
+    roundel(ctx, l, 4.5, 1.35, dv, line * 0.8);
+  }
+  for (const x of [0.5, 2.0, 7.0, 8.5]) wheel(ctx, l, x, line);
+}
+
 /** One vehicle, in its look: tilted with its wheels, at its alpha, with its outline (a dashed one for a ghost). */
 export function drawVehicle(ctx: Ctx, dv: DrawnVehicle): void {
   const l = VEHICLE_LOOKS[dv.type];
@@ -184,6 +209,7 @@ export function drawVehicle(ctx: Ctx, dv: DrawnVehicle): void {
   const line = dv.outline.width / s;
   if (dv.type === 'car') car(ctx, l, dv, line);
   else if (dv.type === 'truck') truck(ctx, l, dv, line);
-  else heavy(ctx, l, dv, line);
+  else if (dv.type === 'heavy-truck') heavy(ctx, l, dv, line);
+  else train(ctx, l, dv, line);
   ctx.restore();
 }

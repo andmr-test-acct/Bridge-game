@@ -1,3 +1,4 @@
+// M18b2 revision, 2026-12-23: the size target is 370,000 bytes (AC-M18-57; was 362,500), agreed by the user: the train and the Railway truss grow the file.
 // Replay fix revision, 2026-12-23: the size target is 362,500 bytes (AC-M19-28; was 362,000) and the overall limit 410,000 (AC-M14-27; was 370,143).
 // M19b2 acceptance: the single file stays small (AC-M19-21, size part). No page is opened.
 //
@@ -10,9 +11,9 @@ import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
 const LIMIT = 410_000; // Replay fix revision: was 370_143
-const TARGET_M19B2 = 362_500; // Replay fix revision: was 362_000
+const TARGET_M19B2 = 370_000; // M18b2 revision: was 362_500
 
-test('AC-M19-21: dist-single/bridge-game.html, with the guide in it, is at most 362,500 bytes', () => {
+test('AC-M19-21: dist-single/bridge-game.html, with the guide in it, is at most 370,000 bytes', () => { // M18b2 revision
   const file = requireBuild('single');
   const html = fs.readFileSync(file, 'utf8');
   for (const id of ['guide-panel', 'guide-skip', 'guide-again', 'guide-welcome']) expect(html.includes(id), `fixture check: a build with ${id}`).toBe(true);

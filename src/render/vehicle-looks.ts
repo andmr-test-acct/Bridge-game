@@ -1,7 +1,7 @@
 // How the vehicles look (M14b, AC-M14-09 to 11): colours, sizes and what `drawVehicle` draws each frame. DOM-free, so the tests and the
 // hook read the same numbers the renderer draws with. `drawnVehicles` says what is drawn, as `drawnStructure` does for the bridge (M14a).
 import type { Vec2 } from '../core/geometry';
-import { VEHICLES, isVehicleId, type VehicleId } from '../core/vehicles';
+import { VEHICLES, choiceVehicles, isVehicleId, type VehicleId } from '../core/vehicles';
 import type { Game } from '../game';
 import type { Camera } from './camera';
 import { INK } from './looks';
@@ -28,10 +28,15 @@ export interface VehicleLook {
 
 const DETAILS = { trim: '#fff4e0', windows: '#9fe6ff', wheel: '#2a2738', hub: '#e8e6f0' } as const;
 
+/** The train (M18b2): slate green, cream trim; the plank lines are the wagons'. */
+const RAIL: VehicleLook = { body: '#446655', pattern: { kind: 'two-tone', colour: '#2f483c' }, ...DETAILS, lengthM: 9, heightM: 2.6, frontOverhangM: 0.5, wheelRadiusM: 0.45 };
+
 export const VEHICLE_LOOKS: Record<VehicleId, VehicleLook> = {
   car: { body: '#ec4899', pattern: { kind: 'dots', colour: '#f27fb8' }, ...DETAILS, lengthM: 3.65, heightM: 2.0, frontOverhangM: 0.7, wheelRadiusM: 0.36 },
   truck: { body: '#8b5cf6', pattern: { kind: 'two-tone', colour: '#8055e2' }, ...DETAILS, lengthM: 5.75, heightM: 2.6, frontOverhangM: 0.75, wheelRadiusM: 0.48 },
   'heavy-truck': { body: '#0e9f9a', pattern: { kind: 'hatch', colour: '#0b827e' }, ...DETAILS, lengthM: 7.25, heightM: 2.6, frontOverhangM: 0.75, wheelRadiusM: 0.5 },
+  locomotive: RAIL,
+  wagon: RAIL,
 };
 
 export type VehicleDrawLook = 'test' | 'ghost' | 'fa' | 'compare';
@@ -40,7 +45,7 @@ export interface DrawnVehicle {
   /** Order in the sim's vehicles (or the ghosts', or the static load's trucks). */
   index: number;
   type: VehicleId;
-  /** The convoy's roundel; null for a single vehicle. */
+  /** The convoy's or the wagon's roundel; null for a single vehicle and the locomotive. */
   number: 1 | 2 | null;
   look: VehicleDrawLook;
   body: string;
@@ -72,7 +77,10 @@ export interface VehicleWheels {
 export function vehiclesFromWheels(list: readonly VehicleWheels[], camera: Camera, look: VehicleDrawLook): DrawnVehicle[] {
   const convoy = list.length === 2 && list.every((v) => v.type === 'truck');
   const out: DrawnVehicle[] = [];
+  let wagons = 0;
   list.forEach((v, index) => {
+    // The wagons are counted from the locomotive (design check item 14).
+    const number = (v.type === 'wagon' ? ++wagons : convoy ? index + 1 : null) as DrawnVehicle['number'];
     if (v.wheels.length < 2) return;
     const l = VEHICLE_LOOKS[v.type];
     const zoom = camera.zoom;
@@ -90,7 +98,7 @@ export function vehiclesFromWheels(list: readonly VehicleWheels[], camera: Camer
     out.push({
       index,
       type: v.type,
-      number: convoy ? ((index + 1) as 1 | 2) : null,
+      number,
       look,
       body: l.body,
       pattern: { ...l.pattern },
@@ -104,14 +112,12 @@ export function vehiclesFromWheels(list: readonly VehicleWheels[], camera: Camer
   return out;
 }
 
-/** The force-analysis load or a convoy's four axles, split back into its vehicles (the first two wheels are Truck 1, the leading truck). */
+/** The force-analysis load or a convoy's axles, split back into its vehicles, leading one first (two trucks, or the train's carriages). */
 export function splitLoad(id: string, wheels: readonly Vec2[]): VehicleWheels[] {
-  if (id === 'truck-convoy') {
-    const n = VEHICLES.truck.axles.length;
-    return [
-      { type: 'truck', wheels: wheels.slice(0, n) },
-      { type: 'truck', wheels: wheels.slice(n, 2 * n) },
-    ];
+  if (id === 'truck-convoy' || id === 'train') {
+    const types = choiceVehicles(id);
+    const n = VEHICLES[types[0]].axles.length;
+    return types.map((type, k) => ({ type, wheels: wheels.slice(n * k, n * (k + 1)) }));
   }
   return isVehicleId(id) ? [{ type: id, wheels: [...wheels] }] : [];
 }
