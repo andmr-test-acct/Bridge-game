@@ -59,7 +59,8 @@ The project runs in two kinds of Claude Code session.
 - **Choices where the criteria were silent:** triangles and joined tops but still not stable → the step 2 text; a win over budget is not "Close!".
 - **Size:** 356,876 of 356,898 bytes (**22 spare**). `vite.config.ts` now strips `index.html`'s comments and line breaks to get there. A play-test fix will probably need a new limit.
 - **Test cost note:** new tests are 1 integration file (8 tests); slowest new acceptance file `guide-fit` (~10 s a screen); full `test:acceptance` + e2e run once, since the layout and shared openers changed.
-- **Next:** the user's play-test (AC-M19-22), then fresh players. Sign-off, then the PR. Before marking M19 `done`, see the typecheck note above.
+- **Played by the user 2026-12-23: five points,** in `docs/ideas/m19b2-playtest-feedback.md` with recommendations. Not signed off. Proposed: the planning chat revises AC-M19-17 and 18 with tests first, then this branch builds them.
+- **Next:** that planning pass, the changes, the play-test again, then fresh players. Sign-off, then the PR. Before marking M19 `done`, see the typecheck note above.
 
 ## Lessons that still apply
 From past builds; the full list is `docs/LESSONS.md`.
