@@ -1,6 +1,6 @@
 # Sandbox handoff
 
-**S1 expanded sandbox, slice (a) · Tests awaiting Claude review**
+**S1 expanded sandbox, slice (a) · Review 1 fixes awaiting Claude recheck**
 
 | Revision | SHA or branch |
 |---|---|
@@ -9,27 +9,31 @@
 | Starting main | `a422a5ac8335a36399a3bd358d5b189317f5dfb5` |
 | Stub only | `8d0e482ddeff759617a75f8347bbf13a425c7f94` |
 | Latest main merged | `c985bc5bab8d46009c2d1ebae09c9cd133b60494` |
-| Last tested commit, before this handoff | `3102c05eedaac3d55916cead1bd78ed9909159b5` |
+| Claude review 1 | `89467ae6fe5560dbdf320b822121091d435876b7` |
+| Last tested commit, before this handoff | `94c16504f22669dabb2e9f60a0d8d4e514214594` |
 
 The [approved criteria](../acceptance/S1-sandbox.md) and [decisions](decisions.md) stand. Growth is limited to zero bytes. The key counts towards the individual cap. Each save remembers its last vehicle. Duplicate names are allowed.
 
 The tests use a fictional level, independent hash vectors, a controlled clock and in-memory storage that records and can refuse individual operations. The only source additions are the `SandboxStore` and `checkImport` stubs. They return `undefined` until the build phase. The proposed store API exposes a list with an optional repair warning, a reason on damaged entries and the effective vehicle on open. Claude owns both campaign guards and milestone registration.
 
+## Review 1 fixes
+
+- **MF1** — All titles now start with `AC-S1-nn: `. The runner's `mentionsCriteria` changed from false on all seven test files to true on each file for its own IDs. I checked the Vitest and Playwright listings with `builtPattern`. All 259 titles match, including the generated cases.
+- **SF1** — The three size checks moved to `size.spec.ts`. They read the shared Playwright output with `requireBuild('single')` and open no page. The user approved the AC-S1-08 tag change to `[Build]` on 2026-12-23. Only that tag and its revision note changed in the criteria.
+- Claude's review, decision record and guards are on `claude/modest-babbage-mbzc29`. The counts below cover this branch only. The fixtures, including `remix()` and `design()`, are unchanged.
+
 ## Direct runs on the tested commit
 
-S1 is planned. The gated runner would skip it.
+S1 is planned. The gated runner would skip it. The Playwright command uses `--reporter=list` to separate the folder from the npm script's project option.
 
 | Run | Run count | Passed | Failed | Skipped |
 |---|---:|---:|---:|---:|
-| `npm run acceptance:logic -- tests/acceptance/s01/` | 259 | 3 | 256 | 0 |
-| `BRIDGE_FAST_FAIL=1 npm run acceptance:browser -- tests/acceptance/s01/` | 0 | 0 | 0 | 0 |
-| Same browser command with `--reporter=list` before the folder | 0 | 0 | 0 | 0 |
-
-Both browser commands exited 1. Playwright took the folder as a second project in the first command (`Project(s) "tests/acceptance/s01/" not found`). With the arguments separated, it reported `No tests found.` All S1 tests here are Vitest tests. No browser ran.
+| `npm run acceptance:logic -- tests/acceptance/s01/` | 256 | 0 | 256 | 0 |
+| `BRIDGE_FAST_FAIL=1 npm run acceptance:browser -- --reporter=list tests/acceptance/s01/` | 3 | 3 | 0 | 0 |
 
 ### Expected Vitest failures (exit 1)
 
-All 256 failures were assertions. The table groups each case by its first failed assertion. All seven files collected and the single-file build succeeded.
+All 256 failures were assertions. The table groups each case by its first failed assertion. All six Vitest files collected. Each case produced the same assertion message as before the title change.
 
 | Criterion | Success | Refusal | List | Unchanged import | Total |
 |---|---:|---:|---:|---:|---:|
@@ -54,29 +58,25 @@ Separate clean worktrees, Node v24.22.3, `npm ci` then `npm run build:single` in
 | Revision | SHA | `dist-single/bridge-game.html` |
 |---|---|---:|
 | Main | `c985bc5bab8d46009c2d1ebae09c9cd133b60494` | 395,071 bytes |
-| S1 tests | `3102c05eedaac3d55916cead1bd78ed9909159b5` | 395,071 bytes |
+| S1 tests | `94c16504f22669dabb2e9f60a0d8d4e514214594` | 395,071 bytes |
 
-Both files were non-empty and identical by `cmp`. Growth was 0 bytes and the result was under 430,000. Nothing in the game imports the stubs. Vitest builds only the checkout. **After each main merge**, the build session refreshes the stored main SHA and size in `size.test.ts` and records both clean measurements here.
+Both files were non-empty and identical by `cmp`. Growth was 0 bytes and the result was under 430,000. The shared Playwright build matched both. Nothing in the game imports the stubs. **After each main merge**, the build session refreshes the stored main SHA and size in `size.spec.ts` and records both clean measurements here.
 
-In a throwaway worktree I resized the generated file just before measuring it. I removed that change, verified a clean diff and reran the size file. All three passed again and the file matched main.
+I temporarily resized the shared output and reran the spec with `BRIDGE_SKIP_BUILD=1`. I restored the clean file, checked it with `cmp` and reran the spec. All three checks passed again.
 
-| Injected size | Observed assertion failures |
+| Injected size | Playwright assertion failures |
 |---|---|
-| 0 | `expected 0 to be greater than 0` |
-| 395,072 | `expected 395072 to be less than or equal to 395071` |
-| 430,001 | `expected 430001 to be less than or equal to 395071` and `expected 430001 to be less than or equal to 430000` |
+| 0 | `Expected: > 0`, received 0 |
+| 395,072 | `Expected: <= 395071`, received 395072 |
+| 430,001 | `Expected: <= 395071` and `Expected: <= 430000`, received 430001 |
 
 ## Other checks on the tested commit
 
-- `npm run lint` and `npm run typecheck` passed. The standard typecheck skips m18, m20 and s01. A separate TypeScript check including `src` and `tests/acceptance/s01` also passed.
-- `npm test` passed all 771 unit and integration tests in 105 files (108 seconds).
+- `npm run lint` and `npm run typecheck` passed. The standard typecheck skips m18, m20 and s01. A separate TypeScript check including `src` and `tests/acceptance/s01` passed too.
+- `npm run test:frozen -- test` passed all 771 unit and integration tests in 105 files (111 seconds).
 - `npm run trace` passed. S1 is unlisted with 8/8 automated criteria covered. The 14 unbuilt M18 warnings are outside this slice.
-- Local checks took about three minutes, including the size trials. No CI or earlier milestone run was needed. The size build took about 2.4 seconds. The Playwright folder argument needs a flag before it to end the project list.
-
-## Question for the user
-
-1. Should AC-S1-08 be tagged `[Build]` like AC-M2-03? I recommend it because the check measures the output of `build:single`. It still runs in Vitest without a browser. The approved `[Logic]` tag is unchanged.
+- Local checks took about three minutes, including the size trials. The three size checks took 8 ms, 2 ms and 2 ms after shared setup. No CI or earlier milestone run was needed.
 
 ## Next step
 
-Claude reviews the exact pushed handoff SHA. Fix any must-fix findings on this tests branch, then wait for Claude's recheck and user approval. Both teams' approved tests must merge to main before a fresh build session starts. No PR or implementation in this session. After slice (a), pause for the user's decision on the trial.
+No open questions. Claude rechecks the exact pushed handoff SHA against review 1. Both teams' tests need user approval and must merge to main before a fresh build session starts. No PR or implementation in this session. After slice (a), pause for the user's decision on the trial.

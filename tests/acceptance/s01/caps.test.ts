@@ -67,19 +67,19 @@ function totalAfter(op: 'create' | 'edit' | 'rename', target: number) {
 }
 
 for (const op of ['create', 'edit', 'rename'] as const) {
-  it(`AC-S1-05 ${op} accepts a 25,000 character key and value including metadata`, () => {
+  it(`AC-S1-05: ${op} accepts a 25,000 character key and value including metadata`, () => {
     const { memory, run } = perSave(op, 25_000);
     success(run());
     expect(key('s1').length + memory.getItem(key('s1'))!.length).toBe(25_000);
     expect(memory.index().saves[0].chars).toBe(25_000);
   });
-  it(`AC-S1-05 ${op} refuses 25,001 characters including the key before any write`, () => {
+  it(`AC-S1-05: ${op} refuses 25,001 characters including the key before any write`, () => {
     const { memory, run } = perSave(op, 25_001);
     const before = new Map(memory.data);
     refused(run(), sizeReason);
     unchanged(memory, before);
   });
-  it(`AC-S1-05 ${op} accepts 500,000 characters including the new index, counting replacements once`, () => {
+  it(`AC-S1-05: ${op} accepts 500,000 characters including the new index, counting replacements once`, () => {
     const { memory, run } = totalAfter(op, 500_000);
     const backup = memory.getItem(BACKUP);
     success(run());
@@ -88,7 +88,7 @@ for (const op of ['create', 'edit', 'rename'] as const) {
     expect(memory.calls).toEqual(['set ' + key(op === 'create' ? 's2' : 's1'), 'set ' + INDEX]);
     expect(Math.max(...memory.totals)).toBeLessThanOrEqual(500_000);
   });
-  it(`AC-S1-05 ${op} refuses 500,001 even when only the updated index would cross the limit`, () => {
+  it(`AC-S1-05: ${op} refuses 500,001 even when only the updated index would cross the limit`, () => {
     const { memory, run } = totalAfter(op, 500_001);
     const before = new Map(memory.data);
     refused(run(), totalReason);
@@ -107,7 +107,7 @@ function counted(n: number, stale = false) {
   return { store, memory };
 }
 
-it('AC-S1-05 accepts the hundredth save alongside unreadable and newer keys', () => {
+it('AC-S1-05: accepts the hundredth save alongside unreadable and newer keys', () => {
   const { store, memory } = counted(99);
   expect(success(store.create(remix())).id).toBe('s100');
   expect(memory.index().saves).toHaveLength(100);
@@ -115,7 +115,7 @@ it('AC-S1-05 accepts the hundredth save alongside unreadable and newer keys', ()
 });
 
 for (const stale of [false, true]) {
-  it(`AC-S1-05 refuses save 101 with a ${stale ? 'missing newer entry' : 'complete index'} and no evictions`, () => {
+  it(`AC-S1-05: refuses save 101 with a ${stale ? 'missing newer entry' : 'complete index'} and no evictions`, () => {
     const { store, memory } = counted(100, stale);
     const before = new Map(memory.data);
     refused(store.create(remix()), /100|many|number|limit/i);
@@ -124,7 +124,7 @@ for (const stale of [false, true]) {
 }
 
 for (const op of ['edit', 'rename'] as const) {
-  it(`AC-S1-05 ${op} replaces one of 100 saves without evicting another`, () => {
+  it(`AC-S1-05: ${op} replaces one of 100 saves without evicting another`, () => {
     const { store, memory } = counted(100);
     const keys = [...memory.data.keys()];
     success(op === 'edit' ? store.edit('s1', design(0.25)) : store.rename('s1', 'Other'));
@@ -134,7 +134,7 @@ for (const op of ['edit', 'rename'] as const) {
   });
 }
 
-it('AC-S1-05 includes an unindexed save in the total even below the count limit', () => {
+it('AC-S1-05: includes an unindexed save in the total even below the count limit', () => {
   const { store, memory } = fixture(save());
   memory.data.set(key('s7'), 'x'.repeat(20_000));
   fill(memory, 500_000);

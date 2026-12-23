@@ -13,13 +13,13 @@ function check(input: unknown, json = JSON.stringify({ ...save(), design: input 
 }
 
 function accepts(label: string, d: Design) {
-  it('AC-S1-04 accepts unchanged ' + label, () => {
+  it('AC-S1-04: accepts unchanged ' + label, () => {
     expect(check(d)).toStrictEqual({ ok: true, design: d });
   });
 }
 
 function rejects(label: string, d: unknown, reason: RegExp) {
-  it('AC-S1-04 explains ' + label + ' without changing the input', () => {
+  it('AC-S1-04: explains ' + label + ' without changing the input', () => {
     refused(check(d), reason);
   });
 }
@@ -103,18 +103,18 @@ function sized(d: Design, chars: number) {
   return check(d, raw, s.scenario);
 }
 
-it('AC-S1-04 accepts exactly 25,000 characters including the key and scenario', () => {
+it('AC-S1-04: accepts exactly 25,000 characters including the key and scenario', () => {
   expect(sized(design(), 25_000)).toStrictEqual({ ok: true, design: design() });
 });
-it('AC-S1-04 rejects a small design whose full save plus key is one character over', () => {
+it('AC-S1-04: rejects a small design whose full save plus key is one character over', () => {
   refused(sized(design(), 25_001), /size|large|limit|space|25,?000/i);
 });
-it('AC-S1-04 reports bad geometry before excess size', () => {
+it('AC-S1-04: reports bad geometry before excess size', () => {
   refused(sized(point(20, 0), 25_001), /area|outside|bounds|edge/i);
 });
 
 for (const start of ['empty', 'road', 'best', 'last'] as const) {
-  it(`AC-S1-04 checks the supplied ${start} design before creating anything`, () => {
+  it(`AC-S1-04: checks the supplied ${start} design before creating anything`, () => {
     const { store, memory } = fixture();
     const before = new Map(memory.data);
     const input = { ...remix(), start, design: span(3) };
@@ -125,7 +125,7 @@ for (const start of ['empty', 'road', 'best', 'last'] as const) {
   });
 }
 
-it('AC-S1-04 checks again on every open and never replaces the refused bridge', () => {
+it('AC-S1-04: checks again on every open and never replaces the refused bridge', () => {
   const { store, memory } = fixture(save());
   expect(success(store.open('s1')).design).toStrictEqual(design());
   // Same length and metadata, so even a cached, apparently current index must not bypass the check.
@@ -137,7 +137,7 @@ it('AC-S1-04 checks again on every open and never replaces the refused bridge', 
   unchanged(memory, before);
 });
 
-it('AC-S1-04 refuses a stored member outside the material rules without rewriting the save', () => {
+it('AC-S1-04: refuses a stored member outside the material rules without rewriting the save', () => {
   const invalid = save();
   invalid.design.members[0].material = 'masonry';
   const { store, memory } = fixture(invalid);
@@ -148,7 +148,7 @@ it('AC-S1-04 refuses a stored member outside the material rules without rewritin
   expect(memory.calls).not.toContain('remove ' + key('s1'));
 });
 
-it('AC-S1-04 refuses an oversized stored scenario before returning a usable bridge', () => {
+it('AC-S1-04: refuses an oversized stored scenario before returning a usable bridge', () => {
   const invalid = save();
   invalid.scenario.name += 'x'.repeat(25_001 - key('s1').length - JSON.stringify(invalid).length);
   const { store, memory } = fixture(invalid);

@@ -84,7 +84,7 @@ From the [decision log](../sandbox/decisions.md) and [architecture note](../arch
   - **Explicit delete.** Remove only the chosen save key first, then update the index without that entry. If removal fails, report why and leave the save and index intact. If the index still cannot be saved, report that the key was removed and follow the blocked repair rule for the remaining keys.
   - **At the limit.** Start with an unreadable index at 500,000 characters in all. Check that a refused backup still lets you list and open saves. Delete a save large enough to free space for the backup and rebuilt index. Check that deletion succeeds, the backup matches the original index and a valid index lists exactly the remaining keys.
 
-- **AC-S1-08** `[Logic]` (§12). **The single file grows by at most 0 bytes** (question 1). Use the `main` commit the branch currently contains, given by `git merge-base HEAD origin/main` after the latest merge. Refresh the baseline whenever that commit changes.
+- **AC-S1-08** `[Build]` (§12). *Revised 2026-12-23 (it measures the build output; the user agreed)* **The single file grows by at most 0 bytes** (question 1). Use the `main` commit the branch currently contains, given by `git merge-base HEAD origin/main` after the latest merge. Refresh the baseline whenever that commit changes.
   - Use the same Node version and run `npm ci` then `npm run build:single` on both revisions. Record each SHA and the byte length of its `dist-single/bridge-game.html` side by side. Check both files are non-empty, the slice meets the growth limit and the result stays within **430,000 bytes** (AC-M14-27).
   - For reference, **390,166 bytes** was measured on a tree identical to `main` at `c77f15d`.
 

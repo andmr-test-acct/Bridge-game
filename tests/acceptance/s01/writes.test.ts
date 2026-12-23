@@ -3,7 +3,7 @@ import {
   design, entry, fixture, INDEX, index, key, LATER, load, refused, remix, save, short, success, unchanged,
 } from './fixtures';
 
-it('AC-S1-06 allocates s1 then s2 at the same instant, saving each before its index', () => {
+it('AC-S1-06: allocates s1 then s2 at the same instant, saving each before its index', () => {
   const { store, memory } = fixture();
   memory.data.delete(INDEX);
   expect(success(store.create(remix())).id).toBe('s1');
@@ -13,7 +13,7 @@ it('AC-S1-06 allocates s1 then s2 at the same instant, saving each before its in
   expect(memory.index()).toStrictEqual(index(3, ...entries));
 });
 
-it('AC-S1-06 uses a saved nextId ahead of the highest remaining ID', () => {
+it('AC-S1-06: uses a saved nextId ahead of the highest remaining ID', () => {
   const { store, memory } = fixture(save());
   memory.json(INDEX, index(7, entry(save())));
   expect(success(store.create(remix())).id).toBe('s7');
@@ -41,7 +41,7 @@ function change(op: Operation) {
 }
 
 for (const op of ['edit', 'rename'] as const) {
-  it(`AC-S1-06 ${op} by ID keeps creation time, writes the changed save first and replaces its entry once`, () => {
+  it(`AC-S1-06: ${op} by ID keeps creation time, writes the changed save first and replaces its entry once`, () => {
     const { memory, id, run, expected } = change(op);
     success(run());
     expect(memory.calls).toEqual(['set ' + key(id), 'set ' + INDEX]);
@@ -55,7 +55,7 @@ for (const op of ['edit', 'rename'] as const) {
 }
 
 for (const n of [1, 40]) {
-  it(`AC-S1-06 rename accepts ${n} trimmed characters in both records`, () => {
+  it(`AC-S1-06: rename accepts ${n} trimmed characters in both records`, () => {
     const { store, memory } = fixture(save());
     const name = 'n'.repeat(n);
     success(store.rename('s1', '  ' + name + '  '));
@@ -64,7 +64,7 @@ for (const n of [1, 40]) {
   });
 }
 for (const [label, name] of [['blank', '  \n '], ['too long', 'z'.repeat(41)]]) {
-  it(`AC-S1-06 refuses a ${label} rename before writing`, () => {
+  it(`AC-S1-06: refuses a ${label} rename before writing`, () => {
     const { store, memory } = fixture(save());
     const before = new Map(memory.data);
     refused(store.rename('s1', name), /name|character|blank/i);
@@ -75,7 +75,7 @@ for (const [label, name] of [['blank', '  \n '], ['too long', 'z'.repeat(41)]]) 
 for (const op of operations) {
   for (const error of ['SecurityError', 'QuotaExceededError'] as const) {
     const reason = error === 'QuotaExceededError' ? /space|quota|full|room|storage/i : /blocked|storage|permission|denied|save/i;
-    it(`AC-S1-06 ${op} stops on save ${error} with both original values intact`, () => {
+    it(`AC-S1-06: ${op} stops on save ${error} with both original values intact`, () => {
       const { memory, id, run } = change(op);
       const before = new Map(memory.data);
       memory.blocked.set('set ' + key(id), error);
@@ -84,7 +84,7 @@ for (const op of operations) {
       expect(memory.data).toEqual(before);
     });
 
-    it(`AC-S1-06 ${op} reports index ${error} but keeps the successful save`, () => {
+    it(`AC-S1-06: ${op} reports index ${error} but keeps the successful save`, () => {
       const { memory, id, run, expected } = change(op);
       const oldIndex = memory.getItem(INDEX);
       memory.blocked.set('set ' + INDEX, error);
@@ -94,7 +94,7 @@ for (const op of operations) {
       expect(memory.getItem(INDEX)).toBe(oldIndex);
     });
 
-    it(`AC-S1-06 the next load repairs a failed ${op} index write after ${error}`, () => {
+    it(`AC-S1-06: the next load repairs a failed ${op} index write after ${error}`, () => {
       const { memory, id, run, reload, expected } = change(op);
       memory.blocked.set('set ' + INDEX, error);
       refused(run(), reason);
@@ -119,7 +119,7 @@ for (const [label, stale] of Object.entries({
   'a stale timestamp': index(2, { ...entry(save()), updatedAt: LATER }),
   'a stale character count': index(2, { ...entry(save()), chars: 8 }),
 })) {
-  it(`AC-S1-06 repairs ${label} from the actual keys`, () => {
+  it(`AC-S1-06: repairs ${label} from the actual keys`, () => {
     const { store, memory } = fixture(save());
     memory.json(INDEX, stale);
     expect(load(store).saves).toMatchObject([{ id: 's1', name: 'Arch' }]);
@@ -129,7 +129,7 @@ for (const [label, stale] of Object.entries({
 }
 
 for (const format of ['short', 'future game'] as const) {
-  it(`AC-S1-06 a consistent ${format} entry for a newer save causes no writes or removals`, () => {
+  it(`AC-S1-06: a consistent ${format} entry for a newer save causes no writes or removals`, () => {
     const { memory, store } = fixture(save());
     const raw = '{"version":3,"payload":"🌉"}';
     memory.data.set(key('s2'), raw);
