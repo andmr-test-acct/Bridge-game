@@ -18,6 +18,7 @@
 //       explain?: boolean;                           // Explain is open
 //       analysing?: boolean;                         // Force Analysis is open
 //       wood?: boolean;                              // the Build tool is on, with Wood
+//       offBuild?: boolean;                          // Wood is chosen, but the Build tool isn't on (Select or Erase)
 //       from?: Vec2 | null;                          // where the piece being laid starts (the builder's placing.from)
 //     }
 //     export interface GuideStep {
@@ -40,7 +41,7 @@ import { LEVELS } from '../../../src/levels';
 import { analyseDesign } from '../../../src/physics/static/analyse';
 import { loadFixture } from '../../support/game';
 import { byId } from '../../support/level-ids';
-import { CLOSE, DONE, FELL, FORCES, FORCES_OTHER, GAVE_WAY, inspect, OVER_LIMIT, RETEST, ROAD, ROAD_GO_ON, stopNote, TAKE_OUT, TEST, TOO_DEAR, tops, TOPS_WOOD, triangles, WOOD } from './support/guide-texts';
+import { BUILD, CLOSE, DONE, FELL, FORCES, FORCES_OTHER, GAVE_WAY, inspect, OVER_LIMIT, RETEST, ROAD, ROAD_GO_ON, stopNote, TAKE_OUT, TEST, TOO_DEAR, tops, TOPS_BUILD, TOPS_WOOD, triangles, WOOD } from './support/guide-texts';
 
 const level = byId(LEVELS, 'first-crossing');
 const design = (name: string): Design => parseDesign(JSON.stringify(loadFixture(`m19/${name}.json`)), { anchorIds: level.anchors.map((a) => a.id) });
@@ -147,6 +148,29 @@ describe('AC-M19-17: the step follows the bridge', () => {
       expect(step(d).outline).toEqual(['material-wood']);
     }
     expectStep(step(LOOSE, failed(LOOSE), false, LAYING), 'tops', 4, tops(1));
+  });
+
+  // Revised 2026-12-23 (Select left on with Wood chosen; the user agreed).
+  it('AC-M19-17: with Wood chosen but Build not on, "triangles" and "tops" say "Press Build", outline Build and show no marks', () => {
+    const OFF: GuideNow = { offBuild: true };
+    for (const [d, last, id, n, text] of [
+      [ROAD_ONLY, failed(ROAD_ONLY), 'triangles', 3, BUILD],
+      [ONE, null, 'triangles', 3, BUILD],
+      [LOOSE, null, 'tops', 4, TOPS_BUILD],
+      [LOOSE, failed(LOOSE), 'tops', 4, TOPS_BUILD],
+    ] as const) {
+      for (const pointer of ['mouse', 'touch'] as const) {
+        const s = step(d, last, false, OFF, pointer);
+        expectStep(s, id, n, text);
+        expect(s.outline).toEqual(['tool-build']);
+        expect(s.marks).toEqual([]);
+        expect(s.note).toBeNull();
+      }
+    }
+    // Only those two steps: the others read as before.
+    expectStep(step(ROAD_ONLY, null, false, OFF), 'test', 2, TEST);
+    expectStep(step(REF, null, false, OFF), 'forces', 5, FORCES);
+    expectStep(step(EMPTY, null, false, OFF), 'road', 1, ROAD);
   });
 
   it('AC-M19-17: "forces" for a stable bridge that isn’t inspected yet: what it shows, then what to do once it’s open', () => {

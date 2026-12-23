@@ -4,7 +4,7 @@ import type { Game } from '../game';
 import { leftRail } from './layout-dom';
 
 /** The controls a text names, drawn bold. */
-const NAMES = /Lay road|Test|Wood|Force Analysis|Back to build|Explain|Next level|Esc|Cancel/g;
+const NAMES = /Lay road|Test|Wood|Force Analysis|Back to build|Explain|Next level|Build|Esc|Cancel/g;
 const HEADING = "<b>Let's build your first bridge</b>";
 
 export interface GuidePanel {

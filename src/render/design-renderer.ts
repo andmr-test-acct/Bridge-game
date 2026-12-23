@@ -200,11 +200,11 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
 
   // The guide's dashed members and rings, over the bridge; then what See it marks, so the guide never hides it (M9).
   if (guide) drawOverlayLines(ctx, camera, game, guide);
-  for (const m of (lastMarks = game.tourShown ? game.tourStep().marks : [])) drawMark(ctx, s(m), m);
   drawFocus(ctx, camera, game, pos, (id) => {
     const m = drawnMember(id);
     return m ? outlinedWidth(m) : 0;
   });
+  for (const m of (lastMarks = game.tourShown ? game.tourStep().marks : [])) drawMark(ctx, s(m), m);
 
   // Placement preview.
   const preview = ds.members.find((m) => m.id === null);
@@ -241,7 +241,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   if (result && !result.stable) {
     for (const id of result.freeJoints) {
       const p = pos.get(id);
-      if (!p) continue;
+      if (!p || lastMarks.some((m) => m.x === p.x && m.y === p.y)) continue; // the guide's number stays readable
       // A white halo (2 px wider each side) first, so the ring shows against the dark road and the ground (AC-M13-25).
       const r = Math.max(FREE_RING_RADIUS, jointR + 4);
       circle(ctx, s(p), r, null, '#ffffff', FREE_RING_WIDTH + 4);

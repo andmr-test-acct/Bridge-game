@@ -51,11 +51,12 @@ The project runs in two kinds of Claude Code session.
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
 ## Current build: M19b2, the guided First crossing (branch `claude/bridge-m19b2-build`, 2026-12-23)
-- **Rebuilt after the play-test:** AC-M19-17 to 21 (revised) and 23, from `slice6.patch`. Criteria, decisions and mock-ups are on `claude/zen-babbage-k1ajse` (`docs/acceptance/M19-usability.md`, `docs/ideas/m19b2-playtest-decisions.md`, `docs/design/m19b2-guide-card.md`), not on this branch yet.
+- **Rebuilt after the play-test:** AC-M19-17 to 21 (revised) and 23, from `slice6.patch`. The criteria file (`docs/acceptance/M19-usability.md`) is copied here from `claude/zen-babbage-k1ajse` with one revision added (below); the decisions and mock-ups (`docs/ideas/m19b2-playtest-decisions.md`, `docs/design/m19b2-guide-card.md`) are only there. Merging that branch later may need the criteria file resolved: keep this branch's copy.
 - **Where:** `src/learning/guide.ts` (steps, marks, when the wood ends; DOM-free), `src/ui/guide-panel.ts` (welcome and step cards), `layout-dom.ts` (where the cards go; the scene gives up 40 px at the top), marks in the renderer, `Builder.chainEnds`, `navigate` closes Force Analysis.
-- **Size:** 361,509 of 362,000 bytes (491 spare); 361,492 with `main` of 2026-12-23 merged.
-- **Checked:** unit and integration 733 pass, lint, types, trace. M19b2's 23 browser and logic tests pass.
-- **Seen while building, not changed:** with the Select tool on and Wood already chosen, "Press Wood" does nothing, since pressing Wood doesn't switch to Build. Ask the user before adding an outline on Build.
+- **Added 2026-12-23 (the user agreed):** with Wood chosen and Select or Erase on, `triangles` and `tops` say "Press **Build**", outline Build and show no marks. AC-M19-17 and 18 revised; tests written first.
+- **Size:** 361,682 of 362,000 bytes (318 spare); it fitted with `main` of 2026-12-23 merged.
+- **Checked:** unit and integration 733 pass, lint, types, trace. M19b2's browser and logic tests pass.
+- **Seen while building, not changed (ask the user):** in Select with a piece selected, pressing **Wood** turns that piece into wood, so following "Press Wood" there can change a road piece. Undo puts it back.
 - **Next:** the user's play-test (AC-M19-22), then fresh players. Sign-off, then the PR. Before marking M19 `done`, see the typecheck note above.
 
 ## Lessons that still apply

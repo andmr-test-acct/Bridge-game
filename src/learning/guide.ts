@@ -25,6 +25,8 @@ export interface GuideNow {
   explain?: boolean;
   analysing?: boolean;
   wood?: boolean;
+  /** Wood is chosen, but the Build tool isn't on. */
+  offBuild?: boolean;
   from?: Vec2 | null;
 }
 
@@ -172,14 +174,16 @@ export function guideStep(design: Design, lastResult: LastResult | null | undefi
   const willItHold = step('test', 2, 'Will it hold? Press Test to find out.', ['test-start']);
   if (!s.wooded && !lastResult) return willItHold;
   const wood = ['material-wood'];
+  // Wood isn't in hand: press Wood, or Build where Wood is chosen and another tool is on.
+  const takeUp = (id: GuideStepId, number: number, why: string) => step(id, number, `${why} Press ${now.offBuild ? 'Build' : 'Wood'}.`, now.offBuild ? ['tool-build'] : wood);
   if (s.missing.length) {
-    if (!now.wood) return step('triangles', 3, 'The road needs holding up. Press Wood.', wood);
+    if (!now.wood) return takeUp('triangles', 3, 'The road needs holding up.');
     const { next, marks } = triangleMarks(design, s, s.missing[0], now.from);
     const what = next > 0 ? `Now ${click} ${next + 1}.` : `Make a triangle: ${click} 1, 2 and 3.`;
     return step('triangles', 3, `${what} ${s.road.length - s.missing.length} of ${s.road.length} done.`, wood, marks);
   }
   if (!s.joined) {
-    if (!now.wood) return step('tops', 4, 'Now join the tops. Press Wood.', wood);
+    if (!now.wood) return takeUp('tops', 4, 'Now join the tops.');
     const { next, marks } = topMarks(s, now.from);
     const list = marks.map((m) => m.n);
     const text = next > 0 ? `Now ${click} ${next + 1}.` : `Now join the tops: ${click} ${list.slice(0, -1).join(', ')} and ${list.length}.`;
