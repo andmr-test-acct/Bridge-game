@@ -22,6 +22,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-23 | AC-S1-08 tag | Revised from `[Logic]` to `[Build]`: it measures the build output. Its test reads the shared build (`requireBuild('single')`) in a no-page spec, like every other size test. Only the tag changes |
 | 2026-12-23 | S1 (a) tests | **Approved:** Codex's tests at `codex/sb-a-tests` `5c59056` (after Claude's reviews 1 and 2) and Claude's guards (`tests/acceptance/s01/guards.test.ts`, `support/guarded-storage.ts`). They merge with S1 registered as `planned` (CI group e). The build starts from `main` after the merge |
 | 2026-12-23 | AC-M2-12's test | Revised (the user agreed): the check on IDs in `tests/milestones.json` accepts `S` as well as `M` (`/^[MS]\d+$/`, as in `tools/lib/gate.ts`). Found by PR #104's full CI. The criterion is unchanged |
+| 2026-12-23 | S1 (a) build | **Approved:** `codex/sb-a-build` at `0ab9dda` (Claude's review 1, no findings). Merged with S1 `in-progress`, built AC-S1-01 to 08, so CI gates them. **The trial now pauses** for the owner's decision |
 
 ## Still open
 - After slice (a): continue, adjust or stop.
