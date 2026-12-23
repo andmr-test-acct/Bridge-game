@@ -20,12 +20,13 @@ interface TimedWindow extends Window {
 }
 
 /** Keep the real clock for timing. Call before installClock() and before the page opens. */
-export const keepRealClock = (page: Page): Promise<void> =>
-  page.addInitScript(() => {
+export async function keepRealClock(page: Page): Promise<void> {
+  await page.addInitScript(() => {
     const own = performance;
     const now = own.now;
     (window as unknown as TimedWindow).__now = () => now.call(own);
   });
+}
 
 /** Open Last crossing with its reference, or the sandbox with the baseline's large design under the heavy truck. */
 export async function openHeavy(page: Page, url: string, size: Size, which: Heavy): Promise<void> {
