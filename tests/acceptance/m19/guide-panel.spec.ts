@@ -131,6 +131,42 @@ test('AC-M19-18: a stable bridge that fails says "Close!" and outlines Explain; 
   await expect(byTestId(page, 'result-explain')).toHaveAttribute('data-guide', 'true');
 });
 
+// Revised 2026-12-23 (the user agreed): the open Explain panel covered the right half of the bridge, rings included.
+test('AC-M19-18: while the guide shows, going back to Build closes Explain, so no ring is covered; once skipped it stays', async ({ page }) => {
+  test.setTimeout(90_000);
+  await openFirstCrossing(page, build.url());
+  const hand = mouseHand(page);
+  await hand.press('lay-road');
+  const explain = async () => {
+    expect(await test_(page, hand), 'fixture check: the bare road fails').toBe(false);
+    await hand.press('result-explain');
+    await expect(byTestId(page, 'explain-panel'), 'fixture check: Explain is open').toBeVisible();
+  };
+  for (const route of ['back', 'replay', 'esc', 'outside'] as const) {
+    await explain();
+    if (route === 'back') await hand.press('result-back');
+    if (route === 'replay') {
+      await hand.press('result-replay');
+      await expect(byTestId(page, 'explain-panel'), 'it stays open through the replay').toBeVisible();
+      await hand.press('replay-build');
+    }
+    if (route === 'esc') await page.keyboard.press('Escape');
+    if (route === 'outside') await page.mouse.click(5, page.viewportSize()!.height - 5);
+    await expect(byTestId(page, 'result-panel'), route).toBeHidden();
+    await expect(panel(page), `${route}: in Build with the guide`).toBeVisible();
+    await expect(byTestId(page, 'explain-panel'), route).toBeHidden();
+  }
+  await hand.press('material-wood');
+  await expect.poll(() => ringsAt(page)).toContain('1,1.5');
+  await expectRingRules(page);
+
+  await hand.press('guide-skip');
+  await explain();
+  await hand.press('result-back');
+  await expect(byTestId(page, 'result-panel')).toBeHidden();
+  await expect(byTestId(page, 'explain-panel'), 'without the guide it stays open, as before').toBeVisible();
+});
+
 test.describe('iPad (touch)', () => {
   test.use(IPAD);
 
