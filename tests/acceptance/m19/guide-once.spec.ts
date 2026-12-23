@@ -42,13 +42,13 @@ test('AC-M19-19: only First crossing shows it: not Wider gap, nor the sandbox', 
   await expect(again(page)).toBeHidden();
 });
 
-test('AC-M19-19: a level with a star doesn’t show it, but has "Show me again" under its note', async ({ page }) => {
+test('AC-M19-19: a level with a star doesn’t show it, but has "Show me the guide" under its note', async ({ page }) => {
   keepGuide(page);
   await seedProgress(page, build.url(), { 'first-crossing': { stars: 1, best: null, last: null } });
   await startLevelById(page, 'first-crossing');
   await expect(byTestId(page, 'level-note')).toBeVisible();
   await expect(panel(page)).toBeHidden();
-  await expect(again(page)).toHaveText('Show me again');
+  await expect(again(page)).toHaveText('Show me the guide'); // Revised 2026-12-23 (second play-test; the user agreed)
   const note = (await byTestId(page, 'level-note').boundingBox())!;
   const button = (await again(page).boundingBox())!;
   expect(button.y).toBeGreaterThanOrEqual(note.y + note.height - 1);
@@ -77,7 +77,7 @@ test('AC-M19-19: the welcome card shows only while nothing is built, and not aga
   await expect(welcome(page)).toBeHidden();
 });
 
-test('AC-M19-19: "I\'ll work it out" does the same as Skip, and "Show me again" goes straight to the steps', async ({ page }) => {
+test('AC-M19-19: "I\'ll work it out" does the same as Skip, and "Show me the guide" goes straight to the steps', async ({ page }) => {
   await openWelcome(page, build.url());
   expect(await guideKey(page), 'not set just by showing').toBeNull();
   await byTestId(page, 'guide-decline').click();
@@ -90,7 +90,7 @@ test('AC-M19-19: "I\'ll work it out" does the same as Skip, and "Show me again" 
   await expectGuide(page, 1, ROAD);
 });
 
-test('AC-M19-19: Skip is remembered in its own key; "Show me again" starts at your bridge’s step and keeps the bridge', async ({ page }) => {
+test('AC-M19-19: Skip is remembered in its own key; "Show me the guide" starts at your bridge’s step and keeps the bridge', async ({ page }) => {
   await openFirstCrossing(page, build.url());
   await expectGuide(page, 1, ROAD);
   expect(await guideKey(page), 'not set just by showing').toBeNull();

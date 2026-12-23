@@ -6,7 +6,7 @@
 //                   out"). Not shown again on a visit once either is pressed or a piece is placed.
 //   "guide-panel"   the card at the top centre of the scene, or beside the result panel: a heading, "Step n of 6", the step's text,
 //                   the "To stop laying wood" line and "guide-skip" ("Skip"). The level note is hidden meanwhile. "guide-again" ("Show
-//                   me again") sits under First crossing's level note.
+//                   me the guide") sits under First crossing's level note.
 //   data-guide="true" on the control to press next, which pulses.
 //   localStorage "bridge-game.guide" = "done" once finished (First crossing passed) or skipped.
 import { expect, type Page } from '@playwright/test';
@@ -45,7 +45,7 @@ export async function expectGuide(page: Page, step: number | null, text: string)
   else await expect(panel(page)).not.toContainText(' of 6');
 }
 
-const CONTROLS = ['lay-road', 'test-start', 'analysis-toggle', 'material-wood', 'material-road', 'tool-build', 'cancel-placement', 'result-back', 'result-explain', 'result-next'];
+const CONTROLS = ['lay-road', 'test-start', 'analysis-toggle', 'material-wood', 'material-road', 'tool-build', 'tool-select', 'cancel-placement', 'result-back', 'result-explain', 'result-next'];
 /** These controls are outlined, and no other of the guide's controls is. */
 export async function expectOutlined(page: Page, ids: string[]) {
   for (const id of ids) await expect(byTestId(page, id), `${id} outlined`).toHaveAttribute('data-guide', 'true');

@@ -17,6 +17,8 @@ export const TOPS_WOOD = 'Now join the tops. Press Wood.';
 /** The same while Wood is chosen but the Build tool isn't on (revised 2026-12-23). */
 export const BUILD = 'The road needs holding up. Press Build.';
 export const TOPS_BUILD = 'Now join the tops. Press Build.';
+/** Tops `n` and `n + 1` are further apart than a piece of wood can reach (second play-test). */
+export const tooFar = (n: number) => `${n} and ${n + 1} are too far apart to join. Press Select and drag them closer.`;
 /** `next` is the mark to click now; 1 (or none) gives the whole instruction. `done` of `of` road pieces have a triangle. */
 export const triangles = (next: 1 | 2 | 3, done: number, pointer: Pointer = 'mouse', of = 4) =>
   `${next === 1 ? `Make a triangle: ${click(pointer)} 1, 2 and 3.` : `Now ${click(pointer)} ${next}.`} ${done} of ${of} done.`;

@@ -3,6 +3,8 @@
 // themselves. DOM-free.
 import { designKey, positionsOf, type Design } from '../core/design';
 import type { Vec2 } from '../core/geometry';
+import { MATERIALS } from '../core/materials';
+import { hypot } from '../core/trig';
 import { LEVELS } from '../levels';
 import { analyseDesign } from '../physics/static/analyse';
 import type { PointerType } from '../ui/snap-radii';
@@ -119,16 +121,18 @@ function triangleMarks(design: Design, s: Shape, piece: Design['members'][number
   return { next, marks: numbered(points, (i) => [left || onLeft, onTop, right || onRight][i], next) };
 }
 
-/** 1, 2, 3 … on your own tops from left to right; a top shared by two road pieces has one mark. */
+/** 1, 2, 3 … on your own tops from left to right; a top shared by two road pieces has one mark. `far` is the first {n}
+ *  whose top and the next one aren't joined and are too far apart for one piece of wood, else 0. */
 function topMarks(s: Shape, from: Vec2 | null | undefined) {
   const ids = [...new Set(s.tops.map((t) => t[0]))].sort((a, b) => s.x(a) - s.x(b));
   const points = ids.map((id) => s.pos.get(id)!);
   const open = (i: number) => i >= 0 && i + 1 < ids.length && !s.linked(ids[i], ids[i + 1]);
   const first = ids.findIndex((_, i) => open(i));
   const here = points.findIndex((p) => at(p, from));
-  // Laying from a top, the next is a neighbour it isn't joined to yet.
-  const next = !from ? first : here < 0 ? -1 : open(here) ? here + 1 : open(here - 1) ? here - 1 : -1;
-  return { next, marks: numbered(points, (i) => i === here || i < first, next) };
+  const far = points.findIndex((p, i) => open(i) && hypot(points[i + 1].x - p.x, points[i + 1].y - p.y) > MATERIALS.wood.maxLength + 1e-9) + 1;
+  // Laying from a top, the next is a neighbour it isn't joined to yet. The one to drag ({far} + 1) comes before that.
+  const next = far || (!from ? first : here < 0 ? -1 : open(here) ? here + 1 : open(here - 1) ? here - 1 : -1);
+  return { next, far, marks: numbered(points, (i) => (!far && i === here) || i < first, next) };
 }
 
 export function guideStep(design: Design, lastResult: LastResult | null | undefined, inspected: boolean | undefined, pointer: PointerType = 'mouse', now: GuideNow = {}): GuideStep {
@@ -183,8 +187,10 @@ export function guideStep(design: Design, lastResult: LastResult | null | undefi
     return step('triangles', 3, `${what} ${s.road.length - s.missing.length} of ${s.road.length} done.`, wood, marks);
   }
   if (!s.joined) {
+    const { next, far, marks } = topMarks(s, now.from);
+    // Whatever tool is on: a top has to move before anything else can happen.
+    if (far) return step('tops', 4, `${far} and ${far + 1} are too far apart to join. Press Select and drag them closer.`, ['tool-select'], marks);
     if (!now.wood) return takeUp('tops', 4, 'Now join the tops.');
-    const { next, marks } = topMarks(s, now.from);
     const list = marks.map((m) => m.n);
     const text = next > 0 ? `Now ${click} ${next + 1}.` : `Now join the tops: ${click} ${list.slice(0, -1).join(', ')} and ${list.length}.`;
     return step('tops', 4, text, wood, marks);

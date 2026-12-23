@@ -93,7 +93,7 @@ describe('the guided First crossing', () => {
     expect(game.tourStep().id).toBe('forces');
   });
 
-  it('"Show me again" brings it back with a star too, and after Skip it survives a new page', () => {
+  it('"Show me the guide" brings it back with a star too, and after Skip it survives a new page', () => {
     const won = starred(2).game;
     won.openLevel(0);
     won.askTour(true);

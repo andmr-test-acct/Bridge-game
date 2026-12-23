@@ -259,6 +259,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   | `triangles` | the road is complete, a road piece has no triangle, and you've either failed a test on this visit or placed some wood; the Build tool is on and Wood isn't chosen | "The road needs holding up. Press **Wood**." |
   | `triangles` | the same, with the Build tool not on (Select or Erase), whichever material is chosen | "The road needs holding up. Press **Build**." |
   | `triangles` | the same, with Wood in hand | "Make a triangle: click 1, 2 and 3. {n} of {road pieces} done." Then "Now click 2. …" and "Now click 3. …" as you go |
+  | `tops` | two neighbouring tops that aren't joined are further apart than wood can reach (the first such pair from the left), whichever tool is on, even while wood is being laid | "{n} and {n+1} are too far apart to join. Press **Select** and drag them closer." |
   | `tops` | every road piece has a triangle, and the tops aren't all joined; the Build tool is on and Wood isn't chosen | "Now join the tops. Press **Wood**." |
   | `tops` | the same, with the Build tool not on (Select or Erase), whichever material is chosen | "Now join the tops. Press **Build**." |
   | `tops` | the same, with Wood in hand | "Now join the tops: click 1, 2, 3 and 4." (as many as there are tops). Then "Now click 2." and so on |
@@ -271,6 +272,8 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   *Revised 2026-12-23 (Select left on with Wood chosen; the user agreed): the two `Build` rows are new, and the rows above them say "Wood isn't chosen" (was "isn't in hand"). Wood is *in hand* when it's chosen and the Build tool is on.*
 
   *Revised 2026-12-23 (Wood pressed with a piece selected turned it into wood; the user agreed): the card says "Press **Build**" whenever the Build tool isn't on, whichever material is chosen, and "Press **Wood**" only with Build on. What a material button does to a selected piece is unchanged.*
+
+  *Revised 2026-12-23 (second play-test; the user agreed): the first `tops` row is new. It comes before the other three `tops` texts. The length is wood's maximum (2 m).*
 
   Beside a result, there's no step number:
 
@@ -296,7 +299,8 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - **Beside a result,** the card moves next to the result panel. While Explain is open next to a result, the card steps aside and the outline stays.
   - **The control to press next is outlined** (`data-guide="true"`) and pulses gently; with reduced motion the outline stays still. A control that's greyed out or already chosen isn't outlined. In `forces`, both Force Analysis and Test are outlined.
   - *Revised 2026-12-23 (Select left on with Wood chosen; the user agreed). Revised 2026-12-23 (Wood pressed with a piece selected turned it into wood; the user agreed):* while the Build tool isn't on (Select or Erase), in `triangles` and `tops`, **Build** (`tool-build`) is outlined, not Wood, whichever material is chosen, and no marks show until Build is on. Wood is outlined only with Build on.
-  - **Numbered marks on the bridge** (`getGuide().marks`), only while Wood is in hand:
+  - *Revised 2026-12-23 (second play-test; the user agreed):* when two tops are too far apart to join, **Select** (`tool-select`) is outlined until it's chosen, and the marks show whichever tool is on, with {n+1} as the next one. Both named marks keep their numbers, even while you lay from {n}.
+  - **Numbered marks on the bridge** (`getGuide().marks`), only while Wood is in hand (and as above):
     - `triangles`: 1, 2 and 3 on the leftmost road piece with no triangle. They're its left end, the point 1.5 m above its middle (on the 0.5 m grid), and its right end. If you've put a leg to a joint of your own, 2 moves there.
     - `tops`: 1, 2, 3 … on your own tops from left to right, whatever their height. A top shared by two road pieces has one mark.
     - The next one to click stands out by size, an extra ring and its fill, not by colour alone. The ones done have a tick. The text moves on with each click.
@@ -312,8 +316,8 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
 - **AC-M19-19** `[Browser]` (U1; Q2, Q3). **It's shown once, and you can bring it back.**
   - It shows on First crossing when that level has no star and the guide hasn't been finished or skipped. No other level, nor the sandbox, ever shows it.
   - Finishing or skipping is remembered in its own storage key, `bridge-game.guide` = `done`. `bridge-game.progress` keeps its format and version. If storage isn't available, it's remembered until the page is reloaded, and nothing breaks.
-  - **Show me again** (`guide-again`) sits under First crossing's level note. It starts the guide at the step your bridge is on, and doesn't clear your bridge.
-  - *Added 2026-12-23 (the user agreed):* **the welcome card** (AC-M19-18) shows only while nothing is built. Once you press either button or place a piece, it doesn't come back on that visit. **I'll work it out** does the same as Skip. **Show me again** goes straight to the steps.
+  - **Show me the guide** (`guide-again`) sits under First crossing's level note. It starts the guide at the step your bridge is on, and doesn't clear your bridge. *Revised 2026-12-23 (second play-test; the user agreed): the button was "Show me again".*
+  - *Added 2026-12-23 (the user agreed):* **the welcome card** (AC-M19-18) shows only while nothing is built. Once you press either button or place a piece, it doesn't come back on that visit. **I'll work it out** does the same as Skip. **Show me the guide** goes straight to the steps.
   - Leaving the level and returning, or reloading, picks up at the right step.
   - The guide isn't a hint: it doesn't count as one, doesn't make a pass assisted, and stars are earned normally. Hints work as usual while it's on.
 - **AC-M19-20** `[Browser]` (U1, U3). **The beginner's path works without the guide.** One test, with the guide skipped: a road piece across the whole gap is refused with "Max length 2.0 m"; lay the road; test; the car falls; Explain shows `bare-road`; Back to build keeps all four pieces; add four triangles; test; Explain shows `loose-tops`; join the tops; test; win; Wider gap unlocks. A second test follows the guide from first launch to the win using only what it outlines, Force Analysis included, on the iPad by touch. *Revised 2026-12-23: from the welcome card ("I'll work it out" in the first test, "Show me how" in the second); in the second, the marks are tapped in order and the wood ends by itself.*

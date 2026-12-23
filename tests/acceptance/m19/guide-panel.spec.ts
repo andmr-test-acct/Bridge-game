@@ -7,9 +7,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { byTestId, design, editor, loadFixture, useTestBuild } from '../../support/game';
 import { guideInfo, guideMarks, markList } from '../../support/hook-m19b2';
 import { useDesign } from '../../support/loop';
-import { IPAD, IPAD_LANDSCAPE } from '../../support/touch';
-import { expectGuide, expectOutlined, mouseHand, openFirstCrossing, openWelcome, panel, test_, touchHand, welcome, type World } from './support/guide';
-import { BUILD, CLOSE, DONE, FELL, FORCES, GAVE_WAY, HEADING, inspect, RETEST, ROAD, ROAD_GO_ON, stopNote, TAKE_OUT, TEST, TOO_DEAR, tops, TOPS_BUILD, TOPS_WOOD, triangles, WELCOME, WOOD } from './support/guide-texts';
+import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
+import { expectGuide, expectOutlined, mouseHand, openFirstCrossing, openWelcome, panel, screenOf, test_, touchHand, welcome, type World } from './support/guide';
+import { BUILD, CLOSE, DONE, FELL, FORCES, GAVE_WAY, HEADING, inspect, RETEST, ROAD, ROAD_GO_ON, stopNote, TAKE_OUT, TEST, TOO_DEAR, tooFar, tops, TOPS_BUILD, TOPS_WOOD, triangles, WELCOME, WOOD } from './support/guide-texts';
 
 const build = useTestBuild();
 const fixture = (name: string) => loadFixture(`m19/${name}.json`);
@@ -265,6 +265,54 @@ test('AC-M19-18: with a road piece selected, doing what the card says (Build, th
   await expect.poll(() => markList(page)).toHaveLength(3);
   expect(await design(page), 'the bridge is as it was').toEqual(before);
 });
+
+// Revised 2026-12-23 (second play-test; the user agreed): tops too far apart for one piece of wood.
+for (const touch of [false, true]) {
+  test.describe(touch ? 'by touch' : 'by mouse', () => {
+    if (touch) test.use(IPAD);
+    test(`AC-M19-18: tops too far apart, ${touch ? 'by touch' : 'by mouse'}: following the card (Select, drag 6 up, Build, join 5 and 6) reaches forces`, async ({ page }) => {
+      await openFirstCrossing(page, build.url(), touch ? IPAD_LANDSCAPE : undefined);
+      const hand = touch ? await touchHand(page) : mouseHand(page);
+      await useDesign(page, fixture('far-tops'));
+      await hand.press('material-wood');
+      await expectGuide(page, 4, tooFar(5));
+      await expectOutlined(page, ['tool-select']);
+      await expect(panel(page).locator('b', { hasText: 'Select' })).toBeVisible();
+      await expect.poll(async () => (await guideMarks(page)).map((m) => m.state)).toEqual(['done', 'done', 'done', 'done', 'later', 'next']);
+      // Trying to join them anyway lays nothing, and the card still says why.
+      const before = (await design(page)).members.length;
+      await hand.at(P(5, 1));
+      await hand.at(P(7, 0.5));
+      expect((await design(page)).members.length, 'too long to lay').toBe(before);
+      await expectGuide(page, 4, tooFar(5));
+
+      await hand.press('tool-select');
+      await expectGuide(page, 4, tooFar(5));
+      await expectOutlined(page, []);
+      await expect.poll(async () => (await guideMarks(page)).map((m) => m.state)).toEqual(['done', 'done', 'done', 'done', 'later', 'next']);
+      await expectMarksOpen(page);
+      const from = await screenOf(page, P(7, 0.5));
+      const to = await screenOf(page, P(7, 1));
+      if (touch) await (await Fingers.on(page)).drag(from, to);
+      else {
+        await page.mouse.move(from.x, from.y);
+        await page.mouse.down();
+        await page.mouse.move(to.x, to.y, { steps: 8 });
+        await page.mouse.up();
+      }
+      expect((await design(page)).joints.find((j) => j.id === 'T6'), 'dragged up one square').toMatchObject({ x: 7, y: 1 });
+
+      await expectGuide(page, 4, TOPS_BUILD);
+      await expectOutlined(page, ['tool-build']);
+      await hand.press('tool-build');
+      await expectGuide(page, 4, tops(5, touch ? 'touch' : 'mouse', 6));
+      await hand.at(P(5, 1));
+      await hand.at(P(7, 1));
+      await expectGuide(page, 5, FORCES);
+      expect(await isPlacing(page), 'the last top ends the wood').toBe(false);
+    });
+  });
+}
 
 test('AC-M19-18: a bridge that holds but is over budget: "It held, but it cost too much", with no way on but Back to build', async ({ page }) => {
   await openFirstCrossing(page, build.url());

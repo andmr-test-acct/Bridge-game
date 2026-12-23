@@ -42,7 +42,7 @@ import { LEVELS } from '../../../src/levels';
 import { analyseDesign } from '../../../src/physics/static/analyse';
 import { loadFixture } from '../../support/game';
 import { byId } from '../../support/level-ids';
-import { BUILD, CLOSE, DONE, FELL, FORCES, FORCES_OTHER, GAVE_WAY, inspect, OVER_LIMIT, RETEST, ROAD, ROAD_GO_ON, stopNote, TAKE_OUT, TEST, TOO_DEAR, tops, TOPS_BUILD, TOPS_WOOD, triangles, WOOD } from './support/guide-texts';
+import { BUILD, CLOSE, DONE, FELL, FORCES, FORCES_OTHER, GAVE_WAY, inspect, OVER_LIMIT, RETEST, ROAD, ROAD_GO_ON, stopNote, TAKE_OUT, TEST, TOO_DEAR, tooFar, tops, TOPS_BUILD, TOPS_WOOD, triangles, WOOD } from './support/guide-texts';
 
 const level = byId(LEVELS, 'first-crossing');
 const design = (name: string): Design => parseDesign(JSON.stringify(loadFixture(`m19/${name}.json`)), { anchorIds: level.anchors.map((a) => a.id) });
@@ -61,6 +61,9 @@ const HALF = design('joined-half-metre');
 const ONE_M = design('joined-1m');
 const REF = design('joined-1.5m');
 const OTHER = design('other-shape');
+/** Tops (0.5, 1), (1.5, 1.5), (2.5, 1), (3.5, 1.5), (5, 1), (7, 0.5), the first five joined: 5 to 6 is 2.06 m. */
+const FAR = design('far-tops');
+const NEAR: Design = { ...FAR, joints: FAR.joints.map((j) => (j.id === 'T6' ? { ...j, y: 1 } : j)) };
 /** The reference with its tops below the road: the same triangles, upside down. */
 const BELOW: Design = { ...REF, joints: REF.joints.map((j) => (j.id.startsWith('T') ? { ...j, y: -1.5 } : j)) };
 
@@ -192,6 +195,44 @@ describe('AC-M19-17: the step follows the bridge', () => {
       expectStep(game.tourStep(), id, n, wood);
       expect(game.tourStep().outline).toEqual(['material-wood']);
     }
+  });
+
+  // Revised 2026-12-23 (second play-test; the user agreed).
+  it('AC-M19-17: "tops" too far apart to join says which and to drag them closer, whatever the tool, even while laying', () => {
+    const states = ['done', 'done', 'done', 'done', 'later', 'next'];
+    for (const now of [{}, { offBuild: true }, LAYING, from(5, 1), from(7, 0.5), from(2.5, 1)] as GuideNow[]) {
+      for (const last of [null, failed(FAR)]) {
+        for (const pointer of ['mouse', 'touch'] as const) {
+          const s = step(FAR, last, false, now, pointer);
+          const why = JSON.stringify({ now, pointer });
+          expect(s, why).toMatchObject({ id: 'tops', number: 4, text: tooFar(5) });
+          expect(s.outline, why).toEqual(pointer === 'touch' && now.from ? ['tool-select', 'cancel-placement'] : ['tool-select']);
+          expect(s.note, why).toBe(now.from ? stopNote(pointer) : null);
+          // Even laying from 5, it keeps its number: the card names it.
+          expect(s.marks.map((m) => m.state), why).toEqual(states);
+        }
+      }
+    }
+    expect(marks(step(FAR))).toEqual(['1@0.5,1 done', '2@1.5,1.5 done', '3@2.5,1 done', '4@3.5,1.5 done', '5@5,1 later', '6@7,0.5 next']);
+  });
+
+  it('AC-M19-17: it names the first pair from the left that is too far, even with a nearer pair still to join', () => {
+    const open = without(FAR, ['M19', 'M20', 'M21', 'M22']);
+    expectStep(step(open), 'tops', 4, tooFar(5));
+    expect(step(open).marks.map((m) => m.state)).toEqual(['later', 'later', 'later', 'later', 'later', 'next']);
+    // Every pair too far: 1 and 2.
+    const zigzag = drawn(FOUR, FOUR.flatMap(([a, , b], i): Piece[] => [[a, 0, a + 1, i % 2 ? 0.5 : 1.5], [a + 1, i % 2 ? 0.5 : 1.5, b, 0]]));
+    expectStep(step(zigzag), 'tops', 4, tooFar(1));
+    // Not before every road piece has its triangle.
+    expectStep(step(without(FAR, ['M7'])), 'triangles', 3, WOOD);
+  });
+
+  it('AC-M19-17: once they are within wood’s 2 m it is back to joining the tops', () => {
+    expect(worst(NEAR).stable, 'fixture check: not joined yet').toBe(false);
+    expectStep(step(NEAR), 'tops', 4, TOPS_WOOD);
+    expectStep(step(NEAR, null, false, { offBuild: true }), 'tops', 4, TOPS_BUILD);
+    expectStep(step(NEAR, null, false, LAYING), 'tops', 4, tops(5, 'mouse', 6));
+    expect(step(NEAR, null, false, LAYING).outline).toEqual(['material-wood']);
   });
 
   it('AC-M19-17: "forces" for a stable bridge that isn’t inspected yet: what it shows, then what to do once it’s open', () => {
@@ -385,11 +426,12 @@ describe('AC-M19-17: strange bridges', () => {
     expect(step(all, null, false, LAYING).text).toBe(tops(1, 'mouse', 8));
   });
 
+  // Revised 2026-12-23 (second play-test; the user agreed): the bridge before couldn't be built (legs of 2.5 m, tops 3 m apart).
   it('AC-M19-18: one top shared by two road pieces has one mark', () => {
-    const d = drawn(FOUR, [[0, 0, 2, 1.5], [2, 1.5, 2, 0], [2, 1.5, 4, 0], [4, 0, 5, 1.5], [5, 1.5, 6, 0], [6, 0, 7, 1.5], [7, 1.5, 8, 0]]);
+    const d = drawn(flat([0, 1, 2, 4, 6, 8]), [[0, 0, 1, 1.5], [1, 1.5, 1, 0], [1, 1.5, 2, 0], [2, 0, 3, 1.5], [3, 1.5, 4, 0], [4, 0, 5, 1.5], [5, 1.5, 6, 0], [6, 0, 7, 1.5], [7, 1.5, 8, 0]]);
     const s = step(d, null, false, LAYING);
-    expect(marks(s)).toEqual(['1@2,1.5 next', '2@5,1.5 later', '3@7,1.5 later']);
-    expect(s.text).toBe(tops(1, 'mouse', 3));
+    expect(marks(s)).toEqual(['1@1,1.5 next', '2@3,1.5 later', '3@5,1.5 later', '4@7,1.5 later']);
+    expect(s.text).toBe(tops(1, 'mouse', 4));
   });
 
   it('AC-M19-17: whatever you build, the count never passes its total, there is always something to read, and at most one mark is next', () => {

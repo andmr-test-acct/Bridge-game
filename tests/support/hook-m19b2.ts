@@ -3,7 +3,7 @@
 //
 //   src/testing/test-hook.ts   getGuide(): GuideInfo | null. Null when neither the guide's steps nor its welcome card are showing.
 //     marks   the numbered marks drawn on the main canvas in the last frame (like getDrawnStructure()), in number order, in the
-//             'triangles' and 'tops' steps while Wood is in hand. Empty in every other step, and with the welcome card.
+//             'triangles' and 'tops' steps while Wood is in hand (and, whatever the tool, when two tops are too far apart to join). Empty in every other step, and with the welcome card.
 //               n        the number (1, 2, 3 …)
 //               state    'next' (the one to click now), 'later' or 'done' (ticked)
 //               x, y     the point marked, in world metres

@@ -125,7 +125,7 @@ export class Game {
   expanded: { partial: boolean; full: boolean; 1?: boolean; 2?: boolean } = { partial: false, full: false };
   // ---- the guided First crossing (M19b2). "tour" here, since `guide` is the solution's. ----
   /**
-   * For this visit: a piece inspected in Force Analysis (set by its panel), the last test, "Show me again" pressed,
+   * For this visit: a piece inspected in Force Analysis (set by its panel), the last test, "Show me the guide" pressed,
    * whether the result on screen is the pass that finished the guide, and whether the welcome card has been met.
    */
   tour: { seen?: boolean; last?: LastResult | null; asked?: boolean; won?: boolean; met?: boolean } = {};
@@ -565,7 +565,7 @@ export class Game {
     this.emit('change');
   }
 
-  /** "Show me again" (true), or Skip and "I'll work it out" (false). */
+  /** "Show me the guide" (true), or Skip and "I'll work it out" (false). */
   askTour(asked: boolean): void {
     this.progress.guideDone = !asked;
     this.tour.asked = asked;
