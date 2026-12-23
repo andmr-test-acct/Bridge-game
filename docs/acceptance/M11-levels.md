@@ -169,6 +169,7 @@ These checks use M10's restricted runs (AC-M10-16). Their results are stored and
     - "tags[2]: 'wood' is listed twice".
   - Among the bundled levels, `pack` is `"main"`, and each level's `tags` includes its terrain: one of `rock`, `soil`, `river` or `canyon`.
 - **AC-M11-17** `[Browser]` (§2, M12). *New.* **Level select with ten levels.**
+  - *Revised 2026-12-23 (M20c; the user agreed), from the build of M20c2:* only open levels show their names; locked ones show a number and a padlock (AC-M20-09). All ten cards still fit.
   - Ten tiles fit the level-select screen with nothing cut off, and each tile still meets the 44 × 44 px rule. That's in iPad landscape. *Revised 2026-11-29: portrait isn't checked, following the rule that touch is iPad landscape only from M9 onwards; portrait may need scrolling but mustn't break.*
   - Tiles are in play order, with their numbers 1 to 10.
 - **AC-M11-18** `[Logic]` (§12). *New.* **Time limits.**
