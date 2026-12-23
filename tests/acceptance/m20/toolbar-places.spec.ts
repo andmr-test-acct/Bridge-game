@@ -1,0 +1,140 @@
+// M20a acceptance: where everything in the toolbar is (AC-M20-17), and that its words are the ones the game's texts use (AC-M20-25).
+// Contract: support/toolbar.ts and support/toolbar-labels.ts.
+import { expect, test, type Page } from '@playwright/test';
+import { byTestId, clickAt, useTestBuild } from '../../support/game';
+import { bundledLevelJson } from '../../support/level-by-id';
+import { runTest, useDesign } from '../../support/loop';
+import { bottom, controlBoxes, hudBox, MAIN_VIEWS, contextOf, openToolbar, right, type Boxes } from './support/toolbar';
+import { TOOLBAR_LABELS } from './support/toolbar-labels';
+
+const build = useTestBuild();
+
+const ROW_1_LEFT = ['levels-button', 'undo', 'redo', 'clear-design', 'fit-view', 'grid-size'];
+const row1 = (hint: string) => [...ROW_1_LEFT, 'analysis-toggle', hint, 'test-speed', 'test-start'];
+const row2 = (materials: string[]) => ['tool-build', 'tool-select', 'tool-erase', ...materials.map((m) => `material-${m}`), 'lay-road', 'mirror-toggle', 'cancel-placement'];
+const FOUR = ['road', 'wood', 'steel', 'cable'];
+
+/** The controls are these, in this order, in two rows, and each row runs from left to right. */
+function expectRows(boxes: Boxes, first: string[], second: string[], where: string) {
+  expect(Object.keys(boxes), `${where}: the controls, in tab order`).toEqual([...first, ...second]);
+  for (const row of [first, second])
+    for (const [i, id] of row.entries()) {
+      const b = boxes[id];
+      expect(Math.abs(b.y + b.height / 2 - (boxes[row[0]].y + boxes[row[0]].height / 2)), `${where}: ${id} is on the row of ${row[0]}`).toBeLessThanOrEqual(1);
+      // Fit view and its arrow are joined, so they may share an edge.
+      if (i) expect(b.x, `${where}: ${id} is right of ${row[i - 1]}`).toBeGreaterThanOrEqual(right(boxes[row[i - 1]]) - 2.5);
+    }
+  expect(boxes[second[0]].y, `${where}: the second row is under the first`).toBeGreaterThanOrEqual(bottom(boxes[first[0]]));
+}
+
+const pressed = (page: Page) => page.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? '');
+
+for (const view of MAIN_VIEWS) {
+  test.describe(view.name, () => {
+    test.use(contextOf(view));
+
+    test(`AC-M20-17: ${view.name}: two rows in the agreed order, the title after Levels, the budget under Test; the sandbox and a world level too`, async ({ page }) => {
+      await openToolbar(page, build.url(), 'river-crossing');
+      const boxes = await controlBoxes(page);
+      expectRows(boxes, row1('hint-button'), row2(FOUR), 'River crossing');
+      const title = (await byTestId(page, 'level-title').boundingBox())!;
+      expect(title.x, 'the title is after Levels').toBeGreaterThanOrEqual(right(boxes['levels-button']));
+      expect(right(title), 'and before Undo').toBeLessThanOrEqual(boxes.undo.x + 0.5);
+      expect(Math.abs(right(boxes['fit-view']) - boxes['grid-size'].x), 'the arrow is joined to Fit view').toBeLessThanOrEqual(2.5);
+      const hud = await hudBox(page);
+      expect(Math.abs(right(hud) - right(boxes['test-start'])), 'the budget ends where Test ends').toBeLessThanOrEqual(1);
+      expect(hud.y, 'and is under it').toBeGreaterThan(bottom(boxes['test-start']));
+
+      await byTestId(page, 'levels-button').click();
+      await byTestId(page, 'level-select-back').click();
+      await byTestId(page, 'menu-sandbox').click();
+      await expect(byTestId(page, 'levels-button')).toHaveText('Menu');
+      const sandbox = await controlBoxes(page);
+      expectRows(sandbox, row1('vehicle-picker'), row2(FOUR), 'the sandbox');
+      await expect(byTestId(page, 'hint-button'), 'no Hint in the sandbox').toBeHidden();
+      expect(Math.abs(sandbox['vehicle-picker'].x - boxes['hint-button'].x), 'the vehicle picker is in Hint’s place').toBeLessThanOrEqual(0.5);
+    });
+
+    test(`AC-M20-17: ${view.name}: a main level greys out the materials it doesn’t allow; a world level shows only its own`, async ({ page }) => {
+      await openToolbar(page, build.url(), 'first-crossing');
+      for (const m of FOUR) {
+        const b = byTestId(page, `material-${m}`);
+        await expect(b).toBeVisible();
+        if (m === 'road' || m === 'wood') await expect(b).toBeEnabled();
+        else {
+          await expect(b).toBeDisabled();
+          await expect(b).toHaveAttribute('title', 'Locked on this level');
+        }
+      }
+      await openToolbar(page, build.url(), 'stone-arch');
+      expectRows(await controlBoxes(page), row1('hint-button'), row2(['road', 'masonry']), 'the Stone arch');
+      await expect(byTestId(page, 'lay-road'), 'Lay road stays greyed out on a world level').toBeDisabled();
+    });
+  });
+}
+
+test.describe('laptop, by keyboard', () => {
+  test.use(contextOf(MAIN_VIEWS[0]));
+
+  test('AC-M20-17: Tab goes through the buttons as they stand, row by row, and skips a hidden Cancel', async ({ page }) => {
+    await openToolbar(page, build.url(), 'river-crossing');
+    // Undo, Redo and Clear can all be pressed: two edits, one of them undone.
+    await useDesign(page, bundledLevelJson('river-crossing').reference);
+    await byTestId(page, 'clear-design').click();
+    await byTestId(page, 'clear-confirm-structure').click();
+    await byTestId(page, 'undo').click();
+    const enabled = async () =>
+      page.locator('.toolbar button, .toolbar select').evaluateAll((els) =>
+        els.filter((e) => (e as HTMLElement).offsetParent !== null && getComputedStyle(e).visibility !== 'hidden' && !(e as HTMLButtonElement).disabled).map((e) => e.getAttribute('data-testid')),
+      );
+    const walk = async (n: number) => {
+      await byTestId(page, 'levels-button').focus();
+      const seen = [await pressed(page)];
+      for (let i = 1; i < n; i++) {
+        await page.keyboard.press('Tab');
+        seen.push(await pressed(page));
+      }
+      return seen;
+    };
+    const idle = await enabled();
+    for (const id of ['undo', 'redo', 'clear-design']) expect(idle, 'fixture check: it can be pressed').toContain(id);
+    expect(idle).not.toContain('cancel-placement');
+    expect(await walk(idle.length)).toEqual(idle);
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('.toolbar')), 'the next Tab leaves the toolbar').toBe(false);
+
+    await clickAt(page, { x: 0, y: 0 });
+    await expect(byTestId(page, 'cancel-placement')).toBeVisible();
+    const placing = await enabled();
+    expect(placing.at(-1)).toBe('cancel-placement');
+    expect(await walk(placing.length)).toEqual(placing);
+  });
+
+  test('AC-M20-17: what’s greyed out in Test mode, the replay and Force Analysis is what it was', async ({ page }) => {
+    await openToolbar(page, build.url(), 'first-crossing');
+    await useDesign(page, bundledLevelJson('first-crossing').reference);
+    await byTestId(page, 'analysis-toggle').click();
+    await expect(byTestId(page, 'tool-erase')).toBeDisabled();
+    await expect(byTestId(page, 'grid-size')).toBeEnabled();
+    await byTestId(page, 'analysis-toggle').click();
+
+    await byTestId(page, 'test-start').click();
+    for (const id of ['tool-build', 'tool-select', 'tool-erase', 'material-road', 'lay-road', 'mirror-toggle', 'grid-size', 'undo', 'analysis-toggle', 'hint-button', 'test-speed', 'test-start', 'levels-button'])
+      await expect(byTestId(page, id), `${id} in Test mode`).toBeDisabled();
+    await expect(byTestId(page, 'fit-view'), 'Fit view still works in Test mode').toBeEnabled();
+  });
+
+  test('AC-M20-25: each control reads as the texts name it', async ({ page }) => {
+    await openToolbar(page, build.url(), 'first-crossing');
+    await clickAt(page, { x: 0, y: 0 });
+    for (const [id, words] of Object.entries(TOOLBAR_LABELS)) {
+      await expect(byTestId(page, id), id).toBeVisible();
+      await expect(byTestId(page, id), id).toHaveText(words);
+    }
+    await page.keyboard.press('Escape');
+    await useDesign(page, bundledLevelJson('first-crossing').reference);
+    expect((await runTest(page)).passed, 'fixture check').toBe(true);
+    await expect(byTestId(page, 'result-next')).toHaveText('Next level');
+    await expect(byTestId(page, 'result-back')).toHaveText('Back to build');
+  });
+});
