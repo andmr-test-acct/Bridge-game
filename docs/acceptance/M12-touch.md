@@ -43,6 +43,7 @@
 
 ## Layout and browser behaviour
 - **AC-M12-13** `[Browser]`. **iPad layout.** At 1024 × 768 and 768 × 1024 (DPR 2):
+  - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* the toolbar's buttons and the cost display share a row, so the rule is that no toolbar button overlaps the cost display (AC-M20-19).
   - *Revised by AC-M13-01 and AC-M13-03 (2026-11-30):* the toolbar, HUD and panels now have fixed places.
   - *Revised 2026-12-07 (the user's agreement, from the M13b build; portrait isn't a target, M9 decision 10 and AC-M13-01):* in portrait (768 × 1024) only the overlap check below is dropped; "nothing is cut off" and the 44 × 44 px rule still apply in both orientations. The M13b top bar can't fit the toolbar beside the cost display at 768 px wide within its height cap, so the cost display floats below it under 900 px.
   - the toolbar and the cost display don't overlap each other;
@@ -69,6 +70,7 @@
   - In portrait, the free body diagram panel isn't cut off. If it's taller than the space it has, it scrolls.
   - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* as AC-M12-15; Erase is off while Force Analysis is open (AC-M19-13).
 - **AC-M12-19** `[Browser]`. **No keyboard needed.** Every action that has a keyboard shortcut also has an on-screen control:
+  - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* G's on-screen control is the grid menu (AC-M20-22).
   - building: B, V, M, G, F, Delete, Esc, Ctrl/⌘+Z and Ctrl/⌘+Y;
   - Test mode: T, P, S and Esc;
   - camera: Space + drag, the arrow keys and `+`/`−`. Two-finger gestures cover these on touch.
