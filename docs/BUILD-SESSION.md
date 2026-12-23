@@ -1,7 +1,8 @@
 # Build sessions: how the work is split
 
 ## Start here (2026-12-23): the replay fix is built, waiting for the user's try
-- **Replay fix** (AC-M19-24 to 28; M19 stays `done`, `tests/milestones.json` untouched): built on `claude/bridge-m19-replay-fix-build`, which starts from `claude/replay-fix-plan`. The replay shows the test's kept frames and runs no simulation. `replay-fix.patch` is applied. Size 362,217 bytes (limit 362,500).
+- **Replay fix** (AC-M19-24 to 28; M19 stays `done`, `tests/milestones.json` untouched): built on `claude/bridge-m19-replay-fix-build`, which starts from `claude/replay-fix-plan`. The replay shows the test's kept frames and runs no simulation. `replay-fix.patch` is applied. Size 362,217 bytes (limit 362,500). Local checks pass (2026-12-23): type check, lint, trace, coverage, the slice's criteria, M7 to M9, M13, M14 and M19, and E2E.
+- **Test cost:** the earlier milestones took 14 minutes, the slice's criteria about 1; nothing re-run; no full `test:all` (CI's ready run is the full regression).
 - **Next:** the user tries the single-file build (open a replay on a big bridge, step back, drag back, play on). Then open one PR (draft, to `main`) **only when the user asks**; check `main` hasn't moved first.
 - **Done:** **M19** (PRs #70, #75, #85; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
 - **Next:** M18 can resume (below). M18b2's failing tests are on `main` (PR #80).
