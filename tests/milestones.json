@@ -17,7 +17,8 @@
     "M16": "done",
     "M18": "in-progress",
     "M19": "done",
-    "M20": "in-progress"
+    "M20": "in-progress",
+    "S1": "planned"
   },
   "built": {
     "M20": [
