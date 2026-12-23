@@ -1,15 +1,13 @@
 # S1 — Expanded sandbox
 
-**Status** — Slice (a) is a draft for Claude's recheck after review 1. User approval is pending. No tests or build yet.
+**Status** — Slice (a) approved by the user 2026-12-23
 
-## Questions for the user
+## Decisions on questions 1 to 4
 
-The draft uses the recommendations below. The storage limits themselves are agreed.
-
-1. **How much may the single file grow in this slice?** (a) **0 bytes (recommended)** or (b) 100 bytes. Nothing imports this code yet. Comparing builds with the same tools should show no growth.
-2. **What counts towards the 25,000 characters for one save?** (a) **Key plus value (recommended)**, matching the index's `chars`, or (b) just the saved JSON. Both options count every key and value towards the total.
-3. **When you reopen a save, which vehicle do you get?** (a) **Your last choice for that save (recommended)**, using the optional `rules.vehicle` field, or (b) the original level's vehicles each time. Either way you can change it.
-4. **May two saves have the same name?** (a) **Yes (recommended)**, as their IDs tell them apart, or (b) require a different name for each save.
+1. The single file may grow by **0 bytes** in slice (a).
+2. A save's **key plus value** counts towards the 25,000-character limit.
+3. When you reopen a save, you get **your last vehicle choice** for that save.
+4. **Two saves may share a name.** Their IDs tell them apart.
 
 ## Slice (a) — Save and open a remix
 
