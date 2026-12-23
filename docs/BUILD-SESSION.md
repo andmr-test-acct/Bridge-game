@@ -1,16 +1,14 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-23): M20c2 (the level selection) is signed off on the laptop; its PR is opened when the user asks
-- **M20c2** (AC-M20-08 to 15; AC-M20-16 is the user's): branch `claude/bridge-m20c2-build`, from `main` at d6f0aa3. No PR until the user asks (then a draft; push first, let that run start, then mark ready and check the full jobs run). New: `src/ui/level-select.ts`, `level-pictures.ts`; `selectorLight` in `start-state.ts`; `opening-scene.ts` draws both screens. `bookEntries()` gives `title`, without the name while a level is locked.
-  - **Size:** 390,166 bytes (+5,982 on `main`'s 384,184; limit 390,184, so **only 18 spare**: any later fix needs trimming first, or the user's agreement to a higher limit).
-  - **Checks (commit 4b8f9e5):** typecheck, lint, trace; 760 unit and integration tests (coverage 81.57% of lines); AC-M20-08 to 15 (6 logic, 54 browser); acceptance for M6, M8, M11, M13, M14, M18, M19 and M20 (M6, M14, M18 and M20 again after the last fix); end-to-end (18). No physics change. **Not run:** other milestones' browser tests, a real iPad, Safari.
-  - **Test cost note:** local test minutes about 25; lost: about 7 (locked cards had no assisted-badge slot, so two earlier tests failed and four milestones ran again); CI wall time: no PR yet; slowest new tests: under 10 s each. Lesson: keep every `data-testid` slot on a locked card too; grep the tests for each before redrawing a control.
-  - **First feedback (the user, 2026-12-23):** likes it overall; the Bridge book button was easy to miss, so they then chose a clearer button (book icon, beside the heading, 17 px like both headings, box as tall as the heading, 44 px tap area; patch from the design-review chat, `claude/modest-pasteur-46ep1k`). **Signed off by the user on the laptop 2026-12-23** ("Signed off"). No iPad check reported: sign-off items 9 to 14 are owed before M20c is signed off and before the new-player play-test.
-  - **Play-test:** the files are made in the session, not committed. Items 5 to 8 and 10 to 14 of "Manual sign-off" in M20's criteria; the iPad ones (10 to 14) are owed before M20c is signed off.
+## Start here (2026-12-23): M20a (the toolbar) is built and waiting for the user's play-test
+- **M20a** (AC-M20-17 to 26; AC-M20-27 is the user's): branch `claude/bridge-m20a-build`, from `claude/modest-pasteur-46ep1k` (`main` at bd59c8d plus the criteria and tests). No PR until the user asks (then a draft; push first, let that run start, then mark ready and check the full jobs run). New: `src/ui/grid-menu.ts`; `Builder.setGrid`, `Game.gridNote`, `Progress.seeGrid` (its own key, `bridge-game.grid`); `hudModel` adds `left`, `over`, `used`.
+  - **Size:** 395,068 bytes (+4,902 on `main`'s 390,166; limit 396,166, so **1,098 spare**).
+  - **Known limit:** in the sandbox, long vehicle names ("Heavy truck (7.2 t)", "Two trucks (convoy)") are clipped in the closed picker, which has Hint's width. The open list shows them in full.
+  - **Play-test:** the files are made in the session, not committed. "Manual sign-off" in M20a's criteria; items 8 to 10 need a real iPad.
 - **M18b2** is signed off and merged (PR #93). Build record in [M18-real-bridges.md](acceptance/M18-real-bridges.md).
-- **Done:** **M20c1** (PR #96; `docs/history/M20c1-build.md`, iPad check owed). **M19** and its replay fix (PRs #70, #75, #85, #88, and the guide fixes, #95; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
+- **Done:** **M20c2** (PR #98; `docs/history/M20c2-build.md`, iPad check owed). **M20c1** (PR #96; `docs/history/M20c1-build.md`, iPad check owed). **M19** and its replay fix (PRs #70, #75, #85, #88, and the guide fixes, #95; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
 - **Next:**
-  1. **M20c2** (above). Then M20a, M20b and a play-test: the order is in `docs/PLANNING-SESSION.md`.
+  1. **M20a** (above). Then M20b and a play-test: the order is in `docs/PLANNING-SESSION.md`.
   2. **M18c** (AC-M18-28 to 32), new hint style from the start. Its tests are not yet written. It needs a new size target, settled when they're planned.
   3. Before **M18d1:** R2 (the long-span baseline) is dealt with (R1, the replay fix, is done). Then M18d1 (AC-M18-33 to 37, 45) and M18d2 (AC-M18-38 to 44).
   - Full checklist: "M18 resume checklist" in `docs/ideas/2026-12-review-direction.md`. No criterion ID changes.
