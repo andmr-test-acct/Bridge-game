@@ -1,7 +1,8 @@
 // Saved progress (REQUIREMENTS §2; AC-M6-07, 15 to 18; AC-M8-03, 15, 17): stars, unlocked levels, hints revealed and
 // each level's last and best design, in localStorage. Works without storage too (nothing is saved, but the session
-// still plays). DOM-free: the storage is passed in.
-import type { Design } from '../core/design';
+// still plays). Nothing unreadable is dropped without a copy, and a newer version's save is left alone (M21).
+// DOM-free: the storage is passed in.
+import { isReadableDesign, type Design } from '../core/design';
 
 export const PROGRESS_KEY = 'bridge-game.progress';
 export const PROGRESS_VERSION = 1;
@@ -61,14 +62,25 @@ export const GUIDE_KEY = 'bridge-game.guide';
 export const GRID_KEY = 'bridge-game.grid';
 
 export class Progress {
+  /** The storage can be read. */
   readonly available: boolean;
+  /** A newer version's save is there: it is never written to (AC-M21-05). */
+  newer = false;
+  /** The last write of the progress, or of its copy, failed (AC-M21-06). */
+  failed = false;
+  /** What loading found, until a level is opened (AC-M21-07). */
+  note: '' | 'records' | 'whole' = '';
+  /** Unreadable text still to be copied to `.corrupt`, before anything overwrites it (AC-M21-04). */
+  private toCopy: string | null = null;
+  /** Levels whose saved bridge couldn't be read. */
+  private readonly lost = new Set<string>();
   private data: SavedData = { version: PROGRESS_VERSION, levels: {} };
   /** What this page remembers of the guide, for when storage refuses. */
   private guideSkipped = false;
 
   /** The guided First crossing has been finished or skipped (AC-M19-19). */
   get guideDone(): boolean {
-    return this.guideSkipped || (this.available && this.storage!.getItem(GUIDE_KEY) === 'done');
+    return this.guideSkipped || this.read(GUIDE_KEY) === 'done';
   }
 
   set guideDone(done: boolean) {
@@ -85,7 +97,7 @@ export class Progress {
 
   /** The message a level that opens on 0.25 m has now: the full one first, a reminder at each other level, once each (AC-M20-24). */
   seeGrid(id: string): '' | 'first' | 'again' {
-    const seen = new Set(`${this.gridSeen},${(this.available && this.storage!.getItem(GRID_KEY)) || ''}`.split(',').filter(Boolean));
+    const seen = new Set(`${this.gridSeen},${this.read(GRID_KEY) ?? ''}`.split(',').filter(Boolean));
     if (seen.has(id)) return '';
     const kind = seen.size ? 'again' : 'first';
     this.gridSeen = [...seen, id].join();
@@ -102,6 +114,25 @@ export class Progress {
     private readonly levelIds: readonly string[],
   ) {
     this.available = !!storage && this.load();
+  }
+
+  /** A saved key's text, or null where it can't be read. */
+  private read(key: string): string | null {
+    try {
+      return this.available ? this.storage!.getItem(key) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** This level's saved bridge was there and couldn't be read. */
+  isLost(id: string): boolean {
+    return this.lost.has(id);
+  }
+
+  /** Copy the save as it is now before the next write: it holds a bridge that doesn't fit its level. */
+  keepCopy(): void {
+    this.toCopy ??= this.read(PROGRESS_KEY);
   }
 
   /** The most stars earned, with or without help. */
@@ -173,6 +204,7 @@ export class Progress {
   }
 
   saveLast(id: string, design: Design): void {
+    this.lost.delete(id);
     this.record(id).last = structuredClone(design);
     this.save();
   }
@@ -181,7 +213,7 @@ export class Progress {
     return (this.data.levels[id] ??= emptyRecord());
   }
 
-  /** Read saved data; false if the storage can't be used. Corrupt data is put aside. */
+  /** Read saved data; false if the storage can't be read. */
   private load(): boolean {
     let text: string | null;
     try {
@@ -189,32 +221,90 @@ export class Progress {
     } catch {
       return false;
     }
-    if (text === null) return true;
-    const parsed = parse(text);
-    if (parsed) {
-      this.data = parsed;
-      return true;
+    if (text !== null) {
+      const raw = json(text);
+      if (isNewer(raw)) {
+        this.newer = true;
+        return true;
+      }
+      let dropped = false;
+      const data = parse(raw, (id, part) => {
+        dropped = true;
+        if (part === 'record') this.note = 'records';
+        if (part === 'last') this.lost.add(id);
+      });
+      if (data) {
+        this.data = data;
+        if (dropped) this.toCopy = text;
+      } else {
+        this.note = 'whole';
+        this.toCopy = text;
+        this.copy();
+        if (!this.failed) this.write(() => this.storage!.removeItem(PROGRESS_KEY));
+      }
     }
-    try {
-      this.storage!.setItem(`${PROGRESS_KEY}.corrupt`, text);
-      this.storage!.removeItem(PROGRESS_KEY);
-    } catch {
-      return false;
-    }
+    // Storage that is already full shows from the start.
+    this.write(() => {
+      this.storage!.setItem(PROBE_KEY, '1');
+      this.storage!.removeItem(PROBE_KEY);
+    });
     return true;
   }
 
-  private save(): void {
-    if (!this.available) return;
+  private write(action: () => void): void {
     try {
-      this.storage!.setItem(PROGRESS_KEY, JSON.stringify(this.data));
+      action();
     } catch {
-      // Full or blocked mid-session: carry on without saving.
+      this.failed = true;
     }
+  }
+
+  private copy(): void {
+    this.write(() => {
+      this.storage!.setItem(`${PROGRESS_KEY}.corrupt`, this.toCopy!);
+      this.toCopy = null;
+    });
+  }
+
+  private save(): void {
+    if (!this.available || this.newer) return;
+    this.failed = false;
+    this.write(() => {
+      // Another tab may have saved a newer version since this one started.
+      const now = this.storage!.getItem(PROGRESS_KEY);
+      if (now !== null && isNewer(json(now))) {
+        this.newer = true;
+        return;
+      }
+      if (this.toCopy !== null) this.copy();
+      // No copy, no overwrite.
+      if (this.toCopy === null) this.storage!.setItem(PROGRESS_KEY, JSON.stringify(this.data));
+    });
   }
 }
 
-/** A saved level record in the current shape; malformed M8 fields are replaced (AC-M8-17). */
+const PROBE_KEY = 'bridge-game.probe';
+
+const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** The parsed value, or null where the text isn't JSON. */
+function json(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/** A save from a newer version of the game, whatever else it holds. */
+function isNewer(raw: unknown): boolean {
+  return isObject(raw) && Number.isInteger(raw.version) && (raw.version as number) > PROGRESS_VERSION;
+}
+
+const readableBest = (b: unknown): b is BestDesign =>
+  isObject(b) && b.stars !== 0 && isStars(b.stars) && Number.isFinite(b.cost) && (b.cost as number) >= 0 && isReadableDesign(b.design);
+
+/** A saved level record in the current shape; malformed M8 fields are replaced (AC-M8-17), unreadable designs left out. */
 function readRecord(rec: Record<string, unknown>): LevelRecord {
   const stars = clampStars(rec.stars);
   const ownStars = isStars(rec.ownStars) ? rec.ownStars : stars;
@@ -225,32 +315,30 @@ function readRecord(rec: Record<string, unknown>): LevelRecord {
     ownStars,
     assistedStars,
     hints,
-    best: (rec.best as BestDesign | null | undefined) ?? null,
-    last: (rec.last as Design | null | undefined) ?? null,
+    best: readableBest(rec.best) ? rec.best : null,
+    last: isReadableDesign(rec.last) ? rec.last : null,
   };
 }
 
-/** Saved data in the current shape, upgrading older versions; null if it can't be read. */
-function parse(text: string): SavedData | null {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch {
-    return null;
-  }
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  const r = raw as Record<string, unknown>;
+/** Saved data in the current shape, upgrading older versions; null if it can't be read. `drop` hears what is left out. */
+function parse(raw: unknown, drop: (id: string, part: 'record' | 'last' | 'best') => void): SavedData | null {
+  if (!isObject(raw)) return null;
+  const out: SavedData = { version: PROGRESS_VERSION, levels: {} };
+  const { levels } = out;
   // Version 0: { stars: { levelId: n } }. Every star is your own.
-  if (r.version === undefined && r.stars && typeof r.stars === 'object') {
-    const levels: Record<string, LevelRecord> = {};
-    for (const [id, n] of Object.entries(r.stars as Record<string, unknown>)) levels[id] = readRecord({ stars: n });
-    return { version: PROGRESS_VERSION, levels };
+  if (raw.version === undefined && raw.stars && typeof raw.stars === 'object') {
+    for (const [id, n] of Object.entries(raw.stars)) levels[id] = readRecord({ stars: n });
+    return out;
   }
-  if (r.version !== PROGRESS_VERSION || !r.levels || typeof r.levels !== 'object' || Array.isArray(r.levels)) return null;
-  const levels: Record<string, LevelRecord> = {};
-  for (const [id, rec] of Object.entries(r.levels as Record<string, unknown>)) {
-    if (!rec || typeof rec !== 'object') return null;
-    levels[id] = readRecord(rec as Record<string, unknown>);
+  if (raw.version !== PROGRESS_VERSION || !isObject(raw.levels)) return null;
+  for (const [id, rec] of Object.entries(raw.levels)) {
+    if (!isObject(rec)) {
+      drop(id, 'record');
+      continue;
+    }
+    levels[id] = readRecord(rec);
+    if (rec.last != null && !levels[id].last) drop(id, 'last');
+    if (rec.best != null && !levels[id].best) drop(id, 'best');
   }
-  return { version: PROGRESS_VERSION, levels };
+  return out;
 }
