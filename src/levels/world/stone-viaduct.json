@@ -163,8 +163,12 @@
   ],
   "hints": {
     "text": [
-      "One stone arch can't reach across this river: it would be far too flat. Buy two piers, and build three short arches. Which two is up to you.",
-      "Spring each arch from a ledge or a pier top, and let its top touch the road. Stand short stone posts on the arches, and brace every panel under the road."
+      "Buy two piers, one on each side of the middle, and build three short arches. One long arch can't reach across this river: it would be far too flat.",
+      "Start each arch on a low support or a pier, and let its top touch the road. Stand short stone posts on the arches. In every four-sided gap, cross two sloping stone pieces."
+    ],
+    "why": [
+      "Piers cut one long gap into short ones. A single arch here is so flat that it gives way under its own weight.",
+      "A four-sided gap can fold, and stone snaps when pulled. One sloping piece in each gap isn't enough, so cross two."
     ]
   },
   "why": "A stone arch can only be so long and flat before it pushes too hard. So stone bridges cross wide rivers on piers: a row of short arches, each kept squeezed. Stone holds only a little when pulled, so this one is for a car.",
