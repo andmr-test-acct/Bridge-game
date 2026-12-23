@@ -10,16 +10,33 @@ export function keepGuide(page: Page): void {
   keeping.add(page);
 }
 
-/** Mark the guide done, now and on every later load of this page. */
+/** Runs in the page. */
+const setDone = (key: string) => {
+  try {
+    localStorage.setItem(key, 'done');
+  } catch {
+    // no storage (about:blank, or a test that takes it away): nothing to remember it in
+  }
+};
+
+/**
+ * Mark the guide done, now and on every later load of this page. For pages served over http only: a page opened from disk
+ * needs openFileSkippingGuide.
+ */
 export async function skipGuide(page: Page): Promise<void> {
   if (keeping.has(page)) return;
-  const set = (key: string) => {
-    try {
-      localStorage.setItem(key, 'done');
-    } catch {
-      // no storage (about:blank, or a test that takes it away): nothing to remember it in
-    }
-  };
-  await page.addInitScript(set, GUIDE_KEY);
-  await page.evaluate(set, GUIDE_KEY);
+  await page.addInitScript(setDone, GUIDE_KEY);
+  await page.evaluate(setDone, GUIDE_KEY);
+}
+
+/**
+ * Open a file:// page with the guide marked done once, in the page's own storage, then reloaded so the app starts with it.
+ * Not skipGuide: on file:// in Chromium, an init script that touches localStorage as the page starts can hide what was
+ * saved before the reload (measured 2026-12-23: about 40% of reloads, even when it only writes if the flag is missing;
+ * none of 375 this way).
+ */
+export async function openFileSkippingGuide(page: Page, url: string): Promise<void> {
+  await page.goto(url);
+  await page.evaluate(setDone, GUIDE_KEY);
+  await page.reload();
 }

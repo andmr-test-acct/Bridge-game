@@ -7,7 +7,7 @@ import { requireBuild } from '../support/builds';
 import { byTestId, VIEWPORT } from '../support/game';
 import { starterLevel } from '../support/loop';
 import { clickDesign, initialView } from '../support/ui-only';
-import { skipGuide } from '../support/guide-flag';
+import { openFileSkippingGuide } from '../support/guide-flag';
 
 test('WF-10: offline single file', async ({ page, context }) => {
   test.setTimeout(90_000);
@@ -17,8 +17,7 @@ test('WF-10: offline single file', async ({ page, context }) => {
   });
   await context.setOffline(true);
   await page.setViewportSize(VIEWPORT);
-  await skipGuide(page); // M19b2 revision
-  await page.goto(pathToFileURL(requireBuild('single')).href);
+  await openFileSkippingGuide(page, pathToFileURL(requireBuild('single')).href); // Revised 2026-12-23 (without the guide; its flag set once, as setting it on every load lost saved progress)
   await byTestId(page, 'menu-play').click();
   await byTestId(page, 'level-tile').first().click();
   const l1 = starterLevel(1) as unknown as { buildArea: { minX: number; minY: number; maxX: number; maxY: number }; anchors: { id: string; x: number; y: number }[]; reference: { joints: { id: string; x: number; y: number }[]; members: { a: string; b: string; material: string }[] } };

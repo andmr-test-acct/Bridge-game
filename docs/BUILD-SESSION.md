@@ -55,6 +55,7 @@ From past builds; the full list is `docs/LESSONS.md`.
 - **Remove finished frozen worktrees** (`git worktree remove --force .test-cache/frozen/<commit>`) before running Vitest in the main checkout, or it also runs that copy's tests. Run one `test:frozen` at a time, and don't pipe it into `head`.
 - **Run a slice's tests by criterion ID** (`--ids`), not by folder: a folder also runs later slices' tests, which fail by design.
 - **Browser tests pin a wide font** (`tests/support/fonts.conf`). Check that a layout fits in that font, not your own.
+- **Never touch `localStorage` from an init script on a `file://` page** (2026-12-23): in Chromium it loses saved progress on about 40% of reloads, even if it only writes when the key is missing. It made WF-05 and WF-10 (single file) flaky; they now set the guide's flag once, with `openFileSkippingGuide` (`tests/support/guide-flag.ts`). Over http, `skipGuide` is fine.
 - **Finish every push before marking a PR ready:** a later push cancels the full CI run.
 
 ## Manual checks still owed
