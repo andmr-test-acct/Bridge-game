@@ -1,0 +1,85 @@
+{
+  "_note": "M18c (AC-M18-28 to 30): every word of the three new world levels. Drafted 2026-12-23, for the user to agree. To change one, ask the user, then change it here and in src/levels/world/<id>.json.",
+  "levels": {
+    "covered-truss": {
+      "description": "Wood only, and a truck. Build above the road, as on a covered bridge.",
+      "hints": {
+        "text": [
+          "Build two rows of wood triangles above the road, one on top of the other. One row isn't tall enough here: its top gets crushed under the truck.",
+          "Put a joint every 1 m along the road, and again 1.5 m and 3 m above it. Join them with uprights and rows of wood, then add one sloping piece to every four-sided gap."
+        ],
+        "why": [
+          "Wood pieces are 2 m at most, so a single row can't be tall enough. A taller frame of triangles, called a truss, is squeezed less.",
+          "Four-sided gaps fold; sloping pieces stop them. With joints 1 m apart, no sloping piece is longer than 2 m."
+        ]
+      },
+      "why": "Wood pieces are short, so one row of triangles can't be tall enough for a truck. Two rows make a taller bridge: its top is squeezed less and its bottom is pulled less. A real covered bridge has a roof as well, to keep the wood dry.",
+      "card": {
+        "name": "Cornish–Windsor Covered Bridge",
+        "place": "New Hampshire and Vermont, USA",
+        "year": "built 1866",
+        "span": "137 m long, two spans",
+        "why": "The roof keeps rain off the wooden truss. An uncovered wooden bridge may last only about 20 years; a covered one can last over 100.",
+        "more": [
+          "Kapellbrücke, Switzerland",
+          "McConnell's Mill Covered Bridge, USA"
+        ],
+        "link": "https://en.wikipedia.org/wiki/Cornish%E2%80%93Windsor_Covered_Bridge",
+        "about": "It joins two states across the Connecticut River, and cost $9,000 to build. People paid a toll to cross it until 1943."
+      }
+    },
+    "tied-arch": {
+      "description": "Soft ground: the banks, and the ledges below, can't take much push.",
+      "hints": {
+        "text": [
+          "The ground is soft here. An arch pushes outwards at its feet, so one built on the low supports tears them out. Build your arch above the road instead.",
+          "Run a steel arch from one end of the road to the other: 1.5 m up after the first 2 m, and 3.5 m up in the middle. Hang the road from it on steel uprights, and add one sloping piece to every four-sided gap."
+        ],
+        "why": [
+          "A steel arch on the low supports asks them for 170% of what they can hold.",
+          "The road joins the arch's two feet and stops them spreading, so the ground only has to hold the weight. If the arch starts too low, the road is pulled apart."
+        ]
+      },
+      "why": "An arch pushes outwards at its feet, and soft ground can't hold that push. Here the road ties the two feet together and is pulled tight instead, so the ground only has to hold the bridge up. That's why it's called a tied arch.",
+      "card": {
+        "name": "Fremont Bridge",
+        "place": "Portland, Oregon, USA",
+        "year": "opened 1973",
+        "span": "longest span 383 m",
+        "why": "A tied arch's outward push is carried by a tie joining its ends, not by the ground, so it can stand on soft soil.",
+        "more": [
+          "Fort Pitt Bridge, USA"
+        ],
+        "link": "https://en.wikipedia.org/wiki/Fremont_Bridge_(Portland,_Oregon)",
+        "about": "The middle of its arch came by barge, and 32 hydraulic jacks lifted it 52 m into place. At the time, Guinness listed it as the heaviest lift ever completed."
+      }
+    },
+    "steel-arch": {
+      "description": "A deep gorge with solid rock walls. The heavy truck must cross.",
+      "hints": {
+        "text": [
+          "The rock walls can take a big push, so build a steel arch from one low support to the other, under the road. One curve on its own folds: build two, one above the other.",
+          "Start both curves at the low supports and keep them about 2 m apart. Join them with uprights, and add one sloping piece to every four-sided gap. Then stand steel posts on the top curve to hold up the road."
+        ],
+        "why": [
+          "The arch turns the truck's weight into a push on the rock. A single curve with posts has nothing to stop it changing shape.",
+          "Triangles between the curves keep the arch in shape. Steel can do this because it holds as well pulled as squeezed; stone would snap."
+        ]
+      },
+      "why": "The arch turns the truck's weight into a push on the rock walls. Steel holds as well pulled as squeezed, so two curves with triangles between them make one stiff arch, twice as long as the stone one and strong enough for a heavy truck.",
+      "card": {
+        "name": "Sydney Harbour Bridge",
+        "place": "Sydney, Australia",
+        "year": "opened 1932",
+        "span": "arch span 504 m",
+        "why": "Its arch is a pair of steel trusses. An arch pushes outwards at both ends, so the foundations on each shore are angled to hold that push.",
+        "more": [
+          "Hell Gate Bridge, USA",
+          "Bayonne Bridge, USA"
+        ],
+        "link": "https://en.wikipedia.org/wiki/Sydney_Harbour_Bridge",
+        "about": "It was built out from both shores, with steel cables holding back each half, until the two met in 1930. Six million rivets hold it together."
+      }
+    }
+  }
+}
