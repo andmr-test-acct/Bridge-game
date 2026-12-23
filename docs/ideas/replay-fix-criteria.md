@@ -1,6 +1,10 @@
-# Replay fix (review R1, option (c)): criteria for approval
+# Replay fix (review R1, option (c)): approved criteria, and how they were decided
 
-**Status, 2026-12-23:** draft. Nothing here is approved yet, no approved criterion has been edited and no test is written. The questions are at the end.
+**Status: approved 2026-12-23 (the user), all six questions as recommended.** The wording is now in `docs/acceptance/M07-replay.md`, `M09-explanations.md` and `M19-usability.md` ("Replay fix"), which are what counts; this file is the record.
+
+**Renumbered after approval:** the new criteria were approved as AC-M19-23 to 27. M19b2's play-test had already taken AC-M19-23 in another chat, so they are **AC-M19-24 to 28**, in the same order. Only the numbers changed.
+
+**Size, still open:** M19b2's limit is now 362,000 (was 356,898) and M18b2's target 369,500 (was 364,400), both agreed in that chat. With the 500 bytes agreed here they would be **362,500** and **370,000**. The final numbers are set once M19b2 has merged. 370,000 is only 143 bytes under the overall limit (370,143), which has to be decided before M18b2 is built.
 
 **What changes for you:** stepping back, jumping back and dragging back in a replay no longer freeze. Nothing else looks or scores differently.
 
@@ -76,28 +80,28 @@ AC-M7-02 stays as strict: every number, `Object.is`, the same six runs, every fr
 
 **Notes to bring up to date, not criteria:** M7's decisions 1 and 7, its "Conventions" and its implementation test list; REQUIREMENTS §14.1 ("re-run player") and §16 item 7 ("no stored frames"); `docs/design/brief.md` line 355.
 
-## 3. New criteria: AC-M19-23 to 27
+## 3. New criteria: AC-M19-24 to 28
 
 They go in **M19**, as a small slice named "Replay fix". M19 is "Usability after the independent review", and R1 comes from that review. New IDs in M7 would turn `main` red, because M7 is `done` and all its tests must pass; M19 is in progress and lists what's built.
 
-- **AC-M19-23** `[Logic]` (R1; revises AC-M7-01). **The replay runs no physics.**
+- **AC-M19-24** `[Logic]` (R1; revises AC-M7-01). **The replay runs no physics.**
   - After a run has stopped, no simulation is built and none is stepped by: opening the replay; each of its controls (play, slow-mo, step, scrub, jump to failure, previous and next mark); closing it; or the scene behind the result panel.
   - This includes playing, stepping and jumping forward after going back.
   - Checked by counting, not timing, on a win and on a loss.
-- **AC-M19-24** `[Browser]` (R1; AC-M7-14, AC-M14-26). **Going back doesn't freeze.**
+- **AC-M19-25** `[Browser]` (R1; AC-M7-14, AC-M14-26). **Going back doesn't freeze.**
   - On Last crossing's reference and on the baseline's large sandbox design (110 joints, 270 members), each of these blocks the page for at most **10 ms** on the laptop and **20 ms** on the iPad stand-in (CPU slowed 4 times), as the middle of five: a step back from the end; a jump from the end to the middle; a jump from there to the start; a jump to the end; and a step forward straight after a step back.
   - Dragging the scrubber from the end to the middle: no single scrubber event blocks the page for longer than that, and the frame shown at the end is the one under the thumb.
   - Drawing the frame is not included: AC-M14-26 covers it.
   - *Measured 2026-12-23 (prototype):* at most 0.3 ms on the laptop and 1.7 ms on the stand-in. Today: 237 to 1,226 ms and 925 to 5,144 ms, going back.
-- **AC-M19-25** `[Logic]` (AC-M7-02). **The replay shows exactly what it showed before.**
+- **AC-M19-26** `[Logic]` (AC-M7-02). **The replay shows exactly what it showed before.**
   - On every frame of a win, a loss with breaks, a soil anchor pulling out and a two-truck convoy, reached forward and backward, these equal what is drawn from a fresh simulation stepped to that frame, with `Object.is` on every number: the drawn structure, the drawn vehicles and the effects.
   - The halo, ringed joints and vehicle outlines are those of the moment of failure, wherever you came from.
   - The result, stars, cost, `SimResult` and physics fingerprints are unchanged. No physics file changes.
-- **AC-M19-26** `[Logic]` + `[Browser]` (AC-M7-01, AC-M7-15). **The frames go when you leave.**
+- **AC-M19-27** `[Logic]` + `[Browser]` (AC-M7-01, AC-M7-15). **The frames go when you leave.**
   - Opening the replay copies no frames, and using it changes none.
   - Back to build, starting another test, and changing level each drop the test, its frames, the replay and the result scene.
   - After three tests of the large sandbox design, each replayed and left with Back to build, the page holds at most **1 MB** more than after the first. *(Measured: 0.2 MB, today and with the prototype. One run's frames are 2.2 MB, so keeping even one would fail.)*
-- **AC-M19-27** `[Browser]` (AC-M14-27). **Size.** The single file is at most **M19b2's final limit + 500 bytes**: 357,398 with today's 356,898. The 370,143 limit stays. *(Prototype: +87.)*
+- **AC-M19-28** `[Browser]` (AC-M14-27). **Size.** The single file is at most **M19b2's final limit + 500 bytes**: 357,398 with today's 356,898. The 370,143 limit stays. *(Prototype: +87.)*
 
 ## 4. Size targets that move with it
 
@@ -125,5 +129,5 @@ The full browser suite has not been run against the prototype. That comes with t
 2. **AC-M7-01:** the wording in section 2? **Recommended: yes.**
 3. **AC-M7-14:** the wording in section 2, with 10 ms limits? **Recommended: yes.**
 4. **The smaller changes** to AC-M7-02, AC-M7-15 and AC-M9-19, and the notes? **Recommended: yes.**
-5. **The new criteria AC-M19-23 to 27,** in M19, with their limits (10 ms laptop, 20 ms iPad stand-in, 1 MB)? **Recommended: yes.** Alternative: the same criteria as AC-M7-16 to 20, with M7 reopened.
+5. **The new criteria AC-M19-24 to 28,** in M19, with their limits (10 ms laptop, 20 ms iPad stand-in, 1 MB)? **Recommended: yes.** Alternative: the same criteria as AC-M7-16 to 20, with M7 reopened.
 6. **Size:** 500 bytes for this slice, and M18b2's target up by the same 500 to 364,900? **Recommended: yes.** Alternative: 250 bytes, closer to the prototype's 87, with less room if the real build needs more.

@@ -295,3 +295,30 @@ AC-M4-21 (legend), AC-M8-01 and AC-M14-35 (the rail), AC-M8-10 (schema: `hints.w
 - **Force Analysis:** `m13/analysis.spec.ts`, `m13/touch.spec.ts`, `m12/touch-ui.spec.ts`, `m14/look.spec.ts`, `m18/stone-look.spec.ts`.
 - **First crossing in a fresh browser:** any test reading `level-note` there now meets the guide. The helpers should set `bridge-game.guide` unless the test is about the guide.
 - To be confirmed by a search of `tests/` once M19a has merged.
+
+---
+
+## Replay fix (review R1)
+
+**Status:** **approved 2026-12-23 (the user)**, AC-M19-24 to 28. They were approved as AC-M19-23 to 27 and renumbered the same day, because M19b2's play-test had taken 23. A small slice of its own, built once M19b2 has merged. Record, measurements and prototype: [../ideas/replay-fix-criteria.md](../ideas/replay-fix-criteria.md).
+
+It revises AC-M7-01, 02, 14 and 15 and AC-M9-19 (marked in their files 2026-12-23).
+
+- **AC-M19-24** `[Logic]` (R1; revises AC-M7-01). **The replay runs no physics.**
+  - After a run has stopped, no simulation is built and none is stepped by: opening the replay; each of its controls (play, slow-mo, step, scrub, jump to failure, previous and next mark); closing it; or the scene behind the result panel.
+  - This includes playing, stepping and jumping forward after going back.
+  - Checked by counting, not timing, on a win and on a loss.
+- **AC-M19-25** `[Browser]` (R1; AC-M7-14, AC-M14-26). **Going back doesn't freeze.**
+  - On Last crossing's reference and on the baseline's large sandbox design (110 joints, 270 members), each of these blocks the page for at most **10 ms** on the laptop and **20 ms** on the iPad stand-in (CPU slowed 4 times), as the middle of five: a step back from the end; a jump from the end to the middle; a jump from there to the start; a jump to the end; and a step forward straight after a step back.
+  - Dragging the scrubber from the end to the middle: no single scrubber event blocks the page for longer than that, and the frame shown at the end is the one under the thumb.
+  - Drawing the frame is not included: AC-M14-26 covers it.
+  - *Measured 2026-12-23 (prototype):* at most 0.3 ms on the laptop and 1.7 ms on the stand-in. Today: 237 to 1,226 ms and 925 to 5,144 ms, going back.
+- **AC-M19-26** `[Logic]` (AC-M7-02). **The replay shows exactly what it showed before.**
+  - On every frame of a win, a loss with breaks, a soil anchor pulling out and a two-truck convoy, reached forward and backward, these equal what is drawn from a fresh simulation stepped to that frame, with `Object.is` on every number: the drawn structure, the drawn vehicles and the effects.
+  - The halo, ringed joints and vehicle outlines are those of the moment of failure, wherever you came from.
+  - The result, stars, cost, `SimResult` and physics fingerprints are unchanged. No physics file changes.
+- **AC-M19-27** `[Logic]` + `[Browser]` (AC-M7-01, AC-M7-15). **The frames go when you leave.**
+  - Opening the replay copies no frames, and using it changes none.
+  - Back to build, starting another test, and changing level each drop the test, its frames, the replay and the result scene.
+  - After three tests of the large sandbox design, each replayed and left with Back to build, the page holds at most **1 MB** more than after the first. *(Measured: 0.2 MB, today and with the prototype. One run's frames are 2.2 MB, so keeping even one would fail.)*
+- **AC-M19-28** `[Browser]` (AC-M14-27). **Size.** The single file is at most **M19b2's final limit + 500 bytes** (362,500 with the 362,000 agreed on 2026-12-23; the number is fixed once M19b2 has merged). The 370,143 limit stays. AC-M18-57's target goes up by the same 500 at the same time. *(Prototype: +87.)*
