@@ -12,6 +12,7 @@ const SCREENS = {
   new: ['New player'],
   returning: ['Returning player'],
   complete: ['All passed'],
+  help: ['39 stars, 2 with help'],
   stars: ['Every star'],
   some: ['4 passed', 'morning', [S3, S2, S1, S2, N], null, 4],
   eight: ['8 passed, 9 world', 'morning', [S3, S2, H3, S2, S3, S1, S2, S1, N], [N], 8, 9],
@@ -31,8 +32,8 @@ function opening() {
   if (state.screen === 'new') nav.append(button(PLAY + 'Play', '', 'primary big'), button('Sandbox'));
   else if (state.screen === 'returning') nav.append(button(PLAY + 'Continue', 'Level 5 · River crossing', 'primary big'), button('Choose a level'), button('Sandbox'));
   else {
-    const all = state.screen === 'stars', p = el('p', all ? 'done all' : 'done', all ? 'Master builder! All 39 stars' : 'Every bridge built! <span>31 of 39 stars</span>');
-    if (all) p.prepend(starSvg('solid', 18));
+    const all = state.screen === 'stars';
+    const p = el('p', all ? 'done all' : 'done', all ? 'Master builder! <span>All 39 stars earned on your own</span>' : state.screen === 'help' ? 'Every bridge built! <span>39 of 39 stars · 2 earned with help</span><small>Earn the half-filled ones on your own to become a Master builder.</small>' : 'Every bridge built! <span>31 of 39 stars · 2 earned with help</span>');
     nav.append(p, button('Choose a level', '', 'primary big'), button('Sandbox'));
   }
   m.append(h, nav);

@@ -16,10 +16,10 @@ const fresh = () => new Progress(null, ALL_LEVELS.map((l) => l.id));
 const design = { schemaVersion: 1 as const, joints: [], members: [] };
 
 describe('the registry with the shipped packs', () => {
-  it('the world pack is registered with the Stone arch (M18a2) and the Stone viaduct (M18b1), so ALL_LEVELS is the ten and then those two', () => {
-    expect(PACKS.map((p) => [p.id, p.levels.length])).toEqual([['main', 10], ['world', 2]]);
-    expect(ALL_LEVELS).toHaveLength(12);
-    expect(ALL_LEVELS.slice(10).map((l) => l.id)).toEqual(['stone-arch', 'stone-viaduct']);
+  it('the world pack is registered with the Stone arch, the Stone viaduct and the Railway truss (M18b2), so ALL_LEVELS is the ten and then those three', () => {
+    expect(PACKS.map((p) => [p.id, p.levels.length])).toEqual([['main', 10], ['world', 3]]);
+    expect(ALL_LEVELS).toHaveLength(13);
+    expect(ALL_LEVELS.slice(10).map((l) => l.id)).toEqual(['stone-arch', 'stone-viaduct', 'railway-truss']);
   });
 
   it('packLabelOf: null for a main level and an unknown ID', () => {
@@ -104,8 +104,8 @@ describe('packProblems and loadEntries', () => {
     expect(packProblems([pack]).some((p) => p.includes('is used in more than one pack (world, world)'))).toBe(true);
   });
 
-  it('loadEntries({ pack: "world" }) finds the Stone arch and the Stone viaduct; an unknown pack is refused', () => {
-    expect(loadEntries({ pack: 'world' }).map((e) => (e.raw as { id: string }).id)).toEqual(['stone-arch', 'stone-viaduct']);
+  it('loadEntries({ pack: "world" }) finds the three world levels; an unknown pack is refused', () => {
+    expect(loadEntries({ pack: 'world' }).map((e) => (e.raw as { id: string }).id)).toEqual(['stone-arch', 'stone-viaduct', 'railway-truss']);
     expect(() => loadEntries({ pack: 'nowhere' })).toThrow('no pack with the id');
   });
 

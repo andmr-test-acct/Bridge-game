@@ -16,8 +16,8 @@
 .title-a .word::after{left:auto;right:.17em}
 .title-a i{translate:0 calc(var(--n)*0px)}.title-a i:nth-child(odd){rotate:-2.5deg}.title-a i:nth-child(even){rotate:2deg;translate:0 .02em}
 .go{display:flex;flex-direction:column;align-items:center;gap:11px;margin-top:3.6vh}
-#ui .go button{width:212px;height:46px;font-size:17px;border-width:2.5px}#ui .go .big{width:280px;height:60px;font-size:21px}#ui .go b{font-weight:700;display:block}#ui .go small{display:block;font-size:14px;font-weight:600;margin-top:1px}
-.done{margin:0;padding:6px 16px;background:#fff;border:2px solid var(--t-ink);border-radius:99px;font-size:16px;font-weight:700}.done span{color:#5a2d82}.done.all{background:#ffd34d}.done.all [data-part=fill],.done.all svg path{fill:#fff}.done svg{vertical-align:-2px;margin-right:4px}
+#ui .go button{width:212px;height:46px;font-size:17px;border-width:2.5px}#ui .go .big{width:280px;height:60px;font-size:21px}#ui .go .done~.big{height:50px}#ui .go b{font-weight:700;display:block}#ui .go small{display:block;font-size:14px;font-weight:600;margin-top:1px}
+.done{margin:0;width:308px;padding:6px 12px 7px;background:#fff;border:2px solid var(--t-ink);border-radius:14px;font-size:17px;font-weight:800;text-align:center;line-height:1.25}.done span{display:block;color:#5a2d82;font-size:14px;font-weight:700}.done small{display:block;font-size:13px;font-weight:500;margin-top:2px}.done.all{background:#ffd34d}.done.all span{color:inherit}
 /* Level selection */
 .levels{position:relative;max-width:1112px;margin:0 auto;padding:10px 24px 12px}
 .head{display:flex;align-items:center;gap:16px;min-height:45px}

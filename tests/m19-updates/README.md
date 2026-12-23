@@ -151,3 +151,36 @@ Apply it in the same change as the replay fix, from the repository root: `git ap
 | `m18/size`, `m18/size-m18a2`, `m19/size-m19a`, `m19/size-m19b1`, `m19/size-m19b2` (`.spec.ts` in `tests/acceptance/`) | AC-M19-28, AC-M14-27 | the target is 362,500 bytes (was 362,000), and the overall limit 410,000 (was 370,143) |
 
 Not in the patch, because nothing runs them on `main` yet: `size-replay-fix.spec.ts` (362,500) and `tests/acceptance/m18/size-m18b2.spec.ts` (370,000, AC-M18-57). They already have the final numbers. M18b2's own patch takes the five above to 370,000.
+
+## Guide fixes (AC-M19-17, 18, 21 revised; AC-M19-29 and 30 new): `guide-fixes.patch`
+
+The criteria are `docs/ideas/guide-fixes-criteria.md` (agreed 2026-12-23). Apply the patch in the same change as the fixes, from the repository root, **after M18b2 is merged**: `git apply --3way tests/m19-updates/guide-fixes.patch`. M19 stays done, so the new tests are in the patch too: new failing tests in `tests/acceptance/m19/` on their own would block CI. Changed places in old tests are marked `Guide fixes revision`.
+
+| File (`tests/acceptance/m19/` unless it says) | For | What changes |
+|---|---|---|
+| `guide-fixes.test.ts` (new) | AC-M19-17, 18 | every new text, mouse and touch; section 3's table; mark 2; the line about Clear; the four cases with no "folded"; "never stuck" (seed 20261223); following only the card from 14 awkward starts; text lengths; the game sets `fell` |
+| `guide-fixes.spec.ts` (new) | AC-M19-18 | a wrong start by mouse (Esc, then Clear keeping the road) and by touch (Cancel); a win with no road triangles, with no Skip |
+| `size-guide-fixes.spec.ts` (new) | AC-M19-29 | at most M18b2's size + 1,000 bytes, and at most 371,000 |
+| `size-m19a`, `size-m19b1`, `size-m19b2`, `size-replay-fix`, and `m18/size`, `size-m18a2`, `size-m18b2` | AC-M18-08, 57; AC-M19-08, 15, 21, 28 | the target goes from 370,000 to 371,000 (agreed 2026-12-23) |
+| `tests/fixtures/m19/no-triangles.json` (new) | AC-M19-17 | wins with no triangle on any road piece. Probed: $1,869, stable, worst 28%, win after 4.17 s |
+| `support/guide-texts.ts` | AC-M19-17 | the new texts |
+| `guide-step.test.ts` | AC-M19-17, 18 | `fell`; the new "doesn't help" text; your own top at y = 0.5 (2 can't be reached by wood); the count pattern is now "triangles done", and a triangles text with no count fails |
+| `guide-panel.spec.ts`, `guide-path.spec.ts`, `guide-once.spec.ts` | AC-M19-17 | "The road folded…" after a real fall |
+| `guide-fit.spec.ts` | AC-M19-21 | the new texts; Skip is measured by touch at every step it shows on (not after the win, where it's now hidden) |
+| `tests/integration/guided-level.test.ts` | AC-M19-18 | "Skip on 'done' hides it" goes |
+
+**Contract for the build:**
+- `LastResult` (`src/learning/guide.ts`) gains `fell?: boolean`: in that run a vehicle fell, and no piece or anchor broke. Left out, it means false. The game sets it when the run ends, so it's in `game.tour.last`.
+- `guideStep`'s signature doesn't change. No new test IDs or hook methods. `guide-skip` stays in the page, hidden beside a pass.
+- `size-guide-fixes.spec.ts` has one constant marked **FOR THE BUILD**, `M18B2_MEASURED`: 369,284, M18b2 as signed off. Change it if `main` measures differently.
+
+**Checked 2026-12-23.**
+- On today's code with the patch: 49 of 68 tests in `guide-fixes.test.ts` and `guide-step.test.ts` failed, and 15 of 30 browser tests in the guide files, each for the missing feature. The few new tests that passed check what mustn't change.
+- Against a throwaway version (not pushed), on `claude/bridge-m18b2-build` with the patch: 737 of 737 unit and integration tests, typecheck and lint pass, and `npm run test:acceptance -- --only M13,M19` passes (M19's browser run: 85 passed). The texts fit at 1280 x 720 and 1024 x 768.
+- Size with the throwaway version: 369,090 bytes on the M18b2 branch (368,371 + 719), within 369,371. On `main`, 362,246 + 723.
+- `git apply --check` passes on this branch, `main` (`53cbbd2`) and `claude/bridge-m18b2-build` (`ecdf0e3`).
+- The four older 362,500 size tests fail on `main` with the fixes (362,969 bytes), until M18b2 raises them to 370,000. So build this after M18b2.
+- **After M18b2's play-test** (369,284 bytes), the fixes would reach about 370,003, so the limit went up to 371,000 (the user). The patch now needs M18b2 in `main` to apply. Checked again on `main` with M18b2's final version: the same 49 of 68 logic tests fail; lint passes. The throwaway version wasn't run again.
+
+*CI time:* 3 new browser tests, about 20 to 30 seconds together; the new logic tests about 5 seconds, nearly all of it "never stuck".
+

@@ -1,10 +1,10 @@
 // Unit: vehicle choices and convoys as one static load.
 import { describe, expect, it } from 'vitest';
-import { choiceVehicles, combinedVehicle, CONVOY_GAP, isVehicleChoice, VEHICLE_CHOICES, VEHICLES, vehicleChoiceLabel, vehicleChoiceOf, wheelbase } from '../../../src/core/vehicles';
+import { choiceVehicles, combinedVehicle, CONVOY_GAP, isVehicleChoice, VEHICLE_CHOICES, VEHICLES, vehicleChoiceLabel, vehicleChoiceOf, vehicleWord, wheelbase } from '../../../src/core/vehicles';
 
 describe('vehicle choices', () => {
   it('maps each choice to the vehicles that drive, and back', () => {
-    expect(VEHICLE_CHOICES.map(choiceVehicles)).toEqual([['car'], ['truck'], ['heavy-truck'], ['truck', 'truck']]);
+    expect(VEHICLE_CHOICES.map(choiceVehicles)).toEqual([['car'], ['truck'], ['heavy-truck'], ['truck', 'truck'], ['locomotive', 'wagon', 'wagon']]); // M18b2 revision
     for (const c of VEHICLE_CHOICES) expect(vehicleChoiceOf(choiceVehicles(c))).toBe(c);
     expect(vehicleChoiceOf(['car', 'truck'])).toBeNull();
     expect(isVehicleChoice('truck-convoy')).toBe(true);
@@ -12,7 +12,7 @@ describe('vehicle choices', () => {
   });
 
   it('labels choices with their mass', () => {
-    expect(VEHICLE_CHOICES.map(vehicleChoiceLabel)).toEqual(['Car (1.2 t)', 'Truck (3.6 t)', 'Heavy truck (7.2 t)', 'Two trucks (convoy)']);
+    expect(VEHICLE_CHOICES.map(vehicleChoiceLabel)).toEqual(['Car (1.2 t)', 'Truck (3.6 t)', 'Heavy truck (7.2 t)', 'Two trucks (convoy)', 'Train (28.0 t)']); // M18b2 revision
   });
 });
 
@@ -42,5 +42,24 @@ describe('axle names', () => {
     expect(axlePosition(1, 4)).toBe('axle 2');
     const convoy = combinedVehicle([VEHICLES.truck, VEHICLES.truck]);
     expect(convoy.axles.map((_, i) => axleLabel(convoy, i))).toEqual(['Truck 1, front axle', 'Truck 1, rear axle', 'Truck 2, front axle', 'Truck 2, rear axle']);
+  });
+});
+
+describe('the train (M18b2)', () => {
+  const train = combinedVehicle(choiceVehicles('train').map((id) => VEHICLES[id]));
+
+  it('is one load: a locomotive and two wagons, the wagons counted from the locomotive', () => {
+    expect(train).toMatchObject({ id: 'train', name: 'Train', mass: 28000 });
+    expect(train.axles).toHaveLength(12);
+    expect(wheelbase(train)).toBe(30);
+    expect([train.axles[0].label, train.axles[4].label, train.axles[11].label]).toEqual(['Locomotive, front axle', 'Wagon 1, front axle', 'Wagon 2, rear axle']);
+  });
+
+  it('is "the train" in running text, as each of its carriages is', () => {
+    expect(['locomotive', 'wagon', 'train', 'heavy-truck', 'bus'].map(vehicleWord)).toEqual(['train', 'train', 'train', 'heavy truck', 'bus']);
+  });
+
+  it('a lone locomotive or wagon is no choice', () => {
+    expect([vehicleChoiceOf(['locomotive']), vehicleChoiceOf(['wagon'])]).toEqual([null, null]);
   });
 });

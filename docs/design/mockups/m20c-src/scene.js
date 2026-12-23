@@ -97,7 +97,7 @@ export function scene(W, H, p, { collage = true, truss = true } = {}) {
       poly([[x0 - 32 * s, y], [W + 20, y], [W + 20, y + 13 * s], [x0 - 32 * s, y + 13 * s]], p.stone[1], 4);
       road(x0 - 34 * s, W + 20, y - 6 * s, 13); car(Math.min(x0 + 2.05 * w, W - 60 * s), y - 14 * s);
       const f = b + 22 * s; poly([[x0 - 70 * s, f], [x0 - 48 * s, b - 24 * s], [x0 + 4 * s, b - 36 * s], [x0 + 70 * s, b - 14 * s], [x0 + 190 * s, b - 28 * s], [W + 20, b - 20 * s], [W + 20, f + 6 * s]], p.grass[1], 4.5); poly([[x0 - 44 * s, b - 21 * s], [x0 + 4 * s, b - 32 * s], [x0 + 70 * s, b - 11 * s], [x0 + 190 * s, b - 24 * s], [W + 20, b - 17 * s], [W + 20, b - 6 * s], [x0 + 80 * s, b], [x0 + 6 * s, b - 20 * s]], p.grass[0]); shore(x0 - 76 * s, W, f + 2 * s);
-      pine(x0 - 26 * s, b - 18 * s, 1.1); tree(x0 + 62 * s, b - 4 * s, 0.75); pine(x0 + 178 * s, b - 14 * s, 1); boulder(x0 + 122 * s, b + 1 * s, 0.75); if (W - x0 > 290 * s) tree(x0 + 284 * s, b - 8 * s, 0.85);
+      L.push("<g data-part=\"near-tree\">"); pine(x0 - 17 * s, b - 18 * s, 1.1); L.push("</g>"); tree(x0 + 62 * s, b - 4 * s, 0.75); pine(x0 + 178 * s, b - 14 * s, 1); boulder(x0 + 122 * s, b + 1 * s, 0.75); if (W - x0 > 290 * s) tree(x0 + 284 * s, b - 8 * s, 0.85);
     }
   }
   // ---- Front: the timber truss, with the truck inside one open triangle ----

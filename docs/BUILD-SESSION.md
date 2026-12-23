@@ -1,16 +1,18 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-23): M19 and its replay fix are done
-- **Replay fix** (review R1; AC-M19-24 to 28): **signed off 2026-12-23** (the user, after trying it), PR #88; record in `docs/history/M19-replay-fix-build.md`. The replay shows the test's kept frames and runs no simulation.
-- **Done:** **M19** (PRs #70, #75, #85; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
-- **Next:** M18 can resume (below). M18b2's failing tests are on `main` (PR #80).
-- **Size:** the single file is 362,217 bytes (362,500 target, AC-M19-28; 370,000 from M18b2, AC-M18-57).
+## Start here (2026-12-23): M18b2 is signed off; its PR is next to merge
+- **M18b2** (the train, the Railway truss; AC-M18-22 to 27 and 55 to 60): **signed off 2026-12-23** (the user), branch `claude/bridge-m18b2-build`, PR #93 to `main`. After it merges, move this block to `docs/history/`. Build record and play-test changes in [M18-real-bridges.md](acceptance/M18-real-bridges.md).
+- **From the play-test:** budget kept ($34,200); hints good; AC-M18-58 to 60 (closer opening view, land under the whole train, a steam engine and couplings); the scenery is now `alpine-afternoon`.
+- **Size:** 369,284 bytes (370,000 target, AC-M18-57): only 716 to spare. **M18c will need a new target.**
+- **Checks, all passed:** typecheck, lint, trace; unit and integration (738; coverage 80.3% of lines, CI needs 80%); the slice's criteria; acceptance for M5, M9, M12, M13, M14, M18 and M19; determinism in Chromium; `calibrate-check --pack world` (Railway truss $23,860). **Not run locally:** determinism in WebKit (not installed), the end-to-end tests.
+- **Test cost note (M18b2):** local test minutes about 45 (earlier milestones 12.5 and 13.5, calibrate-check 14.5); lost: none; CI wall time: see the PR; slowest new tests: `lessons --pack world` (13 s), `validate-levels --pack world` (12 s), the truss's known designs (12 s); lesson: LESSONS.md section 14.
+- **Done:** **M19** and its replay fix (PRs #70, #75, #85, #88; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
+- **Next:**
+  1. **The guide fixes** (prompt: `docs/ideas/guide-fixes-build-prompt.md`; size limit 371,000). Then M20c, M20a, M20b and a play-test: the order is in `docs/PLANNING-SESSION.md`.
+  2. **M18c** (AC-M18-28 to 32), new hint style from the start. Its tests are not yet written. It needs a new size target, settled when they're planned.
+  3. Before **M18d1:** R2 (the long-span baseline) is dealt with (R1, the replay fix, is done). Then M18d1 (AC-M18-33 to 37, 45) and M18d2 (AC-M18-38 to 44).
+  - Full checklist: "M18 resume checklist" in `docs/ideas/2026-12-review-direction.md`. No criterion ID changes.
 - **Web page:** not published until GitHub Pages is switched on (Settings → Pages → Source: GitHub Actions).
-- **When M18 resumes (after M19 and its play-test):**
-  1. **M18b2** (the train, Railway truss; AC-M18-22 to 27, approved; its failing tests are on `main`). First revise its hint text to M19b's plain style (with the user's agreement). (The size target is AC-M18-57's 370,000.) Add the Railway truss's `about` (two sentences, verified facts only), `more` and drawing; fix its drawing in `tests/fixtures/m18/pictures-b3.json` to the M18b3 style (water-coloured openings, no line under them). The book then gets its third spread.
-  2. **M18c** (AC-M18-28 to 32), new hint style from the start.
-  3. Before **M18d1:** R1 (the replay fix, above) and R2 (the long-span baseline) are dealt with. Then M18d1 (AC-M18-33 to 37, 45) and M18d2 (AC-M18-38 to 44).
-  - Full checklist: "M18 resume checklist" in `docs/ideas/2026-12-review-direction.md`. No criterion ID changes. M18's status line in `docs/acceptance/README.md` needs a fresh look then.
 - **Manual checks still owed (none blocks a build):** see "Manual checks still owed" below.
 
 The project runs in two kinds of Claude Code session.

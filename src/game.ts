@@ -8,7 +8,7 @@ import { deckFromDesign, levelVehicle } from './physics/static/analyse';
 import type { LeftRoad } from './physics/dynamic/simulation';
 import type { Vec2 } from './core/geometry';
 import { DEFAULT_LEVEL, sceneOf, type BridgeCard, type LevelSpec, type LoadedLevel } from './core/level';
-import { VEHICLES, choiceVehicles, isVehicleId, vehicleChoiceOf, type VehicleChoice } from './core/vehicles';
+import { choiceVehicles, isVehicleId, vehicleChoiceOf, vehicleWord, type VehicleChoice } from './core/vehicles';
 import type { Scene } from './core/scene';
 import { ALL_LEVELS, PACKS, levelOpen, packOf, packOpen, packProgress } from './levels/packs';
 import { CLEARED_MESSAGE, CLEAR_STRUCTURE_MESSAGE, HINT_COUNT, LOADED_MESSAGE, type GuideKind } from './learning/hints';
@@ -265,7 +265,6 @@ export class Game {
     const design = this.editor.design;
     const cost = this.editor.cost();
     const level = this.vehicleLevel;
-    const names = (id: string) => (isVehicleId(id) ? VEHICLES[id].name.toLowerCase() : id);
     const vehicles = sim.vehicles;
     const sandbox = this.place.kind === 'sandbox';
     const hintsUsed = sandbox ? 0 : this.hintsRevealed();
@@ -290,8 +289,8 @@ export class Game {
       overBudgetBy: evaluation?.overBudgetBy ?? null,
       outcome: r.outcome ?? 'lose',
       reason: r.reason ?? 'timeout',
-      vehicle: names(vehicles[0]?.id ?? 'car'),
-      banner: failureBanner(r, vehicles, names),
+      vehicle: vehicleWord(vehicles[0]?.id ?? 'car'),
+      banner: failureBanner(r, vehicles, vehicleWord),
       failure: f ? { memberId: f.memberId, anchorId: f.anchorId, material: f.material, mode: f.mode, utilisation: f.utilisation, vehicleXRatio: f.vehicleXRatio } : null,
       thresholds: sandbox || !this.level.stars ? null : { ...this.level.stars },
       canGoNext,

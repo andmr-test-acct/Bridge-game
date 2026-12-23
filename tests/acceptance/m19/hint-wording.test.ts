@@ -94,11 +94,12 @@ describe('AC-M19-10: the schema and `hints.why`', () => {
     return l;
   };
 
-  it('AC-M19-10: a level without `why` is accepted, as the world levels are (passes before M19b1: a guard)', () => {
+  // Revised 2026-12-23 (the user: the world levels have a "Why?" from M18b2, AC-M18-55). `why` stays optional. // M18b2 revision
+  it('AC-M19-10: a level without `why` is accepted (passes before M19b1: a guard)', () => { // M18b2 revision
     expect(validateLevel(withWhy(undefined))).toEqual([]);
     expect(WORLD_LEVEL_JSON.length, 'fixture check: there are world levels').toBeGreaterThan(0);
     for (const l of WORLD_LEVEL_JSON as Raw[]) {
-      expect(l.hints.why, `${l.id} has no why`).toBeUndefined();
+      expect(l.hints.why, `${l.id} has two Whys`).toHaveLength(2); // M18b2 revision
       expect(validateLevel(l), l.id).toEqual([]);
     }
   });
