@@ -10,7 +10,9 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-23 | C | Save resilience (malformed designs at start-up, newer save versions, visible failed writes) runs in parallel with slice (a). It must merge before slice (b) or any sandbox code that reads campaign data. Criteria and tests by the main planning chat; Codex may build it under the normal rules |
 | 2026-12-23 | D | Sandbox storage is capped, failures are shown, the last readable save is kept, campaign data is never deleted to make room. The architecture note measures and proposes the caps; the owner approves them in slice (a)'s criteria |
 | 2026-12-23 | E | A remix offers its source level's own materials plus the sandbox's usual set, so Stone arch and Stone viaduct keep Stone. Stone in the default sandbox and other remixes stays deferred. Designs are never silently changed on import |
+| 2026-12-23 | 1 | Ownership: the sandbox team owns remixing cleared levels (the backlog's "sandbox of cleared levels"). The main team owns M17 Replay, the campaign, its saves, the engine and shared screens. Both share the saved-design reading contract |
+| 2026-12-23 | 4 | Timing: sandbox logic (slices (a) and (b)) runs on the side lane during M20, touching only sandbox files. Sandbox screens wait until M20a/b merge |
+| 2026-12-23 | 7 | The `architect` agent writes `docs/architecture/2026-12-sandbox.md` before any sandbox code. It fixes the destination type, the read-only campaign accessor, how two saves of one level are told apart, the storage format and measured caps, and the lint and coverage rules |
 
 ## Still open
-- **F:** activate the "Sandbox milestone" section of `AGENTS.md` and authorise the trial.
-- From the response: **1** ownership (sandbox team owns remix; main team owns M17 and the campaign), **4** timing (sandbox logic on the side lane during M20, UI after M20a/b), **7** architecture note (`docs/architecture/2026-12-sandbox.md`) before any code. Decisions 3 and 5 are settled by C and E; 2 and 6 by the trial process.
+- **F:** switch on the "Sandbox milestone" section of `AGENTS.md` (already updated with the answers) and authorise the trial. Every other SB0 decision is settled.
