@@ -110,11 +110,13 @@ Not measured: analysis time, touch snapping, a real tablet, Safari, a touch drag
 
 ## The backward replay decision (R1)
 
+**Chosen 2026-12-23 (the user): (c)**, as its own small slice after M18c and before M18d1. Not built yet. AC-M7-01 and AC-M7-14 are to be revised (agreed in principle; the exact wording comes to you when the slice is planned). The slice needs a size estimate, and the file size limit has to be settled first.
+
 Going back re-runs the test from the start, on the main thread.
 
 1. **(a) Leave it.** No work. A step back stays at 0.1 to 1.6 s on the three levels (stand-in), and more on big sandbox or 32 m designs.
 2. **(b) One seek per animation frame.** No criterion change. **It would barely help a drag:** Chromium already does about this (2 or 3 seeks in the slow cases). It does nothing for a step back. It could help a held step-back key (not measured).
-3. **(c) Draw backward seeks from the kept frames.** A seek would then cost only a draw: about 3 to 10 ms on the stand-in (an estimate from the paused figures). The memory is already used. The frames hold every value AC-M7-02 compares, so that test stays as strict. It needs:
+3. **(c) Draw backward seeks from the kept frames. ← Chosen.** A seek would then cost only a draw: about 3 to 10 ms on the stand-in (an estimate from the paused figures). The memory is already used. The frames hold every value AC-M7-02 compares, so that test stays as strict. It needs:
    - AC-M7-01 revised ("nothing stored per frame", "exactly one restart") and AC-M7-14 reworded;
    - the replay's drawing, highlight and vehicles to read a frame instead of the player's simulation;
    - new expectations in the M7 tests that count restarts;
