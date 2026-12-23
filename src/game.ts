@@ -118,7 +118,7 @@ export class Game {
   /** The message about the finer grid, for this visit (M20a, AC-M20-24). */
   gridNote: '' | 'first' | 'again' = '';
   /** This level opened empty because its saved bridge couldn't be used (M21, AC-M21-02). */
-  emptied = false;
+  empty = false;
   /** While a saved bridge is put back: opening a level writes nothing (AC-M21-04). */
   private quiet = false;
   /** Which guide is on. */
@@ -853,7 +853,7 @@ export class Game {
   /** A visit begins or ends: nothing of the help state is kept (AC-M8-23). */
   private resetVisit(): void {
     this.gridNote = '';
-    this.emptied = false;
+    this.empty = false;
     this.tour = {};
     this.visitAssisted = false;
     this.explanation = null;
@@ -878,13 +878,13 @@ export class Game {
     if (same) return; // already open: keep the design, history and camera
     this.place = place;
     this.loadLevel(level);
-    this.emptied = this.progress.isLost(this.saveKey!);
+    this.empty = this.progress.isLost(this.saveKey!);
     if (saved && fits(saved, level)) {
       this.quiet = true;
       this.editor.restore(saved);
       this.quiet = false;
     } else if (saved) {
-      this.emptied = true;
+      this.empty = true;
       this.progress.keep();
     }
   }
@@ -906,7 +906,7 @@ export class Game {
         this.analysis.invalidate();
         const key = this.quiet ? null : this.saveKey;
         if (key) {
-          this.emptied = false;
+          this.empty = false;
           this.progress.saveLast(key, this.editor.design);
         }
         this.emit('change');

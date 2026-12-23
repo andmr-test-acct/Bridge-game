@@ -23,9 +23,9 @@ describe('a damaged saved bridge in the game', () => {
     const { game, progress } = gameWith(last);
     game.openLevel(0);
     expect(game.editor.design.members).toEqual([]);
-    expect(game.emptied).toBe(true);
+    expect(game.empty).toBe(true);
     expect(game.editor.addMember({ x: 0, y: 0 }, { x: 2, y: 0 }, 'road').ok).toBe(true);
-    expect(game.emptied).toBe(false);
+    expect(game.empty).toBe(false);
     game.navigate('levels');
     game.openLevel(0);
     expect(game.editor.design.members).toHaveLength(1);
@@ -35,8 +35,8 @@ describe('a damaged saved bridge in the game', () => {
   it('leaving without a change ends the notice', () => {
     const { game } = gameWith({});
     game.openLevel(0);
-    expect(game.emptied).toBe(true);
+    expect(game.empty).toBe(true);
     game.navigate('levels');
-    expect(game.emptied).toBe(false);
+    expect(game.empty).toBe(false);
   });
 });

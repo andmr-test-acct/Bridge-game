@@ -133,7 +133,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
     const onMenu = game.screen === 'menu';
     opening.update(onMenu);
     // Written only when it changes, so that screen readers aren't told again (AC-M21-07).
-    const words = storageNotice(game.progress, game.screen === 'build' && game.emptied, game.progress.stars(game.level.id));
+    const words = storageNotice(game.progress, game.screen === 'build' && game.empty, game.progress.stars(game.level.id));
     setText(notice, words);
     if (notice.hidden !== !words) notice.hidden = !words;
     // At the bottom away from Build, clear of the titles; in Build the layout places it under the toolbar.
