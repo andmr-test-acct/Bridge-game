@@ -1,6 +1,6 @@
 # Response to the visual design and onboarding reviews (2026-12-23)
 
-**Status: agreed by the user on 2026-12-23**, after a joint message from the reviewer and the user. Exact criteria still come back for approval with each slice, and M20c needs one more design round first. The "New requests" in section 7 are waiting for the user's review.
+**Status: agreed by the user on 2026-12-23**, after a joint message from the reviewer and the user. Exact criteria still come back for approval with each slice, and M20c needs one more design round first. The new requests in section 7 are agreed too.
 
 **Mock-ups** (in `docs/design/mockups/`): `m20-toolbar-laptop.jpg`, `m20-toolbar-ipad.jpg` (with the grid menu open), `m20-toolbar.png` (the awkward states) and `m20-opening.jpg`. The `.html` files beside them open in a browser and let you switch between states.
 
@@ -114,7 +114,7 @@ This differs from the handoff in one way: **M18b2 goes before the toolbar**, not
 5. **Size limit:** 430,000 bytes, set when M20c is planned. Each slice keeps its own lower target.
 6. **Grid message:** as in section 2.
 
-## 7. New requests (from the joint message; the user will review them)
+## 7. New requests (from the joint message; agreed by the user 2026-12-23)
 - **One more design round before M20c is final:** the Morning opening for new and returning players, and the level select in both lights, on laptop and iPad. More character in the title, more depth in the rocks and trees, and a truck that's easier to see against the truss (keep it low enough that its top shows). For the left-hand bridge, something players could plausibly build that doesn't give a puzzle away.
 - **Continue** when every available level is complete: show what it does.
 - **Tests:** level pictures timed on a real iPad; the level select at eight, nine and ten levels passed, also after a reload; players can find the grid menu by mouse and by touch; the guide rechecked at both toolbar heights.
