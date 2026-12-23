@@ -4,7 +4,7 @@ Ready to use since 2026-12-23. Build order: row 5 in `docs/PLANNING-SESSION.md`.
 
 ---
 
-You are a build chat. Task: build the replay fix (review item R1), AC-M19-24 to 28, and nothing else. Today, going back in a replay re-runs the test from the start, which freezes the page for up to seconds. After this, the replay shows the frames the test already keeps, in both directions, and runs no simulation.
+You are a build chat. Task: build the replay fix (review item R1), AC-M19-24 to 28, and nothing else. Today, going back in a replay re-runs the test from the start, which can freeze the page for several seconds. After this, the replay shows the frames the test already keeps, in both directions, and runs no simulation.
 
 **One PR carries everything.** M19 is `done` and stays done (the user, 2026-12-23), so its failing tests can't go to `main` before the fix. The criteria, tests, patch and size targets are finished on `claude/replay-fix-plan` and aren't on `main`: that is expected, so rule 1 of `docs/BUILD-SESSION.md` (start from `main`) doesn't apply here. Don't edit `tests/milestones.json`: a done milestone has no `built` list.
 
