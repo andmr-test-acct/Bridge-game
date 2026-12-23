@@ -9,7 +9,7 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 - **Agreed 2026-12-23:** slice5's changes to finished milestones' tests; while the guide shows, going back to Build closes the Explain panel (AC-M19-18, with a test).
 - **M18 is paused** after M18b3 (PR #59). The resume checklist is in `docs/ideas/2026-12-review-direction.md`.
 
-**M18b2 (2026-12-23): criteria agreed and new failing tests written.** A draft PR to `main` is open (the user agreed).
+**M18b2 (2026-12-23): criteria agreed and new failing tests written.** **Merged to `main`** (PR #80, 2026-12-23, full checks green).
 - Criteria: AC-M18-22 to 27 plus **55 to 57** (hints in plain English, road cards on steel levels, size at most **364,400**). Every new word is in `tests/fixtures/m18/wording-b2.json`; **provisional** until new players have tried the plain style (the user has played and signed off M19b1; new players haven't yet).
 - Tests: `tests/acceptance/m18/` `train*`, `railway-truss-*`, `world-wording-b2`, `steel-road-cards`, `size-m18b2`. Checked: they fail today, and pass against a throwaway version of the feature.
 - Fixtures for the build: `tests/fixtures/m18/railway-truss-draft.json` (add the words, then calibrate), `levels-wrong/railway-truss.json`, `known-designs/railway-truss.json`. The build adds `railway-truss/reference` and `wrong/railway-truss` to `hashes-world.json`.
