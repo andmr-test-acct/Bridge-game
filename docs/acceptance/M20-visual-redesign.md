@@ -41,8 +41,8 @@
   - `total` is 3 × the number of levels in all packs. `earned` is the sum of `progress.stars(id)`. `withHelp` is the sum of `progress.stars(id) - progress.ownStars(id)`.
 - **Kept test IDs:** `main-menu`, `menu-play`, `menu-sandbox`, `level-select`, `level-select-back`, `level-select-key`, `level-pack` (`data-pack`), `level-pack-title`, `level-pack-lock`, `level-bridge-book`, `level-tile` with its attributes, `level-tile-assisted`, `level-star`, and the classes `.level-number`, `.level-name`, `.level-stars`.
 - **`menu-play` is always the button that opens the level selection.** It reads "Play" for a new player and "Choose a level" for everyone else, so the dozens of tests that click it keep working.
-- **New test IDs:** `menu-continue`; `menu-message`, `menu-message-title`, `menu-message-stars`, `menu-message-how`; `title-board` (one per word of the title); `level-picture` (the canvas in a tile); `level-next` (the arrow).
-- **The scenery** is one inline `<svg aria-hidden="true">` in `[data-testid="screen-scenery"]`, with `data-light="morning"` or `"golden"`. Its solid parts are groups with `data-part`: `cliff`, `deck`, `viaduct`, `near-tree`, `truss`, `top-beam`, `truck`.
+- **New test IDs:** `menu-continue`; `menu-message`, `menu-message-title`, `menu-message-stars`, `menu-message-how`; `title-board` (one per word of the title); `level-picture` (the canvas in a tile); `level-next` (the arrow); `level-pack-dot` with `data-filled="true"` or `"false"` (a closed collection's dots).
+- **The scenery** is one inline `<svg aria-hidden="true">` in `[data-testid="screen-scenery"]`, with `data-light="morning"` or `"golden"` on the `<svg>`. Its solid parts are groups with `data-part`: `cliff`, `deck`, `viaduct`, `near-tree`, `truss`, `top-beam`, `truck`.
 - **Test hook:** `getStartState()` (what `startState` returns) and `getLevelPictures()`: `{ drawn: string[], ms: number[], maxPerFrame: number }`, in the order drawn since the page loaded.
 - **Nine world levels in tests:** `window.__bridgePackOverrides` (M18a1) with nine copies of a fixture level, one of them named "Covered wooden truss".
 - **Screen sizes, "the six sizes":** 1366 × 768, 1280 × 720, 1180 × 820, 1024 × 768, 1366 × 650 and 1024 × 690.
@@ -179,7 +179,7 @@
   - *Measured on the mock-up: at 1280 × 720 the last card ends at 697 px; cards are 141 px tall, and 130 to 131 px on short screens. A real fault was found: without a scroll margin, Tab stopped 1.5 px short of showing the last row.*
 
 - **AC-M20-13** `[Browser]` (AC-M14-25; decision 7). **The level pictures.**
-  - Each picture is drawn by the game's own scenery code from that level's terrain and mood. It shows no bridge, piece, support mark, pier price, flag or vehicle. Two levels with different moods or gaps have different pictures.
+  - Each picture is drawn by the game's own scenery code from that level's terrain and mood. It shows no bridge, piece, support mark, pier price, flag or vehicle. Two levels with different moods or gaps have different pictures. *(Wider gap and Stone arch share both, a midday meadow and 12 m, so theirs look the same.)*
   - One scale up to a 16 m gap, so a wider gap looks wider. The water line is in the picture on every level that has water.
   - **Only open levels are drawn.** A level you unlock later gets its picture the next time you see its card.
   - **Drawn once** per page load: opening the level selection again draws none (`getLevelPictures().drawn` has no repeats). None is drawn on the opening, in a level or in the sandbox.
