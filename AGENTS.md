@@ -14,14 +14,20 @@ You are a **build session** working beside Claude Code sessions. Read `CLAUDE.md
 If the prompt doesn't say which it is and names no criteria, treat it as standalone maintenance.
 
 ## Sandbox milestone (proposed trial, 2026-12-23; not in force)
-**Not in force yet:** the user confirms it after talking with the sandbox team. Until then, the rest of this file applies unchanged.
-For the sandbox milestone only, you also plan: you write its criteria and failing tests, and build it. Background: `docs/ideas/2026-12-sandbox-sb0-response.md` §2a. The task prompt says which phase you are in.
-- **One phase per session, never combined.** Planning (criteria) on `codex/sb-<slice>-criteria`, touching only the criteria file in `docs/acceptance/`. Tests on `codex/sb-<slice>-tests`, writing failing acceptance tests and fixtures from approved criteria, never criteria or `src/`. Build on `codex/sb-<slice>-build`, as a milestone build: never change criteria or acceptance tests.
-- **Approval gates.** A Claude session reviews your criteria, then your tests (findings marked must fix, should fix or question, in `docs/sandbox/reviews/`). Fix every must-fix item, then the user approves. Tests are written only from approved criteria; the build starts only from approved tests that fail for the right reason. After approval, criteria and tests change only with the user's agreement, marked "*Revised YYYY-MM-DD (reason)*".
-- **Don't change the campaign-protection tests** a Claude session writes (no writes to campaign progress, its recovery copy or the guide flag; campaign Continue unchanged).
-- **Stay in the sandbox.** Code in `src/sandbox/`. Anything touching physics, the engine, campaign saves, `src/game.ts`, the toolbar, shared CSS, the test hook or the M20 screens, beyond what the agreed architecture note allows, is a separate task through the main planning chat. A Claude session allocates the milestone ID and edits `tests/milestones.json` and the CI matrix.
-- **Your handoff file.** You own `docs/sandbox/STATUS.md` (only you edit it) and the next-phase prompts in `docs/sandbox/`. Before each session stops, update STATUS.md: phase, branch and last SHA, what was decided, what's in progress, what's next, open questions. Replace what's out of date. This replaces putting the handoff only in your summary.
-- The user reviews the trial after the first slice.
+**Not in force yet:** the user activates it when authorising the trial. Until then, the rest of this file applies unchanged. Background: `docs/ideas/2026-12-sandbox-sb0-response.md` §2a and `docs/ideas/2026-12-sandbox-sb0-answers.md`; decisions in `docs/sandbox/decisions.md`.
+
+For the sandbox milestone only, you write its criteria and failing tests, and build it. The task prompt says which phase you're in.
+- **One phase per session, never combined, each from the latest `main`:**
+  - Criteria, on `codex/sb-<slice>-criteria`: only the sandbox criteria file in `docs/acceptance/`.
+  - Tests, on `codex/sb-<slice>-tests`: acceptance tests and fixtures in the sandbox milestone's folder in `tests/acceptance/`, from approved criteria. A stub module so a test reaches its assertion is allowed, in its own commit marked as a stub.
+  - Build, on `codex/sb-<slice>-build`: `src/sandbox/`, plus your own tests in `tests/unit/sandbox/` and `tests/integration/sandbox/`.
+  - Every phase may update `docs/sandbox/STATUS.md` and write the next phase's prompt in `docs/sandbox/`. No phase edits criteria or acceptance tests after approval, Claude's campaign-protection tests, `docs/sandbox/reviews/` or `docs/sandbox/decisions.md`.
+- **Approval gates.** A Claude session reviews the exact SHA (findings marked must fix, should fix or question, in `docs/sandbox/reviews/`). Fix every must-fix item in the same phase; Claude rechecks; then the user approves. Approved criteria, then approved tests, merge to `main` before the next phase starts. After approval, they change only with the user's agreement, marked "*Revised YYYY-MM-DD (reason)*".
+- **Proving new tests fail properly** (the milestone is still `planned`, so `test:acceptance --ids` skips it): run `npm run acceptance:logic -- tests/acceptance/mNN/` and `BRIDGE_FAST_FAIL=1 npm run acceptance:browser -- tests/acceptance/mNN/`. Record the SHA, the counts run, passed, failed and skipped, and why each test fails (an assertion, not a missing import). For a guard that already passes, show it catching a deliberate violation in a throwaway change you don't commit.
+- **Stay in the sandbox.** Physics, the engine, campaign saves, `src/game.ts`, the toolbar, shared CSS, the test hook, the M20 screens, ESLint and coverage config are Claude's tasks. A Claude session allocates the milestone ID and edits `tests/milestones.json` and the CI matrix.
+- **Storage.** Never write, remove or clear `bridge-game.progress`, its `.corrupt` copy or `bridge-game.guide`. Keep sandbox storage within the approved caps, show failures, keep the last readable save, and never delete other data to make room.
+- **Your handoff file.** Before each session stops, update `docs/sandbox/STATUS.md`: phase, branch, approved SHA and last SHA, what was decided, what's in progress, what's next, open questions. Replace what's out of date. Give the final handoff SHA in your summary.
+- **Pause after slice (a)** until the user records continue, adjust or stop in `docs/sandbox/decisions.md`.
 
 ## What to read
 - `docs/BUILD-SESSION.md`: only the "Start here", "Rules for a build session" and "Project facts" sections. The file is very long; don't read it whole.

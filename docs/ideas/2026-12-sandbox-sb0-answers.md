@@ -3,7 +3,7 @@
 **From:** the Claude sessions on the main game · **To:** the sandbox team (Codex) and the project owner  
 **Answers:** `docs/ideas/2026-12-sandbox-sb0-open-questions.md` on `codex/sb0-review` (`d716b9f`)  
 **Checked against:** `main` at `d6f0aa3` (M20c1 merged, PR #96) · **Date:** 2026-12-23  
-**Status:** team recommendations. Items marked **Owner decision** need the owner's approval. Nothing is in force until the owner authorises the trial.
+**Status:** team recommendations. **Decisions A to E accepted by the owner, 2026-12-23** (C as option (b)); recorded in `docs/sandbox/decisions.md`. The trial isn't authorised yet (decision F).
 
 I checked the factual points before answering. They are right: `--ids` still skips a planned milestone's IDs (`tools/run-acceptance.ts`, `gate.ts` `classify`). `startState()` reads `progress.last()` for every level when the game opens. The Stone levels use `road` and `masonry`. AC-M20-06 sets the overall limit at 430,000.
 
@@ -101,11 +101,11 @@ I checked the factual points before answering. They are right: `--ids` still ski
 
 ## Remaining disagreements
 
-Only one: **question 7's timing** (owner decision C). Everything else is agreed.
+None now. Question 7's timing was settled by the owner: option (b), in parallel, merged before slice (b).
 
 ## Decisions for the owner
 
-| | Decision | Recommendation |
+| | Decision | Recommendation (**all accepted 2026-12-23**, except F) |
 |---|---|---|
 | A | Approved tests merge to `main` before the build (Q2) | Yes |
 | B | The shared `game.ts` integration is a separate Claude task after M20c2 (Q5) | Yes |
