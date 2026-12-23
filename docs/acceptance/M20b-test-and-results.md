@@ -1,12 +1,12 @@
 # M20b: The Test bar, the win panel and the hint panel, Acceptance Criteria
 
-**Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted and three changes ("Answers", at the end). The failing tests are written once M20a is merged.
+**Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted and three changes ("Answers", at the end). **Failing tests written 2026-12-23,** once M20a was merged: `tests/m20-updates/README.md` (M20b) lists them and what was checked. Not built.
 
 **Goal:** while a test runs you see your bridge and only the controls that work. After a pass you see how the cost compares with your best, and where you go next. Hints cover only the space they need.
 
 **Direction:** `docs/ideas/2026-12-visual-review-response.md`, sections 1, 2, 5 and 7 (agreed 2026-12-23). **Order:** built after M20a (`M20a-toolbar.md`), on top of its toolbar. IDs carry on from AC-M20-27.
 
-**Mock-ups:** `docs/design/mockups/m20b-*.jpg` (listed at the end). They're screenshots of a throwaway version of the game, kept out of the repository, on top of M20a's real toolbar (`claude/bridge-m20a-build` at `de32c9f`, built but not yet play-tested). Where a mock-up and a criterion differ, the criterion wins.
+**Mock-ups:** `docs/design/mockups/m20b-*.jpg` (listed at the end). They're screenshots of a throwaway version of the game, kept out of the repository, on top of M20a's real toolbar (`claude/bridge-m20a-build` at `de32c9f`). Where a mock-up and a criterion differ, the criterion wins.
 
 **Out:** physics, scoring, stars, unlocking, the replay's own bar and the save format. The toolbar, budget and grid (M20a). The opening and level selection (M20c). The guide's Force Analysis step. What Explain, Replay and the bridge card do.
 
@@ -156,11 +156,12 @@ All agreed; the numbers are the answers at the end.
 
 - **AC-M20-36** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,600 bytes** larger than `main` before this slice, and at most **400,000 bytes**. The overall limit stays 430,000.
   - *Measured 2026-12-23:* a throwaway version of the whole slice adds **3,091 bytes** to M20a's build (395,068 to 398,159), with the three changes in it. It has everything above, except the last row of the table in AC-M20-32 and the wrap under 1000 px. That leaves just under 500 bytes for those two and for play-test changes.
-  - Today that would allow 395,068 + 3,600 = 398,668. The 400,000 leaves room for M20a's own play-test changes: it may reach 396,166, and 396,166 + 3,600 = 399,766.
+  - *Measured again 2026-12-23, on `main` with M20a merged:* 395,071, and 398,108 with everything in this file, so **3,037 bytes** more. About 560 are spare for play-test changes.
+  - Today that would allow 395,071 + 3,600 = 398,671. The 400,000 leaves room for M20a's own play-test changes: it may reach 396,166, and 396,166 + 3,600 = 399,766.
 
 - **AC-M20-37** `[Manual]`. **You sign off M20b,** on a laptop and on a real iPad (the list is under "Manual sign-off").
 
-*CI time budget:* about 1 minute of new tests: some 35 to 40 short browser tests, and 20 logic tests under a second each. (M20a's 68 browser tests take about a minute.)
+*CI time budget:* about 1 minute of new tests: 61 short browser tests, and 33 logic tests under a second each. (M20a's 68 browser tests take about a minute.)
 
 ---
 
@@ -218,38 +219,21 @@ IDs don't change. They're all marked "*Revised 2026-12-23 (M20b; the user agreed
 **Checked and unchanged:** AC-M5-15 (stress colours), AC-M5-21 (Force Analysis uses the same vehicle), AC-M6-14 (the banner), AC-M7-01 to 04, 06 and 07 (the replay), AC-M13-02 and 13 (framing), AC-M14-32 (no dimming), AC-M18-16 to 18 (cards and the book), AC-M19-17 and 18 (the guide's words).
 
 ### Tests that change
-*Found by running them, 2026-12-23,* against an earlier throwaway version, with M20a's patch in place and a rough copy of its toolbar, because the real one wasn't pushed yet. They haven't been run again on the real toolbar; the measurements and mock-ups have. **Of the 791 earlier browser tests, 733 passed and 58 failed:**
-- **35 because of M20b.** Every one comes from a change agreed here (the table below).
-- 11 are size targets, over because the throwaway M20a is bigger than the real one may be.
-- 8 come from the throwaway toolbar itself, and fail without M20b too.
-- 4 came from a first version of the double-click rule. They pass with the rule in AC-M20-31.
+*Run on `main` with M20a in it (`c985bc5`), 2026-12-23,* against a throwaway version of M20b. The changes are in `tests/m20-updates/m20b.patch`, which the build applies. `tests/m20-updates/README.md` has the full list and the results.
 
-After the win panel was rearranged, the 281 tests nearest to it ran again: no new failures. All 760 unit and integration tests pass. A test stops at its first failure, so the test-writer should run them again after each patch.
-
-| Tests (`tests/acceptance/` unless it says) | Fail | What changes |
-|---|---|---|
-| `m05/run-end`, `m05/test-mode`, `m06/result`, `m07/opening`, `m07/frames`, `m12/layout`; `tests/e2e/wf03-test` | 10 | They press `sim-play` to leave slow motion, expect Pause and Play side by side, or expect Slow-mo to start a paused test. One shared helper sets the speed, and works before and after |
-| `m13/layout` | 4 | The toolbar's boxes are compared in Build only. The hint panel ends with its text |
-| `m14/chrome-buttons`, `chrome-icons`, `chrome-panels` | 9 | The Test bar's corners and icon size, and it isn't a floating panel. Back to build has no icon |
-| `m14/chrome-fit` | 4 | The top bar's height during a test (3). The explanation is taller beside a result, so its Close button is scrolled to a different place (1) |
-| `m19/guide-fit`, `lay-road-button`, `toolbar-fit` | 5 | The toolbar's buttons aren't shown during a test |
-| `m20/toolbar-fit`, `toolbar-places` | 3 | The same, and the Next button's words |
-| the size tests | 11 | 400,000 |
-
-**Logic tests** (the 719 of M5 to M8, M13, M14, M19 and M20): 717 pass. One failed because the throwaway version put the best cost in `ResultInfo` (AC-M8-21), which is why the Conventions keep it out. The other is the throwaway toolbar's. `m14/chrome-icons.test.ts` will also need its list changed when Back to build loses its icon. *Run again on M20a's real toolbar with the three changes, and M10, M11, M15, M16 and M18 added:* 1,038 of 1,039 pass, and the one failure is AC-M8-21's, as above. River crossing's new description changes no earlier test. (Heavy river's was checked with the 450 tests nearest to it.) The logic tests of M2 to M4, M9 and M12 weren't run.
+| Tests (`tests/acceptance/` unless it says) | What changes |
+|---|---|
+| `m05/run-end`, `m05/test-mode`, `m06/result`, `m07/opening`, `m07/frames`, `m12/layout`; `tests/e2e/wf03-test` | They press `sim-play` to leave slow motion, expect Pause and Play side by side, or expect Slow-mo to start a paused test. One shared helper sets the speed, and works before and after |
+| `m13/layout` | The toolbar's boxes are compared in Build only. The hint panel ends with its text |
+| `m13/cards` | Each star target has its own line, so a triple click selects one of them |
+| `m14/chrome-buttons`, `chrome-icons` (`.spec` and `.test`), `chrome-panels` | The Test bar's corners and icon size, and it isn't a floating panel. Back to build has no icon |
+| `m14/chrome-fit` | The top bar's height during a test. The explanation is taller beside a result, so its Close button is scrolled back into view first |
+| `m19/guide-fit`, `lay-road-button`, `toolbar-fit` | The toolbar's buttons aren't shown during a test |
+| `m20/toolbar-fit`, `toolbar-places` | The same, and the Next button's words |
+| the size tests | 400,000 |
 
 ## What depends on M20a's finished toolbar
-**Already checked on M20a's build** (`de32c9f`, 2026-12-23): the two bar heights, the title and the outcome in the widest font, the camera, the double click, the focus, every panel height, the piers and the size. All the numbers in this file hold there.
-
-**Check again if M20a's play-test changes the toolbar.** The tests are written only after that, and only when you say so.
-1. **The two bar heights** (46 and 56 px): they're M20a's first row plus its padding.
-2. **Where the title and Test are,** since the title stays put and Back to build takes Test's place.
-3. **Fit view:** how it's joined to the grid arrow, since the arrow goes during a test and Fit view stays.
-4. **How the toolbar hides:** its place, its focus and its boxes when it comes back.
-5. **M20a's own tests** that look at the toolbar in Test mode and the replay (`toolbar-fit`, `toolbar-places`).
-6. **The size,** from `main` with M20a in it.
-7. **The earlier browser tests,** run again on the real toolbar.
-8. **The hint panel on the Stone arch,** under M20a's grid message. *Measured: with one and with two hints it fits without scrolling, at the three sizes.*
+**Checked on M20a as merged** (`c985bc5`, 2026-12-23): the two bar heights, the title and the outcome in the widest font, the camera, the double click, the focus, every panel height, the piers, the size, and all the earlier browser tests. All the numbers in this file hold there. If a later change moves the toolbar, run M20b's tests on it again.
 
 ## Implementation tests expected
 - **Unit:** `bestText`'s table; `toggleSlow` from each state, paused included; the two rivers' level notes; `nextLevelName` for every level and save; the band and bar heights in `layout.ts`.
