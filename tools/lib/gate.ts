@@ -26,7 +26,7 @@ export function parseMilestones(json: unknown): Record<string, Status> {
 
 const CRITERION = /^AC-([MS])(\d+)-\d+$/;
 
-/** "AC-S1-02" → "S1"; undefined for anything that isn't a criterion ID. */
+/** "AC-M13-02" → "M13", "AC-S9-02" → "S9"; undefined for anything that isn't a criterion ID. */
 export function criterionMilestone(id: string): string | undefined {
   const m = CRITERION.exec(id);
   return m ? `${m[1]}${Number(m[2])}` : undefined;
