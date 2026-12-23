@@ -54,7 +54,7 @@ These are for you to decide; the numbers are the questions at the end.
 - **AC-M20-29** `[Browser]` (agreed 1; revises AC-M13-01, AC-M14-34, AC-M20-19). **It fits, and the bridge doesn't move.**
   - **One row,** 46 px high with compact rows and 56 px with tall ones (±0.5), from the start of the test until you're back in Build. *(Question 1. Measured on the throwaway toolbar; to be measured again on M20a's.)*
   - Every control is wholly inside it, none overlaps another and no word is cut off, with the longest title ("Bridges of the world 2 · Covered wooden truss"), "Slow-mo ¼×" on, and the longest outcome ("Success: every vehicle made it across"). The outcome may take two lines on the iPad. With touch, every button is at least 44 × 44 px.
-  - **The camera is the same** before, during and after a test: the same centre and zoom, so every joint is drawn at the same point. *Measured: the same at both laptop sizes and on the iPad.*
+  - **The camera is the same** before, during and after a test: the same centre and zoom, so every joint is drawn at the same point. *Measured: the same at 1366 × 768 and on the iPad.*
   - **With Force Analysis open,** the bridge moves up when its bar closes and comes back with it, as today. *Measured: 36 px, on the laptop and the iPad. (Question 4)*
   - **Back in Build,** every toolbar control is in the box it had before (within 0.5 px), and everything AC-M6-13 lists is as it was.
   - **Under 1000 px wide** (not a target) the row wraps, and nothing is cut off (AC-M12-17).
@@ -67,8 +67,8 @@ These are for you to decide; the numbers are the questions at the end.
   - Once the run has stopped, none of them does anything.
 
 - **AC-M20-31** `[Browser]` (M12; accessibility). **Changing from one bar to the other.**
-  - **A double click or double tap counts once.** On Test, it starts the test, which keeps running. On Back to build, it brings you back to Build and presses nothing in the toolbar. The rule: a second press within 0.4 s and 24 px of the one that changed the bars is ignored. Two quick presses on different buttons both work. *Checked in the throwaway version: without the rule, a double click on Test ends the test at once, by mouse and by touch.*
-  - **Focus:** if it was on something that goes, it moves to the bar that has come, not to a button in it. So a second Enter can't start or stop a test by accident, and the next Tab reaches the bar's first button. If it was anywhere else, for example after pressing T, it stays there.
+  - **A double click or double tap counts once.** On Test, it starts the test, which keeps running. On Back to build, it brings you back to Build and presses nothing in the toolbar. By mouse, a double click is what the computer counts as one. By touch, it's a second tap within 0.4 s and 24 px. Two separate presses always work, however soon: Back to build, then Test again. So does Enter. *Checked in the throwaway version: without the rule, a double click on Test ends the test at once, by mouse and by touch.*
+  - **Focus:** if it was on something that goes, it moves to the bar that has come, not to a button in it. So a second Enter can't start or stop a test by accident, and Tab then goes through the bar's buttons from the left. If it was anywhere else, for example after pressing T, it stays there.
   - When the result panel appears, Next level still takes the focus (AC-M13-14).
   - **Screen readers:** the Test bar is a toolbar named "Test controls", as today. The outcome is announced once. Hidden controls aren't read out.
   - It all works the same when a test is started by T or left by Esc, by a click beside the result panel, or by the browser's Back button.
@@ -109,18 +109,18 @@ These are for you to decide; the numbers are the questions at the end.
 
     | State, in the wide test font | Today, iPad: height, and hidden below | Proposed: iPad | Proposed: 1280 × 720 |
     |---|---|---|---|
-    | A pass, with a best | 140 px (without the best) | 133 px | 139 px or less |
-    | A pass that opens the collection, 4 hints used | 160 px | 152 px | 139 to 160 px |
-    | The same, with help | 168 px, **63 px hidden** | 163 px | 152 px or more, nothing hidden |
-    | A world level, with help, 4 hints used | 168 px, **60 px hidden** | 163 px | 157 px |
+    | A pass, with a best | 140 px (without the best) | 133 px | 133 px |
+    | A pass that opens the collection, 4 hints used | 160 px | 152 px | 152 px |
+    | The same, with help | 168 px, **63 px hidden** | 163 px | 152 px |
+    | A world level, with help, 4 hints used | 168 px, **60 px hidden** | 163 px | 149 px |
     | Longest next name, world level, best, 4 hints, help | not possible today | 167 px | 167 px |
-    | Over budget | 161 px | 155 px | 161 px or less |
-    | A loss | 133 px | 115 px | 114 px |
+    | Over budget | 161 px | 155 px | 155 px |
+    | A loss | 133 px | 115 px | 110 px |
 
-    *Measured 2026-12-23 in the throwaway version. The 1280 × 720 figures marked "or less", "or more" or as a range were taken just before the last 6 px were trimmed.*
+    *Measured 2026-12-23: today's on `main`, the proposed ones in the throwaway version. At 1366 × 768 they're the same as at 1280 × 720.*
   - **It covers no part of a pier you've bought,** after a pass without help on any main or world level, at the three sizes (within 1 px). *Measured on the three levels with piers, with their reference bridges: clear on all three. Today River crossing's pier is covered at every size: 68 px of its foot at 1280 × 720, 66 px at 1366 × 768 (a 5 px strip) and 1 px on the iPad.*
   - Its supports are clear too. *Measured on all 13 levels.*
-  - **Not promised:** a pier outline you haven't bought; a pass with Force Analysis open before the test (the bridge comes back 36 px lower only in Build, so in the test it's the same); a view you've moved yourself; the taller panels, with help.
+  - **Not promised:** the outline of a pier you haven't bought; a view you've moved yourself; the taller panels, with hints or help.
   - Also unchanged: the compact form while the explanation is open, the failure view (AC-M13-13), the bridge card beside it, and the guide's card beside it on level 1.
 
 ## The hint panel
@@ -145,7 +145,7 @@ These are for you to decide; the numbers are the questions at the end.
 ## The rest
 
 - **AC-M20-36** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,600 bytes** larger than `main` before this slice, and at most **400,000 bytes**. The overall limit stays 430,000.
-  - *Measured 2026-12-23:* a throwaway version of the whole slice adds **3,072 bytes** (397,267 to 400,339) to a throwaway M20a. It has everything above, except the last row of the table in AC-M20-32 and the wrap under 1000 px. That leaves about 500 bytes for those two and for play-test changes.
+  - *Measured 2026-12-23:* a throwaway version of the whole slice adds **3,104 bytes** (397,267 to 400,371) to a throwaway M20a. It has everything above, except the last row of the table in AC-M20-32 and the wrap under 1000 px. That leaves just under 500 bytes for those two and for play-test changes.
   - M20a may reach 396,166 (390,166 + 6,000), and 396,166 + 3,600 = 399,766. If M20a ends smaller, the 3,600 is what counts.
 
 - **AC-M20-37** `[Manual]`. **You sign off M20b,** on a laptop and on a real iPad (the list is under "Manual sign-off").
@@ -205,7 +205,25 @@ IDs don't change. Nothing is marked in the files until you agree.
 **Checked and unchanged:** AC-M5-15 (stress colours), AC-M5-21 (Force Analysis uses the same vehicle), AC-M6-14 (the banner), AC-M7-01 to 07 (the replay, except as above), AC-M13-02 and 13 (framing), AC-M14-32 (no dimming), AC-M18-16 to 18 (cards and the book), AC-M19-17 and 18 (the guide's words).
 
 ### Tests that change
-@@TESTS@@
+*Found by running them, 2026-12-23,* against the throwaway version, with M20a's patch in place. **Of the 791 earlier browser tests, 733 passed and 58 failed:**
+- **35 because of M20b.** Every one comes from a change proposed here (the table below).
+- 11 are size targets, over because the throwaway M20a is bigger than the real one may be.
+- 8 come from the throwaway toolbar itself, and fail without M20b too.
+- 4 came from a first version of the double-click rule. They pass with the rule in AC-M20-31.
+
+After the win panel was rearranged, the 281 tests nearest to it ran again: no new failures. All 760 unit and integration tests pass. A test stops at its first failure, so the test-writer should run them again after each patch.
+
+| Tests (`tests/acceptance/` unless it says) | Fail | What changes |
+|---|---|---|
+| `m05/run-end`, `m05/test-mode`, `m06/result`, `m07/opening`, `m07/frames`, `m12/layout`; `tests/e2e/wf03-test` | 10 | They press `sim-play` to leave slow motion, or expect Pause and Play side by side. One shared helper sets the speed, and works before and after |
+| `m13/layout` | 4 | The toolbar's boxes are compared in Build only. The hint panel ends with its text |
+| `m14/chrome-buttons`, `chrome-icons`, `chrome-panels` | 9 | The Test bar's corners and icon size, and it isn't a floating panel. Back to build has no icon |
+| `m14/chrome-fit` | 4 | The top bar's height during a test (3). The explanation is taller beside a result, so its Close button is scrolled to a different place (1) |
+| `m19/guide-fit`, `lay-road-button`, `toolbar-fit` | 5 | The toolbar's buttons aren't shown during a test |
+| `m20/toolbar-fit`, `toolbar-places` | 3 | The same, and the Next button's words |
+| the size tests | 11 | 400,000 |
+
+**Logic tests** (the 719 of M5 to M8, M13, M14, M19 and M20): 717 pass. One failed because the throwaway version put the best cost in `ResultInfo` (AC-M8-21), which is why the Conventions keep it out. The other is the throwaway toolbar's. `m14/chrome-icons.test.ts` will also need its list changed when Back to build loses its icon. The logic tests of the other milestones weren't run.
 
 ## What depends on M20a's finished toolbar
 Check these again once M20a is built. The tests are written only after that, and only when you say so.
