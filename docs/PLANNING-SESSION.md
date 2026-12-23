@@ -14,9 +14,9 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 - Tests: `tests/acceptance/m18/` `train*`, `railway-truss-*`, `world-wording-b2`, `steel-road-cards`, `size-m18b2`.
 - Fixtures for the build: `tests/fixtures/m18/railway-truss-draft.json` (add the words, then calibrate), `levels-wrong/railway-truss.json`, `known-designs/railway-truss.json`. The build adds `railway-truss/reference` and `wrong/railway-truss` to `hashes-world.json`.
 
-**Size** (with the replay fix merged): M18b2's single file is at most **370,000** bytes (AC-M18-57). The patch was checked on `main` with the replay fix against a throwaway version of the feature, whose file was **368,489** bytes, so about 1,500 to spare.
+**Size** (with the replay fix merged): M18b2's single file is at most **370,000** bytes (AC-M18-57). The patch was checked on `main` with the replay fix against a throwaway version of the feature, whose file was **368,489** bytes, so about 1,500 to spare. The resize fix (PR #89) has since added 29 bytes.
 
-**Next task:** the build chat builds M18b2 (prompt: `docs/ideas/m18b2-build-prompt.md`). Nothing else is waiting on this chat.
+**Next task:** the build chat builds M18b2 (prompt: `docs/ideas/m18b2-build-prompt.md`). Meanwhile the planning chat plans M20a's criteria (row 6c), and the guide fixes (row 6a) come next after M18b2.
 
 **Starting a planning chat:**
 1. **Model:** Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
@@ -33,10 +33,13 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 | 1 | **M18b3** (drawings, travel-diary book, four viaduct pier slots) | **Built, signed off and merged 2026-12-22** (PR #59; iPad check owed, see `docs/BUILD-SESSION.md`). **M18 is paused** |
 | 2 | **M19a Editing** (provisional): Erase, main levels open on Grid 0.5 m, Lay road, seeded edit tests | **Built and merged** (AC-M19-01 to 09; tests PR #64, build PR #70) |
 | 3 | **M19b First steps** (provisional): M19b1 hints, cards and Force Analysis; M19b2 guided Level 1 | **Criteria approved 2026-12-22** (AC-M19-10 to 22, `docs/acceptance/M19-usability.md`). **M19b1 built, signed off and merged** (PRs #75, #76). M19b2 built and merged (PR #85); M19 closed |
-| 4 | **Play-test** with 2 or 3 fresh adults, one on a real iPad | Then decide whether a separate Learn to play level or pre-built roads are needed (would be M19c) |
 | 5 | **Replay fix: going back is drawn from the kept frames** (review R1), a small slice of its own (AC-M19-24 to 28) | **Built, signed off and merged 2026-12-23** (PR #88). **M19 stayed done** |
 | 6 | **Resume M18: M18b2** (the train, Railway truss) | Approved (AC-M18-22 to 27, 55 to 57); tests on `main` (PR #80); patch to earlier tests written 2026-12-23. **Next to build** |
+| 6a | **Guide fixes** (onboarding review points 1, 2, 3 and 5; a small slice, wording changes AC-M19-17 and 18) | **Agreed 2026-12-23: after M18b2.** Criteria not written. `docs/ideas/2026-12-visual-review-response.md` |
+| 6b | **Play-test** with 2 or 3 fresh adults, one on a real iPad | **Waits for 6a (the user, 2026-12-23).** Then decide whether a separate Learn to play level or pre-built roads are needed (would be M19c) |
+| 6c | **M20a** (toolbar, budget, grid), then **M20b** (Test bar, win panel, hint height) | **Agreed 2026-12-23.** M20a's criteria are planned while M18b2 is built. Same file |
 | 7 | **M18c** (Covered wooden truss, Tied arch, Steel arch) | Approved; tests not written. New hint style. The overall size limit is settled: 410,000 (open item 8) |
+| 7a | **M20c** (opening screen, hidden locked levels, level pictures) | **Agreed 2026-12-23**, after one more design round. The size limit goes to 430,000 when it's planned |
 | 8 | **M18d1** (towers, Cable-stayed; the AC-M18-45 cable guard is built early, on the side lane), then **M18d2** (ship channel, Cantilever, Suspension) | Approved; tests not written. M18 `done` after M18d2 |
 | 9 | **M17 Replay (challenges and marks)** | Re-scoped 2026-12-18, **not yet planned** (it waits for M18, it isn't paused). Plan the sandbox of cleared levels and save resilience with it or straight after (both reuse saved designs) |
 | 10 | **Heavy loads pack** or **earthquake and wind**: the user chooses | As recorded 2026-12-18/19. Earthquake and wind build on M17. Same physics on every device is already done (2026-12-17) |
