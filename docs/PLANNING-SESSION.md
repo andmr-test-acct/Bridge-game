@@ -9,11 +9,13 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 - **Agreed 2026-12-23:** slice5's changes to finished milestones' tests; while the guide shows, going back to Build closes the Explain panel (AC-M19-18, with a test).
 - **M18 is paused** after M18b3 (PR #59). The resume checklist is in `docs/ideas/2026-12-review-direction.md`.
 
-**M18b2 (2026-12-23): the user answered; writing its failing tests now.**
+**M18b2 (2026-12-23): criteria agreed and new failing tests written.** On this branch; no PR yet (ask the user).
 - Criteria: AC-M18-22 to 27 plus **55 to 57** (hints in plain English, road cards on steel levels, size at most **364,400**). Every new word is in `tests/fixtures/m18/wording-b2.json`; **provisional** until new players have tried the plain style (the user has played and signed off M19b1; new players haven't yet).
-- **The patch to earlier tests waits until M19b2 has merged** (the user). Record why, and what it must change, in `tests/m18-updates/README.md`.
+- Tests: `tests/acceptance/m18/` `train*`, `railway-truss-*`, `world-wording-b2`, `steel-road-cards`, `size-m18b2`. Checked: they fail today, and pass against a throwaway version of the feature.
+- Fixtures for the build: `tests/fixtures/m18/railway-truss-draft.json` (add the words, then calibrate), `levels-wrong/railway-truss.json`, `known-designs/railway-truss.json`. The build adds `railway-truss/reference` and `wrong/railway-truss` to `hashes-world.json`.
+- **Still to do before the M18b2 build:** the patch to earlier tests, **after M19b2 has merged** (the user). The list is in `tests/m18-updates/README.md`.
 
-**Next task (M19b2):** none until the build chat has built it (files above).
+**Next task:** once M19b2 has merged, write M18b2's patch (above). Nothing else is waiting on this chat.
 
 **Starting a planning chat:**
 1. **Model:** Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
@@ -31,7 +33,7 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 | 2 | **M19a Editing** (provisional): Erase, main levels open on Grid 0.5 m, Lay road, seeded edit tests | **Built and merged** (AC-M19-01 to 09; tests PR #64, build PR #70) |
 | 3 | **M19b First steps** (provisional): M19b1 hints, cards and Force Analysis; M19b2 guided Level 1 | **Criteria approved 2026-12-22** (AC-M19-10 to 22, `docs/acceptance/M19-usability.md`). **M19b1 built, signed off and merged** (PRs #75, #76). M19b2's tests are on `main` (PR #78); next is its build chat |
 | 4 | **Play-test** with 2 or 3 fresh adults, one on a real iPad | Then decide whether a separate Learn to play level or pre-built roads are needed (would be M19c) |
-| 5 | **Resume M18: M18b2** (the train, Railway truss) | Approved; tests not written. Revise its hint text to the new style first, and reword the shipped Stone arch and Stone viaduct hints in the same slice (the user, 2026-12-22) |
+| 5 | **Resume M18: M18b2** (the train, Railway truss) | Approved (AC-M18-22 to 27, 55 to 57); new tests written 2026-12-23; the patch to earlier tests follows M19b2 |
 | 6 | **M18c** (Covered wooden truss, Tied arch, Steel arch) | Approved; tests not written. New hint style. **Open:** whether it moves ahead of M18b2, beside M19b2 (side lane, below). **Settle the size limit before it's built** (open item 8) |
 | 7 | **Backward replay decision and long-span baseline** | The baseline is taken early, on the side lane. The replay decision comes before M18d1. Replay fix only if the user agrees (it would revise AC-M7-01 and 14) |
 | 8 | **M18d1** (towers, Cable-stayed; the AC-M18-45 cable guard is built early, on the side lane), then **M18d2** (ship channel, Cantilever, Suspension) | Approved; tests not written. M18 `done` after M18d2 |
