@@ -1,5 +1,12 @@
 # Build sessions: how the work is split
 
+## M21 (save resilience): built on `claude/bridge-m21-build`, no PR yet (2026-12-23)
+- **What:** `Progress` (readable design, best and record checks; a newer save is left alone; copy before dropping; failed writes retried), `isReadableDesign`/`isDesign` in `core/design.ts`, `game.ts` (opening writes nothing; a saved bridge that doesn't fit opens empty), `ui/storage-notice.ts`; `layout-dom.ts` places the notice under the toolbar and moves what's at the top of the scene below it.
+- **Size:** 397,559 bytes (+2,488 on 395,071; limit 397,571 and 398,000). Re-measure after M20b merges.
+- **Judgement calls:** a piece on a pier slot that isn't bought counts as not fitting (it can't be drawn); with Force Analysis open the notice sits under its bar.
+- **Merging with M20b:** one code conflict, in `layout-dom.ts`: take M20b's side (no floating Test bar) and keep the compare view's `below` offset.
+- **Left:** sign-off (lines to paste are in the build chat's report); iPad check owed.
+
 ## Start here (2026-12-23): M20a (the toolbar) is signed off on the laptop; its PR is opened when the user asks
 - **M20a** (AC-M20-17 to 26; AC-M20-27 is the user's): branch `claude/bridge-m20a-build`, from `claude/modest-pasteur-46ep1k` (`main` at bd59c8d plus the criteria and tests). No PR until the user asks (then a draft; push first, let that run start, then mark ready and check the full jobs run). New: `src/ui/grid-menu.ts`; `Builder.setGrid`, `Game.gridNote`, `Progress.seeGrid` (its own key, `bridge-game.grid`); `hudModel` adds `left`, `over`, `used`.
   - **Size:** 395,071 bytes (+4,905 on `main`'s 390,166; limit 396,166, so **1,095 spare**).
