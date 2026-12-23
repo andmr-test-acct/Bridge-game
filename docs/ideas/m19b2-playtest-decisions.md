@@ -34,8 +34,9 @@ Work branch for the criteria and the test patch: `claude/zen-babbage-k1ajse`. **
 - **11:** the count is out of the road pieces laid. The user worries that it may confuse someone who tries something strange: tests cover odd bridges, and it's one to watch in the play-test.
 - **13 (new, AC-M19-23):** a level always opens in the normal view.
 
-## Waiting for the user
-- **AC-M14-30:** its test may hide "Show me again" before measuring (the build chat's proposal; tried there, passes).
-- **Three short texts** added for states the table didn't cover: "Now join the tops. Press **Wood**."; "Take some pieces out, then press **Test**." (back in Build after going over budget); and `forces` without "The triangles are done!" for a stable bridge of another shape.
+- **AC-M14-30:** its test hides "Show me again" before measuring (in `slice6.patch`).
+- **Three short texts** for states the table didn't cover: "Now join the tops. Press **Wood**."; "Take some pieces out, then press **Test**." (back in Build after going over budget); and `forces` without "The triangles are done!" for a stable bridge of another shape.
+
+Nothing is waiting for the user. The build hasn't started (2026-12-23).
 
 *Checked 2026-12-23 on `d6f95fe`:* pass First crossing with Force Analysis open, go to Wider gap by Next level, by Level select, or by Back to build and Levels: it opens with Force Analysis on every time, with the guide or without it. `Game.navigate` resets the tool, hints and guide, but not `analysis.open`. A doubled truss ($2,842 of $2,750) holds: "Not passed — over budget by $92", no Next level, and the guide still shows its step 5 text.

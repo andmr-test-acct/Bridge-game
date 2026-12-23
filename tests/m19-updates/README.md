@@ -124,6 +124,7 @@ git show origin/claude/zen-babbage-k1ajse:docs/acceptance/M19-usability.md   # t
 | `guide-fit.spec.ts` | AC-M19-21 | where the card may sit; the iPad inspects on the 1.5 m bridge |
 | `size-m19b2`, `size-m19b1`, `size-m19a`, `m18/size`, `m18/size-m18a2` (`.spec.ts`) | AC-M19-21 | 362,000 bytes |
 | `analysis-closed.spec.ts` (new) | AC-M19-23 | a level always opens in the normal view |
+| `m14/chrome-panels.spec.ts` | AC-M14-30, for AC-M19-19 | the box check hides "Show me again", which moves First crossing's hint panel (the user agreed 2026-12-23) |
 
 **For the build:**
 - Take AC-M19-17 to 21 off the `built` list in `tests/milestones.json` until they pass again, or CI blocks; then add AC-M19-23 too.
@@ -132,6 +133,6 @@ git show origin/claude/zen-babbage-k1ajse:docs/acceptance/M19-usability.md   # t
 - `src/learning/guide.ts` counts as code that decides results (`tests/unit/tools/exact-maths.test.ts`), so no `Math.hypot` there.
 - `game.builder` is made anew when a level loads: anything hooked onto it must be hooked on again.
 
-**Checked 2026-12-23.** On today's build 26 of the 27 logic tests and 23 of the 24 browser tests fail, for the missing feature (the other two pass because what they check hasn't changed). Against a throwaway version all pass (single file 361,697 bytes, 303 spare), and of 273 earlier browser tests in M4 to M9, M12 to M14, M18 and M19 only AC-M14-30 fails (3 sizes): "Show me again" moves First crossing's hint panel, as `docs/BUILD-SESSION.md` says. That fix isn't in this patch: it changes a finished milestone's test, so it waits for the user.
+**Checked 2026-12-23.** On today's build 26 of the 27 logic tests and 23 of the 24 browser tests fail, for the missing feature (the other two pass because what they check hasn't changed). Against a throwaway version all pass (single file 361,697 bytes, 303 spare), and so do 270 of 273 earlier browser tests in M4 to M9, M12 to M14, M18 and M19. The other three were AC-M14-30's box check, which this patch now settles (checked on `a8fb61c`).
 
 *CI time:* 24 browser tests, about 1 minute; the logic tests about 1 second.

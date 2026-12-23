@@ -15,7 +15,7 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 - Fixtures for the build: `tests/fixtures/m18/railway-truss-draft.json` (add the words, then calibrate), `levels-wrong/railway-truss.json`, `known-designs/railway-truss.json`. The build adds `railway-truss/reference` and `wrong/railway-truss` to `hashes-world.json`.
 - **Still to do before the M18b2 build:** the patch to earlier tests, **after M19b2 has merged** (the user). The list is in `tests/m18-updates/README.md`. It raises the five older size tests to 369,500 (agreed 2026-12-23).
 
-**M19b2 after its play-test (2026-12-23): criteria revised (AC-M19-17 to 21, new AC-M19-23) and failing tests written**, as `tests/m19-updates/slice6.patch` for `claude/bridge-m19b2-build`; how to apply it is in that folder's README. Decisions: `docs/ideas/m19b2-playtest-decisions.md` (two small points wait for the user). Work branch: `claude/zen-babbage-k1ajse`. Size limits: M19b2 362,000, M18b2 369,500 (AC-M18-57), so **the overall limit (370,143) must be decided before M18b2 is built** (open item 8).
+**M19b2 after its play-test (2026-12-23): criteria revised (AC-M19-17 to 21, new AC-M19-23) and failing tests written**, as `tests/m19-updates/slice6.patch` for `claude/bridge-m19b2-build`; how to apply it is in that folder's README. Decisions: `docs/ideas/m19b2-playtest-decisions.md` (all agreed). Work branch: `claude/zen-babbage-k1ajse`. Size limits: M19b2 362,000, M18b2 369,500 (AC-M18-57), so **the overall limit (370,143) must be decided before M18b2 is built** (open item 8).
 
 **Next task:** the build chat applies slice6 and rebuilds the guide; the user play-tests it again. Then, once M19b2 has merged, write M18b2's patch (above). Nothing else is waiting on this chat.
 

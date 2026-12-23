@@ -258,13 +258,13 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   | `test` | the road is complete, no wood, not yet tested | "Will it hold? Press **Test** to find out." |
   | `triangles` | the road is complete, a road piece has no triangle, and you've either failed a test on this visit or placed some wood; Wood isn't in hand | "The road needs holding up. Press **Wood**." |
   | `triangles` | the same, with Wood in hand | "Make a triangle: click 1, 2 and 3. {n} of {road pieces} done." Then "Now click 2. …" and "Now click 3. …" as you go |
-  | `tops` | every road piece has a triangle, and the tops aren't all joined; Wood isn't in hand | "Now join the tops. Press **Wood**." † |
+  | `tops` | every road piece has a triangle, and the tops aren't all joined; Wood isn't in hand | "Now join the tops. Press **Wood**." |
   | `tops` | the same, with Wood in hand | "Now join the tops: click 1, 2, 3 and 4." (as many as there are tops). Then "Now click 2." and so on |
   | `forces` *(Q4)* | the design is stable, and you haven't inspected a piece yet | "The triangles are done! Press **Force Analysis** to see how hard each piece is working, or press **Test**." |
   | `forces` | the same, with Force Analysis open | "Point at (touch: Tap) any piece. Darker means closer to breaking." |
   | `retest` | the design is stable, and you've inspected a piece | "Now press **Test**." If any piece is over 100% in the worst case: "One piece is working too hard. Try taller triangles, or press **Test** and see." |
   | `retest` | the stable bridge that just failed is still in front of you | "One piece gave way. Make your triangles taller, then press **Test**." |
-  | `retest` | the bridge that was just over budget is still in front of you | "Take some pieces out, then press **Test**." † |
+  | `retest` | the bridge that was just over budget is still in front of you | "Take some pieces out, then press **Test**." |
 
   Beside a result, there's no step number:
 
@@ -275,7 +275,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   | `over-budget` | every vehicle crossed, but it cost too much | "It held, but it cost too much. Press **Back to build** and take some pieces out." | Back to build |
   | `done` | First crossing is passed | "You built a bridge! Triangles kept it from folding. Press **Next level** to carry on." | Next level |
 
-  † *Words added while writing the tests, for states the agreed table didn't cover; to confirm in the play-test.*
+  *The tops text without Wood in hand, "Take some pieces out" and the shorter `forces` text for other shapes were added while writing the tests; the user agreed 2026-12-23.*
 
   - The last test isn't saved, so after a reload a road with no wood shows `test` again.
   - A triangle is two wood pieces from a road piece's ends to one shared joint, at any height, above or below the road.
