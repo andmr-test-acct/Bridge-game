@@ -113,7 +113,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
 - **AC-M19-08** `[Browser]` + `[Logic]` (AC-M13-03; AC-M14-27). **The toolbar still fits, and the file stays small.**
   - **AC-M13-03 still holds**, with Erase and Lay road in place of Delete: every toolbar control keeps its box (within 0.5 px) in every state AC-M13-03 lists, plus "Erase on". The "Delete's label" case is dropped (there's no Delete button).
   - **Laptop (1280 × 720) and iPad (1024 × 768, touch):** the toolbar keeps two rows; Erase and Lay road are fully on screen, don't overlap any control, and on the iPad meet the 44 × 44 px touch rule (AC-M12-13). *Revised 2026-12-22 (the user agreed, from the test review): the rule is for the iPad only; on the laptop they're as high as the other buttons, 23.6 px today.* No other control moves from where it is on `main` today.
-  - **Size:** the single file stays within AC-M14-27's limit (370,143 bytes). *Target after M19a:* at most **348,663 bytes** (345,663 + 3,000). *Revised 2026-12-22 (the user agreed, M19b Q10): was 348,165, from an old figure in a test comment; `main` with PR #63 measures 345,663 (`npx vite build --mode single`).* (estimate: Erase and its icon, cursor and highlight about 1.2 KB; the long press and its ring about 0.4 KB; Lay road about 0.8 KB; the grid rule a few bytes). `size.spec.ts` gets the new number.
+  - **Size:** the single file stays within AC-M14-27's limit (370,143 bytes). *Target after M19a:* at most **348,663 bytes** (345,663 + 3,000). *Revised 2026-12-22 (the user agreed, M19b Q10): was 348,165, from an old figure in a test comment; `main` with PR #63 measures 345,663 (`npx vite build --mode single`).* (estimate: Erase and its icon, cursor and highlight about 1.2 KB; the long press and its ring about 0.4 KB; Lay road about 0.8 KB; the grid rule a few bytes). `size.spec.ts` gets the new number. *Revised 2026-12-23 (the user agreed: the train and the Railway truss grow the file): from M18b2 this size target is 364,400 bytes (AC-M18-57); the 370,143 limit stays.*
 
 - **AC-M19-09** `[Manual]` (U4, U6, U2; P1 prepares for it). **Play-test: editing feels quick.** Signed off by the user, on a laptop and on an iPad (a real one if possible):
   - On First crossing, you can lay the road, build a truss, make a mistake and fix it with Erase without changing tools twice, and win.
@@ -206,6 +206,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - Each is at most 240 characters. Each level has `hints.why`, two texts of at most 160 characters *(Q8)*. The schema accepts a level without `why` (the world levels), and rejects one that isn't exactly two non-empty texts within the limit.
   - Cable stays' "Why this works" says the triangles are along the road, not "under the road": its reference has them above.
   - Nothing else in a level file changes: geometry, budget, stars, references and calibration are as before.
+  - *Revised 2026-12-23 (the user, M18b2): from M18b2 the world levels have a `why` too (AC-M18-55).*
 - **AC-M19-11** `[Browser]` (U3; AC-M8-01, AC-M14-35). **You always see the hint you asked for, and can ask why.**
   - Pressing Hint with the left rail collapsed opens the rail, expands the panel and brings the new hint fully into view (AC-M14-35's rule). Checked for all four hints, hint 3 after `hint-confirm-ok`. Cancelling the confirmation leaves the rail as it was.
   - The button counts down as today, and one press reveals one hint.
@@ -226,6 +227,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - **See it** is as today for `mechanism`. The physics text is as today.
   - **Checked on:** road only, and road with one triangle, give `bare-road`; four loose triangles give `loose-tops`; `square-unbraced` and every existing `mechanism` fixture and wrong attempt keep today's card; the Stone arch keeps `stone`. Following `bare-road`'s two fixes with 1.5 m tops wins (the table above).
   - *Revised 2026-12-22 (First crossing's wrong attempt is the road on its own):* that one wrong attempt now gets `bare-road`, not today's card. Every other keeps today's. So AC-M18-12 and AC-M14-28 compare it apart. The user agreed.
+  - *Revised 2026-12-23 (the user, M18b2): from M18b2 the two new variants also apply to levels with steel and neither wood nor masonry, saying "steel" (AC-M18-56).*
 - **AC-M19-13** `[Browser]` (U5; revises AC-M12-15 and 18). **Force Analysis tells you how to look at a piece, and looking never changes the bridge.**
   - On a stable bridge with Force Analysis open, `analysis-prompt` reads "Hover over a piece to see how hard it's working." or, after a touch, "Tap a piece to see how hard it's working." It goes once you've inspected one piece, and stays away until the page is reloaded.
   - **By touch,** opening Force Analysis from Build or Erase switches to Select, so a tap inspects. Closing it returns you to the tool you had. By mouse the tool stays, because hovering already works, except that Erase switches to Select. *(Q9.)*
@@ -239,7 +241,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - Force Analysis opens on **% of capacity** *(Q5)*. The mode is still kept for the session.
   - One line (`analysis-mode-note`) explains the mode that's on: "Darker means closer to breaking." for % of capacity, and "Darkest is your hardest-working piece, even if it's safe." for Scaled.
   - The bar still fits at 1280 × 720 and 1024 × 768 with nothing overlapping. The Stone legend is unchanged.
-- **AC-M19-15** `[Logic]` (AC-M14-27). **Size.** The single file is at most **M19a's measured size + 5,000 bytes** (estimate: hint texts and their Whys 2.7 KB, cards 1 KB, Force Analysis 0.8 KB). The number is fixed when M19a merges.
+- **AC-M19-15** `[Logic]` (AC-M14-27). **Size.** The single file is at most **M19a's measured size + 5,000 bytes** (estimate: hint texts and their Whys 2.7 KB, cards 1 KB, Force Analysis 0.8 KB). The number is fixed when M19a merges. *Revised 2026-12-23 (the user agreed: the train and the Railway truss grow the file): from M18b2 this size target is 364,400 bytes (AC-M18-57); the 370,143 limit stays.*
 - **AC-M19-16** `[Manual]`. **Your play-test of M19b1,** on a laptop and an iPad: read every hint in place; lay a plain road, fail, and follow each card in turn to a win; use Force Analysis without being told how.
 
   *Signed off 2026-12-22 (the user: "I play tested and this looks fine"). The build played was the one from before AC-M19-13's "a tool you picked stays" revision; devices not stated.*
@@ -278,7 +280,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - Leaving the level and returning, or reloading, picks up at the right step.
   - The guide isn't a hint: it doesn't count as one, doesn't make a pass assisted, and stars are earned normally. Hints work as usual while it's on.
 - **AC-M19-20** `[Browser]` (U1, U3). **The beginner's path works without the guide.** One test, with the guide skipped: a road piece across the whole gap is refused with "Max length 2.0 m"; lay the road; test; the car falls; Explain shows `bare-road`; Back to build keeps all four pieces; add four triangles; test; Explain shows `loose-tops`; join the tops; test; win; Wider gap unlocks. A second test follows the guide from first launch to the win using only what it outlines, Force Analysis included, on the iPad by touch.
-- **AC-M19-21** `[Browser]` + `[Logic]` (AC-M13-01 and 03, AC-M14-27). **It fits.** At 1280 × 720 and 1024 × 768, every step's text is fully visible, the panel and rings cover no toolbar control, and AC-M13-03's boxes don't move. The single file is at most **M19b1's measured size + 4,000 bytes**.
+- **AC-M19-21** `[Browser]` + `[Logic]` (AC-M13-01 and 03, AC-M14-27). **It fits.** At 1280 × 720 and 1024 × 768, every step's text is fully visible, the panel and rings cover no toolbar control, and AC-M13-03's boxes don't move. The single file is at most **M19b1's measured size + 4,000 bytes**. *Revised 2026-12-23 (the user agreed: the train and the Railway truss grow the file): from M18b2 this size target is 364,400 bytes (AC-M18-57); the 370,143 limit stays.*
 - **AC-M19-22** `[Manual]`. **Your play-test of M19b2,** then the agreed play-test (P1) with 2 or 3 people who have never played, one on a real iPad.
 
 ### Earlier criteria this revises (marked in their files 2026-12-22)

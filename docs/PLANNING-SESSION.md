@@ -5,15 +5,19 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 ## Start here (a fresh planning chat)
 **Now (2026-12-22):**
 - **M19a Editing** (PR #70) and **M19b1 First steps** (PRs #75 and #76) are built, signed off and merged. The single file is **352,898** bytes.
-- **M19b2 (guided First crossing, AC-M19-17 to 22):** approved; its failing tests are finished (2026-12-22): `tests/acceptance/m19/guide-*`, `size-m19b2.spec.ts` (limit **356,898**), hook in `tests/support/hook-m19b2.ts`, earlier tests in `tests/m19-updates/slice5.patch` (helper `tests/support/guide-flag.ts`). With the patch applied, the full acceptance and E2E runs pass on today's game. **Not built. The tests are only on this branch: they must reach `main` first.**
-- **Agreed 2026-12-23:** slice5's changes to finished milestones' tests; while the guide shows, going back to Build closes the Explain panel (AC-M19-18, with a test); open the PR.
+- **M19b2 (guided First crossing, AC-M19-17 to 22):** approved; its failing tests are finished (2026-12-22): `tests/acceptance/m19/guide-*`, `size-m19b2.spec.ts` (limit **356,898**), hook in `tests/support/hook-m19b2.ts`, earlier tests in `tests/m19-updates/slice5.patch` (helper `tests/support/guide-flag.ts`). With the patch applied, the full acceptance and E2E runs pass on today's game. **Not built. The tests are on `main`** (PR #78, merged 2026-12-23).
+- **Agreed 2026-12-23:** slice5's changes to finished milestones' tests; while the guide shows, going back to Build closes the Explain panel (AC-M19-18, with a test).
 - **M18 is paused** after M18b3 (PR #59). The resume checklist is in `docs/ideas/2026-12-review-direction.md`.
 
-**M18b2 (2026-12-22):** criteria checked and hint wording drafted (`docs/ideas/m18b2-hint-wording.md`, not approved); questions sent to the user, no tests yet.
+**M18b2 (2026-12-23): criteria agreed and new failing tests written.** **Merged to `main`** (PR #80, 2026-12-23, full checks green).
+- Criteria: AC-M18-22 to 27 plus **55 to 57** (hints in plain English, road cards on steel levels, size at most **364,400**). Every new word is in `tests/fixtures/m18/wording-b2.json`; **provisional** until new players have tried the plain style (the user has played and signed off M19b1; new players haven't yet).
+- Tests: `tests/acceptance/m18/` `train*`, `railway-truss-*`, `world-wording-b2`, `steel-road-cards`, `size-m18b2`. Checked: they fail today, and pass against a throwaway version of the feature.
+- Fixtures for the build: `tests/fixtures/m18/railway-truss-draft.json` (add the words, then calibrate), `levels-wrong/railway-truss.json`, `known-designs/railway-truss.json`. The build adds `railway-truss/reference` and `wrong/railway-truss` to `hashes-world.json`.
+- **Still to do before the M18b2 build:** the patch to earlier tests, **after M19b2 has merged** (the user). The list is in `tests/m18-updates/README.md`. It raises the five older size tests to 364,400 (agreed 2026-12-23).
 
 **M19b2 play-test choices (2026-12-23, in progress):** the user's decisions and the open questions are in `docs/ideas/m19b2-playtest-decisions.md` (branch `claude/zen-babbage-k1ajse`). Next: revise AC-M19-17, 18 and 21, then the failing tests as a patch for `claude/bridge-m19b2-build`.
 
-**Next task (M19b2):** merge the PR to `main`, then the build chat (files above).
+**Next task:** once M19b2 has merged, write M18b2's patch (above). Nothing else is waiting on this chat.
 
 **Starting a planning chat:**
 1. **Model:** Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
@@ -29,9 +33,9 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 |---|---|---|
 | 1 | **M18b3** (drawings, travel-diary book, four viaduct pier slots) | **Built, signed off and merged 2026-12-22** (PR #59; iPad check owed, see `docs/BUILD-SESSION.md`). **M18 is paused** |
 | 2 | **M19a Editing** (provisional): Erase, main levels open on Grid 0.5 m, Lay road, seeded edit tests | **Built and merged** (AC-M19-01 to 09; tests PR #64, build PR #70) |
-| 3 | **M19b First steps** (provisional): M19b1 hints, cards and Force Analysis; M19b2 guided Level 1 | **Criteria approved 2026-12-22** (AC-M19-10 to 22, `docs/acceptance/M19-usability.md`). **M19b1 built, signed off and merged** (PRs #75, #76). M19b2's tests are written, not yet on `main` |
+| 3 | **M19b First steps** (provisional): M19b1 hints, cards and Force Analysis; M19b2 guided Level 1 | **Criteria approved 2026-12-22** (AC-M19-10 to 22, `docs/acceptance/M19-usability.md`). **M19b1 built, signed off and merged** (PRs #75, #76). M19b2's tests are on `main` (PR #78); next is its build chat |
 | 4 | **Play-test** with 2 or 3 fresh adults, one on a real iPad | Then decide whether a separate Learn to play level or pre-built roads are needed (would be M19c) |
-| 5 | **Resume M18: M18b2** (the train, Railway truss) | Approved; tests not written. Revise its hint text to the new style first, and reword the shipped Stone arch and Stone viaduct hints in the same slice (the user, 2026-12-22) |
+| 5 | **Resume M18: M18b2** (the train, Railway truss) | Approved (AC-M18-22 to 27, 55 to 57); new tests written 2026-12-23; the patch to earlier tests follows M19b2 |
 | 6 | **M18c** (Covered wooden truss, Tied arch, Steel arch) | Approved; tests not written. New hint style. **Open:** whether it moves ahead of M18b2, beside M19b2 (side lane, below). **Settle the size limit before it's built** (open item 8) |
 | 7 | **Backward replay decision and long-span baseline** | The baseline is taken early, on the side lane. The replay decision comes before M18d1. Replay fix only if the user agrees (it would revise AC-M7-01 and 14) |
 | 8 | **M18d1** (towers, Cable-stayed; the AC-M18-45 cable guard is built early, on the side lane), then **M18d2** (ship channel, Cantilever, Suspension) | Approved; tests not written. M18 `done` after M18d2 |
@@ -44,7 +48,7 @@ One small extra task at a time, beside the main build. It must not touch the fil
 
 | Order | Task | Status |
 |---|---|---|
-| 1 | **Cable solver guard** (AC-M18-45, moved forward from M18d1) | **Built 2026-12-22**, on `claude/bridge-m18-45-cable-guard`; PR when the user asks |
+| 1 | **Cable solver guard** (AC-M18-45, moved forward from M18d1) | **Built and merged** (PR #79) |
 | 2 | **Long-span speed baseline** (review R2; measuring only) | Agreed, not started. Prompt B in the same file |
 | Then | **Ask the user:** does M18c go ahead of M18b2, beside the M19b2 build? | Put off by the user until 1 and 2 are done. Recommended: yes, if M19b2 is still being built. M18c only adds levels and doesn't need the train. Against: its hints would use the new style before the play-test has confirmed it |
 
