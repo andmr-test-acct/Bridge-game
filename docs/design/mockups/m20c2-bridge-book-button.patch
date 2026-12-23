@@ -14,9 +14,18 @@ index c016c01..443bd7b 100644
          } else {
            line.setAttribute('class', 'level-closed');
 diff --git a/src/ui/styles.css b/src/ui/styles.css
-index 974af0e..b8d7fcf 100644
+index 974af0e..120adad 100644
 --- a/src/ui/styles.css
 +++ b/src/ui/styles.css
+@@ -619,7 +619,7 @@
+ }
+ #ui .levels h2 {
+   margin: 0;
+-  font-size: 15px;
++  font-size: 17px;
+   font-weight: 800;
+ }
+ #ui .level-select-key,
 @@ -634,7 +634,6 @@
    margin-left: auto;
  }
