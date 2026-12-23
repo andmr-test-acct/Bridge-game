@@ -18,6 +18,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-23 | Arch 1–7 | The architecture note's recommendations, all accepted (`docs/architecture/2026-12-sandbox.md` §14): typed save destination; `{ kind: 'sandbox-save'; saveId }` place with level ID `sandbox:<saveId>` and an `inSandbox` helper; a sandbox-owned campaign view with a game adapter; storage as an index plus one key per save; caps of **25,000 characters per save, 500,000 in all, 100 saves**; vehicle is your choice, defaulting to the source level's; browser-free lint and the 90% coverage tier on all of `src/sandbox/**` |
 | 2026-12-23 | Arch Q1 | A campaign `last` design with `origin: 'solution'` (you loaded the answer) is treated as unavailable as a starting design |
 | 2026-12-23 | Arch Q2 | A save made by a newer version can be deleted from this version, only by an explicit delete |
+| 2026-12-23 | S1 (a) criteria | **Approved:** AC-S1-01 to 08 at `codex/sb-a-criteria` `df855bb` (after Claude's reviews 1 and 2 in `docs/sandbox/reviews/`). With the criteria's questions: (1) the single file grows by **0 bytes** in slice (a); (2) a save's **key plus value** counts towards its 25,000-character limit; (3) a reopened save uses **your last vehicle choice** for it; (4) **two saves may share a name** |
 
 ## Still open
 - After slice (a): continue, adjust or stop.
