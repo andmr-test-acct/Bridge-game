@@ -14,7 +14,7 @@ The user commissioned an independent review after a friends-and-family play-test
 | 4 | **First steps** (provisional name M19b) | Guided Level 1 (U1), plain-English hints and cards (U3), Force Analysis discovery (U5). |
 | 5 | **Play-test** (P1) | Two or three fresh adults, no instructions, one on a real iPad. |
 | 6 | Decide after P1 | A separate Learn to play level and/or pre-built roads, only if P1 shows the need. |
-| 7 | **Resume M18:** M18b2, then M18c, then M18d1 and M18d2 | R1 decided and the R2 baseline taken (2026-12-23); build the R1 replay fix after M18c and before M18d1. Revise approved hint text in M18b2 to M18d2 to the new style before each is built (dated revisions, with the user's agreement). |
+| 7 | **Resume M18:** the R1 replay fix, then M18b2, then M18c, then M18d1 and M18d2 | R1 decided and the R2 baseline taken (2026-12-23); build the R1 replay fix once M19b2 has merged, before M18b2 (the user, 2026-12-23). Revise approved hint text in M18b2 to M18d2 to the new style before each is built (dated revisions, with the user's agreement). |
 | 8 | **M17** Replay (challenges and marks), with the sandbox of cleared levels (U7) planned alongside or straight after | The save checks (S1) come back with it. |
 
 The full order, including what comes after M17, is the "Build order (current)" table in `docs/PLANNING-SESSION.md`. Milestone numbers are provisional: M19 is the next free number. The user decides the final names when the criteria are written.
@@ -54,7 +54,7 @@ Observe first placement, first test, response to failure, finding help, editing,
 ## M18 resume checklist (paused after M18b3)
 - M18b2 (AC-M18-22 to 27): approved, no tests yet. Revise its hint text to the new style first (rules at the top of `docs/ideas/m19b-hint-wording.md`, with a "Why?" for hints 1 and 2). **In the same slice, reword the shipped Stone arch and Stone viaduct hints the same way** (the user, 2026-12-22; for example "Spring each arch" and "brace the panels"), after the play-test shows whether the style works. Probe each claim.
 - M18c (AC-M18-28 to 32): approved, no tests. New hint style from the start.
-- Before M18d1, after M18c: build the R1 replay fix, a small slice of its own (**decided 2026-12-23:** backward seeks are drawn from the kept frames). When planning it, take the AC-M7-01 and AC-M7-14 wording to the user (agreed in principle only), estimate its size, and settle the file size limit first. The R2 baseline is **done** (`docs/ideas/2026-12-long-span-baseline.md`).
+- Before M18b2, once M19b2 has merged: build the R1 replay fix, a small slice of its own (**decided 2026-12-23:** backward seeks are drawn from the kept frames; moved forward the same day). The AC-M7-01 and AC-M7-14 wording goes to the user first (agreed in principle only): `docs/ideas/replay-fix-criteria.md`. The file size limit no longer has to be settled before it, only before M18c. The R2 baseline is **done** (`docs/ideas/2026-12-long-span-baseline.md`).
 - M18d1 (AC-M18-33 to 37 and AC-M18-45) and M18d2 (AC-M18-38 to 44): approved, no tests. Revise their hint texts (Cable-stayed, Cantilever, Suspension) to the new style before writing tests (added 2026-12-22). AC-M18-45 (cable solver never throws, N1) ~~stays in M18d1~~ is built early, on the side lane, and so is the R2 baseline (the user, 2026-12-22; `docs/PLANNING-SESSION.md`, "The side lane").
 - No criterion ID changes. The status line in `docs/acceptance/README.md` for M18 is stale (it says M18a2 is being revised): fix it when M18 resumes.
 
@@ -73,7 +73,7 @@ Observe first placement, first test, response to failure, finding help, editing,
 | S2 Silent write failures | Confirmed defect | Backlog (save resilience) | Revises AC-M6-17 when scheduled |
 | S3 Save portability | Resilience | P1 check; export and import in the backlog | |
 | N1 Cable non-convergence | Defect | AC-M18-45 in M18d1 (approved) | |
-| R1 Backward replay | Performance | **Decided 2026-12-23:** draw from the kept frames; after M18c, before M18d1 | Revises AC-M7-01 and 14 (agreed in principle; wording when planned). Needs a size estimate and a settled size limit |
+| R1 Backward replay | Performance | **Decided 2026-12-23:** draw from the kept frames; after M19b2 merges, before M18b2 | Revises AC-M7-01 and 14 (agreed in principle; wording in `docs/ideas/replay-fix-criteria.md`) |
 | R2 Long spans | Performance | **Baseline taken 2026-12-23**; repeat after M18d1; AC-M18-43 in M18d2 | Partly covered. No real tablet yet (`docs/ideas/2026-12-long-span-baseline.md`) |
 | A1 Game coordinator | Architecture | Only inside a change that needs it (the guided Level 1 may) | No slice of its own |
 | A2 Level identity | Architecture | Covered by M18a1 (IDs unique across packs) | Rule for U7: no runtime index numbers in saves |
