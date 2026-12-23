@@ -1,6 +1,6 @@
 # M20b: The Test bar, the win panel and the hint panel, Acceptance Criteria
 
-**Status:** **draft, waiting for the user's approval** (written 2026-12-23). No tests are written, and nothing in earlier criteria is changed yet.
+**Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted and three changes ("Answers", at the end). The failing tests are written once M20a is merged.
 
 **Goal:** while a test runs you see your bridge and only the controls that work. After a pass you see how the cost compares with your best, and where you go next. Hints cover only the space they need.
 
@@ -16,10 +16,10 @@
 3. **Hint panel:** same place, only as tall as its text. It grows downwards and scrolls.
 4. Amber and green mean stress only. The accent is grape, `#5a2d82`. iPad targets are at least 44 × 44 px. Every `data-testid` stays.
 
-## Where the agreement meets the game as it is
-These are for you to decide; the numbers are the questions at the end.
+## Where the agreement met the game as it is
+All agreed; the numbers are the answers at the end.
 
-| What I found | What I propose | Question |
+| What was found | What's agreed | Answer |
 |---|---|---|
 | Without Reset, touch players would have no way to stop a test early (AC-M12-19) | Its button stays, in Test's place, and now reads **Back to build**. It keeps its test ID | 2 |
 | **Fit view** works during a test today, and it's on the toolbar | It moves to the Test bar | 2 |
@@ -35,7 +35,7 @@ These are for you to decide; the numbers are the questions at the end.
 - **New test ID:** `result-best`, the line about your best cost.
 - **`bestText(cost, assisted, before, after)`** (`src/scoring/best.ts`, no DOM) returns the line, or `''`. `before` and `after` are the saved best cost just before and just after this pass, or `null`.
 - **`Game.nextLevelName`** is the name for the Next button, or `null`. It's worked out from the same level that Next opens. Neither value goes into `ResultInfo`, so AC-M8-21 still holds.
-- **`TestSession.toggleSlow()`** switches slow motion on or off. `pause()`, `play()`, `slowMotion()` and `togglePause()` stay.
+- **`TestSession.toggleSlow()`** switches slow motion on or off, and never starts or pauses the run. `pause()`, `play()`, `slowMotion()` and `togglePause()` stay.
 - **Test hook:** nothing new. `getSim()`, `getCamera()`, `getLayout()` and `getDrawnStructure().piers` are enough.
 
 ---
@@ -52,17 +52,17 @@ These are for you to decide; the numbers are the questions at the end.
   - No amber or green in it, except in the stress key.
 
 - **AC-M20-29** `[Browser]` (agreed 1; revises AC-M13-01, AC-M14-34, AC-M20-19). **It fits, and the bridge doesn't move.**
-  - **One row,** 46 px high with compact rows and 56 px with tall ones (±0.5), from the start of the test until you're back in Build. *(Question 1. Measured on M20a's real toolbar.)*
+  - **One row,** 46 px high with compact rows and 56 px with tall ones (±0.5), from the start of the test until you're back in Build. *(Answer 1. Measured on M20a's real toolbar.)*
   - Every control is wholly inside it, none overlaps another and no word is cut off, with the longest title ("Bridges of the world 2 · Covered wooden truss"), "Slow-mo ¼×" on, and the longest outcome ("Success: every vehicle made it across"). The outcome may take two lines on the iPad. With touch, every button is at least 44 × 44 px. *Measured in the widest font: it all fits at the three sizes.*
   - **The camera is the same** before, during and after a test: the same centre and zoom, so every joint is drawn at the same point. *Measured: the same at 1366 × 768 and on the iPad.*
-  - **With Force Analysis open,** the bridge moves up when its bar closes and comes back with it, as today. *Measured: 36 px, on the laptop and the iPad. (Question 4)*
+  - **With Force Analysis open,** the bridge moves up when its bar closes and comes back with it, as today. *Measured: 36 px, on the laptop and the iPad. (Answer 4)*
   - **Back in Build,** every toolbar control is in the box it had before (within 0.5 px), and everything AC-M6-13 lists is as it was.
   - **Under 1000 px wide** (not a target) the row wraps, and nothing is cut off (AC-M12-17).
 
 - **AC-M20-30** `[Logic]` + `[Browser]` (agreed 1; revises AC-M5-16, AC-M5-24, AC-M14-33). **Pause, Play and Slow-mo.**
   - **One button** reads **Pause** with the pause icon while the test runs, and **Play** with the play icon while it's paused. Its width doesn't change. **Play carries on at the speed you had.**
-  - **Slow-mo ¼×** is on or off, and shows which (`aria-pressed`), paused or not. Pressing it changes the speed; if the test was paused, it also starts it again, as today.
-  - **Keys:** P pauses and plays. S now switches slow motion on and off. Esc goes back to Build, as Reset's did. T does nothing during a test, as today. In the replay, every key does what it did.
+  - **Slow-mo ¼×** is on or off, and shows which (`aria-pressed`), paused or not. Pressing it **only changes the speed:** a running test runs on, and a paused test stays paused until you press Play. *(Change A. Until now, pressing it started a paused test.)*
+  - **Keys:** P pauses and plays. S does what Slow-mo does, paused or not. Esc goes back to Build, as Reset's did. T does nothing during a test, as today. In the replay, every key does what it did.
   - Changing the speed during a test doesn't change the Speed you chose in the toolbar (AC-M5-24).
   - Once the run has stopped, none of them does anything.
 
@@ -103,11 +103,12 @@ These are for you to decide; the numbers are the questions at the end.
   - The guide's words, "Press **Next level** to carry on.", still match the button.
 
 - **AC-M20-34** `[Browser]` (agreed 2; revises AC-M13-01, AC-M18-05). **It fits, and clears the piers.**
-  - **Left:** the title; the collection's name; the stars and the cost on one line; your best; the hints used; the star targets; "New: Bridges of the world is open". **Right:** the buttons, or the banner and the buttons; under them, the line about help. The words don't change.
+  - **Left:** the title; the collection's name; the stars and the cost on one line; your best; the hints used; the star targets; "New: Bridges of the world is open". **Right:** the buttons, or the banner and the buttons; under them, the line about help. The words don't change, except between the star targets.
+  - **Each star target has a line of its own:** "★★ at $2,800 or less", then "★★★ at $2,350 or less", with no dot between them. *(Change B. Measured: the panel is no taller in any state, because the two together already took two lines.)*
   - **At most 680 px wide** (720 today), at the bottom left, as today.
   - **It never scrolls** at the three sizes, in any of the states below. The bottom band stays within its limits: 200 px on the laptop, 180 px on the iPad.
 
-    | State, in the wide test font | Today, iPad: height, and hidden below | Proposed: iPad | Proposed: 1280 × 720 |
+    | State, in the wide test font | Today, iPad: height, and hidden below | Agreed: iPad | Agreed: 1280 × 720 |
     |---|---|---|---|
     | A pass, with a best | 140 px (without the best) | 133 px | 133 px |
     | A pass that opens the collection, 4 hints used | 160 px | 152 px | 152 px |
@@ -117,7 +118,7 @@ These are for you to decide; the numbers are the questions at the end.
     | Over budget | 161 px | 155 px | 155 px |
     | A loss | 133 px | 115 px | 110 px |
 
-    *Measured 2026-12-23: today's on `main`, the proposed ones in the throwaway version. At 1366 × 768 they're the same as at 1280 × 720.*
+    *Measured 2026-12-23: today's on `main`, the agreed ones in the throwaway version. At 1366 × 768 they're the same as at 1280 × 720.*
   - **It covers no part of a pier you've bought,** after a pass without help on any main or world level, at the three sizes (within 1 px). *Measured on the three levels with piers, with their reference bridges: clear on all three. Today River crossing's pier is covered at every size: 68 px of its foot at 1280 × 720, 66 px at 1366 × 768 (a 5 px strip) and 1 px on the iPad.*
   - Its supports are clear too. *Measured on all 13 levels.*
   - **Not promised:** the outline of a pier you haven't bought; a view you've moved yourself; the taller panels, with hints or help.
@@ -132,20 +133,28 @@ These are for you to decide; the numbers are the questions at the end.
   - Hidden hints ("Show hints (2)") take one button's height.
   - *Measured on River crossing, whose description is long:*
 
-    | | Laptop 1366 × 768: today, proposed | iPad: today, proposed |
+    | | Laptop 1366 × 768: today, agreed | iPad: today, agreed |
     |---|---|---|
     | One hint | 459, **165 px** | 402, **212 px** |
     | One hint, "Why?" open | 459, **218 px** | 402, **282 px** |
     | Hints hidden | 459, **37 px** | 402, **52 px** |
-    | Two hints | 459, **342 px** | 402, scrolls |
-    | All four, and "Why this works" | 459, scrolls | 402, scrolls |
+    | Two hints | 459, **342 px** | 402, 419, scrolls |
+    | All four, and "Why this works" | 459, 476, scrolls | 402, 419, scrolls |
+
+    *The full height is 17 px more than today, because the description above it is a line shorter (AC-M20-38).*
   - **The space below it is the scene:** you can build, pan and zoom there. Today the empty panel is in the way.
   - **The bridge doesn't move** when the panel grows, shrinks or hides: the scene is framed as if the panel had its full height, as today. *Measured: the free rectangle is the same in all of these.* Folding the whole left rail away still frames the scene again, as today.
 
 ## The rest
 
+- **AC-M20-38** `[Logic]` (change C; revises AC-M16-08). **River crossing says once what piers cost.**
+  - Its description is "A 16 m river, shallow by the banks and deep in the middle."
+  - So the level note reads: "A 16 m river, shallow by the banks and deep in the middle. Piers cost more in deeper water: $1,400, plus $500 for each metre of water. To buy a pier, …", and "Piers cost more in deeper water" is in it exactly once.
+  - Nothing else in the level changes: its hints, "Why this works", costs, budget, stars and calibration.
+  - *Not in this change:* Heavy river's description ends "and piers cost more in deeper water", just before the same sentence.
+
 - **AC-M20-36** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,600 bytes** larger than `main` before this slice, and at most **400,000 bytes**. The overall limit stays 430,000.
-  - *Measured 2026-12-23:* a throwaway version of the whole slice adds **3,120 bytes** to M20a's build (395,068 to 398,188). It has everything above, except the last row of the table in AC-M20-32 and the wrap under 1000 px. That leaves just under 500 bytes for those two and for play-test changes.
+  - *Measured 2026-12-23:* a throwaway version of the whole slice adds **3,128 bytes** to M20a's build (395,068 to 398,196), with the three changes in it. It has everything above, except the last row of the table in AC-M20-32 and the wrap under 1000 px. That leaves just under 500 bytes for those two and for play-test changes.
   - Today that would allow 395,068 + 3,600 = 398,668. The 400,000 leaves room for M20a's own play-test changes: it may reach 396,166, and 396,166 + 3,600 = 399,766.
 
 - **AC-M20-37** `[Manual]`. **You sign off M20b,** on a laptop and on a real iPad (the list is under "Manual sign-off").
@@ -161,6 +170,7 @@ These are for you to decide; the numbers are the questions at the end.
 | Test pressed by T from the compare view, or with the grid menu open | Both close, as today | 28 |
 | The vehicle picker, in the sandbox | Out of reach during a test. The choice is kept | 28 |
 | A test started in slow motion | Slow-mo shows as on. Press it for normal speed | 30 |
+| Slow-mo pressed while paused | The speed changes, and the test stays paused | 30 |
 | Pause in slow motion, then Play | Carries on in slow motion | 30 |
 | Pausing between the outcome and the panel | Works, as today | 30 |
 | Double click on Test, or on Back to build | Counts once | 31 |
@@ -179,16 +189,17 @@ These are for you to decide; the numbers are the questions at the end.
 
 ---
 
-## Earlier criteria these change (proposed, not agreed yet)
-IDs don't change. Nothing is marked in the files until you agree.
+## Earlier criteria these change (agreed 2026-12-23)
+IDs don't change. They're all marked "*Revised 2026-12-23 (M20b; the user agreed)*" in their own files. The size targets are marked by the build.
 
 | Criterion | Now | After |
 |---|---|---|
-| AC-M5-16 | Pause stops time, Play goes back to normal speed | One button. Play carries on at the speed you had. Slow-mo switches on and off |
+| AC-M5-16 | Pause stops time, Play goes back to normal speed | One button. Play carries on at the speed you had. Slow-mo switches on and off, and leaves a paused test paused |
 | AC-M5-17, AC-M5-20 | "Reset" returns to Build | The same button, reading "Back to build" |
 | AC-M5-22 | After the run stops, only Reset still works | The result panel's Back to build does. The Test bar's buttons go |
 | AC-M5-24 | Pause, Play and Slow-mo change the speed during a run | Pause/Play doesn't change it. Slow-mo does |
-| AC-M6-13 | The Test bar's Reset ends a test early. After a win the panel shows the cost and the star targets | "Back to build" ends it. Your best cost is added |
+| AC-M6-13 | The Test bar's Reset ends a test early. After a win the panel shows the cost and the star targets | "Back to build" ends it. Your best cost is added. Each star target has its own line |
+| AC-M7-05 | The replay's Pause, Play and Slow-mo work "as in the Test bar" | They work as they do now. Only the Test bar changes |
 | AC-M7-09 | The toolbar stays, disabled, in the replay. "Reset" gives no result panel | The toolbar isn't shown. The button's new name |
 | AC-M12-17, AC-M12-19 | Name Pause, Play, Slow-mo and Reset | The new names |
 | AC-M13-01 | The result panel may be 720 px wide. The top bar has one height | 680 px. During a test the top bar is one row |
@@ -198,15 +209,16 @@ IDs don't change. Nothing is marked in the files until you agree.
 | AC-M14-30 | The Test bar is a floating panel with its own outline and corners | It's part of the top bar |
 | AC-M14-31, AC-M14-33 | Reset has the stop icon. Test bar icons are 16 px. Pause and Play are two buttons | Back to build has no icon and is a main button. 14 px, like the toolbar. One button with two icons |
 | AC-M14-34, AC-M14-35 | The top bar keeps its height, and Hint shows in Test mode | One row during a test, and Hint isn't shown |
+| AC-M16-08 | River crossing's description ends "Piers cost more in deeper water." | Without that sentence: the level note says it next |
 | AC-M18-05 | "New: Bridges of the world is open" is in the left column | The same column, now always in view |
 | AC-M20-17, AC-M20-19 | The toolbar's rules in Test mode and the replay | For Build only. During a test, AC-M20-28 and 29 |
 | Size targets of earlier slices | 398,000 after M20a | 400,000, as each slice has done |
 
-**Checked and unchanged:** AC-M5-15 (stress colours), AC-M5-21 (Force Analysis uses the same vehicle), AC-M6-14 (the banner), AC-M7-01 to 07 (the replay, except as above), AC-M13-02 and 13 (framing), AC-M14-32 (no dimming), AC-M18-16 to 18 (cards and the book), AC-M19-17 and 18 (the guide's words).
+**Checked and unchanged:** AC-M5-15 (stress colours), AC-M5-21 (Force Analysis uses the same vehicle), AC-M6-14 (the banner), AC-M7-01 to 04, 06 and 07 (the replay), AC-M13-02 and 13 (framing), AC-M14-32 (no dimming), AC-M18-16 to 18 (cards and the book), AC-M19-17 and 18 (the guide's words).
 
 ### Tests that change
 *Found by running them, 2026-12-23,* against an earlier throwaway version, with M20a's patch in place and a rough copy of its toolbar, because the real one wasn't pushed yet. They haven't been run again on the real toolbar; the measurements and mock-ups have. **Of the 791 earlier browser tests, 733 passed and 58 failed:**
-- **35 because of M20b.** Every one comes from a change proposed here (the table below).
+- **35 because of M20b.** Every one comes from a change agreed here (the table below).
 - 11 are size targets, over because the throwaway M20a is bigger than the real one may be.
 - 8 come from the throwaway toolbar itself, and fail without M20b too.
 - 4 came from a first version of the double-click rule. They pass with the rule in AC-M20-31.
@@ -215,7 +227,7 @@ After the win panel was rearranged, the 281 tests nearest to it ran again: no ne
 
 | Tests (`tests/acceptance/` unless it says) | Fail | What changes |
 |---|---|---|
-| `m05/run-end`, `m05/test-mode`, `m06/result`, `m07/opening`, `m07/frames`, `m12/layout`; `tests/e2e/wf03-test` | 10 | They press `sim-play` to leave slow motion, or expect Pause and Play side by side. One shared helper sets the speed, and works before and after |
+| `m05/run-end`, `m05/test-mode`, `m06/result`, `m07/opening`, `m07/frames`, `m12/layout`; `tests/e2e/wf03-test` | 10 | They press `sim-play` to leave slow motion, expect Pause and Play side by side, or expect Slow-mo to start a paused test. One shared helper sets the speed, and works before and after |
 | `m13/layout` | 4 | The toolbar's boxes are compared in Build only. The hint panel ends with its text |
 | `m14/chrome-buttons`, `chrome-icons`, `chrome-panels` | 9 | The Test bar's corners and icon size, and it isn't a floating panel. Back to build has no icon |
 | `m14/chrome-fit` | 4 | The top bar's height during a test (3). The explanation is taller beside a result, so its Close button is scrolled to a different place (1) |
@@ -239,14 +251,14 @@ After the win panel was rearranged, the 281 tests nearest to it ran again: no ne
 8. **The hint panel on the Stone arch,** under M20a's grid message. *Measured: with one and with two hints it fits without scrolling, at the three sizes.*
 
 ## Implementation tests expected
-- **Unit:** `bestText`'s table; `toggleSlow` from each state; `nextLevelName` for every level and save; the band and bar heights in `layout.ts`.
+- **Unit:** `bestText`'s table; `toggleSlow` from each state, paused included; River crossing's level note; `nextLevelName` for every level and save; the band and bar heights in `layout.ts`.
 - **Integration:** a pass, a cheaper pass, a dearer pass and a pass with help on one level, with the saved best after each.
 - **E2E:** one journey: test in slow motion, pause, play, back to normal, pass, read the best, go on by Next level, and come back for a cheaper pass.
 
 ## Manual sign-off
 **Laptop**
 1. Start a test and stop it, a few times. Does the bridge stay still? Is the change of bars calm?
-2. Pause, play, slow motion on and off, by mouse and by P and S. Is it clear which speed you're at?
+2. Pause, play, slow motion on and off, by mouse and by P and S. Press Slow-mo while paused: the test stays paused, and Play goes on in slow motion. Is it clear which speed you're at?
 3. Double-click Test. The test runs.
 4. Pass a level, then pass it for less, then for more. Does each line about your best make sense?
 5. Is the Next button's name welcome, and is the button still the obvious one?
@@ -265,19 +277,24 @@ After the win panel was rearranged, the 281 tests nearest to it ran again: no ne
 | File (`docs/design/mockups/`) | Shows |
 |---|---|
 | `m20b-test-bar-laptop.jpg`, `-ipad.jpg` | Build, then the test running, paused in slow motion, the outcome, and the replay |
-| `m20b-test-bar-heights.jpg` | Question 1: one row high, or as tall as the toolbar |
+| `m20b-test-bar-heights.jpg` | Answer 1: one row high (agreed), or as tall as the toolbar |
 | `m20b-win-panel-laptop.jpg`, `-ipad.jpg` | A first pass, a new best, not your best, and the last level of a collection |
 | `m20b-hint-panel-laptop.jpg`, `-ipad.jpg` | One hint, and all four with "Why this works" open |
 
-## Questions for you
-1. **How tall is the Test bar?** **Recommended: one row high** (46 px on the laptop, 56 px on the iPad), so you see 38 to 48 px more of the scene. Or as tall as the toolbar (84 and 104 px), so the edge of the bar doesn't move, but half of it is empty.
-2. **What's in it?** **Recommended:** the clock, title, Fit view, stress key and outcome; then Pause, Slow-mo and **Back to build**, in Test's place. The budget is hidden during a test: the result panel shows the cost.
-3. **Speed: Slow-mo switches on and off, and Play carries on at the speed you had.** **Recommended: yes.** The S key does the same. The replay keeps its three buttons.
-4. **With Force Analysis open, the bridge moves 36 px when a test starts,** today too. **Recommended: leave it.** Holding it still would put the feet of the piers under the win panel.
-5. **The win panel's new arrangement,** 680 px wide instead of 720. **Recommended: yes.** It's what lets the best cost in without covering a pier or hiding text.
-6. **The words about your best,** as in AC-M20-32. **Recommended: yes,** to be checked in the play-test. After a loss or over budget there's no line.
-7. **The Next button: "Next level: River crossing".** **Recommended: yes.** "Next: River crossing" is shorter, but the guide says "Press Next level".
-8. **Focus and double clicks,** as in AC-M20-31. **Recommended: yes.**
-9. **Size:** at most 3,600 bytes more, and 400,000 in all. **Recommended: yes.** It's more than the first estimate of 2,000 to 3,000, because the panel had to be rearranged.
-10. **One slice or two?** **Recommended: one.** Seven of the ten criteria are small and share the same screens and tests. If you'd rather have two: the Test bar (AC-M20-28 to 31) first, then the two panels (AC-M20-32 to 35).
-11. **The changes to earlier criteria and tests,** as listed. **Recommended: yes.**
+## Answers (the user, 2026-12-23)
+1. **The Test bar is one row high:** 46 px on the laptop, 56 px on the iPad.
+2. **What's in it:** the clock, title, Fit view, stress key and outcome; then Pause, Slow-mo and Back to build, in Test's place. The budget is hidden during a test.
+3. **Slow-mo switches on and off, and Play carries on at the speed you had.** The S key does the same. The replay keeps its three buttons.
+   - **Change A:** pressing Slow-mo while paused only changes the speed. The test stays paused until Play.
+4. **With Force Analysis open, the bridge still moves 36 px** when a test starts, as today.
+5. **The win panel's new arrangement,** 680 px wide.
+   - **Change B:** each star target has its own line, if the panel gets no taller. *Measured: it gets no taller.*
+6. **The words about your best,** as in AC-M20-32, checked in the play-test.
+7. **"Next level: River crossing".**
+8. **Focus and double clicks,** as in AC-M20-31.
+9. **Size:** at most 3,600 bytes more, and 400,000 in all.
+10. **One slice.**
+11. **The changes to earlier criteria and tests,** as listed.
+12. **Change C:** River crossing's description said "Piers cost more in deeper water" twice, counting the level note's own sentence. Now it's once (AC-M20-38).
+
+The tests are written once M20a is merged into `main`.

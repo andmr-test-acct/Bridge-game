@@ -70,6 +70,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Layout: fixed places for panels
 - **AC-M13-01** `[Browser]` (§2, decision 6; brief §0). **Every panel has a fixed place.**
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* the result panel is at most 680 px wide (AC-M20-34). From the start of a test until you're back in Build, the top bar is one row high (AC-M20-29).
   - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* in the top bar, the title comes after Levels and the HUD sits under Test (AC-M20-17). The top bar is at most 96 px with compact rows, and 104 px with touch at any width (AC-M20-19).
   - *Revised 2026-12-07 (the user's agreement, from M13b's CI run):* the result panel in the bottom band may be up to 720 px wide (was 560 px in the build), so its text and buttons fit the band with the test font; it stays between the rails.
   - **The top bar**, at the top, holds the level title on the left, the toolbar, and the HUD on the right. It's at most two rows high: at most 104 px on the iPad and at most 96 px at 1280 × 800.
@@ -97,6 +98,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Fit view has no keyboard shortcut, so AC-M12-19 needs nothing extra.
   - *Revised by AC-M14-38 (2026-12-08; added 2026-12-09):* the framed box is the scene of interest widened on the right to leave room for the goal flag's cloth past its pole (`max(30, flagClothPx(zoom).width + 6)` px, revised 2026-12-09); centring and the largest zoom apply to that box.
 - **AC-M13-03** `[Browser]` (audit #7; revises AC-M12-06 and AC-M12-13). **The toolbar and the HUD don't move.**
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* in Test mode, on the result panel and in the replay the toolbar isn't shown. Its controls come back in the same places (AC-M20-28, 29). Nothing moves in Build, as before.
   - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* the widest case the HUD must fit is AC-M20-19's. The rule that nothing moves stays, for the controls.
   - *Revised 2026-12-07 (the user's agreement, from the M13b build):* AC-M13-03 is built and checked in slice M13c, not M13b, because its Delete-label case needs AC-M13-09's "Sell pier ($1,500)" label. The criterion and its test are unchanged; the test stays failing until M13c.
   - Every toolbar control has the same bounding box (within 0.5 px) in each of these states:
@@ -120,6 +122,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - In the sandbox it reads "Sandbox", and on a custom level, just its name.
   - The result panel's title (`result-title`) holds two parts: `result-level`, the same text, and `result-status`. The status is "Passed!", "Not passed", or "Not passed — over budget by $X", the wording M6 had for the whole title.
 - **AC-M13-05** `[Browser]` (audit #2). **The hint panel fits its rail and never hides its content.**
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* the hint panel is only as tall as its text, up to the rail's full height; then it scrolls as before (AC-M20-35).
   - The hint panel takes the left rail's full height below the level note. It isn't capped at 26 % of the height any more. It scrolls inside the rail.
   - **When a hint is revealed**, the panel scrolls so the new hint's item is fully in view. That includes hint 4's buttons: **Load into editor**, **Why this works** and **Compare with my design**.
   - **When there's more below** what's in view, `hint-more` ("More below ▾") shows at the bottom edge of the panel. Tapping it scrolls down one hint.
@@ -215,6 +218,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Leaving the replay for the result panel shows that same frame again.
   - The camera doesn't move. The failed member or anchor lies inside the free scene rectangle, not under the bottom band. If it would be under the band, the camera shifts up by the least amount needed.
 - **AC-M13-14** `[Browser]` (audit #10; revises AC-M6-13's button order and AC-M9-13's layout). **The result panel points you forward.**
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* the button reads "Next level: {name}" (AC-M20-33).
   - **After a pass with a next level:** **Next level** (`result-next`) is the main button. It's first in the row, has the `primary` class and has keyboard focus, so Enter goes to the next level. **Back to build** comes second and isn't primary.
   - **Otherwise**, **Back to build** is the main button, as before.
   - **Explain** (`result-explain`) is an ordinary button in the same row, the size of the others, not a full-width box. The row's order after a loss is: Back to build, Explain, Replay, Level select.
