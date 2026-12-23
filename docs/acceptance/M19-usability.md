@@ -393,5 +393,5 @@ It revises AC-M7-01, 02, 14 and 15 and AC-M9-19 (marked in their files 2026-12-2
 
 `LastResult` gains `fell?: boolean`: in that run a vehicle fell, and no piece or anchor broke. The game sets it when the run ends, from the run itself. Left out, it means false. `guideStep`'s signature doesn't change, and there are no new test IDs.
 
-- **AC-M19-29** `[Browser]` (AC-M14-27). **Size.** The single file is at most **1,000 bytes** larger than M18b2 measured (369,284), and at most **371,000**. *Revised 2026-12-23 (the user agreed; was 370,000): M18b2 grew after its play-test and left 716 bytes.* *Measured 2026-12-23 (build):* 369,828 bytes (+544).
+- **AC-M19-29** `[Browser]` (AC-M14-27). **Size.** The single file is at most **1,300 bytes** larger than M18b2 measured (369,284), so **370,584**, and at most **371,000**. *Revised 2026-12-23 (the user agreed; was 370,000): M18b2 grew after its play-test and left 716 bytes.* *Revised 2026-12-23 (the user agreed; was 1,000 bytes, 370,284): your play-test's fix, wood no longer cutting the road, didn't fit.* *Measured 2026-12-23 (build):* 370,498 bytes (+1,214).
 - **AC-M19-30** `[Manual]`. **Your play-test of the guide fixes,** on a laptop and an iPad (section 8 of the decisions file), before new players try it.
