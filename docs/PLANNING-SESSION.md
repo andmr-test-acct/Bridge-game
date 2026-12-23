@@ -14,7 +14,7 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 - Tests: `tests/acceptance/m18/` `train*`, `railway-truss-*`, `world-wording-b2`, `steel-road-cards`, `size-m18b2`.
 - Fixtures for the build: `tests/fixtures/m18/railway-truss-draft.json` (add the words, then calibrate), `levels-wrong/railway-truss.json`, `known-designs/railway-truss.json`. The build adds `railway-truss/reference` and `wrong/railway-truss` to `hashes-world.json`.
 
-**Next task, once the replay fix has merged:** set M18b2's size target to **370,000** (AC-M18-57 and `size-m18b2.spec.ts`, now 369,500), and add the five older size tests to M18b2's patch at 370,000 (`tests/m18-updates/README.md`). Then M18b2 can be built.
+**Next task, once the replay fix has merged:** set M18b2's size target to **370,000** (AC-M18-57 and `size-m18b2.spec.ts`, now 369,500), and add the five older size tests to M18b2's patch at 370,000 (`tests/m18-updates/README.md`). Then M18b2 can be built. The patch was checked against a throwaway version of the feature, whose single file was **368,159** bytes with M19b2 in it; the replay fix may add up to 500, leaving about 1,300 under 370,000.
 
 **Starting a planning chat:**
 1. **Model:** Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
