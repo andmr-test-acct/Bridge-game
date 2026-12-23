@@ -34,8 +34,10 @@
 
 ## Flow and progression
 - **AC-M6-06** `[Browser]` (§2). Main menu → Level select → Build → Test → Result → (Back to build | Next | Level select) all work. *Retry removed 2026-11-22 (M8 play-testing).* The browser's Back button takes you back one screen. Esc does too on menus and the result panel. In Build, Esc keeps its building meaning (cancel a placement or clear a selection), and a **Levels** button goes back to level select.
+  - *Revised 2026-12-23 (M20c; the user agreed), from the build of M20c1:* **Continue** also goes straight from the opening to Build (AC-M20-02).
 - **AC-M6-07** `[Browser]` (§2). On a fresh profile, only level 1 is unlocked. Passing level N with at least ★ unlocks level N+1. Locked levels can't be opened.
 - **AC-M6-08** `[Browser]` (§2). Level select shows, for each level, the best number of stars earned, whether it's locked, and the space reserved for the assisted badge (used in M8).
+  - *Revised 2026-12-23 (M20c; the user agreed), from the build of M20c2:* a locked level shows its number and a padlock only, with no stars or name (AC-M20-09).
   - *Revised by AC-M13-15 (2026-11-30):* an unplayed tile reads "Not played yet", semi-solid stars are half-filled, and a key explains them.
 
 ## Objectives and scoring

@@ -169,14 +169,15 @@ for (const vp of VIEWPORTS) {
   });
 }
 
-test('AC-M14-30: the storage notice is a panel too, and keeps its box', async ({ page }) => {
+test('AC-M14-30: the storage notice is a panel too, and keeps its size', async ({ page }) => {
   await page.setViewportSize(V_LAPTOP.size);
   await openWithoutStorage(page, build.url());
   const [f] = await factsOf(page, '[data-testid="storage-notice"]');
   expectPanel(f, 'storage-notice');
   const was = BASELINE.laptop['storage-notice']['storage-notice#1'];
   expect(f.style.borderTop, 'restyled').toBe(`2px solid ${INK_RGB}`);
-  expect([f.rect.x, f.rect.y, f.rect.width, f.rect.height].map((v, i) => near(v, was[i], 0.5)), 'box as before').toEqual([true, true, true, true]);
+  // M20c1 revision: it may sit elsewhere up and down, to keep clear of the opening's title and buttons (AC-M20-02).
+  expect([f.rect.x, f.rect.width, f.rect.height].map((v, i) => near(v, [was[0], was[2], was[3]][i], 0.5)), 'size as before').toEqual([true, true, true]);
 });
 
 for (const vp of VIEWPORTS) {
