@@ -1,24 +1,25 @@
-// M19b2 acceptance: the guide fits (AC-M19-21, browser part): at 1280 × 720 and 1024 × 768 every step's text is fully visible,
-// the panel and rings cover no toolbar control, and the toolbar's boxes don't move.
+// M19b2 acceptance: the guide fits (AC-M19-21, browser part; revised 2026-12-23 after the play-test): at 1280 × 720 and 1024 × 768
+// every step's text is fully visible; the card covers no toolbar control, Force Analysis bar, hint, result or test bar, nor the
+// bridge from the lower supports to 2 m above the road; the marks cover no toolbar control; and the toolbar's boxes don't move.
 //
 // Contract: tests/acceptance/m19/support/guide.ts and tests/support/hook-m19b2.ts. "Don't move" is checked against the same
 // screen with the guide skipped.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { byTestId, loadFixture, useTestBuild } from '../../support/game';
-import { guideRings } from '../../support/hook-m19b2';
+import { guideMarks } from '../../support/hook-m19b2';
 import { useDesign } from '../../support/loop';
-import { IPAD, IPAD_LANDSCAPE } from '../../support/touch';
-import { expectGuide, mouseHand, openFirstCrossing, panel, test_, touchHand, type Hand } from './support/guide';
-import { CLOSE, DONE, forces, OVER_LIMIT, RETEST, ROAD, TEST, TOPS, triangles, type Pointer } from './support/guide-texts';
+import { expectTouchable, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
+import { expectGuide, mouseHand, openWelcome, panel, screenOf, test_, touchHand, welcome, type Hand } from './support/guide';
+import { CLOSE, DONE, FELL, FORCES, inspect, OVER_LIMIT, RETEST, ROAD, stopNote, TEST, tops, triangles, WOOD, type Pointer } from './support/guide-texts';
 import { toolbarBoxes, type Box, type Boxes } from './support/slice2-toolbar';
 
 const build = useTestBuild();
 
 const meet = (a: Box, b: Box) => a.x < b.x + b.width - 0.5 && b.x < a.x + a.width - 0.5 && a.y < b.y + b.height - 0.5 && b.y < a.y + a.height - 0.5;
 
-/** Text in the panel that's cut off in width or height: by the screen, or by any box around it that hides its overflow. */
-const clippedText = (page: Page) =>
-  panel(page).evaluate((root) => {
+/** Text in a card that's cut off in width or height: by the screen, or by any box around it that hides its overflow. */
+const clippedText = (card: Locator) =>
+  card.evaluate((root) => {
     const out: string[] = [];
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -43,33 +44,40 @@ const clippedText = (page: Page) =>
     return out;
   });
 
-async function expectFits(page: Page, where: string, toolbar: Boxes) {
+/** What the card must never cover, besides the toolbar, when it's showing. */
+const PANELS = ['analysis-bar', 'hint-panel', 'result-panel', 'sim-bar', 'message'];
+
+async function expectFits(page: Page, where: string, toolbar: Boxes, card = panel(page)) {
   const vp = page.viewportSize()!;
-  const box = (await panel(page).boundingBox())!;
-  const rail = (await byTestId(page, 'left-rail').boundingBox())!;
+  const box = (await card.boundingBox())!;
   expect(box.x, where).toBeGreaterThanOrEqual(0);
-  expect(box.y, where).toBeGreaterThanOrEqual(rail.y - 0.5);
-  expect(box.x + box.width, where).toBeLessThanOrEqual(rail.x + rail.width + 0.5);
+  expect(box.x + box.width, `${where}: inside the screen`).toBeLessThanOrEqual(vp.width + 0.5);
   expect(box.y + box.height, `${where}: inside the screen`).toBeLessThanOrEqual(vp.height + 0.5);
-  expect(await clippedText(page), `${where}: text cut off`).toEqual([]);
-  const rings = await guideRings(page);
-  const canvas = (await byTestId(page, 'scene-canvas').boundingBox())!;
+  expect(await clippedText(card), `${where}: text cut off`).toEqual([]);
   const now = await toolbarBoxes(page);
+  const canvas = (await byTestId(page, 'scene-canvas').boundingBox())!;
+  const marks = (await guideMarks(page)).map((m) => ({ x: canvas.x + m.screen.x - m.radius, y: canvas.y + m.screen.y - m.radius, width: 2 * m.radius, height: 2 * m.radius }));
   for (const [id, b] of Object.entries(now)) {
-    expect(meet(box, b), `${where}: the panel covers ${id}`).toBe(false);
-    for (const r of rings) {
-      const ring = { x: canvas.x + r.screen.x - r.radius, y: canvas.y + r.screen.y - r.radius, width: 2 * r.radius, height: 2 * r.radius };
-      expect(meet(ring, b), `${where}: a ring covers ${id}`).toBe(false);
-    }
+    expect(meet(box, b), `${where}: the card covers ${id}`).toBe(false);
+    for (const mark of marks) expect(meet(mark, b), `${where}: a mark covers ${id}`).toBe(false);
     const was = toolbar[id];
     if (was) for (const k of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(b[k] - was[k]), `${where}: ${id} ${k} moved`).toBeLessThanOrEqual(0.5);
+  }
+  for (const id of PANELS) {
+    const p = byTestId(page, id);
+    if ((await p.count()) && (await p.isVisible())) expect(meet(box, (await p.boundingBox())!), `${where}: the card covers ${id}`).toBe(false);
+  }
+  for (const mark of marks) expect(meet(box, mark), `${where}: the card covers a mark`).toBe(false);
+  if (!(await byTestId(page, 'result-panel').isVisible())) {
+    const [a, b] = [await screenOf(page, { x: 0, y: 2 }), await screenOf(page, { x: 8, y: -2 })];
+    expect(meet(box, { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y }), `${where}: the card covers the bridge`).toBe(false);
   }
 }
 
 async function walk(page: Page, hand: Hand, pointer: Pointer) {
   const fixture = (name: string) => useDesign(page, loadFixture(`m19/${name}.json`));
   // The toolbar with no guide, then bring the guide back.
-  await byTestId(page, 'guide-skip').click();
+  await byTestId(page, 'guide-decline').click();
   const toolbar = await toolbarBoxes(page);
   expect(Object.keys(toolbar).length, 'fixture check: toolbar controls').toBeGreaterThan(8);
   await byTestId(page, 'guide-again').click();
@@ -81,39 +89,70 @@ async function walk(page: Page, hand: Hand, pointer: Pointer) {
   await at(1, ROAD);
   await fixture('road-only');
   await at(2, TEST);
+  expect(await test_(page, hand), 'fixture check: fails').toBe(false);
+  await at(null, FELL);
+  await hand.press('result-back');
+  await at(3, WOOD);
   await fixture('one-triangle');
   await hand.press('material-wood');
-  await at(3, triangles(1, pointer));
-  expect((await guideRings(page)).length, 'fixture check: rings').toBeGreaterThan(0);
+  await at(3, triangles(1, 1, pointer));
+  expect(await guideMarks(page), 'fixture check: marks').toHaveLength(3);
+  // The longest card: a step and the line on how to stop.
+  await hand.at({ x: 2, y: 0 });
+  await expect(panel(page)).toContainText(stopNote(pointer));
+  await at(3, triangles(2, 1, pointer));
+  await hand.press('cancel-placement');
   await fixture('loose-tops');
-  await at(4, TOPS);
-  expect((await guideRings(page)).length, 'fixture check: rings').toBeGreaterThan(0);
-  await fixture('joined-half-metre');
-  await at(5, forces(pointer));
+  await at(4, tops(1, pointer));
+  expect(await guideMarks(page), 'fixture check: marks').toHaveLength(4);
+  await hand.press('hint-button');
+  await expect(byTestId(page, 'hint-panel'), 'fixture check: a hint is open').toBeVisible();
+  await at(4, tops(1, pointer));
+
+  await fixture('joined-1.5m');
+  await at(5, FORCES);
   await hand.press('analysis-toggle');
-  await hand.look({ x: 4, y: 0.5 });
+  await at(5, inspect(pointer));
+  // Inspected on this bridge, not the 0.5 m one: there every point is within a finger of a joint (revised 2026-12-23, agreed).
+  await hand.look({ x: 4, y: 1.5 });
+  await at(6, RETEST);
+  await fixture('joined-half-metre');
   await at(6, OVER_LIMIT);
   await hand.press('analysis-toggle');
   expect(await test_(page, hand), 'fixture check: fails').toBe(false);
-  await expectGuide(page, 6, CLOSE);
+  await at(null, CLOSE);
   await hand.press('result-back');
   await fixture('joined-1.5m');
   await at(6, RETEST);
   expect(await test_(page, hand), 'fixture check: passes').toBe(true);
-  await expectGuide(page, null, DONE);
+  await at(null, DONE);
 }
 
-test('AC-M19-21: laptop 1280 × 720: every step fits and covers no toolbar control', async ({ page }) => {
+/** The welcome card: whole, off the toolbar, and out of the way of nothing else yet, since nothing is built. */
+async function welcomeFits(page: Page) {
+  const box = (await welcome(page).boundingBox())!;
+  const vp = page.viewportSize()!;
+  expect(await clippedText(welcome(page))).toEqual([]);
+  expect(box.x >= 0 && box.x + box.width <= vp.width && box.y + box.height <= vp.height, 'inside the screen').toBe(true);
+  for (const [id, b] of Object.entries(await toolbarBoxes(page))) expect(meet(box, b), `the welcome card covers ${id}`).toBe(false);
+}
+
+test('AC-M19-21: laptop 1280 × 720: every step fits and covers nothing you need', async ({ page }) => {
   test.setTimeout(90_000);
-  await openFirstCrossing(page, build.url());
+  await openWelcome(page, build.url());
+  await welcomeFits(page);
   await walk(page, mouseHand(page), 'mouse');
 });
 
 test.describe('iPad (touch)', () => {
   test.use(IPAD);
-  test('AC-M19-21: iPad 1024 × 768: every step fits and covers no toolbar control', async ({ page }) => {
+  test('AC-M19-21: iPad 1024 × 768: every step fits and covers nothing you need, and its buttons are big enough to tap', async ({ page }) => {
     test.setTimeout(90_000);
-    await openFirstCrossing(page, build.url(), IPAD_LANDSCAPE);
-    await walk(page, await touchHand(page), 'touch');
+    await openWelcome(page, build.url(), IPAD_LANDSCAPE);
+    await welcomeFits(page);
+    await expectTouchable(page, welcome(page).locator('button'));
+    const hand = await touchHand(page);
+    await walk(page, hand, 'touch');
+    await expectTouchable(page, panel(page).locator('button'));
   });
 });

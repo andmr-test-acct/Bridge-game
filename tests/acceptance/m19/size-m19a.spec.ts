@@ -1,3 +1,4 @@
+// M19b2 revision, 2026-12-23: the size target is 362,000 bytes (AC-M19-21, after the play-test). Was 356,898, and 353,338 before that.
 // M19b1 revision, 2026-12-22: the size target is 353,338 bytes (M19a measured 348,338 + 5,000, AC-M19-15). Was 348,663.
 // M19a slice 2 acceptance: the shipped single file stays small (AC-M19-08, the size half). No page is opened.
 //
@@ -11,9 +12,9 @@ import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
 const LIMIT = 370_143;
-const TARGET_M19A = 353_338; // M19b1 revision
+const TARGET_M19A = 362_000; // M19b2 revision: was 353_338
 
-test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 353,338 bytes and within the 370,143 limit', () => { // M19b1 revision
+test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 362,000 bytes and within the 370,143 limit', () => { // M19b2 revision
   const file = requireBuild('single');
   const html = fs.readFileSync(file, 'utf8');
   expect(html.includes('tool-erase'), 'fixture check: a build with Erase').toBe(true);
