@@ -185,7 +185,7 @@ IDs don't change. Each would get "*Revised (M20a; the user agreed)*" with the da
 **Checked and unchanged:** AC-M12-06 (Cancel), AC-M5-20, 21 and 24 (the vehicle and the speed), AC-M6-23 (the level note), AC-M13-02 (framing), AC-M18-06 (which materials show), AC-M19-13 (Force Analysis and Erase), AC-M19-17 and 18 (the guide's words and outlines).
 
 ### Tests that change
-*Found by running them, 2026-12-23:* the 649 earlier browser tests against a first throwaway version (without M20c): **603 pass and 46 fail**. Every failure comes from an agreed change to the layout, the grid control, a world level's title or the file size. A test stops at its first failure, so the test-writer should run them again after each patch. Of the 737 unit and integration tests, 2 fail. They'd change with a patch, as M20c's do (`tests/m20-updates/`).
+*Found by running them, 2026-12-23:* the 649 earlier browser tests against a first throwaway version (without M20c): **603 pass and 46 fail**. Every failure comes from an agreed change to the layout, the grid control, a world level's title or the file size. A test stops at its first failure, so the test-writer should run them again after each patch. Of the 737 unit and integration tests, 2 fail. Of the acceptance tests that need no browser, only the eight files nearest the toolbar were run, on the later version: 63 pass and 2 fail. The others weren't run. They'd change with a patch, as M20c's do (`tests/m20-updates/`).
 
 | Tests (`tests/acceptance/` unless it says) | Fail | What changes |
 |---|---|---|
@@ -194,6 +194,7 @@ IDs don't change. Each would get "*Revised (M20a; the user agreed)*" with the da
 | `m14/chrome-buttons`, `chrome-fit`, `chrome-icons`, `hints-show` | 12 | Heights, corners, icons, outlines, row places and the Hint button's width |
 | `m18/result-panel`, `stone-arch-touch` (the title), `stone-viaduct-touch` | 3 | A world level's title in the toolbar |
 | `m18/size`, `size-m18a2`, `size-m18b2`; `m19/size-m19a`, `size-m19b1`, `size-m19b2`, `size-replay-fix`, `size-guide-fixes` | 8 | The size target. M20c's two size tests need it as well |
+| `m14/chrome-icons.test.ts` | 2 | The list of icons, and which control has which |
 | `tests/unit/ui/hud.test.ts`, `layout.test.ts` | 2 | `hudModel`'s new fields, and the bar's height limit |
 
 Two shared helpers press the grid button too and need the same change, though their tests pass today: `tests/support/ui-only.ts` and `m19/support/slice2-toolbar.ts`.
