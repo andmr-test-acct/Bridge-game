@@ -1,12 +1,12 @@
 # M21: Save resilience, Acceptance Criteria
 
-**Status:** **draft 2026-12-23, not approved.** Written to the recommended options. The questions are in [../ideas/2026-12-save-resilience-questions.md](../ideas/2026-12-save-resilience-questions.md). The number M21 is itself a question (Q1).
+**Status:** **draft 2026-12-23, not approved.** The user agreed the decisions below on 2026-12-23 (all ten recommended options: [../ideas/2026-12-save-resilience-questions.md](../ideas/2026-12-save-resilience-questions.md)). The criteria wait for the coordinator's review, then the user's approval.
 
 **Goal:** a damaged save never stops you playing, never costs you more than the damaged part, and you're told when something isn't being saved.
 
 **Source:** the backlog row "Save resilience (independent review S1, S2)" in `docs/REQUIREMENTS.md`; scope agreed in `docs/ideas/2026-12-sandbox-sb0-answers.md`, question 7; timing in `docs/sandbox/decisions.md`, decision C. It merges before S1 slice (b), or any sandbox code that reads campaign data.
 
-**Size:** one slice, 8 criteria. **CI time budget:** at most 1 minute more (mostly logic tests; three browser spec files, no crossings except one).
+**Size:** one slice, 8 criteria. **CI time budget:** at most 1 minute more (mostly logic tests; two browser spec files, and one crossing at most).
 
 **Out of scope:** any change to the save format (it stays version 1); export and import; merging two tabs' progress; designs that are readable but break a building rule, such as a piece that's too long (the backlog's "Construction legality" row); the sandbox team's own saves (AC-S1-05 to 07).
 
@@ -33,12 +33,16 @@
 
 *Also checked:* all 13 bundled reference designs, and the First crossing and Soft ground designs in the pre-M8 save fixture, pass `parseDesign`. So the check below refuses none of them.
 
-## Decisions (recommended; not agreed yet)
-1. A damaged saved bridge: the level opens empty, says so, and keeps its stars.
-2. Nothing the game can't read is thrown away until a copy is put aside, in today's `.corrupt` key. The newest copy wins, as today.
-3. A save from a newer version: you can play, but nothing is saved, and you're told.
-4. A failed write: a notice shows until a write works again. The game tries again at each change.
-5. One notice for all of this, the existing `storage-notice`, and never two at once.
+## Decisions
+**Agreed 2026-12-23, the user** (Q numbers are the questions file's).
+1. The milestone is **M21** (Q1), in **one slice** (Q10).
+2. A level whose saved bridge is damaged opens empty, says so, and keeps its stars (Q2).
+3. Nothing the game can't read is thrown away until the whole save's text is copied to today's `.corrupt` key. There's one copy, and the newest wins. If the copy can't be made, nothing is overwritten (Q3).
+4. A save from a newer version is never touched. You can play from a fresh start, and you're told nothing will be saved (Q4). Each save checks for a newer version first (Q5).
+5. A failed write shows a notice until a write works. The game tries again at each change. If storage is already full at the start, your progress still shows (Q6).
+6. One notice, `storage-notice`, carries every save message, and never two at once. In Build it sits just under the toolbar, in the middle, and taps go through it (Q7).
+7. AC-M6-17 and AC-M6-18 each get a dated note when these criteria are approved (Q8; the wording is under "Approved criteria this touches").
+8. At most 2,500 bytes more, inside the 398,000 target (Q9).
 
 ## Conventions (M21)
 - **Readable design:** it passes `parseDesign`'s rules (`src/core/design.ts`). `Progress` checks everything that needs no level: the lists, IDs, finite positions, duplicates, known materials, `piers`, `origin` and `schemaVersion` 1. **It fits its level** when every piece also ends on one of its joints, or on an anchor or pier slot of the level. That is checked before `Editor.restore()`, which checks nothing.
@@ -75,7 +79,7 @@
 - **AC-M21-04** `[Logic]` (backlog S1; AC-M6-18). **Nothing unreadable is thrown away without a copy.**
   - When a version 1 save has an unreadable part (AC-M21-01 or 03), its exact text is copied to `bridge-game.progress.corrupt` before the first write that would drop that part. The damaged save stays in its own key until then.
   - The same applies to a design that is readable but doesn't fit its level: the copy is made before the first write after the level opened empty.
-  - If the copy can't be written, the save isn't overwritten. That counts as a failed write (AC-M21-06).
+  - If the copy can't be written, the save isn't overwritten. That counts as a failed write (AC-M21-06): the game tries the copy again at the next change, and saves once it works. The same goes for a wholly unreadable save.
   - Each damaged save is copied once, not at every edit. A later damaged save replaces the copy, as today.
   - **Opening a level writes nothing** to `bridge-game.progress` or its copy, whether its saved bridge is good, damaged or missing. The first change you make is saved, as now.
 
@@ -84,18 +88,18 @@
 - **AC-M21-05** `[Logic]` (backlog S1; M17 decision 5). **It's kept, and never overwritten.**
   - With `version: 2` or `version: 3` saved, with or without `levels`, the game starts with a fresh profile that lasts until you reload. Passes still unlock levels.
   - After a passed level, a revealed hint and an edit, `bridge-game.progress` holds exactly the same text. Nothing is written to `.corrupt`, and nothing is removed.
-  - **It can arrive while you play.** If another tab has saved a newer version since this one started, the next save here leaves it alone, and the game changes to "nothing is saved" for the rest of the visit.
+  - **It can arrive while you play.** If another tab has saved a newer version since this one started, the next save here leaves it alone, and nothing more is saved until you reload.
   - The guide's and the grid message's own keys still work.
   - Versions 1.5, -1 and "1" are unreadable, not newer, and are put aside as today.
 
 ## A write that fails
 
-- **AC-M21-06** `[Logic]` + `[Browser]` (backlog S2; AC-M6-17). **You're told, the last good save stays, and it tries again.**
-  - **Mid-session:** make `setItem` throw a quota error, or a security error, after the game has started. The next save shows the notice. The stored text doesn't change, and you can go on playing with all your progress. This covers all three kinds of save: an edit, a result and a revealed hint.
-  - **Recovery:** once `setItem` works, the next change saves everything since the failure, and the notice goes.
-  - **Full at start-up:** if the save can be read but not written, your stars, unlocks and bridges are there as usual, with the notice.
+- **AC-M21-06** `[Logic]` (backlog S2; AC-M6-17). **The last good save stays, and the game tries again.** *(What you see is in AC-M21-07.)*
+  - **Mid-session:** make `setItem` throw a quota error, or a security error, after the game has started. The next save counts as failed. The stored text doesn't change, nothing throws, and you can go on playing with all your progress. This covers all three kinds of save: an edit, a result and a revealed hint.
+  - **Recovery:** once `setItem` works, the next change saves everything since the failure, and the save no longer counts as failed.
+  - **Full at start-up:** if the save can be read but not written, your stars, unlocks and bridges are there as usual, and the save counts as failed from the start.
   - **Reads that start to fail** mid-session, for the guide's or the grid message's key, throw nothing. They count as not set.
-  - A failed write of those two keys alone shows no notice (AC-M19-19, AC-M20-24).
+  - A failed write of those two keys alone doesn't count as a failed save (AC-M19-19, AC-M20-24).
 
 ## Telling the player
 
@@ -110,25 +114,32 @@
   | One or more level records were damaged | "Some saved progress couldn't be read. The rest is safe." | you open a level |
   | The whole save was unreadable | "Your saved progress couldn't be read, so you're starting again. A copy has been kept." | you open a level |
 
+  - **Failed writes, in the browser:** make `setItem` throw after the game has started, then place a piece. The failed-write notice shows. Let `setItem` work again and place another: the notice goes, and both pieces are there after a reload. Then start the game with a good save and a `setItem` that always throws: your stars show, with the notice.
   - Only one shows at a time: the highest in the table that applies.
   - A damaged design is mentioned only when you open its level, and a damaged `best` isn't mentioned.
-  - The notice covers no button on the opening, the level selection, Build, a running test, the result panel or the replay, at 1366 × 768 (mouse) and 1024 × 768 (touch). This also fixes today's overlap in Build. Clicks and taps go through it.
+  - The notice covers no button on the opening, the level selection, Build, a running test, the result panel or the replay, at 1366 × 768 (mouse) and 1024 × 768 (touch). This also fixes today's overlap in Build. In Build it's just under the toolbar, in the middle. Clicks and taps go through it.
   - Screen readers announce it when it appears or changes (`role="status"`), and not again at each failed save.
   - With a good save and working storage it never shows.
 
 ## Size
 
-- **AC-M21-08** `[Build]` (AC-M14-27). The single file is at most **2,500 bytes** larger than `main` before this slice, and at most **398,000 bytes** in all, so the earlier size targets don't move. *Measured 2026-12-23: `main` 65d7e88 is 395,071 bytes, so 2,929 are spare. The growth is an estimate: no throwaway version was built.* If M20b or another slice merges first, both numbers are measured again.
+- **AC-M21-08** `[Build]` (AC-M14-27). The single file is at most **2,500 bytes** larger than `main` before this slice, and at most **398,000 bytes** in all, so the earlier size targets don't move. *Measured 2026-12-23: `main` 65d7e88 is 395,071 bytes, so 2,929 are spare. The growth is an estimate: no throwaway version was built.* If another slice merges first, both numbers are measured again.
+  - **The 2,500 is an estimate.** M20b and the sandbox UI need their own size decision: this slice leaves about 400 bytes under 398,000.
+
+**Build order:** build M21 after M20b, or check it against M20b's plan first, since both may touch Build's layout.
 
 ---
 
 ## Approved criteria this touches
-None of their words change unless you agree (Q8).
+Nothing here has been changed yet. Two get a dated note once these criteria are approved (Q8); their words and tests otherwise stay.
+
+- **AC-M6-17:** "*Revised YYYY-MM-DD (M21; the user agreed): when storage can be read but not written, see AC-M21-06.*"
+- **AC-M6-18:** "*Revised YYYY-MM-DD (M21; the user agreed): one damaged level (AC-M21-03) or a save from a newer version (AC-M21-05) no longer counts as corrupt.*"
 
 | Criterion | Effect |
 |---|---|
-| AC-M6-17 (one notice, the game still runs) | **Stays,** with the same words. AC-M21-06 adds failures mid-session. When storage is full but readable, the notice's words differ and the progress shows: a dated note is proposed (Q8). Its test blocks `localStorage` completely, so it doesn't change |
-| AC-M6-18 (corrupt data put aside, older data upgraded) | **Stays.** AC-M21-03 narrows what counts as corrupt: one bad record no longer does, nor does a newer version. A dated note is proposed (Q8). Its acceptance tests use broken JSON and a list, so they still hold |
+| AC-M6-17 (one notice, the game still runs) | **Stays,** with the same words. AC-M21-06 adds failures mid-session. When storage is full but readable, the notice's words differ and the progress shows: it gets the dated note above. Its test blocks `localStorage` completely, so it doesn't change |
+| AC-M6-18 (corrupt data put aside, older data upgraded) | **Stays.** AC-M21-03 narrows what counts as corrupt: one bad record no longer does, nor does a newer version. It gets the dated note above. Its acceptance tests use broken JSON and a list, so they still hold |
 | AC-M6-15 (stars, last and best come back) | Stays, for readable designs |
 | AC-M6-16, AC-M8-15 (the best design) | Stay. A damaged best counts as none |
 | AC-M6-07, AC-M11-15 (unlocking) | Stay |
