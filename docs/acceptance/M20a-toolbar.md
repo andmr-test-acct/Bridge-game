@@ -35,6 +35,8 @@
 - **`grid-size` keeps its words:** its text is "Grid 0.5 m", "Grid 0.25 m" or "Grid 1 m", as today, partly hidden from sight. So the tests that read it, and screen readers, still get the size.
 - **`hudModel`** (`src/ui/hud.ts`, no DOM) adds `left`, `over` (both text) and `used` (0 to 100).
 - **`Builder.setGrid(size)`** sets the grid. `cycleGrid()` and **G** stay.
+- **`Game.gridNote`** *(added with the tests, 2026-12-23)*: the message for this visit, `'first'` (the full one), `'again'` (the reminder) or `''` (none). It's worked out when a level opens. What has been shown is remembered outside `bridge-game.progress`.
+- **Icons** *(added with the tests, 2026-12-23)*: `ICONS` gains `undo`, `redo` and `fit`, on `undo`, `redo` and `fit-view`.
 - **Test hook:** nothing new. `getEditor().gridSize` and `getLayout()` are enough.
 
 ---

@@ -77,7 +77,7 @@ for (const view of MAIN_VIEWS) {
       const seen = await title(page).evaluate((e) => {
         const r = e.getBoundingClientRect();
         const bar = e.closest('.top-bar')!.getBoundingClientRect();
-        return { height: r.height, inside: r.top >= bar.top && r.bottom <= bar.bottom, tip: e.title || (e.querySelector('[title]') as HTMLElement | null)?.title };
+        return { height: r.height, inside: r.top >= bar.top && r.bottom <= bar.bottom, tip: e.getAttribute('title') ?? e.querySelector('[title]')?.getAttribute('title') };
       });
       expect(seen.inside, 'inside the bar').toBe(true);
       expect(seen.height, 'two lines at most').toBeLessThanOrEqual(36);
