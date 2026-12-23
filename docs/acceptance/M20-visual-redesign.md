@@ -89,6 +89,7 @@
   - The buttons are right when you come back without a reload: pass level 5, go back to the opening, and Continue names level 6. They're the same after a reload.
   - If progress can't be saved, the notice (`storage-notice`) still shows and covers no button.
   - The triangle on Play and Continue is a white SVG, hidden from screen readers. There's no "▶" character.
+  - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): Add **Remixes** immediately after **Sandbox** in all three opening states. It opens the list of remixes. Keep the existing primary button in each state.*
 
 - **AC-M20-03** `[Browser]` (§13; decisions 4, 5, 6). **The message when every open level is passed.** *(exact words: check in play-test)*
 
