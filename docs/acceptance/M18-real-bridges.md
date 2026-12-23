@@ -719,6 +719,8 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 
 ## M18b2: the train and the Railway truss
 
+**Status:** built 2026-12-23 (AC-M18-22 to 26 and 55 to 57); the play-test (AC-M18-27, below) is still to do. Branch `claude/bridge-m18b2-build`.
+
 **Conventions (M18b2):**
 - **Vehicles** (`src/core/vehicles.ts`): `VEHICLE_IDS = ['car', 'truck', 'heavy-truck', 'locomotive', 'wagon']` (appended). New constant `ROAD_VEHICLE_IDS = ['car', 'truck', 'heavy-truck'] as const` (the main pack's vehicles; tests that loop over "every vehicle" use it, as `MAIN_MATERIAL_IDS` in M18a).
   - `locomotive`: name "Locomotive", 12,000 kg, axles at 0, 1.5, 6.5 and 8 m, 25% each (29.4 kN an axle).
@@ -806,6 +808,15 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 - [ ] "The train fell into the gap" and "Wagon 2, rear axle" read naturally.
 - [ ] Railway truss: the hint about the whole train helps; building above and below the track feels natural; the budget and stars feel fair.
 - [ ] In the sandbox, the train is fun on your own bridges (question 3).
+
+### Build record (M18b2, 2026-12-23; decisions made while building, none changes a number or an approved criterion)
+- **Text:** one function, `vehicleWord` (`src/core/vehicles.ts`), names a vehicle in the result, the banner, the margin message and the cards: a locomotive or a wagon is "train". The tool messages of `feasibility.ts` still say "locomotive": that check really does use the locomotive alone.
+- **Looks:** the plank lines are `#2f483c`, reported as pattern kind `two-tone` (the hook's type has no new kind).
+- **Calibration:** the level keeps the plain run the criterion names (seed 1, 300 steps, from the reference, no known designs), so it has no `fromKnown`.
+  - *Probed 2026-12-23:* `optimize-level railway-truss --start reference --steps 300 --write` also starts from the known designs, and then finds **$22,744** (margin passes, static 85%), which would set budget $32,600, ★★ $28,240, ★★★ $23,880. Not used. **Don't re-run `--write` on this level** without setting the known-designs file aside, or the budget moves.
+- **Opening view:** M13's framing includes the vehicles' starting positions, so all 30 m of train are framed. At 1024 × 768 the bridge opens at about **13 px per metre** (the Stone viaduct: about 25). To judge in the play-test.
+- **Drawing:** `pictures-b3.json`'s Railway truss drawing lost its water line, as AC-M18-47's note asked; it now equals the draft's and the shipped one.
+- **Size:** 363,340 bytes after the train (slice 1), **368,371** with the level and words (1,629 spare under AC-M18-57).
 
 *CI time budget (M18b2, estimate):* about **3.5 minutes** of new tests: unit and integration about 1 minute (each train simulation about 0.8 s; the Railway truss margin check about 5 s; `validate-levels --pack world` grows by about 10 s); 4 browser tests (the train drawn, its Force Analysis ghost, the level by touch, the sandbox train) at 20 to 30 s each (a train crossing is about 19 s of game time, run on the fake clock). Optimiser runs (about 4 to 5 minutes each at 24 m) stay in `calibrate-check`. With M18b1, M18b adds about **6.5 minutes**; no acceptance job passes about 20 minutes.
 
