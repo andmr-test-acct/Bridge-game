@@ -16,7 +16,7 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 **Decided 2026-12-23 (the user): no start-up wait when the game is played from the file.** It lost no progress in about 2,700 reloads and restarts; the WF-05 and WF-10 failures came from a test helper (PR #92). For the play-test, prefer a web address to the file.
 
 **Next tasks:**
-- **Build:** nothing until M20c's failing tests are finished. **The guide fixes (row 6a) are built, signed off and merged** (PR #95, 2026-12-23; 370,498 bytes). From the play-test: while the guide is showing, wood can't cut the road (AC-M19-18).
+- **Build:** M20c's first slice, the opening (AC-M20-01 to 07), in its own chat once M20c's failing tests are finished and checked (the user, 2026-12-23). **The guide fixes (row 6a) are built, signed off and merged** (PR #95, 2026-12-23; 370,498 bytes). From the play-test: while the guide is showing, wood can't cut the road (AC-M19-18).
 - **Planning:** M20c (row 6b), in its own chat on `claude/m20c-design`: design and criteria approved 2026-12-23; the failing tests are being written.
 - **M20a** (row 6c): **start its requirements once M20c's failing tests are finished and checked** (the user, 2026-12-23), in a separate chat, from the agreed combined toolbar mock-up (`docs/design/mockups/m20-toolbar.html`). Give it its own criteria file. Stop for the user's approval before any tests. Not before then.
 
