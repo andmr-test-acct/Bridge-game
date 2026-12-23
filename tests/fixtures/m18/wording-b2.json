@@ -1,0 +1,55 @@
+{
+  "_note": "M18b2 (AC-M18-55): every new word for the world levels. Provisional until new players have tried the plain hint style. To change one, change it here and in src/levels/world/<id>.json.",
+  "levels": {
+    "stone-arch": {
+      "hints": {
+        "text": [
+          "Build a curved stone arch from one low support to the other, mostly under the road. Stone is strong when squeezed but weak when pulled. The road may rise a little in the middle.",
+          "Start the arch 1.5 m out from each low support and 1 m higher, then rise gently to the road in the middle. Stand short stone posts on it. Near each bank, add a sloping stone piece in each gap. If one snaps, slope it the other way."
+        ],
+        "why": [
+          "A curve turns the car's weight into a squeeze that runs down into the supports. A flat stone frame gets pulled instead, and snaps.",
+          "The posts carry the road down to the arch. The sloping pieces stop it folding. On a real bridge, stone packed above the arch does that job."
+        ]
+      }
+    },
+    "stone-viaduct": {
+      "hints": {
+        "text": [
+          "Buy two piers, one on each side of the middle, and build three short arches. One long arch can't reach across this river: it would be far too flat.",
+          "Start each arch on a low support or a pier, and let its top touch the road. Stand short stone posts on the arches. In every four-sided gap, cross two sloping stone pieces."
+        ],
+        "why": [
+          "Piers cut one long gap into short ones. A single arch here is so flat that it gives way under its own weight.",
+          "A four-sided gap can fold, and stone snaps when pulled. One sloping piece in each gap isn't enough, so cross two."
+        ]
+      }
+    },
+    "railway-truss": {
+      "hints": {
+        "text": [
+          "This train weighs 28 tonnes, nearly four times a heavy truck. A low bridge will give way, so make yours tall.",
+          "Build steel triangles above and below the road, about 2.5 m each way, with a row of steel along the top and another along the bottom. Don't use the road as the bottom: it gets pulled apart."
+        ],
+        "why": [
+          "The further apart the top and bottom of a bridge, the less they are squeezed and pulled. This frame of triangles is called a truss.",
+          "The bottom of a bridge is pulled. With 3 m of triangles above and the road as the bottom, the road is asked for 258% of what it can hold."
+        ]
+      },
+      "description": "Carry the whole train: a locomotive and two wagons.",
+      "why": "A train is long and heavy, so this bridge has to be tall. The further apart its top and bottom, the less they are squeezed and pulled.",
+      "card": {
+        "name": "Hayden Railroad Bridge",
+        "place": "Springfield, Oregon, USA",
+        "year": "built 1882",
+        "span": "wrought-iron through truss",
+        "why": "A frame of triangles saves weight: each piece is only squeezed or pulled.",
+        "more": [
+          "Bollman Truss Railroad Bridge, USA"
+        ],
+        "link": "https://en.wikipedia.org/wiki/Hayden_Railroad_Bridge",
+        "about": "It came from the first transcontinental railroad in Utah, and was moved to Oregon in 1901. Trains carried lumber over it until 1987."
+      }
+    }
+  }
+}

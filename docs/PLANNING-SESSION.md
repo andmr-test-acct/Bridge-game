@@ -9,7 +9,9 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 - **Agreed 2026-12-23:** slice5's changes to finished milestones' tests; while the guide shows, going back to Build closes the Explain panel (AC-M19-18, with a test).
 - **M18 is paused** after M18b3 (PR #59). The resume checklist is in `docs/ideas/2026-12-review-direction.md`.
 
-**M18b2 (2026-12-22):** criteria checked and hint wording drafted (`docs/ideas/m18b2-hint-wording.md`, not approved); questions sent to the user, no tests yet.
+**M18b2 (2026-12-23): the user answered; writing its failing tests now.**
+- Criteria: AC-M18-22 to 27 plus **55 to 57** (hints in plain English, road cards on steel levels, size at most **364,400**). Every new word is in `tests/fixtures/m18/wording-b2.json`; **provisional** until new players have tried the plain style (the user has played and signed off M19b1; new players haven't yet).
+- **The patch to earlier tests waits until M19b2 has merged** (the user). Record why, and what it must change, in `tests/m18-updates/README.md`.
 
 **Next task (M19b2):** none until the build chat has built it (files above).
 

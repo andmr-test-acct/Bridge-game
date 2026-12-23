@@ -206,6 +206,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - Each is at most 240 characters. Each level has `hints.why`, two texts of at most 160 characters *(Q8)*. The schema accepts a level without `why` (the world levels), and rejects one that isn't exactly two non-empty texts within the limit.
   - Cable stays' "Why this works" says the triangles are along the road, not "under the road": its reference has them above.
   - Nothing else in a level file changes: geometry, budget, stars, references and calibration are as before.
+  - *Revised 2026-12-23 (the user, M18b2): from M18b2 the world levels have a `why` too (AC-M18-55).*
 - **AC-M19-11** `[Browser]` (U3; AC-M8-01, AC-M14-35). **You always see the hint you asked for, and can ask why.**
   - Pressing Hint with the left rail collapsed opens the rail, expands the panel and brings the new hint fully into view (AC-M14-35's rule). Checked for all four hints, hint 3 after `hint-confirm-ok`. Cancelling the confirmation leaves the rail as it was.
   - The button counts down as today, and one press reveals one hint.
@@ -226,6 +227,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - **See it** is as today for `mechanism`. The physics text is as today.
   - **Checked on:** road only, and road with one triangle, give `bare-road`; four loose triangles give `loose-tops`; `square-unbraced` and every existing `mechanism` fixture and wrong attempt keep today's card; the Stone arch keeps `stone`. Following `bare-road`'s two fixes with 1.5 m tops wins (the table above).
   - *Revised 2026-12-22 (First crossing's wrong attempt is the road on its own):* that one wrong attempt now gets `bare-road`, not today's card. Every other keeps today's. So AC-M18-12 and AC-M14-28 compare it apart. The user agreed.
+  - *Revised 2026-12-23 (the user, M18b2): from M18b2 the two new variants also apply to levels with steel and neither wood nor masonry, saying "steel" (AC-M18-56).*
 - **AC-M19-13** `[Browser]` (U5; revises AC-M12-15 and 18). **Force Analysis tells you how to look at a piece, and looking never changes the bridge.**
   - On a stable bridge with Force Analysis open, `analysis-prompt` reads "Hover over a piece to see how hard it's working." or, after a touch, "Tap a piece to see how hard it's working." It goes once you've inspected one piece, and stays away until the page is reloaded.
   - **By touch,** opening Force Analysis from Build or Erase switches to Select, so a tap inspects. Closing it returns you to the tool you had. By mouse the tool stays, because hovering already works, except that Erase switches to Select. *(Q9.)*

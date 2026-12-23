@@ -338,6 +338,7 @@ None on its own: M18a1 changes nothing you can see in the shipped game. Its manu
   - **Wrong attempt:** the stone truss under the road (AC-M18-12; unchanged, re-probed 2026-12-19).
   - `validate-levels --pack world` passes it with no errors; the per-level checks M14 runs on every main level (a mood from `MOOD_IDS`, scenery, framing) run on it through the level-list helpers (AC-M18-01).
   - *Probed 2026-12-17 (how much room the level gives):* a search over stone rings on the 0.25 m grid (1 and 1.5 m panels; springing −1.5, −1.75, −2; posts or none; X braces or none; A2 a roller) found, with the car, **0 robust designs at 10 kN, 8 at 15 kN, 27 at 20 kN**. *Probed 2026-12-19* (a different family, `docs/ideas/m18-stone-arch-probes.md` Q1, 0.5 m grid, 20 kN): ledges −1.5 m → 1 robust; **−2 m → 6 robust**. No design without diagonals passes at any pull strength (each four-sided panel folds).
+  - *Revised 2026-12-23 (the user, M18b2): hints 1 and 2 are reworded in plain English and each gains a "Why?" (AC-M18-55). The words quoted above are superseded once M18b2 is built.*
 - **AC-M18-14** `[Browser]` (§3, §12; M12, M13). **Stone arch by touch.**
   - At 1024 × 768 with touch, from a save with 8 main stars: the level select shows "Stone arch" open as the second pack's level 1; tapping it opens Build with the title "Level 1 · Stone arch" and the pack label.
   - The toolbar's material buttons are exactly Road and Stone, in one row (AC-M18-06's two-row guard holds), each at least 44 × 44 px; there is no `material-wood` button. The build area is drawn from 4 m below the road to 0.75 m above it. *Revised 2026-12-19 (the user: a slight hump allowed). Before: "drawn below the road only".*
@@ -591,6 +592,7 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
     - *Probed 2026-12-19:* with X braces in only the two outer panels it folds instead (`mechanism`), so the fixture braces every panel.
     - *Probed 2026-12-18* (18 m, a record): $6,676; road M9 at 114%; `deck-overload`. Other no-pier shapes → `deck-overload`, or `mechanism` when a ring joint has no post.
   - `validate-levels --pack world` passes it with no errors; M14's per-level checks run on it (AC-M18-01).
+  - *Revised 2026-12-23 (the user, M18b2): hints 1 and 2 are reworded in plain English and each gains a "Why?" (AC-M18-55). The words quoted above are superseded once M18b2 is built.*
 - **AC-M18-20** `[Browser]` (§3, §12; M12, M16). **Stone viaduct by touch.**
   - *Revised 2026-12-20 (M18b3; approved 2026-12-21):* "both pier slots are shown" becomes all the level's slots, each tap area at least 44 × 44 px and no tags overlapping (AC-M18-53); Hint 4's reference still buys P1 and P2.
   - At 1024 × 768 with touch, with the Stone arch passed: the level opens; the toolbar's material buttons are Road and Stone only, in one row; both pier slots are shown with their price ($1,700) and can be bought and sold by tap (M16's controls, at least 44 × 44 px).
@@ -684,6 +686,7 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
   - **Lesson rows** as AC-M18-19: both hold if the restricted runs find nothing at any single slot (`--steps 300`, no time limit; `calibrate-check`, outside the acceptance job). `npm run lessons -- --pack world` prints both rows "passes". *Probed 2026-12-20 (four slots; log ids P1 8, P2 16, P3 6, P5 18; `optimize-level stone-viaduct --start reference --steps 300 --seed 1 --write --restricted`, exit 0):* "piers P1, P2: $9,177"; "P1, P5: $9,294"; "P2, P3: $9,693"; "P3, P5: $9,410"; every single pier and the two pairs that leave a 16 m arch: "no checked design within the budget"; "Would set: budget $13,200 → $13,200; ★★ $11,420 → $11,420; ★★★ $9,630 → $9,630"; `pier-without` and `one-pier`: "no checked design found within the budget". Both rows hold. The stored results and `npm run lessons -- --pack world` are written by the build chat with the recalibrated level (`docs/ideas/m18-probes/viaduct-5slots.md`). Those optimiser costs ($9,294, $9,410, $9,693) came from over-length starts and are replaced by the legal figures above (*Revised 2026-12-21*).
   - Hint 1 ("Buy both piers…") becomes "Buy two piers, and build three short arches. Which two is up to you." *(check in play-test)*
   - *Not chosen (2026-12-20): five slots with one pier winning ($8,151; budget $11,700 / ★★ $10,130 / ★★★ $8,550), and a 32 m river.*
+  - *Revised 2026-12-23 (the user, M18b2): hints 1 and 2 are reworded in plain English and each gains a "Why?" (AC-M18-55). The words quoted above are superseded once M18b2 is built.*
 - **AC-M18-53** `[Browser]` (§3, §12; M12, M16). **Choosing piers by touch.** *Revises AC-M18-20.* At 1024 × 768 with touch: all four slots show their $1,700 tags, none cut off and no two overlapping; **each slot's tap area is at least 44 × 44 px** (M16's rule). *Probed 2026-12-20:* with slots 2 m apart the tags stack in two rows and the second row's tap areas are only 44 × 25 px, so the build must fix it (the tap area reaching down to its own tag, shorter tags, or one row). Buying P3 and P4 and loading the $9,802 design (*Revised 2026-12-21: was $9,410, an over-length design*), the car crosses and the panel says "Passed!". The opening zoom is as AC-M18-20 (snap points 6 to 11 px apart; *probed 2026-12-20:* 6.2 px at 24.88 px/m).
 
 ### Build record (M18b3, 2026-12-21; decisions made while building, none changes a number or an approved criterion)
@@ -761,10 +764,10 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
   - **Lesson check:** **no lesson row and no `locomotive-only` run** (settled 2026-12-18, question 4 (a)). `npm run lessons -- --pack world` prints the Railway truss as **"no lesson to check"** (`lessons.ts`' existing row for a level with no checks), and that is the expected result; `RESTRICTED_RUNS` has no entry for it. The level's lesson ("a long, heavy train needs a deep truss, above and below the track") is carried by the wrong attempt and its card, not by a lesson-check row.
     - *Probed 2026-12-18, the planned "locomotive only" row:* with 8 t wagons, the optimiser's best for the locomotive alone is **$24,011** (seed 1; seed 2 $25,239; from a 2 m deep start, both seeds stay at $25,182) and **it carries the whole train** (93%, win, robust, 1.1× wins). The train's best is $23,860. So designing for the locomotive alone costs nothing extra: **no lesson** (0%, against the 10% rule).
     - *Probed 2026-12-18, 12 t wagons (a 36 t train):* the locomotive's best ($24,011) fails with the train (a steel chord at 104%); the train's best is **$26,300** (seed 1 from a ±3 m box; seed 2 $27,612): **+9.5%**, just under the 10% rule, so the row would fail. The ±2.5 m reference doesn't carry the 36 t train robustly; the ±3 m box ($31,280) does (83%, robust). With 16 t wagons the ±3 m box fails (a chord at 100%, lose at 10.93 s); a 16 t level is not probed.
-  - **Hints** (draft, `(check in play-test)`):
-    - Hint 1: "The whole train is on the bridge at once: about 28 tonnes, more than twice the locomotive. Build a deep truss."
-    - Hint 2: "The track can't be the truss's bottom edge: it would be pulled apart. Put steel chords above and below it, and tie them together with verticals and diagonals."
-    - Why: "Railway bridges carry long, heavy trains, so they are usually deep steel trusses. The deeper the truss, the less its top and bottom edges are squeezed and pulled."
+  - **Words** *(Revised 2026-12-23, the user: replaces the drafted hints)*: the description, hints 1 and 2, each hint's "Why?", "Why this works" and the card's words are those in **`tests/fixtures/m18/wording-b2.json`**, the one file to change them in. **Provisional** until new players have tried the plain hint style (AC-M19-22's play-test).
+    - *Probed 2026-12-22:* 2 m of truss above and below → lose (106%); 2.5 m → 88%, win, robust; 3 m → 76%; 3 m above only → the road at 258%, lose. The train's axles span 30 m, so at most 24 t is on the 24 m road at once (the drafted "the whole train is on the bridge at once" was wrong).
+  - **Card and scenery** *(added 2026-12-23, the user: every world level has needed a card with a drawing since M18b3)*: the card is as in the wording fixture (name, place, year, span, why, more, link, about), with the M18b3 drawing restyled (openings in the water's colour, no line under them). `mood` "farmland-afternoon", `tags` ["rock", "truss", "steel"]. The bridge book gains a third page.
+  - **The level as drafted:** `tests/fixtures/m18/railway-truss-draft.json` (geometry, reference and card drawing; no words). The shipped level is that draft with the words, then calibrated.
   - **Known designs:** (`tests/fixtures/known-designs/railway-truss.json`), all Road and Steel, the train with 8 t wagons. *Probed 2026-12-18* (`probe --design --margin`, `--heavier 1.1`):
     - **$23,860**, the optimiser's best with the train: 33 joints, 69 members (12 road); static 86%; win 18.68 s; robust (5.89 s); 1.1× wins. ★★★.
     - **$24,011**, the optimiser's best with the locomotive alone: 33 joints, 70 members (12 road); with the train static 93%; win 18.68 s; robust (6.05 s); 1.1× wins. ★★★.
@@ -777,6 +780,21 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 - **AC-M18-26** `[Browser]` (§3, §12; M12). **Railway truss by touch.**
   - At 1024 × 768 with touch: the level opens (all 24 m and the build area in view, as M14's framing check); the toolbar's material buttons are Road and Steel, in one row; Hint 4's Load into editor gives the reference; testing it, the three carriages cross and the result panel shows "Passed!".
 - **AC-M18-27** `[Manual]`. **Play-test of M18b2** (below).
+
+#### Added 2026-12-23 (the user's answers on M18b2)
+- **AC-M18-55** `[Logic]` (§12; U3). **The world levels' hints are in plain English.** The next free ID.
+  - The Stone arch, the Stone viaduct and the Railway truss have `hints.text` and `hints.why` exactly as in `tests/fixtures/m18/wording-b2.json`, and the Railway truss its `description` and `why` from it too.
+  - They follow AC-M19-10's rules: no engineering word in a hint ("truss" may be explained once in a "Why?"), a hint at most 240 characters, a "Why?" at most 160.
+  - Nothing else about the two stone levels changes.
+  - **Provisional** until new players have tried the plain hint style: change the words in the fixture and the level files together.
+  - *Probed 2026-12-22:* Stone arch: no sloping pieces or no posts → a mechanism; the third gap from each bank sloped the other way → lose ("Stone is weak when pulled"). Stone viaduct: one sloping piece per four-sided gap, four patterns → all lose; no posts → a mechanism. Piers on one side only (6 and 8, or 16 and 18) → no design found (AC-M18-52's probe).
+- **AC-M18-56** `[Logic]` (§5, §9; revises AC-M19-12). **A plain road gets advice that works on steel levels too.**
+  - On a level whose materials include steel, and neither wood nor masonry, `mechanism` has the `bare-road` and `loose-tops` variants of AC-M19-12, on the same conditions.
+  - The same words, with "steel" for "wood": bare-road's fixes read "…with two steel pieces." and "Then join the tops of the triangles to each other with steel."; loose-tops' first fix reads "…with a steel piece.", and a steel piece is what's tried between the tops.
+  - Levels with wood, and levels with stone, keep the cards they have.
+  - *Probed 2026-12-22:* a road-only try on the Railway truss draft gets today's `mechanism` card ("add a diagonal across each square").
+- **AC-M18-57** `[Browser]` (§11; AC-M14-27). **The single file is at most 364,400 bytes** after M18b2 (M19b2's limit 356,898 + 7,500; the limit of 370,143 stays). *Agreed 2026-12-23.*
+  - *Measured 2026-12-22:* the two vehicle entries 221 bytes; the level, card and hints 4,553 more.
 
 ### Implementation tests expected (M18b2)
 - **Unit:** the two vehicle entries; `combinedVehicle` for a train (id, name, axle offsets and labels); `vehicleChoiceOf` and the train choice; "the train" in the banner, the margin message and the card sentences; `splitLoad('train')`.
