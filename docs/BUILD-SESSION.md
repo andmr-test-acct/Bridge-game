@@ -8,8 +8,9 @@
 - **Test cost note (M18b2):** local test minutes about 45 (earlier milestones 12.5 and 13.5, calibrate-check 14.5); lost: none; CI wall time: see the PR; slowest new tests: `lessons --pack world` (13 s), `validate-levels --pack world` (12 s), the truss's known designs (12 s); lesson: LESSONS.md section 14.
 - **Done:** **M19** and its replay fix (PRs #70, #75, #85, #88; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
 - **Next:**
-  1. **M18c** (AC-M18-28 to 32), new hint style from the start. Its tests are not yet written.
-  2. Before **M18d1:** R2 (the long-span baseline) is dealt with (R1, the replay fix, is done). Then M18d1 (AC-M18-33 to 37, 45) and M18d2 (AC-M18-38 to 44).
+  1. **The guide fixes** (prompt: `docs/ideas/guide-fixes-build-prompt.md`; size limit 371,000). Then M20c, M20a, M20b and a play-test: the order is in `docs/PLANNING-SESSION.md`.
+  2. **M18c** (AC-M18-28 to 32), new hint style from the start. Its tests are not yet written. It needs a new size target, settled when they're planned.
+  3. Before **M18d1:** R2 (the long-span baseline) is dealt with (R1, the replay fix, is done). Then M18d1 (AC-M18-33 to 37, 45) and M18d2 (AC-M18-38 to 44).
   - Full checklist: "M18 resume checklist" in `docs/ideas/2026-12-review-direction.md`. No criterion ID changes.
 - **Web page:** not published until GitHub Pages is switched on (Settings → Pages → Source: GitHub Actions).
 - **Manual checks still owed (none blocks a build):** see "Manual checks still owed" below.

@@ -9,19 +9,17 @@ You are a build chat. Task: build the guide fixes (build order row 6a), and noth
 **0. Branch.** Check M18b2 is merged into `main`; if it isn't, stop and tell me. Start `claude/bridge-guide-fixes-build` from the latest `origin/main` and say so first. Then:
 
 ```
-git fetch origin claude/guide-fixes-tests
-git checkout origin/claude/guide-fixes-tests -- tests/m19-updates/guide-fixes.patch docs/ideas/guide-fixes-criteria.md
-git show origin/claude/guide-fixes-tests:tests/m19-updates/README.md   # copy its "Guide fixes" section into yours
 git apply --check tests/m19-updates/guide-fixes.patch
 ```
 
-If the check fails, stop and tell me.
+If the patch isn't there or the check fails, stop and tell me.
 
 **Read, narrowly:** `docs/BUILD-SESSION.md`; all of `docs/ideas/guide-fixes-criteria.md`; "Guide fixes" in `tests/m19-updates/README.md`; `src/learning/guide.ts` and `src/ui/guide-panel.ts`; where `src/game.ts` sets `this.tour.last`.
 
 **First, mark the criteria** in `docs/acceptance/M19-usability.md` (I approved them on 2026-12-23). Add a "Guide fixes" section at the end. M19 stays done.
 - AC-M19-17, 18 and 21: add "*Revised 2026-12-23 (onboarding review; the user agreed)*" with the changes from section 5 and the texts from section 4. Keep the IDs, and fix the text table so it shows only the current words.
 - AC-M19-29 `[Browser]` and AC-M19-30 `[Manual]`: new, as section 5 writes them.
+- The size targets that were 370,000 become 371,000: AC-M18-57 in `docs/acceptance/M18-real-bridges.md`, and AC-M18-08, AC-M19-08, 15, 21 and 28. Mark each "*Revised 2026-12-23 (the guide fixes; the user agreed)*". The patch changes their tests.
 
 **Build:**
 - `git apply --3way tests/m19-updates/guide-fixes.patch`, in the same change as the code.
@@ -29,9 +27,9 @@ If the check fails, stop and tell me.
 - `LastResult.fell`, set by the game from the run itself, not from a new analysis.
 - Your own joint takes mark 2 only if wood reaches it from both ends of the road piece.
 - Skip is hidden beside a pass.
-- In `size-guide-fixes.spec.ts`, set `M18B2_MEASURED` to M18b2's size on `main`.
+- In `size-guide-fixes.spec.ts`, `M18B2_MEASURED` is 369,284. Measure `main` before you start, and change it if it differs.
 
-**Size:** at most 1,000 bytes more than M18b2, and at most **370,000**. A throwaway version cost about 720 bytes (369,090 on M18b2's branch). If it won't fit, stop and tell me; don't raise the target.
+**Size:** at most 1,000 bytes more than M18b2 (369,284 when signed off, so 370,284), and never over **371,000** (I raised it from 370,000 on 2026-12-23). A throwaway version cost about 720 bytes, so expect about 370,000. If it won't fit, stop and tell me; don't raise the target.
 
 **Check, locally:**
 - `npm test`, `npm run typecheck`, `npm run lint` and `npm run trace`.

@@ -1,3 +1,66 @@
+diff --git a/tests/acceptance/m18/size-m18a2.spec.ts b/tests/acceptance/m18/size-m18a2.spec.ts
+index 2b2edd7..07e9c8a 100644
+--- a/tests/acceptance/m18/size-m18a2.spec.ts
++++ b/tests/acceptance/m18/size-m18a2.spec.ts
+@@ -1,3 +1,4 @@
++// Guide fixes revision, 2026-12-23: the size target is 371,000 bytes (AC-M19-29; was 370,000), agreed by the user: M18b2 left 716 bytes.
+ // M18b2 revision, 2026-12-23: the size target is 370,000 bytes (AC-M18-57; was 362,500), agreed by the user: the train and the Railway truss grow the file.
+ // Replay fix revision, 2026-12-23: the size target is 362,500 bytes (AC-M19-28; was 362,000) and the overall limit 410,000 (AC-M14-27; was 370,143).
+ // M19b2 revision, 2026-12-23: the size target is 362,000 bytes (AC-M19-21, after the play-test). Was 356,898, and 353,338 before that.
+@@ -18,9 +19,9 @@ import { byTestId } from '../../support/game';
+ 
+ const LIMIT = 410_000; // Replay fix revision: was 370_143
+ // Revised 2026-12-19 (M18b1 build): 321,000 became 333,000, the same number as size.spec.ts (measured 332,561 after the cards, the book and the Stone viaduct).
+-const TARGET_M18A2 = 370_000; // M18b2 revision: was 362_500
++const TARGET_M18A2 = 371_000; // Guide fixes revision: was 370_000
+ 
+-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 370,000 bytes (M18b2’s target; M18a2 had 321,000)', () => { // M18b2 revision
++test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 371,000 bytes (the guide fixes’ target; M18a2 had 321,000)', () => { // Guide fixes revision
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+diff --git a/tests/acceptance/m18/size-m18b2.spec.ts b/tests/acceptance/m18/size-m18b2.spec.ts
+index 944f73d..e8aad20 100644
+--- a/tests/acceptance/m18/size-m18b2.spec.ts
++++ b/tests/acceptance/m18/size-m18b2.spec.ts
+@@ -1,3 +1,4 @@
++// Guide fixes revision, 2026-12-23: the size target is 371,000 bytes (AC-M19-29; was 370,000), agreed by the user: M18b2 left 716 bytes.
+ // M18b2 acceptance: the single file stays small (AC-M18-57). No page is opened.
+ //
+ // Contract: dist-single/bridge-game.html (npm run build:single, built by the acceptance run's global setup) is within
+@@ -9,9 +10,9 @@ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 410_000;
+ // The replay fix's limit 362,500 + 7,500 (agreed 2026-12-23; was 369,500, and 364,400 before M19b2's play-test).
+-const TARGET_M18B2 = 370_000;
++const TARGET_M18B2 = 371_000; // Guide fixes revision: was 370_000
+ 
+-test('AC-M18-57: dist-single/bridge-game.html, with the Railway truss in it, is at most 370,000 bytes', () => {
++test('AC-M18-57: dist-single/bridge-game.html, with the Railway truss in it, is at most 371,000 bytes', () => { // Guide fixes revision
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const text of ['railway-truss', 'locomotive']) expect(html.includes(text), `fixture check: a build with ${text}`).toBe(true);
+diff --git a/tests/acceptance/m18/size.spec.ts b/tests/acceptance/m18/size.spec.ts
+index 1aa3a9c..6dc337b 100644
+--- a/tests/acceptance/m18/size.spec.ts
++++ b/tests/acceptance/m18/size.spec.ts
+@@ -1,3 +1,4 @@
++// Guide fixes revision, 2026-12-23: the size target is 371,000 bytes (AC-M19-29; was 370,000), agreed by the user: M18b2 left 716 bytes.
+ // M18b2 revision, 2026-12-23: the size target is 370,000 bytes (AC-M18-57; was 362,500), agreed by the user: the train and the Railway truss grow the file.
+ // Replay fix revision, 2026-12-23: the size target is 362,500 bytes (AC-M19-28; was 362,000) and the overall limit 410,000 (AC-M14-27; was 370,143).
+ // M19b2 revision, 2026-12-23: the size target is 362,000 bytes (AC-M19-21, after the play-test). Was 356,898, and 353,338 before that.
+@@ -26,9 +27,9 @@ const LIMIT = 410_000; // Replay fix revision: was 370_143
+ // Revised 2026-12-19 (M18b1 build; the criteria's "at most 330,000" was an estimate "to be measured", and the user left the number to the build):
+ // 321,000 became 333,000. Measured 332,561 (M18a2 320,245; +12,316: the Stone viaduct and the Stone arch's card about 3.4 KB, the card and book UI,
+ // the level-select button and the CSS about 8.9 KB).
+-const TARGET_M18A1 = 370_000; // M18b2 revision: was 362_500
++const TARGET_M18A1 = 371_000; // Guide fixes revision: was 370_000
+ 
+-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 370,000 bytes (M18b2’s target; M18a2 had 321,000, M18a1 315,000)', () => { // M18b2 revision
++test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 371,000 bytes (the guide fixes’ target; M18a2 had 321,000, M18a1 315,000)', () => { // Guide fixes revision
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
 diff --git a/tests/acceptance/m19/guide-fit.spec.ts b/tests/acceptance/m19/guide-fit.spec.ts
 index f72131e..6b41e5f 100644
 --- a/tests/acceptance/m19/guide-fit.spec.ts
@@ -823,23 +886,23 @@ index 64a2bbc..aa6fb92 100644
                if (next && at) expect([next.x, next.y], why).not.toEqual([at.x, at.y]);
 diff --git a/tests/acceptance/m19/size-guide-fixes.spec.ts b/tests/acceptance/m19/size-guide-fixes.spec.ts
 new file mode 100644
-index 0000000..33af4ed
+index 0000000..b945537
 --- /dev/null
 +++ b/tests/acceptance/m19/size-guide-fixes.spec.ts
 @@ -0,0 +1,21 @@
 +// Guide fixes acceptance: the single file stays small (AC-M19-29). No page is opened.
 +//
 +// Contract: dist-single/bridge-game.html (npm run build:single, built by the acceptance run's global setup) is at most 1,000 bytes
-+// larger than M18b2 measured, at most 370,000 bytes (AC-M18-57, which doesn't go up) and within AC-M14-27's 410,000.
++// larger than M18b2 measured, at most 371,000 bytes (was 370,000; the user agreed on 2026-12-23) and within AC-M14-27's 410,000.
 +// The size itself passes before the fixes are built, so the test first checks that the file has one of the new texts in it.
 +import fs from 'node:fs';
 +import { expect, test } from '@playwright/test';
 +import { requireBuild } from '../../support/builds';
 +
-+// FOR THE BUILD: set this to what M18b2 measured once it's merged (368,371 on its branch on 2026-12-23, not final).
-+const M18B2_MEASURED = 368_371;
++// M18b2 as signed off (PR #93). FOR THE BUILD: measure `main` before you start, and change this if it differs.
++const M18B2_MEASURED = 369_284;
 +const LIMIT = 410_000;
-+const TARGET = Math.min(M18B2_MEASURED + 1_000, 370_000);
++const TARGET = Math.min(M18B2_MEASURED + 1_000, 371_000);
 +
 +test('AC-M19-29: dist-single/bridge-game.html, with the guide fixes in it, is at most 1,000 bytes larger than after M18b2', () => {
 +  const file = requireBuild('single');
@@ -848,6 +911,90 @@ index 0000000..33af4ed
 +  expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
 +  expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the target is ${TARGET.toLocaleString('en-US')}`).toBeLessThanOrEqual(TARGET);
 +});
+diff --git a/tests/acceptance/m19/size-m19a.spec.ts b/tests/acceptance/m19/size-m19a.spec.ts
+index 2015324..8473443 100644
+--- a/tests/acceptance/m19/size-m19a.spec.ts
++++ b/tests/acceptance/m19/size-m19a.spec.ts
+@@ -1,3 +1,4 @@
++// Guide fixes revision, 2026-12-23: the size target is 371,000 bytes (AC-M19-29; was 370,000), agreed by the user: M18b2 left 716 bytes.
+ // M18b2 revision, 2026-12-23: the size target is 370,000 bytes (AC-M18-57; was 362,500), agreed by the user: the train and the Railway truss grow the file.
+ // Replay fix revision, 2026-12-23: the size target is 362,500 bytes (AC-M19-28; was 362,000) and the overall limit 410,000 (AC-M14-27; was 370,143).
+ // M19b2 revision, 2026-12-23: the size target is 362,000 bytes (AC-M19-21, after the play-test). Was 356,898, and 353,338 before that.
+@@ -14,9 +15,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 410_000; // Replay fix revision: was 370_143
+-const TARGET_M19A = 370_000; // M18b2 revision: was 362_500
++const TARGET_M19A = 371_000; // Guide fixes revision: was 370_000
+ 
+-test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 370,000 bytes and within the 410,000 limit', () => { // M18b2 revision
++test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 371,000 bytes and within the 410,000 limit', () => { // Guide fixes revision
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   expect(html.includes('tool-erase'), 'fixture check: a build with Erase').toBe(true);
+diff --git a/tests/acceptance/m19/size-m19b1.spec.ts b/tests/acceptance/m19/size-m19b1.spec.ts
+index 67b0a86..5668832 100644
+--- a/tests/acceptance/m19/size-m19b1.spec.ts
++++ b/tests/acceptance/m19/size-m19b1.spec.ts
+@@ -1,3 +1,4 @@
++// Guide fixes revision, 2026-12-23: the size target is 371,000 bytes (AC-M19-29; was 370,000), agreed by the user: M18b2 left 716 bytes.
+ // M18b2 revision, 2026-12-23: the size target is 370,000 bytes (AC-M18-57; was 362,500), agreed by the user: the train and the Railway truss grow the file.
+ // Replay fix revision, 2026-12-23: the size target is 362,500 bytes (AC-M19-28; was 362,000) and the overall limit 410,000 (AC-M14-27; was 370,143).
+ // M19b2 revision, 2026-12-23: the size target is 362,000 bytes (AC-M19-21, after the play-test). Was 356,898, and 353,338 before that.
+@@ -12,9 +13,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 410_000; // Replay fix revision: was 370_143
+-const TARGET_M19B1 = 370_000; // M18b2 revision: was 362_500
++const TARGET_M19B1 = 371_000; // Guide fixes revision: was 370_000
+ 
+-test('AC-M19-15: dist-single/bridge-game.html, with M19b1 in it, is at most 370,000 bytes and within the 410,000 limit', () => { // M18b2 revision
++test('AC-M19-15: dist-single/bridge-game.html, with M19b1 in it, is at most 371,000 bytes and within the 410,000 limit', () => { // Guide fixes revision
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const id of ['hint-why-toggle', 'analysis-prompt', 'analysis-mode-note']) expect(html.includes(id), `fixture check: a build with ${id}`).toBe(true);
+diff --git a/tests/acceptance/m19/size-m19b2.spec.ts b/tests/acceptance/m19/size-m19b2.spec.ts
+index baa7c7c..45c4b12 100644
+--- a/tests/acceptance/m19/size-m19b2.spec.ts
++++ b/tests/acceptance/m19/size-m19b2.spec.ts
+@@ -1,3 +1,4 @@
++// Guide fixes revision, 2026-12-23: the size target is 371,000 bytes (AC-M19-29; was 370,000), agreed by the user: M18b2 left 716 bytes.
+ // M18b2 revision, 2026-12-23: the size target is 370,000 bytes (AC-M18-57; was 362,500), agreed by the user: the train and the Railway truss grow the file.
+ // Replay fix revision, 2026-12-23: the size target is 362,500 bytes (AC-M19-28; was 362,000) and the overall limit 410,000 (AC-M14-27; was 370,143).
+ // M19b2 acceptance: the single file stays small (AC-M19-21, size part). No page is opened.
+@@ -11,9 +12,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 410_000; // Replay fix revision: was 370_143
+-const TARGET_M19B2 = 370_000; // M18b2 revision: was 362_500
++const TARGET_M19B2 = 371_000; // Guide fixes revision: was 370_000
+ 
+-test('AC-M19-21: dist-single/bridge-game.html, with the guide in it, is at most 370,000 bytes', () => { // M18b2 revision
++test('AC-M19-21: dist-single/bridge-game.html, with the guide in it, is at most 371,000 bytes', () => { // Guide fixes revision
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const id of ['guide-panel', 'guide-skip', 'guide-again', 'guide-welcome']) expect(html.includes(id), `fixture check: a build with ${id}`).toBe(true);
+diff --git a/tests/acceptance/m19/size-replay-fix.spec.ts b/tests/acceptance/m19/size-replay-fix.spec.ts
+index cd4f14d..9d2bd05 100644
+--- a/tests/acceptance/m19/size-replay-fix.spec.ts
++++ b/tests/acceptance/m19/size-replay-fix.spec.ts
+@@ -1,3 +1,4 @@
++// Guide fixes revision, 2026-12-23: the size target is 371,000 bytes (AC-M19-29; was 370,000), agreed by the user: M18b2 left 716 bytes.
+ // M18b2 revision, 2026-12-23: the size target is 370,000 bytes (AC-M18-57; was 362,500), agreed by the user: the train and the Railway truss grow the file.
+ // Replay fix acceptance: the single file stays small (AC-M19-28). No page is opened.
+ //
+@@ -9,9 +10,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 410_000;
+-const TARGET = 370_000; // M18b2 revision: was 362_500
++const TARGET = 371_000; // Guide fixes revision: was 370_000
+ 
+-test('AC-M19-28: dist-single/bridge-game.html, with the replay fix in it, is at most 370,000 bytes', () => { // M18b2 revision
++test('AC-M19-28: dist-single/bridge-game.html, with the replay fix in it, is at most 371,000 bytes', () => { // Guide fixes revision
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the target is ${TARGET.toLocaleString('en-US')}`).toBeLessThanOrEqual(TARGET);
 diff --git a/tests/acceptance/m19/support/guide-texts.ts b/tests/acceptance/m19/support/guide-texts.ts
 index 3c78907..3cf48cd 100644
 --- a/tests/acceptance/m19/support/guide-texts.ts

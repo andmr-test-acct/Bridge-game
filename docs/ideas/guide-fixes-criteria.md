@@ -1,6 +1,6 @@
 # Guide fixes: acceptance criteria
 
-**Status: all ten decisions agreed by the user, 2026-12-23** (1 and 3 to 10 as recommended; 2 with an added line about Clear). The texts and criteria below are the agreed ones. Build order row 6a: straight after M18b2. It covers points 1, 2, 3 and 5 of the onboarding review. Nothing in the approved files has changed yet: they're marked in the same pull request as the tests and code. Next: the failing tests.
+**Status: all ten decisions agreed by the user, 2026-12-23** (1 and 3 to 10 as recommended; 2 with an added line about Clear). The texts and criteria below are the agreed ones. Build order row 6a: straight after M18b2. It covers points 1, 2, 3 and 5 of the onboarding review. Nothing in the approved files has changed yet: they're marked in the same pull request as the tests and code. The failing tests are written (`tests/m19-updates/guide-fixes.patch`). Next: the build, once M18b2 is merged (`docs/ideas/guide-fixes-build-prompt.md`).
 
 **In:** the words on the guide's card in First crossing, one fix to where mark 2 sits (decision 5), and Skip after a win.
 **Out:** Force Analysis's step (review point 4: it waits for the play-test). Physics, scoring, unlocking, the replay, hints and the save format. Level 2 (Wider gap) never shows the guide, and that stays (AC-M19-19).
@@ -61,6 +61,7 @@ The recommended option was agreed each time; 2 gained a second line.
 10. **File size.** The limit after M18b2 is 370,000 bytes, with about 1,500 to spare.
     - (a) **At most 1,000 bytes more than M18b2 measures, and still within 370,000. Recommended.** My estimate is 700 to 900 (section 3), with the line about Clear.
     - (b) Only the 370,000 limit.
+    - *Revised 2026-12-23 (the user agreed):* M18b2 measured 369,284 after its play-test, so the limit is now **371,000**. The 1,000 stays, so at most 370,284.
 
 ---
 
@@ -178,7 +179,7 @@ Each is marked "*Revised 2026-12-23 (onboarding review; the user agreed)*" in it
   - With four or eight road pieces, no new text is longer than today's longest (the `forces` text).
 
 ### New criteria
-- **AC-M19-29** `[Browser]` (AC-M14-27). **Size.** The single file is at most **1,000 bytes** larger than M18b2 measured, and at most **370,000** (AC-M18-57's limit, which doesn't go up). *The 1,000 is a target. The estimate is 700 to 900, to be measured in the build.*
+- **AC-M19-29** `[Browser]` (AC-M14-27). **Size.** The single file is at most **1,000 bytes** larger than M18b2 measured, and at most **371,000**. *Revised 2026-12-23 (the user agreed; was 370,000): M18b2 grew after its play-test and left 716 bytes.* AC-M18-57 and the older size targets of 370,000 go up with it. *The 1,000 is a target. The estimate is 700 to 900, to be measured in the build.*
 - **AC-M19-30** `[Manual]`. **Your play-test of the guide fixes,** on a laptop and an iPad (section 8), before new players try it.
 
 *CI time budget (estimate):* about 1.5 minutes of new tests: three browser tests at 15 to 30 seconds each, and logic tests under 5 seconds. No acceptance job gets near 20 minutes because of it.
@@ -221,7 +222,7 @@ Each is marked "*Revised 2026-12-23 (onboarding review; the user agreed)*" in it
 | `m19/guide-fit.spec.ts` | The new texts. **It measures Skip after the win, where it would now be hidden and quietly not checked,** so measure it earlier |
 | `tests/integration/guided-level.test.ts` (not an approved test) | "Skip on 'done' hides it" goes, since there's no Skip there |
 
-`m19/hint-wording`, `road-cards` and `m18/steel-road-cards` don't change: their similar sentences belong to hints and Explain. The size tests keep 370,000.
+`m19/hint-wording`, `road-cards` and `m18/steel-road-cards` don't change: their similar sentences belong to hints and Explain. The size tests go from 370,000 to 371,000 (agreed 2026-12-23), in the patch.
 
 **Approved files to mark once you approve:** `M19-usability.md` (AC-M19-17, 18 and 21, and the new IDs).
 
