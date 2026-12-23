@@ -77,17 +77,17 @@ All five points are fair. The first is a real trap.
 
 | Order | Work | Why here |
 |---|---|---|
-| Now | **Resize fix** | Goes in on its own, before M18b2 (the user, 2026-12-23) |
-| 1 | **M18b2** (the train) is built, while M20a is planned on paper | Agreed 2026-12-23. No redesign code before this |
-| 2 | **Guide fixes:** onboarding points 1, 2, 3 and 5 | Agreed 2026-12-23: after M18b2 |
-| 3 | **Play-test with new players**, on today's toolbar | Agreed 2026-12-23: waits for the guide fixes. Gives us something to compare with |
-| 4 | **M20a:** toolbar, budget, grid | Uses what the play-test shows |
+| Done | **Resize fix** | Merged 2026-12-23 (#89) |
+| 1 | **M18b2** (the train) | No redesign code before this |
+| 2 | **Guide fixes:** onboarding points 1, 2, 3 and 5 | |
+| 3 | **M20c:** opening, hidden levels, level pictures | Its design round can be done while 1 and 2 are built. The level select must have room for nine world levels, though M18c and M18d come later |
+| 4 | **M20a:** toolbar, budget, grid | |
 | 5 | **M20b:** Test bar, win panel, hint height | |
-| 6 | **M18c** (three levels) | |
-| 7 | **M20c:** opening, hidden levels, level pictures | A natural pause before M18d, the riskiest part of M18 |
-| 8 | M18d1, M18d2, then M17, as now (the replay fix went in on 2026-12-23, #88) | |
+| 6 | **Play-test with new players** | They see the new look, and nothing they learn is about to change |
+| 7 | **M18c** (three levels) | |
+| 8 | M18d1, M18d2, then M17, as now | |
 
-This differs from the handoff in one way: **M18b2 goes before the toolbar**, not after both gameplay slices. The user agreed on 2026-12-23.
+*Order revised 2026-12-23 (the user): M20c moves up to follow the guide fixes, and the play-test moves after the redesign. Before that, the play-test followed the guide fixes, and M20c followed M18c.*
 
 ## 5. What it affects
 
@@ -109,8 +109,8 @@ This differs from the handoff in one way: **M18b2 goes before the toolbar**, not
 ## 6. Decisions (the user, 2026-12-23)
 1. **Toolbar:** the mix in section 2, with room for long level names on the iPad and more space between Test and the budget.
 2. **Opening and level select:** as in section 3.
-3. **Order:** resize fix (PR #89), M18b2, guide fixes (points 1, 2, 3 and 5), then the play-test, then the toolbar. The play-test waits for the guide fixes.
-4. **M18b2 comes before all of the redesign.** M20a is planned on paper meanwhile.
+3. **Order** (revised the same day): M18b2, guide fixes (points 1, 2, 3 and 5), M20c, M20a, M20b, the play-test, then M18c. See section 4.
+4. **M18b2 comes before all of the redesign.**
 5. **Size limit:** 430,000 bytes, set when M20c is planned. Each slice keeps its own lower target.
 6. **Grid message:** as in section 2.
 
