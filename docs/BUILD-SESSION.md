@@ -1,8 +1,9 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-23): M18b2 is built and waits for the play-test
-- **M18b2** (the train, the Railway truss; AC-M18-22 to 26 and 55 to 57): built on `claude/bridge-m18b2-build`, **no PR yet** (open a draft only when the user asks). The play-test is AC-M18-27: "Manual sign-off (M18b2)" in [M18-real-bridges.md](acceptance/M18-real-bridges.md); the build record is just below it.
-- **Decided 2026-12-23 (the user): both points below are left to the play-test. Ask the user about both again before finalising M18b2** (before marking it signed off or opening its PR). (1) The Railway truss opens zoomed out, about 13 px per metre, because M13's framing includes all 30 m of train. Changing that needs a dated criterion revision. (2) With the known designs as starts, the optimiser finds $22,744 (the criterion's figure is $23,860). The level keeps the criterion's budget for now.
+## Start here (2026-12-23): M18b2 play-tested, three changes built, waiting for the sign-off
+- **M18b2** (the train, the Railway truss; AC-M18-22 to 26 and 55 to 57): built on `claude/bridge-m18b2-build`, **no PR yet** (open a draft only when the user asks). Build record in [M18-real-bridges.md](acceptance/M18-real-bridges.md).
+- **Play-test (2026-12-23, the user):** budget ok for a train (kept at $34,200); hints 1 and 2 good. Three changes asked for and built: **AC-M18-58** closer opening view, **59** land under the whole train, **60** a smaller steam engine and couplings. **Next:** the user looks at the new build and signs off (AC-M18-27) or asks for more.
+- **Size:** 369,286 bytes (370,000 target, AC-M18-57): only 714 spare.
 - **Checks (2026-12-23), all passed:** typecheck, lint, trace; unit and integration (738; coverage 80.43% of lines, CI needs 80%); AC-M18-22 to 26 and 55 to 57; acceptance for M5, M9, M12, M13, M14, M18 and M19; determinism in Chromium; `calibrate-check --pack world` (Railway truss $23,860). **Not run:** determinism in WebKit (not installed in this container), the end-to-end tests (none touches the train or the world pack).
 - **Test cost note (M18b2):** local test minutes about 30 (earlier milestones 12.5, calibrate-check 14.5); lost: none; CI wall time: none yet; slowest new tests: `lessons --pack world` (13 s), `validate-levels --pack world` (12 s), the truss's known designs (12 s); lesson: LESSONS.md section 14.
 - **Done:** **M19** and its replay fix (PRs #70, #75, #85, #88; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
@@ -10,7 +11,6 @@
   1. **M18c** (AC-M18-28 to 32), new hint style from the start. Its tests are not yet written.
   2. Before **M18d1:** R2 (the long-span baseline) is dealt with (R1, the replay fix, is done). Then M18d1 (AC-M18-33 to 37, 45) and M18d2 (AC-M18-38 to 44).
   - Full checklist: "M18 resume checklist" in `docs/ideas/2026-12-review-direction.md`. No criterion ID changes.
-- **Size:** the single file is 368,371 bytes (370,000 target, AC-M18-57).
 - **Web page:** not published until GitHub Pages is switched on (Settings → Pages → Source: GitHub Actions).
 - **Manual checks still owed (none blocks a build):** see "Manual checks still owed" below.
 
