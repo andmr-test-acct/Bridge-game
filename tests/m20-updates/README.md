@@ -81,7 +81,7 @@ Criteria: `docs/acceptance/M20a-toolbar.md` (AC-M20-17 to 27; approved 2026-12-2
 ## For the build
 - **`MAIN_BEFORE_M20A`** in `size-m20a.spec.ts`: measure `main` before you start.
 - **`tests/fixtures/m19/toolbar-boxes.json`** isn't in the patch. Take it again on the finished toolbar with the command in `slice2-toolbar.ts`, and look at the change before committing it.
-- **Space** presses no focused button in the game: it pans (`src/ui/input.ts`). See the open question at the top of the Enter test in `grid-menu.spec.ts`.
+- **Space** presses no focused button in the game: it pans (`src/ui/input.ts`). So only Enter works the grid menu (AC-M20-23, revised 2026-12-23; the user agreed).
 
 ## Checked 2026-12-23, on `main` with M20c1 in it (`d6f0aa3`)
 - **On `main` as it is:** 14 of the 15 logic tests and 61 of the 68 browser tests fail, each for a missing feature. The other eight check what must stay the same (Fit view, what's greyed out, the buttons' words, a resize, the guide's laptop outlines, the texts), so they pass before and after.
