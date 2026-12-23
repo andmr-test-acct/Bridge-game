@@ -6,6 +6,8 @@
 - **Open, for the user (size limits clash):** today AC-M20-15 (396,184) and AC-M20-26 (396,166) fail. After M20b they still fail (399,784 and 399,766), as do M20b's own growth limit (398,671) and AC-M21-08's 398,000. The 400,000 targets pass with 90 to spare. No test or criterion was changed.
 - **Judgement calls:** a piece on a pier slot that isn't bought counts as not fitting (it can't be drawn); with Force Analysis open the notice sits under its bar.
 - **Merging with M20b:** one code conflict, in `layout-dom.ts`: take M20b's side (no floating Test bar) and keep the compare view's `below` offset.
+- **Checks:** M21 156 logic and 29 browser; 802 unit and integration; e2e 19; M6, M8, M11, M14 and M19 pass; M20 fails only its two size limits (above). **Not run:** a real iPad, Safari, a screen reader.
+- **Test cost note:** local test minutes about 30; lost: about 10 (the start-up probe broke AC-M20-01, found late by the frozen run); CI wall time: no PR yet; slowest new tests: under 2 s; lesson: after a storage change, run M20's logic tests first (they check that reading writes nothing).
 - **Left:** sign-off (lines to paste are in the build chat's report); iPad check owed.
 
 ## Start here (2026-12-23): M20a (the toolbar) is signed off on the laptop; its PR is opened when the user asks
