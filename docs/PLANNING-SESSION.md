@@ -11,6 +11,8 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 
 **M18b2 (2026-12-22):** criteria checked and hint wording drafted (`docs/ideas/m18b2-hint-wording.md`, not approved); questions sent to the user, no tests yet.
 
+**M19b2 play-test choices (2026-12-23, in progress):** the user's decisions and the open questions are in `docs/ideas/m19b2-playtest-decisions.md` (branch `claude/zen-babbage-k1ajse`). Next: revise AC-M19-17, 18 and 21, then the failing tests as a patch for `claude/bridge-m19b2-build`.
+
 **Next task (M19b2):** merge the PR to `main`, then the build chat (files above).
 
 **Starting a planning chat:**
