@@ -19,6 +19,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-23 | Arch Q1 | A campaign `last` design with `origin: 'solution'` (you loaded the answer) is treated as unavailable as a starting design |
 | 2026-12-23 | Arch Q2 | A save made by a newer version can be deleted from this version, only by an explicit delete |
 | 2026-12-23 | S1 (a) criteria | **Approved:** AC-S1-01 to 08 at `codex/sb-a-criteria` `df855bb` (after Claude's reviews 1 and 2 in `docs/sandbox/reviews/`). With the criteria's questions: (1) the single file grows by **0 bytes** in slice (a); (2) a save's **key plus value** counts towards its 25,000-character limit; (3) a reopened save uses **your last vehicle choice** for it; (4) **two saves may share a name** |
+| 2026-12-23 | AC-S1-08 tag | Revised from `[Logic]` to `[Build]`: it measures the build output. Its test reads the shared build (`requireBuild('single')`) in a no-page spec, like every other size test. Only the tag changes |
 
 ## Still open
 - After slice (a): continue, adjust or stop.
