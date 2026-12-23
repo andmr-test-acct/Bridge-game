@@ -1,6 +1,6 @@
 # Response to the visual design and onboarding reviews (2026-12-23)
 
-**Status: a proposal, partly agreed.** The user agreed questions 4 and 5 on 2026-12-23 (M18b2 before the toolbar; the size limit goes to 430,000 when M20c is planned). Questions 1 to 3 are open. It answers the "Builder Handoff v7" (visual design) and the "First Crossing onboarding review", checked against `main` at 33176d1. The two reviews themselves are with the user, not in the repository.
+**Status: a proposal, partly agreed.** The user agreed questions 4 and 5 on 2026-12-23 (M18b2 before the toolbar; the size limit goes to 430,000 when M20c is planned), and settled question 3 the same day: M18b2 is built first, then the guide fixes, then the play-test. The resize fix goes in now, and M20a is planned on paper while M18b2 is built. Questions 1 and 2 are open, and another reviewer's message is still to come. It answers the "Builder Handoff v7" (visual design) and the "First Crossing onboarding review", checked against `main` at 33176d1. The two reviews themselves are with the user, not in the repository.
 
 **Mock-ups** (in `docs/design/mockups/`): `m20-toolbar-laptop.jpg`, `m20-toolbar-ipad.jpg` (with the grid menu open), `m20-toolbar.png` (the awkward states) and `m20-opening.jpg`. The `.html` files beside them open in a browser and let you switch between states.
 
@@ -77,10 +77,10 @@ All five points are fair. The first is a real trap.
 
 | Order | Work | Why here |
 |---|---|---|
-| Now | **Resize fix** | Done; waiting for your word on a PR |
-| 1 | **Guide fixes:** onboarding points 1, 2, 3 and 5 | Small, and new players are the ones who'd hit point 1. If the play-test is already arranged, don't delay it |
-| 2 | **Play-test with new players**, on today's toolbar | Gives us something to compare with |
-| 3 | **M18b2** (the train) is built, while M20a is planned | Its tests are ready; M20a has no criteria yet. Waiting would leave the build idle |
+| Now | **Resize fix** | Goes in on its own, before M18b2 (the user, 2026-12-23) |
+| 1 | **M18b2** (the train) is built, while M20a is planned on paper | Agreed 2026-12-23. No redesign code before this |
+| 2 | **Guide fixes:** onboarding points 1, 2, 3 and 5 | Agreed 2026-12-23: after M18b2 |
+| 3 | **Play-test with new players**, on today's toolbar | Agreed 2026-12-23: waits for the guide fixes. Gives us something to compare with |
 | 4 | **M20a:** toolbar, budget, grid | Uses what the play-test shows |
 | 5 | **M20b:** Test bar, win panel, hint height | |
 | 6 | **M18c** (three levels) | |
@@ -111,6 +111,6 @@ Answer in one message; "all recommended" is enough.
 
 1. **Toolbar:** the mix in section 2? **Recommended: yes.** Otherwise B1 or B2 as drawn, with a taller bar.
 2. **Opening:** drawn in code, Morning first and Golden Hour as the reward? **Recommended: (a)** Morning, then Golden Hour once all ten main levels are passed (one change, not gradual), with one design round for you to approve. Or (b) by the player's clock, or (c) Morning only. Otherwise a painting, at 100 KB or more.
-3. **Guide fixes** (points 1, 2, 3 and 5) before the play-test? **Recommended: yes.** Otherwise after it.
+3. **Guide fixes** (points 1, 2, 3 and 5) before the play-test? **Agreed 2026-12-23: yes, after M18b2; the play-test waits for them.**
 4. **M18b2 before the toolbar?** **Agreed 2026-12-23: yes.**
 5. **Size limit 430,000**, set when M20c is planned? **Agreed 2026-12-23: yes.**
