@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { CREATED, design, fixture, INDEX, key, LATER, load, refused, remix, save, success, unchanged } from './fixtures';
 
 for (const start of ['empty', 'road', 'best', 'last'] as const) {
-  it(`AC-S1-01 round-trips every field for a ${start} start and reopens the edited bridge`, () => {
+  it(`AC-S1-01: round-trips every field for a ${start} start and reopens the edited bridge`, () => {
     const { store, memory, advance, reload } = fixture();
     const initial = start === 'empty' ? { schemaVersion: 1 as const, joints: [], members: [] } : design();
     const { id } = success(store.create({ ...remix(), name: '  Arch ', start, design: structuredClone(initial) }));
@@ -20,7 +20,7 @@ for (const start of ['empty', 'road', 'best', 'last'] as const) {
 }
 
 for (const n of [1, 40]) {
-  it(`AC-S1-01 accepts a name of ${n} characters after trimming`, () => {
+  it(`AC-S1-01: accepts a name of ${n} characters after trimming`, () => {
     const { store, memory } = fixture();
     success(store.create({ ...remix(), name: '  ' + 'a'.repeat(n) + '\t' }));
     expect(memory.read().name).toBe('a'.repeat(n));
@@ -28,7 +28,7 @@ for (const n of [1, 40]) {
 }
 
 for (const [label, name] of [['blank', ' \t '], ['41 characters', 'a'.repeat(41)]]) {
-  it(`AC-S1-01 refuses a new save with an invalid name (${label}) before writing`, () => {
+  it(`AC-S1-01: refuses a new save with an invalid name (${label}) before writing`, () => {
     const { store, memory } = fixture();
     const before = new Map(memory.data);
     refused(store.create({ ...remix(), name }), /name|character|blank/i);
@@ -36,7 +36,7 @@ for (const [label, name] of [['blank', ' \t '], ['41 characters', 'a'.repeat(41)
   });
 }
 
-it('AC-S1-01 opens two equal trimmed names by their own IDs', () => {
+it('AC-S1-01: opens two equal trimmed names by their own IDs', () => {
   const { store, memory, reload } = fixture();
   const first = success(store.create(remix()));
   const second = success(store.create({ ...remix(), name: ' Arch ', design: design(0.25) }));
@@ -47,7 +47,7 @@ it('AC-S1-01 opens two equal trimmed names by their own IDs', () => {
 });
 
 function badSave(label: string, raw: string, status: 'newer' | 'unreadable' = 'unreadable') {
-  it(`AC-S1-01 recognises ${label} as ${status} and refuses to open it`, () => {
+  it(`AC-S1-01: recognises ${label} as ${status} and refuses to open it`, () => {
     const { store, memory } = fixture();
     memory.data.delete(INDEX);
     memory.data.set(key('s1'), raw);

@@ -12,7 +12,7 @@ function created(source: LevelSpec) {
   return { stored: memory.read(id), open: () => success(reload().open(id)), store, memory };
 }
 
-it('AC-S1-02 copies just the allowed fields, including nested data, independently of later source edits', () => {
+it('AC-S1-02: copies just the allowed fields, including nested data, independently of later source edits', () => {
   const source = level();
   const { stored, open, store, memory } = created(source);
   source.anchors[0].x = 9;
@@ -28,30 +28,30 @@ it('AC-S1-02 copies just the allowed fields, including nested data, independentl
   expect(open().level).toMatchObject(scenario());
 });
 
-it('AC-S1-02 leaves absent optional fields out of the copy', () => {
+it('AC-S1-02: leaves absent optional fields out of the copy', () => {
   const { schemaVersion, name, gridSpacing, terrain, anchors, buildArea, budget } = scenario();
   const minimal = { schemaVersion, name, gridSpacing, terrain, anchors, buildArea, budget };
   expect(created({ ...minimal, id: 'small', materials: ['road'] }).stored.scenario).toStrictEqual(minimal);
 });
 
-it('AC-S1-02 hashes compact recursively sorted UTF-8 JSON with a non-ASCII name', () => {
+it('AC-S1-02: hashes compact recursively sorted UTF-8 JSON with a non-ASCII name', () => {
   expect(created(level()).stored.source.levelHash).toBe(HASH);
 });
 
-it('AC-S1-02 ignores both top-level and nested object property order', () => {
+it('AC-S1-02: ignores both top-level and nested object property order', () => {
   const source = level();
   source.anchors = source.anchors.map(a => ({ ...Object.fromEntries(Object.entries(a).reverse()) } as typeof a));
   const reversed = Object.fromEntries(Object.entries(source).reverse()) as LevelSpec;
   expect(created(reversed).stored.source.levelHash).toBe(HASH);
 });
 
-it('AC-S1-02 moving an anchor changes the hash', () => {
+it('AC-S1-02: moving an anchor changes the hash', () => {
   const source = level();
   source.anchors[1].x = 10;
   expect(created(source).stored.source.levelHash).toBe('a9b0fea4');
 });
 
-it('AC-S1-02 preserves array order and leading zeroes in the eight-digit hash', () => {
+it('AC-S1-02: preserves array order and leading zeroes in the eight-digit hash', () => {
   const source = level();
   source.anchors.reverse();
   source.name = 'Bend 0';
@@ -59,14 +59,14 @@ it('AC-S1-02 preserves array order and leading zeroes in the eight-digit hash', 
 });
 
 for (const field of ['reference', 'hints', 'why', 'card', 'calibration', 'objectives', 'stars', 'futureAnswer']) {
-  it(`AC-S1-02 changing source ${field} affects neither copy nor hash`, () => {
+  it(`AC-S1-02: changing source ${field} affects neither copy nor hash`, () => {
     const source = { ...level(), [field]: 'private marker' };
     const { stored } = created(source);
     expect(stored.scenario).toStrictEqual(scenario());
     expect(stored.source.levelHash).toBe(HASH);
   });
 
-  it(`AC-S1-02 a forged ${field} in saved JSON never reaches the session`, () => {
+  it(`AC-S1-02: a forged ${field} in saved JSON never reaches the session`, () => {
     const { store, memory } = fixture(save());
     memory.json(key('s1'), { ...save(), [field]: 'private marker', scenario: { ...scenario(), [field]: 'private marker' } });
     const session = success(store.open('s1'));
@@ -76,7 +76,7 @@ for (const field of ['reference', 'hints', 'why', 'card', 'calibration', 'object
 }
 
 for (const id of ['stone-arch', 'stone-viaduct', 'bend']) {
-  it(`AC-S1-03 saves the ordered material union once for ${id} and leaves the default sandbox alone`, () => {
+  it(`AC-S1-03: saves the ordered material union once for ${id} and leaves the default sandbox alone`, () => {
     const source = id === 'bend' ? level() : structuredClone(ALL_LEVELS.find(l => l.id === id)!);
     const original = structuredClone(DEFAULT_LEVEL);
     const expected = id === 'bend' ? ['road', 'wood', 'steel', 'cable'] : [...MATERIAL_IDS];
@@ -92,7 +92,7 @@ for (const id of ['stone-arch', 'stone-viaduct', 'bend']) {
   });
 }
 
-it('AC-S1-03 uses saved materials even if they differ from current defaults', () => {
+it('AC-S1-03: uses saved materials even if they differ from current defaults', () => {
   const s = save();
   s.rules.materials = ['road', 'masonry'];
   const { store, memory, reload } = fixture(s);
@@ -101,7 +101,7 @@ it('AC-S1-03 uses saved materials even if they differ from current defaults', ()
   expect(success(reload().open('s1')).level.materials).toEqual(['road', 'masonry']);
 });
 
-it('AC-S1-03 unlimited spending accepts a bridge over the original finite budget', () => {
+it('AC-S1-03: unlimited spending accepts a bridge over the original finite budget', () => {
   expect(designCost(design(), level().anchors)).toBeGreaterThan(level().budget);
   const { stored, open } = created(level());
   expect(stored.scenario.budget).toBe(1);
@@ -110,7 +110,7 @@ it('AC-S1-03 unlimited spending accepts a bridge over the original finite budget
 });
 
 for (const source of [...ALL_LEVELS, { ...level(), id: 'no-vehicles', vehicles: undefined }]) {
-  it(`AC-S1-03 chooses the game default vehicle for ${source.id}`, () => {
+  it(`AC-S1-03: chooses the game default vehicle for ${source.id}`, () => {
     const { reference: _reference, calibration: _calibration, ...input } = source;
     const expected = vehicleChoiceOf((source.vehicles ?? []).filter(isVehicleId)) ?? 'car';
     const { store, reload } = fixture();
@@ -123,7 +123,7 @@ for (const source of [...ALL_LEVELS, { ...level(), id: 'no-vehicles', vehicles: 
 }
 
 for (const vehicle of VEHICLE_CHOICES) {
-  it(`AC-S1-03 accepts ${vehicle} and restores it as the last choice for this save only`, () => {
+  it(`AC-S1-03: accepts ${vehicle} and restores it as the last choice for this save only`, () => {
     const { memory, store, reload } = fixture(save(), save('s2'));
     success(store.edit('s1', design(), vehicle === 'car' ? 'train' : 'car'));
     success(store.edit('s1', design(), vehicle));
@@ -133,14 +133,14 @@ for (const vehicle of VEHICLE_CHOICES) {
   });
 }
 
-it('AC-S1-03 refuses an unknown vehicle choice without replacing the save', () => {
+it('AC-S1-03: refuses an unknown vehicle choice without replacing the save', () => {
   const { store, memory } = fixture(save());
   const before = new Map(memory.data);
   refused(store.edit('s1', design(), 'boat' as VehicleChoice), /vehicle|choice|boat/i);
   unchanged(memory, before);
 });
 
-it('AC-S1-03 completes the stored scenario and rules without the original level', () => {
+it('AC-S1-03: completes the stored scenario and rules without the original level', () => {
   const { store } = fixture(save());
   const session = success(store.open('s1'));
   const parsed = parseLevelSpec({ ...scenario(), id: 'sandbox:s1', materials: rules().materials });
@@ -149,7 +149,7 @@ it('AC-S1-03 completes the stored scenario and rules without the original level'
   expect(session.source).toStrictEqual(save().source);
 });
 
-it('AC-S1-03 two sessions from one source have distinct level IDs and share no mutable data', () => {
+it('AC-S1-03: two sessions from one source have distinct level IDs and share no mutable data', () => {
   const { store, memory } = fixture();
   const input = remix();
   success(store.create(input));
