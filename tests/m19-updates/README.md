@@ -104,3 +104,20 @@ Tests that take `localStorage` away (`m06/saving`, `m08/hints`, `m14/chrome-pane
 crossing once it's built. None of them reads the level note there, so they aren't changed.
 
 **Contract for the build:** merge `tests/support/hook-m19b2.ts` (`getGuide()`) into `hook.ts`.
+
+## Replay fix (AC-M19-24 to 28): `replay-fix.patch`
+
+Apply it in the same change as the replay fix, from the repository root: `git apply --3way tests/m19-updates/replay-fix.patch`. M19b2 changes none of these files. Changed places are marked `Replay fix revision`.
+
+| File | For | What changes |
+|---|---|---|
+| `tests/acceptance/m07/rerun.test.ts` | AC-M7-01, 02 (and 08's players) | Players get the run's frames. No restarts: it counts simulation steps and builds (none). AC-M7-02 compares every frame, stepping forward and back, with the run **and** with a separate fresh run, `Object.is` on every number, and checks what the drawing reads as well |
+| `tests/acceptance/m07/performance.test.ts` | AC-M7-14 | Every seek limit is 10 ms; the 200-member bridge is also sought back to the start; playing and stepping cost no simulation step |
+| `tests/acceptance/m09/determinism.test.ts` | AC-M9-19 | The fresh re-run is stepped by the test, not by the replay |
+| `tests/unit/replay/player.test.ts` | unit | Stand-in frames instead of a stepping stand-in simulation |
+
+**Not finished: the size targets.** They wait until M19b2 has merged (the user, 2026-12-23). Then, with M19b2's final limit as L (362,000 on 2026-12-23):
+
+- `tests/acceptance/m19/size-replay-fix.spec.ts`: set `TARGET_M19B2` to L, and AC-M19-28's number to L + 500.
+- Add to this patch: L + 500 in `tests/acceptance/m18/size.spec.ts` and `size-m18a2.spec.ts`, and `tests/acceptance/m19/size-m19a.spec.ts`, `size-m19b1.spec.ts` and `size-m19b2.spec.ts`.
+- AC-M18-57 and `tests/acceptance/m18/size-m18b2.spec.ts`: 500 more than M18b2's target then (369,500 on 2026-12-23, so 370,000). `tests/m18-updates/README.md` repeats that number.

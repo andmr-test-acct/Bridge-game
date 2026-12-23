@@ -54,7 +54,7 @@ Observe first placement, first test, response to failure, finding help, editing,
 ## M18 resume checklist (paused after M18b3)
 - M18b2 (AC-M18-22 to 27): approved, no tests yet. Revise its hint text to the new style first (rules at the top of `docs/ideas/m19b-hint-wording.md`, with a "Why?" for hints 1 and 2). **In the same slice, reword the shipped Stone arch and Stone viaduct hints the same way** (the user, 2026-12-22; for example "Spring each arch" and "brace the panels"), after the play-test shows whether the style works. Probe each claim.
 - M18c (AC-M18-28 to 32): approved, no tests. New hint style from the start.
-- Before M18b2, once M19b2 has merged: build the R1 replay fix, a small slice of its own (**decided 2026-12-23:** backward seeks are drawn from the kept frames; moved forward the same day). The AC-M7-01 and AC-M7-14 wording goes to the user first (agreed in principle only): `docs/ideas/replay-fix-criteria.md`. The file size limit no longer has to be settled before it, only before M18c. The R2 baseline is **done** (`docs/ideas/2026-12-long-span-baseline.md`).
+- Before M18b2, once M19b2 has merged: build the R1 replay fix, a small slice of its own (**decided 2026-12-23:** backward seeks are drawn from the kept frames; moved forward the same day). The wording is approved and the tests are written (AC-M19-24 to 28): `docs/ideas/replay-fix-criteria.md`. The file size limit no longer has to be settled before it, only before M18c. The R2 baseline is **done** (`docs/ideas/2026-12-long-span-baseline.md`).
 - M18d1 (AC-M18-33 to 37 and AC-M18-45) and M18d2 (AC-M18-38 to 44): approved, no tests. Revise their hint texts (Cable-stayed, Cantilever, Suspension) to the new style before writing tests (added 2026-12-22). AC-M18-45 (cable solver never throws, N1) ~~stays in M18d1~~ is built early, on the side lane, and so is the R2 baseline (the user, 2026-12-22; `docs/PLANNING-SESSION.md`, "The side lane").
 - No criterion ID changes. The status line in `docs/acceptance/README.md` for M18 is stale (it says M18a2 is being revised): fix it when M18 resumes.
 
@@ -73,7 +73,7 @@ Observe first placement, first test, response to failure, finding help, editing,
 | S2 Silent write failures | Confirmed defect | Backlog (save resilience) | Revises AC-M6-17 when scheduled |
 | S3 Save portability | Resilience | P1 check; export and import in the backlog | |
 | N1 Cable non-convergence | Defect | AC-M18-45 in M18d1 (approved) | |
-| R1 Backward replay | Performance | **Decided 2026-12-23:** draw from the kept frames; after M19b2 merges, before M18b2 | Revises AC-M7-01 and 14 (agreed in principle; wording in `docs/ideas/replay-fix-criteria.md`) |
+| R1 Backward replay | Performance | **Decided 2026-12-23:** draw from the kept frames; after M19b2 merges, before M18b2 | AC-M19-24 to 28; revises AC-M7-01, 02, 14 and 15 and AC-M9-19 (approved 2026-12-23) |
 | R2 Long spans | Performance | **Baseline taken 2026-12-23**; repeat after M18d1; AC-M18-43 in M18d2 | Partly covered. No real tablet yet (`docs/ideas/2026-12-long-span-baseline.md`) |
 | A1 Game coordinator | Architecture | Only inside a change that needs it (the guided Level 1 may) | No slice of its own |
 | A2 Level identity | Architecture | Covered by M18a1 (IDs unique across packs) | Rule for U7: no runtime index numbers in saves |

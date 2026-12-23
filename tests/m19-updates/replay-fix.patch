@@ -1,0 +1,514 @@
+diff --git a/tests/acceptance/m07/performance.test.ts b/tests/acceptance/m07/performance.test.ts
+index 9bd07ff..bcb248d 100644
+--- a/tests/acceptance/m07/performance.test.ts
++++ b/tests/acceptance/m07/performance.test.ts
+@@ -1,26 +1,29 @@
+-// M7 acceptance: seeking is quick enough when the replay re-runs the test (AC-M7-14, decision 1).
++// Replay fix revision, 2026-12-23 (review R1; AC-M7-14 as revised): seeks look up a kept frame, so every limit is 10 ms (was 0.5 or 1 s,
++// 0.25 s and 4 s), and playing and stepping cost no simulation step.
++// M7 acceptance: seeking is quick (AC-M7-14).
+ // Revised 2026-11-30 for AC-M13-12: the longest run is 3,720 frames, a 60 s timeout plus the 2 s play-on after a loss (was 3,780).
+ //
+ // Contract: see rerun.test.ts for RunLog, ReplaySource, frameOf and the Simulation additions. src/replay/player.ts:
+ //   class ReplayPlayer {
+ //     constructor(source: ReplaySource)
+ //     readonly frame: number; readonly playing: boolean; readonly speed: number
+-//     readonly sim: Simulation (its own, on `frame`); readonly restarts: number
++//     readonly sim (the frame shown, read as a simulation is)
+ //     current(): ReplayFrame
+ //     play(): void; pause(): void; slowMotion(): void; step(direction: 1 | -1): void; seek(frame: number): void
+ //     jumpToFailure(): void; nextMark(): void; previousMark(): void
+ //     advance(realSeconds: number): void      like TestSession.advance, with the same 0.25 s cap per call
+ //   }
+-//   DOM-free. Seeking forward steps its simulation on; seeking backward re-runs from frame 0.
++//   DOM-free. Seeking either way only changes which kept frame is shown.
+ //
+ // The worst case is standingWarren(): 101 joints and 199 members on a support every fifth deck joint, so it stands
+ // under its own weight and the car for the whole run. (warren(50) alone collapses at the start.)
+-import { describe, expect, it } from 'vitest';
++import { beforeAll, describe, expect, it, vi } from 'vitest';
+ import { parseDesign } from '../../../src/core/design';
+ import { anchorsWithPiers } from '../../../src/core/level';
+ import { VEHICLES } from '../../../src/core/vehicles';
+ import { LEVELS } from '../../../src/levels';
+ import { createSimulation, Simulation } from '../../../src/physics/dynamic/simulation';
++import { frameOf } from '../../../src/replay/frame';
+ import { ReplayPlayer, type ReplaySource } from '../../../src/replay/player';
+ import { RunLog } from '../../../src/replay/run-log';
+ import { median, standingWarren } from '../../support/trusses';
+@@ -43,18 +46,20 @@ function random(seed: number): () => number {
+   };
+ }
+ 
+-/** Plays a run to the end of its play-on with a RunLog, and returns its replay source. */
++/** Plays a run to the end of its play-on with a RunLog, keeping its frames, and returns its replay source. */
+ function sourceFor(make: () => Simulation): ReplaySource {
+   const sim = make();
+   const log = new RunLog(sim);
++  const frames = [frameOf(sim)]; // Replay fix revision
+   let resultFrame: number | null = null;
+   while (resultFrame === null || sim.frameIndex < resultFrame + PLAY_ON_FRAMES) {
+     if (sim.frameIndex >= LONGEST) throw new Error('the run never reached a result');
+     sim.step();
+     log.capture();
++    frames.push(frameOf(sim)); // Replay fix revision
+     if (resultFrame === null && sim.outcome) resultFrame = Math.round(sim.result().duration * 60);
+   }
+-  return { make, frameCount: log.frameCount, resultFrame: log.resultFrame!, marks: log.marks };
++  return { make, sim, frames, frameCount: log.frameCount, resultFrame: log.resultFrame!, marks: log.marks };
+ }
+ 
+ const seconds = (f: () => void) => {
+@@ -63,13 +68,12 @@ const seconds = (f: () => void) => {
+   return (performance.now() - t) / 1000;
+ };
+ 
+-/** Seconds to the last frame. Revised 2026-12-22 (user): 1 s for the two biggest starter levels, 0.5 s for the rest. */
+-const END_LIMIT: Record<string, number> = { 'the-canyon': 1, 'last-crossing': 1 };
++/** Seconds: every seek's limit (Replay fix revision: was 0.5 or 1 s to the end, 0.25 s for a random seek, 4 s for the worst case). */
++const LIMIT = 0.01;
+ 
+ describe('AC-M7-14: seeking is quick', () => {
+   for (const level of LEVELS) {
+-    const endLimit = END_LIMIT[level.id] ?? 0.5;
+-    it(`AC-M7-14: ${level.id}: seeking to the last frame takes under ${endLimit} s, and the median random seek under 0.25 s`, () => {
++    it(`AC-M7-14: ${level.id}: seeking to the last frame takes under 10 ms, and so does the median random seek`, () => {
+       const anchorIds = anchorsWithPiers(level, (level.pierSlots ?? []).map((p) => p.id)).map((a) => a.id);
+       const design = parseDesign(JSON.stringify(level.reference), { anchorIds });
+       const source = sourceFor(() => createSimulation(level, design));
+@@ -85,7 +89,7 @@ describe('AC-M7-14: seeking is quick', () => {
+         expect(player.frame).toBe(source.frameCount - 1);
+       }
+       const toEnd = median(ends);
+-      expect(toEnd, `seek to the end ${toEnd.toFixed(3)} s (middle of ${ends.map((t) => t.toFixed(3)).join(', ')})`).toBeLessThan(endLimit);
++      expect(toEnd, `seek to the end ${toEnd.toFixed(5)} s (middle of ${ends.map((t) => t.toFixed(5)).join(', ')})`).toBeLessThan(LIMIT);
+ 
+       const next = random(7);
+       const times: number[] = [];
+@@ -95,49 +99,54 @@ describe('AC-M7-14: seeking is quick', () => {
+         expect(player.current().index).toBe(k);
+       }
+       const s = median(times);
+-      expect(s, `median seek ${s.toFixed(3)} s`).toBeLessThan(0.25);
++      expect(s, `median seek ${s.toFixed(5)} s`).toBeLessThan(LIMIT);
+     });
+   }
+ 
+-  it('AC-M7-14: on the standing 200-member bridge, seeking from the start to frame 3,720 takes under 4 s', () => {
+-    // The player only needs make() and the frame count to show a frame; 3,721 frames is the longest possible run.
+-    const source: ReplaySource = { make: bridge200, frameCount: LONGEST, resultFrame: LONGEST - 1 - PLAY_ON_FRAMES, marks: [] };
+-    const player = new ReplayPlayer(source);
+-    expect(player.sim.members.length).toBe(199);
+-    expect(player.sim.nodes.length).toBe(101);
+-    const s = seconds(() => player.seek(LONGEST - 1));
+-    expect(player.frame).toBe(LONGEST - 1);
+-    expect(player.restarts).toBe(0);
+-    expect(player.sim.result().broken, 'fixture check: the bridge stands for the whole run').toEqual([]);
+-    expect(player.sim.result().outcome, 'fixture check: the car crosses').toBe('win');
+-    expect(s, `seek to frame 3,720 took ${s.toFixed(2)} s`).toBeLessThan(4);
+-  });
+-
+-  it('AC-M7-14: playing and stepping forward cost one simulation step per frame, with no restart', () => {
+-    let steps = 0;
+-    const make = () => {
++  // Replay fix revision: these two shared nothing before; now they share one longest run and its frames.
++  describe('on the standing 200-member bridge, over the longest run', () => {
++    let source: ReplaySource;
++    beforeAll(() => {
+       const sim = bridge200();
+-      const step = sim.step.bind(sim);
+-      sim.step = () => {
+-        steps++;
+-        step();
+-      };
+-      return sim;
+-    };
+-    const player = new ReplayPlayer({ make, frameCount: LONGEST, resultFrame: LONGEST - 1 - PLAY_ON_FRAMES, marks: [] });
+-    player.seek(100);
+-    expect(steps).toBe(100);
+-    player.step(1);
+-    expect(steps).toBe(101);
+-    player.play();
+-    player.advance(0.25);
+-    expect(player.frame).toBe(116);
+-    expect(steps, '15 frames at 1× cost 15 steps').toBe(116);
+-    player.slowMotion();
+-    player.advance(0.25);
+-    expect(player.frame, '¼×: 0.25 s is 3.75 frames, so 3 whole frames').toBe(119);
+-    expect(steps).toBe(player.frame);
+-    expect(player.restarts).toBe(0);
++      const frames = [frameOf(sim)];
++      while (frames.length < LONGEST) {
++        sim.step();
++        frames.push(frameOf(sim));
++      }
++      expect(sim.members.length).toBe(199);
++      expect(sim.nodes.length).toBe(101);
++      expect(sim.result().broken, 'fixture check: the bridge stands for the whole run').toEqual([]);
++      expect(sim.result().outcome, 'fixture check: the car crosses').toBe('win');
++      source = { make: bridge200, sim, frames, frameCount: LONGEST, resultFrame: LONGEST - 1 - PLAY_ON_FRAMES, marks: [] };
++    }, 30_000);
++
++    it('AC-M7-14: seeking from the start to frame 3,720, and back to the start, each take under 10 ms', () => {
++      const player = new ReplayPlayer(source);
++      const there = seconds(() => player.seek(LONGEST - 1));
++      expect(player.current().index).toBe(LONGEST - 1);
++      const back = seconds(() => player.seek(0));
++      expect(player.current().index).toBe(0);
++      expect(there, `to frame 3,720: ${there.toFixed(5)} s`).toBeLessThan(LIMIT);
++      expect(back, `back to the start: ${back.toFixed(5)} s`).toBeLessThan(LIMIT);
++    });
++
++    it('AC-M7-14: playing and stepping cost no simulation step', () => {
++      const step = vi.spyOn(Simulation.prototype, 'step');
++      const player = new ReplayPlayer(source);
++      player.seek(100);
++      player.step(1);
++      expect(player.frame).toBe(101);
++      player.play();
++      player.advance(0.25);
++      expect(player.frame, '15 frames at 1×').toBe(116);
++      player.slowMotion();
++      player.advance(0.25);
++      expect(player.frame, '¼×: 0.25 s is 3.75 frames, so 3 whole frames').toBe(119);
++      player.step(-1);
++      expect(player.frame).toBe(118);
++      expect(step).not.toHaveBeenCalled();
++      step.mockRestore();
++    });
+   });
+ 
+   it('AC-M7-14: keeping the run log adds at most 0.5 ms to the median 200-member frame, which stays under 8 ms', () => {
+diff --git a/tests/acceptance/m07/rerun.test.ts b/tests/acceptance/m07/rerun.test.ts
+index 5a65b1a..9c511a7 100644
+--- a/tests/acceptance/m07/rerun.test.ts
++++ b/tests/acceptance/m07/rerun.test.ts
+@@ -1,8 +1,10 @@
+-// M7 acceptance: the replay re-runs the test and stores nothing per frame (AC-M7-01), it matches the run bit for bit
++// Replay fix revision, 2026-12-23 (review R1; AC-M7-01 and 02 as revised, AC-M19-24): the replay shows the frames the test kept and runs
++// no simulation. Restarts are gone; AC-M7-02 compares with a separate fresh run as well as the run itself.
++// M7 acceptance: the replay shows the test's own frames and never re-runs it (AC-M7-01), it matches the run bit for bit
+ // Revised 2026-11-30 for AC-M13-12: the play-on is 60 frames (1 s) after a win and 120 (2 s) after a loss; it was 180.
+ // however a frame is reached (AC-M7-02), and the marks (AC-M7-08).
+ //
+-// Contract (docs/acceptance/M07-replay.md, Conventions; decision 1: re-run, not recorded):
++// Contract (docs/acceptance/M07-replay.md, Conventions; decision 1 as revised 2026-12-23: the test's kept frames):
+ //   Frames: frame 0 is the state when Test is pressed (after the static start); frame k is the state after k calls
+ //   to sim.step(), at simulated time k/60 s. The replay covers every frame from 0 to the frame on which the run
+ //   stops: resultFrame + 60 after a win, resultFrame + 120 after a loss, where resultFrame = round(SimResult.duration × 60).
+@@ -21,12 +23,13 @@
+ //     }   It keeps nothing per frame.
+ //     ReplayMark = { kind: 'failure' | 'break' | 'result'; frame: number; member: string | null; anchor: string | null }
+ //   src/replay/player.ts exports
+-//     ReplaySource = { make(): Simulation; frameCount: number; resultFrame: number; marks: readonly ReplayMark[] }
++//     ReplaySource = { make(): Simulation; sim: Simulation (the run's own, for its IDs and dt); frames: readonly ReplayFrame[];
++//                      frameCount: number; resultFrame: number; marks: readonly ReplayMark[] }
+ //     class ReplayPlayer {
+ //       constructor(source: ReplaySource)
+-//       readonly frame: number; readonly sim: Simulation (its own simulation, on `frame`); readonly restarts: number
++//       readonly frame: number; readonly sim (the frame shown, read as a simulation is; no result(), breaks or step())
+ //       current(): ReplayFrame; seek(frame): void; step(1 | -1): void; play(); pause(); advance(realSeconds) ...
+-//     }   Seeking forward steps its simulation on; seeking backward re-runs from frame 0 (one restart).
++//     }   Seeking either way only changes which kept frame is shown.
+ //   Simulation gains read-only `nodes` (node IDs in model order), `supportIds`, `frameIndex` and `breaks` (every
+ //   BreakEvent so far, including those after the result). Nothing else in the simulation changes.
+ //   TestSession keeps a RunLog from the moment the test starts and exposes `session.replaySource`.
+@@ -34,7 +37,7 @@
+ //   the BreakEvent). The tests find it by stepping a fresh simulation and looking, not from the event's time.
+ import fs from 'node:fs';
+ import path from 'node:path';
+-import { describe, expect, it } from 'vitest';
++import { describe, expect, it, vi } from 'vitest';
+ import { parseDesign, serializeDesign, type Design } from '../../../src/core/design';
+ import { parseLevelSpec } from '../../../src/core/level';
+ import { MATERIALS } from '../../../src/core/materials';
+@@ -92,8 +95,8 @@ function playOut(sim: Simulation, log?: RunLog, each?: (sim: Simulation) => void
+   return resultFrame;
+ }
+ 
+-/** A replay source for a played-out run, as TestSession builds one. */
+-const sourceOf = (make: () => Simulation, log: RunLog): ReplaySource => ({ make, frameCount: log.frameCount, resultFrame: log.resultFrame!, marks: log.marks });
++/** A replay source for a played-out run and the frames read from it, as TestSession builds one. */
++const sourceOf = (make: () => Simulation, log: RunLog, sim: Simulation, frames: readonly ReplayFrame[]): ReplaySource => ({ make, sim, frames, frameCount: log.frameCount, resultFrame: log.resultFrame!, marks: log.marks });
+ 
+ /** The first difference between two frames, or null (Object.is on every number). */
+ function framesDiffer(a: ReplayFrame, b: ReplayFrame): string | null {
+@@ -127,7 +130,7 @@ function sizeOf(value: unknown, seen = new Set<unknown>()): number {
+ }
+ 
+ /** The first difference between frameOf()'s frame and a simulation's own getters, or null (Object.is on every number). */
+-function frameDifference(f: ReplayFrame, sim: Simulation): string | null {
++function frameDifference(f: ReplayFrame, sim: Simulation | ReplayPlayer['sim']): string | null { // Replay fix revision
+   if (!Object.is(f.time, sim.frameIndex / 60)) return `time ${f.time} on frame ${sim.frameIndex}`;
+   const same = (a: number, b: number) => Object.is(a, b);
+   if (f.index !== sim.frameIndex) return `index ${f.index} vs frame ${sim.frameIndex}`;
+@@ -163,7 +166,7 @@ function frameDifference(f: ReplayFrame, sim: Simulation): string | null {
+ 
+ // ---- AC-M7-01 ----
+ 
+-describe('AC-M7-01: the replay re-runs the test; nothing is stored per frame', () => {
++describe('AC-M7-01: the replay shows the frames the test kept; it never re-runs the test', () => { // Replay fix revision
+   it('AC-M7-01: a test logs frames 0 to resultFrame + 120 (a loss); nothing while paused or after the run stops; the replay shows frame k at k/60 s', () => {
+     const session = new TestSession(level(['truck']), wood);
+     const source = session.replaySource;
+@@ -236,37 +239,41 @@ describe('AC-M7-01: the replay re-runs the test; nothing is stored per frame', (
+     expect(sizeOf(longLog)).toBeLessThan(200);
+   });
+ 
+-  it('AC-M7-01: seeking forward steps on; seeking backward re-runs from frame 0 (one restart); playing and stepping forward never restart', () => {
++  // Replay fix revision: was "seeking forward steps on; seeking backward re-runs from frame 0 (one restart)".
++  it('AC-M7-01: seeking, stepping and playing, forward or backward, show the kept frames themselves, and build and step no simulation', () => {
+     const make = () => createSimulation(level(['truck']), wood);
+-    let built = 0;
+     const live = make();
+     const runLog = new RunLog(live);
+-    playOut(live, runLog);
+-    const player = new ReplayPlayer({ ...sourceOf(make, runLog), make: () => (built++, make()) });
++    const frames: ReplayFrame[] = [];
++    playOut(live, runLog, (sim) => frames.push(frameOf(sim)));
++    let built = 0;
++    const player = new ReplayPlayer({ ...sourceOf(make, runLog, live, frames), make: () => (built++, make()) });
++    const step = vi.spyOn(Simulation.prototype, 'step');
+     const at = (k: number) => {
+       expect(player.frame).toBe(k);
+-      expect(player.sim.frameIndex, 'the player\'s simulation is on the frame shown').toBe(k);
++      expect(player.sim.frameIndex, 'what the drawing reads is the frame shown').toBe(k);
++      expect(player.current(), 'the kept frame itself, not a copy').toBe(frames[k]);
+     };
+-    expect(player.restarts).toBe(0);
+     player.seek(100);
+     at(100);
+     player.seek(250);
+     at(250);
+-    expect(player.restarts, 'seeking forward steps on').toBe(0);
+     player.step(1);
+     at(251);
+     player.play();
+     player.advance(0.25);
+     at(266);
+     player.pause();
+-    expect(player.restarts, 'playing and stepping forward never restart').toBe(0);
+     player.seek(50);
+     at(50);
+-    expect(player.restarts, 'seeking backward re-runs from frame 0').toBe(1);
+     player.step(-1);
+     at(49);
+-    expect(player.restarts).toBe(2);
+-    expect(built, 'each restart builds one fresh simulation (plus the first)').toBe(3);
++    player.play();
++    player.advance(0.25);
++    at(64);
++    expect(step, 'no simulation step').not.toHaveBeenCalled();
++    step.mockRestore();
++    expect(built, 'no simulation built').toBe(0);
+   });
+ });
+ 
+@@ -327,27 +334,42 @@ describe('AC-M7-02: the replay matches the run bit for bit', () => {
+       expect(log.frameCount).toBe(resultFrame + 1 + playOnFrames(live));
+       expect(liveFrames).toHaveLength(log.frameCount);
+ 
+-      // Stepping forward through every frame.
+-      const player = new ReplayPlayer(sourceOf(s.make, log));
+-      for (let k = 0; k < log.frameCount; k++) {
++      // Replay fix revision: a separate fresh run of the same test, so the kept frames aren't only compared with themselves.
++      const freshSim = s.make();
++      const freshLog = new RunLog(freshSim);
++      const fresh: ReplayFrame[] = [];
++      playOut(freshSim, freshLog, (sim) => fresh.push(frameOf(sim)));
++      expect(freshSim.result(), 'the fresh run’s SimResult').toStrictEqual(live.result());
++      expect(freshSim.breaks).toStrictEqual(live.breaks);
++      expect(freshLog.marks, 'and its marks').toEqual(log.marks);
++      expect(fresh).toHaveLength(liveFrames.length);
++      const kept = structuredClone(liveFrames);
++
++      const player = new ReplayPlayer(sourceOf(s.make, log, live, liveFrames));
++      const check = (how: string, k: number) => {
++        expect(player.frame, how).toBe(k);
++        const d = framesDiffer(player.current(), kept[k]) ?? framesDiffer(player.current(), fresh[k]);
++        if (d) throw new Error(`${how}, frame ${k}: ${d}`);
++        // What the drawing reads must be that frame too.
++        const shown = frameDifference(fresh[k], player.sim);
++        if (shown) throw new Error(`${how}, frame ${k}, as drawn: ${shown}`);
++      };
++      // Every frame, stepping forward, then stepping back.
++      const last = log.frameCount - 1;
++      for (let k = 0; k <= last; k++) {
+         if (k > 0) player.step(1);
+-        const d = framesDiffer(player.current(), liveFrames[k]);
+-        if (d) throw new Error(`stepping, frame ${k}: ${d}`);
++        check('stepping forward', k);
++      }
++      for (let k = last; k >= 0; k--) {
++        if (k < last) player.step(-1);
++        check('stepping back', k);
+       }
+-      expect(player.restarts).toBe(0);
+-      // The replay ends exactly as the live run did.
+-      expect(player.sim.result()).toStrictEqual(live.result());
+-      expect(player.sim.breaks).toStrictEqual(live.breaks);
+-
+       // Seeking to frames in a mixed order, forward and back.
+-      const last = log.frameCount - 1;
+       const order = [Math.floor(last / 2), last, 0, Math.floor(last / 3), Math.floor(last / 3) + 1, resultFrame, Math.floor(last / 4), last];
+       for (const k of order) {
+         player.seek(k);
+-        const d = framesDiffer(player.current(), liveFrames[k]);
+-        if (d) throw new Error(`seeking to frame ${k}: ${d}`);
++        check('seeking', k);
+       }
+-      expect(player.restarts, 'fixture check: some of those seeks went backward').toBeGreaterThan(0);
+ 
+       // A run with a RunLog attached and one without end identically.
+       const plain = s.make();
+@@ -422,7 +444,8 @@ describe('AC-M7-08: the marks', () => {
+     const make = () => new Simulation(soilPullOut(), { timeLimit: 3 });
+     const sim = make();
+     const rec = new RunLog(sim);
+-    const resultFrame = playOut(sim, rec);
++    const frames: ReplayFrame[] = []; // Replay fix revision
++    const resultFrame = playOut(sim, rec, (s) => frames.push(frameOf(s))); // Replay fix revision
+     const [loose] = observedBreaks(make, ['P']);
+     expect(loose, 'fixture check: the anchor comes loose').toMatchObject({ anchor: 'P' });
+     expect(sortMarks(rec.marks)).toEqual(
+@@ -431,7 +454,7 @@ describe('AC-M7-08: the marks', () => {
+         { kind: 'result', frame: resultFrame, member: null, anchor: null },
+       ]),
+     );
+-    const player = new ReplayPlayer(sourceOf(make, rec));
++    const player = new ReplayPlayer(sourceOf(make, rec, sim, frames));
+     player.seek(loose.frame - 1);
+     expect(player.current().released[sim.supportIds.indexOf('P')]).toBe(0);
+     player.seek(loose.frame);
+@@ -459,9 +482,10 @@ describe('AC-M7-08: the marks', () => {
+       );
+     const sim = make();
+     const rec = new RunLog(sim);
+-    playOut(sim, rec);
++    const frames: ReplayFrame[] = []; // Replay fix revision
++    playOut(sim, rec, (s) => frames.push(frameOf(s))); // Replay fix revision
+     expect(sim.breaks[0], 'fixture check: it breaks in the first substep').toMatchObject({ member: 'bar', time: 0 });
+-    const player = new ReplayPlayer(sourceOf(make, rec));
++    const player = new ReplayPlayer(sourceOf(make, rec, sim, frames));
+     expect(player.current().broken[0], 'frame 0 still shows it whole').toBe(0);
+     player.step(1);
+     expect(player.current().broken[0], 'frame 1 shows it broken').toBe(1);
+diff --git a/tests/acceptance/m09/determinism.test.ts b/tests/acceptance/m09/determinism.test.ts
+index c26d052..d11e8ff 100644
+--- a/tests/acceptance/m09/determinism.test.ts
++++ b/tests/acceptance/m09/determinism.test.ts
+@@ -6,14 +6,14 @@
+ //   network, and it never changes its input.
+ //   src/learning/why.ts: whyFacts(level: LevelSpec): WhyFacts | null.
+ //   src/learning/compare.ts: compareFigures(level, design, loadCase: 'self-weight' | 'vehicle' | 'envelope', frontX: number | null): CompareFigures.
+-//   M7: TestSession(level, design).replaySource and ReplayPlayer(source) re-run the test; the re-run's SimResult equals
++//   M7: TestSession(level, design).replaySource.make() builds the test's simulation again (Replay fix revision, 2026-12-23: the replay
++//   itself no longer re-runs the test, so this steps a fresh one); the re-run's SimResult equals
+ //   the live one (AC-M7-02), leftRoad included.
+ import { afterEach, describe, expect, it, vi } from 'vitest';
+ import { parseDesign } from '../../../src/core/design';
+ import { diagnose } from '../../../src/learning/diagnosis';
+ import { whyFacts } from '../../../src/learning/why';
+ import { LEVELS } from '../../../src/levels';
+-import { ReplayPlayer } from '../../../src/replay/player';
+ import { TestSession } from '../../../src/ui/test-session';
+ import { anchorIdsOf, diagnosisFixture, DIAGNOSIS_FIXTURES, playOut, standingWarrenLevel } from '../../support/diagnosis';
+ import { median } from '../../support/trusses';
+@@ -56,19 +56,20 @@ describe('AC-M9-19: the same failure always gets the same card', () => {
+   }
+ 
+   for (const name of ['long-wood-strut', 'soil-heavy', 'deck-gap', 'tilt', 'steep-road'] as const) {
+-    it(`AC-M9-19: ${name}: the diagnosis of the replay's re-run equals the live run's`, () => {
++    it(`AC-M9-19: ${name}: the diagnosis of a fresh re-run of the test equals the live run's`, () => {
+       const fx = diagnosisFixture(name);
+       const session = new TestSession(fx.level, fx.design);
+       for (let i = 0; i < 2000 && !session.ended; i++) session.advance(0.25);
+       expect(session.ended, 'fixture check: the run ends').toBe(true);
+       const live = session.sim.result();
+-      const player = new ReplayPlayer(session.replaySource);
+-      player.seek(session.replaySource.frameCount - 1);
+-      const replayed = player.sim.result();
++      // Replay fix revision: was a ReplayPlayer sought to the last frame.
++      const again = session.replaySource.make();
++      while (again.frameIndex < session.sim.frameIndex) again.step();
++      const replayed = again.result();
+       expect(replayed, 'fixture check: the re-run’s SimResult equals the live one (AC-M7-02), leftRoad included').toEqual(live);
+       const states = (sim: { vehicles: { id: string; state: string }[] }) => sim.vehicles.map((v) => ({ id: v.id, state: v.state }));
+       const a = diagnose({ level: fx.level, design: fx.design, result: live, vehicles: states(session.sim) });
+-      const b = diagnose({ level: fx.level, design: fx.design, result: replayed, vehicles: states(player.sim) });
++      const b = diagnose({ level: fx.level, design: fx.design, result: replayed, vehicles: states(again) });
+       expect(JSON.stringify(b)).toBe(JSON.stringify(a));
+     });
+   }
+diff --git a/tests/unit/replay/player.test.ts b/tests/unit/replay/player.test.ts
+index 0841347..6294aa5 100644
+--- a/tests/unit/replay/player.test.ts
++++ b/tests/unit/replay/player.test.ts
+@@ -1,47 +1,33 @@
+-// Unit: the replay player (M7) on a stand-in simulation that only counts frames.
+-import { describe, expect, it } from 'vitest';
++// Replay fix revision, 2026-12-23 (review R1): the player shows kept frames, so the stand-ins are frames, not a stepping simulation.
++// Unit: the replay player (M7) on stand-in frames that hold only their index.
++import { describe, expect, it, vi } from 'vitest';
+ import type { Simulation } from '../../../src/physics/dynamic/simulation';
++import type { ReplayFrame } from '../../../src/replay/frame';
+ import { ReplayPlayer, type ReplaySource } from '../../../src/replay/player';
+ import type { ReplayMark } from '../../../src/replay/run-log';
+ 
+-class CountingSim {
+-  readonly dt = 1 / 60;
+-  frameIndex = 0;
+-  step(): void {
+-    this.frameIndex++;
+-  }
+-}
+-
+ const mark = (kind: ReplayMark['kind'], frame: number, member: string | null = null): ReplayMark => ({ kind, frame, member, anchor: null });
+ 
+ function player(frameCount = 400, marks: ReplayMark[] = []) {
+-  let built = 0;
+-  const source: ReplaySource = {
+-    make: () => {
+-      built++;
+-      return new CountingSim() as unknown as Simulation;
+-    },
+-    frameCount,
+-    resultFrame: frameCount - 121,
+-    marks,
+-  };
+-  return { p: new ReplayPlayer(source), built: () => built };
++  const frames = Array.from({ length: frameCount }, (_, index) => ({ index, vehicles: [] }) as unknown as ReplayFrame);
++  const sim = { dt: 1 / 60, nodes: [], members: [], supportIds: [], vehicles: [] } as unknown as Simulation;
++  const make = vi.fn((): Simulation => {
++    throw new Error('the replay builds no simulation');
++  });
++  const source: ReplaySource = { make, sim, frames, frameCount, resultFrame: frameCount - 121, marks };
++  return { p: new ReplayPlayer(source), frames, make };
+ }
+ 
+ describe('ReplayPlayer: seeking', () => {
+-  it('seeks forward by stepping on, and backward by re-running from frame 0', () => {
+-    const { p, built } = player();
+-    expect(built()).toBe(1);
+-    p.seek(120);
+-    p.seek(200);
+-    expect(p.frame).toBe(200);
+-    expect(p.restarts).toBe(0);
+-    p.seek(30);
+-    expect(p.frame).toBe(30);
+-    expect(p.restarts).toBe(1);
+-    expect(built()).toBe(2);
+-    p.seek(30); // the same frame: nothing to do
+-    expect(p.restarts).toBe(1);
++  it('shows the kept frame asked for, forward and backward, and builds no simulation', () => {
++    const { p, frames, make } = player();
++    for (const k of [120, 200, 30, 30, 0, 399]) {
++      p.seek(k);
++      expect(p.frame).toBe(k);
++      expect(p.current()).toBe(frames[k]);
++      expect(p.sim.frameIndex).toBe(k);
++    }
++    expect(make).not.toHaveBeenCalled();
+   });
+ 
+   it('clamps and rounds to a frame of the run', () => {
