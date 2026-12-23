@@ -147,14 +147,15 @@ All agreed; the numbers are the answers at the end.
 
 ## The rest
 
-- **AC-M20-38** `[Logic]` (change C; revises AC-M16-08). **River crossing says once what piers cost.**
-  - Its description is "A 16 m river, shallow by the banks and deep in the middle."
-  - So the level note reads: "A 16 m river, shallow by the banks and deep in the middle. Piers cost more in deeper water: $1,400, plus $500 for each metre of water. To buy a pier, …", and "Piers cost more in deeper water" is in it exactly once.
-  - Nothing else in the level changes: its hints, "Why this works", costs, budget, stars and calibration.
-  - *Not in this change:* Heavy river's description ends "and piers cost more in deeper water", just before the same sentence.
+- **AC-M20-38** `[Logic]` (change C; revises AC-M16-08). **River crossing and Heavy river say once what piers cost.**
+  - River crossing's description is "A 16 m river, shallow by the banks and deep in the middle."
+  - Heavy river's is "A 20 m river and a heavy truck. The river is shallow by the banks and deep in the middle."
+  - So River crossing's level note reads: "A 16 m river, shallow by the banks and deep in the middle. Piers cost more in deeper water: $1,400, plus $500 for each metre of water. To buy a pier, …", and Heavy river's goes on in the same way.
+  - **On every level whose piers are priced by depth,** "cost more in deeper water" is in the level note exactly once. *Checked 2026-12-23 on all 13 levels: once on these two and the Stone viaduct, whose description never said it.*
+  - Nothing else in the two levels changes: their hints, "Why this works", costs, budget, stars and calibration.
 
 - **AC-M20-36** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,600 bytes** larger than `main` before this slice, and at most **400,000 bytes**. The overall limit stays 430,000.
-  - *Measured 2026-12-23:* a throwaway version of the whole slice adds **3,128 bytes** to M20a's build (395,068 to 398,196), with the three changes in it. It has everything above, except the last row of the table in AC-M20-32 and the wrap under 1000 px. That leaves just under 500 bytes for those two and for play-test changes.
+  - *Measured 2026-12-23:* a throwaway version of the whole slice adds **3,091 bytes** to M20a's build (395,068 to 398,159), with the three changes in it. It has everything above, except the last row of the table in AC-M20-32 and the wrap under 1000 px. That leaves just under 500 bytes for those two and for play-test changes.
   - Today that would allow 395,068 + 3,600 = 398,668. The 400,000 leaves room for M20a's own play-test changes: it may reach 396,166, and 396,166 + 3,600 = 399,766.
 
 - **AC-M20-37** `[Manual]`. **You sign off M20b,** on a laptop and on a real iPad (the list is under "Manual sign-off").
@@ -209,7 +210,7 @@ IDs don't change. They're all marked "*Revised 2026-12-23 (M20b; the user agreed
 | AC-M14-30 | The Test bar is a floating panel with its own outline and corners | It's part of the top bar |
 | AC-M14-31, AC-M14-33 | Reset has the stop icon. Test bar icons are 16 px. Pause and Play are two buttons | Back to build has no icon and is a main button. 14 px, like the toolbar. One button with two icons |
 | AC-M14-34, AC-M14-35 | The top bar keeps its height, and Hint shows in Test mode | One row during a test, and Hint isn't shown |
-| AC-M16-08 | River crossing's description ends "Piers cost more in deeper water." | Without that sentence: the level note says it next |
+| AC-M16-08 | River crossing's description ends "Piers cost more in deeper water.", and Heavy river's "and piers cost more in deeper water." | Without those words: the level note says it next |
 | AC-M18-05 | "New: Bridges of the world is open" is in the left column | The same column, now always in view |
 | AC-M20-17, AC-M20-19 | The toolbar's rules in Test mode and the replay | For Build only. During a test, AC-M20-28 and 29 |
 | Size targets of earlier slices | 398,000 after M20a | 400,000, as each slice has done |
@@ -251,7 +252,7 @@ After the win panel was rearranged, the 281 tests nearest to it ran again: no ne
 8. **The hint panel on the Stone arch,** under M20a's grid message. *Measured: with one and with two hints it fits without scrolling, at the three sizes.*
 
 ## Implementation tests expected
-- **Unit:** `bestText`'s table; `toggleSlow` from each state, paused included; River crossing's level note; `nextLevelName` for every level and save; the band and bar heights in `layout.ts`.
+- **Unit:** `bestText`'s table; `toggleSlow` from each state, paused included; the two rivers' level notes; `nextLevelName` for every level and save; the band and bar heights in `layout.ts`.
 - **Integration:** a pass, a cheaper pass, a dearer pass and a pass with help on one level, with the saved best after each.
 - **E2E:** one journey: test in slow motion, pause, play, back to normal, pass, read the best, go on by Next level, and come back for a cheaper pass.
 
@@ -295,6 +296,6 @@ After the win panel was rearranged, the 281 tests nearest to it ran again: no ne
 9. **Size:** at most 3,600 bytes more, and 400,000 in all.
 10. **One slice.**
 11. **The changes to earlier criteria and tests,** as listed.
-12. **Change C:** River crossing's description said "Piers cost more in deeper water" twice, counting the level note's own sentence. Now it's once (AC-M20-38).
+12. **Change C:** River crossing's description said "Piers cost more in deeper water" twice, counting the level note's own sentence. Now it's once (AC-M20-38). *The same day, the user added Heavy river, which had the same repetition.*
 
 The tests are written once M20a is merged into `main`.

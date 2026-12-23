@@ -171,7 +171,7 @@ You can play-test this slice on its own: each slot's ghost already shows its own
   - A saved design that buys P1 (the old references, `tests/fixtures/m16/designs/<id>-old-reference.json`) loads, is priced at P1's new price, and passes. *Probed 2026-12-16:* River crossing $7,042, Heavy river $9,819, both win and pass the margin, both under ★★.
   - Saved stars and best designs aren't re-scored (AC-M11-16). A design you saved with a joint at a new slot's top (for example the old reference's J2 at (4, 0)) keeps it as a free joint until you buy that slot.
 - **AC-M16-08** `[Logic]` (§8, §9; decision 7). **The words match the new rivers** (texts: check in play-test).
-  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* River crossing's description is "A 16 m river, shallow by the banks and deep in the middle." The level note says what piers cost straight after it, so the sentence was there twice (AC-M20-38).
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* River crossing's description is "A 16 m river, shallow by the banks and deep in the middle." Heavy river's is "A 20 m river and a heavy truck. The river is shallow by the banks and deep in the middle." The level note says what piers cost straight after, so it was there twice (AC-M20-38).
   - River crossing:
     - description: "A 16 m river, shallow by the banks and deep in the middle. Piers cost more in deeper water."
     - hint 1: "The river is 16 m wide, far more than any one piece can reach. You can build one long bridge, or buy a pier and build two shorter ones. Each pier's price is on its tag: the deeper the water, the dearer the pier."
