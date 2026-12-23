@@ -75,7 +75,8 @@
 }
 
 /* ---- Buttons (M14e1, AC-M14-31): outlined, a lip that presses, grape for the main action, a clear "on" ---- */
-#ui button {
+#ui button,
+#ui .level-bridge-book::before {
   font: inherit;
   display: inline-flex;
   align-items: center;
@@ -617,9 +618,10 @@
   -webkit-text-stroke: 6px #4a2170;
   paint-order: stroke fill;
 }
-#ui .levels h2 {
+#ui .levels h2,
+#ui .level-bridge-book {
   margin: 0;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 800;
 }
 #ui .level-select-key,
@@ -634,8 +636,6 @@
   margin-left: auto;
 }
 #ui .level-pack-head {
-  justify-content: space-between;
-  min-height: 26px;
   margin: 6px 0 8px;
 }
 #ui .level-closed {
@@ -1621,11 +1621,28 @@
 }
 
 /* ---- The bridge card and the bridge book (M18b1, AC-M18-17, AC-M18-18) ---- */
+/* The box (::before, styled as a button) is as tall as the heading beside it; the button itself stays 44 px tall for touch (AC-M18-18). */
 #ui .level-bridge-book {
-  min-width: 44px;
+  position: relative;
+  z-index: 0;
   min-height: 44px;
-  font-size: 14px;
-  font-weight: 800;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  box-shadow: none !important;
+}
+#ui .level-bridge-book::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 7px 0;
+}
+#ui .level-bridge-book svg {
+  width: 24px;
+  margin-right: 9px;
+  fill: #efe6fa;
+  stroke: var(--grape);
+  stroke-width: 2;
 }
 #ui .bridge-card {
   position: fixed;

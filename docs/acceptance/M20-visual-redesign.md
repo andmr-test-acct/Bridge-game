@@ -152,7 +152,7 @@
   - **A closed collection** is one row: its title, a padlock, "Get a star on any 8 levels above to open these. You have 4 of 8." (`level-pack-lock`, the same words as today), and eight dots of which 4 are filled. It has no cards.
   - **A closed collection with a level you've already starred** (an older save, AC-M18-02) shows that level's card under the row, with its own number.
   - The key line (`level-select-key`) shows only when a star on the page was earned with help.
-  - The Bridge book button stays beside its collection's heading once open (AC-M18-18).
+  - The Bridge book button stays beside its collection's heading once open (AC-M18-18). *Revised 2026-12-23 (the user's play-test: the button was easy to miss): it has an open-book icon and sits right next to the heading, not at the far end of the row. Its text and both collection headings are the same size (17 px). Its box is drawn as tall as the heading; the area you can tap stays at least 44 px tall.*
 
 - **AC-M20-10** `[Browser]` (decision 10). **The next level is marked, and it's the one Continue opens.**
   - The card of `startState`'s `next` level has a purple (`#5a2d82`) outline and holds the arrow (`level-next`). No other card does. In the `complete` state no card has it.
@@ -196,7 +196,7 @@
   - **Contrast, measured in both lights:** every word on a card, button, message, pill or row is at least **4.5:1** against its own background, locked cards included. The title's and heading's letters are at least 4.5:1 against their own dark edge. A locked card's border, the filled dots and the purple outline are at least **3:1** against what they sit on. *Measured on the mock-up: words at least 7.6:1; a locked card's border 4.5:1.*
   - **Motion:** nothing on either screen moves by itself, whatever the setting: no running animations or transitions while you watch. With reduced motion on, both screens look the same, scrolling a card into view is instant, and the button press follows AC-M14-31.
 
-- **AC-M20-15** `[Build]` (AC-M14-27). **Size, M20c2.** At most **6,000 bytes** larger than `main` before this slice, and at most **392,000 bytes**; overall 430,000. *Measured 2026-12-23: a throwaway version of both slices came to 391,462 (+5,278), so about 500 bytes are spare.* *Measured 2026-12-23 (build): `main` 384,184; with M20c2 389,773 (+5,589), so 411 bytes are spare under the growth limit.*
+- **AC-M20-15** `[Build]` (AC-M14-27). **Size, M20c2.** At most **6,000 bytes** larger than `main` before this slice, and at most **392,000 bytes**; overall 430,000. *Measured 2026-12-23: a throwaway version of both slices came to 391,462 (+5,278), so about 500 bytes are spare.* *Measured 2026-12-23 (build): `main` 384,184; with M20c2 390,166 (+5,982), so 18 bytes are spare under the growth limit.*
 
 - **AC-M20-16** `[Manual]`. **You sign off the level selection,** on a laptop and on a real iPad, with the timings below.
 

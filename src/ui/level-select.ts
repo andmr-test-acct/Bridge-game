@@ -57,7 +57,9 @@ export function mountLevelSelect(game: Game): { screen: HTMLElement; update(show
           // A pack other than the first has a bridge book, once it is open (M18b1, AC-M18-18).
           if (p.id !== 'main') {
             const b = game.bookCount(p.id);
-            line.append(button('level-bridge-book', `Bridge book (${b.have} of ${b.total})`, () => game.openBook(p.id), 'level-bridge-book'));
+            const book = button('level-bridge-book', `Bridge book (${b.have} of ${b.total})`, () => game.openBook(p.id), 'level-bridge-book');
+            book.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 4Q8 1 2 2v14q6-1 10 2 4-3 10-2V2q-6-1-10 2v14"/></svg>');
+            line.append(book);
           }
         } else {
           line.setAttribute('class', 'level-closed');
