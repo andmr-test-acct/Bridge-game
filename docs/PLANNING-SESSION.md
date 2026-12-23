@@ -5,13 +5,19 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 ## Start here (a fresh planning chat)
 **Now (2026-12-22):**
 - **M19a Editing** (PR #70) and **M19b1 First steps** (PRs #75 and #76) are built, signed off and merged. The single file is **352,898** bytes.
-- **M19b2 (guided First crossing, AC-M19-17 to 22):** approved; its failing tests are finished (2026-12-22): `tests/acceptance/m19/guide-*`, `size-m19b2.spec.ts` (limit **356,898**), hook in `tests/support/hook-m19b2.ts`, earlier tests in `tests/m19-updates/slice5.patch` (helper `tests/support/guide-flag.ts`). With the patch applied, the full acceptance and E2E runs pass on today's game. **Not built. The tests are only on this branch: they must reach `main` first.**
-- **Agreed 2026-12-23:** slice5's changes to finished milestones' tests; while the guide shows, going back to Build closes the Explain panel (AC-M19-18, with a test); open the PR.
+- **M19b2 (guided First crossing, AC-M19-17 to 22):** approved; its failing tests are finished (2026-12-22): `tests/acceptance/m19/guide-*`, `size-m19b2.spec.ts` (limit **356,898**), hook in `tests/support/hook-m19b2.ts`, earlier tests in `tests/m19-updates/slice5.patch` (helper `tests/support/guide-flag.ts`). With the patch applied, the full acceptance and E2E runs pass on today's game. **Not built. The tests are on `main`** (PR #78, merged 2026-12-23).
+- **Agreed 2026-12-23:** slice5's changes to finished milestones' tests; while the guide shows, going back to Build closes the Explain panel (AC-M19-18, with a test).
 - **M18 is paused** after M18b3 (PR #59). The resume checklist is in `docs/ideas/2026-12-review-direction.md`.
 
-**M18b2 (2026-12-22):** criteria checked and hint wording drafted (`docs/ideas/m18b2-hint-wording.md`, not approved); questions sent to the user, no tests yet.
+**M18b2 (2026-12-23): criteria agreed and new failing tests written.** **Merged to `main`** (PR #80, 2026-12-23, full checks green).
+- Criteria: AC-M18-22 to 27 plus **55 to 57** (hints in plain English, road cards on steel levels, size at most **369,500**). Every new word is in `tests/fixtures/m18/wording-b2.json`; **provisional** until new players have tried the plain style (the user has played and signed off M19b1; new players haven't yet).
+- Tests: `tests/acceptance/m18/` `train*`, `railway-truss-*`, `world-wording-b2`, `steel-road-cards`, `size-m18b2`. Checked: they fail today, and pass against a throwaway version of the feature.
+- Fixtures for the build: `tests/fixtures/m18/railway-truss-draft.json` (add the words, then calibrate), `levels-wrong/railway-truss.json`, `known-designs/railway-truss.json`. The build adds `railway-truss/reference` and `wrong/railway-truss` to `hashes-world.json`.
+- **Still to do before the M18b2 build:** the patch to earlier tests, **after M19b2 has merged** (the user). The list is in `tests/m18-updates/README.md`. It raises the five older size tests to 369,500 (agreed 2026-12-23).
 
-**Next task (M19b2):** merge the PR to `main`, then the build chat (files above).
+**M19b2 after its play-test (2026-12-23): criteria revised (AC-M19-17 to 21, new AC-M19-23) and failing tests written**, as `tests/m19-updates/slice6.patch` for `claude/bridge-m19b2-build`; how to apply it is in that folder's README. Decisions: `docs/ideas/m19b2-playtest-decisions.md` (all agreed). Work branch: `claude/zen-babbage-k1ajse`. Size limits: M19b2 362,000, M18b2 369,500 (AC-M18-57), so **the overall limit (370,143) must be decided before M18b2 is built** (open item 8).
+
+**Next task:** the build chat applies slice6 and rebuilds the guide; the user play-tests it again. Then, once M19b2 has merged, write M18b2's patch (above). Nothing else is waiting on this chat.
 
 **Starting a planning chat:**
 1. **Model:** Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
@@ -27,11 +33,11 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 |---|---|---|
 | 1 | **M18b3** (drawings, travel-diary book, four viaduct pier slots) | **Built, signed off and merged 2026-12-22** (PR #59; iPad check owed, see `docs/BUILD-SESSION.md`). **M18 is paused** |
 | 2 | **M19a Editing** (provisional): Erase, main levels open on Grid 0.5 m, Lay road, seeded edit tests | **Built and merged** (AC-M19-01 to 09; tests PR #64, build PR #70) |
-| 3 | **M19b First steps** (provisional): M19b1 hints, cards and Force Analysis; M19b2 guided Level 1 | **Criteria approved 2026-12-22** (AC-M19-10 to 22, `docs/acceptance/M19-usability.md`). **M19b1 built, signed off and merged** (PRs #75, #76). M19b2's tests are written, not yet on `main` |
+| 3 | **M19b First steps** (provisional): M19b1 hints, cards and Force Analysis; M19b2 guided Level 1 | **Criteria approved 2026-12-22** (AC-M19-10 to 22, `docs/acceptance/M19-usability.md`). **M19b1 built, signed off and merged** (PRs #75, #76). M19b2's tests are on `main` (PR #78); next is its build chat |
 | 4 | **Play-test** with 2 or 3 fresh adults, one on a real iPad | Then decide whether a separate Learn to play level or pre-built roads are needed (would be M19c) |
-| 5 | **Resume M18: M18b2** (the train, Railway truss) | Approved; tests not written. Revise its hint text to the new style first, and reword the shipped Stone arch and Stone viaduct hints in the same slice (the user, 2026-12-22) |
-| 6 | **M18c** (Covered wooden truss, Tied arch, Steel arch) | Approved; tests not written. New hint style. **Open:** whether it moves ahead of M18b2, beside M19b2 (side lane, below). **Settle the size limit before it's built** (open item 8) |
-| 7 | **Backward replay decision and long-span baseline** | The baseline is taken early, on the side lane. The replay decision comes before M18d1. Replay fix only if the user agrees (it would revise AC-M7-01 and 14) |
+| 5 | **Resume M18: M18b2** (the train, Railway truss) | Approved (AC-M18-22 to 27, 55 to 57); new tests written 2026-12-23; the patch to earlier tests follows M19b2 |
+| 6 | **M18c** (Covered wooden truss, Tied arch, Steel arch) | Approved; tests not written. New hint style. **Settle the size limit before it's built** (open item 8) |
+| 7 | **Replay fix: backward seeks from the kept frames** (review R1), a small slice of its own, after M18c and before M18d1 | **Decided 2026-12-23** (the user): option (c). Not planned or built. The user agrees in principle to revise AC-M7-01 and AC-M7-14; the exact wording comes to them when the slice is planned. The slice needs a size estimate, and the file size limit is settled first (open item 8). Long-span baseline: done (`docs/ideas/2026-12-long-span-baseline.md`) |
 | 8 | **M18d1** (towers, Cable-stayed; the AC-M18-45 cable guard is built early, on the side lane), then **M18d2** (ship channel, Cantilever, Suspension) | Approved; tests not written. M18 `done` after M18d2 |
 | 9 | **M17 Replay (challenges and marks)** | Re-scoped 2026-12-18, **not yet planned** (it waits for M18, it isn't paused). Plan the sandbox of cleared levels and save resilience with it or straight after (both reuse saved designs) |
 | 10 | **Heavy loads pack** or **earthquake and wind**: the user chooses | As recorded 2026-12-18/19. Earthquake and wind build on M17. Same physics on every device is already done (2026-12-17) |
@@ -42,9 +48,9 @@ One small extra task at a time, beside the main build. It must not touch the fil
 
 | Order | Task | Status |
 |---|---|---|
-| 1 | **Cable solver guard** (AC-M18-45, moved forward from M18d1) | Agreed, not started. Prompt A in `docs/ideas/side-lane-prompts.md` |
-| 2 | **Long-span speed baseline** (review R2; measuring only) | Agreed, not started. Prompt B in the same file |
-| Then | **Ask the user:** does M18c go ahead of M18b2, beside the M19b2 build? | Put off by the user until 1 and 2 are done. Recommended: yes, if M19b2 is still being built. M18c only adds levels and doesn't need the train. Against: its hints would use the new style before the play-test has confirmed it |
+| 1 | **Cable solver guard** (AC-M18-45, moved forward from M18d1) | **Built and merged** (PR #79) |
+| 2 | **Long-span speed baseline** (review R2; measuring only) | **Done 2026-12-23**, report in `docs/ideas/2026-12-long-span-baseline.md`. Backward replay (R1) decided 2026-12-23: option (c), build order row 7 |
+| Then | M18c ahead of M18b2? | **No longer a question (2026-12-23):** M18b2's tests were already being written, so the order stays M18b2, then M18c |
 
 **Not for the side lane while M19b is being built** (same files): the mirror tool, retuning Marsh, and "show the most stressed piece".
 
@@ -110,9 +116,9 @@ Set in each agent's frontmatter (`model:`, `effort:`); override for one run with
 
 **To settle before the milestone they belong to:**
 5. **M18b2:** the Hayden Bridge wording is agreed. For the later levels' cards, check `docs/ideas/m18-bridge-facts.md` for facts not yet sourced (Millau's reason for using cable stays, for one). The user picks the main example for each card. Reword the shipped Stone arch and Stone viaduct hints in the same slice.
-6. **M18d1:** decide the backward replay (it would revise AC-M7-01 and 14) and take the long-span baseline first.
+6. **M18d1:** build the replay fix first (R1, decided 2026-12-23: option (c); build order row 7). When it's planned: the wording of the AC-M7-01 and AC-M7-14 revisions goes to the user, and the slice gets a size estimate, after the file size limit is settled (item 8). The long-span baseline is taken.
 7. **M17 Replay:** re-scoped, not planned. Record: `docs/acceptance/M17-parked.md`; prompt: `docs/ideas/replay-planning-prompt.md`. The probe numbers in `docs/ideas/m17-probes/` are older than the same-physics change (2026-12-17), so re-run them. Levels 9 and 10 stay out of any document that would show their designs.
-8. **The 370,143-byte limit on the single file: decide before M18c is built** (the user, 2026-12-22; it was to wait for the Heavy loads pack). M18 is likely to pass it. Estimates, from M19b2's limit and M18's own estimates: M19b2 up to 356,898; M18b2 about 362,000 to 364,000; M18c about 371,000 to 375,000; M18d2 about 383,000 to 390,000. Options: raise it (about 400,000 would cover M18), or find savings. Bring measured sizes to the decision. The Heavy loads pack will need its own look.
+8. **The 370,143-byte limit on the single file: decide before M18b2 is built** (moved up from M18c, 2026-12-23: M18b2's own limit is now 369,500; the user, 2026-12-22; it was to wait for the Heavy loads pack). M18 is likely to pass it. Estimates, from M19b2's limit and M18's own estimates: M19b2 up to 356,898; M18b2 about 362,000 to 364,000; M18c about 371,000 to 375,000; M18d2 about 383,000 to 390,000. Options: raise it (about 400,000 would cover M18), or find savings. Bring measured sizes to the decision. The Heavy loads pack will need its own look.
 
 **Known, nothing scheduled:**
 9. **Marsh's calibration has drifted:** the check finds $5,178 against the recorded $5,739 (rock-anchors run: $5,178 against $4,728). Both are inside the 10% line, so nothing fails.

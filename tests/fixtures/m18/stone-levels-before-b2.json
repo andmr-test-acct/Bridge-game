@@ -1,0 +1,7 @@
+{
+ "note": "Each stone level without its hints, hashed (sorted keys, sha256, 16 hex) before M18b2 (AC-M18-55).",
+ "hashes": {
+  "stone-arch": "c754c2a4bdc5390f",
+  "stone-viaduct": "302c77229a149947"
+ }
+}

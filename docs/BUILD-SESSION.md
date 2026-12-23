@@ -1,10 +1,8 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-22): M19b1 is merged; M19b2's tests come next
-- **Done:** M18b3 (PR #59). **M19a, Editing (AC-M19-01 to 09): merged (PR #70).** **M19b1 (AC-M19-10 to 16): signed off and merged (PR #75)**; CI's full run passed. Records: `docs/history/M19a-build.md`, `docs/history/M19b-build.md`. M18a1, M18a2, M18b1 and M18b3 are built. M18 and M19 stay `in-progress`.
-- **Next: M19b2's failing tests** (guided First crossing, AC-M19-17 to 22, approved), written by the **planning chat**, from the latest `main`.
-- **Then build M19b2** in a build chat, once those tests are on `main`. After it, a play-test with fresh players. Earlier tests it changes come as a patch (rule 3).
-- **Size:** the single file is **352,898** bytes after M19b1 (limit 353,338). M19b2's limit is this + 4,000 = **356,898**.
+## Start here (2026-12-23): M19b2 is built and play-tested; its draft PR is open
+- **Done:** M18b3 (PR #59). **M19a (AC-M19-01 to 09): merged (PR #70).** **M19b1 (AC-M19-10 to 16): merged (PR #75).** Records: `docs/history/`. M18a1, M18a2, M18b1 and M18b3 are built. M18 and M19 stay `in-progress`.
+- **Now:** M19b2 (AC-M19-17 to 23), on `claude/bridge-m19b2-build`. See "Current build" below.
 - **Before marking M19 `done`:** `npm run typecheck` then includes `tests/m19-updates/`, whose copies sit a folder deeper than the earlier ones, so their imports don't resolve (380 errors, tried 2026-12-22). Proposed: leave `tests/*-updates/*/` out in `tools/typecheck.ts`.
 - **When M18 resumes (after M19 and its play-test):**
   1. **M18b2** (the train, Railway truss; AC-M18-22 to 27, approved, no tests). First revise its hint text to M19b's plain style (with the user's agreement). Raise the single-file size target (346,500 leaves 875 bytes). Add the Railway truss's `about` (two sentences, verified facts only), `more` and drawing; fix its drawing in `tests/fixtures/m18/pictures-b3.json` to the M18b3 style (water-coloured openings, no line under them). The book then gets its third spread.
@@ -51,7 +49,7 @@ The project runs in two kinds of Claude Code session.
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
 ## Current build: M19b2, the guided First crossing (branch `claude/bridge-m19b2-build`, 2026-12-23)
-- **Rebuilt after the play-test:** AC-M19-17 to 21 (revised) and 23, from `slice6.patch`. The criteria file (`docs/acceptance/M19-usability.md`) is copied here from `claude/zen-babbage-k1ajse` with one revision added (below); the decisions and mock-ups (`docs/ideas/m19b2-playtest-decisions.md`, `docs/design/m19b2-guide-card.md`) are only there. Merging that branch later may need the criteria file resolved: keep this branch's copy.
+- **Rebuilt after the play-test:** AC-M19-17 to 21 (revised) and 23, from `slice6.patch`. Criteria: `docs/acceptance/M19-usability.md`; decisions and mock-ups: `docs/ideas/m19b2-playtest-decisions.md`, `docs/design/m19b2-guide-card.md`. When merging `main` (planning branch, PR #84), the criteria file kept this branch's revisions.
 - **Where:** `src/learning/guide.ts` (steps, marks, when the wood ends; DOM-free), `src/ui/guide-panel.ts` (welcome and step cards), `layout-dom.ts` (where the cards go; the scene gives up 40 px at the top), marks in the renderer, `Builder.chainEnds`, `navigate` closes Force Analysis.
 - **Added 2026-12-23 (the user agreed, twice):** with Select or Erase on, `triangles` and `tops` say "Press **Build**", outline Build and show no marks, whichever material is chosen; "Press **Wood**" only with Build on. So the card never asks you to press Wood with a piece selected (that turns the piece into wood; the material buttons are unchanged). AC-M19-17 and 18 revised; tests written first.
 - **Size:** 361,904 of 362,000 bytes (96 spare). Ask the user before raising the limit. `main`'s one game change (`solver.ts`) made it a little smaller when measured earlier on 2026-12-23.
@@ -59,7 +57,7 @@ The project runs in two kinds of Claude Code session.
 - **WF-05's single-file test** now dismisses the guide first, as WF-10 does (revised, the user agreed): the card moves the view, so its clicks missed.
 - **Second play-test (2026-12-23, both agreed, built):** `guide-again` says "Show me the guide"; in `tops`, two unjoined neighbours further apart than wood's 2 m give "{n} and {n+1} are too far apart to join. Press **Select** and drag them closer." (first such pair; before every other `tops` text; marks show in any tool; both named marks keep their numbers). Rebuilding the triangles is deliberately not mentioned. Fixture `tests/fixtures/m19/far-tops.json`.
 - **Play-tested by the user, 2026-12-23: "looks good"** (the user's part of AC-M19-22).
-- **Next:** the fresh players (the rest of AC-M19-22: 2 or 3 who have never played, one on a real iPad), then sign-off and the PR (only when asked). `main` is ahead, so merge it in and re-test before the PR. Before marking M19 `done`, see the typecheck note above.
+- **Next:** the fresh players (the rest of AC-M19-22: 2 or 3 who have never played, one on a real iPad), then sign-off, mark the draft PR ready, and merge. Before marking M19 `done`, see the typecheck note above.
 
 ## Lessons that still apply
 From past builds; the full list is `docs/LESSONS.md`.

@@ -1,0 +1,21 @@
+// M18b2 acceptance: the single file stays small (AC-M18-57). No page is opened.
+//
+// Contract: dist-single/bridge-game.html (npm run build:single, built by the acceptance run's global setup) is within
+// AC-M14-27's limit of 370,143 bytes and, after M18b2, at most M19b2's limit (362,000) + 7,500 bytes.
+// The size itself passes before M18b2 is built, so the test first checks that the file has the Railway truss in it.
+import fs from 'node:fs';
+import { expect, test } from '@playwright/test';
+import { requireBuild } from '../../support/builds';
+
+const LIMIT = 370_143;
+// M19b2's limit 362,000 + 7,500 (agreed 2026-12-23, after M19b2's play-test; was 364,400).
+const TARGET_M18B2 = 369_500;
+
+test('AC-M18-57: dist-single/bridge-game.html, with the Railway truss in it, is at most 369,500 bytes', () => {
+  const file = requireBuild('single');
+  const html = fs.readFileSync(file, 'utf8');
+  for (const text of ['railway-truss', 'locomotive']) expect(html.includes(text), `fixture check: a build with ${text}`).toBe(true);
+  const bytes = fs.statSync(file).size;
+  expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+  expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the target is ${TARGET_M18B2.toLocaleString('en-US')}`).toBeLessThanOrEqual(TARGET_M18B2);
+});
