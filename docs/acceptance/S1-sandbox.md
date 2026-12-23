@@ -2,24 +2,24 @@
 
 **Draft for review · 2026-12-23** — Slice (b) and the UI share this planning session. Each gets its own tests phase and build phase. Slice (a) is approved and built (#107). Its original decisions and criteria follow unchanged. The dated revision in AC-S1-08 supersedes the original zero-growth decision.
 
-## Questions for the user about slice (b) and the UI
+## Questions for slice (b) and the UI (answered 2026-12-23: all A)
 
-The draft assumes the recommendations. These are proposals for approval.
+The user agreed these five decisions and kept the UI as one slice of ten criteria. The draft still needs Claude's recheck and the user's approval.
 
-1. **Who connects the screens?** **A (recommended)** — Let the sandbox team add files under `src/ui/sandbox/`, including scoped CSS, with only the hooks below. Claude reviews every shared change. **B** — Claude writes the hooks in a separate change. A lets one build show the whole journey. Both leave `src/game.ts`, shared CSS (`src/ui/styles.css`), test hooks, configuration and all other shared files with Claude.
+1. **UI files.** The sandbox team may add files under `src/ui/sandbox/`, including scoped CSS, and make only the shared changes below. Claude reviews every shared change and retains `src/game.ts`, shared CSS (`src/ui/styles.css`), test hooks, configuration and all other shared files.
    - `src/ui/opening.ts` — add the entry button and its callback.
    - `src/ui/screens.ts` — mount, update and remove the sandbox panel and show M22's message.
    - `src/ui/toolbar.ts` — show cost alone for a named sandbox save.
    - `src/app.ts` — connect the panel to browser history and Back if needed.
-2. **How much can the single file grow in each build?** **A (recommended)** — Allow **0 bytes for (b)**, which has no caller in the game yet, and **12,000 bytes for the UI**, including the first use of (b). **B** — Keep (b) at 0 and allow the UI up to **16,000**, using all the room above M22's maximum. Keep **430,000 bytes in all** in either case (AC-M14-27). A leaves 4,000 bytes if M22 finishes at 414,000 and nothing else grows.
-   - Slice (a) measured 395,071. The old 398,000 target predates integration. [AC-M22-08](M22-sandbox-integration.md) reports a trial increase of 12,388 bytes and allows 13,500, with 414,000 in all including M20b and M21. The UI figures are allowances, not measurements. M22 also forecasts that the rest of M18 alone could take the total past 430,000. Recheck before either build. Agree any savings or revised targets with the user and Claude before exceeding a limit, including changes needed to earlier size checks. This draft changes none.
-3. **Where do you find the saves?** **A (recommended)** — Add **Remixes** beside **Sandbox** on the opening. Keep one tap to your original sandbox and let you reach old remixes even with no stars. **B** — Make Sandbox open a chooser with the original sandbox and remixes. That adds a step to the existing route. A extends AC-M20-02's button lists. B also changes the direct route in AC-M22-05. Agree any affected older checks separately before UI tests.
-4. **Road on world levels?** **A (recommended)** — Offer Road on a sandbox copy whenever the editor can lay it there. **B** — Keep the campaign restriction for those starts. In `src/core/editor.ts`, Lay road excludes the world pack. The scenario saved by `src/sandbox/save-format.ts` omits `pack`. A matches the copy you will edit and leaves the campaign puzzle alone.
-5. **How should saving work?** **A (recommended)** — Name and create once, then save edits automatically through M22. Confirm before deleting any save. **B** — Also offer a separate “Save a copy” action. A already lets you make several attempts at one level and needs fewer controls.
+2. **Single-file size.** Allow **0 bytes of growth for (b)**, which has no caller in the game yet, and **12,000 bytes for the UI**, including the first use of (b). Keep **430,000 bytes in all** (AC-M14-27). This leaves 4,000 bytes if M22 finishes at 414,000 and nothing else grows.
+   - Slice (a) measured 395,071. The old 398,000 target predates integration. [AC-M22-08](M22-sandbox-integration.md) reports a trial increase of 12,388 bytes and allows 13,500, with 414,000 in all including M20b and M21. M22 also forecasts that the rest of M18 alone could take the total past 430,000. Recheck before either build. Agree any savings or revised targets with the user and Claude before exceeding a limit, including changes needed to earlier size checks. This draft changes none.
+3. **Opening.** Put **Remixes** beside **Sandbox**. You can open the original sandbox in one tap and reach old remixes even with no stars.
+4. **Road on world levels.** Offer Road on a sandbox copy whenever the editor can lay it there. Lay road stays disabled on campaign world levels. The saved scenario omits `pack`, so the campaign restriction in `src/core/editor.ts` does not apply to the copy.
+5. **Saving and deleting.** Name and create once. M22 saves edits automatically. Ask for confirmation before deleting any save.
+
+## Slice (a) decisions (approved)
 
 **Status** — Slice (a) approved by the user 2026-12-23
-
-## Decisions on questions 1 to 4
 
 1. The single file may grow by **0 bytes** in slice (a).
 2. A save's **key plus value** counts towards the 25,000-character limit.
@@ -160,7 +160,8 @@ Run lint, typecheck, unit and integration tests, coverage (90% lines for sandbox
 - **AC-S1-20** `[Browser]` **Say what went wrong where it happened.** On a failed open or automatic write, display the reason from **`Game.sandboxMessage`** visibly and announce it to assistive technology. A failed open leaves the current screen and bridge in place. A failed write leaves your edits visible and warns that saving failed. Keep the warning until M22 clears it. On recovery, the next successful write keeps the accumulated changes. Check a missing save, blocked storage and a full store.
   - Show the store's own reasons for failed create, rename and delete. Let the player correct a refused name or choice and retry. If the save changed but the list write failed, show the warning and refresh from the actual saves. A removed key stays removed. A created save appears once. Never report success for a refused write, silently replace a bridge or delete another save to make room.
 
-- **AC-S1-21** `[Browser]` **Leave the campaign alone.** Across listing, creating, opening, editing, testing, replaying, renaming, deleting, cancelling and failures, record zero writes, removals or clears outside `bridge-game.sandbox.`. Compare progress (including the old sandbox), its corrupt copy, guide and grid keys before and after, including absent keys. Stars, unlocks, hints, best and last designs and the opening's campaign choices stay the same. Include First crossing and Stone arch. Use Claude's protection checks. Do not exercise the legacy sandbox's own edit path as part of this workflow.
+- **AC-S1-21** `[Browser]` **Leave the campaign alone.** Across listing, creating, opening, editing, testing, replaying, renaming, deleting, cancelling and failures, record zero writes, removals or clears outside `bridge-game.sandbox.`. Compare progress (including the old sandbox), its corrupt copy, guide and grid keys before and after, including absent keys. Stars, unlocks, hints, best and last designs and the opening's campaign choices stay the same. Include First crossing and Stone arch. Do not exercise the legacy sandbox's own edit path as part of this workflow.
+  - **Claude writes the browser campaign-protection check in the UI tests phase.** A browser init script records calls to `localStorage.setItem`, `removeItem` and `clear` from before the game starts. The sandbox team leaves this check and Claude's existing logic guards untouched.
 
 - **AC-S1-22** `[Browser]` **Fit the screens and controls.** Use the M20 wide font at 1366 × 768 and 1280 × 720 with a mouse and 1024 × 768 and 1180 × 820 in landscape with touch at DPR 2. Check the opening, panel, forms, warning, confirmation, Build, Test and results. Include 100 saves, repeated names, a 40-character unbroken name and a long error.
   - Allow vertical scrolling within the list or form. Reach the last action without sideways scrolling, clipped controls, overlapping text or a hidden confirmation. Wrap names in the list. Keep M22's toolbar title rules. Every new touch target is at least 44 × 44 CSS px. Keep M20a's two Build rows and M20b's Test and result layout.
@@ -170,6 +171,22 @@ Run lint, typecheck, unit and integration tests, coverage (90% lines for sandbox
   1. Find Remixes without instructions. Explain which bridge will open, where your edits go and how to get back to the original sandbox.
   2. By keyboard on the laptop and by finger on iPad, start from Road, name the save, edit, pick a vehicle, test and reopen. On iPad use the on-screen keyboard for creation and rename. Keep the field and confirmation reachable. Dismissing the keyboard must not place a piece.
   3. Scroll a long list, distinguish two matching names, rename one, cancel deletion and then confirm it. Check VoiceOver reads the chosen row, unavailable starts and a save failure. Read a damaged and a newer row and recover a good bridge without guessing.
+
+### Approved criteria this touches
+
+These notes apply to the UI slice. The dated revisions below are proposed wording only. Claude adds them to the earlier files after the user approves these criteria.
+
+| Approved criterion | Effect of the UI |
+|---|---|
+| [AC-M20-02](M20-visual-redesign.md) | *Revised 2026-12-23 (S1 UI, AC-S1-14).* Add **Remixes** immediately after **Sandbox** in all three opening states. It opens the list of remixes. Keep the existing primary button in each state. |
+| [AC-M20-17](M20a-toolbar.md) | *Revised 2026-12-23 (S1 UI, AC-S1-16).* In a named sandbox save, show cost alone in the budget's place under Test. |
+| [AC-M20-18](M20a-toolbar.md) | *Revised 2026-12-23 (S1 UI, AC-S1-16).* A named sandbox save hides the budget. Its cost keeps the ordinary text colour even above the source budget. |
+| [AC-M20-19](M20a-toolbar.md) | *Revised 2026-12-23 (S1 UI, AC-S1-16 and 22).* For a named sandbox save, check the two rows, spacing and stable controls with only the cost visible in the budget area. Keep the full budget example elsewhere. |
+| [AC-M20-21](M20a-toolbar.md) | *Revised 2026-12-23 (S1 UI, AC-S1-16).* In a named sandbox save, show and announce the current cost alone. Omit the budget, separator, bar, amount left and over-budget warnings. Keep the existing budget calculation and the campaign and default sandbox displays. |
+| [AC-M22-09](M22-sandbox-integration.md) | Unchanged. Keep the save name alone in the toolbar and results, including the toolbar's existing rules for long names. The ID distinguishes rows in the list. |
+| [AC-M22-05](M22-sandbox-integration.md) | Unchanged. **Sandbox** still opens the original sandbox directly, with its own bridge and saving behaviour. |
+| [AC-M21-07](M21-save-resilience.md) | Unchanged. Keep one campaign notice with its existing priorities and lifetime. AC-S1-20 shows sandbox failures separately, without adding a row to the campaign notice. |
+| [AC-M6-17](M06-game-loop.md) | Unchanged. Keep “Progress can't be saved in this browser” for unavailable campaign storage. A sandbox message never replaces it. |
 
 ### Re-tests for the UI
 
