@@ -27,7 +27,7 @@ export function failedMilestones(log: string): string[] {
   return log
     .split('\n')
     .map((l) => l.replace(ANSI, '').trim())
-    .filter((l) => /^M\d+: failed/.test(l));
+    .filter((l) => /^[MS]\d+: failed/.test(l));
 }
 
 /** Markdown for a job summary or a chat message. */
