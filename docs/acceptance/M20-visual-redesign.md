@@ -37,10 +37,11 @@
 
 ### Conventions (M20c)
 - **`src/ui/start-state.ts`** (no DOM, no browser globals). `startState(progress, packs = PACKS)` returns `{ kind: 'new' | 'continue' | 'complete', next: { index, id, number, name, pack } | null, stars: { earned, withHelp, total }, master: boolean }`. `index` is the one `game.openLevel` takes. `selectorLight(progress, packs = PACKS)` returns `'morning' | 'golden'`.
+  - `packs` is used throughout: `levelOpen` and `packProgress` (`src/levels/packs.ts`) take it as an optional last argument.
   - `total` is 3 × the number of levels in all packs. `earned` is the sum of `progress.stars(id)`. `withHelp` is the sum of `progress.stars(id) - progress.ownStars(id)`.
 - **Kept test IDs:** `main-menu`, `menu-play`, `menu-sandbox`, `level-select`, `level-select-back`, `level-select-key`, `level-pack` (`data-pack`), `level-pack-title`, `level-pack-lock`, `level-bridge-book`, `level-tile` with its attributes, `level-tile-assisted`, `level-star`, and the classes `.level-number`, `.level-name`, `.level-stars`.
 - **`menu-play` is always the button that opens the level selection.** It reads "Play" for a new player and "Choose a level" for everyone else, so the dozens of tests that click it keep working.
-- **New test IDs:** `menu-continue`; `menu-message`, `menu-message-title`, `menu-message-stars`, `menu-message-how`; `level-picture` (the canvas in a tile); `level-next` (the arrow).
+- **New test IDs:** `menu-continue`; `menu-message`, `menu-message-title`, `menu-message-stars`, `menu-message-how`; `title-board` (one per word of the title); `level-picture` (the canvas in a tile); `level-next` (the arrow).
 - **The scenery** is one inline `<svg aria-hidden="true">` in `[data-testid="screen-scenery"]`, with `data-light="morning"` or `"golden"`. Its solid parts are groups with `data-part`: `cliff`, `deck`, `viaduct`, `near-tree`, `truss`, `top-beam`, `truck`.
 - **Test hook:** `getStartState()` (what `startState` returns) and `getLevelPictures()`: `{ drawn: string[], ms: number[], maxPerFrame: number }`, in the order drawn since the page loaded.
 - **Nine world levels in tests:** `window.__bridgePackOverrides` (M18a1) with nine copies of a fixture level, one of them named "Covered wooden truss".
@@ -110,12 +111,12 @@
 
 - **AC-M20-05** `[Browser]` (M12; decisions 1, 2). **The opening fits, and nothing overlaps.**
   - At each of the six sizes, in every state (the three-line message is the tallest), in the wide test font: the title, the message and all the buttons are on screen without scrolling.
-  - No button or message is within **8 px** of a `cliff`, `deck`, `viaduct`, `near-tree` or `truss` part, or of each other. No text is cut off.
+  - No button or message is within **8 px** of a `cliff`, `deck`, `viaduct`, `near-tree` or `truss` part, or of each other. No text is cut off. The longest label counts too: "Bridges of the world 2 · Covered wooden truss" takes two lines on Continue.
   - Every button is at least 44 × 44 px.
   - Resizing or turning the screen redraws the scenery to fit, and keeps the keyboard focus where it was.
   - *Measured on the mock-up, all six sizes, two fonts: the tightest gap is 11 px.*
 
-- **AC-M20-06** `[Build]` (AC-M14-27). **Size, M20c1.** The single file is at most **16,000 bytes** larger than `main` before this slice, and at most **386,500 bytes**. The overall limit becomes **430,000** (decision 11). *`main` measured 369,284 on 2026-12-23, and the guide fixes add up to 1,000. The drawing for both screens is 11,156 bytes minified. The rest is an estimate.*
+- **AC-M20-06** `[Build]` (AC-M14-27). **Size, M20c1.** The single file is at most **16,000 bytes** larger than `main` before this slice, and at most **386,500 bytes**. The overall limit becomes **430,000** (decision 11). *Measured 2026-12-23: 370,498 with the guide fixes; a throwaway version of this slice came to 386,080 (+15,582), so only about 400 bytes are spare.*
 
 - **AC-M20-07** `[Manual]`. **You sign off the opening,** on a laptop and on a real iPad. The list is under "Manual sign-off".
 
@@ -190,7 +191,7 @@
   - **Contrast, measured in both lights:** every word on a card, button, message, pill or row is at least **4.5:1** against its own background, locked cards included. The title's and heading's letters are at least 4.5:1 against their own dark edge. A locked card's border, the filled dots and the purple outline are at least **3:1** against what they sit on. *Measured on the mock-up: words at least 7.6:1; a locked card's border 4.5:1.*
   - **Motion:** nothing on either screen moves by itself, whatever the setting: no running animations or transitions while you watch. With reduced motion on, both screens look the same, scrolling a card into view is instant, and the button press follows AC-M14-31.
 
-- **AC-M20-15** `[Build]` (AC-M14-27). **Size, M20c2.** At most **6,000 bytes** larger than `main` before this slice, and at most **392,000 bytes**; overall 430,000. *An estimate: 3,000 to 5,000.*
+- **AC-M20-15** `[Build]` (AC-M14-27). **Size, M20c2.** At most **6,000 bytes** larger than `main` before this slice, and at most **392,000 bytes**; overall 430,000. *Measured 2026-12-23: a throwaway version of both slices came to 391,208 (+5,128), so about 800 bytes are spare.*
 
 - **AC-M20-16** `[Manual]`. **You sign off the level selection,** on a laptop and on a real iPad, with the timings below.
 
