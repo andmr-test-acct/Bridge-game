@@ -57,6 +57,11 @@ let lastEffects: Effect[] = [];
 export const getDrawnVehicles = (): DrawnVehicle[] => structuredClone(lastVehicles);
 export const getEffects = (): Effect[] => structuredClone(lastEffects);
 
+/** The points ringed by the guided First crossing on the last frame (M19b2, AC-M19-18; read by the test hook). */
+let lastRings: Vec2[] = [];
+export const getTourRings = (): Vec2[] => structuredClone(lastRings);
+export const TOUR_RING_PX = 14;
+
 /** The width of a drawn member with its outline (px). */
 const outlinedWidth = (m: DrawnMember): number => m.width + (m.outline ? OUTLINE_PX * 2 : 0);
 
@@ -191,6 +196,10 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
 
   // The guide's dashed members and rings, over the bridge; then what See it marks, so the guide never hides it (M9).
   if (guide) drawOverlayLines(ctx, camera, game, guide);
+  for (const r of (lastRings = game.tourShown ? game.tourStep().rings : [])) {
+    circle(ctx, s(r), TOUR_RING_PX, null, '#fff', 6);
+    circle(ctx, s(r), TOUR_RING_PX, null, '#c85a00', 3);
+  }
   drawFocus(ctx, camera, game, pos, (id) => {
     const m = drawnMember(id);
     return m ? outlinedWidth(m) : 0;

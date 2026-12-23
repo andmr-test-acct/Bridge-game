@@ -259,7 +259,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     simBar.hidden = !testing || !building || !!game.replay;
     const note = levelNoteText(level);
     setText(levelNote, note);
-    levelNote.hidden = !building || testing || !note;
+    levelNote.hidden = !building || testing || !note || game.tourShown;
     if (session) {
       const ended = session.ended;
       for (const c of [pause, play, slow]) c.disabled = ended;

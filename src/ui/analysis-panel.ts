@@ -210,7 +210,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     const where = touch && hovered ? memberMidpoint(hovered) : b.pointer?.world;
     if (mi && where) {
       const at = camera.worldToScreen(where);
-      inspected = true;
+      inspected = game.tour.seen = true;
       setText(tooltip, `${hovered}: ${WORDS[mi.state]} ${Math.abs(mi.force).toFixed(1)} kN · can take ${mi.capacity.toFixed(1)} kN · ${Math.round(mi.utilisation * 100)}% used`);
       tooltip.style.transform = `translate(${Math.round(at.x + 14)}px, ${Math.round(at.y - 34)}px)`;
       tooltip.hidden = false;

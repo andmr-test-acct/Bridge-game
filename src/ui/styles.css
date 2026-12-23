@@ -1744,3 +1744,7 @@
   font-size: 16px;
   color: var(--accent, #4b2a8a);
 }
+
+/* The guided First crossing (M19b2). */
+#ui .guide-panel { max-height: none; border-color: #c85a00; }
+#ui [data-guide] { outline: 3px solid #c85a00; }

@@ -3,7 +3,7 @@
 // production builds drop this module entirely (AC-M2-14).
 // The shape must satisfy tests/support/hook.ts (checked at compile time by
 // tests/unit/testing/test-hook.test.ts).
-import { getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects } from '../render/design-renderer';
+import { getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects, getTourRings, TOUR_RING_PX } from '../render/design-renderer';
 import type { Effect } from '../render/effects';
 import type { DrawnVehicle } from '../render/vehicle-looks';
 import { ERASE_DASH, type DrawnStructure, type PxBox } from '../render/structure';
@@ -65,6 +65,8 @@ export interface TestHook {
   resetFrameStats(): void;
   setSceneryCache(on: boolean): void;
   getResultScene(): ResultSceneInfo | null;
+  /** M19b2: the guided First crossing's rings on the last frame, or null while the guide isn't showing (AC-M19-18). */
+  getGuide(): { rings: { x: number; y: number; screen: Vec2; radius: number }[] } | null;
   worldToScreen(p: Vec2): Vec2;
   screenToWorld(p: Vec2): Vec2;
   loadLevel(level: unknown): void;
@@ -259,6 +261,10 @@ export function createTestHook(app: HookTarget): TestHook {
       app.requestRender(); // the next frame is drawn at the new clock
     },
     getResultScene: () => (app.game.result ? (app.game.resultScene?.info() ?? null) : null),
+    getGuide: () => {
+      app.flushRender?.();
+      return app.game.tourShown ? { rings: (app.game.test ? [] : getTourRings()).map((r) => ({ ...r, screen: app.camera.worldToScreen(r), radius: TOUR_RING_PX })) } : null;
+    },
     worldToScreen: (p) => app.camera.worldToScreen(p),
     screenToWorld: (p) => app.camera.screenToWorld(p),
 

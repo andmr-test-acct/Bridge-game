@@ -90,7 +90,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     const top = q('.top-bar');
     const analysis = q('[data-testid="analysis-bar"]');
     const rail = q('.left-rail');
-    const noteOrHints = building && (shown(q('[data-testid="level-note"]')) || shown(q('[data-testid="hint-panel"]')));
+    const noteOrHints = building && (!!q('.level-note:not([hidden])') || shown(q('[data-testid="hint-panel"]'))); // the guide's panel is a level note too
     const explain = q('[data-testid="explain-panel"]');
     const fbd = q('[data-testid="fbd-panel"]');
     const result = q('[data-testid="result-panel"]');

@@ -7,6 +7,7 @@ import { requireBuild } from '../support/builds';
 import { byTestId, VIEWPORT } from '../support/game';
 import { starterLevel } from '../support/loop';
 import { clickDesign, initialView } from '../support/ui-only';
+import { skipGuide } from '../support/guide-flag';
 
 test('WF-10: offline single file', async ({ page, context }) => {
   test.setTimeout(90_000);
@@ -16,6 +17,7 @@ test('WF-10: offline single file', async ({ page, context }) => {
   });
   await context.setOffline(true);
   await page.setViewportSize(VIEWPORT);
+  await skipGuide(page); // M19b2 revision
   await page.goto(pathToFileURL(requireBuild('single')).href);
   await byTestId(page, 'menu-play').click();
   await byTestId(page, 'level-tile').first().click();

@@ -6,6 +6,7 @@ import path from 'node:path';
 import { expect, type Page } from '@playwright/test';
 import { waitForHook } from './browser';
 import { byTestId } from './game';
+import { skipGuide } from './guide-flag';
 import { runTest, screen, useDesign } from './loop';
 import type { ResultInfo } from './hook';
 import { REPO_ROOT } from './repo';
@@ -20,6 +21,7 @@ const tileOf = (page: Page, id: string) => page.locator(`[data-testid="level-til
  * levels before it. The level's own saved progress is left alone.
  */
 export async function startLevelById(page: Page, id: string): Promise<void> {
+  await skipGuide(page); // M19b2 revision
   if ((await screen(page)) === 'menu') await byTestId(page, 'menu-play').click();
   await expect.poll(() => screen(page)).toBe('levels');
   const tile = tileOf(page, id);
