@@ -1,6 +1,6 @@
-# M18b2: hint wording for the world levels (approved 2026-12-23, provisional)
+# M18b2: hint wording for the world levels (approved and final 2026-12-23)
 
-Drafted 2026-12-22. **Approved by the user 2026-12-23** (questions 3 to 9, as recommended), **provisional** until new players have tried the plain style. **The words now live in one file, `tests/fixtures/m18/wording-b2.json`: change them there** (and in the level files once built). This page is the record of why. Same rules as `m19b-hint-wording.md`. "Checked" quotes `npm run probe` on 2026-12-22; the train and the Railway truss draft were added in a scratch copy only.
+Drafted 2026-12-22. **Approved by the user 2026-12-23** (questions 3 to 9, as recommended), **Final 2026-12-23:** new players tried the plain style and found the hints easier to understand (the user). **The words now live in one file, `tests/fixtures/m18/wording-b2.json`: change them there** (and in the level files once built). This page is the record of why. Same rules as `m19b-hint-wording.md`. "Checked" quotes `npm run probe` on 2026-12-22; the train and the Railway truss draft were added in a scratch copy only.
 
 ## Stone arch
 

@@ -1,5 +1,5 @@
 {
-  "_note": "M18b2 (AC-M18-55): every new word for the world levels. Provisional until new players have tried the plain hint style. To change one, change it here and in src/levels/world/<id>.json.",
+  "_note": "M18b2 (AC-M18-55): every new word for the world levels. Final (2026-12-23: new players tried the plain hint style and found the hints easier to understand). To change one, ask the user, then change it here and in src/levels/world/<id>.json.",
   "levels": {
     "stone-arch": {
       "hints": {

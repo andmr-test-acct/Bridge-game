@@ -1,0 +1,233 @@
+diff --git a/tests/acceptance/m05/vehicle-picker.spec.ts b/tests/acceptance/m05/vehicle-picker.spec.ts
+index e889daf..71448a4 100644
+--- a/tests/acceptance/m05/vehicle-picker.spec.ts
++++ b/tests/acceptance/m05/vehicle-picker.spec.ts
+@@ -27,13 +27,13 @@ async function testOutcome(page: Page): Promise<SimInfo> {
+   return s;
+ }
+ 
+-test('AC-M5-20: the sandbox picker offers four choices, starting on the car', async ({ page }) => {
++test('AC-M5-20: the sandbox picker offers five choices, starting on the car', async ({ page }) => {
+   await open(page, 'wood');
+   await expect(picker(page)).toBeVisible();
+   await expect(picker(page)).toHaveValue('car');
+   const options = await picker(page).locator('option').evaluateAll((os) => os.map((o) => ({ value: (o as HTMLOptionElement).value, text: o.textContent })));
+-  expect(options.map((o) => o.value)).toEqual(['car', 'truck', 'heavy-truck', 'truck-convoy']);
+-  expect(options.map((o) => o.text)).toEqual([expect.stringMatching(/Car.*1\.2 t/), expect.stringMatching(/Truck.*3\.6 t/), expect.stringMatching(/Heavy truck.*7\.2 t/), expect.stringMatching(/Two trucks/)]);
++  expect(options.map((o) => o.value)).toEqual(['car', 'truck', 'heavy-truck', 'truck-convoy', 'train']); // M18b2 revision
++  expect(options.map((o) => o.text)).toEqual([expect.stringMatching(/Car.*1\.2 t/), expect.stringMatching(/Truck.*3\.6 t/), expect.stringMatching(/Heavy truck.*7\.2 t/), expect.stringMatching(/Two trucks/), 'Train (28.0 t)']); // M18b2 revision
+ });
+ 
+ test('AC-M5-20: Test drives the chosen vehicle: on wood the car crosses and the truck breaks it', async ({ page }) => {
+diff --git a/tests/acceptance/m14/vehicles-looks.test.ts b/tests/acceptance/m14/vehicles-looks.test.ts
+index 8828e7d..d4f251e 100644
+--- a/tests/acceptance/m14/vehicles-looks.test.ts
++++ b/tests/acceptance/m14/vehicles-looks.test.ts
+@@ -8,14 +8,15 @@
+ // The reserved colours are read from the palettes (ramps sampled every 1%); only the brief's fixed hex values (highlight, selection,
+ // guide outline and the building-feedback colours, "as they are" in brief §1.1) are written out here.
+ import { describe, expect, it } from 'vitest';
+-import { VEHICLE_IDS } from '../../../src/core/vehicles';
++import { ROAD_VEHICLE_IDS, VEHICLE_IDS } from '../../../src/core/vehicles'; // M18b2 revision
+ import { analysisColour, SLACK_COLOUR } from '../../../src/render/analysis-colours';
+ import { deltaE2000, guideColour, MATERIAL_LOOKS } from '../../../src/render/looks';
+ import { BROKEN_COLOUR, STRESS_COLOURS } from '../../../src/render/stress-colours';
+ import { VEHICLE_LOOKS } from '../../../src/render/vehicle-looks';
+ import { CONFETTI_COLOURS, PUFF_COLOUR } from '../../support/hook-m14b';
+ 
+-const TYPES = [...VEHICLE_IDS];
++// The table and the colour rules below are the road vehicles'; the train's colours are M18b2's (AC-M18-24). // M18b2 revision
++const TYPES = [...ROAD_VEHICLE_IDS]; // M18b2 revision
+ const coloursOf = (id: (typeof TYPES)[number]) => [VEHICLE_LOOKS[id].body, VEHICLE_LOOKS[id].pattern.colour];
+ 
+ /** Brief §1.1's table: stress colours, both ramps (every 1%, and the overloaded end), slack, broken, highlight, selection, guide outline;
+@@ -49,7 +50,7 @@ function simulate(hex: string, m: number[][]): string {
+ 
+ describe('AC-M14-09: each vehicle type has its own colours', () => {
+   it('AC-M14-09: VEHICLE_LOOKS holds exactly the table (body and pattern), and brief §1.4’s trim, windows, wheel and hub for every type', () => {
+-    expect(Object.keys(VEHICLE_LOOKS).sort()).toEqual([...TYPES].sort());
++    expect(Object.keys(VEHICLE_LOOKS).sort()).toEqual([...VEHICLE_IDS].sort()); // M18b2 revision
+     const table = {
+       car: { body: '#ec4899', kind: 'dots', colour: '#f27fb8' },
+       truck: { body: '#8b5cf6', kind: 'two-tone', colour: '#8055e2' },
+diff --git a/tests/acceptance/m18/b3-viaduct-slots.test.ts b/tests/acceptance/m18/b3-viaduct-slots.test.ts
+index 5d9ebe1..6a15390 100644
+--- a/tests/acceptance/m18/b3-viaduct-slots.test.ts
++++ b/tests/acceptance/m18/b3-viaduct-slots.test.ts
+@@ -38,7 +38,8 @@ function overLength(l: LevelSpec, d: ReturnType<typeof designOn>): string[] {
+   for (const j of d.joints) pos.set(j.id, j);
+   return d.members.filter((m) => Math.hypot(pos.get(m.a)!.x - pos.get(m.b)!.x, pos.get(m.a)!.y - pos.get(m.b)!.y) > MATERIALS[m.material].maxLength + 1e-9).map((m) => m.id);
+ }
+-const NEW_HINT = 'Buy two piers, and build three short arches. Which two is up to you.';
++// Revised 2026-12-23 (the user: plain-English hints, AC-M18-55). It names the two piers: one on each side of the middle. // M18b2 revision
++const NEW_HINT = 'Buy two piers, one on each side of the middle, and build three short arches.'; // M18b2 revision
+ 
+ /** One stored design for a pier set that wins and passes the margin, at no more than the cheapest legal cost found. */
+ function checkKnown(l: LevelSpec, known: KnownB3[]) {
+@@ -116,7 +117,7 @@ describe('AC-M18-52: the shipped Stone viaduct', () => {
+     expect(costOf(l, viaductWrong(l))).toBe(9179);
+   });
+ 
+-  it('AC-M18-52: hint 1 is "Buy two piers, and build three short arches. Which two is up to you."', () => {
++  it('AC-M18-52: hint 1 is "Buy two piers, one on each side of the middle, and build three short arches."', () => { // M18b2 revision
+     expect(stoneViaduct().hints!.text[0]).toContain(NEW_HINT);
+   });
+ 
+diff --git a/tests/acceptance/m18/stone-arch-level.test.ts b/tests/acceptance/m18/stone-arch-level.test.ts
+index c56a068..2e958f7 100644
+--- a/tests/acceptance/m18/stone-arch-level.test.ts
++++ b/tests/acceptance/m18/stone-arch-level.test.ts
+@@ -25,6 +25,7 @@ import { costOf, designIn, knownDesigns, referenceDesign, referenceFromFixture,
+ import { referenceFixture, shippedStoneArchRaw, type Json } from '../../support/m18-stone-data';
+ import { loadKnownDesigns } from '../../../tools/lib/known';
+ import { npmScript } from '../../support/validation';
++import { loadFixture } from '../../support/game'; // M18b2 revision
+ 
+ type Spec = LevelSpec & { pack?: string; mood?: string; description?: string; hints?: { text: string[] }; why?: string; calibration?: { bestCost: number; seed?: number; steps?: number; fromKnown?: boolean; design?: unknown } };
+ const spec = () => stoneArch() as Spec;
+@@ -190,11 +191,10 @@ describe('AC-M18-13: calibration, stars and hints', () => {
+   });
+ 
+   // Revised 2026-12-19 (the user: hint 2 says where the first joint goes; hint 1 says the road may rise).
++  // Revised 2026-12-23 (the user: the world levels' hints are in plain English, AC-M18-55). // M18b2 revision
+   it('AC-M18-13: hints 1 and 2 read exactly as the criterion says', () => {
+-    expect(spec().hints?.text).toEqual([
+-      "Stone holds well when it's squeezed, but only a little when it's pulled. Build an arch from ledge to ledge, mostly below the road. The road may rise a little in the middle.",
+-      "Start the arch 1.5 m out from each ledge and 1 m above it, then rise gently until it touches the road in the middle. Stand short stone posts on the arch, and brace the panels near the banks: on a real bridge, the stone fill does that job.",
+-    ]);
++    const wording = loadFixture<{ levels: Record<string, { hints: { text: string[] } }> }>('m18/wording-b2.json'); // M18b2 revision
++    expect(spec().hints?.text).toEqual(wording.levels['stone-arch'].hints.text); // M18b2 revision
+   });
+ 
+   it('AC-M18-13: lesson check: none: lessonsFor and runsFor of "stone-arch" are empty', () => {
+@@ -248,15 +248,16 @@ describe('AC-M18-13: the tools on the world pack', () => {
+     const r = npmScript('validate-levels', ['--pack', 'world'], 100_000);
+     expect(r.status, r.stdout + r.stderr).toBe(0);
+     expect(r.stdout).toContain('stone-arch');
+-    expect(r.stdout).toMatch(/2 levels: 2 passed, 0 failed/); // M18b1 revision: the pack now has the Stone viaduct too
++    expect(r.stdout).toMatch(/3 levels: 3 passed, 0 failed/); // M18b2 revision: and the Railway truss
+     expect(r.stdout).toMatch(/margin/);
+     expect(r.stdout).not.toMatch(/✗/);
+   });
+ 
++  // M18b2 revision: the Railway truss has no lesson check either, so there are two such rows.
+   it('AC-M18-13: lessons --pack world prints one row "1 Stone arch  no lesson to check", the figures columns empty, and exits 0', { timeout: 120_000 }, () => {
+     const r = npmScript('lessons', ['--pack', 'world'], 100_000);
+     expect(r.status, r.stdout + r.stderr).toBe(0);
+-    expect(r.stdout.match(/no lesson to check/g)?.length).toBe(1);
++    expect(r.stdout.match(/no lesson to check/g)?.length).toBe(2); // M18b2 revision
+     expect(r.stdout).toMatch(/^\s*1 Stone arch\s+no lesson to check\s*$/m);
+     expect(r.stdout, 'no dollar figures in the row').not.toMatch(/Stone arch.*\$/);
+     expect(MATERIALS.masonry.name).toBe('Stone');
+diff --git a/tests/acceptance/m18/stone-viaduct-level.test.ts b/tests/acceptance/m18/stone-viaduct-level.test.ts
+index 9068a43..ffa0851 100644
+--- a/tests/acceptance/m18/stone-viaduct-level.test.ts
++++ b/tests/acceptance/m18/stone-viaduct-level.test.ts
+@@ -22,6 +22,7 @@ import { checkReference } from '../../../src/validation/robustness';
+ import { createSimulation } from '../../../src/physics/dynamic/simulation';
+ import { analyseDesign } from '../../../src/physics/static/analyse';
+ import { playOut } from '../../support/diagnosis';
++import { loadFixture } from '../../support/game'; // M18b2 revision
+ import { npmScript } from '../../support/validation';
+ import { costOf, designIn, worldPack } from './support/m18-stone';
+ import { shippedViaductRaw, stoneViaduct, viaductKnown, viaductKnownFixture, viaductReference, viaductWrong, viaductWrongFixture, KNOWN_FINAL, type Json } from './support/m18-viaduct';
+@@ -200,16 +201,18 @@ describe('AC-M18-19: calibration and known designs', () => {
+ 
+ describe('AC-M18-19: hints and why', () => {
+   it('AC-M18-19: two text hints and a why, none mentioning wood or steel; hint 1 says to buy two piers and build three short arches (M18b3)', () => {
++    // Revised 2026-12-23 (the user: plain-English hints, AC-M18-55): the exact words are in the wording file. // M18b2 revision
+     const l = spec();
+     expect(l.hints?.text.length).toBe(2);
+     for (const t of [...l.hints!.text, l.why ?? '']) {
+       expect(t.length).toBeGreaterThan(20);
+       expect(t).not.toMatch(/\b(wood|wooden|steel)\b/i);
+     }
+-    expect(l.hints!.text[0], 'M18b3 revision: hint 1 is "Buy two piers, and build three short arches. Which two is up to you."').toContain('Buy two piers, and build three short arches. Which two is up to you.'); // M18b3 revision
++    const wording = loadFixture<{ levels: Record<string, { hints: { text: string[] } }> }>('m18/wording-b2.json'); // M18b2 revision
++    expect(l.hints!.text, 'the approved words').toEqual(wording.levels['stone-viaduct'].hints.text); // M18b2 revision
+     expect(l.hints!.text[0]).not.toMatch(/both piers/i); // M18b3 revision
+     expect(l.hints!.text[0]).toMatch(/three short arches/i);
+-    expect(l.hints!.text[1], 'confirmed by the user, 2026-12-19: an 8 m arch braced only at its ends folds').toMatch(/brace every panel under the road\.$/);
++    expect(l.hints!.text[1], 'an 8 m arch braced only at its ends folds, so every gap is braced').toMatch(/every four-sided gap, cross two sloping stone pieces\.$/); // M18b2 revision
+     expect((l.why ?? '').toLowerCase()).toMatch(/pier/);
+     expect((l.why ?? '').toLowerCase()).toMatch(/\bcar\b/);
+   });
+@@ -273,7 +276,7 @@ describe('AC-M18-19: the tools on the world pack', () => {
+     const r = npmScript('validate-levels', ['--pack', 'world'], 140_000);
+     expect(r.status, r.stdout + r.stderr).toBe(0);
+     expect(r.stdout).toContain('stone-viaduct');
+-    expect(r.stdout).toMatch(/2 levels: 2 passed, 0 failed/);
++    expect(r.stdout).toMatch(/3 levels: 3 passed, 0 failed/); // M18b2 revision
+     expect(r.stdout).not.toMatch(/✗/);
+   });
+ 
+diff --git a/tests/acceptance/m19/hint-wording.test.ts b/tests/acceptance/m19/hint-wording.test.ts
+index 084da06..7096c89 100644
+--- a/tests/acceptance/m19/hint-wording.test.ts
++++ b/tests/acceptance/m19/hint-wording.test.ts
+@@ -94,11 +94,12 @@ describe('AC-M19-10: the schema and `hints.why`', () => {
+     return l;
+   };
+ 
+-  it('AC-M19-10: a level without `why` is accepted, as the world levels are (passes before M19b1: a guard)', () => {
++  // Revised 2026-12-23 (the user: the world levels have a "Why?" from M18b2, AC-M18-55). `why` stays optional. // M18b2 revision
++  it('AC-M19-10: a level without `why` is accepted (passes before M19b1: a guard)', () => { // M18b2 revision
+     expect(validateLevel(withWhy(undefined))).toEqual([]);
+     expect(WORLD_LEVEL_JSON.length, 'fixture check: there are world levels').toBeGreaterThan(0);
+     for (const l of WORLD_LEVEL_JSON as Raw[]) {
+-      expect(l.hints.why, `${l.id} has no why`).toBeUndefined();
++      expect(l.hints.why, `${l.id} has two Whys`).toHaveLength(2); // M18b2 revision
+       expect(validateLevel(l), l.id).toEqual([]);
+     }
+   });
+diff --git a/tests/acceptance/m19/road-cards.test.ts b/tests/acceptance/m19/road-cards.test.ts
+index dc94a27..b9d4c0f 100644
+--- a/tests/acceptance/m19/road-cards.test.ts
++++ b/tests/acceptance/m19/road-cards.test.ts
+@@ -180,9 +180,10 @@ describe('AC-M19-12: everything else keeps today’s card', () => {
+     expect(got).toEqual({ 'fixture/square-unbraced': null, 'wrong/first-crossing': 'bare-road' });
+   });
+ 
++  // Revised 2026-12-23 (AC-M18-56: steel levels now get the road cards too), so the level here has neither wood nor steel. // M18b2 revision
+   it('AC-M19-12: a level without wood keeps today’s card (passes before M19b1: a guard)', () => {
+     const json = structuredClone(byId(BUNDLED_LEVEL_JSON, 'first-crossing'));
+-    json.materials = ['road', 'steel'];
++    json.materials = ['road', 'cable']; // M18b2 revision
+     delete json.reference;
+     delete json.hints;
+     delete json.why;
+diff --git a/tests/support/hook-m14b.ts b/tests/support/hook-m14b.ts
+index 98c900c..6f5ce75 100644
+--- a/tests/support/hook-m14b.ts
++++ b/tests/support/hook-m14b.ts
+@@ -32,7 +32,7 @@ import type { Vec2 } from './hook';
+ import type { Rect } from './hook-m13';
+ import type { Crossing } from './hook-m14c';
+ 
+-export type VehicleType = 'car' | 'truck' | 'heavy-truck';
++export type VehicleType = 'car' | 'truck' | 'heavy-truck' | 'locomotive' | 'wagon'; // M18b2 revision
+ export type VehicleDrawLook = 'test' | 'ghost' | 'fa' | 'compare';
+ export type EffectKind = 'break' | 'anchor-puff' | 'splash' | 'dust' | 'flag' | 'confetti' | 'snap';
+ 
+diff --git a/tests/unit/core/vehicles.test.ts b/tests/unit/core/vehicles.test.ts
+index 5cbd2dc..bc84e88 100644
+--- a/tests/unit/core/vehicles.test.ts
++++ b/tests/unit/core/vehicles.test.ts
+@@ -4,7 +4,7 @@ import { choiceVehicles, combinedVehicle, CONVOY_GAP, isVehicleChoice, VEHICLE_C
+ 
+ describe('vehicle choices', () => {
+   it('maps each choice to the vehicles that drive, and back', () => {
+-    expect(VEHICLE_CHOICES.map(choiceVehicles)).toEqual([['car'], ['truck'], ['heavy-truck'], ['truck', 'truck']]);
++    expect(VEHICLE_CHOICES.map(choiceVehicles)).toEqual([['car'], ['truck'], ['heavy-truck'], ['truck', 'truck'], ['locomotive', 'wagon', 'wagon']]); // M18b2 revision
+     for (const c of VEHICLE_CHOICES) expect(vehicleChoiceOf(choiceVehicles(c))).toBe(c);
+     expect(vehicleChoiceOf(['car', 'truck'])).toBeNull();
+     expect(isVehicleChoice('truck-convoy')).toBe(true);
+@@ -12,7 +12,7 @@ describe('vehicle choices', () => {
+   });
+ 
+   it('labels choices with their mass', () => {
+-    expect(VEHICLE_CHOICES.map(vehicleChoiceLabel)).toEqual(['Car (1.2 t)', 'Truck (3.6 t)', 'Heavy truck (7.2 t)', 'Two trucks (convoy)']);
++    expect(VEHICLE_CHOICES.map(vehicleChoiceLabel)).toEqual(['Car (1.2 t)', 'Truck (3.6 t)', 'Heavy truck (7.2 t)', 'Two trucks (convoy)', 'Train (28.0 t)']); // M18b2 revision
+   });
+ });
+ 

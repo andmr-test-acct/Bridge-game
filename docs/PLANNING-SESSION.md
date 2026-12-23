@@ -3,21 +3,18 @@
 The planning chat writes acceptance criteria, failing acceptance tests, design documents and the backlog. The build chat writes the code (`docs/BUILD-SESSION.md`). This file lets a new planning chat pick up where the last one stopped. Trimmed 2026-12-22: everything older is in `docs/history/PLANNING-SESSION-to-2026-12-22.md`.
 
 ## Start here (a fresh planning chat)
-**Now (2026-12-22):**
-- **M19a Editing** (PR #70) and **M19b1 First steps** (PRs #75 and #76) are built, signed off and merged. The single file is **352,898** bytes.
-- **M19b2 (guided First crossing, AC-M19-17 to 22):** approved; its failing tests are finished (2026-12-22): `tests/acceptance/m19/guide-*`, `size-m19b2.spec.ts` (limit **356,898**), hook in `tests/support/hook-m19b2.ts`, earlier tests in `tests/m19-updates/slice5.patch` (helper `tests/support/guide-flag.ts`). With the patch applied, the full acceptance and E2E runs pass on today's game. **Not built. The tests are on `main`** (PR #78, merged 2026-12-23).
-- **Agreed 2026-12-23:** slice5's changes to finished milestones' tests; while the guide shows, going back to Build closes the Explain panel (AC-M19-18, with a test).
+**Now (2026-12-23):**
+- **M19 is closed** (M19a, M19b1 and M19b2 built, played and merged; PRs #85 and #86). New players tried the plain hint style and found the hints easier to understand (the user).
+- **The limit on the single file is 410,000 bytes** (PR #87; open item 8).
 - **M18 is paused** after M18b3 (PR #59). The resume checklist is in `docs/ideas/2026-12-review-direction.md`.
+- **The replay fix (AC-M19-24 to 28) is next to be built, before M18b2.** Its criteria, tests and patch are on `claude/replay-fix-plan` (not yet on `main`). It changes the size tests too.
 
-**M18b2 (2026-12-23): criteria agreed and new failing tests written.** **Merged to `main`** (PR #80, 2026-12-23, full checks green).
-- Criteria: AC-M18-22 to 27 plus **55 to 57** (hints in plain English, road cards on steel levels, size at most **369,500**). Every new word is in `tests/fixtures/m18/wording-b2.json`; **provisional** until new players have tried the plain style (the user has played and signed off M19b1; new players haven't yet).
-- Tests: `tests/acceptance/m18/` `train*`, `railway-truss-*`, `world-wording-b2`, `steel-road-cards`, `size-m18b2`. Checked: they fail today, and pass against a throwaway version of the feature.
+**M18b2: tests on `main` (PR #80); the patch to earlier tests is written** (`tests/m18-updates/m18b2.patch`, 2026-12-23), **except the size targets**.
+- Criteria: AC-M18-22 to 27 plus **55 to 57** (hints in plain English, road cards on steel levels, size). The hint wording is **final** (2026-12-23); every new word is in `tests/fixtures/m18/wording-b2.json`.
+- Tests: `tests/acceptance/m18/` `train*`, `railway-truss-*`, `world-wording-b2`, `steel-road-cards`, `size-m18b2`.
 - Fixtures for the build: `tests/fixtures/m18/railway-truss-draft.json` (add the words, then calibrate), `levels-wrong/railway-truss.json`, `known-designs/railway-truss.json`. The build adds `railway-truss/reference` and `wrong/railway-truss` to `hashes-world.json`.
-- **Still to do before the M18b2 build:** the patch to earlier tests, **after M19b2 has merged** (the user). The list is in `tests/m18-updates/README.md`. It raises the five older size tests to 369,500 (agreed 2026-12-23).
 
-**M19b2 after its play-test (2026-12-23): criteria revised (AC-M19-17 to 21, new AC-M19-23) and failing tests written**, as `tests/m19-updates/slice6.patch` for `claude/bridge-m19b2-build`; how to apply it is in that folder's README. Decisions: `docs/ideas/m19b2-playtest-decisions.md` (all agreed). Work branch: `claude/zen-babbage-k1ajse`. Size limits: M19b2 362,000, M18b2 369,500 (AC-M18-57), and **the overall limit is now 410,000** (the user, 2026-12-23; open item 8).
-
-**Next task:** the build chat applies slice6 and rebuilds the guide; the user play-tests it again. Then, once M19b2 has merged, write M18b2's patch (above). Nothing else is waiting on this chat.
+**Next task, once the replay fix has merged:** set M18b2's size target to **370,000** (AC-M18-57 and `size-m18b2.spec.ts`, now 369,500), and add the five older size tests to M18b2's patch at 370,000 (`tests/m18-updates/README.md`). Then M18b2 can be built.
 
 **Starting a planning chat:**
 1. **Model:** Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
