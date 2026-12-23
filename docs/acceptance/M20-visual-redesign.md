@@ -1,6 +1,6 @@
 # M20: Visual redesign, Acceptance Criteria
 
-**Status:** **M20c: draft 2026-12-23, waiting for the user's approval.** M20a (toolbar, budget, grid) and M20b (Test bar, win panel, hint height) aren't written yet; each gets its own section here, with IDs that carry on from the last one used.
+**Status:** **M20c: approved 2026-12-23 (the user),** in two slices, with every recommendation accepted ("Answers", at the end). M20a (toolbar, budget, grid) and M20b (Test bar, win panel, hint height) aren't written yet; each gets its own section here, with IDs that carry on from the last one used.
 
 **Direction:** `docs/ideas/2026-12-visual-review-response.md` (agreed 2026-12-23). **Order:** M20c, then M20a, then M20b.
 
@@ -14,7 +14,7 @@
 
 **Out:** physics, scoring, stars, unlocking, the replay and the save format. The toolbar, Test mode and the result panel (M20a, M20b). The levels' and the sandbox's own scenery. A theme setting. Looping animation. The game's name.
 
-**Two slices,** each built, checked and merged on its own (question 1):
+**Two slices,** each built, checked and merged on its own:
 - **M20c1: the opening,** AC-M20-01 to 07.
 - **M20c2: the level selection,** AC-M20-08 to 16.
 
@@ -31,7 +31,7 @@
 10. **The next level** has a purple outline and a small arrow.
 11. **The overall size limit** goes to 430,000 bytes.
 
-*Assumed in this draft; say if any is wrong:*
+*Assumptions, agreed by the user 2026-12-23:*
 - **Passed** means at least one star, with or without help, as unlocking and the eight-level rule use today. So Golden Hour counts passes with help.
 - **A saved bridge** means at least one piece on a level's saved design. A bridge in the sandbox doesn't count, so someone who has only used the sandbox still sees Play.
 
@@ -79,7 +79,7 @@
     | `continue` | Continue, Choose a level, Sandbox | Continue |
     | `complete` | Choose a level, Sandbox | Choose a level |
   - **Continue** (`menu-continue`) also shows its level: "Level 5 · River crossing". For a world level: "Bridges of the world 1 · Stone arch". It opens that level in Build, with its saved bridge, as its card would. Its accessible name holds both parts.
-  - **Play and Choose a level** (`menu-play`) open the level selection (question 2). **Sandbox** opens the sandbox.
+  - **Play and Choose a level** (`menu-play`) open the level selection. **Sandbox** opens the sandbox.
   - After Continue, the browser's Back returns to the opening, and the level's **Levels** button opens the level selection, as today.
   - The buttons are right when you come back without a reload: pass level 5, go back to the opening, and Continue names level 6. They're the same after a reload.
   - If progress can't be saved, the notice (`storage-notice`) still shows and covers no button.
@@ -145,7 +145,7 @@
   - **An open level's card:** a picture of its empty scene, its number, its name, and its stars or "Not played yet". Stars look and mean what they do today (AC-M13-15, AC-M14-36).
   - **A locked level's card:** its number and a padlock. No name, stars, picture or hint of the scene. Tapping it does nothing, as today.
   - **A closed collection** is one row: its title, a padlock, "Get a star on any 8 levels above to open these. You have 4 of 8." (`level-pack-lock`, the same words as today), and eight dots of which 4 are filled. It has no cards.
-  - **A closed collection with a level you've already starred** (an older save, AC-M18-02) shows that level's card under the row, with its own number (question 4).
+  - **A closed collection with a level you've already starred** (an older save, AC-M18-02) shows that level's card under the row, with its own number.
   - The key line (`level-select-key`) shows only when a star on the page was earned with help.
   - The Bridge book button stays beside its collection's heading once open (AC-M18-18).
 
@@ -200,7 +200,7 @@
 
 ## Earlier criteria these change
 
-Each gets "*Revised YYYY-MM-DD (M20c; the user agreed)*" when you approve. IDs don't change.
+Each is marked "*Revised 2026-12-23 (M20c; the user agreed)*" in its own file, except the size targets, which the build marks. IDs don't change.
 
 | Criterion | Now | After |
 |---|---|---|
@@ -241,7 +241,7 @@ Each gets "*Revised YYYY-MM-DD (M20c; the user agreed)*" when you approve. IDs d
 7. Tab reaches every card in a short window, and you can always see where you are.
 8. Turn on a screen reader (VoiceOver: Cmd + F5) and move through the cards: no locked name is spoken.
 
-**A real iPad in landscape** (question 5 says when)
+**A real iPad in landscape** (before M20c is signed off and before the new-player play-test; a slice can merge without it)
 9. **Opening:** the title in the iPad's own font looks right on its boards. Every button is easy to hit, and clear of the scenery.
 10. **Level selection:** in Safari, with its toolbar showing, and from the Home Screen. Drag to the last card: smooth, and no level opens by accident.
 11. **Timings.** The build chat gives you a test page that shows two numbers on screen; they aren't in the shipped game. Read them three times, after closing the page fully each time:
@@ -258,10 +258,10 @@ Each gets "*Revised YYYY-MM-DD (M20c; the user agreed)*" when you approve. IDs d
 
 ---
 
-## Questions for you
-1. **Two slices or one?** (a) Two: the opening, then the level selection. Each is small enough to build and check properly. (b) One, with 14 criteria to build at once. **Recommended: (a).**
-2. **What does Play do for a new player?** (a) Opens the level selection, as today: you see there are ten bridges and where you'll start. (b) Goes straight into First crossing: one tap fewer. **Recommended: (a).** It's the smaller change, and the play-test with new players can show whether the extra tap matters.
-3. **When new levels are added, does a Master builder keep the title?** (a) No: the opening goes back to Continue, and the title returns once the new stars are earned too. That's "every available star", as you put it. (b) Yes, but that needs something new in the save, which we agreed not to change. **Recommended: (a).**
-4. **An older save can have a star on a world level while that collection is closed.** (a) Show the closed row, and that level's card under it, so it's still playable. (b) Show the row only, and the level can't be reached until eight are passed. **Recommended: (a);** today it can be opened.
-5. **When is the iPad check?** (a) Each slice can merge after the laptop check, but M20c isn't signed off, and the play-test with new players doesn't start, until the iPad checks pass. (b) Nothing merges before the iPad check. **Recommended: (a),** because earlier iPad checks have had to wait for a tablet. Do you have one to use now?
-6. **Size.** At most 386,500 bytes after the first slice and 392,000 after the second. With the other work planned, the file ends at about 412,000 to 425,000. **Recommended: yes,** with the overall limit at 430,000 as agreed.
+## Answers (the user, 2026-12-23)
+1. **Two slices:** the opening, then the level selection.
+2. **Play** opens the level selection, as today. The play-test with new players can show whether the extra tap matters.
+3. **When new levels are added,** Master builder goes until their stars are earned too. No change to the save.
+4. **A starred level in a closed collection** (an older save) shows its card under the closed row, so it's still playable.
+5. **The iPad check:** each slice can merge after the laptop check. M20c isn't signed off, and the play-test with new players doesn't start, until the iPad checks pass. *Whether a tablet is available now wasn't answered.*
+6. **Size:** at most 386,500 bytes after M20c1 and 392,000 after M20c2; overall 430,000.

@@ -131,6 +131,7 @@ The nine levels, in play order: 1 Stone arch, 2 Covered wooden truss, 3 Stone vi
 
 #### What you see
 - **AC-M18-04** `[Browser]` (§2, §11; M12). **One level select, a section per pack.**
+  - *Revised 2026-12-23 (M20c; the user agreed), from the build of M20c2:* a closed pack is one row with its progress and no locked cards (AC-M20-09), and the first heading reads "First bridges · 10/10 complete" once all ten are passed (AC-M20-08).
   - Sections in order: "First bridges" with the ten main tiles, unchanged (same order, numbers 1 to 10, same attributes), then "Bridges of the world" with the pack's tiles numbered from 1.
   - While the pack is closed: its tiles show their names, locked, with the lock icon (as a locked main tile does today); under the heading, the line **"Get a star on any 8 levels above to open these. You have 3 of 8."**, with the count from `have` (0 to 7) `(check in play-test)`. Tapping a locked tile does nothing.
   - Once open: no lock line; the first tile is open; the rest follow AC-M18-02.
