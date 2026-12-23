@@ -1,7 +1,7 @@
 # Build sessions: how the work is split
 
 ## Start here (2026-12-23): M18b2 is signed off; its PR is next to merge
-- **M18b2** (the train, the Railway truss; AC-M18-22 to 27 and 55 to 60): **signed off 2026-12-23** (the user), branch `claude/bridge-m18b2-build`, PR to `main`. After it merges, move this block to `docs/history/`. Build record and play-test changes in [M18-real-bridges.md](acceptance/M18-real-bridges.md).
+- **M18b2** (the train, the Railway truss; AC-M18-22 to 27 and 55 to 60): **signed off 2026-12-23** (the user), branch `claude/bridge-m18b2-build`, PR #93 to `main`. After it merges, move this block to `docs/history/`. Build record and play-test changes in [M18-real-bridges.md](acceptance/M18-real-bridges.md).
 - **From the play-test:** budget kept ($34,200); hints good; AC-M18-58 to 60 (closer opening view, land under the whole train, a steam engine and couplings); the scenery is now `alpine-afternoon`.
 - **Size:** 369,284 bytes (370,000 target, AC-M18-57): only 716 to spare. **M18c will need a new target.**
 - **Checks, all passed:** typecheck, lint, trace; unit and integration (738; coverage 80.3% of lines, CI needs 80%); the slice's criteria; acceptance for M5, M9, M12, M13, M14, M18 and M19; determinism in Chromium; `calibrate-check --pack world` (Railway truss $23,860). **Not run locally:** determinism in WebKit (not installed), the end-to-end tests.
