@@ -1,6 +1,7 @@
 // M19a revision, 2026-12-22 (AC-M19-04): levels open on 0.5 m, so AC-M3-02 sets 0.25 m by reading the button.
 // M3 acceptance: placing members (docs/acceptance/M03-builder.md).
 import { expect, test } from '@playwright/test';
+import { setGrid } from '../../support/grid'; // M20a revision
 import {
   byTestId,
   clickAt,
@@ -41,7 +42,7 @@ test('AC-M3-02: a click within the snap distance of an existing joint reuses it'
   await byTestId(page, 'material-wood').click();
   await placeMember(page, { x: 0, y: 0 }, { x: 2, y: 0 });
   // Fine grid, so plain grid snapping would land on (2.25, 0.25), not on the joint.
-  for (let i = 0; i < 3 && (await byTestId(page, 'grid-size').textContent()) !== 'Grid 0.25 m'; i++) await byTestId(page, 'grid-size').click(); // M19a revision
+  await setGrid(page, 0.25); // M20a revision
   expect((await editor(page)).gridSize).toBe(0.25);
 
   const near = { x: 2.14, y: 0.13 }; // ≈ 9.6 px from (2,0) at 50 px/m: inside the 12 px snap distance
@@ -58,7 +59,7 @@ test('AC-M3-02: a click within the snap distance of an existing joint reuses it'
 
 test('AC-M3-03: an over-length preview is invalid, explains why, and cannot be placed', async ({ page }) => {
   await byTestId(page, 'material-wood').click();
-  await byTestId(page, 'grid-size').click(); // 0.5 m grid so 2.5 m is a grid point
+  await setGrid(page, 0.25); // M20a revision: a grid with 2.5 m on it
   await clickAt(page, { x: 0, y: 0 });
   await moveTo(page, { x: 2.5, y: 0 });
 
@@ -81,7 +82,7 @@ test('AC-M3-04: joints outside the build area are rejected', async ({ page }) =>
   await expectDesignUnchanged(page, before);
 
   // Ending outside.
-  await byTestId(page, 'grid-size').click(); // 0.5 m
+  await setGrid(page, 0.25); // M20a revision
   await clickAt(page, { x: 0, y: 2.5 });
   await moveTo(page, { x: 0, y: 3.5 });
   await expect.poll(async () => (await editor(page)).preview?.valid).toBe(false);

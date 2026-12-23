@@ -1,5 +1,5 @@
 // Pure logic for tracing acceptance criteria to tests (TESTING.md §4).
-import type { Status } from './gate';
+import { compareMilestones, type Status } from './gate';
 
 export interface Criterion {
   id: string;
@@ -17,12 +17,12 @@ export interface TraceRow {
   missing: string[];
 }
 
-const CRITERION = /\*\*(AC-M(\d+)-\d+)\*\*\s*`\[(\w+)\]`/g;
-const REFERENCE = /\bAC-M\d+-\d+\b/g;
+const CRITERION = /\*\*(AC-([MS])(\d+)-\d+)\*\*\s*`\[(\w+)\]`/g;
+const REFERENCE = /\bAC-[MS]\d+-\d+\b/g;
 
-/** Criteria defined in an acceptance markdown file: **AC-M<n>-<nn>** followed by `[Level]`. */
+/** Criteria defined in an acceptance markdown file: **AC-M<n>-<nn>** (or AC-S…) followed by `[Level]`. */
 export function parseCriteria(markdown: string, file: string): Criterion[] {
-  return [...markdown.matchAll(CRITERION)].map((m) => ({ id: m[1], milestone: `M${Number(m[2])}`, level: m[3], file }));
+  return [...markdown.matchAll(CRITERION)].map((m) => ({ id: m[1], milestone: `${m[2]}${Number(m[3])}`, level: m[4], file }));
 }
 
 /** Every criterion ID mentioned in a test source file. */
@@ -42,7 +42,7 @@ export function traceReport(
   const rows: TraceRow[] = [];
   const missing: Criterion[] = [];
   const warnings: Criterion[] = [];
-  const ids = [...byMilestone.keys()].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+  const ids = [...byMilestone.keys()].sort(compareMilestones);
   for (const milestone of ids) {
     const list = byMilestone.get(milestone)!;
     const status = statuses[milestone] ?? 'unlisted';

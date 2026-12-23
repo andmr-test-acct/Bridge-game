@@ -23,7 +23,10 @@ const GLYPHS = /[←-⯿‹›\u{1F300}-\u{1FAFF}]/u;
 
 /** testid -> [icon, side of the words]; the words are the accessible name. */
 const TABLE: Record<string, { icon: string; words: string; after?: boolean }> = {
-  'levels-button': { icon: 'menu', words: 'Levels' },
+  'levels-button': { icon: 'chevron-left', words: 'Levels' }, // M20a revision: was 'menu'
+  undo: { icon: 'undo', words: 'Undo' }, // M20a revision
+  redo: { icon: 'redo', words: 'Redo' }, // M20a revision
+  'fit-view': { icon: 'fit', words: 'Fit view' }, // M20a revision
   'cancel-placement': { icon: 'close', words: 'Cancel' },
   'compare-close': { icon: 'close', words: 'Close' },
   'card-close': { icon: 'close', words: 'Close' },

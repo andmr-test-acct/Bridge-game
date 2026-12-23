@@ -57,6 +57,9 @@ const emptyRecord = (): LevelRecord => ({ stars: 0, ownStars: 0, assistedStars: 
 /** The guided First crossing's own key (M19b2): the progress keeps its format. */
 export const GUIDE_KEY = 'bridge-game.guide';
 
+/** The levels whose 0.25 m grid you've been told about (M20a), also outside the progress. */
+export const GRID_KEY = 'bridge-game.grid';
+
 export class Progress {
   readonly available: boolean;
   private data: SavedData = { version: PROGRESS_VERSION, levels: {} };
@@ -75,6 +78,23 @@ export class Progress {
     } catch {
       // full or refused: this page still remembers
     }
+  }
+
+  /** What this page remembers of the grid's message, for when storage refuses. */
+  private gridSeen = '';
+
+  /** The message a level that opens on 0.25 m has now: the full one first, a reminder at each other level, once each (AC-M20-24). */
+  seeGrid(id: string): '' | 'first' | 'again' {
+    const seen = new Set(`${this.gridSeen},${(this.available && this.storage!.getItem(GRID_KEY)) || ''}`.split(',').filter(Boolean));
+    if (seen.has(id)) return '';
+    const kind = seen.size ? 'again' : 'first';
+    this.gridSeen = [...seen, id].join();
+    try {
+      this.storage?.setItem(GRID_KEY, this.gridSeen);
+    } catch {
+      // full or refused: this page still remembers
+    }
+    return kind;
   }
 
   constructor(

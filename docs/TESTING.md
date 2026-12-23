@@ -43,6 +43,8 @@ The acceptance criteria for every milestone are in [`docs/acceptance/`](acceptan
 
 ## 3. Milestone status and CI gating
 
+Main milestones are numbered `M<n>`; the sandbox team's are `S<n>` (criteria `AC-S1-01`, tests in `tests/acceptance/s01/`; agreed 2026-12-23, `docs/sandbox/decisions.md`). The tools treat both alike and list `M` milestones first.
+
 `tests/milestones.json` records each milestone's status as `planned`, `in-progress` or `done`. CI treats each status differently:
 
 | Status | Acceptance tests | Effect on CI |

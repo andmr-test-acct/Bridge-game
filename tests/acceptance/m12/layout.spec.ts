@@ -6,6 +6,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { analysis, byTestId, clickAt, design, editor, loadFixture, openLevel, toScreen, useTestBuild } from '../../support/game';
 import type { SimInfo } from '../../support/hook';
 import { Fingers, IPAD, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
+import { setGrid } from '../../support/grid'; // M20a revision
 
 const build = useTestBuild();
 test.use(IPAD);
@@ -46,10 +47,13 @@ for (const [name, size] of ORIENTATIONS) {
     await openSandbox(page);
     await page.setViewportSize(size);
     await page.waitForTimeout(100);
-    const toolbar = (await page.locator('.toolbar').boundingBox())!;
     const hud = (await page.locator('.hud').boundingBox())!;
     // Revised 2026-12-07 (planning chat): in portrait only the overlap check is dropped; portrait isn't a target and the top bar's height is capped (AC-M13-01).
-    if (name === 'landscape') expect(overlap(toolbar, hud), 'toolbar overlaps the cost display').toBe(false);
+    if (name === 'landscape') { // M20a revision: they share a row, so each button is checked
+      const buttons = page.locator('.toolbar button:visible, .toolbar select:visible');
+      expect(await buttons.count(), 'fixture check: buttons').toBeGreaterThan(10);
+      for (const b of await buttons.all()) expect(overlap((await b.boundingBox())!, hud), `${await b.getAttribute('data-testid')} overlaps the cost display`).toBe(false);
+    }
     await expectTouchable(page, page.locator('#ui button, #ui select'));
     await byTestId(page, 'analysis-toggle').tap();
     await expectTouchable(page, page.locator('#ui button, #ui select'));
@@ -165,7 +169,7 @@ test('AC-M12-19: every keyboard shortcut has an on-screen control that works by 
   await byTestId(page, 'mirror-toggle').tap();
   expect((await ed()).mirror).toBe(true);
   await byTestId(page, 'mirror-toggle').tap();
-  await byTestId(page, 'grid-size').tap();
+  await setGrid(page, 0.25, 'tap'); // M20a revision: G's on-screen control is the menu
   expect((await ed()).gridSize).toBe(0.25); // M19a revision
   await byTestId(page, 'analysis-toggle').tap();
   expect((await analysis(page)).open).toBe(true);

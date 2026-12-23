@@ -5,12 +5,16 @@
 // 345,663 bytes, 2026-12-22), with the grid at "Grid 0.5 m": { laptop | ipad: { <level id>: { <testid>: box } } } for
 // First crossing, the sandbox and the Stone arch, at 1280 x 720 (mouse) and 1024 x 768 (touch, DPR 2). "delete" is the old
 // Delete button's box: the slot Erase and Lay road share.
+import fs from 'node:fs'; // M20a revision
+import path from 'node:path'; // M20a revision
 import { expect, type Page } from '@playwright/test';
 import { byTestId, loadFixture } from '../../../support/game';
 import { startLevelById } from '../../../support/level-by-id';
 import { openApp } from '../../../support/loop';
 import { useSavedProgressOn } from '../../../support/m18-packs';
+import { REPO_ROOT } from '../../../support/repo'; // M20a revision
 import { IPAD_LANDSCAPE } from '../../../support/touch';
+import { setGrid } from '../../../support/grid'; // M20a revision
 
 export const LAPTOP_720 = { width: 1280, height: 720 };
 export const SIZES = { laptop: LAPTOP_720, ipad: IPAD_LANDSCAPE } as const;
@@ -21,9 +25,18 @@ export type Boxes = Record<string, Box>;
 
 export const baseline = () => loadFixture<Record<ViewName, Record<'first-crossing' | 'sandbox' | 'stone-arch', Boxes>>>('m19/toolbar-boxes.json');
 
+// M20a revision: the boxes are of M20a's toolbar. Take them again on the finished build, and look at the change before committing it:
+//   RETAKE_TOOLBAR_BOXES=1 npx playwright test --project=acceptance tests/acceptance/m19/toolbar-fit.spec.ts --workers=1
+export function retake(view: ViewName, id: 'first-crossing' | 'sandbox' | 'stone-arch', boxes: Boxes): void {
+  if (process.env.RETAKE_TOOLBAR_BOXES !== '1') return;
+  const all = baseline();
+  all[view][id] = boxes;
+  fs.writeFileSync(path.join(REPO_ROOT, 'tests/fixtures/m19/toolbar-boxes.json'), `${JSON.stringify(all, null, 1)}\n`);
+}
+
 /** Every visible toolbar control's box, by test ID. */
 export const toolbarBoxes = (page: Page): Promise<Boxes> =>
-  page.locator('.toolbar [data-testid]').evaluateAll((els) =>
+  page.locator('.toolbar button, .toolbar select').evaluateAll((els) => // M20a revision: the title and the budget may be inside too
     Object.fromEntries(
       els
         .filter((e) => (e as HTMLElement).offsetParent !== null)
@@ -42,12 +55,9 @@ export function expectSameBoxes(now: Boxes, base: Boxes, where: string, skip: st
   }
 }
 
-/** Press "grid-size" until its label reads the size wanted: nothing depends on the size a level opens on. */
+/** Set the grid: nothing depends on the size a level opens on. */
 export async function setGridByLabel(page: Page, size: 1 | 0.5 | 0.25): Promise<void> {
-  const grid = byTestId(page, 'grid-size');
-  const want = `Grid ${size} m`;
-  for (let i = 0; i < 3 && (await grid.textContent()) !== want; i++) await grid.click();
-  await expect(grid).toHaveText(want);
+  await setGrid(page, size); // M20a revision
 }
 
 /** Open the app at this view's size (with a save that opens every main level and the Stone arch) and then this level. */
