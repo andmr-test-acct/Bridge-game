@@ -4,7 +4,7 @@ import type { Game } from '../game';
 import { leftRail } from './layout-dom';
 
 /** The controls a text names, drawn bold. */
-const NAMES = /Lay road|Test|Wood|Force Analysis|Back to build|Explain|Next level|Build|Select|Esc|Cancel/g;
+const NAMES = /Lay road|Test|Wood|Force Analysis|Back to build|Explain|Next level|Build|Select|Esc|Cancel|Clear/g;
 const HEADING = "<b>Let's build your first bridge</b>";
 
 export interface GuidePanel {
@@ -41,6 +41,7 @@ export function mountGuidePanel(root: HTMLElement, game: Game): GuidePanel {
     write(count, step.number ? `Step ${step.number} of 6` : '');
     write(text, step.text);
     write(note, step.note ?? '');
+    skip.hidden = step.id === 'done'; // nothing left to skip
     // Not what's already chosen (Wood, Force Analysis) or can't be pressed.
     for (const id of step.outline) {
       const control = root.querySelector<HTMLElement>(`[data-testid="${id}"]:not([aria-pressed=true],:disabled)`);

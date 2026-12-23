@@ -1,3 +1,4 @@
+// Guide fixes revision, 2026-12-23: the size target is 371,000 bytes (AC-M19-29; was 370,000), agreed by the user: M18b2 left 716 bytes.
 // M18b2 revision, 2026-12-23: the size target is 370,000 bytes (AC-M18-57; was 362,500), agreed by the user: the train and the Railway truss grow the file.
 // Replay fix revision, 2026-12-23: the size target is 362,500 bytes (AC-M19-28; was 362,000) and the overall limit 410,000 (AC-M14-27; was 370,143).
 // M19b2 revision, 2026-12-23: the size target is 362,000 bytes (AC-M19-21, after the play-test). Was 356,898, and 353,338 before that.
@@ -18,9 +19,9 @@ import { byTestId } from '../../support/game';
 
 const LIMIT = 410_000; // Replay fix revision: was 370_143
 // Revised 2026-12-19 (M18b1 build): 321,000 became 333,000, the same number as size.spec.ts (measured 332,561 after the cards, the book and the Stone viaduct).
-const TARGET_M18A2 = 370_000; // M18b2 revision: was 362_500
+const TARGET_M18A2 = 371_000; // Guide fixes revision: was 370_000
 
-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 370,000 bytes (M18b2’s target; M18a2 had 321,000)', () => { // M18b2 revision
+test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 371,000 bytes (the guide fixes’ target; M18a2 had 321,000)', () => { // Guide fixes revision
   const bytes = fs.statSync(requireBuild('single')).size;
   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);

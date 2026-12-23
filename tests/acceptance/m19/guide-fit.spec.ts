@@ -4,13 +4,14 @@
 //
 // Contract: tests/acceptance/m19/support/guide.ts and tests/support/hook-m19b2.ts. "Don't move" is checked against the same
 // screen with the guide skipped.
+// Guide fixes revision, 2026-12-23: the new texts; Skip is measured wherever it shows, and is gone beside a pass (AC-M19-18).
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { byTestId, loadFixture, useTestBuild } from '../../support/game';
 import { guideMarks } from '../../support/hook-m19b2';
 import { useDesign } from '../../support/loop';
 import { expectTouchable, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
 import { expectGuide, mouseHand, openWelcome, panel, screenOf, test_, touchHand, welcome, type Hand } from './support/guide';
-import { CLOSE, DONE, FELL, FORCES, inspect, OVER_LIMIT, RETEST, ROAD, stopNote, TEST, tops, triangles, WOOD, type Pointer } from './support/guide-texts';
+import { clearNote, CLOSE, DONE, DONE_PLAIN, FELL, FOLDED_WOOD, FORCES, inspect, OVER_LIMIT, RETEST, ROAD, stopNote, stuck, stuckTops, TEST, tops, triangles, type Pointer } from './support/guide-texts';
 import { toolbarBoxes, type Box, type Boxes } from './support/slice2-toolbar';
 
 const build = useTestBuild();
@@ -81,9 +82,20 @@ async function walk(page: Page, hand: Hand, pointer: Pointer) {
   const toolbar = await toolbarBoxes(page);
   expect(Object.keys(toolbar).length, 'fixture check: toolbar controls').toBeGreaterThan(8);
   await byTestId(page, 'guide-again').click();
+  // Guide fixes revision: Skip is measured at every step it shows on, not after the win, where it's hidden.
+  const skip = byTestId(page, 'guide-skip');
+  let skips = 0;
   const at = async (step: number | null, text: string) => {
     await expectGuide(page, step, text);
     await expectFits(page, text.slice(0, 30), toolbar);
+    if (text === DONE || text === DONE_PLAIN) await expect(skip, 'no Skip beside a pass').toBeHidden();
+    else {
+      await expect(skip, `Skip at "${text.slice(0, 30)}"`).toBeVisible();
+      if (pointer === 'touch') {
+        await expectTouchable(page, skip);
+        skips++;
+      }
+    }
   };
 
   await at(1, ROAD);
@@ -92,7 +104,7 @@ async function walk(page: Page, hand: Hand, pointer: Pointer) {
   expect(await test_(page, hand), 'fixture check: fails').toBe(false);
   await at(null, FELL);
   await hand.press('result-back');
-  await at(3, WOOD);
+  await at(3, FOLDED_WOOD); // Guide fixes revision
   await fixture('one-triangle');
   await hand.press('material-wood');
   await at(3, triangles(1, 1, pointer));
@@ -102,9 +114,18 @@ async function walk(page: Page, hand: Hand, pointer: Pointer) {
   await expect(panel(page)).toContainText(stopNote(pointer));
   await at(3, triangles(2, 1, pointer));
   await hand.press('cancel-placement');
+  // Guide fixes revision: a piece started where it doesn't help, with the line about Clear.
+  await hand.at({ x: 6, y: 0 });
+  await expect(panel(page)).toContainText(clearNote(pointer));
+  await at(3, stuck(1, 1, pointer));
+  await hand.press('cancel-placement');
   await fixture('loose-tops');
   await at(4, tops(1, pointer));
   expect(await guideMarks(page), 'fixture check: marks').toHaveLength(4);
+  await hand.at({ x: 2, y: 0 }); // Guide fixes revision
+  await expect(panel(page)).toContainText(clearNote(pointer));
+  await at(4, stuckTops(1, pointer));
+  await hand.press('cancel-placement');
   await hand.press('hint-button');
   await expect(byTestId(page, 'hint-panel'), 'fixture check: a hint is open').toBeVisible();
   await at(4, tops(1, pointer));
@@ -126,6 +147,13 @@ async function walk(page: Page, hand: Hand, pointer: Pointer) {
   await at(6, RETEST);
   expect(await test_(page, hand), 'fixture check: passes').toBe(true);
   await at(null, DONE);
+  // Guide fixes revision: the shorter "done", for a bridge that passes without triangles on the road.
+  await hand.press('result-back');
+  await byTestId(page, 'guide-again').click();
+  await fixture('no-triangles');
+  expect(await test_(page, hand), 'fixture check: passes').toBe(true);
+  await at(null, DONE_PLAIN);
+  if (pointer === 'touch') expect(skips, 'fixture check: Skip was measured').toBeGreaterThan(8);
 }
 
 /** The welcome card: whole, off the toolbar, and out of the way of nothing else yet, since nothing is built. */
@@ -152,7 +180,6 @@ test.describe('iPad (touch)', () => {
     await welcomeFits(page);
     await expectTouchable(page, welcome(page).locator('button'));
     const hand = await touchHand(page);
-    await walk(page, hand, 'touch');
-    await expectTouchable(page, panel(page).locator('button'));
+    await walk(page, hand, 'touch'); // Guide fixes revision: Skip is measured inside, before the win
   });
 });
