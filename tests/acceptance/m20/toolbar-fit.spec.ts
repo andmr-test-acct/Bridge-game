@@ -1,0 +1,177 @@
+// M20a acceptance: the toolbar fits and nothing in it moves (AC-M20-19). Contract: support/toolbar.ts.
+//
+// "The widest case" is a real one (over budget on River crossing, a piece in hand, Slow-mo, the 0.25 m grid) with the budget's figures
+// overwritten by the largest it must have room for, because no level reaches them.
+import { expect, test, type Page } from '@playwright/test';
+import { fastForwardUntil } from '../../support/clock';
+import { byTestId, clickAt, cost, editor, useTestBuild } from '../../support/game';
+import { MAIN_IDS } from '../../support/hook-m20';
+import { startLevelById } from '../../support/level-by-id';
+import { useDesign } from '../../support/loop';
+import { openReplay } from '../../support/replay';
+import { expectTouchable, IPAD } from '../../support/touch';
+import { ALL_VIEWS, barBox, bottom, chooseGrid, contextOf, controlBoxes, cutOff, expectSame, hudBox, IPAD_VIEW, LAPTOP, MAIN_VIEWS, meet, openToolbar, overBudgetDesign, press, right, writeWidest, type View } from './support/toolbar';
+
+const build = useTestBuild();
+
+/** Over budget, a piece in hand, slow motion and the 0.25 m grid, with the largest figures. */
+async function widest(page: Page, view: View) {
+  await useDesign(page, overBudgetDesign());
+  expect(await cost(page), 'fixture check: over budget').toBeGreaterThan(8800);
+  await expect(byTestId(page, 'hud-over-budget')).toBeVisible();
+  await press(page, view, 'test-speed');
+  await expect(byTestId(page, 'test-speed')).toHaveText('Speed: Slow-mo ¼×');
+  await chooseGrid(page, view, 0.25);
+  await clickAt(page, { x: 0, y: 0 });
+  await expect(byTestId(page, 'cancel-placement')).toBeVisible();
+  await writeWidest(page);
+}
+
+/** Two rows of the right height, everything inside the bar, nothing cut off or overlapping, and room between each row's two groups. */
+async function expectFits(page: Page, view: View, where: string) {
+  const boxes = await controlBoxes(page);
+  const bar = await barBox(page);
+  const hud = await hudBox(page);
+  const rowHeight = view.tall ? 44 : 32;
+  expect(Math.abs(bar.height - (view.tall ? 104 : 84)), `${where}: the bar is ${bar.height} px high`).toBeLessThanOrEqual(0.5);
+  expect(new Set(Object.values(boxes).map((b) => Math.round(b.y + b.height / 2))).size, `${where}: two rows`).toBe(2);
+  expect(await cutOff(page), `${where}: cut off`).toEqual([]);
+  const all = [...Object.entries(boxes), ['the budget', hud] as const];
+  for (const [i, [id, b]] of all.entries()) {
+    if (id !== 'the budget') expect(Math.abs(b.height - rowHeight), `${where}: ${id} is ${b.height} px high`).toBeLessThanOrEqual(0.5);
+    expect(b.y >= bar.y && bottom(b) <= bottom(bar) && b.x >= 0 && right(b) <= view.size.width, `${where}: ${id} is inside the bar`).toBe(true);
+    // Fit view and its arrow share an edge.
+    for (const [other, o] of all.slice(i + 1)) if (!(id === 'fit-view' && other === 'grid-size')) expect(meet(b, o), `${where}: ${id} and ${other} overlap`).toBe(false);
+  }
+  expect(boxes['analysis-toggle'].x - right(boxes['grid-size']), `${where}: room in the first row`).toBeGreaterThanOrEqual(20);
+  expect(hud.x - right(boxes['cancel-placement']), `${where}: room in the second row`).toBeGreaterThanOrEqual(20);
+}
+
+for (const view of ALL_VIEWS) {
+  test.describe(view.name, () => {
+    test.use(contextOf(view));
+
+    test(`AC-M20-19: ${view.name}: the toolbar fits in two rows, in the widest case too`, async ({ page }) => {
+      await openToolbar(page, build.url(), 'river-crossing');
+      await expectFits(page, view, 'on opening');
+      if (view.touch) await expectTouchable(page, page.locator('.toolbar button, .toolbar select'));
+      await widest(page, view);
+      await expectFits(page, view, 'the widest case');
+      if (view.touch) await expectTouchable(page, page.locator('.toolbar button'));
+    });
+  });
+}
+
+for (const view of MAIN_VIEWS) {
+  test.describe(`${view.name}, nothing moves`, () => {
+    test.use(contextOf(view));
+
+    test(`AC-M20-19: ${view.name}: every control keeps its box in every state`, async ({ page }) => {
+      test.setTimeout(90_000);
+      await openToolbar(page, build.url(), 'river-crossing');
+      const idle = await controlBoxes(page);
+      // A button just tapped is still drawn pressed, 2 px lower, for a moment.
+      const same = (where: string) => expect(async () => expectSame(await controlBoxes(page), idle, where)).toPass({ timeout: 2000 });
+
+      await clickAt(page, { x: 0, y: 0 });
+      await expect(byTestId(page, 'cancel-placement')).toBeVisible();
+      await same('placing');
+      await page.keyboard.press('Escape');
+      await useDesign(page, overBudgetDesign());
+      await expect(byTestId(page, 'hud-over-budget')).toBeVisible();
+      await same('over budget');
+      await press(page, view, 'analysis-toggle');
+      await same('Force Analysis open');
+      await press(page, view, 'analysis-toggle');
+      await press(page, view, 'tool-select');
+      await clickAt(page, { x: 1, y: 0 });
+      expect((await editor(page)).selection?.kind, 'fixture check').toBe('member');
+      await same('a member selected');
+      await press(page, view, 'tool-erase');
+      await same('Erase on');
+      await press(page, view, 'tool-build');
+      await press(page, view, 'mirror-toggle');
+      await same('Mirror on');
+      await press(page, view, 'mirror-toggle');
+
+      await press(page, view, 'grid-size');
+      await expect(byTestId(page, 'grid-menu')).toBeVisible();
+      await same('the grid menu open');
+      await press(page, view, 'grid-size');
+      for (const size of [0.25, 1, 0.5] as const) {
+        await chooseGrid(page, view, size);
+        await same(`the ${size} m grid`);
+      }
+      await press(page, view, 'test-speed');
+      await same('slow motion');
+      await press(page, view, 'test-speed');
+
+      for (const label of ['Hint (3 left)', 'Hint (2 left)']) {
+        await press(page, view, 'hint-button');
+        await expect(byTestId(page, 'hint-button')).toHaveText(label);
+        await same(label);
+      }
+
+      await press(page, view, 'test-start');
+      await same('Test mode');
+      const panel = byTestId(page, 'result-panel');
+      await fastForwardUntil(page, () => panel.isVisible());
+      await expect(panel).toBeVisible({ timeout: 30_000 });
+      await same('the result panel');
+      const hud = await hudBox(page);
+      await openReplay(page);
+      await same('the replay');
+      await expect(byTestId(page, 'hud-cost'), 'the budget is hidden in the replay').toBeHidden();
+      expect(await hudBox(page), 'and keeps its place').toEqual(hud);
+    });
+
+    test(`AC-M20-19: ${view.name}: every control keeps its box on every main level and in the sandbox, with each vehicle`, async ({ page }) => {
+      await openToolbar(page, build.url(), 'first-crossing', 'm18-before-m18-all-ten');
+      const base = await controlBoxes(page);
+      for (const id of MAIN_IDS.slice(1)) {
+        await byTestId(page, 'levels-button').click();
+        await startLevelById(page, id);
+        expectSame(await controlBoxes(page), base, id);
+        expect(await cutOff(page), id).toEqual([]);
+      }
+      await byTestId(page, 'levels-button').click();
+      await byTestId(page, 'level-select-back').click();
+      await byTestId(page, 'menu-sandbox').click();
+      const picker = byTestId(page, 'vehicle-picker');
+      const values = await picker.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+      expect(values.length, 'fixture check: vehicles').toBeGreaterThanOrEqual(4);
+      for (const v of values) {
+        await picker.selectOption(v);
+        const now = await controlBoxes(page);
+        // The picker stands where Hint stands on a level.
+        const asLevel = Object.fromEntries(Object.entries(now).map(([id, b]) => [id === 'vehicle-picker' ? 'hint-button' : id, b]));
+        expectSame(asLevel, base, `the sandbox with ${v}`);
+      }
+    });
+  });
+}
+
+test('AC-M20-19: resizing the window puts everything in place at once, with no mouse move', async ({ page }) => {
+  await page.setViewportSize(LAPTOP.size);
+  await openToolbar(page, build.url(), 'river-crossing');
+  const wide = await controlBoxes(page);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect.poll(async () => (await barBox(page)).height, { timeout: 3000 }).toBeCloseTo(104, 0);
+  await expect.poll(() => cutOff(page), { timeout: 3000 }).toEqual([]);
+  await page.setViewportSize(LAPTOP.size);
+  await expect.poll(async () => JSON.stringify(await controlBoxes(page)), { timeout: 3000 }).toBe(JSON.stringify(wide));
+});
+
+test.describe('narrower than 1000 px', () => {
+  test.use(IPAD);
+  test('AC-M20-19: at 768 px wide (not a target) the rows wrap, the bar grows and nothing is cut off', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await openToolbar(page, build.url(), 'river-crossing');
+    expect((await barBox(page)).height).toBeGreaterThan(104);
+    expect(await cutOff(page)).toEqual([]);
+    const boxes = await controlBoxes(page);
+    expect(boxes['tool-build'].height, `fixture check: finger-sized, as on ${IPAD_VIEW.name}`).toBeGreaterThanOrEqual(44);
+    const ids = Object.keys(boxes);
+    for (const [i, a] of ids.entries()) for (const b of ids.slice(i + 1)) if (!(a === 'fit-view' && b === 'grid-size')) expect(meet(boxes[a], boxes[b]), `${a} and ${b} overlap`).toBe(false);
+  });
+});

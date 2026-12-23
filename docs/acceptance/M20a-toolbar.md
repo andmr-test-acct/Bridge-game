@@ -1,6 +1,6 @@
 # M20a: The toolbar, the budget and the grid, Acceptance Criteria
 
-**Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted ("Answers", at the end). No tests yet.
+**Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted ("Answers", at the end). **Failing tests written 2026-12-23,** in `tests/acceptance/m20/`, with a patch to earlier tests; `tests/m20-updates/README.md` has what was checked. One question is open, at the end.
 
 **Goal:** you find each control beside the ones you use with it, see at a glance how much of the budget is left, and only meet the grid when a level needs it.
 
@@ -35,6 +35,8 @@
 - **`grid-size` keeps its words:** its text is "Grid 0.5 m", "Grid 0.25 m" or "Grid 1 m", as today, partly hidden from sight. So the tests that read it, and screen readers, still get the size.
 - **`hudModel`** (`src/ui/hud.ts`, no DOM) adds `left`, `over` (both text) and `used` (0 to 100).
 - **`Builder.setGrid(size)`** sets the grid. `cycleGrid()` and **G** stay.
+- **`Game.gridNote`** *(added with the tests, 2026-12-23)*: the message for this visit, `'first'` (the full one), `'again'` (the reminder) or `''` (none). It's worked out when a level opens. What has been shown is remembered outside `bridge-game.progress`.
+- **Icons** *(added with the tests, 2026-12-23)*: `ICONS` gains `undo`, `redo` and `fit`, on `undo`, `redo` and `fit-view`.
 - **Test hook:** nothing new. `getEditor().gridSize` and `getLayout()` are enough.
 
 ---
@@ -134,11 +136,12 @@
 
 - **AC-M20-26** `[Build]` (AC-M14-27). **Size.** The single file is at most **6,000 bytes** larger than `main` before this slice, and at most **398,000 bytes**. The overall limit stays 430,000.
   - *Measured 2026-12-23:* `npm run build:single` gives 370,498 bytes on `main`, and **375,893 (+5,395)** with a throwaway version of the whole slice. It had everything above except opening a folded rail and shortening a very long name, so about 600 bytes are left for those and for play-test fixes.
-  - M20c's limit is 392,000, and 392,000 + 6,000 = 398,000. *Not measured on top of M20c, which isn't built yet.*
+  - *Measured again 2026-12-23 on `main` with M20c1:* 389,781 (+5,597) for the whole slice, folded rail and long names included. So about 400 bytes are left.
+  - M20c's limit is 392,000, and 392,000 + 6,000 = 398,000. *Not measured on top of M20c2, which isn't built yet.*
 
 - **AC-M20-27** `[Manual]`. **You sign off the toolbar,** on a laptop and on a real iPad (the list is under "Manual sign-off").
 
-*CI time budget (estimate):* about 2 minutes: about 25 browser tests, most of them short, and the logic tests under 1 s.
+*CI time budget:* about 1 minute: 68 short browser tests, and 15 logic tests under 1 s (measured 2026-12-23).
 
 ---
 
@@ -161,7 +164,7 @@
 
 ## Earlier criteria these change (agreed 2026-12-23)
 
-IDs don't change. The M3, M12, M13 and M14 criteria are marked "*Revised 2026-12-23 (M20a; the user agreed)*" in their own files. **Still to mark, once M20c is in `main`:** AC-M18-05 and 14, and AC-M19-04, 06 and 08. The M20c build is changing those two files. The size targets are marked by the build.
+IDs don't change. The M3, M12, M13 and M14 criteria are marked "*Revised 2026-12-23 (M20a; the user agreed)*" in their own files. **Still to mark, once M20c2 is in `main`:** AC-M18-05 and 14, and AC-M19-04, 06 and 08. The M20c build is changing those two files. The size targets are marked by the build.
 
 | Criterion | Now | After |
 |---|---|---|
@@ -233,3 +236,8 @@ Two shared helpers press the grid button too and need the same change, though th
 7. **The changes to earlier criteria and their tests** are agreed, as listed above.
 8. **The updated mock-ups** are right.
 9. **On the iPad, at least 3 px clear** between the budget bar and the words under it, with the 8 px under Test kept (raised by the design-review chat).
+
+## Open question (found writing the tests, 2026-12-23)
+**Space on the grid arrow.** AC-M20-23 says Enter **or Space** opens the menu and chooses a size. But Space presses no focused button anywhere in the game: holding it pans the view, so the game stops it on purpose (AC-M2-07, `src/ui/input.ts`).
+- **Recommended:** Enter only, like every other toolbar button. AC-M20-23 would lose "or Space". The tests check Enter only for now.
+- *Alternative:* Space works on the grid arrow and its menu alone. It costs a few of the 400 bytes left, and one more test.
