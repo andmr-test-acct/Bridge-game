@@ -34,6 +34,6 @@ test('AC-M19-27: after three tests of a large design, each replayed and left wit
     await expect(byTestId(page, 'replay-bar')).toBeHidden();
     after.push(await held(cdp));
   }
-  expect(open - after[2], 'fixture check: with the replay open, the frames are there to be measured').toBeGreaterThan(1.5 * MB);
   expect(after[2] - after[0], `after each test: ${after.map((b) => (b / MB).toFixed(2)).join(', ')} MB`).toBeLessThanOrEqual(MB);
+  expect(open - after[2], 'fixture check: with the replay open, the frames are there to be measured').toBeGreaterThan(1.5 * MB);
 });

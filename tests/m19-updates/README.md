@@ -115,6 +115,7 @@ Apply it in the same change as the replay fix, from the repository root: `git ap
 | `tests/acceptance/m07/performance.test.ts` | AC-M7-14 | Every seek limit is 10 ms; the 200-member bridge is also sought back to the start; playing and stepping cost no simulation step |
 | `tests/acceptance/m09/determinism.test.ts` | AC-M9-19 | The fresh re-run is stepped by the test, not by the replay |
 | `tests/unit/replay/player.test.ts` | unit | Stand-in frames instead of a stepping stand-in simulation |
+| `tests/m13-updates/acceptance/m07/rerun.test.ts` and `performance.test.ts` | type check | **Removed.** Record copies, swapped in on 2026-12-07 and never run since, but still type-checked, so they would break `npm run typecheck` (AC-M2-10). Git history keeps them |
 
 **Not finished: the size targets.** They wait until M19b2 has merged (the user, 2026-12-23). Then, with M19b2's final limit as L (362,000 on 2026-12-23):
 

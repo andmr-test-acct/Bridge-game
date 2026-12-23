@@ -121,7 +121,13 @@ Found by running the M7, M9, M13 and M14 replay tests and the unit and integrati
 | `tests/unit/replay/player.test.ts` | Its stand-in simulation only counts steps; it gets stand-in frames |
 | Six size tests: `m18/size`, `size-m18a2`, `size-m18b2`; `m19/size-m19a`, `size-m19b1`, `size-m19b2` | The new targets (section 4) |
 
-The full browser suite has not been run against the prototype. That comes with the tests, in step 3.
+Two record copies in `tests/m13-updates/acceptance/m07/` (`rerun` and `performance`) also have to go: nothing runs them, but they are type-checked. Found by the full run; the patch removes them.
+
+**Checked 2026-12-23, before calling the tests done:**
+- **On today's game** the new tests fail for the right reason: AC-M19-24 sees a simulation built and stepped, AC-M19-25 measures 366 to 4,635 ms for a step back, and AC-M19-27 gets copies of the frames. With the patch, 22 of the 61 tests in the four changed files fail (stepping, copying, or over 10 ms).
+- **Guards:** AC-M19-26, the memory half of AC-M19-27 and AC-M19-28 pass today and must keep passing. The first two were shown to fail when broken on purpose (drawing one frame early; never letting go of a run's frames).
+- **With the prototype** every acceptance test of M2 to M19 that is switched on passes, in the browser and out, and so do the 15 end-to-end tests. (`npm run typecheck` failed first, because of the two record copies; it passes with them gone.)
+- **On top of M19b2** (`fd5ae99`) the patch applies cleanly, and the new tests, M7's logic tests, M9's determinism tests and the player's unit tests pass with the prototype. The file is 361,596 bytes (361,509 + 87).
 
 ## 6. Questions
 
