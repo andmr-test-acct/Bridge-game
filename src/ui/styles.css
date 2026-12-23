@@ -996,7 +996,8 @@
 #ui .result-panel {
   position: fixed;
   display: grid;
-  grid-template-columns: minmax(140px, 0.8fr) minmax(0, 1.2fr);
+  /* The left column is as wide as its text, at most 2 parts in 5, so short results leave the buttons more room (AC-M14-34). */
+  grid-template-columns: fit-content(39.5%) minmax(0, 1fr);
   align-items: start;
   overflow-y: auto;
   box-sizing: border-box;

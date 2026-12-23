@@ -2,11 +2,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Design } from '../../src/core/design';
 import { Game } from '../../src/game';
-import { ALL_LEVELS } from '../../src/levels/packs';
+import { LEVELS } from '../../src/levels';
 import { Progress } from '../../src/storage/progress';
 
-const ID = ALL_LEVELS[0].id;
-const reference = (ALL_LEVELS[0] as unknown as { reference: Design }).reference;
+const ID = LEVELS[0].id;
+const reference = (LEVELS[0] as unknown as { reference: Design }).reference;
 
 /** The reference, with `extra` of its wood pieces in steel (dearer, still holding), or marked as the solution's. */
 function variant(extra = 0, helped = false): Design {
@@ -20,7 +20,7 @@ describe('AC-M20-32: the best cost line through the game', () => {
   it('a first pass, a cheaper one, a dearer one and one with help, with the saved best after each', () => {
     const data = new Map<string, string>();
     const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v), removeItem: (k: string) => void data.delete(k) };
-    const progress = new Progress(storage, ALL_LEVELS.map((l) => l.id));
+    const progress = new Progress(storage, LEVELS.map((l) => l.id));
     const game = new Game(undefined, progress);
     game.openLevel(0);
 
@@ -36,7 +36,7 @@ describe('AC-M20-32: the best cost line through the game', () => {
     };
 
     const first = pass(variant(2));
-    expect(first).toMatchObject({ line: 'Your best so far', next: ALL_LEVELS[1].name });
+    expect(first).toMatchObject({ line: 'Your best so far', next: LEVELS[1].name });
     expect(first.saved).toBe(first.cost);
     const cheaper = pass(variant());
     expect(cheaper.line).toBe(`New best! It was $${Math.round(first.cost).toLocaleString('en-US')}`);
