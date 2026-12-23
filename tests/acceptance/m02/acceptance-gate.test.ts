@@ -68,7 +68,8 @@ describe('AC-M2-12: acceptance runner gates by milestone status', () => {
     };
     const ids = Object.keys(file.milestones);
     for (const id of ['M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11']) expect(ids).toContain(id);
-    for (const id of ids) expect(id).toMatch(/^M\d+$/);
+    // Revised 2026-12-23 (sandbox milestones use an S prefix, S1, S2…; the user agreed).
+    for (const id of ids) expect(id).toMatch(/^[MS]\d+$/);
     for (const status of Object.values(file.milestones)) {
       expect(['planned', 'in-progress', 'done']).toContain(status);
     }
