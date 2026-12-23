@@ -37,7 +37,7 @@ describe('AC-M18-25: the level', () => {
     const l = spec();
     expect([l.id, l.name, l.pack, l.difficulty]).toEqual(['railway-truss', 'Railway truss', 'world', 4]);
     expect(MOOD_IDS as readonly string[]).toContain(l.mood);
-    expect(l.mood).toBe('farmland-afternoon');
+    expect(l.mood).toBe('alpine-afternoon'); // Revised 2026-12-23 (the user: a different background)
     expect(l.tags).toEqual(['rock', 'truss', 'steel']);
   });
 
