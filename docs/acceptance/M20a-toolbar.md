@@ -50,6 +50,7 @@
   - **The sandbox:** the first button reads Menu, and the vehicle picker sits in Hint's place. Hint isn't there, because the sandbox has no hints.
   - **Materials:** as today. A main level shows all four, with the ones it doesn't allow greyed out ("Locked on this level"). A world level shows only its own, so its later buttons sit further left. Lay road stays greyed out on world levels.
   - **Unchanged:** what each control does, its shortcut, its tooltip, and when it's greyed out. That includes Test mode, the replay, the compare view and Force Analysis. Fit view still works in Test mode; the grid arrow doesn't, as today.
+  - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): In a named sandbox save, show cost alone in the budget's place under Test.*
 
 - **AC-M20-18** `[Browser]` (agreed 1, 4; revises AC-M14-31, 33, 43). **How it looks.**
   - Buttons are white with a 2 px ink outline, the lip and 8 px corners. Test is grape, with larger words, and at least 88 px wide. What's on has the grape tint and outline, as now.
@@ -57,6 +58,7 @@
   - **Icons:** Levels and Menu have the left chevron. Undo, Redo and Fit view get an icon each. All are drawn like the rest: 14 px, ink, hidden from screen readers. No icon stands alone without words except the grid arrow at 0.5 m.
   - **Text:** button labels are at least 11.5 px at weight 600, and other toolbar text is at least 11.5 px. Contrast is at least 4.5:1.
   - **No amber or green** in the toolbar except the material swatches. The over-budget red is `#b3261e`. *Measured 2026-12-23: 6.5:1 on white, and ΔE 11.8 from the nearest stress colour (the limit is 10). Today's red, `#d32f2f`, is only 4.6 away.*
+  - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): A named sandbox save hides the budget. Its cost keeps the ordinary text colour even above the source budget.*
 
 - **AC-M20-19** `[Browser]` (agreed 2, 4; M12; revises AC-M13-03, AC-M14-34). **It fits, and nothing moves.**
   - **Height:** 84 px (±0.5) with compact rows and 104 px with tall ones. That's what it is today on the laptop and the iPad, so no level is framed differently.
@@ -67,6 +69,7 @@
   - **Also checked:** the narrow window and the large iPad. *The large iPad has a fault today: the bar is held to 96 px, so the second row runs 2 px past its bottom edge. The 104 px height fixes it.*
   - **Under 1000 px wide** (not a target): the rows wrap, the bar grows, and nothing is cut off.
   - Resizing the window puts everything in place at once, with no mouse move needed.
+  - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): For a named sandbox save, check the two rows, spacing and stable controls with only the cost visible in the budget area. Keep the full budget example elsewhere.*
 
 - **AC-M20-20** `[Browser]` (agreed 2; revises AC-M13-04, AC-M18-05 and 14). **The level's title has room.**
   - Two parts, one above the other: "Level 4" in small text, then **Soft ground**. On a world level: "Bridges of the world 2", then **Stone viaduct**. These are the words Continue uses (AC-M20-02).
@@ -95,6 +98,7 @@
   - **On the iPad, at least 3 px clear** between the bar and the words under it. *Measured on the drawn letters: 3.5 px, with the bar 7 px high and the toolbar still 104 px.*
   - It's hidden, with its place kept, in the replay, as today.
   - **Screen readers** hear "Cost" before the figure, and changes are announced politely, as today. The bar is hidden from them, because the words say the same.
+  - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): In a named sandbox save, show and announce the current cost alone. Omit the budget, separator, bar, amount left and over-budget warnings. Keep the existing budget calculation and the campaign and default sandbox displays.*
 
 ## The grid
 

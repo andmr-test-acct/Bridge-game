@@ -1,10 +1,10 @@
 # S1 — Expanded sandbox
 
-**Draft for review · 2026-12-23** — Slice (b) and the UI share this planning session. Each gets its own tests phase and build phase. Slice (a) is approved and built (#107). Its original decisions and criteria follow unchanged. The dated revision in AC-S1-08 supersedes the original zero-growth decision.
+**Slice (b) and UI criteria approved 2026-12-23 (the user)** (AC-S1-09 to 23, after Claude's reviews 1 and 2). Slice (b) and the UI share this planning session. Each gets its own tests phase and build phase. Slice (a) is approved and built (#107). Its original decisions and criteria follow unchanged. The dated revision in AC-S1-08 supersedes the original zero-growth decision.
 
 ## Questions for slice (b) and the UI (answered 2026-12-23: all A)
 
-The user agreed these five decisions and kept the UI as one slice of ten criteria. The draft still needs Claude's recheck and the user's approval.
+The user agreed these five decisions and kept the UI as one slice of ten criteria. The user approved the criteria on 2026-12-23.
 
 1. **UI files.** The sandbox team may add files under `src/ui/sandbox/`, including scoped CSS, and make only the shared changes below. Claude reviews every shared change and retains `src/game.ts`, shared CSS (`src/ui/styles.css`), test hooks, configuration and all other shared files.
    - `src/ui/opening.ts` — add the entry button and its callback.
@@ -174,7 +174,7 @@ Run lint, typecheck, unit and integration tests, coverage (90% lines for sandbox
 
 ### Approved criteria this touches
 
-These notes apply to the UI slice. The dated revisions below are proposed wording only. Claude adds them to the earlier files after the user approves these criteria.
+These notes apply to the UI slice. The dated revisions below were added to the earlier files on 2026-12-23, when the user approved these criteria.
 
 | Approved criterion | Effect of the UI |
 |---|---|
