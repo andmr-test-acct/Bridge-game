@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { runAt } from '../../support/test-speed'; // M20b revision
 import { analysis, byTestId, design, editor, loadFixture, openLevel, useTestBuild } from '../../support/game';
 import type { SimInfo } from '../../support/hook';
 import { openApp, passWithReference, result, runTest, startLevel, starterLevel, useDesign } from '../../support/loop';
@@ -95,7 +96,7 @@ test('AC-M6-13: the starting speed and vehicle choice are kept; the sandbox pane
   await byTestId(page, 'test-speed').click(); // Slow-mo start
   await byTestId(page, 'test-start').click();
   expect((await sim(page))!.speed).toBe(0.25);
-  await byTestId(page, 'sim-play').click(); // finish at normal speed
+  await runAt(page, 1); // finish at normal speed (M20b revision)
   await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
   await expect(byTestId(page, 'result-stars')).toBeHidden();
   await byTestId(page, 'result-back').click();

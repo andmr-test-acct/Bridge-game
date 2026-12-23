@@ -3,6 +3,7 @@
 // M12 acceptance: iPad layout (AC-M12-13), no browser interference (AC-M12-14), Test mode and Force Analysis by
 // touch (AC-M12-17, AC-M12-18), and an on-screen control for every keyboard shortcut (AC-M12-19).
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { runAt } from '../../support/test-speed'; // M20b revision
 import { analysis, byTestId, clickAt, design, editor, loadFixture, openLevel, toScreen, useTestBuild } from '../../support/game';
 import type { SimInfo } from '../../support/hook';
 import { Fingers, IPAD, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
@@ -200,10 +201,8 @@ test('AC-M12-19: every keyboard shortcut has an on-screen control that works by 
   await byTestId(page, 'test-start').tap();
   await byTestId(page, 'sim-pause').tap();
   expect((await sim(page))!.paused).toBe(true);
-  await byTestId(page, 'sim-slowmo').tap();
-  expect((await sim(page))!).toMatchObject({ paused: false, speed: 0.25 });
-  await byTestId(page, 'sim-play').tap();
-  expect((await sim(page))!.speed).toBe(1);
+  await runAt(page, 0.25, 'tap'); // M20b revision
+  await runAt(page, 1, 'tap'); // M20b revision
   await byTestId(page, 'sim-reset').tap();
   expect(await sim(page)).toBeNull();
   await clickAt(page, { x: 6, y: 3 }); // (mouse still works too)

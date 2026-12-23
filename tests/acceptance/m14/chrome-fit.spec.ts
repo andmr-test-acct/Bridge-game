@@ -123,7 +123,10 @@ for (const vp of VIEWPORTS) {
         const [bar2] = await factsOf(page, '#ui .top-bar');
         if (bar2) {
           expect(bar2.style.borderBottom, `${state}: restyled top bar`).toBe('2px solid rgb(30, 27, 46)');
-          expect(Math.abs(bar2.rect.height - TOP_BAR[vp.name]), `${state}: the top bar is ${bar2.rect.height} px`).toBeLessThanOrEqual(0.5);
+          // M20b revision: one row high from the start of a test until you're back in Build (AC-M20-29).
+          const oneRow = ['test', 'result-pass', 'result-fail', 'replay', 'replay-fail', 'explain', 'explain-open'].includes(state);
+          const high = oneRow ? (TOP_BAR[vp.name] > 100 ? 56 : 46) : TOP_BAR[vp.name];
+          expect(Math.abs(bar2.rect.height - high), `${state}: the top bar is ${bar2.rect.height} px`).toBeLessThanOrEqual(0.5);
           barsSeen++;
         }
       });
@@ -174,6 +177,8 @@ test.describe('iPad touch', () => {
       // Behind a dialog's dim the screen's controls can't be reached (that is what the dim is for): there, only the dialog's own.
       const modal = state === 'clear-dialog' ? 'clear-confirm' : state === 'hint-dialog' ? 'hint-confirm' : null;
       const sel = modal ? `[data-testid="${modal}"] button` : state === 'menu' || state === 'level-select' ? '#ui .screen:not([hidden]) button' : '#ui button, #ui select';
+      // M20b revision: the explanation is taller beside a one-row bar, and opening The physics leaves its Close half scrolled out.
+      if (state === 'see-it') await byTestId(page, 'card-close').scrollIntoViewIfNeeded();
       const controls = await page.evaluate((q) => {
         const out: { id: string; x: number; y: number; w: number; h: number; scrolledOut: boolean; topmost: boolean }[] = [];
         for (const el of Array.from(document.querySelectorAll<HTMLElement>(q))) {

@@ -27,7 +27,8 @@ import {
 const build = useTestBuild();
 const LIP = 'rgba(30, 27, 46, 0.18) 0px 3px 0px 0px';
 const MUTED_RGB = 'rgb(91, 88, 112)';
-const PANEL_IDS = ['level-note', 'hint-panel', 'explain-panel', 'result-panel', 'replay-bar', 'sim-bar', 'fbd-panel', 'hint-confirm', 'clear-confirm'];
+const PANEL_IDS = ['level-note', 'hint-panel', 'explain-panel', 'result-panel', 'replay-bar', 'fbd-panel', 'hint-confirm', 'clear-confirm'];
+// M20b revision: the Test bar is part of the top bar, not a panel (AC-M20-28).
 const PANELS = PANEL_IDS.map((t) => `[data-testid="${t}"]`).join(', '); // M20c2 revision: the menu and level select are scenes, not panels (AC-M20-04, 09)
 const BASELINE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m14e/baseline-boxes.json'), 'utf8')) as Record<string, Record<string, Record<string, number[]>>>;
 const name = (f: ElementFacts) => f.testid ?? f.cls.split(' ')[0];
@@ -158,7 +159,10 @@ for (const vp of VIEWPORTS) {
           // M19b1 revision: the failed-test states load First crossing's file through the hook, so the note there holds the new,
           // longer description: its height follows the words.
           const newWords = k === 'level-note' && ['result-fail', 'replay-fail', 'explain', 'explain-open', 'see-it'].includes(state); // M19b1 revision
-          const sides = newWords ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
+          // M20b revision: the result panel is laid out again (AC-M20-34), the hint panel is as tall as its text (AC-M20-35), and beside a
+          // result the explanation starts higher up, under the one-row Test bar (AC-M20-29).
+          const besideResult = k === 'explain-panel' && ['explain', 'explain-open'].includes(state);
+          const sides = k === 'result-panel' ? [0] : besideResult ? [0, 2] : newWords || k === 'hint-panel' ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
           for (const i of sides) expect(near(now[i], was[i], 0.5), `${state}: ${k} ${['x', 'y', 'width', 'height'][i]} was ${was[i]}, now ${now[i]}`).toBe(true); // M18a2 revision
           compared++;
         }

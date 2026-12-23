@@ -10,7 +10,7 @@
     "pier",
     "truss"
   ],
-  "description": "A 16 m river, shallow by the banks and deep in the middle. Piers cost more in deeper water.",
+  "description": "A 16 m river, shallow by the banks and deep in the middle.",
   "gridSpacing": 1,
   "terrain": {
     "banks": [

@@ -1,5 +1,6 @@
 // M5 acceptance: Test mode in the browser (AC-M5-15 to AC-M5-17).
 import { expect, test, type Page } from '@playwright/test';
+import { runAt } from '../../support/test-speed'; // M20b revision
 import { byTestId, design, loadFixture, openLevel, useTestBuild } from '../../support/game';
 import type { SimInfo } from '../../support/hook';
 
@@ -57,13 +58,11 @@ test('AC-M5-16: Pause stops time; Slow-mo runs at 0.25× (±5%); Play resumes', 
   expect((await sim(page))!.paused).toBe(true);
   expect(await simSecondsOver(page, 500)).toBe(0);
 
-  await byTestId(page, 'sim-slowmo').click();
-  expect((await sim(page))!).toMatchObject({ paused: false, speed: 0.25 });
+  await runAt(page, 0.25); // M20b revision
   const slow = await simSecondsOver(page, 4000);
   expect(Math.abs(slow - 1) / 1, `slow motion gave ${slow.toFixed(3)} s in 4 s`).toBeLessThanOrEqual(0.05);
 
-  await byTestId(page, 'sim-play').click();
-  expect((await sim(page))!).toMatchObject({ paused: false, speed: 1 });
+  await runAt(page, 1); // M20b revision
   expect(await simSecondsOver(page, 1000)).toBeGreaterThan(0.8);
 });
 
