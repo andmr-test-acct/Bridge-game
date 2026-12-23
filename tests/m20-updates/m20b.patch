@@ -155,6 +155,22 @@ index a7b5646..7025cb4 100644
    await byTestId(page, 'sim-reset').tap();
    expect(await sim(page)).toBeNull();
    await clickAt(page, { x: 6, y: 3 }); // (mouse still works too)
+diff --git a/tests/acceptance/m13/cards.spec.ts b/tests/acceptance/m13/cards.spec.ts
+index 13965ed..a872a70 100644
+--- a/tests/acceptance/m13/cards.spec.ts
++++ b/tests/acceptance/m13/cards.spec.ts
+@@ -49,7 +49,10 @@ async function expectSelectable(page: Page, l: Locator, what: string) {
+   expect(await userSelect(l), `${what}: user-select`).toBe('text');
+   await l.first().click({ clickCount: 3 });
+   const sel = await page.evaluate(() => window.getSelection()?.toString() ?? '');
+-  expect(norm(sel), `${what}: selecting it gives its text`).toBe(norm((await l.first().innerText()) ?? ''));
++  const text = (await l.first().innerText()) ?? '';
++  // M20b revision: each star target has its own line (AC-M20-34), and a triple click selects one line.
++  if (what === 'result-thresholds') expect(text.split('\n').map(norm), `${what}: selecting it gives one of its lines`).toContain(norm(sel));
++  else expect(norm(sel), `${what}: selecting it gives its text`).toBe(norm(text));
+   await page.evaluate(() => window.getSelection()?.removeAllRanges());
+ }
+ 
 diff --git a/tests/acceptance/m13/layout.spec.ts b/tests/acceptance/m13/layout.spec.ts
 index 0108476..3af7cc2 100644
 --- a/tests/acceptance/m13/layout.spec.ts
@@ -192,20 +208,21 @@ index 0108476..3af7cc2 100644
          await revealTo(page, n);
          const item = page.locator(`[data-testid="hint-item"][data-index="${n}"]`);
 diff --git a/tests/acceptance/m14/chrome-buttons.spec.ts b/tests/acceptance/m14/chrome-buttons.spec.ts
-index d640cbf..1a471c2 100644
+index d640cbf..e5af13b 100644
 --- a/tests/acceptance/m14/chrome-buttons.spec.ts
 +++ b/tests/acceptance/m14/chrome-buttons.spec.ts
-@@ -52,7 +52,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+@@ -52,7 +52,8 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
        let disabled = 0;
        const toggleWeights = new Set<string>();
        await walkAll(page, build.url(), vp.size, async (state: StateName) => {
 -        const toolbarIds = new Set((await factsOf(page, '#ui .toolbar button')).map((t) => t.testid));
++        if (state === 'test') await page.mouse.move(vp.size.width / 2, vp.size.height / 2); // M20b revision: off Back to build, which is where Test was pressed
 +        const toolbarIds = new Set((await factsOf(page, '#ui .top-bar button')).map((t) => t.testid)); // M20b revision: the Test bar's too
          for (const f of await factsOf(page, BUTTONS)) {
            const id = f.testid ?? f.text;
            const where = `${state}: ${id}`;
 diff --git a/tests/acceptance/m14/chrome-fit.spec.ts b/tests/acceptance/m14/chrome-fit.spec.ts
-index 26d6f3a..0e873c1 100644
+index 26d6f3a..1dfc816 100644
 --- a/tests/acceptance/m14/chrome-fit.spec.ts
 +++ b/tests/acceptance/m14/chrome-fit.spec.ts
 @@ -123,7 +123,10 @@ for (const vp of VIEWPORTS) {
@@ -220,8 +237,17 @@ index 26d6f3a..0e873c1 100644
            barsSeen++;
          }
        });
+@@ -174,6 +177,8 @@ test.describe('iPad touch', () => {
+       // Behind a dialog's dim the screen's controls can't be reached (that is what the dim is for): there, only the dialog's own.
+       const modal = state === 'clear-dialog' ? 'clear-confirm' : state === 'hint-dialog' ? 'hint-confirm' : null;
+       const sel = modal ? `[data-testid="${modal}"] button` : state === 'menu' || state === 'level-select' ? '#ui .screen:not([hidden]) button' : '#ui button, #ui select';
++      // M20b revision: the explanation is taller beside a one-row bar, and opening The physics leaves its Close half scrolled out.
++      if (state === 'see-it') await byTestId(page, 'card-close').scrollIntoViewIfNeeded();
+       const controls = await page.evaluate((q) => {
+         const out: { id: string; x: number; y: number; w: number; h: number; scrolledOut: boolean; topmost: boolean }[] = [];
+         for (const el of Array.from(document.querySelectorAll<HTMLElement>(q))) {
 diff --git a/tests/acceptance/m14/chrome-icons.spec.ts b/tests/acceptance/m14/chrome-icons.spec.ts
-index cf6154c..3620d69 100644
+index cf6154c..60f9c33 100644
 --- a/tests/acceptance/m14/chrome-icons.spec.ts
 +++ b/tests/acceptance/m14/chrome-icons.spec.ts
 @@ -32,18 +32,16 @@ const TABLE: Record<string, { icon: string; words: string; after?: boolean }> =
@@ -245,6 +271,15 @@ index cf6154c..3620d69 100644
    'level-select-back': { icon: 'arrow-left', words: 'Menu' },
    'hint-more': { icon: 'chevron-down', words: 'More below', after: true },
  };
+@@ -70,7 +68,7 @@ function iconFacts(page: Page, id: string): Promise<IconFacts> {
+     if (!el || el.getBoundingClientRect().width === 0 || getComputedStyle(el).visibility === 'hidden') return { found: false } as IconFacts;
+     const svgs = Array.from(el.querySelectorAll<SVGElement>('svg[data-icon]'));
+     const svg = svgs[0];
+-    const out: IconFacts = { found: true, count: svgs.length, icon: svg?.getAttribute('data-icon') ?? null, ariaHidden: svg?.getAttribute('aria-hidden') ?? null, size: [0, 0], attrs: {}, inToolbar: !!el.closest('.toolbar'), words: '', name: el.getAttribute('aria-label'), gap: null, after: null };
++    const out: IconFacts = { found: true, count: svgs.length, icon: svg?.getAttribute('data-icon') ?? null, ariaHidden: svg?.getAttribute('aria-hidden') ?? null, size: [0, 0], attrs: {}, inToolbar: !!el.closest('.top-bar') /* M20b revision: the Test bar's too */, words: '', name: el.getAttribute('aria-label'), gap: null, after: null };
+     for (const a of ['viewBox', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin']) out.attrs[a] = svg?.getAttribute(a) ?? null;
+     if (svg) {
+       const r = svg.getBoundingClientRect();
 diff --git a/tests/acceptance/m14/chrome-icons.test.ts b/tests/acceptance/m14/chrome-icons.test.ts
 index d8a82f2..dd9b4d4 100644
 --- a/tests/acceptance/m14/chrome-icons.test.ts
