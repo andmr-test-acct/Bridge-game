@@ -5,13 +5,13 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 ## Start here (a fresh planning chat)
 **Now (2026-12-22):**
 - **M19a Editing** (PR #70) and **M19b1 First steps** (PRs #75 and #76) are built, signed off and merged. The single file is **352,898** bytes.
-- **M19b2 (guided First crossing, AC-M19-17 to 22):** approved; its failing tests are finished (2026-12-22): `tests/acceptance/m19/guide-*`, `size-m19b2.spec.ts` (limit **356,898**), hook in `tests/support/hook-m19b2.ts`, earlier tests in `tests/m19-updates/slice5.patch` (helper `tests/support/guide-flag.ts`). With the patch applied, the full acceptance and E2E runs pass on today's game. **Not built. The tests are only on this branch: they must reach `main` first.**
-- **Agreed 2026-12-23:** slice5's changes to finished milestones' tests; while the guide shows, going back to Build closes the Explain panel (AC-M19-18, with a test); open the PR.
+- **M19b2 (guided First crossing, AC-M19-17 to 22):** approved; its failing tests are finished (2026-12-22): `tests/acceptance/m19/guide-*`, `size-m19b2.spec.ts` (limit **356,898**), hook in `tests/support/hook-m19b2.ts`, earlier tests in `tests/m19-updates/slice5.patch` (helper `tests/support/guide-flag.ts`). With the patch applied, the full acceptance and E2E runs pass on today's game. **Not built. The tests are on `main`** (PR #78, merged 2026-12-23).
+- **Agreed 2026-12-23:** slice5's changes to finished milestones' tests; while the guide shows, going back to Build closes the Explain panel (AC-M19-18, with a test).
 - **M18 is paused** after M18b3 (PR #59). The resume checklist is in `docs/ideas/2026-12-review-direction.md`.
 
 **M18b2 (2026-12-22):** criteria checked and hint wording drafted (`docs/ideas/m18b2-hint-wording.md`, not approved); questions sent to the user, no tests yet.
 
-**Next task (M19b2):** merge the PR to `main`, then the build chat (files above).
+**Next task (M19b2):** none until the build chat has built it (files above).
 
 **Starting a planning chat:**
 1. **Model:** Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
@@ -27,7 +27,7 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 |---|---|---|
 | 1 | **M18b3** (drawings, travel-diary book, four viaduct pier slots) | **Built, signed off and merged 2026-12-22** (PR #59; iPad check owed, see `docs/BUILD-SESSION.md`). **M18 is paused** |
 | 2 | **M19a Editing** (provisional): Erase, main levels open on Grid 0.5 m, Lay road, seeded edit tests | **Built and merged** (AC-M19-01 to 09; tests PR #64, build PR #70) |
-| 3 | **M19b First steps** (provisional): M19b1 hints, cards and Force Analysis; M19b2 guided Level 1 | **Criteria approved 2026-12-22** (AC-M19-10 to 22, `docs/acceptance/M19-usability.md`). **M19b1 built, signed off and merged** (PRs #75, #76). M19b2's tests are written, not yet on `main` |
+| 3 | **M19b First steps** (provisional): M19b1 hints, cards and Force Analysis; M19b2 guided Level 1 | **Criteria approved 2026-12-22** (AC-M19-10 to 22, `docs/acceptance/M19-usability.md`). **M19b1 built, signed off and merged** (PRs #75, #76). M19b2's tests are on `main` (PR #78); next is its build chat |
 | 4 | **Play-test** with 2 or 3 fresh adults, one on a real iPad | Then decide whether a separate Learn to play level or pre-built roads are needed (would be M19c) |
 | 5 | **Resume M18: M18b2** (the train, Railway truss) | Approved; tests not written. Revise its hint text to the new style first, and reword the shipped Stone arch and Stone viaduct hints in the same slice (the user, 2026-12-22) |
 | 6 | **M18c** (Covered wooden truss, Tied arch, Steel arch) | Approved; tests not written. New hint style. **Open:** whether it moves ahead of M18b2, beside M19b2 (side lane, below). **Settle the size limit before it's built** (open item 8) |
