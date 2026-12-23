@@ -1,8 +1,8 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-23): M19b2 is built and play-tested; PR #85 is marked ready
+## Start here (2026-12-23): M19b2 is merged (PR #85); the fresh players are next
 - **Done:** M18b3 (PR #59). **M19a (AC-M19-01 to 09): merged (PR #70).** **M19b1 (AC-M19-10 to 16): merged (PR #75).** Records: `docs/history/`. M18a1, M18a2, M18b1 and M18b3 are built. M18 and M19 stay `in-progress`.
-- **Now:** M19b2 (AC-M19-17 to 23), on `claude/bridge-m19b2-build`. See "Current build" below.
+- **Now:** M19b2 (AC-M19-17 to 23) is merged; CI passed on `f745fd5`. M19 stays `in-progress` until the fresh players have tried it (the rest of AC-M19-22). See "Current build" below.
 - **Before marking M19 `done`:** `npm run typecheck` then includes `tests/m19-updates/`, whose copies sit a folder deeper than the earlier ones, so their imports don't resolve (380 errors, tried 2026-12-22). Proposed: leave `tests/*-updates/*/` out in `tools/typecheck.ts`.
 - **When M18 resumes (after M19 and its play-test):**
   1. **M18b2** (the train, Railway truss; AC-M18-22 to 27, approved, no tests). First revise its hint text to M19b's plain style (with the user's agreement). Raise the single-file size target (346,500 leaves 875 bytes). Add the Railway truss's `about` (two sentences, verified facts only), `more` and drawing; fix its drawing in `tests/fixtures/m18/pictures-b3.json` to the M18b3 style (water-coloured openings, no line under them). The book then gets its third spread.
@@ -57,7 +57,7 @@ The project runs in two kinds of Claude Code session.
 - **WF-05's single-file test** now dismisses the guide first, as WF-10 does (revised, the user agreed): the card moves the view, so its clicks missed.
 - **Second play-test (2026-12-23, both agreed, built):** `guide-again` says "Show me the guide"; in `tops`, two unjoined neighbours further apart than wood's 2 m give "{n} and {n+1} are too far apart to join. Press **Select** and drag them closer." (first such pair; before every other `tops` text; marks show in any tool; both named marks keep their numbers). Rebuilding the triangles is deliberately not mentioned. Fixture `tests/fixtures/m19/far-tops.json`.
 - **Play-tested by the user, 2026-12-23: "looks good"** (the user's part of AC-M19-22).
-- **Next:** the fresh players (the rest of AC-M19-22: 2 or 3 who have never played, one on a real iPad), then sign-off and merge (PR #85, marked ready 2026-12-23 at the user's word; to fix anything, turn it back into a draft first). Before marking M19 `done`, see the typecheck note above.
+- **Next:** the fresh players (the rest of AC-M19-22: 2 or 3 who have never played, one on a real iPad), then sign-off. Fixes from that are a new branch from `main` and a new PR. Before marking M19 `done`, see the typecheck note above. Size room is small: 113 bytes.
 
 ## Lessons that still apply
 From past builds; the full list is `docs/LESSONS.md`.
