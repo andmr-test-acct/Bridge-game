@@ -52,7 +52,9 @@ The project runs in two kinds of Claude Code session.
 
 ## Current build: M19b2, the guided First crossing (branch `claude/bridge-m19b2-build`, 2026-12-23)
 - **Built:** AC-M19-17 to 21. `src/learning/guide.ts` (step from the bridge, DOM-free), `src/ui/guide-panel.ts`, the game's `tour` state ("tour", since `guide` is the solution's), rings in the renderer, flag `bridge-game.guide`. `slice5.patch` applied cleanly; `getGuide` is in `hook.ts`.
+- **Full run 2026-12-23** (commit `8ecebfa`): e2e 15 passed; acceptance fails in two places only, items 0 and 1 below.
 - **Waiting for the user (nothing changed without them):**
+  0. **AC-M14-30** (3 sizes, `chrome-panels`): "Show me again" (AC-M19-19) pushes First crossing's hint panel 36 px down. Proposed: the test hides `guide-again` before measuring (tried: passes).
   1. **AC-M19-21's iPad walk fails** (`guide-fit.spec.ts`): it taps (4, 0.5) on the 0.5 m bridge; at 1024 × 768 (about 41 px/m) that's within a finger's 28 px of joint J2, so the joint is picked, as M19b1 does it. No point of that bridge is clear of a joint. Proposed: inspect on `joined-1.5m` first, then load the 0.5 m one (tried on a temporary copy: both screens pass).
   2. The `triangles` text says "{n} of {road pieces} triangles", not "of 4", so a road laid by hand in shorter pieces doesn't read "8 of 4". Lay road gives 4.
   3. Play-test points: with a road piece laid by hand, step 1 says "Press Lay road" while it's greyed out; after Back to build, "Close! Press Explain" has no Explain button (Test is outlined instead).

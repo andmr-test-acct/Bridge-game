@@ -44,6 +44,9 @@ are approved and their texts are tested word for word, so changes need dated rev
 - **AC-M19-21's iPad walk fails:** `guide-fit.spec.ts` taps (4, 0.5) on the 0.5 m bridge, within a finger of joint J2 at
   1024 x 768, so the joint is picked. Proposed: inspect on `joined-1.5m` first, then load the 0.5 m one (tried on a
   temporary copy: passes).
+- **AC-M14-30 fails on all three sizes** (`m14/chrome-panels.spec.ts`, not in slice5's list): "Show me again" sits under
+  First crossing's level note (AC-M19-19), so the hint panel is 36 px lower than recorded. Proposed: that test hides
+  `guide-again` before measuring (tried on a temporary copy: all pass). Or move the button, if the redesign does.
 - The `triangles` text says "of {road pieces}", not "of 4" (a hand-laid road of short pieces). Confirm or revert.
 - With one road piece laid by hand, step 1 says "Press Lay road" while it's greyed out.
 - The fresh-player test (P1) should wait for these changes.
