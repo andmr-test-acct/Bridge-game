@@ -74,6 +74,48 @@ index 5d9ebe1..3ae3964 100644
    });
  
    it('AC-M18-52: the known designs are at tests/fixtures/known-designs/stone-viaduct.json: one for each of the four pier sets (8+16, 8+18, 6+18, 6+16), at no more than $9,177, $9,802, $9,802 and $9,728; each wins and passes the margin on the shipped level', () => {
+diff --git a/tests/acceptance/m18/size-m18a2.spec.ts b/tests/acceptance/m18/size-m18a2.spec.ts
+index 665bca1..2b2edd7 100644
+--- a/tests/acceptance/m18/size-m18a2.spec.ts
++++ b/tests/acceptance/m18/size-m18a2.spec.ts
+@@ -1,3 +1,4 @@
++// M18b2 revision, 2026-12-23: the size target is 370,000 bytes (AC-M18-57; was 362,500), agreed by the user: the train and the Railway truss grow the file.
+ // Replay fix revision, 2026-12-23: the size target is 362,500 bytes (AC-M19-28; was 362,000) and the overall limit 410,000 (AC-M14-27; was 370,143).
+ // M19b2 revision, 2026-12-23: the size target is 362,000 bytes (AC-M19-21, after the play-test). Was 356,898, and 353,338 before that.
+ // M19b1 revision, 2026-12-22: the size target is 353,338 bytes (M19a measured 348,338 + 5,000, AC-M19-15). Was 348,663.
+@@ -17,9 +18,9 @@ import { byTestId } from '../../support/game';
+ 
+ const LIMIT = 410_000; // Replay fix revision: was 370_143
+ // Revised 2026-12-19 (M18b1 build): 321,000 became 333,000, the same number as size.spec.ts (measured 332,561 after the cards, the book and the Stone viaduct).
+-const TARGET_M18A2 = 362_500; // Replay fix revision: was 362_000
++const TARGET_M18A2 = 370_000; // M18b2 revision: was 362_500
+ 
+-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 362,500 bytes (the replay fix’s target; M18a2 had 321,000)', () => { // Replay fix revision
++test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 370,000 bytes (M18b2’s target; M18a2 had 321,000)', () => { // M18b2 revision
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+diff --git a/tests/acceptance/m18/size.spec.ts b/tests/acceptance/m18/size.spec.ts
+index 002a5ac..1aa3a9c 100644
+--- a/tests/acceptance/m18/size.spec.ts
++++ b/tests/acceptance/m18/size.spec.ts
+@@ -1,3 +1,4 @@
++// M18b2 revision, 2026-12-23: the size target is 370,000 bytes (AC-M18-57; was 362,500), agreed by the user: the train and the Railway truss grow the file.
+ // Replay fix revision, 2026-12-23: the size target is 362,500 bytes (AC-M19-28; was 362,000) and the overall limit 410,000 (AC-M14-27; was 370,143).
+ // M19b2 revision, 2026-12-23: the size target is 362,000 bytes (AC-M19-21, after the play-test). Was 356,898, and 353,338 before that.
+ // M19b1 revision, 2026-12-22: the size target is 353,338 bytes (M19a measured 348,338 + 5,000, AC-M19-15). Was 348,663.
+@@ -25,9 +26,9 @@ const LIMIT = 410_000; // Replay fix revision: was 370_143
+ // Revised 2026-12-19 (M18b1 build; the criteria's "at most 330,000" was an estimate "to be measured", and the user left the number to the build):
+ // 321,000 became 333,000. Measured 332,561 (M18a2 320,245; +12,316: the Stone viaduct and the Stone arch's card about 3.4 KB, the card and book UI,
+ // the level-select button and the CSS about 8.9 KB).
+-const TARGET_M18A1 = 362_500; // Replay fix revision: was 362_000
++const TARGET_M18A1 = 370_000; // M18b2 revision: was 362_500
+ 
+-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 362,500 bytes (the replay fix’s target; M18a2 had 321,000, M18a1 315,000)', () => { // Replay fix revision
++test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 370,000 bytes (M18b2’s target; M18a2 had 321,000, M18a1 315,000)', () => { // M18b2 revision
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
 diff --git a/tests/acceptance/m18/stone-arch-level.test.ts b/tests/acceptance/m18/stone-arch-level.test.ts
 index c56a068..2e958f7 100644
 --- a/tests/acceptance/m18/stone-arch-level.test.ts
@@ -197,6 +239,90 @@ index dc94a27..b9d4c0f 100644
      delete json.reference;
      delete json.hints;
      delete json.why;
+diff --git a/tests/acceptance/m19/size-m19a.spec.ts b/tests/acceptance/m19/size-m19a.spec.ts
+index 129284e..2015324 100644
+--- a/tests/acceptance/m19/size-m19a.spec.ts
++++ b/tests/acceptance/m19/size-m19a.spec.ts
+@@ -1,3 +1,4 @@
++// M18b2 revision, 2026-12-23: the size target is 370,000 bytes (AC-M18-57; was 362,500), agreed by the user: the train and the Railway truss grow the file.
+ // Replay fix revision, 2026-12-23: the size target is 362,500 bytes (AC-M19-28; was 362,000) and the overall limit 410,000 (AC-M14-27; was 370,143).
+ // M19b2 revision, 2026-12-23: the size target is 362,000 bytes (AC-M19-21, after the play-test). Was 356,898, and 353,338 before that.
+ // M19b1 revision, 2026-12-22: the size target is 353,338 bytes (M19a measured 348,338 + 5,000, AC-M19-15). Was 348,663.
+@@ -13,9 +14,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 410_000; // Replay fix revision: was 370_143
+-const TARGET_M19A = 362_500; // Replay fix revision: was 362_000
++const TARGET_M19A = 370_000; // M18b2 revision: was 362_500
+ 
+-test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 362,500 bytes and within the 410,000 limit', () => { // Replay fix revision
++test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 370,000 bytes and within the 410,000 limit', () => { // M18b2 revision
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   expect(html.includes('tool-erase'), 'fixture check: a build with Erase').toBe(true);
+diff --git a/tests/acceptance/m19/size-m19b1.spec.ts b/tests/acceptance/m19/size-m19b1.spec.ts
+index 8cfdb60..67b0a86 100644
+--- a/tests/acceptance/m19/size-m19b1.spec.ts
++++ b/tests/acceptance/m19/size-m19b1.spec.ts
+@@ -1,3 +1,4 @@
++// M18b2 revision, 2026-12-23: the size target is 370,000 bytes (AC-M18-57; was 362,500), agreed by the user: the train and the Railway truss grow the file.
+ // Replay fix revision, 2026-12-23: the size target is 362,500 bytes (AC-M19-28; was 362,000) and the overall limit 410,000 (AC-M14-27; was 370,143).
+ // M19b2 revision, 2026-12-23: the size target is 362,000 bytes (AC-M19-21, after the play-test). Was 356,898, and 353,338 before that.
+ // M19b1 acceptance: the single file stays small (AC-M19-15). No page is opened.
+@@ -11,9 +12,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 410_000; // Replay fix revision: was 370_143
+-const TARGET_M19B1 = 362_500; // Replay fix revision: was 362_000
++const TARGET_M19B1 = 370_000; // M18b2 revision: was 362_500
+ 
+-test('AC-M19-15: dist-single/bridge-game.html, with M19b1 in it, is at most 362,500 bytes and within the 410,000 limit', () => { // Replay fix revision
++test('AC-M19-15: dist-single/bridge-game.html, with M19b1 in it, is at most 370,000 bytes and within the 410,000 limit', () => { // M18b2 revision
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const id of ['hint-why-toggle', 'analysis-prompt', 'analysis-mode-note']) expect(html.includes(id), `fixture check: a build with ${id}`).toBe(true);
+diff --git a/tests/acceptance/m19/size-m19b2.spec.ts b/tests/acceptance/m19/size-m19b2.spec.ts
+index bc0b971..baa7c7c 100644
+--- a/tests/acceptance/m19/size-m19b2.spec.ts
++++ b/tests/acceptance/m19/size-m19b2.spec.ts
+@@ -1,3 +1,4 @@
++// M18b2 revision, 2026-12-23: the size target is 370,000 bytes (AC-M18-57; was 362,500), agreed by the user: the train and the Railway truss grow the file.
+ // Replay fix revision, 2026-12-23: the size target is 362,500 bytes (AC-M19-28; was 362,000) and the overall limit 410,000 (AC-M14-27; was 370,143).
+ // M19b2 acceptance: the single file stays small (AC-M19-21, size part). No page is opened.
+ //
+@@ -10,9 +11,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 410_000; // Replay fix revision: was 370_143
+-const TARGET_M19B2 = 362_500; // Replay fix revision: was 362_000
++const TARGET_M19B2 = 370_000; // M18b2 revision: was 362_500
+ 
+-test('AC-M19-21: dist-single/bridge-game.html, with the guide in it, is at most 362,500 bytes', () => {
++test('AC-M19-21: dist-single/bridge-game.html, with the guide in it, is at most 370,000 bytes', () => { // M18b2 revision
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const id of ['guide-panel', 'guide-skip', 'guide-again', 'guide-welcome']) expect(html.includes(id), `fixture check: a build with ${id}`).toBe(true);
+diff --git a/tests/acceptance/m19/size-replay-fix.spec.ts b/tests/acceptance/m19/size-replay-fix.spec.ts
+index 646acbd..cd4f14d 100644
+--- a/tests/acceptance/m19/size-replay-fix.spec.ts
++++ b/tests/acceptance/m19/size-replay-fix.spec.ts
+@@ -1,3 +1,4 @@
++// M18b2 revision, 2026-12-23: the size target is 370,000 bytes (AC-M18-57; was 362,500), agreed by the user: the train and the Railway truss grow the file.
+ // Replay fix acceptance: the single file stays small (AC-M19-28). No page is opened.
+ //
+ // Contract: dist-single/bridge-game.html (npm run build:single, built by the acceptance run's global setup) is within AC-M14-27's limit
+@@ -8,9 +9,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 410_000;
+-const TARGET = 362_500;
++const TARGET = 370_000; // M18b2 revision: was 362_500
+ 
+-test('AC-M19-28: dist-single/bridge-game.html, with the replay fix in it, is at most 362,500 bytes', () => {
++test('AC-M19-28: dist-single/bridge-game.html, with the replay fix in it, is at most 370,000 bytes', () => { // M18b2 revision
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the target is ${TARGET.toLocaleString('en-US')}`).toBeLessThanOrEqual(TARGET);
 diff --git a/tests/support/hook-m14b.ts b/tests/support/hook-m14b.ts
 index 98c900c..6f5ce75 100644
 --- a/tests/support/hook-m14b.ts

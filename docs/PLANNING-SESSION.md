@@ -14,7 +14,7 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 - Tests: `tests/acceptance/m18/` `train*`, `railway-truss-*`, `world-wording-b2`, `steel-road-cards`, `size-m18b2`.
 - Fixtures for the build: `tests/fixtures/m18/railway-truss-draft.json` (add the words, then calibrate), `levels-wrong/railway-truss.json`, `known-designs/railway-truss.json`. The build adds `railway-truss/reference` and `wrong/railway-truss` to `hashes-world.json`.
 
-**Size** (with the replay fix merged): M18b2's single file is at most **370,000** bytes (AC-M18-57). The patch was checked against a throwaway version of the feature, whose file was 368,159 bytes before the replay fix (which may add up to 500), so about 1,300 to spare.
+**Size** (with the replay fix merged): M18b2's single file is at most **370,000** bytes (AC-M18-57). The patch was checked on `main` with the replay fix against a throwaway version of the feature, whose file was **368,489** bytes, so about 1,500 to spare.
 
 **Next task:** the build chat builds M18b2 (prompt: `docs/ideas/m18b2-build-prompt.md`). Nothing else is waiting on this chat.
 

@@ -86,7 +86,7 @@ New tests are at their real paths (`tests/acceptance/m18/b3-*.ts` and `.spec.ts`
 
 ## M18b2: `m18b2.patch`
 
-*Written 2026-12-23.* Apply it in the same change as M18b2, from the repository root: `git apply --3way tests/m18-updates/m18b2.patch`. Changed places are marked `M18b2 revision`. Checked against a throwaway version of M18b2.
+*Written 2026-12-23.* Apply it in the same change as M18b2, from the repository root: `git apply --3way tests/m18-updates/m18b2.patch`. Changed places are marked `M18b2 revision`. Checked against a throwaway version of M18b2, on `main` with the replay fix (PR #88).
 
 | File | For | Change |
 |---|---|---|
