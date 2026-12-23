@@ -1,6 +1,6 @@
 # Guide fixes: acceptance criteria
 
-**Status: built 2026-12-23** on `claude/bridge-guide-fixes-build` (370,498 bytes, limit 370,584, with the play-test fix that keeps the road whole); waiting for the user's play-test (AC-M19-30). All ten decisions agreed by the user, 2026-12-23 (1 and 3 to 10 as recommended; 2 with an added line about Clear). The criteria are marked in `M19-usability.md`, under "Guide fixes" and in AC-M19-17, 18 and 21.
+**Status: built 2026-12-23** on `claude/bridge-guide-fixes-build` (370,498 bytes, limit 370,584, with the play-test fix that keeps the road whole); signed off by the user 2026-12-23 (AC-M19-30). All ten decisions agreed by the user, 2026-12-23 (1 and 3 to 10 as recommended; 2 with an added line about Clear). The criteria are marked in `M19-usability.md`, under "Guide fixes" and in AC-M19-17, 18 and 21.
 
 **In:** the words on the guide's card in First crossing, one fix to where mark 2 sits (decision 5), and Skip after a win.
 **Out:** Force Analysis's step (review point 4: it waits for the play-test). Physics, scoring, unlocking, the replay, hints and the save format. Level 2 (Wider gap) never shows the guide, and that stays (AC-M19-19).
