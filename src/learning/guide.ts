@@ -25,7 +25,7 @@ export interface GuideNow {
   explain?: boolean;
   analysing?: boolean;
   wood?: boolean;
-  /** Wood is chosen, but the Build tool isn't on. */
+  /** The Build tool isn't on (Select or Erase). */
   offBuild?: boolean;
   from?: Vec2 | null;
 }
@@ -174,7 +174,7 @@ export function guideStep(design: Design, lastResult: LastResult | null | undefi
   const willItHold = step('test', 2, 'Will it hold? Press Test to find out.', ['test-start']);
   if (!s.wooded && !lastResult) return willItHold;
   const wood = ['material-wood'];
-  // Wood isn't in hand: press Wood, or Build where Wood is chosen and another tool is on.
+  // Wood isn't in hand: press Build first, then Wood. (Wood pressed in Select would change a selected piece.)
   const takeUp = (id: GuideStepId, number: number, why: string) => step(id, number, `${why} Press ${now.offBuild ? 'Build' : 'Wood'}.`, now.offBuild ? ['tool-build'] : wood);
   if (s.missing.length) {
     if (!now.wood) return takeUp('triangles', 3, 'The road needs holding up.');

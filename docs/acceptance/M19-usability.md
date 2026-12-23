@@ -256,11 +256,11 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   | `road` | the road isn't complete, and no road is laid | "Your car needs a road. Press **Lay road**." |
   | `road` | the road isn't complete, and some is laid by hand (Lay road is greyed out) | "Keep going: lay road all the way to the other side." |
   | `test` | the road is complete, no wood, not yet tested | "Will it hold? Press **Test** to find out." |
-  | `triangles` | the road is complete, a road piece has no triangle, and you've either failed a test on this visit or placed some wood; Wood isn't chosen | "The road needs holding up. Press **Wood**." |
-| `triangles` | the same, with Wood chosen but the Build tool not on (Select or Erase) | "The road needs holding up. Press **Build**." |
+  | `triangles` | the road is complete, a road piece has no triangle, and you've either failed a test on this visit or placed some wood; the Build tool is on and Wood isn't chosen | "The road needs holding up. Press **Wood**." |
+  | `triangles` | the same, with the Build tool not on (Select or Erase), whichever material is chosen | "The road needs holding up. Press **Build**." |
   | `triangles` | the same, with Wood in hand | "Make a triangle: click 1, 2 and 3. {n} of {road pieces} done." Then "Now click 2. …" and "Now click 3. …" as you go |
-  | `tops` | every road piece has a triangle, and the tops aren't all joined; Wood isn't chosen | "Now join the tops. Press **Wood**." |
-| `tops` | the same, with Wood chosen but the Build tool not on (Select or Erase) | "Now join the tops. Press **Build**." |
+  | `tops` | every road piece has a triangle, and the tops aren't all joined; the Build tool is on and Wood isn't chosen | "Now join the tops. Press **Wood**." |
+  | `tops` | the same, with the Build tool not on (Select or Erase), whichever material is chosen | "Now join the tops. Press **Build**." |
   | `tops` | the same, with Wood in hand | "Now join the tops: click 1, 2, 3 and 4." (as many as there are tops). Then "Now click 2." and so on |
   | `forces` *(Q4)* | the design is stable, and you haven't inspected a piece yet | "The triangles are done! Press **Force Analysis** to see how hard each piece is working, or press **Test**." |
   | `forces` | the same, with Force Analysis open | "Point at (touch: Tap) any piece. Darker means closer to breaking." |
@@ -268,7 +268,9 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   | `retest` | the stable bridge that just failed is still in front of you | "One piece gave way. Make your triangles taller, then press **Test**." |
   | `retest` | the bridge that was just over budget is still in front of you | "Take some pieces out, then press **Test**." |
 
-  *Revised 2026-12-23 (Select left on with Wood chosen; the user agreed): the two `Build` rows are new, and the rows above them say "Wood isn't chosen" (was "isn't in hand"). Wood is *in hand* when it's chosen and the Build tool is on. If you press **Wood** while Select is on, the card then says "Press **Build**".*
+  *Revised 2026-12-23 (Select left on with Wood chosen; the user agreed): the two `Build` rows are new, and the rows above them say "Wood isn't chosen" (was "isn't in hand"). Wood is *in hand* when it's chosen and the Build tool is on.*
+
+  *Revised 2026-12-23 (Wood pressed with a piece selected turned it into wood; the user agreed): the card says "Press **Build**" whenever the Build tool isn't on, whichever material is chosen, and "Press **Wood**" only with Build on. What a material button does to a selected piece is unchanged.*
 
   Beside a result, there's no step number:
 
@@ -293,7 +295,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - **Then the card** (`guide-panel`): the heading "Let's build your first bridge", "Step n of 6", the step's text and **Skip** (`guide-skip`). It sits at the top centre of the scene, under the toolbar (and the Force Analysis bar), not in the left rail. The level note is hidden meanwhile, and the rail closes unless a hint is open.
   - **Beside a result,** the card moves next to the result panel. While Explain is open next to a result, the card steps aside and the outline stays.
   - **The control to press next is outlined** (`data-guide="true"`) and pulses gently; with reduced motion the outline stays still. A control that's greyed out or already chosen isn't outlined. In `forces`, both Force Analysis and Test are outlined.
-  - *Revised 2026-12-23 (Select left on with Wood chosen; the user agreed):* while Wood is chosen but the Build tool isn't on, in `triangles` and `tops`, **Build** (`tool-build`) is outlined, not Wood, and no marks show until Build is on.
+  - *Revised 2026-12-23 (Select left on with Wood chosen; the user agreed). Revised 2026-12-23 (Wood pressed with a piece selected turned it into wood; the user agreed):* while the Build tool isn't on (Select or Erase), in `triangles` and `tops`, **Build** (`tool-build`) is outlined, not Wood, whichever material is chosen, and no marks show until Build is on. Wood is outlined only with Build on.
   - **Numbered marks on the bridge** (`getGuide().marks`), only while Wood is in hand:
     - `triangles`: 1, 2 and 3 on the leftmost road piece with no triangle. They're its left end, the point 1.5 m above its middle (on the 0.5 m grid), and its right end. If you've put a leg to a joint of your own, 2 moves there.
     - `tops`: 1, 2, 3 … on your own tops from left to right, whatever their height. A top shared by two road pieces has one mark.

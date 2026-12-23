@@ -9,7 +9,7 @@ import { guideInfo, guideMarks, markList } from '../../support/hook-m19b2';
 import { useDesign } from '../../support/loop';
 import { IPAD, IPAD_LANDSCAPE } from '../../support/touch';
 import { expectGuide, expectOutlined, mouseHand, openFirstCrossing, openWelcome, panel, test_, touchHand, welcome, type World } from './support/guide';
-import { CLOSE, DONE, FELL, FORCES, GAVE_WAY, HEADING, inspect, RETEST, ROAD, ROAD_GO_ON, stopNote, TAKE_OUT, TEST, TOO_DEAR, tops, TOPS_BUILD, TOPS_WOOD, triangles, WELCOME, WOOD } from './support/guide-texts';
+import { BUILD, CLOSE, DONE, FELL, FORCES, GAVE_WAY, HEADING, inspect, RETEST, ROAD, ROAD_GO_ON, stopNote, TAKE_OUT, TEST, TOO_DEAR, tops, TOPS_BUILD, TOPS_WOOD, triangles, WELCOME, WOOD } from './support/guide-texts';
 
 const build = useTestBuild();
 const fixture = (name: string) => loadFixture(`m19/${name}.json`);
@@ -233,16 +233,37 @@ test('AC-M19-18: after See it, doing only what the card says gets you back to la
     expect(await isPlacing(page)).toBe(true);
   };
 
-  // Road is still the material: the card asks for Wood, and then for Build.
+  // Road is still the material: the card asks for Build, and then for Wood (revised 2026-12-23, agreed).
   await seeWhy();
-  await follow(TOPS_WOOD, 'material-wood');
   await follow(TOPS_BUILD, 'tool-build');
+  await follow(TOPS_WOOD, 'material-wood');
   await layOneTop();
   // Wood is chosen this time: straight to Build.
   await page.keyboard.press('Escape');
   await seeWhy();
   await follow(TOPS_BUILD, 'tool-build');
   await layOneTop();
+});
+
+// Revised 2026-12-23 (Wood pressed with a piece selected turned it into wood; the user agreed).
+test('AC-M19-18: with a road piece selected, doing what the card says (Build, then Wood) doesn’t change the bridge', async ({ page }) => {
+  await openFirstCrossing(page, build.url());
+  const hand = mouseHand(page);
+  await useDesign(page, fixture('one-triangle'));
+  await expectGuide(page, 3, WOOD);
+  await hand.press('tool-select');
+  await hand.at(P(5));
+  expect((await editor(page)).selection, 'fixture check: a road piece is selected').toMatchObject({ kind: 'member' });
+  const before = await design(page);
+
+  for (const [text, id] of [[BUILD, 'tool-build'], [WOOD, 'material-wood']] as const) {
+    await expectGuide(page, 3, text);
+    await expectOutlined(page, [id]);
+    await page.locator('[data-guide="true"]').click();
+  }
+  await expectGuide(page, 3, triangles(1, 1));
+  await expect.poll(() => markList(page)).toHaveLength(3);
+  expect(await design(page), 'the bridge is as it was').toEqual(before);
 });
 
 test('AC-M19-18: a bridge that holds but is over budget: "It held, but it cost too much", with no way on but Back to build', async ({ page }) => {

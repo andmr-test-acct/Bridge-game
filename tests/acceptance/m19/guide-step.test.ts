@@ -18,7 +18,7 @@
 //       explain?: boolean;                           // Explain is open
 //       analysing?: boolean;                         // Force Analysis is open
 //       wood?: boolean;                              // the Build tool is on, with Wood
-//       offBuild?: boolean;                          // Wood is chosen, but the Build tool isn't on (Select or Erase)
+//       offBuild?: boolean;                          // the Build tool isn't on (Select or Erase), whatever material is chosen
 //       from?: Vec2 | null;                          // where the piece being laid starts (the builder's placing.from)
 //     }
 //     export interface GuideStep {
@@ -36,6 +36,7 @@
 // M19b1 ones. other-shape.json (probed 2026-12-22): $1,690, stable, wins, worst 32%; three road pieces have no triangle.
 import { describe, expect, it } from 'vitest';
 import { parseDesign, type Design } from '../../../src/core/design';
+import { Game } from '../../../src/game';
 import { guideStep, type GuideNow, type GuideStep } from '../../../src/learning/guide';
 import { LEVELS } from '../../../src/levels';
 import { analyseDesign } from '../../../src/physics/static/analyse';
@@ -151,7 +152,7 @@ describe('AC-M19-17: the step follows the bridge', () => {
   });
 
   // Revised 2026-12-23 (Select left on with Wood chosen; the user agreed).
-  it('AC-M19-17: with Wood chosen but Build not on, "triangles" and "tops" say "Press Build", outline Build and show no marks', () => {
+  it('AC-M19-17: with Build not on, "triangles" and "tops" say "Press Build", outline Build and show no marks', () => {
     const OFF: GuideNow = { offBuild: true };
     for (const [d, last, id, n, text] of [
       [ROAD_ONLY, failed(ROAD_ONLY), 'triangles', 3, BUILD],
@@ -171,6 +172,26 @@ describe('AC-M19-17: the step follows the bridge', () => {
     expectStep(step(ROAD_ONLY, null, false, OFF), 'test', 2, TEST);
     expectStep(step(REF, null, false, OFF), 'forces', 5, FORCES);
     expectStep(step(EMPTY, null, false, OFF), 'road', 1, ROAD);
+  });
+
+  // Revised 2026-12-23 (Wood pressed with a piece selected turned it into wood; the user agreed). Through the game, which is
+  // where the tool and the material are.
+  it('AC-M19-17: with Road chosen, Select and Erase still say "Press Build"; "Press Wood" only with Build on', () => {
+    for (const [d, id, n, press, wood] of [[ONE, 'triangles', 3, BUILD, WOOD], [LOOSE, 'tops', 4, TOPS_BUILD, TOPS_WOOD]] as const) {
+      const game = new Game();
+      game.openLevel(0);
+      game.editor.loadDesign(JSON.stringify(d));
+      for (const tool of ['select', 'erase'] as const) {
+        game.builder.setTool(tool);
+        expect([game.builder.tool, game.builder.material], 'fixture check').toEqual([tool, 'road']);
+        expectStep(game.tourStep(), id, n, press);
+        expect(game.tourStep().outline, tool).toEqual(['tool-build']);
+        expect(game.tourStep().marks, tool).toEqual([]);
+      }
+      game.builder.setTool('build');
+      expectStep(game.tourStep(), id, n, wood);
+      expect(game.tourStep().outline).toEqual(['material-wood']);
+    }
   });
 
   it('AC-M19-17: "forces" for a stable bridge that isn’t inspected yet: what it shows, then what to do once it’s open', () => {

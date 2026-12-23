@@ -554,7 +554,7 @@ export class Game {
       explain: !!this.explanation,
       analysing: this.analysis.open,
       wood: b.tool === 'build' && b.material === 'wood',
-      offBuild: b.tool !== 'build' && b.material === 'wood',
+      offBuild: b.tool !== 'build',
       from: b.placing?.from,
     });
   }
