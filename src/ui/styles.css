@@ -2110,3 +2110,11 @@
 @keyframes guide-pulse { from { box-shadow: 0 0 0 5px #b34f0080; } to { box-shadow: 0 0 0 13px #b34f0000; } }
 /* A tooltip is read over the card. */
 #ui .tooltip { z-index: 13; }
+
+/* The win panel's left column is one close block, so every line shows without scrolling (AC-M20-34). */
+#ui .result-panel .result-left {
+  gap: 0;
+}
+#ui .result-panel h2 {
+  line-height: 1.2;
+}

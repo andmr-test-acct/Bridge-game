@@ -193,7 +193,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       const pointer = (e as PointerEvent).pointerType;
       if (pointer === 'touch' || pointer === 'pen' ? e.timeStamp - swapped.time < 400 : e.detail > 1) return e.stopPropagation();
     }
-    if ((e.target as Element).closest('[data-testid="test-start"], [data-testid="sim-reset"]')) swapped = { time: e.timeStamp, x: e.clientX, y: e.clientY };
+    const swaps = (e.target as Element).closest('[data-testid="test-start"], [data-testid="sim-reset"]');
+    swapped = swaps ? { time: e.timeStamp, x: e.clientX, y: e.clientY } : null; // a press elsewhere in between ends the pair
   };
   top.addEventListener('click', onPress, true);
   root.append(tooltip, message);
