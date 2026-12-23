@@ -62,7 +62,7 @@ test('AC-M18-20: with the Stone arch passed the Stone viaduct is open (level 2);
   expect(Math.min(tb.width, tb.height)).toBeGreaterThanOrEqual(44);
   await tile.tap();
   await expect.poll(() => screen(page)).toBe('build');
-  await expect(byTestId(page, 'level-title')).toContainText('Level 2 · Stone viaduct');
+  await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Stone viaduct'); // M20a revision
   await expect(byTestId(page, 'level-pack-label')).toContainText(WORLD_TITLE);
   const buttons = page.locator('[data-testid^="material-"]:visible');
   expect(await buttons.evaluateAll((bs) => bs.map((b) => b.getAttribute('data-testid')))).toEqual(['material-road', 'material-masonry']);

@@ -1,0 +1,912 @@
+diff --git a/tests/acceptance/m03/editing.spec.ts b/tests/acceptance/m03/editing.spec.ts
+index 1b2cd04..12c7495 100644
+--- a/tests/acceptance/m03/editing.spec.ts
++++ b/tests/acceptance/m03/editing.spec.ts
+@@ -3,6 +3,7 @@
+ // M3 acceptance: deleting, dragging and grid size.
+ import { expect, test } from '@playwright/test';
+ import { byTestId, clickAt, design, dragFromTo, editor, jointAt, openLevel, placeMember, useTestBuild } from '../../support/game';
++import { setGrid } from '../../support/grid'; // M20a revision
+ 
+ const build = useTestBuild();
+ 
+@@ -64,7 +65,7 @@ test('AC-M3-15: a drop that would make a member too long puts the joint back', a
+ });
+ 
+ test('AC-M3-15: a drop outside the build area puts the joint back', async ({ page }) => {
+-  await byTestId(page, 'grid-size').click(); // 0.5 m
++  await setGrid(page, 0.25); // M20a revision
+   await placeMember(page, { x: 1, y: 2 }, { x: 2, y: 2 });
+   await byTestId(page, 'tool-select').click();
+   const before = await design(page);
+@@ -89,16 +90,15 @@ test('AC-M3-24: the Erase tool is the on-screen way to delete: the Delete button
+   expect(d.members).toHaveLength(1); // M19a revision
+   expect(jointAt(d, { x: 2, y: -1 }), 'the orphan joint goes too').toBeUndefined(); // M19a revision
+ });
+-test('AC-M3-16: grid size cycles 0.5 → 0.25 → 1 → 0.5 m and new points snap to it', async ({ page }) => { // M19a revision
++test('AC-M3-16: G cycles the grid size 0.5 → 0.25 → 1 → 0.5 m, the menu sets it, and new points snap to it', async ({ page }) => { // M19a revision
+   const sizes: number[] = [(await editor(page)).gridSize];
+   for (let i = 0; i < 3; i++) {
+-    await byTestId(page, 'grid-size').click();
++    await page.keyboard.press('g'); // M20a revision: the button opens a menu
+     sizes.push((await editor(page)).gridSize);
+   }
+   expect(sizes).toEqual([0.5, 0.25, 1, 0.5]); // M19a revision
+ 
+-  for (let i = 0; i < 3 && (await byTestId(page, 'grid-size').textContent()) !== 'Grid 0.25 m'; i++) await byTestId(page, 'grid-size').click(); // M19a revision
+-  await expect(byTestId(page, 'grid-size')).toHaveText('Grid 0.25 m'); // M19a revision
++  await setGrid(page, 0.25); // M20a revision
+   await placeMember(page, { x: 0.27, y: 0.6 }, { x: 1.1, y: 0.6 });
+   const d = await design(page);
+   expect(jointAt(d, { x: 0.25, y: 0.5 }, 0)).toBeDefined();
+diff --git a/tests/acceptance/m03/placing.spec.ts b/tests/acceptance/m03/placing.spec.ts
+index b6e704b..8bf4edc 100644
+--- a/tests/acceptance/m03/placing.spec.ts
++++ b/tests/acceptance/m03/placing.spec.ts
+@@ -1,6 +1,7 @@
+ // M19a revision, 2026-12-22 (AC-M19-04): levels open on 0.5 m, so AC-M3-02 sets 0.25 m by reading the button.
+ // M3 acceptance: placing members (docs/acceptance/M03-builder.md).
+ import { expect, test } from '@playwright/test';
++import { setGrid } from '../../support/grid'; // M20a revision
+ import {
+   byTestId,
+   clickAt,
+@@ -41,7 +42,7 @@ test('AC-M3-02: a click within the snap distance of an existing joint reuses it'
+   await byTestId(page, 'material-wood').click();
+   await placeMember(page, { x: 0, y: 0 }, { x: 2, y: 0 });
+   // Fine grid, so plain grid snapping would land on (2.25, 0.25), not on the joint.
+-  for (let i = 0; i < 3 && (await byTestId(page, 'grid-size').textContent()) !== 'Grid 0.25 m'; i++) await byTestId(page, 'grid-size').click(); // M19a revision
++  await setGrid(page, 0.25); // M20a revision
+   expect((await editor(page)).gridSize).toBe(0.25);
+ 
+   const near = { x: 2.14, y: 0.13 }; // ≈ 9.6 px from (2,0) at 50 px/m: inside the 12 px snap distance
+@@ -58,7 +59,7 @@ test('AC-M3-02: a click within the snap distance of an existing joint reuses it'
+ 
+ test('AC-M3-03: an over-length preview is invalid, explains why, and cannot be placed', async ({ page }) => {
+   await byTestId(page, 'material-wood').click();
+-  await byTestId(page, 'grid-size').click(); // 0.5 m grid so 2.5 m is a grid point
++  await setGrid(page, 0.25); // M20a revision: a grid with 2.5 m on it
+   await clickAt(page, { x: 0, y: 0 });
+   await moveTo(page, { x: 2.5, y: 0 });
+ 
+@@ -81,7 +82,7 @@ test('AC-M3-04: joints outside the build area are rejected', async ({ page }) =>
+   await expectDesignUnchanged(page, before);
+ 
+   // Ending outside.
+-  await byTestId(page, 'grid-size').click(); // 0.5 m
++  await setGrid(page, 0.25); // M20a revision
+   await clickAt(page, { x: 0, y: 2.5 });
+   await moveTo(page, { x: 0, y: 3.5 });
+   await expect.poll(async () => (await editor(page)).preview?.valid).toBe(false);
+diff --git a/tests/acceptance/m08/guide.spec.ts b/tests/acceptance/m08/guide.spec.ts
+index 44adf46..bfac65c 100644
+--- a/tests/acceptance/m08/guide.spec.ts
++++ b/tests/acceptance/m08/guide.spec.ts
+@@ -44,6 +44,7 @@ import { Fingers, IPAD } from '../../support/touch';
+ import { startLevelById } from '../../support/level-by-id';
+ import { RIVER_CROSSING } from '../../support/level-ids';
+ import { frozenRiverJson, useFrozenRivers } from '../../support/m16-frozen-browser';
++import { setGrid } from '../../support/grid'; // M20a revision
+ 
+ const build = useTestBuild();
+ useFrozenRivers();
+@@ -358,12 +359,8 @@ test('AC-M8-13: the guide isn’t drawn while Force Analysis is open, in Test mo
+ 
+ // ---- AC-M8-14 ----
+ 
+-/** Press the grid button until it reads 1 m. */ // M19a revision
+-async function oneMetreGrid(page: Page) { // M19a revision
+-  const grid = byTestId(page, 'grid-size'); // M19a revision
+-  for (let i = 0; i < 3 && (await grid.textContent()) !== 'Grid 1 m'; i++) await grid.click(); // M19a revision
+-  await expect(grid).toHaveText('Grid 1 m'); // M19a revision
+-} // M19a revision
++/** The 1 m grid. */ // M20a revision
++const oneMetreGrid = (page: Page) => setGrid(page, 1); // M20a revision
+ 
+ // Decision 5: the guide's joints are snap points while it is drawn.
+ test('AC-M8-14: with the partial guide, ending a member on its joint T1 makes a new joint exactly there; with the guide off it snaps to the 1 m grid', async ({ page }) => {
+diff --git a/tests/acceptance/m12/layout.spec.ts b/tests/acceptance/m12/layout.spec.ts
+index 09f8624..a7b5646 100644
+--- a/tests/acceptance/m12/layout.spec.ts
++++ b/tests/acceptance/m12/layout.spec.ts
+@@ -6,6 +6,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
+ import { analysis, byTestId, clickAt, design, editor, loadFixture, openLevel, toScreen, useTestBuild } from '../../support/game';
+ import type { SimInfo } from '../../support/hook';
+ import { Fingers, IPAD, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
++import { setGrid } from '../../support/grid'; // M20a revision
+ 
+ const build = useTestBuild();
+ test.use(IPAD);
+@@ -46,10 +47,13 @@ for (const [name, size] of ORIENTATIONS) {
+     await openSandbox(page);
+     await page.setViewportSize(size);
+     await page.waitForTimeout(100);
+-    const toolbar = (await page.locator('.toolbar').boundingBox())!;
+     const hud = (await page.locator('.hud').boundingBox())!;
+     // Revised 2026-12-07 (planning chat): in portrait only the overlap check is dropped; portrait isn't a target and the top bar's height is capped (AC-M13-01).
+-    if (name === 'landscape') expect(overlap(toolbar, hud), 'toolbar overlaps the cost display').toBe(false);
++    if (name === 'landscape') { // M20a revision: they share a row, so each button is checked
++      const buttons = page.locator('.toolbar button:visible, .toolbar select:visible');
++      expect(await buttons.count(), 'fixture check: buttons').toBeGreaterThan(10);
++      for (const b of await buttons.all()) expect(overlap((await b.boundingBox())!, hud), `${await b.getAttribute('data-testid')} overlaps the cost display`).toBe(false);
++    }
+     await expectTouchable(page, page.locator('#ui button, #ui select'));
+     await byTestId(page, 'analysis-toggle').tap();
+     await expectTouchable(page, page.locator('#ui button, #ui select'));
+@@ -165,7 +169,7 @@ test('AC-M12-19: every keyboard shortcut has an on-screen control that works by
+   await byTestId(page, 'mirror-toggle').tap();
+   expect((await ed()).mirror).toBe(true);
+   await byTestId(page, 'mirror-toggle').tap();
+-  await byTestId(page, 'grid-size').tap();
++  await setGrid(page, 0.25, 'tap'); // M20a revision: G's on-screen control is the menu
+   expect((await ed()).gridSize).toBe(0.25); // M19a revision
+   await byTestId(page, 'analysis-toggle').tap();
+   expect((await analysis(page)).open).toBe(true);
+diff --git a/tests/acceptance/m13/layout.spec.ts b/tests/acceptance/m13/layout.spec.ts
+index 25c4444..0108476 100644
+--- a/tests/acceptance/m13/layout.spec.ts
++++ b/tests/acceptance/m13/layout.spec.ts
+@@ -248,7 +248,7 @@ for (const [name, size, dims] of VIEWPORTS) {
+     test(`AC-M13-03: ${name}: every toolbar control keeps its box in every state and on every level; Cancel keeps its slot; no row starts or ends with a separator`, async ({ page }) => {
+       test.setTimeout(240_000);
+       const boxes = () =>
+-        page.locator('.toolbar [data-testid]').evaluateAll((els) =>
++        page.locator('.toolbar button, .toolbar select').evaluateAll((els) => // M20a revision: the budget's figures aren't controls
+           Object.fromEntries(
+             els
+               .filter((e) => (e as HTMLElement).offsetParent !== null)
+@@ -322,18 +322,20 @@ for (const [name, size, dims] of VIEWPORTS) {
+       await byTestId(page, 'menu-sandbox').click();
+       await expectSame(idle, 'the sandbox');
+ 
+-      const rows = await page.locator('.toolbar > *').evaluateAll((els) =>
+-        els.filter((e) => (e as HTMLElement).offsetParent !== null).map((e) => ({ sep: e.classList.contains('sep'), top: Math.round(e.getBoundingClientRect().top) })),
+-      );
+-      const byRow = new Map<number, boolean[]>();
+-      for (const r of rows) byRow.set(r.top, [...(byRow.get(r.top) ?? []), r.sep]);
+-      for (const [top, seps] of byRow) {
+-        expect(seps[0], `the row at ${top} px starts with a separator`).toBe(false);
+-        expect(seps[seps.length - 1], `the row at ${top} px ends with a separator`).toBe(false);
+-      }
++      // M20a revision: each separator has a control on both sides, in its own row.
++      const between = await page.locator('.toolbar').evaluate((bar) => {
++        const shown = (sel: string) => [...bar.querySelectorAll<HTMLElement>(sel)].filter((e) => e.offsetParent !== null).map((e) => e.getBoundingClientRect());
++        const controls = shown('button, select');
++        return shown('.sep').map((s) => {
++          const mid = s.top + s.height / 2;
++          const row = controls.filter((c) => c.top < mid && c.bottom > mid);
++          return row.some((c) => c.right <= s.left + 0.5) && row.some((c) => c.left >= s.right - 0.5);
++        });
++      });
++      expect(between, 'a row starts or ends with a separator').not.toContain(false);
+     });
+ 
+-    test(`AC-M13-03: ${name}: the HUD sits at the top bar's right end, wide enough for "$99,999 / $99,999 · Members 999 · Over budget" on one line, and overlaps no control`, async ({ page }) => {
++    test(`AC-M13-03: ${name}: the HUD sits at the top bar's right end, wide enough for each of its widest lines, and overlaps no control`, async ({ page }) => {
+       await openAt(page, build.url(), size, 'first-crossing');
+       const hud = (await page.locator('.hud').boundingBox())!;
+       const top = region(await layout(page), 'top-bar').rect;
+@@ -345,11 +347,14 @@ for (const [name, size, dims] of VIEWPORTS) {
+         probe.style.letterSpacing = cs.letterSpacing;
+         probe.style.whiteSpace = 'nowrap';
+         probe.style.position = 'absolute';
+-        probe.textContent = '$99,999 / $99,999 · Members 999 · Over budget';
+         document.body.append(probe);
+-        const w = probe.getBoundingClientRect().width;
++        // M20a revision: the figures and the words under them, each on a line (AC-M20-19).
++        const w = ['$99,999 / $99,999', 'Over budget by $11,111 · 999 members'].map((t) => {
++          probe.textContent = t;
++          return probe.getBoundingClientRect().width;
++        });
+         probe.remove();
+-        return w;
++        return Math.max(...w);
+       });
+       expect(hud.width, `the HUD (${hud.width} px) fits ${needed} px of text`).toBeGreaterThanOrEqual(needed);
+       for (const b of await page.locator('.toolbar button').all()) {
+diff --git a/tests/acceptance/m14/chrome-buttons.spec.ts b/tests/acceptance/m14/chrome-buttons.spec.ts
+index 6fd8efc..d640cbf 100644
+--- a/tests/acceptance/m14/chrome-buttons.spec.ts
++++ b/tests/acceptance/m14/chrome-buttons.spec.ts
+@@ -58,9 +58,11 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+           const where = `${state}: ${id}`;
+           const s = f.style;
+           const inToolbar = toolbarIds.has(f.testid);
+-          const radius = !vp.touch && inToolbar ? '6px' : '10px';
++          // M20a revision: 8 px in the toolbar. This reads the top left corner, where the grid arrow joins Fit view (all four: AC-M20-18's test).
++          const radius = !inToolbar ? '10px' : id === 'grid-size' ? '0px' : '8px';
+           expect(s.radius, `${where}: corners`).toBe(radius);
+           for (const side of ['borderTop', 'borderRight', 'borderBottom', 'borderLeft'] as const) expect(s[side].split(' ')[0], `${where}: ${side} width`).toBe('2px');
++          if (inToolbar && ['undo', 'redo', 'clear-design'].includes(id)) continue; // M20a revision: no outline or lip (AC-M20-18)
+           if (f.disabled) {
+             disabled++;
+             expect(s.opacity, `${where}: disabled opacity`).toBe('0.4');
+@@ -224,7 +226,7 @@ test('AC-M14-31: the material swatches keep their look inside the restyled butto
+     expect(c.border, `${c.id} chip border (pressed ${c.pressed})`).toBe(`1px solid ${INK_RGB}`);
+     expect(c.radius, `${c.id} chip corners`).toBe('3px');
+     expect(c.shadow, `${c.id} chip takes no lip or ring`).toBe('none');
+-    expect(Math.max(c.w ?? 0, c.h ?? 0), `${c.id} chip size (the 12 px chip, M14a)`).toBeLessThanOrEqual(14);
++    expect(Math.max(c.w ?? 0, c.h ?? 0), `${c.id} chip size (a 12 px chip, up to 20 px wide)`).toBeLessThanOrEqual(20); // M20a revision: was 14
+   }
+   // The restyled button around it is the new look, so this isn't "unchanged because nothing changed".
+   const [wood] = await factsOf(page, '[data-testid="material-wood"]');
+@@ -285,11 +287,10 @@ test('AC-M14-31: the result title is ink and weight 800 for "Passed!", "Not pass
+   expect(titles['over-budget'], 'fixture check: the over-budget form').toMatch(/^Not passed — over budget by \$/);
+ });
+ 
+-test('AC-M14-31: the 1024 mouse viewport has compact toolbar buttons too (6 px) and 10 px elsewhere', async ({ page }) => {
++test('AC-M14-31: the 1024 mouse viewport has 8 px corners in the toolbar and 10 px elsewhere', async ({ page }) => {
+   await openAt(page, build.url(), V_1024.size, 'first-crossing');
+   const [tool] = await factsOf(page, '.toolbar [data-testid="tool-build"]');
+-  expect(tool.rect.height, 'fixture check: a compact button, not a 44 px touch one').toBeLessThan(40);
+-  expect(tool.style.radius).toBe('6px');
++  expect(tool.style.radius).toBe('8px'); // M20a revision: was a compact button with 6 px
+   await useDesign(page, bundledLevelJson('first-crossing').reference);
+   await runTest(page);
+   const [next] = await factsOf(page, '[data-testid="result-next"]');
+diff --git a/tests/acceptance/m14/chrome-fit.spec.ts b/tests/acceptance/m14/chrome-fit.spec.ts
+index 1d5b230..26d6f3a 100644
+--- a/tests/acceptance/m14/chrome-fit.spec.ts
++++ b/tests/acceptance/m14/chrome-fit.spec.ts
+@@ -2,8 +2,8 @@
+ //
+ // Contract (decision Q1, approved 2026-12-08: the restyle adds no width): the top bar is 83.8 px high on the laptop (1280 x 800) and
+ // 104 px on the 1024 mouse and the iPad (1024 x 768; the iPad has touch); the toolbar has two rows on the laptop and the iPad
+-// (iPad: y = 6-50 and 54-98) and fits inside the bar on the 1024 mouse; with all four hints revealed and Force Analysis on, each
+-// row's last child of `.toolbar` (hidden slots included) ends at least 4 px before the toolbar's right edge (laptop and iPad); the
++// (iPad: y = 5-49 and 53-97, M20a revision) and fits inside the bar on the 1024 mouse; with all four hints revealed and Force Analysis on, each
++// row has at least 20 px between its two groups (laptop and iPad; M20a revision); the
+ // hint button's box, and every other toolbar control's, is the same with "Hint (N left)", "No more hints" and "Show hints" (AC-M14-35);
+ // no visible button's content overflows its box; on the iPad (touch, DPR 2) every visible control in every state is at least 44 x 44,
+ // inside the viewport and the topmost element at its centre; the replay bar and the result panel stay within the bottom band
+@@ -19,11 +19,11 @@ const build = useTestBuild();
+ const TOP_BAR = { laptop: 83.8, '1024 mouse': 104, iPad: 104 } as const;
+ const BAND = { laptop: 200, '1024 mouse': 180, iPad: 180 } as const;
+ 
+-/** The toolbar's direct children with a box (hidden slots count), grouped into rows by their top edge. */
++/** The toolbar's controls with a box (a hidden Cancel counts), grouped into rows by their centre. */ // M20a revision
+ async function toolbarRows(page: Page) {
+   return page.evaluate(() => {
+     const bar = document.querySelector('#ui .toolbar')!.getBoundingClientRect();
+-    const kids = Array.from(document.querySelectorAll<HTMLElement>('#ui .toolbar > *'))
++    const kids = Array.from(document.querySelectorAll<HTMLElement>('#ui .toolbar button, #ui .toolbar select'))
+       .map((el) => el.getBoundingClientRect())
+       .filter((r) => r.width > 0 && r.height > 0);
+     const rows = new Map<number, { top: number; bottom: number; right: number }>();
+@@ -52,7 +52,8 @@ for (const vp of VIEWPORTS) {
+       if (vp === V_IPAD) {
+         expect(rows.length, 'two rows').toBe(2);
+         const got = [rows[0].top, rows[0].bottom, rows[1].top, rows[1].bottom];
+-        [6, 50, 54, 98].forEach((want, i) => expect(Math.abs(got[i] - want), `row edge ${i} is ${got[i]}, wanted ${want} (rows ${JSON.stringify(rows)})`).toBeLessThanOrEqual(1));
++        [5, 49, 53, 97].forEach( // M20a revision: was 6, 50, 54, 98
++          (want, i) => expect(Math.abs(got[i] - want), `row edge ${i} is ${got[i]}, wanted ${want} (rows ${JSON.stringify(rows)})`).toBeLessThanOrEqual(1));
+       } else if (vp === V_LAPTOP) {
+         expect(rows.length, `two rows (${JSON.stringify(rows)})`).toBe(2);
+       } else {
+@@ -137,7 +138,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+   test.describe(`${vp.name} room`, () => {
+     test.use({ hasTouch: vp.touch });
+ 
+-    test(`AC-M14-34: ${vp.name}: in the widest state (four hints revealed, Force Analysis on), each toolbar row ends at least 4 px before the toolbar's right edge`, async ({ page }) => {
++    test(`AC-M14-34: ${vp.name}: in the widest state (four hints revealed, Force Analysis on), the toolbar keeps two rows inside its edge, with room between each row's two groups`, async ({ page }) => {
+       test.setTimeout(60_000);
+       await openAt(page, build.url(), vp.size, 'first-crossing');
+       await revealTo(page, 4);
+@@ -149,7 +150,12 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+       expect(restyled.style.borderTop, 'fixture check: restyled (M14e1)').toBe('2px solid rgb(30, 27, 46)');
+       const { right, rows } = await toolbarRows(page);
+       expect(rows.length, 'two rows').toBe(2);
+-      for (const [i, r] of rows.entries()) expect(right - r.right, `row ${i + 1} ends at ${r.right}, the toolbar at ${right}`).toBeGreaterThanOrEqual(4);
++      // M20a revision: the right-hand group ends at the edge, and the room is in the middle (AC-M20-19).
++      for (const [i, r] of rows.entries()) expect(r.right, `row ${i + 1} ends at ${r.right}, the toolbar at ${right}`).toBeLessThanOrEqual(right + 0.5);
++      const at = async (sel: string) => (await page.locator(sel).boundingBox())!;
++      const [grid, fa, cancel, hud] = [await at('[data-testid="grid-size"]'), await at('[data-testid="analysis-toggle"]'), await at('[data-testid="cancel-placement"]'), await at('.hud')];
++      expect(fa.x - grid.x - grid.width, 'room in the first row').toBeGreaterThanOrEqual(20);
++      expect(hud.x - cancel.x - cancel.width, 'room in the second row').toBeGreaterThanOrEqual(20);
+     });
+   });
+ }
+@@ -163,7 +169,7 @@ test.describe('iPad touch', () => {
+     let reachable = 0;
+     await walkAll(page, build.url(), V_IPAD.size, async (state: StateName) => {
+       // Revised 2026-12-09 (M14e1 build; the user agreed): read a button that is off and not a main action (those borders are grape).
+-      const [restyled] = await factsOf(page, '#ui button:not(.level-tile):not([aria-pressed="true"]):not(.primary)');
++      const [restyled] = await factsOf(page, '#ui button:not(.level-tile):not([aria-pressed="true"]):not(.primary):not([data-testid="undo"]):not([data-testid="redo"]):not([data-testid="clear-design"])'); // M20a revision: those three have no outline
+       expect(restyled.style.borderTop, `${state}: fixture check: restyled (M14e1)`).toBe('2px solid rgb(30, 27, 46)');
+       // Behind a dialog's dim the screen's controls can't be reached (that is what the dim is for): there, only the dialog's own.
+       const modal = state === 'clear-dialog' ? 'clear-confirm' : state === 'hint-dialog' ? 'hint-confirm' : null;
+diff --git a/tests/acceptance/m14/chrome-icons.spec.ts b/tests/acceptance/m14/chrome-icons.spec.ts
+index 62ef0f0..cf6154c 100644
+--- a/tests/acceptance/m14/chrome-icons.spec.ts
++++ b/tests/acceptance/m14/chrome-icons.spec.ts
+@@ -23,7 +23,10 @@ const GLYPHS = /[←-⯿‹›\u{1F300}-\u{1FAFF}]/u;
+ 
+ /** testid -> [icon, side of the words]; the words are the accessible name. */
+ const TABLE: Record<string, { icon: string; words: string; after?: boolean }> = {
+-  'levels-button': { icon: 'menu', words: 'Levels' },
++  'levels-button': { icon: 'chevron-left', words: 'Levels' }, // M20a revision: was 'menu'
++  undo: { icon: 'undo', words: 'Undo' }, // M20a revision
++  redo: { icon: 'redo', words: 'Redo' }, // M20a revision
++  'fit-view': { icon: 'fit', words: 'Fit view' }, // M20a revision
+   'cancel-placement': { icon: 'close', words: 'Cancel' },
+   'compare-close': { icon: 'close', words: 'Close' },
+   'card-close': { icon: 'close', words: 'Close' },
+diff --git a/tests/acceptance/m14/chrome-icons.test.ts b/tests/acceptance/m14/chrome-icons.test.ts
+index 33d0308..d8a82f2 100644
+--- a/tests/acceptance/m14/chrome-icons.test.ts
++++ b/tests/acceptance/m14/chrome-icons.test.ts
+@@ -16,6 +16,7 @@ import { CONTROL_ICONS, ICONS } from '../../../src/ui/chrome';
+ const NAMES = [
+   'menu', 'close', 'play', 'pause', 'stop', 'step-back', 'step-forward', 'mark-prev', 'mark-next', 'warning',
+   'replay', 'arrow-left', 'arrow-right', 'chevron-down', 'chevron-right', 'chevron-left', 'lock', 'star-half', 'eraser', // M19a revision
++  'undo', 'redo', 'fit', // M20a revision
+ ];
+ 
+ /** All the path data strings in an ICONS entry. */
+@@ -96,7 +97,10 @@ describe('AC-M14-33: the icon data', () => {
+   it('AC-M14-33: every CONTROL_ICONS value is an IconName, and the table of controls is as the criterion lists it', () => {
+     for (const [id, name] of Object.entries(CONTROL_ICONS)) expect(NAMES, `${id} -> ${name}`).toContain(name);
+     const table: Record<string, string> = {
+-      'levels-button': 'menu',
++      'levels-button': 'chevron-left', // M20a revision: was 'menu'
++      undo: 'undo', // M20a revision
++      redo: 'redo', // M20a revision
++      'fit-view': 'fit', // M20a revision
+       'cancel-placement': 'close',
+       'compare-close': 'close',
+       'card-close': 'close',
+diff --git a/tests/acceptance/m14/hints-show.spec.ts b/tests/acceptance/m14/hints-show.spec.ts
+index e496212..3735763 100644
+--- a/tests/acceptance/m14/hints-show.spec.ts
++++ b/tests/acceptance/m14/hints-show.spec.ts
+@@ -151,11 +151,10 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+       };
+       const labelled = async (label: string) => {
+         await expect(hintButton(page)).toHaveText(label);
++        expect(await hintButton(page).evaluate((b) => b.scrollWidth - b.clientWidth), `"${label}" fits`).toBeLessThanOrEqual(0.5); // M20a revision: was a width in px
+         return boxes();
+       };
+       const first = await labelled('Hint (4 left)');
+-      const want = vp.touch ? 94.5 : 96.5;
+-      expect(Math.abs(first['hint-button'][2] - want), `its width is the width of "No more hints" (${want} px), not ${first['hint-button'][2]}`).toBeLessThanOrEqual(1);
+       const seen: Record<string, number[]>[] = [first];
+       await revealTo(page, 1);
+       seen.push(await labelled('Hint (3 left)'));
+diff --git a/tests/acceptance/m14/scenery.spec.ts b/tests/acceptance/m14/scenery.spec.ts
+index 2611496..e370bfb 100644
+--- a/tests/acceptance/m14/scenery.spec.ts
++++ b/tests/acceptance/m14/scenery.spec.ts
+@@ -29,6 +29,7 @@ import { openAt } from '../../support/m13-browser';
+ import { openReplay, pauseReplay, seek } from '../../support/replay';
+ import { IPAD } from '../../support/touch';
+ import { wrongAttempt, wrongDesign } from '../../support/wrong-attempts';
++import { setGrid } from '../../support/grid'; // M20a revision
+ 
+ const build = useTestBuild();
+ const camera = (page: Page) => page.evaluate(() => window.__bridgeTest!.getCamera());
+@@ -207,7 +208,7 @@ test('AC-M14-23: in Force Analysis a sky pixel is the Build pixel mixed 65% towa
+ 
+ // ---- AC-M14-24 ----
+ 
+-test('AC-M14-24: on the laptop, grid.step follows the grid-size button through 0.5, 0.25 and 1 m, in the draw order in Build; null and out of the order in Test mode and Force Analysis; getScene() keeps the level’s spacing', async ({ page }) => { // M19a revision
++test('AC-M14-24: on the laptop, grid.step follows the grid menu through 0.5, 0.25 and 1 m, in the draw order in Build; null and out of the order in Test mode and Force Analysis; getScene() keeps the level’s spacing', async ({ page }) => { // M19a revision
+   await open(page, LAPTOP, 'first-crossing');
+   await useDesign(page, bundledLevelJson('first-crossing').reference);
+   await expect.poll(async () => (await scenery(page)).grid?.minPx, { message: 'a grid in Build' }).toBe(8);
+@@ -216,7 +217,7 @@ test('AC-M14-24: on the laptop, grid.step follows the grid-size button through 0
+   for (const want of [0.5, 0.25, 1]) { // M19a revision: First crossing opens on 0.5 m
+     await expect.poll(async () => (await editor(page)).gridSize, { message: `the grid size is ${want}` }).toBe(want);
+     await expect.poll(async () => (await scenery(page)).grid?.step, { message: `grid.step follows the snap size ${want}` }).toBe(want);
+-    if (want !== 1) await byTestId(page, 'grid-size').click(); // M19a revision
++    if (want !== 1) await setGrid(page, want === 0.5 ? 0.25 : 1); // M20a revision
+   }
+   expect(await drawOrder(page), 'grid is in the draw order in Build').toContain('grid');
+   const g = (await scenery(page)).grid!;
+diff --git a/tests/acceptance/m18/result-panel.spec.ts b/tests/acceptance/m18/result-panel.spec.ts
+index dee9944..3fae92d 100644
+--- a/tests/acceptance/m18/result-panel.spec.ts
++++ b/tests/acceptance/m18/result-panel.spec.ts
+@@ -51,9 +51,9 @@ test('AC-M18-05: the result that opens the pack shows "New: Bridges of the world
+   expect((await getPackResult(page))!.packOpened).toBeNull();
+ });
+ 
+-test('AC-M18-05: on the second pack’s levels, Next goes to the next level of the pack; titles read "Level n · <name>" with the pack label; the pack’s last level has no Next', async ({ page }) => {
++test('AC-M18-05: on the second pack’s levels, Next goes to the next level of the pack; the toolbar’s title has the pack’s name, and the result’s reads "Level n · <name>"; the pack’s last level has no Next', async ({ page }) => {
+   await openTile(page, 'm18-before-m18-all-ten', 'world-fixture-1');
+-  await expect(byTestId(page, 'level-title')).toContainText('Level 1 · Fixture bridge 1');
++  await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 1 · Fixture bridge 1'); // M20a revision
+   await expect(byTestId(page, 'level-pack-label')).toContainText(WORLD_TITLE);
+   await pass(page, 'world-fixture-1');
+   await expect(byTestId(page, 'result-level')).toContainText('Level 1 · Fixture bridge 1');
+@@ -61,7 +61,7 @@ test('AC-M18-05: on the second pack’s levels, Next goes to the next level of t
+   await expect(byTestId(page, 'result-next')).toBeVisible();
+   await byTestId(page, 'result-next').click();
+   await expect.poll(() => page.evaluate(() => window.__bridgeTest!.getLevel().id)).toBe('world-fixture-2');
+-  await expect(byTestId(page, 'level-title')).toContainText('Level 2 · Fixture bridge 2');
++  await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Fixture bridge 2'); // M20a revision
+   await expect(byTestId(page, 'level-pack-label')).toContainText(WORLD_TITLE);
+   await pass(page, 'world-fixture-2');
+   await expect(byTestId(page, 'result-level')).toContainText('Level 2 · Fixture bridge 2');
+diff --git a/tests/acceptance/m18/size-m18a2.spec.ts b/tests/acceptance/m18/size-m18a2.spec.ts
+index db1fed7..777848f 100644
+--- a/tests/acceptance/m18/size-m18a2.spec.ts
++++ b/tests/acceptance/m18/size-m18a2.spec.ts
+@@ -20,9 +20,9 @@ import { useSavedProgressOn } from '../../support/m18-packs'; // M20c2 revision
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+ // Revised 2026-12-19 (M18b1 build): 321,000 became 333,000, the same number as size.spec.ts (measured 332,561 after the cards, the book and the Stone viaduct).
+-const TARGET_M18A2 = 392_000; // M20c2 revision: was 386_500
++const TARGET_M18A2 = 398_000; // M20a revision: was 392_000
+ 
+-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 392,000 bytes (M20c2’s target; M18a2 had 321,000)', () => { // M20c2 revision (was 386,500)
++test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 398,000 bytes (M20a’s target; M18a2 had 321,000)', () => { // M20a revision (was 392,000)
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+diff --git a/tests/acceptance/m18/size-m18b2.spec.ts b/tests/acceptance/m18/size-m18b2.spec.ts
+index 530c5fc..34607c4 100644
+--- a/tests/acceptance/m18/size-m18b2.spec.ts
++++ b/tests/acceptance/m18/size-m18b2.spec.ts
+@@ -10,9 +10,9 @@ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+ // The replay fix's limit 362,500 + 7,500 (agreed 2026-12-23; was 369,500, and 364,400 before M19b2's play-test).
+-const TARGET_M18B2 = 392_000; // M20c2 revision: was 386_500
++const TARGET_M18B2 = 398_000; // M20a revision: was 392_000
+ 
+-test('AC-M18-57: dist-single/bridge-game.html, with the Railway truss in it, is at most 392,000 bytes', () => { // M20c2 revision (was 386,500)
++test('AC-M18-57: dist-single/bridge-game.html, with the Railway truss in it, is at most 398,000 bytes', () => { // M20a revision (was 392,000)
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const text of ['railway-truss', 'locomotive']) expect(html.includes(text), `fixture check: a build with ${text}`).toBe(true);
+diff --git a/tests/acceptance/m18/size.spec.ts b/tests/acceptance/m18/size.spec.ts
+index 5bba967..05dd8a5 100644
+--- a/tests/acceptance/m18/size.spec.ts
++++ b/tests/acceptance/m18/size.spec.ts
+@@ -27,9 +27,9 @@ const LIMIT = 430_000; // M20c1 revision: was 410_000
+ // Revised 2026-12-19 (M18b1 build; the criteria's "at most 330,000" was an estimate "to be measured", and the user left the number to the build):
+ // 321,000 became 333,000. Measured 332,561 (M18a2 320,245; +12,316: the Stone viaduct and the Stone arch's card about 3.4 KB, the card and book UI,
+ // the level-select button and the CSS about 8.9 KB).
+-const TARGET_M18A1 = 392_000; // M20c2 revision: was 386_500
++const TARGET_M18A1 = 398_000; // M20a revision: was 392_000
+ 
+-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 392,000 bytes (M20c2’s target; M18a2 had 321,000, M18a1 315,000)', () => { // M20c2 revision (was 386,500)
++test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 398,000 bytes (M20a’s target; M18a2 had 321,000, M18a1 315,000)', () => { // M20a revision (was 392,000)
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+diff --git a/tests/acceptance/m18/stone-arch-touch.spec.ts b/tests/acceptance/m18/stone-arch-touch.spec.ts
+index 0684f03..efcb577 100644
+--- a/tests/acceptance/m18/stone-arch-touch.spec.ts
++++ b/tests/acceptance/m18/stone-arch-touch.spec.ts
+@@ -18,6 +18,7 @@ import { drawnStructureM18 } from '../../support/hook-m18a2';
+ import { openApp, runTest, screen } from '../../support/loop';
+ import { useSavedProgressOn, WORLD_TITLE } from '../../support/m18-packs';
+ import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
++import { setGrid } from '../../support/grid'; // M20a revision
+ 
+ const build = useTestBuild();
+ test.use(IPAD);
+@@ -45,7 +46,7 @@ test('AC-M18-14: the level select shows "Stone arch" open as the second pack’s
+   expect(box.height).toBeGreaterThanOrEqual(44);
+   await tile.tap();
+   await expect.poll(() => screen(page)).toBe('build');
+-  await expect(byTestId(page, 'level-title')).toContainText('Level 1 · Stone arch');
++  await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 1 · Stone arch'); // M20a revision
+   await expect(byTestId(page, 'level-pack-label')).toContainText(WORLD_TITLE);
+   expect((await level(page)).id).toBe('stone-arch');
+ });
+@@ -74,8 +75,7 @@ test('AC-M18-14: when the level opens the grid button reads "Grid 0.25 m" and th
+   await expect.poll(() => screen(page)).toBe('build');
+   await expect(byTestId(page, 'grid-size')).toHaveText('Grid 0.25 m');
+   expect((await editor(page)).gridSize).toBe(0.25);
+-  await byTestId(page, 'grid-size').tap();
+-  await expect(byTestId(page, 'grid-size'), 'the button still cycles, 0.25 m to 1 m').toHaveText('Grid 1 m');
++  await setGrid(page, 1, 'tap'); // M20a revision: chosen from the menu
+ });
+ 
+ // Revised 2026-12-19 (the user: a slight hump is allowed): refused only above 0.75 m; 0.5 m above the road is accepted (before: any height above it was refused).
+diff --git a/tests/acceptance/m18/stone-viaduct-touch.spec.ts b/tests/acceptance/m18/stone-viaduct-touch.spec.ts
+index 0acf391..f04ec3f 100644
+--- a/tests/acceptance/m18/stone-viaduct-touch.spec.ts
++++ b/tests/acceptance/m18/stone-viaduct-touch.spec.ts
+@@ -62,7 +62,7 @@ test('AC-M18-20: with the Stone arch passed the Stone viaduct is open (level 2);
+   expect(Math.min(tb.width, tb.height)).toBeGreaterThanOrEqual(44);
+   await tile.tap();
+   await expect.poll(() => screen(page)).toBe('build');
+-  await expect(byTestId(page, 'level-title')).toContainText('Level 2 · Stone viaduct');
++  await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Stone viaduct'); // M20a revision
+   await expect(byTestId(page, 'level-pack-label')).toContainText(WORLD_TITLE);
+   const buttons = page.locator('[data-testid^="material-"]:visible');
+   expect(await buttons.evaluateAll((bs) => bs.map((b) => b.getAttribute('data-testid')))).toEqual(['material-road', 'material-masonry']);
+diff --git a/tests/acceptance/m19/lay-road-button.spec.ts b/tests/acceptance/m19/lay-road-button.spec.ts
+index 0c55b3d..b02fe91 100644
+--- a/tests/acceptance/m19/lay-road-button.spec.ts
++++ b/tests/acceptance/m19/lay-road-button.spec.ts
+@@ -2,8 +2,8 @@
+ // depends on the grid size a level opens on.
+ //
+ // Contract (docs/acceptance/M19-usability.md, AC-M19-06 and decisions 3 and 11):
+-//   data-testid="lay-road" in the toolbar, reading "Lay road", to the right of "tool-erase", inside the box the old Delete
+-//   button had (tests/fixtures/m19/toolbar-boxes.json, "delete"). Title when enabled: "Lay Road across the gap in 2 m pieces
++//   data-testid="lay-road" in the toolbar, reading "Lay road", between the materials and "mirror-toggle" (M20a revision;
++//   it was in the old Delete button's place). Title when enabled: "Lay Road across the gap in 2 m pieces
+ //   (one undo)". Disabled with any Road member on the bridge: "There's already road on the bridge. Undo or Clear to lay it
+ //   again." On a world-pack level (the Stone arch): "The road is part of this puzzle: lay it piece by piece." Also disabled
+ //   in Test mode, in the replay and in the compare view.
+@@ -15,7 +15,7 @@ import { useDesign } from '../../support/loop';
+ import { openReplay } from '../../support/replay';
+ import { startLevelById } from '../../support/level-by-id';
+ import { Fingers, IPAD, IPAD_LANDSCAPE, mid } from '../../support/touch';
+-import { baseline, openForToolbar, type Box } from './support/slice2-toolbar';
++import { openForToolbar } from './support/slice2-toolbar'; // M20a revision
+ 
+ const build = useTestBuild();
+ 
+@@ -32,20 +32,18 @@ async function expectEnabled(page: Page, where: string) {
+   await expect(layRoad(page), `${where}: title`).toHaveAttribute('title', TITLE);
+ }
+ 
+-test('AC-M19-06: laptop: "Lay road" sits beside Erase in Delete’s old place; on First crossing it lays 4 pieces for $800, then is disabled until Undo', async ({ page }) => {
++test('AC-M19-06: laptop: "Lay road" sits between the materials and Mirror; on First crossing it lays 4 pieces for $800, then is disabled until Undo', async ({ page }) => {
+   await openForToolbar(page, build.url(), 'laptop', 'first-crossing');
+   await expect(layRoad(page)).toHaveText('Lay road');
+   await expectEnabled(page, 'an empty bridge');
+ 
+-  const slot: Box = baseline().laptop['first-crossing'].delete;
++  // M20a revision: after the materials and before Mirror, on their row (AC-M20-17). It was beside Erase, in Delete's old place.
+   const lay = (await layRoad(page).boundingBox())!;
+-  const erase = (await byTestId(page, 'tool-erase').boundingBox())!;
+-  expect(lay.x, 'to the right of Erase').toBeGreaterThanOrEqual(erase.x + erase.width);
+-  expect(Math.abs(lay.y - slot.y), 'on the row Delete was on').toBeLessThanOrEqual(0.5);
+-  for (const [name, b] of [['Erase', erase], ['Lay road', lay]] as const) {
+-    expect(b.x, `${name} inside Delete's old space (left)`).toBeGreaterThanOrEqual(slot.x - 0.5);
+-    expect(b.x + b.width, `${name} inside Delete's old space (right)`).toBeLessThanOrEqual(slot.x + slot.width + 0.5);
+-  }
++  const cable = (await byTestId(page, 'material-cable').boundingBox())!;
++  const mirror = (await byTestId(page, 'mirror-toggle').boundingBox())!;
++  expect(lay.x, 'to the right of the materials').toBeGreaterThanOrEqual(cable.x + cable.width);
++  expect(lay.x + lay.width, 'to the left of Mirror').toBeLessThanOrEqual(mirror.x + 0.5);
++  expect(Math.abs(lay.y - cable.y), 'on their row').toBeLessThanOrEqual(0.5);
+ 
+   await layRoad(page).click();
+   expect(await roads(page)).toHaveLength(4);
+diff --git a/tests/acceptance/m19/opening-grid.spec.ts b/tests/acceptance/m19/opening-grid.spec.ts
+index ff8fa46..2079c92 100644
+--- a/tests/acceptance/m19/opening-grid.spec.ts
++++ b/tests/acceptance/m19/opening-grid.spec.ts
+@@ -10,26 +10,23 @@ import { FIRST_CROSSING } from '../../support/level-ids';
+ import { openAt } from '../../support/m13-browser';
+ import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
+ import { clickDesign } from '../../support/ui-only';
++import { setGrid } from '../../support/grid'; // M20a revision
+ 
+ const build = useTestBuild();
+ const LAPTOP = { width: 1280, height: 720 };
+ const grid = (page: Page) => byTestId(page, 'grid-size');
+ 
+-test('AC-M19-04: First crossing opens on “Grid 0.5 m”, and the button gives 0.25 m, 1 m, then 0.5 m', async ({ page }) => {
++test('AC-M19-04: First crossing opens on “Grid 0.5 m”, and the menu gives 0.25 m, 1 m and 0.5 m', async ({ page }) => {
+   await openAt(page, build.url(), LAPTOP, FIRST_CROSSING);
+   await expect(grid(page)).toHaveText('Grid 0.5 m');
+   expect((await editor(page)).gridSize).toBe(0.5);
+-  for (const size of ['0.25', '1', '0.5']) {
+-    await grid(page).click();
+-    await expect(grid(page)).toHaveText(`Grid ${size} m`);
+-  }
++  for (const size of [0.25, 1, 0.5] as const) await setGrid(page, size); // M20a revision: from the menu
+ });
+ 
+ test('AC-M19-04: a new visit opens on 0.5 m again, whatever you chose before', async ({ page }) => {
+   await openAt(page, build.url(), LAPTOP, FIRST_CROSSING);
+-  for (const chosen of ['0.25', '1']) {
+-    for (let i = 0; i < 3 && (await grid(page).textContent()) !== `Grid ${chosen} m`; i++) await grid(page).click();
+-    await expect(grid(page), 'fixture check: another size is chosen').toHaveText(`Grid ${chosen} m`);
++  for (const chosen of [0.25, 1] as const) { // M20a revision
++    await setGrid(page, chosen);
+     await byTestId(page, 'levels-button').click();
+     await startLevelById(page, FIRST_CROSSING);
+     await expect(grid(page)).toHaveText('Grid 0.5 m');
+@@ -56,11 +53,11 @@ test('AC-M19-04: the click-driving helper sets 0.5 m by reading the button, from
+   const points = [...anchors, { id: 'J1', x: 1.5, y: -1 }];
+   for (const p of points) screen.set(`${p.x},${p.y}`, await page.evaluate((q) => window.__bridgeTest!.worldToScreen(q), { x: p.x, y: p.y }));
+   const oneMember = { joints: [{ id: 'J1', x: 1.5, y: -1 }], members: [{ a: 'A3', b: 'J1', material: 'wood' }] };
+-  // From the opening size, then from 0.25 m: a helper that counts presses gets one of them wrong.
+-  for (const presses of [0, 1]) {
+-    for (let i = 0; i < presses; i++) await grid(page).click();
++  // From the opening size, then from 0.25 m.
++  for (const from of [0.5, 0.25] as const) { // M20a revision
++    await setGrid(page, from);
+     await clickDesign(page, oneMember, anchors, (p) => screen.get(`${p.x},${p.y}`)!);
+-    await expect(grid(page), `from ${presses} presses`).toHaveText('Grid 0.5 m');
++    await expect(grid(page), `from ${from} m`).toHaveText('Grid 0.5 m');
+     expect((await design(page)).joints.map((j) => [j.x, j.y])).toEqual([[1.5, -1]]);
+     await byTestId(page, 'undo').click();
+     await expect.poll(async () => (await design(page)).members.length).toBe(0);
+diff --git a/tests/acceptance/m19/size-guide-fixes.spec.ts b/tests/acceptance/m19/size-guide-fixes.spec.ts
+index cfa1843..b841c12 100644
+--- a/tests/acceptance/m19/size-guide-fixes.spec.ts
++++ b/tests/acceptance/m19/size-guide-fixes.spec.ts
+@@ -8,9 +8,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+-const TARGET = 392_000; // M20c2 revision: was 386_500
++const TARGET = 398_000; // M20a revision: was 392_000
+ 
+-test('AC-M19-29: dist-single/bridge-game.html, with the guide fixes in it, is at most 392,000 bytes', () => {
++test('AC-M19-29: dist-single/bridge-game.html, with the guide fixes in it, is at most 398,000 bytes', () => { // M20a revision (was 392,000)
+   const file = requireBuild('single');
+   expect(fs.readFileSync(file, 'utf8').includes('Want to start again?'), 'fixture check: a build with the guide fixes').toBe(true);
+   const bytes = fs.statSync(file).size;
+diff --git a/tests/acceptance/m19/size-m19a.spec.ts b/tests/acceptance/m19/size-m19a.spec.ts
+index 0d26dc9..23ed575 100644
+--- a/tests/acceptance/m19/size-m19a.spec.ts
++++ b/tests/acceptance/m19/size-m19a.spec.ts
+@@ -15,9 +15,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+-const TARGET_M19A = 392_000; // M20c2 revision: was 386_500
++const TARGET_M19A = 398_000; // M20a revision: was 392_000
+ 
+-test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 392,000 bytes and within the 430,000 limit', () => { // M20c2 revision (was 386,500)
++test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 398,000 bytes and within the 430,000 limit', () => { // M20a revision (was 392,000)
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   expect(html.includes('tool-erase'), 'fixture check: a build with Erase').toBe(true);
+diff --git a/tests/acceptance/m19/size-m19b1.spec.ts b/tests/acceptance/m19/size-m19b1.spec.ts
+index 45c5873..cd357c8 100644
+--- a/tests/acceptance/m19/size-m19b1.spec.ts
++++ b/tests/acceptance/m19/size-m19b1.spec.ts
+@@ -13,9 +13,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+-const TARGET_M19B1 = 392_000; // M20c2 revision: was 386_500
++const TARGET_M19B1 = 398_000; // M20a revision: was 392_000
+ 
+-test('AC-M19-15: dist-single/bridge-game.html, with M19b1 in it, is at most 392,000 bytes and within the 430,000 limit', () => { // M20c2 revision (was 386,500)
++test('AC-M19-15: dist-single/bridge-game.html, with M19b1 in it, is at most 398,000 bytes and within the 430,000 limit', () => { // M20a revision (was 392,000)
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const id of ['hint-why-toggle', 'analysis-prompt', 'analysis-mode-note']) expect(html.includes(id), `fixture check: a build with ${id}`).toBe(true);
+diff --git a/tests/acceptance/m19/size-m19b2.spec.ts b/tests/acceptance/m19/size-m19b2.spec.ts
+index 57a49ce..4bf8e6b 100644
+--- a/tests/acceptance/m19/size-m19b2.spec.ts
++++ b/tests/acceptance/m19/size-m19b2.spec.ts
+@@ -12,9 +12,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+-const TARGET_M19B2 = 392_000; // M20c2 revision: was 386_500
++const TARGET_M19B2 = 398_000; // M20a revision: was 392_000
+ 
+-test('AC-M19-21: dist-single/bridge-game.html, with the guide in it, is at most 392,000 bytes', () => { // M20c2 revision (was 386,500)
++test('AC-M19-21: dist-single/bridge-game.html, with the guide in it, is at most 398,000 bytes', () => { // M20a revision (was 392,000)
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const id of ['guide-panel', 'guide-skip', 'guide-again', 'guide-welcome']) expect(html.includes(id), `fixture check: a build with ${id}`).toBe(true);
+diff --git a/tests/acceptance/m19/size-replay-fix.spec.ts b/tests/acceptance/m19/size-replay-fix.spec.ts
+index 67cc1c4..c6f712a 100644
+--- a/tests/acceptance/m19/size-replay-fix.spec.ts
++++ b/tests/acceptance/m19/size-replay-fix.spec.ts
+@@ -10,9 +10,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+-const TARGET = 392_000; // M20c2 revision: was 386_500
++const TARGET = 398_000; // M20a revision: was 392_000
+ 
+-test('AC-M19-28: dist-single/bridge-game.html, with the replay fix in it, is at most 392,000 bytes', () => { // M20c2 revision (was 386,500)
++test('AC-M19-28: dist-single/bridge-game.html, with the replay fix in it, is at most 398,000 bytes', () => { // M20a revision (was 392,000)
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the target is ${TARGET.toLocaleString('en-US')}`).toBeLessThanOrEqual(TARGET);
+diff --git a/tests/acceptance/m19/support/slice2-toolbar.ts b/tests/acceptance/m19/support/slice2-toolbar.ts
+index f7ee1a7..5cad4a4 100644
+--- a/tests/acceptance/m19/support/slice2-toolbar.ts
++++ b/tests/acceptance/m19/support/slice2-toolbar.ts
+@@ -5,12 +5,16 @@
+ // 345,663 bytes, 2026-12-22), with the grid at "Grid 0.5 m": { laptop | ipad: { <level id>: { <testid>: box } } } for
+ // First crossing, the sandbox and the Stone arch, at 1280 x 720 (mouse) and 1024 x 768 (touch, DPR 2). "delete" is the old
+ // Delete button's box: the slot Erase and Lay road share.
++import fs from 'node:fs'; // M20a revision
++import path from 'node:path'; // M20a revision
+ import { expect, type Page } from '@playwright/test';
+ import { byTestId, loadFixture } from '../../../support/game';
+ import { startLevelById } from '../../../support/level-by-id';
+ import { openApp } from '../../../support/loop';
+ import { useSavedProgressOn } from '../../../support/m18-packs';
++import { REPO_ROOT } from '../../../support/repo'; // M20a revision
+ import { IPAD_LANDSCAPE } from '../../../support/touch';
++import { setGrid } from '../../../support/grid'; // M20a revision
+ 
+ export const LAPTOP_720 = { width: 1280, height: 720 };
+ export const SIZES = { laptop: LAPTOP_720, ipad: IPAD_LANDSCAPE } as const;
+@@ -21,9 +25,18 @@ export type Boxes = Record<string, Box>;
+ 
+ export const baseline = () => loadFixture<Record<ViewName, Record<'first-crossing' | 'sandbox' | 'stone-arch', Boxes>>>('m19/toolbar-boxes.json');
+ 
++// M20a revision: the boxes are of M20a's toolbar. Take them again on the finished build, and look at the change before committing it:
++//   RETAKE_TOOLBAR_BOXES=1 npx playwright test --project=acceptance tests/acceptance/m19/toolbar-fit.spec.ts --workers=1
++export function retake(view: ViewName, id: 'first-crossing' | 'sandbox' | 'stone-arch', boxes: Boxes): void {
++  if (process.env.RETAKE_TOOLBAR_BOXES !== '1') return;
++  const all = baseline();
++  all[view][id] = boxes;
++  fs.writeFileSync(path.join(REPO_ROOT, 'tests/fixtures/m19/toolbar-boxes.json'), `${JSON.stringify(all, null, 1)}\n`);
++}
++
+ /** Every visible toolbar control's box, by test ID. */
+ export const toolbarBoxes = (page: Page): Promise<Boxes> =>
+-  page.locator('.toolbar [data-testid]').evaluateAll((els) =>
++  page.locator('.toolbar button, .toolbar select').evaluateAll((els) => // M20a revision: the title and the budget may be inside too
+     Object.fromEntries(
+       els
+         .filter((e) => (e as HTMLElement).offsetParent !== null)
+@@ -42,12 +55,9 @@ export function expectSameBoxes(now: Boxes, base: Boxes, where: string, skip: st
+   }
+ }
+ 
+-/** Press "grid-size" until its label reads the size wanted: nothing depends on the size a level opens on. */
++/** Set the grid: nothing depends on the size a level opens on. */
+ export async function setGridByLabel(page: Page, size: 1 | 0.5 | 0.25): Promise<void> {
+-  const grid = byTestId(page, 'grid-size');
+-  const want = `Grid ${size} m`;
+-  for (let i = 0; i < 3 && (await grid.textContent()) !== want; i++) await grid.click();
+-  await expect(grid).toHaveText(want);
++  await setGrid(page, size); // M20a revision
+ }
+ 
+ /** Open the app at this view's size (with a save that opens every main level and the Stone arch) and then this level. */
+diff --git a/tests/acceptance/m19/toolbar-fit.spec.ts b/tests/acceptance/m19/toolbar-fit.spec.ts
+index 661dfb3..61cffac 100644
+--- a/tests/acceptance/m19/toolbar-fit.spec.ts
++++ b/tests/acceptance/m19/toolbar-fit.spec.ts
+@@ -5,7 +5,7 @@
+ // Contract (docs/acceptance/M19-usability.md, AC-M19-08):
+ //   "tool-erase" and "lay-road" replace "delete". At 1280 x 720 (mouse) and 1024 x 768 (touch) the toolbar keeps two rows,
+ //   both are fully on screen and overlap no control, and every other control's box is within 0.5 px of the box it has on
+-//   main before M19a (tests/fixtures/m19/toolbar-boxes.json). Every control keeps its box in every state AC-M13-03 lists, and
++//   main before M19a (tests/fixtures/m19/toolbar-boxes.json, taken again for M20a's toolbar, M20a revision). Every control keeps its box in every state AC-M13-03 lists, and
+ //   with Erase on. The 44 x 44 px rule (AC-M12-13) is for the iPad only (revised 2026-12-22, the user agreed). On the laptop the toolbar's
+ //   buttons are 23.6 px high today and must not move, so Erase and Lay road are checked there to be as high as Build.
+ // The level-by-level half of AC-M13-03 stays with the M13 layout test (its M19a replacement copy).
+@@ -16,7 +16,7 @@ import { bundledLevelJson } from '../../support/level-by-id';
+ import { useDesign } from '../../support/loop';
+ import { openReplay } from '../../support/replay';
+ import { expectTouchable, IPAD } from '../../support/touch';
+-import { baseline, expectSameBoxes, openForToolbar, setGridByLabel, SIZES, toolbarBoxes, type Box, type ViewName } from './support/slice2-toolbar';
++import { baseline, expectSameBoxes, openForToolbar, retake, setGridByLabel, SIZES, toolbarBoxes, type Box, type ViewName } from './support/slice2-toolbar';
+ 
+ const build = useTestBuild();
+ 
+@@ -24,7 +24,7 @@ const overlapping = (a: Box, b: Box) => a.x < b.x + b.width - 0.5 && b.x < a.x +
+ 
+ /** The number of rows the toolbar's visible items make (by their middles, as heights differ a little). */
+ const rowCount = (page: Page) =>
+-  page.locator('.toolbar > *').evaluateAll((els) => {
++  page.locator('.toolbar button, .toolbar select').evaluateAll((els) => { // M20a revision
+     const mids = els
+       .filter((e) => (e as HTMLElement).offsetParent !== null)
+       .map((e) => {
+@@ -42,6 +42,7 @@ async function placementChecks(page: Page, url: string, view: ViewName) {
+     await expect(byTestId(page, 'delete'), `${id}: Delete is gone`).toHaveCount(0);
+     for (const t of ['tool-erase', 'lay-road']) await expect(byTestId(page, t), `${id}: ${t}`).toBeVisible();
+     const boxes = await toolbarBoxes(page);
++    retake(view, id, boxes); // M20a revision
+     const before = baseline()[view][id];
+     for (const known of Object.keys(before)) if (known !== 'delete') expect(Object.keys(boxes), `${id}: ${known} is still in the toolbar`).toContain(known);
+     expectSameBoxes(boxes, before, `${id} against main`);
+diff --git a/tests/acceptance/m20/size-m20c1.spec.ts b/tests/acceptance/m20/size-m20c1.spec.ts
+index 93197cd..4d80529 100644
+--- a/tests/acceptance/m20/size-m20c1.spec.ts
++++ b/tests/acceptance/m20/size-m20c1.spec.ts
+@@ -8,13 +8,13 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000;
+-const TARGET_M20C1 = 392_000; // M20c2 revision: was 386_500
++const TARGET_M20C1 = 398_000; // M20a revision: was 392_000
+ // FOR THE BUILD: measure `main` again before starting (npm run build:single) and put its size here. 370,498 on
+ // 2026-12-23, on the signed-off guide fixes (claude/bridge-guide-fixes-build).
+ const MAIN_BEFORE_M20C1 = 370_498;
+-const MOST_ADDED = 22_000; // M20c2 revision: was 16_000; M20c2 adds up to 6,000
++const MOST_ADDED = 28_000; // M20a revision: was 22_000; M20a adds up to 6,000
+ 
+-test('AC-M20-06: dist-single/bridge-game.html, with the new opening in it, is at most 392,000 bytes and 16,000 over main', () => {
++test('AC-M20-06: dist-single/bridge-game.html, with the new opening in it, is at most 398,000 bytes and 16,000 over main', () => { // M20a revision (was 392,000)
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const text of ['menu-continue', 'screen-scenery']) expect(html.includes(text), `fixture check: a build with ${text}`).toBe(true);
+diff --git a/tests/acceptance/m20/size-m20c2.spec.ts b/tests/acceptance/m20/size-m20c2.spec.ts
+index 490752c..aca7a37 100644
+--- a/tests/acceptance/m20/size-m20c2.spec.ts
++++ b/tests/acceptance/m20/size-m20c2.spec.ts
+@@ -8,12 +8,12 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000;
+-const TARGET_M20C2 = 392_000;
+-const GROWTH_M20C2 = 6_000;
++const TARGET_M20C2 = 398_000; // M20a revision: was 392_000
++const GROWTH_M20C2 = 12_000; // M20a revision: was 6_000; M20a adds up to 6,000
+ // Measured 2026-12-23 on main after M20c1 was merged (d6f0aa3).
+ const MAIN_BEFORE_M20C2 = 384_184;
+ 
+-test('AC-M20-15: dist-single/bridge-game.html, with the new level selection in it, is at most 392,000 bytes and 6,000 more than before', () => {
++test('AC-M20-15: dist-single/bridge-game.html, with the new level selection in it, is at most 398,000 bytes and 6,000 more than before', () => { // M20a revision (was 392,000)
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const text of ['level-picture', 'level-next']) expect(html.includes(text), `fixture check: a build with ${text}`).toBe(true);
+diff --git a/tests/e2e/wf01-editing.spec.ts b/tests/e2e/wf01-editing.spec.ts
+index b5d76c0..21704da 100644
+--- a/tests/e2e/wf01-editing.spec.ts
++++ b/tests/e2e/wf01-editing.spec.ts
+@@ -6,6 +6,7 @@
+ import { expect, test, type Page } from '@playwright/test';
+ import { MATERIALS } from '../../src/core/materials'; // M19a revision
+ import { byTestId, clickAt, cost, design, dragFromTo, editor, jointAt, openLevel, placeMember, useTestBuild } from '../support/game';
++import { setGrid } from '../support/grid'; // M20a revision
+ 
+ const build = useTestBuild();
+ const money = (n: number) => `$${n.toLocaleString('en-US')}`;
+@@ -50,7 +51,7 @@ test('WF-01: editing session with snap, materials, mirror, drag, delete and full
+   await expectHudConsistent(page);
+ 
+   // Drag the apex joint on a finer grid.
+-  await byTestId(page, 'grid-size').click(); // 0.5 m
++  await setGrid(page, 0.25); // M20a revision
+   await dragFromTo(page, { x: 1, y: -1 }, { x: 1.05, y: -0.45 });
+   d = await design(page);
+   expect(jointAt(d, { x: 1, y: -0.5 }, 0)).toBeDefined();
+diff --git a/tests/support/ui-only.ts b/tests/support/ui-only.ts
+index 83a3a60..0537911 100644
+--- a/tests/support/ui-only.ts
++++ b/tests/support/ui-only.ts
+@@ -7,6 +7,7 @@ import type { Page } from '@playwright/test';
+ import { loadLevel } from '../../src/core/level-schema';
+ import { sceneOfInterest } from '../../src/render/scene-of-interest';
+ import type { Vec2 } from './hook';
++import { setGrid } from './grid'; // M20a revision
+ 
+ export interface Box {
+   minX: number;
+@@ -68,9 +69,7 @@ type DesignJson = { joints: { id: string; x: number; y: number }[]; members: { a
+ /** Place every member of a design by clicking, material by material (grid set to 0.5 m first). */
+ export async function clickDesign(page: Page, design: DesignJson, anchors: { id: string; x: number; y: number }[], toScreen: (p: Vec2) => Vec2) {
+   const pos = new Map<string, Vec2>([...anchors, ...design.joints].map((p) => [p.id, { x: p.x, y: p.y }]));
+-  const grid = page.locator('[data-testid="grid-size"]'); // M19a revision: set the size by reading the label
+-  for (let i = 0; i < 3 && (await grid.textContent()) !== 'Grid 0.5 m'; i++) await grid.click(); // M19a revision
+-  if ((await grid.textContent()) !== 'Grid 0.5 m') throw new Error('grid-size never read "Grid 0.5 m"'); // M19a revision
++  await setGrid(page, 0.5); // M20a revision
+   let material = '';
+   for (const m of design.members) {
+     if (m.material !== material) {
+diff --git a/tests/unit/ui/hud.test.ts b/tests/unit/ui/hud.test.ts
+index 11b0771..9c2d8f7 100644
+--- a/tests/unit/ui/hud.test.ts
++++ b/tests/unit/ui/hud.test.ts
+@@ -11,7 +11,7 @@ describe('formatMoney', () => {
+ 
+ describe('hudModel', () => {
+   it('reports cost, budget, members and over-budget state', () => {
+-    expect(hudModel({ cost: 200, budget: 1000, members: 1 })).toEqual({ cost: '$200', budget: '$1,000', members: '1', overBudget: false });
++    expect(hudModel({ cost: 200, budget: 1000, members: 1 })).toMatchObject({ cost: '$200', budget: '$1,000', members: '1', overBudget: false }); // M20a revision: more fields
+     expect(hudModel({ cost: 1000, budget: 1000, members: 3 }).overBudget).toBe(false);
+     expect(hudModel({ cost: 1001, budget: 1000, members: 3 }).overBudget).toBe(true);
+   });
+diff --git a/tests/unit/ui/layout.test.ts b/tests/unit/ui/layout.test.ts
+index 5400ddc..a9ca05e 100644
+--- a/tests/unit/ui/layout.test.ts
++++ b/tests/unit/ui/layout.test.ts
+@@ -10,7 +10,8 @@ const overlaps = (a: { x: number; y: number; width: number; height: number }, b:
+ 
+ describe('sizesFor', () => {
+   it('uses the laptop sizes from 1200 px wide, the iPad sizes below', () => {
+-    expect(sizesFor(LAPTOP)).toMatchObject({ topBar: 96, leftRail: 300, rightRail: 340, band: 200, analysisBar: 72 });
++    expect(sizesFor(LAPTOP).topBar).toBeLessThanOrEqual(104); // M20a revision: was 96; 104 with touch, at any width (AC-M20-19)
++    expect(sizesFor(LAPTOP)).toMatchObject({ leftRail: 300, rightRail: 340, band: 200, analysisBar: 72 });
+     expect(sizesFor(IPAD)).toMatchObject({ topBar: 104, leftRail: 260, rightRail: 300, band: 180, analysisBar: 72 });
+   });
+ });

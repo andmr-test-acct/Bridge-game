@@ -115,6 +115,8 @@ export class Game {
   // ---- the visit's help state (M8, AC-M8-23). None of it is saved. ----
   /** True from accepting the confirmation until the visit ends. */
   visitAssisted = false;
+  /** The message about the finer grid, for this visit (M20a, AC-M20-24). */
+  gridNote: '' | 'first' | 'again' = '';
   /** Which guide is on. */
   guide: GuideState = 'off';
   /** The confirmation that is open, if any. */
@@ -430,6 +432,8 @@ export class Game {
         this.enter(place, DEFAULT_LEVEL, this.progress.last(SANDBOX_ID));
       }
     }
+    // Only a pack level: not the sandbox, and not a custom one.
+    if (screen === 'build' && place.kind === 'level' && this.level.gridSpacing === 0.25) this.gridNote = this.progress.seeGrid(this.level.id);
     this.screen = screen;
     this.emit('screen');
     this.emit('change');
@@ -843,6 +847,7 @@ export class Game {
 
   /** A visit begins or ends: nothing of the help state is kept (AC-M8-23). */
   private resetVisit(): void {
+    this.gridNote = '';
     this.tour = {};
     this.visitAssisted = false;
     this.explanation = null;

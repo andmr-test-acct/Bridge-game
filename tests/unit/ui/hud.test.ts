@@ -11,9 +11,17 @@ describe('formatMoney', () => {
 
 describe('hudModel', () => {
   it('reports cost, budget, members and over-budget state', () => {
-    expect(hudModel({ cost: 200, budget: 1000, members: 1 })).toEqual({ cost: '$200', budget: '$1,000', members: '1', overBudget: false });
+    expect(hudModel({ cost: 200, budget: 1000, members: 1 })).toMatchObject({ cost: '$200', budget: '$1,000', members: '1', overBudget: false }); // M20a revision: more fields
     expect(hudModel({ cost: 1000, budget: 1000, members: 3 }).overBudget).toBe(false);
     expect(hudModel({ cost: 1001, budget: 1000, members: 3 }).overBudget).toBe(true);
+  });
+});
+
+describe('hudModel: the budget bar (M20a)', () => {
+  it('says what is left, or by how much you are over, and how full the bar is', () => {
+    expect(hudModel({ cost: 250, budget: 1000, members: 2 })).toMatchObject({ left: '$750 left', used: 25 });
+    expect(hudModel({ cost: 1200, budget: 1000, members: 2 })).toMatchObject({ over: 'Over budget by $200', used: 100 });
+    expect(hudModel({ cost: 0, budget: 0, members: 0 }).used).toBe(0);
   });
 });
 

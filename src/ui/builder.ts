@@ -202,10 +202,14 @@ export class Builder {
     this.emit();
   }
 
+  setGrid(size: number): void {
+    this.gridSize = size;
+    this.emit();
+  }
+
   cycleGrid(): void {
     const i = GRID_SIZES.indexOf(this.gridSize as (typeof GRID_SIZES)[number]);
-    this.gridSize = GRID_SIZES[(i + 1) % GRID_SIZES.length];
-    this.emit();
+    this.setGrid(GRID_SIZES[(i + 1) % GRID_SIZES.length]);
   }
 
   toggleMirror(): void {

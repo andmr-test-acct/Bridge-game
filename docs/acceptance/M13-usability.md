@@ -70,6 +70,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Layout: fixed places for panels
 - **AC-M13-01** `[Browser]` (§2, decision 6; brief §0). **Every panel has a fixed place.**
+  - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* in the top bar, the title comes after Levels and the HUD sits under Test (AC-M20-17). The top bar is at most 96 px with compact rows, and 104 px with touch at any width (AC-M20-19).
   - *Revised 2026-12-07 (the user's agreement, from M13b's CI run):* the result panel in the bottom band may be up to 720 px wide (was 560 px in the build), so its text and buttons fit the band with the test font; it stays between the rails.
   - **The top bar**, at the top, holds the level title on the left, the toolbar, and the HUD on the right. It's at most two rows high: at most 104 px on the iPad and at most 96 px at 1280 × 800.
   - **Force Analysis's bar** sits directly under the top bar, across the full width, while Force Analysis is open. It's at most 72 px high.
@@ -96,6 +97,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Fit view has no keyboard shortcut, so AC-M12-19 needs nothing extra.
   - *Revised by AC-M14-38 (2026-12-08; added 2026-12-09):* the framed box is the scene of interest widened on the right to leave room for the goal flag's cloth past its pole (`max(30, flagClothPx(zoom).width + 6)` px, revised 2026-12-09); centring and the largest zoom apply to that box.
 - **AC-M13-03** `[Browser]` (audit #7; revises AC-M12-06 and AC-M12-13). **The toolbar and the HUD don't move.**
+  - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* the widest case the HUD must fit is AC-M20-19's. The rule that nothing moves stays, for the controls.
   - *Revised 2026-12-07 (the user's agreement, from the M13b build):* AC-M13-03 is built and checked in slice M13c, not M13b, because its Delete-label case needs AC-M13-09's "Sell pier ($1,500)" label. The criterion and its test are unchanged; the test stays failing until M13c.
   - Every toolbar control has the same bounding box (within 0.5 px) in each of these states:
     - idle;
@@ -113,6 +115,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - In Test mode and the replay, the build tools stay in place, disabled, as today (decision 8).
   - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* Erase (`tool-erase`) and Lay road (`lay-road`) take Delete's slot; the "Delete's label" case is dropped and "Erase on" is added to the states (AC-M19-08).
 - **AC-M13-04** `[Browser]` (decision 16). **The level's number and name are shown.**
+  - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* in the top bar, "Level 4" sits above "Soft ground"; read as text it's still "Level 4 · Soft ground". A world level names its collection (AC-M20-20). The result panel's title doesn't change.
   - `level-title` in the top bar reads "Level {n} · {name}", where n is the level's position in its pack (1 to 10 for `main`) and the separator is a middle dot with spaces. For example: "Level 4 · Soft ground".
   - In the sandbox it reads "Sandbox", and on a custom level, just its name.
   - The result panel's title (`result-title`) holds two parts: `result-level`, the same text, and `result-status`. The status is "Passed!", "Not passed", or "Not passed — over budget by $X", the wording M6 had for the whole title.

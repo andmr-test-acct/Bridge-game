@@ -10,26 +10,23 @@ import { FIRST_CROSSING } from '../../support/level-ids';
 import { openAt } from '../../support/m13-browser';
 import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
 import { clickDesign } from '../../support/ui-only';
+import { setGrid } from '../../support/grid'; // M20a revision
 
 const build = useTestBuild();
 const LAPTOP = { width: 1280, height: 720 };
 const grid = (page: Page) => byTestId(page, 'grid-size');
 
-test('AC-M19-04: First crossing opens on “Grid 0.5 m”, and the button gives 0.25 m, 1 m, then 0.5 m', async ({ page }) => {
+test('AC-M19-04: First crossing opens on “Grid 0.5 m”, and the menu gives 0.25 m, 1 m and 0.5 m', async ({ page }) => {
   await openAt(page, build.url(), LAPTOP, FIRST_CROSSING);
   await expect(grid(page)).toHaveText('Grid 0.5 m');
   expect((await editor(page)).gridSize).toBe(0.5);
-  for (const size of ['0.25', '1', '0.5']) {
-    await grid(page).click();
-    await expect(grid(page)).toHaveText(`Grid ${size} m`);
-  }
+  for (const size of [0.25, 1, 0.5] as const) await setGrid(page, size); // M20a revision: from the menu
 });
 
 test('AC-M19-04: a new visit opens on 0.5 m again, whatever you chose before', async ({ page }) => {
   await openAt(page, build.url(), LAPTOP, FIRST_CROSSING);
-  for (const chosen of ['0.25', '1']) {
-    for (let i = 0; i < 3 && (await grid(page).textContent()) !== `Grid ${chosen} m`; i++) await grid(page).click();
-    await expect(grid(page), 'fixture check: another size is chosen').toHaveText(`Grid ${chosen} m`);
+  for (const chosen of [0.25, 1] as const) { // M20a revision
+    await setGrid(page, chosen);
     await byTestId(page, 'levels-button').click();
     await startLevelById(page, FIRST_CROSSING);
     await expect(grid(page)).toHaveText('Grid 0.5 m');
@@ -56,11 +53,11 @@ test('AC-M19-04: the click-driving helper sets 0.5 m by reading the button, from
   const points = [...anchors, { id: 'J1', x: 1.5, y: -1 }];
   for (const p of points) screen.set(`${p.x},${p.y}`, await page.evaluate((q) => window.__bridgeTest!.worldToScreen(q), { x: p.x, y: p.y }));
   const oneMember = { joints: [{ id: 'J1', x: 1.5, y: -1 }], members: [{ a: 'A3', b: 'J1', material: 'wood' }] };
-  // From the opening size, then from 0.25 m: a helper that counts presses gets one of them wrong.
-  for (const presses of [0, 1]) {
-    for (let i = 0; i < presses; i++) await grid(page).click();
+  // From the opening size, then from 0.25 m.
+  for (const from of [0.5, 0.25] as const) { // M20a revision
+    await setGrid(page, from);
     await clickDesign(page, oneMember, anchors, (p) => screen.get(`${p.x},${p.y}`)!);
-    await expect(grid(page), `from ${presses} presses`).toHaveText('Grid 0.5 m');
+    await expect(grid(page), `from ${from} m`).toHaveText('Grid 0.5 m');
     expect((await design(page)).joints.map((j) => [j.x, j.y])).toEqual([[1.5, -1]]);
     await byTestId(page, 'undo').click();
     await expect.poll(async () => (await design(page)).members.length).toBe(0);

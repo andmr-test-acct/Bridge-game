@@ -29,6 +29,7 @@ import { openAt } from '../../support/m13-browser';
 import { openReplay, pauseReplay, seek } from '../../support/replay';
 import { IPAD } from '../../support/touch';
 import { wrongAttempt, wrongDesign } from '../../support/wrong-attempts';
+import { setGrid } from '../../support/grid'; // M20a revision
 
 const build = useTestBuild();
 const camera = (page: Page) => page.evaluate(() => window.__bridgeTest!.getCamera());
@@ -207,7 +208,7 @@ test('AC-M14-23: in Force Analysis a sky pixel is the Build pixel mixed 65% towa
 
 // ---- AC-M14-24 ----
 
-test('AC-M14-24: on the laptop, grid.step follows the grid-size button through 0.5, 0.25 and 1 m, in the draw order in Build; null and out of the order in Test mode and Force Analysis; getScene() keeps the level’s spacing', async ({ page }) => { // M19a revision
+test('AC-M14-24: on the laptop, grid.step follows the grid menu through 0.5, 0.25 and 1 m, in the draw order in Build; null and out of the order in Test mode and Force Analysis; getScene() keeps the level’s spacing', async ({ page }) => { // M19a revision
   await open(page, LAPTOP, 'first-crossing');
   await useDesign(page, bundledLevelJson('first-crossing').reference);
   await expect.poll(async () => (await scenery(page)).grid?.minPx, { message: 'a grid in Build' }).toBe(8);
@@ -216,7 +217,7 @@ test('AC-M14-24: on the laptop, grid.step follows the grid-size button through 0
   for (const want of [0.5, 0.25, 1]) { // M19a revision: First crossing opens on 0.5 m
     await expect.poll(async () => (await editor(page)).gridSize, { message: `the grid size is ${want}` }).toBe(want);
     await expect.poll(async () => (await scenery(page)).grid?.step, { message: `grid.step follows the snap size ${want}` }).toBe(want);
-    if (want !== 1) await byTestId(page, 'grid-size').click(); // M19a revision
+    if (want !== 1) await setGrid(page, want === 0.5 ? 0.25 : 1); // M20a revision
   }
   expect(await drawOrder(page), 'grid is in the draw order in Build').toContain('grid');
   const g = (await scenery(page)).grid!;
