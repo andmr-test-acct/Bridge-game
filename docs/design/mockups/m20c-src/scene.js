@@ -3,8 +3,8 @@ export const LIGHTS = {
   morning: { sky: ['#4fb3f2', '#cdeefc'], sun: '#ffe98a', ray: '#fff3b8', cloud: ['#fff', '#d5e9f7'], far: ['#b9c6ee', '#a3b1e0'], mid: ['#9fb0e2', '#8799d2'], snow: ['#fff', '#dfe8fa'], haze: '#dff3fb', hill: ['#a5dba0', '#7fcb80', '#5fb56a'], far3: ['#86c793', '#5aa974', '#3f9560'], pine: ['#46b56a', '#2b8a52', '#1f6f45'], leaf: ['#8fdc58', '#58b84f', '#379048'], water: ['#36b3de', '#8be0f3'], glint: '#eafcff', shade: '#1272b4', rock: ['#eeb389', '#d98f68', '#b96d4c', '#985339'], grass: ['#8ee35e', '#57c144', '#3b9a3c'], stone: ['#f4e2bd', '#e3c998', '#bf9c69'], trunk: '#7a4a2a' },
   golden: { sky: ['#8f6ad0', '#ffc093'], sun: '#fff0a6', ray: '#ffd59a', cloud: ['#ffd3b5', '#f2a08f'], far: ['#b592cf', '#9a7cc4'], mid: ['#9378c4', '#775fb0'], snow: ['#ffe9d6', '#f0c2c0'], haze: '#ffcfa6', hill: ['#93a985', '#6f9a7c', '#4f8068'], far3: ['#6f9a7a', '#4b7d68', '#356455'], pine: ['#4f9468', '#2b6a53', '#1d4d43'], leaf: ['#c9c25a', '#86a04a', '#567c46'], water: ['#4a83b8', '#ffc894'], glint: '#fff1c9', shade: '#5a4a90', rock: ['#f5b07e', '#d6845c', '#ab5a4a', '#83424a'], grass: ['#c8cf62', '#93b14c', '#64893f'], stone: ['#fbdcae', '#e3b684', '#b07f5c'], trunk: '#5f3a30' },
 };
-/** `collage`: also the two side bridges. `left`: 'truss' or 'piers'. */
-export function scene(W, H, p, { collage = true, left = 'truss' } = {}) {
+/** `collage`: also the two side bridges (the opening). `truss`: the timber truss and the truck in front; without it, a grassy near shore. */
+export function scene(W, H, p, { collage = true, truss = true } = {}) {
   const k = '#1e1b2e', s = Math.min(H / 768, W / 1100), L = [], r = (n) => Math.round(n * 10) / 10;
   let seed = 7;
   const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -81,16 +81,8 @@ export function scene(W, H, p, { collage = true, left = 'truss' } = {}) {
     const y = H * 0.43, b = H * 0.68, inner = Math.min(W / 2 - 178 * s, 500 * s);
     // ---- Left: a small bridge you could build ----
     {
-      const x0 = inner * 0.25, x1 = inner * 0.71, x2 = inner * 0.93, n = 4, w = (x1 - x0) / n, h = w * 0.8;
-      if (left === 'truss') {
-        cliff(-14, x0, y, b, 0, 26); cliff(x1, x2, y, b, 20, 16); shore(0, x0 + 22 * s, b); shore(x1 - 18 * s, x2 + 14 * s, b);
-        road(x0 - 26 * s, x1 + 26 * s, y - 3 * s, 11);
-        // Four triangles with posts, to the game's own proportions: 8 m long, 1.5 m tall, so no piece is over 2 m.
-        const B = (i) => [x0 + (i * w) / 2, y - 4 * s], T = (i) => [x0 + (i + 0.5) * w, y - 4 * s - h], c = '#8fb0d8', hi = '#c4d6ee';
-        for (let i = 0; i < n; i++) { beam([B(2 * i + 1), T(i)], c, 4.5); beam([B(2 * i), T(i), B(2 * i + 2)], c, 6.5, hi); }
-        beam([T(0), T(n - 1)], c, 7, hi);
-        for (let i = 0; i <= n; i++) dot(...B(2 * i), 5, '#fff'); for (let i = 0; i < n; i++) dot(...T(i), 5, '#fff');
-      } else {
+      const x0 = inner * 0.25, x1 = inner * 0.71, x2 = inner * 0.93;
+      {
         cliff(-14, x0, y, b, 0, 26); cliff(x1, x2, y, b, 20, 16); shore(0, x0 + 22 * s, b); shore(x1 - 18 * s, x2 + 14 * s, b);
         for (const q of [0.33, 0.67]) { const X = x0 + (x1 - x0) * q; poly([[X - 12 * s, y], [X + 12 * s, y], [X + 17 * s, b + 6 * s], [X - 17 * s, b + 6 * s]], '#cbc5bd', 4); poly([[X + 2 * s, y], [X + 10 * s, y], [X + 14 * s, b + 4 * s], [X + 2 * s, b + 4 * s]], '#e6e1da'); poly(at(X, y, [[-20, -2], [20, -2], [17, 12], [-17, 12]]), '#d9d4cc', 4); shore(X - 20 * s, X + 20 * s, b + 6 * s); }
         road(x0 - 26 * s, x1 + 26 * s, y - 7 * s, 11);
@@ -109,7 +101,7 @@ export function scene(W, H, p, { collage = true, left = 'truss' } = {}) {
     }
   }
   // ---- Front: the timber truss, with the truck inside one open triangle ----
-  {
+  if (truss) {
     const y = H * 0.9, x0 = W * 0.055, x1 = W * 0.945, n = Math.max(3, Math.round((x1 - x0) / (242 * s))), w = (x1 - x0) / n, h = 168 * s, B = (i) => [x0 + i * w, y - 2 * s], T = (i) => [x0 + (i + 0.5) * w, y - h];
     cliff(-20, x0 + 22 * s, y + 16 * s, H + 60 * s, 0, 14); cliff(x1 - 22 * s, W + 20, y + 16 * s, H + 60 * s, 14, 0);
     road(-20, W + 20, y, 20);
@@ -121,6 +113,15 @@ export function scene(W, H, p, { collage = true, left = 'truss' } = {}) {
     const wood = '#e9a145', hi = '#f7c983'; for (let i = 0; i < n; i++) { beam([B(i), T(i)], wood, 14, hi); beam([T(i), B(i + 1)], wood, 14, hi); } beam([T(0), T(n - 1)], wood, 16, hi);
     for (let i = 0; i <= n; i++) dot(...B(i), 9.5, '#fff', 3.5); for (let i = 0; i < n; i++) dot(...T(i), 9.5, '#fff', 3.5);
     blob(W * 0.012, H - 14 * s, 1.5, p.grass); blob(W * 0.055, H + 2 * s, 0.95, p.leaf); blob(W * 0.988, H - 14 * s, 1.55, p.grass); blob(W * 0.945, H + 2 * s, 0.9, p.leaf);
+  }
+  else {
+    // ---- Front, scenery only: the near shore, low in the middle and higher at the corners ----
+    const g = (u, d) => H * (0.955 - 0.16 * Math.pow(Math.abs(u - 0.5) * 2, 2.2)) + (Math.sin(u * 17) * 5 + d) * s, top = (d) => Array.from({ length: 21 }, (_, i) => [(W + 24) * i / 20 - 12, g(i / 20, d)]);
+    shore(W * 0.02, W * 0.98, H * 0.95);
+    path(`M-12 ${H + 9}L${pts(top(0))}L${W + 12} ${H + 9}Z`, p.grass[1], 4.5); path(`M${pts(top(4))}L${pts(top(17).reverse())}Z`, p.grass[0]); path(`M-12 ${H + 9}L${pts(top(46))}L${W + 12} ${H + 9}Z`, p.grass[2], 0, ' opacity=".6"');
+    for (const [u, z, f] of [[0.075, 1.25, pine], [0.03, 1.7, pine], [0.12, 1, tree], [0.9, 1.05, tree], [0.94, 1.5, pine], [0.985, 1.25, pine]]) f(W * u, g(u, 16), z);
+    boulder(W * 0.2, g(0.2, 14), 1); boulder(W * 0.235, g(0.235, 16), 0.6); boulder(W * 0.83, g(0.83, 16), 0.85);
+    blob(W * 0.012, H - 6 * s, 1.5, p.leaf); blob(W * 0.988, H - 6 * s, 1.5, p.leaf); blob(W * 0.155, H - 2 * s, 0.8, p.leaf); blob(W * 0.86, H - 2 * s, 0.8, p.leaf);
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><defs>${grad('s', p.sky)}${grad('w', p.water)}<linearGradient id="h" x2="0" y2="1"><stop stop-color="${p.haze}" stop-opacity="0"/><stop offset="1" stop-color="${p.haze}" stop-opacity=".85"/></linearGradient><pattern id="b" width="${r(44 * s)}" height="${r(36 * s)}" patternUnits="userSpaceOnUse"><path d="M0 1H99M0 ${r(18 * s)}H99M${r(8 * s)} 0V${r(18 * s)}M${r(30 * s)} ${r(18 * s)}V${r(36 * s)}" stroke="${p.stone[1]}" stroke-width="${r(2.2 * s)}" fill="none"/></pattern></defs>${L.join('')}</svg>`;
 }
