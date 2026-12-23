@@ -16,7 +16,7 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 
 **Size** (with the replay fix merged): M18b2's single file is at most **370,000** bytes (AC-M18-57). The patch was checked on `main` with the replay fix against a throwaway version of the feature, whose file was **368,489** bytes, so about 1,500 to spare. The resize fix (PR #89) has since added 29 bytes.
 
-**Next task:** the build chat builds M18b2 (prompt: `docs/ideas/m18b2-build-prompt.md`). Meanwhile the planning chat plans M20a's criteria (row 6c), and the guide fixes (row 6a) come next after M18b2.
+**Next task:** the build chat builds M18b2 (**started 2026-12-23**, branch `claude/bridge-m18b2-build`; prompt: `docs/ideas/m18b2-build-prompt.md`; PR #90 merged). Meanwhile the planning chat plans M20a's criteria (row 6c), and the guide fixes (row 6a) come next after M18b2.
 
 **Starting a planning chat:**
 1. **Model:** Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
