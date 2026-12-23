@@ -65,7 +65,7 @@ Only `tools/run-acceptance.ts` reads `built`. A milestone with no entry runs eve
 
 Unit, integration and E2E tests always run, and any failure blocks CI.
 
-`npm run typecheck` (`tools/typecheck.ts`) uses the same gating. Acceptance tests are written before the code they test, so the type check leaves out the acceptance test folders of milestones that aren't `done` yet, including those not yet listed in `tests/milestones.json`. So a test helper that imports code not yet built goes in the milestone's own folder (for example `tests/acceptance/m14/support/`), not `tests/support/`. Vitest still runs those tests. Everything else is always type-checked: the source code, unit and integration tests, test helpers, and the acceptance tests of `done` milestones.
+`npm run typecheck` (`tools/typecheck.ts`) uses the same gating, and leaves out the applied copies in `tests/mNN-updates/slice*/`. Acceptance tests are written before the code they test, so the type check leaves out the acceptance test folders of milestones that aren't `done` yet, including those not yet listed in `tests/milestones.json`. So a test helper that imports code not yet built goes in the milestone's own folder (for example `tests/acceptance/m14/support/`), not `tests/support/`. Vitest still runs those tests. Everything else is always type-checked: the source code, unit and integration tests, test helpers, and the acceptance tests of `done` milestones.
 
 The test-hook contract (`tests/support/hook.ts`) grows by one part per milestone. The unit test that checks the hook against the contract at compile time covers only the parts already built, and is extended as each milestone is built.
 

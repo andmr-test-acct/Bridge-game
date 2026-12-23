@@ -1,6 +1,6 @@
 # M19: Usability after the independent review, Acceptance Criteria
 
-**Status:** **M19a (Editing) approved 2026-12-22 (the user)**, AC-M19-01 to 09, with nine criteria, the size target and the seeded-test sizes as written. The earlier criteria it revises are marked in their files. Nine criteria, AC-M19-01 to 09. The questions and answers are in [M19a-questions.md](M19a-questions.md); a *(Qn)* tag marks where a criterion follows an answer. **M19a built (AC-M19-01 to 08) and signed off by the user 2026-12-22 (AC-M19-09).** M19b (First steps) is approved (see its section). Milestone numbers are provisional.
+**Status:** **Done 2026-12-23** (the user). M19b2 (AC-M19-17 to 23) merged in PR #85. Play-test feedback from other players is kept outside M19. **M19a (Editing) approved 2026-12-22 (the user)**, AC-M19-01 to 09, with nine criteria, the size target and the seeded-test sizes as written. The earlier criteria it revises are marked in their files. Nine criteria, AC-M19-01 to 09. The questions and answers are in [M19a-questions.md](M19a-questions.md); a *(Qn)* tag marks where a criterion follows an answer. **M19a built (AC-M19-01 to 08) and signed off by the user 2026-12-22 (AC-M19-09).** M19b (First steps) is approved (see its section). Milestone numbers are provisional.
 
 **Direction:** [../ideas/2026-12-review-direction.md](../ideas/2026-12-review-direction.md) (agreed 2026-12-21). **Review items:** U4 (Erase), U6 (opening grid), U2 (Lay road, the cheaper alternative to pre-built roads), A3 (seeded edit tests), in [../ideas/2026-12-independent-review.md](../ideas/2026-12-independent-review.md).
 
@@ -328,6 +328,8 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - *The test inspects a piece on the 1.5 m bridge, not the 0.5 m one, where every point is within a finger's reach of a joint (the user agreed 2026-12-23).*
   - The single file is at most **362,000 bytes** *(revised 2026-12-23, the user agreed; was M19b1's measured size + 4,000 = 356,898)*. *Measured 2026-12-23:* a throwaway version that passes these tests is 361,697 bytes. From M18b2 this size target is 369,500 bytes (AC-M18-57); the 370,143 limit stays.
 - **AC-M19-22** `[Manual]`. **Your play-test of M19b2,** then the agreed play-test (P1) with 2 or 3 people who have never played, one on a real iPad.
+
+  *Signed off 2026-12-23. The user play-tested M19b2 ("looks good"). Then the user: "other players have played. Feedback is captured in a different thread and won't be part of m19. we can close m19 for now".*
 - **AC-M19-23** `[Browser]` (added 2026-12-23, your play-test; adds to AC-M13-06). **A level always opens in the normal view.** Opening a level or the sandbox closes Force Analysis, by Next level, Level select or the menu, and also when it's the same level again. Back to build after a test still brings it back if it was open (as today).
   - *Checked 2026-12-23 on `d6f95fe`:* with Force Analysis left on in First crossing, Wider gap opened with it on by all three routes tried, with the guide or without.
 
