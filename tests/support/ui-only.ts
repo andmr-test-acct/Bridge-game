@@ -7,6 +7,7 @@ import type { Page } from '@playwright/test';
 import { loadLevel } from '../../src/core/level-schema';
 import { sceneOfInterest } from '../../src/render/scene-of-interest';
 import type { Vec2 } from './hook';
+import { setGrid } from './grid'; // M20a revision
 
 export interface Box {
   minX: number;
@@ -68,9 +69,7 @@ type DesignJson = { joints: { id: string; x: number; y: number }[]; members: { a
 /** Place every member of a design by clicking, material by material (grid set to 0.5 m first). */
 export async function clickDesign(page: Page, design: DesignJson, anchors: { id: string; x: number; y: number }[], toScreen: (p: Vec2) => Vec2) {
   const pos = new Map<string, Vec2>([...anchors, ...design.joints].map((p) => [p.id, { x: p.x, y: p.y }]));
-  const grid = page.locator('[data-testid="grid-size"]'); // M19a revision: set the size by reading the label
-  for (let i = 0; i < 3 && (await grid.textContent()) !== 'Grid 0.5 m'; i++) await grid.click(); // M19a revision
-  if ((await grid.textContent()) !== 'Grid 0.5 m') throw new Error('grid-size never read "Grid 0.5 m"'); // M19a revision
+  await setGrid(page, 0.5); // M20a revision
   let material = '';
   for (const m of design.members) {
     if (m.material !== material) {

@@ -44,6 +44,7 @@ import { Fingers, IPAD } from '../../support/touch';
 import { startLevelById } from '../../support/level-by-id';
 import { RIVER_CROSSING } from '../../support/level-ids';
 import { frozenRiverJson, useFrozenRivers } from '../../support/m16-frozen-browser';
+import { setGrid } from '../../support/grid'; // M20a revision
 
 const build = useTestBuild();
 useFrozenRivers();
@@ -358,12 +359,8 @@ test('AC-M8-13: the guide isn’t drawn while Force Analysis is open, in Test mo
 
 // ---- AC-M8-14 ----
 
-/** Press the grid button until it reads 1 m. */ // M19a revision
-async function oneMetreGrid(page: Page) { // M19a revision
-  const grid = byTestId(page, 'grid-size'); // M19a revision
-  for (let i = 0; i < 3 && (await grid.textContent()) !== 'Grid 1 m'; i++) await grid.click(); // M19a revision
-  await expect(grid).toHaveText('Grid 1 m'); // M19a revision
-} // M19a revision
+/** The 1 m grid. */ // M20a revision
+const oneMetreGrid = (page: Page) => setGrid(page, 1); // M20a revision
 
 // Decision 5: the guide's joints are snap points while it is drawn.
 test('AC-M8-14: with the partial guide, ending a member on its joint T1 makes a new joint exactly there; with the guide off it snaps to the 1 m grid', async ({ page }) => {

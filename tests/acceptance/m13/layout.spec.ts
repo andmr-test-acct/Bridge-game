@@ -248,7 +248,7 @@ for (const [name, size, dims] of VIEWPORTS) {
     test(`AC-M13-03: ${name}: every toolbar control keeps its box in every state and on every level; Cancel keeps its slot; no row starts or ends with a separator`, async ({ page }) => {
       test.setTimeout(240_000);
       const boxes = () =>
-        page.locator('.toolbar [data-testid]').evaluateAll((els) =>
+        page.locator('.toolbar button, .toolbar select').evaluateAll((els) => // M20a revision: the budget's figures aren't controls
           Object.fromEntries(
             els
               .filter((e) => (e as HTMLElement).offsetParent !== null)
@@ -322,18 +322,20 @@ for (const [name, size, dims] of VIEWPORTS) {
       await byTestId(page, 'menu-sandbox').click();
       await expectSame(idle, 'the sandbox');
 
-      const rows = await page.locator('.toolbar > *').evaluateAll((els) =>
-        els.filter((e) => (e as HTMLElement).offsetParent !== null).map((e) => ({ sep: e.classList.contains('sep'), top: Math.round(e.getBoundingClientRect().top) })),
-      );
-      const byRow = new Map<number, boolean[]>();
-      for (const r of rows) byRow.set(r.top, [...(byRow.get(r.top) ?? []), r.sep]);
-      for (const [top, seps] of byRow) {
-        expect(seps[0], `the row at ${top} px starts with a separator`).toBe(false);
-        expect(seps[seps.length - 1], `the row at ${top} px ends with a separator`).toBe(false);
-      }
+      // M20a revision: each separator has a control on both sides, in its own row.
+      const between = await page.locator('.toolbar').evaluate((bar) => {
+        const shown = (sel: string) => [...bar.querySelectorAll<HTMLElement>(sel)].filter((e) => e.offsetParent !== null).map((e) => e.getBoundingClientRect());
+        const controls = shown('button, select');
+        return shown('.sep').map((s) => {
+          const mid = s.top + s.height / 2;
+          const row = controls.filter((c) => c.top < mid && c.bottom > mid);
+          return row.some((c) => c.right <= s.left + 0.5) && row.some((c) => c.left >= s.right - 0.5);
+        });
+      });
+      expect(between, 'a row starts or ends with a separator').not.toContain(false);
     });
 
-    test(`AC-M13-03: ${name}: the HUD sits at the top bar's right end, wide enough for "$99,999 / $99,999 · Members 999 · Over budget" on one line, and overlaps no control`, async ({ page }) => {
+    test(`AC-M13-03: ${name}: the HUD sits at the top bar's right end, wide enough for each of its widest lines, and overlaps no control`, async ({ page }) => {
       await openAt(page, build.url(), size, 'first-crossing');
       const hud = (await page.locator('.hud').boundingBox())!;
       const top = region(await layout(page), 'top-bar').rect;
@@ -345,11 +347,14 @@ for (const [name, size, dims] of VIEWPORTS) {
         probe.style.letterSpacing = cs.letterSpacing;
         probe.style.whiteSpace = 'nowrap';
         probe.style.position = 'absolute';
-        probe.textContent = '$99,999 / $99,999 · Members 999 · Over budget';
         document.body.append(probe);
-        const w = probe.getBoundingClientRect().width;
+        // M20a revision: the figures and the words under them, each on a line (AC-M20-19).
+        const w = ['$99,999 / $99,999', 'Over budget by $11,111 · 999 members'].map((t) => {
+          probe.textContent = t;
+          return probe.getBoundingClientRect().width;
+        });
         probe.remove();
-        return w;
+        return Math.max(...w);
       });
       expect(hud.width, `the HUD (${hud.width} px) fits ${needed} px of text`).toBeGreaterThanOrEqual(needed);
       for (const b of await page.locator('.toolbar button').all()) {

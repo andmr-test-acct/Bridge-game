@@ -58,9 +58,11 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
           const where = `${state}: ${id}`;
           const s = f.style;
           const inToolbar = toolbarIds.has(f.testid);
-          const radius = !vp.touch && inToolbar ? '6px' : '10px';
+          // M20a revision: 8 px in the toolbar. This reads the top left corner, where the grid arrow joins Fit view (all four: AC-M20-18's test).
+          const radius = !inToolbar ? '10px' : id === 'grid-size' ? '0px' : '8px';
           expect(s.radius, `${where}: corners`).toBe(radius);
           for (const side of ['borderTop', 'borderRight', 'borderBottom', 'borderLeft'] as const) expect(s[side].split(' ')[0], `${where}: ${side} width`).toBe('2px');
+          if (inToolbar && ['undo', 'redo', 'clear-design'].includes(id)) continue; // M20a revision: no outline or lip (AC-M20-18)
           if (f.disabled) {
             disabled++;
             expect(s.opacity, `${where}: disabled opacity`).toBe('0.4');
@@ -224,7 +226,7 @@ test('AC-M14-31: the material swatches keep their look inside the restyled butto
     expect(c.border, `${c.id} chip border (pressed ${c.pressed})`).toBe(`1px solid ${INK_RGB}`);
     expect(c.radius, `${c.id} chip corners`).toBe('3px');
     expect(c.shadow, `${c.id} chip takes no lip or ring`).toBe('none');
-    expect(Math.max(c.w ?? 0, c.h ?? 0), `${c.id} chip size (the 12 px chip, M14a)`).toBeLessThanOrEqual(14);
+    expect(Math.max(c.w ?? 0, c.h ?? 0), `${c.id} chip size (a 12 px chip, up to 20 px wide)`).toBeLessThanOrEqual(20); // M20a revision: was 14
   }
   // The restyled button around it is the new look, so this isn't "unchanged because nothing changed".
   const [wood] = await factsOf(page, '[data-testid="material-wood"]');
@@ -285,11 +287,10 @@ test('AC-M14-31: the result title is ink and weight 800 for "Passed!", "Not pass
   expect(titles['over-budget'], 'fixture check: the over-budget form').toMatch(/^Not passed — over budget by \$/);
 });
 
-test('AC-M14-31: the 1024 mouse viewport has compact toolbar buttons too (6 px) and 10 px elsewhere', async ({ page }) => {
+test('AC-M14-31: the 1024 mouse viewport has 8 px corners in the toolbar and 10 px elsewhere', async ({ page }) => {
   await openAt(page, build.url(), V_1024.size, 'first-crossing');
   const [tool] = await factsOf(page, '.toolbar [data-testid="tool-build"]');
-  expect(tool.rect.height, 'fixture check: a compact button, not a 44 px touch one').toBeLessThan(40);
-  expect(tool.style.radius).toBe('6px');
+  expect(tool.style.radius).toBe('8px'); // M20a revision: was a compact button with 6 px
   await useDesign(page, bundledLevelJson('first-crossing').reference);
   await runTest(page);
   const [next] = await factsOf(page, '[data-testid="result-next"]');

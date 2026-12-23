@@ -45,3 +45,53 @@ M20c's new tests are in `tests/acceptance/m20/`, with the shared contract in `te
 - **A flaky test that `main` already has:** AC-M8-04, "once the visit is assisted, showing either guide again doesn't ask" (`m08/confirm.spec.ts:99`), failed 3 times in 60 on unmodified `main`. After the confirmation, the click on the full guide sometimes has no effect. It isn't caused by M20c; it needs its own look.
 
 *CI time:* M20c1, 18 browser tests, about 30 seconds; M20c2, 54, about 1 minute.
+
+# M20a, the toolbar, the budget and the grid
+
+Criteria: `docs/acceptance/M20a-toolbar.md` (AC-M20-17 to 27; approved 2026-12-23). The new tests are in `tests/acceptance/m20/`, beside M20c's: `hud-model`, `grid-intro` and `toolbar-names` (`.test.ts`); `toolbar-places`, `toolbar-look`, `toolbar-fit`, `toolbar-title`, `budget`, `grid-menu`, `grid-note`, `toolbar-guide` and `size-m20a` (`.spec.ts`); helpers in `support/toolbar.ts` and `support/toolbar-labels.ts`. They run once the build adds their criteria to `built` in `tests/milestones.json`.
+
+| Criterion | Tests |
+|---|---|
+| AC-M20-17 places | `toolbar-places.spec` |
+| AC-M20-18 look | `toolbar-look.spec` |
+| AC-M20-19 fits, nothing moves | `toolbar-fit.spec` |
+| AC-M20-20 title | `toolbar-title.spec` |
+| AC-M20-21 budget | `hud-model.test`, `budget.spec` |
+| AC-M20-22, 23 grid menu | `grid-intro.test`, `grid-menu.spec` |
+| AC-M20-24 the message | `grid-intro.test`, `grid-note.spec` |
+| AC-M20-25 the guide and the words | `toolbar-names.test`, `toolbar-guide.spec`, `toolbar-places.spec` |
+| AC-M20-26 size | `size-m20a.spec` |
+| AC-M20-27 | manual |
+
+## Earlier tests: `m20a.patch`
+
+`git apply --3way tests/m20-updates/m20a.patch`, after M20c's two patches. Changed places are marked `M20a revision`.
+
+| File (`tests/acceptance/` unless it says) | For | What changes |
+|---|---|---|
+| `m03/editing`, `m03/placing`, `m08/guide`, `m14/scenery`, `m18/stone-arch-touch`, `m19/opening-grid`, `m19/support/slice2-toolbar.ts`; `tests/e2e/wf01-editing`, `tests/support/ui-only.ts` | AC-M3-16, AC-M12-19, AC-M14-24, AC-M19-04 | the grid is set with `setGrid` (`tests/support/grid.ts`, new; it works before and after M20a) |
+| `m12/layout` | AC-M12-13, 19 | each button is checked against the cost display; the grid menu is G's control |
+| `m13/layout` | AC-M13-03 | the boxes compared are the controls'; the HUD's widest lines; separators are found by place |
+| `m14/chrome-buttons`, `chrome-fit`, `chrome-icons` (`.spec` and `.test`), `hints-show` | AC-M14-31, 33, 34, 35 | corners, the three buttons without an outline, chips up to 20 px, row places, room in the middle, icons, the Hint button's width |
+| `m18/result-panel`, `stone-arch-touch`, `stone-viaduct-touch` | AC-M18-05, 14, 20 | a world level's title in the toolbar |
+| `m19/lay-road-button`, `toolbar-fit`, `support/slice2-toolbar.ts` | AC-M19-06, 08 | Lay road is after the materials; the recorded places are taken again |
+| the size tests in `m18`, `m19` and `m20` | AC-M20-26 | 398,000 bytes (was 392,000); the growth allowed since M20c1 and M20c2 is 6,000 more |
+| `tests/unit/ui/hud.test.ts`, `layout.test.ts` | AC-M20-19, 21 | more fields in `hudModel`; the bar may be 104 px high at any width |
+
+## For the build
+- **`MAIN_BEFORE_M20A`** in `size-m20a.spec.ts`: measure `main` before you start.
+- **`tests/fixtures/m19/toolbar-boxes.json`** isn't in the patch. Take it again on the finished toolbar with the command in `slice2-toolbar.ts`, and look at the change before committing it.
+- **Space** presses no focused button in the game: it pans (`src/ui/input.ts`). So only Enter works the grid menu (AC-M20-23, revised 2026-12-23; the user agreed).
+
+## Checked 2026-12-23, on `main` with M20c1 in it (`d6f0aa3`)
+- **On `main` as it is:** 14 of the 15 logic tests and 61 of the 68 browser tests fail, each for a missing feature. The other eight check what must stay the same (Fit view, what's greyed out, the buttons' words, a resize, the guide's laptop outlines, the texts), so they pass before and after.
+- **Against a throwaway version of M20a** (not pushed): all 15 logic and 68 browser tests pass, the browser ones twice over.
+- **Earlier browser tests with `m20a.patch`,** against the same version: 658 of 668 pass. Nine of the others are size tests, still at M20c1's 386,500 there; `m20c2.patch` and then `m20a.patch` raise them to 398,000. The tenth, AC-M5-22 (`m05/run-end.spec.ts`), is timed by the real clock and failed once on a busy machine; alone it passed 3 times out of 3.
+- **748 unit and integration tests** pass. Of the earlier logic acceptance tests, only the six files nearest the toolbar were run; they pass.
+- **The patch** applies to `main` after `m20c2.patch`, without a clash.
+- **Deliberate faults** in the throwaway version were caught: a click on the scene that also builds, Escape reaching the game, the words touching the bar, and a cut-off outline.
+- **Size:** 389,781 bytes, 5,597 more than `main` (384,184). So about 400 of the 6,000 bytes are spare.
+- **Not checked:** a real iPad.
+- **Again with M20c2 in** (194237e, 390,166 bytes): the patch needed new context in `size-m20c2.spec.ts` (the real measured size); its changes are the same. Types, lint and trace pass, and 14 of the 15 logic tests fail for missing features, as before. The browser tests weren't run again, and the trial version wasn't rebuilt on top of M20c2.
+
+*CI time:* M20a, 68 browser tests, about 1 minute; the logic tests take under 1 s.

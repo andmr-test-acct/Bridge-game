@@ -2,8 +2,8 @@
 // depends on the grid size a level opens on.
 //
 // Contract (docs/acceptance/M19-usability.md, AC-M19-06 and decisions 3 and 11):
-//   data-testid="lay-road" in the toolbar, reading "Lay road", to the right of "tool-erase", inside the box the old Delete
-//   button had (tests/fixtures/m19/toolbar-boxes.json, "delete"). Title when enabled: "Lay Road across the gap in 2 m pieces
+//   data-testid="lay-road" in the toolbar, reading "Lay road", between the materials and "mirror-toggle" (M20a revision;
+//   it was in the old Delete button's place). Title when enabled: "Lay Road across the gap in 2 m pieces
 //   (one undo)". Disabled with any Road member on the bridge: "There's already road on the bridge. Undo or Clear to lay it
 //   again." On a world-pack level (the Stone arch): "The road is part of this puzzle: lay it piece by piece." Also disabled
 //   in Test mode, in the replay and in the compare view.
@@ -15,7 +15,7 @@ import { useDesign } from '../../support/loop';
 import { openReplay } from '../../support/replay';
 import { startLevelById } from '../../support/level-by-id';
 import { Fingers, IPAD, IPAD_LANDSCAPE, mid } from '../../support/touch';
-import { baseline, openForToolbar, type Box } from './support/slice2-toolbar';
+import { openForToolbar } from './support/slice2-toolbar'; // M20a revision
 
 const build = useTestBuild();
 
@@ -32,20 +32,18 @@ async function expectEnabled(page: Page, where: string) {
   await expect(layRoad(page), `${where}: title`).toHaveAttribute('title', TITLE);
 }
 
-test('AC-M19-06: laptop: "Lay road" sits beside Erase in Delete’s old place; on First crossing it lays 4 pieces for $800, then is disabled until Undo', async ({ page }) => {
+test('AC-M19-06: laptop: "Lay road" sits between the materials and Mirror; on First crossing it lays 4 pieces for $800, then is disabled until Undo', async ({ page }) => {
   await openForToolbar(page, build.url(), 'laptop', 'first-crossing');
   await expect(layRoad(page)).toHaveText('Lay road');
   await expectEnabled(page, 'an empty bridge');
 
-  const slot: Box = baseline().laptop['first-crossing'].delete;
+  // M20a revision: after the materials and before Mirror, on their row (AC-M20-17). It was beside Erase, in Delete's old place.
   const lay = (await layRoad(page).boundingBox())!;
-  const erase = (await byTestId(page, 'tool-erase').boundingBox())!;
-  expect(lay.x, 'to the right of Erase').toBeGreaterThanOrEqual(erase.x + erase.width);
-  expect(Math.abs(lay.y - slot.y), 'on the row Delete was on').toBeLessThanOrEqual(0.5);
-  for (const [name, b] of [['Erase', erase], ['Lay road', lay]] as const) {
-    expect(b.x, `${name} inside Delete's old space (left)`).toBeGreaterThanOrEqual(slot.x - 0.5);
-    expect(b.x + b.width, `${name} inside Delete's old space (right)`).toBeLessThanOrEqual(slot.x + slot.width + 0.5);
-  }
+  const cable = (await byTestId(page, 'material-cable').boundingBox())!;
+  const mirror = (await byTestId(page, 'mirror-toggle').boundingBox())!;
+  expect(lay.x, 'to the right of the materials').toBeGreaterThanOrEqual(cable.x + cable.width);
+  expect(lay.x + lay.width, 'to the left of Mirror').toBeLessThanOrEqual(mirror.x + 0.5);
+  expect(Math.abs(lay.y - cable.y), 'on their row').toBeLessThanOrEqual(0.5);
 
   await layRoad(page).click();
   expect(await roads(page)).toHaveLength(4);

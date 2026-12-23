@@ -13,9 +13,9 @@ import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
 const LIMIT = 430_000; // M20c1 revision: was 410_000
-const TARGET_M19B1 = 392_000; // M20c2 revision: was 386_500
+const TARGET_M19B1 = 398_000; // M20a revision: was 392_000
 
-test('AC-M19-15: dist-single/bridge-game.html, with M19b1 in it, is at most 392,000 bytes and within the 430,000 limit', () => { // M20c2 revision (was 386,500)
+test('AC-M19-15: dist-single/bridge-game.html, with M19b1 in it, is at most 398,000 bytes and within the 430,000 limit', () => { // M20a revision (was 392,000)
   const file = requireBuild('single');
   const html = fs.readFileSync(file, 'utf8');
   for (const id of ['hint-why-toggle', 'analysis-prompt', 'analysis-mode-note']) expect(html.includes(id), `fixture check: a build with ${id}`).toBe(true);
