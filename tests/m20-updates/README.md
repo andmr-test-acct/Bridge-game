@@ -81,7 +81,7 @@ Criteria: `docs/acceptance/M20a-toolbar.md` (AC-M20-17 to 27; approved 2026-12-2
 ## For the build
 - **`MAIN_BEFORE_M20A`** in `size-m20a.spec.ts`: measure `main` before you start.
 - **`tests/fixtures/m19/toolbar-boxes.json`** isn't in the patch. Take it again on the finished toolbar with the command in `slice2-toolbar.ts`, and look at the change before committing it.
-- **Space** presses no focused button in the game: it pans (`src/ui/input.ts`). See the open question at the top of the Enter test in `grid-menu.spec.ts`.
+- **Space** presses no focused button in the game: it pans (`src/ui/input.ts`). So only Enter works the grid menu (AC-M20-23, revised 2026-12-23; the user agreed).
 
 ## Checked 2026-12-23, on `main` with M20c1 in it (`d6f0aa3`)
 - **On `main` as it is:** 14 of the 15 logic tests and 61 of the 68 browser tests fail, each for a missing feature. The other eight check what must stay the same (Fit view, what's greyed out, the buttons' words, a resize, the guide's laptop outlines, the texts), so they pass before and after.
@@ -91,6 +91,7 @@ Criteria: `docs/acceptance/M20a-toolbar.md` (AC-M20-17 to 27; approved 2026-12-2
 - **The patch** applies to `main` after `m20c2.patch`, without a clash.
 - **Deliberate faults** in the throwaway version were caught: a click on the scene that also builds, Escape reaching the game, the words touching the bar, and a cut-off outline.
 - **Size:** 389,781 bytes, 5,597 more than `main` (384,184). So about 400 of the 6,000 bytes are spare.
-- **Not checked:** M20c2, which isn't built yet, and a real iPad. Run everything again once M20c2 is in `main`.
+- **Not checked:** a real iPad.
+- **Again with M20c2 in** (194237e, 390,166 bytes): the patch needed new context in `size-m20c2.spec.ts` (the real measured size); its changes are the same. Types, lint and trace pass, and 14 of the 15 logic tests fail for missing features, as before. The browser tests weren't run again, and the trial version wasn't rebuilt on top of M20c2.
 
 *CI time:* M20a, 68 browser tests, about 1 minute; the logic tests take under 1 s.

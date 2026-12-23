@@ -142,6 +142,7 @@ The nine levels, in play order: 1 Stone arch, 2 Covered wooden truss, 3 Stone vi
   - When `packOpened` is set, the panel shows **"New: Bridges of the world is open"** (`result-pack-opened`) in its left column, and the buttons don't move `(check in play-test)`. The Level select button keeps its label.
   - On the second pack's levels, Next level goes to the next level **of that pack**. At a pack's last level there's no Next level button; Back to build and Level select are there, and the main button is **Bridge book** (`result-bridge-book`, AC-M18-18). At Last crossing (the main pack's last level) nothing changes: no Next level, Back to build is the main button. *Revised 2026-12-18 (the user agreed; Bridge book at a pack's last level). Before: "there's no Next level button; Back to build is the main button … (M18b replaces this with 'Bridge book')". The test for this bullet is written to the revised text, so no copy is needed; until M18b1 is built, the Bridge book part is checked by AC-M18-18's test only.*
   - The top bar and the result title read "Level 1 · <name>", with the pack label beside them on the second pack's levels `(check in play-test)`.
+  - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* in the toolbar, a world level's title is "Bridges of the world 1" with "Stone arch" under it (AC-M20-20). The result panel doesn't change.
 
 #### The toolbar
 - **AC-M18-06** `[Logic]` + `[Browser]` (§3, §6; M12, M13). **A pack-scoped toolbar.**
@@ -346,6 +347,7 @@ None on its own: M18a1 changes nothing you can see in the shipped game. Its manu
   - **The grid:** when the level opens, the `grid-size` button reads **"Grid 0.25 m"** and `getEditor().gridSize` is 0.25. *Added 2026-12-19 (the user: open on the 0.25 m grid).*
   - Placing a joint **more than 0.75 m above the road** by touch (for example at (1.5, 1)) is refused with "Outside the build area"; placing one at (1.25, 0.5) is accepted. *Clarified 2026-12-19 (test-writer: points near the bank keep every new member within its length limit; first written as (6, 1) and (6, 0.5)).* *Revised 2026-12-19 (the user). Before: "Placing a joint above the road by touch is refused".*
   - Hint 4's Load into editor gives the reference; testing it, the car crosses and the result panel shows "Passed!" with no Next level button (it's the pack's last level in M18a; AC-M18-05).
+  - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* in the toolbar, a world level's title is "Bridges of the world 1" with "Stone arch" under it (AC-M20-20). `grid-size` still reads "Grid 0.25 m".
 - **AC-M18-15** `[Manual]`. **Play-test of M18a** (the checks below).
 
 ### Implementation tests expected (M18a2)

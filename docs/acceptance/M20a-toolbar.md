@@ -1,6 +1,6 @@
 # M20a: The toolbar, the budget and the grid, Acceptance Criteria
 
-**Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted ("Answers", at the end). **Failing tests written 2026-12-23,** in `tests/acceptance/m20/`, with a patch to earlier tests; `tests/m20-updates/README.md` has what was checked. One question is open, at the end.
+**Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted ("Answers", at the end). **Failing tests written 2026-12-23,** in `tests/acceptance/m20/`, with a patch to earlier tests; `tests/m20-updates/README.md` has what was checked.
 
 **Goal:** you find each control beside the ones you use with it, see at a glance how much of the budget is left, and only meet the grid when a level needs it.
 
@@ -113,7 +113,7 @@
   - **A click or tap on the scene** closes the panel and does nothing else: no joint, piece, pier or selection. *(Answer 4)*
   - **A click or tap on another button** closes the panel, and the button does its job. Pressing the arrow again closes it.
   - It also closes when a test starts, a dialog or the compare view opens, you leave the level, or the window changes size.
-  - **By keyboard:** Enter or Space on the arrow opens the panel and moves the focus to the size in use. Tab moves between the sizes, and Enter or Space chooses. Closing it returns the focus to the arrow. Opened by mouse or touch, the focus stays where it was, so shortcuts still work.
+  - **By keyboard:** Enter on the arrow opens the panel and moves the focus to the size in use. Tab moves between the sizes, and Enter chooses. *Revised 2026-12-23 (the user agreed; found writing the tests): it said "Enter or Space", but Space pans the view and presses no button in the game (AC-M2-07).* Closing it returns the focus to the arrow. Opened by mouse or touch, the focus stays where it was, so shortcuts still work.
   - **Screen readers:** the arrow is "Grid 0.25 m", with `aria-expanded` true or false. The panel is a group named "Grid spacing", and each size says whether it's on (`aria-pressed`).
 
 - **AC-M20-24** `[Logic]` + `[Browser]` (agreed 3). **The grid is introduced once, where it matters.**
@@ -164,7 +164,7 @@
 
 ## Earlier criteria these change (agreed 2026-12-23)
 
-IDs don't change. The M3, M12, M13 and M14 criteria are marked "*Revised 2026-12-23 (M20a; the user agreed)*" in their own files. **Still to mark, once M20c2 is in `main`:** AC-M18-05 and 14, and AC-M19-04, 06 and 08. The M20c build is changing those two files. The size targets are marked by the build.
+IDs don't change. They are all marked "*Revised 2026-12-23 (M20a; the user agreed)*" in their own files. The size targets are marked by the build.
 
 | Criterion | Now | After |
 |---|---|---|
@@ -236,8 +236,4 @@ Two shared helpers press the grid button too and need the same change, though th
 7. **The changes to earlier criteria and their tests** are agreed, as listed above.
 8. **The updated mock-ups** are right.
 9. **On the iPad, at least 3 px clear** between the budget bar and the words under it, with the 8 px under Test kept (raised by the design-review chat).
-
-## Open question (found writing the tests, 2026-12-23)
-**Space on the grid arrow.** AC-M20-23 says Enter **or Space** opens the menu and chooses a size. But Space presses no focused button anywhere in the game: holding it pans the view, so the game stops it on purpose (AC-M2-07, `src/ui/input.ts`).
-- **Recommended:** Enter only, like every other toolbar button. AC-M20-23 would lose "or Space". The tests check Enter only for now.
-- *Alternative:* Space works on the grid arrow and its menu alone. It costs a few of the 400 bytes left, and one more test.
+10. **Enter only** opens the grid menu and chooses a size from the keyboard, not Space (asked while writing the tests).

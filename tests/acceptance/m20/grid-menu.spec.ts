@@ -175,8 +175,7 @@ test.describe('laptop, by keyboard', () => {
     expect((await editor(page)).selection, 'the selection stays').toEqual(selected);
   });
 
-  // OPEN QUESTION (2026-12-23): the criterion says "Enter or Space", but Space presses no focused button anywhere in the game: it pans the
-  // view (src/ui/input.ts). Only Enter is checked until the user has decided.
+  // Enter only (the user, 2026-12-23): Space presses no focused button anywhere in the game, because it pans the view (src/ui/input.ts).
   test('AC-M20-23: Enter opens it on the size in use; Tab moves; choosing or closing returns to the arrow', async ({ page }) => {
     await openToolbar(page, build.url(), 'first-crossing');
     await arrow(page).focus();

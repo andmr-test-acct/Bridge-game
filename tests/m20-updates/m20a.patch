@@ -820,7 +820,7 @@ index 93197cd..4d80529 100644
    const html = fs.readFileSync(file, 'utf8');
    for (const text of ['menu-continue', 'screen-scenery']) expect(html.includes(text), `fixture check: a build with ${text}`).toBe(true);
 diff --git a/tests/acceptance/m20/size-m20c2.spec.ts b/tests/acceptance/m20/size-m20c2.spec.ts
-index d0f15dd..deee1f5 100644
+index 490752c..aca7a37 100644
 --- a/tests/acceptance/m20/size-m20c2.spec.ts
 +++ b/tests/acceptance/m20/size-m20c2.spec.ts
 @@ -8,12 +8,12 @@ import { expect, test } from '@playwright/test';
@@ -831,8 +831,8 @@ index d0f15dd..deee1f5 100644
 -const GROWTH_M20C2 = 6_000;
 +const TARGET_M20C2 = 398_000; // M20a revision: was 392_000
 +const GROWTH_M20C2 = 12_000; // M20a revision: was 6_000; M20a adds up to 6,000
- // FOR THE BUILD: measure dist-single/bridge-game.html on main after M20c1 is merged and lower this to it (386,500 is M20c1's limit).
- const MAIN_BEFORE_M20C2 = 386_500;
+ // Measured 2026-12-23 on main after M20c1 was merged (d6f0aa3).
+ const MAIN_BEFORE_M20C2 = 384_184;
  
 -test('AC-M20-15: dist-single/bridge-game.html, with the new level selection in it, is at most 392,000 bytes and 6,000 more than before', () => {
 +test('AC-M20-15: dist-single/bridge-game.html, with the new level selection in it, is at most 398,000 bytes and 6,000 more than before', () => { // M20a revision (was 392,000)
