@@ -236,7 +236,7 @@ After the win panel was rearranged, the 281 tests nearest to it ran again: no ne
 | `m20/toolbar-fit`, `toolbar-places` | 3 | The same, and the Next button's words |
 | the size tests | 11 | 400,000 |
 
-**Logic tests** (the 719 of M5 to M8, M13, M14, M19 and M20): 717 pass. One failed because the throwaway version put the best cost in `ResultInfo` (AC-M8-21), which is why the Conventions keep it out. The other is the throwaway toolbar's. `m14/chrome-icons.test.ts` will also need its list changed when Back to build loses its icon. The logic tests of the other milestones weren't run.
+**Logic tests** (the 719 of M5 to M8, M13, M14, M19 and M20): 717 pass. One failed because the throwaway version put the best cost in `ResultInfo` (AC-M8-21), which is why the Conventions keep it out. The other is the throwaway toolbar's. `m14/chrome-icons.test.ts` will also need its list changed when Back to build loses its icon. *Run again on M20a's real toolbar with the three changes, and M10, M11, M15, M16 and M18 added:* 1,038 of 1,039 pass, and the one failure is AC-M8-21's, as above. River crossing's new description changes no earlier test. (Heavy river's was checked with the 450 tests nearest to it.) The logic tests of M2 to M4, M9 and M12 weren't run.
 
 ## What depends on M20a's finished toolbar
 **Already checked on M20a's build** (`de32c9f`, 2026-12-23): the two bar heights, the title and the outcome in the widest font, the camera, the double click, the focus, every panel height, the piers and the size. All the numbers in this file hold there.
