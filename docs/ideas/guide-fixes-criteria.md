@@ -1,6 +1,6 @@
 # Guide fixes: acceptance criteria
 
-**Status: all ten decisions agreed by the user, 2026-12-23** (1 and 3 to 10 as recommended; 2 with an added line about Clear). The texts and criteria below are the agreed ones. Build order row 6a: after M18b2, before the play-test with new players. It covers points 1, 2, 3 and 5 of the onboarding review. Nothing in the approved files has changed yet: they're marked in the same pull request as the tests and code. Next: the failing tests.
+**Status: all ten decisions agreed by the user, 2026-12-23** (1 and 3 to 10 as recommended; 2 with an added line about Clear). The texts and criteria below are the agreed ones. Build order row 6a: straight after M18b2. It covers points 1, 2, 3 and 5 of the onboarding review. Nothing in the approved files has changed yet: they're marked in the same pull request as the tests and code. Next: the failing tests.
 
 **In:** the words on the guide's card in First crossing, one fix to where mark 2 sits (decision 5), and Skip after a win.
 **Out:** Force Analysis's step (review point 4: it waits for the play-test). Physics, scoring, unlocking, the replay, hints and the save format. Level 2 (Wider gap) never shows the guide, and that stays (AC-M19-19).
