@@ -2,7 +2,8 @@
 
 ## M21 (save resilience): built on `claude/bridge-m21-build`, no PR yet (2026-12-23)
 - **What:** `Progress` (readable design, best and record checks; a newer save is left alone; copy before dropping; failed writes retried), `isReadableDesign`/`isDesign` in `core/design.ts`, `game.ts` (opening writes nothing; a saved bridge that doesn't fit opens empty), `ui/storage-notice.ts`; `layout-dom.ts` places the notice under the toolbar and moves what's at the top of the scene below it.
-- **Size:** 397,559 bytes (+2,488 on 395,071; limit 397,571 and 398,000). Re-measure after M20b merges.
+- **Size:** 397,545 bytes (+2,474 on 395,071; AC-M21-08 passes). Merged with M20b (3234bd8): 399,910 (+2,494 on M20b's 397,416).
+- **Open, for the user (size limits clash):** today AC-M20-15 (396,184) and AC-M20-26 (396,166) fail. After M20b they still fail (399,784 and 399,766), as do M20b's own growth limit (398,671) and AC-M21-08's 398,000. The 400,000 targets pass with 90 to spare. No test or criterion was changed.
 - **Judgement calls:** a piece on a pier slot that isn't bought counts as not fitting (it can't be drawn); with Force Analysis open the notice sits under its bar.
 - **Merging with M20b:** one code conflict, in `layout-dom.ts`: take M20b's side (no floating Test bar) and keep the compare view's `below` offset.
 - **Left:** sign-off (lines to paste are in the build chat's report); iPad check owed.
