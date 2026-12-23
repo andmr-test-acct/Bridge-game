@@ -106,3 +106,6 @@ What the build chat's feedback and the user's play-testing taught us about how t
 - **Don't pipe a tracked run into `head`.** **Evidence:** `npm run test:frozen -- … | head -5` killed the run with SIGPIPE; the status said "DIED". **Rule:** start frozen runs plainly in the background and read the log.
 - **A hidden element is still on the page.** **Evidence:** M18b1's tests count elements (`toHaveCount(0)`), so `hidden` buttons and dialogs failed them. **Rule:** where a test says "no X", build X only while it applies.
 
+
+## 14. From M18b2 (added 2026-12-23)
+- **`optimize-level --write` also starts from the level's known designs.** **Evidence:** the Railway truss criterion fixes its budget from a plain run ($23,860); with the known designs as starts the tool found $22,744 and would have moved the budget. **Rule:** where a criterion's figure comes from a plain run, set the known-designs file aside for the `--write`, and say what the other run finds.
