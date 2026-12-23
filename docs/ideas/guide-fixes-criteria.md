@@ -1,6 +1,6 @@
-# Guide fixes: draft acceptance criteria
+# Guide fixes: acceptance criteria
 
-**Status: DRAFT 2026-12-23. The user agreed decisions 1 and 3 to 10 as recommended the same day; decision 2 is open** (they asked whether the text should also offer Clear, for a player left with badly placed pieces). Build order row 6a: after M18b2, before the play-test with new players. It covers points 1, 2, 3 and 5 of the onboarding review. Nothing in the approved files has changed yet.
+**Status: all ten decisions agreed by the user, 2026-12-23** (1 and 3 to 10 as recommended; 2 with an added line about Clear). The texts and criteria below are the agreed ones. Build order row 6a: after M18b2, before the play-test with new players. It covers points 1, 2, 3 and 5 of the onboarding review. Nothing in the approved files has changed yet: they're marked in the same pull request as the tests and code. Next: the failing tests.
 
 **In:** the words on the guide's card in First crossing, one fix to where mark 2 sits (decision 5), and Skip after a win.
 **Out:** Force Analysis's step (review point 4: it waits for the play-test). Physics, scoring, unlocking, the replay, hints and the save format. Level 2 (Wider gap) never shows the guide, and that stays (AC-M19-19).
@@ -15,8 +15,8 @@ Checked against `main` at `eda9878`. "Prototype" means a scratch copy of `guide.
 - The card says why the tops need joining. It says the road folded only after a run where it did.
 - No Skip after a win. Triangles get the credit only if the bridge uses them.
 
-## 2. Decisions for you
-Answer in one message, for example "all as recommended, except 5 (b)".
+## 2. The decisions (agreed 2026-12-23)
+The recommended option was agreed each time; 2 gained a second line.
 
 1. **Name and home.** M19 is closed.
    - (a) **"Guide fixes", a new section at the end of `M19-usability.md`**, with M19 still done. The replay fix was handled this way. IDs carry on from AC-M19-28, and the criteria, tests and code reach `main` in one PR. **Recommended:** the texts being changed are in that file.
@@ -25,11 +25,12 @@ Answer in one message, for example "all as recommended, except 5 (b)".
 
 2. **The words when a piece starts in the wrong place** *(check in play-test)*.
    - (a) **"Press Esc, then start at 1. 0 of 4 triangles done."** It keeps the count while you build triangles. **Recommended:** short, and it doesn't blame you. You can also get here by clicking the right marks (section 3), so "wrong joint" would be unfair.
+   - **Added by the user's question (agreed 2026-12-23):** if there's already wood on the bridge, a second line says "Want to start again? Press **Clear**." It helps a player left with badly placed pieces. It isn't in the main text, because often nothing has been placed yet, and it could cost good triangles. Clear asks first, can keep the road, and Undo brings everything back.
    - (b) The same without the count.
    - (c) With a reason first: "You can't finish the triangle from here. Press Esc, then start at 1."
 
 3. **The second line, "To stop laying wood, press Esc."**, while the main text already says Esc.
-   - (a) **Hide it in that state only. Recommended:** otherwise the card says it twice.
+   - (a) **Hide it in that state only. Recommended:** otherwise the card says it twice. The line about Clear (decision 2) takes its place when there's wood on the bridge.
    - (b) Keep it always, as AC-M19-18 says today.
 
 4. **Which triangle the guide wants next.** Say you start at the third road piece while the first has no triangle.
@@ -58,7 +59,7 @@ Answer in one message, for example "all as recommended, except 5 (b)".
    - (b) Leave it.
 
 10. **File size.** The limit after M18b2 is 370,000 bytes, with about 1,500 to spare.
-    - (a) **At most 1,000 bytes more than M18b2 measures, and still within 370,000. Recommended.** My estimate is 600 to 800 (section 3).
+    - (a) **At most 1,000 bytes more than M18b2 measures, and still within 370,000. Recommended.** My estimate is 700 to 900 (section 3), with the line about Clear.
     - (b) Only the 370,000 limit.
 
 ---
@@ -121,7 +122,8 @@ So it also happens **at a numbered point**, and **after correct clicks**.
 | `tops`, Wood in hand | Now join the tops: click 1, 2, 3 and 4. | Join the tops so the triangles can't tip over: click 1, 2, 3 and 4. | Join the tops so the triangles can't tip over: tap 1, 2, 3 and 4. |
 | `tops`, laying from 2 with 1 next | Now join the tops: click 1, 2, 3 and 4. | Now click 1. | Now tap 1. |
 | `tops`, the piece starts where it doesn't help | Now join the tops: click 1, 2, 3 and 4. | Press **Esc**, then start at {n}. | Tap **Cancel**, then start at {n}. |
-| Second line, in both "doesn't help" rows | To stop laying wood, press **Esc**. | *none* | *none* |
+| Second line, in both "doesn't help" rows, no wood on the bridge yet | To stop laying wood, press **Esc**. | *none* | *none* |
+| Second line, in both "doesn't help" rows, with wood on the bridge (always so in `tops`) | To stop laying wood, press **Esc**. | Want to start again? Press **Clear**. | Want to start again? Tap **Clear**. |
 | `done`, every road piece has a triangle and the tops are joined | You built a bridge! Triangles kept it from folding. Press **Next level** to carry on. | *no change* | |
 | `done`, any other bridge | the same | You built a bridge! Press **Next level** to carry on. | |
 
@@ -160,7 +162,8 @@ Each is marked "*Revised 2026-12-23 (onboarding review; the user agreed)*" in it
     - It holds wherever the piece starts: a road joint further on, a joint of your own, mid-air, or a numbered point whose sides are already done.
     - It holds after correct clicks too, when the triangle you just finished doesn't lead to the next one.
     - By touch, Cancel is outlined, as today.
-  - **The second line** ("To stop laying wood, …") shows all the while wood is being laid, except when the main text already says how to stop.
+  - **The second line** ("To stop laying wood, …") shows all the while wood is being laid, except when the main text already says how to stop. Then, if there's any wood on the bridge, it says "Want to start again? Press **Clear**." (touch: "Tap **Clear**."); with no wood on the bridge there's no second line. The piece being laid doesn't count as wood on the bridge.
+    - Clear (`clear-design`) isn't outlined: it's an offer, not the next step. It works as today: it stops the piece, asks first, and can keep the road (AC-M8-24, AC-M13-10). Afterwards the card follows the bridge that's left.
   - **While you lay from a point and 1 is next,** the text is "Now click 1."
   - **Your own joint takes mark 2** only if a piece of wood (2 m) can reach it from both ends of the road piece. Otherwise mark 2 stays 1.5 m above the middle.
     - *Probed 2026-12-23:* a leg from (0, 0) to (0.5, 1.5), then the card followed from there → "win (reached_goal)", with the stray leg still on.
@@ -169,13 +172,13 @@ Each is marked "*Revised 2026-12-23 (onboarding review; the user agreed)*" in it
   - The guide still places, tests and chooses nothing. You can ignore the card and place a piece anywhere.
 
 - **AC-M19-21** `[Browser]` (AC-M13-01 and 03), revised. **It fits.** The rules and places don't change. They also cover the new texts:
-  - "The road folded at its joints…", "Join the tops so…" (also with a hint open), both "start at {n}" texts, and both `done` texts beside the result.
+  - "The road folded at its joints…", "Join the tops so…" (also with a hint open), both "start at {n}" texts (with the line about Clear), and both `done` texts beside the result.
   - Checked at 1280 × 720 and 1024 × 768, as now. 1280 × 720 is smaller than a 1366 × 768 laptop both ways, so that one is covered.
   - By touch, Skip is at least 44 × 44 px wherever it shows. Measure it before the win: afterwards it's hidden.
   - With four or eight road pieces, no new text is longer than today's longest (the `forces` text).
 
 ### New criteria
-- **AC-M19-29** `[Browser]` (AC-M14-27). **Size.** The single file is at most **1,000 bytes** larger than M18b2 measured, and at most **370,000** (AC-M18-57's limit, which doesn't go up). *The 1,000 is a target. The estimate is 600 to 800, to be measured in the build.*
+- **AC-M19-29** `[Browser]` (AC-M14-27). **Size.** The single file is at most **1,000 bytes** larger than M18b2 measured, and at most **370,000** (AC-M18-57's limit, which doesn't go up). *The 1,000 is a target. The estimate is 700 to 900, to be measured in the build.*
 - **AC-M19-30** `[Manual]`. **Your play-test of the guide fixes,** on a laptop and an iPad (section 8), before new players try it.
 
 *CI time budget (estimate):* about 1.5 minutes of new tests: three browser tests at 15 to 30 seconds each, and logic tests under 5 seconds. No acceptance job gets near 20 minutes because of it.
@@ -186,6 +189,7 @@ Each is marked "*Revised 2026-12-23 (onboarding review; the user agreed)*" in it
 
 | Case | What happens |
 |---|---|
+| **You press Clear while a piece is being laid** | The piece stops and Clear asks. "Clear the structure (keep the road)" goes back to `triangles` with "0 of 4 triangles done"; "Clear everything" goes back to `road`; Cancel leaves the bridge as it was, with a mark next |
 | **Undo mid-step** | Undo also stops the piece you're laying (as today). The card goes back to what your bridge needs, with a mark next. It never says "Press Esc" with nothing being laid |
 | **Erase mid-step** | Choosing Erase stops the piece too. The card says "Press **Build**." |
 | **You erase a triangle later** | Back to `triangles`. "The road folded…" shows only if your last test was a fold |
@@ -211,7 +215,7 @@ Each is marked "*Revised 2026-12-23 (onboarding review; the user agreed)*" in it
 | File | Change |
 |---|---|
 | `m19/support/guide-texts.ts` | The new texts |
-| `m19/guide-step.test.ts` | `fell` in the contract; the folded, stuck and `done` cases. * "A piece started somewhere that doesn't help" now expects the new text and no second line. * "Your own top counts" uses a top at (1, 2), which can't be built (2.24 m), so it needs another height |
+| `m19/guide-step.test.ts` | `fell` in the contract; the folded, stuck and `done` cases. * "A piece started somewhere that doesn't help" now expects the new text, with no second line on a bare road and the line about Clear once there's wood. * "Your own top counts" uses a top at (1, 2), which can't be built (2.24 m), so it needs another height |
 | the same, "the count never passes its total" | **It looks for "of 4 done", so it would pass without checking anything.** Update the pattern |
 | `m19/guide-panel.spec.ts`, `guide-path.spec.ts`, `guide-once.spec.ts` | "The road folded…" after a real fall. The old text stays where a bridge is loaded without a test |
 | `m19/guide-fit.spec.ts` | The new texts. **It measures Skip after the win, where it would now be hidden and quietly not checked,** so measure it earlier |
@@ -225,11 +229,12 @@ Each is marked "*Revised 2026-12-23 (onboarding review; the user agreed)*" in it
 - **Logic:**
   - every row of section 4, mouse and touch;
   - every row of section 3's first table;
+  - the line about Clear: shown only when the piece starts where it doesn't help and there's wood on the bridge; never on a bare road, and never with a mark next;
   - "never stuck" over made-up bridges and starts;
   - following only the card, from each awkward start, gets past `tops`;
   - the four cases where "folded" must not show.
 - **Integration:** the game sets `fell` for a fold, and not when a piece breaks.
-- **Browser:** start at the wrong joint in `triangles` and in `tops`, by mouse with Esc, and by touch with Cancel (two tests). A win with no road triangles: the text, and no Skip (one test).
+- **Browser:** start at the wrong joint in `triangles` and in `tops`, by mouse with Esc, and by touch with Cancel (two tests). One of them also presses Clear, keeps the road, and checks the card is back at "0 of 4 triangles done". A win with no road triangles: the text, and no Skip (one test).
 - **New fixture:** a bridge that wins with no triangle on any road piece. It's `other-shape` without M15, plus a joint at (5, -1) joined to (4, 0), (6.5, -1.5) and (3, -1).
 
 ---
@@ -241,7 +246,8 @@ Each is marked "*Revised 2026-12-23 (onboarding review; the user agreed)*" in it
 2. Take Wood and start at the wrong joint on purpose, in the triangles and then the tops. Is it clear what to do, by mouse and by touch?
 3. Miss 2 by one square. Can you get back on the way from the card alone?
 4. Do the triangles from right to left. Does "Press Esc" feel helpful, or like nagging (decision 4)?
-5. Win. Does the card feel finished without Skip?
+5. Leave a few bad pieces on the bridge and start in the wrong place again. Do you notice the line about Clear, and is it clear that you can keep the road?
+6. Win. Does the card feel finished without Skip?
 
 **The play-test with new players**
 - Does anyone get stuck laying wood? What do they press first?
