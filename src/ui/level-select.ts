@@ -90,10 +90,12 @@ export function mountLevelSelect(game: Game): { screen: HTMLElement; update(show
             const row = el('span', { class: l.stars ? 'level-stars' : 'level-stars level-unplayed', 'aria-label': stars }, l.stars ? '' : stars);
             if (l.stars) row.append(...starElements('level-star', starStates(l.ownStars, l.stars), 16));
             const body = el('span', { class: 'level-body' });
-            body.append(el('span', { class: 'level-name' }, l.name), row, el('span', { class: 'level-assisted', 'data-testid': 'level-tile-assisted' }));
+            body.append(el('span', { class: 'level-name' }, l.name), row);
             tile.append(pictureOf(l.id), number, body);
             pictured.push(l.id);
           }
+          // The slot for an assisted badge is on every card, locked ones too (AC-M6-08).
+          tile.append(el('span', { class: 'level-assisted', 'data-testid': 'level-tile-assisted' }));
           if (l.id === next) {
             const mark = el('span', { class: 'level-next', 'data-testid': 'level-next' });
             mark.innerHTML = PLAY;
