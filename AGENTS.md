@@ -4,7 +4,7 @@ You are a **build session** working beside Claude Code sessions. Read `CLAUDE.md
 
 ## Your job
 - Build one small, agreed task at a time, in `src/` or `tools/`, test-first. The task prompt sets the scope. If it needs more than that, stop and say so.
-- You don't plan milestones (a sandbox exception is proposed below, not yet in force). Approved criteria (`docs/acceptance/`) and acceptance tests (`tests/acceptance/`) are inputs: never change them, or their fixtures, without the user's agreement. If one looks wrong, stop and explain, with a proposed change.
+- You don't plan milestones, except the sandbox milestone (trial, below). Approved criteria (`docs/acceptance/`) and acceptance tests (`tests/acceptance/`) are inputs: never change them, or their fixtures, without the user's agreement. If one looks wrong, stop and explain, with a proposed change.
 - Within that scope, make routine implementation decisions yourself (names, file layout, helper functions, test structure), following the code around you. Mention any that matter in your summary. Stop and ask only when a choice would change the scope, what the player sees beyond what was asked, a criterion, an approved test or a number.
 
 ## Two kinds of task
@@ -13,8 +13,8 @@ You are a **build session** working beside Claude Code sessions. Read `CLAUDE.md
 
 If the prompt doesn't say which it is and names no criteria, treat it as standalone maintenance.
 
-## Sandbox milestone (proposed trial, 2026-12-23; not in force)
-**Not in force yet:** the user activates it when authorising the trial. Until then, the rest of this file applies unchanged. Background: `docs/ideas/2026-12-sandbox-sb0-response.md` §2a and `docs/ideas/2026-12-sandbox-sb0-answers.md`; decisions in `docs/sandbox/decisions.md`.
+## Sandbox milestone (trial, in force from 2026-12-23)
+Authorised by the user on 2026-12-23 (decision F); reviewed after slice (a). Background: `docs/ideas/2026-12-sandbox-sb0-response.md` §2a and `docs/ideas/2026-12-sandbox-sb0-answers.md`; decisions in `docs/sandbox/decisions.md`.
 
 For the sandbox milestone only, you write its criteria and failing tests, and build it. The task prompt says which phase you're in.
 - **One phase per session, never combined, each from the latest `main`:**
