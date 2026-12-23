@@ -105,6 +105,38 @@ crossing once it's built. None of them reads the level note there, so they aren'
 
 **Contract for the build:** merge `tests/support/hook-m19b2.ts` (`getGuide()`) into `hook.ts`.
 
+## slice6: M19b2 after its play-test (AC-M19-17 to 21 and 23), a patch for `claude/bridge-m19b2-build`
+
+It applies to the build branch (checked on `a8fb61c`, slice5 already in), not to `main`. From the build branch:
+
+```
+git fetch origin claude/zen-babbage-k1ajse
+git show origin/claude/zen-babbage-k1ajse:tests/m19-updates/slice6.patch | git apply --3way
+git show origin/claude/zen-babbage-k1ajse:docs/acceptance/M19-usability.md   # the revised criteria (AC-M19-17 on)
+```
+
+| File (`tests/acceptance/m19/` unless it says) | For | What changes |
+|---|---|---|
+| `guide-step.test.ts`, `support/guide-texts.ts` | AC-M19-17, 18 | the new texts and steps, `note`, `outline` and `marks` in what `guideStep` returns; strange bridges |
+| `guide-panel.spec.ts`, `support/guide.ts`, `tests/support/hook-m19b2.ts`, `tests/support/hook.ts` | AC-M19-18 | the welcome card, the card, numbered marks (`getGuide().marks`, was `rings`), the pulse, the wood ending by itself, the steps beside a result |
+| `guide-once.spec.ts` | AC-M19-19 | when the welcome card shows |
+| `guide-path.spec.ts` | AC-M19-20 | starts at the welcome card; taps the marks in order |
+| `guide-fit.spec.ts` | AC-M19-21 | where the card may sit; the iPad inspects on the 1.5 m bridge |
+| `size-m19b2`, `size-m19b1`, `size-m19a`, `m18/size`, `m18/size-m18a2` (`.spec.ts`) | AC-M19-21 | 362,000 bytes |
+| `analysis-closed.spec.ts` (new) | AC-M19-23 | a level always opens in the normal view |
+| `m14/chrome-panels.spec.ts` | AC-M14-30, for AC-M19-19 | the box check hides "Show me again", which moves First crossing's hint panel (the user agreed 2026-12-23) |
+
+**For the build:**
+- Take AC-M19-17 to 21 off the `built` list in `tests/milestones.json` until they pass again, or CI blocks; then add AC-M19-23 too.
+- Its own `tests/integration/guided-level.test.ts` needs two changes: the step beside a lost result is `fell` (was `triangles`), and beside a win over budget `over-budget` (was `forces`).
+- The interfaces are in the headers of `guide-step.test.ts`, `support/guide.ts` and `hook-m19b2.ts`.
+- `src/learning/guide.ts` counts as code that decides results (`tests/unit/tools/exact-maths.test.ts`), so no `Math.hypot` there.
+- `game.builder` is made anew when a level loads: anything hooked onto it must be hooked on again.
+
+**Checked 2026-12-23.** On today's build 26 of the 27 logic tests and 23 of the 24 browser tests fail, for the missing feature (the other two pass because what they check hasn't changed). Against a throwaway version all pass (single file 361,697 bytes, 303 spare), and so do 270 of 273 earlier browser tests in M4 to M9, M12 to M14, M18 and M19. The other three were AC-M14-30's box check, which this patch now settles (checked on `a8fb61c`).
+
+*CI time:* 24 browser tests, about 1 minute; the logic tests about 1 second.
+
 ## Replay fix (AC-M19-24 to 28): `replay-fix.patch`
 
 Apply it in the same change as the replay fix, from the repository root: `git apply --3way tests/m19-updates/replay-fix.patch`. M19b2 changes none of these files. Changed places are marked `Replay fix revision`.

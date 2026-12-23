@@ -9,13 +9,15 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 - **Agreed 2026-12-23:** slice5's changes to finished milestones' tests; while the guide shows, going back to Build closes the Explain panel (AC-M19-18, with a test).
 - **M18 is paused** after M18b3 (PR #59). The resume checklist is in `docs/ideas/2026-12-review-direction.md`.
 
-**M18b2 (2026-12-23): criteria agreed and new failing tests written.** A draft PR to `main` is open (the user agreed).
-- Criteria: AC-M18-22 to 27 plus **55 to 57** (hints in plain English, road cards on steel levels, size at most **364,400**). Every new word is in `tests/fixtures/m18/wording-b2.json`; **provisional** until new players have tried the plain style (the user has played and signed off M19b1; new players haven't yet).
+**M18b2 (2026-12-23): criteria agreed and new failing tests written.** **Merged to `main`** (PR #80, 2026-12-23, full checks green).
+- Criteria: AC-M18-22 to 27 plus **55 to 57** (hints in plain English, road cards on steel levels, size at most **369,500**). Every new word is in `tests/fixtures/m18/wording-b2.json`; **provisional** until new players have tried the plain style (the user has played and signed off M19b1; new players haven't yet).
 - Tests: `tests/acceptance/m18/` `train*`, `railway-truss-*`, `world-wording-b2`, `steel-road-cards`, `size-m18b2`. Checked: they fail today, and pass against a throwaway version of the feature.
 - Fixtures for the build: `tests/fixtures/m18/railway-truss-draft.json` (add the words, then calibrate), `levels-wrong/railway-truss.json`, `known-designs/railway-truss.json`. The build adds `railway-truss/reference` and `wrong/railway-truss` to `hashes-world.json`.
-- **Still to do before the M18b2 build:** the patch to earlier tests, **after M19b2 has merged** (the user). The list is in `tests/m18-updates/README.md`. It raises the five older size tests to 364,400 (agreed 2026-12-23).
+- **Still to do before the M18b2 build:** the patch to earlier tests, **after M19b2 has merged** (the user). The list is in `tests/m18-updates/README.md`. It raises the five older size tests to 369,500 (agreed 2026-12-23).
 
-**Next task:** once M19b2 has merged, write M18b2's patch (above). Nothing else is waiting on this chat.
+**M19b2 after its play-test (2026-12-23): criteria revised (AC-M19-17 to 21, new AC-M19-23) and failing tests written**, as `tests/m19-updates/slice6.patch` for `claude/bridge-m19b2-build`; how to apply it is in that folder's README. Decisions: `docs/ideas/m19b2-playtest-decisions.md` (all agreed). Work branch: `claude/zen-babbage-k1ajse`. Size limits: M19b2 362,000, M18b2 369,500 (AC-M18-57), so **the overall limit (370,143) must be decided before M18b2 is built** (open item 8).
+
+**Next task:** the build chat applies slice6 and rebuilds the guide; the user play-tests it again. Then, once M19b2 has merged, write M18b2's patch (above). Nothing else is waiting on this chat.
 
 **Starting a planning chat:**
 1. **Model:** Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
@@ -117,7 +119,7 @@ Set in each agent's frontmatter (`model:`, `effort:`); override for one run with
 5. **M18b2:** the Hayden Bridge wording is agreed. For the later levels' cards, check `docs/ideas/m18-bridge-facts.md` for facts not yet sourced (Millau's reason for using cable stays, for one). The user picks the main example for each card. Reword the shipped Stone arch and Stone viaduct hints in the same slice.
 6. **Replay fix** (R1, option (c); build order row 5): criteria approved and tests written 2026-12-23 (AC-M19-24 to 28; record in `docs/ideas/replay-fix-criteria.md`). Still to do once M19b2 has merged: the size targets. The 500 bytes agreed for it take M18b2's target from 369,500 to 370,000, **143 bytes under the overall limit**, so item 8 comes before M18b2. **M18d1:** the long-span baseline is taken.
 7. **M17 Replay:** re-scoped, not planned. Record: `docs/acceptance/M17-parked.md`; prompt: `docs/ideas/replay-planning-prompt.md`. The probe numbers in `docs/ideas/m17-probes/` are older than the same-physics change (2026-12-17), so re-run them. Levels 9 and 10 stay out of any document that would show their designs.
-8. **The 370,143-byte limit on the single file: decide before M18c is built** (the user, 2026-12-22; it was to wait for the Heavy loads pack). M18 is likely to pass it. Estimates, from M19b2's limit and M18's own estimates: M19b2 up to 356,898; M18b2 about 362,000 to 364,000; M18c about 371,000 to 375,000; M18d2 about 383,000 to 390,000. Options: raise it (about 400,000 would cover M18), or find savings. Bring measured sizes to the decision. The Heavy loads pack will need its own look.
+8. **The 370,143-byte limit on the single file: decide before M18b2 is built** (moved up from M18c, 2026-12-23: M18b2's own limit is now 369,500; the user, 2026-12-22; it was to wait for the Heavy loads pack). M18 is likely to pass it. Estimates, from M19b2's limit and M18's own estimates: M19b2 up to 356,898; M18b2 about 362,000 to 364,000; M18c about 371,000 to 375,000; M18d2 about 383,000 to 390,000. Options: raise it (about 400,000 would cover M18), or find savings. Bring measured sizes to the decision. The Heavy loads pack will need its own look.
 
 **Known, nothing scheduled:**
 9. **Marsh's calibration has drifted:** the check finds $5,178 against the recorded $5,739 (rock-anchors run: $5,178 against $4,728). Both are inside the 10% line, so nothing fails.
