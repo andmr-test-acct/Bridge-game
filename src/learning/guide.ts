@@ -18,6 +18,8 @@ export type GuideStepId = 'road' | 'test' | 'triangles' | 'tops' | 'forces' | 'r
 export interface LastResult {
   passed: boolean;
   held?: boolean;
+  /** A vehicle fell, and no piece or anchor broke. */
+  fell?: boolean;
   design: Design;
 }
 
@@ -44,7 +46,7 @@ export interface GuideStep {
   /** The n of "Step n of 6"; null beside a result. */
   number: number | null;
   text: string;
-  /** The second line: how to stop laying wood. */
+  /** The second line: how to stop laying wood, or how to start again. */
   note: string | null;
   /** The test IDs of the controls to press next. */
   outline: string[];
@@ -79,6 +81,9 @@ function shapeOf(design: Design) {
 }
 type Shape = ReturnType<typeof shapeOf>;
 
+/** Every road piece has a triangle and the tops are joined. */
+const trussed = (s: Shape) => !s.missing.length && s.joined;
+
 /** A piece just placed finished the road, the last triangle or the last top: the guide ends the wood there (AC-M19-18). */
 export function finishes(before: Design, after: Design): boolean {
   const done = (d: Design) => {
@@ -109,8 +114,9 @@ const numbered = (points: Vec2[], done: (i: number) => boolean, next: number): G
 /** 1, 2 and 3 on a road piece with no triangle: its left end, a top over its middle, its right end. */
 function triangleMarks(design: Design, s: Shape, piece: Design['members'][number], from: Vec2 | null | undefined) {
   const [l, r] = s.x(piece.a) < s.x(piece.b) ? [piece.a, piece.b] : [piece.b, piece.a];
-  // A leg to a joint of your own takes mark 2 with it.
-  const own = (end: string) => s.across(end).find((j) => design.joints.some((q) => q.id === j) && s.pos.get(j)!.y && s.x(j) >= s.x(l) && s.x(j) <= s.x(r));
+  // A leg to a joint of your own takes mark 2 with it, if wood can reach that joint from both ends.
+  const reaches = (p: Vec2) => [l, r].every((end) => hypot(p.x - s.x(end), p.y - s.pos.get(end)!.y) <= MATERIALS.wood.maxLength + 1e-9);
+  const own = (end: string) => s.across(end).find((j) => design.joints.some((q) => q.id === j) && s.pos.get(j)!.y && s.x(j) >= s.x(l) && s.x(j) <= s.x(r) && reaches(s.pos.get(j)!));
   const top = own(l) ?? own(r);
   const points = [s.pos.get(l)!, top ? s.pos.get(top)! : { x: Math.round(s.x(l) + s.x(r)) / 2, y: 1.5 }, s.pos.get(r)!];
   const [onLeft, onTop, onRight] = points.map((p) => at(p, from));
@@ -140,10 +146,14 @@ export function guideStep(design: Design, lastResult: LastResult | null | undefi
   const click = mouse ? 'click' : 'tap';
   // Beside a result there's no step number and no mark.
   const beside = (id: GuideStepId, text: string, press: string): GuideStep => ({ id, number: null, text, note: null, outline: [press], marks: [] });
-  if (lastResult?.passed) return beside('done', 'You built a bridge! Triangles kept it from folding. Press Next level to carry on.', 'result-next');
+  if (lastResult?.passed) {
+    const why = trussed(shapeOf(lastResult.design)) ? ' Triangles kept it from folding.' : '';
+    return beside('done', `You built a bridge!${why} Press Next level to carry on.`, 'result-next');
+  }
 
   const laying = !!(now.wood && now.from && !now.result);
-  const note = laying ? `To stop laying wood, ${mouse ? 'press Esc' : 'tap Cancel'}.` : null;
+  const stop = mouse ? 'press Esc' : 'tap Cancel';
+  const note = laying ? `To stop laying wood, ${stop}.` : null;
   const step = (id: GuideStepId, number: number, text: string, outline: string[] = [], marks: GuideMark[] = []): GuideStep => ({
     id,
     number,
@@ -170,7 +180,7 @@ export function guideStep(design: Design, lastResult: LastResult | null | undefi
     if (lastResult && designKey(lastResult.design) === key)
       return retest(lastResult.held ? 'Take some pieces out, then press Test.' : 'One piece gave way. Make your triangles taller, then press Test.');
     if (inspected) return retest(over ? 'One piece is working too hard. Try taller triangles, or press Test and see.' : 'Now press Test.');
-    const praise = !s.missing.length && s.joined ? 'The triangles are done! ' : '';
+    const praise = trussed(s) ? 'The triangles are done! ' : '';
     const text = now.analysing ? `${mouse ? 'Point at' : 'Tap'} any piece. Darker means closer to breaking.` : `${praise}Press Force Analysis to see how hard each piece is working, or press Test.`;
     return step('forces', 5, text, ['analysis-toggle', 'test-start']);
   }
@@ -180,20 +190,29 @@ export function guideStep(design: Design, lastResult: LastResult | null | undefi
   const wood = ['material-wood'];
   // Wood isn't in hand: press Build first, then Wood. (Wood pressed in Select would change a selected piece.)
   const takeUp = (id: GuideStepId, number: number, why: string) => step(id, number, `${why} Press ${now.offBuild ? 'Build' : 'Wood'}.`, now.offBuild ? ['tool-build'] : wood);
+  /** With wood in hand: the mark to click, or `whole` before you've started. A piece started where it doesn't help has
+   *  none, so the card says how to stop and names the mark that's next once you do. */
+  const laid = (id: GuideStepId, number: number, marksFrom: (from?: Vec2 | null) => { next: number; marks: GuideMark[] }, whole: (list: number[]) => string, count: string) => {
+    const { next, marks } = marksFrom(now.from);
+    const astray = laying && next < 0;
+    let what = next > 0 || (next === 0 && now.from) ? `Now ${click} ${next + 1}.` : whole(marks.map((m) => m.n));
+    if (astray) what = `${mouse ? 'Press Esc' : 'Tap Cancel'}, then start at ${marksFrom().next + 1}.`;
+    const card = step(id, number, what + count, wood, marks);
+    if (astray) card.note = s.wooded ? `Want to start again? ${mouse ? 'Press' : 'Tap'} Clear.` : null;
+    return card;
+  };
   if (s.missing.length) {
-    if (!now.wood) return takeUp('triangles', 3, 'The road needs holding up.');
-    const { next, marks } = triangleMarks(design, s, s.missing[0], now.from);
-    const what = next > 0 ? `Now ${click} ${next + 1}.` : `Make a triangle: ${click} 1, 2 and 3.`;
-    return step('triangles', 3, `${what} ${s.road.length - s.missing.length} of ${s.road.length} done.`, wood, marks);
+    const folded = lastResult?.fell && shapeOf(lastResult.design).complete;
+    if (!now.wood) return takeUp('triangles', 3, folded ? 'The road folded at its joints. Triangles will hold it up.' : 'The road needs holding up.');
+    return laid('triangles', 3, (from) => triangleMarks(design, s, s.missing[0], from), () => `Make a triangle: ${click} 1, 2 and 3.`, ` ${s.road.length - s.missing.length} of ${s.road.length} triangles done.`);
   }
   if (!s.joined) {
-    const { next, far, marks } = topMarks(s, now.from);
+    const { far, marks } = topMarks(s, now.from);
     // Whatever tool is on: a top has to move before anything else can happen.
     if (far) return step('tops', 4, `${far} and ${far + 1} are too far apart to join. Press Select and drag them closer.`, ['tool-select'], marks);
-    if (!now.wood) return takeUp('tops', 4, 'Now join the tops.');
-    const list = marks.map((m) => m.n);
-    const text = next > 0 ? `Now ${click} ${next + 1}.` : `Now join the tops: ${click} ${list.slice(0, -1).join(', ')} and ${list.length}.`;
-    return step('tops', 4, text, wood, marks);
+    const why = "Join the tops so the triangles can't tip over";
+    if (!now.wood) return takeUp('tops', 4, `${why}.`);
+    return laid('tops', 4, (from) => topMarks(s, from), (list) => `${why}: ${click} ${list.slice(0, -1).join(', ')} and ${list.length}.`, '');
   }
   // Triangles and joined tops, yet something else can still move: a test and Explain will point at it.
   return willItHold;

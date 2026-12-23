@@ -302,7 +302,7 @@ export class Game {
       card: passed && this.place.kind === 'level' ? (this.level.card?.name ?? null) : null,
     };
     // The guide hears of the run: a pass it saw, a loss, or a bridge that held and still didn't pass (over budget).
-    this.tour.last = passed && !toured ? null : { passed, held: !passed && r.outcome === 'win', design };
+    this.tour.last = passed && !toured ? null : { passed, held: !passed && r.outcome === 'win', fell: r.reason === 'vehicle_fell' && !r.broken.length, design };
     if (passed && toured) this.progress.guideDone = this.tour.won = true;
     // The card opens by itself on the first star only, a moment after the panel.
     if (this.result.firstPass && this.result.card) {

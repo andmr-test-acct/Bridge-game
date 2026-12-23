@@ -125,14 +125,7 @@ describe('the guided First crossing', () => {
     expect(progress.guideDone).toBe(false);
   });
 
-  it('Skip on "done" hides it', () => {
-    const { game } = newGame();
-    game.openLevel(0);
-    load(game, 'joined-1.5m');
-    runToEnd(game);
-    game.askTour(false);
-    expect(game.tourShown).toBe(false);
-  });
+  // Guide fixes revision: "Skip on done hides it" is gone, since there's no Skip beside a pass.
 
   it('a win over budget says so, not "Close!"', () => {
     const { game } = newGame();
