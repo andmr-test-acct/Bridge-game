@@ -50,8 +50,16 @@ The project runs in two kinds of Claude Code session.
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
-## Current build: none
-The build in progress goes above the line below: what was built, decisions made while building, test results, the five-line test cost note, and what's next. Past records are in `docs/history/` (search by milestone; don't read a file whole).
+## Current build: M19b2, the guided First crossing (branch `claude/bridge-m19b2-build`, 2026-12-23)
+- **Built:** AC-M19-17 to 21. `src/learning/guide.ts` (step from the bridge, DOM-free), `src/ui/guide-panel.ts`, the game's `tour` state ("tour", since `guide` is the solution's), rings in the renderer, flag `bridge-game.guide`. `slice5.patch` applied cleanly; `getGuide` is in `hook.ts`.
+- **Waiting for the user (nothing changed without them):**
+  1. **AC-M19-21's iPad walk fails** (`guide-fit.spec.ts`): it taps (4, 0.5) on the 0.5 m bridge; at 1024 × 768 (about 41 px/m) that's within a finger's 28 px of joint J2, so the joint is picked, as M19b1 does it. No point of that bridge is clear of a joint. Proposed: inspect on `joined-1.5m` first, then load the 0.5 m one (tried on a temporary copy: both screens pass).
+  2. The `triangles` text says "{n} of {road pieces} triangles", not "of 4", so a road laid by hand in shorter pieces doesn't read "8 of 4". Lay road gives 4.
+  3. Play-test points: with a road piece laid by hand, step 1 says "Press Lay road" while it's greyed out; after Back to build, "Close! Press Explain" has no Explain button (Test is outlined instead).
+- **Choices where the criteria were silent:** triangles and joined tops but still not stable → the step 2 text; a win over budget is not "Close!".
+- **Size:** 356,876 of 356,898 bytes (**22 spare**). `vite.config.ts` now strips `index.html`'s comments and line breaks to get there. A play-test fix will probably need a new limit.
+- **Test cost note:** new tests are 1 integration file (8 tests); slowest new acceptance file `guide-fit` (~10 s a screen); full `test:acceptance` + e2e run once, since the layout and shared openers changed.
+- **Next:** the user's play-test (AC-M19-22), then fresh players. Sign-off, then the PR. Before marking M19 `done`, see the typecheck note above.
 
 ## Lessons that still apply
 From past builds; the full list is `docs/LESSONS.md`.
