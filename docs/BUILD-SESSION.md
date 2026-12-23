@@ -1,12 +1,12 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-23): M20c1 (the opening) is built and waits for the user's play-test
+## Start here (2026-12-23): M20c1 (the opening) is signed off; its PR is opened when the user asks
 - **M20c1** (AC-M20-01 to 06; AC-M20-07 is the user's): branch `claude/bridge-m20c1-build`, from `claude/m20c-design`, so criteria, tests and build reach `main` in one PR. Open it (as a draft) only when the user asks. New: `src/ui/start-state.ts`, `opening.ts`, `opening-scene.ts`; `levelOpen` and `packProgress` take the packs as an optional last argument. M20 is in CI group b. **Size:** 384,184 bytes (+13,686 over `main`'s 370,498; 2,316 spare under 386,500).
 - **Then M20c2** (the level selection, `docs/ideas/m20c2-build-prompt.md`), once M20c1 is play-tested and merged. When M20c1 merges, move this block to `docs/history/`.
 - **Play-test files** are made in the session, not committed.
   - **Checks:** typecheck, lint, trace; unit and integration (748; coverage 80.34% of lines, just over CI's 80%); AC-M20-01 to 06 (21 logic, 18 browser); acceptance for M6, M8, M11, M13, M14, M18 and M19; end-to-end (17, plus the new `wf13-opening`, run alone). No physics change. **Not run:** other milestones' browser tests, a real iPad.
   - **Test cost note:** local test minutes about 26; lost: none; CI wall time: no PR yet; slowest new tests: the three Continue and message journeys, about 6 s each. Lesson: the end-to-end suite runs well beside a frozen run with `BRIDGE_WORKERS=1`.
-  - **To decide at sign-off:** windows under about 633 px tall put Sandbox on the timber truss (the tests' sizes stop at 650; the mock-up does the same).
+  - **Signed off by the user 2026-12-23** ("I play tested and it seems fine"). No iPad check reported: it's owed before M20c is signed off. Short windows were left as they are: under about 633 px tall, Sandbox sits on the timber truss (the tests' sizes stop at 650; the mock-up does the same).
 - **M18b2** is signed off and merged (PR #93). Build record in [M18-real-bridges.md](acceptance/M18-real-bridges.md).
 - **Done:** **M19** and its replay fix (PRs #70, #75, #85, #88, and the guide fixes, #95; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
 - **Next:**
@@ -63,6 +63,7 @@ From past builds; the full list is `docs/LESSONS.md`.
 
 ## Manual checks still owed
 None of these blocks a build. The user does them, the iPad ones when they have a tablet.
+- **M20c1 on the iPad** (sign-off items 9 and 11 in M20's criteria): needed before M20c is signed off and before the new-player play-test.
 - **Levels 9 and 10** (M11), played by the user; the same for M14's look at Last crossing (level 10).
 - **iPad, by milestone:** M6, M7, M8 and M12 (both orientations); M9 (landscape); M14a, M14c and M14e (toolbar rows, nothing cut off, hint 4 with Why open, touch sizes, joints not crowding, touch selection); M18b3 (the bridge book's tabs against Safari's toolbar).
 - **M13 on the iPad (1024 × 768, touch):** (1) every toolbar button can be tapped, especially Force Analysis, Hint, the test speed and Test; (2) the HUD reads well in its narrower wrapped form, including "Over budget"; (3) the two colour-mode buttons, Fit view and the rail's tab are easy to hit; (4) chained placement by tap, and a second finger mid-chain stops it with no extra member.
