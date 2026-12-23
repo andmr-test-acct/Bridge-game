@@ -350,7 +350,7 @@ AC-M4-21 (legend), AC-M8-01 and AC-M14-35 (the rail), AC-M8-10 (schema: `hints.w
 
 ## Replay fix (review R1)
 
-**Status:** **approved 2026-12-23 (the user)**, AC-M19-24 to 28. They were approved as AC-M19-23 to 27 and renumbered the same day, because M19b2's play-test had taken 23. A small slice of its own. **Built 2026-12-23** on `claude/bridge-m19-replay-fix-build` (362,217 bytes); the user hasn't tried it yet, and it isn't on `main`. **M19 stays done** (the user, 2026-12-23): these criteria, their tests and the fix reach `main` together, in one PR from the build. Record, measurements and prototype: [../ideas/replay-fix-criteria.md](../ideas/replay-fix-criteria.md).
+**Status:** **approved 2026-12-23 (the user)**, AC-M19-24 to 28. They were approved as AC-M19-23 to 27 and renumbered the same day, because M19b2's play-test had taken 23. A small slice of its own. **Built 2026-12-23** on `claude/bridge-m19-replay-fix-build` (362,217 bytes); play-tested by the user the same day (looks good); it reaches `main` with its PR. **M19 stays done** (the user, 2026-12-23): these criteria, their tests and the fix reach `main` together, in one PR from the build. Record, measurements and prototype: [../ideas/replay-fix-criteria.md](../ideas/replay-fix-criteria.md).
 
 It revises AC-M7-01, 02, 14 and 15 and AC-M9-19 (marked in their files 2026-12-23).
 
