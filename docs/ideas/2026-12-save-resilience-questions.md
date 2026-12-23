@@ -1,6 +1,6 @@
 # Save resilience: questions (2026-12-23)
 
-The draft criteria are in [../acceptance/M21-save-resilience.md](../acceptance/M21-save-resilience.md), 8 of them, written to the recommended options. What happens today, with the probes, is in its table "What happens now". **Answered 2026-12-23 (the user): all ten recommended options, Q1 to Q10 (a).** The criteria themselves aren't approved yet: that follows the coordinator's review.
+The draft criteria are in [../acceptance/M21-save-resilience.md](../acceptance/M21-save-resilience.md), 8 of them, written to the recommended options. What happens today, with the probes, is in its table "What happens now". **Answered 2026-12-23 (the user): all ten recommended options, Q1 to Q10 (a).** The criteria were approved the same day.
 
 **Q1. What number does it get?** *Answered 2026-12-23: (a).*
 - **(a) Recommended: M21.** It's the next free number: M17 is kept for Replay, and M20 is in use. Numbers are IDs, not build order. The README's "M21+ Post-MVP" row would become "M22+".

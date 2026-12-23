@@ -1,6 +1,6 @@
 # M21: Save resilience, Acceptance Criteria
 
-**Status:** **draft 2026-12-23, not approved.** The user agreed the decisions below on 2026-12-23 (all ten recommended options: [../ideas/2026-12-save-resilience-questions.md](../ideas/2026-12-save-resilience-questions.md)). The criteria wait for the coordinator's review, then the user's approval.
+**Status:** **Approved 2026-12-23 (the user).** The user agreed the decisions below the same day (all ten recommended options: [../ideas/2026-12-save-resilience-questions.md](../ideas/2026-12-save-resilience-questions.md)).
 
 **Goal:** a damaged save never stops you playing, never costs you more than the damaged part, and you're told when something isn't being saved.
 
@@ -41,7 +41,7 @@
 4. A save from a newer version is never touched. You can play from a fresh start, and you're told nothing will be saved (Q4). Each save checks for a newer version first (Q5).
 5. A failed write shows a notice until a write works. The game tries again at each change. If storage is already full at the start, your progress still shows (Q6).
 6. One notice, `storage-notice`, carries every save message, and never two at once. In Build it sits just under the toolbar, in the middle, and taps go through it (Q7).
-7. AC-M6-17 and AC-M6-18 each get a dated note when these criteria are approved (Q8; the wording is under "Approved criteria this touches").
+7. AC-M6-17 and AC-M6-18 each get a dated note, added 2026-12-23 with the approval (Q8; the wording is under "Approved criteria this touches").
 8. At most 2,500 bytes more, inside the 398,000 target (Q9).
 
 ## Conventions (M21)
@@ -131,10 +131,10 @@
 ---
 
 ## Approved criteria this touches
-Nothing here has been changed yet. Two get a dated note once these criteria are approved (Q8); their words and tests otherwise stay.
+Two have a dated note, **added 2026-12-23** when these criteria were approved (Q8). Their words and tests otherwise stay, and nothing else here has changed.
 
-- **AC-M6-17:** "*Revised YYYY-MM-DD (M21; the user agreed): when storage can be read but not written, see AC-M21-06.*"
-- **AC-M6-18:** "*Revised YYYY-MM-DD (M21; the user agreed): one damaged level (AC-M21-03) or a save from a newer version (AC-M21-05) no longer counts as corrupt.*"
+- **AC-M6-17:** "*Revised 2026-12-23 (M21; the user agreed): when storage can be read but not written, see AC-M21-06.*"
+- **AC-M6-18:** "*Revised 2026-12-23 (M21; the user agreed): one damaged level (AC-M21-03) or a save from a newer version (AC-M21-05) no longer counts as corrupt.*"
 
 | Criterion | Effect |
 |---|---|
