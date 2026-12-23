@@ -22,6 +22,7 @@ import { mirrorAxisOf, parseLevelSpec, type LevelSpec } from '../core/level';
 import { loadLevel as loadLevelJson } from '../core/level-schema';
 import { serializeDesign } from '../core/design';
 import type { Game } from '../game';
+import { startState, type StartState } from '../ui/start-state';
 import type { GuideMark } from '../learning/guide';
 import type { LayoutInfo } from '../app';
 import { analysisArrows, type DrawnArrow } from '../render/analysis-arrows';
@@ -164,6 +165,8 @@ export interface TestHook {
   /** M8: the see-through guide as drawn, in screen pixels; null whenever it isn't drawn. */
   getDrawnOverlay(): DrawnOverlay | null;
   getBestDesign(levelId: string): string | null;
+  /** M20c1: what the opening is worked out from (src/ui/start-state.ts). */
+  getStartState(): StartState;
 }
 
 /** Level JSON in any version: current levels go through the schema; older v1 test fixtures that predate it still load. */
@@ -360,6 +363,7 @@ export function createTestHook(app: HookTarget): TestHook {
       const b = app.game.progress.best(id);
       return b ? serializeDesign(b.design) : null;
     },
+    getStartState: () => startState(app.game.progress),
   };
 }
 

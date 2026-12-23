@@ -14,10 +14,10 @@ import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
-const LIMIT = 410_000; // Replay fix revision: was 370_143
-const TARGET_M19A = 371_000; // Guide fixes revision: was 370_000
+const LIMIT = 430_000; // M20c1 revision: was 410_000
+const TARGET_M19A = 386_500; // M20c1 revision: was 371_000
 
-test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 371,000 bytes and within the 410,000 limit', () => { // Guide fixes revision
+test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 386,500 bytes and within the 430,000 limit', () => { // M20c1 revision (was 371,000)
   const file = requireBuild('single');
   const html = fs.readFileSync(file, 'utf8');
   expect(html.includes('tool-erase'), 'fixture check: a build with Erase').toBe(true);

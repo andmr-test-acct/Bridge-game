@@ -463,27 +463,153 @@
   width: min(720px, calc(100vw - 32px));
 }
 
-#ui .screen-card h1 {
-  margin: 0;
-  font-size: 32px;
-  text-align: center;
-}
-
 #ui .screen-card h2 {
   margin: 0;
   font-size: 22px;
 }
 
-#ui .tagline {
-  margin: 0 0 8px;
-  text-align: center;
-  color: var(--muted);
+/* ---- The opening (M20c1; the look is docs/design/mockups/m20c-mockup.html) ---- */
+#ui .menu {
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: 3.4vh;
+  overflow: auto;
+  background: none;
 }
-
-#ui button.big {
+#ui .scenery {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#ui .scenery svg {
+  display: block;
+}
+#ui .title {
+  position: relative;
+  margin: 0;
+  font: 900 min(9.6vh, 7vw) / 1 ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Segoe UI Black', system-ui, sans-serif;
+  color: #fff6df;
+  text-align: center;
+}
+#ui .word {
+  display: block;
+  position: relative;
+  width: max-content;
+  margin: 0 auto;
+  padding: 0.06em 0.62em 0.12em;
+  white-space: nowrap;
+  letter-spacing: 0.015em;
+  border: 0.055em solid var(--ink);
+  border-radius: 0.14em;
+  background: linear-gradient(#f7c983 0 0.1em, #0000 0.1em), repeating-linear-gradient(178.6deg, #0000 0 0.27em, #c67f33 0.27em 0.3em, #0000 0.3em 0.52em), #e9a145;
+  box-shadow: 0 0.07em 0 #b06f2e, 0 0.07em 0 0.055em var(--ink), 0 0.16em 0 0.05em #1e1b2e33;
+  rotate: -1.6deg;
+  -webkit-text-stroke: 0.15em var(--ink);
+  paint-order: stroke fill;
+}
+#ui .word ~ .word {
+  margin-top: 0.12em;
+  rotate: 1.1deg;
+}
+/* A bolt at each end of a board. */
+#ui .word::before,
+#ui .word::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  left: 0.17em;
+  width: 0.22em;
+  height: 0.22em;
+  border-radius: 50%;
+  background: #fff;
+  border: 0.05em solid var(--ink);
+}
+#ui .word::after {
+  left: auto;
+  right: 0.17em;
+}
+#ui .word i {
+  display: inline-block;
+  font-style: normal;
+  rotate: -2.5deg;
+}
+#ui .word i:nth-child(even) {
+  rotate: 2deg;
+  translate: 0 0.02em;
+}
+#ui .go {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  margin-top: 3.6vh;
+}
+#ui .go button {
+  flex-direction: column;
   justify-content: center;
-  padding: 11px 17px;
-  font-size: 18px;
+  width: 212px;
+  min-height: 46px;
+  font-size: 17px;
+  font-weight: 700;
+}
+#ui .go button.big {
+  width: 280px;
+  min-height: 60px;
+  font-size: 21px;
+}
+#ui .go .done:not([hidden]) ~ .big {
+  min-height: 50px;
+}
+#ui .go small {
+  font-size: 14px;
+  font-weight: 600;
+}
+#ui .play {
+  width: 0.8em;
+  height: 0.9em;
+  vertical-align: -0.06em;
+  margin-right: 0.5em;
+}
+/* "Choose a level" is one line of text; the triangle sits in it. */
+#ui .go [data-testid='menu-play'] {
+  flex-direction: row;
+  gap: 0;
+}
+#ui .done {
+  box-sizing: border-box;
+  width: 308px;
+  padding: 6px 12px 7px;
+  background: #fff;
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r-panel);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}
+#ui .done > * + * {
+  color: var(--grape);
+  font-size: 14px;
+  font-weight: 700;
+}
+#ui .done > * + * + * {
+  margin-top: 2px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+#ui .done.all {
+  background: #ffd34d;
+}
+#ui .done.all > * {
+  color: var(--ink);
+}
+#ui .storage-notice.low {
+  top: auto;
+  bottom: 8px;
 }
 
 #ui .level-grid {
@@ -1392,7 +1518,6 @@
 #ui [data-testid='result-title'],
 #ui [data-testid='result-title'] > *,
 #ui .card-title,
-#ui .screen-card h1,
 #ui .screen-card h2 {
   font-weight: 800;
 }

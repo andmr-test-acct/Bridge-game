@@ -27,6 +27,7 @@ M20c's new tests are in `tests/acceptance/m20/`, with the shared contract in `te
 | `m14/chrome-dialogs.spec.ts` | AC-M14-32 | neither screen takes the ink dim (the pale wash has gone) |
 | `m14/chrome-panels.spec.ts`, `text-weight.spec.ts` | AC-M14-30, 43 | the menu and level select are no longer white panels with ink titles |
 | `m18/level-select.spec.ts` | AC-M18-04 | a closed collection is one row with no tiles |
+| `m18/bridge-book.spec.ts`, `b3-book.spec.ts` | AC-M18-18, 50; AC-M20-11 | the Bridge book doesn't name a level that's still locked *(added after the first check, the user agreed)* |
 | `m18/size-m18a2.spec.ts` | AC-M18-08 | looks for the Stone arch with eight levels passed; size below |
 | the size tests above, and `m20/size-m20c1.spec.ts` | AC-M20-15 | the target is 392,000 bytes (was 386,500) |
 
@@ -39,11 +40,11 @@ M20c's new tests are in `tests/acceptance/m20/`, with the shared contract in `te
 ## Checked 2026-12-23
 - **On today's `main` (`92e4af1`):** both logic files fail (no `src/ui/start-state`), and the browser tests fail for missing scenery, buttons, message and hook methods.
 - **M20c1 against a throwaway version** (not pushed; new opening, today's level select): all 21 logic and 18 browser tests pass. Earlier browser tests: 636 of 649 pass. The 13 others are in the files `m20c1.patch` changes, and pass with it. Single file 386,184 bytes; `main` 370,498.
-- **M20c2 against a throwaway version of both slices:** all 27 logic and 71 browser tests pass, twice over. Earlier browser tests: 621 of 649 pass. 27 of the 28 others pass with `m20c2.patch`; the last is the flaky test below. 737 unit and integration tests pass. Single file 391,404 bytes.
+- **M20c2 against a throwaway version of both slices:** all 27 logic and 71 browser tests pass, twice over. Earlier browser tests: 621 of 649 pass. 27 of the 28 others pass with `m20c2.patch`; the last is the flaky test below. 737 unit and integration tests pass. Single file 391,404 bytes. *Later the same day,* with the Bridge book change: its new test, M18's book and card tests and the size test pass (25 browser tests), and 46 unit tests of the interface; the rest wasn't run again. Single file 391,462 bytes.
 - **Not checked:** a real iPad (AC-M20-07 and 16).
 - **A flaky test that `main` already has:** AC-M8-04, "once the visit is assisted, showing either guide again doesn't ask" (`m08/confirm.spec.ts:99`), failed 3 times in 60 on unmodified `main`. After the confirmation, the click on the full guide sometimes has no effect. It isn't caused by M20c; it needs its own look.
 
-*CI time:* M20c1, 18 browser tests, about 30 seconds; M20c2, 53, about 1 minute.
+*CI time:* M20c1, 18 browser tests, about 30 seconds; M20c2, 54, about 1 minute.
 
 # M20a, the toolbar, the budget and the grid
 

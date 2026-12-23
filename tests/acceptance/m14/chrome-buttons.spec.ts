@@ -93,7 +93,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       });
       expect(off, 'ordinary buttons were checked').toBeGreaterThan(30);
       expect(disabled, 'a disabled button was met').toBeGreaterThan(0);
-      for (const id of ['test-start', 'result-next', 'result-back', 'replay-build', 'card-see-it', 'menu-play', 'hint-confirm-ok', 'clear-confirm-structure']) expect(primary, `${id} is a main action`).toContain(id);
+      for (const id of ['test-start', 'result-next', 'result-back', 'replay-build', 'card-see-it', 'menu-continue', 'hint-confirm-ok', 'clear-confirm-structure']) expect(primary, `${id} is a main action`).toContain(id); // M20c1 revision: was menu-play; this walk has progress saved, so Continue leads (AC-M20-02)
       for (const id of ['tool-build', 'analysis-toggle', 'result-explain']) expect(on, `${id} was seen on`).toContain(id);
       expect([...toggleWeights], 'a toggle keeps the same weight on and off').toHaveLength(1);
     });

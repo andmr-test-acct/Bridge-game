@@ -55,7 +55,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       expect(seen.sort(), 'both dialogs were checked').toEqual(['clear-dialog', 'hint-dialog']);
     });
 
-    test(`AC-M14-32: ${vp.name}: the menu and level select keep their pale wash, not the ink dim`, async ({ page }) => {
+    test(`AC-M14-32: ${vp.name}: the level select keeps its pale wash, not the ink dim`, async ({ page }) => {
       const seen: string[] = [];
       await walkAll(page, build.url(), vp.size, async (state: StateName) => {
         const [screen] = await factsOf(page, '#ui .screen:not([hidden])');
@@ -63,8 +63,8 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
         seen.push(state);
         // As today (decision E13: only the two dialogs take the ink dim). Revised only if the wash itself is restyled.
         expect(screen.style.background, `${state}: the wash`).toBe('rgba(243, 245, 249, 0.82)');
-      }, ['menu', 'level-select']);
-      expect(seen, 'both screens were checked').toEqual(['menu', 'level-select']);
+      }, ['level-select']); // M20c1 revision: the menu has scenery instead (AC-M20-04)
+      expect(seen, 'the screen was checked').toEqual(['level-select']);
     });
   });
 }
