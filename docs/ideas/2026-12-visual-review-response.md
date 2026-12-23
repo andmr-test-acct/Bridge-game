@@ -1,8 +1,8 @@
 # Response to the visual design and onboarding reviews (2026-12-23)
 
-**Status: a proposal. Nothing here is agreed until the user answers the questions at the end.** It answers the "Builder Handoff v7" (visual design) and the "First Crossing onboarding review", checked against `main` at 33176d1. The two reviews themselves are with the user, not in the repository.
+**Status: a proposal, partly agreed.** The user agreed questions 4 and 5 on 2026-12-23 (M18b2 before the toolbar; the size limit goes to 430,000 when M20c is planned). Questions 1 to 3 are open. It answers the "Builder Handoff v7" (visual design) and the "First Crossing onboarding review", checked against `main` at 33176d1. The two reviews themselves are with the user, not in the repository.
 
-**Mock-ups:** `docs/design/mockups/m20-toolbar.png` and `m20-opening.jpg`. The `.html` files beside them open in a browser and let you switch between states.
+**Mock-ups** (in `docs/design/mockups/`): `m20-toolbar-laptop.jpg`, `m20-toolbar-ipad.jpg` (with the grid menu open), `m20-toolbar.png` (the awkward states) and `m20-opening.jpg`. The `.html` files beside them open in a browser and let you switch between states.
 
 **The handoff is a day behind `main`:** it was written before M19b2 merged. M19 is now closed, the single file is 361,887 bytes, and the limit is already 410,000 (not "17 KB left").
 
@@ -36,7 +36,11 @@ All five points are fair. The first is a real trap.
 
 ## 2. The toolbar and the grid
 
-![Toolbar](../design/mockups/m20-toolbar.png)
+![Laptop](../design/mockups/m20-toolbar-laptop.jpg)
+
+![iPad, with the grid menu open](../design/mockups/m20-toolbar-ipad.jpg)
+
+![Over budget, the sandbox and a world level, on both](../design/mockups/m20-toolbar.png)
 
 - **Row 1:** Levels, the title, Undo, Redo, Clear, Fit view with the grid menu; then Force Analysis, Hint, Speed and a large Test at the right.
 - **Row 2:** Build, Select, Erase; the materials; Lay road, Mirror, Cancel's reserved place; then the budget at the right, under Test.
@@ -106,7 +110,7 @@ This differs from the handoff in one way: **M18b2 goes before the toolbar**, not
 Answer in one message; "all recommended" is enough.
 
 1. **Toolbar:** the mix in section 2? **Recommended: yes.** Otherwise B1 or B2 as drawn, with a taller bar.
-2. **Opening:** drawn in code, Morning first and Golden Hour as the reward? **Recommended: yes**, with one design round for you to approve. Otherwise a painting, at 100 KB or more.
+2. **Opening:** drawn in code, Morning first and Golden Hour as the reward? **Recommended: (a)** Morning, then Golden Hour once all ten main levels are passed (one change, not gradual), with one design round for you to approve. Or (b) by the player's clock, or (c) Morning only. Otherwise a painting, at 100 KB or more.
 3. **Guide fixes** (points 1, 2, 3 and 5) before the play-test? **Recommended: yes.** Otherwise after it.
-4. **M18b2 before the toolbar?** **Recommended: yes.** Otherwise M20a and M20b first, as the handoff says.
-5. **Size limit 430,000**, set when M20c is planned? **Recommended: yes.**
+4. **M18b2 before the toolbar?** **Agreed 2026-12-23: yes.**
+5. **Size limit 430,000**, set when M20c is planned? **Agreed 2026-12-23: yes.**
