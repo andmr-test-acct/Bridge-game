@@ -83,3 +83,24 @@ New tests are at their real paths (`tests/acceptance/m18/b3-*.ts` and `.spec.ts`
 - `tests/fixtures/m18/known-designs-stone-viaduct-b3.json`: **moves to `tests/fixtures/known-designs/stone-viaduct.json`**, replacing M18b1's one-design file (the same step as before; it is a superset).
 - `tests/fixtures/m18/pictures-b3.json`: the three drawings and `about` lines (Stone arch, Stone viaduct, Railway truss), for the build to copy into the level files (the Railway truss's waits for M18b2). 
 - `tests/fixtures/m18/viaduct-one-pier-fails.json`: one-pier designs (one for each slot) that still lose.
+
+## M18b2: the patch to earlier tests is not written yet
+
+*2026-12-23.* M18b2's new tests are on the planning branch. The patch to earlier tests **waits until M19b2 has merged** (the user), because both change some of the same files. Write it then, as `tests/m18-updates/m18b2.patch` (steps in `.claude/agents/test-writer.md`).
+
+Checked by running the old tests against a throwaway version of M18b2. What the patch must change, each line with its reason:
+
+| File | For | Change |
+|---|---|---|
+| `tests/acceptance/m05/vehicle-picker.spec.ts` | AC-M5-20 | the picker has a fifth option, "Train (28.0 t)" |
+| `tests/unit/core/vehicles.test.ts` | unit | the same fifth choice |
+| `tests/acceptance/m14/vehicles-looks.test.ts` | AC-M14-09 | loop over `ROAD_VEHICLE_IDS` |
+| `tests/acceptance/m14/vehicles-drawn.test.ts`, `tests/support/hook-m14b.ts` | AC-M14-10 | `VehicleType` widens to `VehicleId` |
+| `tests/acceptance/m18/stone-arch-level.test.ts` | AC-M18-13 | hints read from `wording-b2.json`; `validate-levels` counts three levels; two rows say "no lesson to check" |
+| `tests/acceptance/m18/stone-viaduct-level.test.ts` | AC-M18-19 | hint 1 from `wording-b2.json`; `validate-levels` counts three levels |
+| `tests/acceptance/m18/b3-viaduct-slots.test.ts` | AC-M18-52 | hint 1 from `wording-b2.json` |
+| `tests/acceptance/m19/hint-wording.test.ts` | AC-M19-10 | world levels now have a "Why?" |
+| `tests/acceptance/m19/road-cards.test.ts` | AC-M19-12 (revised by AC-M18-56) | "a level without wood keeps today's card" uses road and cable, not road and steel |
+| `tests/acceptance/m18/size.spec.ts`, `size-m18a2.spec.ts`, `tests/acceptance/m19/size-m19a.spec.ts`, `size-m19b1.spec.ts`, `size-m19b2.spec.ts` | size targets (353,338 and 356,898) | 364,400, as AC-M18-57 (the user agreed 2026-12-23; the criteria are marked: AC-M18-08, AC-M19-08, 15 and 21) |
+
+The build updates these unit tests itself: `tests/unit/levels/packs.test.ts`, `bridge-book-pages.test.ts`, `tests/unit/tools/calibrate-check.test.ts`.
