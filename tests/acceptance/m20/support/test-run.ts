@@ -49,6 +49,8 @@ export async function startAndHold(page: Page, view: View): Promise<void> {
   await fastForwardUntil(page, async () => ((await sim(page))?.time ?? 0) > 0.3, 5_000, 100);
   await page.keyboard.press('p');
   expect(await sim(page), 'fixture check: held').toMatchObject({ paused: true });
+  // Back to build is where Test was: by touch, a tap there within 0.4 s of the first is a double tap (AC-M20-31). In real time.
+  if (view.touch) await page.waitForTimeout(450);
 }
 
 /** Start the test and wait for its result panel. */

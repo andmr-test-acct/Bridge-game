@@ -33,7 +33,7 @@ All agreed; the numbers are the answers at the end.
 - **Sizes tested:** laptop 1366 × 768 and 1280 × 720 (mouse); iPad 1024 × 768 (touch, DPR 2). Always in the wide test font. **Tall and compact rows** are as in M20a.
 - **Kept test IDs:** all of them. `sim-bar` is the Test bar. `sim-reset` is the button that now reads "Back to build". `sim-pause` and `sim-play` are the same button: it's `sim-pause` while the test runs and `sim-play` while it's paused, so only one of them exists at a time. `sim-slowmo`, `sim-clock`, `sim-status` and `fit-view` stay.
 - **New test ID:** `result-best`, the line about your best cost.
-- **`bestText(cost, assisted, before, after)`** (`src/scoring/best.ts`, no DOM) returns the line, or `''`. `before` and `after` are the saved best cost just before and just after this pass, or `null`.
+- **`bestText(cost, assisted, before, after)`** (`src/scoring/best.ts`, no DOM) returns the line, or `''`. It formats the money itself: `src/scoring` can't import from `src/ui`. `before` and `after` are the saved best cost just before and just after this pass, or `null`.
 - **`Game.nextLevelName`** is the name for the Next button, or `null`. It's worked out from the same level that Next opens. Neither value goes into `ResultInfo`, so AC-M8-21 still holds.
 - **`TestSession.toggleSlow()`** switches slow motion on or off, and never starts or pauses the run. `pause()`, `play()`, `slowMotion()` and `togglePause()` stay.
 - **Test hook:** nothing new. `getSim()`, `getCamera()`, `getLayout()` and `getDrawnStructure().piers` are enough.
@@ -156,12 +156,12 @@ All agreed; the numbers are the answers at the end.
 
 - **AC-M20-36** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,600 bytes** larger than `main` before this slice, and at most **400,000 bytes**. The overall limit stays 430,000.
   - *Measured 2026-12-23:* a throwaway version of the whole slice adds **3,091 bytes** to M20a's build (395,068 to 398,159), with the three changes in it. It has everything above, except the last row of the table in AC-M20-32 and the wrap under 1000 px. That leaves just under 500 bytes for those two and for play-test changes.
-  - *Measured again 2026-12-23, on `main` with M20a merged:* 395,071, and 398,108 with everything in this file, so **3,037 bytes** more. About 560 are spare for play-test changes.
+  - *Measured again 2026-12-23, on `main` with M20a merged:* 395,071, and 398,164 with everything in this file, so **3,093 bytes** more. About 500 are spare for play-test changes.
   - Today that would allow 395,071 + 3,600 = 398,671. The 400,000 leaves room for M20a's own play-test changes: it may reach 396,166, and 396,166 + 3,600 = 399,766.
 
 - **AC-M20-37** `[Manual]`. **You sign off M20b,** on a laptop and on a real iPad (the list is under "Manual sign-off").
 
-*CI time budget:* about 1 minute of new tests: 61 short browser tests, and 33 logic tests under a second each. (M20a's 68 browser tests take about a minute.)
+*CI time budget:* 61 browser tests and 33 logic tests. *Measured 2026-12-23 in the planning chat's container:* the browser tests take 3.6 minutes with three workers, not the 1 minute first estimated, because nearly every one runs a whole crossing. The logic tests take under 5 seconds.
 
 ---
 
