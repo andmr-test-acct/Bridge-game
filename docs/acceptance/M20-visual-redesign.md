@@ -32,6 +32,8 @@
 9. **Locked levels** show a number and a padlock. A locked collection is one row with its progress.
 10. **The next level** has a purple outline and a small arrow.
 11. **The overall size limit** goes to 430,000 bytes.
+12. **The Bridge book** doesn't name a level that's still locked (agreed 2026-12-23, after the tests; M20c2).
+13. **Wider gap and Stone arch** keep the same picture: same scenery, same gap (agreed 2026-12-23).
 
 *Assumptions, agreed by the user 2026-12-23:*
 - **Passed** means at least one star, with or without help, as unlocking and the eight-level rule use today. So Golden Hour counts passes with help.
@@ -170,6 +172,7 @@
   | Locked | First bridges, level 6, locked. |
   - The star words are AC-M8-16's (`starsLabel`).
   - **A locked level's name is nowhere a player or screen reader meets it:** not in the page's text, any `aria-` attribute, `title` or `alt`, on the opening or the level selection. Checked for every locked level with a new save, and with 4 and 8 passed. (`data-level-id` stays: it's for the tests and isn't read out.)
+  - **The Bridge book doesn't name a locked level either** *(added 2026-12-23, the user; revises AC-M18-18 and AC-M18-50)*. While a level is locked, its page reads "Pass Level 3 to add this card." and its label "Level 3". Once you can play the level, both show its name, as today: "Pass Level 1 · Stone arch to add this card."
   - A locked card can still be reached with Tab, and has `aria-disabled="true"`.
   - Pictures and scenery are hidden from screen readers. The screen's title is a level 1 heading, and each collection's is level 2.
 
@@ -193,11 +196,11 @@
   - **Contrast, measured in both lights:** every word on a card, button, message, pill or row is at least **4.5:1** against its own background, locked cards included. The title's and heading's letters are at least 4.5:1 against their own dark edge. A locked card's border, the filled dots and the purple outline are at least **3:1** against what they sit on. *Measured on the mock-up: words at least 7.6:1; a locked card's border 4.5:1.*
   - **Motion:** nothing on either screen moves by itself, whatever the setting: no running animations or transitions while you watch. With reduced motion on, both screens look the same, scrolling a card into view is instant, and the button press follows AC-M14-31.
 
-- **AC-M20-15** `[Build]` (AC-M14-27). **Size, M20c2.** At most **6,000 bytes** larger than `main` before this slice, and at most **392,000 bytes**; overall 430,000. *Measured 2026-12-23: a throwaway version of both slices came to 391,404 (+5,220), so about 600 bytes are spare.*
+- **AC-M20-15** `[Build]` (AC-M14-27). **Size, M20c2.** At most **6,000 bytes** larger than `main` before this slice, and at most **392,000 bytes**; overall 430,000. *Measured 2026-12-23: a throwaway version of both slices came to 391,462 (+5,278), so about 500 bytes are spare.*
 
 - **AC-M20-16** `[Manual]`. **You sign off the level selection,** on a laptop and on a real iPad, with the timings below.
 
-*CI time budget (M20c2):* about 1 minute: 53 short browser tests (measured 2026-12-23).
+*CI time budget (M20c2):* about 1 minute: 54 short browser tests (measured 2026-12-23).
 
 ---
 
@@ -217,9 +220,10 @@ Each is marked "*Revised 2026-12-23 (M20c; the user agreed)*" in its own file, e
 | AC-M14-36 | A locked tile's label is "0 of 3 stars" | "First bridges, level 6, locked." The padlock icon stays |
 | AC-M14-43 | The menu's and level select's titles in ink at 800 | The title on boards, and a cream heading with a grape edge, at 800 or heavier |
 | AC-M18-04 | A closed pack lists its locked tiles with names; the heading is always "First bridges" | One row; "· 10/10 complete" at ten |
+| AC-M18-18, AC-M18-50 | A locked page of the Bridge book gives the level's number and name | The number only, until the level is open |
 | Size targets of earlier slices (AC-M18-08, 57; AC-M19-08, 15, 21, 28, 29) | 370,000 to 371,000 | Raised to this slice's target, as each slice has done |
 
-**Checked and unchanged:** AC-M6-07 (what's unlocked), AC-M18-02 and 03 (the eight-level rule), AC-M8-16 (the star words), AC-M18-18 (the Bridge book).
+**Checked and unchanged:** AC-M6-07 (what's unlocked), AC-M18-02 and 03 (the eight-level rule), AC-M8-16 (the star words), and the rest of AC-M18-18 (the Bridge book).
 
 **The save format doesn't change.** Everything here is read from what's already saved, so old saves work, and going back to an older version of the game does no harm.
 

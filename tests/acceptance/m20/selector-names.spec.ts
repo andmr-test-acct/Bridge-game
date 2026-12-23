@@ -2,6 +2,7 @@
 //
 // Contract (docs/acceptance/M20-visual-redesign.md, "Conventions (M20c)"): a tile's accessible name is the criterion's text; the
 // screen's title is a level 1 heading and each collection's a level 2 heading; pictures and scenery are under aria-hidden="true".
+// The Bridge book (M18b3): a page ("bridge-book-page") of a level that isn't open yet has no level name, in its text or its label.
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, useTestBuild } from '../../support/game';
 import { profile, PROFILES, type SavedProfile } from '../../support/hook-m20';
@@ -67,6 +68,22 @@ for (const [name, save] of [
     await expectNames(page, 'opening again', false);
   });
 }
+
+test('AC-M20-11: the Bridge book never names a locked level: "Pass Level 3 to add this card."; one you can play keeps its name until you pass it', async ({ page }) => {
+  await openSelect(page, build.url(), { save: PROFILES.main10 });
+  await byTestId(page, 'level-bridge-book').click();
+  await expect(byTestId(page, 'bridge-book')).toBeVisible();
+  const spread = byTestId(page, 'bridge-book-page');
+  const world = (await progress(page)).filter((l) => l.pack === 'world');
+  expect(world.map((l) => l.unlocked).slice(0, 3), 'fixture check: the first world level is open, the next two locked').toEqual([true, false, false]);
+  for (const [i, l] of world.entries()) {
+    await byTestId(page, 'bridge-book-entry').nth(i).click();
+    await expect(spread).toHaveAttribute('data-level-id', l.id);
+    await expect(spread, l.id).toContainText(l.unlocked ? `Pass Level ${l.number} · ${l.name} to add this card.` : `Pass Level ${l.number} to add this card.`);
+    const all = await said(page);
+    for (const x of world.filter((w) => !w.unlocked)) expect(all.filter((s) => s.includes(x.name)), `page ${i + 1}: locked "${x.name}"`).toEqual([]);
+  }
+});
 
 test('AC-M20-11: a locked card is reached with Tab and is aria-disabled; headings are levels 1 and 2; pictures and scenery are hidden', async ({ page }) => {
   await openSelect(page, build.url(), { save: PROFILES.main4 });

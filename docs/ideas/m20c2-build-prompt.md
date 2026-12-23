@@ -15,7 +15,8 @@ You are a build chat. Task: build M20c2, the level selection (AC-M20-08 to 15), 
 **Build:**
 1. **The light and the scene** (AC-M20-08): `selectorLight`, Golden Hour, the near shore.
 2. **The cards** (AC-M20-09 to 12): cards, the closed collection's row, the next level's mark, the names, and scrolling on short screens.
-3. **The level pictures** (AC-M20-13): drawn once, one per frame, only while the level selection shows.
+3. **The Bridge book** (AC-M20-11): in `src/ui/bridge-card.ts`, a page whose level isn't open yet has no level name, in the sentence or in the label. "Locked" in the book means not passed; here it means the level can't be played yet.
+4. **The level pictures** (AC-M20-13): drawn once, one per frame, only while the level selection shows.
 
 **Known traps** (from a throwaway version):
 - Without a scroll margin on the cards, Tab stops 1.5 px short of showing the last row.
@@ -26,7 +27,7 @@ You are a build chat. Task: build M20c2, the level selection (AC-M20-08 to 15), 
 
 **Tests:** apply the patch in the same change (`git apply --3way tests/m20-updates/m20c2.patch`). Add AC-M20-08 to 15 to M20's `built` list in `tests/milestones.json` as their tests pass.
 
-**Size:** at most 6,000 bytes over `main` and at most **392,000 bytes** (AC-M20-15). Measure `main` first and put its size in `size-m20c2.spec.ts` (`FOR THE BUILD`). A throwaway version of both slices measured 391,404, so there are only about 600 bytes to spare. If it won't fit, stop and tell me; don't raise the target. Mark the earlier slices' size targets as 392,000 in their criteria.
+**Size:** at most 6,000 bytes over `main` and at most **392,000 bytes** (AC-M20-15). Measure `main` first and put its size in `size-m20c2.spec.ts` (`FOR THE BUILD`). A throwaway version of both slices measured 391,462, so there are only about 500 bytes to spare. If it won't fit, stop and tell me; don't raise the target. Mark the earlier slices' size targets as 392,000 in their criteria.
 
 **Check, locally:**
 - `npm test`, `npm run typecheck`, `npm run lint` and `npm run trace`.
