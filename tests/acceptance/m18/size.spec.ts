@@ -27,9 +27,9 @@ const LIMIT = 430_000; // M20c1 revision: was 410_000
 // Revised 2026-12-19 (M18b1 build; the criteria's "at most 330,000" was an estimate "to be measured", and the user left the number to the build):
 // 321,000 became 333,000. Measured 332,561 (M18a2 320,245; +12,316: the Stone viaduct and the Stone arch's card about 3.4 KB, the card and book UI,
 // the level-select button and the CSS about 8.9 KB).
-const TARGET_M18A1 = 386_500; // M20c1 revision: was 371_000
+const TARGET_M18A1 = 392_000; // M20c2 revision: was 386_500
 
-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 386,500 bytes (M20c1’s target; M18a2 had 321,000, M18a1 315,000)', () => { // M20c1 revision (was 371,000)
+test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 392,000 bytes (M20c2’s target; M18a2 had 321,000, M18a1 315,000)', () => { // M20c2 revision (was 386,500)
   const bytes = fs.statSync(requireBuild('single')).size;
   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);

@@ -69,24 +69,22 @@ test('AC-M18-04: two sections in order: "First bridges" with the ten main tiles 
   ]);
 });
 
-test('AC-M18-04: while closed: names shown, tiles locked with the lock icon, the line "Get a star on any 8 levels above … You have n of 8."; tapping does nothing', async ({ page }) => {
+// M20c2 revision: a closed pack is one row with its progress; its locked levels have no tiles and no names (AC-M20-09).
+test('AC-M18-04: while closed: one row with the pack\'s name and the line "Get a star on any 8 levels above … You have n of 8."; no tiles', async ({ page }) => {
   await openSelect(page);
   await starMain(page, 3);
+  await expect(section(page, 'world').locator('[data-testid="level-pack-title"]')).toHaveText(WORLD_TITLE);
   await expect(section(page, 'world').locator('[data-testid="level-pack-lock"]')).toHaveText(LOCK_LINE(3));
   await expect(section(page, 'main').locator('[data-testid="level-pack-lock"]'), 'the always-open pack has no lock line').toHaveCount(0);
-  for (let i = 0; i < 2; i++) {
-    const tile = tilesIn(page, 'world').nth(i);
-    await expect(tile).toHaveAttribute('data-locked', 'true');
-    await expect(tile.locator('.level-name')).toHaveText(`Fixture bridge ${i + 1}`);
-    await expect(tile.locator('svg[data-icon="lock"]'), 'the lock icon, as a locked main tile has').toHaveCount(1);
-    await tile.click({ force: true }); // Revised 2026-12-19 (test-defect fix, the user agreed): a locked tile is aria-disabled, as M6's flow test also forces
-    expect(await screen(page), 'tapping a locked tile does nothing').toBe('levels');
-  }
+  await expect(tilesIn(page, 'main')).toHaveCount(10);
+  await expect(tilesIn(page, 'world')).toHaveCount(0);
+  await expect(section(page, 'world')).not.toContainText('Fixture bridge');
+  await section(page, 'world').locator('[data-testid="level-pack-lock"]').click();
+  expect(await screen(page), 'tapping the row does nothing').toBe('levels');
   expect((await getPacks(page))[1]).toMatchObject({ id: 'world', open: false, have: 3, need: 8 });
   await starMain(page, 7);
   await expect(section(page, 'world').locator('[data-testid="level-pack-lock"]')).toHaveText(LOCK_LINE(7));
-  await expect(tilesIn(page, 'world').first()).toHaveAttribute('data-locked', 'true');
-  await expect(section(page, 'main').locator('svg[data-icon="lock"]').first(), 'fixture check: main tiles 8 to 10 are locked here and show the same icon').toBeVisible();
+  await expect(tilesIn(page, 'world')).toHaveCount(0);
 });
 
 test('AC-M18-04: once open: no lock line, the first tile is open, the rest follow AC-M18-02; a tap opens the level', async ({ page }) => {
@@ -128,9 +126,11 @@ test.describe('AC-M18-04: iPad landscape', () => {
         expect(b.x >= -0.5 && b.y >= -0.5 && b.x + b.width <= vp.width + 0.5 && b.y + b.height <= vp.height + 0.5, `${name} is on screen: ${JSON.stringify(b)}`).toBe(true);
       };
       const tiles = byTestId(page, 'level-tile');
-      expect(await tiles.count()).toBe(12);
-      for (let i = 0; i < 12; i++) {
+      const count = have === null ? 12 : 10; // M20c2 revision: a closed pack has no tiles
+      expect(await tiles.count()).toBe(count);
+      for (let i = 0; i < count; i++) {
         await fits(`tile ${i + 1}`, tiles.nth(i));
+        if ((await tiles.nth(i).getAttribute('data-locked')) === 'true') continue; // M20c2 revision: a locked tile has no name
         const cut = await tiles.nth(i).locator('.level-name').evaluate((el) => el.scrollWidth > el.clientWidth + 1);
         expect(cut, `tile ${i + 1}: its name isn't cut off`).toBe(false);
       }
@@ -150,9 +150,9 @@ test.describe('AC-M18-04: iPad landscape', () => {
       const card = (await byTestId(page, 'level-select').boundingBox())!;
       expect(card.y + card.height, 'the card fits the screen (or its grid scrolls inside it)').toBeLessThanOrEqual(vp.height + 0.5);
       // The second section is reachable by touch: a tap on its first tile (open case) or nothing happens (closed case).
-      const first = tilesIn(page, 'world').first();
+      const first = have === null ? tilesIn(page, 'world').first() : byTestId(page, 'level-pack-lock'); // M20c2 revision
       await first.scrollIntoViewIfNeeded();
-      await first.tap({ force: true }); // closed: the tile is locked (aria-disabled), so force the tap
+      await first.tap();
       expect(await screen(page)).toBe(have === null ? 'build' : 'levels');
     });
   }

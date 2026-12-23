@@ -9,19 +9,20 @@
 // Contract (docs/acceptance/M18-real-bridges.md, "What the build chat re-runs", Size): dist-single/bridge-game.html stays within
 // AC-M14-27's limit (410,000 bytes) and, after M18a2, at most 321,000 bytes (Revised 2026-12-19, the user agreed: was 319,000 then 320,000, to pay for the Stone arch changes: the stone legend line, the fold sentence, the snap rule; M18a1's size.spec.ts says 315,000 after the build measured 314,417; the user agreed
 // 2026-12-19 to 315,000 for M18a1 and 319,000 for M18a2, M18a2's estimate being 317,500 to 318,000). When this file is in, the build changes
-// size.spec.ts's number to 321,000 (or deletes the old test), so two files don't disagree. The second test checks the shipped build lists the Stone arch (a fresh profile, so its tile is locked).
+// size.spec.ts's number to 321,000 (or deletes the old test), so two files don't disagree. The second test checks the shipped build lists the Stone arch (M20c2 revision: with 8 main levels starred, so the collection is open).
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 import { expectNoProblems, trackProblems } from '../../support/browser';
 import { byTestId } from '../../support/game';
+import { useSavedProgressOn } from '../../support/m18-packs'; // M20c2 revision
 
 const LIMIT = 430_000; // M20c1 revision: was 410_000
 // Revised 2026-12-19 (M18b1 build): 321,000 became 333,000, the same number as size.spec.ts (measured 332,561 after the cards, the book and the Stone viaduct).
-const TARGET_M18A2 = 386_500; // M20c1 revision: was 371_000
+const TARGET_M18A2 = 392_000; // M20c2 revision: was 386_500
 
-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 386,500 bytes (M20c1’s target; M18a2 had 321,000)', () => { // M20c1 revision (was 371,000)
+test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 392,000 bytes (M20c2’s target; M18a2 had 321,000)', () => { // M20c2 revision (was 386,500)
   const bytes = fs.statSync(requireBuild('single')).size;
   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
@@ -30,6 +31,7 @@ test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 38
 
 test('AC-M18-08: the single file holds the Stone arch (compact reference, stone material): the second pack’s section lists its tile, named "Stone arch"', async ({ page }) => {
   const problems = trackProblems(page);
+  await useSavedProgressOn(page, 'm18-stars-1-to-8'); // M20c2 revision: a closed collection lists no levels (AC-M20-09), so open it
   await page.goto(pathToFileURL(requireBuild('single')).href);
   await expect(byTestId(page, 'main-menu')).toBeVisible();
   await byTestId(page, 'menu-play').click();

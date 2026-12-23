@@ -147,7 +147,7 @@ export function mountBridgeCard(root: HTMLElement, game: Game): BridgeCardView {
     const sp = el('div', { class: 'bridge-book-page', 'data-testid': 'bridge-book-page', 'data-level-id': e.levelId, 'data-state': open ? 'open' : 'locked', 'data-index': String(index) });
     const frame = drawingBox('bridge-book-drawing', open ? 'bridge-book-drawing' : 'bridge-book-drawing empty');
     if (card) frame.set(card.picture);
-    const label = el('div', { class: 'bridge-book-level' }, `Level ${e.number} · ${e.name}`);
+    const label = el('div', { class: 'bridge-book-level' }, e.title);
     const left = el('div', { class: 'bridge-book-left' });
     left.append(frame.box, label, stampOf(card));
     const right = el('div', { class: 'bridge-book-right' });
@@ -172,7 +172,7 @@ export function mountBridgeCard(root: HTMLElement, game: Game): BridgeCardView {
       );
       right.lastElementChild!.append(link, play);
     } else {
-      right.append(el('div', { class: 'bridge-book-kicker' }, 'Not visited yet'), el('h3', { class: 'bridge-book-name' }, 'A blank page'), el('p', { class: 'bridge-book-about' }, `Pass Level ${e.number} · ${e.name} to add this card.`));
+      right.append(el('div', { class: 'bridge-book-kicker' }, 'Not visited yet'), el('h3', { class: 'bridge-book-name' }, 'A blank page'), el('p', { class: 'bridge-book-about' }, `Pass ${e.title} to add this card.`));
     }
     sp.append(left, right);
     return sp;
@@ -201,7 +201,7 @@ export function mountBridgeCard(root: HTMLElement, game: Game): BridgeCardView {
         if (entries[page]) spreadHost.replaceChildren(spreadOf(entries[page], page));
         tabs.replaceChildren(
           ...entries.map((e, i) => {
-            const tab = el('button', { type: 'button', class: 'bridge-book-entry', 'data-testid': 'bridge-book-entry', 'data-level-id': e.levelId, 'data-state': e.state, 'aria-label': e.state === 'open' ? `Level ${e.number} · ${e.name}` : `Level ${e.number}, not yet visited` });
+            const tab = el('button', { type: 'button', class: 'bridge-book-entry', 'data-testid': 'bridge-book-entry', 'data-level-id': e.levelId, 'data-state': e.state, 'aria-label': e.state === 'open' ? e.title : `Level ${e.number}, not yet visited` });
             if (i === page) tab.setAttribute('aria-current', 'true');
             tab.append(el('span', { class: 'bridge-book-dot' }), String(e.number));
             tab.addEventListener('mousedown', (ev) => ev.preventDefault());

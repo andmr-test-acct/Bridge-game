@@ -7,7 +7,7 @@
 // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-18 revised 2026-12-20, Conventions (M18b3); tests/support/hook-m18b3.ts):
 //   Level select: `level-bridge-book` ("Bridge book (n of m)") inside the section data-pack="world", only while that pack is open; none in
 //   the main section. The book: `bridge-book`, one `bridge-book-entry` tab per level and one `bridge-book-page` (the current spread). A locked
-//   spread reads "Pass Level <n> · <level name> to add this card." and never names the real bridge; an open one has `bridge-book-name`,
+//   spread reads "Pass Level <n> · <level name> to add this card." (no level name while the level is locked: M20c2 revision) and never names the real bridge; an open one has `bridge-book-name`,
 //   `-place`, `bridge-book-link` (href the card's link) and `bridge-book-play` (Play this level: that level's Build). `bridge-book-close`
 //   and Esc close it. Result panel at the pack's last level after a pass: `result-bridge-book` ("Bridge book", opens the book) with Back to
 //   build (result-back) and Level select (result-levels) still there and no result-next. Last crossing (main) is unchanged.
@@ -58,7 +58,8 @@ test('AC-M18-18: the book button reads "Bridge book (n of m)" in the second pack
   expect(await tabs(page).evaluateAll((es) => es.map((e) => [e.getAttribute('data-level-id'), e.getAttribute('data-state')]))).toEqual([['world-fixture-1', 'locked'], ['world-fixture-2', 'locked']]);
   await expect(spread(page)).toContainText('Pass Level 1 · Fixture bridge 1 to add this card.'); // M18b3 revision
   await tabs(page).nth(1).click(); // M18b3 revision
-  await expect(spread(page)).toContainText('Pass Level 2 · Fixture bridge 2 to add this card.'); // M18b3 revision
+  await expect(spread(page)).toContainText('Pass Level 2 to add this card.'); // M20c2 revision: level 2 is locked, so the book doesn't name it (AC-M20-11)
+  await expect(spread(page)).not.toContainText('Fixture bridge 2'); // M20c2 revision
   const real = [b3Card(1), b3Card(2)].flatMap((c) => [c.name, c.place]);
   const book = (await byTestId(page, 'bridge-book').innerText()).toLowerCase();
   for (const t of real) expect(book, `a locked book never says "${t}"`).not.toContain(t.toLowerCase());

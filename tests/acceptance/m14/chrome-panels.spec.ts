@@ -28,7 +28,7 @@ const build = useTestBuild();
 const LIP = 'rgba(30, 27, 46, 0.18) 0px 3px 0px 0px';
 const MUTED_RGB = 'rgb(91, 88, 112)';
 const PANEL_IDS = ['level-note', 'hint-panel', 'explain-panel', 'result-panel', 'replay-bar', 'sim-bar', 'fbd-panel', 'hint-confirm', 'clear-confirm'];
-const PANELS = [...PANEL_IDS.map((t) => `[data-testid="${t}"]`), '#ui .screen-card'].join(', ');
+const PANELS = PANEL_IDS.map((t) => `[data-testid="${t}"]`).join(', '); // M20c2 revision: the menu and level select are scenes, not panels (AC-M20-04, 09)
 const BASELINE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m14e/baseline-boxes.json'), 'utf8')) as Record<string, Record<string, Record<string, number[]>>>;
 const name = (f: ElementFacts) => f.testid ?? f.cls.split(' ')[0];
 
@@ -86,14 +86,14 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
         }
       });
       // Every kind of panel was met somewhere in the walk, so "none failed" isn't "none looked at".
-      for (const id of [...PANEL_IDS, 'screen-card', 'top-bar', 'analysis-bar', 'compare-view', 'message']) expect(seen, `the walk met ${id}`).toContain(id);
+      for (const id of [...PANEL_IDS, 'top-bar', 'analysis-bar', 'compare-view', 'message']) expect(seen, `the walk met ${id}`).toContain(id);
     });
 
     test(`AC-M14-30: ${vp.name}: titles are weight 800 in ink, other text ink or muted`, async ({ page }) => {
       test.setTimeout(90_000);
       const titles = new Set<string>();
       await walkAll(page, build.url(), vp.size, async (state: StateName) => {
-        for (const f of await factsOf(page, '[data-testid="result-title"], [data-testid="card-title"], #ui .screen-card h1, #ui .screen-card h2')) {
+        for (const f of await factsOf(page, '[data-testid="result-title"], [data-testid="card-title"]')) {
           titles.add(name(f));
           expect(f.style.color, `${state}: ${name(f)} colour`).toBe(INK_RGB);
           expect(f.style.weight, `${state}: ${name(f)} weight`).toBe('800'); // Revised 2026-12-09 for AC-M14-43 (was 700).
@@ -155,11 +155,10 @@ for (const vp of VIEWPORTS) {
           // Only a restyled panel proves the border's pixel came out of the padding.
           expect(f.style.borderTop, `${state}: ${k} is restyled`).toBe(`2px solid ${INK_RGB}`);
           const now = [f.rect.x, f.rect.y, f.rect.width, f.rect.height];
-          // M18a2 revision (found 2026-12-19; the user chose this): the level select's card grows with the world pack's section, so only its x and width are compared.
           // M19b1 revision: the failed-test states load First crossing's file through the hook, so the note there holds the new,
           // longer description: its height follows the words.
           const newWords = k === 'level-note' && ['result-fail', 'replay-fail', 'explain', 'explain-open', 'see-it'].includes(state); // M19b1 revision
-          const sides = state === 'level-select' && k === 'screen-card' ? [0, 2] : newWords ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
+          const sides = newWords ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
           for (const i of sides) expect(near(now[i], was[i], 0.5), `${state}: ${k} ${['x', 'y', 'width', 'height'][i]} was ${was[i]}, now ${now[i]}`).toBe(true); // M18a2 revision
           compared++;
         }

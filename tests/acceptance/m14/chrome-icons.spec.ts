@@ -115,7 +115,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
             const t = el.textContent ?? '';
             if (re.test(t)) bad.push(`${el.getAttribute('data-testid') ?? el.className}: "${t.trim().slice(0, 30)}"`);
           }
-          for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-testid="level-tile"][data-locked="true"] .level-stars, [data-testid="level-select-key"]'))) {
+          for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-testid="level-tile"][data-locked="true"], [data-testid="level-select-key"]'))) { // M20c2 revision: the whole locked card
             if (!shown(el)) continue;
             if (el.matches('[data-testid="level-select-key"]')) seen.key++;
             else seen.locked++;
@@ -194,7 +194,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
           const key = await iconFacts(page, 'level-select-key');
           expect(key.icon, 'the key line').toBe('star-half');
           expect(key.words, 'the key line keeps its words').toBe('Earned with help: pass on your own to fill it in.');
-          const lock = await page.locator('[data-testid="level-tile"][data-locked="true"] .level-stars svg[data-icon="lock"]').count();
+          const lock = await page.locator('[data-testid="level-tile"][data-locked="true"] svg[data-icon="lock"]').count(); // M20c2 revision
           expect(lock, 'a locked tile shows the lock icon').toBeGreaterThan(0);
           seen.push('level-select');
         }
