@@ -42,7 +42,7 @@ One small extra task at a time, beside the main build. It must not touch the fil
 
 | Order | Task | Status |
 |---|---|---|
-| 1 | **Cable solver guard** (AC-M18-45, moved forward from M18d1) | Agreed, not started. Prompt A in `docs/ideas/side-lane-prompts.md` |
+| 1 | **Cable solver guard** (AC-M18-45, moved forward from M18d1) | **Built 2026-12-22**, on `claude/bridge-m18-45-cable-guard`; PR when the user asks |
 | 2 | **Long-span speed baseline** (review R2; measuring only) | Agreed, not started. Prompt B in the same file |
 | Then | **Ask the user:** does M18c go ahead of M18b2, beside the M19b2 build? | Put off by the user until 1 and 2 are done. Recommended: yes, if M19b2 is still being built. M18c only adds levels and doesn't need the train. Against: its hints would use the new style before the play-test has confirmed it |
 
