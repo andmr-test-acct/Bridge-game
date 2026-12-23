@@ -1,14 +1,16 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-23): M19 is done
+## Start here (2026-12-23): the replay fix is built, waiting for the user's try
+- **Replay fix** (AC-M19-24 to 28; M19 stays `done`, `tests/milestones.json` untouched): built on `claude/bridge-m19-replay-fix-build`, which starts from `claude/replay-fix-plan`. The replay shows the test's kept frames and runs no simulation. `replay-fix.patch` is applied. Size 362,217 bytes (limit 362,500).
+- **Next:** the user tries the single-file build (open a replay on a big bridge, step back, drag back, play on). Then open one PR (draft, to `main`) **only when the user asks**; check `main` hasn't moved first.
 - **Done:** **M19** (PRs #70, #75, #85; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
 - **Next:** M18 can resume (below). M18b2's failing tests are on `main` (PR #80).
-- **Size:** the single file is 361,887 bytes (362,000 target; 362,500 from the replay fix, AC-M19-28; 370,000 from M18b2, AC-M18-57).
+- **Size:** on `main` the single file is 361,887 bytes (362,000 target; 362,217 and 362,500 with the replay fix, AC-M19-28; 370,000 from M18b2, AC-M18-57).
 - **Web page:** not published until GitHub Pages is switched on (Settings → Pages → Source: GitHub Actions).
 - **When M18 resumes (after M19 and its play-test):**
   1. **M18b2** (the train, Railway truss; AC-M18-22 to 27, approved; its failing tests are on `main`). First revise its hint text to M19b's plain style (with the user's agreement). (The size target is AC-M18-57's 370,000.) Add the Railway truss's `about` (two sentences, verified facts only), `more` and drawing; fix its drawing in `tests/fixtures/m18/pictures-b3.json` to the M18b3 style (water-coloured openings, no line under them). The book then gets its third spread.
   2. **M18c** (AC-M18-28 to 32), new hint style from the start.
-  3. Before **M18d1:** decide the backward-replay question (R1) and take the long-span baseline (R2). Then M18d1 (AC-M18-33 to 37, 45) and M18d2 (AC-M18-38 to 44).
+  3. Before **M18d1:** R1 (the replay fix, above) and R2 (the long-span baseline) are dealt with. Then M18d1 (AC-M18-33 to 37, 45) and M18d2 (AC-M18-38 to 44).
   - Full checklist: "M18 resume checklist" in `docs/ideas/2026-12-review-direction.md`. No criterion ID changes. M18's status line in `docs/acceptance/README.md` needs a fresh look then.
 - **Manual checks still owed (none blocks a build):** see "Manual checks still owed" below.
 
@@ -45,7 +47,7 @@ The project runs in two kinds of Claude Code session.
 - Repository: <https://github.com/andmr-test-acct/Bridge-game>. The default branch is `main`. Live build: GitHub Pages (`.github/workflows/deploy.yml`).
 - Stack: TypeScript, Vite, Vitest (projects `unit`, `integration`, `acceptance`), Playwright (projects `acceptance`, `e2e`), ESLint. No UI framework: plain DOM over one canvas.
 - Plan and requirements: `docs/REQUIREMENTS.md` (§16 has the milestones in build order and the backlog). Status of every milestone: `docs/acceptance/README.md`.
-- Determinism matters: the simulation runs in fixed 1/60 s frames and must give identical results every time (the M7 replay re-runs it).
+- Determinism matters: the simulation runs in fixed 1/60 s frames and must give identical results every time (tests rebuild a run and compare it with the replay's frames).
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
 
