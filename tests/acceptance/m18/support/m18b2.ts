@@ -25,7 +25,7 @@ export const TRUSS_ID = 'railway-truss';
 export const TRAIN = ['locomotive', 'wagon', 'wagon'];
 const read = <T = Json>(rel: string): T => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8')) as T;
 
-/** The one file holding every new word (provisional, 2026-12-23). */
+/** The one file holding every new word (final, 2026-12-23). */
 export const wordingB2 = () => read<{ levels: Record<'stone-arch' | 'stone-viaduct' | 'railway-truss', Words> }>('tests/fixtures/m18/wording-b2.json').levels;
 /** The level as drafted: geometry, reference and card drawing; no words. */
 export const trussDraft = () => read('tests/fixtures/m18/railway-truss-draft.json');

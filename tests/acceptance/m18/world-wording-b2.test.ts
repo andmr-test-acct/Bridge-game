@@ -1,8 +1,8 @@
 // M18b2 acceptance: the world levels' hints are in plain English (AC-M18-55). Logic only.
 //
 // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-55):
-//   tests/fixtures/m18/wording-b2.json is the ONE file holding every new word. The words are provisional until new players have
-//   tried the style: to change one, change it there and in the level file; these tests then follow.
+//   tests/fixtures/m18/wording-b2.json is the ONE file holding every new word. The words are final (2026-12-23: new players found
+//   the plain style easier). To change one, ask the user, then change it there and in the level file; these tests then follow.
 //   src/levels/world/{stone-arch,stone-viaduct,railway-truss}.json have `hints.text` and `hints.why` exactly as in it; the Railway
 //   truss has its `description`, `why` and card words from it too (the card's drawing is the draft's).
 // tests/fixtures/m18/stone-levels-before-b2.json holds a hash of everything but the hints in each stone level, taken before M18b2.
