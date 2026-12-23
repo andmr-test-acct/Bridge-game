@@ -2,7 +2,7 @@
 
 ## Start here (2026-12-23): M18b2 is built and waits for the play-test
 - **M18b2** (the train, the Railway truss; AC-M18-22 to 26 and 55 to 57): built on `claude/bridge-m18b2-build`, **no PR yet** (open a draft only when the user asks). The play-test is AC-M18-27: "Manual sign-off (M18b2)" in [M18-real-bridges.md](acceptance/M18-real-bridges.md); the build record is just below it.
-- **Open for the user:** (1) the Railway truss opens zoomed out, about 13 px per metre, because M13's framing includes all 30 m of train. Changing that needs a dated criterion revision. (2) With the known designs as starts, the optimiser finds $22,744 (the criterion's figure is $23,860). The level keeps the criterion's budget.
+- **Decided 2026-12-23 (the user): both points below are left to the play-test. Ask the user about both again before finalising M18b2** (before marking it signed off or opening its PR). (1) The Railway truss opens zoomed out, about 13 px per metre, because M13's framing includes all 30 m of train. Changing that needs a dated criterion revision. (2) With the known designs as starts, the optimiser finds $22,744 (the criterion's figure is $23,860). The level keeps the criterion's budget for now.
 - **Done:** **M19** and its replay fix (PRs #70, #75, #85, #88; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
 - **After the sign-off:**
   1. **M18c** (AC-M18-28 to 32), new hint style from the start. Its tests are not yet written.
