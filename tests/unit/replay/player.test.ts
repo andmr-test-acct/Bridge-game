@@ -1,47 +1,33 @@
-// Unit: the replay player (M7) on a stand-in simulation that only counts frames.
-import { describe, expect, it } from 'vitest';
+// Replay fix revision, 2026-12-23 (review R1): the player shows kept frames, so the stand-ins are frames, not a stepping simulation.
+// Unit: the replay player (M7) on stand-in frames that hold only their index.
+import { describe, expect, it, vi } from 'vitest';
 import type { Simulation } from '../../../src/physics/dynamic/simulation';
+import type { ReplayFrame } from '../../../src/replay/frame';
 import { ReplayPlayer, type ReplaySource } from '../../../src/replay/player';
 import type { ReplayMark } from '../../../src/replay/run-log';
-
-class CountingSim {
-  readonly dt = 1 / 60;
-  frameIndex = 0;
-  step(): void {
-    this.frameIndex++;
-  }
-}
 
 const mark = (kind: ReplayMark['kind'], frame: number, member: string | null = null): ReplayMark => ({ kind, frame, member, anchor: null });
 
 function player(frameCount = 400, marks: ReplayMark[] = []) {
-  let built = 0;
-  const source: ReplaySource = {
-    make: () => {
-      built++;
-      return new CountingSim() as unknown as Simulation;
-    },
-    frameCount,
-    resultFrame: frameCount - 121,
-    marks,
-  };
-  return { p: new ReplayPlayer(source), built: () => built };
+  const frames = Array.from({ length: frameCount }, (_, index) => ({ index, vehicles: [] }) as unknown as ReplayFrame);
+  const sim = { dt: 1 / 60, nodes: [], members: [], supportIds: [], vehicles: [] } as unknown as Simulation;
+  const make = vi.fn((): Simulation => {
+    throw new Error('the replay builds no simulation');
+  });
+  const source: ReplaySource = { make, sim, frames, frameCount, resultFrame: frameCount - 121, marks };
+  return { p: new ReplayPlayer(source), frames, make };
 }
 
 describe('ReplayPlayer: seeking', () => {
-  it('seeks forward by stepping on, and backward by re-running from frame 0', () => {
-    const { p, built } = player();
-    expect(built()).toBe(1);
-    p.seek(120);
-    p.seek(200);
-    expect(p.frame).toBe(200);
-    expect(p.restarts).toBe(0);
-    p.seek(30);
-    expect(p.frame).toBe(30);
-    expect(p.restarts).toBe(1);
-    expect(built()).toBe(2);
-    p.seek(30); // the same frame: nothing to do
-    expect(p.restarts).toBe(1);
+  it('shows the kept frame asked for, forward and backward, and builds no simulation', () => {
+    const { p, frames, make } = player();
+    for (const k of [120, 200, 30, 30, 0, 399]) {
+      p.seek(k);
+      expect(p.frame).toBe(k);
+      expect(p.current()).toBe(frames[k]);
+      expect(p.sim.frameIndex).toBe(k);
+    }
+    expect(make).not.toHaveBeenCalled();
   });
 
   it('clamps and rounds to a frame of the run', () => {

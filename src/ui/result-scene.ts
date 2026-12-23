@@ -1,6 +1,6 @@
 // What the scene shows behind the result panel (M13, AC-M13-13): the moment of failure, the frame a vehicle left the
-// road, or the run's last frame. A fresh player steps to that frame in small slices, so no one frame of the page waits
-// for it; until it gets there, the scene shows the last frame. DOM-free.
+// road, or the run's last frame. A fresh player goes straight to that frame, on the first call to `work` from the app's
+// frame loop; until then, the scene shows the last frame. DOM-free.
 import type { Design } from '../core/design';
 import { ReplayPlayer } from '../replay/player';
 import type { TestSession } from './test-session';
@@ -14,11 +14,8 @@ export interface ResultSceneInfo {
   highlight: ReplayHighlight | null;
 }
 
-/** The longest one call to `work` may take, in milliseconds. */
-const SLICE_MS = 8;
-
 export class ResultScene {
-  /** Null while the player is still stepping, and for 'end' (the run's own simulation is already on that frame). */
+  /** Null until `work` has run, and for 'end' (the run's own simulation is already on that frame). */
   player: ReplayPlayer | null = null;
   highlight: ReplayHighlight | null = null;
   private target: number | null = null;
@@ -49,17 +46,11 @@ export class ResultScene {
     return this.pending === null;
   }
 
-  /** Step towards the frame for up to a few milliseconds. Returns true when this call finished the job. */
+  /** Go to the frame. Returns true when this call did the job. */
   work(): boolean {
     const p = this.pending;
     if (!p || this.target === null) return false;
-    const last = Math.min(this.target, p.lastFrame);
-    const t0 = performance.now();
-    while (p.frame < last && performance.now() - t0 < SLICE_MS) {
-      const stop = Math.min(last, p.frame + 30);
-      p.seek(stop);
-    }
-    if (p.frame < last) return false;
+    p.seek(this.target);
     this.pending = null;
     this.kind = this.pendingKind;
     this.player = p;

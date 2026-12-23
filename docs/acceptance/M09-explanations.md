@@ -220,7 +220,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 - **AC-M9-19** `[Logic]` (§14.2). *New.* **The same failure always gets the same card.**
   - `diagnose` on the same input twice gives deep-equal results, with every string byte-for-byte the same.
   - It uses no randomness and no clock.
-  - The diagnosis of the replay's re-run (M7) equals the live run's, because its `SimResult`, `leftRoad` included, is the same (AC-M7-02).
+  - The diagnosis of a fresh re-run of the test equals the live run's *(revised 2026-12-23, review R1: the replay no longer re-runs the test)*, because its `SimResult`, `leftRoad` included, is the same (AC-M7-02).
   - `diagnose` doesn't change its input: `level`, `design` and `result` are deep-equal before and after.
 - **AC-M9-23** `[Logic]` (§14.2). *New.* **It's quick.**
   - For each starter level's reference design and for each rule's fixture, `diagnose` takes under 250 ms in Node (median of 5 runs). So does `whyFacts` for each starter level.

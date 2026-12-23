@@ -113,7 +113,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
 - **AC-M19-08** `[Browser]` + `[Logic]` (AC-M13-03; AC-M14-27). **The toolbar still fits, and the file stays small.**
   - **AC-M13-03 still holds**, with Erase and Lay road in place of Delete: every toolbar control keeps its box (within 0.5 px) in every state AC-M13-03 lists, plus "Erase on". The "Delete's label" case is dropped (there's no Delete button).
   - **Laptop (1280 × 720) and iPad (1024 × 768, touch):** the toolbar keeps two rows; Erase and Lay road are fully on screen, don't overlap any control, and on the iPad meet the 44 × 44 px touch rule (AC-M12-13). *Revised 2026-12-22 (the user agreed, from the test review): the rule is for the iPad only; on the laptop they're as high as the other buttons, 23.6 px today.* No other control moves from where it is on `main` today.
-  - **Size:** the single file stays within AC-M14-27's limit (370,143 bytes). *Target after M19a:* at most **348,663 bytes** (345,663 + 3,000). *Revised 2026-12-22 (the user agreed, M19b Q10): was 348,165, from an old figure in a test comment; `main` with PR #63 measures 345,663 (`npx vite build --mode single`).* (estimate: Erase and its icon, cursor and highlight about 1.2 KB; the long press and its ring about 0.4 KB; Lay road about 0.8 KB; the grid rule a few bytes). `size.spec.ts` gets the new number. *Revised 2026-12-23 (the user agreed: the train and the Railway truss grow the file): from M18b2 this size target is 369,500 bytes (AC-M18-57; 364,400 until the M19b2 play-test, the user agreed); the 370,143 limit stays.*
+  - **Size:** the single file stays within AC-M14-27's limit (410,000 bytes; 370,143 until 2026-12-23). *Target after M19a:* at most **348,663 bytes** (345,663 + 3,000). *Revised 2026-12-22 (the user agreed, M19b Q10): was 348,165, from an old figure in a test comment; `main` with PR #63 measures 345,663 (`npx vite build --mode single`).* (estimate: Erase and its icon, cursor and highlight about 1.2 KB; the long press and its ring about 0.4 KB; Lay road about 0.8 KB; the grid rule a few bytes). `size.spec.ts` gets the new number. *Revised 2026-12-23 (the user agreed: the train and the Railway truss grow the file): from the replay fix this size target is 362,500 bytes (AC-M19-28), and from M18b2 370,000 (AC-M18-57); the overall limit is 410,000 (AC-M14-27, revised 2026-12-23).*
 
 - **AC-M19-09** `[Manual]` (U4, U6, U2; P1 prepares for it). **Play-test: editing feels quick.** Signed off by the user, on a laptop and on an iPad (a real one if possible):
   - On First crossing, you can lay the road, build a truss, make a mistake and fix it with Erase without changing tools twice, and win.
@@ -241,7 +241,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - Force Analysis opens on **% of capacity** *(Q5)*. The mode is still kept for the session.
   - One line (`analysis-mode-note`) explains the mode that's on: "Darker means closer to breaking." for % of capacity, and "Darkest is your hardest-working piece, even if it's safe." for Scaled.
   - The bar still fits at 1280 × 720 and 1024 × 768 with nothing overlapping. The Stone legend is unchanged.
-- **AC-M19-15** `[Logic]` (AC-M14-27). **Size.** The single file is at most **M19a's measured size + 5,000 bytes** (estimate: hint texts and their Whys 2.7 KB, cards 1 KB, Force Analysis 0.8 KB). The number is fixed when M19a merges. *Revised 2026-12-23 (the user agreed: the train and the Railway truss grow the file): from M18b2 this size target is 369,500 bytes (AC-M18-57; 364,400 until the M19b2 play-test, the user agreed); the 370,143 limit stays.*
+- **AC-M19-15** `[Logic]` (AC-M14-27). **Size.** The single file is at most **M19a's measured size + 5,000 bytes** (estimate: hint texts and their Whys 2.7 KB, cards 1 KB, Force Analysis 0.8 KB). The number is fixed when M19a merges. *Revised 2026-12-23 (the user agreed: the train and the Railway truss grow the file): from the replay fix this size target is 362,500 bytes (AC-M19-28), and from M18b2 370,000 (AC-M18-57); the overall limit is 410,000 (AC-M14-27, revised 2026-12-23).*
 - **AC-M19-16** `[Manual]`. **Your play-test of M19b1,** on a laptop and an iPad: read every hint in place; lay a plain road, fail, and follow each card in turn to a win; use Force Analysis without being told how.
 
   *Signed off 2026-12-22 (the user: "I play tested and this looks fine"). The build played was the one from before AC-M19-13's "a tool you picked stays" revision; devices not stated.*
@@ -326,7 +326,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - The card covers no toolbar control, Force Analysis bar, hint, result panel or test bar, no mark, and nothing of the bridge from the lower supports (2 m below the road) to 2 m above it. The marks cover no toolbar control. AC-M13-03's boxes don't move.
   - By touch, the cards' buttons are at least 44 × 44 px.
   - *The test inspects a piece on the 1.5 m bridge, not the 0.5 m one, where every point is within a finger's reach of a joint (the user agreed 2026-12-23).*
-  - The single file is at most **362,000 bytes** *(revised 2026-12-23, the user agreed; was M19b1's measured size + 4,000 = 356,898)*. *Measured 2026-12-23:* a throwaway version that passes these tests is 361,697 bytes. From M18b2 this size target is 369,500 bytes (AC-M18-57); the 370,143 limit stays.
+  - The single file is at most **362,000 bytes** *(revised 2026-12-23, the user agreed; was M19b1's measured size + 4,000 = 356,898)*. *Measured 2026-12-23:* a throwaway version that passes these tests is 361,697 bytes. From the replay fix this size target is 362,500 bytes (AC-M19-28), and from M18b2 370,000 (AC-M18-57); the overall limit is 410,000.
 - **AC-M19-22** `[Manual]`. **Your play-test of M19b2,** then the agreed play-test (P1) with 2 or 3 people who have never played, one on a real iPad.
 
   *Signed off 2026-12-23. The user play-tested M19b2 ("looks good"). Then the user: "other players have played. Feedback is captured in a different thread and won't be part of m19. we can close m19 for now".*
@@ -345,3 +345,30 @@ AC-M4-21 (legend), AC-M8-01 and AC-M14-35 (the rail), AC-M8-10 (schema: `hints.w
 - **Force Analysis:** `m13/analysis.spec.ts`, `m13/touch.spec.ts`, `m12/touch-ui.spec.ts`, `m14/look.spec.ts`, `m18/stone-look.spec.ts`.
 - **First crossing in a fresh browser:** any test reading `level-note` there now meets the guide. The helpers should set `bridge-game.guide` unless the test is about the guide.
 - To be confirmed by a search of `tests/` once M19a has merged.
+
+---
+
+## Replay fix (review R1)
+
+**Status:** **approved 2026-12-23 (the user)**, AC-M19-24 to 28. They were approved as AC-M19-23 to 27 and renumbered the same day, because M19b2's play-test had taken 23. A small slice of its own. **Built and signed off 2026-12-23** (the user, after trying it); 362,217 bytes; PR #88. **M19 stays done** (the user, 2026-12-23): these criteria, their tests and the fix reach `main` together, in one PR from the build. Record, measurements and prototype: [../ideas/replay-fix-criteria.md](../ideas/replay-fix-criteria.md).
+
+It revises AC-M7-01, 02, 14 and 15 and AC-M9-19 (marked in their files 2026-12-23).
+
+- **AC-M19-24** `[Logic]` (R1; revises AC-M7-01). **The replay runs no physics.**
+  - After a run has stopped, no simulation is built and none is stepped by: opening the replay; each of its controls (play, slow-mo, step, scrub, jump to failure, previous and next mark); closing it; or the scene behind the result panel.
+  - This includes playing, stepping and jumping forward after going back.
+  - Checked by counting, not timing, on a win and on a loss.
+- **AC-M19-25** `[Browser]` (R1; AC-M7-14, AC-M14-26). **Going back doesn't freeze.**
+  - On Last crossing's reference and on the baseline's large sandbox design (110 joints, 270 members), each of these blocks the page for at most **10 ms** on the laptop and **20 ms** on the iPad stand-in (CPU slowed 4 times), as the middle of five: a step back from the end; a jump from the end to the middle; a jump from there to the start; a jump to the end; and a step forward straight after a step back.
+  - Dragging the scrubber from the end to the middle: no single scrubber event blocks the page for longer than that, and the frame shown at the end is the one under the thumb.
+  - Drawing the frame is not included: AC-M14-26 covers it.
+  - *Measured 2026-12-23 (prototype):* at most 0.3 ms on the laptop and 1.7 ms on the stand-in. Today: 237 to 1,226 ms and 925 to 5,144 ms, going back.
+- **AC-M19-26** `[Logic]` (AC-M7-02). **The replay shows exactly what it showed before.**
+  - On every frame of a win, a loss with breaks, a soil anchor pulling out and a two-truck convoy, reached forward and backward, these equal what is drawn from a fresh simulation stepped to that frame, with `Object.is` on every number: the drawn structure, the drawn vehicles and the effects.
+  - The halo, ringed joints and vehicle outlines are those of the moment of failure, wherever you came from.
+  - The result, stars, cost, `SimResult` and physics fingerprints are unchanged. No physics file changes.
+- **AC-M19-27** `[Logic]` + `[Browser]` (AC-M7-01, AC-M7-15). **The frames go when you leave.**
+  - Opening the replay copies no frames, and using it changes none.
+  - Back to build, starting another test, and changing level each drop the test, its frames, the replay and the result scene.
+  - After three tests of the large sandbox design, each replayed and left with Back to build, the page holds at most **1 MB** more than after the first. *(Measured: 0.2 MB, today and with the prototype. One run's frames are 2.2 MB, so keeping even one would fail.)*
+- **AC-M19-28** `[Browser]` (AC-M14-27). **Size.** The single file is at most **362,500 bytes** (M19b2's limit, 362,000, + 500; M19b2 measures 361,887). The overall limit is 410,000 (AC-M14-27). AC-M18-57's target goes up by the same 500, to 370,000. *(Prototype: +87.)*

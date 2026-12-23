@@ -136,3 +136,18 @@ git show origin/claude/zen-babbage-k1ajse:docs/acceptance/M19-usability.md   # t
 **Checked 2026-12-23.** On today's build 26 of the 27 logic tests and 23 of the 24 browser tests fail, for the missing feature (the other two pass because what they check hasn't changed). Against a throwaway version all pass (single file 361,697 bytes, 303 spare), and so do 270 of 273 earlier browser tests in M4 to M9, M12 to M14, M18 and M19. The other three were AC-M14-30's box check, which this patch now settles (checked on `a8fb61c`).
 
 *CI time:* 24 browser tests, about 1 minute; the logic tests about 1 second.
+
+## Replay fix (AC-M19-24 to 28): `replay-fix.patch`
+
+Apply it in the same change as the replay fix, from the repository root: `git apply --3way tests/m19-updates/replay-fix.patch`. Checked against `main` at `33176d1` (M19 done, PR #87). M19 stays done, so the tests, this patch and the fix reach `main` in one PR. Changed places are marked `Replay fix revision`.
+
+| File | For | What changes |
+|---|---|---|
+| `tests/acceptance/m07/rerun.test.ts` | AC-M7-01, 02 (and 08's players) | Players get the run's frames. No restarts: it counts simulation steps and builds (none). AC-M7-02 compares every frame, stepping forward and back, with the run **and** with a separate fresh run, `Object.is` on every number, and checks what the drawing reads as well |
+| `tests/acceptance/m07/performance.test.ts` | AC-M7-14 | Every seek limit is 10 ms; the 200-member bridge is also sought back to the start; playing and stepping cost no simulation step |
+| `tests/acceptance/m09/determinism.test.ts` | AC-M9-19 | The fresh re-run is stepped by the test, not by the replay |
+| `tests/unit/replay/player.test.ts` | unit | Stand-in frames instead of a stepping stand-in simulation |
+| `tests/m13-updates/acceptance/m07/rerun.test.ts` and `performance.test.ts` | type check | **Removed.** Record copies, swapped in on 2026-12-07 and never run since, but still type-checked, so they would break `npm run typecheck` (AC-M2-10). Git history keeps them |
+| `m18/size`, `m18/size-m18a2`, `m19/size-m19a`, `m19/size-m19b1`, `m19/size-m19b2` (`.spec.ts` in `tests/acceptance/`) | AC-M19-28, AC-M14-27 | the target is 362,500 bytes (was 362,000), and the overall limit 410,000 (was 370,143) |
+
+Not in the patch, because nothing runs them on `main` yet: `size-replay-fix.spec.ts` (362,500) and `tests/acceptance/m18/size-m18b2.spec.ts` (370,000, AC-M18-57). They already have the final numbers. M18b2's own patch takes the five above to 370,000.
