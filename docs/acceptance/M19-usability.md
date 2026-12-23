@@ -113,7 +113,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
 - **AC-M19-08** `[Browser]` + `[Logic]` (AC-M13-03; AC-M14-27). **The toolbar still fits, and the file stays small.**
   - **AC-M13-03 still holds**, with Erase and Lay road in place of Delete: every toolbar control keeps its box (within 0.5 px) in every state AC-M13-03 lists, plus "Erase on". The "Delete's label" case is dropped (there's no Delete button).
   - **Laptop (1280 × 720) and iPad (1024 × 768, touch):** the toolbar keeps two rows; Erase and Lay road are fully on screen, don't overlap any control, and on the iPad meet the 44 × 44 px touch rule (AC-M12-13). *Revised 2026-12-22 (the user agreed, from the test review): the rule is for the iPad only; on the laptop they're as high as the other buttons, 23.6 px today.* No other control moves from where it is on `main` today.
-  - **Size:** the single file stays within AC-M14-27's limit (370,143 bytes). *Target after M19a:* at most **348,663 bytes** (345,663 + 3,000). *Revised 2026-12-22 (the user agreed, M19b Q10): was 348,165, from an old figure in a test comment; `main` with PR #63 measures 345,663 (`npx vite build --mode single`).* (estimate: Erase and its icon, cursor and highlight about 1.2 KB; the long press and its ring about 0.4 KB; Lay road about 0.8 KB; the grid rule a few bytes). `size.spec.ts` gets the new number. *Revised 2026-12-23 (the user agreed: the train and the Railway truss grow the file): from M18b2 this size target is 364,400 bytes (AC-M18-57); the 370,143 limit stays.*
+  - **Size:** the single file stays within AC-M14-27's limit (370,143 bytes). *Target after M19a:* at most **348,663 bytes** (345,663 + 3,000). *Revised 2026-12-22 (the user agreed, M19b Q10): was 348,165, from an old figure in a test comment; `main` with PR #63 measures 345,663 (`npx vite build --mode single`).* (estimate: Erase and its icon, cursor and highlight about 1.2 KB; the long press and its ring about 0.4 KB; Lay road about 0.8 KB; the grid rule a few bytes). `size.spec.ts` gets the new number. *Revised 2026-12-23 (the user agreed: the train and the Railway truss grow the file): from M18b2 this size target is 369,500 bytes (AC-M18-57; 364,400 until the M19b2 play-test, the user agreed); the 370,143 limit stays.*
 
 - **AC-M19-09** `[Manual]` (U4, U6, U2; P1 prepares for it). **Play-test: editing feels quick.** Signed off by the user, on a laptop and on an iPad (a real one if possible):
   - On First crossing, you can lay the road, build a truss, make a mistake and fix it with Erase without changing tools twice, and win.
@@ -165,11 +165,11 @@ Unit tests; `--ids AC-M19-01..09`'s automated criteria; `--only M3,M9,M12,M13,M1
 
 ## M19b: First steps
 
-**Status:** **approved 2026-12-22 (the user).** Thirteen criteria, AC-M19-10 to 22, in two slices (Q6): **M19b1** (hints, cards, Force Analysis; AC-M19-10 to 16) and **M19b2** (guided Level 1; AC-M19-17 to 22). Questions: [M19b-questions.md](M19b-questions.md). Each *(Qn)* tag marks where a criterion follows an answer. Approved hint wording: [../ideas/m19b-hint-wording.md](../ideas/m19b-hint-wording.md).
+**Status:** **approved 2026-12-22 (the user).** Thirteen criteria, AC-M19-10 to 22 (and AC-M19-23, added 2026-12-23), in two slices (Q6): **M19b1** (hints, cards, Force Analysis; AC-M19-10 to 16) and **M19b2** (guided Level 1; AC-M19-17 to 22). Questions: [M19b-questions.md](M19b-questions.md). Each *(Qn)* tag marks where a criterion follows an answer. Approved hint wording: [../ideas/m19b-hint-wording.md](../ideas/m19b-hint-wording.md).
 
 **Goal:** an adult who has never played can start Level 1 without help, fail, understand what to try next, retry and win. The engineering stays there for players who want it.
 
-**Tests:** M19b1's (AC-M19-10 to 15) in `tests/acceptance/m19/`; replacement copies of earlier tests in `tests/m19-updates/slice4/`. M19b2's (AC-M19-17 to 21) are in the same folder, with the changes to earlier tests in `tests/m19-updates/slice5.patch`.
+**Tests:** M19b1's (AC-M19-10 to 15) in `tests/acceptance/m19/`; replacement copies of earlier tests in `tests/m19-updates/slice4/`. M19b2's (AC-M19-17 to 21) are in the same folder, with the changes to earlier tests in `tests/m19-updates/slice5.patch`. The play-test's revisions (2026-12-23) are in `slice6.patch`, for `claude/bridge-m19b2-build`.
 
 **M19b1 built (AC-M19-10 to 15) 2026-12-22.** Single file 352,856 bytes (limit 353,338). **M19b1 signed off by the user 2026-12-22 (AC-M19-16).**
 
@@ -241,47 +241,84 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - Force Analysis opens on **% of capacity** *(Q5)*. The mode is still kept for the session.
   - One line (`analysis-mode-note`) explains the mode that's on: "Darker means closer to breaking." for % of capacity, and "Darkest is your hardest-working piece, even if it's safe." for Scaled.
   - The bar still fits at 1280 × 720 and 1024 × 768 with nothing overlapping. The Stone legend is unchanged.
-- **AC-M19-15** `[Logic]` (AC-M14-27). **Size.** The single file is at most **M19a's measured size + 5,000 bytes** (estimate: hint texts and their Whys 2.7 KB, cards 1 KB, Force Analysis 0.8 KB). The number is fixed when M19a merges. *Revised 2026-12-23 (the user agreed: the train and the Railway truss grow the file): from M18b2 this size target is 364,400 bytes (AC-M18-57); the 370,143 limit stays.*
+- **AC-M19-15** `[Logic]` (AC-M14-27). **Size.** The single file is at most **M19a's measured size + 5,000 bytes** (estimate: hint texts and their Whys 2.7 KB, cards 1 KB, Force Analysis 0.8 KB). The number is fixed when M19a merges. *Revised 2026-12-23 (the user agreed: the train and the Railway truss grow the file): from M18b2 this size target is 369,500 bytes (AC-M18-57; 364,400 until the M19b2 play-test, the user agreed); the 370,143 limit stays.*
 - **AC-M19-16** `[Manual]`. **Your play-test of M19b1,** on a laptop and an iPad: read every hint in place; lay a plain road, fail, and follow each card in turn to a win; use Force Analysis without being told how.
 
   *Signed off 2026-12-22 (the user: "I play tested and this looks fine"). The build played was the one from before AC-M19-13's "a tool you picked stays" revision; devices not stated.*
 
 ### Criteria: M19b2, the guided Level 1
 
-- **AC-M19-17** `[Logic]` (U1). **The guide's steps follow the bridge you have.** A DOM-free `guideStep(design, lastResult, inspected)` returns one step, worked out from the design, the last test on this visit, and whether you've inspected a piece in Force Analysis on this visit. It's never a script. So Undo, Erase and Clear move it back by themselves *(Q3)*.
+- **AC-M19-17** `[Logic]` (U1). **The guide's steps follow the bridge you have.** A DOM-free `guideStep(design, lastResult, inspected, pointer, now)` returns one step, worked out from the design, the last test on this visit, whether you've inspected a piece in Force Analysis on this visit, and what's on screen (a result, Explain, Force Analysis, Wood in hand, a piece being laid). It's never a script. So Undo, Erase and Clear move it back by themselves *(Q3)*.
+  - *Revised 2026-12-23 (your play-test: the words were technical, and nothing said where to start, how to stop or what to do after a failed test). The table below replaces the one of 2026-12-22. Decisions: `docs/ideas/m19b2-playtest-decisions.md`.*
 
-  | Step | Shown when | Text |
+  | Step | Shown when | Text ("click" for a mouse, "tap" for touch) |
   |---|---|---|
-  | `road` | the road isn't complete | "First, a road. Press **Lay road**." |
-  | `test` | the road is complete, no wood, not yet tested | "Will it hold? Press **Test** and see." |
-  | `triangles` | the road is complete, a road piece has no triangle, and you've either failed a test on this visit or placed some wood | "The road folded, because nothing holds it up. Choose **Wood**. {Click|Tap} the left support, then the ring above the road, then the next road joint. Carry on to the other side: {n} of 4 triangles." |
-  | `tops` | every road piece has a triangle, and the tops aren't all joined | "Now join the tops of the triangles, from left to right." |
-  | `forces` *(Q4)* | the design is stable, and you haven't inspected a piece yet | "It won't fold now. Before you test it, if you want to know how much stress there is on the bridge, press **Force Analysis**, then {hover over|tap} a piece to see how hard it's working. Darker means closer to breaking." *(the user's wording, 2026-12-22)* |
-  | `retest` | the design is stable, and you've inspected a piece | "Now press **Test** again." If any piece is over 100% in the worst case: "A piece is past its limit (it's drawn thick). Try taller triangles, or press **Test** and see." |
-  | `done` | First crossing is passed | "You built a bridge! Triangles kept it from folding." |
+  | `road` | the road isn't complete, and no road is laid | "Your car needs a road. Press **Lay road**." |
+  | `road` | the road isn't complete, and some is laid by hand (Lay road is greyed out) | "Keep going: lay road all the way to the other side." |
+  | `test` | the road is complete, no wood, not yet tested | "Will it hold? Press **Test** to find out." |
+  | `triangles` | the road is complete, a road piece has no triangle, and you've either failed a test on this visit or placed some wood; Wood isn't in hand | "The road needs holding up. Press **Wood**." |
+  | `triangles` | the same, with Wood in hand | "Make a triangle: click 1, 2 and 3. {n} of {road pieces} done." Then "Now click 2. …" and "Now click 3. …" as you go |
+  | `tops` | every road piece has a triangle, and the tops aren't all joined; Wood isn't in hand | "Now join the tops. Press **Wood**." † |
+  | `tops` | the same, with Wood in hand | "Now join the tops: click 1, 2, 3 and 4." (as many as there are tops). Then "Now click 2." and so on |
+  | `forces` *(Q4)* | the design is stable, and you haven't inspected a piece yet | "The triangles are done! Press **Force Analysis** to see how hard each piece is working, or press **Test**." |
+  | `forces` | the same, with Force Analysis open | "Point at (touch: Tap) any piece. Darker means closer to breaking." |
+  | `retest` | the design is stable, and you've inspected a piece | "Now press **Test**." If any piece is over 100% in the worst case: "One piece is working too hard. Try taller triangles, or press **Test** and see." |
+  | `retest` | the stable bridge that just failed is still in front of you | "One piece gave way. Make your triangles taller, then press **Test**." |
+  | `retest` | the bridge that was just over budget is still in front of you | "Take some pieces out, then press **Test**." † |
+
+  Beside a result, there's no step number:
+
+  | Step | Shown when | Text | Outlined |
+  |---|---|---|---|
+  | `fell` | the test failed, and the bridge isn't stable | "It didn't hold. That's normal! Press **Back to build**." | Back to build |
+  | `close` | the test failed, and the bridge is stable | "Close! Press **Explain** to see which piece gave way." | Explain; once it's open, Back to build |
+  | `over-budget` | every vehicle crossed, but it cost too much | "It held, but it cost too much. Press **Back to build** and take some pieces out." | Back to build |
+  | `done` | First crossing is passed | "You built a bridge! Triangles kept it from folding. Press **Next level** to carry on." | Next level |
+
+  † *Words added while writing the tests, for states the agreed table didn't cover; to confirm in the play-test.*
 
   - The last test isn't saved, so after a reload a road with no wood shows `test` again.
-  - A triangle is two wood pieces from a road piece's ends to one shared joint, at any height, above or below the road. A stable bridge of any other shape goes straight to `forces`, or to `retest` if you've already inspected a piece.
+  - A triangle is two wood pieces from a road piece's ends to one shared joint, at any height, above or below the road.
+  - **Strange bridges** *(2026-12-23)*. The count is out of the road pieces you have, so a road of eight short pieces says "of 8", never "8 of 4". A stable bridge of any other shape goes straight to `forces`, without "The triangles are done!", or to `retest` if you've already inspected a piece. Whatever you build, the card always has something to say, the count stays below its total, and Skip is always there.
   - `forces` never blocks **Test**: you can test without opening Force Analysis, and a pass goes to `done`. Pressing Test with Force Analysis open works as it does today.
-  - If a stable bridge fails its test, the step says "Close! Press **Explain** to see which piece gave way."
-  - Checked: the designs in the table above give `test` (then `triangles` after a failed test), `triangles`, `tops`, and `forces` for the three with joined tops. Once a piece is inspected, those three give `retest`: the 0.5 m one with the "past its limit" text (103% in the probe), the 1 m and 1.5 m ones with "Now press Test again".
-- **AC-M19-18** `[Browser]` (U1). **The guide shows you where, and never gets in the way.**
-  - `guide-panel` takes the level note's place in the left rail on First crossing, with the step's text, "Step n of 6" and **Skip** (`guide-skip`).
-  - The control to press next is outlined (`data-guide="true"`). In `forces`, which is optional, both Force Analysis and Test are outlined. In `triangles` and `tops`, rings on the canvas mark the next points, at 1.5 m above the road and all on the 0.5 m grid. They take no clicks, and you can place a piece anywhere else.
-  - *Revised 2026-12-22 (tops not at 1.5 m, the user agreed):* in `tops`, the rings are on your own tops, whatever their height. In `triangles` they stay at 1.5 m.
-  - *Revised 2026-12-22 (points the criteria didn't settle, the user agreed):* "Close!" shows only while the bridge that just failed is still on screen; change it and the step follows the new bridge. The panel stays in the left rail while a result is showing, so it can point at **Explain** (outlined). **Wood** is outlined until you've chosen it.
-  - *Revised 2026-12-23 (the open Explain panel covered the right half of the bridge, rings included; the user agreed):* while the guide is showing, going back to Build (Back to build, the replay's Back to build, Esc or a tap outside the result panel) closes the Explain panel. **See it** keeps it open, and once the guide is gone it stays open as AC-M9-13 says.
-  - "Click" shows for a mouse and "Tap" for touch, following the last pointer used.
+  - Over budget is still "Not passed" and opens no level (AC-M6-07, AC-M6-09) *(the user, 2026-12-23)*.
+  - Checked: the designs in the table above give `test` (then `triangles` after a failed test), `triangles`, `tops`, and `forces` for the three with joined tops. Once a piece is inspected, those three give `retest`: the 0.5 m one with the "working too hard" text (103% in the probe), the 1 m and 1.5 m ones with "Now press Test."
+    - *Probed 2026-12-23:* `npm run probe -- first-crossing --design <the 1.5 m reference with the same truss again below the road>` → "Cost $2,842 of budget $2,750", stable, "win (reached_goal)"; worst piece 21%. In the game: "Not passed — over budget by $92", with no Next level.
+- **AC-M19-18** `[Browser]` + `[Logic]` (U1). **The guide shows you where, and never gets in the way.** *Revised 2026-12-23 (your play-test; mock-ups in `docs/design/m19b2-guide-card.md`, option C, then A). It replaces the panel in the left rail and the plain rings of 2026-12-22.*
+  - **A welcome card comes first** (`guide-welcome`), while nothing is built: "Let's build your first bridge", "The car has to get across the gap. We'll take it one step at a time.", **Show me how** (`guide-start`) and **I'll work it out** (`guide-decline`). Nothing is outlined or marked until you choose. When it shows is in AC-M19-19.
+  - **Then the card** (`guide-panel`): the heading "Let's build your first bridge", "Step n of 6", the step's text and **Skip** (`guide-skip`). It sits at the top centre of the scene, under the toolbar (and the Force Analysis bar), not in the left rail. The level note is hidden meanwhile, and the rail closes unless a hint is open.
+  - **Beside a result,** the card moves next to the result panel. While Explain is open next to a result, the card steps aside and the outline stays.
+  - **The control to press next is outlined** (`data-guide="true"`) and pulses gently; with reduced motion the outline stays still. A control that's greyed out or already chosen isn't outlined. In `forces`, both Force Analysis and Test are outlined.
+  - **Numbered marks on the bridge** (`getGuide().marks`), only while Wood is in hand:
+    - `triangles`: 1, 2 and 3 on the leftmost road piece with no triangle. They're its left end, the point 1.5 m above its middle (on the 0.5 m grid), and its right end. If you've put a leg to a joint of your own, 2 moves there.
+    - `tops`: 1, 2, 3 … on your own tops from left to right, whatever their height. A top shared by two road pieces has one mark.
+    - The next one to click stands out by size, an extra ring and its fill, not by colour alone. The ones done have a tick. The text moves on with each click.
+    - After a triangle, the next piece already starts at its right end, so the next triangle's 1 is ticked and 2 is next: clicking 1 again would cancel the piece (AC-M12-06). If you stop halfway, the marks pick up from what you have.
+    - If the piece you're laying starts somewhere that doesn't help, no mark is next until you stop it.
+    - They don't pulse. They take no clicks, and you can place a piece anywhere else.
+  - **How to stop:** all the while wood is being laid, a second line says "To stop laying wood, press **Esc**." After a touch, it says "To stop laying wood, tap **Cancel**.", with Cancel (`cancel-placement`) outlined.
+  - **The wood ends by itself** when the piece you place finishes the road, the last triangle or the last top (adds to AC-M13-07's list, only while the guide shows). A change of step partway through a triangle doesn't end it. It places, tests and chooses nothing.
+  - "Close!" shows only beside the result; back in Build, the step's text is about that bridge until you change it.
+  - *Revised 2026-12-23 (the open Explain panel covered the right half of the bridge, marks included; the user agreed):* while the guide is showing, going back to Build (Back to build, the replay's Back to build, Esc or a tap outside the result panel) closes the Explain panel. **See it** keeps it open, and once the guide is gone it stays open as AC-M9-13 says.
+  - "Click" shows for a mouse and "tap" for touch, following the last pointer used.
   - Nothing is placed, tested or chosen for you.
 - **AC-M19-19** `[Browser]` (U1; Q2, Q3). **It's shown once, and you can bring it back.**
   - It shows on First crossing when that level has no star and the guide hasn't been finished or skipped. No other level, nor the sandbox, ever shows it.
   - Finishing or skipping is remembered in its own storage key, `bridge-game.guide` = `done`. `bridge-game.progress` keeps its format and version. If storage isn't available, it's remembered until the page is reloaded, and nothing breaks.
   - **Show me again** (`guide-again`) sits under First crossing's level note. It starts the guide at the step your bridge is on, and doesn't clear your bridge.
+  - *Added 2026-12-23 (the user agreed):* **the welcome card** (AC-M19-18) shows only while nothing is built. Once you press either button or place a piece, it doesn't come back on that visit. **I'll work it out** does the same as Skip. **Show me again** goes straight to the steps.
   - Leaving the level and returning, or reloading, picks up at the right step.
   - The guide isn't a hint: it doesn't count as one, doesn't make a pass assisted, and stars are earned normally. Hints work as usual while it's on.
-- **AC-M19-20** `[Browser]` (U1, U3). **The beginner's path works without the guide.** One test, with the guide skipped: a road piece across the whole gap is refused with "Max length 2.0 m"; lay the road; test; the car falls; Explain shows `bare-road`; Back to build keeps all four pieces; add four triangles; test; Explain shows `loose-tops`; join the tops; test; win; Wider gap unlocks. A second test follows the guide from first launch to the win using only what it outlines, Force Analysis included, on the iPad by touch.
-- **AC-M19-21** `[Browser]` + `[Logic]` (AC-M13-01 and 03, AC-M14-27). **It fits.** At 1280 × 720 and 1024 × 768, every step's text is fully visible, the panel and rings cover no toolbar control, and AC-M13-03's boxes don't move. The single file is at most **M19b1's measured size + 4,000 bytes**. *Revised 2026-12-23 (the user agreed: the train and the Railway truss grow the file): from M18b2 this size target is 364,400 bytes (AC-M18-57); the 370,143 limit stays.*
+- **AC-M19-20** `[Browser]` (U1, U3). **The beginner's path works without the guide.** One test, with the guide skipped: a road piece across the whole gap is refused with "Max length 2.0 m"; lay the road; test; the car falls; Explain shows `bare-road`; Back to build keeps all four pieces; add four triangles; test; Explain shows `loose-tops`; join the tops; test; win; Wider gap unlocks. A second test follows the guide from first launch to the win using only what it outlines, Force Analysis included, on the iPad by touch. *Revised 2026-12-23: from the welcome card ("I'll work it out" in the first test, "Show me how" in the second); in the second, the marks are tapped in order and the wood ends by itself.*
+- **AC-M19-21** `[Browser]` + `[Logic]` (AC-M13-01 and 03, AC-M14-27). **It fits.** *Revised 2026-12-23 (the card has moved out of the rail).*
+  - At 1280 × 720 and 1024 × 768, the welcome card and every step's text are fully visible and inside the screen, beside a result too.
+  - The card covers no toolbar control, Force Analysis bar, hint, result panel or test bar, no mark, and nothing of the bridge from the lower supports (2 m below the road) to 2 m above it. The marks cover no toolbar control. AC-M13-03's boxes don't move.
+  - By touch, the cards' buttons are at least 44 × 44 px.
+  - *The test inspects a piece on the 1.5 m bridge, not the 0.5 m one, where every point is within a finger's reach of a joint (the user agreed 2026-12-23).*
+  - The single file is at most **362,000 bytes** *(revised 2026-12-23, the user agreed; was M19b1's measured size + 4,000 = 356,898)*. *Measured 2026-12-23:* a throwaway version that passes these tests is 361,697 bytes. From M18b2 this size target is 369,500 bytes (AC-M18-57); the 370,143 limit stays.
 - **AC-M19-22** `[Manual]`. **Your play-test of M19b2,** then the agreed play-test (P1) with 2 or 3 people who have never played, one on a real iPad.
+- **AC-M19-23** `[Browser]` (added 2026-12-23, your play-test; adds to AC-M13-06). **A level always opens in the normal view.** Opening a level or the sandbox closes Force Analysis, by Next level, Level select or the menu, and also when it's the same level again. Back to build after a test still brings it back if it was open (as today).
+  - *Checked 2026-12-23 on `d6f95fe`:* with Force Analysis left on in First crossing, Wider gap opened with it on by all three routes tried, with the guide or without.
 
 ### Earlier criteria this revises (marked in their files 2026-12-22)
 

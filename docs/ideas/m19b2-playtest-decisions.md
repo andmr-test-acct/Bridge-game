@@ -1,7 +1,7 @@
-# M19b2 play-test: decisions (2026-12-23, in progress)
+# M19b2 play-test: decisions (2026-12-23)
 
 Brief: `docs/ideas/m19b2-playtest-feedback.md` on `claude/bridge-m19b2-build`. Mock-ups: `docs/design/m19b2-guide-card.md`.
-Work branch for the criteria and the test patch: `claude/zen-babbage-k1ajse`. **Criteria and tests not changed yet.**
+Work branch for the criteria and the test patch: `claude/zen-babbage-k1ajse`. **The criteria (AC-M19-17 to 21, 23) and the test patch (`tests/m19-updates/slice6.patch`) are written.**
 
 ## Agreed by the user
 - **1 (C):** a welcome card first ("Show me how" / "I'll work it out"), then the card at the top centre, near the bridge (A).
@@ -28,11 +28,14 @@ Work branch for the criteria and the test patch: `claude/zen-babbage-k1ajse`. **
 | Retest, over the limit | One piece is working too hard. Try taller triangles, or press **Test** and see. |
 | Passed | You built a bridge! Triangles kept it from folding. |
 
+- **4:** the wood ends by itself when the road, the last triangle or the last top is finished.
+- **5:** a second line while wood is being laid: "press **Esc**" by mouse, "tap **Cancel**" by touch, outlined.
+- **8 (a):** over budget stays "Not passed": "It held, but it cost too much. Press **Back to build** and take some pieces out." After a pass, "Press **Next level** to carry on", outlined.
+- **11:** the count is out of the road pieces laid. The user worries that it may confuse someone who tries something strange: tests cover odd bridges, and it's one to watch in the play-test.
+- **13 (new, AC-M19-23):** a level always opens in the normal view.
+
 ## Waiting for the user
-- **4:** end the wood by itself when the road, the last triangle or the last top is finished (recommended).
-- **5:** a second line while wood is being laid: "press **Esc**" by mouse, "tap **Cancel**" by touch, outlined (recommended; the user asked for Esc).
-- **8:** a bridge that holds but is over budget. The user wants a way on to the next level. Today it isn't a pass (AC-M6-07, 09), so level 2 stays locked and there's no Next level button.
-- **11:** "{n} of 4" or "{n} of {road pieces}".
-- **13 (new):** close Force Analysis when a level is opened.
+- **AC-M14-30:** its test may hide "Show me again" before measuring (the build chat's proposal; tried there, passes).
+- **Three short texts** added for states the table didn't cover: "Now join the tops. Press **Wood**."; "Take some pieces out, then press **Test**." (back in Build after going over budget); and `forces` without "The triangles are done!" for a stable bridge of another shape.
 
 *Checked 2026-12-23 on `d6f95fe`:* pass First crossing with Force Analysis open, go to Wider gap by Next level, by Level select, or by Back to build and Levels: it opens with Force Analysis on every time, with the guide or without it. `Game.navigate` resets the tool, hints and guide, but not `analysis.open`. A doubled truss ($2,842 of $2,750) holds: "Not passed — over budget by $92", no Next level, and the guide still shows its step 5 text.

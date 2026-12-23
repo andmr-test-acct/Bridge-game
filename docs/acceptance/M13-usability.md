@@ -127,6 +127,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 - **AC-M13-06** `[Browser]` (decision 5; audit #3). **A level starts on Road.**
   - Whenever a level or the sandbox is opened, which is a new M8 visit, the Build tool is selected and the material is **Road**, if the level allows it. That holds even when a saved design is restored.
   - The material isn't remembered between visits.
+  - *Added by AC-M19-23 (2026-12-23):* Force Analysis starts closed too.
   - Level 1's description (the level note) adds: "Click a bank, then click where the next joint goes: each piece starts where the last one ended. Wheels only roll on Road." That's a level-data change in `src/levels/l01.json`.
   - *Revises M3's starting material* (Wood until now). M3's criteria don't name a starting material, but its tests assume Wood.
 - **AC-M13-07** `[Browser]` (decision 5; audit §3). **Placing chains on from the last joint.**
@@ -138,7 +139,8 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - switching to the Select tool;
     - Undo or Redo;
     - starting a test;
-    - leaving the level.
+    - leaving the level;
+    - *added by AC-M19-18 (2026-12-23), only while First crossing's guide shows:* placing the piece that finishes the road, the triangles or the tops.
   - **Changing material** mid-chain keeps the chain, and the next member uses the new material.
   - **An invalid end point**, such as one that's too long or outside the build area, places nothing and keeps the chain at its start, as a placement does today (AC-M3-03, AC-M12-07).
   - **The mirror tool** (decision 19, unchanged): the mirrored member is placed too, and the chain continues from the original member's end.
