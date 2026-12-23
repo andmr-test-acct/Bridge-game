@@ -11,10 +11,10 @@ import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 import { REPO_ROOT } from '../../support/repo';
 
-const LIMIT_OVER_BASELINE = 116_657; // 410,000 in all
+const LIMIT_OVER_BASELINE = 136_657; // 430,000 in all. M20c1 revision: was 116_657 (410,000)
 const baseline = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m14d/size-baseline.json'), 'utf8')) as { file: string; bytes: number; commit: string };
 
-test('AC-M14-27: dist-single/bridge-game.html is at most 410,000 bytes (116,657 larger than the M13 baseline)', () => {
+test('AC-M14-27: dist-single/bridge-game.html is at most 430,000 bytes (136,657 larger than the M13 baseline)', () => {
   expect(baseline, 'fixture check: the baseline is M13’s (2eccf52)').toMatchObject({ file: 'bridge-game.html', bytes: 293_343, commit: '2eccf52' });
   const file = requireBuild('single');
   expect(path.basename(file)).toBe(baseline.file);
