@@ -1,11 +1,12 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-23): M19b2 is merged (PR #85); the fresh players are next
-- **Done:** M18b3 (PR #59). **M19a (AC-M19-01 to 09): merged (PR #70).** **M19b1 (AC-M19-10 to 16): merged (PR #75).** Records: `docs/history/`. M18a1, M18a2, M18b1 and M18b3 are built. M18 and M19 stay `in-progress`.
-- **Now:** M19b2 (AC-M19-17 to 23) is merged; CI passed on `f745fd5`. M19 stays `in-progress` until the fresh players have tried it (the rest of AC-M19-22). See "Current build" below.
-- **Before marking M19 `done`:** `npm run typecheck` then includes `tests/m19-updates/`, whose copies sit a folder deeper than the earlier ones, so their imports don't resolve (380 errors, tried 2026-12-22). Proposed: leave `tests/*-updates/*/` out in `tools/typecheck.ts`.
+## Start here (2026-12-23): M19 is done
+- **Done:** **M19** (PRs #70, #75, #85; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
+- **Next:** M18 can resume (below). M18b2's failing tests are on `main` (PR #80).
+- **Size:** the single file is 361,887 bytes (362,000 target until M18b2, then 369,500: AC-M18-57).
+- **Web page:** not published until GitHub Pages is switched on (Settings → Pages → Source: GitHub Actions).
 - **When M18 resumes (after M19 and its play-test):**
-  1. **M18b2** (the train, Railway truss; AC-M18-22 to 27, approved, no tests). First revise its hint text to M19b's plain style (with the user's agreement). Raise the single-file size target (346,500 leaves 875 bytes). Add the Railway truss's `about` (two sentences, verified facts only), `more` and drawing; fix its drawing in `tests/fixtures/m18/pictures-b3.json` to the M18b3 style (water-coloured openings, no line under them). The book then gets its third spread.
+  1. **M18b2** (the train, Railway truss; AC-M18-22 to 27, approved; its failing tests are on `main`). First revise its hint text to M19b's plain style (with the user's agreement). (The size target is AC-M18-57's 369,500.) Add the Railway truss's `about` (two sentences, verified facts only), `more` and drawing; fix its drawing in `tests/fixtures/m18/pictures-b3.json` to the M18b3 style (water-coloured openings, no line under them). The book then gets its third spread.
   2. **M18c** (AC-M18-28 to 32), new hint style from the start.
   3. Before **M18d1:** decide the backward-replay question (R1) and take the long-span baseline (R2). Then M18d1 (AC-M18-33 to 37, 45) and M18d2 (AC-M18-38 to 44).
   - Full checklist: "M18 resume checklist" in `docs/ideas/2026-12-review-direction.md`. No criterion ID changes. M18's status line in `docs/acceptance/README.md` needs a fresh look then.
@@ -47,17 +48,6 @@ The project runs in two kinds of Claude Code session.
 - Determinism matters: the simulation runs in fixed 1/60 s frames and must give identical results every time (the M7 replay re-runs it).
 - Touch rules from M12 apply to every new control: at least 44 × 44 px and nothing cut off. Up to M8 that's checked in iPad portrait and landscape; from M9 onwards in landscape only (1024 × 768), and portrait may need panning but mustn't break (decided 2026-11-22).
 - The user signs off manually; the iPad checks are deferred until a tablet is available (backlog row in REQUIREMENTS §16).
-
-## Current build: M19b2, the guided First crossing (branch `claude/bridge-m19b2-build`, 2026-12-23)
-- **Rebuilt after the play-test:** AC-M19-17 to 21 (revised) and 23, from `slice6.patch`. Criteria: `docs/acceptance/M19-usability.md`; decisions and mock-ups: `docs/ideas/m19b2-playtest-decisions.md`, `docs/design/m19b2-guide-card.md`. When merging `main` (planning branch, PR #84), the criteria file kept this branch's revisions.
-- **Where:** `src/learning/guide.ts` (steps, marks, when the wood ends; DOM-free), `src/ui/guide-panel.ts` (welcome and step cards), `layout-dom.ts` (where the cards go; the scene gives up 40 px at the top), marks in the renderer, `Builder.chainEnds`, `navigate` closes Force Analysis.
-- **Added 2026-12-23 (the user agreed, twice):** with Select or Erase on, `triangles` and `tops` say "Press **Build**", outline Build and show no marks, whichever material is chosen; "Press **Wood**" only with Build on. So the card never asks you to press Wood with a piece selected (that turns the piece into wood; the material buttons are unchanged). AC-M19-17 and 18 revised; tests written first.
-- **Size:** 361,904 of 362,000 bytes (96 spare). Ask the user before raising the limit. `main`'s one game change (`solver.ts`) made it a little smaller when measured earlier on 2026-12-23.
-- **Checked (2026-12-23, after the second play-test changes):** unit and integration 733, lint, types, trace, M19b2's tests with the size test, AC-M14-30, and all 15 end-to-end pass. The last full acceptance run passed on `fd5ae99`, before the changes since.
-- **WF-05's single-file test** now dismisses the guide first, as WF-10 does (revised, the user agreed): the card moves the view, so its clicks missed.
-- **Second play-test (2026-12-23, both agreed, built):** `guide-again` says "Show me the guide"; in `tops`, two unjoined neighbours further apart than wood's 2 m give "{n} and {n+1} are too far apart to join. Press **Select** and drag them closer." (first such pair; before every other `tops` text; marks show in any tool; both named marks keep their numbers). Rebuilding the triangles is deliberately not mentioned. Fixture `tests/fixtures/m19/far-tops.json`.
-- **Play-tested by the user, 2026-12-23: "looks good"** (the user's part of AC-M19-22).
-- **Next:** the fresh players (the rest of AC-M19-22: 2 or 3 who have never played, one on a real iPad), then sign-off. Fixes from that are a new branch from `main` and a new PR. Before marking M19 `done`, see the typecheck note above. Size room is small: 113 bytes.
 
 ## Lessons that still apply
 From past builds; the full list is `docs/LESSONS.md`.
