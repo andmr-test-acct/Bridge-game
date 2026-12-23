@@ -1,13 +1,16 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-23): the guide fixes are signed off; their PR is next to merge
-- **Guide fixes** (build order row 6a; AC-M19-17, 18 and 21 revised, AC-M19-29 and 30): branch `claude/bridge-guide-fixes-build`. Built: `src/learning/guide.ts`, `src/ui/guide-panel.ts`, `LastResult.fell` in `src/game.ts`; after the user's play-test, wood can't cut the road while the guide shows (`src/core/editor.ts` `roadEnd`, `src/ui/builder.ts`). **Size:** 370,498 bytes; the user raised AC-M19-29 to 1,300 over M18b2 (370,584; 371,000 overall). **Signed off by the user 2026-12-23** (no iPad check reported); PR to `main` opened. M19 stays done. After it merges, move this block to `docs/history/`.
-  - **Checks:** typecheck, lint, trace; unit and integration (737); all acceptance logic tests (1,442); acceptance for M13 and M19. No physics change. **Not run:** other milestones' browser tests, end-to-end, a real iPad.
-  - **Test cost note:** local test minutes about 15; lost: none; CI wall time: no PR yet; slowest new tests: not measured apart.
+## Start here (2026-12-23): M20c1 (the opening) is built and waits for the user's play-test
+- **M20c1** (AC-M20-01 to 06; AC-M20-07 is the user's): branch `claude/bridge-m20c1-build`, from `claude/m20c-design`, so criteria, tests and build reach `main` in one PR. Open it (as a draft) only when the user asks. New: `src/ui/start-state.ts`, `opening.ts`, `opening-scene.ts`; `levelOpen` and `packProgress` take the packs as an optional last argument. M20 is in CI group b. **Size:** 384,184 bytes (+13,686 over `main`'s 370,498; 2,316 spare under 386,500).
+- **Then M20c2** (the level selection, `docs/ideas/m20c2-build-prompt.md`), once M20c1 is play-tested and merged. When M20c1 merges, move this block to `docs/history/`.
+- **Play-test files** are made in the session, not committed.
+  - **Checks:** typecheck, lint, trace; unit and integration (748; coverage 80.34% of lines, just over CI's 80%); AC-M20-01 to 06 (21 logic, 18 browser); acceptance for M6, M8, M11, M13, M14, M18 and M19; end-to-end (17, plus the new `wf13-opening`, run alone). No physics change. **Not run:** other milestones' browser tests, a real iPad.
+  - **Test cost note:** local test minutes about 26; lost: none; CI wall time: no PR yet; slowest new tests: the three Continue and message journeys, about 6 s each. Lesson: the end-to-end suite runs well beside a frozen run with `BRIDGE_WORKERS=1`.
+  - **To decide at sign-off:** windows under about 633 px tall put Sandbox on the timber truss (the tests' sizes stop at 650; the mock-up does the same).
 - **M18b2** is signed off and merged (PR #93). Build record in [M18-real-bridges.md](acceptance/M18-real-bridges.md).
-- **Done:** **M19** and its replay fix (PRs #70, #75, #85, #88; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
+- **Done:** **M19** and its replay fix (PRs #70, #75, #85, #88, and the guide fixes, #95; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
 - **Next:**
-  1. **The guide fixes** (built, see above). Then M20c, M20a, M20b and a play-test: the order is in `docs/PLANNING-SESSION.md`.
+  1. **M20c** (M20c1 above, then M20c2). Then M20a, M20b and a play-test: the order is in `docs/PLANNING-SESSION.md`.
   2. **M18c** (AC-M18-28 to 32), new hint style from the start. Its tests are not yet written. It needs a new size target, settled when they're planned.
   3. Before **M18d1:** R2 (the long-span baseline) is dealt with (R1, the replay fix, is done). Then M18d1 (AC-M18-33 to 37, 45) and M18d2 (AC-M18-38 to 44).
   - Full checklist: "M18 resume checklist" in `docs/ideas/2026-12-review-direction.md`. No criterion ID changes.

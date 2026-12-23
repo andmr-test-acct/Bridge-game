@@ -1,6 +1,6 @@
 # M20: Visual redesign, Acceptance Criteria
 
-**Status:** **M20c: approved 2026-12-23 (the user),** in two slices, with every recommendation accepted ("Answers", at the end). M20a (toolbar, budget, grid) and M20b (Test bar, win panel, hint height) aren't written yet; each gets its own section here, with IDs that carry on from the last one used.
+**Status:** **M20c1 built 2026-12-23, waiting for the play-test (AC-M20-07).** **M20c: approved 2026-12-23 (the user),** in two slices, with every recommendation accepted ("Answers", at the end). M20a (toolbar, budget, grid) and M20b (Test bar, win panel, hint height) aren't written yet; each gets its own section here, with IDs that carry on from the last one used.
 
 **Direction:** `docs/ideas/2026-12-visual-review-response.md` (agreed 2026-12-23). **Order:** M20c, then M20a, then M20b.
 
