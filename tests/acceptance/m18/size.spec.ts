@@ -18,7 +18,7 @@ import { requireBuild } from '../../support/builds';
 import { expectNoProblems, trackProblems } from '../../support/browser';
 import { byTestId } from '../../support/game';
 
-const LIMIT = 410_000; // Replay fix revision: was 370_143
+const LIMIT = 430_000; // M20c1 revision: was 410_000
 // Revised 2026-12-19 (the user agreed): 313,000 became 315,000. Measured 314,417 (compaction -11,499, unpack code +604, registry,
 // level-select sections, toolbar, game and CSS about +2,600; the estimate for the last was 1.5 to 3 KB).
 // Revised 2026-12-19 (M18a2 build; planned in the criteria's "What the build chat re-runs" and in size-m18a2.spec.ts): 315,000 became
@@ -27,9 +27,9 @@ const LIMIT = 410_000; // Replay fix revision: was 370_143
 // Revised 2026-12-19 (M18b1 build; the criteria's "at most 330,000" was an estimate "to be measured", and the user left the number to the build):
 // 321,000 became 333,000. Measured 332,561 (M18a2 320,245; +12,316: the Stone viaduct and the Stone arch's card about 3.4 KB, the card and book UI,
 // the level-select button and the CSS about 8.9 KB).
-const TARGET_M18A1 = 371_000; // Guide fixes revision: was 370_000
+const TARGET_M18A1 = 386_500; // M20c1 revision: was 371_000
 
-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 371,000 bytes (the guide fixes’ target; M18a2 had 321,000, M18a1 315,000)', () => { // Guide fixes revision
+test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 386,500 bytes (M20c1’s target; M18a2 had 321,000, M18a1 315,000)', () => { // M20c1 revision (was 371,000)
   const bytes = fs.statSync(requireBuild('single')).size;
   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);

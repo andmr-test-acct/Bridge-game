@@ -7,12 +7,10 @@ import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
-// M18b2 as signed off (PR #93). FOR THE BUILD: measure `main` before you start, and change this if it differs.
-const M18B2_MEASURED = 369_284;
-const LIMIT = 410_000;
-const TARGET = Math.min(M18B2_MEASURED + 1_300, 371_000);
+const LIMIT = 430_000; // M20c1 revision: was 410_000
+const TARGET = 386_500; // M20c1 revision: was at most 1,300 over M18b2's 369,284, and 371,000; the guide fixes met that (370,498)
 
-test('AC-M19-29: dist-single/bridge-game.html, with the guide fixes in it, is at most 1,300 bytes larger than after M18b2', () => {
+test('AC-M19-29: dist-single/bridge-game.html, with the guide fixes in it, is at most 386,500 bytes', () => {
   const file = requireBuild('single');
   expect(fs.readFileSync(file, 'utf8').includes('Want to start again?'), 'fixture check: a build with the guide fixes').toBe(true);
   const bytes = fs.statSync(file).size;

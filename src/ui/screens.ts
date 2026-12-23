@@ -8,21 +8,8 @@ import { levelTitle } from './level-title';
 import type { StarState } from '../scoring/stars';
 import { starStates } from '../scoring/stars';
 import { setText } from './set-text';
+import { button, el, mountOpening } from './opening';
 import { icon, iconise, starSvg } from './chrome';
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  if (text) e.textContent = text;
-  return e;
-}
-
-function button(testId: string, label: string, onClick: () => void, cls = ''): HTMLButtonElement {
-  const b = el('button', { type: 'button', 'data-testid': testId, ...(cls ? { class: cls } : {}) }, label);
-  b.addEventListener('mousedown', (e) => e.preventDefault());
-  b.addEventListener('click', onClick);
-  return b;
-}
 
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
@@ -63,16 +50,8 @@ export const STORAGE_NOTICE = "Progress can't be saved in this browser";
 
 /** `closeReplay` leaves the replay for the result panel; the app passes it so it can keep browser history in step. */
 export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => void = () => game.closeReplay()): Screens {
-  // Main menu.
-  const menu = el('div', { class: 'screen menu', 'data-testid': 'main-menu', role: 'dialog', 'aria-label': 'Main menu' });
-  const card = el('div', { class: 'screen-card' });
-  card.append(
-    el('h1', {}, 'Bridge Builder'),
-    el('p', { class: 'tagline' }, 'Build a bridge, then drive across it.'),
-    button('menu-play', 'Play', () => game.navigate('levels'), 'primary big'),
-    button('menu-sandbox', 'Sandbox', () => game.openSandbox(), 'big'),
-  );
-  menu.append(card);
+  const opening = mountOpening(game);
+  const menu = opening.menu;
 
   // Level select.
   const levels = el('div', { class: 'screen levels', 'data-testid': 'level-select', role: 'dialog', 'aria-label': 'Choose a level' });
@@ -173,7 +152,10 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   let levelsKey = '';
   let focusedFor: object | null = null;
   const update = () => {
-    menu.hidden = game.screen !== 'menu';
+    const onMenu = game.screen === 'menu';
+    opening.update(onMenu);
+    // At the bottom on the opening, clear of the title.
+    notice.classList.toggle('low', onMenu);
     levels.hidden = game.screen !== 'levels';
     if (game.screen === 'levels') {
       const list = game.levelList();
@@ -300,7 +282,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
     dispose() {
       off();
       window.removeEventListener('keydown', onKey, true);
-      menu.remove();
+      opening.dispose();
       levels.remove();
       backdrop.remove();
       notice.remove();
