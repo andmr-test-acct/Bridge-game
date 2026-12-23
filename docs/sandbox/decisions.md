@@ -25,6 +25,8 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-23 | S1 (a) build | **Approved:** `codex/sb-a-build` at `0ab9dda` (Claude's review 1, no findings). Merged with S1 `in-progress`, built AC-S1-01 to 08, so CI gates them. **The trial now pauses** for the owner's decision |
 | 2026-12-23 | Continue the trial | The owner: continue. Codex plans S1 slice (b) and the UI in one criteria session; each is tested and built in its own phases (b after M21 and Claude's shared change, the UI after M20b) |
 | 2026-12-23 | AC-S1-08 revised again | The zero-growth check applied to the slice (a) build, which met it. Its test now checks only the 430,000 overall limit, so it no longer blocks other milestones that grow the file (found by the shared change criteria chat: M20b is already about 2,300 bytes bigger) |
+| 2026-12-23 | S1 (b) and UI questions | The owner agreed all five recommendations (codex/sb-bu-criteria at 1190aa4): (1) the sandbox team adds files under `src/ui/sandbox/` plus the listed hooks, Claude reviewing every shared change; (2) 0 bytes for (b), 12,000 for the UI, 430,000 overall; (3) Remixes beside Sandbox on the opening; (4) Road offered on world-level copies; (5) automatic saving after naming, confirmed delete. **The UI stays one slice** of 10 criteria (the owner declined the split) |
+| 2026-12-23 | S1 (b) and UI criteria | **Approved:** AC-S1-09 to 23 at `codex/sb-bu-criteria` `721c4f0` (Claude's review 1 and recheck). Dated notes added to AC-M20-02, 17, 18, 19 and 21. Next: slice (b) tests (prompt `docs/sandbox/S1-b-tests-prompt.md`); slice (b) builds after M21 and M22, the UI after M20b |
 
 ## Still open
 - Nothing.
