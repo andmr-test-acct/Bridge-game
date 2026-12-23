@@ -1,0 +1,38 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>M20 mock-up: the toolbar</title><style>
+*{box-sizing:border-box;margin:0}body{font:12px system-ui,sans-serif;color:#1e1b2e;width:var(--w);height:300px;position:relative;overflow:hidden;background:linear-gradient(#8fd3f5,#e3f5fc)}
+.bar{background:#fff;border-bottom:2px solid #1e1b2e;height:var(--bar);padding:0 8px;display:flex;flex-direction:column;justify-content:space-evenly}
+.r{display:flex;align-items:center;gap:var(--g);height:var(--bh)}
+b.x{font-weight:600}button,.sel{font:600 var(--fs) system-ui,sans-serif;color:inherit;background:#fff;border:2px solid #1e1b2e;border-radius:8px;height:var(--bh);padding:0 var(--px);display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;box-shadow:0 2px 0 #1e1b2e2e;min-width:var(--mw)}
+button.q{border-color:transparent;box-shadow:none;padding:0 var(--pq)}button.on{background:#f1e9f8;border-color:#5a2d82;color:#5a2d82}button.go{background:#5a2d82;border-color:#5a2d82;color:#fff;font-size:calc(var(--fs) + 3px);min-width:var(--go)}
+button:disabled{opacity:.4}svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sw{width:var(--sw);height:12px;border:1.5px solid #1e1b2e;border-radius:3px;flex:none}.grow{flex:1}.sep{width:1.5px;height:20px;background:#1e1b2e33;margin:0 var(--sg)}
+.t{width:var(--tw);line-height:1.15;overflow:hidden}.t small{display:block;font-size:10.5px;color:#5b5870;white-space:nowrap}.t b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--tf);white-space:nowrap;text-overflow:ellipsis}
+.pair{display:flex}.pair button:first-child{border-radius:8px 0 0 8px}.pair button+button{border-radius:0 8px 8px 0;margin-left:-2px;min-width:var(--arrow);padding:0 4px;font-size:10.5px}
+.m{width:var(--mny);text-align:right;line-height:1.2;white-space:nowrap}.m .c{font-size:var(--mf);font-weight:700}.m small{font-size:10.5px;color:#5b5870}.m .tr{height:6px;border-radius:4px;border:1.5px solid #1e1b2e;background:#fff;overflow:hidden;margin:1px 0}.m .tr i{display:block;height:100%;background:#5a2d82}.m.over .c,.m.over small{color:#b3261e}.m.over .tr i{background:repeating-linear-gradient(45deg,#b3261e 0 4px,#fff 4px 7px)}
+.pop{position:absolute;background:#fff;border:2px solid #1e1b2e;border-radius:12px;padding:8px;box-shadow:0 3px 0 #1e1b2e2e;z-index:3}.pop p{font-weight:600;margin:0 2px 6px}.pop div{display:flex;gap:4px}.pop button{height:var(--ph)}
+.slot{width:var(--slot)}</style><body><script>
+const P={back:'M14 5l-7 7 7 7',undo:'M8 4L2 10l6 6M3 10h12q7 0 6 9',redo:'M16 4l6 6-6 6m5-6H9q-7 0-6 9',fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',down:'M5 9l7 7 7-7',erase:'M8 21l-5-6L14 3l7 7-9 11z',play:'M6 3l14 9L6 21z',stop:'M5 5l14 14M19 5L5 19'};
+const i=k=>`<svg viewBox="0 0 24 24"${k=='play'?' style="fill:currentColor"':''}><path d="${P[k]}"/></svg>`;
+window.draw=o=>{const pad=o.w<1100,V=pad?{bar:104,bh:44,g:3,fs:12,px:5,pq:3,mw:44,go:88,sw:14,sg:2,tw:136,tf:12.5,arrow:48,mny:222,slot:104,mf:13,ph:44}:{bar:84,bh:32,g:5,fs:12.5,px:9,pq:8,mw:32,go:118,sw:26,sg:6,tw:176,tf:14,arrow:50,mny:230,slot:122,mf:15,ph:32};
+for(const k in V)document.body.style.setProperty('--'+k,V[k]+(['x'].includes(k)?'':'px'));document.body.style.setProperty('--w',o.w+'px');if(o.bg)document.body.style.backgroundImage=`url(${o.bg})`;
+const B=(l,c='',a='')=>`<button class="${c}" ${a}>${l}</button>`;const sep='<i class=sep></i>',grow='<i class=grow></i>';const col={Road:'#3b3f4c',Wood:'#e29a45',Steel:'#8fa3bd',Cable:'#d9d9e0',Stone:'#cdb892'};
+const over=o.cost>o.budget,$=n=>'$'+n.toLocaleString('en-US');
+const right=o.sandbox?`<span class="sel slot">Heavy truck ${i('down')}</span>`:B('Hint (4 left)','slot');
+document.querySelectorAll('.bar,.pop').forEach(e=>e.remove());document.body.insertAdjacentHTML('afterbegin',`<div class=bar><div class=r>${B(i('back')+'Levels')}<div class=t>${o.small=='&nbsp;'?'':`<small>${o.small}</small>`}<b>${o.title}</b></div>${B(i('undo')+(pad?'':'Undo'),'q','aria-label=Undo')}${B(i('redo')+(pad?'':'Redo'),'q','disabled')}${B('Clear','q')}<span class=pair>${B(i('fit')+'Fit view')}${B(o.grid&&o.grid!='0.5 m'?o.grid:i('down'),o.pop?'on':'','id=arrow')}</span>${grow}${B('Force Analysis')}${right}${B('Speed: Normal')}${B(i('play')+'Test','go')}</div>
+<div class=r>${B('Build','on')}${B('Select')}${B(i('erase')+'Erase')}${sep}${o.mats.map(([m,s])=>B(`<i class=sw style="background:${col[m]}"></i>${m}`,s||'',s=='off'?'disabled':'')).join('')}${sep}${B('Lay road','',o.lay?'':'disabled')}${B('Mirror')}<span style="visibility:${o.placing?'visible':'hidden'}">${B(i('stop')+'Cancel')}</span>${grow}<div class="m ${over?'over':''}"><span class=c>${$(o.cost)}</span> / ${$(o.budget)}<div class=tr><i style="width:${Math.min(100,100*o.cost/o.budget)}%"></i></div><small>${over?'Over budget by '+$(o.cost-o.budget):$(o.budget-o.cost)+' left'} · ${o.n} members</small></div></div></div>`);
+if(o.pop){const r=document.querySelector('.pair').getBoundingClientRect();document.body.insertAdjacentHTML('beforeend',`<div class=pop style="left:${r.left}px;top:${r.bottom+5}px"><p>Grid spacing</p><div>${['0.25 m','0.5 m','1 m'].map(g=>B(g,g==(o.grid||'0.5 m')?'on':'')).join('')}</div></div>`)}
+const box=[...document.querySelectorAll('.bar button,.bar .sel,.bar .t,.bar .m')];const bad=[];for(const r of document.querySelectorAll('.r')){if(r.scrollWidth>r.clientWidth+.5)bad.push('row overflows by '+(r.scrollWidth-r.clientWidth))}
+box.forEach(e=>{if(e.scrollWidth>e.clientWidth+1&&!e.matches('.t'))bad.push('clipped '+e.textContent.trim());const q=e.getBoundingClientRect();if(q.right>o.w-6)bad.push('off '+e.textContent.trim())});const tt=document.querySelector('.t b');if(tt.scrollWidth>tt.clientWidth)bad.push('title cut: '+tt.textContent);
+const small=pad?box.filter(e=>e.matches('button')&&(e.offsetWidth<44||e.offsetHeight<44)).map(e=>e.textContent):[];const spare=[...document.querySelectorAll('.r .grow')].map(g=>Math.round(g.getBoundingClientRect().width));return {bad,small,spare}};
+// Mock-up only (2026-12-23): not game code.
+const M=[['Road'],['Wood','on'],['Steel','off'],['Cable','off']];
+const St={early:{small:'Level 1',title:'First crossing',mats:M,cost:1821,budget:2750,n:15},
+placing:{small:'Level 5',title:'River crossing',mats:[['Road'],['Wood','on'],['Steel'],['Cable','off']],cost:12340,budget:8800,n:118,placing:1},
+widest:{small:'Level 10',title:'Stronger stuff',mats:[['Road'],['Wood'],['Steel'],['Cable','on']],cost:99999,budget:88888,n:999,placing:1,lay:1},
+world:{small:'Bridges of the world 2',title:'Covered wooden truss',mats:[['Road'],['Wood','on']],cost:4210,budget:6000,n:44,grid:'0.25 m'},
+sandbox:{small:'&nbsp;',title:'Sandbox',mats:[['Road'],['Wood','on'],['Steel'],['Cable']],cost:4210,budget:60000,n:44,sandbox:1,placing:1,lay:1},
+grid:{small:'Level 1',title:'First crossing',mats:M,cost:1821,budget:2750,n:15,pop:1}};
+
+const nav=document.createElement('nav');nav.style.cssText='position:absolute;left:10px;bottom:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap';document.documentElement.append(nav);
+let w=1366,s='early';const go=()=>{draw({...St[s],w});nav.innerHTML='';for(const [l,f,on] of [['Laptop 1366',()=>w=1366,w==1366],['iPad 1024',()=>w=1024,w==1024],...Object.keys(St).map(k=>[k,()=>s=k,s==k])]){const b=document.createElement('button');b.textContent=l;b.style.cssText='font:13px system-ui;padding:5px 9px;font-weight:'+(on?700:400);b.onclick=()=>{f();go()};nav.append(b)}};go();
+</script>
