@@ -17,8 +17,8 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 
 **Next tasks:**
 - **Build:** the guide fixes (row 6a) are built on `claude/bridge-guide-fixes-build`, and the user is play-testing them. **Decided 2026-12-23 from the play-test (the user):** while the guide is showing, wood can't cut the road; a start or end partway along it goes to the nearest road joint. After Skip or the first win, building works as before. The build chat revises AC-M19-18 and adds the tests. Built at `b9b3fa4`, 370,498 bytes. **The size limit is now 1,300 bytes over M18b2 (370,584), was 1,000** (the user, 2026-12-23, in the build chat); 371,000 stays the ceiling. Next: the user's play-test, then the PR when they ask.
-- **Planning:** M20c (row 6b), in its own chat on `claude/m20c-design`: design round, then criteria, then failing tests, with the user's approval after each.
-- **Don't start M20a** (row 6c) until the user says so.
+- **Planning:** M20c (row 6b), in its own chat on `claude/m20c-design`: design and criteria approved 2026-12-23; the failing tests are being written.
+- **M20a** (row 6c): **start its requirements once M20c's failing tests are finished and checked** (the user, 2026-12-23), in a separate chat, from the agreed combined toolbar mock-up (`docs/design/mockups/m20-toolbar.html`). Give it its own criteria file. Stop for the user's approval before any tests. Not before then.
 
 **Starting a planning chat:**
 1. **Model:** Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
@@ -39,7 +39,7 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 | 6 | **Resume M18: M18b2** (the train, Railway truss) | **Built and signed off 2026-12-23** (PR #93; AC-M18-22 to 27, 55 to 60) |
 | 6a | **Guide fixes** (onboarding review points 1, 2, 3 and 5; a small slice, wording changes AC-M19-17 and 18) | **Agreed 2026-12-23: after M18b2.** **Wording and criteria agreed 2026-12-23 (all ten decisions)**: `docs/ideas/guide-fixes-criteria.md`. Failing tests written (`tests/m19-updates/guide-fixes.patch`). **Next to build:** `docs/ideas/guide-fixes-build-prompt.md` |
 | 6b | **M20c** (opening screen, hidden locked levels, level pictures) | **Moved up 2026-12-23 (the user).** First comes one more design round for the user to approve, which can be done while 6 and 6a are built. The level select must be designed for nine world levels, though only three exist by then. The size limit goes to 430,000 when it's planned. `docs/ideas/2026-12-visual-review-response.md` |
-| 6c | **M20a** (toolbar, budget, grid), then **M20b** (Test bar, win panel, hint height) | **Agreed 2026-12-23.** **Don't start M20a yet** (the user, 2026-12-23): ask first. `docs/ideas/2026-12-visual-review-response.md` |
+| 6c | **M20a** (toolbar, budget, grid), then **M20b** (Test bar, win panel, hint height) | **Agreed 2026-12-23.** **M20a's requirements start once M20c's tests are finished** (the user, 2026-12-23). `docs/ideas/2026-12-visual-review-response.md` |
 | 6d | **Play-test** with 2 or 3 fresh adults, one on a real iPad | **Moved after the redesign, 6b and 6c (the user, 2026-12-23):** new players then see the new look. Then decide whether a separate Learn to play level or pre-built roads are needed (would be M19c) |
 | 7 | **M18c** (Covered wooden truss, Tied arch, Steel arch) | Approved; tests not written. New hint style. The overall size limit is settled: 410,000 (open item 8) |
 | 8 | **M18d1** (towers, Cable-stayed; the AC-M18-45 cable guard is built early, on the side lane), then **M18d2** (ship channel, Cantilever, Suspension) | Approved; tests not written. M18 `done` after M18d2 |
