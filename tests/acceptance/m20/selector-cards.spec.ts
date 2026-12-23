@@ -149,6 +149,11 @@ test("AC-M20-09: the Bridge book: a book icon, beside its heading, both collecti
   expect(b.height, 'tap area').toBeGreaterThanOrEqual(44);
   const size = await book.evaluate((el) => getComputedStyle(el).fontSize);
   for (const pack of ['main', 'world']) await expect(section(page, pack).locator('[data-testid="level-pack-title"]')).toHaveCSS('font-size', size);
-  const drawn = await book.evaluate((el) => parseFloat(getComputedStyle(el, '::before').height));
+  // The whole drawn box: a computed height leaves out its padding and border.
+  const drawn = await book.evaluate((el) => {
+    const s = getComputedStyle(el, '::before');
+    const extra = s.boxSizing === 'border-box' ? [] : [s.paddingTop, s.paddingBottom, s.borderTopWidth, s.borderBottomWidth];
+    return [s.height, ...extra].reduce((sum, v) => sum + parseFloat(v), 0);
+  });
   expect(Math.abs(drawn - h.height), `box ${drawn} px, heading ${h.height} px`).toBeLessThanOrEqual(0.5);
 });
