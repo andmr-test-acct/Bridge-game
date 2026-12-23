@@ -102,3 +102,52 @@ New tests are at their real paths (`tests/acceptance/m18/b3-*.ts` and `.spec.ts`
 | `tests/acceptance/m18/size.spec.ts`, `size-m18a2.spec.ts`, `tests/acceptance/m19/size-m19a.spec.ts`, `size-m19b1.spec.ts`, `size-m19b2.spec.ts`, `size-replay-fix.spec.ts` | size targets (362,500 after the replay fix) | 370,000, as AC-M18-57 (the user agreed 2026-12-23; the criteria are marked: AC-M18-08, AC-M19-08, 15, 21 and 28) |
 
 The build updates these unit tests itself: `tests/unit/levels/packs.test.ts`, `bridge-book-pages.test.ts`, `tests/unit/tools/calibrate-check.test.ts`.
+
+## M18c: `m18c.patch`
+
+*Written 2026-12-23.* Criteria: AC-M18-28 to 32, 61 and 62 (`docs/acceptance/M18-real-bridges.md`), with the user's answers of the same day (`docs/ideas/m18c-update.md`).
+
+**New tests**, at their real paths in `tests/acceptance/m18/`:
+
+| Criterion | Tests |
+|---|---|
+| AC-M18-28, 29, 30 the three levels | `m18c-levels.test` |
+| AC-M18-31 by touch, the level selection, Next level and the Bridge book | `m18c-touch.spec` |
+| AC-M18-31 the order, players with progress, the grid | `m18c-saves.test` |
+| AC-M18-32 | manual |
+| AC-M18-61 the stamp | `m18c-stamp.spec` |
+| AC-M18-62 size | `size-m18c.spec` |
+
+`tests/support/world-ids.ts` reads the pack's order for browser tests, so M18d doesn't have to change any of these.
+
+**What the build starts from:** `tests/fixtures/m18/<id>-draft.json` (geometry, prices, reference, drawing) and `wording-c.json` (every word). The known designs and wrong attempts are at their final paths. The level's `calibration` holds the first known design of its own ground (seed 2, 300 steps, no `fromKnown`), and the Tied arch's `restricted["rock-anchors"]` holds the $9,974 one. **Don't run `optimize-level --write`** on these levels: it would also start from the known designs, and the budget would move (as on the Railway truss).
+
+**The patch:** `git apply --3way tests/m18-updates/m18c.patch`, in the same change as the levels. Changed places are marked `M18c revision`.
+
+| File | For | What changes |
+|---|---|---|
+| `tests/support/hook-m20.ts`; `m20/start-state.test`, `opening-message.spec`, `selector-cards.spec` | AC-M20-01, 03, 09 | the world levels and the star totals come from the pack (39 stars became 48) |
+| `m18/stone-viaduct-level.test`, `stone-arch-level.test`, `railway-truss-level.test`, `card-schema.test` | AC-M18-13, 16, 19, 25 | the new places in the order (3 and 5), any number of levels, and longer time limits: each of the two tools takes 36 s here on six levels |
+| `m18/stone-viaduct-touch.spec`, `b3-viaduct-piers-touch.spec`, `railway-truss-touch.spec` | AC-M18-20, 26, 53 | the save has a star on every world level before it |
+| `m19/road-cards.test` | AC-M19-12 | the Steel arch's wrong attempt also gets the plain "can fold" card |
+| `tests/fixtures/determinism/hashes-world.json` | AC-M18-10 | six new fingerprints, hashed from the drafts with the usual tool; the six old ones are the same |
+| `tests/unit/levels/` (three files), `tests/unit/ui/bridge-card-view.test` | unit | the pack's six levels |
+
+**Not in the patch: the size limits.** M20b changes the same lines, so set them in the build:
+- every `400_000` target in `tests/acceptance/{m18,m19,m20}/size*.spec.ts` becomes `416_000` (it's `398_000` before M20b);
+- the growth limits of M20c1, M20c2, M20a and M20b each go up by 15,600;
+- `MAIN_BEFORE_M18C` in `size-m18c.spec.ts` is 395,071, `main` with M20a. **Measure `main` again** with M20b in it.
+
+**Check again once M20b is merged:** the patch (it applies after `m20b.patch` without a clash, tried 2026-12-23); "Next level: Covered wooden truss" on the button, after passing the Stone arch at the three sizes; the hint panel with two hints and both Whys open on the Tied arch, which has the longest words; the size.
+
+### Checked 2026-12-23
+- **On today's game** (`main` with M20a): 22 of the 43 logic tests in the two files fail, and all 12 new browser tests, because the levels aren't there. The logic tests that pass run the physics on the drafts: they guard the numbers.
+- **Against a throwaway version** (not pushed): all the new tests pass, and the 771 unit and integration tests.
+- **Earlier browser tests**, before the patch: `m11`, `m18`, `m19`, `m20`, two of `m14`'s files and all the end-to-end tests, 335 in all. 40 failed: old saves, old counts and old size limits. With the patch they pass, except the growth limits above. All of `m18`'s, `m19/road-cards`, `m15`'s and `m20`'s logic tests pass with it too.
+- **Deliberate faults were caught:** the Tied arch's old build area (53% of the low label shows), and today's stamp.
+- **With CI's font hinting** (`hintslight`), the tests that measure boxes and letters pass.
+- **Not checked:** a real iPad; WebKit's fingerprints (it isn't installed here; CI has it); `m14`'s other browser tests and milestones 2 to 10, 12, 13 and 16 (none of them names the world pack); anything with M20b's code.
+
+**A note for the build:** the throwaway version made the stamp's letters smaller until they fit. "Cornish–Windsor Covered Bridge" is then very small. Two lines, or a longer arc, may look better; the test allows either.
+
+*CI time:* 12 new browser tests, about 1 minute here with three workers; the logic tests take about 2 minutes, most of it the two tools on six levels. **Worth deciding before M18d:** four test files now each run `validate-levels` and `lessons` on the whole pack, about 5 minutes here in all, and more on GitHub. One file could check every level's line in a single run of each.

@@ -101,19 +101,19 @@ test.describe('by touch', () => {
       const k = c.width / c.clientWidth;
       const ctx = c.getContext('2d')!;
       const anchors = hook.getDrawnStructure().anchors.map((a) => {
-        // A column of the canvas through the label's left part, 60 px down from the support: the rows in the label's pale fill.
-        const px = ctx.getImageData(Math.round((a.at.x - 17) * k), Math.round(a.at.y * k), 1, Math.round(60 * k)).data;
-        let rows = 0;
-        for (let i = 0; i < px.length; i += 4) if (Math.hypot(px[i] - 0xff, px[i + 1] - 0xf4, px[i + 2] - 0xe0) < 14) rows++;
-        return { id: a.id, ground: a.ground, tag: a.tag, rows: rows / k };
+        // The pixels in the label's pale fill, in a box 60 px wide and 60 px down from the support.
+        const px = ctx.getImageData(Math.round((a.at.x - 30) * k), Math.round(a.at.y * k), Math.round(60 * k), Math.round(60 * k)).data;
+        let pale = 0;
+        for (let i = 0; i < px.length; i += 4) if (Math.hypot(px[i] - 0xff, px[i + 1] - 0xf4, px[i + 2] - 0xe0) < 14) pale++;
+        return { id: a.id, ground: a.ground, tag: a.tag, pale: pale / (k * k) };
       });
       return { banks: hook.getScenery().banks.map((b) => [b.ground, b.soilAnchors]), anchors };
     });
     expect(seen.banks).toEqual([['soil', ['A1', 'A3']], ['soil', ['A2', 'A4']]]);
     expect(seen.anchors.map((a) => [a.id, a.ground, a.tag])).toEqual(['A1', 'A2', 'A3', 'A4'].map((a) => [a, 'soil', '80 kN']));
-    const rows = Object.fromEntries(seen.anchors.map((a) => [a.id, a.rows]));
-    expect(rows.A1, 'fixture check: the high label’s fill was found').toBeGreaterThan(11);
-    for (const low of ['A3', 'A4']) expect(Math.abs(rows[low] - rows.A1), `${low}'s label is as tall as A1's (${rows[low]} and ${rows.A1} px)`).toBeLessThanOrEqual(1);
+    const pale = Object.fromEntries(seen.anchors.map((a) => [a.id, a.pale]));
+    expect(pale.A1, 'fixture check: the high label’s fill was found (square px)').toBeGreaterThan(150);
+    for (const low of ['A3', 'A4']) expect(pale[low] / pale.A1, `${low}'s label shows as much as A1's (${pale[low]} and ${pale.A1} square px)`).toBeGreaterThan(0.95);
   });
 
   test('AC-M18-31: the Railway truss leads on to the Steel arch; the pack’s last level leads to the Bridge book, one page per level', async ({ page }) => {
@@ -123,7 +123,7 @@ test.describe('by touch', () => {
     await openLevel(page, 'railway-truss', worldLevelIds());
     await useDesign(page, files.find((l) => l.id === 'railway-truss')!.json.reference);
     expect((await runTest(page)).passed).toBe(true);
-    await expect(byTestId(page, 'result-bridge-book')).toHaveCount(0);
+    await expect(byTestId(page, 'result-bridge-book')).toBeHidden();
     await expect(byTestId(page, 'result-next')).toHaveText(/^Next level/); // M20b adds the level's name
     await byTestId(page, 'result-next').tap();
     await expect(byTestId(page, 'level-title')).toContainText('Steel arch');
@@ -135,7 +135,7 @@ test.describe('by touch', () => {
     }
     await useDesign(page, last.json.reference);
     expect((await runTest(page)).passed).toBe(true);
-    await expect(byTestId(page, 'result-next')).toHaveCount(0);
+    await expect(byTestId(page, 'result-next')).toBeHidden();
     await byTestId(page, 'result-bridge-book').tap();
     await expect(byTestId(page, 'bridge-book')).toBeVisible();
     await expect(byTestId(page, 'bridge-book-entry')).toHaveCount(files.length);

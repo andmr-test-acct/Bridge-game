@@ -999,8 +999,10 @@ Scratch worktree `m18a/wt6` (`HEAD` plus the stone entry at 20 kN and $70/m, and
 - [ ] Steel arch: the gorge looks deep; the braced rib reads as an arch, not a truss; the heavy truck's crossing (about 10.5 s) doesn't drag.
 - [ ] The three cards read well and the budgets and stars feel fair.
 - [ ] The level select with six pack tiles fits the iPad without feeling crowded.
+- [ ] *Added 2026-12-23:* every stamp in the Bridge book can be read, "Cornish–Windsor Covered Bridge" above all, and the three drawings read as their bridges.
+- [ ] *Added 2026-12-23:* the hints are clear without the "Why?", and following hint 2 gives a bridge that works.
 
-*CI time budget (M18c, estimate):* about **2.5 minutes** of new tests: unit and integration about 40 s (three margin checks of 1 to 3 s each; `validate-levels --pack world` grows by about 15 s with six levels; `lessons --pack world` reads stored results); 4 browser tests (three levels by touch, the six tiles and the book) at 20 to 30 s each. The optimiser runs (each finished within about 6 minutes, several side by side; not timed exactly) stay in `calibrate-check --pack world` (four runs: three levels and the Tied arch's `rock-anchors` run). No acceptance job passes about 20 minutes.
+*Measured 2026-12-23: 12 browser tests, about 1 minute; logic about 2 minutes (`tests/m18-updates/README.md`).* *CI time budget (M18c, estimate):* about **2.5 minutes** of new tests: unit and integration about 40 s (three margin checks of 1 to 3 s each; `validate-levels --pack world` grows by about 15 s with six levels; `lessons --pack world` reads stored results); 4 browser tests (three levels by touch, the six tiles and the book) at 20 to 30 s each. The optimiser runs (each finished within about 6 minutes, several side by side; not timed exactly) stay in `calibrate-check --pack world` (four runs: three levels and the Tied arch's `rock-anchors` run). No acceptance job passes about 20 minutes.
 
 ## Earlier criteria and tests that M18c affects
 **Need a copy in `tests/m18-updates/`, or a test written to follow the pack list** (no criterion text changes):
@@ -1012,7 +1014,7 @@ Scratch worktree `m18a/wt6` (`HEAD` plus the stone entry at 20 kN and $70/m, and
 | AC-M18-25, AC-M18-26 (Railway truss) | it becomes level 5, and no longer the last level | the same; it now shows Next level |
 | AC-M18-14 (Stone arch, approved) | already has Next level after M18b1 | unchanged by M18c |
 
-If M18b's tests are written to follow the list (recommended in the table), M18c needs no copies at all. **Don't need a revision:** main levels (nothing changes); AC-M15's main lesson table; the main fingerprints.
+*Revised 2026-12-23:* the changes are in `tests/m18-updates/m18c.patch`, with a few more tests than this table (M19's cards, M20's star totals); its README lists them. If M18b's tests are written to follow the list (recommended in the table), M18c needs no copies at all. **Don't need a revision:** main levels (nothing changes); AC-M15's main lesson table; the main fingerprints.
 
 ## What the build chat re-runs (M18c)
 - M18c is a **pack-only change** (questions 2 and 3 settled as (a)): `npm test` (unit and integration), `validate-levels --pack world`, `lessons --pack world`, `calibrate-check --pack world` for the three new levels and the Tied arch's `rock-anchors` run (tracked, about 25 minutes with four runs), `--only M18`, the single-file size spec, `npm run test:determinism` (the pack's file only). No earlier milestone's acceptance tests.

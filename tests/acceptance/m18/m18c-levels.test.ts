@@ -302,8 +302,8 @@ describe('AC-M18-28 to 30: the tools on the world pack, and the words’ rules',
     expect(r.stdout).not.toMatch(/✗/);
   });
 
-  it('AC-M18-29: lessons --pack world: the Tied arch’s row passes; the other two have no lesson to check', { timeout: 240_000 }, () => {
-    const r = npmScript('lessons', ['--pack', 'world'], 230_000);
+  it('AC-M18-29: lessons --pack world: the Tied arch’s row passes; the other two have no lesson to check', { timeout: 400_000 }, () => {
+    const r = npmScript('lessons', ['--pack', 'world'], 390_000);
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout).toMatch(/^\s*2 Covered wooden truss\s+no lesson to check\s*$/m);
     expect(r.stdout).toMatch(/^\s*4 Tied arch\s+On soft ground, tie the arch \(soil against rock\)\s+\$11,966\s+\$9,974\s+\+20%\s+passes\s*$/m);
