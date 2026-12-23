@@ -3,7 +3,7 @@
 // (five seeded trials). All trials run, and every failure is listed. DOM-free.
 import { designCost, type Design } from '../core/design';
 import { anchorsWithPiers, pierCost, type LevelSpec } from '../core/level';
-import { VEHICLES, isVehicleId, type Vehicle } from '../core/vehicles';
+import { vehicleWord, type Vehicle } from '../core/vehicles';
 import { failureBanner } from '../scoring/banner';
 import { createSimulation, levelVehicles, type SimResult } from '../physics/dynamic/simulation';
 import { mulberry32 } from './random';
@@ -32,7 +32,6 @@ export interface RobustnessReport {
 }
 
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
-const vehicleName = (id: string) => (isVehicleId(id) ? VEHICLES[id].name.toLowerCase() : id);
 
 /** A design's cost: members plus bought piers. */
 export const costOf = (level: LevelSpec, design: Design): number => designCost(design, anchorsWithPiers(level, design.piers)) + pierCost(level, design.piers);
@@ -71,11 +70,11 @@ export function runDesign(level: LevelSpec, design: Design, vehicles: Vehicle[] 
   const sim = createSimulation(level, design, { vehicles: vehicles.map((vehicle) => ({ vehicle })) });
   const result = sim.runUntilDone();
   const infos = sim.vehicles.map((v) => ({ id: v.id, state: v.state }));
-  const banner = failureBanner(result, infos, vehicleName);
+  const banner = failureBanner(result, infos, vehicleWord);
   if (result.outcome === 'win') return { result, what: null, banner: null };
   const off = infos.find((v) => v.state === 'hanging' || v.state === 'falling');
   const lead = off ?? infos.find((v) => v.state !== 'finished') ?? infos[0];
-  const name = lead ? vehicleName(lead.id) : 'vehicle';
+  const name = lead ? vehicleWord(lead.id) : 'vehicle';
   let phrase: string;
   switch (result.reason) {
     case 'vehicle_fell':

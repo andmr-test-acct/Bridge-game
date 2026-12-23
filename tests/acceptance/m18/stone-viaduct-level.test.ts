@@ -22,6 +22,7 @@ import { checkReference } from '../../../src/validation/robustness';
 import { createSimulation } from '../../../src/physics/dynamic/simulation';
 import { analyseDesign } from '../../../src/physics/static/analyse';
 import { playOut } from '../../support/diagnosis';
+import { loadFixture } from '../../support/game'; // M18b2 revision
 import { npmScript } from '../../support/validation';
 import { costOf, designIn, worldPack } from './support/m18-stone';
 import { shippedViaductRaw, stoneViaduct, viaductKnown, viaductKnownFixture, viaductReference, viaductWrong, viaductWrongFixture, KNOWN_FINAL, type Json } from './support/m18-viaduct';
@@ -200,16 +201,18 @@ describe('AC-M18-19: calibration and known designs', () => {
 
 describe('AC-M18-19: hints and why', () => {
   it('AC-M18-19: two text hints and a why, none mentioning wood or steel; hint 1 says to buy two piers and build three short arches (M18b3)', () => {
+    // Revised 2026-12-23 (the user: plain-English hints, AC-M18-55): the exact words are in the wording file. // M18b2 revision
     const l = spec();
     expect(l.hints?.text.length).toBe(2);
     for (const t of [...l.hints!.text, l.why ?? '']) {
       expect(t.length).toBeGreaterThan(20);
       expect(t).not.toMatch(/\b(wood|wooden|steel)\b/i);
     }
-    expect(l.hints!.text[0], 'M18b3 revision: hint 1 is "Buy two piers, and build three short arches. Which two is up to you."').toContain('Buy two piers, and build three short arches. Which two is up to you.'); // M18b3 revision
+    const wording = loadFixture<{ levels: Record<string, { hints: { text: string[] } }> }>('m18/wording-b2.json'); // M18b2 revision
+    expect(l.hints!.text, 'the approved words').toEqual(wording.levels['stone-viaduct'].hints.text); // M18b2 revision
     expect(l.hints!.text[0]).not.toMatch(/both piers/i); // M18b3 revision
     expect(l.hints!.text[0]).toMatch(/three short arches/i);
-    expect(l.hints!.text[1], 'confirmed by the user, 2026-12-19: an 8 m arch braced only at its ends folds').toMatch(/brace every panel under the road\.$/);
+    expect(l.hints!.text[1], 'an 8 m arch braced only at its ends folds, so every gap is braced').toMatch(/every four-sided gap, cross two sloping stone pieces\.$/); // M18b2 revision
     expect((l.why ?? '').toLowerCase()).toMatch(/pier/);
     expect((l.why ?? '').toLowerCase()).toMatch(/\bcar\b/);
   });
@@ -273,7 +276,7 @@ describe('AC-M18-19: the tools on the world pack', () => {
     const r = npmScript('validate-levels', ['--pack', 'world'], 140_000);
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout).toContain('stone-viaduct');
-    expect(r.stdout).toMatch(/2 levels: 2 passed, 0 failed/);
+    expect(r.stdout).toMatch(/3 levels: 3 passed, 0 failed/); // M18b2 revision
     expect(r.stdout).not.toMatch(/✗/);
   });
 

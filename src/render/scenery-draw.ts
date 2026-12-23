@@ -6,6 +6,7 @@ import type { Camera } from './camera';
 import { INK, mix } from './looks';
 import { bridgeBand, MOODS, type Mood } from '../core/moods';
 import { CLOUD_MARGIN, type BedFacet, type Prop, type Scenery } from './scenery';
+import { drawnBanks } from './scene-of-interest';
 import type { SceneryLayers } from './scenery-cache';
 
 /** The layers drawn on the main canvas in the last frame, in order (read by getDrawOrder). */
@@ -59,7 +60,7 @@ export function drawBackLayer(ctx: CanvasRenderingContext2D, camera: Camera, s: 
 export function drawFrontLayer(ctx: CanvasRenderingContext2D, camera: Camera, level: LevelSpec, s: Scenery): void {
   const { width, height } = camera.viewport;
   const mood = MOODS[s.mood.id];
-  level.terrain.banks.forEach((bank, i) => drawBank(ctx, camera, bank.polygon, s.banks[i], mood));
+  drawnBanks(level).forEach((bank, i) => drawBank(ctx, camera, bank.polygon, s.banks[i], mood));
   for (const p of s.props) drawProp(ctx, camera, p);
   if (s.haze) {
     const top = camera.worldToScreen({ x: 0, y: s.haze.top }).y;

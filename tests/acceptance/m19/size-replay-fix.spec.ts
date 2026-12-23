@@ -1,3 +1,4 @@
+// M18b2 revision, 2026-12-23: the size target is 370,000 bytes (AC-M18-57; was 362,500), agreed by the user: the train and the Railway truss grow the file.
 // Replay fix acceptance: the single file stays small (AC-M19-28). No page is opened.
 //
 // Contract: dist-single/bridge-game.html (npm run build:single, built by the acceptance run's global setup) is within AC-M14-27's limit
@@ -8,9 +9,9 @@ import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
 const LIMIT = 410_000;
-const TARGET = 362_500;
+const TARGET = 370_000; // M18b2 revision: was 362_500
 
-test('AC-M19-28: dist-single/bridge-game.html, with the replay fix in it, is at most 362,500 bytes', () => {
+test('AC-M19-28: dist-single/bridge-game.html, with the replay fix in it, is at most 370,000 bytes', () => { // M18b2 revision
   const bytes = fs.statSync(requireBuild('single')).size;
   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the target is ${TARGET.toLocaleString('en-US')}`).toBeLessThanOrEqual(TARGET);

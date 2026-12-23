@@ -22,6 +22,13 @@ describe('the bridge book’s spread', () => {
     second.openBook('world');
     expect(second.bookPage).toBe(1);
   });
+  it('has a third spread for the Railway truss (M18b2)', () => {
+    const third = gameWith(['stone-arch', 'stone-viaduct', 'railway-truss']);
+    third.openBook('world');
+    expect(third.bookPage).toBe(2);
+    third.turnBook(3);
+    expect(third.bookPage).toBe(2);
+  });
   it('turns only within the pack’s spreads, and remembers nothing between openings', () => {
     const game = gameWith(['stone-arch']);
     game.openBook('world');

@@ -8,14 +8,15 @@
 // The reserved colours are read from the palettes (ramps sampled every 1%); only the brief's fixed hex values (highlight, selection,
 // guide outline and the building-feedback colours, "as they are" in brief §1.1) are written out here.
 import { describe, expect, it } from 'vitest';
-import { VEHICLE_IDS } from '../../../src/core/vehicles';
+import { ROAD_VEHICLE_IDS, VEHICLE_IDS } from '../../../src/core/vehicles'; // M18b2 revision
 import { analysisColour, SLACK_COLOUR } from '../../../src/render/analysis-colours';
 import { deltaE2000, guideColour, MATERIAL_LOOKS } from '../../../src/render/looks';
 import { BROKEN_COLOUR, STRESS_COLOURS } from '../../../src/render/stress-colours';
 import { VEHICLE_LOOKS } from '../../../src/render/vehicle-looks';
 import { CONFETTI_COLOURS, PUFF_COLOUR } from '../../support/hook-m14b';
 
-const TYPES = [...VEHICLE_IDS];
+// The table and the colour rules below are the road vehicles'; the train's colours are M18b2's (AC-M18-24). // M18b2 revision
+const TYPES = [...ROAD_VEHICLE_IDS]; // M18b2 revision
 const coloursOf = (id: (typeof TYPES)[number]) => [VEHICLE_LOOKS[id].body, VEHICLE_LOOKS[id].pattern.colour];
 
 /** Brief §1.1's table: stress colours, both ramps (every 1%, and the overloaded end), slack, broken, highlight, selection, guide outline;
@@ -49,7 +50,7 @@ function simulate(hex: string, m: number[][]): string {
 
 describe('AC-M14-09: each vehicle type has its own colours', () => {
   it('AC-M14-09: VEHICLE_LOOKS holds exactly the table (body and pattern), and brief §1.4’s trim, windows, wheel and hub for every type', () => {
-    expect(Object.keys(VEHICLE_LOOKS).sort()).toEqual([...TYPES].sort());
+    expect(Object.keys(VEHICLE_LOOKS).sort()).toEqual([...VEHICLE_IDS].sort()); // M18b2 revision
     const table = {
       car: { body: '#ec4899', kind: 'dots', colour: '#f27fb8' },
       truck: { body: '#8b5cf6', kind: 'two-tone', colour: '#8055e2' },
