@@ -131,6 +131,7 @@ The nine levels, in play order: 1 Stone arch, 2 Covered wooden truss, 3 Stone vi
 
 #### What you see
 - **AC-M18-04** `[Browser]` (§2, §11; M12). **One level select, a section per pack.**
+  - *Revised 2026-12-23 (M20c; the user agreed), from the build of M20c2:* a closed pack is one row with its progress and no locked cards (AC-M20-09), and the first heading reads "First bridges · 10/10 complete" once all ten are passed (AC-M20-08).
   - Sections in order: "First bridges" with the ten main tiles, unchanged (same order, numbers 1 to 10, same attributes), then "Bridges of the world" with the pack's tiles numbered from 1.
   - While the pack is closed: its tiles show their names, locked, with the lock icon (as a locked main tile does today); under the heading, the line **"Get a star on any 8 levels above to open these. You have 3 of 8."**, with the count from `have` (0 to 7) `(check in play-test)`. Tapping a locked tile does nothing.
   - Once open: no lock line; the first tile is open; the rest follow AC-M18-02.
@@ -162,7 +163,7 @@ The nine levels, in play order: 1 Stone arch, 2 Covered wooden truss, 3 Stone vi
   - The shipped builds strip `calibration` from every level file in `src/levels/` and its sub-folders (a test runs the plugin's transform on a sub-folder path).
   - **Round trip:** for every level of every pack, `loadLevel(JSON.parse(compactLevelJson(text)))` deep-equals `loadLevel(JSON.parse(text))` minus `calibration`. Also for a design with non-sequential IDs (First crossing's `T1`…), with piers (Heavy river), and with an empty reference list.
   - `loadLevel` still accepts the full form, and its messages for a bad full-form reference are unchanged.
-  - **Size:** `dist-single/bridge-game.html` stays within AC-M14-27's limit (410,000 bytes; 370,143 until 2026-12-23). *Target after M18a1:* at most **315,000 bytes** *(revised 2026-12-19, the user agreed; was 313,000, see the build record)* (the compaction saves about 11.5 KB; the registry, sections and unlock add an estimated 1.5 to 3 KB). *Revised 2026-12-23 (the user agreed: the train and the Railway truss grow the file): from the replay fix this size target is 362,500 bytes (AC-M19-28), and from M18b2 370,000 (AC-M18-57); the overall limit is 410,000 (AC-M14-27, revised 2026-12-23).* *Revised 2026-12-23 (the guide fixes; the user agreed): this size target is now 371,000 bytes.*
+  - **Size:** `dist-single/bridge-game.html` stays within AC-M14-27's limit (410,000 bytes; 370,143 until 2026-12-23). *Target after M18a1:* at most **315,000 bytes** *(revised 2026-12-19, the user agreed; was 313,000, see the build record)* (the compaction saves about 11.5 KB; the registry, sections and unlock add an estimated 1.5 to 3 KB). *Revised 2026-12-23 (the user agreed: the train and the Railway truss grow the file): from the replay fix this size target is 362,500 bytes (AC-M19-28), and from M18b2 370,000 (AC-M18-57); the overall limit is 410,000 (AC-M14-27, revised 2026-12-23).* *Revised 2026-12-23 (the guide fixes; the user agreed): this size target is now 371,000 bytes.* *Revised 2026-12-23 (M20c; the user agreed): this size target is now 386,500 bytes, and the overall limit 430,000.*
     - *Probed 2026-12-17:* `vite build --mode single` on a scratch worktree at this branch's `HEAD` → **322,731 bytes**; with the compact form above (joint indices, material codes, ID lists only when not sequential; no unpack code yet) → **311,230 bytes (−11,501)**. Keeping joint IDs as strings saved only 8,061 (314,670), because no main reference has sequential joint IDs. The unpack code is an estimate (0.3 to 0.5 KB), not measured.
   - Determinism: the compact form changes no number: the main levels' determinism fingerprints and M13/M14 baselines are unchanged (checked once, see "What the build chat re-runs").
 
@@ -550,6 +551,7 @@ All in scratch git worktrees in the session's scratchpad, never this repo's `src
 
 #### The bridge book
 - **AC-M18-18** `[Browser]` (§2, §11; D10, D11). **The bridge book, and "Bridge book" at the pack's last level.**
+  - *Revised 2026-12-23 (M20c; the user agreed), from the build of M20c2:* a page whose level is still locked doesn't give its name: "Pass Level 3 to add this card." (AC-M20-11). Once the level can be played, the name shows as before.
   - *Revised 2026-12-20 (M18b3, the user: a larger travel diary; approved 2026-12-21):* the book is the paged diary of AC-M18-50 and 51 (one spread per level, a stamp when passed, `about` instead of `why`, an empty outline while locked, no button on a locked spread). The buttons `level-bridge-book` and `result-bridge-book`, the locked wording and Play this level stay; the list of `bridge-book-entry` rows becomes one tab per level.
   - While the second pack is open, its section header has **Bridge book (n of m)** (`level-bridge-book`, at least 44 × 44 px), where n counts the pack's levels with a star and m the pack's levels. While the pack is closed, there is no button.
   - It opens the book: one entry per level of the pack, in order. A level with a star shows its card's name and place and a Wikipedia link (Revised 2026-12-20 (twentieth batch, the user, after the M18b1 play-test: a Wikipedia link on each card).), and opens the card (with Close and **Play this level**). A level without a star is locked and reads "Pass Level <n> · <level name> to add this card." (design check item 10): it never names the real bridge.
@@ -664,6 +666,7 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 
 #### The bridge book
 - **AC-M18-50** `[Browser]` (§2, §11; D10, D11). **The travel-diary book.** *Replaces the list in AC-M18-18 (revised below).*
+  - *Revised 2026-12-23 (M20c; the user agreed), from the build of M20c2:* a page whose level is still locked doesn't give its name: "Pass Level 3 to add this card." (AC-M20-11). Once the level can be played, the name shows as before.
   - The **Bridge book (n of m)** button (`level-bridge-book`) and the last-level **Bridge book** button (`result-bridge-book`) are unchanged. They open the book.
   - **One spread per level**, in the pack's order. The book opens on the **newest stamped spread** (the passed level with the highest index; ties don't arise), or on spread 1 when no level is passed.
   - An **open** spread (the level has a star): the drawing, the stamp (`data-state="passed"`, showing the name, the place and PASSED; no date), the name, place, year and span, **`about`** (not `why`), the Wikipedia link and **Play this level**.
@@ -795,7 +798,7 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
   - The same words, with "steel" for "wood": bare-road's fixes read "…with two steel pieces." and "Then join the tops of the triangles to each other with steel."; loose-tops' first fix reads "…with a steel piece.", and a steel piece is what's tried between the tops.
   - Levels with wood, and levels with stone, keep the cards they have.
   - *Probed 2026-12-22:* a road-only try on the Railway truss draft gets today's `mechanism` card ("add a diagonal across each square").
-- **AC-M18-57** `[Browser]` (§11; AC-M14-27). **The single file is at most 371,000 bytes** after M18b2 (the replay fix's limit 362,500 + 7,500; the overall limit is 410,000, AC-M14-27). *Agreed 2026-12-23. Revised the same day (the user agreed: M19b2's limit rose after its play-test, 364,400 to 369,500; then 500 more for the replay fix, AC-M19-28).* *Revised 2026-12-23 (the guide fixes; the user agreed): this size target is now 371,000 bytes.*
+- **AC-M18-57** `[Browser]` (§11; AC-M14-27). **The single file is at most 371,000 bytes** after M18b2 (the replay fix's limit 362,500 + 7,500; the overall limit is 410,000, AC-M14-27). *Agreed 2026-12-23. Revised the same day (the user agreed: M19b2's limit rose after its play-test, 364,400 to 369,500; then 500 more for the replay fix, AC-M19-28).* *Revised 2026-12-23 (the guide fixes; the user agreed): this size target is now 371,000 bytes.* *Revised 2026-12-23 (M20c; the user agreed): this size target is now 386,500 bytes, and the overall limit 430,000.*
   - *Measured 2026-12-22:* the two vehicle entries 221 bytes; the level, card and hints 4,553 more.
 
 ### Implementation tests expected (M18b2)

@@ -11,10 +11,10 @@ import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
-const LIMIT = 410_000; // Replay fix revision: was 370_143
-const TARGET_M19B2 = 371_000; // Guide fixes revision: was 370_000
+const LIMIT = 430_000; // M20c1 revision: was 410_000
+const TARGET_M19B2 = 386_500; // M20c1 revision: was 371_000
 
-test('AC-M19-21: dist-single/bridge-game.html, with the guide in it, is at most 371,000 bytes', () => { // Guide fixes revision
+test('AC-M19-21: dist-single/bridge-game.html, with the guide in it, is at most 386,500 bytes', () => { // M20c1 revision (was 371,000)
   const file = requireBuild('single');
   const html = fs.readFileSync(file, 'utf8');
   for (const id of ['guide-panel', 'guide-skip', 'guide-again', 'guide-welcome']) expect(html.includes(id), `fixture check: a build with ${id}`).toBe(true);

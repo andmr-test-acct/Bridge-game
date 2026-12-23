@@ -1,0 +1,501 @@
+diff --git a/tests/acceptance/m11/level-select.spec.ts b/tests/acceptance/m11/level-select.spec.ts
+index 046e0e2..fe00f03 100644
+--- a/tests/acceptance/m11/level-select.spec.ts
++++ b/tests/acceptance/m11/level-select.spec.ts
+@@ -34,13 +34,20 @@ test.describe('AC-M11-17: level select with ten levels', () => {
+     await openLevelSelect(page, IPAD_LANDSCAPE);
+     await expectTenInOrder(page);
+     const vp = page.viewportSize()!;
++    let named = 0; // M20c2 revision
+     for (let i = 0; i < 10; i++) {
+       const b = (await tiles(page).nth(i).boundingBox())!;
+       expect(b.x >= 0 && b.y >= 0 && b.x + b.width <= vp.width + 0.5 && b.y + b.height <= vp.height + 0.5, `tile ${i + 1} is on screen without scrolling: ${JSON.stringify(b)}`).toBe(true);
+       const name = tiles(page).nth(i).locator('.level-name');
++      if ((await tiles(page).nth(i).getAttribute('data-locked')) === 'true') {
++        await expect(name, `tile ${i + 1} is locked: no name`).toHaveCount(0); // M20c2 revision: only open levels show their names (AC-M20-09)
++        continue;
++      }
++      named++; // M20c2 revision
+       const cut = await name.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+       expect(cut, `tile ${i + 1}: its name isn't cut off`).toBe(false);
+     }
++    expect(named, 'an open level shows its name').toBeGreaterThan(0); // M20c2 revision
+     await expectTouchable(page, tiles(page));
+   });
+ });
+diff --git a/tests/acceptance/m14/chrome-dialogs.spec.ts b/tests/acceptance/m14/chrome-dialogs.spec.ts
+index fe81ab0..2cc727a 100644
+--- a/tests/acceptance/m14/chrome-dialogs.spec.ts
++++ b/tests/acceptance/m14/chrome-dialogs.spec.ts
+@@ -55,16 +55,16 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+       expect(seen.sort(), 'both dialogs were checked').toEqual(['clear-dialog', 'hint-dialog']);
+     });
+ 
+-    test(`AC-M14-32: ${vp.name}: the level select keeps its pale wash, not the ink dim`, async ({ page }) => {
++    test(`AC-M14-32: ${vp.name}: the menu and level select don't take the ink dim`, async ({ page }) => {
+       const seen: string[] = [];
+       await walkAll(page, build.url(), vp.size, async (state: StateName) => {
+         const [screen] = await factsOf(page, '#ui .screen:not([hidden])');
+         expect(screen, `${state}: a screen is shown`).toBeTruthy();
+         seen.push(state);
+-        // As today (decision E13: only the two dialogs take the ink dim). Revised only if the wash itself is restyled.
+-        expect(screen.style.background, `${state}: the wash`).toBe('rgba(243, 245, 249, 0.82)');
+-      }, ['level-select']); // M20c1 revision: the menu has scenery instead (AC-M20-04)
+-      expect(seen, 'the screen was checked').toEqual(['level-select']);
++        // Decision E13: only the two dialogs take the ink dim. M20c2 revision: scenery replaces the pale wash on both screens (AC-M20-04, 09).
++        expect(screen.style.background, `${state}: no ink dim`).not.toContain('30, 27, 46');
++      }, ['menu', 'level-select']);
++      expect(seen, 'both screens were checked').toEqual(['menu', 'level-select']);
+     });
+   });
+ }
+diff --git a/tests/acceptance/m14/chrome-icons.spec.ts b/tests/acceptance/m14/chrome-icons.spec.ts
+index f80919a..62ef0f0 100644
+--- a/tests/acceptance/m14/chrome-icons.spec.ts
++++ b/tests/acceptance/m14/chrome-icons.spec.ts
+@@ -115,7 +115,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+             const t = el.textContent ?? '';
+             if (re.test(t)) bad.push(`${el.getAttribute('data-testid') ?? el.className}: "${t.trim().slice(0, 30)}"`);
+           }
+-          for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-testid="level-tile"][data-locked="true"] .level-stars, [data-testid="level-select-key"]'))) {
++          for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-testid="level-tile"][data-locked="true"], [data-testid="level-select-key"]'))) { // M20c2 revision: the whole locked card
+             if (!shown(el)) continue;
+             if (el.matches('[data-testid="level-select-key"]')) seen.key++;
+             else seen.locked++;
+@@ -194,7 +194,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+           const key = await iconFacts(page, 'level-select-key');
+           expect(key.icon, 'the key line').toBe('star-half');
+           expect(key.words, 'the key line keeps its words').toBe('Earned with help: pass on your own to fill it in.');
+-          const lock = await page.locator('[data-testid="level-tile"][data-locked="true"] .level-stars svg[data-icon="lock"]').count();
++          const lock = await page.locator('[data-testid="level-tile"][data-locked="true"] svg[data-icon="lock"]').count(); // M20c2 revision
+           expect(lock, 'a locked tile shows the lock icon').toBeGreaterThan(0);
+           seen.push('level-select');
+         }
+diff --git a/tests/acceptance/m14/chrome-panels.spec.ts b/tests/acceptance/m14/chrome-panels.spec.ts
+index 5260065..d6a930e 100644
+--- a/tests/acceptance/m14/chrome-panels.spec.ts
++++ b/tests/acceptance/m14/chrome-panels.spec.ts
+@@ -28,7 +28,7 @@ const build = useTestBuild();
+ const LIP = 'rgba(30, 27, 46, 0.18) 0px 3px 0px 0px';
+ const MUTED_RGB = 'rgb(91, 88, 112)';
+ const PANEL_IDS = ['level-note', 'hint-panel', 'explain-panel', 'result-panel', 'replay-bar', 'sim-bar', 'fbd-panel', 'hint-confirm', 'clear-confirm'];
+-const PANELS = [...PANEL_IDS.map((t) => `[data-testid="${t}"]`), '#ui .screen-card'].join(', ');
++const PANELS = PANEL_IDS.map((t) => `[data-testid="${t}"]`).join(', '); // M20c2 revision: the menu and level select are scenes, not panels (AC-M20-04, 09)
+ const BASELINE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m14e/baseline-boxes.json'), 'utf8')) as Record<string, Record<string, Record<string, number[]>>>;
+ const name = (f: ElementFacts) => f.testid ?? f.cls.split(' ')[0];
+ 
+@@ -86,14 +86,14 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+         }
+       });
+       // Every kind of panel was met somewhere in the walk, so "none failed" isn't "none looked at".
+-      for (const id of [...PANEL_IDS, 'screen-card', 'top-bar', 'analysis-bar', 'compare-view', 'message']) expect(seen, `the walk met ${id}`).toContain(id);
++      for (const id of [...PANEL_IDS, 'top-bar', 'analysis-bar', 'compare-view', 'message']) expect(seen, `the walk met ${id}`).toContain(id);
+     });
+ 
+     test(`AC-M14-30: ${vp.name}: titles are weight 800 in ink, other text ink or muted`, async ({ page }) => {
+       test.setTimeout(90_000);
+       const titles = new Set<string>();
+       await walkAll(page, build.url(), vp.size, async (state: StateName) => {
+-        for (const f of await factsOf(page, '[data-testid="result-title"], [data-testid="card-title"], #ui .screen-card h1, #ui .screen-card h2')) {
++        for (const f of await factsOf(page, '[data-testid="result-title"], [data-testid="card-title"]')) {
+           titles.add(name(f));
+           expect(f.style.color, `${state}: ${name(f)} colour`).toBe(INK_RGB);
+           expect(f.style.weight, `${state}: ${name(f)} weight`).toBe('800'); // Revised 2026-12-09 for AC-M14-43 (was 700).
+@@ -155,11 +155,10 @@ for (const vp of VIEWPORTS) {
+           // Only a restyled panel proves the border's pixel came out of the padding.
+           expect(f.style.borderTop, `${state}: ${k} is restyled`).toBe(`2px solid ${INK_RGB}`);
+           const now = [f.rect.x, f.rect.y, f.rect.width, f.rect.height];
+-          // M18a2 revision (found 2026-12-19; the user chose this): the level select's card grows with the world pack's section, so only its x and width are compared.
+           // M19b1 revision: the failed-test states load First crossing's file through the hook, so the note there holds the new,
+           // longer description: its height follows the words.
+           const newWords = k === 'level-note' && ['result-fail', 'replay-fail', 'explain', 'explain-open', 'see-it'].includes(state); // M19b1 revision
+-          const sides = state === 'level-select' && k === 'screen-card' ? [0, 2] : newWords ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
++          const sides = newWords ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
+           for (const i of sides) expect(near(now[i], was[i], 0.5), `${state}: ${k} ${['x', 'y', 'width', 'height'][i]} was ${was[i]}, now ${now[i]}`).toBe(true); // M18a2 revision
+           compared++;
+         }
+diff --git a/tests/acceptance/m14/stars-draw.spec.ts b/tests/acceptance/m14/stars-draw.spec.ts
+index f154495..14278d5 100644
+--- a/tests/acceptance/m14/stars-draw.spec.ts
++++ b/tests/acceptance/m14/stars-draw.spec.ts
+@@ -171,7 +171,7 @@ test('AC-M14-36: after a pass with help (one star already yours), the result pan
+   await expectRow(page, row.locator('[data-testid="result-star"]'), expectedStars(1, 3), 20, 'result panel, assisted');
+ });
+ 
+-test('AC-M14-36: level select: tile stars are 16 px SVGs in each state with the same labels; a locked tile shows the lock icon, "0 of 3 stars"; the key line has a star-half icon; Not played yet stays; no glyph in any star row', async ({ page }) => {
++test('AC-M14-36: level select: tile stars are 16 px SVGs in each state with the same labels; a locked tile shows the lock icon and no stars; the key line has a star-half icon; Not played yet stays; no glyph in any star row', async ({ page }) => {
+   test.setTimeout(60_000);
+   await seedProgress(page, build.url(), {
+     ...SEMI_SOLID_PROGRESS, // First crossing: one solid and two semi-solid stars
+@@ -192,11 +192,12 @@ test('AC-M14-36: level select: tile stars are 16 px SVGs in each state with the
+   await expect(unplayed).toContainText('Not played yet');
+   await expect(unplayed.locator('[data-testid="level-star"]')).toHaveCount(0);
+ 
+-  // A locked tile: the lock icon, its label unchanged.
++  // A locked tile: the lock icon, and no stars. M20c2 revision: its name says it's locked (AC-M20-11); it was "0 of 3 stars".
+   const locked = page.locator('[data-testid="level-tile"][data-locked="true"]').first();
+   await expect(locked, 'fixture check: a locked tile').toBeVisible();
+-  await expect(locked.locator('.level-stars svg[data-icon="lock"]')).toHaveCount(1);
+-  await expect(locked.locator('.level-stars')).toHaveAttribute('aria-label', '0 of 3 stars');
++  await expect(locked.locator('svg[data-icon="lock"]')).toHaveCount(1);
++  await expect(locked).toHaveAccessibleName(/, locked\.$/);
++  await expect(locked.locator('[data-testid="level-star"]')).toHaveCount(0);
+ 
+   // The key line: its words, a 16 px semi-solid star icon in place of "◐".
+   const key = byTestId(page, 'level-select-key');
+@@ -208,7 +209,7 @@ test('AC-M14-36: level select: tile stars are 16 px SVGs in each state with the
+   expect([Math.round(box.width), Math.round(box.height)], 'the key line’s star is 16 px').toEqual([16, 16]);
+ 
+   // AC-M14-33's glyph scan, widened to every tile's star row (and the key line): no ★ ☆ ◐ 🔒.
+-  const rows = await page.locator('[data-testid="level-tile"] .level-stars, [data-testid="level-select-key"]').evaluateAll((els) => els.map((e) => e.textContent ?? ''));
++  const rows = await page.locator('[data-testid="level-tile"], [data-testid="level-select-key"]').evaluateAll((els) => els.map((e) => e.textContent ?? '')); // M20c2 revision: whole cards
+   expect(rows.length, 'fixture check: the scan met the tiles').toBeGreaterThan(5);
+   for (const t of rows) expect(GLYPHS.test(t), `a star row or the key line holds a glyph: "${t}"`).toBe(false);
+ });
+diff --git a/tests/acceptance/m14/text-weight.spec.ts b/tests/acceptance/m14/text-weight.spec.ts
+index f156b68..64ea5bd 100644
+--- a/tests/acceptance/m14/text-weight.spec.ts
++++ b/tests/acceptance/m14/text-weight.spec.ts
+@@ -10,7 +10,7 @@ import { useTestBuild } from '../../support/game';
+ import { VIEWPORTS, factsOf, walkAll, type StateName, type Viewport } from '../../support/m14e-states';
+ 
+ const build = useTestBuild();
+-const TITLES = '[data-testid="result-title"], [data-testid="result-level"], [data-testid="result-status"], [data-testid="card-title"], [data-testid="level-title"], #ui .screen-card h1, #ui .screen-card h2';
++const TITLES = '[data-testid="result-title"], [data-testid="result-level"], [data-testid="result-status"], [data-testid="card-title"], [data-testid="level-title"]'; // M20c2 revision: the menu's and level select's titles are cream letters with a dark edge (AC-M20-04, 14)
+ 
+ for (const vp of VIEWPORTS as Viewport[]) {
+   test.describe(vp.name, () => {
+diff --git a/tests/acceptance/m18/b3-book.spec.ts b/tests/acceptance/m18/b3-book.spec.ts
+index 3d544f1..c7aac41 100644
+--- a/tests/acceptance/m18/b3-book.spec.ts
++++ b/tests/acceptance/m18/b3-book.spec.ts
+@@ -9,7 +9,7 @@
+ //   `bridge-book-name`, `-place`, `-year`, `-span`, `bridge-book-about` (the card's `about`, never its `why`), `bridge-book-link` (href =
+ //   the card's link, target _blank), `bridge-book-play` ("Play this level": opens that level's Build).
+ //   Locked: an empty frame (no <svg> picture), `bridge-book-stamp` data-state="locked" with no name or place, the text
+-//   "Pass Level <n> · <level name> to add this card.", no button and no link, and nothing naming the real bridge anywhere in it or its tab.
++//   "Pass Level <n> to add this card." (with the level's name once it can be played: M20c2 revision), no button and no link, and nothing naming the real bridge anywhere in it or its tab.
+ //   Paging: `bridge-book-prev` / `-next` (disabled at the ends), a swipe of more than 60 px (touch), the numbered tabs (`bridge-book-entry`,
+ //   data-level-id, data-state, aria-current on the current one; a locked tab's aria-label is exactly "Level <n>, not yet visited"),
+ //   ArrowLeft / ArrowRight; each changes getBook().page by the expected amount. `bridge-book-close` or Esc closes it.
+@@ -100,7 +100,7 @@ test('AC-M18-50: an open spread shows the drawing, a stamp with the name, place
+   expect((await getBookB3(page)).open, 'the book is closed').toBe(false);
+ });
+ 
+-test('AC-M18-50: a locked spread has an empty frame, an empty outline stamp, "Pass Level n · name to add this card.", no button or link, and nothing that names the real bridge, in its page, its drawing or its tab', async ({ page }) => {
++test('AC-M18-50: a locked spread has an empty frame, an empty outline stamp, "Pass Level n to add this card.", no button or link, and nothing that names the real bridge, in its page, its drawing or its tab', async ({ page }) => {
+   await openBook(page, [1]);
+   expect((await getBookB3(page)).page, 'fixture check: it opens on the one stamped spread, 0').toBe(0);
+   await tabs(page).nth(2).click();
+@@ -108,7 +108,8 @@ test('AC-M18-50: a locked spread has an empty frame, an empty outline stamp, "Pa
+   const c = b3Card(3);
+   await expect(spread(page)).toHaveCount(1);
+   await expect(spread(page)).toHaveAttribute('data-state', 'locked');
+-  await expect(spread(page)).toContainText(`Pass Level 3 · ${NAMES[3]} to add this card.`);
++  await expect(spread(page)).toContainText('Pass Level 3 to add this card.'); // M20c2 revision: level 3 is locked, so the book doesn't name it (AC-M20-11)
++  await expect(spread(page)).not.toContainText(NAMES[3]); // M20c2 revision
+   // An empty frame: there, but no picture of the bridge.
+   await expect(byTestId(page, 'bridge-book-drawing')).toBeVisible();
+   expect(await byTestId(page, 'bridge-book-drawing').locator('svg[viewBox="0 0 200 120"]').count(), 'no <svg> picture').toBe(0);
+diff --git a/tests/acceptance/m18/bridge-book.spec.ts b/tests/acceptance/m18/bridge-book.spec.ts
+index 6f2543e..4d8f45d 100644
+--- a/tests/acceptance/m18/bridge-book.spec.ts
++++ b/tests/acceptance/m18/bridge-book.spec.ts
+@@ -7,7 +7,7 @@
+ // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-18 revised 2026-12-20, Conventions (M18b3); tests/support/hook-m18b3.ts):
+ //   Level select: `level-bridge-book` ("Bridge book (n of m)") inside the section data-pack="world", only while that pack is open; none in
+ //   the main section. The book: `bridge-book`, one `bridge-book-entry` tab per level and one `bridge-book-page` (the current spread). A locked
+-//   spread reads "Pass Level <n> · <level name> to add this card." and never names the real bridge; an open one has `bridge-book-name`,
++//   spread reads "Pass Level <n> · <level name> to add this card." (no level name while the level is locked: M20c2 revision) and never names the real bridge; an open one has `bridge-book-name`,
+ //   `-place`, `bridge-book-link` (href the card's link) and `bridge-book-play` (Play this level: that level's Build). `bridge-book-close`
+ //   and Esc close it. Result panel at the pack's last level after a pass: `result-bridge-book` ("Bridge book", opens the book) with Back to
+ //   build (result-back) and Level select (result-levels) still there and no result-next. Last crossing (main) is unchanged.
+@@ -58,7 +58,8 @@ test('AC-M18-18: the book button reads "Bridge book (n of m)" in the second pack
+   expect(await tabs(page).evaluateAll((es) => es.map((e) => [e.getAttribute('data-level-id'), e.getAttribute('data-state')]))).toEqual([['world-fixture-1', 'locked'], ['world-fixture-2', 'locked']]);
+   await expect(spread(page)).toContainText('Pass Level 1 · Fixture bridge 1 to add this card.'); // M18b3 revision
+   await tabs(page).nth(1).click(); // M18b3 revision
+-  await expect(spread(page)).toContainText('Pass Level 2 · Fixture bridge 2 to add this card.'); // M18b3 revision
++  await expect(spread(page)).toContainText('Pass Level 2 to add this card.'); // M20c2 revision: level 2 is locked, so the book doesn't name it (AC-M20-11)
++  await expect(spread(page)).not.toContainText('Fixture bridge 2'); // M20c2 revision
+   const real = [b3Card(1), b3Card(2)].flatMap((c) => [c.name, c.place]);
+   const book = (await byTestId(page, 'bridge-book').innerText()).toLowerCase();
+   for (const t of real) expect(book, `a locked book never says "${t}"`).not.toContain(t.toLowerCase());
+diff --git a/tests/acceptance/m18/level-select.spec.ts b/tests/acceptance/m18/level-select.spec.ts
+index ac97080..e811919 100644
+--- a/tests/acceptance/m18/level-select.spec.ts
++++ b/tests/acceptance/m18/level-select.spec.ts
+@@ -69,24 +69,22 @@ test('AC-M18-04: two sections in order: "First bridges" with the ten main tiles
+   ]);
+ });
+ 
+-test('AC-M18-04: while closed: names shown, tiles locked with the lock icon, the line "Get a star on any 8 levels above … You have n of 8."; tapping does nothing', async ({ page }) => {
++// M20c2 revision: a closed pack is one row with its progress; its locked levels have no tiles and no names (AC-M20-09).
++test('AC-M18-04: while closed: one row with the pack\'s name and the line "Get a star on any 8 levels above … You have n of 8."; no tiles', async ({ page }) => {
+   await openSelect(page);
+   await starMain(page, 3);
++  await expect(section(page, 'world').locator('[data-testid="level-pack-title"]')).toHaveText(WORLD_TITLE);
+   await expect(section(page, 'world').locator('[data-testid="level-pack-lock"]')).toHaveText(LOCK_LINE(3));
+   await expect(section(page, 'main').locator('[data-testid="level-pack-lock"]'), 'the always-open pack has no lock line').toHaveCount(0);
+-  for (let i = 0; i < 2; i++) {
+-    const tile = tilesIn(page, 'world').nth(i);
+-    await expect(tile).toHaveAttribute('data-locked', 'true');
+-    await expect(tile.locator('.level-name')).toHaveText(`Fixture bridge ${i + 1}`);
+-    await expect(tile.locator('svg[data-icon="lock"]'), 'the lock icon, as a locked main tile has').toHaveCount(1);
+-    await tile.click({ force: true }); // Revised 2026-12-19 (test-defect fix, the user agreed): a locked tile is aria-disabled, as M6's flow test also forces
+-    expect(await screen(page), 'tapping a locked tile does nothing').toBe('levels');
+-  }
++  await expect(tilesIn(page, 'main')).toHaveCount(10);
++  await expect(tilesIn(page, 'world')).toHaveCount(0);
++  await expect(section(page, 'world')).not.toContainText('Fixture bridge');
++  await section(page, 'world').locator('[data-testid="level-pack-lock"]').click();
++  expect(await screen(page), 'tapping the row does nothing').toBe('levels');
+   expect((await getPacks(page))[1]).toMatchObject({ id: 'world', open: false, have: 3, need: 8 });
+   await starMain(page, 7);
+   await expect(section(page, 'world').locator('[data-testid="level-pack-lock"]')).toHaveText(LOCK_LINE(7));
+-  await expect(tilesIn(page, 'world').first()).toHaveAttribute('data-locked', 'true');
+-  await expect(section(page, 'main').locator('svg[data-icon="lock"]').first(), 'fixture check: main tiles 8 to 10 are locked here and show the same icon').toBeVisible();
++  await expect(tilesIn(page, 'world')).toHaveCount(0);
+ });
+ 
+ test('AC-M18-04: once open: no lock line, the first tile is open, the rest follow AC-M18-02; a tap opens the level', async ({ page }) => {
+@@ -128,9 +126,11 @@ test.describe('AC-M18-04: iPad landscape', () => {
+         expect(b.x >= -0.5 && b.y >= -0.5 && b.x + b.width <= vp.width + 0.5 && b.y + b.height <= vp.height + 0.5, `${name} is on screen: ${JSON.stringify(b)}`).toBe(true);
+       };
+       const tiles = byTestId(page, 'level-tile');
+-      expect(await tiles.count()).toBe(12);
+-      for (let i = 0; i < 12; i++) {
++      const count = have === null ? 12 : 10; // M20c2 revision: a closed pack has no tiles
++      expect(await tiles.count()).toBe(count);
++      for (let i = 0; i < count; i++) {
+         await fits(`tile ${i + 1}`, tiles.nth(i));
++        if ((await tiles.nth(i).getAttribute('data-locked')) === 'true') continue; // M20c2 revision: a locked tile has no name
+         const cut = await tiles.nth(i).locator('.level-name').evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+         expect(cut, `tile ${i + 1}: its name isn't cut off`).toBe(false);
+       }
+@@ -150,9 +150,9 @@ test.describe('AC-M18-04: iPad landscape', () => {
+       const card = (await byTestId(page, 'level-select').boundingBox())!;
+       expect(card.y + card.height, 'the card fits the screen (or its grid scrolls inside it)').toBeLessThanOrEqual(vp.height + 0.5);
+       // The second section is reachable by touch: a tap on its first tile (open case) or nothing happens (closed case).
+-      const first = tilesIn(page, 'world').first();
++      const first = have === null ? tilesIn(page, 'world').first() : byTestId(page, 'level-pack-lock'); // M20c2 revision
+       await first.scrollIntoViewIfNeeded();
+-      await first.tap({ force: true }); // closed: the tile is locked (aria-disabled), so force the tap
++      await first.tap();
+       expect(await screen(page)).toBe(have === null ? 'build' : 'levels');
+     });
+   }
+diff --git a/tests/acceptance/m18/size-m18a2.spec.ts b/tests/acceptance/m18/size-m18a2.spec.ts
+index e2c3ba6..db1fed7 100644
+--- a/tests/acceptance/m18/size-m18a2.spec.ts
++++ b/tests/acceptance/m18/size-m18a2.spec.ts
+@@ -9,19 +9,20 @@
+ // Contract (docs/acceptance/M18-real-bridges.md, "What the build chat re-runs", Size): dist-single/bridge-game.html stays within
+ // AC-M14-27's limit (410,000 bytes) and, after M18a2, at most 321,000 bytes (Revised 2026-12-19, the user agreed: was 319,000 then 320,000, to pay for the Stone arch changes: the stone legend line, the fold sentence, the snap rule; M18a1's size.spec.ts says 315,000 after the build measured 314,417; the user agreed
+ // 2026-12-19 to 315,000 for M18a1 and 319,000 for M18a2, M18a2's estimate being 317,500 to 318,000). When this file is in, the build changes
+-// size.spec.ts's number to 321,000 (or deletes the old test), so two files don't disagree. The second test checks the shipped build lists the Stone arch (a fresh profile, so its tile is locked).
++// size.spec.ts's number to 321,000 (or deletes the old test), so two files don't disagree. The second test checks the shipped build lists the Stone arch (M20c2 revision: with 8 main levels starred, so the collection is open).
+ import fs from 'node:fs';
+ import { pathToFileURL } from 'node:url';
+ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ import { expectNoProblems, trackProblems } from '../../support/browser';
+ import { byTestId } from '../../support/game';
++import { useSavedProgressOn } from '../../support/m18-packs'; // M20c2 revision
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+ // Revised 2026-12-19 (M18b1 build): 321,000 became 333,000, the same number as size.spec.ts (measured 332,561 after the cards, the book and the Stone viaduct).
+-const TARGET_M18A2 = 386_500; // M20c1 revision: was 371_000
++const TARGET_M18A2 = 392_000; // M20c2 revision: was 386_500
+ 
+-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 386,500 bytes (M20c1’s target; M18a2 had 321,000)', () => { // M20c1 revision (was 371,000)
++test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 392,000 bytes (M20c2’s target; M18a2 had 321,000)', () => { // M20c2 revision (was 386,500)
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+@@ -30,6 +31,7 @@ test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 38
+ 
+ test('AC-M18-08: the single file holds the Stone arch (compact reference, stone material): the second pack’s section lists its tile, named "Stone arch"', async ({ page }) => {
+   const problems = trackProblems(page);
++  await useSavedProgressOn(page, 'm18-stars-1-to-8'); // M20c2 revision: a closed collection lists no levels (AC-M20-09), so open it
+   await page.goto(pathToFileURL(requireBuild('single')).href);
+   await expect(byTestId(page, 'main-menu')).toBeVisible();
+   await byTestId(page, 'menu-play').click();
+diff --git a/tests/acceptance/m18/size-m18b2.spec.ts b/tests/acceptance/m18/size-m18b2.spec.ts
+index a640d87..530c5fc 100644
+--- a/tests/acceptance/m18/size-m18b2.spec.ts
++++ b/tests/acceptance/m18/size-m18b2.spec.ts
+@@ -10,9 +10,9 @@ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+ // The replay fix's limit 362,500 + 7,500 (agreed 2026-12-23; was 369,500, and 364,400 before M19b2's play-test).
+-const TARGET_M18B2 = 386_500; // M20c1 revision: was 371_000
++const TARGET_M18B2 = 392_000; // M20c2 revision: was 386_500
+ 
+-test('AC-M18-57: dist-single/bridge-game.html, with the Railway truss in it, is at most 386,500 bytes', () => { // M20c1 revision (was 371,000)
++test('AC-M18-57: dist-single/bridge-game.html, with the Railway truss in it, is at most 392,000 bytes', () => { // M20c2 revision (was 386,500)
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const text of ['railway-truss', 'locomotive']) expect(html.includes(text), `fixture check: a build with ${text}`).toBe(true);
+diff --git a/tests/acceptance/m18/size.spec.ts b/tests/acceptance/m18/size.spec.ts
+index a16cb45..5bba967 100644
+--- a/tests/acceptance/m18/size.spec.ts
++++ b/tests/acceptance/m18/size.spec.ts
+@@ -27,9 +27,9 @@ const LIMIT = 430_000; // M20c1 revision: was 410_000
+ // Revised 2026-12-19 (M18b1 build; the criteria's "at most 330,000" was an estimate "to be measured", and the user left the number to the build):
+ // 321,000 became 333,000. Measured 332,561 (M18a2 320,245; +12,316: the Stone viaduct and the Stone arch's card about 3.4 KB, the card and book UI,
+ // the level-select button and the CSS about 8.9 KB).
+-const TARGET_M18A1 = 386_500; // M20c1 revision: was 371_000
++const TARGET_M18A1 = 392_000; // M20c2 revision: was 386_500
+ 
+-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 386,500 bytes (M20c1’s target; M18a2 had 321,000, M18a1 315,000)', () => { // M20c1 revision (was 371,000)
++test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 392,000 bytes (M20c2’s target; M18a2 had 321,000, M18a1 315,000)', () => { // M20c2 revision (was 386,500)
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+diff --git a/tests/acceptance/m19/size-guide-fixes.spec.ts b/tests/acceptance/m19/size-guide-fixes.spec.ts
+index 616be3c..cfa1843 100644
+--- a/tests/acceptance/m19/size-guide-fixes.spec.ts
++++ b/tests/acceptance/m19/size-guide-fixes.spec.ts
+@@ -8,9 +8,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+-const TARGET = 386_500; // M20c1 revision: was at most 1,300 over M18b2's 369,284, and 371,000; the guide fixes met that (370,498)
++const TARGET = 392_000; // M20c2 revision: was 386_500
+ 
+-test('AC-M19-29: dist-single/bridge-game.html, with the guide fixes in it, is at most 386,500 bytes', () => {
++test('AC-M19-29: dist-single/bridge-game.html, with the guide fixes in it, is at most 392,000 bytes', () => {
+   const file = requireBuild('single');
+   expect(fs.readFileSync(file, 'utf8').includes('Want to start again?'), 'fixture check: a build with the guide fixes').toBe(true);
+   const bytes = fs.statSync(file).size;
+diff --git a/tests/acceptance/m19/size-m19a.spec.ts b/tests/acceptance/m19/size-m19a.spec.ts
+index a38cb5e..0d26dc9 100644
+--- a/tests/acceptance/m19/size-m19a.spec.ts
++++ b/tests/acceptance/m19/size-m19a.spec.ts
+@@ -15,9 +15,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+-const TARGET_M19A = 386_500; // M20c1 revision: was 371_000
++const TARGET_M19A = 392_000; // M20c2 revision: was 386_500
+ 
+-test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 386,500 bytes and within the 430,000 limit', () => { // M20c1 revision (was 371,000)
++test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 392,000 bytes and within the 430,000 limit', () => { // M20c2 revision (was 386,500)
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   expect(html.includes('tool-erase'), 'fixture check: a build with Erase').toBe(true);
+diff --git a/tests/acceptance/m19/size-m19b1.spec.ts b/tests/acceptance/m19/size-m19b1.spec.ts
+index 5718b95..45c5873 100644
+--- a/tests/acceptance/m19/size-m19b1.spec.ts
++++ b/tests/acceptance/m19/size-m19b1.spec.ts
+@@ -13,9 +13,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+-const TARGET_M19B1 = 386_500; // M20c1 revision: was 371_000
++const TARGET_M19B1 = 392_000; // M20c2 revision: was 386_500
+ 
+-test('AC-M19-15: dist-single/bridge-game.html, with M19b1 in it, is at most 386,500 bytes and within the 430,000 limit', () => { // M20c1 revision (was 371,000)
++test('AC-M19-15: dist-single/bridge-game.html, with M19b1 in it, is at most 392,000 bytes and within the 430,000 limit', () => { // M20c2 revision (was 386,500)
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const id of ['hint-why-toggle', 'analysis-prompt', 'analysis-mode-note']) expect(html.includes(id), `fixture check: a build with ${id}`).toBe(true);
+diff --git a/tests/acceptance/m19/size-m19b2.spec.ts b/tests/acceptance/m19/size-m19b2.spec.ts
+index 596c75a..57a49ce 100644
+--- a/tests/acceptance/m19/size-m19b2.spec.ts
++++ b/tests/acceptance/m19/size-m19b2.spec.ts
+@@ -12,9 +12,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+-const TARGET_M19B2 = 386_500; // M20c1 revision: was 371_000
++const TARGET_M19B2 = 392_000; // M20c2 revision: was 386_500
+ 
+-test('AC-M19-21: dist-single/bridge-game.html, with the guide in it, is at most 386,500 bytes', () => { // M20c1 revision (was 371,000)
++test('AC-M19-21: dist-single/bridge-game.html, with the guide in it, is at most 392,000 bytes', () => { // M20c2 revision (was 386,500)
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const id of ['guide-panel', 'guide-skip', 'guide-again', 'guide-welcome']) expect(html.includes(id), `fixture check: a build with ${id}`).toBe(true);
+diff --git a/tests/acceptance/m19/size-replay-fix.spec.ts b/tests/acceptance/m19/size-replay-fix.spec.ts
+index 5446295..67cc1c4 100644
+--- a/tests/acceptance/m19/size-replay-fix.spec.ts
++++ b/tests/acceptance/m19/size-replay-fix.spec.ts
+@@ -10,9 +10,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000; // M20c1 revision: was 410_000
+-const TARGET = 386_500; // M20c1 revision: was 371_000
++const TARGET = 392_000; // M20c2 revision: was 386_500
+ 
+-test('AC-M19-28: dist-single/bridge-game.html, with the replay fix in it, is at most 386,500 bytes', () => { // M20c1 revision (was 371,000)
++test('AC-M19-28: dist-single/bridge-game.html, with the replay fix in it, is at most 392,000 bytes', () => { // M20c2 revision (was 386,500)
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the target is ${TARGET.toLocaleString('en-US')}`).toBeLessThanOrEqual(TARGET);
+diff --git a/tests/acceptance/m20/size-m20c1.spec.ts b/tests/acceptance/m20/size-m20c1.spec.ts
+index 6c1be23..93197cd 100644
+--- a/tests/acceptance/m20/size-m20c1.spec.ts
++++ b/tests/acceptance/m20/size-m20c1.spec.ts
+@@ -8,13 +8,13 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 430_000;
+-const TARGET_M20C1 = 386_500;
++const TARGET_M20C1 = 392_000; // M20c2 revision: was 386_500
+ // FOR THE BUILD: measure `main` again before starting (npm run build:single) and put its size here. 370,498 on
+ // 2026-12-23, on the signed-off guide fixes (claude/bridge-guide-fixes-build).
+ const MAIN_BEFORE_M20C1 = 370_498;
+-const MOST_ADDED = 16_000;
++const MOST_ADDED = 22_000; // M20c2 revision: was 16_000; M20c2 adds up to 6,000
+ 
+-test('AC-M20-06: dist-single/bridge-game.html, with the new opening in it, is at most 386,500 bytes and 16,000 over main', () => {
++test('AC-M20-06: dist-single/bridge-game.html, with the new opening in it, is at most 392,000 bytes and 16,000 over main', () => {
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const text of ['menu-continue', 'screen-scenery']) expect(html.includes(text), `fixture check: a build with ${text}`).toBe(true);
+diff --git a/tests/support/level-by-id.ts b/tests/support/level-by-id.ts
+index 1da8b96..aeae000 100644
+--- a/tests/support/level-by-id.ts
++++ b/tests/support/level-by-id.ts
+@@ -1,13 +1,13 @@
+ // Opening a level by its ID in the browser (M11 decision 1, approved 2026-11-29), so a test that means Soft ground
+ // or River crossing keeps its meaning whether they're levels 2 and 3 (before M11) or 4 and 5 (after). Nothing here
+-// depends on a level's position: the tile is found by its data-level-id, and the play order is read from the tiles.
++// depends on a level's position: the tile is found by its data-level-id, and the play order is read from the hook (M20c2 revision).
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { expect, type Page } from '@playwright/test';
+ import { waitForHook } from './browser';
+ import { byTestId } from './game';
+ import { skipGuide } from './guide-flag';
+-import { runTest, screen, useDesign } from './loop';
++import { progress, runTest, screen, useDesign } from './loop';
+ import type { ResultInfo } from './hook';
+ import { REPO_ROOT } from './repo';
+ 
+@@ -16,7 +16,7 @@ const tileOf = (page: Page, id: string) => page.locator(`[data-testid="level-til
+ 
+ /**
+  * Main menu (or level select) → the Build screen of the level with this ID.
+- * If its tile is locked, each level before it in play order (as the tiles show it) that has no star yet gets one
++ * If it is locked, each level before it in play order that has no star yet gets one
+  * saved star, and the page reloads to level select: the level then opens as it would for a player who'd passed the
+  * levels before it. The level's own saved progress is left alone.
+  */
+@@ -25,10 +25,12 @@ export async function startLevelById(page: Page, id: string): Promise<void> {
+   if ((await screen(page)) === 'menu') await byTestId(page, 'menu-play').click();
+   await expect.poll(() => screen(page)).toBe('levels');
+   const tile = tileOf(page, id);
+-  await expect(tile, `a tile for ${id}`).toHaveCount(1);
+-  if ((await tile.getAttribute('data-locked')) === 'true') {
+-    const order = await byTestId(page, 'level-tile').evaluateAll((ts) => ts.map((t) => t.getAttribute('data-level-id') ?? ''));
+-    const before = order.slice(0, order.indexOf(id));
++  // M20c2 revision: the order and what's open come from the hook, not the tiles: a closed collection has no tiles (AC-M20-09).
++  const list = await progress(page);
++  const at = list.findIndex((l) => l.id === id);
++  expect(at, `a level called ${id}`).toBeGreaterThanOrEqual(0);
++  if (!list[at].unlocked) {
++    const before = list.slice(0, at).map((l) => l.id);
+     await page.evaluate(
+       ({ key, before }) => {
+         const raw = localStorage.getItem(key);

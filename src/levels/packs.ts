@@ -46,20 +46,20 @@ export const PACKS: readonly PackDef[] = [
 /** Main's ten first, so indices 0 to 9 are `LEVELS`'s; then each further pack's levels in order. */
 export const ALL_LEVELS: readonly LoadedLevel[] = PACKS.flatMap((p) => p.levels);
 
-/** The pack a level is listed in; null for an unknown ID. */
-export function packOf(levelId: string): PackDef | null {
-  return PACKS.find((p) => p.levels.some((l) => l.id === levelId)) ?? null;
+/** The pack a level is listed in; null for an unknown ID. `packs` here and below: longer packs in tests (M20c). */
+export function packOf(levelId: string, packs: readonly PackDef[] = PACKS): PackDef | null {
+  return packs.find((p) => p.levels.some((l) => l.id === levelId)) ?? null;
 }
 
 /** How many levels of the pack that opens `pack` have a star, and how many are needed; null for an always-open pack. */
-export function packProgress(pack: PackDef, progress: Progress): { have: number; need: number } | null {
+export function packProgress(pack: PackDef, progress: Progress, packs: readonly PackDef[] = PACKS): { have: number; need: number } | null {
   if (!pack.opensWhen) return null;
-  const source = PACKS.find((p) => p.id === pack.opensWhen!.starsInPack);
+  const source = packs.find((p) => p.id === pack.opensWhen!.starsInPack);
   return { have: (source?.levels ?? []).filter((l) => progress.stars(l.id) >= 1).length, need: pack.opensWhen.count };
 }
 
-export function packOpen(pack: PackDef, progress: Progress): boolean {
-  const p = packProgress(pack, progress);
+export function packOpen(pack: PackDef, progress: Progress, packs: readonly PackDef[] = PACKS): boolean {
+  const p = packProgress(pack, progress, packs);
   return !p || p.have >= p.need;
 }
 
@@ -67,11 +67,11 @@ export function packOpen(pack: PackDef, progress: Progress): boolean {
  * Can this level be opened? Inside an open pack, today's rule over the pack's own order; a level with stars of its own is open
  * even while its pack is closed (AC-M11-15, carried over to every pack).
  */
-export function levelOpen(levelId: string, progress: Progress): boolean {
-  const pack = packOf(levelId);
+export function levelOpen(levelId: string, progress: Progress, packs: readonly PackDef[] = PACKS): boolean {
+  const pack = packOf(levelId, packs);
   if (!pack) return false;
   if (progress.stars(levelId) >= 1) return true;
-  return packOpen(pack, progress) && progress.unlockedIn(pack.levels.map((l) => l.id), levelId);
+  return packOpen(pack, progress, packs) && progress.unlockedIn(pack.levels.map((l) => l.id), levelId);
 }
 
 /** The title of the pack a level belongs to, for a level outside the main pack (the small label by its name); else null. */

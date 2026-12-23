@@ -218,6 +218,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **Compact form (decision 6):** while the explanation panel is open, the result panel is one row (`data-compact="true"`): its title, its stars and its buttons. The cost, thresholds, banner and help lines are hidden there, since the card gives the facts. It goes back to its full form when the explanation closes.
   - Esc and a tap on the scene still count as Back to build (AC-M6-13).
 - **AC-M13-15** `[Browser]` (audit #10 and §2; revises AC-M8-08's star drawing and AC-M6-08). **Stars read at a glance.**
+  - *Revised 2026-12-23 (M20c; the user agreed), from the build of M20c2:* locked levels show no stars at all (AC-M20-09). The key line, half-filled stars and "Not played yet" stay.
   - **A semi-solid star** is drawn half-filled: the left half solid, the right half an outline. It has no separate ring or marker outside the star's own box, so nothing runs into the next star. Its accessible name stays "star earned with help".
   - **On level select**, a key line (`level-select-key`) reads "◐ Earned with help: pass on your own to fill it in." It's shown only when at least one tile has a semi-solid star.
   - **A tile you've never passed** shows "Not played yet" in place of three empty stars (decision 7). `data-stars` is still "0".
