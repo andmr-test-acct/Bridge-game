@@ -369,9 +369,9 @@ export class Game {
   }
 
   /** One entry per level of the open book's pack: open once the level has a star. */
-  bookEntries(): { levelId: string; name: string; number: number; state: 'open' | 'locked'; card: BridgeCard | null }[] {
+  bookEntries(): { levelId: string; title: string; number: number; state: 'open' | 'locked'; card: BridgeCard | null }[] {
     const pack = PACKS.find((p) => p.id === this.bookPack);
-    return (pack?.levels ?? []).map((l, i) => ({ levelId: l.id, name: l.name ?? l.id, number: i + 1, state: this.progress.stars(l.id) >= 1 && l.card ? 'open' : 'locked', card: l.card ?? null }));
+    return (pack?.levels ?? []).map((l, i) => ({ levelId: l.id, title: levelOpen(l.id, this.progress) ? `Level ${i + 1} · ${l.name ?? l.id}` : `Level ${i + 1}`, number: i + 1, state: this.progress.stars(l.id) >= 1 && l.card ? 'open' : 'locked', card: l.card ?? null }));
   }
 
   /** How many of a pack's levels have a star, and how many it has (the level select's "Bridge book (n of m)"). */

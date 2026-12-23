@@ -1,4 +1,4 @@
-// What the opening screen says, worked out from saved progress (M20c1, AC-M20-01, 03). No DOM, no browser globals; reading
+// What the opening and the level selection say, worked out from saved progress (M20c, AC-M20-01, 03, 08). No DOM, no browser globals; reading
 // it never writes to the save. It follows the levels in the game: no level count is typed here.
 import { PACKS, levelOpen, type PackDef } from '../levels/packs';
 import type { Progress } from '../storage/progress';
@@ -34,6 +34,10 @@ export function startState(progress: Progress, packs: readonly PackDef[] = PACKS
   const kind = !next ? 'complete' : played ? 'continue' : 'new';
   return { kind, next, stars: { earned, withHelp, total }, master: kind === 'complete' && earned === total && !withHelp };
 }
+
+/** Golden Hour once every level of the main pack has a star, with or without help (AC-M20-08). */
+export const selectorLight = (progress: Progress, packs: readonly PackDef[] = PACKS): 'morning' | 'golden' =>
+  packs.find((p) => p.id === 'main')!.levels.every((l) => progress.stars(l.id)) ? 'golden' : 'morning';
 
 /** The words once every open level is passed (AC-M20-03); `how` is empty when it isn't shown. */
 export function startMessage({ stars: { earned, withHelp, total }, master }: StartState): { title: string; stars: string; how: string } {

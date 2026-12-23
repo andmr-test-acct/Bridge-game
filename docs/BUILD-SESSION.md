@@ -1,16 +1,16 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-23): M20c1 (the opening) is signed off; its PR is opened when the user asks
-- **M20c1** (AC-M20-01 to 06; AC-M20-07 is the user's): branch `claude/bridge-m20c1-build`, from `claude/m20c-design`, so criteria, tests and build reach `main` in one PR. Open it (as a draft) only when the user asks. New: `src/ui/start-state.ts`, `opening.ts`, `opening-scene.ts`; `levelOpen` and `packProgress` take the packs as an optional last argument. M20 is in CI group b. **Size:** 384,184 bytes (+13,686 over `main`'s 370,498; 2,316 spare under 386,500).
-- **Then M20c2** (the level selection, `docs/ideas/m20c2-build-prompt.md`), once M20c1 is play-tested and merged. When M20c1 merges, move this block to `docs/history/`.
-- **Play-test files** are made in the session, not committed.
-  - **Checks:** typecheck, lint, trace; unit and integration (748; coverage 80.34% of lines, just over CI's 80%); AC-M20-01 to 06 (21 logic, 18 browser); acceptance for M6, M8, M11, M13, M14, M18 and M19; end-to-end (17, plus the new `wf13-opening`, run alone). No physics change. **Not run:** other milestones' browser tests, a real iPad.
-  - **Test cost note:** local test minutes about 26; lost: none; CI wall time: no PR yet; slowest new tests: the three Continue and message journeys, about 6 s each. Lesson: the end-to-end suite runs well beside a frozen run with `BRIDGE_WORKERS=1`.
-  - **Signed off by the user 2026-12-23** ("I play tested and it seems fine"). No iPad check reported: it's owed before M20c is signed off. Short windows were left as they are: under about 633 px tall, Sandbox sits on the timber truss (the tests' sizes stop at 650; the mock-up does the same).
+## Start here (2026-12-23): M20c2 (the level selection) is signed off on the laptop; its PR is opened when the user asks
+- **M20c2** (AC-M20-08 to 15; AC-M20-16 is the user's): branch `claude/bridge-m20c2-build`, from `main` at d6f0aa3. No PR until the user asks (then a draft; push first, let that run start, then mark ready and check the full jobs run). New: `src/ui/level-select.ts`, `level-pictures.ts`; `selectorLight` in `start-state.ts`; `opening-scene.ts` draws both screens. `bookEntries()` gives `title`, without the name while a level is locked.
+  - **Size:** 390,166 bytes (+5,982 on `main`'s 384,184; limit 390,184, so **only 18 spare**: any later fix needs trimming first, or the user's agreement to a higher limit).
+  - **Checks (commit 4b8f9e5):** typecheck, lint, trace; 760 unit and integration tests (coverage 81.57% of lines); AC-M20-08 to 15 (6 logic, 54 browser); acceptance for M6, M8, M11, M13, M14, M18, M19 and M20 (M6, M14, M18 and M20 again after the last fix); end-to-end (18). No physics change. **Not run:** other milestones' browser tests, a real iPad, Safari.
+  - **Test cost note:** local test minutes about 25; lost: about 7 (locked cards had no assisted-badge slot, so two earlier tests failed and four milestones ran again); CI wall time: no PR yet; slowest new tests: under 10 s each. Lesson: keep every `data-testid` slot on a locked card too; grep the tests for each before redrawing a control.
+  - **First feedback (the user, 2026-12-23):** likes it overall; the Bridge book button was easy to miss, so they then chose a clearer button (book icon, beside the heading, 17 px like both headings, box as tall as the heading, 44 px tap area; patch from the design-review chat, `claude/modest-pasteur-46ep1k`). **Signed off by the user on the laptop 2026-12-23** ("Signed off"). No iPad check reported: sign-off items 9 to 14 are owed before M20c is signed off and before the new-player play-test.
+  - **Play-test:** the files are made in the session, not committed. Items 5 to 8 and 10 to 14 of "Manual sign-off" in M20's criteria; the iPad ones (10 to 14) are owed before M20c is signed off.
 - **M18b2** is signed off and merged (PR #93). Build record in [M18-real-bridges.md](acceptance/M18-real-bridges.md).
-- **Done:** **M19** and its replay fix (PRs #70, #75, #85, #88, and the guide fixes, #95; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
+- **Done:** **M20c1** (PR #96; `docs/history/M20c1-build.md`, iPad check owed). **M19** and its replay fix (PRs #70, #75, #85, #88, and the guide fixes, #95; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
 - **Next:**
-  1. **M20c** (M20c1 above, then M20c2). Then M20a, M20b and a play-test: the order is in `docs/PLANNING-SESSION.md`.
+  1. **M20c2** (above). Then M20a, M20b and a play-test: the order is in `docs/PLANNING-SESSION.md`.
   2. **M18c** (AC-M18-28 to 32), new hint style from the start. Its tests are not yet written. It needs a new size target, settled when they're planned.
   3. Before **M18d1:** R2 (the long-span baseline) is dealt with (R1, the replay fix, is done). Then M18d1 (AC-M18-33 to 37, 45) and M18d2 (AC-M18-38 to 44).
   - Full checklist: "M18 resume checklist" in `docs/ideas/2026-12-review-direction.md`. No criterion ID changes.
@@ -63,7 +63,7 @@ From past builds; the full list is `docs/LESSONS.md`.
 
 ## Manual checks still owed
 None of these blocks a build. The user does them, the iPad ones when they have a tablet.
-- **M20c1 on the iPad** (sign-off items 9 and 11 in M20's criteria): needed before M20c is signed off and before the new-player play-test.
+- **M20c on the iPad** (sign-off items 9 to 14 in M20's criteria): needed before M20c is signed off and before the new-player play-test.
 - **Levels 9 and 10** (M11), played by the user; the same for M14's look at Last crossing (level 10).
 - **iPad, by milestone:** M6, M7, M8 and M12 (both orientations); M9 (landscape); M14a, M14c and M14e (toolbar rows, nothing cut off, hint 4 with Why open, touch sizes, joints not crowding, touch selection); M18b3 (the bridge book's tabs against Safari's toolbar).
 - **M13 on the iPad (1024 × 768, touch):** (1) every toolbar button can be tapped, especially Force Analysis, Hint, the test speed and Test; (2) the HUD reads well in its narrower wrapped form, including "Over budget"; (3) the two colour-mode buttons, Fit view and the rail's tab are easy to hit; (4) chained placement by tap, and a second finger mid-chain stops it with no extra member.

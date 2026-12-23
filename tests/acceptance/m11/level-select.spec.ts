@@ -34,13 +34,20 @@ test.describe('AC-M11-17: level select with ten levels', () => {
     await openLevelSelect(page, IPAD_LANDSCAPE);
     await expectTenInOrder(page);
     const vp = page.viewportSize()!;
+    let named = 0; // M20c2 revision
     for (let i = 0; i < 10; i++) {
       const b = (await tiles(page).nth(i).boundingBox())!;
       expect(b.x >= 0 && b.y >= 0 && b.x + b.width <= vp.width + 0.5 && b.y + b.height <= vp.height + 0.5, `tile ${i + 1} is on screen without scrolling: ${JSON.stringify(b)}`).toBe(true);
       const name = tiles(page).nth(i).locator('.level-name');
+      if ((await tiles(page).nth(i).getAttribute('data-locked')) === 'true') {
+        await expect(name, `tile ${i + 1} is locked: no name`).toHaveCount(0); // M20c2 revision: only open levels show their names (AC-M20-09)
+        continue;
+      }
+      named++; // M20c2 revision
       const cut = await name.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
       expect(cut, `tile ${i + 1}: its name isn't cut off`).toBe(false);
     }
+    expect(named, 'an open level shows its name').toBeGreaterThan(0); // M20c2 revision
     await expectTouchable(page, tiles(page));
   });
 });

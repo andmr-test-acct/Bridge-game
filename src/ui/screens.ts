@@ -2,26 +2,15 @@
 // frozen scene, and the "can't save" notice. DOM. Test IDs are part of the M6
 // contract (docs/acceptance/M06-game-loop.md).
 import type { Game } from '../game';
-import { assistedLine, starsLabel } from '../learning/hints';
+import { assistedLine } from '../learning/hints';
 import { ALL_LEVELS, packLabelOf, packOf } from '../levels/packs';
 import { levelTitle } from './level-title';
-import type { StarState } from '../scoring/stars';
-import { starStates } from '../scoring/stars';
 import { setText } from './set-text';
 import { button, el, mountOpening } from './opening';
-import { icon, iconise, starSvg } from './chrome';
+import { iconise } from './chrome';
+import { mountLevelSelect, starElements } from './level-select';
 
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
-
-/** Three star elements, each one drawn star (M14e2, AC-M14-36); `px` is the size: 20 on the result panel, 16 on tiles. */
-function starElements(testId: string, states: readonly StarState[], px: number): HTMLElement[] {
-  return states.map((state) => {
-    const star = el('span', { class: 'star', 'data-testid': testId, 'data-state': state, role: 'img', 'aria-label': state === 'assisted' ? 'star earned with help' : state === 'solid' ? 'star earned' : 'star not earned' });
-    star.append(starSvg(state, px));
-    if (state === 'assisted') star.title = 'Earned with help';
-    return star;
-  });
-}
 
 /** Each earned star pops in: scale 0.3 to 1.15 to 1 and opacity 0 to 1 over 120 ms, k x 120 ms after the panel opens (AC-M14-37). */
 function popIn(stars: readonly HTMLElement[]): void {
@@ -53,16 +42,8 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const opening = mountOpening(game);
   const menu = opening.menu;
 
-  // Level select.
-  const levels = el('div', { class: 'screen levels', 'data-testid': 'level-select', role: 'dialog', 'aria-label': 'Choose a level' });
-  const levelsCard = el('div', { class: 'screen-card wide' });
-  // One section per pack that has levels (M18a1): its heading, a lock line while it's closed, and its tiles.
-  const grid = el('div', { class: 'level-packs' });
-  const levelsBack = iconise(button('level-select-back', 'Menu', () => game.back()));
-  const levelsKeyLine = iconise(el('p', { class: 'level-select-key', 'data-testid': 'level-select-key' }, 'Earned with help: pass on your own to fill it in.'));
-  levelsKeyLine.hidden = true;
-  levelsCard.append(el('h2', {}, 'Choose a level'), grid, levelsKeyLine, levelsBack);
-  levels.append(levelsCard);
+  const levelSelect = mountLevelSelect(game);
+  const levels = levelSelect.screen;
 
   // Result panel over the frozen scene; the backdrop counts as "Back to build".
   const backdrop = el('div', { class: 'result-backdrop', 'data-testid': 'result-backdrop' });
@@ -149,75 +130,13 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   };
   window.addEventListener('keydown', onKey, true);
 
-  let levelsKey = '';
   let focusedFor: object | null = null;
   const update = () => {
     const onMenu = game.screen === 'menu';
     opening.update(onMenu);
     // At the bottom on the opening, clear of the title.
     notice.classList.toggle('low', onMenu);
-    levels.hidden = game.screen !== 'levels';
-    if (game.screen === 'levels') {
-      const list = game.levelList();
-      const packs = game.packList().filter((p) => p.levels.length > 0);
-      const key = JSON.stringify([list, packs]);
-      levelsKeyLine.hidden = !list.some((l) => l.unlocked && l.stars > l.ownStars);
-      if (key !== levelsKey) {
-        levelsKey = key;
-        grid.replaceChildren(
-          ...packs.map((p) => {
-            const section = el('section', { class: 'level-pack', 'data-testid': 'level-pack', 'data-pack': p.id });
-            // With only one section the heading would say nothing, so the level select looks as it did before M18.
-            if (packs.length > 1) {
-              const head = el('div', { class: 'level-pack-head' });
-              head.append(el('h3', { 'data-testid': 'level-pack-title' }, p.title));
-              // A pack other than the first has a bridge book, once it is open (M18b1, AC-M18-18).
-              if (p.id !== 'main' && p.open) {
-                const n = game.bookCount(p.id);
-                head.append(button('level-bridge-book', `Bridge book (${n.have} of ${n.total})`, () => game.openBook(p.id), 'level-bridge-book'));
-              }
-              section.append(head);
-            }
-            if (!p.open) section.append(el('p', { class: 'level-pack-lock', 'data-testid': 'level-pack-lock' }, `Get a star on any ${p.need} levels above to open these. You have ${p.have} of ${p.need}.`));
-            const tiles = el('div', { class: 'level-grid' });
-            tiles.append(
-              ...list.flatMap((l, i) => {
-                if (l.pack !== p.id) return [];
-                const tile = el('button', {
-                  type: 'button',
-                  class: 'level-tile',
-                  'data-testid': 'level-tile',
-                  'data-level-id': l.id,
-                  'data-stars': String(l.ownStars),
-                  'data-assisted-stars': String(l.stars),
-                  'data-locked': String(!l.unlocked),
-                  'aria-disabled': String(!l.unlocked),
-                });
-                tile.append(
-                  el('span', { class: 'level-number' }, String(l.number)),
-                  el('span', { class: 'level-name' }, l.name),
-                  !l.unlocked
-                    ? el('span', { class: 'level-stars', 'aria-label': '0 of 3 stars' })
-                    : l.ownStars === 0 && l.stars === 0
-                      ? el('span', { class: 'level-stars level-unplayed', 'aria-label': 'Not played yet' }, 'Not played yet')
-                      : el('span', { class: 'level-stars', 'aria-label': starsLabel(l.ownStars, l.stars) }),
-                  el('span', { class: 'level-assisted', 'data-testid': 'level-tile-assisted' }),
-                );
-                const starBox = tile.querySelector('.level-stars');
-                if (!l.unlocked) starBox?.append(icon('lock', 16));
-                if (l.unlocked && starBox && !starBox.classList.contains('level-unplayed')) starBox.append(...starElements('level-star', starStates(l.ownStars, l.stars), 16));
-                tile.addEventListener('click', () => {
-                  if (l.unlocked) game.openLevel(i);
-                });
-                return [tile];
-              }),
-            );
-            section.append(tiles);
-            return section;
-          }),
-        );
-      }
-    }
+    levelSelect.update(game.screen === 'levels');
 
     const r = game.screen === 'build' ? game.result : null;
     if (!r) starsFor = null;
@@ -283,7 +202,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       off();
       window.removeEventListener('keydown', onKey, true);
       opening.dispose();
-      levels.remove();
+      levelSelect.dispose();
       backdrop.remove();
       notice.remove();
     },
