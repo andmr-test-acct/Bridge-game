@@ -1,0 +1,172 @@
+diff --git a/tests/acceptance/m08/touch.spec.ts b/tests/acceptance/m08/touch.spec.ts
+index afdffe6..8a06d54 100644
+--- a/tests/acceptance/m08/touch.spec.ts
++++ b/tests/acceptance/m08/touch.spec.ts
+@@ -15,6 +15,7 @@ import { byTestId, design, toScreen, useTestBuild } from '../../support/game';
+ import type { Vec2 } from '../../support/hook';
+ import { drawnOverlay, hints } from '../../support/hook-m08';
+ import { nextFrame, referencePositions, revealTo, showGuide, starter, toScreenAll } from '../../support/help';
++import { skipGuide } from '../../support/guide-flag';
+ import { useDesign } from '../../support/loop';
+ import { contains, layout } from '../../support/hook-m13';
+ import { expectTouchable, Fingers, IPAD, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
+@@ -41,6 +42,7 @@ async function expectReachable(page: Page, controls: Locator) { // M19b1 revisio
+ /** Open level 1 by touch alone, in the given viewport. */
+ async function openLevel1(page: Page, size: { width: number; height: number }) {
+   await page.setViewportSize(size);
++  await skipGuide(page); // M19b2 revision
+   await page.goto(build.url());
+   await page.waitForFunction(() => typeof window.__bridgeTest === 'object');
+   await byTestId(page, 'menu-play').tap();
+diff --git a/tests/acceptance/m18/size-m18a2.spec.ts b/tests/acceptance/m18/size-m18a2.spec.ts
+index 8f660ed..d3f9188 100644
+--- a/tests/acceptance/m18/size-m18a2.spec.ts
++++ b/tests/acceptance/m18/size-m18a2.spec.ts
+@@ -1,3 +1,4 @@
++// M19b2 revision, 2026-12-22: the size target is 356,898 bytes (M19b1 measured 352,898 + 4,000, AC-M19-21). Was 353,338.
+ // M19b1 revision, 2026-12-22: the size target is 353,338 bytes (M19a measured 348,338 + 5,000, AC-M19-15). Was 348,663.
+ // M19a revision, 2026-12-22: the target is 348,663 bytes (main measured 345,663 + 3,000; the user agreed). Was 346,500.
+ // M18a2 acceptance: the shipped single file after stone and the Stone arch (AC-M18-08's size line, raised by M18a2).
+@@ -15,9 +16,9 @@ import { byTestId } from '../../support/game';
+ 
+ const LIMIT = 370_143;
+ // Revised 2026-12-19 (M18b1 build): 321,000 became 333,000, the same number as size.spec.ts (measured 332,561 after the cards, the book and the Stone viaduct).
+-const TARGET_M18A2 = 353_338; // M19b1 revision: was 348,663 (M19a), then 346,500 (M18b3)
++const TARGET_M18A2 = 356_898; // M19b2 revision: was 353_338
+ 
+-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 353,338 bytes (the M19b1 target; M18a2 had 321,000)', () => { // M19b1 revision
++test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 356,898 bytes (the M19b2 target; M18a2 had 321,000)', () => { // M19b2 revision
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+diff --git a/tests/acceptance/m18/size.spec.ts b/tests/acceptance/m18/size.spec.ts
+index 6aaf115..624bbe4 100644
+--- a/tests/acceptance/m18/size.spec.ts
++++ b/tests/acceptance/m18/size.spec.ts
+@@ -1,3 +1,4 @@
++// M19b2 revision, 2026-12-22: the size target is 356,898 bytes (M19b1 measured 352,898 + 4,000, AC-M19-21). Was 353,338.
+ // M19b1 revision, 2026-12-22: the size target is 353,338 bytes (M19a measured 348,338 + 5,000, AC-M19-15). Was 348,663.
+ // M19a revision, 2026-12-22: the target is 348,663 bytes (main measured 345,663 + 3,000; the user agreed). Was 346,500.
+ // M18a1 acceptance: the shipped single file after the compact references (AC-M18-08, "Size"), and that it still plays.
+@@ -23,9 +24,9 @@ const LIMIT = 370_143;
+ // Revised 2026-12-19 (M18b1 build; the criteria's "at most 330,000" was an estimate "to be measured", and the user left the number to the build):
+ // 321,000 became 333,000. Measured 332,561 (M18a2 320,245; +12,316: the Stone viaduct and the Stone arch's card about 3.4 KB, the card and book UI,
+ // the level-select button and the CSS about 8.9 KB).
+-const TARGET_M18A1 = 353_338; // M19b1 revision: was 348,663 (M19a), then 346,500 (M18b3)
++const TARGET_M18A1 = 356_898; // M19b2 revision: was 353_338
+ 
+-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 353,338 bytes (the M19b1 target; M18a2 had 321,000, M18a1 315,000)', () => { // M19b1 revision
++test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 356,898 bytes (the M19b2 target; M18a2 had 321,000, M18a1 315,000)', () => { // M19b2 revision
+   const bytes = fs.statSync(requireBuild('single')).size;
+   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
+   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
+diff --git a/tests/acceptance/m19/size-m19a.spec.ts b/tests/acceptance/m19/size-m19a.spec.ts
+index 2b3b54b..954d97c 100644
+--- a/tests/acceptance/m19/size-m19a.spec.ts
++++ b/tests/acceptance/m19/size-m19a.spec.ts
+@@ -1,3 +1,4 @@
++// M19b2 revision, 2026-12-22: the size target is 356,898 bytes (M19b1 measured 352,898 + 4,000, AC-M19-21). Was 353,338.
+ // M19b1 revision, 2026-12-22: the size target is 353,338 bytes (M19a measured 348,338 + 5,000, AC-M19-15). Was 348,663.
+ // M19a slice 2 acceptance: the shipped single file stays small (AC-M19-08, the size half). No page is opened.
+ //
+@@ -11,9 +12,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 370_143;
+-const TARGET_M19A = 353_338; // M19b1 revision
++const TARGET_M19A = 356_898; // M19b2 revision: was 353_338
+ 
+-test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 353,338 bytes and within the 370,143 limit', () => { // M19b1 revision
++test('AC-M19-08: dist-single/bridge-game.html, with Erase and Lay road in it, is at most 356,898 bytes and within the 370,143 limit', () => { // M19b2 revision
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   expect(html.includes('tool-erase'), 'fixture check: a build with Erase').toBe(true);
+diff --git a/tests/acceptance/m19/size-m19b1.spec.ts b/tests/acceptance/m19/size-m19b1.spec.ts
+index e07e2ef..3814f4e 100644
+--- a/tests/acceptance/m19/size-m19b1.spec.ts
++++ b/tests/acceptance/m19/size-m19b1.spec.ts
+@@ -1,3 +1,4 @@
++// M19b2 revision, 2026-12-22: the size target is 356,898 bytes (M19b1 measured 352,898 + 4,000, AC-M19-21). Was 353,338.
+ // M19b1 acceptance: the single file stays small (AC-M19-15). No page is opened.
+ //
+ // Contract: dist-single/bridge-game.html (npm run build:single, built by the acceptance run's global setup) is within
+@@ -9,9 +10,9 @@ import { expect, test } from '@playwright/test';
+ import { requireBuild } from '../../support/builds';
+ 
+ const LIMIT = 370_143;
+-const TARGET_M19B1 = 353_338;
++const TARGET_M19B1 = 356_898; // M19b2 revision: was 353_338
+ 
+-test('AC-M19-15: dist-single/bridge-game.html, with M19b1 in it, is at most 353,338 bytes and within the 370,143 limit', () => {
++test('AC-M19-15: dist-single/bridge-game.html, with M19b1 in it, is at most 356,898 bytes and within the 370,143 limit', () => { // M19b2 revision
+   const file = requireBuild('single');
+   const html = fs.readFileSync(file, 'utf8');
+   for (const id of ['hint-why-toggle', 'analysis-prompt', 'analysis-mode-note']) expect(html.includes(id), `fixture check: a build with ${id}`).toBe(true);
+diff --git a/tests/e2e/wf10-offline.spec.ts b/tests/e2e/wf10-offline.spec.ts
+index ecf4fdd..0df5b7e 100644
+--- a/tests/e2e/wf10-offline.spec.ts
++++ b/tests/e2e/wf10-offline.spec.ts
+@@ -7,6 +7,7 @@ import { requireBuild } from '../support/builds';
+ import { byTestId, VIEWPORT } from '../support/game';
+ import { starterLevel } from '../support/loop';
+ import { clickDesign, initialView } from '../support/ui-only';
++import { skipGuide } from '../support/guide-flag';
+ 
+ test('WF-10: offline single file', async ({ page, context }) => {
+   test.setTimeout(90_000);
+@@ -16,6 +17,7 @@ test('WF-10: offline single file', async ({ page, context }) => {
+   });
+   await context.setOffline(true);
+   await page.setViewportSize(VIEWPORT);
++  await skipGuide(page); // M19b2 revision
+   await page.goto(pathToFileURL(requireBuild('single')).href);
+   await byTestId(page, 'menu-play').click();
+   await byTestId(page, 'level-tile').first().click();
+diff --git a/tests/support/level-by-id.ts b/tests/support/level-by-id.ts
+index 00e745a..1da8b96 100644
+--- a/tests/support/level-by-id.ts
++++ b/tests/support/level-by-id.ts
+@@ -6,6 +6,7 @@ import path from 'node:path';
+ import { expect, type Page } from '@playwright/test';
+ import { waitForHook } from './browser';
+ import { byTestId } from './game';
++import { skipGuide } from './guide-flag';
+ import { runTest, screen, useDesign } from './loop';
+ import type { ResultInfo } from './hook';
+ import { REPO_ROOT } from './repo';
+@@ -20,6 +21,7 @@ const tileOf = (page: Page, id: string) => page.locator(`[data-testid="level-til
+  * levels before it. The level's own saved progress is left alone.
+  */
+ export async function startLevelById(page: Page, id: string): Promise<void> {
++  await skipGuide(page); // M19b2 revision
+   if ((await screen(page)) === 'menu') await byTestId(page, 'menu-play').click();
+   await expect.poll(() => screen(page)).toBe('levels');
+   const tile = tileOf(page, id);
+diff --git a/tests/support/loop.ts b/tests/support/loop.ts
+index 9e454e9..967359f 100644
+--- a/tests/support/loop.ts
++++ b/tests/support/loop.ts
+@@ -4,6 +4,7 @@ import path from 'node:path';
+ import { expect, type Page } from '@playwright/test';
+ import { waitForHook } from './browser';
+ import { fastForwardUntil } from './clock';
++import { skipGuide } from './guide-flag';
+ import { byTestId, VIEWPORT } from './game';
+ import type { ProgressInfo, ResultInfo, Screen } from './hook';
+ import { REPO_ROOT } from './repo';
+@@ -20,6 +21,7 @@ export const result = (page: Page): Promise<ResultInfo | null> => page.evaluate(
+ /** Open the app on the main menu. */
+ export async function openApp(page: Page, url: string): Promise<void> {
+   if (!page.viewportSize()) await page.setViewportSize(VIEWPORT);
++  await skipGuide(page); // M19b2 revision: First crossing without the guide
+   await page.goto(url);
+   await waitForHook(page);
+   await expect(byTestId(page, 'main-menu')).toBeVisible();
+@@ -27,6 +29,7 @@ export async function openApp(page: Page, url: string): Promise<void> {
+ 
+ /** Main menu (or level select) → level n's Build screen. */
+ export async function startLevel(page: Page, n: number): Promise<void> {
++  await skipGuide(page); // M19b2 revision
+   if ((await screen(page)) === 'menu') await byTestId(page, 'menu-play').click();
+   await byTestId(page, 'level-tile').nth(n - 1).click();
+   await expect.poll(() => screen(page)).toBe('build');

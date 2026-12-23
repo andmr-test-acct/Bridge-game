@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "joints": [
+    {
+      "id": "J1",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "id": "J2",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "id": "J3",
+      "x": 6,
+      "y": 0
+    },
+    {
+      "id": "K1",
+      "x": 1,
+      "y": -1
+    },
+    {
+      "id": "K2",
+      "x": 1.5,
+      "y": -1.5
+    },
+    {
+      "id": "K3",
+      "x": 7,
+      "y": -1
+    },
+    {
+      "id": "K4",
+      "x": 6.5,
+      "y": -1.5
+    },
+    {
+      "id": "T",
+      "x": 3,
+      "y": -1
+    }
+  ],
+  "members": [
+    {
+      "id": "M1",
+      "a": "A1",
+      "b": "J1",
+      "material": "road"
+    },
+    {
+      "id": "M2",
+      "a": "J1",
+      "b": "J2",
+      "material": "road"
+    },
+    {
+      "id": "M3",
+      "a": "J2",
+      "b": "J3",
+      "material": "road"
+    },
+    {
+      "id": "M4",
+      "a": "J3",
+      "b": "A2",
+      "material": "road"
+    },
+    {
+      "id": "M5",
+      "a": "A1",
+      "b": "K1",
+      "material": "wood"
+    },
+    {
+      "id": "M6",
+      "a": "A3",
+      "b": "K1",
+      "material": "wood"
+    },
+    {
+      "id": "M7",
+      "a": "K1",
+      "b": "K2",
+      "material": "wood"
+    },
+    {
+      "id": "M8",
+      "a": "A3",
+      "b": "K2",
+      "material": "wood"
+    },
+    {
+      "id": "M9",
+      "a": "K2",
+      "b": "J1",
+      "material": "wood"
+    },
+    {
+      "id": "M10",
+      "a": "A2",
+      "b": "K3",
+      "material": "wood"
+    },
+    {
+      "id": "M11",
+      "a": "A4",
+      "b": "K3",
+      "material": "wood"
+    },
+    {
+      "id": "M12",
+      "a": "K3",
+      "b": "K4",
+      "material": "wood"
+    },
+    {
+      "id": "M13",
+      "a": "A4",
+      "b": "K4",
+      "material": "wood"
+    },
+    {
+      "id": "M14",
+      "a": "K4",
+      "b": "J3",
+      "material": "wood"
+    },
+    {
+      "id": "M15",
+      "a": "J1",
+      "b": "T",
+      "material": "wood"
+    },
+    {
+      "id": "M16",
+      "a": "K2",
+      "b": "T",
+      "material": "wood"
+    },
+    {
+      "id": "M17",
+      "a": "T",
+      "b": "J2",
+      "material": "wood"
+    }
+  ]
+}

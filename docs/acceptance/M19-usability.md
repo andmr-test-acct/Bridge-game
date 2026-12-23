@@ -169,7 +169,7 @@ Unit tests; `--ids AC-M19-01..09`'s automated criteria; `--only M3,M9,M12,M13,M1
 
 **Goal:** an adult who has never played can start Level 1 without help, fail, understand what to try next, retry and win. The engineering stays there for players who want it.
 
-**Tests:** M19b1's (AC-M19-10 to 15) in `tests/acceptance/m19/`; replacement copies of earlier tests in `tests/m19-updates/slice4/`. M19b2's aren't written.
+**Tests:** M19b1's (AC-M19-10 to 15) in `tests/acceptance/m19/`; replacement copies of earlier tests in `tests/m19-updates/slice4/`. M19b2's (AC-M19-17 to 21) are in the same folder, with the changes to earlier tests in `tests/m19-updates/slice5.patch`.
 
 **M19b1 built (AC-M19-10 to 15) 2026-12-22.** Single file 352,856 bytes (limit 353,338). **M19b1 signed off by the user 2026-12-22 (AC-M19-16).**
 
@@ -266,6 +266,9 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
 - **AC-M19-18** `[Browser]` (U1). **The guide shows you where, and never gets in the way.**
   - `guide-panel` takes the level note's place in the left rail on First crossing, with the step's text, "Step n of 6" and **Skip** (`guide-skip`).
   - The control to press next is outlined (`data-guide="true"`). In `forces`, which is optional, both Force Analysis and Test are outlined. In `triangles` and `tops`, rings on the canvas mark the next points, at 1.5 m above the road and all on the 0.5 m grid. They take no clicks, and you can place a piece anywhere else.
+  - *Revised 2026-12-22 (tops not at 1.5 m, the user agreed):* in `tops`, the rings are on your own tops, whatever their height. In `triangles` they stay at 1.5 m.
+  - *Revised 2026-12-22 (points the criteria didn't settle, the user agreed):* "Close!" shows only while the bridge that just failed is still on screen; change it and the step follows the new bridge. The panel stays in the left rail while a result is showing, so it can point at **Explain** (outlined). **Wood** is outlined until you've chosen it.
+  - *Revised 2026-12-23 (the open Explain panel covered the right half of the bridge, rings included; the user agreed):* while the guide is showing, going back to Build (Back to build, the replay's Back to build, Esc or a tap outside the result panel) closes the Explain panel. **See it** keeps it open, and once the guide is gone it stays open as AC-M9-13 says.
   - "Click" shows for a mouse and "Tap" for touch, following the last pointer used.
   - Nothing is placed, tested or chosen for you.
 - **AC-M19-19** `[Browser]` (U1; Q2, Q3). **It's shown once, and you can bring it back.**
@@ -280,7 +283,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
 
 ### Earlier criteria this revises (marked in their files 2026-12-22)
 
-AC-M4-21 (legend), AC-M8-01 and AC-M14-35 (the rail), AC-M8-10 (schema: `hints.why`), AC-M8-11 and the M11 and M16 hint texts, AC-M9-03 and AC-M13-19 (new variants), AC-M10-17 and AC-M15-06 (Soft ground's "32 kN" leaves the hints), AC-M12-15 and 18 (inspecting by touch), AC-M13-16 (default mode), AC-M19-01 (Erase is off in Force Analysis). *Added 2026-12-22:* AC-M8-20 (the panel can scroll), AC-M14-30 (the level note's height), AC-M18-12 and AC-M14-28 (the road-only card).
+AC-M4-21 (legend), AC-M8-01 and AC-M14-35 (the rail), AC-M8-10 (schema: `hints.why`), AC-M8-11 and the M11 and M16 hint texts, AC-M9-03 and AC-M13-19 (new variants), AC-M10-17 and AC-M15-06 (Soft ground's "32 kN" leaves the hints), AC-M12-15 and 18 (inspecting by touch), AC-M13-16 (default mode), AC-M19-01 (Erase is off in Force Analysis). *Added 2026-12-23:* AC-M9-13 (Explain closes on the way back to Build while the guide shows). *Added 2026-12-22:* AC-M8-20 (the panel can scroll), AC-M14-30 (the level note's height), AC-M18-12 and AC-M14-28 (the road-only card).
 
 ### Earlier tests likely to need updating
 

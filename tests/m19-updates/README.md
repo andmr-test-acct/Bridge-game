@@ -1,6 +1,6 @@
-# M19a: replacement copies of earlier tests
+# M19: changes to earlier tests
 
-Each file sits at its target path under `tests/`, with that path's relative imports, so swapping it in is a plain copy. Changed lines are marked `// M19a revision`, and each file's first line says what changed. The originals aren't edited until the slice is built.
+Slices 1, 2 and 4 are replacement copies; from M19b2 (slice5) on they are patches (the user). Each copy sits at its target path under `tests/`, with that path's relative imports, so swapping it in is a plain copy. Changed lines are marked `// M19a revision`, and each file's first line says what changed. The originals aren't edited until the slice is built.
 
 ## slice1: AC-M19-04 and AC-M19-05 (levels open on Grid 0.5 m; Lay road in the editor)
 
@@ -83,3 +83,24 @@ Swap in with: `cp -r tests/m19-updates/slice4/. tests/` (slices 1 to 3 are alrea
 | `acceptance/m18/size.spec.ts`, `size-m18a2.spec.ts`, `acceptance/m19/size-m19a.spec.ts` | AC-M19-15 | the target is 353,338 bytes |
 
 No unit, integration or E2E test needed a change when tried against a throwaway prototype of M19b1. The criteria also named `wf02`, `wf04`, `wf07`, `wf08`, the M8 hint tests, `m11/levels`, `m16/rivers`, `m13/cards`, `m13/touch`, `m12/touch-ui`, `m14/look` and `m14/hints-show`; none of them breaks.
+
+## slice5: M19b2 (the guided First crossing, AC-M19-17 to 21), a patch
+
+Apply with: `git apply --3way tests/m19-updates/slice5.patch`. Changed places are marked `M19b2 revision`. It's based on `main`
+with M19b1 merged (slice4 already swapped in).
+
+The guide shows on First crossing while it has no star and `bridge-game.guide` isn't `done`. So the shared openers set the flag, and
+no other earlier test needs a change. The helper is `tests/support/guide-flag.ts` (already on the branch: `skipGuide`, and `keepGuide`
+for the guide's own tests).
+
+| File | For | What changes |
+|---|---|---|
+| `support/loop.ts` | AC-M19-19 | `openApp` and `startLevel` mark the guide done |
+| `support/level-by-id.ts` | AC-M19-19 | `startLevelById` does the same |
+| `acceptance/m08/touch.spec.ts`, `e2e/wf10-offline.spec.ts` | AC-M19-19 | they open the page themselves, so they call `skipGuide` too |
+| `acceptance/m18/size.spec.ts`, `size-m18a2.spec.ts`, `acceptance/m19/size-m19a.spec.ts`, `size-m19b1.spec.ts` | AC-M19-21 | the size target is 356,898 bytes (M19b1's measured 352,898 + 4,000) |
+
+Tests that take `localStorage` away (`m06/saving`, `m08/hints`, `m14/chrome-panels`' storage notice) will see the guide on First
+crossing once it's built. None of them reads the level note there, so they aren't changed.
+
+**Contract for the build:** merge `tests/support/hook-m19b2.ts` (`getGuide()`) into `hook.ts`.
