@@ -2,12 +2,14 @@
 
 **Phase** — S1 “Expanded sandbox”, slice (a), criteria. Draft ready for Claude review. No approval yet.
 
+**Current base** — Use the latest `origin/main` for all further work. The original branch below records where the draft started before PR #99 merged.
+
 | Revision | Value |
 |---|---|
 | Branch | `codex/sb-a-criteria` |
 | Last work SHA for review | `fdb8bd0df31e24136cdf15f4d7335875489c5bc2` |
 | Approved SHA | None |
-| Starting branch | `origin/claude/modest-babbage-mbzc29` at `39a98fd90febd329e8a4fb6a8d609e959c512849` |
+| Original branch | `origin/claude/modest-babbage-mbzc29` at `39a98fd90febd329e8a4fb6a8d609e959c512849` |
 | Starting main | `bd59c8decc41d98d5fbc78fd3ee6c7b3bedfa0c9` |
 | Main merged after PR #99 | `c77f15d199e58dd01f73c0c465607cf2e9582a07` |
 
