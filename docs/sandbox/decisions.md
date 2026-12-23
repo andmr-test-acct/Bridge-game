@@ -14,11 +14,10 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-23 | 4 | Timing: sandbox logic (slices (a) and (b)) runs on the side lane during M20, touching only sandbox files. Sandbox screens wait until M20a/b merge |
 | 2026-12-23 | 7 | The `architect` agent writes `docs/architecture/2026-12-sandbox.md` before any sandbox code. It fixes the destination type, the read-only campaign accessor, how two saves of one level are told apart, the storage format and measured caps, and the lint and coverage rules |
 | 2026-12-23 | F | The sandbox team confirmed it can work to the final instructions. The trial is authorised: the "Sandbox milestone" section of `AGENTS.md` is in force once this merges to `main`. First steps: the sandbox team's criteria session for slice (a); the architecture note; save resilience criteria by the main planning chat |
-| 2026-12-23 | ID | Milestone number **M21 "Expanded sandbox"** allocated by the Claude session (the next free number; `docs/acceptance/README.md` reserved M21+ for post-MVP). Registered in `tests/milestones.json` when its first tests merge |
+| 2026-12-23 | ID | Sandbox milestones get their own prefix: **S1, S2, …** (criteria `AC-S1-01`, tests in `tests/acceptance/s01/`). The first is **S1 "Expanded sandbox"**. The tools (gate, trace, typecheck, CI failure summary) accept S milestones from this change on; M milestones list first. S1 is registered in `tests/milestones.json` when its first tests merge. *Replaces the M21 allocation made earlier the same day* |
 | 2026-12-23 | Arch 1–7 | The architecture note's recommendations, all accepted (`docs/architecture/2026-12-sandbox.md` §14): typed save destination; `{ kind: 'sandbox-save'; saveId }` place with level ID `sandbox:<saveId>` and an `inSandbox` helper; a sandbox-owned campaign view with a game adapter; storage as an index plus one key per save; caps of **25,000 characters per save, 500,000 in all, 100 saves**; vehicle is your choice, defaulting to the source level's; browser-free lint and the 90% coverage tier on all of `src/sandbox/**` |
 | 2026-12-23 | Arch Q1 | A campaign `last` design with `origin: 'solution'` (you loaded the answer) is treated as unavailable as a starting design |
 | 2026-12-23 | Arch Q2 | A save made by a newer version can be deleted from this version, only by an explicit delete |
 
 ## Still open
-- The milestone naming for the sandbox (M21, or a sandbox-only prefix such as S1).
 - After slice (a): continue, adjust or stop.

@@ -6,7 +6,7 @@ Written 2026-12-23 by a Claude session, under the sandbox trial (`AGENTS.md`, "S
 You are a sandbox CRITERIA session (the sandbox trial in AGENTS.md is in force). Task: draft the acceptance criteria for slice (a) of the expanded sandbox. Criteria only: no tests, no src/.
 
 Branch: codex/sb-a-criteria, from the latest main. You may edit only:
-- docs/acceptance/M21-sandbox.md (new; the criteria file),
+- docs/acceptance/S1-sandbox.md (new; the criteria file),
 - docs/sandbox/STATUS.md (new; your handoff file),
 - docs/sandbox/sb-a-tests-prompt.md (new; the prompt for the next phase, written only after the user approves the criteria).
 
@@ -18,7 +18,7 @@ Read first, narrowly:
 - One approved criteria file for format: docs/acceptance/M20-visual-redesign.md (status line, goal, out of scope, decisions at the top, then criteria).
 - docs/TESTING.md §6 and §7.
 
-Milestone: M21 "Expanded sandbox" (number allocated by the Claude session; recorded in docs/sandbox/decisions.md). Criterion IDs are AC-M21-01, 02, ... and never change once approved.
+Milestone: S1 "Expanded sandbox", the first sandbox milestone (sandbox milestones use their own S prefix; recorded in docs/sandbox/decisions.md). Criterion IDs are AC-S1-01, AC-S1-02, ... and never change once approved. Its tests will live in tests/acceptance/s01/.
 
 Scope of slice (a): pure sandbox logic in src/sandbox/, with no change to src/game.ts, the UI or any campaign file. The list comes from the architecture note (§6 to §9, and the slice (a) row in §11):
 1. save-format: the version-1 save (§6 fields, the allow-list scenario copy), parsing and upgrading.

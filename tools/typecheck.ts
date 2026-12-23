@@ -15,7 +15,7 @@ const statuses = parseMilestones(JSON.parse(fs.readFileSync(path.join(REPO, 'tes
 const done = new Set(Object.entries(statuses).filter(([, status]) => status === 'done').map(([id]) => milestoneDir(id)));
 const pending = fs
   .readdirSync(path.join(REPO, 'tests', 'acceptance'), { withFileTypes: true })
-  .filter((d) => d.isDirectory() && /^m\d+$/.test(d.name) && !done.has(d.name))
+  .filter((d) => d.isDirectory() && /^[ms]\d+$/.test(d.name) && !done.has(d.name))
   .map((d) => d.name)
   .sort();
 
