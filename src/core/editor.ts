@@ -155,7 +155,7 @@ export class Editor {
    * one undo step. With the mirror tool on, the reflected member is added too, and
    * splits the reflected members where its ends land on their spans.
    */
-  addMember(a: Vec2, b: Vec2, material: MaterialId, splits: readonly SpanSplit[] = []): EditResult {
+  addMember(a: Vec2, b: Vec2, material: MaterialId, splits: readonly SpanSplit[] = [], keepRoad = false): EditResult {
     let base = this.current;
     for (const sp of splits) {
       const r = this.withSplit(base, sp.member, sp.at);
@@ -168,8 +168,10 @@ export class Editor {
 
     if (this.mirror) {
       const axis = this.mirrorAxisX;
-      const ra = { x: 2 * axis - a.x, y: a.y };
-      const rb = { x: 2 * axis - b.x, y: b.y };
+      const [ra, rb] = [a, b].map((p) => {
+        const r = { x: 2 * axis - p.x, y: p.y };
+        return (keepRoad && this.roadEnd(r, r, next)?.point) || r;
+      });
       const isSelf = (same(ra, a) && same(rb, b)) || (same(ra, b) && same(rb, a));
       if (!isSelf) {
         let mirrored = next;
@@ -239,6 +241,20 @@ export class Editor {
       best = { member: m.id, at, d };
     }
     return best ? { member: best.member, at: best.at } : null;
+  }
+
+  /** If p lies partway along a road piece: that piece's end nearer to `near` (the guide keeps the road whole, AC-M19-18). */
+  roadEnd(p: Vec2, near: Vec2 = p, design: Design = this.current): { id: string; point: Vec2 } | null {
+    const pos = positionsOf(design, this.anchors(design));
+    for (const m of design.members) {
+      const a = pos.get(m.a)!;
+      const b = pos.get(m.b)!;
+      if (m.material !== 'road' || distanceToSegment(p, a, b) > 1e-6 || same(p, a) || same(p, b)) continue;
+      // The road runs left to right or right to left: across is enough to say which end is nearer.
+      const i = Math.abs(a.x - near.x) <= Math.abs(b.x - near.x) ? 0 : 1;
+      return { id: [m.a, m.b][i], point: [a, b][i] };
+    }
+    return null;
   }
 
   /** p lies on the span of member `id`, away from its ends. */

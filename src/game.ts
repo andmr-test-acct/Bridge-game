@@ -884,6 +884,7 @@ export class Game {
 
   private wire(): void {
     this.builder.guidePoints = () => this.guideJoints();
+    this.builder.keepRoad = () => this.builder.material === 'wood' && this.tourShown;
     this.builder.chainEnds = (before) => this.tourShown && finishes(before, this.editor.design);
     this.unsubscribe = [
       this.editor.subscribe(() => {
