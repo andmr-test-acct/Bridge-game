@@ -23,3 +23,13 @@ export async function skipGuide(page: Page): Promise<void> {
   await page.addInitScript(set, GUIDE_KEY);
   await page.evaluate(set, GUIDE_KEY);
 }
+
+/**
+ * The same for the single file opened from disk: call it once the menu shows. Chromium sometimes gives a file:// page empty
+ * storage for the whole visit if anything touches storage in its first moments, and skipGuide's script does that on every
+ * load, so saved progress seemed lost after a reload (WF-05, WF-10; measured 2026-12-23). The flag stays saved over a reload.
+ */
+export async function skipGuideFromDisk(page: Page): Promise<void> {
+  await page.getByTestId('menu-play').waitFor();
+  await page.evaluate((key) => localStorage.setItem(key, 'done'), GUIDE_KEY);
+}
