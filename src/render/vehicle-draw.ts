@@ -1,6 +1,6 @@
 // Draws one vehicle from what `drawnVehicles` says (M14b, AC-M14-10, 11): each type has its own shape, its pattern and its roundel.
 // Shapes are written in metres in the vehicle's own frame (x forward from the rear of the body, y up from the wheels' contact line)
-// and drawn tilted with the wheels; everything lies inside the box the hook reports.
+// and drawn tilted with the wheels; everything lies inside the box the hook reports, except a wagon's coupling to the carriage ahead.
 import { INK } from './looks';
 import { VEHICLE_LOOKS, type DrawnVehicle, type VehicleLook } from './vehicle-looks';
 
@@ -169,26 +169,49 @@ function heavy(ctx: Ctx, l: VehicleLook, dv: DrawnVehicle, line: number): void {
   wheel(ctx, l, 6.5, line);
 }
 
-function train(ctx: Ctx, l: VehicleLook, dv: DrawnVehicle, line: number): void {
-  // A locomotive with its cab at the back and a cream stripe, or a planked wagon with its number.
-  const loco = !dv.number;
-  poly(ctx, loco ? [[0.05, 0.5], [0.05, 2.6], [2.4, 2.6], [2.4, 2.1], [8.3, 2.1], [8.95, 1.4], [8.95, 0.5]] : [[0.05, 0.5], [0.05, 2.2], [8.95, 2.2], [8.95, 0.5]]);
+/** A filled box, with no outline. */
+function block(ctx: Ctx, colour: string, x0: number, y0: number, x1: number, y1: number): void {
+  rect(ctx, x0, y0, x1, y1);
+  filled(ctx, colour);
+}
+
+function locomotive(ctx: Ctx, l: VehicleLook, dv: DrawnVehicle, line: number): void {
+  // A small steam engine: cab at the back, round-nosed boiler, chimney, dome, cowcatcher and two big driving wheels on a rod.
+  poly(ctx, [[0.2, 0.6], [0.2, 2.2], [2.7, 2.2], [2.7, 1.8], [7.9, 1.8], [8.35, 1.55], [8.35, 0.6]]);
   body(ctx, dv.body, line);
-  if (loco) {
-    rect(ctx, 0.45, 1.6, 2.0, 2.3);
-    filled(ctx, l.windows);
-    rect(ctx, 0.05, 0.9, 8.95, 1.15);
-    filled(ctx, l.trim);
-  } else {
-    ctx.beginPath();
-    for (let x = 0.9; x < 8.9; x += 0.9) {
-      ctx.moveTo(x, -0.55);
-      ctx.lineTo(x, -2.15);
-    }
-    ctx.strokeStyle = dv.pattern.colour;
-    ctx.stroke();
-    roundel(ctx, l, 4.5, 1.35, dv, line * 0.8);
+  block(ctx, l.wheel, 0.05, 2.15, 2.9, 2.4);
+  block(ctx, l.windows, 0.8, 1.45, 2.1, 2.0);
+  block(ctx, l.trim, 0.2, 1.05, 7.3, 1.2);
+  block(ctx, l.trim, 4.2, 0.6, 4.35, 1.8);
+  block(ctx, l.wheel, 7.3, 0.6, 8.35, 1.7);
+  poly(ctx, [[7.6, 1.75], [7.45, 2.4], [8.2, 2.4], [8.05, 1.75]]);
+  body(ctx, l.wheel, line);
+  ctx.beginPath();
+  ctx.arc(5.5, -1.8, 0.35, Math.PI, 0);
+  body(ctx, l.trim, line);
+  poly(ctx, [[8.3, 0.75], [8.95, 0.1], [8.1, 0.1]]);
+  body(ctx, l.wheel, line);
+  block(ctx, l.wheel, 0.05, 0.6, 8.4, 0.9);
+  const big = { ...l, wheelRadiusM: 0.65 };
+  wheel(ctx, big, 3.5, line);
+  wheel(ctx, big, 5.2, line);
+  block(ctx, l.trim, 3.5, 0.55, 5.2, 0.72);
+  for (const x of [0.5, 2.0, 7.0, 8.5]) wheel(ctx, l, x, line);
+}
+
+function wagon(ctx: Ctx, l: VehicleLook, dv: DrawnVehicle, line: number): void {
+  // A planked wagon with its number, and the coupling to the carriage ahead.
+  block(ctx, l.wheel, 9.3, 0.7, 11.1, 0.95);
+  rect(ctx, 0.05, 0.55, 9.35, 2.2);
+  body(ctx, dv.body, line);
+  ctx.beginPath();
+  for (let x = 1; x < 9; x += 0.93) {
+    ctx.moveTo(x, -0.6);
+    ctx.lineTo(x, -2.15);
   }
+  ctx.strokeStyle = dv.pattern.colour;
+  ctx.stroke();
+  roundel(ctx, l, 4.7, 1.38, dv, line * 0.8);
   for (const x of [0.5, 2.0, 7.0, 8.5]) wheel(ctx, l, x, line);
 }
 
@@ -210,6 +233,7 @@ export function drawVehicle(ctx: Ctx, dv: DrawnVehicle): void {
   if (dv.type === 'car') car(ctx, l, dv, line);
   else if (dv.type === 'truck') truck(ctx, l, dv, line);
   else if (dv.type === 'heavy-truck') heavy(ctx, l, dv, line);
-  else train(ctx, l, dv, line);
+  else if (dv.type === 'locomotive') locomotive(ctx, l, dv, line);
+  else wagon(ctx, l, dv, line);
   ctx.restore();
 }

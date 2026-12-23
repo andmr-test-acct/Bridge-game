@@ -28,15 +28,15 @@ export interface VehicleLook {
 
 const DETAILS = { trim: '#fff4e0', windows: '#9fe6ff', wheel: '#2a2738', hub: '#e8e6f0' } as const;
 
-/** The train (M18b2): slate green, cream trim; the plank lines are the wagons'. */
-const RAIL: VehicleLook = { body: '#446655', pattern: { kind: 'two-tone', colour: '#2f483c' }, ...DETAILS, lengthM: 9, heightM: 2.6, frontOverhangM: 0.5, wheelRadiusM: 0.45 };
+/** The train (M18b2): slate green, cream trim; the plank lines are the wagons'. Both leave 1.6 m between bodies, for the coupling. */
+const RAIL = { body: '#446655', pattern: { kind: 'two-tone' as const, colour: '#2f483c' }, ...DETAILS, wheelRadiusM: 0.45 };
 
 export const VEHICLE_LOOKS: Record<VehicleId, VehicleLook> = {
   car: { body: '#ec4899', pattern: { kind: 'dots', colour: '#f27fb8' }, ...DETAILS, lengthM: 3.65, heightM: 2.0, frontOverhangM: 0.7, wheelRadiusM: 0.36 },
   truck: { body: '#8b5cf6', pattern: { kind: 'two-tone', colour: '#8055e2' }, ...DETAILS, lengthM: 5.75, heightM: 2.6, frontOverhangM: 0.75, wheelRadiusM: 0.48 },
   'heavy-truck': { body: '#0e9f9a', pattern: { kind: 'hatch', colour: '#0b827e' }, ...DETAILS, lengthM: 7.25, heightM: 2.6, frontOverhangM: 0.75, wheelRadiusM: 0.5 },
-  locomotive: RAIL,
-  wagon: RAIL,
+  locomotive: { ...RAIL, lengthM: 9, heightM: 2.4, frontOverhangM: 0.5 },
+  wagon: { ...RAIL, lengthM: 9.4, heightM: 2.2, frontOverhangM: 0.9 },
 };
 
 export type VehicleDrawLook = 'test' | 'ghost' | 'fa' | 'compare';

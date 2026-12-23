@@ -719,7 +719,7 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 
 ## M18b2: the train and the Railway truss
 
-**Status:** built 2026-12-23 (AC-M18-22 to 26 and 55 to 57); the play-test (AC-M18-27, below) is still to do. Branch `claude/bridge-m18b2-build`.
+**Status:** built 2026-12-23 (AC-M18-22 to 26 and 55 to 57); play-tested the same day, and the three changes asked for are built (AC-M18-58 to 60, below). The sign-off (AC-M18-27) is still to come. Branch `claude/bridge-m18b2-build`.
 
 **Conventions (M18b2):**
 - **Vehicles** (`src/core/vehicles.ts`): `VEHICLE_IDS = ['car', 'truck', 'heavy-truck', 'locomotive', 'wagon']` (appended). New constant `ROAD_VEHICLE_IDS = ['car', 'truck', 'heavy-truck'] as const` (the main pack's vehicles; tests that loop over "every vehicle" use it, as `MAIN_MATERIAL_IDS` in M18a).
@@ -729,7 +729,7 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 - **The train as one load** (`combinedVehicle`): a list that is a locomotive followed by wagons gets `id: 'train'`, `name: 'Train'`, and axle labels "Locomotive, front axle", "Locomotive, axle 2", …, "Wagon 1, rear axle", "Wagon 2, front axle" (wagons counted from the locomotive, design check item 14). Every other list is unchanged.
 - **Names in text:** wherever the game names a vehicle in running text (the result's `vehicle`, the failure banner, the margin message in `robustness.ts`, the card's "when" and Force Analysis sentences), a locomotive or a wagon is called **"the train"** ("The train fell into the gap", "with the train in the same place"). Axle labels keep the carriage.
 - **Sandbox** (settled 2026-12-18, question 3 (a)): `VEHICLE_CHOICES` gains `'train'` (after `'truck-convoy'`): `choiceVehicles('train')` = `['locomotive', 'wagon', 'wagon']`; label "Train (28.0 t)". `vehicleChoiceOf` returns null for a list that is no choice (today it would return `'locomotive'` for a lone locomotive: a type error, *probed with `tsc`*).
-- **Looks** (`src/render/vehicle-looks.ts`): `VEHICLE_LOOKS.locomotive` and `.wagon`: body `#446655` (slate green, D7), cream trim `#fff4e0`; locomotive: a cab window and a stripe; wagon: plank lines; wagons carry cream roundels "1" and "2" counted from the locomotive (design check item 14). Sizes are targets `(check in play-test)`: about 9 m long, 0.5 m overhang, wheel radius 0.45 m. `DrawnVehicle.number` is the wagon's number (1, 2) and null for the locomotive; `splitLoad('train', wheels)` splits the 12 wheels back into three carriages (4 each).
+- **Looks** (`src/render/vehicle-looks.ts`): `VEHICLE_LOOKS.locomotive` and `.wagon`: body `#446655` (slate green, D7), cream trim `#fff4e0`; locomotive: a cab window and a stripe; wagon: plank lines; wagons carry cream roundels "1" and "2" counted from the locomotive (design check item 14). Sizes are targets `(check in play-test)`: about 9 m long, 0.5 m overhang, wheel radius 0.45 m. *Revised 2026-12-23 (the user, after the play-test; AC-M18-60):* the locomotive is 9 m long and 2.4 m tall; a wagon is 9.4 m long, 2.2 m tall, with a 0.9 m front overhang, so both gaps between bodies are 1.6 m and a coupling spans each. `DrawnVehicle.number` is the wagon's number (1, 2) and null for the locomotive; `splitLoad('train', wheels)` splits the 12 wheels back into three carriages (4 each).
 - **Railway truss files:** `src/levels/world/railway-truss.json`; `tests/fixtures/levels-wrong/railway-truss.json`; `tests/fixtures/known-designs/railway-truss.json`; `tests/fixtures/determinism/hashes-world.json` gains its reference.
 
 ### Criteria (M18b2)
@@ -817,6 +817,13 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 - **Opening view:** M13's framing includes the vehicles' starting positions, so all 30 m of train are framed. At 1024 × 768 the bridge opens at about **13 px per metre** (the Stone viaduct: about 25). To judge in the play-test.
 - **Drawing:** `pictures-b3.json`'s Railway truss drawing lost its water line, as AC-M18-47's note asked; it now equals the draft's and the shipped one.
 - **Size:** 363,340 bytes after the train (slice 1), **368,371** with the level and words (1,629 spare under AC-M18-57).
+
+### Play-test changes (M18b2, *Revised 2026-12-23*, the user's play-test)
+The user played the build. **Budget:** fine for a train (kept). **Hints 1 and 2:** good; hint 2 helps most. **Three changes asked for**, as new criteria:
+- **AC-M18-58** `[Browser]` (§3; revises AC-M13-02 for trains only). **The opening view is close enough to build in.** Of a train, the scene of interest holds only the locomotive's start (front axle 1 m before the road), not the wagons'. At 1024 × 768 the Railway truss opens at **18 px a metre or more** (it was 13), with the whole build area and the locomotive's start in view. Every level without a train is framed as before.
+- **AC-M18-59** `[Browser]` (§4; M14). **The land goes on under the whole train.** On a level, or the sandbox, with a train, the outer ends of the banks are drawn 60 m further out, so the wagons stand on land as they arrive and the train does after the finish. Drawing only: the level file, the physics and the props don't change.
+- **AC-M18-60** `[Browser]` (§4; M14). **A smaller engine that looks like one, and a train that is joined up.** The locomotive is a small steam engine (cab, round-nosed boiler, chimney, dome, cowcatcher, two big driving wheels on a rod), 2.4 m tall (was 2.6). A coupling joins each carriage to the next. Its length stays 9 m: the wheels are 8 m apart in the physics, so a shorter engine would mean new loads and a new calibration.
+  - *Measured 2026-12-23:* single file **369,286 bytes** (714 spare under AC-M18-57).
 
 *CI time budget (M18b2, estimate):* about **3.5 minutes** of new tests: unit and integration about 1 minute (each train simulation about 0.8 s; the Railway truss margin check about 5 s; `validate-levels --pack world` grows by about 10 s); 4 browser tests (the train drawn, its Force Analysis ghost, the level by touch, the sandbox train) at 20 to 30 s each (a train crossing is about 19 s of game time, run on the fake clock). Optimiser runs (about 4 to 5 minutes each at 24 m) stay in `calibrate-check`. With M18b1, M18b adds about **6.5 minutes**; no acceptance job passes about 20 minutes.
 
