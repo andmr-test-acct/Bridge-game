@@ -17,7 +17,7 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 
 **Next tasks:**
 - **Build:** M20c's first slice, the opening (AC-M20-01 to 07), in its own chat on `claude/bridge-m20c1-build`, started from `claude/m20c-design` (the user, 2026-12-23: start as soon as the tests are done). The tests reach `main` with the build's PR. The level selection (AC-M20-08 to 16) follows once the opening is play-tested and merged. **The guide fixes (row 6a) are built, signed off and merged** (PR #95, 2026-12-23; 370,498 bytes). From the play-test: while the guide is showing, wood can't cut the road (AC-M19-18).
-- **Planning:** M20c's criteria and failing tests are finished and checked (`tests/m20-updates/README.md`). **M20a's requirements** (row 6c) are being written in their own chat on `claude/m20a-requirements`, from the agreed combined toolbar mock-up (`docs/design/mockups/m20-toolbar.html`), in their own criteria file. They stop for the user's approval before any tests.
+- **Planning:** M20c's criteria and failing tests are finished and checked (`tests/m20-updates/README.md`). Added the same day (the user): the Bridge book doesn't name locked levels (AC-M20-11, in M20c2). **Start the M20c2 build from a `main` that has 115f51c in it**, or merge `claude/m20c-design` in: the M20c1 build started before that change. **M20a's requirements** (row 6c) are being written in their own chat on `claude/m20a-requirements`, from the agreed combined toolbar mock-up (`docs/design/mockups/m20-toolbar.html`), in their own criteria file. They stop for the user's approval before any tests.
 
 **Starting a planning chat:**
 1. **Model:** Sonnet at medium effort (`/model`). The requirements-writer runs on Opus by itself; see the table below.
