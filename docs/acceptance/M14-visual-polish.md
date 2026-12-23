@@ -526,6 +526,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - **Closing Force Analysis** removes the wash on the next frame drawn.
   - **`[Browser]`:** on First crossing with the reference loaded and the clock fixed, take a sky point outside the build area and clear of the sun and clouds. Its pixel in Force Analysis is within 4 per channel of `mix(its pixel in Build, '#ffffff', 0.65)`, in both colour modes. After closing Force Analysis it's back to the Build pixel, within 2 per channel.
 - **AC-M14-24** `[Logic]` + `[Browser]` (§3; decisions 7, C4, C5; check in play-test). **The grid shows where joints will land, only while you build.**
+  - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* its test chooses the grid size from the menu (AC-M20-22). The criterion doesn't change.
   - **When:** `grid` is set only in Build with Force Analysis closed, including while you place, drag or select (on an iPad it's the only cue to the snap spacing). It's `null` in Test mode, the replay, the result scene, Force Analysis and the compare view.
   - **Where:** only inside the build area's screen rectangle (`area` is the build area).
   - **Spacing:** `step` is the smallest of 0.25, 0.5, 1, 2, 5, 10, 20 and 50 m that's at least the snap size you chose (`getEditor().gridSize`: 1, 0.5 or 0.25 m) and keeps lines at least `minPx` apart: 8 px, or 12 px when `(any-pointer: coarse)` matches. It changes on the next frame after you change the grid size (AC-M3-16).
@@ -1015,6 +1016,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - *Revised 2026-12-22 (AC-M19-10 and 11, the user agreed):* boxes are compared with the words as they were before M19b1. In the failed-test states the level note's height isn't compared, because it follows First crossing's longer description.
   - *Revised 2026-12-23 (AC-M19-19, the user agreed):* the boxes are compared with **Show me again** hidden, because it sits under First crossing's level note and moves the hint panel 36 px down.
 - **AC-M14-31** `[Browser]` (brief §1.5, §3.10; audit issue 10; decisions E2, E3, E4, E12). **Buttons: outlined, a lip that presses, grape for the main action, a clear "on".**
+  - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* toolbar buttons are 32 px tall with compact rows, with 8 px corners by mouse and by touch. Undo, Redo and Clear have no visible outline or lip. Material chips are up to 20 px wide on a laptop (AC-M20-18).
   - *Revised 2026-12-23 (M20c; the user agreed), from the build of M20c1:* Continue is a main button too, and so is Choose a level when it leads (AC-M20-02). From M20c2 the next level's card has a purple outline (AC-M20-10).
   - **Every button** in `#ui`: white fill, a 2 px ink border, and the lip `0 3px 0 0 rgba(30, 27, 46, 0.18)`. Corners: 6 px on the compact toolbar (the toolbar without a coarse pointer, buttons 23.6 px tall), 10 px everywhere else, including the touch toolbar (E2).
   - **Pressed** (`:active`, while the mouse button or finger is down): the lip is `0 1px 0 0` and the button has `transform: translateY(2px)`; its bounding box in layout (`offsetTop`, `offsetLeft`) doesn't change. With `prefers-reduced-motion: reduce`, there's no transform; the lip still shrinks (E3).
@@ -1033,6 +1035,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - The menu and level select keep their pale wash, as today.
   - *Probed 2026-12-08:* `screens.spec.ts` → both backdrops already cover the full screen (`rgba(20, 30, 45, 0.35)`), and the element at the top bar's centre is the backdrop. Only the colour changes.
 - **AC-M14-33** `[Logic]` + `[Browser]` (brief §3.10; decisions E5, E6). **Icons, not glyphs or emoji.**
+  - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* `levels-button` has `chevron-left`; `undo`, `redo` and `fit-view` get an icon each; `grid-size` has `chevron-down` (AC-M20-18).
   - **The icon on each control** (`CONTROL_ICONS`):
 
     | Control | Icon |
@@ -1064,6 +1067,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - **Names and tooltips:** each control's accessible name is its words alone, for example "Test", "Replay", "Close", "Hide" (the collapsed tab has no words, so it gets `aria-label` "Show the level note and hints", its title today); every `title` tooltip is unchanged.
   - *Probed 2026-12-08:* `screens.spec.ts` → the glyphs found in controls across all those states are exactly E6's list; Undo, Redo and the menu have none.
 - **AC-M14-34** `[Browser]` (M12; AC-M13-01, 03, 24; question Q1). **Nothing moves, and touch still works.**
+  - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* the iPad's rows are at y = 5–49 and 53–97. The right-hand group ends at the toolbar's edge, and the spare room is between the groups. The 1024 px mouse window has two tall rows (AC-M20-19).
   - **The top bar keeps its height:** 83.8 ± 0.5 px on the laptop, 104 px on the 1024 mouse and the iPad. So the free rectangle and every level's framing are unchanged (until AC-M14-38).
   - **The toolbar keeps its rows:** two rows on the laptop and on the iPad (y = 6–50 and 54–98, within 1 px); on the 1024 mouse, every control lies inside the 104 px bar (it has three rows today).
   - **Room to spare:** on the iPad, in the widest state (all four hints revealed, Force Analysis on), each toolbar row's last control (hidden slots included) ends at least 4 px before the toolbar's right edge. On the laptop, at least 4 px too.
@@ -1074,6 +1078,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - **The bottom band:** the replay bar and the result panel stay within the band's 200 px (laptop) and 180 px (iPad).
     - *Probed 2026-12-08:* the replay bar is 100 px (laptop, one row of controls ending at x = 1171 of 1268) and 164 px (iPad); icons change its first row by about +35 px on the laptop (estimate), still inside.
 - **AC-M14-35** `[Browser]` + `[Logic]` (§8; revises AC-M8-01's wording; decision E11). **A way back to hidden hints.**
+  - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* the Hint button is wide enough for every one of its labels, at one fixed width (AC-M20-19).
   - **`[Logic]`:** `hintButtonLabel(4, true)` is "Show hints"; `hintButtonLabel(n)` and `hintButtonLabel(n, false)` are as today for n = 0 to 4.
   - **In Build, once all four hints are revealed:**
     - while you've hidden them (`hint-toggle`, so the panel is collapsed) or collapsed the left rail (`left-rail-toggle`), `hint-button` reads "Show hints", is enabled, and its title is "Show your hints again" (check in play-test);
@@ -1128,6 +1133,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - *Probed in pass 1:* the sky sampled every 1% between its stops is never worse than at the stops: lowest 3.09:1 and ΔE2000 19.8 (`canyon-sunset`). `river-dusk` and `canyon-sunset` suns are ΔE2000 13.6 from warn, which is why C5 matters.
 
 - **AC-M14-43** `[Browser]` (*added 2026-12-09*, M14e1 play-test: "the text seems relatively thin" next to the blocky chrome; mock-up and fit check `docs/design/m14e-text-weight.md`; the user chose option B, medium text with extra-bold titles, no rounded font, the whole interface; revises AC-M14-30's and AC-M14-31's "weight 700", dated notes). **Firmer text, same sizes.**
+  - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* toolbar labels are at weight 600, with the text sizes in AC-M20-18.
   - *Revised 2026-12-23 (M20c; the user agreed), from the build of M20c1 (menu) and M20c2 (level select):* these screens' titles are cream letters with a dark edge, at weight 800 or more (AC-M20-04, AC-M20-14), not ink.
   - **Titles** (`result-title` and the `result-level` and `result-status` inside it, `card-title`, the menu's and level select's `.screen-card h1` and `h2`, and the top bar's level title, `level-title`) are at weight **800**, in ink.
   - **Every other piece of text** in `#ui` (body text, labels, buttons on and off, the toast, the legends) is at weight **500**, or **600** where it is 600 today (emphasis such as `strong` may be heavier). No visible text in `#ui` has a computed weight below 500. Checked on the same walk as AC-M14-30 (every state, laptop and iPad).

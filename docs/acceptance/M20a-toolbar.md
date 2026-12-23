@@ -1,6 +1,6 @@
 # M20a: The toolbar, the budget and the grid, Acceptance Criteria
 
-**Status:** **draft, waiting for the user's approval** (written 2026-12-23). No tests yet. Nothing in "Earlier criteria these change" is marked as revised until you agree.
+**Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted ("Answers", at the end). No tests yet.
 
 **Goal:** you find each control beside the ones you use with it, see at a glance how much of the budget is left, and only meet the grid when a level needs it.
 
@@ -21,7 +21,8 @@
 | Change | Why |
 |---|---|
 | At 0.25 m and 1 m the arrow shows the size **and** the arrow | The mock-up showed only "0.25 m" there. The message says "the arrow beside Fit view", and the Stone arch opens on 0.25 m, so there was no arrow to find |
-| On a laptop, the budget is one line of text above its bar | With three lines, the mock-up left about 3 px under Test. Now it's 12 px, and 9 px on the iPad |
+| On a laptop, the budget is one line of text above its bar | With three lines, the mock-up left about 3 px under Test. Now it's 12 px, and 8 px on the iPad |
+| On the iPad, the bar is 7 px high, with clear space between it and the words under it | They almost touched (answer 9) |
 | Undo and Redo keep their words on the iPad | There's room: 35 px is spare in the first row, in the widest font |
 | Small text is 11.5 px (was 10.5) | Easier to read |
 | The level's name takes a second line on the iPad when it needs one | "Covered wooden truss" was cut short |
@@ -88,7 +89,8 @@
   - **`[Browser]`** It shows the cost in bold and the budget ("$1,821 / $2,750"), the bar, and the text above. On a laptop the text is beside the cost, over the bar. On the iPad it's under the bar.
   - **The bar** fills with grape from the left. **Over budget,** it's full, with red and white stripes, the cost is red, and the words say by how much. So it doesn't rely on colour.
   - It all updates straight after every edit, undo and pier bought or sold.
-  - **At least 8 px** between the bottom of Test and the top of the budget, at every size and in every state. *Measured: 12 px on the laptop, 9 px on the iPad.*
+  - **At least 8 px** between the bottom of Test and the top of the budget, at every size and in every state. *Measured: 12 px on the laptop, 8.2 px on the iPad.*
+  - **On the iPad, at least 3 px clear** between the bar and the words under it. *Measured on the drawn letters: 3.5 px, with the bar 7 px high and the toolbar still 104 px.*
   - It's hidden, with its place kept, in the replay, as today.
   - **Screen readers** hear "Cost" before the figure, and changes are announced politely, as today. The bar is hidden from them, because the words say the same.
 
@@ -106,7 +108,7 @@
 
 - **AC-M20-23** `[Browser]` (agreed 3). **Closing it, and using it without a mouse.**
   - **Escape** closes the panel and does nothing else: a piece being placed, or a selection, stays. A second Escape works as today.
-  - **A click or tap on the scene** closes the panel and does nothing else: no joint, piece, pier or selection. *(Decision 4)*
+  - **A click or tap on the scene** closes the panel and does nothing else: no joint, piece, pier or selection. *(Answer 4)*
   - **A click or tap on another button** closes the panel, and the button does its job. Pressing the arrow again closes it.
   - It also closes when a test starts, a dialog or the compare view opens, you leave the level, or the window changes size.
   - **By keyboard:** Enter or Space on the arrow opens the panel and moves the focus to the size in use. Tab moves between the sizes, and Enter or Space chooses. Closing it returns the focus to the arrow. Opened by mouse or touch, the focus stays where it was, so shortcuts still work.
@@ -115,7 +117,7 @@
 - **AC-M20-24** `[Logic]` + `[Browser]` (agreed 3). **The grid is introduced once, where it matters.**
   - **At the first level that opens on 0.25 m** (the Stone arch, for a player going in order), under the level's description: "This level starts with a finer **0.25 m grid**. You can change it with the arrow beside **Fit view**."
   - **At each other level that opens on 0.25 m** (the Stone viaduct), the first time only: "This level starts on the **0.25 m grid** too." *(exact words: check in play-test)*
-  - It stays for that visit, and isn't there on the next visit or after a reload. *(Decision 2)*
+  - It stays for that visit, and isn't there on the next visit or after a reload. *(Answer 2)*
   - It doesn't appear on the ten main levels, in the sandbox, or on a world level that opens on 0.5 m (Railway truss).
   - If the left rail is folded away, it opens for the message, as it does for a new hint (AC-M19-11).
   - It blocks nothing: you can build straight away, and it needs no closing. With it showing, a revealed hint still fits its panel or scrolls (AC-M13-05).
@@ -131,7 +133,7 @@
   - The message "You can change it with the arrow beside **Fit view**" is true: the arrow is visible at 0.25 m.
 
 - **AC-M20-26** `[Build]` (AC-M14-27). **Size.** The single file is at most **6,000 bytes** larger than `main` before this slice, and at most **398,000 bytes**. The overall limit stays 430,000.
-  - *Measured 2026-12-23:* `npm run build:single` gives 370,498 bytes on `main`, and **375,812 (+5,314)** with a throwaway version of the whole slice. It had everything above except opening a folded rail and shortening a very long name, so about 700 bytes are left for those and for play-test fixes.
+  - *Measured 2026-12-23:* `npm run build:single` gives 370,498 bytes on `main`, and **375,893 (+5,395)** with a throwaway version of the whole slice. It had everything above except opening a folded rail and shortening a very long name, so about 600 bytes are left for those and for play-test fixes.
   - M20c's limit is 392,000, and 392,000 + 6,000 = 398,000. *Not measured on top of M20c, which isn't built yet.*
 
 - **AC-M20-27** `[Manual]`. **You sign off the toolbar,** on a laptop and on a real iPad (the list is under "Manual sign-off").
@@ -157,11 +159,11 @@
 
 ---
 
-## Earlier criteria these change (proposed; not marked until you agree)
+## Earlier criteria these change (agreed 2026-12-23)
 
-IDs don't change. Each would get "*Revised (M20a; the user agreed)*" with the date.
+IDs don't change. The M3, M12, M13 and M14 criteria are marked "*Revised 2026-12-23 (M20a; the user agreed)*" in their own files. **Still to mark, once M20c is in `main`:** AC-M18-05 and 14, and AC-M19-04, 06 and 08. The M20c build is changing those two files. The size targets are marked by the build.
 
-| Criterion | Now | Proposed |
+| Criterion | Now | After |
 |---|---|---|
 | AC-M3-11 | Over budget, the cost turns red and an "Over budget" label shows | The label reads "Over budget by $X". The amount left and the bar are added |
 | AC-M3-16 | The grid button steps through the sizes | The menu chooses a size. **G** steps through them |
@@ -221,13 +223,13 @@ Two shared helpers press the grid button too and need the same change, though th
 
 ---
 
-## Decisions for the user
-1. **One slice or two?** **Recommended: one.** It's 9 criteria with tests, plus the size and your sign-off, so slightly over the usual 6 to 8. But it's about a third of the size of M20c's first slice, and both halves change the same toolbar and many of the same tests. Two slices would mean recording every button's place twice, and an in-between toolbar in `main`. *Alternative:* the toolbar and budget first (17 to 21, 25), then the grid (22 to 24).
-2. **"Shown once" means the game has to remember it.** **Recommended:** a small note of its own in the browser, as the guide already has (`bridge-game.guide`). Your saved progress doesn't change. *Alternative:* store nothing, and show the message until the level has a star or a piece on it. It could then show several times, and players who have already passed the Stone arch would never see it.
-3. **The arrow at 0.25 m and 1 m.** **Recommended:** the size and the arrow together, so the message is true. *Alternative:* the size alone, as in the first mock-up, with different words in the message.
-4. **A click on the scene while the grid menu is open.** **Recommended:** it only closes the menu, so you never place a piece by accident. *Alternative:* it closes the menu and also places the piece.
-5. **The reminder's words** at the Stone viaduct. **Recommended:** "This level starts on the **0.25 m grid** too." *Alternative:* your own words.
-6. **Size:** at most 6,000 bytes more, 398,000 in all. **Recommended: yes.** With the estimates we have (M20b 3,000; the rest of M18 about 20,500 to 25,500), M18 would end at about 421,500 to 426,500, so the 430,000 limit holds, but with little to spare.
-7. **The changes to earlier criteria** in the table above, and to their tests. **Recommended: agree to them all.** They follow from the layout you've already chosen.
-8. **The updated mock-ups:** are the five changes listed under "What changed from the agreed mock-up" right? **Recommended: yes.**
-9. **Space under the bar on the iPad** (raised by the design-review chat, 2026-12-23). In the mock-up, the words under the bar almost touch it. **Recommended:** add to AC-M20-21 "on the iPad, at least 3 px clear between the bar and the words under it", with the 8 px under Test kept, and correct the iPad mock-up. *Measured in the throwaway version, with the bar 7 px high (was 8): 3.5 px clear, 8.2 px under Test, and the toolbar still 104 px high. The file is 375,893 bytes (+5,395).* *Alternative:* leave it as drawn.
+## Answers (the user, 2026-12-23)
+1. **One slice.**
+2. **"Shown once"** is remembered in a small note of its own in the browser, as the guide's is. Saved progress doesn't change.
+3. **At 0.25 m and 1 m** the arrow shows the size and the arrow together.
+4. **A click on the scene** while the grid menu is open only closes the menu.
+5. **The Stone viaduct's reminder:** "This level starts on the **0.25 m grid** too."
+6. **Size:** at most 6,000 bytes more, and 398,000 in all. *With today's estimates, M18 ends at about 421,500 to 426,500, close to the 430,000 limit.*
+7. **The changes to earlier criteria and their tests** are agreed, as listed above.
+8. **The updated mock-ups** are right.
+9. **On the iPad, at least 3 px clear** between the budget bar and the words under it, with the 8 px under Test kept (raised by the design-review chat).
