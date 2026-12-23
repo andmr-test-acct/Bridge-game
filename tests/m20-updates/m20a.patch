@@ -205,7 +205,7 @@ index 25c4444..0108476 100644
        expect(hud.width, `the HUD (${hud.width} px) fits ${needed} px of text`).toBeGreaterThanOrEqual(needed);
        for (const b of await page.locator('.toolbar button').all()) {
 diff --git a/tests/acceptance/m14/chrome-buttons.spec.ts b/tests/acceptance/m14/chrome-buttons.spec.ts
-index 6fd8efc..1c54351 100644
+index 6fd8efc..d640cbf 100644
 --- a/tests/acceptance/m14/chrome-buttons.spec.ts
 +++ b/tests/acceptance/m14/chrome-buttons.spec.ts
 @@ -58,9 +58,11 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
@@ -213,8 +213,8 @@ index 6fd8efc..1c54351 100644
            const s = f.style;
            const inToolbar = toolbarIds.has(f.testid);
 -          const radius = !vp.touch && inToolbar ? '6px' : '10px';
-+          // M20a revision: 8 px in the toolbar; Fit view and its arrow are square where they join (AC-M20-18).
-+          const radius = !inToolbar ? '10px' : id === 'fit-view' ? '8px 0px 0px 8px' : id === 'grid-size' ? '0px 8px 8px 0px' : '8px';
++          // M20a revision: 8 px in the toolbar. This reads the top left corner, where the grid arrow joins Fit view (all four: AC-M20-18's test).
++          const radius = !inToolbar ? '10px' : id === 'grid-size' ? '0px' : '8px';
            expect(s.radius, `${where}: corners`).toBe(radius);
            for (const side of ['borderTop', 'borderRight', 'borderBottom', 'borderLeft'] as const) expect(s[side].split(' ')[0], `${where}: ${side} width`).toBe('2px');
 +          if (inToolbar && ['undo', 'redo', 'clear-design'].includes(id)) continue; // M20a revision: no outline or lip (AC-M20-18)

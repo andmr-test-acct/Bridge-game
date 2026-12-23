@@ -83,4 +83,14 @@ Criteria: `docs/acceptance/M20a-toolbar.md` (AC-M20-17 to 27; approved 2026-12-2
 - **`tests/fixtures/m19/toolbar-boxes.json`** isn't in the patch. Take it again on the finished toolbar with the command in `slice2-toolbar.ts`, and look at the change before committing it.
 - **Space** presses no focused button in the game: it pans (`src/ui/input.ts`). See the open question at the top of the Enter test in `grid-menu.spec.ts`.
 
-<!-- CHECKED -->
+## Checked 2026-12-23, on `main` with M20c1 in it (`d6f0aa3`)
+- **On `main` as it is:** 14 of the 15 logic tests and 61 of the 68 browser tests fail, each for a missing feature. The other eight check what must stay the same (Fit view, what's greyed out, the buttons' words, a resize, the guide's laptop outlines, the texts), so they pass before and after.
+- **Against a throwaway version of M20a** (not pushed): all 15 logic and 68 browser tests pass, the browser ones twice over.
+- **Earlier browser tests with `m20a.patch`,** against the same version: 658 of 668 pass. Nine of the others are size tests, still at M20c1's 386,500 there; `m20c2.patch` and then `m20a.patch` raise them to 398,000. The tenth, AC-M5-22 (`m05/run-end.spec.ts`), is timed by the real clock and failed once on a busy machine; alone it passed 3 times out of 3.
+- **748 unit and integration tests** pass. Of the earlier logic acceptance tests, only the six files nearest the toolbar were run; they pass.
+- **The patch** applies to `main` after `m20c2.patch`, without a clash.
+- **Deliberate faults** in the throwaway version were caught: a click on the scene that also builds, Escape reaching the game, the words touching the bar, and a cut-off outline.
+- **Size:** 389,781 bytes, 5,597 more than `main` (384,184). So about 400 of the 6,000 bytes are spare.
+- **Not checked:** M20c2, which isn't built yet, and a real iPad. Run everything again once M20c2 is in `main`.
+
+*CI time:* M20a, 68 browser tests, about 1 minute; the logic tests take under 1 s.

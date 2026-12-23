@@ -70,7 +70,8 @@ for (const view of MAIN_VIEWS) {
       test.setTimeout(90_000);
       await openToolbar(page, build.url(), 'river-crossing');
       const idle = await controlBoxes(page);
-      const same = async (where: string) => expectSame(await controlBoxes(page), idle, where);
+      // A button just tapped is still drawn pressed, 2 px lower, for a moment.
+      const same = (where: string) => expect(async () => expectSame(await controlBoxes(page), idle, where)).toPass({ timeout: 2000 });
 
       await clickAt(page, { x: 0, y: 0 });
       await expect(byTestId(page, 'cancel-placement')).toBeVisible();
