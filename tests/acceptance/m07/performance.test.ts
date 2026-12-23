@@ -1,26 +1,29 @@
-// M7 acceptance: seeking is quick enough when the replay re-runs the test (AC-M7-14, decision 1).
+// Replay fix revision, 2026-12-23 (review R1; AC-M7-14 as revised): seeks look up a kept frame, so every limit is 10 ms (was 0.5 or 1 s,
+// 0.25 s and 4 s), and playing and stepping cost no simulation step.
+// M7 acceptance: seeking is quick (AC-M7-14).
 // Revised 2026-11-30 for AC-M13-12: the longest run is 3,720 frames, a 60 s timeout plus the 2 s play-on after a loss (was 3,780).
 //
 // Contract: see rerun.test.ts for RunLog, ReplaySource, frameOf and the Simulation additions. src/replay/player.ts:
 //   class ReplayPlayer {
 //     constructor(source: ReplaySource)
 //     readonly frame: number; readonly playing: boolean; readonly speed: number
-//     readonly sim: Simulation (its own, on `frame`); readonly restarts: number
+//     readonly sim (the frame shown, read as a simulation is)
 //     current(): ReplayFrame
 //     play(): void; pause(): void; slowMotion(): void; step(direction: 1 | -1): void; seek(frame: number): void
 //     jumpToFailure(): void; nextMark(): void; previousMark(): void
 //     advance(realSeconds: number): void      like TestSession.advance, with the same 0.25 s cap per call
 //   }
-//   DOM-free. Seeking forward steps its simulation on; seeking backward re-runs from frame 0.
+//   DOM-free. Seeking either way only changes which kept frame is shown.
 //
 // The worst case is standingWarren(): 101 joints and 199 members on a support every fifth deck joint, so it stands
 // under its own weight and the car for the whole run. (warren(50) alone collapses at the start.)
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { parseDesign } from '../../../src/core/design';
 import { anchorsWithPiers } from '../../../src/core/level';
 import { VEHICLES } from '../../../src/core/vehicles';
 import { LEVELS } from '../../../src/levels';
 import { createSimulation, Simulation } from '../../../src/physics/dynamic/simulation';
+import { frameOf } from '../../../src/replay/frame';
 import { ReplayPlayer, type ReplaySource } from '../../../src/replay/player';
 import { RunLog } from '../../../src/replay/run-log';
 import { median, standingWarren } from '../../support/trusses';
@@ -43,18 +46,20 @@ function random(seed: number): () => number {
   };
 }
 
-/** Plays a run to the end of its play-on with a RunLog, and returns its replay source. */
+/** Plays a run to the end of its play-on with a RunLog, keeping its frames, and returns its replay source. */
 function sourceFor(make: () => Simulation): ReplaySource {
   const sim = make();
   const log = new RunLog(sim);
+  const frames = [frameOf(sim)]; // Replay fix revision
   let resultFrame: number | null = null;
   while (resultFrame === null || sim.frameIndex < resultFrame + PLAY_ON_FRAMES) {
     if (sim.frameIndex >= LONGEST) throw new Error('the run never reached a result');
     sim.step();
     log.capture();
+    frames.push(frameOf(sim)); // Replay fix revision
     if (resultFrame === null && sim.outcome) resultFrame = Math.round(sim.result().duration * 60);
   }
-  return { make, frameCount: log.frameCount, resultFrame: log.resultFrame!, marks: log.marks };
+  return { make, sim, frames, frameCount: log.frameCount, resultFrame: log.resultFrame!, marks: log.marks };
 }
 
 const seconds = (f: () => void) => {
@@ -63,13 +68,12 @@ const seconds = (f: () => void) => {
   return (performance.now() - t) / 1000;
 };
 
-/** Seconds to the last frame. Revised 2026-12-22 (user): 1 s for the two biggest starter levels, 0.5 s for the rest. */
-const END_LIMIT: Record<string, number> = { 'the-canyon': 1, 'last-crossing': 1 };
+/** Seconds: every seek's limit (Replay fix revision: was 0.5 or 1 s to the end, 0.25 s for a random seek, 4 s for the worst case). */
+const LIMIT = 0.01;
 
 describe('AC-M7-14: seeking is quick', () => {
   for (const level of LEVELS) {
-    const endLimit = END_LIMIT[level.id] ?? 0.5;
-    it(`AC-M7-14: ${level.id}: seeking to the last frame takes under ${endLimit} s, and the median random seek under 0.25 s`, () => {
+    it(`AC-M7-14: ${level.id}: seeking to the last frame takes under 10 ms, and so does the median random seek`, () => {
       const anchorIds = anchorsWithPiers(level, (level.pierSlots ?? []).map((p) => p.id)).map((a) => a.id);
       const design = parseDesign(JSON.stringify(level.reference), { anchorIds });
       const source = sourceFor(() => createSimulation(level, design));
@@ -85,7 +89,7 @@ describe('AC-M7-14: seeking is quick', () => {
         expect(player.frame).toBe(source.frameCount - 1);
       }
       const toEnd = median(ends);
-      expect(toEnd, `seek to the end ${toEnd.toFixed(3)} s (middle of ${ends.map((t) => t.toFixed(3)).join(', ')})`).toBeLessThan(endLimit);
+      expect(toEnd, `seek to the end ${toEnd.toFixed(5)} s (middle of ${ends.map((t) => t.toFixed(5)).join(', ')})`).toBeLessThan(LIMIT);
 
       const next = random(7);
       const times: number[] = [];
@@ -95,49 +99,54 @@ describe('AC-M7-14: seeking is quick', () => {
         expect(player.current().index).toBe(k);
       }
       const s = median(times);
-      expect(s, `median seek ${s.toFixed(3)} s`).toBeLessThan(0.25);
+      expect(s, `median seek ${s.toFixed(5)} s`).toBeLessThan(LIMIT);
     });
   }
 
-  it('AC-M7-14: on the standing 200-member bridge, seeking from the start to frame 3,720 takes under 4 s', () => {
-    // The player only needs make() and the frame count to show a frame; 3,721 frames is the longest possible run.
-    const source: ReplaySource = { make: bridge200, frameCount: LONGEST, resultFrame: LONGEST - 1 - PLAY_ON_FRAMES, marks: [] };
-    const player = new ReplayPlayer(source);
-    expect(player.sim.members.length).toBe(199);
-    expect(player.sim.nodes.length).toBe(101);
-    const s = seconds(() => player.seek(LONGEST - 1));
-    expect(player.frame).toBe(LONGEST - 1);
-    expect(player.restarts).toBe(0);
-    expect(player.sim.result().broken, 'fixture check: the bridge stands for the whole run').toEqual([]);
-    expect(player.sim.result().outcome, 'fixture check: the car crosses').toBe('win');
-    expect(s, `seek to frame 3,720 took ${s.toFixed(2)} s`).toBeLessThan(4);
-  });
-
-  it('AC-M7-14: playing and stepping forward cost one simulation step per frame, with no restart', () => {
-    let steps = 0;
-    const make = () => {
+  // Replay fix revision: these two shared nothing before; now they share one longest run and its frames.
+  describe('on the standing 200-member bridge, over the longest run', () => {
+    let source: ReplaySource;
+    beforeAll(() => {
       const sim = bridge200();
-      const step = sim.step.bind(sim);
-      sim.step = () => {
-        steps++;
-        step();
-      };
-      return sim;
-    };
-    const player = new ReplayPlayer({ make, frameCount: LONGEST, resultFrame: LONGEST - 1 - PLAY_ON_FRAMES, marks: [] });
-    player.seek(100);
-    expect(steps).toBe(100);
-    player.step(1);
-    expect(steps).toBe(101);
-    player.play();
-    player.advance(0.25);
-    expect(player.frame).toBe(116);
-    expect(steps, '15 frames at 1× cost 15 steps').toBe(116);
-    player.slowMotion();
-    player.advance(0.25);
-    expect(player.frame, '¼×: 0.25 s is 3.75 frames, so 3 whole frames').toBe(119);
-    expect(steps).toBe(player.frame);
-    expect(player.restarts).toBe(0);
+      const frames = [frameOf(sim)];
+      while (frames.length < LONGEST) {
+        sim.step();
+        frames.push(frameOf(sim));
+      }
+      expect(sim.members.length).toBe(199);
+      expect(sim.nodes.length).toBe(101);
+      expect(sim.result().broken, 'fixture check: the bridge stands for the whole run').toEqual([]);
+      expect(sim.result().outcome, 'fixture check: the car crosses').toBe('win');
+      source = { make: bridge200, sim, frames, frameCount: LONGEST, resultFrame: LONGEST - 1 - PLAY_ON_FRAMES, marks: [] };
+    }, 30_000);
+
+    it('AC-M7-14: seeking from the start to frame 3,720, and back to the start, each take under 10 ms', () => {
+      const player = new ReplayPlayer(source);
+      const there = seconds(() => player.seek(LONGEST - 1));
+      expect(player.current().index).toBe(LONGEST - 1);
+      const back = seconds(() => player.seek(0));
+      expect(player.current().index).toBe(0);
+      expect(there, `to frame 3,720: ${there.toFixed(5)} s`).toBeLessThan(LIMIT);
+      expect(back, `back to the start: ${back.toFixed(5)} s`).toBeLessThan(LIMIT);
+    });
+
+    it('AC-M7-14: playing and stepping cost no simulation step', () => {
+      const step = vi.spyOn(Simulation.prototype, 'step');
+      const player = new ReplayPlayer(source);
+      player.seek(100);
+      player.step(1);
+      expect(player.frame).toBe(101);
+      player.play();
+      player.advance(0.25);
+      expect(player.frame, '15 frames at 1×').toBe(116);
+      player.slowMotion();
+      player.advance(0.25);
+      expect(player.frame, '¼×: 0.25 s is 3.75 frames, so 3 whole frames').toBe(119);
+      player.step(-1);
+      expect(player.frame).toBe(118);
+      expect(step).not.toHaveBeenCalled();
+      step.mockRestore();
+    });
   });
 
   it('AC-M7-14: keeping the run log adds at most 0.5 ms to the median 200-member frame, which stays under 8 ms', () => {
