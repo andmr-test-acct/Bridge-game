@@ -15,15 +15,29 @@ export const cleared = profile({ [FIRST]: [1, 1], 'soft-ground': [0, 1] }, {
 });
 cleared.levels[FIRST].best = { stars: 1, cost: 2000, design: reference(FIRST) };
 
+// Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
 export function seed(saves: SaveSpec[] = []) {
   const data = new Map<string, string>();
-  for (const spec of saves) createSave({
+  const storage: Parameters<typeof createSave>[0] = {
     getItem: k => data.get(k) ?? null,
     setItem: (k, v) => void data.set(k, v),
     removeItem: k => void data.delete(k),
     get length() { return data.size; },
     key: i => [...data.keys()][i] ?? null,
-  }, spec);
+  };
+  // Allocate distinct temporary names, then restore the original version 1 records and index.
+  saves.forEach((spec, i) => createSave(storage, { ...spec, name: 'Fixture ' + i }));
+  if (saves.length) {
+    const index = JSON.parse(data.get(INDEX)!);
+    for (const item of index.saves) {
+      const key = saveKey(item.id);
+      const name = saves[Number(item.id.slice(1)) - 1].name ?? 'My bridge';
+      const raw = JSON.stringify({ ...JSON.parse(data.get(key)!), name });
+      data.set(key, raw);
+      Object.assign(item, { name, chars: key.length + raw.length });
+    }
+    data.set(INDEX, JSON.stringify(index));
+  }
   return Object.fromEntries(data);
 }
 
