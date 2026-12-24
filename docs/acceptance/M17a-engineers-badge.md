@@ -1,6 +1,6 @@
 # M17a: The engineer's badge and the gap to the engineer's cost, Acceptance Criteria
 
-**Status:** **draft, 2026-12-24. Questions 1, 3 to 6 and 8 to 10 are answered; 2 and 7 are open, and so is which hard hat (9)** ("Answers so far", below). There are no tests or code. The criteria are written as if 2 and 7 go as recommended. No tests until all three are answered.
+**Status:** **draft, 2026-12-24. Questions 1, 3 to 8 and 10 are answered; 2 is open, and so is which hard hat (9)** ("Answers so far", below). There are no tests or code. The criteria are written as if 2 goes as recommended. No tests until both are answered.
 
 **Goal:** after three stars there's one more thing to aim for: a bridge as cheap as the engineer's.
 
@@ -69,7 +69,7 @@ The mock-up adds **2,398 bytes** with a hexagonal badge (418,639 to 421,037), an
 ## Criteria
 
 - **AC-M17-34** `[Logic]`. **Every level has an engineer's cost.**
-  - All ten main levels and every real-world bridge have `engineerCost`. It's a whole number above 0 and at most the level's ★★★ target. The level check (`validate-levels`) fails a shipped level without one, or with one that breaks this.
+  - All ten main levels and every real-world bridge have `engineerCost`. It's a whole number above 0 and **below** the level's ★★★ target, so the badge always asks for a cheaper bridge than three stars do (the user, 2026-12-24). The level check (`validate-levels`) fails a shipped level without one, or with one that breaks this.
   - The figures are the "Stored" column above, except First crossing **$1,666** and Marsh **$5,082** *(answer 1)*.
   - For each figure, a bridge kept with the level or its tests costs that or less, and passes with the safety margin.
   - Calibrating a level again (`optimize-level --write`) doesn't change it. A test holds the list of figures, so none changes by accident.
@@ -170,9 +170,10 @@ Made from the real game in a throwaway copy. Where a picture and a criterion dif
 - **6. Badges are worked out from today's figure,** and we only ever raise a figure, never lower it, unless the user agrees.
 - **8. The badge shows on the level cards only** (and in the win panel), without the gap.
 - **9. The badge is the hard hat** (3 in `m17a-badge-pictures.jpg`), chosen from four designs. It uses the stars' gold. *The same day, the user asked for versions that look more like a hard hat and more like a badge:* four are in `m17a-hat-options.jpg`, and the choice is open (question 9 below). The other mock-ups show the first version.
-- **10. The criteria and the changes to earlier ones are right,** in one slice. The change to AC-M20-34 waits for question 7.
+- **10. The criteria and the changes to earlier ones are right,** in one slice.
+
+- **7. With three stars, the "★★ at …" line goes** when the engineer's line shows. So the change to AC-M20-34 is agreed too.
 
 ## Questions still open
 - **2. Is it fine that the engineer's bridges are a bit stronger than yours have to be?** Theirs would still stand with a load 10% heavier. Yours only has to get the real vehicle across, so you can save money the engineer doesn't, and beat them. On Wider gap, Stronger stuff and River crossing we found nothing cheaper, so the badge may be hard there. **Recommended:** yes, and raise those three costs later if players can't reach them. *Or:* base each cost on the cheapest bridge that just crosses, which makes every badge very hard.
-- **7. With three stars, can the "★★ at $7,660 or less" line go?** (`m17a-star-lines.jpg`) You have the three stars already, and its place is needed for the engineer's line. With one or two stars, both lines still show. **Recommended:** yes. *Or:* keep both, and the last line of the fullest panel is cut off on the iPad until you scroll.
 - **9. Which hard hat?** (`m17a-hat-options.jpg`) A medal, B rosette, C hexagon with a bridge, D shield. All have a plainer hat with moulded ridges. **Recommended:** B: the ribbon says "award", and the hat stands out best on the pale middle.
