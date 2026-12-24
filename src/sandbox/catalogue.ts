@@ -1,4 +1,11 @@
-// Stub until M22 supplies CampaignView and slice (b) is built.
-export function catalogue(_view: unknown): { packId: string; levelId: string; name: string; position: number }[] | undefined {
-  return undefined;
+import { PACKS } from '../levels/packs';
+import type { CampaignView } from './campaign-view';
+
+export function eligible(view: CampaignView, levelId: string): boolean {
+  return view.levelOpen(levelId) && view.stars(levelId) >= 1;
+}
+
+export function catalogue(view: CampaignView) {
+  return PACKS.flatMap(pack => pack.levels.flatMap(({ id, name }, index) =>
+    eligible(view, id) ? [{ packId: pack.id, levelId: id, name, position: index + 1 }] : []));
 }
