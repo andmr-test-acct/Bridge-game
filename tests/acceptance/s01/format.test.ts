@@ -36,10 +36,11 @@ for (const [label, name] of [['blank', ' \t '], ['41 characters', 'a'.repeat(41)
   });
 }
 
+// Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
 it('AC-S1-01: opens two equal trimmed names by their own IDs', () => {
-  const { store, memory, reload } = fixture();
-  const first = success(store.create(remix()));
-  const second = success(store.create({ ...remix(), name: ' Arch ', design: design(0.25) }));
+  const first = save();
+  const second = { ...save('s2'), design: design(0.25) };
+  const { memory, reload } = fixture(first, second);
   expect(first.id).not.toBe(second.id);
   expect(memory.index().saves.map(s => 'name' in s && s.name)).toEqual(['Arch', 'Arch']);
   expect(success(reload().open(first.id)).design).toStrictEqual(design());

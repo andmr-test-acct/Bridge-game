@@ -3,20 +3,22 @@ import {
   design, entry, fixture, INDEX, index, key, LATER, load, refused, remix, save, short, success, unchanged,
 } from './fixtures';
 
+// Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
 it('AC-S1-06: allocates s1 then s2 at the same instant, saving each before its index', () => {
   const { store, memory } = fixture();
   memory.data.delete(INDEX);
   expect(success(store.create(remix())).id).toBe('s1');
-  expect(success(store.create(remix())).id).toBe('s2');
+  expect(success(store.create({ ...remix(), name: 'Second' })).id).toBe('s2');
   expect(memory.calls).toEqual(['set ' + key('s1'), 'set ' + INDEX, 'set ' + key('s2'), 'set ' + INDEX]);
-  const entries = ['s1', 's2'].map(id => entry(save(id), memory.getItem(key(id))!));
+  const entries = ['s1', 's2'].map(id => entry(id === 's1' ? save(id) : { ...save(id), name: 'Second' }, memory.getItem(key(id))!));
   expect(memory.index()).toStrictEqual(index(3, ...entries));
 });
 
+// Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
 it('AC-S1-06: uses a saved nextId ahead of the highest remaining ID', () => {
   const { store, memory } = fixture(save());
   memory.json(INDEX, index(7, entry(save())));
-  expect(success(store.create(remix())).id).toBe('s7');
+  expect(success(store.create({ ...remix(), name: 'Second' })).id).toBe('s7');
   expect(memory.read('s7').id).toBe('s7');
   expect(memory.index().nextId).toBe(8);
 });

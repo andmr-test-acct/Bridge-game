@@ -149,11 +149,12 @@ it('AC-S1-03: completes the stored scenario and rules without the original level
   expect(session.source).toStrictEqual(save().source);
 });
 
+// Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
 it('AC-S1-03: two sessions from one source have distinct level IDs and share no mutable data', () => {
   const { store, memory } = fixture();
   const input = remix();
   success(store.create(input));
-  success(store.create(input));
+  success(store.create({ ...input, name: 'Second' }));
   const before = new Map(memory.data);
   const a = success(store.open('s1'));
   const b = success(store.open('s2'));
