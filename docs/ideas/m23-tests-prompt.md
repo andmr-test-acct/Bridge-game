@@ -1,6 +1,6 @@
 # Prompt for the M23 tests chat (Learn as you play, slices 1 and 2)
 
-**Not to be used before the user has approved both slices.** Their answer, word for word, goes here: *(waiting)*.
+**The user approved both slices on 2026-12-24, in the coordinator chat.** Asked: "Do you approve onboarding parts 1 and 2 with the recommended answers and their changes to approved rules, and may I approve the tests for you so the build can go ahead while you're away?" They answered: "yes to both, go ahead while I'm away". So the wording is version A, every recommended answer stands, and the coordinator checks and approves the tests. A change to an approved criterion that isn't on the two lists still needs the user: leave it out, say so, and carry on.
 
 You write the failing tests for AC-M23-01 to 19 (the two `[Manual]` ones, 11 and 19, need none), in `docs/acceptance/M23-learn-as-you-play.md`. No building: never change `src/` or a level's JSON.
 
@@ -13,7 +13,7 @@ You write the failing tests for AC-M23-01 to 19 (the two `[Manual]` ones, 11 and
 2. **Tests in `tests/acceptance/m23/`,** one title per criterion part, each starting with its ID. Prefer logic tests; use the browser only where the criterion says so. Keep the browser tests few: count them and their time.
 3. **The words** come from one fixture, so that changing a sentence after the play-test changes one line there and one in the game's data.
 4. **The shared start helper** marks the cards, the demo and the hint offer as seen, except in M23's own tests. Existing tests keep their meaning. Watch level 4 on a laptop, where a card moves the view.
-5. **Changes to earlier tests** go in patches, `tests/m23-updates/slice1.patch` and `slice2.patch`, with a short README, never as whole-file copies. Change only what the two lists of changed criteria name. Add dated notes to those criteria once the user has approved: "*Revised YYYY-MM-DD (M23; the user agreed)*".
+5. **Changes to earlier tests** go in patches, `tests/m23-updates/slice1.patch` and `slice2.patch`, with a short README, never as whole-file copies. Change only what the two lists of changed criteria name. Add dated notes to those criteria: "*Revised 2026-12-24 (M23; the user agreed)*".
 6. **Cases that are easy to miss:** a save from before M23; storage that refuses; a pass with help, over budget or on a level already passed; the unlock together with three stars and the engineer's badge; the replay and back; the demo played from Help in the middle of a level with Mirror on; the hint offer's three minutes while the page is hidden; Reduce Motion; the sandbox; the Stone arch's grid message beside its card.
 7. **`tests/milestones.json`:** add M23 in the way `docs/TESTING.md` describes for a milestone with tests and no code.
 
