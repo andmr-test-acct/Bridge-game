@@ -1,10 +1,10 @@
 // M21: a damaged saved bridge in Game opens an empty level, and leaving and returning works.
 import { describe, expect, it } from 'vitest';
 import { Game } from '../../src/game';
-import { ALL_LEVELS } from '../../src/levels/packs';
+import { LEVELS } from '../../src/levels';
 import { Progress, PROGRESS_KEY } from '../../src/storage/progress';
 
-const IDS = ALL_LEVELS.map((l) => l.id);
+const IDS = LEVELS.map((l) => l.id);
 
 function gameWith(last: unknown) {
   const rec = { stars: 2, ownStars: 2, assistedStars: 0, hints: 0, best: null, last };
