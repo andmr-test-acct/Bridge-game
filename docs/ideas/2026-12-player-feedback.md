@@ -51,8 +51,24 @@ Levels 6 and up are untested by players. The table says how things are introduce
 - The help panel covers half the bridge on an iPad, as Explain does today.
 - File size still isn't measured.
 
+### The user's reaction to the walk-through (2026-12-24)
+"Going in the right direction." Their points, and what version 2 of the page does with them:
+| The user | Version 2 |
+|---|---|
+| The toolbar is very busy; revisit **later in this milestone** | Noted as open, together with the new Help button |
+| Players should feel achievement, and unlock things as they progress | Unlocks for materials and skills: on the win panel, on the cards, collected in Help |
+| Likes the Mirror and Undo/Redo guidance; maybe one recorded video at the start of Level 2 for everyone | One 12 s demo instead of two tips. **Proposed: the game acts it out itself.** A sample video is 81 KB (about 109 KB in the single file) against about 50 KB spare |
+| Likes the steel card; stress that a material is "unlocked"; wording later | Done, wording is a placeholder |
+| Likes "Help me fix it"; keep Replay on the result and as "Rewatch" in the panel, for now | Both |
+| Force Analysis: needs to see more in the detail, and what "More" means | Marked as not settled; "More" explained |
+| Likes levels 4 and 5; the wording needs work | Marked |
+| "What does this do" should probably be a Help button | Help |
+| Look at levels 6 to 10 too, for example cables | **6:** a full unlock card (cable). **8:** a small card (heavy truck). **7, 9 and 10:** no card; 10's note should mention its two trucks. No player has tried them |
+
+Checked for levels 6 to 10: steel and cable stay available on every later main level (not on the world levels, or when replaying level 1). Cables used as props fail at once (`cable-slack-collapse`, 0.35 s). Several piers can already be bought on level 5, so level 8 doesn't "unlock" that.
+
 ### Changes to make to the walk-through (the coordinator's review, 2026-12-24)
-To work in together with the user's points, once the user has reacted. The page stays as it is until then.
+To work in together with the user's points, once the user has reacted. **All are in version 2** except a card picture that moves.
 1. **Hints are the biggest gap (F6).** Only the "?" mentions them, and "Help me fix it" comes after a test. A player stuck before testing, as on Level 4, has nowhere to go. Offer Hint once at that point, and say the first two never affect stars.
 2. Step 2, "Where", leaves the panel: no tabs, and no way on to "Why". Keep the steps together.
 3. The help panel hides two of the four overloaded pieces. Try it along the bottom, or move the bridge clear.
