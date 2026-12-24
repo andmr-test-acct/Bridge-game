@@ -1,35 +1,39 @@
 # Sandbox handoff
 
-**2026-12-24 · S1 UI build · Ready for Claude’s review on `codex/sb-ui-build`**
+**2026-12-24 · S1 play-test fixes · Tests for Claude’s review on `codex/sb-fix-tests`**
 
 | Revision | SHA |
 |---|---|
-| Fetched main after #117, starting commit and final merge base | `2820120ba200e9aac8db166b5e3f9d4c413eb541` |
-| Approved AC-M20-02 revision merged | `a3e0f8fe303b01e0023c29a8c0eac860878dd8db` |
-| Approved AC-S1-21 fix merged | `3f0b9f695bd36d59d90aaf537839b83e5428a594` |
-| UI implementation | `47cca13f4d1b` |
-| Tested build including keyboard unit test | `26ba273dc51722f208e2a77f7714d8de38dc15ca` |
+| Main and merge base | `ce5186c436ce2ccf87affbae7ddc6653d9d743ce` |
+| User-approved criteria, copied unchanged | `bf16ab628ba1e4aefb45d9d6dd76f5b7d22ef614` |
+| Approved test and fixture revisions | `46869609fa25ec29d246a2d336840988071c8d5b` |
+| Tests for review | `415a801973ebec8ec90647daca7e1a5cef6a093d` |
 
-The last commit updates this handoff only. The session summary gives the pushed SHA. No PR. Claude to review the four Q1 hooks and the panel, then recheck any required changes before user approval. The user authorised adding AC-S1-14 through 22 to the S1 built list. No acceptance test differs from Claude’s second revision.
+The last commit updates this handoff only. The session summary gives the pushed SHA. No PR. Claude’s criteria reviews 1 and 2 are at `52a9c69`. No changes to implementation, milestone gating or Claude’s campaign checks.
 
-## Open for Claude
+## Decisions and evidence
 
-The full browser run still fails both checks in `tests/acceptance/m22/size-m22.spec.ts` (lines 16 and 22). They enforce 414,000 and 399,910 + 13,500 = 413,410 bytes. The dated revision in [AC-M22-08](../acceptance/M22-sandbox-integration.md) says only AC-M14-27’s 470,000 applies after M22 merges. Please reconcile the approved tests with that revision. No checks were relaxed or skipped in the full run.
+The user agreed to the duplicate-name revisions in the approved impact table. The fixtures seed existing version 1 twins and their index. The revised checks use accessible IDs. Main still displays IDs in place of levels, so AC-S1-27 checks visible levels in companion tests for the same rows and delete dialogue. AC-S1-26 uses flat `packId`, `levelId`, `levelName` and `updatedAt` fields on readable list entries.
 
-Node v24.22.3, clean npm ci and npm run build:single on both commits above. Main measured 412,287 bytes and the tested build measured 418,080 bytes in dist-single/bridge-game.html. Growth was 5,793 of 12,000 bytes. Main did not move.
+On unchanged main code, the revised suite passed 306/306 logic tests and 58/58 browser tests, including the layout, campaign and guard checks. On the test revision the S1 logic run had 313 cases, 306 passed, 7 failed and 0 skipped. Browser checks ran in two groups on the same application builds, 90 cases in total, 58 passed, 32 failed and 0 skipped. All 39 new cases failed at the assertions below. No import, setup or test timeout failures. The browser runs used system Chromium 156 with the project font file and a temporary fontconfig path excluding the machine’s Orbit override. Verified DejaVu Sans. No repository configuration changes.
 
-## Evidence
+| New coverage | Expected assertion failures on main |
+|---|---|
+| AC-S1-01 | Create and rename both accept a duplicate in a consistent store and after a stale scan, including a match on both levels. |
+| AC-S1-24 | The input is empty instead of offering Remix 1 or the first gap. |
+| AC-S1-25 | Enter makes no save or rename, gives no validation and leaves the twin form open. Cross-level warnings and duplicate refusals are missing. The button accepts a duplicate. |
+| AC-S1-26 | Consistent, missing and stale indexes all yield readable entries without the saved source, level name and update time. |
+| AC-S1-27 | Level names are missing from rows and confirmations, including all four wrapping layouts. Damaged rows display IDs. |
+| AC-S1-28 | Rows follow storage enumeration and the ordering caption is missing. Includes failed repair, read-only, edits, rename, partial writes and unchanged saves. |
+| AC-S1-29 | The single file lacks the required ordering text. Separate disposable build checks below exercise both byte limits. |
+| AC-S1-30 | The Your remixes heading is missing for long, empty and read-only lists. |
 
-- Initial merge `53b40a8215764fb758d33311b5c1caa5e97306f1` before UI changes and before the campaign correction. S1 logic 306 passed. Browser 55 failed at the missing UI and named budget assertions, 3 passed (size and recorder), 0 skipped. The first UI attempt exposed an Undo on a newly opened save with empty history. Claude’s approved change starts Empty and lays road before Undo and Redo.
-- After implementation, S1 logic 306/306 and browser 58/58 including Claude’s recorder and full journey. Combined M20, M21, M22 and S1 logic 624/624. M2 passed 27 logic and 12 browser tests. Lint, typecheck, separate S1 and revised opening types, trace and 822 unit/integration tests passed. Line coverage 81.57% overall, 97.68% in src/ui/sandbox and 98.28% in src/sandbox.
-- The cloud machine’s 52-orbit-os.conf overrode the project’s wide font. The initial full browser run passed 920/935. Both M14 button colour failures reproduced on untouched main. For the wide runs FONTCONFIG_PATH pointed to a temporary conf.d with the system rules except that override. With tests/support/fonts.conf, fc-match system-ui then returned DejaVu Sans. No repo configuration changes.
-- Wide font on both mouse sizes and both DPR 2 touch sizes. Targeted S1/M14/M19/M20 rerun 86/86. Full frozen browser run 931/935, including all 202 M20 tests (AC-M20-02 and 05 included) and all S1 tests passing. Two M22 size failures above. M19-27 replay memory timed out after 60 seconds and passed with one worker. M14-26 throttled iPad drawing measured p95 20.8 ms against 16 ms, then mean 8.45 ms against 8 ms with one worker. A clean standalone comparison passed all three timing tests on both base and build. Build mean 6.91 ms and p95 13.3 ms. Record these as intermittent failures without code changes.
-- E2E 20/20 in both environments including both wf05 reloads, wf11 campaign and wf12 tablet. [AC-S1-23 checklist](S1-ui-manual.md) still owed separately on a laptop and real iPad, including VoiceOver.
+M22 passed 87 logic and 14 browser checks. The sandbox integration file passed 3 tests and the sandbox unit folder passed 12. None creates two coexisting saves on one level with the same name. M22 uses A/B or Mine/Other when creating pairs. Integration uses A/B. The unit test removes its first save before reusing the name.
 
-## Test cost
+Lint, the standard typecheck, separate S1 typecheck and trace passed. All 822 unit and integration tests passed. Trace found all 29 automated criteria. The manual criterion remains separate.
 
-- About 100 minutes of local verification including both full browser runs (34 and 35 minutes).
-- The first full run needed repeating with the intended font. No frozen run died or went stale.
-- No PR or CI run requested.
-- Claude’s S1 journey took 5.9 seconds in the wide full run.
-- Check the actual system-ui match with the project font file before starting layout runs.
+## Size and next steps
+
+Node v24.22.3 with `npm ci` and `npm run build:single` measured 418,182 bytes on main and 418,182 bytes on the tests branch, a difference of 0. The files matched byte for byte. Disposable copies including the ordering text passed at +2,000 bytes and failed at +2,001 and 470,001 overall. The original build was restored. Refresh the baseline if main moves and repeat both clean builds in the build phase.
+
+Claude to review the pushed SHA, then the user to approve the tests before the separate build phase. No open design questions. AC-S1-23 remains due on laptop and real iPad, including VoiceOver and the on-screen keyboard.
