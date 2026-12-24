@@ -59,6 +59,7 @@ Today's note stays at the side; the card is new. **A** is my pick, **B** another
   - It's hidden during a test, beside a result, in the replay and in Force Analysis, and comes back afterwards if you haven't closed it.
   - **What's new here?**, under the side note, shows it again at any time, also after you've passed. It isn't there on levels without a card.
   - No card shows in the sandbox.
+  - **`bridge-game.seen` is written when you close a card, never when it's shown,** so just opening a level still saves nothing (AC-M13's Force Analysis test checks this).
 
 - **AC-M23-03** `[Logic]`. **The words** are exactly those approved in the tables above. Each card's text is at most 110 characters. No level shows "Steel is allowed" or "Cables are allowed" any more.
 
@@ -70,7 +71,7 @@ Today's note stays at the side; the card is new. **A** is my pick, **B** another
 
 - **AC-M23-05** `[Browser]`. **"Unlocked", when you've earned it.**
   - The first time you pass Wider gap, a card says steel is unlocked. The first time you pass River crossing, one says cable is.
-  - It comes with the result, at the top centre. It covers no part of the bridge, a vehicle, a pier you've bought or the result panel. *Measured on both levels: at least 129 px above the bridge at all three sizes.*
+  - It comes with the result, at the top centre. It covers no part of the bridge, a vehicle, a pier you've bought or the result panel. *Measured on both levels at all three sizes: at least 129 px above the bridge, and at least 377 px above the result panel, also with M17a's badge line and two hints used (`claude/bridge-m17a-build` at 9393011).*
   - Next level keeps the focus and works at once. The card goes when you leave the result.
   - It doesn't show if you've passed the level before, if you're over budget, or if you've already passed the next level.
   - **One thing leads.** When the unlock comes with stars or the engineer's badge, the result panel shows first, as today, and the unlock follows half a second later (at once with Reduce Motion). No other card or message shows with it.
@@ -82,7 +83,7 @@ Today's note stays at the side; the card is new. **A** is my pick, **B** another
 ## Criteria: slice 1b, piers, supports and the discovery
 
 - **AC-M23-07** `[Browser]` (revises AC-M16-08, AC-M16-09). **Buying a pier.**
-  - The price tag reads **"Buy $2,150"** over "1.5 m of water". Where you can tap doesn't change (AC-M16-11).
+  - In Build, the price tag reads **"Buy $2,150"** over "1.5 m of water". During a test, beside the result and in the replay, where you can't buy, it reads "Pier $2,150" as today. Its size and place are the same either way. Where you can tap doesn't change (AC-M16-11).
   - *Measured: "Buy pier $2,650" doesn't fit Heavy river on an iPad: neighbouring tags would overlap by 3 px. "Buy $2,650" is as wide as today's tag.*
   - Buying always shows a message: the new one when nothing is at the pier's top, today's when something is. Undo takes the pier back, as today.
   - The tag stops saying "Buy" once the pier is yours, because it goes, as today.
@@ -110,6 +111,8 @@ Today's note stays at the side; the card is new. **A** is my pick, **B** another
 | AC-M16-08, AC-M16-09, AC-M6-23, AC-M13-09, AC-M19-03, AC-M20-38 | The pier part of the side note is shorter, also on Stone viaduct; the tag says "Buy" |
 | AC-M13-08 | A message also when nothing is at the pier's top |
 | AC-M12-15, AC-M9-24 | Selecting a support or pier also shows its card |
+
+**Existing browser tests.** Up to about 60 open levels 3 to 6 and 8 from a new save (the coordinator's count), so the cards would show in them. The shared start helper marks the cards, the demo and the hint offer as seen, except in M23's own tests, so those tests keep their meaning and no approved criterion changes. Watch level 4 on a laptop, where a card moves the view by 41 to 44 px, in tests that compare places or pictures.
 
 Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34 and AC-M17-37 (the win panel). The build chat should check the list against the tests before writing new ones.
 
@@ -187,7 +190,7 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
   - At most once a level, and never again on any level once you've used a hint anywhere. Not on First crossing while its guide is on, not on a level you've passed, and not in the sandbox.
   - It reveals nothing by itself and doesn't count as a hint.
 
-- **AC-M23-17** `[Logic]`. **One thing at a time** (outline, rule 1). At most one of these shows: the Level 1 guide, the demo, a level's card, an unlock, the discovery, a support's card, the hint offer, Help. Opening Help or tapping a support closes a card or an offer; the rest wait their turn, in that order.
+- **AC-M23-17** `[Logic]`. **One thing at a time** (the outline's rule 1). At most one of these shows: the Level 1 guide, the demo, a level's card, an unlock, the discovery, a support's card, the hint offer, Help. Opening Help or tapping a support closes a card or an offer; the rest wait their turn, in that order.
 
 - **AC-M23-18** `[Logic]` (AC-M14-27). **Size.** Slice 2 adds at most **7,500 bytes**. *Measured on a rough throwaway version with all three parts: 5,498 bytes (425,585 against 420,087). It wasn't tested.* With slice 1 that's at most 15,500, inside the outline's guess for the two (9 to 15 KB), at its top end.
 
