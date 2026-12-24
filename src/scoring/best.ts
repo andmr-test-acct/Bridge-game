@@ -1,7 +1,7 @@
 // The win panel's line about your best cost (M20b, AC-M20-32). DOM-free.
 
 // Its own formatting: src/scoring may not import from src/ui.
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+export const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
 /**
  * `before` and `after` are the saved best cost just before and just after this pass, or null. Only your own passes are saved

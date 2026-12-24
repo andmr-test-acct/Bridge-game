@@ -117,6 +117,7 @@ export function validateLevel(raw: unknown): string[] {
     else if (finite(l.budget) && two > l.budget) err('stars.two', `must be at or under the budget (${l.budget})`);
     if (!finite(three) || three < 0) err('stars.three', 'must be a cost ≥ 0');
     else if (finite(two) && three > two) err('stars.three', 'must be at or under stars.two');
+    if (l.engineerCost !== undefined && !(whole(l.engineerCost) && l.engineerCost > 0 && l.engineerCost < Number(three))) err('engineerCost', 'must be a whole number above 0 and below stars.three');
   }
 
   const bed = l.riverbed === undefined ? undefined : checkRiverbed(l.riverbed, polygons, err);

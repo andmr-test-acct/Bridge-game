@@ -24,6 +24,15 @@ describe('validateLevelFully', () => {
     for (const n of [1, 2, 3] as const) expect(run(starterRaw(n)).status, `level ${n}`).toBe('pass');
   });
 
+  it('only a level of the game’s own collections needs an engineer’s cost, and a bad one fails anywhere (M17a, AC-M17-34)', () => {
+    const { engineerCost: _, ...bare } = starterRaw(1) as Record<string, unknown>;
+    const missing = validateLevelFully(bare, { index: 1, shipped: true });
+    expect(missing.status).toBe('fail');
+    expect(find(missing, 'engineer-cost-missing')!.message).toContain('engineerCost');
+    expect(run(bare).status, 'a custom level').toBe('pass');
+    expect(find(run({ ...bare, engineerCost: 1910 }), 'schema')!.message).toBe('schema: engineerCost: must be a whole number above 0 and below stars.three');
+  });
+
   it('schema problems are split by the code of the field: hints, why and calibration have their own', () => {
     const raw = rawFixture('fx-medium');
     const r = run({ ...raw, budget: -5, hints: { text: ['only one'] }, why: '', calibration: { bestCost: -1 } });

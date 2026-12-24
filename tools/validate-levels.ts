@@ -25,7 +25,7 @@ function main(): number {
   const reports: LevelReport[] = entries.map((e) => {
     if (e.problem) return failedFileReport(e.file, 'schema', e.problem, e.index);
     try {
-      return validateLevelFully(e.raw, { index: e.index, file: e.file });
+      return validateLevelFully(e.raw, { index: e.index, file: e.file, shipped: values.dir === undefined });
     } catch (err) {
       const text = values.verbose && err instanceof Error && err.stack ? err.stack : (err as Error).message;
       return failedFileReport(e.file, 'schema', `the checks crashed: ${text}`, e.index);

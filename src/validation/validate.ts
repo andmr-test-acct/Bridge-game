@@ -36,6 +36,8 @@ export interface ValidateOptions {
   /** The level's place in the run, from 1 ("Level 2 (soft-ground): …"). */
   index?: number;
   file?: string | null;
+  /** A level of the game's own collections, which needs an engineer's cost (AC-M17-34). */
+  shipped?: boolean;
 }
 
 /** The budget must be at least this multiple of the best known cost (AC-M10-13). */
@@ -149,6 +151,10 @@ export function validateLevelFully(raw: unknown, opts: ValidateOptions = {}): Le
     return done();
   }
   checks.push(check('schema', 'pass', null, 'schema'));
+  // Only a missing figure adds a line, so that a good level's report stays as it was (AC-M14-28).
+  if (opts.shipped && isObj(raw) && raw.engineerCost === undefined) {
+    checks.push(check('engineer', 'fail', 'engineer-cost-missing', "engineer-cost-missing: the level has no engineer's cost: add engineerCost, a whole number below stars.three"));
+  }
   // Every level of the world pack shows a real bridge on a card (M18b1, AC-M18-16); the main pack has none.
   if (isObj(raw) && raw.pack === 'world') {
     if (raw.card === undefined) checks.push(check('card', 'fail', 'card', 'card: every level in the Bridges of the world pack needs a card'));

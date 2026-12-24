@@ -67,6 +67,7 @@ describe('AC-M18-55: the world levels’ words', () => {
     for (const id of ['stone-arch', 'stone-viaduct']) {
       const raw = shippedRaw(id);
       delete raw.hints;
+      delete raw.engineerCost; // M17a revision (AC-M17-34): a new field
       expect(createHash('sha256').update(stable(raw)).digest('hex').slice(0, 16), id).toBe(before[id]);
     }
   });
