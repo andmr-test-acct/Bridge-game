@@ -1,0 +1,2119 @@
+diff --git a/index.html b/index.html
+index ce71311..24d1409 100644
+--- a/index.html
++++ b/index.html
+@@ -3,7 +3,7 @@
+   <head>
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-    <title>Bridge Builder</title>
++    <title>Bridge Builder: Destroy it trial</title>
+     <link rel="icon" href="data:," />
+     <style>
+       html,
+diff --git a/src/app.ts b/src/app.ts
+index 9ae12a7..81c2886 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -30,6 +30,11 @@ import { mountBridgeCard, type BridgeCardView } from './ui/bridge-card';
+ import { mountReplayBar, type ReplayBar } from './ui/replay-bar';
+ import { ALL_LEVELS } from './levels/packs';
+ import { Progress } from './storage/progress';
++import { look as trialLook, setLook } from './trial/state';
++import { bend } from './trial/bend';
++import { advanceInstant, startInstant } from './trial/instant';
++import { mountWreck } from './trial/wreck-panel';
++import { drawWreck, wreckFrameNow } from './trial/wreck-draw';
+ import type { Screen, Place } from './game';
+ 
+ export interface App {
+@@ -77,7 +82,10 @@ export interface AppOptions {
+ /** localStorage, or null where it can't be read (private modes, blocked storage, file:// in some browsers). */
+ function safeStorage(): Storage | null {
+   try {
+-    return window.localStorage;
++    // Trial: every key gets its own prefix, so the player's real save is never read or written.
++    const real = window.localStorage;
++    const own = 'bridge-destroy-trial:';
++    return { getItem: (k: string) => real.getItem(own + k), setItem: (k: string, v: string) => real.setItem(own + k, v), removeItem: (k: string) => real.removeItem(own + k), clear: () => {}, key: () => null, length: 0 } as Storage;
+   } catch {
+     return null;
+   }
+@@ -346,6 +354,11 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+     const dpr = window.devicePixelRatio || 1;
+     const env = sceneryEnv();
+     drawnReduced = env.reducedMotion;
++    const stopped = !!game.result && !game.replay;
++    setLook(game.test?.shake, stopped || !game.test ? null : (game.replay ?? game.instant) ? (game.replay ?? game.instant)!.player.frame / 60 : game.test.sim.time, env.reducedMotion, game.test?.sim.breaks[0]?.time ?? null);
++    bend.shapes = game.test?.bend ?? null;
++    const wf = wreckFrameNow(game);
++    if (wf && !env.reducedMotion) for (const b of wf.f.bangs) if (b.age < 0.45) { const k = Math.min(16, b.size * 7) * (1 - b.age / 0.45); trialLook.x += k * Math.sin(b.age * 70); trialLook.y += k * Math.cos(b.age * 83); }
+     const look: SceneryLook = game.replay ? 'replay' : game.test ? 'test' : game.analysis.open ? 'fa' : 'build';
+     const scenery = sceneryOf(game.level, camera, { sunAt, look, clock: env.clock, reducedMotion: env.reducedMotion, gridSize: game.builder.gridSize, coarsePointer: env.coarsePointer });
+     // With the sandbox's chosen vehicle, so the land runs on under its train too.
+@@ -368,7 +381,15 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+     drawScenery(ctx, camera, land, scenery, dpr, { cache });
+     // Everything after the grid is drawn only above the water line, so a pier stands in the river (AC-M14-20).
+     drawDesign(ctx, camera, game, scenery.floor.clipY, { scenery, freeRect: freeRect(), reducedMotion: env.reducedMotion, clock: env.clock, snaps });
++    drawWreck(ctx, camera, game, scenery.floor.clipY, dpr, env.reducedMotion);
+     canvas.classList?.toggle('erasing', game.builder.eraseIds().size > 0);
++    // Trial: shake the picture by moving the finished frame a few pixels, which leaves the scenery cache alone.
++    if (trialLook.x || trialLook.y) {
++      ctx.save();
++      ctx.setTransform(1, 0, 0, 1, 0, 0);
++      ctx.drawImage(canvas, Math.round(trialLook.x * dpr), Math.round(trialLook.y * dpr));
++      ctx.restore();
++    }
+     compareView?.draw(dpr);
+     recorder.frame(t0, performance.now());
+   };
+@@ -385,9 +406,24 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+       game.replay.player.advance(elapsed);
+       dirty = true;
+     } else if (game.test) {
+-      game.test.advance(elapsed);
++      const wreck = game.test.wreck;
++      if (!wreck || !game.instant) game.test.advance(elapsed);
++      if (wreck) {
++        const t = game.test;
++        if (game.instant) { if (advanceInstant(game.instant, Math.min(elapsed, 0.25))) { game.instant = null; t.replayed = true; } }
++        else if (!t.replayed && wreck.downAt !== null && t.sim.time > wreck.downAt + 1.4) { if (sceneryEnv().reducedMotion) t.replayed = true; else game.instant = startInstant(game); }
++      }
+       // The run has stopped: score it and show the result panel (AC-M6-13).
+-      if (game.test.ended && !game.result) game.finishTest();
++      if (game.test.ended && !game.result) {
++        const t = game.test;
++        if (!t.replayed && !game.instant && !sceneryEnv().reducedMotion) game.instant = startInstant(game);
++        else if (game.instant && advanceInstant(game.instant, Math.min(elapsed, 0.25))) t.replayed = true;
++        if (!game.instant || t.replayed) {
++          t.replayed = true;
++          game.instant = null;
++          game.finishTest();
++        }
++      }
+       const scene = game.resultScene;
+       if (scene && !scene.ready) {
+         if (scene.work()) keepFailureInView();
+@@ -407,6 +443,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+   };
+   syncSize();
+   loop();
++  if (opts.gameLoop) mountWreck(game, storage, canvas, camera);
+ 
+   return {
+     game,
+diff --git a/src/game.ts b/src/game.ts
+index 7975b48..65db4ff 100644
+--- a/src/game.ts
++++ b/src/game.ts
+@@ -13,6 +13,9 @@ import type { Scene } from './core/scene';
+ import { ALL_LEVELS, PACKS, levelOpen, packOf, packOpen, packProgress } from './levels/packs';
+ import { CLEARED_MESSAGE, CLEAR_STRUCTURE_MESSAGE, HINT_COUNT, LOADED_MESSAGE, type GuideKind } from './learning/hints';
+ import { compareFigures, materialComparison, type CompareFigures, type MaterialComparison } from './learning/compare';
++import { shakingCard, whatBroke, why, type Why } from './trial/why';
++import { trial } from './trial/state';
++import type { Instant } from './trial/instant';
+ import { diagnose, type Diagnosis, type Focus } from './learning/diagnosis';
+ import { finishes, GUIDE_LEVEL, guideStep, type GuideStep, type LastResult } from './learning/guide';
+ import { guideParts, referenceOf } from './learning/solution';
+@@ -183,6 +186,10 @@ export class Game {
+   /** The open side panel's card, or null while it is closed (AC-M9-13). */
+   explanation: Diagnosis | null = null;
+   private explainedKey = '';
++  /** Trial: the instant replay, while it plays between the test and the result. */
++  instant: Instant | null = null;
++  /** Trial: the figures behind the shaking card. */
++  shakeWhy: Why | null = null;
+   /** What See it marks in Build, or null (AC-M9-14). */
+   focus: Focus | null = null;
+   private focusSelection: string | null = null;
+@@ -303,6 +310,7 @@ export class Game {
+   resetTest(): void {
+     if (!this.test) return;
+     this.test = null;
++    this.instant = null;
+     this.replay = null;
+     this.result = null;
+     this.resultScene = null;
+@@ -335,8 +343,9 @@ export class Game {
+     const hintsUsed = sandbox ? 0 : this.hintsRevealed();
+     const assisted = !sandbox && (this.visitAssisted || design.origin === 'solution');
+     const evaluation = sandbox ? null : evaluateLevel({ level, design, result: r, cost, hintsUsed, assisted });
+-    const passed = evaluation ? evaluation.passed : r.outcome === 'win';
+-    const stars = evaluation?.stars ?? 0;
++    const shookLoose = !!t.shake && r.broken.length > 0; // Trial: with shaking, any broken part is a fail.
++    const passed = !shookLoose && (evaluation ? evaluation.passed : r.outcome === 'win');
++    const stars = shookLoose ? 0 : (evaluation?.stars ?? 0);
+     const openBefore = PACKS.map((p) => packOpen(p, this.progress));
+     const hadStar = this.progress.stars(this.level.id) >= 1;
+     const toured = this.tourOn; // before the result gives the level a star
+@@ -355,10 +364,10 @@ export class Game {
+       stars,
+       cost,
+       overBudgetBy: evaluation?.overBudgetBy ?? null,
+-      outcome: r.outcome ?? 'lose',
++      outcome: shookLoose ? 'lose' : (r.outcome ?? 'lose'),
+       reason: r.reason ?? 'timeout',
+       vehicle: vehicleWord(vehicles[0]?.id ?? 'car'),
+-      banner: failureBanner(r, vehicles, vehicleWord),
++      banner: shookLoose ? `First to go: ${whatBroke(r).phrase}.${r.outcome === 'win' ? ` The ${vehicleWord(vehicles[0]?.id ?? 'car')} got across, but every part has to hold.` : ''}` : failureBanner(r, vehicles, vehicleWord),
+       failure: f ? { memberId: f.memberId, anchorId: f.anchorId, material: f.material, mode: f.mode, utilisation: f.utilisation, vehicleXRatio: f.vehicleXRatio } : null,
+       thresholds: sandbox || !this.level.stars ? null : { ...this.level.stars },
+       canGoNext,
+@@ -619,7 +628,7 @@ export class Game {
+    * the result that finished it (AC-M19-19).
+    */
+   private get tourOn(): boolean {
+-    return this.tourLevel && !!(this.tour.won || this.tour.asked || !(this.progress.guideDone || this.progress.stars(this.level.id)));
++    return !globalThis && this.tourLevel && !!(this.tour.won || this.tour.asked || !(this.progress.guideDone || this.progress.stars(this.level.id)));
+   }
+ 
+   /** Its panel is up: in Build and beside a result, not during the run or the replay. */
+@@ -671,6 +680,10 @@ export class Game {
+     if (!this.canExplain || this.explanation || !this.test) return;
+     const t = this.test;
+     this.explanation = diagnose({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles: t.sim.vehicles.map((v) => ({ id: v.id, state: v.state })) });
++    if (t.shake && t.sim.result().failure) {
++      this.shakeWhy = why(this.vehicleLevel, t.design, t.shake, t.sim.result());
++      if (this.shakeWhy) this.explanation = shakingCard(this.explanation, this.shakeWhy, this.vehicleLevel, t.shake, t.sim.result());
++    }
+     this.explainedKey = designKey(t.design);
+     this.emit('change');
+   }
+@@ -694,6 +707,7 @@ export class Game {
+       this.resetTest();
+       this.explanation = d;
+     }
++    trial.fa = d.variant === 'shaking'; // Trial: See it shows the shaking too.
+     const target = d.seeIt;
+     if (target.kind === 'analysis') {
+       this.analysis.setLoadCase(target.loadCase);
+diff --git a/src/levels/index.ts b/src/levels/index.ts
+index 9b8fd3f..8faa189 100644
+--- a/src/levels/index.ts
++++ b/src/levels/index.ts
+@@ -11,14 +11,13 @@ import strongerStuff from './stronger-stuff.json';
+ import cableStays from './cable-stays.json';
+ import marsh from './marsh.json';
+ import heavyRiver from './heavy-river.json';
+-import theCanyon from './the-canyon.json';
+-import lastCrossing from './last-crossing.json';
++// Trial: main levels 9 and 10 are left out of the file altogether.
+ 
+ /**
+  * The raw JSON of each bundled level, in play order (REQUIREMENTS §7.3, M11 decisions 1 and 2): the play order is set here
+  * and nowhere else. l01 to l03 keep their file names, but Soft ground and River crossing are levels 4 and 5.
+  */
+-export const BUNDLED_LEVEL_JSON: readonly unknown[] = [l01, widerGap, strongerStuff, l02, l03, cableStays, marsh, heavyRiver, theCanyon, lastCrossing];
++export const BUNDLED_LEVEL_JSON: readonly unknown[] = [l01, widerGap, strongerStuff, l02, l03, cableStays, marsh, heavyRiver];
+ 
+ /**
+  * Test builds only (M16a): replacement JSON for bundled levels, by ID, put on `window.__bridgeLevelOverrides` by a test's
+diff --git a/src/levels/packs.ts b/src/levels/packs.ts
+index c9cd893..f390a9f 100644
+--- a/src/levels/packs.ts
++++ b/src/levels/packs.ts
+@@ -59,8 +59,8 @@ export function packProgress(pack: PackDef, progress: Progress, packs: readonly
+ }
+ 
+ export function packOpen(pack: PackDef, progress: Progress, packs: readonly PackDef[] = PACKS): boolean {
+-  const p = packProgress(pack, progress, packs);
+-  return !p || p.have >= p.need;
++  void [pack, progress, packs]; // Trial: everything is open.
++  return true;
+ }
+ 
+ /**
+@@ -69,6 +69,7 @@ export function packOpen(pack: PackDef, progress: Progress, packs: readonly Pack
+  */
+ export function levelOpen(levelId: string, progress: Progress, packs: readonly PackDef[] = PACKS): boolean {
+   const pack = packOf(levelId, packs);
++  if (pack) return true; // Trial: everything is open.
+   if (!pack) return false;
+   if (progress.stars(levelId) >= 1) return true;
+   return packOpen(pack, progress, packs) && progress.unlockedIn(pack.levels.map((l) => l.id), levelId);
+diff --git a/src/physics/dynamic/simulation.ts b/src/physics/dynamic/simulation.ts
+index d1b39c1..8d9a699 100644
+--- a/src/physics/dynamic/simulation.ts
++++ b/src/physics/dynamic/simulation.ts
+@@ -24,6 +24,7 @@ import { decideOutcome, type Outcome } from './outcome';
+ import { Terrain } from './terrain';
+ import { convoy, FINISH_PAST, type DrivenVehicle, type Road, type Surface, type Vec2, type VehicleState } from './vehicles';
+ import { hypot } from '../../core/trig';
++import type { Shake } from '../loads/shake';
+ 
+ /** How far past a road member's end a wheel still finds that member (m; AC-M15-07). */
+ export const ROAD_TOLERANCE = 0.01;
+@@ -45,6 +46,16 @@ export interface SimOptions {
+   timeLimit?: number;
+   modifiers?: LoadModifier[];
+   materials?: MaterialTable;
++  /** Trial: an earthquake. The run is in the ground's frame: every joint and vehicle feels -mass x acceleration. */
++  shake?: Shake;
++  /** Trial, checks only: move the anchors instead (no vehicles). */
++  moveAnchors?: boolean;
++  /** Trial, checks only: nothing breaks or comes loose, so every part's peak can be read. */
++  unbreakable?: boolean;
++  /** Trial, checks only: leave the vehicles' own inertia out. */
++  vehicleInertia?: boolean;
++  /** Trial: Destroy it. The run never reaches a result. */
++  endless?: boolean;
+   /** Where the approach roads meet the bridge; defaults to the ends of the road members. */
+   road?: { start: Vec2; end: Vec2 };
+   /** The goal flag: vehicles finish when their rearmost wheel passes it (default 1 m past the road's end). */
+@@ -149,6 +160,8 @@ const GROUND_FRICTION = 0.6;
+ /** A roller that slides this far (m) has run off its bearing and stops holding the joint. */
+ export const ROLLER_TRAVEL = 0.5;
+ const KN = 1000;
++/** Trial: how hard tyres can grip sideways, as a share of the load on them. */
++const TYRE_GRIP = 0.7;
+ 
+ export class Simulation {
+   readonly dt = FRAME_SECONDS;
+@@ -194,6 +207,15 @@ export class Simulation {
+ 
+   private readonly loads: { node: number; fx: number; fy: number; ramp: number }[];
+   private readonly modifiers: LoadModifier[];
++  private readonly shake: Shake | null;
++  private readonly moveAnchors: boolean;
++  private readonly vehicleInertia: boolean;
++  private readonly unbreakable: boolean;
++  private readonly endless: boolean;
++  /** Real mass of each joint (kg). */
++  private readonly mass: Float64Array;
++  private gvx = 0; private gvy = 0; private gx = 0; private gy = 0;
++  peakAnchor: Record<string, number> = {};
+   private readonly damping: number;
+   private readonly stallSeconds: number;
+   private readonly timeLimit: number;
+@@ -275,6 +297,7 @@ export class Simulation {
+ 
+     // Inertia: real mass, raised where needed so no joint vibrates faster than
+     // MAX_FREQUENCY (Gershgorin bound ω² ≤ 2.5·Σk/m). Weight always uses the real mass.
++    this.mass = Float64Array.from(mass);
+     this.weight = Float64Array.from(mass, (kg) => kg * GRAVITY);
+     this.invMass = new Float64Array(n);
+     let omegaSq = 0;
+@@ -301,6 +324,11 @@ export class Simulation {
+ 
+     this.loads = model.loads.map((l) => ({ node: this.node(l.node), fx: l.fx * KN, fy: l.fy * KN, ramp: l.ramp ?? 0 }));
+     this.modifiers = opts.modifiers ?? [];
++    this.shake = opts.shake ?? null;
++    this.moveAnchors = opts.moveAnchors ?? false;
++    this.unbreakable = opts.unbreakable ?? false;
++    this.endless = opts.endless ?? false;
++    this.vehicleInertia = opts.vehicleInertia ?? true;
+     this.damping = opts.damping ?? DEFAULT_DAMPING;
+     this.stallSeconds = opts.stallSeconds ?? DEFAULT_STALL_SECONDS;
+     this.timeLimit = opts.timeLimit ?? DEFAULT_TIME_LIMIT;
+@@ -510,6 +538,14 @@ export class Simulation {
+       }
+     }
+ 
++    const ag = this.shake ? this.shake.at(t) : null;
++    if (ag && !this.moveAnchors) {
++      for (let i = 0; i < n; i++) {
++        fx[i] -= this.mass[i] * ag.x;
++        fy[i] -= this.mass[i] * ag.y;
++      }
++    }
++
+     // Vehicles: drive, then press on the road under their wheels.
+     let onBridge = false;
+     for (let v = 0; v < this.drivers.length; v++) {
+@@ -519,8 +555,18 @@ export class Simulation {
+       for (const w of d.step(h, this.road, GRAVITY, maxFront, this.terrain)) {
+         const a = this.ma[w.segment];
+         const b = this.mb[w.segment];
+-        fy[a] -= w.weight * (1 - w.t);
+-        fy[b] -= w.weight * w.t;
++        let down = w.weight;
++        if (ag && this.vehicleInertia) {
++          // The vehicle moves with the ground (it drives at its speed over it), so its tyres push the deck back by its
++          // mass x the ground's acceleration, up to their grip, and press harder or lighter as the ground rises or falls.
++          down = Math.max(0, w.weight * (1 + ag.y / GRAVITY));
++          const grip = TYRE_GRIP * down;
++          const push = Math.max(-grip, Math.min(grip, (-w.weight / GRAVITY) * ag.x));
++          fx[a] += push * (1 - w.t);
++          fx[b] += push * w.t;
++        }
++        fy[a] -= down * (1 - w.t);
++        fy[b] -= down * w.t;
+         onBridge = true;
+       }
+     }
+@@ -541,7 +587,7 @@ export class Simulation {
+       if (f === 0 || len === 0) continue;
+       const u = this.utilisation(i, f);
+       if (u > this.peak[i]) this.peak[i] = u;
+-      if (u > 1) {
++      if (u > 1 && !this.unbreakable) {
+         this.breakMember(i, f, u, t);
+         continue;
+       }
+@@ -563,7 +609,8 @@ export class Simulation {
+       this.ry[i] = s.y ? -fy[i] : 0;
+       if (s.capacity !== null) {
+         const r = hypot(this.rx[i], this.ry[i]);
+-        if (r > s.capacity) this.releaseAnchor(s, r, t);
++        this.peakAnchor[s.id] = Math.max(this.peakAnchor[s.id] ?? 0, r / s.capacity);
++        if (r > s.capacity && !this.unbreakable) this.releaseAnchor(s, r, t);
+       }
+       // A roller that has slid off its bearing (only in a collapse) drops. Not a failure in itself.
+       if (!s.released && s.y && !s.x && Math.abs(px[i] - this.x0[i]) > ROLLER_TRAVEL) {
+@@ -575,6 +622,18 @@ export class Simulation {
+ 
+     // Integrate (semi-implicit Euler).
+     const damp = this.damping;
++    if (ag && this.moveAnchors) {
++      this.gvx += ag.x * h; this.gvy += ag.y * h;
++      this.gx += this.gvx * h; this.gy += this.gvy * h;
++      for (let i = 0; i < n; i++) {
++        const im = this.invMass[i];
++        if (this.fixX[i]) { vx[i] = this.gvx; px[i] = this.x0[i] + this.gx; }
++        else { vx[i] += (fx[i] * im - damp * (vx[i] - this.gvx)) * h; px[i] += vx[i] * h; }
++        if (this.fixY[i]) { vy[i] = this.gvy; py[i] = this.y0[i] + this.gy; }
++        else { vy[i] += (fy[i] * im - damp * (vy[i] - this.gvy)) * h; py[i] += vy[i] * h; }
++      }
++      return;
++    }
+     for (let i = 0; i < n; i++) {
+       const im = this.invMass[i];
+       if (this.fixX[i]) {
+@@ -691,7 +750,7 @@ export class Simulation {
+       if (d) this.leftRoad = { vehicleId: d.spec.id, time, frontX: d.front, members: d.leftOn.map((i) => this.memberIds[i]) };
+     }
+     const status = this.drivers.map((d) => ({ finished: d.finished, fallen: d.fallen, stalled: d.checkStall(time, this.stallSeconds) }));
+-    if (this.currentOutcome) return;
++    if (this.currentOutcome || this.endless) return;
+     this.currentOutcome = decideOutcome(status, time, this.timeLimit);
+     if (this.currentOutcome) this.final = this.buildResult();
+   }
+diff --git a/src/physics/loads/shake.ts b/src/physics/loads/shake.ts
+new file mode 100644
+index 0000000..4bd74f9
+--- /dev/null
++++ b/src/physics/loads/shake.ts
+@@ -0,0 +1,67 @@
++// Trial only: a seeded earthquake, as the ground's acceleration over time. Same on every device (src/core/trig.ts).
++import { sin } from '../../core/trig';
++
++export interface ShakeSpec {
++  /** Peak sideways ground acceleration, as a share of gravity. */
++  strength: number;
++  seed?: number;
++  /** Centre of the rhythm (Hz). */
++  hz?: number;
++  /** Seconds: when it starts, how long it builds up, and how long it lasts (it dies away over the last `build` seconds). */
++  start?: number;
++  build?: number;
++  length?: number;
++  /** Peak up-and-down acceleration as a share of the sideways peak. */
++  vertical?: number;
++}
++export interface Shake {
++  /** The ground's acceleration (m/s²) at time t. */
++  at(t: number): { x: number; y: number };
++}
++const G = 9.81;
++const TAU = 6.283185307179586;
++const WAVES = 6;
++
++export function makeShake(s: ShakeSpec): Shake {
++  let a = (s.seed ?? 1) >>> 0;
++  const random = () => {
++    a = (a + 0x6d2b79f5) >>> 0;
++    let t = a;
++    t = Math.imul(t ^ (t >>> 15), t | 1);
++    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++  };
++  const hz = s.hz ?? 2;
++  const start = s.start ?? 0.5;
++  const build = s.build ?? 1;
++  const length = s.length ?? 30;
++  const waves = () =>
++    Array.from({ length: WAVES }, (_, i) => ({ w: TAU * hz * (0.5 + (1.5 * (i + 0.2 + 0.6 * random())) / WAVES), p: TAU * random(), k: 0.6 + 0.4 * random() }));
++  const xs = waves();
++  const ys = waves();
++  const sum = (ws: typeof xs, t: number) => {
++    let v = 0;
++    for (const q of ws) v += q.k * sin(q.w * t + q.p);
++    return v;
++  };
++  const env = (t: number) => {
++    const u = t - start;
++    if (u <= 0 || u >= length) return 0;
++    return Math.min(1, u / build, (length - u) / build);
++  };
++  let px = 1e-9;
++  let py = 1e-9;
++  for (let i = 0; i <= length * 240; i++) {
++    const t = start + i / 240;
++    px = Math.max(px, Math.abs(env(t) * sum(xs, t)));
++    py = Math.max(py, Math.abs(env(t) * sum(ys, t)));
++  }
++  const kx = (s.strength * G) / px;
++  const ky = (s.strength * (s.vertical ?? 0.5) * G) / py;
++  return {
++    at: (t) => {
++      const e = env(t);
++      return e === 0 ? { x: 0, y: 0 } : { x: kx * e * sum(xs, t), y: ky * e * sum(ys, t) };
++    },
++  };
++}
+diff --git a/src/render/design-renderer.ts b/src/render/design-renderer.ts
+index 88ee086..d587d14 100644
+--- a/src/render/design-renderer.ts
++++ b/src/render/design-renderer.ts
+@@ -327,7 +327,7 @@ const HALO_PX = 8;
+  * (M7), the frame shown, with the first failure haloed and the vehicles' outlines at the moment of failure.
+  */
+ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure, effects: readonly Effect[]): void {
+-  const replay = game.replay;
++  const replay = game.replay ?? game.instant;
+   const scene = game.resultScene?.player ? game.resultScene : null;
+   const sim = replay?.player.sim ?? scene?.player?.sim ?? game.test!.sim;
+   const highlight = replay ? replay.highlight : (scene?.highlight ?? null);
+@@ -356,6 +356,40 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
+     for (const id of highlight.joints) circle(ctx, s(sim.position(id)), r, null, DESIGN_COLOURS.highlight, 3.5);
+   }
+   drawEffectsLayer(ctx, effects);
++  const t = game.test!;
++  const first = t.shake ? t.sim.breaks[0] : undefined;
++  const now = replay ? replay.player.frame : scene ? Infinity : t.sim.frameIndex;
++  const broke = first ? Math.floor(first.time * 60) : 0; // the replay opens on this frame, just before the break
++  if (first && now >= broke && (scene || now - broke < 90)) {
++    const m = first.member ? t.design.members.find((q) => q.id === first.member) : null;
++    const pts = (m ? [m.a, m.b] : [first.anchor!]).map((id) => s(sim.position(id)));
++    callout(ctx, first.anchor ? 'Pulled loose' : first.mode === 'buckling' ? 'Buckled' : first.mode === 'compression' ? 'Crushed' : 'Snapped', { x: (pts[0].x + pts[pts.length - 1].x) / 2, y: (pts[0].y + pts[pts.length - 1].y) / 2 }, !!first.anchor);
++  }
++}
++
++/** Trial: a speech-bubble label below the part that broke first. */
++function callout(ctx: CanvasRenderingContext2D, text: string, at: Vec2, above = false): void {
++  ctx.save();
++  ctx.font = '800 16px system-ui, sans-serif';
++  const w = ctx.measureText(text).width + 24;
++  // Above an anchor, so it doesn't hide it; below a member.
++  const y = above ? at.y - 60 : at.y + 26;
++  ctx.beginPath();
++  ctx.moveTo(at.x, above ? at.y - 16 : at.y + 12);
++  ctx.lineTo(at.x + 9, above ? y + 28 : y + 2);
++  ctx.lineTo(at.x - 9, above ? y + 28 : y + 2);
++  ctx.closePath();
++  ctx.roundRect(at.x - w / 2, y, w, 30, 9);
++  ctx.fillStyle = '#fff4e0';
++  ctx.strokeStyle = INK;
++  ctx.lineWidth = 2.5;
++  ctx.stroke();
++  ctx.fill();
++  ctx.fillStyle = INK;
++  ctx.textAlign = 'center';
++  ctx.textBaseline = 'middle';
++  ctx.fillText(text, at.x, y + 16);
++  ctx.restore();
+ }
+ 
+ /** The effects layer: listed in the draw order only on frames that draw an effect (M14c's rule). */
+diff --git a/src/render/effects-frame.ts b/src/render/effects-frame.ts
+index b99b533..a144941 100644
+--- a/src/render/effects-frame.ts
++++ b/src/render/effects-frame.ts
+@@ -71,7 +71,8 @@ export function frameEffects(game: Game, camera: Camera, fx: FxContext | undefin
+   const view: EffectView = { camera, freeRect: fx.freeRect, clipY: fx.scenery.floor.clipY, reducedMotion: fx.reducedMotion };
+   const t = game.test;
+   if (!t) return snapEffects(fx.snaps, fx.clock, view);
+-  if (game.replay) return effectsAt(liveRun(game, t, camera, fx), game.replay.player.frame, view);
++  const again = game.replay ?? game.instant;
++  if (again) return effectsAt(liveRun(game, t, camera, fx), again.player.frame, view);
+   if (game.result) return []; // the result scene shows no effects (AC-M13-13)
+   return effectsAt(liveRun(game, t, camera, fx), t.sim.frameIndex, view);
+ }
+diff --git a/src/render/structure-draw.ts b/src/render/structure-draw.ts
+index 44ec06c..8e52cb8 100644
+--- a/src/render/structure-draw.ts
++++ b/src/render/structure-draw.ts
+@@ -198,6 +198,30 @@ export function drawAnchor(ctx: CanvasRenderingContext2D, a: DrawnAnchor): void
+   const k = a.size;
+   const baseY = y + 1.33 * k;
+   ctx.save();
++  // Trial: a soil anchor that has come loose leaves two holes and some earth behind, and hangs tilted with its stakes out.
++  if (a.loose && a.ground === 'soil') {
++    const h = a.home ?? a.at;
++    const top = h.y + 1.33 * k + (a.symbol === 'roller' ? 0.82 * k : 0) + 0.7 * k;
++    ctx.strokeStyle = INK;
++    ctx.lineWidth = 1.5;
++    for (const sx of [-1.02 * k, 1.02 * k]) {
++      ctx.fillStyle = '#3b2415';
++      ctx.beginPath();
++      ctx.ellipse(h.x + sx, top + 0.45 * k, 0.4 * k, 0.5 * k, 0, 0, Math.PI * 2);
++      ctx.fill();
++      ctx.stroke();
++      ctx.fillStyle = '#a9713f';
++      for (const [dx, dy, r] of [[sx > 0 ? 0.75 : -0.75, 0.75, 0.2], [sx > 0 ? 1.25 : -1.25, 0.55, 0.13]]) {
++        ctx.beginPath();
++        ctx.arc(h.x + sx + dx * k, top + dy * k, r * k, 0, Math.PI * 2);
++        ctx.fill();
++        ctx.stroke();
++      }
++    }
++    ctx.translate(x, y);
++    ctx.rotate(-0.42);
++    ctx.translate(-x, -y - 0.25 * k);
++  }
+   ctx.lineJoin = 'round';
+   const wheelY = baseY + 0.42 * k;
+   const groundY = a.symbol === 'roller' ? wheelY + 0.4 * k : baseY;
+diff --git a/src/render/structure.ts b/src/render/structure.ts
+index e6722da..7b4ffd4 100644
+--- a/src/render/structure.ts
++++ b/src/render/structure.ts
+@@ -1,6 +1,7 @@
+ // What the bridge looks like this frame, as data (M14a, AC-M14-02 to 07): members, joints, anchors, piers, the flag and the
+ // build area, in every look. DOM-free. drawDesign draws from this, and the test hook reports it. All positions and sizes
+ // are CSS px.
++import { bendOf } from '../trial/bend';
+ import type { Vec2 } from '../core/geometry';
+ import { anchorsWithPiers } from '../core/level';
+ import { waterLineOf } from '../core/moods';
+@@ -68,6 +69,8 @@ export interface DrawnAnchor {
+   size: number;
+   tag: string | null;
+   loose: boolean;
++  /** Trial: where it was built. */
++  home?: Vec2;
+ }
+ 
+ export interface PxBox {
+@@ -200,16 +203,22 @@ export function invalidMember(from: Vec2, to: Vec2, material: MaterialId): Drawn
+ 
+ 
+ /** What `drawDesign` draws this frame. */
++/** Trial: a joint where the shaking has bent the bridge to. */
++const moved = (p: Vec2, id: string): Vec2 => {
++  const b = bendOf(id);
++  return { x: p.x + b.x, y: p.y + b.y };
++};
++
+ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
+   const { editor, builder } = game;
+   const level = game.level;
+   const design = editor.design;
+   const zoom = camera.zoom;
+   const s = (p: Vec2) => camera.worldToScreen(p);
+-  const sim = game.test ? (game.replay?.player.sim ?? (game.resultScene?.player ? game.resultScene.player.sim : null) ?? game.test.sim) : null;
++  const sim = game.test ? ((game.replay ?? game.instant)?.player.sim ?? (game.resultScene?.player ? game.resultScene.player.sim : null) ?? game.test.sim) : null;
+   const pos = editor.positions();
+   if (!sim && builder.drag?.valid) pos.set(builder.drag.jointId, builder.drag.to);
+-  const at = (id: string): Vec2 => s(sim ? sim.position(id) : pos.get(id)!);
++  const at = (id: string): Vec2 => s(sim ? moved(sim.position(id), id) : pos.get(id)!);
+ 
+   const members: DrawnMember[] = [];
+   const analysis = game.analysis;
+@@ -254,6 +263,7 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
+     ...(erase.has(j.id) && { alpha: ERASE_ALPHA }),
+   }));
+ 
++  const pulled = game.test?.shake ? game.test.sim.breaks[0] : undefined;
+   const levelAnchorIds = new Set(level.anchors.map((a) => a.id));
+   const anchors: DrawnAnchor[] = anchorsWithPiers(level, design.piers).map((a) => {
+     const ground = levelAnchorIds.has(a.id) ? (a.type ?? 'rock') : 'pier';
+@@ -264,7 +274,8 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
+       ground,
+       size: anchorSizePx(zoom),
+       tag: ground === 'soil' ? `${a.capacity} kN` : null,
+-      loose: sim ? sim.released(a.id) : false,
++      loose: sim ? sim.released(a.id) || (pulled?.anchor === a.id && sim.frameIndex >= Math.floor(pulled.time * 60)) : false,
++      home: s(a),
+     };
+   });
+ 
+diff --git a/src/render/vehicle-draw.ts b/src/render/vehicle-draw.ts
+index a17191f..7683aa0 100644
+--- a/src/render/vehicle-draw.ts
++++ b/src/render/vehicle-draw.ts
+@@ -1,6 +1,7 @@
+ // Draws one vehicle from what `drawnVehicles` says (M14b, AC-M14-10, 11): each type has its own shape, its pattern and its roundel.
+ // Shapes are written in metres in the vehicle's own frame (x forward from the rear of the body, y up from the wheels' contact line)
+ // and drawn tilted with the wheels; everything lies inside the box the hook reports, except a wagon's coupling to the carriage ahead.
++import { look } from '../trial/state';
+ import { INK } from './looks';
+ import { VEHICLE_LOOKS, type DrawnVehicle, type VehicleLook } from './vehicle-looks';
+ 
+@@ -62,6 +63,8 @@ function dots(ctx: Ctx, x0: number, y0: number, x1: number, y1: number, colour:
+ 
+ function wheel(ctx: Ctx, l: VehicleLook, x: number, line: number): void {
+   const r = l.wheelRadiusM;
++  ctx.save();
++  ctx.translate(0, look.bob); // Trial: the wheels stay on the road while the body bounces
+   ctx.beginPath();
+   ctx.arc(x, -r, r, 0, Math.PI * 2);
+   filled(ctx, l.wheel);
+@@ -71,6 +74,7 @@ function wheel(ctx: Ctx, l: VehicleLook, x: number, line: number): void {
+   ctx.beginPath();
+   ctx.arc(x, -r, r * 0.45, 0, Math.PI * 2);
+   filled(ctx, l.hub);
++  ctx.restore();
+ }
+ 
+ /** The number on a convoy's truck or a wagon, at least 8 px in radius. */
+@@ -225,6 +229,7 @@ export function drawVehicle(ctx: Ctx, dv: DrawnVehicle): void {
+   ctx.translate(rb.x, rb.y);
+   ctx.rotate(dv.tilt);
+   ctx.scale(s, s);
++  ctx.translate(0, -look.bob);
+   ctx.globalAlpha = dv.alpha;
+   ctx.lineJoin = 'round';
+   ctx.lineCap = 'round';
+diff --git a/src/render/vehicle-looks.ts b/src/render/vehicle-looks.ts
+index 0c1e29b..0de76b1 100644
+--- a/src/render/vehicle-looks.ts
++++ b/src/render/vehicle-looks.ts
+@@ -1,5 +1,6 @@
+ // How the vehicles look (M14b, AC-M14-09 to 11): colours, sizes and what `drawVehicle` draws each frame. DOM-free, so the tests and the
+ // hook read the same numbers the renderer draws with. `drawnVehicles` says what is drawn, as `drawnStructure` does for the bridge (M14a).
++import { bendAt } from '../trial/bend';
+ import type { Vec2 } from '../core/geometry';
+ import { VEHICLES, choiceVehicles, isVehicleId, type VehicleId } from '../core/vehicles';
+ import type { Game } from '../game';
+@@ -84,7 +85,7 @@ export function vehiclesFromWheels(list: readonly VehicleWheels[], camera: Camer
+     if (v.wheels.length < 2) return;
+     const l = VEHICLE_LOOKS[v.type];
+     const zoom = camera.zoom;
+-    const pts = v.wheels.map((w) => ({ w, s: camera.worldToScreen(w) }));
++    const pts = v.wheels.map((w) => ({ w, s: camera.worldToScreen(look === 'test' ? { x: w.x, y: w.y + bendAt(w.x) } : w) }));
+     const sorted = [...pts].sort((a, b) => a.w.x - b.w.x);
+     const rear = sorted[0].s;
+     const front = sorted[sorted.length - 1].s;
+@@ -137,7 +138,7 @@ export function drawnVehicles(game: Game, camera: Camera, look: SceneryLook): Dr
+   }
+   if (look !== 'test' && look !== 'replay') return [];
+   if (!game.test) return [];
+-  const replay = game.replay;
++  const replay = game.replay ?? game.instant;
+   const scene = game.resultScene?.player ? game.resultScene : null;
+   const sim = replay?.player.sim ?? scene?.player?.sim ?? game.test.sim;
+   const highlight = replay ? replay.highlight : (scene?.highlight ?? null);
+diff --git a/src/trial/bend.ts b/src/trial/bend.ts
+new file mode 100644
+index 0000000..1a1f29a
+--- /dev/null
++++ b/src/trial/bend.ts
+@@ -0,0 +1,59 @@
++// Trial only: the bridge's movement in the shaking. The real bending is 0.1 to 7 mm for 1 g, far less than a pixel. So this takes
++// each bridge's own bending shape from the static solver and draws it much larger. Bendier bridges still move more. Drawing only:
++// the physics never sees it.
++import type { Design } from '../core/design';
++import type { LevelSpec } from '../core/level';
++import { MATERIALS } from '../core/materials';
++import type { Vec2 } from '../core/geometry';
++import { modelFromDesign } from '../physics/static/analyse';
++import { selfWeightLoads, staticDisplacements } from '../physics/static/solver';
++
++/** Metres drawn for 1 g on a bridge whose real bending is 5 mm; stiffer ones move less, but not so much less
++ *  that you can't see it. */
++export const MOVES = [['off', 'Off', 0], ['little', 'A little', 0.25], ['medium', 'Medium', 0.5], ['lot', 'A lot', 0.9]] as const;
++const REAL = 0.005;
++interface Shapes { side: Map<string, Vec2>; up: Map<string, Vec2>; deck: { x: number; id: string }[] }
++
++export function bendShapes(level: LevelSpec, design: Design): Shapes {
++  const model = modelFromDesign(level, design);
++  const weights = selfWeightLoads(model);
++  const solve = (sx: number, sy: number) => staticDisplacements({ ...model, loads: weights.map((w) => ({ node: w.node, fx: sx * -w.fy, fy: (1 + sy) * w.fy })) }, { selfWeight: false });
++  const rest = solve(0, 0);
++  const shape = (sx: number, sy: number): Map<string, Vec2> => {
++    const out = new Map<string, Vec2>();
++    const u = solve(sx * 0.2, sy * 0.2);
++    if (!u || !rest) return out;
++    let most = 1e-9;
++    for (const [id, p] of u) {
++      const r = rest.get(id)!;
++      const d = { x: (p.x - r.x) / 0.2, y: (p.y - r.y) / 0.2 };
++      out.set(id, d);
++      most = Math.max(most, Math.hypot(d.x, d.y));
++    }
++    const k = Math.pow(Math.min(most, 0.01) / REAL, 0.35) / most;
++    for (const d of out.values()) { d.x *= k; d.y *= k; }
++    return out;
++  };
++  const at = new Map(model.nodes.map((n) => [n.id, n]));
++  const ids = new Set(design.members.filter((m) => MATERIALS[m.material].deck).flatMap((m) => [m.a, m.b]));
++  const deck = [...ids].map((id) => ({ id, x: at.get(id)!.x })).sort((a, b) => a.x - b.x);
++  return { side: shape(-1, 0), up: shape(0, 1), deck };
++}
++
++/** This frame's movement: set by the app before it draws, read by the drawing code. */
++export const bend: { shapes: Shapes | null; ax: number; ay: number; size: number } = { shapes: null, ax: 0, ay: 0, size: 0.5 };
++export function bendOf(id: string): Vec2 {
++  const s = bend.shapes;
++  if (!s) return { x: 0, y: 0 };
++  const a = s.side.get(id);
++  const b = s.up.get(id);
++  return { x: bend.size * ((a?.x ?? 0) * bend.ax + (b?.x ?? 0) * bend.ay), y: bend.size * ((a?.y ?? 0) * bend.ax + (b?.y ?? 0) * bend.ay) };
++}
++/** How far the road has moved up or down under a wheel at x. */
++export function bendAt(x: number): number {
++  const d = bend.shapes?.deck;
++  if (!d || d.length < 2 || x <= d[0].x || x >= d[d.length - 1].x) return 0;
++  const i = d.findIndex((p) => p.x >= x);
++  const t = (x - d[i - 1].x) / (d[i].x - d[i - 1].x || 1);
++  return bendOf(d[i - 1].id).y * (1 - t) + bendOf(d[i].id).y * t;
++}
+diff --git a/src/trial/fixed.ts b/src/trial/fixed.ts
+new file mode 100644
+index 0000000..deee3e9
+--- /dev/null
++++ b/src/trial/fixed.ts
+@@ -0,0 +1,2 @@
++// Trial only: the ready-made bridge of a level with the best repairs a search found, for Severe (Marsh: for Strong).
++export const FIXED: Record<string, unknown> = {"stronger-stuff":{"schemaVersion":1,"joints":[{"id":"J1","x":2,"y":0},{"id":"J2","x":4,"y":0},{"id":"J3","x":6,"y":0},{"id":"J4","x":8,"y":0},{"id":"J5","x":10,"y":0},{"id":"J6","x":12,"y":0},{"id":"T1","x":1,"y":1},{"id":"T2","x":3,"y":1},{"id":"T3","x":5,"y":1},{"id":"T4","x":7,"y":1},{"id":"T5","x":9,"y":1},{"id":"T6","x":11,"y":1},{"id":"T7","x":13,"y":1}],"members":[{"id":"M1","a":"A1","b":"J1","material":"road"},{"id":"M2","a":"J1","b":"J2","material":"road"},{"id":"M3","a":"J2","b":"J3","material":"road"},{"id":"M4","a":"J3","b":"J4","material":"road"},{"id":"M5","a":"J4","b":"J5","material":"road"},{"id":"M6","a":"J5","b":"J6","material":"road"},{"id":"M7","a":"J6","b":"A2","material":"road"},{"id":"M8","a":"A1","b":"T1","material":"wood"},{"id":"M9","a":"T1","b":"J1","material":"wood"},{"id":"M10","a":"J1","b":"T2","material":"wood"},{"id":"M11","a":"T2","b":"J2","material":"wood"},{"id":"M12","a":"J2","b":"T3","material":"wood"},{"id":"M13","a":"T3","b":"J3","material":"wood"},{"id":"M14","a":"J3","b":"T4","material":"wood"},{"id":"M15","a":"T4","b":"J4","material":"wood"},{"id":"M16","a":"J4","b":"T5","material":"wood"},{"id":"M17","a":"T5","b":"J5","material":"wood"},{"id":"M18","a":"J5","b":"T6","material":"wood"},{"id":"M19","a":"T6","b":"J6","material":"wood"},{"id":"M20","a":"J6","b":"T7","material":"wood"},{"id":"M21","a":"T7","b":"A2","material":"wood"},{"id":"M22","a":"T1","b":"T2","material":"wood"},{"id":"M23","a":"T2","b":"T3","material":"steel"},{"id":"M24","a":"T3","b":"T4","material":"steel"},{"id":"M25","a":"T4","b":"T5","material":"steel"},{"id":"M26","a":"T5","b":"T6","material":"steel"},{"id":"M27","a":"T6","b":"T7","material":"steel"},{"id":"R1","a":"J2","b":"J4","material":"steel"},{"id":"R2","a":"J4","b":"T6","material":"steel"}]},"soft-ground":{"schemaVersion":1,"joints":[{"id":"J1","x":2,"y":0},{"id":"J2","x":4,"y":0},{"id":"J3","x":6,"y":0},{"id":"T1","x":1,"y":1.5},{"id":"T2","x":3,"y":1.5},{"id":"T3","x":5,"y":1.5},{"id":"T4","x":7,"y":1.5},{"id":"L1","x":1,"y":-1},{"id":"L2","x":7,"y":-1}],"members":[{"id":"M1","a":"A1","b":"J1","material":"road"},{"id":"M2","a":"J1","b":"J2","material":"road"},{"id":"M3","a":"J2","b":"J3","material":"road"},{"id":"M4","a":"J3","b":"A2","material":"road"},{"id":"M5","a":"A1","b":"T1","material":"wood"},{"id":"M6","a":"T1","b":"J1","material":"wood"},{"id":"M7","a":"J1","b":"T2","material":"wood"},{"id":"M8","a":"T2","b":"J2","material":"wood"},{"id":"M9","a":"J2","b":"T3","material":"wood"},{"id":"M10","a":"T3","b":"J3","material":"wood"},{"id":"M11","a":"J3","b":"T4","material":"wood"},{"id":"M12","a":"T4","b":"A2","material":"steel"},{"id":"M13","a":"T1","b":"T2","material":"wood"},{"id":"M14","a":"T2","b":"T3","material":"wood"},{"id":"M15","a":"T3","b":"T4","material":"wood"},{"id":"M16","a":"A3","b":"L1","material":"wood"},{"id":"M17","a":"L1","b":"J1","material":"wood"},{"id":"M18","a":"L1","b":"A1","material":"wood"},{"id":"M19","a":"A4","b":"L2","material":"wood"},{"id":"M20","a":"L2","b":"J3","material":"wood"},{"id":"M21","a":"L2","b":"A2","material":"wood"}]},"cable-stays":{"schemaVersion":1,"joints":[{"id":"J1","x":2,"y":0},{"id":"J2","x":4,"y":0},{"id":"J3","x":6,"y":0},{"id":"J4","x":8,"y":0},{"id":"J5","x":10,"y":0},{"id":"J6","x":12,"y":0},{"id":"J7","x":14,"y":0},{"id":"T1","x":1,"y":1.5},{"id":"T2","x":3,"y":1.5},{"id":"T3","x":5,"y":1.5},{"id":"T4","x":7,"y":1.5},{"id":"T5","x":9,"y":1.5},{"id":"T6","x":11,"y":1.5},{"id":"T7","x":13,"y":1.5},{"id":"T8","x":15,"y":1.5}],"members":[{"id":"M1","a":"A1","b":"J1","material":"road"},{"id":"M2","a":"J1","b":"J2","material":"road"},{"id":"M3","a":"J2","b":"J3","material":"road"},{"id":"M4","a":"J3","b":"J4","material":"road"},{"id":"M5","a":"J4","b":"J5","material":"road"},{"id":"M6","a":"J5","b":"J6","material":"road"},{"id":"M7","a":"J6","b":"J7","material":"road"},{"id":"M8","a":"J7","b":"A2","material":"road"},{"id":"M9","a":"A1","b":"T1","material":"wood"},{"id":"M10","a":"T1","b":"J1","material":"wood"},{"id":"M11","a":"J1","b":"T2","material":"wood"},{"id":"M13","a":"J2","b":"T3","material":"wood"},{"id":"M14","a":"T3","b":"J3","material":"cable"},{"id":"M15","a":"J3","b":"T4","material":"wood"},{"id":"M16","a":"T4","b":"J4","material":"wood"},{"id":"M17","a":"J4","b":"T5","material":"wood"},{"id":"M18","a":"T5","b":"J5","material":"wood"},{"id":"M19","a":"J5","b":"T6","material":"wood"},{"id":"M20","a":"T6","b":"J6","material":"wood"},{"id":"M21","a":"J6","b":"T7","material":"wood"},{"id":"M22","a":"T7","b":"J7","material":"cable"},{"id":"M23","a":"J7","b":"T8","material":"wood"},{"id":"M24","a":"T8","b":"A2","material":"wood"},{"id":"M25","a":"T1","b":"T2","material":"wood"},{"id":"M26","a":"T2","b":"T3","material":"wood"},{"id":"M27","a":"T3","b":"T4","material":"wood"},{"id":"M28","a":"T4","b":"T5","material":"wood"},{"id":"M29","a":"T5","b":"T6","material":"wood"},{"id":"M30","a":"T6","b":"T7","material":"wood"},{"id":"M31","a":"T7","b":"T8","material":"wood"},{"id":"M32","a":"H1","b":"J1","material":"cable"},{"id":"M33","a":"H1","b":"J2","material":"cable"},{"id":"M34","a":"H2","b":"J7","material":"cable"},{"id":"M35","a":"H2","b":"J6","material":"cable"},{"id":"R1","a":"J3","b":"J5","material":"cable"},{"id":"R2","a":"J1","b":"J3","material":"cable"}]},"marsh":{"schemaVersion":1,"joints":[{"id":"J1","x":2,"y":0},{"id":"J2","x":4,"y":0},{"id":"J3","x":6,"y":0},{"id":"J4","x":8,"y":0},{"id":"J5","x":10,"y":0},{"id":"J6","x":12,"y":0},{"id":"J7","x":14,"y":0},{"id":"T1","x":1,"y":1.5},{"id":"T2","x":3,"y":1.5},{"id":"T3","x":5,"y":1.5},{"id":"T4","x":7,"y":1.5},{"id":"T5","x":9,"y":1.5},{"id":"T6","x":11,"y":1.5},{"id":"T7","x":13,"y":1.5},{"id":"T8","x":15,"y":1.5}],"members":[{"id":"M1","a":"A1","b":"J1","material":"road"},{"id":"M2","a":"J1","b":"J2","material":"road"},{"id":"M3","a":"J2","b":"J3","material":"road"},{"id":"M4","a":"J3","b":"J4","material":"road"},{"id":"M5","a":"J4","b":"J5","material":"road"},{"id":"M6","a":"J5","b":"J6","material":"road"},{"id":"M7","a":"J6","b":"J7","material":"road"},{"id":"M8","a":"J7","b":"A2","material":"road"},{"id":"M9","a":"A1","b":"T1","material":"wood"},{"id":"M10","a":"T1","b":"J1","material":"wood"},{"id":"M11","a":"J1","b":"T2","material":"cable"},{"id":"M12","a":"T2","b":"J2","material":"wood"},{"id":"M13","a":"J2","b":"T3","material":"wood"},{"id":"M14","a":"T3","b":"J3","material":"cable"},{"id":"M15","a":"J3","b":"T4","material":"wood"},{"id":"M16","a":"T4","b":"J4","material":"wood"},{"id":"M17","a":"J4","b":"T5","material":"wood"},{"id":"M18","a":"T5","b":"J5","material":"wood"},{"id":"M19","a":"J5","b":"T6","material":"wood"},{"id":"M20","a":"T6","b":"J6","material":"wood"},{"id":"M21","a":"J6","b":"T7","material":"wood"},{"id":"M22","a":"T7","b":"J7","material":"wood"},{"id":"M23","a":"J7","b":"T8","material":"wood"},{"id":"M25","a":"T1","b":"T2","material":"wood"},{"id":"M26","a":"T2","b":"T3","material":"cable"},{"id":"M27","a":"T3","b":"T4","material":"wood"},{"id":"M29","a":"T5","b":"T6","material":"wood"},{"id":"M30","a":"T6","b":"T7","material":"wood"},{"id":"M31","a":"T7","b":"T8","material":"wood"},{"id":"M32","a":"R1","b":"J1","material":"cable"},{"id":"M33","a":"R1","b":"J2","material":"cable"},{"id":"M35","a":"R2","b":"J7","material":"cable"},{"id":"M37","a":"R2","b":"J5","material":"cable"},{"id":"R1","a":"R1","b":"T2","material":"cable"},{"id":"R2","a":"A2","b":"T8","material":"wood"}]},"heavy-river":{"schemaVersion":1,"joints":[{"id":"J1","x":2,"y":0},{"id":"J2","x":4,"y":0},{"id":"J4","x":8,"y":0},{"id":"J5","x":10,"y":0},{"id":"J6","x":12,"y":0},{"id":"J8","x":16,"y":0},{"id":"J9","x":18,"y":0},{"id":"T1","x":1,"y":1.5},{"id":"T2","x":3,"y":1.5},{"id":"T3","x":5,"y":1.5},{"id":"T4","x":7,"y":1.5},{"id":"T5","x":9,"y":1.5},{"id":"T6","x":11,"y":1.5},{"id":"T7","x":13,"y":1.5},{"id":"T8","x":15,"y":1.5},{"id":"T9","x":17,"y":1.5},{"id":"T10","x":19,"y":1.5}],"members":[{"id":"M1","a":"A1","b":"J1","material":"road"},{"id":"M2","a":"J1","b":"J2","material":"road"},{"id":"M3","a":"J2","b":"P2","material":"road"},{"id":"M4","a":"P2","b":"J4","material":"road"},{"id":"M5","a":"J4","b":"J5","material":"road"},{"id":"M6","a":"J5","b":"J6","material":"road"},{"id":"M7","a":"J6","b":"P5","material":"road"},{"id":"M8","a":"P5","b":"J8","material":"road"},{"id":"M9","a":"J8","b":"J9","material":"road"},{"id":"M10","a":"J9","b":"A2","material":"road"},{"id":"M11","a":"A1","b":"T1","material":"wood"},{"id":"M12","a":"T1","b":"J1","material":"wood"},{"id":"M13","a":"J1","b":"T2","material":"wood"},{"id":"M14","a":"T2","b":"J2","material":"wood"},{"id":"M15","a":"J2","b":"T3","material":"wood"},{"id":"M16","a":"T3","b":"P2","material":"wood"},{"id":"M17","a":"P2","b":"T4","material":"wood"},{"id":"M18","a":"T4","b":"J4","material":"wood"},{"id":"M19","a":"J4","b":"T5","material":"wood"},{"id":"M20","a":"T5","b":"J5","material":"wood"},{"id":"M21","a":"J5","b":"T6","material":"wood"},{"id":"M22","a":"T6","b":"J6","material":"wood"},{"id":"M23","a":"J6","b":"T7","material":"cable"},{"id":"M24","a":"T7","b":"P5","material":"wood"},{"id":"M25","a":"P5","b":"T8","material":"wood"},{"id":"M26","a":"T8","b":"J8","material":"wood"},{"id":"M27","a":"J8","b":"T9","material":"wood"},{"id":"M28","a":"T9","b":"J9","material":"wood"},{"id":"M29","a":"J9","b":"T10","material":"wood"},{"id":"M30","a":"T10","b":"A2","material":"wood"},{"id":"M31","a":"T1","b":"T2","material":"wood"},{"id":"M32","a":"T2","b":"T3","material":"wood"},{"id":"M33","a":"T3","b":"T4","material":"wood"},{"id":"M34","a":"T4","b":"T5","material":"wood"},{"id":"M35","a":"T5","b":"T6","material":"wood"},{"id":"M36","a":"T6","b":"T7","material":"wood"},{"id":"M37","a":"T7","b":"T8","material":"wood"},{"id":"M38","a":"T8","b":"T9","material":"wood"},{"id":"M39","a":"T9","b":"T10","material":"wood"}],"piers":["P2","P5"]},"river-crossing":{"schemaVersion":1,"joints":[{"id":"J1","x":14,"y":0},{"id":"J2","x":12,"y":0},{"id":"J3","x":10,"y":0},{"id":"J4","x":8,"y":0},{"id":"J5","x":6,"y":0},{"id":"J7","x":2,"y":0},{"id":"T1","x":15,"y":1.5},{"id":"T2","x":13,"y":1.5},{"id":"T3","x":11,"y":1.5},{"id":"T4","x":9,"y":1.5},{"id":"T5","x":7,"y":1.5},{"id":"T6","x":5,"y":1.5},{"id":"T7","x":3,"y":1.5}],"members":[{"id":"M1","a":"A2","b":"J1","material":"road"},{"id":"M2","a":"J1","b":"J2","material":"road"},{"id":"M3","a":"J2","b":"J3","material":"road"},{"id":"M4","a":"J3","b":"J4","material":"road"},{"id":"M5","a":"J4","b":"J5","material":"road"},{"id":"M6","a":"J5","b":"P2","material":"road"},{"id":"M7","a":"P2","b":"J7","material":"road"},{"id":"M8","a":"J7","b":"A1","material":"road"},{"id":"M9","a":"A2","b":"T1","material":"wood"},{"id":"M10","a":"T1","b":"J1","material":"wood"},{"id":"M11","a":"J1","b":"T2","material":"wood"},{"id":"M12","a":"T2","b":"J2","material":"wood"},{"id":"M13","a":"J2","b":"T3","material":"wood"},{"id":"M14","a":"T3","b":"J3","material":"wood"},{"id":"M15","a":"J3","b":"T4","material":"wood"},{"id":"M16","a":"T4","b":"J4","material":"wood"},{"id":"M17","a":"J4","b":"T5","material":"wood"},{"id":"M18","a":"T5","b":"J5","material":"wood"},{"id":"M19","a":"J5","b":"T6","material":"steel"},{"id":"M20","a":"T6","b":"P2","material":"wood"},{"id":"M21","a":"P2","b":"T7","material":"wood"},{"id":"M22","a":"T7","b":"J7","material":"wood"},{"id":"M25","a":"T1","b":"T2","material":"wood"},{"id":"M26","a":"T2","b":"T3","material":"steel"},{"id":"M27","a":"T3","b":"T4","material":"steel"},{"id":"M28","a":"T4","b":"T5","material":"steel"},{"id":"M29","a":"T5","b":"T6","material":"steel"},{"id":"M30","a":"T6","b":"T7","material":"wood"},{"id":"R1","a":"J3","b":"T5","material":"steel"}],"piers":["P2"]}};
+diff --git a/src/trial/instant.ts b/src/trial/instant.ts
+new file mode 100644
+index 0000000..1fcee57
+--- /dev/null
++++ b/src/trial/instant.ts
+@@ -0,0 +1,40 @@
++// Trial only: after a failed shaking test, the 2 seconds round the first break again at about a third of the speed, before the result.
++import type { Game } from '../game';
++import { ReplayPlayer } from '../replay/player';
++import { failureHighlight, type ReplayHighlight } from '../ui/replay-view';
++export interface Instant { player: ReplayPlayer; highlight: ReplayHighlight | null; until: number; hold: number }
++const SPEED = 0.35;
++/** The frame on which the first part has just broken. */
++export const breakFrame = (game: Game): number | null => {
++  const b = game.test?.shake ? game.test.sim.breaks[0] : undefined;
++  return b ? Math.ceil(b.time * 60) : null;
++};
++export function startInstant(game: Game): Instant | null {
++  const w = game.test?.wreck;
++  if (w && w.downAt !== null) {
++    // Destroy it: from just before the first break of the collapse to 1.3 s after the road was cut.
++    const first = game.test!.sim.breaks.find((b) => b.time > w.downAt! - 1)?.time ?? w.downAt;
++    const player = new ReplayPlayer(game.test!.replaySource);
++    player.seek(Math.max(0, Math.round((first - 0.8) * 60)));
++    player.speed = 0.45;
++    player.playing = true;
++    return { player, highlight: null, until: Math.min(player.lastFrame, Math.round((w.downAt + 1.3) * 60)), hold: 0.5 };
++  }
++  const f = breakFrame(game);
++  const t = game.test;
++  if (f === null || !t) return null;
++  const player = new ReplayPlayer(t.replaySource);
++  player.jumpToFailure();
++  const highlight = failureHighlight(player, t.design);
++  if (highlight) highlight.ghost = [];
++  player.seek(Math.max(0, f - 60));
++  player.speed = SPEED;
++  player.playing = true;
++  return { player, highlight, until: Math.min(player.lastFrame, f + 60), hold: 0.6 };
++}
++/** Plays on; true once it has finished and been held for a moment. */
++export function advanceInstant(i: Instant, seconds: number): boolean {
++  if (i.player.frame < i.until) i.player.advance(seconds);
++  else i.hold -= seconds;
++  return i.hold <= 0;
++}
+diff --git a/src/trial/panel.ts b/src/trial/panel.ts
+new file mode 100644
+index 0000000..889e5e1
+--- /dev/null
++++ b/src/trial/panel.ts
+@@ -0,0 +1,226 @@
++// Trial only: the strip along the bottom (level, bridge, shaking, Shake it), the trace of the ground's push, and what happened.
++import type { Game } from '../game';
++import type { Design } from '../core/design';
++import { ALL_LEVELS } from '../levels/packs';
++import { createSimulation, type SimResult } from '../physics/dynamic/simulation';
++import { bend, MOVES } from './bend';
++import { FIXED } from './fixed';
++import { TIERS, tierNow, trial, trialShake, type TierId } from './state';
++import './trial.css';
++
++type Pick = 'own' | 'ready' | 'fixed' | 'earlier';
++const EARLIER = 'earlier.';
++
++export function mountTrial(game: Game, storage: Storage | null): void {
++  const el = document.createElement('div');
++  el.id = 'trial';
++  el.innerHTML = `
++    <b class="t-name">Earthquake trial</b>
++    <label>Level <select data-t="level"></select></label>
++    <label>Bridge <select data-t="bridge"></select></label>
++    <label>Shaking <select data-t="tier">${TIERS.map((t) => `<option value="${t.id}">${t.name}</option>`).join('')}</select></label>
++    <label>Bridge moves <select data-t="move">${MOVES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
++    <button type="button" data-t="go">Shake it</button>
++    <canvas data-t="trace" width="320" height="72" aria-hidden="true"></canvas>
++    <span data-t="say" role="status"></span>`;
++  document.body.append(el);
++  const warn = document.createElement('div');
++  warn.id = 'trial-warn';
++  document.body.append(warn);
++  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
++  const q = <T extends HTMLElement>(n: string) => el.querySelector<T>(`[data-t="${n}"]`)!;
++  const levelSel = q<HTMLSelectElement>('level');
++  const bridgeSel = q<HTMLSelectElement>('bridge');
++  const tierSel = q<HTMLSelectElement>('tier');
++  const go = q<HTMLButtonElement>('go');
++  const trace = q<HTMLCanvasElement>('trace');
++  const say = q<HTMLSpanElement>('say');
++  levelSel.innerHTML = ALL_LEVELS.map((l, i) => `<option value="${i}">${l.pack === 'world' ? 'World' : i + 1}: ${l.name}</option>`).join('');
++  tierSel.value = trial.tier;
++  const moveSel = q<HTMLSelectElement>('move');
++  moveSel.value = 'medium';
++  moveSel.onchange = () => (bend.size = MOVES.find(([v]) => v === moveSel.value)![2]);
++
++  let pick: Pick = 'own';
++  let putting = false;
++  const id = () => game.level.id;
++  const read = (key: string): Design | null => {
++    try {
++      return JSON.parse(storage?.getItem(key) ?? 'null') as Design | null;
++    } catch {
++      return null;
++    }
++  };
++  const options = () => {
++    const list: [Pick, string][] = [['own', 'My own']];
++    list.push(['ready', 'Ready-made']);
++    if (FIXED[id()]) list.push(['fixed', 'Ready-made, stronger']);
++    if (read(EARLIER + id())) list.push(['earlier', 'My earlier one']);
++    bridgeSel.innerHTML = list.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
++    bridgeSel.value = pick;
++  };
++  const put = (d: Design) => {
++    putting = true;
++    game.editor.restore(structuredClone(d));
++    putting = false;
++  };
++  const choose = (next: Pick) => {
++    if (game.test) game.resetTest();
++    const mine = game.editor.design;
++    // Keep your own bridge before a ready-made one replaces it.
++    if (pick === 'own' && next !== 'own' && next !== 'earlier' && mine.members.length) storage?.setItem(EARLIER + id(), JSON.stringify(mine));
++    const earlier = read(EARLIER + id());
++    if (next === 'ready') put(game.level.reference as Design);
++    else if (next === 'fixed') put(FIXED[id()] as Design);
++    else if (earlier) put(earlier);
++    else put({ schemaVersion: mine.schemaVersion, joints: [], members: [] } as unknown as Design);
++    pick = next === 'earlier' ? 'own' : next;
++    options();
++    report();
++  };
++  levelSel.onchange = () => {
++    pick = 'own';
++    game.openLevel(Number(levelSel.value));
++  };
++  bridgeSel.onchange = () => choose(bridgeSel.value as Pick);
++  tierSel.onchange = () => {
++    trial.tier = tierSel.value as TierId;
++    if (game.test) game.resetTest();
++    game.analysis.refresh();
++    report();
++    drawTrace(null);
++  };
++  go.onclick = () => {
++    if (game.test) game.resetTest();
++    game.startTest();
++  };
++
++  // ---- What happened ----
++  const partName = (r: SimResult): string => {
++    const f = r.failure!;
++    if (f.anchorId) return `anchor ${f.anchorId} was pulled loose`;
++    const m = f.material === 'masonry' ? 'stone' : f.material;
++    return `a ${m} member ${f.mode === 'buckling' ? 'buckled' : f.mode === 'compression' ? 'was crushed' : 'snapped'}`;
++  };
++  const busiest = (r: SimResult) => `${Math.round(100 * Math.max(0, ...Object.values(r.peakUtilisation)))}%`;
++  let reported: unknown = null;
++  function report(): void {
++    const t = game.test;
++    if (!t) {
++      reported = null;
++      say.textContent = game.screen !== 'build' ? '' : trial.tier === 'none' ? 'No shaking: a normal test.' : 'Test with the shaking on, and see what it does.';
++      return;
++    }
++    if (!t.sim.outcome) {
++      say.textContent = trial.tier === 'none' ? 'Testing with no shaking.' : 'The ground is shaking.';
++      return;
++    }
++    if (reported === t) return;
++    reported = t;
++    const r = t.sim.result();
++    const shaken = trial.tier !== 'none';
++    const calm = shaken ? createSimulation(game.vehicleLevel, t.design).runUntilDone() : r;
++    const n = r.broken.length;
++    const other = !shaken ? '' : calm.outcome === 'win' && !calm.broken.length ? ` With no shaking it holds (busiest member ${busiest(calm)}).` : ' It fails with no shaking too.';
++    if (r.outcome === 'win' && !n) say.textContent = `It held. Busiest member ${busiest(r)}${shaken && calm.outcome === 'win' ? `; ${busiest(calm)} with no shaking` : ''}.`;
++    else if (r.outcome === 'win') say.textContent = `Not passed: it got across, but ${partName(r)}.${other}`;
++    else say.textContent = r.failure ? `First to go: ${partName(r)} after ${r.failure.time.toFixed(1)} s.${other}` : `The vehicle didn't make it.${other}`;
++  }
++
++  // ---- The trace of the ground's sideways push ----
++  const SECONDS = 10;
++  function drawTrace(time: number | null): void {
++    const c = trace.getContext('2d')!;
++    const { width: w, height: h } = trace;
++    c.clearRect(0, 0, w, h);
++    const s = trialShake();
++    c.strokeStyle = '#c9bfe0';
++    c.lineWidth = 2;
++    c.beginPath();
++    c.moveTo(0, h / 2);
++    c.lineTo(w, h / 2);
++    c.stroke();
++    if (!s) return;
++    const from = time === null ? 0 : Math.max(0, time - SECONDS * 0.7);
++    const y = (t: number) => h / 2 - (s.at(t).x / 9.81 / 1.25) * (h / 2);
++    const line = (a: number, b: number, colour: string) => {
++      c.strokeStyle = colour;
++      c.lineWidth = 2.5;
++      c.beginPath();
++      for (let t = a; t <= b; t += 1 / 30) c.lineTo(((t - from) / SECONDS) * w, y(t));
++      c.stroke();
++    };
++    line(from, from + SECONDS, '#b9a9dc');
++    if (time !== null) {
++      line(from, time, '#5b2a86');
++      c.fillStyle = '#d6322d';
++      c.beginPath();
++      c.arc(((time - from) / SECONDS) * w, y(time), 6, 0, 7);
++      c.fill();
++    }
++  }
++
++  // ---- Keep in step with the game ----
++  let level = '';
++  game.subscribe(() => {
++    const building = game.screen === 'build';
++    el.classList.toggle('t-off', !building);
++    if (building && level !== id()) {
++      level = id();
++      pick = 'own';
++      levelSel.value = String(ALL_LEVELS.findIndex((l) => l.id === id()));
++      options();
++    }
++    // Changing a ready-made bridge makes it yours.
++    if (building && !putting && !game.test && pick !== 'own') {
++      const now = JSON.stringify([game.editor.design.joints, game.editor.design.members]);
++      const from = (pick === 'ready' ? game.level.reference : FIXED[id()]) as Design;
++      if (now !== JSON.stringify([from.joints, from.members])) {
++        pick = 'own';
++        options();
++      }
++    }
++    if (building && !putting) report();
++  });
++  const tag = document.createElement('div');
++  tag.id = 'trial-again';
++  tag.hidden = true;
++  tag.innerHTML = '<span role="status"><b>Instant replay</b><br>What broke first, in slow motion</span><button type="button">Skip</button>';
++  document.body.append(tag);
++  tag.querySelector('button')!.onclick = () => {
++    if (game.instant) game.instant.hold = 0;
++    if (game.instant) game.instant.until = 0;
++  };
++  let warned = '';
++  const warning = () => {
++    const tier = tierNow();
++    const t = game.test;
++    const testing = !!t && !t.sim.outcome;
++    const on = game.screen === 'build' && !!tier.strength && !game.analysis.open && (!t || testing);
++    const level = TIERS.indexOf(tier);
++    const key = `${on}${tier.id}${testing}${still.matches}`;
++    if (key === warned) return;
++    warned = key;
++    warn.hidden = !on;
++    const bars = [1, 2, 3, 4].map((n) => `<i class="${n <= level ? 'on' : ''}" style="height:${6 + n * 5}px"></i>`).join('');
++    warn.innerHTML = `<span class="t-level" aria-hidden="true">${bars}</span><span><b>${testing ? 'The ground is shaking' : 'Earthquake'}: ${tier.name.toLowerCase()}</b><br>${testing ? (still.matches ? 'The picture stays still (Reduce Motion). Watch the colours.' : 'Every part has to hold.') : 'The ground will shake during the test. Every part has to hold.'}</span>`;
++  };
++  const tick = () => {
++    warning();
++    if (tag.hidden !== !game.instant) tag.hidden = !game.instant;
++    if (game.test) {
++      report();
++      const again = game.replay ?? game.instant;
++      const t = again ? again.player.frame / 60 : game.test.sim.time;
++      drawTrace(t);
++    } else if (reported !== null || trace.dataset.idle !== trial.tier) {
++      trace.dataset.idle = trial.tier;
++      drawTrace(null);
++    }
++    go.textContent = game.test ? 'Shake it again' : trial.tier === 'none' ? 'Test it' : 'Shake it';
++    requestAnimationFrame(tick);
++  };
++  tick();
++  game.openLevel(ALL_LEVELS.findIndex((l) => l.id === 'soft-ground'));
++  if (!game.editor.design.members.length) choose('ready');
++}
+diff --git a/src/trial/quakestatic.ts b/src/trial/quakestatic.ts
+new file mode 100644
+index 0000000..ee4ab01
+--- /dev/null
++++ b/src/trial/quakestatic.ts
+@@ -0,0 +1,59 @@
++// Equivalent static earthquake: every joint and wheel pushed by +-k x its weight sideways and -+k x v x its weight up or down.
++import type { Design } from '../core/design';
++import type { LevelSpec } from '../core/level';
++import { MATERIALS } from '../core/materials';
++import { hypot } from '../core/trig';
++import { deckFromDesign, levelVehicle, modelFromDesign } from '../physics/static/analyse';
++import { compressionCapacity, tensionCapacity } from '../physics/static/capacity';
++import { sweepPositions } from '../physics/static/envelope';
++import { forcesWithSystem, selfWeightLoads, solveTruss, TrussSystem, type Load } from '../physics/static/solver';
++import { vehicleNodeLoads } from '../physics/static/vehicle-loads';
++export interface QS { stable: boolean; util: number; id: string; members: Record<string, { t: number; c: number; u: number }>; ranked: { id: string; u: number }[] }
++/** combos: [side, up] factors on k. */
++export const FULL: [number, number][] = [[1, 0.5], [1, -0.5], [-1, 0.5], [-1, -0.5]];
++export function quakeStatic(level: LevelSpec, design: Design, k: number, step = 0.5, combos = FULL): QS {
++  const model = modelFromDesign(level, design), deck = deckFromDesign(level, design), veh = levelVehicle(level);
++  const dead = selfWeightLoads(model);
++  const pos = new Map(model.nodes.map((n) => [n.id, n]));
++  const caps = new Map(model.members.map((m) => { const a = pos.get(m.a)!, b = pos.get(m.b)!, mat = MATERIALS[m.material]; const len = hypot(a.x - b.x, a.y - b.y); return [m.id, { t: tensionCapacity(mat), c: compressionCapacity(mat, len), a: m.a, b: m.b, ux: (b.x - a.x) / len, uy: (b.y - a.y) / len }]; }));
++  const soil = model.supports.filter((s) => s.type === 'soil' && s.capacity);
++  const members: QS['members'] = Object.fromEntries(model.members.map((m) => [m.id, { t: 0, c: 0, u: 0 }]));
++  const anch: Record<string, number> = {};
++  const bad = { stable: false, util: Infinity, id: 'mechanism', members, ranked: [] };
++  const systems = new Map<string, TrussSystem>();
++  let last: TrussSystem | null = null;
++  for (const [h, v] of k ? combos : [[0, 0] as [number, number]]) for (const p of sweepPositions(deck, veh, step)) {
++    const down = [...dead, ...vehicleNodeLoads(deck, veh, p.s).loads];
++    const f = 1 + k * v;
++    const loads: Load[] = down.map((l) => ({ node: l.node, fx: k * h * -l.fy, fy: l.fy * f }));
++    let forces = last ? forcesWithSystem(last, loads)?.forces : undefined;
++    if (!forces) {
++      const r = solveTruss({ ...model, loads }, { selfWeight: false });
++      if (!r.stable) return bad;
++      forces = new Map(Object.entries(r.members).map(([id, m]) => [id, m.force]));
++      const slack = new Set(r.slack); const key = r.slack.join();
++      if (!systems.has(key)) { const s = new TrussSystem(model, MATERIALS, new Set(model.members.filter((m) => !slack.has(m.id)).map((m) => m.id))); if (s.factor()) systems.set(key, s); }
++      last = systems.get(key) ?? null;
++    }
++    for (const [id, x] of forces) {
++      const e = members[id], c = caps.get(id)!;
++      if (x > e.t) e.t = x; if (-x > e.c) e.c = -x;
++      const u = x >= 0 ? x / c.t : c.c > 0 ? -x / c.c : Math.abs(x) > 1e-6 ? Infinity : 0;
++      if (u > e.u) e.u = u;
++    }
++    for (const s of soil) {
++      let fx = 0, fy = 0;
++      for (const [id, x] of forces) { const c = caps.get(id)!; if (c.a === s.node) { fx += x * c.ux; fy += x * c.uy; } else if (c.b === s.node) { fx -= x * c.ux; fy -= x * c.uy; } }
++      for (const l of loads) if (l.node === s.node) { fx += l.fx; fy += l.fy; }
++      const u = hypot(s.x ? fx : 0, fy) / s.capacity!;
++      anch[s.node] = Math.max(anch[s.node] ?? 0, u);
++    }
++  }
++  const ranked = [...Object.entries(members).map(([id, m]) => ({ id, u: m.u })), ...Object.entries(anch).map(([id, u]) => ({ id, u }))].sort((a, b) => b.u - a.u);
++  return { stable: true, util: ranked[0].u, id: ranked[0].id, members, ranked };
++}
++export function staticLimit(level: LevelSpec, d: Design, max = 1.6, combos = FULL): { k: number; q: QS } {
++  let lo = 0, hi = max; let q = quakeStatic(level, d, hi, 0.5, combos); if (q.util < 1) return { k: Infinity, q };
++  for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; const t = quakeStatic(level, d, m, 0.5, combos); if (t.util >= 1) { hi = m; q = t; } else lo = m; }
++  return { k: hi, q };
++}
+diff --git a/src/trial/state.ts b/src/trial/state.ts
+new file mode 100644
+index 0000000..04290d3
+--- /dev/null
++++ b/src/trial/state.ts
+@@ -0,0 +1,45 @@
++// Trial only: the shake chosen in the trial's menu, and what it does to the picture. The physics is src/physics/loads/shake.ts.
++import { bend } from './bend';
++import { makeShake, type Shake, type ShakeSpec } from '../physics/loads/shake';
++
++export const TIERS = [
++  { id: 'none', name: 'No shaking', strength: 0 },
++  { id: 'gentle', name: 'Gentle', strength: 0.2 },
++  { id: 'strong', name: 'Strong', strength: 0.4 },
++  { id: 'severe', name: 'Severe', strength: 0.8 },
++  { id: 'extreme', name: 'Extreme', strength: 1.2 },
++] as const;
++export type TierId = (typeof TIERS)[number]['id'];
++
++/** `fa`: Force Analysis shows the shaking too. */
++export const trial: { tier: TierId; fa: boolean; wreck: boolean; traffic: boolean } = { tier: 'none', fa: false, wreck: false, traffic: true };
++export const tierNow = () => TIERS.find((t) => t.id === trial.tier)!;
++
++const made = new Map<TierId, Shake>();
++/** The shake for the next test; undefined for none. Always the same one for a strength (seed 1). */
++export function trialShake(): Shake | undefined {
++  const tier = TIERS.find((t) => t.id === trial.tier)!;
++  if (!tier.strength) return undefined;
++  let s = made.get(tier.id);
++  if (!s) made.set(tier.id, (s = makeShake({ strength: tier.strength, seed: 1 } satisfies ShakeSpec)));
++  return s;
++}
++
++/** What the picture does this frame: the whole scene's offset, and the vehicles' bounce on their springs. */
++export const look = { x: 0, y: 0, bob: 0 };
++/** Pixels the scene moves per 1 g. Real ground moves only a few centimetres, too little to see, so this is exaggerated. */
++const PX_PER_G = 20;
++export function setLook(shake: Shake | undefined, time: number | null, reducedMotion: boolean, brokeAt: number | null = null): void {
++  look.x = look.y = look.bob = 0;
++  bend.ax = bend.ay = 0;
++  if (!shake || time === null || reducedMotion) return;
++  const a = shake.at(time);
++  // The bridge's own movement stops when a part breaks: from then on the real collapse shows.
++  const calm = brokeAt === null ? 1 : Math.max(0, 1 - (time - brokeAt) / 0.2);
++  bend.ax = (a.x / 9.81) * calm;
++  bend.ay = (a.y / 9.81) * calm;
++  // The ground is furthest one way when it is being pushed hardest the other way.
++  look.x = (-a.x / 9.81) * PX_PER_G;
++  look.y = (a.y / 9.81) * PX_PER_G;
++  look.bob = (-a.y / 9.81) * 0.35;
++}
+diff --git a/src/trial/trial.css b/src/trial/trial.css
+new file mode 100644
+index 0000000..10faa9d
+--- /dev/null
++++ b/src/trial/trial.css
+@@ -0,0 +1,58 @@
++:root { --trial: 64px; }
++#scene { height: calc(100vh - var(--trial)) !important; }
++#ui { bottom: var(--trial) !important; transform: translateZ(0); overflow: hidden; }
++#trial {
++  position: fixed; left: 0; right: 0; bottom: 0; height: var(--trial); box-sizing: border-box; padding: 6px 12px;
++  display: flex; align-items: center; gap: 12px; background: #fff4e0; border-top: 3px solid #5b2a86; color: #1d1a2b;
++  font: 500 14px/1.25 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; z-index: 50;
++}
++#trial label { display: flex; flex-direction: column; font-size: 12px; flex: none; }
++#trial select, #trial button { font: inherit; font-size: 14px; min-height: 32px; border: 2px solid #1d1a2b; border-radius: 8px; background: #fff; color: inherit; padding: 0 6px; }
++#trial select { max-width: 160px; }
++#trial button { background: #5b2a86; color: #fff; font-weight: 700; padding: 0 14px; min-height: 44px; flex: none; cursor: pointer; }
++#trial canvas { width: 160px; height: 36px; flex: none; }
++#trial [data-t='say'] { flex: 1; min-width: 0; }
++#trial .t-name { flex: none; width: 74px; }
++@media (any-pointer: coarse) { #trial select { min-height: 36px; } }
++@media (max-width: 1250px) { #trial .t-name { display: none; } #trial { gap: 9px; } #trial canvas { width: 120px; } #trial [data-t='say'] { font-size: 13px; } #trial select { max-width: 118px; } #trial label:first-of-type select { max-width: 148px; } }
++
++#trial-warn { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--trial) + 12px); display: flex; gap: 12px; align-items: center; padding: 8px 16px 8px 12px; background: #fff4e0; border: 2.5px solid #1d1a2b; border-left: 10px solid #5b2a86; border-radius: 14px; font: 500 14px/1.35 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1d1a2b; z-index: 12; pointer-events: none; }
++#trial-warn[hidden] { display: none; }
++#trial-warn b { font-size: 16px; }
++.t-level { display: flex; align-items: flex-end; gap: 3px; }
++.t-level i { width: 7px; border: 2px solid #1d1a2b; border-radius: 3px; background: #fff; box-sizing: border-box; }
++.t-level i.on { background: #5b2a86; }
++.t-bars[hidden] { display: none; }
++.t-bars { display: grid; gap: 5px; padding: 8px 10px; background: #f6f1fb; border-radius: 10px; }
++.t-bars p { font-weight: 700; }
++.t-bars div { display: grid; grid-template-columns: 84px 1fr 42px; align-items: center; gap: 6px; }
++.t-bars i { position: relative; height: 14px; background: #fff; border: 2px solid #1d1a2b; border-radius: 5px; overflow: hidden; }
++.t-bars i::after { content: ''; position: absolute; left: 66.67%; top: 0; bottom: 0; border-left: 2px dashed #1d1a2b; }
++.t-bars i b { display: block; height: 100%; background: #43a047; }
++.t-bars i b.over { background: #e53935; }
++.t-bars em { font-style: normal; font-weight: 700; text-align: right; }
++#trial-again { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--trial) + 12px); display: flex; gap: 18px; align-items: center; padding: 8px 10px 8px 16px; background: #5b2a86; color: #fff; border: 2.5px solid #1d1a2b; border-radius: 14px; font: 500 14px/1.35 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; z-index: 60; }
++#trial-again[hidden] { display: none; }
++#trial-again b { font-size: 16px; }
++#trial-again button { font: 700 14px system-ui, sans-serif; min-width: 64px; min-height: 44px; border: 2px solid #1d1a2b; border-radius: 10px; background: #fff; color: #1d1a2b; cursor: pointer; }
++:root { --trial: 112px; }
++#trial { flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; }
++.w-row { display: flex; align-items: center; gap: 10px; }
++#trial .w-check { flex-direction: row; align-items: center; gap: 6px; font-size: 14px; min-height: 44px; }
++#trial .w-check input { width: 20px; height: 20px; }
++.w-power { display: flex; flex: none; }
++#trial .w-power button { background: #fff; color: #1d1a2b; min-height: 40px; padding: 0 10px; border-radius: 0; margin-left: -2px; }
++#trial .w-power button:first-child { border-radius: 10px 0 0 10px; }
++#trial .w-power button:last-child { border-radius: 0 10px 10px 0; }
++#trial .w-power button[aria-pressed='true'] { background: #1d1a2b; color: #fff; }
++#trial .w-tool { background: #fff; color: #1d1a2b; min-width: 100px; }
++#trial .w-tool[aria-pressed='true'] { background: #d6322d; color: #fff; }
++#trial button:disabled { opacity: 0.45; cursor: default; }
++.w-tip { flex: 1; min-width: 0; }
++#wreck-card { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); width: min(460px, 80vw); padding: 14px 18px; background: #fff4e0; color: #1d1a2b; border: 2.5px solid #1d1a2b; border-top: 10px solid #d6322d; border-radius: 16px; font: 500 15px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; z-index: 40; text-align: center; }
++#wreck-card[hidden] { display: none; }
++#wreck-card b { font-size: 22px; }
++#wreck-card p { margin: 6px 0 12px; }
++#wreck-card div { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
++#wreck-card button { font: 700 14px system-ui, sans-serif; min-height: 44px; padding: 0 14px; border: 2px solid #1d1a2b; border-radius: 10px; background: #fff; color: #1d1a2b; cursor: pointer; }
++#wreck-card button:first-child { background: #5b2a86; color: #fff; }
+diff --git a/src/trial/why.ts b/src/trial/why.ts
+new file mode 100644
+index 0000000..c8a2d6a
+--- /dev/null
++++ b/src/trial/why.ts
+@@ -0,0 +1,86 @@
++// Trial only: why the shaking broke it, in plain words. It runs the same test again with no shaking, with only the sideways part and
++// with only the up-and-down part, so the card says what really did it rather than guessing.
++import type { Design } from '../core/design';
++import type { LevelSpec } from '../core/level';
++import { vehicleWord } from '../core/vehicles';
++import type { Diagnosis } from '../learning/diagnosis';
++import { createSimulation, type SimResult, type Simulation } from '../physics/dynamic/simulation';
++import type { Shake } from '../physics/loads/shake';
++
++export type Cause = 'bounce' | 'sideways' | 'either' | 'together' | 'weak';
++export interface Why {
++  cause: Cause;
++  /** How hard the first part to go was working: with no shaking, and what the shaking would have needed of it. */
++  calm: number;
++  shaken: number;
++  part: string;
++}
++
++const useOf = (s: Simulation, r: SimResult, id: string, anchor: boolean) => (anchor ? (s.peakAnchor[id] ?? 0) : (r.peakUtilisation[id] ?? 0));
++
++export function why(level: LevelSpec, design: Design, shake: Shake, result: SimResult): Why | null {
++  const f = result.failure;
++  if (!f) return null;
++  const anchor = !!f.anchorId;
++  const id = (f.anchorId ?? f.memberId)!;
++  const run = (s?: Shake, unbreakable = false) => {
++    const sim = createSimulation(level, design, { ...(s ? { shake: s } : {}), unbreakable });
++    return { sim, r: sim.runUntilDone() };
++  };
++  const calm = run();
++  const all = run(shake, true);
++  const breaks = (s: Shake) => run(s).r.broken.length > 0;
++  const side = breaks({ at: (t) => ({ x: shake.at(t).x, y: 0 }) });
++  const up = breaks({ at: (t) => ({ x: 0, y: shake.at(t).y }) });
++  const cause: Cause = calm.r.broken.length ? 'weak' : side && up ? 'either' : side ? 'sideways' : up ? 'bounce' : 'together';
++  return { cause, calm: useOf(calm.sim, calm.r, id, anchor), shaken: useOf(all.sim, all.r, id, anchor), part: id };
++}
++
++/** The part and what became of it: "a road piece snapped". */
++export function whatBroke(r: SimResult): { short: string; phrase: string; noun: string } {
++  const f = r.failure!;
++  if (f.anchorId) return { short: 'Pulled loose', phrase: `soil anchor ${f.anchorId} was pulled loose`, noun: 'anchor' };
++  const m = f.material === 'masonry' ? 'stone' : f.material;
++  const verb = f.mode === 'buckling' ? 'buckled' : f.mode === 'compression' ? 'was crushed' : 'snapped';
++  return { short: f.mode === 'buckling' ? 'Buckled' : f.mode === 'compression' ? 'Crushed' : 'Snapped', phrase: `a ${m} piece (${f.memberId}) ${verb}`, noun: 'piece' };
++}
++
++export function shakingCard(base: Diagnosis, w: Why, level: LevelSpec, shake: Shake, r: SimResult): Diagnosis {
++  if (w.cause === 'weak') return base; // it fails with no shaking too: the ordinary card is the right one
++  const f = r.failure!;
++  const vehicle = vehicleWord((level.vehicles ?? ['car'])[0]);
++  const b = whatBroke(r);
++  const jolt = 1 + shake.at(f.time).y / 9.81;
++  const pct = (u: number) => `${Math.round(u * 100)}%`;
++  const times = jolt > 1.05 ? `about ${jolt.toFixed(1)} times as hard as usual` : 'harder and lighter by turns';
++  const thing = f.anchorId ? 'anchor' : f.material === 'road' ? 'road' : 'bridge';
++  const titles: Record<Exclude<Cause, 'weak'>, string> = {
++    bounce: `The ${vehicle}'s bounce was too much for the ${thing}`,
++    sideways: f.anchorId ? 'The sideways jerk pulled an anchor loose' : `The sideways jerk was too much for the ${thing}`,
++    either: `The shaking was too much for the ${thing}`,
++    together: `A bounce and a jerk hit the ${thing} at once`,
++  };
++  const why = {
++    bounce: `The ground jolted up under the bridge, so the ${vehicle} pressed down ${times}. This ${b.noun} couldn't take the extra.`,
++    sideways: `The ground jerked sideways, but the bridge and the ${vehicle} tried to stay where they were. That dragged on the ${b.noun} holding them.`,
++    either: `The ground jolted up, so the ${vehicle} pressed down ${times}. It also jerked sideways and dragged on the bridge. Either one was enough to break this ${b.noun}.`,
++    together: `The ground jolted up, so the ${vehicle} pressed down ${times}. It also jerked sideways and dragged on the bridge. Either one alone would have been fine; together they were too much.`,
++  }[w.cause];
++  // What it would have to be down to with no shaking, if the shaking adds as much as it did here.
++  const goal = Math.floor((w.calm / w.shaken) * 95);
++  const first = `This ${b.noun} was ${pct(w.calm)} used with no shaking. Get it down to about ${goal}% and it should ride this one out.`;
++  const more = f.anchorId || w.cause === 'sideways' || w.cause === 'either' ? ['Give the sideways push another way into the ground: join the bridge to it at one more place, or use a slanted brace.'] : [];
++  return {
++    ...base,
++    seeIt: base.seeIt.kind === 'analysis' ? { ...base.seeIt, loadCase: 'envelope', s: null, joint: null } : base.seeIt,
++    variant: 'shaking',
++    card: {
++      ...base.card,
++      title: titles[w.cause],
++      what: `First to go, after ${f.time.toFixed(1)} s: ${b.phrase}.${r.outcome === 'win' ? ` The ${vehicle} got across, but a broken part counts as a fail.` : ''}`,
++      why,
++      physics: `A bridge in an earthquake feels an extra force: its mass times the ground's acceleration, pointing the other way. The ${vehicle}'s mass counts too. ${base.card.physics}`,
++      fixes: [first, ...more, ...base.card.fixes].slice(0, 3),
++    },
++  };
++}
+diff --git a/src/trial/wreck-draw.ts b/src/trial/wreck-draw.ts
+new file mode 100644
+index 0000000..11545b8
+--- /dev/null
++++ b/src/trial/wreck-draw.ts
+@@ -0,0 +1,150 @@
++// Trial only: draws the disasters over the bridge, from the frame's own record, so the replay shows exactly what the run did.
++import type { Game } from '../game';
++import type { Camera } from '../render/camera';
++import { bendOf } from './bend';
++
++const INK = '#1d1a2b';
++const hash = (n: number) => { let v = Math.imul(n + 0x9e37, 0x85ebca6b); v = Math.imul(v ^ (v >>> 13), 0xc2b2ae35); v = Math.imul(v ^ (v >>> 16), 0x27d4eb2f); return ((v ^ (v >>> 15)) >>> 0) / 4294967296; };
++
++export function wreckFrameNow(game: Game) {
++  const w = game.test?.wreck;
++  if (!w) return null;
++  const k = game.instant ? game.instant.player.frame : game.test!.sim.frameIndex;
++  return { w, k, f: w.frames[Math.min(k, w.frames.length - 1)] };
++}
++
++export function drawWreck(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, clipY: number, dpr: number, still: boolean): void {
++  const now = wreckFrameNow(game);
++  if (!now) return;
++  const { f, k } = now;
++  const t = game.test!;
++  const sim = game.instant ? game.instant.player.sim : t.sim;
++  const W = camera.viewport.width;
++  const z = camera.zoom;
++  const s = (x: number, y: number) => camera.worldToScreen({ x, y });
++  ctx.save();
++  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
++  ctx.beginPath();
++  ctx.rect(0, 0, W, clipY);
++  ctx.clip();
++  ctx.lineCap = 'round';
++  ctx.lineJoin = 'round';
++
++  if (f.ice > 0.002) {
++    // Ice: a white coat along the top of each piece, thicker as it grows, with icicles under it.
++    const thick = Math.min(16, 2 + f.ice * 90);
++    for (const m of t.design.members) {
++      if (sim.member(m.id).broken) continue;
++      const pa = sim.position(m.a), pb = sim.position(m.b), da = bendOf(m.a), db = bendOf(m.b);
++      const a = s(pa.x + da.x, pa.y + da.y), b = s(pb.x + db.x, pb.y + db.y);
++      const flat = Math.abs(b.x - a.x) / (Math.hypot(b.x - a.x, b.y - a.y) || 1);
++      const lift = flat * (3 + thick / 2);
++      ctx.strokeStyle = '#7fb4d6';
++      ctx.lineWidth = thick + 2.5;
++      ctx.beginPath(); ctx.moveTo(a.x, a.y - lift); ctx.lineTo(b.x, b.y - lift); ctx.stroke();
++      ctx.strokeStyle = '#f4fbff';
++      ctx.lineWidth = thick;
++      ctx.stroke();
++      if (flat < 0.3) continue;
++      const n = Math.floor(Math.hypot(b.x - a.x, b.y - a.y) / 13);
++      for (let i = 1; i < n; i++) {
++        const h = Math.min(34, f.ice * 260) * (0.35 + 0.65 * hash(i * 31 + m.id.length * 7 + m.id.charCodeAt(m.id.length - 1)));
++        if (h < 4) continue;
++        const x = a.x + ((b.x - a.x) * i) / n, y = a.y + ((b.y - a.y) * i) / n + 5;
++        ctx.beginPath(); ctx.moveTo(x - 2.6, y); ctx.lineTo(x + 2.6, y); ctx.lineTo(x, y + h); ctx.closePath();
++        ctx.fillStyle = '#e3f4fd'; ctx.fill();
++        ctx.strokeStyle = '#7fb4d6'; ctx.lineWidth = 1; ctx.stroke();
++      }
++    }
++  }
++
++  if (f.tornado) {
++    // The funnel is as wide at the road as the patch of wind that lifts it (3 m each way).
++    const deckY = s(0, 0).y;
++    const mid = s(f.tornado.x, 0).x;
++    const half = 3 * z;
++    const time = still ? 0 : k / 60;
++    const bands = 26;
++    for (let i = 0; i <= bands; i++) {
++      const y = clipY - (i / bands) * clipY;
++      const up = (clipY - y) / clipY;
++      const atDeck = (clipY - deckY) / clipY;
++      const r = half * (0.25 + 0.75 * (up / Math.max(0.05, atDeck)) ** 0.8);
++      const x = mid + Math.sin(time * 5 + i * 0.45) * (4 + 14 * up);
++      ctx.beginPath();
++      ctx.ellipse(x, y, r, Math.max(7, r * 0.16), 0, 0, Math.PI * 2);
++      ctx.fillStyle = i % 2 ? 'rgba(108,102,132,0.20)' : 'rgba(150,144,172,0.22)';
++      ctx.fill();
++      const from = time * 9 + i;
++      ctx.beginPath();
++      ctx.ellipse(x, y, r, Math.max(7, r * 0.16), 0, from, from + 2.1);
++      ctx.strokeStyle = 'rgba(60,54,84,0.5)';
++      ctx.lineWidth = 2;
++      ctx.stroke();
++    }
++    for (let i = 0; i < 16; i++) {
++      const a = time * 7 + i * 1.7, u = (hash(i + 5) + time * 0.35) % 1;
++      ctx.fillStyle = '#5b4a3a';
++      ctx.fillRect(mid + Math.cos(a) * half * (0.4 + u * 0.8), clipY * (1 - u), 5, 4);
++    }
++  }
++
++  for (const r of f.rocks) {
++    const p = s(r.x, r.y);
++    const R = r.r * z;
++    if (r.meteor) {
++      const len = 5 * z;
++      const g = ctx.createLinearGradient(p.x, p.y, p.x - len * 0.45, p.y - len * 0.9);
++      g.addColorStop(0, 'rgba(255,170,40,0.95)');
++      g.addColorStop(0.4, 'rgba(240,80,30,0.65)');
++      g.addColorStop(1, 'rgba(240,80,30,0)');
++      ctx.fillStyle = g;
++      ctx.beginPath(); ctx.moveTo(p.x - R * 1.4, p.y + R * 0.5); ctx.lineTo(p.x + R * 1.4, p.y - R * 0.5); ctx.lineTo(p.x - len * 0.45, p.y - len * 0.9); ctx.closePath(); ctx.fill();
++    }
++    ctx.save();
++    ctx.translate(p.x, p.y);
++    ctx.rotate(r.spin);
++    ctx.beginPath();
++    for (let i = 0; i < 9; i++) { const q = (i / 9) * Math.PI * 2, d = R * (0.86 + 0.2 * hash(i + 3)); if (i) ctx.lineTo(Math.cos(q) * d, Math.sin(q) * d); else ctx.moveTo(Math.cos(q) * d, Math.sin(q) * d); }
++    ctx.closePath();
++    ctx.fillStyle = r.meteor ? '#5a2f27' : '#8d8794';
++    ctx.fill();
++    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
++    ctx.beginPath(); ctx.arc(-R * 0.25, -R * 0.2, R * 0.22, 0, 7); ctx.arc(R * 0.35, R * 0.25, R * 0.14, 0, 7);
++    ctx.fillStyle = r.meteor ? '#ff9a3c' : '#6f6977'; ctx.fill();
++    ctx.restore();
++  }
++
++  for (const b of f.bangs) {
++    const p = s(b.x, b.y);
++    const big = b.size > 1;
++    const u = b.age / 1.2;
++    if (big && b.age < 0.5) {
++      const v = b.age / 0.5;
++      ctx.beginPath(); ctx.arc(p.x, p.y, b.size * z * (0.4 + v), 0, 7);
++      ctx.fillStyle = `rgba(255,${200 - 110 * v},60,${0.75 * (1 - v)})`; ctx.fill();
++      ctx.strokeStyle = `rgba(255,255,255,${1 - v})`; ctx.lineWidth = 6 * (1 - v) + 1; ctx.stroke();
++    }
++    for (let i = 0; i < (big ? 14 : 7); i++) {
++      const q = Math.PI * (0.1 + 0.8 * hash(i * 13 + 1)), d = b.size * z * (0.5 + 2.4 * u * (0.5 + hash(i + 40)));
++      ctx.beginPath(); ctx.arc(p.x + Math.cos(q) * d, p.y - Math.sin(q) * d * 0.7, (big ? 11 : 6) * (1 - u) + 1, 0, 7);
++      ctx.fillStyle = `rgba(${big ? '92,74,70' : '176,164,150'},${0.75 * (1 - u)})`; ctx.fill();
++    }
++  }
++
++  if (f.snowing) {
++    ctx.fillStyle = 'rgba(214,232,246,0.30)';
++    ctx.fillRect(0, 0, W, clipY);
++    if (!still) {
++      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
++      for (let i = 0; i < 190; i++) {
++        const v = 0.6 + hash(i) * 0.8;
++        const x = (((hash(i + 999) * W + (k / 60) * 420 * v) % (W + 40)) + W + 40) % (W + 40) - 20;
++        const y = (hash(i + 555) * clipY + (k / 60) * 230 * v) % clipY;
++        ctx.lineWidth = 1.5 + 2.5 * hash(i + 77);
++        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 7 * v, y - 4 * v); ctx.stroke();
++      }
++    }
++  }
++  ctx.restore();
++}
+diff --git a/src/trial/wreck-panel.ts b/src/trial/wreck-panel.ts
+new file mode 100644
+index 0000000..387181a
+--- /dev/null
++++ b/src/trial/wreck-panel.ts
+@@ -0,0 +1,151 @@
++// Trial only: the Destroy it strip (level, bridge, power, the disasters), taps on the scene, and the card when the bridge is down.
++import type { Game } from '../game';
++import type { Camera } from '../render/camera';
++import type { Design } from '../core/design';
++import { ALL_LEVELS } from '../levels/packs';
++import { FIXED } from './fixed';
++import { trial } from './state';
++import { POWERS, ROCK, type Tool } from './wreck';
++import './trial.css';
++
++type Pick = 'own' | 'ready' | 'fixed' | 'earlier';
++const EARLIER = 'earlier.';
++const TOOLS: [Tool, string][] = [['quake', 'Earthquake'], ['ice', 'Ice storm'], ['rock', 'Rock'], ['meteor', 'Meteor'], ['tornado', 'Tornado']];
++
++export function mountWreck(game: Game, storage: Storage | null, canvas: HTMLCanvasElement, camera: Camera): void {
++  const el = document.createElement('div');
++  el.id = 'trial';
++  el.innerHTML = `
++    <div class="w-row">
++      <b class="t-name">Destroy it</b>
++      <label>Level <select data-t="level"></select></label>
++      <label>Bridge <select data-t="bridge"></select></label>
++      <label class="w-check"><input type="checkbox" data-t="traffic" checked> Traffic</label>
++      <span class="w-power" role="group" aria-label="Power">${POWERS.map((p, i) => `<button type="button" data-p="${i}">${p}</button>`).join('')}</span>
++      <span data-t="say" role="status"></span>
++    </div>
++    <div class="w-row">
++      ${TOOLS.map(([id, n]) => `<button type="button" class="w-tool" data-w="${id}">${n}</button>`).join('')}
++      <span class="w-tip" data-t="tip"></span>
++      <button type="button" class="w-again" data-t="rebuild">Rebuild</button>
++    </div>`;
++  document.body.append(el);
++  const q = <T extends HTMLElement>(n: string) => el.querySelector<T>(`[data-t="${n}"]`)!;
++  const levelSel = q<HTMLSelectElement>('level'), bridgeSel = q<HTMLSelectElement>('bridge'), traffic = q<HTMLInputElement>('traffic');
++  const say = q('say'), tip = q('tip'), rebuild = q<HTMLButtonElement>('rebuild');
++  const card = document.createElement('div');
++  card.id = 'wreck-card';
++  card.hidden = true;
++  card.innerHTML = '<b role="status">Down it came!</b><p></p><div><button type="button" data-c="again">Rebuild and go again</button><button type="button" data-c="more">Keep smashing</button><button type="button" data-c="watch">Watch again</button></div>';
++  document.body.append(card);
++  const tag = document.createElement('div');
++  tag.id = 'trial-again';
++  tag.hidden = true;
++  tag.innerHTML = '<span role="status"><b>Instant replay</b><br>In slow motion</span><button type="button">Skip</button>';
++  document.body.append(tag);
++  tag.querySelector('button')!.onclick = () => { if (game.instant) { game.instant.hold = 0; game.instant.until = 0; } };
++
++  levelSel.innerHTML = ALL_LEVELS.map((l, i) => `<option value="${i}">${l.pack === 'world' ? 'World' : i + 1}: ${l.name}</option>`).join('');
++  let power = 0;
++  let aim: 'rock' | 'meteor' | null = null;
++  let pick: Pick = 'own';
++  let putting = false;
++  let closed = false;
++  const id = () => game.level.id;
++  const read = (key: string): Design | null => { try { return JSON.parse(storage?.getItem(key) ?? 'null') as Design | null; } catch { return null; } };
++  const options = () => {
++    const list: [Pick, string][] = [['own', 'My own'], ['ready', 'Ready-made']];
++    if (FIXED[id()]) list.push(['fixed', 'Ready-made, stronger']);
++    if (read(EARLIER + id())) list.push(['earlier', 'My earlier one']);
++    bridgeSel.innerHTML = list.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
++    bridgeSel.value = pick;
++  };
++  const put = (d: Design) => { putting = true; game.editor.restore(structuredClone(d)); putting = false; };
++  const stop = () => { if (game.test) game.resetTest(); };
++  const choose = (next: Pick) => {
++    stop();
++    const mine = game.editor.design;
++    // Keep your own bridge before a ready-made one replaces it.
++    if (pick === 'own' && next !== 'own' && next !== 'earlier' && mine.members.length) storage?.setItem(EARLIER + id(), JSON.stringify(mine));
++    const earlier = read(EARLIER + id());
++    if (next === 'ready') put(game.level.reference as Design);
++    else if (next === 'fixed') put(FIXED[id()] as Design);
++    else if (earlier) put(earlier);
++    else put({ schemaVersion: mine.schemaVersion, joints: [], members: [] } as unknown as Design);
++    pick = next === 'earlier' ? 'own' : next;
++    options();
++  };
++  const start = (): boolean => {
++    if (game.test?.wreck) return true;
++    if (!game.editor.design.members.length) return false;
++    stop();
++    trial.wreck = true;
++    trial.traffic = traffic.checked;
++    try { game.startTest(); } finally { trial.wreck = false; }
++    closed = false;
++    return !!game.test;
++  };
++  levelSel.onchange = () => { stop(); pick = 'own'; game.openLevel(Number(levelSel.value)); if (!game.editor.design.members.length) choose('ready'); };
++  bridgeSel.onchange = () => choose(bridgeSel.value as Pick);
++  traffic.onchange = () => { if (game.test?.wreck) { stop(); start(); } };
++  rebuild.onclick = () => { stop(); start(); };
++  const powers = [...el.querySelectorAll<HTMLButtonElement>('[data-p]')];
++  const setPower = (n: number) => { power = n; powers.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n))); const w = game.test?.wreck; if (w) w.icePower = n; };
++  powers.forEach((b, i) => (b.onclick = () => setPower(i)));
++  setPower(0);
++  const tools = [...el.querySelectorAll<HTMLButtonElement>('[data-w]')];
++  tools.forEach((b) => (b.onclick = () => {
++    if (!start() || game.instant) return;
++    const tool = b.dataset.w as Tool;
++    if (tool === 'rock' || tool === 'meteor') aim = aim === tool ? null : tool;
++    else game.test!.wreck!.use(tool, power);
++  }));
++  let from: { x: number; y: number } | null = null;
++  canvas.addEventListener('pointerdown', (e) => (from = { x: e.clientX, y: e.clientY }));
++  canvas.addEventListener('pointerup', (e) => {
++    const w = game.test?.wreck;
++    if (!from || !w || !aim || game.instant || Math.hypot(e.clientX - from.x, e.clientY - from.y) > 8) return;
++    const box = canvas.getBoundingClientRect();
++    w.use(aim, power, camera.screenToWorld({ x: e.clientX - box.left, y: e.clientY - box.top }).x);
++  });
++  card.onclick = (e) => {
++    const c = (e.target as HTMLElement).dataset?.c;
++    if (c === 'again') { stop(); start(); }
++    if (c === 'more') closed = true;
++    if (c === 'watch' && game.test) game.test.replayed = false;
++  };
++
++  let level = '';
++  game.subscribe(() => {
++    const building = game.screen === 'build';
++    el.classList.toggle('t-off', !building);
++    if (building && level !== id()) { level = id(); pick = 'own'; levelSel.value = String(ALL_LEVELS.findIndex((l) => l.id === id())); options(); }
++    // Changing a ready-made bridge makes it yours.
++    if (building && !putting && !game.test && pick !== 'own') {
++      const now = JSON.stringify([game.editor.design.joints, game.editor.design.members]);
++      const was = (pick === 'ready' ? game.level.reference : FIXED[id()]) as Design;
++      if (now !== JSON.stringify([was.joints, was.members])) { pick = 'own'; options(); }
++    }
++  });
++  const text = (n: HTMLElement, v: string) => { if (n.textContent !== v) n.textContent = v; };
++  const tick = () => {
++    const t = game.test, w = t?.wreck ?? null, has = game.editor.design.members.length > 0;
++    const down = !!w && w.downAt !== null;
++    if (tag.hidden !== !game.instant) tag.hidden = !game.instant;
++    const show = down && !!t!.replayed && !game.instant && !closed;
++    if (card.hidden === show) { card.hidden = !show; if (show) { const n = w!.broken; text(card.querySelector('p')!, `It took ${w!.tally()}, in ${w!.downAt!.toFixed(1)} seconds. ${n} of ${t!.sim.members.length} pieces broke${w!.loose ? `, and ${w!.loose} ${w!.loose > 1 ? 'anchors were' : 'anchor was'} pulled loose` : ''}.`); } }
++    tools.forEach((b) => {
++      const k = b.dataset.w as Tool;
++      b.disabled = !has;
++      b.setAttribute('aria-pressed', String(k === aim || (k === 'ice' && !!w?.iceOn) || (k === 'quake' && !!w?.shaking) || (k === 'tornado' && !!w?.blowing)));
++    });
++    rebuild.disabled = !w;
++    canvas.style.cursor = w && aim ? 'crosshair' : '';
++    text(tip, !has ? 'Build a bridge first, or pick the ready-made one.' : !w ? 'Pick a disaster to begin.' : aim === 'rock' ? `Tap where the ${ROCK[power]} kg rock should fall.` : aim === 'meteor' ? 'Tap where the meteor should strike.' : w.iceOn ? 'Freezing. Press Ice storm again to stop it.' : 'Pick another, or mix them.');
++    text(say, !w ? '' : down ? 'The road is cut.' : `Still standing.${w.broken ? ` ${w.broken} broken.` : ''} Hardest-working piece: ${Math.round(100 * w.busiest)}%${w.ice > 0.005 ? `. Ice: ${Math.round(w.ice * 100)} cm` : ''}`);
++    requestAnimationFrame(tick);
++  };
++  tick();
++  game.openLevel(ALL_LEVELS.findIndex((l) => l.id === 'river-crossing'));
++  if (!game.editor.design.members.length) choose('ready');
++}
+diff --git a/src/trial/wreck.ts b/src/trial/wreck.ts
+new file mode 100644
+index 0000000..663c699
+--- /dev/null
++++ b/src/trial/wreck.ts
+@@ -0,0 +1,226 @@
++// Trial only: "Destroy it". One live run with no end: the player throws disasters at the bridge until its road is cut. DOM-free.
++import type { Design } from '../core/design';
++import type { LevelSpec } from '../core/level';
++import { MATERIALS } from '../core/materials';
++import { createSimulation, levelRoad, levelVehicles, type Simulation } from '../physics/dynamic/simulation';
++import { convoy } from '../physics/dynamic/vehicles';
++import { makeShake, type Shake } from '../physics/loads/shake';
++import type { Load } from '../physics/static/solver';
++
++export type Tool = 'quake' | 'ice' | 'rock' | 'meteor' | 'tornado';
++export const POWERS = ['Strong', 'Severe', 'Extreme', 'Ridiculous'] as const;
++export const QUAKE = [0.4, 0.8, 1.2, 2.4]; // g
++export const ROCK = [50, 200, 800, 3000]; // kg
++export const TORNADO = [6, 12, 20, 35]; // kN per metre of road, upwards
++export const ICE = [0.01, 0.02, 0.04, 0.08]; // metres of ice per second, all round a piece
++export const METEOR = [1.1, 1.5, 2.1, 3]; // metres: everything this near is destroyed
++const QUAKE_SECONDS = 6;
++const TORNADO_SECONDS = 5;
++const TORNADO_HALF = 3;
++/** Weight of ice (kN per metre) t metres thick all round a piece 0.2 m square: 900 kg/m3. */
++export const iceWeight = (t: number): number => 8.83 * (0.8 * t + 4 * t * t);
++
++export interface Rock { x: number; y: number; vx: number; vy: number; mass: number; r: number; meteor: number; hitAt: number; gone: boolean; rest: boolean; spin: number }
++/** What the picture needs for one frame. */
++export interface WreckFrame { rocks: { x: number; y: number; r: number; meteor: boolean; spin: number; off: boolean }[]; ice: number; snowing: boolean; tornado: { x: number; p: number } | null; bangs: { x: number; y: number; age: number; size: number }[] }
++
++interface Inner { px: Float64Array; py: Float64Array; vx: Float64Array; vy: Float64Array; ma: Int32Array; mb: Int32Array; broken: Uint8Array; x0: Float64Array; y0: Float64Array; fixX: Uint8Array; fixY: Uint8Array; nodeIds: string[]; deckNodes: number[]; roadMembers: number[]; drivers: ReturnType<typeof convoy>; road: Parameters<typeof convoy>[1]; terrain: { penetration(x: number, y: number): unknown }; breakMember(i: number, f: number, u: number, t: number): void }
++
++export class Wreck {
++  readonly sim: Simulation;
++  readonly shake: Shake;
++  readonly frames: WreckFrame[] = [];
++  /** Things thrown so far, in order, until the bridge fell. */
++  readonly used: { tool: Tool; power: number }[] = [];
++  /** When the road was cut (s), or null. */
++  downAt: number | null = null;
++  iceOn = false;
++  icePower = 0;
++  ice = 0;
++  iceAtFall = 0;
++  private readonly s: Inner;
++  private rocks: Rock[] = [];
++  private bangs: { x: number; y: number; at: number; size: number }[] = [];
++  private quakes: { from: number; shake: Shake }[] = [];
++  private tornado: { from: number; p: number } | null = null;
++  private readonly x0: number;
++  private readonly x1: number;
++  private last = 0;
++  private readonly len: Float64Array;
++  private lapDone: number | null = null;
++  private readonly specs: { vehicle: ReturnType<typeof levelVehicles>[number] }[];
++
++  constructor(level: LevelSpec, design: Design, readonly traffic: boolean) {
++    this.shake = { at: (t) => {
++      let x = 0, y = 0;
++      for (const q of this.quakes) { const a = q.shake.at(t - q.from); x += a.x; y += a.y; }
++      return { x, y };
++    } };
++    this.specs = traffic ? levelVehicles(level).map((vehicle) => ({ vehicle })) : [];
++    this.sim = createSimulation(level, design, { vehicles: this.specs, shake: this.shake, endless: true, modifiers: [{ id: 'wreck', forces: (_n, t) => this.forces(t) }] });
++    this.s = this.sim as unknown as Inner;
++    const road = levelRoad(level)!;
++    this.x0 = road.start.x;
++    this.x1 = road.end.x;
++    const s = this.s;
++    this.len = Float64Array.from(s.ma, (a, i) => Math.hypot(s.x0[a] - s.x0[s.mb[i]], s.y0[a] - s.y0[s.mb[i]]));
++    this.frames.push(this.snapshot());
++  }
++
++  get broken(): number { return this.s.broken.reduce((n, b) => n + b, 0); }
++  get loose(): number { return this.sim.supportIds.filter((id) => this.sim.breaks.some((b) => b.anchor === id)).length; }
++  get busiest(): number { return Math.max(0, ...this.sim.members.map((id) => this.sim.member(id).utilisation)); }
++  get shaking(): boolean { return this.quakes.some((q) => this.sim.time - q.from < QUAKE_SECONDS); }
++  get blowing(): boolean { return !!this.tornado; }
++
++  /** Throw one. `x` is where a rock or a meteor should land. */
++  use(tool: Tool, power: number, x?: number): void {
++    const t = this.sim.time;
++    if (tool === 'ice') { this.iceOn = !this.iceOn; this.icePower = power; if (!this.iceOn) return; }
++    if (tool === 'tornado') { if (this.tornado) return; this.tornado = { from: t, p: TORNADO[power] }; }
++    if (tool === 'quake') this.quakes.push({ from: t, shake: makeShake({ strength: QUAKE[power], seed: 1 + this.quakes.length, start: 0, build: 0.6, length: QUAKE_SECONDS }) });
++    if (tool === 'rock' || tool === 'meteor') {
++      const at = Math.min(this.x1 + 1, Math.max(this.x0 - 1, x ?? (this.x0 + this.x1) / 2));
++      const top = this.topAt(at) ?? 0;
++      if (tool === 'rock') this.rocks.push({ x: at, y: top + 5, vx: 0, vy: 0, mass: ROCK[power], r: 0.24 * Math.cbrt(ROCK[power] / 100), meteor: 0, hitAt: -1, gone: false, rest: false, spin: 0 });
++      else this.rocks.push({ x: at - 12, y: top + 24, vx: 20, vy: -40, mass: 1000, r: 0.3 + 0.16 * power, meteor: METEOR[power], hitAt: -1, gone: false, rest: false, spin: 0 });
++      if (this.rocks.length > 40) this.rocks.shift();
++    }
++    if (this.downAt === null) this.used.push({ tool, power });
++  }
++
++  /** The highest unbroken piece at x, now (m). */
++  private topAt(x: number): number | null {
++    const s = this.s;
++    let best: number | null = null;
++    for (let i = 0; i < s.ma.length; i++) {
++      const h = this.heightOn(i, x);
++      if (h && (best === null || h.y > best)) best = h.y;
++    }
++    return best;
++  }
++  private heightOn(i: number, x: number): { y: number; t: number } | null {
++    const s = this.s;
++    if (s.broken[i]) return null;
++    const a = s.ma[i], b = s.mb[i], xa = s.px[a], xb = s.px[b];
++    if (xa === xb || (xa - x) * (xb - x) > 0) return null;
++    const t = (x - xa) / (xb - xa);
++    return { y: s.py[a] + t * (s.py[b] - s.py[a]), t };
++  }
++
++  private forces(t: number): Load[] {
++    if (!this.s) return []; // the simulation's first, still solve
++    const s = this.s;
++    const out: Load[] = [];
++    const dt = Math.max(0, t - this.last);
++    this.last = t;
++    for (const r of this.rocks) if (!r.gone && !r.rest) this.moveRock(r, t, dt, out);
++    if (this.ice > 0) {
++      const w = iceWeight(this.ice);
++      for (let i = 0; i < s.ma.length; i++) {
++        if (s.broken[i]) continue;
++        const f = (-w * this.len[i]) / 2;
++        out.push({ node: s.nodeIds[s.ma[i]], fx: 0, fy: f }, { node: s.nodeIds[s.mb[i]], fx: 0, fy: f });
++      }
++    }
++    const q = this.tornado;
++    if (q) {
++      const c = this.tornadoX(t);
++      for (let i = 0; i < s.ma.length; i++) {
++        if (s.broken[i]) continue;
++        const deck = MATERIALS[(this.sim as unknown as { materialOf: (keyof typeof MATERIALS)[] }).materialOf[i]].deck;
++        for (const n of [s.ma[i], s.mb[i]]) {
++          const d = (s.px[n] - c) / TORNADO_HALF;
++          if (Math.abs(d) >= 1) continue;
++          // The faster a loose piece already flies, the less the wind can push it.
++          const f = (q.p * (deck ? 1 : 0.15) * (1 - d * d) * this.len[i]) / 2;
++          out.push({ node: s.nodeIds[n], fx: -d * 0.5 * f * Math.max(0, 1 - Math.abs(s.vx[n]) / 12), fy: f * Math.min(1, Math.max(0, 1 - s.vy[n] / 12)) });
++        }
++      }
++    }
++    return out;
++  }
++
++  private tornadoX(t: number): number {
++    const u = (t - this.tornado!.from) / TORNADO_SECONDS;
++    return this.x0 - 5 + u * (this.x1 - this.x0 + 10);
++  }
++
++  private moveRock(r: Rock, t: number, dt: number, out: Load[]): void {
++    const s = this.s;
++    r.vy -= 9.81 * dt;
++    r.x += r.vx * dt;
++    r.y += r.vy * dt;
++    r.spin += (r.vx + 1.5) * dt;
++    if (r.y < -45) { r.gone = true; return; }
++    if (this.s.terrain.penetration(r.x, r.y - r.r)) { this.bang(r, t); if (r.meteor) this.explode(r, t); r.rest = !r.meteor; r.gone = !!r.meteor; return; }
++    if (r.hitAt >= 0 && t - r.hitAt > 0.9) return; // it has rolled off the edge, towards you, and falls
++    let bi = -1, by = -Infinity, bt = 0;
++    for (let i = 0; i < s.ma.length; i++) {
++      const h = this.heightOn(i, r.x);
++      if (h && h.y > by && h.y < r.y + r.r) { by = h.y; bi = i; bt = h.t; }
++    }
++    const pen = by - (r.y - r.r);
++    if (bi < 0 || pen <= 0) return;
++    if (r.hitAt < 0) { r.hitAt = t; if (!r.meteor) this.bang(r, t); }
++    if (r.meteor) { this.bang(r, t); this.explode(r, t); r.gone = true; return; }
++    const f = 200 * pen * (r.vy > 0 ? 0.25 : 1); // kN: a fairly soft hit (200 kN per metre)
++    r.vy += ((f * 1000) / r.mass) * dt;
++    out.push({ node: s.nodeIds[s.ma[bi]], fx: 0, fy: -f * (1 - bt) }, { node: s.nodeIds[s.mb[bi]], fx: 0, fy: -f * bt });
++  }
++
++  private bang(r: Rock, t: number): void { this.bangs.push({ x: r.x, y: r.y - r.r, at: t, size: r.meteor || r.r * 0.8 }); }
++
++  private explode(r: Rock, t: number): void {
++    const s = this.s, x = r.x, y = r.y - r.r;
++    for (let i = 0; i < s.ma.length; i++) {
++      if (s.broken[i]) continue;
++      const a = s.ma[i], b = s.mb[i], dx = s.px[b] - s.px[a], dy = s.py[b] - s.py[a];
++      const u = Math.min(1, Math.max(0, ((x - s.px[a]) * dx + (y - s.py[a]) * dy) / (dx * dx + dy * dy || 1)));
++      if (Math.hypot(s.px[a] + u * dx - x, s.py[a] + u * dy - y) < r.meteor * 0.6) s.breakMember(i, 1, 1, t);
++    }
++    for (let n = 0; n < s.px.length; n++) {
++      const dx = s.px[n] - x, dy = s.py[n] - y, d = Math.hypot(dx, dy) || 0.1, k = Math.max(0, 1 - d / (r.meteor * 2)) * 7;
++      if (!s.fixX[n]) s.vx[n] += (dx / d) * k;
++      if (!s.fixY[n]) s.vy[n] += (dy / d) * k;
++    }
++  }
++
++  /** After each simulated frame. */
++  after(): void {
++    const s = this.s, t = this.sim.time;
++    if (this.iceOn) this.ice = Math.min(0.5, this.ice + ICE[this.icePower] / 60);
++    if (this.tornado && t - this.tornado.from > TORNADO_SECONDS) this.tornado = null;
++    if (this.downAt === null && (s.roadMembers.some((i) => s.broken[i]) || s.deckNodes.some((n) => Math.hypot(s.px[n] - s.x0[n], s.py[n] - s.y0[n]) > 1))) { this.downAt = t; this.iceAtFall = this.ice; }
++    // Traffic: the same vehicles go round again while there is a road.
++    if (s.drivers.length && s.drivers.every((d) => d.finished)) {
++      this.lapDone ??= t;
++      if (t - this.lapDone > 0.7 && this.downAt === null) { s.drivers.splice(0, s.drivers.length, ...convoy(this.specs, s.road)); this.lapDone = null; }
++    }
++    this.frames.push(this.snapshot());
++  }
++
++  private snapshot(): WreckFrame {
++    const t = this.sim.time;
++    this.bangs = this.bangs.filter((b) => t - b.at < 1.2);
++    return {
++      rocks: this.rocks.filter((r) => !r.gone).map((r) => ({ x: r.x, y: r.y, r: r.r, meteor: r.meteor > 0, spin: r.spin, off: r.hitAt >= 0 && !r.rest && t - r.hitAt > 0.9 })),
++      ice: this.ice, snowing: this.iceOn, tornado: this.tornado ? { x: this.tornadoX(t), p: this.tornado.p } : null,
++      bangs: this.bangs.map((b) => ({ x: b.x, y: b.y, age: t - b.at, size: b.size })),
++    };
++  }
++
++  /** "2 Severe rocks, an Extreme earthquake and 6 cm of ice". */
++  tally(): string {
++    const NAME: Record<Tool, [string, string]> = { quake: ['earthquake', 'earthquakes'], ice: ['', ''], rock: ['rock', 'rocks'], meteor: ['meteor', 'meteors'], tornado: ['tornado', 'tornadoes'] };
++    const n = new Map<string, { c: number; tool: Tool; power: number }>();
++    for (const u of this.used) if (u.tool !== 'ice') { const k = u.tool + u.power; const e = n.get(k); if (e) e.c++; else n.set(k, { c: 1, ...u }); }
++    const parts = [...n.values()].map((e) => {
++      const what = e.tool === 'rock' ? `${ROCK[e.power]} kg ` : `${POWERS[e.power].toLowerCase()} `;
++      return `${e.c > 1 ? e.c : /^[e8]/.test(what) ? 'an' : 'a'} ${what}${NAME[e.tool][e.c > 1 ? 1 : 0]}`;
++    });
++    const cm = Math.round((this.downAt === null ? this.ice : this.iceAtFall) * 100);
++    if (cm > 0) parts.push(`${cm} cm of ice`);
++    return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : (parts[0] ?? 'nothing but traffic');
++  }
++}
+diff --git a/src/ui/analysis-panel.ts b/src/ui/analysis-panel.ts
+index d1c6583..1818bda 100644
+--- a/src/ui/analysis-panel.ts
++++ b/src/ui/analysis-panel.ts
+@@ -6,6 +6,7 @@ import type { Game } from '../game';
+ import type { LoadCase } from '../physics/static/analyse';
+ import type { Camera } from '../render/camera';
+ import { setText } from './set-text';
++import { tierNow, trial } from '../trial/state';
+ 
+ const LOAD_CASES: [LoadCase, string][] = [
+   ['self-weight', 'Self-weight'],
+@@ -59,7 +60,10 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
+   const bar = el('div', { class: 'analysis-bar', 'data-testid': 'analysis-bar' });
+   const select = el('select', { 'data-testid': 'load-case', 'aria-label': 'Load case' });
+   for (const [value, label] of LOAD_CASES) select.append(el('option', { value }, label));
+-  select.addEventListener('change', () => view().setLoadCase(select.value as LoadCase));
++  select.addEventListener('change', () => {
++    trial.fa = select.value === 'shaking';
++    view().setLoadCase(trial.fa ? 'envelope' : (select.value as LoadCase));
++  });
+   const sliderWrap = el('label', { class: 'slider' }, 'Vehicle ');
+   const slider = el('input', { type: 'range', min: '0', max: '1', step: '0.01', 'data-testid': 'vehicle-position', 'aria-label': 'Vehicle position' });
+   slider.addEventListener('input', () => view().setPosition(Number(slider.value)));
+@@ -93,6 +97,8 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
+   // One flowing paragraph: the bar is short, and each of these on a line of its own would push the explanation out of it.
+   const text = el('div', { 'data-testid': 'analysis-text', class: 'analysis-explainer' });
+   text.append(prompt, ' ', modeNote, ' ', scale, ' ', overloaded, ' ', explainer);
++  const shakeOption = el('option', { value: 'shaking' }, 'Worst case + shaking');
++  select.append(shakeOption);
+   bar.append(el('span', { class: 'label' }, 'Load case'), select, message, sliderWrap, compareNote, legend, stoneLegend, modes, text);
+ 
+   // Free body diagram.
+@@ -118,7 +124,9 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
+     const v = view();
+     const info = v.info();
+     bar.hidden = !info.open;
+-    if (select.value !== info.loadCase) select.value = info.loadCase;
++    shakeOption.hidden = shakeOption.disabled = !tierNow().strength;
++    const chosen = v.shaking ? 'shaking' : info.loadCase;
++    if (select.value !== chosen) select.value = chosen;
+     // An unstable design has no solution to show: only the load case and the warning (AC-M13-25).
+     const unstable = info.stable === false;
+     // The compare view's slider shows only on Vehicle at position; on the other cases the bar says so (AC-M13-18).
+@@ -139,9 +147,9 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
+     const over = info.members.filter((m) => m.utilisation > 1).length;
+     // The scale label stays exactly as AC-M13-16 words it; the overload note is its own element beside it (AC-M4-21).
+     setText(scale, info.stable ? (info.colourMode === 'capacity' ? 'Darkest = 100% of capacity (fixed scale)' : `Darkest = ${Math.round(Math.min(max, 1) * 100)}% of capacity`) : '');
+-    setText(overloaded, info.stable && over ? `${over} overloaded (drawn thick)` : '');
++    setText(overloaded, info.stable && over ? v.shaking ? `${over} at risk (drawn thick)` : `${over} overloaded (drawn thick)` : '');
+     overloaded.hidden = !info.stable || !over;
+-    scale.hidden = !info.stable;
++    scale.hidden = !info.stable || v.shaking;
+ 
+     // FBD panel.
+     if (info.fbd) {
+@@ -218,7 +226,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
+       tooltip.hidden = true;
+     }
+ 
+-    prompt.hidden = inspected || !info.stable || game.compareOpen;
++    prompt.hidden = v.shaking || inspected || !info.stable || game.compareOpen;
+     setText(prompt, `${b.pointerType === 'mouse' ? 'Hover over' : 'Tap'} a piece to see how hard it's working.`);
+ 
+     // Soil anchor labels.
+@@ -229,7 +237,9 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
+         const at = camera.worldToScreen(anchor);
+         const label = el('div', { 'data-testid': `anchor-label-${r.id}`, class: 'anchor-label' });
+         setText(label, `Soil anchor: ${Math.hypot(r.fx, r.fy).toFixed(1)} kN of ${r.capacity!.toFixed(1)} kN (${Math.round(r.utilisation! * 100)}%)`);
+-        label.classList.toggle('over', r.utilisation! > 1);
++        const shaken = v.shaking ? (v.shakenAnchors.get(r.id) ?? 0) : 0;
++        if (shaken) setText(label, `Soil anchor: up to ${Math.round(shaken * 100)}% in the shaking${shaken > 1 ? ': at risk' : ''}`);
++        label.classList.toggle('over', r.utilisation! > 1 || shaken > 1);
+         label.style.transform = `translate(${Math.round(at.x - 60)}px, ${Math.round(at.y + 20)}px)`;
+         return label;
+       });
+diff --git a/src/ui/analysis-view.ts b/src/ui/analysis-view.ts
+index 6e6fc81..397e334 100644
+--- a/src/ui/analysis-view.ts
++++ b/src/ui/analysis-view.ts
+@@ -11,9 +11,12 @@ import type { Governing } from '../physics/static/envelope';
+ import { MATERIALS } from '../core/materials';
+ import { axleLabel } from '../core/vehicles';
+ import { GRAVITY } from '../physics/constants';
++import { tensionCapacity } from '../physics/static/capacity';
+ import type { MemberState } from '../physics/static/solver';
+ import { analysisColour } from '../render/analysis-colours';
+ import type { Builder } from './builder';
++import { quakeStatic } from '../trial/quakestatic';
++import { tierNow, trial } from '../trial/state';
+ 
+ export const UNSTABLE_MESSAGE =
+   "This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.";
+@@ -179,6 +182,20 @@ export class AnalysisView {
+       const { editor } = this.source;
+       const level = this.source.vehicleLevel ?? this.source.level;
+       this.result = analyseDesign(level, editor.design, { loadCase: this.loadCase, s: this.vehiclePosition });
++      const g = tierNow().strength;
++      if (this.shaking && g && this.result.stable) {
++        const q = quakeStatic(level, editor.design, g, 0.25);
++        if (q.stable) {
++          for (const [id, m] of Object.entries(this.result.members)) {
++            const x = q.members[id];
++            if (x.u <= m.utilisation) continue;
++            const cap = tensionCapacity(MATERIALS[editor.design.members.find((y) => y.id === id)!.material]);
++            const pulled = x.t / cap >= x.u - 1e-9;
++            this.result.members[id] = pulled ? { force: x.t, state: 'tension', capacity: cap, utilisation: x.u } : { force: -x.c, state: 'compression', capacity: x.c / x.u, utilisation: x.u };
++          }
++          for (const [id, r] of Object.entries(this.result.reactions)) if (r.capacity !== null) this.shakenAnchors.set(id, q.ranked.find((y) => y.id === id)?.u ?? 0);
++        }
++      }
+       this.revision++;
+     } else {
+       this.result = null;
+@@ -186,6 +203,15 @@ export class AnalysisView {
+     this.emit();
+   }
+ 
++  /** Trial: worst case with the shaking added. */
++  shakenAnchors = new Map<string, number>();
++  get shaking(): boolean {
++    return trial.fa && this.loadCase === 'envelope' && tierNow().strength > 0;
++  }
++  refresh(): void {
++    this.recompute();
++  }
++
+   /** Stable analysis, or null when closed or unstable. */
+   get stableResult(): DesignAnalysis | null {
+     return this.open && this.result?.stable ? this.result : null;
+@@ -227,6 +253,7 @@ export class AnalysisView {
+ 
+   /** Plain-English description of what the current load case models (AC-M4-20, AC-M5-28). */
+   explainer(): string {
++    if (this.shaking) return `The most ${tierNow().name.toLowerCase()} shaking could do. Over 100% means at risk, not certain to break.`;
+     const { editor } = this.source;
+     const level = this.source.vehicleLevel ?? this.source.level;
+     const v = levelVehicle(level);
+diff --git a/src/ui/explain-panel.ts b/src/ui/explain-panel.ts
+index c473514..9999ff4 100644
+--- a/src/ui/explain-panel.ts
++++ b/src/ui/explain-panel.ts
+@@ -50,7 +50,8 @@ export function mountExplainPanel(root: HTMLElement, game: Game): ExplainPanel {
+   const fix = el('ul', { class: 'card-fix', 'data-testid': 'card-fix' });
+   const seeIt = button('card-see-it', 'See it', () => game.seeIt(), 'primary');
+   seeIt.title = 'Open Force Analysis, or mark the problem on the bridge';
+-  panel.append(head, title, whatHead, what, whyHead, why, physicsToggle, physics, fixHead, fix, seeIt);
++  const bars = el('div', { class: 't-bars' });
++  panel.append(head, title, whatHead, what, bars, whyHead, why, physicsToggle, physics, fixHead, fix, seeIt);
+   root.append(panel);
+ 
+   let shown = '';
+@@ -74,6 +75,12 @@ export function mountExplainPanel(root: HTMLElement, game: Game): ExplainPanel {
+       setText(title, d.card.title);
+       setText(what, d.card.what);
+       setText(why, d.card.why);
++      const w = d.variant === 'shaking' ? game.shakeWhy : null;
++      bars.hidden = !w;
++      if (w) {
++        const bar = (label: string, u: number) => `<div><span>${label}</span><i><b class="${u > 1 ? 'over' : ''}" style="width:${Math.min(100, (u / 1.5) * 100)}%"></b></i><em>${Math.round(u * 100)}%</em></div>`;
++        bars.innerHTML = `<p>How hard ${w.part} had to work (100% is its limit)</p>${bar('No shaking', w.calm)}${bar('This shaking', w.shaken)}`;
++      }
+       setText(physics, d.card.physics);
+       setPhysics(false);
+       fix.replaceChildren(...d.card.fixes.map((f) => el('li', { 'data-testid': 'card-fix-option' }, f)));
+diff --git a/src/ui/layout-dom.ts b/src/ui/layout-dom.ts
+index b491368..0cb0a80 100644
+--- a/src/ui/layout-dom.ts
++++ b/src/ui/layout-dom.ts
+@@ -85,7 +85,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+   root.addEventListener('rail-toggle', onRailToggle);
+ 
+   const update = (): boolean => {
+-    const viewport = { width: window.innerWidth, height: window.innerHeight };
++    const viewport = { width: window.innerWidth, height: window.innerHeight - 112 };
+     const building = game.screen === 'build';
+     const top = q('.top-bar');
+     const analysis = q('[data-testid="analysis-bar"]');
+diff --git a/src/ui/test-session.ts b/src/ui/test-session.ts
+index 054bb73..9e59275 100644
+--- a/src/ui/test-session.ts
++++ b/src/ui/test-session.ts
+@@ -2,6 +2,10 @@
+ // advanced in real time by the app's frame loop. DOM-free.
+ import type { Design } from '../core/design';
+ import type { LevelSpec } from '../core/level';
++import { bendShapes } from '../trial/bend';
++import { trial, trialShake } from '../trial/state';
++import { Wreck } from '../trial/wreck';
++import type { Shake } from '../physics/loads/shake';
+ import { createSimulation, type Outcome, type Simulation } from '../physics/dynamic/simulation';
+ import type { FrameView, ReplaySource } from '../replay/player';
+ import { frameOf, type ReplayFrame } from '../replay/frame';
+@@ -50,6 +54,13 @@ export class TestSession {
+   readonly sim: Simulation;
+   paused = false;
+   speed = 1;
++  /** Trial: the shaking this test was started with. */
++  readonly shake: Shake | undefined;
++  /** Trial: Destroy it. */
++  readonly wreck: Wreck | null;
++  readonly bend: ReturnType<typeof bendShapes> | null;
++  /** Trial: the instant replay has been shown (or skipped). */
++  replayed = false;
+   private pending = 0;
+   private readonly log: RunLog;
+   /** Every frame of the run so far, frame 0 first: the effects are worked out from them (M14b), and the replay shows them. */
+@@ -63,8 +74,11 @@ export class TestSession {
+     const levelCopy = structuredClone(level);
+     const designCopy = structuredClone(design);
+     this.design = designCopy;
+-    this.make = () => createSimulation(levelCopy, designCopy);
+-    this.sim = this.make();
++    this.make = () => createSimulation(levelCopy, designCopy, this.shake ? { shake: this.shake } : {});
++    this.wreck = trial.wreck ? new Wreck(levelCopy, designCopy, trial.traffic) : null;
++    this.shake = this.wreck?.shake ?? trialShake();
++    this.sim = this.wreck?.sim ?? this.make();
++    this.bend = this.shake ? bendShapes(levelCopy, designCopy) : null;
+     this.log = new RunLog(this.sim);
+     this.frames = [frameOf(this.sim)];
+     this.speed = speed;
+@@ -82,7 +96,11 @@ export class TestSession {
+ 
+   /** The run has stopped: its result came playOnSeconds(outcome) ago. */
+   get ended(): boolean {
++    if (this.wreck) return false;
+     const outcome = this.sim.outcome;
++    // Trial: cut to the instant replay soon after a break: 1 s after it, and 0.4 s after the vehicle is lost or across.
++    const b = this.shake ? this.sim.breaks[0] : undefined;
++    if (outcome && b) return this.sim.frameIndex >= Math.max(Math.ceil(b.time * 60) + 60, Math.round(this.sim.result().duration * 60) + 24);
+     return !!outcome && this.sim.frameIndex >= Math.round(this.sim.result().duration * 60) + playOnSeconds(outcome.outcome) * 60;
+   }
+ 
+@@ -93,6 +111,7 @@ export class TestSession {
+     let frames = 0;
+     while (this.pending >= this.sim.dt - 1e-12 && !this.ended) {
+       this.sim.step();
++      this.wreck?.after();
+       this.log.capture();
+       this.frames.push(frameOf(this.sim));
+       this.pending -= this.sim.dt;
+diff --git a/src/ui/toolbar.ts b/src/ui/toolbar.ts
+index 8492741..0fad98f 100644
+--- a/src/ui/toolbar.ts
++++ b/src/ui/toolbar.ts
+@@ -346,7 +346,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+       slow.setAttribute('aria-pressed', String(!ended && session.speed !== 1));
+       setText(clock, `${session.time.toFixed(1)} s`);
+       const o = session.sim.outcome;
+-      setText(status, outcomeText(o));
++      setText(status, o?.outcome === 'win' && session.shake && session.sim.breaks.length ? 'Not passed: a part broke' : outcomeText(o));
+       status.dataset.outcome = o?.outcome ?? '';
+     }
+ 

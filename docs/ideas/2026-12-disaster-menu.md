@@ -4,10 +4,21 @@ Asked for by the user, 2026-12-24. **Ideas and measurements, with the user's dec
 
 ## Decided by the user, 2026-12-24
 1. **Two modes:** "Destroy it" in the sandbox first, then "Survive it" in the campaign.
-2. **Order:** the earthquake, then rockfall with the meteor as its top setting, then the tornado.
-3. **Corrosion isn't agreed.** The user asked whether we want it at all. *Suggested, not agreed:* drop it, and have fire instead.
+2. **Order:** earthquake, ice storm, rockfall with the meteor as its top setting, tornado, fire.
+3. **Corrosion is dropped; fire takes its place.**
 4. **Hurricane and ship wait for M18d; flood comes last.**
-5. **Snow comes back as an ice storm or blizzard:** real, and could look interesting even if it's mechanically easy. Its place in the order isn't settled.
+5. **Snow comes back as the ice storm** (or blizzard): real, and could look interesting even if it's mechanically easy.
+6. **The giant monster stays a maybe for the sandbox,** "and maybe in the main campaign also just for the visual effect".
+7. **A playable "Destroy it" trial:** yes. See below.
+
+## The "Destroy it" trial (trial 5)
+Sent to the user 2026-12-24; waiting for their verdict. Patch: `weather-trial/trial-5.patch`. Throwaway code.
+
+- **How it plays:** the bridge stands with its level's traffic crossing again and again. You throw earthquakes, ice, rocks, meteors and tornadoes at it, in any mix, at four strengths. It ends when the road is cut: a slow-motion replay, then a card with what it took. You can rebuild, keep smashing or watch again.
+- **In it:** main levels 1 to 8 and the three real-world levels. **Not in it:** fire and the monster.
+- **Choices made for the trial, not agreed:** rocks of 50, 200, 800 and 3,000 kg falling 5 m; ice growing 1, 2, 4 or 8 cm a second; tornado lift of 6, 12, 20 or 35 kN per metre; earthquakes of 0.4, 0.8, 1.2 and 2.4 g; a meteor destroys what it touches instead of pushing on it.
+- **Checked:** in Chromium at laptop and iPad sizes, all 11 levels, each disaster alone and mixed, the replay, Skip, Reduce Motion and an ordinary test. No page errors; about 60 frames a second on this machine. **Not checked:** a real iPad, Safari, long runs of many minutes, a screen reader.
+- **Known:** the tornado doesn't lift vehicles, and an empty road hardly notices an earthquake, so leave Traffic on for those.
 
 ## What was tested
 Quick tests on the cheapest known design of main levels 1 to 10 (the real-world levels too, where named), with the trial physics. Scripts: `d1.ts`, `d2.ts` and `d3.ts` in `docs/ideas/weather-trial/scripts/`. Levels 9 and 10 are reported as pass or fail only.
@@ -70,8 +81,8 @@ Script: `d4.ts`. Main levels 1 to 10, cheapest known designs.
 
 | Idea | What was measured | Suggested |
 |---|---|---|
-| **Ice storm** (ice on every piece, not only snow on the road) | 1 of 10 fails at 0.25 kN per metre of piece, 5 at 0.5, 9 at 1. Snow on the road alone: 4 of 10 at 2 kN per metre | Yes. Every piece you add collects ice, so a light, simple bridge does better |
-| **Fire** (weakens pieces in a 4 m stretch) | At half strength, 8 of 10 fail in at least one of three spots; at 30% weaker, 7 | Yes, instead of corrosion: the same weakening, but you can see it, and place matters |
+| **Ice storm** (ice on every piece, not only snow on the road) | 1 of 10 fails at 0.25 kN per metre of piece, 5 at 0.5, 9 at 1. Snow on the road alone: 4 of 10 at 2 kN per metre | Agreed. Every piece you add collects ice, so a light, simple bridge does better |
+| **Fire** (weakens pieces in a 4 m stretch) | At half strength, 8 of 10 fail in at least one of three spots; at 30% weaker, 7 | Agreed, instead of corrosion: the same weakening, but you can see it, and place matters |
 | **Giant monster** (stamps on the bridge) | Not measured: it would use the falling rock's physics | Maybe, sandbox only, for fun |
 | **Landslide** (an anchor sinks) | 7 of 10 fail when the worst anchor sinks 2 cm | No: no fair design answer seen |
 | **Marching in step** | Not tested. The slowest natural sway measured is 4.2 Hz; people walk at about 2 steps a second | No: these bridges are too stiff |
