@@ -1,9 +1,9 @@
 # Build sessions: how the work is split
 
 ## M23 slice 1 (unlocks and introductions): built on `claude/bridge-m23-build` (2026-12-24); play-test owed
-- **What:** AC-M23-01 to 10. New: `src/learning/intros.ts` (every card and word, as data), `src/ui/intro-panel.ts` (what shows), `src/ui/dom.ts` (`el` and `button`, which ten files had their own copy of). `Game.news` is the one queue (AC-M23-17): slice 2 adds the demo, the offer and Help to it. `Progress.hasSeen` and `see` keep `bridge-game.seen`. `app.ts`'s `frameNow` moves the view down for a card. `slice1.patch` is applied, and M17a's size test checks only the overall limit.
+- **What:** AC-M23-01 to 10. New: `src/learning/intros.ts` (every card and word, as data), `src/ui/intro-panel.ts` (what shows), `src/ui/dom.ts` (`el` and `button`, which ten files had their own copy of). `Game.news` is the one queue (AC-M23-17): slice 2 adds the demo, the offer and Help to it. `Progress.hasSeen` and `see` keep `bridge-game.seen`. `app.ts`'s `frameNow` moves the view down for a card. M17a's size test checks only the overall limit.
 - **Size:** 430,195 bytes: +7,524 on `main`'s 422,671 at 68d2c25 (limit 9,500). Sharing `dom.ts` saved about 2,400 of it. For slice 2, `BEFORE_SLICE_2` is 430,195.
-- **Not applied:** `slice1-tag-words.patch` (AC-M14-06, AC-M16-10). The tests branch says the user agreed; the brief says the coordinator tells the build chat, so it waits for that. Until then those two criteria's tests fail on "Buy" for "Pier".
+- **Applied:** `slice1.patch` and `slice1-tag-words.patch` (the user agreed to the second on 2026-12-24, passed on by the coordinator).
 - **Choices made for the user, and what changes them:**
   1. Tapping a support while the level's card is up closes the card for good (as AC-M23-17 says for slice 2). `wire()` in `game.ts`.
   2. No support's card in the sandbox or in Force Analysis. `supportWords` and `news` in `game.ts`.
@@ -13,6 +13,7 @@
   6. River crossing's ring is round the first tag, P2 ($2,150). `rings` in `INTROS`.
   7. With the keyboard, closing a card puts the focus on "What's new here?", and asking for it puts the focus on the card's button.
   8. If you've moved the view yourself, a card you ask for doesn't move it.
+  9. The storage notice doesn't make the discovery wait: it can stay up for good, and they don't overlap. `discover()` in `game.ts`.
 - **A flaw in M23's own tests, not changed (needs a yes):** in `s1-unlock.spec.ts`, `delay()` reads the time the card first showed as soon as it's visible, but the page notes that time on its next frame. About 1 run in 8 gets "NaN ms". Fix: poll until `firstShown` has `unlock-card`. `AC-M23-07: iPad` failed once in 30 on an empty drawing just after loading; the same kind of wait would fix it.
 - **Checks:** M23: 64 logic and 20 browser tests, the browser ones also with CI's `hintslight` (only the "NaN" flaw above failed); 832 unit and integration (coverage 81.54%); typecheck, lint, trace; `validate-levels`; every card, both unlocks, the discovery, a bought pier and the supports' cards looked at in three sizes; levels 1 to 5 played in order from a new save on the laptop size. **Still running when this was written:** the earlier milestones and end-to-end tests. **Not run:** M3, M4, the Determinism and Calibration workflows (they run on a pull request), a real iPad, Safari, a screen reader.
 - **Left:** the play-test (AC-M23-11), and slice 2 when the coordinator gives its commit.

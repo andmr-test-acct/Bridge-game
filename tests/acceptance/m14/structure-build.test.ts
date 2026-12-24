@@ -269,7 +269,7 @@ describe('AC-M14-05: joints and anchors', () => {
 // ---- AC-M14-06: piers and the build area ----
 
 describe('AC-M14-06: piers and the build area', () => {
-  it('AC-M14-06: an unbought slot is a ghost: white at alpha 0.35, dashed ink outline, tagged with its own price, "Pier $3,400" and so on', () => {
+  it('AC-M14-06: an unbought slot is a ghost: white at alpha 0.35, dashed ink outline, tagged with its own price, "Buy $3,400" and so on', () => {
     const slots: Record<string, string[]> = {};
     for (const level of LEVELS) {
       const s = structure(new Game(level), camera(50));
@@ -283,8 +283,8 @@ describe('AC-M14-06: piers and the build area', () => {
       }
     }
     expect(slots, 'only River crossing and Heavy river have slots').toEqual({
-      'river-crossing': ['P1 Pier $3,400', 'P2 Pier $2,150', 'P3 Pier $2,150'],
-      'heavy-river': ['P1 Pier $3,400', 'P2 Pier $1,900', 'P3 Pier $2,650', 'P4 Pier $2,650', 'P5 Pier $1,900'],
+      'river-crossing': ['P1 Buy $3,400', 'P2 Buy $2,150', 'P3 Buy $2,150'], // M23 revision (AC-M23-07)
+      'heavy-river': ['P1 Buy $3,400', 'P2 Buy $1,900', 'P3 Buy $2,650', 'P4 Buy $2,650', 'P5 Buy $1,900'], // M23 revision
     });
   });
 
