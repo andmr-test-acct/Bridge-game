@@ -1,6 +1,6 @@
 # M17a: The engineer's badge and the gap to the engineer's cost, Acceptance Criteria
 
-**Status:** **draft, 2026-12-24. Questions 1, 3 to 6 and 8 to 10 are answered; 2 and 7 are open** ("Answers so far", below). There are no tests or code. The criteria are written as if 2 and 7 go as recommended. No tests until both are answered.
+**Status:** **draft, 2026-12-24. Questions 1, 3 to 6 and 8 to 10 are answered; 2 and 7 are open, and so is which hard hat (9)** ("Answers so far", below). There are no tests or code. The criteria are written as if 2 and 7 go as recommended. No tests until all three are answered.
 
 **Goal:** after three stars there's one more thing to aim for: a bridge as cheap as the engineer's.
 
@@ -156,6 +156,7 @@ Made from the real game in a throwaway copy. Where a picture and a criterion dif
 | `m17a-badge-pictures.jpg` | Question 9: four badges, large and at two sizes on a card |
 | `m17a-badge-in-game.jpg` | The hard hat in the win panel and on the level cards |
 | `m17a-badge.svg` | The hard hat's drawing |
+| `m17a-hat-options.jpg` | Question 9: four hard hats, large and at the two real sizes |
 | `m17a-star-lines.jpg` | Question 7: the fullest panel on the iPad, with both star lines and with one |
 | `m17a-level-cards-laptop.jpg`, `-ipad.jpg` | Badges on levels 1, 3 and 5 and the Stone arch (made-up progress) |
 
@@ -168,9 +169,10 @@ Made from the real game in a throwaway copy. Where a picture and a criterion dif
 - **5. A pass with help doesn't earn the badge.** You can still earn it later on your own.
 - **6. Badges are worked out from today's figure,** and we only ever raise a figure, never lower it, unless the user agrees.
 - **8. The badge shows on the level cards only** (and in the win panel), without the gap.
-- **9. The badge is the hard hat** (3 in `m17a-badge-pictures.jpg`), chosen from four designs. It uses the stars' gold.
+- **9. The badge is the hard hat** (3 in `m17a-badge-pictures.jpg`), chosen from four designs. It uses the stars' gold. *The same day, the user asked for versions that look more like a hard hat and more like a badge:* four are in `m17a-hat-options.jpg`, and the choice is open (question 9 below). The other mock-ups show the first version.
 - **10. The criteria and the changes to earlier ones are right,** in one slice. The change to AC-M20-34 waits for question 7.
 
 ## Questions still open
 - **2. Is it fine that the engineer's bridges are a bit stronger than yours have to be?** Theirs would still stand with a load 10% heavier. Yours only has to get the real vehicle across, so you can save money the engineer doesn't, and beat them. On Wider gap, Stronger stuff and River crossing we found nothing cheaper, so the badge may be hard there. **Recommended:** yes, and raise those three costs later if players can't reach them. *Or:* base each cost on the cheapest bridge that just crosses, which makes every badge very hard.
 - **7. With three stars, can the "★★ at $7,660 or less" line go?** (`m17a-star-lines.jpg`) You have the three stars already, and its place is needed for the engineer's line. With one or two stars, both lines still show. **Recommended:** yes. *Or:* keep both, and the last line of the fullest panel is cut off on the iPad until you scroll.
+- **9. Which hard hat?** (`m17a-hat-options.jpg`) A medal, B rosette, C hexagon with a bridge, D shield. All have a plainer hat with moulded ridges. **Recommended:** B: the ribbon says "award", and the hat stands out best on the pale middle.
