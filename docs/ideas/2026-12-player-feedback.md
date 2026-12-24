@@ -25,7 +25,9 @@ Brief: `docs/ideas/player-feedback-prompt.md`. Branch: `claude/player-feedback`.
 | F10 | Little use of Replay | It's one of four buttons on the result | **Not now.** Nobody missed it, and it isn't in the way |
 | F11 | Nobody used Explain until told. Casual players want to know how to build it, not why it failed | Explain is still a plain button beside "Back to build". The card puts what to do last | **Worth doing** (D) |
 
-**Serious:** nothing broke and no work was lost. F7 and F8 come closest: people stopped, and needed help or a hint. See decision 1.
+**Serious:** nothing broke and no work was lost. F7 and F8 come closest, but **they aren't serious** (the user, 2026-12-24): players got through levels 4 and 5 by themselves, slowly, once the user had pointed them to the hints and let them try things.
+
+**F12 (added by the user, 2026-12-24):** players don't naturally think of building below the road. **Worth doing** (B). It helps explain F7: the lower supports only make sense once you know you can build down there.
 
 ### What we found when checking
 - **Piers: most of the outline doesn't work.** The dashed outline runs from the road down to the river bed. With the Build tool, tapping it at the road or 1, 2, 3 or 3.9 m below buys nothing and starts a road piece instead. Only the part near and in the water, or the price tag, buys. The same happens with a mouse. *This is the rule the user chose for M16 (AC-M16-11, Q1), so that you can still build in front of a pier.* The players may not have hit it; we don't know.
@@ -39,7 +41,7 @@ Brief: `docs/ideas/player-feedback-prompt.md`. Branch: `claude/player-feedback`.
 - **Level 3's Explain card** opens with "Wood member M24 failed in buckling at 100% of its capacity (61.7 kN against 61.7 kN)". Its first tip is to add a joint and brace the middle; steel comes second, and it doesn't say where.
 - **Level 4, without the lower supports:** the usual wood bridge fails with `anchor A1 at 114%`. The solution, with them: `anchor A1 at 87%`.
 
-### Three causes behind the eleven points
+### Three causes behind the points
 1. **Help exists, but nobody is told** (F3, F6, F11, and F2 in part). Players liked Mirror and hints as soon as they knew about them.
 2. **New things are introduced only in a side note** (F5 steel, F7 lower supports, F8 piers). Level 1 shows you on the bridge itself; after that, the game goes back to text at the side.
 3. **When help opens, it explains before it says what to do** (F4, F11). Casual players want the next step.
@@ -55,7 +57,7 @@ Sizes are rough. File size isn't measured (418,080 bytes on `main`, limit 470,00
   - After your first failed test from Level 2 on: point at Hint. Say there are four, and that the first two never affect your stars.
 - **B. Show the new thing on the bridge (medium, or small on top of A).** One card and a ring on the scene, the first time you open the level.
   - Level 3: start in wood, then swap the pieces that break for steel.
-  - Level 4: ring the two lower supports. Say you can build from them, up to the road.
+  - Level 4: ring the two lower supports. Say plainly that you can build below the road too, from these supports up to it (F12).
   - Level 5: ring a price tag. Say a pier is a support you can buy, and that the road joins on at its top.
   - Shorten River crossing's note to match.
 - **C. Make piers easier to buy (small).** The tag says "Buy pier"; tapping the upper outline still builds, but tells you where to tap; buying always gives a message that says how to join on. The longer tag must still fit Heavy river's crowded tags and keep its 44 px tap areas (AC-M16-11; the coordinator's point): say so in the criteria.
@@ -82,7 +84,6 @@ Sizes are rough. File size isn't measured (418,080 bytes on `main`, limit 470,00
 7. **Replay:** leave it alone. Recommended: yes.
 
 ## Still unknown
-- On levels 4 and 5, did players get through with the hints alone, or only after the user explained? That decides how serious F7 and F8 are.
 - Did anyone tap a pier's outline and get a road piece?
 - F1: was the guide pleasantly easy, or so easy that it didn't stick?
 
