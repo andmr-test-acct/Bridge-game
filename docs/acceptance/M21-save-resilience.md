@@ -1,6 +1,6 @@
 # M21: Save resilience, Acceptance Criteria
 
-**Status:** **Approved 2026-12-23 (the user).** The user agreed the decisions below the same day (all ten recommended options: [../ideas/2026-12-save-resilience-questions.md](../ideas/2026-12-save-resilience-questions.md)). **Failing tests approved 2026-12-23** (`tests/acceptance/m21/`).
+**Status:** **Approved 2026-12-23 (the user).** The user agreed the decisions below the same day (all ten recommended options: [../ideas/2026-12-save-resilience-questions.md](../ideas/2026-12-save-resilience-questions.md)). **Failing tests approved 2026-12-23** (`tests/acceptance/m21/`). **Built 2026-12-24** (AC-M21-01 to 08); the user's sign-off ("Manual sign-off") is owed.
 
 **Goal:** a damaged save never stops you playing, never costs you more than the damaged part, and you're told when something isn't being saved.
 
