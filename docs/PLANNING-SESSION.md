@@ -67,13 +67,14 @@ The expanded sandbox (the backlog's "sandbox of cleared levels", now owned by th
 
 | Step | Who | Status or notes |
 |---|---|---|
-| S1 slice (a): storage and session logic, `src/sandbox/` only | Sandbox team | **Criteria approved 2026-12-23** (AC-S1-01 to 08, PR #103). **Tests:** written and reviewed (Codex's tests at `5c59056`, AC-S1-08 revised to `[Build]`; Claude's import and storage guards). **Approved and merged 2026-12-23** (PR #104), S1 registered as `planned` in CI group e. **Build:** Codex, prompt in `docs/sandbox/sb-a-build-prompt.md`; Claude reviews the pushed SHA, then the trial pauses for the user's decision. Touches no shared file |
-| Save resilience (malformed designs at start-up, newer save versions, visible failed writes) | Main planning chat: criteria and tests. Build: Codex or Claude | **Criteria approved 2026-12-23** (8, M21: `docs/acceptance/M21-save-resilience.md`). **Next: the failing tests,** in a fresh chat; M21 is registered in `tests/milestones.json` when they merge. Build after M20b, or check against its plan. Must merge **before S1 slice (b)**. Player-facing (touches AC-M6-17), so it needs criteria. `startState()` now reads saves at start-up (M20c1), so it matters for the campaign too |
-| Shared change: the `sandbox-save` place, typed save routing in `src/game.ts`, the campaign view adapter, lint and coverage rules for `src/sandbox/` | Claude, with its own criteria | **Unblocked:** M20a merged 2026-12-23. Design in the architecture note §3 to §5 and §10. **Criteria approved 2026-12-23** (9, M22: `docs/acceptance/M22-sandbox-integration.md`). The user answered all six questions the same day (`docs/ideas/2026-12-sandbox-integration-questions.md`). **Next: the failing tests,** in a fresh chat; M22 is registered in `tests/milestones.json` when they merge. Build after M20b and M21. Re-tests are listed in the criteria |
-| S1 slice (b): the catalogue and starting designs | Sandbox team | After save resilience and the shared change |
-| S1 UI | Sandbox team | After M20a and M20b merge |
+| S1 slice (a): storage and session logic, `src/sandbox/` only | Sandbox team | **Done:** criteria #103, tests #104, build #107 (2026-12-23). |
+| M21 save resilience | Claude | **Done:** criteria #106, tests #109, build #114, signed off by the user 2026-12-24. |
+| M22 shared change (the `sandbox-save` place, campaign view, `Game.sandboxMessage`) | Claude | **Done:** criteria #108, tests #110, build #115 (2026-12-24). |
+| S1 slice (b): the catalogue and starting designs | Sandbox team | **Done:** criteria #111, tests #112, build #116 (with the AC-M12-17 test fix), 2026-12-24. |
+| S1 UI (AC-S1-14 to 23, one slice by the user's choice) | Sandbox team; Claude writes AC-S1-21 | **Criteria approved** (#111). **Tests:** Codex's at `codex/sb-ui-tests` `23ef11e`; Claude's AC-S1-21 browser campaign check at `tests/acceptance/s01/ui-campaign.spec.ts` on `claude/modest-babbage-mbzc29`. Review 1 (`docs/sandbox/reviews/sb-ui-tests-review-1.md`): one should-fix (list the roles and names in the build prompt). **Approved by the user 2026-12-24;** one PR with both, then the Codex build (12,000 bytes allowed; 470,000 overall). Then the user's laptop and iPad play-test (AC-S1-23). |
 
-**Pause after slice (a):** the user decides whether to continue, adjust or stop the trial before slice (b) begins.
+Every decision and approval is in `docs/sandbox/decisions.md`; reviews are in `docs/sandbox/reviews/`. PRs: open as a draft, wait for the quick check, mark ready for one full run, check `behind_by`, then merge. Known intermittent test: AC-M20-04 (once froze on CI; watch it).
+*The user chose to continue the trial after slice (a), 2026-12-23.*
 
 ## How a milestone goes
 Plan **one milestone ahead** of the build, not two, and split big milestones into **slices of about 6 to 8 criteria** (M13a, M13b…), each built and play-tested on its own. A slice that turns out wrong then costs one slice of rework, not a milestone.
