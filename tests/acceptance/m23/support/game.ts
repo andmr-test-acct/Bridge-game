@@ -140,7 +140,8 @@ export function run(game: Game, design: DesignJson): NonNullable<Game['result']>
 //     helpOpen, setHelp(open)
 //     offerShown, closeOffer() ("Not now")
 //     tick(seconds): time the game has been in sight, from the app's frame loop;  touch(): a press or a key, anywhere on the page
-//   localStorage 'bridge-game.seen' gains 'demo', 'hint-offer:<level ID>' (offered there) and 'hint-offer' (you've used a hint: never again)
+//   localStorage 'bridge-game.seen' gains 'demo', 'hint-offer:<level ID>' (offered there). 'hint-offer' on its own means never again (the tests' start
+//     helper writes it). A hint you've used is already in the progress, so the game needn't write it; a custom level's hint saves nothing (AC-M8-02)
 export interface Finding {
   readonly demoShown: boolean;
   playDemo(): void;

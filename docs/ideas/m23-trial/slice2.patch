@@ -40,7 +40,7 @@ index 95e7ac8..a842744 100644
 +      for (const t of ['pointerdown', 'keydown']) window.removeEventListener(t, onTouch, true);
      },
 diff --git a/src/game.ts b/src/game.ts
-index 52a0fa3..c9f468a 100644
+index 52a0fa3..9b397c6 100644
 --- a/src/game.ts
 +++ b/src/game.ts
 @@ -389,2 +389,5 @@ export class Game {
@@ -171,17 +171,13 @@ index 52a0fa3..c9f468a 100644
      if (next > HINT_COUNT) return;
 +    this.offered = false;
      if (next <= 2) {
-@@ -1003,2 +1098,3 @@ export class Game {
-   private revealNext(): void {
-+    this.progress.see('hint-offer');
-     if (this.place.kind === 'level') this.progress.revealHint(this.level.id);
-@@ -1015,3 +1111,4 @@ export class Game {
+@@ -1015,3 +1110,4 @@ export class Game {
      this.unlock = null;
 -    this.introAsked = false;
 +    this.introAsked = this.helpOpen = this.demoAsked = this.offered = false;
 +    this.losses = this.building = this.still = 0;
      this.endDiscovery();
-@@ -1100,2 +1197,3 @@ export class Game {
+@@ -1100,2 +1196,3 @@ export class Game {
        this.builder.subscribe(() => {
 +        if (this.support) this.dropCard(); // asking about a support closes a card or an offer (AC-M23-17)
          const sel = this.builder.selection;
