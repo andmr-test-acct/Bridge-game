@@ -2,7 +2,7 @@
 
 **Status: awaiting the user's decisions** (the list at the end). No criteria yet: they wait for these answers and for M17's plan of how extras unlock and are saved. Evidence: `docs/ideas/2026-12-weather-research.md`.
 
-**Play it:** the third trial. Build it from `docs/ideas/weather-trial/trial-3.patch` (see the README there). It's the real game with a menu strip along the bottom, and main levels 9 and 10 left out.
+**Play it:** the fourth trial. Build it from `docs/ideas/weather-trial/trial-4.patch` (see the README there). It's the real game with a menu strip along the bottom, and main levels 9 and 10 left out.
 
 | Picture | Shows |
 |---|---|
@@ -22,10 +22,12 @@
 
 **While playing the second trial:** the slow motion that started by itself at the break felt odd ("when it shows up unexpectedly, its odd"). The user's idea, now in trial 3: let the level fail, then instantly replay the 2-second failure moment. They also agreed that a loose anchor should look loose, and that the replay label should be fixed.
 
+**While playing the third trial:** the replay started too late ("the user likely realizes by 4 seconds that it has failed"), and should be a bit slower. The user's comparison: after a goal, football coverage cuts to the replay within 1 to 2 seconds; after a miss, the camera stays with the ball. Both are in trial 4.
+
 ## What the mock-up does
 - **Warning:** a card at the bottom of the scene, with the strength as four bars, and "Every part has to hold." It stays during the shaking.
 - **The bridge moves.** The real bending is tiny: at most 0.4 to 7 mm for 1 g of up-and-down push, far less than a pixel. So the mock-up works out each bridge's own bending shape and draws it much larger: about 85 times larger on a bendy bridge and 500 times on a stiff one (Severe, Medium). Bendier bridges still move more. Stronger stuff moves about 8 px each way on a laptop. It's drawing only; the physics doesn't change. The truck rides on it and still bounces.
-- **The break:** the test runs on at normal speed. Then an **instant replay** shows the 2 seconds round the first break at half speed (about 4.5 seconds in all), with a tag and a Skip button, and then the result. Every failed shaking test with a broken part gets one, except with Reduce Motion, which goes straight to the result.
+- **The break:** the test runs on at normal speed. Once the result is settled, it cuts to an **instant replay**: 1 second after the first break, or 0.4 seconds after the vehicle is lost or across, whichever is later. (Soft ground at Severe: 4.6 s, was 6.2 s.) While the bridge still stands and the vehicle is still driving, it stays with the vehicle. The replay shows the 2 seconds round the first break at about a third of the speed (about 6 seconds in all), with a tag and a Skip button, and then the result. Every failed shaking test with a broken part gets one, except with Reduce Motion, which goes straight to the result.
 - **The label** on the part says "Snapped", "Buckled", "Crushed" or "Pulled loose", in the test, both replays and behind the result. A loose soil anchor tilts out of the ground and leaves holes behind.
 - **Why it broke:** two bars for the part that went first (with no shaking, and with this shaking), then the cause in plain words. The cause is tested, not guessed: the game runs the test again with only the up-and-down part, and with only the sideways part. The first fix says how far down that part's work has to come.
 - **Force Analysis:** one more load case, "Worst case + shaking". It says "at risk, not certain to break", as the research requires. See it opens it.

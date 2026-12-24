@@ -7,3 +7,4 @@
 - `wind.ts`, `w1.ts`, `w2.ts` and `s1.ts` are the wind, snow and heat measurements (part 3). Wind isn't in the trial.
 - `trial-2.patch` is the second trial (the design round), also against `70a29df` and complete in itself: don't apply `trial.patch` first. It adds Extreme, the bridge's movement, the shaking cards, and Force Analysis with shaking. See `docs/design/weather-design-round.md`.
 - `trial-3.patch` is the third trial, complete in itself in the same way: the instant replay replaces the automatic slow motion, and loose anchors look loose.
+- `trial-4.patch` is the fourth trial, complete in itself: the replay starts sooner and runs slower.
