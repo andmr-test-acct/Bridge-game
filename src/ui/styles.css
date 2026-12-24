@@ -1061,6 +1061,9 @@
   color: #7a5a00;
   font-size: 13px;
   z-index: 30;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  text-align: center;
 }
 
 /* Level note under the toolbar (AC-M6-23). */

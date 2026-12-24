@@ -1,13 +1,13 @@
 // The current level with its editor, builder state and Force Analysis view, and the
 // game loop around it (M6): screens, levels and the sandbox, progress, and results.
 // DOM-free; the app wires it to the canvas, input, menus and toolbar.
-import { designKey, type Design } from './core/design';
+import { designKey, isDesign, type Design } from './core/design';
 import { Editor } from './core/editor';
 import { frontAxleX, deckExtent, vehicleTravel } from './physics/static/vehicle-loads';
 import { deckFromDesign, levelVehicle } from './physics/static/analyse';
 import type { LeftRoad } from './physics/dynamic/simulation';
 import type { Vec2 } from './core/geometry';
-import { DEFAULT_LEVEL, sceneOf, type BridgeCard, type LevelSpec, type LoadedLevel } from './core/level';
+import { DEFAULT_LEVEL, anchorsWithPiers, sceneOf, type BridgeCard, type LevelSpec, type LoadedLevel } from './core/level';
 import { choiceVehicles, isVehicleId, vehicleChoiceOf, vehicleWord, type VehicleChoice } from './core/vehicles';
 import type { Scene } from './core/scene';
 import { ALL_LEVELS, PACKS, levelOpen, packOf, packOpen, packProgress } from './levels/packs';
@@ -120,6 +120,10 @@ export class Game {
   visitAssisted = false;
   /** The message about the finer grid, for this visit (M20a, AC-M20-24). */
   gridNote: '' | 'first' | 'again' = '';
+  /** This level opened empty because its saved bridge couldn't be used (M21, AC-M21-02). */
+  empty = false;
+  /** While a saved bridge is put back: opening a level writes nothing (AC-M21-04). */
+  private quiet = false;
   /** Which guide is on. */
   guide: GuideState = 'off';
   /** The confirmation that is open, if any. */
@@ -444,6 +448,7 @@ export class Game {
       } else if (place.kind === 'sandbox') {
         this.enter(place, DEFAULT_LEVEL, this.progress.last(SANDBOX_ID));
       }
+      this.progress.note = '';
     }
     // Only a pack level: not the sandbox, and not a custom one.
     if (screen === 'build' && place.kind === 'level' && this.level.gridSpacing === 0.25) this.gridNote = this.progress.seeGrid(this.level.id);
@@ -861,6 +866,7 @@ export class Game {
   /** A visit begins or ends: nothing of the help state is kept (AC-M8-23). */
   private resetVisit(): void {
     this.gridNote = '';
+    this.empty = false;
     this.tour = {};
     this.visitAssisted = false;
     this.explanation = null;
@@ -885,12 +891,14 @@ export class Game {
     if (same) return; // already open: keep the design, history and camera
     this.place = place;
     this.loadLevel(level);
-    if (saved) {
-      try {
-        this.editor.restore(saved);
-      } catch {
-        // A saved design that no longer fits the level: start empty.
-      }
+    this.empty = this.progress.isLost(this.saveKey!);
+    if (saved && fits(saved, level)) {
+      this.quiet = true;
+      this.editor.restore(saved);
+      this.quiet = false;
+    } else if (saved) {
+      this.empty = true;
+      this.progress.keep();
     }
   }
 
@@ -909,8 +917,11 @@ export class Game {
         this.focus = null; // any edit clears what See it marked
         if (this.hasDesign) this.tour.met = true; // the welcome card is for a bridge not yet begun
         this.analysis.invalidate();
-        const key = this.saveKey;
-        if (key) this.progress.saveLast(key, this.editor.design);
+        const key = this.quiet ? null : this.saveKey;
+        if (key) {
+          this.empty = false;
+          this.progress.saveLast(key, this.editor.design);
+        }
         this.emit('change');
       }),
       this.builder.subscribe(() => {
@@ -946,6 +957,12 @@ export interface CompareData {
   solution: CompareFigures;
   /** Where your materials differ from the solution's, and the cost difference (AC-M9-17). */
   materials: MaterialComparison;
+}
+
+/** Every piece ends on one of the design's joints, or on an anchor or a bought pier of the level (M21). */
+function fits(d: Design, level: LevelSpec): boolean {
+  const piers = d.piers ?? [];
+  return piers.every((p) => level.pierSlots?.some((s) => s.id === p)) && isDesign(d, anchorsWithPiers(level, piers).map((a) => a.id));
 }
 
 function defaultChoice(level: LevelSpec): VehicleChoice {

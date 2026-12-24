@@ -74,14 +74,10 @@ export interface AppOptions {
   gameLoop?: boolean;
 }
 
-/** localStorage, or null where it can't be used (private modes, blocked storage, file:// in some browsers). */
+/** localStorage, or null where it can't be read (private modes, blocked storage, file:// in some browsers). */
 function safeStorage(): StorageLike | null {
   try {
-    const s = window.localStorage;
-    const probe = 'bridge-game.probe';
-    s.setItem(probe, '1');
-    s.removeItem(probe);
-    return s;
+    return window.localStorage;
   } catch {
     return null;
   }
@@ -91,7 +87,9 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D is not supported in this browser.');
 
-  const game = new Game(opts.level, opts.gameLoop ? new Progress(safeStorage(), ALL_LEVELS.map((l) => l.id)) : undefined);
+  const progress = opts.gameLoop ? new Progress(safeStorage(), ALL_LEVELS.map((l) => l.id)) : undefined;
+  progress?.probe();
+  const game = new Game(opts.level, progress);
   game.keeper = {
     save: () => camera.snapshot(),
     restore: (saved) => {

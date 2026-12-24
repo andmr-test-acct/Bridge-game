@@ -154,7 +154,7 @@ All agreed; the numbers are the answers at the end.
   - **On every level whose piers are priced by depth,** "cost more in deeper water" is in the level note exactly once. *Checked 2026-12-23 on all 13 levels: once on these two and the Stone viaduct, whose description never said it.*
   - Nothing else in the two levels changes: their hints, "Why this works", costs, budget, stars and calibration.
 
-- **AC-M20-36** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,600 bytes** larger than `main` before this slice, and at most **400,000 bytes**. The overall limit stays 430,000.
+- **AC-M20-36** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,600 bytes** larger than `main` before this slice, and at most **400,000 bytes**. The overall limit stays 430,000. *Revised 2026-12-24 (M21; the user agreed): M21 may add 2,500 bytes, so the growth this size test allows over `main` before M20b goes up by that much, to 6,100.*
   - *Measured 2026-12-23:* a throwaway version of the whole slice adds **3,091 bytes** to M20a's build (395,068 to 398,159), with the three changes in it. It has everything above, except the last row of the table in AC-M20-32 and the wrap under 1000 px. That leaves just under 500 bytes for those two and for play-test changes.
   - *Measured again 2026-12-23, on `main` with M20a merged:* 395,071, and 398,164 with everything in this file, so **3,093 bytes** more. About 500 are spare for play-test changes.
   - Today that would allow 395,071 + 3,600 = 398,671. The 400,000 leaves room for M20a's own play-test changes: it may reach 396,166, and 396,166 + 3,600 = 399,766.

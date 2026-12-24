@@ -120,3 +120,24 @@ export function parseDesign(json: string, opts: { anchorIds: readonly string[] }
   }
   return out;
 }
+
+/** parseDesign's rules on an already parsed value. */
+export function isDesign(d: unknown, anchorIds: readonly string[]): d is Design {
+  try {
+    parseDesign(JSON.stringify(d), { anchorIds });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Readable (AC-M21-01): parseDesign's rules, leaving aside which joints the level supplies, so that any string may
+ * end a piece. Whether it fits a level is checked on opening it.
+ */
+export function isReadableDesign(d: unknown): d is Design {
+  const { joints, members } = (d ?? {}) as Design;
+  if (!Array.isArray(joints) || !Array.isArray(members)) return false;
+  const own = new Set(joints.map((j) => j?.id));
+  return isDesign(d, members.flatMap((m) => [m?.a, m?.b]).filter((id) => typeof id === 'string' && !own.has(id)));
+}
