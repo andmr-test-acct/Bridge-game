@@ -4,7 +4,7 @@ You write the failing tests for M17a: AC-M17-34 to 39 and 08, in `docs/acceptanc
 
 **Branch:** `claude/m17a-tests`, started from `origin/claude/modest-pasteur-46ep1k`. Push only there. No pull request. The sandbox chats own `src/sandbox/`, `src/ui/sandbox/` and `tests/acceptance/s01/`: leave those alone, and `docs/PLANNING-SESSION.md` too.
 
-**Read, narrowly:** `CLAUDE.md`; the criteria file; `.claude/agents/test-writer.md`; `docs/TESTING.md` (gating and commands); the tests nearest to these: `tests/acceptance/m20/win-panel.spec.ts`, `best.test.ts` or whichever file covers AC-M20-32, `m20/select*.spec.ts` for the cards, and `m06/result.spec.ts`. `tests/m20-updates/README.md` shows how changes to earlier tests are kept until the build.
+**Read, narrowly:** `CLAUDE.md`; the criteria file; `.claude/agents/test-writer.md`; `docs/TESTING.md` (gating and commands); the tests nearest to these: `tests/acceptance/m20/win-panel.spec.ts`, `m20/best-cost.test.ts` (AC-M20-32), `m20/selector-*.spec.ts` for the cards, and `m06/result.spec.ts`. `tests/m20-updates/README.md` shows how changes to earlier tests are kept until the build.
 
 ## What to write
 1. **Tests in `tests/acceptance/m17/`,** one title per criterion part, each starting with its ID. Prefer logic tests; use the browser only where the criterion says so.
