@@ -3,12 +3,12 @@ import { packOf } from '../../levels/packs';
 import { catalogue } from '../../sandbox/catalogue';
 import { startOptions } from '../../sandbox/start-options';
 import { readOnly } from '../../sandbox/save-index';
-import type { Result } from '../../sandbox/store';
+import type { Entry, Result } from '../../sandbox/store';
 import { el } from '../opening';
 import { setText } from '../set-text';
 import './remixes.css';
 
-function action(text: string, run: (button: HTMLButtonElement) => void, primary = false) {
+function action(text: string, run: (button: HTMLButtonElement) => void, primary?: boolean) {
   const button = el('button', { type: 'button', class: primary ? 'primary' : '' }, text);
   button.addEventListener('click', () => run(button));
   return button;
@@ -21,6 +21,9 @@ const starts = {
   last: 'Last — copy your last design',
 };
 
+const changedAt = (save: Entry) => save.name === undefined ? -Infinity : Date.parse(save.updatedAt);
+const listTitle = 'Remixes';
+
 export function mountRemixes(root: HTMLElement, game: Game) {
   const { sandboxStore: store, campaignView: view } = game;
   const panel = el('dialog', { class: 'remixes' });
@@ -30,13 +33,37 @@ export function mountRemixes(root: HTMLElement, game: Game) {
   const warning = el('p', { role: 'alert' });
   let caller: HTMLElement | null = null;
   let entry: HTMLElement | undefined;
-  const cancel = () => history.back();
+  let backing = false;
+  const browserBack = () => history.back();
+
+  function syncHistory() {
+    if (backing) return;
+    const depth = panel.open ? (caller ? 2 : 1) : 0;
+    const current = history.state?.remixes || 0;
+    try {
+      if (current > depth) {
+        backing = true;
+        browserBack();
+      } else {
+        for (let layer = current + 1; layer <= depth; layer++) {
+          history.pushState({ screen: 'menu', remixes: layer }, '');
+        }
+      }
+    } catch {
+      backing = false; // Some embedded viewers block history.
+    }
+  }
+
+  const cancel = () => {
+    if (dismiss()) syncHistory();
+  };
   panel.addEventListener('cancel', e => {
     e.preventDefault();
     cancel();
   });
   panel.addEventListener('keydown', e => {
     e.stopPropagation();
+    if (e.key === 'Enter' && e.repeat) e.preventDefault();
     if (e.key === 'Escape') {
       e.preventDefault();
       if (!e.repeat) cancel();
@@ -51,13 +78,11 @@ export function mountRemixes(root: HTMLElement, game: Game) {
     }
   });
 
-  function page(title: string, content: HTMLElement, focus: HTMLElement) {
-    history.pushState({ screen: 'menu', remixes: true }, '');
+  function render(title: string, content: HTMLElement, focus?: HTMLElement) {
     panel.setAttribute('aria-label', title);
     panel.replaceChildren(content);
     if (!panel.open) panel.showModal();
-    focus.focus();
-    panel.scrollTop = 0;
+    (focus?.isConnected ? focus : content.children[0] as HTMLElement).focus();
   }
 
   function open(saveId: string) {
@@ -70,8 +95,12 @@ export function mountRemixes(root: HTMLElement, game: Game) {
     panel.scrollTop = 0;
   }
 
-  function edit(button: HTMLElement, title: string, verb: string, name: string | null,
-                apply: (value: string) => Result<{ id?: string }>, choices?: HTMLElement) {
+  function edit(button: HTMLElement, title: string, verb: string, apply: (value: string) => Result<{ id?: string }>,
+                { id, source, choices }: {
+                  id?: string;
+                  source?: { packId: string; levelId: string; name?: string };
+                  choices?: HTMLElement;
+                }) {
     caller = button;
     const content = el('div');
     const input = el('input', { type: 'text' });
@@ -79,13 +108,26 @@ export function mountRemixes(root: HTMLElement, game: Game) {
     const back = action(choices ? 'Back' : 'Cancel', cancel);
     content.append(el('h2', {}, title));
     if (choices) content.append(choices, el('p', {}, 'Changes save automatically.'));
-    if (name !== null) {
-      input.value = name;
+    if (source) {
+      const saves = store!.load(false).saves;
+      const names = new Set(saves.map(save => save.name));
+      let number = 1;
+      input.value = source.name ?? 'Remix 1';
+      if (choices) while (names.has(input.value)) input.value = 'Remix ' + ++number;
       const label = el('label', {}, 'Remix name');
       label.append(input);
       content.append(label);
+      const checkName = () => {
+        const name = input.value.trim();
+        const matches = saves.filter(save => save.id !== id && save.name === name);
+        const local = matches.some(save => save.name !== undefined &&
+          save.packId === source.packId && save.levelId === source.levelId);
+        setText(error, matches.length && !local ? 'This name is already used on another level.' : '');
+      };
+      input.oninput = checkName;
+      checkName();
     }
-    content.append(error, back, action(verb, () => {
+    const confirm = action(verb, () => {
       const result = apply(input.value);
       // The record is written before the index. Reload after a partial write
       // so retrying cannot create another copy or delete a different row.
@@ -98,12 +140,21 @@ export function mountRemixes(root: HTMLElement, game: Game) {
         refresh(result.ok ? '' : result.reason);
         cancel();
       }
-    }, true));
-    page(title, content, name === null ? back : input);
+    }, true);
+    input.onkeydown = e => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      if (!e.repeat) confirm.click();
+    };
+    content.append(error, back, confirm);
+    render(id ? title + ' · ' + id : title, content, source ? input : back);
+    panel.scrollTop = 0;
+    syncHistory();
+    if (choices) input.select?.();
   }
 
-  function create(button: HTMLElement, id: string, title: string) {
-    const options = startOptions(view, id);
+  function create(button: HTMLElement, packId: string, levelId: string, title: string) {
+    const options = startOptions(view, levelId);
     if (!options.ok) return warn(options.reason);
     const choices = el('div');
     let selected = options.choices[0];
@@ -112,72 +163,91 @@ export function mountRemixes(root: HTMLElement, game: Game) {
       const radio = el('input', { type: 'radio', name: 'start' });
       radio.disabled = !option.ok;
       radio.checked = option === selected;
-      radio.addEventListener('change', () => { selected = option; });
+      radio.onchange = () => { selected = option; };
       label.append(radio, starts[option.start] + (option.ok ? '' : ' (unavailable). ' + option.reason));
       choices.append(label);
     }
-    edit(button, title, 'Create remix', '', name => selected.ok ? store!.create({ ...selected, name }) : selected, choices);
+    edit(button, title, 'Create remix', name => selected.ok ? store!.create({ ...selected, name }) : selected,
+      { source: { packId, levelId }, choices });
   }
 
   function refresh(message = '') {
     const { saves, reason } = store?.load() ?? { saves: [], reason: "Sandbox saves can't be used here." };
-    list.replaceChildren(action('Back', cancel), el('h2', {}, 'Remixes'),
+    list.replaceChildren(action('Back', cancel), el('h2', {}, listTitle),
       el('p', {}, 'Unlimited spending. Your campaign stays unchanged. Changes save automatically.'), warning);
     warn(message || reason || '');
-    if (!reason && !saves.length) list.append(el('p', {}, 'No saved remixes yet.'));
     const locked = reason === readOnly;
-    for (const { id, name, reason } of saves) {
-      const title = (name ?? reason) + ' · ' + id;
-      const row = el('div', { role: 'group', 'aria-label': title });
-      row.append(el('strong', {}, title));
-      if (name) {
-        row.append(action('Open', () => open(id), true));
-        if (!locked) row.append(action('Rename', b => edit(b, 'Rename ' + title, 'Rename', name, value => store!.rename(id, value))));
+    if (store && !locked) {
+      list.append(el('h3', {}, 'Make a remix'));
+      const levels = catalogue(view);
+      if (!levels.length) list.append(el('p', {}, 'Earn a star to remix a level. Help counts too.'));
+      let previous: string | undefined;
+      for (const { packId, levelId, name, position } of levels) {
+        if (packId !== previous) list.append(el('h4', {}, packOf(levelId)!.title));
+        previous = packId;
+        list.append(action(position + ' · ' + name, b => create(b, packId, levelId, name)));
       }
-      if (!locked) row.append(action('Delete', b => edit(b, 'Delete ' + title + '?', 'Delete', null, () => store!.remove(id))));
+    }
+    list.append(el('h3', {}, 'Your remixes'));
+    if (!reason && !saves.length) list.append(el('p', {}, 'No saved remixes yet.'));
+    saves.sort((a, b) => changedAt(b) - changedAt(a) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    if (saves[0]?.name) list.append(el('p', {}, 'Most recently changed first'));
+    for (const save of saves) {
+      const { id, name } = save;
+      const title = name === undefined ? save.reason : name + ' · ' + save.levelName;
+      const row = el('div', { role: 'group', 'aria-label': title + ' · ' + id });
+      row.append(el('strong', {}, title));
+      const addEdit = (verb: string, apply: (name: string) => Result, source?: Extract<Entry, { name: string }>) => {
+        row.append(action(verb, button => edit(button, verb + ' ' + title + (source ? '' : '?'), verb,
+          apply, { id, source })));
+      };
+      if (name !== undefined) {
+        row.append(action('Open', () => open(id), true));
+        if (!locked) addEdit('Rename', value => store!.rename(id, value), save);
+      }
+      if (!locked) addEdit('Delete', () => store!.remove(id));
       list.append(row);
     }
-    if (!store || locked) return;
-    list.append(el('h3', {}, 'Make a remix'));
-    const levels = catalogue(view);
-    if (!levels.length) list.append(el('p', {}, 'Earn a star to remix a level. Help counts too.'));
-    let previous = '';
-    for (const { packId, levelId, name, position } of levels) {
-      if (packId !== previous) list.append(el('h4', {}, packOf(levelId)!.title));
-      previous = packId;
-      list.append(action(position + ' · ' + name, b => create(b, levelId, name)));
+  }
+
+  function close() {
+    panel.close();
+    panel.replaceChildren();
+    caller = null;
+  }
+
+  function dismiss() {
+    if (!panel.open) return false;
+    if (caller) {
+      render(listTitle, list, caller);
+      caller = null;
+    } else {
+      close();
+      entry?.focus();
     }
+    return true;
   }
 
   return {
     show(button?: HTMLElement) {
       entry = button;
       refresh();
-      page('Remixes', list, list.children[0] as HTMLElement);
+      render(listTitle, list);
+      syncHistory();
     },
     back() {
-      if (!panel.open) return false;
-      if (caller) {
-        panel.setAttribute('aria-label', 'Remixes');
-        panel.replaceChildren(list);
-        (caller.isConnected ? caller : list.children[0] as HTMLElement).focus();
-        caller = null;
-      } else {
-        panel.close();
-        panel.replaceChildren();
-        entry?.focus();
-      }
+      if (!backing) return dismiss();
+      // Back and Cancel already dismissed the layer before popping its entry.
+      backing = false;
+      if (game.screen === 'menu') syncHistory();
       return true;
     },
     update() {
-      if (panel.open && game.screen !== 'menu') {
-        panel.close();
-        panel.replaceChildren();
-        caller = null;
-      }
-      const named = game.place.kind === 'sandbox-save';
-      if (panel.dataset.named !== String(named)) panel.dataset.named = String(named);
-      setText(notice, game.sandboxMessage ? 'Could not save or open remix. ' + game.sandboxMessage : '');
+      if (panel.open && game.screen !== 'menu') close();
+      const named = String(game.place.kind === 'sandbox-save');
+      if (panel.dataset.named !== named) panel.dataset.named = named;
+      const message = game.sandboxMessage;
+      setText(notice, message ? 'Could not save or open remix. ' + message : '');
     },
     dispose() {
       panel.remove();

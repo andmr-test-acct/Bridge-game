@@ -33,7 +33,8 @@ test('AC-S1-27: visible levels and accessible IDs distinguish twins within and a
   }
   expect(await dialog(page).innerText()).not.toMatch(idText);
   await openRow(page, 's2');
-  expect((await design(page)).members).toEqual(reference(FIRST).members);
+  // Revised 2026-12-24 (the test hook adds each member's computed length; compare the saved fields; the user agreed).
+  expect((await design(page)).members).toMatchObject(reference(FIRST).members);
   await menu(page);
   await list(page);
   await rename(page, 's2');

@@ -38,7 +38,7 @@ test('list, confirm and edit through the store, with Back at each step', () => {
   click('Delete');
   click('Delete');
   expect(store.remove).toHaveBeenCalledWith('s1');
-  ui.back();
+  // Confirming a Delete returns to the list by itself, without browser history (Claude, 2026-12-24).
   click('First crossing');
   click('Create');
   expect(store.create).toHaveBeenCalledWith(expect.objectContaining({ start: 'empty' }));
