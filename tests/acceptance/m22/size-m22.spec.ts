@@ -1,5 +1,4 @@
-// M22 acceptance: the single file stays small (AC-M22-08). No page is opened. The overall limit of 430,000 bytes stays
-// AC-M14-27's.
+// M22 acceptance: the single file stays small (AC-M22-08). No page is opened. The overall limit is AC-M14-27's.
 //
 // Contract: dist-single/bridge-game.html (npm run build:single, built by the acceptance run's global setup) is at most
 // 414,000 bytes, and at most 13,500 bytes more than `main` before this slice. Both pass before M22 is built.

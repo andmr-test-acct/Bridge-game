@@ -103,7 +103,7 @@
   - `vitest.config.ts` asks for 90% of lines in `src/sandbox/**`, measured by unit and integration tests, and `npm run test:coverage` passes. *Tried 2026-12-23: lint passes, and the store's own unit tests cover 98%.*
   - S1's import guard still passes.
 
-- **AC-M22-08** `[Build]` (AC-M14-27; Arch §12). **Size.** The single file is at most **13,500 bytes** larger than `main` before this slice, and at most **414,000 bytes** in all. The overall limit stays 430,000.
+- **AC-M22-08** `[Build]` (AC-M14-27; Arch §12). **Size.** The single file is at most **13,500 bytes** larger than `main` before this slice, and at most **414,000 bytes** in all. The overall limit stays 430,000. *Revised 2026-12-24 (the user agreed): the overall limit is 470,000 (AC-M14-27), and once M22 has merged only that one applies.*
   - ***Note 2026-12-23:*** *430,000 looks too low for what's planned. With M20a's estimate for the rest of M18 (23,500 to 28,500 more), the file reaches about **436,000 to 441,000** before any sandbox screens. Decide when M18c or the sandbox screens are planned, whichever is first.*
   - *Measured 2026-12-23:* the throwaway version adds **12,388 bytes** (395,071 to 407,459). The store and the level check it needs are about 10,800 of that, the routing about 1,200 and the campaign view about 400. Arch §12 guessed 4 to 8 KB.
   - *How the total is made:* the M20b build so far (397,363) + M21's most (2,500) + 13,500 = 413,363. Measure `main` again before the build.

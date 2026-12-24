@@ -23,7 +23,9 @@ async function testOutcome(page: Page): Promise<SimInfo> {
   await byTestId(page, 'test-start').click();
   await expect.poll(async () => (await sim(page))?.outcome ?? null, { timeout: 20_000 }).not.toBeNull();
   const s = (await sim(page))!;
-  await byTestId(page, 'sim-reset').click();
+  // Revised 2026-12-24 (the user agreed): the Test bar's "Back to build" hides when the result panel opens, so press the panel's own.
+  await expect(byTestId(page, 'result-panel')).toBeVisible();
+  await byTestId(page, 'result-back').click();
   return s;
 }
 
