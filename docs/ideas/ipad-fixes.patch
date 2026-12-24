@@ -1,3 +1,27 @@
+diff --git a/src/ui/level-select.ts b/src/ui/level-select.ts
+index 443bd7b..762e0c6 100644
+--- a/src/ui/level-select.ts
++++ b/src/ui/level-select.ts
+@@ -4,7 +4,7 @@ import type { Game } from '../game';
+ import { starsLabel } from '../learning/hints';
+ import type { StarState } from '../scoring/stars';
+ import { starStates } from '../scoring/stars';
+-import { icon, iconise, starSvg } from './chrome';
++import { icon, ICON_PX, iconise, starSvg } from './chrome';
+ import { drawPictures, pictureOf } from './level-pictures';
+ import { PLAY, button, el } from './opening';
+ import { selectorScene } from './opening-scene';
+@@ -25,6 +25,10 @@ export function mountLevelSelect(game: Game): { screen: HTMLElement; update(show
+   const scenery = el('div', { class: 'scenery', 'data-testid': 'screen-scenery' });
+   const back = iconise(button('level-select-back', 'Menu', () => game.back()));
+   const keyLine = iconise(el('p', { class: 'level-select-key', 'data-testid': 'level-select-key' }, 'Earned with help: pass on your own to fill it in.'));
++  // The same half-filled star as on the cards below it, not an outline.
++  const half = starSvg('assisted', ICON_PX.other);
++  half.dataset.icon = 'star-half';
++  keyLine.querySelector('svg')!.replaceWith(half);
+   const head = el('div', { class: 'level-head' });
+   head.append(back, el('h1', {}, 'Choose a level'), keyLine);
+   const packsEl = el('div', { class: 'level-packs' });
 diff --git a/src/ui/toolbar.ts b/src/ui/toolbar.ts
 index f993bf2..ca87b73 100644
 --- a/src/ui/toolbar.ts
@@ -12,6 +36,21 @@ index f993bf2..ca87b73 100644
        if (pointer === 'touch' || pointer === 'pen' ? e.timeStamp - swapped.time < 400 : e.detail > 1) return e.stopPropagation();
      }
      const swaps = (e.target as Element).closest('[data-testid="test-start"], [data-testid="sim-reset"]');
+diff --git a/tests/acceptance/m14/stars-draw.spec.ts b/tests/acceptance/m14/stars-draw.spec.ts
+index 14278d5..3787f16 100644
+--- a/tests/acceptance/m14/stars-draw.spec.ts
++++ b/tests/acceptance/m14/stars-draw.spec.ts
+@@ -207,6 +207,10 @@ test('AC-M14-36: level select: tile stars are 16 px SVGs in each state with the
+   await expect(icon, 'the key line has its star icon').toHaveCount(1);
+   const box = (await icon.boundingBox())!;
+   expect([Math.round(box.width), Math.round(box.height)], 'the key line’s star is 16 px').toEqual([16, 16]);
++  // Added 2026-12-24 (the user's iPad check): it was an outline with a line down it, not the cards' half-filled star.
++  const drawing = (e: Element) => [...e.querySelectorAll('path')].map((q) => ['d', 'fill', 'stroke', 'stroke-width'].map((k) => q.getAttribute(k)));
++  const onCard = page.locator('[data-testid="level-star"][data-state="assisted"] svg').first();
++  expect(await icon.evaluate(drawing), 'drawn as the cards’ half-filled star').toEqual(await onCard.evaluate(drawing));
+ 
+   // AC-M14-33's glyph scan, widened to every tile's star row (and the key line): no ★ ☆ ◐ 🔒.
+   const rows = await page.locator('[data-testid="level-tile"], [data-testid="level-select-key"]').evaluateAll((els) => els.map((e) => e.textContent ?? '')); // M20c2 revision: whole cards
 diff --git a/tests/acceptance/m20/test-bar-controls.spec.ts b/tests/acceptance/m20/test-bar-controls.spec.ts
 index 32c2098..c4e8546 100644
 --- a/tests/acceptance/m20/test-bar-controls.spec.ts
