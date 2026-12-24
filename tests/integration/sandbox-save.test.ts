@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest';
 import { emptyDesign } from '../../src/core/design';
 import { Game } from '../../src/game';
-import { ALL_LEVELS } from '../../src/levels/packs';
+import { LEVELS } from '../../src/levels';
 import { SandboxStore, type SandboxStorage } from '../../src/sandbox/store';
 import { Progress } from '../../src/storage/progress';
 
@@ -23,11 +23,11 @@ function setup() {
   };
   const store = new SandboxStore(storage, () => new Date());
   const make = (name: string) => {
-    const made = store.create({ level: ALL_LEVELS[0], packId: 'main', name, start: 'empty', design: emptyDesign() });
+    const made = store.create({ level: LEVELS[0], packId: 'main', name, start: 'empty', design: emptyDesign() });
     if (!made.ok) throw new Error(made.reason);
     return made.id;
   };
-  const ids = ALL_LEVELS.map((l) => l.id);
+  const ids = LEVELS.map((l) => l.id);
   const game = new Game(undefined, new Progress(storage, ids), storage);
   const open = (saveId: string) => game.navigate('build', { kind: 'sandbox-save', saveId });
   const stored = (id: string) => {
@@ -80,7 +80,7 @@ it('shows a new name when the open save was renamed', () => {
 
 it('the campaign view offers your designs, and nothing for an unknown level', () => {
   const { game } = setup();
-  const first = ALL_LEVELS[0].id;
+  const first = LEVELS[0].id;
   game.navigate('build', { kind: 'level', index: 0 });
   road(game, 0);
   const view = game.campaignView;
