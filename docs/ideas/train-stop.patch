@@ -1,0 +1,168 @@
+diff --git a/src/physics/dynamic/simulation.ts b/src/physics/dynamic/simulation.ts
+index d1b39c1..e052116 100644
+--- a/src/physics/dynamic/simulation.ts
++++ b/src/physics/dynamic/simulation.ts
+@@ -22,7 +22,7 @@ import { bucklingGoverns, compressionCapacity, tensionCapacity } from '../static
+ import { staticDisplacements, type Load, type MemberState, type TrussModel } from '../static/solver';
+ import { decideOutcome, type Outcome } from './outcome';
+ import { Terrain } from './terrain';
+-import { convoy, FINISH_PAST, type DrivenVehicle, type Road, type Surface, type Vec2, type VehicleState } from './vehicles';
++import { convoy, FINISH_PAST, furthestFront, type DrivenVehicle, type Road, type Surface, type Vec2, type VehicleState } from './vehicles';
+ import { hypot } from '../../core/trig';
+ 
+ /** How far past a road member's end a wheel still finds that member (m; AC-M15-07). */
+@@ -514,8 +514,7 @@ export class Simulation {
+     let onBridge = false;
+     for (let v = 0; v < this.drivers.length; v++) {
+       const d = this.drivers[v];
+-      const ahead = v > 0 ? this.drivers[v - 1] : null;
+-      const maxFront = ahead && !ahead.finished && !ahead.fallen ? ahead.rear - 1 : Infinity;
++      const maxFront = furthestFront(d, v > 0 ? this.drivers[v - 1] : null);
+       for (const w of d.step(h, this.road, GRAVITY, maxFront, this.terrain)) {
+         const a = this.ma[w.segment];
+         const b = this.mb[w.segment];
+diff --git a/src/physics/dynamic/vehicles.ts b/src/physics/dynamic/vehicles.ts
+index c96f1df..50919da 100644
+--- a/src/physics/dynamic/vehicles.ts
++++ b/src/physics/dynamic/vehicles.ts
+@@ -131,6 +131,8 @@ export class DrivenVehicle {
+   readonly wheelX: number[];
+   readonly wheelY: number[];
+   state: VehicleState = 'driving';
++  /** It didn't move forward on its last step: held up, or off the road. */
++  still = false;
+   /** Indices of the road members under its wheels when it left the road (M9, SimResult.leftRoad). */
+   leftOn: number[] = [];
+   /** Furthest front-axle position that counted as progress, and when (for stalling). */
+@@ -182,7 +184,8 @@ export class DrivenVehicle {
+     }
+     if (this.state === 'driving') {
+       const proposed = Math.min(this.front + this.speed * h, Math.max(this.front, maxFront));
+-      if (proposed > this.front && !this.tooSteep(proposed, road)) this.front = proposed;
++      this.still = !(proposed > this.front) || this.tooSteep(proposed, road);
++      if (!this.still) this.front = proposed;
+     } else {
+       this.front += this.speed * h; // finished: drive on along the approach road
+     }
+@@ -243,6 +246,7 @@ export class DrivenVehicle {
+ 
+   /** Off the road: hang from the bank if the centre of mass is over an approach road, else fall. */
+   private leaveRoad(road: Road, surfaces: (Surface | null)[]): void {
++    this.still = true;
+     this.leftOn = [...new Set(surfaces.flatMap((s) => (s && s.segment >= 0 ? [s.segment] : [])))];
+     const axles = this.spec.axles;
+     const last = axles.length - 1;
+@@ -428,6 +432,17 @@ function nearest(candidates: Surface[], y: number): Surface | null {
+   return best;
+ }
+ 
++/**
++ * How far the vehicle behind may drive. A wagon is coupled, so it stops when the carriage ahead does. A truck keeps its distance
++ * from one left hanging, and drives on after one that has fallen.
++ */
++export function furthestFront(behind: DrivenVehicle, ahead: DrivenVehicle | null): number {
++  if (!ahead || ahead.finished) return Infinity;
++  if (behind.spec.id === 'wagon' && ahead.still) return -Infinity;
++  if (ahead.state === 'hanging') return ahead.rear - CONVOY_GAP;
++  return ahead.fallen ? Infinity : ahead.rear - 1;
++}
++
+ /** Vehicles in convoy order: each starts CONVOY_GAP behind the one ahead, the first START_GAP before the road. */
+ export function convoy(specs: readonly { vehicle: Vehicle; speed?: number }[], road: Road): DrivenVehicle[] {
+   const out: DrivenVehicle[] = [];
+diff --git a/tests/acceptance/m05/vehicles.test.ts b/tests/acceptance/m05/vehicles.test.ts
+index b8c304f..cc3b709 100644
+--- a/tests/acceptance/m05/vehicles.test.ts
++++ b/tests/acceptance/m05/vehicles.test.ts
+@@ -122,6 +122,17 @@ describe('AC-M5-12: convoys', () => {
+     const result = new Simulation(gappy, { vehicles: [{ vehicle: VEHICLES.car }, { vehicle: VEHICLES.car }] }).runUntilDone(60);
+     expect(result).toMatchObject({ outcome: 'lose', reason: 'vehicle_fell' });
+   });
++
++  it('AC-M5-12: when the first truck is left hanging off the edge, the second stops behind it, not inside it (play-test, 2026-12-24)', () => {
++    const noDeck = { ...flatDeck(), members: [] };
++    const sim = new Simulation(noDeck, { vehicles: [{ vehicle: VEHICLES.truck }, { vehicle: VEHICLES.truck }] });
++    while (!sim.outcome && sim.time < 20) sim.step();
++    for (let i = 0; i < 120; i++) sim.step(); // the 2 s a lost run goes on for
++    const [first, second] = sim.vehicles;
++    expect(first.state, 'fixture check: the first truck hangs off the edge').toBe('hanging');
++    const gap = Math.min(...first.wheels.map((w) => w.x)) - Math.max(...second.wheels.map((w) => w.x));
++    expect(gap, 'the convoy gap').toBeGreaterThan(2.9);
++  });
+ });
+ 
+ describe('AC-M5-13: the SimResult', () => {
+diff --git a/tests/acceptance/m14/nothing-else-changes.test.ts b/tests/acceptance/m14/nothing-else-changes.test.ts
+index c0faf11..12eca4d 100644
+--- a/tests/acceptance/m14/nothing-else-changes.test.ts
++++ b/tests/acceptance/m14/nothing-else-changes.test.ts
+@@ -1,5 +1,7 @@
+ // M19b1 revision, 2026-12-22: First crossing's road-only wrong attempt has a new card (bare-road, AC-M19-12); its other fields still compare.
+ // Revised 2026-12-16 for M16 (AC-M16-05 and 06): River crossing and Heavy river were redesigned on purpose, so they are left out like Soft ground; the other seven must match.
++// Revised 2026-12-24 (carriages stop with the engine): Last crossing's wrong attempt has a new `frames` hash. Only the moments after its loss
++// changed: the second truck no longer drives into the first one, left hanging off the edge.
+ // M14d acceptance, AC-M14-28: nothing else changes. The physics, the validation and the diagnosis are exactly as in the M13 build.
+ // Logic only (docs/acceptance/M14-visual-polish.md, "M14d", AC-M14-28 and Conventions).
+ //
+diff --git a/tests/acceptance/m18/train.test.ts b/tests/acceptance/m18/train.test.ts
+index e263f77..5c9afd3 100644
+--- a/tests/acceptance/m18/train.test.ts
++++ b/tests/acceptance/m18/train.test.ts
+@@ -104,9 +104,27 @@ describe('AC-M18-22: the locomotive and the wagon', () => {
+     const stored = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/determinism/hashes-world.json'), 'utf8')) as { runs: Record<string, unknown> };
+     expect(Object.keys(stored.runs)).toEqual(expect.arrayContaining(['railway-truss/reference', 'wrong/railway-truss']));
+     expect(hashRunOn(level, trussReference(level))).toEqual(stored.runs['railway-truss/reference']);
++    // Revised 2026-12-24 (carriages stop with the engine): only its last frame changed, the one on which the engine leaves the road.
+     expect(hashRunOn(level, trussWrong(level))).toEqual(stored.runs['wrong/railway-truss']);
+   });
+ 
++  it('AC-M18-22: the carriages stop as soon as the engine does, at a gap or on a failing bridge, and stay 3 m apart (play-test, 2026-12-24)', () => {
++    entries();
++    const level = LEVELS.find((l) => l.id === 'stronger-stuff')!;
++    const runs = { 'no road': { ...level.reference!, joints: [], members: [] }, 'its own bridge, too weak for a train': level.reference! };
++    for (const [name, design] of Object.entries(runs)) {
++      const sim = createSimulation({ ...level, vehicles: TRAIN }, design);
++      while (!sim.outcome && sim.time < 20) sim.step();
++      expect(sim.vehicles.map((v) => v.state), `fixture check, ${name}: the engine hangs off the edge`).toEqual(['hanging', 'driving', 'driving']);
++      const fronts = () => sim.vehicles.slice(1).map((v) => v.wheels[0].x);
++      const stopped = fronts();
++      for (let i = 0; i < 120; i++) sim.step(); // the 2 s a lost run goes on for
++      expect(fronts(), `${name}: the wagons haven't moved`).toEqual(stopped);
++      const xs = sim.vehicles.map((v) => v.wheels.map((w) => w.x));
++      for (const k of [0, 1]) expect(Math.min(...xs[k]) - Math.max(...xs[k + 1]), `${name}: the gap behind carriage ${k}`).toBeCloseTo(3, 0);
++    }
++  });
++
+   it('AC-M18-22: time: on the reference the static envelope takes at most 150 ms and the simulation at most 1.5 s (best of three)', { timeout: 30_000 }, () => {
+     entries();
+     const level = railwayTruss();
+diff --git a/tests/fixtures/determinism/hashes-world.json b/tests/fixtures/determinism/hashes-world.json
+index b9c7060..0fbde72 100644
+--- a/tests/fixtures/determinism/hashes-world.json
++++ b/tests/fixtures/determinism/hashes-world.json
+@@ -64,7 +64,7 @@
+    "frames": 84,
+    "checkpoints": [
+     "4ccf5759e532700b",
+-    "33ec0b4f771ff71e"
++    "f85720f388f7b7be"
+    ]
+   }
+  }
+diff --git a/tests/fixtures/m14d/m13-baseline.json b/tests/fixtures/m14d/m13-baseline.json
+index 78c7bda..22a1e6b 100644
+--- a/tests/fixtures/m14d/m13-baseline.json
++++ b/tests/fixtures/m14d/m13-baseline.json
+@@ -467,10 +467,10 @@
+           "envelope": "e69ff188a8bf5c2cd6918f594fd74a5e274b00d53ff3dd4ed9c75720e3afe27c",
+           "result": "c058bc46744560b9289cd43e2d60e2a805cdccd4435024ef36f45b260c909fb3",
+           "vehicles": "aefa5cb74a15b7eab78f4e2691eb84b65d0e4a90604654171471a345181afeb9",
+-          "frames": "298e5e94aa9085edde7e9443df544fb4cf42541d68d914d50c7dc4ea74fc3478",
++          "frames": "8628ec4d27f90b77563d1c3a14dedd5050f53af6500944cc6b2df3acc405bb3c",
+           "diagnosis": "63d0cb7deeab8f86368e7a171b1ea1aa7f403cd901d54935827ca2deee6ac6c5"
+         },
+-        "hash": "4923e63abb78c7f0b8d6dc42e831e3b5583b392311e2b408882ada45b6395e9c"
++        "hash": "7c5312d3a3cf6014b79e09a8166d7b601e51c1810dfd1203d447b1dd8f1b03c6"
+       }
+     }
+   },
