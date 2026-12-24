@@ -1,6 +1,6 @@
 # M17a: The engineer's badge and the gap to the engineer's cost, Acceptance Criteria
 
-**Status:** **approved 2026-12-24 (the user),** in one slice, with all ten questions answered ("Answers", below). The failing tests are written (2026-12-24, `tests/acceptance/m17/`, notes in `tests/m17-updates/README.md`); no code yet. **Next:** the build.
+**Status:** **approved 2026-12-24 (the user),** in one slice, with all ten questions answered ("Answers", below). The tests are in `tests/acceptance/m17/` (notes in `tests/m17-updates/README.md`). **Built 2026-12-24** (AC-M17-34 to 39; `docs/BUILD-SESSION.md`). **Next:** the user's play-test (AC-M17-08), not signed off.
 
 **Goal:** after three stars there's one more thing to aim for: a bridge as cheap as the engineer's.
 
