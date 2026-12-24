@@ -37,8 +37,21 @@ interface Session {
   source: { packId: string; levelId: string; levelHash: string };
 }
 
-type Entry = { id: string; name?: string; status?: 'unreadable' | 'newer'; reason?: string };
+export type Entry = { id: string } & (
+  { name: string; packId: string; levelId: string; levelName: string; updatedAt: string; status?: never; reason?: never }
+  | { name?: never; status: 'unreadable' | 'newer'; reason: string }
+);
 export type Result<T = unknown> = ({ ok: true } & T) | { ok: false; reason: string };
+
+const duplicateName = 'This level already has a remix with that name.';
+
+function nameTaken(index: SaveIndex, name: string, { packId, levelId }: Save['source']): boolean {
+  for (const record of index.records.values()) {
+    if (record.ok && record.save.name === name &&
+        record.save.source.packId === packId && record.save.source.levelId === levelId) return true;
+  }
+  return false;
+}
 
 export class SandboxStore {
   constructor(private readonly storage: SandboxStorage, private readonly now: () => Date) {}
@@ -55,18 +68,20 @@ export class SandboxStore {
     if (index.locked) return { ok: false, reason: readOnly };
     const id = 's' + index.nextId++;
     const save = newSave(input, id, this.now().toISOString());
+    if (nameTaken(index, save.name, save.source)) return { ok: false, reason: duplicateName };
     const result = index.write({ id, raw: JSON.stringify(save) });
     return result.ok ? { ok: true, id } : result;
   }
 
-  private update(id: string, change: (save: Save) => void): Result {
+  private update(id: string, change: (save: Save, index: SaveIndex) => string | void): Result {
     const scan = this.scan();
     if (!scan.ok) return scan;
     const { index } = scan;
     if (index.locked) return { ok: false, reason: readOnly };
     const record = index.records.get(id);
     if (!record?.ok) return { ok: false, reason: record?.reason ?? 'Save not found.' };
-    change(record.save);
+    const reason = change(record.save, index);
+    if (reason) return { ok: false, reason };
     record.save.updatedAt = this.now().toISOString();
     return index.write({ id, raw: JSON.stringify(record.save) });
   }
@@ -79,7 +94,11 @@ export class SandboxStore {
   }
 
   rename(id: string, name: string): Result {
-    return this.update(id, save => { save.name = name.trim(); });
+    const trimmed = name.trim();
+    return this.update(id, (save, index) => {
+      if (trimmed !== save.name && nameTaken(index, trimmed, save.source)) return duplicateName;
+      save.name = trimmed;
+    });
   }
 
   remove(id: string): Result {
@@ -87,13 +106,17 @@ export class SandboxStore {
     return scan.ok ? scan.index.remove(id) : scan;
   }
 
-  load(): { saves: Entry[]; reason?: string } {
+  load(repairIndex = true): { saves: Entry[]; reason?: string } {
     const scan = this.scan();
     if (!scan.ok) return { saves: [], reason: scan.reason };
     const saves = Array.from(scan.index.records, ([id, record]): Entry => {
-      if (record.ok) return { id, name: record.save.name };
+      if (record.ok) {
+        const { name, source: { packId, levelId }, updatedAt } = record.save;
+        return { id, name, packId, levelId, levelName: record.level.name, updatedAt };
+      }
       return { id, status: record.status, reason: record.status === 'newer' ? record.reason : unreadable };
     });
+    if (!repairIndex) return { saves };
     const repair = scan.index.write();
     return repair.ok ? { saves } : { saves, reason: repair.reason };
   }

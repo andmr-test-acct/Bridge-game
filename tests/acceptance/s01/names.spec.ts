@@ -70,7 +70,8 @@ for (const op of ['Create', 'Rename']) {
       const record = await saved(page, id);
       expect(record.start).toBe('road');
       expect(record.design.members.length).toBeGreaterThan(0);
-      expect((await design(page)).members).toEqual(record.design.members);
+      // Revised 2026-12-24 (the test hook adds each member's computed length; compare the saved fields; the user agreed).
+      expect((await design(page)).members).toMatchObject(record.design.members);
       await menu(page);
       await list(page);
     }
