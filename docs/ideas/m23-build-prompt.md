@@ -6,10 +6,10 @@ The user, 2026-12-24, in the coordinator chat: "I want to do a bigger coding ses
 
 You are a build chat. Task: build M23 slice 1 (AC-M23-01 to 10), then slice 2 (AC-M23-12 to 18), and nothing else. AC-M23-11 and 19 are the user's play-test.
 
-**0. Branch.** Start `claude/bridge-m23-build` from `origin/claude/m23-tests` at **e43eb6f** (slice 1's tests, checked and approved by the coordinator for the user), with `origin/main` merged in (M17a is there: 68d2c25, 422,671 bytes). Check that `git diff origin/main -- src` is empty and that `slice1.patch` in `tests/m23-updates/` passes `git apply --check`. If not, tell the coordinator.
+**0. Branch.** Start `claude/bridge-m23-build` from `origin/claude/m23-tests` at **58dc7bb** (slice 1's tests, checked and approved by the coordinator for the user), with `origin/main` merged in (M17a is there: 68d2c25, 422,671 bytes). Check that `git diff origin/main -- src` is empty and that `slice1.patch` in `tests/m23-updates/` passes `git apply --check`. If not, tell the coordinator.
 
-**Three things about that commit (the coordinator, 2026-12-24):**
-- **Size.** Its AC-M23-10 and `size-slice1.spec.ts` still say 8,000. The user raised it to 9,500; the tests chat is changing both on its branch. Merge that commit when it comes; until then judge against 9,500.
+**Three things to know (the coordinator, 2026-12-24):**
+- **Size.** Slice 1 may add 9,500 (the user raised it from 8,000); that commit has it.
 - **Don't apply `slice1-tag-words.patch`.** AC-M14-06 and AC-M16-10 quote "Pier $3,400", and they aren't on the user's lists. Build "Buy" as AC-M23-07 says, let those two criteria's tests fail, and list them as waiting for the user. The coordinator tells you if the user agrees.
 - **Slice 2's tests aren't approved yet.** Finish slice 1, then wait for the coordinator to give you slice 2's commit and size limit.
 
