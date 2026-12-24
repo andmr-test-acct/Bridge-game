@@ -264,7 +264,7 @@ describe('AC-M23-09: the discovery', () => {
     expect(game.discovery!.y).toBeLessThan(0);
   });
 
-  it('AC-M23-06, 09: it counts as no hint, and changes no cost', () => {
+  it('AC-M23-09: it counts as no hint, and changes no cost', () => {
     const [found, not] = [quiet(), quiet('soft-ground', { stored: { [SEEN_KEY]: 'discovery' } })];
     for (const g of [found, not]) piece(g.game, ...LOW);
     expect([found.game.discovery === null, not.game.discovery === null], 'fixture check').toEqual([false, true]);

@@ -16,7 +16,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
   test.describe(view.name, () => {
     test.use(contextOf(view));
 
-    test(`AC-M23-03, 04: ${view.name}: every card reads as approved, fits at the top centre of the scene, and covers nothing; only level 4 on a laptop needs the view moved`, async ({ page }) => {
+    test(`AC-M23-04: ${view.name}: every card reads as approved, fits at the top centre of the scene, and covers nothing; only level 4 on a laptop needs the view moved`, async ({ page }) => {
       test.setTimeout(90_000);
       await watchLabels(page);
       for (const id of CARD_LEVELS) {
@@ -124,7 +124,7 @@ test.describe('laptop', () => {
     await expect(again, 'nor is the button').toBeHidden();
   });
 
-  test('AC-M23-02, 04: you can build, undo and test under it: a ring takes no press, and it’s away during the test, the result, the replay and Force Analysis', async ({ page }) => {
+  test('AC-M23-02: you can build, undo and test under it: a ring takes no press, and it’s away during the test, the result, the replay and Force Analysis', async ({ page }) => {
     await openLevelAs(page, build.url(), LAPTOP, 'soft-ground');
     const card = byTestId(page, 'intro-card');
     const rings = byTestId(page, 'intro-ring');

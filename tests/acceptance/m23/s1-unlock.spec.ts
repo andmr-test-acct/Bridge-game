@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { fastForwardUntil } from '../../support/clock';
 import { byTestId, useTestBuild } from '../../support/game';
 import { drawnStructure } from '../../support/hook-m14';
+import { drawnPiers } from '../../support/hook-m16';
 import { drawnVehicles } from '../../support/hook-m14b';
 import { useDesign } from '../../support/loop';
 import { kept, RIVER, savedRecord } from '../m17/support/engineer';
@@ -26,7 +27,7 @@ async function inTheWay(page: Page): Promise<[string, Box][]> {
   return [
     ...s.members.map((m) => span(`piece ${m.id}`, [m.from, m.to], m.width / 2)),
     ...(await drawnVehicles(page)).map((v) => span(`vehicle ${v.index}`, v.box, 0)),
-    ...s.piers.filter((p) => p.state === 'bought').map((p) => [`pier ${p.id}`, { x: p.box.x, y: p.box.y, width: p.box.w, height: p.box.h }] as [string, Box]),
+    ...(await drawnPiers(page)).filter((p) => p.state === 'bought').map((p) => [`pier ${p.id}`, { x: p.box.x, y: p.box.y, width: p.box.w, height: p.box.h }] as [string, Box]),
     ['the result panel', await box(page, 'result-panel')],
   ];
 }
