@@ -7,8 +7,7 @@ import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
 const TARGET_M22 = 414_000;
-// Measured 2026-12-24 with M20b and M21 (claude/bridge-m21-build 0849c9f), before M21 merged: measure `main` again when
-// it has.
+// Measured 2026-12-24 with `npm run build:single` on main 78ba328, with M21 merged.
 const MAIN_BEFORE_M22 = 399_910;
 const MOST_ADDED = 13_500;
 
@@ -21,5 +20,5 @@ test('AC-M22-08: bridge-game.html is at most 414,000 bytes', () => {
 });
 
 test('AC-M22-08: bridge-game.html is at most 13,500 bytes larger than main before this slice', () => {
-  expect(bytes(), `main 5da7f8d with M21 was ${MAIN_BEFORE_M22}`).toBeLessThanOrEqual(MAIN_BEFORE_M22 + MOST_ADDED);
+  expect(bytes(), `main 78ba328 was ${MAIN_BEFORE_M22}`).toBeLessThanOrEqual(MAIN_BEFORE_M22 + MOST_ADDED);
 });
