@@ -19,6 +19,20 @@ Use slice (b)'s catalogue and startOptions, Game.campaignView, Game.sandboxStore
 
 Leave src/game.ts, shared CSS, test hooks, configuration, all other shared files, physics, levels, approved criteria and tests, Claude's guards, decisions and reviews alone. Claude owns tests/milestones.json and CI. Stop and report any scope or test conflict with evidence. Never relax a check to pass it.
 
+## Accessibility contract and campaign protection
+
+The approved browser tests find controls by role and accessible name. Keep these conventions from `tests/acceptance/s01/ui.ts`.
+
+- Give the opening a `button` named exactly **Remixes**.
+- Expose the panel, each form and each confirmation as a `dialog` or `alertdialog`.
+- Give each save a `group` whose accessible name includes its ID (such as `s1`) and its name or status. Provide **Open**, **Rename** and **Delete** buttons. For unreadable or newer saves, only confirmed deletion is available.
+- Name each level button after its level. Use four `radio` controls named **Empty**, **Road**, **Best** and **Last**. Give the name `textbox` a visible label containing “name”.
+- Start the creation button's name with **Create** or **Save**, the rename button's with **Rename**, and the deletion confirmation's with **Delete** or **Confirm**. Start the navigation and cancellation button names with **Back** and **Cancel** respectively.
+- Show failures in a visible live region using `role="alert"`, `role="status"` or `aria-live="polite"` or `"assertive"`. Include the store's reason verbatim in the region's text.
+- Keep the existing `data-testid` values `hud-cost`, `hud-budget`, `hud-bar`, `hud-left` and `hud-over-budget`.
+
+Claude's AC-S1-21 check in `tests/acceptance/s01/ui-campaign.spec.ts` records every storage write, removal and clear. It allows changes only to keys beginning with `bridge-game.sandbox.` and M21's start-up write and removal of `bridge-game.probe`.
+
 ## Checks
 
 Run S1 directly before and after building, since the gate skips unbuilt IDs. Follow TESTING §7 for frozen runs, one at a time.
