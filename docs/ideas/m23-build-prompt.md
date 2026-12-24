@@ -24,7 +24,7 @@ You are a build chat. Task: build M23 slice 1 (AC-M23-01 to 10), then slice 2 (A
 - CI's font hinting can round a gap 1 px smaller: leave 1 px spare, and run the fit tests once with `hintslight` in a temporary copy of `tests/support/fonts.conf` (don't commit it).
 - Leave the sandbox alone (`src/sandbox/`, `src/ui/sandbox/`), and the toolbar's look: it has its own round later.
 
-**Size:** slice 1 at most 8,000 bytes more, slice 2 at most 7,500, and 470,000 in all. Measure `main` first. If it won't fit, trim; don't raise a target.
+**Size:** slice 1 at most 8,000 bytes more, slice 2 at most 7,500, and 470,000 in all. Measure `main` first. If it won't fit, trim; don't raise a target. M17a has merged by then, so `tests/acceptance/m17/size-m17a.spec.ts` changes to check only the overall limit (`expectWithinSizeLimit`), as docs/TESTING.md says.
 
 **Check, locally.** Run parts that don't depend on each other side by side, with at most 3 browser workers in all:
 - `npm test`, `npm run typecheck`, `npm run lint`, `npm run trace`, `npm run test:coverage`, `npm run validate-levels`.
