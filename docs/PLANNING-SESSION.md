@@ -11,7 +11,7 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 
 **M18b2 is built, played and signed off** (PR #93, 2026-12-23; the build record is in `docs/BUILD-SESSION.md`). The play-test added AC-M18-58 to 60.
 
-**Size:** 395,071 bytes with the toolbar (M20a). 397,416 with M20b's build (+2,345; at most 3,600 more and 400,000 in all). The overall limit is 430,000. M18c may add 15,600, and 416,000 in all.
+**Size:** 395,071 bytes with the toolbar (M20a). 397,416 with M20b's build (+2,345; at most 3,600 more and 400,000 in all). The overall limit is 430,000. M18c may add 15,600, and 416,000 in all. **M21, agreed by the user 2026-12-24 in its build chat (0913a98):** once M20b is on `main`, M21's branch raises the growth limits of M20a, M20b and M20c2 by 2,500 each and its own total to 400,000; M20b with M21 measures 399,910. So the 400,000 and 416,000 targets need revisiting before M22 (+13,500) and M18c. All three together come to about 429,000, just under the overall 430,000, with no room for M18d.
 
 **Decided 2026-12-23 (the user): no start-up wait when the game is played from the file.** It lost no progress in about 2,700 reloads and restarts; the WF-05 and WF-10 failures came from a test helper (PR #92). For the play-test, prefer a web address to the file.
 
