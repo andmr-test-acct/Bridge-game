@@ -6,8 +6,7 @@ export const TOOLBAR_LABELS: Record<string, string> = {
   undo: 'Undo',
   redo: 'Redo',
   'clear-design': 'Clear',
-  'fit-view': 'Fit view',
-  'grid-size': 'Grid 0.5 m',
+  'grid-size': 'View grid 0.5 m', // Revised 2026-12-24 (the View button; the user agreed)
   'analysis-toggle': 'Force Analysis',
   'hint-button': 'Hint (4 left)',
   'test-speed': 'Speed: Normal',
@@ -25,4 +24,4 @@ export const TOOLBAR_LABELS: Record<string, string> = {
 };
 
 /** The toolbar's words, then the ones on the result panel, then the one key a text names. */
-export const NAMED_CONTROLS: readonly string[] = [...Object.values(TOOLBAR_LABELS), 'Back to build', 'Explain', 'Next level', 'Esc'];
+export const NAMED_CONTROLS: readonly string[] = [...Object.values(TOOLBAR_LABELS), 'View', 'Fit view', 'Back to build', 'Explain', 'Next level', 'Esc'];

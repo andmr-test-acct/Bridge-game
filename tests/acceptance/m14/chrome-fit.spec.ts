@@ -75,7 +75,7 @@ for (const vp of VIEWPORTS) {
       const idle = await boxes();
       expect(Object.keys(idle).length, 'fixture check: toolbar controls').toBeGreaterThan(10);
       // Revised 2026-12-09 (M14e1 build; the user agreed): read a button that is off (the Build tool is on, so its border is grape).
-      const [restyled] = await factsOf(page, '[data-testid="fit-view"]');
+      const [restyled] = await factsOf(page, '[data-testid="grid-size"]');
       expect(restyled.style.borderTop, 'fixture check: restyled (M14e1)').toBe('2px solid rgb(30, 27, 46)');
       const same = async (where: string) => {
         const now = await boxes();
@@ -149,7 +149,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       await expect(byTestId(page, 'analysis-bar')).toBeVisible();
       await expect(byTestId(page, 'hint-button')).toHaveText('No more hints');
       // Revised 2026-12-09 (M14e1 build; the user agreed): read a button that is off (the Build tool is on, so its border is grape).
-      const [restyled] = await factsOf(page, '[data-testid="fit-view"]');
+      const [restyled] = await factsOf(page, '[data-testid="grid-size"]');
       expect(restyled.style.borderTop, 'fixture check: restyled (M14e1)').toBe('2px solid rgb(30, 27, 46)');
       const { right, rows } = await toolbarRows(page);
       expect(rows.length, 'two rows').toBe(2);
@@ -172,7 +172,7 @@ test.describe('iPad touch', () => {
     let reachable = 0;
     await walkAll(page, build.url(), V_IPAD.size, async (state: StateName) => {
       // Revised 2026-12-09 (M14e1 build; the user agreed): read a button that is off and not a main action (those borders are grape).
-      const [restyled] = await factsOf(page, '#ui button:not(.level-tile):not([aria-pressed="true"]):not(.primary):not([data-testid="undo"]):not([data-testid="redo"]):not([data-testid="clear-design"])'); // M20a revision: those three have no outline
+      const [restyled] = await factsOf(page, '#ui button:not(.level-tile):not([aria-pressed="true"]):not(.primary):not([data-testid="clear-design"])'); // Revised 2026-12-24 (the View button; the user agreed): only Clear has no outline
       expect(restyled.style.borderTop, `${state}: fixture check: restyled (M14e1)`).toBe('2px solid rgb(30, 27, 46)');
       // Behind a dialog's dim the screen's controls can't be reached (that is what the dim is for): there, only the dialog's own.
       const modal = state === 'clear-dialog' ? 'clear-confirm' : state === 'hint-dialog' ? 'hint-confirm' : null;

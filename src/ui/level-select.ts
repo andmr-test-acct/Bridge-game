@@ -4,7 +4,7 @@ import type { Game } from '../game';
 import { starsLabel } from '../learning/hints';
 import type { StarState } from '../scoring/stars';
 import { starStates } from '../scoring/stars';
-import { icon, iconise, starSvg } from './chrome';
+import { icon, ICON_PX, iconise, starSvg } from './chrome';
 import { drawPictures, pictureOf } from './level-pictures';
 import { PLAY, button, el } from './opening';
 import { selectorScene } from './opening-scene';
@@ -24,7 +24,11 @@ export function mountLevelSelect(game: Game): { screen: HTMLElement; update(show
   const screen = el('div', { class: 'screen levels', 'data-testid': 'level-select', role: 'dialog', 'aria-label': 'Choose a level' });
   const scenery = el('div', { class: 'scenery', 'data-testid': 'screen-scenery' });
   const back = iconise(button('level-select-back', 'Menu', () => game.back()));
-  const keyLine = iconise(el('p', { class: 'level-select-key', 'data-testid': 'level-select-key' }, 'Earned with help: pass on your own to fill it in.'));
+  const keyLine = el('p', { class: 'level-select-key', 'data-testid': 'level-select-key' }, 'Earned with help: pass on your own to fill it in.');
+  // The same half-filled star as on the cards below it, not an outline.
+  const half = starSvg('assisted', ICON_PX.other);
+  half.setAttribute('data-icon', 'star-half');
+  keyLine.prepend(half);
   const head = el('div', { class: 'level-head' });
   head.append(back, el('h1', {}, 'Choose a level'), keyLine);
   const packsEl = el('div', { class: 'level-packs' });

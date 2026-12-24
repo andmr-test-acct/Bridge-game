@@ -25,16 +25,10 @@
     "width": 53.078125,
     "height": 32
    },
-   "fit-view": {
+   "grid-size": {
     "x": 490.421875,
     "y": 7,
-    "width": 89.390625,
-    "height": 32
-   },
-   "grid-size": {
-    "x": 577.8125,
-    "y": 7,
-    "width": 72,
+    "width": 68.421875,
     "height": 32
    },
    "analysis-toggle": {
@@ -147,16 +141,10 @@
     "width": 53.078125,
     "height": 32
    },
-   "fit-view": {
+   "grid-size": {
     "x": 490.421875,
     "y": 7,
-    "width": 89.390625,
-    "height": 32
-   },
-   "grid-size": {
-    "x": 577.8125,
-    "y": 7,
-    "width": 72,
+    "width": 68.421875,
     "height": 32
    },
    "analysis-toggle": {
@@ -269,16 +257,10 @@
     "width": 53.078125,
     "height": 32
    },
-   "fit-view": {
+   "grid-size": {
     "x": 490.421875,
     "y": 7,
-    "width": 89.390625,
-    "height": 32
-   },
-   "grid-size": {
-    "x": 577.8125,
-    "y": 7,
-    "width": 72,
+    "width": 68.421875,
     "height": 32
    },
    "analysis-toggle": {
@@ -381,16 +363,10 @@
     "width": 44,
     "height": 44
    },
-   "fit-view": {
+   "grid-size": {
     "x": 400.46875,
     "y": 5,
-    "width": 79.171875,
-    "height": 44
-   },
-   "grid-size": {
-    "x": 477.640625,
-    "y": 5,
-    "width": 72,
+    "width": 59.078125,
     "height": 44
    },
    "analysis-toggle": {
@@ -503,16 +479,10 @@
     "width": 44,
     "height": 44
    },
-   "fit-view": {
+   "grid-size": {
     "x": 400.46875,
     "y": 5,
-    "width": 79.171875,
-    "height": 44
-   },
-   "grid-size": {
-    "x": 477.640625,
-    "y": 5,
-    "width": 72,
+    "width": 59.078125,
     "height": 44
    },
    "analysis-toggle": {
@@ -625,16 +595,10 @@
     "width": 44,
     "height": 44
    },
-   "fit-view": {
+   "grid-size": {
     "x": 400.46875,
     "y": 5,
-    "width": 79.171875,
-    "height": 44
-   },
-   "grid-size": {
-    "x": 477.640625,
-    "y": 5,
-    "width": 72,
+    "width": 59.078125,
     "height": 44
    },
    "analysis-toggle": {

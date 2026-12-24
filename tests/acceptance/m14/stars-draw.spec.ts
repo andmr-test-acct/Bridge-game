@@ -207,6 +207,10 @@ test('AC-M14-36: level select: tile stars are 16 px SVGs in each state with the 
   await expect(icon, 'the key line has its star icon').toHaveCount(1);
   const box = (await icon.boundingBox())!;
   expect([Math.round(box.width), Math.round(box.height)], 'the key line’s star is 16 px').toEqual([16, 16]);
+  // Added 2026-12-24 (the user's iPad check): it was an outline with a line down it, not the cards' half-filled star.
+  const drawing = (e: Element) => [...e.querySelectorAll('path')].map((q) => ['d', 'fill', 'stroke', 'stroke-width'].map((k) => q.getAttribute(k)));
+  const onCard = page.locator('[data-testid="level-star"][data-state="assisted"] svg').first();
+  expect(await icon.evaluate(drawing), 'drawn as the cards’ half-filled star').toEqual(await onCard.evaluate(drawing));
 
   // AC-M14-33's glyph scan, widened to every tile's star row (and the key line): no ★ ☆ ◐ 🔒.
   const rows = await page.locator('[data-testid="level-tile"], [data-testid="level-select-key"]').evaluateAll((els) => els.map((e) => e.textContent ?? '')); // M20c2 revision: whole cards

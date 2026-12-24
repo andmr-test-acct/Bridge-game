@@ -5,11 +5,12 @@ import { byTestId, clickAt, editor, useTestBuild } from '../../support/game';
 import { startLevelById } from '../../support/level-by-id';
 import { PROGRESS_KEY } from '../../support/m18-packs';
 import { contextOf, LAPTOP, MAIN_VIEWS, openToolbar, press } from './support/toolbar';
+import { viewWords } from '../../support/grid'; // Revised 2026-12-24 (the View button; the user agreed)
 
 const build = useTestBuild();
 const note = (page: Page) => byTestId(page, 'grid-note');
 /** The full message, exactly: the user's own words. */
-const FULL = 'This level starts with a finer 0.25 m grid. You can change it with the arrow beside Fit view.';
+const FULL = 'This level starts with a finer 0.25 m grid. You can change it under View.';
 const saved = (page: Page) => page.evaluate((k) => localStorage.getItem(k), PROGRESS_KEY);
 const spaced = (s: string) => s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -24,15 +25,15 @@ for (const view of MAIN_VIEWS) {
       expect(spaced((await note(page).textContent())!)).toBe(FULL);
       await expect(byTestId(page, 'level-note'), 'under the description').toContainText('Build mostly below the road');
       const bold = await note(page).evaluate((e) => [...e.querySelectorAll('*')].filter((x) => Number(getComputedStyle(x).fontWeight) >= 600).map((x) => x.textContent!.replace(/\u00a0/g, ' ')));
-      expect(bold).toEqual(['0.25 m grid', 'Fit view']);
+      expect(bold).toEqual(['0.25 m grid', 'View']);
       const seen = await note(page).evaluate((e) => {
         const r = e.getBoundingClientRect();
         return [0.1, 0.9].every((f) => e.closest('[data-testid="level-note"]')!.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height * f)));
       });
       expect(seen, 'nothing covers it').toBe(true);
-      // The arrow it points to is there to be seen (AC-M20-25).
+      // The button it points to is there to be seen (AC-M20-25).
       await expect(byTestId(page, 'grid-size').locator('svg')).toBeVisible();
-      await expect(byTestId(page, 'grid-size')).toHaveText('Grid 0.25 m');
+      await expect(byTestId(page, 'grid-size')).toHaveText(viewWords(0.25));
 
       // It blocks nothing, and stays for the visit.
       await clickAt(page, { x: 0, y: 0 });
@@ -65,7 +66,7 @@ test.describe('laptop', () => {
     await expect(note(page), 'First crossing').toHaveCount(0);
     await byTestId(page, 'levels-button').click();
     await startLevelById(page, 'railway-truss');
-    await expect(byTestId(page, 'grid-size')).toHaveText('Grid 0.5 m');
+    await expect(byTestId(page, 'grid-size')).toHaveText(viewWords(0.5));
     await expect(note(page), 'Railway truss').toHaveCount(0);
     await byTestId(page, 'levels-button').click();
     await startLevelById(page, 'stone-arch');
