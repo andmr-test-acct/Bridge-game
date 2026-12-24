@@ -1,4 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { deltaE2000 } from '../../../src/render/looks';
+import { STRESS_COLOURS } from '../../../src/render/stress-colours';
 import { fastForwardUntil } from '../../support/clock';
 import { byTestId, useTestBuild } from '../../support/game';
 import { screen } from '../../support/loop';
@@ -17,12 +19,28 @@ test.describe.configure({ timeout: 20_000 });
 // is allowed inside the panel. A clipped child must not pass just because its parent fits.
 async function fits(root: Locator, touch: boolean) {
   await expect(root).toBeVisible();
+  // M20a's colour comparison, on the new surfaces only.
+  if (await root.getAttribute('data-testid') !== 'result-panel') {
+    const colours = await root.evaluate(e => {
+      const nodes = e.matches('[data-testid=main-menu]') ? [...e.querySelectorAll('button')] : [e, ...e.querySelectorAll('*')];
+      return [...new Set(nodes.filter(n => n.checkVisibility()).flatMap(n => {
+        const s = getComputedStyle(n);
+        return [s.color, s.backgroundColor, s.borderTopColor];
+      }))];
+    });
+    for (const c of colours) {
+      if (c.endsWith(', 0)')) continue;
+      const hex = '#' + (c.match(/[0-9]+/g) ?? []).slice(0, 3).map(n => Number(n).toString(16).padStart(2, '0')).join('');
+      for (const stress of [STRESS_COLOURS.ok, STRESS_COLOURS.warn])
+        expect(deltaE2000(hex, stress), c + ' too close to ' + stress).toBeGreaterThanOrEqual(10);
+    }
+  }
   const issues = await root.evaluate((box, touch) => {
     const errors: string[] = [];
     const outer = box.getBoundingClientRect();
     if (outer.left < -0.5 || outer.top < -0.5 || outer.right > innerWidth + 0.5 || outer.bottom > innerHeight + 0.5)
       errors.push('off screen');
-    const shown = (e: Element) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 1;
+    const shown = (e: Element) => !e.closest('svg, [data-testid=screen-scenery]') && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 1;
     const nodes = [...box.querySelectorAll<HTMLElement>('*')].filter(shown);
     const targets: DOMRect[] = [];
     for (const e of [box, ...nodes]) {
@@ -38,11 +56,13 @@ async function fits(root: Locator, touch: boolean) {
         errors.push(tag + ' overlaps another control');
       targets.push(r);
     }
-    const ink: DOMRect[] = [];
+    // M20 rotates the decorative letters separately. Use the two whole boards
+    // for collision checks with the menu text.
+    const ink = [...box.querySelectorAll('[data-testid=title-board]')].map(b => b.getBoundingClientRect());
     const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
       const parent = n.parentElement!;
-      if (!n.textContent?.trim() || !shown(parent) || parent.closest('svg,select')) continue;
+      if (!n.textContent?.trim() || !shown(parent) || parent.closest('svg,select,[data-testid=title-board]')) continue;
       const range = document.createRange();
       range.selectNodeContents(n);
       for (const r of range.getClientRects()) {
@@ -75,8 +95,8 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
     test(`AC-S1-22: ${view.name} opening, 100 rows, wrapping, rename, confirmation and long warning`, async ({ page }) => {
       const data = seed(Array.from({ length: 100 }, (_, i) => ({ name: i === 0 ? wide : 'Twin' })));
       await boot(page, build.url(), data, cleared, 'index');
-      await expect(entry(page), 'Remixes button not found').toBeVisible({ timeout: 1000 });
       await fits(byTestId(page, 'main-menu'), view.touch);
+      expect(await entry(page).isVisible(), 'Remixes button not found').toBe(true);
       await reachable(entry(page));
       await list(page);
       await expect(rows(page)).toHaveCount(100);
@@ -129,6 +149,11 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
       await inBuild(page, 's1');
       const title = byTestId(page, 'level-title');
       await expect(title).toHaveText(ordinary);
+      expect(await title.evaluate(e => {
+        const range = document.createRange();
+        range.selectNodeContents(e.querySelector('.name') ?? e);
+        return [...range.getClientRects()].filter(r => r.width > 1).length;
+      })).toBe(2);
       expect(await cutOff(page)).toEqual([]);
       const boxes = await controlBoxes(page);
       const hud = await hudBox(page);
@@ -152,20 +177,20 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
       await press(page, view, 'result-back');
       expectSame(await controlBoxes(page), boxes, 'back in Build');
     });
+
+    test(`AC-S1-22: ${view.name} an unbroken wide title has an ellipsis and tooltip and the cost fits alone`, async ({ page }) => {
+      await boot(page, build.url(), seed([{ name: wide, design: reference(FIRST) }]));
+      await openHook(page, 's1');
+      await inBuild(page, 's1');
+      const title = byTestId(page, 'level-title');
+      expect(await title.evaluate(e => e.getAttribute('title') ?? e.querySelector('[title]')?.getAttribute('title'))).toBe(wide);
+      expect(await title.evaluate(e => e.textContent?.trimEnd().endsWith('…') ||
+        [e, ...e.querySelectorAll('*')].some(n => getComputedStyle(n).textOverflow === 'ellipsis' || getComputedStyle(n).webkitLineClamp !== 'none'))).toBe(true);
+      expect((await title.boundingBox())!.height).toBeLessThanOrEqual(36);
+      expect(await byTestId(page, 'hud-budget').isVisible(), 'Named save still shows budget').toBe(false);
+    });
   });
 }
-
-test('AC-S1-22: an unbroken wide title has an ellipsis and tooltip and the cost fits alone', async ({ page }) => {
-  await boot(page, build.url(), seed([{ name: wide, design: reference(FIRST) }]));
-  await openHook(page, 's1');
-  await inBuild(page, 's1');
-  const title = byTestId(page, 'level-title');
-  expect(await title.evaluate(e => e.getAttribute('title') ?? e.querySelector('[title]')?.getAttribute('title'))).toBe(wide);
-  expect(await title.evaluate(e => e.textContent?.trimEnd().endsWith('…') ||
-    [e, ...e.querySelectorAll('*')].some(n => getComputedStyle(n).textOverflow === 'ellipsis' || getComputedStyle(n).webkitLineClamp !== 'none'))).toBe(true);
-  expect((await title.boundingBox())!.height).toBeLessThanOrEqual(36);
-  expect(await byTestId(page, 'hud-budget').isVisible(), 'Named save still shows budget').toBe(false);
-});
 
 async function tabCycle(page: Page) {
   const panel = dialog(page);

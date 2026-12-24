@@ -3,7 +3,7 @@ import { trackProblems } from '../../support/browser';
 import { byTestId, design, useTestBuild } from '../../support/game';
 import { screen } from '../../support/loop';
 import { FIRST, reference, saveKey } from '../m22/support/saves';
-import { action, back, boot, cleared, confirmDelete, dialog, emptyList, form, INDEX, inBuild, list, menu, nameBox, openHook, openRow, raw, reload, row, rows, saved, seed, snapshot, submit, twins } from './ui';
+import { action, back, boot, choice, cleared, confirmDelete, dialog, emptyList, form, INDEX, inBuild, list, menu, nameBox, openHook, openRow, raw, reload, row, rows, saved, seed, snapshot, source, submit, twins } from './ui';
 
 const build = useTestBuild();
 test.describe.configure({ timeout: 20_000 });
@@ -167,6 +167,18 @@ test('AC-S1-19: a newer index permits inspection and opening but no persistent c
   await list(page);
   await expect(dialog(page)).toContainText(/newer version.*read.only/i);
   await expect(rows(page)).toHaveCount(2);
+  // Read-only actions may be absent, disabled or refused by the store.
+  for (const edit of [action(row(page, 's1'), /^rename/i), source(page)]) {
+    if (!await edit.count() || !await edit.isEnabled()) continue;
+    await edit.click();
+    if (await nameBox(page).count() && await nameBox(page).isEditable()) {
+      if (await choice(page, 'Empty').count()) await choice(page, 'Empty').check();
+      await nameBox(page).fill('Should not persist');
+      if (await submit(page).isEnabled()) await submit(page).click();
+    }
+    expect(await snapshot(page)).toEqual(data);
+    if (!await row(page, 's1').isVisible()) await back(page).click();
+  }
   const remove = del(page, 's1');
   if (await remove.count() && await remove.isEnabled()) {
     await remove.click();
