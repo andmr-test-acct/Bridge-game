@@ -42,6 +42,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-24 | S1 fix tests | **Approved (the user):** Codex's tests at `6520846` with Claude's AC-S1-17 revision, and the 14 approved-test changes; merged in one PR with the criteria. Next: Codex builds AC-S1-24 to 30 |
 | 2026-12-24 | S1 fix tests, titles | **Approved (the user):** the four new duplicate-name store tests in `format.test.ts` move from "AC-S1-01:" to "AC-S1-25:", so CI skips them until the rule is built (AC-S1-01 is already built). Found by PR #122's full run; missed in Claude's review. Contents unchanged |
 | 2026-12-24 | S1 fix tests, member comparisons | **Approved (the user):** the AC-S1-25 (`names.spec.ts`) and AC-S1-27 (`finding.spec.ts`) member checks use `toMatchObject`, because the test hook adds each member's computed length. Found by Codex during the build (`db074f9`) |
+| 2026-12-24 | S1 fixes build | **Approved (the user):** Codex's build at `f829258` after Claude's review 1 (no findings); merged in one PR. Next: the user's quick re-check of the fixes, then S1's sign-off |
 
 ## Still open
 - Nothing.
