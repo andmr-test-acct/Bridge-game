@@ -2,12 +2,13 @@
 
 **Status: awaiting the user's decisions** (the list at the end). No criteria yet: they wait for these answers and for M17's plan of how extras unlock and are saved. Evidence: `docs/ideas/2026-12-weather-research.md`.
 
-**Play it:** the second trial. Build it from `docs/ideas/weather-trial/trial-2.patch` (see the README there). It's the real game with a menu strip along the bottom, and main levels 9 and 10 left out.
+**Play it:** the third trial. Build it from `docs/ideas/weather-trial/trial-3.patch` (see the README there). It's the real game with a menu strip along the bottom, and main levels 9 and 10 left out.
 
 | Picture | Shows |
 |---|---|
 | `mockups/weather-1-laptop.jpg` | The warning, the shaking, the break, why it broke, Force Analysis, and a bridge that crossed but lost an anchor |
 | `mockups/weather-2-ipad-and-still.jpg` | iPad size, Reduce Motion, and a card with a sideways cause |
+| `mockups/weather-3-instant-replay.jpg` | Trial 3: the instant replay, and an anchor that has come loose |
 
 ## What the user said after the first trial (2026-12-24)
 1. It was fun.
@@ -19,10 +20,13 @@
 7. The bridge should move too, "even if it is slightly exaggerated, to make it feel real".
 8. **Marsh, an observation, not to be solved now:** it makes no sense that it fails at Strong but crosses at Severe with a part lost, and Gentle should be a fail too. How does the truck get across at all? *(With point 5, Marsh's ready-made bridge now fails at Gentle, Strong and Severe. Why the truck can still cross is left open.)*
 
+**While playing the second trial:** the slow motion that started by itself at the break felt odd ("when it shows up unexpectedly, its odd"). The user's idea, now in trial 3: let the level fail, then instantly replay the 2-second failure moment. They also agreed that a loose anchor should look loose, and that the replay label should be fixed.
+
 ## What the mock-up does
 - **Warning:** a card at the bottom of the scene, with the strength as four bars, and "Every part has to hold." It stays during the shaking.
 - **The bridge moves.** The real bending is tiny: at most 0.4 to 7 mm for 1 g of up-and-down push, far less than a pixel. So the mock-up works out each bridge's own bending shape and draws it much larger: about 85 times larger on a bendy bridge and 500 times on a stiff one (Severe, Medium). Bendier bridges still move more. Stronger stuff moves about 8 px each way on a laptop. It's drawing only; the physics doesn't change. The truck rides on it and still bounces.
-- **The break:** slow motion for a moment, and a label on the part: "Snapped", "Buckled", "Crushed" or "Pulled loose". The label comes back in the replay and behind the result.
+- **The break:** the test runs on at normal speed. Then an **instant replay** shows the 2 seconds round the first break at half speed (about 4.5 seconds in all), with a tag and a Skip button, and then the result. Every failed shaking test with a broken part gets one, except with Reduce Motion, which goes straight to the result.
+- **The label** on the part says "Snapped", "Buckled", "Crushed" or "Pulled loose", in the test, both replays and behind the result. A loose soil anchor tilts out of the ground and leaves holes behind.
 - **Why it broke:** two bars for the part that went first (with no shaking, and with this shaking), then the cause in plain words. The cause is tested, not guessed: the game runs the test again with only the up-and-down part, and with only the sideways part. The first fix says how far down that part's work has to come.
 - **Force Analysis:** one more load case, "Worst case + shaking". It says "at risk, not certain to break", as the research requires. See it opens it.
 - **Reduce Motion:** nothing moves except the vehicle driving and the marker on the trace. The card says so, and the colours still change.
@@ -44,7 +48,7 @@ Recommendations first.
 1. **How much should the bridge move?** Medium. (Or a little, a lot.) Judge it in the trial.
 2. **Which strengths?** Strong, Severe and Extreme; drop Gentle, which almost never breaks anything.
 3. **What does Extreme count for?** Bragging rights only, never needed for a star or a pass, because some levels may have no answer within budget.
-4. **The explanation:** keep all three parts (the label with slow motion, the two bars, the tested cause). If size is tight, drop the tested cause first.
+4. **The explanation:** keep all three parts (the label with the instant replay, the two bars, the tested cause). If size is tight, drop the tested cause first.
 5. **Force Analysis:** keep "Worst case + shaking", with "at risk, not certain to break".
 6. **Where it appears:**
    - (a) **The sandbox first, then extras on passed levels once M17 is planned (recommended).** The sandbox can already start from a bridge you've passed with, needs no stars or budgets, and suits every strength. The extras then use only levels where shaking changes the answer (3, 4, 6, 7 and 8 at least).

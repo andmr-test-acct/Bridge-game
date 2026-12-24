@@ -1,0 +1,9 @@
+const { chromium } = require('playwright'); const file = 'file:///tmp/claude-0/s/888930961864/scratchpad/wt/dist-single/bridge-game.html';
+const run = async (name, level, o = {}, skip = false) => { const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 1366, height: 768 }, ...o })).newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.setDefaultTimeout(8000);
+  await p.clock.install(); await p.goto(file); await p.clock.runFor(300); await p.selectOption('[data-t=level]', String(level)); await p.clock.runFor(100); await p.selectOption('[data-t=bridge]', 'ready'); await p.selectOption('[data-t=tier]', 'severe'); await p.clock.pauseAt(new Date(Date.now() + 9000)); await p.click('[data-t=go]');
+  let from = null, to = null, shot = 0, result = null; const vis = (s) => p.isVisible(s);
+  for (let t = 0; t < 16000 && result === null; t += 100) { await p.clock.runFor(100); const v = await vis('#trial-again'); if (v && from === null) { from = t; if (skip) await p.click('#trial-again button'); } if (v && t - from === 2600) await p.screenshot({ path: `${__dirname}/v3-${name}-instant.png` }); if (!v && from !== null && to === null) to = t; if (await vis('[data-testid=result-explain]')) result = t; }
+  await p.clock.runFor(200); await p.screenshot({ path: `${__dirname}/v3-${name}-result.png` });
+  if (!o.reducedMotion) { await p.click('button:has-text("Replay")'); await p.clock.runFor(100); await p.screenshot({ path: `${__dirname}/v3-${name}-replay.png` }); }
+  console.log(name, 'instant replay ms', from, '->', to, 'result at', result, errs); await b.close(); };
+Promise.all([run('soft', 3), run('stuff', 2), run('marsh', 6, { viewport: { width: 1180, height: 820 }, hasTouch: true }), run('still', 3, { reducedMotion: 'reduce' }), run('skip', 7, {}, true)]);
