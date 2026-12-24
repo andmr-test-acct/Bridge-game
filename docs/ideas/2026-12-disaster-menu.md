@@ -2,6 +2,21 @@
 
 Asked for by the user, 2026-12-24. **Ideas and measurements, with the user's decisions so far below. No criteria.** The earthquake decisions in `docs/design/weather-design-round.md` still stand.
 
+## Start here: for the criteria
+**The trials are finished (the user, 2026-12-24). Next: detailed criteria, in a planning chat.** Trial 7 is what the user approved; earlier trials show how it got there. The earthquake's own decisions are in `docs/design/weather-design-round.md`.
+
+**Settle first: the file size.** "Destroy it" is about 28 KB of trial code (minified, before any trimming), on top of the earthquake work (13.1 KB measured in trial 4). Some of the two overlaps. The coordinator's last figure for spare space was about 13 KB.
+
+**Also open:**
+1. The slices. The agreed order is earthquake, ice storm, rock and meteor, tornado, fire, and "Destroy it" in the sandbox before "Survive it" in the campaign. The monster has no place in the order yet.
+2. How "Destroy it" fits the sandbox's own screen (S2).
+3. "Survive it": which levels, a fixed strength, spot and angle for each, and proof that each can be beaten at a fair cost.
+4. Whether the monster also appears in the campaign, just for show.
+5. Stars for these challenges, what Extreme counts for, and the exact words.
+6. The trial's numbers (rock weights, ice, wind, burning and punches) were picked by feel, not taken from real data.
+7. Force Analysis: the earthquake's rule (no prediction before the test) was meant for later events too.
+8. Checks still owed: a real iPad, Safari, long runs, a screen reader.
+
 ## Decided by the user, 2026-12-24
 1. **Two modes:** "Destroy it" in the sandbox first, then "Survive it" in the campaign.
 2. **Order:** earthquake, ice storm, rockfall with the meteor as its top setting, tornado, fire.
@@ -40,7 +55,7 @@ Patch: `weather-trial/trial-6.patch`. Sent and played the same day.
 - **Fire and the monster:** go ahead.
 
 ### Trial 7: the changes
-Patch: `weather-trial/trial-7.patch`. Sent the same day; waiting for the user's verdict.
+Patch: `weather-trial/trial-7.patch`. Sent the same day. **Approved by the user, 2026-12-24** ("yes to all"): the tornado, fire and monster work, fire burns at a good speed, and the trials stop here.
 - **Rocks and meteors** come from either side at a random slant (0.3 to 1 m sideways for each metre down).
 - **Tornado** comes from the far side, against the traffic, and sucks in any vehicle that starts to fall. It carried one off in 240 of 240 runs from Severe up (10 levels, 8 starting moments; the Railway truss wasn't counted). The replay waits for the truck's flight.
 - **Fire:** lightning strikes a spot you can move. Wood and road burn and spread it to the pieces they touch; steel and cable don't burn but weaken; stone hardly notices. The road is cut after about 2 to 38 s on the 10 levels counted, by strength and level; at Strong the Stone viaduct hadn't fallen after 45 s. All the burning rates are made up for the trial.
