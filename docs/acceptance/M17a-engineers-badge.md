@@ -121,7 +121,7 @@ The mock-up adds **2,913 bytes** (418,639 to 421,552), with the rosette and the 
   - It works the same for a collection of nine world levels: three today, and six more planned in M18c and M18d. The names that take two lines ("Covered wooden truss") still fit with a badge (AC-M20-12). *Measured:* the card must keep room for the badge, or it covers up to 22 px of that name. With 50 px kept, the name wraps and is 20 px clear, and the shorter names stay on one line.
   - It's there as soon as you go from the win panel to the level selection, and after a reload.
 
-- **AC-M17-39** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,500 bytes** larger than `main` before this slice, and within the overall limit of 470,000.
+- **AC-M17-39** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,500 bytes** larger than `main` before this slice, and within the overall limit of 470,000. *Revised 2026-12-24 (the user's rule for merged slices, docs/TESTING.md): it met the 3,500-byte limit with 2,584 when it merged; the test now checks only the overall limit.*
 
 - **AC-M17-08** `[Manual]`. **You sign off M17a,** on a laptop and a real iPad: earn a gap, then a badge; pass again with a dearer bridge; pass with the shown solution; look at the cards; open an older save.
 
