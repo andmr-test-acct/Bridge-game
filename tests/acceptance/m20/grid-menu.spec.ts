@@ -199,9 +199,10 @@ test.describe('laptop, by keyboard', () => {
 
   test('AC-M20-23: opened by mouse it takes no focus, so the shortcuts still work', async ({ page }) => {
     await openToolbar(page, build.url(), 'first-crossing');
-    const before = await focused(page);
+    // Revised 2026-12-24 (the user agreed). The level's card was pressed and has gone: the browser takes the focus off it a moment later, so wait for that first.
+    await expect.poll(() => focused(page), 'nothing has the focus').toBe('');
     await openMenu(page, LAPTOP);
-    expect(await focused(page)).toBe(before);
+    expect(await focused(page)).toBe('');
     await page.keyboard.press('v');
     expect((await editor(page)).tool).toBe('select');
   });

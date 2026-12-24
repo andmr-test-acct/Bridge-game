@@ -77,6 +77,8 @@ for (const view of MAIN_VIEWS) {
       expect(await state(page), 'the test runs').toEqual({ paused: false, speed: 1 });
 
       const speed = await byTestId(page, 'test-speed').textContent();
+      // Revised 2026-12-24 (the user agreed). By touch, taps here within 0.4 s of the first one on Test would still count as part of that double tap. In real time.
+      if (view.touch) await page.waitForTimeout(450);
       await pressTwice(page, view, 'sim-reset');
       await page.clock.runFor(300);
       expect(await sim(page), 'back in Build, with no new test').toBeNull();
