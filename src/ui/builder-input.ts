@@ -170,7 +170,7 @@ export class BuilderInput {
     } else if (key === 'v') {
       b.setTool('select');
     } else if (key === 'e') {
-      if (!this.game.analysis.open) b.setTool('erase');
+      b.setTool('erase');
     } else if (key === 'm') {
       b.toggleMirror();
     } else if (key === 'g') {

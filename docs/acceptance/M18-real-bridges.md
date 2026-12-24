@@ -278,6 +278,7 @@ None on its own: M18a1 changes nothing you can see in the shipped game. Its manu
 
 #### The diagnosis card
 - **AC-M18-12** `[Logic]` (§9; M9). **"Stone is weak when pulled", and stone's name in messages.**
+  - *Note 2026-12-24:* the result panel's sentence is now in plain words, "A stone piece was …" (AC-M6-14, revised).
   - **The name:** a stone member's failure reads "Stone member M13 failed in tension …" in the card's "what happened" and in the failure banner, never "Masonry". For road, wood, steel and cable every message is unchanged (a test runs the M9 card fixtures and the M13 banner fixtures and compares the text with today's).
     - *Probed 2026-12-17:* today the stone truss's card reads "**Masonry** member M13 failed in tension at 226% of its capacity (45.2 kN against 20.0 kN) under the bridge's own weight, before the vehicle reached the bridge."; the margin check's message also says "Masonry member M21 …" (both print the material ID, capitalised).
   - **The variant:** when `generic` explains a run whose first failure is a stone member in tension, the variant is `'stone-pulled'` and the card is:

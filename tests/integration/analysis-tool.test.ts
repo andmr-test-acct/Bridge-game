@@ -26,14 +26,12 @@ function setup() {
 }
 
 describe('Force Analysis and the tool in use', () => {
-  it('takes Erase over, keeps E off while open, and hands it back with the tool before it', () => {
+  it('takes Erase over, and hands it back with the tool before it', () => {
     const { game, key } = setup();
     const b = game.builder;
     key('v');
     key('e');
     key('f');
-    expect(b.tool).toBe('select');
-    key('e');
     expect(b.tool).toBe('select');
     key('f');
     expect(b.tool).toBe('erase');
@@ -44,6 +42,7 @@ describe('Force Analysis and the tool in use', () => {
   it.each([
     ['b', 'build'],
     ['v', 'select'],
+    ['e', 'erase'], // revised 2026-12-24: Erase can be chosen while it's open
   ])('keeps a tool you pick while it is open (%s), instead of handing Erase back', (pick, tool) => {
     const { game, key } = setup();
     key('e');

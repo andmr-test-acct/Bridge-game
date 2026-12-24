@@ -104,14 +104,15 @@ test('AC-M6-13: the starting speed and vehicle choice are kept; the sandbox pane
   await expect(byTestId(page, 'test-speed')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('AC-M6-14: a member failure gives the exact banner, with numbers matching the failure record', async ({ page }) => {
+// Revised 2026-12-24 (the remix play-test; the user agreed): the player's sentence is in plain words, without the member's number.
+test('AC-M6-14: a member failure gives the exact plain sentence, with the position matching the failure record', async ({ page }) => {
   await openLevel(page, build.url(), { ...loadFixture<Record<string, unknown>>('levels/balance-12m.json'), vehicles: ['truck'] });
   await useDesign(page, fixtureDesign('balance-warren.json')); // wood: the truck breaks it
   const r = await runTest(page);
   expect(r.passed).toBe(false);
   const f = r.failure!;
-  const material = f.material![0].toUpperCase() + f.material!.slice(1);
-  const expected = `${material} member ${f.memberId} failed in ${f.mode} at ${Math.round(f.utilisation * 100)}% of capacity when the truck was at ${Math.round(f.vehicleXRatio! * 100)}% of the span.`;
+  expect([f.material, f.mode], 'fixture check').toEqual(['wood', 'buckling']);
+  const expected = `A wood piece was squeezed too hard and buckled when the truck was ${Math.round(f.vehicleXRatio! * 100)}% of the way across.`;
   expect(r.banner).toBe(expected);
   await expect(byTestId(page, 'failure-banner')).toHaveText(expected);
 });

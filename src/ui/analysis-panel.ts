@@ -218,7 +218,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
       tooltip.hidden = true;
     }
 
-    prompt.hidden = inspected || !info.stable || game.compareOpen;
+    prompt.hidden = inspected || !info.stable || game.compareOpen || b.tool === 'erase'; // with Erase on, a tap erases
     setText(prompt, `${b.pointerType === 'mouse' ? 'Hover over' : 'Tap'} a piece to see how hard it's working.`);
 
     // Soil anchor labels.

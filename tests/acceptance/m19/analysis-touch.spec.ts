@@ -5,7 +5,8 @@
 //   or, after a touch, "Tap a piece to see how hard it's working." Hidden once a piece has been inspected (its `member-tooltip`
 //   shown), until the page is reloaded.
 //   By touch, opening Force Analysis from Build or Erase switches to Select; closing it returns to the tool you had. By mouse the
-//   tool stays, except Erase switches to Select, and closing returns to Erase. While it's open `tool-erase` is disabled and E does nothing; Build stays usable.
+//   tool stays, except Erase switches to Select, and closing returns to Erase. Build stays usable.
+//   Revised 2026-12-24 (the user's remix play-test; the user agreed): `tool-erase` and E work while it's open, if you choose them.
 //   A tool you pick while it's open stays when you close it (revised 2026-12-22).
 import { expect, test, type Page } from '@playwright/test';
 import type { Design } from '../../../src/core/design';
@@ -89,20 +90,27 @@ test.describe('laptop (mouse)', () => {
     await expect(prompt(page)).toBeHidden();
   });
 
-  test('AC-M19-13: mouse: Erase switches to Select, and Erase and E are off while it’s open; Build still works', async ({ page }) => {
+  test('AC-M19-13: mouse: Erase switches to Select; Build, Erase and E still work, and Undo brings an erased piece back', async ({ page }) => {
     await open(page, V_LAPTOP);
     await byTestId(page, 'tool-erase').click();
     expect(await toolInUse(page)).toBe('erase');
     await byTestId(page, 'analysis-toggle').click();
     expect(await toolInUse(page)).toBe('select');
-    await expect(byTestId(page, 'tool-erase')).toBeDisabled();
-    await page.keyboard.press('e');
-    expect(await toolInUse(page), 'E does nothing').toBe('select');
     await expect(byTestId(page, 'tool-build')).toBeEnabled();
     await byTestId(page, 'tool-build').click();
     expect(await toolInUse(page)).toBe('build');
-    await byTestId(page, 'analysis-toggle').click();
-    await expect(byTestId(page, 'tool-erase'), 'on again once it’s closed').toBeEnabled();
+    const before = await design(page);
+    await page.keyboard.press('e');
+    expect(await toolInUse(page), 'E chooses Erase').toBe('erase');
+    await expect(prompt(page), 'no "Hover over a piece" with Erase on').toBeHidden();
+    const at = await screenOf(page, ON_M14);
+    await page.mouse.click(at.x, at.y);
+    await expect.poll(async () => (await design(page)).members.some((m) => m.id === 'M14'), 'the piece is gone').toBe(false);
+    await expect(byTestId(page, 'analysis-bar'), 'Force Analysis is still open').toBeVisible();
+    await byTestId(page, 'undo').click();
+    expect(await design(page), 'Undo brings it back').toEqual(before);
+    await byTestId(page, 'tool-erase').click();
+    expect(await toolInUse(page), 'Erase again: the tool before it').toBe('build');
   });
 
   test('AC-M19-13: mouse: opened from Erase, closing it returns you to Erase', async ({ page }) => {
@@ -128,14 +136,13 @@ test.describe('laptop (mouse)', () => {
     }
   });
 
-  test('AC-M19-13: opening with the F key also turns Erase off', async ({ page }) => {
+  test('AC-M19-13: opening with the F key also switches from Erase to Select', async ({ page }) => {
     await open(page, V_LAPTOP);
     await page.keyboard.press('e');
     expect(await toolInUse(page), 'fixture check').toBe('erase');
     await page.keyboard.press('f');
     await expect(byTestId(page, 'analysis-bar')).toBeVisible();
     expect(await toolInUse(page)).toBe('select');
-    await expect(byTestId(page, 'tool-erase')).toBeDisabled();
   });
 });
 
@@ -153,7 +160,6 @@ test.describe('iPad (touch)', () => {
     expect(await toolInUse(page), 'fixture check: Erase is on').toBe('erase');
     await byTestId(page, 'analysis-toggle').tap();
     expect(await toolInUse(page)).toBe('select');
-    await expect(byTestId(page, 'tool-erase')).toBeDisabled();
     await expect(prompt(page)).toHaveText(TAP);
 
     await fingers.tap(await screenOf(page, ON_M14));
@@ -168,6 +174,24 @@ test.describe('iPad (touch)', () => {
     // The only undo step is the one that loaded the bridge, so one undo empties the design.
     await byTestId(page, 'undo').tap();
     await expect.poll(async () => (await design(page)).members.length, 'no new undo step').toBe(0);
+  });
+
+  test('AC-M19-13: touch: choose Erase while it’s open and a tap removes the piece; Undo brings it back; closing leaves you on Erase', async ({ page }) => {
+    await open(page, touchPad);
+    const before = await design(page);
+    const fingers = await Fingers.on(page);
+    await byTestId(page, 'analysis-toggle').tap();
+    expect(await toolInUse(page), 'looking comes first').toBe('select');
+    await byTestId(page, 'tool-erase').tap();
+    expect(await toolInUse(page)).toBe('erase');
+    await expect(prompt(page), 'no "Tap a piece" with Erase on').toBeHidden();
+    await fingers.tap(await screenOf(page, ON_M14));
+    await expect.poll(async () => (await design(page)).members.some((m) => m.id === 'M14'), 'the piece is gone').toBe(false);
+    await expect(byTestId(page, 'analysis-bar'), 'Force Analysis is still open').toBeVisible();
+    await byTestId(page, 'undo').tap();
+    expect(await design(page), 'Undo brings it back').toEqual(before);
+    await byTestId(page, 'analysis-toggle').tap();
+    expect(await toolInUse(page), 'a tool you pick stays').toBe('erase');
   });
 
   test('AC-M19-13: touch: from Build it switches to Select, and closing returns to Build', async ({ page }) => {
