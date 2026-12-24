@@ -30,7 +30,7 @@ By the numbers in the table below.
   - **The "Earned with help" notice** on the level selection had an outlined star with a line down it, not the half-filled one the cards use (and AC-M14-33 asks for). Fixed, with a check added to its test; merged, PR #123.
   - **Undo and Redo are hard to find, and Fit view stands out too much.** Mock-ups in `docs/design/mockups/toolbar-undo-options.png`: (A) Undo and Redo with borders, one View button for Fit view and the grid sizes; (B) the same, but Fit view and its arrow without a border. **The user chose A (2026-12-24).** Built, with its criteria and tests revised. **Tried on the iPad with test file 5 (2026-12-24): "all work well".** Merged, PR #123.
 - **8 (VoiceOver):** no sound possible at the moment; to follow.
-- **11 and 12 (Remixes):** wait for the fixes from the user's play-test (AC-S1-24 to 30).
+- **11 and 12 (Remixes): settled.** The user re-checked the fixes on the iPad inside the Claude app and signed S1 off, 2026-12-24 (`docs/sandbox/decisions.md`; the fixes are in PR #124). VoiceOver on the rows is still to follow, with 8.
 - **From the Home Screen:** 1, 3 and 4 are fine too.
 
 ## Check on the iPad, in landscape
