@@ -1,0 +1,46 @@
+diff --git a/src/ui/toolbar.ts b/src/ui/toolbar.ts
+index f993bf2..ca87b73 100644
+--- a/src/ui/toolbar.ts
++++ b/src/ui/toolbar.ts
+@@ -194,7 +194,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+   let swapped: { time: number; x: number; y: number } | null = null;
+   const onPress = (e: MouseEvent) => {
+     if (swapped && e.detail && Math.hypot(e.clientX - swapped.x, e.clientY - swapped.y) <= 24) {
+-      const pointer = (e as PointerEvent).pointerType;
++      // Safari's clicks don't say before 18.2, so go by the last press.
++      const pointer = (e as PointerEvent).pointerType || b().pointerType;
+       if (pointer === 'touch' || pointer === 'pen' ? e.timeStamp - swapped.time < 400 : e.detail > 1) return e.stopPropagation();
+     }
+     const swaps = (e.target as Element).closest('[data-testid="test-start"], [data-testid="sim-reset"]');
+diff --git a/tests/acceptance/m20/test-bar-controls.spec.ts b/tests/acceptance/m20/test-bar-controls.spec.ts
+index 32c2098..c4e8546 100644
+--- a/tests/acceptance/m20/test-bar-controls.spec.ts
++++ b/tests/acceptance/m20/test-bar-controls.spec.ts
+@@ -89,6 +89,27 @@ for (const view of MAIN_VIEWS) {
+       await expect(byTestId(page, 'test-start')).toBeVisible();
+     });
+ 
++    // Added 2026-12-24 (the user's iPad check): Safari's clicks say whether they came from a finger only since 18.2, so on an older iPad
++    // a double tap on Test ended the test.
++    if (view.touch) {
++      test(`AC-M20-31: ${view.name}: a double tap counts once in a browser whose clicks don’t say they came from a finger`, async ({ page }) => {
++        await page.addInitScript(() => {
++          const type = Object.getOwnPropertyDescriptor(PointerEvent.prototype, 'pointerType')!.get!;
++          Object.defineProperty(PointerEvent.prototype, 'pointerType', { get(this: PointerEvent) { return this.type === 'click' ? undefined : type.call(this); } });
++          const detail = Object.getOwnPropertyDescriptor(UIEvent.prototype, 'detail')!.get!;
++          Object.defineProperty(UIEvent.prototype, 'detail', { get(this: UIEvent) { return Math.min(1, detail.call(this) as number); } });
++        });
++        await openWith(page, build.url(), 'river-crossing');
++        await pressTwice(page, view, 'test-start');
++        await page.clock.runFor(300);
++        expect(await state(page), 'the test runs').toEqual({ paused: false, speed: 1 });
++        await page.waitForTimeout(450); // in real time, as above
++        await pressTwice(page, view, 'sim-reset');
++        await page.clock.runFor(300);
++        expect(await sim(page), 'back in Build, with no new test').toBeNull();
++      });
++    }
++
+     test(`AC-M20-31: ${view.name}: separate presses all count, however soon`, async ({ page }) => {
+       await openWith(page, build.url(), 'river-crossing');
+       await press(page, view, 'test-start');

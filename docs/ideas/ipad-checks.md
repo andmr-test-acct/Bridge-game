@@ -25,7 +25,7 @@ An iPad doesn't run a game from the Files app, so your computer serves it over y
 By the numbers in the table below.
 - **Fine:** 1, 3, 4, 5, 7, 9, 10 and 13.
 - **2 (loading times):** within both targets: opening 110 ms (at most 200), level selection 261 ms (at most 1,000). One reading; AC-M20-16's list asks for three.
-- **6 (double taps): a bug.** A double tap on Test starts the test and ends it again (AC-M20-31). Likely cause: before Safari 18.2, a click doesn't say it came from a finger, and the rule in `src/ui/toolbar.ts` relies on that. A fix is being tested on the local branch `claude/double-tap-fix`.
+- **6 (double taps): a bug.** A double tap on Test starts the test and ends it again (AC-M20-31). Likely cause: before Safari 18.2, a click doesn't say it came from a finger, and the rule in `src/ui/toolbar.ts` relies on that. **Fix and test ready** in `docs/ideas/double-tap.patch` (delete it when it's in). Reproduced by imitating an older Safari: failed before, passes after. **Waiting for the user:** a try on the iPad with `bridge-game-test-4.html`, and a yes to a pull request.
 - **8 (VoiceOver):** no sound possible at the moment; to follow.
 - **11 and 12 (Remixes):** wait for the fixes from the user's play-test (AC-S1-24 to 30).
 - **From the Home Screen:** "I did 1 under a few different scenarios and it is fine". Not said for 3 and 4.
