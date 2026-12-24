@@ -12,7 +12,7 @@ const TARGET_M20C1 = 414_000; // M22 revision (2026-12-24, the user agreed, Q5):
 // FOR THE BUILD: measure `main` again before starting (npm run build:single) and put its size here. 370,498 on
 // 2026-12-23, on the signed-off guide fixes (claude/bridge-guide-fixes-build).
 const MAIN_BEFORE_M20C1 = 370_498;
-const MOST_ADDED = 31_600; // M20a revision: was 22_000; M20a adds up to 6,000 // M20b revision: was 28_000
+const MOST_ADDED = 45_100; // Revised 2026-12-24 (M22: 13,500 more; the user agreed), was 31_600 // M20a revision: was 22_000; M20a adds up to 6,000 // M20b revision: was 28_000
 
 test('AC-M20-06: dist-single/bridge-game.html, with the new opening in it, is at most 414,000 bytes and 16,000 over main', () => { // M20a revision (was 392,000)
   const file = requireBuild('single');

@@ -9,7 +9,7 @@ import { requireBuild } from '../../support/builds';
 
 const LIMIT = 430_000;
 const TARGET_M20B = 414_000; // M22 revision (2026-12-24, the user agreed, Q5): was 400_000
-const GROWTH_M20B = 6_100; // Revised 2026-12-24 (M21; the user agreed): 2,500 more, was 3_600
+const GROWTH_M20B = 19_600; // Revised 2026-12-24 (M22: 13,500 more; the user agreed), was 6_100 // Revised 2026-12-24 (M21; the user agreed): 2,500 more, was 3_600
 // dist-single/bridge-game.html on main with M20a (c985bc5), measured 2026-12-23. FOR THE BUILD: measure main again before you start.
 const MAIN_BEFORE_M20B = 395_071;
 

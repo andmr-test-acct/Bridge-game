@@ -3,8 +3,8 @@
 ## M22 (sandbox integration): built on `claude/bridge-m22-build`, from M21's branch (2026-12-24)
 - **What:** `Game` has the `sandbox-save` place, `inSandbox`, `destinationOf` (one typed destination for saving), `sandboxStore`, `sandboxMessage` and `campaignView`; `sandbox/campaign-view.ts` (type) and `storage/campaign-view.ts`; `open()` returns the name; `designFits` moved from `game.ts` to `core/level.ts`; lint and 90% coverage for `src/sandbox/`; hook `openSandboxSave`.
 - **Size:** 412,292 bytes: +12,382 on M21's 399,910 (limit +13,500, 414,000 in all). **Measure `main` again when M21 merges** (`MAIN_BEFORE_M22` in `tests/acceptance/m22/size-m22.spec.ts`).
-- **Checks (2026-12-24):** M22 logic and browser pass; M2, M5 to M9, M12 to M14, S1 pass; M18 to M21 pass apart from the two points below; 816 unit and integration (coverage 81.2%, `src/sandbox/` 98%); e2e 20; typecheck, lint, trace. **Not run:** M3, M4, M10, M11, M15, M16, a real iPad, Safari.
-- **Failing, for the user:** the growth limits of AC-M20-06, 15, 26, 36 and AC-M21-08 (their totals are now 414,000, Q5; growth not covered).
+- **Checks (2026-12-24):** M22 logic and browser pass; M2, M5 to M9, M12 to M14, S1 pass; M18 to M21 pass (size specs re-run after the limit changes); 816 unit and integration (coverage 81.2%, `src/sandbox/` 98%); e2e 20; typecheck, lint, trace. **Not run:** M3, M4, M10, M11, M15, M16, a real iPad, Safari.
+- **Growth limits (the user agreed 2026-12-24):** AC-M20-06, 15, 26, 36 and AC-M21-08 each allow 13,500 more, so all size tests pass; 414,000 still caps the file.
 - **Fixed by M21 and merged in (ab296ef):** its integration test imported the packs, which AC-M18-01's guard forbids.
 - **Judgement calls:** going back to the save already open keeps a failed write's message; `askTour` does nothing in the sandbox (the guide's flag is the campaign's); a long one-word name may break inside the word.
 - **Left:** the design-review chat checks it, then opens and merges the PR. No play-test: nothing in the game opens a save.
