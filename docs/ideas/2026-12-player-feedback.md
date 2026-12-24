@@ -6,6 +6,7 @@ Brief: `docs/ideas/player-feedback-prompt.md`. Branch: `claude/player-feedback`.
 ## Batch 1 (2026-12-24)
 **Who:** "a couple of players" on the iPad: Player 1, first time; Player 2, second time. The user watched, helped them a bit, and passed on combined notes. So we can't say which player each point came from, and the user's own views are mixed in.
 **Version:** about 24 hours old. That is probably `main` after the new toolbar (M20a) and just before the new test and result screens (M20b, merged 19:42 UTC on 23 December). It's certainly older than PR #121 (24 December).
+**Levels covered:** 1 to 5 only (the user, 2026-12-24). Nothing here says levels 6 to 10 or the real-world bridges are fine: they haven't been tried. More feedback on later levels may follow.
 **How strong this is:** two people, both helped. Good for finding where people get lost; too few to say how common it is.
 **Checked on:** `main` at 263f280, test build, at 1024 × 768 with touch and, for piers, erasing and Force Analysis, 1366 × 768 with a mouse. Emulated, not a real iPad.
 
@@ -57,7 +58,7 @@ Sizes are rough. File size isn't measured (418,080 bytes on `main`, limit 470,00
   - Level 4: ring the two lower supports. Say you can build from them, up to the road.
   - Level 5: ring a price tag. Say a pier is a support you can buy, and that the road joins on at its top.
   - Shorten River crossing's note to match.
-- **C. Make piers easier to buy (small).** The tag says "Buy pier"; tapping the upper outline still builds, but tells you where to tap; buying always gives a message that says how to join on.
+- **C. Make piers easier to buy (small).** The tag says "Buy pier"; tapping the upper outline still builds, but tells you where to tap; buying always gives a message that says how to join on. The longer tag must still fit Heavy river's crowded tags and keep its 44 px tap areas (AC-M16-11; the coordinator's point): say so in the criteria.
 - **D. Say what to do first (medium).** Explain opens with "Try this", in plain words, with what happened and why below. Force Analysis opens with the colours and one line, such as "4 pieces are overloaded", and the rest behind "More". The backlog's "show the most stressed piece" (review U5) fits here.
 - **Not proposed:** a separate Learn to play level or ready-made roads (backlog, review U1 and U2). Try A and B first.
 
@@ -72,7 +73,7 @@ Sizes are rough. File size isn't measured (418,080 bytes on `main`, limit 470,00
 | D, Force Analysis | Decision 8: both colour modes stay | Kept, behind "More" |
 
 ## Decisions for the user
-1. **When?** (a) C sooner, as a small fix before more new players try the game, and the rest at the checkpoint as planned (recommended); (b) everything at the checkpoint; (c) A, B and C straight after M17a, ahead of M18c.
+1. **When?** (a) C sooner, as a small fix before more new players try the game, and the rest at the checkpoint as planned (recommended); (b) everything at the checkpoint; (c) A, B and C straight after M17a, ahead of M18c. The coordinator leans towards (c), with C built beside M17a, and this chat now does too: players got lost on levels 2 to 5, which everyone reaches first.
 2. **Tips shown once (A)?** Recommended: yes.
 3. **Show steel, lower supports and piers on the bridge (B)?** Recommended: yes, with A, as one slice.
 4. **Piers (C)?** (a) Clearer tag and messages, same tap rule (recommended); (b) the whole outline buys, which makes building in front of a pier harder.
