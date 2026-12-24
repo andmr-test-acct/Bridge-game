@@ -1,6 +1,6 @@
 # M17a: The engineer's badge and the gap to the engineer's cost, Acceptance Criteria
 
-**Status:** **draft, 2026-12-24. Questions 1, 3 to 8 and 10 are answered; 2 is open, and so is which hard hat (9)** ("Answers so far", below). There are no tests or code. The criteria are written as if 2 goes as recommended. No tests until both are answered.
+**Status:** **approved 2026-12-24 (the user),** in one slice, with all ten questions answered ("Answers", below). There are no tests or code yet. **Next:** the failing tests, in a fresh chat.
 
 **Goal:** after three stars there's one more thing to aim for: a bridge as cheap as the engineer's.
 
@@ -48,7 +48,7 @@ Each cheaper pass found for a level was run again with the unmodified probe, exc
 ### 3. What's saved
 - **The best cost is enough.** `best` holds the cost of your best pass without help, so the badge can be worked out from it, with no new saved data. A pass with help, or with the shown solution, never becomes your best.
 - **Saves from before M17a** get their badges at once.
-- **The catch:** because it's worked out, a badge disappears if we ever lower that level's figure. See question 6.
+- **The catch:** because it's worked out, a badge disappears if we ever lower that level's figure. See answer 6.
 
 ### 4. Room on screen
 - **Win panel:** an extra line hides up to 30 px of text on the iPad, in the fullest case. If it takes the place of "★★ at $7,660 or less", everything fits (AC-M17-37). With three stars that line has nothing left to tell you.
@@ -56,7 +56,7 @@ Each cheaper pass found for a level was run again with the unmodified probe, exc
 - **Bridge book:** there's room, but it covers only the world levels, so a badge there would repeat the card.
 
 ### 5. Size
-The mock-up adds **2,398 bytes** with a hexagonal badge (418,639 to 421,037), and **2,279 bytes** with the hard hat you chose (420,918). The limit is 470,000.
+The mock-up adds **2,913 bytes** (418,639 to 421,552), with the rosette and the room for it on the cards. The limit is 470,000.
 
 ---
 
@@ -94,7 +94,7 @@ The mock-up adds **2,398 bytes** with a hexagonal badge (418,639 to 421,037), an
   | with help | any | (no line) |
   - The gap is always from **your best**, not from this pass.
   - The line comes straight after the line about your best. The two badge lines are grape and bold. The gap is plain text. The words have no amber or green.
-  - With either badge line, the badge's picture shows beside them, a gold hard hat with a truss on it (`docs/design/mockups/m17a-badge.svg`), 52 px across, to the right of "Passed!" and the cost. It never covers a word or a button.
+  - With either badge line, the badge's picture shows beside them, a gold hard hat on a purple rosette (`docs/design/mockups/m17a-badge.svg`), 52 px across, to the right of "Passed!" and the cost. It never covers a word or a button.
   - No line after a loss, over budget, in the sandbox, on a custom level, or in the compact form.
   - It's the same after a trip to the replay and back.
 
@@ -117,7 +117,7 @@ The mock-up adds **2,398 bytes** with a hexagonal badge (418,639 to 421,037), an
   - A card whose badge you have shows it at the right-hand end, beside the name and stars, 40 px across. Other cards show nothing in its place. The gap isn't on the cards.
   - Nothing else on the card moves, and nothing overlaps or is cut off.
   - A screen reader hears it after the stars: "First bridges, level 5, River crossing. 3 of 3 stars. Engineer's badge."
-  - It works the same for a collection of nine world levels: three today, and six more planned in M18c and M18d. The names that take two lines ("Covered wooden truss") still fit with a badge (AC-M20-12). *Not measured yet with a badge.*
+  - It works the same for a collection of nine world levels: three today, and six more planned in M18c and M18d. The names that take two lines ("Covered wooden truss") still fit with a badge (AC-M20-12). *Measured:* the card must keep room for the badge, or it covers up to 22 px of that name. With 50 px kept, the name wraps and is 20 px clear, and the shorter names stay on one line.
   - It's there as soon as you go from the win panel to the level selection, and after a reload.
 
 - **AC-M17-39** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,500 bytes** larger than `main` before this slice, and within the overall limit of 470,000.
@@ -126,8 +126,8 @@ The mock-up adds **2,398 bytes** with a hexagonal badge (418,639 to 421,037), an
 
 ---
 
-## Earlier criteria and tests that would change
-Nothing has been touched. These wait for your yes.
+## Earlier criteria and tests that change
+Agreed (the user, 2026-12-24). Nothing has been touched yet: they're marked in their own files when the tests are written.
 
 | Criterion | Now | After |
 |---|---|---|
@@ -153,27 +153,23 @@ Made from the real game in a throwaway copy. Where a picture and a criterion dif
 | File | Shows |
 |---|---|
 | `m17a-win-panel-laptop.jpg`, `-ipad.jpg` | Today, the gap, the badge |
-| `m17a-badge-pictures.jpg` | Question 9: four badges, large and at two sizes on a card |
-| `m17a-badge-in-game.jpg` | The hard hat in the win panel and on the level cards |
-| `m17a-badge.svg` | The hard hat's drawing |
-| `m17a-hat-options.jpg` | Question 9: four hard hats, large and at the two real sizes |
-| `m17a-star-lines.jpg` | Question 7: the fullest panel on the iPad, with both star lines and with one |
+| `m17a-badge-pictures.jpg` | Answer 9, first round: four badges, large and at two sizes on a card |
+| `m17a-badge-in-game.jpg` | The rosette in the win panel and on the level cards |
+| `m17a-badge.svg` | The rosette's drawing |
+| `m17a-hat-options.jpg` | Answer 9: four hard hats, large and at the two real sizes. B was chosen |
+| `m17a-star-lines.jpg` | Answer 7: the fullest panel on the iPad, with both star lines and with one |
 | `m17a-level-cards-laptop.jpg`, `-ipad.jpg` | Badges on levels 1, 3 and 5 and the Stone arch (made-up progress) |
 
 ---
 
-## Answers so far (the user, 2026-12-24)
+## Answers (the user, 2026-12-24)
 - **1. Engineer's costs:** First crossing $1,666 and Marsh $5,082. The rest as stored, Cable stays included.
+- **2. The engineer's bridges have a safety margin and yours don't need one.** If players can't reach the badge on Wider gap, Stronger stuff or River crossing, raise those three costs later. The badge must always be harder to get than three stars (AC-M17-34).
 - **3. The words:** "$180 above the engineer's cost" and "Engineer's badge earned!". On later passes, "Engineer's badge": shortened from "You have the engineer's badge" so that it fits beside the bigger badge, and shown to the user before they agreed.
 - **4. The gap is a figure,** not a hint.
 - **5. A pass with help doesn't earn the badge.** You can still earn it later on your own.
 - **6. Badges are worked out from today's figure,** and we only ever raise a figure, never lower it, unless the user agrees.
-- **8. The badge shows on the level cards only** (and in the win panel), without the gap.
-- **9. The badge is the hard hat** (3 in `m17a-badge-pictures.jpg`), chosen from four designs. It uses the stars' gold. *The same day, the user asked for versions that look more like a hard hat and more like a badge:* four are in `m17a-hat-options.jpg`, and the choice is open (question 9 below). The other mock-ups show the first version.
-- **10. The criteria and the changes to earlier ones are right,** in one slice.
-
 - **7. With three stars, the "★★ at …" line goes** when the engineer's line shows. So the change to AC-M20-34 is agreed too.
-
-## Questions still open
-- **2. Is it fine that the engineer's bridges are a bit stronger than yours have to be?** Theirs would still stand with a load 10% heavier. Yours only has to get the real vehicle across, so you can save money the engineer doesn't, and beat them. On Wider gap, Stronger stuff and River crossing we found nothing cheaper, so the badge may be hard there. **Recommended:** yes, and raise those three costs later if players can't reach them. *Or:* base each cost on the cheapest bridge that just crosses, which makes every badge very hard.
-- **9. Which hard hat?** (`m17a-hat-options.jpg`) A medal, B rosette, C hexagon with a bridge, D shield. All have a plainer hat with moulded ridges. **Recommended:** B: the ribbon says "award", and the hat stands out best on the pale middle.
+- **8. The badge shows on the level cards only** (and in the win panel), without the gap.
+- **9. The badge is a hard hat on a purple rosette** (B in `m17a-hat-options.jpg`). It uses the stars' gold.
+- **10. The criteria and the changes to earlier ones are right,** in one slice.
