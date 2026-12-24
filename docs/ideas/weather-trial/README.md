@@ -10,4 +10,5 @@
 - `trial-4.patch` is the fourth trial, complete in itself: the replay starts sooner and runs slower.
 - `trial-5.patch` is the "Destroy it" trial (`docs/ideas/2026-12-disaster-menu.md`), complete in itself. It saves under `bridge-destroy-trial:`. `scripts/wk.ts` and `wv.cjs` checked it.
 - `trial-6.patch` is its second version, complete in itself; checked with `scripts/wv2.cjs`.
+- `trial-7.patch` adds fire and the monster, complete in itself; checked with `scripts/wk2.ts` and `wv3.cjs`.
 - `main` has moved since (#120, wagons; #121, the failure line's wording), so the patches apply only to `70a29df`.

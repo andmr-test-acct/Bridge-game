@@ -28,10 +28,25 @@ Sent to the user 2026-12-24 and played the same day. Patch: `weather-trial/trial
 - **Tornado:** hard to visualise, so the least fun for now.
 
 ### Trial 6: the changes
-Patch: `weather-trial/trial-6.patch`. Sent the same day; waiting for the user's verdict.
+Patch: `weather-trial/trial-6.patch`. Sent and played the same day.
 - **Rock and meteor** come down on their own at a marked spot, about 1.3 s after you press. A tap moves the spot while they're on their way. After one lands, a tap throws another.
 - **Tornado:** a solid funnel under a darker sky, with bands that spin upwards, arrows where it lifts the road, and flying rubbish. It takes 8 s to cross instead of 5. From Severe up it carries off a vehicle it passes over: that flight is for show, not physics.
 - **Checked** as before, on all 11 levels, with no page errors.
+
+### What the user said about trial 6 (2026-12-24)
+- **Rocks** should come in at an angle, like the meteor. Both should come at a different, random angle each time.
+- **How easily bridges fall:** fine. **The card as the ending:** fine, so no score.
+- **Tornado:** at Extreme it doesn't catch the truck, though it destroys the bridge. Could it come from the opposite side? "We can also discuss this in detailed criteria and build."
+- **Fire and the monster:** go ahead.
+
+### Trial 7: the changes
+Patch: `weather-trial/trial-7.patch`. Sent the same day; waiting for the user's verdict.
+- **Rocks and meteors** come from either side at a random slant (0.3 to 1 m sideways for each metre down).
+- **Tornado** comes from the far side, against the traffic, and sucks in any vehicle that starts to fall. It carried one off in 240 of 240 runs from Severe up (10 levels, 8 starting moments; the Railway truss wasn't counted). The replay waits for the truck's flight.
+- **Fire:** lightning strikes a spot you can move. Wood and road burn and spread it to the pieces they touch; steel and cable don't burn but weaken; stone hardly notices. The road is cut after about 2 to 38 s on the 10 levels counted, by strength and level; at Strong the Stone viaduct hadn't fallen after 45 s. All the burning rates are made up for the trial.
+- **Monster:** rises behind the bridge and punches a spot you can move, three times. Punches of 30, 60, 120 and 300 kN.
+- **Not decided:** in the campaign, random angles would make a test different each time, so a "Survive it" challenge needs a fixed one.
+- **Checked** as before on all 11 levels, with no page errors.
 
 ## What was tested
 Quick tests on the cheapest known design of main levels 1 to 10 (the real-world levels too, where named), with the trial physics. Scripts: `d1.ts`, `d2.ts` and `d3.ts` in `docs/ideas/weather-trial/scripts/`. Levels 9 and 10 are reported as pass or fail only.
