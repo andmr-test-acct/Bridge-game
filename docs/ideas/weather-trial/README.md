@@ -5,3 +5,4 @@
 - `scripts/` holds the measuring scripts behind `docs/ideas/2026-12-weather-research.md`. They ran from the root of that worktree and have scratch paths in them. They print no solutions of main levels 9 or 10: keep it that way.
 - Not game code: don't build from it. The design is in `docs/architecture/2026-12-weather.md`.
 - `wind.ts`, `w1.ts`, `w2.ts` and `s1.ts` are the wind, snow and heat measurements (part 3). Wind isn't in the trial.
+- `trial-2.patch` is the second trial (the design round), also against `70a29df` and complete in itself: don't apply `trial.patch` first. It adds Extreme, the bridge's movement, the shaking cards, and Force Analysis with shaking. See `docs/design/weather-design-round.md`.

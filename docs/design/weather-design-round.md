@@ -1,0 +1,54 @@
+# Earthquake design round (2026-12-24)
+
+**Status: awaiting the user's decisions** (the list at the end). No criteria yet: they wait for these answers and for M17's plan of how extras unlock and are saved. Evidence: `docs/ideas/2026-12-weather-research.md`.
+
+**Play it:** the second trial. Build it from `docs/ideas/weather-trial/trial-2.patch` (see the README there). It's the real game with a menu strip along the bottom, and main levels 9 and 10 left out.
+
+| Picture | Shows |
+|---|---|
+| `mockups/weather-1-laptop.jpg` | The warning, the shaking, the break, why it broke, Force Analysis, and a bridge that crossed but lost an anchor |
+| `mockups/weather-2-ipad-and-still.jpg` | iPad size, Reduce Motion, and a card with a sideways cause |
+
+## What the user said after the first trial (2026-12-24)
+1. It was fun.
+2. The shaking felt about right. Perhaps add an extreme level.
+3. "I kinda could tell" why a bridge failed, "but someone else may not - so we need to work on that."
+4. Severe was good, and they liked Strong as well.
+5. **Agreed: a bridge that gets across but loses a part doesn't pass.**
+6. They really like the way the truck shakes.
+7. The bridge should move too, "even if it is slightly exaggerated, to make it feel real".
+8. **Marsh, an observation, not to be solved now:** it makes no sense that it fails at Strong but crosses at Severe with a part lost, and Gentle should be a fail too. How does the truck get across at all? *(With point 5, Marsh's ready-made bridge now fails at Gentle, Strong and Severe. Why the truck can still cross is left open.)*
+
+## What the mock-up does
+- **Warning:** a card at the bottom of the scene, with the strength as four bars, and "Every part has to hold." It stays during the shaking.
+- **The bridge moves.** The real bending is tiny: at most 0.4 to 7 mm for 1 g of up-and-down push, far less than a pixel. So the mock-up works out each bridge's own bending shape and draws it much larger: about 85 times larger on a bendy bridge and 500 times on a stiff one (Severe, Medium). Bendier bridges still move more. Stronger stuff moves about 8 px each way on a laptop. It's drawing only; the physics doesn't change. The truck rides on it and still bounces.
+- **The break:** slow motion for a moment, and a label on the part: "Snapped", "Buckled", "Crushed" or "Pulled loose". The label comes back in the replay and behind the result.
+- **Why it broke:** two bars for the part that went first (with no shaking, and with this shaking), then the cause in plain words. The cause is tested, not guessed: the game runs the test again with only the up-and-down part, and with only the sideways part. The first fix says how far down that part's work has to come.
+- **Force Analysis:** one more load case, "Worst case + shaking". It says "at risk, not certain to break", as the research requires. See it opens it.
+- **Reduce Motion:** nothing moves except the vehicle driving and the marker on the trace. The card says so, and the colours still change.
+- **Extreme (1.2 g):** the ready-made bridges that hold are First crossing, Wider gap and Stone arch. River crossing fails for the first time, and a repair was found for 14% more. Repairs for Stronger stuff cost 55% more, over its budget. None was found for Soft ground or Heavy river in the time given.
+
+## Checked
+Chromium: all 11 levels at Severe, and all but the Railway truss at Extreme; the pictures at laptop and iPad sizes and with Reduce Motion. No page errors. **Not checked:** a real iPad, Safari, frame times, and a screen reader.
+
+## Known weak points
+- The cause takes up to three extra runs of the test, when you press Explain. The slowest level (Railway truss) could pause for a few seconds on an iPad: not measured.
+- The ordinary fixes under the first one aren't written for shaking.
+- Force Analysis missed the cheapest Stone viaduct design in the research, so "at risk" can't be promised as complete.
+
+## Size
+Measured, minified: the motion and physics 2.5 KB, the movement 1.4 KB, the cards 3.1 KB and Force Analysis 2.3 KB, so 9.3 KB before the small changes to existing screens, the menus, the warning and saving. My estimate for those is 3 to 5 KB. **So plan for 12 to 14 KB, not the 8 to 10 KB estimated before.** About 6 KB of the 470,000 limit is free.
+
+## Decisions for the user
+Recommendations first.
+1. **How much should the bridge move?** Medium. (Or a little, a lot.) Judge it in the trial.
+2. **Which strengths?** Strong, Severe and Extreme; drop Gentle, which almost never breaks anything.
+3. **What does Extreme count for?** Bragging rights only, never needed for a star or a pass, because some levels may have no answer within budget.
+4. **The explanation:** keep all three parts (the label with slow motion, the two bars, the tested cause). If size is tight, drop the tested cause first.
+5. **Force Analysis:** keep "Worst case + shaking", with "at risk, not certain to break".
+6. **Where it appears:**
+   - (a) **The sandbox first, then extras on passed levels once M17 is planned (recommended).** The sandbox can already start from a bridge you've passed with, needs no stars or budgets, and suits every strength. The extras then use only levels where shaking changes the answer (3, 4, 6, 7 and 8 at least).
+   - (b) Extras on passed levels only: the best fit for "will my own bridge survive?", but it waits for M17, and each level needs a checked seed.
+   - (c) Its own set of levels: teaches most, costs most.
+7. **The size limit:** raise it by about 8 KB if you want this, or choose what gives way.
+8. **Marsh:** look into how the truck crosses with an anchor gone before any criteria are written, as its own small task.
