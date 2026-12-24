@@ -55,6 +55,7 @@
 - **AC-M3-15** `[Browser]` (§3). Dragging a joint moves it with grid snap, and its connected members follow. If the drop position would make any member too long, or put the joint outside the build area, the joint goes back to where it was.
 - **AC-M3-16** `[Browser]` (§3). Changing the grid size cycles through 1 m, 0.5 m and 0.25 m, and new points snap to the current size.
   - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* the grid menu beside Fit view chooses the size (AC-M20-22). **G** still steps through the sizes.
+  - *Revised 2026-12-24 (the View button, [M20a-toolbar.md](M20a-toolbar.md); the user agreed):* the grid sizes are in the **View** menu.
 - **AC-M3-24** `[Browser]` (§3). The toolbar has a **Delete** button, added on 2026-11-18 after play-testing feedback. It is enabled only when a member or a non-anchor joint is selected. Clicking it deletes the selection, following the same rules as the Delete key (AC-M3-13, AC-M3-14). *Revised 2026-11-22 (M8):* the test now checks the joints and members with `toMatchObject`, because `getDesign()` also reports the design's `origin` from M8 on.
   - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* the toolbar Delete button is removed; the Erase tool (`tool-erase`) replaces it, and Delete/Backspace still delete a selection (AC-M19-01, AC-M19-03). The test checks Erase instead.
 

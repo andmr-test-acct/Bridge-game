@@ -87,6 +87,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
   - **Rule:** a new `Builder` opens at 0.5 m when its level's `gridSpacing` is 1, and at the level's `gridSpacing` when that's 0.5 or 0.25. Any other spacing opens on 0.5 m. *(Q8.)*
   - **Logic:** `new Builder(new Editor(level)).gridSize` is 0.5 for each of the ten main levels and the sandbox, and 0.25 for the Stone arch and the Stone viaduct. No level file's `gridSpacing` changes (a test compares every level's `gridSpacing` with today's).
   - **Browser:** opening First crossing shows "Grid 0.5 m" on `grid-size`; pressing it gives 0.25 m, then 1 m, then 0.5 m. A new visit to the level (AC-M13-06) opens on 0.5 m again, whatever you chose before.
+  - *Revised 2026-12-24 (the View button, [M20a-toolbar.md](M20a-toolbar.md); the user agreed):* the text of `grid-size` is "View grid 0.5 m", with the size hidden from sight, and you choose a size from its menu.
   - **Snap by touch:** on the iPad project at First crossing's opening zoom, a tap at the screen point of (2.5, 1.5) starts a member at (2.5, 1.5), not at a 1 m point.
   - **Test helpers:** `tests/support/ui-only.ts` sets the grid it needs by reading `grid-size` and pressing it until it reads the size wanted, never by counting presses.
   - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* `grid-size` keeps its words, for screen readers, but pressing it opens the grid menu, where you choose the size (AC-M20-22). **G** still steps through the sizes.

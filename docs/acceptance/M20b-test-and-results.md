@@ -70,6 +70,7 @@ All agreed; the numbers are the answers at the end.
 
 - **AC-M20-31** `[Browser]` (M12; accessibility). **Changing from one bar to the other.**
   - **A double click or double tap counts once.** On Test, it starts the test, which keeps running. On Back to build, it brings you back to Build and presses nothing in the toolbar. By mouse, a double click is what the computer counts as one. By touch, it's a second tap within 0.4 s and 24 px. Two separate presses always work, however soon: Back to build, then Test again. So does Enter. *Checked in the throwaway version: without the rule, a double click on Test ends the test at once, by mouse and by touch.*
+  - *Revised 2026-12-24 (the user agreed, after the iPad checks):* some iPads don't do this. On the user's, a double tap on Test starts the test and ends it again, and that's accepted: it costs one more tap on Test. Don't add anything more to make the game ignore the second tap.
   - **Focus:** if it was on something that goes, it moves to the bar that has come, not to a button in it. So a second Enter can't start or stop a test by accident, and Tab then goes through the bar's buttons from the left. If it was anywhere else, for example after pressing T, it stays there.
   - When the result panel appears, Next level still takes the focus (AC-M13-14).
   - **Screen readers:** the Test bar is a toolbar named "Test controls", as today. The outcome is announced once. Hidden controls aren't read out.

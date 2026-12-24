@@ -59,11 +59,10 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
           const where = `${state}: ${id}`;
           const s = f.style;
           const inToolbar = toolbarIds.has(f.testid);
-          // M20a revision: 8 px in the toolbar. This reads the top left corner, where the grid arrow joins Fit view (all four: AC-M20-18's test).
-          const radius = !inToolbar ? '10px' : id === 'grid-size' ? '0px' : '8px';
+          const radius = inToolbar ? '8px' : '10px'; // M20a revision
           expect(s.radius, `${where}: corners`).toBe(radius);
           for (const side of ['borderTop', 'borderRight', 'borderBottom', 'borderLeft'] as const) expect(s[side].split(' ')[0], `${where}: ${side} width`).toBe('2px');
-          if (inToolbar && ['undo', 'redo', 'clear-design'].includes(id)) continue; // M20a revision: no outline or lip (AC-M20-18)
+          if (inToolbar && id === 'clear-design') continue; // Revised 2026-12-24 (the View button; the user agreed): only Clear has no outline or lip (AC-M20-18)
           if (f.disabled) {
             disabled++;
             expect(s.opacity, `${where}: disabled opacity`).toBe('0.4');
@@ -177,21 +176,21 @@ test('AC-M14-31: pressing a button sinks it 2 px and shrinks the lip, and nothin
   expect((await read('undo')).transform, 'a disabled button does not move').toBe('none');
   await release();
 
-  const before = await read('fit-view');
+  const before = await read('grid-size');
   expect(before.shadow, 'resting lip').toBe(LIP);
-  await press('fit-view');
-  await expect.poll(async () => (await read('fit-view')).transform, 'sinks 2 px').toBe('matrix(1, 0, 0, 1, 0, 2)');
-  const down = await read('fit-view');
+  await press('grid-size');
+  await expect.poll(async () => (await read('grid-size')).transform, 'sinks 2 px').toBe('matrix(1, 0, 0, 1, 0, 2)');
+  const down = await read('grid-size');
   expect(down.shadow, 'the lip shrinks to 1 px').toBe(LIP_PRESSED);
   expect([down.top, down.left], 'layout position unchanged').toEqual([before.top, before.left]);
   expect(near(down.box.y - before.box.y, 2, 0.1), 'drawn 2 px lower').toBe(true);
   await release();
-  await expect.poll(async () => (await read('fit-view')).transform, 'comes back up').toBe('none');
+  await expect.poll(async () => (await read('grid-size')).transform, 'comes back up').toBe('none');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await press('fit-view');
-  await expect.poll(async () => (await read('fit-view')).shadow, 'reduced motion: the lip still shrinks').toBe(LIP_PRESSED);
-  const calm = await read('fit-view');
+  await press('grid-size');
+  await expect.poll(async () => (await read('grid-size')).shadow, 'reduced motion: the lip still shrinks').toBe(LIP_PRESSED);
+  const calm = await read('grid-size');
   expect(calm.transform, 'reduced motion: no movement').toBe('none');
   expect([calm.top, calm.left], 'layout position unchanged').toEqual([before.top, before.left]);
   await release();

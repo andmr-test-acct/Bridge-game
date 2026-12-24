@@ -12,6 +12,13 @@
 
 **Out:** physics, scoring, stars, unlocking, the replay and the saved progress. Test mode's bar, the win panel and the hint panel (M20b). The opening and the level selection (M20c). The Force Analysis step of the guide, and what any control does.
 
+*Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* Undo and Redo were hard to find without a border, and Fit view stood out though it's rarely used. So:
+- **Undo and Redo** have the outline and the lip, like the other buttons. **Clear** still has none, so it doesn't invite an accidental press.
+- **View** (`grid-size`) takes the place of Fit view and its arrow. It opens a menu with **Fit view** at the top, then the three grid sizes.
+- **During a test** nothing changes: Fit view is its own button in the Test bar.
+
+AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "the arrow", read "View". Picture: `docs/design/mockups/toolbar-undo-options.png` (option A).
+
 ## Already agreed (the user, 2026-12-23)
 1. The combined toolbar: the grouping from design B2, with B1's outlined buttons.
 2. Room for long level names on the iPad, and more space between Test and the budget.
@@ -35,6 +42,7 @@
 - **Kept test IDs:** all of them, including `grid-size` (now the arrow), `fit-view`, `hud-cost`, `hud-budget`, `hud-members`, `hud-over-budget`, `level-title` and `level-pack-label`. **Kept classes:** `.top-bar`, `.toolbar`, `.hud`. `.toolbar` holds every toolbar button. The title and the HUD may sit inside it.
 - **New test IDs:** `grid-menu`; `grid-0.25`, `grid-0.5` and `grid-1` (its choices); `grid-note` (the message); `hud-left`; `hud-bar`, whose first child is the filled part.
 - **`grid-size` keeps its words:** its text is "Grid 0.5 m", "Grid 0.25 m" or "Grid 1 m", as today, partly hidden from sight. So the tests that read it, and screen readers, still get the size.
+  - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* its text is "View grid 0.5 m" (or 0.25 or 1), with the size hidden from sight.
 - **`hudModel`** (`src/ui/hud.ts`, no DOM) adds `left`, `over` (both text) and `used` (0 to 100).
 - **`Builder.setGrid(size)`** sets the grid. `cycleGrid()` and **G** stay.
 - **`Game.gridNote`** *(added with the tests, 2026-12-23)*: the message for this visit, `'first'` (the full one), `'again'` (the reminder) or `''` (none). It's worked out when a level opens. What has been shown is remembered outside `bridge-game.progress`.
@@ -48,6 +56,7 @@
 - **AC-M20-17** `[Browser]` (agreed 1, 3; revises AC-M19-06, 08). **Where everything is.**
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* this is for Build. During a test, on the result panel and in the replay, AC-M20-28 says what's shown.
   - **Row 1:** Levels, the level's title, Undo, Redo, Clear, Fit view with the grid arrow joined to it; then, at the right, Force Analysis, Hint, Speed, Test.
+  - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* row 1 has **View** instead of Fit view and its arrow. In Test mode, Fit view works from the Test bar and View doesn't.
   - **Row 2:** Build, Select, Erase; the materials; Lay road, Mirror, Cancel's place; then, at the right, the budget, under Test.
   - **Tab** goes through the buttons in that order. A hidden Cancel is skipped.
   - **The sandbox:** the first button reads Menu, and the vehicle picker sits in Hint's place. Hint isn't there, because the sandbox has no hints.
@@ -58,6 +67,7 @@
 - **AC-M20-18** `[Browser]` (agreed 1, 4; revises AC-M14-31, 33, 43). **How it looks.**
   - Buttons are white with a 2 px ink outline, the lip and 8 px corners. Test is grape, with larger words, and at least 88 px wide. What's on has the grape tint and outline, as now.
   - **Undo, Redo and Clear** have no visible outline or lip. They keep their size, press and greyed-out look, and Tab shows the focus on them as clearly as on the others.
+  - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* only **Clear** has no outline or lip. Undo and Redo look like the other buttons. View has the down chevron after its word, and all four corners are 8 px. In the menu, Fit view's icon is 16 px.
   - **Icons:** Levels and Menu have the left chevron. Undo, Redo and Fit view get an icon each. All are drawn like the rest: 14 px, ink, hidden from screen readers. No icon stands alone without words except the grid arrow at 0.5 m.
   - **Text:** button labels are at least 11.5 px at weight 600, and other toolbar text is at least 11.5 px. Contrast is at least 4.5:1.
   - **No amber or green** in the toolbar except the material swatches. The over-budget red is `#b3261e`. *Measured 2026-12-23: 6.5:1 on white, and ΔE 11.8 from the nearest stress colour (the limit is 10). Today's red, `#d32f2f`, is only 4.6 away.*
@@ -108,6 +118,7 @@
 
 - **AC-M20-22** `[Browser]` (agreed 3; revises AC-M3-16, AC-M19-04). **The grid menu.**
   - Pressing the arrow (`grid-size`) opens a small panel under it: "Grid spacing", with **0.25 m**, **0.5 m** and **1 m**. The size in use is marked as on.
+  - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* the button is **View**, and **Fit view** is at the top of the panel, above the sizes. Pressing it frames the scene and closes the panel. The button never shows the size, so it looks the same at all three. Its tooltip is "Fit view, and grid size (G)". This replaces what's said below about the arrow's look, its tooltip and Fit view.
   - **Choosing one** sets the grid, closes the panel and draws the new grid at once. It's not an undo step, and a piece being placed stays in hand.
   - **The arrow** shows only the arrow at 0.5 m, and the size with the arrow at 0.25 m and 1 m. Its width never changes. Its tooltip is still "Grid size (G)".
   - **G** still steps 0.5, 0.25, 1, 0.5 m, with the panel open or closed. The panel follows.
@@ -118,6 +129,7 @@
 
 - **AC-M20-23** `[Browser]` (agreed 3). **Closing it, and using it without a mouse.**
   - **Escape** closes the panel and does nothing else: a piece being placed, or a selection, stays. A second Escape works as today.
+  - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* choosing Fit view closes it too. By keyboard, Fit view comes just before the sizes. To a screen reader the button is "View grid 0.25 m" (or 0.5 or 1), and "Grid spacing" is the group of three sizes.
   - **A click or tap on the scene** closes the panel and does nothing else: no joint, piece, pier or selection. *(Answer 4)*
   - **A click or tap on another button** closes the panel, and the button does its job. Pressing the arrow again closes it.
   - It also closes when a test starts, a dialog or the compare view opens, you leave the level, or the window changes size.
@@ -125,6 +137,7 @@
   - **Screen readers:** the arrow is "Grid 0.25 m", with `aria-expanded` true or false. The panel is a group named "Grid spacing", and each size says whether it's on (`aria-pressed`).
 
 - **AC-M20-24** `[Logic]` + `[Browser]` (agreed 3). **The grid is introduced once, where it matters.**
+  - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* the message now ends "You can change it under **View**."
   - **At the first level that opens on 0.25 m** (the Stone arch, for a player going in order), under the level's description: "This level starts with a finer **0.25 m grid**. You can change it with the arrow beside **Fit view**."
   - **At each other level that opens on 0.25 m** (the Stone viaduct), the first time only: "This level starts on the **0.25 m grid** too." *(exact words: check in play-test)*
   - It stays for that visit, and isn't there on the next visit or after a reload. *(Answer 2)*
@@ -141,6 +154,7 @@
   - The guide's card covers no toolbar button and no mark on the bridge, at the four main sizes.
   - **Every name of a toolbar control** in the hints, level notes, guide and diagnosis cards is a button you can see in the toolbar with exactly those words. No text mentions a "Grid" button.
   - The message "You can change it with the arrow beside **Fit view**" is true: the arrow is visible at 0.25 m.
+  - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* the same goes for "You can change it under **View**".
 
 - **AC-M20-26** `[Build]` (AC-M14-27). **Size.** The single file is at most **6,000 bytes** larger than `main` before this slice, and at most **398,000 bytes**. The overall limit stays 430,000. *Revised 2026-12-23 (M20b; the user agreed): the 398,000 is now 400,000.* *Revised 2026-12-24 (M21; the user agreed): M21 may add 2,500 bytes, so the growth this size test allows over `main` before M20a goes up by that much, to 12,100.*
   - *Measured 2026-12-23:* `npm run build:single` gives 370,498 bytes on `main`, and **375,893 (+5,395)** with a throwaway version of the whole slice. It had everything above except opening a folded rail and shortening a very long name, so about 600 bytes are left for those and for play-test fixes.

@@ -1,12 +1,14 @@
-// M20a acceptance: the grid menu beside Fit view (AC-M20-22), and closing it (AC-M20-23). Contract: support/toolbar.ts.
+// M20a acceptance: the View menu, with Fit view and the grid's sizes (AC-M20-22), and closing it (AC-M20-23). Contract: support/toolbar.ts.
 //
-// "grid-size" opens and closes "grid-menu", a group named "Grid spacing" holding "grid-0.25", "grid-0.5" and "grid-1", each with
+// Revised 2026-12-24 (the View button; the user agreed): Fit view is in the menu.
+// "grid-size" opens and closes "grid-menu", which holds "fit-view", then a group named "Grid spacing" with "grid-0.25", "grid-0.5" and "grid-1", each with
 // aria-pressed. The arrow has aria-expanded. Everything here runs by mouse and by touch, except what's about the keyboard.
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, clickAt, design, editor, toScreen, useTestBuild } from '../../support/game';
 import { bundledLevelJson } from '../../support/level-by-id';
 import { useDesign } from '../../support/loop';
 import { expectTouchable, Fingers } from '../../support/touch';
+import { viewWords } from '../../support/grid';
 import { bottom, chooseGrid, contextOf, controlBoxes, gridSize, LAPTOP, MAIN_VIEWS, openToolbar, press, right, type Box, type View } from './support/toolbar';
 
 const build = useTestBuild();
@@ -39,18 +41,19 @@ for (const view of MAIN_VIEWS) {
   test.describe(view.name, () => {
     test.use(contextOf(view));
 
-    test(`AC-M20-22: ${view.name}: the arrow opens the menu under it, on top of everything and wholly on screen, with the size in use marked`, async ({ page }) => {
+    test(`AC-M20-22: ${view.name}: View opens the menu under it, on top of everything and wholly on screen, with the size in use marked`, async ({ page }) => {
       await openToolbar(page, build.url(), 'first-crossing');
       await expect(menu(page)).toBeHidden();
-      await expect(arrow(page)).toHaveAttribute('title', 'Grid size (G)');
+      await expect(arrow(page)).toHaveAttribute('title', 'Fit view, and grid size (G)');
       await openMenu(page, view);
       await expect(menu(page)).toContainText('Grid spacing');
-      const sizes = menu(page).locator('button');
+      await expect(menu(page).locator('button').first(), 'Fit view comes first').toHaveText('Fit view');
+      const sizes = menu(page).getByRole('group').locator('button');
       await expect(sizes).toHaveText(['0.25 m', '0.5 m', '1 m']);
       expect(await sizes.evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-pressed')))).toEqual(['false', 'true', 'false']);
       const box = (await menu(page).boundingBox()) as Box;
       const at = (await controlBoxes(page))['grid-size'];
-      expect(box.y, 'under the arrow').toBeGreaterThanOrEqual(bottom(at) - 0.5);
+      expect(box.y, 'under the button').toBeGreaterThanOrEqual(bottom(at) - 0.5);
       expect(box.y - bottom(at), 'and next to it').toBeLessThanOrEqual(12);
       expect(box.x < right(at) && right(box) > at.x, 'in line with it').toBe(true);
       expect(box.x >= 0 && right(box) <= view.size.width && bottom(box) <= view.size.height, 'on screen').toBe(true);
@@ -61,22 +64,22 @@ for (const view of MAIN_VIEWS) {
         }).length,
       );
       expect(covered, 'nothing is on top of it').toBe(0);
-      if (view.touch) await expectTouchable(page, sizes);
+      if (view.touch) await expectTouchable(page, menu(page).locator('button'));
       await press(page, view, 'grid-size');
-      await expectClosed(page, 'the arrow closes it again');
+      await expectClosed(page, 'View closes it again');
     });
 
-    test(`AC-M20-22: ${view.name}: choosing a size sets the grid and closes the menu; the arrow shows it; a piece in hand stays in hand`, async ({ page }) => {
+    test(`AC-M20-22: ${view.name}: choosing a size sets the grid and closes the menu; View says it; a piece in hand stays in hand`, async ({ page }) => {
       await openToolbar(page, build.url(), 'first-crossing');
-      await expect(arrow(page)).toHaveText('Grid 0.5 m');
+      await expect(arrow(page)).toHaveText(viewWords(0.5));
       const width = (await controlBoxes(page))['grid-size'].width;
       await clickAt(page, { x: 0, y: 0 });
       const inHand = (await editor(page)).placing;
       expect(inHand, 'fixture check: a piece in hand').not.toBeNull();
       for (const size of [0.25, 1, 0.5] as const) {
         await chooseGrid(page, view, size);
-        await expect(arrow(page)).toHaveText(`Grid ${size} m`);
-        expect((await controlBoxes(page))['grid-size'].width, `the arrow’s width at ${size} m`).toBeCloseTo(width, 0);
+        await expect(arrow(page)).toHaveText(viewWords(size));
+        expect((await controlBoxes(page))['grid-size'].width, `View’s width at ${size} m`).toBeCloseTo(width, 0);
         expect((await editor(page)).placing, `the piece at ${size} m`).toEqual(inHand);
       }
       await page.keyboard.press('Escape');
@@ -87,11 +90,13 @@ for (const view of MAIN_VIEWS) {
       expect((await editor(page)).placing?.from).toEqual({ x: 2.75, y: 1.25 });
     });
 
-    test(`AC-M20-22: ${view.name}: Fit view is still one press and opens no menu`, async ({ page }) => {
+    test(`AC-M20-22: ${view.name}: Fit view, in the menu, frames the scene and closes the menu`, async ({ page }) => {
       await openToolbar(page, build.url(), 'first-crossing');
       const framed = await camera(page);
       await page.evaluate((c) => window.__bridgeTest!.setCamera(c), { center: { x: 1, y: 1 }, zoom: 30 });
       expect(await camera(page), 'fixture check: the view moved').not.toEqual(framed);
+      await expect(byTestId(page, 'fit-view'), 'out of the way until you ask').toBeHidden();
+      await openMenu(page, view);
       await press(page, view, 'fit-view');
       const again = await camera(page);
       expect(again.zoom).toBeCloseTo(framed.zoom, 3);
@@ -176,7 +181,7 @@ test.describe('laptop, by keyboard', () => {
   });
 
   // Enter only (the user, 2026-12-23): Space presses no focused button anywhere in the game, because it pans the view (src/ui/input.ts).
-  test('AC-M20-23: Enter opens it on the size in use; Tab moves; choosing or closing returns to the arrow', async ({ page }) => {
+  test('AC-M20-23: Enter opens it on the size in use; Tab moves; choosing or closing returns to View', async ({ page }) => {
     await openToolbar(page, build.url(), 'first-crossing');
     await arrow(page).focus();
     await page.keyboard.press('Enter');
@@ -187,14 +192,21 @@ test.describe('laptop, by keyboard', () => {
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Shift+Tab');
     expect(await focused(page)).toBe('grid-0.25');
+    await page.keyboard.press('Shift+Tab');
+    expect(await focused(page), 'Fit view is before the sizes').toBe('fit-view');
+    await page.keyboard.press('Enter');
+    await expectClosed(page, 'Enter on Fit view');
+    expect(await focused(page), 'and back on View').toBe('grid-size');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Enter');
     await expectClosed(page, 'Enter chooses');
     expect(await gridSize(page)).toBe(0.25);
-    expect(await focused(page), 'back on the arrow').toBe('grid-size');
+    expect(await focused(page), 'back on View').toBe('grid-size');
     await page.keyboard.press('Enter');
     await expect(menu(page)).toBeVisible();
     await page.keyboard.press('Escape');
-    expect(await focused(page), 'Escape returns to the arrow').toBe('grid-size');
+    expect(await focused(page), 'Escape returns to View').toBe('grid-size');
   });
 
   test('AC-M20-23: opened by mouse it takes no focus, so the shortcuts still work', async ({ page }) => {
@@ -234,7 +246,7 @@ test.describe('laptop, by keyboard', () => {
 
   test('AC-M20-23: what a screen reader hears', async ({ page }) => {
     await openToolbar(page, build.url(), 'stone-arch');
-    await expect(page.getByRole('button', { name: 'Grid 0.25 m', exact: true })).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByRole('button', { name: viewWords(0.25), exact: true })).toHaveAttribute('aria-expanded', 'false');
     await openMenu(page, LAPTOP);
     const group = page.getByRole('group', { name: 'Grid spacing', exact: true });
     await expect(group).toBeVisible();

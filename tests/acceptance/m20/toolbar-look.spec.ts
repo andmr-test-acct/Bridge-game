@@ -5,7 +5,7 @@ import { STRESS_COLOURS } from '../../../src/render/stress-colours';
 import { byTestId, useTestBuild } from '../../support/game';
 import { bundledLevelJson } from '../../support/level-by-id';
 import { useDesign } from '../../support/loop';
-import { chooseGrid, contextOf, controlBoxes, LAPTOP, MAIN_VIEWS, openToolbar, overBudgetDesign } from './support/toolbar';
+import { contextOf, controlBoxes, LAPTOP, MAIN_VIEWS, openToolbar, overBudgetDesign, press } from './support/toolbar';
 
 const build = useTestBuild();
 const INK = 'rgb(30, 27, 46)';
@@ -13,7 +13,7 @@ const GRAPE = 'rgb(90, 45, 130)';
 const TINT = 'rgb(241, 233, 248)';
 const WHITE = 'rgb(255, 255, 255)';
 const RED = 'rgb(179, 38, 30)';
-const QUIET = ['undo', 'redo', 'clear-design'];
+const QUIET = ['clear-design']; // Revised 2026-12-24 (the View button; the user agreed): Undo and Redo have the outline
 
 interface Look {
   id: string;
@@ -54,15 +54,13 @@ for (const view of MAIN_VIEWS) {
   test.describe(view.name, () => {
     test.use(contextOf(view));
 
-    test(`AC-M20-18: ${view.name}: outlined white buttons with 8 px corners, a grape Test, what’s on in the tint; Undo, Redo and Clear without an outline`, async ({ page }) => {
+    test(`AC-M20-18: ${view.name}: outlined white buttons with 8 px corners, a grape Test, what’s on in the tint; only Clear without an outline`, async ({ page }) => {
       await openToolbar(page, build.url(), 'river-crossing');
       await useDesign(page, bundledLevelJson('river-crossing').reference);
       const all = await looks(page);
       expect(all.length, 'fixture check: buttons').toBeGreaterThan(15);
       for (const b of all) {
-        // The two halves of Fit view and its arrow are square where they join.
-        const corners = b.id === 'fit-view' ? ['8px', '0px', '0px', '8px'] : b.id === 'grid-size' ? ['0px', '8px', '8px', '0px'] : ['8px', '8px', '8px', '8px'];
-        expect(b.corners, `${b.id}: corners`).toEqual(corners);
+        expect(b.corners, `${b.id}: corners`).toEqual(['8px', '8px', '8px', '8px']);
         expect(b.weight, `${b.id}: weight`).toBeGreaterThanOrEqual(600);
         expect(b.font, `${b.id}: text size`).toBeGreaterThanOrEqual(11.5);
         if (QUIET.includes(b.id)) {
@@ -82,7 +80,7 @@ for (const view of MAIN_VIEWS) {
       expect(font('test-start'), 'Test has larger words').toBeGreaterThan(font('tool-build'));
     });
 
-    test(`AC-M20-18: ${view.name}: each icon stands with its words, and only the grid arrow stands alone, at 0.5 m`, async ({ page }) => {
+    test(`AC-M20-18: ${view.name}: each icon stands with its words`, async ({ page }) => {
       await openToolbar(page, build.url(), 'river-crossing');
       const icons = () =>
         page.locator('.toolbar button').evaluateAll((els) =>
@@ -101,19 +99,18 @@ for (const view of MAIN_VIEWS) {
       const at = await icons();
       expect(at['levels-button'].icon).toBe('chevron-left');
       expect(at['grid-size'].icon).toBe('chevron-down');
-      expect(Object.keys(at)).toEqual(expect.arrayContaining(['levels-button', 'undo', 'redo', 'fit-view', 'grid-size', 'test-start', 'tool-erase', 'cancel-placement']));
+      expect(Object.keys(at)).toEqual(expect.arrayContaining(['levels-button', 'undo', 'redo', 'grid-size', 'test-start', 'tool-erase', 'cancel-placement']));
       for (const [id, i] of Object.entries(at)) {
         expect(i.count, `${id}: one icon`).toBe(1);
         expect(i.hidden, `${id}: hidden from screen readers`).toBe('true');
         expect(i.size, `${id}: 14 px`).toEqual([14, 14]);
-        expect(i.seen, `${id}: its words are visible`).toBe(id !== 'grid-size');
+        expect(i.seen, `${id}: its words are visible`).toBe(true);
       }
-      await chooseGrid(page, view, 0.25);
-      const fine = (await icons())['grid-size'];
-      expect(fine.seen, 'the size shows at 0.25 m').toBe(true);
-      expect(fine.icon, 'with the arrow').toBe('chevron-down');
-      await chooseGrid(page, view, 1);
-      expect((await icons())['grid-size'].seen, 'and at 1 m').toBe(true);
+      // Revised 2026-12-24 (the View button; the user agreed): Fit view's icon is in the menu, 16 px as outside the toolbar.
+      await press(page, view, 'grid-size');
+      const fit = byTestId(page, 'fit-view').locator('svg');
+      await expect(fit).toHaveAttribute('data-icon', 'fit');
+      expect(await fit.evaluate((s) => [s.getBoundingClientRect().width, s.getBoundingClientRect().height])).toEqual([16, 16]);
     });
 
     test(`AC-M20-18: ${view.name}: the text is at least 11.5 px and 4.5:1, over budget too, and the red isn’t a stress colour`, async ({ page }) => {
@@ -181,7 +178,7 @@ test.describe('laptop, by keyboard', () => {
     await page.keyboard.press('Shift+Tab');
     const [, usual] = await outline();
     expect(usual, 'fixture check: Levels shows the focus').not.toMatch(/^none| 0px /);
-    for (const id of QUIET) {
+    for (const id of ['undo', 'redo', 'clear-design']) {
       await page.keyboard.press('Tab');
       expect(await outline()).toEqual([id, usual]);
     }
