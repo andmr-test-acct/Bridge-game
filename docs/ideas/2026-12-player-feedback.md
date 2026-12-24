@@ -1,7 +1,63 @@
 # Player feedback: what players said, and what to do about it
 
-**Status (2026-12-24):** batch 1 is sorted. **Level 4 is serious (F7, F12). Decisions 0 to 7 below are waiting for the user.** Nothing here is agreed yet, and nothing is built.
+**Status (2026-12-24):** batch 1 is sorted. **The user's direction: solve the themes, not single issues,** because the same themes will come back with every new capability (stone, for example). The plan is "The themes" below; it's a proposal, not agreed. Proposals A to D, the Level 4 card and decisions 0 to 7 further down are **replaced by it** and kept as raw material.
 Brief: `docs/ideas/player-feedback-prompt.md`. Branch: `claude/player-feedback`. This list feeds the feedback checkpoint in "Build order (current)", `docs/PLANNING-SESSION.md`.
+
+## The themes (the user's direction, 2026-12-24; the plan is proposed)
+The user's three themes hold for every finding. Two small placings of ours: hints join the built-in aids (theme 3), and "how do I start Level 2?" (F2) joins theme 2, because it's about reusing what Level 1 taught.
+
+| Theme | Findings | What lies behind it (checked on `main`, iPad size) |
+|---|---|---|
+| **1. Finding the tools** | F3 Mirror, F13 Undo and Redo, F9 Erase | The buttons' explanations are mouse-hover titles, so an iPad never shows them. Nothing offers a tool at the moment it would help |
+| **2. Understanding materials and mechanics** | F2, F5 steel, F7 and F12 lower supports and building below, F8 piers | Only Level 1 teaches on the bridge. Everything newer gets a line in the side note at best. Tapping a support tells you nothing |
+| **3. Using the built-in aids** | F4 Force Analysis, F6 hints, F10 Replay, F11 Explain | Four separate buttons for one need, "help me fix this". The player must know which to pick, and each explains before it says what to do |
+
+**F13 (added by the user, 2026-12-24):** players didn't see Undo and Redo until told. Since the version they played, both have had borders (PR #123). That makes them easier to see; it doesn't introduce them.
+
+### It will come back: what each level brings in today
+| Level | New | How it's introduced |
+|---|---|---|
+| 1 First crossing | Road, wood, triangles | The guide, on the bridge |
+| 3 Stronger stuff | Steel | "Steel is allowed." |
+| 4 Soft ground | Soft soil, needing the lower supports, the truck | Side note |
+| 5 River crossing | Piers | Side note |
+| 6 Cable stays | Cable, high supports | Side note: "they only pull" |
+| 8 Heavy river | Heavy truck, several piers | Side note |
+| Railway truss | The train | Side note |
+| Stone arch | **Stone** | The note says "as on a stone bridge", but not how stone behaves |
+| Planned | M18c and M18d's bridges, towers, earthquakes | Not planned as introductions |
+
+Levels 6 and up are untested by players. The table says how things are introduced, not that players got lost there.
+
+### The plan: one approach for each theme, and a rule that keeps it going
+1. **Tools: offered when they're useful, and findable at any time.**
+   - A tip the first time a tool would help, once each, one at a time: Mirror after your first triangle on Level 2, Undo after your first mistake.
+   - A "?" button that names and explains every button on the screen, by touch too.
+2. **Materials and mechanics: meet it, then look it up.**
+   - The first time a level brings in something new, a card with a small picture says what it is, what it's good for and how to use it, and the thing itself is ringed on the bridge.
+   - Tap that thing later (a support, a pier, a material) to see its card again. All the cards you've met are kept in one place, a builder's guide.
+   - The Level 4 card (mock-up A) is the first example.
+3. **Aids: one way in, "Help me fix it".**
+   - After a failed test, one button leads in steps: what to try; where (Force Analysis with that piece marked, and nothing else open); why (the physics); watch it again (Replay).
+   - While building, the same way in leads to the hints. The rules on "assisted" don't change.
+   - Force Analysis opens simple, with the detail behind "More".
+4. **The rule for anything new.** A new tool, material or mechanic isn't finished until it has its introduction: a name, a picture, what it does, how to use it, and when it first shows. These are data, so adding stone or towers means adding an entry, not new code. A test fails if a level uses something with no introduction.
+
+**How we'd know it works:** a new player gets through levels 1 to 5 on an iPad with nobody telling them anything. We watch whether they find Mirror, Undo and hints, and build below the road, by themselves.
+
+### Meets earlier decisions
+- Decision 19 (Mirror stays as it is): kept; it's only introduced. The rework stays in the backlog.
+- Decision 8 (both Force Analysis colour modes): kept, behind "More".
+- AC-M16-11 (a pier's outline builds, its tag buys): kept; the pier's card and tag say so.
+- The result panel (M20b), Explain (M9, M13), Force Analysis (M4, M13, M19b) and the level notes (AC-M19-10) would need revised criteria. That's the main cost.
+- File size: not measured. The bridge pictures and the Level 1 guide's card can be reused.
+
+### Decisions for the user (these replace 0 to 7)
+1. **Is this the right shape:** the three approaches and the rule? Recommended: yes.
+2. **Where does it go?** (a) A milestone of its own, designed now and built right after M17a, before M18c, so M18c's new bridges arrive with their introductions (recommended); (b) after M18c, which then needs introductions added later; (c) at the checkpoint, as planned.
+3. **Next step:** a design round with mock-ups of one example for each theme, before any criteria. Recommended: yes.
+
+**Level 4 is still the serious one** (F7, F12). It isn't patched on its own; it would be the first thing built in this milestone.
 
 ## Batch 1 (2026-12-24)
 **Who:** "a couple of players" on the iPad: Player 1, first time; Player 2, second time. The user watched, helped them a bit, and passed on combined notes. So we can't say which player each point came from, and the user's own views are mixed in.
@@ -49,7 +105,7 @@ Brief: `docs/ideas/player-feedback-prompt.md`. Branch: `claude/player-feedback`.
 
 The strongest pattern is 1 and 2 together: nothing carries on from the Level 1 guide.
 
-## Proposals
+## Proposals (replaced by "The themes"; kept as raw material)
 Sizes are rough. File size isn't measured (418,080 bytes on `main`, limit 470,000).
 
 - **A. Short tips, each shown once (medium).** They use the Level 1 guide's card and outline.
@@ -92,7 +148,7 @@ For the criteria: the card never counts as a hint or marks a pass as assisted; a
 | D, Explain | Decision 17: cards lead with plain words | Same aim, but the order changes, and M9 and M13 criteria |
 | D, Force Analysis | Decision 8: both colour modes stay | Kept, behind "More" |
 
-## Decisions for the user
+## Earlier decisions list (replaced; don't ask these again)
 0. **Level 4 first:** its card goes ahead of everything else in this list, as a small slice. Mock-up A or B, both free? Recommended: A. And do the piers on River crossing (F8: C and its card) go in the same slice? Recommended: yes.
 1. **When?** (a) C sooner, as a small fix before more new players try the game, and the rest at the checkpoint as planned (recommended); (b) everything at the checkpoint; (c) A, B and C straight after M17a, ahead of M18c. The coordinator leans towards (c), with C built beside M17a, and this chat now does too: players got lost on levels 2 to 5, which everyone reaches first.
 2. **Tips shown once (A)?** Recommended: yes.
