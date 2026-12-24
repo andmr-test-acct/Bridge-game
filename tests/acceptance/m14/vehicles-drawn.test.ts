@@ -140,4 +140,29 @@ describe('AC-M14-10: each vehicle is drawn as its type, on its wheels', () => {
     expectOnWheels(real[0], reported[0].wheels, cam, 'soft-ground frame 144');
     expect(Math.abs((Math.abs(real[0].tilt) * 180) / Math.PI - 17), `tilt ${((real[0].tilt * 180) / Math.PI).toFixed(1)} degrees (probed: 17)`).toBeLessThanOrEqual(2);
   });
+
+  it('AC-M14-10: a vehicle that tips past vertical as it falls keeps its front at the front (play-test, 2026-12-24)', () => {
+    // The heavy truck on Stronger stuff's own bridge, as in a remix: the road drops away, and the nose swings under at 3.10 s.
+    const level = byId(LEVELS, 'stronger-stuff');
+    const game = new Game({ ...level, vehicleChoice: true });
+    game.setVehicleChoice('heavy-truck');
+    game.editor.loadDesign(JSON.stringify(level.reference));
+    game.startTest();
+    const cam = camera();
+    let before: number | null = null;
+    let pastVertical = false;
+    for (let i = 0; i < 200; i++) {
+      game.test!.advance(1 / 60);
+      const { wheels } = game.test!.sim.vehicles[0];
+      const front = cam.worldToScreen(wheels[0]);
+      const rear = cam.worldToScreen(wheels[wheels.length - 1]);
+      pastVertical ||= front.x < rear.x;
+      const { tilt } = drawnVehicles(game, cam, 'test')[0];
+      const turned = Math.abs(Math.atan2(Math.sin(tilt - (before ?? tilt)), Math.cos(tilt - (before ?? tilt))));
+      expect(turned, `frame ${i + 1}: the drawing turns ${((turned * 180) / Math.PI).toFixed(1)} degrees in one frame`).toBeLessThan(0.2);
+      expect(tilt, `frame ${i + 1}: from the rear wheel to the front one`).toBeCloseTo(Math.atan2(front.y - rear.y, front.x - rear.x), 6);
+      before = tilt;
+    }
+    expect(pastVertical, 'fixture check: the truck tips past vertical').toBe(true);
+  });
 });
