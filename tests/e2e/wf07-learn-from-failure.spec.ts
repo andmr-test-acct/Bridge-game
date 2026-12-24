@@ -14,12 +14,12 @@ const build = useTestBuild();
 test.setTimeout(90_000);
 
 test('WF-07: learn from failure (M7: the replay)', async ({ page }) => {
-  // 1. The wood bridge fails, and the banner names the member.
+  // 1. The wood bridge fails, and the banner says what broke in plain words (revised 2026-12-24).
   await openWarren(page, build.url(), 'wood', ['truck']);
   const failed = await runTest(page);
   expect(failed.passed).toBe(false);
   const x = failed.failure!.memberId!;
-  await expect(byTestId(page, 'failure-banner')).toContainText(`member ${x} failed`);
+  await expect(byTestId(page, 'failure-banner')).toContainText('A wood piece was');
 
   // 2. Replay opens at the moment of failure, with X highlighted and the banner kept in view.
   await byTestId(page, 'result-replay').click();

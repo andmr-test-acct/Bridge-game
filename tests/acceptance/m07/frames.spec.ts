@@ -188,7 +188,7 @@ test('AC-M7-10: with no failure mark nothing is highlighted: a win, and a deck t
 test('AC-M7-11: after a failure the replay bar shows the result panel’s failure banner, and keeps room for Explain', async ({ page }) => {
   await openWarren(page, build.url(), 'wood', ['truck']);
   const r = await runTest(page);
-  expect(r.banner, 'fixture check').toMatch(/^Wood member \S+ failed in /);
+  expect(r.banner, 'fixture check').toMatch(/^A wood piece was /);
   await openReplay(page);
   await expect(byTestId(page, 'replay-banner')).toBeVisible();
   await expect(byTestId(page, 'replay-banner')).toHaveText(r.banner!);
