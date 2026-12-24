@@ -1,6 +1,6 @@
 # Player feedback: what players said, and what to do about it
 
-**Status (2026-12-24):** batch 1 is sorted. **The user's direction: solve the themes, not single issues,** because the same themes will come back with every new capability (stone, for example). The plan is "The themes" below; it's a proposal, not agreed. Proposals A to D, the Level 4 card and decisions 0 to 7 further down are **replaced by it** and kept as raw material.
+**Status (2026-12-24):** batch 1 is sorted. **The user's direction: solve the themes, not single issues.** The user agreed "The themes" below: the shape, its place after M17a and before M18c, and a design round (answered in the coordinator chat, passed on by it). **No criteria until the user has seen mock-ups and a text on enjoyment and onboarding.** Both are in the walk-through, `docs/design/onboarding/index.html`, ready for the user to look at (2026-12-24). The three slices are a proposal: the user hasn't commented on them. Proposals A to D, the Level 4 card's own slice and decisions 0 to 7 further down are replaced, and kept as raw material.
 Brief: `docs/ideas/player-feedback-prompt.md`. Branch: `claude/player-feedback`. This list feeds the feedback checkpoint in "Build order (current)", `docs/PLANNING-SESSION.md`.
 
 ## The themes (the user's direction, 2026-12-24; the plan is proposed)
@@ -44,6 +44,12 @@ Levels 6 and up are untested by players. The table says how things are introduce
 4. **The rule for anything new.** A new tool, material or mechanic isn't finished until it has its introduction: a name, a picture, what it does, how to use it, and when it first shows. These are data, so adding stone or towers means adding an entry, not new code. A test fails if a level uses something with no introduction.
 
 **How we'd know it works:** a new player gets through levels 1 to 5 on an iPad with nobody telling them anything. We watch whether they find Mirror, Undo and hints, and build below the road, by themselves.
+
+### Found in the design round (2026-12-24)
+- **Level 3, all wood, probed:** steel for only the first piece to break still fails (`M25 at 135%`); steel for all four overloaded pieces passes (`M4 at 74%`, $3,790). So "Try this" must name every overloaded piece, and each tip needs probing.
+- A "?" fits beside View at 1024 px. On the failed-test panel, one "Help me fix it" replaces Explain and Replay. The win panel hasn't been drawn.
+- The help panel covers half the bridge on an iPad, as Explain does today.
+- File size still isn't measured.
 
 ### Meets earlier decisions
 - Decision 19 (Mirror stays as it is): kept; it's only introduced. The rework stays in the backlog.
