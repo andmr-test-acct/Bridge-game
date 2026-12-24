@@ -90,7 +90,7 @@ The mock-up adds **1,549 bytes** (418,639 to 420,188). The limit is 470,000.
   | $6,500, on your own | $6,392 | $180 above the engineer's cost |
   | $6,212 or less, on your own, for the first time | the same | **Engineer's badge earned!** |
   | any three-star pass on your own, when you already had the badge | $6,212 or less | You have the engineer's badge |
-  | one or two stars | any | (no line) |
+  | one or two stars, on your own, even if your best has three stars or the badge, or is from before M17a | any | (no line) |
   | with help | any | (no line) |
   - The gap is always from **your best**, not from this pass.
   - The line comes straight after the line about your best. The two badge lines have the badge's picture and are grape and bold. The gap is plain text. No amber or green.
@@ -151,18 +151,19 @@ Made from the real game in a throwaway copy. Where a picture and a criterion dif
 | File | Shows |
 |---|---|
 | `m17a-win-panel-laptop.jpg`, `-ipad.jpg` | Today, the gap, the badge |
+| `m17a-badge-pictures.jpg` | Question 9: four pictures for the badge, enlarged and at the real size |
 | `m17a-level-cards-laptop.jpg`, `-ipad.jpg` | Badges on levels 1, 3 and 5 and the Stone arch (made-up progress) |
 
 ---
 
 ## Questions
-1. **Which engineer's costs?** Three stored figures are higher than a safe bridge we already know. **Recommended:** lower First crossing to $1,666 and Marsh to $5,082, and keep the rest. Keep Cable stays at $6,092, so that the engineer's bridge there is still the one with cables; the all-wood easter egg then earns the badge easily. Stars and budgets don't change. *Or:* lower Cable stays to $5,063 as well; or keep all 13 stored figures.
-2. **Is it fine that the engineer builds with a safety margin and you don't have to?** It's what makes the badge possible to beat on most levels, but uneven: about three levels may need an exact match. **Recommended:** yes, keep it simple. *Or:* set each figure from the cheapest pass, which makes every badge very hard.
+1. **Which engineer's costs?** Three stored figures are higher than a safe bridge we already know. **Recommended:** lower First crossing to $1,666 and Marsh to $5,082, and keep the rest. Keep Cable stays at $6,092, so that the engineer's bridge there is still the one with cables; the all-wood easter egg then earns the badge easily. Stars and budgets don't change. *Or:* lower Cable stays to $5,063 as well; or keep all 13 stored figures. *Decide this now:* question 6 means we wouldn't lower a figure later.
+2. **Is it fine that the engineer builds with a safety margin and you don't have to?** It's what makes the badge possible to beat on most levels, but uneven: about three levels may need an exact match. **Recommended:** yes. Start with the stored figures. If your players find Wider gap, Stronger stuff or River crossing out of reach, raise those three later; raising a figure never takes a badge away. *Or:* set each figure from the cheapest pass, which makes every badge very hard.
 3. **The words.** **Recommended:** "$180 above the engineer's cost", "Engineer's badge earned!" and "You have the engineer's badge". *Or:* your own; a longer line than these may not fit.
 4. **A figure, or only a hint?** **Recommended:** the figure. The gap is at most 5% on most levels, so a hint such as "Very close to the engineer's cost" would nearly always say the same thing. *Or:* the hint.
 5. **Does help rule out the badge?** **Recommended:** yes, for that pass, as with stars. You can still earn it later on your own, even by copying the solution from memory. *Or:* once you've seen a level's solution, never; that needs new saved data.
 6. **If we ever change a level's engineer's cost?** **Recommended:** badges are always worked out from today's figure, and we only ever raise a figure, never lower it, unless you agree. So nobody loses a badge. *Or:* save each badge for good; that needs new saved data.
 7. **The "★★ at …" line goes when the engineer's line shows.** You asked for both star targets to stay (M20b), but with both the panel is too tall on the iPad. **Recommended:** yes. *Or:* keep both and let the fullest panels scroll.
 8. **Where else does the badge show?** **Recommended:** on the level cards only, without the gap. *Or:* in the Bridge book too, for the world levels.
-9. **The badge's picture:** a white hard hat on a grape disc. **Recommended:** yes. *Or:* tell me what you'd prefer.
+9. **The badge's picture** (`m17a-badge-pictures.jpg`). In the other mock-ups it's a hard hat, but at the real size that looks like a desk bell. **Recommended:** C, a small truss bridge: it's the clearest at 18 px. *Or:* A, a hard hat from the side; or B, a drawing compass, which can look like a letter A.
 10. **Do the criteria, and the changes to earlier ones listed above, look right?** **Recommended:** yes, in one slice.
