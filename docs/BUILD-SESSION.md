@@ -15,7 +15,7 @@
   8. If you've moved the view yourself, a card you ask for doesn't move it.
   9. The storage notice doesn't make the discovery wait: it can stay up for good, and they don't overlap. `discover()` in `game.ts`.
 - **M23's own tests, timing fixed** (2026-12-24, the coordinator approved it for the user): `delay()` in `s1-unlock.spec.ts` waits until the page has noted when the card showed (it got "NaN ms" about 1 run in 8), and AC-M23-07 in `s1-build.spec.ts` waits for the level's first frame (it failed once in about 30).
-- **Checks:** M23: 64 logic and 20 browser tests, the browser ones also with CI's `hintslight` (only the "NaN" flaw above failed, before its fix); 832 unit and integration (coverage 81.54%); typecheck, lint, trace; `validate-levels`; every card, both unlocks, the discovery, a bought pier and the supports' cards looked at in three sizes; levels 1 to 5 played in order from a new save on the laptop size. **Still running when this was written:** the earlier milestones and end-to-end tests. **Not run:** M3, M4, the Determinism and Calibration workflows (they run on a pull request), a real iPad, Safari, a screen reader.
+- **Checks:** M23: 64 logic and 20 browser tests, the browser ones also with CI's `hintslight` (only the "NaN" flaw above failed, before its fix); 832 unit and integration (coverage 81.54%); typecheck, lint, trace; `validate-levels`; every card, both unlocks, the discovery, a bought pier and the supports' cards looked at in three sizes; levels 1 to 5 played in order from a new save on the laptop size. The earlier milestones on slice 1 alone (ab7023b: M2, M5 to M22, S1) passed, but for the two "Pier" tests that the tag-word patch has since fixed. **Not run:** the Determinism and Calibration workflows (they run on a pull request), a real iPad, Safari, a screen reader.
 - **Left:** the play-test (AC-M23-11).
 
 ## M23 slice 2 (finding the tools): built on the same branch, its own commits after 603f145 (2026-12-24); play-test owed
@@ -33,7 +33,8 @@
   7. A bridge that holds but is over budget counts as a failed test. `losses` in `finishTest()`.
   8. After the demo from Help you're back on the level, not in Help.
   9. Opening Help keeps a half-placed piece and the selection as they were.
-- **Checks:** M23's 84 logic and 40 browser tests, the browser ones with CI's `hintslight`; the demo, Help on levels 1, 3, 8 and with everything learned, Help folded, and the offer on level 4, looked at in three sizes. **Still to run when this was written:** all milestones and the end-to-end tests.
+- **Checks:** M23's 84 logic and 40 browser tests, the browser ones with CI's `hintslight`; the demo, Help on levels 1, 3, 8 and with everything learned, Help folded, and the offer on level 4, looked at in three sizes. All milestones once on 576d189 (32 min): everything passes but AC-M20-25, above. 20 end-to-end; 839 unit and integration (coverage 80.91%; CI needs 80); typecheck, lint, trace; `validate-levels` on all 13 levels. **Not run:** the Determinism and Calibration workflows, a real iPad, Safari, a screen reader.
+- **Test cost note (both slices):** local test minutes about 85; lost: about 2 (rings replaced instead of moved); CI wall time: no PR yet; slowest new tests: under 10 s; lesson: move elements when the view moves, don't rebuild them.
 - **Left:** the play-test (AC-M23-19).
 
 ## Start here (2026-12-23): M20b (the Test bar, the win panel and the hint panel) is signed off on the laptop; its PR is opened when the user asks
