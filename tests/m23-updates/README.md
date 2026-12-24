@@ -64,7 +64,7 @@ Each is easy to change; the tests that depend on it are named.
 4. **One tag without a riverbed** keeps its long side note. No level in the game has one.
 5. **Closing by Help or a support** counts as closing the card for good; "Try it" isn't pressed for you.
 6. **After the demo from Help** you're back on the level or back in Help: the test accepts both.
-7. **The offer on level 4, on a laptop,** covers about 40 px of the build area. The criterion says nothing about it, so it isn't tested.
+7. **The offer on level 4, on a laptop,** covers the top 24 to 27 px of the build area in the throwaway version. The criterion says nothing about it, so it isn't tested.
 8. **A support's card in Force Analysis:** not tested. The throwaway version has none there, as the forces panel shows instead.
 
 ## Checked 2026-12-24: slice 1
