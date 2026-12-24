@@ -8,7 +8,9 @@ const run = async (page: Page) => (await page.evaluate(() => window.__bridgeTest
 /** The run goes on at this speed, whether it was paused or not. */
 export async function runAt(page: Page, speed: 1 | 0.25, how: 'click' | 'tap' = 'click'): Promise<void> {
   const press = (id: string) => page.locator(`[data-testid="${id}"]`)[how]();
-  const threeButtons = (await page.locator('[data-testid="sim-play"]').count()) === 1 && (await page.locator('[data-testid="sim-pause"]').count()) === 1;
+  // Revised 2026-12-24 (the user agreed): look for both at once. The one button changes its test ID a frame after P, so two separate
+  // looks could find "sim-play" and then "sim-pause", and wait for a second button that isn't there (WF-03 failed now and then).
+  const threeButtons = await page.evaluate(() => ['sim-play', 'sim-pause'].every((id) => document.querySelector(`[data-testid="${id}"]`)));
   if (threeButtons) await press(speed === 1 ? 'sim-play' : 'sim-slowmo');
   else {
     if ((await run(page)).speed !== speed) await press('sim-slowmo');

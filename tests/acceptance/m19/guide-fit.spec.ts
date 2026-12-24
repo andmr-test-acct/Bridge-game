@@ -58,7 +58,8 @@ async function expectFits(page: Page, where: string, toolbar: Boxes, card = pane
   const now = await toolbarBoxes(page);
   const canvas = (await byTestId(page, 'scene-canvas').boundingBox())!;
   const marks = (await guideMarks(page)).map((m) => ({ x: canvas.x + m.screen.x - m.radius, y: canvas.y + m.screen.y - m.radius, width: 2 * m.radius, height: 2 * m.radius }));
-  for (const [id, b] of Object.entries(now)) {
+  // M20b revision: beside a result the toolbar isn't shown (AC-M20-28).
+  for (const [id, b] of (await byTestId(page, 'test-start').isVisible()) ? Object.entries(now) : []) {
     expect(meet(box, b), `${where}: the card covers ${id}`).toBe(false);
     for (const mark of marks) expect(meet(mark, b), `${where}: a mark covers ${id}`).toBe(false);
     const was = toolbar[id];

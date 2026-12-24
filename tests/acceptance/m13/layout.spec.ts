@@ -298,11 +298,12 @@ for (const [name, size, dims] of VIEWPORTS) {
       await expectSame(idle, 'Erase on'); // M19a revision
       await byTestId(page, 'tool-build').click(); // M19a revision
       await byTestId(page, 'test-start').click();
-      await expectSame(idle, 'Test mode');
+      await expect(byTestId(page, 'tool-build'), 'M20b revision: the toolbar isn’t shown during a test').toBeHidden();
       await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
       await openReplay(page);
-      await expectSame(idle, 'the replay');
+      await expect(byTestId(page, 'tool-build'), 'M20b revision: nor in the replay').toBeHidden();
       await byTestId(page, 'replay-build').click();
+      await expectSame(idle, 'back in Build'); // M20b revision
 
       // Over budget: the reference with a costly extra member.
       const raw = frozenBundledJson('river-crossing') as unknown as { budget: number; reference: { members: { id: string; a: string; b: string; material: string }[] } };
@@ -365,14 +366,14 @@ for (const [name, size, dims] of VIEWPORTS) {
 
     // ---- AC-M13-05 ----
 
-    test(`AC-M13-05: ${name}: the hint panel takes the rail's height below the level note; each new hint scrolls fully into view, hint 4's buttons too`, async ({ page }) => {
+    test(`AC-M13-05: ${name}: the hint panel sits below the level note, as tall as its text; each new hint scrolls fully into view, hint 4's buttons too`, async ({ page }) => {
       await openAt(page, build.url(), size, 'first-crossing');
       await revealTo(page, 1);
       const rail = (await byTestId(page, 'left-rail').boundingBox())!;
       const note = await byTestId(page, 'level-note').boundingBox();
       const panel = await boxOf(page, 'hint-panel');
       expect(panel.y, 'below the level note').toBeGreaterThanOrEqual((note ? note.y + note.height : rail.y) - 0.5);
-      expect(panel.y + panel.height, 'down to the rail’s bottom: not capped at 26 %').toBeCloseTo(rail.y + rail.height, 0);
+      expect(panel.y + panel.height, 'inside the rail (M20b revision: as tall as its text, AC-M20-35)').toBeLessThanOrEqual(rail.y + rail.height + 0.5);
       for (let n = 2; n <= 4; n++) {
         await revealTo(page, n);
         const item = page.locator(`[data-testid="hint-item"][data-index="${n}"]`);

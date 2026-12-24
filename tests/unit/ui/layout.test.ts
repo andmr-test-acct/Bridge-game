@@ -75,3 +75,9 @@ describe('layoutRects', () => {
     expect(layoutRects(IPAD, build).freeRect.height).toBeGreaterThanOrEqual(480);
   });
 });
+
+describe('the one-row Test bar (AC-M20-29)', () => {
+  it('a 46 or 56 px top bar is kept as it is, and the free rectangle starts under it', () => {
+    for (const topBarHeight of [46, 56]) expect(layoutRects(IPAD, { ...none, topBarHeight }).freeRect.y).toBe(topBarHeight);
+  });
+});

@@ -3,6 +3,7 @@
 // test, use pause and slow motion (buttons and keys), watch the car cross, then
 // reset back to Build mode with the design unchanged.
 import { expect, test, type Page } from '@playwright/test';
+import { runAt } from '../support/test-speed'; // M20b revision
 import { byTestId, clickAt, design, loadFixture, openLevel, placeMember, useTestBuild } from '../support/game';
 import type { SimInfo } from '../support/hook';
 
@@ -35,12 +36,11 @@ test('WF-03: test a bridge', async ({ page }) => {
 
   // Pause, then resume in slow motion.
   await byTestId(page, 'sim-pause').click();
-  await expect(byTestId(page, 'sim-pause')).toHaveAttribute('aria-pressed', 'true');
-  await expect(byTestId(page, 'sim-play')).toHaveAttribute('aria-pressed', 'false');
+  await expect(byTestId(page, 'sim-play')).toHaveText('Play'); // M20b revision: one button
   const paused = (await sim(page))!.time;
   await page.waitForTimeout(300);
   expect((await sim(page))!.time).toBe(paused);
-  await byTestId(page, 'sim-slowmo').click();
+  await runAt(page, 0.25); // M20b revision
   await expect.poll(async () => (await sim(page))!.time).toBeGreaterThan(paused);
   expect((await sim(page))!.speed).toBe(0.25);
   await expect(byTestId(page, 'sim-slowmo')).toHaveAttribute('aria-pressed', 'true');
@@ -50,7 +50,7 @@ test('WF-03: test a bridge', async ({ page }) => {
   expect((await sim(page))!.paused).toBe(true);
   await page.keyboard.press('p');
   expect((await sim(page))!.paused).toBe(false);
-  await byTestId(page, 'sim-play').click();
+  await runAt(page, 1); // M20b revision
 
   // The car crosses: a win, shown in the Test bar. Nothing broke.
   await expect.poll(async () => (await sim(page))!.outcome, { timeout: 15_000 }).toEqual({ outcome: 'win', reason: 'reached_goal' });

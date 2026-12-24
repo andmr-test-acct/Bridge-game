@@ -90,11 +90,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { group: a, milestones: 'M14' }
+          - { group: a, milestones: 'M14,M22' }
           - { group: b, milestones: 'M9,M10,M20' }
           - { group: c, milestones: 'M4,M6,M8,M15,M19' }
           - { group: d, milestones: 'M2,M12,M18' }
-          - { group: e, milestones: 'M3,M7,M16,S1' }
+          - { group: e, milestones: 'M3,M7,M16,M21,S1' }
           - { group: f, milestones: 'M5,M11,M13' }
     runs-on: ubuntu-latest
     timeout-minutes: 30

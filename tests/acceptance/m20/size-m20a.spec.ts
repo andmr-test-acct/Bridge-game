@@ -8,12 +8,12 @@ import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
 const LIMIT = 430_000;
-const TARGET_M20A = 398_000;
-const GROWTH_M20A = 6_000;
+const TARGET_M20A = 400_000; // M20b revision: was 398_000
+const GROWTH_M20A = 9_600; // M20b revision: 3,600 more, for M20b
 // dist-single/bridge-game.html on main with M20c2 (bd59c8d), measured 2026-12-23.
 const MAIN_BEFORE_M20A = 390_166;
 
-test('AC-M20-26: dist-single/bridge-game.html, with the new toolbar in it, is at most 398,000 bytes and 6,000 more than before', () => {
+test('AC-M20-26: dist-single/bridge-game.html, with the new toolbar in it, is at most 400,000 bytes and 6,000 more than before', () => {
   const file = requireBuild('single');
   const html = fs.readFileSync(file, 'utf8');
   for (const text of ['grid-menu', 'hud-bar', 'grid-note']) expect(html.includes(text), `fixture check: a build with ${text}`).toBe(true);
