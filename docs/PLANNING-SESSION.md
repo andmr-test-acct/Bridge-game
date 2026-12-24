@@ -58,7 +58,7 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 - **File size:** M18d (about 18 KB) and earthquakes (15 to 17 KB) don't both fit under 470,000 bytes once M17, M18c and S2 are in. The user: "We'll figure out the file size issue as we get to it."
 - Sandbox merges take turns with ours; building carries on meanwhile.
 - **Sandbox S2** (Sandbox opens its own screen): criteria approved by the user in the sandbox chat, 2026-12-24 (that chat's report; `codex/s2-criteria` c547338), at most 3,000 bytes. **Its build waits for the play-test with new players.** It changes `src/game.ts` and `src/app.ts`, so check for clashes with whatever is being built here; that chat will say before it starts.
-- **Player feedback has its own chat** (the user, 2026-12-24; brief `docs/ideas/player-feedback-prompt.md`, branch `claude/player-feedback`): it sorts what players say and proposes. Its list feeds the feedback checkpoint; serious problems are fixed straight away.
+- **Player feedback has its own chat** (the user, 2026-12-24; brief `docs/ideas/player-feedback-prompt.md`, branch `claude/player-feedback`): it sorts what players say and proposes. Its list feeds the feedback checkpoint; serious problems are fixed straight away. **Batch 1 is sorted (two players); seven decisions wait for the user in that chat** (session_017SqYsf7bfDKvupbbrVfqxa, `docs/ideas/2026-12-player-feedback.md` on its branch). Nothing is agreed yet.
 - **Three new ideas from the user (2026-12-24), in the backlog of `docs/REQUIREMENTS.md`, none scheduled:** more vehicles and loads, more weather, and improving a famous bridge.
 
 | Step | Build | Status or notes |
