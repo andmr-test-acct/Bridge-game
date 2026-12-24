@@ -4,23 +4,12 @@ import type { Game } from '../game';
 import { PACKS } from '../levels/packs';
 import { openingScene } from './opening-scene';
 import { startMessage, startState } from './start-state';
+import { button, el } from './dom';
 
 /** The game's name, typed once. */
 export const GAME_NAME = 'Bridge Builder';
 
-export function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  if (text) e.textContent = text;
-  return e;
-}
-
-export function button(testId: string, label: string, onClick: () => void, cls = ''): HTMLButtonElement {
-  const b = el('button', { type: 'button', 'data-testid': testId, ...(cls ? { class: cls } : {}) }, label);
-  b.addEventListener('mousedown', (e) => e.preventDefault());
-  b.addEventListener('click', onClick);
-  return b;
-}
+export { el }; // for the sandbox's list
 
 export const PLAY = '<svg class="play" viewBox="0 0 12 14" aria-hidden="true"><path d="M1.5 1.5v11L11 7z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 

@@ -7,6 +7,7 @@ import type { Vec2 } from '../core/geometry';
 import { waterLineOf } from '../core/moods';
 import type { MaterialId } from '../core/materials';
 import { snapPoint, snapToGrid, type SnapTarget } from '../core/snap';
+import { WORDS } from '../learning/intros';
 import { memberPickPx } from '../render/looks';
 import { pierSelectAt, pierTapAt } from './pier-taps';
 import { snapRadii, type PointerType } from './snap-radii';
@@ -14,6 +15,8 @@ import { snapRadii, type PointerType } from './snap-radii';
 export type Tool = 'build' | 'select' | 'erase';
 /** How long a press on a free joint is held before Erase removes it (AC-M19-01). */
 export const ERASE_HOLD_MS = 500;
+/** How long a message shows. */
+export const MESSAGE_MS = 3000;
 export const GRID_SIZES = [1, 0.5, 0.25] as const;
 
 export { SNAP_RADIUS_PX, MEMBER_PICK_PX, TOUCH_SNAP_RADIUS_PX, TOUCH_MEMBER_PICK_PX, snapRadii, type PointerType } from './snap-radii';
@@ -445,8 +448,8 @@ export class Builder {
       const attached = this.editor.jointsAtPierTop(slot).length;
       const r = this.editor.buyPier(slot);
       this.report(r);
-      // Your joints at the pier's top are attached to it when you buy it (AC-M13-08).
-      if (r.ok && attached) this.flash(attached === 1 ? 'Pier bought. Your joint at its top is now attached to it.' : 'Pier bought. Your joints at its top are now attached to it.');
+      // Your joints at the pier's top are attached to it when you buy it (AC-M13-08); with none there, what to do next (AC-M23-07).
+      if (r.ok) this.flash(!attached ? WORDS.pierBought : attached === 1 ? 'Pier bought. Your joint at its top is now attached to it.' : 'Pier bought. Your joints at its top are now attached to it.');
       return;
     }
     if (!this.placing) {
@@ -594,6 +597,11 @@ export class Builder {
   say(text: string): void {
     this.flash(text);
     this.emit();
+  }
+
+  /** A message is showing. */
+  get telling(): boolean {
+    return !!this.message && Date.now() - this.message.at < MESSAGE_MS;
   }
 
   private report(r: EditResult): void {

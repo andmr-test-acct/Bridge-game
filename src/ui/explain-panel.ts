@@ -4,21 +4,8 @@
 import type { Game } from '../game';
 import { setText } from './set-text';
 import { iconise, setIcon } from './chrome';
+import { button, el } from './dom';
 
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  if (text) e.textContent = text;
-  return e;
-}
-
-function button(testId: string, label: string, onClick: () => void, cls = ''): HTMLButtonElement {
-  const b = el('button', { type: 'button', 'data-testid': testId, ...(cls ? { class: cls } : {}) }, label);
-  b.addEventListener('mousedown', (e) => e.preventDefault());
-  b.addEventListener('click', onClick);
-  return b;
-}
 
 export interface ExplainPanel {
   update(): void;

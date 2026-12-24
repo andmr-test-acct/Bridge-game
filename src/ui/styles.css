@@ -2121,10 +2121,10 @@
 }
 
 /* The guided First crossing (M19b2): a cream card at the top of the scene, or beside the result; and the control to press next. */
-#ui .guide-card { position: fixed; z-index: 12; box-sizing: border-box; max-width: 680px; min-height: 88px; margin: 0 auto; padding: 8px 14px; background: #fff4e0; border: 2px solid var(--ink); border-left: 10px solid #b34f00; border-radius: 14px; box-shadow: var(--lip); pointer-events: auto; }
+#ui .guide-card, #ui .intro-card { position: fixed; z-index: 12; box-sizing: border-box; max-width: 680px; min-height: 88px; margin: 0 auto; padding: 8px 14px; background: #fff4e0; border: 2px solid var(--ink); border-left: 10px solid #b34f00; border-radius: 14px; box-shadow: var(--lip); pointer-events: auto; }
 #ui .guide-card.beside { max-width: 360px; margin: 0; }
 #ui [data-testid=guide-welcome] { max-width: 400px; }
-#ui .guide-card b { font-weight: 800; font-size: 15px; }
+#ui .guide-card b, #ui .intro-card b { font-weight: 800; font-size: 15px; }
 #ui .guide-card small { margin-left: 8px; color: var(--muted); font-size: 13px; }
 #ui .guide-card p { margin: 4px 0; font-size: 19px; }
 #ui .guide-card p b { font-size: inherit; }
@@ -2145,3 +2145,21 @@
 #ui .result-panel h2 {
   line-height: 1.2;
 }
+
+/* What's new (M23): a level's card and "Unlocked" at the top of the scene, the rings, the burst and its message, and a support's card. */
+#ui .intro-card { display: flex; align-items: center; gap: 14px; width: fit-content; max-width: 720px; }
+#ui .intro-card.unlock { max-width: 560px; border-left: 2px solid var(--ink); }
+#ui .intro-card svg { flex: none; width: 122px; border: 2px solid var(--ink); border-radius: 8px; background: #dce9f5; }
+#ui .intro-card p { margin: 3px 0 0; font-size: 17px; }
+#ui .intro-card i { padding: 1px 8px; border-radius: 9px; background: var(--grape); color: #fff; font: 700 12px/1.4 system-ui, sans-serif; }
+#ui .intro-card button { flex: none; }
+#ui .intro-ring { position: fixed; z-index: 11; box-sizing: border-box; border: 4px solid #b34f00; border-radius: 12px; outline: 1.5px solid #fff; }
+#ui [data-testid=intro-again] { flex: none; align-self: flex-start; }
+#ui .discovery, #ui .support-card { background: #fff4e0; border: 2px solid var(--ink); }
+#ui .discovery { color: var(--ink); font-size: 17px; font-weight: 800; }
+#ui .burst { position: fixed; width: 60px; height: 60px; margin: -30px; }
+#ui .burst path { stroke: #b34f00; stroke-width: 4; stroke-linecap: round; }
+#ui .support-card { position: fixed; z-index: 11; box-sizing: border-box; width: max-content; max-width: 210px; padding: 5px 9px; border-radius: 10px; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { #ui .burst { display: none; } }
+@media (prefers-reduced-motion: no-preference) { #ui .burst { animation: burst .4s ease-out; } }
+@keyframes burst { from { transform: scale(.2); } }

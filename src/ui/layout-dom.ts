@@ -4,24 +4,21 @@
 import type { Game } from '../game';
 import { layoutRects, RAIL_TAB, type Layout, type OpenState, type Rect } from './layout';
 import { setIcon, setLabel } from './chrome';
+import { el } from './dom';
 
 /** Space between a band panel and the edge of the band (px). */
 const INSET = 6;
 /** The result panel is at most this wide. Wide enough that a wider system font (CI uses DejaVu Sans) still fits its text and buttons in the band. */
 const RESULT_MAX_W = 680;
 
+/** `cover`: the bottom edge of a level's card (M23), which the view makes room for; 0 without one. */
+type Placed = Layout & { viewport: { width: number; height: number }; cover: number };
+
 export interface LayoutController {
   /** Measure and place everything; returns true when the free scene rectangle changed. */
   update(): boolean;
-  current(): Layout & { viewport: { width: number; height: number } };
+  current(): Placed;
   dispose(): void;
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  if (text) e.textContent = text;
-  return e;
 }
 
 /** The top bar (the toolbar with its HUD, or the Test bar), created on first use. */
@@ -73,7 +70,7 @@ const place = (e: HTMLElement, r: Rect) => {
 export function mountLayout(root: HTMLElement, game: Game, onChange: () => void): LayoutController {
   const q = (sel: string) => root.querySelector<HTMLElement>(sel);
   const shown = (e: HTMLElement | null): e is HTMLElement => !!e && !e.hidden;
-  let last: Layout & { viewport: { width: number; height: number } } = { ...layoutRects({ width: window.innerWidth, height: window.innerHeight }, { topBarHeight: 0, analysisBarHeight: 0, leftRail: 'closed', rightRail: false, bandHeight: 0 }), viewport: { width: window.innerWidth, height: window.innerHeight } };
+  let last: Placed = { cover: 0, ...layoutRects({ width: window.innerWidth, height: window.innerHeight }, { topBarHeight: 0, analysisBarHeight: 0, leftRail: 'closed', rightRail: false, bandHeight: 0 }), viewport: { width: window.innerWidth, height: window.innerHeight } };
   let lastFree: Rect | null = null;
 
   const onRailToggle = () => {
@@ -187,20 +184,31 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
       note.style.maxWidth = building ? `${2 * Math.min(mid - x, x + width - mid) - 16}px` : '';
       if (building && shown(note)) below = note.offsetHeight + 8;
     }
+    /** At the top centre of the scene. */
+    const atTop = (e: HTMLElement) => {
+      const f = layout.freeRect;
+      e.style.left = `${f.x + 8}px`;
+      e.style.right = `${viewport.width - f.x - f.width + 8}px`;
+      e.style.top = `${f.y + 8 + below}px`;
+      e.style.bottom = 'auto';
+    };
+    // A level's card, or what a result unlocked (AC-M23-04 and 05).
+    const news = q('.intro-card:not([hidden])');
+    if (news) atTop(news);
+    const cover = news && !resultOn ? news.getBoundingClientRect().bottom : 0;
     // The guide's card (AC-M19-18 and 21): at the top centre of the scene, or beside the result panel.
     const guide = q('.guide-card:not([hidden])');
     if (building && guide) {
-      const f = layout.freeRect;
-      const left = resultOn ? restX + Math.min(RESULT_MAX_W, restW) + INSET : f.x + 8;
       guide.classList.toggle('beside', resultOn);
-      guide.style.left = `${left}px`;
-      guide.style.right = `${resultOn ? INSET : viewport.width - f.x - f.width + 8}px`;
-      guide.style.top = resultOn ? 'auto' : `${f.y + 8 + below}px`;
-      guide.style.bottom = resultOn ? `${INSET}px` : 'auto';
-      // The scene gives the card a little room, so it sits above the build area.
-      if (!resultOn) {
-        f.y += 40;
-        f.height -= 40;
+      atTop(guide);
+      if (resultOn) {
+        guide.style.left = `${restX + Math.min(RESULT_MAX_W, restW) + INSET}px`;
+        guide.style.right = guide.style.bottom = `${INSET}px`;
+        guide.style.top = 'auto';
+      } else {
+        // The scene gives the card a little room, so it sits above the build area.
+        layout.freeRect.y += 40;
+        layout.freeRect.height -= 40;
       }
     }
     // The bridge card beside the result panel: in the free rectangle, at its right, so it never covers the panel's buttons (M18b1, AC-M18-17).
@@ -217,7 +225,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     // The compare view fills the free rectangle (AC-M13-01).
     const compare = q('[data-testid="compare-view"]');
     if (compare && shown(compare)) place(compare, { ...layout.freeRect, y: layout.freeRect.y + below, height: layout.freeRect.height - below });
-    last = { ...layout, viewport };
+    last = { ...layout, viewport, cover };
     const f = layout.freeRect;
     const changed = !lastFree || lastFree.x !== f.x || lastFree.y !== f.y || lastFree.width !== f.width || lastFree.height !== f.height;
     lastFree = { ...f };

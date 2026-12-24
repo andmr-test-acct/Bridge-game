@@ -62,11 +62,11 @@ describe('levelNoteText', () => {
   });
   it('several slots priced by depth: the depth sentence', () => {
     const t = levelNoteText({ description: 'D.', riverbed: {}, pierSlots: [{ cost: 3400, priced: 'depth' }, { cost: 2150, priced: 'depth' }] });
-    expect(t.startsWith('D. Piers cost more in deeper water: $1,400, plus $500 for each metre of water. To buy a pier,')).toBe(true);
+    expect(t).toBe('D. Piers cost more in deeper water. To sell one, click it with Erase.'); // M23 revision
   });
   it('several slots with their own costs: the price is on its tag', () => {
     const t = levelNoteText({ pierSlots: [{ cost: 1000 }, { cost: 2000 }] });
-    expect(t.startsWith("Each pier's price is on its tag. To buy a pier,")).toBe(true);
+    expect(t).toBe("Each pier's price is on its tag. To sell one, click it with Erase."); // M23 revision
   });
   it('no slots: only the description', () => {
     expect(levelNoteText({ description: 'D.' })).toBe('D.');

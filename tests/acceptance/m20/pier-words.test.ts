@@ -10,7 +10,7 @@ const DESCRIPTIONS = {
   'river-crossing': 'A 16 m river, shallow by the banks and deep in the middle.',
   'heavy-river': 'A 20 m river and a heavy truck. The river is shallow by the banks and deep in the middle.',
 } as const;
-const PRICE = 'Piers cost more in deeper water: $1,400, plus $500 for each metre of water. To buy a pier, ';
+const PRICE = 'Piers cost more in deeper water. '; // M23 revision (AC-M23-03)
 const note = (id: string) => levelNoteText(ALL_LEVELS.find((l) => l.id === id)!);
 
 describe('AC-M20-38: what piers cost is said once', () => {

@@ -11,7 +11,7 @@
     "cable",
     "suspension"
   ],
-  "description": "A 28 m canyon, with soft soil at the rims and firm rock on the walls.",
+  "description": "A 28 m canyon, with soft soil at the rims and firm rock on the walls. Two trucks cross, one behind the other.",
   "gridSpacing": 1,
   "terrain": {
     "banks": [

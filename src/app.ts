@@ -22,6 +22,7 @@ import { mountToolbar, type Toolbar } from './ui/toolbar';
 import { applyChrome } from './ui/chrome';
 import { mountHintPanel, type HintPanel } from './ui/hint-panel';
 import { mountGuidePanel, type GuidePanel } from './ui/guide-panel';
+import { mountIntroPanel, type IntroPanel } from './ui/intro-panel';
 import { mountClearDialog, type ClearDialog } from './ui/clear-dialog';
 import { mountExplainPanel, type ExplainPanel } from './ui/explain-panel';
 import { mountCompareView, type CompareView } from './ui/compare-view';
@@ -137,6 +138,9 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   let autoFrame = true;
   let framed: { x: number; y: number; zoom: number } | null = null;
   let lastFree: ScreenRect | null = null;
+  // The bottom edge of a level's card (M23), or 0.
+  let lastCover = 0;
+  const cover = () => layoutCtl?.current().cover ?? 0;
   const sceneBounds = () => sceneOfInterest(game.level);
   const freeRect = (): ScreenRect => layoutCtl?.current().freeRect ?? { x: 0, y: 0, width: camera.viewport.width, height: camera.viewport.height };
   const sameRect = (a: ScreenRect, b: ScreenRect) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
@@ -157,6 +161,9 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     // The goal flag's cloth gets its room right of the pole (AC-M14-38).
     const goal = game.level.goal;
     frameScene(camera, sceneBounds(), freeRect(), goal ? { clearRightOfX: goal.x, clearPx: FLAG_CLEAR_PX, clearM: FLAG_CLOTH_M, gapPx: FLAG_GAP_PX } : {});
+    // A level's card that would cover the build area: the view moves down by what it needs (AC-M23-04).
+    const under = cover() && cover() + 8 - camera.worldToScreen({ x: 0, y: game.level.buildArea.maxY }).y;
+    if (under > 0) camera.setView({ center: { x: camera.center.x, y: camera.center.y + under / camera.zoom } });
     placeSunNow();
     autoFrame = true;
     framed = { x: camera.center.x, y: camera.center.y, zoom: camera.zoom };
@@ -168,6 +175,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     explainPanel?.update();
     compareView?.update();
     panel?.update();
+    introPanel?.update();
     screens?.update();
     bridgeCard?.update();
     replayBar?.update();
@@ -184,6 +192,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     }
     if (autoFrame && framed && (camera.center.x !== framed.x || camera.center.y !== framed.y || camera.zoom !== framed.zoom)) autoFrame = false;
     const free = freeRect();
+    const covered = cover() > lastCover; // a card has just come up
+    lastCover = cover();
     if (game.frameRequest && !needsFit) {
       // See it: zoom on what it marks, in the free rectangle as the panels have left it (AC-M13-17). The camera is then
       // the player's own: opening panels moves it by the usual rule and doesn't frame the scene again.
@@ -204,7 +214,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     } else if (game.test) {
       // Test mode, the result panel and the replay leave the camera where it is, whatever the panels do to the free
       // rectangle (AC-M13-13); `lastFree` stays as it was in Build, so closing them goes back as before.
-    } else if (lastFree && !sameRect(lastFree, free)) {
+    } else if (lastFree && (!sameRect(lastFree, free) || (covered && autoFrame))) {
       if (autoFrame) {
         shifted = null;
         frameNow();
@@ -224,6 +234,11 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
         lastFree = free;
       }
     }
+  };
+  /** The same, then what sits on the scene goes where the camera has put it. */
+  const refreshAll = () => {
+    refresh();
+    introPanel?.place(freeRect());
   };
   // AC-M13-13: the camera doesn't move for the result scene, except up by the least amount that brings the failed
   // member's ends (or the anchor) inside the free rectangle, out from under the bottom band.
@@ -259,12 +274,13 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const toolbar: Toolbar | null = opts.ui ? mountToolbar(opts.ui, game, camera) : null;
   const panel: AnalysisPanel | null = opts.ui ? mountAnalysisPanel(opts.ui, game, camera) : null;
   const guidePanel: GuidePanel | null = opts.ui ? mountGuidePanel(opts.ui, game) : null;
+  const introPanel: IntroPanel | null = opts.ui ? mountIntroPanel(opts.ui, game, camera) : null;
   // Mounted after the analysis bar, so the hint panel sits below it and never pushes it down over the scene.
   const hintPanel: HintPanel | null = opts.ui ? mountHintPanel(opts.ui, game) : null;
   const clearDialog: ClearDialog | null = opts.ui ? mountClearDialog(opts.ui, game) : null;
   const explainPanel: ExplainPanel | null = opts.ui ? mountExplainPanel(opts.ui, game) : null;
   const compareView: CompareView | null = opts.ui ? mountCompareView(opts.ui, game, canvas, () => (dirty = true)) : null;
-  const layoutCtl: LayoutController | null = opts.ui ? mountLayout(opts.ui, game, () => refresh()) : null;
+  const layoutCtl: LayoutController | null = opts.ui ? mountLayout(opts.ui, game, refreshAll) : null;
   // Browser history: each screen is a history entry, so Back goes back a screen (AC-M6-06). The replay is an entry
   // of its own over the result panel, so Back from the replay goes back to the panel (AC-M7-07).
   let restoring = false;
@@ -326,12 +342,12 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       if (JSON.stringify(cur) !== JSON.stringify(historyState())) history.pushState(historyState(), '');
     }
     if (kind === 'level') needsFit = true;
-    refresh();
+    refreshAll();
     dirty = true;
   });
 
   const render = () => {
-    refresh();
+    refreshAll();
     draw();
   };
   /** Draws the frame without touching the panels or the framing: all that moving clouds and water need. */
@@ -471,6 +487,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       bridgeCard?.dispose();
       replayBar?.dispose();
       guidePanel?.dispose();
+      introPanel?.dispose();
       window.removeEventListener('popstate', onPop);
     },
   };

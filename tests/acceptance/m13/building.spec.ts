@@ -190,7 +190,7 @@ const AT_TOP = (two: boolean) => ({
   ],
 });
 
-test('AC-M13-08: buying the pier over your joints says they’re attached: one joint, several, and nothing when there’s none', async ({ page }) => {
+test('AC-M13-08: buying the pier over your joints says they’re attached: one joint, several, and what to do next when there’s none', async ({ page }) => {
   await levelOpen(page, 'river-crossing');
   for (const [d, text] of [
     [AT_TOP(false), 'Pier bought. Your joint at its top is now attached to it.'],
@@ -209,7 +209,7 @@ test('AC-M13-08: buying the pier over your joints says they’re attached: one j
   await page.waitForTimeout(3100); // let the last message go
   await clickAt(page, { x: 8.3, y: -5 }); // as above (was y: -3)
   expect(await page.evaluate(() => window.__bridgeTest!.getLevel().pierSlots![0].bought)).toBe(true);
-  await expect(byTestId(page, 'message')).not.toContainText('Pier bought');
+  await expect(byTestId(page, 'message')).toHaveText('Pier bought. Join your road to its top.'); // M23 revision (AC-M23-07)
 });
 
 // ---- AC-M13-09 ----

@@ -21,10 +21,22 @@
     "M20": "in-progress",
     "M21": "in-progress",
     "M22": "in-progress",
-    "M23": "planned",
+    "M23": "in-progress",
     "S1": "done"
   },
   "built": {
+    "M23": [
+      "AC-M23-01",
+      "AC-M23-02",
+      "AC-M23-03",
+      "AC-M23-04",
+      "AC-M23-05",
+      "AC-M23-06",
+      "AC-M23-07",
+      "AC-M23-08",
+      "AC-M23-09",
+      "AC-M23-10"
+    ],
     "M17": [
       "AC-M17-34",
       "AC-M17-35",

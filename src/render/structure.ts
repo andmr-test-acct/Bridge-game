@@ -2,7 +2,7 @@
 // build area, in every look. DOM-free. drawDesign draws from this, and the test hook reports it. All positions and sizes
 // are CSS px.
 import type { Vec2 } from '../core/geometry';
-import { anchorsWithPiers } from '../core/level';
+import { anchorsWithPiers, type LevelSpec, type PierSlot } from '../core/level';
 import { waterLineOf } from '../core/moods';
 import type { MaterialId } from '../core/materials';
 import type { Game } from '../game';
@@ -80,7 +80,7 @@ export interface PxBox {
 export interface DrawnPier {
   id: string;
   state: 'slot' | 'bought' | 'selected';
-  /** The tag's first line, "Pier $2,150"; null once bought. */
+  /** The tag's first line, "Buy $2,150" in Build and "Pier $2,150" during and after a test (AC-M23-07); null once bought. */
   tag: string | null;
   /** The tag's second line, "1.5 m of water": an unbought slot on a level with a riverbed (M16b, AC-M16-09). */
   depthTag: string | null;
@@ -199,6 +199,15 @@ export function invalidMember(from: Vec2, to: Vec2, material: MaterialId): Drawn
 }
 
 
+/** The box of a slot's tag, below the water line; null on a level without a riverbed. */
+export function tagBoxOf(level: LevelSpec, slot: PierSlot, camera: Camera): PxBox | null {
+  const place = tagPlaces(level, camera.zoom).find((p) => p.id === slot.id);
+  const lineY = waterLineOf(level);
+  if (!place || lineY === null) return null;
+  const { x, y } = camera.worldToScreen({ x: slot.x, y: lineY });
+  return { x: x - place.w / 2, y: y + tagTopBelowLine(place.row), w: place.w, h: place.h };
+}
+
 /** What `drawDesign` draws this frame. */
 export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
   const { editor, builder } = game;
@@ -269,7 +278,6 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
   });
 
   const selection = builder.selection;
-  const places = tagPlaces(level, camera.zoom);
   const lineY = waterLineOf(level);
   const lineScreen = lineY === null ? null : s({ x: 0, y: lineY }).y;
   const piers: DrawnPier[] = (level.pierSlots ?? []).map((slot) => {
@@ -277,10 +285,8 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
     const br = s({ x: slot.x + 0.5, y: slot.bottomY });
     const common = { box: { x: tl.x, y: tl.y, w: br.x - tl.x, h: br.y - tl.y }, water: lineScreen === null ? null : { y: lineScreen, alpha: PIER_WATER_ALPHA } };
     if (!editor.isPierBought(slot.id)) {
-      const lines = tagLines(slot);
-      const place = places.find((p) => p.id === slot.id);
-      const tagBox = place && lineScreen !== null ? { x: s({ x: slot.x, y: 0 }).x - place.w / 2, y: lineScreen + tagTopBelowLine(place.row), w: place.w, h: place.h } : null;
-      return { id: slot.id, state: 'slot', tag: lines[0], depthTag: lines[1] ?? null, tagBox, ...common, dashed: true, fill: '#ffffff', alpha: 0.35, outline: { colour: INK, width: 2 } };
+      const lines = tagLines(slot, game.test ? undefined : 'Buy');
+      return { id: slot.id, state: 'slot', tag: lines[0], depthTag: lines[1] ?? null, tagBox: tagBoxOf(level, slot, camera), ...common, dashed: true, fill: '#ffffff', alpha: 0.35, outline: { colour: INK, width: 2 } };
     }
     const selected = !game.test && selection?.kind === 'pier' && selection.id === slot.id;
     const bought: DrawnPier = {
