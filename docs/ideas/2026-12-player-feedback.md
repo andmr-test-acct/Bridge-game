@@ -57,6 +57,14 @@ Levels 6 and up are untested by players. The table says how things are introduce
 2. **Where does it go?** (a) A milestone of its own, designed now and built right after M17a, before M18c, so M18c's new bridges arrive with their introductions (recommended); (b) after M18c, which then needs introductions added later; (c) at the checkpoint, as planned.
 3. **Next step:** a design round with mock-ups of one example for each theme, before any criteria. Recommended: yes.
 
+**Suggested slices** (the coordinator's idea, 2026-12-24; this chat agrees; the user hasn't answered). Each is built and play-tested on its own:
+- **(a) Materials and mechanics:** introductions as data, cards for levels 3 to 5 (Level 4 first), clearer pier messages, the rule and its test. The test starts with a list of what has no introduction yet (levels 6 to 10 and the world levels); the list may only shrink.
+- **(b) Tools:** the tips and the "?".
+- **(c) Aids:** "Help me fix it". It revises the most approved criteria, so try (a) with new players before designing it in detail.
+
+M18c needs only (a), so it could start after that, with (b) and (c) around it. That would change decision 2's recommendation to: (a) before M18c, then (b) and (c).
+**For the design round:** show where the "?" fits in the full toolbar at 1024 px and how the result panel copes; measure the file size (the coordinator: `main` is 420,087 bytes, limit 470,000, with M17a, M18c, M18d and S2 to come).
+
 **Level 4 is still the serious one** (F7, F12). It isn't patched on its own; it would be the first thing built in this milestone.
 
 ## Batch 1 (2026-12-24)
