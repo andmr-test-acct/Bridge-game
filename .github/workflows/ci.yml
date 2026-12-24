@@ -90,7 +90,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { group: a, milestones: 'M14,M17,M22' }
+          - { group: a, milestones: 'M14,M17,M22,M23' }
           - { group: b, milestones: 'M9,M10,M20' }
           - { group: c, milestones: 'M4,M6,M8,M15,M19' }
           - { group: d, milestones: 'M2,M12,M18' }

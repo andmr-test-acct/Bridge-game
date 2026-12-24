@@ -73,3 +73,14 @@ The base is `claude/bridge-m17a-build`. The throwaway versions are patches in `d
 - **Against a throwaway version of slice 1 alone:** all 64 logic and 20 browser tests pass. It adds 8,981 bytes; the limit is 9,500 (*revised 2026-12-24, the user agreed; it was 8,000*). Roughly: words 1,500, the cards' other data and pictures 1,200, and the rest, 6,300, is code and styles.
 - **Earlier browser tests:** a full run (1,047 with M23's and the end-to-end tests) had seven failures. Two are for `slice1.patch` (tags), one is for the same patch (the side note), one is the size test (at the old limit), and one is M17a's own growth limit. The other two were real: a support's card took presses meant for the bridge (AC-M9-24), and the start helper's own write was recorded by a sandbox test (AC-S1-21). Both are fixed and pass.
 - **Earlier logic tests:** 12 failures in the whole run: 11 for the patches, and AC-M2-10, which runs the unit tests. With the patches, those files and all 832 unit and integration tests pass.
+
+## Checked 2026-12-24: slice 2
+- **On today's code:** its tests fail because the feature is missing (`src/learning/demo.ts` isn't there; the page has no demo, Help or offer).
+- **Against a throwaway version of both slices** (`docs/ideas/m23-trial/`): all 20 logic and 20 browser tests pass, the size test included (10,703 bytes; the limit is 11,000, *revised 2026-12-24, the user agreed; it was 7,500*). By part: Help 3,925; the demo and Level 2's card 3,354; the hint offer 1,187; shared 2,237.
+- **`size-slice1.spec` fails once slice 2 is in,** as it should: when slice 1 has merged, change it to check only the overall limit.
+- **Earlier browser tests,** all of them against both slices: 1,062 of 1,067 pass. Three were size tests (two at the old limits, and M17a's own). Two were one real fault: a hint on a custom level saved something (AC-M8-02, AC-M8-19). Fixed in the throwaway version.
+- **Earlier logic tests,** all of them against both slices: 2,228 of 2,229 pass. The other, AC-M2-10, runs the unit tests: one needs every milestone in a CI group, so M23 is now in group a of `.github/workflows/ci.yml`. All 832 unit and integration tests pass since.
+- **Deliberate faults:** 29 in the logic and 8 on the page, both slices. All are caught, three after a test was tightened: a support's card left up when the tool changes, "tap" forgotten on the next level, and time out of sight counting towards the offer.
+- **Not checked:** a real iPad, CI's font hinting, and CI's times with M23 in group a.
+
+*CI time:* 40 browser tests, about a minute here with three workers; the 84 logic tests take about 5 seconds.
