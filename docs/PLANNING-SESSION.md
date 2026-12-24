@@ -55,7 +55,7 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 | Step | Main campaign | Alongside it |
 |---|---|---|
 | 1 | **M17a:** the engineer's badge and the gap. **Merged 2026-12-24; play-test owed** | A design round for step 2: mock-ups and an explanation, before any criteria |
-| 2 | **Onboarding by theme** (the user, 2026-12-24; from the first player feedback): introduce tools, materials and mechanics, and the built-in aids. **M23, slices 1 and 2 together (approved); tests being written** | M18c's tests brought up to date |
+| 2 | **Onboarding by theme** (the user, 2026-12-24; from the first player feedback): introduce tools, materials and mechanics, and the built-in aids. **M23, slices 1 and 2 together (approved). Slice 1's tests are checked and approved (e43eb6f) and its build has started on `claude/bridge-m23-build`; slice 2's tests are being checked. Waiting for the user: "Buy" in AC-M14-06 and AC-M16-10 (not on the agreed lists), and slice 2's size (about 10,900 against 7,500)** | M18c's tests brought up to date |
 | 3 | **M18c:** three new bridges, with their introductions. Its tests also need the View button and M17a's engineer's cost | M17b's criteria, then its tests |
 | 4 | **Checkpoint:** go through all the feedback with the user | |
 | 5 | **Remaining feedback fixes and M17b,** in the order the feedback suggests | Weather's criteria |
