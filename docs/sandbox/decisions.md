@@ -34,6 +34,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-24 | AC-M20-02 test | **Revised (the user agreed):** `tests/acceptance/m20/opening-buttons.spec.ts` follows AC-M20-02's dated note: Remixes (`data-testid="menu-remixes"`, text "Remixes", not the main button) right after Sandbox in all three states. Found by Codex at the UI build's prerequisite check. Goes in with the UI build PR, since M20 runs in CI and the button doesn't exist until then |
 | 2026-12-24 | AC-S1-21 check | **Revised (the user agreed):** Claude's campaign check starts First crossing from Empty and lays the road before Undo and Redo, because a saved design opens with no undo history. Found by Codex during the UI build. Storage assertions unchanged |
 | 2026-12-24 | AC-M22-08 test | **Revised under the user's rule** (2026-12-24: a merged slice's size test checks only the overall limit, 470,000): M22 merged in #115, so `tests/acceptance/m22/size-m22.spec.ts` drops its 414,000 and +13,500 limits, as M20b's did. Found by Codex during the UI build (418,080 bytes) |
+| 2026-12-24 | S1 UI build | **Approved (the user):** Codex's build at `3cb7e72` after Claude's review 1 (no findings); merged with the AC-M20-02, AC-S1-21 and AC-M22-08 test revisions in one PR. Next: the user's laptop and iPad play-test (AC-S1-23, `docs/sandbox/S1-ui-manual.md`), including the browser's own Back button |
 
 ## Still open
 - Nothing.
