@@ -10,9 +10,9 @@ import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
 const LIMIT = 430_000; // M20c1 revision: was 410_000
-const TARGET = 398_000; // M20a revision: was 392_000
+const TARGET = 400_000; // M20a revision: was 392_000 // M20b revision: was 398_000
 
-test('AC-M19-28: dist-single/bridge-game.html, with the replay fix in it, is at most 398,000 bytes', () => { // M20a revision (was 392,000)
+test('AC-M19-28: dist-single/bridge-game.html, with the replay fix in it, is at most 400,000 bytes', () => { // M20a revision (was 392,000)
   const bytes = fs.statSync(requireBuild('single')).size;
   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);
   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the target is ${TARGET.toLocaleString('en-US')}`).toBeLessThanOrEqual(TARGET);

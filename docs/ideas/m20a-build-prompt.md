@@ -8,7 +8,7 @@ You are a build chat. Task: build M20a, the toolbar, the budget and the grid (AC
 
 **0. Branch.** Start `claude/bridge-m20a-build` from `origin/claude/modest-pasteur-46ep1k`: it's the latest `main` plus M20a's criteria, tests, patch and planning notes. They aren't on `main` yet, and reach it with your build. Check first that `git diff origin/main -- src` is empty and that `git apply --check tests/m20-updates/m20a.patch` passes. If either isn't so, stop and tell the user.
 
-**Read, narrowly:** `docs/BUILD-SESSION.md`; `docs/acceptance/M20a-toolbar.md` (all of it: it's your specification); the M20a part of `tests/m20-updates/README.md`; the headers of the new tests; `src/ui/hud.ts`, `toolbar.ts`, `layout.ts`, `input.ts` and `icons.ts`.
+**Read, narrowly:** `docs/BUILD-SESSION.md`; `docs/acceptance/M20a-toolbar.md` (all of it: it's your specification); the M20a part of `tests/m20-updates/README.md`; the headers of the new tests; `src/ui/hud.ts`, `toolbar.ts`, `layout.ts`, `input.ts` and `chrome.ts` (the icons: `ICONS` and `CONTROL_ICONS`).
 
 **The look:** `docs/design/mockups/m20a-toolbar-laptop.jpg` and `m20a-toolbar-ipad.jpg`. Where they and the criteria differ, the criteria win. No source came with them: you write this one.
 
@@ -25,6 +25,14 @@ You are a build chat. Task: build M20a, the toolbar, the budget and the grid (AC
 - A click on the scene with the menu open only closes it: no stray piece.
 - What the message has shown is remembered outside `bridge-game.progress`. The save format doesn't change.
 - Every `data-testid` stays. Amber and green mean stress only.
+
+**More traps, from the M20a planning chat's trial version** (added after the build started; sent to it as a message):
+- `layout.ts` caps the top bar at 96 px from 1200 px wide, which cuts the second row on a large iPad (1366 x 1024, touch). It must allow 104 there, and more under 1000 px, where the rows wrap.
+- Levels and Menu have different widths. Without a fixed width, row 1 shifts by about 1 px in the sandbox. The same goes for "Speed: Slow-mo" and "0.25 m".
+- `.top-bar` hides what overflows it. So the grid menu must be mounted outside it, and rows need at least 5 px above and below, or the guide's outline is cut off.
+- Stop the press on the scene that closes the menu at `pointerdown`, in the capture phase, before the canvas sees it. Escape likewise.
+- On the iPad, 3 px clear under the budget bar fits only with the bar 7 px high and the budget at the bottom of its row.
+- The title and the budget may sit inside `.toolbar`: the tests measure buttons and pickers only.
 
 **Tests:** apply the patch in the same change (`git apply --3way tests/m20-updates/m20a.patch`). Add AC-M20-17 to 26 to M20's `built` list in `tests/milestones.json` as their tests pass. M20 is already in a CI group. Take `tests/fixtures/m19/toolbar-boxes.json` again on the finished toolbar (the command is in `slice2-toolbar.ts`), and look at the change before you commit it.
 

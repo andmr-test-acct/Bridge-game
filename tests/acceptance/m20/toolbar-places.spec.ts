@@ -134,7 +134,7 @@ test.describe('laptop, by keyboard', () => {
     await page.keyboard.press('Escape');
     await useDesign(page, bundledLevelJson('first-crossing').reference);
     expect((await runTest(page)).passed, 'fixture check').toBe(true);
-    await expect(byTestId(page, 'result-next')).toHaveText('Next level');
+    await expect(byTestId(page, 'result-next')).toHaveText(/^Next level: /); // M20b revision
     await expect(byTestId(page, 'result-back')).toHaveText('Back to build');
   });
 });

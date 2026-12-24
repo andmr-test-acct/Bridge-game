@@ -13,7 +13,7 @@ import { leftRail, topBar } from './layout-dom';
 import { ALL_LEVELS, packLabelOf, packOf } from '../levels/packs';
 import { outcomeText, SLOW_MOTION } from './test-session';
 import { setText } from './set-text';
-import { ICON_PX, icon, iconise, setLabel } from './chrome';
+import { ICON_PX, icon, iconise, setIcon, setLabel } from './chrome';
 import { mountGridMenu } from './grid-menu';
 
 const MESSAGE_MS = 3000;
@@ -144,24 +144,26 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   // Level note (AC-M6-23): the level's description, and how its pier works.
   const levelNote = el('div', { class: 'level-note', 'data-testid': 'level-note', role: 'note' });
 
-  // Test bar (M5): shown in Test mode.
+  // Test bar (M5; M20b): one row in the toolbar's place while a test runs. The title and Fit view move into it.
   const simBar = el('div', { class: 'sim-bar', role: 'toolbar', 'aria-label': 'Test controls', 'data-testid': 'sim-bar' });
   const t = () => game.test;
-  const pause = iconise(button('sim-pause', 'Pause', () => t()?.pause()));
-  pause.title = 'Pause (P)';
-  const play = iconise(button('sim-play', 'Play', () => t()?.play()));
-  play.title = 'Play at normal speed (P)';
-  const slow = button('sim-slowmo', 'Slow-mo ¼×', () => t()?.slowMotion());
+  // Pause and Play are one button, and its test ID says which it is (AC-M20-30).
+  const pause = iconise(button('sim-pause', 'Pause', () => (t()?.togglePause(), update())), ICON_PX.toolbar);
+  const slow = button('sim-slowmo', 'Slow-mo ¼×', () => (t()?.toggleSlow(), update()));
   slow.title = 'Slow motion: a quarter of normal speed (S)';
-  const reset = iconise(button('sim-reset', 'Reset', () => game.resetTest()));
+  const reset = button('sim-reset', 'Back to build', () => game.resetTest());
   reset.title = 'Back to building, with the design as it was (Esc)';
+  reset.classList.add('primary');
   const clock = el('span', { class: 'sim-clock', 'data-testid': 'sim-clock' });
   const status = el('span', { class: 'sim-status', 'data-testid': 'sim-status', role: 'status' });
   const legend = el('span', { class: 'legend stress' });
   legend.innerHTML = '<i class="ok"></i>&lt;60% <i class="warn"></i>60–90% <i class="danger"></i>&gt;90%';
-  simBar.append(pause, play, slow, reset, clock, legend, status);
+  const simEnd = el('span', { class: 'sim-end' });
+  simEnd.append(pause, slow, reset);
+  simBar.append(clock, legend, status, simEnd);
   leftRail(root).append(levelNote);
-  root.append(simBar);
+  // A bar that takes the focus from one that has gone (AC-M20-31).
+  bar.tabIndex = simBar.tabIndex = -1;
 
   // The figures, the bar, then the words, which a wide screen draws beside the figures (AC-M20-21).
   const figures = el('span', { class: 'figures' });
@@ -181,7 +183,20 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
 
   const tooltip = el('div', { 'data-testid': 'placement-tooltip', class: 'tooltip' });
   const message = el('div', { 'data-testid': 'message', class: 'message', role: 'status' });
-  topBar(root).append(bar);
+  const top = topBar(root);
+  top.append(bar, simBar);
+  // Test and Back to build share a place, so the second press of a double click or double tap on either is dropped
+  // (AC-M20-31): by mouse what the computer counts as one, by touch a second tap within 0.4 s and 24 px.
+  let swapped: { time: number; x: number; y: number } | null = null;
+  const onPress = (e: MouseEvent) => {
+    if (swapped && e.detail && Math.hypot(e.clientX - swapped.x, e.clientY - swapped.y) <= 24) {
+      const pointer = (e as PointerEvent).pointerType;
+      if (pointer === 'touch' || pointer === 'pen' ? e.timeStamp - swapped.time < 400 : e.detail > 1) return e.stopPropagation();
+    }
+    const swaps = (e.target as Element).closest('[data-testid="test-start"], [data-testid="sim-reset"]');
+    swapped = swaps ? { time: e.timeStamp, x: e.clientX, y: e.clientY } : null; // a press elsewhere in between ends the pair
+  };
+  top.addEventListener('click', onPress, true);
   root.append(tooltip, message);
 
   let messageTimer: ReturnType<typeof setTimeout> | undefined;
@@ -189,15 +204,31 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   let menuLevel = game.level;
   // A folded rail opens for the grid's message, once a visit (AC-M20-24).
   let noteOpened = false;
+  let wasTesting = false;
   const update = () => {
+    const held = document.activeElement as HTMLElement | null;
     const builder = b();
     const level = game.level;
     const session = game.test;
     const testing = !!session;
     const building = game.screen === 'build';
-    bar.hidden = !building;
-    // The HUD keeps its place in the replay, so the toolbar's rows don't move (AC-M13-03).
-    hud.style.visibility = game.replay ? 'hidden' : '';
+    const inTest = testing && building;
+    if (inTest && title.parentElement !== simBar) {
+      // The clock takes Levels' place and width, measured (a font can make it wider than its box), so the title stays put.
+      const width = levelsBtn.getBoundingClientRect().width;
+      clock.style.width = width ? `${width}px` : '';
+      clock.after(title, fit);
+    } else if (!inTest && title.parentElement === simBar) {
+      levelsBtn.after(title);
+      split.prepend(fit);
+    }
+    bar.hidden = !building || testing;
+    simBar.hidden = !inTest;
+    // In the replay only the title and Fit view show; behind the result panel its own buttons take over (AC-M20-28).
+    clock.style.visibility = game.replay ? 'hidden' : '';
+    legend.hidden = status.hidden = !!game.replay;
+    // The panel, not just the result: without the game loop's screens there's no panel, and Back to build must stay.
+    simEnd.hidden = !!game.replay || !!root.querySelector('[data-testid="result-panel"]:not([hidden])');
     // A level outside the main pack carries its pack's title, small, under its name (M18, AC-M18-05).
     const packLabel = game.place.kind === 'level' ? packLabelOf(game.level.id) : null;
     const titleText = levelTitle(game.place, game.level, ALL_LEVELS);
@@ -287,7 +318,6 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     setText(startSpeed, slowStart ? 'Speed: Slow-mo ¼×' : 'Speed: Normal');
     startSpeed.setAttribute('aria-pressed', String(slowStart));
 
-    simBar.hidden = !testing || !building || !!game.replay;
     const note = levelNoteText(level);
     const key = note + game.gridNote;
     if (levelNote.dataset.text !== key) {
@@ -305,10 +335,13 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     levelNote.hidden = !building || testing || !note || game.tourShown;
     if (session) {
       const ended = session.ended;
-      for (const c of [pause, play, slow]) c.disabled = ended;
-      pause.setAttribute('aria-pressed', String(!ended && session.paused));
-      play.setAttribute('aria-pressed', String(!ended && !session.paused && session.speed === 1));
-      slow.setAttribute('aria-pressed', String(!ended && !session.paused && session.speed !== 1));
+      pause.disabled = slow.disabled = ended;
+      const paused = !ended && session.paused;
+      pause.setAttribute('data-testid', paused ? 'sim-play' : 'sim-pause');
+      setLabel(pause, paused ? 'Play' : 'Pause');
+      setIcon(pause, paused ? 'play' : 'pause', ICON_PX.toolbar);
+      pause.title = paused ? 'Play (P)' : 'Pause (P)';
+      slow.setAttribute('aria-pressed', String(!ended && session.speed !== 1));
       setText(clock, `${session.time.toFixed(1)} s`);
       const o = session.sim.outcome;
       setText(status, outcomeText(o));
@@ -364,6 +397,13 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       message.hidden = true;
       setText(message, '');
     }
+
+    // Focus on something that has gone moves to the bar that has come, not to a button in it (AC-M20-31).
+    if (held && held !== document.body && (inTest !== wasTesting || simBar.contains(held))) {
+      if (!held.getClientRects().length) (inTest ? simBar : bar).focus({ preventScroll: true });
+      else if (held === fit && document.activeElement !== fit) fit.focus({ preventScroll: true });
+    }
+    wasTesting = inTest;
   };
 
   update();
@@ -374,6 +414,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       gridMenu.dispose();
       bar.remove();
       simBar.remove();
+      top.removeEventListener('click', onPress, true);
       tooltip.remove();
       message.remove();
     },

@@ -8,12 +8,12 @@ import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
 const LIMIT = 430_000;
-const TARGET_M20C2 = 398_000; // M20a revision: was 392_000
-const GROWTH_M20C2 = 12_000; // M20a revision: was 6_000; M20a adds up to 6,000
+const TARGET_M20C2 = 400_000; // M20a revision: was 392_000 // M20b revision: was 398_000
+const GROWTH_M20C2 = 15_600; // M20b revision: 3,600 more, for M20b // M20a revision: was 6_000; M20a adds up to 6,000
 // Measured 2026-12-23 on main after M20c1 was merged (d6f0aa3).
 const MAIN_BEFORE_M20C2 = 384_184;
 
-test('AC-M20-15: dist-single/bridge-game.html, with the new level selection in it, is at most 398,000 bytes and 6,000 more than before', () => { // M20a revision (was 392,000)
+test('AC-M20-15: dist-single/bridge-game.html, with the new level selection in it, is at most 400,000 bytes and 6,000 more than before', () => { // M20a revision (was 392,000)
   const file = requireBuild('single');
   const html = fs.readFileSync(file, 'utf8');
   for (const text of ['level-picture', 'level-next']) expect(html.includes(text), `fixture check: a build with ${text}`).toBe(true);

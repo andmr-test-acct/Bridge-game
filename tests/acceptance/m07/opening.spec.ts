@@ -11,6 +11,7 @@
 // Hook: getReplay() (null unless the replay is open) and getSim().frame / .joints: see tests/support/hook-m07.ts.
 // The replay is dropped whenever you return to Build, by any route, and whenever another level is loaded.
 import { expect, test, type Page } from '@playwright/test';
+import { runAt } from '../../support/test-speed'; // M20b revision
 import { trackProblems, expectNoProblems } from '../../support/browser';
 import { analysis, byTestId, design, editor, loadFixture, useTestBuild } from '../../support/game';
 import { replay, simM7 } from '../../support/hook-m07';
@@ -74,7 +75,7 @@ test('AC-M7-09: with Slow-mo chosen as the starting speed, a win replays at 0.25
   await byTestId(page, 'test-speed').click(); // Slow-mo ¼× start
   await byTestId(page, 'test-start').click();
   expect((await simM7(page))!.speed).toBe(0.25);
-  await byTestId(page, 'sim-play').click(); // finish the run at 1×; the starting speed is still Slow-mo
+  await runAt(page, 1); // finish the run at 1×; the starting speed is still Slow-mo (M20b revision)
   await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
   const opened = await clickAndRead(page, 'result-replay');
   expect(opened).toMatchObject({ frame: 0, playing: true, speed: 0.25 });

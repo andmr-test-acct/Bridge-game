@@ -113,16 +113,15 @@ for (const view of MAIN_VIEWS) {
       }
 
       await press(page, view, 'test-start');
-      await same('Test mode');
+      await expect(byTestId(page, 'tool-build'), 'M20b revision: the toolbar isn’t shown during a test').toBeHidden();
       const panel = byTestId(page, 'result-panel');
       await fastForwardUntil(page, () => panel.isVisible());
       await expect(panel).toBeVisible({ timeout: 30_000 });
-      await same('the result panel');
-      const hud = await hudBox(page);
+      await expect(byTestId(page, 'tool-build'), 'nor with the result panel').toBeHidden(); // M20b revision
       await openReplay(page);
-      await same('the replay');
-      await expect(byTestId(page, 'hud-cost'), 'the budget is hidden in the replay').toBeHidden();
-      expect(await hudBox(page), 'and keeps its place').toEqual(hud);
+      for (const id of ['tool-build', 'hud-cost']) await expect(byTestId(page, id), `${id} is hidden in the replay`).toBeHidden(); // M20b revision
+      await press(page, view, 'replay-build'); // M20b revision
+      await same('back in Build'); // M20b revision
     });
 
     test(`AC-M20-19: ${view.name}: every control keeps its box on every main level and in the sandbox, with each vehicle`, async ({ page }) => {
