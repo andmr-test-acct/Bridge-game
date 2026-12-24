@@ -84,10 +84,10 @@ export function vehiclesFromWheels(list: readonly VehicleWheels[], camera: Camer
     if (v.wheels.length < 2) return;
     const l = VEHICLE_LOOKS[v.type];
     const zoom = camera.zoom;
-    const pts = v.wheels.map((w) => ({ w, s: camera.worldToScreen(w) }));
-    const sorted = [...pts].sort((a, b) => a.w.x - b.w.x);
-    const rear = sorted[0].s;
-    const front = sorted[sorted.length - 1].s;
+    const pts = v.wheels.map((w) => ({ s: camera.worldToScreen(w) }));
+    // Axles are listed front first. Don't go by x: a falling vehicle can tip past vertical, with its front wheel to the left.
+    const front = pts[0].s;
+    const rear = pts[pts.length - 1].s;
     const tilt = Math.atan2(front.y - rear.y, front.x - rear.x);
     const dir = { x: Math.cos(tilt), y: Math.sin(tilt) };
     const up = { x: dir.y, y: -dir.x };
