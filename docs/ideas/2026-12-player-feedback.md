@@ -74,7 +74,7 @@ Checked for levels 6 to 10: steel and cable stay available on every later main l
 3. **"Unlocked" is the right feeling for steel and cable.** Building below the road is called a discovery, because it was always possible.
 4. **The toolbar gets its own round later in this milestone:** how to make it more approachable. Inputs: Steel and Cable appearing only once unlocked, Help's place, Force Analysis. Not to be mocked up now.
 
-**How it's planned (the user, 2026-12-24):** an outline of the whole milestone first, then detailed criteria one slice at a time. The outline is `docs/ideas/2026-12-onboarding-outline.md`, waiting for the user's approval. No criteria before that.
+**How it's planned (the user, 2026-12-24):** an outline of the whole milestone first, then detailed criteria one slice at a time. The outline is `docs/ideas/2026-12-onboarding-outline.md`, approved the same day, with slices 1 and 2 to be built together after M17a. The criteria are drafts in `docs/acceptance/M23-learn-as-you-play.md`, waiting for the user's yes.
 
 ### Checked: the unlock card on River crossing (level 5)
 A pass there unlocks cable. Measured on `main` with the stored bridge (one pier, 4 m from the left bank), with 0 and 4 hints used, and a card 122 px high:

@@ -1,7 +1,8 @@
 # M23: Learn as you play, Acceptance Criteria
 
-**Status:** **slice 1 is a draft (2026-12-24), for the user to approve.** No tests and no build before that. Slices 2 to 4 get their criteria later.
-**Outline:** `docs/ideas/2026-12-onboarding-outline.md`, still waiting for the user's answers. Anything here marked **(outline)** depends on one of them.
+**Status:** **slices 1 and 2 are drafts (2026-12-24), for the user to approve.** No tests and no build before that. Slices 3 and 4 get their criteria later.
+**Outline:** `docs/ideas/2026-12-onboarding-outline.md`, **approved by the user 2026-12-24.** Slices 1 and 2 are built together after M17a, and play-tested later. Slice 1 comes first and works alone, so a problem in slice 2 can't hold it up.
+**All the words players see** are in the tables below, and in one data file in the game, so they're easy to change after a play-test.
 **Why:** `docs/ideas/2026-12-player-feedback.md`. **Pictures:** `docs/design/mockups/m23-*.webp`, and version 2 of the walk-through (`docs/design/onboarding/index.html`). Where a picture and a criterion differ, the criterion wins.
 
 # Slice 1: Unlocks and introductions
@@ -21,7 +22,7 @@ Today's note stays at the side; the card is new. **A** is my pick, **B** another
 | 6 Cable stays | Rock banks 16 m apart, with high rock behind each edge. Cables are allowed: they only pull. | The same, without the last sentence | **Cable** (Unlocked). **A:** A cable can pull, but it can't push. Use it to hang the road from the high rock. **B:** Pulls hard, never pushes. Hang the road from the high rock. |
 | 8 Heavy river | A 20 m river and a heavy truck. The river is shallow by the banks and deep in the middle. *Then the same four sentences.* | The first two sentences stay, then: Piers cost more in deeper water. To sell one, tap it with Erase. | **The heavy truck.** **A:** It weighs twice as much as the last one. You can buy as many piers as you can afford. **B:** Twice the weight of the last truck. One pier may not be enough. |
 | 10 Last crossing | A 28 m canyon, with soft soil at the rims and firm rock on the walls. | The same, then: Two trucks cross, one behind the other. | No card |
-| Stone arch **(outline)** | Build mostly below the road, as on a stone bridge; the road may rise a little in the middle. | No change | **Stone** (Unlocked). **A:** Strong when it's squeezed, weak when it's pulled. Build it so that every stone is pushed together. **B:** Stone loves a squeeze and hates a pull. Think of an arch. |
+| Stone arch | Build mostly below the road, as on a stone bridge; the road may rise a little in the middle. | No change | **Stone** (Unlocked). **A:** Strong when it's squeezed, weak when it's pulled. Build it so that every stone is pushed together. **B:** Stone loves a squeeze and hates a pull. Think of an arch. |
 
 | Other words | Text |
 |---|---|
@@ -47,7 +48,7 @@ Today's note stays at the side; the card is new. **A** is my pick, **B** another
 
 - **AC-M23-01** `[Logic]`. **Anything new has an introduction.**
   - For every level in every collection, a test lists what the level uses: materials, kinds of ground, lower and high supports, pier places and vehicles. Each must have an introduction on that level or an earlier one in play order, be taught by the Level 1 guide (road, wood, rock, the car), or be on the **waiting list**.
-  - The waiting list at the start: the truck, the locomotive and the wagon (and stone, if you decide against its card). A test fails if anything is added to the list, or if something on it has an introduction.
+  - The waiting list at the start: the truck, the locomotive and the wagon. A test fails if anything is added to the list, or if something on it has an introduction.
   - Levels 1 and 2 have lower supports that aren't needed. They count as introduced on Soft ground, and the data says so.
   - Adding an introduction for a new material needs an entry in the data and no other code. The test proves it with a made-up level and material.
 
@@ -101,7 +102,7 @@ Today's note stays at the side; the card is new. **A** is my pick, **B** another
 
 - **AC-M23-11** `[Manual]`. **You play it,** levels 2 to 8, on the laptop and the iPad. **Then two or three new players try it,** with nobody helping. Watch: do they read the cards or close them? Do they build below the road on level 4 by themselves? Do they buy a pier? Does "Unlocked" please them?
 
-## Approved criteria this changes
+## Approved criteria slice 1 changes (these need the user's own yes)
 | Criterion | Change |
 |---|---|
 | AC-M19-10 | Descriptions of Soft ground and others in its table; its tests compare them word for word |
@@ -112,12 +113,96 @@ Today's note stays at the side; the card is new. **A** is my pick, **B** another
 
 Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34 and AC-M17-37 (the win panel). The build chat should check the list against the tests before writing new ones.
 
-## Questions for you
+## Questions on slice 1
 1. **The words:** A or B for each card, or your own?
 2. **"Buy $2,150" on the tags?** "Buy pier" is clearer but doesn't fit Heavy river on an iPad. Recommended: "Buy" everywhere, since the card says what a pier is.
 3. **Building below on level 1 or 2:** should the discovery show there too, if someone tries it early? Recommended: yes, once ever, wherever it happens first.
 4. **After you close level 4's card on a laptop,** the view stays where it is, so nothing jumps while you're building. Recommended: yes.
 5. **"Tap" or "click" on a laptop?** Recommended: "click" by mouse and "tap" by touch, as in the Level 1 guide.
-6. **Two parts:** build 1a, then 1b, with one play-test at the end? Recommended: yes.
-7. **Level 10's note** mentions its two trucks? Recommended: yes.
-8. **(outline)** A card for stone? Recommended: yes.
+6. **Level 10's note** mentions its two trucks? Recommended: yes.
+
+# Slice 2: Finding the tools
+
+**Goal:** you find Mirror, Undo, Redo and Hint without being told by a person, and can always look things up.
+
+**Out:** the toolbar itself: nothing in it is added, moved or restyled (slice 3). What the tools do, including Mirror (decision 19). The hints and their rules.
+
+## The words, for you to edit
+
+| Where | Text |
+|---|---|
+| Demo 1 of 3 | **Build both sides at once.** Press **Mirror**. Each piece you place appears on the other side too. |
+| Demo 2 of 3 | **Take it back.** Not what you wanted? Press **Undo**. |
+| Demo 3 of 3 | **Bring it back.** Changed your mind? Press **Redo**. |
+| Demo buttons | **Skip**, then **Play again** and **Start building** at the end |
+| Level 2's card | **Your turn.** **A:** Same steps as before: lay the road, add triangles, join their tops. This gap is longer, so build taller. **B:** You know how this goes. It's a longer gap this time, so make your triangles taller. |
+| Level 2's side note | Rock banks 12 m apart. A longer bridge needs to be taller too. *(no change)* |
+| Hint offer | **Want a nudge?** Press **Hint**. There are four, and the first two never affect your stars. Button: **Not now** |
+| Help's parts | **What you've unlocked**, **What the buttons do**, **Watch the demo**, **Close** |
+| Not unlocked yet | Still to come |
+
+**What the buttons do**
+
+| Build | Put things right | Check, and get help |
+|---|---|---|
+| **Build:** Choose where a piece starts, then where it ends | **Undo:** Takes back the last thing you did | **Test:** Sends the traffic across |
+| **Lay road:** Lays the whole road in one go | **Redo:** Brings it back again | **Force Analysis:** Shows which pieces work hardest, before you test |
+| **Mirror:** Builds both sides at once | **Erase:** Removes the piece you choose | **Hint:** Four hints. The first two never affect your stars |
+| **Select:** Pick a piece, or drag a joint to move it | **Clear:** Starts the bridge again. Undo brings it back | **Speed:** Runs the test in slow motion |
+| | | **View:** Shows the whole scene, or changes the grid |
+
+## Conventions (slice 2)
+- Sizes, fonts and "passed" are as in slice 1. The words are in the same data file.
+- **New test IDs:** `demo`, `demo-skip`, `demo-again`, `demo-done`, `demo-next`, `help-button`, `help`, `help-unlocked`, `help-buttons`, `help-demo`, `help-close`, `hint-offer`, `hint-offer-close`.
+- **Saved data:** the same key as slice 1, `bridge-game.seen`.
+
+## Criteria
+
+- **AC-M23-12** `[Browser]`. **The demo on Level 2.**
+  - It plays by itself the first time you open Wider gap, if you haven't passed it. Once: skipping it or reaching the end counts. It's always in Help.
+  - It takes about 12 seconds, in three parts: Mirror, Undo, Redo. **The game draws it:** Level 1's gap, with a finger showing each press. There is no video or picture file.
+  - While a part plays, the real button in the toolbar has a still outline.
+  - **Skip** closes it at once, as Esc does. At the end it stays until you press **Start building** or **Play again**.
+  - Then Level 2's card shows (as AC-M23-02).
+  - It covers no toolbar control. By touch, its buttons are at least 44 × 44 px. Its words are read out, one part at a time.
+  - **Reduce Motion:** three still pictures, with **Next**.
+
+- **AC-M23-13** `[Logic]`. **The demo touches nothing of yours.** Your bridge, its undo history, your tool, material and Mirror setting, the cost, hints, stars and saved bridges are the same before and after, also when it's skipped half-way or played from Help in the middle of a level. The pieces it shows are placed by the game's own editor, so Mirror, Undo and Redo do in the demo what they do for you.
+
+- **AC-M23-14** `[Browser]`. **Help's button.**
+  - It's at the left of the row with **Hide**, above the side note, on every level in Build, and as tall as Hide (44 px by touch). It's hidden during a test, beside a result and in the replay, and it goes when you hide the side panel. *Measured: that space is empty today at all three sizes, 179 px wide on the iPad and 219 px on a laptop.*
+  - No toolbar control moves (AC-M13-03, AC-M20-19). The toolbar round (slice 3) may move Help.
+  - Not in the sandbox.
+
+- **AC-M23-15** `[Browser]`. **What's in Help.**
+  - **What you've unlocked:** triangles, Mirror, steel, building below, piers, cable and stone, each with its picture and a line, once you've passed the level before the one that brings it in. The next one shows as "Still to come", without its name.
+  - **What the buttons do:** the table above. It names every button in the toolbar except the materials, Levels and Cancel. A test fails if the toolbar gains a button that Help doesn't explain.
+  - **Watch the demo** plays it. Afterwards you're back where you were.
+  - Close, Esc and a press outside close it, and the focus goes back to Help. It opens on "What the buttons do" until you've unlocked steel, then on "What you've unlocked".
+  - It fits at all three sizes; if it's ever too tall, it scrolls inside. Your bridge isn't touched.
+
+- **AC-M23-16** `[Logic]` + `[Browser]`. **The offer of a hint.**
+  - It's offered after **two failed tests in a row** on a level, or **three minutes in Build** on it without a test. Time doesn't count while the game is out of sight, a card, the demo or Help is open, or nothing's been touched for a minute.
+  - The Hint button gets a still outline. **Not now**, or pressing Hint, closes the offer.
+  - At most once a level, and never again on any level once you've used a hint anywhere. Not on First crossing while its guide is on, not on a level you've passed, and not in the sandbox.
+  - It reveals nothing by itself and doesn't count as a hint.
+
+- **AC-M23-17** `[Logic]`. **One thing at a time** (outline, rule 1). At most one of these shows: the Level 1 guide, the demo, a level's card, an unlock, the discovery, a support's card, the hint offer, Help. Opening Help or tapping a support closes a card or an offer; the rest wait their turn, in that order.
+
+- **AC-M23-18** `[Logic]` (AC-M14-27). **Size.** Slice 2 adds at most **7,500 bytes**. *Measured on a rough throwaway version with all three parts: 5,498 bytes (425,585 against 420,087). It wasn't tested.* With slice 1 that's at most 15,500, inside the outline's guess for the two (9 to 15 KB), at its top end.
+
+- **AC-M23-19** `[Manual]`. **You play it with slice 1** (AC-M23-11), on the laptop and the iPad. Watch: do people watch the demo or skip it? Do they use Mirror and Undo afterwards? Does the hint offer come too early, or annoy anyone? Does anyone find Help without being told?
+
+## Approved criteria slice 2 changes (these need the user's own yes)
+| Criterion | Change |
+|---|---|
+| AC-M13-01 | The left side panel also holds Help |
+
+No others found. The build chat should check this against the tests first.
+
+## Questions on slice 2
+Each has an answer that's safe to build and easy to change after your play-test.
+1. **Help beside "Hide",** not in the toolbar as in the walk-through? Recommended: yes, so the toolbar gets no busier. The risk is that it's easier to miss.
+2. **The hint offer after two falls or three minutes?** Recommended: yes. Both numbers are guesses.
+3. **Level 2's card:** A or B? Recommended: A.
+4. **Does the demo start by itself?** Recommended: yes, with Skip always there.

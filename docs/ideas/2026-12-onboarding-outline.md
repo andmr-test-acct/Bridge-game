@@ -1,6 +1,6 @@
 # Learn as you play: milestone outline
 
-**Status (2026-12-24): a draft for the user to approve.** Not criteria, and nothing is built. The name is a working title, and it's **M23** (from the coordinator).
+**Status: approved by the user, 2026-12-24** (in the coordinator chat, passed on by it): "I'm good w/ these 6. one change - I want to do a bigger coding session here since I want to step away. So I'm wondering if we can build a couple of slices of this together right after M17a is done and I can test it later". **So slices 1 and 2 are built together after M17a, and play-tested later.** ("A couple" read as slices 1 and 2: the coordinator's reading.) Not criteria, and nothing is built. The name is a working title, and it's **M23** (from the coordinator).
 **Where it comes from:** `docs/ideas/2026-12-player-feedback.md`. Pictures: `docs/design/onboarding/index.html`, version 2.
 **How it's used:** you approve this outline once. Then each slice gets its detailed criteria just before it's built, and has to fit what's here.
 
@@ -60,12 +60,12 @@ The iPad is the harder case: less room, and no mouse hover to explain the button
 | Step | Build | Meanwhile |
 |---|---|---|
 | Now | M17a | Slice 1's criteria, then its tests |
-| Next | **Slice 1**, then new players try it | The toolbar design round |
-| Then | M18c, its bridges arriving with introductions | Slice 2's criteria |
-| Then | **Slice 2**, then **slice 3** | Slice 4: Force Analysis in detail |
+| Next | **Slices 1 and 2 together,** slice 1 first. The user and new players try them afterwards | The toolbar design round |
+| Then | M18c, its bridges arriving with introductions | Slice 3's criteria |
+| Then | **Slice 3** | Slice 4: Force Analysis in detail |
 | Last | **Slice 4** | |
 
-The toolbar round comes before slice 2's criteria so that Help's button is placed once. The checkpoint, M17b and what follows are for the coordinator's build order.
+*Changed with the approval:* the toolbar round now comes after slice 2, so it may move Help. The checkpoint, M17b and what follows are for the coordinator's build order.
 
 ## Size
 The game is 420,087 bytes today (`main` at 77e7819); the limit is 470,000. **Guesses, not measurements,** from recent slices (M20b added 2,345 bytes, M20a 4,905, M20c2 5,982):
@@ -93,7 +93,7 @@ Two or three people who've never played, with nobody helping, at least one on an
 
 After slice 1 we can judge only the cards, unlocks and level 4. The rest needs slices 2 to 4.
 
-## Decisions for the user
+## Decisions (all six agreed as recommended, 2026-12-24, with the change to the order above)
 1. **Is the scope right:** what's in, and what's not? Recommended: yes.
 2. **Are the ten shared rules right?** Recommended: yes.
 3. **Is the order right:** slice 1, M18c, then 2, 3 and 4? Recommended: yes.
