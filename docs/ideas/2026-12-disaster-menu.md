@@ -1,6 +1,13 @@
 # A disaster menu: the user's eight ideas, checked
 
-Asked for by the user, 2026-12-24. **Ideas and measurements only. Nothing here is decided yet, and there are no criteria.** The earthquake decisions in `docs/design/weather-design-round.md` still stand.
+Asked for by the user, 2026-12-24. **Ideas and measurements, with the user's decisions so far below. No criteria.** The earthquake decisions in `docs/design/weather-design-round.md` still stand.
+
+## Decided by the user, 2026-12-24
+1. **Two modes:** "Destroy it" in the sandbox first, then "Survive it" in the campaign.
+2. **Order:** the earthquake, then rockfall with the meteor as its top setting, then the tornado.
+3. **Corrosion isn't agreed.** The user asked whether we want it at all. *Suggested, not agreed:* drop it, and have fire instead.
+4. **Hurricane and ship wait for M18d; flood comes last.**
+5. **Snow comes back as an ice storm or blizzard:** real, and could look interesting even if it's mechanically easy. Its place in the order isn't settled.
 
 ## What was tested
 Quick tests on the cheapest known design of main levels 1 to 10 (the real-world levels too, where named), with the trial physics. Scripts: `d1.ts`, `d2.ts` and `d3.ts` in `docs/ideas/weather-trial/scripts/`. Levels 9 and 10 are reported as pass or fail only.
@@ -58,7 +65,20 @@ Two ways to use the same disasters:
 | Ship | Keep piers out of the shipping lane | Medium, and needs its own level | Campaign, with M18d2's ship channel |
 | Flood | Fewer piers in the water | Large: piers need a strength | Last |
 
+## Second look: more ideas (same day)
+Script: `d4.ts`. Main levels 1 to 10, cheapest known designs.
+
+| Idea | What was measured | Suggested |
+|---|---|---|
+| **Ice storm** (ice on every piece, not only snow on the road) | 1 of 10 fails at 0.25 kN per metre of piece, 5 at 0.5, 9 at 1. Snow on the road alone: 4 of 10 at 2 kN per metre | Yes. Every piece you add collects ice, so a light, simple bridge does better |
+| **Fire** (weakens pieces in a 4 m stretch) | At half strength, 8 of 10 fail in at least one of three spots; at 30% weaker, 7 | Yes, instead of corrosion: the same weakening, but you can see it, and place matters |
+| **Giant monster** (stamps on the bridge) | Not measured: it would use the falling rock's physics | Maybe, sandbox only, for fun |
+| **Landslide** (an anchor sinks) | 7 of 10 fail when the worst anchor sinks 2 cm | No: no fair design answer seen |
+| **Marching in step** | Not tested. The slowest natural sway measured is 4.2 Hz; people walk at about 2 steps a second | No: these bridges are too stiff |
+| **Lightning** | Not tested | Only as the way a fire starts |
+
+The fire test weakened the pieces from the start; it didn't spread or grow.
+
 ## Also open
 - **File size:** the earthquake and M18d already don't both fit under 470,000 bytes (`docs/PLANNING-SESSION.md`, "Build order").
 - **Force Analysis:** the same rule as for the earthquake would apply: no prediction.
-- **Snow** isn't on the user's list. It's the cheapest to build, but close to "a heavier truck".
