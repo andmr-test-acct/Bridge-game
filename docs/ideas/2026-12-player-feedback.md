@@ -67,9 +67,27 @@ Levels 6 and up are untested by players. The table says how things are introduce
 
 Checked for levels 6 to 10: steel and cable stay available on every later main level (not on the world levels, or when replaying level 1). Cables used as props fail at once (`cable-slack-collapse`, 0.35 s). Several piers can already be bought on level 5, so level 8 doesn't "unlock" that.
 
+### Decided by the user (2026-12-24, in the coordinator chat, passed on by it)
+"yes to all 3, but let's revisit the toolbar later but in this milestone. I want to see how we make it more approachable"
+1. **The game acts out the Level 2 demo itself,** not a video.
+2. **Levels 7, 9 and 10 get no card.** (Level 10's note mentioning its two trucks was in the page, but wasn't asked separately.)
+3. **"Unlocked" is the right feeling for steel and cable.** Building below the road is called a discovery, because it was always possible.
+4. **The toolbar gets its own round later in this milestone:** how to make it more approachable. Inputs: Steel and Cable appearing only once unlocked, Help's place, Force Analysis. Not to be mocked up now.
+
+**No criteria yet:** the user hasn't said to start them.
+
+### Checked: the unlock card on River crossing (level 5)
+A pass there unlocks cable. Measured on `main` with the stored bridge (one pier, 4 m from the left bank), with 0 and 4 hints used, and a card 122 px high:
+| Where the card goes | iPad, 1024 × 768 | Laptop, 1366 × 768 |
+|---|---|---|
+| Above the win panel, as in version 2's mock-up | **Covers the pier** | Clear |
+| At the top centre, where the level cards go | Clear of all three pier places | Clear |
+
+So the card should go at the top centre. M17a's badge line isn't built yet, so it wasn't in this check; it replaces a line, so it shouldn't make the panel taller (AC-M17-37).
+
 ### For the next round (the coordinator's review of version 2, 2026-12-24)
-1. **Unlocks could calm the toolbar (for the user to choose).** Steel and Cable are greyed out from level 1 today. If each appeared only once unlocked, the first levels would have a shorter toolbar and the unlock would be visible. It changes approved behaviour ("Locked on this level").
-2. **Check the unlock card above the win panel on level 5 first** (cable is unlocked there): the panel may not cover a bought pier (AC-M20-34). Include M17a's badge line and four hints used.
+1. **Unlocks could calm the toolbar (for the toolbar round).** Steel and Cable are greyed out from level 1 today. If each appeared only once unlocked, the first levels would have a shorter toolbar and the unlock would be visible. It changes approved behaviour ("Locked on this level").
+2. **The unlock card and the piers on level 5:** checked, above. Check again once M17a's badge line is built.
 3. **"Unlocked: You're building below the road!" isn't true:** it was always possible. Keep "Unlocked" for materials and call this a discovery. Decide what happens if someone does it on level 1 or 2.
 4. Stars, badge and an unlock can all arrive at once: decide the order, so that one leads.
 5. Players who passed levels before this milestone get no parade of cards.
