@@ -77,6 +77,8 @@ test.describe('laptop', () => {
   };
   const delay = async (page: Page) => {
     await untilShown(page, 'unlock-card');
+    // Revised 2026-12-24 (timing only; the coordinator approved it for the user): the page notes the time on its next frame, so wait for the note.
+    await expect.poll(async () => Object.keys(await firstShown(page))).toContain('unlock-card');
     const at = await firstShown(page);
     return at['unlock-card'] - at['result-panel'];
   };
