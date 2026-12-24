@@ -3,28 +3,25 @@ import { trackProblems } from '../../support/browser';
 import { byTestId, design, useTestBuild } from '../../support/game';
 import { screen } from '../../support/loop';
 import { FIRST, reference, saveKey } from '../m22/support/saves';
-import { action, back, boot, choice, cleared, confirmDelete, dialog, emptyList, form, INDEX, inBuild, list, menu, nameBox, openHook, openRow, raw, reload, row, rows, saved, seed, snapshot, source, submit, twins } from './ui';
+import { action, back, boot, choice, cleared, confirmDelete, dialog, emptyList, INDEX, inBuild, list, menu, nameBox, openHook, openRow, raw, reload, row, rows, saved, seed, snapshot, source, submit, twins } from './ui';
 
 const build = useTestBuild();
 test.describe.configure({ timeout: 20_000 });
 const vehicle = (page: Page) => byTestId(page, 'vehicle-picker');
 const del = (page: Page, id: string) => action(row(page, id), /^delete/i);
 
+// Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
 test('AC-S1-17: automatic saving keeps two identical names separate through switching and reload', async ({ page }) => {
-  await boot(page, build.url(), seed(), cleared);
-  for (const id of ['s1', 's2']) {
-    await list(page);
-    await form(page);
-    await expect(dialog(page)).toContainText(/auto.?sav|sav.*automat|automat.*sav/i);
-    await submit(page).click();
-    await inBuild(page, id);
-    await menu(page);
-  }
+  await boot(page, build.url(), seed(twins), cleared);
   await list(page);
+  await source(page).click();
+  await expect(dialog(page)).toContainText(/auto.?sav|sav.*automat|automat.*sav/i);
+  await back(page).click();
+  // AC-S1-27 checks the visible level here and in the delete confirmation.
   for (const id of ['s1', 's2']) {
     await expect(row(page, id)).toHaveAccessibleName(/Twin/);
     await expect(row(page, id)).toContainText('Twin');
-    await expect(row(page, id)).toContainText(id);
+    await expect(row(page, id)).toHaveAccessibleName(new RegExp('\\b' + id + '\\b'));
   }
   const other = await raw(page, 's2');
   await openRow(page, 's1');
@@ -69,6 +66,7 @@ test('AC-S1-17: Back to a deleted bridge explains the failure and leaves the men
 });
 
 for (const name of ['X', '<b>' + 'i'.repeat(33) + '</b>']) {
+  // Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
   test(`AC-S1-18: cancel, correct and rename the last open twin to ${name.length} characters`, async ({ page }) => {
     await boot(page, build.url(), seed(twins));
     await openHook(page, 's2');
@@ -106,14 +104,15 @@ for (const name of ['X', '<b>' + 'i'.repeat(33) + '</b>']) {
   });
 }
 
+// Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
 test('AC-S1-18: delete by ID, cancel first, reload and remove the last twin', async ({ page }) => {
   await boot(page, build.url(), seed(twins));
   await list(page);
   const before = await snapshot(page);
   await del(page, 's2').click();
   await expect(dialog(page)).toContainText('Twin');
-  await expect(dialog(page)).toContainText('s2');
-  await expect(dialog(page)).not.toContainText('s1');
+  await expect(dialog(page)).toHaveAccessibleName(/\bs2\b/);
+  await expect(dialog(page)).not.toHaveAccessibleName(/\bs1\b/);
   await back(page).click();
   expect(await snapshot(page)).toEqual(before);
   await del(page, 's2').click();
@@ -130,6 +129,7 @@ test('AC-S1-18: delete by ID, cancel first, reload and remove the last twin', as
   await expect(dialog(page)).toContainText(emptyList);
 });
 
+// Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
 test('AC-S1-19: only confirmed deletion can change an unreadable or newer row beside a working bridge', async ({ page }) => {
   const data = seed([{}]);
   data[saveKey('s2')] = '{bad';
@@ -144,12 +144,12 @@ test('AC-S1-19: only confirmed deletion can change an unreadable or newer row be
   for (const [id, reason] of [['s2', /can.t be read/i], ['s3', /made by a newer version/i]] as const) {
     const item = row(page, id);
     await expect(item).toContainText(reason);
-    await expect(item).toContainText(id);
+    await expect(item).toHaveAccessibleName(new RegExp('\\b' + id + '\\b'));
     for (const button of await item.getByRole('button').all())
       if (await button.isEnabled()) await expect(button).toHaveAccessibleName(/^delete/i);
     await del(page, id).click();
     await expect(dialog(page)).toContainText(reason);
-    await expect(dialog(page)).toContainText(id);
+    await expect(dialog(page)).toHaveAccessibleName(new RegExp('\\b' + id + '\\b'));
     await back(page).click();
     expect(await raw(page, id)).toBe(data[saveKey(id)]);
     await del(page, id).click();

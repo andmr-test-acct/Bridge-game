@@ -122,6 +122,17 @@ describe('AC-M5-12: convoys', () => {
     const result = new Simulation(gappy, { vehicles: [{ vehicle: VEHICLES.car }, { vehicle: VEHICLES.car }] }).runUntilDone(60);
     expect(result).toMatchObject({ outcome: 'lose', reason: 'vehicle_fell' });
   });
+
+  it('AC-M5-12: when the first truck is left hanging off the edge, the second stops behind it, not inside it (play-test, 2026-12-24)', () => {
+    const noDeck = { ...flatDeck(), members: [] };
+    const sim = new Simulation(noDeck, { vehicles: [{ vehicle: VEHICLES.truck }, { vehicle: VEHICLES.truck }] });
+    while (!sim.outcome && sim.time < 20) sim.step();
+    for (let i = 0; i < 120; i++) sim.step(); // the 2 s a lost run goes on for
+    const [first, second] = sim.vehicles;
+    expect(first.state, 'fixture check: the first truck hangs off the edge').toBe('hanging');
+    const gap = Math.min(...first.wheels.map((w) => w.x)) - Math.max(...second.wheels.map((w) => w.x));
+    expect(gap, 'the convoy gap').toBeGreaterThan(2.9);
+  });
 });
 
 describe('AC-M5-13: the SimResult', () => {

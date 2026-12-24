@@ -1,6 +1,8 @@
 # S1 — Expanded sandbox
 
-**Slice (b) and UI criteria approved 2026-12-23 (the user)** (AC-S1-09 to 23, after Claude's reviews 1 and 2). Slice (b) and the UI share this planning session. Each gets its own tests phase and build phase. Slice (a) is approved and built (#107). Its original decisions and criteria follow unchanged. The dated revision in AC-S1-08 supersedes the original zero-growth decision.
+**Slice (b) and UI criteria approved 2026-12-23 (the user)** (AC-S1-09 to 23, after Claude's reviews 1 and 2). Slice (b) and the UI share this planning session. Each gets its own tests phase and build phase. Slice (a) is approved and built (#107). See the dated notes in AC-S1-01 and AC-S1-08 for revisions to its original decisions.
+
+**Play-test fixes (AC-S1-24 to 30)** — Revised for Claude's recheck with the user's answers of 2026-12-24. The criteria still need approval before the tests phase.
 
 ## Questions for slice (b) and the UI (answered 2026-12-23: all A)
 
@@ -24,7 +26,7 @@ The user agreed these five decisions and kept the UI as one slice of ten criteri
 1. The single file may grow by **0 bytes** in slice (a).
 2. A save's **key plus value** counts towards the 25,000-character limit.
 3. When you reopen a save, you get **your last vehicle choice** for that save.
-4. **Two saves may share a name.** Their IDs tell them apart.
+4. **Two saves may share a name.** Their IDs tell them apart. See the dated revision in AC-S1-01 for the same-level restriction on new or changed names.
 
 ## Slice (a) — Save and open a remix
 
@@ -54,7 +56,9 @@ From the [decision log](../sandbox/decisions.md) and [architecture note](../arch
   | `scenario`, `rules`, `design` | The copy and rules below, and a schema 1 `Design`. |
   | `createdAt`, `updatedAt` | ISO strings from `now()`. Both start at the creation time. Advance the clock and edit. Only `updatedAt` moves. |
 
-  Allow two saves with the same trimmed name (question 4). Create both and open each by its own ID. Check that each returns its own design.
+  *Revised 2026-12-24 (S1 play-test; the user agreed):* The original duplicate-name rule from question 4 now applies across different levels. On create and rename compare exact trimmed names among readable saves, using the saved source pair `{ packId, levelId }` to identify the level. A same-level match refuses the operation with a reason before any save or index write. If matches exist on both the same level and a different level, the refusal takes priority. A match only on a different level is allowed and receives the visible warning in AC-S1-25.
+
+  On rename use the target save's source pair and exclude its own ID. Keeping its current trimmed name is allowed, including for an existing same-level duplicate. Open two saves that already share a name and level by their own IDs and check that each returns its own design. They remain readable and can be renamed or deleted by ID. Apply the duplicate check to names being created or changed. Existing duplicates can still be edited and saved.
 
   Reject broken JSON, missing required fields, invalid starts, malformed timestamps, unknown rule values and a scenario that fails `parseLevelSpec` when completed as in AC-S1-03. Check the version before applying version 1 rules. Upgrade supported older formats on read. There are none yet, so an unknown lower version is unreadable. Distinguish a newer version even when it lacks today's fields.
 
@@ -140,21 +144,26 @@ Run lint, typecheck, unit and integration tests, coverage (90% lines for sandbox
 **Depends on** — Build after M20b (Test and results), M21, M22 and slice (b) are built and merged. Use the approved hooks from Q1 only. Consume `Game.campaignView`, `Game.sandboxStore`, M22's open and save behaviour and `Game.sandboxMessage`. Keep the existing campaign notice separate. No new save format, campaign controls, terrain editor or physics changes.
 
 - **AC-S1-14** `[Browser]` **Find your remixes.** In each M20 opening state, Remixes opens a panel with your saves and a way to make a new one. Sandbox still opens the original sandbox directly. Play, Continue and Choose a level keep their existing destinations. Explain that remixes have unlimited spending and leave the campaign alone.
+  - *Revised 2026-12-24 (S1 play-test; the user agreed):* Put Make a remix above the saved list in the Remixes panel (AC-S1-30).
   - With no saves, say so. With no eligible levels, explain that you need a star and that help counts. You can still open existing saves. Otherwise show exactly AC-S1-09's levels by collection, original number and name. Reopening the panel refreshes both lists.
   - Back from a form returns to the list. Back from the list returns to the opening. Browser Back and Escape dismiss the topmost choice or confirmation first. Cancelling leaves saves unchanged. Return focus to the invoking control when it still exists.
 
 - **AC-S1-15** `[Browser]` **Choose a start and name it.** Show the chosen level and the four labelled choices Empty, Road, Best and Last. Explain what each gives you. Show unavailable choices disabled with their reason, including a plain explanation when no usable Best or Last exists. Changing levels refreshes the choices and drops any invalid selection.
+  - *Revised 2026-12-24 (S1 play-test; the user agreed):* Create opens with a suggested name that you can use as-is (AC-S1-24). Enter in the name field behaves like Create (AC-S1-25).
   - Give the name field a visible label. Apply AC-S1-01 on create and rename. Accept 1 and 40 after trimming. Explain blank or 41 without silently shortening it, losing the selection or changing a save. Treat names as plain text, including angle brackets. Typing spaces or game shortcuts in a name only edits the field.
   - Confirming a valid name and start creates one save and opens it in Build. Check all four starts against what you chose, including distinct Best and Last. Show the trimmed save name. Cancelling before creation adds nothing.
 
 - **AC-S1-16** `[Browser]` **Build and test without a spending limit.** In a named save show the current cost, including after edits and undo. Hide the budget, fraction separator, bar, remaining amount and over-budget warnings, including from screen readers, even above the source budget. Keep the campaign budget display and original sandbox unchanged.
   - Keep M22's Menu, vehicle picker, materials and save title. Check Stone on a Stone copy and its absence on an ordinary copy. During Test keep M20b's single row and the vehicle choice out of reach. On return to Build the choice remains. Results show the save name, outcome and cost. No stars, new best, Next, hint, guide, bridge card or campaign reward. Menu takes you back to the opening.
 
-- **AC-S1-17** `[Browser]` **Keep separate attempts.** Tell the player that changes save automatically. Create two remixes of one level with the same name. Show the save ID alongside the name in the list so you can tell them apart, including by screen reader. Open each by its own row. After an edit and a vehicle change, switch saves, reload and reopen. Only the edited save has those changes. Reopening uses the saved bridge even if the source is no longer eligible. Browser Back into a deleted save leaves the current screen usable and shows the reason.
+- **AC-S1-17** `[Browser]` **Keep separate attempts.** Tell the player that changes save automatically. Open each save by its own row. After an edit and a vehicle change, switch saves, reload and reopen. Only the edited save has those changes. Reopening uses the saved bridge even if the source is no longer eligible. Browser Back into a deleted save leaves the current screen usable and shows the reason.
+  - *Revised 2026-12-24 (S1 play-test; the user agreed):* Use two existing saves of the same level with identical names for the isolation check. New same-level duplicates are refused under AC-S1-01. Show the saved level name on each readable row and keep IDs in accessible names and action targets only (AC-S1-27). Use the order in AC-S1-28.
 
-- **AC-S1-18** `[Browser]` **Rename or delete one save.** Rename starts with the current name. After confirmation the list and the next opening show the new name, including when you just left that bridge. Its ID, bridge and vehicle stay the same. Cancel keeps the old name. Delete asks you to confirm the specific name and ID (status and ID when unreadable). Cancel keeps it. Confirm removes only that row, also after reload. Deleting the last save restores the empty list. No action targets a neighbour with the same name.
+- **AC-S1-18** `[Browser]` **Rename or delete one save.** Rename starts with the current name. After confirmation the list and the next opening show the new name, including when you just left that bridge. Its ID, bridge and vehicle stay the same. Cancel keeps the old name. Delete asks you to confirm the chosen save. Cancel keeps it. Confirm removes only that row, also after reload. Deleting the last save restores the empty list. No action targets a neighbour with the same name.
+  - *Revised 2026-12-24 (S1 play-test; the user agreed):* Show the name and level in confirmation, or the reason for an unreadable or newer save. Include the target ID only in the accessible name. Enter in the rename field behaves like Rename and follows the duplicate-name rules (AC-S1-25). A successful rename can move the row in the refreshed list (AC-S1-28).
 
-- **AC-S1-19** `[Browser]` **Keep damaged and newer saves visible.** Alongside good saves, show each affected ID with “can't be read” or “made by a newer version”, respectively. Neither can be opened, renamed or overwritten. Only confirmed deletion can remove one. Good saves still work. With a newer **index**, explain that the list is read-only. You can inspect the list and open readable saves. No changes persist, even explicit deletion.
+- **AC-S1-19** `[Browser]` **Keep damaged and newer saves visible.** Alongside good saves, show “can't be read” or “made by a newer version”, respectively. Neither can be opened, renamed or overwritten. Only confirmed deletion can remove one. Good saves still work. With a newer **index**, explain that the list is read-only. You can inspect the list and open readable saves. No changes persist, even explicit deletion.
+  - *Revised 2026-12-24 (S1 play-test; the user agreed):* Keep each affected ID in the accessible name and action target only (AC-S1-27).
   - When listing or repair reports a problem, show the store's reason and any rows it could recover. If storage is unavailable, explain why saves cannot be used. Keep a way back to the opening. Never present a failed read as an ordinary empty list.
 
 - **AC-S1-20** `[Browser]` **Say what went wrong where it happened.** On a failed open or automatic write, display the reason from **`Game.sandboxMessage`** visibly and announce it to assistive technology. A failed open leaves the current screen and bridge in place. A failed write leaves your edits visible and warns that saving failed. Keep the warning until M22 clears it. On recovery, the next successful write keeps the accumulated changes. Check a missing save, blocked storage and a full store.
@@ -172,6 +181,8 @@ Run lint, typecheck, unit and integration tests, coverage (90% lines for sandbox
   2. By keyboard on the laptop and by finger on iPad, start from Road, name the save, edit, pick a vehicle, test and reopen. On iPad use the on-screen keyboard for creation and rename. Keep the field and confirmation reachable. Dismissing the keyboard must not place a piece.
   3. Scroll a long list, distinguish two matching names, rename one, cancel deletion and then confirm it. Check VoiceOver reads the chosen row, unavailable starts and a save failure. Read a damaged and a newer row and recover a good bridge without guessing.
 
+  *Revised 2026-12-24 (S1 play-test; the user agreed):* Find Make a remix above Your remixes. Create once with the suggested name, replace it on another creation, and use Enter or the on-screen keyboard's equivalent for Create and Rename. Distinguish matching names across levels by their visible level labels. Check the warning across levels, the refusal on the same level and the newest-first order. Use VoiceOver to identify the selected row, including its accessible ID. Record laptop and real iPad results separately.
+
 ### Approved criteria this touches
 
 These notes apply to the UI slice. The dated revisions below were added to the earlier files on 2026-12-23, when the user approved these criteria.
@@ -183,7 +194,7 @@ These notes apply to the UI slice. The dated revisions below were added to the e
 | [AC-M20-18](M20a-toolbar.md) | *Revised 2026-12-23 (S1 UI, AC-S1-16).* A named sandbox save hides the budget. Its cost keeps the ordinary text colour even above the source budget. |
 | [AC-M20-19](M20a-toolbar.md) | *Revised 2026-12-23 (S1 UI, AC-S1-16 and 22).* For a named sandbox save, check the two rows, spacing and stable controls with only the cost visible in the budget area. Keep the full budget example elsewhere. |
 | [AC-M20-21](M20a-toolbar.md) | *Revised 2026-12-23 (S1 UI, AC-S1-16).* In a named sandbox save, show and announce the current cost alone. Omit the budget, separator, bar, amount left and over-budget warnings. Keep the existing budget calculation and the campaign and default sandbox displays. |
-| [AC-M22-09](M22-sandbox-integration.md) | Unchanged. Keep the save name alone in the toolbar and results, including the toolbar's existing rules for long names. The ID distinguishes rows in the list. |
+| [AC-M22-09](M22-sandbox-integration.md) | Keep the save name alone in the toolbar and results, including the toolbar's existing rules for long names. See AC-S1-27 for list labels. |
 | [AC-M22-05](M22-sandbox-integration.md) | Unchanged. **Sandbox** still opens the original sandbox directly, with its own bridge and saving behaviour. |
 | [AC-M21-07](M21-save-resilience.md) | Unchanged. Keep one campaign notice with its existing priorities and lifetime. AC-S1-20 shows sandbox failures separately, without adding a row to the campaign notice. |
 | [AC-M6-17](M06-game-loop.md) | Unchanged. Keep “Progress can't be saved in this browser” for unavailable campaign storage. A sandbox message never replaces it. |
@@ -193,3 +204,51 @@ These notes apply to the UI slice. The dated revisions below were added to the e
 Run lint, typecheck, unit and integration tests, coverage (general 80% tier for screens), trace and all S1 checks directly. Run all browser milestones for shared layout, including M20a/b and M22, plus the end-to-end suite including `wf05-reload`, touch in iPad landscape and Claude's campaign checks across the full journey. Compare single-file builds against Q2 and AC-M14-27. Neither slice changes physics or level data, so no separate determinism, calibration or lesson run.
 
 For both builds use the same Node version and clean installs on the current merge base with `origin/main` and the build commit. Record both SHAs, non-empty `dist-single/bridge-game.html` byte counts and the difference. Refresh the comparison when the base moves.
+
+## Play-test fixes — Naming and finding a remix
+
+The four fixes come from feedback 2, 3, 8 and 7 in `docs/playtest/s1-feedback/README.md` at `4333bda3c563e4d14506f9518685e1d77b3b4c83`. The user's answers and panel ordering decision are in `docs/sandbox/decisions.md` at `4b8b5b9b2abbd561b5fc6c72b02642eb56460c5c`. Work is in the Remixes panel in `src/ui/sandbox/` and its store in `src/sandbox/`. S2 option B is a Sandbox screen with Free build, Remix a level and saved remixes below. The train, failure wording and Erase feedback belong to the main lane.
+
+- **AC-S1-24** `[Browser]` **Create with a name already filled in.** On opening Create, focus the labelled field and select the whole suggestion so typing replaces it. Try “Remix 1”, “Remix 2” and so on. Use the first name that no readable save on any level already uses, comparing exact trimmed names. The suggestion contains only “Remix” and the number. The chosen level has its own label.
+  - Check the empty list and a gap such as existing “Remix 1” and “Remix 3” on other levels. Create with the suggestion as-is, replace the entire selection by typing, and cancel without making a save. Compute a fresh suggestion each time the form opens and keep the player's value while they change the start choice or correct an error.
+
+- **AC-S1-25** `[Browser]` **Enter confirms a name.** Pressing Enter in the focused Create or Rename name field has the same result as clicking its primary button. A valid name makes one save and opens the chosen start, or renames only the chosen save and returns to the list. Both paths trim the name in the same way. For a blank or 41-character name after trimming, show the same visible error as the button, keep the entered text and selected start where applicable, and leave storage as it was. Correct the name and retry.
+  - Check that a single press or its auto-repeat submits at most once, including when an invalid submission leaves the form open. Enter used to confirm text composition stays with the input. Cancellation and delete confirmation keep their existing actions.
+  - On Create and Rename, visibly warn before confirmation if the trimmed name matches a save on a different level only. The player can continue with the same primary action. For a same-level match, show an error on either submission path, keep the form and its values available for correction, and leave storage unchanged. Check both types of match, a name that matches saves on both levels, and keeping the current name of a save, including an existing same-level twin. The error takes priority over the warning.
+
+- **AC-S1-26** `[Logic]` **Supply the saved level and last change to the list.** Extend the readable entries returned by `SandboxStore.load()` with the saved source's pack and level IDs, the level name from the validated `scenario.name` and the save's `updatedAt`. Keep the existing list fields, failure reasons and index repair rules. Supply this metadata for existing version 1 saves, including when the original level is absent or now has a different name, and for readable records recovered from a missing or stale index. Unreadable and newer entries still carry their own ID and reason without guessed metadata. Reading this information from a consistent store requires no writes or removals.
+
+- **AC-S1-27** `[Browser]` **Know which level each remix is for.** Each readable row shows the save name and its saved level name as plain text, for example “My arch · Stone arch”. An unreadable or newer row shows its reason. Include the ID in each row's accessible name with the visible labels, and keep it off screen throughout the panel, including rename and delete forms. Check two saves with the same name on different levels and two existing saves with the same name and level. Open, Rename and Delete target only the chosen ID. Long names and level labels wrap within AC-S1-22's layouts.
+
+- **AC-S1-28** `[Browser]` **See the most recently changed remix first.** Order the readable rows by `updatedAt`, latest instant first. For equal times, compare save IDs as strings in ascending code-unit order. Put unreadable and newer rows after the readable rows, using that same ID order. Say “Most recently changed first” above a list with readable saves. Apply the order to the displayed rows only. The save and index formats, catalogue order and storage enumeration stay as they are.
+  - Seed records whose key order and creation times differ from their last change times. Check equal times and a mix of readable, unreadable and newer rows. A successful rename or saved bridge or vehicle edit changes the order on the refreshed list when its timestamp advances. Simply opening a bridge, cancelling a change or failing to write the save leaves its position as it was. If a save write succeeded and only the index write failed, order by the saved record and show the existing warning (AC-S1-20). Check the same order after reload, including when listing recovered records after failed repair or from a read-only index.
+
+- **AC-S1-29** `[Build]` **Keep the single-file build within budget.** Allow **2,000 bytes** of growth over the build branch's current merge base with `origin/main`. The result must also meet AC-M14-27's **470,000-byte** overall limit. Use the same Node version, `npm ci` and `npm run build:single` for both revisions. Record both full SHAs, both non-empty `dist-single/bridge-game.html` sizes and the difference. Refresh the baseline when the merge base changes. Once the slice has merged, keep only the overall size check under the rule in `docs/TESTING.md` §6.
+
+- **AC-S1-30** `[Browser]` **Find the levels you can remix above your saves.** Put the Make a remix heading and eligible levels before the Your remixes heading and saved list in the existing panel. Keep the same order on screen, in the reading order and when tabbing through available actions. Check a long saved list, the no-saves message under Your remixes and the no-eligible-levels message under Make a remix. A newer read-only index still lets you inspect and open readable saves and disables or hides creation as in AC-S1-19.
+
+### Approved test impact
+
+Proposed changes for user approval in the tests phase:
+
+| File in `tests/acceptance/s01/` | Approved test title | Proposed change |
+|---|---|---|
+| `ui-saves.spec.ts` | AC-S1-17: automatic saving keeps two identical names separate through switching and reload | Seed two same-level twins as existing version 1 records. Keep the automatic-save, bridge and vehicle checks through switching and reload. Check the visible name and level, and find each ID through its accessible row name. |
+| `ui-saves.spec.ts` | AC-S1-18: cancel, correct and rename the last open twin to 1 characters<br>AC-S1-18: cancel, correct and rename the last open twin to 40 characters | Use the legacy twin fixture. Keep cancellation, validation, saved bridge and neighbour checks by ID. |
+| `ui-saves.spec.ts` | AC-S1-18: delete by ID, cancel first, reload and remove the last twin | Use the legacy twin fixture. Confirm the visible name and level and the selected ID in the confirmation's accessible name. Keep cancel, reload, exact-key and neighbour checks. |
+| `ui-saves.spec.ts` | AC-S1-19: only confirmed deletion can change an unreadable or newer row beside a working bridge | Check IDs in the accessible row and confirmation names. Keep the visible reasons and all selected-key, cancel and delete checks. |
+| `format.test.ts` | AC-S1-01: opens two equal trimmed names by their own IDs | Seed same-level legacy twins with different designs. Keep both open-by-ID assertions. Add create and rename coverage for the new duplicate rule, including same-level refusal before any write, cross-level acceptance and unchanged-name rename. |
+| `scenario.test.ts` | AC-S1-03: two sessions from one source have distinct level IDs and share no mutable data | Create the second save with a distinct name. Keep the same source and isolation assertions. |
+| `writes.test.ts` | AC-S1-06: allocates s1 then s2 at the same instant, saving each before its index | Use a distinct name on the second create and reflect it in the expected index. Keep the timestamps, IDs and write order. |
+| `writes.test.ts` | AC-S1-06: uses a saved nextId ahead of the highest remaining ID | Use a new name when creating s7 beside s1. Keep the nextId assertions. |
+| `recovery.test.ts` | AC-S1-07: allocates above the highest unreadable save number after a scan | Use a new name for the created save. Keep the unreadable record and the allocation assertions. |
+| `caps.test.ts` | AC-S1-05: create accepts 500,000 characters including the new index, counting replacements once<br>AC-S1-05: create refuses 500,001 even when only the updated index would cross the limit | Use a free name for the second save and recalculate the fixture to reach the same character limits. |
+| `caps.test.ts` | AC-S1-05: accepts the hundredth save alongside unreadable and newer keys<br>AC-S1-05: refuses save 101 with a complete index and no evictions<br>AC-S1-05: refuses save 101 with a missing newer entry and no evictions | Use a free name for the attempted create so the save-count assertions exercise the cap. |
+
+In `ui.ts`, seed old duplicate records and their matching index as legacy data, instead of asking the current store to create duplicate names. Keep `row()` and `rows()` using accessible IDs. The remaining specs that seed repeated names can use the same fixture path without edits to their assertions. This includes the legacy twins in the layout and storage-failure checks, and the 100-save fixture in `ui-failures.spec.ts`. Keep Claude's campaign-protection test and the logic guards as approved.
+
+### Store and panel changes
+
+`SandboxStore.create()` and `SandboxStore.rename()` must enforce the same-level duplicate rule in `src/sandbox/`. Use each operation's fresh save scan before writing so a stale panel or stale index cannot bypass the check. For rename, check the new name against other saves and allow the target's current trimmed name. Keep the duplicate rule out of parsing, opening, bridge edits and deletion so existing duplicates remain usable. The panel uses AC-S1-26's source metadata for the cross-level warning. The save and index formats already hold the necessary data.
+
+Test the new criteria under `tests/acceptance/s01/` in the tests phase. Run all S1 logic and browser checks directly for the build, since new IDs are gated until built. Include the existing S1 layout and campaign-protection checks, the M22 save-routing checks and the AC-S1-23 manual follow-up.

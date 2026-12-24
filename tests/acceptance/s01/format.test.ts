@@ -36,10 +36,11 @@ for (const [label, name] of [['blank', ' \t '], ['41 characters', 'a'.repeat(41)
   });
 }
 
+// Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
 it('AC-S1-01: opens two equal trimmed names by their own IDs', () => {
-  const { store, memory, reload } = fixture();
-  const first = success(store.create(remix()));
-  const second = success(store.create({ ...remix(), name: ' Arch ', design: design(0.25) }));
+  const first = save();
+  const second = { ...save('s2'), design: design(0.25) };
+  const { memory, reload } = fixture(first, second);
   expect(first.id).not.toBe(second.id);
   expect(memory.index().saves.map(s => 'name' in s && s.name)).toEqual(['Arch', 'Arch']);
   expect(success(reload().open(first.id)).design).toStrictEqual(design());
@@ -78,4 +79,43 @@ for (const [field, value] of Object.entries({ spending: 'limited', vehicles: 'fi
 }
 for (const field of ['spending', 'vehicles', 'materials']) {
   badSave('missing rules.' + field, JSON.stringify({ ...save(), rules: { ...save().rules, [field]: undefined } }));
+}
+
+// Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
+for (const op of ['create', 'rename'] as const) {
+  it(`AC-S1-01: ${op} compares the exact trimmed name and both source IDs before writing`, () => {
+    const otherPack = save('s3');
+    otherPack.source.packId = 'elsewhere';
+    otherPack.name = 'Other pack';
+    const otherLevel = save('s4');
+    otherLevel.source.levelId = 'elsewhere';
+    otherLevel.name = 'Other level';
+    const { store, memory } = fixture(save(), save('s2'), otherPack, otherLevel);
+    success(store.rename('s2', ' Arch ')); // Keep an existing twin.
+    expect(memory.read('s2').name).toBe('Arch');
+    success(store.rename('s2', 'Mine'));
+    const apply = (name: string) => op === 'create' ? store.create({ ...remix(), name }) : store.rename('s2', name);
+    for (const name of [otherPack.name, otherLevel.name, 'arch']) {
+      const result = success(apply(' ' + name + ' '));
+      const id = 'id' in result ? String(result.id) : 's2';
+      expect(memory.read(id).name).toBe(name);
+    }
+    const before = new Map(memory.data);
+    memory.calls.length = 0;
+    refused(apply(' Arch '), /name|already|used|taken|exists/i);
+    unchanged(memory, before);
+  });
+
+  it(`AC-S1-01: ${op} refuses a stale same-level match even alongside another level`, () => {
+    const other = save('s1');
+    other.source.packId = 'other';
+    const { store, memory } = fixture(other, { ...save('s2'), name: 'Mine' });
+    load(store);
+    // Another tab added a matching record without updating the index.
+    memory.json(key('s3'), save('s3'));
+    const before = new Map(memory.data);
+    memory.calls.length = 0;
+    refused(op === 'create' ? store.create(remix()) : store.rename('s2', ' Arch '), /name|already|used|taken|exists/i);
+    unchanged(memory, before);
+  });
 }

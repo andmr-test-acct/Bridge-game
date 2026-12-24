@@ -48,7 +48,7 @@ function totalAfter(op: 'create' | 'edit' | 'rename', target: number) {
   const setup = () => {
     const { store, memory } = fixture(save());
     const run = () => {
-      if (op === 'create') return store.create(remix());
+      if (op === 'create') return store.create({ ...remix(), name: 'Second' });
       // Cross a digit boundary in chars so even an edit grows the index.
       if (op === 'edit') return store.edit('s1', padded(10_000));
       return store.rename('s1', 'Longer name');
@@ -79,6 +79,7 @@ for (const op of ['create', 'edit', 'rename'] as const) {
     refused(run(), sizeReason);
     unchanged(memory, before);
   });
+  // Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
   it(`AC-S1-05: ${op} accepts 500,000 characters including the new index, counting replacements once`, () => {
     const { memory, run } = totalAfter(op, 500_000);
     const backup = memory.getItem(BACKUP);
@@ -88,6 +89,7 @@ for (const op of ['create', 'edit', 'rename'] as const) {
     expect(memory.calls).toEqual(['set ' + key(op === 'create' ? 's2' : 's1'), 'set ' + INDEX]);
     expect(Math.max(...memory.totals)).toBeLessThanOrEqual(500_000);
   });
+  // Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
   it(`AC-S1-05: ${op} refuses 500,001 even when only the updated index would cross the limit`, () => {
     const { memory, run } = totalAfter(op, 500_001);
     const before = new Map(memory.data);
@@ -107,18 +109,20 @@ function counted(n: number, stale = false) {
   return { store, memory };
 }
 
+// Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
 it('AC-S1-05: accepts the hundredth save alongside unreadable and newer keys', () => {
   const { store, memory } = counted(99);
-  expect(success(store.create(remix())).id).toBe('s100');
+  expect(success(store.create({ ...remix(), name: 'Second' })).id).toBe('s100');
   expect(memory.index().saves).toHaveLength(100);
   expect(memory.read('s100').id).toBe('s100');
 });
 
 for (const stale of [false, true]) {
+  // Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
   it(`AC-S1-05: refuses save 101 with a ${stale ? 'missing newer entry' : 'complete index'} and no evictions`, () => {
     const { store, memory } = counted(100, stale);
     const before = new Map(memory.data);
-    refused(store.create(remix()), /100|many|number|limit/i);
+    refused(store.create({ ...remix(), name: 'Second' }), /100|many|number|limit/i);
     unchanged(memory, before);
   });
 }
