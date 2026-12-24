@@ -149,6 +149,7 @@
   - The scenery has no `truss`, `truck`, `deck` or `viaduct` part.
 
 - **AC-M20-09** `[Browser]` (§2; decisions 7, 9; revises AC-M6-08, AC-M13-15, AC-M14-36 and AC-M18-04). **The cards.**
+  - *Revised 2026-12-24 (M17a; the user agreed), from the build of M17a ([M17a-engineers-badge.md](M17a-engineers-badge.md)):* a card whose engineer's badge you have shows it at the right-hand end, beside the name and stars, 40 px across (AC-M17-38). Nothing else on the card moves.
   - Five cards in a row at every one of the six sizes, so the main levels make two full rows.
   - **An open level's card:** a picture of its empty scene, its number, its name, and its stars or "Not played yet". Stars look and mean what they do today (AC-M13-15, AC-M14-36).
   - **A locked level's card:** its number and a padlock. No name, stars, picture or hint of the scene. Tapping it does nothing, as today.
@@ -165,6 +166,7 @@
   - When the level selection opens, the marked card is on screen, scrolled into view if needed `(check in play-test)`.
 
 - **AC-M20-11** `[Browser]` (decision 9; extends AC-M8-16). **What a screen reader hears.**
+  - *Revised 2026-12-24 (M17a; the user agreed), from the build of M17a ([M17a-engineers-badge.md](M17a-engineers-badge.md)):* on a card with the engineer's badge, "Engineer's badge." comes straight after the stars: "First bridges, level 5, River crossing. 3 of 3 stars. Engineer's badge." (AC-M17-38).
 
   | Card | Accessible name |
   |---|---|

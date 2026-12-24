@@ -115,8 +115,8 @@ test.describe('the picture, and when there’s no line', () => {
     await openAt(page, build.url(), RIVER, saveWith({ [RIVER]: savedRecord(3, 6212, kept(RIVER)) }));
     await runWith(page, LAPTOP, RIVER_BRIDGES[6212]);
     await expect(engineerLine(page), 'fixture check: a level of the game has one').toHaveText(HAVE);
-    // A custom level, even with a figure in it.
-    const own = { ...loadFixture<Record<string, unknown>>('levels/m6-valid.json'), budget: 50_000, stars: { two: 40_000, three: 30_000 }, engineerCost: 29_000 };
+    // A custom level, even with a figure in it and the ID of a level you have a best on.
+    const own = { ...loadFixture<Record<string, unknown>>('levels/m6-valid.json'), id: RIVER, budget: 50_000, stars: { two: 40_000, three: 30_000 }, engineerCost: 29_000 };
     const steel = inSteel(loadFixture<DesignJson>('designs/balance-warren.json'), 99);
     await page.evaluate((l) => window.__bridgeTest!.loadLevel(l), own);
     const r = await runWith(page, LAPTOP, steel);
