@@ -23,7 +23,7 @@ Criteria: `docs/acceptance/M17a-engineers-badge.md` (AC-M17-34 to 39 and 08; app
 | `m17a-level-files.patch` | `m19/hint-wording.test.ts` | AC-M19-10 | the hash of each level file leaves out `engineerCost` |
 | | `m18/world-wording-b2.test.ts` | AC-M18-55 | the same, for the two stone levels |
 
-`git apply --3way tests/m17-updates/<patch>`, with the build. Changed places are marked `M17a revision`. The first patch was agreed in the criteria. **The second isn't in the criteria's list and waits for the user's answer:** both tests are guards that hash a whole level file, so any new field fails them.
+`git apply --3way tests/m17-updates/<patch>`, with the build. Changed places are marked `M17a revision`. Both patches are agreed (the user, 2026-12-24). The second was found while writing the tests: both its tests are guards that hash a whole level file, so any new field fails them.
 
 ## Contract for the build
 The interfaces are in the criteria's "Conventions" and each test file's header. The tests add these:
@@ -40,8 +40,8 @@ The interfaces are in the criteria's "Conventions" and each test file's header. 
 - **Both marks on one card:** a damaged save can keep a best cost and lose its stars. Then the card has the badge and the arrow, and they mustn't overlap.
 
 ## What the tests found
-- **"To the right of 'Passed!'" (AC-M17-36) doesn't hold for short names.** With "Level 2 · Wider gap", "Passed!" fits on the title's first line, and the badge is below it, to the right of the cost. The test asks for "to the right" only when the two are side by side. *Waits for the user's answer.*
-- **River crossing on the iPad, with hints used:** the panel covers 4.1 px of the pier's foot. `main` does exactly the same today (143 px high in both), so M17a doesn't cause it. The pier test uses no hints on that level.
+- **"To the right of 'Passed!'" (AC-M17-36) doesn't hold for short names.** With "Level 2 · Wider gap", "Passed!" fits on the title's first line, and the badge is below it, to the right of the cost. The test asks for "to the right" only when the two are side by side. *The user agreed, 2026-12-24; there's a dated note on the criterion.*
+- **River crossing on the iPad, with hints used:** the panel covers 4.1 px of the pier's foot. `main` does exactly the same today (143 px high in both), so M17a doesn't cause it. The pier test uses no hints on that level. *The user agreed to leave it; it's in the backlog (`docs/REQUIREMENTS.md`).*
 
 ## Checked 2026-12-24, on 293de07 (its `src/` is `main` at 263f280)
 - **On today's code:** 67 of the 69 logic tests fail (27 of them because `src/scoring/engineer` isn't there) and so do all 37 browser tests, each for a missing feature. The two that pass check what must stay the same: a custom level needs no figure, and calibrating again leaves a figure alone.
