@@ -41,8 +41,22 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 4. **Read:** this file, then only what the next task needs. `CLAUDE.md` is already loaded; don't re-read `docs/LESSONS.md` or the whole of `docs/REQUIREMENTS.md`.
 5. **Ways of working:** at most two agents at once; put all of a slice's questions (criteria, design check and tests) in one numbered list, sent once, with one handoff update per batch of answers, each as "the question, then **Recommended: X**, then the alternatives"; run a design check on player-facing decisions before the user answers; keep this file current and pushed after every decision.
 
-## Build order (current; agreed 2026-12-21)
+## Build order (current; agreed 2026-12-21, main campaign resequenced 2026-12-24)
 This is the one current order. It replaces the M13b sequencing that stood here (2026-12-07; in git history) and the table in `docs/ideas/2026-12-roadmap-review.md` §11. Detail: `docs/ideas/2026-12-review-direction.md`. One build and one planning chat at a time, plus one small **side lane** (agreed 2026-12-22; below the table); the planning chat works one step ahead.
+
+**The main campaign from here (the user, 2026-12-24).** This order wins over the step numbers of rows 6d to 10 in the table below, which keep each item's details. The user has more backlog ideas to share, so expect it to change.
+
+| Step | Main campaign | Alongside it |
+|---|---|---|
+| 1 | **M17a:** the engineer's badge and the gap | The user collects feedback. It's the same thing as the play-test with new players (row 6d) |
+| 2 | **M18c:** three new bridges. First bring its tests up to date for the View button and M17a's engineer's cost | M17b's criteria, then its tests |
+| 3 | **Checkpoint:** go through all the feedback with the user | |
+| 4 | **Feedback fixes and M17b,** in the order the feedback suggests | Weather's criteria |
+| 5 | **M18d or weather:** the user decides after the checkpoint | |
+
+- A serious problem found by players (stuck, or something breaks) is fixed straight away, not kept for the checkpoint.
+- **File size:** M18d (about 18 KB) and earthquakes (15 to 17 KB) don't both fit under 470,000 bytes once M17, M18c and S2 are in. The user: "We'll figure out the file size issue as we get to it."
+- Sandbox merges take turns with ours; building carries on meanwhile.
 
 | Step | Build | Status or notes |
 |---|---|---|
