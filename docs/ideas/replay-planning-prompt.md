@@ -1,5 +1,7 @@
 # Prompt for the Replay (M17) planning chat
 
+> **Don't use this prompt:** out of date since 2026-12-24: the scope is now `docs/ideas/2026-12-m17-slim.md`.
+
 Paste everything below the line into a fresh chat **once M18's (the real-bridges pack) criteria are approved**: planning chats share one branch, so they run one after the other. Model: Opus for the criteria and the engineer's-cost and challenge probes (`docs/PLANNING-SESSION.md`, "Model and effort for each task"). Written 2026-12-18.
 
 ---

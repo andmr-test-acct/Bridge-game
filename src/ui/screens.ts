@@ -8,6 +8,7 @@ import { ALL_LEVELS, packLabelOf, packOf } from '../levels/packs';
 import { levelTitle } from './level-title';
 import { setText } from './set-text';
 import { storageNotice } from './storage-notice';
+import { badge } from './badge';
 import { button, el, mountOpening } from './opening';
 import { iconise, setLabel } from './chrome';
 import { mountLevelSelect, starElements } from './level-select';
@@ -67,6 +68,9 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const score = el('div', { class: 'result-score' });
   score.append(stars, costLine);
   const bestLine = el('div', { 'data-testid': 'result-best', class: 'result-best' });
+  // About the engineer's cost, with the badge's picture once you have it (M17a, AC-M17-36).
+  const engineerLine = el('div', { 'data-testid': 'result-engineer', class: 'result-best' });
+  const badgePicture = badge('result-badge');
   // "New: Bridges of the world is open", under the cost lines, on the result that opens a pack (M18a1, AC-M18-05).
   const packOpened = el('div', { 'data-testid': 'result-pack-opened', class: 'result-pack-opened' });
   const packLabelEl = el('div', { 'data-testid': 'result-pack-label', class: 'pack-label' });
@@ -104,7 +108,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   // Two columns, so that the panel fits the bottom band (AC-M13-01): the result on the left, what to do on the right.
   const left = el('div', { class: 'result-left' });
   const right = el('div', { class: 'result-right' });
-  left.append(title, packLabelEl, score, bestLine, hintsLine, thresholds, packOpened);
+  left.append(title, packLabelEl, score, bestLine, engineerLine, hintsLine, thresholds, packOpened);
   right.append(banner, actions, assistedNote);
   panel.append(left, right);
 
@@ -190,8 +194,16 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       bestLine.hidden = compact || !game.bestLine;
       setText(bestLine, game.bestLine);
       bestLine.classList.toggle('new', game.bestLine.startsWith('New best!'));
+      const haveBadge = game.engineerLine.startsWith('Engineer');
+      engineerLine.hidden = compact || !game.engineerLine;
+      setText(engineerLine, game.engineerLine);
+      engineerLine.classList.toggle('new', haveBadge);
+      // Drawn once, and on the page only while it shows.
+      if (compact || !haveBadge) badgePicture.remove();
+      else if (!badgePicture.isConnected) left.append(badgePicture);
+      // The engineer's line takes the place of the two-star target (AC-M17-37).
       thresholds.hidden = compact || !r.thresholds;
-      setText(thresholds, r.thresholds ? `★★ at ${money(r.thresholds.two)} or less\n★★★ at ${money(r.thresholds.three)} or less` : '');
+      setText(thresholds, r.thresholds ? `${game.engineerLine ? '' : `★★ at ${money(r.thresholds.two)} or less\n`}★★★ at ${money(r.thresholds.three)} or less` : '');
       banner.hidden = compact || !r.banner;
       setText(banner, r.banner ?? '');
       next.hidden = !r.canGoNext;

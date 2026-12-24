@@ -1,5 +1,7 @@
 # Prompt for the earthquake and wind planning chat (builds on Replay, M17)
 
+> **Updated 2026-12-24:** the research, a playable trial and a design round come first, from `weather-research-prompt.md`. Use this prompt for the criteria afterwards.
+>
 > **Updated 2026-12-18:** conditions part 1 (the M17 ladder of loads) was dropped. M17 is now **Replay (challenges and marks)**, which builds the "More to try" list and the extras save that weather reuses. Heavier loads became a separate pack. See `docs/acceptance/M17-parked.md`.
 
 Paste everything below the line into a fresh chat **once Replay's (M17) criteria are approved**, and ideally once M17 is built (planning chats share a branch, so they run one after the other; see the review's §11). Use Opus: this is physics, criteria and design choices.

@@ -795,6 +795,7 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 
 #### Added 2026-12-23 (the user's answers on M18b2)
 - **AC-M18-55** `[Logic]` (§12; U3). **The world levels' hints are in plain English.** The next free ID.
+  - *Revised 2026-12-24 (M17a; the user agreed), from the build of M17a ([M17a-engineers-badge.md](M17a-engineers-badge.md)):* each world level's file also gains `engineerCost` (AC-M17-34). The check that nothing else changed leaves out that one field.
   - The Stone arch, the Stone viaduct and the Railway truss have `hints.text` and `hints.why` exactly as in `tests/fixtures/m18/wording-b2.json`, and the Railway truss its `description` and `why` from it too.
   - They follow AC-M19-10's rules: no engineering word in a hint ("truss" may be explained once in a "Why?"), a hint at most 240 characters, a "Why?" at most 160.
   - Nothing else about the two stone levels changes.

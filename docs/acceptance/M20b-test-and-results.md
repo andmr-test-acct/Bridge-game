@@ -106,6 +106,7 @@ All agreed; the numbers are the answers at the end.
   - The guide's words, "Press **Next level** to carry on.", still match the button.
 
 - **AC-M20-34** `[Browser]` (agreed 2; revises AC-M13-01, AC-M18-05). **It fits, and clears the piers.**
+  - *Revised 2026-12-24 (M17a; the user agreed), from the build of M17a ([M17a-engineers-badge.md](M17a-engineers-badge.md)):* when the line about the engineer's cost shows (three stars, on your own), it takes the place of "★★ at … or less", and only the ★★★ target is left (AC-M17-37). Without that line, both show, as here.
   - **Left:** the title; the collection's name; the stars and the cost on one line; your best; the hints used; the star targets; "New: Bridges of the world is open". **Right:** the buttons, or the banner and the buttons; under them, the line about help. The words don't change, except between the star targets.
   - **Each star target has a line of its own:** "★★ at $2,800 or less", then "★★★ at $2,350 or less", with no dot between them. *(Change B. Measured: the panel is no taller in any state, because the two together already took two lines.)*
   - **At most 680 px wide** (720 today), at the bottom left, as today.

@@ -14,9 +14,10 @@ import { FakeElement, fakeDocument } from '../../support/fake-dom';
 
 const empty = { schemaVersion: 1, joints: [], members: [] } as Design;
 const main = PACKS[0].levels;
-function gameWith(passed: number): Game {
+/** The first `passed` main levels passed with two stars, at a cost above every engineer's cost unless told. */
+function gameWith(passed: number, cost = 50_000): Game {
   const progress = new Progress(null, ALL_LEVELS.map((l) => l.id));
-  for (const l of main.slice(0, passed)) progress.recordResult(l.id, { stars: 2, cost: 1, design: empty, assisted: false });
+  for (const l of main.slice(0, passed)) progress.recordResult(l.id, { stars: 2, cost, design: empty, assisted: false });
   return new Game(ALL_LEVELS[0], progress);
 }
 
@@ -90,6 +91,7 @@ describe('the cards on the page', () => {
     expect(tiles[5].attrs['aria-label']).toBe('First bridges, level 6, locked.');
     expect(tiles[0].attrs['aria-label']).toBe('First bridges, level 1, First crossing. 2 of 3 stars.');
     expect(root.all('level-next')).toHaveLength(1);
+    expect(root.all('level-badge')).toHaveLength(0);
     expect(root.all('level-picture')).toHaveLength(5);
     expect(root.all('level-pack-dot').filter((d) => d.attrs['data-filled'] === 'true')).toHaveLength(4);
     while (frames.length) frames.shift()!(frames.length);
@@ -98,6 +100,17 @@ describe('the cards on the page', () => {
     view.update(false);
     view.update(true);
     expect(frames).toEqual([]);
+    view.dispose();
+    drawPictures([]);
+  });
+
+  it('puts the engineer’s badge on a card whose badge you have, and in its spoken name (M17a)', () => {
+    const view = mountLevelSelect(gameWith(2, main[0].engineerCost));
+    view.update(true);
+    const tiles = (view.screen as unknown as FakeElement).all('level-tile');
+    // Level 1's figure is below level 2's, so both have it; level 3 isn't played.
+    expect(tiles.map((t) => t.all('level-badge').length).slice(0, 3)).toEqual([1, 1, 0]);
+    expect(tiles[0].attrs['aria-label']).toBe("First bridges, level 1, First crossing. 2 of 3 stars. Engineer's badge.");
     view.dispose();
     drawPictures([]);
   });

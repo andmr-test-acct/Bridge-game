@@ -224,15 +224,17 @@ for (const view of VIEWS) {
         expect(outside).toEqual([]);
         if (await byTestId(page, 'result-thresholds').isVisible()) {
           const lines = await byTestId(page, 'result-thresholds').evaluate((e) => (e as HTMLElement).innerText.split('\n').map((s) => s.trim()).filter(Boolean));
-          expect(lines, 'each star target on its own line').toHaveLength(2);
-          expect(lines[0]).toMatch(/^★★ at \$[\d,]+ or less$/);
-          expect(lines[1]).toMatch(/^★★★ at \$[\d,]+ or less$/);
+          // M17a revision (AC-M17-37): the engineer's line takes the place of the two-star target.
+          const both = !(await byTestId(page, 'result-engineer').isVisible());
+          expect(lines, 'each star target on its own line').toHaveLength(both ? 2 : 1);
+          if (both) expect(lines[0]).toMatch(/^★★ at \$[\d,]+ or less$/);
+          expect(lines[lines.length - 1]).toMatch(/^★★★ at \$[\d,]+ or less$/);
           const drawn = await byTestId(page, 'result-thresholds').evaluate((e) => {
             const range = document.createRange();
             range.selectNodeContents(e);
             return new Set([...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top))).size;
           });
-          expect(drawn, 'and neither wraps').toBe(2);
+          expect(drawn, 'and neither wraps').toBe(lines.length);
         }
       });
 

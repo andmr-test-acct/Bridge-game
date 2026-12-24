@@ -1,5 +1,7 @@
 # Prompt for the Heavy loads pack planning chat
 
+> **Don't use this prompt:** dropped by the user, 2026-12-24.
+
 Paste everything below the line into a fresh chat **once the real-bridges pack (M18) is built**, since this pack reuses its train and its pack grouping on the level select. The order against Replay (M17) and the earthquake and wind is the user's choice (`docs/ideas/2026-12-roadmap-review.md` §11). Model: Opus for criteria and physics. Written 2026-12-18.
 
 ---

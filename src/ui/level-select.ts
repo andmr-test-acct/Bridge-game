@@ -4,6 +4,7 @@ import type { Game } from '../game';
 import { starsLabel } from '../learning/hints';
 import type { StarState } from '../scoring/stars';
 import { starStates } from '../scoring/stars';
+import { badge } from './badge';
 import { icon, ICON_PX, iconise, starSvg } from './chrome';
 import { drawPictures, pictureOf } from './level-pictures';
 import { PLAY, button, el } from './opening';
@@ -87,7 +88,7 @@ export function mountLevelSelect(game: Game): { screen: HTMLElement; update(show
             'data-assisted-stars': String(l.stars),
             'data-locked': String(!l.unlocked),
             'aria-disabled': String(!l.unlocked),
-            'aria-label': `${p.title}, level ${l.number}, ${l.unlocked ? `${l.name}. ${stars}.` : 'locked.'}${l.id === next ? ' Next level.' : ''}`,
+            'aria-label': `${p.title}, level ${l.number}, ${l.unlocked ? `${l.name}. ${stars}.${l.badge ? " Engineer's badge." : ''}` : 'locked.'}${l.id === next ? ' Next level.' : ''}`,
           });
           const number = el('span', { class: 'level-number' }, String(l.number));
           if (!l.unlocked) {
@@ -98,6 +99,7 @@ export function mountLevelSelect(game: Game): { screen: HTMLElement; update(show
             const body = el('span', { class: 'level-body' });
             body.append(el('span', { class: 'level-name' }, l.name), row);
             tile.append(pictureOf(l.id), number, body);
+            if (l.badge) tile.append(badge('level-badge'));
             pictured.push(l.id);
           }
           // The slot for an assisted badge is on every card, locked ones too (AC-M6-08).

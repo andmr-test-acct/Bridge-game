@@ -113,6 +113,8 @@ export interface LevelSpec {
   goal?: { x: number };
   /** Cost thresholds for ★★ and ★★★ (AC-M6-10). */
   stars?: { two: number; three: number };
+  /** The engineer's cost (M17a, AC-M17-34): your best at or below it has the badge. Fixed; calibration doesn't change it. */
+  engineerCost?: number;
   pierSlots?: PierSlot[];
   /** The river's bed, a line of points from bank to bank (M16, decision 10). Each slot stands on it. */
   riverbed?: { points: Vec2[] };

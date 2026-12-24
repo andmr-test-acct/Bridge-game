@@ -19,6 +19,7 @@ import { guideParts, referenceOf } from './learning/solution';
 import { whyFacts, type WhyFacts } from './learning/why';
 import { failureLine } from './scoring/banner';
 import { bestText } from './scoring/best';
+import { engineerText, hasBadge } from './scoring/engineer';
 import { evaluateLevel } from './scoring/objectives';
 import { starStates, type StarState } from './scoring/stars';
 import { SandboxStore, type SandboxStorage } from './sandbox/store';
@@ -143,6 +144,8 @@ export class Game {
   result: ResultInfo | null = null;
   /** The line about your best cost for the result showing (AC-M20-32), or ''. */
   bestLine = '';
+  /** The line about the engineer's cost, beside it (AC-M17-36), or ''. */
+  engineerLine = '';
   /** What the scene shows behind the result panel (AC-M13-13). */
   resultScene: ResultScene | null = null;
   /** Restores the camera after a test (set by the app). */
@@ -344,6 +347,7 @@ export class Game {
     const bestBefore = bestCost(); // before this pass is saved
     if (this.place.kind === 'level' && evaluation) this.progress.recordResult(this.level.id, { stars, cost, design, assisted });
     this.bestLine = passed && this.place.kind === 'level' ? bestText(cost, assisted, bestBefore, bestCost()) : '';
+    this.engineerLine = passed && this.place.kind === 'level' ? engineerText(this.level.engineerCost, stars, assisted, bestBefore, bestCost()) : '';
     const opened = PACKS.find((p, i) => !openBefore[i] && packOpen(p, this.progress));
     const next = this.place.kind === 'level' ? this.place.index + 1 : -1;
     // Next stays inside the pack (M18, AC-M18-03): Last crossing never leads into the second pack.
@@ -546,7 +550,7 @@ export class Game {
   }
 
   /** Every pack's levels with their progress, main first (level select); `number` counts within the pack, from 1 (M18). */
-  levelList(): { id: string; name: string; stars: number; ownStars: number; assistedStars: number; hintsUsed: number; unlocked: boolean; bestCost: number | null; pack: string; number: number }[] {
+  levelList(): { id: string; name: string; stars: number; ownStars: number; assistedStars: number; hintsUsed: number; unlocked: boolean; bestCost: number | null; badge: boolean; pack: string; number: number }[] {
     return PACKS.flatMap((p) => p.levels.map((l, n) => ({ l, pack: p.id, number: n + 1 }))).map(({ l, pack, number }) => ({
       id: l.id,
       pack,
@@ -558,6 +562,7 @@ export class Game {
       hintsUsed: this.progress.hintsRevealed(l.id),
       unlocked: levelOpen(l.id, this.progress),
       bestCost: this.progress.best(l.id)?.cost ?? null,
+      badge: hasBadge(l.engineerCost, this.progress.best(l.id)?.cost ?? null),
     }));
   }
 

@@ -123,6 +123,7 @@
     "two": 2800,
     "three": 2350
   },
+  "engineerCost": 2245,
   "calibration": {
     "bestCost": 2245,
     "design": {
