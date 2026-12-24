@@ -24,9 +24,10 @@ test('Escape, repeated Escape and Tab stay within the current layer', () => {
   press('Escape', { repeat: true });
   press('z');
   expect(stopPropagation).toHaveBeenCalledTimes(5);
-  expect(back).toHaveBeenCalledOnce();
+  // Escape and cancel close layers directly; with no layer open they do nothing (Claude, 2026-12-24).
+  expect(back).not.toHaveBeenCalled();
   panel.dispatch('cancel');
-  expect(back).toHaveBeenCalledTimes(2);
+  expect(back).not.toHaveBeenCalled();
   expect(ui.back()).toBe(false);
   ui.dispose();
 });
