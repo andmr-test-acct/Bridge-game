@@ -969,17 +969,17 @@
 #ui .level-tile:has(.badge) .level-body {
   padding-right: 50px;
 }
-/* Only a damaged save has both marks: the badge goes left of the arrow. */
+/* Only a damaged save has both marks: the arrow keeps its place, and the badge goes to the picture's corner. */
 #ui .level-tile:has(.level-next) .badge {
-  right: 40px;
+  top: 6px;
 }
 #ui .level-tile:has(.level-next):has(.badge) .level-body {
-  padding-right: 82px;
+  padding-right: 40px;
 }
 #ui .result-left {
   position: relative;
 }
-#ui .result-panel:has(.badge:not([hidden])) {
+#ui .result-panel:has(.badge) {
   grid-template-columns: 39.5% minmax(0, 1fr);
 }
 #ui .result-left .badge {

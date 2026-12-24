@@ -108,7 +108,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   // Two columns, so that the panel fits the bottom band (AC-M13-01): the result on the left, what to do on the right.
   const left = el('div', { class: 'result-left' });
   const right = el('div', { class: 'result-right' });
-  left.append(title, packLabelEl, score, bestLine, engineerLine, hintsLine, thresholds, packOpened, badgePicture);
+  left.append(title, packLabelEl, score, bestLine, engineerLine, hintsLine, thresholds, packOpened);
   right.append(banner, actions, assistedNote);
   panel.append(left, right);
 
@@ -198,7 +198,9 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       engineerLine.hidden = compact || !game.engineerLine;
       setText(engineerLine, game.engineerLine);
       engineerLine.classList.toggle('new', haveBadge);
-      badgePicture.hidden = compact || !haveBadge;
+      // Drawn once, and on the page only while it shows.
+      if (compact || !haveBadge) badgePicture.remove();
+      else if (!badgePicture.isConnected) left.append(badgePicture);
       // The engineer's line takes the place of the two-star target (AC-M17-37).
       thresholds.hidden = compact || !r.thresholds;
       setText(thresholds, r.thresholds ? `${game.engineerLine ? '' : `★★ at ${money(r.thresholds.two)} or less\n`}★★★ at ${money(r.thresholds.three)} or less` : '');
