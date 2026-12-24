@@ -171,7 +171,9 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const figures = el('span', { class: 'figures' });
   const cost = el('span', { 'data-testid': 'hud-cost', class: 'hud-cost' });
   const budget = el('span', { 'data-testid': 'hud-budget' });
-  figures.append(el('span', { class: 'sr' }, 'Cost '), cost, ' / ', budget);
+  const limit = el('span');
+  limit.append(' / ', budget);
+  figures.append(el('span', { class: 'sr' }, 'Cost '), cost, limit);
   const meter = el('span', { class: 'meter', 'data-testid': 'hud-bar', 'aria-hidden': 'true' });
   const fill = el('span');
   meter.append(fill);
@@ -352,6 +354,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
 
     const model = hudModel({ cost: game.editor.cost(), budget: level.budget, members: game.editor.design.members.length });
     setText(left, model.left);
+    const named = game.place.kind === 'sandbox-save';
+    limit.hidden = meter.hidden = words.hidden = named;
     left.hidden = model.overBudget;
     setText(over, model.over);
     setText(noun, model.members === '1' ? ' member' : ' members');
@@ -360,8 +364,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     setText(cost, model.cost);
     setText(budget, model.budget);
     setText(members, model.members);
-    cost.classList.toggle('over', model.overBudget);
-    cost.dataset.overBudget = String(model.overBudget);
+    cost.classList.toggle('over', !named && model.overBudget);
+    cost.dataset.overBudget = String(!named && model.overBudget);
     over.hidden = !model.overBudget;
 
     if (!game.gridNote) noteOpened = false;

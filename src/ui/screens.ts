@@ -2,6 +2,7 @@
 // frozen scene, and the "can't save" notice. DOM. Test IDs are part of the M6
 // contract (docs/acceptance/M06-game-loop.md).
 import { inSandbox, type Game } from '../game';
+import { mountRemixes } from './sandbox/remixes';
 import { assistedLine } from '../learning/hints';
 import { ALL_LEVELS, packLabelOf, packOf } from '../levels/packs';
 import { levelTitle } from './level-title';
@@ -32,13 +33,15 @@ function popIn(stars: readonly HTMLElement[]): void {
 }
 
 export interface Screens {
+  back(): boolean;
   update(): void;
   dispose(): void;
 }
 
 /** `closeReplay` leaves the replay for the result panel; the app passes it so it can keep browser history in step. */
 export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => void = () => game.closeReplay()): Screens {
-  const opening = mountOpening(game);
+  const remixes = mountRemixes(root, game);
+  const opening = mountOpening(game, remixes.show);
   const menu = opening.menu;
 
   const levelSelect = mountLevelSelect(game);
@@ -136,6 +139,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const update = () => {
     const onMenu = game.screen === 'menu';
     opening.update(onMenu);
+    remixes.update();
     // Written only when it changes, so that screen readers aren't told again (AC-M21-07).
     const words = storageNotice(game.progress, game.screen === 'build' && game.empty, game.progress.stars(game.level.id));
     setText(notice, words);
@@ -208,9 +212,11 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const off = game.subscribe(() => update());
   return {
     update,
+    back: remixes.back,
     dispose() {
       off();
       window.removeEventListener('keydown', onKey, true);
+      remixes.dispose();
       opening.dispose();
       levelSelect.dispose();
       backdrop.remove();
