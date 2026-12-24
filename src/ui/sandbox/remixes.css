@@ -1,0 +1,46 @@
+#ui .remixes {
+  pointer-events: auto;
+  color: var(--ink);
+  width: min(640px, 86vw);
+  max-height: 80dvh;
+  border: 0;
+  border-radius: 18px;
+  padding: 24px;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+.remixes::backdrop { background: #17142e99; }
+#ui .remixes :focus-visible { outline: 3px solid #6542ac; outline-offset: 2px; }
+#ui .remixes button { min-width: 44px; min-height: 44px; margin: 5px; }
+.remixes [role=group], .remixes label {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  gap: 6px;
+  border-top: 1px solid #dad5ed;
+  padding: 6px 0;
+}
+.remixes strong { flex: 1; }
+.remixes input { font: inherit; accent-color: #5a2d82; }
+.remixes input[type=text] { flex: 1; min-height: 44px; min-width: 0; }
+.remixes [role=alert], .remix-warning { color: #81224a; font-weight: bold; }
+.remix-warning:not(:empty) {
+  position: fixed;
+  z-index: 90;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  padding: 8px 14px;
+  border-radius: 10px;
+}
+
+/* Wide fonts need room between wrapped lines, including in a named save's result. */
+#ui .remixes, #ui .remixes button,
+#ui .remixes[data-named=true] ~ .result-panel .result-left,
+#ui .remixes[data-named=true] ~ .result-panel h2 {
+  line-height: 1.55;
+}
+#ui .remixes[data-named=true] ~ .result-panel .result-level {
+  overflow-wrap: anywhere;
+}
