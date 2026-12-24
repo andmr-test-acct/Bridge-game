@@ -1,6 +1,6 @@
 # M23: Learn as you play, Acceptance Criteria
 
-**Status:** **slices 1 and 2 are drafts (2026-12-24), for the user to approve.** No tests and no build before that. Slices 3 and 4 get their criteria later.
+**Status:** **slices 1 and 2 approved by the user, 2026-12-24,** with wording A, every recommended answer, and the changes to approved criteria listed under each slice. Asked in the coordinator chat, which passed on the answer: "yes to both, go ahead while I'm away". That also lets the coordinator approve the tests for the user. Tests: `claude/m23-tests`. Nothing is built yet. Slices 3 and 4 get their criteria later.
 **Outline:** `docs/ideas/2026-12-onboarding-outline.md`, **approved by the user 2026-12-24.** Slices 1 and 2 are built together after M17a, and play-tested later. Slice 1 comes first and works alone, so a problem in slice 2 can't hold it up.
 **All the words players see** are in the tables below, and in one data file in the game, so they're easy to change after a play-test.
 **Why:** `docs/ideas/2026-12-player-feedback.md`. **Pictures:** `docs/design/mockups/m23-*.webp`, and version 2 of the walk-through (`docs/design/onboarding/index.html`). Where a picture and a criterion differ, the criterion wins.
@@ -11,18 +11,18 @@
 
 **Out:** the Level 2 demo and card, Help, the hint offer (slice 2); the toolbar (slice 3); "Help me fix it" and Force Analysis (slice 4). Physics, costs, stars, budgets, hints and what unlocks a level don't change.
 
-## The words, for you to edit
-Today's note stays at the side; the card is new. **A** is my pick, **B** another way to say it.
+## The words
+Today's note stays at the side; the card is new. *(Settled: wording A of the two drafted. It may change after the play-test.)*
 
 | Level | Side note today | Side note, new | Card: title and text |
 |---|---|---|---|
-| 3 Stronger stuff | Rock banks 14 m apart, with only 1 m of room above and below the road. Steel is allowed. | The same, without "Steel is allowed." | **Steel** (Unlocked). **A:** Stronger than wood, but heavier and three times the price. You can mix them in one bridge. **B:** Your strongest beams yet. They cost three times as much as wood, so choose where they go. |
-| 4 Soft ground | Soft soil: a support pulls out if it carries more than 32 kN. With just the two top supports, even a light bridge is too heavy. Two more wait lower down the banks: share the load. | Soft soil: a support pulls out if it carries more than 32 kN. There are four: share the load. | **Lower supports.** **A:** You can build below the road too. These two lower supports can help hold it up. **B:** The ground is soft, so share the weight. You can build up to the road from down here too. |
-| 5 River crossing | A 16 m river, shallow by the banks and deep in the middle. *Then four sentences on what piers cost, buying, selling and joining.* | A 16 m river, shallow by the banks and deep in the middle. Piers cost more in deeper water. To sell one, tap it with Erase. | **Piers.** **A:** A pier is a support you can buy. Tap its price tag, then join your road to its top. **B:** Need something to stand on? Buy a pier, then join your road to its top. |
-| 6 Cable stays | Rock banks 16 m apart, with high rock behind each edge. Cables are allowed: they only pull. | The same, without the last sentence | **Cable** (Unlocked). **A:** A cable can pull, but it can't push. Use it to hang the road from the high rock. **B:** Pulls hard, never pushes. Hang the road from the high rock. |
-| 8 Heavy river | A 20 m river and a heavy truck. The river is shallow by the banks and deep in the middle. *Then the same four sentences.* | The first two sentences stay, then: Piers cost more in deeper water. To sell one, tap it with Erase. | **The heavy truck.** **A:** It weighs twice as much as the last one. You can buy as many piers as you can afford. **B:** Twice the weight of the last truck. One pier may not be enough. |
+| 3 Stronger stuff | Rock banks 14 m apart, with only 1 m of room above and below the road. Steel is allowed. | The same, without "Steel is allowed." | **Steel** (Unlocked). Stronger than wood, but heavier and three times the price. You can mix them in one bridge. |
+| 4 Soft ground | Soft soil: a support pulls out if it carries more than 32 kN. With just the two top supports, even a light bridge is too heavy. Two more wait lower down the banks: share the load. | Soft soil: a support pulls out if it carries more than 32 kN. There are four: share the load. | **Lower supports.** You can build below the road too. These two lower supports can help hold it up. |
+| 5 River crossing | A 16 m river, shallow by the banks and deep in the middle. *Then four sentences on what piers cost, buying, selling and joining.* | A 16 m river, shallow by the banks and deep in the middle. Piers cost more in deeper water. To sell one, tap it with Erase. | **Piers.** A pier is a support you can buy. Tap its price tag, then join your road to its top. |
+| 6 Cable stays | Rock banks 16 m apart, with high rock behind each edge. Cables are allowed: they only pull. | The same, without the last sentence | **Cable** (Unlocked). A cable can pull, but it can't push. Use it to hang the road from the high rock. |
+| 8 Heavy river | A 20 m river and a heavy truck. The river is shallow by the banks and deep in the middle. *Then the same four sentences.* | The first two sentences stay, then: Piers cost more in deeper water. To sell one, tap it with Erase. | **The heavy truck.** It weighs twice as much as the last one. You can buy as many piers as you can afford. |
 | 10 Last crossing | A 28 m canyon, with soft soil at the rims and firm rock on the walls. | The same, then: Two trucks cross, one behind the other. | No card |
-| Stone arch | Build mostly below the road, as on a stone bridge; the road may rise a little in the middle. | No change | **Stone** (Unlocked). **A:** Strong when it's squeezed, weak when it's pulled. Build it so that every stone is pushed together. **B:** Stone loves a squeeze and hates a pull. Think of an arch. |
+| Stone arch | Build mostly below the road, as on a stone bridge; the road may rise a little in the middle. | No change | **Stone** (Unlocked). Strong when it's squeezed, weak when it's pulled. Build it so that every stone is pushed together. |
 
 | Other words | Text |
 |---|---|
@@ -35,7 +35,7 @@ Today's note stays at the side; the card is new. **A** is my pick, **B** another
 | Tap a pier you've bought | **Pier.** Join your road to its top. To sell it, tap it with Erase. |
 | Buttons | **Try it** (steel, cable, stone), **Got it** (the others), **What's new here?** |
 
-"Tap" is written here for touch; whether a mouse says "click" is question 5.
+"Tap" is written here for touch. **By mouse it says "click"** (and "Click"), as in the Level 1 guide.
 
 ## Conventions
 - **Sizes:** 1366 × 768 and 1280 × 720 with a mouse; 1024 × 768 with touch. In the wide test font.
@@ -103,7 +103,7 @@ Today's note stays at the side; the card is new. **A** is my pick, **B** another
 
 - **AC-M23-11** `[Manual]`. **You play it,** levels 2 to 8, on the laptop and the iPad. **Then two or three new players try it,** with nobody helping. Watch: do they read the cards or close them? Do they build below the road on level 4 by themselves? Do they buy a pier? Does "Unlocked" please them?
 
-## Approved criteria slice 1 changes (these need the user's own yes)
+## Approved criteria slice 1 changes (approved by the user, 2026-12-24)
 | Criterion | Change |
 |---|---|
 | AC-M19-10 | Descriptions of Soft ground and others in its table; its tests compare them word for word |
@@ -116,13 +116,13 @@ Today's note stays at the side; the card is new. **A** is my pick, **B** another
 
 Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34 and AC-M17-37 (the win panel). The build chat should check the list against the tests before writing new ones.
 
-## Questions on slice 1
-1. **The words:** A or B for each card, or your own?
-2. **"Buy $2,150" on the tags?** "Buy pier" is clearer but doesn't fit Heavy river on an iPad. Recommended: "Buy" everywhere, since the card says what a pier is.
-3. **Building below on level 1 or 2:** should the discovery show there too, if someone tries it early? Recommended: yes, once ever, wherever it happens first.
-4. **After you close level 4's card on a laptop,** the view stays where it is, so nothing jumps while you're building. Recommended: yes.
-5. **"Tap" or "click" on a laptop?** Recommended: "click" by mouse and "tap" by touch, as in the Level 1 guide.
-6. **Level 10's note** mentions its two trucks? Recommended: yes.
+## Answers on slice 1 (settled 2026-12-24)
+1. **The words:** version A for every card.
+2. **The tags say "Buy $2,150",** on every level with piers, in Build only.
+3. **The discovery** can show on level 1 or 2 too: once ever, wherever it happens first.
+4. **After you close level 4's card on a laptop,** the view stays where it is.
+5. **"Click" by mouse, "tap" by touch.**
+6. **Level 10's note** mentions its two trucks.
 
 # Slice 2: Finding the tools
 
@@ -130,7 +130,7 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
 
 **Out:** the toolbar itself: nothing in it is added, moved or restyled (slice 3). What the tools do, including Mirror (decision 19). The hints and their rules.
 
-## The words, for you to edit
+## The words
 
 | Where | Text |
 |---|---|
@@ -138,7 +138,7 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
 | Demo 2 of 3 | **Take it back.** Not what you wanted? Press **Undo**. |
 | Demo 3 of 3 | **Bring it back.** Changed your mind? Press **Redo**. |
 | Demo buttons | **Skip**, then **Play again** and **Start building** at the end |
-| Level 2's card | **Your turn.** **A:** Same steps as before: lay the road, add triangles, join their tops. This gap is longer, so build taller. **B:** You know how this goes. It's a longer gap this time, so make your triangles taller. |
+| Level 2's card | **Your turn.** Same steps as before: lay the road, add triangles, join their tops. This gap is longer, so build taller. |
 | Level 2's side note | Rock banks 12 m apart. A longer bridge needs to be taller too. *(no change)* |
 | Hint offer | **Want a nudge?** Press **Hint**. There are four, and the first two never affect your stars. Button: **Not now** |
 | Help's parts | **What you've learned**, **What the buttons do**, **Watch the demo**, **Close** |
@@ -198,16 +198,15 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
 
 - **AC-M23-19** `[Manual]`. **You play it with slice 1** (AC-M23-11), on the laptop and the iPad. Watch: do people watch the demo or skip it? Do they use Mirror and Undo afterwards? Does the hint offer come too early, or annoy anyone? Does anyone find Help without being told?
 
-## Approved criteria slice 2 changes (these need the user's own yes)
+## Approved criteria slice 2 changes (approved by the user, 2026-12-24)
 | Criterion | Change |
 |---|---|
 | AC-M13-01 | The left side panel also holds Help |
 
 No others found. The build chat should check this against the tests first.
 
-## Questions on slice 2
-Each has an answer that's safe to build and easy to change after your play-test.
-1. **Help beside "Hide",** not in the toolbar as in the walk-through? Recommended: yes, so the toolbar gets no busier. The risk is that it's easier to miss.
-2. **The hint offer after two falls or three minutes?** Recommended: yes. Both numbers are guesses.
-3. **Level 2's card:** A or B? Recommended: A.
-4. **Does the demo start by itself?** Recommended: yes, with Skip always there.
+## Answers on slice 2 (settled 2026-12-24)
+1. **Help sits beside "Hide",** not in the toolbar. The toolbar round (slice 3) may move it.
+2. **The hint offer** comes after two failed tests in a row, or three minutes in Build without a test. Both numbers are guesses, to check in the play-test.
+3. **Level 2's card:** version A.
+4. **The demo starts by itself,** with Skip always there.

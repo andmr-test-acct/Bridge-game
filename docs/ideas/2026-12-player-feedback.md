@@ -1,6 +1,6 @@
 # Player feedback: what players said, and what to do about it
 
-**Status (2026-12-24):** batch 1 is sorted. **The user's direction: solve the themes, not single issues.** The user agreed "The themes" below: the shape, its place after M17a and before M18c, and a design round (answered in the coordinator chat, passed on by it). **No criteria until the user has seen mock-ups and a text on enjoyment and onboarding.** Both are in the walk-through, `docs/design/onboarding/index.html`, ready for the user to look at (2026-12-24). The three slices are a proposal: the user hasn't commented on them. Proposals A to D, the Level 4 card's own slice and decisions 0 to 7 further down are replaced, and kept as raw material.
+**Status (2026-12-24):** batch 1 is sorted and has become milestone **M23, Learn as you play**. The outline and the criteria for slices 1 and 2 are approved by the user; tests and the build come next, in other chats. **This chat is waiting for:** batch 2 (levels 6 to 10 haven't been tried by players), then the toolbar round (slice 3) and the detailed look at Force Analysis (slice 4). Proposals A to D and decisions 0 to 7 further down are replaced, and kept as raw material.
 Brief: `docs/ideas/player-feedback-prompt.md`. Branch: `claude/player-feedback`. This list feeds the feedback checkpoint in "Build order (current)", `docs/PLANNING-SESSION.md`.
 
 ## The themes (the user's direction, 2026-12-24; the plan is proposed)
@@ -74,7 +74,7 @@ Checked for levels 6 to 10: steel and cable stay available on every later main l
 3. **"Unlocked" is the right feeling for steel and cable.** Building below the road is called a discovery, because it was always possible.
 4. **The toolbar gets its own round later in this milestone:** how to make it more approachable. Inputs: Steel and Cable appearing only once unlocked, Help's place, Force Analysis. Not to be mocked up now.
 
-**How it's planned (the user, 2026-12-24):** an outline of the whole milestone first, then detailed criteria one slice at a time. The outline is `docs/ideas/2026-12-onboarding-outline.md`, approved the same day, with slices 1 and 2 to be built together after M17a. The criteria are drafts in `docs/acceptance/M23-learn-as-you-play.md`, waiting for the user's yes.
+**How it's planned (the user, 2026-12-24):** an outline of the whole milestone first, then detailed criteria one slice at a time. The outline is `docs/ideas/2026-12-onboarding-outline.md`, approved the same day, with slices 1 and 2 to be built together after M17a. The criteria for both are **approved (the user, 2026-12-24)**: `docs/acceptance/M23-learn-as-you-play.md`. The tests are written in a separate chat, `claude/m23-tests`.
 
 ### Checked: the unlock card on River crossing (level 5)
 A pass there unlocks cable. Measured on `main` with the stored bridge (one pier, 4 m from the left bank), with 0 and 4 hints used, and a card 122 px high:
