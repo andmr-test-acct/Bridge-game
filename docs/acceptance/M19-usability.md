@@ -82,6 +82,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
   - **Every deletion has an on-screen way, through Erase** (AC-M12-19): a member by a tap, a bought pier by a tap (with its members), a free joint by a 0.5 s press and hold (with its members).
   - **Touch:** on the iPad project, with nothing but touch: erase a member; press and hold a free joint until it goes with its members (AC-M3-14); on River crossing, tap a bought pier with Erase and see "The pier was sold, with N members attached to it. Undo brings them back."; then select a joint with Select and drag it, which still works (AC-M12-16).
   - **Text:** the level note for one pier slot reads exactly "To buy the pier ({price}), tap or click its dashed outline. To sell it, tap it with the Erase tool, or tap it again with the Build tool. A joint you've already built at its top attaches to it when you buy it." *Revised 2026-12-22 (the user agreed, M19b Q10): the sentence about River crossing's hint 1 is dropped. M16 had already replaced that hint, and neither river's hints mention buying or selling; the level note teaches it.* On levels with a riverbed (AC-M16-08's note), "To sell it, tap it with the Erase tool, or tap it again in the water." replaces the Select-and-Delete sentence. *(Revises AC-M13-09 and the AC-M16 note for several slots; wording follows Q1 (b).)*
+  - *Revised 2026-12-24 (M23; the user agreed): on a level with a riverbed or several slots the sentence is "To sell one, click it with Erase." ("tap" by touch).*
 
 - **AC-M19-04** `[Logic]` + `[Browser]` (U6; decisions 2, 13). **Levels open on Grid 0.5 m, except finer specialist grids.**
   - **Rule:** a new `Builder` opens at 0.5 m when its level's `gridSpacing` is 1, and at the level's `gridSpacing` when that's 0.5 or 0.25. Any other spacing opens on 0.5 m. *(Q8.)*
@@ -214,6 +215,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - Cable stays' "Why this works" says the triangles are along the road, not "under the road": its reference has them above.
   - Nothing else in a level file changes: geometry, budget, stars, references and calibration are as before.
   - *Revised 2026-12-23 (the user, M18b2): from M18b2 the world levels have a `why` too (AC-M18-55).*
+  - *Revised 2026-12-24 (M23; the user agreed): Soft ground's description is shorter. Its words, and those of the other level descriptions M23 changes, are in AC-M23-03 and `tests/fixtures/m23/words.json`.*
 - **AC-M19-11** `[Browser]` (U3; AC-M8-01, AC-M14-35). **You always see the hint you asked for, and can ask why.**
   - Pressing Hint with the left rail collapsed opens the rail, expands the panel and brings the new hint fully into view (AC-M14-35's rule). Checked for all four hints, hint 3 after `hint-confirm-ok`. Cancelling the confirmation leaves the rail as it was.
   - The button counts down as today, and one press reveals one hint.

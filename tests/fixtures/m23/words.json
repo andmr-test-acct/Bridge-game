@@ -1,11 +1,11 @@
 {
   "cards": {
-    "stronger-stuff": { "title": "Steel", "unlock": "steel", "text": "Stronger than wood, but heavier and three times the price. You can mix them in one bridge." },
-    "soft-ground": { "title": "Lower supports", "unlock": null, "text": "You can build below the road too. These two lower supports can help hold it up." },
-    "river-crossing": { "title": "Piers", "unlock": null, "text": "A pier is a support you can buy. Tap its price tag, then join your road to its top." },
-    "cable-stays": { "title": "Cable", "unlock": "cable", "text": "A cable can pull, but it can't push. Use it to hang the road from the high rock." },
-    "heavy-river": { "title": "The heavy truck", "unlock": null, "text": "It weighs twice as much as the last one. You can buy as many piers as you can afford." },
-    "stone-arch": { "title": "Stone", "unlock": "masonry", "text": "Strong when it's squeezed, weak when it's pulled. Build it so that every stone is pushed together." }
+    "stronger-stuff": {"title": "Steel", "unlock": "steel", "text": "Stronger than wood, but heavier and three times the price. You can mix them in one bridge."},
+    "soft-ground": {"title": "Lower supports", "unlock": null, "text": "You can build below the road too. These two lower supports can help hold it up."},
+    "river-crossing": {"title": "Piers", "unlock": null, "text": "A pier is a support you can buy. Tap its price tag, then join your road to its top."},
+    "cable-stays": {"title": "Cable", "unlock": "cable", "text": "A cable can pull, but it can't push. Use it to hang the road from the high rock."},
+    "heavy-river": {"title": "The heavy truck", "unlock": null, "text": "It weighs twice as much as the last one. You can buy as many piers as you can afford."},
+    "stone-arch": {"title": "Stone", "unlock": "masonry", "text": "Strong when it's squeezed, weak when it's pulled. Build it so that every stone is pushed together."}
   },
   "descriptions": {
     "stronger-stuff": "Rock banks 14 m apart, with only 1 m of room above and below the road.",
@@ -24,10 +24,40 @@
     "earned": "You've earned a new material. Try it on the next level.",
     "discovery": "You're building below the road!",
     "pierBought": "Pier bought. Join your road to its top.",
-    "soft": { "title": "Soft ground support.", "text": "Build from here to hold the road up. It pulls out if it carries more than {n} kN." },
-    "rock": { "title": "Rock support.", "text": "Build from here to hold the road up. It won't pull out." },
-    "pier": { "title": "Pier.", "text": "Join your road to its top. To sell it, tap it with Erase." },
+    "soft": {"title": "Soft ground support.", "text": "Build from here to hold the road up. It pulls out if it carries more than {n} kN."},
+    "rock": {"title": "Rock support.", "text": "Build from here to hold the road up. It won't pull out."},
+    "pier": {"title": "Pier.", "text": "Join your road to its top. To sell it, tap it with Erase."},
     "pierPrice": "Piers cost more in deeper water.",
     "pierSell": "To sell one, tap it with Erase."
+  },
+  "slice2": {
+    "card": {
+      "wider-gap": {"title": "Your turn", "unlock": null, "text": "Same steps as before: lay the road, add triangles, join their tops. This gap is longer, so build taller."}
+    },
+    "demo": [
+      ["Build both sides at once.", "Press Mirror. Each piece you place appears on the other side too."],
+      ["Take it back.", "Not what you wanted? Press Undo."],
+      ["Bring it back.", "Changed your mind? Press Redo."]
+    ],
+    "demoButtons": {"skip": "Skip", "again": "Play again", "done": "Start building", "next": "Next"},
+    "offer": {"title": "Want a nudge?", "text": "Press Hint. There are four, and the first two never affect your stars.", "close": "Not now"},
+    "help": {"button": "Help", "learned": "What you've learned", "buttons": "What the buttons do", "demo": "Watch the demo", "close": "Close", "later": "Still to come"},
+    "learned": ["Triangles", "Mirror", "Steel", "Building below", "Piers", "Cable", "Stone"],
+    "buttons": {
+      "Build": {
+        "Build": "Choose where a piece starts, then where it ends",
+        "Lay road": "Lays the whole road in one go",
+        "Mirror": "Builds both sides at once",
+        "Select": "Pick a piece, or drag a joint to move it"
+      },
+      "Put things right": {"Undo": "Takes back the last thing you did", "Redo": "Brings it back again", "Erase": "Removes the piece you choose", "Clear": "Starts the bridge again. Undo brings it back"},
+      "Check, and get help": {
+        "Test": "Sends the traffic across",
+        "Force Analysis": "Shows which pieces work hardest, before you test",
+        "Hint": "Four hints. The first two never affect your stars",
+        "Speed": "Runs the test in slow motion",
+        "View": "Shows the whole scene, or changes the grid"
+      }
+    }
   }
 }

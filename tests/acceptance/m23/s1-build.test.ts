@@ -77,10 +77,11 @@ describe('AC-M23-07: buying a pier', () => {
 
 describe('AC-M23-08: tap a support to ask what it is', () => {
   const card = (g: NewGame) => (g.supportCard ? `${g.supportCard.title} ${g.supportCard.text}` : null);
-  /** Nothing closes itself for the test: the level's own card is closed first. */
+  /** The level's own card closed, and the Level 1 guide skipped: one thing shows at a time (AC-M23-17). */
   const quiet = (id: string) => {
     const { game } = openOn(id);
     game.closeIntro();
+    if (game.tourShown) game.askTour(false);
     return game;
   };
 

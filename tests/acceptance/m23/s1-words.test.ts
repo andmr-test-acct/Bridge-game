@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { forPointer, INTROS, WORDS as OURS } from '../../../src/learning/intros';
 import { ALL_LEVELS } from '../../../src/levels/packs';
 import { levelNoteText } from '../../../src/ui/toolbar';
-import { CARD_LEVELS, CARDS, DESCRIPTIONS, say, WORDS } from './support/words';
+import { CARD_LEVELS, CARDS, DESCRIPTIONS, say, SLICE_2, WORDS } from './support/words';
 
 const level = (id: string) => ALL_LEVELS.find((l) => l.id === id)!;
 // The pointer is new, so the type is widened for today's code.
@@ -19,7 +19,7 @@ describe('AC-M23-03: the words', () => {
     });
 
   it('AC-M23-03: every card in the game has approved words', () => {
-    expect(INTROS.map((i) => i.level).filter((id) => !CARD_LEVELS.includes(id))).toEqual([]);
+    expect(INTROS.map((i) => i.level).filter((id) => !CARD_LEVELS.includes(id) && !(id in SLICE_2.card))).toEqual([]);
   });
 
   it('AC-M23-03: the other words', () => {

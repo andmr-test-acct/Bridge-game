@@ -15,6 +15,8 @@ import { CARDS, WORDS } from './support/words';
 
 const build = useTestBuild();
 const GAP = 'wider-gap';
+/** Slice 2 gives Wider gap a demo and a card of its own; they aren't what's tested here. */
+const SEEN = `demo,${GAP},${RIVER}`;
 const NEXT = { [GAP]: 'stronger-stuff', [RIVER]: 'cable-stays' } as const;
 
 /** Everything the card mustn't cover: the pieces, the vehicles, the piers bought and the result panel. */
@@ -40,7 +42,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
       test.setTimeout(90_000);
       for (const id of [GAP, RIVER] as const) {
         // With the engineer's line and two hints used, the panel is at its tallest here.
-        await openLevelAs(page, build.url(), view, id, { levels: { [id]: savedRecord(0, null, null, 2) } });
+        await openLevelAs(page, build.url(), view, id, { levels: { [id]: savedRecord(0, null, null, 2) }, seen: SEEN });
         await useDesign(page, kept(id));
         await toResult(page, view);
         await expect(engineerLine(page), 'fixture check').toBeVisible();
@@ -69,7 +71,7 @@ test.describe('laptop', () => {
   test.use(contextOf(LAPTOP));
   const passGap = async (page: Page, id: string = GAP) => {
     await watchFirstShown(page, ['result-panel', 'unlock-card']);
-    await openLevelAs(page, build.url(), LAPTOP, id);
+    await openLevelAs(page, build.url(), LAPTOP, id, { seen: SEEN });
     await useDesign(page, kept(id));
     await toResult(page, LAPTOP);
   };
@@ -97,7 +99,7 @@ test.describe('laptop', () => {
   });
 
   test('AC-M23-05: Next level works at once, before the card has come: it opens Stronger stuff, whose own card is up and says the same thing no more', async ({ page }) => {
-    await openLevelAs(page, build.url(), LAPTOP, GAP);
+    await openLevelAs(page, build.url(), LAPTOP, GAP, { seen: SEEN });
     await useDesign(page, kept(GAP));
     await press(page, LAPTOP, 'test-start');
     await fastForwardUntil(page, () => byTestId(page, 'result-panel').isVisible(), 60_000, 100); // short steps, to stop before the card

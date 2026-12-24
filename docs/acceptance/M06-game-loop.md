@@ -92,6 +92,7 @@
   - If you buy the pier while one of your joints already sits on its top, the message area says that joint isn't attached to the pier, and that you should rebuild those members onto the pier. The game doesn't connect them for you.
   - The note is hidden on the menus and while a test runs.
   - *Revised 2026-12-16 (M16 pier placement): a level with several pier slots gets a note that gives the price rule instead of one price (AC-M16-08); one-slot levels keep this wording.*
+  - *Revised 2026-12-24 (M23; the user agreed): on the rivers and the Stone viaduct the pier part of the note is shorter (AC-M16-08).*
 
 ## Saving progress
 - **AC-M6-15** `[Browser]` (§2). The following are saved to `localStorage`, and reloading the page restores them all:
