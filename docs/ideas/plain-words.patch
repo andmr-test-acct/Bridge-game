@@ -52,6 +52,20 @@ index f33db50..ec7f6eb 100644
  - **AC-M19-14** `[Browser]` (U5; revises AC-M4-21, AC-M13-16). **The colours are explained in plain words.**
    - The legend reads "Blue: being pulled · Red: being squeezed · Grey: loose". Its title gives the terms: "Pulled is tension, squeezed is compression, loose is slack."
    - The member tooltip reads, for example, "M14: squeezed 21.9 kN · can take 61.7 kN · 36% used".
+diff --git a/src/app.ts b/src/app.ts
+index c2355ba..4441122 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -448,7 +448,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+     },
+     flushRender() {
+       // A change of the reduced-motion setting counts as a change, whether or not its event has arrived yet.
+-      if (!dirty && sceneryEnv().reducedMotion === drawnReduced) return;
++      // So does a replay: moving it only shows on the next animation frame, which may not have come yet (CI failure of AC-M14-10, 2026-12-24).
++      if (!dirty && !game.replay && sceneryEnv().reducedMotion === drawnReduced) return;
+       render();
+       dirty = false;
+     },
 diff --git a/src/game.ts b/src/game.ts
 index 7975b48..e95316b 100644
 --- a/src/game.ts
