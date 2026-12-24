@@ -448,7 +448,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     },
     flushRender() {
       // A change of the reduced-motion setting counts as a change, whether or not its event has arrived yet.
-      if (!dirty && sceneryEnv().reducedMotion === drawnReduced) return;
+      // So does a replay: moving it only shows on the next animation frame, which may not have come yet (CI failure of AC-M14-10, 2026-12-24).
+      if (!dirty && !game.replay && sceneryEnv().reducedMotion === drawnReduced) return;
       render();
       dirty = false;
     },
