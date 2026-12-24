@@ -24,7 +24,7 @@ An iPad doesn't run a game from the Files app, so your computer serves it over y
 ## Results on the iPad (the user, 2026-12-24, test file 3)
 By the numbers in the table below.
 - **Fine:** 1, 3, 4, 5, 7, 9, 10 and 13.
-- **2 (loading times):** not measured; "it seemed ok". AC-M20-16 asks for the times, so the user is asked whether that's enough.
+- **2 (loading times):** within both targets: opening 110 ms (at most 200), level selection 261 ms (at most 1,000). One reading; AC-M20-16's list asks for three.
 - **6 (double taps):** the user didn't understand it; explained again, still to do.
 - **8 (VoiceOver):** no sound possible at the moment; to follow.
 - **11 and 12 (Remixes):** wait for the fixes from the user's play-test (AC-S1-24 to 30).
