@@ -112,7 +112,7 @@ Today's note stays at the side; the card is new. **A** is my pick, **B** another
 | AC-M13-08 | A message also when nothing is at the pier's top |
 | AC-M12-15, AC-M9-24 | Selecting a support or pier also shows its card |
 
-**Existing browser tests.** Up to about 60 open levels 3 to 6 and 8 from a new save (the coordinator's count), so the cards would show in them. The shared start helper marks the cards, the demo and the hint offer as seen, except in M23's own tests, so those tests keep their meaning and no approved criterion changes. Watch level 4 on a laptop, where a card moves the view by 41 to 44 px, in tests that compare places or pictures.
+**Existing browser tests.** Up to about 60 open levels 3 to 6 and 8 from a new save (the coordinator's count), so the cards would show in them. About 15 more test files open Wider gap, where the demo starts, and many lose twice, which brings the hint offer. **For both slices, one shared start helper marks the cards, the demo and the hint offer as seen,** except in M23's own tests. So those tests keep their meaning, and no approved criterion changes. Watch level 4 on a laptop, where a card moves the view by 41 to 44 px, in tests that compare places or pictures.
 
 Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34 and AC-M17-37 (the win panel). The build chat should check the list against the tests before writing new ones.
 
@@ -141,8 +141,9 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
 | Level 2's card | **Your turn.** **A:** Same steps as before: lay the road, add triangles, join their tops. This gap is longer, so build taller. **B:** You know how this goes. It's a longer gap this time, so make your triangles taller. |
 | Level 2's side note | Rock banks 12 m apart. A longer bridge needs to be taller too. *(no change)* |
 | Hint offer | **Want a nudge?** Press **Hint**. There are four, and the first two never affect your stars. Button: **Not now** |
-| Help's parts | **What you've unlocked**, **What the buttons do**, **Watch the demo**, **Close** |
-| Not unlocked yet | Still to come |
+| Help's parts | **What you've learned**, **What the buttons do**, **Watch the demo**, **Close** |
+| In Help, a label on steel, cable and stone only | **Unlocked** |
+| Not met yet | Still to come |
 
 **What the buttons do**
 
@@ -156,7 +157,7 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
 
 ## Conventions (slice 2)
 - Sizes, fonts and "passed" are as in slice 1. The words are in the same data file.
-- **New test IDs:** `demo`, `demo-skip`, `demo-again`, `demo-done`, `demo-next`, `help-button`, `help`, `help-unlocked`, `help-buttons`, `help-demo`, `help-close`, `hint-offer`, `hint-offer-close`.
+- **New test IDs:** `demo`, `demo-skip`, `demo-again`, `demo-done`, `demo-next`, `help-button`, `help`, `help-learned`, `help-buttons`, `help-demo`, `help-close`, `hint-offer`, `hint-offer-close`.
 - **Saved data:** the same key as slice 1, `bridge-game.seen`.
 
 ## Criteria
@@ -173,15 +174,16 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
 - **AC-M23-13** `[Logic]`. **The demo touches nothing of yours.** Your bridge, its undo history, your tool, material and Mirror setting, the cost, hints, stars and saved bridges are the same before and after, also when it's skipped half-way or played from Help in the middle of a level. The pieces it shows are placed by the game's own editor, so Mirror, Undo and Redo do in the demo what they do for you.
 
 - **AC-M23-14** `[Browser]`. **Help's button.**
-  - It's at the left of the row with **Hide**, above the side note, on every level in Build, and as tall as Hide (44 px by touch). It's hidden during a test, beside a result and in the replay, and it goes when you hide the side panel. *Measured: that space is empty today at all three sizes, 179 px wide on the iPad and 219 px on a laptop.*
+  - It's at the left of the row with **Hide**, above the side note, on every level in Build, and as tall as Hide (44 px by touch). It's hidden during a test, beside a result and in the replay. *Measured: that space is empty today at all three sizes, 179 px wide on the iPad and 219 px on a laptop.*
+  - **With the side panel folded away,** Help is a tab of its own, 44 × 44 px, just under the tab that opens the panel. *Checked at all three sizes: "Help" fits in it, and it lies in the strip at the edge that's already kept free of the scene (`m23-help-folded.webp`).*
   - No toolbar control moves (AC-M13-03, AC-M20-19). The toolbar round (slice 3) may move Help.
   - Not in the sandbox.
 
 - **AC-M23-15** `[Browser]`. **What's in Help.**
-  - **What you've unlocked:** triangles, Mirror, steel, building below, piers, cable and stone, each with its picture and a line, once you've passed the level before the one that brings it in. The next one shows as "Still to come", without its name.
+  - **What you've learned:** triangles, Mirror, steel, building below, piers, cable and stone, each with its picture and a line, once you've passed the level before the one that brings it in. The next one shows as "Still to come", without its name. Only the materials carry the label "Unlocked" (the outline's rule 5). *The picture `m23-help-sheet.webp` still has the old heading.*
   - **What the buttons do:** the table above. It names every button in the toolbar except the materials, Levels and Cancel. A test fails if the toolbar gains a button that Help doesn't explain.
   - **Watch the demo** plays it. Afterwards you're back where you were.
-  - Close, Esc and a press outside close it, and the focus goes back to Help. It opens on "What the buttons do" until you've unlocked steel, then on "What you've unlocked".
+  - Close, Esc and a press outside close it, and the focus goes back to Help. It opens on "What the buttons do" until you've unlocked steel, then on "What you've learned".
   - It fits at all three sizes; if it's ever too tall, it scrolls inside. Your bridge isn't touched.
 
 - **AC-M23-16** `[Logic]` + `[Browser]`. **The offer of a hint.**

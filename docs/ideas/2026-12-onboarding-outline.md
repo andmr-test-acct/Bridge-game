@@ -44,7 +44,7 @@ The iPad is the harder case: less room, and no mouse hover to explain the button
 
 ### 2. Finding the tools
 - Level 2 opens with a short demo of Mirror, Undo and Redo that the game acts out itself, with Skip. Then one card: same steps as before.
-- **Help:** what you've unlocked, what the buttons do, and the demo again.
+- **Help:** what you've learned, what the buttons do, and the demo again.
 - An offer of Hint, once, when a player seems stuck. When exactly is to be decided.
 
 ### 3. A more approachable toolbar
