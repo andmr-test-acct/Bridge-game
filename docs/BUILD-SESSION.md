@@ -5,7 +5,7 @@
 - **Size:** 412,292 bytes: +12,382 on M21's 399,910 (limit +13,500, 414,000 in all). **Measure `main` again when M21 merges** (`MAIN_BEFORE_M22` in `tests/acceptance/m22/size-m22.spec.ts`).
 - **Checks (2026-12-24):** M22 logic and browser pass; M2, M5 to M9, M12 to M14, S1 pass; M18 to M21 pass apart from the two points below; 816 unit and integration (coverage 81.2%, `src/sandbox/` 98%); e2e 20; typecheck, lint, trace. **Not run:** M3, M4, M10, M11, M15, M16, a real iPad, Safari.
 - **Failing, for the user:** the growth limits of AC-M20-06, 15, 26, 36 and AC-M21-08 (their totals are now 414,000, Q5; growth not covered).
-- **Failing, from M21's build:** `tests/integration/damaged-save.test.ts` imports `src/levels/packs`, which AC-M18-01's guard forbids. M21's branch needs the fix (`LEVELS` from `src/levels`).
+- **Fixed by M21 and merged in (ab296ef):** its integration test imported the packs, which AC-M18-01's guard forbids.
 - **Judgement calls:** going back to the save already open keeps a failed write's message; `askTour` does nothing in the sandbox (the guide's flag is the campaign's); a long one-word name may break inside the word.
 - **Left:** the design-review chat checks it, then opens and merges the PR. No play-test: nothing in the game opens a save.
 - **Test cost note:** local test minutes about 30; lost: about 1 (a wrong argument to the frozen run); CI wall time: no PR yet; slowest new tests: under 1 s; lesson: run M18's guard after adding an integration test.
