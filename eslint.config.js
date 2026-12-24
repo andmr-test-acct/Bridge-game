@@ -6,7 +6,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-const BROWSER_FREE = ['src/core/**', 'src/physics/**', 'src/scoring/**', 'src/learning/diagnosis/**', 'src/validation/**'];
+const BROWSER_FREE = ['src/core/**', 'src/physics/**', 'src/scoring/**', 'src/learning/diagnosis/**', 'src/validation/**', 'src/sandbox/**'];
 
 const DOM_GLOBALS = [
   'window',

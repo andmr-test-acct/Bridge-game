@@ -1,11 +1,12 @@
 // The game-loop screens (M6): main menu, level select, the result panel over the
 // frozen scene, and the "can't save" notice. DOM. Test IDs are part of the M6
 // contract (docs/acceptance/M06-game-loop.md).
-import type { Game } from '../game';
+import { inSandbox, type Game } from '../game';
 import { assistedLine } from '../learning/hints';
 import { ALL_LEVELS, packLabelOf, packOf } from '../levels/packs';
 import { levelTitle } from './level-title';
 import { setText } from './set-text';
+import { storageNotice } from './storage-notice';
 import { button, el, mountOpening } from './opening';
 import { iconise, setLabel } from './chrome';
 import { mountLevelSelect, starElements } from './level-select';
@@ -34,8 +35,6 @@ export interface Screens {
   update(): void;
   dispose(): void;
 }
-
-export const STORAGE_NOTICE = "Progress can't be saved in this browser";
 
 /** `closeReplay` leaves the replay for the result panel; the app passes it so it can keep browser history in step. */
 export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => void = () => game.closeReplay()): Screens {
@@ -106,8 +105,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   right.append(banner, actions, assistedNote);
   panel.append(left, right);
 
-  const notice = el('div', { class: 'storage-notice', 'data-testid': 'storage-notice', role: 'status' }, STORAGE_NOTICE);
-  notice.hidden = game.progress.available;
+  const notice = el('div', { class: 'storage-notice', 'data-testid': 'storage-notice', role: 'status' });
 
   root.append(menu, levels, backdrop, panel, notice);
 
@@ -138,8 +136,12 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const update = () => {
     const onMenu = game.screen === 'menu';
     opening.update(onMenu);
-    // At the bottom on the opening, clear of the title.
-    notice.classList.toggle('low', onMenu);
+    // Written only when it changes, so that screen readers aren't told again (AC-M21-07).
+    const words = storageNotice(game.progress, game.screen === 'build' && game.empty, game.progress.stars(game.level.id));
+    setText(notice, words);
+    if (notice.hidden !== !words) notice.hidden = !words;
+    // At the bottom away from Build, clear of the titles; in Build the layout places it under the toolbar.
+    notice.classList.toggle('low', game.screen !== 'build');
     levelSelect.update(game.screen === 'levels');
 
     const r = game.screen === 'build' ? game.result : null;
@@ -176,7 +178,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       const outlined = states.includes('assisted');
       assistedNote.hidden = compact || !(r.passed && r.assisted);
       setText(assistedNote, r.passed && r.assisted ? assistedLine(game.visitAssisted, outlined) : '');
-      const sandbox = game.place.kind === 'sandbox';
+      const sandbox = inSandbox(game.place);
       hintsLine.hidden = compact || sandbox || r.hintsUsed === 0;
       setText(hintsLine, hintsLine.hidden ? '' : `Hints used: ${r.hintsUsed} of 4`);
       setText(costLine, r.overBudgetBy !== null ? `Cost ${money(r.cost)}, over budget by ${money(r.overBudgetBy)}` : `Cost ${money(r.cost)}`);

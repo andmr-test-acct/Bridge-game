@@ -1,5 +1,7 @@
 # M20a: The toolbar, the budget and the grid, Acceptance Criteria
 
+*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **470,000 bytes**). So the limits written in AC-M20-26 no longer apply; the slice met them when built.
+
 **Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted ("Answers", at the end). **Built 2026-12-23** (`claude/bridge-m20a-build`); **signed off by the user on the laptop 2026-12-23** (AC-M20-27; the iPad items 8 to 10 are still owed). **Failing tests written 2026-12-23,** in `tests/acceptance/m20/`, with a patch to earlier tests; `tests/m20-updates/README.md` has what was checked.
 
 **Goal:** you find each control beside the ones you use with it, see at a glance how much of the budget is left, and only meet the grid when a level needs it.
@@ -140,7 +142,7 @@
   - **Every name of a toolbar control** in the hints, level notes, guide and diagnosis cards is a button you can see in the toolbar with exactly those words. No text mentions a "Grid" button.
   - The message "You can change it with the arrow beside **Fit view**" is true: the arrow is visible at 0.25 m.
 
-- **AC-M20-26** `[Build]` (AC-M14-27). **Size.** The single file is at most **6,000 bytes** larger than `main` before this slice, and at most **398,000 bytes**. The overall limit stays 430,000. *Revised 2026-12-23 (M20b; the user agreed): the 398,000 is now 400,000.*
+- **AC-M20-26** `[Build]` (AC-M14-27). **Size.** The single file is at most **6,000 bytes** larger than `main` before this slice, and at most **398,000 bytes**. The overall limit stays 430,000. *Revised 2026-12-23 (M20b; the user agreed): the 398,000 is now 400,000.* *Revised 2026-12-24 (M21; the user agreed): M21 may add 2,500 bytes, so the growth this size test allows over `main` before M20a goes up by that much, to 12,100.*
   - *Measured 2026-12-23:* `npm run build:single` gives 370,498 bytes on `main`, and **375,893 (+5,395)** with a throwaway version of the whole slice. It had everything above except opening a folded rail and shortening a very long name, so about 600 bytes are left for those and for play-test fixes.
   - *Measured again 2026-12-23 on `main` with M20c1:* 389,781 (+5,597) for the whole slice, folded rail and long names included. So about 400 bytes are left.
   - M20c's limit is 392,000, and 392,000 + 6,000 = 398,000. *Not measured on top of M20c2, which isn't built yet.*

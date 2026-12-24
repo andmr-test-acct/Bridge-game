@@ -4,7 +4,7 @@ import type { Bounds, Vec2 } from './geometry';
 import { isMaterialId, type MaterialId } from './materials';
 import { isVehicleId, type VehicleId } from './vehicles';
 import { DEMO_SCENE, type Scene, type TerrainBank } from './scene';
-import type { Design } from './design';
+import { isDesign, type Design } from './design';
 import type { MoodId } from './mood-ids';
 
 export type Support = 'pin' | 'roller';
@@ -266,3 +266,9 @@ export const DEFAULT_LEVEL: LevelSpec = {
   budget: 10000,
   vehicleChoice: true,
 };
+
+/** Every piece ends on one of the design's joints, or on an anchor or a bought pier of the level (M21). */
+export function designFits(d: Design, level: LevelSpec): boolean {
+  const piers = d.piers ?? [];
+  return piers.every((p) => level.pierSlots?.some((s) => s.id === p)) && isDesign(d, anchorsWithPiers(level, piers).map((a) => a.id));
+}

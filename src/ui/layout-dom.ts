@@ -176,6 +176,17 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     if (backdrop) {
       place(backdrop, { x: 0, y: 0, width: viewport.width, height: viewport.height });
     }
+    // The storage notice (AC-M21-07): in Build just under the toolbar, in the middle, no wider than keeps it clear of
+    // the rails. What else sits at the top of the scene moves down below it.
+    const note = q('[data-testid="storage-notice"]');
+    let below = 0;
+    if (note) {
+      const { x, y, width } = layout.freeRect;
+      const mid = viewport.width / 2;
+      note.style.top = building ? `${y + 8}px` : '';
+      note.style.maxWidth = building ? `${2 * Math.min(mid - x, x + width - mid) - 16}px` : '';
+      if (building && shown(note)) below = note.offsetHeight + 8;
+    }
     // The guide's card (AC-M19-18 and 21): at the top centre of the scene, or beside the result panel.
     const guide = q('.guide-card:not([hidden])');
     if (building && guide) {
@@ -184,7 +195,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
       guide.classList.toggle('beside', resultOn);
       guide.style.left = `${left}px`;
       guide.style.right = `${resultOn ? INSET : viewport.width - f.x - f.width + 8}px`;
-      guide.style.top = resultOn ? 'auto' : `${f.y + 8}px`;
+      guide.style.top = resultOn ? 'auto' : `${f.y + 8 + below}px`;
       guide.style.bottom = resultOn ? `${INSET}px` : 'auto';
       // The scene gives the card a little room, so it sits above the build area.
       if (!resultOn) {
@@ -199,13 +210,13 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
       const w = Math.max(0, Math.min(340, f.width - 16));
       bridgeCard.style.width = `${w}px`;
       bridgeCard.style.left = `${f.x + f.width - w - 8}px`;
-      bridgeCard.style.top = `${f.y + 8}px`;
+      bridgeCard.style.top = `${f.y + 8 + below}px`;
       bridgeCard.style.height = 'auto';
-      bridgeCard.style.maxHeight = `${Math.max(0, f.height - 16)}px`;
+      bridgeCard.style.maxHeight = `${Math.max(0, f.height - 16 - below)}px`;
     }
     // The compare view fills the free rectangle (AC-M13-01).
     const compare = q('[data-testid="compare-view"]');
-    if (compare && shown(compare)) place(compare, layout.freeRect);
+    if (compare && shown(compare)) place(compare, { ...layout.freeRect, y: layout.freeRect.y + below, height: layout.freeRect.height - below });
     last = { ...layout, viewport };
     const f = layout.freeRect;
     const changed = !lastFree || lastFree.x !== f.x || lastFree.y !== f.y || lastFree.width !== f.width || lastFree.height !== f.height;

@@ -4,7 +4,7 @@ import { MATERIAL_IDS, MATERIALS, type MaterialId } from '../core/materials';
 import type { LevelSpec } from '../core/level';
 import { PIER_BASE_PRICE, PIER_PRICE_PER_METRE } from '../core/level';
 import { VEHICLE_CHOICES, isVehicleChoice, vehicleChoiceLabel } from '../core/vehicles';
-import type { Game } from '../game';
+import { inSandbox, type Game } from '../game';
 import { HINT_COUNT, NO_HINTS_TITLE, hintButtonLabel, hintButtonTitle } from '../learning/hints';
 import type { Camera } from '../render/camera';
 import { hudModel } from './hud';
@@ -27,6 +27,8 @@ const MAIN_BUTTONS: readonly MaterialId[] = ['road', 'wood', 'steel', 'cable'];
  * the level's own, and always Road, since wheels roll only on Road.
  */
 export function toolbarMaterials(level: Pick<LevelSpec, 'id' | 'materials'>): MaterialId[] {
+  // A sandbox save: the four, and its level's own, such as Stone (M22, AC-M22-09).
+  if (level.id.startsWith('sandbox:')) return MATERIAL_IDS.filter((id) => level.materials.includes(id));
   if (packOf(level.id)?.toolbar !== 'own-materials') return [...MAIN_BUTTONS];
   return MATERIAL_IDS.filter((id) => id === 'road' || level.materials.includes(id));
 }
@@ -248,7 +250,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       }
     }
     levelsBtn.hidden = game.place.kind === 'custom';
-    setLabel(levelsBtn, game.place.kind === 'sandbox' ? 'Menu' : 'Levels');
+    setLabel(levelsBtn, inSandbox(game.place) ? 'Menu' : 'Levels');
     levelsBtn.disabled = testing;
     toolBuild.setAttribute('aria-pressed', String(builder.tool === 'build'));
     toolSelect.setAttribute('aria-pressed', String(builder.tool === 'select'));
@@ -303,7 +305,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
 
     // The Hint button (M8): hidden in the sandbox; disabled on a level without hints, when none are left, and while testing.
     const revealed = game.hintsRevealed();
-    hint.hidden = game.place.kind === 'sandbox';
+    hint.hidden = inSandbox(game.place);
     // With all four revealed and the hints out of sight (the panel hidden, or the rail collapsed) it brings them back (AC-M14-35).
     const hidden = game.hintsCollapsed || root.querySelector<HTMLElement>('.left-rail')?.dataset.collapsed === 'true';
     setText(hint, game.hintsAvailable ? hintButtonLabel(revealed, hidden) : 'Hint');

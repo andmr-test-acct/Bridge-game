@@ -141,6 +141,7 @@ These are the player journeys that E2E tests cover. Each one starts in the miles
   - Acceptance criteria and their tests change only with your approval.
   - I can change implementation tests as the code is refactored, as long as they keep covering the same behaviour.
 - **Defects:** every bug fix starts with a test that reproduces the bug. It's an integration test, or an E2E test if the bug was in a user workflow.
+- **Size limits** (agreed 2026-12-24): the overall limit is `SIZE_LIMIT` in `tests/support/size.ts` (AC-M14-27). A new slice's size test also has its own growth limit, measured from `main`. The next slice's build then changes that test to check only the overall limit (`expectWithinSizeLimit`).
 
 ## 7. Running tests while building (decided 2026-12-07)
 

@@ -29,6 +29,7 @@ export interface Remix {
 }
 
 interface Session {
+  name: string;
   level: LevelSpec;
   rules: Rules;
   vehicle: VehicleChoice;
@@ -103,8 +104,8 @@ export class SandboxStore {
     if (raw === null) return { ok: false, reason: 'Save not found.' };
     const result = readSave(id, raw);
     if (!result.ok) return { ok: false, reason: result.reason };
-    const { level, save: { rules, design, source } } = result;
+    const { level, save: { name, rules, design, source } } = result;
     const vehicle = rules.vehicle ?? vehicleChoiceOf((level.vehicles ?? []).filter(isVehicleId)) ?? 'car';
-    return { ok: true, level: { ...level, vehicleChoice: true }, rules, design, source, vehicle };
+    return { ok: true, name, level: { ...level, vehicleChoice: true }, rules, design, source, vehicle };
   }
 }

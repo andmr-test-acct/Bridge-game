@@ -1,5 +1,26 @@
 # Build sessions: how the work is split
 
+## M22 (sandbox integration): built on `claude/bridge-m22-build`, from M21's branch (2026-12-24)
+- **What:** `Game` has the `sandbox-save` place, `inSandbox`, `destinationOf` (one typed destination for saving), `sandboxStore`, `sandboxMessage` and `campaignView`; `sandbox/campaign-view.ts` (type) and `storage/campaign-view.ts`; `open()` returns the name; `designFits` moved from `game.ts` to `core/level.ts`; lint and 90% coverage for `src/sandbox/`; hook `openSandboxSave`.
+- **Size:** 412,292 bytes: +12,382 on M21's 399,910 (limit +13,500, 414,000 in all). Measured again on `main` 78ba328 once M21 had merged: the same.
+- **Checks (2026-12-24):** M22 logic and browser pass; M2, M5 to M9, M12 to M14, S1 pass; M18 to M21 pass (size specs re-run after the limit changes); 816 unit and integration (coverage 81.2%, `src/sandbox/` 98%); e2e 20; typecheck, lint, trace. **Not run:** M3, M4, M10, M11, M15, M16, a real iPad, Safari.
+- **Size tests (the user agreed 2026-12-24):** the overall limit is 470,000 bytes, in `tests/support/size.ts`. Once a slice has merged, its size test checks only that (`docs/TESTING.md` §6), so a new slice no longer raises the older numbers. Applied to M18 to M21; M22 keeps its own until the next slice.
+- **AC-M5-20 (the user agreed 2026-12-24):** its test pressed the Test bar's "Back to build", which hides when the result panel opens; it now presses the panel's own.
+- **Fixed by M21 and merged in (ab296ef):** its integration test imported the packs, which AC-M18-01's guard forbids.
+- **Judgement calls:** going back to the save already open keeps a failed write's message; `askTour` does nothing in the sandbox (the guide's flag is the campaign's); a long one-word name may break inside the word.
+- **Left:** the design-review chat checks it, then opens and merges the PR. No play-test: nothing in the game opens a save.
+- **Test cost note:** local test minutes about 30; lost: about 1 (a wrong argument to the frozen run); CI wall time: no PR yet; slowest new tests: under 1 s; lesson: run M18's guard after adding an integration test.
+
+## M21 (save resilience): signed off on the laptop and merged 2026-12-24 (PR #114)
+- **What:** `Progress` (readable design, best and record checks; a newer save is left alone; copy before dropping; failed writes retried), `isReadableDesign`/`isDesign` in `core/design.ts`, `game.ts` (opening writes nothing; a saved bridge that doesn't fit opens empty), `ui/storage-notice.ts`; `layout-dom.ts` places the notice under the toolbar and moves what's at the top of the scene below it.
+- **Size:** 399,910 bytes with `main` 5da7f8d (M20b, 397,416) merged in: +2,494. **90 bytes are left under 400,000.** The limits the user agreed (AC-M21-08, AC-M20-15, 26 and 36) are applied and dated.
+- **Storage keys:** besides the progress, its `.corrupt` copy and the guide's and grid's own keys, the start-up check writes and removes `bridge-game.probe`. A later storage guard must allow it.
+- **Status:** `in-progress` with all eight criteria on the `built` list; it becomes `done` when the user signs off.
+- **Judgement calls:** a piece on a pier slot that isn't bought counts as not fitting (it can't be drawn); with Force Analysis open the notice sits under its bar.
+- **Checks (2026-12-24, 554fef4, with M20b):** M21 156 logic and 29 browser; size specs (43 browser tests with M21's); 807 unit and integration (coverage 81.14%); e2e 20; typecheck, lint, trace; M6, M8, M11, M14, M19 and M20 all pass. **Not run:** M12 and M13 since the merge, a real iPad, Safari, a screen reader.
+- **Test cost note:** local test minutes about 30; lost: about 10 (the start-up probe broke AC-M20-01, found late by the frozen run); CI wall time: no PR yet; slowest new tests: under 2 s; lesson: after a storage change, run M20's logic tests first (they check that reading writes nothing).
+- **Left:** sign-off (lines to paste are in the build chat's report); iPad check owed.
+
 ## Start here (2026-12-23): M20b (the Test bar, the win panel and the hint panel) is signed off on the laptop; its PR is opened when the user asks
 - **M20b** (AC-M20-28 to 36 and 38; AC-M20-37 is the user's): branch `claude/bridge-m20b-build`, from `claude/modest-pasteur-46ep1k`. No PR until the user asks (then a draft; push first, let that run start, then mark ready and check the full jobs run; the river descriptions also run Determinism and Calibration).
   - **New:** `src/scoring/best.ts` (`bestText`); `Game.bestLine` and `Game.nextLevelName`; `TestSession.toggleSlow()`. The Test bar is in `.top-bar`, and the title and Fit view move into it (`toolbar.ts`).

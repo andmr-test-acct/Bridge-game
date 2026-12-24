@@ -158,6 +158,7 @@
   color: var(--muted);
 }
 #ui .level-title .name {
+  overflow-wrap: break-word; /* a sandbox save's name may be one long word (M22) */
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -1061,6 +1062,9 @@
   color: #7a5a00;
   font-size: 13px;
   z-index: 30;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  text-align: center;
 }
 
 /* Level note under the toolbar (AC-M6-23). */

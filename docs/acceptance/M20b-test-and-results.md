@@ -1,5 +1,7 @@
 # M20b: The Test bar, the win panel and the hint panel, Acceptance Criteria
 
+*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **470,000 bytes**). So the limits written in AC-M20-36 no longer apply; the slice met them when built.
+
 **Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted and three changes ("Answers", at the end). **Failing tests written 2026-12-23,** once M20a was merged: `tests/m20-updates/README.md` (M20b) lists them and what was checked. **Built 2026-12-23** on `claude/bridge-m20b-build`; **signed off on the laptop 2026-12-24** (the user); the iPad part of AC-M20-37 is owed.
 
 **Goal:** while a test runs you see your bridge and only the controls that work. After a pass you see how the cost compares with your best, and where you go next. Hints cover only the space they need.
@@ -154,7 +156,7 @@ All agreed; the numbers are the answers at the end.
   - **On every level whose piers are priced by depth,** "cost more in deeper water" is in the level note exactly once. *Checked 2026-12-23 on all 13 levels: once on these two and the Stone viaduct, whose description never said it.*
   - Nothing else in the two levels changes: their hints, "Why this works", costs, budget, stars and calibration.
 
-- **AC-M20-36** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,600 bytes** larger than `main` before this slice, and at most **400,000 bytes**. The overall limit stays 430,000.
+- **AC-M20-36** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,600 bytes** larger than `main` before this slice, and at most **400,000 bytes**. The overall limit stays 430,000. *Revised 2026-12-24 (M21; the user agreed): M21 may add 2,500 bytes, so the growth this size test allows over `main` before M20b goes up by that much, to 6,100.*
   - *Measured 2026-12-23:* a throwaway version of the whole slice adds **3,091 bytes** to M20a's build (395,068 to 398,159), with the three changes in it. It has everything above, except the last row of the table in AC-M20-32 and the wrap under 1000 px. That leaves just under 500 bytes for those two and for play-test changes.
   - *Measured again 2026-12-23, on `main` with M20a merged:* 395,071, and 398,164 with everything in this file, so **3,093 bytes** more. About 500 are spare for play-test changes.
   - Today that would allow 395,071 + 3,600 = 398,671. The 400,000 leaves room for M20a's own play-test changes: it may reach 396,166, and 396,166 + 3,600 = 399,766.
