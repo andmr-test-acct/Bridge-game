@@ -99,7 +99,7 @@ Today's note stays at the side; the card is new. *(Settled: wording A of the two
   - If the Level 1 guide or another message is showing, it waits for the next piece you place below the road.
   - It never shows if you've already passed Soft ground. With Reduce Motion there's no burst, only the message.
 
-- **AC-M23-10** `[Logic]` (AC-M14-27). **Size.** Slice 1 adds at most **8,000 bytes**. *Measured on a rough throwaway version with all six cards, their pictures and most of 1a and 1b: 6,161 bytes (426,248 against 420,087 on `main`). It wasn't tested, so it isn't a promise.*
+- **AC-M23-10** `[Logic]` (AC-M14-27). **Size.** Slice 1 adds at most **9,500 bytes**. *Revised 2026-12-24 (the user agreed; was 8,000: a trial with everything in it added 8,902).* *Measured on a rough throwaway version with all six cards, their pictures and most of 1a and 1b: 6,161 bytes (426,248 against 420,087 on `main`). It wasn't tested, so it isn't a promise.*
 
 - **AC-M23-11** `[Manual]`. **You play it,** levels 2 to 8, on the laptop and the iPad. **Then two or three new players try it,** with nobody helping. Watch: do they read the cards or close them? Do they build below the road on level 4 by themselves? Do they buy a pier? Does "Unlocked" please them?
 
@@ -194,7 +194,7 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
 
 - **AC-M23-17** `[Logic]`. **One thing at a time** (the outline's rule 1). At most one of these shows: the Level 1 guide, the demo, a level's card, an unlock, the discovery, a support's card, the hint offer, Help. Opening Help or tapping a support closes a card or an offer; the rest wait their turn, in that order.
 
-- **AC-M23-18** `[Logic]` (AC-M14-27). **Size.** Slice 2 adds at most **7,500 bytes**. *Measured on a rough throwaway version with all three parts: 5,498 bytes (425,585 against 420,087). It wasn't tested.* With slice 1 that's at most 15,500, inside the outline's guess for the two (9 to 15 KB), at its top end.
+- **AC-M23-18** `[Logic]` (AC-M14-27). **Size.** Slice 2 adds at most **7,500 bytes**. *Measured on a rough throwaway version with all three parts: 5,498 bytes (425,585 against 420,087). It wasn't tested.* With slice 1 that's at most 17,000. *Revised 2026-12-24 with AC-M23-10 (was 15,500); it's above the outline's guess for the two (9 to 15 KB).*
 
 - **AC-M23-19** `[Manual]`. **You play it with slice 1** (AC-M23-11), on the laptop and the iPad. Watch: do people watch the demo or skip it? Do they use Mirror and Undo afterwards? Does the hint offer come too early, or annoy anyone? Does anyone find Help without being told?
 

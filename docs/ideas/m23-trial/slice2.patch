@@ -1,0 +1,603 @@
+diff --git a/src/app.ts b/src/app.ts
+index 95e7ac8..a842744 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -25,2 +25,4 @@ import { mountGuidePanel, type GuidePanel } from './ui/guide-panel';
+ import { mountIntroPanel, type IntroPanel } from './ui/intro-panel';
++import { mountDemoPanel, type DemoPanel } from './ui/demo-panel';
++import { mountHelpPanel, type HelpPanel } from './ui/help-panel';
+ import { mountClearDialog, type ClearDialog } from './ui/clear-dialog';
+@@ -179,2 +181,4 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+     introPanel?.update();
++    demoPanel?.update();
++    helpPanel?.update();
+     guidePanel?.update(); // last: it outlines controls the others have just drawn
+@@ -275,2 +279,4 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+   const introPanel: IntroPanel | null = opts.ui ? mountIntroPanel(opts.ui, game, camera) : null;
++  const demoPanel: DemoPanel | null = opts.ui && opts.gameLoop ? mountDemoPanel(opts.ui, game) : null;
++  const helpPanel: HelpPanel | null = opts.ui && opts.gameLoop ? mountHelpPanel(opts.ui, game) : null;
+   const hintPanel: HintPanel | null = opts.ui ? mountHintPanel(opts.ui, game) : null;
+@@ -392,2 +398,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+   let lastTime: number | null = null;
++  let wasHidden = false;
++  const onHide = () => (wasHidden ||= document.hidden);
++  const onTouch = () => game.touch();
++  if (opts.ui) document.addEventListener('visibilitychange', onHide);
++  for (const t of ['pointerdown', 'keydown']) window.addEventListener(t, onTouch, true);
+   const loop = (now: number = performance.now()) => {
+@@ -396,2 +407,5 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+     lastTime = now;
++    // Hidden, the page draws no frames: the first one afterwards brings all that time at once, and it doesn't count.
++    if (!wasHidden) game.tick(elapsed);
++    wasHidden = !!opts.ui && document.hidden;
+     // Redraw every frame while testing, so the Test bar always shows the current state.
+@@ -487,3 +501,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+       introPanel?.dispose();
++      demoPanel?.dispose();
++      helpPanel?.dispose();
+       window.removeEventListener('popstate', onPop);
++      if (opts.ui) document.removeEventListener('visibilitychange', onHide);
++      for (const t of ['pointerdown', 'keydown']) window.removeEventListener(t, onTouch, true);
+     },
+diff --git a/src/game.ts b/src/game.ts
+index 52a0fa3..c9f468a 100644
+--- a/src/game.ts
++++ b/src/game.ts
+@@ -389,2 +389,5 @@ export class Game {
+     };
++    this.building = 0;
++    this.losses = passed ? 0 : this.losses + 1;
++    if (this.losses >= 2) this.offer();
+     const order = packOf(this.level.id)?.levels.map((l) => l.id) ?? [];
+@@ -634,2 +637,88 @@ export class Game {
+ 
++  helpOpen = false;
++  /** The demo asked for from Help. */
++  private demoAsked = false;
++  /** The hint offer (AC-M23-16): made on this visit and not closed; losses in a row, seconds in Build, seconds since the last touch. */
++  private offered = false;
++  private losses = 0;
++  private building = 0;
++  private still = 0;
++
++  /** Build, with nothing running and no Force Analysis: where what's new can show. */
++  private get calm(): boolean {
++    return this.screen === 'build' && !this.test && !this.analysis.open;
++  }
++
++  /** Level 2's demo: by itself the first time, or asked for (AC-M23-12). */
++  get demoShown(): boolean {
++    return this.calm && !this.helpOpen && (this.demoAsked || (this.place.kind === 'level' && this.level.id === 'wider-gap' && !this.progress.stars(this.level.id) && !this.progress.seen('demo')));
++  }
++
++  playDemo(): void {
++    this.helpOpen = false;
++    this.demoAsked = true;
++    this.emit('change');
++  }
++
++  /** Skip, or Start building. */
++  closeDemo(): void {
++    this.demoAsked = false;
++    this.progress.see('demo');
++    this.emit('change');
++  }
++
++  setHelp(open: boolean): void {
++    if (open && (this.test || this.screen !== 'build' || inSandbox(this.place) || this.modalOpen)) return;
++    if (open) {
++      this.dropCard();
++      this.endDiscovery();
++      this.builder.abort();
++    }
++    this.helpOpen = open;
++    this.emit('change');
++  }
++
++  /** Help or a support's card takes the place of a card or an offer (AC-M23-17). */
++  private dropCard(): void {
++    const i = this.introShown;
++    if (i) this.progress.see(i.level);
++    this.introAsked = this.offered = false;
++  }
++
++  private get canOffer(): boolean {
++    const { progress } = this;
++    const id = this.level.id;
++    return this.place.kind === 'level' && this.hintsAvailable && !this.tourOn && !progress.stars(id) && !progress.seen('hint-offer') && !progress.seen(`hint-offer:${id}`) && !ALL_LEVELS.some((l) => progress.hintsRevealed(l.id));
++  }
++
++  get offerShown(): boolean {
++    return this.offered && this.calm && !this.helpOpen && !this.demoShown && !this.introShown && !this.discovery && !this.support;
++  }
++
++  closeOffer(): void {
++    this.offered = false;
++    this.emit('change');
++  }
++
++  private offer(): void {
++    if (!this.canOffer) return;
++    this.progress.see(`hint-offer:${this.level.id}`);
++    this.offered = true;
++    this.emit('change');
++  }
++
++  touch(): void {
++    this.still = 0;
++  }
++
++  /** Time the game has been in sight. */
++  tick(seconds: number): void {
++    this.still += seconds;
++    if (this.still > 60 || !this.calm || this.helpOpen || this.demoShown || this.introShown) return;
++    this.building += seconds;
++    if (this.building < 180) return;
++    this.building = 0;
++    this.offer();
++  }
++
+   /** The level has a card, so "What's new here?" is offered. */
+@@ -642,3 +731,3 @@ export class Game {
+     const i = this.introHere;
+-    if (!i || this.screen !== 'build' || this.test || this.analysis.open) return null;
++    if (!i || !this.calm || this.helpOpen || this.demoShown) return null;
+     return this.introAsked || !(this.progress.stars(this.level.id) || this.progress.seen(i.level)) ? i : null;
+@@ -661,2 +750,3 @@ export class Game {
+     this.introAsked = true;
++    this.builder.selection = null;
+     this.emit('change');
+@@ -668,3 +758,3 @@ export class Game {
+     const m = this.builder.message;
+-    if (!below || this.place.kind !== 'level' || packOf(this.level.id)?.id !== 'main' || this.tourShown || this.introShown || (m && Date.now() - m.at < MESSAGE_MS)) return;
++    if (!below || this.place.kind !== 'level' || packOf(this.level.id)?.id !== 'main' || this.tourShown || this.demoShown || this.introShown || this.offerShown || (m && Date.now() - m.at < MESSAGE_MS)) return;
+     if (this.progress.seen('discovery') || this.progress.stars('soft-ground')) return;
+@@ -685,4 +775,8 @@ export class Game {
+   get supportCard(): { id: string; title: string; text: string } | null {
++    return this.introShown ? null : this.support;
++  }
++
++  private get support(): { id: string; title: string; text: string } | null {
+     const s = this.builder.selection;
+-    if (this.builder.tool !== 'select' || !s || s.kind === 'member' || this.screen !== 'build' || this.test || this.analysis.open) return null;
++    if (this.builder.tool !== 'select' || !s || s.kind === 'member' || !this.calm || this.helpOpen || this.demoShown || this.tourShown || this.discovery) return null;
+     const a = this.level.anchors.find((x) => x.id === s.id);
+@@ -888,3 +982,3 @@ export class Game {
+   get modalOpen(): boolean {
+-    return this.confirm !== null || this.clearConfirm;
++    return this.confirm !== null || this.clearConfirm || this.helpOpen;
+   }
+@@ -927,2 +1021,3 @@ export class Game {
+     if (next > HINT_COUNT) return;
++    this.offered = false;
+     if (next <= 2) {
+@@ -1003,2 +1098,3 @@ export class Game {
+   private revealNext(): void {
++    this.progress.see('hint-offer');
+     if (this.place.kind === 'level') this.progress.revealHint(this.level.id);
+@@ -1015,3 +1111,4 @@ export class Game {
+     this.unlock = null;
+-    this.introAsked = false;
++    this.introAsked = this.helpOpen = this.demoAsked = this.offered = false;
++    this.losses = this.building = this.still = 0;
+     this.endDiscovery();
+@@ -1100,2 +1197,3 @@ export class Game {
+       this.builder.subscribe(() => {
++        if (this.support) this.dropCard(); // asking about a support closes a card or an offer (AC-M23-17)
+         const sel = this.builder.selection;
+diff --git a/src/learning/demo.ts b/src/learning/demo.ts
+new file mode 100644
+index 0000000..611564a
+--- /dev/null
++++ b/src/learning/demo.ts
+@@ -0,0 +1,55 @@
++// Level 2's demo (M23, AC-M23-12 and 13): what it shows at each moment, worked out with an editor of its own. DOM-free.
++import type { Design } from '../core/design';
++import { Editor } from '../core/editor';
++import type { Vec2 } from '../core/geometry';
++import { LEVELS } from '../levels';
++import { WORDS } from './intros';
++
++export const DEMO_LEVEL = LEVELS[0];
++/** Seconds a part takes. */
++const PART = 4;
++export const DEMO_SECONDS = 3 * PART;
++
++export interface DemoFrame {
++  /** 0 to 2, in WORDS.demo. */
++  part: number;
++  design: Design;
++  mirror: boolean;
++  /** Where the finger is, in metres. */
++  finger: Vec2 | null;
++  done: boolean;
++}
++
++const at = (x: number, y: number): Vec2 => ({ x, y });
++/** [seconds, where to press, or what] */
++const PRESSES: readonly (readonly [number, Vec2 | 'mirror' | 'undo' | 'redo'])[] = [
++  [0.6, 'mirror'],
++  [1.2, at(0, 0)],
++  [1.9, at(1, 1.5)],
++  [2.6, at(2, 0)],
++  [3.3, at(3, 1.5)],
++  [PART + 1.5, 'undo'],
++  [2 * PART + 1.5, 'redo'],
++];
++
++export function demoAt(seconds: number): DemoFrame {
++  const editor = new Editor(DEMO_LEVEL);
++  editor.layRoad();
++  let from: Vec2 | null = null;
++  let finger: Vec2 | null = null;
++  for (const [t, press] of PRESSES) {
++    if (seconds < t) break;
++    finger = null;
++    if (press === 'mirror') editor.mirror = true;
++    else if (press === 'undo') editor.undo();
++    else if (press === 'redo') editor.redo();
++    else {
++      if (from) editor.addMember(from, press, 'wood');
++      from = finger = press;
++    }
++  }
++  const part = Math.min(WORDS.demo.length - 1, Math.floor(seconds / PART));
++  return { part, design: editor.design, mirror: editor.mirror, finger: part ? null : finger, done: seconds >= DEMO_SECONDS };
++}
++/** The still picture of a part: how it ends. */
++export const demoStill = (part: number): number => (part + 1) * PART - 0.01;
+diff --git a/src/learning/intros.ts b/src/learning/intros.ts
+index e5018d6..7ec2cc1 100644
+--- a/src/learning/intros.ts
++++ b/src/learning/intros.ts
+@@ -22,3 +22,6 @@ const svg = (inner: string) => `<svg viewBox="0 0 120 88" aria-hidden="true" str
+ 
++const TRIANGLES = svg('<path stroke-width="9" d="M8 64h104"/><path stroke="#e59645" stroke-width="6" d="M8 64l22-34 22 34 22-34 22 34M30 30h44"/>');
++
+ export const INTROS: readonly Intro[] = [
++  { level: 'wider-gap', introduces: [], title: 'Your turn', text: 'Same steps as before: lay the road, add triangles, join their tops. This gap is longer, so build taller.', picture: TRIANGLES },
+   { level: 'stronger-stuff', introduces: ['material:steel'], unlock: 'steel', title: 'Steel', text: 'Stronger than wood, but heavier and three times the price. You can mix them in one bridge.', picture: svg('<path fill="#e59645" d="M14 22h92v11H14z"/><path fill="#8fb0e6" d="M14 54h92v11H14z"/>') },
+@@ -47,4 +50,36 @@ export const WORDS = {
+   pierSell: 'To sell one, tap it with Erase.',
++  demo: [
++    { title: 'Build both sides at once.', text: 'Press Mirror. Each piece you place appears on the other side too.', control: 'mirror-toggle' },
++    { title: 'Take it back.', text: 'Not what you wanted? Press Undo.', control: 'undo' },
++    { title: 'Bring it back.', text: 'Changed your mind? Press Redo.', control: 'redo' },
++  ],
++  skip: 'Skip',
++  playAgain: 'Play again',
++  startBuilding: 'Start building',
++  next: 'Next',
++  offer: { title: 'Want a nudge?', text: 'Press Hint. There are four, and the first two never affect your stars.', close: 'Not now' },
++  help: { button: 'Help', learned: "What you've learned", buttons: 'What the buttons do', demo: 'Watch the demo', close: 'Close', later: 'Still to come' },
+ } as const;
+ 
++/** "What the buttons do", in three columns: the name on the button, then what it does. */
++export const BUTTONS: readonly { title: string; rows: readonly (readonly [string, string])[] }[] = [
++  { title: 'Build', rows: [['Build', 'Choose where a piece starts, then where it ends'], ['Lay road', 'Lays the whole road in one go'], ['Mirror', 'Builds both sides at once'], ['Select', 'Pick a piece, or drag a joint to move it']] },
++  { title: 'Put things right', rows: [['Undo', 'Takes back the last thing you did'], ['Redo', 'Brings it back again'], ['Erase', 'Removes the piece you choose'], ['Clear', 'Starts the bridge again. Undo brings it back']] },
++  { title: 'Check, and get help', rows: [['Test', 'Sends the traffic across'], ['Force Analysis', 'Shows which pieces work hardest, before you test'], ['Hint', 'Four hints. The first two never affect your stars'], ['Speed', 'Runs the test in slow motion'], ['View', 'Shows the whole scene, or changes the grid']] },
++];
++
++/** "What you've learned": each shows once the level that brings it in is open. */
++export const LEARNED: readonly { level: string; title: string; text: string; picture?: string }[] = [
++  { level: 'first-crossing', title: 'Triangles', text: 'Keep the road from folding', picture: TRIANGLES },
++  { level: 'wider-gap', title: 'Mirror', text: 'Builds both sides at once', picture: svg('<path stroke-width="9" d="M8 64h104"/><path stroke="#e59645" stroke-width="6" d="M12 64l18-34 18 34M72 64l18-34 18 34"/><path stroke-dasharray="5" d="M60 8v72"/>') },
++  { level: 'stronger-stuff', title: 'Steel', text: 'Stronger and dearer than wood' },
++  { level: 'soft-ground', title: 'Building below', text: 'Prop the road from lower supports' },
++  { level: 'river-crossing', title: 'Piers', text: 'Supports you can buy' },
++  { level: 'cable-stays', title: 'Cable', text: 'Pulls, but never pushes' },
++  { level: 'stone-arch', title: 'Stone', text: 'Strong when it’s squeezed' },
++];
++
++/** A control's name in bold. */
++export const bold = (text: string): string => text.replace(/Mirror|Undo|Redo|Hint/, '<b>$&</b>');
++
+ /** The words say "tap"; by mouse they say "click". */
+diff --git a/src/ui/demo-panel.ts b/src/ui/demo-panel.ts
+new file mode 100644
+index 0000000..cfd9410
+--- /dev/null
++++ b/src/ui/demo-panel.ts
+@@ -0,0 +1,104 @@
++// Level 2's demo (M23, AC-M23-12): the game's own drawing of Level 1's gap, its words and its buttons. DOM; what it shows is demoAt().
++import type { Game } from '../game';
++import { DEMO_LEVEL, demoAt, demoStill } from '../learning/demo';
++import { bold, WORDS } from '../learning/intros';
++import { Camera } from '../render/camera';
++import { drawComparePane } from '../render/compare-view';
++import { INK } from '../render/looks';
++import { still } from './still';
++
++export interface DemoPanel {
++  update(): void;
++  dispose(): void;
++}
++
++const NO_FIGURES = { stable: true, freeJoints: [], members: [], vehicle: null, s: null, critical: null, figures: {}, figureMembers: {} };
++
++export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
++  const card = document.createElement('div');
++  card.className = 'guide-card demo-card';
++  card.dataset.testid = 'demo';
++  card.innerHTML = `<button data-testid=demo-skip>${WORDS.skip}</button><div role=status><b></b><p></p></div><canvas></canvas><div><button data-testid=demo-again>${WORDS.playAgain}</button> <button class=primary data-testid=demo-next>${WORDS.next}</button> <button class=primary data-testid=demo-done>${WORDS.startBuilding}</button></div>`;
++  const [skip, words, canvas, row] = card.children as unknown as [HTMLElement, HTMLElement, HTMLCanvasElement, HTMLElement];
++  const [again, next, done] = row.children as unknown as HTMLElement[];
++  const camera = new Camera({ minZoom: 5, maxZoom: 400 });
++  let start = 0;
++  let part = -1;
++  let frame = 0;
++  /** The still picture on show, with Reduce Motion. */
++  let page = 0;
++  for (const b of [skip, again, next, done]) b.onmousedown = (e) => e.preventDefault();
++  skip.onclick = done.onclick = () => game.closeDemo();
++  again.onclick = () => begin();
++  next.onclick = () => {
++    page++;
++    draw();
++  };
++  root.append(card);
++  const begin = () => {
++    start = performance.now();
++    page = 0;
++    part = -1;
++    draw();
++  };
++
++  const draw = () => {
++    cancelAnimationFrame(frame);
++    if (card.hidden) return;
++    const calm = still();
++    const f = demoAt(calm ? demoStill(page) : (performance.now() - start) / 1000);
++    const end = calm ? page === 2 : f.done;
++    const w = WORDS.demo[f.part];
++    if (part !== f.part) {
++      part = f.part;
++      words.innerHTML = `<b>${w.title}</b><p>${bold(w.text)}</p>`;
++      root.querySelector('[data-point]')?.removeAttribute('data-point');
++      root.querySelector(`[data-testid=${w.control}]`)?.setAttribute('data-point', '');
++    }
++    skip.hidden = end;
++    again.hidden = done.hidden = !end;
++    next.hidden = !calm || end;
++    const { width, height } = canvas.getBoundingClientRect();
++    const dpr = devicePixelRatio || 1;
++    canvas.width = width * dpr;
++    canvas.height = height * dpr;
++    camera.setViewport(width, height);
++    camera.setView({ zoom: width / 12, center: { x: 4, y: 0.2 } });
++    const ctx = canvas.getContext('2d')!;
++    drawComparePane(ctx, camera, DEMO_LEVEL, f.design, NO_FIGURES, dpr);
++    if (f.finger) {
++      const at = camera.worldToScreen(f.finger);
++      ctx.beginPath();
++      ctx.arc(at.x, at.y, 16, 0, 7);
++      ctx.fillStyle = '#5a2d8290';
++      ctx.fill();
++      ctx.strokeStyle = INK;
++      ctx.stroke();
++    }
++    if (!calm && !end) frame = requestAnimationFrame(draw);
++  };
++
++  const onKey = (e: KeyboardEvent) => {
++    if (e.key !== 'Escape' || card.hidden) return;
++    game.closeDemo();
++    e.preventDefault();
++    e.stopImmediatePropagation();
++  };
++  window.addEventListener('keydown', onKey, true);
++  const update = () => {
++    if (card.hidden === !game.demoShown) return;
++    card.hidden = !game.demoShown;
++    root.querySelector('[data-point]')?.removeAttribute('data-point');
++    if (!card.hidden) requestAnimationFrame(begin); // once the layout has placed it
++  };
++  card.hidden = true;
++  update();
++  return {
++    update,
++    dispose() {
++      cancelAnimationFrame(frame);
++      window.removeEventListener('keydown', onKey, true);
++      card.remove();
++    },
++  };
++}
+diff --git a/src/ui/guide-panel.ts b/src/ui/guide-panel.ts
+index 99be9f4..a4ea5d1 100644
+--- a/src/ui/guide-panel.ts
++++ b/src/ui/guide-panel.ts
+@@ -33,5 +33,6 @@ export function mountGuidePanel(root: HTMLElement, game: Game): GuidePanel {
+     const greeting = game.tourGreeting;
+-    welcome.hidden = !greeting;
++    const away = game.helpOpen || game.demoShown;
++    welcome.hidden = !greeting || away;
+     // Beside a result, Explain takes the card's room; the outline stays.
+-    card.hidden = !shown || greeting || !!(game.result && game.explanation) || game.compareOpen;
++    card.hidden = !shown || greeting || !!(game.result && game.explanation) || game.compareOpen || away;
+     again.hidden = shown || !game.tourLevel; // the rail itself is away outside Build and during a run
+diff --git a/src/ui/help-panel.ts b/src/ui/help-panel.ts
+new file mode 100644
+index 0000000..0667065
+--- /dev/null
++++ b/src/ui/help-panel.ts
+@@ -0,0 +1,72 @@
++// Help (M23, AC-M23-14 and 15): its button by the side note, and the sheet it opens. DOM; the words are in src/learning/intros.ts.
++import type { Game } from '../game';
++import { inSandbox } from '../game';
++import { BUTTONS, introOf, LEARNED, WORDS } from '../learning/intros';
++import { levelOpen } from '../levels/packs';
++
++export interface HelpPanel {
++  update(): void;
++  dispose(): void;
++}
++
++export function mountHelpPanel(root: HTMLElement, game: Game): HelpPanel {
++  const w = WORDS.help;
++  const box = document.createElement('div');
++  box.innerHTML = `<button data-testid=help-button>${w.button}</button><div class=hint-backdrop><div class=help data-testid=help role=dialog aria-modal=true aria-label=${w.button}><div><b>${w.button}</b> <button data-testid=help-learned>${w.learned}</button> <button data-testid=help-buttons>${w.buttons}</button> <button data-testid=help-demo>${w.demo}</button> <button data-testid=help-close>${w.close}</button></div><section></section></div></div>`;
++  const [open, sheet] = box.children as unknown as HTMLElement[];
++  const [learned, buttons, demo, close] = sheet.querySelectorAll('button');
++  const page = sheet.querySelector('section')!;
++  root.append(open, sheet);
++
++  const isOpen = (level: string) => levelOpen(level, game.progress);
++  const show = (which: HTMLElement) => {
++    learned.ariaPressed = String(which === learned);
++    buttons.ariaPressed = String(which === buttons);
++    const met = LEARNED.filter((l) => isOpen(l.level));
++    page.innerHTML =
++      which === buttons
++        ? BUTTONS.map((c) => `<div><b>${c.title}</b>${c.rows.map(([name, text]) => `<p data-testid=help-item><b>${name}:</b> ${text}</p>`).join('')}</div>`).join('')
++        : met
++            .map((l) => {
++              const i = introOf(l.level);
++              return `<div data-testid=help-item>${l.picture ?? i!.picture}<p><b>${l.title}</b>${i?.unlock ? ` <em>${WORDS.unlocked}</em>` : ''}<br>${l.text}</p></div>`;
++            })
++            .join('') + (met.length < LEARNED.length ? `<p data-testid=help-item>${w.later}</p>` : '');
++  };
++  open.onclick = () => {
++    show(isOpen('stronger-stuff') ? learned : buttons);
++    game.setHelp(true);
++    close.focus();
++  };
++  const shut = () => {
++    game.setHelp(false);
++    open.focus();
++  };
++  learned.onclick = () => show(learned);
++  buttons.onclick = () => show(buttons);
++  demo.onclick = () => game.playDemo();
++  close.onclick = shut;
++  sheet.onclick = (e) => {
++    if (e.target === sheet) shut();
++  };
++  const onKey = (e: KeyboardEvent) => {
++    if (e.key !== 'Escape' || !game.helpOpen) return;
++    shut();
++    e.preventDefault();
++    e.stopImmediatePropagation();
++  };
++  window.addEventListener('keydown', onKey, true);
++  const update = () => {
++    open.hidden = game.screen !== 'build' || !!game.test || inSandbox(game.place);
++    sheet.hidden = !game.helpOpen;
++  };
++  update();
++  return {
++    update,
++    dispose() {
++      window.removeEventListener('keydown', onKey, true);
++      open.remove();
++      sheet.remove();
++    },
++  };
++}
+diff --git a/src/ui/intro-panel.ts b/src/ui/intro-panel.ts
+index 7130460..933905f 100644
+--- a/src/ui/intro-panel.ts
++++ b/src/ui/intro-panel.ts
+@@ -3,3 +3,3 @@
+ import type { Game } from '../game';
+-import { forPointer, WORDS, type Intro } from '../learning/intros';
++import { bold, forPointer, WORDS, type Intro } from '../learning/intros';
+ import type { Camera } from '../render/camera';
+@@ -8,2 +8,3 @@ import { leftRail } from './layout-dom';
+ import { setText } from './set-text';
++import { still } from './still';
+ 
+@@ -16,4 +17,2 @@ export interface IntroPanel {
+ 
+-const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+-
+ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera): IntroPanel {
+@@ -21,4 +20,4 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera):
+   const card = (id: string, more: string) => `<div class="guide-card intro-card" data-testid=${id} role=status><span></span><div><em>${WORDS.unlocked}</em><b></b><p></p></div>${more}</div>`;
+-  box.innerHTML = `<button data-testid=intro-again>${WORDS.again}</button>${card('intro-card', '<button class=primary data-testid=intro-ok></button>')}${card('unlock-card', '')}<div class=guide-card data-testid=discovery role=status></div><i data-testid=discovery-burst></i><div class=guide-card data-testid=support-card role=status><b></b> <span></span></div>`;
+-  const [again, intro, unlock, found, burst, support] = box.children as unknown as HTMLElement[];
++  box.innerHTML = `<button data-testid=intro-again>${WORDS.again}</button>${card('intro-card', '<button class=primary data-testid=intro-ok></button>')}${card('unlock-card', '')}<div class=guide-card data-testid=discovery role=status></div><i data-testid=discovery-burst></i><div class=guide-card data-testid=support-card role=status><b></b> <span></span></div><div class="guide-card intro-card" data-testid=hint-offer role=status><div><b>${WORDS.offer.title}</b><p>${bold(WORDS.offer.text)}</p></div><button data-testid=hint-offer-close>${WORDS.offer.close}</button></div>`;
++  const [again, intro, unlock, found, burst, support, offer] = box.children as unknown as HTMLElement[];
+   const ok = intro.lastElementChild as HTMLElement;
+@@ -27,4 +26,6 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera):
+   ok.onclick = () => game.closeIntro();
++  (offer.lastElementChild as HTMLElement).onclick = () => game.closeOffer();
+   leftRail(root).append(again);
+-  root.append(intro, unlock, found, burst, support);
++  root.append(intro, unlock, found, burst, support, offer);
++  offer.hidden = true;
+   const rings: HTMLElement[] = [];
+@@ -55,3 +56,3 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera):
+     const i = game.introShown;
+-    again.hidden = !game.introHere || !!i || !!game.test;
++    again.hidden = !game.introHere || !!i || !!game.test || game.demoShown;
+     intro.hidden = !i;
+@@ -88,2 +89,7 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera):
+ 
++    if (offer.hidden === game.offerShown) {
++      offer.hidden = !game.offerShown;
++      root.querySelector('[data-testid=hint-button]')?.toggleAttribute('data-point', game.offerShown);
++    }
++
+     const d = game.discovery;
+@@ -119,3 +125,3 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera):
+       clearTimeout(late);
+-      for (const e of [again, intro, unlock, found, burst, support, ...rings]) e.remove();
++      for (const e of [again, intro, unlock, found, burst, support, offer, ...rings]) e.remove();
+     },
+diff --git a/src/ui/layout-dom.ts b/src/ui/layout-dom.ts
+index eea6a27..7a6d7a5 100644
+--- a/src/ui/layout-dom.ts
++++ b/src/ui/layout-dom.ts
+@@ -212,2 +212,19 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+     }
++    // The demo (M23): in the middle of the scene, under the top bar.
++    const demo = q('.demo-card:not([hidden])');
++    if (demo) {
++      const f = layout.freeRect;
++      const w = Math.min(620, f.width - 16, (f.height - 150) / 0.62);
++      demo.style.width = `${w}px`;
++      demo.style.left = `${f.x + (f.width - w) / 2}px`;
++      demo.style.top = `${f.y + 8 + below}px`;
++    }
++    // Help's button (M23, AC-M23-14): at the left of the row with Hide, or a tab of its own under the folded panel's.
++    const help = q('[data-testid=help-button]');
++    if (help && top) {
++      const folded = railState === 'collapsed';
++      help.classList.toggle('folded', folded);
++      help.style.left = `${folded ? 0 : 6}px`;
++      help.style.top = `${top.offsetHeight + anaH + (folded ? 48 : 6)}px`;
++    }
+     // The bridge card beside the result panel: in the free rectangle, at its right, so it never covers the panel's buttons (M18b1, AC-M18-17).
+diff --git a/src/ui/still.ts b/src/ui/still.ts
+new file mode 100644
+index 0000000..4aa2b97
+--- /dev/null
++++ b/src/ui/still.ts
+@@ -0,0 +1,2 @@
++/** Reduce Motion is on. */
++export const still = (): boolean => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+diff --git a/src/ui/styles.css b/src/ui/styles.css
+index 8c5d053..f284922 100644
+--- a/src/ui/styles.css
++++ b/src/ui/styles.css
+@@ -2152,3 +2152,3 @@
+ #ui .intro-card svg { display: block; width: 116px; border: 2px solid var(--ink); border-radius: 8px; background: #dcebf7; }
+-#ui .intro-card em { margin-right: 8px; padding: 1px 8px; border-radius: 8px; background: var(--grape); color: #fff; font: 700 12px system-ui, sans-serif; }
++#ui .intro-card em, #ui .help em { margin-right: 8px; padding: 1px 8px; border-radius: 8px; background: var(--grape); color: #fff; font: 700 12px system-ui, sans-serif; }
+ #ui .intro-card p { font-size: 17px; }
+@@ -2161 +2161,13 @@
+ #ui [data-testid=support-card] { width: 240px; min-height: 0; font-size: 15px; z-index: 11; }
++#ui [data-point] { outline: 3px solid #b34f00; outline-offset: 2px; }
++#ui .demo-card { max-width: none; font-size: 16px; }
++#ui .demo-card canvas { width: 100%; aspect-ratio: 1.75; border: 2px solid; border-radius: 8px; box-sizing: border-box; }
++#ui .demo-card p { font-size: inherit; }
++#ui [data-testid=demo-skip], #ui [data-testid=help-close] { float: right; }
++#ui [data-testid=help-button] { position: fixed; z-index: 12; padding: 1px 7px; pointer-events: auto; }
++#ui [data-testid=help-button].folded { width: 44px; height: 44px; padding: 0; font-size: 13px; justify-content: center; }
++#ui .help { box-sizing: border-box; width: min(960px, 96vw); max-height: 94vh; padding: 16px 20px; overflow: auto; background: var(--panel); border: 2px solid; border-radius: 14px; font-size: 15px; }
++#ui .help section { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 20px; margin-top: 14px; }
++#ui .help p { margin: 6px 0; }
++#ui .help svg { float: left; width: 90px; margin-right: 10px; background: #dcebf7; }
++@media (any-pointer: coarse) { #ui .guide-card button, #ui [data-testid=intro-again], #ui [data-testid=help-button], #ui .help button { min-width: 44px; min-height: 44px; } }
