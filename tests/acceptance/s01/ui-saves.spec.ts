@@ -3,27 +3,36 @@ import { trackProblems } from '../../support/browser';
 import { byTestId, design, useTestBuild } from '../../support/game';
 import { screen } from '../../support/loop';
 import { FIRST, reference, saveKey } from '../m22/support/saves';
-import { action, back, boot, choice, cleared, confirmDelete, dialog, emptyList, INDEX, inBuild, list, menu, nameBox, openHook, openRow, raw, reload, row, rows, saved, seed, snapshot, source, submit, twins } from './ui';
+import { action, back, boot, choice, cleared, confirmDelete, dialog, emptyList, form, INDEX, inBuild, list, menu, nameBox, openHook, openRow, raw, reload, row, rows, saved, seed, snapshot, source, submit, twins } from './ui';
 
 const build = useTestBuild();
 test.describe.configure({ timeout: 20_000 });
 const vehicle = (page: Page) => byTestId(page, 'vehicle-picker');
 const del = (page: Page, id: string) => action(row(page, id), /^delete/i);
 
-// Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
+// Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed): the two "Twin" remixes are made through the panel on two
+// levels, as the rule allows (AC-S1-25 checks the warning). Old same-level twins are covered where other tests seed them.
 test('AC-S1-17: automatic saving keeps two identical names separate through switching and reload', async ({ page }) => {
-  await boot(page, build.url(), seed(twins), cleared);
+  await boot(page, build.url(), seed(), cleared);
+  for (const [id, level] of [['s1', 'First crossing'], ['s2', 'Soft ground']] as const) {
+    await list(page);
+    await form(page, 'Empty', 'Twin', level);
+    await expect(dialog(page)).toContainText(/auto.?sav|sav.*automat|automat.*sav/i);
+    await submit(page).click();
+    await inBuild(page, id);
+    await menu(page);
+  }
   await list(page);
-  await source(page).click();
-  await expect(dialog(page)).toContainText(/auto.?sav|sav.*automat|automat.*sav/i);
-  await back(page).click();
-  // AC-S1-27 checks the visible level here and in the delete confirmation.
   for (const id of ['s1', 's2']) {
     await expect(row(page, id)).toHaveAccessibleName(/Twin/);
     await expect(row(page, id)).toContainText('Twin');
     await expect(row(page, id)).toHaveAccessibleName(new RegExp('\\b' + id + '\\b'));
   }
   const other = await raw(page, 's2');
+  await openRow(page, 's2');
+  const otherVehicle = await vehicle(page).inputValue();
+  await menu(page);
+  await list(page);
   await openRow(page, 's1');
   await byTestId(page, 'lay-road').click();
   const edited = await design(page);
@@ -36,7 +45,7 @@ test('AC-S1-17: automatic saving keeps two identical names separate through swit
     await openRow(page, id);
     if (id === 's1') expect(await design(page)).toEqual(edited);
     else expect((await design(page)).members).toEqual([]);
-    await expect(vehicle(page)).toHaveValue(id === 's1' ? 'truck' : 'car');
+    await expect(vehicle(page)).toHaveValue(id === 's1' ? 'truck' : otherVehicle);
     await menu(page);
   }
   expect(await raw(page, 's2')).toBe(other);
