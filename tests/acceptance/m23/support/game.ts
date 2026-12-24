@@ -125,3 +125,31 @@ export function run(game: Game, design: DesignJson): NonNullable<Game['result']>
   game.finishTest();
   return game.result!;
 }
+
+// ---- Slice 2 ----
+//
+// CONTRACT for the build (slice 2):
+//   src/learning/demo.ts (no DOM)   DEMO_SECONDS, and demoAt(seconds): DemoFrame = { part: 0 | 1 | 2; design; mirror; finger: Vec2 | null; done }
+//     what the demo shows at a moment: a bridge on First crossing, made each time by an Editor of its own; `finger` is where it presses, in metres
+//   src/learning/intros.ts          WORDS gains, plain text with no markup:
+//     demo: { title, text, control }[]  (control is the test ID of the button it's about), skip, playAgain, startBuilding, next,
+//     offer: { title, text, close }, help: { button, learned, buttons, demo, close, later }
+//     BUTTONS: { title; rows: [name, text][] }[]     LEARNED: { level; title; text; picture? }[]  (level: the one that brings it in)
+//   src/game.ts   Game gains
+//     demoShown, playDemo() (from Help), closeDemo() (Skip, Start building, Esc)
+//     helpOpen, setHelp(open)
+//     offerShown, closeOffer() ("Not now")
+//     tick(seconds): time the game has been in sight, from the app's frame loop;  touch(): a press or a key, anywhere on the page
+//   localStorage 'bridge-game.seen' gains 'demo', 'hint-offer:<level ID>' (offered there) and 'hint-offer' (you've used a hint: never again)
+export interface Finding {
+  readonly demoShown: boolean;
+  playDemo(): void;
+  closeDemo(): void;
+  readonly helpOpen: boolean;
+  setHelp(open: boolean): void;
+  readonly offerShown: boolean;
+  closeOffer(): void;
+  tick(seconds: number): void;
+  touch(): void;
+}
+export type Slice2Game = NewGame & Finding;

@@ -185,3 +185,42 @@ export async function untilShown(page: Page, id: string, maxMs = 3_000): Promise
   await fastForwardUntil(page, () => byTestId(page, id).isVisible(), maxMs, 100);
   await expect(byTestId(page, id)).toBeVisible();
 }
+
+// ---- Slice 2 ----
+//
+// CONTRACT (slice 2): "demo" (its title and words, a canvas, "demo-skip"; at the end "demo-again" and "demo-done"; with Reduce Motion
+//   "demo-next"), "help-button", "help" (the sheet, with "help-learned", "help-buttons", "help-demo" and "help-close", its four buttons),
+//   ADDED "help-item": one for each thing learned, each "Still to come" and each button explained. "hint-offer" and "hint-offer-close".
+//   A control that's pointed out has a CSS outline (`outline`) of at least 2 px that doesn't move.
+//   The app counts time from its frame loop (requestAnimationFrame), and not while the page is hidden.
+
+/** The toolbar's controls with a drawn outline. The keyboard focus's own outline doesn't count: move the focus away first. */
+export const outlined = (page: Page): Promise<string[]> =>
+  page.locator('.toolbar button').evaluateAll((all) =>
+    all
+      .filter((e) => {
+        const s = getComputedStyle(e);
+        return e !== document.activeElement && s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2 && e.getClientRects().length > 0;
+      })
+      .map((e) => e.getAttribute('data-testid') ?? ''),
+  );
+/** Draw only four frames a second, and none while the page is hidden, so that minutes pass quickly: call after useTestBuild's clock, before the page opens. */
+export async function slowFrames(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    let hidden = false;
+    const waiting: (() => void)[] = [];
+    Object.defineProperty(document, 'hidden', { get: () => hidden });
+    Object.defineProperty(document, 'visibilityState', { get: () => (hidden ? 'hidden' : 'visible') });
+    (window as unknown as { __hide: (h: boolean) => void }).__hide = (h) => {
+      hidden = h;
+      document.dispatchEvent(new Event('visibilitychange'));
+      if (!h) for (const go of waiting.splice(0)) go();
+    };
+    window.requestAnimationFrame = (cb) => {
+      const go = () => (hidden ? void waiting.push(go) : cb(performance.now()));
+      return setTimeout(go, 250) as unknown as number;
+    };
+    window.cancelAnimationFrame = (id) => clearTimeout(id);
+  });
+}
+export const hide = (page: Page, hidden: boolean) => page.evaluate((h) => (window as unknown as { __hide: (h: boolean) => void }).__hide(h), hidden);
