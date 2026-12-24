@@ -1,5 +1,5 @@
 // WF-15 Test and read the result (M20b): test in slow motion, pause, play, go back to normal speed, pass, read your best, go on by
-// Next level, and come back for a cheaper pass.
+// Next level, and come back for a cheaper pass. Then match the engineer's cost, and find the badge on the level's card (M17a).
 import { expect, test, type Page } from '@playwright/test';
 import { fastForwardUntil } from '../support/clock';
 import { byTestId, loadFixture, useTestBuild } from '../support/game';
@@ -8,6 +8,8 @@ import { openApp, useDesign } from '../support/loop';
 
 const build = useTestBuild();
 const reference = () => structuredClone((loadFixture('../../src/levels/l01.json') as { reference: { members: { material: string }[] } }).reference);
+/** A bridge at the engineer's cost, kept by M17a's tests. */
+const engineers = () => loadFixture('m17/bridges/first-crossing.json');
 const sim = (page: Page) => page.evaluate(() => window.__bridgeTest!.getSim());
 
 async function toResult(page: Page) {
@@ -42,4 +44,14 @@ test('WF-15: test in slow motion, read your best, go on, and come back for less'
   await byTestId(page, 'test-start').click();
   await toResult(page);
   await expect(byTestId(page, 'result-best')).toHaveText(/^New best! It was \$[\d,]+$/);
+  await expect(byTestId(page, 'result-engineer')).toHaveText("$155 above the engineer's cost");
+
+  await byTestId(page, 'result-back').click();
+  await useDesign(page, engineers());
+  await byTestId(page, 'test-start').click();
+  await toResult(page);
+  await expect(byTestId(page, 'result-engineer')).toHaveText("Engineer's badge earned!");
+  await expect(byTestId(page, 'result-badge')).toBeVisible();
+  await byTestId(page, 'result-levels').click();
+  await expect(page.locator('[data-level-id="first-crossing"] [data-testid="level-badge"]')).toBeVisible();
 });

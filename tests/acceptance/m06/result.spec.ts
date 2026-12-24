@@ -41,7 +41,10 @@ test('AC-M6-13: after a win the panel shows stars and the cost against the thres
   expect(r.stars).toBeGreaterThanOrEqual(1);
   await expect(byTestId(page, 'result-stars')).toHaveAttribute('data-stars', String(r.stars));
   await expect(byTestId(page, 'result-cost')).toContainText(money(r.cost));
-  await expect(byTestId(page, 'result-thresholds')).toContainText(money(level.stars.two));
+  // M17a revision (AC-M17-37): with three stars, the line about the engineer's cost takes the place of the two-star target.
+  expect(r.stars, 'fixture check').toBe(3);
+  await expect(byTestId(page, 'result-engineer')).toBeVisible();
+  await expect(byTestId(page, 'result-thresholds')).not.toContainText(money(level.stars.two));
   await expect(byTestId(page, 'result-thresholds')).toContainText(money(level.stars.three));
   for (const b of ['result-back', 'result-next', 'result-levels']) await expect(byTestId(page, b)).toBeVisible();
   await expect(byTestId(page, 'scene-canvas')).toBeVisible();

@@ -81,6 +81,7 @@ describe('AC-M19-10: the ten main levels’ hints are in plain English', () => {
       delete copy.hints.text;
       delete copy.hints.why;
       if (l.id === 'cable-stays') delete copy.why;
+      delete copy.engineerCost; // M17a revision (AC-M17-34): a new field
       expect(createHash('sha256').update(stable(copy)).digest('hex'), l.id).toBe(before.hashes[l.id]);
     }
   });

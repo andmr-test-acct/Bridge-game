@@ -1,13 +1,8 @@
-import fs from 'node:fs';
-import { expect, test } from '@playwright/test';
-import { requireBuild } from '../../support/builds';
+import { test } from '@playwright/test';
 import { expectWithinSizeLimit } from '../../support/size';
 
-// Refresh on a new merge base. Node v24.22.3, npm ci, npm run build:single.
-// origin/main ce5186c436ce2ccf87affbae7ddc6653d9d743ce
-const base = 418_182;
-
-test('AC-S1-29: the build including the reordered list grows by at most 2,000 bytes', () => {
+// Revised 2026-12-24 (the user agreed that a merged slice's size test checks only the overall limit; these fixes merged in PRs #124
+// and #125): was at most 2,000 bytes over 418,182, `main` at ce5186c, which they met.
+test('AC-S1-29: the build including the reordered list stays within the overall limit', () => {
   expectWithinSizeLimit(['Most recently changed first']);
-  expect(fs.statSync(requireBuild('single')).size - base).toBeLessThanOrEqual(2_000);
 });

@@ -36,6 +36,8 @@ export interface ValidateOptions {
   /** The level's place in the run, from 1 ("Level 2 (soft-ground): …"). */
   index?: number;
   file?: string | null;
+  /** A level of the game's own collections, which needs an engineer's cost (AC-M17-34). */
+  shipped?: boolean;
 }
 
 /** The budget must be at least this multiple of the best known cost (AC-M10-13). */
@@ -159,6 +161,14 @@ export function validateLevelFully(raw: unknown, opts: ValidateOptions = {}): Le
   const level = loadLevel(raw) as LevelSpec;
   checks.push(...sceneryChecks(level));
   const fail = (name: string, code: string, message: string) => checks.push(check(name, 'fail', code, `${code}: ${message}`));
+  // The engineer's cost (M17a). A right one adds no line, so that a good level's report stays as it was (AC-M14-28). Checked here and
+  // not in the schema: a level with a wrong figure can still be played.
+  const cost = (raw as Record<string, unknown>).engineerCost;
+  if (cost === undefined) {
+    if (opts.shipped) fail('engineer', 'engineer-cost', "the level has no engineer's cost: add engineerCost, a whole number below stars.three");
+  } else if (!(Number.isInteger(cost) && (cost as number) > 0 && (cost as number) < level.stars!.three)) {
+    fail('engineer', 'engineer-cost', `engineerCost must be a whole number above 0 and below stars.three (got ${JSON.stringify(cost)})`);
+  }
   const designOf = (json: unknown): Design => parseDesign(JSON.stringify(json), { anchorIds: [...level.anchors, ...(level.pierSlots ?? [])].map((a) => a.id) });
 
   // ---- Feasibility (step 1) ----
