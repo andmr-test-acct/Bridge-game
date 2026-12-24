@@ -1,5 +1,180 @@
+diff --git a/docs/acceptance/M03-builder.md b/docs/acceptance/M03-builder.md
+index 842fe4f..7824c8a 100644
+--- a/docs/acceptance/M03-builder.md
++++ b/docs/acceptance/M03-builder.md
+@@ -55,6 +55,7 @@
+ - **AC-M3-15** `[Browser]` (§3). Dragging a joint moves it with grid snap, and its connected members follow. If the drop position would make any member too long, or put the joint outside the build area, the joint goes back to where it was.
+ - **AC-M3-16** `[Browser]` (§3). Changing the grid size cycles through 1 m, 0.5 m and 0.25 m, and new points snap to the current size.
+   - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* the grid menu beside Fit view chooses the size (AC-M20-22). **G** still steps through the sizes.
++  - *Revised 2026-12-24 (the View button, [M20a-toolbar.md](M20a-toolbar.md); the user agreed):* the grid sizes are in the **View** menu.
+ - **AC-M3-24** `[Browser]` (§3). The toolbar has a **Delete** button, added on 2026-11-18 after play-testing feedback. It is enabled only when a member or a non-anchor joint is selected. Clicking it deletes the selection, following the same rules as the Delete key (AC-M3-13, AC-M3-14). *Revised 2026-11-22 (M8):* the test now checks the joints and members with `toMatchObject`, because `getDesign()` also reports the design's `origin` from M8 on.
+   - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* the toolbar Delete button is removed; the Erase tool (`tool-erase`) replaces it, and Delete/Backspace still delete a selection (AC-M19-01, AC-M19-03). The test checks Erase instead.
+ 
+diff --git a/docs/acceptance/M18-real-bridges.md b/docs/acceptance/M18-real-bridges.md
+index dfc6f38..b5d79b4 100644
+--- a/docs/acceptance/M18-real-bridges.md
++++ b/docs/acceptance/M18-real-bridges.md
+@@ -349,6 +349,7 @@ None on its own: M18a1 changes nothing you can see in the shipped game. Its manu
+   - At 1024 × 768 with touch, from a save with 8 main stars: the level select shows "Stone arch" open as the second pack's level 1; tapping it opens Build with the title "Level 1 · Stone arch" and the pack label.
+   - The toolbar's material buttons are exactly Road and Stone, in one row (AC-M18-06's two-row guard holds), each at least 44 × 44 px; there is no `material-wood` button. The build area is drawn from 4 m below the road to 0.75 m above it. *Revised 2026-12-19 (the user: a slight hump allowed). Before: "drawn below the road only".*
+   - **The grid:** when the level opens, the `grid-size` button reads **"Grid 0.25 m"** and `getEditor().gridSize` is 0.25. *Added 2026-12-19 (the user: open on the 0.25 m grid).*
++  - *Revised 2026-12-24 (the View button, [M20a-toolbar.md](M20a-toolbar.md); the user agreed):* the button's text is "View grid 0.25 m", with the size hidden from sight.
+   - Placing a joint **more than 0.75 m above the road** by touch (for example at (1.5, 1)) is refused with "Outside the build area"; placing one at (1.25, 0.5) is accepted. *Clarified 2026-12-19 (test-writer: points near the bank keep every new member within its length limit; first written as (6, 1) and (6, 0.5)).* *Revised 2026-12-19 (the user). Before: "Placing a joint above the road by touch is refused".*
+   - Hint 4's Load into editor gives the reference; testing it, the car crosses and the result panel shows "Passed!" with no Next level button (it's the pack's last level in M18a; AC-M18-05).
+   - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* in the toolbar, a world level's title is "Bridges of the world 1" with "Stone arch" under it (AC-M20-20). `grid-size` still reads "Grid 0.25 m".
+diff --git a/docs/acceptance/M19-usability.md b/docs/acceptance/M19-usability.md
+index ec7f6eb..b116ce4 100644
+--- a/docs/acceptance/M19-usability.md
++++ b/docs/acceptance/M19-usability.md
+@@ -87,6 +87,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
+   - **Rule:** a new `Builder` opens at 0.5 m when its level's `gridSpacing` is 1, and at the level's `gridSpacing` when that's 0.5 or 0.25. Any other spacing opens on 0.5 m. *(Q8.)*
+   - **Logic:** `new Builder(new Editor(level)).gridSize` is 0.5 for each of the ten main levels and the sandbox, and 0.25 for the Stone arch and the Stone viaduct. No level file's `gridSpacing` changes (a test compares every level's `gridSpacing` with today's).
+   - **Browser:** opening First crossing shows "Grid 0.5 m" on `grid-size`; pressing it gives 0.25 m, then 1 m, then 0.5 m. A new visit to the level (AC-M13-06) opens on 0.5 m again, whatever you chose before.
++  - *Revised 2026-12-24 (the View button, [M20a-toolbar.md](M20a-toolbar.md); the user agreed):* the text of `grid-size` is "View grid 0.5 m", with the size hidden from sight, and you choose a size from its menu.
+   - **Snap by touch:** on the iPad project at First crossing's opening zoom, a tap at the screen point of (2.5, 1.5) starts a member at (2.5, 1.5), not at a 1 m point.
+   - **Test helpers:** `tests/support/ui-only.ts` sets the grid it needs by reading `grid-size` and pressing it until it reads the size wanted, never by counting presses.
+   - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* `grid-size` keeps its words, for screen readers, but pressing it opens the grid menu, where you choose the size (AC-M20-22). **G** still steps through the sizes.
+diff --git a/docs/acceptance/M20a-toolbar.md b/docs/acceptance/M20a-toolbar.md
+index e4bc1a9..b9670b0 100644
+--- a/docs/acceptance/M20a-toolbar.md
++++ b/docs/acceptance/M20a-toolbar.md
+@@ -12,6 +12,13 @@
+ 
+ **Out:** physics, scoring, stars, unlocking, the replay and the saved progress. Test mode's bar, the win panel and the hint panel (M20b). The opening and the level selection (M20c). The Force Analysis step of the guide, and what any control does.
+ 
++*Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* Undo and Redo were hard to find without a border, and Fit view stood out though it's rarely used. So:
++- **Undo and Redo** have the outline and the lip, like the other buttons. **Clear** still has none, so it doesn't invite an accidental press.
++- **View** (`grid-size`) takes the place of Fit view and its arrow. It opens a menu with **Fit view** at the top, then the three grid sizes.
++- **During a test** nothing changes: Fit view is its own button in the Test bar.
++
++AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "the arrow", read "View". Picture: `docs/design/mockups/toolbar-undo-options.png` (option A).
++
+ ## Already agreed (the user, 2026-12-23)
+ 1. The combined toolbar: the grouping from design B2, with B1's outlined buttons.
+ 2. Room for long level names on the iPad, and more space between Test and the budget.
+@@ -35,6 +42,7 @@
+ - **Kept test IDs:** all of them, including `grid-size` (now the arrow), `fit-view`, `hud-cost`, `hud-budget`, `hud-members`, `hud-over-budget`, `level-title` and `level-pack-label`. **Kept classes:** `.top-bar`, `.toolbar`, `.hud`. `.toolbar` holds every toolbar button. The title and the HUD may sit inside it.
+ - **New test IDs:** `grid-menu`; `grid-0.25`, `grid-0.5` and `grid-1` (its choices); `grid-note` (the message); `hud-left`; `hud-bar`, whose first child is the filled part.
+ - **`grid-size` keeps its words:** its text is "Grid 0.5 m", "Grid 0.25 m" or "Grid 1 m", as today, partly hidden from sight. So the tests that read it, and screen readers, still get the size.
++  - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* its text is "View grid 0.5 m" (or 0.25 or 1), with the size hidden from sight.
+ - **`hudModel`** (`src/ui/hud.ts`, no DOM) adds `left`, `over` (both text) and `used` (0 to 100).
+ - **`Builder.setGrid(size)`** sets the grid. `cycleGrid()` and **G** stay.
+ - **`Game.gridNote`** *(added with the tests, 2026-12-23)*: the message for this visit, `'first'` (the full one), `'again'` (the reminder) or `''` (none). It's worked out when a level opens. What has been shown is remembered outside `bridge-game.progress`.
+@@ -48,6 +56,7 @@
+ - **AC-M20-17** `[Browser]` (agreed 1, 3; revises AC-M19-06, 08). **Where everything is.**
+   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* this is for Build. During a test, on the result panel and in the replay, AC-M20-28 says what's shown.
+   - **Row 1:** Levels, the level's title, Undo, Redo, Clear, Fit view with the grid arrow joined to it; then, at the right, Force Analysis, Hint, Speed, Test.
++  - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* row 1 has **View** instead of Fit view and its arrow. In Test mode, Fit view works from the Test bar and View doesn't.
+   - **Row 2:** Build, Select, Erase; the materials; Lay road, Mirror, Cancel's place; then, at the right, the budget, under Test.
+   - **Tab** goes through the buttons in that order. A hidden Cancel is skipped.
+   - **The sandbox:** the first button reads Menu, and the vehicle picker sits in Hint's place. Hint isn't there, because the sandbox has no hints.
+@@ -58,6 +67,7 @@
+ - **AC-M20-18** `[Browser]` (agreed 1, 4; revises AC-M14-31, 33, 43). **How it looks.**
+   - Buttons are white with a 2 px ink outline, the lip and 8 px corners. Test is grape, with larger words, and at least 88 px wide. What's on has the grape tint and outline, as now.
+   - **Undo, Redo and Clear** have no visible outline or lip. They keep their size, press and greyed-out look, and Tab shows the focus on them as clearly as on the others.
++  - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* only **Clear** has no outline or lip. Undo and Redo look like the other buttons. View has the down chevron after its word, and all four corners are 8 px. In the menu, Fit view's icon is 16 px.
+   - **Icons:** Levels and Menu have the left chevron. Undo, Redo and Fit view get an icon each. All are drawn like the rest: 14 px, ink, hidden from screen readers. No icon stands alone without words except the grid arrow at 0.5 m.
+   - **Text:** button labels are at least 11.5 px at weight 600, and other toolbar text is at least 11.5 px. Contrast is at least 4.5:1.
+   - **No amber or green** in the toolbar except the material swatches. The over-budget red is `#b3261e`. *Measured 2026-12-23: 6.5:1 on white, and ΔE 11.8 from the nearest stress colour (the limit is 10). Today's red, `#d32f2f`, is only 4.6 away.*
+@@ -108,6 +118,7 @@
+ 
+ - **AC-M20-22** `[Browser]` (agreed 3; revises AC-M3-16, AC-M19-04). **The grid menu.**
+   - Pressing the arrow (`grid-size`) opens a small panel under it: "Grid spacing", with **0.25 m**, **0.5 m** and **1 m**. The size in use is marked as on.
++  - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* the button is **View**, and **Fit view** is at the top of the panel, above the sizes. Pressing it frames the scene and closes the panel. The button never shows the size, so it looks the same at all three. Its tooltip is "Fit view, and grid size (G)". This replaces what's said below about the arrow's look, its tooltip and Fit view.
+   - **Choosing one** sets the grid, closes the panel and draws the new grid at once. It's not an undo step, and a piece being placed stays in hand.
+   - **The arrow** shows only the arrow at 0.5 m, and the size with the arrow at 0.25 m and 1 m. Its width never changes. Its tooltip is still "Grid size (G)".
+   - **G** still steps 0.5, 0.25, 1, 0.5 m, with the panel open or closed. The panel follows.
+@@ -118,6 +129,7 @@
+ 
+ - **AC-M20-23** `[Browser]` (agreed 3). **Closing it, and using it without a mouse.**
+   - **Escape** closes the panel and does nothing else: a piece being placed, or a selection, stays. A second Escape works as today.
++  - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* choosing Fit view closes it too. By keyboard, Fit view comes just before the sizes. To a screen reader the button is "View grid 0.25 m" (or 0.5 or 1), and "Grid spacing" is the group of three sizes.
+   - **A click or tap on the scene** closes the panel and does nothing else: no joint, piece, pier or selection. *(Answer 4)*
+   - **A click or tap on another button** closes the panel, and the button does its job. Pressing the arrow again closes it.
+   - It also closes when a test starts, a dialog or the compare view opens, you leave the level, or the window changes size.
+@@ -125,6 +137,7 @@
+   - **Screen readers:** the arrow is "Grid 0.25 m", with `aria-expanded` true or false. The panel is a group named "Grid spacing", and each size says whether it's on (`aria-pressed`).
+ 
+ - **AC-M20-24** `[Logic]` + `[Browser]` (agreed 3). **The grid is introduced once, where it matters.**
++  - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* the message now ends "You can change it under **View**."
+   - **At the first level that opens on 0.25 m** (the Stone arch, for a player going in order), under the level's description: "This level starts with a finer **0.25 m grid**. You can change it with the arrow beside **Fit view**."
+   - **At each other level that opens on 0.25 m** (the Stone viaduct), the first time only: "This level starts on the **0.25 m grid** too." *(exact words: check in play-test)*
+   - It stays for that visit, and isn't there on the next visit or after a reload. *(Answer 2)*
+@@ -141,6 +154,7 @@
+   - The guide's card covers no toolbar button and no mark on the bridge, at the four main sizes.
+   - **Every name of a toolbar control** in the hints, level notes, guide and diagnosis cards is a button you can see in the toolbar with exactly those words. No text mentions a "Grid" button.
+   - The message "You can change it with the arrow beside **Fit view**" is true: the arrow is visible at 0.25 m.
++  - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* the same goes for "You can change it under **View**".
+ 
+ - **AC-M20-26** `[Build]` (AC-M14-27). **Size.** The single file is at most **6,000 bytes** larger than `main` before this slice, and at most **398,000 bytes**. The overall limit stays 430,000. *Revised 2026-12-23 (M20b; the user agreed): the 398,000 is now 400,000.* *Revised 2026-12-24 (M21; the user agreed): M21 may add 2,500 bytes, so the growth this size test allows over `main` before M20a goes up by that much, to 12,100.*
+   - *Measured 2026-12-23:* `npm run build:single` gives 370,498 bytes on `main`, and **375,893 (+5,395)** with a throwaway version of the whole slice. It had everything above except opening a folded rail and shortening a very long name, so about 600 bytes are left for those and for play-test fixes.
+diff --git a/docs/design/mockups/toolbar-undo-options.png b/docs/design/mockups/toolbar-undo-options.png
+new file mode 100644
+index 0000000..1c2a98b
+Binary files /dev/null and b/docs/design/mockups/toolbar-undo-options.png differ
+diff --git a/src/ui/grid-menu.ts b/src/ui/grid-menu.ts
+index 3c15765..4415dd3 100644
+--- a/src/ui/grid-menu.ts
++++ b/src/ui/grid-menu.ts
+@@ -1,20 +1,25 @@
+-// The grid menu under the arrow beside Fit view (M20a, AC-M20-22 and 23). DOM.
++// The View menu: Fit view, and the grid's sizes (M20a, AC-M20-22 and 23). DOM.
+ import { GRID_SIZES, type Builder } from './builder';
+ 
+ export interface GridMenu {
++  /** Put Fit view back at its top, after a test had it in the Test bar. */
++  takeFit(): void;
+   /** Show the size in use; close if something else has taken the screen. */
+   update(away: boolean): void;
+   dispose(): void;
+ }
+ 
+-export function mountGridMenu(root: HTMLElement, arrow: HTMLButtonElement, builder: () => Builder): GridMenu {
++export function mountGridMenu(root: HTMLElement, arrow: HTMLButtonElement, fit: HTMLButtonElement, builder: () => Builder): GridMenu {
+   const menu = document.createElement('div');
+   menu.className = 'grid-menu';
+   menu.dataset.testid = 'grid-menu';
+-  menu.setAttribute('role', 'group');
+-  menu.setAttribute('aria-label', 'Grid spacing');
+   menu.hidden = true;
+-  menu.append(Object.assign(document.createElement('span'), { textContent: 'Grid spacing' }));
++  const group = document.createElement('div');
++  group.setAttribute('role', 'group');
++  group.setAttribute('aria-label', 'Grid spacing');
++  group.append(Object.assign(document.createElement('span'), { textContent: 'Grid spacing' }));
++  menu.append(fit, group);
++  fit.addEventListener('click', () => open(false));
+   const sizes = [...GRID_SIZES].reverse().map((size) => {
+     const b = document.createElement('button');
+     b.type = 'button';
+@@ -25,7 +30,7 @@ export function mountGridMenu(root: HTMLElement, arrow: HTMLButtonElement, build
+       builder().setGrid(size);
+       open(false);
+     };
+-    menu.append(b);
++    group.append(b);
+     return [size, b] as const;
+   });
+   root.append(menu);
+@@ -40,7 +45,7 @@ export function mountGridMenu(root: HTMLElement, arrow: HTMLButtonElement, build
+     if (yes) {
+       mark();
+       const r = arrow.getBoundingClientRect();
+-      menu.style.left = `${Math.max(0, r.left - 80)}px`;
++      menu.style.left = `${r.left}px`;
+       menu.style.top = `${r.bottom + 4}px`;
+     } else if (focused) arrow.focus();
+   }
+@@ -72,6 +77,7 @@ export function mountGridMenu(root: HTMLElement, arrow: HTMLButtonElement, build
+   window.addEventListener('resize', resize);
+ 
+   return {
++    takeFit: () => menu.prepend(fit),
+     update(away) {
+       if (away) open(false);
+       else if (!menu.hidden) mark();
 diff --git a/src/ui/level-select.ts b/src/ui/level-select.ts
-index 443bd7b..762e0c6 100644
+index 443bd7b..bda33e3 100644
 --- a/src/ui/level-select.ts
 +++ b/src/ui/level-select.ts
 @@ -4,7 +4,7 @@ import type { Game } from '../game';
@@ -11,31 +186,327 @@ index 443bd7b..762e0c6 100644
  import { drawPictures, pictureOf } from './level-pictures';
  import { PLAY, button, el } from './opening';
  import { selectorScene } from './opening-scene';
-@@ -25,6 +25,10 @@ export function mountLevelSelect(game: Game): { screen: HTMLElement; update(show
+@@ -24,7 +24,11 @@ export function mountLevelSelect(game: Game): { screen: HTMLElement; update(show
+   const screen = el('div', { class: 'screen levels', 'data-testid': 'level-select', role: 'dialog', 'aria-label': 'Choose a level' });
    const scenery = el('div', { class: 'scenery', 'data-testid': 'screen-scenery' });
    const back = iconise(button('level-select-back', 'Menu', () => game.back()));
-   const keyLine = iconise(el('p', { class: 'level-select-key', 'data-testid': 'level-select-key' }, 'Earned with help: pass on your own to fill it in.'));
+-  const keyLine = iconise(el('p', { class: 'level-select-key', 'data-testid': 'level-select-key' }, 'Earned with help: pass on your own to fill it in.'));
++  const keyLine = el('p', { class: 'level-select-key', 'data-testid': 'level-select-key' }, 'Earned with help: pass on your own to fill it in.');
 +  // The same half-filled star as on the cards below it, not an outline.
 +  const half = starSvg('assisted', ICON_PX.other);
-+  half.dataset.icon = 'star-half';
-+  keyLine.querySelector('svg')!.replaceWith(half);
++  half.setAttribute('data-icon', 'star-half');
++  keyLine.prepend(half);
    const head = el('div', { class: 'level-head' });
    head.append(back, el('h1', {}, 'Choose a level'), keyLine);
    const packsEl = el('div', { class: 'level-packs' });
+diff --git a/src/ui/styles.css b/src/ui/styles.css
+index 75e2edb..3d83785 100644
+--- a/src/ui/styles.css
++++ b/src/ui/styles.css
+@@ -77,8 +77,6 @@
+   color: var(--ink);
+ }
+ 
+-#ui .toolbar [data-testid='undo'],
+-#ui .toolbar [data-testid='redo'],
+ #ui .toolbar [data-testid='clear-design'] {
+   border-color: transparent;
+   box-shadow: none;
+@@ -93,9 +91,6 @@
+ #ui .toolbar [data-testid='levels-button'] {
+   width: 76px;
+ }
+-#ui .toolbar [data-testid='grid-size'] {
+-  width: 72px;
+-}
+ #ui .toolbar [data-testid='hint-button'],
+ #ui .toolbar select {
+   width: 112px;
+@@ -104,18 +99,7 @@
+   width: 140px;
+ }
+ 
+-/* Fit view and the grid's arrow, joined. */
+-#ui .split {
+-  display: flex;
+-}
+-#ui .toolbar .split [data-testid='fit-view'] {
+-  border-radius: 8px 0 0 8px;
+-}
+-#ui .toolbar .split [data-testid='grid-size'] {
+-  border-radius: 0 8px 8px 0;
+-  margin-left: -2px;
+-}
+-
++/* Fit view, then the grid's sizes. */
+ #ui .grid-menu {
+   position: fixed;
+   display: grid;
+@@ -130,9 +114,20 @@
+   pointer-events: auto;
+   z-index: 31;
+ }
+-#ui .grid-menu span {
++#ui .grid-menu > div {
++  display: contents;
++}
++#ui .grid-menu span,
++#ui .grid-menu [data-testid='fit-view'] {
+   grid-column: 1 / -1;
+ }
++#ui .grid-menu [data-testid='fit-view'] {
++  justify-content: center;
++}
++#ui .grid-menu svg {
++  width: 16px;
++  height: 16px;
++}
+ 
+ /* Read, but not seen. */
+ #ui .sr {
+@@ -239,9 +234,6 @@
+   #ui .toolbar [data-testid='levels-button'] {
+     width: 70px;
+   }
+-  #ui .toolbar [data-testid='grid-size'] {
+-    width: 72px;
+-  }
+   #ui .toolbar [data-testid='hint-button'],
+   #ui .toolbar select {
+     width: 102px;
 diff --git a/src/ui/toolbar.ts b/src/ui/toolbar.ts
-index f993bf2..ca87b73 100644
+index f993bf2..e889871 100644
 --- a/src/ui/toolbar.ts
 +++ b/src/ui/toolbar.ts
-@@ -194,7 +194,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
-   let swapped: { time: number; x: number; y: number } | null = null;
-   const onPress = (e: MouseEvent) => {
-     if (swapped && e.detail && Math.hypot(e.clientX - swapped.x, e.clientY - swapped.y) <= 24) {
--      const pointer = (e as PointerEvent).pointerType;
-+      // Safari's clicks don't say before 18.2, so go by the last press.
-+      const pointer = (e as PointerEvent).pointerType || b().pointerType;
-       if (pointer === 'touch' || pointer === 'pen' ? e.timeStamp - swapped.time < 400 : e.detail > 1) return e.stopPropagation();
+@@ -93,13 +93,11 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+   });
+   const mirror = button('mirror-toggle', 'Mirror', () => b().toggleMirror());
+   mirror.title = 'Mirror tool (M): also place the reflected member';
+-  // The arrow beside Fit view: it says the size in use, hidden from sight at the usual 0.5 m (AC-M20-22).
+-  const grid = button('grid-size', '', () => {});
+-  grid.title = 'Grid size (G)';
+-  const gridWord = el('span', { class: 'sr' }, 'Grid ');
+-  const gridValue = el('span');
+-  grid.append(gridWord, gridValue, icon('chevron-down', ICON_PX.toolbar));
+-  const gridMenu = mountGridMenu(root, grid, b);
++  // View opens a menu with Fit view and the grid's sizes; to a screen reader it also says the size in use (AC-M20-22).
++  const grid = button('grid-size', 'View', () => {});
++  grid.title = 'Fit view, and grid size (G)';
++  const gridValue = el('span', { class: 'sr' });
++  grid.append(gridValue, icon('chevron-down', ICON_PX.toolbar));
+   const cancelPlacing = iconise(button('cancel-placement', 'Cancel', () => b().cancel()), ICON_PX.toolbar);
+   cancelPlacing.title = 'Stop placing this member (Esc)';
+   const erase = iconise(button('tool-erase', 'Erase', () => b().setTool('erase')), ICON_PX.toolbar);
+@@ -109,6 +107,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+   analysis.title = 'Force Analysis (F): see tension and compression; select a joint for its free body diagram';
+   const fit = iconise(button('fit-view', 'Fit view', () => root.dispatchEvent(new CustomEvent('fit-view'))), ICON_PX.toolbar);
+   fit.title = 'Frame the whole scene again';
++  const gridMenu = mountGridMenu(root, grid, fit, b);
+   const clear = button('clear-design', 'Clear', () => game.clearDesign());
+   clear.title = 'Clear the whole bridge (asks first; Undo brings it back)';
+   const hint = button('hint-button', 'Hint', () => (game.hintsRevealed() >= HINT_COUNT ? root.dispatchEvent(new CustomEvent('show-hints')) : game.revealHint()));
+@@ -131,14 +130,12 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+   // Two rows, each with a left and a right group, in Tab order (AC-M20-17).
+   const title = el('div', { class: 'level-title', 'data-testid': 'level-title' });
+   const hud = el('div', { class: 'hud', 'aria-live': 'polite' });
+-  const split = el('span', { class: 'split' });
+-  split.append(fit, grid);
+   const end = el('span', { class: 'tb-end' });
+   end.append(analysis, hint, vehicle, startSpeed, testStart);
+   const rows = [el('div', { class: 'tb-row' }), el('div', { class: 'tb-row' })];
+   const sep = () => el('span', { class: 'sep', 'aria-hidden': 'true' });
+   const lastSep = sep();
+-  rows[0].append(levelsBtn, title, undo, redo, clear, split, end);
++  rows[0].append(levelsBtn, title, undo, redo, clear, grid, end);
+   rows[1].append(toolBuild, toolSelect, erase, sep(), ...materials.filter((_, i) => MAIN_BUTTONS.includes(MATERIAL_IDS[i])), lastSep, road, mirror, cancelPlacing, hud);
+   bar.append(...rows);
+   const buildControls = [toolBuild, toolSelect, erase, mirror, grid, analysis, testStart, startSpeed];
+@@ -224,7 +221,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+       clock.after(title, fit);
+     } else if (!inTest && title.parentElement === simBar) {
+       levelsBtn.after(title);
+-      split.prepend(fit);
++      gridMenu.takeFit();
      }
-     const swaps = (e.target as Element).closest('[data-testid="test-start"], [data-testid="sim-reset"]');
+     bar.hidden = !building || testing;
+     simBar.hidden = !inTest;
+@@ -277,8 +274,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+       btn.setAttribute('aria-pressed', String(allowed && builder.material === id));
+     });
+     mirror.setAttribute('aria-pressed', String(game.editor.mirror));
+-    setText(gridValue, `${builder.gridSize} m`);
+-    gridValue.className = builder.gridSize === 0.5 ? 'sr' : '';
++    setText(gridValue, ` grid ${builder.gridSize} m`);
+     gridMenu.update(!building || testing || game.compareOpen || game.modalOpen || menuLevel !== level);
+     menuLevel = level;
+     road.disabled = testing || game.compareOpen || !game.editor.canLayRoad;
+@@ -329,7 +325,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+         const p = el('p', { 'data-testid': 'grid-note' });
+         p.innerHTML =
+           game.gridNote === 'first'
+-            ? 'This level starts with a finer <b>0.25&nbsp;m&nbsp;grid</b>. You can change it with the arrow beside <b>Fit view</b>.'
++            ? 'This level starts with a finer <b>0.25&nbsp;m&nbsp;grid</b>. You can change it under <b>View</b>.'
+             : 'This level starts on the <b>0.25&nbsp;m&nbsp;grid</b> too.';
+         levelNote.append(p);
+       }
+diff --git a/tests/acceptance/m13/layout.spec.ts b/tests/acceptance/m13/layout.spec.ts
+index 3af7cc2..0603a91 100644
+--- a/tests/acceptance/m13/layout.spec.ts
++++ b/tests/acceptance/m13/layout.spec.ts
+@@ -25,6 +25,7 @@ import { runTest, useDesign } from '../../support/loop';
+ import { startLevelById } from '../../support/level-by-id';
+ import { expectFramed, expectFreeAtLeast, expectLayoutClean, openAt, region } from '../../support/m13-browser';
+ import { frozenBundledJson, useFrozenRivers } from '../../support/m16-frozen-browser';
++import { fitView } from '../../support/grid'; // Revised 2026-12-24 (the View button; the user agreed)
+ 
+ const build = useTestBuild();
+ useFrozenRivers();
+@@ -184,7 +185,7 @@ for (const [name, size, dims] of VIEWPORTS) {
+       await page.keyboard.press('ArrowLeft');
+       l = await layout(page);
+       expect(l.autoFrame, 'you moved the camera').toBe(false);
+-      await byTestId(page, 'fit-view').click();
++      await fitView(page);
+       l = await layout(page);
+       expect(l.autoFrame).toBe(true);
+       expectFramed(l, 'after Fit view');
+diff --git a/tests/acceptance/m13/touch.spec.ts b/tests/acceptance/m13/touch.spec.ts
+index a18ee24..7963537 100644
+--- a/tests/acceptance/m13/touch.spec.ts
++++ b/tests/acceptance/m13/touch.spec.ts
+@@ -29,7 +29,10 @@ test.describe('AC-M13-24: iPad landscape', () => {
+     await revealTo(page, 4, 'tap');
+     await showGuide(page, 'full', 'tap');
+     await byTestId(page, 'why-toggle').tap();
+-    await touchable(page, ['fit-view', 'left-rail-toggle']);
++    await touchable(page, ['grid-size', 'left-rail-toggle']);
++    await byTestId(page, 'grid-size').tap(); // Revised 2026-12-24 (the View button; the user agreed): Fit view is in its menu
++    await touchable(page, ['fit-view']);
++    await byTestId(page, 'grid-size').tap();
+     if (await byTestId(page, 'hint-more').isVisible()) await touchable(page, ['hint-more']);
+     await byTestId(page, 'analysis-toggle').tap();
+     await touchable(page, ['analysis-mode-scaled', 'analysis-mode-capacity']);
+diff --git a/tests/acceptance/m14/chrome-buttons.spec.ts b/tests/acceptance/m14/chrome-buttons.spec.ts
+index e5af13b..2054917 100644
+--- a/tests/acceptance/m14/chrome-buttons.spec.ts
++++ b/tests/acceptance/m14/chrome-buttons.spec.ts
+@@ -59,11 +59,10 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+           const where = `${state}: ${id}`;
+           const s = f.style;
+           const inToolbar = toolbarIds.has(f.testid);
+-          // M20a revision: 8 px in the toolbar. This reads the top left corner, where the grid arrow joins Fit view (all four: AC-M20-18's test).
+-          const radius = !inToolbar ? '10px' : id === 'grid-size' ? '0px' : '8px';
++          const radius = inToolbar ? '8px' : '10px'; // M20a revision
+           expect(s.radius, `${where}: corners`).toBe(radius);
+           for (const side of ['borderTop', 'borderRight', 'borderBottom', 'borderLeft'] as const) expect(s[side].split(' ')[0], `${where}: ${side} width`).toBe('2px');
+-          if (inToolbar && ['undo', 'redo', 'clear-design'].includes(id)) continue; // M20a revision: no outline or lip (AC-M20-18)
++          if (inToolbar && id === 'clear-design') continue; // Revised 2026-12-24 (the View button; the user agreed): only Clear has no outline or lip (AC-M20-18)
+           if (f.disabled) {
+             disabled++;
+             expect(s.opacity, `${where}: disabled opacity`).toBe('0.4');
+@@ -177,21 +176,21 @@ test('AC-M14-31: pressing a button sinks it 2 px and shrinks the lip, and nothin
+   expect((await read('undo')).transform, 'a disabled button does not move').toBe('none');
+   await release();
+ 
+-  const before = await read('fit-view');
++  const before = await read('grid-size');
+   expect(before.shadow, 'resting lip').toBe(LIP);
+-  await press('fit-view');
+-  await expect.poll(async () => (await read('fit-view')).transform, 'sinks 2 px').toBe('matrix(1, 0, 0, 1, 0, 2)');
+-  const down = await read('fit-view');
++  await press('grid-size');
++  await expect.poll(async () => (await read('grid-size')).transform, 'sinks 2 px').toBe('matrix(1, 0, 0, 1, 0, 2)');
++  const down = await read('grid-size');
+   expect(down.shadow, 'the lip shrinks to 1 px').toBe(LIP_PRESSED);
+   expect([down.top, down.left], 'layout position unchanged').toEqual([before.top, before.left]);
+   expect(near(down.box.y - before.box.y, 2, 0.1), 'drawn 2 px lower').toBe(true);
+   await release();
+-  await expect.poll(async () => (await read('fit-view')).transform, 'comes back up').toBe('none');
++  await expect.poll(async () => (await read('grid-size')).transform, 'comes back up').toBe('none');
+ 
+   await page.emulateMedia({ reducedMotion: 'reduce' });
+-  await press('fit-view');
+-  await expect.poll(async () => (await read('fit-view')).shadow, 'reduced motion: the lip still shrinks').toBe(LIP_PRESSED);
+-  const calm = await read('fit-view');
++  await press('grid-size');
++  await expect.poll(async () => (await read('grid-size')).shadow, 'reduced motion: the lip still shrinks').toBe(LIP_PRESSED);
++  const calm = await read('grid-size');
+   expect(calm.transform, 'reduced motion: no movement').toBe('none');
+   expect([calm.top, calm.left], 'layout position unchanged').toEqual([before.top, before.left]);
+   await release();
+diff --git a/tests/acceptance/m14/chrome-fit.spec.ts b/tests/acceptance/m14/chrome-fit.spec.ts
+index 1dfc816..3519e45 100644
+--- a/tests/acceptance/m14/chrome-fit.spec.ts
++++ b/tests/acceptance/m14/chrome-fit.spec.ts
+@@ -75,7 +75,7 @@ for (const vp of VIEWPORTS) {
+       const idle = await boxes();
+       expect(Object.keys(idle).length, 'fixture check: toolbar controls').toBeGreaterThan(10);
+       // Revised 2026-12-09 (M14e1 build; the user agreed): read a button that is off (the Build tool is on, so its border is grape).
+-      const [restyled] = await factsOf(page, '[data-testid="fit-view"]');
++      const [restyled] = await factsOf(page, '[data-testid="grid-size"]');
+       expect(restyled.style.borderTop, 'fixture check: restyled (M14e1)').toBe('2px solid rgb(30, 27, 46)');
+       const same = async (where: string) => {
+         const now = await boxes();
+@@ -149,7 +149,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+       await expect(byTestId(page, 'analysis-bar')).toBeVisible();
+       await expect(byTestId(page, 'hint-button')).toHaveText('No more hints');
+       // Revised 2026-12-09 (M14e1 build; the user agreed): read a button that is off (the Build tool is on, so its border is grape).
+-      const [restyled] = await factsOf(page, '[data-testid="fit-view"]');
++      const [restyled] = await factsOf(page, '[data-testid="grid-size"]');
+       expect(restyled.style.borderTop, 'fixture check: restyled (M14e1)').toBe('2px solid rgb(30, 27, 46)');
+       const { right, rows } = await toolbarRows(page);
+       expect(rows.length, 'two rows').toBe(2);
+@@ -172,7 +172,7 @@ test.describe('iPad touch', () => {
+     let reachable = 0;
+     await walkAll(page, build.url(), V_IPAD.size, async (state: StateName) => {
+       // Revised 2026-12-09 (M14e1 build; the user agreed): read a button that is off and not a main action (those borders are grape).
+-      const [restyled] = await factsOf(page, '#ui button:not(.level-tile):not([aria-pressed="true"]):not(.primary):not([data-testid="undo"]):not([data-testid="redo"]):not([data-testid="clear-design"])'); // M20a revision: those three have no outline
++      const [restyled] = await factsOf(page, '#ui button:not(.level-tile):not([aria-pressed="true"]):not(.primary):not([data-testid="clear-design"])'); // Revised 2026-12-24 (the View button; the user agreed): only Clear has no outline
+       expect(restyled.style.borderTop, `${state}: fixture check: restyled (M14e1)`).toBe('2px solid rgb(30, 27, 46)');
+       // Behind a dialog's dim the screen's controls can't be reached (that is what the dim is for): there, only the dialog's own.
+       const modal = state === 'clear-dialog' ? 'clear-confirm' : state === 'hint-dialog' ? 'hint-confirm' : null;
+diff --git a/tests/acceptance/m14/chrome-icons.spec.ts b/tests/acceptance/m14/chrome-icons.spec.ts
+index 3deb72e..9efec16 100644
+--- a/tests/acceptance/m14/chrome-icons.spec.ts
++++ b/tests/acceptance/m14/chrome-icons.spec.ts
+@@ -156,7 +156,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+         }
+         // Tooltips are unchanged (the hint button's title is AC-M14-35's).
+         for (const [id, title] of Object.entries(TITLES[state] ?? {})) {
+-          if (id === 'hint-button' || id === 'delete') continue; // M19a revision: no Delete button
++          if (id === 'hint-button' || id === 'delete' || id === 'grid-size') continue; /* Revised 2026-12-24 (the View button; the user agreed): its new title is AC-M20-22's */ // M19a revision: no Delete button
+           if (id === 'sim-play' || (id.startsWith('sim-') && state !== 'test')) continue; // M20b revision: one button with Pause; they go once the result is up
+           // Revised 2026-12-09 (M14e1 build; the user agreed): titles.json kept the last control per id, so read the last.
+           const now = await byTestId(page, id).last().getAttribute('title');
+diff --git a/tests/acceptance/m14/flag-frame.spec.ts b/tests/acceptance/m14/flag-frame.spec.ts
+index 4982c2a..87c44f4 100644
+--- a/tests/acceptance/m14/flag-frame.spec.ts
++++ b/tests/acceptance/m14/flag-frame.spec.ts
+@@ -8,13 +8,14 @@
+ // read from two worldToScreen points 1 m apart), and the cloth, if you look, is flagClothPx wide (checked in flag-frame.test.ts, not here).
+ // Probed 2026-12-08 (`flag.spec.ts`, pass 2): today the clearance there is 17.8 px (the zoom x 1 m), so the cloth is cut by 6.2 px.
+ import { expect, test, type Page } from '@playwright/test';
+-import { byTestId, useTestBuild } from '../../support/game';
++import { useTestBuild } from '../../support/game';
+ import type { LayoutInfo } from '../../support/hook-m13';
+ import { layoutE } from '../../support/hook-m14e';
+ import { bundledLevelJson } from '../../support/level-by-id';
+ import { expectFramed, openAt } from '../../support/m13-browser';
+ import { flagRoom } from '../../support/m14e-flag';
+ import { IPAD_LANDSCAPE } from '../../support/touch';
++import { fitView } from '../../support/grid'; // Revised 2026-12-24 (the View button; the user agreed)
+ 
+ const build = useTestBuild();
+ test.use({ hasTouch: true });
+@@ -52,7 +53,7 @@ test('AC-M14-38: on Last crossing on the iPad the pole has at least max(30, clot
+   await expect.poll(async () => (await layoutE(page)).autoFrame, { message: 'you moved the camera' }).toBe(false);
+   const moved = await framing(page, goalX);
+   expect(moved.clear, 'fixture check: the camera really moved').not.toBeCloseTo(f.clear, 0);
+-  await byTestId(page, 'fit-view').click();
++  await fitView(page);
+   await expect.poll(async () => (await layoutE(page)).autoFrame).toBe(true);
+   f = await framing(page, goalX);
+   expect(f.clear, `the pole's clearance after Fit view (${f.clear.toFixed(1)} px, wanted ${f.room.toFixed(1)})`).toBeGreaterThanOrEqual(f.room - 0.5);
 diff --git a/tests/acceptance/m14/stars-draw.spec.ts b/tests/acceptance/m14/stars-draw.spec.ts
 index 14278d5..3787f16 100644
 --- a/tests/acceptance/m14/stars-draw.spec.ts
@@ -51,35 +522,652 @@ index 14278d5..3787f16 100644
  
    // AC-M14-33's glyph scan, widened to every tile's star row (and the key line): no ★ ☆ ◐ 🔒.
    const rows = await page.locator('[data-testid="level-tile"], [data-testid="level-select-key"]').evaluateAll((els) => els.map((e) => e.textContent ?? '')); // M20c2 revision: whole cards
-diff --git a/tests/acceptance/m20/test-bar-controls.spec.ts b/tests/acceptance/m20/test-bar-controls.spec.ts
-index 32c2098..c4e8546 100644
---- a/tests/acceptance/m20/test-bar-controls.spec.ts
-+++ b/tests/acceptance/m20/test-bar-controls.spec.ts
-@@ -89,6 +89,27 @@ for (const view of MAIN_VIEWS) {
-       await expect(byTestId(page, 'test-start')).toBeVisible();
+diff --git a/tests/acceptance/m14/sun-place.spec.ts b/tests/acceptance/m14/sun-place.spec.ts
+index 1a09c94..1ef352b 100644
+--- a/tests/acceptance/m14/sun-place.spec.ts
++++ b/tests/acceptance/m14/sun-place.spec.ts
+@@ -17,6 +17,7 @@ import { discGap, discInside } from '../../support/m14e-disc';
+ import { bundledLevelJson } from '../../support/level-by-id';
+ import { openAt } from '../../support/m13-browser';
+ import { useDesign } from '../../support/loop';
++import { fitView } from '../../support/grid'; // Revised 2026-12-24 (the View button; the user agreed)
+ 
+ const build = useTestBuild();
+ const RADIUS = 26;
+@@ -88,7 +89,7 @@ test('AC-M14-39: Soft ground, rail collapsed: the sun moved up, is placed and cl
+   expect(reopened.sun!.at, 'opening the rail leaves the sun where it was').toEqual(first.sun!.at);
+ 
+   // Fit view frames the scene in the new free rectangle, and places the sun again: at 88% of the new width.
+-  await byTestId(page, 'fit-view').click();
++  await fitView(page);
+   await expect.poll(async () => (await layoutE(page)).autoFrame).toBe(true);
+   await expect.poll(async () => (await layoutE(page)).sunPlacedAt?.x, { message: 'Fit view placed the sun again' }).not.toBeCloseTo(first.placed!.x, 0);
+   const fitted = await expectPlaced(page, 'after Fit view');
+diff --git a/tests/acceptance/m18/stone-arch-touch.spec.ts b/tests/acceptance/m18/stone-arch-touch.spec.ts
+index efcb577..390dcfb 100644
+--- a/tests/acceptance/m18/stone-arch-touch.spec.ts
++++ b/tests/acceptance/m18/stone-arch-touch.spec.ts
+@@ -18,7 +18,7 @@ import { drawnStructureM18 } from '../../support/hook-m18a2';
+ import { openApp, runTest, screen } from '../../support/loop';
+ import { useSavedProgressOn, WORLD_TITLE } from '../../support/m18-packs';
+ import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
+-import { setGrid } from '../../support/grid'; // M20a revision
++import { setGrid, viewWords } from '../../support/grid'; // M20a revision
+ 
+ const build = useTestBuild();
+ test.use(IPAD);
+@@ -73,7 +73,7 @@ test('AC-M18-14: the toolbar’s material buttons are exactly Road and Stone (no
+ test('AC-M18-14: when the level opens the grid button reads "Grid 0.25 m" and the editor’s grid is 0.25 (Revised 2026-12-19: before, it opened on 1 m)', async ({ page }) => {
+   await (await openStoneArchByTouch(page)).tap();
+   await expect.poll(() => screen(page)).toBe('build');
+-  await expect(byTestId(page, 'grid-size')).toHaveText('Grid 0.25 m');
++  await expect(byTestId(page, 'grid-size')).toHaveText(viewWords(0.25));
+   expect((await editor(page)).gridSize).toBe(0.25);
+   await setGrid(page, 1, 'tap'); // M20a revision: chosen from the menu
+ });
+diff --git a/tests/acceptance/m19/opening-grid.spec.ts b/tests/acceptance/m19/opening-grid.spec.ts
+index 2079c92..338ec18 100644
+--- a/tests/acceptance/m19/opening-grid.spec.ts
++++ b/tests/acceptance/m19/opening-grid.spec.ts
+@@ -10,7 +10,7 @@ import { FIRST_CROSSING } from '../../support/level-ids';
+ import { openAt } from '../../support/m13-browser';
+ import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
+ import { clickDesign } from '../../support/ui-only';
+-import { setGrid } from '../../support/grid'; // M20a revision
++import { setGrid, viewWords } from '../../support/grid'; // M20a revision
+ 
+ const build = useTestBuild();
+ const LAPTOP = { width: 1280, height: 720 };
+@@ -18,7 +18,7 @@ const grid = (page: Page) => byTestId(page, 'grid-size');
+ 
+ test('AC-M19-04: First crossing opens on “Grid 0.5 m”, and the menu gives 0.25 m, 1 m and 0.5 m', async ({ page }) => {
+   await openAt(page, build.url(), LAPTOP, FIRST_CROSSING);
+-  await expect(grid(page)).toHaveText('Grid 0.5 m');
++  await expect(grid(page)).toHaveText(viewWords(0.5));
+   expect((await editor(page)).gridSize).toBe(0.5);
+   for (const size of [0.25, 1, 0.5] as const) await setGrid(page, size); // M20a revision: from the menu
+ });
+@@ -29,7 +29,7 @@ test('AC-M19-04: a new visit opens on 0.5 m again, whatever you chose before', a
+     await setGrid(page, chosen);
+     await byTestId(page, 'levels-button').click();
+     await startLevelById(page, FIRST_CROSSING);
+-    await expect(grid(page)).toHaveText('Grid 0.5 m');
++    await expect(grid(page)).toHaveText(viewWords(0.5));
+   }
+ });
+ 
+@@ -47,7 +47,7 @@ test.describe('by touch', () => {
+ 
+ test('AC-M19-04: the click-driving helper sets 0.5 m by reading the button, from any size', async ({ page }) => {
+   await openAt(page, build.url(), LAPTOP, FIRST_CROSSING);
+-  await expect(grid(page), 'fixture check: the level opens on 0.5 m').toHaveText('Grid 0.5 m');
++  await expect(grid(page), 'fixture check: the level opens on 0.5 m').toHaveText(viewWords(0.5));
+   const anchors = (bundledLevelJson(FIRST_CROSSING) as unknown as { anchors: { id: string; x: number; y: number }[] }).anchors;
+   const screen = new Map<string, { x: number; y: number }>();
+   const points = [...anchors, { id: 'J1', x: 1.5, y: -1 }];
+@@ -57,7 +57,7 @@ test('AC-M19-04: the click-driving helper sets 0.5 m by reading the button, from
+   for (const from of [0.5, 0.25] as const) { // M20a revision
+     await setGrid(page, from);
+     await clickDesign(page, oneMember, anchors, (p) => screen.get(`${p.x},${p.y}`)!);
+-    await expect(grid(page), `from ${from} m`).toHaveText('Grid 0.5 m');
++    await expect(grid(page), `from ${from} m`).toHaveText(viewWords(0.5));
+     expect((await design(page)).joints.map((j) => [j.x, j.y])).toEqual([[1.5, -1]]);
+     await byTestId(page, 'undo').click();
+     await expect.poll(async () => (await design(page)).members.length).toBe(0);
+diff --git a/tests/acceptance/m19/support/slice2-toolbar.ts b/tests/acceptance/m19/support/slice2-toolbar.ts
+index 5cad4a4..340d733 100644
+--- a/tests/acceptance/m19/support/slice2-toolbar.ts
++++ b/tests/acceptance/m19/support/slice2-toolbar.ts
+@@ -5,6 +5,7 @@
+ // 345,663 bytes, 2026-12-22), with the grid at "Grid 0.5 m": { laptop | ipad: { <level id>: { <testid>: box } } } for
+ // First crossing, the sandbox and the Stone arch, at 1280 x 720 (mouse) and 1024 x 768 (touch, DPR 2). "delete" is the old
+ // Delete button's box: the slot Erase and Lay road share.
++// Revised 2026-12-24 (the View button; the user agreed): "grid-size" is View, which starts where Fit view did. No other box changed.
+ import fs from 'node:fs'; // M20a revision
+ import path from 'node:path'; // M20a revision
+ import { expect, type Page } from '@playwright/test';
+diff --git a/tests/acceptance/m20/grid-menu.spec.ts b/tests/acceptance/m20/grid-menu.spec.ts
+index dab89ad..1ca67aa 100644
+--- a/tests/acceptance/m20/grid-menu.spec.ts
++++ b/tests/acceptance/m20/grid-menu.spec.ts
+@@ -1,12 +1,14 @@
+-// M20a acceptance: the grid menu beside Fit view (AC-M20-22), and closing it (AC-M20-23). Contract: support/toolbar.ts.
++// M20a acceptance: the View menu, with Fit view and the grid's sizes (AC-M20-22), and closing it (AC-M20-23). Contract: support/toolbar.ts.
+ //
+-// "grid-size" opens and closes "grid-menu", a group named "Grid spacing" holding "grid-0.25", "grid-0.5" and "grid-1", each with
++// Revised 2026-12-24 (the View button; the user agreed): Fit view is in the menu.
++// "grid-size" opens and closes "grid-menu", which holds "fit-view", then a group named "Grid spacing" with "grid-0.25", "grid-0.5" and "grid-1", each with
+ // aria-pressed. The arrow has aria-expanded. Everything here runs by mouse and by touch, except what's about the keyboard.
+ import { expect, test, type Page } from '@playwright/test';
+ import { byTestId, clickAt, design, editor, toScreen, useTestBuild } from '../../support/game';
+ import { bundledLevelJson } from '../../support/level-by-id';
+ import { useDesign } from '../../support/loop';
+ import { expectTouchable, Fingers } from '../../support/touch';
++import { viewWords } from '../../support/grid';
+ import { bottom, chooseGrid, contextOf, controlBoxes, gridSize, LAPTOP, MAIN_VIEWS, openToolbar, press, right, type Box, type View } from './support/toolbar';
+ 
+ const build = useTestBuild();
+@@ -39,18 +41,19 @@ for (const view of MAIN_VIEWS) {
+   test.describe(view.name, () => {
+     test.use(contextOf(view));
+ 
+-    test(`AC-M20-22: ${view.name}: the arrow opens the menu under it, on top of everything and wholly on screen, with the size in use marked`, async ({ page }) => {
++    test(`AC-M20-22: ${view.name}: View opens the menu under it, on top of everything and wholly on screen, with the size in use marked`, async ({ page }) => {
+       await openToolbar(page, build.url(), 'first-crossing');
+       await expect(menu(page)).toBeHidden();
+-      await expect(arrow(page)).toHaveAttribute('title', 'Grid size (G)');
++      await expect(arrow(page)).toHaveAttribute('title', 'Fit view, and grid size (G)');
+       await openMenu(page, view);
+       await expect(menu(page)).toContainText('Grid spacing');
+-      const sizes = menu(page).locator('button');
++      await expect(menu(page).locator('button').first(), 'Fit view comes first').toHaveText('Fit view');
++      const sizes = menu(page).getByRole('group').locator('button');
+       await expect(sizes).toHaveText(['0.25 m', '0.5 m', '1 m']);
+       expect(await sizes.evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-pressed')))).toEqual(['false', 'true', 'false']);
+       const box = (await menu(page).boundingBox()) as Box;
+       const at = (await controlBoxes(page))['grid-size'];
+-      expect(box.y, 'under the arrow').toBeGreaterThanOrEqual(bottom(at) - 0.5);
++      expect(box.y, 'under the button').toBeGreaterThanOrEqual(bottom(at) - 0.5);
+       expect(box.y - bottom(at), 'and next to it').toBeLessThanOrEqual(12);
+       expect(box.x < right(at) && right(box) > at.x, 'in line with it').toBe(true);
+       expect(box.x >= 0 && right(box) <= view.size.width && bottom(box) <= view.size.height, 'on screen').toBe(true);
+@@ -61,22 +64,22 @@ for (const view of MAIN_VIEWS) {
+         }).length,
+       );
+       expect(covered, 'nothing is on top of it').toBe(0);
+-      if (view.touch) await expectTouchable(page, sizes);
++      if (view.touch) await expectTouchable(page, menu(page).locator('button'));
+       await press(page, view, 'grid-size');
+-      await expectClosed(page, 'the arrow closes it again');
++      await expectClosed(page, 'View closes it again');
      });
  
-+    // Added 2026-12-24 (the user's iPad check): Safari's clicks say whether they came from a finger only since 18.2, so on an older iPad
-+    // a double tap on Test ended the test.
-+    if (view.touch) {
-+      test(`AC-M20-31: ${view.name}: a double tap counts once in a browser whose clicks don’t say they came from a finger`, async ({ page }) => {
-+        await page.addInitScript(() => {
-+          const type = Object.getOwnPropertyDescriptor(PointerEvent.prototype, 'pointerType')!.get!;
-+          Object.defineProperty(PointerEvent.prototype, 'pointerType', { get(this: PointerEvent) { return this.type === 'click' ? undefined : type.call(this); } });
-+          const detail = Object.getOwnPropertyDescriptor(UIEvent.prototype, 'detail')!.get!;
-+          Object.defineProperty(UIEvent.prototype, 'detail', { get(this: UIEvent) { return Math.min(1, detail.call(this) as number); } });
-+        });
-+        await openWith(page, build.url(), 'river-crossing');
-+        await pressTwice(page, view, 'test-start');
-+        await page.clock.runFor(300);
-+        expect(await state(page), 'the test runs').toEqual({ paused: false, speed: 1 });
-+        await page.waitForTimeout(450); // in real time, as above
-+        await pressTwice(page, view, 'sim-reset');
-+        await page.clock.runFor(300);
-+        expect(await sim(page), 'back in Build, with no new test').toBeNull();
-+      });
-+    }
+-    test(`AC-M20-22: ${view.name}: choosing a size sets the grid and closes the menu; the arrow shows it; a piece in hand stays in hand`, async ({ page }) => {
++    test(`AC-M20-22: ${view.name}: choosing a size sets the grid and closes the menu; View says it; a piece in hand stays in hand`, async ({ page }) => {
+       await openToolbar(page, build.url(), 'first-crossing');
+-      await expect(arrow(page)).toHaveText('Grid 0.5 m');
++      await expect(arrow(page)).toHaveText(viewWords(0.5));
+       const width = (await controlBoxes(page))['grid-size'].width;
+       await clickAt(page, { x: 0, y: 0 });
+       const inHand = (await editor(page)).placing;
+       expect(inHand, 'fixture check: a piece in hand').not.toBeNull();
+       for (const size of [0.25, 1, 0.5] as const) {
+         await chooseGrid(page, view, size);
+-        await expect(arrow(page)).toHaveText(`Grid ${size} m`);
+-        expect((await controlBoxes(page))['grid-size'].width, `the arrow’s width at ${size} m`).toBeCloseTo(width, 0);
++        await expect(arrow(page)).toHaveText(viewWords(size));
++        expect((await controlBoxes(page))['grid-size'].width, `View’s width at ${size} m`).toBeCloseTo(width, 0);
+         expect((await editor(page)).placing, `the piece at ${size} m`).toEqual(inHand);
+       }
+       await page.keyboard.press('Escape');
+@@ -87,11 +90,13 @@ for (const view of MAIN_VIEWS) {
+       expect((await editor(page)).placing?.from).toEqual({ x: 2.75, y: 1.25 });
+     });
+ 
+-    test(`AC-M20-22: ${view.name}: Fit view is still one press and opens no menu`, async ({ page }) => {
++    test(`AC-M20-22: ${view.name}: Fit view, in the menu, frames the scene and closes the menu`, async ({ page }) => {
+       await openToolbar(page, build.url(), 'first-crossing');
+       const framed = await camera(page);
+       await page.evaluate((c) => window.__bridgeTest!.setCamera(c), { center: { x: 1, y: 1 }, zoom: 30 });
+       expect(await camera(page), 'fixture check: the view moved').not.toEqual(framed);
++      await expect(byTestId(page, 'fit-view'), 'out of the way until you ask').toBeHidden();
++      await openMenu(page, view);
+       await press(page, view, 'fit-view');
+       const again = await camera(page);
+       expect(again.zoom).toBeCloseTo(framed.zoom, 3);
+@@ -176,7 +181,7 @@ test.describe('laptop, by keyboard', () => {
+   });
+ 
+   // Enter only (the user, 2026-12-23): Space presses no focused button anywhere in the game, because it pans the view (src/ui/input.ts).
+-  test('AC-M20-23: Enter opens it on the size in use; Tab moves; choosing or closing returns to the arrow', async ({ page }) => {
++  test('AC-M20-23: Enter opens it on the size in use; Tab moves; choosing or closing returns to View', async ({ page }) => {
+     await openToolbar(page, build.url(), 'first-crossing');
+     await arrow(page).focus();
+     await page.keyboard.press('Enter');
+@@ -187,14 +192,21 @@ test.describe('laptop, by keyboard', () => {
+     await page.keyboard.press('Shift+Tab');
+     await page.keyboard.press('Shift+Tab');
+     expect(await focused(page)).toBe('grid-0.25');
++    await page.keyboard.press('Shift+Tab');
++    expect(await focused(page), 'Fit view is before the sizes').toBe('fit-view');
++    await page.keyboard.press('Enter');
++    await expectClosed(page, 'Enter on Fit view');
++    expect(await focused(page), 'and back on View').toBe('grid-size');
++    await page.keyboard.press('Enter');
++    await page.keyboard.press('Shift+Tab');
+     await page.keyboard.press('Enter');
+     await expectClosed(page, 'Enter chooses');
+     expect(await gridSize(page)).toBe(0.25);
+-    expect(await focused(page), 'back on the arrow').toBe('grid-size');
++    expect(await focused(page), 'back on View').toBe('grid-size');
+     await page.keyboard.press('Enter');
+     await expect(menu(page)).toBeVisible();
+     await page.keyboard.press('Escape');
+-    expect(await focused(page), 'Escape returns to the arrow').toBe('grid-size');
++    expect(await focused(page), 'Escape returns to View').toBe('grid-size');
+   });
+ 
+   test('AC-M20-23: opened by mouse it takes no focus, so the shortcuts still work', async ({ page }) => {
+@@ -234,7 +246,7 @@ test.describe('laptop, by keyboard', () => {
+ 
+   test('AC-M20-23: what a screen reader hears', async ({ page }) => {
+     await openToolbar(page, build.url(), 'stone-arch');
+-    await expect(page.getByRole('button', { name: 'Grid 0.25 m', exact: true })).toHaveAttribute('aria-expanded', 'false');
++    await expect(page.getByRole('button', { name: viewWords(0.25), exact: true })).toHaveAttribute('aria-expanded', 'false');
+     await openMenu(page, LAPTOP);
+     const group = page.getByRole('group', { name: 'Grid spacing', exact: true });
+     await expect(group).toBeVisible();
+diff --git a/tests/acceptance/m20/grid-note.spec.ts b/tests/acceptance/m20/grid-note.spec.ts
+index 2aeec6f..56cbf8a 100644
+--- a/tests/acceptance/m20/grid-note.spec.ts
++++ b/tests/acceptance/m20/grid-note.spec.ts
+@@ -5,11 +5,12 @@ import { byTestId, clickAt, editor, useTestBuild } from '../../support/game';
+ import { startLevelById } from '../../support/level-by-id';
+ import { PROGRESS_KEY } from '../../support/m18-packs';
+ import { contextOf, LAPTOP, MAIN_VIEWS, openToolbar, press } from './support/toolbar';
++import { viewWords } from '../../support/grid'; // Revised 2026-12-24 (the View button; the user agreed)
+ 
+ const build = useTestBuild();
+ const note = (page: Page) => byTestId(page, 'grid-note');
+ /** The full message, exactly: the user's own words. */
+-const FULL = 'This level starts with a finer 0.25 m grid. You can change it with the arrow beside Fit view.';
++const FULL = 'This level starts with a finer 0.25 m grid. You can change it under View.';
+ const saved = (page: Page) => page.evaluate((k) => localStorage.getItem(k), PROGRESS_KEY);
+ const spaced = (s: string) => s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+ 
+@@ -24,15 +25,15 @@ for (const view of MAIN_VIEWS) {
+       expect(spaced((await note(page).textContent())!)).toBe(FULL);
+       await expect(byTestId(page, 'level-note'), 'under the description').toContainText('Build mostly below the road');
+       const bold = await note(page).evaluate((e) => [...e.querySelectorAll('*')].filter((x) => Number(getComputedStyle(x).fontWeight) >= 600).map((x) => x.textContent!.replace(/\u00a0/g, ' ')));
+-      expect(bold).toEqual(['0.25 m grid', 'Fit view']);
++      expect(bold).toEqual(['0.25 m grid', 'View']);
+       const seen = await note(page).evaluate((e) => {
+         const r = e.getBoundingClientRect();
+         return [0.1, 0.9].every((f) => e.closest('[data-testid="level-note"]')!.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height * f)));
+       });
+       expect(seen, 'nothing covers it').toBe(true);
+-      // The arrow it points to is there to be seen (AC-M20-25).
++      // The button it points to is there to be seen (AC-M20-25).
+       await expect(byTestId(page, 'grid-size').locator('svg')).toBeVisible();
+-      await expect(byTestId(page, 'grid-size')).toHaveText('Grid 0.25 m');
++      await expect(byTestId(page, 'grid-size')).toHaveText(viewWords(0.25));
+ 
+       // It blocks nothing, and stays for the visit.
+       await clickAt(page, { x: 0, y: 0 });
+@@ -65,7 +66,7 @@ test.describe('laptop', () => {
+     await expect(note(page), 'First crossing').toHaveCount(0);
+     await byTestId(page, 'levels-button').click();
+     await startLevelById(page, 'railway-truss');
+-    await expect(byTestId(page, 'grid-size')).toHaveText('Grid 0.5 m');
++    await expect(byTestId(page, 'grid-size')).toHaveText(viewWords(0.5));
+     await expect(note(page), 'Railway truss').toHaveCount(0);
+     await byTestId(page, 'levels-button').click();
+     await startLevelById(page, 'stone-arch');
+diff --git a/tests/acceptance/m20/support/toolbar-labels.ts b/tests/acceptance/m20/support/toolbar-labels.ts
+index d247f33..27d362c 100644
+--- a/tests/acceptance/m20/support/toolbar-labels.ts
++++ b/tests/acceptance/m20/support/toolbar-labels.ts
+@@ -6,8 +6,7 @@ export const TOOLBAR_LABELS: Record<string, string> = {
+   undo: 'Undo',
+   redo: 'Redo',
+   'clear-design': 'Clear',
+-  'fit-view': 'Fit view',
+-  'grid-size': 'Grid 0.5 m',
++  'grid-size': 'View grid 0.5 m', // Revised 2026-12-24 (the View button; the user agreed)
+   'analysis-toggle': 'Force Analysis',
+   'hint-button': 'Hint (4 left)',
+   'test-speed': 'Speed: Normal',
+@@ -25,4 +24,4 @@ export const TOOLBAR_LABELS: Record<string, string> = {
+ };
+ 
+ /** The toolbar's words, then the ones on the result panel, then the one key a text names. */
+-export const NAMED_CONTROLS: readonly string[] = [...Object.values(TOOLBAR_LABELS), 'Back to build', 'Explain', 'Next level', 'Esc'];
++export const NAMED_CONTROLS: readonly string[] = [...Object.values(TOOLBAR_LABELS), 'View', 'Fit view', 'Back to build', 'Explain', 'Next level', 'Esc'];
+diff --git a/tests/acceptance/m20/support/toolbar.ts b/tests/acceptance/m20/support/toolbar.ts
+index f74b336..aa6aef4 100644
+--- a/tests/acceptance/m20/support/toolbar.ts
++++ b/tests/acceptance/m20/support/toolbar.ts
+@@ -4,8 +4,8 @@
+ // Contract (docs/acceptance/M20a-toolbar.md, "Conventions (M20a)"):
+ //   `.top-bar` holds `.toolbar`, which holds every toolbar button and the vehicle picker, in tab order. `level-title` and `.hud` may sit
+ //   inside `.toolbar` too, so "the controls" here are its buttons and pickers, never its texts.
+-//   "grid-size" is the arrow beside "fit-view"; its text is "Grid 0.5 m", "Grid 0.25 m" or "Grid 1 m", partly hidden from sight.
+-//   "grid-menu" is the panel it opens, with "grid-0.25", "grid-0.5" and "grid-1"; "grid-note" is the message in the level note.
++//   "grid-size" is the View button; its text is "View grid 0.5 m" (or 0.25 or 1), with the size hidden from sight.
++//   "grid-menu" is the panel it opens, with "fit-view" (which moves to the Test bar during a test), "grid-0.25", "grid-0.5" and "grid-1"; "grid-note" is the message in the level note.
+ import { expect, type Page } from '@playwright/test';
+ import { byTestId, editor } from '../../../support/game';
+ import { bundledLevelJson, startLevelById } from '../../../support/level-by-id';
+diff --git a/tests/acceptance/m20/toolbar-fit.spec.ts b/tests/acceptance/m20/toolbar-fit.spec.ts
+index 138ffeb..bd29522 100644
+--- a/tests/acceptance/m20/toolbar-fit.spec.ts
++++ b/tests/acceptance/m20/toolbar-fit.spec.ts
+@@ -40,8 +40,7 @@ async function expectFits(page: Page, view: View, where: string) {
+   for (const [i, [id, b]] of all.entries()) {
+     if (id !== 'the budget') expect(Math.abs(b.height - rowHeight), `${where}: ${id} is ${b.height} px high`).toBeLessThanOrEqual(0.5);
+     expect(b.y >= bar.y && bottom(b) <= bottom(bar) && b.x >= 0 && right(b) <= view.size.width, `${where}: ${id} is inside the bar`).toBe(true);
+-    // Fit view and its arrow share an edge.
+-    for (const [other, o] of all.slice(i + 1)) if (!(id === 'fit-view' && other === 'grid-size')) expect(meet(b, o), `${where}: ${id} and ${other} overlap`).toBe(false);
++    for (const [other, o] of all.slice(i + 1)) expect(meet(b, o), `${where}: ${id} and ${other} overlap`).toBe(false);
+   }
+   expect(boxes['analysis-toggle'].x - right(boxes['grid-size']), `${where}: room in the first row`).toBeGreaterThanOrEqual(20);
+   expect(hud.x - right(boxes['cancel-placement']), `${where}: room in the second row`).toBeGreaterThanOrEqual(20);
+@@ -171,6 +170,6 @@ test.describe('narrower than 1000 px', () => {
+     const boxes = await controlBoxes(page);
+     expect(boxes['tool-build'].height, `fixture check: finger-sized, as on ${IPAD_VIEW.name}`).toBeGreaterThanOrEqual(44);
+     const ids = Object.keys(boxes);
+-    for (const [i, a] of ids.entries()) for (const b of ids.slice(i + 1)) if (!(a === 'fit-view' && b === 'grid-size')) expect(meet(boxes[a], boxes[b]), `${a} and ${b} overlap`).toBe(false);
++    for (const [i, a] of ids.entries()) for (const b of ids.slice(i + 1)) expect(meet(boxes[a], boxes[b]), `${a} and ${b} overlap`).toBe(false);
+   });
+ });
+diff --git a/tests/acceptance/m20/toolbar-look.spec.ts b/tests/acceptance/m20/toolbar-look.spec.ts
+index d9cacd9..26fb1cc 100644
+--- a/tests/acceptance/m20/toolbar-look.spec.ts
++++ b/tests/acceptance/m20/toolbar-look.spec.ts
+@@ -5,7 +5,7 @@ import { STRESS_COLOURS } from '../../../src/render/stress-colours';
+ import { byTestId, useTestBuild } from '../../support/game';
+ import { bundledLevelJson } from '../../support/level-by-id';
+ import { useDesign } from '../../support/loop';
+-import { chooseGrid, contextOf, controlBoxes, LAPTOP, MAIN_VIEWS, openToolbar, overBudgetDesign } from './support/toolbar';
++import { contextOf, controlBoxes, LAPTOP, MAIN_VIEWS, openToolbar, overBudgetDesign, press } from './support/toolbar';
+ 
+ const build = useTestBuild();
+ const INK = 'rgb(30, 27, 46)';
+@@ -13,7 +13,7 @@ const GRAPE = 'rgb(90, 45, 130)';
+ const TINT = 'rgb(241, 233, 248)';
+ const WHITE = 'rgb(255, 255, 255)';
+ const RED = 'rgb(179, 38, 30)';
+-const QUIET = ['undo', 'redo', 'clear-design'];
++const QUIET = ['clear-design']; // Revised 2026-12-24 (the View button; the user agreed): Undo and Redo have the outline
+ 
+ interface Look {
+   id: string;
+@@ -54,15 +54,13 @@ for (const view of MAIN_VIEWS) {
+   test.describe(view.name, () => {
+     test.use(contextOf(view));
+ 
+-    test(`AC-M20-18: ${view.name}: outlined white buttons with 8 px corners, a grape Test, what’s on in the tint; Undo, Redo and Clear without an outline`, async ({ page }) => {
++    test(`AC-M20-18: ${view.name}: outlined white buttons with 8 px corners, a grape Test, what’s on in the tint; only Clear without an outline`, async ({ page }) => {
+       await openToolbar(page, build.url(), 'river-crossing');
+       await useDesign(page, bundledLevelJson('river-crossing').reference);
+       const all = await looks(page);
+       expect(all.length, 'fixture check: buttons').toBeGreaterThan(15);
+       for (const b of all) {
+-        // The two halves of Fit view and its arrow are square where they join.
+-        const corners = b.id === 'fit-view' ? ['8px', '0px', '0px', '8px'] : b.id === 'grid-size' ? ['0px', '8px', '8px', '0px'] : ['8px', '8px', '8px', '8px'];
+-        expect(b.corners, `${b.id}: corners`).toEqual(corners);
++        expect(b.corners, `${b.id}: corners`).toEqual(['8px', '8px', '8px', '8px']);
+         expect(b.weight, `${b.id}: weight`).toBeGreaterThanOrEqual(600);
+         expect(b.font, `${b.id}: text size`).toBeGreaterThanOrEqual(11.5);
+         if (QUIET.includes(b.id)) {
+@@ -82,7 +80,7 @@ for (const view of MAIN_VIEWS) {
+       expect(font('test-start'), 'Test has larger words').toBeGreaterThan(font('tool-build'));
+     });
+ 
+-    test(`AC-M20-18: ${view.name}: each icon stands with its words, and only the grid arrow stands alone, at 0.5 m`, async ({ page }) => {
++    test(`AC-M20-18: ${view.name}: each icon stands with its words`, async ({ page }) => {
+       await openToolbar(page, build.url(), 'river-crossing');
+       const icons = () =>
+         page.locator('.toolbar button').evaluateAll((els) =>
+@@ -101,19 +99,18 @@ for (const view of MAIN_VIEWS) {
+       const at = await icons();
+       expect(at['levels-button'].icon).toBe('chevron-left');
+       expect(at['grid-size'].icon).toBe('chevron-down');
+-      expect(Object.keys(at)).toEqual(expect.arrayContaining(['levels-button', 'undo', 'redo', 'fit-view', 'grid-size', 'test-start', 'tool-erase', 'cancel-placement']));
++      expect(Object.keys(at)).toEqual(expect.arrayContaining(['levels-button', 'undo', 'redo', 'grid-size', 'test-start', 'tool-erase', 'cancel-placement']));
+       for (const [id, i] of Object.entries(at)) {
+         expect(i.count, `${id}: one icon`).toBe(1);
+         expect(i.hidden, `${id}: hidden from screen readers`).toBe('true');
+         expect(i.size, `${id}: 14 px`).toEqual([14, 14]);
+-        expect(i.seen, `${id}: its words are visible`).toBe(id !== 'grid-size');
++        expect(i.seen, `${id}: its words are visible`).toBe(true);
+       }
+-      await chooseGrid(page, view, 0.25);
+-      const fine = (await icons())['grid-size'];
+-      expect(fine.seen, 'the size shows at 0.25 m').toBe(true);
+-      expect(fine.icon, 'with the arrow').toBe('chevron-down');
+-      await chooseGrid(page, view, 1);
+-      expect((await icons())['grid-size'].seen, 'and at 1 m').toBe(true);
++      // Revised 2026-12-24 (the View button; the user agreed): Fit view's icon is in the menu, 16 px as outside the toolbar.
++      await press(page, view, 'grid-size');
++      const fit = byTestId(page, 'fit-view').locator('svg');
++      await expect(fit).toHaveAttribute('data-icon', 'fit');
++      expect(await fit.evaluate((s) => [s.getBoundingClientRect().width, s.getBoundingClientRect().height])).toEqual([16, 16]);
+     });
+ 
+     test(`AC-M20-18: ${view.name}: the text is at least 11.5 px and 4.5:1, over budget too, and the red isn’t a stress colour`, async ({ page }) => {
+@@ -181,7 +178,7 @@ test.describe('laptop, by keyboard', () => {
+     await page.keyboard.press('Shift+Tab');
+     const [, usual] = await outline();
+     expect(usual, 'fixture check: Levels shows the focus').not.toMatch(/^none| 0px /);
+-    for (const id of QUIET) {
++    for (const id of ['undo', 'redo', 'clear-design']) {
+       await page.keyboard.press('Tab');
+       expect(await outline()).toEqual([id, usual]);
+     }
+diff --git a/tests/acceptance/m20/toolbar-names.test.ts b/tests/acceptance/m20/toolbar-names.test.ts
+index 7188e99..666f87c 100644
+--- a/tests/acceptance/m20/toolbar-names.test.ts
++++ b/tests/acceptance/m20/toolbar-names.test.ts
+@@ -38,8 +38,8 @@ describe('AC-M20-25: the texts name controls that exist', () => {
+     expect(found.length, 'fixture check: texts that name a control').toBeGreaterThan(10);
+   });
+ 
+-  it('AC-M20-25: the message about the grid points at Fit view, by its own words', () => {
++  it('AC-M20-25: the message about the grid points at View, by its own words', () => {
+     const all = sources.map(words).join('\n');
+-    expect(all).toMatch(/You can change it with the arrow beside (?:<b>|\*\*)?Fit view/);
++    expect(all).toMatch(/You can change it under (?:<b>|\*\*)?View\b/);
+   });
+ });
+diff --git a/tests/acceptance/m20/toolbar-places.spec.ts b/tests/acceptance/m20/toolbar-places.spec.ts
+index cb7a1df..0e92d49 100644
+--- a/tests/acceptance/m20/toolbar-places.spec.ts
++++ b/tests/acceptance/m20/toolbar-places.spec.ts
+@@ -9,7 +9,7 @@ import { TOOLBAR_LABELS } from './support/toolbar-labels';
+ 
+ const build = useTestBuild();
+ 
+-const ROW_1_LEFT = ['levels-button', 'undo', 'redo', 'clear-design', 'fit-view', 'grid-size'];
++const ROW_1_LEFT = ['levels-button', 'undo', 'redo', 'clear-design', 'grid-size'] /* Revised 2026-12-24 (the View button; the user agreed) */;
+ const row1 = (hint: string) => [...ROW_1_LEFT, 'analysis-toggle', hint, 'test-speed', 'test-start'];
+ const row2 = (materials: string[]) => ['tool-build', 'tool-select', 'tool-erase', ...materials.map((m) => `material-${m}`), 'lay-road', 'mirror-toggle', 'cancel-placement'];
+ const FOUR = ['road', 'wood', 'steel', 'cable'];
+@@ -21,8 +21,7 @@ function expectRows(boxes: Boxes, first: string[], second: string[], where: stri
+     for (const [i, id] of row.entries()) {
+       const b = boxes[id];
+       expect(Math.abs(b.y + b.height / 2 - (boxes[row[0]].y + boxes[row[0]].height / 2)), `${where}: ${id} is on the row of ${row[0]}`).toBeLessThanOrEqual(1);
+-      // Fit view and its arrow are joined, so they may share an edge.
+-      if (i) expect(b.x, `${where}: ${id} is right of ${row[i - 1]}`).toBeGreaterThanOrEqual(right(boxes[row[i - 1]]) - 2.5);
++      if (i) expect(b.x, `${where}: ${id} is right of ${row[i - 1]}`).toBeGreaterThanOrEqual(right(boxes[row[i - 1]]));
+     }
+   expect(boxes[second[0]].y, `${where}: the second row is under the first`).toBeGreaterThanOrEqual(bottom(boxes[first[0]]));
+ }
+@@ -40,7 +39,6 @@ for (const view of MAIN_VIEWS) {
+       const title = (await byTestId(page, 'level-title').boundingBox())!;
+       expect(title.x, 'the title is after Levels').toBeGreaterThanOrEqual(right(boxes['levels-button']));
+       expect(right(title), 'and before Undo').toBeLessThanOrEqual(boxes.undo.x + 0.5);
+-      expect(Math.abs(right(boxes['fit-view']) - boxes['grid-size'].x), 'the arrow is joined to Fit view').toBeLessThanOrEqual(2.5);
+       const hud = await hudBox(page);
+       expect(Math.abs(right(hud) - right(boxes['test-start'])), 'the budget ends where Test ends').toBeLessThanOrEqual(1);
+       expect(hud.y, 'and is under it').toBeGreaterThan(bottom(boxes['test-start']));
+diff --git a/tests/e2e/wf14-grid.spec.ts b/tests/e2e/wf14-grid.spec.ts
+index 0dc4413..01be4ba 100644
+--- a/tests/e2e/wf14-grid.spec.ts
++++ b/tests/e2e/wf14-grid.spec.ts
+@@ -1,8 +1,9 @@
+-// WF-14 The finer grid (M20a): open the Stone arch for the first time, read the message, choose a size from the menu beside
+-// Fit view, place a piece on that grid, then reload: the message has gone.
++// WF-14 The finer grid (M20a): open the Stone arch for the first time, read the message, choose a size from the menu under
++// View, place a piece on that grid, then reload: the message has gone.
+ import { expect, test } from '@playwright/test';
+ import { byTestId, design, placeMember, useTestBuild } from '../support/game';
+ import { startLevelById } from '../support/level-by-id';
++import { viewWords } from '../support/grid';
+ import { openApp } from '../support/loop';
+ import { useSavedProgressOn } from '../support/m18-packs';
+ 
+@@ -12,12 +13,12 @@ test('WF-14: the grid message, the grid menu and a piece on the chosen grid', as
+   await useSavedProgressOn(page, 'm18-stars-1-to-8');
+   await openApp(page, build.url());
+   await startLevelById(page, 'stone-arch');
+-  await expect(byTestId(page, 'grid-note')).toContainText('beside Fit view');
++  await expect(byTestId(page, 'grid-note')).toContainText('under View');
+ 
+   await byTestId(page, 'grid-size').click();
+   await byTestId(page, 'grid-0.5').click();
+   await expect(byTestId(page, 'grid-menu')).toBeHidden();
+-  await expect(byTestId(page, 'grid-size')).toHaveText('Grid 0.5 m');
++  await expect(byTestId(page, 'grid-size')).toHaveText(viewWords(0.5));
+   await placeMember(page, { x: 0, y: 0 }, { x: 1.5, y: 0 });
+   expect((await design(page)).joints.map((j) => [j.x, j.y])).toEqual([[1.5, 0]]);
+ 
+diff --git a/tests/fixtures/m19/toolbar-boxes.json b/tests/fixtures/m19/toolbar-boxes.json
+index c9f6f37..c9f5506 100644
+--- a/tests/fixtures/m19/toolbar-boxes.json
++++ b/tests/fixtures/m19/toolbar-boxes.json
+@@ -25,16 +25,10 @@
+     "width": 53.078125,
+     "height": 32
+    },
+-   "fit-view": {
+-    "x": 490.421875,
+-    "y": 7,
+-    "width": 89.390625,
+-    "height": 32
+-   },
+    "grid-size": {
+-    "x": 577.8125,
++    "x": 490.421875,
+     "y": 7,
+-    "width": 72,
++    "width": 68.421875,
+     "height": 32
+    },
+    "analysis-toggle": {
+@@ -147,16 +141,10 @@
+     "width": 53.078125,
+     "height": 32
+    },
+-   "fit-view": {
+-    "x": 490.421875,
+-    "y": 7,
+-    "width": 89.390625,
+-    "height": 32
+-   },
+    "grid-size": {
+-    "x": 577.8125,
++    "x": 490.421875,
+     "y": 7,
+-    "width": 72,
++    "width": 68.421875,
+     "height": 32
+    },
+    "analysis-toggle": {
+@@ -269,16 +257,10 @@
+     "width": 53.078125,
+     "height": 32
+    },
+-   "fit-view": {
+-    "x": 490.421875,
+-    "y": 7,
+-    "width": 89.390625,
+-    "height": 32
+-   },
+    "grid-size": {
+-    "x": 577.8125,
++    "x": 490.421875,
+     "y": 7,
+-    "width": 72,
++    "width": 68.421875,
+     "height": 32
+    },
+    "analysis-toggle": {
+@@ -381,16 +363,10 @@
+     "width": 44,
+     "height": 44
+    },
+-   "fit-view": {
+-    "x": 400.46875,
+-    "y": 5,
+-    "width": 79.171875,
+-    "height": 44
+-   },
+    "grid-size": {
+-    "x": 477.640625,
++    "x": 400.46875,
+     "y": 5,
+-    "width": 72,
++    "width": 59.078125,
+     "height": 44
+    },
+    "analysis-toggle": {
+@@ -503,16 +479,10 @@
+     "width": 44,
+     "height": 44
+    },
+-   "fit-view": {
+-    "x": 400.46875,
+-    "y": 5,
+-    "width": 79.171875,
+-    "height": 44
+-   },
+    "grid-size": {
+-    "x": 477.640625,
++    "x": 400.46875,
+     "y": 5,
+-    "width": 72,
++    "width": 59.078125,
+     "height": 44
+    },
+    "analysis-toggle": {
+@@ -625,16 +595,10 @@
+     "width": 44,
+     "height": 44
+    },
+-   "fit-view": {
+-    "x": 400.46875,
+-    "y": 5,
+-    "width": 79.171875,
+-    "height": 44
+-   },
+    "grid-size": {
+-    "x": 477.640625,
++    "x": 400.46875,
+     "y": 5,
+-    "width": 72,
++    "width": 59.078125,
+     "height": 44
+    },
+    "analysis-toggle": {
+diff --git a/tests/support/grid.ts b/tests/support/grid.ts
+index 1b0b7dd..e823623 100644
+--- a/tests/support/grid.ts
++++ b/tests/support/grid.ts
+@@ -1,13 +1,23 @@
+ // Setting the grid in browser tests, whatever the control is: the button that steps through the sizes (until M20a), or the menu that opens
+-// from it (from M20a, AC-M20-22). Works before and after, so a test only says which size it needs.
++// from it (from M20a, AC-M20-22). Revised 2026-12-24 (the View button; the user agreed): the menu is under View, with Fit view in it.
+ import { expect, type Page } from '@playwright/test';
+ 
++/** What the View button says to a screen reader, and `toHaveText` reads: the grid's size is hidden from sight. */
++export const viewWords = (size: 0.25 | 0.5 | 1): string => `View grid ${size} m`;
 +
-     test(`AC-M20-31: ${view.name}: separate presses all count, however soon`, async ({ page }) => {
-       await openWith(page, build.url(), 'river-crossing');
-       await press(page, view, 'test-start');
++/** Press Fit view: in the Test bar during a test, otherwise in the View menu. */
++export async function fitView(page: Page, how: 'click' | 'tap' = 'click'): Promise<void> {
++  const fit = page.locator('[data-testid="fit-view"]');
++  if (!(await fit.isVisible())) await page.locator('[data-testid="grid-size"]')[how]();
++  await fit[how]();
++}
++
+ export async function setGrid(page: Page, size: 0.25 | 0.5 | 1, how: 'click' | 'tap' = 'click'): Promise<void> {
+   const grid = page.locator('[data-testid="grid-size"]');
+   const choice = page.locator(`[data-testid="grid-${size}"]`);
+-  for (let i = 0; i < 3 && (await grid.textContent()) !== `Grid ${size} m`; i++) {
++  for (let i = 0; i < 3 && (await grid.textContent()) !== viewWords(size); i++) {
+     await grid[how]();
+     if (await choice.isVisible()) await choice[how]();
+   }
+-  await expect(grid).toHaveText(`Grid ${size} m`);
++  await expect(grid).toHaveText(viewWords(size));
+ }
