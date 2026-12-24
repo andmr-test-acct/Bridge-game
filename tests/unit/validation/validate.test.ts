@@ -28,9 +28,10 @@ describe('validateLevelFully', () => {
     const { engineerCost: _, ...bare } = starterRaw(1) as Record<string, unknown>;
     const missing = validateLevelFully(bare, { index: 1, shipped: true });
     expect(missing.status).toBe('fail');
-    expect(find(missing, 'engineer-cost-missing')!.message).toContain('engineerCost');
+    expect(find(missing, 'engineer-cost')!.message).toContain('engineerCost');
     expect(run(bare).status, 'a custom level').toBe('pass');
-    expect(find(run({ ...bare, engineerCost: 1910 }), 'schema')!.message).toBe('schema: engineerCost: must be a whole number above 0 and below stars.three');
+    expect(find(run({ ...bare, engineerCost: 1910 }), 'engineer-cost')!.message).toBe('engineer-cost: engineerCost must be a whole number above 0 and below stars.three (got 1910)');
+    expect(run({ ...bare, engineerCost: 1909 }).status).toBe('pass');
   });
 
   it('schema problems are split by the code of the field: hints, why and calibration have their own', () => {
