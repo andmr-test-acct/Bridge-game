@@ -41,3 +41,8 @@ Supports, soil anchors, cables, terrain and breaking then work unchanged. The mo
 1. Should any broken part count as a fail? It cures the disorder on Marsh and level 10.
 2. The size: about 8 to 10 KB against about 6 KB free.
 3. A run costs about the same with shaking as without, so CI time grows only with the number of level and strength pairs.
+
+## Wind, snow, floods and heat
+- **Wind and snow** fit today's `LoadModifier` with no change to the simulation: each is worked out once from the design's own geometry. Snow is steady, so the static solver is exact for it.
+- **Heat** changes each member's natural length, so both solvers need it. It also needs supports the player can choose.
+- **Floods** need piers with a strength of their own. Today a pier is a rigid support.

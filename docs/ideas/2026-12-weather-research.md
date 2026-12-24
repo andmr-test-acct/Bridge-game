@@ -112,3 +112,50 @@ No recommendation, as the user asked.
 
 ### Not checked
 A real iPad or Safari; how it feels to play; shaking with M17's extras; any repair for level 10 or the railway in full.
+
+## Part 3: wind, more lightly
+
+### The answer first
+**There isn't much there, on these levels.** Drag does almost nothing. Gusts on the road act like a weaker earthquake: again, a truck that gets heavier and lighter. Only hurricane-strength wind (50 m/s) changes the answer, and only on some levels. I haven't added it to the trial, because it would feel much like the shaking but weaker.
+
+### What was measured
+Seeded gusts that lift and drop the road, plus drag on every member's height (steady part and gusts). Seed 1; busiest member, and **bold** where the vehicle doesn't cross. The railway wasn't run.
+
+| Design | No wind | 30 m/s | 40 m/s | 50 m/s | 60 m/s |
+|---|---|---|---|---|---|
+| First crossing | 36% | 39% | 43% | 47% | 52% |
+| Wider gap | 70% | 83% | 94% | **fails** | **fails** |
+| Stronger stuff | 74% | 89% | **fails** | **fails** | **fails** |
+| Soft ground | 39% | 41% | 42% | 44% | 47% |
+| River crossing | 74% | 71% | 74% | 79% | 86% |
+| Cable stays | 89% | 95% | 100%, holds | **fails** | **fails** |
+| Marsh | 56% | 59% | 61% | **fails** | **fails** |
+| Heavy river | 85% | 83% | 82% | 83% | 88% |
+| Level 9 | 89% | 87% | 87% | 85% | 87% |
+| Level 10 | 89% | 90% | 90% | 91% | **fails** |
+| Stone arch, cheapest | 87% | 83% | 84% | 89% | 96% |
+| Stone viaduct, cheapest | 79% | 80% | 80% | 82% | 85% |
+
+- **Drag alone** never moved the busiest member by more than 2 points, except on Marsh, where it pulls an anchor loose at 50 m/s. Even level 9 and level 10 hardly notice wind.
+- **Seeds matter:** at 50 m/s, Stronger stuff fails on 3 of 5 seeds, Cable stays on 5, Marsh on 3 and Soft ground on 1. At 40 m/s, Stronger stuff and Cable stays each fail on 1.
+- **An empty bridge** holds at 50 m/s on every design run (levels 9 and 10 weren't run empty). So lifting the bridge off its supports isn't a lesson here.
+- **Tacoma Narrows can't happen in this game.** That bridge twisted slowly, and the wind fed its movement. Our bridges are short and stiff, can't twist in a side view, and don't change the wind.
+- **The numbers I assumed:** a road 4 m wide with a lift factor of 0.4, members 0.2 m deep, cables 0.05 m. Twice the lift factor would act like about 1.4 times the wind speed.
+- **The work is small:** wind fits the existing `LoadModifier` hook with no change to the simulation, because it depends on each part's size, not its mass.
+- To matter, wind needs longer, lighter bridges with tall towers: new levels, not these ones.
+
+### Snow, floods and heat on one page
+Snow and heat were measured quickly on the same designs. Floods were only thought through.
+
+| | Snow | Floods | Heat |
+|---|---|---|---|
+| **Realism** | Good: extra weight along the road | Good for the push on piers and for floating debris | Good, but real bridges have gaps and sliding supports for it |
+| **What it would teach** | "Weight along the whole road": every part of the span matters, not just where the truck is | Fewer piers in the water; keep the bridge above the flood | "Let it move": a bridge held at both ends squeezes itself |
+| **Does it change the answer?** | **Yes, the most widely.** At 2 kN per metre 4 of the 10 main cheapest designs fail (levels 2, 3, 4, 6); at 3 kN per metre, 7 (levels 2 to 8) | Not as things are: piers here are rigid and never fail. Only three levels have piers | At +30 °C the vehicle fails to cross on 5 main levels (4, 5, 6, 8, 9), and Marsh loses an anchor |
+| **Force Analysis** | Exact: it's a steady load | Needs a new idea: pier strength | Needs a new step in the static solver |
+| **Work** | Smallest: the existing hook and one number | Largest: pier strength, water level, building limits | Middling, **plus supports the player can choose**, or it can't be solved fairly |
+| **Main risk** | Less exciting to watch; may feel like "a heavier truck" | A new rule on few levels | Feels unfair: the ground supports break it, not your design |
+
+2 kN per metre is roughly half a metre of settled snow on a 4 m road, shared between two trusses (assumed, not a design code).
+
+**In short:** the earthquake is the most dramatic, and snow is the cheapest and changes the most levels. Wind and heat need new levels or new parts before they'd be worth it, and floods need a new rule. This is for the choice at step 10 of the build order, against the Heavy loads pack: note that snow, wind and much of the earthquake all come out close to "a heavier load", which is what that pack does already.
