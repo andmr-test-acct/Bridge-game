@@ -1,0 +1,33 @@
+{
+  "cards": {
+    "stronger-stuff": { "title": "Steel", "unlock": "steel", "text": "Stronger than wood, but heavier and three times the price. You can mix them in one bridge." },
+    "soft-ground": { "title": "Lower supports", "unlock": null, "text": "You can build below the road too. These two lower supports can help hold it up." },
+    "river-crossing": { "title": "Piers", "unlock": null, "text": "A pier is a support you can buy. Tap its price tag, then join your road to its top." },
+    "cable-stays": { "title": "Cable", "unlock": "cable", "text": "A cable can pull, but it can't push. Use it to hang the road from the high rock." },
+    "heavy-river": { "title": "The heavy truck", "unlock": null, "text": "It weighs twice as much as the last one. You can buy as many piers as you can afford." },
+    "stone-arch": { "title": "Stone", "unlock": "masonry", "text": "Strong when it's squeezed, weak when it's pulled. Build it so that every stone is pushed together." }
+  },
+  "descriptions": {
+    "stronger-stuff": "Rock banks 14 m apart, with only 1 m of room above and below the road.",
+    "soft-ground": "Soft soil: a support pulls out if it carries more than 32 kN. There are four: share the load.",
+    "river-crossing": "A 16 m river, shallow by the banks and deep in the middle.",
+    "cable-stays": "Rock banks 16 m apart, with high rock behind each edge.",
+    "heavy-river": "A 20 m river and a heavy truck. The river is shallow by the banks and deep in the middle.",
+    "last-crossing": "A 28 m canyon, with soft soil at the rims and firm rock on the walls. Two trucks cross, one behind the other.",
+    "stone-arch": "Build mostly below the road, as on a stone bridge; the road may rise a little in the middle."
+  },
+  "words": {
+    "unlocked": "Unlocked",
+    "tryIt": "Try it",
+    "gotIt": "Got it",
+    "again": "What's new here?",
+    "earned": "You've earned a new material. Try it on the next level.",
+    "discovery": "You're building below the road!",
+    "pierBought": "Pier bought. Join your road to its top.",
+    "soft": { "title": "Soft ground support.", "text": "Build from here to hold the road up. It pulls out if it carries more than {n} kN." },
+    "rock": { "title": "Rock support.", "text": "Build from here to hold the road up. It won't pull out." },
+    "pier": { "title": "Pier.", "text": "Join your road to its top. To sell it, tap it with Erase." },
+    "pierPrice": "Piers cost more in deeper water.",
+    "pierSell": "To sell one, tap it with Erase."
+  }
+}

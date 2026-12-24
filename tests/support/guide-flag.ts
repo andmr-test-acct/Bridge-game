@@ -5,23 +5,35 @@ import type { Page } from '@playwright/test';
 export const GUIDE_KEY = 'bridge-game.guide';
 const keeping = new WeakSet<Page>();
 
+// M23: the same for what's new. The openers mark every level's card, the discovery, Level 2's demo and the offer of a hint as seen, so
+// a test that isn't about them sees each level as before; M23's own tests opt out with keepIntros() first. Harmless before M23 is built.
+export const SEEN_KEY = 'bridge-game.seen';
+export const ALL_SEEN = ['wider-gap', 'stronger-stuff', 'soft-ground', 'river-crossing', 'cable-stays', 'heavy-river', 'stone-arch', 'discovery', 'demo', 'hint-offer'].join();
+const introducing = new WeakSet<Page>();
+
+/** This page's test is about what's new: the openers leave its key alone. Call before opening the app. */
+export function keepIntros(page: Page): void {
+  introducing.add(page);
+}
+
 /** This page's test is about the guide: the openers leave its flag alone. Call before opening the app. */
 export function keepGuide(page: Page): void {
   keeping.add(page);
 }
 
-/** Mark the guide done, now and on every later load of this page. */
+/** Mark the guide done and what's new as seen, now and on every later load of this page. */
 export async function skipGuide(page: Page): Promise<void> {
-  if (keeping.has(page)) return;
-  const set = (key: string) => {
+  const flags = [...(keeping.has(page) ? [] : [[GUIDE_KEY, 'done']]), ...(introducing.has(page) ? [] : [[SEEN_KEY, ALL_SEEN]])];
+  if (!flags.length) return;
+  const set = (pairs: string[][]) => {
     try {
-      localStorage.setItem(key, 'done');
+      for (const [key, text] of pairs) localStorage.setItem(key, text);
     } catch {
       // no storage (about:blank, or a test that takes it away): nothing to remember it in
     }
   };
-  await page.addInitScript(set, GUIDE_KEY);
-  await page.evaluate(set, GUIDE_KEY);
+  await page.addInitScript(set, flags);
+  await page.evaluate(set, flags);
 }
 
 /**
@@ -31,5 +43,5 @@ export async function skipGuide(page: Page): Promise<void> {
  */
 export async function skipGuideFromDisk(page: Page): Promise<void> {
   await page.getByTestId('menu-play').waitFor();
-  await page.evaluate((key) => localStorage.setItem(key, 'done'), GUIDE_KEY);
+  await page.evaluate(([guide, seen, all]) => (localStorage.setItem(guide, 'done'), localStorage.setItem(seen, all)), [GUIDE_KEY, SEEN_KEY, ALL_SEEN]);
 }

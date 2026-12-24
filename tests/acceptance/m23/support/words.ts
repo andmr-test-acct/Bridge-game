@@ -1,0 +1,28 @@
+// M23's words, from the one fixture (tests/fixtures/m23/words.json): change a sentence there, and in src/learning/intros.ts (or the level's
+// description). The fixture says "tap"; `say` gives what a mouse or a finger should read. Reads files only: Vitest and Playwright share it.
+import fs from 'node:fs';
+import path from 'node:path';
+import { REPO_ROOT } from '../../../support/repo';
+
+export interface CardWords {
+  title: string;
+  /** The material it unlocks, or null. */
+  unlock: string | null;
+  text: string;
+}
+interface Fixture {
+  cards: Record<string, CardWords>;
+  descriptions: Record<string, string>;
+  words: { unlocked: string; tryIt: string; gotIt: string; again: string; earned: string; discovery: string; pierBought: string; pierPrice: string; pierSell: string } & Record<'soft' | 'rock' | 'pier', { title: string; text: string }>;
+}
+const fixture = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m23/words.json'), 'utf8')) as Fixture;
+
+export const CARDS = fixture.cards;
+export const DESCRIPTIONS = fixture.descriptions;
+export const WORDS = fixture.words;
+export const CARD_LEVELS = Object.keys(CARDS);
+
+/** "Tap" by touch, "click" by mouse. */
+export const say = (text: string, touch: boolean): string => (touch ? text : text.replace(/\btap\b/g, 'click').replace(/\bTap\b/g, 'Click'));
+/** A support's card: its title, then its words. */
+export const supportText = (kind: 'soft' | 'rock' | 'pier', touch: boolean, kN = 0): string => `${WORDS[kind].title} ${say(WORDS[kind].text, touch).replace('{n}', String(kN))}`;
