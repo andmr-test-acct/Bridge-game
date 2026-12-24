@@ -1,8 +1,8 @@
 // M14d acceptance, AC-M14-27 [Build]: the single file stays small. It is a Playwright spec (it opens no page) so that it runs after
 // the acceptance run's global setup has built dist-single/bridge-game.html (`npm run build:single`; requireBuild('single') reports
-// the build's own error if that failed). The limit is 116,657 bytes over `bytes` in tests/fixtures/m14d/size-baseline.json
-// (293,343 at 2eccf52, M13's code), so at most 410,000 bytes (revised 2026-12-23, the user agreed, to
-// make room for the rest of M18; was 370,143, 75 KB over).
+// the build's own error if that failed). The limit is 470,000 bytes (tests/support/size.ts), 176,657 over
+// `bytes` in tests/fixtures/m14d/size-baseline.json (293,343 at 2eccf52, M13's code). Revised 2026-12-24 (the user agreed, to make
+// room for the sandbox and the rest of M18; was 430,000, and 410,000 and 370,143 before that).
 // If Vite or the single-file plugin is upgraded, rebuild the baseline at 2eccf52 with the new toolchain and update the fixture
 // with a dated note, so the limit still measures what was added after M13. No production code is needed: this passes on today's tree.
 import fs from 'node:fs';
@@ -10,11 +10,12 @@ import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 import { REPO_ROOT } from '../../support/repo';
+import { SIZE_LIMIT } from '../../support/size';
 
-const LIMIT_OVER_BASELINE = 136_657; // 430,000 in all. M20c1 revision: was 116_657 (410,000)
 const baseline = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m14d/size-baseline.json'), 'utf8')) as { file: string; bytes: number; commit: string };
+const LIMIT_OVER_BASELINE = SIZE_LIMIT - baseline.bytes;
 
-test('AC-M14-27: dist-single/bridge-game.html is at most 430,000 bytes (136,657 larger than the M13 baseline)', () => {
+test('AC-M14-27: dist-single/bridge-game.html is at most 470,000 bytes (176,657 larger than the M13 baseline)', () => {
   expect(baseline, 'fixture check: the baseline is M13’s (2eccf52)').toMatchObject({ file: 'bridge-game.html', bytes: 293_343, commit: '2eccf52' });
   const file = requireBuild('single');
   expect(path.basename(file)).toBe(baseline.file);

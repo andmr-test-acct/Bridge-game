@@ -1,7 +1,7 @@
 // The game-loop screens (M6): main menu, level select, the result panel over the
 // frozen scene, and the "can't save" notice. DOM. Test IDs are part of the M6
 // contract (docs/acceptance/M06-game-loop.md).
-import type { Game } from '../game';
+import { inSandbox, type Game } from '../game';
 import { assistedLine } from '../learning/hints';
 import { ALL_LEVELS, packLabelOf, packOf } from '../levels/packs';
 import { levelTitle } from './level-title';
@@ -178,7 +178,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       const outlined = states.includes('assisted');
       assistedNote.hidden = compact || !(r.passed && r.assisted);
       setText(assistedNote, r.passed && r.assisted ? assistedLine(game.visitAssisted, outlined) : '');
-      const sandbox = game.place.kind === 'sandbox';
+      const sandbox = inSandbox(game.place);
       hintsLine.hidden = compact || sandbox || r.hintsUsed === 0;
       setText(hintsLine, hintsLine.hidden ? '' : `Hints used: ${r.hintsUsed} of 4`);
       setText(costLine, r.overBudgetBy !== null ? `Cost ${money(r.cost)}, over budget by ${money(r.overBudgetBy)}` : `Cost ${money(r.cost)}`);

@@ -168,6 +168,8 @@ export interface TestHook {
   getBestDesign(levelId: string): string | null;
   /** M20c1: what the opening is worked out from (src/ui/start-state.ts). */
   getStartState(): StartState;
+  /** M22: open a sandbox save that's in storage, as the sandbox's screens will. */
+  openSandboxSave(saveId: string): void;
   /** M20c2: the level pictures drawn since the page loaded, in order. */
   getLevelPictures(): { drawn: string[]; ms: number[]; maxPerFrame: number };
 }
@@ -367,6 +369,7 @@ export function createTestHook(app: HookTarget): TestHook {
       return b ? serializeDesign(b.design) : null;
     },
     getStartState: () => startState(app.game.progress),
+    openSandboxSave: (saveId) => app.game.navigate('build', { kind: 'sandbox-save', saveId }),
     getLevelPictures: () => ({ drawn: [...pictureLog.drawn], ms: [...pictureLog.ms], maxPerFrame: pictureLog.maxPerFrame }),
   };
 }

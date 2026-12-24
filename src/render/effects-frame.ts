@@ -1,7 +1,7 @@
 // Which effects the frame being drawn shows (M14b, AC-M14-16): the run's or the replay's effects in Test mode and the replay, the ring
 // pop in Build, nothing in Force Analysis, the compare view or the result scene. The run is read from the Test session's frames, so
 // the replay shows the same effects as the run, frame for frame. DOM-free.
-import type { Game } from '../game';
+import { inSandbox, type Game } from '../game';
 import type { TestSession } from '../ui/test-session';
 import type { Camera } from './camera';
 import { effectsAt, snapEffects, type Effect, type EffectRun, type EffectView, type SnapPlacement } from './effects';
@@ -59,7 +59,7 @@ function liveRun(game: Game, t: TestSession, camera: Camera, fx: FxContext): Eff
   }
   const win = t.replaySource.resultFrame;
   const level = game.level;
-  const passed = game.result ? game.result.passed : t.sim.outcome?.outcome === 'win' && (game.place.kind === 'sandbox' || game.editor.cost() <= level.budget);
+  const passed = game.result ? game.result.passed : t.sim.outcome?.outcome === 'win' && (inSandbox(game.place) || game.editor.cost() <= level.budget);
   run.win = win !== null && t.sim.outcome?.outcome === 'win' ? { frame: win, passed: !!passed } : null;
   run.flag = level.goal && level.road ? { x: level.goal.x, y: level.road.end.y } : null;
   return run;
