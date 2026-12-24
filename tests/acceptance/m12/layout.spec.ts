@@ -66,6 +66,8 @@ for (const [name, size] of ORIENTATIONS) {
   test(`AC-M12-17: iPad ${name}: Test mode controls are finger-sized and visible`, async ({ page }) => {
     await openSandbox(page);
     await page.setViewportSize(size);
+    // Revised 2026-12-24 (a race: the controls were sometimes measured before the new layout; the user agreed). Wait as AC-M12-13 does.
+    await page.waitForTimeout(100);
     await expectTouchable(page, page.locator('[data-testid="test-start"], [data-testid="test-speed"], [data-testid="vehicle-picker"]'));
     await byTestId(page, 'test-start').tap();
     await expect(byTestId(page, 'sim-bar')).toBeVisible();

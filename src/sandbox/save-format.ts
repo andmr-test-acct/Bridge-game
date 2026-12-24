@@ -11,9 +11,11 @@ const fields = [
 
 type Scenario = Pick<LevelSpec, typeof fields[number]>;
 
-function copy(level: Scenario): Scenario {
-  return Object.fromEntries(fields.filter(k => level[k] !== undefined).map(k => [k, level[k]])) as Scenario;
-}
+export const scenarioOf = (level: Scenario): Scenario => {
+  const scenario: Record<string, unknown> = {};
+  for (const key of fields) if (key in level) scenario[key] = level[key];
+  return scenario as Scenario;
+};
 
 // Joining sorted pairs directly also preserves lexical order for numeric keys.
 function canonical(value: unknown): string {
@@ -30,14 +32,17 @@ function hash(scenario: Scenario): string {
   return (h >>> 0).toString(16).padStart(8, '0');
 }
 
+export const rulesFor = (level: LevelSpec): Rules => ({
+  spending: 'unlimited', vehicles: 'choice',
+  materials: MATERIAL_IDS.filter(m => level.materials.includes(m) || DEFAULT_LEVEL.materials.includes(m)),
+});
+
 export function newSave({ level, name, packId, start, design }: Remix, id: string, time: string) {
   // Detach nested data and omit optional fields exactly as storage will.
-  const scenario: Scenario = JSON.parse(JSON.stringify(copy(level)));
-  const materials = MATERIAL_IDS.filter(m => level.materials.includes(m) || DEFAULT_LEVEL.materials.includes(m));
-  const rules: Rules = { spending: 'unlimited', vehicles: 'choice', materials };
+  const scenario: Scenario = JSON.parse(JSON.stringify(scenarioOf(level)));
   return {
     version: 1, id, name: name.trim(), source: { packId, levelId: level.id, levelHash: hash(scenario) },
-    start, scenario, rules, design, createdAt: time, updatedAt: time,
+    start, scenario, rules: rulesFor(level), design, createdAt: time, updatedAt: time,
   };
 }
 
@@ -74,7 +79,7 @@ export function readSave(id: string, raw: string): RecordResult {
     const { spending, vehicles, vehicle, materials } = s.rules;
     if (spending !== 'unlimited' || vehicles !== 'choice') return bad();
     if (vehicle !== undefined && !isVehicleChoice(vehicle)) return bad('Unknown vehicle choice.');
-    const scenario = copy(s.scenario);
+    const scenario = scenarioOf(s.scenario);
     const level = parseLevelSpec({ ...scenario, id: 'sandbox:' + id, materials });
     if (level.pierSlots !== undefined && (!Array.isArray(level.pierSlots) || !level.pierSlots.every(
       p => typeof p?.id === 'string' && Number.isFinite(p.x) && Number.isFinite(p.y),
