@@ -12,13 +12,26 @@ Asked for by the user, 2026-12-24. **Ideas and measurements, with the user's dec
 7. **A playable "Destroy it" trial:** yes. See below.
 
 ## The "Destroy it" trial (trial 5)
-Sent to the user 2026-12-24; waiting for their verdict. Patch: `weather-trial/trial-5.patch`. Throwaway code.
+Sent to the user 2026-12-24 and played the same day. Patch: `weather-trial/trial-5.patch`. Throwaway code.
 
 - **How it plays:** the bridge stands with its level's traffic crossing again and again. You throw earthquakes, ice, rocks, meteors and tornadoes at it, in any mix, at four strengths. It ends when the road is cut: a slow-motion replay, then a card with what it took. You can rebuild, keep smashing or watch again.
 - **In it:** main levels 1 to 8 and the three real-world levels. **Not in it:** fire and the monster.
 - **Choices made for the trial, not agreed:** rocks of 50, 200, 800 and 3,000 kg falling 5 m; ice growing 1, 2, 4 or 8 cm a second; tornado lift of 6, 12, 20 or 35 kN per metre; earthquakes of 0.4, 0.8, 1.2 and 2.4 g; a meteor destroys what it touches instead of pushing on it.
 - **Checked:** in Chromium at laptop and iPad sizes, all 11 levels, each disaster alone and mixed, the replay, Skip, Reduce Motion and an ordinary test. No page errors; about 60 frames a second on this machine. **Not checked:** a real iPad, Safari, long runs of many minutes, a screen reader.
-- **Known:** the tornado doesn't lift vehicles, and an empty road hardly notices an earthquake, so leave Traffic on for those.
+- **Known:** an empty road hardly notices an earthquake, so leave Traffic on for those.
+
+### What the user said (2026-12-24)
+"Overall, this is fun!"
+- **Earthquake and ice storm:** great to see.
+- **Meteor:** really fun, and the replay makes it even better. But it wasn't clear that you had to click a spot.
+- **Rock:** unclear how it works. It should start to fall somewhere, and a click should move the spot.
+- **Tornado:** hard to visualise, so the least fun for now.
+
+### Trial 6: the changes
+Patch: `weather-trial/trial-6.patch`. Sent the same day; waiting for the user's verdict.
+- **Rock and meteor** come down on their own at a marked spot, about 1.3 s after you press. A tap moves the spot while they're on their way. After one lands, a tap throws another.
+- **Tornado:** a solid funnel under a darker sky, with bands that spin upwards, arrows where it lifts the road, and flying rubbish. It takes 8 s to cross instead of 5. From Severe up it carries off a vehicle it passes over: that flight is for show, not physics.
+- **Checked** as before, on all 11 levels, with no page errors.
 
 ## What was tested
 Quick tests on the cheapest known design of main levels 1 to 10 (the real-world levels too, where named), with the trial physics. Scripts: `d1.ts`, `d2.ts` and `d3.ts` in `docs/ideas/weather-trial/scripts/`. Levels 9 and 10 are reported as pass or fail only.
