@@ -106,9 +106,11 @@ test('AC-S1-21: listing, creating, opening, editing, testing, renaming, cancelli
   const choicesBefore = await menuChoices(page);
   expect(before.every(([, v]) => v !== undefined), 'fixture check: the keys can be read').toBe(true);
 
-  // Create and use one remix of each level, starting from Road, then from your Best.
-  await create(page, 'First crossing', 'Road', 'Campaign check');
+  // Create and use one remix of each level, starting from Empty, then from your Last.
+  // Revised 2026-12-24 (a saved design opens with no undo history, so make an edit first; found by the UI build).
+  await create(page, 'First crossing', 'Empty', 'Campaign check');
   await inBuild(page, 's1');
+  await byTestId(page, 'lay-road').click();
   await byTestId(page, 'undo').click();
   await byTestId(page, 'redo').click();
   await testAndReturn(page);
