@@ -21,6 +21,15 @@ An iPad doesn't run a game from the Files app, so your computer serves it over y
 5. For the Home Screen: Share, then Add to Home Screen.
 6. When you've finished, press Ctrl + C in Terminal.
 
+## Results on the iPad (the user, 2026-12-24, test file 3)
+By the numbers in the table below.
+- **Fine:** 1, 3, 4, 5, 7, 9, 10 and 13.
+- **2 (loading times):** not measured; "it seemed ok". AC-M20-16 asks for the times, so the user is asked whether that's enough.
+- **6 (double taps):** the user didn't understand it; explained again, still to do.
+- **8 (VoiceOver):** no sound possible at the moment; to follow.
+- **11 and 12 (Remixes):** wait for the fixes from the user's play-test (AC-S1-24 to 30).
+- **Not yet said:** whether 1, 3 and 4 were also done from the Home Screen.
+
 ## Check on the iPad, in landscape
 | # | Save to choose | Do | Look for |
 |---|---|---|---|
