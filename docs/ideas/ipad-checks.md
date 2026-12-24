@@ -25,23 +25,23 @@ An iPad doesn't run a game from the Files app, so your computer serves it over y
 By the numbers in the table below.
 - **Fine:** 1, 3, 4, 5, 7, 9, 10 and 13.
 - **2 (loading times):** within both targets: opening 110 ms (at most 200), level selection 261 ms (at most 1,000). One reading; AC-M20-16's list asks for three.
-- **6 (double taps): a bug.** A double tap on Test starts the test and ends it again (AC-M20-31). Likely cause: before Safari 18.2, a click doesn't say it came from a finger, and the rule in `src/ui/toolbar.ts` relies on that. **Fix and test ready** in `docs/ideas/ipad-fixes.patch` (delete it when it's in). Reproduced by imitating an older Safari: failed before, passes after. **Waiting for the user:** a try on the iPad with `bridge-game-test-4.html`, and a yes to a pull request.
+- **6 (double taps): left as it is (the user, 2026-12-24).** On the user's iPad a double tap on Test starts the test and ends it again, and it still did with a fix tried in test file 4. The user: "let's not forcefully ignore a button in this case. can we go back to the original?" So the fix and its test were taken out. An accidental double tap costs one more tap on Test. AC-M20-31 still says a double tap counts once: a note that this doesn't hold on every iPad waits for the user's agreement. Watch for it with the new players.
 - **Two more points from the user:**
-  - **The "Earned with help" notice** on the level selection had an outlined star with a line down it, not the half-filled one the cards use (and AC-M14-33 asks for). Fixed, with a check added to its test, in the same patch.
-  - **Undo and Redo are hard to find, and Fit view stands out too much.** Mock-ups in `docs/design/mockups/toolbar-undo-options.png`: (A) Undo and Redo with borders, one View button for Fit view and the grid sizes; (B) the same, but Fit view and its arrow without a border. Recommended: A. **The user chooses;** it would revise AC-M20-17 and 18 and M20a's exceptions table.
+  - **The "Earned with help" notice** on the level selection had an outlined star with a line down it, not the half-filled one the cards use (and AC-M14-33 asks for). Fixed, with a check added to its test, in `docs/ideas/ipad-fixes.patch` (delete it when it's in).
+  - **Undo and Redo are hard to find, and Fit view stands out too much.** Mock-ups in `docs/design/mockups/toolbar-undo-options.png`: (A) Undo and Redo with borders, one View button for Fit view and the grid sizes; (B) the same, but Fit view and its arrow without a border. **The user chose A (2026-12-24).** Built, with its criteria and tests revised, in the same patch. **Waiting for** the user's try and a yes to a pull request.
 - **8 (VoiceOver):** no sound possible at the moment; to follow.
 - **11 and 12 (Remixes):** wait for the fixes from the user's play-test (AC-S1-24 to 30).
-- **From the Home Screen:** "I did 1 under a few different scenarios and it is fine". Not said for 3 and 4.
+- **From the Home Screen:** 1, 3 and 4 are fine too.
 
 ## Check on the iPad, in landscape
 | # | Save to choose | Do | Look for |
 |---|---|---|---|
 | 1 | New player | Look at the opening | The title fits its boards. The buttons are easy to hit |
 | 2 | Every star, all your own | Tap "Choose a level", then open the Test menu. Close the page fully and repeat, three times | Opening at most 200 ms, level selection at most 1,000 ms |
-| 3 | the same | Swipe along to the last card. Go into a level and back five times | Smooth. No level opens by accident. No flicker or missing picture |
+| 3 | the same | Look at all the cards (they fit on one screen, so nothing scrolls yet). Go into a level and back five times | Smooth. No level opens by accident. No flicker or missing picture |
 | 4 | the same | Open any level | Every button is easy to hit and nothing is cut off. You can read the small text |
-| 5 | the same | Open the grid menu, choose a size, open it again and tap the scene | It closes, and no stray piece appears |
-| 6 | the same | Double-tap Test, then double-tap Back to build | The test runs. Then nothing else is pressed |
+| 5 | the same | Open **View**, choose a grid size, open it again and tap the scene. Then View, **Fit view** | It closes, and no stray piece appears |
+| 6 | the same | *Settled, no need to repeat: see the results above* | |
 | 7 | the same | Stone arch: take all four hints, use the solution, and pass | Everything in the win panel shows without scrolling, and you can read it |
 | 8 | 4 levels passed | VoiceOver on, swipe through the cards | The names make sense, and no locked level is named |
 | 9 | any | Settings, Accessibility, Motion, Reduce Motion on | The opening and the level selection look the same |
