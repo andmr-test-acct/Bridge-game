@@ -11,7 +11,7 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 
 **M18b2 is built, played and signed off** (PR #93, 2026-12-23; the build record is in `docs/BUILD-SESSION.md`). The play-test added AC-M18-58 to 60.
 
-**Size:** 422,671 bytes on `main` (M17a). The overall limit is 470,000 (open item 8). M23 slices 1 and 2 may add 17,000, S2 3,000 and M18c 15,600.
+**Size:** 422,671 bytes on `main` (M17a). The overall limit is 470,000 (open item 8). M23 slices 1 and 2 may add 20,500, S2 3,000 and M18c 15,600: about 8,200 left if all are used, less than an earthquake needs (about 13,100), so the overall limit is on the checkpoint's list.
 
 **Decided 2026-12-23 (the user): no start-up wait when the game is played from the file.** It lost no progress in about 2,700 reloads and restarts; the WF-05 and WF-10 failures came from a test helper (PR #92). For the play-test, prefer a web address to the file.
 
@@ -56,7 +56,7 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 | Step | Main campaign | Alongside it |
 |---|---|---|
 | 1 | **M17a:** the engineer's badge and the gap. **Merged 2026-12-24; play-test owed** | A design round for step 2: mock-ups and an explanation, before any criteria |
-| 2 | **Onboarding by theme** (the user, 2026-12-24; from the first player feedback): introduce tools, materials and mechanics, and the built-in aids. **M23, slices 1 and 2 together (approved). Slice 1's tests are checked and approved (58dc7bb) and its build has started on `claude/bridge-m23-build`; slice 2's tests are being checked. Waiting for the user: "Buy" in AC-M14-06 and AC-M16-10 (not on the agreed lists), and slice 2's size (about 10,900 against 7,500)** | M18c's tests brought up to date |
+| 2 | **Onboarding by theme** (the user, 2026-12-24; from the first player feedback): introduce tools, materials and mechanics, and the built-in aids. **M23, slices 1 and 2 together (approved). Slice 1's tests are checked and approved (58dc7bb) and its build has started on `claude/bridge-m23-build`; slice 2's tests are being checked. The user also agreed (2026-12-24): AC-M14-06 and AC-M16-10 say "Buy" in Build, and slice 2 may add 11,000 bytes (was 7,500)** | M18c's tests brought up to date |
 | 3 | **M18c:** three new bridges, with their introductions. Its tests also need the View button and M17a's engineer's cost | M17b's criteria, then its tests |
 | 4 | **Checkpoint:** go through all the feedback with the user | |
 | 5 | **Remaining feedback fixes and M17b,** in the order the feedback suggests | Weather's criteria |

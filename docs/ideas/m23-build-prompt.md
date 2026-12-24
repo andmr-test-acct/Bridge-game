@@ -10,8 +10,8 @@ You are a build chat. Task: build M23 slice 1 (AC-M23-01 to 10), then slice 2 (A
 
 **Three things to know (the coordinator, 2026-12-24):**
 - **Size.** Slice 1 may add 9,500 (the user raised it from 8,000); that commit has it.
-- **Don't apply `slice1-tag-words.patch`.** AC-M14-06 and AC-M16-10 quote "Pier $3,400", and they aren't on the user's lists. Build "Buy" as AC-M23-07 says, let those two criteria's tests fail, and list them as waiting for the user. The coordinator tells you if the user agrees.
-- **Slice 2's tests aren't approved yet.** Finish slice 1, then wait for the coordinator to give you slice 2's commit and size limit.
+- **Apply `slice1-tag-words.patch` too.** The user agreed on 2026-12-24 that AC-M14-06 and AC-M16-10 say "Buy" in Build. The tests chat adds the dated notes to both criteria on its branch; merge that commit.
+- **Slice 2's tests aren't approved yet.** Finish slice 1, then wait for the coordinator to give you slice 2's commit.
 
 **Read, narrowly:** `docs/BUILD-SESSION.md`; `docs/acceptance/M23-learn-as-you-play.md` (your specification); `tests/m23-updates/README.md`; the headers of the new tests; the pictures `docs/design/mockups/m23-*.webp`. A throwaway version, if there is one in `docs/ideas/m23-trial/`, is a start, not the answer.
 
@@ -29,7 +29,7 @@ You are a build chat. Task: build M23 slice 1 (AC-M23-01 to 10), then slice 2 (A
 - CI's font hinting can round a gap 1 px smaller: leave 1 px spare, and run the fit tests once with `hintslight` in a temporary copy of `tests/support/fonts.conf` (don't commit it).
 - Leave the sandbox alone (`src/sandbox/`, `src/ui/sandbox/`), and the toolbar's look: it has its own round later.
 
-**Size:** slice 1 at most 9,500 bytes more (the user raised it from 8,000 on 2026-12-24), slice 2 at most 7,500 unless the coordinator passes on another figure from the user, and 470,000 in all. Measure `main` first. If it won't fit, trim; don't raise a target. M17a has merged by then, so `tests/acceptance/m17/size-m17a.spec.ts` changes to check only the overall limit (`expectWithinSizeLimit`), as docs/TESTING.md says.
+**Size:** slice 1 at most 9,500 bytes more (the user raised it from 8,000 on 2026-12-24), slice 2 at most 11,000 (raised from 7,500 the same day), and 470,000 in all. Measure `main` first. If it won't fit, trim; don't raise a target. M17a has merged by then, so `tests/acceptance/m17/size-m17a.spec.ts` changes to check only the overall limit (`expectWithinSizeLimit`), as docs/TESTING.md says.
 
 **Check, locally.** Run parts that don't depend on each other side by side, with at most 3 browser workers in all:
 - `npm test`, `npm run typecheck`, `npm run lint`, `npm run trace`, `npm run test:coverage`, `npm run validate-levels`.
