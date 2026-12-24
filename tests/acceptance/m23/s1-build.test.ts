@@ -139,6 +139,11 @@ describe('AC-M23-08: tap a support to ask what it is', () => {
     game.builder.setTool('erase');
     pressAt(game, { x: 0, y: -2 });
     expect([game.builder.selection, card(game)], 'Erase leaves a support alone').toEqual([null, null]);
+    game.builder.setTool('select');
+    pressAt(game, { x: 0, y: -2 });
+    expect(card(game), 'fixture check: Select shows it').not.toBeNull();
+    game.builder.setTool('erase');
+    expect(card(game), 'and changing tool closes it').toBeNull();
   });
 
   it('AC-M23-08: it isn’t there during a test', () => {

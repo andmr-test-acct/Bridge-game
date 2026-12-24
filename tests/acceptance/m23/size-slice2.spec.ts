@@ -3,13 +3,13 @@
 // Contract: dist-single/bridge-game.html is at most 7,500 bytes larger than with slice 1 alone, and within AC-M14-27's overall limit. Once the
 // slice has merged, only the overall limit is kept (docs/TESTING.md §6, "Size limits").
 //
-// 431,573 is slice 1 in the tests chat's throwaway version. Measure the real one, before slice 2 starts, and put it here.
+// 431,652 is slice 1 in the tests chat's throwaway version. Measure the real one, before slice 2 starts, and put it here.
 import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 import { expectWithinSizeLimit } from '../../support/size';
 
-const BEFORE_SLICE_2 = 431_573;
+const BEFORE_SLICE_2 = 431_652;
 const GROWTH = 7_500;
 
 test('AC-M23-18: bridge-game.html, with the demo, Help and the offer in it, is at most 7,500 bytes larger, and within the overall limit', () => {

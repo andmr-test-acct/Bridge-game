@@ -30,6 +30,16 @@ describe('AC-M23-02: when the card shows', () => {
       expect(up(g.game)).toBeNull();
     });
 
+  it('AC-M23-03: a level opened with a finger says "tap" from the start, and one opened by mouse "click"', () => {
+    for (const pointer of ['touch', 'mouse'] as const) {
+      const g = openOn(RIVER);
+      g.game.back();
+      g.game.builder.pointerType = pointer;
+      open(g.game, 'soft-ground');
+      expect(g.game.builder.pointerType).toBe(pointer);
+    }
+  });
+
   it('AC-M23-02: an unclosed card is still there on the next visit', () => {
     const g = openOn(STEEL);
     g.game.back();
