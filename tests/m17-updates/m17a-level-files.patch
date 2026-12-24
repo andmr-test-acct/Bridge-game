@@ -1,0 +1,24 @@
+diff --git a/tests/acceptance/m18/world-wording-b2.test.ts b/tests/acceptance/m18/world-wording-b2.test.ts
+index 1ef2c98..3fe73aa 100644
+--- a/tests/acceptance/m18/world-wording-b2.test.ts
++++ b/tests/acceptance/m18/world-wording-b2.test.ts
+@@ -67,6 +67,7 @@ describe('AC-M18-55: the world levels’ words', () => {
+     for (const id of ['stone-arch', 'stone-viaduct']) {
+       const raw = shippedRaw(id);
+       delete raw.hints;
++      delete raw.engineerCost; // M17a revision (AC-M17-34): a new field
+       expect(createHash('sha256').update(stable(raw)).digest('hex').slice(0, 16), id).toBe(before[id]);
+     }
+   });
+diff --git a/tests/acceptance/m19/hint-wording.test.ts b/tests/acceptance/m19/hint-wording.test.ts
+index 7096c89..d5bc02b 100644
+--- a/tests/acceptance/m19/hint-wording.test.ts
++++ b/tests/acceptance/m19/hint-wording.test.ts
+@@ -81,6 +81,7 @@ describe('AC-M19-10: the ten main levels’ hints are in plain English', () => {
+       delete copy.hints.text;
+       delete copy.hints.why;
+       if (l.id === 'cable-stays') delete copy.why;
++      delete copy.engineerCost; // M17a revision (AC-M17-34): a new field
+       expect(createHash('sha256').update(stable(copy)).digest('hex'), l.id).toBe(before.hashes[l.id]);
+     }
+   });
