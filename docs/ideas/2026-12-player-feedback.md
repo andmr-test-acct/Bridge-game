@@ -1,0 +1,88 @@
+# Player feedback: what players said, and what to do about it
+
+**Status (2026-12-24):** batch 1 is sorted. **Decisions 1 to 7 below are waiting for the user.** Nothing here is agreed yet, and nothing is built.
+Brief: `docs/ideas/player-feedback-prompt.md`. Branch: `claude/player-feedback`. This list feeds the feedback checkpoint in "Build order (current)", `docs/PLANNING-SESSION.md`.
+
+## Batch 1 (2026-12-24)
+**Who:** "a couple of players" on the iPad: Player 1, first time; Player 2, second time. The user watched, helped them a bit, and passed on combined notes. So we can't say which player each point came from, and the user's own views are mixed in.
+**Version:** about 24 hours old. That is probably `main` after the new toolbar (M20a) and just before the new test and result screens (M20b, merged 19:42 UTC on 23 December). It's certainly older than PR #121 (24 December).
+**How strong this is:** two people, both helped. Good for finding where people get lost; too few to say how common it is.
+**Checked on:** `main` at 263f280, test build, at 1024 × 768 with touch and, for piers, erasing and Force Analysis, 1366 × 768 with a mouse. Emulated, not a real iPad.
+
+### Every point
+| # | What players did or said (summary) | Today's game (checked) | Sorted |
+|---|---|---|---|
+| F1 | The Level 1 guide is easy | Same guide today | **No change.** Good news, but see F2 |
+| F2 | Level 2 comes quickly. Casual players don't know how to start, though it's Level 1 but longer | The guide stops after Level 1. Level 2's note says the gap is 12 m and the bridge needs to be taller. It doesn't say the steps are the same (hint 1 does) | **Worth doing** (A) |
+| F3 | Nobody knew Mirror exists. Once told, they found it fun and quick | Mirror is a plain button. Nothing introduces it. Turning it on draws a thin dashed centre line and says nothing | **Worth doing** (A) |
+| F4 | Force Analysis is a lot to take in, though the colours help | Still true. On the iPad it opens with a load case menu, a legend, two colour modes and a paragraph that runs out of its bar | **Worth doing** (D) |
+| F5 | On Level 3 casual players can't tell whether to use wood or steel. Experienced ones can | The note only says "Steel is allowed". Where to use it is in hint 2 | **Worth doing** (B) |
+| F6 | Nobody is told about hints, or that there are four. With them, building is easy | Same. The button says "Hint (4 left)"; the guide never mentions it | **Worth doing** (A) |
+| F7 | On Level 4 some didn't know what to do with the lower supports. Hint 2 told them to use them, but not how | Same. The note and hint 2 both mention them; only hint 3 shows how, and it makes the pass "assisted" | **Worth doing, near the top** (B) |
+| F8 | On River crossing they didn't know they could buy a pier, how to, or how it joins the bridge. Then the level was very easy | Same, and there's a trap: see "Piers" below | **Worth doing, first** (B, C) |
+| F9 | Erasing was tricky, above all in Force Analysis (on the older version) | **Fixed for Force Analysis** by PR #121: Erase took one piece away with Force Analysis open (27 to 26), by touch and by mouse | **Already covered.** Watch it with the next players |
+| F10 | Little use of Replay | It's one of four buttons on the result | **Not now.** Nobody missed it, and it isn't in the way |
+| F11 | Nobody used Explain until told. Casual players want to know how to build it, not why it failed | Explain is still a plain button beside "Back to build". The card puts what to do last | **Worth doing** (D) |
+
+**Serious:** nothing broke and no work was lost. F7 and F8 come closest: people stopped, and needed help or a hint. See decision 1.
+
+### What we found when checking
+- **Piers: most of the outline doesn't work.** The dashed outline runs from the road down to the river bed. With the Build tool, tapping it at the road or 1, 2, 3 or 3.9 m below buys nothing and starts a road piece instead. Only the part near and in the water, or the price tag, buys. The same happens with a mouse. *This is the rule the user chose for M16 (AC-M16-11, Q1), so that you can still build in front of a pier.* The players may not have hit it; we don't know.
+- **Buying a pier can be silent.** With a road joint already at its top you get "Pier bought. Your joint at its top is now attached to it." With no joint there, no message shows, so nothing says how to join on to it.
+- **River crossing's note is the longest of levels 1 to 5.** How to buy comes after the depth and price rule.
+- **Levels 1 and 2 teach you to ignore the lower supports.** Both have them, and neither stored solution uses them. On Level 4 they suddenly matter. (Our reading, not something a player said.)
+- **Level 3: wood or steel?** The probe agrees that it's a real question:
+  - all wood: `governs: member M25 at 132%`, `lose (vehicle_fell)`, cost $2,990 of $5,550;
+  - all steel (the stored solution's shape): `win (reached_goal)`, but `Cost $6,170 of budget $5,550 (111%)`;
+  - so the answer is a mix, and neither simple choice passes with that shape.
+- **Level 3's Explain card** opens with "Wood member M24 failed in buckling at 100% of its capacity (61.7 kN against 61.7 kN)". Its first tip is to add a joint and brace the middle; steel comes second, and it doesn't say where.
+- **Level 4, without the lower supports:** the usual wood bridge fails with `anchor A1 at 114%`. The solution, with them: `anchor A1 at 87%`.
+
+### Three causes behind the eleven points
+1. **Help exists, but nobody is told** (F3, F6, F11, and F2 in part). Players liked Mirror and hints as soon as they knew about them.
+2. **New things are introduced only in a side note** (F5 steel, F7 lower supports, F8 piers). Level 1 shows you on the bridge itself; after that, the game goes back to text at the side.
+3. **When help opens, it explains before it says what to do** (F4, F11). Casual players want the next step.
+
+The strongest pattern is 1 and 2 together: nothing carries on from the Level 1 guide.
+
+## Proposals
+Sizes are rough. File size isn't measured (418,080 bytes on `main`, limit 470,000).
+
+- **A. Short tips, each shown once (medium).** They use the Level 1 guide's card and outline.
+  - Level 2, on opening: the same steps as before (Lay road, triangles, join the tops), only longer and taller.
+  - Level 2, after your first triangle: Mirror builds both sides at once.
+  - After your first failed test from Level 2 on: point at Hint. Say there are four, and that the first two never affect your stars.
+- **B. Show the new thing on the bridge (medium, or small on top of A).** One card and a ring on the scene, the first time you open the level.
+  - Level 3: start in wood, then swap the pieces that break for steel.
+  - Level 4: ring the two lower supports. Say you can build from them, up to the road.
+  - Level 5: ring a price tag. Say a pier is a support you can buy, and that the road joins on at its top.
+  - Shorten River crossing's note to match.
+- **C. Make piers easier to buy (small).** The tag says "Buy pier"; tapping the upper outline still builds, but tells you where to tap; buying always gives a message that says how to join on.
+- **D. Say what to do first (medium).** Explain opens with "Try this", in plain words, with what happened and why below. Force Analysis opens with the colours and one line, such as "4 pieces are overloaded", and the rest behind "More". The backlog's "show the most stressed piece" (review U5) fits here.
+- **Not proposed:** a separate Learn to play level or ready-made roads (backlog, review U1 and U2). Try A and B first.
+
+### Where this meets earlier decisions
+| Proposal | Earlier decision | Clash? |
+|---|---|---|
+| A, Mirror tip | Decision 19: Mirror stays as it is. Backlog: the user doesn't like how it works, and finds it awkward on the iPad | **Yes, the user to choose:** these players found it fun. The tip changes nothing about the tool |
+| A, B | M19b: only Level 1 is guided (AC-M19-17 to 21) | Extends it |
+| B, level notes | Approved wording (AC-M19-10; M16's notes) | Needs new wording agreed |
+| C | AC-M16-11 and Q1 (building in front of a pier); AC-M16-09 (the tag's words) | C keeps the tap rule and changes the tag's words |
+| D, Explain | Decision 17: cards lead with plain words | Same aim, but the order changes, and M9 and M13 criteria |
+| D, Force Analysis | Decision 8: both colour modes stay | Kept, behind "More" |
+
+## Decisions for the user
+1. **When?** (a) C sooner, as a small fix before more new players try the game, and the rest at the checkpoint as planned (recommended); (b) everything at the checkpoint; (c) A, B and C straight after M17a, ahead of M18c.
+2. **Tips shown once (A)?** Recommended: yes.
+3. **Show steel, lower supports and piers on the bridge (B)?** Recommended: yes, with A, as one slice.
+4. **Piers (C)?** (a) Clearer tag and messages, same tap rule (recommended); (b) the whole outline buys, which makes building in front of a pier harder.
+5. **What to do first (D)?** Recommended: yes, as a second slice after A and B.
+6. **Mirror:** (a) introduce it as it is, and keep the rework in the backlog (recommended); (b) rework it first; (c) leave it hidden.
+7. **Replay:** leave it alone. Recommended: yes.
+
+## Still unknown
+- On levels 4 and 5, did players get through with the hints alone, or only after the user explained? That decides how serious F7 and F8 are.
+- Did anyone tap a pier's outline and get a road piece?
+- F1: was the guide pleasantly easy, or so easy that it didn't stick?
+
+Nothing in this batch was about the sandbox.
