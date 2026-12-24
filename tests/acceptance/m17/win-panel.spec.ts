@@ -111,7 +111,7 @@ test.describe('the picture, and when there’s no line', () => {
     await expectNoLine(page, 'compact');
   });
 
-  test('AC-M17-34, 36: a custom level and the sandbox have no line; a custom level shows both star targets', async ({ page }) => {
+  test('AC-M17-36: a custom level and the sandbox have no line; a custom level shows both star targets', async ({ page }) => {
     await openAt(page, build.url(), RIVER, saveWith({ [RIVER]: savedRecord(3, 6212, kept(RIVER)) }));
     await runWith(page, LAPTOP, RIVER_BRIDGES[6212]);
     await expect(engineerLine(page), 'fixture check: a level of the game has one').toHaveText(HAVE);
