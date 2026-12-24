@@ -34,12 +34,12 @@ Criteria: `docs/acceptance/M23-learn-as-you-play.md` (AC-M23-01 to 19; slices 1 
 | | `acceptance/m16/tags.test.ts`, `m16/tags-bed.spec.ts` | AC-M16-09 | "Buy $2,150" in Build |
 | | `acceptance/m19/hint-wording.test.ts`, `fixtures/m19/hint-wording.json` | AC-M19-10 | Soft ground's description is now in M23's fixture, so it's in one place |
 | | `unit/core/pier-price.test.ts` | a unit test | the shorter side note |
-| `slice1-tag-words.patch` | `acceptance/m14/structure-build.test.ts`, `m16/bed.test.ts` | **AC-M14-06, AC-M16-10: not on the approved list** | the same tag, "Buy $3,400" for "Pier $3,400" |
+| `slice1-tag-words.patch` | `acceptance/m14/structure-build.test.ts`, `m16/bed.test.ts` | AC-M14-06, AC-M16-10 | the same tag, "Buy $3,400" for "Pier $3,400" |
 | `slice2.patch` | `acceptance/m20/support/toolbar-labels.ts` | the list behind AC-M20-25's test | "Hint" joins the names a text may use: the offer says "Press Hint", and the button says "Hint (4 left)" |
 
 `git apply --3way tests/m23-updates/<patch>`, with the slice's build. Changed places are marked `M23 revision`.
 
-**The second patch needs the user's yes.** The user agreed that every tag says "Buy" in Build. Those two criteria quote the old word, so their tests fail without it. There's no dated note on them yet.
+**All of slice 1's patches are approved.** The user agreed to the second one on its own (2026-12-24), as its two criteria weren't on the first list. Apply both with slice 1's build.
 
 **The start helper** (`tests/support/guide-flag.ts`) is changed already, as it does no harm before M23: it marks the cards, the discovery, the demo and the offer as seen. M23's tests opt out with `keepIntros(page)`. **A new card needs its level's ID in `ALL_SEEN` there.**
 
@@ -47,8 +47,8 @@ Criteria: `docs/acceptance/M23-learn-as-you-play.md` (AC-M23-01 to 19; slices 1 
 The interfaces are in the headers of `tests/acceptance/m23/support/game.ts` (the game and its data) and `support/page.ts` (the page). They add these test IDs to the criteria's: `discovery-burst`, `help-item`.
 
 ## For the build
-- **`BEFORE_SLICE_1`** is 422,671 (`claude/bridge-m17a-build` at 90ed1e5), and **`BEFORE_SLICE_2`** 431,652 (slice 1 in the throwaway version). Measure both again.
-- **M17a's size test** has its own growth limit until M17a has merged. After that, slice 1's build changes it to check only the overall limit (`docs/TESTING.md` §6).
+- **`BEFORE_SLICE_1`** is 422,671 (`main` at 68d2c25), and **`BEFORE_SLICE_2`** 431,652 (slice 1 in the throwaway version). Measure both again.
+- **M17a's size test** still has its own growth limit. M17a has merged, so slice 1's build changes it to check only the overall limit (`docs/TESTING.md` §6).
 - **A support's card must let presses through.** It sits beside the pier, over the bridge, and AC-M9-24's test presses a road piece under it.
 - **Rings on level 4 must be small.** On the iPad the lower support's ring is close to the upper one's "32 kN".
 - **"Tap" from the start:** each level has a new `Builder`, which forgets the last pointer. The game has to carry it over.
@@ -64,12 +64,12 @@ Each is easy to change; the tests that depend on it are named.
 4. **One tag without a riverbed** keeps its long side note. No level in the game has one.
 5. **Closing by Help or a support** counts as closing the card for good; "Try it" isn't pressed for you.
 6. **After the demo from Help** you're back on the level or back in Help: the test accepts both.
-7. **The offer on level 4, on a laptop,** covers about 40 px of the build area. The criterion says nothing about it, so it isn't tested.
+7. **The offer on level 4, on a laptop,** covers the top 24 to 27 px of the build area in the throwaway version. The criterion says nothing about it, so it isn't tested.
 8. **A support's card in Force Analysis:** not tested. The throwaway version has none there, as the forces panel shows instead.
 
 ## Checked 2026-12-24: slice 1
-The base is `claude/bridge-m17a-build`. The throwaway versions aren't pushed.
+The base is `claude/bridge-m17a-build`. The throwaway versions are patches in `docs/ideas/m23-trial/`.
 - **On today's code:** 63 of the 64 logic tests fail, and all 20 browser tests, each because the feature is missing. The one that passes checks what must stay the same: where a tap buys a pier (AC-M16-11).
-- **Against a throwaway version of slice 1 alone:** all 64 logic tests and 19 of the 20 browser tests pass. **The size test fails: 8,981 bytes, and the limit is 8,000.** Two rounds of trimming are in that figure. The coordinator has the question.
-- **Earlier browser tests:** a full run (1,047 with M23's and the end-to-end tests) had seven failures. Two are for `slice1.patch` (tags), one is for the same patch (the side note), one is the size test above, and one is M17a's own growth limit. The other two were real: a support's card took presses meant for the bridge (AC-M9-24), and the start helper's own write was recorded by a sandbox test (AC-S1-21). Both are fixed and pass.
+- **Against a throwaway version of slice 1 alone:** all 64 logic and 20 browser tests pass. It adds 8,981 bytes; the limit is 9,500 (*revised 2026-12-24, the user agreed; it was 8,000*). Roughly: words 1,500, the cards' other data and pictures 1,200, and the rest, 6,300, is code and styles.
+- **Earlier browser tests:** a full run (1,047 with M23's and the end-to-end tests) had seven failures. Two are for `slice1.patch` (tags), one is for the same patch (the side note), one is the size test (at the old limit), and one is M17a's own growth limit. The other two were real: a support's card took presses meant for the bridge (AC-M9-24), and the start helper's own write was recorded by a sandbox test (AC-S1-21). Both are fixed and pass.
 - **Earlier logic tests:** 12 failures in the whole run: 11 for the patches, and AC-M2-10, which runs the unit tests. With the patches, those files and all 832 unit and integration tests pass.
