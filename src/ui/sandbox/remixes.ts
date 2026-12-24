@@ -59,14 +59,14 @@ export function mountRemixes(root: HTMLElement, game: Game) {
   };
   panel.addEventListener('cancel', e => {
     e.preventDefault();
-    browserBack();
+    cancel();
   });
   panel.addEventListener('keydown', e => {
     e.stopPropagation();
     if (e.key === 'Enter' && e.repeat) e.preventDefault();
     if (e.key === 'Escape') {
       e.preventDefault();
-      if (!e.repeat) browserBack();
+      if (!e.repeat) cancel();
       return;
     }
     if (e.key !== 'Tab') return;
@@ -138,7 +138,7 @@ export function mountRemixes(root: HTMLElement, game: Game) {
       if (result.ok && result.id) open(result.id);
       else {
         refresh(result.ok ? '' : result.reason);
-        browserBack();
+        cancel();
       }
     }, true);
     input.onkeydown = e => {

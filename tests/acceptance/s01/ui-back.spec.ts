@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { byTestId, useTestBuild } from '../../support/game';
-import { action, back, boot, cleared, dialog, entry, list, nameBox, row, seed, snapshot, source } from './ui';
+import { action, back, boot, cleared, confirmDelete, dialog, entry, list, nameBox, raw, row, seed, snapshot, source, submit } from './ui';
 
 const build = useTestBuild();
 test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
@@ -53,4 +53,35 @@ test('AC-S1-14: repeated Back and Cancel leave room for browser Back', async ({ 
   await page.goBack();
   await expect(entry(page)).toBeVisible();
   await expect(dialog(page)).toBeHidden();
+});
+
+// Written by Claude (Codex out of usage; the user chose this, 2026-12-24): confirming and Escape also work without history.
+test('AC-S1-14: confirming a Rename or Delete, and Escape, work when the browser ignores history', async ({ page }) => {
+  await page.addInitScript(() => {
+    history.back = () => {};
+    history.pushState = () => {};
+  });
+  await boot(page, build.url(), seed([{}, {}]), cleared);
+  await list(page);
+  await action(row(page, 's1'), /^rename$/i).tap();
+  await nameBox(page).fill('Renamed');
+  await submit(page).tap();
+  await expect(row(page, 's1')).toBeVisible();
+  await expect(row(page, 's1')).toContainText('Renamed');
+  await expect(nameBox(page)).toHaveCount(0);
+
+  await action(row(page, 's2'), /^delete$/i).tap();
+  await confirmDelete(page).tap();
+  await expect(row(page, 's1')).toBeVisible();
+  await expect(row(page, 's2')).toHaveCount(0);
+  expect(await raw(page, 's2')).toBeNull();
+
+  await action(row(page, 's1'), /^rename$/i).tap();
+  await expect(nameBox(page)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(row(page, 's1')).toBeVisible();
+  await expect(nameBox(page)).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+  await expect(entry(page)).toBeFocused();
 });
