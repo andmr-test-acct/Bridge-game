@@ -1,5 +1,7 @@
 # M17: Replay (challenges and marks): decision record and new scope
 
+> **Scope revised by the user, 2026-12-24:** see `docs/ideas/2026-12-m17-slim.md`. Where the two differ, that file wins.
+
 **Status (2026-12-18):** **re-scoped, not yet planned.** The parked ladder of loads (2026-12-17) is **dropped**. M17 now means **Replay: challenges and marks** on levels 1 to 10 (and, keyed by level ID, on any later pack's levels). **No criteria are approved**, and no tests or code exist. `tests/milestones.json` doesn't list M17 (leave it unlisted until criteria are approved). Planning starts from `docs/ideas/replay-planning-prompt.md`, **after M18's criteria are approved**.
 
 The earlier ladder work stays for reference: `M17-conditions.md` (its probes) and `M17-decisions-revised.md` (its eight choices), both marked superseded. The probe scripts are in `docs/ideas/m17-probes/`.
