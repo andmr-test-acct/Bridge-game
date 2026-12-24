@@ -40,6 +40,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-24 | S1 fix criteria | **Approved (the user):** AC-S1-24 to 30 at `codex/sb-fix-criteria` `bf16ab6`, after Claude's reviews 1 and 2. The listed changes to 14 approved tests come back for approval at the tests step. They reach `main` with the tests PR |
 | 2026-12-24 | S1 fix tests, AC-S1-17 | **The user chose option 2:** Claude revised Codex's AC-S1-17 autosave test to create the two "Twin" remixes through the panel on two levels (First crossing, Soft ground), as the duplicate rule allows. It doesn't check the warning (AC-S1-25 does), so it passes before and after the build. Passed 3 of 3 on the current build |
 | 2026-12-24 | S1 fix tests | **Approved (the user):** Codex's tests at `6520846` with Claude's AC-S1-17 revision, and the 14 approved-test changes; merged in one PR with the criteria. Next: Codex builds AC-S1-24 to 30 |
+| 2026-12-24 | S1 fix tests, titles | **Approved (the user):** the four new duplicate-name store tests in `format.test.ts` move from "AC-S1-01:" to "AC-S1-25:", so CI skips them until the rule is built (AC-S1-01 is already built). Found by PR #122's full run; missed in Claude's review. Contents unchanged |
 
 ## Still open
 - Nothing.
