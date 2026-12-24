@@ -9,7 +9,7 @@ import { TOOLBAR_LABELS } from './support/toolbar-labels';
 
 const build = useTestBuild();
 
-const ROW_1_LEFT = ['levels-button', 'undo', 'redo', 'clear-design', 'fit-view', 'grid-size'];
+const ROW_1_LEFT = ['levels-button', 'undo', 'redo', 'clear-design', 'grid-size'] /* Revised 2026-12-24 (the View button; the user agreed) */;
 const row1 = (hint: string) => [...ROW_1_LEFT, 'analysis-toggle', hint, 'test-speed', 'test-start'];
 const row2 = (materials: string[]) => ['tool-build', 'tool-select', 'tool-erase', ...materials.map((m) => `material-${m}`), 'lay-road', 'mirror-toggle', 'cancel-placement'];
 const FOUR = ['road', 'wood', 'steel', 'cable'];
@@ -21,8 +21,7 @@ function expectRows(boxes: Boxes, first: string[], second: string[], where: stri
     for (const [i, id] of row.entries()) {
       const b = boxes[id];
       expect(Math.abs(b.y + b.height / 2 - (boxes[row[0]].y + boxes[row[0]].height / 2)), `${where}: ${id} is on the row of ${row[0]}`).toBeLessThanOrEqual(1);
-      // Fit view and its arrow are joined, so they may share an edge.
-      if (i) expect(b.x, `${where}: ${id} is right of ${row[i - 1]}`).toBeGreaterThanOrEqual(right(boxes[row[i - 1]]) - 2.5);
+      if (i) expect(b.x, `${where}: ${id} is right of ${row[i - 1]}`).toBeGreaterThanOrEqual(right(boxes[row[i - 1]]));
     }
   expect(boxes[second[0]].y, `${where}: the second row is under the first`).toBeGreaterThanOrEqual(bottom(boxes[first[0]]));
 }
@@ -40,7 +39,6 @@ for (const view of MAIN_VIEWS) {
       const title = (await byTestId(page, 'level-title').boundingBox())!;
       expect(title.x, 'the title is after Levels').toBeGreaterThanOrEqual(right(boxes['levels-button']));
       expect(right(title), 'and before Undo').toBeLessThanOrEqual(boxes.undo.x + 0.5);
-      expect(Math.abs(right(boxes['fit-view']) - boxes['grid-size'].x), 'the arrow is joined to Fit view').toBeLessThanOrEqual(2.5);
       const hud = await hudBox(page);
       expect(Math.abs(right(hud) - right(boxes['test-start'])), 'the budget ends where Test ends').toBeLessThanOrEqual(1);
       expect(hud.y, 'and is under it').toBeGreaterThan(bottom(boxes['test-start']));

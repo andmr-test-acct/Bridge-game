@@ -38,8 +38,8 @@ describe('AC-M20-25: the texts name controls that exist', () => {
     expect(found.length, 'fixture check: texts that name a control').toBeGreaterThan(10);
   });
 
-  it('AC-M20-25: the message about the grid points at Fit view, by its own words', () => {
+  it('AC-M20-25: the message about the grid points at View, by its own words', () => {
     const all = sources.map(words).join('\n');
-    expect(all).toMatch(/You can change it with the arrow beside (?:<b>|\*\*)?Fit view/);
+    expect(all).toMatch(/You can change it under (?:<b>|\*\*)?View\b/);
   });
 });

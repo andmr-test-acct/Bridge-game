@@ -93,13 +93,11 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   });
   const mirror = button('mirror-toggle', 'Mirror', () => b().toggleMirror());
   mirror.title = 'Mirror tool (M): also place the reflected member';
-  // The arrow beside Fit view: it says the size in use, hidden from sight at the usual 0.5 m (AC-M20-22).
-  const grid = button('grid-size', '', () => {});
-  grid.title = 'Grid size (G)';
-  const gridWord = el('span', { class: 'sr' }, 'Grid ');
-  const gridValue = el('span');
-  grid.append(gridWord, gridValue, icon('chevron-down', ICON_PX.toolbar));
-  const gridMenu = mountGridMenu(root, grid, b);
+  // View opens a menu with Fit view and the grid's sizes; to a screen reader it also says the size in use (AC-M20-22).
+  const grid = button('grid-size', 'View', () => {});
+  grid.title = 'Fit view, and grid size (G)';
+  const gridValue = el('span', { class: 'sr' });
+  grid.append(gridValue, icon('chevron-down', ICON_PX.toolbar));
   const cancelPlacing = iconise(button('cancel-placement', 'Cancel', () => b().cancel()), ICON_PX.toolbar);
   cancelPlacing.title = 'Stop placing this member (Esc)';
   const erase = iconise(button('tool-erase', 'Erase', () => b().setTool('erase')), ICON_PX.toolbar);
@@ -109,6 +107,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   analysis.title = 'Force Analysis (F): see tension and compression; select a joint for its free body diagram';
   const fit = iconise(button('fit-view', 'Fit view', () => root.dispatchEvent(new CustomEvent('fit-view'))), ICON_PX.toolbar);
   fit.title = 'Frame the whole scene again';
+  const gridMenu = mountGridMenu(root, grid, fit, b);
   const clear = button('clear-design', 'Clear', () => game.clearDesign());
   clear.title = 'Clear the whole bridge (asks first; Undo brings it back)';
   const hint = button('hint-button', 'Hint', () => (game.hintsRevealed() >= HINT_COUNT ? root.dispatchEvent(new CustomEvent('show-hints')) : game.revealHint()));
@@ -131,14 +130,12 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   // Two rows, each with a left and a right group, in Tab order (AC-M20-17).
   const title = el('div', { class: 'level-title', 'data-testid': 'level-title' });
   const hud = el('div', { class: 'hud', 'aria-live': 'polite' });
-  const split = el('span', { class: 'split' });
-  split.append(fit, grid);
   const end = el('span', { class: 'tb-end' });
   end.append(analysis, hint, vehicle, startSpeed, testStart);
   const rows = [el('div', { class: 'tb-row' }), el('div', { class: 'tb-row' })];
   const sep = () => el('span', { class: 'sep', 'aria-hidden': 'true' });
   const lastSep = sep();
-  rows[0].append(levelsBtn, title, undo, redo, clear, split, end);
+  rows[0].append(levelsBtn, title, undo, redo, clear, grid, end);
   rows[1].append(toolBuild, toolSelect, erase, sep(), ...materials.filter((_, i) => MAIN_BUTTONS.includes(MATERIAL_IDS[i])), lastSep, road, mirror, cancelPlacing, hud);
   bar.append(...rows);
   const buildControls = [toolBuild, toolSelect, erase, mirror, grid, analysis, testStart, startSpeed];
@@ -224,7 +221,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       clock.after(title, fit);
     } else if (!inTest && title.parentElement === simBar) {
       levelsBtn.after(title);
-      split.prepend(fit);
+      gridMenu.takeFit();
     }
     bar.hidden = !building || testing;
     simBar.hidden = !inTest;
@@ -277,8 +274,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       btn.setAttribute('aria-pressed', String(allowed && builder.material === id));
     });
     mirror.setAttribute('aria-pressed', String(game.editor.mirror));
-    setText(gridValue, `${builder.gridSize} m`);
-    gridValue.className = builder.gridSize === 0.5 ? 'sr' : '';
+    setText(gridValue, ` grid ${builder.gridSize} m`);
     gridMenu.update(!building || testing || game.compareOpen || game.modalOpen || menuLevel !== level);
     menuLevel = level;
     road.disabled = testing || game.compareOpen || !game.editor.canLayRoad;
@@ -329,7 +325,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
         const p = el('p', { 'data-testid': 'grid-note' });
         p.innerHTML =
           game.gridNote === 'first'
-            ? 'This level starts with a finer <b>0.25&nbsp;m&nbsp;grid</b>. You can change it with the arrow beside <b>Fit view</b>.'
+            ? 'This level starts with a finer <b>0.25&nbsp;m&nbsp;grid</b>. You can change it under <b>View</b>.'
             : 'This level starts on the <b>0.25&nbsp;m&nbsp;grid</b> too.';
         levelNote.append(p);
       }

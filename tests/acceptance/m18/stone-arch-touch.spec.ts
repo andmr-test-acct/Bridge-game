@@ -18,7 +18,7 @@ import { drawnStructureM18 } from '../../support/hook-m18a2';
 import { openApp, runTest, screen } from '../../support/loop';
 import { useSavedProgressOn, WORLD_TITLE } from '../../support/m18-packs';
 import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
-import { setGrid } from '../../support/grid'; // M20a revision
+import { setGrid, viewWords } from '../../support/grid'; // M20a revision
 
 const build = useTestBuild();
 test.use(IPAD);
@@ -73,7 +73,7 @@ test('AC-M18-14: the toolbar’s material buttons are exactly Road and Stone (no
 test('AC-M18-14: when the level opens the grid button reads "Grid 0.25 m" and the editor’s grid is 0.25 (Revised 2026-12-19: before, it opened on 1 m)', async ({ page }) => {
   await (await openStoneArchByTouch(page)).tap();
   await expect.poll(() => screen(page)).toBe('build');
-  await expect(byTestId(page, 'grid-size')).toHaveText('Grid 0.25 m');
+  await expect(byTestId(page, 'grid-size')).toHaveText(viewWords(0.25));
   expect((await editor(page)).gridSize).toBe(0.25);
   await setGrid(page, 1, 'tap'); // M20a revision: chosen from the menu
 });

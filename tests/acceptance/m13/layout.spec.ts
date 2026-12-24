@@ -25,6 +25,7 @@ import { runTest, useDesign } from '../../support/loop';
 import { startLevelById } from '../../support/level-by-id';
 import { expectFramed, expectFreeAtLeast, expectLayoutClean, openAt, region } from '../../support/m13-browser';
 import { frozenBundledJson, useFrozenRivers } from '../../support/m16-frozen-browser';
+import { fitView } from '../../support/grid'; // Revised 2026-12-24 (the View button; the user agreed)
 
 const build = useTestBuild();
 useFrozenRivers();
@@ -184,7 +185,7 @@ for (const [name, size, dims] of VIEWPORTS) {
       await page.keyboard.press('ArrowLeft');
       l = await layout(page);
       expect(l.autoFrame, 'you moved the camera').toBe(false);
-      await byTestId(page, 'fit-view').click();
+      await fitView(page);
       l = await layout(page);
       expect(l.autoFrame).toBe(true);
       expectFramed(l, 'after Fit view');

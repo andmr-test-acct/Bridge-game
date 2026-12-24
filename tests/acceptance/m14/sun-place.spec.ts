@@ -17,6 +17,7 @@ import { discGap, discInside } from '../../support/m14e-disc';
 import { bundledLevelJson } from '../../support/level-by-id';
 import { openAt } from '../../support/m13-browser';
 import { useDesign } from '../../support/loop';
+import { fitView } from '../../support/grid'; // Revised 2026-12-24 (the View button; the user agreed)
 
 const build = useTestBuild();
 const RADIUS = 26;
@@ -88,7 +89,7 @@ test('AC-M14-39: Soft ground, rail collapsed: the sun moved up, is placed and cl
   expect(reopened.sun!.at, 'opening the rail leaves the sun where it was').toEqual(first.sun!.at);
 
   // Fit view frames the scene in the new free rectangle, and places the sun again: at 88% of the new width.
-  await byTestId(page, 'fit-view').click();
+  await fitView(page);
   await expect.poll(async () => (await layoutE(page)).autoFrame).toBe(true);
   await expect.poll(async () => (await layoutE(page)).sunPlacedAt?.x, { message: 'Fit view placed the sun again' }).not.toBeCloseTo(first.placed!.x, 0);
   const fitted = await expectPlaced(page, 'after Fit view');
