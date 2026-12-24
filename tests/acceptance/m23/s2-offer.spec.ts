@@ -60,11 +60,16 @@ test.describe('laptop', () => {
       }
     };
     await buildFor(80);
-    await hide(page, true);
-    await wait(page, 600_000);
-    await hide(page, false);
+    // Short times away, each soon after a press, so that the rule about a minute without a touch doesn't cover for this one.
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Shift');
+      await hide(page, true);
+      await wait(page, 40_000);
+      await hide(page, false);
+      await wait(page, 500);
+    }
     await buildFor(80);
-    await expect(offer(page), '2 min 40 s, and 10 min out of sight').toBeHidden();
+    await expect(offer(page), '2 min 40 s, and 4 min out of sight').toBeHidden();
     await buildFor(40);
     await expect(offer(page), '3 min 20 s').toBeVisible();
     await byTestId(page, 'hint-button').click();
