@@ -124,6 +124,7 @@
 ## Size
 
 - **AC-M21-08** `[Build]` (AC-M14-27). The single file is at most **2,500 bytes** larger than `main` before this slice, and at most **398,000 bytes** in all, so the earlier size targets don't move. *Measured 2026-12-23: `main` 65d7e88 is 395,071 bytes, so 2,929 are spare. The growth is an estimate: no throwaway version was built.* If another slice merges first, both numbers are measured again.
+  - *Revised 2026-12-24 (the size limits clashed once M20b was counted; the user agreed):* after M20b merges, the limit in all is **400,000 bytes**, and the growth of at most 2,500 is measured from `main` with M20b. In the same change, the growth limits of the M20a, M20b and M20c2 size criteria each go up by 2,500. The tests change then.
   - **The 2,500 is an estimate.** M20b and the sandbox UI need their own size decision: this slice leaves about 400 bytes under 398,000.
 
 **Build order:** build M21 after M20b, or check it against M20b's plan first, since both may touch Build's layout.
