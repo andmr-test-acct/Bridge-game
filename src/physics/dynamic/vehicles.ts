@@ -131,6 +131,8 @@ export class DrivenVehicle {
   readonly wheelX: number[];
   readonly wheelY: number[];
   state: VehicleState = 'driving';
+  /** It didn't move forward on its last step: held up, or off the road. */
+  still = false;
   /** Indices of the road members under its wheels when it left the road (M9, SimResult.leftRoad). */
   leftOn: number[] = [];
   /** Furthest front-axle position that counted as progress, and when (for stalling). */
@@ -182,7 +184,8 @@ export class DrivenVehicle {
     }
     if (this.state === 'driving') {
       const proposed = Math.min(this.front + this.speed * h, Math.max(this.front, maxFront));
-      if (proposed > this.front && !this.tooSteep(proposed, road)) this.front = proposed;
+      this.still = !(proposed > this.front) || this.tooSteep(proposed, road);
+      if (!this.still) this.front = proposed;
     } else {
       this.front += this.speed * h; // finished: drive on along the approach road
     }
@@ -243,6 +246,7 @@ export class DrivenVehicle {
 
   /** Off the road: hang from the bank if the centre of mass is over an approach road, else fall. */
   private leaveRoad(road: Road, surfaces: (Surface | null)[]): void {
+    this.still = true;
     this.leftOn = [...new Set(surfaces.flatMap((s) => (s && s.segment >= 0 ? [s.segment] : [])))];
     const axles = this.spec.axles;
     const last = axles.length - 1;
@@ -426,6 +430,17 @@ function nearest(candidates: Surface[], y: number): Surface | null {
     if (!best || Math.abs(c.y - y) < Math.abs(best.y - y)) best = c;
   }
   return best;
+}
+
+/**
+ * How far the vehicle behind may drive. A wagon is coupled, so it stops when the carriage ahead does. A truck keeps its distance
+ * from one left hanging, and drives on after one that has fallen.
+ */
+export function furthestFront(behind: DrivenVehicle, ahead: DrivenVehicle | null): number {
+  if (!ahead || ahead.finished) return Infinity;
+  if (behind.spec.id === 'wagon' && ahead.still) return -Infinity;
+  if (ahead.state === 'hanging') return ahead.rear - CONVOY_GAP;
+  return ahead.fallen ? Infinity : ahead.rear - 1;
 }
 
 /** Vehicles in convoy order: each starts CONVOY_GAP behind the one ahead, the first START_GAP before the road. */

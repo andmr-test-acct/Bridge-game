@@ -104,7 +104,25 @@ describe('AC-M18-22: the locomotive and the wagon', () => {
     const stored = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/determinism/hashes-world.json'), 'utf8')) as { runs: Record<string, unknown> };
     expect(Object.keys(stored.runs)).toEqual(expect.arrayContaining(['railway-truss/reference', 'wrong/railway-truss']));
     expect(hashRunOn(level, trussReference(level))).toEqual(stored.runs['railway-truss/reference']);
+    // Revised 2026-12-24 (carriages stop with the engine): only its last frame changed, the one on which the engine leaves the road.
     expect(hashRunOn(level, trussWrong(level))).toEqual(stored.runs['wrong/railway-truss']);
+  });
+
+  it('AC-M18-22: the carriages stop as soon as the engine does, at a gap or on a failing bridge, and stay 3 m apart (play-test, 2026-12-24)', () => {
+    entries();
+    const level = LEVELS.find((l) => l.id === 'stronger-stuff')!;
+    const runs = { 'no road': { ...level.reference!, joints: [], members: [] }, 'its own bridge, too weak for a train': level.reference! };
+    for (const [name, design] of Object.entries(runs)) {
+      const sim = createSimulation({ ...level, vehicles: TRAIN }, design);
+      while (!sim.outcome && sim.time < 20) sim.step();
+      expect(sim.vehicles.map((v) => v.state), `fixture check, ${name}: the engine hangs off the edge`).toEqual(['hanging', 'driving', 'driving']);
+      const fronts = () => sim.vehicles.slice(1).map((v) => v.wheels[0].x);
+      const stopped = fronts();
+      for (let i = 0; i < 120; i++) sim.step(); // the 2 s a lost run goes on for
+      expect(fronts(), `${name}: the wagons haven't moved`).toEqual(stopped);
+      const xs = sim.vehicles.map((v) => v.wheels.map((w) => w.x));
+      for (const k of [0, 1]) expect(Math.min(...xs[k]) - Math.max(...xs[k + 1]), `${name}: the gap behind carriage ${k}`).toBeCloseTo(3, 0);
+    }
   });
 
   it('AC-M18-22: time: on the reference the static envelope takes at most 150 ms and the simulation at most 1.5 s (best of three)', { timeout: 30_000 }, () => {
