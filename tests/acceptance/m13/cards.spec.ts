@@ -49,7 +49,10 @@ async function expectSelectable(page: Page, l: Locator, what: string) {
   expect(await userSelect(l), `${what}: user-select`).toBe('text');
   await l.first().click({ clickCount: 3 });
   const sel = await page.evaluate(() => window.getSelection()?.toString() ?? '');
-  expect(norm(sel), `${what}: selecting it gives its text`).toBe(norm((await l.first().innerText()) ?? ''));
+  const text = (await l.first().innerText()) ?? '';
+  // M20b revision: each star target has its own line (AC-M20-34), and a triple click selects one line.
+  if (what === 'result-thresholds') expect(text.split('\n').map(norm), `${what}: selecting it gives one of its lines`).toContain(norm(sel));
+  else expect(norm(sel), `${what}: selecting it gives its text`).toBe(norm(text));
   await page.evaluate(() => window.getSelection()?.removeAllRanges());
 }
 

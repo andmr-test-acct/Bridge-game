@@ -69,7 +69,6 @@ export const CONTROL_ICONS: Record<string, IconName> = {
   'replay-step-back': 'step-back',
   'sim-pause': 'pause',
   'replay-pause': 'pause',
-  'sim-reset': 'stop',
   'replay-prev-mark': 'mark-prev',
   'replay-next-mark': 'mark-next',
   'replay-jump-failure': 'warning',

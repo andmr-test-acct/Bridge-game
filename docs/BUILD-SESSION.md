@@ -1,17 +1,20 @@
 # Build sessions: how the work is split
 
-## Start here (2026-12-23): M20a (the toolbar) is signed off on the laptop; its PR is opened when the user asks
-- **M20a** (AC-M20-17 to 26; AC-M20-27 is the user's): branch `claude/bridge-m20a-build`, from `claude/modest-pasteur-46ep1k` (`main` at bd59c8d plus the criteria and tests). No PR until the user asks (then a draft; push first, let that run start, then mark ready and check the full jobs run). New: `src/ui/grid-menu.ts`; `Builder.setGrid`, `Game.gridNote`, `Progress.seeGrid` (its own key, `bridge-game.grid`); `hudModel` adds `left`, `over`, `used`.
-  - **Size:** 395,071 bytes (+4,905 on `main`'s 390,166; limit 396,166, so **1,095 spare**).
-  - **Known limit:** in the sandbox, long vehicle names ("Heavy truck (7.2 t)", "Two trucks (convoy)") are clipped in the closed picker, which has Hint's width. The open list shows them in full.
-  - **Checks (2026-12-23):** typecheck, lint, trace; 765 unit and integration tests (coverage 80.92% of lines); acceptance for M2, M3, M5, M6, M8, M12, M13, M14, M18, M19 and M20 at 423e22a: three widest-case fit tests failed ("Speed: Slow-mo" 2 px too wide on narrow screens) and AC-M19-27 timed out on the busy machine (passed alone, 51.8 s of 60 s). After the fix, M20a's tests (70) and the toolbar files of M12, M13, M14 and M19 (52) pass; end-to-end (19). No physics change. **Not run:** a real iPad, Safari, a screen reader.
-  - **Test cost note:** local test minutes about 45; lost: about 3 (a CSS tweak after the last fit run; found by the frozen run); CI wall time: no PR yet; slowest new tests: under 30 s. Lesson: re-run the fit tests after any toolbar CSS change, however small; `white-space: nowrap` is what lets them see a squeezed label.
-  - **Play-test:** the files are made in the session, not committed. "Manual sign-off" in M20a's criteria; items 8 to 10 need a real iPad.
-  - **Signed off by the user on the laptop 2026-12-23** ("pass play test on laptop … I'll test ipad later"). Items 8 to 10 are owed.
+## Start here (2026-12-23): M20b (the Test bar, the win panel and the hint panel) is signed off on the laptop; its PR is opened when the user asks
+- **M20b** (AC-M20-28 to 36 and 38; AC-M20-37 is the user's): branch `claude/bridge-m20b-build`, from `claude/modest-pasteur-46ep1k`. No PR until the user asks (then a draft; push first, let that run start, then mark ready and check the full jobs run; the river descriptions also run Determinism and Calibration).
+  - **New:** `src/scoring/best.ts` (`bestText`); `Game.bestLine` and `Game.nextLevelName`; `TestSession.toggleSlow()`. The Test bar is in `.top-bar`, and the title and Fit view move into it (`toolbar.ts`).
+  - **Decisions made while building:** (1) A second press is dropped only when it follows a Test or Back to build press with nothing in between. (2) The clock takes Levels' measured width, because a font can make that button wider than its box. (3) The Test bar's buttons go only when a result panel is showing: without the game loop's screens (hook-loaded levels) there is none. (4) The win panel's left column is as wide as its text, at most 39.5%: with fixed columns an iPad loss pushed Level select off the screen.
+  - **Size:** 397,416 bytes (+2,345 on `main`'s 395,071; limit 398,671, so **1,255 spare**).
+  - **Checks (2026-12-23, code at HEAD):** after merging `main` (41e0df0): typecheck, lint, trace; 783 unit and integration tests (coverage 81.1% of lines; CI needs 80); end-to-end (20); acceptance for M2, M5, M6, M7, M12, M13, M14, M16, M18, M19 and M20 all pass. Before the merge, M13, M14 and M20 (381 browser tests) also passed with CI's `hintslight`. No physics change. **Not run:** a real iPad, Safari, a screen reader, M3, M4 and M8 to M11.
+  - **Design-review check (2026-12-23):** passed (matches the mock-ups; the four decisions accepted).
+  - **Fixed 2026-12-24 (the user agreed):** WF-03 was flaky because `runAt` (`tests/support/test-speed.ts`) looked for `sim-play` and `sim-pause` in two steps. It now looks once. Here: 2 of 60 failed before, 120 of 120 pass after (8 workers); the other 41 tests that import it pass.
+  - **Test cost note:** local test minutes about 90; lost: about 40 (the first two full fit runs found what the slice's own tests hadn't: an M5 case with no result panel and an M14 iPad loss); CI wall time: no PR yet; slowest new tests: under 15 s. Lesson: run the earlier milestones once before tidying, not after.
+  - **Signed off by the user on the laptop 2026-12-24** ("I did the play test and it looks good on laptop. will defer ipad test for later"). Items 9 to 11 of "Manual sign-off" in [M20b-test-and-results.md](acceptance/M20b-test-and-results.md) are owed, on a real iPad. M20 stays `in-progress` until the iPad checks are done.
+- **M20a** is signed off on the laptop and merged (`docs/history/M20a-build.md`; iPad items 8 to 10 owed).
 - **M18b2** is signed off and merged (PR #93). Build record in [M18-real-bridges.md](acceptance/M18-real-bridges.md).
 - **Done:** **M20c2** (PR #98; `docs/history/M20c2-build.md`, iPad check owed). **M20c1** (PR #96; `docs/history/M20c1-build.md`, iPad check owed). **M19** and its replay fix (PRs #70, #75, #85, #88, and the guide fixes, #95; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
 - **Next:**
-  1. **M20a's PR** (above), when asked. Then M20b and a play-test: the order is in `docs/PLANNING-SESSION.md`.
+  1. **M20b's PR**, when asked: the order is in `docs/PLANNING-SESSION.md`.
   2. **M18c** (AC-M18-28 to 32), new hint style from the start. Its tests are not yet written. It needs a new size target, settled when they're planned.
   3. Before **M18d1:** R2 (the long-span baseline) is dealt with (R1, the replay fix, is done). Then M18d1 (AC-M18-33 to 37, 45) and M18d2 (AC-M18-38 to 44).
   - Full checklist: "M18 resume checklist" in `docs/ideas/2026-12-review-direction.md`. No criterion ID changes.
@@ -65,6 +68,7 @@ From past builds; the full list is `docs/LESSONS.md`.
 ## Manual checks still owed
 None of these blocks a build. The user does them, the iPad ones when they have a tablet.
 - **M20a on the iPad** (sign-off items 8 to 10 in [M20a-toolbar.md](acceptance/M20a-toolbar.md)).
+- **M20b on the iPad** (sign-off items 9 to 11 in [M20b-test-and-results.md](acceptance/M20b-test-and-results.md)).
 - **M20c on the iPad** (sign-off items 9 to 14 in M20's criteria): needed before M20c is signed off and before the new-player play-test.
 - **Levels 9 and 10** (M11), played by the user; the same for M14's look at Last crossing (level 10).
 - **iPad, by milestone:** M6, M7, M8 and M12 (both orientations); M9 (landscape); M14a, M14c and M14e (toolbar rows, nothing cut off, hint 4 with Why open, touch sizes, joints not crowding, touch selection); M18b3 (the bridge book's tabs against Safari's toolbar).

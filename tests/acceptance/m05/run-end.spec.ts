@@ -5,6 +5,7 @@
 // (getSim().ended), nothing moves and only Reset works. A toggle button data-testid="test-speed" next to Test
 // switches the starting speed between Normal and Slow-mo ¼× (aria-pressed="true" when slow).
 import { expect, test, type Page } from '@playwright/test';
+import { runAt } from '../../support/test-speed'; // M20b revision
 import { byTestId, loadFixture, openLevel, useTestBuild } from '../../support/game';
 import type { SimInfo } from '../../support/hook';
 import { simM7 } from '../../support/hook-m07';
@@ -45,12 +46,12 @@ for (const [material, vehicle, outcome] of [
     await page.waitForTimeout(500);
     expect(JSON.stringify(await sim(page))).toBe(ended);
     expect((await sim(page))!.time).toBe(atResult);
-    for (const id of ['sim-pause', 'sim-play', 'sim-slowmo']) await expect(byTestId(page, id)).toBeDisabled();
-    await expect(byTestId(page, 'sim-reset')).toBeEnabled();
+    // M20b revision: the result panel's Back to build is the way back, so the Test bar's buttons have gone (AC-M20-28).
+    for (const id of ['sim-pause', 'sim-slowmo', 'sim-reset']) await expect(byTestId(page, id)).toBeHidden();
     // From M6 (AC-M6-13) the result panel appears over the stopped run, and leaving it is the way back to Build.
     const panel = byTestId(page, 'result-panel');
-    if (await panel.isVisible()) await byTestId(page, 'result-back').click();
-    else await byTestId(page, 'sim-reset').click();
+    await expect(panel).toBeVisible(); // M20b revision
+    await byTestId(page, 'result-back').click();
     expect(await sim(page)).toBeNull();
   });
 }
@@ -64,7 +65,7 @@ test('AC-M5-24: choosing Slow-mo before a test starts it at 0.25×; the choice i
 
   await byTestId(page, 'test-start').click();
   expect((await sim(page))!).toMatchObject({ speed: 0.25, paused: false });
-  await byTestId(page, 'sim-play').click(); // the Test bar still changes the speed during a run
+  await runAt(page, 1); // the Test bar still changes the speed during a run (M20b revision)
   expect((await sim(page))!.speed).toBe(1);
   await byTestId(page, 'sim-reset').click();
 

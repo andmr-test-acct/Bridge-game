@@ -89,3 +89,18 @@ describe('outcomeText', () => {
     for (const reason of ['vehicle_fell', 'stalled', 'timeout'] as const) expect(outcomeText({ outcome: 'lose', reason })).toMatch(/^Failed/);
   });
 });
+
+describe('TestSession.toggleSlow (AC-M20-30)', () => {
+  it('changes the speed and nothing else, paused or not, until the run has stopped', () => {
+    const s = session();
+    s.toggleSlow();
+    expect([s.paused, s.speed]).toEqual([false, SLOW_MOTION]);
+    s.pause();
+    s.toggleSlow();
+    expect([s.paused, s.speed]).toEqual([true, 1]);
+    s.play();
+    for (let i = 0; i < 1000 && !s.ended; i++) s.advance(0.25);
+    s.toggleSlow();
+    expect(s.speed).toBe(1);
+  }, 60_000);
+});

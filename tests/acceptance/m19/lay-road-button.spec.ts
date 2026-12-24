@@ -100,13 +100,13 @@ test('AC-M19-06: disabled in Test mode and in the replay, enabled again back in 
   await openForToolbar(page, build.url(), 'laptop', 'first-crossing');
   await expectEnabled(page, 'before the test'); // an empty bridge, so road on the bridge isn't why it's disabled below
   await byTestId(page, 'test-start').click();
-  await expect(layRoad(page)).toBeVisible();
+  await expect(layRoad(page), 'M20b revision: the toolbar isn’t shown').toBeHidden();
   await expect(layRoad(page), 'Test mode').toBeDisabled();
   const panel = byTestId(page, 'result-panel');
   await fastForwardUntil(page, () => panel.isVisible());
   await expect(panel).toBeVisible({ timeout: 30_000 });
   await openReplay(page);
-  await expect(layRoad(page)).toBeVisible();
+  await expect(layRoad(page), 'M20b revision: nor in the replay').toBeHidden();
   await expect(layRoad(page), 'the replay').toBeDisabled();
   await byTestId(page, 'replay-build').click();
   await expectEnabled(page, 'back in Build');

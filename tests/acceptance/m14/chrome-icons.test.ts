@@ -110,9 +110,8 @@ describe('AC-M14-33: the icon data', () => {
       'replay-play': 'play',
       'replay-step-forward': 'step-forward',
       'replay-step-back': 'step-back',
-      'sim-pause': 'pause',
+      'sim-pause': 'pause', // M20b revision: 'sim-reset' has no icon
       'replay-pause': 'pause',
-      'sim-reset': 'stop',
       'replay-prev-mark': 'mark-prev',
       'replay-next-mark': 'mark-next',
       'replay-jump-failure': 'warning',

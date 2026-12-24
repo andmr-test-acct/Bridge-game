@@ -53,6 +53,7 @@
 
 ## Result screen and failure banner
 - **AC-M6-13** `[Browser]` (§2, §5). **The result panel, and returning to Build automatically.**
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* the Test bar's "Back to build" ends a test early (it was Reset). After a pass the panel also shows your best cost (AC-M20-32) and the next level's name (AC-M20-33), and each star target has a line of its own (AC-M20-34).
   - *Revised by AC-M13-04, 12, 13 and 14 (2026-11-30):* the panel appears 1 s after a win or 2 s after a loss, shows the level's number and name, has no dimming backdrop, shows the moment of failure behind it, and makes Next level the main button after a pass.
   - When a run stops (3 simulated seconds after its result, AC-M5-22), a result panel appears over the frozen scene, so the bridge or the wreck stays visible behind it.
   - After a win, it shows the stars earned and the cost compared with the ★★ and ★★★ thresholds.

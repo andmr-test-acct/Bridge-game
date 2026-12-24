@@ -117,6 +117,11 @@ export class TestSession {
     this.speed = SLOW_MOTION;
   }
 
+  /** Slow motion on or off; it never starts or pauses the run (AC-M20-30). */
+  toggleSlow(): void {
+    if (!this.ended) this.speed = this.speed === 1 ? SLOW_MOTION : 1;
+  }
+
   /** Pause if playing, play (at the current speed) if paused. */
   togglePause(): void {
     if (!this.ended) this.paused = !this.paused;

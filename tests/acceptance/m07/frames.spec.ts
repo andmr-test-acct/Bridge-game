@@ -11,6 +11,7 @@
 // frame up to the failure is seen; it then finishes at 1×.
 import { expect, test, type Page } from '@playwright/test';
 import { BROKEN_COLOUR, STRESS_COLOURS, STRESS_THRESHOLDS } from '../../../src/render/stress-colours';
+import { runAt } from '../../support/test-speed'; // M20b revision
 import { byTestId, loadDesignFixture, loadFixture, openLevel, useTestBuild } from '../../support/game';
 import { replay, simM7, type ReplayInfo } from '../../support/hook-m07';
 import { runTest, useDesign } from '../../support/loop';
@@ -48,10 +49,10 @@ async function liveWoodRun(page: Page, pauseAfter = 40) {
   expect(paused.paused).toBe(true);
   await page.waitForTimeout(200);
   expect((await simM7(page))!.frame, 'paused').toBe(paused.frame);
-  await byTestId(page, 'sim-slowmo').click();
+  await runAt(page, 0.25); // M20b revision
   await expect.poll(() => firstBrokenSample(page), { timeout: 30_000 }).not.toBeNull();
   const b = (await firstBrokenSample(page))!;
-  await byTestId(page, 'sim-play').click();
+  await runAt(page, 1); // M20b revision
   await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
   const result = (await page.evaluate(() => window.__bridgeTest!.getResult()))!;
   const frames = await sampledFrames(page);
