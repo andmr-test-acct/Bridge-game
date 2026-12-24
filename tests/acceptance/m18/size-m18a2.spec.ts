@@ -20,9 +20,9 @@ import { useSavedProgressOn } from '../../support/m18-packs'; // M20c2 revision
 
 const LIMIT = 430_000; // M20c1 revision: was 410_000
 // Revised 2026-12-19 (M18b1 build): 321,000 became 333,000, the same number as size.spec.ts (measured 332,561 after the cards, the book and the Stone viaduct).
-const TARGET_M18A2 = 400_000; // M20a revision: was 392_000 // M20b revision: was 398_000
+const TARGET_M18A2 = 414_000; // M22 revision (2026-12-24, the user agreed, Q5): was 400_000 // M20a revision: was 392_000 // M20b revision: was 398_000
 
-test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 400,000 bytes (M20a’s target; M18a2 had 321,000)', () => { // M20a revision (was 392,000)
+test('AC-M18-08: dist-single/bridge-game.html is within the limit and at most 414,000 bytes (M20a’s target; M18a2 had 321,000)', () => { // M20a revision (was 392,000)
   const bytes = fs.statSync(requireBuild('single')).size;
   expect(bytes, 'fixture check: a real build').toBeGreaterThan(100_000);
   expect(bytes, `${bytes.toLocaleString('en-US')} bytes; the limit is ${LIMIT.toLocaleString('en-US')}`).toBeLessThanOrEqual(LIMIT);

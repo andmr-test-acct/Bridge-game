@@ -1,5 +1,7 @@
 # M20a: The toolbar, the budget and the grid, Acceptance Criteria
 
+*Revised 2026-12-24 (M22 build; the user agreed on 2026-12-23, M22 question 5):* the size in all that AC-M20-26 allow is now **414,000 bytes**. Their growth limits are unchanged.
+
 **Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted ("Answers", at the end). **Built 2026-12-23** (`claude/bridge-m20a-build`); **signed off by the user on the laptop 2026-12-23** (AC-M20-27; the iPad items 8 to 10 are still owed). **Failing tests written 2026-12-23,** in `tests/acceptance/m20/`, with a patch to earlier tests; `tests/m20-updates/README.md` has what was checked.
 
 **Goal:** you find each control beside the ones you use with it, see at a glance how much of the budget is left, and only meet the grid when a level needs it.

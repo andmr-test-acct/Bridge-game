@@ -1,5 +1,7 @@
 # M20: Visual redesign, Acceptance Criteria
 
+*Revised 2026-12-24 (M22 build; the user agreed on 2026-12-23, M22 question 5):* the size in all that AC-M20-06 and 15 allow is now **414,000 bytes**. Their growth limits are unchanged.
+
 **Status:** **M20c1 built and signed off by the user 2026-12-23 (AC-M20-07, play-tested; no iPad check reported).** **M20c2 built and signed off by the user on the laptop 2026-12-23 (AC-M20-16); the iPad checks (items 9 to 14) are owed.** **M20c: approved 2026-12-23 (the user),** in two slices, with every recommendation accepted ("Answers", at the end). M20a (toolbar, budget, grid) and M20b (Test bar, win panel, hint height) aren't written yet; each gets its own section here, with IDs that carry on from the last one used.
 
 **Direction:** `docs/ideas/2026-12-visual-review-response.md` (agreed 2026-12-23). **Order:** M20c, then M20a, then M20b.

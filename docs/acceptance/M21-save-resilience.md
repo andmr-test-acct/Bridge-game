@@ -1,5 +1,7 @@
 # M21: Save resilience, Acceptance Criteria
 
+*Revised 2026-12-24 (M22 build; the user agreed on 2026-12-23, M22 question 5):* the size in all that AC-M21-08 allow is now **414,000 bytes**. Their growth limits are unchanged.
+
 **Status:** **Approved 2026-12-23 (the user).** The user agreed the decisions below the same day (all ten recommended options: [../ideas/2026-12-save-resilience-questions.md](../ideas/2026-12-save-resilience-questions.md)). **Failing tests approved 2026-12-23** (`tests/acceptance/m21/`). **Built 2026-12-24** (AC-M21-01 to 08); the user's sign-off ("Manual sign-off") is owed.
 
 **Goal:** a damaged save never stops you playing, never costs you more than the damaged part, and you're told when something isn't being saved.
