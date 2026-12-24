@@ -4,7 +4,7 @@
 
 Nothing here is decided. Strengths are the ground's peak sideways push as a share of gravity (g). Unless it says otherwise, the up-and-down part is half of that, the rhythm is centred on 2 Hz, and the shaking lasts the whole crossing. For main levels 9 and 10 this gives only pass or fail and margins.
 
-**The user played the trial on 2026-12-24.** Their answers, the second trial and the decisions still open are in `docs/design/weather-design-round.md`. Agreed there: with shaking, any broken part is a fail. The size estimate below is out of date: plan for 12 to 14 KB.
+**The user played the trial on 2026-12-24.** Their answers, the second trial and the decisions still open are in `docs/design/weather-design-round.md`. Agreed there: with shaking, any broken part is a fail. The size estimate below is out of date: plan for 15 to 17 KB (measured on trial 4).
 
 ## Part 1: the earthquake
 

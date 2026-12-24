@@ -43,7 +43,9 @@ Chromium: all 11 levels at Severe, and all but the Railway truss at Extreme; the
 - Force Analysis missed the cheapest Stone viaduct design in the research, so "at risk" can't be promised as complete.
 
 ## Size
-Measured, minified: the motion and physics 2.5 KB, the movement 1.4 KB, the cards 3.1 KB and Force Analysis 2.3 KB, so 9.3 KB before the small changes to existing screens, the menus, the warning and saving. My estimate for those is 3 to 5 KB. **So plan for 12 to 14 KB, not the 8 to 10 KB estimated before.** About 6 KB of the 470,000 limit is free.
+**Measured on trial 4** (at `70a29df`, against the same build without the trial): the working feature is **13.1 KB**, leaving out the trial's own menu strip and ready-made bridges (18.5 KB). That includes a few switches used only for checks, but not the real strength picker, the final styling or saving: 2 to 4 KB more, estimated. **So plan for about 15 to 17 KB.** This replaces the earlier 12 to 14 KB.
+
+The design-review chat's corrected sum (2026-12-24) is that about 13,300 bytes of the 470,000 are spare, not 6,000, with M18c, M18d and M17 already counted but not Heavy loads. On those figures the raise would be about 2 to 4 KB, not 8. The limit stays as it is until a slice needs it.
 
 ## Decided by the user, 2026-12-24
 1. **Bridge movement:** Medium.
@@ -52,7 +54,7 @@ Measured, minified: the motion and physics 2.5 KB, the movement 1.4 KB, the card
 4. **The explanation:** keep the label with the instant replay, the two bars and the tested cause.
 5. **Force Analysis with shaking: not decided.** "Let's revisit this one."
 6. **Where it appears:** (a), the sandbox first, then extras on passed levels once M17 is planned.
-7. **Size limit:** yes, raise it by about 8 KB. Re-measure first: the instant replay came after that estimate.
+7. **Size limit:** yes, raise it by about 8 KB. *Re-measured afterwards, so the raise may be smaller: see Size.*
 8. **Marsh:** agreed, its own small task before any criteria. The user adds that "it might unlock what a partial win could be where the vehicle gets across but the bridge breaks anyway". So a partial win is an open idea; until it's decided, a broken part still means not passed.
 
 The instant replay, its timing and the loose anchors were approved in trial 4 ("I like this result and the other two changes").
