@@ -49,6 +49,7 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 **In progress (2026-12-24, evening), for the coordinator chat (`claude/modest-pasteur-46ep1k`):**
 - **M17a is built and merged** (PR #126, `main` 68d2c25, 2026-12-24; 422,671 bytes; built by session_017SqYsesfWVsWuY2Dy1iiMh). The user's play-test (AC-M17-08) is owed: they have the file with the Test menu.
 - **Onboarding:** the feedback chat (below).
+- **M23 chats:** tests session_017SqYsfZE2Z3EWnYdpguZXP (`claude/m23-tests`); build session_017SqYsgGeAVrqBec7Ciqwsf (`claude/bridge-m23-build`), brief `docs/ideas/m23-build-prompt.md`. The user is away and let the coordinator approve the tests; **the pull request and merge wait for their yes**. After each slice: check it, then make the play-test file and the list of choices made for them.
 - **The clean play-test copy and one-page sheet for new players:** ask the user again once the first onboarding slice is in.
 - **Owed:** VoiceOver on the iPad, when the user can play sound.
 
