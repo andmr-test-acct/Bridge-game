@@ -1,6 +1,6 @@
 # Earthquake design round (2026-12-24)
 
-**Status: decided by the user 2026-12-24, except Force Analysis (5), which is to be revisited.** No criteria yet: they wait for these answers and for M17's plan of how extras unlock and are saved. Evidence: `docs/ideas/2026-12-weather-research.md`.
+**Status: decided by the user 2026-12-24.** Left for the criteria: stars for earthquakes, what Extreme counts for, and the exact words. No criteria yet: they wait for these answers and for M17's plan of how extras unlock and are saved. Evidence: `docs/ideas/2026-12-weather-research.md`.
 
 **Play it:** the fourth trial. Build it from `docs/ideas/weather-trial/trial-4.patch` (see the README there). It's the real game with a menu strip along the bottom, and main levels 9 and 10 left out.
 
@@ -30,7 +30,7 @@
 - **The break:** the test runs on at normal speed. Once the result is settled, it cuts to an **instant replay**: 1 second after the first break, or 0.4 seconds after the vehicle is lost or across, whichever is later. (Soft ground at Severe: 4.6 s, was 6.2 s.) While the bridge still stands and the vehicle is still driving, it stays with the vehicle. The replay shows the 2 seconds round the first break at about a third of the speed (about 6 seconds in all), with a tag and a Skip button, and then the result. Every failed shaking test with a broken part gets one, except with Reduce Motion, which goes straight to the result.
 - **The label** on the part says "Snapped", "Buckled", "Crushed" or "Pulled loose", in the test, both replays and behind the result. A loose soil anchor tilts out of the ground and leaves holes behind.
 - **Why it broke:** two bars for the part that went first (with no shaking, and with this shaking), then the cause in plain words. The cause is tested, not guessed: the game runs the test again with only the up-and-down part, and with only the sideways part. The first fix says how far down that part's work has to come.
-- **Force Analysis:** one more load case, "Worst case + shaking". It says "at risk, not certain to break", as the research requires. See it opens it.
+- **Force Analysis** *(replaced by decision 5)*: one more load case, "Worst case + shaking". It says "at risk, not certain to break", as the research requires. See it opens it.
 - **Reduce Motion:** nothing moves except the vehicle driving and the marker on the trace. The card says so, and the colours still change.
 - **Extreme (1.2 g):** the ready-made bridges that hold are First crossing, Wider gap and Stone arch. River crossing fails for the first time, and a repair was found for 14% more. Repairs for Stronger stuff cost 55% more, over its budget. None was found for Soft ground or Heavy river in the time given.
 
@@ -52,7 +52,11 @@ The design-review chat's corrected sum (2026-12-24) is that about 13,300 bytes o
 2. **Strengths:** Strong, Severe and Extreme. Gentle goes.
 3. **Extreme:** agreed that it's for bragging rights only, but the user finds this premature, as nothing is decided yet about stars for earthquakes. Treat it as a leaning and settle it with the stars.
 4. **The explanation:** keep the label with the instant replay, the two bars and the tested cause.
-5. **Force Analysis with shaking: not decided.** "Let's revisit this one."
+5. **Force Analysis makes no earthquake prediction** ("lets go with this for now. we may want to revisit this in the future"). The user's concern: if it says a bridge may be fine and it then fails, players would doubt all of Force Analysis, campaign levels included.
+   - **Before a shaking test:** Force Analysis as it is now, with a clear line such as "This doesn't include the shaking."
+   - **After a failure:** See it shows what the test recorded: how hard each part was working up to the first break. It must say that the recording stops there, so fixing that part may reveal another weak one.
+   - **Campaign levels:** no change. The same approach is meant for later weather events.
+   - Not built or tested. Trial 4 still has the old "Worst case + shaking" load case, which this replaces.
 6. **Where it appears:** (a), the sandbox first, then extras on passed levels once M17 is planned.
 7. **Size limit:** yes, raise it by about 8 KB. *Re-measured afterwards, so the raise may be smaller: see Size.*
 8. **Marsh:** agreed, its own small task before any criteria. The user adds that "it might unlock what a partial win could be where the vehicle gets across but the bridge breaks anyway". *Done the same day: `docs/ideas/2026-12-marsh-crossing.md`.* **Partial win, decided the same day:** a third result, "Everyone got across, but the bridge is damaged" (words to be settled), with no star, for shaking tests only. Ordinary tests stay as they are. Trial 4 still shows "Not passed" here.
