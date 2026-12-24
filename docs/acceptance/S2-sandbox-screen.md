@@ -34,13 +34,14 @@ The draft uses these recommendations pending answers. The two taps to Free build
 
 - **AC-S2-08** `[Build]` **Keep the single file small.** Allow at most 5,000 bytes over the S2 build branch’s current merge base with origin/main and at most 470,000 bytes overall (AC-M14-27). Use the same Node version, npm ci and npm run build:single on both clean revisions. Record both full SHAs, non-empty dist-single/bridge-game.html byte counts and signed difference. Refresh when the base moves. Follow docs/TESTING.md §6 for retiring the growth check after merge.
 
-## Proposed revisions to six approved criteria
+## Proposed revisions to seven approved criteria
 
 These notes are for approval. Leave the originals intact in this phase. Apply dated revisions only with the owner’s agreement.
 
 | File in docs/acceptance | Criterion and title | Proposed revision |
 |---|---|---|
 | M20-visual-redesign.md | AC-M20-02 The buttons | *Revised 2026-12-24 (S2, option B).* Supersede the S1 addition. Remove Remixes in all states. Sandbox opens the Sandbox screen. Keep the original table and primary actions. |
+| M20-visual-redesign.md | AC-M20-13 The level pictures | Clarify that the separate remix chooser may draw eligible level pictures. Keep the once-per-page cache and frame limit across both choosers. Draw none on the opening, Sandbox landing screen or in either kind of Build. |
 | M22-sandbox-integration.md | AC-M22-05 The default sandbox doesn't change | Use Sandbox then Free build for the older save. Permit the route changes below to existing tests. Keep every storage and gameplay assertion. |
 | S1-sandbox.md | AC-S1-14 Find your remixes | Replace the separate entry and direct launch with AC-S2-01 to 05. Add the chooser step on the way in and out. Supersede S1 UI Q3 and its impact table’s direct-entry wording. |
 | S1-sandbox.md | AC-S1-22 Fit the screens and controls | Cover the full screen and chooser in place of the list panel. Keep forms, stress cases and all four sizes. |
@@ -59,7 +60,7 @@ Of 43 files mentioning `menu-sandbox` under tests, 14 are historical copies or p
 
 | Key | Titles | Proposed change |
 |---|---:|---|
-| F | 37 | Follow each Sandbox click or tap with Free build, including re-entry, conditional and repeated visits. Preserve input mode, assertions and timing boundaries. In opening-picture reach Build before measuring Menu. In selector-pictures keep the no-draw check in Build. |
+| F | 37 | Follow each Sandbox click or tap with Free build, including re-entry, conditional and repeated visits. Preserve input mode, assertions and timing boundaries. In opening-picture reach Build before measuring Menu. In selector-pictures keep the no-draw check in Build, then use browser Back twice via Sandbox to reach Play. |
 | O | 2 | Assert the three button orders without Remixes, its absence and the new destination. Continue via Free build to check Build and Menu. Update S1’s title, check the eligible source inside the chooser and back out one step at a time. |
 | L | 15 | Enter through Sandbox and scope row, empty, error and layout checks to that screen. Change the entry diagnostic. Keep all assertions about saves. |
 | C | 11 | Use L and enter Remix a level before selecting a source on creation. When already in the chooser select directly. Rename and Delete stay on the list. |
