@@ -25,6 +25,7 @@ export default defineConfig({
         'src/scoring/**': { lines: 90 },
         'src/learning/diagnosis/**': { lines: 90 },
         'src/validation/**': { lines: 90 },
+        'src/sandbox/**': { lines: 90 },
       },
     },
     projects: [

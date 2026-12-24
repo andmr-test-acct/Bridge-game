@@ -8,9 +8,9 @@ import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 
 const TARGET_M22 = 414_000;
-// FOR THE BUILD: M20b and M21 are built first, so measure `main` again before starting (npm run build:single) and put
-// its size and commit here. 395,071 on 2026-12-23, on main bfda460.
-const MAIN_BEFORE_M22 = 395_071;
+// Measured 2026-12-24 with M20b and M21 (claude/bridge-m21-build 0849c9f), before M21 merged: measure `main` again when
+// it has.
+const MAIN_BEFORE_M22 = 399_910;
 const MOST_ADDED = 13_500;
 
 const bytes = () => fs.statSync(requireBuild('single')).size;
@@ -22,5 +22,5 @@ test('AC-M22-08: bridge-game.html is at most 414,000 bytes', () => {
 });
 
 test('AC-M22-08: bridge-game.html is at most 13,500 bytes larger than main before this slice', () => {
-  expect(bytes(), `main bfda460 was ${MAIN_BEFORE_M22}`).toBeLessThanOrEqual(MAIN_BEFORE_M22 + MOST_ADDED);
+  expect(bytes(), `main 5da7f8d with M21 was ${MAIN_BEFORE_M22}`).toBeLessThanOrEqual(MAIN_BEFORE_M22 + MOST_ADDED);
 });

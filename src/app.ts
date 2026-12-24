@@ -29,7 +29,7 @@ import { mountScreens, type Screens } from './ui/screens';
 import { mountBridgeCard, type BridgeCardView } from './ui/bridge-card';
 import { mountReplayBar, type ReplayBar } from './ui/replay-bar';
 import { ALL_LEVELS } from './levels/packs';
-import { Progress, type StorageLike } from './storage/progress';
+import { Progress } from './storage/progress';
 import type { Screen, Place } from './game';
 
 export interface App {
@@ -75,7 +75,7 @@ export interface AppOptions {
 }
 
 /** localStorage, or null where it can't be read (private modes, blocked storage, file:// in some browsers). */
-function safeStorage(): StorageLike | null {
+function safeStorage(): Storage | null {
   try {
     return window.localStorage;
   } catch {
@@ -87,9 +87,10 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D is not supported in this browser.');
 
-  const progress = opts.gameLoop ? new Progress(safeStorage(), ALL_LEVELS.map((l) => l.id)) : undefined;
+  const storage = opts.gameLoop ? safeStorage() : null;
+  const progress = opts.gameLoop ? new Progress(storage, ALL_LEVELS.map((l) => l.id)) : undefined;
   progress?.probe();
-  const game = new Game(opts.level, progress);
+  const game = new Game(opts.level, progress, storage ?? undefined);
   game.keeper = {
     save: () => camera.snapshot(),
     restore: (saved) => {

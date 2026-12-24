@@ -1,13 +1,13 @@
 // The current level with its editor, builder state and Force Analysis view, and the
 // game loop around it (M6): screens, levels and the sandbox, progress, and results.
 // DOM-free; the app wires it to the canvas, input, menus and toolbar.
-import { designKey, isDesign, type Design } from './core/design';
+import { designKey, type Design } from './core/design';
 import { Editor } from './core/editor';
 import { frontAxleX, deckExtent, vehicleTravel } from './physics/static/vehicle-loads';
 import { deckFromDesign, levelVehicle } from './physics/static/analyse';
 import type { LeftRoad } from './physics/dynamic/simulation';
 import type { Vec2 } from './core/geometry';
-import { DEFAULT_LEVEL, anchorsWithPiers, sceneOf, type BridgeCard, type LevelSpec, type LoadedLevel } from './core/level';
+import { DEFAULT_LEVEL, designFits, sceneOf, type BridgeCard, type LevelSpec, type LoadedLevel } from './core/level';
 import { choiceVehicles, isVehicleId, vehicleChoiceOf, vehicleWord, type VehicleChoice } from './core/vehicles';
 import type { Scene } from './core/scene';
 import { ALL_LEVELS, PACKS, levelOpen, packOf, packOpen, packProgress } from './levels/packs';
@@ -21,6 +21,9 @@ import { failureBanner } from './scoring/banner';
 import { bestText } from './scoring/best';
 import { evaluateLevel } from './scoring/objectives';
 import { starStates, type StarState } from './scoring/stars';
+import { SandboxStore, type SandboxStorage } from './sandbox/store';
+import type { CampaignView } from './sandbox/campaign-view';
+import { campaignView } from './storage/campaign-view';
 import { MAX_HINTS, Progress } from './storage/progress';
 import { AnalysisView } from './ui/analysis-view';
 import { Builder } from './ui/builder';
@@ -30,8 +33,36 @@ import { TestSession } from './ui/test-session';
 
 export type Screen = 'menu' | 'levels' | 'build';
 
-/** What is open in Build: a bundled level, the sandbox, or a level loaded some other way (tests, later the editor). */
-export type Place = { kind: 'level'; index: number } | { kind: 'sandbox' } | { kind: 'custom' };
+/**
+ * What is open in Build: a bundled level, the sandbox, one of its saves (M22), or a level loaded some other way (tests,
+ * later the editor).
+ */
+export type Place = { kind: 'level'; index: number } | { kind: 'sandbox' } | { kind: 'sandbox-save'; saveId: string } | { kind: 'custom' };
+
+/** The default sandbox or one of its saves: no scoring, no help, no Next. */
+export function inSandbox(place: Place): boolean {
+  return place.kind === 'sandbox' || place.kind === 'sandbox-save';
+}
+
+/** Where a design is saved; null where nothing is (M22). A new kind of place doesn't compile until it's routed. */
+export type SaveDestination =
+  | { store: 'campaign'; levelId: string }
+  | { store: 'legacy-sandbox' }
+  | { store: 'sandbox'; saveId: string }
+  | null;
+
+export function destinationOf(place: Place, levelId: string): SaveDestination {
+  switch (place.kind) {
+    case 'level':
+      return { store: 'campaign', levelId };
+    case 'sandbox':
+      return { store: 'legacy-sandbox' };
+    case 'sandbox-save':
+      return { store: 'sandbox', saveId: place.saveId };
+    case 'custom':
+      return null;
+  }
+}
 
 export const SANDBOX_ID = 'sandbox';
 
@@ -98,6 +129,16 @@ export class Game {
   place: Place = { kind: 'custom' };
   /** Saved stars, unlocks and designs (M6). Without storage nothing is saved, but the session still plays. */
   progress: Progress;
+  /** The sandbox's saves (M22); null without storage. */
+  readonly sandboxStore: SandboxStore | null;
+  /** What the sandbox may read of your campaign (M22). */
+  readonly campaignView: CampaignView;
+  /** Why a sandbox save couldn't be opened or written (M22), or ''. */
+  sandboxMessage = '';
+  /** Why the open save's last write failed, or ''. */
+  private unsaved = '';
+  /** The vehicle picked on this visit to a sandbox save: it's written with each change from then on. */
+  private picked?: VehicleChoice;
   /** The result panel's content once a run has stopped; null otherwise. */
   result: ResultInfo | null = null;
   /** The line about your best cost for the result showing (AC-M20-32), or ''. */
@@ -168,8 +209,10 @@ export class Game {
   private readonly listeners = new Set<(kind: 'change' | 'level' | 'screen') => void>();
   private unsubscribe: (() => void)[] = [];
 
-  constructor(level: LevelSpec = DEFAULT_LEVEL, progress: Progress = new Progress(null, ALL_LEVELS.map((l) => l.id))) {
+  constructor(level: LevelSpec = DEFAULT_LEVEL, progress: Progress = new Progress(null, ALL_LEVELS.map((l) => l.id)), storage?: SandboxStorage) {
     this.progress = progress;
+    this.sandboxStore = storage ? new SandboxStore(storage, () => new Date()) : null;
+    this.campaignView = campaignView(progress);
     this.level = level;
     this.editor = new Editor(level);
     this.builder = new Builder(this.editor);
@@ -193,6 +236,10 @@ export class Game {
   setVehicleChoice(choice: VehicleChoice): void {
     if (this.test || !this.canChooseVehicle || choice === this.vehicleChoice) return;
     this.vehicleChoice = choice;
+    if (this.place.kind === 'sandbox-save') {
+      this.picked = choice;
+      this.writeSave(this.place.saveId);
+    }
     this.analysis.invalidate();
     this.emit('change');
   }
@@ -213,6 +260,8 @@ export class Game {
     this.result = null;
     this.resultScene = null;
     this.customHints = 0;
+    this.picked = undefined;
+    this.unsaved = '';
     this.resetVisit();
     for (const off of this.unsubscribe) off();
     this.level = level;
@@ -282,7 +331,7 @@ export class Game {
     const cost = this.editor.cost();
     const level = this.vehicleLevel;
     const vehicles = sim.vehicles;
-    const sandbox = this.place.kind === 'sandbox';
+    const sandbox = inSandbox(this.place);
     const hintsUsed = sandbox ? 0 : this.hintsRevealed();
     const assisted = !sandbox && (this.visitAssisted || design.origin === 'solution');
     const evaluation = sandbox ? null : evaluateLevel({ level, design, result: r, cost, hintsUsed, assisted });
@@ -434,6 +483,16 @@ export class Game {
 
   /** Show a screen (and, for Build, a place). Every navigation goes through here. */
   navigate(screen: Screen, place: Place = this.place): void {
+    // A sandbox save is read first: one that can't be opened changes nothing but the message (M22, AC-M22-01).
+    let save;
+    if (screen === 'build' && place.kind === 'sandbox-save') {
+      save = this.sandboxStore?.open(place.saveId) ?? { ok: false as const, reason: "Sandbox saves can't be used here." };
+      if (!save.ok) {
+        this.sandboxMessage = save.reason;
+        this.emit('change');
+        return;
+      }
+    }
     if (this.test) this.resetTest();
     this.cardView = null; // a card or the book never outlives a navigation (M18b1)
     this.bookPack = null;
@@ -447,6 +506,11 @@ export class Game {
         this.enter(place, level, this.progress.last(level.id));
       } else if (place.kind === 'sandbox') {
         this.enter(place, DEFAULT_LEVEL, this.progress.last(SANDBOX_ID));
+      } else if (save) {
+        // The copy keeps its level's own name; the game shows the save's.
+        this.enter(place, { ...save.level, name: save.name }, save.design, save.vehicle);
+        this.level.name = save.name; // renamed while it was open
+        this.sandboxMessage = this.unsaved;
       }
       this.progress.note = '';
     }
@@ -478,7 +542,7 @@ export class Game {
   /** One screen back: Build → level select (or menu from the sandbox), level select → menu. */
   back(): void {
     if (this.screen === 'levels') this.navigate('menu');
-    else if (this.screen === 'build') this.navigate(this.place.kind === 'sandbox' ? 'menu' : 'levels');
+    else if (this.screen === 'build') this.navigate(inSandbox(this.place) ? 'menu' : 'levels');
   }
 
   /** Every pack's levels with their progress, main first (level select); `number` counts within the pack, from 1 (M18). */
@@ -517,7 +581,7 @@ export class Game {
 
   /** The level has hints: not the sandbox, and the level lists them. */
   get hintsAvailable(): boolean {
-    return this.place.kind !== 'sandbox' && !!this.level.hints;
+    return !inSandbox(this.place) && !!this.level.hints;
   }
 
   /** Hints revealed on the current level (from progress on a bundled level, from memory on a custom one). */
@@ -588,6 +652,7 @@ export class Game {
 
   /** "Show me the guide" (true), or Skip and "I'll work it out" (false). */
   askTour(asked: boolean): void {
+    if (inSandbox(this.place)) return; // its flag is the campaign's (M22)
     this.progress.guideDone = !asked;
     this.tour.asked = asked;
     this.tour.won = false;
@@ -881,18 +946,44 @@ export class Game {
     this.expanded = { partial: false, full: false };
   }
 
-  /** The key a design is saved under, or null where nothing is saved. */
-  private get saveKey(): string | null {
-    return this.place.kind === 'level' ? this.level.id : this.place.kind === 'sandbox' ? SANDBOX_ID : null;
+  private get destination(): SaveDestination {
+    return destinationOf(this.place, this.level.id);
   }
 
-  private enter(place: Place, level: LevelSpec | LoadedLevel, saved: Design | null): void {
-    const same = this.place.kind === place.kind && (place.kind !== 'level' || (this.place.kind === 'level' && this.place.index === place.index)) && this.level.id === level.id;
-    if (same) return; // already open: keep the design, history and camera
+  private saveDesign(dest: NonNullable<SaveDestination>): void {
+    this.empty = false;
+    switch (dest.store) {
+      case 'campaign':
+        this.progress.saveLast(dest.levelId, this.editor.design);
+        break;
+      case 'legacy-sandbox':
+        this.progress.saveLast(SANDBOX_ID, this.editor.design);
+        break;
+      case 'sandbox':
+        this.writeSave(dest.saveId);
+        break;
+      default:
+        dest satisfies never;
+    }
+  }
+
+  /** The open save's design and picked vehicle. A failure keeps your bridge and says why; the next write tries again. */
+  private writeSave(saveId: string): void {
+    const done = this.sandboxStore!.edit(saveId, this.editor.design, this.picked);
+    this.sandboxMessage = this.unsaved = done.ok ? '' : done.reason;
+  }
+
+  private enter(place: Place, level: LevelSpec | LoadedLevel, saved: Design | null, vehicle?: VehicleChoice): void {
+    const at = (p: Place) => `${p.kind} ${p.kind === 'level' ? p.index : p.kind === 'sandbox-save' ? p.saveId : ''}`;
+    if (at(this.place) === at(place) && this.level.id === level.id) return; // already open: keep the design, history and camera
     this.place = place;
     this.loadLevel(level);
-    this.empty = this.progress.isLost(this.saveKey!);
-    if (saved && fits(saved, level)) {
+    if (vehicle) this.vehicleChoice = vehicle;
+    // A sandbox save has passed the store's own checks; a campaign bridge is checked here (M21).
+    const dest = this.destination;
+    const key = dest?.store === 'campaign' ? dest.levelId : dest?.store === 'legacy-sandbox' ? SANDBOX_ID : null;
+    this.empty = key !== null && this.progress.isLost(key);
+    if (saved && (key === null || designFits(saved, level))) {
       this.quiet = true;
       this.editor.restore(saved);
       this.quiet = false;
@@ -917,11 +1008,8 @@ export class Game {
         this.focus = null; // any edit clears what See it marked
         if (this.hasDesign) this.tour.met = true; // the welcome card is for a bridge not yet begun
         this.analysis.invalidate();
-        const key = this.quiet ? null : this.saveKey;
-        if (key) {
-          this.empty = false;
-          this.progress.saveLast(key, this.editor.design);
-        }
+        const dest = this.quiet ? null : this.destination;
+        if (dest) this.saveDesign(dest);
         this.emit('change');
       }),
       this.builder.subscribe(() => {
@@ -957,12 +1045,6 @@ export interface CompareData {
   solution: CompareFigures;
   /** Where your materials differ from the solution's, and the cost difference (AC-M9-17). */
   materials: MaterialComparison;
-}
-
-/** Every piece ends on one of the design's joints, or on an anchor or a bought pier of the level (M21). */
-function fits(d: Design, level: LevelSpec): boolean {
-  const piers = d.piers ?? [];
-  return piers.every((p) => level.pierSlots?.some((s) => s.id === p)) && isDesign(d, anchorsWithPiers(level, piers).map((a) => a.id));
 }
 
 function defaultChoice(level: LevelSpec): VehicleChoice {
