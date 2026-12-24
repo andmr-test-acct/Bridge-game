@@ -95,6 +95,7 @@ The mock-up adds **2,913 bytes** (418,639 to 421,552), with the rosette and the 
   - The gap is always from **your best**, not from this pass.
   - The line comes straight after the line about your best. The two badge lines are grape and bold. The gap is plain text. The words have no amber or green.
   - With either badge line, the badge's picture shows beside them, a gold hard hat on a purple rosette (`docs/design/mockups/m17a-badge.svg`), 52 px across, to the right of "Passed!" and the cost. It never covers a word or a button.
+  - *Revised 2026-12-24 (from writing the tests; the user agreed):* when the level's name is short, "Passed!" fits on the title's first line (Wider gap, say). The badge may then sit below "Passed!", still to the right of the cost.
   - No line after a loss, over budget, in the sandbox, on a custom level, or in the compact form.
   - It's the same after a trip to the replay and back.
 
@@ -134,11 +135,13 @@ Agreed (the user, 2026-12-24). Nothing has been touched yet: they're marked in t
 | AC-M20-34 | Both star targets always show | With the engineer's line, only ★★★ |
 | AC-M20-09, AC-M20-11 | Stars on a card, and their spoken words | The same, then the badge |
 | AC-M6-13 | What the win panel holds | One more line |
+| AC-M19-10, AC-M18-55 *(added 2026-12-24, from writing the tests; the user agreed)* | Nothing else in a level's file changes | The same, except for the new `engineerCost` |
 
 | Test | Why |
 |---|---|
 | `tests/acceptance/m20/win-panel.spec.ts` (AC-M20-34) | Expects two star targets in every state |
 | `tests/acceptance/m06/result.spec.ts` | Expects the ★★ figure after a pass with First crossing's own bridge, which has three stars |
+| `tests/acceptance/m19/hint-wording.test.ts`, `m18/world-wording-b2.test.ts` *(added 2026-12-24; the user agreed)* | They hash each level's file, so a new field fails them |
 
 **The M18c levels** (Covered wooden truss, Tied arch, Steel arch) come straight after M17a (the user's new build order, 2026-12-24, passed on by the coordinator chat). Each needs an `engineerCost`, set as AC-M17-34 says. So do M18d's three.
 
