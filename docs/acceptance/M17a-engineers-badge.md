@@ -73,7 +73,8 @@ The mock-up adds **1,549 bytes** (418,639 to 420,188). The limit is 470,000.
   - The figures are the "Stored" column above, except First crossing **$1,666** and Marsh **$5,082** *(question 1)*.
   - For each figure, a bridge kept with the level or its tests costs that or less, and passes with the safety margin.
   - Calibrating a level again (`optimize-level --write`) doesn't change it. A test holds the list of figures, so none changes by accident.
-  - A custom level doesn't need one, and then has no gap and no badge.
+  - **A level added later** gets its figure once, when it's added: the cheapest safe bridge known then, from the level's calibration run, a second search from the other starting layout (`--start template`), and any cheaper safe bridge found by hand. The level check stops it shipping without one.
+  - **If a level has no figure** (a custom level, say), you see the win panel and card as they are today: both star targets, no gap and no badge.
 
 - **AC-M17-35** `[Logic]`. **Who has the badge.**
   - You have a level's badge when your best on it is at or below its engineer's cost.
@@ -114,6 +115,7 @@ The mock-up adds **1,549 bytes** (418,639 to 420,188). The limit is 470,000.
   - A card whose badge you have shows it after the stars, 18 px across. Other cards show nothing in its place. The gap isn't on the cards.
   - Nothing else on the card moves, and nothing overlaps or is cut off.
   - A screen reader hears it after the stars: "First bridges, level 5, River crossing. 3 of 3 stars. Engineer's badge."
+  - It works the same for a collection of nine world levels: three today, and six more planned in M18c and M18d. The names that take two lines ("Covered wooden truss") still fit with a badge (AC-M20-12).
   - It's there as soon as you go from the win panel to the level selection, and after a reload.
 
 - **AC-M17-39** `[Build]` (AC-M14-27). **Size.** The single file is at most **2,500 bytes** larger than `main` before this slice, and within the overall limit of 470,000.
@@ -136,7 +138,7 @@ Nothing has been touched. These wait for your yes.
 | `tests/acceptance/m20/win-panel.spec.ts` (AC-M20-34) | Expects two star targets in every state |
 | `tests/acceptance/m06/result.spec.ts` | Expects the ★★ figure after a pass with First crossing's own bridge, which has three stars |
 
-**The M18c levels** (Covered wooden truss, Tied arch, Steel arch) will each need an `engineerCost`, whichever is built second.
+**The M18c levels** (Covered wooden truss, Tied arch, Steel arch) come straight after M17a (the user's new build order, 2026-12-24, passed on by the coordinator chat). Each needs an `engineerCost`, set as AC-M17-34 says. So do M18d's three.
 
 ## What M17b should know
 - **The win panel is nearly full.** In its fullest case the iPad has about 3 px left on the left side. A line about a challenge needs another place, such as under the buttons on the right.
