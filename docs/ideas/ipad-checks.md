@@ -1,6 +1,6 @@
 # Play-test: remixes on the laptop, then everything owed on the iPad
 
-Remixes are AC-S1-23. The iPad part also covers M20c (items 9 to 14), M20a (8 to 10), M20b (9 to 11) and M21 (4). Use the test file from the design-review chat, `bridge-game-test-2.html` (it replaces `bridge-game-test.html`): the game on `main` at deedd4b, plus a "Test menu" on the right edge with ready-made saves and two loading times. The menu isn't part of the game. It can't be pressed while the Remixes window is open: close that first.
+Remixes are AC-S1-23. The iPad part also covers M20c (items 9 to 14), M20a (8 to 10), M20b (9 to 11) and M21 (4). Use the test file from the design-review chat, `bridge-game-test-3.html` (it replaces the earlier ones): the game on `main` at 2b4e692, plus a "Test menu" on the right edge with ready-made saves and two loading times. The menu isn't part of the game. It can't be pressed while the Remixes window is open: close that first.
 
 ## Remixes on the laptop (about ten minutes)
 Double-click the file.
@@ -17,7 +17,7 @@ An iPad doesn't run a game from the Files app, so your computer serves it over y
 1. On a Mac, make a new folder called `bridge-test`, and put the file in it, alone. Anyone on your Wi-Fi can open what's in that folder while this runs.
 2. Open Terminal, type `cd ` with a space after it, drag the folder onto the window and press Enter. Then type `python3 -m http.server 8000` and press Enter. If your Mac offers to install developer tools, say yes and try again.
 3. Find the Mac's address: System Settings, Wi-Fi, Details. It looks like 192.168.1.23.
-4. On the iPad, on the same Wi-Fi, open Safari at `http://192.168.1.23:8000/bridge-game-test-2.html`, with your own numbers.
+4. On the iPad, on the same Wi-Fi, open Safari at `http://192.168.1.23:8000/bridge-game-test-3.html`, with your own numbers.
 5. For the Home Screen: Share, then Add to Home Screen.
 6. When you've finished, press Ctrl + C in Terminal.
 
@@ -36,6 +36,7 @@ An iPad doesn't run a game from the Files app, so your computer serves it over y
 | 10 | the three under "Safer saves" | Damaged bridge: open First crossing. The other two: look around | The notice reads well and is in nobody's way |
 | 11 | "Stars, but no remixes yet" | Make a remix from Road by finger, with the on-screen keyboard. Edit, test, reopen. Rename it | You can reach the name box and the buttons while typing. Closing the keyboard places no piece |
 | 12 | "Long list…" | Scroll by finger. Rename a Twin, cancel deleting it, then delete it. Then VoiceOver on a few rows | Nothing opens by accident. The other Twin is still there. The rows make sense |
+| 13 | any | In a bridge that's too weak, open Force Analysis. Tap a piece, choose Erase, tap a piece, then Undo | The first tap only inspects. With Erase it goes, and Undo brings it back |
 
 Do 1, 3 and 4 in Safari with its toolbar showing, and again from the Home Screen.
 
