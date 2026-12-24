@@ -52,11 +52,11 @@ Each cheaper pass found for a level was run again with the unmodified probe, exc
 
 ### 4. Room on screen
 - **Win panel:** an extra line hides up to 30 px of text on the iPad, in the fullest case. If it takes the place of "★★ at $7,660 or less", everything fits (AC-M17-37). With three stars that line has nothing left to tell you.
-- **Level cards:** a small badge fits after the stars, with 99 px to spare on the iPad.
+- **Level cards:** a 40 px badge fits at the right-hand end, at least 15 px clear of the longest name in the picture.
 - **Bridge book:** there's room, but it covers only the world levels, so a badge there would repeat the card.
 
 ### 5. Size
-The mock-up adds **1,549 bytes** (418,639 to 420,188). The limit is 470,000.
+The mock-up adds **2,398 bytes** (418,639 to 421,037); about 850 of them are the new badge drawing. The limit is 470,000.
 
 ---
 
@@ -89,11 +89,12 @@ The mock-up adds **1,549 bytes** (418,639 to 420,188). The limit is 470,000.
   | $6,392, on your own | $6,392 | $180 above the engineer's cost |
   | $6,500, on your own | $6,392 | $180 above the engineer's cost |
   | $6,212 or less, on your own, for the first time | the same | **Engineer's badge earned!** |
-  | any three-star pass on your own, when you already had the badge | $6,212 or less | You have the engineer's badge |
+  | any three-star pass on your own, when you already had the badge | $6,212 or less | Engineer's badge |
   | one or two stars, on your own, even if your best has three stars or the badge, or is from before M17a | any | (no line) |
   | with help | any | (no line) |
   - The gap is always from **your best**, not from this pass.
-  - The line comes straight after the line about your best. The two badge lines have the badge's picture and are grape and bold. The gap is plain text. No amber or green.
+  - The line comes straight after the line about your best. The two badge lines are grape and bold. The gap is plain text. The words have no amber or green.
+  - With either badge line, the badge's picture shows beside them, 52 px across, to the right of "Passed!" and the cost. It never covers a word or a button.
   - No line after a loss, over budget, in the sandbox, on a custom level, or in the compact form.
   - It's the same after a trip to the replay and back.
 
@@ -107,18 +108,19 @@ The mock-up adds **1,549 bytes** (418,639 to 420,188). The limit is 470,000.
     |---|---|---|
     | Three stars, today | 126 px | 126 px |
     | The gap | 126 px | 126 px |
-    | The badge | 129 px | 129 px |
-    | The badge, a pass that opens the collection, 4 hints used | 165 px | 165 px (at most 168) |
-    | The badge, a world level, 4 hints used | 162 px | 162 px |
+    | The badge | 126 px | 126 px |
+    | The badge, a pass that opens the collection, 4 hints used | 162 px | 162 px (at most 168) |
+    | The badge, a world level, 4 hints used | 159 px | 159 px |
+  - *Also measured:* the badge clears the words for all 13 level titles and M18c's three, with costs up to $25,050, at the three sizes.
 
 - **AC-M17-38** `[Browser]` (revises AC-M20-09, AC-M20-11). **The badge on the level cards.**
-  - A card whose badge you have shows it after the stars, 18 px across. Other cards show nothing in its place. The gap isn't on the cards.
+  - A card whose badge you have shows it at the right-hand end, beside the name and stars, 40 px across. Other cards show nothing in its place. The gap isn't on the cards.
   - Nothing else on the card moves, and nothing overlaps or is cut off.
   - A screen reader hears it after the stars: "First bridges, level 5, River crossing. 3 of 3 stars. Engineer's badge."
-  - It works the same for a collection of nine world levels: three today, and six more planned in M18c and M18d. The names that take two lines ("Covered wooden truss") still fit with a badge (AC-M20-12).
+  - It works the same for a collection of nine world levels: three today, and six more planned in M18c and M18d. The names that take two lines ("Covered wooden truss") still fit with a badge (AC-M20-12). *Not measured yet with a badge.*
   - It's there as soon as you go from the win panel to the level selection, and after a reload.
 
-- **AC-M17-39** `[Build]` (AC-M14-27). **Size.** The single file is at most **2,500 bytes** larger than `main` before this slice, and within the overall limit of 470,000.
+- **AC-M17-39** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,500 bytes** larger than `main` before this slice, and within the overall limit of 470,000.
 
 - **AC-M17-08** `[Manual]`. **You sign off M17a,** on a laptop and a real iPad: earn a gap, then a badge; pass again with a dearer bridge; pass with the shown solution; look at the cards; open an older save.
 
@@ -141,8 +143,8 @@ Nothing has been touched. These wait for your yes.
 **The M18c levels** (Covered wooden truss, Tied arch, Steel arch) come straight after M17a (the user's new build order, 2026-12-24, passed on by the coordinator chat). Each needs an `engineerCost`, set as AC-M17-34 says. So do M18d's three.
 
 ## What M17b should know
-- **The win panel is nearly full.** In its fullest case the iPad has about 3 px left on the left side. A line about a challenge needs another place, such as under the buttons on the right.
-- The cards have room for one more small mark after the badge.
+- **The win panel is nearly full.** In its fullest case the iPad has about 6 px left on the left side. A line about a challenge needs another place, such as under the buttons on the right.
+- The cards have room for one more small mark after the stars.
 - A challenge needs its own saved data. The badge doesn't, so M17a leaves the save free for M17b to design.
 
 ## Mock-ups (`docs/design/mockups/`)
@@ -151,7 +153,8 @@ Made from the real game in a throwaway copy. Where a picture and a criterion dif
 | File | Shows |
 |---|---|
 | `m17a-win-panel-laptop.jpg`, `-ipad.jpg` | Today, the gap, the badge |
-| `m17a-badge-pictures.jpg` | Question 9: four pictures for the badge, enlarged and at the real size |
+| `m17a-badge-pictures.jpg` | Question 9: four badges, large and at two sizes on a card |
+| `m17a-badge-in-game.jpg` | Badge 1 in the win panel and on the level cards |
 | `m17a-level-cards-laptop.jpg`, `-ipad.jpg` | Badges on levels 1, 3 and 5 and the Stone arch (made-up progress) |
 
 ---
@@ -159,11 +162,11 @@ Made from the real game in a throwaway copy. Where a picture and a criterion dif
 ## Questions
 1. **Which engineer's costs?** Three stored figures are higher than a safe bridge we already know. **Recommended:** lower First crossing to $1,666 and Marsh to $5,082, and keep the rest. Keep Cable stays at $6,092, so that the engineer's bridge there is still the one with cables; the all-wood easter egg then earns the badge easily. Stars and budgets don't change. *Or:* lower Cable stays to $5,063 as well; or keep all 13 stored figures. *Decide this now:* question 6 means we wouldn't lower a figure later.
 2. **Is it fine that the engineer builds with a safety margin and you don't have to?** It's what makes the badge possible to beat on most levels, but uneven: about three levels may need an exact match. **Recommended:** yes. Start with the stored figures. If your players find Wider gap, Stronger stuff or River crossing out of reach, raise those three later; raising a figure never takes a badge away. *Or:* set each figure from the cheapest pass, which makes every badge very hard.
-3. **The words.** **Recommended:** "$180 above the engineer's cost", "Engineer's badge earned!" and "You have the engineer's badge". *Or:* your own; a longer line than these may not fit.
+3. **The words.** **Recommended:** "$180 above the engineer's cost", "Engineer's badge earned!", and "Engineer's badge" on later passes. *Or:* your own; a longer line than these may not fit.
 4. **A figure, or only a hint?** **Recommended:** the figure. The gap is at most 5% on most levels, so a hint such as "Very close to the engineer's cost" would nearly always say the same thing. *Or:* the hint.
 5. **Does help rule out the badge?** **Recommended:** yes, for that pass, as with stars. You can still earn it later on your own, even by copying the solution from memory. *Or:* once you've seen a level's solution, never; that needs new saved data.
 6. **If we ever change a level's engineer's cost?** **Recommended:** badges are always worked out from today's figure, and we only ever raise a figure, never lower it, unless you agree. So nobody loses a badge. *Or:* save each badge for good; that needs new saved data.
 7. **The "★★ at …" line goes when the engineer's line shows.** You asked for both star targets to stay (M20b), but with both the panel is too tall on the iPad. **Recommended:** yes. *Or:* keep both and let the fullest panels scroll.
 8. **Where else does the badge show?** **Recommended:** on the level cards only, without the gap. *Or:* in the Bridge book too, for the world levels.
-9. **The badge's picture** (`m17a-badge-pictures.jpg`). In the other mock-ups it's a hard hat, but at the real size that looks like a desk bell. **Recommended:** C, a small truss bridge: it's the clearest at 18 px. *Or:* A, a hard hat from the side; or B, a drawing compass, which can look like a letter A.
+9. **The badge's picture** (`m17a-badge-pictures.jpg`). Four ideas the user liked (2026-12-24), redrawn in the game's style: 1 Certified bridge, 2 Blueprint and compass, 3 Hard hat, 4 Perfect balance. Ink outlines, flat colours, the stars' gold, and grape where the originals had teal, because green means stress. **Recommended:** 1, at 40 px on the cards and 52 px in the win panel. At 18 px all four lose their detail. *Say if you'd rather have no gold in it:* amber is kept for stress, and today only the stars share that colour.
 10. **Do the criteria, and the changes to earlier ones listed above, look right?** **Recommended:** yes, in one slice.
