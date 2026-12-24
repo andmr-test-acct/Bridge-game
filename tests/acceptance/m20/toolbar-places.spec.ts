@@ -114,7 +114,7 @@ test.describe('laptop, by keyboard', () => {
     await openToolbar(page, build.url(), 'first-crossing');
     await useDesign(page, bundledLevelJson('first-crossing').reference);
     await byTestId(page, 'analysis-toggle').click();
-    await expect(byTestId(page, 'tool-erase')).toBeDisabled();
+    await expect(byTestId(page, 'tool-erase'), 'revised 2026-12-24 (AC-M19-13)').toBeEnabled();
     await expect(byTestId(page, 'grid-size')).toBeEnabled();
     await byTestId(page, 'analysis-toggle').click();
 

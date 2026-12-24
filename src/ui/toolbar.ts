@@ -302,8 +302,6 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     } else {
       for (const c of buildControls) c.disabled = false;
     }
-    // Looking never changes the bridge (AC-M19-13).
-    if (game.analysis.open) erase.disabled = true;
 
     // The Hint button (M8): hidden in the sandbox; disabled on a level without hints, when none are left, and while testing.
     const revealed = game.hintsRevealed();

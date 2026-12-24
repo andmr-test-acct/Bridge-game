@@ -89,7 +89,7 @@ This is a static structural analysis that runs in build mode without starting th
 - **Nothing passes through rock:** bridge joints and falling vehicles stop against the terrain (AC-M5-25).
 - **Vehicles that leave the road** keep their shape. One whose centre of mass is still over the bank hangs off the edge, and otherwise it falls into the gap. Either way, that's a loss.
 - **Failure replay:** the game records frames while the test runs. On a failure it highlights the first member that broke, and the player can scrub back to the moment it happened.
-- **Failure banner:** a one-line summary of what broke, for example *"Wood member #12 failed in compression at 134% of capacity when the truck was at 62% of the span."* An **Explain** button opens the full explanation (§9).
+- **Failure banner:** a one-line summary of what broke, for example *"A wood piece was squeezed too hard and buckled when the truck was 62% of the way across."* An **Explain** button opens the full explanation (§9).
 - **Win:** every vehicle reaches the goal flag. **Lose:** a vehicle falls, a vehicle stays stuck for more than N seconds, or the time limit runs out.
 
 ## 6. Materials [MVP]

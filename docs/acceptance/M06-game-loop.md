@@ -66,6 +66,12 @@
 - **AC-M6-14** `[Browser]` (§5). **The failure banner.**
   - When a member breaks, the banner text follows this exact pattern: "{Material} member {id} failed in {mode} at {utilisation}% of capacity when the {vehicle} was at {position}% of the span." For example: "Wood member M12 failed in buckling at 134% of capacity when the truck was at 62% of the span." The values match `SimResult.failure`, rounded to whole numbers.
   - Anchor pull-outs and mechanisms use their own wording.
+  - *Revised 2026-12-24 (the user's remix play-test; the user agreed):* on the result panel and in the replay, plain words say what broke, how, and where the vehicle was. The piece's number and percentage are left to Explain.
+    - "A {material} piece was pulled too hard and snapped when the {vehicle} was {position}% of the way across."
+    - Buckling: "… was squeezed too hard and buckled …". Crushing: "… was squeezed too hard and was crushed …".
+    - A cable is "A cable". An anchor: "A soil anchor was pulled out of the ground when …".
+    - With no vehicle position, the sentence ends before "when". The other sentences stay as they were.
+    - The pattern above stays in the level tools' messages (`failureBanner`: `npm run validate`, AC-M10-06).
   - When nothing broke but a vehicle fell, the banner says whether it fell into the gap or was left hanging off the edge (AC-M5-23), or that it stalled, or that time ran out.
 
 ## Levels from M5 onwards, the sandbox and touch (added 2026-11-21)
