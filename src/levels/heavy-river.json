@@ -10,7 +10,7 @@
     "truss",
     "steel"
   ],
-  "description": "A 20 m river and a heavy truck. The river is shallow by the banks and deep in the middle, and piers cost more in deeper water.",
+  "description": "A 20 m river and a heavy truck. The river is shallow by the banks and deep in the middle.",
   "gridSpacing": 1,
   "terrain": {
     "banks": [

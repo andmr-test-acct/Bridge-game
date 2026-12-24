@@ -52,7 +52,8 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       let disabled = 0;
       const toggleWeights = new Set<string>();
       await walkAll(page, build.url(), vp.size, async (state: StateName) => {
-        const toolbarIds = new Set((await factsOf(page, '#ui .toolbar button')).map((t) => t.testid));
+        if (state === 'test') await page.mouse.move(vp.size.width / 2, vp.size.height / 2); // M20b revision: off Back to build, which is where Test was pressed
+        const toolbarIds = new Set((await factsOf(page, '#ui .top-bar button')).map((t) => t.testid)); // M20b revision: the Test bar's too
         for (const f of await factsOf(page, BUTTONS)) {
           const id = f.testid ?? f.text;
           const where = `${state}: ${id}`;

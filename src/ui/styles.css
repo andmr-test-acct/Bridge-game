@@ -58,6 +58,7 @@
 }
 
 #ui .toolbar button,
+#ui .sim-bar button,
 #ui .toolbar select {
   box-sizing: border-box;
   height: 32px;
@@ -222,10 +223,13 @@
     width: 134px;
   }
   #ui .toolbar,
-  #ui .toolbar button {
+  #ui .toolbar button,
+  #ui .sim-bar,
+  #ui .sim-bar button {
     font-size: 11.5px;
   }
-  #ui .toolbar button {
+  #ui .toolbar button,
+  #ui .sim-bar button {
     padding: 2px 3px;
   }
   #ui .toolbar select {
@@ -252,11 +256,18 @@
     gap: 4px;
   }
   #ui .toolbar button,
+  #ui .sim-bar button,
   #ui .toolbar select {
     height: 44px;
   }
   #ui .top-bar {
     padding-top: 5px;
+  }
+}
+
+@media (max-width: 999.98px) {
+  #ui .sim-bar {
+    flex-wrap: wrap;
   }
 }
 
@@ -512,18 +523,48 @@
 }
 
 /* ---- Test mode (M5) ---- */
+/* One row in the toolbar's place, as high as one of its rows (AC-M20-29). The clock is as wide as Levels (set in toolbar.ts). */
 #ui .sim-bar {
-  position: fixed;
-  z-index: 14;
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid #d5dbe5;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(30, 40, 60, 0.12);
-  pointer-events: auto;
+  gap: 4px;
+  font-size: 12px;
+}
+#ui .sim-bar .sim-clock {
+  width: 76px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+#ui .sim-bar .legend {
+  margin-left: 8px;
+  white-space: nowrap;
+}
+#ui .sim-bar .sim-status {
+  flex: 1 1 0;
+  min-width: 120px;
+  margin-left: 8px;
+  line-height: 1.25;
+}
+#ui .sim-end {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+#ui .sim-bar [data-testid='sim-pause'],
+#ui .sim-bar [data-testid='sim-play'] {
+  width: 88px;
+}
+#ui .sim-bar [data-testid='sim-reset'] {
+  min-width: 88px;
+  font-size: 14px;
+}
+/* The bars take the focus only to pass it on to Tab. */
+#ui .toolbar:focus,
+#ui .sim-bar:focus {
+  outline: none;
 }
 
 #ui .sim-clock {
@@ -955,7 +996,8 @@
 #ui .result-panel {
   position: fixed;
   display: grid;
-  grid-template-columns: minmax(140px, 0.8fr) minmax(0, 1.2fr);
+  /* The left column is as wide as its text, at most 2 parts in 5, so short results leave the buttons more room (AC-M14-34). */
+  grid-template-columns: fit-content(39.5%) minmax(0, 1fr);
   align-items: start;
   overflow-y: auto;
   box-sizing: border-box;
@@ -975,6 +1017,22 @@
 #ui .result-thresholds {
   color: var(--muted);
   font-size: 13px;
+  white-space: pre; /* one star target to a line (AC-M20-34) */
+}
+
+#ui .result-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+}
+
+#ui .result-best {
+  font-size: 13px;
+}
+#ui .result-best.new {
+  color: var(--grape);
+  font-weight: 700;
 }
 
 #ui .failure-banner {
@@ -1133,9 +1191,9 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  /* It takes the left rail's height below the level note and scrolls inside it (AC-M13-05). */
+  /* As tall as its text, up to the left rail's height below the level note; then it scrolls (AC-M13-05, AC-M20-35). */
   position: relative;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
   box-sizing: border-box;
@@ -1423,6 +1481,7 @@
 #ui .result-panel [data-testid='result-level'],
 #ui .result-panel [data-testid='result-status'],
 #ui .result-cost,
+#ui .result-best,
 #ui .result-thresholds,
 #ui .result-assisted,
 #ui .result-hints,
@@ -1587,7 +1646,6 @@
 #ui .explain-panel,
 #ui .result-panel,
 #ui .replay-bar,
-#ui .sim-bar,
 #ui .fbd-panel,
 #ui .hint-confirm,
 #ui .storage-notice {
@@ -1602,7 +1660,6 @@
 #ui .hint-panel { padding: 2px 6px; }
 #ui .explain-panel { padding: 8px 12px; }
 #ui .fbd-panel { padding: 7px 11px; }
-#ui .sim-bar { padding: 5px 9.4px; }
 #ui .replay-bar { padding: 7px 9px; }
 #ui .result-panel { padding: 5px 11px; }
 #ui .hint-confirm { padding: 16px 20px; }
@@ -2054,3 +2111,11 @@
 @keyframes guide-pulse { from { box-shadow: 0 0 0 5px #b34f0080; } to { box-shadow: 0 0 0 13px #b34f0000; } }
 /* A tooltip is read over the card. */
 #ui .tooltip { z-index: 13; }
+
+/* The win panel's left column is one close block, so every line shows without scrolling (AC-M20-34). */
+#ui .result-panel .result-left {
+  gap: 0;
+}
+#ui .result-panel h2 {
+  line-height: 1.2;
+}

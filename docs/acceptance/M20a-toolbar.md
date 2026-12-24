@@ -44,12 +44,14 @@
 ## The toolbar
 
 - **AC-M20-17** `[Browser]` (agreed 1, 3; revises AC-M19-06, 08). **Where everything is.**
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* this is for Build. During a test, on the result panel and in the replay, AC-M20-28 says what's shown.
   - **Row 1:** Levels, the level's title, Undo, Redo, Clear, Fit view with the grid arrow joined to it; then, at the right, Force Analysis, Hint, Speed, Test.
   - **Row 2:** Build, Select, Erase; the materials; Lay road, Mirror, Cancel's place; then, at the right, the budget, under Test.
   - **Tab** goes through the buttons in that order. A hidden Cancel is skipped.
   - **The sandbox:** the first button reads Menu, and the vehicle picker sits in Hint's place. Hint isn't there, because the sandbox has no hints.
   - **Materials:** as today. A main level shows all four, with the ones it doesn't allow greyed out ("Locked on this level"). A world level shows only its own, so its later buttons sit further left. Lay road stays greyed out on world levels.
   - **Unchanged:** what each control does, its shortcut, its tooltip, and when it's greyed out. That includes Test mode, the replay, the compare view and Force Analysis. Fit view still works in Test mode; the grid arrow doesn't, as today.
+  - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): In a named sandbox save, show cost alone in the budget's place under Test.*
 
 - **AC-M20-18** `[Browser]` (agreed 1, 4; revises AC-M14-31, 33, 43). **How it looks.**
   - Buttons are white with a 2 px ink outline, the lip and 8 px corners. Test is grape, with larger words, and at least 88 px wide. What's on has the grape tint and outline, as now.
@@ -57,8 +59,10 @@
   - **Icons:** Levels and Menu have the left chevron. Undo, Redo and Fit view get an icon each. All are drawn like the rest: 14 px, ink, hidden from screen readers. No icon stands alone without words except the grid arrow at 0.5 m.
   - **Text:** button labels are at least 11.5 px at weight 600, and other toolbar text is at least 11.5 px. Contrast is at least 4.5:1.
   - **No amber or green** in the toolbar except the material swatches. The over-budget red is `#b3261e`. *Measured 2026-12-23: 6.5:1 on white, and ΔE 11.8 from the nearest stress colour (the limit is 10). Today's red, `#d32f2f`, is only 4.6 away.*
+  - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): A named sandbox save hides the budget. Its cost keeps the ordinary text colour even above the source budget.*
 
 - **AC-M20-19** `[Browser]` (agreed 2, 4; M12; revises AC-M13-03, AC-M14-34). **It fits, and nothing moves.**
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* this is for Build. During a test, AC-M20-29 gives the bar's height.
   - **Height:** 84 px (±0.5) with compact rows and 104 px with tall ones. That's what it is today on the laptop and the iPad, so no level is framed differently.
   - **Exactly two rows.** Every control is wholly inside the bar and the screen, none overlaps another, and no label is cut off. With touch, every control is at least 44 × 44 px.
   - **Nothing moves:** each control keeps its box (within 0.5 px) in every state in AC-M13-03's list, and with Erase on, the grid menu open, each grid size, both speeds, every Hint label and every vehicle. It also keeps its box from one main level to the next, and in the sandbox.
@@ -67,6 +71,7 @@
   - **Also checked:** the narrow window and the large iPad. *The large iPad has a fault today: the bar is held to 96 px, so the second row runs 2 px past its bottom edge. The 104 px height fixes it.*
   - **Under 1000 px wide** (not a target): the rows wrap, the bar grows, and nothing is cut off.
   - Resizing the window puts everything in place at once, with no mouse move needed.
+  - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): For a named sandbox save, check the two rows, spacing and stable controls with only the cost visible in the budget area. Keep the full budget example elsewhere.*
 
 - **AC-M20-20** `[Browser]` (agreed 2; revises AC-M13-04, AC-M18-05 and 14). **The level's title has room.**
   - Two parts, one above the other: "Level 4" in small text, then **Soft ground**. On a world level: "Bridges of the world 2", then **Stone viaduct**. These are the words Continue uses (AC-M20-02).
@@ -95,6 +100,7 @@
   - **On the iPad, at least 3 px clear** between the bar and the words under it. *Measured on the drawn letters: 3.5 px, with the bar 7 px high and the toolbar still 104 px.*
   - It's hidden, with its place kept, in the replay, as today.
   - **Screen readers** hear "Cost" before the figure, and changes are announced politely, as today. The bar is hidden from them, because the words say the same.
+  - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): In a named sandbox save, show and announce the current cost alone. Omit the budget, separator, bar, amount left and over-budget warnings. Keep the existing budget calculation and the campaign and default sandbox displays.*
 
 ## The grid
 
@@ -134,7 +140,7 @@
   - **Every name of a toolbar control** in the hints, level notes, guide and diagnosis cards is a button you can see in the toolbar with exactly those words. No text mentions a "Grid" button.
   - The message "You can change it with the arrow beside **Fit view**" is true: the arrow is visible at 0.25 m.
 
-- **AC-M20-26** `[Build]` (AC-M14-27). **Size.** The single file is at most **6,000 bytes** larger than `main` before this slice, and at most **398,000 bytes**. The overall limit stays 430,000.
+- **AC-M20-26** `[Build]` (AC-M14-27). **Size.** The single file is at most **6,000 bytes** larger than `main` before this slice, and at most **398,000 bytes**. The overall limit stays 430,000. *Revised 2026-12-23 (M20b; the user agreed): the 398,000 is now 400,000.* *Revised 2026-12-24 (M21; the user agreed): M21 may add 2,500 bytes, so the growth this size test allows over `main` before M20a goes up by that much, to 12,100.*
   - *Measured 2026-12-23:* `npm run build:single` gives 370,498 bytes on `main`, and **375,893 (+5,395)** with a throwaway version of the whole slice. It had everything above except opening a folded rail and shortening a very long name, so about 600 bytes are left for those and for play-test fixes.
   - *Measured again 2026-12-23 on `main` with M20c1:* 389,781 (+5,597) for the whole slice, folded rail and long names included. So about 400 bytes are left.
   - M20c's limit is 392,000, and 392,000 + 6,000 = 398,000. *Not measured on top of M20c2, which isn't built yet.*

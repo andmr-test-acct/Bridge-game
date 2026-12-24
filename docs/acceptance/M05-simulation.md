@@ -56,12 +56,15 @@
 ## Test mode UI
 - **AC-M5-15** `[Browser]` (§5). Pressing **Test** starts the simulation. Members show live stress colours: green below 60% utilisation, yellow from 60% to 90%, and red above 90%. These thresholds can be changed in config. The colour shown for each member matches its utilisation on the current frame.
 - **AC-M5-16** `[Browser]` (§5). **Pause** stops simulated time. **Slow-mo** runs simulated time at 0.25× real time, within 5% over 4 s of real time. **Play** resumes normal speed.
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* Pause and Play are one button, and Play carries on at the speed you had. Slow-mo switches on and off, and doesn't start a paused test (AC-M20-30).
 - **AC-M5-17** `[Browser]` (§5). **Reset** returns to Build mode with exactly the same design as before the test (deep equality) and the same camera position.
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* the button reads "Back to build" (AC-M20-28). What it does is unchanged.
 - **AC-M5-18** `[Logic]` (§2.2). For a design with 200 members, each 1/60 s frame (including its substeps) takes under 8 ms to compute in Node. This is the median on CI. *Test note 2026-11-21 (M7):* the test bridge is now `standingWarren()`, a 200-member Warren truss that stands under its own weight and a car. `warren(50)` collapsed at the start, so it timed a wreck.
 
 ## Choosing the vehicle in the sandbox (added 2026-11-20, from play-testing)
 The sandbox lets you choose which vehicle to test with. In real levels (M6 onwards) the level decides. A level turns the picker on with `"vehicleChoice": true`; only the sandbox does so for now. The picker's test ID is `vehicle-picker`, and its options are `car`, `truck`, `heavy-truck` and `truck-convoy` (two trucks).
 - **AC-M5-20** `[Browser]` (§7.2). **The picker drives Test mode.**
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* "Reset" now reads "Back to build", and the picker isn't shown during a test (AC-M20-28).
   - In the sandbox, a **Vehicle** picker offers Car (1.2 t), Truck (3.6 t), Heavy truck (7.2 t) and Two trucks (a convoy). It starts on the car.
   - **Test** drives the chosen vehicles. `getSim()` lists them in order: `["truck"]`, or `["truck", "truck"]` for the convoy, 3 m apart as in AC-M5-12.
   - On the reference 12 m Warren truss: in wood, the car wins and the truck loses; in steel, the truck wins.
@@ -97,6 +100,7 @@ The sandbox lets you choose which vehicle to test with. In real levels (M6 onwar
 
 ## End of a run, vehicles that leave the road, and the starting speed (added 2026-11-20, from play-testing)
 - **AC-M5-22** `[Browser]` (§5). **A run stops at its result.**
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* once the result panel is up, the Test bar's three buttons aren't shown: the panel's Back to build is the way back (AC-M20-28).
   - *Revised by AC-M13-12 (2026-11-30):* the play-on is 1 simulated second after a win and 2 after a loss, instead of 3.
   - When the run reaches its result (win or loss), the clock stops: `getSim().time` stays at the time of the result, and the Test bar shows that time and the result.
   - The scene plays on for 3 more simulated seconds, so you can see what happens to the bridge and the vehicle. Then the run stops completely: nothing moves (`getSim().ended` is true), and only **Reset** still works.
@@ -109,6 +113,7 @@ The sandbox lets you choose which vehicle to test with. In real levels (M6 onwar
   - **Result:** either way it's a loss with `reason: 'vehicle_fell'`, decided the moment it leaves the road. This replaces the "2 m below the deck" rule.
   - **Reporting:** `vehicles[i].state` is `'driving'`, `'finished'`, `'hanging'` or `'falling'`. `fallen` is true for the last two.
 - **AC-M5-24** `[Browser]` (§5). **Choosing the speed before a test.**
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* during a run, only Slow-mo changes the speed (AC-M20-30).
   - A **Speed** toggle next to Test (`test-speed`) switches between Normal and Slow-mo ¼×. The test starts at the chosen speed: `getSim().speed` is 0.25 from the first frame when Slow-mo is chosen.
   - The choice is remembered for the next test. Pause, Play and Slow-mo in the Test bar still change the speed during a run.
 

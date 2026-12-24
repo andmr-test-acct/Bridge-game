@@ -32,18 +32,16 @@ const TABLE: Record<string, { icon: string; words: string; after?: boolean }> = 
   'card-close': { icon: 'close', words: 'Close' },
   'replay-close': { icon: 'close', words: 'Result' },
   'test-start': { icon: 'play', words: 'Test' },
-  'sim-play': { icon: 'play', words: 'Play' },
   'replay-play': { icon: 'play', words: 'Play' },
   'replay-step-forward': { icon: 'step-forward', words: 'Step', after: true },
   'replay-step-back': { icon: 'step-back', words: 'Step' },
-  'sim-pause': { icon: 'pause', words: 'Pause' },
+  'sim-pause': { icon: 'pause', words: 'Pause' }, // M20b revision: 'sim-play' is the same button, paused (AC-M20-30)
   'replay-pause': { icon: 'pause', words: 'Pause' },
-  'sim-reset': { icon: 'stop', words: 'Reset' },
   'replay-prev-mark': { icon: 'mark-prev', words: 'Mark' },
   'replay-next-mark': { icon: 'mark-next', words: 'Mark', after: true },
   'replay-jump-failure': { icon: 'warning', words: 'Failure' },
   'result-replay': { icon: 'replay', words: 'Replay' },
-  'result-next': { icon: 'arrow-right', words: 'Next level', after: true },
+  'result-next': { icon: 'arrow-right', words: 'Next level: .+', after: true }, // M20b revision
   'level-select-back': { icon: 'arrow-left', words: 'Menu' },
   'hint-more': { icon: 'chevron-down', words: 'More below', after: true },
 };
@@ -70,7 +68,7 @@ function iconFacts(page: Page, id: string): Promise<IconFacts> {
     if (!el || el.getBoundingClientRect().width === 0 || getComputedStyle(el).visibility === 'hidden') return { found: false } as IconFacts;
     const svgs = Array.from(el.querySelectorAll<SVGElement>('svg[data-icon]'));
     const svg = svgs[0];
-    const out: IconFacts = { found: true, count: svgs.length, icon: svg?.getAttribute('data-icon') ?? null, ariaHidden: svg?.getAttribute('aria-hidden') ?? null, size: [0, 0], attrs: {}, inToolbar: !!el.closest('.toolbar'), words: '', name: el.getAttribute('aria-label'), gap: null, after: null };
+    const out: IconFacts = { found: true, count: svgs.length, icon: svg?.getAttribute('data-icon') ?? null, ariaHidden: svg?.getAttribute('aria-hidden') ?? null, size: [0, 0], attrs: {}, inToolbar: !!el.closest('.top-bar') /* M20b revision: the Test bar's too */, words: '', name: el.getAttribute('aria-label'), gap: null, after: null };
     for (const a of ['viewBox', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin']) out.attrs[a] = svg?.getAttribute(a) ?? null;
     if (svg) {
       const r = svg.getBoundingClientRect();
@@ -159,6 +157,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
         // Tooltips are unchanged (the hint button's title is AC-M14-35's).
         for (const [id, title] of Object.entries(TITLES[state] ?? {})) {
           if (id === 'hint-button' || id === 'delete') continue; // M19a revision: no Delete button
+          if (id === 'sim-play' || (id.startsWith('sim-') && state !== 'test')) continue; // M20b revision: one button with Pause; they go once the result is up
           // Revised 2026-12-09 (M14e1 build; the user agreed): titles.json kept the last control per id, so read the last.
           const now = await byTestId(page, id).last().getAttribute('title');
           expect(now, `${state}: title of ${id}`).toBe(title);

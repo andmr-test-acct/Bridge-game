@@ -89,6 +89,7 @@
   - The buttons are right when you come back without a reload: pass level 5, go back to the opening, and Continue names level 6. They're the same after a reload.
   - If progress can't be saved, the notice (`storage-notice`) still shows and covers no button.
   - The triangle on Play and Continue is a white SVG, hidden from screen readers. There's no "▶" character.
+  - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): Add **Remixes** immediately after **Sandbox** in all three opening states. It opens the list of remixes. Keep the existing primary button in each state.*
 
 - **AC-M20-03** `[Browser]` (§13; decisions 4, 5, 6). **The message when every open level is passed.** *(exact words: check in play-test)*
 
@@ -196,7 +197,7 @@
   - **Contrast, measured in both lights:** every word on a card, button, message, pill or row is at least **4.5:1** against its own background, locked cards included. The title's and heading's letters are at least 4.5:1 against their own dark edge. A locked card's border, the filled dots and the purple outline are at least **3:1** against what they sit on. *Measured on the mock-up: words at least 7.6:1; a locked card's border 4.5:1.*
   - **Motion:** nothing on either screen moves by itself, whatever the setting: no running animations or transitions while you watch. With reduced motion on, both screens look the same, scrolling a card into view is instant, and the button press follows AC-M14-31.
 
-- **AC-M20-15** `[Build]` (AC-M14-27). **Size, M20c2.** At most **6,000 bytes** larger than `main` before this slice, and at most **392,000 bytes**; overall 430,000. *Measured 2026-12-23: a throwaway version of both slices came to 391,462 (+5,278), so about 500 bytes are spare.* *Measured 2026-12-23 (build): `main` 384,184; with M20c2 390,166 (+5,982), so 18 bytes are spare under the growth limit.* *Revised 2026-12-23 (M20a, build; agreed in M20's criteria): this size target is now 398,000 bytes.*
+- **AC-M20-15** `[Build]` (AC-M14-27). **Size, M20c2.** At most **6,000 bytes** larger than `main` before this slice, and at most **392,000 bytes**; overall 430,000. *Measured 2026-12-23: a throwaway version of both slices came to 391,462 (+5,278), so about 500 bytes are spare.* *Measured 2026-12-23 (build): `main` 384,184; with M20c2 390,166 (+5,982), so 18 bytes are spare under the growth limit.* *Revised 2026-12-23 (M20a, build; agreed in M20's criteria): this size target is now 398,000 bytes.* *Revised 2026-12-24 (M21; the user agreed): M21 may add 2,500 bytes, so the growth this size test allows over `main` before M20c2 goes up by that much, to 18,100 (the target is 400,000 since M20b).*
 
 - **AC-M20-16** `[Manual]`. **You sign off the level selection,** on a laptop and on a real iPad, with the timings below.
 

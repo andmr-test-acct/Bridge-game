@@ -62,6 +62,7 @@
 
 ## Test mode and Force Analysis by touch (added 2026-11-21, after M5)
 - **AC-M12-17** `[Browser]`. **Test mode by touch.**
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* the Test bar's buttons are Fit view, Pause or Play, Slow-mo and Back to build. Under 1000 px wide its row wraps (AC-M20-29).
   - In both iPad orientations, the Test button, the Speed toggle, the Vehicle picker and the Test bar's Pause, Play, Slow-mo and Reset buttons meet the 44 × 44 px rule, and none is cut off.
   - During a test, two-finger pan and pinch zoom still work, and taps on the bridge don't edit the design.
 - **AC-M12-18** `[Browser]`. **Force Analysis by touch.**
@@ -70,6 +71,7 @@
   - In portrait, the free body diagram panel isn't cut off. If it's taller than the space it has, it scrolls.
   - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* as AC-M12-15; Erase is off while Force Analysis is open (AC-M19-13).
 - **AC-M12-19** `[Browser]`. **No keyboard needed.** Every action that has a keyboard shortcut also has an on-screen control:
+  - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* P's on-screen control is the one Pause/Play button, S's is Slow-mo, and Esc's is Back to build (AC-M20-30).
   - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* G's on-screen control is the grid menu (AC-M20-22).
   - building: B, V, M, G, F, Delete, Esc, Ctrl/⌘+Z and Ctrl/⌘+Y;
   - Test mode: T, P, S and Esc;

@@ -18,6 +18,7 @@ import { finishes, GUIDE_LEVEL, guideStep, type GuideStep, type LastResult } fro
 import { guideParts, referenceOf } from './learning/solution';
 import { whyFacts, type WhyFacts } from './learning/why';
 import { failureBanner } from './scoring/banner';
+import { bestText } from './scoring/best';
 import { evaluateLevel } from './scoring/objectives';
 import { starStates, type StarState } from './scoring/stars';
 import { MAX_HINTS, Progress } from './storage/progress';
@@ -99,6 +100,8 @@ export class Game {
   progress: Progress;
   /** The result panel's content once a run has stopped; null otherwise. */
   result: ResultInfo | null = null;
+  /** The line about your best cost for the result showing (AC-M20-32), or ''. */
+  bestLine = '';
   /** What the scene shows behind the result panel (AC-M13-13). */
   resultScene: ResultScene | null = null;
   /** Restores the camera after a test (set by the app). */
@@ -222,6 +225,13 @@ export class Game {
     this.emit('level');
   }
 
+  /** The level the result panel's Next button goes to, by name, or null when there's none (AC-M20-33). Not in the result (AC-M8-21). */
+  get nextLevelName(): string | null {
+    if (!this.result?.canGoNext || this.place.kind !== 'level') return null;
+    const next = ALL_LEVELS[this.place.index + 1];
+    return next.name ?? next.id;
+  }
+
   /** Start Test mode on the current design (the design itself is never changed). */
   startTest(): void {
     if (this.test || this.screen !== 'build') return;
@@ -281,7 +291,10 @@ export class Game {
     const openBefore = PACKS.map((p) => packOpen(p, this.progress));
     const hadStar = this.progress.stars(this.level.id) >= 1;
     const toured = this.tourOn; // before the result gives the level a star
+    const bestCost = () => this.progress.best(this.level.id)?.cost ?? null;
+    const bestBefore = bestCost(); // before this pass is saved
     if (this.place.kind === 'level' && evaluation) this.progress.recordResult(this.level.id, { stars, cost, design, assisted });
+    this.bestLine = passed && this.place.kind === 'level' ? bestText(cost, assisted, bestBefore, bestCost()) : '';
     const opened = PACKS.find((p, i) => !openBefore[i] && packOpen(p, this.progress));
     const next = this.place.kind === 'level' ? this.place.index + 1 : -1;
     // Next stays inside the pack (M18, AC-M18-03): Last crossing never leads into the second pack.

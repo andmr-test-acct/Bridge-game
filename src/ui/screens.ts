@@ -8,7 +8,7 @@ import { levelTitle } from './level-title';
 import { setText } from './set-text';
 import { storageNotice } from './storage-notice';
 import { button, el, mountOpening } from './opening';
-import { iconise } from './chrome';
+import { iconise, setLabel } from './chrome';
 import { mountLevelSelect, starElements } from './level-select';
 
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
@@ -60,6 +60,10 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const assistedNote = el('div', { 'data-testid': 'result-assisted', class: 'result-assisted' });
   const hintsLine = el('div', { 'data-testid': 'result-hints', class: 'result-hints' });
   const costLine = el('div', { 'data-testid': 'result-cost', class: 'result-cost' });
+  // The stars and the cost share a line (AC-M20-34).
+  const score = el('div', { class: 'result-score' });
+  score.append(stars, costLine);
+  const bestLine = el('div', { 'data-testid': 'result-best', class: 'result-best' });
   // "New: Bridges of the world is open", under the cost lines, on the result that opens a pack (M18a1, AC-M18-05).
   const packOpened = el('div', { 'data-testid': 'result-pack-opened', class: 'result-pack-opened' });
   const packLabelEl = el('div', { 'data-testid': 'result-pack-label', class: 'pack-label' });
@@ -97,8 +101,8 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   // Two columns, so that the panel fits the bottom band (AC-M13-01): the result on the left, what to do on the right.
   const left = el('div', { class: 'result-left' });
   const right = el('div', { class: 'result-right' });
-  left.append(title, packLabelEl, stars, assistedNote, hintsLine, costLine, thresholds, packOpened);
-  right.append(banner, actions);
+  left.append(title, packLabelEl, score, bestLine, hintsLine, thresholds, packOpened);
+  right.append(banner, actions, assistedNote);
   panel.append(left, right);
 
   const notice = el('div', { class: 'storage-notice', 'data-testid': 'storage-notice', role: 'status' });
@@ -179,11 +183,15 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       setText(hintsLine, hintsLine.hidden ? '' : `Hints used: ${r.hintsUsed} of 4`);
       setText(costLine, r.overBudgetBy !== null ? `Cost ${money(r.cost)}, over budget by ${money(r.overBudgetBy)}` : `Cost ${money(r.cost)}`);
       costLine.hidden = compact;
+      bestLine.hidden = compact || !game.bestLine;
+      setText(bestLine, game.bestLine);
+      bestLine.classList.toggle('new', game.bestLine.startsWith('New best!'));
       thresholds.hidden = compact || !r.thresholds;
-      setText(thresholds, r.thresholds ? `★★ at ${money(r.thresholds.two)} or less · ★★★ at ${money(r.thresholds.three)} or less` : '');
+      setText(thresholds, r.thresholds ? `★★ at ${money(r.thresholds.two)} or less\n★★★ at ${money(r.thresholds.three)} or less` : '');
       banner.hidden = compact || !r.banner;
       setText(banner, r.banner ?? '');
       next.hidden = !r.canGoNext;
+      if (r.canGoNext) setLabel(next, `Next level: ${game.nextLevelName}`);
       placeActions(r.passed && !!r.card, game.bookAtEnd);
       setPrimary(r.canGoNext, game.bookAtEnd);
       // Enter goes on to the next level: it has the keyboard focus when the panel appears.

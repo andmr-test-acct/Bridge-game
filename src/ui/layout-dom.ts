@@ -8,7 +8,7 @@ import { setIcon, setLabel } from './chrome';
 /** Space between a band panel and the edge of the band (px). */
 const INSET = 6;
 /** The result panel is at most this wide. Wide enough that a wider system font (CI uses DejaVu Sans) still fits its text and buttons in the band. */
-const RESULT_MAX_W = 720;
+const RESULT_MAX_W = 680;
 
 export interface LayoutController {
   /** Measure and place everything; returns true when the free scene rectangle changed. */
@@ -24,7 +24,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string,
   return e;
 }
 
-/** The top bar (level title, toolbar, HUD), created on first use. */
+/** The top bar (the toolbar with its HUD, or the Test bar), created on first use. */
 export function topBar(root: HTMLElement): HTMLElement {
   let bar = root.querySelector<HTMLElement>(':scope > .top-bar');
   if (!bar) {
@@ -217,13 +217,6 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     // The compare view fills the free rectangle (AC-M13-01).
     const compare = q('[data-testid="compare-view"]');
     if (compare && shown(compare)) place(compare, { ...layout.freeRect, y: layout.freeRect.y + below, height: layout.freeRect.height - below });
-    // The Test bar floats at the free rectangle's top left.
-    const sim = q('[data-testid="sim-bar"]');
-    if (sim && shown(sim)) {
-      sim.style.left = `${layout.freeRect.x + 8}px`;
-      sim.style.top = `${layout.freeRect.y + 8 + below}px`;
-    }
-
     last = { ...layout, viewport };
     const f = layout.freeRect;
     const changed = !lastFree || lastFree.x !== f.x || lastFree.y !== f.y || lastFree.width !== f.width || lastFree.height !== f.height;

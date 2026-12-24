@@ -70,7 +70,7 @@ async function stateChecks(page: Page, url: string, view: ViewName) {
   await setGridByLabel(page, 0.5);
   await expect(byTestId(page, 'tool-erase'), 'fixture check: M19a’s toolbar').toBeVisible();
   const idle = await toolbarBoxes(page);
-  // The same controls, none gone or added (in Test mode and the replay the toolbar stays, disabled), each in its box.
+  // The same controls, none gone or added, each in its box (M20b revision: the toolbar isn't shown in a test or the replay).
   const same = async (where: string) => {
     const now = await toolbarBoxes(page);
     expect(Object.keys(now).sort(), `${where}: the same controls as on opening`).toEqual(Object.keys(idle).sort());
@@ -110,13 +110,14 @@ async function stateChecks(page: Page, url: string, view: ViewName) {
   await byTestId(page, 'tool-build').click();
 
   await byTestId(page, 'test-start').click();
-  await same('Test mode');
+  await expect(byTestId(page, 'tool-build'), 'M20b revision: the toolbar isn’t shown during a test').toBeHidden();
   const panel = byTestId(page, 'result-panel');
   await fastForwardUntil(page, () => panel.isVisible());
   await expect(panel).toBeVisible({ timeout: 30_000 });
   await openReplay(page);
-  await same('the replay');
+  await expect(byTestId(page, 'tool-build'), 'M20b revision: nor in the replay').toBeHidden();
   await byTestId(page, 'replay-build').click();
+  await same('back in Build'); // M20b revision
 
   const heavy = structuredClone(level.reference);
   for (const m of heavy.members) if (m.material === 'wood') m.material = 'steel';

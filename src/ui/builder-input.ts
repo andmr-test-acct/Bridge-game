@@ -202,7 +202,7 @@ export class BuilderInput {
       return;
     }
     if (key === 'p') session.togglePause();
-    else if (key === 's') session.slowMotion();
+    else if (key === 's') session.toggleSlow();
     else if (key === 'escape') this.game.resetTest();
     else return;
     e.preventDefault();
