@@ -289,6 +289,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       ignorePop = false;
       return;
     }
+    if (screens?.back()) return;
     const st = e.state as HistoryState | null;
     if (!st?.screen) return;
     if (game.replay) {
