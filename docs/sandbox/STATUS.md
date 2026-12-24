@@ -1,22 +1,20 @@
 # Sandbox handoff
 
-**2026-12-24 · S2 Sandbox screen · Criteria for Claude’s review on codex/s2-criteria**
+**2026-12-24 · S2 Sandbox screen · Criteria for Claude’s recheck on codex/s2-criteria**
 
 | Revision | SHA |
 |---|---|
-| Base on origin/main | `daecc8ddd448d3bd1b6de9ef5325a5f146a81c9a` |
-| Pinned Claude prompt, menu options and decisions | `da10a8dcd8d25761aeaea27c05814f70d8476b12` |
-| Approved S1 fix tests before Claude’s revisions on main | `65208462d293aff46cb338141f275137cbcf5308` |
-| Last S2 criteria commit, awaiting approval | `65ced4dd0198d03c48cc8b49c8a8d55b5ab975a3` |
+| Criteria branch base | `daecc8ddd448d3bd1b6de9ef5325a5f146a81c9a` |
+| Reviewed draft | `4f7051dd009a9f999d79c7293f6d56d2ce05d245` |
+| Claude’s review 1 and the owner’s decisions | `97229ce0d0c5ef1b9eb4b70867e69f85d29f662a` |
+| Last criteria revision | `36262b666cb3bffb474722026765dd25066128e4` |
 
-The final commit updates this handoff only. See the session summary for the pushed SHA. No PR. No S2 approval yet.
+The last commit updates this handoff. The session summary gives the pushed SHA. Documents only. No PR or tests.
 
-## Decisions and review
+## Decisions and follow-up
 
-[Eight proposed criteria](../acceptance/S2-sandbox-screen.md) cover option B. Sandbox replaces the two opening entries. Free build takes two taps. Menu goes to the opening from either build. Keep the existing saves and S1 fixes, reuse the panel and leave earthquakes for later.
+All design questions are settled. [S2 criteria](../acceptance/S2-sandbox-screen.md) now cover direct navigation without browser history, the Claude app on iPad, plain S1 level buttons, quieter row actions, fixed Free build text, Enter and a 3,000-byte allowance. Six earlier criteria need revisions. Keep the picture criterion intact.
 
-Claude to review the exact pushed revision, including seven proposed criterion revisions, 78 automated test titles across 38 files and the manual checklist. The inventory includes indirect helper changes. Claude owns the campaign check. No approved files changed. Documents only, with no tests run.
+The provisional inventory matches origin/main after #123 (`263f280d38bf16570e41e1b76a728ec5dc65e342`) and #124’s draft head at the decisions SHA. Recount on origin/main once #124 merges, including any new iPad regression title. Current totals are 38 main-lane and 40 S1 titles in 38 files. Show the list to the coordinator before approval.
 
-The owner still needs to choose list styling, Free build information and the growth cap. Recommendations are quieter actions, a fixed explanation and 5,000 bytes. After review and any corrections, seek owner approval before merging and starting a separate tests session from updated main. Coordinate the shared opening with Claude.
-
-S1 fixes are at the approved tests stage on this base. Reconcile with the fix build before revising tests, including the two member comparisons agreed in the pinned log. Carry forward AC-S1-23 on laptop and real iPad, including VoiceOver and the on-screen keyboard.
+Claude rechecks the revised draft before owner approval. In the tests phase the shared openFreeBuild helper and compatible route changes can land early in a tests-only PR. Keep UI-dependent changes with the build. Claude owns the campaign check. Wait for the new-player play-test findings before building and coordinate src/game.ts and src/app.ts with the main lane at build start. Keep the S1 laptop and real iPad follow-up, including VoiceOver and the on-screen keyboard.
