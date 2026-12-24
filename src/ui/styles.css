@@ -77,8 +77,6 @@
   color: var(--ink);
 }
 
-#ui .toolbar [data-testid='undo'],
-#ui .toolbar [data-testid='redo'],
 #ui .toolbar [data-testid='clear-design'] {
   border-color: transparent;
   box-shadow: none;
@@ -93,9 +91,6 @@
 #ui .toolbar [data-testid='levels-button'] {
   width: 76px;
 }
-#ui .toolbar [data-testid='grid-size'] {
-  width: 72px;
-}
 #ui .toolbar [data-testid='hint-button'],
 #ui .toolbar select {
   width: 112px;
@@ -104,18 +99,7 @@
   width: 140px;
 }
 
-/* Fit view and the grid's arrow, joined. */
-#ui .split {
-  display: flex;
-}
-#ui .toolbar .split [data-testid='fit-view'] {
-  border-radius: 8px 0 0 8px;
-}
-#ui .toolbar .split [data-testid='grid-size'] {
-  border-radius: 0 8px 8px 0;
-  margin-left: -2px;
-}
-
+/* Fit view, then the grid's sizes. */
 #ui .grid-menu {
   position: fixed;
   display: grid;
@@ -130,8 +114,19 @@
   pointer-events: auto;
   z-index: 31;
 }
-#ui .grid-menu span {
+#ui .grid-menu > div {
+  display: contents;
+}
+#ui .grid-menu span,
+#ui .grid-menu [data-testid='fit-view'] {
   grid-column: 1 / -1;
+}
+#ui .grid-menu [data-testid='fit-view'] {
+  justify-content: center;
+}
+#ui .grid-menu svg {
+  width: 16px;
+  height: 16px;
 }
 
 /* Read, but not seen. */
@@ -238,9 +233,6 @@
   }
   #ui .toolbar [data-testid='levels-button'] {
     width: 70px;
-  }
-  #ui .toolbar [data-testid='grid-size'] {
-    width: 72px;
   }
   #ui .toolbar [data-testid='hint-button'],
   #ui .toolbar select {

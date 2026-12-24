@@ -8,13 +8,14 @@
 // read from two worldToScreen points 1 m apart), and the cloth, if you look, is flagClothPx wide (checked in flag-frame.test.ts, not here).
 // Probed 2026-12-08 (`flag.spec.ts`, pass 2): today the clearance there is 17.8 px (the zoom x 1 m), so the cloth is cut by 6.2 px.
 import { expect, test, type Page } from '@playwright/test';
-import { byTestId, useTestBuild } from '../../support/game';
+import { useTestBuild } from '../../support/game';
 import type { LayoutInfo } from '../../support/hook-m13';
 import { layoutE } from '../../support/hook-m14e';
 import { bundledLevelJson } from '../../support/level-by-id';
 import { expectFramed, openAt } from '../../support/m13-browser';
 import { flagRoom } from '../../support/m14e-flag';
 import { IPAD_LANDSCAPE } from '../../support/touch';
+import { fitView } from '../../support/grid'; // Revised 2026-12-24 (the View button; the user agreed)
 
 const build = useTestBuild();
 test.use({ hasTouch: true });
@@ -52,7 +53,7 @@ test('AC-M14-38: on Last crossing on the iPad the pole has at least max(30, clot
   await expect.poll(async () => (await layoutE(page)).autoFrame, { message: 'you moved the camera' }).toBe(false);
   const moved = await framing(page, goalX);
   expect(moved.clear, 'fixture check: the camera really moved').not.toBeCloseTo(f.clear, 0);
-  await byTestId(page, 'fit-view').click();
+  await fitView(page);
   await expect.poll(async () => (await layoutE(page)).autoFrame).toBe(true);
   f = await framing(page, goalX);
   expect(f.clear, `the pole's clearance after Fit view (${f.clear.toFixed(1)} px, wanted ${f.room.toFixed(1)})`).toBeGreaterThanOrEqual(f.room - 0.5);

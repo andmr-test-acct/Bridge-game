@@ -156,7 +156,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
         }
         // Tooltips are unchanged (the hint button's title is AC-M14-35's).
         for (const [id, title] of Object.entries(TITLES[state] ?? {})) {
-          if (id === 'hint-button' || id === 'delete') continue; // M19a revision: no Delete button
+          if (id === 'hint-button' || id === 'delete' || id === 'grid-size') continue; /* Revised 2026-12-24 (the View button; the user agreed): its new title is AC-M20-22's */ // M19a revision: no Delete button
           if (id === 'sim-play' || (id.startsWith('sim-') && state !== 'test')) continue; // M20b revision: one button with Pause; they go once the result is up
           // Revised 2026-12-09 (M14e1 build; the user agreed): titles.json kept the last control per id, so read the last.
           const now = await byTestId(page, id).last().getAttribute('title');

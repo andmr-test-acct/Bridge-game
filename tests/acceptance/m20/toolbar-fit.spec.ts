@@ -40,8 +40,7 @@ async function expectFits(page: Page, view: View, where: string) {
   for (const [i, [id, b]] of all.entries()) {
     if (id !== 'the budget') expect(Math.abs(b.height - rowHeight), `${where}: ${id} is ${b.height} px high`).toBeLessThanOrEqual(0.5);
     expect(b.y >= bar.y && bottom(b) <= bottom(bar) && b.x >= 0 && right(b) <= view.size.width, `${where}: ${id} is inside the bar`).toBe(true);
-    // Fit view and its arrow share an edge.
-    for (const [other, o] of all.slice(i + 1)) if (!(id === 'fit-view' && other === 'grid-size')) expect(meet(b, o), `${where}: ${id} and ${other} overlap`).toBe(false);
+    for (const [other, o] of all.slice(i + 1)) expect(meet(b, o), `${where}: ${id} and ${other} overlap`).toBe(false);
   }
   expect(boxes['analysis-toggle'].x - right(boxes['grid-size']), `${where}: room in the first row`).toBeGreaterThanOrEqual(20);
   expect(hud.x - right(boxes['cancel-placement']), `${where}: room in the second row`).toBeGreaterThanOrEqual(20);
@@ -171,6 +170,6 @@ test.describe('narrower than 1000 px', () => {
     const boxes = await controlBoxes(page);
     expect(boxes['tool-build'].height, `fixture check: finger-sized, as on ${IPAD_VIEW.name}`).toBeGreaterThanOrEqual(44);
     const ids = Object.keys(boxes);
-    for (const [i, a] of ids.entries()) for (const b of ids.slice(i + 1)) if (!(a === 'fit-view' && b === 'grid-size')) expect(meet(boxes[a], boxes[b]), `${a} and ${b} overlap`).toBe(false);
+    for (const [i, a] of ids.entries()) for (const b of ids.slice(i + 1)) expect(meet(boxes[a], boxes[b]), `${a} and ${b} overlap`).toBe(false);
   });
 });

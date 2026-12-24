@@ -29,7 +29,10 @@ test.describe('AC-M13-24: iPad landscape', () => {
     await revealTo(page, 4, 'tap');
     await showGuide(page, 'full', 'tap');
     await byTestId(page, 'why-toggle').tap();
-    await touchable(page, ['fit-view', 'left-rail-toggle']);
+    await touchable(page, ['grid-size', 'left-rail-toggle']);
+    await byTestId(page, 'grid-size').tap(); // Revised 2026-12-24 (the View button; the user agreed): Fit view is in its menu
+    await touchable(page, ['fit-view']);
+    await byTestId(page, 'grid-size').tap();
     if (await byTestId(page, 'hint-more').isVisible()) await touchable(page, ['hint-more']);
     await byTestId(page, 'analysis-toggle').tap();
     await touchable(page, ['analysis-mode-scaled', 'analysis-mode-capacity']);

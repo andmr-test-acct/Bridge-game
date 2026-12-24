@@ -4,8 +4,8 @@
 // Contract (docs/acceptance/M20a-toolbar.md, "Conventions (M20a)"):
 //   `.top-bar` holds `.toolbar`, which holds every toolbar button and the vehicle picker, in tab order. `level-title` and `.hud` may sit
 //   inside `.toolbar` too, so "the controls" here are its buttons and pickers, never its texts.
-//   "grid-size" is the arrow beside "fit-view"; its text is "Grid 0.5 m", "Grid 0.25 m" or "Grid 1 m", partly hidden from sight.
-//   "grid-menu" is the panel it opens, with "grid-0.25", "grid-0.5" and "grid-1"; "grid-note" is the message in the level note.
+//   "grid-size" is the View button; its text is "View grid 0.5 m" (or 0.25 or 1), with the size hidden from sight.
+//   "grid-menu" is the panel it opens, with "fit-view" (which moves to the Test bar during a test), "grid-0.25", "grid-0.5" and "grid-1"; "grid-note" is the message in the level note.
 import { expect, type Page } from '@playwright/test';
 import { byTestId, editor } from '../../../support/game';
 import { bundledLevelJson, startLevelById } from '../../../support/level-by-id';

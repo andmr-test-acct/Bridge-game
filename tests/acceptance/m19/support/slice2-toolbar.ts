@@ -5,6 +5,7 @@
 // 345,663 bytes, 2026-12-22), with the grid at "Grid 0.5 m": { laptop | ipad: { <level id>: { <testid>: box } } } for
 // First crossing, the sandbox and the Stone arch, at 1280 x 720 (mouse) and 1024 x 768 (touch, DPR 2). "delete" is the old
 // Delete button's box: the slot Erase and Lay road share.
+// Revised 2026-12-24 (the View button; the user agreed): "grid-size" is View, which starts where Fit view did. No other box changed.
 import fs from 'node:fs'; // M20a revision
 import path from 'node:path'; // M20a revision
 import { expect, type Page } from '@playwright/test';
