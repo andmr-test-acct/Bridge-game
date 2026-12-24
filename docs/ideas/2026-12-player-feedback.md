@@ -67,6 +67,14 @@ Levels 6 and up are untested by players. The table says how things are introduce
 
 Checked for levels 6 to 10: steel and cable stay available on every later main level (not on the world levels, or when replaying level 1). Cables used as props fail at once (`cable-slack-collapse`, 0.35 s). Several piers can already be bought on level 5, so level 8 doesn't "unlock" that.
 
+### For the next round (the coordinator's review of version 2, 2026-12-24)
+1. **Unlocks could calm the toolbar (for the user to choose).** Steel and Cable are greyed out from level 1 today. If each appeared only once unlocked, the first levels would have a shorter toolbar and the unlock would be visible. It changes approved behaviour ("Locked on this level").
+2. **Check the unlock card above the win panel on level 5 first** (cable is unlocked there): the panel may not cover a bought pier (AC-M20-34). Include M17a's badge line and four hints used.
+3. **"Unlocked: You're building below the road!" isn't true:** it was always possible. Keep "Unlocked" for materials and call this a discovery. Decide what happens if someone does it on level 1 or 2.
+4. Stars, badge and an unlock can all arrive at once: decide the order, so that one leads.
+5. Players who passed levels before this milestone get no parade of cards.
+6. Measure the first slice's size early.
+
 ### Changes to make to the walk-through (the coordinator's review, 2026-12-24)
 To work in together with the user's points, once the user has reacted. **All are in version 2** except a card picture that moves.
 1. **Hints are the biggest gap (F6).** Only the "?" mentions them, and "Help me fix it" comes after a test. A player stuck before testing, as on Level 4, has nowhere to go. Offer Hint once at that point, and say the first two never affect stars.
