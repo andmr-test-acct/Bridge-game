@@ -58,12 +58,29 @@ Sizes are rough. File size isn't measured (418,080 bytes on `main`, limit 470,00
   - After your first failed test from Level 2 on: point at Hint. Say there are four, and that the first two never affect your stars.
 - **B. Show the new thing on the bridge (medium, or small on top of A).** One card and a ring on the scene, the first time you open the level.
   - Level 3: start in wood, then swap the pieces that break for steel.
-  - Level 4: ring the two lower supports. Say plainly that you can build below the road too, from these supports up to it, **and show what that looks like** (F12): words alone aren't enough. Proposed: a faint example at the left support only, and the player works out the right. It gives away part of what hint 3 shows, and hint 3 makes a pass "assisted" (M8), so the user must choose whether this example is free.
+  - Level 4: ring the two lower supports. Say plainly that you can build below the road too, from these supports up to it, **and show what that looks like** (F12): words alone aren't enough. See "The Level 4 card" below.
   - Level 5: ring a price tag. Say a pier is a support you can buy, and that the road joins on at its top.
   - Shorten River crossing's note to match.
 - **C. Make piers easier to buy (small).** The tag says "Buy pier"; tapping the upper outline still builds, but tells you where to tap; buying always gives a message that says how to join on. The longer tag must still fit Heavy river's crowded tags and keep its 44 px tap areas (AC-M16-11; the coordinator's point): say so in the criteria.
 - **D. Say what to do first (medium).** Explain opens with "Try this", in plain words, with what happened and why below. Force Analysis opens with the colours and one line, such as "4 pieces are overloaded", and the rest behind "More". The backlog's "show the most stressed piece" (review U5) fits here.
 - **Not proposed:** a separate Learn to play level or ready-made roads (backlog, review U1 and U2). Try A and B first.
+
+### The Level 4 card (mock-ups, 2026-12-24; not approved)
+Drawn over the real game at 1024 × 768: `docs/design/mockups/level4-help-A.jpg` and `level4-help-B.jpg`. Both have the card and a ring on each lower support.
+- **A (recommended): a small picture inside the card** shows a braced prop from a lower support up to the road. The player has to work out where it goes. It's still a strong clue.
+- **B: a faint example on the bridge** at the left support.
+
+Probed on `soft-ground`, with the stored bridge above the road:
+| Below the road | Result |
+|---|---|
+| Two wood pieces in line each side, no brace (wood is at most 2 m) | `NOT stable (mechanism)`, `lose (vehicle_fell)` |
+| One steel piece each side | `anchor A3 at 123%`, `lose (vehicle_fell)` |
+| A braced triangle, left side only | `win (reached_goal)`, $2,033, `anchor A3 at 98%` |
+| A braced triangle, both sides (the stored solution) | `win (reached_goal)`, $2,245, `anchor A1 at 87%` |
+
+So B gives the answer away: copying it, with Level 1's kind of bridge on top, passes at a three-star cost (★★★ is $2,350). A simpler example on the bridge would fail when copied. An earlier idea that the player "works out the right side" was wrong: the right side isn't needed.
+
+For the criteria: the card never counts as a hint or marks a pass as assisted; a way to see it again; nothing for players who have already passed the level (to agree); the ring mustn't cover the "32 kN" tag (it clips the right one in the mock-ups).
 
 ### Where this meets earlier decisions
 | Proposal | Earlier decision | Clash? |
@@ -76,7 +93,7 @@ Sizes are rough. File size isn't measured (418,080 bytes on `main`, limit 470,00
 | D, Force Analysis | Decision 8: both colour modes stay | Kept, behind "More" |
 
 ## Decisions for the user
-0. **Level 4 first:** its card goes ahead of everything else in this list, as a small slice of its own. Should it show a faint example below the road without the pass counting as assisted? Recommended: yes.
+0. **Level 4 first:** its card goes ahead of everything else in this list, as a small slice. Mock-up A or B, both free? Recommended: A. And do the piers on River crossing (F8: C and its card) go in the same slice? Recommended: yes.
 1. **When?** (a) C sooner, as a small fix before more new players try the game, and the rest at the checkpoint as planned (recommended); (b) everything at the checkpoint; (c) A, B and C straight after M17a, ahead of M18c. The coordinator leans towards (c), with C built beside M17a, and this chat now does too: players got lost on levels 2 to 5, which everyone reaches first.
 2. **Tips shown once (A)?** Recommended: yes.
 3. **Show steel, lower supports and piers on the bridge (B)?** Recommended: yes, with A, as one slice.
