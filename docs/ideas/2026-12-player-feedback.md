@@ -51,6 +51,16 @@ Levels 6 and up are untested by players. The table says how things are introduce
 - The help panel covers half the bridge on an iPad, as Explain does today.
 - File size still isn't measured.
 
+### Changes to make to the walk-through (the coordinator's review, 2026-12-24)
+To work in together with the user's points, once the user has reacted. The page stays as it is until then.
+1. **Hints are the biggest gap (F6).** Only the "?" mentions them, and "Help me fix it" comes after a test. A player stuck before testing, as on Level 4, has nowhere to go. Offer Hint once at that point, and say the first two never affect stars.
+2. Step 2, "Where", leaves the panel: no tabs, and no way on to "Why". Keep the steps together.
+3. The help panel hides two of the four overloaded pieces. Try it along the bottom, or move the bridge clear.
+4. Red means overloaded in a test but squeezed in Force Analysis. Mark the overloaded pieces themselves with an outline or ring.
+5. Level 2 can show three cards. Hide or shorten the side note while a card shows; hold Undo back if two have shown. The "bought" picture still has the long note.
+6. Every new moment is a text card. Try a small reaction the first time you do the new thing, and a card picture that moves (still with Reduce Motion).
+7. "Try this": vague after the first fall, exact after the second (its recommendation, and ours; the user to choose).
+
 ### Meets earlier decisions
 - Decision 19 (Mirror stays as it is): kept; it's only introduced. The rework stays in the backlog.
 - Decision 8 (both Force Analysis colour modes): kept, behind "More".
