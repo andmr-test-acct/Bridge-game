@@ -1,5 +1,7 @@
 // M19b1 revision, 2026-12-22: First crossing's road-only wrong attempt has a new card (bare-road, AC-M19-12); its other fields still compare.
 // Revised 2026-12-16 for M16 (AC-M16-05 and 06): River crossing and Heavy river were redesigned on purpose, so they are left out like Soft ground; the other seven must match.
+// Revised 2026-12-24 (carriages stop with the engine): Last crossing's wrong attempt has a new `frames` hash. Only the moments after its loss
+// changed: the second truck no longer drives into the first one, left hanging off the edge.
 // M14d acceptance, AC-M14-28: nothing else changes. The physics, the validation and the diagnosis are exactly as in the M13 build.
 // Logic only (docs/acceptance/M14-visual-polish.md, "M14d", AC-M14-28 and Conventions).
 //

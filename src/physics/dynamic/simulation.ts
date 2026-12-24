@@ -22,7 +22,7 @@ import { bucklingGoverns, compressionCapacity, tensionCapacity } from '../static
 import { staticDisplacements, type Load, type MemberState, type TrussModel } from '../static/solver';
 import { decideOutcome, type Outcome } from './outcome';
 import { Terrain } from './terrain';
-import { convoy, FINISH_PAST, type DrivenVehicle, type Road, type Surface, type Vec2, type VehicleState } from './vehicles';
+import { convoy, FINISH_PAST, furthestFront, type DrivenVehicle, type Road, type Surface, type Vec2, type VehicleState } from './vehicles';
 import { hypot } from '../../core/trig';
 
 /** How far past a road member's end a wheel still finds that member (m; AC-M15-07). */
@@ -514,8 +514,7 @@ export class Simulation {
     let onBridge = false;
     for (let v = 0; v < this.drivers.length; v++) {
       const d = this.drivers[v];
-      const ahead = v > 0 ? this.drivers[v - 1] : null;
-      const maxFront = ahead && !ahead.finished && !ahead.fallen ? ahead.rear - 1 : Infinity;
+      const maxFront = furthestFront(d, v > 0 ? this.drivers[v - 1] : null);
       for (const w of d.step(h, this.road, GRAVITY, maxFront, this.terrain)) {
         const a = this.ma[w.segment];
         const b = this.mb[w.segment];
