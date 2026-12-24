@@ -76,7 +76,7 @@ The base is `claude/bridge-m17a-build`. The throwaway versions are patches in `d
 
 ## Checked 2026-12-24: slice 2
 - **On today's code:** its tests fail because the feature is missing (`src/learning/demo.ts` isn't there; the page has no demo, Help or offer).
-- **Against a throwaway version of both slices** (`docs/ideas/m23-trial/`): all 20 logic and 20 browser tests pass, the size test included (10,735 bytes; the limit is 11,000, *revised 2026-12-24, the user agreed; it was 7,500*). By part: Help 3,925; the demo and Level 2's card 3,354; the hint offer 1,187; shared 2,269.
+- **Against a throwaway version of both slices** (`docs/ideas/m23-trial/`): all 20 logic and 20 browser tests pass, the size test included (10,703 bytes; the limit is 11,000, *revised 2026-12-24, the user agreed; it was 7,500*). By part: Help 3,925; the demo and Level 2's card 3,354; the hint offer 1,187; shared 2,237.
 - **`size-slice1.spec` fails once slice 2 is in,** as it should: when slice 1 has merged, change it to check only the overall limit.
 - **Earlier browser tests,** all of them against both slices: 1,062 of 1,067 pass. Three were size tests (two at the old limits, and M17a's own). Two were one real fault: a hint on a custom level saved something (AC-M8-02, AC-M8-19). Fixed in the throwaway version.
 - **Earlier logic tests,** all of them against both slices: 2,228 of 2,229 pass. The other, AC-M2-10, runs the unit tests: one needs every milestone in a CI group, so M23 is now in group a of `.github/workflows/ci.yml`. All 832 unit and integration tests pass since.
