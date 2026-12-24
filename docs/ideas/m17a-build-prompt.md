@@ -1,6 +1,6 @@
 # Prompt for the M17a build chat (the engineer's badge and the gap)
 
-The user, 2026-12-24: yes to a separate chat to build M17a once its tests are ready and checked. **Don't start this until the user has answered the three questions in `tests/m17-updates/README.md`** (the coordinator adds the answers below).
+The user, 2026-12-24: yes to a separate chat to build M17a once its tests are ready and checked. The user answered the tests chat's three questions the same day, "Agree to all three": both patches apply; the badge may sit below "Passed!" when the level's name is short; the 4 px overlap on River crossing stays in the backlog.
 
 ---
 
@@ -24,7 +24,7 @@ You are a build chat. Task: build M17a, AC-M17-34 to 39, in one slice, and nothi
 - CI's font hinting can round a gap 1 px smaller than here: leave 1 px spare, and run the fit tests once with `hintslight` in a temporary copy of `tests/support/fonts.conf` (don't commit it).
 - Leave the sandbox alone (`src/sandbox/`, `src/ui/sandbox/`).
 
-**Tests:** apply `m17a.patch`, and `m17a-level-files.patch` if the user agreed to it, in the same change as the build. Update `tests/unit/ui/level-select.test.ts` as the README says. Make M17 `in-progress` in `tests/milestones.json`, with AC-M17-34 to 39 under `built`.
+**Tests:** apply `m17a.patch` and `m17a-level-files.patch` (both agreed) in the same change as the build. Update `tests/unit/ui/level-select.test.ts` as the README says. Make M17 `in-progress` in `tests/milestones.json`, with AC-M17-34 to 39 under `built`.
 
 **Size:** at most 3,500 bytes over `main`, and within 470,000. `main` is 420,087 at 77e7819. Measure it again and put it in `size-m17a.spec.ts` (`MAIN_BEFORE_M17A`). The trial version added 3,301. If it won't fit, stop and tell the user; don't raise a target.
 
