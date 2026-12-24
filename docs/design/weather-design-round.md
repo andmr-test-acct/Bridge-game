@@ -55,7 +55,7 @@ The design-review chat's corrected sum (2026-12-24) is that about 13,300 bytes o
 5. **Force Analysis with shaking: not decided.** "Let's revisit this one."
 6. **Where it appears:** (a), the sandbox first, then extras on passed levels once M17 is planned.
 7. **Size limit:** yes, raise it by about 8 KB. *Re-measured afterwards, so the raise may be smaller: see Size.*
-8. **Marsh:** agreed, its own small task before any criteria. The user adds that "it might unlock what a partial win could be where the vehicle gets across but the bridge breaks anyway". *Done the same day: `docs/ideas/2026-12-marsh-crossing.md`.* A partial win is an open idea; until it's decided, a broken part still means not passed.
+8. **Marsh:** agreed, its own small task before any criteria. The user adds that "it might unlock what a partial win could be where the vehicle gets across but the bridge breaks anyway". *Done the same day: `docs/ideas/2026-12-marsh-crossing.md`.* **Partial win, decided the same day:** a third result, "Everyone got across, but the bridge is damaged" (words to be settled), with no star, for shaking tests only. Ordinary tests stay as they are. Trial 4 still shows "Not passed" here.
 
 The instant replay, its timing and the loose anchors were approved in trial 4 ("I like this result and the other two changes").
 

@@ -38,6 +38,8 @@ At 0.4 g the truck was about a third of a second from getting its back wheels of
 - The sturdier designs are ones earlier research made for heavier loads, plus this research's repairs. They stand in for players' bridges, which weren't measured.
 
 ## What it means for a partial win (the user's idea)
+**Decided by the user, 2026-12-24: option (a), a third result with no star, for shaking tests only. Ordinary tests stay as they are.** The exact words aren't settled.
+
 - **It has a real lesson behind it:** a bridge with a spare path for the load can lose a part and still get people across. Engineers design for exactly that.
 - **On Marsh it's partly luck,** so a partial win shouldn't earn the same as holding. An acknowledgement is safer than a star.
 - **Options:** (a) a third result, "Everyone got across, but the bridge is damaged", with no star; (b) as (a), but worth one star; (c) no partial win, only the wording. **Recommended: (a).** Stars for earthquakes aren't decided, so (b) can wait.
