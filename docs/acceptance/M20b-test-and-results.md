@@ -1,6 +1,6 @@
 # M20b: The Test bar, the win panel and the hint panel, Acceptance Criteria
 
-**Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted and three changes ("Answers", at the end). **Failing tests written 2026-12-23,** once M20a was merged: `tests/m20-updates/README.md` (M20b) lists them and what was checked. **Built 2026-12-23** on `claude/bridge-m20b-build`; the play-test (AC-M20-37) is owed.
+**Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted and three changes ("Answers", at the end). **Failing tests written 2026-12-23,** once M20a was merged: `tests/m20-updates/README.md` (M20b) lists them and what was checked. **Built 2026-12-23** on `claude/bridge-m20b-build`; **signed off on the laptop 2026-12-24** (the user); the iPad part of AC-M20-37 is owed.
 
 **Goal:** while a test runs you see your bridge and only the controls that work. After a pass you see how the cost compares with your best, and where you go next. Hints cover only the space they need.
 
