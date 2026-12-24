@@ -50,11 +50,11 @@ AC-M6-21 still has Sandbox on the main menu. AC-S1-29 already provides for retir
 
 ## Approved test impact
 
-**78 automated title declarations in 38 files**, including callers that change only through a helper. Count each source title once, keeping its parameters, even when only the sandbox variant changes. The manual checklist is separate. Paths below are relative to tests/acceptance. The criteria branch starts at `daecc8ddd448d3bd1b6de9ef5325a5f146a81c9a`.
+**81 automated title declarations in 39 files**, including callers that change only through a helper. Count each source title once, keeping its parameters, even when only the sandbox variant changes. The manual checklist is separate. Paths below are relative to tests/acceptance. The criteria branch starts at `daecc8ddd448d3bd1b6de9ef5325a5f146a81c9a`.
 
-**Provisional recount.** At origin/main `263f280d38bf16570e41e1b76a728ec5dc65e342` and PR #124 head `97229ce0d0c5ef1b9eb4b70867e69f85d29f662a`, the same 38 main-lane and 40 S1 titles are affected. PR #123 changed m13/layout, m20/grid-note, m20/toolbar-fit, m20/toolbar-places and m20/support/toolbar.ts without changing their Sandbox paths or affected titles. Recount on origin/main after #124 merges, including any new history checks.
+**Verified recount.** At origin/main `68d2c25e51247be78e54d6bae55355df7a18d49e`, 39 main-lane and 42 S1 titles are affected. PR #123 kept the Sandbox routes and titles intact. PR #124 added three AC-S1-14 history checks in ui-back. AC-S1-29 now checks only the overall size and ordering marker, so playtest-size needs no change. PR #126 added an AC-M17-36 Sandbox visit after reload.
 
-Of 43 files mentioning `menu-sandbox` under tests, 14 are historical copies or patches. Of 29 active files, 28 exercise the route or check its buttons. The remaining file, `m20/opening-fit.spec.ts`, already measures the retained buttons and needs no edit. Keep it as a regression check. Only `m20/opening-buttons.spec.ts` checks `menu-remixes` directly. S1 finds Remixes by role.
+Of 44 files mentioning `menu-sandbox` under tests, 14 are historical copies or patches. Of 30 active files, 29 exercise the route or check its buttons. The remaining file, `m20/opening-fit.spec.ts`, already measures the retained buttons and needs no edit. Keep it as a regression check. Only `m20/opening-buttons.spec.ts` checks `menu-remixes` directly. S1 finds Remixes by role.
 
 ### When the changes land
 
@@ -62,7 +62,7 @@ Show this list to the coordinator before approval. The owner’s decision on the
 
 **Early tests-only PR.** In the tests phase add `openFreeBuild(page)` under `tests/support/`. Press `menu-sandbox` and wait for either Build or the Sandbox screen. If Sandbox appears, press `sandbox-free` and wait for Build. A single visibility check can race the transition. Fail on timeout or an unexpected destination. Preserve touch input for tap cases. Verify the same helper against both routes. S2’s own entry checks must always assert the intermediate screen and two taps.
 
-Of the 38 main-lane titles, 37 use browser navigation and one is a logic title. Move compatible setup to the helper early, including shared callers. **33 main-lane titles need only that substitution.** The S1 budget check in ui-build can use it too. Preserve all existing assertions on main.
+Of the 39 main-lane titles, 38 use browser navigation and one is a logic title. Move compatible setup to the helper early, including shared callers. **34 main-lane titles need only that substitution.** The S1 budget check in ui-build can use it too. Preserve all existing assertions on main.
 
 **Five main-lane titles need individual attention.** The inventory below gives their full titles.
 
@@ -77,7 +77,7 @@ Of the 38 main-lane titles, 37 use browser navigation and one is a logic title. 
 
 | Key | Titles | Proposed change |
 |---|---:|---|
-| F | 37 | Use openFreeBuild(page) for each visit, including re-entry and repeated visits. Preserve input mode, assertions and timing boundaries. In opening-picture reach Build before measuring Menu. In selector-pictures keep the no-draw check in Build, then use browser Back twice via Sandbox to reach Play. |
+| F | 38 | Use openFreeBuild(page) for each visit, including re-entry and repeated visits. Preserve input mode, assertions and timing boundaries. In opening-picture reach Build before measuring Menu. In selector-pictures keep the no-draw check in Build, then use browser Back twice via Sandbox to reach Play. |
 | O | 2 | Assert the three button orders without Remixes, its absence and the new destination. Continue via Free build to check Build and Menu. Update S1’s title, check the eligible source inside the chooser and back out one step at a time. |
 | L | 15 | Enter through Sandbox and scope row, empty, error and layout checks to that screen. Change the entry diagnostic. Keep all assertions about saves. |
 | C | 11 | Use L and enter Remix a level before selecting a source on creation. When already in the chooser select directly. Rename and Delete stay on the list. |
@@ -86,7 +86,7 @@ Of the 38 main-lane titles, 37 use browser navigation and one is a logic title. 
 | R | 2 | Use L and assert the visible Remix a level choice is disabled on a read-only index. Preserve row restrictions and opening checks. |
 | G | 1 | Claude owns this change. Enter the chooser before each source in the campaign workflow. Keep the recorder, fixture check and storage comparisons intact. |
 | T | 1 | Retitle to “Free build opens the bridge from an older save”. Keep the existing logic navigation and assertions. AC-S2-02 checks both buttons in the browser. |
-| S | 1 | Once S1 fixes merge, retire the 2,000-byte comparison and retitle for the overall cap if still outstanding. Keep the ordering marker and overall check. |
+| H | 3 | Use Sandbox as the entry. With history disabled, cancel Create to its level and go Back to the list. Keep focus, unchanged storage and history length checks. Preserve confirmed Rename and Delete and both Escape steps. With history enabled, keep the three repeated visits, initial length plus two and browser Back after Play. |
 
 Four shared support files also carry the route changes. In `m19/support/replay-fix-browser.ts` change openHeavy for large-sandbox only. In `m19/support/slice2-toolbar.ts` and `m20/support/toolbar.ts` change only the sandbox branches of openForToolbar and openToolbar. In `s01/ui.ts` update entry, list, active screen and dialogue locators, row scope and form navigation. Keep source as a level locator. Within specs, update openGame in M2, openCase in M21 and suggestion in S1. These helpers add no titles.
 
@@ -110,6 +110,7 @@ Four shared support files also carry the route changes. In `m19/support/replay-f
 | `m13/building.spec.ts` | `AC-M13-06: a level opens on the Build tool and Road, even with a saved design restored; the material isn’t remembered; the sandbox too` | F |
 | `m13/layout.spec.ts` | `AC-M13-03: ${name}: every toolbar control keeps its box in every state and on every level; Cancel keeps its slot; no row starts or ends with a separator` | F |
 | `m13/results.spec.ts` | `AC-M13-04: the top bar reads "Level {n} · {name}" on the main levels, "Sandbox" in the sandbox, and a custom level’s name` | F |
+| `m17/win-panel.spec.ts` | `AC-M17-36: a custom level and the sandbox have no line; a custom level shows both star targets` | F |
 | `m18/train-drawn.spec.ts` | `AC-M18-24: in the sandbox at 1024 × 768 the picker offers "Train (28.0 t)" last, and the train crosses a sandbox bridge` | F |
 | `m19/analysis-closed.spec.ts` | `AC-M19-23: Force Analysis comes back after a test, but not in the next level, nor in this one opened again, nor the sandbox` | F |
 | `m19/guide-once.spec.ts` | `AC-M19-19: only First crossing shows it: not Wider gap, nor the sandbox` | F |
@@ -132,6 +133,9 @@ Four shared support files also carry the route changes. In `m19/support/replay-f
 | `m21/always-opens.spec.ts` | `AC-M21-02: on ${c.where}, the notice says so, and goes when you change the design` | F |
 | `m21/always-opens.spec.ts` | `AC-M21-02: on ${c.where}, the notice goes when you leave the level` | F |
 | `m22/default-sandbox.test.ts` | `AC-M22-05: the Sandbox button opens the bridge from an older save` | T |
+| `s01/ui-back.spec.ts` | `AC-S1-14: Back and Cancel work when the browser ignores history` | H |
+| `s01/ui-back.spec.ts` | `AC-S1-14: repeated Back and Cancel leave room for browser Back` | H |
+| `s01/ui-back.spec.ts` | `AC-S1-14: confirming a Rename or Delete, and Escape, work when the browser ignores history` | H |
 | `s01/ui-build.spec.ts` | `AC-S1-16: only named saves hide the budget, even over it and after undo` | F |
 | `s01/ui-create.spec.ts` | `AC-S1-14: ${state} keeps its primary action and destinations, with Remixes after Sandbox` | O |
 | `s01/ui-create.spec.ts` | `AC-S1-14: no stars explains help and empty saves` | L |
@@ -171,7 +175,6 @@ Four shared support files also carry the route changes. In `m19/support/replay-f
 | `s01/finding.spec.ts` | `AC-S1-30: level actions precede a long list visually, in reading order and by Tab` | P |
 | `s01/finding.spec.ts` | `AC-S1-30: both empty messages follow their own headings` | P |
 | `s01/finding.spec.ts` | `AC-S1-30: read-only list still identifies and opens saves without offering creation` | R |
-| `s01/playtest-size.spec.ts` | `AC-S1-29: the build including the reordered list grows by at most 2,000 bytes` | S |
 
 ### Handoff to tests and build
 
