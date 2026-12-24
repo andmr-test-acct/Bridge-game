@@ -8,7 +8,7 @@ The user's three themes hold for every finding. Two small placings of ours: hint
 
 | Theme | Findings | What lies behind it (checked on `main`, iPad size) |
 |---|---|---|
-| **1. Finding the tools** | F3 Mirror, F13 Undo and Redo, F9 Erase | The buttons' explanations are mouse-hover titles, so an iPad never shows them. Nothing offers a tool at the moment it would help |
+| **1. Finding the tools** | F3 Mirror, F13 Undo and Redo, F9 Erase | Nothing offers a tool at the moment it would help. The buttons do have explanations, but only on mouse hover. These players were on a laptop, so they could have seen them and still missed Mirror and Undo: hover text isn't enough. An iPad doesn't show it at all |
 | **2. Understanding materials and mechanics** | F2, F5 steel, F7 and F12 lower supports and building below, F8 piers | Only Level 1 teaches on the bridge. Everything newer gets a line in the side note at best. Tapping a support tells you nothing |
 | **3. Using the built-in aids** | F4 Force Analysis, F6 hints, F10 Replay, F11 Explain | Four separate buttons for one need, "help me fix this". The player must know which to pick, and each explains before it says what to do |
 
@@ -43,7 +43,7 @@ Levels 6 and up are untested by players. The table says how things are introduce
    - Force Analysis opens simple, with the detail behind "More".
 4. **The rule for anything new.** A new tool, material or mechanic isn't finished until it has its introduction: a name, a picture, what it does, how to use it, and when it first shows. These are data, so adding stone or towers means adding an entry, not new code. A test fails if a level uses something with no introduction.
 
-**How we'd know it works:** a new player gets through levels 1 to 5 on an iPad with nobody telling them anything. We watch whether they find Mirror, Undo and hints, and build below the road, by themselves.
+**How we'd know it works:** a new player gets through levels 1 to 5, on an iPad and laptop, with nobody telling them anything. We watch whether they find Mirror, Undo and hints, and build below the road, by themselves.
 
 ### Found in the design round (2026-12-24)
 - **Level 3, all wood, probed:** steel for only the first piece to break still fails (`M25 at 135%`); steel for all four overloaded pieces passes (`M4 at 74%`, $3,790). So "Try this" must name every overloaded piece, and each tip needs probing.
@@ -63,7 +63,7 @@ Levels 6 and up are untested by players. The table says how things are introduce
 | Force Analysis: needs to see more in the detail, and what "More" means | Marked as not settled; "More" explained |
 | Likes levels 4 and 5; the wording needs work | Marked |
 | "What does this do" should probably be a Help button | Help |
-| Look at levels 6 to 10 too, for example cables | **6:** a full unlock card (cable). **8:** a small card (heavy truck). **7, 9 and 10:** no card; 10's note should mention its two trucks. No player has tried them |
+| Look at levels 6 to 10 too, for example cables | **6:** a full unlock card (cable). **8:** a small card (heavy truck; its note says "a heavy truck" but not how heavy). **7, 9 and 10:** no card; 10's note should mention its two trucks. No player has tried them |
 
 Checked for levels 6 to 10: steel and cable stay available on every later main level (not on the world levels, or when replaying level 1). Cables used as props fail at once (`cable-slack-collapse`, 0.35 s). Several piers can already be bought on level 5, so level 8 doesn't "unlock" that.
 
@@ -126,7 +126,7 @@ M18c needs only (a), so it could start after that, with (b) and (c) around it. T
 **Level 4 is still the serious one** (F7, F12). It isn't patched on its own; it would be the first thing built in this milestone.
 
 ## Batch 1 (2026-12-24)
-**Who:** "a couple of players" on the iPad: Player 1, first time; Player 2, second time. The user watched, helped them a bit, and passed on combined notes. So we can't say which player each point came from, and the user's own views are mixed in.
+**Who:** a couple of players, **both on a laptop** (the user's correction, 2026-12-24; the first message said iPad): Player 1, first time; Player 2, second time. The user watched, helped them a bit, and passed on combined notes. So we can't say which player each point came from, and the user's own views are mixed in.
 **Version:** about 24 hours old. That is probably `main` after the new toolbar (M20a) and just before the new test and result screens (M20b, merged 19:42 UTC on 23 December). It's certainly older than PR #121 (24 December).
 **Levels covered:** 1 to 5 only (the user, 2026-12-24). Nothing here says levels 6 to 10 or the real-world bridges are fine: they haven't been tried. More feedback on later levels may follow.
 **How strong this is:** two people, both helped. Good for finding where people get lost; too few to say how common it is.

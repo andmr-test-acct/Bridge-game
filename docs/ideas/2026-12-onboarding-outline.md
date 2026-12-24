@@ -1,11 +1,13 @@
 # Learn as you play: milestone outline
 
-**Status (2026-12-24): a draft for the user to approve.** Not criteria, and nothing is built. The name is a working title, and the number (M23 is the next free one) is for the coordinator to give.
+**Status (2026-12-24): a draft for the user to approve.** Not criteria, and nothing is built. The name is a working title, and it's **M23** (from the coordinator).
 **Where it comes from:** `docs/ideas/2026-12-player-feedback.md`. Pictures: `docs/design/onboarding/index.html`, version 2.
 **How it's used:** you approve this outline once. Then each slice gets its detailed criteria just before it's built, and has to fit what's here.
 
 ## Goal
-A new player gets through levels 1 to 5 on an iPad with nobody helping, enjoys finding out what they can do, and wants to carry on.
+A new player gets through levels 1 to 5 on an iPad and laptop with nobody helping, enjoys finding out what they can do, and wants to carry on.
+
+The iPad is the harder case: less room, and no mouse hover to explain the buttons. If it works there, the laptop should too, and both are checked.
 
 ## What it solves
 | Theme | Today | After |
@@ -66,13 +68,13 @@ A new player gets through levels 1 to 5 on an iPad with nobody helping, enjoys f
 The toolbar round comes before slice 2's criteria so that Help's button is placed once. The checkpoint, M17b and what follows are for the coordinator's build order.
 
 ## Size
-The game is 418,639 bytes today (built 2026-12-24); the limit is 470,000. **Guesses, not measurements,** from recent slices (M20b added 2,345 bytes, M20a 4,905, M20c2 5,982):
+The game is 420,087 bytes today (`main` at 77e7819); the limit is 470,000. **Guesses, not measurements,** from recent slices (M20b added 2,345 bytes, M20a 4,905, M20c2 5,982):
 
 | Slice | 1 | 2 | 3 | 4 | All |
 |---|---|---|---|---|---|
 | KB | 5 to 8 | 4 to 7 | 1 to 3 | 4 to 8 | **14 to 26** |
 
-With M17a (up to 3.5), S2 (up to 3) and M18c (up to 15.6) as well, that leaves about 3 to 15 KB. **It fits, but then neither M18d (about 18) nor earthquakes (15 to 17) does** under today's limit, or only just. That was already a question for later; this makes it sooner. Slice 1 is measured early.
+With M17a (up to 3.5), S2 (up to 3) and M18c (up to 15.6) as well, that leaves about 2 to 14 KB. **It fits, but then neither M18d (about 18) nor earthquakes (15 to 17) does** under today's limit, or only just. That was already a question for later; this makes it sooner. Slice 1 is measured early.
 
 ## Not in this milestone
 - Changing how Mirror works (backlog).
@@ -82,7 +84,7 @@ With M17a (up to 3.5), S2 (up to 3) and M18c (up to 15.6) as well, that leaves a
 - Cards for the train and the other world bridges: they start on rule 9's list. M18c brings its own.
 
 ## How we'll know it worked
-Two or three people who've never played, on an iPad, with nobody helping:
+Two or three people who've never played, with nobody helping, at least one on an iPad and one on a laptop:
 - Do they finish level 5? Where do they stop?
 - Do they use Mirror, Undo and Hint without being told?
 - Do they build below the road on level 4 by themselves?
