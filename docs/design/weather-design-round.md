@@ -1,6 +1,6 @@
 # Earthquake design round (2026-12-24)
 
-**Status: awaiting the user's decisions** (the list at the end). No criteria yet: they wait for these answers and for M17's plan of how extras unlock and are saved. Evidence: `docs/ideas/2026-12-weather-research.md`.
+**Status: decided by the user 2026-12-24, except Force Analysis (5), which is to be revisited.** No criteria yet: they wait for these answers and for M17's plan of how extras unlock and are saved. Evidence: `docs/ideas/2026-12-weather-research.md`.
 
 **Play it:** the fourth trial. Build it from `docs/ideas/weather-trial/trial-4.patch` (see the README there). It's the real game with a menu strip along the bottom, and main levels 9 and 10 left out.
 
@@ -45,7 +45,19 @@ Chromium: all 11 levels at Severe, and all but the Railway truss at Extreme; the
 ## Size
 Measured, minified: the motion and physics 2.5 KB, the movement 1.4 KB, the cards 3.1 KB and Force Analysis 2.3 KB, so 9.3 KB before the small changes to existing screens, the menus, the warning and saving. My estimate for those is 3 to 5 KB. **So plan for 12 to 14 KB, not the 8 to 10 KB estimated before.** About 6 KB of the 470,000 limit is free.
 
-## Decisions for the user
+## Decided by the user, 2026-12-24
+1. **Bridge movement:** Medium.
+2. **Strengths:** Strong, Severe and Extreme. Gentle goes.
+3. **Extreme:** agreed that it's for bragging rights only, but the user finds this premature, as nothing is decided yet about stars for earthquakes. Treat it as a leaning and settle it with the stars.
+4. **The explanation:** keep the label with the instant replay, the two bars and the tested cause.
+5. **Force Analysis with shaking: not decided.** "Let's revisit this one."
+6. **Where it appears:** (a), the sandbox first, then extras on passed levels once M17 is planned.
+7. **Size limit:** yes, raise it by about 8 KB. Re-measure first: the instant replay came after that estimate.
+8. **Marsh:** agreed, its own small task before any criteria. The user adds that "it might unlock what a partial win could be where the vehicle gets across but the bridge breaks anyway". So a partial win is an open idea; until it's decided, a broken part still means not passed.
+
+The instant replay, its timing and the loose anchors were approved in trial 4 ("I like this result and the other two changes").
+
+## The questions as they were put
 Recommendations first.
 1. **How much should the bridge move?** Medium. (Or a little, a lot.) Judge it in the trial.
 2. **Which strengths?** Strong, Severe and Extreme; drop Gentle, which almost never breaks anything.
