@@ -16,7 +16,25 @@
   9. The storage notice doesn't make the discovery wait: it can stay up for good, and they don't overlap. `discover()` in `game.ts`.
 - **M23's own tests, timing fixed** (2026-12-24, the coordinator approved it for the user): `delay()` in `s1-unlock.spec.ts` waits until the page has noted when the card showed (it got "NaN ms" about 1 run in 8), and AC-M23-07 in `s1-build.spec.ts` waits for the level's first frame (it failed once in about 30).
 - **Checks:** M23: 64 logic and 20 browser tests, the browser ones also with CI's `hintslight` (only the "NaN" flaw above failed, before its fix); 832 unit and integration (coverage 81.54%); typecheck, lint, trace; `validate-levels`; every card, both unlocks, the discovery, a bought pier and the supports' cards looked at in three sizes; levels 1 to 5 played in order from a new save on the laptop size. **Still running when this was written:** the earlier milestones and end-to-end tests. **Not run:** M3, M4, the Determinism and Calibration workflows (they run on a pull request), a real iPad, Safari, a screen reader.
-- **Left:** the play-test (AC-M23-11), and slice 2 when the coordinator gives its commit.
+- **Left:** the play-test (AC-M23-11).
+
+## M23 slice 2 (finding the tools): built on the same branch, its own commits after 603f145 (2026-12-24); play-test owed
+- **What:** AC-M23-12 to 18. New: `src/learning/demo.ts` (what the demo shows at each moment, by an editor of its own), `src/ui/demo-panel.ts`, `src/ui/help-panel.ts` (a native dialog). The words, "What the buttons do" and "What you've learned" are in `src/learning/intros.ts`. `Game.news` has Help, the demo and the offer in its queue; `tick`, `touch` and `offerHint` decide when a hint is offered (the numbers are in `OFFER`).
+- **Size:** 440,641 bytes: +10,446 on slice 1's 430,195 (limit 11,000; 554 spare). `size-slice1.spec.ts` now checks only the overall limit (the coordinator approved that for the user).
+- **Waiting for the user:** `slice2.patch` isn't applied. AC-M20-25's test (`m20/toolbar-names.test.ts`) fails on the approved words "Press Hint", because its list of names a text may use has no "Hint".
+- **To leave slice 2 out:** revert its commits; slice 1 stands alone at 603f145.
+- **Choices made for the user, and what changes them:**
+  1. **The lines under "What you've learned" aren't approved words** (`LEARNED` in `intros.ts`): Triangles: "Keep the road from folding". Mirror: "Builds both sides at once". Steel: "Stronger and dearer than wood". Building below: "Prop the road from lower supports". Piers: "Supports you can buy". Cable: "Pulls, but never pushes". Stone: "Strong when it's squeezed".
+  2. For Mirror, Undo and Redo the demo draws the button in its picture with the finger on it, as well as outlining the real one. `draw()` in `demo-panel.ts`.
+  3. The demo's scenery is washed out, as in the compare view, so the bridge stands out.
+  4. The hint offer makes room as a card does: on level 4 on a laptop the view moves down a little, once. `cover` in `layout-dom.ts`.
+  5. Level 2's card moves the view down too, by a few pixels, at 1280 x 720. AC-M23-04 measured only level 4.
+  6. Time in Force Analysis counts towards the three minutes, and the offer then waits until it closes. `tick()` in `game.ts`.
+  7. A bridge that holds but is over budget counts as a failed test. `losses` in `finishTest()`.
+  8. After the demo from Help you're back on the level, not in Help.
+  9. Opening Help keeps a half-placed piece and the selection as they were.
+- **Checks:** M23's 84 logic and 40 browser tests, the browser ones with CI's `hintslight`; the demo, Help on levels 1, 3, 8 and with everything learned, Help folded, and the offer on level 4, looked at in three sizes. **Still to run when this was written:** all milestones and the end-to-end tests.
+- **Left:** the play-test (AC-M23-19).
 
 ## Start here (2026-12-23): M20b (the Test bar, the win panel and the hint panel) is signed off on the laptop; its PR is opened when the user asks
 - **M20b** (AC-M20-28 to 36 and 38; AC-M20-37 is the user's): branch `claude/bridge-m20b-build`, from `claude/modest-pasteur-46ep1k`. No PR until the user asks (then a draft; push first, let that run start, then mark ready and check the full jobs run; the river descriptions also run Determinism and Calibration).
