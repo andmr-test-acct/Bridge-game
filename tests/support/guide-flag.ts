@@ -27,7 +27,8 @@ export async function skipGuide(page: Page): Promise<void> {
   if (!flags.length) return;
   const set = (pairs: string[][]) => {
     try {
-      for (const [key, text] of pairs) localStorage.setItem(key, text);
+      // Not setItem: some tests record or refuse every call of it, and this isn't the game's own write.
+      for (const [key, text] of pairs) localStorage[key] = text;
     } catch {
       // no storage (about:blank, or a test that takes it away): nothing to remember it in
     }

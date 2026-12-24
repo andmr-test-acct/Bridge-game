@@ -66,3 +66,10 @@ Each is easy to change; the tests that depend on it are named.
 6. **After the demo from Help** you're back on the level or back in Help: the test accepts both.
 7. **The offer on level 4, on a laptop,** covers about 40 px of the build area. The criterion says nothing about it, so it isn't tested.
 8. **A support's card in Force Analysis:** not tested. The throwaway version has none there, as the forces panel shows instead.
+
+## Checked 2026-12-24: slice 1
+The base is `claude/bridge-m17a-build`. The throwaway versions aren't pushed.
+- **On today's code:** 63 of the 64 logic tests fail, and all 20 browser tests, each because the feature is missing. The one that passes checks what must stay the same: where a tap buys a pier (AC-M16-11).
+- **Against a throwaway version of slice 1 alone:** all 64 logic tests and 19 of the 20 browser tests pass. **The size test fails: 8,981 bytes, and the limit is 8,000.** Two rounds of trimming are in that figure. The coordinator has the question.
+- **Earlier browser tests:** a full run (1,047 with M23's and the end-to-end tests) had seven failures. Two are for `slice1.patch` (tags), one is for the same patch (the side note), one is the size test above, and one is M17a's own growth limit. The other two were real: a support's card took presses meant for the bridge (AC-M9-24), and the start helper's own write was recorded by a sandbox test (AC-S1-21). Both are fixed and pass.
+- **Earlier logic tests:** 12 failures in the whole run: 11 for the patches, and AC-M2-10, which runs the unit tests. With the patches, those files and all 832 unit and integration tests pass.
