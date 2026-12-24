@@ -25,17 +25,17 @@ An iPad doesn't run a game from the Files app, so your computer serves it over y
 By the numbers in the table below.
 - **Fine:** 1, 3, 4, 5, 7, 9, 10 and 13.
 - **2 (loading times):** within both targets: opening 110 ms (at most 200), level selection 261 ms (at most 1,000). One reading; AC-M20-16's list asks for three.
-- **6 (double taps):** the user didn't understand it; explained again, still to do.
+- **6 (double taps): a bug.** A double tap on Test starts the test and ends it again (AC-M20-31). Likely cause: before Safari 18.2, a click doesn't say it came from a finger, and the rule in `src/ui/toolbar.ts` relies on that. A fix is being tested on the local branch `claude/double-tap-fix`.
 - **8 (VoiceOver):** no sound possible at the moment; to follow.
 - **11 and 12 (Remixes):** wait for the fixes from the user's play-test (AC-S1-24 to 30).
-- **Not yet said:** whether 1, 3 and 4 were also done from the Home Screen.
+- **From the Home Screen:** "I did 1 under a few different scenarios and it is fine". Not said for 3 and 4.
 
 ## Check on the iPad, in landscape
 | # | Save to choose | Do | Look for |
 |---|---|---|---|
 | 1 | New player | Look at the opening | The title fits its boards. The buttons are easy to hit |
 | 2 | Every star, all your own | Tap "Choose a level", then open the Test menu. Close the page fully and repeat, three times | Opening at most 200 ms, level selection at most 1,000 ms |
-| 3 | the same | Drag to the last card. Go into a level and back five times | Smooth. No level opens by accident. No flicker or missing picture |
+| 3 | the same | Swipe along to the last card. Go into a level and back five times | Smooth. No level opens by accident. No flicker or missing picture |
 | 4 | the same | Open any level | Every button is easy to hit and nothing is cut off. You can read the small text |
 | 5 | the same | Open the grid menu, choose a size, open it again and tap the scene | It closes, and no stray piece appears |
 | 6 | the same | Double-tap Test, then double-tap Back to build | The test runs. Then nothing else is pressed |
