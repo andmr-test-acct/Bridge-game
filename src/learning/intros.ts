@@ -19,6 +19,8 @@ export interface Intro {
   rings?: string[];
   /** The material it unlocks: "Try it" picks it, and passing the level before says that it's yours. */
   unlock?: MaterialId;
+  /** The demo plays by itself before this card (AC-M23-12). */
+  demo?: boolean;
 }
 
 const INK = '#1e1b2e';
@@ -30,7 +32,18 @@ const shape = (d: string, fill: string) => `<path d="${d}" fill=${fill} />`;
 const { road, wood, steel, masonry } = MATERIALS;
 const WEIGHT = 'v-11h12v11z';
 
+const TRUSS = 'M10 58L30 24L50 58L70 24L90 58';
+const TRIANGLES = picture(bar(`${TRUSS}M30 24H70`, wood.colour) + bar('M-4 58H104', road.colour) + dot(30, 24) + dot(50, 58) + dot(70, 24));
+
 export const INTROS: Intro[] = [
+  {
+    level: 'wider-gap',
+    introduces: [],
+    demo: true,
+    title: 'Your turn',
+    text: 'Same steps as before: lay the road, add triangles, join their tops. This gap is longer, so build taller.',
+    picture: TRIANGLES,
+  },
   {
     level: 'stronger-stuff',
     introduces: ['material:steel'],
@@ -111,7 +124,70 @@ export const WORDS = {
   pier: { title: 'Pier.', text: 'Join your road to its top. To sell it, tap it with Erase.' },
   pierPrice: 'Piers cost more in deeper water.',
   pierSell: 'To sell one, tap it with Erase.',
+  /** `control` is the test ID of the button that a part is about. */
+  demo: [
+    { title: 'Build both sides at once.', text: 'Press Mirror. Each piece you place appears on the other side too.', control: 'mirror-toggle' },
+    { title: 'Take it back.', text: 'Not what you wanted? Press Undo.', control: 'undo' },
+    { title: 'Bring it back.', text: 'Changed your mind? Press Redo.', control: 'redo' },
+  ],
+  skip: 'Skip',
+  playAgain: 'Play again',
+  startBuilding: 'Start building',
+  next: 'Next',
+  offer: { title: 'Want a nudge?', text: 'Press Hint. There are four, and the first two never affect your stars.', close: 'Not now' },
+  help: { button: 'Help', learned: "What you've learned", buttons: 'What the buttons do', demo: 'Watch the demo', close: 'Close', later: 'Still to come' },
 };
+
+/** "What the buttons do", in Help: each button's name, then what it does. */
+export const BUTTONS: { title: string; rows: [string, string][] }[] = [
+  {
+    title: 'Build',
+    rows: [
+      ['Build', 'Choose where a piece starts, then where it ends'],
+      ['Lay road', 'Lays the whole road in one go'],
+      ['Mirror', 'Builds both sides at once'],
+      ['Select', 'Pick a piece, or drag a joint to move it'],
+    ],
+  },
+  {
+    title: 'Put things right',
+    rows: [
+      ['Undo', 'Takes back the last thing you did'],
+      ['Redo', 'Brings it back again'],
+      ['Erase', 'Removes the piece you choose'],
+      ['Clear', 'Starts the bridge again. Undo brings it back'],
+    ],
+  },
+  {
+    title: 'Check, and get help',
+    rows: [
+      ['Test', 'Sends the traffic across'],
+      ['Force Analysis', 'Shows which pieces work hardest, before you test'],
+      ['Hint', 'Four hints. The first two never affect your stars'],
+      ['Speed', 'Runs the test in slow motion'],
+      ['View', 'Shows the whole scene, or changes the grid'],
+    ],
+  },
+];
+
+/** "What you've learned", in Help: each is there once the level that brings it in is open. The picture is that level's card's, unless it has its own. */
+export const LEARNED: { level: string; title: string; text: string; picture?: string }[] = [
+  { level: 'first-crossing', title: 'Triangles', text: 'Keep the road from folding', picture: TRIANGLES },
+  {
+    level: 'wider-gap',
+    title: 'Mirror',
+    text: 'Builds both sides at once',
+    picture: picture(bar('M8 58L22 26L36 58M64 58L78 26L92 58', wood.colour) + bar('M-4 58H104', road.colour) + dot(22, 26) + dot(78, 26) + '<path d="M50 4V70" stroke-dasharray=5 />'),
+  },
+  { level: 'stronger-stuff', title: 'Steel', text: 'Stronger and dearer than wood' },
+  { level: 'soft-ground', title: 'Building below', text: 'Prop the road from lower supports' },
+  { level: 'river-crossing', title: 'Piers', text: 'Supports you can buy' },
+  { level: 'cable-stays', title: 'Cable', text: 'Pulls, but never pushes' },
+  { level: 'stone-arch', title: 'Stone', text: "Strong when it's squeezed" },
+];
+
+/** The words with the button they name in bold. */
+export const bold = (text: string): string => text.replace(/Mirror|Undo|Redo|Hint/, '<b>$&</b>');
 
 /** "Tap" as it's written, or "click" for a mouse. */
 export const forPointer = (text: string, pointerType: string): string => (pointerType === 'mouse' ? text.replace(/\btap\b/g, 'click').replace(/\bTap\b/g, 'Click') : text);

@@ -106,6 +106,8 @@ export const CARD_DELAY_MS = 600;
 
 /** The message about building below the road shows for this long (AC-M23-09). */
 const DISCOVERY_MS = 4000;
+/** A hint is offered after this many failed tests in a row, or this long in Build; time doesn't count this long after the last touch (AC-M23-16). In seconds. */
+const OFFER = { losses: 2, building: 180, still: 60 };
 
 /** The three levels of the visit's guide (AC-M8-01). */
 export type GuideState = 'off' | GuideKind;
@@ -194,6 +196,16 @@ export class Game {
   private earned: Intro | null = null;
   /** Where you've just built below the road for the first time. */
   private found: Vec2 | null = null;
+  /** Help is open. */
+  helpOpen = false;
+  /** The demo was asked for, from Help. */
+  private demoAsked = false;
+  /** A hint is offered, and shows when nothing else does. */
+  private offered = false;
+  /** Failed tests in a row on this visit; seconds in Build since the last test; seconds since you touched anything. */
+  private losses = 0;
+  private building = 0;
+  private still = 0;
   /** The builder's selection as last seen. */
   private selected: string | null = null;
   // ---- explanations (M9). None of it is saved. ----
@@ -304,6 +316,7 @@ export class Game {
     this.closeCompare();
     this.explanation = null;
     this.focus = null;
+    this.demoAsked = false;
     this.beforeTest = { analysisOpen: this.analysis.open, kept: this.keeper?.save() };
     this.confirm = null;
     this.pendingConfirm = null;
@@ -390,6 +403,10 @@ export class Game {
     // A material is earned with the first pass of the level before it, unless you've been there (AC-M23-05).
     const unlocks = this.result.firstPass ? unlockAfter(this.level.id, packOf(this.level.id)!.levels.map((l) => l.id)) : null;
     this.earned = unlocks && !this.progress.stars(unlocks.level) ? unlocks : null;
+    this.building = 0;
+    this.losses = passed ? 0 : this.losses + 1;
+    if (passed) this.offered = false;
+    if (this.losses >= OFFER.losses) this.offerHint();
     // The guide hears of the run: a pass it saw, a loss, or a bridge that held and still didn't pass (over budget).
     this.tour.last = passed && !toured ? null : { passed, held: !passed && r.outcome === 'win', fell: r.reason === 'vehicle_fell' && !r.broken.length, design };
     if (passed && toured) this.progress.guideDone = this.tour.won = true;
@@ -684,14 +701,85 @@ export class Game {
   // ---- what's new (M23) ----
 
   /** The one thing that may show now: each waits for those above it (AC-M23-17). */
-  private get news(): 'guide' | 'intro' | 'unlock' | 'discovery' | 'support' | null {
+  private get news(): 'help' | 'guide' | 'demo' | 'intro' | 'unlock' | 'discovery' | 'support' | 'offer' | null {
+    // Help and the demo it plays are asked for, so they go over anything else in Build.
+    if (this.helpOpen) return 'help';
+    if (this.demoAsked) return 'demo';
     if (this.tourShown) return 'guide';
     if (this.result) return this.earned && 'unlock';
     if (this.screen !== 'build' || this.test || this.analysis.open) return null;
-    const card = this.introHere;
-    if (card && (this.introAsked || !(this.progress.stars(card.level) || this.progress.hasSeen(card.level)))) return 'intro';
+    const { introHere: card, progress } = this;
+    const fresh = card && !progress.stars(card.level);
+    if (fresh && card.demo && !progress.hasSeen('demo')) return 'demo';
+    if (card && (this.introAsked || (fresh && !progress.hasSeen(card.level)))) return 'intro';
     if (this.found) return 'discovery';
-    return this.supportWords ? 'support' : null;
+    if (this.supportWords) return 'support';
+    return this.offered ? 'offer' : null;
+  }
+
+  /** Level 2's demo is playing (AC-M23-12). */
+  get demoShown(): boolean {
+    return this.news === 'demo';
+  }
+
+  /** "Watch the demo", in Help. */
+  playDemo(): void {
+    this.helpOpen = false;
+    this.demoAsked = true;
+    this.emit('change');
+  }
+
+  /** Skip, Start building or Esc. */
+  closeDemo(): void {
+    this.demoAsked = false;
+    this.progress.see('demo');
+    this.emit('change');
+  }
+
+  /** Open or close Help. Opening it closes a card or an offer for good. */
+  setHelp(open: boolean): void {
+    if (open === this.helpOpen || (open && (this.screen !== 'build' || this.test || inSandbox(this.place) || this.modalOpen))) return;
+    if (this.introShown) this.dropIntro();
+    this.offered = this.demoAsked = false;
+    this.helpOpen = open;
+    this.emit('change');
+  }
+
+  /** "Want a nudge?" is up (AC-M23-16). */
+  get offerShown(): boolean {
+    return this.news === 'offer';
+  }
+
+  /** "Not now". */
+  closeOffer(): void {
+    this.offered = false;
+    this.emit('change');
+  }
+
+  /** Offer a hint: at most once a level, not on a level you've passed or guided through, and never once you've used one anywhere. */
+  private offerHint(): void {
+    const { progress } = this;
+    const { id } = this.level;
+    const key = `hint-offer:${id}`;
+    if (this.place.kind !== 'level' || !this.hintsAvailable || this.tourOn || progress.stars(id) || progress.hasSeen(key) || progress.hasSeen('hint-offer') || ALL_LEVELS.some((l) => progress.hintsRevealed(l.id))) return;
+    progress.see(key);
+    this.offered = true;
+    this.emit('change');
+  }
+
+  /** A press or a key, anywhere on the page. */
+  touch(): void {
+    this.still = 0;
+  }
+
+  /** Time the game has been in sight, from the app's frame loop. */
+  tick(seconds: number): void {
+    this.still += seconds;
+    if (this.still > OFFER.still || this.screen !== 'build' || this.test || ['help', 'demo', 'guide', 'intro'].includes(this.news!)) return;
+    this.building += seconds;
+    if (this.building < OFFER.building) return;
+    this.building = 0;
+    this.offerHint();
   }
 
   /** The level has a card, so "What's new here?" is offered: a level of the game, not the sandbox or a custom one. */
@@ -915,7 +1003,7 @@ export class Game {
 
   /** A confirmation dialog is open: the canvas and the keyboard shortcuts are left alone until it's answered. */
   get modalOpen(): boolean {
-    return this.confirm !== null || this.clearConfirm;
+    return this.confirm !== null || this.clearConfirm || this.helpOpen;
   }
 
   /** There is something to clear: a member, a joint or a bought pier. */
@@ -954,6 +1042,7 @@ export class Game {
     if (this.test || this.screen !== 'build' || !this.hintsAvailable || this.modalOpen) return;
     const next = this.hintsRevealed() + 1;
     if (next > HINT_COUNT) return;
+    this.offered = false;
     if (next <= 2) {
       this.revealNext();
     } else {
@@ -1044,7 +1133,8 @@ export class Game {
     this.gridNote = '';
     this.empty = false;
     this.tour = {};
-    this.introAsked = false;
+    this.introAsked = this.helpOpen = this.demoAsked = this.offered = false;
+    this.losses = this.building = this.still = 0;
     this.found = null;
     this.visitAssisted = false;
     this.explanation = null;
@@ -1134,7 +1224,10 @@ export class Game {
         const selected = sel ? `${sel.kind}:${sel.id}` : null;
         if (this.focus && selected !== this.focusSelection) this.focus = null; // selecting something else
         if (this.builder.telling) this.found = null; // another message takes its place
-        if (selected !== this.selected && this.supportWords && this.introShown) this.dropIntro(); // you asked about a support instead
+        if (selected !== this.selected && this.supportWords) {
+          if (this.introShown) this.dropIntro(); // you asked about a support instead of the card, or of the offer
+          if (this.supportCard) this.offered = false;
+        }
         this.selected = selected;
         this.emit('change');
       }),

@@ -4,13 +4,13 @@
 // slice has merged, only the overall limit is kept (docs/TESTING.md §6, "Size limits").
 //
 // Revised 2026-12-24 (the user agreed; was 7,500: a trial with everything in it adds 10,735).
-// 431,652 is slice 1 in the tests chat's throwaway version. Measure the real one, before slice 2 starts, and put it here.
+// 430,195 is slice 1 as built, measured at its last commit, 603f145 (2026-12-24).
 import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { requireBuild } from '../../support/builds';
 import { expectWithinSizeLimit } from '../../support/size';
 
-const BEFORE_SLICE_2 = 431_652;
+const BEFORE_SLICE_2 = 430_195;
 const GROWTH = 11_000;
 
 test('AC-M23-18: bridge-game.html, with the demo, Help and the offer in it, is at most 11,000 bytes larger, and within the overall limit', () => {

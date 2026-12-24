@@ -2,7 +2,7 @@
 // unlocked, the burst and message for building below the road, and a support's small card. The game says which one shows, and the words and
 // pictures are data (src/learning/intros.ts); layout-dom puts the two big cards at the top of the scene. DOM.
 import type { Game } from '../game';
-import { forPointer, WORDS, type Intro } from '../learning/intros';
+import { bold, forPointer, WORDS, type Intro } from '../learning/intros';
 import type { Camera } from '../render/camera';
 import { anchorSizePx } from '../render/looks';
 import { sceneryEnv } from '../render/scenery-env';
@@ -27,15 +27,16 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera): 
   const box = document.createElement('div');
   box.innerHTML =
     `<button data-testid=intro-again>${WORDS.again}</button><div class=intro-card data-testid=intro-card></div><div class="intro-card unlock" data-testid=unlock-card></div>` +
-    '<div class="message discovery" data-testid=discovery></div><div class=burst data-testid=discovery-burst><svg viewBox="0 0 60 60"><path d="M30 14V2M30 46V58M14 30H2M46 30H58M19 19L10 10M41 41L50 50M41 19L50 10M19 41L10 50"/></svg></div><div class=support-card data-testid=support-card></div><div></div>';
-  const [again, card, unlock, discovery, burst, support, rings] = box.children as unknown as HTMLElement[];
+    '<div class="message discovery" data-testid=discovery></div><div class=burst data-testid=discovery-burst><svg viewBox="0 0 60 60"><path d="M30 14V2M30 46V58M14 30H2M46 30H58M19 19L10 10M41 41L50 50M41 19L50 10M19 41L10 50"/></svg></div><div class=support-card data-testid=support-card></div><div></div><div class=intro-card data-testid=hint-offer></div>';
+  const [again, card, unlock, discovery, burst, support, rings, offer] = box.children as unknown as HTMLElement[];
   leftRail(root).append(again);
   root.append(box);
   box.setAttribute('aria-live', 'polite'); // what comes is read out, once
   again.onclick = () => game.askIntro();
   card.onclick = (e) => (e.target as Element).closest('button') && game.closeIntro();
+  offer.onclick = (e) => (e.target as Element).closest('button') && game.closeOffer();
   // The keyboard stays on the page, as with the toolbar's buttons.
-  again.onmousedown = card.onmousedown = (e) => e.preventDefault();
+  again.onmousedown = card.onmousedown = offer.onmousedown = (e) => e.preventDefault();
 
   /** Show this, or hide without any. Written only when it changes, so that the words aren't read out again. */
   const show = (e: HTMLElement, html: string | null | undefined | false) => {
@@ -52,7 +53,7 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera): 
     const intro = game.introShown;
     show(card, intro && `${words(intro, forPointer(intro.text, game.builder.pointerType))}<button class=primary data-testid=intro-ok>${intro.unlock ? WORDS.tryIt : WORDS.gotIt}</button>`);
     show(rings, intro?.rings?.map(() => '<div class=intro-ring data-testid=intro-ring></div>').join(''));
-    again.hidden = !game.introHere || !!intro || !!game.test || game.analysis.open;
+    again.hidden = !game.introHere || !!intro || game.demoShown || !!game.test || game.analysis.open;
     // Closed or asked for with the keyboard: the focus goes to the other one.
     if (!intro && inCard) again.focus();
     else if (intro && held === again) card.querySelector('button')!.focus();
@@ -74,6 +75,9 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera): 
 
     burst.hidden = !game.discovery;
     show(discovery, game.discovery && WORDS.discovery);
+    const { title, text, close } = WORDS.offer;
+    show(offer, game.offerShown && `<div><b>${title}</b><p>${bold(text)}</p></div><button class=primary data-testid=hint-offer-close>${close}</button>`);
+    root.querySelector('[data-testid=hint-button]')?.toggleAttribute('data-point', game.offerShown);
     const about = game.supportCard;
     show(support, about && `<b>${about.title}</b> ${about.text}`);
   };

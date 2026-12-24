@@ -2121,7 +2121,7 @@
 }
 
 /* The guided First crossing (M19b2): a cream card at the top of the scene, or beside the result; and the control to press next. */
-#ui .guide-card, #ui .intro-card { position: fixed; z-index: 12; box-sizing: border-box; max-width: 680px; min-height: 88px; margin: 0 auto; padding: 8px 14px; background: #fff4e0; border: 2px solid var(--ink); border-left: 10px solid #b34f00; border-radius: 14px; box-shadow: var(--lip); pointer-events: auto; }
+#ui .guide-card, #ui .intro-card, #ui .demo-card { position: fixed; z-index: 12; box-sizing: border-box; max-width: 680px; min-height: 88px; margin: 0 auto; padding: 8px 14px; background: #fff4e0; border: 2px solid var(--ink); border-left: 10px solid #b34f00; border-radius: 14px; box-shadow: var(--lip); pointer-events: auto; }
 #ui .guide-card.beside { max-width: 360px; margin: 0; }
 #ui [data-testid=guide-welcome] { max-width: 400px; }
 #ui .guide-card b, #ui .intro-card b { font-weight: 800; font-size: 15px; }
@@ -2132,7 +2132,7 @@
 #ui .guide-card.beside p { font-size: 17px; }
 #ui [data-testid=guide-skip] { float: right; margin-left: 8px; }
 #ui [data-testid=guide-welcome] p { font-size: 15px; margin-bottom: 8px; }
-#ui [data-guide] { outline: 3px solid #b34f00; outline-offset: 2px; }
+#ui [data-guide], #ui [data-point] { outline: 3px solid #b34f00; outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { #ui [data-guide] { animation: guide-pulse 1.6s infinite; } }
 @keyframes guide-pulse { from { box-shadow: 0 0 0 5px #b34f0080; } to { box-shadow: 0 0 0 13px #b34f0000; } }
 /* A tooltip is read over the card. */
@@ -2151,7 +2151,7 @@
 #ui .intro-card.unlock { max-width: 560px; border-left: 2px solid var(--ink); }
 #ui .intro-card svg { flex: none; width: 122px; border: 2px solid var(--ink); border-radius: 8px; background: #dce9f5; }
 #ui .intro-card p { margin: 3px 0 0; font-size: 17px; }
-#ui .intro-card i { padding: 1px 8px; border-radius: 9px; background: var(--grape); color: #fff; font: 700 12px/1.4 system-ui, sans-serif; }
+#ui .intro-card i, #ui .help i { padding: 1px 8px; border-radius: 9px; background: var(--grape); color: #fff; font: 700 12px/1.4 system-ui, sans-serif; }
 #ui .intro-card button { flex: none; }
 #ui .intro-ring { position: fixed; z-index: 11; box-sizing: border-box; border: 4px solid #b34f00; border-radius: 12px; outline: 1.5px solid #fff; }
 #ui [data-testid=intro-again] { flex: none; align-self: flex-start; }
@@ -2163,3 +2163,19 @@
 @media (prefers-reduced-motion: reduce) { #ui .burst { display: none; } }
 @media (prefers-reduced-motion: no-preference) { #ui .burst { animation: burst .4s ease-out; } }
 @keyframes burst { from { transform: scale(.2); } }
+#ui [data-point]:disabled { opacity: 0.75; }
+#ui .demo-card { max-width: 600px; border-left: 2px solid var(--ink); }
+#ui .demo-card b { font-weight: 800; }
+#ui .demo-card div b { font-size: 17px; }
+#ui .demo-card p { margin: 2px 0; font-size: 16px; }
+#ui .demo-card canvas { display: block; box-sizing: border-box; width: 100%; aspect-ratio: 1.75; margin: 6px 0; border: 2px solid; border-radius: 8px; }
+#ui [data-testid=demo-skip], #ui [data-testid=help-close] { float: right; }
+#ui [data-testid=help-button] { position: fixed; z-index: 12; padding: 1px 7px; pointer-events: auto; }
+#ui [data-testid=help-button].folded { width: 44px; height: 44px; padding: 0; justify-content: center; font-size: 13px; }
+#ui .help { box-sizing: border-box; width: 940px; max-width: 96vw; padding: 0; background: var(--panel); border: 2px solid; border-radius: 14px; color: var(--ink); pointer-events: auto; }
+#ui .help > div { padding: 14px 18px; }
+#ui .help section { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 20px; margin-top: 16px; }
+#ui .help b { font-weight: 800; }
+#ui .help p { margin: 6px 0; }
+#ui .help svg { float: left; width: 92px; margin-right: 10px; border: 2px solid; border-radius: 8px; background: #dce9f5; }
+.help::backdrop { background: #1e1b2e59; }

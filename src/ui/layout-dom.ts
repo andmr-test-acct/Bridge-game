@@ -192,10 +192,18 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
       e.style.top = `${f.y + 8 + below}px`;
       e.style.bottom = 'auto';
     };
-    // A level's card, or what a result unlocked (AC-M23-04 and 05).
-    const news = q('.intro-card:not([hidden])');
+    // A level's card, what a result unlocked, the offer of a hint, or the demo (M23): one at a time.
+    const news = q(':is(.intro-card, .demo-card):not([hidden])');
     if (news) atTop(news);
-    const cover = news && !resultOn ? news.getBoundingClientRect().bottom : 0;
+    const cover = news?.matches('.intro-card') && !resultOn ? news.getBoundingClientRect().bottom : 0;
+    // Help's button (AC-M23-14): at the left of the row with Hide, or a tab of its own under the folded panel's.
+    const help = q('[data-testid=help-button]');
+    if (help) {
+      const folded = railState === 'collapsed';
+      help.classList.toggle('folded', folded);
+      help.style.left = `${folded ? 0 : 6}px`;
+      help.style.top = `${rect('left-rail').y + (folded ? 48 : 6)}px`;
+    }
     // The guide's card (AC-M19-18 and 21): at the top centre of the scene, or beside the result panel.
     const guide = q('.guide-card:not([hidden])');
     if (building && guide) {

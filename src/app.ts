@@ -23,6 +23,8 @@ import { applyChrome } from './ui/chrome';
 import { mountHintPanel, type HintPanel } from './ui/hint-panel';
 import { mountGuidePanel, type GuidePanel } from './ui/guide-panel';
 import { mountIntroPanel, type IntroPanel } from './ui/intro-panel';
+import { mountDemoPanel, type DemoPanel } from './ui/demo-panel';
+import { mountHelpPanel, type HelpPanel } from './ui/help-panel';
 import { mountClearDialog, type ClearDialog } from './ui/clear-dialog';
 import { mountExplainPanel, type ExplainPanel } from './ui/explain-panel';
 import { mountCompareView, type CompareView } from './ui/compare-view';
@@ -176,6 +178,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     compareView?.update();
     panel?.update();
     introPanel?.update();
+    demoPanel?.update();
+    helpPanel?.update();
     screens?.update();
     bridgeCard?.update();
     replayBar?.update();
@@ -275,6 +279,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const panel: AnalysisPanel | null = opts.ui ? mountAnalysisPanel(opts.ui, game, camera) : null;
   const guidePanel: GuidePanel | null = opts.ui ? mountGuidePanel(opts.ui, game) : null;
   const introPanel: IntroPanel | null = opts.ui ? mountIntroPanel(opts.ui, game, camera) : null;
+  const demoPanel: DemoPanel | null = opts.ui && opts.gameLoop ? mountDemoPanel(opts.ui, game) : null;
+  const helpPanel: HelpPanel | null = opts.ui && opts.gameLoop ? mountHelpPanel(opts.ui, game) : null;
   // Mounted after the analysis bar, so the hint panel sits below it and never pushes it down over the scene.
   const hintPanel: HintPanel | null = opts.ui ? mountHintPanel(opts.ui, game) : null;
   const clearDialog: ClearDialog | null = opts.ui ? mountClearDialog(opts.ui, game) : null;
@@ -392,11 +398,15 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   // Clouds and water move on the wall clock, so the canvas redraws every frame unless motion is off or the clock is fixed.
   const offMotion = onReducedMotionChange(() => (dirty = true));
 
+  const onTouch = () => game.touch();
+  window.addEventListener('pointerdown', onTouch, true);
+  window.addEventListener('keydown', onTouch, true);
   let lastTime: number | null = null;
   const loop = (now: number = performance.now()) => {
     // Test mode: advance the simulation by the real time since the last frame.
     const elapsed = lastTime === null ? 0 : (now - lastTime) / 1000;
     lastTime = now;
+    game.tick(Math.min(elapsed, 1)); // out of sight, the page draws no frames, and that time doesn't count
     // Redraw every frame while testing, so the Test bar always shows the current state.
     if (game.replay) {
       game.replay.player.advance(elapsed);
@@ -488,6 +498,10 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       replayBar?.dispose();
       guidePanel?.dispose();
       introPanel?.dispose();
+      demoPanel?.dispose();
+      helpPanel?.dispose();
+      window.removeEventListener('pointerdown', onTouch, true);
+      window.removeEventListener('keydown', onTouch, true);
       window.removeEventListener('popstate', onPop);
     },
   };
