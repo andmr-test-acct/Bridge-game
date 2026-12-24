@@ -83,7 +83,7 @@ for (const field of ['spending', 'vehicles', 'materials']) {
 
 // Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
 for (const op of ['create', 'rename'] as const) {
-  it(`AC-S1-01: ${op} compares the exact trimmed name and both source IDs before writing`, () => {
+  it(`AC-S1-25: ${op} compares the exact trimmed name and both source IDs before writing`, () => {
     const otherPack = save('s3');
     otherPack.source.packId = 'elsewhere';
     otherPack.name = 'Other pack';
@@ -106,7 +106,7 @@ for (const op of ['create', 'rename'] as const) {
     unchanged(memory, before);
   });
 
-  it(`AC-S1-01: ${op} refuses a stale same-level match even alongside another level`, () => {
+  it(`AC-S1-25: ${op} refuses a stale same-level match even alongside another level`, () => {
     const other = save('s1');
     other.source.packId = 'other';
     const { store, memory } = fixture(other, { ...save('s2'), name: 'Mine' });
