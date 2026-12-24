@@ -32,6 +32,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-24 | S1 (b) build | **Approved** at `codex/sb-b-build` `5fbbe61` (Claude's review 1: no findings; S1 306/306, sandbox coverage 100%, 412,287 bytes, 5 under base). Merged with the AC-M12-17 test fix in one PR (#116). Next: the UI slice's failing tests (AC-S1-14 to 22 browser, 23 manual), with Claude's browser campaign check |
 | 2026-12-24 | S1 UI tests | **Approved:** Codex's tests at `codex/sb-ui-tests` `23ef11e` (AC-S1-14 to 20, 22; checklist for 23) and Claude's AC-S1-21 browser campaign check (`tests/acceptance/s01/ui-campaign.spec.ts`), after Claude's review 1. Codex adds SF1 (the roles and names the tests rely on) to `docs/sandbox/S1-ui-build-prompt.md` before the build |
 | 2026-12-24 | AC-M20-02 test | **Revised (the user agreed):** `tests/acceptance/m20/opening-buttons.spec.ts` follows AC-M20-02's dated note: Remixes (`data-testid="menu-remixes"`, text "Remixes", not the main button) right after Sandbox in all three states. Found by Codex at the UI build's prerequisite check. Goes in with the UI build PR, since M20 runs in CI and the button doesn't exist until then |
+| 2026-12-24 | AC-S1-21 check | **Revised (the user agreed):** Claude's campaign check starts First crossing from Empty and lays the road before Undo and Redo, because a saved design opens with no undo history. Found by Codex during the UI build. Storage assertions unchanged |
 
 ## Still open
 - Nothing.
