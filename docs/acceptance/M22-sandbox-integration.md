@@ -1,6 +1,6 @@
 # M22: Sandbox integration, Acceptance Criteria
 
-**Status:** **Approved 2026-12-23 (the user).** The user agreed the decisions below the same day (Q1 to Q5 as recommended, and Q6: [../ideas/2026-12-sandbox-integration-questions.md](../ideas/2026-12-sandbox-integration-questions.md)). **Failing tests approved 2026-12-23** (`tests/acceptance/m22/`).
+**Status:** **Approved 2026-12-23 (the user).** The user agreed the decisions below the same day (Q1 to Q5 as recommended, and Q6: [../ideas/2026-12-sandbox-integration-questions.md](../ideas/2026-12-sandbox-integration-questions.md)). **Failing tests approved 2026-12-23** (`tests/acceptance/m22/`). **Built 2026-12-24** (`claude/bridge-m22-build`; 412,292 bytes, +12,382 on M21).
 
 **Goal:** the game can open a sandbox save and keep it up to date, and nothing you do there can change your campaign.
 
