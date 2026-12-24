@@ -57,6 +57,7 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 - A serious problem found by players (stuck, or something breaks) is fixed straight away, not kept for the checkpoint.
 - **File size:** M18d (about 18 KB) and earthquakes (15 to 17 KB) don't both fit under 470,000 bytes once M17, M18c and S2 are in. The user: "We'll figure out the file size issue as we get to it."
 - Sandbox merges take turns with ours; building carries on meanwhile.
+- **Sandbox S2** (Sandbox opens its own screen): criteria approved by the user in the sandbox chat, 2026-12-24 (that chat's report; `codex/s2-criteria` c547338), at most 3,000 bytes. **Its build waits for the play-test with new players.** It changes `src/game.ts` and `src/app.ts`, so check for clashes with whatever is being built here; that chat will say before it starts.
 - **Three new ideas from the user (2026-12-24), in the backlog of `docs/REQUIREMENTS.md`, none scheduled:** more vehicles and loads, more weather, and improving a famous bridge.
 
 | Step | Build | Status or notes |
