@@ -1,0 +1,42 @@
+diff --git a/tests/acceptance/m06/result.spec.ts b/tests/acceptance/m06/result.spec.ts
+index dc11b6b..309e536 100644
+--- a/tests/acceptance/m06/result.spec.ts
++++ b/tests/acceptance/m06/result.spec.ts
+@@ -41,7 +41,10 @@ test('AC-M6-13: after a win the panel shows stars and the cost against the thres
+   expect(r.stars).toBeGreaterThanOrEqual(1);
+   await expect(byTestId(page, 'result-stars')).toHaveAttribute('data-stars', String(r.stars));
+   await expect(byTestId(page, 'result-cost')).toContainText(money(r.cost));
+-  await expect(byTestId(page, 'result-thresholds')).toContainText(money(level.stars.two));
++  // M17a revision (AC-M17-37): with three stars, the line about the engineer's cost takes the place of the two-star target.
++  expect(r.stars, 'fixture check').toBe(3);
++  await expect(byTestId(page, 'result-engineer')).toBeVisible();
++  await expect(byTestId(page, 'result-thresholds')).not.toContainText(money(level.stars.two));
+   await expect(byTestId(page, 'result-thresholds')).toContainText(money(level.stars.three));
+   for (const b of ['result-back', 'result-next', 'result-levels']) await expect(byTestId(page, b)).toBeVisible();
+   await expect(byTestId(page, 'scene-canvas')).toBeVisible();
+diff --git a/tests/acceptance/m20/win-panel.spec.ts b/tests/acceptance/m20/win-panel.spec.ts
+index eb0ba69..b86d30a 100644
+--- a/tests/acceptance/m20/win-panel.spec.ts
++++ b/tests/acceptance/m20/win-panel.spec.ts
+@@ -224,15 +224,17 @@ for (const view of VIEWS) {
+         expect(outside).toEqual([]);
+         if (await byTestId(page, 'result-thresholds').isVisible()) {
+           const lines = await byTestId(page, 'result-thresholds').evaluate((e) => (e as HTMLElement).innerText.split('\n').map((s) => s.trim()).filter(Boolean));
+-          expect(lines, 'each star target on its own line').toHaveLength(2);
+-          expect(lines[0]).toMatch(/^★★ at \$[\d,]+ or less$/);
+-          expect(lines[1]).toMatch(/^★★★ at \$[\d,]+ or less$/);
++          // M17a revision (AC-M17-37): the engineer's line takes the place of the two-star target.
++          const both = !(await byTestId(page, 'result-engineer').isVisible());
++          expect(lines, 'each star target on its own line').toHaveLength(both ? 2 : 1);
++          if (both) expect(lines[0]).toMatch(/^★★ at \$[\d,]+ or less$/);
++          expect(lines[lines.length - 1]).toMatch(/^★★★ at \$[\d,]+ or less$/);
+           const drawn = await byTestId(page, 'result-thresholds').evaluate((e) => {
+             const range = document.createRange();
+             range.selectNodeContents(e);
+             return new Set([...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top))).size;
+           });
+-          expect(drawn, 'and neither wraps').toBe(2);
++          expect(drawn, 'and neither wraps').toBe(lines.length);
+         }
+       });
+ 
