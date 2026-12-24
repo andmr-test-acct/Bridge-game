@@ -1,6 +1,6 @@
 # Player feedback: what players said, and what to do about it
 
-**Status (2026-12-24):** batch 1 is sorted. **Decisions 1 to 7 below are waiting for the user.** Nothing here is agreed yet, and nothing is built.
+**Status (2026-12-24):** batch 1 is sorted. **Level 4 is serious (F7, F12). Decisions 0 to 7 below are waiting for the user.** Nothing here is agreed yet, and nothing is built.
 Brief: `docs/ideas/player-feedback-prompt.md`. Branch: `claude/player-feedback`. This list feeds the feedback checkpoint in "Build order (current)", `docs/PLANNING-SESSION.md`.
 
 ## Batch 1 (2026-12-24)
@@ -19,15 +19,16 @@ Brief: `docs/ideas/player-feedback-prompt.md`. Branch: `claude/player-feedback`.
 | F4 | Force Analysis is a lot to take in, though the colours help | Still true. On the iPad it opens with a load case menu, a legend, two colour modes and a paragraph that runs out of its bar | **Worth doing** (D) |
 | F5 | On Level 3 casual players can't tell whether to use wood or steel. Experienced ones can | The note only says "Steel is allowed". Where to use it is in hint 2 | **Worth doing** (B) |
 | F6 | Nobody is told about hints, or that there are four. With them, building is easy | Same. The button says "Hint (4 left)"; the guide never mentions it | **Worth doing** (A) |
-| F7 | On Level 4 some didn't know what to do with the lower supports. Hint 2 told them to use them, but not how | Same. The note and hint 2 both mention them; only hint 3 shows how, and it makes the pass "assisted" | **Worth doing, near the top** (B) |
+| F7 | On Level 4 some didn't know what to do with the lower supports. Hint 2 told them to use them, but not how | Same. The note and hint 2 both mention them; only hint 3 shows how, and it makes the pass "assisted" | **Serious** (B, Level 4 first) |
 | F8 | On River crossing they didn't know they could buy a pier, how to, or how it joins the bridge. Then the level was very easy | Same, and there's a trap: see "Piers" below | **Worth doing, first** (B, C) |
 | F9 | Erasing was tricky, above all in Force Analysis (on the older version) | **Fixed for Force Analysis** by PR #121: Erase took one piece away with Force Analysis open (27 to 26), by touch and by mouse | **Already covered.** Watch it with the next players |
 | F10 | Little use of Replay | It's one of four buttons on the result | **Not now.** Nobody missed it, and it isn't in the way |
 | F11 | Nobody used Explain until told. Casual players want to know how to build it, not why it failed | Explain is still a plain button beside "Back to build". The card puts what to do last | **Worth doing** (D) |
 
-**Serious:** nothing broke and no work was lost. F7 and F8 come closest, but **they aren't serious** (the user, 2026-12-24): players got through levels 4 and 5 by themselves, slowly, once the user had pointed them to the hints and let them try things.
+**Serious: F7 and F12, Level 4** (the user, 2026-12-24). A player could just as easily have quit there, not knowing that they could build below the road, or what that looks like. The players did get through, slowly, but only after the user had pointed them to the hints; a player alone doesn't have that. *This corrects an earlier version of this file, which called it not serious and wrongly gave that as the user's view.* By the plan's rule, serious problems are fixed straight away, not kept for the checkpoint.
+**F8 (piers) may be the same:** players didn't know they had to buy one. The user hasn't said; asked.
 
-**F12 (added by the user, 2026-12-24):** players don't naturally think of building below the road. **Worth doing** (B). It helps explain F7: the lower supports only make sense once you know you can build down there.
+**F12 (added by the user, 2026-12-24):** players don't naturally think of building below the road, and don't know what it would look like. **Serious** (B, Level 4 first). It helps explain F7: the lower supports only make sense once you know you can build down there.
 
 ### What we found when checking
 - **Piers: most of the outline doesn't work.** The dashed outline runs from the road down to the river bed. With the Build tool, tapping it at the road or 1, 2, 3 or 3.9 m below buys nothing and starts a road piece instead. Only the part near and in the water, or the price tag, buys. The same happens with a mouse. *This is the rule the user chose for M16 (AC-M16-11, Q1), so that you can still build in front of a pier.* The players may not have hit it; we don't know.
@@ -57,7 +58,7 @@ Sizes are rough. File size isn't measured (418,080 bytes on `main`, limit 470,00
   - After your first failed test from Level 2 on: point at Hint. Say there are four, and that the first two never affect your stars.
 - **B. Show the new thing on the bridge (medium, or small on top of A).** One card and a ring on the scene, the first time you open the level.
   - Level 3: start in wood, then swap the pieces that break for steel.
-  - Level 4: ring the two lower supports. Say plainly that you can build below the road too, from these supports up to it (F12).
+  - Level 4: ring the two lower supports. Say plainly that you can build below the road too, from these supports up to it, **and show what that looks like** (F12): words alone aren't enough. Proposed: a faint example at the left support only, and the player works out the right. It gives away part of what hint 3 shows, and hint 3 makes a pass "assisted" (M8), so the user must choose whether this example is free.
   - Level 5: ring a price tag. Say a pier is a support you can buy, and that the road joins on at its top.
   - Shorten River crossing's note to match.
 - **C. Make piers easier to buy (small).** The tag says "Buy pier"; tapping the upper outline still builds, but tells you where to tap; buying always gives a message that says how to join on. The longer tag must still fit Heavy river's crowded tags and keep its 44 px tap areas (AC-M16-11; the coordinator's point): say so in the criteria.
@@ -75,6 +76,7 @@ Sizes are rough. File size isn't measured (418,080 bytes on `main`, limit 470,00
 | D, Force Analysis | Decision 8: both colour modes stay | Kept, behind "More" |
 
 ## Decisions for the user
+0. **Level 4 first:** its card goes ahead of everything else in this list, as a small slice of its own. Should it show a faint example below the road without the pass counting as assisted? Recommended: yes.
 1. **When?** (a) C sooner, as a small fix before more new players try the game, and the rest at the checkpoint as planned (recommended); (b) everything at the checkpoint; (c) A, B and C straight after M17a, ahead of M18c. The coordinator leans towards (c), with C built beside M17a, and this chat now does too: players got lost on levels 2 to 5, which everyone reaches first.
 2. **Tips shown once (A)?** Recommended: yes.
 3. **Show steel, lower supports and piers on the bridge (B)?** Recommended: yes, with A, as one slice.
