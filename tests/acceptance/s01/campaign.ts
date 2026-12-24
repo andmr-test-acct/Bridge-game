@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import type { Design } from '../../../src/core/design';
+import type { CampaignView } from '../../../src/sandbox/campaign-view';
 
 // M22 owns CampaignView. Keep the fake inferred until its type lands.
 // Deliberately return the supplied objects so a shared reference is observable.
@@ -12,6 +13,6 @@ export function campaign(best: Design | null = null, last: Design | null = null)
     ownStars: (_id: string) => 0 as const,
     best: vi.fn((_id: string) => best),
     last: vi.fn((_id: string) => last),
-  };
+  } satisfies CampaignView;
   return { view, stars, closed };
 }
