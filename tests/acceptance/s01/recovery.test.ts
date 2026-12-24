@@ -124,13 +124,14 @@ for (const fault of ['missing', 'unreadable', 'stale'] as const) {
   });
 }
 
+// Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
 it('AC-S1-07: allocates above the highest unreadable save number after a scan', () => {
   const { memory, store } = damagedIndex('missing');
   memory.data.set(key('s77'), '{');
   load(store);
   const next = memory.index().nextId;
   expect(next).toBeGreaterThan(77);
-  expect(success(store.create(remix())).id).toBe('s' + next);
+  expect(success(store.create({ ...remix(), name: 'Second' })).id).toBe('s' + next);
   expect(memory.getItem(key('s77'))).toBe('{');
 });
 
