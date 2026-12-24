@@ -1,17 +1,27 @@
-# iPad checks owed, in one sitting
+# Play-test: remixes on the laptop, then everything owed on the iPad
 
-For M20c (items 9 to 14), M20a (8 to 10), M20b (9 to 11) and M21 (4). Use the test file from the design-review chat, `bridge-game-test.html`: the game with M20b and M21, plus a "Test menu" on the right edge. The menu has ready-made saves and two loading times. It isn't part of the game.
+Remixes are AC-S1-23. The iPad part also covers M20c (items 9 to 14), M20a (8 to 10), M20b (9 to 11) and M21 (4). Use the test file from the design-review chat, `bridge-game-test-2.html` (it replaces `bridge-game-test.html`): the game on `main` at deedd4b, plus a "Test menu" on the right edge with ready-made saves and two loading times. The menu isn't part of the game. It can't be pressed while the Remixes window is open: close that first.
+
+## Remixes on the laptop (about ten minutes)
+Double-click the file.
+1. Test menu, "Stars, but no remixes yet". **Without reading on, find Remixes.** Can you say which bridge will open, where your changes go, and how to get back to the original Sandbox?
+2. With the keyboard only: make a remix from Road, name it, add a piece, change the vehicle, test it, go back and open it again. Are the bridge and vehicle as you left them?
+3. Test menu, "Long list, with a damaged and a newer one". Tell the two called Twin apart, rename one, start to delete it and cancel, then delete it. Reload: is the other still there?
+4. In the same list, is it clear what's wrong with the damaged and the newer one? Open "Wooden try", a good one.
+5. Press the browser's own Back button in the list, and while making a remix. Does it go where you expect?
+6. Test menu, "Saving a remix fails", then try to make one. Is the message clear? Press "Saving remixes works again" afterwards.
+7. VoiceOver on: listen to a row in the list, and to the choices for Wider gap (Best and Last aren't available there).
 
 ## Open it on the iPad
 An iPad doesn't run a game from the Files app, so your computer serves it over your own Wi-Fi. Nothing goes on the internet.
 1. On a Mac, make a new folder called `bridge-test`, and put the file in it, alone. Anyone on your Wi-Fi can open what's in that folder while this runs.
 2. Open Terminal, type `cd ` with a space after it, drag the folder onto the window and press Enter. Then type `python3 -m http.server 8000` and press Enter. If your Mac offers to install developer tools, say yes and try again.
 3. Find the Mac's address: System Settings, Wi-Fi, Details. It looks like 192.168.1.23.
-4. On the iPad, on the same Wi-Fi, open Safari at `http://192.168.1.23:8000/bridge-game-test.html`, with your own numbers.
+4. On the iPad, on the same Wi-Fi, open Safari at `http://192.168.1.23:8000/bridge-game-test-2.html`, with your own numbers.
 5. For the Home Screen: Share, then Add to Home Screen.
 6. When you've finished, press Ctrl + C in Terminal.
 
-## Check, in landscape
+## Check on the iPad, in landscape
 | # | Save to choose | Do | Look for |
 |---|---|---|---|
 | 1 | New player | Look at the opening | The title fits its boards. The buttons are easy to hit |
@@ -23,13 +33,10 @@ An iPad doesn't run a game from the Files app, so your computer serves it over y
 | 7 | the same | Stone arch: take all four hints, use the solution, and pass | Everything in the win panel shows without scrolling, and you can read it |
 | 8 | 4 levels passed | VoiceOver on, swipe through the cards | The names make sense, and no locked level is named |
 | 9 | any | Settings, Accessibility, Motion, Reduce Motion on | The opening and the level selection look the same |
-| 10 | the three under "Safer saves" | See the laptop list below | The notice reads well and is in nobody's way |
+| 10 | the three under "Safer saves" | Damaged bridge: open First crossing. The other two: look around | The notice reads well and is in nobody's way |
+| 11 | "Stars, but no remixes yet" | Make a remix from Road by finger, with the on-screen keyboard. Edit, test, reopen. Rename it | You can reach the name box and the buttons while typing. Closing the keyboard places no piece |
+| 12 | "Long list…" | Scroll by finger. Rename a Twin, cancel deleting it, then delete it. Then VoiceOver on a few rows | Nothing opens by accident. The other Twin is still there. The rows make sense |
 
 Do 1, 3 and 4 in Safari with its toolbar showing, and again from the Home Screen.
 
-## M21 on the laptop (about three minutes)
-Open the same file in your browser, by double-clicking it.
-1. **Damaged bridge,** then open First crossing. Is it clear what happened, and that your stars are safe?
-2. **Save from a newer version.** Do you understand that nothing will be saved?
-3. **Storage blocked.** Does the notice read well? Is it in the way in Build, on the result panel or on the level selection?
-4. **Put my own save back** when you finish.
+Choose "Put my own save back" when you finish, on each device.
