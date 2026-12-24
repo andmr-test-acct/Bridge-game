@@ -109,6 +109,7 @@ Today's note stays at the side; the card is new. *(Settled: wording A of the two
 | AC-M19-10 | Descriptions of Soft ground and others in its table; its tests compare them word for word |
 | AC-M15-05, AC-M15-06 | Soft ground's note is shorter. It still says 32 kN |
 | AC-M16-08, AC-M16-09, AC-M6-23, AC-M13-09, AC-M19-03, AC-M20-38 | The pier part of the side note is shorter, also on Stone viaduct; the tag says "Buy" |
+| AC-M14-06, AC-M16-10 *(added 2026-12-24, from writing the tests; the user agreed)* | The tag says "Buy" in Build, as in AC-M16-09 |
 | AC-M13-08 | A message also when nothing is at the pier's top |
 | AC-M12-15, AC-M9-24 | Selecting a support or pier also shows its card |
 
@@ -194,7 +195,7 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
 
 - **AC-M23-17** `[Logic]`. **One thing at a time** (the outline's rule 1). At most one of these shows: the Level 1 guide, the demo, a level's card, an unlock, the discovery, a support's card, the hint offer, Help. Opening Help or tapping a support closes a card or an offer; the rest wait their turn, in that order.
 
-- **AC-M23-18** `[Logic]` (AC-M14-27). **Size.** Slice 2 adds at most **7,500 bytes**. *Measured on a rough throwaway version with all three parts: 5,498 bytes (425,585 against 420,087). It wasn't tested.* With slice 1 that's at most 17,000. *Revised 2026-12-24 with AC-M23-10 (was 15,500); it's above the outline's guess for the two (9 to 15 KB).*
+- **AC-M23-18** `[Logic]` (AC-M14-27). **Size.** Slice 2 adds at most **11,000 bytes**. *Revised 2026-12-24 (the user agreed; was 7,500: a trial with everything in it adds 10,735).* *Measured on a rough throwaway version with all three parts: 5,498 bytes (425,585 against 420,087). It wasn't tested.* With slice 1 that's at most 20,500. *Revised 2026-12-24 with AC-M23-10 (was 15,500); it's above the outline's guess for the two (9 to 15 KB).*
 
 - **AC-M23-19** `[Manual]`. **You play it with slice 1** (AC-M23-11), on the laptop and the iPad. Watch: do people watch the demo or skip it? Do they use Mirror and Undo afterwards? Does the hint offer come too early, or annoy anyone? Does anyone find Help without being told?
 

@@ -34,12 +34,12 @@ Criteria: `docs/acceptance/M23-learn-as-you-play.md` (AC-M23-01 to 19; slices 1 
 | | `acceptance/m16/tags.test.ts`, `m16/tags-bed.spec.ts` | AC-M16-09 | "Buy $2,150" in Build |
 | | `acceptance/m19/hint-wording.test.ts`, `fixtures/m19/hint-wording.json` | AC-M19-10 | Soft ground's description is now in M23's fixture, so it's in one place |
 | | `unit/core/pier-price.test.ts` | a unit test | the shorter side note |
-| `slice1-tag-words.patch` | `acceptance/m14/structure-build.test.ts`, `m16/bed.test.ts` | **AC-M14-06, AC-M16-10: not on the approved list** | the same tag, "Buy $3,400" for "Pier $3,400" |
+| `slice1-tag-words.patch` | `acceptance/m14/structure-build.test.ts`, `m16/bed.test.ts` | AC-M14-06, AC-M16-10 | the same tag, "Buy $3,400" for "Pier $3,400" |
 | `slice2.patch` | `acceptance/m20/support/toolbar-labels.ts` | the list behind AC-M20-25's test | "Hint" joins the names a text may use: the offer says "Press Hint", and the button says "Hint (4 left)" |
 
 `git apply --3way tests/m23-updates/<patch>`, with the slice's build. Changed places are marked `M23 revision`.
 
-**The second patch needs the user's yes.** The user agreed that every tag says "Buy" in Build. Those two criteria quote the old word, so their tests fail without it. There's no dated note on them yet.
+**All of slice 1's patches are approved.** The user agreed to the second one on its own (2026-12-24), as its two criteria weren't on the first list. Apply both with slice 1's build.
 
 **The start helper** (`tests/support/guide-flag.ts`) is changed already, as it does no harm before M23: it marks the cards, the discovery, the demo and the offer as seen. M23's tests opt out with `keepIntros(page)`. **A new card needs its level's ID in `ALL_SEEN` there.**
 
