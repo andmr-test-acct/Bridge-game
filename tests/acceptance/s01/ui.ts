@@ -1,0 +1,108 @@
+// Shared browser fixtures. No new window hooks. Find new controls by what players hear.
+import { expect, type Locator, type Page } from '@playwright/test';
+import { waitForHook } from '../../support/browser';
+import { byTestId, level } from '../../support/game';
+import { keepGuide } from '../../support/guide-flag';
+import { ONE_PIECE, profile, PROFILES, type SavedProfile } from '../../support/hook-m20';
+import { openApp, screen } from '../../support/loop';
+import { PROGRESS_KEY } from '../../support/m18-packs';
+import { createSave, FIRST, reference, saveKey, SAVE_PREFIX, type SaveSpec } from '../m22/support/saves';
+
+export const INDEX = 'bridge-game.sandbox.index';
+export const twins = [{ name: 'Twin' }, { name: 'Twin' }];
+export const cleared = profile({ [FIRST]: [1, 1], 'soft-ground': [0, 1] }, {
+  [FIRST]: ONE_PIECE, 'soft-ground': { ...ONE_PIECE, origin: 'solution' },
+});
+cleared.levels[FIRST].best = { stars: 1, cost: 2000, design: reference(FIRST) };
+
+export function seed(saves: SaveSpec[] = []) {
+  const data = new Map<string, string>();
+  for (const spec of saves) createSave({
+    getItem: k => data.get(k) ?? null,
+    setItem: (k, v) => void data.set(k, v),
+    removeItem: k => void data.delete(k),
+    get length() { return data.size; },
+    key: i => [...data.keys()][i] ?? null,
+  }, spec);
+  return Object.fromEntries(data);
+}
+
+// Only the selected operation fails. Leave M21's transient bridge-game.probe alone
+// except when explicitly simulating an unavailable browser store.
+export type Fault = 'read' | 'write' | 'remove' | 'index' | 'unavailable' | '';
+export async function boot(page: Page, url: string, data = seed(), campaign: SavedProfile = PROFILES.fresh, fault: Fault = '') {
+  keepGuide(page);
+  await page.addInitScript(({ entries, fault, prefix, index }) => {
+    if (!sessionStorage.seeded) {
+      sessionStorage.seeded = 'yes';
+      for (const [key, value] of entries) localStorage.setItem(key, value);
+      sessionStorage.fault = fault;
+    }
+    const { getItem, setItem, removeItem } = Storage.prototype;
+    function check(key: string, op: string) {
+      const mode = sessionStorage.fault;
+      if (mode === 'unavailable' || (mode === op && key.startsWith(prefix)) ||
+          (mode === 'index' && op === 'write' && key === index))
+        throw new DOMException('Refused', 'SecurityError');
+    }
+    Storage.prototype.setItem = function(k, v) { check(k, 'write'); setItem.call(this, k, v); };
+    Storage.prototype.removeItem = function(k) { check(k, 'remove'); removeItem.call(this, k); };
+    Storage.prototype.getItem = function(k) { check(k, 'read'); return getItem.call(this, k); };
+  }, { entries: Object.entries({ ...data, [PROGRESS_KEY]: JSON.stringify(campaign) }), fault, prefix: SAVE_PREFIX, index: INDEX });
+  await openApp(page, url);
+}
+
+export async function reload(page: Page) {
+  await page.reload();
+  await waitForHook(page);
+  await expect(byTestId(page, 'main-menu')).toBeVisible();
+}
+
+export const raw = (page: Page, id: string) => page.evaluate(k => localStorage.getItem(k), saveKey(id));
+export const saved = async (page: Page, id = 's1') => JSON.parse((await raw(page, id))!);
+export const snapshot = (page: Page) => page.evaluate(() =>
+  Object.fromEntries(Object.entries(localStorage).filter(([k]) => k.startsWith('bridge-game.sandbox.'))));
+
+export const openHook = (page: Page, id: string) => page.evaluate(s =>
+  (window.__bridgeTest as unknown as { openSandboxSave(id: string): void }).openSandboxSave(s), id);
+
+export async function inBuild(page: Page, id: string) {
+  await expect.poll(() => screen(page)).toBe('build');
+  expect((await level(page)).id).toBe('sandbox:' + id);
+}
+
+export const entry = (p: Page) => p.getByRole('button', { name: 'Remixes', exact: true });
+export const dialog = (p: Page) => p.getByRole('dialog').filter({ hasNot: p.getByTestId('menu-play') }).or(p.getByRole('alertdialog')).last();
+export const action = (parent: Locator, name: RegExp) => parent.getByRole('button', { name });
+export const back = (p: Page) => action(dialog(p), /^(back|cancel)\b/i);
+export const row = (p: Page, id: string) => dialog(p).getByRole('group', { name: new RegExp('\\b' + id + '\\b') });
+export const rows = (p: Page) => dialog(p).getByRole('group', { name: /\bs\d+\b/ });
+export const nameBox = (p: Page) => dialog(p).getByRole('textbox', { name: /name/i });
+export const choice = (p: Page, label: string) => dialog(p).getByRole('radio', { name: new RegExp('^' + label + '\\b', 'i') });
+export const source = (p: Page, name = 'First crossing') => action(dialog(p), new RegExp(name));
+export const submit = (p: Page) => action(dialog(p), /^(create|save|rename|confirm)\b/i);
+export const confirmDelete = (p: Page) => action(dialog(p), /^(delete|confirm|yes)\b/i);
+export const emptyList = /no (?:saved )?(?:remixes|saves)|haven.t (?:saved|made|created)/i;
+
+export async function list(p: Page) {
+  expect(await entry(p).isVisible(), 'Remixes button not found').toBe(true);
+  if (await p.evaluate(() => navigator.maxTouchPoints)) await entry(p).tap();
+  else await entry(p).click();
+  await expect(dialog(p)).toBeVisible();
+}
+
+export async function form(p: Page, start = 'Empty', name = 'Twin', from = 'First crossing') {
+  await source(p, from).click();
+  await choice(p, start).check();
+  await nameBox(p).fill(name);
+}
+
+export async function openRow(p: Page, id: string) {
+  await action(row(p, id), /^open\b/i).click();
+  await inBuild(p, id);
+}
+
+export async function menu(p: Page) {
+  await byTestId(p, 'levels-button').click();
+  await expect(byTestId(p, 'main-menu')).toBeVisible();
+}

@@ -30,6 +30,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-24 | S1 (b) tests | **Approved** at `codex/sb-b-tests` `efdff97` (44 failing tests, AC-S1-09 to 13; Claude's review 1). The owner also agreed SF1: once M22 has merged, the build may add `satisfies CampaignView` to the fake view in `tests/acceptance/s01/campaign.ts` (type only). Slice (b) builds after M21 and M22 merge |
 | 2026-12-24 | AC-M12-17 test | The owner agreed a 100 ms wait after resizing in the AC-M12-17 iPad test (`tests/acceptance/m12/layout.spec.ts`), as AC-M12-13 has: it sometimes measured the landscape layout (784 > 768.5 on PR #110's run). Goes in the same PR as the S1 slice (b) build, so the full checks run once |
 | 2026-12-24 | S1 (b) build | **Approved** at `codex/sb-b-build` `5fbbe61` (Claude's review 1: no findings; S1 306/306, sandbox coverage 100%, 412,287 bytes, 5 under base). Merged with the AC-M12-17 test fix in one PR (#116). Next: the UI slice's failing tests (AC-S1-14 to 22 browser, 23 manual), with Claude's browser campaign check |
+| 2026-12-24 | S1 UI tests | **Approved:** Codex's tests at `codex/sb-ui-tests` `23ef11e` (AC-S1-14 to 20, 22; checklist for 23) and Claude's AC-S1-21 browser campaign check (`tests/acceptance/s01/ui-campaign.spec.ts`), after Claude's review 1. Codex adds SF1 (the roles and names the tests rely on) to `docs/sandbox/S1-ui-build-prompt.md` before the build |
 
 ## Still open
 - Nothing.
