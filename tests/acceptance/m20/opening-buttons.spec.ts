@@ -20,10 +20,11 @@ const visibleButtons = (page: Page) =>
     .filter({ visible: true })
     .evaluateAll((bs) => bs.map((b) => b.getAttribute('data-testid')));
 
+// Revised 2026-12-24 (S1 UI: AC-M20-02's dated note adds Remixes, "menu-remixes", right after Sandbox in all three states; the user agreed).
 const STATES = [
-  { state: 'new', saved: PROFILES.fresh, buttons: ['menu-play', 'menu-sandbox'], primary: 'menu-play', play: 'Play' },
-  { state: 'continue', saved: PROFILES.main4, buttons: ['menu-continue', 'menu-play', 'menu-sandbox'], primary: 'menu-continue', play: 'Choose a level' },
-  { state: 'complete', saved: PROFILES.all31Helped2, buttons: ['menu-play', 'menu-sandbox'], primary: 'menu-play', play: 'Choose a level' },
+  { state: 'new', saved: PROFILES.fresh, buttons: ['menu-play', 'menu-sandbox', 'menu-remixes'], primary: 'menu-play', play: 'Play' },
+  { state: 'continue', saved: PROFILES.main4, buttons: ['menu-continue', 'menu-play', 'menu-sandbox', 'menu-remixes'], primary: 'menu-continue', play: 'Choose a level' },
+  { state: 'complete', saved: PROFILES.all31Helped2, buttons: ['menu-play', 'menu-sandbox', 'menu-remixes'], primary: 'menu-play', play: 'Choose a level' },
 ] as const;
 
 /** Every button is drawn, on top and still: nothing to wait for. */
@@ -69,6 +70,7 @@ test('AC-M20-02: each state has its buttons, in order, with one main button, usa
     }
     await expect(byTestId(page, 'menu-play')).toHaveText(s.play);
     await expect(byTestId(page, 'menu-sandbox')).toHaveText('Sandbox');
+    await expect(byTestId(page, 'menu-remixes')).toHaveText('Remixes');
     if (s.state === 'new') await expectTriangle(page, 'menu-play');
     if (s.state === 'continue') await expectTriangle(page, 'menu-continue');
     expect(await byTestId(page, 'main-menu').textContent(), 'no triangle character').not.toContain('▶');
