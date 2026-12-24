@@ -1,0 +1,35 @@
+# iPad checks owed, in one sitting
+
+For M20c (items 9 to 14), M20a (8 to 10), M20b (9 to 11) and M21 (4). Use the test file from the design-review chat, `bridge-game-test.html`: the game with M20b and M21, plus a "Test menu" on the right edge. The menu has ready-made saves and two loading times. It isn't part of the game.
+
+## Open it on the iPad
+An iPad doesn't run a game from the Files app, so your computer serves it over your own Wi-Fi. Nothing goes on the internet.
+1. On a Mac, make a new folder called `bridge-test`, and put the file in it, alone. Anyone on your Wi-Fi can open what's in that folder while this runs.
+2. Open Terminal, type `cd ` with a space after it, drag the folder onto the window and press Enter. Then type `python3 -m http.server 8000` and press Enter. If your Mac offers to install developer tools, say yes and try again.
+3. Find the Mac's address: System Settings, Wi-Fi, Details. It looks like 192.168.1.23.
+4. On the iPad, on the same Wi-Fi, open Safari at `http://192.168.1.23:8000/bridge-game-test.html`, with your own numbers.
+5. For the Home Screen: Share, then Add to Home Screen.
+6. When you've finished, press Ctrl + C in Terminal.
+
+## Check, in landscape
+| # | Save to choose | Do | Look for |
+|---|---|---|---|
+| 1 | New player | Look at the opening | The title fits its boards. The buttons are easy to hit |
+| 2 | Every star, all your own | Tap "Choose a level", then open the Test menu. Close the page fully and repeat, three times | Opening at most 200 ms, level selection at most 1,000 ms |
+| 3 | the same | Drag to the last card. Go into a level and back five times | Smooth. No level opens by accident. No flicker or missing picture |
+| 4 | the same | Open any level | Every button is easy to hit and nothing is cut off. You can read the small text |
+| 5 | the same | Open the grid menu, choose a size, open it again and tap the scene | It closes, and no stray piece appears |
+| 6 | the same | Double-tap Test, then double-tap Back to build | The test runs. Then nothing else is pressed |
+| 7 | the same | Stone arch: take all four hints, use the solution, and pass | Everything in the win panel shows without scrolling, and you can read it |
+| 8 | 4 levels passed | VoiceOver on, swipe through the cards | The names make sense, and no locked level is named |
+| 9 | any | Settings, Accessibility, Motion, Reduce Motion on | The opening and the level selection look the same |
+| 10 | the three under "Safer saves" | See the laptop list below | The notice reads well and is in nobody's way |
+
+Do 1, 3 and 4 in Safari with its toolbar showing, and again from the Home Screen.
+
+## M21 on the laptop (about three minutes)
+Open the same file in your browser, by double-clicking it.
+1. **Damaged bridge,** then open First crossing. Is it clear what happened, and that your stars are safe?
+2. **Save from a newer version.** Do you understand that nothing will be saved?
+3. **Storage blocked.** Does the notice read well? Is it in the way in Build, on the result panel or on the level selection?
+4. **Put my own save back** when you finish.
