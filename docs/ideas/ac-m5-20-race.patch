@@ -1,0 +1,14 @@
+diff --git a/tests/acceptance/m05/vehicle-picker.spec.ts b/tests/acceptance/m05/vehicle-picker.spec.ts
+index 71448a4..8f08c7c 100644
+--- a/tests/acceptance/m05/vehicle-picker.spec.ts
++++ b/tests/acceptance/m05/vehicle-picker.spec.ts
+@@ -23,7 +23,8 @@ async function testOutcome(page: Page): Promise<SimInfo> {
+   await byTestId(page, 'test-start').click();
+   await expect.poll(async () => (await sim(page))?.outcome ?? null, { timeout: 20_000 }).not.toBeNull();
+   const s = (await sim(page))!;
+-  await byTestId(page, 'sim-reset').click();
++  await expect(byTestId(page, 'result-panel')).toBeVisible();
++  await byTestId(page, 'result-back').click();
+   return s;
+ }
+ 
