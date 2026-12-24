@@ -5,4 +5,4 @@ These show one way to build M23, and the tests were proven against them. They ar
 | Patch | Size added | What it lacks |
 |---|---|---|
 | `slice1.patch` | 8,981 bytes | Unit tests. The card's pictures are rough. A ring for a pier place that the level doesn't have breaks the page (only the old rivers in earlier tests lack one). The storage notice doesn't make the discovery wait |
-| `slice2.patch` | 10,855 more, over the limit of 7,500 | Unit tests. The lines in "What you've learned" aren't approved words. The hint offer covers the top of level 4's build area on a laptop. The demo shows no finger on Undo and Redo, only the button's outline |
+| `slice2.patch` | 10,735 more, over the limit of 7,500: the demo and its card 3,354, Help 3,925, the hint offer 1,187, and 2,269 shared (one thing at a time, what each part keeps in the game, styles) | Unit tests. The lines in "What you've learned" aren't approved words. The hint offer covers the top of level 4's build area on a laptop. The demo shows no finger on Undo and Redo, only the button's outline |

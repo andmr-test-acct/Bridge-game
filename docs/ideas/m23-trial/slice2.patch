@@ -296,18 +296,17 @@ index e5018d6..7ec2cc1 100644
  /** The words say "tap"; by mouse they say "click". */
 diff --git a/src/ui/demo-panel.ts b/src/ui/demo-panel.ts
 new file mode 100644
-index 0000000..cfd9410
+index 0000000..53b4457
 --- /dev/null
 +++ b/src/ui/demo-panel.ts
-@@ -0,0 +1,104 @@
+@@ -0,0 +1,95 @@
 +// Level 2's demo (M23, AC-M23-12): the game's own drawing of Level 1's gap, its words and its buttons. DOM; what it shows is demoAt().
 +import type { Game } from '../game';
 +import { DEMO_LEVEL, demoAt, demoStill } from '../learning/demo';
 +import { bold, WORDS } from '../learning/intros';
 +import { Camera } from '../render/camera';
 +import { drawComparePane } from '../render/compare-view';
-+import { INK } from '../render/looks';
-+import { still } from './still';
++import { onEscape, still } from './still';
 +
 +export interface DemoPanel {
 +  update(): void;
@@ -374,19 +373,11 @@ index 0000000..cfd9410
 +      ctx.arc(at.x, at.y, 16, 0, 7);
 +      ctx.fillStyle = '#5a2d8290';
 +      ctx.fill();
-+      ctx.strokeStyle = INK;
-+      ctx.stroke();
 +    }
 +    if (!calm && !end) frame = requestAnimationFrame(draw);
 +  };
 +
-+  const onKey = (e: KeyboardEvent) => {
-+    if (e.key !== 'Escape' || card.hidden) return;
-+    game.closeDemo();
-+    e.preventDefault();
-+    e.stopImmediatePropagation();
-+  };
-+  window.addEventListener('keydown', onKey, true);
++  const off = onEscape(() => !card.hidden, () => game.closeDemo());
 +  const update = () => {
 +    if (card.hidden === !game.demoShown) return;
 +    card.hidden = !game.demoShown;
@@ -399,7 +390,7 @@ index 0000000..cfd9410
 +    update,
 +    dispose() {
 +      cancelAnimationFrame(frame);
-+      window.removeEventListener('keydown', onKey, true);
++      off();
 +      card.remove();
 +    },
 +  };
@@ -419,15 +410,16 @@ index 99be9f4..a4ea5d1 100644
      again.hidden = shown || !game.tourLevel; // the rail itself is away outside Build and during a run
 diff --git a/src/ui/help-panel.ts b/src/ui/help-panel.ts
 new file mode 100644
-index 0000000..0667065
+index 0000000..6aea5ac
 --- /dev/null
 +++ b/src/ui/help-panel.ts
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,67 @@
 +// Help (M23, AC-M23-14 and 15): its button by the side note, and the sheet it opens. DOM; the words are in src/learning/intros.ts.
 +import type { Game } from '../game';
 +import { inSandbox } from '../game';
 +import { BUTTONS, introOf, LEARNED, WORDS } from '../learning/intros';
 +import { levelOpen } from '../levels/packs';
++import { onEscape } from './still';
 +
 +export interface HelpPanel {
 +  update(): void;
@@ -474,13 +466,7 @@ index 0000000..0667065
 +  sheet.onclick = (e) => {
 +    if (e.target === sheet) shut();
 +  };
-+  const onKey = (e: KeyboardEvent) => {
-+    if (e.key !== 'Escape' || !game.helpOpen) return;
-+    shut();
-+    e.preventDefault();
-+    e.stopImmediatePropagation();
-+  };
-+  window.addEventListener('keydown', onKey, true);
++  const off = onEscape(() => game.helpOpen, () => shut());
 +  const update = () => {
 +    open.hidden = game.screen !== 'build' || !!game.test || inSandbox(game.place);
 +    sheet.hidden = !game.helpOpen;
@@ -489,7 +475,7 @@ index 0000000..0667065
 +  return {
 +    update,
 +    dispose() {
-+      window.removeEventListener('keydown', onKey, true);
++      off();
 +      open.remove();
 +      sheet.remove();
 +    },
@@ -572,12 +558,24 @@ index eea6a27..7a6d7a5 100644
      // The bridge card beside the result panel: in the free rectangle, at its right, so it never covers the panel's buttons (M18b1, AC-M18-17).
 diff --git a/src/ui/still.ts b/src/ui/still.ts
 new file mode 100644
-index 0000000..4aa2b97
+index 0000000..81730e9
 --- /dev/null
 +++ b/src/ui/still.ts
-@@ -0,0 +1,2 @@
+@@ -0,0 +1,14 @@
 +/** Reduce Motion is on. */
 +export const still = (): boolean => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
++
++/** Esc closes what `open` says is open, and does nothing else. Returns what stops listening. */
++export function onEscape(open: () => boolean, close: () => void): () => void {
++  const onKey = (e: KeyboardEvent) => {
++    if (e.key !== 'Escape' || !open()) return;
++    close();
++    e.preventDefault();
++    e.stopImmediatePropagation();
++  };
++  window.addEventListener('keydown', onKey, true);
++  return () => window.removeEventListener('keydown', onKey, true);
++}
 diff --git a/src/ui/styles.css b/src/ui/styles.css
 index 8c5d053..f284922 100644
 --- a/src/ui/styles.css
