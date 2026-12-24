@@ -1,7 +1,7 @@
-// Unit: the failure banner's wording (AC-M6-14).
+// Unit: the failure banner's wording (AC-M6-14): failureLine for the player, failureBanner for the level tools.
 import { describe, expect, it } from 'vitest';
 import type { SimResult } from '../../../src/physics/dynamic/simulation';
-import { failureBanner } from '../../../src/scoring/banner';
+import { failureBanner, failureLine } from '../../../src/scoring/banner';
 
 const base: SimResult = { outcome: 'lose', reason: 'vehicle_fell', duration: 3, peakUtilisation: {}, maxDeflection: 0, broken: [], failure: null };
 const names = (id: string) => (id === 'heavy-truck' ? 'heavy truck' : id);
@@ -62,5 +62,28 @@ describe('failureBanner', () => {
         names,
       ),
     ).toBe('The car fell into the gap.');
+  });
+});
+
+describe('failureLine: the player’s sentence', () => {
+  const truck = [{ id: 'truck', state: 'driving' as const }];
+  const line = (over: Partial<NonNullable<SimResult['failure']>>) => failureLine({ ...base, failure: failure(over) }, truck, names);
+
+  it('says what broke and how in plain words, with the vehicle’s position', () => {
+    expect(line({})).toBe('A wood piece was squeezed too hard and buckled when the truck was 62% of the way across.');
+    expect(line({ material: 'steel', mode: 'tension' })).toBe('A steel piece was pulled too hard and snapped when the truck was 62% of the way across.');
+    expect(line({ material: 'masonry', mode: 'compression' })).toBe('A stone piece was squeezed too hard and was crushed when the truck was 62% of the way across.');
+    expect(line({ material: 'cable', mode: 'tension' })).toBe('A cable was pulled too hard and snapped when the truck was 62% of the way across.');
+    expect(line({ material: 'road', mode: 'tension', vehicleXRatio: null })).toBe('A road piece was pulled too hard and snapped.');
+  });
+
+  it('says a soil anchor was pulled out of the ground', () => {
+    expect(line({ memberId: null, material: null, anchorId: 'A1', mode: 'anchor_pullout' })).toBe('A soil anchor was pulled out of the ground when the truck was 62% of the way across.');
+  });
+
+  it('keeps every other sentence', () => {
+    expect(line({ memberId: null, material: null, mode: 'mechanism' })).toMatch(/folded up/);
+    expect(failureLine(base, [{ id: 'car', state: 'hanging' }], names)).toBe('The car was left hanging off the edge.');
+    expect(failureLine({ ...base, outcome: 'win', reason: 'reached_goal' }, [], names)).toBeNull();
   });
 });

@@ -17,7 +17,7 @@ import { diagnose, type Diagnosis, type Focus } from './learning/diagnosis';
 import { finishes, GUIDE_LEVEL, guideStep, type GuideStep, type LastResult } from './learning/guide';
 import { guideParts, referenceOf } from './learning/solution';
 import { whyFacts, type WhyFacts } from './learning/why';
-import { failureBanner } from './scoring/banner';
+import { failureLine } from './scoring/banner';
 import { bestText } from './scoring/best';
 import { evaluateLevel } from './scoring/objectives';
 import { starStates, type StarState } from './scoring/stars';
@@ -358,7 +358,7 @@ export class Game {
       outcome: r.outcome ?? 'lose',
       reason: r.reason ?? 'timeout',
       vehicle: vehicleWord(vehicles[0]?.id ?? 'car'),
-      banner: failureBanner(r, vehicles, vehicleWord),
+      banner: failureLine(r, vehicles, vehicleWord),
       failure: f ? { memberId: f.memberId, anchorId: f.anchorId, material: f.material, mode: f.mode, utilisation: f.utilisation, vehicleXRatio: f.vehicleXRatio } : null,
       thresholds: sandbox || !this.level.stars ? null : { ...this.level.stars },
       canGoNext,
