@@ -37,12 +37,39 @@ function frame(a: Vec2, b: Vec2): { d: Vec2; n: Vec2; len: number } | null {
 
 const off = (p: Vec2, n: Vec2, k: number): Vec2 => ({ x: p.x + n.x * k, y: p.y + n.y * k });
 
-/** The pattern of a material over one piece of a member. */
+/** Overlays the material pattern or the near-limit marks on one piece. */
 function drawPattern(ctx: CanvasRenderingContext2D, m: DrawnMember, a: Vec2, b: Vec2): void {
-  if (!m.pattern) return;
+  if (!m.pattern && !m.nearLimit) return;
   const f = frame(a, b);
   if (!f) return;
   const w = m.width;
+  if (m.nearLimit) {
+    // Counted from the piece's start, so they go where it goes.
+    ctx.save();
+    ctx.globalAlpha = m.alpha * m.nearLimit.alpha;
+    ctx.fillStyle = m.nearLimit.colour;
+    const dashes = m.nearLimit.kind === 'dashes';
+    const inset = Math.min(8, f.len / 4);
+    const length = Math.min(dashes ? 7 : 4, f.len / 4);
+    const lean = dashes ? 0 : Math.min(w, f.len / 4);
+    const step = dashes ? 14 : 10;
+    const lower = off(a, f.n, -w / 2);
+    const upper = off(a, f.n, w / 2);
+    const { x, y } = f.d;
+    ctx.beginPath();
+    for (let t = inset; t + length + lean <= f.len - inset; t += step) {
+      const end = t + length;
+      ctx.moveTo(lower.x + x * t, lower.y + y * t);
+      ctx.lineTo(lower.x + x * end, lower.y + y * end);
+      ctx.lineTo(upper.x + x * (end + lean), upper.y + y * (end + lean));
+      ctx.lineTo(upper.x + x * (t + lean), upper.y + y * (t + lean));
+      ctx.closePath();
+    }
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+  if (!m.pattern) return;
   const [c0, c1] = m.detail;
   ctx.save();
   const band = (k: number, width: number, d: { colour: string; alpha: number }, dash: number[] = []) => {
