@@ -90,3 +90,7 @@ Recommendations first. You can answer in one line, such as "all as recommended" 
 12. **Allow Save a copy of the starter bridge?** *Recommend yes,* if the store change is small (the architect checks).
 
 Once you've answered, I'll draft phase 1's milestones and criteria for your approval, with the S2 revision as a separate small slice.
+
+## 8. Your answers (25 December)
+
+All as recommended except 8. **8:** surviving Extreme earns a confetti celebration (until a higher setting arrives); surviving Strong or Severe gets the held ending with the closest-call replay. Next: measure a phase 1 prototype, then criteria.
