@@ -117,3 +117,7 @@ Each has the design reviewer's recommendation.
 2. The main team reviews the "Experiment with this bridge" mock-up.
 3. The sandbox team writes milestones and acceptance criteria for phase 1. The main team reviews the shared parts.
 4. In parallel: the owner's manual check of S2, and the sandbox size clean-up, which may cover M18c's 540 bytes.
+
+## Round 2 (25 December)
+
+After the independent UX review: [round-2/README.md](../design/sandbox-disasters/round-2/README.md). A real earthquake-only collapse of a starter bridge at Severe, bridges that survive, the two-door landing, the copy rules, the settled shared points ("Try it in the sandbox", the colour key, the raise before M18c) and the decisions still open.

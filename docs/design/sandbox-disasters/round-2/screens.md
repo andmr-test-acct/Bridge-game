@@ -124,6 +124,8 @@ Pictures: [flow](screens-30-copy-flow-laptop.jpg), [Destroy it](screens-20-copy-
 
 ## 6. One colour key for load
 
+> **Superseded (25 December):** the user chose the main team's key: green, amber and red, with white stripes over 90%. See README.md §3. Kept for the record.
+
 Pictures: [key](screens-07-load-key-ipad.jpg). Matched to the main team's `08-one-meaning-for-red.jpg` (branch `claude/force-analysis-design`). **Provisional:** you haven't approved theirs.
 
 | Look | Words | Second cue | Share of capacity |
