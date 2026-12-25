@@ -9,12 +9,15 @@
 //   data-icon="tick"; there's none on the others.
 //   Icons are `svg[data-icon]`, as today.
 import { expect, type Page } from '@playwright/test';
-import { contrastRatio } from '../../../../src/render/looks';
+import { contrastRatio, deltaE2000 } from '../../../../src/render/looks';
 import { byTestId, clickAt, cost } from '../../../support/game';
+import { drawnStructure } from '../../../support/hook-m14';
 import { useDesign } from '../../../support/loop';
+import * as flags from '../../../support/guide-flag';
 import { STONE } from '../../m22/support/saves';
 import { openHook, boot, inBuild, seed } from '../../s01/ui';
 import { overBudgetDesign, press, type Box, type View } from '../../m20/support/toolbar';
+import { onPiece } from './forces-page';
 import { say, T } from './toolbar-words';
 
 export const FOUR = ['road', 'wood', 'steel', 'cable'] as const;
@@ -22,6 +25,9 @@ export const FIVE = [...FOUR, 'masonry'] as const;
 export const ROW_1 = ['levels-button', 'grid-size', 'help-button', 'hint-button', 'analysis-toggle', 'test-speed', 'test-start'];
 export const ROW_1_SANDBOX = ['levels-button', 'grid-size', 'analysis-toggle', 'vehicle-picker', 'test-speed', 'test-start'];
 export const row2 = (materials: readonly string[]) => ['undo', 'redo', 'clear-design', 'tool-build', 'tool-select', 'tool-erase', ...materials.map((m) => `material-${m}`), 'lay-road', 'mirror-toggle', 'cancel-placement'];
+
+/** Force Analysis opens on How hard?, as for a new player, not on the view the shared openers choose. Call before the page opens. */
+export const startAsNew = (page: Page) => (flags as { keepForces?: (page: Page) => void }).keepForces?.(page);
 
 /** A sandbox save with all five materials. */
 export async function openFive(page: Page, url: string): Promise<void> {
@@ -167,3 +173,40 @@ export const drawnControls = (page: Page): Promise<Drawn[]> =>
         };
       });
   });
+
+const near = (c: string, to: string) => deltaE2000(c, to) < 9;
+/** The game's grape, and Where's dark orange as drawn. */
+const [GRAPE, ORANGE] = ['#5a2d82', '#b34f00'];
+/**
+ * What's drawn round a piece, read straight across it on both sides, at the spot along it that's clearest of the others: a purple line with white beside
+ * it, whether it's close (the purple starts within 7 px of the piece's edge), and a dark orange one.
+ */
+export async function roundPiece(page: Page, id: string): Promise<{ purple: boolean; white: boolean; close: boolean; orange: boolean }> {
+  const m = (await drawnStructure(page)).members.find((x) => x.id === id)!;
+  const mid = await onPiece(page, id);
+  const length = Math.hypot(m.to.x - m.from.x, m.to.y - m.from.y);
+  const n = { x: (m.to.y - m.from.y) / length, y: -(m.to.x - m.from.x) / length };
+  const r = 24;
+  const p = await picture(page, { x: Math.round(mid.x) - r, y: Math.round(mid.y) - r, width: 2 * r, height: 2 * r });
+  const sides = [1, -1].map((s) =>
+    Array.from({ length: 2 * (r - 2) - Math.ceil(m.width) }, (_, i) => {
+      const d = m.width / 2 + i / 2;
+      return hexOf(at(p, Math.round(r + s * n.x * d), Math.round(r + s * n.y * d)));
+    }),
+  );
+  const found = sides.map((line) => {
+    const purple = line.findIndex((c) => near(c, GRAPE));
+    const by = purple < 0 ? [] : line.slice(Math.max(0, purple - 8), purple + 16);
+    return { purple: purple >= 0, white: by.some((c) => contrastRatio(c, '#ffffff') < 1.12), close: purple >= 0 && purple <= 14, orange: line.some((c) => near(c, ORANGE)) };
+  });
+  const both = (k: 'purple' | 'white' | 'close') => found.every((f) => f[k]);
+  return { purple: both('purple'), white: both('white'), close: both('close'), orange: found.some((f) => f.orange) };
+}
+/** The colours of a joint's ring, read upwards and to the sides. */
+export async function roundJoint(page: Page, id: string): Promise<{ purple: boolean; orange: boolean }> {
+  const j = (await drawnStructure(page)).joints.find((x) => x.id === id)!;
+  const r = Math.ceil(j.radius) + 14;
+  const p = await picture(page, { x: Math.round(j.at.x) - r, y: Math.round(j.at.y) - r, width: 2 * r, height: 2 * r });
+  const up = Array.from({ length: 14 }, (_, i) => hexOf(at(p, r, r - Math.floor(j.radius) + 2 - i)));
+  return { purple: up.some((c) => near(c, GRAPE)), orange: up.some((c) => near(c, ORANGE)) };
+}
