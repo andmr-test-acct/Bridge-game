@@ -21,7 +21,7 @@ import { guideParts, referenceOf } from './learning/solution';
 import { whyFacts, type WhyFacts } from './learning/why';
 import { failureLine } from './scoring/banner';
 import { bestText } from './scoring/best';
-import { engineerText, hasBadge } from './scoring/engineer';
+import { BADGE_EARNED, engineerText, hasBadge } from './scoring/engineer';
 import { evaluateLevel } from './scoring/objectives';
 import { starStates, type StarState } from './scoring/stars';
 import { SandboxStore, type SandboxStorage } from './sandbox/store';
@@ -194,6 +194,8 @@ export class Game {
   private introAsked = false;
   /** What the last result unlocked. */
   private earned: Intro | null = null;
+  /** The badge card's words, from the result that earned a level's badge until the card is closed. */
+  private badge = '';
   /** Where you've just built below the road for the first time. */
   private found: Vec2 | null = null;
   /** Help is open. */
@@ -323,6 +325,7 @@ export class Game {
     this.clearConfirm = false;
     this.builder.cancel();
     this.analysis.setOpen(false, false);
+    if (this.introShown) this.dropIntro(); // you've read it, or don't want to (AC-M23-27)
     this.result = null;
     this.resultScene = null;
     this.test = new TestSession(this.vehicleLevel, this.editor.design, this.startSpeed);
@@ -367,6 +370,7 @@ export class Game {
     const evaluation = sandbox ? null : evaluateLevel({ level, design, result: r, cost, hintsUsed, assisted });
     const passed = evaluation ? evaluation.passed : r.outcome === 'win';
     const stars = evaluation?.stars ?? 0;
+    const hadBadge = this.levelList().some((l) => l.badge);
     const openBefore = PACKS.map((p) => packOpen(p, this.progress));
     const hadStar = this.progress.stars(this.level.id) >= 1;
     const toured = this.tourOn; // before the result gives the level a star
@@ -375,6 +379,7 @@ export class Game {
     if (this.place.kind === 'level' && evaluation) this.progress.recordResult(this.level.id, { stars, cost, design, assisted });
     this.bestLine = passed && this.place.kind === 'level' ? bestText(cost, assisted, bestBefore, bestCost()) : '';
     this.engineerLine = passed && this.place.kind === 'level' ? engineerText(this.level.engineerCost, stars, assisted, bestBefore, bestCost()) : '';
+    this.badge = this.engineerLine !== BADGE_EARNED ? '' : hadBadge ? WORDS.badge.text : WORDS.badge.first;
     const opened = PACKS.find((p, i) => !openBefore[i] && packOpen(p, this.progress));
     const next = this.place.kind === 'level' ? this.place.index + 1 : -1;
     // Next stays inside the pack (M18, AC-M18-03): Last crossing never leads into the second pack.
@@ -389,7 +394,7 @@ export class Game {
       outcome: r.outcome ?? 'lose',
       reason: r.reason ?? 'timeout',
       vehicle: vehicleWord(vehicles[0]?.id ?? 'car'),
-      banner: failureLine(r, vehicles, vehicleWord),
+      banner: failureLine(r, vehicles, vehicleWord, { members: design.members, at: this.editor.positions(), road: roadLevel(level) }),
       failure: f ? { memberId: f.memberId, anchorId: f.anchorId, material: f.material, mode: f.mode, utilisation: f.utilisation, vehicleXRatio: f.vehicleXRatio } : null,
       thresholds: sandbox || !this.level.stars ? null : { ...this.level.stars },
       canGoNext,
@@ -415,7 +420,7 @@ export class Game {
       const shown = this.result;
       this.cardTimer = setTimeout(() => {
         this.cardTimer = null;
-        if (this.result === shown && !this.cardView) this.openCard(this.level.id, 'result');
+        if (this.result === shown && !this.cardView && !this.badge) this.openCard(this.level.id, 'result');
       }, CARD_DELAY_MS);
     }
     this.resultScene = new ResultScene(t, t.design);
@@ -701,10 +706,11 @@ export class Game {
   // ---- what's new (M23) ----
 
   /** The one thing that may show now: each waits for those above it (AC-M23-17). */
-  private get news(): 'help' | 'guide' | 'demo' | 'intro' | 'unlock' | 'discovery' | 'support' | 'offer' | null {
+  private get news(): 'help' | 'guide' | 'demo' | 'intro' | 'badge' | 'unlock' | 'discovery' | 'support' | 'offer' | null {
     // Help and the demo it plays are asked for, so they go over anything else in Build.
     if (this.helpOpen) return 'help';
     if (this.demoAsked) return 'demo';
+    if (this.result && this.badge) return this.cardView ? null : 'badge';
     if (this.tourShown) return 'guide';
     if (this.result) return this.earned && 'unlock';
     if (this.screen !== 'build' || this.test || this.analysis.open) return null;
@@ -815,6 +821,26 @@ export class Game {
     if (!this.introHere) return;
     this.introAsked = true;
     this.builder.selection = null;
+    this.emit('change');
+  }
+
+  /** The pieces of the scene that the card rings: not a pier once it's bought, nor a support once the card's own material hangs from one (AC-M23-28). */
+  get introRings(): string[] {
+    const { rings = [], unlock } = this.introShown ?? {};
+    const { members } = this.editor.design;
+    if (members.some((m) => m.material === unlock && (rings.includes(m.a) || rings.includes(m.b)))) return [];
+    return rings.filter((id) => !this.editor.isPierBought(id));
+  }
+
+  /** The card for the badge this result earned, and its button's words: "Next" when it brings up what's unlocked (AC-M23-24). */
+  get badgeCard(): { title: string; text: string; button: string } | null {
+    return this.news === 'badge' ? { title: WORDS.badge.title, text: this.badge, button: this.earned ? WORDS.next : WORDS.badge.close } : null;
+  }
+
+  /** The badge card's button. What waited for it comes now: the unlock, the guide's last card, or the real bridge's card. */
+  closeBadge(): void {
+    this.badge = '';
+    if (this.result?.firstPass) this.openCard(this.level.id, 'result');
     this.emit('change');
   }
 

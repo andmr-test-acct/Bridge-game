@@ -982,6 +982,10 @@
 #ui .result-panel:has(.badge) {
   grid-template-columns: 39.5% minmax(0, 1fr);
 }
+/* The gap from the engineer's cost fits on two lines (AC-M23-23). */
+#ui .result-panel:has([data-testid='result-engineer']:not(.new, [hidden])) {
+  grid-template-columns: fit-content(44%) minmax(0, 1fr);
+}
 #ui .result-left .badge {
   right: -4px;
   top: 25px;
@@ -2148,7 +2152,13 @@
 
 /* What's new (M23): a level's card and "Unlocked" at the top of the scene, the rings, the burst and its message, and a support's card. */
 #ui .intro-card { display: flex; align-items: center; gap: 14px; width: fit-content; max-width: 720px; }
-#ui .intro-card.unlock { max-width: 560px; border-left: 2px solid var(--ink); }
+/* Something earned (AC-M23-24 to 26): rays from behind the picture, paper confetti along the edges, and what falls over the scene. */
+#ui .intro-card.party { max-width: 700px; padding: 12px 22px; gap: 20px; border: 3px solid var(--ink); background: radial-gradient(circle at 81px 50%, #0000 90px, #fff3c4 250px), repeating-conic-gradient(at 81px 50%, #ffe08a 0 9deg, #fff3c4 0 18deg); }
+#ui .party b { font-size: 23px; line-height: 1.2; }
+#ui .party .badge { position: static; flex: none; width: 118px; height: 118px; }
+#ui .party .badge svg { width: 100%; border: 0; background: none; }
+#ui .party s { position: absolute; width: 11px; height: 5px; }
+#ui .celebration { position: fixed; inset: 0; z-index: 10; width: 100%; height: 100%; pointer-events: none; }
 #ui .intro-card svg { flex: none; width: 122px; border: 2px solid var(--ink); border-radius: 8px; background: #dce9f5; }
 #ui .intro-card p { margin: 3px 0 0; font-size: 17px; }
 #ui .intro-card i, #ui .help i { padding: 1px 8px; border-radius: 9px; background: var(--grape); color: #fff; font: 700 12px/1.4 system-ui, sans-serif; }
@@ -2165,6 +2175,12 @@
 @keyframes burst { from { transform: scale(.2); } }
 #ui [data-point]:disabled { opacity: 0.75; }
 #ui .demo-card { max-width: 600px; border-left: 2px solid var(--ink); }
+#ui .demo-card h2 { margin: 0; font-size: 21px; }
+#ui .demo-card [role=status] { min-height: 72px; }
+#ui .demo-row { display: flex; align-items: center; gap: 8px; }
+#ui .demo-row span { display: flex; gap: 8px; margin: auto; }
+#ui .demo-row i { width: 8px; height: 8px; border: 2px solid; border-radius: 50%; }
+#ui .demo-row .on { background: var(--grape); }
 #ui .demo-card b { font-weight: 800; }
 #ui .demo-card div b { font-size: 17px; }
 #ui .demo-card p { margin: 2px 0; font-size: 16px; }

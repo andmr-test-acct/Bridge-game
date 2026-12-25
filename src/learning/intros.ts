@@ -11,7 +11,7 @@ export interface Intro {
   /** Earlier levels that have it already and don't need it. */
   early?: string[];
   title: string;
-  /** At most 110 characters. */
+  /** At most 140 characters. */
   text: string;
   /** An SVG without words in it, for a screen reader to skip. */
   picture: string;
@@ -19,6 +19,8 @@ export interface Intro {
   rings?: string[];
   /** The material it unlocks: "Try it" picks it, and passing the level before says that it's yours. */
   unlock?: MaterialId;
+  /** What's good about that material, when you earn it. */
+  earned?: string;
   /** The demo plays by itself before this card (AC-M23-12). */
   demo?: boolean;
 }
@@ -41,7 +43,7 @@ export const INTROS: Intro[] = [
     introduces: [],
     demo: true,
     title: 'Your turn',
-    text: 'Same steps as before: lay the road, add triangles, join their tops. This gap is longer, so build taller.',
+    text: 'This gap is longer, so build taller. Lay the road first, then the triangles. Turn on Mirror to do it faster.',
     picture: TRIANGLES,
   },
   {
@@ -49,7 +51,8 @@ export const INTROS: Intro[] = [
     introduces: ['material:steel'],
     unlock: 'steel',
     title: 'Steel',
-    text: 'Stronger than wood, but heavier and three times the price. You can mix them in one bridge.',
+    text: "Stronger than wood, but heavier and three times the price. Mix them as you like. It's a long gap, so lay the road first and turn on Mirror.",
+    earned: "It's much stronger than wood",
     picture: picture(bar('M8 20Q50 40 92 20', wood.colour) + shape(`M44 25${WEIGHT}`, INK) + bar('M8 58H92', steel.colour) + shape(`M28 53${WEIGHT}M44 53${WEIGHT}M60 53${WEIGHT}`, INK)),
   },
   {
@@ -64,9 +67,9 @@ export const INTROS: Intro[] = [
   {
     level: 'river-crossing',
     introduces: ['pier'],
-    rings: ['P2'],
+    rings: ['P1', 'P2', 'P3'],
     title: 'Piers',
-    text: 'A pier is a support you can buy. Tap its price tag, then join your road to its top.',
+    text: 'A pier is a support you can buy: tap its price tag. Buy one or two first, lay the road across them, then build the rest.',
     picture: picture(shape('M-4 48H104V80H-4z', '#37b6e6') + shape('M42 26H58V80H42z', '#c4c4d0') + bar('M-4 24H104', road.colour) + dot(50, 24)),
   },
   {
@@ -75,7 +78,8 @@ export const INTROS: Intro[] = [
     rings: ['H1', 'H2'],
     unlock: 'cable',
     title: 'Cable',
-    text: "A cable can pull, but it can't push. Use it to hang the road from the high rock.",
+    text: "A cable can pull, but it can't push. Lay the road, then hang it from the high rock. Mix in other materials to find the best bridge.",
+    earned: 'It holds a road up by pulling',
     picture: picture(shape('M-4-4H20V44H28V80H-4z', '#8d8d9b') + bar('M28 50H104', road.colour) + '<path d="M20 8L52 50M20 8L78 50"/>' + dot(20, 8) + dot(52, 50) + dot(78, 50)),
   },
   {
@@ -116,7 +120,12 @@ export const WORDS = {
   tryIt: 'Try it',
   gotIt: 'Got it',
   again: "What's new here?",
-  earned: "You've earned a new material. Try it on the next level.",
+  badge: {
+    title: "You earned the engineer's badge!",
+    first: 'You built it for as little as our engineer did. Every level has a badge: can you match the engineer again?',
+    text: 'You matched our engineer: a bridge that holds, for the least money.',
+    close: 'Great',
+  },
   discovery: "You're building below the road!",
   pierBought: 'Pier bought. Join your road to its top.',
   soft: { title: 'Soft ground support.', text: `${HOLD}It pulls out if it carries more than {n} kN.` },
@@ -124,13 +133,15 @@ export const WORDS = {
   pier: { title: 'Pier.', text: 'Join your road to its top. To sell it, tap it with Erase.' },
   pierPrice: 'Piers cost more in deeper water.',
   pierSell: 'To sell one, tap it with Erase.',
-  /** `control` is the test ID of the button that a part is about. */
+  demoTitle: 'Three ways to build faster',
+  /** `control` is the test ID of the button that a part is about. As by mouse; `demoFor` gives a finger's words. */
   demo: [
-    { title: 'Build both sides at once.', text: 'Press Mirror. Each piece you place appears on the other side too.', control: 'mirror-toggle' },
-    { title: 'Take it back.', text: 'Not what you wanted? Press Undo.', control: 'undo' },
-    { title: 'Bring it back.', text: 'Changed your mind? Press Redo.', control: 'redo' },
+    { title: 'Mirror: build both sides at once.', text: 'Press Mirror. Each piece you place appears on the other side too. Press Escape to stop building.', control: 'mirror-toggle' },
+    { title: 'Undo: take it back.', text: 'Not what you wanted? Press Undo.', control: 'undo' },
+    { title: 'Redo: bring it back.', text: 'Changed your mind? Press Redo.', control: 'redo' },
   ],
   skip: 'Skip',
+  back: 'Back',
   playAgain: 'Play again',
   startBuilding: 'Start building',
   next: 'Next',
@@ -186,8 +197,17 @@ export const LEARNED: { level: string; title: string; text: string; picture?: st
   { level: 'stone-arch', title: 'Stone', text: "Strong when it's squeezed" },
 ];
 
-/** The words with the button they name in bold. */
-export const bold = (text: string): string => text.replace(/Mirror|Undo|Redo|Hint/, '<b>$&</b>');
+/** The card for a material you've just earned (AC-M23-25). */
+export const earnedWords = ({ title, earned }: Intro) => ({
+  title: `Well done! You've unlocked ${title.toLowerCase()}.`,
+  text: `${earned ? `${earned}, and it` : 'It'}'s yours from now on. Try it on the next level.`,
+});
+
+/** The demo's words by touch: there's no Escape key there. */
+export const demoFor = (text: string, pointerType: string): string => (pointerType === 'mouse' ? text : text.replace('Press Escape', 'Tap Cancel').replaceAll('Press', 'Tap'));
+
+/** The words with the buttons and keys they name in bold. */
+export const bold = (text: string): string => text.replace(/Mirror|Undo|Redo|Hint|Escape|Cancel/g, '<b>$&</b>');
 
 /** "Tap" as it's written, or "click" for a mouse. */
 export const forPointer = (text: string, pointerType: string): string => (pointerType === 'mouse' ? text.replace(/\btap\b/g, 'click').replace(/\bTap\b/g, 'Click') : text);

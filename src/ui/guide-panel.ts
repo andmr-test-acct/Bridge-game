@@ -32,8 +32,8 @@ export function mountGuidePanel(root: HTMLElement, game: Game): GuidePanel {
     const shown = game.tourShown;
     const greeting = game.tourGreeting;
     welcome.hidden = !greeting;
-    // Out of sight behind Help and the demo, but keeping its place, so the view doesn't move.
-    const away = game.helpOpen || game.demoShown;
+    // Out of sight behind Help, the demo and the badge's card, but keeping its place, so the view doesn't move.
+    const away = game.helpOpen || game.demoShown || !!game.badgeCard;
     welcome.style.visibility = card.style.visibility = away ? 'hidden' : '';
     // Beside a result, Explain takes the card's room; the outline stays.
     card.hidden = !shown || greeting || !!(game.result && game.explanation) || game.compareOpen;
