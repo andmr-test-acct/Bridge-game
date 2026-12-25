@@ -65,6 +65,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-25 | The user | **Phase 1 order:** A+B (the engine; one set of criteria, two PRs, B after Force Analysis), then C (Destroy it), then **the monster brought forward**, then D (the landing), then **E (from the campaign) last**. Plan: `docs/sandbox/phase1-plan.md`, **approved by the user**; S3 (A+B) criteria drafted next |
 | 2026-12-25 | The user | **S3 criteria approved as recommended** (`docs/acceptance/S3-disaster-engine.md`, after the main lane's review): slices named S3 (engine) to S7; the AC-S3-06 wording, with one event explanation replacing the longer ones and no building advice; the thin-margin guard (at least 470 of 480 press frames at Severe); phase 1's share of 30,000 bytes over 459,356 |
 | 2026-12-25 | The user | **AC-S3-06 revised:** the event explanation keeps "while the bridge was carrying the car" only when the vehicle was on the bridge (found by the test writer). **S3 tests approved** (`claude/s3-tests`, written by Claude's test-writer agent while Codex was out of usage; review in `docs/sandbox/reviews/s3-tests-review-1.md`) |
+| 2026-12-25 | Shared (the user, in the main coordinator's chat) | **Wording:** Force Analysis now says "stretched", not "pulled", for a piece in tension. Use "stretched" in all new sandbox text |
 
 ## Still open
 - Nothing to decide now.
