@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../../support/free-build';
 // Browser helpers for the replay fix (AC-M19-25 and 27): open one of the two heavy runs, and time an action on a real clock.
 import { expect, type Page } from '@playwright/test';
 import { byTestId } from '../../../support/game';
@@ -37,7 +38,7 @@ export async function openHeavy(page: Page, url: string, size: Size, which: Heav
   }
   await page.setViewportSize(size);
   await openApp(page, url);
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   await byTestId(page, 'vehicle-picker').selectOption('heavy-truck');
   const design = largeSandbox();
   expect([design.joints.length, design.members.length], 'fixture check: the baseline’s size').toEqual([110, 270]);

@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // Revised 2026-12-08 for AC-M14-33: the level-select key line's "◐" is a star-half icon (an svg), so the text reads "Earned with help: pass on your own to fill it in.".
 // M13 acceptance: the level's number and name (AC-M13-04), the result panel points you forward (AC-M13-14), and stars
 // read at a glance (AC-M13-15).
@@ -28,6 +29,7 @@ const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
 // ---- AC-M13-04 ----
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M13-04: the top bar reads "Level {n} · {name}" on the main levels, "Sandbox" in the sandbox, and a custom level’s name', async ({ page }) => {
   await openApp(page, build.url());
   await startLevelById(page, 'first-crossing');
@@ -40,7 +42,7 @@ test('AC-M13-04: the top bar reads "Level {n} · {name}" on the main levels, "Sa
   await expect(byTestId(page, 'level-title')).toHaveText('Level 10 · Last crossing');
   await byTestId(page, 'levels-button').click();
   await byTestId(page, 'level-select-back').click();
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   await expect(byTestId(page, 'level-title')).toHaveText('Sandbox');
   const custom = loadFixture<{ name: string }>('levels/m6-valid.json');
   await openLevel(page, build.url(), custom);

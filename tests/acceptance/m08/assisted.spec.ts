@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // Revised 2026-12-08 for AC-M14-36: stars are SVGs with no text (AC-M8-08 said the text of a star is ★ or ☆), so each star holds one svg and no text.
 // M8 acceptance: passing with help and semi-solid stars (AC-M8-08), the result panel and level select with M7's
 // Revised 2026-11-30 for AC-M13-15: a tile never passed shows "Not played yet" in place of three empty stars (decision 7).
@@ -194,6 +195,7 @@ test('AC-M8-23: the assist note says why passes count as assisted: the visit fir
 // ---- AC-M8-16 ----
 
 // Decision 8: "Hints used: N of 4" shows only when at least one hint was revealed, and never in the sandbox.
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M8-16: "Hints used: N of 4" shows when hints have been revealed on the level, and is hidden when none have been, and in the sandbox', async ({ page }) => {
   test.setTimeout(120_000);
   await openApp(page, build.url());
@@ -217,7 +219,7 @@ test('AC-M8-16: "Hints used: N of 4" shows when hints have been revealed on the 
 
   await byTestId(page, 'result-levels').click();
   await byTestId(page, 'level-select-back').click();
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   const warren = loadFixture<{ members: { material: string }[] }>('designs/balance-warren.json');
   for (const m of warren.members) if (m.material === 'wood') m.material = 'steel';
   await useDesign(page, warren);

@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M19b2 acceptance: the guide is shown once, and you can bring it back (AC-M19-19).
 //
 // Contract: tests/acceptance/m19/support/guide.ts. "finished" is First crossing passed, so bridge-game.guide is "done" from the
@@ -27,6 +28,7 @@ const reload = async (page: Page) => {
   await startLevelById(page, 'first-crossing');
 };
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M19-19: only First crossing shows it: not Wider gap, nor the sandbox', async ({ page }) => {
   await openFirstCrossing(page, build.url());
   await expectGuide(page, 1, ROAD);
@@ -36,7 +38,7 @@ test('AC-M19-19: only First crossing shows it: not Wider gap, nor the sandbox', 
   await expect(panel(page)).toBeHidden();
   await expect(again(page)).toBeHidden();
   await page.goto(build.url());
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   await expect(byTestId(page, 'test-start'), 'fixture check: in the sandbox').toBeVisible();
   await expect(welcome(page)).toBeHidden();
   await expect(panel(page)).toBeHidden();

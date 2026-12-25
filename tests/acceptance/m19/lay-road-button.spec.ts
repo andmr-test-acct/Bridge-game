@@ -84,6 +84,7 @@ test('AC-M19-06: "Clear the structure" (the road is kept) leaves Lay road disabl
   await expectEnabled(page, 'after Clear everything');
 });
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M19-06: offered in the sandbox; on the Stone arch it is there but disabled, with the puzzle title', async ({ page }) => {
   await openForToolbar(page, build.url(), 'laptop', 'sandbox');
   await expectEnabled(page, 'the sandbox');

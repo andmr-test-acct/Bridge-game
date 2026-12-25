@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M20a acceptance: where everything in the toolbar is (AC-M20-17), and that its words are the ones the game's texts use (AC-M20-25).
 // Contract: support/toolbar.ts and support/toolbar-labels.ts.
 import { expect, test, type Page } from '@playwright/test';
@@ -32,6 +33,7 @@ for (const view of MAIN_VIEWS) {
   test.describe(view.name, () => {
     test.use(contextOf(view));
 
+    // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
     test(`AC-M20-17: ${view.name}: two rows in the agreed order, the title after Levels, the budget under Test; the sandbox and a world level too`, async ({ page }) => {
       await openToolbar(page, build.url(), 'river-crossing');
       const boxes = await controlBoxes(page);
@@ -45,7 +47,7 @@ for (const view of MAIN_VIEWS) {
 
       await byTestId(page, 'levels-button').click();
       await byTestId(page, 'level-select-back').click();
-      await byTestId(page, 'menu-sandbox').click();
+      await openFreeBuild(page);
       await expect(byTestId(page, 'levels-button')).toHaveText('Menu');
       const sandbox = await controlBoxes(page);
       expectRows(sandbox, row1('vehicle-picker'), row2(FOUR), 'the sandbox');

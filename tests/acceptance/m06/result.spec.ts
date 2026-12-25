@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M6 acceptance: over budget (AC-M6-12), the result panel and the automatic return to Build (AC-M6-13), and the
 // Revised 2026-11-30 for AC-M13-04: the result title holds the level ("result-level") and the status ("result-status").
 // failure banner (AC-M6-14).
@@ -89,9 +90,10 @@ test('AC-M6-13: every way out of the panel returns to Build exactly as it was be
   expect(await design(page)).toEqual(before.design);
 });
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M6-13: the starting speed and vehicle choice are kept; the sandbox panel has no stars', async ({ page }) => {
   await openApp(page, build.url());
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   const warren = fixtureDesign('balance-warren.json');
   for (const m of warren.members) if (m.material === 'wood') m.material = 'steel';
   await useDesign(page, warren);

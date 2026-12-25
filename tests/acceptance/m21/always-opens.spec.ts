@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M21 acceptance: the game always starts, and every level always opens (AC-M21-02).
 //
 // Contract (docs/acceptance/M21-save-resilience.md): a seeded `localStorage`; data-testid="storage-notice" for the words;
@@ -56,12 +57,13 @@ const CASES = [
 const openCase = async (page: Page, id: string | null) => {
   if (id) await openById(page, id);
   else {
-    await byTestId(page, 'menu-sandbox').click();
+    await openFreeBuild(page);
     await expect.poll(() => screen(page)).toBe('build');
   }
 };
 
 for (const c of CASES) {
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test(`AC-M21-02: a saved piece on an unknown joint, on ${c.where}: it opens empty with its toolbar, and you can build, test, leave and come back`, async ({ page }) => {
     const errors = pageErrors(page);
     await seed(page, save(c.levels));
@@ -80,6 +82,7 @@ for (const c of CASES) {
     expect(errors).toEqual([]);
   });
 
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test(`AC-M21-02: on ${c.where}, the notice says so, and goes when you change the design`, async ({ page }) => {
     await seed(page, save(c.levels));
     await start(page, build.url());
@@ -90,6 +93,7 @@ for (const c of CASES) {
     await expect(notice(page)).toBeHidden();
   });
 
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test(`AC-M21-02: on ${c.where}, the notice goes when you leave the level`, async ({ page }) => {
     await seed(page, save(c.levels));
     await start(page, build.url());

@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 import { expect, test, type Page } from '@playwright/test';
 import { fastForwardUntil } from '../../support/clock';
 import { byTestId, cost, useTestBuild } from '../../support/game';
@@ -23,9 +24,10 @@ async function costAlone(page: Page) {
   }
 }
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-16: only named saves hide the budget, even over it and after undo', async ({ page }) => {
   await boot(page, build.url(), seed([{ budget: 1 }]), cleared);
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   await expect(byTestId(page, 'hud-budget')).toHaveText('$10,000');
   await menu(page);
   await startLevel(page, 1);

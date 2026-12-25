@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M7 acceptance: the replay opens from the result panel (AC-M7-09), leaving it (AC-M7-07), and saved data
 // Revised 2026-11-30 for AC-M13-12 (a 1 s play-on after a win) and AC-M13-13 (the scene behind the result panel shows the moment of failure, and shows it again on leaving the replay).
 // (AC-M7-15).
@@ -82,9 +83,10 @@ test('AC-M7-09: with Slow-mo chosen as the starting speed, a win replays at 0.25
 });
 
 // Assumes decision 4: Replay is offered after every result, wins included.
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M7-09: Replay is offered in the sandbox', async ({ page }) => {
   await openApp(page, build.url());
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   await useDesign(page, warrenDesign('steel'));
   await runTest(page);
   await expect(byTestId(page, 'result-replay')).toBeVisible();
