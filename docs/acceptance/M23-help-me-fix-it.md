@@ -1,8 +1,8 @@
 # M23: "Help me fix it", Acceptance Criteria
 
-**Status: draft 2, 2026-12-25. Not fully approved.** Written on `claude/help-me-fix-criteria`, against `claude/bridge-m23-build` at 658552d. No tests, nothing built.
-**The user's answers, 2026-12-25:** the look and words yes; hints instead of exact advice; the button over budget too, in general words; it leads and the hint offer moves to three falls; build without Explain's side panel, and change it if they don't like it; the size and the changed criteria yes. **Still to confirm:** the new second-fall words and Show me a hint (end of this file).
-**Next:** that answer, then tests, then the build. It's built after PR #127 and before new players try the game.
+**Status: approved by the user, 2026-12-25** (in this chat), with the changes to approved criteria and tests listed below. Written on `claude/help-me-fix-criteria`, against `claude/bridge-m23-build` at 658552d. No tests, nothing built.
+**The user's answers, 2026-12-25:** the look and words yes; hints instead of exact advice; the button over budget too, in general words; it leads and the hint offer moves to three falls; build without Explain's side panel, and change it if they don't like it; the size and the changed criteria yes. Then, on draft 2: yes to the second-fall words and Show me a hint.
+**Next:** the tests, then the build, in other chats. It's built after PR #127 and before new players try the game.
 **Brief:** `docs/ideas/help-me-fix-it-planning-prompt.md`; this file replaces its "exact after the second fall". **Pictures** (the real game, rough version): `docs/design/help-me-fix/`. Where a picture and a criterion differ, the criterion wins.
 
 **Goal:** after a fall, one button tells you what to try next, in plain words, and what it tells you is true.
@@ -210,6 +210,5 @@ Found by searching; the tests chat checks it before writing. No test is dropped 
 
 Only looked for by name, so they may not need a change: `m20/win-panel.spec.ts`, `m17/win-panel.spec.ts`, `m14/stars-pop.spec.ts`, `m20/support/toolbar-labels.ts`. `tools/probe.ts` prints a card's title and will print the new Why title.
 
-## To confirm
-1. **The second fall's words, and Show me a hint** (hints 1 and 2 together, because hint 2 is the one that answers the fall). *Recommended: yes.*
-2. **Help** (not part of this): what isn't right about it? It stays as it is until the user says.
+## Still open
+**Help** (not part of this): the user hasn't said yet what isn't right about it. It stays as it is until they do.
