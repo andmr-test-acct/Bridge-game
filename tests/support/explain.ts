@@ -1,9 +1,11 @@
-// Helpers for M9 browser tests (physics explanations): opening a diagnosis fixture as a custom level, opening the
-// side panel from the result panel or the replay, and the layout checks (boxes that mustn't overlap).
+// Helpers for M9 browser tests (physics explanations): opening a diagnosis fixture as a custom level, opening Help me fix it
+// from the result panel or the replay, and the layout checks (boxes that mustn't overlap).
+// Revised 2026-12-25 (M23, Help me fix it; the user agreed): Help me fix it takes the place of Explain and its side panel, and Open Force
+// Analysis, on its step Where, that of See it.
 import { expect, type Locator, type Page } from '@playwright/test';
 import { diagnosisFixture, type FixtureName } from './diagnosis';
 import { byTestId, openLevel } from './game';
-import { explanation, type ExplanationInfo } from './hook-m09';
+import { fixInfo, type FixInfo } from './hook-m09';
 import { runTest } from './loop';
 
 export type Box = { x: number; y: number; width: number; height: number };
@@ -30,15 +32,32 @@ export async function failFixture(page: Page, url: string, name: FixtureName, si
   return { fx, r };
 }
 
-export const panel = (page: Page) => byTestId(page, 'explain-panel');
+export const panel = (page: Page) => byTestId(page, 'fix-panel');
 
-/** Press Explain (result panel or replay bar) and wait for the side panel. */
-export async function openExplain(page: Page, from: 'result' | 'replay' = 'result'): Promise<ExplanationInfo> {
-  await byTestId(page, from === 'result' ? 'result-explain' : 'replay-explain').click();
+/** Press Help me fix it (result panel or replay bar) and wait for the strip. */
+export async function openFix(page: Page, from: 'result' | 'replay' = 'result'): Promise<FixInfo> {
+  await byTestId(page, `${from}-fix`).click();
   await expect(panel(page)).toBeVisible();
-  const e = await explanation(page);
-  expect(e, 'getExplanation() while the panel is open').not.toBeNull();
-  return e!;
+  const f = await fixInfo(page);
+  expect(f, 'getFix() while the strip is open').not.toBeNull();
+  return f!;
+}
+
+/** From the result: Help me fix it, Where, Open Force Analysis. */
+export async function openForces(page: Page): Promise<FixInfo> {
+  const f = await openFix(page);
+  await byTestId(page, 'fix-where').click();
+  await byTestId(page, 'fix-more').click();
+  await expect(byTestId(page, 'analysis-bar')).toBeVisible();
+  return f;
+}
+
+/** "What happened" and the physics, under Why. */
+export async function physicsText(page: Page): Promise<string> {
+  await byTestId(page, 'fix-why').click();
+  await byTestId(page, 'fix-more').click();
+  await expect(byTestId(page, 'fix-physics')).toBeVisible();
+  return byTestId(page, 'fix-physics').innerText();
 }
 
 /** The box of a visible element, or null when it isn't shown. */
@@ -46,7 +65,7 @@ export async function boxOf(l: Locator): Promise<Box | null> {
   return (await l.isVisible()) ? await l.boundingBox() : null;
 }
 
-/** The side panel overlaps none of these (those that are shown). */
+/** The strip overlaps none of these (those that are shown). */
 export async function expectPanelClear(page: Page, others: Record<string, Locator>, where: string) {
   const p = (await boxOf(panel(page)))!;
   expect(p, `${where}: the panel is shown`).not.toBeNull();

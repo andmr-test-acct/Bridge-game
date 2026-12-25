@@ -1,3 +1,4 @@
+// Revised 2026-12-25 (M23, Help me fix it; the user agreed): nothing is in the right rail any more; the strip is in the bottom band.
 import { openFreeBuild } from '../../support/free-build';
 // M19a revision (slice 2), 2026-12-22: AC-M13-03: no Delete button, so no "Delete’s label" case; "Erase on" is added as a state (AC-M19-08).
 // Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
@@ -9,7 +10,7 @@ import { openFreeBuild } from '../../support/free-build';
 // Contract (docs/acceptance/M13-usability.md, Conventions "Layout", "Framing", UI test IDs, Test hook; decisions 5, 6,
 // 8 and 9): src/ui/layout.ts's layoutRects(viewport, open) places the regions top-bar (level-title, the toolbar and the
 // HUD), analysis-bar (Force Analysis's bar, under the top bar), left-rail (level-note and hint-panel; "left-rail-toggle"
-// collapses it to a 44 px tab), right-rail (explain-panel) and bottom-band (result-panel, replay-bar, fbd-panel, between
+// collapses it to a 44 px tab), right-rail (empty) and bottom-band (result-panel, replay-bar, fix-panel, fbd-panel, between
 // the rails). Sizes, laptop / iPad: top bar at most 96 / 104 px; analysis bar at most 72 px; left rail 300 / 260 px;
 // right rail 340 / 300 px; bottom band at most 200 / 180 px. getLayout() gives the regions, freeRect, sceneBox (the
 // scene of interest on screen) and autoFrame. The result panel has no backdrop. "fit-view" frames the scene of
@@ -20,7 +21,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { byTestId, clickAt, useTestBuild } from '../../support/game';
 import { centre, contains, layout, overlaps, IPAD_LANDSCAPE_M13, LAPTOP, type Rect } from '../../support/hook-m13';
 import { revealTo, showGuide } from '../../support/help';
-import { failFixture, openExplain } from '../../support/explain';
+import { failFixture, openFix } from '../../support/explain';
 import { openReplay } from '../../support/replay';
 import { runTest, useDesign } from '../../support/loop';
 import { startLevelById } from '../../support/level-by-id';
@@ -31,8 +32,8 @@ import { fitView } from '../../support/grid'; // Revised 2026-12-24 (the View bu
 const build = useTestBuild();
 useFrozenRivers();
 const VIEWPORTS = [
-  ['laptop', LAPTOP, { topBar: 96, left: 300, right: 340, band: 200 }],
-  ['iPad', IPAD_LANDSCAPE_M13, { topBar: 104, left: 260, right: 300, band: 180 }],
+  ['laptop', LAPTOP, { topBar: 96, left: 300, band: 200 }],
+  ['iPad', IPAD_LANDSCAPE_M13, { topBar: 104, left: 260, band: 180 }],
 ] as const;
 const boxOf = async (page: Page, id: string) => (await byTestId(page, id).boundingBox())!;
 const camera = (page: Page) => page.evaluate(() => window.__bridgeTest!.getCamera());
@@ -85,7 +86,7 @@ for (const [name, size, dims] of VIEWPORTS) {
       expect(region(await layout(page), 'left-rail').rect.width).toBeCloseTo(dims.left, 0);
     });
 
-    test(`AC-M13-01: ${name}: the right rail (the explanation) is ${dims.right} px wide; the bottom band holds the result panel, the replay bar and the free body diagram, at most ${dims.band} px, between the rails`, async ({ page }) => {
+    test(`AC-M13-01: ${name}: the right rail is shut; the bottom band holds the result panel, the replay bar, Help me fix it and the free body diagram, at most ${dims.band} px, beside the left rail`, async ({ page }) => {
       test.setTimeout(90_000);
       await page.setViewportSize(size);
       await failFixture(page, build.url(), 'long-wood-strut', size);
@@ -95,18 +96,19 @@ for (const [name, size, dims] of VIEWPORTS) {
       expect(band.rect.height).toBeLessThanOrEqual(dims.band);
       expect(band.rect.y + band.rect.height).toBeCloseTo(size.height, 0);
 
-      await openExplain(page);
-      l = await expectLayoutClean(page, 'the result panel and the explanation');
-      const right = region(l, 'right-rail');
-      expect(right.rect.width).toBeCloseTo(dims.right, 0);
-      expect(right.rect.x + right.rect.width).toBeCloseTo(size.width, 0);
+      await openFix(page);
+      await expect(byTestId(page, 'result-panel'), 'the strip takes its place').toBeHidden();
+      l = await expectLayoutClean(page, 'Help me fix it');
+      expect(region(l, 'right-rail').open, 'the right rail').toBe(false);
       const b2 = region(l, 'bottom-band').rect;
-      expect(b2.x + b2.width, 'the band stops at the right rail').toBeLessThanOrEqual(right.rect.x + 0.5);
-      if (region(l, 'left-rail').open) expect(b2.x, 'and at the left rail').toBeGreaterThanOrEqual(region(l, 'left-rail').rect.x + region(l, 'left-rail').rect.width - 0.5);
+      expect(b2.height).toBeLessThanOrEqual(dims.band);
+      expect(b2.x + b2.width, 'the band goes to the right edge').toBeCloseTo(size.width, 0);
+      if (region(l, 'left-rail').open) expect(b2.x, 'and starts at the left rail').toBeGreaterThanOrEqual(region(l, 'left-rail').rect.x + region(l, 'left-rail').rect.width - 0.5);
+      await byTestId(page, 'fix-close').click();
 
       await openReplay(page);
       await expect(byTestId(page, 'result-panel'), 'never open with the replay bar').toBeHidden();
-      await expectLayoutClean(page, 'the replay and the explanation');
+      await expectLayoutClean(page, 'the replay');
     });
 
     test(`AC-M13-01: ${name}: in every combination of open panels no regions overlap and every panel is inside its region`, async ({ page }) => {
@@ -131,13 +133,14 @@ for (const [name, size, dims] of VIEWPORTS) {
       await byTestId(page, 'result-back').click();
       await useDesign(page, { schemaVersion: 1, joints: [], members: [] });
       await runTest(page);
-      await openExplain(page);
-      await expectLayoutClean(page, 'a loss, the result panel and the explanation');
+      await openFix(page);
+      await expectLayoutClean(page, 'a loss, Help me fix it');
+      await byTestId(page, 'fix-close').click();
       await openReplay(page);
-      await expectLayoutClean(page, 'the replay and the explanation');
+      await expectLayoutClean(page, 'the replay of a loss');
       await byTestId(page, 'replay-build').click();
       await byTestId(page, 'analysis-toggle').click();
-      await expectLayoutClean(page, 'Build with the explanation and Force Analysis');
+      await expectLayoutClean(page, 'Build with Force Analysis');
     });
 
     test(`AC-M13-01: ${name}: the result panel doesn't dim the scene, and a tap on the scene is still Back to build`, async ({ page }) => {
@@ -216,7 +219,7 @@ for (const [name, size, dims] of VIEWPORTS) {
       expect(Math.hypot(now.x - c.x, now.y - c.y), 'the same world point at the new centre').toBeLessThanOrEqual(1);
     });
 
-    test(`AC-M13-02: ${name}: the minimum free space, in Build with the left rail, and with the result panel and the explanation`, async ({ page }) => {
+    test(`AC-M13-02: ${name}: the minimum free space, in Build with the left rail, and with Help me fix it`, async ({ page }) => {
       test.setTimeout(90_000);
       const [bw, bh, rw, rh] = name === 'laptop' ? [760, 520, 600, 400] : [560, 480, 400, 300];
       await openAt(page, build.url(), size, 'first-crossing');
@@ -224,8 +227,8 @@ for (const [name, size, dims] of VIEWPORTS) {
       expectFreeAtLeast(await layout(page), bw, bh, 'Build with the left rail');
       await useDesign(page, { schemaVersion: 1, joints: [], members: [] });
       await runTest(page);
-      await openExplain(page);
-      expectFreeAtLeast(await layout(page), rw, rh, 'the result panel and the explanation');
+      await openFix(page);
+      expectFreeAtLeast(await layout(page), rw, rh, 'Help me fix it');
     });
 
     test(`AC-M13-02: ${name}: on The canyon and Last crossing the high anchors are inside the free rectangle after fitting`, async ({ page }) => {

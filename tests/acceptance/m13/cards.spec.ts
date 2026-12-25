@@ -1,17 +1,16 @@
+// Revised 2026-12-25 (M23, Help me fix it; the user agreed): the plain Why and The physics are the strip's step Why.
 // M13 acceptance: cards lead with plain words, in the panel (AC-M13-19), and text in panels can be selected and copied
 // (AC-M13-21).
 //
-// Contract (docs/acceptance/M13-usability.md, UI test IDs): "card-why" shows the plain lead; "card-physics-toggle"
-// (aria-expanded, collapsed for every new card) opens "card-physics", which holds the M9 Why text; getExplanation()
-// gains `physics`. user-select is `text` on card-context, card-title, card-what, card-why, card-physics,
-// card-fix-option, each hint's text, why-text, why-fact, the level note, result-level, result-status, result-cost,
+// Contract (docs/acceptance/M13-usability.md, UI test IDs): on Why, "fix-text" shows the plain lead, and "fix-more" ("The physics", with
+// aria-expanded, closed each time you come to Why) opens "fix-physics", which holds What happened and the M9 Why text. user-select is `text` on
+// fix-title, fix-text and fix-physics, each hint's text, why-text, why-fact, the level note, result-level, result-status, result-cost,
 // result-thresholds, failure-banner and the assisted and hints lines; selecting one gives a selection whose text is
 // its text. The canvas, buttons, the toolbar, the HUD and the tiles stay `none`, and drags on the canvas select nothing.
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { byTestId, useTestBuild } from '../../support/game';
-import { explanationM13 } from '../../support/hook-m13';
 import { M9_CARDS, PLAIN } from '../../support/cards-m13';
-import { failFixture, openExplain } from '../../support/explain';
+import { failFixture, openFix, physicsText } from '../../support/explain';
 import { loadSolution, revealTo } from '../../support/help';
 import { startLevelById } from '../../support/level-by-id';
 import { openApp, runTest } from '../../support/loop';
@@ -22,24 +21,25 @@ const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 // ---- AC-M13-19 ----
 
-test('AC-M13-19: the card shows its plain lead; The physics is collapsed, and opens to M9’s Why; a new card starts collapsed again', async ({ page }) => {
+test('AC-M13-19: Why shows the plain lead; The physics is closed, and opens to What happened and M9’s Why; after a new test it starts closed again', async ({ page }) => {
   test.setTimeout(90_000);
   await failFixture(page, build.url(), 'long-wood-strut');
-  await openExplain(page);
-  await expect(byTestId(page, 'card-why')).toHaveText(PLAIN.buckling.why);
-  const toggle = byTestId(page, 'card-physics-toggle');
+  await openFix(page);
+  await byTestId(page, 'fix-why').click();
+  await expect(byTestId(page, 'fix-text')).toHaveText(PLAIN.buckling.why);
+  const toggle = byTestId(page, 'fix-more');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(byTestId(page, 'card-physics')).toBeHidden();
-  await toggle.click();
+  await expect(byTestId(page, 'fix-physics')).toBeHidden();
+  const text = norm(await physicsText(page));
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(byTestId(page, 'card-physics')).toHaveText(M9_CARDS().buckling!.why);
-  expect((await explanationM13(page))!.physics).toBe(M9_CARDS().buckling!.why);
+  for (const part of [M9_CARDS().buckling!.what, M9_CARDS().buckling!.why]) expect(text).toContain(norm(part));
 
-  await byTestId(page, 'result-back').click();
+  await byTestId(page, 'fix-back').click();
   await runTest(page);
-  await openExplain(page);
-  await expect(byTestId(page, 'card-physics-toggle'), 'a new card: collapsed').toHaveAttribute('aria-expanded', 'false');
-  await expect(byTestId(page, 'card-physics')).toBeHidden();
+  await openFix(page);
+  await byTestId(page, 'fix-why').click();
+  await expect(toggle, 'closed').toHaveAttribute('aria-expanded', 'false');
+  await expect(byTestId(page, 'fix-physics')).toBeHidden();
 });
 
 // ---- AC-M13-21 ----
@@ -56,13 +56,14 @@ async function expectSelectable(page: Page, l: Locator, what: string) {
   await page.evaluate(() => window.getSelection()?.removeAllRanges());
 }
 
-test('AC-M13-21: the explanation’s text and the result panel’s text can be selected', async ({ page }) => {
+test('AC-M13-21: the strip’s text and the result panel’s text can be selected', async ({ page }) => {
   test.setTimeout(90_000);
   await failFixture(page, build.url(), 'long-wood-strut');
   for (const id of ['result-level', 'result-status', 'result-cost', 'result-thresholds', 'failure-banner']) await expectSelectable(page, byTestId(page, id), id);
-  await openExplain(page);
-  await byTestId(page, 'card-physics-toggle').click();
-  for (const id of ['card-context', 'card-title', 'card-what', 'card-why', 'card-physics', 'card-fix-option']) await expectSelectable(page, byTestId(page, id), id);
+  await openFix(page);
+  await physicsText(page);
+  for (const id of ['fix-title', 'fix-text']) await expectSelectable(page, byTestId(page, id), id);
+  expect(await userSelect(byTestId(page, 'fix-physics')), 'fix-physics').toBe('text');
 });
 
 test('AC-M13-21: hints, Why this works, the level note and the result’s help lines can be selected; the canvas, buttons, toolbar, HUD and tiles can’t', async ({ page }) => {

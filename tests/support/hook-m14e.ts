@@ -8,7 +8,7 @@
 //     CHROME is exactly the object in the criteria's Conventions (tests/acceptance/m14/chrome-colours.test.ts compares it whole).
 //     ICONS[name] is a string: either the path data (`d`) of one path, or markup with `d="..."` attributes; coordinates are inside 0..24
 //       (chrome-icons.test.ts parses both M, L, H, V, C, S, Q, T, A and Z, upper or lower case).
-//     CONTROL_ICONS keys are data-testid values, as in AC-M14-33's table; `card-physics-toggle` and `left-rail-toggle` hold either of their
+//     CONTROL_ICONS keys are data-testid values, as in AC-M14-33's table; `left-rail-toggle` holds either of its
 //       two icons (the browser tests check the state-dependent one on screen).
 //   src/render/looks.ts (M14a): contrastRatio, deltaE2000 (used as they are).
 //   src/learning/hints.ts: hintButtonLabel(revealed, hidden = false), hintButtonTitle(revealed, hidden = false).

@@ -53,6 +53,7 @@
 
 ## Result screen and failure banner
 - **AC-M6-13** `[Browser]` (§2, §5). **The result panel, and returning to Build automatically.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* after a loss Help me fix it is the main button, second after Back to build (AC-M23-40).
   - *Revised 2026-12-24 (M17a; the user agreed), from the build of M17a ([M17a-engineers-badge.md](M17a-engineers-badge.md)):* after a three-star pass of your own, the panel also shows the gap to the engineer's cost, or the engineer's badge (AC-M17-36). That line takes the place of the ★★ threshold (AC-M17-37).
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* the Test bar's "Back to build" ends a test early (it was Reset). After a pass the panel also shows your best cost (AC-M20-32) and the next level's name (AC-M20-33), and each star target has a line of its own (AC-M20-34).
   - *Revised by AC-M13-04, 12, 13 and 14 (2026-11-30):* the panel appears 1 s after a win or 2 s after a loss, shows the level's number and name, has no dimming backdrop, shows the moment of failure behind it, and makes Next level the main button after a pass.

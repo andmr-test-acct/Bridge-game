@@ -150,10 +150,13 @@ export function run(game: Game, design: DesignJson): NonNullable<Game['result']>
 //     what the demo shows at a moment: a bridge on First crossing, made each time by an Editor of its own; `finger` is where it presses, in metres
 //   src/learning/intros.ts          WORDS gains, plain text with no markup:
 //     demo: { title, text, control }[]  (control is the test ID of the button it's about), skip, playAgain, startBuilding, next,
-//     offer: { title, text, close }, help: { button, learned, buttons, demo, close, later }
-//     BUTTONS: { title; rows: [name, text][] }[]     LEARNED: { level; title; text; picture? }[]  (level: the one that brings it in)
+//     offer: { title, text, close }, help: { button, build, materials, buttons, demos, play, close, later },
+//     firstTitle, first: { title, text, control }[]  (Revised 2026-12-25, Help; the user agreed)
+//     BUTTONS: { title; rows: [name, text][] }[]     BUILD_TIPS and MATERIAL_TIPS: { level; title; text; picture? }[]  (level: the one that brings it in),
+//     DEMOS: { kind; title; text; picture }[]
+//   src/learning/demo.ts            also firstAt(seconds): DemoFrame, "Your first bridge"
 //   src/game.ts   Game gains
-//     demoShown, playDemo() (from Help), closeDemo() (Skip, Start building, Esc)
+//     demoShown, demoKind ('first' | 'faster'), playDemo(kind) (from Help), closeDemo() (Skip, Start building, Esc)
 //     helpOpen, setHelp(open)
 //     offerShown, closeOffer() ("Not now")
 //     tick(seconds): time the game has been in sight, from the app's frame loop;  touch(): a press or a key, anywhere on the page
@@ -161,7 +164,8 @@ export function run(game: Game, design: DesignJson): NonNullable<Game['result']>
 //     helper writes it). A hint you've used is already in the progress, so the game needn't write it; a custom level's hint saves nothing (AC-M8-02)
 export interface Finding {
   readonly demoShown: boolean;
-  playDemo(): void;
+  readonly demoKind: 'first' | 'faster';
+  playDemo(kind: 'first' | 'faster'): void;
   closeDemo(): void;
   readonly helpOpen: boolean;
   setHelp(open: boolean): void;

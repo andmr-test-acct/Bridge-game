@@ -111,8 +111,8 @@ for (const vp of VIEWPORTS) {
           expect(bar.rect.height, `${state}: Force Analysis's bar`).toBeLessThanOrEqual(72);
           if (state === 'fa-unstable') expect(bar.rect.height, 'the unstable bar is the warning and not much more (probed 54.4 px)').toBeLessThanOrEqual(56);
         }
-        if (['result-pass', 'result-fail', 'replay', 'replay-fail', 'explain'].includes(state)) {
-          const id = state.startsWith('replay') ? 'replay-bar' : 'result-panel';
+        if (['result-pass', 'result-fail', 'replay', 'replay-fail', 'fix'].includes(state)) { // M23 revision
+          const id = state.startsWith('replay') ? 'replay-bar' : state === 'fix' ? 'fix-panel' : 'result-panel'; // M23 revision
           const [p] = await factsOf(page, `[data-testid="${id}"]`);
           expect(p, `${state}: ${id} is shown`).toBeTruthy();
           heights[`${state} ${id}`] = p.rect.height;
@@ -124,7 +124,7 @@ for (const vp of VIEWPORTS) {
         if (bar2) {
           expect(bar2.style.borderBottom, `${state}: restyled top bar`).toBe('2px solid rgb(30, 27, 46)');
           // M20b revision: one row high from the start of a test until you're back in Build (AC-M20-29).
-          const oneRow = ['test', 'result-pass', 'result-fail', 'replay', 'replay-fail', 'explain', 'explain-open'].includes(state);
+          const oneRow = ['test', 'result-pass', 'result-fail', 'replay', 'replay-fail', 'fix', 'fix-physics'].includes(state);
           const high = oneRow ? (TOP_BAR[vp.name] > 100 ? 56 : 46) : TOP_BAR[vp.name];
           expect(Math.abs(bar2.rect.height - high), `${state}: the top bar is ${bar2.rect.height} px`).toBeLessThanOrEqual(0.5);
           barsSeen++;
@@ -177,8 +177,6 @@ test.describe('iPad touch', () => {
       // Behind a dialog's dim the screen's controls can't be reached (that is what the dim is for): there, only the dialog's own.
       const modal = state === 'clear-dialog' ? 'clear-confirm' : state === 'hint-dialog' ? 'hint-confirm' : null;
       const sel = modal ? `[data-testid="${modal}"] button` : state === 'menu' || state === 'level-select' ? '#ui .screen:not([hidden]) button' : '#ui button, #ui select';
-      // M20b revision: the explanation is taller beside a one-row bar, and opening The physics leaves its Close half scrolled out.
-      if (state === 'see-it') await byTestId(page, 'card-close').scrollIntoViewIfNeeded();
       const controls = await page.evaluate((q) => {
         const out: { id: string; x: number; y: number; w: number; h: number; scrolledOut: boolean; topmost: boolean }[] = [];
         for (const el of Array.from(document.querySelectorAll<HTMLElement>(q))) {

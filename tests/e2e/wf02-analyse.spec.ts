@@ -3,11 +3,11 @@
 // WF-02 Analyse while building (docs/TESTING.md §5): build a truss through the UI,
 // open Force Analysis, hover members, open a joint's free body diagram, change the
 // load case and vehicle position, edit the design and see the analysis follow. M9 (extended): after a failed test,
-// Explain then See it from the result panel lands in Force Analysis, and editing the design clears the focus and
-// updates the card's context.
+// Help me fix it, Where, Open Force Analysis lands there, and editing the design clears the focus (revised 2026-12-25 for M23; the user agreed).
 import { expect, test } from '@playwright/test';
 import { analysis, byTestId, clickAt, design, loadFixture, moveTo, openLevel, placeMember, useTestBuild } from '../support/game';
-import { explanation, focus } from '../support/hook-m09';
+import { openForces } from '../support/explain';
+import { focus } from '../support/hook-m09';
 
 const build = useTestBuild();
 
@@ -72,27 +72,20 @@ test('WF-02: analyse while building', async ({ page }) => {
   await expect.poll(async () => (await analysis(page)).stable).toBe(true);
   expect(await design(page)).toEqual(before);
 
-  // M9: break the bridge, test it, and Explain then See it from the result panel lands in Force Analysis.
+  // M9: break the bridge, test it, and Help me fix it leads from the result into Force Analysis (M23 revision: was Explain, then See it).
   await byTestId(page, 'analysis-toggle').click();
   await clickAt(page, { x: 2, y: 1 });
   await page.keyboard.press('Delete'); // M19a revision
   await byTestId(page, 'test-start').click();
   await expect(byTestId(page, 'result-panel')).toBeVisible({ timeout: 30_000 });
-  await byTestId(page, 'result-explain').click();
-  await expect(byTestId(page, 'explain-panel')).toBeVisible();
-  await expect(byTestId(page, 'card-context')).toHaveText('About your last test');
-  await byTestId(page, 'card-see-it').click();
+  await openForces(page);
   await expect(byTestId(page, 'result-panel')).toBeHidden();
-  expect((await analysis(page)).open, 'See it opens Force Analysis').toBe(true);
+  expect((await analysis(page)).open, 'Force Analysis').toBe(true);
   expect(await focus(page), 'something is marked').not.toBeNull();
-  // Editing the design clears the focus and notes the change on the card.
+  // Editing the design clears the focus.
   await page.keyboard.press('Control+z');
   expect(await focus(page)).toBeNull();
-  await expect(byTestId(page, 'card-context')).toHaveText("About your last test (you've changed the design since)");
-  expect((await explanation(page))!.context).toContain("you've changed the design");
   expect(await design(page)).toEqual(before);
-  await byTestId(page, 'card-close').click();
-  await byTestId(page, 'analysis-toggle').click();
 
   // Closing the view clears the overlay; the design is untouched.
   await byTestId(page, 'analysis-toggle').click();

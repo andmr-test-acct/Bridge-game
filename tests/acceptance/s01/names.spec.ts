@@ -3,12 +3,13 @@ import { design, useTestBuild } from '../../support/game';
 import { saveKey, STONE, VIADUCT } from '../m22/support/saves';
 import {
   action, back, boot, choice, cleared, dialog, form, inBuild, list, menu, nameBox, raw, row, rows,
-  saved, seed, snapshot, source, submit, twins,
+  saved, seed, snapshot, remix, source, submit, twins,
 } from './ui';
 
 const build = useTestBuild();
 
 async function suggestion(page: Page, value: string) {
+  await remix(page).click();
   await source(page).click();
   const input = nameBox(page);
   await expect(input).toBeFocused();
@@ -17,6 +18,7 @@ async function suggestion(page: Page, value: string) {
   await expect(dialog(page)).toContainText('First crossing');
 }
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-24: accept the first suggestion and recalculate after creation and cancellation', async ({ page }) => {
   await boot(page, build.url(), seed(), cleared);
   await list(page);
@@ -30,11 +32,14 @@ test('AC-S1-24: accept the first suggestion and recalculate after creation and c
   await suggestion(page, 'Remix 2');
   await page.keyboard.type('Discard');
   await back(page).click();
+  await expect(source(page)).toBeFocused();
+  await back(page).click();
   await expect(row(page, 's1')).toBeVisible();
   expect(await snapshot(page)).toEqual(before);
   await suggestion(page, 'Remix 2');
 });
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-24: type over the first exact gap across levels and keep it through a start change and retry', async ({ page }) => {
   const data = seed([{ levelId: STONE, name: 'Remix 1' }, { levelId: VIADUCT, name: 'Remix 3' }, { name: 'remix 2' }]);
   data[saveKey('s4')] = '{"version":2,"name":"Remix 2"}';
@@ -79,6 +84,7 @@ for (const op of ['Create', 'Rename']) {
     expect((await saved(page, id)).name).toBe(name);
   }
 
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test(`AC-S1-25: ${op} ignores composition and submits once on held Enter`, async ({ page }) => {
     await boot(page, build.url(), seed(twins), cleared);
     await list(page);
@@ -107,6 +113,7 @@ for (const op of ['Create', 'Rename']) {
     if (create) expect(await raw(page, 's2')).toBe(before[saveKey('s2')]);
   });
 
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test(`AC-S1-25: ${op} Enter and button give the same validation and allow correction`, async ({ page }) => {
     await boot(page, build.url(), seed(twins), cleared);
     await list(page);
@@ -123,6 +130,7 @@ for (const op of ['Create', 'Rename']) {
       const text = await error.innerText();
       expect(await snapshot(page)).toEqual(before);
       await back(page).click();
+      if (create) await back(page).click();
       await edit(page);
       await input.fill(bad);
       await page.keyboard.down('Enter');
@@ -138,13 +146,17 @@ for (const op of ['Create', 'Rename']) {
       await expect(input).toHaveValue('Corrected');
       if (create) await expect(choice(page, 'Road')).toBeChecked();
       expect(await snapshot(page)).toEqual(before);
-      if (!bad.trim()) await back(page).click();
+      if (!bad.trim()) {
+        await back(page).click();
+        if (create) await back(page).click();
+      }
     }
     await nameBox(page).fill('  Corrected ');
     await nameBox(page).press('Enter');
     await confirmed(page, create ? 's3' : 's2', 'Corrected');
   });
 
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test(`AC-S1-25: ${op} warns before a different-level match and clears the warning on correction`, async ({ page }) => {
     const data = seed([{ name: 'Away', levelId: STONE }, { name: 'Mine' }]);
     await boot(page, build.url(), data, cleared);
@@ -162,6 +174,7 @@ for (const op of ['Create', 'Rename']) {
   });
 
   for (const method of ['Enter', 'button']) {
+    // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
     test(`AC-S1-25: ${op} by ${method} refuses same-level matches even with a cross-level twin`, async ({ page }) => {
       const data = seed([{ name: 'Local' }, { name: 'Mine' }, { name: 'Both' },
         { name: 'Both', levelId: STONE }, { name: 'Away', levelId: STONE }]);
@@ -188,6 +201,7 @@ for (const op of ['Create', 'Rename']) {
   }
 }
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-25: Enter allows a legacy twin to keep its trimmed name', async ({ page }) => {
   const data = seed(twins);
   await boot(page, build.url(), data);

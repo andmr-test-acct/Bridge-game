@@ -89,7 +89,7 @@ This is a static structural analysis that runs in build mode without starting th
 - **Nothing passes through rock:** bridge joints and falling vehicles stop against the terrain (AC-M5-25).
 - **Vehicles that leave the road** keep their shape. One whose centre of mass is still over the bank hangs off the edge, and otherwise it falls into the gap. Either way, that's a loss.
 - **Failure replay:** the game records frames while the test runs. On a failure it highlights the first member that broke, and the player can scrub back to the moment it happened.
-- **Failure banner:** a one-line summary of what broke, for example *"The top of your bridge was squeezed too hard and gave way."* (*Revised 2026-12-25, the user's play-test: AC-M23-30.*) An **Explain** button opens the full explanation (§9).
+- **Failure banner:** a one-line summary of what broke, for example *"The top of your bridge was squeezed too hard and gave way."* (*Revised 2026-12-25, the user's play-test: AC-M23-30.*) A **Help me fix it** button says what to try, where and why (§9). *(Revised 2026-12-25, the user agreed: it was Explain; AC-M23-40.)*
 - **Win:** every vehicle reaches the goal flag. **Lose:** a vehicle falls, a vehicle stays stuck for more than N seconds, or the time limit runs out.
 
 ## 6. Materials [MVP]
@@ -173,6 +173,7 @@ Each level is a JSON file. It holds the terrain, anchors, build area, budget, al
 **Goal:** explain *why* the bridge failed and *how to think about* fixing it. Also explain *why the solution works*. The language should be that of an introductory structures textbook, and it should never just say "you lost".
 
 ### 9.1 Failure explanations
+*Revised 2026-12-25 (M23, Help me fix it; the user agreed): a strip of four steps, Try this, Where, Why and Rewatch, takes the place of the explanation card. After a first fall it asks a question; from the second it gives a general tip and points to the hints. It never gives an exact answer (AC-M23-40 to 51).*
 - **Data recorded on failure** in `SimResult.failure`:
   - the failed `memberId` and its `material`;
   - the `mode`: `tension`, `compression`, `buckling`, `anchor_pullout` or `mechanism`;
@@ -376,7 +377,7 @@ Development is test-driven. Each milestone has **acceptance criteria**, written 
 - **Manual play-test:** play levels 1–10 and check that:
   - Force Analysis arrows balance at each joint;
   - hints 1 to 4 show the two texts, the partial and full guides, "Why this works" and semi-solid stars after an assisted pass;
-  - a deliberate failure is replayed correctly, the banner names the right member, and Explain shows a sensible card with a working "See it" link.
+  - a deliberate failure is replayed correctly, the banner names the right member, and Help me fix it gives a sensible tip, with a working way into Force Analysis.
 
 ---
 

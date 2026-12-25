@@ -60,7 +60,7 @@ export const CONTROL_ICONS: Record<string, IconName> = {
   'tool-erase': 'eraser',
   'cancel-placement': 'close',
   'compare-close': 'close',
-  'card-close': 'close',
+  'fix-close': 'close',
   'replay-close': 'close',
   'test-start': 'play',
   'sim-play': 'play',
@@ -76,7 +76,6 @@ export const CONTROL_ICONS: Record<string, IconName> = {
   'result-next': 'arrow-right',
   'level-select-back': 'arrow-left',
   'hint-more': 'chevron-down',
-  'card-physics-toggle': 'chevron-right',
   'left-rail-toggle': 'chevron-left',
   'level-select-key': 'star-half',
 };

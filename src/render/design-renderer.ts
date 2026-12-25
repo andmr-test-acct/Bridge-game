@@ -5,6 +5,7 @@ import type { Vec2 } from '../core/geometry';
 import type { Anchor } from '../core/level';
 import { MATERIALS } from '../core/materials';
 import type { Game } from '../game';
+import type { Focus } from '../learning/diagnosis';
 import type { GuideMark } from '../learning/guide';
 import { analysisArrows } from './analysis-arrows';
 import { analysisLabels, type DrawnLabel } from './analysis-labels';
@@ -65,6 +66,20 @@ export const getTourMarks = (): GuideMark[] => structuredClone(lastMarks);
 export const markRadiusPx = (state: GuideMark['state']): number => (state === 'next' ? 28 : 18);
 const MARK_COLOUR = '#b34f00';
 
+/** What the last frame outlined for Help me fix it's Where (M23, AC-M23-45; read by the test hook). Screen pixels. */
+export interface DrawnFixMark {
+  kind: Focus['kind'];
+  id: string | null;
+  from: Vec2;
+  to: Vec2;
+  /** How far from the piece's line, or the point, the outline runs. */
+  reach: number;
+  colour: string;
+  edge: string;
+}
+let lastFixMarks: Omit<DrawnFixMark, 'colour' | 'edge'>[] = [];
+export const getFixMarks = (): DrawnFixMark[] => structuredClone(lastFixMarks).map((m) => ({ ...m, colour: MARK_COLOUR, edge: '#ffffff' }));
+
 /** The width of a drawn member with its outline (px). */
 const outlinedWidth = (m: DrawnMember): number => m.width + (m.outline ? OUTLINE_PX * 2 : 0);
 
@@ -95,6 +110,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   lastDrawOrder = scenery;
   lastVehicles = [];
   lastMarks = [];
+  lastFixMarks = [];
   const effects = frameEffects(game, camera, fx);
   lastEffects = effects;
   if (builder.drag?.valid) pos.set(builder.drag.jointId, builder.drag.to);
@@ -291,7 +307,7 @@ function drawMark(ctx: CanvasRenderingContext2D, p: Vec2, m: GuideMark): void {
   ctx.restore();
 }
 
-/** What See it marks (M9, AC-M9-14): a halo round members, rings round anchors, joints and points, a dashed line across a gap. */
+/** What Force Analysis picks out after Open Force Analysis (M23; See it's marks, M9): a halo round members, rings round anchors, joints and points, a dashed line across a gap. */
 function drawFocus(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, pos: Map<string, Vec2>, widthOf: (id: string) => number): void {
   const f = game.focus;
   if (!f) return;
@@ -356,6 +372,43 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
     for (const id of highlight.joints) circle(ctx, s(sim.position(id)), r, null, DESIGN_COLOURS.highlight, 3.5);
   }
   drawEffectsLayer(ctx, effects);
+  drawFixMarks(ctx, camera, game, ds);
+}
+
+/** An outline round what Where marks: dark orange with a white edge, so it reads without colour. It stands still and follows its piece. */
+function drawFixMarks(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure): void {
+  const f = game.fixMarks;
+  if (!f) return;
+  const add = (id: string | null, from: Vec2, to: Vec2, reach: number) => lastFixMarks.push({ kind: f.kind, id, from, to, reach });
+  if (f.from) {
+    const a = camera.worldToScreen(f.from);
+    add(null, a, f.to ? camera.worldToScreen(f.to) : a, 14);
+  }
+  // A mark at a place (a gap, a step) is that place alone.
+  for (const id of f.from ? [] : f.ids) {
+    const m = f.kind === 'member' && ds.members.find((q) => q.id === id);
+    const anchor = ds.anchors.find((a) => a.id === id);
+    const joint = ds.joints.find((j) => j.id === id);
+    if (m) add(id, m.from, m.to, outlinedWidth(m) / 2 + 6);
+    else if (anchor) add(id, anchor.at, anchor.at, anchor.size + 6);
+    else if (joint) add(id, joint.at, joint.at, joint.radius + 7);
+  }
+  if (!lastFixMarks.length) return;
+  lastDrawOrder.push('fix-marks');
+  ctx.save();
+  for (const { from, to, reach } of lastFixMarks) {
+    const a = Math.atan2(to.y - from.y, to.x - from.x);
+    ctx.beginPath();
+    ctx.arc(from.x, from.y, reach, a + Math.PI / 2, a + 1.5 * Math.PI);
+    ctx.arc(to.x, to.y, reach, a - Math.PI / 2, a + Math.PI / 2);
+    ctx.closePath();
+    for (const [colour, width] of [['#ffffff', 7], [MARK_COLOUR, 3.5]] as const) {
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 /** The effects layer: listed in the draw order only on frames that draw an effect (M14c's rule). */

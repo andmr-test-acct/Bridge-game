@@ -19,8 +19,8 @@ export const REGION_PANELS = (page: Page): Record<RegionId, Locator[]> => ({
   'top-bar': [byTestId(page, 'level-title'), page.locator('.toolbar'), page.locator('.hud')],
   'analysis-bar': [byTestId(page, 'analysis-bar')],
   'left-rail': [byTestId(page, 'level-note'), byTestId(page, 'hint-panel')],
-  'right-rail': [byTestId(page, 'explain-panel')],
-  'bottom-band': [byTestId(page, 'result-panel'), byTestId(page, 'replay-bar'), byTestId(page, 'fbd-panel')],
+  'right-rail': [], // M23 revision: Explain was there
+  'bottom-band': [byTestId(page, 'result-panel'), byTestId(page, 'replay-bar'), byTestId(page, 'fbd-panel'), byTestId(page, 'fix-panel')],
 });
 
 export const region = (l: LayoutInfo, id: RegionId) => l.regions.find((r) => r.id === id)!;

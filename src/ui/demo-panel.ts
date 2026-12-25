@@ -1,8 +1,8 @@
-// Level 2's demo (M23, AC-M23-12): the game's own drawing of Level 1's gap, its words and its buttons, and an outline on the real button that
-// each part is about. A part plays once, then waits for you (AC-M23-20). What it shows at each moment is demoAt() (src/learning/demo.ts). DOM.
+// The demos (M23, AC-M23-12 and 37): the game's own drawing of Level 1's gap, its words and its buttons, and an outline on the real button that
+// each part is about. A part plays once, then waits for you (AC-M23-20). What each shows at each moment is in src/learning/demo.ts. DOM.
 import type { Game } from '../game';
-import { DEMO_LEVEL, demoAt, PART, stillOf } from '../learning/demo';
-import { bold, demoFor, WORDS } from '../learning/intros';
+import { DEMO_LEVEL, demoAt, firstAt, PART, stillOf } from '../learning/demo';
+import { bold, demoFor, WORDS, type DemoKind } from '../learning/intros';
 import { Camera } from '../render/camera';
 import { drawComparePane } from '../render/compare-view';
 import { sceneryEnv } from '../render/scenery-env';
@@ -20,7 +20,7 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
   const card = document.createElement('div');
   card.className = 'demo-card';
   card.dataset.testid = 'demo';
-  card.innerHTML = `<button data-testid=demo-skip>${WORDS.skip}</button><h2>${WORDS.demoTitle}</h2><div role=status></div><canvas></canvas><div class=demo-row><button data-testid=demo-back>${WORDS.back}</button><span data-testid=demo-dots aria-hidden=true><i></i><i></i><i></i></span><button data-testid=demo-again>${WORDS.playAgain}</button><button class=primary data-testid=demo-next>${WORDS.next}</button><button class=primary data-testid=demo-done>${WORDS.startBuilding}</button></div>`;
+  card.innerHTML = `<button data-testid=demo-skip>${WORDS.skip}</button><h2></h2><div role=status></div><canvas></canvas><div class=demo-row><button data-testid=demo-back>${WORDS.back}</button><span data-testid=demo-dots aria-hidden=true><i></i><i></i><i></i></span><button data-testid=demo-again>${WORDS.playAgain}</button><button class=primary data-testid=demo-next>${WORDS.next}</button><button class=primary data-testid=demo-done>${WORDS.startBuilding}</button></div>`;
   const [skip, , words, , row] = card.children as unknown as HTMLElement[];
   const [back, dots, again, next, done] = row.children as unknown as HTMLElement[];
   const canvas = card.querySelector('canvas')!;
@@ -33,12 +33,17 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
   /** The part you're on. */
   let page = 0;
   let part = -1;
+  /** The demo that's up. */
+  let shown: DemoKind | null = null;
   /** Outline the button of this part, or none, fill in its dot, and say its words once. */
   const turnTo = (to: number) => {
     if (to === part) return;
     part = to;
-    WORDS.demo.forEach(({ title, text, control }, i) => {
-      root.querySelector(`[data-testid=${control}]`)!.toggleAttribute('data-point', i === to);
+    const first = game.demoKind === 'first';
+    // The other demo's outlines go too: which one was up is no longer known once it's closed.
+    for (const { control } of [...WORDS.demo, ...WORDS.first]) root.querySelector(`[data-testid=${control}]`)?.removeAttribute('data-point');
+    (first ? WORDS.first : WORDS.demo).forEach(({ title, text, control }, i) => {
+      if (i === to) root.querySelector(`[data-testid=${control}]`)?.setAttribute('data-point', '');
       dots.children[i].classList.toggle('on', i === to);
       if (i === to) words.innerHTML = `<b>${title}</b><p>${bold(demoFor(text, game.builder.pointerType))}</p>`;
     });
@@ -57,7 +62,7 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
     const played = (performance.now() - start) / 1000;
     const still = sceneryEnv().reducedMotion;
     const over = still || played >= PART;
-    const now = demoAt(over ? stillOf(page) : page * PART + played);
+    const now = (game.demoKind === 'first' ? firstAt : demoAt)(over ? stillOf(page) : page * PART + played);
     turnTo(page);
     // What's out of sight keeps its place, so nothing moves.
     const see = (e: HTMLElement, yes: boolean) => (e.style.visibility = yes ? '' : 'hidden');
@@ -127,10 +132,16 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
   card.hidden = true;
   return {
     update() {
-      if (card.hidden !== game.demoShown) return;
-      card.hidden = !card.hidden;
-      if (card.hidden) turnTo(-1);
-      else frame = requestAnimationFrame(begin); // once the layout has given it its place
+      const kind = game.demoShown ? game.demoKind : null;
+      if (kind === shown) return;
+      // Closed, opened, or "Your first bridge" closed with Level 2's still to play: start again.
+      shown = kind;
+      turnTo(-1);
+      card.hidden = !kind;
+      // The card has its name from the moment it shows; the words follow with the first frame.
+      card.querySelector('h2')!.textContent = kind === 'first' ? WORDS.firstTitle : WORDS.demoTitle;
+      cancelAnimationFrame(frame);
+      if (kind) frame = requestAnimationFrame(begin); // once the layout has given it its place
     },
     dispose() {
       cancelAnimationFrame(frame);

@@ -29,7 +29,7 @@ const TABLE: Record<string, { icon: string; words: string; after?: boolean }> = 
   'fit-view': { icon: 'fit', words: 'Fit view' }, // M20a revision
   'cancel-placement': { icon: 'close', words: 'Cancel' },
   'compare-close': { icon: 'close', words: 'Close' },
-  'card-close': { icon: 'close', words: 'Close' },
+  'fix-close': { icon: 'close', words: 'Close' }, // M23 revision: was 'card-close'
   'replay-close': { icon: 'close', words: 'Result' },
   'test-start': { icon: 'play', words: 'Test' },
   'replay-play': { icon: 'play', words: 'Play' },
@@ -166,7 +166,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       for (const id of Object.keys(TABLE)) expect(met, `the walk met ${id}`).toContain(id);
     });
 
-    test(`AC-M14-33: ${vp.name}: the rail tab, The physics, the level-select key and a locked tile use icons`, async ({ page }) => {
+    test(`AC-M14-33: ${vp.name}: the rail tab, the level-select key and a locked tile use icons`, async ({ page }) => {
       test.setTimeout(60_000);
       const seen: string[] = [];
       await walkAll(page, build.url(), vp.size, async (state: StateName) => {
@@ -185,13 +185,6 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
           await expect(byTestId(page, 'left-rail-toggle')).toHaveAccessibleName('Show the level note and hints');
           seen.push('tab-collapsed');
         }
-        if (state === 'explain' || state === 'explain-open') {
-          const f = await iconFacts(page, 'card-physics-toggle');
-          expect(f.icon, `${state}: The physics`).toBe(state === 'explain' ? 'chevron-right' : 'chevron-down');
-          expect(f.words, 'words').toBe('The physics');
-          expect(f.size, 'size').toEqual([16, 16]);
-          seen.push(state);
-        }
         if (state === 'level-select') {
           const key = await iconFacts(page, 'level-select-key');
           expect(key.icon, 'the key line').toBe('star-half');
@@ -201,7 +194,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
           seen.push('level-select');
         }
       });
-      expect(seen.sort(), 'every part was checked').toEqual(['explain', 'explain-open', 'level-select', 'tab-collapsed', 'tab-open']);
+      expect(seen.sort(), 'every part was checked (M23 revision: The physics is a plain button now)').toEqual(['level-select', 'tab-collapsed', 'tab-open']);
     });
   });
 }

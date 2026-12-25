@@ -1,9 +1,11 @@
+// Revised 2026-12-25 (M23, Help me fix it; the user agreed): a card keeps What happened, Why and the physics. Its title is Why's new one (m23/fix-words.test.ts), and its fixes go: what to try is the
+// strip's, in general words (m23/fix-words and fix-tips.test.ts).
 // M9 acceptance: every card has the same four parts (AC-M9-10), the numbers on a card are right (AC-M9-11), the generic
 // Revised 2026-11-30 for AC-M13-19: M9's Why text, with its key relationships, is now the card's "physics"; `why` is the plain lead (tested in tests/acceptance/m13/cards.test.ts).
 // card's text (AC-M9-08), and the stalled card's text (AC-M9-18).
 //
 // Contract (docs/acceptance/M09-explanations.md, Conventions): diagnose(input).card is
-// { title: string; what: string; why: string; fixes: string[] }. Numbers come from src/learning/format.ts: kN to one
+// { title: string; what: string; why: string; physics: string }. Numbers come from src/learning/format.ts: kN to one
 // decimal place ("41.3 kN", without a sign), whole percentages, metres to at most 2 decimal places. Where the vehicle
 // was: "the {vehicle}'s front wheels were N% across", N = round(failure.vehicleXRatio × 100), or from leftRoad.frontX
 // over the same road, clamped to 0 to 100. The vehicle named is the one the banner names (the leading vehicle that
@@ -41,7 +43,6 @@ interface Card {
   title: string;
   what: string;
   why: string;
-  fixes: string[];
 }
 type ResultM9 = SimResult & { leftRoad?: LeftRoad | null };
 
@@ -86,7 +87,7 @@ const MEMBER_FAILURES: FixtureName[] = ['long-wood-strut', 'self-weight-buckle',
 
 // ---- AC-M9-10 ----
 
-describe('AC-M9-10: every card has the same four parts', () => {
+describe('AC-M9-10: every card has the same parts', () => {
   const KEY: Partial<Record<RuleId, string[]>> = {
     buckling: ['∝ 1/L²'],
     'bottom-chord-tension': ['÷ depth'],
@@ -97,7 +98,7 @@ describe('AC-M9-10: every card has the same four parts', () => {
     'vehicle-stalled': ['25%'],
   };
   for (const name of DIAGNOSIS_FIXTURES) {
-    it(`AC-M9-10: ${name}: a title, What happened, a Why of 2 to 4 sentences with its key relationship, and 2 or 3 fixes`, () => {
+    it(`AC-M9-10: ${name}: a title, What happened, a Why, and physics of 2 to 4 sentences with its key relationship; no fixes`, () => {
       const { d, card } = run(name);
       expect(card.title.trim().length, 'a title').toBeGreaterThan(0);
       expect(card.what.trim().length, 'what happened').toBeGreaterThan(0);
@@ -106,18 +107,10 @@ describe('AC-M9-10: every card has the same four parts', () => {
       expect(n).toBeLessThanOrEqual(4);
       const keys = d.rule === 'vehicle-left-road' ? [d.variant === 'tilt' ? 'tilt' : 'continuous'] : (KEY[d.rule] ?? []);
       for (const k of keys) expect(physicsOf(card), `${d.rule}'s physics contains "${k}"`).toContain(k);
-      expect(card.fixes.length, 'two or three fix options').toBeGreaterThanOrEqual(2);
-      expect(card.fixes.length).toBeLessThanOrEqual(3);
-      for (const f of card.fixes) expect(f.trim().length).toBeGreaterThan(0);
-      expect(new Set(card.fixes).size, 'different options').toBe(card.fixes.length);
+      expect(card.why.trim().length, 'a Why').toBeGreaterThan(0); // M23 revision
+      expect(card, 'no advice on the card').not.toHaveProperty('fixes'); // M23 revision: was two or three
     });
   }
-
-  it('AC-M9-10: buckling offers "shorten it by adding a joint and bracing the middle" and "a stiffer material"', () => {
-    const { card } = run('long-wood-strut');
-    expect(card.fixes.some((f) => f.includes('shorten it by adding a joint and bracing the middle'))).toBe(true);
-    expect(card.fixes.some((f) => f.includes('a stiffer material'))).toBe(true);
-  });
 });
 
 // ---- AC-M9-11 ----

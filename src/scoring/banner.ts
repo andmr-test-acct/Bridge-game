@@ -42,7 +42,7 @@ function pieceName(id: string, { members, at, road }: Tested): string {
   return `One of the ${dx <= dy * NEARLY ? 'upright' : 'slanted'} pieces`;
 }
 
-/** What the player reads: what gave way and how. Explain gives the piece's number, the percentage and the place. */
+/** What the player reads: what gave way and how. Help me fix it gives the piece's number, the percentage and the place. */
 export function failureLine(result: SimResult, vehicles: Vehicles, vehicleName: (id: string) => string, tested: Tested): string | null {
   const f = result.failure;
   if (result.outcome !== 'lose' || !(f?.memberId || f?.anchorId)) return unbroken(result, vehicles, vehicleName);

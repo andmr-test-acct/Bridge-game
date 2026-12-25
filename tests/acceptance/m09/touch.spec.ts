@@ -1,10 +1,12 @@
+// Revised 2026-12-25 (M23, Help me fix it; the user agreed): the strip and its buttons in place of Explain's panel. Its fit at every
+// size, with the longest text, is m23/fix-strip.spec.ts.
 // M9 acceptance: explanations by touch, in iPad landscape (AC-M9-21; decision 10: landscape only), and the same
 // no-overlap rules on a laptop and a desktop screen.
 //
 // Contract: see explain.spec.ts, see-it.spec.ts and why.spec.ts. In iPad landscape (1024 × 768, DPR 2) every M9 control
-// ("result-explain", "replay-explain", "card-see-it", "card-close", "why-toggle", "why-compare", "compare-close") is
-// at least 44 × 44 px and not cut off. "explain-panel" is at least 280 px wide, fits the screen's height and scrolls
-// (overflow-y auto or scroll) when its text is longer. With it open, the replay scrubber is still at least 300 px long.
+// ("result-fix", "replay-fix", the strip's own, "why-toggle", "why-compare", "compare-close") is
+// at least 44 × 44 px and not cut off. "fix-panel" fits the screen and scrolls
+// (overflow-y auto or scroll) when its text is longer. The replay scrubber is at least 300 px long.
 // Each "compare-pane" is at least 300 px wide; two-finger pan and pinch zoom work in either pane. iPad portrait isn't a
 // target: nothing may crash there.
 import { expect, test, type Page } from '@playwright/test';
@@ -18,11 +20,11 @@ import { boxOf, expectPanelClear, failFixture, panel, PANEL_NEIGHBOURS } from '.
 
 const build = useTestBuild();
 
-/** The side panel's size and scrolling rules, and the neighbours it mustn't overlap. */
+/** The strip's size and scrolling rules, and the neighbours it mustn't overlap. */
 async function expectPanelFits(page: Page, where: string) {
   const vp = page.viewportSize()!;
   const p = (await boxOf(panel(page)))!;
-  expect(p.width, `${where}: at least 280 px wide`).toBeGreaterThanOrEqual(280);
+  expect(p.x, `${where}: inside the screen`).toBeGreaterThanOrEqual(0);
   expect(p.y, `${where}: inside the screen`).toBeGreaterThanOrEqual(0);
   expect(p.y + p.height, `${where}: fits the screen's height`).toBeLessThanOrEqual(vp.height + 0.5);
   expect(p.x + p.width).toBeLessThanOrEqual(vp.width + 0.5);
@@ -34,31 +36,31 @@ async function expectPanelFits(page: Page, where: string) {
 test.describe('AC-M9-21: iPad landscape', () => {
   test.use(IPAD);
 
-  test('AC-M9-21: Explain, See it and Close are finger-sized; the panel is at least 280 px wide, fits and scrolls; the scrubber stays at least 300 px; nothing overlaps it', async ({ page }) => {
+  test('AC-M9-21: Help me fix it and the strip’s buttons are finger-sized; it fits and scrolls; the scrubber is at least 300 px; nothing overlaps it', async ({ page }) => {
     await failFixture(page, build.url(), 'long-wood-strut', IPAD_LANDSCAPE);
-    await expectTouchable(page, byTestId(page, 'result-explain'));
-    await byTestId(page, 'result-explain').tap();
-    await expect(panel(page)).toBeVisible();
-    await expectTouchable(page, page.locator('[data-testid="card-see-it"], [data-testid="card-close"]'));
-    await expectPanelFits(page, 'the result panel');
-
+    await expectTouchable(page, byTestId(page, 'result-fix'));
     await byTestId(page, 'result-replay').tap();
     await expect(byTestId(page, 'replay-bar')).toBeVisible();
-    await expectTouchable(page, byTestId(page, 'replay-explain'));
+    await expectTouchable(page, byTestId(page, 'replay-fix'));
     const track = (await byTestId(page, 'replay-scrubber').boundingBox())!;
-    expect(track.width, 'the scrubber track with the panel open').toBeGreaterThanOrEqual(300);
-    await expectPanelFits(page, 'the replay');
-
-    // The buttons can still be reached when the panel scrolls.
-    await byTestId(page, 'card-see-it').scrollIntoViewIfNeeded();
-    await expectTouchable(page, byTestId(page, 'card-see-it'));
-    await byTestId(page, 'card-see-it').tap();
-    await expect(byTestId(page, 'fbd-panel'), 'See it’s free body diagram').toBeVisible();
+    expect(track.width, 'the scrubber track').toBeGreaterThanOrEqual(300);
+    await byTestId(page, 'replay-fix').tap();
+    await expect(panel(page)).toBeVisible();
+    await expectTouchable(page, panel(page).locator('button'));
+    await expectPanelFits(page, 'Try this');
+    await byTestId(page, 'fix-why').tap();
+    await expectTouchable(page, byTestId(page, 'fix-more'));
+    await byTestId(page, 'fix-more').tap();
+    await expect(byTestId(page, 'fix-physics')).toBeVisible();
+    await expectPanelFits(page, 'The physics');
+    await byTestId(page, 'fix-where').tap();
+    await page.waitForTimeout(450); // a second tap at once is dropped (AC-M20-31)
+    await byTestId(page, 'fix-more').tap();
+    await expect(byTestId(page, 'fbd-panel'), 'the free body diagram').toBeVisible();
     const fbd = (await byTestId(page, 'fbd-panel').boundingBox())!;
     const vp = page.viewportSize()!;
     expect(fbd.x).toBeGreaterThanOrEqual(0);
     expect(fbd.y + fbd.height, 'the free body diagram can be reached').toBeLessThanOrEqual(vp.height + 0.5);
-    await expectPanelFits(page, 'See it in Force Analysis');
   });
 
   test('AC-M9-21: Why this works and the compare view by touch: finger-sized controls, panes at least 300 px wide, two-finger pan and pinch in a pane', async ({ page }) => {
@@ -114,17 +116,17 @@ test.describe('AC-M9-21: iPad landscape', () => {
 test.describe('AC-M9-21: iPad portrait isn’t a target, but nothing crashes', () => {
   test.use(IPAD);
 
-  test('AC-M9-21: iPad portrait: Explain, See it, Why this works and the compare view work without errors', async ({ page }) => {
+  test('AC-M9-21: iPad portrait: Help me fix it, Why this works and the compare view work without errors', async ({ page }) => {
     const problems = trackProblems(page);
     await page.setViewportSize(IPAD_PORTRAIT);
     await openApp(page, build.url());
     await startLevel(page, 1);
     await useDesign(page, { schemaVersion: 1, joints: [], members: [] });
     expect((await runTest(page)).passed).toBe(false);
-    await byTestId(page, 'result-explain').tap();
+    await byTestId(page, 'result-fix').tap();
     await expect(panel(page)).toBeVisible();
-    await byTestId(page, 'card-see-it').scrollIntoViewIfNeeded();
-    await byTestId(page, 'card-see-it').tap();
+    await byTestId(page, 'fix-back').scrollIntoViewIfNeeded();
+    await byTestId(page, 'fix-back').tap();
     await revealTo(page, 4, 'tap');
     await byTestId(page, 'why-toggle').scrollIntoViewIfNeeded();
     await byTestId(page, 'why-toggle').tap();
@@ -144,13 +146,12 @@ for (const size of [
   test(`AC-M9-21: at ${size.width} × ${size.height}, the same no-overlap rules hold`, async ({ page }) => {
     const problems = trackProblems(page);
     await failFixture(page, build.url(), 'long-wood-strut', size);
-    await byTestId(page, 'result-explain').click();
+    await byTestId(page, 'result-fix').click();
     await expect(panel(page)).toBeVisible();
-    await expectPanelFits(page, 'the result panel');
-    await byTestId(page, 'result-replay').click();
-    await expectPanelFits(page, 'the replay');
-    await byTestId(page, 'card-see-it').click();
-    await expectPanelFits(page, 'See it in Force Analysis');
+    for (const step of ['where', 'why', 'rewatch', 'try']) {
+      await byTestId(page, `fix-${step}`).click();
+      await expectPanelFits(page, step);
+    }
     expectNoProblems(problems);
   });
 }

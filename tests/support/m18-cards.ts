@@ -16,11 +16,9 @@ import type { Design } from '../../src/core/design';
 export interface CardSnapshot {
   rule: string;
   variant: string | null;
-  title: string;
   what: string;
   why: string;
   physics: string;
-  fixes: string[];
   banner: string | null;
 }
 
@@ -30,7 +28,7 @@ function snapshot(level: LevelSpec, design: Design): CardSnapshot {
   const played = playOut(level, design);
   const d = diagnose({ level, design, result: played.result, vehicles: played.vehicles });
   const banner = runDesign(level, design).banner;
-  return { rule: d.rule, variant: d.variant, title: d.card.title, what: d.card.what, why: d.card.why, physics: d.card.physics, fixes: d.card.fixes, banner };
+  return { rule: d.rule, variant: d.variant, what: d.card.what, why: d.card.why, physics: d.card.physics, banner };
 }
 
 export function cardSnapshots(): Record<string, CardSnapshot> {
@@ -49,4 +47,12 @@ export function cardSnapshots(): Record<string, CardSnapshot> {
 }
 
 export const BASELINE_FILE = path.join(REPO_ROOT, 'tests/fixtures/m18/diagnosis-baseline.json');
-export const readBaseline = (): Record<string, CardSnapshot> => JSON.parse(fs.readFileSync(BASELINE_FILE, 'utf8')) as Record<string, CardSnapshot>;
+/** Without the titles and fixes the cards had then. M23 revision: the titles are new, and the fixes went (m23/fix-words.test.ts). */
+export const readBaseline = (): Record<string, CardSnapshot> => {
+  const all = JSON.parse(fs.readFileSync(BASELINE_FILE, 'utf8')) as Record<string, CardSnapshot & { title?: string; fixes?: string[] }>;
+  for (const c of Object.values(all)) {
+    delete c.title;
+    delete c.fixes;
+  }
+  return all;
+};

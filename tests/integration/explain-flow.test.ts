@@ -1,4 +1,6 @@
-// Integration (M9): a failed test → diagnose → the side panel, See it into Force Analysis and Build, the focus and how
+// Revised 2026-12-25 (M23, Help me fix it; the user agreed): Help me fix it takes the place of Explain, its side panel and See it. The game's own rules
+// for it are tests/acceptance/m23/fix-game.test.ts's; this is the way through them, and into Force Analysis.
+// Integration (M9): a failed test → diagnose → Help me fix it, into Force Analysis, the focus and how
 // it clears, "Why this works" and the highlights on the guide, and the compare view following Force Analysis. Real Game,
 // editor, builder, simulation and static solver; no DOM.
 import { describe, expect, it } from 'vitest';
@@ -41,81 +43,61 @@ const withFullGuide = () => {
   return game;
 };
 
-describe('Explain and the side panel', () => {
-  it('offers Explain after a loss only, and a pass or an over-budget win has none', () => {
+describe('Help me fix it', () => {
+  it('is offered after a loss, and not after a pass', () => {
     const { game } = failed('long-wood-strut');
-    expect(game.canExplain).toBe(true);
+    expect(game.canFix).toBe(true);
     const passing = new Game();
     passing.openCustom(LEVELS[0]);
     passing.editor.loadDesign(JSON.stringify(LEVELS[0].reference));
     expect(runToEnd(passing).passed).toBe(true);
-    expect(passing.canExplain).toBe(false);
-    passing.explain();
-    expect(passing.explanation).toBeNull();
+    expect(passing.canFix).toBe(false);
+    passing.showFix();
+    expect(passing.fixStep).toBeNull();
   });
 
-  it('opens the card for the last test; pressing again changes nothing; Close closes it', () => {
+  it('opens on the last test’s diagnosis, the same for as long as its result is up; Close closes it', () => {
     const { game } = failed('long-wood-strut');
-    game.explain();
-    const d = game.explanation!;
-    expect(d.rule).toBe('buckling');
-    game.explain();
-    expect(game.explanation).toBe(d);
-    expect(game.explanationContext).toBe('About your last test');
-    game.closeExplanation();
-    expect(game.explanation).toBeNull();
+    game.showFix();
+    const { fix } = game;
+    expect(fix!.rule).toBe('buckling');
+    game.showFix('why');
+    expect(game.fix).toBe(fix);
+    game.closeFix();
+    expect(game.fixStep).toBeNull();
+    expect(game.result).not.toBeNull();
   });
 
-  it('stays open through every way back to Build (AC-M9-13, decision 15), and closes with Close, a new test, or leaving the level', () => {
+  it('closes on every way back to Build, a new test, and leaving the level', () => {
     const { game } = failed('long-wood-strut');
-    game.explain();
-    game.openReplay();
-    expect(game.explanation).not.toBeNull();
-    game.closeReplay();
-    expect(game.explanation).not.toBeNull();
+    game.showFix();
     game.leaveResult('back');
-    expect(game.explanation, 'Back to build').not.toBeNull();
-    expect(game.explanationContext).toBe('About your last test');
-
+    expect(game.fixStep, 'Back to build').toBeNull();
     runToEnd(game);
-    game.explain();
-    game.openReplay();
+    game.showFix();
+    game.fixBack();
+    expect(game.fixStep, 'its own Back to build').toBeNull();
+    game.startTest();
+    expect([game.fixStep, game.fixNote], 'a new test').toEqual([null, null]);
     game.resetTest();
-    expect(game.explanation, 'the replay’s Back to build').not.toBeNull();
-
-    game.startTest();
-    expect(game.explanation, 'a new test').toBeNull();
-
     runToEnd(game);
-    game.explain();
-    game.closeExplanation();
-    expect(game.explanation, 'Close').toBeNull();
-
-    runToEnd(game);
-    game.explain();
+    game.showFix();
     game.navigate('menu');
-    expect(game.explanation, 'leaving the level').toBeNull();
-  });
-
-  it('notes a changed design in the context, and a new test closes the panel kept open by See it', () => {
-    const { game } = failed('long-wood-strut');
-    game.explain();
-    game.seeIt();
-    expect(game.explanation).not.toBeNull();
-    game.editor.deleteMember(game.editor.design.members[0].id);
-    expect(game.explanationContext).toBe("About your last test (you've changed the design since)");
-    game.startTest();
-    expect(game.explanation).toBeNull();
+    expect(game.fixStep, 'leaving the level').toBeNull();
   });
 });
 
-describe('See it', () => {
+describe('Open Force Analysis', () => {
+  const open = (game: Game) => {
+    game.showFix('where');
+    game.fixMore();
+  };
+
   it('a member failure: Force Analysis at the failure position, the Select tool, the heavier end’s joint, the member in focus', () => {
     const { fx, game } = failed('long-wood-strut');
     const played = playOut(fx.level, fx.design);
     const s = failureS(fx.level, fx.design, played.result)!;
-    game.explain();
-    game.seeIt();
+    open(game);
     expect(game.test).toBeNull();
     expect(game.analysis.open).toBe(true);
     expect(game.analysis.loadCase).toBe('vehicle');
@@ -123,49 +105,36 @@ describe('See it', () => {
     expect(game.builder.tool).toBe('select');
     expect(game.builder.selection).toEqual({ kind: 'joint', id: heavierEnd(fx.level, fx.design, played.result.failure!.memberId!, s) });
     expect(game.focus).toEqual({ kind: 'member', ids: [played.result.failure!.memberId] });
+    expect(game.frameRequest!.length, 'and the camera is asked to frame it (AC-M13-17)').toBeGreaterThan(1);
   });
 
-  it('a gap: Build with Force Analysis closed, a gap line in focus, and the camera asked to frame it (AC-M13-17)', () => {
+  it('a gap has no way into it: Where marks it on the result, and pressing on does nothing', () => {
     const { game } = failed('deck-gap');
-    game.explain();
-    game.seeIt();
-    expect(game.analysis.open).toBe(false);
-    expect(game.focus).toMatchObject({ kind: 'gap' });
-    const xs = game.frameRequest!.map((p) => p.x);
-    expect((Math.min(...xs) + Math.max(...xs)) / 2).toBeCloseTo(5, 6);
-  });
-
-  it('closes Force Analysis for a problem it can’t show, even if it was open before the test', () => {
-    const fx = diagnosisFixture('deck-gap');
-    const game = new Game();
-    game.openCustom(fx.level);
-    game.editor.loadDesign(JSON.stringify(fx.designJson));
-    game.analysis.setOpen(true); // left open, then restored after the test
-    runToEnd(game);
-    game.explain();
-    game.seeIt();
-    expect(game.analysis.open).toBe(false);
-    expect(game.focus).toMatchObject({ kind: 'gap' });
+    open(game);
+    expect([game.fixStep, game.fix!.marks!.kind, game.analysis.open, game.focus]).toEqual(['where', 'gap', false, null]);
+    expect(game.test).not.toBeNull();
   });
 
   it('a timeout: Force Analysis on the worst case, with no focus', () => {
     const { game } = failed('timeout');
-    game.explain();
-    game.seeIt();
+    open(game);
     expect(game.analysis.loadCase).toBe('envelope');
     expect(game.analysis.open).toBe(true);
     expect(game.focus).toBeNull();
   });
 
-  it('the focus clears with an edit, with selecting something else, and with Esc, a test or leaving', () => {
+  it('the focus clears with closing Force Analysis, with an edit, with selecting something else, and with Esc, a test or leaving', () => {
     const marked = () => {
       const { game } = failed('long-wood-strut');
-      game.explain();
-      game.seeIt();
+      open(game);
       expect(game.focus).not.toBeNull();
       return game;
     };
     let g = marked();
+    g.analysis.toggle();
+    expect(g.focus, 'Force Analysis closed').toBeNull();
+
+    g = marked();
     g.editor.deleteMember(g.editor.design.members[0].id);
     expect(g.focus, 'an edit').toBeNull();
 
@@ -187,9 +156,9 @@ describe('See it', () => {
     expect(g.focus, 'leaving the level').toBeNull();
   });
 
-  it('does nothing without an open panel', () => {
+  it('does nothing while the strip is closed', () => {
     const { game } = failed('long-wood-strut');
-    game.seeIt();
+    game.fixMore();
     expect(game.test).not.toBeNull();
   });
 });

@@ -120,20 +120,18 @@ export const vehicleLeftRoad: Rule = {
     if (w.variant === 'not-road') {
       const mat = listAnd(w.materials!);
       return {
-        title: "The deck isn't Road",
+        title: 'Wheels only roll on road',
         what: `The road isn't continuous: from x = ${num(w.from!.x)} m to x = ${num(w.to!.x)} m your deck is ${mat}, and wheels only roll on Road, so the ${v.name} ${ending}.`,
         why: `Wheels only roll on Road. To the vehicle, a deck made of ${mat} is a hole.`,
         physics: 'A vehicle drives on Road: only Road pieces carry wheels. Wood, steel and cable members can hold a bridge up, but a vehicle can\'t roll on them, so where the deck is made of them the road is not continuous. Nothing needs to break for this to happen.',
-        fixes: [`Build the deck from Road, then hold it up with ${mat}.`, 'Select each deck piece and switch it to Road.'],
       };
     }
     if (w.variant === 'gap') {
       return {
-        title: 'There is a gap in the road',
+        title: 'Wheels need road all the way',
         what: `The road isn't continuous: there's a gap from x = ${num(w.from!.x)} m to x = ${num(w.to!.x)} m, so the ${v.name} ${ending}.`,
         why: "There's a hole in the road. Wheels need road under them all the way across, and where it's missing the vehicle drops through.",
         physics: 'A vehicle needs road under every wheel, and the road has to be continuous from one bank to the other. Where it isn\'t, a wheel finds nothing to roll on and the vehicle drops. Nothing needs to break for this to happen.',
-        fixes: ['Check that the road runs continuously from one anchor to the other, with no missing pieces.', 'Road pieces are limited in length, so join several end to end to cross the whole gap.'],
       };
     }
     if (w.variant === 'road-end') {
@@ -142,20 +140,18 @@ export const vehicleLeftRoad: Rule = {
           ? `The road stops at x = ${num(w.from!.x)} m, ${num(w.short!)} m short of the far bank`
           : `The road starts at x = ${num(w.to!.x)} m, ${num(w.short!)} m from the near bank`;
       return {
-        title: 'The road stops short of the bank',
+        title: 'Wheels need road all the way',
         what: `${where}, so the ${v.name} ${ending}.`,
         why: "The road doesn't reach the bank. Wheels need road all the way across, so the vehicle ran off the end.",
         physics: 'A vehicle needs road under every wheel, and the road has to be continuous from one bank to the other. If it stops short of a bank, the wheels run off its end. Nothing needs to break for this to happen.',
-        fixes: ['Extend the road until it meets the approach road on both banks.', 'Road pieces are limited in length, so check that the last piece reaches the anchor.'],
       };
     }
     const p = pctAcross(((ctx.result.leftRoad?.frontX ?? ctx.road.start.x) - ctx.road.start.x) / (ctx.road.end.x - ctx.road.start.x));
     return {
-      title: 'The deck tilted too far',
+      title: 'A road needs holding up',
       what: `Nothing broke, but the road slopes too steeply for the ${v.name} to drive on where its front wheels were, ${p}% across, so it ${ending}.`,
       why: "The road sloped too steeply for the vehicle to stay on. A road sags and tips when it isn't held up well enough.",
       physics: 'The deck doesn\'t have to break for a vehicle to leave it. If the road tilts too steeply between the front and rear wheels, the wheels can\'t stay on the surface and the vehicle tips off. A deck sags and tilts when it isn\'t stiff enough or isn\'t well supported.',
-      fixes: ['Stiffen the deck: brace it with triangles so it can\'t sag and tilt.', 'Check the supports and rollers: a roller lets the deck slide sideways, so make sure something holds it in place.'],
     };
   },
   seeIt: (ctx) => {
