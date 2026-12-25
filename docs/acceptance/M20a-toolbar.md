@@ -155,6 +155,7 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
   - **Every name of a toolbar control** in the hints, level notes, guide and diagnosis cards is a button you can see in the toolbar with exactly those words. No text mentions a "Grid" button.
   - The message "You can change it with the arrow beside **Fit view**" is true: the arrow is visible at 0.25 m.
   - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* the same goes for "You can change it under **View**".
+  - *Revised 2026-12-25 (M23; the user agreed):* a text may also name **Hint**, though its button reads "Hint (4 left)". The offer of a hint says "Press **Hint**" (AC-M23-16).
 
 - **AC-M20-26** `[Build]` (AC-M14-27). **Size.** The single file is at most **6,000 bytes** larger than `main` before this slice, and at most **398,000 bytes**. The overall limit stays 430,000. *Revised 2026-12-23 (M20b; the user agreed): the 398,000 is now 400,000.* *Revised 2026-12-24 (M21; the user agreed): M21 may add 2,500 bytes, so the growth this size test allows over `main` before M20a goes up by that much, to 12,100.*
   - *Measured 2026-12-23:* `npm run build:single` gives 370,498 bytes on `main`, and **375,893 (+5,395)** with a throwaway version of the whole slice. It had everything above except opening a folded rail and shortening a very long name, so about 600 bytes are left for those and for play-test fixes.

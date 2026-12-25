@@ -146,6 +146,18 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
 | In Help, a label on steel, cable and stone only | **Unlocked** |
 | Not met yet | Still to come |
 
+**What you've learned** *(added 2026-12-25; the user approved these lines as built)*
+
+| Name | Line |
+|---|---|
+| Triangles | Keep the road from folding |
+| Mirror | Builds both sides at once |
+| Steel | Stronger and dearer than wood |
+| Building below | Prop the road from lower supports |
+| Piers | Supports you can buy |
+| Cable | Pulls, but never pushes |
+| Stone | Strong when it's squeezed |
+
 **What the buttons do**
 
 | Build | Put things right | Check, and get help |
@@ -203,6 +215,7 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
 | Criterion | Change |
 |---|---|
 | AC-M13-01 | The left side panel also holds Help |
+| AC-M20-25 *(added 2026-12-25, from the build; the user agreed)* | A text may name "Hint" |
 
 No others found. The build chat should check this against the tests first.
 

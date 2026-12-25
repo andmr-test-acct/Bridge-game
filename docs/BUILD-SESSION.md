@@ -21,10 +21,11 @@
 ## M23 slice 2 (finding the tools): built on the same branch, its own commits after 603f145 (2026-12-24); play-test owed
 - **What:** AC-M23-12 to 18. New: `src/learning/demo.ts` (what the demo shows at each moment, by an editor of its own), `src/ui/demo-panel.ts`, `src/ui/help-panel.ts` (a native dialog). The words, "What the buttons do" and "What you've learned" are in `src/learning/intros.ts`. `Game.news` has Help, the demo and the offer in its queue; `tick`, `touch` and `offerHint` decide when a hint is offered (the numbers are in `OFFER`).
 - **Size:** 440,641 bytes: +10,446 on slice 1's 430,195 (limit 11,000; 554 spare). `size-slice1.spec.ts` now checks only the overall limit (the coordinator approved that for the user).
-- **Waiting for the user:** `slice2.patch` isn't applied. AC-M20-25's test (`m20/toolbar-names.test.ts`) fails on the approved words "Press Hint", because its list of names a text may use has no "Hint".
+- **Waiting:** only the play-tests (AC-M23-11 and 19). `slice2.patch` is applied: AC-M20-25 lets a text name "Hint" (the user agreed, 2026-12-25). The coordinator opens the pull request; the user agreed to one, without merging.
+- **For later:** the user said that the Help button isn't how they want it to work, but to go ahead for now. The coordinator is asking what they'd like.
 - **To leave slice 2 out:** revert its commits; slice 1 stands alone at 603f145.
 - **Choices made for the user, and what changes them:**
-  1. **The lines under "What you've learned" aren't approved words** (`LEARNED` in `intros.ts`): Triangles: "Keep the road from folding". Mirror: "Builds both sides at once". Steel: "Stronger and dearer than wood". Building below: "Prop the road from lower supports". Piers: "Supports you can buy". Cable: "Pulls, but never pushes". Stone: "Strong when it's squeezed".
+  1. The lines under "What you've learned" (`LEARNED` in `intros.ts`; the user approved them as they are, 2026-12-25): Triangles: "Keep the road from folding". Mirror: "Builds both sides at once". Steel: "Stronger and dearer than wood". Building below: "Prop the road from lower supports". Piers: "Supports you can buy". Cable: "Pulls, but never pushes". Stone: "Strong when it's squeezed".
   2. For Mirror, Undo and Redo the demo draws the button in its picture with the finger on it, as well as outlining the real one. `draw()` in `demo-panel.ts`.
   3. The demo's scenery is washed out, as in the compare view, so the bridge stands out.
   4. The hint offer makes room as a card does: on level 4 on a laptop the view moves down a little, once. `cover` in `layout-dom.ts`.
@@ -33,7 +34,7 @@
   7. A bridge that holds but is over budget counts as a failed test. `losses` in `finishTest()`.
   8. After the demo from Help you're back on the level, not in Help.
   9. Opening Help keeps a half-placed piece and the selection as they were.
-- **Checks:** M23's 84 logic and 40 browser tests, the browser ones with CI's `hintslight`; the demo, Help on levels 1, 3, 8 and with everything learned, Help folded, and the offer on level 4, looked at in three sizes. All milestones once on 576d189 (32 min): everything passes but AC-M20-25, above. 20 end-to-end; 839 unit and integration (coverage 80.91%; CI needs 80); typecheck, lint, trace; `validate-levels` on all 13 levels. **Not run:** the Determinism and Calibration workflows, a real iPad, Safari, a screen reader.
+- **Checks:** M23's 84 logic and 40 browser tests, the browser ones with CI's `hintslight`; the demo, Help on levels 1, 3, 8 and with everything learned, Help folded, and the offer on level 4, looked at in three sizes. All milestones once on 576d189 (32 min): everything passed but AC-M20-25, which passes since `slice2.patch`. 20 end-to-end; 839 unit and integration (coverage 80.91%; CI needs 80); typecheck, lint, trace; `validate-levels` on all 13 levels. **Not run:** the Determinism and Calibration workflows, a real iPad, Safari, a screen reader.
 - **Test cost note (both slices):** local test minutes about 85; lost: about 2 (rings replaced instead of moved); CI wall time: no PR yet; slowest new tests: under 10 s; lesson: move elements when the view moves, don't rebuild them.
 - **Left:** the play-test (AC-M23-19).
 
