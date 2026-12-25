@@ -35,7 +35,8 @@ function popIn(stars: readonly HTMLElement[]): void {
 }
 
 export interface Screens {
-  back(): boolean;
+  back(state: unknown): boolean;
+  saveHistory(): boolean;
   update(): void;
   dispose(): void;
 }
@@ -43,7 +44,7 @@ export interface Screens {
 /** `closeReplay` leaves the replay for the result panel; the app passes it so it can keep browser history in step. */
 export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => void = () => game.closeReplay()): Screens {
   const remixes = mountRemixes(root, game);
-  const opening = mountOpening(game, remixes.show);
+  const opening = mountOpening(game);
   const menu = opening.menu;
 
   const levelSelect = mountLevelSelect(game);
@@ -225,6 +226,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   return {
     update,
     back: remixes.back,
+    saveHistory: remixes.saveHistory,
     dispose() {
       off();
       window.removeEventListener('keydown', onKey, true);

@@ -1,30 +1,37 @@
 # Sandbox handoff
 
-**2026-12-24 · S1 Remixes Back fix · Claude review on `codex/sb-fix-build`**
+**2026-12-25 · S2 BUILD · `codex/s2-build` · Claude review**
 
 | Revision | SHA |
 |---|---|
-| Starting `codex/sb-fix-build` | `f829258a6d69c98fb2addf7f2bb3f5bf1f9e1963` |
-| Fast-forward merge from `claude/modest-babbage-mbzc29` | `0490e9af6990e7102b2b76016dbc24117d3f877b` |
-| Test-first commit | `e9ab98724c3a7212f73ca2dc3be9f86385047deb` |
-| Tested implementation | `e0c3c0db3b7ec8bad06e5848b81eb59d2c5d480c` |
-| Merge base with `origin/main` for the size comparison | `daecc8ddd448d3bd1b6de9ef5325a5f146a81c9a` |
+| Approved Step 2 tests | `317ce8fe7b588f6b91e29ff4760696fe35894102` |
+| Original S2 base | `360f5c532ead07a2c8d68a51f01f9b682b6c592e` |
+| Current merge base with M23 (#127) | `459eccc63147f316495d6d4da7e6aeecfeae62a3` |
+| Pushed and tested implementation | `dd03be048a1828df08428a1fd50fcea510c44489` |
 
-Back and Cancel dismiss the current Remixes layer and restore focus immediately. The same dismissal handles the browser’s Back. When a button has already dismissed a layer, the resulting history traversal only updates the history position. The regression reproduces the iPad viewer’s no-op history calls. Before the fix, one test ran and failed because the Remixes list was still visible after tapping Back. The two new browser tests pass with the fix and cover discarded edits, restored focus and repeated opening and dismissal with working history.
+The opening leads to Sandbox, which offers Free build, a chooser for cleared levels and the saved remixes. On-screen Back, Cancel and Menu change the screen directly. Browser history follows these routes when available. Deleting a save restores focus to its neighbour or Free build. S2 stays in progress and runs in CI group E. M23 stays in group F.
+
+The approved AC-S1-22 change clips control and text rectangles against every scrolling ancestor for the specified visibility checks. The wrapping assertions stay as written. The four viewport cases failed before text clipping and passed after it. Their four long-label wrapping cases passed as well, before and after the M23 merge.
+
+M23 brought the clean base to 445,624 bytes. S2 measures 448,591 bytes with Node v24.22.3, an increase of 2,967 bytes. AC-S2-08 uses the new merge base. The M23 fixes have merged, so AC-M23-31 keeps the feature markers and overall size limit under TESTING §6.
 
 ## Verification
 
-The browser runs used standalone headless Chromium 158 with the project’s DejaVu Sans configuration. The managed browser blocked the two offline `file://` checks, which passed in standalone Chromium. The existing Escape and browser Back checks passed.
+The merged implementation passed lint, typecheck, trace and all 35 focused browser cases. The full CI-mode acceptance run took 60m 08s.
 
-| Suite | Logic passed | Browser passed |
-|---|---:|---:|
-| S1 | 313 | 92 |
-| M20 | 75 | 199 |
-| M22 | 87 | 14 |
-| M2 | 27 | 12 |
+| Suite | Result |
+|---|---|
+| S2 | 23 browser tests passed. |
+| S1 | 313 logic and 92 browser tests passed. AC-S1-21 waits for First crossing before opening the chooser. The existing campaign test is still Claude’s task. |
+| M22 | 87 logic and 14 browser tests passed. |
+| M20 | 75 logic and 192 browser tests passed in the full run. Three AC-M20-21 cases measured 7 px under Test against 8 px required, also on the unmodified merge base. |
+| M23 | 131 logic and 62 browser tests passed. The failures were in badge timing, demo playback, Help startup and celebration timing. |
+| M2 | 12 browser tests passed. The nested unit and integration command passed 838 of 839 cases and exited 1 after a probe hit its 3-second subprocess timeout. All three probe cases passed in isolation. The acceptance worker also timed out reporting its result. |
 
-The combined acceptance run took 10m 53s. Its M2 logic run hit a Vitest worker timeout after the tooling assertions passed. All 27 M2 logic checks passed on a separate 2m 32s run with `--no-cache`, including lint, typecheck, unit and integration tests, and trace. An earlier run on a superseded implementation stopped after 6m 21s. The two new browser checks took about two seconds each.
+All six timing cases selected for a one-worker rerun passed on the branch. On the base, AC-M23-26 still found the celebration missing at 2.2 seconds. The other five cases passed. The first run’s M20 double-tap, layout and toolbar failures and M23 badge-delay failure did not reproduce on the branch.
 
-Clean single-file builds on Node v24.22.3 with `npm ci` measured 418,730 bytes at the merge base and 420,178 bytes with the fix. Growth was 1,448 bytes against the 2,000-byte allowance. The build also passed the existing size spec and the 470,000-byte ceiling.
+The coverage run before the M23 merge timed out after 120 seconds on the optimiser case with the pier fixed as not bought. GitHub Actions were not run from this branch.
 
-Claude to review the pushed branch. The real-iPad check in the Claude app remains part of AC-S1-23. Tap Back from the list, then try Back or Cancel from each form and check where focus lands.
+## What remains
+
+Claude reviews the pushed implementation and adds the chooser step to AC-S1-21. AC-S2-07 still needs the laptop, real landscape iPad and Claude app checks. If main moves again before review, measure the new base and refresh AC-S2-08.

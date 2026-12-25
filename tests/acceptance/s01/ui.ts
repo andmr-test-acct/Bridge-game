@@ -85,12 +85,18 @@ export async function inBuild(page: Page, id: string) {
   expect((await level(page)).id).toBe('sandbox:' + id);
 }
 
-export const entry = (p: Page) => p.getByRole('button', { name: 'Remixes', exact: true });
-export const dialog = (p: Page) => p.getByRole('dialog').filter({ hasNot: p.getByTestId('menu-play') }).or(p.getByRole('alertdialog')).last();
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
+export const entry = (p: Page) => p.getByTestId('menu-sandbox');
+export const free = (p: Page) => p.getByTestId('sandbox-free');
+export const remix = (p: Page) => p.getByRole('button', { name: /^Remix a level\b/i });
+export const sandbox = (p: Page) => p.locator('.screen, [role=dialog], main').filter({ has: free(p) }).last();
+// S1 forms stay in dialogues. The full screen is the active surface when no form is open.
+export const dialog = (p: Page) => sandbox(p).or(p.getByRole('dialog').filter({ hasNot: entry(p) }))
+  .or(p.getByRole('alertdialog')).last();
 export const action = (parent: Locator, name: RegExp) => parent.getByRole('button', { name });
 export const back = (p: Page) => action(dialog(p), /^(back|cancel)\b/i);
-export const row = (p: Page, id: string) => dialog(p).getByRole('group', { name: new RegExp('\\b' + id + '\\b') });
-export const rows = (p: Page) => dialog(p).getByRole('group', { name: /\bs\d+\b/ });
+export const row = (p: Page, id: string) => sandbox(p).getByRole('group', { name: new RegExp('\\b' + id + '\\b') });
+export const rows = (p: Page) => sandbox(p).getByRole('group', { name: /\bs\d+\b/ });
 export const nameBox = (p: Page) => dialog(p).getByRole('textbox', { name: /name/i });
 export const choice = (p: Page, label: string) => dialog(p).getByRole('radio', { name: new RegExp('^' + label + '\\b', 'i') });
 export const source = (p: Page, name = 'First crossing') => action(dialog(p), new RegExp(name));
@@ -99,13 +105,16 @@ export const confirmDelete = (p: Page) => action(dialog(p), /^(delete|confirm|ye
 export const emptyList = /no (?:saved )?(?:remixes|saves)|haven.t (?:saved|made|created)/i;
 
 export async function list(p: Page) {
-  expect(await entry(p).isVisible(), 'Remixes button not found').toBe(true);
+  expect(await entry(p).isVisible(), 'Sandbox button not found').toBe(true);
   if (await p.evaluate(() => navigator.maxTouchPoints)) await entry(p).tap();
   else await entry(p).click();
-  await expect(dialog(p)).toBeVisible();
+  await expect.poll(() => screen(p), 'Sandbox must open its own screen').toBe('sandbox');
+  await expect(sandbox(p).getByRole('heading', { name: 'Sandbox', exact: true })).toBeVisible();
+  await expect(free(p)).toBeVisible();
 }
 
 export async function form(p: Page, start = 'Empty', name = 'Twin', from = 'First crossing') {
+  await remix(p).click();
   await source(p, from).click();
   await choice(p, start).check();
   await nameBox(p).fill(name);

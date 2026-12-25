@@ -3,7 +3,7 @@ import { trackProblems } from '../../support/browser';
 import { byTestId, design, useTestBuild } from '../../support/game';
 import { screen } from '../../support/loop';
 import { FIRST, reference, saveKey } from '../m22/support/saves';
-import { action, back, boot, choice, cleared, confirmDelete, dialog, emptyList, form, INDEX, inBuild, list, menu, nameBox, openHook, openRow, raw, reload, row, rows, saved, seed, snapshot, source, submit, twins } from './ui';
+import { action, back, boot, choice, cleared, confirmDelete, dialog, emptyList, form, INDEX, inBuild, list, menu, nameBox, openHook, openRow, raw, reload, row, rows, saved, seed, snapshot, remix, submit, twins } from './ui';
 
 const build = useTestBuild();
 test.describe.configure({ timeout: 20_000 });
@@ -12,6 +12,7 @@ const del = (page: Page, id: string) => action(row(page, id), /^delete/i);
 
 // Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed): the two "Twin" remixes are made through the panel on two
 // levels, as the rule allows (AC-S1-25 checks the warning). Old same-level twins are covered where other tests seed them.
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-17: automatic saving keeps two identical names separate through switching and reload', async ({ page }) => {
   await boot(page, build.url(), seed(), cleared);
   for (const [id, level] of [['s1', 'First crossing'], ['s2', 'Soft ground']] as const) {
@@ -51,6 +52,7 @@ test('AC-S1-17: automatic saving keeps two identical names separate through swit
   expect(await raw(page, 's2')).toBe(other);
 });
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-17: an existing bridge still opens without a qualifying star', async ({ page }) => {
   const original = reference(FIRST);
   await boot(page, build.url(), seed([{ design: original }]));
@@ -76,6 +78,7 @@ test('AC-S1-17: Back to a deleted bridge explains the failure and leaves the men
 
 for (const name of ['X', '<b>' + 'i'.repeat(33) + '</b>']) {
   // Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test(`AC-S1-18: cancel, correct and rename the last open twin to ${name.length} characters`, async ({ page }) => {
     await boot(page, build.url(), seed(twins));
     await openHook(page, 's2');
@@ -114,6 +117,7 @@ for (const name of ['X', '<b>' + 'i'.repeat(33) + '</b>']) {
 }
 
 // Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-18: delete by ID, cancel first, reload and remove the last twin', async ({ page }) => {
   await boot(page, build.url(), seed(twins));
   await list(page);
@@ -139,6 +143,7 @@ test('AC-S1-18: delete by ID, cancel first, reload and remove the last twin', as
 });
 
 // Revised 2026-12-24 (S1 play-test duplicate-name rule; the user agreed)
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-19: only confirmed deletion can change an unreadable or newer row beside a working bridge', async ({ page }) => {
   const data = seed([{}]);
   data[saveKey('s2')] = '{bad';
@@ -170,14 +175,17 @@ test('AC-S1-19: only confirmed deletion can change an unreadable or newer row be
   expect((await design(page)).members.length).toBeGreaterThan(0);
 });
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-19: a newer index permits inspection and opening but no persistent changes', async ({ page }) => {
   const data = { ...seed(twins), [INDEX]: '{"version":2}' };
   await boot(page, build.url(), data, cleared);
   await list(page);
   await expect(dialog(page)).toContainText(/newer version.*read.only/i);
   await expect(rows(page)).toHaveCount(2);
+  await expect(remix(page)).toBeVisible();
+  await expect(remix(page)).toBeDisabled();
   // Read-only actions may be absent, disabled or refused by the store.
-  for (const edit of [action(row(page, 's1'), /^rename/i), source(page)]) {
+  for (const edit of [action(row(page, 's1'), /^rename/i), remix(page)]) {
     if (!await edit.count() || !await edit.isEnabled()) continue;
     await edit.click();
     if (await nameBox(page).count() && await nameBox(page).isEditable()) {
@@ -202,6 +210,7 @@ test('AC-S1-19: a newer index permits inspection and opening but no persistent c
 });
 
 for (const fault of ['read', 'index', 'unavailable'] as const) {
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test(`AC-S1-19: ${fault} failure is not an empty list and leaves a way back`, async ({ page }) => {
     const data = seed([{}]);
     delete data[INDEX];

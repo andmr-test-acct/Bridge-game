@@ -22,9 +22,9 @@ const visibleButtons = (page: Page) =>
 
 // Revised 2026-12-24 (S1 UI: AC-M20-02's dated note adds Remixes, "menu-remixes", right after Sandbox in all three states; the user agreed).
 const STATES = [
-  { state: 'new', saved: PROFILES.fresh, buttons: ['menu-play', 'menu-sandbox', 'menu-remixes'], primary: 'menu-play', play: 'Play' },
-  { state: 'continue', saved: PROFILES.main4, buttons: ['menu-continue', 'menu-play', 'menu-sandbox', 'menu-remixes'], primary: 'menu-continue', play: 'Choose a level' },
-  { state: 'complete', saved: PROFILES.all31Helped2, buttons: ['menu-play', 'menu-sandbox', 'menu-remixes'], primary: 'menu-play', play: 'Choose a level' },
+  { state: 'new', saved: PROFILES.fresh, buttons: ['menu-play', 'menu-sandbox'], primary: 'menu-play', play: 'Play' },
+  { state: 'continue', saved: PROFILES.main4, buttons: ['menu-continue', 'menu-play', 'menu-sandbox'], primary: 'menu-continue', play: 'Choose a level' },
+  { state: 'complete', saved: PROFILES.all31Helped2, buttons: ['menu-play', 'menu-sandbox'], primary: 'menu-play', play: 'Choose a level' },
 ] as const;
 
 /** Every button is drawn, on top and still: nothing to wait for. */
@@ -58,6 +58,7 @@ async function expectTriangle(page: Page, id: string) {
   expect(await button.textContent()).not.toContain('▶');
 }
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M20-02: each state has its buttons, in order, with one main button, usable at once; Play, Choose a level and Sandbox go where they say', async ({ page }) => {
   await openApp(page, build.url());
   for (const s of STATES) {
@@ -70,7 +71,8 @@ test('AC-M20-02: each state has its buttons, in order, with one main button, usa
     }
     await expect(byTestId(page, 'menu-play')).toHaveText(s.play);
     await expect(byTestId(page, 'menu-sandbox')).toHaveText('Sandbox');
-    await expect(byTestId(page, 'menu-remixes')).toHaveText('Remixes');
+    await expect(byTestId(page, 'menu-remixes')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Remixes', exact: true })).toHaveCount(0);
     if (s.state === 'new') await expectTriangle(page, 'menu-play');
     if (s.state === 'continue') await expectTriangle(page, 'menu-continue');
     expect(await byTestId(page, 'main-menu').textContent(), 'no triangle character').not.toContain('▶');
@@ -79,6 +81,9 @@ test('AC-M20-02: each state has its buttons, in order, with one main button, usa
     await expect(byTestId(page, 'level-select')).toBeVisible();
     await byTestId(page, 'level-select-back').click();
     await byTestId(page, 'menu-sandbox').click();
+    await expect.poll(() => screen(page)).toBe('sandbox');
+    await expect(page.getByRole('heading', { name: 'Sandbox', exact: true })).toBeVisible();
+    await byTestId(page, 'sandbox-free').click();
     await expect.poll(() => screen(page)).toBe('build');
     await expect(byTestId(page, 'levels-button'), 'the sandbox: its way back says Menu').toHaveText('Menu');
     await byTestId(page, 'levels-button').click();
