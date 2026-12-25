@@ -25,7 +25,7 @@ Each cell: how many of 8 press moments broke something, at each aim. Full table:
 |---|---|---|---|
 | Strong, 6 kN | Nothing breaks at any aim | Nothing breaks | Nothing breaks |
 | Severe, 20 kN | 8 of 8 at aims 3 to 9 m, also with no traffic | Nothing breaks | Breaks at aims 3 to 9 m (5 to 8 of 8); with no traffic only at 6 m |
-| Extreme, 48 kN | 8 of 8 at aims 1 to 11 m, also with no traffic | Breaks only at aims 3 to 5 m | Breaks at aims 2 to 10 m |
+| Extreme, 48 kN | 8 of 8 at aims 1 to 11 m, also with no traffic | Breaks only at aims 3 to 5 m | 8 of 8 at aims 2 to 10 m, sometimes at 1 and 11 m |
 
 - At the default aim (6 m) and Severe, the starter breaks every time tried. First crossing (8 m, middle 4 m) holds at Severe at every aim, but can break at Extreme at its middle.
 - Unlike the earthquake, the monster works on an empty road.
