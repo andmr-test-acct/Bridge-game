@@ -11,7 +11,7 @@ const BEFORE = 459_356;
 const GROWTH = 10_500;
 
 test('AC-M23-75: bridge-game.html, with the stripes and the strip in it, is at most 10,500 bytes larger, and within the overall limit', () => {
-  expectWithinSizeLimit(['forces-panel', 'Pulled or squeezed?', 'From your test']);
+  expectWithinSizeLimit(['forces-panel', 'Stretched or squeezed?', 'From your test']);
   const bytes = fs.statSync(requireBuild('single')).size;
   expect(bytes - BEFORE, `${bytes} bytes: how much larger than before`).toBeLessThanOrEqual(GROWTH);
 });

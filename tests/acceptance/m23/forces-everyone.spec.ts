@@ -98,7 +98,7 @@ test('AC-M23-74: a picked piece’s title and text are read out once; nothing is
   }
 });
 
-test('AC-M23-74: told apart without colour, in words: near its limit, pulled, squeezed, loose, estimate, from your test', async ({ page }) => {
+test('AC-M23-74: told apart without colour, in words: near its limit, stretched, squeezed, loose, estimate, from your test', async ({ page }) => {
   await openFromTest(page, build.url(), LAPTOP, STEEL, wood);
   const all = async () => (await strip(page).innerText()).replace(/\s+/g, ' ');
   expect(await all()).toContain(W.source.test);

@@ -1,4 +1,4 @@
-// Force Analysis's first two views, How hard? and Pulled or squeezed?, on an estimate: what they say about each piece, and its colours; the view that's
+// Force Analysis's first two views, How hard? and Stretched or squeezed?, on an estimate: what they say about each piece, and its colours; the view that's
 // remembered; staying on your piece; a bridge that can move (AC-M23-64, 65, 68, 69, 70). Logic only. From your test is forces-moment.test.ts.
 // Contract: support/forces.ts, slice B.
 import { describe, expect, it } from 'vitest';
@@ -82,7 +82,7 @@ describe('AC-M23-65: How hard?', () => {
     }
   });
 
-  it('AC-M23-65: every piece of a strong, a weak and a stone bridge: its share, pulled or squeezed, and more than it can take or not, as the solver has them', () => {
+  it('AC-M23-65: every piece of a strong, a weak and a stone bridge: its share, stretched or squeezed, and more than it can take or not, as the solver has them', () => {
     const seen = { most: 0, more: 0 };
     for (const [id, design] of [[STEEL, wood], [STEEL, levelOf(STEEL).reference], ['stone-arch', wrong('stone-arch')], ['railway-truss', wrong('railway-truss')], ['soft-ground', triangles(levelOf('soft-ground'), 1, 'wood')], ['heavy-river', levelOf('heavy-river').reference]] as const) {
       const { game } = opened(id, design);
@@ -185,8 +185,8 @@ describe('AC-M23-65: How hard?', () => {
   });
 });
 
-describe('AC-M23-69: Pulled or squeezed?', () => {
-  it('AC-M23-69: today’s blue and red against 100%, also with Scaled on in All the forces; the words for each piece, and for stone that’s pulled', () => {
+describe('AC-M23-69: Stretched or squeezed?', () => {
+  it('AC-M23-69: today’s blue and red against 100%, also with Scaled on in All the forces; the words for each piece, and for stone that’s stretched', () => {
     const seen = new Set<string>();
     for (const [id, design] of [[STEEL, wood], ['stone-arch', wrong('stone-arch')], ['stone-arch', levelOf('stone-arch').reference]] as const) {
       const { game } = opened(id, design, 'all');
@@ -206,7 +206,7 @@ describe('AC-M23-69: Pulled or squeezed?', () => {
         seen.add(`${m.material === 'masonry'} ${state}`);
       }
     }
-    expect(seen.size, 'fixture check: stone and not, pulled and squeezed').toBe(4);
+    expect(seen.size, 'fixture check: stone and not, stretched and squeezed').toBe(4);
   });
 
   it('AC-M23-69: changing view never changes the piece, the tag or the vehicle', () => {

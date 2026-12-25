@@ -28,7 +28,7 @@ export const W = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures
   moving: { title: string; one: string; more: string };
   elsewhere: { guide: { mouse: string; touch: string }; budget: [string, string]; level3: string };
 };
-export const HOW = { compression: 'squeezed', tension: 'pulled' } as const;
+export const HOW = { compression: 'squeezed', tension: 'stretched' } as const;
 /** A sentence with its places filled in. */
 export const fill = (text: string, with_: Readonly<Record<string, string | number>>) => text.replace(/\{(\w+)\}/g, (_, k: string) => String(with_[k]));
 
