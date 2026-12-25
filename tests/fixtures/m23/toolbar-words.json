@@ -1,0 +1,17 @@
+{
+  "price": { "each": "${n}/m", "more": "+${n}", "less": "−${n}", "current": "Current", "locked": "Locked", "tooLong": "Too long" },
+  "line": {
+    "place": "{tap} where the {material} ends.",
+    "mirrored": "Mirror copies it across the middle.",
+    "pick": "{tap} a piece or a joint to pick it.",
+    "piece": "{Material} picked. Choose a material to change it.",
+    "joint": "Joint picked. Drag it to move it.",
+    "erase": "{tap} a piece to remove it."
+  },
+  "card": { "select": "Select a piece", "ok": "Got it", "ask": "{tap} a piece to change its material.", "changed": "Changed to {material}." },
+  "mirror": { "text": "Mirror builds the other side too.", "ok": "Got it" },
+  "speed": { "name": "Speed", "normal": "Normal", "slow": "Slow-mo ¼×" },
+  "hint": { "button": "Hint", "left": "{n} left", "seen": "{n} of 4 hints" },
+  "budget": { "over": "Over by {cost}" },
+  "said": { "changed": "Changed to {material}. {cost} left." }
+}
