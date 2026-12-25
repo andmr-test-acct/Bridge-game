@@ -1,6 +1,6 @@
 # M23: Learn as you play, Acceptance Criteria
 
-**Status:** **slices 1 and 2 approved by the user, 2026-12-24,** with wording A, every recommended answer, and the changes to approved criteria listed under each slice. Asked in the coordinator chat, which passed on the answer: "yes to both, go ahead while I'm away". That also lets the coordinator approve the tests for the user. Tests: `claude/m23-tests`. **Slice 1 is built** (2026-12-24, `claude/bridge-m23-build`: AC-M23-01 to 10; +7,524 bytes); its play-test (AC-M23-11) is owed. **Slice 2 is built** (the same day and branch: AC-M23-12 to 18; +10,446 bytes); its play-test (AC-M23-19) is owed. **The play-test fixes** (AC-M23-20 to 32, at the end) were approved by the user, 2026-12-25, after the first play-test. Slices 3 and 4 get their criteria later.
+**Status:** **slices 1 and 2 approved by the user, 2026-12-24,** with wording A, every recommended answer, and the changes to approved criteria listed under each slice. Asked in the coordinator chat, which passed on the answer: "yes to both, go ahead while I'm away". That also lets the coordinator approve the tests for the user. Tests: `claude/m23-tests`. **Slice 1 is built** (2026-12-24, `claude/bridge-m23-build`: AC-M23-01 to 10; +7,524 bytes); the user has played it (2026-12-25); new players (AC-M23-11) are still to come. **Slice 2 is built** (the same day and branch: AC-M23-12 to 18; +10,446 bytes); played and liked by the user, 2026-12-25 (AC-M23-19). **The play-test fixes** (AC-M23-20 to 32, at the end) were approved by the user, 2026-12-25, after the first play-test. Slices 3 and 4 get their criteria later.
 **Outline:** `docs/ideas/2026-12-onboarding-outline.md`, **approved by the user 2026-12-24.** Slices 1 and 2 are built together after M17a, and play-tested later. Slice 1 comes first and works alone, so a problem in slice 2 can't hold it up.
 **All the words players see** are in the tables below, and in one data file in the game, so they're easy to change after a play-test.
 **Why:** `docs/ideas/2026-12-player-feedback.md`. **Pictures:** `docs/design/mockups/m23-*.webp`, and version 2 of the walk-through (`docs/design/onboarding/index.html`). Where a picture and a criterion differ, the criterion wins.
@@ -101,7 +101,7 @@ Today's note stays at the side; the card is new. *(Settled: wording A of the two
 
 - **AC-M23-10** `[Logic]` (AC-M14-27). **Size.** Slice 1 adds at most **9,500 bytes**. *Revised 2026-12-24 (the user agreed; was 8,000: a trial with everything in it added 8,902).* *Measured on a rough throwaway version with all six cards, their pictures and most of 1a and 1b: 6,161 bytes (426,248 against 420,087 on `main`). It wasn't tested, so it isn't a promise.*
 
-- **AC-M23-11** `[Manual]`. **You play it,** levels 2 to 8, on the laptop and the iPad. **Then two or three new players try it,** with nobody helping. Watch: do they read the cards or close them? Do they build below the road on level 4 by themselves? Do they buy a pier? Does "Unlocked" please them?
+- **AC-M23-11** `[Manual]`. **You play it,** levels 2 to 8, on the laptop and the iPad. **Then two or three new players try it,** with nobody helping. Watch: do they read the cards or close them? Do they build below the road on level 4 by themselves? Do they buy a pier? Does "Unlocked" please them? *2026-12-25: the user has played it and is happy. Still open for the new players.*
 
 ## Approved criteria slice 1 changes (approved by the user, 2026-12-24)
 | Criterion | Change |
@@ -209,7 +209,7 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
 
 - **AC-M23-18** `[Logic]` (AC-M14-27). *Revised 2026-12-25 (the user's play-test): its test now checks only the overall limit; see AC-M23-31.* **Size.** Slice 2 adds at most **11,000 bytes**. *Revised 2026-12-24 (the user agreed; was 7,500: a trial with everything in it adds 10,735).* *Measured on a rough throwaway version with all three parts: 5,498 bytes (425,585 against 420,087). It wasn't tested.* With slice 1 that's at most 20,500. *Revised 2026-12-24 with AC-M23-10 (was 15,500); it's above the outline's guess for the two (9 to 15 KB).*
 
-- **AC-M23-19** `[Manual]`. **You play it with slice 1** (AC-M23-11), on the laptop and the iPad. Watch: do people watch the demo or skip it? Do they use Mirror and Undo afterwards? Does the hint offer come too early, or annoy anyone? Does anyone find Help without being told?
+- **AC-M23-19** `[Manual]`. **You play it with slice 1** (AC-M23-11), on the laptop and the iPad. Watch: do people watch the demo or skip it? Do they use Mirror and Undo afterwards? Does the hint offer come too early, or annoy anyone? Does anyone find Help without being told? *Done 2026-12-25: the user is happy overall. Help's place and layout change (AC-M23-33 to 39). The new players answer the rest (AC-M23-11).*
 
 ## Approved criteria slice 2 changes (approved by the user, 2026-12-24)
 | Criterion | Change |
@@ -227,7 +227,7 @@ No others found. The build chat should check this against the tests first.
 
 # Play-test fixes
 
-**Approved by the user, 2026-12-25,** after seeing the mock-ups. **Built** the same day (AC-M23-20 to 31; +4,983 bytes); the play-test (AC-M23-32) is owed. They go into PR #127, which waits for the user to play them. The feedback, the brief and the pictures are on `claude/modest-pasteur-46ep1k`: `docs/ideas/2026-12-m23-playtest.md`, `docs/ideas/2026-12-m23-playtest-build.md` and `docs/design/m23-playtest/`. Where a picture and a criterion differ, the criterion wins. These words replace the ones for the same places in the tables above.
+**Approved by the user, 2026-12-25,** after seeing the mock-ups. **Built** the same day (AC-M23-20 to 31; +4,983 bytes); merged in PR #127, then played and liked by the user the same day (AC-M23-32). The feedback, the brief and the pictures are on `claude/modest-pasteur-46ep1k`: `docs/ideas/2026-12-m23-playtest.md`, `docs/ideas/2026-12-m23-playtest-build.md` and `docs/design/m23-playtest/`. Where a picture and a criterion differ, the criterion wins. These words replace the ones for the same places in the tables above.
 
 ## The words
 | Where | Text |
@@ -277,7 +277,7 @@ Every other line (the car fell, got stuck, and so on) stays. Explain still gives
 - **AC-M23-29** `[Logic]` + `[Browser]` (adds to AC-M16-11). **A price tag always buys.** With a piece started, a press on a pier's tag, or on its column below the build area, puts the piece down unbuilt and buys the pier in one press, with its message. This works with a card showing and without. Inside the build area a press still builds, as today. *Seen 2026-12-25: with a piece started, the tag does nothing and the message says "Outside the build area".*
 - **AC-M23-30** `[Logic]` (revises AC-M6-14 and the line in REQUIREMENTS §5). **After a fall, plain words:** the table above, for every kind of failure. No percentage and no member numbers.
 - **AC-M23-31** `[Logic]`. **Size.** These fixes add at most **5,000 bytes** to 440,641. Slice 2's own size test then checks only the overall 470,000, as slice 1's does.
-- **AC-M23-32** `[Manual]`. **The user plays it,** laptop and iPad, before the merge.
+- **AC-M23-32** `[Manual]`. **The user plays it,** laptop and iPad, before the merge. *Done 2026-12-25, after the merge (the user asked to merge first): the confetti looks good for the badge and for a new material, and the advice after a fall works well. They didn't say which device; the iPad is checked again with Help (AC-M23-39).*
 
 Nothing else changes: physics, costs, stars, budgets, hints, what unlocks a level, and Help (the user wants something different there, but hasn't said what yet).
 
