@@ -208,6 +208,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
 ### Criteria: M19b1, hints, cards and Force Analysis
 
 - **AC-M19-10** `[Logic]` (U3; revises the texts of AC-M8-11, M11 and M16). **The ten main levels' hints are in plain English.**
+  - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* level 3's hint 2 has new words, which don't say where the steel goes (AC-M23-63).
   - *Revised 2026-12-24 (M17a; the user agreed), from the build of M17a ([M17a-engineers-badge.md](M17a-engineers-badge.md)):* each main level's file also gains `engineerCost` (AC-M17-34). The check that nothing else changed leaves out that one field.
   - Hints 1 and 2 of each main level read exactly as the approved table in `docs/ideas/m19b-hint-wording.md`, and so do the three level descriptions there *(Q11)*.
   - No hint 1 or 2 contains any of: chord, strut, truss, deck, stays, hanger, buckle (or buckling), tension, compression, capacity, kN, anchor, moment (ignoring case, as whole words or their plurals).

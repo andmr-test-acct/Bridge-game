@@ -148,3 +148,7 @@ Today Steel stays picked, and only its button says so. With option 1 the bar als
 10. **Speed without its outline?** *Recommend yes.*
 11. **Steel after Try it:** leave it, and watch new players? *Recommend yes.*
 12. **Order:** Force Analysis first, the toolbar as its own slice? *Recommend yes; neither needs the other.*
+
+## Added after the user's answers (2026-12-25, coordinator)
+- **The user's idea for red:** keep today's blue for pulled and red for squeezed, and mark pieces near their limit with a pattern. [Tried in the real game, with stripes and with dots](14-stripes-idea.jpg). **Stripes are clearer** at iPad size. If chosen, one rule holds everywhere: *stripes mean near its limit* (over 90%). How hard? keeps the test's green, amber and red, with the same stripes on red; amber has no pattern. The wide and close bars above go. Scaled can stay in All the forces, since the stripes mark the limit whatever the shade. Red still has two meanings between the first two views; the key and the stripes say which.
+- [A and B side by side](15-a-or-b.jpg), for the first view.

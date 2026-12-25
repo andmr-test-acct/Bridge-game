@@ -1,6 +1,6 @@
 # M23: "Clear and honest", Acceptance Criteria
 
-**Status: DRAFT for the user's review, 2026-12-25. Nothing here is approved,** and no approved criterion or test has been changed. Changes to approved ones are only listed, under "Approved criteria this would change". Written against `main` at 9209742.
+**Status: approved by the user, 2026-12-25** (AC-M23-53 to 63), with the changes to earlier criteria listed below; each is now marked in its own file. Next: the failing tests, in their own chat. **Building waits for the user's go-ahead.** Written against `main` at 9209742.
 **From:** the independent reviewer's *Campaign UX feedback* and *Shared decisions* (`codex/campaign-sandbox-ux-review`, 734383d). What we agreed and didn't: `docs/ideas/2026-12-campaign-review-round-2.md`.
 **Pictures** (the real game, throwaway version): `docs/design/clear-and-honest/`. Where a picture and a criterion differ, the criterion wins: the pictures still show a star target after a fall, "Unlocked" beside Change a piece, and a fill inside the circle.
 
@@ -98,13 +98,16 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
   - The badge card's button says "**See what's new**" when an unlock follows it, and "Got it" when nothing does. "Next" goes: only "Next level" moves you on.
   - The order stays: the badge, then the unlock, then the guide's last card or the real bridge's card.
 
+## Level 3's second hint
+- **AC-M23-63** `[Logic]` (revises AC-M19-10). **It says what to look for, not where.** Stronger stuff's hint 2 reads: "Wood along the top can't take the squeeze here. Steel is stronger but costs more, so use it only where wood isn't enough." Its Why? and everything else in the level stay. No hint 1 or 2 of level 3 says "middle". `docs/ideas/m19b-hint-wording.md` has the new words too.
+
 ## All of it
 - **AC-M23-60** `[Logic]`. **Size, and nothing else changes.** At most **4,500 bytes**, measured from `main` when the build starts. *(3,025 for the rough version; not in it: the other half's preview with Mirror, the words by touch, reading out.)* Simulation results, costs, stars and saves are the same on every level.
 - **AC-M23-61** `[Browser]`. **For everyone.** The circle, the label's two lines and the new hint read without colour. The refusal message and the bar's outcome are read out once; the price isn't read out at every move. Buttons are at least 44 × 44 px by touch. It all works by keyboard where it does today, and with Reduce Motion.
 - **AC-M23-62** `[Manual]`. **You play it,** laptop and iPad: road only on level 1, three falls on level 3, a long piece on level 4, Mirror near the budget, and one, two and three stars on one level.
 
-## Approved criteria this would change
-Only with your agreement; each would then be marked "*Revised (date, reason)*".
+## Approved criteria this changes
+The user agreed on 2026-12-25. Each is marked in its own file.
 
 | Criterion | Change |
 |---|---|
@@ -121,10 +124,11 @@ Only with your agreement; each would then be marked "*Revised (date, reason)*".
 | **AC-M17-36** | One row: the $6,500 pass with a $6,392 best starts "Your best is" |
 | **AC-M17-37, AC-M20-34** | The ★★★ target no longer stays beside the engineer's line; one goal instead of two |
 | **AC-M6-13** | "The cost compared with the ★★ and ★★★ thresholds" becomes the next star's. *(Not in the reviewer's list or our first one: found by running the tests.)* |
+| **AC-M19-10** | Level 3's hint 2 (AC-M23-63) |
 | AC-M23-24 | "Next" becomes "See what's new" |
 | *Looked at, no change:* AC-M23-23, 45 (the outline rule), 48; AC-M8-04; AC-M23-16 (the offer after three falls) | |
 
-## Tests this would change
+## Tests this changes
 Found by running today's tests on the rough version: the unit, integration and M8, M9, M17, M19, M20 and M23 logic tests (1,629 of 1,646 pass), and the browser tests for placing, the results, Help, Help me fix it and the cards. Not run: the rest of the browser tests, and the last few in `m23/fixes-cards.spec.ts` (buying piers, AC-M23-22, 28 and 29), which were cut short when the rough version was deleted.
 
 | Tests | Why |
@@ -136,6 +140,7 @@ Found by running today's tests on the rough version: the unit, integration and M
 | `m23/s2-finding.test.ts` (2) and `fixtures/m23/words.json` | Help |
 | `integration/builder-input.test.ts` (1) | The refusal message |
 | `m20/win-panel.spec.ts` (AC-M20-34's fit, 4 states at each size), `m17/win-panel.spec.ts`, `m17/win-panel-fit.spec.ts`, `m06/result.spec.ts` (AC-M6-13) | They expect two star targets, or the ★★★ one beside the engineer's line. In M20's tests the height and scrolling checks come first, and passed in all 12 states. **M17's stopped at the changed words, before their fit checks**, so its tallest state (the longest gap, a pass that opens the collection, 4 hints) isn't measured yet |
+| `tests/fixtures/m19/hint-wording.json` | Level 3's hint 2 |
 | `m23/s2-help.spec.ts` (AC-M23-34, 35) | The new entry, and the sheet's size |
 | `m12/placing.spec.ts` (AC-M12-07) | Failed only because the rough version cleared the message; with AC-M23-55 as written it shouldn't need changing |
 | `m23/size-help-me-fix.spec.ts` (AC-M23-51) | "Help me fix it" has merged, so its size test checks only the overall limit (`docs/TESTING.md` §6) |
