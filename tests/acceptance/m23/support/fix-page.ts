@@ -73,6 +73,7 @@ export async function again(page: Page, view: View): Promise<void> {
   await pause(page, view);
 }
 export async function openFix(page: Page, view: View): Promise<void> {
+  await expect(byTestId(page, 'result-fix')).toBeVisible(); // so that a missing button fails at once
   await pause(page, view);
   await press(page, view, 'result-fix');
   await expect(byTestId(page, 'fix-panel')).toBeVisible();

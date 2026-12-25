@@ -163,4 +163,14 @@ In the list, and not changed: `m18/card`, `bridge-book`, `b3-card-drawing.spec` 
 5. **After Open Force Analysis on a second fall,** whether the tip's card comes when you close it isn't tested.
 6. **Close puts the view back** where it was before the strip moved it ("the result, as it was").
 
-*What was checked is added here when the last run finishes.*
+### Checked 2026-12-25
+- **On today's code** 104 of the 105 logic tests fail (75 of them because `src/learning/fix.ts` isn't there), and all 38 browser tests. The one that passes is a fixture check: that the bridges fall, pass and cost too much as measured.
+- **Against a throwaway version, with the patch applied:** all 143 pass. It isn't pushed.
+- **Earlier logic tests,** the whole run, 3,214 with the new ones: two failed. One was `nothing-else-changes`, now in the patch and passing. The other is AC-M2-10, for the old copies (above); with those left out, the type check and lint pass.
+- **Earlier browser tests:** every file in the patch, and all of M4, M6, M7, M8 and M23, the bridge card, the book and the 20 end-to-end tests. All pass, six of them after the patch was corrected and they were run again.
+- **Size:** 449,339 bytes, 3,715 more than `main` (the limit is 4,500).
+- **Deliberate faults:** 20, all caught. Two got past at first, and the tests were tightened: "more support" when every support is in use, and the view not moving up for a lower support. Among the 20: outlining the pieces that work hard, keeping a mark in Build, revealing or asking about hint 3, naming a stronger material on a level without steel, and saying how many pieces work too hard.
+- **Not checked:** a real iPad; a real screen reader; the rest of the earlier browser tests; the patch with the sandbox's S2.
+- **The iPad's layout tests** draw at one device pixel to a CSS pixel, which is faster. An earlier form of them passed at two.
+
+*CI time:* 38 browser tests, about 3 to 4 minutes with two workers; the 105 logic tests take about 20 seconds.
