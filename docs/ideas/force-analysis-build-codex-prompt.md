@@ -1,6 +1,6 @@
 # Codex prompt: build Force Analysis's simple view (M23)
 
-Written 2026-12-25. The user agreed that Codex builds this. **Paste everything below the line, once "Clear and honest" (PR #131) is on `main`.** The coordinator says when.
+Written 2026-12-25. The user agreed that Codex builds this. Clear and honest (PR #131) is on `main`, so it can start now. The task is everything below the line.
 
 ---
 
