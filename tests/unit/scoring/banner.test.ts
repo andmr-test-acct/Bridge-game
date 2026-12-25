@@ -67,23 +67,31 @@ describe('failureBanner', () => {
 
 describe('failureLine: the player’s sentence', () => {
   const truck = [{ id: 'truck', state: 'driving' as const }];
-  const line = (over: Partial<NonNullable<SimResult['failure']>>) => failureLine({ ...base, failure: failure(over) }, truck, names);
+  // Revised 2026-12-25 (the user's play-test: AC-M23-30): where the piece is, and no figures.
+  const tested = {
+    members: [
+      { id: 'D', a: 'A1', b: 'A2', material: 'road' as const },
+      { id: 'M12', a: 'T1', b: 'T2', material: 'wood' as const },
+      { id: 'M13', a: 'A1', b: 'T1', material: 'steel' as const },
+    ],
+    at: new Map([['A1', { x: 0, y: 0 }], ['A2', { x: 4, y: 0 }], ['T1', { x: 1, y: 1 }], ['T2', { x: 3, y: 1 }]]),
+    road: 0,
+  };
+  const line = (over: Partial<NonNullable<SimResult['failure']>>) => failureLine({ ...base, failure: failure(over) }, truck, names, tested);
 
-  it('says what broke and how in plain words, with the vehicle’s position', () => {
-    expect(line({})).toBe('A wood piece was squeezed too hard and buckled when the truck was 62% of the way across.');
-    expect(line({ material: 'steel', mode: 'tension' })).toBe('A steel piece was pulled too hard and snapped when the truck was 62% of the way across.');
-    expect(line({ material: 'masonry', mode: 'compression' })).toBe('A stone piece was squeezed too hard and was crushed when the truck was 62% of the way across.');
-    expect(line({ material: 'cable', mode: 'tension' })).toBe('A cable was pulled too hard and snapped when the truck was 62% of the way across.');
-    expect(line({ material: 'road', mode: 'tension', vehicleXRatio: null })).toBe('A road piece was pulled too hard and snapped.');
+  it('says which part of the bridge gave way, and how', () => {
+    expect(line({})).toBe('The top of your bridge was squeezed too hard and gave way.');
+    expect(line({ memberId: 'M13', material: 'steel', mode: 'tension' })).toBe('One of the slanted pieces was pulled too hard and snapped.');
+    expect(line({ memberId: 'D', material: 'road', mode: 'compression' })).toBe('The road was squeezed too hard and gave way.');
   });
 
-  it('says a soil anchor was pulled out of the ground', () => {
-    expect(line({ memberId: null, material: null, anchorId: 'A1', mode: 'anchor_pullout' })).toBe('A soil anchor was pulled out of the ground when the truck was 62% of the way across.');
+  it('says a soft support pulled out', () => {
+    expect(line({ memberId: null, material: null, anchorId: 'A1', mode: 'anchor_pullout' })).toBe('A soft ground support carried too much and pulled out.');
   });
 
   it('keeps every other sentence', () => {
     expect(line({ memberId: null, material: null, mode: 'mechanism' })).toMatch(/folded up/);
-    expect(failureLine(base, [{ id: 'car', state: 'hanging' }], names)).toBe('The car was left hanging off the edge.');
-    expect(failureLine({ ...base, outcome: 'win', reason: 'reached_goal' }, [], names)).toBeNull();
+    expect(failureLine(base, [{ id: 'car', state: 'hanging' }], names, tested)).toBe('The car was left hanging off the edge.');
+    expect(failureLine({ ...base, outcome: 'win', reason: 'reached_goal' }, [], names, tested)).toBeNull();
   });
 });

@@ -1,5 +1,6 @@
 // M17a acceptance: the win panel still fits with the engineer's line, and still clears the piers (AC-M17-37, which revises AC-M20-34).
 // Contract: support/panel.ts. The wide test font is the browser tests' own (tests/support/fonts.conf).
+// Revised 2026-12-25 (the user's play-test: AC-M23-23): the gap's new words may take two lines; every other line still takes one.
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, useTestBuild } from '../../support/game';
 import { bottom, contextOf, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, right, type Box, type View } from '../m20/support/toolbar';
@@ -8,7 +9,7 @@ import { engineerLine, openAt, panelBadge, panelFaults, runWith, saveWith, targe
 
 const build = useTestBuild();
 const HINTS = 4;
-const LONGEST_GAP = '$1,190 above the engineer\'s cost'; // Railway truss, at its three-star target
+const LONGEST_GAP = '$1,190 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'; // Railway truss, at its three-star target
 const EARNED = 'Engineer\'s badge earned!';
 const DEAR = '$25,050';
 /** M18c's three, by the names planned. */
@@ -18,8 +19,8 @@ const MAIN = COST_IDS.slice(0, 10);
 /** The bridge kept for the level, $180 dearer: three stars and no badge. */
 const dearer = (id: string) => withPosts(kept(id), [['J2', 0, -2], ['J2', 1.25, -1]]);
 const STATES = {
-  'the gap, and a new best': { id: 'river-crossing', save: () => saveWith({ 'river-crossing': savedRecord(2, 7000, kept('river-crossing')) }), bridge: dearer, line: /^\$180 above/ },
-  'the gap, a pass that opens the collection, 4 hints': { id: 'heavy-river', save: () => saveWith({ 'heavy-river': savedRecord(0, null, null, HINTS) }, 7), bridge: dearer, line: /above the engineer's cost$/ },
+  'the gap, and a new best': { id: 'river-crossing', save: () => saveWith({ 'river-crossing': savedRecord(2, 7000, kept('river-crossing')) }), bridge: dearer, line: /^\$180 more than our engineer/ },
+  'the gap, a pass that opens the collection, 4 hints': { id: 'heavy-river', save: () => saveWith({ 'heavy-river': savedRecord(0, null, null, HINTS) }, 7), bridge: dearer, line: /Match it to earn the engineer's badge\.$/ },
   'the badge': { id: 'river-crossing', save: () => saveWith({ 'river-crossing': savedRecord(3, 6400, kept('river-crossing')) }), bridge: kept, line: EARNED },
   'the badge, a pass that opens the collection, 4 hints': { id: 'heavy-river', save: () => saveWith({ 'heavy-river': savedRecord(0, null, null, HINTS) }, 7), bridge: kept, line: EARNED },
   'the badge, a world level, 4 hints': { id: 'stone-arch', save: () => saveWith({ 'stone-arch': savedRecord(1, 2890, kept('stone-arch'), HINTS) }), bridge: kept, line: EARNED },
@@ -39,7 +40,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW]) {
     test.use(contextOf(view));
 
     for (const [state, { id, save, bridge, line }] of Object.entries(STATES))
-      test(`AC-M17-37: ${view.name}: ${state}: every line shows on one line without scrolling, and only the three-star target is left`, async ({ page }) => {
+      test(`AC-M17-37: ${view.name}: ${state}: every line shows without scrolling, and only the three-star target is left`, async ({ page }) => {
         await openAt(page, build.url(), id, save());
         expect(await runWith(page, view, bridge(id)), 'fixture check').toMatchObject({ passed: true, stars: 3 });
         await expect(engineerLine(page)).toHaveText(line);

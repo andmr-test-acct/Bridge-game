@@ -10,7 +10,7 @@
     "cable",
     "stays"
   ],
-  "description": "Rock banks 16 m apart, with high rock behind each edge. Cables are allowed: they only pull.",
+  "description": "Rock banks 16 m apart, with high rock behind each edge.",
   "gridSpacing": 1,
   "terrain": {
     "banks": [

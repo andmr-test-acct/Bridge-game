@@ -4,7 +4,7 @@ import { catalogue } from '../../sandbox/catalogue';
 import { startOptions } from '../../sandbox/start-options';
 import { readOnly } from '../../sandbox/save-index';
 import type { Entry, Result } from '../../sandbox/store';
-import { button, el } from '../opening';
+import { button, el } from '../dom';
 import { setText } from '../set-text';
 import { sandboxHistory } from './history';
 import './remixes.css';

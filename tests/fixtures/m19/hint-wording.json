@@ -104,7 +104,6 @@
   },
   "descriptions": {
     "first-crossing": "Get the car across an 8 m gap. Lay a road from bank to bank, then hold it up with wood. To add a piece, choose where it starts, then where it ends. Wheels only roll on Road.",
-    "wider-gap": "Rock banks 12 m apart. A longer bridge needs to be taller too.",
-    "soft-ground": "Soft soil: a support pulls out if it carries more than 32 kN. With just the two top supports, even a light bridge is too heavy. Two more wait lower down the banks: share the load."
+    "wider-gap": "Rock banks 12 m apart. A longer bridge needs to be taller too."
   }
 }

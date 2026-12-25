@@ -2,11 +2,12 @@
 // of the M3 test contract (docs/acceptance/M03-builder.md).
 import { MATERIAL_IDS, MATERIALS, type MaterialId } from '../core/materials';
 import type { LevelSpec } from '../core/level';
-import { PIER_BASE_PRICE, PIER_PRICE_PER_METRE } from '../core/level';
 import { VEHICLE_CHOICES, isVehicleChoice, vehicleChoiceLabel } from '../core/vehicles';
 import { inSandbox, type Game } from '../game';
 import { HINT_COUNT, NO_HINTS_TITLE, hintButtonLabel, hintButtonTitle } from '../learning/hints';
+import { forPointer, WORDS } from '../learning/intros';
 import type { Camera } from '../render/camera';
+import { MESSAGE_MS } from './builder';
 import { hudModel } from './hud';
 import { levelTitle } from './level-title';
 import { leftRail, topBar } from './layout-dom';
@@ -15,8 +16,8 @@ import { outcomeText, SLOW_MOTION } from './test-session';
 import { setText } from './set-text';
 import { ICON_PX, icon, iconise, setIcon, setLabel } from './chrome';
 import { mountGridMenu } from './grid-menu';
-
-const MESSAGE_MS = 3000;
+import { button, el } from './dom';
+import { money } from '../scoring/best';
 
 /** The main pack's toolbar: every material, the level's unavailable ones locked (as before M18). */
 const MAIN_BUTTONS: readonly MaterialId[] = ['road', 'wood', 'steel', 'cable'];
@@ -33,38 +34,15 @@ export function toolbarMaterials(level: Pick<LevelSpec, 'id' | 'materials'>): Ma
   return MATERIAL_IDS.filter((id) => id === 'road' || level.materials.includes(id));
 }
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  if (text) e.textContent = text;
-  return e;
-}
-
-function button(testId: string, label: string, onClick: () => void): HTMLButtonElement {
-  const b = el('button', { type: 'button', 'data-testid': testId }, label);
-  // Keep keyboard focus on the page so Space/Delete/Esc keep working.
-  b.addEventListener('mousedown', (e) => e.preventDefault());
-  b.addEventListener('click', onClick);
-  return b;
-}
-
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
-
-/** The level's description, plus how buying a pier works when the level has a pier slot (AC-M6-23). */
-export function levelNoteText(level: { description?: string; pierSlots?: { cost: number; priced?: string }[]; riverbed?: unknown }): string {
+/** The level's description, and with pier slots what they cost and how to sell one (AC-M6-23; shorter since AC-M23-03, as the card and the tags say how to buy). */
+export function levelNoteText(level: { description?: string; pierSlots?: { cost: number; priced?: string }[]; riverbed?: unknown }, pointerType = 'mouse'): string {
   const parts = level.description ? [level.description] : [];
   const slots = level.pierSlots ?? [];
   const slot = slots[0];
   if (slot) {
-    // Several slots, or a riverbed, have their own wording (M16, AC-M16-08; revises AC-M6-23).
-    const wet = level.riverbed !== undefined || slots.length > 1;
-    const first = slots.some((s) => s.priced === 'depth')
-      ? `Piers cost more in deeper water: ${money(PIER_BASE_PRICE)}, plus ${money(PIER_PRICE_PER_METRE)} for each metre of water.`
-      : "Each pier's price is on its tag.";
-    parts.push(
-      wet ? `${first} To buy a pier, tap or click its price tag, or its outline in the water.` : `To buy the pier (${money(slot.cost)}), tap or click its dashed outline.`,
-      `To sell it, tap it with the Erase tool, or tap it again ${wet ? 'in the water' : 'with the Build tool'}. A joint you've already built at its top attaches to it when you buy it.`,
-    );
+    // Several slots, or a riverbed, have their own wording (M16, AC-M16-08).
+    if (level.riverbed !== undefined || slots.length > 1) parts.push(slots.some((s) => s.priced === 'depth') ? WORDS.pierPrice : "Each pier's price is on its tag.", forPointer(WORDS.pierSell, pointerType));
+    else parts.push(`To buy the pier (${money(slot.cost)}), tap or click its dashed outline. To sell it, tap it with the Erase tool, or tap it again with the Build tool. A joint you've already built at its top attaches to it when you buy it.`);
   }
   return parts.join(' ');
 }
@@ -316,7 +294,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     setText(startSpeed, slowStart ? 'Speed: Slow-mo ¼×' : 'Speed: Normal');
     startSpeed.setAttribute('aria-pressed', String(slowStart));
 
-    const note = levelNoteText(level);
+    const note = levelNoteText(level, builder.pointerType);
     const key = note + game.gridNote;
     if (levelNote.dataset.text !== key) {
       levelNote.dataset.text = key;

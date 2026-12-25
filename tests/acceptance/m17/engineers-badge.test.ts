@@ -2,6 +2,7 @@
 //
 // Contract (docs/acceptance/M17a-engineers-badge.md): `Game.engineerLine` is the win panel's line about the engineer's cost, or '', beside
 // M20b's `Game.bestLine`. It isn't in `ResultInfo` (AC-M8-21). The words on their own are in engineer-text.test.ts.
+// Revised 2026-12-25 (the user's play-test: AC-M23-23): the gap's new words.
 import { describe, expect, it } from 'vitest';
 import { Game } from '../../../src/game';
 import { ALL_LEVELS } from '../../../src/levels/packs';
@@ -13,7 +14,7 @@ type WithLine = Game & { engineerLine: string };
 const ids = ALL_LEVELS.map((l) => l.id);
 const EARNED = 'Engineer\'s badge earned!';
 const HAVE = 'Engineer\'s badge';
-const GAP = '$180 above the engineer\'s cost';
+const GAP = '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.';
 
 /** A game on a save from before M17a: one star on the first four levels, and these records. */
 function gameWith(records: Readonly<Record<string, Raw>> = {}) {
@@ -112,7 +113,7 @@ describe('AC-M17-35: who has the badge', () => {
     expect(startState(badge.progress)).toEqual(startState(none.progress));
     expect(startState(badge.progress).next!.id, 'fixture check: there is a next level').toBe('cable-stays');
     // The two saves do differ in the badge.
-    expect([badge, none].map((g) => lineFor(g.game, RIVER_BRIDGES[6500]))).toEqual([HAVE, '$1 above the engineer\'s cost']);
+    expect([badge, none].map((g) => lineFor(g.game, RIVER_BRIDGES[6500]))).toEqual([HAVE, '$1 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.']);
   });
 
   for (const id of ['first-crossing', 'marsh', 'stone-arch'])

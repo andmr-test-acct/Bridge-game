@@ -19,7 +19,7 @@ test('WF-07: learn from failure (M7: the replay)', async ({ page }) => {
   const failed = await runTest(page);
   expect(failed.passed).toBe(false);
   const x = failed.failure!.memberId!;
-  await expect(byTestId(page, 'failure-banner')).toContainText('A wood piece was');
+  await expect(byTestId(page, 'failure-banner')).toHaveText('The top of your bridge was squeezed too hard and gave way.'); // Revised 2026-12-25 (the user's play-test: AC-M23-30)
 
   // 2. Replay opens at the moment of failure, with X highlighted and the banner kept in view.
   await byTestId(page, 'result-replay').click();

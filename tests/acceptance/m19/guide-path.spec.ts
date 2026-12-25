@@ -2,9 +2,11 @@
 // (AC-M19-20). Real clicks and taps; no design is loaded. Needs M19b1 (the two road cards, Force Analysis by touch).
 //
 // Probed (npm run probe -- first-crossing --design …, 2026-12-22): the bare road ($800) and four loose triangles ($1,521) are
-// mechanisms and the car falls; the tops joined at 1.5 m ($1,821) win.
+// mechanisms and the car falls; the tops joined at 1 m ($1,666) win, with the engineer's badge.
 // Guide fixes revision, 2026-12-23: after a real fall the card says the road folded.
+// Revised 2026-12-25 (the user's play-test: AC-M23-22 and 24): the marks are 1 m above the road (they were at 1.5 m), and the badge's card comes before the guide's last.
 import { expect, test, type Page } from '@playwright/test';
+import { fastForwardUntil } from '../../support/clock';
 import { byTestId, design, editor, moveTo, useTestBuild } from '../../support/game';
 import { guideMarks } from '../../support/hook-m19b2';
 import { explanation } from '../../support/hook-m09';
@@ -15,8 +17,8 @@ import { DONE, FELL, FOLDED_WOOD, FORCES, inspect, RETEST, ROAD, TEST, tops, tri
 
 const build = useTestBuild();
 
-const ZIGZAG: World[] = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((x) => ({ x, y: x % 2 === 0 ? 0 : 1.5 }));
-const TOP_POINTS: World[] = [1, 3, 5, 7].map((x) => ({ x, y: 1.5 }));
+const ZIGZAG: World[] = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((x) => ({ x, y: x % 2 === 0 ? 0 : 1 }));
+const TOP_POINTS: World[] = [1, 3, 5, 7].map((x) => ({ x, y: 1 }));
 const members = async (page: Page) => (await design(page)).members.length;
 const widerGapOpen = async (page: Page) => (await progress(page)).find((l) => l.id === 'wider-gap')!.unlocked;
 
@@ -117,6 +119,9 @@ test.describe('iPad (touch)', () => {
     await expectGuide(page, 6, RETEST);
     await expectOutlined(page, ['test-start']);
     expect(await test_(page, hand), 'win').toBe(true);
+    // The badge's card comes first (AC-M23-24).
+    await fastForwardUntil(page, () => byTestId(page, 'badge-card').isVisible(), 3_000, 100);
+    await hand.press('badge-ok');
     await expectGuide(page, null, DONE);
     await expectOutlined(page, ['result-next']);
     expect(await guideKey(page)).toBe('done');

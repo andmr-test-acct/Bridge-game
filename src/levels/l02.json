@@ -10,7 +10,7 @@
     "truss",
     "wood"
   ],
-  "description": "Soft soil: a support pulls out if it carries more than 32 kN. With just the two top supports, even a light bridge is too heavy. Two more wait lower down the banks: share the load.",
+  "description": "Soft soil: a support pulls out if it carries more than 32 kN. There are four: share the load.",
   "gridSpacing": 1,
   "terrain": {
     "banks": [

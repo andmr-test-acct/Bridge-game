@@ -2,6 +2,7 @@
 // game loop around it (M6): screens, levels and the sandbox, progress, and results.
 // DOM-free; the app wires it to the canvas, input, menus and toolbar.
 import { designKey, type Design } from './core/design';
+import { roadLevel } from './core/ground';
 import { Editor } from './core/editor';
 import { frontAxleX, deckExtent, vehicleTravel } from './physics/static/vehicle-loads';
 import { deckFromDesign, levelVehicle } from './physics/static/analyse';
@@ -15,11 +16,12 @@ import { CLEARED_MESSAGE, CLEAR_STRUCTURE_MESSAGE, HINT_COUNT, LOADED_MESSAGE, t
 import { compareFigures, materialComparison, type CompareFigures, type MaterialComparison } from './learning/compare';
 import { diagnose, type Diagnosis, type Focus } from './learning/diagnosis';
 import { finishes, GUIDE_LEVEL, guideStep, type GuideStep, type LastResult } from './learning/guide';
+import { BELOW_LEVEL, forPointer, introOf, unlockAfter, WORDS, type Intro } from './learning/intros';
 import { guideParts, referenceOf } from './learning/solution';
 import { whyFacts, type WhyFacts } from './learning/why';
 import { failureLine } from './scoring/banner';
 import { bestText } from './scoring/best';
-import { engineerText, hasBadge } from './scoring/engineer';
+import { BADGE_EARNED, engineerText, hasBadge } from './scoring/engineer';
 import { evaluateLevel } from './scoring/objectives';
 import { starStates, type StarState } from './scoring/stars';
 import { SandboxStore, type SandboxStorage } from './sandbox/store';
@@ -102,6 +104,11 @@ export type CardSource = 'result' | 'book';
 /** The card opens this long after the result panel (design check item 6). */
 export const CARD_DELAY_MS = 600;
 
+/** The message about building below the road shows for this long (AC-M23-09). */
+const DISCOVERY_MS = 4000;
+/** A hint is offered after this many failed tests in a row, or this long in Build; time doesn't count this long after the last touch (AC-M23-16). In seconds. */
+const OFFER = { losses: 2, building: 180, still: 60 };
+
 /** The three levels of the visit's guide (AC-M8-01). */
 export type GuideState = 'off' | GuideKind;
 
@@ -182,6 +189,27 @@ export class Game {
    * whether the result on screen is the pass that finished the guide, and whether the welcome card has been met.
    */
   tour: { seen?: boolean; last?: LastResult | null; asked?: boolean; won?: boolean; met?: boolean } = {};
+  // ---- what's new (M23) ----
+  /** "What's new here?" was pressed, and its card hasn't been closed. */
+  private introAsked = false;
+  /** What the last result unlocked. */
+  private earned: Intro | null = null;
+  /** The badge card's words, from the result that earned a level's badge until the card is closed. */
+  private badge = '';
+  /** Where you've just built below the road for the first time. */
+  private found: Vec2 | null = null;
+  /** Help is open. */
+  helpOpen = false;
+  /** The demo was asked for, from Help. */
+  private demoAsked = false;
+  /** A hint is offered, and shows when nothing else does. */
+  private offered = false;
+  /** Failed tests in a row on this visit; seconds in Build since the last test; seconds since you touched anything. */
+  private losses = 0;
+  private building = 0;
+  private still = 0;
+  /** The builder's selection as last seen. */
+  private selected: string | null = null;
   // ---- explanations (M9). None of it is saved. ----
   /** The open side panel's card, or null while it is closed (AC-M9-13). */
   explanation: Diagnosis | null = null;
@@ -219,7 +247,6 @@ export class Game {
     this.level = level;
     this.editor = new Editor(level);
     this.builder = new Builder(this.editor);
-    this.builder.onPlaced = (ends) => this.onPlaced?.(ends);
     this.analysis = new AnalysisView(this);
     this.analysis.subscribe(() => this.emit('change'));
     this.vehicleChoice = defaultChoice(level);
@@ -270,8 +297,9 @@ export class Game {
     this.level = level;
     this.vehicleChoice = defaultChoice(level);
     this.editor = new Editor(level);
+    const { pointerType } = this.builder;
     this.builder = new Builder(this.editor);
-    this.builder.onPlaced = (ends) => this.onPlaced?.(ends);
+    this.builder.pointerType = pointerType; // the words say "tap" from the start on a level opened with a finger
     this.wire();
     this.analysis.invalidate();
     this.emit('level');
@@ -290,12 +318,14 @@ export class Game {
     this.closeCompare();
     this.explanation = null;
     this.focus = null;
+    this.demoAsked = false;
     this.beforeTest = { analysisOpen: this.analysis.open, kept: this.keeper?.save() };
     this.confirm = null;
     this.pendingConfirm = null;
     this.clearConfirm = false;
     this.builder.cancel();
     this.analysis.setOpen(false, false);
+    if (this.introShown) this.dropIntro(); // you've read it, or don't want to (AC-M23-27)
     this.result = null;
     this.resultScene = null;
     this.test = new TestSession(this.vehicleLevel, this.editor.design, this.startSpeed);
@@ -340,6 +370,7 @@ export class Game {
     const evaluation = sandbox ? null : evaluateLevel({ level, design, result: r, cost, hintsUsed, assisted });
     const passed = evaluation ? evaluation.passed : r.outcome === 'win';
     const stars = evaluation?.stars ?? 0;
+    const hadBadge = this.levelList().some((l) => l.badge);
     const openBefore = PACKS.map((p) => packOpen(p, this.progress));
     const hadStar = this.progress.stars(this.level.id) >= 1;
     const toured = this.tourOn; // before the result gives the level a star
@@ -348,6 +379,7 @@ export class Game {
     if (this.place.kind === 'level' && evaluation) this.progress.recordResult(this.level.id, { stars, cost, design, assisted });
     this.bestLine = passed && this.place.kind === 'level' ? bestText(cost, assisted, bestBefore, bestCost()) : '';
     this.engineerLine = passed && this.place.kind === 'level' ? engineerText(this.level.engineerCost, stars, assisted, bestBefore, bestCost()) : '';
+    this.badge = this.engineerLine !== BADGE_EARNED ? '' : hadBadge ? WORDS.badge.text : WORDS.badge.first;
     const opened = PACKS.find((p, i) => !openBefore[i] && packOpen(p, this.progress));
     const next = this.place.kind === 'level' ? this.place.index + 1 : -1;
     // Next stays inside the pack (M18, AC-M18-03): Last crossing never leads into the second pack.
@@ -362,7 +394,7 @@ export class Game {
       outcome: r.outcome ?? 'lose',
       reason: r.reason ?? 'timeout',
       vehicle: vehicleWord(vehicles[0]?.id ?? 'car'),
-      banner: failureLine(r, vehicles, vehicleWord),
+      banner: failureLine(r, vehicles, vehicleWord, { members: design.members, at: this.editor.positions(), road: roadLevel(level) }),
       failure: f ? { memberId: f.memberId, anchorId: f.anchorId, material: f.material, mode: f.mode, utilisation: f.utilisation, vehicleXRatio: f.vehicleXRatio } : null,
       thresholds: sandbox || !this.level.stars ? null : { ...this.level.stars },
       canGoNext,
@@ -373,6 +405,13 @@ export class Game {
       firstPass: this.place.kind === 'level' && stars >= 1 && !hadStar,
       card: passed && this.place.kind === 'level' ? (this.level.card?.name ?? null) : null,
     };
+    // A material is earned with the first pass of the level before it, unless you've been there (AC-M23-05).
+    const unlocks = this.result.firstPass ? unlockAfter(this.level.id, packOf(this.level.id)!.levels.map((l) => l.id)) : null;
+    this.earned = unlocks && !this.progress.stars(unlocks.level) ? unlocks : null;
+    this.building = 0;
+    this.losses = passed ? 0 : this.losses + 1;
+    if (passed) this.offered = false;
+    if (this.losses >= OFFER.losses) this.offerHint();
     // The guide hears of the run: a pass it saw, a loss, or a bridge that held and still didn't pass (over budget).
     this.tour.last = passed && !toured ? null : { passed, held: !passed && r.outcome === 'win', fell: r.reason === 'vehicle_fell' && !r.broken.length, design };
     if (passed && toured) this.progress.guideDone = this.tour.won = true;
@@ -381,7 +420,7 @@ export class Game {
       const shown = this.result;
       this.cardTimer = setTimeout(() => {
         this.cardTimer = null;
-        if (this.result === shown && !this.cardView) this.openCard(this.level.id, 'result');
+        if (this.result === shown && !this.cardView && !this.badge) this.openCard(this.level.id, 'result');
       }, CARD_DELAY_MS);
     }
     this.resultScene = new ResultScene(t, t.design);
@@ -664,6 +703,187 @@ export class Game {
     this.emit('change');
   }
 
+  // ---- what's new (M23) ----
+
+  /** The one thing that may show now: each waits for those above it (AC-M23-17). */
+  private get news(): 'help' | 'guide' | 'demo' | 'intro' | 'badge' | 'unlock' | 'discovery' | 'support' | 'offer' | null {
+    // Help and the demo it plays are asked for, so they go over anything else in Build.
+    if (this.helpOpen) return 'help';
+    if (this.demoAsked) return 'demo';
+    if (this.result && this.badge) return this.cardView ? null : 'badge';
+    if (this.tourShown) return 'guide';
+    if (this.result) return this.earned && 'unlock';
+    if (this.screen !== 'build' || this.test || this.analysis.open) return null;
+    const { introHere: card, progress } = this;
+    const fresh = card && !progress.stars(card.level);
+    if (fresh && card.demo && !progress.hasSeen('demo')) return 'demo';
+    if (card && (this.introAsked || (fresh && !progress.hasSeen(card.level)))) return 'intro';
+    if (this.found) return 'discovery';
+    if (this.supportWords) return 'support';
+    return this.offered ? 'offer' : null;
+  }
+
+  /** Level 2's demo is playing (AC-M23-12). */
+  get demoShown(): boolean {
+    return this.news === 'demo';
+  }
+
+  /** "Watch the demo", in Help. */
+  playDemo(): void {
+    this.helpOpen = false;
+    this.demoAsked = true;
+    this.emit('change');
+  }
+
+  /** Skip, Start building or Esc. */
+  closeDemo(): void {
+    this.demoAsked = false;
+    this.progress.see('demo');
+    this.emit('change');
+  }
+
+  /** Open or close Help. Opening it closes a card or an offer for good. */
+  setHelp(open: boolean): void {
+    if (open === this.helpOpen || (open && (this.screen !== 'build' || this.test || inSandbox(this.place) || this.modalOpen))) return;
+    if (this.introShown) this.dropIntro();
+    this.offered = this.demoAsked = false;
+    this.helpOpen = open;
+    this.emit('change');
+  }
+
+  /** "Want a nudge?" is up (AC-M23-16). */
+  get offerShown(): boolean {
+    return this.news === 'offer';
+  }
+
+  /** "Not now". */
+  closeOffer(): void {
+    this.offered = false;
+    this.emit('change');
+  }
+
+  /** Offer a hint: at most once a level, not on a level you've passed or guided through, and never once you've used one anywhere. */
+  private offerHint(): void {
+    const { progress } = this;
+    const { id } = this.level;
+    const key = `hint-offer:${id}`;
+    if (this.place.kind !== 'level' || !this.hintsAvailable || this.tourOn || progress.stars(id) || progress.hasSeen(key) || progress.hasSeen('hint-offer') || ALL_LEVELS.some((l) => progress.hintsRevealed(l.id))) return;
+    progress.see(key);
+    this.offered = true;
+    this.emit('change');
+  }
+
+  /** A press or a key, anywhere on the page. */
+  touch(): void {
+    this.still = 0;
+  }
+
+  /** Time the game has been in sight, from the app's frame loop. */
+  tick(seconds: number): void {
+    this.still += seconds;
+    if (this.still > OFFER.still || this.screen !== 'build' || this.test || ['help', 'demo', 'guide', 'intro'].includes(this.news!)) return;
+    this.building += seconds;
+    if (this.building < OFFER.building) return;
+    this.building = 0;
+    this.offerHint();
+  }
+
+  /** The level has a card, so "What's new here?" is offered: a level of the game, not the sandbox or a custom one. */
+  get introHere(): Intro | null {
+    return this.place.kind === 'level' ? introOf(this.level.id) : null;
+  }
+
+  /** The card that's up (AC-M23-02). */
+  get introShown(): Intro | null {
+    return this.news === 'intro' ? this.introHere : null;
+  }
+
+  /** The card's own button: "Try it" also picks the material in Build. */
+  closeIntro(): void {
+    const card = this.introShown;
+    if (!card) return;
+    this.dropIntro();
+    if (card.unlock) {
+      this.builder.setTool('build');
+      this.builder.setMaterial(card.unlock);
+    }
+    this.emit('change');
+  }
+
+  /** Closed for good. This is the only time a card is saved as seen, so opening a level saves nothing. */
+  private dropIntro(): void {
+    this.introAsked = false;
+    this.progress.see(this.level.id);
+  }
+
+  /** "What's new here?" */
+  askIntro(): void {
+    if (!this.introHere) return;
+    this.introAsked = true;
+    this.builder.selection = null;
+    this.emit('change');
+  }
+
+  /** The pieces of the scene that the card rings: not a pier once it's bought, nor a support once the card's own material hangs from one (AC-M23-28). */
+  get introRings(): string[] {
+    const { rings = [], unlock } = this.introShown ?? {};
+    const { members } = this.editor.design;
+    if (members.some((m) => m.material === unlock && (rings.includes(m.a) || rings.includes(m.b)))) return [];
+    return rings.filter((id) => !this.editor.isPierBought(id));
+  }
+
+  /** The card for the badge this result earned, and its button's words: "Next" when it brings up what's unlocked (AC-M23-24). */
+  get badgeCard(): { title: string; text: string; button: string } | null {
+    return this.news === 'badge' ? { title: WORDS.badge.title, text: this.badge, button: this.earned ? WORDS.next : WORDS.badge.close } : null;
+  }
+
+  /** The badge card's button. What waited for it comes now: the unlock, the guide's last card, or the real bridge's card. */
+  closeBadge(): void {
+    this.badge = '';
+    if (this.result?.firstPass) this.openCard(this.level.id, 'result');
+    this.emit('change');
+  }
+
+  /** What this result unlocked (AC-M23-05). */
+  get unlock(): Intro | null {
+    return this.news === 'unlock' ? this.earned : null;
+  }
+
+  /** Where the burst is, while the message about building below the road shows (AC-M23-09). */
+  get discovery(): Vec2 | null {
+    return this.news === 'discovery' ? this.found : null;
+  }
+
+  /** You placed a piece, from the builder's start to `end`. */
+  private discover(end: Vec2): void {
+    const at = [end, this.builder.placing!.from].find((p) => p.y < roadLevel(this.level) - 1e-9);
+    if (!at || this.place.kind !== 'level' || packOf(this.level.id)?.id !== 'main' || this.news || this.builder.telling) return;
+    if (this.progress.stars(BELOW_LEVEL) || this.progress.hasSeen('discovery')) return;
+    this.progress.see('discovery');
+    this.found = at;
+    setTimeout(() => {
+      if (this.found !== at) return;
+      this.found = null;
+      this.emit('change');
+    }, DISCOVERY_MS);
+  }
+
+  /** The words for the support or bought pier that Select has selected; none in the sandbox. */
+  private get supportWords(): { id: string; title: string; text: string } | null {
+    const { tool, selection, pointerType } = this.builder;
+    if (tool !== 'select' || !selection || inSandbox(this.place)) return null;
+    const { id } = selection;
+    const anchor = this.level.anchors.find((a) => a.id === id);
+    if (!anchor && !this.editor.isPierBought(id)) return null;
+    const { title, text } = !anchor ? WORDS.pier : anchor.type === 'soil' ? WORDS.soft : WORDS.rock;
+    return { id, title, text: forPointer(text, pointerType).replace('{n}', `${anchor?.capacity}`) };
+  }
+
+  /** The card of the support you've tapped (AC-M23-08). */
+  get supportCard(): { id: string; title: string; text: string } | null {
+    return this.news === 'support' ? this.supportWords : null;
+  }
+
   // ---- Explain, See it, Why this works and the compare view (M9) ----
 
   /** The last test was lost, so Explain is offered (decision 7: never after a pass). */
@@ -809,7 +1029,7 @@ export class Game {
 
   /** A confirmation dialog is open: the canvas and the keyboard shortcuts are left alone until it's answered. */
   get modalOpen(): boolean {
-    return this.confirm !== null || this.clearConfirm;
+    return this.confirm !== null || this.clearConfirm || this.helpOpen;
   }
 
   /** There is something to clear: a member, a joint or a bought pier. */
@@ -848,6 +1068,7 @@ export class Game {
     if (this.test || this.screen !== 'build' || !this.hintsAvailable || this.modalOpen) return;
     const next = this.hintsRevealed() + 1;
     if (next > HINT_COUNT) return;
+    this.offered = false;
     if (next <= 2) {
       this.revealNext();
     } else {
@@ -938,6 +1159,9 @@ export class Game {
     this.gridNote = '';
     this.empty = false;
     this.tour = {};
+    this.introAsked = this.helpOpen = this.demoAsked = this.offered = false;
+    this.losses = this.building = this.still = 0;
+    this.found = null;
     this.visitAssisted = false;
     this.explanation = null;
     this.focus = null;
@@ -1005,6 +1229,10 @@ export class Game {
   }
 
   private wire(): void {
+    this.builder.onPlaced = (ends) => {
+      this.onPlaced?.(ends);
+      if (ends.length) this.discover(ends[0].at);
+    };
     this.builder.guidePoints = () => this.guideJoints();
     this.builder.keepRoad = () => this.builder.material === 'wood' && this.tourShown;
     this.builder.chainEnds = (before) => this.tourShown && finishes(before, this.editor.design);
@@ -1019,7 +1247,14 @@ export class Game {
       }),
       this.builder.subscribe(() => {
         const sel = this.builder.selection;
-        if (this.focus && (sel ? `${sel.kind}:${sel.id}` : null) !== this.focusSelection) this.focus = null; // selecting something else
+        const selected = sel ? `${sel.kind}:${sel.id}` : null;
+        if (this.focus && selected !== this.focusSelection) this.focus = null; // selecting something else
+        if (this.builder.telling) this.found = null; // another message takes its place
+        if (selected !== this.selected && this.supportWords) {
+          if (this.introShown) this.dropIntro(); // you asked about a support instead of the card, or of the offer
+          if (this.supportCard) this.offered = false;
+        }
+        this.selected = selected;
         this.emit('change');
       }),
     ];
