@@ -18,6 +18,7 @@ async function held(cdp: CDPSession): Promise<number> {
   return u.usedSize + (u.backingStorageSize ?? 0);
 }
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M19-27: after three tests of a large design, each replayed and left with Back to build, the page holds at most 1 MB more than after the first', async ({ page }) => {
   await openHeavy(page, build.url(), LAPTOP, 'large-sandbox');
   const cdp = await page.context().newCDPSession(page);

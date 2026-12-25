@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M19b2 acceptance: a level always opens in the normal view (AC-M19-23, from the play-test of 2026-12-23: Force Analysis left on in
 // First crossing was still on in Wider gap). Checked on the build of that day: it carried over by every route below, guide or not.
 import { expect, test, type Page } from '@playwright/test';
@@ -15,6 +16,7 @@ async function expectNormalView(page: Page) {
   await expect(byTestId(page, 'analysis-toggle')).toHaveAttribute('aria-pressed', 'false');
 }
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M19-23: Force Analysis comes back after a test, but not in the next level, nor in this one opened again, nor the sandbox', async ({ page }) => {
   test.setTimeout(60_000);
   await openApp(page, build.url());
@@ -45,6 +47,6 @@ test('AC-M19-23: Force Analysis comes back after a test, but not in the next lev
   await expect(bar(page)).toBeVisible();
   await hand.press('levels-button');
   await page.keyboard.press('Escape');
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   await expectNormalView(page);
 });

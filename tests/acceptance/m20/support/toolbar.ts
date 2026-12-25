@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../../support/free-build';
 // M20a browser helpers: the screen sizes, opening a level with the toolbar in view, the boxes of its controls and groups, and pressing
 // by mouse or finger. No app logic is copied.
 //
@@ -41,7 +42,7 @@ export const meet = (a: Box, b: Box) => a.x < right(b) - 0.5 && b.x < right(a) -
 export async function openToolbar(page: Page, url: string, id: string, progress = 'm18-stars-1-to-8'): Promise<void> {
   await useSavedProgressOn(page, progress);
   await openApp(page, url);
-  if (id === 'sandbox') await byTestId(page, 'menu-sandbox').click();
+  if (id === 'sandbox') await openFreeBuild(page);
   else await startLevelById(page, id);
   await expect(byTestId(page, 'grid-size')).toBeVisible();
 }

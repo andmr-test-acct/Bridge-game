@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../../support/free-build';
 // M19a slice 2 helpers for the toolbar tests (AC-M19-06 and 08): opening a level by ID, setting the grid by its label,
 // reading the toolbar's boxes, and the baseline fixture.
 //
@@ -66,7 +67,7 @@ export async function openForToolbar(page: Page, url: string, view: ViewName, id
   await page.setViewportSize(SIZES[view]);
   await useSavedProgressOn(page, 'm18-stars-1-to-8');
   await openApp(page, url);
-  if (id === 'sandbox') await byTestId(page, 'menu-sandbox').click();
+  if (id === 'sandbox') await openFreeBuild(page);
   else await startLevelById(page, id);
   await expect(byTestId(page, 'grid-size')).toBeVisible();
 }
