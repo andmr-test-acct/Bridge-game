@@ -23,7 +23,8 @@
     "M22": "in-progress",
     "M23": "in-progress",
     "S1": "done",
-    "S2": "done"
+    "S2": "done",
+    "S3": "planned"
   },
   "built": {
     "M23": [
