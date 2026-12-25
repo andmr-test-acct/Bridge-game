@@ -58,6 +58,7 @@ async function toggle(page: Page, view: View, which: ForcesView): Promise<void> 
   if (which !== 'hard') await show(page, view, which);
 }
 export async function show(page: Page, view: View, which: ForcesView): Promise<void> {
+  await expect(byTestId(page, `forces-${which}`)).toBeVisible(); // so that a missing button fails at once
   await pause(page, view);
   await press(page, view, `forces-${which}`);
   await expect(byTestId(page, `forces-${which}`)).toHaveAttribute('aria-pressed', 'true');
@@ -203,7 +204,7 @@ export async function everything(page: Page): Promise<{ words: Record<string, st
     const hook = window.__bridgeTest!;
     const a = hook.getAnalysis() as unknown as Record<string, unknown>;
     const { members, reactions, fbd, critical, vehicle, vehiclePosition } = a;
-    const text = JSON.stringify([members, reactions, fbd, critical, vehicle, vehiclePosition, hook.getDrawnArrows().map((x) => [x.kind, x.id, x.head]), hook.getDrawnLabels().map((x) => [x.kind, x.id, x.text])], (_, v) => (typeof v === 'number' ? Number(v.toFixed(6)) + 0 : v));
+    const text = JSON.stringify([members, reactions, fbd, critical, vehicle, vehiclePosition, hook.getDrawnArrows().map((x) => [x.kind, x.id, x.head]), (hook.getDrawnLabels() as unknown as { kind: string; id: string; text: string }[]).map((x) => [x.kind, x.id, x.text])], (_, v) => (typeof v === 'number' ? Number(v.toFixed(6)) + 0 : v));
     return text;
   });
   return { words, numbers: crypto.createHash('sha256').update(numbers).digest('hex').slice(0, 16) };

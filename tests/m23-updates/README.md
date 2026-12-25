@@ -174,3 +174,73 @@ In the list, and not changed: `m18/card`, `bridge-book`, `b3-card-drawing.spec` 
 - **The iPad's layout tests** draw at one device pixel to a CSS pixel, which is faster. An earlier form of them passed at two.
 
 *CI time:* 38 browser tests, about 3 to 4 minutes with two workers; the 105 logic tests take about 20 seconds.
+
+## Force Analysis, the simple view first (2026-12-25, AC-M23-64 to 75)
+Criteria: `docs/acceptance/M23-force-analysis.md` (approved 2026-12-25). Every new test is in `tests/acceptance/m23/`, and none is under `built` in `tests/milestones.json` yet, so nothing runs in CI. AC-M23-76 is the user's play-test.
+
+**Two slices, A first.** Each can be built and tested by itself.
+
+| Slice | Files | Criteria for `built` | Earlier tests |
+|---|---|---|---|
+| **A, the stripes** | `forces-stripes-*` | AC-M23-66 | `forces-stripes.patch` |
+| **B, the strip** | `forces-*` without `stripes`, and `size-forces.spec` | AC-M23-64, 65, 67 to 75 | `forces-strip.patch` |
+
+`forces-stripes-frame.spec` is named AC-M23-75 but needs only A. Run it with slice A by its file.
+
+| Criterion | Tests |
+|---|---|
+| AC-M23-64 the strip | `forces-strip.spec`; the view that's remembered, also `forces-views.test` |
+| AC-M23-65 How hard? | `forces-views.test`, `forces-moment.test`, `forces-strip.spec` |
+| AC-M23-66 stripes | `forces-stripes-drawn.test`, `forces-stripes-scene.spec` |
+| AC-M23-67 From your test or Estimate | `forces-moment.test`, `forces-strip.spec` |
+| AC-M23-68 it stays on your piece | `forces-views.test`, `forces-moment.test` (a support), `forces-strip.spec` |
+| AC-M23-69 Pulled or squeezed? | `forces-views.test`, `forces-strip.spec` |
+| AC-M23-70 a bridge that can move | `forces-views.test`, `forces-moment.test`, `forces-strip.spec` |
+| AC-M23-71 the words elsewhere | `forces-never.test`, `forces-strip.spec` |
+| AC-M23-72 All the forces | `forces-all.spec` |
+| AC-M23-73 never the answer | `forces-never.test` |
+| AC-M23-74 for everyone | `forces-everyone.spec` |
+| AC-M23-75 size, and nothing else changes | `size-forces.spec`, `forces-stripes-frame.spec`, `forces-moment.test` |
+
+**To change a sentence:** one line in `tests/fixtures/m23/forces-words.json`, and one in the game. Where's words and level 3's hint are also in `fix-words.json` and `m19/hint-wording.json`.
+
+**The contract** is in the headers of `support/forces.ts` (the game, and slice A) and `support/forces-page.ts` (test IDs and the page).
+
+**What engineers have today** is `tests/fixtures/m23/forces-today.json`: every word and number of 35 states, read from today's page (`main` at 9209742). How to record it again is at the top of `forces-all.spec.ts`.
+
+### Earlier tests: `forces-stripes.patch`, `forces-strip.patch`
+`git apply --3way tests/m23-updates/<patch>`, each with its slice, after `clear-and-honest.patch`. Checked in that order. The stripes' patch also applies to `main` on its own. Changed places are marked "M23 revision".
+
+**One helper does most of it.** `support/guide-flag.ts` chooses All the forces for every page that the shared openers open, so tests that open Force Analysis see what they always saw. The new views' tests opt out with `keepForces(page)`. `support/game.ts` calls it for the tests that skip the menu.
+
+| Patch | File (`tests/`) | For | What changes |
+|---|---|---|---|
+| stripes | `acceptance/m14/structure-run.test` | AC-M14-04 | A piece over 90% has no material marks |
+| strip | `support/guide-flag.ts`, `support/game.ts` | AC-M23-64 | The helper above |
+| | `integration/analysis-view`, `explain-flow`; `unit/testing/test-hook`; `acceptance/m23/fix-game.test`, `m14/structure-run.test` | AC-M23-64, 45 | One line: All the forces open. The checks stay |
+| | `acceptance/m04/analysis-view.spec`, `m18/cable-loop-guard.spec`, `m19/analysis-touch.spec`; `e2e/wf02-analyse`; `support/m14e-states.ts` | AC-M4-16, AC-M13-25 | The new message, in the strip |
+| | `acceptance/m13/unstable-warning.spec` | AC-M13-25 | The same, wholly inside the strip, not a 72 px bar. What's hidden and what comes back stay |
+| | `acceptance/m13/layout.spec`, `m14/chrome-fit.spec`; `support/m13-browser.ts`, `ui-only.ts` | AC-M13-01, AC-M14-34 † | The bar across the top only in the compare view, checked there; the strip along the bottom |
+| | `acceptance/m14/chrome-panels.spec` | AC-M14-30 † | The strip is a panel; the free body diagram isn't one of its own. With no bar, the left panel starts higher |
+| | `acceptance/m09/touch.spec`, `m12/layout.spec` | AC-M9-21 †, AC-M12-18 † | The free body diagram's last line is reached by scrolling the strip |
+| | `acceptance/m19/support/guide-texts.ts`; `fixtures/m19/hint-wording.json`, `fixtures/m23/fix-words.json` | AC-M23-71 | The three texts |
+
+† Not in the criteria's list. Each follows directly from AC-M23-64 or 72: no bar across the top, and the free body diagram in the strip.
+
+### For the build
+- **5,000 bytes isn't enough.** See "Checked".
+- **On the iPad a tap often misses the piece.** Today a finger within 28 px of a joint picks the joint, and a 2 m piece is under 56 px long when Cable stays, Marsh, Heavy river and Railway truss open. So no 2 m piece there could be picked at all. AC-M23-65 says a tap does: in the first two views, a press that doesn't drag should go to the piece. A drag still moves the joint.
+- **Under All the forces the load case must stay while the bridge can move.** With cables, a bridge can stand in one load case and not in another (`m18/cable-loop-guard`).
+- **Don't give the strip the class `fix-panel`,** or change `app.ts`: it finds Help me fix it's strip by that class, and would move the view to the wrong place.
+- **A replay frame's new field must be optional,** or `m14/support/effects-run.ts` no longer type-checks.
+- **`BEFORE`** in `size-forces.spec.ts` is `main` at 9209742, 454,938 bytes. Measure it again when the build starts. When it has merged, keep only the overall limit.
+- **No level's cable gets near its limit** (77% at most, with any vehicle), so the dashes will hardly be seen in play. The tests use a small level of their own.
+
+### Choices the criteria leave open
+1. **A cable that's loose in the test** is grey and dashed (AC-M23-65), though on Where it's green (AC-M23-67 says "the colour it had there"). The tests take grey.
+2. **A soft support's label from your test:** its kN is worked out, not recorded. Not tested there.
+3. **After Undo of an erased piece,** or when a picked piece is split, the tests accept the same piece (or a half of it) or none, never another.
+4. **Pointing at a piece:** whether it gets the outline too isn't tested, only that a picked one does.
+5. **100.4% reads "This piece: 100% of its limit … more than it can take".** The number is rounded, as today.
+6. **From your test, on a bridge the estimate finds can move:** under All the forces, whether the first two buttons stay on isn't tested. They should, or you can't go back to the test's picture.
+7. **Level 1's guide draws its numbers over some rings,** so there can be fewer rings than the message says. Not tested.
