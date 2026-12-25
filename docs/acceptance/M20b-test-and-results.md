@@ -45,6 +45,8 @@ All agreed; the numbers are the answers at the end.
 ## The Test bar
 
 - **AC-M20-28** `[Browser]` (agreed 1, 4; revises AC-M13-03, AC-M5-17, AC-M5-22, AC-M7-09). **What's in it.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the key's red swatch has stripes (AC-M23-66). Its words stay.
+  - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* the outcome uses the vehicle's real state, in the words of AC-M23-53. The longest, "Everyone made it across, but it cost too much", must fit.
   - While a test runs, the toolbar and the budget aren't shown. In their place is one row, from the left: the clock ("3.2 s"), the level's title, **Fit view**, the stress key (<60%, 60–90%, >90%) and the outcome when it comes; then, at the right, **Pause**, **Slow-mo ¼×** and **Back to build**.
   - The title stays exactly where it was in the toolbar. **Back to build** is grape, and stands where Test stood.
   - **Everything else is out of reach**, by mouse, touch and Tab: the tools, materials, Undo, Force Analysis, Hint, Speed, the grid and the vehicle picker. The buttons stay disabled as well, as today.
@@ -106,6 +108,7 @@ All agreed; the numbers are the answers at the end.
   - The guide's words, "Press **Next level** to carry on.", still match the button.
 
 - **AC-M20-34** `[Browser]` (agreed 2; revises AC-M13-01, AC-M18-05). **It fits, and clears the piers.**
+  - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* one star target at most, the next one, with what's left to save (AC-M23-58). None at three stars, over budget or after a loss. The size limits stay.
   - *Revised 2026-12-24 (M17a; the user agreed), from the build of M17a ([M17a-engineers-badge.md](M17a-engineers-badge.md)):* when the line about the engineer's cost shows (three stars, on your own), it takes the place of "★★ at … or less", and only the ★★★ target is left (AC-M17-37). Without that line, both show, as here.
   - **Left:** the title; the collection's name; the stars and the cost on one line; your best; the hints used; the star targets; "New: Bridges of the world is open". **Right:** the buttons, or the banner and the buttons; under them, the line about help. The words don't change, except between the star targets.
   - **Each star target has a line of its own:** "★★ at $2,800 or less", then "★★★ at $2,350 or less", with no dot between them. *(Change B. Measured: the panel is no taller in any state, because the two together already took two lines.)*

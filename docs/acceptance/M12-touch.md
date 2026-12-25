@@ -14,6 +14,7 @@
 ## Placing members
 - **AC-M12-01** `[Browser]` (§3). **Drag to place.** *Given* the Build tool, *when* the user presses on point A, drags and releases on point B (with a mouse or a finger), *then* exactly one member A–B is placed, the same as clicking A and then B. Click, click (or tap, tap) still works.
 - **AC-M12-02** `[Browser]` (§3). **Snapping visible before release.** While dragging to place, the end point snaps live, and the preview line and its tooltip (the length, or the reason it isn't allowed) update before the finger lifts. On touch, the tooltip appears above and to the left of the contact point so the finger doesn't hide it.
+  - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* the tooltip also has the price, and after a tap a label shows by the start (AC-M23-56).
 - **AC-M12-03** `[Logic]` (§3). **Finger-sized snapping.**
   - Joints and anchors capture a press within **28 px** for touch and **12 px** for a mouse.
   - Members can be selected within **20 px** for touch and **8 px** for a mouse.
@@ -27,6 +28,7 @@
 - **AC-M12-06** `[Browser]` (§3). **Cancel without a keyboard.** While a click, click placement is in progress, the toolbar shows a **Cancel** button, and tapping the start point again also cancels. After either, nothing is placed.
   - *Revised by AC-M13-03 (2026-11-30):* Cancel has a fixed slot, so the toolbar doesn't move.
 - **AC-M12-07** `[Browser]` (§3). **Invalid release.** Releasing a drag-to-place on a spot where the member isn't allowed places nothing, shows the reason in the message area, and leaves no placement half done.
+  - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* the promise stays. For a piece that's too long the message is longer, and it and the reach circle stay until your next press (AC-M23-55).
 
 ## Camera
 - **AC-M12-08** `[Browser]`. **Two-finger pan.** On touch, dragging with two fingers pans. The world point under the midpoint of the two fingers stays under that midpoint, to within 2 px.
@@ -55,6 +57,7 @@
   - no text gets selected;
   - no long-press menu or callout appears.
 - **AC-M12-15** `[Browser]`. **Hover has a touch equivalent.** Anything shown on mouse hover in M4 and M5, such as a member's force tooltip, is shown on touch by tapping the member, and dismissed by tapping empty space.
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* in How hard? and Pulled or squeezed? a tap shows the piece in the strip; the tooltip stays in All the forces (AC-M23-65).
   - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* no change. With the Erase tool, a tap removes the piece (no hover preview on touch); the faded preview shows only during a press and hold on a joint (AC-M19-01).
   - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* opening Force Analysis by touch switches to Select, so a tap inspects a piece, and closing it returns your tool (AC-M19-13).
   - *Revised 2026-12-24 (M23; the user agreed): tapping a support or a pier with Select also shows its card (AC-M23-08).*

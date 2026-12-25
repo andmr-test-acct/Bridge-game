@@ -139,11 +139,14 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
 - **AC-M23-43** `[Logic]`. **A tip is always possible here.** For every main and world level's wrong attempt, and the bridges in "What we measured", {list} names only what the level and the bridge leave open. All-wood level 3 at full height: "Try a stronger material." Level 2 at 0.5 m: "Try a taller bridge or more support." Level 5's wrong attempt: "Try a stronger material, a taller bridge or more support." It never reads the level's solution.
 
 - **AC-M23-44** `[Browser]`. **It points to the hints.**
+  - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* one hint at a time, not both at once, and the button says which: Show me a hint, Show me the next hint, See my hints again (AC-M23-54). The rest stays.
   - From the second fall on, Try this has **Show me a hint**. It goes back to Build and shows hints 1 and 2, both at once, scrolled to hint 2. They count as used, as from the Hint button, and never affect your stars.
   - If you've seen both, it shows them again. **It never shows or offers hints 3 and 4,** and never asks to confirm.
   - Without hints (the sandbox, custom levels) and when the bridge only cost too much, the button isn't there.
 
 - **AC-M23-45** `[Logic]` + `[Browser]`. *Revised 2026-12-25 (the user: the outlines gave the answer).* **Where.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* Open Force Analysis opens the view you used last, How hard? the first time, with the piece picked and the test's own moment (AC-M23-65, 67). After a bridge that cost too much, Where's words are those in AC-M23-71.
+  - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* with a slack cable, or when nothing broke, Where says so in the words of AC-M23-53. The outline rule stays.
   - It marks only the piece that broke first. It never marks or counts the others that work hard: you find those in Force Analysis. For the other failures it marks what See it marks today: a gap, a joint, a support, a step. Over budget it marks nothing.
   - A mark is an **outline** round the piece (dark orange with a white edge), so it reads without colour. It's drawn above the pieces, follows them, and doesn't move with Reduce Motion or without.
   - **Open Force Analysis** does what See it does today: Build, with Force Analysis at the moment of failure and the piece picked. It isn't there where See it goes to plain Build (a gap, a slope).
@@ -160,6 +163,7 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
   - It hides nothing a level's card may not hide (AC-M23-04), and is hidden in Force Analysis.
 
 - **AC-M23-49** `[Logic]` + `[Browser]`. **What it never does.** Opening it and its four steps never count as a hint, mark a pass as assisted, or change your bridge, its undo history, a cost, a star or anything saved. Only Show me a hint counts, as the two free hints it shows. With the network off it works the same.
+  - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* only a hint shown for the first time counts, not "the two free hints it shows" (AC-M23-54).
 
 - **AC-M23-50** `[Browser]`. **Keyboard, screen reader, Reduce Motion.** The strip is a named region. Opened with the keyboard, the focus goes to Try this, and on Close it goes back to Help me fix it. Each step's title and text are read out once. The card in Build is read out once and takes no focus.
 

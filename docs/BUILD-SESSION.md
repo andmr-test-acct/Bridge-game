@@ -1,5 +1,15 @@
 # Build sessions: how the work is split
 
+## M23 "Clear and honest": built on `claude/bridge-clear-and-honest` (2026-12-25); no PR; the user plays it next (AC-M23-62)
+- **What:** AC-M23-53 to 61 and 63, in five commits from the rough patch (story, hints, placing, Help, result). New: `src/ui/piece-label.ts` (where the label goes). The label's words are `Game.pieceLabel`, the circle `Builder.reach`, the star goal `goalText` in `stars.ts`. In `toolbar.ts` only the bar's outcome and the label's wiring changed; no button moved.
+- **Size:** 459,289 bytes: +4,351 on `main`'s 454,938 (limit 4,500, so **149 spare**).
+- **After the play-test (the user agreed):** over budget, the label by the pointer is amber; red is only for a piece that can't be placed (AC-M23-56, revised). Re-run then: the placing tests, typecheck, lint; not the rest.
+- **Checks:** 821 browser tests (all of M3, 6, 8, 9, 12, 13, 17, 18, 19, 20 and 23) and 20 end-to-end pass; acceptance logic: M23 351, the other ten milestones 949; 845 unit and integration (coverage **80.24%**; CI needs 80); typecheck, lint, trace, `validate-levels`. The changed screens looked at in the three sizes.
+- **No approved test changed** beyond `clear-and-honest.patch`. `clear-results.json` and `clear-panels.json` weren't re-recorded, as `main` hasn't moved.
+- **Seen, not changed:** on the iPad, a three-star pass that is a new best but still has a gap to the engineer wraps the result's buttons to three rows. It stays within the panel's height limit.
+- **Not checked:** a real iPad, Safari, a screen reader, the Determinism and Calibration workflows (no physics or level numbers changed).
+- **Test cost:** about 35 minutes of local runs; one broad browser run of 21 minutes; nothing lost to flaky tests; CI not run (no PR); lesson: only one frozen run can go at a time, so put browser files into one.
+
 ## "Help me fix it": built on `claude/bridge-help-me-fix` (2026-12-25), on the new Help; no PR; the user plays both first (AC-M23-52, 39)
 - **What:** AC-M23-40 to 51. Words in `src/learning/fix-words.ts`, what each step says and marks in `fix.ts` (no DOM), the strip in `src/ui/fix-panel.ts`, the card in Build in `intro-panel.ts`, the outline in `design-renderer.ts`, Rewatch in `result-scene.ts`, and the view's move clear of the strip in `app.ts`. Explain's panel, its card titles and fixes are gone; the hint offer comes after three falls.
 - **Size:** with `main` 6946b42 (S2) merged in, measured from 450,468 (`main` with Help); the limit is 4,500 more.

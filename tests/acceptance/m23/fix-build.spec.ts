@@ -1,3 +1,4 @@
+// Revised 2026-12-25 (M23, Clear and honest; the user agreed): one hint at a time, not hints 1 and 2 at once (AC-M23-54; clear-hints.spec.ts).
 // "Help me fix it", back in Build: the tip's card and Show me a hint, on the screen (AC-M23-44, 48, 49, 50). Contract: support/fix-page.ts. When each
 // comes, and what it changes, is fix-game.test.ts.
 import { expect, test, type Page } from '@playwright/test';
@@ -59,7 +60,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
       }
     });
 
-    test(`AC-M23-44: ${view.name}: Show me a hint: Build, with hints 1 and 2, scrolled to hint 2; no question, no hint 3, and the card stays away`, async ({ page }) => {
+    test(`AC-M23-44: ${view.name}: Show me a hint, twice: Build, with hint 1, then hint 2 too, scrolled to it; no question, no hint 3, and the card stays away`, async ({ page }) => {
       test.setTimeout(60_000);
       const inView = () =>
         byTestId(page, 'hint-panel').evaluate((p) => {
@@ -69,10 +70,15 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
         });
       for (const id of view === LAPTOP ? [STEEL, 'river-crossing'] : ['river-crossing']) {
         await failOn(page, build.url(), view, id, id === STEEL ? wood : wrong(id), 2);
-        await openFix(page, view);
-        await pause(page, view);
-        await press(page, view, 'fix-more');
-        await expect(byTestId(page, 'hint-panel'), id).toBeVisible();
+        for (const seen of [1, 2]) {
+          if (seen > 1) await pause(page, view);
+          if (seen > 1) await toResult(page, view);
+          await openFix(page, view);
+          await pause(page, view);
+          await press(page, view, 'fix-more');
+          await expect(byTestId(page, 'hint-panel'), id).toBeVisible();
+          await expect(byTestId(page, 'hint-item'), id).toHaveCount(seen);
+        }
         await expect(byTestId(page, 'fix-panel')).toBeHidden();
         const { hints: texts } = levelOf(id) as unknown as { hints: { text: string[] } };
         const items = byTestId(page, 'hint-item');
@@ -151,7 +157,7 @@ test.describe('laptop', () => {
     await expect(note(page), 'gone for good').toBeHidden();
   });
 
-  test('AC-M23-49: with the network off, all of it works the same and saves nothing; only Show me a hint is saved, as hints 1 and 2', async ({ page }) => {
+  test('AC-M23-49: with the network off, all of it works the same and saves nothing; only Show me a hint is saved, as hint 1', async ({ page }) => {
     await failOn(page, build.url(), LAPTOP, STEEL, wood, 2);
     await page.context().setOffline(true);
     const saved = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
@@ -164,9 +170,9 @@ test.describe('laptop', () => {
     }
     expect([await saved(), JSON.stringify(await design(page))]).toEqual(before);
     await press(page, LAPTOP, 'fix-more');
-    await expect(byTestId(page, 'hint-item')).toHaveCount(2);
+    await expect(byTestId(page, 'hint-item')).toHaveCount(1);
     expect(JSON.stringify(await design(page)), 'the bridge is as it was').toBe(before[1]);
     expect(await saved()).not.toBe(before[0]);
-    expect(await hints(page)).toMatchObject({ revealed: 2, visitAssisted: false });
+    expect(await hints(page)).toMatchObject({ revealed: 1, visitAssisted: false });
   });
 });

@@ -40,16 +40,15 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW]) {
     test.use(contextOf(view));
 
     for (const [state, { id, save, bridge, line }] of Object.entries(STATES))
-      test(`AC-M17-37: ${view.name}: ${state}: every line shows without scrolling, and only the three-star target is left`, async ({ page }) => {
+      test(`AC-M17-37: ${view.name}: ${state}: every line shows without scrolling, and no star target is left`, async ({ page }) => {
         await openAt(page, build.url(), id, save());
         expect(await runWith(page, view, bridge(id)), 'fixture check').toMatchObject({ passed: true, stars: 3 });
         await expect(engineerLine(page)).toHaveText(line);
         await expect(byTestId(page, 'result-best'), 'fixture check').toBeVisible();
         if (state.includes('opens')) await expect(byTestId(page, 'result-pack-opened')).toHaveText('New: Bridges of the world is open');
         if (state.includes('4 hints')) await expect(byTestId(page, 'result-hints')).toHaveText('Hints used: 4 of 4');
-        const shown = await targets(page);
-        expect(shown).toHaveLength(1);
-        expect(shown[0]).toMatch(/^★★★ at \$[\d,]+ or less$/);
+        // M23 revision (Clear and honest): three stars are earned, so there's no target beside the engineer's line (AC-M23-58).
+        expect(await targets(page)).toEqual([]);
         await expectFits(page, view, {}, state);
         if (line !== EARNED) {
           await expect(panelBadge(page)).toBeHidden();

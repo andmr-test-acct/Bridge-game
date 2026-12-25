@@ -83,7 +83,11 @@ export class Editor {
 
   /** Total cost: members plus bought piers. */
   cost(): number {
-    return designCost(this.current, this.anchors(), this.materials) + pierCost(this.level, this.current.piers);
+    return this.costOf(this.current);
+  }
+
+  private costOf(design: Design): number {
+    return designCost(design, this.anchors(), this.materials) + pierCost(this.level, design.piers);
   }
 
   positions(): Map<string, Vec2> {
@@ -155,15 +159,22 @@ export class Editor {
    * one undo step. With the mirror tool on, the reflected member is added too, and
    * splits the reflected members where its ends land on their spans.
    */
-  addMember(a: Vec2, b: Vec2, material: MaterialId, splits: readonly SpanSplit[] = [], keepRoad = false): EditResult {
+  addMember(...piece: Parameters<Editor['plan']>): EditResult {
+    const r = this.plan(...piece);
+    return typeof r === 'string' ? fail(r) : this.commit(r.design);
+  }
+
+  /** What adding it would give, with nothing changed: the design, its cost, and the other half's ends if Mirror adds one; or why it can't be added. */
+  plan(a: Vec2, b: Vec2, material: MaterialId, splits: readonly SpanSplit[] = [], keepRoad = false): { design: Design; cost: number; other: [Vec2, Vec2] | null } | string {
     let base = this.current;
+    let other: [Vec2, Vec2] | null = null;
     for (const sp of splits) {
       const r = this.withSplit(base, sp.member, sp.at);
-      if (typeof r === 'string') return fail(r);
+      if (typeof r === 'string') return r;
       base = r;
     }
     const check = this.validateMember(a, b, material, base);
-    if (!check.ok) return check;
+    if (!check.ok) return check.reason!;
     let next = this.withMember(base, a, b, material);
 
     if (this.mirror) {
@@ -183,11 +194,13 @@ export class Editor {
           }
         }
         const r = this.validateMember(ra, rb, material, mirrored);
-        if (r.ok) next = this.withMember(mirrored, ra, rb, material);
-        else if (!/already connected/.test(r.reason ?? '')) return fail(`Mirrored member: ${r.reason}`);
+        if (r.ok) {
+          next = this.withMember(mirrored, ra, rb, material);
+          other = [ra, rb];
+        } else if (!/already connected/.test(r.reason ?? '')) return `Mirrored member: ${r.reason}`;
       }
     }
-    return this.commit(next);
+    return { design: next, cost: this.costOf(next), other };
   }
 
   /** Lay road is offered: Road is allowed, the level isn't a world one, and no road is on the bridge yet (AC-M19-05). */

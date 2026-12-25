@@ -70,6 +70,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Layout: fixed places for panels
 - **AC-M13-01** `[Browser]` (§2, decision 6; brief §0). **Every panel has a fixed place.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* Force Analysis's 72 px bar gives way to a strip along the bottom (AC-M23-64), except in the compare view.
   - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* the right rail has nothing in it; the strip of Help me fix it is in the bottom band (AC-M23-41).
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* the result panel is at most 680 px wide (AC-M20-34). From the start of a test until you're back in Build, the top bar is one row high (AC-M20-29).
   - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* in the top bar, the title comes after Levels and the HUD sits under Test (AC-M20-17). The top bar is at most 96 px with compact rows, and 104 px with touch at any width (AC-M20-19).
@@ -239,6 +240,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Force Analysis, See it and the compare view
 - **AC-M13-16** `[Browser]` (decision 8; revises AC-M4-21). **A fixed "% of capacity" colour mode.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* both modes are in All the forces, with stripes over 90% (AC-M23-72).
   - Force Analysis's bar gains two toggles: **Scaled** (`analysis-mode-scaled`), the default, and **% of capacity** (`analysis-mode-capacity`).
   - **Scaled** works as AC-M4-21: colours are scaled to the most-loaded member, and the label reads "Darkest = N% of capacity".
   - **In % of capacity**, the darkest shade always means 100%: each member's shade is `analysisColour(state, u, 1)`. The scale label reads "Darkest = 100% of capacity (fixed scale)". So a bridge at 36% looks pale.
@@ -247,6 +249,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - *Revised 2026-12-08 (M13e build; the user agreed):* the overload note ("N overloaded (drawn thick)") is its own span, `analysis-overloaded`, beside `analysis-scale`, so the scale label reads exactly as above in both modes. "For the session" means until the page reloads: the mode lives in memory only. The third test unlocks Soft ground before it sets the mode, because the unlock helper reloads the page.
   - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* "% of capacity" is the default, and one line explains the mode that's on (AC-M19-14).
 - **AC-M13-17** `[Browser]` (audit #9 and §5; revises AC-M9-14). **See it zooms in, and its labels don't pile up.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* Open Force Analysis opens the view you used last. With All the forces it does what's below; otherwise it shows the test's own moment with the piece picked (AC-M23-65, 67).
   - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* this is Open Force Analysis now (AC-M23-45).
   - **The zoom:** after See it, the camera frames the focus (the member, anchor, joints, gap line or point) together with the free body diagram's joint. They sit inside the free scene rectangle, with their box (at least 4 m wide) filling at most half its width, within the zoom limits. `autoFrame` is then false, so opening panels doesn't undo the zoom.
   - **The labels:** in a free body diagram, no two force labels (the kN values) overlap, and no force label overlaps an ID label (AC-M4-23). That's checked through `getDrawnLabels()`'s boxes, on the starter levels' See it targets. Labels move outwards along their arrows to make room.
@@ -335,6 +338,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - iPad portrait isn't a target: it may need panning, but nothing may crash or stop working.
 
 - **AC-M13-25** `[Browser]` + `[Logic]` (§4; audit: the user's play-test of First crossing, 2026-12-08; revises AC-M4-16; design mock-up `docs/design/fa-unstable-mockup.jpg`, version 2). **An unstable design's warning is always in view, and says why nothing is shown.** *Added 2026-12-08 (the user's play-test of First crossing, raised by the M13d build chat; the user agreed).*
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the words, and their place in the strip (AC-M23-70). The rings stay.
   - **The warning comes first.** With Force Analysis open on an unstable design (`getAnalysis().stable` is `false`), the bar (`analysis-bar`) shows only the load-case choice (`load-case`) and the warning (`analysis-message`), on its first row, in the existing warning box (pink background, dark red bold text). The vehicle slider (`vehicle-position`, `vehicle-position-label`), the legend (`analysis-legend`, a new test ID), the scale label (`analysis-scale`), the explainer (`analysis-explainer`) and the colour-mode toggles (`analysis-mode-scaled`, `analysis-mode-capacity`, AC-M13-16) are hidden, since none of them means anything without a solution.
   - **Always in view:** at 1024 × 768, 1280 × 800 and in iPad landscape, the whole of `analysis-message` lies inside the bar's visible box (its scroll position at 0), within 1 px, with the bar still within its 72 px cap (AC-M13-01). The bar doesn't need scrolling to show it.
   - **The wording** (replaces AC-M4-16's): "This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest." `getAnalysis().message` reports the same text.

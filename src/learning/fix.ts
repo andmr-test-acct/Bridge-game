@@ -37,6 +37,8 @@ export interface FixInput extends DiagnosisInput {
   again: boolean;
   /** The level has hints. */
   hints: boolean;
+  /** How many of them you've seen. */
+  seen?: number;
 }
 
 const step = ([title, text]: readonly [string, string], more: string | null = null): StepWords => ({ title, text, more });
@@ -95,14 +97,14 @@ export function fixFor(input: FixInput): Fix {
   let text: string = advice.replace('{list}', () => possible(input));
   if (row === 'support' && !spareSupport(input)) text = W.noSupport;
   const first = !input.again;
-  const tryThis = first ? step([asks.replace('{line}', () => input.line), question], W.more.where) : step([tip, text], input.hints ? W.more.hint : null);
+  const tryThis = first ? step([asks.replace('{line}', () => input.line), question], W.more.where) : step([tip, text], input.hints ? [W.more.hint, W.more.nextHint][input.seen ?? 0] ?? W.more.hints : null);
 
   // Only the piece that broke is ever marked; for a fall with no broken piece, what shows the problem.
   const focus = d.seeIt.focus && (d.seeIt.focus.ids.length || d.seeIt.focus.from) ? d.seeIt.focus : null;
   const piece = ['piece', 'road', 'stonePulled', 'stoneCrushed', 'slack'].includes(row);
   const none = ['stuck', 'timeout', 'other'].includes(row);
   const marks: Focus | null = piece && failure?.memberId ? { kind: 'member', ids: [failure.memberId] } : none ? null : focus;
-  const where = !marks ? W.where.none : piece ? W.where.piece : marks.kind === 'anchor' ? W.where.support : marks.kind === 'joints' ? W.where.joints : W.where.place;
+  const where = !marks || (piece && !failure?.memberId) ? W.where.none : row === 'slack' ? W.where.slack : piece ? W.where.piece : marks.kind === 'anchor' ? W.where.support : marks.kind === 'joints' ? W.where.joints : W.where.place;
 
   return {
     rule: d.rule,

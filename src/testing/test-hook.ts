@@ -3,7 +3,7 @@
 // production builds drop this module entirely (AC-M2-14).
 // The shape must satisfy tests/support/hook.ts (checked at compile time by
 // tests/unit/testing/test-hook.test.ts).
-import { getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects, getFixMarks, getTourMarks, markRadiusPx } from '../render/design-renderer';
+import { getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects, getFixMarks, getReach, getTourMarks, markRadiusPx } from '../render/design-renderer';
 import type { DrawnFixMark } from '../render/design-renderer';
 import type { FixStep } from '../learning/fix';
 import type { RuleId } from '../learning/diagnosis';
@@ -149,6 +149,8 @@ export interface TestHook {
   getFix(): { step: FixStep; rule: RuleId | null; variant: string | null; rewatch: { frame: number; to: number; playing: boolean; speed: number } | null } | null;
   /** M23: what the last frame outlined for Where, in screen pixels. */
   getFixMarks(): DrawnFixMark[];
+  /** M23: the reach circle on the last frame, in screen pixels, with the build area it's kept inside; or null. */
+  getReach(): ReturnType<typeof getReach>;
   /** M9: what See it marks in Build, or null. */
   getFocus(): Focus | null;
   /** M9: "Why this works" in hint 4: its text, facts and what they mark on the guide; null unless it is open. */
@@ -372,6 +374,10 @@ export function createTestHook(app: HookTarget): TestHook {
     getFixMarks: () => {
       app.flushRender?.();
       return getFixMarks();
+    },
+    getReach: () => {
+      app.flushRender?.();
+      return getReach();
     },
     getFocus: () => (app.game.focus ? structuredClone(app.game.focus) : null),
     getWhy: () => {

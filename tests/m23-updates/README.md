@@ -174,3 +174,86 @@ In the list, and not changed: `m18/card`, `bridge-book`, `b3-card-drawing.spec` 
 - **The iPad's layout tests** draw at one device pixel to a CSS pixel, which is faster. An earlier form of them passed at two.
 
 *CI time:* 38 browser tests, about 3 to 4 minutes with two workers; the 105 logic tests take about 20 seconds.
+
+## "Clear and honest" (2026-12-25, AC-M23-53 to 61 and 63)
+Criteria: `docs/acceptance/M23-clear-and-honest.md` (approved 2026-12-25). Every new test is in `tests/acceptance/m23/`, in files starting `clear-`, and none is under `built` in `tests/milestones.json` yet, so nothing runs in CI. The build adds AC-M23-53 to 61 and 63 there. AC-M23-62 is the user's play-test.
+
+| Criterion | Tests |
+|---|---|
+| AC-M23-53 one account | `clear-story.test` (every failure that can be played, and every wrong attempt), `clear-bar.spec` |
+| AC-M23-54 one hint at a time | `clear-hints.test`, `clear-hints.spec` |
+| AC-M23-55 how far you can reach | `clear-placing.test`, `clear-placing.spec` |
+| AC-M23-56 the price | `clear-placing.test`, `clear-placing.spec` |
+| AC-M23-57 Help | `clear-help.test`, `clear-help.spec` |
+| AC-M23-58 one star goal | `clear-result.test`, `clear-result.spec` |
+| AC-M23-59 the engineer's line, the badge's button | `clear-result.test`, `clear-result.spec` |
+| AC-M23-60 size, and nothing else changes | `size-clear.spec`, `clear-same.test` |
+| AC-M23-61 for everyone | `clear-everyone.spec`; by keyboard and by touch in the other browser files |
+| AC-M23-63 level 3's hint | `clear-help.test` |
+
+**To change a sentence:** one line in `tests/fixtures/m23/clear-words.json`, and one in the game. A sentence that an earlier test also checks is in that test's fixture too (`fix-words.json`, `words.json`, `m19/hint-wording.json`).
+
+**The contract** is in the headers of `support/clear.ts` (the game) and `support/clear-page.ts` (test IDs and the test hook).
+
+### Earlier tests: `clear-and-honest.patch`
+`git apply --3way tests/m23-updates/clear-and-honest.patch`, with the build. Changed places are marked "M23 revision" or "Revised 2026-12-25 (M23, Clear and honest; the user agreed)". The criteria are marked already.
+
+| File (`tests/`) | For | What changes |
+|---|---|---|
+| `fixtures/m23/fix-words.json`, `acceptance/m23/support/fix.ts`, `fix-words.test` | AC-M23-45 | Where's words with a slack cable and when nothing broke; the button's three labels |
+| `acceptance/m23/fix-game.test`, `fix-build.spec` | AC-M23-44, 49 | One hint a press. `fix-build` presses twice to reach hint 2 |
+| `fixtures/m23/words.json` | AC-M23-15, 24, 35 | Help's new entry and three texts; "See what's new" and "Got it". `s2-finding`, `fixes-game` and `fixes-cards` read it, and need no other change |
+| `acceptance/m23/s2-help.spec` | AC-M23-35 | One more entry from level 3; "click" by mouse |
+| `acceptance/m23/size-help-me-fix.spec` | AC-M23-51 | Only the overall limit, as it has merged |
+| `fixtures/m19/hint-wording.json` | AC-M19-10 | Level 3's hint 2 |
+| `acceptance/m17/engineer-text`, `engineers-badge.test`; `unit/scoring/engineer.test` | AC-M17-36 | "Your best is" when this pass isn't your best. `engineerText` is given this pass's cost |
+| `acceptance/m17/win-panel`, `win-panel-fit.spec`, `support/panel.ts` | AC-M17-37 | No star target at three stars, or once your best has three |
+| `acceptance/m20/win-panel.spec` | AC-M20-34 | One star target at most |
+| `acceptance/m06/result.spec` | AC-M6-13 | No target at three stars |
+| `integration/builder-input.test` | AC-M23-55 | The longer message |
+| `acceptance/m13/cards.spec` † | AC-M13-21 | The star target's text can still be selected: checked after a pass, as a fall has none now |
+| `acceptance/m18/train.test` † | AC-M18-23 | "Your bridge folded." before "The train was left hanging off the edge." |
+
+† Not in the criteria's list: found by running the earlier tests. Each follows directly from AC-M23-58 or 53. No criterion's meaning changes, so neither is marked in its own file.
+
+`m12/placing.spec` needs no change, as the criteria expected.
+
+### For the build
+- **The result panel needs two small style changes, or it's taller than today.** Measured: with the longer "Your bridge folded." sentence, a fall with 4 hints used is 12 px taller on the laptop and 18 px on the iPad; a narrower left column lets the four buttons share a row, and it's then 22 to 31 px shorter than today. And "Your best is $1,190 more…" takes three lines at today's 44% column, where AC-M23-23 allows two; at 52% it takes two.
+- **Work out "it folded" after the falls are counted.** `game.fix` keeps what it said about a result, so asking for it earlier makes a second fall look like a first.
+- **The bar must name the first vehicle off the road and not look again.** In `convoy-pullout` the second truck falls, then the first is left hanging, before the result shows.
+- **The price is the difference between two rounded totals,** not the piece's own rounded cost: they can differ by a dollar.
+- **By touch the last preview stays** after a finger lifts, and a finger that trembles gives a piece of no length. The label by the start must show in both cases.
+- **Mirror (M) while pointing** must work the price out again.
+- **`BEFORE`** in `size-clear.spec.ts` is `main` at 9209742, 454,938 bytes. Measure it again when the build starts.
+- **`clear-results.json` and `clear-panels.json`** were recorded on `main` at 9209742, by the tests themselves with `RECORD` set (see the top of `clear-same.test.ts` and `clear-result.spec.ts`). If something else merges first and moves a cost or a panel, record them again on that `main`, before the build starts.
+
+### Choices the criteria leave open
+Each is easy to change; the test that depends on it is named.
+1. **Another material after a refused press** changes the number in the message as well as the circle, so the two agree (`clear-placing.test`).
+2. **With help, and no star of your own yet,** the goal is ★★, as in the table's row (`clear-result.test`).
+3. **A pass with fewer stars than your best** (one star, best two) shows this run's next star. Only a best with three hides it (`clear-result.test`).
+4. **A slack cable with nothing broken** may say anything but "gave way" (`clear-story.test`). Where's second line isn't tested when a cable is slack: the patch keeps today's.
+5. **After you place a piece by touch, the next one starts at its end.** Whether the start's label shows there at once isn't tested.
+6. **An end that's both too far and outside the build area** keeps today's words, "Outside the build area", with no circle (`clear-placing.test`).
+7. **"Got it" replaces "Great"** wherever no unlock follows, also when the guide's last card or the real bridge's card comes next (`clear-result.test`).
+
+### Checked 2026-12-25
+- **On today's code** 87 of the 107 logic tests fail, and all 41 browser tests, each because the feature is missing. The 20 that pass are guards on what must stay: the 13 of `clear-same`; the tools' own banner; that a gap or a step still shows its place; that nothing names hints 3 and 4; that opening, closing and leaving spend no hint; where the hint button is; that the nudge stays away once a hint is used; and that the goal isn't in the result itself.
+- **Against a throwaway version, with the patch applied:** all 148 pass. It isn't pushed.
+- **Earlier tests on it:** all the unit and integration tests, all the logic tests, all the browser tests and the 20 end-to-end tests. Two failed that weren't in the patch, and now are (†); both pass since.
+- **Size:** 459,155 bytes, 4,217 more than `main` (the limit is 4,500). So there's little to spare: 283 bytes.
+- **The result panel,** its tallest state at each size, with the wide test font. The limit for the panel is 188 px on the laptop and 168 px on the iPad.
+
+  | State | Laptop, both sizes | iPad | Before (laptop, iPad) |
+  |---|---|---|---|
+  | The longest gap, a pass that opens the collection, 4 hints | 142 px | 158 px | 159, 159 |
+  | The longest gap, not your best, 4 hints | 124 px | 158 px | 160, 160 |
+  | With help, a world level, 4 hints (the tallest of all) | 147 px (1366 only) | 163 px | 147, 163 |
+  | A fall, 4 hints | 100 px (1366 only) | 115 px | 121, 146 |
+
+  "Your best is" and a pass that opens the collection can't come together: a best means the level already counted.
+- **Deliberate faults:** 42, all caught: 29 in the game's logic and 13 on the page. Two showed a weak test, now tightened: hint 2 not being scrolled to got past, and a pointer that splits a piece and undoes it was caught only by chance, by another test. Among them the five asked for: both hints at once, a reopened hint counted, the circle at a joint of the answer, "fell" for a hanging vehicle, and the ★★★ line kept at three stars.
+- **Not checked:** a real iPad; a real screen reader; the determinism run (no physics changes); the patch with other work merged first.
+
+*CI time:* 41 browser tests, about 3 minutes with two workers; the 107 logic tests take about 15 to 20 seconds.

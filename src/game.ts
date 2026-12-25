@@ -25,7 +25,7 @@ import { failureLine } from './scoring/banner';
 import { bestText } from './scoring/best';
 import { BADGE_EARNED, engineerText, hasBadge } from './scoring/engineer';
 import { evaluateLevel } from './scoring/objectives';
-import { starStates, type StarState } from './scoring/stars';
+import { goalText, starStates, type StarState } from './scoring/stars';
 import { SandboxStore, type SandboxStorage } from './sandbox/store';
 import type { CampaignView } from './sandbox/campaign-view';
 import { campaignView } from './storage/campaign-view';
@@ -34,7 +34,9 @@ import { AnalysisView } from './ui/analysis-view';
 import { Builder } from './ui/builder';
 import { ReplayView } from './ui/replay-view';
 import { ResultScene } from './ui/result-scene';
-import { TestSession } from './ui/test-session';
+import { outcomeText, TestSession } from './ui/test-session';
+import { formatMoney } from './ui/hud';
+import { MATERIALS } from './core/materials';
 
 export type Screen = 'menu' | 'levels' | 'sandbox' | 'build';
 
@@ -155,6 +157,8 @@ export class Game {
   bestLine = '';
   /** The line about the engineer's cost, beside it (AC-M17-36), or ''. */
   engineerLine = '';
+  /** The next star's target (AC-M23-58), or ''. */
+  goalLine = '';
   /** What the scene shows behind the result panel (AC-M13-13). */
   resultScene: ResultScene | null = null;
   /** Restores the camera after a test (set by the app). */
@@ -390,7 +394,8 @@ export class Game {
     const bestBefore = bestCost(); // before this pass is saved
     if (this.place.kind === 'level' && evaluation) this.progress.recordResult(this.level.id, { stars, cost, design, assisted });
     this.bestLine = passed && this.place.kind === 'level' ? bestText(cost, assisted, bestBefore, bestCost()) : '';
-    this.engineerLine = passed && this.place.kind === 'level' ? engineerText(this.level.engineerCost, stars, assisted, bestBefore, bestCost()) : '';
+    this.engineerLine = passed && this.place.kind === 'level' ? engineerText(this.level.engineerCost, stars, assisted, bestBefore, bestCost(), cost) : '';
+    this.goalLine = passed && !sandbox ? goalText(cost, stars, assisted, this.place.kind === 'level' ? this.progress.ownStars(this.level.id) : 0, this.level.stars) : '';
     this.badge = this.engineerLine !== BADGE_EARNED ? '' : hadBadge ? WORDS.badge.text : WORDS.badge.first;
     const opened = PACKS.find((p, i) => !openBefore[i] && packOpen(p, this.progress));
     const next = this.place.kind === 'level' ? this.place.index + 1 : -1;
@@ -422,6 +427,8 @@ export class Game {
     this.earned = unlocks && !this.progress.stars(unlocks.level) ? unlocks : null;
     this.building = 0;
     this.losses = passed ? 0 : this.losses + 1;
+    // It folded, and nothing broke (AC-M23-53).
+    if (!f?.memberId && !f?.anchorId && this.fix?.rule === 'mechanism') this.result.banner = `Your bridge folded. ${this.result.banner}`;
     if (passed) this.offered = false;
     if (this.losses >= OFFER.losses) this.offerHint();
     // The guide hears of the run: a pass it saw, a loss, or a bridge that held and still didn't pass (over budget).
@@ -631,6 +638,33 @@ export class Game {
     if (!r) return starStates(0, 0);
     const own = r.assisted ? (this.place.kind === 'level' ? this.progress.ownStars(this.level.id) : 0) : r.stars;
     return starStates(own, r.stars);
+  }
+
+  /** What the Test bar says happened, or '' while it runs (AC-M23-53). It uses the vehicle's own state, and doesn't change once it's there. */
+  get outcomeLine(): string {
+    const t = this.test;
+    if (!t?.sim.outcome) return '';
+    const { vehicles } = t.sim;
+    const v = vehicles[t.off] ?? vehicles.find((q) => !q.finished) ?? vehicles[0];
+    return outcomeText(t.sim.outcome, vehicleWord(v?.id ?? 'car'), v?.state === 'hanging', !inSandbox(this.place) && this.editor.cost() > this.level.budget);
+  }
+
+  /** The label of the piece you're placing (AC-M23-56): by its end, or by its start after a tap. */
+  get pieceLabel(): { lines: string[]; by: 'end' | 'start'; at: Vec2; ok: boolean; over: boolean } | null {
+    const { placing, preview, quote, pointerType, pressing, material } = this.builder;
+    if (!placing) return null;
+    const { from } = placing;
+    const m = MATERIALS[material];
+    const length = preview ? Math.hypot(preview.to.x - from.x, preview.to.y - from.y) : 0;
+    if (pointerType === 'touch' && (!pressing || !length)) return { lines: [`${m.name} · $${m.costPerMetre} a metre`, `Up to ${m.maxLength.toFixed(1)} m`], by: 'start', at: from, ok: true, over: false };
+    if (!preview) return null;
+    if (!preview.valid || !quote) return { lines: [preview.reason ?? 'Invalid'], by: 'end', at: preview.to, ok: false, over: false };
+    const { budget } = this.level;
+    const price = formatMoney(Math.round(quote.cost) - Math.round(this.editor.cost()));
+    const lines = [`${length.toFixed(2)} m · ${m.name} · ${price}${quote.other ? ' for both' : ''}`];
+    const over = !inSandbox(this.place) && quote.cost > budget;
+    if (!inSandbox(this.place)) lines.push(over ? `${formatMoney(quote.cost - budget)} over budget` : `Leaves ${formatMoney(budget - quote.cost)}`);
+    return { lines, by: 'end', at: preview.to, ok: true, over };
   }
 
   // ---- hints and the guide (M8) ----
@@ -852,9 +886,9 @@ export class Game {
     return rings.filter((id) => !this.editor.isPierBought(id));
   }
 
-  /** The card for the badge this result earned, and its button's words: "Next" when it brings up what's unlocked (AC-M23-24). */
+  /** The card for the badge this result earned, and its button's words: "See what's new" when it brings up what's unlocked (AC-M23-59). */
   get badgeCard(): { title: string; text: string; button: string } | null {
-    return this.news === 'badge' ? { title: WORDS.badge.title, text: this.badge, button: this.earned ? WORDS.next : WORDS.badge.close } : null;
+    return this.news === 'badge' ? { title: WORDS.badge.title, text: this.badge, button: this.earned ? WORDS.badge.next : WORDS.badge.close } : null;
   }
 
   /** The badge card's button. What waited for it comes now: the unlock, the guide's last card, or the real bridge's card. */
@@ -917,7 +951,7 @@ export class Game {
     if (!t || !result || result.passed) return null;
     if (this.fixCache?.[0] !== result) {
       const vehicles = t.sim.vehicles.map((v) => ({ id: v.id, state: v.state }));
-      this.fixCache = [result, fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable })];
+      this.fixCache = [result, fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable, seen: this.hintsRevealed() })];
     }
     return this.fixCache[1];
   }
@@ -956,8 +990,8 @@ export class Game {
     const step = this.fixStep;
     if (!fix || !step || !fix.steps[step]!.more) return;
     if (step === 'try') {
-      if (fix.steps.try.more === FIX_WORDS.more.hint) this.showTwoHints();
-      else this.showFix('where');
+      if (fix.steps.try.more === FIX_WORDS.more.where) this.showFix('where');
+      else this.showHint();
     } else if (step === 'where') this.openForces(fix);
     else {
       if (step === 'why') this.fixPhysics = !this.fixPhysics;
@@ -982,10 +1016,10 @@ export class Game {
     return this.fixStep === 'where' ? this.fix!.marks : null;
   }
 
-  /** Show me a hint (AC-M23-44): back to Build with hints 1 and 2, which count as used. Never 3 or 4. */
-  private showTwoHints(): void {
+  /** Show me a hint (AC-M23-54): back to Build with one more of hints 1 and 2, which counts as used. Never 3 or 4. */
+  private showHint(): void {
     this.leaveResult('back');
-    while (this.hintsRevealed() < 2) this.revealNext();
+    if (this.hintsRevealed() < 2) this.revealNext();
     this.hintsCollapsed = false;
     this.offered = false;
     this.hintAsked++;

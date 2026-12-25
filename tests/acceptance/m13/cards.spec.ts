@@ -50,16 +50,15 @@ async function expectSelectable(page: Page, l: Locator, what: string) {
   await l.first().click({ clickCount: 3 });
   const sel = await page.evaluate(() => window.getSelection()?.toString() ?? '');
   const text = (await l.first().innerText()) ?? '';
-  // M20b revision: each star target has its own line (AC-M20-34), and a triple click selects one line.
-  if (what === 'result-thresholds') expect(text.split('\n').map(norm), `${what}: selecting it gives one of its lines`).toContain(norm(sel));
-  else expect(norm(sel), `${what}: selecting it gives its text`).toBe(norm(text));
+  expect(norm(sel), `${what}: selecting it gives its text`).toBe(norm(text));
   await page.evaluate(() => window.getSelection()?.removeAllRanges());
 }
 
 test('AC-M13-21: the strip’s text and the result panel’s text can be selected', async ({ page }) => {
   test.setTimeout(90_000);
   await failFixture(page, build.url(), 'long-wood-strut');
-  for (const id of ['result-level', 'result-status', 'result-cost', 'result-thresholds', 'failure-banner']) await expectSelectable(page, byTestId(page, id), id);
+  // M23 revision (Clear and honest): there's no star target after a fall (AC-M23-58), so it's checked after a pass, below.
+  for (const id of ['result-level', 'result-status', 'result-cost', 'failure-banner']) await expectSelectable(page, byTestId(page, id), id);
   await openFix(page);
   await physicsText(page);
   for (const id of ['fix-title', 'fix-text']) await expectSelectable(page, byTestId(page, id), id);
@@ -95,5 +94,5 @@ test('AC-M13-21: hints, Why this works, the level note and the result’s help l
 
   await loadSolution(page);
   await runTest(page);
-  for (const id of ['result-assisted', 'result-hints']) await expectSelectable(page, byTestId(page, id), id);
+  for (const id of ['result-assisted', 'result-hints', 'result-thresholds']) await expectSelectable(page, byTestId(page, id), id);
 });

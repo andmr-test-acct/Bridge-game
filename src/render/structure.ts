@@ -252,6 +252,8 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
     const from = s(builder.placing.from);
     const to = s(builder.preview.to);
     members.push(builder.preview.valid ? wholeMember({ id: null, material: builder.material, look: 'preview', from, to, zoom }) : invalidMember(from, to, builder.material));
+    const other = builder.preview.valid && builder.quote?.other;
+    if (other) members.push(wholeMember({ id: null, material: builder.material, look: 'preview', from: s(other[0]), to: s(other[1]), zoom }));
   }
 
   const joints: DrawnJoint[] = design.joints.map((j) => ({

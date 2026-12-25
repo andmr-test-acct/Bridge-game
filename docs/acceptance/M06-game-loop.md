@@ -53,6 +53,7 @@
 
 ## Result screen and failure banner
 - **AC-M6-13** `[Browser]` (§2, §5). **The result panel, and returning to Build automatically.**
+  - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* the ★★ and ★★★ thresholds become the next star's only (AC-M23-58).
   - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* after a loss Help me fix it is the main button, second after Back to build (AC-M23-40).
   - *Revised 2026-12-24 (M17a; the user agreed), from the build of M17a ([M17a-engineers-badge.md](M17a-engineers-badge.md)):* after a three-star pass of your own, the panel also shows the gap to the engineer's cost, or the engineer's badge (AC-M17-36). That line takes the place of the ★★ threshold (AC-M17-37).
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* the Test bar's "Back to build" ends a test early (it was Reset). After a pass the panel also shows your best cost (AC-M20-32) and the next level's name (AC-M20-33), and each star target has a line of its own (AC-M20-34).
@@ -66,6 +67,7 @@
   - In the sandbox, the panel shows the outcome and failure banner without stars.
   - *Note added 2026-11-21 for M7:* M7 adds a **Replay** button to the panel after every result. It's the one button that doesn't return to Build: it opens the replay, and leaving the replay brings the panel back (AC-M7-06, AC-M7-07).
 - **AC-M6-14** `[Browser]` (§5). **The failure banner.**
+  - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* the game's banner says "Your bridge folded." first when nothing broke and it did (AC-M23-53). The tools' own banner doesn't change.
   - When a member breaks, the banner text follows this exact pattern: "{Material} member {id} failed in {mode} at {utilisation}% of capacity when the {vehicle} was at {position}% of the span." For example: "Wood member M12 failed in buckling at 134% of capacity when the truck was at 62% of the span." The values match `SimResult.failure`, rounded to whole numbers.
   - Anchor pull-outs and mechanisms use their own wording.
   - *Revised 2026-12-24 (the user's remix play-test; the user agreed):* on the result panel and in the replay, plain words say what broke, how, and where the vehicle was. The piece's number and percentage are left to Explain.
