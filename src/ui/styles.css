@@ -597,7 +597,8 @@
 
 #ui .legend.stress i.danger {
   height: 10px;
-  background: var(--near) #e53935;
+  /* Centre a stripe without widening the swatch. */
+  background: var(--near) 0 / calc(100% + 2px) 100% #e53935;
 }
 
 /* Parts of a joint's applied load in the free body diagram (AC-M5-26). */
