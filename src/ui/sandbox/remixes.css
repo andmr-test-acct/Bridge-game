@@ -44,3 +44,45 @@
 #ui .remixes[data-named=true] ~ .result-panel .result-level {
   overflow-wrap: anywhere;
 }
+
+#ui .sandbox {
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 10px;
+  padding: 18px max(16px, (100% - 900px) / 2) 42px;
+  background: var(--paper, #fff);
+  color: var(--ink);
+  line-height: 1.55;
+  overflow: auto;
+}
+#ui .sandbox > button { align-self: start; }
+#ui .sandbox button { min-width: 44px; min-height: 44px; }
+#ui .sandbox :focus-visible { outline: 3px solid #6542ac; outline-offset: -3px; }
+.sandbox h1, .sandbox h2, .sandbox p { margin: 0; }
+.sandbox > [role=alert]:empty { display: none; }
+.sandbox > [role=alert] { color: #81224a; font-weight: bold; }
+.sandbox-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  overflow-wrap: anywhere;
+}
+.sandbox-choices button { font-size: 1.1rem; }
+.remix-list {
+  min-height: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.remix-list [role=group] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid #dad5ed;
+  padding: 6px 0;
+}
+.remix-list strong { flex: 1 1 45%; min-width: 0; }
+#ui .remix-list button.primary { margin-inline-end: 8px; }
+.remix-chooser button { display: block; }

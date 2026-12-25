@@ -289,7 +289,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       ignorePop = false;
       return;
     }
-    if (screens?.back()) return;
+    if (screens?.back(e.state)) return;
     const st = e.state as HistoryState | null;
     if (!st?.screen) return;
     if (game.replay) {
@@ -321,7 +321,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       if (!replayOpen && game.replay && opts.gameLoop) history.pushState({ ...historyState(), replay: true }, '');
       replayOpen = !!game.replay;
     }
-    if (kind === 'screen' && opts.gameLoop && !restoring) {
+    if (kind === 'screen' && opts.gameLoop && !restoring && !screens?.saveHistory()) {
       const cur = history.state as { screen?: Screen; place?: Place } | null;
       if (JSON.stringify(cur) !== JSON.stringify(historyState())) history.pushState(historyState(), '');
     }
