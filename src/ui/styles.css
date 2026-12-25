@@ -2180,11 +2180,10 @@
 #ui .demo-card p { margin: 2px 0; font-size: 16px; }
 #ui .demo-card canvas { display: block; box-sizing: border-box; width: 100%; aspect-ratio: 1.75; margin: 6px 0; border: 2px solid; border-radius: 8px; }
 #ui [data-testid=demo-skip], #ui [data-testid=help-close] { float: right; }
-#ui [data-testid=help-button] { position: fixed; z-index: 12; padding: 1px 7px; pointer-events: auto; }
-#ui [data-testid=help-button].folded { width: 44px; height: 44px; padding: 0; justify-content: center; font-size: 13px; }
 #ui .help { box-sizing: border-box; width: 940px; max-width: 96vw; padding: 0; background: var(--panel); border: 2px solid; border-radius: 14px; color: var(--ink); pointer-events: auto; }
 #ui .help > div { padding: 14px 18px; }
-#ui .help section { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 20px; margin-top: 16px; }
+#ui .help section { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 20px; margin-top: 16px; min-height: 212px; align-content: start; }
+#ui .help section button { margin-top: 6px; }
 #ui .help b { font-weight: 800; }
 #ui .help p { margin: 6px 0; }
 #ui .help svg { float: left; width: 92px; margin-right: 10px; border: 2px solid; border-radius: 8px; background: #dce9f5; }

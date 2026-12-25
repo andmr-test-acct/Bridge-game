@@ -146,7 +146,13 @@ export const WORDS = {
   startBuilding: 'Start building',
   next: 'Next',
   offer: { title: 'Want a nudge?', text: 'Press Hint. There are four, and the first two never affect your stars.', close: 'Not now' },
-  help: { button: 'Help', learned: "What you've learned", buttons: 'What the buttons do', demo: 'Watch the demo', close: 'Close', later: 'Still to come' },
+  firstTitle: 'Your first bridge',
+  first: [
+    { title: 'Lay the road.', text: 'Press Lay road. It goes from bank to bank in one go.', control: 'lay-road' },
+    { title: 'Add triangles.', text: 'Pick Wood. Go up from the road and down again, all the way across.', control: 'material-wood' },
+    { title: 'Join their tops.', text: 'Now nothing can tip or fold. Press Test to try it.', control: 'test-start' },
+  ],
+  help: { button: 'Help', build: 'How to build', materials: 'Materials', buttons: 'What the buttons do', demos: 'Demos', play: 'Play', close: 'Close', later: 'Still to come' },
 };
 
 /** "What the buttons do", in Help: each button's name, then what it does. */
@@ -181,20 +187,41 @@ export const BUTTONS: { title: string; rows: [string, string][] }[] = [
   },
 ];
 
-/** "What you've learned", in Help: each is there once the level that brings it in is open. The picture is that level's card's, unless it has its own. */
-export const LEARNED: { level: string; title: string; text: string; picture?: string }[] = [
-  { level: 'first-crossing', title: 'Triangles', text: 'Keep the road from folding', picture: TRIANGLES },
-  {
-    level: 'wider-gap',
-    title: 'Mirror',
-    text: 'Builds both sides at once',
-    picture: picture(bar('M8 58L22 26L36 58M64 58L78 26L92 58', wood.colour) + bar('M-4 58H104', road.colour) + dot(22, 26) + dot(78, 26) + '<path d="M50 4V70" stroke-dasharray=5 />'),
-  },
-  { level: 'stronger-stuff', title: 'Steel', text: 'Stronger and dearer than wood' },
+/** A line in Help, there once the level that brings it in is open. The picture is that level's card's, unless it has its own. */
+export interface HelpTip {
+  level: string;
+  title: string;
+  text: string;
+  picture?: string;
+}
+
+const MIRRORED = picture(bar('M8 58L22 26L36 58M64 58L78 26L92 58', wood.colour) + bar('M-4 58H104', road.colour) + dot(22, 26) + dot(78, 26) + '<path d="M50 4V70" stroke-dasharray=5 />');
+const ROAD = picture(bar('M-4 44H104', road.colour, 9) + dot(26, 44) + dot(50, 44) + dot(74, 44));
+
+/** "How to build", in Help. */
+export const BUILD_TIPS: HelpTip[] = [
+  { level: 'first-crossing', title: 'Road first', text: 'Lay it from bank to bank, then hold it up', picture: ROAD },
+  { level: 'first-crossing', title: 'Triangles', text: "They can't fold. Join their tops too", picture: TRIANGLES },
+  { level: 'wider-gap', title: 'Build taller', text: 'Over a longer gap, a taller bridge is stronger', picture: picture(bar('M10 62L30 14L50 62L70 14L90 62M30 14H70', wood.colour) + bar('M-4 62H104', road.colour) + dot(30, 14) + dot(50, 62) + dot(70, 14)) },
+  { level: 'wider-gap', title: 'Mirror', text: 'Builds both sides at once', picture: MIRRORED },
   { level: 'soft-ground', title: 'Building below', text: 'Prop the road from lower supports' },
   { level: 'river-crossing', title: 'Piers', text: 'Supports you can buy' },
+];
+
+/** "Materials", in Help. */
+export const MATERIAL_TIPS: HelpTip[] = [
+  { level: 'first-crossing', title: 'Road', text: 'The only one wheels can roll on', picture: ROAD },
+  { level: 'first-crossing', title: 'Wood', text: 'Light and cheap', picture: picture(bar('M8 38H92', wood.colour, 9) + dot(8, 38) + dot(92, 38)) },
+  { level: 'stronger-stuff', title: 'Steel', text: 'Stronger and dearer than wood' },
   { level: 'cable-stays', title: 'Cable', text: 'Pulls, but never pushes' },
   { level: 'stone-arch', title: 'Stone', text: "Strong when it's squeezed" },
+];
+
+/** "Demos", in Help. */
+export type DemoKind = 'first' | 'faster';
+export const DEMOS: { kind: DemoKind; title: string; text: string; picture: string }[] = [
+  { kind: 'first', title: WORDS.firstTitle, text: 'Road, triangles, and join their tops', picture: TRIANGLES },
+  { kind: 'faster', title: WORDS.demoTitle, text: 'Mirror, Undo and Redo', picture: MIRRORED },
 ];
 
 /** The card for a material you've just earned (AC-M23-25). */
@@ -207,7 +234,7 @@ export const earnedWords = ({ title, earned }: Intro) => ({
 export const demoFor = (text: string, pointerType: string): string => (pointerType === 'mouse' ? text : text.replace('Press Escape', 'Tap Cancel').replaceAll('Press', 'Tap'));
 
 /** The words with the buttons and keys they name in bold. */
-export const bold = (text: string): string => text.replace(/Mirror|Undo|Redo|Hint|Escape|Cancel/g, '<b>$&</b>');
+export const bold = (text: string): string => text.replace(/Mirror|Undo|Redo|Hint|Escape|Cancel|Lay road|Wood|Test/g, '<b>$&</b>');
 
 /** "Tap" as it's written, or "click" for a mouse. */
 export const forPointer = (text: string, pointerType: string): string => (pointerType === 'mouse' ? text.replace(/\btap\b/g, 'click').replace(/\bTap\b/g, 'Click') : text);

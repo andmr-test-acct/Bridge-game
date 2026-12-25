@@ -11,7 +11,7 @@ const BEFORE = 445_624;
 const GROWTH = 3_000;
 
 test('AC-M23-38: bridge-game.html, with the new Help and its demo in it, is at most 3,000 bytes larger, and within the overall limit', () => {
-  expectWithinSizeLimit(['help-materials', 'help-play-']);
+  expectWithinSizeLimit(['help-play-', 'Your first bridge']);
   const bytes = fs.statSync(requireBuild('single')).size;
   expect(bytes - BEFORE, `${bytes} bytes: how much larger than before`).toBeLessThanOrEqual(GROWTH);
 });

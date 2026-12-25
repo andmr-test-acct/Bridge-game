@@ -109,7 +109,9 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const title = el('div', { class: 'level-title', 'data-testid': 'level-title' });
   const hud = el('div', { class: 'hud', 'aria-live': 'polite' });
   const end = el('span', { class: 'tb-end' });
-  end.append(analysis, hint, vehicle, startSpeed, testStart);
+  // Help (AC-M23-33): src/ui/help-panel.ts has the sheet.
+  const help = button('help-button', WORDS.help.button, () => game.setHelp(true));
+  end.append(help, analysis, hint, vehicle, startSpeed, testStart);
   const rows = [el('div', { class: 'tb-row' }), el('div', { class: 'tb-row' })];
   const sep = () => el('span', { class: 'sep', 'aria-hidden': 'true' });
   const lastSep = sep();
@@ -279,7 +281,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
 
     // The Hint button (M8): hidden in the sandbox; disabled on a level without hints, when none are left, and while testing.
     const revealed = game.hintsRevealed();
-    hint.hidden = inSandbox(game.place);
+    help.hidden = hint.hidden = inSandbox(game.place);
     // With all four revealed and the hints out of sight (the panel hidden, or the rail collapsed) it brings them back (AC-M14-35).
     const hidden = game.hintsCollapsed || root.querySelector<HTMLElement>('.left-rail')?.dataset.collapsed === 'true';
     setText(hint, game.hintsAvailable ? hintButtonLabel(revealed, hidden) : 'Hint');

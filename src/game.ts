@@ -16,7 +16,7 @@ import { CLEARED_MESSAGE, CLEAR_STRUCTURE_MESSAGE, HINT_COUNT, LOADED_MESSAGE, t
 import { compareFigures, materialComparison, type CompareFigures, type MaterialComparison } from './learning/compare';
 import { diagnose, type Diagnosis, type Focus } from './learning/diagnosis';
 import { finishes, GUIDE_LEVEL, guideStep, type GuideStep, type LastResult } from './learning/guide';
-import { BELOW_LEVEL, forPointer, introOf, unlockAfter, WORDS, type Intro } from './learning/intros';
+import { BELOW_LEVEL, forPointer, introOf, unlockAfter, WORDS, type Intro, type DemoKind } from './learning/intros';
 import { guideParts, referenceOf } from './learning/solution';
 import { whyFacts, type WhyFacts } from './learning/why';
 import { failureLine } from './scoring/banner';
@@ -200,8 +200,8 @@ export class Game {
   private found: Vec2 | null = null;
   /** Help is open. */
   helpOpen = false;
-  /** The demo was asked for, from Help. */
-  private demoAsked = false;
+  /** The demo asked for, from Help. */
+  private demoAsked: DemoKind | null = null;
   /** A hint is offered, and shows when nothing else does. */
   private offered = false;
   /** Failed tests in a row on this visit; seconds in Build since the last test; seconds since you touched anything. */
@@ -318,7 +318,7 @@ export class Game {
     this.closeCompare();
     this.explanation = null;
     this.focus = null;
-    this.demoAsked = false;
+    this.demoAsked = null;
     this.beforeTest = { analysisOpen: this.analysis.open, kept: this.keeper?.save() };
     this.confirm = null;
     this.pendingConfirm = null;
@@ -723,22 +723,28 @@ export class Game {
     return this.offered ? 'offer' : null;
   }
 
-  /** Level 2's demo is playing (AC-M23-12). */
+  /** A demo is playing (AC-M23-12 and 37). */
   get demoShown(): boolean {
     return this.news === 'demo';
   }
 
-  /** "Watch the demo", in Help. */
-  playDemo(): void {
+  /** Which one. Level 2's plays by itself; "Your first bridge" only when asked for. */
+  get demoKind(): DemoKind {
+    return this.demoAsked ?? 'faster';
+  }
+
+  /** A demo's Play, in Help. */
+  playDemo(kind: DemoKind): void {
     this.helpOpen = false;
-    this.demoAsked = true;
+    this.demoAsked = kind;
     this.emit('change');
   }
 
   /** Skip, Start building or Esc. */
   closeDemo(): void {
-    this.demoAsked = false;
-    this.progress.see('demo');
+    // "Your first bridge" isn't Level 2's demo, which is still to be seen (AC-M23-37).
+    if (this.demoKind !== 'first') this.progress.see('demo');
+    this.demoAsked = null;
     this.emit('change');
   }
 
@@ -746,7 +752,8 @@ export class Game {
   setHelp(open: boolean): void {
     if (open === this.helpOpen || (open && (this.screen !== 'build' || this.test || inSandbox(this.place) || this.modalOpen))) return;
     if (this.introShown) this.dropIntro();
-    this.offered = this.demoAsked = false;
+    this.offered = false;
+    this.demoAsked = null;
     this.helpOpen = open;
     this.emit('change');
   }
@@ -1159,7 +1166,8 @@ export class Game {
     this.gridNote = '';
     this.empty = false;
     this.tour = {};
-    this.introAsked = this.helpOpen = this.demoAsked = this.offered = false;
+    this.introAsked = this.helpOpen = this.offered = false;
+    this.demoAsked = null;
     this.losses = this.building = this.still = 0;
     this.found = null;
     this.visitAssisted = false;
