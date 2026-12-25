@@ -66,7 +66,7 @@
 - **AC-M4-13** `[Browser]` (§4). Hovering over a member shows a tooltip with its force in kN to 1 decimal place, its capacity, and its utilisation as a whole-number percentage. The values match the solver's output.
   - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* this tooltip shows in All the forces. In the other two views the strip shows the piece (AC-M23-65, 69).
 - **AC-M4-14** `[Browser]` (§4). Clicking a joint opens its free body diagram panel. The panel:
-  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72) The diagram is a table in the strip, not a floating panel.
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72). The diagram is a table in the strip, not a floating panel.
   - lists one arrow for each connected member, plus any applied load and any support reaction;
   - draws each arrow on the canvas in the correct direction and to scale;
   - shows ΣFx and ΣFy, each displayed as 0.00 kN.
@@ -76,7 +76,7 @@
   - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* new words, in the strip (AC-M23-70). The rings stay.
 - **AC-M4-17** `[Browser]` (§4). Editing the design while Force Analysis is open runs the analysis again automatically. Analysing never changes the design itself: the design is identical before and after.
 - **AC-M4-18** `[Browser]` (§4). Anchor reactions are drawn as arrows. Soil anchors also show their capacity and utilisation.
-  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72) Soft supports keep their labels in every view (AC-M23-65).
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72). Soft supports keep their labels in every view (AC-M23-65).
 
 ### Added after play-testing on 2026-11-20
 - **AC-M4-19** `[Browser]` (§4, §7.2). **The vehicle is shown.** In "Vehicle at position", the vehicle is drawn at the slider position, and it moves when the slider moves. The test hook reports `vehicle.wheels`, with each wheel at x = front axle x − axle offset (as in the vehicle-position convention below). A wheel on the deck sits on the road surface. A wheel on an approach road sits at the height of that end of the deck. No vehicle is shown for self-weight.
