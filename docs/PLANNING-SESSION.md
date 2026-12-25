@@ -67,6 +67,7 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 | 6 | **M18d.** Disasters have left this list: the user moved them to the sandbox (2026-12-25; see "Disasters are the sandbox lane's" below) | |
 
 - A serious problem found by players (stuck, or something breaks) is fixed straight away, not kept for the checkpoint.
+- **Backlog idea (the user, in the sandbox chat, 2026-12-25; not agreed as work):** a level's bridge that survives an Extreme earthquake earns an **"Extreme Engineer" badge** for that level. For the later survival challenges, not the sandbox's Phase 1. To settle when it comes up: today the sandbox earns nothing; the name is close to the engineer's badge, which is for cost; and it belongs with M17's "More to try".
 - **File size:** M18d (about 18 KB) and earthquakes (15 to 17 KB) don't both fit under 470,000 bytes once M17, M18c and S2 are in. The user: "We'll figure out the file size issue as we get to it."
 - Sandbox merges take turns with ours; building carries on meanwhile.
 - **Sandbox S2** (Sandbox opens its own screen): **merged by the sandbox chat, PR #129, `main` 6946b42 (2026-12-25)**, 448,591 bytes; checked here: `main` is the tested tree. Physics and calibration checks didn't run because S2 touches neither. Next there: the user's own check of S2, then a size clean-up of `src/sandbox` and `src/ui/sandbox` only; that chat tells this one before any merge.
