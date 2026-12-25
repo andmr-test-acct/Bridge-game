@@ -13,6 +13,7 @@ import { expect, type Page } from '@playwright/test';
 import { fastForwardUntil } from '../../../support/clock';
 import { byTestId, toScreen } from '../../../support/game';
 import { keepIntros, SEEN_KEY } from '../../../support/guide-flag';
+import { drawnStructure } from '../../../support/hook-m14';
 import { drawnPiers } from '../../../support/hook-m16';
 import { MAIN_IDS, WORLD_IDS } from '../../../support/hook-m20';
 import { PROGRESS_KEY } from '../../../support/m18-packs';
@@ -53,7 +54,31 @@ export async function openLevelAs(page: Page, url: string, view: View, id: strin
   await hit(page, view, `[data-testid="level-tile"][data-level-id="${id}"]`);
   await expect.poll(() => screen(page)).toBe('build');
   expect(await page.evaluate(() => window.__bridgeTest!.getLevel().id), 'fixture check').toBe(id);
+  await untilDrawn(page);
 }
+/**
+ * Wait for the open level's first frame: every support and pier place of it drawn where the camera has it. Until then the last frame is still the one
+ * behind the menu, of another level, so its tags and piers aren't there to read; the cards and rings are DOM and can be there sooner.
+ * (2026-12-25, timing only, approved by the coordinator: AC-M23-28 failed in CI.)
+ */
+export const untilDrawn = (page: Page) =>
+  expect
+    .poll(async () => {
+      const [{ anchors }, piers] = [await drawnStructure(page), await drawnPiers(page)];
+      return page.evaluate(
+        ({ anchors, piers }) => {
+          const hook = window.__bridgeTest!;
+          const level = hook.getLevel();
+          const there = level.anchors.every((a) => {
+            const [at, p] = [anchors.find((d) => d.id === a.id)?.at, hook.worldToScreen(a)];
+            return !!at && Math.hypot(at.x - p.x, at.y - p.y) < 1;
+          });
+          return there && level.pierSlots.every((s) => piers.includes(s.id));
+        },
+        { anchors: anchors.map(({ id, at }) => ({ id, at })), piers: piers.map((p) => p.id) },
+      );
+    }, 'the level is drawn')
+    .toBe(true);
 /** Back to the level list, and open a level from there. */
 export async function reopen(page: Page, view: View, id: string): Promise<void> {
   await hit(page, view, '[data-testid="levels-button"]');

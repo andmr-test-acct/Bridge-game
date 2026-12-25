@@ -20,8 +20,6 @@ for (const view of [LAPTOP, IPAD_VIEW] as readonly View[]) {
     test(`AC-M23-07: ${view.name}: "Buy" fits in every tag; pressing one buys the pier and says what to do next, and Undo takes it back`, async ({ page }) => {
       for (const id of ['heavy-river', RIVER]) {
         await openLevelAs(page, build.url(), view, id, { seen: id });
-        // Revised 2026-12-24 (timing only; the coordinator approved it for the user): wait for the level's first frame; before it there are no tags to check.
-        await expect.poll(async () => (await drawnPiers(page)).length, `${id}: drawn`).toBeGreaterThan(0);
         const tags = await drawnPiers(page);
         const font = '600 11px system-ui, sans-serif';
         for (const p of tags) {
