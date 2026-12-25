@@ -81,7 +81,7 @@ All images are in [docs/design/sandbox-disasters/](../design/sandbox-disasters/)
 
 **5. Survive it (early idea only):** the conditions stay visible while you edit, with the test, the cost and the previous result.
 
-**6. "Experiment with this bridge" after a campaign win:** a third row under Replay and Level select. The result panel stayed the same height in testing. This is the main team's panel, for them to agree.
+**6. "Experiment with this bridge" after a campaign win:** a third row under Replay and Level select, on passed levels only, opening a copy. **The main team agrees with this option, in phase 1.** It should be the same size and shape as Replay and Level select, not full width, so it doesn't look more important than Next level. With a mouse the panel stays the same height. With touch it grows by about 34 px; on level 1 it didn't cover the bridge. *Updated after the main team's review.*
 
 ![Experiment with this bridge](../design/sandbox-disasters/06a-result-experiment-ipad.jpg)
 
@@ -100,7 +100,7 @@ Each has the design reviewer's recommendation.
 5. Default strength: Strong or Severe? **Severe.**
 6. Events: choose and then press, or one tap? **Choose and then press, then play-test it.**
 7. Keep the stress colours while destroying? **Yes.**
-8. "Experiment with this bridge": a third row or a bottom strip, and in phase 1? **A third row, in phase 1 if the main team agrees.**
+8. "Experiment with this bridge": a third row (the main team agrees, in phase 1), and **when it first appears**: from level 1, or only once level 2 is passed, so it doesn't compete with level 1's guide ("Press Next level to carry on")? **The main team suggests from level 2.**
 9. Change S2's Sandbox screen into the three doors, and reverse the S2 choice of "no pictures or cards"? **Yes, after S2's manual check is signed off.** This would revise AC-S2-01 to 05.
 10. Add an optional "Why did it break?" link to the summary card? **Yes.**
 
@@ -108,7 +108,7 @@ Each has the design reviewer's recommendation.
 
 - Not yet checked: a 1024 × 768 screen, a real iPad, Safari and a screen reader.
 - M18d (about 18 KB) won't fit without a raise, so the new limit should cover both teams' plans.
-- The existing result-panel buttons are 28 px high, under the 44 px touch rule. That's one for the main team.
+- With touch on, at 1024 × 768: check "Experiment with this bridge" on a tall level, a level with low supports, a real-world level (with "About the real bridge"), and with the engineer's line and an unlock card showing. All before it goes into criteria.
 - The source map credits about 40 KB to `level-schema.ts`, which is probably a measuring error. Check it before anyone looks for savings there.
 
 ## What happens next
