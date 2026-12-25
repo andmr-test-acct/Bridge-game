@@ -1,6 +1,6 @@
 # S3: the disaster engine (phase 1, slice A+B)
 
-**Criteria draft for the user's review · 2026-12-25 (revised after the main lane's review the same day) · one set of criteria, two PRs.** Plan: [phase1-plan.md](../sandbox/phase1-plan.md). Architecture: [2026-12-sandbox-phase1-steps.md](../architecture/2026-12-sandbox-phase1-steps.md) part 2, including the main lane's review. Evidence: [destroy-evidence.md](../design/sandbox-disasters/round-2/destroy-evidence.md).
+**Approved by the user · 2026-12-25** (revised after the main lane's review the same day; all four questions answered as recommended) · one set of criteria, two PRs.** Plan: [phase1-plan.md](../sandbox/phase1-plan.md). Architecture: [2026-12-sandbox-phase1-steps.md](../architecture/2026-12-sandbox-phase1-steps.md) part 2, including the main lane's review. Evidence: [destroy-evidence.md](../design/sandbox-disasters/round-2/destroy-evidence.md).
 
 This slice adds earthquakes to the simulation, and replay and drawing of them. **Nothing a player can reach changes**: no screen, button or wording you can see without a disaster run. Destroy it (S4) uses it next.
 
