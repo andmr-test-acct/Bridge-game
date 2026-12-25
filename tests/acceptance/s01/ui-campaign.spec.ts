@@ -10,7 +10,7 @@ import { ONE_PIECE, profile } from '../../support/hook-m20';
 import { openApp } from '../../support/loop';
 import { PROGRESS_KEY } from '../../support/m18-packs';
 import { FIRST, STONE } from '../m22/support/saves';
-import { action, choice, confirmDelete, dialog, inBuild, list, menu, nameBox, openHook, reload, row, source, submit } from './ui';
+import { action, choice, confirmDelete, dialog, inBuild, list, menu, nameBox, openHook, reload, remix, row, source, submit } from './ui';
 
 const build = useTestBuild();
 test.describe.configure({ timeout: 60_000 });
@@ -73,6 +73,8 @@ async function expectUntouched(page: Page, before: unknown, choicesBefore: strin
 
 async function create(page: Page, levelName: string, start: string, name: string) {
   await list(page);
+  // Revised 2026-12-25 (S2: remixes start from Remix a level on the Sandbox screen; the user agreed)
+  await remix(page).click();
   await source(page, levelName).click();
   await choice(page, start).check();
   await nameBox(page).fill(name);
