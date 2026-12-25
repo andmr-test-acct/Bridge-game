@@ -67,7 +67,7 @@ Totals (estimates):
 | All five disasters with Destroy it | 41,000 to 60,000 | ≈ 512,000 to 531,000 |
 | + Survive it | 52,000 to 81,000 | ≈ 523,000 to 552,000 |
 
-The main lane has more queued beyond M18c: S2 (at most 3,000) and M18d (about 18,000; `docs/PLANNING-SESSION.md`), so it passes 470,000 without any disaster. Main lane plus all of the above lands at about **545,000 to 573,000** (estimate).
+The main lane has more queued beyond M18c: M18d (about 18,000; `docs/PLANNING-SESSION.md`), so it passes 470,000 without any disaster. (S2 has merged and is already in the 454,938.) Main lane plus all of the above lands at about **540,500 to 569,500** (estimate), which is about 85,000 to 115,000 over today. M17b and the toolbar work aren't in this sum; their costs aren't known yet. *Corrected 2026-12-25 after the coordinator's review: S2 was counted twice.*
 
 ### 2.3 Time to open the game
 
@@ -105,7 +105,7 @@ Of trial 7's 46.9 KB (without the trial-only bridges), about **33 KB (70%) is sh
 
 Option (b) as an add-on loaded by the main file is not possible inside the Claude app: it can't fetch a second file. Shipping two complete files works but duplicates the whole game.
 
-**Recommendation: (c) then (a).** Build in phases (earthquake first, then the next events in the agreed order), each phase with its own growth limit as slices have today. Raise the overall limit **once**, in the pull request that merges phase 1, because even the earthquake alone doesn't fit after M18c. Set it from phase 1's measured size plus the estimates for the rest; working figure **560,000** (covers the main lane, five disasters and Survive it at the middle of the estimates). Each later slice still has its own lower target, so the room isn't spent by accident. Not (b): it breaks the one-file rule for the Claude app and works against campaign reuse.
+**Recommendation: (c) then (a).** Build in phases (earthquake first, then the next events in the agreed order), each phase with its own growth limit as slices have today. Raise the overall limit **once**, in the pull request that merges phase 1, because even the earthquake alone doesn't fit after M18c. Set it from phase 1's measured size plus the estimates for the rest; **560,000 is a planning figure only** (it covers the main lane, five disasters and Survive it at the middle of the estimates, but Survive it has no design yet, so it may not be the last raise). Agree the principle now; pick the number when phase 1 is measured. *Revised 2026-12-25 after the coordinator's review.* Each later slice still has its own lower target, so the room isn't spent by accident. Not (b): it breaks the one-file rule for the Claude app and works against campaign reuse.
 
 ### On the coordinator's points
 
@@ -121,7 +121,7 @@ Option (b) as an add-on loaded by the main file is not possible inside the Claud
 
 - `src/physics/dynamic/simulation.ts` already takes `modifiers?: LoadModifier[]` (`src/physics/loads/modifiers.ts`, REQUIREMENTS §10). But the static solver applies the same modifiers at time 0 (`src/physics/static/solver.ts`, `modifierLoads`), and that solve feeds Force Analysis. Events must not go through it: the brief says ordinary analysis excludes the earthquake.
 - The trial needed more than node loads: ground acceleration on every joint's mass and on the tyres (earthquake), strength that falls over time (fire), and a step after each frame (flying vehicles, traffic going round). It added five option flags to the simulation; three were for its measuring scripts only.
-- `src/sandbox/` may not import physics (`docs/architecture/2026-12-sandbox.md` §11, enforced by `no-restricted-imports`).
+- `src/sandbox/` should not import physics (`docs/architecture/2026-12-sandbox.md` §11). This is a convention today: ESLint's `no-restricted-imports` forbids only `ui` and `render` there. Step A adds `physics` to that rule so it is enforced. *Corrected 2026-12-25 after the coordinator's review.*
 - Replay (`src/replay/player.ts`) shows frames the test kept; it runs no simulation. The trial drew disasters from each frame's own record. An endless Destroy it run keeps adding frames.
 - 66 files in `src/` and `tests/` import `dynamic/simulation`: acceptance tests in M5, M6, M7, M8, M9, M10, M13, M15, M18, M19, M23 and S1 (grep).
 
@@ -148,9 +148,9 @@ src/sandbox/challenges.ts   curated challenges as data (bridge + EventPlan); sur
 
 | Step | Re-test | Safe to skip, and why |
 |---|---|---|
-| A. The `events` seam in the simulation and the earthquake physics (no UI) | Unit and integration; `npm run test:determinism` (both browsers; physics changed, TESTING §7 rule 1); `--only M5,M13,M14` (M5 tests modifiers and breaking; M13 and M14 compare results exactly with older builds); `npm run calibrate-check` and `npm run lessons` once; a new event fingerprint in the determinism fixtures | Other milestones' acceptance runs: if the fingerprints and M13/M14 exact comparisons pass, ordinary runs are bit-for-bit the same |
-| B. Replay frames gain the event record | `--only M7,M19` (replay), M14 (AC-M14-28 replay fixtures) | Determinism: replay runs no simulation |
-| C. Destroy it screen | `--only S1,S2,M22` (sandbox screens), e2e smoke, size test | Determinism and physics milestones: `src/ui` doesn't feed physics |
+| A. The `events` seam in the simulation and the earthquake physics (no UI). First make "no events" exactly today's code path, with a fingerprint test proving it, before any event is written. Its own small PR, reviewed by the main lane | Unit and integration; the calibration and browser checks; `npm run test:determinism` (both browsers; physics changed, TESTING §7 rule 1); `--only M5,M13,M14` (M5 tests modifiers and breaking; M13 and M14 compare results exactly with older builds); `npm run calibrate-check` and `npm run lessons` once; a new event fingerprint in the determinism fixtures | Other milestones' acceptance runs: if the fingerprints and M13/M14 exact comparisons pass, ordinary runs are bit-for-bit the same |
+| B. Replay frames gain the event record; drawing of ground movement and loose anchors in `src/render` | `--only M7,M19` (replay), M14 (AC-M14-28 replay fixtures; M14 and M19 also look at the drawing). Its own small PR, reviewed by the main lane | Determinism: replay runs no simulation |
+| C. Destroy it screen (also touches `src/ui/test-session.ts`, `src/game.ts` and the result panel) | `--only S1,S2,M22,M6,M7,M13,M20,M23` (M23 because Help me fix it reads the same result), e2e smoke, size test | Determinism and physics milestones: `src/ui` doesn't feed physics |
 | D. Each further disaster | Its unit tests; its event fingerprint; size test | Ordinary determinism and campaign milestones, as long as it adds a file in `src/physics/events/` and doesn't edit `simulation.ts` |
 | E. Survive it | Sandbox store tests (S1, S2); M23 only if `fix.ts` itself is changed | Campaign milestones: separate storage keys |
 | F. (later) Events in a campaign level | Level validation, `--pack` runs for that pack, the level's lesson and calibration | The main ten levels, while no main level has events |
@@ -167,7 +167,7 @@ src/sandbox/challenges.ts   curated challenges as data (bridge + EventPlan); sur
 ## 7. Decisions for the user
 
 1. **How to pay for the disasters.** (a) raise the limit; (b) a second file; (b2) inline compressed chunk; (c) trim scope; (d) savings elsewhere. **Recommended: (c) then (a)**: phases, and one raise.
-2. **When and to what to raise.** Now, to a guessed number; or once, when phase 1 merges, from its measured size plus estimates (working figure 560,000). **Recommended: once, with phase 1, about 560,000**, each slice keeping its own lower target.
+2. **When and to what to raise.** Now, to a guessed number; or once, when phase 1 merges, from its measured size plus estimates (working figure 560,000). **Recommended: agree the principle now (one raise, with phase 1); pick the number from phase 1's measured size.** 560,000 is a planning figure only. Each slice keeps its own lower target. *Revised 2026-12-25 after the coordinator's review.*
 3. **Phase 1's scope.** Engine + earthquake + Destroy it + replay and results (26 to 38 KB); or add the ice storm (+2 to 3 KB). **Recommended: earthquake first, then the ice storm as the next small slice**, so phase 1's numbers are measured cleanly.
 4. **Where the engine lives.** In `src/physics/events/` with a types-only plan in `src/core/` (shared by Sandbox and future campaign levels); or inside `src/sandbox/`. **Recommended: `src/physics/events/`**; `src/sandbox/` may not import physics.
 5. **How events reach the simulation.** A new optional `events` option the static solver never sees; or the existing `modifiers`. **Recommended: the new option**, so Force Analysis stays ordinary.
