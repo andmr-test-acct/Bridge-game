@@ -1,6 +1,6 @@
 # The toolbar: what to do when its turn comes
 
-**When:** after Force Analysis is built (the agreed order, row 2e in `docs/PLANNING-SESSION.md`). **The user, 2026-12-25: "review and act on them when we get to toolbar changes - doesn't need to interrupt current activity."** No toolbar design is approved. Nothing here is built or turned into criteria before the user chooses.
+**When:** after Force Analysis is built (the agreed order, row 2e in `docs/PLANNING-SESSION.md`). **The user, 2026-12-25: "review and act on them when we get to toolbar changes - doesn't need to interrupt current activity."** Then, the same day: **"yes - start the mockups. And also include the scenario where there are 5 materials so its realistic".** So the mock-ups are made now, in their own chat (`docs/ideas/toolbar-mockups-prompt.md`, branch `claude/toolbar-mockups`); building still waits its turn. No toolbar design is approved. Nothing here is built or turned into criteria before the user chooses.
 
 **The study:** `docs/design/toolbar-study/README.md` on branch `codex/toolbar-design-study`, commit c86fd07 (an independent review, with 35 files: a PDF, an offline prototype and pictures). [Read it](https://github.com/andmr-test-acct/Bridge-game/blob/c86fd07f4ce9389c7f77d916a915c02f818bad35/docs/design/toolbar-study/README.md). It isn't merged here. **A:** two rows at the top. **B:** a dock along the bottom. **C:** a palette on the left.
 
@@ -28,7 +28,7 @@ Mark every control that moves, disappears or takes an extra tap, and say how muc
 - **C** doesn't meet the strip, but meets the level note and the hints, which use the left rail (260 px on the iPad). The two together would take over 40% of its width.
 
 **Other gaps in the drawings:**
-- They show three materials. Five levels have four (with cable). As drawn, A's second row has no room for a fourth on the iPad.
+- They show three materials. Main levels always show four buttons, and **a sandbox copy of a stone level shows all five, with the vehicle picker too.** As drawn, A's second row has no room for a fourth on the iPad.
 - Speed, View (the grid), Fit view, Clear, Lay road and Cancel are in More, or not shown in the main pictures. Each needs a place.
 - Hints open on the right in the drawings; in the game they're on the left.
 
@@ -41,7 +41,7 @@ Mark every control that moves, disappears or takes an extra tap, and say how muc
 **A leaning, not a recommendation:** A's place with B's and C's feedback, compared with B in the real game. The mock-ups may change it.
 
 ## How to do it
-1. Start once Force Analysis is built on its branch, so its strip is real: the pictures can be made while the user plays it.
+1. Force Analysis isn't built yet: use the rough version its tests chat makes, so that its strip is real.
 2. A throwaway version of the real game for each layout, not redrawn pictures.
 3. Use what the new players did with today's toolbar (`docs/ideas/2026-12-player-observation-sheet.md`: changing one piece, its cost, Mirror, Undo). The study asks for the same tasks on the new layouts.
 4. **For Force Analysis's build brief:** keep the strip's place and height in the layout code (`src/ui/layout.ts`), in one spot, so that a dock could share the bottom later. No criterion changes for this.

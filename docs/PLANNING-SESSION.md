@@ -60,7 +60,7 @@ This is the one current order. It replaces the M13b sequencing that stood here (
 | 2b | **Clear and honest:** six small fixes (AC-M23-53 to 63; tests approved, being built) | Force Analysis's tests |
 | 2c | **New players:** two or three adults, with `docs/ideas/2026-12-player-observation-sheet.md` | |
 | 2d | **Force Analysis, simple view** (AC-M23-64 to 76, criteria approved; tests being written) | M18c's test preparation |
-| 2e | **The toolbar:** start from `docs/ideas/toolbar-evaluation-brief.md`. The user likes the three layouts of an independent study (`codex/toolbar-design-study`, c86fd07) and wants our recommendation, trade-offs and integrated mock-ups first. Not before Force Analysis is built (the user, 2026-12-25) | M18c's test preparation; the sandbox's two shared PRs, for our review |
+| 2e | **The toolbar:** start from `docs/ideas/toolbar-evaluation-brief.md`. The user likes the three layouts of an independent study (`codex/toolbar-design-study`, c86fd07) and wants our recommendation, trade-offs and integrated mock-ups first. **The mock-ups are being made now, five materials included** (the user, 2026-12-25; `docs/ideas/toolbar-mockups-prompt.md`, SESSION_TBD, branch `claude/toolbar-mockups`). Building it stays after Force Analysis | M18c's test preparation; the sandbox's two shared PRs, for our review |
 | 3 | **M18c:** three new bridges, with their introductions. Its tests also need the View button and M17a's engineer's cost. **The size limit has to be settled first** | M17b's criteria, then its tests |
 | 4 | **Checkpoint:** go through all the feedback with the user | |
 | 5 | **Remaining feedback fixes and M17b,** in the order the feedback suggests | Disasters in the sandbox (its own lane) |
