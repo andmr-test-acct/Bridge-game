@@ -5,7 +5,7 @@ import { drawRain, rain, RAIN_SECONDS } from '../render/celebration';
 import { sceneryEnv } from '../render/scenery-env';
 
 /** Gives back what starts one for something earned, or stops it with null. */
-export function mountCelebration(root: HTMLElement): (what: 'badge' | MaterialId | null) => void {
+export function mountCelebration(root: HTMLElement): (what: 'paper' | 'badge' | MaterialId | null) => void {
   const canvas = document.createElement('canvas');
   canvas.className = canvas.dataset.testid = 'celebration';
   let frame = 0;
