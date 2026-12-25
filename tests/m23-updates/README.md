@@ -99,3 +99,78 @@ The new tests: `fixes-game.test` (the game and the words), `fixes-cards.spec` (t
 | `acceptance/m20/support/toolbar-labels.ts` | AC-M23-21 (AC-M20-25) | "Escape" joins the names a text may use |
 
 **Left to the build:** which pieces count as "flat" or "upright" (1 in 3), and what a wood piece lying along the road is called (the table says "slanted").
+
+## "Help me fix it" (2026-12-25, AC-M23-40 to 51)
+Criteria: `docs/acceptance/M23-help-me-fix-it.md` (approved 2026-12-25). Every new test is in `tests/acceptance/m23/`, and none is under `built` in `tests/milestones.json` yet, so nothing runs in CI. The build adds AC-M23-40 to 51 there.
+
+| Criterion | Tests |
+|---|---|
+| AC-M23-40 one button leads | `fix-game.test`, `fix-strip.spec` |
+| AC-M23-41 the strip | `fix-strip.spec` |
+| AC-M23-42 a question, then a tip; never the answer | `fix-words.test`, `fix-tips.test`, `fix-game.test` |
+| AC-M23-43 a tip is always possible here | `fix-tips.test`, `fix-words.test` |
+| AC-M23-44 it points to the hints | `fix-game.test`, `fix-build.spec` |
+| AC-M23-45 Where | `fix-words.test`, `fix-tips.test`, `fix-game.test`; as drawn, `fix-scene.spec` |
+| AC-M23-46 Why | `fix-words.test`, `fix-game.test`; "The physics" as drawn, `fix-strip.spec` (under 41) |
+| AC-M23-47 Rewatch | `fix-words.test`, `fix-scene.spec` |
+| AC-M23-48 the tip comes with you | `fix-game.test`, `fix-build.spec`; nothing marked in Build, `fix-scene.spec` |
+| AC-M23-49 what it never does | `fix-game.test`, `fix-build.spec` |
+| AC-M23-50 keyboard and screen reader | `fix-strip.spec`; the card, `fix-build.spec` |
+| AC-M23-51 size | `size-help-me-fix.spec` |
+| AC-M23-52 | manual |
+
+**To change a sentence:** one line in `tests/fixtures/m23/fix-words.json`, and one in the game's data. The level 1 guide's sentence is also in `m19/support/guide-texts.ts`.
+
+**The contract** is in the headers of `fix-words.test.ts` (the words and tips, `src/learning/fix.ts`), `fix-game.test.ts` (the game) and `support/fix-page.ts` (test IDs and the test hook).
+
+### Earlier tests: `help-me-fix.patch`
+`git apply --3way tests/m23-updates/help-me-fix.patch`, with the build. Changed places are marked `M23 revision` or "Revised 2026-12-25 (M23, Help me fix it; the user agreed)". The patch also puts that mark, with a line on what changes, on each earlier criterion (`docs/acceptance/`) and in `docs/REQUIREMENTS.md` §5 and §9.1.
+
+| File (`tests/`) | For | What changes, and what replaces a check that goes |
+|---|---|---|
+| `acceptance/m09/explain.spec` | AC-M9-13 | Rewritten. Where the button is, the panel and its staying open go: `m23/fix-strip`, `fix-build`. Kept: it closes on every way out, and changes nothing else |
+| `acceptance/m09/see-it.spec` | AC-M9-14 | See it is Open Force Analysis. A gap, a tilt, a slope and a step are marked on Where, not in Build |
+| `acceptance/m09/touch`, `saved`, `why.spec` | AC-M9-21, 22, 17 | The strip in place of the panel. The compare view has the whole width |
+| `acceptance/m09/cards.test`, `rules.test`; `unit/learning/diagnosis-fixtures`, `diagnosis-rules` | AC-M9-10 | No fixes. The advice is `m23/fix-words` and `fix-tips` |
+| `acceptance/m13/cards.test`, `cards.spec`; `support/cards-m13.ts`; `fixtures/m13/m9-cards.json` | AC-M13-19, 20, 21 | No titles or fixes. The cable fix is now "more support" (`m23/fix-words`, AC-M23-43) |
+| `acceptance/m13/results`, `layout`, `analysis`, `touch.spec`; `support/m13-browser.ts` | AC-M13-14, 01, 02, 17, 24 | The main button after a loss, no one-row form, nothing in the right rail |
+| `acceptance/m07/frames.spec` | AC-M7-11 | The slot's name |
+| `acceptance/m14/chrome-buttons`, `chrome-fit`, `chrome-icons` (both), `chrome-panels`, `text-weight`; `support/m14e-states.ts`, `hook-m14e.ts`; `fixtures/m14e/*.json` | AC-M14-30, 31, 33, 34, 43 | The strip's three states in place of Explain's. It has no box from before M14e, so 22 boxes are compared, not over 25 |
+| `acceptance/m14/nothing-else-changes.test` † | AC-M14-28 | A diagnosis is compared by its rule and variant, without the title and text |
+| `acceptance/m18/stone-diagnosis`, `steel-road-cards`, `railway-truss-level`, `stone-viaduct-level`, `stone-cards-unchanged` †; `m19/road-cards`; `support/m18-cards.ts` | AC-M18-12, 56, 25, 19; AC-M19-12 | New titles, no fixes |
+| `acceptance/m18/cable-loop-guard.spec` | AC-M18-45 | Opens the strip |
+| `acceptance/m17/win-panel.spec`, `m20/win-panel.spec` †; `m20/support/toolbar-labels.ts` | AC-M17-36, AC-M20-32, 25 | The one-row form goes. A text may name Help me fix it |
+| `acceptance/m19/guide-step`, `guide-panel`, `guide-path`; `support/guide.ts`, `guide-texts.ts`; `integration/guided-level` | AC-M19-17, 18, 20 | The `close` words, what's outlined, and what comes to Build |
+| `acceptance/m23/s2-finding`, `s2-offer.spec` | AC-M23-16 | Three losses, not two |
+| `acceptance/m23/size-fixes.spec` | AC-M23-31 | Only the overall limit |
+| `e2e/wf02-analyse`, `wf07-learn-from-failure`; `integration/explain-flow`; `unit/testing/test-hook`; `support/explain.ts`, `hook-m09.ts`, `hook-m13.ts`, `ui-only.ts` | the workflow | Help me fix it throughout |
+
+† Not named in the criteria's list, or only as "may not need a change". Each follows directly from AC-M23-41 or 46.
+
+In the list, and not changed: `m18/card`, `bridge-book`, `b3-card-drawing.spec` and `m18/train.test` don't open Explain or read a title that changes, and `support/m13-baseline.ts` still works.
+
+### For the build
+- **`tools/typecheck.ts`** checks old whole-file copies in `tests/m13-updates/` and `m14-updates/`. They still name Explain, so AC-M2-10 fails. Leave out all of `../tests/*-updates/**`, or delete the copies: they were applied long ago.
+- **The Test bar** shows its own Back to build whenever the result panel is hidden. It must stay away beside the strip.
+- **Force Analysis closed:** its yellow mark must go too, or it stays in plain Build.
+- **`BEFORE`** in `size-help-me-fix.spec.ts` is `main` at 459eccc. Measure it again if the sandbox's S2 has merged.
+
+### Choices the criteria leave open
+1. **A slack cable, when a piece also broke:** Where marks the piece that broke, as AC-M23-45 says, not the cable that See it marks today. Open Force Analysis still picks out the cable.
+2. **Over budget, Where has Open Force Analysis.** Its text sends you there. It opens with nothing picked out.
+3. **"Anything else"** has no title for Why in the table, so none is tested.
+4. **Both wood and steel in a bridge that cost too much:** not tested. The table's "in use already" can be read two ways.
+5. **After Open Force Analysis on a second fall,** whether the tip's card comes when you close it isn't tested.
+6. **Close puts the view back** where it was before the strip moved it ("the result, as it was").
+
+### Checked 2026-12-25
+- **On today's code** 104 of the 105 logic tests fail (75 of them because `src/learning/fix.ts` isn't there), and all 38 browser tests. The one that passes is a fixture check: that the bridges fall, pass and cost too much as measured.
+- **Against a throwaway version, with the patch applied:** all 143 pass. It isn't pushed.
+- **Earlier logic tests,** the whole run, 3,214 with the new ones: two failed. One was `nothing-else-changes`, now in the patch and passing. The other is AC-M2-10, for the old copies (above); with those left out, the type check and lint pass.
+- **Earlier browser tests:** every file in the patch, and all of M4, M6, M7, M8 and M23, the bridge card, the book and the 20 end-to-end tests. All pass, six of them after the patch was corrected and they were run again.
+- **Size:** 449,339 bytes, 3,715 more than `main` (the limit is 4,500).
+- **Deliberate faults:** 20, all caught. Two got past at first, and the tests were tightened: "more support" when every support is in use, and the view not moving up for a lower support. Among the 20: outlining the pieces that work hard, keeping a mark in Build, revealing or asking about hint 3, naming a stronger material on a level without steel, and saying how many pieces work too hard.
+- **Not checked:** a real iPad; a real screen reader; the rest of the earlier browser tests; the patch with the sandbox's S2.
+- **The iPad's layout tests** draw at one device pixel to a CSS pixel, which is faster. An earlier form of them passed at two.
+
+*CI time:* 38 browser tests, about 3 to 4 minutes with two workers; the 105 logic tests take about 20 seconds.
