@@ -384,7 +384,8 @@ function drawFixMarks(ctx: CanvasRenderingContext2D, camera: Camera, game: Game,
     const a = camera.worldToScreen(f.from);
     add(null, a, f.to ? camera.worldToScreen(f.to) : a, 14);
   }
-  for (const id of f.ids) {
+  // A mark at a place (a gap, a step) is that place alone.
+  for (const id of f.from ? [] : f.ids) {
     const m = f.kind === 'member' && ds.members.find((q) => q.id === id);
     const anchor = ds.anchors.find((a) => a.id === id);
     const joint = ds.joints.find((j) => j.id === id);
