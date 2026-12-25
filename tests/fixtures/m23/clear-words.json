@@ -1,0 +1,37 @@
+{
+  "bar": {
+    "hanging": "Failed: the {vehicle} was left hanging",
+    "fell": "Failed: the {vehicle} fell",
+    "stuck": "Failed: the {vehicle} got stuck",
+    "timeout": "Failed: out of time",
+    "dear": "Everyone made it across, but it cost too much",
+    "passed": "Success: every vehicle made it across"
+  },
+  "folded": "Your bridge folded. ",
+  "where": {
+    "slack": "A cable went slack, then this piece gave way",
+    "none": ["Nothing gave way", "Rewatch shows where the traffic stopped."]
+  },
+  "hintButtons": ["Show me a hint", "Show me the next hint", "See my hints again", "See my hints again", "See my hints again"],
+  "tooLong": {
+    "label": "Max length {m} m",
+    "message": "Max length {m} m. Put a joint inside the circle first, then go on from it."
+  },
+  "price": {
+    "one": "{length} m · {material} · {cost}",
+    "both": "{length} m · {material} · {cost} for both",
+    "leaves": "Leaves {money}",
+    "over": "{money} over budget",
+    "start": ["{material} · ${rate} a metre", "Up to {m} m"]
+  },
+  "help": {
+    "change": ["stronger-stuff", "Change a piece", "Press Select, tap a piece, then a material. Undo puts it back"],
+    "piers": "If you want one, tap its price tag. Build up from it. Erase sells it back",
+    "steel": "Much stronger than wood, at three times the price and weight. You can mix them",
+    "select": "Tap a piece to change its material, or drag a joint to move it"
+  },
+  "goal": { "two": "★★ at {money} or less", "three": "★★★ at {money} or less", "save": ": {money} to save" },
+  "gap": { "now": "{money} more than our engineer's bridge. Match it to earn the engineer's badge.", "best": "Your best is {money} more than our engineer's bridge. Match it to earn the engineer's badge." },
+  "badge": { "unlock": "See what's new", "last": "Got it" },
+  "level3Hint2": "Wood along the top can't take the squeeze here. Steel is stronger but costs more, so use it only where wood isn't enough."
+}
