@@ -44,18 +44,11 @@ async function fits(root: Locator, touch: boolean) {
     const nodes = [...box.querySelectorAll<HTMLElement>('*')].filter(shown);
     const targets: DOMRect[] = [];
     const scrolls = /^(auto|scroll|overlay|hidden)$/;
-    for (const e of [box, ...nodes]) {
-      const tag = e.tagName + ' ' + e.textContent?.trim().slice(0, 30);
-      if (e.clientWidth && e.scrollWidth > e.clientWidth + 1 && !e.matches('input')) errors.push(tag + ' overflows horizontally');
-      if (e.clientHeight && e.scrollHeight > e.clientHeight + 1 && /hidden|clip/.test(getComputedStyle(e).overflowY)) errors.push(tag + ' clipped');
-      if (!e.matches('button, input, select, [role=button], [role=radio]')) continue;
-      const target = e instanceof HTMLInputElement && e.type === 'radio' ? e.labels?.[0] ?? e : e;
-      const r = target.getBoundingClientRect();
-      if (touch && Math.min(r.width, r.height) < 43.5) errors.push(tag + ' too small');
-      if (r.left < outer.left - 1 || r.right > outer.right + 1) errors.push(tag + ' outside panel');
-      // Revised 2026-12-25 (controls scrolled out of a list's view can't be touched; check only what's visible; the user agreed)
+    // Revised 2026-12-25 (controls scrolled out of a list's view can't be touched; check only what's visible; the user agreed)
+    // The same clipping applies to text overlap and outside-panel checks.
+    const visibleRect = (r: DOMRect, firstAncestor: Element | null) => {
       let { left, right, top, bottom } = r;
-      for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+      for (let parent = firstAncestor; parent; parent = parent.parentElement) {
         const { overflowX, overflowY } = getComputedStyle(parent);
         if (!scrolls.test(overflowX) && !scrolls.test(overflowY)) continue;
         const bounds = parent.getBoundingClientRect();
@@ -70,10 +63,24 @@ async function fits(root: Locator, touch: boolean) {
           bottom = Math.min(bottom, start + parent.clientHeight);
         }
       }
-      if (left >= right || top >= bottom) continue;
-      if (targets.some(t => t.left < right - 0.5 && left < t.right - 0.5 && t.top < bottom - 0.5 && top < t.bottom - 0.5))
+      if (left >= right || top >= bottom) return null;
+      return DOMRect.fromRect({ x: left, y: top, width: right - left, height: bottom - top });
+    };
+    for (const e of [box, ...nodes]) {
+      const tag = e.tagName + ' ' + e.textContent?.trim().slice(0, 30);
+      if (e.clientWidth && e.scrollWidth > e.clientWidth + 1 && !e.matches('input')) errors.push(tag + ' overflows horizontally');
+      if (e.clientHeight && e.scrollHeight > e.clientHeight + 1 && /hidden|clip/.test(getComputedStyle(e).overflowY)) errors.push(tag + ' clipped');
+      if (!e.matches('button, input, select, [role=button], [role=radio]')) continue;
+      const target = e instanceof HTMLInputElement && e.type === 'radio' ? e.labels?.[0] ?? e : e;
+      const r = target.getBoundingClientRect();
+      if (touch && Math.min(r.width, r.height) < 43.5) errors.push(tag + ' too small');
+      if (r.left < outer.left - 1 || r.right > outer.right + 1) errors.push(tag + ' outside panel');
+      const visible = visibleRect(r, target.parentElement);
+      if (!visible) continue;
+      if (targets.some(t => t.left < visible.right - 0.5 && visible.left < t.right - 0.5 &&
+        t.top < visible.bottom - 0.5 && visible.top < t.bottom - 0.5))
         errors.push(tag + ' overlaps another control');
-      targets.push(DOMRect.fromRect({ x: left, y: top, width: right - left, height: bottom - top }));
+      targets.push(visible);
     }
     // M20 rotates the decorative letters separately. Use the two whole boards
     // for collision checks with the menu text.
@@ -84,8 +91,10 @@ async function fits(root: Locator, touch: boolean) {
       if (!n.textContent?.trim() || !shown(parent) || parent.closest('svg,select,[data-testid=title-board]')) continue;
       const range = document.createRange();
       range.selectNodeContents(n);
-      for (const r of range.getClientRects()) {
-        if (r.width < 1) continue;
+      for (const rect of range.getClientRects()) {
+        if (rect.width < 1) continue;
+        const r = visibleRect(rect, parent);
+        if (!r) continue;
         if (r.left < outer.left - 1 || r.right > outer.right + 1) errors.push('text outside: ' + n.textContent);
         if (ink.some(t => t.left < r.right - 1 && r.left < t.right - 1 && t.top < r.bottom - 1 && r.top < t.bottom - 1))
           errors.push('text overlap: ' + n.textContent);
