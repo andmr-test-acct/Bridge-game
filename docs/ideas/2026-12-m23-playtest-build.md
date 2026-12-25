@@ -73,3 +73,5 @@ The tests commit, 658552d, is read and approved by the coordinator. From the bui
 
 ## Play-test file 9 (2026-12-25)
 Made from 866e42e (445,574 bytes, +4,933 of 5,000) and sent to the user. The coordinator read the code and looked at the demo, the cards, the celebrations, the engineer's line, the fall message, the piers, the cables and the stone arch's two cards at laptop and iPad sizes: as in the mock-ups. Still being changed, not in the file: "A piece beside the road …" and no Play again with Reduce Motion, plus the merge of `main`. **Next:** the user plays it; then the final commit's checks, their yes, and the merge of #127.
+
+**Final commit, a5ae90d (2026-12-25):** both small changes are in and read, `main` (360f5c5) is merged in, 445,624 bytes (+4,983; 17 bytes left, so any further change needs a trim or a higher limit). File 9 wasn't sent again: only those two rare things differ. On the user's yes: mark #127 ready, wait for all 13 checks, `behind_by` 0, tell the sandbox chat, merge.
