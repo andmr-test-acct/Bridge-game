@@ -1,3 +1,5 @@
+> **Not used (2026-12-25):** the user chose to skip this clean-up; the size raise before M18c covers it. Kept for reference.
+
 # Prompt: sandbox size clean-up (Codex)
 
 Start the SANDBOX SIZE CLEAN-UP session. The user chose this as its own chat after S2 merged (docs/sandbox/decisions.md, 2026-12-25). Branch `codex/sb-size` from `origin/main` (`6946b42` or later).
