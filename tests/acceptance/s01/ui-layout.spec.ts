@@ -43,6 +43,7 @@ async function fits(root: Locator, touch: boolean) {
     const shown = (e: Element) => !e.closest('svg, [data-testid=screen-scenery]') && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 1;
     const nodes = [...box.querySelectorAll<HTMLElement>('*')].filter(shown);
     const targets: DOMRect[] = [];
+    const scrolls = /^(auto|scroll|overlay|hidden)$/;
     for (const e of [box, ...nodes]) {
       const tag = e.tagName + ' ' + e.textContent?.trim().slice(0, 30);
       if (e.clientWidth && e.scrollWidth > e.clientWidth + 1 && !e.matches('input')) errors.push(tag + ' overflows horizontally');
@@ -52,9 +53,27 @@ async function fits(root: Locator, touch: boolean) {
       const r = target.getBoundingClientRect();
       if (touch && Math.min(r.width, r.height) < 43.5) errors.push(tag + ' too small');
       if (r.left < outer.left - 1 || r.right > outer.right + 1) errors.push(tag + ' outside panel');
-      if (targets.some(t => t.left < r.right - 0.5 && r.left < t.right - 0.5 && t.top < r.bottom - 0.5 && r.top < t.bottom - 0.5))
+      // Revised 2026-12-25 (controls scrolled out of a list's view can't be touched; check only what's visible; the user agreed)
+      let { left, right, top, bottom } = r;
+      for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+        const { overflowX, overflowY } = getComputedStyle(parent);
+        if (!scrolls.test(overflowX) && !scrolls.test(overflowY)) continue;
+        const bounds = parent.getBoundingClientRect();
+        if (scrolls.test(overflowX)) {
+          const start = bounds.left + parent.clientLeft;
+          left = Math.max(left, start);
+          right = Math.min(right, start + parent.clientWidth);
+        }
+        if (scrolls.test(overflowY)) {
+          const start = bounds.top + parent.clientTop;
+          top = Math.max(top, start);
+          bottom = Math.min(bottom, start + parent.clientHeight);
+        }
+      }
+      if (left >= right || top >= bottom) continue;
+      if (targets.some(t => t.left < right - 0.5 && left < t.right - 0.5 && t.top < bottom - 0.5 && top < t.bottom - 0.5))
         errors.push(tag + ' overlaps another control');
-      targets.push(r);
+      targets.push(DOMRect.fromRect({ x: left, y: top, width: right - left, height: bottom - top }));
     }
     // M20 rotates the decorative letters separately. Use the two whole boards
     // for collision checks with the menu text.
