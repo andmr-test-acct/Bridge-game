@@ -12,10 +12,10 @@ import { roadOnly } from '../m17/support/engineer';
 import { expectGuide, openFirstCrossing } from '../m19/support/guide';
 import { bottom, contextOf, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, type View } from '../m20/support/toolbar';
 import { triangles } from './support/fix';
-import { fixMarks, levelOf, pause, seenAll, wrong } from './support/fix-page';
-import { bridgeBoxes, cutOff, forces, mouseAway, onPiece, openCustom, openForces, openFromTest, pickPiece, said, show, strip, whiteIn } from './support/forces-page';
+import { fixMarks, levelOf, pause, wrong } from './support/fix-page';
+import { bridgeBoxes, cutOff, forces, mouseAway, onPiece, openAsNew, openCustom, openForces, openFromTest, pickPiece, said, show, strip, whiteIn } from './support/forces-page';
 import { fill, HUNG, HUNG_LEVEL, W } from './support/forces-words';
-import { box, cameraOf, covers, inside, openLevelAs } from './support/page';
+import { box, cameraOf, covers, inside } from './support/page';
 
 const build = useTestBuild();
 const STEEL = 'stronger-stuff';
@@ -114,7 +114,7 @@ test.describe('laptop', () => {
   test.use(contextOf(LAPTOP));
 
   test('AC-M23-64: with the bridge near the bottom of the screen, the view moves up when it opens', async ({ page }) => {
-    await openLevelAs(page, build.url(), LAPTOP, STEEL, seenAll(STEEL));
+    await openAsNew(page, build.url(), LAPTOP, STEEL);
     await useDesign(page, wood);
     const { center, zoom } = await cameraOf(page);
     // The supports 60 px above the bottom edge: under the strip.
@@ -128,7 +128,7 @@ test.describe('laptop', () => {
   });
 
   test('AC-M23-64: Close, F and the toolbar’s button close it; the tools work while it’s open', async ({ page }) => {
-    await openLevelAs(page, build.url(), LAPTOP, STEEL, seenAll(STEEL));
+    await openAsNew(page, build.url(), LAPTOP, STEEL);
     await useDesign(page, triangles(levelOf(STEEL), 0.5, 'wood'));
     for (const [open, close] of [['analysis-toggle', 'forces-close'], ['f', 'analysis-toggle'], ['analysis-toggle', 'f']]) {
       const go = (how: string) => (how === 'f' ? page.keyboard.press('f') : press(page, LAPTOP, how));

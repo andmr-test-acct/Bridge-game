@@ -19,6 +19,7 @@ import { SCENE_CANVAS } from '../../../support/hook';
 import { drawnStructure } from '../../../support/hook-m14';
 import { drawnVehicles } from '../../../support/hook-m14b';
 import { useDesign } from '../../../support/loop';
+import * as flags from '../../../support/guide-flag';
 import { Fingers } from '../../../support/touch';
 import { press, type Box, type View } from '../../m20/support/toolbar';
 import { failOn, goTo, openFix, pause, seenAll } from './fix-page';
@@ -29,15 +30,24 @@ export const forces = (page: Page): Promise<ForcesInfo | null> => page.evaluate(
 export const said = async (page: Page) => [await byTestId(page, 'forces-title').textContent(), await byTestId(page, 'forces-text').textContent()];
 export const strip = (page: Page) => byTestId(page, 'forces-panel');
 
+/**
+ * The tests' shared openers choose All the forces for every page, so that earlier tests see what they always saw (tests/m23-updates/forces-strip.patch).
+ * These tests start as a new player does. Nothing to do until that patch is in.
+ */
+const asNew = (page: Page) => (flags as { keepForces?: (page: Page) => void }).keepForces?.(page);
+export async function openAsNew(page: Page, url: string, view: View, id: string): Promise<void> {
+  asNew(page);
+  await openLevelAs(page, url, view, id, seenAll(id));
+}
 /** Open a level with this bridge, and Force Analysis from the toolbar. */
 export async function openForces(page: Page, url: string, view: View, id: string, design: unknown, which: ForcesView = 'hard'): Promise<void> {
-  await openLevelAs(page, url, view, id, seenAll(id));
+  await openAsNew(page, url, view, id);
   await useDesign(page, design);
   await toggle(page, view, which);
 }
 /** The same on a custom level. */
 export async function openCustom(page: Page, url: string, view: View, level: unknown, design: unknown, which: ForcesView = 'hard'): Promise<void> {
-  await openLevelAs(page, url, view, 'first-crossing', seenAll('first-crossing'));
+  await openAsNew(page, url, view, 'first-crossing');
   await page.evaluate((l) => window.__bridgeTest!.loadLevel(l), level);
   await useDesign(page, design);
   await toggle(page, view, which);
@@ -54,6 +64,7 @@ export async function show(page: Page, view: View, which: ForcesView): Promise<v
 }
 /** Fail it, then Help me fix it, Where, Open Force Analysis. */
 export async function openFromTest(page: Page, url: string, view: View, id: string, design: unknown): Promise<void> {
+  asNew(page);
   await failOn(page, url, view, id, design);
   await openFix(page, view);
   await goTo(page, view, 'where');
