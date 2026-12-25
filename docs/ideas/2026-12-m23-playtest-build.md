@@ -64,3 +64,9 @@ Nothing else changes: physics, costs, stars, budgets, hints, what unlocks a leve
 6. Update `docs/BUILD-SESSION.md`, push, and send the coordinator: the commit, the size, what you ran and its results, what you didn't run, and any choice you made for the user. The coordinator makes the play-test file.
 
 Never show or describe solutions to main levels 9 and 10. No players' names or details. Don't name a model in anything pushed, except the commit trailer you're given.
+
+## Since the brief (2026-12-25)
+The tests commit, 658552d, is read and approved by the coordinator. From the build chat's three points:
+1. **For the user to confirm:** on a world level (AC-M18-17), a first pass that also earns the badge shows the badge's card first, and the real bridge's card when that's closed. Being built that way meanwhile.
+2. A flat wood or steel piece along the road is "A piece beside the road …" (the coordinator's choice; the user judges the lines in the play-test).
+3. With Reduce Motion the demo has no Play again, as in the approved mock-up.
