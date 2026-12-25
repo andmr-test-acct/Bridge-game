@@ -218,6 +218,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   }
 
   drawEffectsLayer(ctx, effects);
+  drawFixMarks(ctx, camera, game, ds);
 
   // The guide's dashed members and rings, over the bridge; then what See it marks, so the guide never hides it (M9).
   if (guide) drawOverlayLines(ctx, camera, game, guide);
@@ -271,7 +272,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   }
 
   // Force Analysis: joints free to move (unstable), then force arrows.
-  const result = analysis.open ? analysis.result : null;
+  const result = analysis.open && !(analysis.simple && analysis.moment) ? analysis.result : null;
   if (result && !result.stable) {
     for (const id of result.freeJoints) {
       const p = pos.get(id);
@@ -395,7 +396,8 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
 
 /** An outline round what Where marks: dark orange with a white edge, so it reads without colour. It stands still and follows its piece. */
 function drawFixMarks(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure): void {
-  const f = game.fixMarks;
+  const { open, simple, pick, moving } = game.analysis;
+  const f: Pick<Focus, 'kind' | 'ids' | 'from' | 'to'> | null = game.fixMarks ?? (open && simple && pick && !moving ? { kind: pick.kind, ids: [pick.id] } : null);
   if (!f) return;
   const add = (id: string | null, from: Vec2, to: Vec2, reach: number) => lastFixMarks.push({ kind: f.kind, id, from, to, reach });
   if (f.from) {

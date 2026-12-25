@@ -246,9 +246,10 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
       continue;
     }
     const selected = builder.selection?.kind === 'member' && builder.selection.id === m.id;
-    const info = analysis.open ? analysis.memberInfo(m.id) : null;
+    const info = analysis.open ? analysis.look(m.id) : null;
     if (info) {
-      const w = wholeMember({ id: m.id, material: m.material, look: 'fa', from, to, zoom, fill: info.dashed ? SLACK_FILL : info.colour, selected, extra: info.utilisation > 1 ? 4 : 0, dashed: info.dashed, utilisation: info.utilisation });
+      const detailed = !analysis.simple;
+      const w = wholeMember({ id: m.id, material: m.material, look: 'fa', from, to, zoom, fill: info.dashed ? SLACK_FILL : info.colour, selected: detailed && selected, extra: detailed && info.utilisation > 1 ? 4 : 0, dashed: info.dashed, utilisation: info.utilisation });
       add(w);
     } else {
       add(wholeMember({ id: m.id, material: m.material, look: 'build', from, to, zoom, selected }));

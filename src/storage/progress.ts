@@ -62,6 +62,8 @@ export const GUIDE_KEY = 'bridge-game.guide';
 export const GRID_KEY = 'bridge-game.grid';
 /** What's new that you've met (M23): the level of each card you've closed, and 'discovery'. Also outside the progress. */
 export const SEEN_KEY = 'bridge-game.seen';
+/** Force Analysis's view that you used last (M23, AC-M23-64). */
+export const FORCES_KEY = 'bridge-game.forces';
 
 export class Progress {
   /** The storage can be read. */
@@ -89,6 +91,18 @@ export class Progress {
     this.guideSkipped = done;
     try {
       this.storage?.setItem(GUIDE_KEY, done ? 'done' : '');
+    } catch {
+      // full or refused: this page still remembers
+    }
+  }
+
+  get forcesView(): string | null {
+    return this.read(FORCES_KEY);
+  }
+
+  set forcesView(view: string) {
+    try {
+      this.storage?.setItem(FORCES_KEY, view);
     } catch {
       // full or refused: this page still remembers
     }

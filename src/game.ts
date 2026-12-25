@@ -31,7 +31,8 @@ import type { CampaignView } from './sandbox/campaign-view';
 import { campaignView } from './storage/campaign-view';
 import { MAX_HINTS, Progress } from './storage/progress';
 import { AnalysisView } from './ui/analysis-view';
-import { Builder } from './ui/builder';
+import type { Moment } from './learning/forces';
+import { Builder, type Selection } from './ui/builder';
 import { ReplayView } from './ui/replay-view';
 import { ResultScene } from './ui/result-scene';
 import { outcomeText, TestSession } from './ui/test-session';
@@ -216,6 +217,7 @@ export class Game {
   private still = 0;
   /** The builder's selection as last seen. */
   private selected: string | null = null;
+  private lastSelection: Selection | null = null;
   // ---- Help me fix it (M23). None of it is saved. ----
   /** The step of the strip that's open, or null while it's closed (AC-M23-41). */
   fixStep: FixStep | null = null;
@@ -1030,13 +1032,40 @@ export class Game {
   private openForces(fix: Fix): void {
     const target = fix.seeIt!;
     if (target.kind !== 'analysis') return;
+    // The moment on Where, unless it broke before the test had a frame with any force in it.
+    const failure = this.result?.failure;
+    const member = failure?.memberId;
+    const anchor = failure?.anchorId;
+    const broke = member ?? anchor;
+    const player = this.resultScene?.player;
+    const frame = player?.current();
+    let moment: Moment | null = null;
+    if (broke && player && frame?.index && frame.pull) {
+      const { pull, utilisation } = frame;
+      const states = ['compression', 'slack', 'tension'] as const;
+      const { members, vehicles } = player.sim;
+      const lead = vehicles.find((v) => v.state !== 'finished') ?? vehicles[0];
+      moment = {
+        members: new Map(members.map((id, i) => [id, { utilisation: utilisation[i], state: states[pull[i] + 1] }])),
+        vehicles,
+        broke,
+        vehicle: vehicleWord(lead?.id ?? 'car'),
+      };
+    }
     this.leaveResult('back');
     this.analysis.setLoadCase(target.loadCase);
     if (target.s !== null) this.analysis.setPosition(target.s);
     this.analysis.setOpen(true);
     // Not if it's already Select: that would count as your pick, and lose the tool Force Analysis is holding for you.
     if (this.builder.tool !== 'select') this.builder.setTool('select');
-    this.builder.selection = target.joint ? { kind: 'joint', id: target.joint } : null;
+    this.analysis.show(moment, member ? { kind: 'member', id: member } : anchor && moment ? { kind: 'anchor', id: anchor } : null);
+    if (this.analysis.simple) {
+      // The piece is selected too, so a material changes it.
+      this.lastSelection = this.builder.selection = member ? { kind: 'member', id: member } : null;
+      this.emit('change');
+      return;
+    }
+    this.lastSelection = this.builder.selection = target.joint ? { kind: 'joint', id: target.joint } : null;
     this.builder.say('The Select tool is on: tap a joint to see its forces.');
     const focus = target.focus;
     this.focus = focus;
@@ -1341,6 +1370,7 @@ export class Game {
       if (ends.length) this.discover(ends[0].at);
     };
     this.builder.guidePoints = () => this.guideJoints();
+    this.builder.piecesFirst = () => this.analysis.open && this.analysis.simple;
     this.builder.keepRoad = () => this.builder.material === 'wood' && this.tourShown;
     this.builder.chainEnds = (before) => this.tourShown && finishes(before, this.editor.design);
     this.unsubscribe = [
@@ -1355,6 +1385,11 @@ export class Game {
       this.builder.subscribe(() => {
         const sel = this.builder.selection;
         const selected = sel ? `${sel.kind}:${sel.id}` : null;
+        // Pressing a piece picks it; dragging its joint keeps it (AC-M23-68).
+        if (sel !== this.lastSelection) {
+          this.lastSelection = sel;
+          if (this.analysis.open && sel?.kind !== 'joint') this.analysis.pick = sel?.kind === 'member' ? { kind: 'member', id: sel.id } : null;
+        }
         if (this.focus && selected !== this.focusSelection) this.focus = null; // selecting something else
         if (this.builder.telling) this.found = null; // another message takes its place
         if (selected !== this.selected && this.supportWords) {
