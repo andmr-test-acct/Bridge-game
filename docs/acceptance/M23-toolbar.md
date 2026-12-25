@@ -1,13 +1,15 @@
 # M23: the toolbar, H+ Light
 
-**Status: draft, 2026-12-25. The user agreed all eight choices below. The criteria themselves wait for the measurements (size, fit, what the bottom card covers), then the user's approval. No approved criterion has changed yet.** The user chose the direction: H+ Light, two rows at the top; Help me fix it and its returning card at the bottom. Built after Force Analysis's simple view and the size raise.
+**Status: draft, 2026-12-25. The user agreed all eight choices below. They have been measured on a rough version (2026-12-25; `rough-h-plus.patch` on `claude/toolbar-mockups`) and now wait for the user's approval. No approved criterion has changed yet.** The user chose the direction: H+ Light, two rows at the top; Help me fix it and its returning card at the bottom. Built after Force Analysis's simple view and the size raise.
 
 **From:** the user's review with mock-ups, [h-plus-light](../design/toolbar/h-plus-light/README.md) (where it says "repair", the game says Help me fix it), and the comparison of the five layouts, `docs/design/toolbar/options.md` on `claude/toolbar-mockups`. Where a picture and a criterion differ, the criterion wins.
+
+**Pictures of the rough version in the game:** [the card with one idea, iPad](../design/toolbar/hplus-card-one-idea-ipad.jpg), [the card with three ideas, laptop](../design/toolbar/hplus-card-three-ideas-laptop.jpg). They were opened directly, so the Levels button and the level number are missing.
 
 **The point:** you can see which tool you're using, what a change costs before you make it, and that there's more help if you want it. The toolbar and its messages never say which piece to change.
 
 ## Choices the user made, 2026-12-25
-All eight as recommended.
+All eight as recommended. The criteria below say the final version.
 
 1. **How far does the light look go?** In the mock-ups the toolbar loses the game's dark outlines, but the panels on the left keep them. **Agreed:** *the light look for the toolbar only. The returning card keeps the dark outline, like every other card. Restyling all the panels would be a separate, bigger piece of work.*
 2. **When is Hint yellow?** The mock-ups make it yellow all the time. Then it's the brightest button after Test, and it draws people to the hints before they've tried. Yellow also means "working hard" on the bridge, and an approved rule keeps it out of the toolbar. **Agreed:** *always the bulb and "4 left", and pale yellow only while the game is offering a hint.*
@@ -16,7 +18,7 @@ All eight as recommended.
 5. **When does Mirror introduce itself?** The review says "at the first useful symmetric build". **Agreed:** *once ever, after you've built a piece and then its mirror image by hand. That shows a time-saver for what you're already doing, and doesn't suggest a design.*
 6. **Purple for the piece you pick?** Today it's amber in Build. In Force Analysis's approved design it's dark orange, the same as "this piece broke". **Agreed:** *purple wherever you pick a piece, Force Analysis included. Dark orange then only ever means "it went wrong here".*
 7. **Pressing a material in Select with nothing picked.** Today it quietly changes what you'll build with next. In the mock-ups no material is ticked there, so the press would seem to do nothing. **Agreed:** *it switches to Build, as it already does from Erase.*
-8. **"Normal" or "Speed: Normal"?** On its own, "Normal" doesn't say what it is. **Agreed:** *"Speed: Normal" if it fits, otherwise the dial with "Normal", and "Speed" in its tooltip and for screen readers.*
+8. **"Normal" or "Speed: Normal"?** On its own, "Normal" doesn't say what it is. **Agreed:** *"Speed: Normal" if it fits, otherwise the dial with "Normal", and "Speed" in its tooltip and for screen readers.* **Measured: it doesn't fit, so it's the dial with "Normal".**
 
 ## Where things are
 - **AC-M23-77** `[Browser]` (revises AC-M20-17, AC-M23-33). **Two rows at the top.**
@@ -32,8 +34,8 @@ All eight as recommended.
   - **One dark block** marks the tool in use. **A purple tick and outline** mark the material in use. Nothing else in row 2 looks switched on, except Mirror when it is.
   - Test is the only solid purple button. Clear and Speed are quieter.
   - Icons have words beside or under them: above the label on the iPad, beside it on the laptop. Materials show the bridge's own colour and texture.
-  - Words are at least 11.5 px, with contrast of at least 4.5:1, greyed-out ones aside. A button's edge or fill, where it's needed to see the button, is at least 3:1.
-  - No green, and no amber but the material's own colours and Hint's pale yellow (AC-M23-88), which is at least ΔE2000 15 from every stress colour.
+  - Words are at least 11.5 px, with contrast of at least 4.5:1, greyed-out ones aside. What shows a state (the dark block, the tick and its outline, Mirror's switch, the keyboard focus) is at least 3:1; a pale fill alone never shows one. *(In the rough version the pale fills and thin borders are 1.1 to 1.6:1.)*
+  - No green, and no amber but the material's own colours and Hint's pale yellow (AC-M23-88), which is at least ΔE2000 15 from every stress colour. *(Measured: 20.6 from the nearest, amber.)*
   - The panels on the left, the cards and the strips at the bottom keep their look.
 
 - **AC-M23-79** `[Browser]` (revises AC-M20-19, AC-M13-03). **It fits, and nothing moves.**
@@ -41,10 +43,11 @@ All eight as recommended.
   - Every control keeps its place, within 0.5 px, in every state AC-M20-19 lists, and when prices, ticks, "Current", "Too long" or Cancel come and go.
   - **The widest cases:** placing in slow motion with "$99,999 / $88,888", over by $11,111 and 999 members; and five materials in the sandbox with Mirror on, Cancel showing and the longest vehicle name.
   - At 1366 × 768, 1280 × 720 and 1024 × 768 touch, and allowing for the iPad's safe area.
+  - *Measured: nothing is cut off. In the tests' wide font the iPad's gap is 13 px, so 7 px must be found there; on a 1280 laptop row 2 is exactly full.*
 
 ## Materials and prices
 - **AC-M23-80** `[Logic]` + `[Browser]`. **What each material costs.**
-  - With no piece picked, each shows its name and price: "Wood", "$50/m". The prices come from the game's own table.
+  - With no piece picked, each shows its name and price: "Wood", "$50/m". On the iPad the price is under the name; on a laptop it's beside it, or under it when there are five. The prices come from the game's own table.
   - The tick is on the material you're building with. In Select and Erase with nothing picked, there's no tick.
   - One this level doesn't allow says "Locked" and shows no price. Its tooltip stays.
   - Choosing a material in Select with nothing picked switches to Build, as it does from Erase.
@@ -56,7 +59,7 @@ All eight as recommended.
   - Changing it updates the piece, the budget and all the prices at once. It's one undo step, and Undo puts everything back. The piece stays picked. Nothing tests by itself.
   - A change that takes you over budget is allowed, as today.
   - With a joint, support or pier picked, the prices are per metre.
-  - The picked piece has a purple outline with a white edge, in Build and in Force Analysis. The dark orange outline is only for what went wrong, in Where.
+  - The picked piece has a purple outline with a white edge, close against it, in Build and in Force Analysis. A picked joint's ring is purple too. The dark orange outline is only for what went wrong, in Where.
 
 ## Mirror
 - **AC-M23-82** `[Logic]` + `[Browser]`. **You can see it, and it introduces itself once.**
@@ -85,7 +88,8 @@ All eight as recommended.
 - **AC-M23-84** `[Browser]` (revises AC-M23-48). **The tip comes back at the bottom.**
   - The card sits at the bottom centre, where the strip was. It keeps **Try this's own title and text.** The words in the mock-ups are only an example.
   - Everything else in AC-M23-48 stays: it comes after a second fall, or when the bridge cost too much; it goes at Got it or Test; the guide and the demo come first; it's hidden in Force Analysis; the hints take its place after Show me a hint. **Nothing on the bridge is marked.**
-  - It covers no support, pier, price tag or joint you can build on, at the three sizes. *(Which levels are tight is being measured.)*
+  - **It covers no support, price tag or part of the build area,** at the three sizes, with the left panel open or folded. If it would, the view moves up when the card comes, as it does for the strip (AC-M23-41). The view never moves back by itself while you build, so nothing shifts under your finger; Fit view and the next test frame it as usual.
+  - It may cover the foot of a pier under water. On The canyon, on a laptop with the left panel folded, it may also cover up to 0.5 m of the bottom of the build area: there isn't quite room. *Measured on all 13 levels: without the move it covers price tags on River crossing and Heavy river, and up to 1.5 m of the build area elsewhere. The move needs up to 84 px and there are at least 111, except there (118 and 127).*
 
 - **AC-M23-85** `[Browser]`. **Select a piece.**
   - The card has it only when changing a material is the tip's only idea, or when the bridge cost too much. Then **Got it** is beside it.
@@ -96,10 +100,10 @@ All eight as recommended.
 - **AC-M23-86** `[Logic]` + `[Browser]`. **One thing at the bottom.** At most one of these shows: the result, Help me fix it, the replay's bar, Force Analysis's strip, the returning card and its line, the sandbox's own controls. The game's brief messages ("Max length 2.0 m…") show just above whatever is there, and never on top of it.
 
 ## Budget and hints
-- **AC-M23-87** `[Logic]` + `[Browser]` (revises AC-M20-21). **The budget is in row 1.** Its numbers, bar and stripes stay. It keeps "Over budget by $11,111" if that fits in the widest case, and otherwise says "Over by $11,111". There's always a gap between the members and the cost.
+- **AC-M23-87** `[Logic]` + `[Browser]` (revises AC-M20-21). **The budget is in row 1.** Its numbers, bar and stripes stay. Past the budget it says "**Over by $11,111**". *("Over budget by" fits only at 1366.)* There's always a gap between the members and the cost.
 
 - **AC-M23-88** `[Logic]` + `[Browser]` (revises AC-M23-16). **You can tell there are more hints.** *(From your play-test.)*
-  - The button has a bulb and "4 left". It's pale yellow only while the game offers a hint, in place of today's outline. When none is left it says so, as today.
+  - The button has a bulb and "4 left". While the game offers a hint it's pale yellow, with today's still outline kept, as the yellow alone is too faint to rely on. When none is left it says so, as today.
   - **The panel on the left says how many you've seen:** "1 of 4 hints", under the last one, however you opened it. It's a count: it doesn't offer or describe the next. When hints 1 and 2 have been seen, Help me fix it still offers no more (AC-M23-54).
 
 ## For everyone, and what doesn't change
@@ -107,7 +111,7 @@ All eight as recommended.
 
 - **AC-M23-90** `[Logic]`. **It never gives the answer, and nothing else changes.** No message, card or price names, marks or ranks a piece to change, or reads the level's solution. Simulation results, costs, stars, hints and saves are the same on every level.
 
-- **AC-M23-91** `[Logic]`. **Size.** At most **N bytes** more than `main`, with N from a rough version. *(H alone adds 7,295. The icons, textures, card and messages are being measured. It needs the size raise first.)*
+- **AC-M23-91** `[Logic]`. **Size.** At most **10,000 bytes** more than `main` when the build starts. *(The rough version adds 6,549, of which the icons and textures are about 1,230. Not in it: Mirror's introduction, the messages stopping, moving the view, the hint count, the words for screen readers.)* It needs the overall limit raised first: `main` with Force Analysis is about 469,600 of 470,000.
 
 - **AC-M23-92** `[Manual]`. **You play it,** on a laptop and a real iPad: build both sides; fall twice on level 3, change one piece from the card, say what it will cost before you do it, then undo it; go over budget. Watch for wrong taps beside Mirror and Cancel. Then a new player: do they find Mirror and the next hint without being told? And someone who's played before: can they ignore the tip and carry on?
 
@@ -119,9 +123,9 @@ All eight as recommended.
 | AC-M20-17, AC-M23-33 | The new order; Hint between Help and Force Analysis |
 | AC-M20-18 | The light look; Hint's pale yellow; more icons |
 | AC-M20-19, AC-M13-03 | New widest cases. The heights and "nothing moves" stay |
-| AC-M20-21 | The budget is in row 1; perhaps "Over by" |
+| AC-M20-21 | The budget is in row 1, and says "Over by" |
 | AC-M20-25, AC-M23-37 | The same outlines, in new places |
-| AC-M23-16 | Hint turns pale yellow instead of getting an outline |
+| AC-M23-16 | Hint also turns pale yellow with its outline |
 | AC-M23-17 | Mirror's introduction joins the list, after a level's card |
 | AC-M23-48 | The card moves to the bottom and may have Select a piece |
 | AC-M23-65, 67 | The piece you pick in Force Analysis is outlined in purple. *Codex is building these now; it stays as approved until this slice* |
