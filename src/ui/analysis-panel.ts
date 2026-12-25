@@ -110,7 +110,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   root.append(bar, tooltip, anchorLabels);
 
   // The strip (M23, AC-M23-64): two simple views, and everything above under All the forces.
-  const strip = el('section', { class: 'forces-panel', 'data-testid': 'forces-panel', 'aria-label': W.name });
+  const strip = el('section', { class: 'forces-panel strip-panel', 'data-testid': 'forces-panel', 'aria-label': W.name });
   const tabs = FORCES_VIEWS.map((v, i) => button(`forces-${v}`, W.views[i], () => view().setView(v)));
   const close = iconise(button('forces-close', W.close, () => view().setOpen(false)));
   const head = el('div', { class: 'forces-head' });
@@ -170,11 +170,11 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
         .join('');
     }
     // Read out when a piece is picked, not while the mouse passes over others.
-    const spoken = f.picked && hovering() ? view().forces(false)! : f;
+    const hover = !detailed && view().hoveredPiece;
+    const spoken = f.picked && hover ? view().forces(false)! : f;
     setText(said, (f.moving || (!detailed && f.picked)) ? `${spoken.title} ${spoken.text.replace(/<\/?b>/g, '')}` : '');
-    if (view().simple && (f.picked || hovering())) game.tour.seen = true;
+    if (!detailed && (f.picked || hover)) game.tour.seen = true;
   };
-  const hovering = () => game.builder.pointerType !== 'touch' && !!game.builder.hoveredMember();
 
   let fbdSig = '';
   const update = () => {

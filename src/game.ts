@@ -1058,7 +1058,8 @@ export class Game {
     this.analysis.setOpen(true);
     // Not if it's already Select: that would count as your pick, and lose the tool Force Analysis is holding for you.
     if (this.builder.tool !== 'select') this.builder.setTool('select');
-    this.analysis.show(moment, member ? { kind: 'member', id: member } : anchor && moment ? { kind: 'anchor', id: anchor } : null);
+    this.analysis.moment = moment;
+    this.analysis.pick = member ? { kind: 'member', id: member } : anchor && moment ? { kind: 'anchor', id: anchor } : null;
     if (this.analysis.simple) {
       // The piece is selected too, so a material changes it.
       this.lastSelection = this.builder.selection = member ? { kind: 'member', id: member } : null;

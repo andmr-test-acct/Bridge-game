@@ -151,11 +151,10 @@ export class AnalysisView {
     return this.open && !this.source.compareOpen && this.result?.stable === false && !(this.simple && this.moment);
   }
 
-  /** The piece under the mouse, else the one picked. */
-  private get on(): ForcePick | null {
+  /** The piece under a mouse pointer. Touch uses the selected piece. */
+  get hoveredPiece(): string | null {
     const { builder } = this.source;
-    const id = builder.pointerType === 'touch' ? null : builder.hoveredMember();
-    return id ? { kind: 'member', id } : this.pick;
+    return builder.pointerType === 'touch' ? null : builder.hoveredMember();
   }
 
   /** How a piece is drawn, in any view. */
@@ -180,24 +179,15 @@ export class AnalysisView {
       const [title, text] = movingWords(this.result!.freeJoints.length);
       return { ...base, title, text };
     }
-    const source = simple && moment ? 'test' : 'estimate';
-    if (!simple) return { ...base, source, title: '', text: '' };
-    const on = includeHover ? this.on : this.pick;
-    const piece = on && this.piece(on.id);
+    if (!simple) return { ...base, source: 'estimate', title: '', text: '' };
+    const id = (includeHover && this.hoveredPiece) || this.pick?.id;
+    const piece = id ? this.piece(id) : null;
     const level = this.source.vehicleLevel ?? this.source.level;
     const ids = level.vehicles ?? ['car'];
-    const stone = this.source.editor.design.members.some((m) => m.id === on?.id && m.material === 'masonry');
+    const stone = this.source.editor.design.members.some((m) => m.id === id && m.material === 'masonry');
     const crossing = ids.length > 1 && ids[0] === 'truck' ? 'trucks drive' : `${vehicleWord(ids[0])} drives`;
-    const [title, text] = forcesWords(view, on?.id, piece, { moment, mouse: this.source.builder.pointerType !== 'touch', crossing, stone });
-    return { ...base, source, title, text, share: view === 'hard' && piece ? piece.utilisation : null };
-  }
-
-  /** From Open Force Analysis: the test's own moment, and what gave way. */
-  show(moment: Moment | null, pick: ForcePick | null): void {
-    this.moment = moment;
-    this.pick = pick;
-    this.revision++;
-    this.emit();
+    const [title, text] = forcesWords(view, id, piece, { moment, mouse: this.source.builder.pointerType !== 'touch', crossing, stone });
+    return { ...base, source: moment ? 'test' : 'estimate', title, text, share: view === 'hard' && piece ? piece.utilisation : null };
   }
 
   subscribe(fn: () => void): () => void {

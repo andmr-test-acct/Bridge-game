@@ -1339,16 +1339,16 @@
 }
 
 /* ---- Help me fix it (M23): the strip along the bottom. ---- */
-#ui :is(.fix-panel, .forces-panel) { position: fixed; z-index: 17; box-sizing: border-box; padding: 7px 12px; pointer-events: auto; }
+#ui .strip-panel { position: fixed; z-index: 17; box-sizing: border-box; padding: 7px 12px; pointer-events: auto; }
 #ui .fix-panel { overflow-y: auto; }
 #ui .fix-panel > div:not(.fix-physics), #ui .forces-head, #ui .forces-body { display: flex; align-items: center; gap: 6px; }
 #ui .fix-panel > div:not(.fix-physics) { flex-wrap: wrap; }
-#ui :is(.fix-panel, .forces-panel) b { font-weight: 800; font-size: 16px; }
-#ui :is(.fix-panel, .forces-panel) h2 { margin: 0; font-size: 19px; font-weight: 800; }
+#ui .strip-panel b { font-weight: 800; font-size: 16px; }
+#ui .strip-panel h2 { margin: 0; font-size: 19px; font-weight: 800; }
 #ui .fix-panel i, #ui .fix-body [aria-live], #ui .forces-head > i { flex: 1; }
 #ui .fix-body { flex-wrap: nowrap !important; min-height: 76px; }
 #ui .fix-body button { flex: none; }
-#ui :is(.fix-panel, .forces-panel) p { margin: 2px 0 0; font-size: 16px; }
+#ui .strip-panel p { margin: 2px 0 0; font-size: 16px; }
 #ui .fix-physics { border-top: 2px solid var(--tint); }
 
 /* ---- Force Analysis's strip (M23). ---- */
@@ -1468,7 +1468,7 @@
 
 /* Selectable text (AC-M13-21, decision 18): panel text can be selected and copied. The canvas, buttons, toolbar,
    HUD and tiles stay unselectable (AC-M12-14). */
-#ui :is(.fix-panel, .forces-panel) :is(h2, p, .fix-physics),
+#ui .strip-panel :is(h2, p, .fix-physics),
 #ui .hint-item p,
 #ui .why-section p,
 #ui .why-facts li,
@@ -1605,8 +1605,7 @@
 /* ---- Panels, bars and the toast (M14e1, AC-M14-30). Each border pixel comes out of the padding, so no box changes size. ---- */
 #ui .level-note,
 #ui .hint-panel,
-#ui .fix-panel,
-#ui .forces-panel,
+#ui .strip-panel,
 #ui .result-panel,
 #ui .replay-bar,
 #ui .fbd-panel,
