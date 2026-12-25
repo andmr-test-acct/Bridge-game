@@ -34,6 +34,8 @@ Sandbox is a full `Screen` in `src/game.ts`, like `'levels'`. Back, Cancel, Menu
 - **AC-S2-08** `[Build]` **Keep the single file small.** Allow at most 3,000 bytes over the S2 build branch’s current merge base with origin/main and at most 470,000 bytes overall (AC-M14-27). Use the same Node version, npm ci and npm run build:single on both clean revisions. Record both full SHAs, non-empty dist-single/bridge-game.html byte counts and signed difference. Refresh when the base moves. Follow docs/TESTING.md §6 for retiring the growth check after merge.
   - *Revised 2026-12-25 (S2 has merged, #129):* the growth check is retired (docs/TESTING.md §6); only the overall 470,000 is kept.
 
+- **AC-S2-09** `[Browser]` **From a result, back to Sandbox.** *Added 2026-12-25 (found in the user's AC-S2-07 check; the user agreed).* After any test in the sandbox (Free build or a remix, passed or not), the result panel's last button reads "Sandbox" instead of "Level select" and opens the Sandbox screen with its refreshed list. Focus goes to that remix's Open button, or to Free build from Free build. A campaign level still offers "Level select", which opens the level select.
+
 ## Proposed revisions to six approved criteria
 
 These notes are for approval. Leave the originals intact in this phase. Apply dated revisions only with the owner’s agreement.

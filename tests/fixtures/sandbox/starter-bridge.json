@@ -1,0 +1,233 @@
+{
+ "name": "Starter bridge (candidate, evidence only)",
+ "site": {
+  "level": "sandbox (DEFAULT_LEVEL)",
+  "gapMetres": 12,
+  "anchors": {
+   "A1": [
+    0,
+    0,
+    "pin"
+   ],
+   "A2": [
+    12,
+    0,
+    "roller"
+   ],
+   "A3": [
+    0,
+    -2,
+    "pin"
+   ],
+   "A4": [
+    12,
+    -2,
+    "pin"
+   ]
+  },
+  "vehicle": "car",
+  "cost": 5396,
+  "trial": "trial-7.patch on 70a29df"
+ },
+ "design": {
+  "schemaVersion": 1,
+  "joints": [
+   {
+    "id": "D1",
+    "x": 2,
+    "y": 0
+   },
+   {
+    "id": "T1",
+    "x": 2,
+    "y": 1
+   },
+   {
+    "id": "D2",
+    "x": 4,
+    "y": 0
+   },
+   {
+    "id": "T2",
+    "x": 4,
+    "y": 1
+   },
+   {
+    "id": "D3",
+    "x": 6,
+    "y": 0
+   },
+   {
+    "id": "T3",
+    "x": 6,
+    "y": 3
+   },
+   {
+    "id": "D4",
+    "x": 8,
+    "y": 0
+   },
+   {
+    "id": "T4",
+    "x": 8,
+    "y": 1
+   },
+   {
+    "id": "D5",
+    "x": 10,
+    "y": 0
+   },
+   {
+    "id": "T5",
+    "x": 10,
+    "y": 1
+   }
+  ],
+  "members": [
+   {
+    "id": "M1",
+    "a": "A1",
+    "b": "D1",
+    "material": "road"
+   },
+   {
+    "id": "M2",
+    "a": "D1",
+    "b": "D2",
+    "material": "road"
+   },
+   {
+    "id": "M3",
+    "a": "D2",
+    "b": "D3",
+    "material": "road"
+   },
+   {
+    "id": "M4",
+    "a": "D3",
+    "b": "D4",
+    "material": "road"
+   },
+   {
+    "id": "M5",
+    "a": "D4",
+    "b": "D5",
+    "material": "road"
+   },
+   {
+    "id": "M6",
+    "a": "D5",
+    "b": "A2",
+    "material": "road"
+   },
+   {
+    "id": "M7",
+    "a": "A1",
+    "b": "T1",
+    "material": "steel"
+   },
+   {
+    "id": "M8",
+    "a": "A2",
+    "b": "T5",
+    "material": "steel"
+   },
+   {
+    "id": "M9",
+    "a": "D1",
+    "b": "T2",
+    "material": "steel"
+   },
+   {
+    "id": "M10",
+    "a": "D5",
+    "b": "T4",
+    "material": "steel"
+   },
+   {
+    "id": "M11",
+    "a": "T1",
+    "b": "D2",
+    "material": "steel"
+   },
+   {
+    "id": "M12",
+    "a": "T5",
+    "b": "D4",
+    "material": "steel"
+   },
+   {
+    "id": "M13",
+    "a": "T1",
+    "b": "T2",
+    "material": "wood"
+   },
+   {
+    "id": "M14",
+    "a": "T5",
+    "b": "T4",
+    "material": "wood"
+   },
+   {
+    "id": "M15",
+    "a": "D2",
+    "b": "T3",
+    "material": "cable"
+   },
+   {
+    "id": "M16",
+    "a": "D4",
+    "b": "T3",
+    "material": "cable"
+   },
+   {
+    "id": "M17",
+    "a": "T2",
+    "b": "D3",
+    "material": "cable"
+   },
+   {
+    "id": "M18",
+    "a": "T4",
+    "b": "D3",
+    "material": "cable"
+   },
+   {
+    "id": "M19",
+    "a": "T2",
+    "b": "T3",
+    "material": "steel"
+   },
+   {
+    "id": "M20",
+    "a": "T4",
+    "b": "T3",
+    "material": "steel"
+   },
+   {
+    "id": "M21",
+    "a": "D1",
+    "b": "T1",
+    "material": "wood"
+   },
+   {
+    "id": "M22",
+    "a": "D5",
+    "b": "T5",
+    "material": "wood"
+   },
+   {
+    "id": "M23",
+    "a": "D2",
+    "b": "T2",
+    "material": "wood"
+   },
+   {
+    "id": "M24",
+    "a": "D4",
+    "b": "T4",
+    "material": "wood"
+   }
+  ]
+ }
+}
