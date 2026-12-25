@@ -1,3 +1,5 @@
+import type { EventMoment } from '../../core/event-plan';
+import type { SimEvents } from '../events/engine';
 // Dynamic simulation for Test mode (REQUIREMENTS §5, §14.2). DOM-free and
 // deterministic: the same inputs give bit-identical results.
 //
@@ -44,6 +46,7 @@ export interface SimOptions {
   stallSeconds?: number;
   timeLimit?: number;
   modifiers?: LoadModifier[];
+  events?: SimEvents;
   materials?: MaterialTable;
   /** Where the approach roads meet the bridge; defaults to the ends of the road members. */
   road?: { start: Vec2; end: Vec2 };
@@ -76,7 +79,7 @@ export interface FailureInfo {
   vehicleXRatio: number | null;
   /** Members sharing a joint with the failed member (or attached to the anchor), and their forces (kN). */
   neighbourForces: { memberId: string; force: number }[];
-  loadCase: 'self-weight' | 'vehicle';
+  loadCase: 'self-weight' | 'vehicle' | 'event';
   time: number;
 }
 
@@ -194,6 +197,11 @@ export class Simulation {
 
   private readonly loads: { node: number; fx: number; fy: number; ramp: number }[];
   private readonly modifiers: LoadModifier[];
+  private readonly events?: SimEvents;
+  private readonly vehicleSpecs: NonNullable<SimOptions['vehicles']>;
+  private event?: EventMoment;
+  private repeatAt: number | null = null;
+  crossings = 0;
   private readonly damping: number;
   private readonly stallSeconds: number;
   private readonly timeLimit: number;
@@ -301,6 +309,7 @@ export class Simulation {
 
     this.loads = model.loads.map((l) => ({ node: this.node(l.node), fx: l.fx * KN, fy: l.fy * KN, ramp: l.ramp ?? 0 }));
     this.modifiers = opts.modifiers ?? [];
+    this.events = opts.events;
     this.damping = opts.damping ?? DEFAULT_DAMPING;
     this.stallSeconds = opts.stallSeconds ?? DEFAULT_STALL_SECONDS;
     this.timeLimit = opts.timeLimit ?? DEFAULT_TIME_LIMIT;
@@ -309,7 +318,8 @@ export class Simulation {
     this.roadMembers = model.members.flatMap((mb, i) => (materials[mb.material].deck ? [i] : []));
     this.deckNodes = [...new Set(this.roadMembers.flatMap((i) => [this.ma[i], this.mb[i]]))];
     this.road = this.makeRoad(opts.road, opts.goalX);
-    this.drivers = convoy(opts.vehicles ?? [], this.road);
+    this.vehicleSpecs = opts.vehicles ?? [];
+    this.drivers = convoy(this.vehicleSpecs, this.road);
 
     this.presettle(model, materials);
   }
@@ -322,6 +332,10 @@ export class Simulation {
 
   get outcome(): Outcome | null {
     return this.currentOutcome;
+  }
+
+  get eventMoment(): EventMoment | undefined {
+    return this.event;
   }
 
   get vehicles(): VehicleInfo[] {
@@ -510,16 +524,43 @@ export class Simulation {
       }
     }
 
+    const events = this.events;
+    if (events) {
+      this.event = events.groundAt(t);
+      const acceleration = this.event?.acceleration;
+      if (acceleration) {
+        for (let i = 0; i < n; i++) {
+          const mass = this.weight[i] / GRAVITY;
+          fx[i] -= mass * acceleration.x;
+          fy[i] -= mass * acceleration.y;
+        }
+      }
+      for (const load of events.nodeLoads?.(t) ?? []) {
+        const i = this.node(load.node);
+        fx[i] += load.fx * KN;
+        fy[i] += load.fy * KN;
+      }
+    }
+
     // Vehicles: drive, then press on the road under their wheels.
     let onBridge = false;
-    for (let v = 0; v < this.drivers.length; v++) {
+    for (let v = 0; v < this.drivers.length && events?.traffic?.enabled !== false; v++) {
       const d = this.drivers[v];
       const maxFront = furthestFront(d, v > 0 ? this.drivers[v - 1] : null);
       for (const w of d.step(h, this.road, GRAVITY, maxFront, this.terrain)) {
         const a = this.ma[w.segment];
         const b = this.mb[w.segment];
-        fy[a] -= w.weight * (1 - w.t);
-        fy[b] -= w.weight * w.t;
+        let down = w.weight;
+        const acceleration = this.event?.acceleration;
+        if (acceleration) {
+          down = Math.max(0, w.weight * (1 + acceleration.y / GRAVITY));
+          const grip = 0.7 * down;
+          const push = Math.max(-grip, Math.min(grip, -w.weight / GRAVITY * acceleration.x));
+          fx[a] += push * (1 - w.t);
+          fx[b] += push * w.t;
+        }
+        fy[a] -= down * (1 - w.t);
+        fy[b] -= down * w.t;
         onBridge = true;
       }
     }
@@ -538,7 +579,7 @@ export class Simulation {
       if (this.cable[i] && f < 0) f = 0;
       this.force[i] = f;
       if (f === 0 || len === 0) continue;
-      const u = this.utilisation(i, f);
+      const u = this.utilisation(i, f) / (events?.strengthFactor?.(this.memberIds[i], t) ?? 1);
       if (u > this.peak[i]) this.peak[i] = u;
       if (u > 1) {
         this.breakMember(i, f, u, t);
@@ -633,7 +674,7 @@ export class Simulation {
       utilisation: u,
       vehicleXRatio: this.vehicleXRatio(),
       neighbourForces: this.neighbours((j) => j !== i && (this.ma[j] === a || this.mb[j] === a || this.ma[j] === b || this.mb[j] === b)),
-      loadCase: this.vehicleOnBridge ? 'vehicle' : 'self-weight',
+      loadCase: this.event ? 'event' : this.vehicleOnBridge ? 'vehicle' : 'self-weight',
       time: t,
     };
   }
@@ -656,7 +697,7 @@ export class Simulation {
       utilisation: r / s.capacity!,
       vehicleXRatio: this.vehicleXRatio(),
       neighbourForces: this.neighbours((j) => this.ma[j] === s.node || this.mb[j] === s.node),
-      loadCase: this.vehicleOnBridge ? 'vehicle' : 'self-weight',
+      loadCase: this.event ? 'event' : this.vehicleOnBridge ? 'vehicle' : 'self-weight',
       time: t,
     };
   }
@@ -690,6 +731,22 @@ export class Simulation {
       if (d) this.leftRoad = { vehicleId: d.spec.id, time, frontX: d.front, members: d.leftOn.map((i) => this.memberIds[i]) };
     }
     const status = this.drivers.map((d) => ({ finished: d.finished, fallen: d.fallen, stalled: d.checkStall(time, this.stallSeconds) }));
+    if (this.events) {
+      const traffic = this.events.traffic;
+      this.events.afterFrame?.(this.frame);
+      if (traffic?.repeat) {
+        if (traffic.enabled && status.length && status.every(v => v.finished)) {
+          if (this.repeatAt === null) {
+            this.crossings++;
+            this.repeatAt = time + 0.7;
+          } else if (time >= this.repeatAt) {
+            this.drivers.splice(0, this.drivers.length, ...convoy(this.vehicleSpecs, this.road));
+            this.repeatAt = null;
+          }
+        }
+        return;
+      }
+    }
     if (this.currentOutcome) return;
     this.currentOutcome = decideOutcome(status, time, this.timeLimit);
     if (this.currentOutcome) this.final = this.buildResult();

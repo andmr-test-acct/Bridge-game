@@ -1,3 +1,4 @@
+import type { EventMoment } from '../core/event-plan';
 // One frame of a run, read from a simulation: what the replay shows (M7). DOM-free.
 import type { Simulation } from '../physics/dynamic/simulation';
 import type { Vec2, VehicleState } from '../physics/dynamic/vehicles';
@@ -7,6 +8,7 @@ export interface ReplayFrame {
   index: number;
   /** Simulated time, k / 60 s. */
   time: number;
+  event?: EventMoment;
   /** x and y interleaved, in sim.nodes order (m). */
   joints: Float64Array;
   /** In sim.members order. */
@@ -43,6 +45,7 @@ export function frameOf(sim: Simulation): ReplayFrame {
   return {
     index: sim.frameIndex,
     time: frameTime(sim.frameIndex),
+    ...(sim.eventMoment ? { event: sim.eventMoment } : {}),
     joints,
     utilisation,
     broken,
