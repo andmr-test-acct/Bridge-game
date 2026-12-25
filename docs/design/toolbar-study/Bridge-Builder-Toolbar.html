@@ -1,0 +1,240 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bridge Builder • Three toolbar prototypes</title>
+<style>
+*{box-sizing:border-box}
+:root{--grape:#632d92;--lit:#f0e5fd;--ink:#22203d;--soft:#edeff6;--muted:#575d78;--line:#d2d6e3}
+body{margin:0;background:#edeef6;color:var(--ink);font:15px/1.35 'Segoe UI',Arial,sans-serif}
+button,select{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+button{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;min-height:44px;min-width:44px;border-radius:11px;font-weight:650;padding:0 12px;transition:background .12s}
+button:hover:enabled,select:hover{background-color:#eae5f6}button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #cd6100;outline-offset:1px}button:disabled{color:#9395a5;cursor:default}
+i{display:flex}svg.ico{stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none;width:21px;height:21px}
+h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.8px}
+.wrap{max-width:1414px;padding:20px 24px;margin:auto}
+.head,.choices,.nav,.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.head{justify-content:space-between}.head p, .foot{color:#57576f;font-size:14px}
+.nav{margin:14px 0}.nav button,.nav select,.head button{background:white;border:1px solid #d0d0e1;padding:0 14px;height:44px;border-radius:11px;font-size:14px;font-weight:650}
+.nav .pick{background:var(--ink);color:white}.nav label{font-size:14px;font-weight:bold}.nav label:first-of-type{margin-left:auto}.nav select{margin-left:7px}
+.foot{justify-content:space-between;line-height:1.6;padding:13px 0}.foot b{color:var(--ink)}
+#frame{margin:auto;overflow:hidden;box-shadow:0 3px 16px #24224119;border-radius:15px;background:white}
+#game{width:1024px;height:768px;position:relative;overflow:hidden;transform-origin:left top;font-size:15px;isolation:isolate}
+#game>svg{position:absolute;inset:0;z-index:-1}
+.row,.group,.history,.modes,.mats,.levels,.learn{display:flex;align-items:center;gap:6px}
+.row{height:66px;padding:0 16px;background:#fff;box-shadow:0 2px 6px #25395d20;border-bottom:1px solid #c9cede;gap:12px}
+.row>.sep,.sep{flex:none;width:1px;height:30px;background:var(--line);margin:0 4px}
+.sp{flex:1}
+.levels{font-weight:750;gap:10px;font-size:17px;line-height:1.1;white-space:nowrap}
+.levels small, .sub{display:block;font-size:12px;font-weight:650;color:var(--muted);margin-bottom:4px}
+.square{padding:0;min-width:44px}.muted{color:var(--muted)}
+.back,.hint,.plain,.view{background:#f1f2f8}
+.hint{background:#fff2cb;color:#6e4507}.hint b{font-size:13px;line-height:22px;border-radius:6px;padding:0 6px;background:#fff9e9}
+.test,.test:hover:enabled{background:var(--grape);color:white;font-size:17px;padding:0 19px;box-shadow:0 3px #401c63;height:46px}
+.test:hover:enabled{background:#763cad}
+.budget{width:183px;flex:none;font-size:14px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.budget span{float:right;color:var(--muted);font-size:13px;font-weight:550}
+.budget progress{width:100%;height:7px;border-radius:8px;overflow:hidden;border:0;display:block;margin-top:7px;appearance:none;background:var(--soft)}
+progress::-webkit-progress-bar{background:var(--soft)}progress::-webkit-progress-value{background:#8151ac;border-radius:5px}progress::-moz-progress-bar{background:#8151ac}
+.history{gap:1px}.history button{padding:0 8px}
+.modes{gap:2px;background:var(--soft);border-radius:13px;padding:3px}
+.modes button{padding:0 11px}.active,.active:hover:enabled{background:var(--ink);color:white}
+.mat{border:1.3px solid var(--line);gap:8px;text-align:left;padding:0 12px;background:white;position:relative}
+.mat .sample{width:23px;height:23px;display:inline-block;background:var(--color);border-radius:6px;box-shadow:inset 0 0 0 1.4px #22203d80;overflow:hidden;position:relative}
+.mat .sample:after{content:"";position:absolute;inset:5px 0;border-block:2px solid #653b1a52;transform:rotate(-23deg) scale(1.4)}
+.mat.Road .sample:after{border:0;border-top:2px dashed white;top:11px;transform:none}
+.mat.Steel .sample:after{inset:4px;border:2px dotted #2e486d;transform:none}
+.mat.chosen,.mirror.on{color:#542080;background:var(--lit);box-shadow:inset 0 0 0 1.2px var(--grape);border-color:var(--grape)}
+.mat.chosen:before{content:'✓';position:absolute;top:-6px;right:-5px;border-radius:50%;background:var(--grape);color:white;font:800 12px/17px Arial;width:17px;text-align:center}
+.mat small{display:block;font-size:12px;font-weight:550;margin-top:2px;color:var(--muted)}
+.mirror{border:1.3px solid var(--line);gap:8px;padding:0 12px}.switch{border-radius:20px;background:#777b91;width:32px;height:19px;padding:3px;display:flex}.switch:before{content:"";width:13px;height:13px;background:white;border-radius:50%}.on .switch{background:var(--grape);justify-content:end}
+#game .lay,#game .confirm{color:white;background:var(--grape)}.lay:not(.confirm){padding:0 15px}
+#game .off{opacity:.55}
+#game .helper{position:absolute;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #393a6028;border-radius:14px;box-shadow:0 3px 9px #28355220;padding:10px 15px;font-weight:550;font-size:15px;line-height:1.35}
+.helper svg{color:var(--grape)}.helper b{color:#582485}
+#game .message{position:absolute;bottom:47px;left:50%;transform:translateX(-50%);border-radius:14px;background:#fff;box-shadow:0 3px 13px #25274730;padding:12px 18px;display:flex;align-items:center;gap:10px;font-weight:600;white-space:nowrap}
+#game .message b{color:var(--grape)}
+#game.B .message{bottom:128px}#game.C .message{left:58%}
+#game .costTag{position:absolute;display:flex;transform:translateX(-50%);color:white;background:var(--ink);padding:9px 15px;border-radius:11px;white-space:nowrap;font-size:15px;font-weight:600;gap:10px;align-items:center;box-shadow:0 3px 7px #30334a26}
+.costTag:after{content:'';position:absolute;bottom:-7px;left:calc(50% - 8px);width:16px;height:16px;background:var(--ink);transform:rotate(45deg)}
+.costTag span{color:#ffe4a5}
+#game .a2{gap:10px;background:#fcfcff;height:69px}
+.A .helper{top:151px;left:16px}
+.A .budget{width:195px}.budget{width:195px}.budget small{font-size:12px;color:var(--muted)}
+.A .row:first-of-type{gap:7px}
+.A .modes button{padding:0 10px}
+#game .dock{position:absolute;bottom:16px;left:16px;right:16px;justify-content:space-between;height:88px;border-radius:19px;box-shadow:0 5px 18px #26324b33;border:1px solid #393a602b;padding:0 13px;gap:6px}
+.B .helper{top:84px;left:16px}
+.B .modes{padding:4px;gap:3px}
+.B .modes button{flex-direction:column;gap:3px;height:58px;min-width:68px;font-size:14px}
+.B .mat{height:58px;min-width:98px}
+.B .mirror{height:58px}.B .history{gap:0}.B .history button{flex-direction:column;gap:2px;min-width:54px;height:58px;font-size:13px}
+.B .dock .plain,.B .dock .lay{height:56px}
+#game .rail{position:absolute;top:82px;left:16px;width:172px;border-radius:18px;background:white;padding:15px 12px;box-shadow:0 3px 14px #363c542b}
+.rail .mats,.rail .group{display:grid;grid-template-columns:1fr;gap:7px}
+.rail button{width:100%;justify-content:start;gap:11px;min-height:48px}
+.rail .mat{height:55px}
+.rail .railTitle{color:var(--muted);font-size:13px;font-weight:700;display:block;margin:0 4px 9px}
+.rail hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+.C .helper{top:84px;left:205px}
+.C .rail .mirror{margin-top:8px;gap:7px}.C .rail .switch{margin-left:auto}
+#game .popover{position:absolute;top:83px;right:16px;background:white;box-shadow:0 6px 25px #27273b35;border-radius:17px;width:340px;z-index:5;padding:20px;line-height:1.48;font-size:16px}
+#game.A .popover{top:149px}.popover header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.popover h2{font-size:20px}.popover p{margin:6px 0 14px}.popover input{vertical-align:middle}.popover .plain{margin:4px 6px 4px 0}
+.big .levels{font-size:18px}.big .row{gap:19px}.big .budget{width:218px}.big .dock{max-width:1160px;margin:auto}.big .mat{min-width:115px}.big .modes button{padding-inline:19px}.big .row:first-of-type{gap:18px}
+[data-edge]{cursor:pointer}
+[data-edge]:hover .beam{stroke:#9964cd}
+.row button{flex-shrink:0}.A.big .row:first-of-type{gap:9px}.C.big .row:first-of-type{gap:8px}.helper .lay{margin-left:6px}
+@media(min-width:970px) and (max-width:1072px){.wrap{padding-inline:0}.head,.foot{padding-inline:12px}#frame{border-radius:0}}
+@media(max-width:840px){.wrap{padding:10px}.nav{gap:6px}.nav label:first-of-type{margin-left:0}.nav button,.nav select{padding:0 8px;font-size:13px}}
+.quiet .foot,.quiet .nav label:first-of-type{display:none}.quiet .nav label:last-of-type{margin-left:auto}.quiet #hide{background:#e7dcfa} @media (max-width:1110px){.quiet .head>div:first-child{display:none}} </style>
+<div class="wrap"><div class="head"><div><h1>Bridge Builder &nbsp;·&nbsp; Toolbar study</h1><p>Level 3 &nbsp;/&nbsp; Compare the same task across three layouts.</p></div><div class="choices"><button id="hide" aria-pressed="false" onclick="quiet()">Hide task prompts</button><button onclick="preset(stage.value)">↺ Restart example</button></div></div>
+<div class="nav"><div class="choices"><button onclick="layout('A')">A &nbsp; Top bar</button><button onclick="layout('B')">B &nbsp; Bottom dock</button><button onclick="layout('C')">C &nbsp; Side tools</button></div>
+<label>Try<select id="stage" onchange="preset(this.value)"><option value="start">First move</option><option value="build" selected>Build</option><option value="mirror">Mirror preview</option><option value="pick">Select a piece</option><option value="edit">Change material</option><option value="erase">Erase</option><option value="hint">Find a hint</option></select></label>
+<label>Screen<select id="dims" onchange="layout(version)"><option value="1024">iPad</option><option value="1366">Laptop</option></select></label></div>
+<div id="frame"><div id="game"></div></div>
+<div class="foot"><p id="note"></p><p>Interaction mock-up · Sample pieces only · No simulation or saves</p></div>
+</div>
+<script>
+const $=s=>document.querySelector(s), game=$('#game'), frame=$('#frame'), stage=$('#stage'),dims=$('#dims');
+const icons={
+arrow:'M14 5l-7 7 7 7',undo:'M9 5L3 11l6 6M3 11h12a6 6 0 0 1 6 6v2',redo:'M15 5l6 6-6 6M21 11H9a6 6 0 0 0-6 6v2',
+view:'M2 9V4h6m8 0h6v5m0 6v5h-6m-8 0H2v-5',help:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2M12 17v.3',
+hint:'M9 17h6m-5 4h4M8 14c0-2-3-3-3-6a7 7 0 0 1 14 0c0 3-3 4-3 6',
+analysis:'M2 18L7 6l5 12 5-12 5 12H2M7 6h10M12 1v9m-3-3 3 3 3-3',
+test:'M6 4l13 8-13 8z',build:'M4 18L18 4l3 3L7 21l-5 1 2-4M15 7l3 3M4 18l3 3',
+select:'M4 3l16 9-8 1-4 8zM13 14l5 6',erase:'M3 13L13 3q1-1 2 0l6 6q1 1 0 2L11 21H8L3 16q-1-2 0-3M7 9l9 9m-7 3h13',
+mirror:'M12 2v3m0 4v6m0 4v3M8 5L2 18h6V5m8 0 6 13h-6V5',
+road:'M8 3L3 21M16 3l5 18M12 4v3m0 4v3m0 4v3',close:'M6 6l12 12M6 18L18 6',
+more:'M4 12h.2M12 12h.2M20 12h.2',down:'M6 9l6 6 6-6',check:'M4 12l5 5L20 5',
+tools:'M3 7h5m5 0h8M3 17h11m5 0h2M8 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0m6 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0'}
+function ico(i){return i?'<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>':''}
+function btn(key,label='',i='',cl='',title='',disabled=false,pressed=null){return '<button data-key="'+key+'" class="'+cl+'" '+(title?'title="'+title+'" aria-label="'+title+'"':'')+(disabled?' disabled':'')+(pressed!=null?' aria-pressed="'+pressed+'"':'')+'>'+ico(i)+label+'</button>'}
+let version='B',w=1024,mode,mat,selected,mir,preview,parts,undo,redo,pop,shown,toast,grid=true,speed=1,cam;
+const colors={Road:'#44465a',Wood:'#eea14d',Steel:'#8fb5dd'},prices={Road:100,Wood:50,Steel:150};
+const edges=[];for(let j=0;j<7;j++)edges.push([2*j,0,2*j+2,0]);for(let j=0;j<14;j++)edges.push([j,j%2,j+1,(j+1)%2]);for(let j=1;j<=11;j+=2)edges.push([j,1,j+2,1]);
+const lengthOf=i=>i<7||i>=21?2:Math.SQRT2, money=x=>'$'+Math.round(x).toLocaleString('en-US'), cost=()=>parts.reduce((sum,m,i)=>sum+(m?prices[m]*lengthOf(i):0),0)
+function preset(s){
+stage.value=s;grid=true;speed=1;mode=({edit:'Select',pick:'Select',erase:'Erase'})[s]||'Build';mat='Wood';mir=s=='mirror';preview=mir;selected=s=='edit'?22:null;pop=s=='hint'?'hint':'';shown=0;toast='';undo=[];redo=[];
+parts=edges.map((e,i)=>s=='start'?null:i<7?'Road':(s=='mirror'||s=='build')&&[22,25].includes(i)?null:'Wood');if(s!=='start') {let pre=parts.slice();pre[26]=null;undo.push(pre)}
+layout(version)}
+function layout(v){version=v;w=+dims.value;document.querySelectorAll('.choices button').forEach((b,i)=>{b.className='ABC'[i]==v?'pick':'';b.setAttribute('aria-pressed','ABC'[i]==v)});game.style.width=w+'px';game.className=v+(w>1100?' big':'');render();resize()}
+function resize(){let z=Math.min(1,$('.nav').clientWidth/w);frame.style.width=w*z+'px';frame.style.height=768*z+'px';game.style.transform='scale('+z+')'}
+function quiet(){let on=document.body.classList.toggle('quiet');$('#hide').textContent=on?'Show task prompts':'Hide task prompts';$('#hide').setAttribute('aria-pressed',on);resize();if(on)frame.scrollIntoView({block:'start'})}
+window.addEventListener('resize',resize)
+function scene(){
+const c=version=='C',side=c?188:0,cy=version=='A'?441:version=='B'?384:407,cx=(w+side)/2,unit=(w-side-238)/14,x=j=>cx+(j-7)*unit,y=j=>cy-j*unit;
+cam={cx,cy,x,y,unit};const L=x(0),R=x(14)
+let s='<svg viewBox="0 0 '+w+' 768" width="'+w+'" height="768" aria-label="Level 3, a 14 metre bridge between two banks"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7dc9ee"/><stop offset=".77" stop-color="#ecf9fc"/></linearGradient><linearGradient id="water" x2="0" y2="1"><stop stop-color="#66c5d4"/><stop offset="1" stop-color="#60a6c3"/></linearGradient><pattern id="grid" width="'+unit/2+'" height="'+unit/2+'" patternUnits="userSpaceOnUse" x="'+L+'" y="'+cy+'"><path d="M0 '+unit/2+'V0H'+unit/2+'" stroke="#486483" opacity=".52" stroke-width="1.5" fill="none"/></pattern><pattern id="checker" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="white"/><path d="M0 0h8v8H0zM8 8h8v8H8z" fill="#29283d"/></pattern></defs><rect width="100%" height="100%" fill="url(#sky)"/>'
+function path(d,fill,stroke='none',sw=1){return '<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linejoin="round"/>'}
+function circ(a,b,r,f,stroke='none',sw=1){return '<circle cx="'+a+'" cy="'+b+'" r="'+r+'" fill="'+f+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>'}
+s+=circ(w-108,cy-211,38,'#ffeaa2')+circ(w-108,cy-211,30,'#fff6c4')
+for(let [a,b,k] of [[.22,175,.86],[.67,220,1.08],[.52,143,.53]]){
+s+='<g transform="translate('+Math.round(w*a)+' '+(cy-b)+') scale('+k+')">'+path('M-52 2l10-21 19-2 18-18 27 5 12 14 17 5 10 17-11 8h-95z','#fff')+path('M-52 2h113l-11 8h-95z','#e4eff8')+'</g>'}
+for(let i=0;i<7;i++){let a=w*i/5-100,base=cy+69,h=[158,215,134,166,224,149,160][i];
+s+=path('M'+(a-215)+' '+base+' l115 -'+(h*.58)+' 100 -'+(h*.42)+' 90 '+h*.46+' 145 '+(h*.54)+'z','#b1c8df')
+s+=path('M'+a+' '+(base-h)+' l90 '+h*.46+' 145 '+h*.54+'h-204z','#9db9d7')
+s+=path('M'+a+' '+(base-h)+' l-42 '+h*.1764+' 32 -6 24 10 7 -8 18 7z','#e7f4fd')}
+s+=path('M0 '+(cy-48)+' q180 -49 360 7 t350 16 t400 -17 t400 0v350H0Z','#a6c9b4')
+for(let j=0;j<w+28;j+=16){let h=21+Math.sin(j*.45)*10+Math.cos(j*.02)*11,a=cy+9+Math.sin(j*.01)*17;s+=path('M'+j+' '+a+' l11 -'+h+' 12 '+h+'z','#79ab98')}
+s+=path('M0 '+(cy+8)+' q142 -29 297 -2 t315 -2 t410 -11 t400 -4v320H0Z','#84b19e')
+s+='<rect y="'+(cy+152)+'" width="'+w+'" height="400" fill="url(#water)"/>'
+for(let i=0;i<47;i++){let a=(i*113)%w,b=cy+158+(i*37)%218;s+=path('M'+a+' '+b+'h'+(23+i%4*16),'none','#a1dfe6',2)}
+for(let [a,k] of [[L,1],[R,-1]]){
+s+='<g transform="translate('+a+' '+cy+') scale('+k+' 1)">'+path('M-580 0H0V480H-580Z','#7a8199','#3c4257',2)+path('M0 18l-24 31 12 86-22 42 17 91-24 85 41 19Z','#646d88')+path('M0 101l-230 32-94-19v12l102 14L0 110zM0 206l-93-12-186 33 185-21L0 216z','#9ba0b5')+path('M-570 0H0l-8 19-26-4-20 7-26-8-21 6-21-4-29 6-29-7-42 6-26-8-54 7-284-2Z','#79ba54')+path('M-570 0H0','none','#25304a',3)+path('M-20 22L0 0l20 22z','#302d47')+path('M-25 22h50v9h-50z','#bcc2d0','#2a2d41',2)+'</g>'}
+s+='<g transform="translate('+(R+46)+' '+cy+')">'+path('M0 0v-87','none','#28243f',3)+path('M0-87h48v32H0z','url(#checker)','#28243f',1.6)+'</g>'
+s+='<g transform="translate('+(L-103)+' '+(cy-5)+')">'+path('M3 -8l4-18 13-2 10-15h29l13 16 13 4 4 15-8 4H8z','#f7c043','#2e2945',2.6)+path('M27-28l7-11h10v11zm23 0v-11h7l9 11z','#fbffff','#2e2945',1.6)+path('M78-19h8v6h-8z','#fff8d2')+circ(20,-5,9,'#292b44')+circ(70,-5,9,'#292b44')+circ(20,-5,4,'#fafafa')+circ(70,-5,4,'#fafafa')+'</g>'
+if(grid)s+='<rect x="'+L+'" width="'+(R-L)+'" y="'+y(1)+'" height="'+(2*unit)+'" fill="#fff" opacity=".34"/><rect x="'+L+'" width="'+(R-L)+'" y="'+y(1)+'" height="'+(2*unit)+'" fill="url(#grid)" stroke="#657a90" stroke-opacity=".62"/>'
+if(mir&&mode=='Build')s+='<path d="M'+cx+' '+(y(1)-19)+'v'+(2*unit+44)+'" stroke="#683898" stroke-dasharray="6 5" stroke-width="2.5"/>'
+edges.forEach(([a,b,d,e],i)=>{
+let m=parts[i],ghost=!m&&mode=='Build'&&[22,25].includes(i)&&preview&&mir,hit=selected===i;
+if(!m&&!ghost)return
+let D='M'+x(a)+' '+y(b)+'L'+x(d)+' '+y(e)
+s+='<g data-edge="'+i+'" role="button" tabindex="0" aria-label="'+(ghost?'Place mirrored pair':m+' piece '+(i+1))+'">'
+if(hit)s+=path(D,'none','#fff',28)+path(D,'none','#652c96',23)
+if(ghost)s+='<path d="'+D+'" stroke="#6d359b" stroke-width="10" stroke-dasharray="9 5"/>'
+else s+='<path d="'+D+'" class="beam" stroke="#333246" stroke-width="'+(i<7?15:13)+'"/>'+path(D,'none',colors[m],i<7?10:8)+(m=='Road'?'<path d="'+D+'" stroke="#f7f9fb" stroke-width="1.7" stroke-dasharray="10 6"/>':'')
+s+=path(D,'none','transparent',29)+'</g>'})
+if(mode=='Build'&&!preview){
+for(let j of [22,25])if(!parts[j]){let a=edges[j][0];if(parts.some((v,i)=>v&&edges[i].includes(a))){s+='<path data-edge="'+j+'" d="M'+x(a)+' '+y(1)+'h'+(2*unit)+'" stroke="transparent" stroke-width="39" role="button" tabindex="0" aria-label="Try a placement in this gap"/>'}}}
+for(let j=0;j<=14;j++){if(j&&j<14&&!edges.some((a,i)=>parts[i]&&(a[0]==j||a[2]==j)))continue;s+=circ(x(j),y(j%2),j%14?7:8.5,'white','#28253c',2.6)}
+s+='</svg>';return s}
+function render(){
+let big=w>1100, isA=version=='A', isB=version=='B', isC=version=='C',build=mode=='Build',sel=selected!==null, amount=cost(), left=5550-amount, empty=!parts.some(Boolean)
+const levels='<div class="levels">'+btn('levels',big?'Levels':'','arrow',big?'back':'square back','Levels')+'<div><small>LEVEL 3</small>Stronger stuff</div></div>'
+let budget='<div class="budget"><span>'+money(Math.abs(left))+(left<0?' over':' left')+'</span>'+money(amount)+'<small> / $5,550</small><progress max="5550" value="'+Math.min(amount,5550)+'" aria-label="Budget used"></progress></div>'
+let hist='<div class="history">'+btn('undo',isB||big?'Undo':'','undo','','Undo',!undo.length)+btn('redo',isB||big?'Redo':'','redo','','Redo',!redo.length)+'</div>'
+let help='<div class="learn">'+btn('help','Help','help')+btn('hint','Hint <b>'+(4-shown)+'</b>','hint','hint','Hint, '+(4-shown)+' left')+'</div>'
+let test=btn('analysis',big?'Force Analysis':'Forces','analysis','plain','Force Analysis')+btn('test','Test','test','test')
+let view=btn('view',big||isB?'More':'','tools',big||isB?'view':'square view','More options, grid, test speed and clear')
+let modes='<div class="modes">'+['Build','Select','Erase'].map(k=>btn(k,k,k.toLowerCase(),k==mode?'active':'','',false,k==mode)).join('')+'</div>'
+let mats='<div class="mats">'+Object.keys(prices).map(m=>{
+let current=sel?parts[selected]:build?mat:'',delta=sel?(prices[m]-prices[current])*lengthOf(selected):0;
+let sub=sel?(delta?(delta>0?'+':'−')+money(Math.abs(delta)):'Current'):money(prices[m])+'/m'
+let copy='<span class="sample" style="--color:'+colors[m]+'"></span><span>'+m+(!isA||sel?'<small>'+sub+'</small>':'')+'</span>'
+return btn(m,copy,'','mat '+m+(current==m?' chosen':''),sel?'Change selected piece to '+m:'Build with '+m,false,current==m)
+}).join('')+'</div>'
+let mirror=btn('mirror','Mirror<span aria-hidden="true" class="switch"></span>','mirror','mirror'+(mir?' on':''),'Mirror new pieces',false,mir)
+let lay=parts.slice(0,7).every(m=>!m)?btn('lay','Lay road','road','lay'):''
+let sep='<div class="sep"></div>',sp='<div class="sp"></div>',row=(k,c='')=>'<div class="row '+c+'">'+k+'</div>'
+let html=scene()
+if(isA)html+=row(levels+sep+hist+view+sp+help+sep+test)+row(modes+sep+mats+mirror+sp+budget,'a2')
+else{
+html+=row(levels+(isC?hist:'')+view+sp+budget+sep+help+test)
+if(isB)html+=row(hist+sep+modes+sep+mats+mirror,'dock')
+if(isC)html+='<div class="rail"><span class="railTitle">'+(sel?'Change piece to':'Build with')+'</span>'+mats+mirror+'<hr><div class="group">'+btn('Select','Select','select',mode=='Select'?'active':'plain','',false,mode=='Select')+btn('Erase','Erase','erase',mode=='Erase'?'active':'plain','',false,mode=='Erase')+(sel?btn('Build','Done','check','confirm'):'')+'</div></div>'
+}
+let info=sel?'<b>'+parts[selected]+' selected.</b> Choose a material to replace it.':mode=='Erase'?'<b>Erase.</b> Tap a piece to remove it. Undo brings it back.':mode=='Select'?'<b>Select.</b> Tap a piece to change its material.':empty?'<b>14 m across.</b> Start with a road.':mir?'<b>Mirror is on.</b> New pieces go on both sides.':'<b>'+mat+' · '+money(prices[mat])+'/m.</b> '+(mat=='Steel'?'Stronger and heavier than wood.':mat=='Wood'?'Join two points to add a piece.':'Build the driving surface.')
+if(mir&&build&&!preview&&(!parts[22]||!parts[25])&&parts[21])info='<b>Mirror is on.</b> Each new piece has a twin.';if(toast)info=toast
+html+='<div class="helper" role="status">'+ico(mode=='Build'&&mir?'mirror':mode.toLowerCase())+'<div>'+info+'</div>'+lay+'</div>'
+if(sel||mir&&preview&&build&&(!parts[22]||!parts[25])){
+let idx=sel?selected:22,[a,b,d,e]=edges[idx], pos=Math.max(isC?305:121,Math.min(w-121,cam.x((a+d)/2)))
+let qty=[22,25].filter(j=>!parts[j]).length,tag=sel?parts[idx]+' &nbsp;·&nbsp; '+(+lengthOf(idx).toFixed(2))+' m <span>'+money(prices[parts[idx]]*lengthOf(idx))+'</span>':qty+' × '+mat.toLowerCase()+'<span>+'+money(qty*prices[mat]*2)+'</span>'
+html+='<div class="costTag" style="left:'+pos+'px;top:'+(cam.y(Math.max(b,e))-72)+'px">'+tag+'</div>'
+}
+if(mir&&preview&&build&&(!parts[22]||!parts[25]))html+='<div class="message">'+ico('mirror')+'<div>Tap a preview to add '+(!parts[22]&&!parts[25]?'both':'it')+'. &nbsp; <b>'+money(5550-amount-[22,25].filter(j=>!parts[j]).length*2*prices[mat])+' left after placing</b></div>'+btn('cancel','Cancel','','plain')+'</div>'
+if(pop)html+=panel()
+game.innerHTML=html
+$('#note').innerHTML='<b>Try it.</b> '+({start:'Lay the road, then choose Wood.',build:'Turn on Mirror and tap either gap in the top beam. Tap the preview, then Undo.',mirror:'Tap a preview, then Undo. Try Cancel to keep Mirror on.',pick:'Tap a wooden piece, then choose Steel.',edit:'Choose Steel. Check the budget, then Undo.',erase:'Remove a piece, then Undo.',hint:'Compare Help with revealing a Hint.'}[stage.value])
+}
+function panel(){
+let title='',copy=''
+if(pop=='levels'){title='Level 3 · Stronger stuff';copy='<p>Get the car across 14 metres. Keep the bridge within 1 metre above or below the road.</p><p>Budget <b>$5,550</b> · '+parts.filter(Boolean).length+' pieces</p><p>Level navigation is outside this prototype.</p>'}
+if(pop=='help'){title='How to use the tools';copy='<p><b>Change one piece</b><br>Choose Select, tap a piece and choose its new material.</p><p><b>Mirror</b><br>Preview two pieces. Undo removes the pair together.</p><p><b>Mix materials</b><br>Steel is stronger and heavier. It costs three times as much per metre as wood.</p> '+btn('pick','Try replacing a piece','','confirm')}
+if(pop=='hint'){title='Puzzle hints';copy='<p>Four steps, from a nudge to a guide. The first two keep your stars.</p>'+(shown?'<p><b>Hint 1</b><br>Which pieces carry the load when the car reaches the middle?</p>':'')+(shown==2?'<p><b>Hint 2</b><br>Can you mix two materials to stay under budget?</p>':'')+(shown<2?btn('reveal','Reveal hint '+(shown+1)+' of 4','','confirm'):'<p>Guides 3 and 4 mark the attempt as assisted. Guides are outside this preview.</p>')}
+if(pop=='view'){title='More options';copy='<p>Budget '+money(amountForPanel())+' of $5,550<br>'+parts.filter(Boolean).length+' pieces · Cable locked</p>'+btn('grid',grid?'Hide grid':'Show grid','view','plain')+btn('speed','Test speed · '+(speed==1?'1×':'¼×'),'','plain')+btn('clear','Clear bridge','erase','plain')}
+if(pop=='clear'){title='Clear the bridge?';copy='<p>Undo restores your pieces.</p>'+btn('keep','Keep road','','plain')+btn('remove','Clear all','','confirm')}
+if(pop=='analysis'){title='Force Analysis';copy='<p>This opens the ordinary load view. Show how close each piece is to its limit first. Offer pulling, squeezing and joint diagrams on request.</p><p>Analysis is outside this toolbar prototype.</p>'}
+if(pop=='test'){title='Ready to test';copy='<p>Here the editing tools would give way to Pause, Slow motion and Back to build.</p><p>This toolbar prototype does not run the simulation.</p>'+btn('close','Back to build','','confirm')}
+return '<aside class="popover"><header><h2>'+title+'</h2>'+btn('close','','close','square plain','Close')+'</header>'+copy+'</aside>'
+}
+function amountForPanel(){return cost()}
+function save(){undo.push(parts.slice());redo=[]}
+function act(key,edge){
+toast='';let prev=pop;pop=''
+if(edge!==undefined){let i=+edge
+if(mode=='Select'){selected=selected===i?null:i}
+else if(mode=='Erase'){save();parts[i]=null}
+else if(!parts[i]&&!preview){if(mir)preview=true;else {save();parts[i]=mat;toast='<b>Placed one piece.</b> Undo reverses this placement.'}}
+else if(!parts[i]){save();preview=false;[22,25].forEach(j=>{if(!parts[j])parts[j]=mat});toast='<b>Placed.</b> Undo reverses this placement.'}
+else toast='To replace this piece, choose <b>Select</b> first.'
+}else if(['view','clear','hint','help','test','analysis','levels'].includes(key))pop=prev==key?'':key
+else if(key=='pick'){mode='Select';selected=null}
+else if(key=='reveal'){shown=Math.min(2,shown+1);pop='hint'}
+else if(key=='grid'){grid=!grid;pop='view'}
+else if(key=='speed'){speed=speed==1?.25:1;pop='view'}
+else if(key=='remove'||key=='keep'){preview=false;save();parts=parts.map(m=>m=='Road'&&key=='keep'?m:null);selected=null;mode='Build';mir=false}
+else if(key=='cancel')preview=false;else if(key=='lay'){save();parts.fill('Road',0,7);mode='Build';selected=null;mat='Wood';toast='<b>Road in place.</b> Choose a material to add supports.'}
+else if(key=='mirror'){mir=!mir;preview=false;mode='Build';selected=null}
+else if(key in prices){
+if(selected!==null){if(parts[selected]!==key){save();parts[selected]=key;toast='<b>Changed to '+key.toLowerCase()+'.</b> Undo restores the previous material.'}}
+else {mode='Build';mat=key}}
+else if(['Build','Select','Erase'].includes(key)){mode=key;selected=null;if(mode!=='Build'){mir=false;preview=false}}
+else if(key=='undo'||key=='redo'){let [from,to]=key=='undo'?[undo,redo]:[redo,undo];if(from.length){preview=false;to.push(parts);parts=from.pop();if(selected!==null&&!parts[selected])selected=null}}
+render()
+}
+game.addEventListener('click',e=>{const n=e.target.closest('[data-key],[data-edge]');if(n){let k=n.dataset.key,id=n.dataset.edge;act(k,id);if(e.detail===0){(game.querySelector(pop?'.popover button':k?'[data-key="'+k+'"]':'[data-edge="'+id+'"]'))?.focus()}}else if(!e.target.closest('.popover')){pop='';selected=null;toast='';render()}})
+document.addEventListener('keydown',e=>{if(e.target.tagName=='SELECT')return
+if(e.key=='Escape'){if(pop)pop='';else if(selected!=null)selected=null;else if(preview)preview=false;else mir=false;render();return}
+if(e.key=='Enter'&&e.target.dataset.edge!==undefined)act('',e.target.dataset.edge)
+let key=({b:'Build',e:'Erase',v:'Select',m:'mirror',f:'analysis',t:'test'})[e.key.toLowerCase()]
+if(e.ctrlKey||e.metaKey)key=e.key=='z'?'undo':e.key=='y'?'redo':null
+if(key&&!pop){e.preventDefault();act(key)}})
+preset('build')
+</script></html>
