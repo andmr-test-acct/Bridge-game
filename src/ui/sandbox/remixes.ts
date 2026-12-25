@@ -30,7 +30,7 @@ export function mountRemixes(root: HTMLElement, game: Game) {
   const panel = el('dialog', { class: 'remixes' });
   const notice = el('div', { class: 'remix-warning', role: 'alert' });
   const list = el('div', { class: 'remix-list' });
-  const warning = el('p', { role: 'alert' });
+  const warning = el('p', { id: 'remix-list-warning', role: 'alert' });
   const heading = el('h1', { id: 'sandbox-heading' }, 'Sandbox');
   const choices = el('div', { class: 'sandbox-choices' });
   const free = button('sandbox-free', 'Free build', () => game.openSandbox(), 'primary');
@@ -49,10 +49,12 @@ export function mountRemixes(root: HTMLElement, game: Game) {
   let caller: HTMLElement | null = null;
   let chooser: HTMLElement | null = null;
   let shown = game.screen;
-  const opens = new Map<string, HTMLButtonElement>();
+  const rowAction = (id: string, selector = '') => list.querySelector<HTMLButtonElement>(
+    `[data-save-id="${CSS.escape(id)}"] button${selector}`);
   const navigation = sandboxHistory(game, () => caller && chooser ? 2 : panel.open ? 1 : 0, dismiss);
 
   function cancel() {
+    if (game.screen !== 'sandbox') return;
     if (panel.open) {
       dismiss();
       navigation.save();
@@ -64,6 +66,7 @@ export function mountRemixes(root: HTMLElement, game: Game) {
     cancel();
   });
   function keys(e: KeyboardEvent) {
+    e.stopPropagation();
     if (e.key === 'Escape') {
       e.preventDefault();
       if (!e.repeat) cancel();
@@ -148,8 +151,7 @@ export function mountRemixes(root: HTMLElement, game: Game) {
         const focusId = source ? id : (next as HTMLElement | null)?.dataset.saveId;
         refresh(result.ok ? '' : result.reason);
         close();
-        const target = focusId && list.querySelector<HTMLElement>(
-          `[data-save-id="${CSS.escape(focusId)}"] ${source ? 'button:nth-of-type(2)' : 'button'}`);
+        const target = focusId && rowAction(focusId, source ? ':nth-of-type(2)' : '');
         (target || (id ? free : remix)).focus();
         navigation.save();
       }
@@ -201,13 +203,13 @@ export function mountRemixes(root: HTMLElement, game: Game) {
   function refresh(message = '') {
     const { saves, reason } = store?.load() ?? { saves: [], reason: "Sandbox saves can't be used here." };
     list.replaceChildren();
-    opens.clear();
     warn(message || reason || '');
     const locked = !store || reason === readOnly;
     const eligible = catalogue(view).length > 0;
     remix.disabled = locked || !eligible;
+    remix.setAttribute('aria-describedby', locked ? warning.id : eligibility.id);
     setText(eligibility, 'A level you’ve cleared. Your campaign stays unchanged.' +
-      (locked ? ' ' + reason : eligible ? '' : ' Earn a star first. Help counts too.'));
+      (!locked && !eligible ? ' Earn a star first. Help counts too.' : ''));
     if (!reason && !saves.length) list.append(el('p', {}, 'No remixes yet.'));
     saves.sort((a, b) => changedAt(b) - changedAt(a) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     order.hidden = !saves[0]?.name;
@@ -221,9 +223,7 @@ export function mountRemixes(root: HTMLElement, game: Game) {
           apply, { id, source })));
       };
       if (name !== undefined) {
-        const openButton = action('Open', () => open(id), true);
-        opens.set(id, openButton);
-        row.append(openButton);
+        row.append(action('Open', () => open(id), true));
         if (!locked) addEdit('Rename', value => store!.rename(id, value), save);
       }
       if (!locked) addEdit('Delete', () => store!.remove(id));
@@ -257,9 +257,11 @@ export function mountRemixes(root: HTMLElement, game: Game) {
       if (shown !== game.screen) {
         if (game.screen === 'sandbox') {
           refresh();
-          const target = shown === 'build' && game.place.kind === 'sandbox-save' ? opens.get(game.place.saveId) : free;
+          list.scrollTop = 0;
+          const target = shown === 'build' && game.place.kind === 'sandbox-save' ? rowAction(game.place.saveId, '.primary') : free;
           (target ?? free).focus();
         } else if (shown === 'sandbox') {
+          warn('');
           close();
           if (game.screen === 'menu') root.querySelector<HTMLElement>('[data-testid=menu-sandbox]')?.focus();
         }

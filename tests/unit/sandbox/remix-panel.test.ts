@@ -13,7 +13,7 @@ test('Escape, repeated Escape and Tab stay within the current layer', () => {
   vi.stubGlobal('history', { back });
   vi.stubGlobal('document', { createElement: (tag: string) => new FakeElement(tag) });
   const ui = mountRemixes(root as unknown as HTMLElement, {} as Game);
-  const panel = Object.assign(root.children[0], { querySelectorAll: () => [first, last] });
+  const panel = Object.assign(root.children[1], { querySelectorAll: () => [first, last] });
   const stopPropagation = vi.fn();
   const press = (key: string, props = {}) => panel.dispatch('keydown', { key, stopPropagation, ...props });
   press('Tab', { target: last });
@@ -28,6 +28,6 @@ test('Escape, repeated Escape and Tab stay within the current layer', () => {
   expect(back).not.toHaveBeenCalled();
   panel.dispatch('cancel');
   expect(back).not.toHaveBeenCalled();
-  expect(ui.back()).toBe(false);
+  expect(ui.back(null)).toBe(false);
   ui.dispose();
 });
