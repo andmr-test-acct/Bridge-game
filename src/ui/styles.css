@@ -1136,7 +1136,7 @@
   font-size: 13px;
 }
 
-#ui .replay-explain-slot {
+#ui .replay-fix-slot {
   display: inline-flex;
   min-width: 44px;
   min-height: 1px;
@@ -1324,73 +1324,18 @@
   font-size: 13px;
 }
 
-/* ---- Explanations (M9) ---- */
-#ui .explain-panel {
-  position: fixed;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  overflow-y: auto;
-  background: rgba(255, 255, 255, 0.97);
-  border-left: 1px solid #d5dbe5;
-  font-size: 13px;
-  pointer-events: auto;
-  z-index: 17;
-}
-
-#ui .explain-panel h2 {
-  margin: 0;
-  font-size: 18px;
-}
-
-#ui .explain-panel h3 {
-  margin: 6px 0 0;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-#ui .explain-panel p {
-  margin: 0;
-}
-
-#ui .card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-#ui .card-context {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-#ui .card-fix {
-  margin: 0;
-  padding-left: 18px;
-}
-
-#ui .card-fix li {
-  margin-bottom: 4px;
-}
-
-#ui .explain-panel .primary {
-  align-self: flex-start;
-}
-
-/* The result panel and the replay bar take the width left of the open side panel. */
-#ui.explain-open .result-backdrop {
-  right: calc(var(--explain-w, 320px) + 20px);
-}
-
-#ui.explain-open .result-panel {
-  max-width: calc(100% - 32px);
-}
-
-#ui.explain-open .replay-bar {
-  right: calc(var(--explain-w, 320px) + 20px);
-}
+/* ---- Help me fix it (M23): the strip along the bottom. ---- */
+#ui .fix-panel { position: fixed; z-index: 17; box-sizing: border-box; padding: 7px 12px; overflow-y: auto; pointer-events: auto; }
+#ui .fix-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#ui .fix-head b { font-size: 16px; font-weight: 800; margin-right: 4px; }
+#ui .fix-head i { flex: 1; }
+#ui .fix-body { display: flex; align-items: center; gap: 12px; min-height: 76px; margin-top: 4px; }
+#ui .fix-body > div:first-child { flex: 1; }
+#ui .fix-body button { flex: none; }
+#ui .fix-panel h2 { margin: 0; font-size: 19px; font-weight: 800; }
+#ui .fix-panel p { margin: 2px 0 0; font-size: 16px; line-height: 1.3; }
+#ui .fix-physics { border-top: 2px solid var(--tint); }
+#ui .fix-panel .fix-physics p { margin-top: 6px; font-size: 14px; }
 
 /* ---- Why this works and the compare view (M9) ---- */
 #ui .why-section {
@@ -1492,12 +1437,8 @@
 
 /* Selectable text (AC-M13-21, decision 18): panel text can be selected and copied. The canvas, buttons, toolbar,
    HUD and tiles stay unselectable (AC-M12-14). */
-#ui .card-context,
-#ui .card-title,
-#ui .card-what,
-#ui .card-why,
-#ui .card-physics,
-#ui .card-fix li,
+#ui .fix-panel h2,
+#ui .fix-panel p,
 #ui .hint-item p,
 #ui .why-section p,
 #ui .why-facts li,
@@ -1515,10 +1456,6 @@
   -webkit-user-select: text;
 }
 
-#ui .physics-toggle {
-  align-self: flex-start;
-  font-weight: 600;
-}
 
 /* ---- The left rail and the hint panel's "More below" (M13, AC-M13-01, 05) ---- */
 #ui .left-rail {
@@ -1630,33 +1567,7 @@
   gap: 0 8px;
 }
 
-/* The result panel's compact form, while the explanation is open: title, stars and buttons in one row (AC-M13-14). */
-#ui .result-panel[data-compact='true'] {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 4px 12px;
-}
-
-#ui .result-panel[data-compact='true'] .result-left {
-  flex: 0 1 auto;
-}
-
-#ui .result-panel[data-compact='true'] .result-right {
-  flex: 1 1 auto;
-}
-
-#ui .result-panel[data-compact='true'] .result-actions {
-  flex-wrap: nowrap;
-  justify-content: flex-end;
-}
-
-#ui .result-panel[data-compact='true'] .result-actions button {
-  padding: 3px 7px;
-  white-space: nowrap;
-}
-
-/* The row's buttons keep their natural size, Explain included (AC-M13-14). */
+/* The row's buttons keep their natural size (AC-M13-14). */
 #ui .result-actions button {
   flex: 0 0 auto;
 }
@@ -1664,7 +1575,7 @@
 /* ---- Panels, bars and the toast (M14e1, AC-M14-30). Each border pixel comes out of the padding, so no box changes size. ---- */
 #ui .level-note,
 #ui .hint-panel,
-#ui .explain-panel,
+#ui .fix-panel,
 #ui .result-panel,
 #ui .replay-bar,
 #ui .fbd-panel,
@@ -1679,7 +1590,6 @@
 
 #ui .level-note { padding: 5px 9px; }
 #ui .hint-panel { padding: 2px 6px; }
-#ui .explain-panel { padding: 8px 12px; }
 #ui .fbd-panel { padding: 7px 11px; }
 #ui .replay-bar { padding: 7px 9px; }
 #ui .result-panel { padding: 5px 11px; }
@@ -1751,8 +1661,7 @@
 }
 #ui .level-title,
 #ui [data-testid='result-title'],
-#ui [data-testid='result-title'] > *,
-#ui .card-title {
+#ui [data-testid='result-title'] > * {
   font-weight: 800;
 }
 

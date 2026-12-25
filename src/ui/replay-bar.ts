@@ -5,6 +5,7 @@ import { STRESS_COLOURS } from '../render/stress-colours';
 import { replayClockText } from './replay-view';
 import { setText } from './set-text';
 import { iconise } from './chrome';
+import { FIX_WORDS } from '../learning/fix-words';
 import { el } from './dom';
 
 /** Colour of the `result` mark on the scrubber: dark grey. */
@@ -48,10 +49,13 @@ export function mountReplayBar(root: HTMLElement, game: Game, leave: (to: 'resul
   const toBuild = button('replay-build', 'Back to build', 'Back to building, with the design as it was', () => leave('build'));
   toBuild.classList.add('primary');
   const banner = el('div', { class: 'failure-banner replay-banner', 'data-testid': 'replay-banner', role: 'status' });
-  // The Explain button (M9, AC-M9-13). The slot keeps its width when the button is hidden (AC-M7-11).
-  const explainSlot = el('span', { class: 'replay-explain-slot', 'data-testid': 'replay-explain-slot' });
-  const explain = button('replay-explain', 'Explain', 'Why did it fail? A short explanation, and what to try', () => game.explain());
-  explainSlot.append(explain);
+  // Help me fix it (M23, AC-M23-40). The slot keeps its width when the button is hidden (AC-M7-11).
+  const fixSlot = el('span', { class: 'replay-fix-slot', 'data-testid': 'replay-fix-slot' });
+  const fixButton = button('replay-fix', FIX_WORDS.name, 'What happened, and what to try', () => {
+    leave('result');
+    game.showFix();
+  });
+  fixSlot.append(fixButton);
 
   const track = el('div', { class: 'replay-track' });
   const scrubber = el('input', { type: 'range', min: '0', max: '0', step: '1', value: '0', 'data-testid': 'replay-scrubber', 'aria-label': 'Replay position' });
@@ -70,7 +74,7 @@ export function mountReplayBar(root: HTMLElement, game: Game, leave: (to: 'resul
   });
 
   const controls = el('div', { class: 'replay-controls' });
-  controls.append(pause, play, slow, back, forward, prevMark, jump, nextMark, clock, legend, explainSlot, close, toBuild);
+  controls.append(pause, play, slow, back, forward, prevMark, jump, nextMark, clock, legend, fixSlot, close, toBuild);
   bar.append(banner, controls, track);
   root.append(bar);
 
@@ -93,8 +97,7 @@ export function mountReplayBar(root: HTMLElement, game: Game, leave: (to: 'resul
     jump.hidden = !player.failureMark;
     prevMark.disabled = player.previousMarkFrame === null;
     nextMark.disabled = player.nextMarkFrame === null;
-    explain.hidden = !game.canExplain;
-    explain.setAttribute('aria-pressed', String(!!game.explanation));
+    fixButton.style.visibility = game.canFix ? '' : 'hidden';
     banner.hidden = !view.banner;
     setText(banner, view.banner ?? '');
 

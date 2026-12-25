@@ -4,6 +4,7 @@
 import { inSandbox, type Game } from '../game';
 import { mountRemixes } from './sandbox/remixes';
 import { assistedLine } from '../learning/hints';
+import { FIX_WORDS } from '../learning/fix-words';
 import { ALL_LEVELS, packLabelOf, packOf } from '../levels/packs';
 import { levelTitle } from './level-title';
 import { setText } from './set-text';
@@ -51,7 +52,9 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   // Result panel over the frozen scene; the backdrop counts as "Back to build".
   const backdrop = el('div', { class: 'result-backdrop', 'data-testid': 'result-backdrop' });
   backdrop.addEventListener('click', (e) => {
-    if (e.target === backdrop && !game.cardView && game.bookPack === null) game.leaveResult('back');
+    if (e.target !== backdrop || game.cardView || game.bookPack !== null) return;
+    if (game.fixStep) game.fixBack();
+    else game.leaveResult('back');
   });
   const panel = el('div', { class: 'result-panel', 'data-testid': 'result-panel', role: 'dialog', 'aria-label': 'Result' });
   const title = el('h2', { 'data-testid': 'result-title' });
@@ -76,16 +79,18 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const packLabelEl = el('div', { 'data-testid': 'result-pack-label', class: 'pack-label' });
   const thresholds = el('div', { 'data-testid': 'result-thresholds', class: 'result-thresholds' });
   const banner = el('div', { 'data-testid': 'failure-banner', class: 'failure-banner', role: 'alert' });
-  const explain = button('result-explain', 'Explain', () => game.explain());
-  explain.title = 'Why did it fail? A short explanation, and what to try';
+  const fixButton = button('result-fix', FIX_WORDS.name, () => game.showFix());
+  fixButton.title = 'What happened, and what to try';
   const actions = el('div', { class: 'result-actions' });
   const back = button('result-back', 'Back to build', () => game.leaveResult('back'), 'primary');
   const next = iconise(button('result-next', 'Next level', () => game.leaveResult('next')));
-  // After a pass with a next level, Next level is the main button (AC-M13-14); otherwise Back to build is.
+  // After a pass with a next level, Next level is the main button (AC-M13-14); after a test that didn't pass, Help me fix it (AC-M23-40);
+  // otherwise Back to build.
   const setPrimary = (forward: boolean, book = false) => {
     next.classList.toggle('primary', forward);
     bookBtn.classList.toggle('primary', book);
-    back.classList.toggle('primary', !forward && !book);
+    fixButton.classList.toggle('primary', game.canFix);
+    back.classList.toggle('primary', !forward && !book && !game.canFix);
   };
   // The real bridge behind a passed world level, and at the pack's last level the main button (M18b1, AC-M18-17, AC-M18-18).
   const about = button('result-about-bridge', 'About the real bridge', () => game.openCard(game.level.id, 'result'));
@@ -102,7 +107,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
     const key = `${withAbout}|${withBook}`;
     if (key === actionsKey) return;
     actionsKey = key;
-    actions.replaceChildren(next, ...(withBook ? [bookBtn] : []), back, ...(withAbout ? [about] : []), explain, replay, toLevels);
+    actions.replaceChildren(next, ...(withBook ? [bookBtn] : []), back, ...(withAbout ? [about] : []), fixButton, replay, toLevels);
   };
   placeActions(false, false);
   // Two columns, so that the panel fits the bottom band (AC-M13-01): the result on the left, what to do on the right.
@@ -132,7 +137,8 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       e.preventDefault();
       e.stopImmediatePropagation();
     } else if (game.result) {
-      game.leaveResult('back');
+      if (game.fixStep) game.closeFix();
+      else game.leaveResult('back');
       e.preventDefault();
       e.stopImmediatePropagation();
     }
@@ -155,7 +161,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
     const r = game.screen === 'build' ? game.result : null;
     if (!r) starsFor = null;
     backdrop.hidden = !r || !!game.replay;
-    panel.hidden = backdrop.hidden;
+    panel.hidden = backdrop.hidden || !!game.fixStep; // the strip takes its place (AC-M23-41)
     if (r) {
       setText(titleLevel, levelTitle(game.place, game.level, ALL_LEVELS));
       const packLabel = game.place.kind === 'level' ? packLabelOf(game.level.id) : null;
@@ -165,9 +171,6 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       packOpened.hidden = !r.packOpened;
       setText(titleStatus, r.passed ? 'Passed!' : r.overBudgetBy !== null && r.outcome === 'win' ? `Not passed — over budget by ${money(r.overBudgetBy)}` : 'Not passed');
       title.dataset.passed = String(r.passed);
-      // Compact form while the explanation is open: the title, the stars and the buttons in one row (AC-M13-14).
-      const compact = !!game.explanation;
-      panel.dataset.compact = String(compact);
       // After a loss there's no star row (AC-M13-15).
       stars.hidden = !r.thresholds || r.outcome === 'lose';
       const states = game.resultStarStates();
@@ -184,27 +187,26 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
         if (fresh && r.passed && !stars.hidden) popIn(row);
       }
       const outlined = states.includes('assisted');
-      assistedNote.hidden = compact || !(r.passed && r.assisted);
+      assistedNote.hidden = !(r.passed && r.assisted);
       setText(assistedNote, r.passed && r.assisted ? assistedLine(game.visitAssisted, outlined) : '');
       const sandbox = inSandbox(game.place);
-      hintsLine.hidden = compact || sandbox || r.hintsUsed === 0;
+      hintsLine.hidden = sandbox || r.hintsUsed === 0;
       setText(hintsLine, hintsLine.hidden ? '' : `Hints used: ${r.hintsUsed} of 4`);
       setText(costLine, r.overBudgetBy !== null ? `Cost ${money(r.cost)}, over budget by ${money(r.overBudgetBy)}` : `Cost ${money(r.cost)}`);
-      costLine.hidden = compact;
-      bestLine.hidden = compact || !game.bestLine;
+      bestLine.hidden = !game.bestLine;
       setText(bestLine, game.bestLine);
       bestLine.classList.toggle('new', game.bestLine.startsWith('New best!'));
       const haveBadge = game.engineerLine.startsWith('Engineer');
-      engineerLine.hidden = compact || !game.engineerLine;
+      engineerLine.hidden = !game.engineerLine;
       setText(engineerLine, game.engineerLine);
       engineerLine.classList.toggle('new', haveBadge);
       // Drawn once, and on the page only while it shows.
-      if (compact || !haveBadge) badgePicture.remove();
+      if (!haveBadge) badgePicture.remove();
       else if (!badgePicture.isConnected) left.append(badgePicture);
       // The engineer's line takes the place of the two-star target (AC-M17-37).
-      thresholds.hidden = compact || !r.thresholds;
+      thresholds.hidden = !r.thresholds;
       setText(thresholds, r.thresholds ? `${game.engineerLine ? '' : `★★ at ${money(r.thresholds.two)} or less\n`}★★★ at ${money(r.thresholds.three)} or less` : '');
-      banner.hidden = compact || !r.banner;
+      banner.hidden = !r.banner;
       setText(banner, r.banner ?? '');
       next.hidden = !r.canGoNext;
       if (r.canGoNext) setLabel(next, `Next level: ${game.nextLevelName}`);
@@ -215,8 +217,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
         focusedFor = r;
         if (r.canGoNext && !game.replay) queueMicrotask(() => next.focus());
       }
-      explain.hidden = !game.canExplain;
-      explain.setAttribute('aria-pressed', String(!!game.explanation));
+      fixButton.hidden = !game.canFix;
     }
   };
   update();

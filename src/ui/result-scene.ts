@@ -8,6 +8,9 @@ import { failureHighlight, type ReplayHighlight } from './replay-view';
 
 export type ResultSceneKind = 'failure' | 'left-road' | 'end';
 
+/** Rewatch starts this many frames (1.5 s) before the moment. */
+const REWATCH_FRAMES = 90;
+
 export interface ResultSceneInfo {
   kind: ResultSceneKind;
   frame: number;
@@ -39,6 +42,49 @@ export class ResultScene {
       this.pendingKind = 'left-road';
     }
     if (this.target !== null) this.pending = probe;
+  }
+
+  /** Where Rewatch stops: the moment on show, or the run's last frame. Null until it has played. */
+  private rewatchTo: number | null = null;
+
+  /**
+   * Rewatch (M23, AC-M23-47): from 1.5 s before the moment, at quarter speed, to it. Without `play` it shows the moment
+   * itself, still (Reduce Motion).
+   */
+  rewatch(play: boolean): void {
+    this.work();
+    const p = (this.player ??= new ReplayPlayer(this.session.replaySource));
+    const to = (this.rewatchTo = this.target ?? p.lastFrame);
+    p.pause();
+    p.seek(play ? to - REWATCH_FRAMES : to);
+    if (play) p.slowMotion();
+  }
+
+  /** Move Rewatch on by this much real time; true while it plays. */
+  advance(seconds: number): boolean {
+    const p = this.player;
+    if (!p?.playing) return false;
+    p.advance(seconds);
+    if (p.frame >= this.rewatchTo!) {
+      p.pause();
+      p.seek(this.rewatchTo!);
+    }
+    return true;
+  }
+
+  /** The moment again, still: every other step, and the result, show it. */
+  moment(): void {
+    this.work();
+    if (this.rewatchTo === null) return;
+    this.player!.pause();
+    this.player!.seek(this.rewatchTo);
+    this.rewatchTo = null;
+    if (this.kind === 'end') this.player = null; // the run's own simulation is there already
+  }
+
+  get rewatching(): { frame: number; to: number; playing: boolean; speed: number } | null {
+    const p = this.player;
+    return p && this.rewatchTo !== null ? { frame: p.frame, to: this.rewatchTo, playing: p.playing, speed: p.speed } : null;
   }
 
   /** True once the scene shows its frame. */

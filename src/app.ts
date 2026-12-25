@@ -26,7 +26,7 @@ import { mountIntroPanel, type IntroPanel } from './ui/intro-panel';
 import { mountDemoPanel, type DemoPanel } from './ui/demo-panel';
 import { mountHelpPanel, type HelpPanel } from './ui/help-panel';
 import { mountClearDialog, type ClearDialog } from './ui/clear-dialog';
-import { mountExplainPanel, type ExplainPanel } from './ui/explain-panel';
+import { mountFixPanel, type FixPanel } from './ui/fix-panel';
 import { mountCompareView, type CompareView } from './ui/compare-view';
 import { mountScreens, type Screens } from './ui/screens';
 import { mountBridgeCard, type BridgeCardView } from './ui/bridge-card';
@@ -34,6 +34,9 @@ import { mountReplayBar, type ReplayBar } from './ui/replay-bar';
 import { ALL_LEVELS } from './levels/packs';
 import { Progress } from './storage/progress';
 import type { Screen, Place } from './game';
+import type { Vec2 } from './core/geometry';
+import { anchorSizePx } from './render/looks';
+import { drawnVehicles } from './render/vehicle-looks';
 
 export interface App {
   game: Game;
@@ -101,6 +104,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       camera.setView({ center: c.center, zoom: c.zoom });
     },
   };
+  game.reducedMotion = () => sceneryEnv().reducedMotion;
   const camera = new Camera({ minZoom: 5, maxZoom: 400 });
   let dirty = true;
   let needsFit = true;
@@ -138,7 +142,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   // Framing (AC-M13-02): the scene of interest in the free scene rectangle, re-framed when the free space changes
   // unless you have moved the camera since the last framing.
   let autoFrame = true;
-  let framed: { x: number; y: number; zoom: number } | null = null;
+  type View = { x: number; y: number; zoom: number };
+  let framed: View | null = null;
   let lastFree: ScreenRect | null = null;
   // The bottom edge of a level's card (M23), or 0.
   let lastCover = 0;
@@ -174,7 +179,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const updatePanels = () => {
     toolbar?.update();
     hintPanel?.update();
-    explainPanel?.update();
+    fixPanel?.update();
     compareView?.update();
     panel?.update();
     introPanel?.update();
@@ -185,10 +190,55 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     replayBar?.update();
     guidePanel?.update(); // last: it outlines controls the others have just drawn
   };
+  // Help me fix it's strip covers nothing that matters (M23, AC-M23-41): the view moves up if it has to, and goes back on Close.
+  let lift: { view: ReturnType<Camera['snapshot']>; framed: View | null; points: { p: Vec2; below: number }[]; top: number } | null = null;
+  /** What the strip mustn't cover, as world points, each with the room it needs below it (px). */
+  const mustShow = (): { p: Vec2; below: number }[] => {
+    const sim = game.resultScene!.player?.sim ?? game.test!.sim;
+    const out = drawnVehicles(game, camera, 'test').flatMap((v) => v.box.map((q) => ({ p: camera.screenToWorld(q), below: 4 })));
+    const fixed = game.editor.positions();
+    const at = (id: string, below: number) => {
+      const p = sim.nodes.includes(id) ? sim.position(id) : fixed.get(id);
+      if (p) out.push({ p, below });
+    };
+    const { marks } = game.fix!;
+    const failure = game.result!.failure;
+    for (const id of [...(marks?.ids ?? []), failure?.memberId, failure?.anchorId]) {
+      if (!id) continue;
+      const m = game.editor.design.members.find((q) => q.id === id);
+      if (m) [m.a, m.b].forEach((end) => at(end, 18));
+      // A support reaches down to its footing and its "32 kN".
+      else at(id, anchorSizePx(camera.zoom) + 36);
+    }
+    for (const p of [marks?.from, marks?.to]) if (p) out.push({ p, below: 20 });
+    return out;
+  };
+  const keepClearOfStrip = () => {
+    const strip = game.fixStep ? opts.ui?.querySelector<HTMLElement>('.fix-panel') : null;
+    if (!strip) {
+      if (lift) {
+        if (game.result) camera.setView(lift.view);
+        framed = lift.framed;
+        lift = null;
+        dirty = true;
+      }
+      return;
+    }
+    const top = strip.getBoundingClientRect().top - 8;
+    lift ??= { view: camera.snapshot(), framed, points: mustShow(), top: NaN };
+    if (top === lift.top) return;
+    lift.top = top;
+    camera.setView(lift.view);
+    const over = Math.max(0, ...lift.points.map(({ p, below }) => camera.worldToScreen(p).y + below - top));
+    if (over) camera.setView({ center: { x: camera.center.x, y: camera.center.y - over / camera.zoom } });
+    framed = { x: camera.center.x, y: camera.center.y, zoom: camera.zoom };
+    dirty = true;
+  };
   const refresh = () => {
     syncSize();
     updatePanels();
     layoutCtl?.update();
+    keepClearOfStrip();
     // A resized viewport places the sun again (before any re-framing, which places it too).
     if (sunStale) {
       sunStale = false;
@@ -284,7 +334,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   // Mounted after the analysis bar, so the hint panel sits below it and never pushes it down over the scene.
   const hintPanel: HintPanel | null = opts.ui ? mountHintPanel(opts.ui, game) : null;
   const clearDialog: ClearDialog | null = opts.ui ? mountClearDialog(opts.ui, game) : null;
-  const explainPanel: ExplainPanel | null = opts.ui ? mountExplainPanel(opts.ui, game) : null;
+  const fixPanel: FixPanel | null = opts.ui ? mountFixPanel(opts.ui, game) : null;
   const compareView: CompareView | null = opts.ui ? mountCompareView(opts.ui, game, canvas, () => (dirty = true)) : null;
   const layoutCtl: LayoutController | null = opts.ui ? mountLayout(opts.ui, game, refreshAll) : null;
   // Browser history: each screen is a history entry, so Back goes back a screen (AC-M6-06). The replay is an entry
@@ -336,7 +386,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       toolbar?.update();
       hintPanel?.update();
       clearDialog?.update();
-      explainPanel?.update();
+      fixPanel?.update();
       compareView?.update();
       panel?.update();
       replayBar?.update();
@@ -413,6 +463,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       dirty = true;
     } else if (game.test) {
       game.test.advance(elapsed);
+      game.resultScene?.advance(elapsed); // Rewatch (M23)
       // The run has stopped: score it and show the result panel (AC-M6-13).
       if (game.test.ended && !game.result) game.finishTest();
       const scene = game.resultScene;
@@ -475,7 +526,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     flushRender() {
       // A change of the reduced-motion setting counts as a change, whether or not its event has arrived yet.
       // So does a replay: moving it only shows on the next animation frame, which may not have come yet (CI failure of AC-M14-10, 2026-12-24).
-      if (!dirty && !game.replay && sceneryEnv().reducedMotion === drawnReduced) return;
+      if (!dirty && !game.replay && !game.resultScene?.rewatching?.playing && sceneryEnv().reducedMotion === drawnReduced) return;
       render();
       dirty = false;
     },
@@ -490,7 +541,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       toolbar?.dispose();
       hintPanel?.dispose();
       clearDialog?.dispose();
-      explainPanel?.dispose();
+      fixPanel?.dispose();
       compareView?.dispose();
       panel?.dispose();
       screens?.dispose();

@@ -63,6 +63,7 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
   let seen = '';
   let seenCount = 0;
   let whySeen = false;
+  let twoAsked = game.hintAsked;
 
   // The confirmation: a modal dialog over a backdrop; a tap outside it, or Esc, cancels.
   const backdrop = el('div', { class: 'hint-backdrop', 'data-testid': 'hint-confirm-backdrop' });
@@ -218,6 +219,16 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
     if (whyNow && !whySeen && section) reveal(section);
     whySeen = whyNow;
     syncMore();
+    if (twoAsked !== game.hintAsked) {
+      // Show me a hint (M23, AC-M23-44): the rail open, at hint 2. Once the panels have their places.
+      twoAsked = game.hintAsked;
+      queueMicrotask(() => {
+        openRail();
+        const second = hintItems()[1];
+        if (second) reveal(second);
+        syncMore();
+      });
+    }
   };
   update();
   const off = game.subscribe(() => update());

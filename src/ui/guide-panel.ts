@@ -4,7 +4,7 @@ import type { Game } from '../game';
 import { leftRail } from './layout-dom';
 
 /** The controls a text names, drawn bold. */
-const NAMES = /Lay road|Test|Wood|Force Analysis|Back to build|Explain|Next level|Build|Select|Esc|Cancel|Clear/g;
+const NAMES = /Lay road|Test|Wood|Force Analysis|Back to build|Help me fix it|Next level|Build|Select|Esc|Cancel|Clear/g;
 const HEADING = "<b>Let's build your first bridge</b>";
 
 export interface GuidePanel {
@@ -35,8 +35,8 @@ export function mountGuidePanel(root: HTMLElement, game: Game): GuidePanel {
     // Out of sight behind Help, the demo and the badge's card, but keeping its place, so the view doesn't move.
     const away = game.helpOpen || game.demoShown || !!game.badgeCard;
     welcome.style.visibility = card.style.visibility = away ? 'hidden' : '';
-    // Beside a result, Explain takes the card's room; the outline stays.
-    card.hidden = !shown || greeting || !!(game.result && game.explanation) || game.compareOpen;
+    // Help me fix it has the bottom to itself; the outline stays.
+    card.hidden = !shown || greeting || !!game.fixStep || game.compareOpen;
     again.hidden = shown || !game.tourLevel; // the rail itself is away outside Build and during a run
     for (const e of root.querySelectorAll('[data-guide]')) e.removeAttribute('data-guide');
     if (!shown || greeting || away) return;

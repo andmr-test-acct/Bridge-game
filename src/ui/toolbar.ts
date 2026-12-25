@@ -209,7 +209,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     clock.style.visibility = game.replay ? 'hidden' : '';
     legend.hidden = status.hidden = !!game.replay;
     // The panel, not just the result: without the game loop's screens there's no panel, and Back to build must stay.
-    simEnd.hidden = !!game.replay || !!root.querySelector('[data-testid="result-panel"]:not([hidden])');
+    simEnd.hidden = !!game.replay || !!game.fixStep || !!root.querySelector('[data-testid="result-panel"]:not([hidden])');
     // A level outside the main pack carries its pack's title, small, under its name (M18, AC-M18-05).
     const packLabel = game.place.kind === 'level' ? packLabelOf(game.level.id) : null;
     const titleText = levelTitle(game.place, game.level, ALL_LEVELS);

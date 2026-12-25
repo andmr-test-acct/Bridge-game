@@ -31,10 +31,8 @@ fs.writeFileSync(
       exclude: [
         '../node_modules',
         ...pending.map((m) => `../tests/acceptance/${m}/**`),
-        // Replacement copies of earlier tests (tests/mNN-updates/) are written before the code they need; they are checked once their milestone is done.
-        ...pending.map((m) => `../tests/${m}-updates/**`),
-        // Slice folders hold copies a folder deeper, so their imports don't resolve. They're applied to the real tests.
-        '../tests/*-updates/slice*/**',
+        // Replacement copies of earlier tests (tests/mNN-updates/): they're applied to the real tests, and what they name may since have gone (M23).
+        '../tests/*-updates/**',
       ],
     },
     null,

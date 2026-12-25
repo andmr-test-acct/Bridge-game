@@ -58,28 +58,25 @@ export const vehicleStalled: Rule = {
     const v = ctx.lead.name;
     if (w.variant === 'slope') {
       return {
-        title: 'The road is too steep',
+        title: 'Wheels slip on a steep road',
         what: `The ${v} got stuck: road member ${w.memberId} rises ${pct(w.rise!)}%, more than the 25% a vehicle can climb.`,
         why: 'That part of the road is too steep to drive up. Vehicles can climb a slope of 1 in 4 at most.',
         physics: PHYSICS,
-        fixes: ['Flatten that part of the road so no member rises more than 25%.', 'Line the bridge up with the approach road so the climb is spread over a longer stretch.'],
       };
     }
     if (w.variant === 'step') {
       return {
-        title: 'There is a step in the road',
+        title: "Wheels can't climb a step",
         what: `The ${v} got stuck at a step and the climb back up to the road: where the road meets the bridge at x = ${num(w.x!)} m, the bridge is ${num(Math.abs(w.drop!))} m ${w.drop! > 0 ? 'lower' : 'higher'} than the road.`,
         why: "There's a step where the road meets the bridge, and the vehicle can't climb over it.",
         physics: PHYSICS,
-        fixes: ['Line the bridge up with the approach road so there is no step where they meet.', 'Flatten the first and last pieces of road, so the climb is gentle.'],
       };
     }
     return {
-      title: 'The vehicle stopped moving',
+      title: 'Wheels need a smooth road',
       what: `The ${v} stopped moving forward for ${num(ctx.level.stallSeconds ?? 5)} s.`,
       why: "The vehicle stopped and couldn't get going again. Look along the road for a steep part or a step.",
       physics: PHYSICS,
-      fixes: ['Look along the road for a slope steeper than 25% or a step where it meets the bridge.', 'Flatten that part of the road, or line it up with the approach road.'],
     };
   },
   seeIt: (ctx) => {

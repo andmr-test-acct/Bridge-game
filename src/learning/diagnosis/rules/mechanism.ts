@@ -15,21 +15,19 @@ function roadIsContinuous(ctx: Context): boolean {
 
 /** What a road with nothing holding it up is told, in place of the general advice (AC-M19-12). */
 const ROAD_CARDS = {
-  'bare-road': (vehicle: string, piece: string) => ({
-    title: 'Nothing is holding the road up',
+  'bare-road': (vehicle: string) => ({
+    title: 'Road pieces swing where they join',
     what: `Your road is a row of pieces joined end to end, and nothing holds up the joints between them. So it folds as soon as the ${vehicle} drives on.`,
     why: "Road pieces can swing where they join, like the links of a chain. Triangles can't fold, so they keep the road straight.",
-    fixes: [`Make a triangle on each road piece: join both its ends to a point above it with two ${piece} pieces.`, `Then join the tops of the triangles to each other with ${piece}.`],
   }),
-  'loose-tops': (_: string, piece: string) => ({
-    title: 'The tops of your triangles are loose',
+  'loose-tops': () => ({
+    title: "The road's joints work like hinges",
     what: 'Each triangle keeps its shape, but nothing joins one to the next. So they tip, and the road folds between them.',
     why: 'The road joints work like hinges. Joining the tops stops the triangles tipping towards each other.',
-    fixes: [`Join the top of each triangle to the next one with a ${piece} piece.`, 'Keep the tops about 1 m or more above the road: a very low bridge is squeezed too hard.'],
   }),
 };
 
-/** What their fixes build with: wood, or steel on a level without it (AC-M18-56). Stone levels keep their own card. */
+/** What joins the tops: wood, or steel on a level without it (AC-M18-56). Stone levels keep their own card. */
 const roadPiece = ({ materials }: Context['level']) => (hasStone(materials) ? null : (['wood', 'steel'] as const).find((m) => materials.includes(m)));
 
 /** Which of them this design gets, if either. A "top" is a joint off the road line whose pieces all go to the road. */
@@ -61,13 +59,12 @@ export const mechanism: Rule = {
     const free = ctx.mechanism().free;
     const road = roadCard(ctx);
     const card = {
-      title: 'Part of the bridge can fold',
+      title: "Squares fold, triangles don't",
       what: `Part of your bridge can move without stretching or squashing any member: ${free.length === 1 ? `joint ${free[0]} is` : `joints ${listAnd(free)} are`} free to move.`,
       why: `Part of your bridge can fold, like a square picture frame that can be pushed into a diamond. Triangles can't fold, so a bridge needs triangles everywhere it has to keep its shape.${hasStone(ctx.level.materials) ? STONE_FOLD : ''}`,
       physics: 'A square, or any four-sided panel with no diagonal, can fold flat, because its joints can swing without stretching or squashing any member. A triangle can\'t: its three sides fix its shape. So a bridge needs triangles wherever it has to hold its shape under load.',
-      fixes: ['Triangulate it: add a diagonal across each square so every panel is made of triangles.', 'Check the supports: a roller holds a joint up but lets it slide sideways, so something else must hold the bridge in place.'],
     };
-    return road ? { ...card, ...ROAD_CARDS[road](ctx.lead.name, roadPiece(ctx.level)!) } : card;
+    return road ? { ...card, ...ROAD_CARDS[road](ctx.lead.name) } : card;
   },
   seeIt: (ctx) => ({ kind: 'analysis', loadCase: 'self-weight', s: null, joint: null, focus: { kind: 'joints', ids: ctx.mechanism().free } }),
 };

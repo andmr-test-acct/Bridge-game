@@ -88,7 +88,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     const analysis = q('[data-testid="analysis-bar"]');
     const rail = q('.left-rail');
     const noteOrHints = building && (!!q('.level-note:not([hidden])') || shown(q('[data-testid="hint-panel"]')));
-    const explain = q('[data-testid="explain-panel"]');
+    const fix = q('[data-testid="fix-panel"]');
     const fbd = q('[data-testid="fbd-panel"]');
     const result = q('[data-testid="result-panel"]');
     const replay = q('[data-testid="replay-bar"]');
@@ -113,14 +113,14 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     }
 
     const railState: OpenState['leftRail'] = !noteOrHints ? 'closed' : rail?.dataset.collapsed === 'true' ? 'collapsed' : 'open';
-    const rightOn = building && shown(explain);
-    const base: OpenState = { topBarHeight: topH, analysisBarHeight: anaH, leftRail: railState, rightRail: rightOn, bandHeight: 0 };
+    const base: OpenState = { topBarHeight: topH, analysisBarHeight: anaH, leftRail: railState, rightRail: false, bandHeight: 0 };
 
-    // The bottom band: the free body diagram at its left, then the result panel or the replay bar.
+    // The bottom band: the free body diagram at its left, then the result panel, the replay bar or Help me fix it.
     const band = layoutRects(viewport, base).regions.find((r) => r.id === 'bottom-band')!.rect;
     const fbdOn = building && shown(fbd);
     const resultOn = building && shown(result);
     const replayOn = building && shown(replay);
+    const fixOn = building && shown(fix);
     let bandH = 0;
     const fbdW = fbdOn ? Math.min(300, band.width - 2 * INSET) : 0;
     const restX = band.x + INSET + (fbdOn ? fbdW + INSET : 0);
@@ -132,11 +132,12 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
       return e.offsetHeight;
     };
     // Measuring sets a panel to its natural height, which resets its scroll position; put it back afterwards.
-    const scrolls = [fbd, result, replay].map((e) => [e, e?.scrollTop ?? 0] as const);
+    const scrolls = [fbd, result, replay, fix].map((e) => [e, e?.scrollTop ?? 0] as const);
     const heights: number[] = [];
     if (fbdOn) heights.push(measure(fbd!, fbdW));
     if (resultOn) heights.push(measure(result!, Math.min(RESULT_MAX_W, restW)));
     if (replayOn) heights.push(measure(replay!, restW));
+    if (fixOn) heights.push(measure(fix!, restW));
     if (heights.length) bandH = Math.max(...heights) + 2 * INSET;
 
     const layout = layoutRects(viewport, { ...base, bandHeight: bandH });
@@ -152,8 +153,6 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
       rail.dataset.state = railState;
       if (railState !== 'closed') place(rail, rect('left-rail'));
     }
-    if (explain && rightOn) place(explain, rect('right-rail'));
-
     const b = rect('bottom-band');
     const maxH = Math.max(0, b.height - 2 * INSET);
     const put = (e: HTMLElement, x: number, w: number) => {
@@ -166,6 +165,13 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     if (fbdOn) put(fbd!, band.x + INSET, fbdW);
     if (resultOn) put(result!, restX, Math.min(RESULT_MAX_W, restW));
     if (replayOn) put(replay!, restX, restW);
+    if (fixOn) {
+      // Along the bottom; with The physics open it grows upwards, to half the screen at most, and scrolls inside (AC-M23-41).
+      put(fix!, restX, restW);
+      const h = Math.min(measure(fix!, restW), viewport.height / 2);
+      fix!.style.maxHeight = `${viewport.height / 2}px`;
+      fix!.style.top = `${viewport.height - INSET - h}px`;
+    }
     for (const [e, top] of scrolls) if (e && top > 0) e.scrollTop = top;
 
     // A tap beside the result panel and the other panels is Back to build: a clear layer over the whole screen, under every panel.
