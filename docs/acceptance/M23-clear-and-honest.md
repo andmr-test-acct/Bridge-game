@@ -1,6 +1,6 @@
 # M23: "Clear and honest", Acceptance Criteria
 
-**Status: approved by the user, 2026-12-25** (AC-M23-53 to 63), with the changes to earlier criteria listed below; each is now marked in its own file. Next: the failing tests, in their own chat. **Building waits for the user's go-ahead.** Written against `main` at 9209742.
+**Status: approved by the user, 2026-12-25** (AC-M23-53 to 63), with the changes to earlier criteria listed below; each is now marked in its own file. The tests are written and checked (`claude/clear-and-honest-tests`); **being built since 2026-12-25, with the user's go-ahead.** The pull request and the merge need their yes. Written against `main` at 9209742.
 **From:** the independent reviewer's *Campaign UX feedback* and *Shared decisions* (`codex/campaign-sandbox-ux-review`, 734383d). What we agreed and didn't: `docs/ideas/2026-12-campaign-review-round-2.md`.
 **Pictures** (the real game, throwaway version): `docs/design/clear-and-honest/`. Where a picture and a criterion differ, the criterion wins: the pictures still show a star target after a fall, "Unlocked" beside Change a piece, and a fill inside the circle.
 

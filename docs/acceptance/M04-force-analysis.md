@@ -62,23 +62,31 @@
 
 ## Force Analysis UI
 - **AC-M4-12** `[Browser]` (§4). Pressing the **Force Analysis** button switches the view on and off. While it's on, each member's display state reports its type (tension, compression or slack) and its utilisation. Tension is drawn in blue, compression in red, and slack in grey and dashed, with colour strength increasing with utilisation.
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* How hard? comes first, in the test's green, amber and red (AC-M23-65). Blue and red stay in Pulled or squeezed? and All the forces. White stripes mean over 90% (AC-M23-66).
 - **AC-M4-13** `[Browser]` (§4). Hovering over a member shows a tooltip with its force in kN to 1 decimal place, its capacity, and its utilisation as a whole-number percentage. The values match the solver's output.
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* this tooltip shows in All the forces. In the other two views the strip shows the piece (AC-M23-65, 69).
 - **AC-M4-14** `[Browser]` (§4). Clicking a joint opens its free body diagram panel. The panel:
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72). The diagram is a table in the strip, not a floating panel.
   - lists one arrow for each connected member, plus any applied load and any support reaction;
   - draws each arrow on the canvas in the correct direction and to scale;
   - shows ΣFx and ΣFy, each displayed as 0.00 kN.
 - **AC-M4-15** `[Browser]` (§4). The load case selector offers Self-weight, Vehicle at position (with a slider) and Worst case. Changing either the load case or the slider updates the colours and the free body diagram within 200 ms.
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72).
 - **AC-M4-16** `[Browser]` (§4). An unstable design shows the message "Structure is unstable — add bracing" and highlights the joints that are free to move. No forces are shown. *Revised by AC-M13-25 (2026-12-08):* the message is "This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.", shown first in the bar, and the rings are wider with a white halo.
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* new words, in the strip (AC-M23-70). The rings stay.
 - **AC-M4-17** `[Browser]` (§4). Editing the design while Force Analysis is open runs the analysis again automatically. Analysing never changes the design itself: the design is identical before and after.
 - **AC-M4-18** `[Browser]` (§4). Anchor reactions are drawn as arrows. Soil anchors also show their capacity and utilisation.
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72). Soft supports keep their labels in every view (AC-M23-65).
 
 ### Added after play-testing on 2026-11-20
 - **AC-M4-19** `[Browser]` (§4, §7.2). **The vehicle is shown.** In "Vehicle at position", the vehicle is drawn at the slider position, and it moves when the slider moves. The test hook reports `vehicle.wheels`, with each wheel at x = front axle x − axle offset (as in the vehicle-position convention below). A wheel on the deck sits on the road surface. A wheel on an approach road sits at the height of that end of the deck. No vehicle is shown for self-weight.
 - **AC-M4-20** `[Browser]` (§4). **Each load case says what it models.** A line of text (`analysis-explainer`) describes the current load case:
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72).
   - **Self-weight:** the bridge's own weight only.
   - **Vehicle at position:** self-weight plus the named vehicle, and how far across it is as a percentage.
   - **Worst case:** the named vehicle driven across in 0.1 m steps, with the number of positions, plus self-weight. It says that each member shows its most severe force, and states the critical position. *(2026-11-21: AC-M5-28 and 29 add what governs the critical position, and give positions as where the front wheels are across the gap.)* The vehicle is drawn at that critical position, which is also the load state used for the free body diagram and reactions.
 - **AC-M4-21** `[Browser]` (§4). **Colours spread across the actual range.** Colours are scaled to the most heavily used member in the current view:
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* this is All the forces (AC-M23-72). In Scaled too, stripes mean over 90%, whatever the shade.
   - *Revised by AC-M13-16 (2026-11-30):* this scaled mode stays the default, and a fixed "% of capacity" mode is added.
   - that member is drawn in the darkest shade;
   - a scale label (`analysis-scale`) states the utilisation the darkest shade represents, for example "Darkest = 4% of capacity";
@@ -86,6 +94,7 @@
     - *Revised 2026-12-08 (M13e build; the user agreed):* the overload note sits in its own span, `analysis-overloaded`, beside the scale label, so `analysis-scale` keeps its exact wording (AC-M13-16).
   - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* the legend reads "Blue: being pulled · Red: being squeezed · Grey: loose", with the terms in its title, and Force Analysis opens on "% of capacity" (AC-M19-14).
 - **AC-M4-22** `[Browser]` (§4). **Free body diagram direction is clear.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72).
   - Every arrow in the free body diagram is drawn with an arrowhead at least 10 px long, at the end the force points to, over a light outline.
   - Each row in the panel states the direction in words:
     - a member "pulls *joint* toward *other end*" (tension) or "pushes *joint* away from *other end*" (compression);
@@ -94,6 +103,7 @@
 
 ### Added after play-testing on 2026-11-20 (second round)
 - **AC-M4-23** `[Browser]` (§4). **Labels for what the free body diagram mentions.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72).
   - While a joint's free body diagram is open, the canvas labels:
     - the selected joint;
     - each member in the diagram, near its midpoint;
@@ -101,6 +111,7 @@
   - Labels use the same IDs as the panel, and nothing else is labelled.
   - The labels disappear when the selection clears or the view closes.
 - **AC-M4-24** `[Browser]` (§4). **Linked highlighting.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72).
   - Hovering a row of the free body diagram panel highlights that member, or that load or reaction, and its arrow on the canvas.
   - Hovering a member on the canvas highlights its row in the panel, if that member is in the diagram.
   - Moving away clears the highlight.

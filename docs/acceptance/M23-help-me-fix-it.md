@@ -145,6 +145,7 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
   - Without hints (the sandbox, custom levels) and when the bridge only cost too much, the button isn't there.
 
 - **AC-M23-45** `[Logic]` + `[Browser]`. *Revised 2026-12-25 (the user: the outlines gave the answer).* **Where.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* Open Force Analysis opens the view you used last, How hard? the first time, with the piece picked and the test's own moment (AC-M23-65, 67). After a bridge that cost too much, Where's words are those in AC-M23-71.
   - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* with a slack cable, or when nothing broke, Where says so in the words of AC-M23-53. The outline rule stays.
   - It marks only the piece that broke first. It never marks or counts the others that work hard: you find those in Force Analysis. For the other failures it marks what See it marks today: a gap, a joint, a support, a step. Over budget it marks nothing.
   - A mark is an **outline** round the piece (dark orange with a white edge), so it reads without colour. It's drawn above the pieces, follows them, and doesn't move with Reduce Motion or without.

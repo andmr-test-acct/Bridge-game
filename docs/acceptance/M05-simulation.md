@@ -55,6 +55,7 @@
 
 ## Test mode UI
 - **AC-M5-15** `[Browser]` (§5). Pressing **Test** starts the simulation. Members show live stress colours: green below 60% utilisation, yellow from 60% to 90%, and red above 90%. These thresholds can be changed in config. The colour shown for each member matches its utilisation on the current frame.
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* a piece above 90% also has white stripes (AC-M23-66). The colours and limits stay.
 - **AC-M5-16** `[Browser]` (§5). **Pause** stops simulated time. **Slow-mo** runs simulated time at 0.25× real time, within 5% over 4 s of real time. **Play** resumes normal speed.
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* Pause and Play are one button, and Play carries on at the speed you had. Slow-mo switches on and off, and doesn't start a paused test (AC-M20-30).
 - **AC-M5-17** `[Browser]` (§5). **Reset** returns to Build mode with exactly the same design as before the test (deep equality) and the same camera position.
@@ -128,6 +129,7 @@ The sandbox lets you choose which vehicle to test with. In real levels (M6 onwar
 ## Force Analysis follow-ups (added 2026-11-21, from play-testing)
 These refine the M4 Force Analysis view, prompted by trying to understand why the wood bridge can't carry the heavy truck.
 - **AC-M5-26** `[Browser]` (§4). **The free body diagram splits the applied load into its parts.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72).
   - For the selected joint, the "Applied load" row lists what makes it up, each with its size in kN:
     - **Self-weight:** half the weight of every member meeting at the joint.
     - **Each vehicle wheel pressing on the joint:** named by vehicle and axle, for example "Heavy truck, front axle" or "Truck 2, rear axle" in the convoy. A wheel between two joints shares its load between them by distance, as the solver does, and each joint lists its own share.
@@ -142,6 +144,7 @@ These refine the M4 Force Analysis view, prompted by trying to understand why th
 ## The worst case includes soil anchors (added 2026-11-21, from M7 play-testing; approved 2026-11-21)
 Found on level 2: a steel-heavy bridge pulled out soil anchor A1 in the test, but Force Analysis's worst case pointed elsewhere, because it only looked at members.
 - **AC-M5-28** `[Logic]` + `[Browser]` (§4, §7). **The worst case includes the soil anchors.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72).
   - The worst-case sweep also tracks each soil anchor's utilisation (its whole reaction ÷ its pull-out capacity, as in AC-M4-10) at every position. Rock anchors have no capacity and aren't counted.
   - The **critical position** is where the highest utilisation of any member *or* soil anchor occurs. The vehicle is drawn there, and the reactions and free body diagram show that load state (as AC-M4-16 already says).
   - The explainer names what's critical and how loaded it is, for example: "The truck is drawn where the highest load occurs (front wheels 50% across): soil anchor A1 at 103% of its pull-out capacity." For a member: "member M5 at 87% of its capacity".
@@ -150,6 +153,7 @@ Found on level 2: a steel-heavy bridge pulled out soil anchor A1 in the test, bu
   - A design whose members and anchors are all under capacity is unchanged: the critical position is still the most-loaded member's.
   - *Revised 2026-12-16 (M15):* Soft ground's new reference passes in steel (it has struts to the lower anchors), so the steel checks use the old two-anchor reference on today's level.
 - **AC-M5-29** `[Browser]` (§4). **"% across" means the same thing everywhere.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72).
   - Force Analysis, the failure banner (AC-M6-14) and the result describe the vehicle's position the same way: where its **front wheels** are, as a percentage of the gap (0% at the start of the road over the gap, 100% at its end).
   - The front wheels can be past 100% while the rear wheels are still on the bridge. Then the explainer says so: "front wheels past the far bank, rear wheels 80% across".
   - The Vehicle-at-position slider keeps its range (0 = the vehicle just coming on, 1 = just leaving), and its label shows the front wheels' position in the same words.

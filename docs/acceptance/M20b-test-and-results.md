@@ -45,6 +45,7 @@ All agreed; the numbers are the answers at the end.
 ## The Test bar
 
 - **AC-M20-28** `[Browser]` (agreed 1, 4; revises AC-M13-03, AC-M5-17, AC-M5-22, AC-M7-09). **What's in it.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the key's red swatch has stripes (AC-M23-66). Its words stay.
   - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* the outcome uses the vehicle's real state, in the words of AC-M23-53. The longest, "Everyone made it across, but it cost too much", must fit.
   - While a test runs, the toolbar and the budget aren't shown. In their place is one row, from the left: the clock ("3.2 s"), the level's title, **Fit view**, the stress key (<60%, 60–90%, >90%) and the outcome when it comes; then, at the right, **Pause**, **Slow-mo ¼×** and **Back to build**.
   - The title stays exactly where it was in the toolbar. **Back to build** is grape, and stands where Test stood.

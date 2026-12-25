@@ -8,7 +8,7 @@
 | 0 | `main` today | | | | M | 454,938 | 454,938 |
 | 1 | Clear and honest | Campaign | 3,000 | 4,500 | R | 457,938 | 459,438 |
 | 2 | Force Analysis, simple view (option B) | Campaign | 3,000 | 5,000 | R ² | 460,938 | 464,438 |
-| 3 | Toolbar (option 1) | Campaign | 1,000 | 1,500 | G | 461,938 | 465,938 |
+| 3 | Toolbar (no design yet; the user is working on it) | Campaign | 1,000 | 1,500 | G | 461,938 | 465,938 |
 | 4 | **M18c** | Campaign | 15,600 | 15,600 | E | **477,538** | **481,538** |
 | 5 | Phase 1: engine, earthquake, Destroy it, results | Sandbox | 26,000 | 38,000 | E | 503,538 | 519,538 |
 | 6 | Phase 1's "held" ending and closest-call replay | Sandbox | 1,000 | 2,000 | E ¹ | 504,538 | 521,538 |
