@@ -1,5 +1,25 @@
 # Build sessions: how the work is split
 
+## M23's play-test fixes: built on `claude/bridge-m23-build` (2026-12-25), in PR #127 (a draft); the user plays them next (AC-M23-32)
+- **What:** AC-M23-20 to 31, at the end of [M23-learn-as-you-play.md](acceptance/M23-learn-as-you-play.md). Tests first (658552d), then the build. New: `src/render/celebration.ts` (what falls, no DOM) and `src/ui/celebration.ts` (its canvas). `Game.badgeCard`, `closeBadge()` and `introRings`; the badge joins the one queue, `Game.news`. `failureLine` in `src/scoring/banner.ts` names the piece from where it is. The demo keeps to one part at a time in `demo-panel.ts`.
+- **Size:** 445,574 bytes: +4,933 on 440,641 (limit 5,000, so **67 spare**). `size-slice2.spec.ts` checks only the overall limit now.
+- **Waiting for the user** (asked through the coordinator, 2026-12-25; built with the first answer in each):
+  1. On a world level the real bridge's card waits until the badge's is closed. It changes AC-M18-17, whose file isn't changed yet. `closeBadge()` and the timer in `finishTest()`.
+  2. A flat wood piece lying along the road is called "One of the slanted pieces", as the approved table says. `pieceName()` in `banner.ts`.
+  3. With Reduce Motion the demo shows Play again, as the criterion says, though a still picture has nothing to replay. `see(again, …)` in `demo-panel.ts`.
+- **Choices made for the user, and what changes them:**
+  1. "Nearly flat" and "upright" mean within 1 in 3. `NEARLY` in `banner.ts`.
+  2. "Above" and "below the road" are measured from your own road, where it rises.
+  3. The badge on the card is 118 px (the mock-up's was 150): bigger, the card covered a piece on The canyon on a laptop.
+  4. With the gap from the engineer's cost, the result's left column is a little wider (44%, not 39.5%), so the line takes two lines, not three.
+  5. Test pressed while level 2's demo is up doesn't use up the card, which you haven't seen yet.
+  6. Undoing the first cable on level 6 brings the rings back.
+  7. A piece started never sells a pier you've bought: a press on that pier's column says "Outside the build area", as before.
+  8. The guide's outline on Next level waits with its last card, until the badge's card is closed.
+- **Known, not changed:** on level 1, a triangle top of your own at 1.5 m beside one of the guide's at 1 m is 2.06 m away, too far for wood. The guide then says to drag them closer, as it already did for tops too far apart.
+- **Checks (2026-12-25):** browser: every milestone but M10 and M11 (level calibration), and all the end-to-end files, on the finished build. Five tests failed only on the old words after a fall (M7, M14's replay bar at three sizes, WF-07); they're revised and pass. Logic: every milestone but M10 and M11. 839 unit and integration (coverage 80.57%; CI needs 80); typecheck, lint, trace. The changed screens looked at in three sizes, and with Reduce Motion. **Not run:** M10 and M11, the Determinism and Calibration workflows (no physics or level changed), a real iPad, Safari, a screen reader.
+- **Left:** the play-test (AC-M23-32), and those of slices 1 and 2.
+
 ## M23 slice 1 (unlocks and introductions): built on `claude/bridge-m23-build` (2026-12-24); play-test owed
 - **What:** AC-M23-01 to 10. New: `src/learning/intros.ts` (every card and word, as data), `src/ui/intro-panel.ts` (what shows), `src/ui/dom.ts` (`el` and `button`, which ten files had their own copy of). `Game.news` is the one queue (AC-M23-17): slice 2 adds the demo, the offer and Help to it. `Progress.hasSeen` and `see` keep `bridge-game.seen`. `app.ts`'s `frameNow` moves the view down for a card. M17a's size test checks only the overall limit.
 - **Size:** 430,195 bytes: +7,524 on `main`'s 422,671 at 68d2c25 (limit 9,500). Sharing `dom.ts` saved about 2,400 of it. For slice 2, `BEFORE_SLICE_2` is 430,195.

@@ -227,7 +227,7 @@ No others found. The build chat should check this against the tests first.
 
 # Play-test fixes
 
-**Approved by the user, 2026-12-25,** after seeing the mock-ups. They go into PR #127, which waits for the user to play them. The feedback, the brief and the pictures are on `claude/modest-pasteur-46ep1k`: `docs/ideas/2026-12-m23-playtest.md`, `docs/ideas/2026-12-m23-playtest-build.md` and `docs/design/m23-playtest/`. Where a picture and a criterion differ, the criterion wins. These words replace the ones for the same places in the tables above.
+**Approved by the user, 2026-12-25,** after seeing the mock-ups. **Built** the same day (AC-M23-20 to 31; +4,933 bytes); the play-test (AC-M23-32) is owed. They go into PR #127, which waits for the user to play them. The feedback, the brief and the pictures are on `claude/modest-pasteur-46ep1k`: `docs/ideas/2026-12-m23-playtest.md`, `docs/ideas/2026-12-m23-playtest-build.md` and `docs/design/m23-playtest/`. Where a picture and a criterion differ, the criterion wins. These words replace the ones for the same places in the tables above.
 
 ## The words
 | Where | Text |

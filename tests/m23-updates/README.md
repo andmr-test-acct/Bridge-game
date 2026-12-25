@@ -95,7 +95,7 @@ The new tests: `fixes-game.test` (the game and the words), `fixes-cards.spec` (t
 | `acceptance/m23/size-slice2.spec` | AC-M23-31 | only the overall limit |
 | `acceptance/m17/engineer-text`, `engineers-badge`, `win-panel.spec`, `win-panel-fit.spec`, `support/panel.ts`; `unit/scoring/engineer`; `e2e/wf15-results.spec` | AC-M23-23 (AC-M17-36, 37) | the gap's words, on two lines at most; WF-15 also closes the badge's card |
 | `acceptance/m19/guide-step`, `guide-fixes`, `guide-path.spec`, `guide-panel.spec` | AC-M23-22, 24 (AC-M19-17, 18, 20) | marks 1 m up; the badge's card before the guide's last |
-| `acceptance/m06/result.spec`; `unit/scoring/banner` | AC-M23-30 (AC-M6-14) | the words after a fall |
+| `acceptance/m06/result.spec`; `unit/scoring/banner`; `e2e/wf07-learn-from-failure.spec`; `acceptance/m07/frames.spec`; `acceptance/m14/chrome-panels.spec` | AC-M23-30 (AC-M6-14) | the words after a fall. They're shorter, so the replay's bar is up to 7 px less tall (AC-M14-30); its bottom edge stays |
 | `acceptance/m20/support/toolbar-labels.ts` | AC-M23-21 (AC-M20-25) | "Escape" joins the names a text may use |
 
 **Left to the build:** which pieces count as "flat" or "upright" (1 in 3), and what a wood piece lying along the road is called (the table says "slanted").
