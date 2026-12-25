@@ -102,7 +102,7 @@ export function fixFor(input: FixInput): Fix {
   const piece = ['piece', 'road', 'stonePulled', 'stoneCrushed', 'slack'].includes(row);
   const none = ['stuck', 'timeout', 'other'].includes(row);
   const marks: Focus | null = piece && failure?.memberId ? { kind: 'member', ids: [failure.memberId] } : none ? null : focus;
-  const where = !marks ? W.where.none : piece ? W.where.piece : marks.kind === 'anchor' ? W.where.support : marks.kind === 'joints' ? W.where.joints : W.where.place;
+  const where = !marks || (piece && !failure?.memberId) ? W.where.none : row === 'slack' ? W.where.slack : piece ? W.where.piece : marks.kind === 'anchor' ? W.where.support : marks.kind === 'joints' ? W.where.joints : W.where.place;
 
   return {
     rule: d.rule,

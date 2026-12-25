@@ -12,7 +12,7 @@ import { hudModel } from './hud';
 import { levelTitle } from './level-title';
 import { leftRail, topBar } from './layout-dom';
 import { ALL_LEVELS, packLabelOf, packOf } from '../levels/packs';
-import { outcomeText, SLOW_MOTION } from './test-session';
+import { SLOW_MOTION } from './test-session';
 import { setText } from './set-text';
 import { ICON_PX, icon, iconise, setIcon, setLabel } from './chrome';
 import { mountGridMenu } from './grid-menu';
@@ -322,7 +322,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       slow.setAttribute('aria-pressed', String(!ended && session.speed !== 1));
       setText(clock, `${session.time.toFixed(1)} s`);
       const o = session.sim.outcome;
-      setText(status, outcomeText(o));
+      setText(status, game.outcomeLine);
       status.dataset.outcome = o?.outcome ?? '';
     }
 

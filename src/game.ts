@@ -25,7 +25,7 @@ import { failureLine } from './scoring/banner';
 import { bestText } from './scoring/best';
 import { BADGE_EARNED, engineerText, hasBadge } from './scoring/engineer';
 import { evaluateLevel } from './scoring/objectives';
-import { starStates, type StarState } from './scoring/stars';
+import { goalText, starStates, type StarState } from './scoring/stars';
 import { SandboxStore, type SandboxStorage } from './sandbox/store';
 import type { CampaignView } from './sandbox/campaign-view';
 import { campaignView } from './storage/campaign-view';
@@ -34,7 +34,9 @@ import { AnalysisView } from './ui/analysis-view';
 import { Builder } from './ui/builder';
 import { ReplayView } from './ui/replay-view';
 import { ResultScene } from './ui/result-scene';
-import { TestSession } from './ui/test-session';
+import { outcomeText, TestSession } from './ui/test-session';
+import { formatMoney } from './ui/hud';
+import { MATERIALS } from './core/materials';
 
 export type Screen = 'menu' | 'levels' | 'sandbox' | 'build';
 
@@ -425,6 +427,8 @@ export class Game {
     if (passed) this.offered = false;
     if (this.losses >= OFFER.losses) this.offerHint();
     // The guide hears of the run: a pass it saw, a loss, or a bridge that held and still didn't pass (over budget).
+    // It folded, and nothing broke (AC-M23-53).
+    if (!f?.memberId && !f?.anchorId && this.fix?.rule === 'mechanism') this.result.banner = `Your bridge folded. ${this.result.banner}`;
     this.tour.last = passed && !toured ? null : { passed, held: !passed && r.outcome === 'win', fell: r.reason === 'vehicle_fell' && !r.broken.length, design };
     if (passed && toured) this.progress.guideDone = this.tour.won = true;
     // The card opens by itself on the first star only, a moment after the panel.
@@ -636,6 +640,33 @@ export class Game {
   // ---- hints and the guide (M8) ----
 
   /** The level has hints: not the sandbox, and the level lists them. */
+  /** What the Test bar says happened, or '' while it runs (AC-M23-53). It uses the vehicle's own state, and doesn't change once it's there. */
+  get outcomeLine(): string {
+    const t = this.test;
+    if (!t?.sim.outcome) return '';
+    const { vehicles } = t.sim;
+    const v = vehicles[t.off] ?? vehicles.find((q) => !q.finished) ?? vehicles[0];
+    return outcomeText(t.sim.outcome, vehicleWord(v?.id ?? 'car'), v?.state === 'hanging', !inSandbox(this.place) && this.editor.cost() > this.level.budget);
+  }
+
+  /** The label of the piece you're placing (AC-M23-56): by its end, or by its start after a tap. */
+  get pieceLabel(): { lines: string[]; by: 'end' | 'start'; at: Vec2; ok: boolean; over: boolean } | null {
+    const { placing, preview, quote, pointerType, pressing, material } = this.builder;
+    if (!placing) return null;
+    const { from } = placing;
+    const m = MATERIALS[material];
+    const length = preview ? Math.hypot(preview.to.x - from.x, preview.to.y - from.y) : 0;
+    if (pointerType === 'touch' && (!pressing || !length)) return { lines: [`${m.name} · $${m.costPerMetre} a metre`, `Up to ${m.maxLength.toFixed(1)} m`], by: 'start', at: from, ok: true, over: false };
+    if (!preview) return null;
+    if (!preview.valid || !quote) return { lines: [preview.reason ?? 'Invalid'], by: 'end', at: preview.to, ok: false, over: false };
+    const { budget } = this.level;
+    const price = formatMoney(Math.round(quote.cost) - Math.round(this.editor.cost()));
+    const lines = [`${length.toFixed(2)} m · ${m.name} · ${price}${quote.other ? ' for both' : ''}`];
+    const over = !inSandbox(this.place) && quote.cost > budget;
+    if (!inSandbox(this.place)) lines.push(over ? `${formatMoney(quote.cost - budget)} over budget` : `Leaves ${formatMoney(budget - quote.cost)}`);
+    return { lines, by: 'end', at: preview.to, ok: true, over };
+  }
+
   get hintsAvailable(): boolean {
     return !inSandbox(this.place) && !!this.level.hints;
   }

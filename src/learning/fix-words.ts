@@ -45,7 +45,7 @@ export const FIX_WORDS = {
     support: ['This support carried too much', MARKED],
     joints: ['These joints can move', "They're marked on your bridge."],
     place: ["Here's where it went wrong", MARKED],
-    none: ['Look for the reddest pieces', 'Force Analysis shows how hard each one works.'],
+    none: ['Nothing gave way', 'Rewatch shows where the traffic stopped.'],
     budget: ['Look for the palest pieces', 'Force Analysis shows which ones hardly work.'],
   },
   whyBudget: ['Stronger pieces cost more', 'Use them only where a piece works hard. Something cheaper is enough for the rest.'],
