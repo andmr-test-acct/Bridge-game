@@ -438,9 +438,11 @@ export class Builder {
   private buildDown({ world, pxToWorld, pointerType, onTags }: PointerAt): void {
     const p = this.snap(world, pxToWorld, pointerType ?? 'mouse');
     // A tap in a pier slot's tap area (away from any joint) buys or sells the pier (AC-M6-04, AC-M16-11). The area is below the
-    // build area, and on the tag: a press inside the build area starts a member.
-    const slot = !this.placing && p.target?.kind !== 'joint' ? this.pierTapAt(world, pxToWorld, !!onTags) : null;
-    if (slot) {
+    // build area, and on the tag: a press inside the build area starts a member. With a piece started, a pier you haven't bought is
+    // still bought, and the piece is put down (AC-M23-29).
+    const slot = p.target?.kind !== 'joint' ? this.pierTapAt(world, pxToWorld, !!onTags) : null;
+    if (slot && !(this.placing && this.editor.isPierBought(slot))) {
+      this.cancelPlacement();
       if (this.editor.isPierBought(slot)) {
         this.sellPier(slot);
         return;
