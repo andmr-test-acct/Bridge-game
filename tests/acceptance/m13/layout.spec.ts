@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M19a revision (slice 2), 2026-12-22: AC-M13-03: no Delete button, so no "Delete’s label" case; "Erase on" is added as a state (AC-M19-08).
 // Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // Revised 2026-12-08 for AC-M14-33: "More below" is its words plus a chevron-down icon (an svg after the words), not the glyph "▾": the text reads "More below".
@@ -246,6 +247,7 @@ for (const [name, size, dims] of VIEWPORTS) {
 
     // ---- AC-M13-03 ----
 
+    // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
     test(`AC-M13-03: ${name}: every toolbar control keeps its box in every state and on every level; Cancel keeps its slot; no row starts or ends with a separator`, async ({ page }) => {
       test.setTimeout(240_000);
       const boxes = () =>
@@ -321,7 +323,7 @@ for (const [name, size, dims] of VIEWPORTS) {
       }
       await byTestId(page, 'levels-button').click();
       await byTestId(page, 'level-select-back').click();
-      await byTestId(page, 'menu-sandbox').click();
+      await openFreeBuild(page);
       await expectSame(idle, 'the sandbox');
 
       // M20a revision: each separator has a control on both sides, in its own row.

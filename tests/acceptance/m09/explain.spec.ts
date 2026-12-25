@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M9 acceptance: Explain, and the side panel on the right (AC-M9-13).
 //
 // Contract (data-testid, docs/acceptance/M09-explanations.md, Conventions; decision 8):
@@ -38,6 +39,7 @@ async function expectClosed(page: Page, where: string) {
 
 // ---- Where Explain is ----
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M9-13: after a loss the result panel shows Explain after the failure banner, on a custom level, a starter level and in the sandbox', async ({ page }) => {
   test.setTimeout(90_000);
   await failFixture(page, build.url(), 'long-wood-strut');
@@ -57,7 +59,7 @@ test('AC-M9-13: after a loss the result panel shows Explain after the failure ba
 
   await byTestId(page, 'result-levels').click();
   await byTestId(page, 'level-select-back').click();
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   await useDesign(page, EMPTY);
   expect((await runTest(page)).passed).toBe(false);
   await expect(byTestId(page, 'result-explain'), 'the sandbox').toBeVisible();

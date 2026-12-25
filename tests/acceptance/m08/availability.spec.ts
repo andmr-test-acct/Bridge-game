@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M8 acceptance: the solution comes only from the level's reference, through hint 4 (AC-M8-09, the game's side), and
 // the sandbox and custom levels (AC-M8-19).
 //
@@ -28,6 +29,7 @@ const noSolutionButton = async (page: Page, where: string) => expect(page.locato
 // ---- AC-M8-09 ----
 
 // Decision 6A: hint 4 replaces the Show Solution button.
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M8-09: there is no Show Solution button anywhere; before hint 4 nothing shows or loads the whole solution', async ({ page }) => {
   test.setTimeout(60_000);
   await openApp(page, build.url());
@@ -49,15 +51,16 @@ test('AC-M8-09: there is no Show Solution button anywhere; before hint 4 nothing
   await byTestId(page, 'result-back').click();
   await byTestId(page, 'levels-button').click();
   await byTestId(page, 'level-select-back').click();
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   await noSolutionButton(page, 'the sandbox');
 });
 
 // ---- AC-M8-19 ----
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M8-19: in the sandbox the Hint button is hidden and there are no hints', async ({ page }) => {
   await openApp(page, build.url());
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   await expect(byTestId(page, 'tool-build'), 'fixture check: the Build toolbar is showing').toBeVisible();
   await expect(byTestId(page, 'hint-button')).toBeHidden();
   await expect(byTestId(page, 'hint-panel')).toBeHidden();

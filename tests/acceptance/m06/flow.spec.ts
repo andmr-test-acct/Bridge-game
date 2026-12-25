@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // Revised 2026-12-08 for AC-M14-36: stars are SVGs with no text, so a tile's earned stars are counted by data-state, not read as '★' characters (line 91).
 // M6 acceptance: screens and navigation (AC-M6-06), unlocking (AC-M6-07), level select (AC-M6-08), the pier slot in
 // the UI (AC-M6-04), the sandbox (AC-M6-21) and touch rules for the new screens (AC-M6-22).
@@ -116,9 +117,10 @@ test('AC-M6-04: the pier slot is bought and sold by tapping its outline, with th
   expect((await design(page)).members.length).toBeGreaterThanOrEqual(0);
 });
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M6-21: the sandbox has every material and the vehicle picker, gives no stars, leaves progress alone and keeps its last design', async ({ page }) => {
   await openApp(page, build.url());
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   expect(await screen(page)).toBe('build');
   expect(await levelId(page)).toBe('sandbox');
   await expect(byTestId(page, 'vehicle-picker')).toBeVisible();
@@ -135,7 +137,7 @@ test('AC-M6-21: the sandbox has every material and the vehicle picker, gives no 
   const saved = await design(page);
   await page.reload();
   await expect(byTestId(page, 'main-menu')).toBeVisible();
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   expect(await design(page)).toEqual(saved);
 });
 

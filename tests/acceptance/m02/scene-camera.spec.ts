@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M2 acceptance: scene and camera (docs/acceptance/M02-scaffold.md).
 // Runs against the test build, which exposes window.__bridgeTest.
 import { expect, test, type Page } from '@playwright/test';
@@ -30,8 +31,7 @@ async function openGame(page: Page): Promise<void> {
   await waitForHook(page);
   await expectSceneDrawn(page);
   // From M6 the game opens on the main menu; the scene and camera criteria are about the game view, so enter the sandbox.
-  const sandbox = page.locator('[data-testid="menu-sandbox"]');
-  if (await sandbox.isVisible()) await sandbox.click();
+  await openFreeBuild(page);
 }
 
 const toWorld = (page: Page, p: Vec2) => page.evaluate((q) => window.__bridgeTest!.screenToWorld(q), p);
@@ -44,6 +44,7 @@ async function screenError(page: Page, world: Vec2, expected: Vec2): Promise<num
   return Math.hypot(s.x - expected.x, s.y - expected.y);
 }
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M2-06: the demo scene has two terrain banks and a 1 m grid, both banks visible by default', async ({ page }) => {
   await openGame(page);
   const scene = await page.evaluate(() => window.__bridgeTest!.getScene());
@@ -72,6 +73,7 @@ test.describe('AC-M2-07: panning keeps the grabbed world point under the cursor'
   const end = { x: 620, y: 290 };
 
   for (const mode of ['right', 'middle', 'space+left'] as const) {
+    // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
     test(`AC-M2-07: pan with ${mode} drag`, async ({ page }) => {
       await openGame(page);
       const grabbed = await toWorld(page, start);
@@ -87,6 +89,7 @@ test.describe('AC-M2-07: panning keeps the grabbed world point under the cursor'
   }
 });
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M2-08: wheel zoom is anchored at the cursor and clamped to its limits', async ({ page }) => {
   await openGame(page);
   const cursor = { x: 300, y: 250 };
@@ -116,6 +119,7 @@ test('AC-M2-08: wheel zoom is anchored at the cursor and clamped to its limits',
 test.describe('high-DPI display', () => {
   test.use({ deviceScaleFactor: 2 });
 
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test('AC-M2-09: the canvas fills the window and its backing store is CSS size × devicePixelRatio after resize', async ({ page }) => {
     await openGame(page);
     const sizes = () =>

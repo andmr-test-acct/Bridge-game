@@ -61,6 +61,7 @@ const RUNS: [Heavy, string][] = [
 test.describe('on the laptop', () => {
   test.use({ viewport: LAPTOP, deviceScaleFactor: 1 });
   for (const [id, name] of RUNS) {
+    // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
     test(`AC-M19-25: ${name}: stepping, jumping and dragging back block the page for at most 10 ms`, async ({ page }) => {
       await check(page, id, LAPTOP, 10, 1);
     });
@@ -70,6 +71,7 @@ test.describe('on the laptop', () => {
 test.describe('on the iPad stand-in, CPU slowed 4 times', () => {
   test.use({ ...IPAD, viewport: IPAD_LANDSCAPE });
   for (const [id, name] of RUNS) {
+    // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
     test(`AC-M19-25: ${name}: the same, for at most 20 ms with the CPU slowed 4 times`, async ({ page }) => {
       await check(page, id, IPAD_LANDSCAPE, 20, 4);
     });

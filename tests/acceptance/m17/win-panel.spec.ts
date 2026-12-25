@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M17a acceptance: the line about the engineer's cost in the win panel (AC-M17-36), and the panel of a level with no figure (AC-M17-34).
 // Contract: support/panel.ts. The rest of the criterion's table is in engineer-text.test.ts and engineers-badge.test.ts.
 //
@@ -112,6 +113,7 @@ test.describe('the picture, and when there’s no line', () => {
     await expectNoLine(page, 'compact');
   });
 
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test('AC-M17-36: a custom level and the sandbox have no line; a custom level shows both star targets', async ({ page }) => {
     await openAt(page, build.url(), RIVER, saveWith({ [RIVER]: savedRecord(3, 6212, kept(RIVER)) }));
     await runWith(page, LAPTOP, RIVER_BRIDGES[6212]);
@@ -127,7 +129,7 @@ test.describe('the picture, and when there’s no line', () => {
     expect(await targets(page), 'both targets, as today').toHaveLength(2);
 
     await page.reload();
-    await byTestId(page, 'menu-sandbox').click();
+    await openFreeBuild(page);
     expect((await runWith(page, LAPTOP, steel)).passed, 'fixture check').toBe(true);
     await expectNoLine(page, 'the sandbox');
   });

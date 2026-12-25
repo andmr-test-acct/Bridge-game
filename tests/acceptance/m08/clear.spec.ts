@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // Revised 2026-12-16 for M16a (the user agreed; M16-pier-placement.md, "Changes to earlier criteria" and "Frozen copies"): this file plays River crossing and Heavy river as they were before M16 (useFrozenRivers, tests/support/m16-frozen-browser.ts).
 // M8 acceptance (amended 2026-11-22, from play-testing): the Clear button (AC-M8-24), and Clear by touch (AC-M8-20).
 // Revised 2026-11-30 for AC-M13-10: Clear offers two choices; AC-M8-24's Clear is now "Clear everything" (clear-confirm-everything, Editor.clear({ keepRoad: false })), and the body reads "Undo brings it back."
@@ -41,6 +42,7 @@ async function snapshot(page: Page) {
 
 // ---- Where it is, and when it's disabled ----
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M8-24: Clear is in the Build toolbar after Redo, on a level, in the sandbox and on a custom level', async ({ page }) => {
   const afterRedo = () =>
     page.evaluate(() => {
@@ -54,7 +56,7 @@ test('AC-M8-24: Clear is in the Build toolbar after Redo, on a level, in the san
   expect(await afterRedo(), 'after Redo, in the toolbar').toBe(true);
   await byTestId(page, 'levels-button').click();
   await byTestId(page, 'level-select-back').click();
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   await expect(byTestId(page, 'clear-design'), 'the sandbox').toBeVisible();
   await openLevel(page, build.url(), helpLevel());
   await expect(byTestId(page, 'clear-design'), 'a custom level').toBeVisible();
