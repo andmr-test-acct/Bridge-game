@@ -6,12 +6,12 @@ export type ForcesView = 'hard' | 'pull' | 'all';
 export const FORCES_VIEWS: readonly ForcesView[] = ['hard', 'pull', 'all'];
 export const FORCES_WORDS = {
   name: 'Force Analysis',
-  views: ['How hard?', 'Pulled or squeezed?', 'All the forces'],
+  views: ['How hard?', 'Stretched or squeezed?', 'All the forces'],
   close: 'Close',
   test: 'From your test',
   estimate: 'Estimate',
   hardKey: [['ok', 'Easy', '#43a047'], ['warn', 'Working hard', '#fbc02d'], ['near', 'Near its limit', 'var(--near) #e53935']],
-  pullKey: [['compression', 'Squeezed', '#c5362f'], ['tension', 'Pulled', '#3f78bb'], ['slack', 'Loose', 'repeating-linear-gradient(90deg,#9e9e9e 0 5px,#0000 0 9px)'], ['near', 'Near its limit', 'var(--near) #a50f15', 'var(--near) #084594']],
+  pullKey: [['compression', 'Squeezed', '#c5362f'], ['tension', 'Stretched', '#3f78bb'], ['slack', 'Loose', 'repeating-linear-gradient(90deg,#9e9e9e 0 5px,#0000 0 9px)'], ['near', 'Near its limit', 'var(--near) #a50f15', 'var(--near) #084594']],
 };
 
 export interface PieceForce {
@@ -47,13 +47,13 @@ export function forcesWords(view: ForcesView, id: string | undefined, piece: Pie
   if (piece?.state === 'slack') return LOOSE;
   if (!piece && id && moment?.broke === id) return ['This support reached its limit', there(moment)];
   if (view === 'pull') {
-    if (!piece) return ['Red is squeezed, blue is pulled', 'Neither is a problem in itself. Stripes mean near its limit.'];
+    if (!piece) return ['Red is squeezed, blue is stretched', 'Neither is a problem in itself. Stripes mean near its limit.'];
     return piece.state === 'compression'
       ? ['This piece is squeezed', 'Its ends are pushed together. Too much, and a long piece bends.']
-      : ['This piece is pulled', `Its ends are pulled apart. Too much, and it snaps.${stone ? ' Stone can take only a little of this.' : ''}`];
+      : ['This piece is stretched', `Its ends are pulled apart. Too much, and it snaps.${stone ? ' Stone can take only a little of this.' : ''}`];
   }
   if (!piece) return ['How hard is each piece working?', `${mouse ? 'Point at' : 'Tap'} a piece to see.`];
-  const how = `<b>${piece.state === 'compression' ? 'squeezed' : 'pulled'}</b>`;
+  const how = `<b>${piece.state === 'compression' ? 'squeezed' : 'stretched'}</b>`;
   if (moment && moment.broke === id) return ['This piece reached its limit and broke', `It was being ${how}. ${there(moment)}`];
   const title = `This piece: ${Math.round(piece.utilisation * 100)}% of its limit`;
   if (moment) return [title, `It was being ${how} when the ${moment.members.has(moment.broke) ? 'first piece broke' : 'support gave way'}.`];

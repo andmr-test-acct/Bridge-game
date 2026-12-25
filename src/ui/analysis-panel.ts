@@ -21,7 +21,7 @@ export function kN2(v: number): string {
   return (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
 }
 
-const WORDS = { tension: 'pulled', compression: 'squeezed', slack: 'loose' };
+const WORDS = { tension: 'stretched', compression: 'squeezed', slack: 'loose' };
 
 /** You've inspected a piece: the prompt stays away until the page is reloaded (AC-M19-13). */
 let inspected = false;
@@ -62,10 +62,10 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   const sliderLabel = el('span', { 'data-testid': 'vehicle-position-label', class: 'slider-label' });
   sliderWrap.append(slider, sliderLabel);
   const legend = el('span', { class: 'legend', 'data-testid': 'analysis-legend' });
-  legend.title = 'Pulled is tension, squeezed is compression, loose is slack.';
-  legend.innerHTML = '<i class="t"></i>Blue: being pulled · <i class="c"></i>Red: being squeezed · <i class="s"></i>Grey: loose';
+  legend.title = 'Stretched is tension, squeezed is compression, loose is slack.';
+  legend.innerHTML = '<i class="t"></i>Blue: being stretched · <i class="c"></i>Red: being squeezed · <i class="s"></i>Grey: loose';
   // On a level with stone (M18a2): one line saying what red and blue mean for stone. It goes where the legend goes.
-  const stoneLegend = el('span', { class: 'legend-stone', 'data-testid': 'analysis-legend-stone' }, 'Stone: red is squeezed, as it should be. A little blue (pulled) is allowed, but its limit is low.');
+  const stoneLegend = el('span', { class: 'legend-stone', 'data-testid': 'analysis-legend-stone' }, 'Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.');
   // Colour mode (AC-M13-16): scaled to the most-loaded member, or against a fixed 100% of capacity.
   const modes = el('span', { class: 'colour-modes', role: 'group', 'aria-label': 'Colour scale' });
   const modeButtons = (
