@@ -22,3 +22,6 @@ Good to approve once the user answers question 1. The tests cover all ten criter
 - WebKit isn't covered for `hashes-events.json`, because acceptance CI installs Chromium only. The build adds a spec in `tests/determinism/` that runs the event fixture in both browsers, as AC-S3-03 asks.
 - The sweep is capped at 600 s; expect 1 to 2 minutes once built.
 - AC-S3-10's spec checks the overall limit, still 470,000 on main, so it passes only after the raise. That's expected: S3 merges after the raise.
+
+## Outcome
+The user agreed the revision and approved the tests (2026-12-25). The criterion and `messages.test.ts` are updated on both branches.
