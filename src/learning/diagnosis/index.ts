@@ -11,6 +11,7 @@ import { generic } from './rules/generic';
 import { mechanism } from './rules/mechanism';
 import { vehicleLeftRoad } from './rules/vehicle-left-road';
 import { vehicleStalled } from './rules/vehicle-stalled';
+import { eventWhy } from './shared';
 import type { Diagnosis, DiagnosisInput } from './types';
 
 export type { Card, Diagnosis, DiagnosisInput, Focus, RuleId, SeeItTarget } from './types';
@@ -28,5 +29,10 @@ export function diagnose(input: unknown): Diagnosis;
 export function diagnose(raw: unknown): Diagnosis {
   const ctx = buildContext(raw as DiagnosisInput);
   const rule = RULES.find((r) => r.matches(ctx)) ?? generic;
-  return { rule: rule.id, variant: rule.variant(ctx), card: rule.card(ctx), seeIt: rule.seeIt(ctx) };
+  const d: Diagnosis = { rule: rule.id, variant: rule.variant(ctx), card: rule.card(ctx), seeIt: rule.seeIt(ctx) };
+  if (ctx.during) {
+    d.card = { ...d.card, why: eventWhy(ctx), physics: eventWhy(ctx) };
+    if (d.seeIt.kind === 'analysis') d.seeIt = { ...d.seeIt, disaster: true };
+  }
+  return d;
 }

@@ -5,11 +5,13 @@ import { kn, pct, pctAcross } from '../format';
 import type { Context } from './context';
 import type { Focus, SeeItTarget } from './types';
 
-/** The sentence ending a failure: where the vehicle was, or that the bridge failed under its own weight. */
+/** The sentence ending a failure: where the vehicle was, or that the bridge failed under its own weight (or in an earthquake). */
 function when(ctx: Context): string {
   const f = ctx.result.failure!;
   const v = ctx.lead.name;
-  return f.loadCase === 'self-weight' ? `under the bridge's own weight, before the ${v} reached the bridge.` : `when the ${v}'s front wheels were ${pctAcross(f.vehicleXRatio ?? 0)}% across.`;
+  const during = ctx.during.trim();
+  if (f.loadCase === 'self-weight') return `${during || "under the bridge's own weight"}, before the ${v} reached the bridge.`;
+  return `${during && `${during}, `}when the ${v}'s front wheels were ${pctAcross(f.vehicleXRatio ?? 0)}% across.`;
 }
 
 /** "Wood member M14 failed in buckling at 100% of its capacity (… kN against … kN) when the truck's front wheels were 66% across." */
@@ -24,10 +26,13 @@ export function anchorSentence(ctx: Context): string {
   return `Soil anchor ${f.anchorId} pulled out: the ground had to hold ${kn(f.force)} kN but can hold only ${kn(f.capacity)} kN (${pct(f.utilisation)}%), ${when(ctx)}`;
 }
 
-/** Force Analysis's figure at the failure position, or null when the position is null or that analysis is unstable. */
+/**
+ * Force Analysis's figure at the failure position, or null when the position is null or that analysis is unstable. None for a run
+ * with events: that analysis leaves the disaster out.
+ */
 export function analysisSentence(ctx: Context): string | null {
   const f = ctx.result.failure;
-  if (!f || ctx.s === null) return null;
+  if (!f || ctx.s === null || ctx.during) return null;
   const a = ctx.stateAtFailure();
   if (!a.stable) return null;
   const u = f.memberId ? a.members[f.memberId]?.utilisation : f.anchorId ? a.reactions[f.anchorId]?.utilisation : null;
@@ -64,4 +69,10 @@ export function memberTarget(ctx: Context, memberId: string): SeeItTarget {
 /** How a vehicle that left the road ended, as the banner words it. */
 export function offEnding(state: string | undefined): string {
   return state === 'hanging' ? 'was left hanging off the edge' : 'fell into the gap';
+}
+
+/** The why and the physics of any run with events (AC-S3-06): the rules' own explain ordinary loads. No advice. */
+export function eventWhy({ result, lead }: Context): string {
+  const carrying = result.failure ? result.failure.loadCase === 'vehicle' : result.leftRoad;
+  return `The earthquake shook the ground under the supports${carrying ? ` while the bridge was carrying the ${lead.name}` : ''}. A bridge that is fine for ordinary traffic can still break when the ground moves.`;
 }
