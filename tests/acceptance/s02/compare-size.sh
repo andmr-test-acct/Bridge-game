@@ -18,4 +18,4 @@ before=$(measure base "$base")
 after=$(measure head "$head")
 growth=$((after - before))
 printf 'Node %s\nBase %s  %d bytes\nHead %s  %d bytes\nChange %+d bytes\n' "$(node -v)" "$base" "$before" "$head" "$after" "$growth"
-test "$growth" -le 3000 && test "$after" -le 470000 || exit 1
+test "$growth" -le 3000 && test "$after" -le 531000 || exit 1

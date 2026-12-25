@@ -1,6 +1,6 @@
 # One size plan for both lanes
 
-**Proposal, 2026-12-25. Kept by the campaign coordinator; refreshed after every merge.** Bytes of the single offline file. Limit today: **470,000** (`tests/support/size.ts`).
+**Proposal, 2026-12-25. Kept by the campaign coordinator; refreshed after every merge.** Bytes of the single offline file. Limit on `main` today: **470,000** (`tests/support/size.ts`). **The user chose 531,000 on 2026-12-25;** it reaches `main` just before the toolbar.
 **How it's measured:** `main` 9209742 for row 0 and 3deb568 (459,289, row 1 merged) since, `npm run build:single`. *M* = measured, *R* = a rough working version, *E* = estimate from a trial or a plan, *G* = a guess, nothing to go on yet.
 
 | Order | What | Lane | Low | High | Kind | Running total, low | High |
@@ -40,7 +40,7 @@ You agreed to raise it **once, with Phase 1**. In the order you agreed today, M1
 | C | A small raise for M18c (say 485,000), then the big one | Nobody waits | Two raises; you asked for one |
 | D | Leave something out of M18c | No raise yet | Gaps in the pack; it only puts the question off |
 
-**Decided by the user, 2026-12-25: A, moved earlier.** One raise, just before the **toolbar**, with the number from the sandbox's measured Phase 1 prototype. M18c is delayed until after the UX and UI work.
+**Decided by the user, 2026-12-25: A, moved earlier.** One raise, just before the **toolbar**, with the number from the sandbox's measured Phase 1 prototype. M18c is delayed until after the UX and UI work. **The number: 531,000** (the user, 2026-12-25). It covers rows 0 to 6 at their high figures, 530,389, so M18c needs no second raise. Rows 7 onwards do need one.
 
 ## Rules
 - Each slice keeps its own growth limit until it merges. After that, its test checks only the overall limit.
