@@ -1,6 +1,6 @@
 # The toolbar: five layouts in the real game
 
-**Mock-ups only (2026-12-25). Nothing here is agreed.** Each layout runs in a throwaway copy of the game, so the bridges, prices and panels are real. Force Analysis is the rough version of the approved design. **No assumption about four materials is needed:** five fit in every layout, on both sizes ([picture 15](15-five-materials-ipad.jpg)).
+**Mock-ups only (2026-12-25). Nothing here is agreed.** Each layout runs in a throwaway copy of the game, so the bridges, prices and panels are real. Force Analysis is the rough version of the approved design. Five materials fit in every layout, on both sizes ([picture 15](15-five-materials-ipad.jpg)).
 
 ## Recommendation: H, the hybrid
 H keeps the toolbar at the top, at **today's height**, and groups it the way B does:
@@ -10,7 +10,18 @@ H keeps the toolbar at the top, at **today's height**, and groups it the way B d
 
 **Why:** B's and C's best ideas are what they *tell* you, not where they sit. H has all of that, and no panel has to move for it. Every button stays one press away.
 
-**One doubt:** H sits in the same place as option 1, which you turned down. [Picture 16](16-earlier-proposals-ipad.jpg) shows them together. If you turned it down because it was at the top, choose **B**. It works better than we expected.
+**It's a smaller step than it may sound.** At a glance H looks close to today's toolbar and to option 1, which you turned down ([picture 16](16-earlier-proposals-ipad.jpg)). What it takes from the study:
+- **From A:** the place at the top, and the tools joined in one block.
+- **From B:** one row for the puzzle, one for making the bridge, with Undo and Redo beside the tools.
+- **From C:** the material buttons that change from "what to build with" to "what to change this piece to", with prices.
+
+**What a player would notice in the first minute:**
+1. What each material costs, before using it.
+2. Which tool is on, from the one dark block.
+3. After tapping a piece: what it's made of, and what each swap would cost.
+4. Undo next to the tools they've just used.
+
+**Second choice: B.** It's the better pick if you want a change that players see at once, the tools near the hands on an iPad (we couldn't test that), or more sky above the bridge. It costs 20 px of height, and Speed and Clear take one more press.
 
 ## Your worry: what B and C do to the panels and the space
 **B, the bottom dock: it works, at a small cost.**
@@ -93,10 +104,12 @@ The same states on the other size, and Pulled or squeezed?, are in [more/](more/
 - **New criteria** for the swap prices, "Current", "Too long" (a piece too long for that material) and the short line.
 - **No change** to Force Analysis (AC-M23-64 to 72), the View menu (AC-M20-22), the guide (AC-M20-25) or five materials in the sandbox (AC-M22-09).
 
-**Size:** about **7,300 bytes** for H, measured from a rough version. **The limit is a problem for any layout.** The game with the rough Force Analysis is already 469,477 bytes, and the limit is 470,000 (AC-M14-27).
+**Size of each layout:** H adds about **7,300 bytes**, measured from a rough version. A, B and C weren't measured one by one. Our estimate is about 7,000 for A and 8,000 to 9,000 for B or C. All five together, with the switch, add 10,158 (measured).
+
+**The limit is a problem for any layout.** The six fixes' build and the rough Force Analysis together come to 469,477 bytes, and the limit is 470,000 (AC-M14-27). The six fixes' build alone is 459,176.
 
 ## Questions for you
-1. **Which layout?** *Recommend H. B if you'd rather have the tools at the bottom.*
+1. **Which layout?** *Recommend H, with B as the clear second choice.*
 2. **Should a material show its price per metre while you build,** not only the price of a swap? *Recommend yes: it teaches what things cost, and takes no extra room.*
 3. **The short line at the top of the scene:** in H it shows only while you select, erase or place a piece. *Recommend that, so it stays out of the way.*
 4. **"Over by $11,111"** in place of "Over budget by $11,111"? *Recommend yes.*
