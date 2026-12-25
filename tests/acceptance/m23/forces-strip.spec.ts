@@ -104,6 +104,8 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[])
           await useDesign(page, roadOnly(wood));
         }
         await expect(byTestId(page, 'forces-title')).toHaveText(W.moving.title);
+        // Under All the forces the load case stays: with cables, a bridge can stand in one and not in another (AC-M23-72).
+        await expect(byTestId(page, 'load-case')).toBeVisible({ visible: which === 'all' });
         await expectPlaced(page, view, which === 'all' ? 200 : 160, `moving, ${which}`);
         expect(await cutOff(page), `moving, ${which}`).toEqual([]);
       }
@@ -293,6 +295,17 @@ test.describe('laptop', () => {
           else if (k !== 'slack') expect(w.turns, `${which}, ${k}`).toBe(0);
         }
       }
+    }
+  });
+
+  test('AC-M23-69: with stone on the level, today’s stone line shows in Pulled or squeezed?, and only there; without stone it doesn’t', async ({ page }) => {
+    const STONE = 'Stone: red is squeezed, as it should be. A little blue (pulled) is allowed, but its limit is low.';
+    for (const [id, stone] of [['stone-arch', true], [STEEL, false]] as const) {
+      await openForces(page, build.url(), LAPTOP, id, wrong(id));
+      const says = async () => (await strip(page).innerText()).replace(/\s+/g, ' ').includes(STONE);
+      expect(await says(), `${id}, How hard?`).toBe(false);
+      await show(page, LAPTOP, 'pull');
+      expect(await says(), id).toBe(stone);
     }
   });
 
