@@ -41,7 +41,8 @@ export async function expectNoLine(page: Page, why: string): Promise<void> {
 }
 /** The star targets on show, one string a line. */
 export const targets = (page: Page): Promise<string[]> =>
-  byTestId(page, 'result-thresholds').evaluate((e) => (e as HTMLElement).innerText.split('\n').map((s) => s.trim()).filter(Boolean));
+  // M23 revision (Clear and honest): the line may be hidden or absent, which is no target.
+  byTestId(page, 'result-thresholds').evaluateAll((all) => all.filter((e) => e.getClientRects().length).map((e) => (e as HTMLElement).innerText).join('\n').split('\n').map((s) => s.trim()).filter(Boolean));
 
 /** The one-line parts of the left column. */
 const LINES = ['result-cost', 'result-best', 'result-engineer', 'result-hints', 'result-thresholds', 'result-pack-opened'];

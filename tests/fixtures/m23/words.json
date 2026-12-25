@@ -46,13 +46,14 @@
       ["first-crossing", "Triangles", "They can't fold. Join their tops too"],
       ["wider-gap", "Build taller", "Over a longer gap, a taller bridge is stronger"],
       ["wider-gap", "Mirror", "Builds both sides at once"],
+      ["stronger-stuff", "Change a piece", "Press Select, tap a piece, then a material. Undo puts it back"],
       ["soft-ground", "Building below", "Prop the road from lower supports"],
-      ["river-crossing", "Piers", "Supports you can buy"]
+      ["river-crossing", "Piers", "If you want one, tap its price tag. Build up from it. Erase sells it back"]
     ],
     "materials": [
       ["first-crossing", "Road", "The only one wheels can roll on"],
       ["first-crossing", "Wood", "Light and cheap"],
-      ["stronger-stuff", "Steel", "Stronger and dearer than wood"],
+      ["stronger-stuff", "Steel", "Much stronger than wood, at three times the price and weight. You can mix them"],
       ["cable-stays", "Cable", "Pulls, but never pushes"],
       ["stone-arch", "Stone", "Strong when it's squeezed"]
     ],
@@ -75,7 +76,7 @@
         "Build": "Choose where a piece starts, then where it ends",
         "Lay road": "Lays the whole road in one go",
         "Mirror": "Builds both sides at once",
-        "Select": "Pick a piece, or drag a joint to move it"
+        "Select": "Tap a piece to change its material, or drag a joint to move it"
       },
       "Put things right": {"Undo": "Takes back the last thing you did", "Redo": "Brings it back again", "Erase": "Removes the piece you choose", "Clear": "Starts the bridge again. Undo brings it back"},
       "Check, and get help": {
@@ -94,8 +95,8 @@
       "title": "You earned the engineer's badge!",
       "text": "You matched our engineer: a bridge that holds, for the least money.",
       "first": "You built it for as little as our engineer did. Every level has a badge: can you match the engineer again?",
-      "next": "Next",
-      "great": "Great"
+      "next": "See what's new",
+      "great": "Got it"
     },
     "earned": {
       "steel": {"title": "Well done! You've unlocked steel.", "text": "It's much stronger than wood, and it's yours from now on. Try it on the next level."},

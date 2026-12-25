@@ -1,3 +1,4 @@
+// Revised 2026-12-25 (M23, Clear and honest; the user agreed): one hint at a time, not hints 1 and 2 at once (AC-M23-54; clear-hints.test.ts).
 // "Help me fix it" in the game: when it's offered, its steps, Show me a hint, Open Force Analysis, Rewatch, the card in Build, and what it never does
 // (AC-M23-40, 42, 44, 45, 47, 48, 49). Logic only.
 //
@@ -141,22 +142,22 @@ describe('AC-M23-42: the first fall and the second', () => {
 describe('AC-M23-44: Show me a hint', () => {
   const ask = (g: FixGame) => {
     g.showFix();
-    expect(g.fix!.steps.try.more, 'fixture check').toBe(FIX.more.hint);
+    expect([FIX.more.hint, FIX.more.nextHint, FIX.more.hints], 'fixture check').toContain(g.fix!.steps.try.more);
     g.fixMore();
   };
   /** Hints 3 and 4: not shown, offered or asked about. */
   const noAnswer = (g: FixGame) => [g.guide, g.confirm, g.visitAssisted, g.modalOpen];
 
-  it('AC-M23-44: back in Build with hints 1 and 2 at once, used and saved; the hints take the card’s place', () => {
+  it('AC-M23-44: back in Build with hint 1, used and saved; the hints take the card’s place', () => {
     const { game, reload } = at();
     fall(game, 2);
     ask(game);
-    expect([game.test, game.fixStep, game.hintsRevealed(), game.hintPanelShown, game.hintsCollapsed, game.fixNote]).toEqual([null, null, 2, true, false, null]);
+    expect([game.test, game.fixStep, game.hintsRevealed(), game.hintPanelShown, game.hintsCollapsed, game.fixNote]).toEqual([null, null, 1, true, false, null]);
     expect(noAnswer(game)).toEqual(['off', null, false, false]);
-    expect(reload().progress.hintsRevealed(STEEL), 'saved').toBe(2);
+    expect(reload().progress.hintsRevealed(STEEL), 'saved').toBe(1);
   });
 
-  it('AC-M23-44: with none, one or both seen it shows the two; with 3 or 4 seen it shows no more, and never asks', () => {
+  it('AC-M23-44: with none or one seen it shows the next; with both, 3 or 4 seen it shows no more, and never asks', () => {
     for (const seen of [0, 1, 2, 3, 4]) {
       const { game } = at(STEEL, { levels: { [STEEL]: savedRecord(0, null, null, seen) }, stored: { 'bridge-game.seen': `demo,${STEEL}` } });
       expect(game.hintsRevealed(), 'fixture check').toBe(seen);
@@ -164,7 +165,7 @@ describe('AC-M23-44: Show me a hint', () => {
       for (let i = 0; i < 3; i++) {
         fall(game, 2);
         ask(game);
-        expect(game.hintsRevealed(), `${seen} seen`).toBe(Math.max(2, seen));
+        expect(game.hintsRevealed(), `${seen} seen`).toBe(Math.max(Math.min(2, seen + i + 1), seen));
         expect([game.hintPanelShown, game.hintsCollapsed], `${seen} seen: on show`).toEqual([true, false]);
         expect(noAnswer(game), `${seen} seen`).toEqual(['off', null, false, false]);
       }
@@ -176,7 +177,7 @@ describe('AC-M23-44: Show me a hint', () => {
     fall(game, 2, triangles(levelOf(RIVER), 0.5, 'wood'));
     ask(game);
     const r = run(game, kept(RIVER));
-    expect([r.passed, r.stars, r.assisted, r.hintsUsed]).toEqual([true, 3, false, 2]);
+    expect([r.passed, r.stars, r.assisted, r.hintsUsed]).toEqual([true, 3, false, 1]);
     expect([progress.ownStars(RIVER), progress.assistedStars(RIVER)]).toEqual([3, 0]);
   });
 
@@ -377,7 +378,7 @@ describe('AC-M23-48: the tip comes with you', () => {
 });
 
 describe('AC-M23-44: the offer of a hint waits for a third fall', () => {
-  it('AC-M23-44: two in a row, none; three, "Want a nudge?"; never once Show me a hint has shown you two', () => {
+  it('AC-M23-44: two in a row, none; three, "Want a nudge?"; never once Show me a hint has shown you one', () => {
     const { game } = at(RIVER);
     const low = triangles(levelOf(RIVER), 0.5, 'wood');
     fall(game, 2, low);

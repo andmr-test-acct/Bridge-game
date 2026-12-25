@@ -1,3 +1,4 @@
+// Revised 2026-12-25 (M23, Clear and honest; the user agreed): Where's words with a slack cable, and when nothing broke.
 // "Help me fix it": what each step says and marks, for every kind of failure (AC-M23-42, 43, 45, 46, 47). Logic only.
 //
 // CONTRACT for the build (docs/acceptance/M23-help-me-fix-it.md, "Conventions"):
@@ -53,7 +54,7 @@ const CASES: Record<string, Case> = {
   'soft support': { row: 'support', input: card('anchor-pullout'), rule: 'anchor-pullout', where: 'support' },
   'stone pulled': { row: 'stonePulled', input: () => stoneFailure('M13', 'tension'), rule: 'generic', variant: 'stone-pulled', where: 'piece' },
   'stone crushed': { row: 'stoneCrushed', input: () => stoneFailure('M14', 'compression'), rule: 'generic', variant: 'stone-crushed', where: 'piece' },
-  'slack cable': { row: 'slack', input: card('cable-slack-collapse'), rule: 'cable-slack-collapse', where: 'piece' },
+  'slack cable': { row: 'slack', input: card('cable-slack-collapse'), rule: 'cable-slack-collapse', where: 'slack' },
   'only a road': { row: 'bareRoad', input: () => played(first, { ...whole, joints: whole.joints.filter((j) => j.y === 0), members: whole.members.filter((m) => m.material === 'road') }), rule: 'mechanism', variant: 'bare-road', where: 'joints' },
   'loose tops': { row: 'looseTops', input: () => played(first, withoutTops), rule: 'mechanism', variant: 'loose-tops', where: 'joints' },
   folded: { row: 'folded', input: card('mechanism'), rule: 'mechanism', where: 'joints' },
@@ -169,7 +170,7 @@ describe('AC-M23-45: Where', () => {
       const broke = input.result.failure?.memberId;
       if (c.where === 'none') expect(marks, 'nothing to show').toBeNull();
       // A piece broke: that one and no other. Otherwise what shows the problem: the support, the joints, the gap, the step.
-      else if (c.where === 'piece') expect(marks).toEqual({ kind: 'member', ids: [broke] });
+      else if (c.where === 'piece' || c.where === 'slack') expect(marks).toEqual({ kind: 'member', ids: [broke] });
       else expect(sorted(marks)).toEqual(sorted(seeIt.focus));
       expect(say(input, true), 'the same after a second fall').toMatchObject({ marks, steps: { where: steps.where } });
     });

@@ -2,8 +2,10 @@
 //
 // Contract (docs/acceptance/M17a-engineers-badge.md, "Conventions"), src/scoring/engineer.ts, no DOM:
 //   hasBadge(engineerCost: number | undefined, bestCost: number | null): boolean
-//   engineerText(engineerCost: number | undefined, stars: number, assisted: boolean, before: number | null, after: number | null): string
+//   engineerText(engineerCost: number | undefined, stars: number, assisted: boolean, before: number | null, after: number | null, cost: number): string
 //     `stars` are this pass's. `before` and `after` are the saved best cost just before and just after it, as in bestText (M20b).
+//     `cost` is this pass's (M23 revision).
+// Revised 2026-12-25 (M23, Clear and honest; the user agreed): when this pass isn't your best, the gap starts "Your best is" (AC-M23-59).
 // Revised 2026-12-25 (the user's play-test: AC-M23-23): the gap's new words.
 import { describe, expect, it } from 'vitest';
 import { engineerText, hasBadge } from '../../../src/scoring/engineer';
@@ -25,7 +27,8 @@ describe('AC-M17-35: hasBadge', () => {
 describe('AC-M17-36: engineerText', () => {
   for (const [what, args, line] of [
     ['a first three-star pass', [6212, 3, false, null, 6392], '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
-    ['a dearer one: the gap is from your best', [6212, 3, false, 6392, 6392], '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
+    ['a dearer one: the gap is from your best', [6212, 3, false, 6392, 6392, 6500], 'Your best is $180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
+    ['the same as your best', [6212, 3, false, 6392, 6392, 6392], '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
     ['a dollar above', [6212, 3, false, 6392, 6213], '$1 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
     ['whole dollars, as the player sees them', [6212, 3, false, null, 6391.6], '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
     ['four figures', [23_860, 3, false, null, 25_050], '$1,190 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
