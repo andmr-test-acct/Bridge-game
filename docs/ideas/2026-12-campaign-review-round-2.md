@@ -55,5 +55,5 @@ The options and all 13 pictures: [options.md](../design/force-analysis/options.m
 - **Where I disagree: leave out the "Hardest piece" button.** Change a piece, press it, change the next: that solves a level without thinking. You can still tap any piece you see.
 - **After a fall, B must show the colours the test showed,** not worked-out ones, until you change something. In the pictures one piece differs.
 - **One meaning for red undoes two things you approved:** blue for pulled with red for squeezed (AC-M19-14), and the Scaled colours (design decision 8). I think it's right: red can't mean both "squeezed" and "about to break". The words tension and compression stay for engineers.
-- **Toolbar: option 1.** Same places, clearer states. Best as a slice of its own, after Force Analysis.
+- **Toolbar:** we suggested option 1. *The user turned down both options (2026-12-25) and is working on it.*
 - Not checked by anyone: other levels than 1 and 3, colour-blind players, a real iPad, a screen reader.
