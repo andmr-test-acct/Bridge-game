@@ -11,7 +11,7 @@ The advice is good and we take most of it. We disagree on five points, and found
 2. **"Keep this mark" in Build.** You took marks out of Build because they gave answers away. One mark that you ask for, on the piece you already saw break, is milder. But the outline is easy to remember for the few seconds it takes to go back. **Watch new players first** (the sheet asks); mocked up only as an option.
 3. **Reviewing hint 1 separately from showing hint 2, in the strip.** Going back to Build already shows hint 1. A second button would crowd the strip. One button that says exactly what it will do is enough.
 4. **"Experiment with this bridge" as the button's words.** On the iPad it makes a third row and the panel 49 px taller. **"Try it in the sandbox"** fits on the second row and adds nothing in the usual case.
-5. **Its size total.** It stops at 579,500 and leaves out M17b, the toolbar and this work. Ours goes to about 603,000.
+5. **Its size total.** It stops at 579,500 and leaves out M17b, the toolbar and this work. Ours goes to about 606,000.
 
 ## Already done, or already decided
 - After a refused piece, your start is kept already if you click or tap. What was missing is what to do next.
