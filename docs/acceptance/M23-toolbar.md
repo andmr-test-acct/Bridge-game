@@ -1,22 +1,22 @@
 # M23: the toolbar, H+ Light
 
-**Status: draft, 2026-12-25. Nothing here is approved, and no approved criterion has changed yet.** The user chose the direction: H+ Light, two rows at the top; Help me fix it and its returning card at the bottom. Built after Force Analysis's simple view and the size raise.
+**Status: draft, 2026-12-25. The user agreed all eight choices below. The criteria themselves wait for the measurements (size, fit, what the bottom card covers), then the user's approval. No approved criterion has changed yet.** The user chose the direction: H+ Light, two rows at the top; Help me fix it and its returning card at the bottom. Built after Force Analysis's simple view and the size raise.
 
 **From:** the user's review with mock-ups, [h-plus-light](../design/toolbar/h-plus-light/README.md) (where it says "repair", the game says Help me fix it), and the comparison of the five layouts, `docs/design/toolbar/options.md` on `claude/toolbar-mockups`. Where a picture and a criterion differ, the criterion wins.
 
 **The point:** you can see which tool you're using, what a change costs before you make it, and that there's more help if you want it. The toolbar and its messages never say which piece to change.
 
-## Questions for you
-Each criterion below is written as recommended.
+## Choices the user made, 2026-12-25
+All eight as recommended.
 
-1. **How far does the light look go?** In the mock-ups the toolbar loses the game's dark outlines, but the panels on the left keep them. *Recommend: the light look for the toolbar only. The returning card keeps the dark outline, like every other card. Restyling all the panels would be a separate, bigger piece of work.*
-2. **When is Hint yellow?** The mock-ups make it yellow all the time. Then it's the brightest button after Test, and it draws people to the hints before they've tried. Yellow also means "working hard" on the bridge, and an approved rule keeps it out of the toolbar. *Recommend: always the bulb and "4 left", and pale yellow only while the game is offering a hint.*
-3. **When does the card offer "Select a piece"?** Some tips have more than one idea, such as "Try a stronger material or a taller bridge". A button for one of them would tell players which to choose. *Recommend: only when changing a material is the tip's only idea, or when the bridge cost too much. Otherwise the card has just Got it.*
-4. **When do the short messages stop?** One for every piece you place would soon be tiresome. *Recommend: each message stops once you've done that action on this visit to the level.*
-5. **When does Mirror introduce itself?** The review says "at the first useful symmetric build". *Recommend: once ever, after you've built a piece and then its mirror image by hand. That shows a time-saver for what you're already doing, and doesn't suggest a design.*
-6. **Purple for the piece you pick?** Today it's amber in Build. In Force Analysis's approved design it's dark orange, the same as "this piece broke". *Recommend: purple wherever you pick a piece, Force Analysis included. Dark orange then only ever means "it went wrong here".*
-7. **Pressing a material in Select with nothing picked.** Today it quietly changes what you'll build with next. In the mock-ups no material is ticked there, so the press would seem to do nothing. *Recommend: it switches to Build, as it already does from Erase.*
-8. **"Normal" or "Speed: Normal"?** On its own, "Normal" doesn't say what it is. *Recommend "Speed: Normal" if it fits, otherwise the dial with "Normal", and "Speed" in its tooltip and for screen readers.*
+1. **How far does the light look go?** In the mock-ups the toolbar loses the game's dark outlines, but the panels on the left keep them. **Agreed:** *the light look for the toolbar only. The returning card keeps the dark outline, like every other card. Restyling all the panels would be a separate, bigger piece of work.*
+2. **When is Hint yellow?** The mock-ups make it yellow all the time. Then it's the brightest button after Test, and it draws people to the hints before they've tried. Yellow also means "working hard" on the bridge, and an approved rule keeps it out of the toolbar. **Agreed:** *always the bulb and "4 left", and pale yellow only while the game is offering a hint.*
+3. **When does the card offer "Select a piece"?** Some tips have more than one idea, such as "Try a stronger material or a taller bridge". A button for one of them would tell players which to choose. **Agreed:** *only when changing a material is the tip's only idea, or when the bridge cost too much. Otherwise the card has just Got it.*
+4. **When do the short messages stop?** One for every piece you place would soon be tiresome. **Agreed:** *each message stops once you've done that action on this visit to the level.*
+5. **When does Mirror introduce itself?** The review says "at the first useful symmetric build". **Agreed:** *once ever, after you've built a piece and then its mirror image by hand. That shows a time-saver for what you're already doing, and doesn't suggest a design.*
+6. **Purple for the piece you pick?** Today it's amber in Build. In Force Analysis's approved design it's dark orange, the same as "this piece broke". **Agreed:** *purple wherever you pick a piece, Force Analysis included. Dark orange then only ever means "it went wrong here".*
+7. **Pressing a material in Select with nothing picked.** Today it quietly changes what you'll build with next. In the mock-ups no material is ticked there, so the press would seem to do nothing. **Agreed:** *it switches to Build, as it already does from Erase.*
+8. **"Normal" or "Speed: Normal"?** On its own, "Normal" doesn't say what it is. **Agreed:** *"Speed: Normal" if it fits, otherwise the dial with "Normal", and "Speed" in its tooltip and for screen readers.*
 
 ## Where things are
 - **AC-M23-77** `[Browser]` (revises AC-M20-17, AC-M23-33). **Two rows at the top.**
