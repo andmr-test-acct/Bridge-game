@@ -11,7 +11,7 @@ The planning chat writes acceptance criteria, failing acceptance tests, design d
 
 **M18b2 is built, played and signed off** (PR #93, 2026-12-23; the build record is in `docs/BUILD-SESSION.md`). The play-test added AC-M18-58 to 60.
 
-**Size:** 454,938 bytes on `main`, limit 470,000. **One table for both lanes: `docs/ideas/2026-12-size-plan.md`** (refresh it after each merge). **Decided (the user, 2026-12-25): one raise, just before the toolbar,** with its number from the sandbox's measured Phase 1 prototype. The six fixes and Force Analysis fit under today's limit; the toolbar doesn't.
+**Size:** 454,938 bytes on `main`, limit 470,000. **One table for both lanes: `docs/ideas/2026-12-size-plan.md`** (refresh it after each merge). **Decided (the user, 2026-12-25): one raise, just before the toolbar,** with its number from the sandbox's measured Phase 1 prototype. **That prototype hasn't started** (its chat, 2026-12-25): it waits for the user's 12 round-2 answers there, then a short trial build. The six fixes and Force Analysis fit under today's limit; the toolbar doesn't.
 
 **Decided 2026-12-23 (the user): no start-up wait when the game is played from the file.** It lost no progress in about 2,700 reloads and restarts; the WF-05 and WF-10 failures came from a test helper (PR #92). For the play-test, prefer a web address to the file.
 
