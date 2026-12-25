@@ -51,6 +51,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-25 | S2 build timing | **The user:** the S2 build can run in parallel with the new-player play-test, instead of waiting for its findings. It still starts only after M23 (#127) and "Help me fix it" are on `main` (the coordinator's order for `src/game.ts` and `src/app.ts`). Findings that touch the Sandbox screen come back as changes |
 | 2026-12-25 | S2 build timing (replaces the row above) | **The user (relayed by the coordinator):** the sandbox doesn't wait for "Help me fix it". The S2 build starts now from `main` `360f5c5`, alongside M23 (#127). Small, local edits to shared files; no changes to the result panel, Explain or Replay. First ready merges first, each with the user's yes |
 | 2026-12-25 | Sandbox size clean-up | **The user:** a separate chat after S2 merges. Scope: `src/sandbox` and `src/ui/sandbox` only, behaviour unchanged, every existing test passing unchanged; report bytes saved. The S2 build trims only if it would go over its 3,000 bytes. Whole-game savings are the coordinator's question |
+| 2026-12-25 | AC-S2-08 baseline | **Approved (the user, through Codex):** refresh only the size test's baseline SHA and bytes when the S2 build's merge base moves, with a dated note. First refresh: `360f5c5`, 422,671 bytes; the build measured 425,634 (+2,963 of 3,000) |
 
 ## Still open
 - Nothing.
