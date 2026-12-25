@@ -1,6 +1,3 @@
-Throwaway version of Force Analysis's simple view and the stripes (M23, AC-M23-64 to 75): src/ only, not for merging as it is.
-Applies to main at 9209742: git apply docs/design/force-analysis/rough.patch
-
 diff --git a/src/app.ts b/src/app.ts
 index 5f11b0c..f699e0b 100644
 --- a/src/app.ts
@@ -49,7 +46,7 @@ index 5f11b0c..f699e0b 100644
      updatePanels();
      layoutCtl?.update();
 diff --git a/src/game.ts b/src/game.ts
-index ce0de17..281484a 100644
+index ca5b55c..05797fe 100644
 --- a/src/game.ts
 +++ b/src/game.ts
 @@ -31,6 +31,7 @@ import type { CampaignView } from './sandbox/campaign-view';
@@ -60,7 +57,7 @@ index ce0de17..281484a 100644
  import { Builder } from './ui/builder';
  import { ReplayView } from './ui/replay-view';
  import { ResultScene } from './ui/result-scene';
-@@ -212,6 +213,8 @@ export class Game {
+@@ -216,6 +217,8 @@ export class Game {
    private still = 0;
    /** The builder's selection as last seen. */
    private selected: string | null = null;
@@ -69,7 +66,7 @@ index ce0de17..281484a 100644
    // ---- Help me fix it (M23). None of it is saved. ----
    /** The step of the strip that's open, or null while it's closed (AC-M23-41). */
    fixStep: FixStep | null = null;
-@@ -996,13 +999,38 @@ export class Game {
+@@ -1030,13 +1033,38 @@ export class Game {
    private openForces(fix: Fix): void {
      const target = fix.seeIt!;
      if (target.kind !== 'analysis') return;
@@ -109,7 +106,7 @@ index ce0de17..281484a 100644
      this.builder.say('The Select tool is on: tap a joint to see its forces.');
      const focus = target.focus;
      this.focus = focus;
-@@ -1307,6 +1335,7 @@ export class Game {
+@@ -1341,6 +1369,7 @@ export class Game {
        if (ends.length) this.discover(ends[0].at);
      };
      this.builder.guidePoints = () => this.guideJoints();
@@ -117,7 +114,7 @@ index ce0de17..281484a 100644
      this.builder.keepRoad = () => this.builder.material === 'wood' && this.tourShown;
      this.builder.chainEnds = (before) => this.tourShown && finishes(before, this.editor.design);
      this.unsubscribe = [
-@@ -1321,6 +1350,11 @@ export class Game {
+@@ -1355,6 +1384,11 @@ export class Game {
        this.builder.subscribe(() => {
          const sel = this.builder.selection;
          const selected = sel ? `${sel.kind}:${sel.id}` : null;
@@ -130,13 +127,13 @@ index ce0de17..281484a 100644
          if (this.builder.telling) this.found = null; // another message takes its place
          if (selected !== this.selected && this.supportWords) {
 diff --git a/src/learning/fix-words.ts b/src/learning/fix-words.ts
-index 9bf4504..29ef4a4 100644
+index 90ba02e..98040b7 100644
 --- a/src/learning/fix-words.ts
 +++ b/src/learning/fix-words.ts
-@@ -46,7 +46,7 @@ export const FIX_WORDS = {
+@@ -47,7 +47,7 @@ export const FIX_WORDS = {
      joints: ['These joints can move', "They're marked on your bridge."],
      place: ["Here's where it went wrong", MARKED],
-     none: ['Look for the reddest pieces', 'Force Analysis shows how hard each one works.'],
+     none: ['Nothing gave way', 'Rewatch shows where the traffic stopped.'],
 -    budget: ['Look for the palest pieces', 'Force Analysis shows which ones hardly work.'],
 +    budget: ['Look for pieces that hardly work', 'In Force Analysis, tap the green ones to see how little they do.'],
    },
@@ -231,7 +228,7 @@ index 631bc2e..1861af0 100644
    }
  
 diff --git a/src/levels/stronger-stuff.json b/src/levels/stronger-stuff.json
-index ee19308..f09ce44 100644
+index 87a6790..85ea1e2 100644
 --- a/src/levels/stronger-stuff.json
 +++ b/src/levels/stronger-stuff.json
 @@ -951,7 +951,7 @@
@@ -269,10 +266,10 @@ index e2161fc..b94cb53 100644
      ];
    });
 diff --git a/src/render/design-renderer.ts b/src/render/design-renderer.ts
-index d031e09..ab26039 100644
+index 851fcd7..8e07d49 100644
 --- a/src/render/design-renderer.ts
 +++ b/src/render/design-renderer.ts
-@@ -213,6 +213,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
+@@ -218,6 +218,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
    }
  
    drawEffectsLayer(ctx, effects);
@@ -280,7 +277,7 @@ index d031e09..ab26039 100644
  
    // The guide's dashed members and rings, over the bridge; then what See it marks, so the guide never hides it (M9).
    if (guide) drawOverlayLines(ctx, camera, game, guide);
-@@ -253,7 +254,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
+@@ -271,7 +272,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
    }
  
    // Force Analysis: joints free to move (unstable), then force arrows.
@@ -289,7 +286,7 @@ index d031e09..ab26039 100644
    if (result && !result.stable) {
      for (const id of result.freeJoints) {
        const p = pos.get(id);
-@@ -377,7 +378,8 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
+@@ -395,7 +396,8 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
  
  /** An outline round what Where marks: dark orange with a white edge, so it reads without colour. It stands still and follows its piece. */
  function drawFixMarks(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure): void {
@@ -332,7 +329,7 @@ index 44ec06c..f792469 100644
    ctx.save();
    const band = (k: number, width: number, d: { colour: string; alpha: number }, dash: number[] = []) => {
 diff --git a/src/render/structure.ts b/src/render/structure.ts
-index 2efff64..cf8d1c1 100644
+index eb54c61..efa323c 100644
 --- a/src/render/structure.ts
 +++ b/src/render/structure.ts
 @@ -22,7 +22,7 @@ import {
@@ -499,7 +496,7 @@ index 5dfbf6d..c576dd8 100644
    private readonly lists: Record<string, string> = {};
  
 diff --git a/src/testing/test-hook.ts b/src/testing/test-hook.ts
-index 2266ec0..c3dfc8d 100644
+index e90b929..f0cc0a3 100644
 --- a/src/testing/test-hook.ts
 +++ b/src/testing/test-hook.ts
 @@ -33,6 +33,7 @@ import { analysisArrows, type DrawnArrow } from '../render/analysis-arrows';
@@ -516,9 +513,9 @@ index 2266ec0..c3dfc8d 100644
    /** M23: what the last frame outlined for Where, in screen pixels. */
 +  getForces(): ForcesInfo | null;
    getFixMarks(): DrawnFixMark[];
-   /** M9: what See it marks in Build, or null. */
-   getFocus(): Focus | null;
-@@ -369,6 +371,10 @@ export function createTestHook(app: HookTarget): TestHook {
+   /** M23: the reach circle on the last frame, in screen pixels, with the build area it's kept inside; or null. */
+   getReach(): ReturnType<typeof getReach>;
+@@ -371,6 +373,10 @@ export function createTestHook(app: HookTarget): TestHook {
        const rewatch = step === 'rewatch' && p && to != null ? { frame: p.frame, to, playing: p.playing, speed: p.speed } : null;
        return { step, rule: fix.rule, variant: fix.variant, rewatch };
      },
@@ -815,10 +812,10 @@ index 6e6fc81..9aacfb2 100644
  
    info(): AnalysisInfo {
 diff --git a/src/ui/builder.ts b/src/ui/builder.ts
-index 4e227fb..74fbde5 100644
+index b41341b..4b93e4d 100644
 --- a/src/ui/builder.ts
 +++ b/src/ui/builder.ts
-@@ -101,6 +101,9 @@ export class Builder {
+@@ -106,6 +106,9 @@ export class Builder {
    /** Asked after a tap places a member, with the design as it was before: true ends the chain there (the guide, AC-M19-18). */
    chainEnds: (before: Design) => boolean = () => false;
  
@@ -828,7 +825,7 @@ index 4e227fb..74fbde5 100644
    /** True while wood mustn't cut the road (the guide, AC-M19-18). */
    keepRoad: () => boolean = () => false;
  
-@@ -384,6 +387,11 @@ export class Builder {
+@@ -418,6 +421,11 @@ export class Builder {
  
    pointerUp(at?: PointerAt): void {
      if (at) this.pointer = { ...at };
@@ -840,7 +837,7 @@ index 4e227fb..74fbde5 100644
      if (this.drag) {
        const { jointId, to } = this.drag;
        this.drag = null;
-@@ -516,7 +524,10 @@ export class Builder {
+@@ -550,7 +558,10 @@ export class Builder {
      return (material) => memberPickPx(material, 1 / pxToWorld, type) * pxToWorld;
    }
  
@@ -963,10 +960,10 @@ index 50770f2..9817ce9 100644
    return { regions, freeRect: { x: leftW, y: top, width: midW, height: Math.max(0, H - top - bandH) } };
  }
 diff --git a/src/ui/styles.css b/src/ui/styles.css
-index 9996fae..a24e26d 100644
+index 37da72c..7c886ce 100644
 --- a/src/ui/styles.css
 +++ b/src/ui/styles.css
-@@ -588,7 +588,8 @@
+@@ -595,7 +595,8 @@
  }
  
  #ui .legend.stress i.danger {
@@ -976,7 +973,7 @@ index 9996fae..a24e26d 100644
  }
  
  /* Parts of a joint's applied load in the free body diagram (AC-M5-26). */
-@@ -1335,6 +1336,24 @@
+@@ -1346,6 +1347,24 @@
  #ui .fix-panel p { margin: 2px 0 0; font-size: 16px; }
  #ui .fix-physics { border-top: 2px solid var(--tint); }
  

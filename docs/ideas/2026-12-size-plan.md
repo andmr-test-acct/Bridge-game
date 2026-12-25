@@ -45,7 +45,7 @@ You agreed to raise it **once, with Phase 1**. In the order you agreed today, M1
 | C | A small raise for M18c (say 485,000), then the big one | Nobody waits | Two raises; you asked for one |
 | D | Leave something out of M18c | No raise yet | Gaps in the pack; it only puts the question off |
 
-**Nothing to decide today.** The limit isn't in the way until M18c is ready to merge. I'll bring you the number then, before anything goes over.
+**Decided by the user, 2026-12-25: A, moved earlier.** One raise, just before the **toolbar**, with the number from the sandbox's measured Phase 1 prototype. M18c is delayed until after the UX and UI work.
 
 ## Rules
 - Each slice keeps its own growth limit until it merges. After that, its test checks only the overall limit.
