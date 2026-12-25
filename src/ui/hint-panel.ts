@@ -160,6 +160,16 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
     // Recorded first: opening the rail lays the screen out again, which calls this back at once.
     if (asked) openRail();
     if (!shown) return;
+    if (twoAsked !== game.hintAsked) {
+      // Show me a hint (M23, AC-M23-44): the rail open, at hint 2. Once the panels have their places.
+      twoAsked = game.hintAsked;
+      queueMicrotask(() => {
+        openRail();
+        const second = hintItems()[1];
+        if (second) reveal(second);
+        syncMore();
+      });
+    }
 
     const collapsed = game.hintsCollapsed;
     setText(toggle, collapsed ? `Show hints (${revealed})` : 'Hide hints');
@@ -219,16 +229,6 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
     if (whyNow && !whySeen && section) reveal(section);
     whySeen = whyNow;
     syncMore();
-    if (twoAsked !== game.hintAsked) {
-      // Show me a hint (M23, AC-M23-44): the rail open, at hint 2. Once the panels have their places.
-      twoAsked = game.hintAsked;
-      queueMicrotask(() => {
-        openRail();
-        const second = hintItems()[1];
-        if (second) reveal(second);
-        syncMore();
-      });
-    }
   };
   update();
   const off = game.subscribe(() => update());

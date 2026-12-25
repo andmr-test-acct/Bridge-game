@@ -228,7 +228,10 @@ export function createTestHook(app: HookTarget): TestHook {
     getCamera: () => app.camera.snapshot(),
     getLayout: () => app.layoutInfo?.() ?? { viewport: app.camera.viewport, freeRect: { x: 0, y: 0, ...app.camera.viewport }, regions: [], sceneBox: { x: 0, y: 0, width: 0, height: 0 }, framedBuildArea: null, sunPlacedAt: null, autoFrame: true },
     getDrawOrder: () => getDrawOrder(),
-    getDrawnStructure: () => getDrawnStructure(),
+    getDrawnStructure: () => {
+      app.flushRender?.(); // the view can move (Help me fix it, M23) before the next frame draws it
+      return getDrawnStructure();
+    },
     getErase: () => {
       const d = getDrawnStructure();
       const dashed = { colour: INK, dash: [...ERASE_DASH] };

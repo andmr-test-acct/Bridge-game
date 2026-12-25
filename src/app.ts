@@ -204,7 +204,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       // A piece's ends; a support reaches down to its footing and its "32 kN".
       for (const end of m ? [m.a, m.b] : id ? [id] : []) {
         const p = sim.nodes.includes(end) ? sim.position(end) : game.editor.positions().get(end);
-        if (p) out.push([p, m ? 18 : anchorSizePx(camera.zoom) + 36]);
+        if (p) out.push([p, m ? 18 : 3 * anchorSizePx(camera.zoom) + 20]);
       }
     }
     return out;
