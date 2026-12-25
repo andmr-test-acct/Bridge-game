@@ -1,0 +1,552 @@
+diff --git a/src/core/event-plan.ts b/src/core/event-plan.ts
+index 22975053..554550d7 100644
+--- a/src/core/event-plan.ts
++++ b/src/core/event-plan.ts
+@@ -8,13 +8,25 @@ export interface EarthquakeCommand {
+   strength: QuakeStrength;
+ }
+ 
++/** The monster thumps the road three times at x (metres), where you aimed. */
++export interface MonsterCommand {
++  kind: 'monster';
++  frame: number;
++  strength: QuakeStrength;
++  x: number;
++}
++
++export type EventCommand = EarthquakeCommand | MonsterCommand;
++
+ export interface EventPlan {
+   seed: number;
+-  commands: readonly EarthquakeCommand[];
++  commands: readonly EventCommand[];
+ }
+ 
+ export interface EventMoment {
+-  kind: 'earthquake';
++  kind: EventCommand['kind'];
+   strength: QuakeStrength;
+   acceleration: { x: number; y: number };
++  /** The monster's pose: how far it has risen and how high its paw is raised (both 0 to 1). */
++  monster?: { x: number; up: number; lift: number };
+ }
+diff --git a/src/learning/event-words.ts b/src/learning/event-words.ts
+index 6f33b6d7..6f80652d 100644
+--- a/src/learning/event-words.ts
++++ b/src/learning/event-words.ts
+@@ -11,9 +11,9 @@ export function firstBreak(f: FailureInfo): string {
+     `${materialName(f.material ?? 'unknown')} ${f.memberId} ${f.mode === 'buckling' ? 'buckled' : f.mode === 'compression' ? 'crushed' : 'snapped'}`;
+ }
+ 
+-export function breakDetail(f: FailureInfo): string {
++export function breakDetail(f: FailureInfo, monster = false): string {
+   const load = `${kn(Math.abs(f.force))} kN against a limit of ${kn(f.capacity)} kN (${pct(f.utilisation)}%).`;
+-  return `${firstBreak(f)} ${f.loadCase === 'event' ? 'during the earthquake' : 'during the crossing'}. ${load}`;
++  return `${firstBreak(f)} ${f.loadCase === 'event' ? monster ? 'during the monster’s visit' : 'during the earthquake' : 'during the crossing'}. ${load}`;
+ }
+ 
+ export const ENDING = {
+diff --git a/src/physics/dynamic/simulation.ts b/src/physics/dynamic/simulation.ts
+index 6ef7d865..c0a184cf 100644
+--- a/src/physics/dynamic/simulation.ts
++++ b/src/physics/dynamic/simulation.ts
+@@ -539,6 +539,16 @@ export class Simulation {
+           fy[i] -= mass * acceleration.y;
+         }
+       }
++      // A push on the road, shared between the ends of the highest piece under it (nothing there: it misses).
++      for (const load of events.roadLoads?.(t) ?? []) {
++        let top: Surface | undefined;
++        for (const s of this.road.surfaces(load.x)) if (s.segment >= 0 && (!top || s.y > top.y)) top = s;
++        if (!top) continue;
++        const a = this.ma[top.segment];
++        const b = this.mb[top.segment];
++        fy[a] += load.fy * KN * (1 - top.t);
++        fy[b] += load.fy * KN * top.t;
++      }
+       for (const load of events.nodeLoads?.(t) ?? []) {
+         const i = this.node(load.node);
+         fx[i] += load.fx * KN;
+diff --git a/src/physics/events/engine.ts b/src/physics/events/engine.ts
+index fffe926e..726c0ea4 100644
+--- a/src/physics/events/engine.ts
++++ b/src/physics/events/engine.ts
+@@ -1,10 +1,12 @@
+-import type { EarthquakeCommand, EventMoment, EventPlan } from '../../core/event-plan';
++import type { EarthquakeCommand, EventCommand, EventMoment, EventPlan } from '../../core/event-plan';
+ import type { Vec2 } from '../dynamic/vehicles';
++import { MONSTER_SECONDS, monsterPose, thumpLoads } from './monster';
+ import { earthquake, QUAKE_SECONDS } from './quake';
+ 
+ export interface SimEvents {
+   groundAt(time: number): EventMoment | undefined;
+   nodeLoads?(time: number): readonly { node: string; fx: number; fy: number }[];
++  roadLoads?(time: number): readonly { x: number; fy: number }[];
+   strengthFactor?(member: string, time: number): number;
+   afterFrame?(frame: number): void;
+   /** Destroy it can suspend the convoy or send a fresh one across. */
+@@ -12,25 +14,37 @@ export interface SimEvents {
+ }
+ 
+ export class EventEngine implements SimEvents {
+-  readonly commands: EarthquakeCommand[] = [];
+-  private readonly shakes: { command: EarthquakeCommand; sample: (time: number) => Vec2 }[] = [];
++  readonly commands: EventCommand[] = [];
++  private readonly shakes: { command: EventCommand; sample: (time: number) => Vec2 }[] = [];
+   readonly traffic = { enabled: true, repeat: false };
+ 
+   constructor(private readonly plan: EventPlan, private readonly dt: number) {
+     for (const command of plan.commands) this.enqueue(command);
+   }
+ 
+-  enqueue(command: EarthquakeCommand): void {
++  enqueue(command: EventCommand): void {
+     this.shakes.push({ command, sample: earthquake(command.strength, this.plan.seed + this.commands.length) });
+     this.commands.push(command);
+   }
+ 
++  roadLoads(time: number): readonly { x: number; fy: number }[] {
++    for (let i = this.commands.length - 1; i >= 0; i--) {
++      const c = this.commands[i];
++      if (c.frame * this.dt > time) continue;
++      return c.kind === 'monster' ? thumpLoads(c.strength, c.x, time - c.frame * this.dt) : [];
++    }
++    return [];
++  }
++
+   groundAt(time: number): EventMoment | undefined {
+     let i = this.shakes.length - 1;
+     while (i >= 0 && this.shakes[i].command.frame * this.dt > time) i--;
+     const shake = this.shakes[i];
+     if (!shake) return;
+     const elapsed = time - shake.command.frame * this.dt;
++    const { command } = shake;
++    if (command.kind === 'monster') return elapsed >= MONSTER_SECONDS ? undefined :
++      { kind: 'monster', strength: command.strength, acceleration: { x: 0, y: 0 }, monster: monsterPose(command.x, elapsed) };
+     if (elapsed >= QUAKE_SECONDS) return;
+     return { kind: 'earthquake', strength: shake.command.strength, acceleration: shake.sample(elapsed) };
+   }
+diff --git a/src/physics/events/monster.ts b/src/physics/events/monster.ts
+new file mode 100644
+index 00000000..103f4573
+--- /dev/null
++++ b/src/physics/events/monster.ts
+@@ -0,0 +1,33 @@
++// The monster: three thumps of its paw on one spot of the road.
++import type { QuakeStrength } from '../../core/event-plan';
++import { sin } from '../../core/trig';
++
++export const MONSTER_SECONDS = 5.5;
++const THUMPS = [1.6, 2.6, 3.6];
++const THUMP_SECONDS = 0.3;
++/** kN at the hardest point of a thump. */
++export const THUMP = { Strong: 6, Severe: 20, Extreme: 48 };
++/** The paw is wide: its push is shared between these places (metres from the aim). */
++const PAW = [-0.5, 0, 0.5];
++
++export function thumpLoads(strength: QuakeStrength, x: number, t: number): { x: number; fy: number }[] {
++  for (const start of THUMPS) {
++    const u = (t - start) / THUMP_SECONDS;
++    if (u <= 0 || u >= 1) continue;
++    const fy = -THUMP[strength] * sin(3.141592653589793 * u) / PAW.length;
++    return PAW.map(dx => ({ x: x + dx, fy }));
++  }
++  return [];
++}
++
++export function monsterPose(x: number, t: number) {
++  const up = Math.max(0, Math.min(1, t / 1.1, (MONSTER_SECONDS - t) / 0.8));
++  let lift = 1;
++  for (const start of THUMPS) {
++    const d = t - start;
++    if (d > -0.14 && d <= 0) lift = -d / 0.14;
++    else if (d > 0 && d < THUMP_SECONDS) lift = 0;
++    else if (d >= THUMP_SECONDS && d < 0.75) lift = (d - THUMP_SECONDS) / (0.75 - THUMP_SECONDS);
++  }
++  return { x, up, lift };
++}
+diff --git a/src/render/monster-draw.ts b/src/render/monster-draw.ts
+new file mode 100644
+index 00000000..eb352e13
+--- /dev/null
++++ b/src/render/monster-draw.ts
+@@ -0,0 +1,119 @@
++// The monster, drawn in code. Lavender, so it never reads as a stress colour.
++import type { EventMoment } from '../core/event-plan';
++import type { Camera } from './camera';
++
++type Pose = NonNullable<EventMoment['monster']>;
++const INK = '#1e1b2e';
++const FUR = '#a893dc';
++const PALE = '#ece4fb';
++
++function frame(ctx: CanvasRenderingContext2D, camera: Camera, dpr: number, x: number, y: number) {
++  const p = camera.worldToScreen({ x, y });
++  ctx.save();
++  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
++  ctx.translate(p.x, p.y);
++  ctx.scale(camera.zoom, camera.zoom);
++  ctx.lineJoin = ctx.lineCap = 'round';
++}
++
++function shape(ctx: CanvasRenderingContext2D, fill: string, path: () => void, width = 0.09) {
++  ctx.beginPath();
++  path();
++  ctx.fillStyle = fill;
++  ctx.fill();
++  ctx.strokeStyle = INK;
++  ctx.lineWidth = width;
++  ctx.stroke();
++}
++
++/** Its body stands in the gap behind the bridge, to the side away from the aim. */
++const stand = (x: number) => x <= 6 ? x + 3.2 : x - 3.2;
++const ease = (u: number) => u * u * (3 - 2 * u);
++
++export function drawMonsterBody(ctx: CanvasRenderingContext2D, camera: Camera, pose: Pose, dpr: number, clipY: number, still: boolean): void {
++  const at = stand(pose.x);
++  const up = still ? 1 : ease(pose.up);
++  ctx.save();
++  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
++  ctx.beginPath();
++  if (Number.isFinite(clipY)) { ctx.rect(0, 0, camera.viewport.width, clipY); ctx.clip(); }
++  frame(ctx, camera, dpr, at, 1.3 - (1 - up) * 8);
++  // A three-hair tuft.
++  ctx.beginPath();
++  for (const [dx, top] of [[-0.5, -2.5], [0, -2.9], [0.55, -2.4]]) { ctx.moveTo(0, -1.4); ctx.quadraticCurveTo(dx * 0.3, -2.3, dx, top); }
++  ctx.strokeStyle = INK;
++  ctx.lineWidth = 0.13;
++  ctx.stroke();
++  // Pear-shaped body and belly.
++  shape(ctx, FUR, () => { ctx.moveTo(-2.3, 8); ctx.bezierCurveTo(-2.7, 2.2, -1.5, -1.8, 0, -1.8); ctx.bezierCurveTo(1.5, -1.8, 2.7, 2.2, 2.3, 8); ctx.closePath(); });
++  shape(ctx, PALE, () => ctx.ellipse(0, 3.2, 1.35, 1.9, 0, 0, 7), 0.06);
++  // Two eyes on short stalks, looking towards the aim.
++  const look = Math.sign(pose.x - at) * 0.15;
++  for (const side of [-1, 1]) {
++    shape(ctx, FUR, () => { ctx.moveTo(side * 0.45, -1.3); ctx.lineTo(side * 0.85, -2.05); ctx.lineTo(side * 1.15, -1.85); ctx.lineTo(side * 0.95, -1); });
++    shape(ctx, '#fff', () => ctx.arc(side * 1.05, -2.25, 0.52, 0, 7));
++    ctx.beginPath();
++    ctx.arc(side * 1.05 + look, -2.14, 0.22, 0, 7);
++    ctx.fillStyle = INK;
++    ctx.fill();
++  }
++  // A wide grin with two blunt teeth.
++  shape(ctx, '#5a3f7a', () => { ctx.moveTo(-1.15, 0); ctx.quadraticCurveTo(0, 1.35, 1.15, 0); ctx.quadraticCurveTo(0, 0.35, -1.15, 0); });
++  for (const side of [-0.55, 0.55]) shape(ctx, '#fff7e6', () => ctx.roundRect(side - 0.2, 0.12, 0.4, 0.34, 0.08), 0.06);
++  ctx.restore();
++  ctx.restore();
++}
++
++/** One mitten of a paw, over the top of the bridge. */
++export function drawMonsterPaw(ctx: CanvasRenderingContext2D, camera: Camera, pose: Pose, dpr: number, roadY: number): void {
++  if (pose.up < 0.6) return;
++  const from = stand(pose.x);
++  const side = Math.sign(from - pose.x);
++  const y = roadY + 0.55 + pose.lift * 2.6;
++  frame(ctx, camera, dpr, pose.x, y);
++  const sx = (from - pose.x) - side * 1.6;
++  const sy = y - (roadY - 0.3);
++  for (const [colour, width] of [[INK, 0.95], [FUR, 0.78]] as const) {
++    ctx.beginPath();
++    ctx.moveTo(sx, sy);
++    ctx.quadraticCurveTo(sx * 0.7, -1.7, 0, -0.2);
++    ctx.strokeStyle = colour;
++    ctx.lineWidth = width;
++    ctx.stroke();
++  }
++  shape(ctx, FUR, () => ctx.ellipse(0, 0, 0.82, 0.6, 0, 0, 7));
++  for (const dx of [-0.46, 0, 0.46]) shape(ctx, PALE, () => ctx.ellipse(dx, 0.34, 0.19, 0.2, 0, 0, 7), 0.06);
++  ctx.restore();
++  if (pose.lift === 0) {
++    // Impact ticks either side.
++    frame(ctx, camera, dpr, pose.x, roadY);
++    for (const [w, c] of [[0.2, '#fff'], [0.09, INK]] as const) {
++      ctx.beginPath();
++      for (const q of [-1, 1]) for (const [a, b] of [[-0.1, -0.35], [-0.55, -1]]) { ctx.moveTo(q * 1.1, a); ctx.lineTo(q * 1.6, b); }
++      ctx.strokeStyle = c;
++      ctx.lineWidth = w;
++      ctx.stroke();
++    }
++    ctx.restore();
++  }
++}
++
++/** The target: a ring on the road and a paw print above it. */
++export function drawAim(ctx: CanvasRenderingContext2D, camera: Camera, x: number, roadY: number, dpr: number): void {
++  const p = camera.worldToScreen({ x, y: roadY });
++  ctx.save();
++  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
++  ctx.translate(p.x, p.y);
++  for (const [colour, width] of [[INK, 7], ['#fff', 3]] as const) {
++    ctx.strokeStyle = colour;
++    ctx.lineWidth = width;
++    ctx.beginPath();
++    ctx.arc(0, 0, 20, 0, 7);
++    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { ctx.moveTo(dx * 14, dy * 14); ctx.lineTo(dx * 29, dy * 29); }
++    ctx.stroke();
++  }
++  ctx.translate(0, -58);
++  shape(ctx, FUR, () => ctx.ellipse(0, 4, 13, 10, 0, 0, 7), 3);
++  for (const [dx, dy] of [[-12, -9], [0, -13], [12, -9]]) shape(ctx, FUR, () => ctx.arc(dx, dy, 5.5, 0, 7), 3);
++  ctx.restore();
++}
+diff --git a/src/ui/sandbox/destroy.css b/src/ui/sandbox/destroy.css
+index 88af05d9..090362d6 100644
+--- a/src/ui/sandbox/destroy.css
++++ b/src/ui/sandbox/destroy.css
+@@ -34,7 +34,11 @@
+ .destroy-dock { bottom: 0; justify-content: center; z-index: 30; }
+ .destroy-dock [role=group] { display: flex; gap: 4px; }
+ .destroy-dock [aria-pressed=true] { background: #e9dcfa; border-color: #6542ac; }
+-.destroy-room button { min-height: 40px; }
++[data-testid="destroy-event-earthquake"], [data-testid="destroy-event-monster"] { margin: 0; }
++.destroy-aim { display: flex; align-items: center; gap: 6px; }
++.destroy-aim input { width: 130px; height: 44px; accent-color: #6542ac; }
++.destroy-aim output { min-width: 8.5em; }
++.destroy-room button { min-height: 44px; }
+ .destroy-card {
+   z-index: 31;
+   max-width: min(660px, 94vw);
+diff --git a/src/ui/sandbox/destroy.ts b/src/ui/sandbox/destroy.ts
+index fe46a540..9de7befb 100644
+--- a/src/ui/sandbox/destroy.ts
++++ b/src/ui/sandbox/destroy.ts
+@@ -5,6 +5,8 @@ import { Game } from '../../game';
+ import { EMPTY_ROAD, firstBreak } from '../../learning/event-words';
+ import { Camera, frameBox } from '../../render/camera';
+ import { drawDesign } from '../../render/design-renderer';
++import { drawAim, drawMonsterBody, drawMonsterPaw } from '../../render/monster-draw';
++import { levelRoad } from '../../physics/dynamic/simulation';
+ import { groundOffset } from '../../render/events-draw';
+ import { drawScenery } from '../../render/scenery-draw';
+ import { sceneryOf } from '../../render/scenery';
+@@ -52,6 +54,8 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+   let raf = 0;
+   let chosen: QuakeStrength = 'Severe';
+   let traffic = true;
++  let event: 'earthquake' | 'monster' = 'earthquake';
++  let aim = 0;
+   let shownEnding = false;
+   let caller: HTMLElement | null = null;
+   const camera = new Camera({ minZoom: 5, maxZoom: 400 });
+@@ -87,11 +91,34 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+   }));
+   strengths.append(...picks);
+   const shakeButton = action('shake', 'Shake it!', () => shake(), true);
++  const events = el('div', { role: 'group', 'aria-label': 'Disaster' });
++  const eventPicks = ([['earthquake', 'Earthquake'], ['monster', 'Monster']] as const).map(([id, label]) =>
++    action('event-' + id, label, () => { event = id; sync(); }));
++  events.append(...eventPicks);
++  // A native slider: touch, arrow keys and screen readers all move the aim.
++  const aimInput = el('input', { type: 'range', step: '0.5', 'aria-label': 'Where the monster thumps' });
++  const aimWords = el('output');
++  const aimBox = el('label', { class: 'destroy-aim' }, 'Aim ');
++  aimBox.append(aimInput, aimWords);
++  const road = () => levelRoad(editor.vehicleLevel)!;
++  function setAim(x: number) {
++    const { start, end } = road();
++    aim = Math.round(Math.max(start.x, Math.min(end.x, x)) * 2) / 2;
++    aimInput.value = String(aim);
++    const along = aim - start.x, span = end.x - start.x;
++    const words = Math.abs(along - span / 2) < 0.3 ? 'Middle' : `${along} m from the left`;
++    aimWords.textContent = words;
++    aimInput.setAttribute('aria-valuetext', `${words}. ${along} of ${span} metres along the road.`);
++  }
++  aimInput.oninput = () => setAim(Number(aimInput.value));
++  canvas.addEventListener('pointerdown', e => {
++    if (event === 'monster' && !playback && !shownEnding) setAim(camera.screenToWorld({ x: e.offsetX, y: e.offsetY }).x);
++  });
+   const trafficButton = action('traffic', 'Traffic on', () => {
+     run.traffic = traffic = !traffic;
+     sync();
+   });
+-  dock.append(el('strong', {}, 'Earthquake'), strengths, shakeButton, trafficButton,
++  dock.append(events, aimBox, strengths, shakeButton, trafficButton,
+     action('edit', 'Edit', () => edit()), action('restore', 'Put it back', reset));
+   const editFooter = el('div', { class: 'destroy-edit-footer' });
+   editorRoot.hidden = true;
+@@ -128,6 +155,10 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+     analyse = shownEnding = false;
+     endings.hide();
+     fit = true;
++    const { start, end } = road();
++    aimInput.min = String(start.x);
++    aimInput.max = String(end.x);
++    if (aim <= start.x || aim >= end.x) setAim((start.x + end.x) / 2);
+   }
+ 
+   function reset() {
+@@ -141,6 +172,7 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+     makeEditor();
+     lastShake = -Infinity;
+     chosen = 'Severe';
++    aim = -Infinity;
+     startRun();
+     name.replaceChildren(bridgePicture(copy.bridge.level, copy.bridge.design), copy.bridge.name);
+     sync();
+@@ -189,7 +221,7 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+     lastShake = performance.now();
+     shownEnding = false;
+     endings.hide();
+-    run.shake(chosen, keepSmashing);
++    run.shake(chosen, keepSmashing, event === 'monster' ? aim : undefined);
+     sync();
+   }
+ 
+@@ -379,27 +411,36 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+     if (editSave) { editSave.hidden = !!copy.bridge.saveId; editSave.disabled = locked; }
+     dock.hidden = !!playback || !!editing || shownEnding;
+     status.hidden = !!editing;
++    for (const [i, pick] of eventPicks.entries()) pick.setAttribute('aria-pressed', String((i === 1) === (event === 'monster')));
++    strengths.ariaLabel = event === 'monster' ? 'Monster strength' : 'Earthquake strength';
++    aimBox.hidden = event !== 'monster';
++    canvas.ariaLabel = event === 'monster' ? 'Bridge. Tap to aim the monster' : 'Bridge in the earthquake';
+     for (const [i, pick] of picks.entries()) pick.setAttribute('aria-pressed', String(QUAKE_STRENGTHS[i] === chosen));
+     setText(trafficButton, traffic ? 'Traffic on' : 'Traffic off');
+     trafficButton.setAttribute('aria-pressed', String(traffic));
+-    setText(shakeButton, run.quake ? 'Shake again' : 'Shake it!');
++    setText(shakeButton, buttonWords());
+     statusLine();
+   }
+ 
++  function buttonWords() {
++    if (event === 'monster') return run.quake?.kind === 'monster' ? 'Call it again' : 'Call the monster!';
++    return run.quake ? 'Shake again' : 'Shake it!';
++  }
++
+   function statusLine() {
+     const failure = run.failure;
+-    const words = [run.quake ? (run.quake.strength === chosen ? `${chosen} earthquake · Shaking` : `Now: ${run.quake.strength} · Next: ${chosen}`) :
++    const words = [run.quake ? (run.quake.strength === chosen ? `${chosen} ${run.kind} · ${run.kind === 'monster' ? 'Thumping' : 'Shaking'}` : `Now: ${run.quake.strength} · Next: ${chosen}`) :
+       run.strength && !run.ending ? 'Waiting for the crossing…' : `Ready · ${chosen}`];
+-    if (!traffic) words.push(EMPTY_ROAD);
++    if (!traffic && event === 'earthquake') words.push(EMPTY_ROAD);
+     if (failure) words.push('First break: ' + firstBreak(failure));
+     if (playback && !analyse) {
+       words[0] = failure ? 'Replay · ' + firstBreak(failure) :
+         'Replay · Closest call' + (playback.moment?.member ? ` · ${playback.moment.member} at ${Math.round(playback.high * 100)}%` : '');
+       if (playingStills) words.push(`Still ${still + 1} of 3`);
+     }
+-    if (run.ending && !playback) words[0] = `${run.strength} earthquake ended`;
++    if (run.ending && !playback) words[0] = `${run.strength} ${run.kind} ended`;
+     setText(status, words.join(' · '));
+-    setText(shakeButton, run.quake ? 'Shake again' : 'Shake it!');
++    setText(shakeButton, buttonWords());
+   }
+ 
+   let fit = true;
+@@ -422,16 +463,20 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+     const shot = playback?.frame();
+     const frame = playback?.player.sim ?? run.sim;
+     const env = sceneryEnv();
+-    const event = shot ? shot.event : run.quake;
+-    const offset = groundOffset(event, env.reducedMotion || analyse);
++    const moment = shot ? shot.event : run.quake;
++    const offset = groundOffset(moment, env.reducedMotion || analyse);
+     const view = camera.snapshot();
+     camera.setView({ center: { x: view.center.x - offset.x / view.zoom, y: view.center.y + offset.y / view.zoom } });
+     const level = editor.vehicleLevel;
+     const scenery = sceneryOf(level, camera, { ...env, look: 'test', gridSize: editor.builder.gridSize, sunAt: null });
+     drawScenery(ctx, camera, level, scenery, dpr);
++    const pose = moment?.monster && !analyse ? moment.monster : undefined;
++    if (pose) drawMonsterBody(ctx, camera, pose, dpr, scenery.floor.clipY, env.reducedMotion);
+     drawDesign(ctx, camera, editor, scenery.floor.clipY, undefined, {
+       sim: frame, traffic: shot?.traffic ?? traffic, mark: playback ? playback.moment : run.first,
+     });
++    if (pose) drawMonsterPaw(ctx, camera, pose, dpr, road().start.y);
++    else if (event === 'monster' && !playback && !shownEnding && !run.quake) drawAim(ctx, camera, aim, road().start.y, dpr);
+     camera.setView({ center: view.center });
+   }
+ 
+diff --git a/src/ui/sandbox/disaster-run.ts b/src/ui/sandbox/disaster-run.ts
+index c882e6c7..4bc0d3ec 100644
+--- a/src/ui/sandbox/disaster-run.ts
++++ b/src/ui/sandbox/disaster-run.ts
+@@ -1,10 +1,11 @@
+ import type { Design } from '../../core/design';
+-import type { EventMoment, QuakeStrength } from '../../core/event-plan';
++import type { EventCommand, EventMoment, QuakeStrength } from '../../core/event-plan';
+ import { waterLineOf } from '../../core/moods';
+ import type { LevelSpec } from '../../core/level';
+ import { MATERIALS } from '../../core/materials';
+ import { createSimulation, FRAME_SECONDS, levelRoad } from '../../physics/dynamic/simulation';
+ import { EventEngine } from '../../physics/events/engine';
++import { MONSTER_SECONDS } from '../../physics/events/monster';
+ import { QUAKE_SECONDS } from '../../physics/events/quake';
+ import { frameOf, type ReplayFrame } from '../../replay/frame';
+ import { ReplayPlayer } from '../../replay/player';
+@@ -30,6 +31,8 @@ export class DisasterRun {
+   private cut = false;
+   private begun = -Infinity;
+   private smashing = false;
++  private lasts = QUAKE_SECONDS;
++  kind: EventCommand['kind'] = 'earthquake';
+   private closestClip: DisasterFrame[] = [];
+   private breakClip: DisasterFrame[] = [];
+   first: Moment | null = null;
+@@ -53,7 +56,7 @@ export class DisasterRun {
+   get quake(): EventMoment | undefined { return this.sim.eventMoment; }
+   get ready() { return !this.waits || this.started; }
+ 
+-  shake(strength: QuakeStrength, keepSmashing = false): void {
++  shake(strength: QuakeStrength, keepSmashing = false, aim?: number): void {
+     this.started = true;
+     this.smashing = keepSmashing;
+     this.strength = strength;
+@@ -63,7 +66,10 @@ export class DisasterRun {
+     this.closest = null;
+     this.closestClip = [];
+     this.high = 0;
+-    this.events.enqueue({ kind: 'earthquake', strength, frame: this.sim.frameIndex });
++    this.kind = aim === undefined ? 'earthquake' : 'monster';
++    this.lasts = aim === undefined ? QUAKE_SECONDS : MONSTER_SECONDS;
++    this.events.enqueue(aim === undefined ? { kind: 'earthquake', strength, frame: this.sim.frameIndex } :
++      { kind: 'monster', strength, frame: this.sim.frameIndex, x: aim });
+   }
+ 
+   get failure() { return this.sim.firstFailure; }
+@@ -98,12 +104,12 @@ export class DisasterRun {
+       Math.min(sim.position(m.a).y, sim.position(m.b).y) <= water);
+     this.fell ||= lostRoad;
+     if (this.fell || this.cut || (this.traffic && sim.vehicles.some(v => v.fallen))) {
+-      if (this.smashing && sim.time - this.begun < QUAKE_SECONDS) return;
++      if (this.smashing && sim.time - this.begun < this.lasts) return;
+       this.downAt ??= sim.time;
+       if (sim.time - this.downAt >= 1.4) this.ending = this.fell ? 'fell' : 'cut';
+       return;
+     }
+-    if (sim.time - this.begun < QUAKE_SECONDS) return;
++    if (sim.time - this.begun < this.lasts) return;
+     if (this.afterQuake === null) {
+       this.afterQuake = sim.time;
+       this.nextCrossing = sim.crossings + 1;
+diff --git a/src/ui/sandbox/ending.ts b/src/ui/sandbox/ending.ts
+index d2d78d4c..4dfb803d 100644
+--- a/src/ui/sandbox/ending.ts
++++ b/src/ui/sandbox/ending.ts
+@@ -41,7 +41,7 @@ export function mountEnding(room: HTMLElement, actions: {
+       const failure = run.failure;
+       heading.textContent = ENDING[ending];
+       heading.classList.toggle('held-stamp', held);
+-      title.textContent = failure ? firstBreak(failure) + '.' : held ? `${run.strength} earthquake · Road open` : 'Traffic can’t cross.';
++      title.textContent = failure ? firstBreak(failure) + '.' : held ? `${run.strength} ${run.kind} · Road open` : 'Traffic can’t cross.';
+       const next = run.strength === 'Strong' ? 'Severe' : 'Extreme';
+       buttons.replaceChildren(
+         ending === 'extreme' ? destroyButton('starter-again', 'Now try to smash the starter bridge', actions.starter, true) :
+@@ -54,6 +54,7 @@ export function mountEnding(room: HTMLElement, actions: {
+       if (ending === 'damaged' && run.strength !== 'Extreme') buttons.append(destroyButton('stronger', 'Try ' + next, actions.stronger));
+       if (ending === 'extreme') buttons.append(destroyButton('change-result', 'Change bridge', actions.shelf));
+       if (!held && run.canKeepSmashing) buttons.append(destroyButton('keep', 'Keep smashing', actions.keep));
++      card.ariaLabel = (run.kind === 'monster' ? 'Monster' : 'Earthquake') + ' result';
+       card.hidden = false;
+       analysis.hidden = true;
+       readyAt = performance.now() + 500;
+@@ -63,7 +64,7 @@ export function mountEnding(room: HTMLElement, actions: {
+     moment(run: DisasterRun) {
+       const failure = run.failure;
+       if (!failure) return;
+-      detail.textContent = breakDetail(failure);
++      detail.textContent = breakDetail(failure, run.kind === 'monster');
+       card.hidden = true;
+       analysis.hidden = false;
+       analysis.querySelector('button')?.focus();
