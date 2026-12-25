@@ -339,3 +339,26 @@ Criteria: `docs/acceptance/M23-force-analysis.md` (approved 2026-12-25). Every n
 - **Not checked:** a real iPad, a real screen reader, colour-blind players, CI's times, and slice A's build by itself against every earlier test.
 
 *CI time:* 51 browser tests, about a minute and a half here with two workers; the 69 logic tests take about 10 seconds.
+
+## The new toolbar, H+ Light (2026-12-25, AC-M23-77 to 91)
+Criteria: `docs/acceptance/M23-toolbar.md` (approved 2026-12-25). Every new test is in `tests/acceptance/m23/`, and none is under `built` in `tests/milestones.json` yet, so nothing runs in CI. AC-M23-92 is the user's play-test.
+
+| Criterion | Tests |
+|---|---|
+| AC-M23-77 where things are | `toolbar-places.spec`; what's greyed out, and the outlines of the guide, the demos and the cards: the earlier tests, with the patch |
+| AC-M23-78 the light look | `toolbar-look.spec` |
+| AC-M23-79 it fits, and nothing moves | `toolbar-fit.spec` |
+| AC-M23-80 what each material costs | `toolbar-prices.test`, `toolbar-prices.spec` |
+| AC-M23-81 what a change would cost | `toolbar-prices.test`, `toolbar-prices.spec` |
+| AC-M23-82 Mirror | `toolbar-mirror.test`, `toolbar-mirror.spec` |
+| AC-M23-83 short messages | `toolbar-line.test`, `toolbar-line.spec` |
+| AC-M23-84 the tip at the bottom | `toolbar-card.spec` |
+| AC-M23-85 Select a piece | `toolbar-card.test`, `toolbar-card.spec` |
+| AC-M23-86 one thing at the bottom | `toolbar-card.test`, `toolbar-card.spec` |
+| AC-M23-87 the budget | `toolbar-never.test`, `toolbar-hints.spec` |
+| AC-M23-88 more hints | `toolbar-hints.spec` |
+| AC-M23-89 for everyone | `toolbar-everyone.spec` |
+| AC-M23-90 never the answer | `toolbar-never.test`; every level's results, costs and stars: `clear-same.test`, which stays |
+| AC-M23-91 size | `size-toolbar.spec` |
+
+**To change a sentence:** one line in `tests/fixtures/m23/toolbar-words.json`, and one in the game. **The contract** is in the headers of `support/toolbar-words.ts` (the game) and `support/toolbar-page.ts` (test IDs and the page).

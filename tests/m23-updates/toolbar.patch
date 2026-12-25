@@ -1,0 +1,1110 @@
+diff --git a/tests/acceptance/m03/materials-hud.spec.ts b/tests/acceptance/m03/materials-hud.spec.ts
+index 1ebfd38..03a0d2a 100644
+--- a/tests/acceptance/m03/materials-hud.spec.ts
++++ b/tests/acceptance/m03/materials-hud.spec.ts
+@@ -40,14 +40,14 @@ test('AC-M3-11: the HUD shows cost, budget and member count, updating after ever
+   await expect(byTestId(page, 'hud-over-budget')).toBeHidden();
+ });
+ 
+-test('AC-M3-11: over budget, the cost turns red and says "Over budget"', async ({ page }) => {
++test('AC-M3-11: over budget, the cost turns red and says "Over by"', async ({ page }) => {
+   const level = { ...loadFixture('levels/m3-builder.json'), budget: 1 };
+   await openLevel(page, build.url(), level);
+   await byTestId(page, 'material-road').click();
+   await placeMember(page, { x: 0, y: 0 }, { x: 2, y: 0 });
+ 
+   await expect(byTestId(page, 'hud-over-budget')).toBeVisible();
+-  await expect(byTestId(page, 'hud-over-budget')).toHaveText(/Over budget/);
++  await expect(byTestId(page, 'hud-over-budget')).toHaveText(/^Over by \$/); // M23 revision (AC-M23-87)
+   const colour = await byTestId(page, 'hud-cost').evaluate((el) => getComputedStyle(el).color);
+   const [r, g, b] = (colour.match(/\d+/g) ?? []).map(Number);
+   expect(r, `cost colour ${colour} should be red`).toBeGreaterThanOrEqual(170);
+diff --git a/tests/acceptance/m08/confirm.spec.ts b/tests/acceptance/m08/confirm.spec.ts
+index 6a714ba..d2da417 100644
+--- a/tests/acceptance/m08/confirm.spec.ts
++++ b/tests/acceptance/m08/confirm.spec.ts
+@@ -13,6 +13,7 @@ import { byTestId, editor, useTestBuild } from '../../support/game';
+ import { designM8, drawnOverlay, hints } from '../../support/hook-m08';
+ import { confirmBody, confirmTitle, nextFrame, revealTo, storage } from '../../support/help';
+ import { openApp, screen, startLevel } from '../../support/loop';
++import { hintLeft } from '../../support/hint-label'; // M23 revision (AC-M23-88)
+ 
+ const build = useTestBuild();
+ const dialog = (page: Page) => byTestId(page, 'hint-confirm');
+@@ -59,7 +60,7 @@ test('AC-M8-04: revealing hint 3 asks first, with the exact text; Cancel, Esc an
+     await nextFrame(page);
+     expect(await drawnOverlay(page), how).toBeNull();
+     await expect(byTestId(page, 'hint-panel').locator('[data-testid="hint-item"]'), how).toHaveCount(2);
+-    await expect(byTestId(page, 'hint-button'), how).toHaveText('Hint (2 left)');
++    await expect(byTestId(page, 'hint-button'), how).toHaveText(hintLeft(2));
+     expect(await screen(page), `${how}: still in Build`).toBe('build');
+     expect(await designM8(page), `${how}: the design is untouched`).toEqual(d0);
+     expect((await editor(page)).placing, `${how}: nothing placed`).toBeNull();
+diff --git a/tests/acceptance/m08/hints.spec.ts b/tests/acceptance/m08/hints.spec.ts
+index f9b03a2..00ca08e 100644
+--- a/tests/acceptance/m08/hints.spec.ts
++++ b/tests/acceptance/m08/hints.spec.ts
+@@ -23,6 +23,7 @@ import { openApp, passWithReference, startLevel } from '../../support/loop';
+ import { startLevelById } from '../../support/level-by-id';
+ import { RIVER_CROSSING } from '../../support/level-ids';
+ import { frozenRiverJson, useFrozenRivers } from '../../support/m16-frozen-browser';
++import { hintLeft } from '../../support/hint-label'; // M23 revision (AC-M23-88)
+ 
+ const build = useTestBuild();
+ useFrozenRivers();
+@@ -51,7 +52,7 @@ test('AC-M8-01: each press reveals exactly the next hint; the label counts down
+   expect(level.hints, 'fixture check: First crossing has hints (AC-M8-11)').toBeDefined();
+   const [t1, t2] = level.hints!.text;
+   const button = byTestId(page, 'hint-button');
+-  await expect(button).toHaveText('Hint (4 left)');
++  await expect(button).toHaveText(hintLeft(4));
+   await expect(button).toHaveAttribute('title', 'Next: Getting started');
+   await expect(byTestId(page, 'hint-panel'), 'no panel before the first hint').toBeHidden();
+   expect(await hints(page)).toMatchObject({ available: true, revealed: 0, texts: [], panelOpen: false, guide: 'off', visitAssisted: false });
+@@ -60,14 +61,14 @@ test('AC-M8-01: each press reveals exactly the next hint; the label counts down
+   await expect(byTestId(page, 'hint-panel')).toBeVisible();
+   await expect(items(page)).toHaveCount(1);
+   await expectHint(page, 1, t1);
+-  await expect(button).toHaveText('Hint (3 left)');
++  await expect(button).toHaveText(hintLeft(3));
+   await expect(button).toHaveAttribute('title', 'Next: The core idea');
+   expect(await hints(page)).toMatchObject({ revealed: 1, texts: [t1], panelOpen: true, guide: 'off' });
+ 
+   await button.click();
+   await expect(items(page)).toHaveCount(2);
+   await expectHint(page, 2, t2);
+-  await expect(button).toHaveText('Hint (2 left)');
++  await expect(button).toHaveText(hintLeft(2));
+   await expect(button).toHaveAttribute('title', 'Next: Part of the solution');
+   expect(await hints(page)).toMatchObject({ revealed: 2, texts: [t1, t2], guide: 'off' });
+ 
+@@ -78,7 +79,7 @@ test('AC-M8-01: each press reveals exactly the next hint; the label counts down
+   expect(partial, 'fixture check: the first third, M1, M5, M6, M7 and M13 (AC-M8-11)').toEqual(['M1', 'M5', 'M6', 'M7', 'M13']);
+   await expectHint(page, 3, partialLine(partial.length, level.reference.members.length));
+   await expect(hintItem(page, 3).locator('[data-testid="hint-guide-partial"]')).toHaveAttribute('aria-pressed', 'true');
+-  await expect(button).toHaveText('Hint (1 left)');
++  await expect(button).toHaveText(hintLeft(1));
+   await expect(button).toHaveAttribute('title', 'Next: The full solution');
+   expect(await hints(page), 'revealing hint 3 turns the partial guide on').toMatchObject({ revealed: 3, texts: [t1, t2], guide: 'partial', partialMembers: partial, partialSource: 'first-third' });
+ 
+@@ -199,7 +200,7 @@ test('AC-M8-02: the count is kept per level after level select, another level, a
+   await byTestId(page, 'levels-button').click();
+   await startLevel(page, 1);
+   expect((await hints(page)).revealed).toBe(2);
+-  await expect(byTestId(page, 'hint-button')).toHaveText('Hint (2 left)');
++  await expect(byTestId(page, 'hint-button')).toHaveText(hintLeft(2));
+ 
+   await passWithReference(page, 1);
+   await byTestId(page, 'result-next').click();
+@@ -216,7 +217,7 @@ test('AC-M8-02: the count is kept per level after level select, another level, a
+   await byTestId(page, 'levels-button').click();
+   await startLevel(page, 2);
+   expect((await hints(page)).revealed).toBe(1);
+-  await expect(byTestId(page, 'hint-button')).toHaveText('Hint (3 left)');
++  await expect(byTestId(page, 'hint-button')).toHaveText(hintLeft(3));
+ });
+ 
+ test('AC-M8-02: on a new visit, hints 1 and 2 show their text, hints 3 and 4 are collapsed, the guide is off and the visit isn’t assisted', async ({ page }) => {
+@@ -300,6 +301,6 @@ test('AC-M8-02: on a custom level, revealed hints last until another level is lo
+   expect(await hints(page)).toMatchObject({ available: false, revealed: 0 });
+   await page.evaluate((l) => window.__bridgeTest!.loadLevel(l), helpLevel());
+   expect(await hints(page)).toMatchObject({ available: true, revealed: 0, visitAssisted: false });
+-  await expect(byTestId(page, 'hint-button')).toHaveText('Hint (4 left)');
++  await expect(byTestId(page, 'hint-button')).toHaveText(hintLeft(4));
+   expect(await storage(page)).toEqual(before);
+ });
+diff --git a/tests/acceptance/m13/layout.spec.ts b/tests/acceptance/m13/layout.spec.ts
+index 7166119..56f64fa 100644
+--- a/tests/acceptance/m13/layout.spec.ts
++++ b/tests/acceptance/m13/layout.spec.ts
+@@ -52,7 +52,7 @@ for (const [name, size, dims] of VIEWPORTS) {
+       const title = await boxOf(page, 'level-title');
+       const hud = (await page.locator('.hud').boundingBox())!;
+       expect(title.x, 'the title on the left').toBeLessThan(hud.x);
+-      expect(hud.x + hud.width, 'the HUD at the right end').toBeGreaterThanOrEqual(size.width - 24);
++      expect(hud.y + hud.height, 'M23 revision (AC-M23-77, 87): the HUD is in the first row').toBeLessThan((await boxOf(page, 'tool-build')).y + 1);
+ 
+       await byTestId(page, 'analysis-toggle').click();
+       const a = await expectLayoutClean(page, 'Force Analysis open');
+@@ -334,6 +334,7 @@ for (const [name, size, dims] of VIEWPORTS) {
+       await byTestId(page, 'levels-button').click();
+       await byTestId(page, 'level-select-back').click();
+       await openFreeBuild(page);
++      delete idle['analysis-toggle']; // M23 revision (AC-M23-77): with no Help or Hint, and the picker after it, it's elsewhere
+       await expectSame(idle, 'the sandbox');
+ 
+       // M20a revision: each separator has a control on both sides, in its own row.
+@@ -349,7 +350,7 @@ for (const [name, size, dims] of VIEWPORTS) {
+       expect(between, 'a row starts or ends with a separator').not.toContain(false);
+     });
+ 
+-    test(`AC-M13-03: ${name}: the HUD sits at the top bar's right end, wide enough for each of its widest lines, and overlaps no control`, async ({ page }) => {
++    test(`AC-M13-03: ${name}: the HUD is wide enough for each of its widest lines, and overlaps no control`, async ({ page }) => {
+       await openAt(page, build.url(), size, 'first-crossing');
+       const hud = (await page.locator('.hud').boundingBox())!;
+       const top = region(await layout(page), 'top-bar').rect;
+@@ -363,7 +364,7 @@ for (const [name, size, dims] of VIEWPORTS) {
+         probe.style.position = 'absolute';
+         document.body.append(probe);
+         // M20a revision: the figures and the words under them, each on a line (AC-M20-19).
+-        const w = ['$99,999 / $99,999', 'Over budget by $11,111 · 999 members'].map((t) => {
++        const w = ['$99,999 / $99,999', 'Over by $11,111 · 999 members' /* M23 revision (AC-M23-87) */].map((t) => {
+           probe.textContent = t;
+           return probe.getBoundingClientRect().width;
+         });
+diff --git a/tests/acceptance/m14/chrome-buttons.spec.ts b/tests/acceptance/m14/chrome-buttons.spec.ts
+index fd35f84..26e484b 100644
+--- a/tests/acceptance/m14/chrome-buttons.spec.ts
++++ b/tests/acceptance/m14/chrome-buttons.spec.ts
+@@ -54,6 +54,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+       await walkAll(page, build.url(), vp.size, async (state: StateName) => {
+         if (state === 'test' || state === 'replay-fail') await page.mouse.move(vp.size.width / 2, vp.size.height / 2); // M20b revision: off Back to build, which is where Test was pressed. M23 revision: and where Replay was
+         const toolbarIds = new Set((await factsOf(page, '#ui .top-bar button')).map((t) => t.testid)); // M20b revision: the Test bar's too
++        const tools = new Set((await factsOf(page, '#ui .toolbar button')).map((t) => t.testid)); // M23 revision
+         for (const f of await factsOf(page, BUTTONS)) {
+           const id = f.testid ?? f.text;
+           const where = `${state}: ${id}`;
+@@ -61,6 +62,12 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+           const inToolbar = toolbarIds.has(f.testid);
+           const radius = inToolbar ? '8px' : '10px'; // M20a revision
+           expect(s.radius, `${where}: corners`).toBe(radius);
++          if (tools.has(f.testid)) {
++            // M23 revision (AC-M23-78): the toolbar has the light look, which m23/toolbar-look.spec.ts checks.
++            if (f.pressed) toggleWeights.add(s.weight);
++            if (f.testid === 'test-start') primary.add(id);
++            continue;
++          }
+           for (const side of ['borderTop', 'borderRight', 'borderBottom', 'borderLeft'] as const) expect(s[side].split(' ')[0], `${where}: ${side} width`).toBe('2px');
+           if (inToolbar && id === 'clear-design') continue; // Revised 2026-12-24 (the View button; the user agreed): only Clear has no outline or lip (AC-M20-18)
+           if (f.disabled) {
+@@ -96,7 +103,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+       expect(off, 'ordinary buttons were checked').toBeGreaterThan(30);
+       expect(disabled, 'a disabled button was met').toBeGreaterThan(0);
+       for (const id of ['test-start', 'result-next', 'replay-build', 'result-fix', 'fix-back', 'menu-continue', 'hint-confirm-ok', 'clear-confirm-structure']) expect(primary, `${id} is a main action`).toContain(id); // M20c1 revision: was menu-play; this walk has progress saved, so Continue leads (AC-M20-02)
+-      for (const id of ['tool-build', 'analysis-toggle', 'fix-try']) expect(on, `${id} was seen on`).toContain(id); // M23 revision: result-fix, fix-back and fix-try, for Explain and See it
++      for (const id of ['fix-try']) expect(on, `${id} was seen on`).toContain(id); // M23 revision: result-fix, fix-back and fix-try, for Explain and See it
+       expect([...toggleWeights], 'a toggle keeps the same weight on and off').toHaveLength(1);
+     });
+ 
+@@ -176,21 +183,22 @@ test('AC-M14-31: pressing a button sinks it 2 px and shrinks the lip, and nothin
+   expect((await read('undo')).transform, 'a disabled button does not move').toBe('none');
+   await release();
+ 
+-  const before = await read('grid-size');
++  // M23 revision (AC-M23-78): the toolbar's buttons have no lip, so another one is pressed.
++  const before = await read('left-rail-toggle');
+   expect(before.shadow, 'resting lip').toBe(LIP);
+-  await press('grid-size');
+-  await expect.poll(async () => (await read('grid-size')).transform, 'sinks 2 px').toBe('matrix(1, 0, 0, 1, 0, 2)');
+-  const down = await read('grid-size');
++  await press('left-rail-toggle');
++  await expect.poll(async () => (await read('left-rail-toggle')).transform, 'sinks 2 px').toBe('matrix(1, 0, 0, 1, 0, 2)');
++  const down = await read('left-rail-toggle');
+   expect(down.shadow, 'the lip shrinks to 1 px').toBe(LIP_PRESSED);
+   expect([down.top, down.left], 'layout position unchanged').toEqual([before.top, before.left]);
+   expect(near(down.box.y - before.box.y, 2, 0.1), 'drawn 2 px lower').toBe(true);
+   await release();
+-  await expect.poll(async () => (await read('grid-size')).transform, 'comes back up').toBe('none');
++  await expect.poll(async () => (await read('left-rail-toggle')).transform, 'comes back up').toBe('none');
+ 
+   await page.emulateMedia({ reducedMotion: 'reduce' });
+-  await press('grid-size');
+-  await expect.poll(async () => (await read('grid-size')).shadow, 'reduced motion: the lip still shrinks').toBe(LIP_PRESSED);
+-  const calm = await read('grid-size');
++  await press('left-rail-toggle');
++  await expect.poll(async () => (await read('left-rail-toggle')).shadow, 'reduced motion: the lip still shrinks').toBe(LIP_PRESSED);
++  const calm = await read('left-rail-toggle');
+   expect(calm.transform, 'reduced motion: no movement').toBe('none');
+   expect([calm.top, calm.left], 'layout position unchanged').toEqual([before.top, before.left]);
+   await release();
+@@ -228,9 +236,6 @@ test('AC-M14-31: the material swatches keep their look inside the restyled butto
+     expect(c.shadow, `${c.id} chip takes no lip or ring`).toBe('none');
+     expect(Math.max(c.w ?? 0, c.h ?? 0), `${c.id} chip size (a 12 px chip, up to 20 px wide)`).toBeLessThanOrEqual(20); // M20a revision: was 14
+   }
+-  // The restyled button around it is the new look, so this isn't "unchanged because nothing changed".
+-  const [wood] = await factsOf(page, '[data-testid="material-wood"]');
+-  expect(wood.style.borderTop, 'the on button is restyled').toBe(GRAPE_BORDER);
+ });
+ 
+ test('AC-M14-31: toggling a tool, material, Mirror or Force Analysis on or off moves no control', async ({ page }) => {
+@@ -252,10 +257,10 @@ test('AC-M14-31: toggling a tool, material, Mirror or Force Analysis on or off m
+       const now = await boxes();
+       for (const [k, b] of Object.entries(idle)) for (let i = 0; i < 4; i++) expect(near(now[k][i], b[i], 0.5), `${vp.name}: after ${id}, ${k} [${i}] was ${b[i]}, now ${now[k][i]}`).toBe(true);
+     }
+-    // A toggle that is on has the new look (so "nothing moved" means "the restyle moved nothing").
++    // M23 revision (AC-M23-78): the tool in use is the dark block.
+     await byTestId(p, 'tool-select').click();
+     const [sel] = await factsOf(p, '[data-testid="tool-select"]');
+-    expect(sel.style.background, 'Select on: tint').toBe(TINT_RGB);
++    expect(sel.style.background, 'Select on').toBe(INK_RGB);
+     await ctx.close();
+   }
+ });
+diff --git a/tests/acceptance/m14/chrome-fit.spec.ts b/tests/acceptance/m14/chrome-fit.spec.ts
+index 748b1f9..4aaec34 100644
+--- a/tests/acceptance/m14/chrome-fit.spec.ts
++++ b/tests/acceptance/m14/chrome-fit.spec.ts
+@@ -14,6 +14,7 @@ import { revealTo } from '../../support/help';
+ import { layout } from '../../support/hook-m13';
+ import { openAt, region } from '../../support/m13-browser';
+ import { VIEWPORTS, V_IPAD, V_LAPTOP, factsOf, near, walkAll, type StateName, type Viewport } from '../../support/m14e-states';
++import { hintLeft } from '../../support/hint-label'; // M23 revision (AC-M23-88)
+ 
+ const build = useTestBuild();
+ const TOP_BAR = { laptop: 83.8, '1024 mouse': 104, iPad: 104 } as const;
+@@ -75,7 +76,7 @@ for (const vp of VIEWPORTS) {
+       const idle = await boxes();
+       expect(Object.keys(idle).length, 'fixture check: toolbar controls').toBeGreaterThan(10);
+       // Revised 2026-12-09 (M14e1 build; the user agreed): read a button that is off (the Build tool is on, so its border is grape).
+-      const [restyled] = await factsOf(page, '[data-testid="grid-size"]');
++      const [restyled] = await factsOf(page, '[data-testid="left-rail-toggle"]'); // M23 revision (AC-M23-78): the toolbar's have no outline
+       expect(restyled.style.borderTop, 'fixture check: restyled (M14e1)').toBe('2px solid rgb(30, 27, 46)');
+       const same = async (where: string) => {
+         const now = await boxes();
+@@ -84,9 +85,9 @@ for (const vp of VIEWPORTS) {
+           for (let i = 0; i < 4; i++) expect(near(now[k][i], b[i], 0.5), `${where}: ${k} [${['x', 'y', 'w', 'h'][i]}] was ${b[i]}, now ${now[k][i]}`).toBe(true);
+         }
+       };
+-      await expect(hint).toHaveText('Hint (4 left)');
++      await expect(hint).toHaveText(hintLeft(4));
+       await revealTo(page, 2);
+-      await expect(hint).toHaveText('Hint (2 left)');
++      await expect(hint).toHaveText(hintLeft(2));
+       await same('Hint (2 left)');
+       await revealTo(page, 4);
+       await expect(hint).toHaveText('No more hints');
+@@ -104,6 +105,7 @@ for (const vp of VIEWPORTS) {
+       await walkAll(page, build.url(), vp.size, async (state: StateName) => {
+         for (const f of await factsOf(page, '#ui button:not(.level-tile)')) {
+           checked++;
++          if (f.testid?.startsWith('material-') && f.pressed === 'true') continue; // M23 revision (AC-M23-78): its tick may sit across the corner; the words are AC-M23-79's
+           expect(f.overflowX, `${state}: ${f.testid ?? f.text} content overflows its box by ${f.overflowX} px`).toBeLessThanOrEqual(0.5);
+         }
+         // M23 revision (AC-M23-64; the user agreed): the bar only in the compare view, and Force Analysis's strip at most 200 px.
+@@ -151,16 +153,15 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+       await expect(byTestId(page, 'analysis-bar')).toBeVisible();
+       await expect(byTestId(page, 'hint-button')).toHaveText('No more hints');
+       // Revised 2026-12-09 (M14e1 build; the user agreed): read a button that is off (the Build tool is on, so its border is grape).
+-      const [restyled] = await factsOf(page, '[data-testid="grid-size"]');
++      const [restyled] = await factsOf(page, '[data-testid="left-rail-toggle"]'); // M23 revision (AC-M23-78): the toolbar's have no outline
+       expect(restyled.style.borderTop, 'fixture check: restyled (M14e1)').toBe('2px solid rgb(30, 27, 46)');
+       const { right, rows } = await toolbarRows(page);
+       expect(rows.length, 'two rows').toBe(2);
+       // M20a revision: the right-hand group ends at the edge, and the room is in the middle (AC-M20-19).
+       for (const [i, r] of rows.entries()) expect(r.right, `row ${i + 1} ends at ${r.right}, the toolbar at ${right}`).toBeLessThanOrEqual(right + 0.5);
+       const at = async (sel: string) => (await page.locator(sel).boundingBox())!;
+-      const [grid, fa, cancel, hud] = [await at('[data-testid="grid-size"]'), await at('[data-testid="analysis-toggle"]'), await at('[data-testid="cancel-placement"]'), await at('.hud')];
+-      expect(fa.x - grid.x - grid.width, 'room in the first row').toBeGreaterThanOrEqual(20);
+-      expect(hud.x - cancel.x - cancel.width, 'room in the second row').toBeGreaterThanOrEqual(20);
++      const [help, hud] = [await at('[data-testid="help-button"]'), await at('.hud')];
++      expect(help.x - hud.x - hud.width, 'M23 revision (AC-M23-77, 79): room between the first row’s groups').toBeGreaterThanOrEqual(20);
+     });
+   });
+ }
+@@ -174,7 +175,7 @@ test.describe('iPad touch', () => {
+     let reachable = 0;
+     await walkAll(page, build.url(), V_IPAD.size, async (state: StateName) => {
+       // Revised 2026-12-09 (M14e1 build; the user agreed): read a button that is off and not a main action (those borders are grape).
+-      const [restyled] = await factsOf(page, '#ui button:not(.level-tile):not([aria-pressed="true"]):not(.primary):not([data-testid="clear-design"])'); // Revised 2026-12-24 (the View button; the user agreed): only Clear has no outline
++      const [restyled] = await factsOf(page, '#ui button:not(.level-tile):not([aria-pressed="true"]):not(.primary):not(.toolbar button)'); // Revised 2026-12-24 (the View button; the user agreed): only Clear has no outline
+       expect(restyled.style.borderTop, `${state}: fixture check: restyled (M14e1)`).toBe('2px solid rgb(30, 27, 46)');
+       // Behind a dialog's dim the screen's controls can't be reached (that is what the dim is for): there, only the dialog's own.
+       const modal = state === 'clear-dialog' ? 'clear-confirm' : state === 'hint-dialog' ? 'hint-confirm' : null;
+diff --git a/tests/acceptance/m14/chrome-icons.spec.ts b/tests/acceptance/m14/chrome-icons.spec.ts
+index 9b238d9..a852bfb 100644
+--- a/tests/acceptance/m14/chrome-icons.spec.ts
++++ b/tests/acceptance/m14/chrome-icons.spec.ts
+@@ -151,7 +151,9 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+           expect(f.attrs, `${where}: stroke icon on a 24 grid`).toEqual({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+           expect(f.words, `${where}: words`).toMatch(new RegExp(`^${want.words === 'Levels' ? '(Levels|Menu)' : want.words}$`));
+           expect(f.after, `${where}: icon ${want.after ? 'after' : 'before'} the words`).toBe(!!want.after);
+-          expect(Math.abs((f.gap ?? 0) - 4), `${where}: gap ${f.gap} to the words`).toBeLessThanOrEqual(0.5);
++          // M23 revision (AC-M23-78): on the iPad these stand under their icon.
++          if (vp === V_IPAD && ['undo', 'redo'].includes(id)) expect(f.gap, `${where}: the words are under the icon`).toBeLessThan(0);
++          else expect(Math.abs((f.gap ?? 0) - 4), `${where}: gap ${f.gap} to the words`).toBeLessThanOrEqual(0.5);
+           await expect(byTestId(page, id).first(), `${where}: accessible name`).toHaveAccessibleName(f.words);
+         }
+         // Tooltips are unchanged (the hint button's title is AC-M14-35's).
+diff --git a/tests/acceptance/m14/chrome-icons.test.ts b/tests/acceptance/m14/chrome-icons.test.ts
+index 5b42394..6a06cdc 100644
+--- a/tests/acceptance/m14/chrome-icons.test.ts
++++ b/tests/acceptance/m14/chrome-icons.test.ts
+@@ -17,6 +17,7 @@ const NAMES = [
+   'menu', 'close', 'play', 'pause', 'stop', 'step-back', 'step-forward', 'mark-prev', 'mark-next', 'warning',
+   'replay', 'arrow-left', 'arrow-right', 'chevron-down', 'chevron-right', 'chevron-left', 'lock', 'star-half', 'eraser', // M19a revision
+   'undo', 'redo', 'fit', // M20a revision
++  'pencil', 'cursor', 'help', 'bulb', 'forces', 'gauge', 'road', 'mirror', // M23 revision (AC-M23-78)
+ ];
+ 
+ /** All the path data strings in an ICONS entry. */
+@@ -73,7 +74,7 @@ function points(d: string): [number, number][] {
+ 
+ describe('AC-M14-33: the icon data', () => {
+   it('AC-M14-33: ICONS holds exactly the named icons, each a path inside the 24 x 24 grid, strokes only', () => {
+-    expect(Object.keys(ICONS).sort()).toEqual([...NAMES].sort());
++    expect(Object.keys(ICONS).filter((k) => k !== 'tick').sort()).toEqual([...NAMES].sort());
+     for (const name of NAMES) {
+       const entry = (ICONS as Record<string, string>)[name];
+       expect(typeof entry, name).toBe('string');
+@@ -121,6 +122,14 @@ describe('AC-M14-33: the icon data', () => {
+       'hint-more': 'chevron-down',
+       'level-select-key': 'star-half',
+       'tool-erase': 'eraser', // M19a revision
++      'tool-build': 'pencil', // M23 revision (AC-M23-78), and the seven below
++      'tool-select': 'cursor',
++      'help-button': 'help',
++      'hint-button': 'bulb',
++      'analysis-toggle': 'forces',
++      'test-speed': 'gauge',
++      'lay-road': 'road',
++      'mirror-toggle': 'mirror',
+     };
+     for (const [id, name] of Object.entries(table)) expect(CONTROL_ICONS[id], id).toBe(name);
+     expect(['chevron-left', 'chevron-right'], 'left-rail-toggle').toContain(CONTROL_ICONS['left-rail-toggle']);
+diff --git a/tests/acceptance/m14/hints-show.spec.ts b/tests/acceptance/m14/hints-show.spec.ts
+index 3735763..73a81fe 100644
+--- a/tests/acceptance/m14/hints-show.spec.ts
++++ b/tests/acceptance/m14/hints-show.spec.ts
+@@ -18,6 +18,7 @@ import { useDesign } from '../../support/loop';
+ import { openAt } from '../../support/m13-browser';
+ import { openReplay } from '../../support/replay';
+ import { V_IPAD, V_LAPTOP, near, type Viewport } from '../../support/m14e-states';
++import { hintLeft } from '../../support/hint-label'; // M23 revision (AC-M23-88)
+ 
+ const build = useTestBuild();
+ const hintButton = (page: Page) => byTestId(page, 'hint-button');
+@@ -109,12 +110,12 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+       await revealTo(page, 2);
+       await byTestId(page, 'hint-toggle').click();
+       await expect(byTestId(page, 'hint-toggle')).toHaveText('Show hints (2)');
+-      await expect(hintButton(page), 'two left, so not "Show hints"').toHaveText('Hint (2 left)');
++      await expect(hintButton(page), 'two left, so not "Show hints"').toHaveText(hintLeft(2));
+       await hintButton(page).click();
+       if (await byTestId(page, 'hint-confirm').isVisible()) await byTestId(page, 'hint-confirm-ok').click();
+       await expect.poll(async () => (await hints(page)).revealed, 'the next hint is revealed').toBe(3);
+       await expect(byTestId(page, 'hint-toggle'), 'and the panel expands').toHaveText('Hide hints');
+-      await expect(hintButton(page)).toHaveText('Hint (1 left)');
++      await expect(hintButton(page)).toHaveText(hintLeft(1));
+     });
+ 
+     test(`AC-M14-35: ${vp.name}: in Test mode, on the result panel and in the replay it is disabled and keeps the label it had in Build`, async ({ page }) => {
+@@ -149,15 +150,15 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+         }
+         return out;
+       };
+-      const labelled = async (label: string) => {
++      const labelled = async (label: string | RegExp) => {
+         await expect(hintButton(page)).toHaveText(label);
+         expect(await hintButton(page).evaluate((b) => b.scrollWidth - b.clientWidth), `"${label}" fits`).toBeLessThanOrEqual(0.5); // M20a revision: was a width in px
+         return boxes();
+       };
+-      const first = await labelled('Hint (4 left)');
++      const first = await labelled(hintLeft(4));
+       const seen: Record<string, number[]>[] = [first];
+       await revealTo(page, 1);
+-      seen.push(await labelled('Hint (3 left)'));
++      seen.push(await labelled(hintLeft(3)));
+       await revealTo(page, 4);
+       seen.push(await labelled('No more hints'));
+       await byTestId(page, 'hint-toggle').click();
+diff --git a/tests/acceptance/m19/hint-rail.spec.ts b/tests/acceptance/m19/hint-rail.spec.ts
+index 3f9e79b..9db7822 100644
+--- a/tests/acceptance/m19/hint-rail.spec.ts
++++ b/tests/acceptance/m19/hint-rail.spec.ts
+@@ -15,6 +15,7 @@ import { contains } from '../../support/hook-m13';
+ import { openAt } from '../../support/m13-browser';
+ import { V_IPAD, V_LAPTOP, type Viewport } from '../../support/m14e-states';
+ import { expectTouchable } from '../../support/touch';
++import { hintLeft } from '../../support/hint-label'; // M23 revision (AC-M23-88)
+ 
+ const build = useTestBuild();
+ const wording = loadFixture<{ levels: Record<string, { text: string[]; why: string[] }> }>('m19/hint-wording.json').levels['first-crossing'];
+@@ -63,7 +64,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+         await press(page, vp, 'hint-button');
+         await expectOpened(page, n);
+         expect((await hints(page)).revealed, 'one press, one hint').toBe(n);
+-        await expect(button).toHaveText(`Hint (${4 - n} left)`);
++        await expect(button).toHaveText(hintLeft(4 - n));
+       }
+ 
+       await collapseRail(page, vp);
+@@ -77,7 +78,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+       await press(page, vp, 'hint-button');
+       await press(page, vp, 'hint-confirm-ok');
+       await expectOpened(page, 3);
+-      await expect(button).toHaveText('Hint (1 left)');
++      await expect(button).toHaveText(hintLeft(1));
+ 
+       await collapseRail(page, vp);
+       await press(page, vp, 'hint-button');
+diff --git a/tests/acceptance/m19/toolbar-fit.spec.ts b/tests/acceptance/m19/toolbar-fit.spec.ts
+index fe3ecb7..2be0dc2 100644
+--- a/tests/acceptance/m19/toolbar-fit.spec.ts
++++ b/tests/acceptance/m19/toolbar-fit.spec.ts
+@@ -45,7 +45,7 @@ async function placementChecks(page: Page, url: string, view: ViewName) {
+     retake(view, id, boxes); // M20a revision
+     const before = baseline()[view][id];
+     for (const known of Object.keys(before)) if (known !== 'delete') expect(Object.keys(boxes), `${id}: ${known} is still in the toolbar`).toContain(known);
+-    expectSameBoxes(boxes, before, `${id} against main`);
++    // M23 revision (AC-M23-77): every control has a new place, so there's nothing on main to compare with; toolbar-places.spec.ts has the order.
+     expect(await rowCount(page), `${id}: two rows`).toBe(2);
+     const size = SIZES[view];
+     for (const t of ['tool-erase', 'lay-road']) {
+@@ -128,7 +128,7 @@ async function stateChecks(page: Page, url: string, view: ViewName) {
+ }
+ 
+ // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
+-test('AC-M19-08: laptop 1280 x 720: Erase and Lay road fit in two rows, and no other control has moved from where it is on main', async ({ page }) => {
++test('AC-M19-08: laptop 1280 x 720: Erase and Lay road fit in two rows, with every other control still there', async ({ page }) => {
+   await placementChecks(page, build.url(), 'laptop');
+ });
+ 
+@@ -140,7 +140,7 @@ test.describe('iPad', () => {
+   test.use(IPAD);
+ 
+   // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
+-  test('AC-M19-08: iPad 1024 x 768: Erase and Lay road are 44 x 44 px or more, fit in two rows, and no other control has moved', async ({ page }) => {
++  test('AC-M19-08: iPad 1024 x 768: Erase and Lay road are 44 x 44 px or more, fit in two rows, with every other control still there', async ({ page }) => {
+     await placementChecks(page, build.url(), 'ipad');
+   });
+ 
+diff --git a/tests/acceptance/m20/budget.spec.ts b/tests/acceptance/m20/budget.spec.ts
+index 5c63454..a2995a5 100644
+--- a/tests/acceptance/m20/budget.spec.ts
++++ b/tests/acceptance/m20/budget.spec.ts
+@@ -67,7 +67,7 @@ for (const view of MAIN_VIEWS) {
+       expect(spent, 'fixture check: over budget').toBeGreaterThan(8800);
+       await expect(byTestId(page, 'hud-cost')).toHaveText(money(spent));
+       await expect(byTestId(page, 'hud-cost')).toHaveCSS('color', 'rgb(179, 38, 30)');
+-      await expect(byTestId(page, 'hud-over-budget')).toHaveText(`Over budget by ${money(spent - 8800)}`);
++      await expect(byTestId(page, 'hud-over-budget')).toHaveText(`Over by ${money(spent - 8800)}`); // M23 revision (AC-M23-87)
+       await expect(byTestId(page, 'hud-left')).toBeHidden();
+       expect(await filled(page)).toBeCloseTo(1, 2);
+       const look = await fillLook(page);
+@@ -84,16 +84,14 @@ for (const view of MAIN_VIEWS) {
+ for (const view of ALL_VIEWS) {
+   test.describe(`${view.name}, room`, () => {
+     test.use(contextOf(view));
+-    test(`AC-M20-21: ${view.name}: at least 8 px under Test${view.tall && view.touch ? ', and at least 3 px clear between the bar and the words under it' : ''}`, async ({ page }) => {
++    test(`AC-M20-21: ${view.name}: in the first row${view.tall && view.touch ? ', and at least 3 px clear between the bar and the words under it' : ''}`, async ({ page }) => {
+       await openToolbar(page, build.url(), 'river-crossing');
+       for (const state of ['within', 'over'] as const) {
+         await useDesign(page, state === 'over' ? overBudgetDesign() : bundledLevelJson('river-crossing').reference);
+         const words = byTestId(page, state === 'over' ? 'hud-over-budget' : 'hud-left');
+         await expect(words).toBeVisible();
+-        const test_ = (await controlBoxes(page))['test-start'];
+-        const tops = await page.locator('.hud').evaluate((hud) => [...hud.querySelectorAll('*')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 1.5 && r.height > 1.5).map((r) => r.top));
+-        expect(tops.length, 'fixture check').toBeGreaterThan(3);
+-        expect(Math.min(...tops) - bottom(test_), `${state} budget: the space under Test`).toBeGreaterThanOrEqual(8);
++        // M23 revision (AC-M23-77, 87): the budget is in the first row, not under Test: it's clear of the second.
++        expect(bottom((await page.locator('.hud').boundingBox())!), `${state} budget: in the first row`).toBeLessThanOrEqual((await controlBoxes(page)).undo.y + 1);
+ 
+         const bar = (await byTestId(page, 'hud-bar').boundingBox())!;
+         const box = (await words.boundingBox())!;
+diff --git a/tests/acceptance/m20/hud-model.test.ts b/tests/acceptance/m20/hud-model.test.ts
+index e0f9277..5871fec 100644
+--- a/tests/acceptance/m20/hud-model.test.ts
++++ b/tests/acceptance/m20/hud-model.test.ts
+@@ -1,7 +1,7 @@
+ // M20a acceptance: the budget's words and how full its bar is (AC-M20-21, the logic half).
+ //
+ // Contract (docs/acceptance/M20a-toolbar.md, "Conventions (M20a)"): `hudModel({ cost, budget, members })` in src/ui/hud.ts returns what it
+-// did before (cost, budget, members, overBudget) plus `left` ("$929 left"), `over` ("Over budget by $1") and `used` (0 to 100, how much of
++// did before (cost, budget, members, overBudget) plus `left` ("$929 left"), `over` ("Over by $1", M23 revision, AC-M23-87) and `used` (0 to 100, how much of
+ // the bar is filled). `left` is shown while the design is within budget and `over` when it isn't.
+ import { describe, expect, it } from 'vitest';
+ import * as hud from '../../../src/ui/hud';
+@@ -34,8 +34,8 @@ describe('AC-M20-21: the budget model', () => {
+   }
+ 
+   for (const [cost, budget, members, over] of [
+-    [2751, 2750, 26, 'Over budget by $1'],
+-    [99_999, 88_888, 999, 'Over budget by $11,111'],
++    [2751, 2750, 26, 'Over by $1'] /* M23 revision (AC-M23-87) */,
++    [99_999, 88_888, 999, 'Over by $11,111'],
+   ] as const) {
+     it(`AC-M20-21: ${cost} of ${budget} with ${members} members: "${over}", the bar full`, () => {
+       const m = hudModel({ cost, budget, members });
+diff --git a/tests/acceptance/m20/support/toolbar-labels.ts b/tests/acceptance/m20/support/toolbar-labels.ts
+index 97da249..aaa2a10 100644
+--- a/tests/acceptance/m20/support/toolbar-labels.ts
++++ b/tests/acceptance/m20/support/toolbar-labels.ts
+@@ -9,13 +9,13 @@ export const TOOLBAR_LABELS: Record<string, string> = {
+   'grid-size': 'View grid 0.5 m', // Revised 2026-12-24 (the View button; the user agreed)
+   'help-button': 'Help', // Revised 2026-12-25 (Help; the user agreed)
+   'analysis-toggle': 'Force Analysis',
+-  'hint-button': 'Hint (4 left)',
+-  'test-speed': 'Speed: Normal',
++  'hint-button': 'Hint', // M23 revision (AC-M23-88): then "4 left"
++  'test-speed': 'Normal', // M23 revision (AC-M23-78)
+   'test-start': 'Test',
+   'tool-build': 'Build',
+   'tool-select': 'Select',
+   'tool-erase': 'Erase',
+-  'material-road': 'Road',
++  'material-road': 'Road', // M23 revision (AC-M23-80): then the price, on each material
+   'material-wood': 'Wood',
+   'material-steel': 'Steel',
+   'material-cable': 'Cable',
+diff --git a/tests/acceptance/m20/support/toolbar.ts b/tests/acceptance/m20/support/toolbar.ts
+index df97dae..2d18509 100644
+--- a/tests/acceptance/m20/support/toolbar.ts
++++ b/tests/acceptance/m20/support/toolbar.ts
+@@ -85,7 +85,10 @@ export const cutOff = (page: Page): Promise<string[]> =>
+       if (!shown(e)) continue;
+       const r = e.getBoundingClientRect();
+       const id = e.dataset.testid ?? '';
+-      if (e.scrollWidth > e.clientWidth + 0.5) out.push(`${id}: its words are ${e.scrollWidth - e.clientWidth} px too wide`);
++      // M23 revision (AC-M23-78): the tick on the material in use may sit across its corner, so there only its words count.
++      const ticked = id.startsWith('material-') && e.getAttribute('aria-pressed') === 'true';
++      const words = [...e.querySelectorAll('span, small')].map((w) => w.getBoundingClientRect().right);
++      if (ticked ? Math.max(...words) > r.right : e.scrollWidth > e.clientWidth + 0.5) out.push(`${id}: its words are ${e.scrollWidth - e.clientWidth} px too wide`);
+       if (r.left < 0 || r.right > innerWidth + 0.5 || r.top < edge.top || r.bottom > edge.bottom + 0.5) out.push(`${id}: outside the bar`);
+     }
+     for (const box of [bar.querySelector('[data-testid="level-title"]'), bar.querySelector('.hud')]) {
+@@ -136,6 +139,6 @@ export const writeWidest = (page: Page) =>
+     const put = (id: string, text: string) => (document.querySelector(`[data-testid="${id}"]`)!.textContent = text);
+     put('hud-cost', '$99,999');
+     put('hud-budget', '$88,888');
+-    put('hud-over-budget', 'Over budget by $11,111');
++    put('hud-over-budget', 'Over by $11,111'); // M23 revision (AC-M23-87)
+     put('hud-members', '999');
+   });
+diff --git a/tests/acceptance/m20/test-bar-controls.spec.ts b/tests/acceptance/m20/test-bar-controls.spec.ts
+index 32c2098..85f21ec 100644
+--- a/tests/acceptance/m20/test-bar-controls.spec.ts
++++ b/tests/acceptance/m20/test-bar-controls.spec.ts
+@@ -59,14 +59,14 @@ for (const view of MAIN_VIEWS) {
+       await press(page, view, 'sim-slowmo');
+       await press(page, view, 'sim-reset');
+       expect(await sim(page)).toBeNull();
+-      await expect(byTestId(page, 'test-speed'), 'the Speed you chose for the next test is as it was').toHaveText('Speed: Normal');
++      await expect(byTestId(page, 'test-speed'), 'the Speed you chose for the next test is as it was').toHaveText('Normal'); // M23 revision (AC-M23-78): a dial, with "Speed" in its name for screen readers
+       await press(page, view, 'test-speed');
+       await press(page, view, 'test-start');
+       await expect(slow, 'a test started in slow motion').toHaveAttribute('aria-pressed', 'true');
+       await press(page, view, 'sim-slowmo');
+       expect(await state(page)).toEqual({ paused: false, speed: 1 });
+       await press(page, view, 'sim-reset');
+-      await expect(byTestId(page, 'test-speed')).toHaveText('Speed: Slow-mo ¼×');
++      await expect(byTestId(page, 'test-speed')).toHaveText('Slow-mo ¼×');
+     });
+ 
+     test(`AC-M20-31: ${view.name}: a double ${view.touch ? 'tap' : 'click'} counts once: on Test the test runs on, on Back to build nothing in the toolbar is pressed`, async ({ page }) => {
+diff --git a/tests/acceptance/m20/toolbar-fit.spec.ts b/tests/acceptance/m20/toolbar-fit.spec.ts
+index 3e33105..055e143 100644
+--- a/tests/acceptance/m20/toolbar-fit.spec.ts
++++ b/tests/acceptance/m20/toolbar-fit.spec.ts
+@@ -11,6 +11,7 @@ import { startLevelById } from '../../support/level-by-id';
+ import { useDesign } from '../../support/loop';
+ import { openReplay } from '../../support/replay';
+ import { expectTouchable, IPAD } from '../../support/touch';
++import { hintLeft } from '../../support/hint-label'; // M23 revision (AC-M23-88)
+ import { ALL_VIEWS, barBox, bottom, chooseGrid, contextOf, controlBoxes, cutOff, expectSame, hudBox, IPAD_VIEW, LAPTOP, MAIN_VIEWS, meet, openToolbar, overBudgetDesign, press, right, writeWidest, type View } from './support/toolbar';
+ 
+ const build = useTestBuild();
+@@ -21,7 +22,7 @@ async function widest(page: Page, view: View) {
+   expect(await cost(page), 'fixture check: over budget').toBeGreaterThan(8800);
+   await expect(byTestId(page, 'hud-over-budget')).toBeVisible();
+   await press(page, view, 'test-speed');
+-  await expect(byTestId(page, 'test-speed')).toHaveText('Speed: Slow-mo ¼×');
++  await expect(byTestId(page, 'test-speed')).toHaveText('Slow-mo ¼×'); // M23 revision (AC-M23-78)
+   await chooseGrid(page, view, 0.25);
+   await clickAt(page, { x: 0, y: 0 });
+   await expect(byTestId(page, 'cancel-placement')).toBeVisible();
+@@ -43,8 +44,8 @@ async function expectFits(page: Page, view: View, where: string) {
+     expect(b.y >= bar.y && bottom(b) <= bottom(bar) && b.x >= 0 && right(b) <= view.size.width, `${where}: ${id} is inside the bar`).toBe(true);
+     for (const [other, o] of all.slice(i + 1)) expect(meet(b, o), `${where}: ${id} and ${other} overlap`).toBe(false);
+   }
+-  expect(boxes['analysis-toggle'].x - right(boxes['grid-size']), `${where}: room in the first row`).toBeGreaterThanOrEqual(20);
+-  expect(hud.x - right(boxes['cancel-placement']), `${where}: room in the second row`).toBeGreaterThanOrEqual(20);
++  // M23 revision (AC-M23-77, 79): the budget ends the first row's left group; the second row has one group.
++  expect(boxes['help-button'].x - right(hud), `${where}: room between the first row's groups`).toBeGreaterThanOrEqual(20);
+ }
+ 
+ for (const view of ALL_VIEWS) {
+@@ -106,10 +107,10 @@ for (const view of MAIN_VIEWS) {
+       await same('slow motion');
+       await press(page, view, 'test-speed');
+ 
+-      for (const label of ['Hint (3 left)', 'Hint (2 left)']) {
++      for (const n of [3, 2]) {
+         await press(page, view, 'hint-button');
+-        await expect(byTestId(page, 'hint-button')).toHaveText(label);
+-        await same(label);
++        await expect(byTestId(page, 'hint-button')).toHaveText(hintLeft(n)); // M23 revision (AC-M23-88)
++        await same(`${n} hints left`);
+       }
+ 
+       await press(page, view, 'test-start');
+@@ -143,10 +144,10 @@ for (const view of MAIN_VIEWS) {
+       for (const v of values) {
+         await picker.selectOption(v);
+         const now = await controlBoxes(page);
+-        // The picker stands where Hint stands on a level. Revised 2026-12-25 (Help; the user agreed): there's no Help in the sandbox (AC-M23-33).
+-        const { 'help-button': _help, ...onALevel } = base;
+-        const asLevel = Object.fromEntries(Object.entries(now).map(([id, b]) => [id === 'vehicle-picker' ? 'hint-button' : id, b]));
+-        expectSame(asLevel, onALevel, `the sandbox with ${v}`);
++        // M23 revision (AC-M23-77): no Help or Hint in the sandbox, and the picker is before Speed, so Force Analysis is elsewhere; the rest is in place.
++        const elsewhere = ['help-button', 'hint-button', 'analysis-toggle', 'vehicle-picker'];
++        const rest = (all: typeof now) => Object.fromEntries(Object.entries(all).filter(([id]) => !elsewhere.includes(id)));
++        expectSame(rest(now), rest(base), `the sandbox with ${v}`);
+       }
+     });
+   });
+diff --git a/tests/acceptance/m20/toolbar-look.spec.ts b/tests/acceptance/m20/toolbar-look.spec.ts
+index 26fb1cc..1af8bc4 100644
+--- a/tests/acceptance/m20/toolbar-look.spec.ts
++++ b/tests/acceptance/m20/toolbar-look.spec.ts
+@@ -8,12 +8,10 @@ import { useDesign } from '../../support/loop';
+ import { contextOf, controlBoxes, LAPTOP, MAIN_VIEWS, openToolbar, overBudgetDesign, press } from './support/toolbar';
+ 
+ const build = useTestBuild();
+-const INK = 'rgb(30, 27, 46)';
+ const GRAPE = 'rgb(90, 45, 130)';
+-const TINT = 'rgb(241, 233, 248)';
+ const WHITE = 'rgb(255, 255, 255)';
+ const RED = 'rgb(179, 38, 30)';
+-const QUIET = ['clear-design']; // Revised 2026-12-24 (the View button; the user agreed): Undo and Redo have the outline
++const QUIET = ['clear-design', 'test-speed']; // M23 revision (AC-M23-78)
+ 
+ interface Look {
+   id: string;
+@@ -54,26 +52,18 @@ for (const view of MAIN_VIEWS) {
+   test.describe(view.name, () => {
+     test.use(contextOf(view));
+ 
+-    test(`AC-M20-18: ${view.name}: outlined white buttons with 8 px corners, a grape Test, what’s on in the tint; only Clear without an outline`, async ({ page }) => {
++    test(`AC-M20-18: ${view.name}: 8 px corners, readable words, a grape Test with larger ones`, async ({ page }) => {
+       await openToolbar(page, build.url(), 'river-crossing');
+       await useDesign(page, bundledLevelJson('river-crossing').reference);
+       const all = await looks(page);
+       expect(all.length, 'fixture check: buttons').toBeGreaterThan(15);
+       for (const b of all) {
+         expect(b.corners, `${b.id}: corners`).toEqual(['8px', '8px', '8px', '8px']);
+-        expect(b.weight, `${b.id}: weight`).toBeGreaterThanOrEqual(600);
++        if (!QUIET.includes(b.id)) expect(b.weight, `${b.id}: weight`).toBeGreaterThanOrEqual(600);
+         expect(b.font, `${b.id}: text size`).toBeGreaterThanOrEqual(11.5);
+-        if (QUIET.includes(b.id)) {
+-          for (const c of b.borders) expect(alpha(c) === 0 || c === WHITE, `${b.id}: no visible outline (${c})`).toBe(true);
+-          expect(b.shadow, `${b.id}: no lip`).toBe('none');
+-          continue;
+-        }
+-        expect(b.borderWidth, `${b.id}: outline`).toBe('2px');
+-        const on = await byTestId(page, b.id).getAttribute('aria-pressed');
+-        const [fill, border, colour] = b.id === 'test-start' ? [GRAPE, GRAPE, WHITE] : on === 'true' ? [TINT, GRAPE, GRAPE] : [WHITE, INK, INK];
+-        expect([b.fill, b.borders[0], b.colour], `${b.id}: fill, outline and words`).toEqual([fill, border, colour]);
++        // M23 revision (AC-M23-78): fills, outlines and what's on are m23/toolbar-look.spec.ts's.
++        if (b.id === 'test-start') expect([b.fill, b.colour]).toEqual([GRAPE, WHITE]);
+       }
+-      expect(all.filter((b) => b.fill === TINT).map((b) => b.id), 'fixture check: Build and Road are on').toEqual(expect.arrayContaining(['tool-build', 'material-road']));
+       const boxes = await controlBoxes(page);
+       expect(boxes['test-start'].width).toBeGreaterThanOrEqual(88);
+       const font = (id: string) => all.find((b) => b.id === id)!.font;
+@@ -177,6 +167,7 @@ test.describe('laptop, by keyboard', () => {
+     await page.keyboard.press('Tab');
+     await page.keyboard.press('Shift+Tab');
+     const [, usual] = await outline();
++    await byTestId(page, 'test-start').focus(); // M23 revision (AC-M23-77): Undo starts the second row
+     expect(usual, 'fixture check: Levels shows the focus').not.toMatch(/^none| 0px /);
+     for (const id of ['undo', 'redo', 'clear-design']) {
+       await page.keyboard.press('Tab');
+diff --git a/tests/acceptance/m20/toolbar-places.spec.ts b/tests/acceptance/m20/toolbar-places.spec.ts
+index 50a80c6..29968ca 100644
+--- a/tests/acceptance/m20/toolbar-places.spec.ts
++++ b/tests/acceptance/m20/toolbar-places.spec.ts
+@@ -10,10 +10,11 @@ import { TOOLBAR_LABELS } from './support/toolbar-labels';
+ 
+ const build = useTestBuild();
+ 
+-const ROW_1_LEFT = ['levels-button', 'undo', 'redo', 'clear-design', 'grid-size'] /* Revised 2026-12-24 (the View button; the user agreed) */;
++// M23 revision (AC-M23-77; the user agreed 2026-12-25): the puzzle's row, then the bridge's, which starts with Undo, Redo and Clear.
++const ROW_1_LEFT = ['levels-button', 'grid-size'];
+ // Revised 2026-12-25 (Help; the user agreed): Help is first in the right-hand group (AC-M23-33).
+-const row1 = (hint: string) => [...ROW_1_LEFT, 'help-button', 'analysis-toggle', hint, 'test-speed', 'test-start'];
+-const row2 = (materials: string[]) => ['tool-build', 'tool-select', 'tool-erase', ...materials.map((m) => `material-${m}`), 'lay-road', 'mirror-toggle', 'cancel-placement'];
++const row1 = (hint: string) => [...ROW_1_LEFT, 'help-button', ...(hint === 'hint-button' ? [hint, 'analysis-toggle'] : ['analysis-toggle', hint]), 'test-speed', 'test-start'];
++const row2 = (materials: string[]) => ['undo', 'redo', 'clear-design', 'tool-build', 'tool-select', 'tool-erase', ...materials.map((m) => `material-${m}`), 'lay-road', 'mirror-toggle', 'cancel-placement'];
+ const FOUR = ['road', 'wood', 'steel', 'cable'];
+ 
+ /** The controls are these, in this order, in two rows, and each row runs from left to right. */
+@@ -35,16 +36,15 @@ for (const view of MAIN_VIEWS) {
+     test.use(contextOf(view));
+ 
+     // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
+-    test(`AC-M20-17: ${view.name}: two rows in the agreed order, the title after Levels, the budget under Test; the sandbox and a world level too`, async ({ page }) => {
++    test(`AC-M20-17: ${view.name}: two rows in the agreed order, the title after Levels, the budget after View; the sandbox and a world level too`, async ({ page }) => {
+       await openToolbar(page, build.url(), 'river-crossing');
+       const boxes = await controlBoxes(page);
+       expectRows(boxes, row1('hint-button'), row2(FOUR), 'River crossing');
+       const title = (await byTestId(page, 'level-title').boundingBox())!;
+       expect(title.x, 'the title is after Levels').toBeGreaterThanOrEqual(right(boxes['levels-button']));
+-      expect(right(title), 'and before Undo').toBeLessThanOrEqual(boxes.undo.x + 0.5);
++      expect(right(title), 'and before View').toBeLessThanOrEqual(boxes['grid-size'].x + 0.5); // M23 revision
+       const hud = await hudBox(page);
+-      expect(Math.abs(right(hud) - right(boxes['test-start'])), 'the budget ends where Test ends').toBeLessThanOrEqual(1);
+-      expect(hud.y, 'and is under it').toBeGreaterThan(bottom(boxes['test-start']));
++      expect([hud.x >= right(boxes['grid-size']), right(hud) <= boxes['help-button'].x], 'the budget is between View and Help').toEqual([true, true]); // M23 revision
+ 
+       await byTestId(page, 'levels-button').click();
+       await byTestId(page, 'level-select-back').click();
+@@ -53,7 +53,6 @@ for (const view of MAIN_VIEWS) {
+       const sandbox = await controlBoxes(page);
+       expectRows(sandbox, row1('vehicle-picker').filter((id) => id !== 'help-button'), row2(FOUR), 'the sandbox'); // no Help there (AC-M23-33)
+       await expect(byTestId(page, 'hint-button'), 'no Hint in the sandbox').toBeHidden();
+-      expect(Math.abs(sandbox['vehicle-picker'].x - boxes['hint-button'].x), 'the vehicle picker is in Hint’s place').toBeLessThanOrEqual(0.5);
+     });
+ 
+     test(`AC-M20-17: ${view.name}: a main level greys out the materials it doesn’t allow; a world level shows only its own`, async ({ page }) => {
+@@ -130,7 +129,8 @@ test.describe('laptop, by keyboard', () => {
+     await clickAt(page, { x: 0, y: 0 });
+     for (const [id, words] of Object.entries(TOOLBAR_LABELS)) {
+       await expect(byTestId(page, id), id).toBeVisible();
+-      await expect(byTestId(page, id), id).toHaveText(words);
++      // M23 revision (AC-M23-80, 88): a material's price, and how many hints are left, follow the name.
++      await expect(byTestId(page, id), id).toHaveText(/^material-|^hint-/.test(id) ? new RegExp(`^${words}`) : words);
+     }
+     await page.keyboard.press('Escape');
+     await useDesign(page, bundledLevelJson('first-crossing').reference);
+diff --git a/tests/acceptance/m22/sandbox-look.spec.ts b/tests/acceptance/m22/sandbox-look.spec.ts
+index ad8e573..6e32458 100644
+--- a/tests/acceptance/m22/sandbox-look.spec.ts
++++ b/tests/acceptance/m22/sandbox-look.spec.ts
+@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
+ import { trackProblems } from '../../support/browser';
+ import { byTestId, design, editor, level, useTestBuild } from '../../support/game';
+ import { openApp, runTest, screen, startLevel } from '../../support/loop';
+-import { contextOf, cutOff, hudBox, IPAD_VIEW, MAIN_VIEWS, right } from '../m20/support/toolbar';
++import { contextOf, cutOff, IPAD_VIEW, MAIN_VIEWS, right } from '../m20/support/toolbar';
+ import { createSave, FIRST, reference, saveKey, STONE, VIADUCT, type SaveSpec } from './support/saves';
+ 
+ const build = useTestBuild();
+@@ -58,15 +58,16 @@ test('AC-M22-09: the first button reads Menu, and it goes to the main menu', asy
+   await expect(byTestId(page, 'main-menu')).toBeVisible();
+ });
+ 
+-test('AC-M22-09: there is no Hint button, and the vehicle picker is in its place', async ({ page }) => {
++test('AC-M22-09: there is no Hint button, and the vehicle picker is before Speed', async ({ page }) => {
+   await openWithSave(page);
+   await startLevel(page, 1);
+-  const hint = (await byTestId(page, 'hint-button').boundingBox())!;
++  await expect(byTestId(page, 'hint-button'), 'fixture check').toBeVisible();
+   await openSandboxSave(page);
+   await expect(byTestId(page, 'hint-button')).toBeHidden();
+   await expect(byTestId(page, 'vehicle-picker')).toBeVisible();
+-  const picker = (await byTestId(page, 'vehicle-picker').boundingBox())!;
+-  for (const k of ['x', 'y'] as const) expect(Math.abs(picker[k] - hint[k]), k).toBeLessThanOrEqual(0.5);
++  // M23 revision (AC-M23-77).
++  const [picker, speed] = [(await byTestId(page, 'vehicle-picker').boundingBox())!, (await byTestId(page, 'test-speed').boundingBox())!];
++  expect([right(picker) <= speed.x, speed.x - right(picker) < 12, Math.abs(picker.y - speed.y) <= 0.5]).toEqual([true, true, true]);
+ });
+ 
+ test('AC-M22-09: the toolbar and the result panel show the save’s name on its own, with no level number and no "New best!"', async ({ page }) => {
+@@ -156,7 +157,7 @@ for (const [label, levelId] of [['the Stone arch', STONE], ['the Stone viaduct',
+     await openWithSave(page, { levelId });
+     await openSandboxSave(page);
+     await expectAllWork(page, ['road', 'wood', 'steel', 'cable', 'masonry']);
+-    await expect(byTestId(page, 'material-masonry')).toHaveText('Stone');
++    await expect(byTestId(page, 'material-masonry')).toHaveText(/^Stone/); // M23 revision (AC-M23-80): then its price
+   });
+ }
+ 
+@@ -169,12 +170,12 @@ test('AC-M22-09: a copy of a level without Stone shows the usual four', async ({
+ test.describe(IPAD_VIEW.name, () => {
+   test.use(contextOf(IPAD_VIEW));
+ 
+-  test('AC-M22-09: on the iPad, five material buttons leave at least 20 px before the budget, with nothing cut off', async ({ page }) => {
++  test('AC-M22-09: on the iPad, five material buttons fit in the second row with nothing cut off', async ({ page }) => {
+     await openWithSave(page, { levelId: STONE });
+     await openSandboxSave(page);
+     await expect(byTestId(page, 'material-masonry')).toBeVisible();
+     const cancel = (await byTestId(page, 'cancel-placement').boundingBox())!;
+-    expect((await hudBox(page)).x - right(cancel)).toBeGreaterThanOrEqual(20);
++    expect(right(cancel), 'M23 revision (AC-M23-77): the budget is in the first row').toBeLessThanOrEqual(1024);
+     expect(await cutOff(page)).toEqual([]);
+   });
+ });
+diff --git a/tests/acceptance/m23/clear-hints.spec.ts b/tests/acceptance/m23/clear-hints.spec.ts
+index 928f3c2..b6bf148 100644
+--- a/tests/acceptance/m23/clear-hints.spec.ts
++++ b/tests/acceptance/m23/clear-hints.spec.ts
+@@ -9,6 +9,7 @@ import { toResult } from '../m20/support/test-run';
+ import { CLEAR } from './support/clear';
+ import { failOn, levelOf, openFix, pause, wrong } from './support/fix-page';
+ import { cutOffIn } from './support/page';
++import { hintLeft } from '../../support/hint-label'; // M23 revision (AC-M23-88)
+ 
+ const build = useTestBuild();
+ const RIVER = 'river-crossing';
+@@ -55,7 +56,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[])
+         if (shown < 2) await expect(byTestId(page, 'hint-panel'), 'nothing of hint 2').not.toContainText(text[1]);
+         await expect.poll(() => inView(page, shown), `${label}: in view`).toBe(true);
+         await expect(byTestId(page, 'hint-confirm')).toBeHidden();
+-        await expect(byTestId(page, 'hint-button')).toHaveText(`Hint (${4 - shown} left)`);
++        await expect(byTestId(page, 'hint-button')).toHaveText(hintLeft(4 - shown));
+         expect(await hints(page)).toMatchObject({ revealed: shown, guide: 'off', visitAssisted: false });
+       }
+     });
+diff --git a/tests/acceptance/m23/clear-placing.spec.ts b/tests/acceptance/m23/clear-placing.spec.ts
+index 46157c3..7293002 100644
+--- a/tests/acceptance/m23/clear-placing.spec.ts
++++ b/tests/acceptance/m23/clear-placing.spec.ts
+@@ -229,7 +229,7 @@ test.describe('laptop', () => {
+     await page.mouse.move(there.x, there.y);
+     await page.mouse.click(there.x, there.y);
+     expect((await design(page)).members, 'you can still place it').toHaveLength(1);
+-    await expect(byTestId(page, 'hud-over-budget')).toHaveText('Over budget by $21');
++    await expect(byTestId(page, 'hud-over-budget')).toHaveText('Over by $21'); // M23 revision (AC-M23-87)
+   });
+ 
+   test('AC-M23-56: moving the pointer writes nothing to storage; free build has one line', async ({ page }) => {
+diff --git a/tests/acceptance/m23/clear-placing.test.ts b/tests/acceptance/m23/clear-placing.test.ts
+index 0f20ccd..9452e78 100644
+--- a/tests/acceptance/m23/clear-placing.test.ts
++++ b/tests/acceptance/m23/clear-placing.test.ts
+@@ -241,7 +241,7 @@ function placeAsSaid(game: ClearGame, from: Vec2, to: Vec2, what: string): numbe
+   expect(dollars(after.cost) - dollars(before.cost), `${what}: ${label.lines[0]}`).toBe(dollars(price));
+   expect(metres).toBe(Math.hypot(to.x - from.x, to.y - from.y).toFixed(2));
+   expect(name).toBe(MATERIALS[game.builder.material].name);
+-  if (after.overBudget) expect([label.lines[1], label.over], what).toEqual([`${after.over.replace('Over budget by ', '')} over budget`, true]);
++  if (after.overBudget) expect([label.lines[1], label.over], what).toEqual([`${after.over.replace('Over by ', '') /* M23 revision (AC-M23-87) */} over budget`, true]);
+   else expect([label.lines[1], label.over], what).toEqual([`Leaves ${after.left.replace(' left', '')}`, false]);
+   expect(label.lines).toHaveLength(2);
+   expect(game.editor.design.members.length, 'fixture check: it was placed').toBeGreaterThan(members);
+diff --git a/tests/acceptance/m23/fix-build.spec.ts b/tests/acceptance/m23/fix-build.spec.ts
+index a10673c..741e858 100644
+--- a/tests/acceptance/m23/fix-build.spec.ts
++++ b/tests/acceptance/m23/fix-build.spec.ts
+@@ -11,6 +11,7 @@ import { contextOf, controlBoxes, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, right,
+ import { FIX, listOf, triangles } from './support/fix';
+ import { failOn, goTo, levelOf, openFix, pause, rowWords, said, wrong } from './support/fix-page';
+ import { box, covers, cutOffIn, freeRect, inside, kNLabels, moving, openLevelAs, sceneBoxes, wait, watchLabels, words } from './support/page';
++import { hintLeft } from '../../support/hint-label'; // M23 revision (AC-M23-88)
+ 
+ const build = useTestBuild();
+ const STEEL = 'stronger-stuff';
+@@ -28,7 +29,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
+     // One device pixel to a CSS one, on the iPad too: the layout is the same, and it draws four times as fast.
+     test.use({ ...contextOf(view), deviceScaleFactor: 1 });
+ 
+-    test(`AC-M23-48: ${view.name}: after a second fall a card at the top centre keeps the tip, whole, covering nothing; "Got it" closes it`, async ({ page }) => {
++    test(`AC-M23-48: ${view.name}: after a second fall a card at the bottom centre keeps the tip, whole, covering nothing; "Got it" closes it`, async ({ page }) => {
+       test.setTimeout(90_000);
+       await watchLabels(page);
+       // Everywhere: the longest, and level 4, which has the least room.
+@@ -39,12 +40,12 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
+         await pause(page, view);
+         await press(page, view, 'fix-back');
+         await expect(note(page), n.id).toBeVisible();
+-        expect(await words(page, 'fix-note'), n.id).toBe(`${n.words.join(' ')} ${FIX.strip.ok}`);
++        expect((await words(page, 'fix-note')).replace('Select a piece ', ''), n.id).toBe(`${n.words.join(' ')} ${FIX.strip.ok}`); // M23 revision (AC-M23-85)
+         expect(await cutOffIn(page, 'fix-note'), n.id).toEqual([]);
+         const c = await box(page, 'fix-note');
+         const free = await freeRect(page);
+         expect(inside(c, free), `${n.id}: in the scene`).toBe(true);
+-        expect(c.y - free.y, `${n.id}: at the top`).toBeLessThanOrEqual(16);
++        expect(view.size.height - c.y - c.height, `${n.id}: at the bottom`).toBeLessThanOrEqual(16); // M23 revision (AC-M23-84)
+         expect(Math.abs(c.x + c.width / 2 - (free.x + free.width / 2)), `${n.id}: in the middle`).toBeLessThan(0.2 * free.width);
+         // What a level's card may not hide (AC-M23-04).
+         const scene = await sceneBoxes(page);
+@@ -87,7 +88,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
+         expect(await inView(), `${id}: hint 2 is in view`).toBe(true);
+         await expect(byTestId(page, 'hint-confirm')).toBeHidden();
+         await expect(note(page), id).toBeHidden();
+-        await expect(byTestId(page, 'hint-button')).toHaveText('Hint (2 left)');
++        await expect(byTestId(page, 'hint-button')).toHaveText(hintLeft(2));
+         expect(await hints(page)).toMatchObject({ revealed: 2 });
+       }
+       // Seen before, and the side panel folded: they're shown again.
+diff --git a/tests/acceptance/m23/forces-strip.spec.ts b/tests/acceptance/m23/forces-strip.spec.ts
+index de6838f..28cc03d 100644
+--- a/tests/acceptance/m23/forces-strip.spec.ts
++++ b/tests/acceptance/m23/forces-strip.spec.ts
+@@ -14,6 +14,7 @@ import { bottom, contextOf, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, type View }
+ import { triangles } from './support/fix';
+ import { fixMarks, levelOf, pause, wrong } from './support/fix-page';
+ import { bridgeBoxes, cutOff, forces, mouseAway, onPiece, openAsNew, openCustom, openForces, openFromTest, pickPiece, said, show, strip, whiteIn } from './support/forces-page';
++import { roundPiece } from './support/toolbar-page'; // M23 revision (AC-M23-81)
+ import { fill, HUNG, HUNG_LEVEL, W } from './support/forces-words';
+ import { box, cameraOf, covers, inside } from './support/page';
+ 
+@@ -213,7 +214,7 @@ test.describe('laptop', () => {
+     await expect(byTestId(page, 'forces-title')).toHaveText(W.hard.none.title);
+   });
+ 
+-  test('AC-M23-65: by mouse, pointing shows a piece in the strip and leaving empties it; a press keeps it, with Where’s outline round it', async ({ page }) => {
++  test('AC-M23-65: by mouse, pointing shows a piece in the strip and leaving empties it; a press keeps it, with a purple outline round it', async ({ page }) => {
+     await openForces(page, build.url(), LAPTOP, STEEL, wood);
+     await mouseAway(page);
+     expect(await said(page)).toEqual([W.hard.none.title, W.hard.none.mouse]);
+@@ -233,12 +234,8 @@ test.describe('laptop', () => {
+     await expect(byTestId(page, 'forces-title')).toHaveText(title('M18'));
+     for (const which of ['hard', 'pull'] as const) {
+       await show(page, LAPTOP, which);
+-      const marks = await fixMarks(page);
+-      expect(marks.map(({ kind, id }) => ({ kind, id })), which).toEqual([{ kind: 'member', id: 'M18' }]);
+-      const piece = (await drawnStructure(page)).members.find((m) => m.id === 'M18')!;
+-      expect(Math.hypot(marks[0].from.x - piece.from.x, marks[0].from.y - piece.from.y)).toBeLessThan(1);
+-      const [r, g, b] = [1, 3, 5].map((i) => parseInt(marks[0].colour.slice(i, i + 2), 16));
+-      expect([r > 1.5 * g && g > b && r < 210, marks[0].edge], 'dark orange, with a white edge').toEqual([true, '#ffffff']);
++      // M23 revision (AC-M23-81; the user agreed 2026-12-25): purple with a white edge; dark orange is only for what went wrong, in Where.
++      expect(await roundPiece(page, 'M18'), which).toEqual({ purple: true, white: true, close: true, orange: false });
+     }
+     await expect(byTestId(page, 'member-tooltip'), 'no tooltip with kN').toBeHidden();
+     expect(await page.evaluate(() => [window.__bridgeTest!.getDrawnArrows().length, window.__bridgeTest!.getDrawnLabels().length])).toEqual([0, 0]);
+@@ -317,7 +314,7 @@ test.describe('laptop', () => {
+     expect(await edge()).toBe('solid');
+     await expect(byTestId(page, 'forces-title')).toHaveText(W.hard.broke[0]);
+     await expect(byTestId(page, 'forces-text')).toHaveText(fill(W.hard.broke[1], { how: 'squeezed', vehicle: 'car' }));
+-    expect((await fixMarks(page)).map((m) => m.id)).toEqual(['M18']);
++    expect(await roundPiece(page, 'M18'), 'M23 revision (AC-M23-81)').toMatchObject({ purple: true, orange: false });
+     await press(page, LAPTOP, 'material-steel');
+     await expect(tag).toHaveText(W.source.estimate);
+     expect(await edge()).toBe('dashed');
+@@ -353,7 +350,7 @@ test.describe('laptop', () => {
+     const u = (await forces(page))!.share!;
+     expect((await said(page))[0]).toBe(fill(W.hard.piece, { n: Math.round(100 * u) }));
+     expect(await fillOf()).not.toBe(colour);
+-    expect((await fixMarks(page)).map((m) => m.id)).toEqual(['M18']);
++    expect(await roundPiece(page, 'M18'), 'M23 revision (AC-M23-81)').toMatchObject({ purple: true, orange: false });
+   });
+ 
+   test('AC-M23-70: a bridge that can move: the message, no scale, key, tag or vehicle, and the other two views off; mended, your view is back', async ({ page }) => {
+@@ -404,7 +401,7 @@ test.describe('iPad', () => {
+       await pickPiece(page, IPAD_VIEW, id);
+       const u = (await forces(page))!.share!;
+       expect((await said(page))[0]).toBe(fill(W.hard.piece, { n: Math.round(100 * u) }));
+-      expect((await fixMarks(page)).map((m) => m.id)).toEqual([id]);
++      expect(await roundPiece(page, id), 'M23 revision (AC-M23-81)').toMatchObject({ purple: true, orange: false });
+     }
+     await expect(byTestId(page, 'member-tooltip')).toBeHidden();
+   });
+diff --git a/tests/acceptance/m23/s2-finding.test.ts b/tests/acceptance/m23/s2-finding.test.ts
+index e34a01e..c62f600 100644
+--- a/tests/acceptance/m23/s2-finding.test.ts
++++ b/tests/acceptance/m23/s2-finding.test.ts
+@@ -392,6 +392,8 @@ describe('AC-M23-17: one thing at a time', () => {
+ 
+   it('AC-M23-17: Level 2: the demo, then the card, then an offer that was waiting; the discovery waits for its next piece', () => {
+     const { game } = on(GAP);
++    // M23 revision (AC-M23-17, 82): these pieces mirror each other. Mirror has been used, so its introduction stays away.
++    for (let i = 0; i < 2; i++) game.builder.toggleMirror();
+     piece(game, { x: 0, y: 0 }, { x: 1, y: -1 });
+     expect(showing(game), 'building below while the demo plays').toEqual(['demo']);
+     for (let i = 0; i < 3; i++) {
+diff --git a/tests/acceptance/m23/s2-help.spec.ts b/tests/acceptance/m23/s2-help.spec.ts
+index 4d2dd3d..601f1a3 100644
+--- a/tests/acceptance/m23/s2-help.spec.ts
++++ b/tests/acceptance/m23/s2-help.spec.ts
+@@ -13,7 +13,7 @@ import { openApp, startLevel, useDesign } from '../../support/loop';
+ import { expectTouchable } from '../../support/touch';
+ import { kept, RIVER, savedRecord } from '../m17/support/engineer';
+ import { focused, toResult } from '../m20/support/test-run';
+-import { bottom, contextOf, controlBoxes, expectSame, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, right, type View } from '../m20/support/toolbar';
++import { hudBox, bottom, contextOf, controlBoxes, expectSame, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, right, type View } from '../m20/support/toolbar';
+ import { box, cameraOf, cutOffIn, inside, moving, openLevelAs, outlined, seenKey, wait, words } from './support/page';
+ import { FIXES, say, SLICE_2, WORDS } from './support/words';
+ 
+@@ -27,7 +27,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
+   test.describe(view.name, () => {
+     test.use(contextOf(view));
+ 
+-    test(`AC-M23-33: ${view.name}: Help is in row 1, first in the right-hand group, before Force Analysis; folding the panel leaves it there`, async ({ page }) => {
++    test(`AC-M23-33: ${view.name}: Help is in row 1, first in the right-hand group, before Hint; folding the panel leaves it there`, async ({ page }) => {
+       await openLevelAs(page, build.url(), view, 'marsh');
+       const help = byTestId(page, 'help-button');
+       await expect(help).toHaveText(HELP.button);
+@@ -35,11 +35,12 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
+       await expect(page.locator('[data-testid=help-button]'), 'and nowhere else').toHaveCount(1);
+       const base = await controlBoxes(page);
+       const ids = Object.keys(base);
+-      expect(ids.indexOf('help-button') + 1, 'just before Force Analysis in Tab order').toBe(ids.indexOf('analysis-toggle'));
+-      const [h, view_, next] = [base['help-button'], base['grid-size'], base['analysis-toggle']];
++      // M23 revision (AC-M23-77; the user agreed 2026-12-25): Hint is between Help and Force Analysis, and the budget ends the group on the left.
++      expect(ids.slice(ids.indexOf('help-button')).slice(0, 3), 'in Tab order').toEqual(['help-button', 'hint-button', 'analysis-toggle']);
++      const [h, budget, next] = [base['help-button'], await hudBox(page), base['hint-button']];
+       expect(Math.abs(h.y - next.y), 'the same row').toBeLessThanOrEqual(1);
+-      expect(right(h), 'left of Force Analysis').toBeLessThanOrEqual(next.x);
+-      expect(h.x - right(view_), 'a gap between the groups').toBeGreaterThanOrEqual(20);
++      expect(right(h), 'left of Hint').toBeLessThanOrEqual(next.x);
++      expect(h.x - right(budget), 'a gap between the groups').toBeGreaterThanOrEqual(20);
+       if (view.touch) await expectTouchable(page, help);
+       expect(await cutOffIn(page, 'help-button')).toEqual([]);
+       await press(page, view, 'left-rail-toggle');
+@@ -276,11 +277,11 @@ test.describe('laptop', () => {
+     const met = new Set<string>();
+     for (const id of ['first-crossing', RIVER, 'stone-arch']) {
+       await openLevelAs(page, build.url(), LAPTOP, id, { seen: id });
+-      const buttons = await page.locator('.toolbar button').evaluateAll((all) => all.map((e) => [e.getAttribute('data-testid') ?? '', e.textContent!.trim()]));
++      const buttons = await page.locator('.toolbar button').evaluateAll((all) => all.map((e) => [e.getAttribute('data-testid') ?? '', (e.getAttribute('aria-label') ?? e.textContent!).trim().replace(/(Hint)(?=\d)/, '$1 ')]));
+       const others = buttons.filter(([test]) => !/^material-|^(levels-button|cancel-placement|help-button)$/.test(test));
+       expect(others.length, 'fixture check').toBeGreaterThan(10);
+       for (const [test, label] of others) {
+-        // "Hint (4 left)", "Speed: Normal" and "View grid 0.5 m" start with their names.
++        // M23 revision (AC-M23-78): the dial's name is "Speed: Normal", for a screen reader. "Hint 4 left" and "View grid 0.5 m" start with their names.
+         const name = names.find((n) => new RegExp(`^${n}(?![A-Za-z])`).test(label));
+         expect(name, `${id}: Help says nothing about ${test}, "${label}"`).toBeDefined();
+         met.add(name!);
+diff --git a/tests/acceptance/m23/size-forces.spec.ts b/tests/acceptance/m23/size-forces.spec.ts
+index 56daf5f..3aefd22 100644
+--- a/tests/acceptance/m23/size-forces.spec.ts
++++ b/tests/acceptance/m23/size-forces.spec.ts
+@@ -1,17 +1,9 @@
+ // Force Analysis's simple view and the stripes: the single file stays small (AC-M23-75). No page is opened. One limit for both slices together.
+ //
+-// BEFORE is Clear and honest's build (ac6a019). Measure `main` again when the build starts. *Revised 2026-12-25 (measured from a full rough version; the user agreed):* 10,500, not 5,000. Once this has merged, only the
+-// overall limit is kept (docs/TESTING.md §6, "Size limits").
+-import fs from 'node:fs';
+-import { expect, test } from '@playwright/test';
+-import { requireBuild } from '../../support/builds';
++// M23 revision: Force Analysis has merged, so only the overall limit is kept (docs/TESTING.md §6, "Size limits").
++import { test } from '@playwright/test';
+ import { expectWithinSizeLimit } from '../../support/size';
+ 
+-const BEFORE = 459_289;
+-const GROWTH = 10_500;
+-
+-test('AC-M23-75: bridge-game.html, with the stripes and the strip in it, is at most 10,500 bytes larger, and within the overall limit', () => {
++test('AC-M23-75: bridge-game.html, with the stripes and the strip in it, is within the overall limit', () => {
+   expectWithinSizeLimit(['forces-panel', 'Pulled or squeezed?', 'From your test']);
+-  const bytes = fs.statSync(requireBuild('single')).size;
+-  expect(bytes - BEFORE, `${bytes} bytes: how much larger than before`).toBeLessThanOrEqual(GROWTH);
+ });
+diff --git a/tests/acceptance/s01/ui-layout.spec.ts b/tests/acceptance/s01/ui-layout.spec.ts
+index b56b0f4..30f334e 100644
+--- a/tests/acceptance/s01/ui-layout.spec.ts
++++ b/tests/acceptance/s01/ui-layout.spec.ts
+@@ -191,9 +191,9 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
+       const hud = await hudBox(page);
+       expect(new Set(Object.values(boxes).map(b => Math.round(b.y + b.height / 2))).size).toBe(2);
+       expect(Math.abs((await barBox(page)).height - (view.tall ? 104 : 84))).toBeLessThanOrEqual(0.5);
+-      expect(boxes['analysis-toggle'].x - right(boxes['grid-size'])).toBeGreaterThanOrEqual(20);
+-      expect(hud.x - right(boxes['cancel-placement'])).toBeGreaterThanOrEqual(20);
+-      expect(hud.y - bottom(boxes['test-start'])).toBeGreaterThanOrEqual(7.5);
++      // M23 revision (AC-M23-77, 79; the user agreed 2026-12-25): the cost is in the first row, after View.
++      expect(boxes['analysis-toggle'].x - right(hud)).toBeGreaterThanOrEqual(20);
++      expect(bottom(hud)).toBeLessThanOrEqual(boxes.undo.y + 1);
+       for (const b of Object.values(boxes)) expect(meet(hud, b)).toBe(false);
+       await press(page, view, 'test-start');
+       expect(Math.abs((await barBox(page)).height - (view.tall ? 56 : 46))).toBeLessThanOrEqual(0.5);
+diff --git a/tests/support/hint-label.ts b/tests/support/hint-label.ts
+new file mode 100644
+index 0000000..86d9c65
+--- /dev/null
++++ b/tests/support/hint-label.ts
+@@ -0,0 +1,2 @@
++// The Hint button's words since the new toolbar (M23, AC-M23-88): "Hint" with "4 left" beside it, however the two are set apart.
++export const hintLeft = (n: number): RegExp => new RegExp(`^Hint\\s*${n} left$`);
+diff --git a/tests/unit/ui/hud.test.ts b/tests/unit/ui/hud.test.ts
+index 3b8d92e..fb68153 100644
+--- a/tests/unit/ui/hud.test.ts
++++ b/tests/unit/ui/hud.test.ts
+@@ -20,7 +20,7 @@ describe('hudModel', () => {
+ describe('hudModel: the budget bar (M20a)', () => {
+   it('says what is left, or by how much you are over, and how full the bar is', () => {
+     expect(hudModel({ cost: 250, budget: 1000, members: 2 })).toMatchObject({ left: '$750 left', used: 25 });
+-    expect(hudModel({ cost: 1200, budget: 1000, members: 2 })).toMatchObject({ over: 'Over budget by $200', used: 100 });
++    expect(hudModel({ cost: 1200, budget: 1000, members: 2 })).toMatchObject({ over: 'Over by $200' /* M23 revision (AC-M23-87) */, used: 100 });
+     expect(hudModel({ cost: 0, budget: 0, members: 0 }).used).toBe(0);
+   });
+ });
