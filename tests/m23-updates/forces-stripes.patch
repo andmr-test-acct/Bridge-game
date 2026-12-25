@@ -1,0 +1,17 @@
+diff --git a/tests/acceptance/m14/structure-run.test.ts b/tests/acceptance/m14/structure-run.test.ts
+index 84f8ca5..bcdac3e 100644
+--- a/tests/acceptance/m14/structure-run.test.ts
++++ b/tests/acceptance/m14/structure-run.test.ts
+@@ -319,8 +319,10 @@ describe('AC-M14-04: Force Analysis (look "fa")', () => {
+       expect(m.fill.toLowerCase(), dm.id).toBe(info.colour.toLowerCase());
+       expect(Math.abs(m.width - (info.utilisation > 1 ? base + 4 : base)), `${dm.id} at ${info.utilisation}`).toBeLessThan(0.01);
+       expect(m.outline).toEqual({ colour: INK_HEX, width: 2.5 });
+-      expect(m.pattern).toBe(MATERIAL_LOOKS[dm.material].pattern);
+-      expect(overlayOf(m), dm.id).toEqual(OVERLAY[dm.material]);
++      // M23 revision (AC-M23-66; the user agreed): near its limit, stripes take the place of the material's marks.
++      const near = info.utilisation > 0.9;
++      expect(m.pattern).toBe(near ? null : MATERIAL_LOOKS[dm.material].pattern);
++      expect(overlayOf(m), dm.id).toEqual(near ? [] : OVERLAY[dm.material]);
+     }
+     expect(s.goal, 'the flag is drawn in Force Analysis').not.toBeNull();
+   });

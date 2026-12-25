@@ -257,3 +257,85 @@ Each is easy to change; the test that depends on it is named.
 - **Not checked:** a real iPad; a real screen reader; the determinism run (no physics changes); the patch with other work merged first.
 
 *CI time:* 41 browser tests, about 3 minutes with two workers; the 107 logic tests take about 15 to 20 seconds.
+
+## Force Analysis, the simple view first (2026-12-25, AC-M23-64 to 75)
+Criteria: `docs/acceptance/M23-force-analysis.md` (approved 2026-12-25). Every new test is in `tests/acceptance/m23/`, and none is under `built` in `tests/milestones.json` yet, so nothing runs in CI. AC-M23-76 is the user's play-test.
+
+**Two slices, A first.** Each can be built and tested by itself.
+
+| Slice | Files | Criteria for `built` | Earlier tests |
+|---|---|---|---|
+| **A, the stripes** | `forces-stripes-*` | AC-M23-66 | `forces-stripes.patch` |
+| **B, the strip** | `forces-*` without `stripes`, and `size-forces.spec` | AC-M23-64, 65, 67 to 75 | `forces-strip.patch` |
+
+`forces-stripes-frame.spec` is named AC-M23-75 but needs only A. Run it with slice A by its file.
+
+| Criterion | Tests |
+|---|---|
+| AC-M23-64 the strip | `forces-strip.spec`; the view that's remembered, also `forces-views.test` |
+| AC-M23-65 How hard? | `forces-views.test`, `forces-moment.test`, `forces-strip.spec` |
+| AC-M23-66 stripes | `forces-stripes-drawn.test`, `forces-stripes-scene.spec` |
+| AC-M23-67 From your test or Estimate | `forces-moment.test`, `forces-strip.spec` |
+| AC-M23-68 it stays on your piece | `forces-views.test`, `forces-moment.test` (a support), `forces-strip.spec` |
+| AC-M23-69 Pulled or squeezed? | `forces-views.test`, `forces-strip.spec` |
+| AC-M23-70 a bridge that can move | `forces-views.test`, `forces-moment.test`, `forces-strip.spec` |
+| AC-M23-71 the words elsewhere | `forces-never.test`, `forces-strip.spec` |
+| AC-M23-72 All the forces | `forces-all.spec` |
+| AC-M23-73 never the answer | `forces-never.test` |
+| AC-M23-74 for everyone | `forces-everyone.spec` |
+| AC-M23-75 size, and nothing else changes | `size-forces.spec`, `forces-stripes-frame.spec`, `forces-moment.test` |
+
+**To change a sentence:** one line in `tests/fixtures/m23/forces-words.json`, and one in the game. Where's words and level 3's hint are also in `fix-words.json` and `m19/hint-wording.json`.
+
+**The contract** is in the headers of `support/forces.ts` (the game, and slice A) and `support/forces-page.ts` (test IDs and the page).
+
+**What engineers have today** is `tests/fixtures/m23/forces-today.json`: every word and number of 35 states, read from today's page (`main` at 9209742). How to record it again is at the top of `forces-all.spec.ts`.
+
+### Earlier tests: `forces-stripes.patch`, `forces-strip.patch`
+`git apply --3way tests/m23-updates/<patch>`, each with its slice, after `clear-and-honest.patch`. Checked in that order. The stripes' patch also applies to `main` on its own. Changed places are marked "M23 revision".
+
+**One helper does most of it.** `support/guide-flag.ts` chooses All the forces for every page that the shared openers open, so tests that open Force Analysis see what they always saw. The new views' tests opt out with `keepForces(page)`. `support/game.ts` calls it for the tests that skip the menu.
+
+| Patch | File (`tests/`) | For | What changes |
+|---|---|---|---|
+| stripes | `acceptance/m14/structure-run.test` | AC-M14-04 | A piece over 90% has no material marks |
+| strip | `support/guide-flag.ts`, `support/game.ts` | AC-M23-64 | The helper above |
+| | `integration/analysis-view`, `explain-flow`; `unit/testing/test-hook`; `acceptance/m23/fix-game.test`, `m14/structure-run.test` | AC-M23-64, 45 | One line: All the forces open. The checks stay |
+| | `acceptance/m04/analysis-view.spec`, `m18/cable-loop-guard.spec`, `m19/analysis-touch.spec`; `e2e/wf02-analyse`; `support/m14e-states.ts` | AC-M4-16, AC-M13-25 | The new message, in the strip |
+| | `acceptance/m13/unstable-warning.spec` | AC-M13-25 | The same, wholly inside the strip, not a 72 px bar. What's hidden and what comes back stay |
+| | `acceptance/m13/layout.spec`, `m14/chrome-fit.spec`; `support/m13-browser.ts`, `ui-only.ts` | AC-M13-01, AC-M14-34 † | The bar across the top only in the compare view, checked there; the strip along the bottom |
+| | `acceptance/m14/chrome-panels.spec` | AC-M14-30 † | The strip is a panel; the free body diagram isn't one of its own. With no bar, the left panel starts higher |
+| | `acceptance/m09/touch.spec`, `m12/layout.spec` | AC-M9-21 †, AC-M12-18 † | The free body diagram's last line is reached by scrolling the strip |
+| | `acceptance/m19/support/guide-texts.ts`; `fixtures/m19/hint-wording.json`, `fixtures/m23/fix-words.json` | AC-M23-71 | The three texts |
+
+† Not in the criteria's list. Each follows directly from AC-M23-64 or 72: no bar across the top, and the free body diagram in the strip.
+
+### For the build
+- **Size:** the user raised the limit to 10,500 bytes on 2026-12-25. A rough version, `src/` only, is `docs/design/force-analysis/rough.patch`. It was refreshed the same day to apply on top of Clear and honest.
+- **How hard each piece worked is already recorded,** and the tests want that number. Only pulled or squeezed is missing; it may be recorded or worked out for that frame, but Cable stays has nothing to work it out from.
+- **On the iPad a tap often misses the piece.** Today a finger within 28 px of a joint picks the joint, and a 2 m piece is under 56 px long when Cable stays, Marsh, Heavy river and Railway truss open. So no 2 m piece there could be picked at all. AC-M23-65 says a tap does: in the first two views, a press that doesn't drag should go to the piece. A drag still moves the joint.
+- **Under All the forces the load case must stay while the bridge can move.** With cables, a bridge can stand in one load case and not in another (`m18/cable-loop-guard`).
+- **Don't give the strip the class `fix-panel`,** or change `app.ts`: it finds Help me fix it's strip by that class, and would move the view to the wrong place.
+- **A replay frame's new field must be optional,** or `m14/support/effects-run.ts` no longer type-checks.
+- **`BEFORE`** in `size-forces.spec.ts` is Clear and honest's build, 459,289 bytes. Measure `main` again when the build starts. When it has merged, keep only the overall limit.
+- **No level's cable gets near its limit** (77% at most, with any vehicle), so the dashes will hardly be seen in play. The tests use a small level of their own.
+
+### Choices the criteria leave open
+1. **A cable that's loose in the test** is grey and dashed (AC-M23-65), though on Where it's green (AC-M23-67 says "the colour it had there"). The tests take grey.
+2. **A soft support's label from your test:** its kN is worked out, not recorded. Not tested there.
+3. **After Undo of an erased piece,** or when a picked piece is split, the tests accept the same piece (or a half of it) or none, never another.
+4. **Pointing at a piece:** whether it gets the outline too isn't tested, only that a picked one does.
+5. **100.4% reads "This piece: 100% of its limit … more than it can take".** The number is rounded, as today.
+6. **From your test, on a bridge the estimate finds can move:** under All the forces, whether the first two buttons stay on isn't tested. They should, or you can't go back to the test's picture.
+7. **Level 1's guide draws its numbers over some rings,** so there can be fewer rings than the message says. Not tested.
+
+### Checked 2026-12-25
+- **On today's code** 67 of the 69 logic tests fail, and 50 of the 51 browser tests, each because the feature is missing. Three pass: the check of the "never the answer" rules themselves, the check of what was recorded in `forces-today.json`, and that the test's own frames are bit for bit the simulation's.
+- **Against the throwaway version** (`docs/design/force-analysis/rough.patch`) all 69 logic tests and 50 of the 51 browser tests pass. The other is size.
+- **Size: 465,239 bytes, 10,301 more than `main`,** so 5,301 over the limit. The stripes alone are 660. Before a tidy-up that saved about 560, the largest parts were the strip's page code 2,400, its styles 2,100, the views' logic 2,000, the words 1,600, the game's side of From your test 900, and the view moving up 500. Nothing big is left to tidy; the features cost this. **With Clear and honest's rough version (459,155) the game would be about 469,460 of 470,000.**
+- **Earlier tests,** with the strip's patch applied: all 837 unit and integration tests, every logic test, and every browser and end-to-end test pass, in pieces, not in one run: files that failed were run again after a fix. The exceptions are the size tests (this one, and Help me fix it's own growth limit, which Clear and honest's patch removes), and AC-M2-10, which failed in the long run on a type since fixed and on three `probe.test` tests under load. The type check and those unit tests pass by themselves; AC-M2-10 itself wasn't run again.
+- **Deliberate faults:** 56, one at a time, all caught, the nine in the brief among them (with the worst case and the frame after the break, as corrected).
+- **The patches** apply after `clear-and-honest.patch` with `--3way`, in the order given. Both features' code together was tried by the coordinator later the same day: 420 M23 logic tests and the 90 browser tests of the two slices passed, 469,477 bytes before the amber label.
+- **Not checked:** a real iPad, a real screen reader, colour-blind players, CI's times, and slice A's build by itself against every earlier test.
+
+*CI time:* 51 browser tests, about a minute and a half here with two workers; the 69 logic tests take about 10 seconds.

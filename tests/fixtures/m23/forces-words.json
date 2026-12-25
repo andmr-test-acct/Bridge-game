@@ -1,0 +1,34 @@
+{
+  "strip": { "name": "Force Analysis", "views": { "hard": "How hard?", "pull": "Pulled or squeezed?", "all": "All the forces" }, "close": "Close" },
+  "source": { "test": "From your test", "estimate": "Estimate" },
+  "hard": {
+    "key": { "ok": "Easy", "warn": "Working hard", "near": "Near its limit" },
+    "none": { "title": "How hard is each piece working?", "mouse": "Point at a piece to see.", "touch": "Tap a piece to see." },
+    "piece": "This piece: {n}% of its limit",
+    "estimate": "It's {how}. That's the most it has to take as the {vehicle} drives across.",
+    "trucks": ["It's {how}. That's the most it has to take as the trucks drive across.", "It's {how}. That's more than it can take as the trucks drive across."],
+    "over": "It's {how}. That's more than it can take as the {vehicle} drives across.",
+    "broke": ["This piece reached its limit and broke", "It was being {how}. The {vehicle} is where it was at that moment."],
+    "test": "It was being {how} when the first piece broke.",
+    "testSupport": "It was being {how} when the support gave way.",
+    "support": ["This support reached its limit", "The {vehicle} is where it was at that moment."]
+  },
+  "loose": ["This piece is loose", "It isn't carrying anything here."],
+  "pull": {
+    "key": { "compression": "Squeezed", "tension": "Pulled", "slack": "Loose", "near": "Near its limit" },
+    "none": ["Red is squeezed, blue is pulled", "Neither is a problem in itself. Stripes mean near its limit."],
+    "compression": ["This piece is squeezed", "Its ends are pushed together. Too much, and a long piece bends."],
+    "tension": ["This piece is pulled", "Its ends are pulled apart. Too much, and it snaps."],
+    "stone": "Stone can take only a little of this."
+  },
+  "moving": {
+    "title": "This bridge can move, so nothing can be measured yet",
+    "one": "The ringed joint is free to swing. Triangles stop a bridge from moving.",
+    "more": "The {n} ringed joints are free to swing. Triangles stop a bridge from moving."
+  },
+  "elsewhere": {
+    "guide": { "mouse": "Point at any piece. Stripes mean near its limit.", "touch": "Tap any piece. Stripes mean near its limit." },
+    "budget": ["Look for pieces that hardly work", "In Force Analysis, tap the green ones to see how little they do."],
+    "level3": "Force Analysis shows where: look for the striped pieces. All in wood, the worst one is at 132% of what it can hold."
+  }
+}

@@ -1,0 +1,535 @@
+diff --git a/tests/acceptance/m04/analysis-view.spec.ts b/tests/acceptance/m04/analysis-view.spec.ts
+index 7f2a1fa..077342d 100644
+--- a/tests/acceptance/m04/analysis-view.spec.ts
++++ b/tests/acceptance/m04/analysis-view.spec.ts
+@@ -106,7 +106,9 @@ test('AC-M4-13: hovering a member shows its force, capacity and utilisation, mat
+ test('AC-M4-16: an unstable design says so, highlights free joints and shows no forces', async ({ page }) => {
+   await open(page, 'm4-square');
+   await byTestId(page, 'analysis-toggle').click();
+-  await expect(byTestId(page, 'analysis-message')).toHaveText("This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.");
++  // M23 revision (AC-M23-70; the user agreed): the strip's own message.
++  await expect(byTestId(page, 'forces-title')).toHaveText('This bridge can move, so nothing can be measured yet');
++  await expect(byTestId(page, 'forces-text')).toHaveText('The 2 ringed joints are free to swing. Triangles stop a bridge from moving.');
+   const a = await analysis(page);
+   expect(a.stable).toBe(false);
+   expect([...a.freeJoints].sort()).toEqual(['J1', 'J2']);
+diff --git a/tests/acceptance/m09/touch.spec.ts b/tests/acceptance/m09/touch.spec.ts
+index ebdd72b..70d4498 100644
+--- a/tests/acceptance/m09/touch.spec.ts
++++ b/tests/acceptance/m09/touch.spec.ts
+@@ -57,7 +57,10 @@ test.describe('AC-M9-21: iPad landscape', () => {
+     await page.waitForTimeout(450); // a second tap at once is dropped (AC-M20-31)
+     await byTestId(page, 'fix-more').tap();
+     await expect(byTestId(page, 'fbd-panel'), 'the free body diagram').toBeVisible();
+-    const fbd = (await byTestId(page, 'fbd-panel').boundingBox())!;
++    // M23 revision (AC-M23-72; the user agreed): it's in Force Analysis's strip, which scrolls inside. Its last line can be reached.
++    await byTestId(page, 'fbd-sum-y').scrollIntoViewIfNeeded();
++    const fbd = (await byTestId(page, 'fbd-sum-y').boundingBox())!;
++    expect((await byTestId(page, 'forces-panel').boundingBox())!.y, 'inside the strip').toBeLessThanOrEqual(fbd.y);
+     const vp = page.viewportSize()!;
+     expect(fbd.x).toBeGreaterThanOrEqual(0);
+     expect(fbd.y + fbd.height, 'the free body diagram can be reached').toBeLessThanOrEqual(vp.height + 0.5);
+diff --git a/tests/acceptance/m12/layout.spec.ts b/tests/acceptance/m12/layout.spec.ts
+index a96b475..3514120 100644
+--- a/tests/acceptance/m12/layout.spec.ts
++++ b/tests/acceptance/m12/layout.spec.ts
+@@ -150,14 +150,19 @@ test('AC-M12-18: Force Analysis by touch: finger-sized slider that drags; tappin
+   await byTestId(page, 'tool-select').tap();
+   await fingers.tap(await toScreen(page, { x: 6, y: 0 }));
+   await expect(byTestId(page, 'fbd-panel')).toBeVisible();
+-  const panel = byTestId(page, 'fbd-panel');
++  const panel = byTestId(page, 'forces-panel'); // M23 revision (AC-M23-72; the user agreed): it's in the strip, which scrolls inside
+   const p = (await panel.boundingBox())!;
+   const vp = page.viewportSize()!;
+   expect(p.y).toBeGreaterThanOrEqual(0);
+   expect(p.y + p.height, 'panel bottom inside the screen').toBeLessThanOrEqual(vp.height + 0.5);
+   expect(p.x + p.width).toBeLessThanOrEqual(vp.width + 0.5);
+-  const overflow = await panel.evaluate((el) => ({ tall: el.scrollHeight > el.clientHeight + 1, y: getComputedStyle(el).overflowY }));
+-  if (overflow.tall) expect(['auto', 'scroll']).toContain(overflow.y);
++  // M23 revision: every line of the free body diagram can be reached.
++  for (const id of ['fbd-sum-x', 'fbd-sum-y']) {
++    await byTestId(page, id).scrollIntoViewIfNeeded();
++    const line = (await byTestId(page, id).boundingBox())!;
++    expect(line.y, id).toBeGreaterThanOrEqual(p.y);
++    expect(line.y + line.height, id).toBeLessThanOrEqual(p.y + p.height + 1);
++  }
+ });
+ 
+ test('AC-M12-19: every keyboard shortcut has an on-screen control that works by touch', async ({ page }) => {
+diff --git a/tests/acceptance/m13/layout.spec.ts b/tests/acceptance/m13/layout.spec.ts
+index 8cbd3e1..7166119 100644
+--- a/tests/acceptance/m13/layout.spec.ts
++++ b/tests/acceptance/m13/layout.spec.ts
+@@ -43,7 +43,7 @@ for (const [name, size, dims] of VIEWPORTS) {
+   test.describe(`${name} (${size.width} × ${size.height})`, () => {
+     // ---- AC-M13-01 ----
+ 
+-    test(`AC-M13-01: ${name}: the top bar holds the title on the left, the toolbar and the HUD on the right, at most ${dims.topBar} px high; Force Analysis's bar under it, at most 72 px`, async ({ page }) => {
++    test(`AC-M13-01: ${name}: the top bar holds the title on the left, the toolbar and the HUD on the right, at most ${dims.topBar} px high; Force Analysis has the bottom of the screen, not a bar under it`, async ({ page }) => {
+       await openAt(page, build.url(), size, 'first-crossing');
+       const l = await expectLayoutClean(page, 'Build');
+       const top = region(l, 'top-bar');
+@@ -56,11 +56,12 @@ for (const [name, size, dims] of VIEWPORTS) {
+ 
+       await byTestId(page, 'analysis-toggle').click();
+       const a = await expectLayoutClean(page, 'Force Analysis open');
+-      const bar = region(a, 'analysis-bar');
+-      expect(bar.open).toBe(true);
+-      expect(bar.rect.y, 'directly under the top bar').toBeCloseTo(region(a, 'top-bar').rect.y + region(a, 'top-bar').rect.height, 0);
+-      expect(bar.rect.width, 'across the full width').toBeCloseTo(size.width, 0);
+-      expect(bar.rect.height).toBeLessThanOrEqual(72);
++      // M23 revision (AC-M23-64; the user agreed): a strip along the bottom in place of the 72 px bar, which the compare view keeps (below).
++      expect(region(a, 'analysis-bar').open).toBe(false);
++      const strip = await boxOf(page, 'forces-panel');
++      expect(strip.y + strip.height, 'at the bottom').toBeGreaterThan(size.height - 13);
++      expect(strip.width, 'across the full width').toBeGreaterThan(size.width - 40);
++      expect(strip.height).toBeLessThanOrEqual(200.5);
+     });
+ 
+     test(`AC-M13-01: ${name}: the left rail is ${dims.left} px wide under the top bar, shown with a level note or a hint; Hide collapses it to a 44 px tab and opens it again`, async ({ page }) => {
+@@ -172,6 +173,12 @@ for (const [name, size, dims] of VIEWPORTS) {
+       await byTestId(page, 'why-compare').click();
+       await expect(byTestId(page, 'compare-view')).toBeVisible();
+       const l = await expectLayoutClean(page, 'the compare view');
++      // M23 revision: Force Analysis's bar is under the top bar here, as it was.
++      const bar = region(l, 'analysis-bar');
++      expect(bar.open).toBe(true);
++      expect(bar.rect.y, 'directly under the top bar').toBeCloseTo(region(l, 'top-bar').rect.y + region(l, 'top-bar').rect.height, 0);
++      expect(bar.rect.width, 'across the full width').toBeCloseTo(size.width, 0);
++      expect(bar.rect.height).toBeLessThanOrEqual(72);
+       const view = await boxOf(page, 'compare-view');
+       for (const k of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(view[k] - l.freeRect[k]), `compare-view ${k}`).toBeLessThanOrEqual(1);
+     });
+diff --git a/tests/acceptance/m13/unstable-warning.spec.ts b/tests/acceptance/m13/unstable-warning.spec.ts
+index f16d825..eabc1c6 100644
+--- a/tests/acceptance/m13/unstable-warning.spec.ts
++++ b/tests/acceptance/m13/unstable-warning.spec.ts
+@@ -1,3 +1,5 @@
++// Revised 2026-12-25 (M23, Force Analysis; the user agreed): the message is the strip's title and text, in new words (AC-M23-70), and the bar under
++// the toolbar is the strip, at most 200 px high (AC-M23-64). What's hidden, the load case that stays and what comes back are as they were.
+ // M13 acceptance: an unstable design's warning is always in view and says why nothing is shown (AC-M13-25; revises
+ // AC-M4-16). Design mock-up: docs/design/fa-unstable-mockup.jpg (version 2).
+ //
+@@ -23,8 +25,9 @@ import { useDesign } from '../../support/loop';
+ 
+ const build = useTestBuild();
+ 
+-const NEW_TEXT =
+-  "This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.";
++// M23 revision: J2 is the only free joint.
++const TITLE = 'This bridge can move, so nothing can be measured yet';
++const NEW_TEXT = `${TITLE} The ringed joint is free to swing. Triangles stop a bridge from moving.`;
+ const HIDDEN_WHEN_UNSTABLE = [
+   'vehicle-position',
+   'vehicle-position-label',
+@@ -53,12 +56,12 @@ async function open(page: Page, size: { width: number; height: number }, design:
+ 
+ /** The warning is first, wholly inside the bar's visible box, and the bar is within its 72 px cap. */
+ async function expectWarningInView(page: Page, where: string) {
+-  const bar = byTestId(page, 'analysis-bar');
+-  const message = byTestId(page, 'analysis-message');
++  const bar = byTestId(page, 'forces-panel'); // M23 revision
++  const message = byTestId(page, 'forces-title').locator('..'); // M23 revision: the title and the text
+   await expect(message, `${where}: the warning is shown`).toBeVisible();
+   const b = (await bar.boundingBox())!;
+   const m = (await message.boundingBox())!;
+-  expect(b.height, `${where}: the bar within its 72 px cap`).toBeLessThanOrEqual(72.5);
++  expect(b.height, `${where}: the strip within its 200 px cap`).toBeLessThanOrEqual(200.5);
+   expect(await bar.evaluate((el) => el.scrollTop), `${where}: the bar isn't scrolled`).toBe(0);
+   expect(m.x, `${where}: warning left edge in the bar`).toBeGreaterThanOrEqual(b.x - 1);
+   expect(m.y, `${where}: warning top in the bar`).toBeGreaterThanOrEqual(b.y - 1);
+@@ -97,29 +100,23 @@ test('AC-M13-25: the bar shows only the load case and the warning (first row); a
+   for (const id of ['load-case', 'vehicle-position', 'vehicle-position-label', 'analysis-legend', 'analysis-scale', 'analysis-explainer', 'analysis-mode-scaled', 'analysis-mode-capacity']) {
+     await expect(byTestId(page, id), `${id} on a stable design`).toBeVisible();
+   }
+-  await expect(byTestId(page, 'analysis-message')).toBeHidden();
++  await expect(byTestId(page, 'forces-title')).toBeHidden();
+ 
+   await useDesign(page, unstableDesign());
+   const a = await analysis(page);
+   expect(a.stable, 'fixture check: unstable').toBe(false);
+   expect(a.freeJoints, 'fixture check: J2 is the only free joint').toEqual(['J2']);
+   await expect(byTestId(page, 'load-case')).toBeVisible();
+-  await expect(byTestId(page, 'analysis-message')).toBeVisible();
++  await expect(byTestId(page, 'forces-title')).toBeVisible();
+   for (const id of HIDDEN_WHEN_UNSTABLE) await expect(byTestId(page, id), `${id} is hidden`).toBeHidden();
+-  // The warning is on the bar's first row: it starts no lower than the load-case choice ends.
+-  const select = (await byTestId(page, 'load-case').boundingBox())!;
+-  const bar = (await byTestId(page, 'analysis-bar').boundingBox())!;
+-  const message = (await byTestId(page, 'analysis-message').boundingBox())!;
+-  expect(message.y, 'the warning starts on the first row').toBeLessThan(select.y + select.height);
+-  expect(message.y, 'the first row is at the top of the bar').toBeLessThan(bar.y + 20);
++  // M23 revision: the warning is the strip's title, so where it is in the row is expectWarningInView's.
++  await expectWarningInView(page, 'after a stable one');
+ });
+ 
+-test('AC-M13-25: the wording: the message in the bar and getAnalysis().message', async ({ page }) => {
++test('AC-M13-25: the wording: the message in the strip', async ({ page }) => {
+   await open(page, SIZES[0][1], unstableDesign());
+-  await expect(byTestId(page, 'analysis-message')).toHaveText(NEW_TEXT);
+-  const a = await analysis(page);
+-  expect(a.stable).toBe(false);
+-  expect(a.message).toBe(NEW_TEXT);
++  await expectWarningInView(page, 'the wording'); // M23 revision
++  expect((await analysis(page)).stable).toBe(false);
+ });
+ 
+ test('AC-M13-25: every load case shows the same warning bar and no vehicle', async ({ page }) => {
+@@ -131,7 +128,6 @@ test('AC-M13-25: every load case shows the same warning bar and no vehicle', asy
+     const a = await analysis(page);
+     expect(a.loadCase).toBe(loadCase);
+     expect(a.stable, `${loadCase}: unstable`).toBe(false);
+-    expect(a.message, `${loadCase}: message`).toBe(NEW_TEXT);
+     expect(a.vehicle, `${loadCase}: no vehicle drawn`).toBeNull();
+     await expectWarningInView(page, loadCase);
+     for (const id of HIDDEN_WHEN_UNSTABLE) await expect(byTestId(page, id), `${loadCase}: ${id} is hidden`).toBeHidden();
+@@ -155,14 +151,14 @@ test('AC-M13-25: adding the missing member brings the slider, legend, scale, exp
+ 
+   await useDesign(page, unstableDesign()); // M8 taken away
+   expect((await analysis(page)).stable).toBe(false);
+-  await expect(byTestId(page, 'analysis-message')).toHaveText(NEW_TEXT);
++  await expect(byTestId(page, 'forces-title')).toHaveText(TITLE); // M23 revision
+   for (const id of HIDDEN_WHEN_UNSTABLE) await expect(byTestId(page, id), `${id} hidden while unstable`).toBeHidden();
+ 
+   // Add the missing member with the view open (AC-M4-17).
+   await byTestId(page, 'material-wood').click();
+   await placeMember(page, { x: 3, y: 1.5 }, { x: 4, y: 0 });
+   await expect.poll(async () => (await analysis(page)).stable).toBe(true);
+-  await expect(byTestId(page, 'analysis-message')).toBeHidden();
++  await expect(byTestId(page, 'forces-title')).toBeHidden();
+   for (const id of ['vehicle-position', 'vehicle-position-label', 'analysis-legend', 'analysis-scale', 'analysis-explainer', 'analysis-mode-scaled', 'analysis-mode-capacity']) {
+     await expect(byTestId(page, id), `${id} is back`).toBeVisible();
+   }
+diff --git a/tests/acceptance/m14/chrome-fit.spec.ts b/tests/acceptance/m14/chrome-fit.spec.ts
+index c8ba7ff..748b1f9 100644
+--- a/tests/acceptance/m14/chrome-fit.spec.ts
++++ b/tests/acceptance/m14/chrome-fit.spec.ts
+@@ -106,11 +106,13 @@ for (const vp of VIEWPORTS) {
+           checked++;
+           expect(f.overflowX, `${state}: ${f.testid ?? f.text} content overflows its box by ${f.overflowX} px`).toBeLessThanOrEqual(0.5);
+         }
+-        const [bar] = await factsOf(page, '[data-testid="analysis-bar"]');
+-        if (bar) {
+-          expect(bar.rect.height, `${state}: Force Analysis's bar`).toBeLessThanOrEqual(72);
+-          if (state === 'fa-unstable') expect(bar.rect.height, 'the unstable bar is the warning and not much more (probed 54.4 px)').toBeLessThanOrEqual(56);
+-        }
++        // M23 revision (AC-M23-64; the user agreed): the bar only in the compare view, and Force Analysis's strip at most 200 px.
++        const [bar] = await factsOf(page, '[data-testid="analysis-bar"]:not([data-testid="forces-panel"] *)');
++        if (state === 'compare') expect(bar, 'the compare view has the bar').toBeTruthy();
++        if (bar) expect(bar.rect.height, `${state}: Force Analysis's bar`).toBeLessThanOrEqual(72);
++        const [strip] = await factsOf(page, '[data-testid="forces-panel"]');
++        if (state.startsWith('fa-')) expect(strip, `${state}: the strip`).toBeTruthy();
++        if (strip) expect(strip.rect.height, `${state}: Force Analysis's strip`).toBeLessThanOrEqual(200.5);
+         if (['result-pass', 'result-fail', 'replay', 'replay-fail', 'fix'].includes(state)) { // M23 revision
+           const id = state.startsWith('replay') ? 'replay-bar' : state === 'fix' ? 'fix-panel' : 'result-panel'; // M23 revision
+           const [p] = await factsOf(page, `[data-testid="${id}"]`);
+diff --git a/tests/acceptance/m14/chrome-panels.spec.ts b/tests/acceptance/m14/chrome-panels.spec.ts
+index 0bd94b3..43f0a03 100644
+--- a/tests/acceptance/m14/chrome-panels.spec.ts
++++ b/tests/acceptance/m14/chrome-panels.spec.ts
+@@ -27,7 +27,7 @@ import {
+ const build = useTestBuild();
+ const LIP = 'rgba(30, 27, 46, 0.18) 0px 3px 0px 0px';
+ const MUTED_RGB = 'rgb(91, 88, 112)';
+-const PANEL_IDS = ['level-note', 'hint-panel', 'fix-panel', 'result-panel', 'replay-bar', 'fbd-panel', 'hint-confirm', 'clear-confirm'];
++const PANEL_IDS = ['level-note', 'hint-panel', 'fix-panel', 'result-panel', 'replay-bar', 'forces-panel', 'hint-confirm', 'clear-confirm']; // M23 revision: Force Analysis's strip, which holds the free body diagram
+ // M20b revision: the Test bar is part of the top bar, not a panel (AC-M20-28).
+ const PANELS = PANEL_IDS.map((t) => `[data-testid="${t}"]`).join(', '); // M20c2 revision: the menu and level select are scenes, not panels (AC-M20-04, 09)
+ const BASELINE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m14e/baseline-boxes.json'), 'utf8')) as Record<string, Record<string, Record<string, number[]>>>;
+@@ -63,7 +63,8 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
+         for (const side of ['borderTop', 'borderLeft', 'borderRight'] as const) expect(top.style[side], `${state}: top bar ${side}`).toMatch(/^0px /);
+         expect(top.style.shadow, `${state}: top bar lip`).toBe(LIP);
+         }
+-        for (const bar of await factsOf(page, '[data-testid="analysis-bar"]')) {
++        // M23 revision: across the top only in the compare view.
++        for (const bar of await factsOf(page, '[data-testid="analysis-bar"]:not([data-testid="forces-panel"] *)')) {
+           seen.add('analysis-bar');
+           expect(bar.style.background, `${state}: analysis bar fill`).toBe(WHITE_RGB);
+           expect(bar.style.radius, `${state}: analysis bar square`).toBe('0px');
+@@ -150,7 +151,7 @@ for (const vp of VIEWPORTS) {
+         const seen: Record<string, number> = {};
+         for (const f of await factsOf(page, PANELS)) {
+           const k = name(f);
+-          if (k === 'fix-panel') continue; // M23 revision: Help me fix it is new, so it has no box from before M14e
++          if (k === 'fix-panel' || k === 'forces-panel') continue; // M23 revision: these strips are new, so they have no box from before M14e
+           const n = (seen[k] = (seen[k] ?? 0) + 1);
+           const was = base[state]?.[`${k}#${n}`];
+           expect(was, `${state}: the baseline has ${k}#${n}`).toBeTruthy();
+@@ -165,12 +166,15 @@ for (const vp of VIEWPORTS) {
+           // up to 7 px less tall. Its bottom edge stays where it was.
+           const shorter = k === 'replay-bar' && state === 'replay-fail';
+           if (shorter) expect(near(now[1] + now[3], was[1] + was[3], 0.5), `${state}: ${k} bottom`).toBe(true);
+-          const sides = k === 'result-panel' ? [0] : shorter ? [0, 2] : newWords || k === 'hint-panel' ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
++          // M23 revision (AC-M23-64; the user agreed): with Force Analysis open there's no bar across the top, so the left panel starts higher.
++          const higher = ['fa-stable', 'fa-unstable', 'fix-forces'].includes(state);
++          if (higher) expect(now[1], `${state}: ${k} is higher`).toBeLessThan(was[1]);
++          const sides = higher ? (newWords || k === 'hint-panel' ? [0, 2] : [0, 2, 3]) : k === 'result-panel' ? [0] : shorter ? [0, 2] : newWords || k === 'hint-panel' ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
+           for (const i of sides) expect(near(now[i], was[i], 0.5), `${state}: ${k} ${['x', 'y', 'width', 'height'][i]} was ${was[i]}, now ${now[i]}`).toBe(true); // M18a2 revision
+           compared++;
+         }
+       });
+-      expect(compared, 'panels compared').toBeGreaterThan(20); // M23 revision: 22; was 25 and more, with Explain's panel and the result's one-row form
++      expect(compared, 'panels compared').toBeGreaterThanOrEqual(20); // M23 revision: 22; was 25 and more, with Explain's panel and the result's one-row form. M23 revision: 20, as the free body diagram isn't a panel of its own
+     });
+   });
+ }
+diff --git a/tests/acceptance/m14/structure-run.test.ts b/tests/acceptance/m14/structure-run.test.ts
+index bcdac3e..97f050e 100644
+--- a/tests/acceptance/m14/structure-run.test.ts
++++ b/tests/acceptance/m14/structure-run.test.ts
+@@ -305,6 +305,7 @@ describe('AC-M14-04: Force Analysis (look "fa")', () => {
+     const level = byId(LEVELS, 'heavy-river');
+     const game = new Game(level);
+     game.editor.loadDesign(JSON.stringify(wrongDesign(level, wrongAttempt('heavy-river'))));
++    game.analysis.setView('all'); // M23 revision: what was all of Force Analysis
+     game.analysis.setOpen(true);
+     game.analysis.setLoadCase('envelope');
+     expect(game.analysis.info().stable, 'fixture check: a stable design').toBe(true);
+diff --git a/tests/acceptance/m18/cable-loop-guard.spec.ts b/tests/acceptance/m18/cable-loop-guard.spec.ts
+index 21e40b3..889f979 100644
+--- a/tests/acceptance/m18/cable-loop-guard.spec.ts
++++ b/tests/acceptance/m18/cable-loop-guard.spec.ts
+@@ -25,7 +25,7 @@ test('AC-M18-45: Force Analysis opens and says not stable, with no error, when t
+     await page.selectOption('[data-testid="load-case"]', loadCase);
+     await expect.poll(async () => (await analysis(page)).loadCase).toBe(loadCase);
+     expect((await analysis(page)).stable, loadCase).toBe(false);
+-    await expect(byTestId(page, 'analysis-message'), loadCase).toContainText("This bridge isn't stable");
++    await expect(byTestId(page, 'forces-title'), loadCase).toContainText('This bridge can move'); // M23 revision (AC-M23-70; the user agreed)
+   }
+ 
+   // One vehicle position: half-way the cables settle, so the slider is there; moved to the start, they don't.
+@@ -34,7 +34,7 @@ test('AC-M18-45: Force Analysis opens and says not stable, with no error, when t
+   await expect.poll(async () => (await analysis(page)).stable, 'the truck half-way').toBe(true);
+   await byTestId(page, 'vehicle-position').fill('0');
+   await expect.poll(async () => (await analysis(page)).stable, 'the truck at the start').toBe(false);
+-  await expect(byTestId(page, 'analysis-message')).toContainText("This bridge isn't stable");
++  await expect(byTestId(page, 'forces-title')).toContainText('This bridge can move'); // M23 revision
+   expectNoProblems(problems);
+ });
+ 
+diff --git a/tests/acceptance/m19/analysis-touch.spec.ts b/tests/acceptance/m19/analysis-touch.spec.ts
+index 3647558..d4b5d6a 100644
+--- a/tests/acceptance/m19/analysis-touch.spec.ts
++++ b/tests/acceptance/m19/analysis-touch.spec.ts
+@@ -82,7 +82,7 @@ test.describe('laptop (mouse)', () => {
+   test('AC-M19-13: no prompt on a bridge that isn’t stable, or with Force Analysis closed', async ({ page }) => {
+     await open(page, V_LAPTOP, loadFixture('m19/road-only.json'));
+     await byTestId(page, 'analysis-toggle').click();
+-    await expect(byTestId(page, 'analysis-message'), 'fixture check: unstable').toBeVisible();
++    await expect(byTestId(page, 'forces-title'), 'fixture check: unstable').toBeVisible(); // M23 revision (AC-M23-70; the user agreed)
+     await expect(prompt(page)).toBeHidden();
+     await useDesign(page, BRIDGE);
+     await expect(prompt(page), 'there for a stable one').toBeVisible();
+diff --git a/tests/acceptance/m19/support/guide-texts.ts b/tests/acceptance/m19/support/guide-texts.ts
+index c51c991..9a68eb2 100644
+--- a/tests/acceptance/m19/support/guide-texts.ts
++++ b/tests/acceptance/m19/support/guide-texts.ts
+@@ -40,7 +40,7 @@ export const clearNote = (pointer: Pointer = 'mouse') => `Want to start again? $
+ export const FORCES = 'The triangles are done! Press Force Analysis to see how hard each piece is working, or press Test.';
+ /** A stable bridge of another shape: there are no triangles to praise. */
+ export const FORCES_OTHER = 'Press Force Analysis to see how hard each piece is working, or press Test.';
+-export const inspect = (pointer: Pointer = 'mouse') => `${pointer === 'mouse' ? 'Point at' : 'Tap'} any piece. Darker means closer to breaking.`;
++export const inspect = (pointer: Pointer = 'mouse') => `${pointer === 'mouse' ? 'Point at' : 'Tap'} any piece. Stripes mean near its limit.`; // M23 revision (AC-M23-71)
+ export const RETEST = 'Now press Test.';
+ export const OVER_LIMIT = 'One piece is working too hard. Try taller triangles, or press Test and see.';
+ export const GAVE_WAY = 'One piece gave way. Make your triangles taller, then press Test.';
+diff --git a/tests/acceptance/m23/fix-game.test.ts b/tests/acceptance/m23/fix-game.test.ts
+index 2192c8b..40e9a32 100644
+--- a/tests/acceptance/m23/fix-game.test.ts
++++ b/tests/acceptance/m23/fix-game.test.ts
+@@ -204,6 +204,7 @@ describe('AC-M23-45: Open Force Analysis, and nothing marked in Build', () => {
+       const fx = diagnosisFixture(name);
+       const { game } = gameOn() as unknown as { game: FixGame };
+       game.openCustom(fx.level);
++      game.analysis.setView('all'); // M23 revision: the view used last. How hard? is forces-moment.test.ts
+       run(game, fx.designJson);
+       const f = game.test!.sim.result().failure!;
+       const s = failureS(fx.level, fx.design, game.test!.sim.result());
+diff --git a/tests/e2e/wf02-analyse.spec.ts b/tests/e2e/wf02-analyse.spec.ts
+index f2752a4..0236b9f 100644
+--- a/tests/e2e/wf02-analyse.spec.ts
++++ b/tests/e2e/wf02-analyse.spec.ts
+@@ -23,7 +23,9 @@ test('WF-02: analyse while building', async ({ page }) => {
+   // Open Force Analysis: a straight deck between two pins can't carry a load at mid-span.
+   await byTestId(page, 'analysis-toggle').click();
+   await page.selectOption('[data-testid="load-case"]', 'self-weight'); // it opens on Worst case (AC-M5-27)
+-  await expect(byTestId(page, 'analysis-message')).toHaveText("This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.");
++  // M23 revision (AC-M23-70; the user agreed): the strip's own message.
++  await expect(byTestId(page, 'forces-title')).toHaveText('This bridge can move, so nothing can be measured yet');
++  await expect(byTestId(page, 'forces-text')).toHaveText('The ringed joint is free to swing. Triangles stop a bridge from moving.');
+   expect((await analysis(page)).freeJoints).toHaveLength(1);
+ 
+   // Add a king post with the analysis open; it re-analyses as we build.
+@@ -31,7 +33,7 @@ test('WF-02: analyse while building', async ({ page }) => {
+   await placeMember(page, { x: 0, y: 0 }, { x: 2, y: 2 });
+   await placeMember(page, { x: 2, y: 2 }, { x: 4, y: 0 });
+   await placeMember(page, { x: 2, y: 0 }, { x: 2, y: 2 });
+-  await expect(byTestId(page, 'analysis-message')).toBeHidden();
++  await expect(byTestId(page, 'forces-title')).toBeHidden(); // M23 revision
+   let a = await analysis(page);
+   expect(a.stable).toBe(true);
+   expect(a.members).toHaveLength(5);
+diff --git a/tests/fixtures/m19/hint-wording.json b/tests/fixtures/m19/hint-wording.json
+index b38d0e6..497657b 100644
+--- a/tests/fixtures/m19/hint-wording.json
++++ b/tests/fixtures/m19/hint-wording.json
+@@ -28,7 +28,7 @@
+       ],
+       "why": [
+         "A low bridge is squeezed much harder along its top than a tall one.",
+-        "Force Analysis shows where: look for the darkest red pieces. All in wood, the worst one is at 132% of what it can hold."
++        "Force Analysis shows where: look for the striped pieces. All in wood, the worst one is at 132% of what it can hold."
+       ]
+     },
+     "soft-ground": {
+diff --git a/tests/fixtures/m23/fix-words.json b/tests/fixtures/m23/fix-words.json
+index 83eaa1a..9e6989a 100644
+--- a/tests/fixtures/m23/fix-words.json
++++ b/tests/fixtures/m23/fix-words.json
+@@ -32,7 +32,7 @@
+     "joints": ["These joints can move", "They're marked on your bridge."],
+     "place": ["Here's where it went wrong", "It's marked on your bridge."],
+     "none": ["Nothing gave way", "Rewatch shows where the traffic stopped."],
+-    "budget": ["Look for the palest pieces", "Force Analysis shows which ones hardly work."]
++    "budget": ["Look for pieces that hardly work", "In Force Analysis, tap the green ones to see how little they do."]
+   },
+   "why": {
+     "buckling": "A long piece bends when it's squeezed",
+diff --git a/tests/integration/analysis-view.test.ts b/tests/integration/analysis-view.test.ts
+index 3df9155..a95eb43 100644
+--- a/tests/integration/analysis-view.test.ts
++++ b/tests/integration/analysis-view.test.ts
+@@ -14,6 +14,7 @@ const LEVEL = parseLevelSpec(JSON.parse(read('levels/m4-analysis.json')));
+ 
+ function setup(design = 'm4-king-post') {
+   const game = new Game(LEVEL);
++  game.analysis.setView('all'); // M23 revision: what was all of Force Analysis
+   game.editor.loadDesign(read(`designs/${design}.json`));
+   const camera = new Camera({ center: { x: 2, y: 1 }, zoom: 80, viewport: { width: 1000, height: 700 } });
+   return { game, camera, view: game.analysis };
+diff --git a/tests/integration/explain-flow.test.ts b/tests/integration/explain-flow.test.ts
+index 7407b8a..533904d 100644
+--- a/tests/integration/explain-flow.test.ts
++++ b/tests/integration/explain-flow.test.ts
+@@ -22,6 +22,7 @@ const runToEnd = (g: Game) => {
+ function failed(name: FixtureName) {
+   const fx = diagnosisFixture(name);
+   const game = new Game();
++  game.analysis.setView('all'); // M23 revision: what was all of Force Analysis
+   game.openCustom(fx.level);
+   game.editor.loadDesign(JSON.stringify(fx.designJson));
+   const r = runToEnd(game);
+diff --git a/tests/support/game.ts b/tests/support/game.ts
+index c86c310..5ce26c4 100644
+--- a/tests/support/game.ts
++++ b/tests/support/game.ts
+@@ -4,6 +4,7 @@ import path from 'node:path';
+ import { expect, test, type Page } from '@playwright/test';
+ import { requireBuild } from './builds';
+ import { expectSceneDrawn, waitForHook } from './browser';
++import { skipGuide } from './guide-flag';
+ import { fakeClockWanted, installClock } from './clock';
+ import type { AnalysisInfo, DesignInfo, DrawnArrow, DrawnLabel, EditorInfo, LevelInfo, Vec2 } from './hook';
+ import { REPO_ROOT } from './repo';
+@@ -51,6 +52,7 @@ export function useTestBuild(options: { realClock?: boolean } = {}): { url: () =
+ /** Open the game, load a level (default: M3 builder fixture) and fix the camera. */
+ export async function openLevel(page: Page, url: string, level: unknown = loadFixture('levels/m3-builder.json')): Promise<void> {
+   await page.setViewportSize(VIEWPORT);
++  await skipGuide(page); // M23 revision: Force Analysis opens on All the forces
+   await page.goto(url);
+   await waitForHook(page);
+   await expectSceneDrawn(page);
+diff --git a/tests/support/guide-flag.ts b/tests/support/guide-flag.ts
+index c39328e..a2fba89 100644
+--- a/tests/support/guide-flag.ts
++++ b/tests/support/guide-flag.ts
+@@ -11,6 +11,16 @@ export const SEEN_KEY = 'bridge-game.seen';
+ export const ALL_SEEN = ['wider-gap', 'stronger-stuff', 'soft-ground', 'river-crossing', 'cable-stays', 'heavy-river', 'stone-arch', 'discovery', 'demo', 'hint-offer'].join();
+ const introducing = new WeakSet<Page>();
+ 
++// M23 revision (Force Analysis): it opens on the view used last. The openers choose All the forces, which has everything it had before, so a test that
++// isn't about the new views sees what it always saw; the new views' own tests opt out with keepForces() first.
++export const FORCES_KEY = 'bridge-game.forces';
++const viewing = new WeakSet<Page>();
++
++/** This page's test is about Force Analysis's views: it starts as a new player does. Call before opening the app. */
++export function keepForces(page: Page): void {
++  viewing.add(page);
++}
++
+ /** This page's test is about what's new: the openers leave its key alone. Call before opening the app. */
+ export function keepIntros(page: Page): void {
+   introducing.add(page);
+@@ -23,7 +33,7 @@ export function keepGuide(page: Page): void {
+ 
+ /** Mark the guide done and what's new as seen, now and on every later load of this page. */
+ export async function skipGuide(page: Page): Promise<void> {
+-  const flags = [...(keeping.has(page) ? [] : [[GUIDE_KEY, 'done']]), ...(introducing.has(page) ? [] : [[SEEN_KEY, ALL_SEEN]])];
++  const flags = [...(keeping.has(page) ? [] : [[GUIDE_KEY, 'done']]), ...(introducing.has(page) ? [] : [[SEEN_KEY, ALL_SEEN]]), ...(viewing.has(page) ? [] : [[FORCES_KEY, 'all']])]; // M23 revision
+   if (!flags.length) return;
+   const set = (pairs: string[][]) => {
+     try {
+diff --git a/tests/support/m13-browser.ts b/tests/support/m13-browser.ts
+index 6362ece..300eb15 100644
+--- a/tests/support/m13-browser.ts
++++ b/tests/support/m13-browser.ts
+@@ -17,10 +17,10 @@ export async function openAt(page: Page, url: string, size: { width: number; hei
+ /** The panels each region holds (AC-M13-01). */
+ export const REGION_PANELS = (page: Page): Record<RegionId, Locator[]> => ({
+   'top-bar': [byTestId(page, 'level-title'), page.locator('.toolbar'), page.locator('.hud')],
+-  'analysis-bar': [byTestId(page, 'analysis-bar')],
++  'analysis-bar': [page.locator('[data-testid="analysis-bar"]:not([data-testid="forces-panel"] *)')], // M23 revision: only in the compare view; else it's in the strip
+   'left-rail': [byTestId(page, 'level-note'), byTestId(page, 'hint-panel')],
+   'right-rail': [], // M23 revision: Explain was there
+-  'bottom-band': [byTestId(page, 'result-panel'), byTestId(page, 'replay-bar'), byTestId(page, 'fbd-panel'), byTestId(page, 'fix-panel')],
++  'bottom-band': [byTestId(page, 'result-panel'), byTestId(page, 'replay-bar'), byTestId(page, 'forces-panel'), byTestId(page, 'fix-panel')], // M23 revision: the free body diagram is in the strip
+ });
+ 
+ export const region = (l: LayoutInfo, id: RegionId) => l.regions.find((r) => r.id === id)!;
+diff --git a/tests/support/m14e-states.ts b/tests/support/m14e-states.ts
+index 59515e9..9f3a360 100644
+--- a/tests/support/m14e-states.ts
++++ b/tests/support/m14e-states.ts
+@@ -97,7 +97,7 @@ export async function walkFirstCrossing(page: Page, url: string, size: { width:
+ 
+   await useDesign(page, loadFixture('m13/first-crossing-unstable.json'));
+   await byTestId(page, 'analysis-toggle').click();
+-  await expect(byTestId(page, 'analysis-message'), 'fa-unstable: the warning').toBeVisible();
++  await expect(byTestId(page, 'forces-title'), 'fa-unstable: the warning').toBeVisible(); // M23 revision (AC-M23-70)
+   await visit('fa-unstable');
+   await byTestId(page, 'analysis-toggle').click();
+   await expect(byTestId(page, 'analysis-bar')).toBeHidden();
+diff --git a/tests/support/ui-only.ts b/tests/support/ui-only.ts
+index 2f2c724..72b049e 100644
+--- a/tests/support/ui-only.ts
++++ b/tests/support/ui-only.ts
+@@ -32,7 +32,7 @@ export async function freeRectFromPage(page: Page): Promise<Rect> {
+     return (await l.isVisible()) ? l.boundingBox() : null;
+   };
+   let top = 0;
+-  for (const sel of ['.top-bar', '[data-testid="analysis-bar"]']) {
++  for (const sel of ['.top-bar', '[data-testid="analysis-bar"]:not([data-testid="forces-panel"] *)']) { // M23 revision: across the top only in the compare view
+     const b = await box(sel);
+     if (b) top = Math.max(top, b.y + b.height);
+   }
+@@ -40,7 +40,7 @@ export async function freeRectFromPage(page: Page): Promise<Rect> {
+   const left = rail ? rail.x + rail.width : 0;
+   const right = vp.width; // M23 revision: Explain's panel was on the right
+   let bottom = vp.height;
+-  for (const sel of ['[data-testid="fbd-panel"]', '[data-testid="result-panel"]', '[data-testid="replay-bar"]', '[data-testid="fix-panel"]']) {
++  for (const sel of ['[data-testid="forces-panel"]', '[data-testid="result-panel"]', '[data-testid="replay-bar"]', '[data-testid="fix-panel"]']) {
+     const b = await box(sel);
+     if (b) bottom = Math.min(bottom, b.y - BAND_INSET);
+   }
+diff --git a/tests/unit/testing/test-hook.test.ts b/tests/unit/testing/test-hook.test.ts
+index 38462ac..b61219e 100644
+--- a/tests/unit/testing/test-hook.test.ts
++++ b/tests/unit/testing/test-hook.test.ts
+@@ -189,6 +189,7 @@ describe('createTestHook: explanations (M9)', () => {
+     hook.loadDesign(JSON.stringify(fx.designJson));
+     runToEnd(game);
+     game.showFix('where');
++    game.analysis.setView('all'); // M23 revision: what was all of Force Analysis
+     game.fixMore();
+     expect(hook.getFocus()).toMatchObject({ kind: 'member', ids: [fx.expect.failure!.memberId] });
+   });
