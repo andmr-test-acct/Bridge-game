@@ -2088,7 +2088,7 @@
 #ui [data-testid=demo-skip], #ui [data-testid=help-close] { float: right; }
 #ui .help { box-sizing: border-box; width: 940px; max-width: 96vw; padding: 0; background: var(--panel); border: 2px solid; border-radius: 14px; color: var(--ink); pointer-events: auto; }
 #ui .help > div { padding: 14px 18px; }
-#ui .help section { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 20px; margin-top: 16px; min-height: 212px; align-content: start; }
+#ui .help section { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 20px; margin-top: 16px; min-height: 270px; align-content: start; }
 #ui .help section button { margin-top: 6px; }
 #ui .help b { font-weight: 800; }
 #ui .help p { margin: 6px 0; }

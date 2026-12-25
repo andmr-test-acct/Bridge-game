@@ -164,7 +164,7 @@ export const BUTTONS: { title: string; rows: [string, string][] }[] = [
       ['Build', 'Choose where a piece starts, then where it ends'],
       ['Lay road', 'Lays the whole road in one go'],
       ['Mirror', 'Builds both sides at once'],
-      ['Select', 'Pick a piece, or drag a joint to move it'],
+      ['Select', 'Tap a piece to change its material, or drag a joint to move it'],
     ],
   },
   {
@@ -206,14 +206,15 @@ export const BUILD_TIPS: HelpTip[] = [
   { level: 'wider-gap', title: 'Build taller', text: 'Over a longer gap, a taller bridge is stronger', picture: picture(bar('M10 62L30 14L50 62L70 14L90 62M30 14H70', wood.colour) + bar('M-4 62H104', road.colour) + dot(30, 14) + dot(50, 62) + dot(70, 14)) },
   { level: 'wider-gap', title: 'Mirror', text: 'Builds both sides at once', picture: MIRRORED },
   { level: 'soft-ground', title: 'Building below', text: 'Prop the road from lower supports' },
-  { level: 'river-crossing', title: 'Piers', text: 'Supports you can buy' },
+  { level: 'stronger-stuff', title: 'Change a piece', text: 'Press Select, tap a piece, then a material. Undo puts it back', picture: picture(bar('M8 60L36 20', wood.colour) + bar('M36 20L64 60', MATERIALS.steel.colour) + bar('M64 60L92 20', wood.colour) + dot(36, 20) + dot(64, 60)) },
+  { level: 'river-crossing', title: 'Piers', text: 'If you want one, tap its price tag. Build up from it. Erase sells it back' },
 ];
 
 /** "Materials", in Help. */
 export const MATERIAL_TIPS: HelpTip[] = [
   { level: 'first-crossing', title: 'Road', text: 'The only one wheels can roll on', picture: ROAD },
   { level: 'first-crossing', title: 'Wood', text: 'Light and cheap', picture: picture(bar('M8 38H92', wood.colour, 9) + dot(8, 38) + dot(92, 38)) },
-  { level: 'stronger-stuff', title: 'Steel', text: 'Stronger and dearer than wood' },
+  { level: 'stronger-stuff', title: 'Steel', text: 'Much stronger than wood, at three times the price and weight. You can mix them' },
   { level: 'cable-stays', title: 'Cable', text: 'Pulls, but never pushes' },
   { level: 'stone-arch', title: 'Stone', text: "Strong when it's squeezed" },
 ];

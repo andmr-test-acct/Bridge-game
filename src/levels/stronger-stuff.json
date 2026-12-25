@@ -947,7 +947,7 @@
   "hints": {
     "text": [
       "There's only 1 m of room above the road, so this bridge has to be low. Start with the road and a row of triangles, then test it to see which pieces give way.",
-      "Wood along the top can't take the squeeze here. Steel is stronger but costs more, so use it only in the middle of the top, where the squeeze is hardest."
+      "Wood along the top can't take the squeeze here. Steel is stronger but costs more, so use it only where wood isn't enough."
     ],
     "why": [
       "A low bridge is squeezed much harder along its top than a tall one.",
