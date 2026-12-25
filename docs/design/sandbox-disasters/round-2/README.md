@@ -15,7 +15,7 @@ Read this first. The detail is in two files:
 | An equally good ending when your bridge survives | screens.md §3; images `destroy-07` to `09` | Done: a "held" ending with the closest call replayed |
 | How copies, editing, Put it back, saving and returning work | screens.md §5 | Done: rules below |
 | Victory screen and Force Analysis look agreed with the main team | §3 below | **Settled** with the main team |
-| Size and timing agreed with the main team | §4 below | **Settled**: the raise comes before M18c |
+| Size and timing agreed with the main team | §4 below | **Settled**: the raise comes before the toolbar |
 
 Unchanged: the disaster order (earthquake, then the monster, then ice and the rest), and Destroy it stays unscored, separate from a later Survive it.
 
@@ -39,7 +39,7 @@ Unchanged: the disaster order (earthquake, then the monster, then ice and the re
 ## 4. Size and timing
 
 - Phase 1 (engine, earthquake, Destroy it, the landing, the starter and the campaign route): about **33,000 to 49,000 bytes**, estimated. Today `main` is 454,938 of a 470,000 limit.
-- **The one limit raise comes just before M18c,** set from a measured phase 1 prototype (settled). So a phase 1 prototype must be measured before M18c merges. The monster (about 4,000) follows phase 1.
+- **The one limit raise now comes just before the toolbar** (moved again on 25 December; M18c is delayed), set from a measured phase 1 prototype. So the main lane's toolbar waits on our prototype being measured. The monster (about 4,000) follows phase 1.
 - The size clean-up is skipped (your choice).
 
 ## 5. The reviewer's ten recommendations: where I agree and differ
