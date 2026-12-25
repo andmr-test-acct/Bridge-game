@@ -15,7 +15,7 @@ You write the failing tests for AC-M23-64 to 75 (76 is the user's play-test), in
 ## What matters most to the user
 1. **It never gives the answer.** The first two views never count, list, name or step through pieces near their limit, or say what to change. Opened from the toolbar, nothing is picked. After a change it stays on your piece, and never moves to another by itself. Over every level's wrong attempt, main and world.
 2. **Engineers lose nothing.** Under All the forces, every number, row, label and highlight of today is there, the same to the last digit shown.
-3. **The tag tells the truth.** "From your test" shows what the test recorded, not a worked-out version of the same moment (they differ for about 1 piece in 10). Any change turns it into "Estimate" at once.
+3. **The tag tells the truth.** "From your test" shows the moment just before the first break, never the worst case (107 of 264 pieces differ) or the frame after the break (33 differ). *Corrected 2026-12-25: a worked-out version of the same moment is nearly identical, 1 piece in 264.* Any change turns it into "Estimate" at once.
 4. **Stripes mean one thing:** over 90%, in every place AC-M23-66 names, and on no other piece.
 
 ## Two slices
@@ -37,7 +37,7 @@ If another split works better, use it and say why.
 ## Prove them
 - They fail on today's code **because the feature is missing**. List any that pass today, and why.
 - They pass against a throwaway version in your scratch folder (not pushed), with the patches applied. Run the earlier tests the change touches against it too, and **measure its size**: 5,000 was a guess. If an honest version doesn't fit, say by how much and what costs most; don't cut a feature to fit.
-- **Break it on purpose** in that version, one at a time, and check a test fails: stripes from 85%; no dashes on cable; "From your test" kept after a change; its colours worked out instead of recorded; a piece picked when it opens from the toolbar; a jump to the hardest piece after a change; "It's being squeezed" for the broken piece; a count in a title; one row missing from the free body diagram.
+- **Break it on purpose** in that version, one at a time, and check a test fails: stripes from 85%; no dashes on cable; "From your test" kept after a change; its colours from the worst case, or from the frame after the break; a piece picked when it opens from the toolbar; a jump to the hardest piece after a change; "It's being squeezed" for the broken piece; a count in a title; one row missing from the free body diagram.
 - Fake clock for all waiting (`tests/support/clock.ts`). `openLevelAs` waits for the level's first frame. Leave 1 px spare where a test measures to drawn letters.
 - At most 3 browser workers at once; split long runs; runs over about 2 minutes go through `npm run test:frozen` as tracked background tasks.
 

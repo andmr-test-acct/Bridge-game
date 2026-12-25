@@ -1,6 +1,6 @@
 # M23: Force Analysis, the simple view first, Acceptance Criteria
 
-**Status: approved by the user, 2026-12-25** (AC-M23-64 to 76, and the four choices at the end), with the changes to earlier criteria listed below; each is now marked in its own file. Next: the failing tests, in their own chat. The build comes after Clear and honest, and waits for the user's go-ahead. Written against `main` at 9209742.
+**Status: approved by the user, 2026-12-25** (AC-M23-64 to 76, and the four choices at the end; **five gaps found by the tests chat are with the user**, below), with the changes to earlier criteria listed below; each is now marked in its own file. Next: the failing tests, in their own chat. The build comes after Clear and honest, and waits for the user's go-ahead. Written against `main` at 9209742.
 **From:** `docs/design/force-analysis/options.md`. **Pictures:** [How hard?](../design/force-analysis/16-chosen-how-hard-ipad.jpg), [Pulled or squeezed?](../design/force-analysis/17-chosen-pulled-or-squeezed-ipad.jpg), [a piece picked](../design/force-analysis/03-option-b-ipad.jpg), [All the forces](../design/force-analysis/05-all-the-forces-ipad.jpg), [a bridge that can move](../design/force-analysis/06-bridge-can-move-ipad.jpg). Where a picture and a criterion differ, the criterion wins (see "Where the pictures are out of date").
 
 **Goal:** a new player opens Force Analysis and understands one thing: how hard each piece works. An engineer gets everything they have today, one press away.
@@ -8,7 +8,7 @@
 **Out:** the solver and every number it gives; the toolbar (the user is working on it); disasters (Phase 1 adds its own label); any new way of pointing at the piece to change.
 
 ## What we measured
-- **The moment it broke and the whole crossing are different pictures.** Over 11 wrong attempts, 152 of 491 pieces have another colour in the worst case than they had in the test when the first piece broke. Working out that same moment instead of using the test's own record is wrong for 51 of them. So "From your test" has to use what the test recorded, and the two must never be mixed (AC-M23-67).
+- **The moment it broke and the whole crossing are different pictures.** *Corrected 2026-12-25: the first figures (152 and 51 of 491) came from a script that ran past the break.* In the 7 wrong attempts of 13 that can be compared, 107 of 264 pieces have another colour in the worst case than they had in the test just before the first break. So the two must never be mixed (AC-M23-67). Working out that same moment gives nearly the test's own picture: 1 piece of 264 differs. The frame after the break is wrong for 33. The other 6: 4 break in the first frame, 1 can move, and in 1 nothing breaks.
 - The test records how hard each piece works, but not whether it was pulled or squeezed. The build has to add that.
 - **White stripes need to be 85% white** to reach 3:1 against every colour they sit on. In the sketch they were 72%, which gives 2.8:1 on the test's red. At 85%: red 3.4, squeezed 5.7 or more, pulled 6.5 or more.
 - **Cable is only 3 px wide,** too thin for stripes. White dashes along it read well (tried on Cable stays).
@@ -100,6 +100,14 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
 - **AC-M23-74** `[Browser]`. **For everyone.** The strip is a named region. All of it works by keyboard, except picking a piece, as today. By touch, buttons are at least 44 × 44 px. The title and text are read out when a piece is picked, not at every pointer move. Near its limit, pulled, squeezed, loose, estimate and from your test can each be told apart without colour in the strip's words; on the bridge, near its limit by its stripes. With the network off, it all works the same.
 - **AC-M23-75** `[Logic]`. **Size, and nothing else changes.** At most **5,000 bytes**, measured from `main` when the build starts. Simulation results, costs, stars and saves are the same on every level, and a test with stripes draws within today's frame limits. *(A guess: the design's rough version with two options in it was 4,993. The tests chat measures it again before the build.)*
 - **AC-M23-76** `[Manual]`. **You play it,** laptop and iPad: level 3 from a fall to a pass using it, level 1's guide, Cable stays, the Stone arch, and one joint's free body diagram.
+
+## Five gaps, with the user (2026-12-25)
+Found by the tests chat, 1 and 4 checked by the coordinator. **Not agreed yet:** until then the criteria stand as written and the tests leave these cases out.
+1. **The bridge breaks the instant the test starts** (AC-M23-67): 4 of the 13 wrong attempts (Wider gap, Last crossing, Stone arch, Stone viaduct). The test has no forces from before the break, so every piece would show 0%. *Proposed:* open on Estimate, with the piece that broke picked.
+2. **A support gave way, and you pick a piece** (AC-M23-65). *Proposed:* "It was being pulled when the support gave way."
+3. **A support is picked, then you change the bridge** (AC-M23-65, 68). *Proposed:* nothing is picked any more. The support keeps today's label.
+4. **A piece broke in the test, but the estimate says the bridge can move** (AC-M23-67, 70): Cable stays' wrong attempt, whose cables go slack. *Proposed:* From your test first, and "This bridge can move" from the first change on. All the forces shows that message straight away.
+5. **Two or more vehicles** (AC-M23-65). *Proposed:* "as the trucks drive across" on Estimate. From your test names the leading one, as the result does.
 
 ## Where the pictures are out of date
 - "Four pieces are near their limit" in How hard?: gone. **Counting them breaks your rule about not giving the answer.**
