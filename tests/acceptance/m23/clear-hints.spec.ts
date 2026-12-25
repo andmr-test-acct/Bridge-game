@@ -25,7 +25,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[])
   test.describe(view.name, () => {
     test.use({ ...contextOf(view), deviceScaleFactor: 1 });
 
-    test(`AC-M23-54: ${view.name}: hint 1 only, then hint 2 scrolled to, then both again with none spent; each button fits`, async ({ page }) => {
+    test(`AC-M23-54: ${view.name}: hint 1 only, then hint 2 too, then both again with none spent; each button fits`, async ({ page }) => {
       test.setTimeout(90_000);
       await failOn(page, build.url(), view, RIVER, wrong(RIVER), 2);
       for (const [i, label] of CLEAR.hintButtons.slice(0, 4).entries()) {
@@ -63,6 +63,20 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[])
 
 test.describe('laptop', () => {
   test.use(contextOf(LAPTOP));
+
+  test('AC-M23-54: in a window too short for both hints, hint 2 is scrolled to', async ({ page }) => {
+    const short: View = { ...LAPTOP, name: 'short window', size: { width: 1280, height: 480 } };
+    await page.setViewportSize(short.size);
+    await failOn(page, build.url(), short, RIVER, wrong(RIVER), 2);
+    for (const n of [1, 2]) {
+      if (n > 1) await toResult(page, short);
+      await openFix(page, short);
+      await press(page, short, 'fix-more');
+      await expect(items(page)).toHaveCount(n);
+      await expect.poll(() => inView(page, n), `hint ${n} is in view`).toBe(true);
+    }
+    expect(await byTestId(page, 'hint-panel').evaluate((p) => p.scrollHeight > p.clientHeight + 40 && p.scrollTop > 0), 'fixture check: there’s more than fits').toBe(true);
+  });
 
   test('AC-M23-54: opening the strip, closing it and leaving spend nothing; hint 1 stays there to read in Build', async ({ page }) => {
     await failOn(page, build.url(), LAPTOP, RIVER, wrong(RIVER), 2);

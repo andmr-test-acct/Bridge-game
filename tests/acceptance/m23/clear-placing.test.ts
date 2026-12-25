@@ -428,24 +428,30 @@ describe('AC-M23-56: looking changes nothing', () => {
       const h = start(game, kind);
       h.drag(O, NEAR);
       h.drag(NEAR, { x: 2, y: 0 });
+      const two = game.editor.design;
       game.builder.undo();
-      for (const mirror of [false, true]) {
-        if (mirror) game.builder.toggleMirror();
-        h.down({ x: 0.5, y: 0.5 }); // on the first piece's span, which placing would split
+      // From the first piece's span, which placing would split, and from beside it.
+      for (const [mirror, from] of [[false, { x: 0.5, y: 0.5 }], [false, { x: 1, y: 0 }], [true, { x: 0.5, y: 0.5 }], [true, { x: 1, y: 0 }]] as const) {
+        if (mirror !== game.editor.mirror) game.builder.toggleMirror();
+        h.down(from);
         const before = [yours(game), structuredClone([...g.data])];
         expect([game.editor.canUndo, game.editor.canRedo], 'fixture check').toEqual([true, true]);
         const labels = new Set<string>();
-        for (let i = 0; i <= 60; i++) {
-          h.move({ x: -1 + i / 6, y: Math.sin(i / 3) });
+        const path = Array.from({ length: 61 }, (_, i) => ({ x: -1 + i / 6, y: Math.sin(i / 3) }));
+        let onSpan = 0;
+        for (const p of [...path, { x: 0.25, y: 0.27 }, { x: 0.52, y: 0.5 }, FAR]) {
+          h.move(p);
           labels.add(game.pieceLabel!.lines[0]);
+          if (game.builder.snapTarget?.kind === 'member' && game.pieceLabel!.ok) onSpan++;
         }
+        if (from.x === 1) expect(onSpan, 'fixture check: over a piece that placing would split').toBeGreaterThan(0);
         expect(labels.size, 'fixture check: the label followed').toBeGreaterThan(5);
         expect([yours(game), [...g.data]], `${kind}${mirror ? ', Mirror' : ''}`).toEqual(before);
         game.builder.abort();
         expect([yours(game), [...g.data]], 'and nothing after a cancel').toEqual(before);
       }
       game.builder.redo();
-      expect(game.editor.design.members, 'your own Redo still works').toHaveLength(2);
+      expect(game.editor.design, 'your own Redo still brings back your own piece').toEqual(two);
     }
   });
 });
