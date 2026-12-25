@@ -80,7 +80,6 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   const thresholds = el('div', { 'data-testid': 'result-thresholds', class: 'result-thresholds' });
   const banner = el('div', { 'data-testid': 'failure-banner', class: 'failure-banner', role: 'alert' });
   const fixButton = button('result-fix', FIX_WORDS.name, () => game.showFix());
-  fixButton.title = 'What happened, and what to try';
   const actions = el('div', { class: 'result-actions' });
   const back = button('result-back', 'Back to build', () => game.leaveResult('back'), 'primary');
   const next = iconise(button('result-next', 'Next level', () => game.leaveResult('next')));

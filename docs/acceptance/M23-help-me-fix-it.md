@@ -167,6 +167,7 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
   - *Measured on a rough version with every step, the tips, the hint button and the card: +2,702 (443,343 against 440,641, before the play-test fixes).* That's after Explain's panel, card titles and fixes go.
   - Not in the rough version: both hints at once, and the keyboard focus. It still had the outlines in Build, which are gone.
   - Measured from `main` at 459eccc, 445,624 bytes: at most 450,124, of 470,000.
+  - *Revised 2026-12-25 (Help; the user agreed):* measured from the new Help, which it's built on (447,501 bytes, 4960924): at most 452,001.
 
 - **AC-M23-52** `[Manual]`. **You play it,** laptop and iPad: fall twice on levels 1 to 6. Is the question any use? Did the tip and the hints get you there? **Do you miss Explain's side panel?** If you do, it changes: for example the strip could stay open while you build. Then new players try it.
 

@@ -191,33 +191,29 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     guidePanel?.update(); // last: it outlines controls the others have just drawn
   };
   // Help me fix it's strip covers nothing that matters (M23, AC-M23-41): the view moves up if it has to, and goes back on Close.
-  let lift: { view: ReturnType<Camera['snapshot']>; framed: View | null; points: { p: Vec2; below: number }[]; top: number } | null = null;
-  /** What the strip mustn't cover, as world points, each with the room it needs below it (px). */
-  const mustShow = (): { p: Vec2; below: number }[] => {
+  let lift: { view: View; framed: View | null; points: [Vec2, number][]; top?: number } | null = null;
+  const viewNow = (): View => ({ x: camera.center.x, y: camera.center.y, zoom: camera.zoom });
+  const moveTo = ({ x, y, zoom }: View) => camera.setView({ center: { x, y }, zoom });
+  /** What the strip mustn't cover: world points, each with the room it needs below it (px). */
+  const mustShow = () => {
     const sim = game.resultScene!.player?.sim ?? game.test!.sim;
-    const out = drawnVehicles(game, camera, 'test').flatMap((v) => v.box.map((q) => ({ p: camera.screenToWorld(q), below: 4 })));
-    const fixed = game.editor.positions();
-    const at = (id: string, below: number) => {
-      const p = sim.nodes.includes(id) ? sim.position(id) : fixed.get(id);
-      if (p) out.push({ p, below });
-    };
-    const { marks } = game.fix!;
-    const failure = game.result!.failure;
-    for (const id of [...(marks?.ids ?? []), failure?.memberId, failure?.anchorId]) {
-      if (!id) continue;
+    const out: [Vec2, number][] = drawnVehicles(game, camera, 'test').flatMap((v) => v.box.map((q): [Vec2, number] => [camera.screenToWorld(q), 4]));
+    const { memberId, anchorId } = game.result!.failure ?? {};
+    for (const id of [...(game.fix!.marks?.ids ?? []), memberId, anchorId]) {
       const m = game.editor.design.members.find((q) => q.id === id);
-      if (m) [m.a, m.b].forEach((end) => at(end, 18));
-      // A support reaches down to its footing and its "32 kN".
-      else at(id, anchorSizePx(camera.zoom) + 36);
+      // A piece's ends; a support reaches down to its footing and its "32 kN".
+      for (const end of m ? [m.a, m.b] : id ? [id] : []) {
+        const p = sim.nodes.includes(end) ? sim.position(end) : game.editor.positions().get(end);
+        if (p) out.push([p, m ? 18 : anchorSizePx(camera.zoom) + 36]);
+      }
     }
-    for (const p of [marks?.from, marks?.to]) if (p) out.push({ p, below: 20 });
     return out;
   };
   const keepClearOfStrip = () => {
-    const strip = game.fixStep ? opts.ui?.querySelector<HTMLElement>('.fix-panel') : null;
+    const strip = game.fixStep && opts.ui?.querySelector('.fix-panel');
     if (!strip) {
       if (lift) {
-        if (game.result) camera.setView(lift.view);
+        if (game.result) moveTo(lift.view);
         framed = lift.framed;
         lift = null;
         dirty = true;
@@ -225,13 +221,13 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       return;
     }
     const top = strip.getBoundingClientRect().top - 8;
-    lift ??= { view: camera.snapshot(), framed, points: mustShow(), top: NaN };
+    lift ??= { view: viewNow(), framed, points: mustShow() };
     if (top === lift.top) return;
     lift.top = top;
-    camera.setView(lift.view);
-    const over = Math.max(0, ...lift.points.map(({ p, below }) => camera.worldToScreen(p).y + below - top));
-    if (over) camera.setView({ center: { x: camera.center.x, y: camera.center.y - over / camera.zoom } });
-    framed = { x: camera.center.x, y: camera.center.y, zoom: camera.zoom };
+    moveTo(lift.view);
+    const over = Math.max(0, ...lift.points.map(([p, below]) => camera.worldToScreen(p).y + below - top));
+    moveTo({ ...viewNow(), y: camera.center.y - over / camera.zoom });
+    framed = viewNow();
     dirty = true;
   };
   const refresh = () => {
@@ -526,7 +522,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     flushRender() {
       // A change of the reduced-motion setting counts as a change, whether or not its event has arrived yet.
       // So does a replay: moving it only shows on the next animation frame, which may not have come yet (CI failure of AC-M14-10, 2026-12-24).
-      if (!dirty && !game.replay && !game.resultScene?.rewatching?.playing && sceneryEnv().reducedMotion === drawnReduced) return;
+      if (!dirty && !game.replay && !game.resultScene?.player?.playing && sceneryEnv().reducedMotion === drawnReduced) return;
       render();
       dirty = false;
     },

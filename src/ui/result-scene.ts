@@ -45,7 +45,7 @@ export class ResultScene {
   }
 
   /** Where Rewatch stops: the moment on show, or the run's last frame. Null until it has played. */
-  private rewatchTo: number | null = null;
+  rewatchTo: number | null = null;
 
   /**
    * Rewatch (M23, AC-M23-47): from 1.5 s before the moment, at quarter speed, to it. Without `play` it shows the moment
@@ -80,11 +80,6 @@ export class ResultScene {
     this.player!.seek(this.rewatchTo);
     this.rewatchTo = null;
     if (this.kind === 'end') this.player = null; // the run's own simulation is there already
-  }
-
-  get rewatching(): { frame: number; to: number; playing: boolean; speed: number } | null {
-    const p = this.player;
-    return p && this.rewatchTo !== null ? { frame: p.frame, to: this.rewatchTo, playing: p.playing, speed: p.speed } : null;
   }
 
   /** True once the scene shows its frame. */

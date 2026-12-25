@@ -14,10 +14,10 @@ export interface FixPanel {
 
 export function mountFixPanel(root: HTMLElement, game: Game): FixPanel {
   const panel = el('section', { class: 'fix-panel', 'data-testid': 'fix-panel', 'aria-label': W.name });
-  const tabs = FIX_STEPS.map((s) => button(`fix-${s}`, W.steps[s], () => game.showFix(s)));
+  const tabs = FIX_STEPS.map((s, i) => button(`fix-${s}`, W.steps[i], () => game.showFix(s)));
   const back = button('fix-back', W.back, () => game.fixBack(), 'primary');
   const close = iconise(button('fix-close', W.close, () => game.closeFix()));
-  const head = el('div', { class: 'fix-head' });
+  const head = el('div');
   head.append(el('b', {}, W.name), ...tabs, el('i'), back, close);
   const words = el('div', { 'aria-live': 'polite' });
   const title = el('h2', { 'data-testid': 'fix-title' });

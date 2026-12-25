@@ -320,6 +320,7 @@ Nothing else changes: physics, costs, stars, budgets, hints, what unlocks a leve
 - **AC-M23-36** `[Browser]`. **Demos** lists both, on every level, from the start. Play closes Help and plays that one. When it ends or you skip it, you're back where you were.
 - **AC-M23-37** `[Logic]` + `[Browser]` (adds to AC-M23-12, 13, 20). **"Your first bridge"** shows level 1's gap in three steps, with the words above. It behaves as AC-M23-20 says: each step plays once and waits, with Back, Next, Play again, Skip and Start building. The game draws it, and its own editor places the pieces. The bridge it ends with is the guide's: $1,666, and it passes with three stars and earns the badge. The real button each step names is outlined, if it's there. It never plays by itself, touches nothing of yours, and playing it doesn't count as having seen level 2's demo. Level 2's demo is as before.
 - **AC-M23-38** `[Logic]`. **Size.** At most **3,000 bytes** more than `main` at 445,624. *The rough version adds 1,882.* The play-test fixes' own size test (AC-M23-31) then checks only the overall 470,000.
+  - *Revised 2026-12-25 (Help me fix it; the user agreed):* now only the overall 470,000. Help was 1,877 of its 3,000 bytes when it was finished (4960924).
 - **AC-M23-39** `[Manual]`. **The user plays it,** laptop and iPad, before the merge. *Revised 2026-12-25 (the user): played together with "Help me fix it", in one file.*
 
 ## Approved criteria this changes

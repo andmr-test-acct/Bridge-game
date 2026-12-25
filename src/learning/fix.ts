@@ -41,20 +41,14 @@ export interface FixInput extends DiagnosisInput {
 
 const step = ([title, text]: readonly [string, string], more: string | null = null): StepWords => ({ title, text, more });
 
-function rowOf(d: Diagnosis, input: FixInput): keyof typeof ROWS {
-  const { rule, variant } = d;
-  if (rule === 'mechanism') return variant === 'bare-road' ? 'bareRoad' : variant === 'loose-tops' ? 'looseTops' : 'folded';
-  if (rule === 'vehicle-left-road') return variant === 'road-end' ? 'roadEnd' : variant === 'not-road' ? 'notRoad' : (variant as 'gap' | 'tilt');
-  if (rule === 'vehicle-stalled') return variant as 'slope' | 'step' | 'stuck';
-  if (rule === 'anchor-pullout') return 'support';
-  if (rule === 'cable-slack-collapse') return 'slack';
-  if (rule === 'buckling') return 'piece';
-  if (rule === 'bottom-chord-tension' || rule === 'deck-overload') return 'road';
-  if (variant === 'stone-pulled') return 'stonePulled';
-  if (variant === 'stone-crushed') return 'stoneCrushed';
-  if (input.result.failure?.memberId) return 'piece';
-  return input.result.reason === 'timeout' ? 'timeout' : 'other';
-}
+/** The rows of the table named by a rule's variant, and by its rule. */
+const BY_NAME: Record<string, keyof typeof ROWS> = {
+  'bare-road': 'bareRoad', 'loose-tops': 'looseTops', gap: 'gap', 'road-end': 'roadEnd', 'not-road': 'notRoad', tilt: 'tilt', slope: 'slope', step: 'step', stuck: 'stuck', 'stone-pulled': 'stonePulled', 'stone-crushed': 'stoneCrushed',
+  mechanism: 'folded', 'anchor-pullout': 'support', 'cable-slack-collapse': 'slack', buckling: 'piece', 'bottom-chord-tension': 'road', 'deck-overload': 'road',
+};
+
+const rowOf = ({ rule, variant }: Diagnosis, { result }: FixInput): keyof typeof ROWS =>
+  BY_NAME[variant ?? ''] ?? BY_NAME[rule] ?? (result.failure?.memberId ? 'piece' : result.reason === 'timeout' ? 'timeout' : 'other');
 
 /** A support nothing is joined to (below the road, or high up where there's cable), or a pier not bought. */
 function spareSupport({ level, design }: DiagnosisInput): boolean {
@@ -105,8 +99,8 @@ export function fixFor(input: FixInput): Fix {
 
   // Only the piece that broke is ever marked; for a fall with no broken piece, what shows the problem.
   const focus = d.seeIt.focus && (d.seeIt.focus.ids.length || d.seeIt.focus.from) ? d.seeIt.focus : null;
-  const piece = row === 'piece' || row === 'road' || row === 'stonePulled' || row === 'stoneCrushed' || row === 'slack';
-  const none = row === 'stuck' || row === 'timeout' || row === 'other';
+  const piece = ['piece', 'road', 'stonePulled', 'stoneCrushed', 'slack'].includes(row);
+  const none = ['stuck', 'timeout', 'other'].includes(row);
   const marks: Focus | null = piece && failure?.memberId ? { kind: 'member', ids: [failure.memberId] } : none ? null : focus;
   const where = !marks ? W.where.none : piece ? W.where.piece : marks.kind === 'anchor' ? W.where.support : marks.kind === 'joints' ? W.where.joints : W.where.place;
 

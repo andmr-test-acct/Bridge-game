@@ -222,7 +222,7 @@ export class Game {
   /** Set by the app: with Reduce Motion, Rewatch shows the moment still. */
   reducedMotion: () => boolean = () => false;
   /** What it says about the result on screen, worked out when first asked for. */
-  private fixCache: { result: ResultInfo; fix: Fix } | null = null;
+  private fixCache?: [ResultInfo, Fix];
   /** The tip that came to Build with you, until "Got it" or Test (AC-M23-48). */
   private tip: Fix['note'] = null;
   /** What Force Analysis picks out after Open Force Analysis, or null. */
@@ -357,7 +357,6 @@ export class Game {
     if (this.cardView?.from === 'result') this.cardView = null;
     if (this.tour.won) this.tour = { seen: this.tour.seen }; // the finished guide goes with its result
     this.fixStep = null;
-    this.fixCache = null;
     const before = this.beforeTest;
     this.beforeTest = null;
     if (before) {
@@ -916,11 +915,11 @@ export class Game {
   get fix(): Fix | null {
     const { test: t, result } = this;
     if (!t || !result || result.passed) return null;
-    if (this.fixCache?.result !== result) {
+    if (this.fixCache?.[0] !== result) {
       const vehicles = t.sim.vehicles.map((v) => ({ id: v.id, state: v.state }));
-      this.fixCache = { result, fix: fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable }) };
+      this.fixCache = [result, fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable })];
     }
-    return this.fixCache.fix;
+    return this.fixCache[1];
   }
 
   /** Open the strip, or go to a step of it. From the replay too, which it closes. */

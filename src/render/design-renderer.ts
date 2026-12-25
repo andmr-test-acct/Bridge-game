@@ -77,8 +77,8 @@ export interface DrawnFixMark {
   colour: string;
   edge: string;
 }
-let lastFixMarks: DrawnFixMark[] = [];
-export const getFixMarks = (): DrawnFixMark[] => structuredClone(lastFixMarks);
+let lastFixMarks: Omit<DrawnFixMark, 'colour' | 'edge'>[] = [];
+export const getFixMarks = (): DrawnFixMark[] => structuredClone(lastFixMarks).map((m) => ({ ...m, colour: MARK_COLOUR, edge: '#ffffff' }));
 
 /** The width of a drawn member with its outline (px). */
 const outlinedWidth = (m: DrawnMember): number => m.width + (m.outline ? OUTLINE_PX * 2 : 0);
@@ -379,7 +379,7 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
 function drawFixMarks(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure): void {
   const f = game.fixMarks;
   if (!f) return;
-  const add = (id: string | null, from: Vec2, to: Vec2, reach: number) => lastFixMarks.push({ kind: f.kind, id, from, to, reach, colour: MARK_COLOUR, edge: '#ffffff' });
+  const add = (id: string | null, from: Vec2, to: Vec2, reach: number) => lastFixMarks.push({ kind: f.kind, id, from, to, reach });
   if (f.from) {
     const a = camera.worldToScreen(f.from);
     add(null, a, f.to ? camera.worldToScreen(f.to) : a, 14);

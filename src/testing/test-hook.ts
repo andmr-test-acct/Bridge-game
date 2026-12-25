@@ -360,7 +360,11 @@ export function createTestHook(app: HookTarget): TestHook {
     getFix: () => {
       const { fixStep: step, fix } = app.game;
       if (!step || !fix) return null;
-      return { step, rule: fix.rule, variant: fix.variant, rewatch: step === 'rewatch' ? (app.game.resultScene?.rewatching ?? null) : null };
+      const scene = app.game.resultScene;
+      const p = scene?.player;
+      const to = scene?.rewatchTo;
+      const rewatch = step === 'rewatch' && p && to != null ? { frame: p.frame, to, playing: p.playing, speed: p.speed } : null;
+      return { step, rule: fix.rule, variant: fix.variant, rewatch };
     },
     getFixMarks: () => {
       app.flushRender?.();

@@ -51,7 +51,7 @@ export function mountReplayBar(root: HTMLElement, game: Game, leave: (to: 'resul
   const banner = el('div', { class: 'failure-banner replay-banner', 'data-testid': 'replay-banner', role: 'status' });
   // Help me fix it (M23, AC-M23-40). The slot keeps its width when the button is hidden (AC-M7-11).
   const fixSlot = el('span', { class: 'replay-fix-slot', 'data-testid': 'replay-fix-slot' });
-  const fixButton = button('replay-fix', FIX_WORDS.name, 'What happened, and what to try', () => {
+  const fixButton = button('replay-fix', FIX_WORDS.name, '', () => {
     leave('result');
     game.showFix();
   });
