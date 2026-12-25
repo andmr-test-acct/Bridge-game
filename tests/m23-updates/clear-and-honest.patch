@@ -1,0 +1,587 @@
+diff --git a/tests/acceptance/m06/result.spec.ts b/tests/acceptance/m06/result.spec.ts
+index 4006d04..9cf64d5 100644
+--- a/tests/acceptance/m06/result.spec.ts
++++ b/tests/acceptance/m06/result.spec.ts
+@@ -33,10 +33,9 @@ test('AC-M6-12: an over-budget design can be tested, and the result is "Not pass
+   await expect(byTestId(page, 'result-next')).toBeHidden();
+ });
+ 
+-test('AC-M6-13: after a win the panel shows stars and the cost against the thresholds, over the frozen scene', async ({ page }) => {
++test('AC-M6-13: after a win the panel shows stars and the cost, over the frozen scene; the target is the next star’s', async ({ page }) => {
+   await openApp(page, build.url());
+   await startLevel(page, 1);
+-  const level = starterLevel(1) as unknown as { stars: { two: number; three: number } };
+   const r = await passWithReference(page, 1);
+   expect((await sim(page))!.ended, 'the panel appears once the run has stopped').toBe(true);
+   expect(r.stars).toBeGreaterThanOrEqual(1);
+@@ -45,8 +44,8 @@ test('AC-M6-13: after a win the panel shows stars and the cost against the thres
+   // M17a revision (AC-M17-37): with three stars, the line about the engineer's cost takes the place of the two-star target.
+   expect(r.stars, 'fixture check').toBe(3);
+   await expect(byTestId(page, 'result-engineer')).toBeVisible();
+-  await expect(byTestId(page, 'result-thresholds')).not.toContainText(money(level.stars.two));
+-  await expect(byTestId(page, 'result-thresholds')).toContainText(money(level.stars.three));
++  // M23 revision (Clear and honest): the next star's target only (AC-M23-58), so with three stars there's none.
++  await expect(byTestId(page, 'result-thresholds')).toBeHidden();
+   for (const b of ['result-back', 'result-next', 'result-levels']) await expect(byTestId(page, b)).toBeVisible();
+   await expect(byTestId(page, 'scene-canvas')).toBeVisible();
+ });
+diff --git a/tests/acceptance/m17/engineer-text.test.ts b/tests/acceptance/m17/engineer-text.test.ts
+index f006674..017b6b3 100644
+--- a/tests/acceptance/m17/engineer-text.test.ts
++++ b/tests/acceptance/m17/engineer-text.test.ts
+@@ -2,8 +2,10 @@
+ //
+ // Contract (docs/acceptance/M17a-engineers-badge.md, "Conventions"), src/scoring/engineer.ts, no DOM:
+ //   hasBadge(engineerCost: number | undefined, bestCost: number | null): boolean
+-//   engineerText(engineerCost: number | undefined, stars: number, assisted: boolean, before: number | null, after: number | null): string
++//   engineerText(engineerCost: number | undefined, stars: number, assisted: boolean, before: number | null, after: number | null, cost: number): string
+ //     `stars` are this pass's. `before` and `after` are the saved best cost just before and just after it, as in bestText (M20b).
++//     `cost` is this pass's (M23 revision).
++// Revised 2026-12-25 (M23, Clear and honest; the user agreed): when this pass isn't your best, the gap starts "Your best is" (AC-M23-59).
+ // Revised 2026-12-25 (the user's play-test: AC-M23-23): the gap's new words.
+ import { describe, expect, it } from 'vitest';
+ import { engineerText, hasBadge } from '../../../src/scoring/engineer';
+@@ -25,7 +27,8 @@ describe('AC-M17-35: hasBadge', () => {
+ describe('AC-M17-36: engineerText', () => {
+   for (const [what, args, line] of [
+     ['a first three-star pass', [6212, 3, false, null, 6392], '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
+-    ['a dearer one: the gap is from your best', [6212, 3, false, 6392, 6392], '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
++    ['a dearer one: the gap is from your best', [6212, 3, false, 6392, 6392, 6500], 'Your best is $180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
++    ['the same as your best', [6212, 3, false, 6392, 6392, 6392], '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
+     ['a dollar above', [6212, 3, false, 6392, 6213], '$1 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
+     ['whole dollars, as the player sees them', [6212, 3, false, null, 6391.6], '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
+     ['four figures', [23_860, 3, false, null, 25_050], '$1,190 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
+diff --git a/tests/acceptance/m17/engineers-badge.test.ts b/tests/acceptance/m17/engineers-badge.test.ts
+index eed808d..c1913fc 100644
+--- a/tests/acceptance/m17/engineers-badge.test.ts
++++ b/tests/acceptance/m17/engineers-badge.test.ts
+@@ -15,6 +15,8 @@ const ids = ALL_LEVELS.map((l) => l.id);
+ const EARNED = 'Engineer\'s badge earned!';
+ const HAVE = 'Engineer\'s badge';
+ const GAP = '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.';
++// M23 revision (Clear and honest): a pass that isn't your best says so (AC-M23-59).
++const BEST_GAP = `Your best is ${GAP}`;
+ 
+ /** A game on a save from before M17a: one star on the first four levels, and these records. */
+ function gameWith(records: Readonly<Record<string, Raw>> = {}) {
+@@ -41,7 +43,7 @@ const river = (best: number | null, stars: 0 | 1 | 2 | 3 = 3) => ({ [RIVER]: sav
+ describe('AC-M17-36: the criterion’s table, on River crossing', () => {
+   it('AC-M17-36: the gap, a dearer pass, the badge earned, then kept', () => {
+     const { game } = gameWith();
+-    for (const [cost, line] of [[6392, GAP], [6500, GAP], [6212, EARNED], [6500, HAVE], [6212, HAVE]] as const) {
++    for (const [cost, line] of [[6392, GAP], [6500, BEST_GAP], [6212, EARNED], [6500, HAVE], [6212, HAVE]] as const) {
+       expect(lineFor(game, RIVER_BRIDGES[cost]), `$${cost}`).toBe(line);
+       expect(game.result, 'fixture check').toMatchObject({ passed: true, stars: 3, cost, assisted: false });
+     }
+@@ -59,7 +61,7 @@ describe('AC-M17-36: the criterion’s table, on River crossing', () => {
+       expect(lineFor(game, roadOnly(kept(RIVER))), 'a loss').toBe('');
+       expect(game.result, 'fixture check').toMatchObject({ outcome: 'lose' });
+       expect(progress.best(RIVER)!.cost, 'your best stays').toBe(best);
+-      expect(lineFor(game, RIVER_BRIDGES[6500]), 'a three-star pass has one').toBe(best === 6212 ? HAVE : GAP);
++      expect(lineFor(game, RIVER_BRIDGES[6500]), 'a three-star pass has one').toBe(best === 6212 ? HAVE : BEST_GAP);
+     }
+   });
+ 
+@@ -113,7 +115,7 @@ describe('AC-M17-35: who has the badge', () => {
+     expect(startState(badge.progress)).toEqual(startState(none.progress));
+     expect(startState(badge.progress).next!.id, 'fixture check: there is a next level').toBe('cable-stays');
+     // The two saves do differ in the badge.
+-    expect([badge, none].map((g) => lineFor(g.game, RIVER_BRIDGES[6500]))).toEqual([HAVE, '$1 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.']);
++    expect([badge, none].map((g) => lineFor(g.game, RIVER_BRIDGES[6500]))).toEqual([HAVE, 'Your best is $1 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.']);
+   });
+ 
+   for (const id of ['first-crossing', 'marsh', 'stone-arch'])
+diff --git a/tests/acceptance/m17/support/panel.ts b/tests/acceptance/m17/support/panel.ts
+index ef703a7..1996006 100644
+--- a/tests/acceptance/m17/support/panel.ts
++++ b/tests/acceptance/m17/support/panel.ts
+@@ -41,7 +41,8 @@ export async function expectNoLine(page: Page, why: string): Promise<void> {
+ }
+ /** The star targets on show, one string a line. */
+ export const targets = (page: Page): Promise<string[]> =>
+-  byTestId(page, 'result-thresholds').evaluate((e) => (e as HTMLElement).innerText.split('\n').map((s) => s.trim()).filter(Boolean));
++  // M23 revision (Clear and honest): the line may be hidden or absent, which is no target.
++  byTestId(page, 'result-thresholds').evaluateAll((all) => all.filter((e) => e.getClientRects().length).map((e) => (e as HTMLElement).innerText).join('\n').split('\n').map((s) => s.trim()).filter(Boolean));
+ 
+ /** The one-line parts of the left column. */
+ const LINES = ['result-cost', 'result-best', 'result-engineer', 'result-hints', 'result-thresholds', 'result-pack-opened'];
+diff --git a/tests/acceptance/m17/win-panel-fit.spec.ts b/tests/acceptance/m17/win-panel-fit.spec.ts
+index 503c1f6..7bd26f9 100644
+--- a/tests/acceptance/m17/win-panel-fit.spec.ts
++++ b/tests/acceptance/m17/win-panel-fit.spec.ts
+@@ -40,16 +40,15 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW]) {
+     test.use(contextOf(view));
+ 
+     for (const [state, { id, save, bridge, line }] of Object.entries(STATES))
+-      test(`AC-M17-37: ${view.name}: ${state}: every line shows without scrolling, and only the three-star target is left`, async ({ page }) => {
++      test(`AC-M17-37: ${view.name}: ${state}: every line shows without scrolling, and no star target is left`, async ({ page }) => {
+         await openAt(page, build.url(), id, save());
+         expect(await runWith(page, view, bridge(id)), 'fixture check').toMatchObject({ passed: true, stars: 3 });
+         await expect(engineerLine(page)).toHaveText(line);
+         await expect(byTestId(page, 'result-best'), 'fixture check').toBeVisible();
+         if (state.includes('opens')) await expect(byTestId(page, 'result-pack-opened')).toHaveText('New: Bridges of the world is open');
+         if (state.includes('4 hints')) await expect(byTestId(page, 'result-hints')).toHaveText('Hints used: 4 of 4');
+-        const shown = await targets(page);
+-        expect(shown).toHaveLength(1);
+-        expect(shown[0]).toMatch(/^★★★ at \$[\d,]+ or less$/);
++        // M23 revision (Clear and honest): three stars are earned, so there's no target beside the engineer's line (AC-M23-58).
++        expect(await targets(page)).toEqual([]);
+         await expectFits(page, view, {}, state);
+         if (line !== EARNED) {
+           await expect(panelBadge(page)).toBeHidden();
+diff --git a/tests/acceptance/m17/win-panel.spec.ts b/tests/acceptance/m17/win-panel.spec.ts
+index 4e26218..d174b41 100644
+--- a/tests/acceptance/m17/win-panel.spec.ts
++++ b/tests/acceptance/m17/win-panel.spec.ts
+@@ -21,8 +21,7 @@ const build = useTestBuild();
+ const GAP = '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.';
+ const EARNED = 'Engineer\'s badge earned!';
+ const HAVE = 'Engineer\'s badge';
+-const TWO = '★★ at $7,660 or less';
+-const THREE = '★★★ at $6,520 or less';
++// M23 revision (Clear and honest): one star target, the next one, and none at three stars (AC-M23-58).
+ 
+ for (const view of [LAPTOP, IPAD_VIEW]) {
+   test.describe(view.name, () => {
+@@ -46,7 +45,7 @@ for (const view of [LAPTOP, IPAD_VIEW]) {
+       const plain = await best.evaluate((e) => [getComputedStyle(e).color, Number(getComputedStyle(e).fontWeight)]);
+       expect(await style(), 'the gap is plain text, like "Your best so far"').toEqual(plain);
+       await expect(panelBadge(page), 'no picture with the gap').toBeHidden();
+-      expect(await targets(page), 'the line takes the place of the two-star target').toEqual([THREE]);
++      expect(await targets(page), 'three stars: no target is left').toEqual([]);
+ 
+       await runWith(page, view, RIVER_BRIDGES[6212]);
+       const expectEarned = async (when: string) => {
+@@ -61,7 +60,7 @@ for (const view of [LAPTOP, IPAD_VIEW]) {
+         expect(picture.y, `${when}: beside the cost`).toBeLessThan(bottom(cost));
+         expect(bottom(picture)).toBeGreaterThan(cost.y);
+         expect(await panelFaults(page), when).toEqual([]);
+-        expect(await targets(page), when).toEqual([THREE]);
++        expect(await targets(page), when).toEqual([]);
+       };
+       await expectEarned('earned');
+       await expectAfterBest();
+@@ -99,10 +98,10 @@ test.describe('the picture, and when there’s no line', () => {
+ 
+     expect(await runWith(page, LAPTOP, RIVER_BRIDGES[6612]), 'fixture check').toMatchObject({ passed: true, stars: 2 });
+     await expectNoLine(page, 'two stars');
+-    expect(await targets(page), 'both targets, as today').toEqual([TWO, THREE]);
++    expect(await targets(page), 'your best has three stars').toEqual([]);
+     expect(await runWith(page, LAPTOP, helped(RIVER_BRIDGES[6212])), 'fixture check').toMatchObject({ passed: true, stars: 3 });
+     await expectNoLine(page, 'with help');
+-    expect(await targets(page), 'both targets, as today').toEqual([TWO, THREE]);
++    expect(await targets(page), 'your best has three stars').toEqual([]);
+     expect(await runWith(page, LAPTOP, inSteel(kept(RIVER), 99)), 'fixture check').toMatchObject({ outcome: 'win', passed: false });
+     await expectNoLine(page, 'over budget');
+     expect((await runWith(page, LAPTOP, roadOnly(kept(RIVER)))).outcome, 'fixture check').toBe('lose');
+@@ -114,7 +113,7 @@ test.describe('the picture, and when there’s no line', () => {
+   });
+ 
+   // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
+-  test('AC-M17-36: a custom level and the sandbox have no line; a custom level shows both star targets', async ({ page }) => {
++  test('AC-M17-36: a custom level and the sandbox have no line; a custom level has no target left at three stars', async ({ page }) => {
+     await openAt(page, build.url(), RIVER, saveWith({ [RIVER]: savedRecord(3, 6212, kept(RIVER)) }));
+     await runWith(page, LAPTOP, RIVER_BRIDGES[6212]);
+     await expect(engineerLine(page), 'fixture check: a level of the game has one').toHaveText(HAVE);
+@@ -126,7 +125,7 @@ test.describe('the picture, and when there’s no line', () => {
+     expect(r, 'fixture check').toMatchObject({ passed: true, stars: 3 });
+     expect(r.cost, 'fixture check: below the figure').toBeLessThan(29_000);
+     await expectNoLine(page, 'a custom level');
+-    expect(await targets(page), 'both targets, as today').toHaveLength(2);
++    expect(await targets(page), 'three stars').toEqual([]);
+ 
+     await page.reload();
+     await openFreeBuild(page);
+@@ -150,7 +149,7 @@ test.describe('the picture, and when there’s no line', () => {
+       }
+       await expectNoLine(page, 'no figure');
+       await expect(byTestId(page, 'result-best')).toHaveText('Your best so far');
+-      expect(await targets(page)).toEqual(['★★ at $2,330 or less', '★★★ at $1,910 or less']);
++      expect(await targets(page), 'three stars').toEqual([]);
+     }
+   });
+ });
+diff --git a/tests/acceptance/m20/win-panel.spec.ts b/tests/acceptance/m20/win-panel.spec.ts
+index f01e9d3..444c831 100644
+--- a/tests/acceptance/m20/win-panel.spec.ts
++++ b/tests/acceptance/m20/win-panel.spec.ts
+@@ -224,17 +224,15 @@ for (const view of VIEWS) {
+         expect(outside).toEqual([]);
+         if (await byTestId(page, 'result-thresholds').isVisible()) {
+           const lines = await byTestId(page, 'result-thresholds').evaluate((e) => (e as HTMLElement).innerText.split('\n').map((s) => s.trim()).filter(Boolean));
+-          // M17a revision (AC-M17-37): the engineer's line takes the place of the two-star target.
+-          const both = !(await byTestId(page, 'result-engineer').isVisible());
+-          expect(lines, 'each star target on its own line').toHaveLength(both ? 2 : 1);
+-          if (both) expect(lines[0]).toMatch(/^★★ at \$[\d,]+ or less$/);
+-          expect(lines[lines.length - 1]).toMatch(/^★★★ at \$[\d,]+ or less$/);
++          // M23 revision (Clear and honest): one star target, the next one (AC-M23-58). Which one, and when, is m23/clear-result.
++          expect(lines, 'one star target').toHaveLength(1);
++          expect(lines[0]).toMatch(/^★★★? at \$[\d,]+ or less(: \$[\d,]+ to save)?$/);
+           const drawn = await byTestId(page, 'result-thresholds').evaluate((e) => {
+             const range = document.createRange();
+             range.selectNodeContents(e);
+             return new Set([...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top))).size;
+           });
+-          expect(drawn, 'and neither wraps').toBe(lines.length);
++          expect(drawn, 'and it doesn’t wrap').toBe(lines.length);
+         }
+       });
+ 
+diff --git a/tests/acceptance/m23/fix-build.spec.ts b/tests/acceptance/m23/fix-build.spec.ts
+index 2c4e3c0..a10673c 100644
+--- a/tests/acceptance/m23/fix-build.spec.ts
++++ b/tests/acceptance/m23/fix-build.spec.ts
+@@ -1,3 +1,4 @@
++// Revised 2026-12-25 (M23, Clear and honest; the user agreed): one hint at a time, not hints 1 and 2 at once (AC-M23-54; clear-hints.spec.ts).
+ // "Help me fix it", back in Build: the tip's card and Show me a hint, on the screen (AC-M23-44, 48, 49, 50). Contract: support/fix-page.ts. When each
+ // comes, and what it changes, is fix-game.test.ts.
+ import { expect, test, type Page } from '@playwright/test';
+@@ -59,7 +60,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
+       }
+     });
+ 
+-    test(`AC-M23-44: ${view.name}: Show me a hint: Build, with hints 1 and 2, scrolled to hint 2; no question, no hint 3, and the card stays away`, async ({ page }) => {
++    test(`AC-M23-44: ${view.name}: Show me a hint, twice: Build, with hint 1, then hint 2 too, scrolled to it; no question, no hint 3, and the card stays away`, async ({ page }) => {
+       test.setTimeout(60_000);
+       const inView = () =>
+         byTestId(page, 'hint-panel').evaluate((p) => {
+@@ -69,10 +70,15 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
+         });
+       for (const id of view === LAPTOP ? [STEEL, 'river-crossing'] : ['river-crossing']) {
+         await failOn(page, build.url(), view, id, id === STEEL ? wood : wrong(id), 2);
+-        await openFix(page, view);
+-        await pause(page, view);
+-        await press(page, view, 'fix-more');
+-        await expect(byTestId(page, 'hint-panel'), id).toBeVisible();
++        for (const seen of [1, 2]) {
++          if (seen > 1) await pause(page, view);
++          if (seen > 1) await toResult(page, view);
++          await openFix(page, view);
++          await pause(page, view);
++          await press(page, view, 'fix-more');
++          await expect(byTestId(page, 'hint-panel'), id).toBeVisible();
++          await expect(byTestId(page, 'hint-item'), id).toHaveCount(seen);
++        }
+         await expect(byTestId(page, 'fix-panel')).toBeHidden();
+         const { hints: texts } = levelOf(id) as unknown as { hints: { text: string[] } };
+         const items = byTestId(page, 'hint-item');
+@@ -151,7 +157,7 @@ test.describe('laptop', () => {
+     await expect(note(page), 'gone for good').toBeHidden();
+   });
+ 
+-  test('AC-M23-49: with the network off, all of it works the same and saves nothing; only Show me a hint is saved, as hints 1 and 2', async ({ page }) => {
++  test('AC-M23-49: with the network off, all of it works the same and saves nothing; only Show me a hint is saved, as hint 1', async ({ page }) => {
+     await failOn(page, build.url(), LAPTOP, STEEL, wood, 2);
+     await page.context().setOffline(true);
+     const saved = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+@@ -164,9 +170,9 @@ test.describe('laptop', () => {
+     }
+     expect([await saved(), JSON.stringify(await design(page))]).toEqual(before);
+     await press(page, LAPTOP, 'fix-more');
+-    await expect(byTestId(page, 'hint-item')).toHaveCount(2);
++    await expect(byTestId(page, 'hint-item')).toHaveCount(1);
+     expect(JSON.stringify(await design(page)), 'the bridge is as it was').toBe(before[1]);
+     expect(await saved()).not.toBe(before[0]);
+-    expect(await hints(page)).toMatchObject({ revealed: 2, visitAssisted: false });
++    expect(await hints(page)).toMatchObject({ revealed: 1, visitAssisted: false });
+   });
+ });
+diff --git a/tests/acceptance/m23/fix-game.test.ts b/tests/acceptance/m23/fix-game.test.ts
+index 1e0e618..2192c8b 100644
+--- a/tests/acceptance/m23/fix-game.test.ts
++++ b/tests/acceptance/m23/fix-game.test.ts
+@@ -1,3 +1,4 @@
++// Revised 2026-12-25 (M23, Clear and honest; the user agreed): one hint at a time, not hints 1 and 2 at once (AC-M23-54; clear-hints.test.ts).
+ // "Help me fix it" in the game: when it's offered, its steps, Show me a hint, Open Force Analysis, Rewatch, the card in Build, and what it never does
+ // (AC-M23-40, 42, 44, 45, 47, 48, 49). Logic only.
+ //
+@@ -141,22 +142,22 @@ describe('AC-M23-42: the first fall and the second', () => {
+ describe('AC-M23-44: Show me a hint', () => {
+   const ask = (g: FixGame) => {
+     g.showFix();
+-    expect(g.fix!.steps.try.more, 'fixture check').toBe(FIX.more.hint);
++    expect([FIX.more.hint, FIX.more.nextHint, FIX.more.hints], 'fixture check').toContain(g.fix!.steps.try.more);
+     g.fixMore();
+   };
+   /** Hints 3 and 4: not shown, offered or asked about. */
+   const noAnswer = (g: FixGame) => [g.guide, g.confirm, g.visitAssisted, g.modalOpen];
+ 
+-  it('AC-M23-44: back in Build with hints 1 and 2 at once, used and saved; the hints take the card’s place', () => {
++  it('AC-M23-44: back in Build with hint 1, used and saved; the hints take the card’s place', () => {
+     const { game, reload } = at();
+     fall(game, 2);
+     ask(game);
+-    expect([game.test, game.fixStep, game.hintsRevealed(), game.hintPanelShown, game.hintsCollapsed, game.fixNote]).toEqual([null, null, 2, true, false, null]);
++    expect([game.test, game.fixStep, game.hintsRevealed(), game.hintPanelShown, game.hintsCollapsed, game.fixNote]).toEqual([null, null, 1, true, false, null]);
+     expect(noAnswer(game)).toEqual(['off', null, false, false]);
+-    expect(reload().progress.hintsRevealed(STEEL), 'saved').toBe(2);
++    expect(reload().progress.hintsRevealed(STEEL), 'saved').toBe(1);
+   });
+ 
+-  it('AC-M23-44: with none, one or both seen it shows the two; with 3 or 4 seen it shows no more, and never asks', () => {
++  it('AC-M23-44: with none or one seen it shows the next; with both, 3 or 4 seen it shows no more, and never asks', () => {
+     for (const seen of [0, 1, 2, 3, 4]) {
+       const { game } = at(STEEL, { levels: { [STEEL]: savedRecord(0, null, null, seen) }, stored: { 'bridge-game.seen': `demo,${STEEL}` } });
+       expect(game.hintsRevealed(), 'fixture check').toBe(seen);
+@@ -164,7 +165,7 @@ describe('AC-M23-44: Show me a hint', () => {
+       for (let i = 0; i < 3; i++) {
+         fall(game, 2);
+         ask(game);
+-        expect(game.hintsRevealed(), `${seen} seen`).toBe(Math.max(2, seen));
++        expect(game.hintsRevealed(), `${seen} seen`).toBe(Math.max(Math.min(2, seen + i + 1), seen));
+         expect([game.hintPanelShown, game.hintsCollapsed], `${seen} seen: on show`).toEqual([true, false]);
+         expect(noAnswer(game), `${seen} seen`).toEqual(['off', null, false, false]);
+       }
+@@ -176,7 +177,7 @@ describe('AC-M23-44: Show me a hint', () => {
+     fall(game, 2, triangles(levelOf(RIVER), 0.5, 'wood'));
+     ask(game);
+     const r = run(game, kept(RIVER));
+-    expect([r.passed, r.stars, r.assisted, r.hintsUsed]).toEqual([true, 3, false, 2]);
++    expect([r.passed, r.stars, r.assisted, r.hintsUsed]).toEqual([true, 3, false, 1]);
+     expect([progress.ownStars(RIVER), progress.assistedStars(RIVER)]).toEqual([3, 0]);
+   });
+ 
+@@ -377,7 +378,7 @@ describe('AC-M23-48: the tip comes with you', () => {
+ });
+ 
+ describe('AC-M23-44: the offer of a hint waits for a third fall', () => {
+-  it('AC-M23-44: two in a row, none; three, "Want a nudge?"; never once Show me a hint has shown you two', () => {
++  it('AC-M23-44: two in a row, none; three, "Want a nudge?"; never once Show me a hint has shown you one', () => {
+     const { game } = at(RIVER);
+     const low = triangles(levelOf(RIVER), 0.5, 'wood');
+     fall(game, 2, low);
+diff --git a/tests/acceptance/m23/fix-words.test.ts b/tests/acceptance/m23/fix-words.test.ts
+index a655e4a..d58339a 100644
+--- a/tests/acceptance/m23/fix-words.test.ts
++++ b/tests/acceptance/m23/fix-words.test.ts
+@@ -1,3 +1,4 @@
++// Revised 2026-12-25 (M23, Clear and honest; the user agreed): Where's words with a slack cable, and when nothing broke.
+ // "Help me fix it": what each step says and marks, for every kind of failure (AC-M23-42, 43, 45, 46, 47). Logic only.
+ //
+ // CONTRACT for the build (docs/acceptance/M23-help-me-fix-it.md, "Conventions"):
+@@ -53,7 +54,7 @@ const CASES: Record<string, Case> = {
+   'soft support': { row: 'support', input: card('anchor-pullout'), rule: 'anchor-pullout', where: 'support' },
+   'stone pulled': { row: 'stonePulled', input: () => stoneFailure('M13', 'tension'), rule: 'generic', variant: 'stone-pulled', where: 'piece' },
+   'stone crushed': { row: 'stoneCrushed', input: () => stoneFailure('M14', 'compression'), rule: 'generic', variant: 'stone-crushed', where: 'piece' },
+-  'slack cable': { row: 'slack', input: card('cable-slack-collapse'), rule: 'cable-slack-collapse', where: 'piece' },
++  'slack cable': { row: 'slack', input: card('cable-slack-collapse'), rule: 'cable-slack-collapse', where: 'slack' },
+   'only a road': { row: 'bareRoad', input: () => played(first, { ...whole, joints: whole.joints.filter((j) => j.y === 0), members: whole.members.filter((m) => m.material === 'road') }), rule: 'mechanism', variant: 'bare-road', where: 'joints' },
+   'loose tops': { row: 'looseTops', input: () => played(first, withoutTops), rule: 'mechanism', variant: 'loose-tops', where: 'joints' },
+   folded: { row: 'folded', input: card('mechanism'), rule: 'mechanism', where: 'joints' },
+@@ -169,7 +170,7 @@ describe('AC-M23-45: Where', () => {
+       const broke = input.result.failure?.memberId;
+       if (c.where === 'none') expect(marks, 'nothing to show').toBeNull();
+       // A piece broke: that one and no other. Otherwise what shows the problem: the support, the joints, the gap, the step.
+-      else if (c.where === 'piece') expect(marks).toEqual({ kind: 'member', ids: [broke] });
++      else if (c.where === 'piece' || c.where === 'slack') expect(marks).toEqual({ kind: 'member', ids: [broke] });
+       else expect(sorted(marks)).toEqual(sorted(seeIt.focus));
+       expect(say(input, true), 'the same after a second fall').toMatchObject({ marks, steps: { where: steps.where } });
+     });
+diff --git a/tests/acceptance/m23/s2-help.spec.ts b/tests/acceptance/m23/s2-help.spec.ts
+index 9ff4fb4..4d2dd3d 100644
+--- a/tests/acceptance/m23/s2-help.spec.ts
++++ b/tests/acceptance/m23/s2-help.spec.ts
+@@ -3,6 +3,7 @@
+ //
+ // Revised 2026-12-25 (Help; the user agreed): AC-M23-33 replaces AC-M23-14 (the button was beside Hide), and AC-M23-34 to 36 revise
+ // AC-M23-15 (two pages and "Watch the demo").
++// Revised 2026-12-25 (M23, Clear and honest; the user agreed): Change a piece from level 3, and the new words by mouse (AC-M23-57).
+ import { expect, test, type Page } from '@playwright/test';
+ import { byTestId, design, editor, useTestBuild } from '../../support/game';
+ import { openFreeBuild } from '../../support/free-build';
+@@ -14,7 +15,7 @@ import { kept, RIVER, savedRecord } from '../m17/support/engineer';
+ import { focused, toResult } from '../m20/support/test-run';
+ import { bottom, contextOf, controlBoxes, expectSame, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, right, type View } from '../m20/support/toolbar';
+ import { box, cameraOf, cutOffIn, inside, moving, openLevelAs, outlined, seenKey, wait, words } from './support/page';
+-import { FIXES, SLICE_2, WORDS } from './support/words';
++import { FIXES, say, SLICE_2, WORDS } from './support/words';
+ 
+ const build = useTestBuild();
+ const HELP = SLICE_2.help;
+@@ -126,9 +127,9 @@ test.describe('laptop', () => {
+     for (const [id, tips, stuff] of [
+       ['first-crossing', 2, 2],
+       ['wider-gap', 4, 2],
+-      ['stronger-stuff', 4, 3],
+-      [RIVER, 6, 3],
+-      ['stone-arch', 6, 5],
++      ['stronger-stuff', 5, 3],
++      [RIVER, 7, 3],
++      ['stone-arch', 7, 5],
+     ] as const) {
+       await openLevelAs(page, build.url(), LAPTOP, id, { seen: `demo,${id}` });
+       await byTestId(page, 'help-button').click();
+@@ -139,13 +140,13 @@ test.describe('laptop', () => {
+         expect(list, `${id}: ${tab}`).toHaveLength(met + (more ? 1 : 0));
+         list.slice(0, met).forEach((text, i) => {
+           const [, title, line] = all[i];
+-          expect(text.replace(` ${WORDS.unlocked}`, ''), `${id}: ${tab}`).toBe(`${title} ${line}`);
++          expect(text.replace(` ${WORDS.unlocked}`, ''), `${id}: ${tab}`).toBe(`${title} ${say(line, false)}`);
+           expect(text.includes(WORDS.unlocked), `${title}: only steel, cable and stone say "Unlocked"`).toBe(['Steel', 'Cable', 'Stone'].includes(title));
+         });
+         if (more) expect(list[met], `${id}: the next one`).toBe(HELP.later);
+         expect(await byTestId(page, 'help-item').locator('svg').count(), `${id}: each with its picture`).toBe(met);
+         const text = await words(page, 'help');
+-        for (const [, , line] of all.slice(met)) expect(text, `${id}: nothing is given away`).not.toContain(line);
++        for (const [, , line] of all.slice(met)) expect(text, `${id}: nothing is given away`).not.toContain(say(line, false));
+       }
+       await byTestId(page, 'help-close').click();
+     }
+diff --git a/tests/acceptance/m23/size-help-me-fix.spec.ts b/tests/acceptance/m23/size-help-me-fix.spec.ts
+index 34a387d..4f982f3 100644
+--- a/tests/acceptance/m23/size-help-me-fix.spec.ts
++++ b/tests/acceptance/m23/size-help-me-fix.spec.ts
+@@ -1,20 +1,8 @@
+-// "Help me fix it": the single file stays small (AC-M23-51). No page is opened.
+-//
+-// Contract: dist-single/bridge-game.html is at most 4,500 bytes larger than before it, and within AC-M14-27's overall limit. Once this has merged, only
+-// the overall limit is kept (docs/TESTING.md §6, "Size limits").
+-// Revised 2026-12-25 (Help; the user agreed): BEFORE is the new Help (claude/bridge-help, 4960924), 447,501 bytes, which this is built on. It was
+-// 445,624, `main` at 459eccc.
+-// Revised 2026-12-25 (S2 merged, #129): BEFORE is main 6946b42 with the new Help (4960924), measured the same way, 450,468 bytes.
+-import fs from 'node:fs';
+-import { expect, test } from '@playwright/test';
+-import { requireBuild } from '../../support/builds';
++// "Help me fix it": it's in the single file, which stays within the overall limit (AC-M23-51). No page is opened.
++// Revised 2026-12-25 (M23, Clear and honest): it has merged, so its own growth limit (4,500 bytes) goes (docs/TESTING.md §6, "Size limits").
++import { test } from '@playwright/test';
+ import { expectWithinSizeLimit } from '../../support/size';
+ 
+-const BEFORE = 450_468;
+-const GROWTH = 4_500;
+-
+-test('AC-M23-51: bridge-game.html, with Help me fix it in it, is at most 4,500 bytes larger, and within the overall limit', () => {
++test('AC-M23-51: bridge-game.html, with Help me fix it in it, is within the overall limit', () => {
+   expectWithinSizeLimit(['fix-panel', 'fix-note', 'Help me fix it']);
+-  const bytes = fs.statSync(requireBuild('single')).size;
+-  expect(bytes - BEFORE, `${bytes} bytes: how much larger than before`).toBeLessThanOrEqual(GROWTH);
+ });
+diff --git a/tests/acceptance/m23/support/fix.ts b/tests/acceptance/m23/support/fix.ts
+index 13de5f5..5404781 100644
+--- a/tests/acceptance/m23/support/fix.ts
++++ b/tests/acceptance/m23/support/fix.ts
+@@ -12,7 +12,7 @@ export type Row = keyof (typeof FIX)['rows'];
+ 
+ interface Words {
+   strip: { name: string; steps: Record<Step, string>; back: string; close: string; ok: string };
+-  more: { where: string; hint: string; forces: string; physics: string; again: string };
++  more: { where: string; hint: string; nextHint: string; hints: string; forces: string; physics: string; again: string };
+   guide: string;
+   rows: Record<
+     | 'piece' | 'road' | 'support' | 'stonePulled' | 'stoneCrushed' | 'slack' | 'bareRoad' | 'looseTops' | 'folded' | 'gap' | 'roadEnd' | 'notRoad' | 'tilt' | 'slope' | 'step' | 'stuck' | 'timeout' | 'other',
+@@ -23,7 +23,7 @@ interface Words {
+   noSupport: string;
+   list: { stronger: string; taller: string; support: string; none: string };
+   budget: { title: string; cheaper: string; fewer: string };
+-  where: Record<'piece' | 'support' | 'joints' | 'place' | 'none' | 'budget', [string, string]>;
++  where: Record<'piece' | 'slack' | 'support' | 'joints' | 'place' | 'none' | 'budget', [string, string]>;
+   /** The new titles, by rule or rule/variant. */
+   why: Record<string, string>;
+   whyBudget: [string, string];
+diff --git a/tests/fixtures/m19/hint-wording.json b/tests/fixtures/m19/hint-wording.json
+index d05a863..b38d0e6 100644
+--- a/tests/fixtures/m19/hint-wording.json
++++ b/tests/fixtures/m19/hint-wording.json
+@@ -24,7 +24,7 @@
+     "stronger-stuff": {
+       "text": [
+         "There's only 1 m of room above the road, so this bridge has to be low. Start with the road and a row of triangles, then test it to see which pieces give way.",
+-        "Wood along the top can't take the squeeze here. Steel is stronger but costs more, so use it only in the middle of the top, where the squeeze is hardest."
++        "Wood along the top can't take the squeeze here. Steel is stronger but costs more, so use it only where wood isn't enough."
+       ],
+       "why": [
+         "A low bridge is squeezed much harder along its top than a tall one.",
+diff --git a/tests/fixtures/m23/fix-words.json b/tests/fixtures/m23/fix-words.json
+index 4dc4bb8..83eaa1a 100644
+--- a/tests/fixtures/m23/fix-words.json
++++ b/tests/fixtures/m23/fix-words.json
+@@ -1,6 +1,6 @@
+ {
+   "strip": { "name": "Help me fix it", "steps": { "try": "Try this", "where": "Where", "why": "Why", "rewatch": "Rewatch" }, "back": "Back to build", "close": "Close", "ok": "Got it" },
+-  "more": { "where": "Show me where", "hint": "Show me a hint", "forces": "Open Force Analysis", "physics": "The physics", "again": "Play again" },
++  "more": { "where": "Show me where", "hint": "Show me a hint", "nextHint": "Show me the next hint", "hints": "See my hints again", "forces": "Open Force Analysis", "physics": "The physics", "again": "Play again" },
+   "guide": "Close! Press Help me fix it to see what to try.",
+   "rows": {
+     "piece": ["{line}", "What could make it stronger there?", "Make it stronger there", "Try {list}."],
+@@ -27,10 +27,11 @@
+   "budget": { "title": "It holds! Now make it cheaper", "cheaper": "Try cheaper materials, or fewer pieces.", "fewer": "Try fewer pieces." },
+   "where": {
+     "piece": ["This piece gave way", "It's marked on your bridge. Force Analysis shows how hard the others work."],
++    "slack": ["A cable went slack, then this piece gave way", "It's marked on your bridge. Force Analysis shows how hard the others work."],
+     "support": ["This support carried too much", "It's marked on your bridge."],
+     "joints": ["These joints can move", "They're marked on your bridge."],
+     "place": ["Here's where it went wrong", "It's marked on your bridge."],
+-    "none": ["Look for the reddest pieces", "Force Analysis shows how hard each one works."],
++    "none": ["Nothing gave way", "Rewatch shows where the traffic stopped."],
+     "budget": ["Look for the palest pieces", "Force Analysis shows which ones hardly work."]
+   },
+   "why": {
+diff --git a/tests/fixtures/m23/words.json b/tests/fixtures/m23/words.json
+index 8d008c7..5221c3b 100644
+--- a/tests/fixtures/m23/words.json
++++ b/tests/fixtures/m23/words.json
+@@ -46,13 +46,14 @@
+       ["first-crossing", "Triangles", "They can't fold. Join their tops too"],
+       ["wider-gap", "Build taller", "Over a longer gap, a taller bridge is stronger"],
+       ["wider-gap", "Mirror", "Builds both sides at once"],
++      ["stronger-stuff", "Change a piece", "Press Select, tap a piece, then a material. Undo puts it back"],
+       ["soft-ground", "Building below", "Prop the road from lower supports"],
+-      ["river-crossing", "Piers", "Supports you can buy"]
++      ["river-crossing", "Piers", "If you want one, tap its price tag. Build up from it. Erase sells it back"]
+     ],
+     "materials": [
+       ["first-crossing", "Road", "The only one wheels can roll on"],
+       ["first-crossing", "Wood", "Light and cheap"],
+-      ["stronger-stuff", "Steel", "Stronger and dearer than wood"],
++      ["stronger-stuff", "Steel", "Much stronger than wood, at three times the price and weight. You can mix them"],
+       ["cable-stays", "Cable", "Pulls, but never pushes"],
+       ["stone-arch", "Stone", "Strong when it's squeezed"]
+     ],
+@@ -75,7 +76,7 @@
+         "Build": "Choose where a piece starts, then where it ends",
+         "Lay road": "Lays the whole road in one go",
+         "Mirror": "Builds both sides at once",
+-        "Select": "Pick a piece, or drag a joint to move it"
++        "Select": "Tap a piece to change its material, or drag a joint to move it"
+       },
+       "Put things right": {"Undo": "Takes back the last thing you did", "Redo": "Brings it back again", "Erase": "Removes the piece you choose", "Clear": "Starts the bridge again. Undo brings it back"},
+       "Check, and get help": {
+@@ -94,8 +95,8 @@
+       "title": "You earned the engineer's badge!",
+       "text": "You matched our engineer: a bridge that holds, for the least money.",
+       "first": "You built it for as little as our engineer did. Every level has a badge: can you match the engineer again?",
+-      "next": "Next",
+-      "great": "Great"
++      "next": "See what's new",
++      "great": "Got it"
+     },
+     "earned": {
+       "steel": {"title": "Well done! You've unlocked steel.", "text": "It's much stronger than wood, and it's yours from now on. Try it on the next level."},
+diff --git a/tests/integration/builder-input.test.ts b/tests/integration/builder-input.test.ts
+index e233658..f24cd8a 100644
+--- a/tests/integration/builder-input.test.ts
++++ b/tests/integration/builder-input.test.ts
+@@ -62,7 +62,7 @@ describe('BuilderInput + Builder + Editor', () => {
+     expect(game.builder.info().preview).toEqual({ to: { x: 2.5, y: 0 }, valid: false, reason: 'Max length 2.0 m' });
+     click(2.5, 0);
+     expect(game.editor.design.members).toHaveLength(0);
+-    expect(game.builder.message?.text).toBe('Max length 2.0 m');
++    expect(game.builder.message?.text).toBe('Max length 2.0 m. Put a joint inside the circle first, then go on from it.'); // M23 revision (AC-M23-55)
+   });
+ 
+   it('snaps to an existing joint within 12 px', () => {
+diff --git a/tests/unit/scoring/engineer.test.ts b/tests/unit/scoring/engineer.test.ts
+index eb58c78..f938f7d 100644
+--- a/tests/unit/scoring/engineer.test.ts
++++ b/tests/unit/scoring/engineer.test.ts
+@@ -13,7 +13,9 @@ describe('hasBadge (AC-M17-35)', () => {
+ 
+ describe('engineerText (AC-M17-36)', () => {
+   it('gives the gap from your best, then the badge earned, then the badge', () => {
+-    expect(engineerText(6212, 3, false, 6392, 6392)).toBe("$180 more than our engineer's bridge. Match it to earn the engineer's badge.");
++    // M23 revision (Clear and honest): when this pass isn't your best, it says so (AC-M23-59).
++    expect(engineerText(6212, 3, false, 6392, 6392, 6500)).toBe("Your best is $180 more than our engineer's bridge. Match it to earn the engineer's badge.");
++    expect(engineerText(6212, 3, false, 6392, 6392, 6392)).toBe("$180 more than our engineer's bridge. Match it to earn the engineer's badge.");
+     expect(engineerText(6212, 3, false, 6392, 6212)).toBe("Engineer's badge earned!");
+     expect(engineerText(6212, 3, false, 6212, 6212)).toBe("Engineer's badge");
+   });
