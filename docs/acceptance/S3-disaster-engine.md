@@ -1,10 +1,10 @@
 # S3: the disaster engine (phase 1, slice A+B)
 
-**Criteria draft for the user's review · 2026-12-25 · one set of criteria, two PRs.** Plan: [phase1-plan.md](../sandbox/phase1-plan.md). Architecture: [2026-12-sandbox-phase1-steps.md](../architecture/2026-12-sandbox-phase1-steps.md) part 2, including the main lane's review. Evidence: [destroy-evidence.md](../design/sandbox-disasters/round-2/destroy-evidence.md).
+**Criteria draft for the user's review · 2026-12-25 (revised after the main lane's review the same day) · one set of criteria, two PRs.** Plan: [phase1-plan.md](../sandbox/phase1-plan.md). Architecture: [2026-12-sandbox-phase1-steps.md](../architecture/2026-12-sandbox-phase1-steps.md) part 2, including the main lane's review. Evidence: [destroy-evidence.md](../design/sandbox-disasters/round-2/destroy-evidence.md).
 
 This slice adds earthquakes to the simulation, and replay and drawing of them. **Nothing a player can reach changes**: no screen, button or wording you can see without a disaster run. Destroy it (S4) uses it next.
 
-- **PR A (the simulation seam):** AC-S3-01 to 07. The main lane reviews it. It can start now.
+- **PR A (the simulation seam):** AC-S3-01 to 07. The main lane reviews it. It can be built now, but **it merges only after the size raise**, like everything of ours: `main` with Force Analysis has no room for it.
 - **PR B (replay and drawing):** AC-S3-08 and 09. It starts from `main` after Force Analysis (`codex/force-analysis-build`) merges, because both change `src/replay/frame.ts`. The main lane reviews it.
 - AC-S3-10 (size) applies to both.
 
@@ -43,7 +43,7 @@ This slice adds earthquakes to the simulation, and replay and drawing of them. *
 - **AC-S3-05** `[Logic]` **Disaster damage has its own cause.** In a run with events:
   - Every `FailureInfo` carries `event: { kind, strength, acting }`. `acting` says whether the ground was shaking at that moment; `false` means the damaged bridge gave way after the shake stopped.
   - `loadCase` still says truthfully where the vehicle was (`self-weight` or `vehicle`), with its position.
-  - `SimResult` carries the same cause even when no piece broke, for example when the vehicle left the road or the run timed out.
+  - `SimResult` carries the same cause even when no piece broke, for example when the vehicle left the road or the run timed out. Then `acting` is judged at the outcome's own time.
   - Static analysis (Force Analysis's solver) is never given events.
 
 - **AC-S3-06** `[Logic]` **Messages say what happened, and never blame the bridge's own weight.** For a run with events, the "What happened" sentence adds when it happened, after today's figures:
@@ -56,7 +56,8 @@ This slice adds earthquakes to the simulation, and replay and drawing of them. *
   - No sentence says "the bridge's own weight".
   - The static-estimate sentence ("Force Analysis … shows …%") is left out.
   - No sentence names a piece to change or an amount.
-  - A test lists which diagnosis rules may speak for an event run. The cable-slack rule (which reads the ordinary static analysis) does not match.
+  - **The longer explanations (why and physics) are replaced by one event version.** Today's text assumes ordinary loads (for example, anchor-pullout's "the bridge's weight and the vehicle's push", and bottom-chord-tension's and anchor-pullout's advice that a taller or lighter bridge would do better). The event version reads: "The earthquake shook the ground under the supports while the bridge was carrying the car. A bridge that is fine for ordinary traffic can still break when the ground moves." It gives no advice on what to build.
+  - A test lists which diagnosis rules may speak for an event run, covering the "What happened" line, the why and physics text, and any advice. The cable-slack rule (which reads the ordinary static analysis) does not match.
   - See it's target carries `disaster: true` (shown in S4).
   - Ordinary runs keep exactly today's words.
 
@@ -69,7 +70,7 @@ This slice adds earthquakes to the simulation, and replay and drawing of them. *
 - **AC-S3-08** `[Logic]` **A disaster can be replayed.** Replay runs no simulation, so for a run with events:
   - Each recorded frame has an optional `event` field: the ground offset, its acceleration and `acting`.
   - The break frame is recorded with its cause, so replay and Force Analysis can mark the disaster moment.
-  - A long session keeps only its last 20 s (1,200 frames), and the oldest frames go first.
+  - A long session keeps only its last 20 s (1,200 frames), and the oldest frames go first. **The first break's frame, with its forces, is always kept, whatever its age,** so "From your test" and the disaster moment still work.
   - An ordinary run's replay frames have no `event` key and are identical to today's.
 
 - **AC-S3-09** `[Browser]` **A disaster is drawn.** In a replay of an earthquake run, the ground, supports and road ends are drawn moved by the recorded offset at each frame, and stepping or scrubbing shows the same picture for the same frame. Ordinary test and replay drawing is unchanged: same canvas pixels at the same frames as before this slice. With Reduce Motion, the offset is still drawn, but no extra shake is added to the camera.
@@ -78,12 +79,12 @@ This slice adds earthquakes to the simulation, and replay and drawing of them. *
 
 ## Re-tests
 
-- **PR A:** lint, typecheck, `npm test`, `npm run test:determinism`, `--only M5,M9,M13,M14,M18,M23`, plus `calibrate-check`, `lessons` and the size test once each.
+- **PR A:** lint, typecheck, `npm test`, `npm run test:determinism`, `--only M5,M9,M13,M14,M18,M23`, plus `calibrate-check`, `lessons` and the size test once each. Once Force Analysis is in, add `--only M4`, as its views read the failure.
 - **PR B:** `--only M7,M14,M19,M23`.
 
 ## Questions for the user
 
 1. **Milestone name:** "S3" for this slice, then S4 Destroy it, S5 the monster, S6 the landing and S7 from the campaign? *Recommend yes.*
-2. **The wording in AC-S3-06,** above? *Recommend approving it as drafted.* Each line is today's sentence plus "during the earthquake" or "after the earthquake stopped".
+2. **The wording in AC-S3-06,** above? *Recommend approving it as drafted.* Each line is today's sentence plus "during the earthquake" or "after the earthquake stopped". The longer explanation is replaced by the one event version, with no advice on what to build.
 3. **The thin-margin guard in AC-S3-04:** fail below 470 of 480 press frames at Severe? *Recommend yes.* It catches a small physics change that would quietly stop the starter falling. The first press is always frame 0 anyway, because the car waits.
 4. **Phase 1's share of 30,000** (AC-S3-10)? *Recommend yes,* from the measured 26,074.
