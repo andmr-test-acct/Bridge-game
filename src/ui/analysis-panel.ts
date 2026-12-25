@@ -6,7 +6,9 @@ import type { Game } from '../game';
 import type { LoadCase } from '../physics/static/analyse';
 import type { Camera } from '../render/camera';
 import { setText } from './set-text';
-import { el } from './dom';
+import { button, el } from './dom';
+import { iconise } from './chrome';
+import { FORCES_VIEWS, FORCES_WORDS as W } from '../learning/forces';
 
 const LOAD_CASES: [LoadCase, string][] = [
   ['self-weight', 'Self-weight'],
@@ -105,13 +107,81 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
 
   const tooltip = el('div', { 'data-testid': 'member-tooltip', class: 'tooltip member-tooltip' });
   const anchorLabels = el('div', { class: 'anchor-labels' });
-  root.append(bar, fbd, tooltip, anchorLabels);
+  root.append(bar, tooltip, anchorLabels);
+
+  // The strip (M23, AC-M23-64): two simple views, and everything above under All the forces.
+  const strip = el('section', { class: 'forces-panel', 'data-testid': 'forces-panel', 'aria-label': W.name });
+  const tabs = FORCES_VIEWS.map((v, i) => button(`forces-${v}`, W.views[i], () => view().setView(v)));
+  const close = iconise(button('forces-close', W.close, () => view().setOpen(false)));
+  const head = el('div', { class: 'forces-head' });
+  const source = el('span', { class: 'forces-source', 'data-testid': 'forces-source' });
+  head.append(el('b', {}, W.name), ...tabs, el('i'), source, close);
+  const said = el('div', { class: 'sr', 'aria-live': 'polite' });
+  const title = el('h2', { 'data-testid': 'forces-title' });
+  const words = el('p', { 'data-testid': 'forces-text' });
+  const lines = el('div');
+  const stone = stoneLegend.cloneNode(true) as HTMLElement; // today's line, in the second view too
+  stone.removeAttribute('data-testid');
+  lines.append(title, words, stone);
+  const gauge = el('div', { class: 'forces-scale', 'data-testid': 'forces-scale', 'aria-hidden': 'true' });
+  gauge.innerHTML = '<i data-testid="forces-scale-limit"></i><b data-testid="forces-scale-pointer"></b>';
+  const pointer = gauge.lastElementChild as HTMLElement;
+  const key = el('div', { class: 'forces-key', 'data-testid': 'forces-key' });
+  const simple = el('div', { class: 'forces-body' });
+  simple.append(lines, gauge, key);
+  const all = el('div', { class: 'forces-all' });
+  strip.append(head, simple, all, said);
+  root.append(strip);
+  let keyFor = '';
+  const updateStrip = () => {
+    const f = view().forces();
+    strip.hidden = !f;
+    // The compare view keeps the bar across the top.
+    if (game.compareOpen) {
+      if (bar.parentElement !== root) root.append(bar);
+    } else if (bar.parentElement !== all) all.append(bar, fbd);
+    if (!f) return void setText(said, '');
+    FORCES_VIEWS.forEach((v, i) => {
+      tabs[i].setAttribute('aria-pressed', String(v === f.view));
+      tabs[i].disabled = f.moving && v !== f.view && !view().moment;
+    });
+    // While it can move, the load case stays: another one may hold (cables that go slack).
+    const detailed = f.view === 'all';
+    const full = detailed && !f.moving;
+    strip.classList.toggle('all', detailed);
+    simple.hidden = full;
+    all.hidden = !detailed;
+    source.hidden = f.moving;
+    source.style.borderStyle = f.source === 'test' ? 'solid' : 'dashed';
+    setText(source, f.source === 'test' ? W.test : W.estimate);
+    setText(title, f.title);
+    if (words.innerHTML !== f.text) words.innerHTML = f.text;
+    const hard = f.view === 'hard';
+    gauge.hidden = !hard || f.moving;
+    pointer.hidden = f.share === null;
+    pointer.style.left = `${Math.min(1.1, f.share ?? 0) * 90.9}%`;
+    key.hidden = f.moving;
+    stone.hidden = hard || f.moving || !game.level.materials.includes('masonry');
+    if (keyFor !== f.view) {
+      keyFor = f.view;
+      // A swatch for each colour; near the limit it's striped.
+      key.innerHTML = (hard ? W.hardKey : W.pullKey)
+        .map(([k, words, ...colours]) => `<span data-key="${k}">${colours.map((c) => `<i style="background:${c}"></i>`).join('')}${words}</span> `)
+        .join('');
+    }
+    // Read out when a piece is picked, not while the mouse passes over others.
+    const spoken = f.picked && hovering() ? view().forces(false)! : f;
+    setText(said, (f.moving || (!detailed && f.picked)) ? `${spoken.title} ${spoken.text.replace(/<\/?b>/g, '')}` : '');
+    if (view().simple && (f.picked || hovering())) game.tour.seen = true;
+  };
+  const hovering = () => game.builder.pointerType !== 'touch' && !!game.builder.hoveredMember();
 
   let fbdSig = '';
   const update = () => {
     const v = view();
     const info = v.info();
-    bar.hidden = !info.open;
+    updateStrip();
+    bar.hidden = !info.open || view().simple;
     if (select.value !== info.loadCase) select.value = info.loadCase;
     // An unstable design has no solution to show: only the load case and the warning (AC-M13-25).
     const unstable = info.stable === false;
@@ -126,7 +196,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     if (Number(slider.value) !== info.vehiclePosition) slider.value = String(info.vehiclePosition);
     setText(sliderLabel, info.positionText);
     setText(message, info.message ?? '');
-    message.hidden = !info.message;
+    message.hidden = !info.message || !game.compareOpen; // the strip says it itself
     setText(explainer, info.open && !unstable ? v.explainer() : '');
     for (const [mode, b] of modeButtons) b.setAttribute('aria-pressed', String(info.colourMode === mode));
     const max = v.maxUtilisation;
@@ -199,7 +269,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     const b = game.builder;
     const touch = b.pointerType === 'touch';
     const tapped = touch && b.selection?.kind === 'member' ? b.selection.id : null;
-    const hovered = info.open && info.stable ? (touch ? tapped : b.hoveredMember()) : null;
+    const hovered = info.open && info.stable && !v.simple ? (touch ? tapped : b.hoveredMember()) : null;
     const mi = hovered ? v.memberInfo(hovered) : null;
     const where = touch && hovered ? memberMidpoint(hovered) : b.pointer?.world;
     if (mi && where) {
@@ -235,6 +305,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     update,
     dispose() {
       bar.remove();
+      strip.remove();
       fbd.remove();
       tooltip.remove();
       anchorLabels.remove();

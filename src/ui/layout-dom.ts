@@ -2,12 +2,10 @@
 // Each panel keeps its own content and visibility (`hidden`); this module only reads which are showing, measures the
 // few that set their own height, and gives every panel its place. DOM.
 import type { Game } from '../game';
-import { layoutRects, RAIL_TAB, type Layout, type OpenState, type Rect } from './layout';
+import { layoutRects, BAND_INSET as INSET, RAIL_TAB, type Layout, type OpenState, type Rect } from './layout';
 import { setIcon, setLabel } from './chrome';
 import { el } from './dom';
 
-/** Space between a band panel and the edge of the band (px). */
-const INSET = 6;
 /** The result panel is at most this wide. Wide enough that a wider system font (CI uses DejaVu Sans) still fits its text and buttons in the band. */
 const RESULT_MAX_W = 680;
 
@@ -89,7 +87,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     const rail = q('.left-rail');
     const noteOrHints = building && (!!q('.level-note:not([hidden])') || shown(q('[data-testid="hint-panel"]')));
     const fix = q('[data-testid="fix-panel"]');
-    const fbd = q('[data-testid="fbd-panel"]');
+    const forces = q('[data-testid="forces-panel"]');
     const result = q('[data-testid="result-panel"]');
     const replay = q('[data-testid="replay-bar"]');
 
@@ -104,7 +102,8 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
       }
     }
     let anaH = 0;
-    const anaOn = building && shown(analysis);
+    const anaOn = building && game.compareOpen && shown(analysis);
+    if (!anaOn && analysis?.style.top) analysis.removeAttribute('style');
     if (analysis && anaOn) {
       analysis.style.left = '0px';
       analysis.style.width = `${viewport.width}px`;
@@ -113,17 +112,19 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     }
 
     const railState: OpenState['leftRail'] = !noteOrHints ? 'closed' : rail?.dataset.collapsed === 'true' ? 'collapsed' : 'open';
-    const base: OpenState = { topBarHeight: topH, analysisBarHeight: anaH, leftRail: railState, rightRail: false, bandHeight: 0 };
+    const forcesOn = building && shown(forces);
+    const base: OpenState = {
+      topBarHeight: topH, analysisBarHeight: anaH, leftRail: railState, rightRail: false, bandHeight: 0,
+      forces: forcesOn ? (game.analysis.simple ? 'simple' : 'all') : undefined,
+    };
 
-    // The bottom band: the free body diagram at its left, then the result panel, the replay bar or Help me fix it.
+    // The bottom band: Force Analysis's strip, the result panel, the replay bar or Help me fix it.
     const band = layoutRects(viewport, base).regions.find((r) => r.id === 'bottom-band')!.rect;
-    const fbdOn = building && shown(fbd);
     const resultOn = building && shown(result);
     const replayOn = building && shown(replay);
     const fixOn = building && shown(fix);
     let bandH = 0;
-    const fbdW = fbdOn ? Math.min(300, band.width - 2 * INSET) : 0;
-    const restX = band.x + INSET + (fbdOn ? fbdW + INSET : 0);
+    const restX = band.x + INSET;
     const restW = Math.max(0, band.x + band.width - INSET - restX);
     const measure = (e: HTMLElement, w: number) => {
       e.style.width = `${w}px`;
@@ -132,9 +133,9 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
       return e.offsetHeight;
     };
     // Measuring sets a panel to its natural height, which resets its scroll position; put it back afterwards.
-    const scrolls = [fbd, result, replay, fix].map((e) => [e, e?.scrollTop ?? 0] as const);
+    const scrolls = [forces, result, replay, fix].map((e) => [e, e?.scrollTop ?? 0] as const);
     const heights: number[] = [];
-    if (fbdOn) heights.push(measure(fbd!, fbdW));
+    if (forcesOn) heights.push(measure(forces!, restW));
     if (resultOn) heights.push(measure(result!, Math.min(RESULT_MAX_W, restW)));
     if (replayOn) heights.push(measure(replay!, restW));
     if (fixOn) heights.push(measure(fix!, restW));
@@ -162,7 +163,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
       e.style.height = 'auto';
       e.style.maxHeight = `${maxH}px`;
     };
-    if (fbdOn) put(fbd!, band.x + INSET, fbdW);
+    if (forcesOn) put(forces!, restX, restW);
     if (resultOn) put(result!, restX, Math.min(RESULT_MAX_W, restW));
     if (replayOn) put(replay!, restX, restW);
     if (fixOn) {
