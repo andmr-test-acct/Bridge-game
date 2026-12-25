@@ -1,0 +1,1090 @@
+Rough draft, for the look and the size only: not to be merged. Against 658552d; apply with "git apply". Its outlines are out of date: only the piece that broke is outlined, and nothing in Build (AC-M23-45, 48).
+Also not as the criteria say: Show me a hint gives one hint, not both; the line after a fall is a stand-in; keyboard focus, and the hint offer after three falls, are missing. No tests.
+
+diff --git a/src/app.ts b/src/app.ts
+index c296c83..59ffccb 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -26,7 +26,7 @@ import { mountIntroPanel, type IntroPanel } from './ui/intro-panel';
+ import { mountDemoPanel, type DemoPanel } from './ui/demo-panel';
+ import { mountHelpPanel, type HelpPanel } from './ui/help-panel';
+ import { mountClearDialog, type ClearDialog } from './ui/clear-dialog';
+-import { mountExplainPanel, type ExplainPanel } from './ui/explain-panel';
++import { mountExplainPanel, type ExplainPanel } from './ui/fix-panel';
+ import { mountCompareView, type CompareView } from './ui/compare-view';
+ import { mountScreens, type Screens } from './ui/screens';
+ import { mountBridgeCard, type BridgeCardView } from './ui/bridge-card';
+diff --git a/src/game.ts b/src/game.ts
+index a5ac5f0..4d9db64 100644
+--- a/src/game.ts
++++ b/src/game.ts
+@@ -14,7 +14,8 @@ import type { Scene } from './core/scene';
+ import { ALL_LEVELS, PACKS, levelOpen, packOf, packOpen, packProgress } from './levels/packs';
+ import { CLEARED_MESSAGE, CLEAR_STRUCTURE_MESSAGE, HINT_COUNT, LOADED_MESSAGE, type GuideKind } from './learning/hints';
+ import { compareFigures, materialComparison, type CompareFigures, type MaterialComparison } from './learning/compare';
+-import { diagnose, type Diagnosis, type Focus } from './learning/diagnosis';
++import type { Diagnosis, Focus } from './learning/diagnosis';
++import { cheaper, fixHelp, type FixHelp } from './learning/fix';
+ import { finishes, GUIDE_LEVEL, guideStep, type GuideStep, type LastResult } from './learning/guide';
+ import { BELOW_LEVEL, forPointer, introOf, unlockAfter, WORDS, type Intro } from './learning/intros';
+ import { guideParts, referenceOf } from './learning/solution';
+@@ -210,8 +211,15 @@ export class Game {
+   private selected: string | null = null;
+   // ---- explanations (M9). None of it is saved. ----
+   /** The open side panel's card, or null while it is closed (AC-M9-13). */
+-  explanation: Diagnosis | null = null;
+-  private explainedKey = '';
++  fix: FixHelp | null = null;
++  fixStep = 0;
++  get fixExact(): boolean {
++    return this.losses > 1;
++  }
++  fixNote: readonly [string, string] | null = null;
++  get explanation(): Diagnosis | null {
++    return this.fix?.diagnosis ?? null;
++  }
+   /** What See it marks in Build, or null (AC-M9-14). */
+   focus: Focus | null = null;
+   private focusSelection: string | null = null;
+@@ -314,7 +322,7 @@ export class Game {
+   startTest(): void {
+     if (this.test || this.screen !== 'build') return;
+     this.closeCompare();
+-    this.explanation = null;
++    this.fix = this.fixNote = null;
+     this.focus = null;
+     this.demoAsked = false;
+     this.beforeTest = { analysisOpen: this.analysis.open, kept: this.keeper?.save() };
+@@ -341,7 +349,7 @@ export class Game {
+     // The explanation side panel stays open through every way back to Build that stays on the level (AC-M9-13, decision 15),
+     // except while the guide is showing: it would cover the bridge and its marks (AC-M19-18).
+     if (this.tour.won) this.tour = { seen: this.tour.seen }; // the finished guide goes with its result
+-    if (this.tourOn) this.explanation = null;
++    this.fix = null;
+     const before = this.beforeTest;
+     this.beforeTest = null;
+     if (before) {
+@@ -862,37 +870,29 @@ export class Game {
+ 
+   /** The last test was lost, so Explain is offered (decision 7: never after a pass). */
+   get canExplain(): boolean {
+-    return !!this.test && !!this.result && this.result.outcome === 'lose';
++    return !!this.test && !!this.result && !this.result.passed;
+   }
+ 
+   /** Open the side panel with the card for the last test. */
+   explain(): void {
+     if (!this.canExplain || this.explanation || !this.test) return;
+     const t = this.test;
+-    this.explanation = diagnose({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles: t.sim.vehicles.map((v) => ({ id: v.id, state: v.state })) });
+-    this.explainedKey = designKey(t.design);
++    this.fix = (this.result!.outcome === 'win' ? cheaper : fixHelp)({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles: t.sim.vehicles.map((v) => ({ id: v.id, state: v.state })) }, this.losses > 1, this.result!.banner!);
++    this.fixStep = 0;
+     this.emit('change');
+   }
+ 
+   closeExplanation(): void {
+-    if (!this.explanation) return;
+-    this.explanation = null;
++    if (!this.fix) return;
++    this.fix = this.replay = null;
+     this.emit('change');
+   }
+ 
+-  /** "About your last test", noting whether the design has changed since. */
+-  get explanationContext(): string {
+-    return designKey(this.editor.design) === this.explainedKey ? 'About your last test' : "About your last test (you've changed the design since)";
+-  }
+-
+   /** See it: leave the result panel or the replay as Back to build does, then set up the card's target. */
+   seeIt(): void {
+     const d = this.explanation;
+     if (!d) return;
+-    if (this.test) {
+-      this.resetTest();
+-      this.explanation = d;
+-    }
++    if (this.test) this.resetTest();
+     const target = d.seeIt;
+     if (target.kind === 'analysis') {
+       this.analysis.setLoadCase(target.loadCase);
+@@ -916,6 +916,47 @@ export class Game {
+     this.emit('change');
+   }
+ 
++  /** Go to a step; Rewatch plays at once. */
++  fixTo(step: number): void {
++    this.fixStep = step;
++    this.replay = null;
++    if (step === 3) this.rewatch();
++    this.emit('change');
++  }
++
++  /** The moment it broke, from a second and a half before, slowly. */
++  rewatch(): void {
++    this.replay = null;
++    this.openReplay();
++    const p = this.replay!['player'] as ReplayView['player'];
++    const at = p.failureFrame ?? Math.round((this.result!.leftRoad?.time ?? p.lastFrame / 60) * 60);
++    p.seek(Math.max(0, at - 90));
++    p.slowMotion();
++    this.rewatchEnd = at;
++  }
++  rewatchEnd = 0;
++
++  /** Back to build, with the tip and its marks left up. */
++  fixBuild(): void {
++    const { tip, marks } = this.fix!;
++    this.leaveResult('back');
++    this.fixNote = tip;
++    this.focus = marks;
++    this.focusSelection = null;
++    this.emit('change');
++  }
++  /** To Build, with the next of the two free hints; never the solution's. */
++  fixHint(): void {
++    this.fixBuild();
++    this.fixNote = null;
++    if (this.hintsRevealed() < 2) this.revealHint();
++    else if (this.hintsCollapsed) this.toggleHints();
++  }
++  dropNote(): void {
++    this.fixNote = this.focus = null;
++    this.emit('change');
++  }
++
+   clearFocus(): void {
+     if (!this.focus) return;
+     this.focus = null;
+@@ -1137,7 +1178,7 @@ export class Game {
+     this.losses = this.building = this.still = 0;
+     this.found = null;
+     this.visitAssisted = false;
+-    this.explanation = null;
++    this.fix = this.fixNote = null;
+     this.focus = null;
+     this.whyOpen = false;
+     if (this.compareOpen) this.closeCompare();
+diff --git a/src/learning/diagnosis/rules/anchor-pullout.ts b/src/learning/diagnosis/rules/anchor-pullout.ts
+index 381553f..c4cf2fc 100644
+--- a/src/learning/diagnosis/rules/anchor-pullout.ts
++++ b/src/learning/diagnosis/rules/anchor-pullout.ts
+@@ -6,15 +6,11 @@ export const anchorPullout: Rule = {
+   matches: (ctx) => ctx.result.failure?.mode === 'anchor_pullout',
+   variant: () => null,
+   card: (ctx) => ({
+-    title: 'A soil anchor pulled out',
++    title: '',
+     what: failureWhat(ctx),
+     why: `The ground let go of the anchor. Soft ground can only grip so hard, and each anchor carries its share of the bridge and the vehicle. More anchors share the load, and a lighter bridge leaves more grip for the vehicle.`,
+     physics: 'Soil can hold only so much. Each soil anchor has a pull-out capacity, the largest force the ground can hold before the anchor comes loose. When the bridge\'s weight and the vehicle\'s push the anchor with more than that, it pulls out and the bridge loses its support.',
+-    fixes: [
+-      'Spread the load over more anchors: join the bridge to the ground at more points.',
+-      'Reduce the load on the anchor: a lighter bridge (wood rather than steel) pushes less on the soil.',
+-      'Reshape the bridge so the members at that anchor carry the load into the ground rather than pulling it out.',
+-    ],
++    fixes: [],
+   }),
+   seeIt: (ctx) => ({ kind: 'analysis', loadCase: ctx.s === null ? 'self-weight' : 'vehicle', s: ctx.s, joint: ctx.result.failure!.anchorId, focus: { kind: 'anchor', ids: [ctx.result.failure!.anchorId!] } }),
+ };
+diff --git a/src/learning/diagnosis/rules/bottom-chord-tension.ts b/src/learning/diagnosis/rules/bottom-chord-tension.ts
+index 18a5bb7..588f24f 100644
+--- a/src/learning/diagnosis/rules/bottom-chord-tension.ts
++++ b/src/learning/diagnosis/rules/bottom-chord-tension.ts
+@@ -37,15 +37,11 @@ export const bottomChordTension: Rule = {
+   matches: isMidSpanBottomChord,
+   variant: () => null,
+   card: (ctx) => ({
+-    title: 'The bottom chord was pulled apart',
++    title: '',
+     what: failureWhat(ctx),
+     why: `The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is pulled hardest. A taller bridge is pulled much less, because its top and bottom are further apart.`,
+     physics: 'A bridge bends under load, and the bending is greatest at mid-span, where it pulls the bottom chord apart. The pull in the chord is roughly the bending moment ÷ depth, so a shallow truss needs a much bigger chord force than a deep one. Once that force passes what the material can take in tension, the chord snaps.',
+-    fixes: withCableFix(ctx, [
+-      'Make the truss deeper: more depth means less force in the chords (but longer diagonals, which cost more and can buckle).',
+-      'Use a stronger chord (steel is stronger, but heavier and dearer).',
+-      'Shorten the span with a pier or a support in the middle, if the level has a place for one.',
+-    ]),
++    fixes: [],
+   }),
+   seeIt: (ctx) => memberTarget(ctx, ctx.result.failure!.memberId!),
+ };
+diff --git a/src/learning/diagnosis/rules/buckling.ts b/src/learning/diagnosis/rules/buckling.ts
+index a18db63..d931d45 100644
+--- a/src/learning/diagnosis/rules/buckling.ts
++++ b/src/learning/diagnosis/rules/buckling.ts
+@@ -6,14 +6,11 @@ export const buckling: Rule = {
+   matches: (ctx) => ctx.result.failure?.mode === 'buckling',
+   variant: () => null,
+   card: (ctx) => ({
+-    title: 'A long member buckled',
++    title: '',
+     what: failureWhat(ctx),
+     why: `A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take: twice as long holds only a quarter as much.`,
+     physics: 'A long, slender member under compression bends sideways before it crushes. The compression it can carry falls with the square of its length (capacity ∝ 1/L²), so a strut twice as long carries only a quarter as much. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.',
+-    fixes: [
+-      'You could shorten it by adding a joint and bracing the middle, so each piece is half as long and carries about four times the load.',
+-      'Use a stiffer material (steel is stronger, but heavier and dearer).',
+-    ],
++    fixes: [],
+   }),
+   seeIt: (ctx) => memberTarget(ctx, ctx.result.failure!.memberId!),
+ };
+diff --git a/src/learning/diagnosis/rules/cable-slack-collapse.ts b/src/learning/diagnosis/rules/cable-slack-collapse.ts
+index 839f1ec..36efc60 100644
+--- a/src/learning/diagnosis/rules/cable-slack-collapse.ts
++++ b/src/learning/diagnosis/rules/cable-slack-collapse.ts
+@@ -33,14 +33,11 @@ export const cableSlackCollapse: Rule = {
+   },
+   variant: () => null,
+   card: (ctx) => ({
+-    title: 'A cable went slack and the bridge collapsed',
++    title: '',
+     what: ctx.result.failure?.memberId ? failureWhat(ctx) : `A cable went slack: cable ${slackCables(ctx)[0]} was asked to push, and the bridge couldn't carry the load without it.`,
+     why: `A cable is like a rope: it can pull, but it can't push. This one was in a place where something had to push, so it went floppy and the bridge lost that support.`,
+     physics: 'A cable can only pull: it goes slack as soon as it is asked to push. Here a cable that needed to act as a strut went slack, so the rest of the bridge lost part of its support and the load took a different path. A cable is only useful where the force on it is a pull.',
+-    fixes: [
+-      'Replace the cable with a wood or steel member, which can push as well as pull (it must then carry the compression without buckling).',
+-      'Reshape the bridge so the cable stays in tension: a cable that hangs from above, or ties two points apart, is pulled rather than pushed.',
+-    ],
++    fixes: [],
+   }),
+   seeIt: (ctx) => {
+     const slack = slackCables(ctx);
+diff --git a/src/learning/diagnosis/rules/deck-overload.ts b/src/learning/diagnosis/rules/deck-overload.ts
+index c96b2f3..5d64def 100644
+--- a/src/learning/diagnosis/rules/deck-overload.ts
++++ b/src/learning/diagnosis/rules/deck-overload.ts
+@@ -13,11 +13,11 @@ export const deckOverload: Rule = {
+   },
+   variant: () => null,
+   card: (ctx) => ({
+-    title: 'The road was overloaded',
++    title: '',
+     what: failureWhat(ctx),
+     why: `The road was helping to hold the bridge up, and it was pulled or pushed harder than it can take. The longer the stretch between supports, and the flatter the bridge beside it, the harder the road has to work.`,
+     physics: 'The road carries part of the bridge\'s pull between its supports, and a chord\'s force grows with the span and shrinks with depth: chord force ≈ bending moment ÷ depth. A long stretch of road with little truss depth beside it takes a big force. When that passes what the road can take, the road member fails.',
+-    fixes: withCableFix(ctx, ['Add supports under the deck, such as a pier, so each stretch of road has a shorter span.', 'Build a deeper truss to carry the deck, which cuts the force in the road.']),
++    fixes: [],
+   }),
+   seeIt: (ctx) => memberTarget(ctx, ctx.result.failure!.memberId!),
+ };
+diff --git a/src/learning/diagnosis/rules/generic.ts b/src/learning/diagnosis/rules/generic.ts
+index a1df38b..0fea9ee 100644
+--- a/src/learning/diagnosis/rules/generic.ts
++++ b/src/learning/diagnosis/rules/generic.ts
+@@ -19,28 +19,28 @@ export const generic: Rule = {
+     const stone = stoneVariant(ctx);
+     if (f?.memberId && stone === 'stone-pulled') {
+       return {
+-        title: 'Stone is weak when pulled',
++        title: '',
+         what: failureWhat(ctx),
+         why: 'In this game, stone can take a small pull, but its limit is low. In Force Analysis, red stone is squeezed and happy; blue stone is stretched. Keep the blue pieces few and short.',
+         physics:
+           'Masonry is strong in compression and weak in tension: mortar and the grip between blocks resist only a small pull. An arch is shaped so the load runs down and out along it to the supports, keeping the stones in compression. A frame that hangs from the road, like a truss under it, needs some parts to pull.',
+-        fixes: ['Shape the stone into an arch from ledge to ledge, so the load pushes down and out along it.', 'Rest the road on the arch, so the weight presses on the stone instead of hanging from it.'],
++        fixes: [],
+       };
+     }
+     if (f?.memberId && stone === 'stone-crushed') {
+       return {
+-        title: 'A stone piece was crushed',
++        title: '',
+         what: failureWhat(ctx),
+         why: 'This piece was squeezed harder than stone can take. A deeper arch, or more pieces sharing the load, squeezes each one less.',
+         physics:
+           'A member in compression is being squeezed, and it broke because it was squeezed harder than stone can take. How hard each piece is squeezed depends on the shape of the arch as well as on the load: a deeper arch pushes less hard.',
+-        fixes: ['Make the arch deeper, so it pushes less hard.', 'Add pieces so the load is shared.'],
++        fixes: [],
+       };
+     }
+     if (f?.memberId) {
+       const tension = f.mode === 'tension';
+       return {
+-        title: tension ? 'A member was pulled apart' : 'A member was crushed',
++        title: '',
+         what: failureWhat(ctx),
+         why: tension
+           ? `This piece was pulled harder than its material can take, and it snapped. Steel takes more than wood, and how hard each piece is pulled depends on the shape of your bridge.`
+@@ -48,24 +48,24 @@ export const generic: Rule = {
+         physics: tension
+           ? 'A member in tension is being pulled apart, and it broke because it was pulled harder than its material can take. Every material has a limit like this, and wood\'s is lower than steel\'s. The force in a member depends on the shape of the bridge as well as on the load.'
+           : 'A member in compression is being squeezed, and it broke because it was squeezed harder than its material can take. Every material has a limit like this, and wood\'s is lower than steel\'s. The force in a member depends on the shape of the bridge as well as on the load.',
+-        fixes: ['Use a stronger material for that member (steel is stronger, but heavier and dearer).', 'Share the load: add members so the force is spread over more of them.'],
++        fixes: [],
+       };
+     }
+     if (ctx.result.reason === 'timeout') {
+       return {
+-        title: 'Time ran out',
++        title: '',
+         what: `Time ran out after ${num(ctx.result.duration)} s before every vehicle crossed.`,
+         why: "Nothing broke, but the vehicles didn't all get across before time ran out.",
+         physics: 'Nothing broke, but the vehicles did not all get across in time. A vehicle that is slowed down, held up behind another, or stopped by the road ahead can run out the clock. The time limit is part of the level.',
+-        fixes: ['Check that the road is level and continuous, so the vehicles can keep moving.', 'Watch the replay to see where the vehicles slow down or stop.'],
++        fixes: [],
+       };
+     }
+     return {
+-      title: 'The test did not pass',
++      title: '',
+       what: ctx.result.outcome === 'win' ? 'Every vehicle crossed, so there is nothing to explain.' : 'The test ended without every vehicle crossing.',
+       why: 'The test ended without every vehicle getting across.',
+       physics: 'The test only passes when every vehicle gets across. Watching the replay and Force Analysis shows where the bridge is working hardest.',
+-      fixes: ['Watch the replay to see where things go wrong.', 'Use Force Analysis to see which members are working hardest.'],
++      fixes: [],
+     };
+   },
+   seeIt: (ctx) => {
+diff --git a/src/learning/diagnosis/rules/mechanism.ts b/src/learning/diagnosis/rules/mechanism.ts
+index d4a4b13..fccb2c1 100644
+--- a/src/learning/diagnosis/rules/mechanism.ts
++++ b/src/learning/diagnosis/rules/mechanism.ts
+@@ -16,16 +16,16 @@ function roadIsContinuous(ctx: Context): boolean {
+ /** What a road with nothing holding it up is told, in place of the general advice (AC-M19-12). */
+ const ROAD_CARDS = {
+   'bare-road': (vehicle: string, piece: string) => ({
+-    title: 'Nothing is holding the road up',
++    title: '',
+     what: `Your road is a row of pieces joined end to end, and nothing holds up the joints between them. So it folds as soon as the ${vehicle} drives on.`,
+     why: "Road pieces can swing where they join, like the links of a chain. Triangles can't fold, so they keep the road straight.",
+-    fixes: [`Make a triangle on each road piece: join both its ends to a point above it with two ${piece} pieces.`, `Then join the tops of the triangles to each other with ${piece}.`],
++    fixes: [],
+   }),
+   'loose-tops': (_: string, piece: string) => ({
+-    title: 'The tops of your triangles are loose',
++    title: '',
+     what: 'Each triangle keeps its shape, but nothing joins one to the next. So they tip, and the road folds between them.',
+     why: 'The road joints work like hinges. Joining the tops stops the triangles tipping towards each other.',
+-    fixes: [`Join the top of each triangle to the next one with a ${piece} piece.`, 'Keep the tops about 1 m or more above the road: a very low bridge is squeezed too hard.'],
++    fixes: [],
+   }),
+ };
+ 
+@@ -61,11 +61,11 @@ export const mechanism: Rule = {
+     const free = ctx.mechanism().free;
+     const road = roadCard(ctx);
+     const card = {
+-      title: 'Part of the bridge can fold',
++      title: '',
+       what: `Part of your bridge can move without stretching or squashing any member: ${free.length === 1 ? `joint ${free[0]} is` : `joints ${listAnd(free)} are`} free to move.`,
+       why: `Part of your bridge can fold, like a square picture frame that can be pushed into a diamond. Triangles can't fold, so a bridge needs triangles everywhere it has to keep its shape.${hasStone(ctx.level.materials) ? STONE_FOLD : ''}`,
+       physics: 'A square, or any four-sided panel with no diagonal, can fold flat, because its joints can swing without stretching or squashing any member. A triangle can\'t: its three sides fix its shape. So a bridge needs triangles wherever it has to hold its shape under load.',
+-      fixes: ['Triangulate it: add a diagonal across each square so every panel is made of triangles.', 'Check the supports: a roller holds a joint up but lets it slide sideways, so something else must hold the bridge in place.'],
++      fixes: [],
+     };
+     return road ? { ...card, ...ROAD_CARDS[road](ctx.lead.name, roadPiece(ctx.level)!) } : card;
+   },
+diff --git a/src/learning/diagnosis/rules/vehicle-left-road.ts b/src/learning/diagnosis/rules/vehicle-left-road.ts
+index feb22cd..70f86b9 100644
+--- a/src/learning/diagnosis/rules/vehicle-left-road.ts
++++ b/src/learning/diagnosis/rules/vehicle-left-road.ts
+@@ -120,20 +120,20 @@ export const vehicleLeftRoad: Rule = {
+     if (w.variant === 'not-road') {
+       const mat = listAnd(w.materials!);
+       return {
+-        title: "The deck isn't Road",
++        title: '',
+         what: `The road isn't continuous: from x = ${num(w.from!.x)} m to x = ${num(w.to!.x)} m your deck is ${mat}, and wheels only roll on Road, so the ${v.name} ${ending}.`,
+         why: `Wheels only roll on Road. To the vehicle, a deck made of ${mat} is a hole.`,
+         physics: 'A vehicle drives on Road: only Road pieces carry wheels. Wood, steel and cable members can hold a bridge up, but a vehicle can\'t roll on them, so where the deck is made of them the road is not continuous. Nothing needs to break for this to happen.',
+-        fixes: [`Build the deck from Road, then hold it up with ${mat}.`, 'Select each deck piece and switch it to Road.'],
++        fixes: [],
+       };
+     }
+     if (w.variant === 'gap') {
+       return {
+-        title: 'There is a gap in the road',
++        title: '',
+         what: `The road isn't continuous: there's a gap from x = ${num(w.from!.x)} m to x = ${num(w.to!.x)} m, so the ${v.name} ${ending}.`,
+         why: "There's a hole in the road. Wheels need road under them all the way across, and where it's missing the vehicle drops through.",
+         physics: 'A vehicle needs road under every wheel, and the road has to be continuous from one bank to the other. Where it isn\'t, a wheel finds nothing to roll on and the vehicle drops. Nothing needs to break for this to happen.',
+-        fixes: ['Check that the road runs continuously from one anchor to the other, with no missing pieces.', 'Road pieces are limited in length, so join several end to end to cross the whole gap.'],
++        fixes: [],
+       };
+     }
+     if (w.variant === 'road-end') {
+@@ -142,20 +142,20 @@ export const vehicleLeftRoad: Rule = {
+           ? `The road stops at x = ${num(w.from!.x)} m, ${num(w.short!)} m short of the far bank`
+           : `The road starts at x = ${num(w.to!.x)} m, ${num(w.short!)} m from the near bank`;
+       return {
+-        title: 'The road stops short of the bank',
++        title: '',
+         what: `${where}, so the ${v.name} ${ending}.`,
+         why: "The road doesn't reach the bank. Wheels need road all the way across, so the vehicle ran off the end.",
+         physics: 'A vehicle needs road under every wheel, and the road has to be continuous from one bank to the other. If it stops short of a bank, the wheels run off its end. Nothing needs to break for this to happen.',
+-        fixes: ['Extend the road until it meets the approach road on both banks.', 'Road pieces are limited in length, so check that the last piece reaches the anchor.'],
++        fixes: [],
+       };
+     }
+     const p = pctAcross(((ctx.result.leftRoad?.frontX ?? ctx.road.start.x) - ctx.road.start.x) / (ctx.road.end.x - ctx.road.start.x));
+     return {
+-      title: 'The deck tilted too far',
++      title: '',
+       what: `Nothing broke, but the road slopes too steeply for the ${v.name} to drive on where its front wheels were, ${p}% across, so it ${ending}.`,
+       why: "The road sloped too steeply for the vehicle to stay on. A road sags and tips when it isn't held up well enough.",
+       physics: 'The deck doesn\'t have to break for a vehicle to leave it. If the road tilts too steeply between the front and rear wheels, the wheels can\'t stay on the surface and the vehicle tips off. A deck sags and tilts when it isn\'t stiff enough or isn\'t well supported.',
+-      fixes: ['Stiffen the deck: brace it with triangles so it can\'t sag and tilt.', 'Check the supports and rollers: a roller lets the deck slide sideways, so make sure something holds it in place.'],
++      fixes: [],
+     };
+   },
+   seeIt: (ctx) => {
+diff --git a/src/learning/diagnosis/rules/vehicle-stalled.ts b/src/learning/diagnosis/rules/vehicle-stalled.ts
+index 1d64a52..564c075 100644
+--- a/src/learning/diagnosis/rules/vehicle-stalled.ts
++++ b/src/learning/diagnosis/rules/vehicle-stalled.ts
+@@ -58,28 +58,28 @@ export const vehicleStalled: Rule = {
+     const v = ctx.lead.name;
+     if (w.variant === 'slope') {
+       return {
+-        title: 'The road is too steep',
++        title: '',
+         what: `The ${v} got stuck: road member ${w.memberId} rises ${pct(w.rise!)}%, more than the 25% a vehicle can climb.`,
+         why: 'That part of the road is too steep to drive up. Vehicles can climb a slope of 1 in 4 at most.',
+         physics: PHYSICS,
+-        fixes: ['Flatten that part of the road so no member rises more than 25%.', 'Line the bridge up with the approach road so the climb is spread over a longer stretch.'],
++        fixes: [],
+       };
+     }
+     if (w.variant === 'step') {
+       return {
+-        title: 'There is a step in the road',
++        title: '',
+         what: `The ${v} got stuck at a step and the climb back up to the road: where the road meets the bridge at x = ${num(w.x!)} m, the bridge is ${num(Math.abs(w.drop!))} m ${w.drop! > 0 ? 'lower' : 'higher'} than the road.`,
+         why: "There's a step where the road meets the bridge, and the vehicle can't climb over it.",
+         physics: PHYSICS,
+-        fixes: ['Line the bridge up with the approach road so there is no step where they meet.', 'Flatten the first and last pieces of road, so the climb is gentle.'],
++        fixes: [],
+       };
+     }
+     return {
+-      title: 'The vehicle stopped moving',
++      title: '',
+       what: `The ${v} stopped moving forward for ${num(ctx.level.stallSeconds ?? 5)} s.`,
+       why: "The vehicle stopped and couldn't get going again. Look along the road for a steep part or a step.",
+       physics: PHYSICS,
+-      fixes: ['Look along the road for a slope steeper than 25% or a step where it meets the bridge.', 'Flatten that part of the road, or line it up with the approach road.'],
++      fixes: [],
+     };
+   },
+   seeIt: (ctx) => {
+diff --git a/src/learning/fix.ts b/src/learning/fix.ts
+new file mode 100644
+index 0000000..1e3fe54
+--- /dev/null
++++ b/src/learning/fix.ts
+@@ -0,0 +1,87 @@
++// ROUGH, for size and mock-ups only: "Help me fix it".
++import type { Design } from '../core/design';
++import type { LevelSpec } from '../core/level';
++import { MATERIALS, type MaterialId } from '../core/materials';
++import { levelRoad } from '../physics/dynamic/simulation';
++import { analyseDesign } from '../physics/static/analyse';
++import { diagnose, type Diagnosis, type DiagnosisInput, type Focus } from './diagnosis';
++
++const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
++/** Working too hard: the red of the test's own colours. */
++const HARD = 0.9;
++
++type Words = readonly [title: string, text: string];
++/** By rule, or rule/variant: what happened and a question (first fall); what to do (second); the Why's title. */
++const WORDS: Record<string, { ask: Words; tell: Words; why: string }> = {
++  buckling: { ask: ['', 'What could make it stronger there?'], tell: ['Make it stronger there', ''], why: 'A long piece bends when it’s squeezed' },
++  generic: { ask: ['', 'What could make it stronger there?'], tell: ['Make it stronger there', ''], why: 'Every piece has a limit' },
++  'bottom-chord-tension': { ask: ['', 'What could take some of the load off it?'], tell: ['Take some of the load off it', ''], why: 'A bridge is pulled hardest along the bottom' },
++  'deck-overload': { ask: ['', 'What could take some of the load off it?'], tell: ['Take some of the load off it', ''], why: 'The road was doing too much' },
++  'generic/stone-pulled': { ask: ['', 'What shape would squeeze every stone?'], tell: ['Try an arch', 'Its curve squeezes every stone.'], why: 'Stone is weak when it’s pulled' },
++  'generic/stone-crushed': { ask: ['', 'What could share the load?'], tell: ['Share the load', 'Try a deeper arch, or more stones.'], why: 'Every stone has a limit' },
++  'anchor-pullout': { ask: ['', 'What else could help hold your bridge up?'], tell: ['Share the load', 'Look for more supports to build from.'], why: 'Soft ground can only hold so much' },
++  'cable-slack-collapse': { ask: ['A cable went slack', 'What was it being asked to do?'], tell: ['Use cables only where they pull', 'Wood and steel can push. A cable can’t.'], why: 'A cable can pull, but not push' },
++  mechanism: { ask: ['Part of your bridge folded', 'Which shape can’t fold?'], tell: ['Add triangles', 'A shape with four sides can fold. A triangle can’t.'], why: 'Squares fold, triangles don’t' },
++  'mechanism/bare-road': { ask: ['Nothing is holding the road up', 'What shape could keep it straight?'], tell: ['Hold the road up with triangles', 'Triangles can’t fold, so they keep the road straight.'], why: 'Road pieces swing where they join' },
++  'mechanism/loose-tops': { ask: ['Your triangles tipped over', 'What could hold their tops together?'], tell: ['Stop the triangles tipping', 'Their tops are loose. Hold them together.'], why: 'The road’s joints work like hinges' },
++  'vehicle-left-road/gap': { ask: ['There’s a hole in the road', 'Can you see where it is?'], tell: ['Fill the gap with road', 'It’s marked. You may need several pieces, joined end to end.'], why: 'Wheels need road all the way' },
++  'vehicle-left-road/road-end': { ask: ['The road stops too soon', 'Does it reach both banks?'], tell: ['Take the road all the way to the bank', 'The missing part is marked.'], why: 'Wheels need road all the way' },
++  'vehicle-left-road/tilt': { ask: ['The road tipped too far', 'What could hold it level?'], tell: ['Put triangles along the marked road', 'They stop it sagging and tipping.'], why: 'A road needs holding up' },
++  'vehicle-left-road/not-road': { ask: ['Wheels only roll on road', 'Is it road all the way across?'], tell: ['Change the marked pieces to road', 'Then hold it up with your other materials.'], why: 'Wheels only roll on road' },
++  'vehicle-stalled/slope': { ask: ['The road is too steep', 'What could make the climb gentler?'], tell: ['Flatten the marked piece', 'Nothing can climb more than 1 m in every 4 m.'], why: 'Wheels slip on a steep road' },
++  'vehicle-stalled/step': { ask: ['There’s a step in the road', 'Does the road meet the bank?'], tell: ['Line the road up with the bank', 'The step is marked. Both sides should be level.'], why: 'Wheels can’t climb a step' },
++  'vehicle-stalled': { ask: ['The traffic stopped', 'Is any of the road steep or uneven?'], tell: ['Make the road level', 'Look for a steep piece or a step.'], why: 'Wheels need a smooth road' },
++  timeout: { ask: ['Time ran out', 'What slowed the traffic down?'], tell: ['Make the road level', 'Look for a steep piece or a step.'], why: 'The traffic has to cross in time' },
++};
++
++export interface FixHelp {
++  diagnosis: Diagnosis;
++  tip: Words;
++  /** What's marked in "Where", and what the tip is about. */
++  marks: Focus | null;
++  where: Words;
++  why: string;
++}
++
++/** The pieces working too hard anywhere on the way across, with the one that broke. */
++function overworked(level: LevelSpec, design: Design, broke?: string | null): string[] {
++  const a = analyseDesign(level, design, { loadCase: 'envelope' });
++  const ids = a.stable ? design.members.map((m) => m.id).filter((id) => (a.members[id]?.utilisation ?? 0) >= HARD) : [];
++  return broke && !ids.includes(broke) ? [broke, ...ids] : ids;
++}
++
++/** What this level and this bridge leave open, in general words only. */
++function open(level: LevelSpec, design: Design, stronger: boolean): string {
++  const used = new Set(design.members.flatMap((m) => [m.a, m.b]));
++  const y = levelRoad(level)?.start.y ?? 0;
++  const top = Math.max(y, ...design.joints.map((j) => j.y));
++  const support = level.anchors.some((a) => !used.has(a.id) && (a.y < y || level.materials.includes('cable'))) || level.pierSlots?.some((p) => !design.piers?.includes(p.id));
++  const list = [stronger && 'a stronger material', top + 0.5 <= level.buildArea.maxY && 'a taller bridge', support && 'more support'].filter(Boolean) as string[];
++  return `Try ${list.length ? list.join(', ').replace(/, ([^,]*)$/, ' or $1') : 'a different shape'}.`;
++}
++
++/** It held but cost too much. */
++export function cheaper(input: DiagnosisInput): FixHelp {
++  const { level, design } = input;
++  const price = (id: MaterialId) => MATERIALS[id].costPerMetre;
++  const some = design.members.some((m) => !MATERIALS[m.material].deck && level.materials.some((o) => !MATERIALS[o].deck && price(o) < price(m.material)));
++  return { diagnosis: diagnose(input), tip: ['It holds! Now make it cheaper', some ? 'Try cheaper materials, or fewer pieces.' : 'Try fewer pieces.'], marks: null, where: ['Look for the palest pieces', 'Force Analysis shows which ones hardly work.'], why: 'Stronger pieces cost more' };
++}
++
++/** What each step says. `line` is the result's own sentence; `exact` after a second fall. */
++export function fixHelp(input: DiagnosisInput, exact: boolean, line: string): FixHelp {
++  const d = diagnose(input);
++  const f = input.result.failure;
++  const w = WORDS[input.result.reason === 'timeout' ? 'timeout' : `${d.rule}/${d.variant}`] ?? WORDS[d.rule];
++  const member = f?.memberId ?? null;
++  const strength = ['buckling', 'generic', 'bottom-chord-tension', 'deck-overload'].includes(d.rule);
++  const spare = member ? open(input.level, input.design, !d.rule.includes('d') && input.result.failure!.material === 'wood' && input.level.materials.includes('steel')) : '';
++  const tip = exact ? ([w.tell[0], w.tell[1] || spare] as const) : ([w.ask[0] || line, w.ask[1]] as const);
++  const ids = member && strength ? overworked(input.level, input.design, member) : null;
++  const marks: Focus | null = ids ? { kind: 'member', ids } : d.seeIt.focus;
++  const n = ids?.length ?? 0;
++  const where: Words = ids
++    ? [n === 1 ? 'One piece is working too hard' : `${NUM[n] ?? n} pieces are working too hard`, n === 1 ? 'It’s marked on your bridge.' : 'They’re marked on your bridge.']
++    : ['It’s marked on your bridge', d.rule === 'mechanism' ? 'These joints are free to move.' : 'Look for the yellow outline.'];
++  return { diagnosis: d, tip, marks, where, why: w.why };
++}
+diff --git a/src/learning/guide.ts b/src/learning/guide.ts
+index 46057c5..91c1069 100644
+--- a/src/learning/guide.ts
++++ b/src/learning/guide.ts
+@@ -168,7 +168,7 @@ export function guideStep(design: Design, lastResult: LastResult | null | undefi
+   const [, stable, over] = s.complete ? analyse(design, key) : [key, false, false];
+   if (now.result && lastResult) {
+     if (lastResult.held) return beside('over-budget', 'It held, but it cost too much. Press Back to build and take some pieces out.', 'result-back');
+-    if (stable) return beside('close', 'Close! Press Explain to see which piece gave way.', now.explain ? 'result-back' : 'result-explain');
++    if (stable) return beside('close', 'Close! Press Help me fix it to see what to try.', now.explain ? 'fix-back' : 'result-fix');
+     return beside('fell', "It didn't hold. That's normal! Press Back to build.", 'result-back');
+   }
+   if (!s.complete)
+diff --git a/src/render/design-renderer.ts b/src/render/design-renderer.ts
+index 88ee086..941aeaf 100644
+--- a/src/render/design-renderer.ts
++++ b/src/render/design-renderer.ts
+@@ -1,6 +1,8 @@
+ // Draws the build area, members, joints, anchors and builder feedback
+ // (preview, selection, drag, hover, mirror axis). Call after drawScene, within
+ // the same transform. What the bridge itself looks like comes from drawnStructure (M14a).
++import type { Design } from '../core/design';
++import type { Focus } from '../learning/diagnosis';
+ import type { Vec2 } from '../core/geometry';
+ import type { Anchor } from '../core/level';
+ import { MATERIALS } from '../core/materials';
+@@ -298,7 +300,9 @@ function drawFocus(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, po
+   const s = (p: Vec2) => camera.worldToScreen(p);
+   ctx.save();
+   ctx.lineCap = 'round';
+-  if (f.kind === 'member') {
++  if (game.fixNote) {
++    drawMarks(ctx, camera, f, (id) => pos.get(id) ?? game.level.pierSlots!.find((p) => p.id === id)!, game.editor.design);
++  } else if (f.kind === 'member') {
+     ctx.globalAlpha = 0.6;
+     for (const id of f.ids) {
+       const m = game.editor.design.members.find((q) => q.id === id);
+@@ -355,9 +359,39 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
+     const r = jointRadiusPx(camera.zoom) + 5;
+     for (const id of highlight.joints) circle(ctx, s(sim.position(id)), r, null, DESIGN_COLOURS.highlight, 3.5);
+   }
++  if (game.fix && !replay && game.fixStep === 1) drawMarks(ctx, camera, game.fix.marks, (id) => game.level.pierSlots?.find((p) => p.id === id) ?? sim.position(id), game.test!.design);
+   drawEffectsLayer(ctx, effects);
+ }
+ 
++/** "Help me fix it": an outline round each marked piece, so nobody has to compare colours. */
++function drawMarks(ctx: CanvasRenderingContext2D, camera: Camera, f: Focus | null, at: (id: string) => Vec2, design: Design): void {
++  if (!f) return;
++  const s = (p: Vec2) => camera.worldToScreen(p);
++  const r = jointRadiusPx(camera.zoom) + 5;
++  const frame = (a: Vec2, b: Vec2) => {
++    const n = Math.atan2(b.y - a.y, b.x - a.x);
++    ctx.beginPath();
++    ctx.arc(a.x, a.y, r, n + Math.PI / 2, n - Math.PI / 2);
++    ctx.arc(b.x, b.y, r, n - Math.PI / 2, n + Math.PI / 2);
++    ctx.closePath();
++  };
++  for (const [colour, width] of [['#fff', 7], ['#b34f00', 4]] as const) {
++    ctx.strokeStyle = colour;
++    ctx.lineWidth = width;
++    if (f.from) {
++      frame(s(f.from), s(f.to ?? f.from));
++      ctx.stroke();
++    }
++    for (const id of f.ids) {
++      const m = f.kind === 'member' ? design.members.find((q) => q.id === id) : null;
++      if (m) frame(s(at(m.a)), s(at(m.b)));
++      else if (f.kind === 'member') continue;
++      else frame(s(at(id)), s(at(id)));
++      ctx.stroke();
++    }
++  }
++}
++
+ /** The effects layer: listed in the draw order only on frames that draw an effect (M14c's rule). */
+ function drawEffectsLayer(ctx: CanvasRenderingContext2D, effects: readonly Effect[]): void {
+   if (!effects.length) return;
+diff --git a/src/scoring/banner.ts b/src/scoring/banner.ts
+index 590528e..a5e1f7c 100644
+--- a/src/scoring/banner.ts
++++ b/src/scoring/banner.ts
+@@ -19,6 +19,8 @@ export function failureLine(result: SimResult, vehicles: Vehicles, vehicleName:
+   if (result.outcome === 'win' || !f || !(how || f.anchorId)) return failureBanner(result, vehicles, vehicleName);
+   const piece = f.material === 'cable' ? 'cable' : `${materialName(f.material ?? '').toLowerCase()} piece`;
+   const what = how ? `${piece} ${how}` : 'soil anchor was pulled out of the ground';
++  if (f.mode === 'buckling') return 'The top of your bridge was squeezed too hard and gave way.';
++  if (f.anchorId) return 'A soft ground support carried too much and pulled out.';
+   const when = f.vehicleXRatio === null ? '' : ` when the ${leading(vehicles, vehicleName)} was ${pct(f.vehicleXRatio)} of the way across`;
+   return `A ${what}${when}.`;
+ }
+diff --git a/src/testing/test-hook.ts b/src/testing/test-hook.ts
+index 7164fd2..9c5fbc7 100644
+--- a/src/testing/test-hook.ts
++++ b/src/testing/test-hook.ts
+@@ -355,7 +355,7 @@ export function createTestHook(app: HookTarget): TestHook {
+     getExplanation: () => {
+       const d = app.game.explanation;
+       if (!d || app.game.screen !== 'build') return null;
+-      return structuredClone({ rule: d.rule, variant: d.variant, ...d.card, context: app.game.explanationContext, seeIt: d.seeIt });
++      return structuredClone({ rule: d.rule, variant: d.variant, ...d.card, context: '', seeIt: d.seeIt });
+     },
+     getFocus: () => (app.game.focus ? structuredClone(app.game.focus) : null),
+     getWhy: () => {
+diff --git a/src/ui/explain-panel.ts b/src/ui/explain-panel.ts
+deleted file mode 100644
+index eee51f1..0000000
+--- a/src/ui/explain-panel.ts
++++ /dev/null
+@@ -1,80 +0,0 @@
+-// The explanation side panel on the right (M9, AC-M9-13): the card for the last failed test, with See it and Close.
+-// DOM. It sits below the HUD and the toolbar, and the result panel and the replay bar take the width left of it.
+-// Test IDs are part of the M9 contract (docs/acceptance/M09-explanations.md).
+-import type { Game } from '../game';
+-import { setText } from './set-text';
+-import { iconise, setIcon } from './chrome';
+-import { button, el } from './dom';
+-
+-
+-export interface ExplainPanel {
+-  update(): void;
+-  dispose(): void;
+-}
+-
+-export function mountExplainPanel(root: HTMLElement, game: Game): ExplainPanel {
+-  const panel = el('aside', { class: 'explain-panel', 'data-testid': 'explain-panel', role: 'complementary', 'aria-label': 'Explanation' });
+-  const head = el('div', { class: 'card-head' });
+-  const context = el('div', { class: 'card-context', 'data-testid': 'card-context' });
+-  const close = iconise(button('card-close', 'Close', () => game.closeExplanation()));
+-  head.append(context, close);
+-  const title = el('h2', { class: 'card-title', 'data-testid': 'card-title' });
+-  const whatHead = el('h3', {}, 'What happened');
+-  const what = el('p', { class: 'card-what', 'data-testid': 'card-what' });
+-  const whyHead = el('h3', {}, 'Why');
+-  const why = el('p', { class: 'card-why', 'data-testid': 'card-why' });
+-  const physicsToggle = iconise(button('card-physics-toggle', 'The physics', () => setPhysics(!!physics.hidden), 'physics-toggle'));
+-  physicsToggle.setAttribute('aria-expanded', 'false');
+-  const physics = el('p', { class: 'card-physics', 'data-testid': 'card-physics' });
+-  physics.hidden = true;
+-  const setPhysics = (open: boolean) => {
+-    physics.hidden = !open;
+-    physicsToggle.setAttribute('aria-expanded', String(open));
+-    setIcon(physicsToggle, open ? 'chevron-down' : 'chevron-right');
+-  };
+-  setPhysics(false);
+-  const fixHead = el('h3', {}, 'How to think about fixing it');
+-  const fix = el('ul', { class: 'card-fix', 'data-testid': 'card-fix' });
+-  const seeIt = button('card-see-it', 'See it', () => game.seeIt(), 'primary');
+-  seeIt.title = 'Open Force Analysis, or mark the problem on the bridge';
+-  panel.append(head, title, whatHead, what, whyHead, why, physicsToggle, physics, fixHead, fix, seeIt);
+-  root.append(panel);
+-
+-  let shown = '';
+-  const update = () => {
+-    const d = game.explanation;
+-    const open = !!d && game.screen === 'build';
+-    panel.hidden = !open;
+-    root.classList.toggle('explain-open', open);
+-    if (!d || !open) {
+-      shown = '';
+-      setPhysics(false);
+-      return;
+-    }
+-    panel.dataset.rule = d.rule;
+-    if (d.variant) panel.dataset.variant = d.variant;
+-    else delete panel.dataset.variant;
+-    setText(context, game.explanationContext);
+-    const key = JSON.stringify(d.card);
+-    if (key !== shown) {
+-      shown = key;
+-      setText(title, d.card.title);
+-      setText(what, d.card.what);
+-      setText(why, d.card.why);
+-      setText(physics, d.card.physics);
+-      setPhysics(false);
+-      fix.replaceChildren(...d.card.fixes.map((f) => el('li', { 'data-testid': 'card-fix-option' }, f)));
+-    }
+-
+-  };
+-  update();
+-  const off = game.subscribe(() => update());
+-  return {
+-    update,
+-    dispose() {
+-      off();
+-      root.classList.remove('explain-open');
+-      panel.remove();
+-    },
+-  };
+-}
+diff --git a/src/ui/fix-panel.ts b/src/ui/fix-panel.ts
+new file mode 100644
+index 0000000..12a726b
+--- /dev/null
++++ b/src/ui/fix-panel.ts
+@@ -0,0 +1,80 @@
++// ROUGH, for size and mock-ups only: the "Help me fix it" strip along the bottom, and its reminder in Build.
++import type { Game } from '../game';
++import { iconise } from './chrome';
++import { button, el } from './dom';
++import { setText } from './set-text';
++
++export interface ExplainPanel {
++  update(): void;
++  dispose(): void;
++}
++const STEPS = ['Try this', 'Where', 'Why', 'Rewatch'];
++
++export function mountExplainPanel(root: HTMLElement, game: Game): ExplainPanel {
++  const panel = el('section', { class: 'fix-panel', 'data-testid': 'fix-panel', 'aria-label': 'Help me fix it' });
++  const head = el('div', { class: 'fix-head' });
++  const steps = STEPS.map((name, i) => button(`fix-step-${i + 1}`, name, () => game.fixTo(i)));
++  const back = button('fix-back', 'Back to build', () => game.fixBuild(), 'primary');
++  const close = iconise(button('fix-close', 'Close', () => game.closeExplanation()));
++  head.append(el('b', {}, 'Help me fix it'), ...steps, el('span', { class: 'fix-gap' }), back, close);
++  const body = el('div', { class: 'fix-body', 'aria-live': 'polite' });
++  const words = el('div');
++  const title = el('h2', { 'data-testid': 'fix-title' });
++  const text = el('p', { 'data-testid': 'fix-text' });
++  const physics = el('p', { class: 'fix-physics', 'data-testid': 'fix-physics' });
++  words.append(title, text, physics);
++  let open = false;
++  const more = button('fix-more', '', () => {
++    if (game.fixStep === 0) game.fixExact && game.hintsAvailable ? game.fixHint() : game.fixTo(1);
++    else if (game.fixStep === 1) game.seeIt();
++    else if (game.fixStep === 2) {
++      open = !open;
++      update();
++    } else game.rewatch();
++  });
++  body.append(words, more);
++  panel.append(head, body);
++  const note = el('div', { class: 'intro-card fix-note', 'data-testid': 'fix-note', role: 'status' });
++  const noteWords = el('div');
++  note.append(noteWords, button('fix-note-ok', 'Got it', () => game.dropNote(), 'primary'));
++  root.append(panel, note);
++
++  const update = () => {
++    const h = game.fix;
++    const step = game.fixStep;
++    panel.hidden = !h || !game.result || game.screen !== 'build' || (!!game.replay && step !== 3);
++    root.classList.toggle('fix-open', !panel.hidden);
++    note.hidden = !game.fixNote || !!game.test || game.analysis.open || game.screen !== 'build';
++    if (!note.hidden && noteWords.dataset.t !== game.fixNote!.join()) {
++      noteWords.dataset.t = game.fixNote!.join();
++      noteWords.replaceChildren(el('b', {}, game.fixNote![0]), el('p', {}, game.fixNote![1]));
++    }
++    if (!h || panel.hidden) {
++      open = false;
++      return;
++    }
++    if (step !== 2) open = false;
++    steps.forEach((b, i) => b.setAttribute('aria-pressed', String(i === step)));
++    const { card, seeIt, rule } = h.diagnosis;
++    const broke = rule !== 'vehicle-left-road' && rule !== 'vehicle-stalled';
++    const said = [h.tip, h.where, [h.why, card.why], [broke ? 'Watch the moment it broke' : 'Watch what happened', 'In slow motion, from just before.']][step];
++    setText(title, said[0]);
++    setText(text, said[1]);
++    physics.hidden = !open;
++    setText(physics, `${card.what} ${card.physics}`);
++    const hint = step === 0 && game.fixExact && game.hintsAvailable;
++    more.hidden = (step === 0 && !hint && !h.marks) || (step === 1 && seeIt.kind !== 'analysis');
++    setText(more, hint ? 'Show me a hint' : ['Show me where', 'Open Force Analysis', 'The physics', 'Play again'][step]);
++    more.setAttribute('aria-expanded', String(open));
++  };
++  update();
++  const off = game.subscribe(() => update());
++  return {
++    update,
++    dispose() {
++      off();
++      panel.remove();
++      note.remove();
++    },
++  };
++}
+diff --git a/src/ui/guide-panel.ts b/src/ui/guide-panel.ts
+index 43efb45..e8d7cbb 100644
+--- a/src/ui/guide-panel.ts
++++ b/src/ui/guide-panel.ts
+@@ -4,7 +4,7 @@ import type { Game } from '../game';
+ import { leftRail } from './layout-dom';
+ 
+ /** The controls a text names, drawn bold. */
+-const NAMES = /Lay road|Test|Wood|Force Analysis|Back to build|Explain|Next level|Build|Select|Esc|Cancel|Clear/g;
++const NAMES = /Lay road|Test|Wood|Force Analysis|Back to build|Help me fix it|Next level|Build|Select|Esc|Cancel|Clear/g;
+ const HEADING = "<b>Let's build your first bridge</b>";
+ 
+ export interface GuidePanel {
+diff --git a/src/ui/layout-dom.ts b/src/ui/layout-dom.ts
+index 271b327..e952b7b 100644
+--- a/src/ui/layout-dom.ts
++++ b/src/ui/layout-dom.ts
+@@ -88,7 +88,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+     const analysis = q('[data-testid="analysis-bar"]');
+     const rail = q('.left-rail');
+     const noteOrHints = building && (!!q('.level-note:not([hidden])') || shown(q('[data-testid="hint-panel"]')));
+-    const explain = q('[data-testid="explain-panel"]');
++    const fix = q('[data-testid="fix-panel"]');
+     const fbd = q('[data-testid="fbd-panel"]');
+     const result = q('[data-testid="result-panel"]');
+     const replay = q('[data-testid="replay-bar"]');
+@@ -113,7 +113,8 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+     }
+ 
+     const railState: OpenState['leftRail'] = !noteOrHints ? 'closed' : rail?.dataset.collapsed === 'true' ? 'collapsed' : 'open';
+-    const rightOn = building && shown(explain);
++    const rightOn = false;
++    const fixOn = building && shown(fix);
+     const base: OpenState = { topBarHeight: topH, analysisBarHeight: anaH, leftRail: railState, rightRail: rightOn, bandHeight: 0 };
+ 
+     // The bottom band: the free body diagram at its left, then the result panel or the replay bar.
+@@ -137,6 +138,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+     if (fbdOn) heights.push(measure(fbd!, fbdW));
+     if (resultOn) heights.push(measure(result!, Math.min(RESULT_MAX_W, restW)));
+     if (replayOn) heights.push(measure(replay!, restW));
++    if (fixOn) heights.push(measure(fix!, restW));
+     if (heights.length) bandH = Math.max(...heights) + 2 * INSET;
+ 
+     const layout = layoutRects(viewport, { ...base, bandHeight: bandH });
+@@ -152,7 +154,6 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+       rail.dataset.state = railState;
+       if (railState !== 'closed') place(rail, rect('left-rail'));
+     }
+-    if (explain && rightOn) place(explain, rect('right-rail'));
+ 
+     const b = rect('bottom-band');
+     const maxH = Math.max(0, b.height - 2 * INSET);
+@@ -166,6 +167,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+     if (fbdOn) put(fbd!, band.x + INSET, fbdW);
+     if (resultOn) put(result!, restX, Math.min(RESULT_MAX_W, restW));
+     if (replayOn) put(replay!, restX, restW);
++    if (fixOn) put(fix!, restX, restW);
+     for (const [e, top] of scrolls) if (e && top > 0) e.scrollTop = top;
+ 
+     // A tap beside the result panel and the other panels is Back to build: a clear layer over the whole screen, under every panel.
+diff --git a/src/ui/replay-bar.ts b/src/ui/replay-bar.ts
+index 63cc856..9570306 100644
+--- a/src/ui/replay-bar.ts
++++ b/src/ui/replay-bar.ts
+@@ -50,7 +50,7 @@ export function mountReplayBar(root: HTMLElement, game: Game, leave: (to: 'resul
+   const banner = el('div', { class: 'failure-banner replay-banner', 'data-testid': 'replay-banner', role: 'status' });
+   // The Explain button (M9, AC-M9-13). The slot keeps its width when the button is hidden (AC-M7-11).
+   const explainSlot = el('span', { class: 'replay-explain-slot', 'data-testid': 'replay-explain-slot' });
+-  const explain = button('replay-explain', 'Explain', 'Why did it fail? A short explanation, and what to try', () => game.explain());
++  const explain = button('replay-fix', 'Help me fix it', 'What to try next', () => (leave('result'), game.explain()));
+   explainSlot.append(explain);
+ 
+   const track = el('div', { class: 'replay-track' });
+@@ -77,7 +77,7 @@ export function mountReplayBar(root: HTMLElement, game: Game, leave: (to: 'resul
+   let marksKey = '';
+   const update = () => {
+     const view = game.replay;
+-    bar.hidden = !view || game.screen !== 'build';
++    bar.hidden = !view || game.screen !== 'build' || !!game.fix;
+     if (!view) {
+       marksKey = '';
+       return;
+@@ -94,7 +94,6 @@ export function mountReplayBar(root: HTMLElement, game: Game, leave: (to: 'resul
+     prevMark.disabled = player.previousMarkFrame === null;
+     nextMark.disabled = player.nextMarkFrame === null;
+     explain.hidden = !game.canExplain;
+-    explain.setAttribute('aria-pressed', String(!!game.explanation));
+     banner.hidden = !view.banner;
+     setText(banner, view.banner ?? '');
+ 
+diff --git a/src/ui/screens.ts b/src/ui/screens.ts
+index 7fb57d3..45b1e78 100644
+--- a/src/ui/screens.ts
++++ b/src/ui/screens.ts
+@@ -76,8 +76,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
+   const packLabelEl = el('div', { 'data-testid': 'result-pack-label', class: 'pack-label' });
+   const thresholds = el('div', { 'data-testid': 'result-thresholds', class: 'result-thresholds' });
+   const banner = el('div', { 'data-testid': 'failure-banner', class: 'failure-banner', role: 'alert' });
+-  const explain = button('result-explain', 'Explain', () => game.explain());
+-  explain.title = 'Why did it fail? A short explanation, and what to try';
++  const explain = button('result-fix', 'Help me fix it', () => game.explain());
+   const actions = el('div', { class: 'result-actions' });
+   const back = button('result-back', 'Back to build', () => game.leaveResult('back'), 'primary');
+   const next = iconise(button('result-next', 'Next level', () => game.leaveResult('next')));
+@@ -85,7 +84,8 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
+   const setPrimary = (forward: boolean, book = false) => {
+     next.classList.toggle('primary', forward);
+     bookBtn.classList.toggle('primary', book);
+-    back.classList.toggle('primary', !forward && !book);
++    back.classList.toggle('primary', !forward && !book && !game.canExplain);
++    explain.classList.toggle('primary', game.canExplain);
+   };
+   // The real bridge behind a passed world level, and at the pack's last level the main button (M18b1, AC-M18-17, AC-M18-18).
+   const about = button('result-about-bridge', 'About the real bridge', () => game.openCard(game.level.id, 'result'));
+@@ -155,7 +155,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
+     const r = game.screen === 'build' ? game.result : null;
+     if (!r) starsFor = null;
+     backdrop.hidden = !r || !!game.replay;
+-    panel.hidden = backdrop.hidden;
++    panel.hidden = backdrop.hidden || !!game.fix;
+     if (r) {
+       setText(titleLevel, levelTitle(game.place, game.level, ALL_LEVELS));
+       const packLabel = game.place.kind === 'level' ? packLabelOf(game.level.id) : null;
+@@ -166,7 +166,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
+       setText(titleStatus, r.passed ? 'Passed!' : r.overBudgetBy !== null && r.outcome === 'win' ? `Not passed — over budget by ${money(r.overBudgetBy)}` : 'Not passed');
+       title.dataset.passed = String(r.passed);
+       // Compact form while the explanation is open: the title, the stars and the buttons in one row (AC-M13-14).
+-      const compact = !!game.explanation;
++      const compact = false;
+       panel.dataset.compact = String(compact);
+       // After a loss there's no star row (AC-M13-15).
+       stars.hidden = !r.thresholds || r.outcome === 'lose';
+@@ -216,7 +216,6 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
+         if (r.canGoNext && !game.replay) queueMicrotask(() => next.focus());
+       }
+       explain.hidden = !game.canExplain;
+-      explain.setAttribute('aria-pressed', String(!!game.explanation));
+     }
+   };
+   update();
+diff --git a/src/ui/styles.css b/src/ui/styles.css
+index a837ebd..1cb10d4 100644
+--- a/src/ui/styles.css
++++ b/src/ui/styles.css
+@@ -1325,74 +1325,6 @@
+   font-size: 13px;
+ }
+ 
+-/* ---- Explanations (M9) ---- */
+-#ui .explain-panel {
+-  position: fixed;
+-  box-sizing: border-box;
+-  display: flex;
+-  flex-direction: column;
+-  gap: 6px;
+-  overflow-y: auto;
+-  background: rgba(255, 255, 255, 0.97);
+-  border-left: 1px solid #d5dbe5;
+-  font-size: 13px;
+-  pointer-events: auto;
+-  z-index: 17;
+-}
+-
+-#ui .explain-panel h2 {
+-  margin: 0;
+-  font-size: 18px;
+-}
+-
+-#ui .explain-panel h3 {
+-  margin: 6px 0 0;
+-  font-size: 13px;
+-  color: var(--muted);
+-}
+-
+-#ui .explain-panel p {
+-  margin: 0;
+-}
+-
+-#ui .card-head {
+-  display: flex;
+-  align-items: flex-start;
+-  justify-content: space-between;
+-  gap: 8px;
+-}
+-
+-#ui .card-context {
+-  color: var(--muted);
+-  font-size: 12px;
+-}
+-
+-#ui .card-fix {
+-  margin: 0;
+-  padding-left: 18px;
+-}
+-
+-#ui .card-fix li {
+-  margin-bottom: 4px;
+-}
+-
+-#ui .explain-panel .primary {
+-  align-self: flex-start;
+-}
+-
+-/* The result panel and the replay bar take the width left of the open side panel. */
+-#ui.explain-open .result-backdrop {
+-  right: calc(var(--explain-w, 320px) + 20px);
+-}
+-
+-#ui.explain-open .result-panel {
+-  max-width: calc(100% - 32px);
+-}
+-
+-#ui.explain-open .replay-bar {
+-  right: calc(var(--explain-w, 320px) + 20px);
+-}
+-
+ /* ---- Why this works and the compare view (M9) ---- */
+ #ui .why-section {
+   display: flex;
+@@ -1669,7 +1601,6 @@
+ /* ---- Panels, bars and the toast (M14e1, AC-M14-30). Each border pixel comes out of the padding, so no box changes size. ---- */
+ #ui .level-note,
+ #ui .hint-panel,
+-#ui .explain-panel,
+ #ui .result-panel,
+ #ui .replay-bar,
+ #ui .fbd-panel,
+@@ -1684,7 +1615,6 @@
+ 
+ #ui .level-note { padding: 5px 9px; }
+ #ui .hint-panel { padding: 2px 6px; }
+-#ui .explain-panel { padding: 8px 12px; }
+ #ui .fbd-panel { padding: 7px 11px; }
+ #ui .replay-bar { padding: 7px 9px; }
+ #ui .result-panel { padding: 5px 11px; }
+@@ -2179,3 +2109,15 @@
+ #ui .help p { margin: 6px 0; }
+ #ui .help svg { float: left; width: 92px; margin-right: 10px; border: 2px solid; border-radius: 8px; background: #dce9f5; }
+ .help::backdrop { background: #1e1b2e59; }
++
++/* "Help me fix it" (M23): the strip along the bottom. */
++#ui .fix-panel { position: fixed; z-index: 17; box-sizing: border-box; padding: 9px 14px; overflow-y: auto; background: var(--panel); border: 2px solid var(--ink); border-radius: 14px; box-shadow: var(--lip); pointer-events: auto; }
++#ui .fix-head, #ui .fix-body { display: flex; align-items: center; gap: 8px; }
++#ui .fix-head b { font-size: 16px; margin-right: 6px; }
++#ui .fix-gap { flex: 1; }
++#ui .fix-body { margin-top: 8px; min-height: 52px; }
++#ui .fix-body > div { flex: 1; }
++#ui .fix-panel h2 { margin: 0; font-size: 19px; }
++#ui .fix-panel p { margin: 2px 0 0; font-size: 17px; }
++#ui .fix-panel .fix-physics { font-size: 14px; }
++#ui.fix-open .top-bar .primary, #ui.fix-open .top-bar :disabled { visibility: hidden; }
