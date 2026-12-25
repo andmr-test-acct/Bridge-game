@@ -34,7 +34,7 @@ import { ReplayView } from './ui/replay-view';
 import { ResultScene } from './ui/result-scene';
 import { TestSession } from './ui/test-session';
 
-export type Screen = 'menu' | 'levels' | 'build';
+export type Screen = 'menu' | 'levels' | 'sandbox' | 'build';
 
 /**
  * What is open in Build: a bundled level, the sandbox, one of its saves (M22), or a level loaded some other way (tests,
@@ -584,7 +584,7 @@ export class Game {
 
   /** One screen back: Build → level select (or menu from the sandbox), level select → menu. */
   back(): void {
-    if (this.screen === 'levels') this.navigate('menu');
+    if (this.screen === 'levels' || this.screen === 'sandbox') this.navigate('menu');
     else if (this.screen === 'build') this.navigate(inSandbox(this.place) ? 'menu' : 'levels');
   }
 

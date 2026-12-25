@@ -4,26 +4,33 @@ import { ONE_PIECE, PROFILES, profile } from '../../support/hook-m20';
 import { runTest, screen, useDesign } from '../../support/loop';
 import { reference as bundled } from '../m20/support/test-run';
 import { EMPTY, FIRST, reference, STONE } from '../m22/support/saves';
-import { action, back, boot, choice, cleared, dialog, emptyList, entry, form, inBuild, list, menu, nameBox, row, rows, saved, seed, snapshot, source, submit, twins } from './ui';
+import { action, back, boot, choice, cleared, dialog, emptyList, entry, free, remix, form, inBuild, list, menu, nameBox, row, rows, saved, seed, snapshot, source, submit, twins } from './ui';
 
 const build = useTestBuild();
 test.describe.configure({ timeout: 20_000 });
 
 for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
-  test(`AC-S1-14: ${state} keeps its primary action and destinations, with Remixes after Sandbox`, async ({ page }) => {
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
+  test(`AC-S1-14: ${state} keeps its primary action and destinations, with Sandbox last`, async ({ page }) => {
     await boot(page, build.url(), seed([{}]), PROFILES[state]);
     await list(page);
     await expect(row(page, 's1')).toContainText('My bridge');
     await expect(dialog(page)).toContainText(/unlimited|no (spending )?limit|no budget/i);
     await expect(dialog(page)).toContainText(/(?:won.t|doesn.t|never|without|no change).*campaign|campaign.*(?:safe|unchanged|alone|won.t)/i);
-    if (state !== 'fresh') await expect(source(page)).toBeEnabled();
+    if (state !== 'fresh') {
+      await remix(page).click();
+      await expect(source(page)).toBeEnabled();
+      await back(page).click();
+      await expect(remix(page)).toBeFocused();
+    }
     await back(page).click();
     await expect(entry(page)).toBeFocused();
     const buttons = byTestId(page, 'main-menu').getByRole('button');
     const returning = state === 'main4';
-    await expect(buttons).toHaveText([...(returning ? [/Continue/] : []), state === 'fresh' ? 'Play' : 'Choose a level', 'Sandbox', 'Remixes']);
+    await expect(buttons).toHaveText([...(returning ? [/Continue/] : []), state === 'fresh' ? 'Play' : 'Choose a level', 'Sandbox']);
     await expect(buttons.first()).toHaveClass(/\bprimary\b/);
-    await byTestId(page, 'menu-sandbox').click();
+    await list(page);
+    await free(page).click();
     expect((await level(page)).id).toBe('sandbox');
     await menu(page);
     await byTestId(page, 'menu-play').click();
@@ -36,6 +43,7 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
   });
 }
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-14: no stars explains help and empty saves', async ({ page }) => {
   await boot(page, build.url());
   await list(page);
@@ -46,10 +54,13 @@ test('AC-S1-14: no stars explains help and empty saves', async ({ page }) => {
   await expect(entry(page)).toBeFocused();
 });
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-14: reopening refreshes both a new save and a newly cleared level', async ({ page }) => {
   await boot(page, build.url(), seed(), PROFILES.main4);
   await list(page);
+  await remix(page).click();
   await expect(source(page, 'River crossing')).toHaveCount(0);
+  await back(page).click();
   await form(page);
   await submit(page).click();
   await inBuild(page, 's1');
@@ -60,13 +71,17 @@ test('AC-S1-14: reopening refreshes both a new save and a newly cleared level', 
   await byTestId(page, 'result-levels').click();
   await byTestId(page, 'level-select-back').click();
   await list(page);
+  await remix(page).click();
   await expect(source(page, 'River crossing')).toBeEnabled();
+  await back(page).click();
   await expect(row(page, 's1')).toContainText('Twin');
 });
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-14: only cleared levels, including assisted stars, by collection and original number', async ({ page }) => {
   await boot(page, build.url(), seed(), profile({ [FIRST]: [1, 1], 'soft-ground': [0, 1], [STONE]: [1, 1], stray: [2, 2] }));
   await list(page);
+  await remix(page).click();
   const panel = dialog(page);
   await expect(panel).toContainText(/First bridges.*1\D+First crossing.*4\D+Soft ground.*Bridges of the world.*1\D+Stone arch/s);
   await expect(panel.getByRole('button').filter({ hasNotText: /back|cancel|close/i })).toHaveCount(3);
@@ -74,6 +89,7 @@ test('AC-S1-14: only cleared levels, including assisted stars, by collection and
 });
 
 for (const key of ['Escape', 'Browser Back', 'Back']) {
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test(`AC-S1-14: ${key} dismisses one layer, restores focus and cancels changes`, async ({ page }) => {
     await boot(page, build.url(), seed(twins), cleared);
     const before = await snapshot(page);
@@ -86,6 +102,8 @@ for (const key of ['Escape', 'Browser Back', 'Back']) {
     await form(page);
     await dismiss();
     await expect(source(page)).toBeFocused();
+    await dismiss();
+    await expect(remix(page)).toBeFocused();
     const del = action(row(page, 's2'), /^delete/i);
     await del.click();
     await dismiss();
@@ -96,6 +114,7 @@ for (const key of ['Escape', 'Browser Back', 'Back']) {
   });
 }
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-15: explain starts, drop Best on changing to a level without usable saved designs', async ({ page }) => {
   await boot(page, build.url(), seed(), cleared);
   await list(page);
@@ -131,6 +150,7 @@ for (const [start, expected, from] of [
   ['Empty', EMPTY, FIRST], ['Road', deck([2, 4, 6]), FIRST], ['Best', reference(FIRST), FIRST],
   ['Last', ONE_PIECE, FIRST], ['Road', deck([2, 4, 6, 8, 10]), STONE],
 ] as const) {
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test(`AC-S1-15: ${start} on ${from} creates and opens exactly the chosen bridge`, async ({ page }) => {
     await boot(page, build.url(), seed(), from === FIRST ? cleared : PROFILES.all31);
     await list(page);
@@ -150,6 +170,7 @@ for (const [start, expected, from] of [
   });
 }
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-15: labelled field accepts shortcuts as text and keeps the choice through invalid names', async ({ page }) => {
   await boot(page, build.url(), seed(), cleared);
   await list(page);

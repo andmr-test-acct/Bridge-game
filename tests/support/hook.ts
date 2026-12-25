@@ -206,7 +206,7 @@ export interface SimHook {
 
 // ---- M6 additions (docs/acceptance/M06-game-loop.md) ----
 
-export type Screen = 'menu' | 'levels' | 'build';
+export type Screen = import('../../src/game').Screen;
 
 export interface ProgressInfo {
   id: string;

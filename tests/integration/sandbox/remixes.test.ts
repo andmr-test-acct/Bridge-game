@@ -12,6 +12,9 @@ test('list, confirm and edit through the store, with Back at each step', () => {
     showModal() { this.open = true; }
     close() { this.open = false; }
     focus() {}
+    get parentElement() { return this.parent; }
+    removeAttribute(key: string) { delete this.attrs[key]; }
+    querySelector() { return null; }
   }
   vi.stubGlobal('document', { ...fakeDocument(), createElement: (tag: string) => new Node(tag) });
   vi.stubGlobal('history', { pushState: vi.fn(), back: vi.fn() });
@@ -27,18 +30,23 @@ test('list, confirm and edit through the store, with Back at each step', () => {
   };
   const ui = mountRemixes(root as unknown as HTMLElement, game as unknown as Game);
   const nodes = (n: FakeElement): FakeElement[] => [n, ...n.children.flatMap(nodes)];
-  const click = (label: string) => nodes(root).find(n => n.tag === 'button' && n.textContent.includes(label))!.dispatch('click');
-  ui.show();
+  const click = (label: string) => {
+    const panel = root.children[1] as Node;
+    nodes(panel.open ? panel : root).find(n => n.tag === 'button' && n.textContent.includes(label))!.dispatch('click');
+  };
+  game.screen = 'sandbox';
+  ui.update();
   expect(root.textContent).toContain('Broken');
   click('Rename');
   click('Rename');
   expect(store.rename).toHaveBeenCalledWith('s1', 'Ice');
   expect(root.textContent).toContain('Blocked');
-  ui.back();
+  click('Cancel');
   click('Delete');
   click('Delete');
   expect(store.remove).toHaveBeenCalledWith('s1');
   // Confirming a Delete returns to the list by itself, without browser history (Claude, 2026-12-24).
+  click('Remix a level');
   click('First crossing');
   click('Create');
   expect(store.create).toHaveBeenCalledWith(expect.objectContaining({ start: 'empty' }));
