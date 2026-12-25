@@ -1,4 +1,4 @@
-# Sandbox disasters: phase 1 plan (draft for the user's approval)
+# Sandbox disasters: phase 1 plan (approved by the user, 2026-12-25)
 
 *25 December 2026. The order is the user's choice: A+B, C, the monster, D, then E last.* Design: `docs/design/sandbox-disasters/round-2/README.md`. Architecture: `docs/architecture/2026-12-sandbox-phase1-steps.md`. Measured sizes: `codex/sb-prototype` (`docs/sandbox/prototype-size.md`).
 
