@@ -179,3 +179,8 @@ src/sandbox/challenges.ts   curated challenges as data (bridge + EventPlan); sur
 - `main` plus M18c (≈470,500) already crosses 470,000 by about 500 bytes on the coordinator's figure, and M18d (about 18 KB) can't fit either way.
 - The source-map split credits about 40 KB to `src/core/level-schema.ts` (25.8 KB of source); some bundled level JSON is probably credited to it. Worth checking before anyone hunts for savings.
 - Trial 7 ran the endless session with a frame pushed every frame and no cap; the built version needs the cap in §5.2.
+
+## Added after the main lane's review (25 December)
+
+- **An event needs its own failure cause in step A.** `FailureInfo.loadCase` is only `'self-weight'` or `'vehicle'` (`src/physics/dynamic/simulation.ts:78`). A piece broken by an earthquake with no vehicle on the bridge would be blamed on "the bridge's own weight" (`src/learning/diagnosis/shared.ts:12`), and See it would open an ordinary analysis. Step A adds an event cause; the main lane labels a recorded disaster moment in Force Analysis and says its estimates leave disasters out.
+- **Timing:** the one size raise now comes just before M18c (the user), with its number from a measured phase 1 prototype. So a phase 1 prototype must be measured before M18c merges.
