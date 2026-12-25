@@ -1,5 +1,11 @@
 # Build sessions: how the work is split
 
+## "Help me fix it": built on `claude/bridge-help-me-fix` (2026-12-25), on the new Help; no PR; the user plays both first (AC-M23-52, 39)
+- **What:** AC-M23-40 to 51. Words in `src/learning/fix-words.ts`, what each step says and marks in `fix.ts` (no DOM), the strip in `src/ui/fix-panel.ts`, the card in Build in `intro-panel.ts`, the outline in `design-renderer.ts`, Rewatch in `result-scene.ts`, and the view's move clear of the strip in `app.ts`. Explain's panel, its card titles and fixes are gone; the hint offer comes after three falls.
+- **Size:** 451,969 bytes: +4,468 on Help's 447,501 (limit 4,500, so **32 spare**). The next change to the game needs its own limit, or to save bytes.
+- **Seen, not changed:** at 1024×768 (and over budget at 1366×768) the result panel's "Level select" wraps to a second row, as "Help me fix it" is wider than "Explain".
+- **Not checked:** a real iPad, Safari, a screen reader, the patch with the sandbox's S2 (`main` not merged).
+
 ## M23's new Help: built on `claude/bridge-help` (2026-12-25); no PR yet; the user plays it next (AC-M23-39)
 - **What:** AC-M23-33 to 38. Tests first (29ff89a), then the build. Help's button is in the toolbar (`toolbar.ts`); the sheet and its four tabs are `src/ui/help-panel.ts`; the words are `BUILD_TIPS`, `MATERIAL_TIPS`, `DEMOS` and `WORDS.first` in `intros.ts`; "Your first bridge" is `firstAt()` in `demo.ts`. `Game.playDemo(kind)` and `Game.demoKind`.
 - **Size:** 447,501 bytes: +1,877 on 445,624 (limit 3,000).
