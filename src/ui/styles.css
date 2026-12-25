@@ -982,6 +982,10 @@
 #ui .result-panel:has(.badge) {
   grid-template-columns: 39.5% minmax(0, 1fr);
 }
+/* The gap from the engineer's cost fits on two lines (AC-M23-23). */
+#ui .result-panel:has([data-testid='result-engineer']:not(.new, [hidden])) {
+  grid-template-columns: fit-content(44%) minmax(0, 1fr);
+}
 #ui .result-left .badge {
   right: -4px;
   top: 25px;
@@ -1034,11 +1038,6 @@
   pointer-events: auto;
   z-index: 16;
 }
-
-#ui .result-panel h2 {
-  margin: 0;
-}
-
 
 #ui .result-thresholds {
   color: var(--muted);
@@ -1598,10 +1597,6 @@
   padding: 3px 7px;
 }
 
-#ui .result-panel h2 {
-  font-size: 16px;
-}
-
 #ui .result-stars {
   display: inline-flex;
   align-items: center;
@@ -2121,10 +2116,10 @@
 }
 
 /* The guided First crossing (M19b2): a cream card at the top of the scene, or beside the result; and the control to press next. */
-#ui .guide-card { position: fixed; z-index: 12; box-sizing: border-box; max-width: 680px; min-height: 88px; margin: 0 auto; padding: 8px 14px; background: #fff4e0; border: 2px solid var(--ink); border-left: 10px solid #b34f00; border-radius: 14px; box-shadow: var(--lip); pointer-events: auto; }
+#ui .guide-card, #ui .intro-card, #ui .demo-card { position: fixed; z-index: 12; box-sizing: border-box; max-width: 680px; min-height: 88px; margin: 0 auto; padding: 8px 14px; background: #fff4e0; border: 2px solid var(--ink); border-left: 10px solid #b34f00; border-radius: 14px; box-shadow: var(--lip); pointer-events: auto; }
 #ui .guide-card.beside { max-width: 360px; margin: 0; }
 #ui [data-testid=guide-welcome] { max-width: 400px; }
-#ui .guide-card b { font-weight: 800; font-size: 15px; }
+#ui .guide-card b, #ui .intro-card b { font-weight: 800; font-size: 15px; }
 #ui .guide-card small { margin-left: 8px; color: var(--muted); font-size: 13px; }
 #ui .guide-card p { margin: 4px 0; font-size: 19px; }
 #ui .guide-card p b { font-size: inherit; }
@@ -2132,7 +2127,7 @@
 #ui .guide-card.beside p { font-size: 17px; }
 #ui [data-testid=guide-skip] { float: right; margin-left: 8px; }
 #ui [data-testid=guide-welcome] p { font-size: 15px; margin-bottom: 8px; }
-#ui [data-guide] { outline: 3px solid #b34f00; outline-offset: 2px; }
+#ui [data-guide], #ui [data-point] { outline: 3px solid #b34f00; outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { #ui [data-guide] { animation: guide-pulse 1.6s infinite; } }
 @keyframes guide-pulse { from { box-shadow: 0 0 0 5px #b34f0080; } to { box-shadow: 0 0 0 13px #b34f0000; } }
 /* A tooltip is read over the card. */
@@ -2143,5 +2138,54 @@
   gap: 0;
 }
 #ui .result-panel h2 {
+  margin: 0;
+  font-size: 16px;
   line-height: 1.2;
 }
+
+/* What's new (M23): a level's card and "Unlocked" at the top of the scene, the rings, the burst and its message, and a support's card. */
+#ui .intro-card { display: flex; align-items: center; gap: 14px; width: fit-content; max-width: 720px; }
+/* Something earned (AC-M23-24 to 26): rays from behind the picture, paper confetti along the edges, and what falls over the scene. */
+#ui .intro-card.party { max-width: 700px; padding: 12px 22px; gap: 20px; border: 3px solid var(--ink); background: radial-gradient(circle at 81px 50%, #0000 90px, #fff3c4 250px), repeating-conic-gradient(at 81px 50%, #ffe08a 0 9deg, #fff3c4 0 18deg); }
+#ui .party b { font-size: 21px; }
+#ui .party div { position: relative; }
+#ui .party .badge { position: static; flex: none; width: 118px; height: 118px; }
+#ui .party .badge svg { width: 100%; border: 0; background: none; }
+#ui .party s { position: absolute; width: 11px; height: 5px; }
+#ui .celebration { position: fixed; inset: 0; z-index: 10; width: 100%; height: 100%; pointer-events: none; }
+#ui .intro-card svg { flex: none; width: 122px; border: 2px solid var(--ink); border-radius: 8px; background: #dce9f5; }
+#ui .intro-card p { margin: 3px 0 0; font-size: 17px; }
+#ui .intro-card i, #ui .help i { padding: 1px 8px; border-radius: 9px; background: var(--grape); color: #fff; font: 700 12px/1.4 system-ui, sans-serif; }
+#ui .intro-card button { flex: none; }
+#ui .intro-ring { position: fixed; z-index: 11; box-sizing: border-box; border: 4px solid #b34f00; border-radius: 12px; outline: 1.5px solid #fff; }
+#ui [data-testid=intro-again] { flex: none; align-self: flex-start; }
+#ui .discovery, #ui .support-card { background: #fff4e0; border: 2px solid var(--ink); }
+#ui .discovery { color: var(--ink); font-size: 17px; font-weight: 800; }
+#ui .burst { position: fixed; width: 60px; height: 60px; margin: -30px; }
+#ui .burst path { stroke: #b34f00; stroke-width: 4; stroke-linecap: round; }
+#ui .support-card { position: fixed; z-index: 11; box-sizing: border-box; width: max-content; max-width: 210px; padding: 5px 9px; border-radius: 10px; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { #ui .burst { display: none; } }
+@media (prefers-reduced-motion: no-preference) { #ui .burst { animation: burst .4s ease-out; } }
+@keyframes burst { from { transform: scale(.2); } }
+#ui [data-point]:disabled { opacity: 0.75; }
+#ui .demo-card { max-width: 600px; border-left: 2px solid var(--ink); }
+#ui .demo-card h2 { margin: 0; font-size: 21px; }
+#ui .demo-card [role=status] { min-height: 72px; }
+#ui .demo-row { display: flex; align-items: center; gap: 8px; }
+#ui .demo-row span { display: flex; gap: 8px; margin: auto; }
+#ui .demo-row i { width: 8px; height: 8px; border: 2px solid; border-radius: 50%; }
+#ui .demo-row .on { background: var(--grape); }
+#ui .demo-card b { font-weight: 800; }
+#ui .demo-card div b { font-size: 17px; }
+#ui .demo-card p { margin: 2px 0; font-size: 16px; }
+#ui .demo-card canvas { display: block; box-sizing: border-box; width: 100%; aspect-ratio: 1.75; margin: 6px 0; border: 2px solid; border-radius: 8px; }
+#ui [data-testid=demo-skip], #ui [data-testid=help-close] { float: right; }
+#ui [data-testid=help-button] { position: fixed; z-index: 12; padding: 1px 7px; pointer-events: auto; }
+#ui [data-testid=help-button].folded { width: 44px; height: 44px; padding: 0; justify-content: center; font-size: 13px; }
+#ui .help { box-sizing: border-box; width: 940px; max-width: 96vw; padding: 0; background: var(--panel); border: 2px solid; border-radius: 14px; color: var(--ink); pointer-events: auto; }
+#ui .help > div { padding: 14px 18px; }
+#ui .help section { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 20px; margin-top: 16px; }
+#ui .help b { font-weight: 800; }
+#ui .help p { margin: 6px 0; }
+#ui .help svg { float: left; width: 92px; margin-right: 10px; border: 2px solid; border-radius: 8px; background: #dce9f5; }
+.help::backdrop { background: #1e1b2e59; }

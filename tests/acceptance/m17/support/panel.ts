@@ -47,7 +47,7 @@ export const targets = (page: Page): Promise<string[]> =>
 const LINES = ['result-cost', 'result-best', 'result-engineer', 'result-hints', 'result-thresholds', 'result-pack-opened'];
 
 /**
- * What's wrong in the win panel: it scrolls, something is outside it, a line takes two lines, or the badge's picture covers a word or a
+ * What's wrong in the win panel: it scrolls, something is outside it, a line takes two lines (but for the gap from the engineer's cost), or the badge's picture covers a word or a
  * button, or isn't to the right of the cost and of a "Passed!" beside it. `write` puts other words in first, by test ID, and they're measured before the
  * game can draw again. Letters are measured with 1 px to spare: CI's font hinting rounds differently.
  */
@@ -95,6 +95,8 @@ export const panelFaults = (page: Page, write: Readonly<Record<string, string>> 
         if (!e || e.offsetParent === null) continue;
         const expected = e.innerText.split('\n').filter((s) => s.trim()).length;
         const drawn = new Set(words(e).map(({ r }) => Math.round(r.top))).size;
+        // Revised 2026-12-25 (the user's play-test: AC-M23-23): the gap may take two lines.
+        if (id === 'result-engineer' && drawn === 2 && e.innerText.includes('Match it')) continue;
         if (drawn !== expected) out.push(`${id} takes ${drawn} lines, not ${expected}`);
       }
       if (picture) {

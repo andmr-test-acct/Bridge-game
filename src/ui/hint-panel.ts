@@ -7,22 +7,8 @@ import { guideParts, referenceOf, solutionCost } from '../learning/solution';
 import { leftRail } from './layout-dom';
 import { setText } from './set-text';
 import { iconise } from './chrome';
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  if (text) e.textContent = text;
-  return e;
-}
-
-function button(testId: string, label: string, onClick: () => void, cls = ''): HTMLButtonElement {
-  const b = el('button', { type: 'button', 'data-testid': testId, ...(cls ? { class: cls } : {}) }, label);
-  b.addEventListener('mousedown', (e) => e.preventDefault());
-  b.addEventListener('click', onClick);
-  return b;
-}
-
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+import { button, el } from './dom';
+import { money } from '../scoring/best';
 
 export interface HintPanel {
   update(): void;

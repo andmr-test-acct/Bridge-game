@@ -4,7 +4,9 @@
 // The texts are AC-M19-17's (support/guide-texts.ts); guide-step.test.ts fixes guideStep and every state of the marks, so the tests
 // here only check that the screen follows it.
 // Guide fixes revision, 2026-12-23: after a real fall the card says the road folded.
+// Revised 2026-12-25 (the user's play-test: AC-M23-22 and 24): the marks are 1 m above the road (they were at 1.5 m), and the badge's card comes before the guide's last.
 import { expect, test, type Page } from '@playwright/test';
+import { fastForwardUntil } from '../../support/clock';
 import { byTestId, design, editor, loadFixture, useTestBuild } from '../../support/game';
 import { guideInfo, guideMarks, markList } from '../../support/hook-m19b2';
 import { useDesign } from '../../support/loop';
@@ -98,15 +100,15 @@ test('AC-M19-18: by mouse, the text, the outlines and the marks follow each step
   expect((await editor(page)).material, 'Wood is not chosen for you').toBe('road');
   await hand.press('material-wood');
   await expectGuide(page, 3, triangles(1, 0));
-  await expect.poll(() => markList(page)).toEqual(['1@0,0 next', '2@1,1.5 later', '3@2,0 later']);
+  await expect.poll(() => markList(page)).toEqual(['1@0,0 next', '2@1,1 later', '3@2,0 later']);
   await expectMarksOpen(page);
   await expect(panel(page)).not.toContainText('To stop laying wood');
 
   // You can place a piece anywhere else, and stop with Esc, as the card says.
   await hand.at(P(0));
   await expect(panel(page)).toContainText(stopNote());
-  await hand.at(P(1, 1));
-  expect((await design(page)).joints.some((j) => j.x === 1 && j.y === 1), 'a joint off the marks').toBe(true);
+  await hand.at(P(1, 1.5));
+  expect((await design(page)).joints.some((j) => j.x === 1 && j.y === 1.5), 'a joint off the marks').toBe(true);
   await page.keyboard.press('Escape');
   await expect(panel(page)).not.toContainText('To stop laying wood');
   await hand.press('undo');
@@ -114,12 +116,12 @@ test('AC-M19-18: by mouse, the text, the outlines and the marks follow each step
   // Following the marks: 1, 2, 3, then 2 and 3 of each next triangle.
   await hand.at(P(0));
   await expectGuide(page, 3, triangles(2, 0));
-  await hand.at(P(1, 1.5));
+  await hand.at(P(1, 1));
   await expectGuide(page, 3, triangles(3, 0));
   await hand.at(P(2));
   await expectGuide(page, 3, triangles(2, 1));
-  await expect.poll(() => markList(page)).toEqual(['1@2,0 done', '2@3,1.5 next', '3@4,0 later']);
-  for (const p of [P(3, 1.5), P(4), P(5, 1.5), P(6), P(7, 1.5)]) await hand.at(p);
+  await expect.poll(() => markList(page)).toEqual(['1@2,0 done', '2@3,1 next', '3@4,0 later']);
+  for (const p of [P(3, 1), P(4), P(5, 1), P(6), P(7, 1)]) await hand.at(p);
   expect(await isPlacing(page), 'still going before the last click').toBe(true);
   await hand.at(P(8));
   expect((await design(page)).members.length).toBe(12);
@@ -128,13 +130,13 @@ test('AC-M19-18: by mouse, the text, the outlines and the marks follow each step
 
   await expectGuide(page, 4, tops(1));
   await expect(panel(page)).not.toContainText('To stop laying wood');
-  await expect.poll(() => markList(page)).toEqual(['1@1,1.5 next', '2@3,1.5 later', '3@5,1.5 later', '4@7,1.5 later']);
+  await expect.poll(() => markList(page)).toEqual(['1@1,1 next', '2@3,1 later', '3@5,1 later', '4@7,1 later']);
   await expectMarksOpen(page);
-  await hand.at(P(1, 1.5));
-  await hand.at(P(3, 1.5));
+  await hand.at(P(1, 1));
+  await hand.at(P(3, 1));
   await expectGuide(page, 4, tops(3));
-  await hand.at(P(5, 1.5));
-  await hand.at(P(7, 1.5));
+  await hand.at(P(5, 1));
+  await hand.at(P(7, 1));
   expect((await design(page)).members.length).toBe(15);
   expect(await isPlacing(page), 'the last top ends the wood').toBe(false);
 
@@ -144,12 +146,15 @@ test('AC-M19-18: by mouse, the text, the outlines and the marks follow each step
   await expect(byTestId(page, 'analysis-bar'), 'Force Analysis isn’t opened for you').toBeHidden();
   await hand.press('analysis-toggle');
   await expectGuide(page, 5, inspect());
-  await hand.look(P(4, 1.5));
+  await hand.look(P(4, 1));
   await expect(byTestId(page, 'member-tooltip'), 'fixture check: inspected').toBeVisible();
   await expectGuide(page, 6, RETEST);
   await expectOutlined(page, ['test-start']);
 
   expect(await test_(page, hand), 'Test works with Force Analysis open').toBe(true);
+  // The badge's card comes first (AC-M23-24).
+  await fastForwardUntil(page, () => byTestId(page, 'badge-card').isVisible(), 3_000, 100);
+  await hand.press('badge-ok');
   await expectGuide(page, null, DONE);
   await expectOutlined(page, ['result-next']);
   await hand.press('result-next');

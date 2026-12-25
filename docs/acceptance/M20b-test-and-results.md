@@ -157,6 +157,7 @@ All agreed; the numbers are the answers at the end.
   - So River crossing's level note reads: "A 16 m river, shallow by the banks and deep in the middle. Piers cost more in deeper water: $1,400, plus $500 for each metre of water. To buy a pier, …", and Heavy river's goes on in the same way.
   - **On every level whose piers are priced by depth,** "cost more in deeper water" is in the level note exactly once. *Checked 2026-12-23 on all 13 levels: once on these two and the Stone viaduct, whose description never said it.*
   - Nothing else in the two levels changes: their hints, "Why this works", costs, budget, stars and calibration.
+  - *Revised 2026-12-24 (M23; the user agreed): the price sentence is "Piers cost more in deeper water.", without the figures. It's still said once.*
 
 - **AC-M20-36** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,600 bytes** larger than `main` before this slice, and at most **400,000 bytes**. The overall limit stays 430,000. *Revised 2026-12-24 (M21; the user agreed): M21 may add 2,500 bytes, so the growth this size test allows over `main` before M20b goes up by that much, to 6,100.*
   - *Measured 2026-12-23:* a throwaway version of the whole slice adds **3,091 bytes** to M20a's build (395,068 to 398,159), with the three changes in it. It has everything above, except the last row of the table in AC-M20-32 and the wrap under 1000 px. That leaves just under 500 bytes for those two and for play-test changes.

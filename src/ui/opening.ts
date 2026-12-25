@@ -4,27 +4,16 @@ import type { Game } from '../game';
 import { PACKS } from '../levels/packs';
 import { openingScene } from './opening-scene';
 import { startMessage, startState } from './start-state';
+import { button, el } from './dom';
 
 /** The game's name, typed once. */
 export const GAME_NAME = 'Bridge Builder';
 
-export function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  if (text) e.textContent = text;
-  return e;
-}
-
-export function button(testId: string, label: string, onClick: () => void, cls = ''): HTMLButtonElement {
-  const b = el('button', { type: 'button', 'data-testid': testId, ...(cls ? { class: cls } : {}) }, label);
-  b.addEventListener('mousedown', (e) => e.preventDefault());
-  b.addEventListener('click', onClick);
-  return b;
-}
+export { el }; // for the sandbox's list
 
 export const PLAY = '<svg class="play" viewBox="0 0 12 14" aria-hidden="true"><path d="M1.5 1.5v11L11 7z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 
-export function mountOpening(game: Game, remixes: (button: HTMLElement) => void): { menu: HTMLElement; update(shown: boolean): void; dispose(): void } {
+export function mountOpening(game: Game): { menu: HTMLElement; update(shown: boolean): void; dispose(): void } {
   const menu = el('div', { class: 'screen menu', 'data-testid': 'main-menu', role: 'dialog', 'aria-label': 'Main menu' });
   const scenery = el('div', { class: 'scenery', 'data-testid': 'screen-scenery' });
 
@@ -44,8 +33,7 @@ export function mountOpening(game: Game, remixes: (button: HTMLElement) => void)
   const go = button('menu-continue', '', () => game.openLevel(next), 'primary big');
   const play = button('menu-play', '', () => game.navigate('levels'));
   const nav = el('div', { class: 'go' });
-  const remix = button('menu-remixes', 'Remixes', () => remixes(remix));
-  nav.append(message, go, play, button('menu-sandbox', 'Sandbox', () => game.openSandbox()), remix);
+  nav.append(message, go, play, button('menu-sandbox', 'Sandbox', () => game.navigate('sandbox')));
   menu.append(scenery, title, nav);
 
   const draw = () => (scenery.innerHTML = openingScene(window.innerWidth, window.innerHeight));

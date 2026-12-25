@@ -32,11 +32,14 @@ export function mountGuidePanel(root: HTMLElement, game: Game): GuidePanel {
     const shown = game.tourShown;
     const greeting = game.tourGreeting;
     welcome.hidden = !greeting;
+    // Out of sight behind Help, the demo and the badge's card, but keeping its place, so the view doesn't move.
+    const away = game.helpOpen || game.demoShown || !!game.badgeCard;
+    welcome.style.visibility = card.style.visibility = away ? 'hidden' : '';
     // Beside a result, Explain takes the card's room; the outline stays.
     card.hidden = !shown || greeting || !!(game.result && game.explanation) || game.compareOpen;
     again.hidden = shown || !game.tourLevel; // the rail itself is away outside Build and during a run
     for (const e of root.querySelectorAll('[data-guide]')) e.removeAttribute('data-guide');
-    if (!shown || greeting) return;
+    if (!shown || greeting || away) return;
     const step = game.tourStep();
     write(count, step.number ? `Step ${step.number} of 6` : '');
     write(text, step.text);

@@ -9,11 +9,11 @@ import { levelTitle } from './level-title';
 import { setText } from './set-text';
 import { storageNotice } from './storage-notice';
 import { badge } from './badge';
-import { button, el, mountOpening } from './opening';
+import { button, el } from './dom';
+import { mountOpening } from './opening';
+import { money } from '../scoring/best';
 import { iconise, setLabel } from './chrome';
 import { mountLevelSelect, starElements } from './level-select';
-
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
 /** Each earned star pops in: scale 0.3 to 1.15 to 1 and opacity 0 to 1 over 120 ms, k x 120 ms after the panel opens (AC-M14-37). */
 function popIn(stars: readonly HTMLElement[]): void {
@@ -34,7 +34,8 @@ function popIn(stars: readonly HTMLElement[]): void {
 }
 
 export interface Screens {
-  back(): boolean;
+  back(state: unknown): boolean;
+  saveHistory(): boolean;
   update(): void;
   dispose(): void;
 }
@@ -42,7 +43,7 @@ export interface Screens {
 /** `closeReplay` leaves the replay for the result panel; the app passes it so it can keep browser history in step. */
 export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => void = () => game.closeReplay()): Screens {
   const remixes = mountRemixes(root, game);
-  const opening = mountOpening(game, remixes.show);
+  const opening = mountOpening(game);
   const menu = opening.menu;
 
   const levelSelect = mountLevelSelect(game);
@@ -225,6 +226,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
   return {
     update,
     back: remixes.back,
+    saveHistory: remixes.saveHistory,
     dispose() {
       off();
       window.removeEventListener('keydown', onKey, true);

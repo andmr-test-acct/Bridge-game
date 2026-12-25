@@ -1,0 +1,78 @@
+{
+  "cards": {
+    "stronger-stuff": {"title": "Steel", "unlock": "steel", "text": "Stronger than wood, but heavier and three times the price. Mix them as you like. It's a long gap, so lay the road first and turn on Mirror."},
+    "soft-ground": {"title": "Lower supports", "unlock": null, "text": "You can build below the road too. These two lower supports can help hold it up."},
+    "river-crossing": {"title": "Piers", "unlock": null, "text": "A pier is a support you can buy: tap its price tag. Buy one or two first, lay the road across them, then build the rest."},
+    "cable-stays": {"title": "Cable", "unlock": "cable", "text": "A cable can pull, but it can't push. Lay the road, then hang it from the high rock. Mix in other materials to find the best bridge."},
+    "heavy-river": {"title": "The heavy truck", "unlock": null, "text": "It weighs twice as much as the last one. You can buy as many piers as you can afford."},
+    "stone-arch": {"title": "Stone", "unlock": "masonry", "text": "Strong when it's squeezed, weak when it's pulled. Build it so that every stone is pushed together."}
+  },
+  "descriptions": {
+    "stronger-stuff": "Rock banks 14 m apart, with only 1 m of room above and below the road.",
+    "soft-ground": "Soft soil: a support pulls out if it carries more than 32 kN. There are four: share the load.",
+    "river-crossing": "A 16 m river, shallow by the banks and deep in the middle.",
+    "cable-stays": "Rock banks 16 m apart, with high rock behind each edge.",
+    "heavy-river": "A 20 m river and a heavy truck. The river is shallow by the banks and deep in the middle.",
+    "last-crossing": "A 28 m canyon, with soft soil at the rims and firm rock on the walls. Two trucks cross, one behind the other.",
+    "stone-arch": "Build mostly below the road, as on a stone bridge; the road may rise a little in the middle."
+  },
+  "words": {
+    "unlocked": "Unlocked",
+    "tryIt": "Try it",
+    "gotIt": "Got it",
+    "again": "What's new here?",
+    "discovery": "You're building below the road!",
+    "pierBought": "Pier bought. Join your road to its top.",
+    "soft": {"title": "Soft ground support.", "text": "Build from here to hold the road up. It pulls out if it carries more than {n} kN."},
+    "rock": {"title": "Rock support.", "text": "Build from here to hold the road up. It won't pull out."},
+    "pier": {"title": "Pier.", "text": "Join your road to its top. To sell it, tap it with Erase."},
+    "pierPrice": "Piers cost more in deeper water.",
+    "pierSell": "To sell one, tap it with Erase."
+  },
+  "slice2": {
+    "card": {
+      "wider-gap": {"title": "Your turn", "unlock": null, "text": "This gap is longer, so build taller. Lay the road first, then the triangles. Turn on Mirror to do it faster."}
+    },
+    "demo": [
+      ["Mirror: build both sides at once.", "Press Mirror. Each piece you place appears on the other side too. Press Escape to stop building."],
+      ["Undo: take it back.", "Not what you wanted? Press Undo."],
+      ["Redo: bring it back.", "Changed your mind? Press Redo."]
+    ],
+    "demoButtons": {"skip": "Skip", "back": "Back", "again": "Play again", "done": "Start building", "next": "Next"},
+    "offer": {"title": "Want a nudge?", "text": "Press Hint. There are four, and the first two never affect your stars.", "close": "Not now"},
+    "help": {"button": "Help", "learned": "What you've learned", "buttons": "What the buttons do", "demo": "Watch the demo", "close": "Close", "later": "Still to come"},
+    "learned": ["Triangles", "Mirror", "Steel", "Building below", "Piers", "Cable", "Stone"],
+    "buttons": {
+      "Build": {
+        "Build": "Choose where a piece starts, then where it ends",
+        "Lay road": "Lays the whole road in one go",
+        "Mirror": "Builds both sides at once",
+        "Select": "Pick a piece, or drag a joint to move it"
+      },
+      "Put things right": {"Undo": "Takes back the last thing you did", "Redo": "Brings it back again", "Erase": "Removes the piece you choose", "Clear": "Starts the bridge again. Undo brings it back"},
+      "Check, and get help": {
+        "Test": "Sends the traffic across",
+        "Force Analysis": "Shows which pieces work hardest, before you test",
+        "Hint": "Four hints. The first two never affect your stars",
+        "Speed": "Runs the test in slow motion",
+        "View": "Shows the whole scene, or changes the grid"
+      }
+    }
+  },
+  "fixes": {
+    "demoTitle": "Three ways to build faster",
+    "demoByTouch": ["Tap Mirror. Each piece you place appears on the other side too. Tap Cancel to stop building.", "Not what you wanted? Tap Undo.", "Changed your mind? Tap Redo."],
+    "badge": {
+      "title": "You earned the engineer's badge!",
+      "text": "You matched our engineer: a bridge that holds, for the least money.",
+      "first": "You built it for as little as our engineer did. Every level has a badge: can you match the engineer again?",
+      "next": "Next",
+      "great": "Great"
+    },
+    "earned": {
+      "steel": {"title": "Well done! You've unlocked steel.", "text": "It's much stronger than wood, and it's yours from now on. Try it on the next level."},
+      "cable": {"title": "Well done! You've unlocked cable.", "text": "It holds a road up by pulling, and it's yours from now on. Try it on the next level."}
+    },
+    "gap": "{n} more than our engineer's bridge. Match it to earn the engineer's badge."
+  }
+}

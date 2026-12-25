@@ -1,4 +1,4 @@
-// The tag over each pier slot on a level with a riverbed (M16b, AC-M16-09): two lines, "Pier $2,150" and "1.5 m of water", in a
+// The tag over each pier slot on a level with a riverbed (M16b, AC-M16-09): two lines, "Pier $2,150" ("Buy $2,150" in Build, AC-M23-07) and "1.5 m of water", in a
 // box centred on the slot, just below the water line, in one row or staggered in two. Pure geometry: the renderer draws from it,
 // the test hook reports it, and the Builder's tap areas (src/ui/pier-taps.ts) use the same boxes. All sizes are CSS px.
 import { waterText, type LevelSpec, type PierSlot } from '../core/level';
@@ -20,9 +20,9 @@ export const TAG_SIZE = {
 
 const thousands = (n: number) => n.toLocaleString('en-US');
 
-/** The tag's lines: the price, and on a level with a riverbed the water ("1.5 m of water"). */
-export function tagLines(slot: PierSlot): string[] {
-  const price = `Pier $${thousands(slot.cost)}`;
+/** The tag's lines: the price, and on a level with a riverbed the water ("1.5 m of water"). Its box is measured on "Pier", which is as wide as "Buy" or wider. */
+export function tagLines(slot: PierSlot, verb = 'Pier'): string[] {
+  const price = `${verb} $${thousands(slot.cost)}`;
   return slot.water === undefined ? [price] : [price, `${waterText(slot.water)} m of water`];
 }
 

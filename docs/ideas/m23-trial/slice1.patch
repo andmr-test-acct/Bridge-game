@@ -1,0 +1,576 @@
+diff --git a/src/app.ts b/src/app.ts
+index 4441122..95e7ac8 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -24,2 +24,3 @@ import { mountHintPanel, type HintPanel } from './ui/hint-panel';
+ import { mountGuidePanel, type GuidePanel } from './ui/guide-panel';
++import { mountIntroPanel, type IntroPanel } from './ui/intro-panel';
+ import { mountClearDialog, type ClearDialog } from './ui/clear-dialog';
+@@ -159,2 +160,6 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+     frameScene(camera, sceneBounds(), freeRect(), goal ? { clearRightOfX: goal.x, clearPx: FLAG_CLEAR_PX, clearM: FLAG_CLOTH_M, gapPx: FLAG_GAP_PX } : {});
++    // A level's card has room above the build area, as the guide's has (M23, AC-M23-04).
++    const card = opts.ui?.querySelector<HTMLElement>('[data-testid="intro-card"]:not([hidden])');
++    const over = card ? card.getBoundingClientRect().bottom + 6 - camera.worldToScreen({ x: 0, y: game.level.buildArea.maxY }).y : 0;
++    if (over > 0) camera.setView({ center: { x: camera.center.x, y: camera.center.y + over / camera.zoom } });
+     placeSunNow();
+@@ -173,4 +178,6 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+     replayBar?.update();
++    introPanel?.update();
+     guidePanel?.update(); // last: it outlines controls the others have just drawn
+   };
++  let introWas = false;
+   const refresh = () => {
+@@ -179,2 +186,3 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+     layoutCtl?.update();
++    introPanel?.place(freeRect());
+     // A resized viewport places the sun again (before any re-framing, which places it too).
+@@ -186,2 +194,6 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+     const free = freeRect();
++    // "What's new here?" makes room for the card too, unless you've moved the view.
++    const introNow = !!game.introShown;
++    if (introNow && !introWas && autoFrame && !needsFit && !game.test) frameNow();
++    if (!game.test) introWas = introNow;
+     if (game.frameRequest && !needsFit) {
+@@ -262,2 +274,3 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+   // Mounted after the analysis bar, so the hint panel sits below it and never pushes it down over the scene.
++  const introPanel: IntroPanel | null = opts.ui ? mountIntroPanel(opts.ui, game, camera) : null;
+   const hintPanel: HintPanel | null = opts.ui ? mountHintPanel(opts.ui, game) : null;
+@@ -473,2 +486,3 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+       guidePanel?.dispose();
++      introPanel?.dispose();
+       window.removeEventListener('popstate', onPop);
+diff --git a/src/game.ts b/src/game.ts
+index c41926f..52a0fa3 100644
+--- a/src/game.ts
++++ b/src/game.ts
+@@ -16,2 +16,3 @@ import { compareFigures, materialComparison, type CompareFigures, type MaterialC
+ import { diagnose, type Diagnosis, type Focus } from './learning/diagnosis';
++import { forPointer, introOf, unlockAfter, WORDS, type Intro } from './learning/intros';
+ import { finishes, GUIDE_LEVEL, guideStep, type GuideStep, type LastResult } from './learning/guide';
+@@ -28,2 +29,3 @@ import { campaignView } from './storage/campaign-view';
+ import { MAX_HINTS, Progress } from './storage/progress';
++import { MESSAGE_MS } from './ui/message-ms';
+ import { AnalysisView } from './ui/analysis-view';
+@@ -161,2 +163,10 @@ export class Game {
+ 
++  /** What this result unlocked (M23), or null. */
++  unlock: Intro | null = null;
++  /** Where the burst for your first piece below the road shows, while its message does (M23). */
++  discovery: Vec2 | null = null;
++  private discoveryTimer: ReturnType<typeof setTimeout> | undefined;
++  /** "What's new here?" pressed, on this visit. */
++  private introAsked = false;
++
+   // ---- the visit's help state (M8, AC-M8-23). None of it is saved. ----
+@@ -221,3 +231,3 @@ export class Game {
+     this.builder = new Builder(this.editor);
+-    this.builder.onPlaced = (ends) => this.onPlaced?.(ends);
++    this.builder.onPlaced = (ends, from) => this.placed(ends, from);
+     this.analysis = new AnalysisView(this);
+@@ -272,4 +282,6 @@ export class Game {
+     this.editor = new Editor(level);
++    const { pointerType } = this.builder;
+     this.builder = new Builder(this.editor);
+-    this.builder.onPlaced = (ends) => this.onPlaced?.(ends);
++    this.builder.pointerType = pointerType;
++    this.builder.onPlaced = (ends, from) => this.placed(ends, from);
+     this.wire();
+@@ -292,2 +304,3 @@ export class Game {
+     this.focus = null;
++    this.endDiscovery();
+     this.beforeTest = { analysisOpen: this.analysis.open, kept: this.keeper?.save() };
+@@ -307,2 +320,3 @@ export class Game {
+     if (!this.test) return;
++    this.unlock = null;
+     this.test = null;
+@@ -375,2 +389,5 @@ export class Game {
+     };
++    const order = packOf(this.level.id)?.levels.map((l) => l.id) ?? [];
++    const unlock = this.result.firstPass ? unlockAfter(this.level.id, order) : null;
++    this.unlock = unlock && !this.progress.stars(unlock.level) ? unlock : null;
+     // The guide hears of the run: a pass it saw, a loss, or a bridge that held and still didn't pass (over budget).
+@@ -615,2 +632,62 @@ export class Game {
+ 
++  // ---- introductions (M23) ----
++
++  /** The level has a card, so "What's new here?" is offered. */
++  get introHere(): Intro | null {
++    return this.place.kind === 'level' ? introOf(this.level.id) : null;
++  }
++
++  /** The card that's up now. */
++  get introShown(): Intro | null {
++    const i = this.introHere;
++    if (!i || this.screen !== 'build' || this.test || this.analysis.open) return null;
++    return this.introAsked || !(this.progress.stars(this.level.id) || this.progress.seen(i.level)) ? i : null;
++  }
++
++  /** The card's button: closes it, and "Try it" picks the material. */
++  closeIntro(): void {
++    const i = this.introShown;
++    if (!i) return;
++    this.introAsked = false;
++    this.progress.see(i.level);
++    if (i.unlock) {
++      this.builder.setTool('build');
++      this.builder.setMaterial(i.unlock);
++    }
++    this.emit('change');
++  }
++
++  askIntro(): void {
++    this.introAsked = true;
++    this.emit('change');
++  }
++
++  private placed(ends: { id: string; at: Vec2 }[], from: Vec2): void {
++    this.onPlaced?.(ends);
++    const below = [...ends.map((e) => e.at), from].find((p) => p.y < 0); // every main level's road is at 0
++    const m = this.builder.message;
++    if (!below || this.place.kind !== 'level' || packOf(this.level.id)?.id !== 'main' || this.tourShown || this.introShown || (m && Date.now() - m.at < MESSAGE_MS)) return;
++    if (this.progress.seen('discovery') || this.progress.stars('soft-ground')) return;
++    this.progress.see('discovery');
++    this.discovery = { ...below };
++    this.discoveryTimer = setTimeout(() => {
++      this.discovery = null;
++      this.emit('change');
++    }, 4000);
++  }
++
++  private endDiscovery(): void {
++    clearTimeout(this.discoveryTimer);
++    this.discovery = null;
++  }
++
++  /** The support or bought pier selected with Select, and its words. */
++  get supportCard(): { id: string; title: string; text: string } | null {
++    const s = this.builder.selection;
++    if (this.builder.tool !== 'select' || !s || s.kind === 'member' || this.screen !== 'build' || this.test || this.analysis.open) return null;
++    const a = this.level.anchors.find((x) => x.id === s.id);
++    const w = a ? (a.type === 'soil' ? WORDS.soft : WORDS.rock) : this.editor.isPierBought(s.id) ? WORDS.pier : null;
++    return w && { id: s.id, title: w.title, text: forPointer(w.text, this.builder.pointerType).replace('{n}', String(a?.capacity)) };
++  }
++
+   // ---- the guided First crossing (M19b2) ----
+@@ -937,2 +1014,5 @@ export class Game {
+   private resetVisit(): void {
++    this.unlock = null;
++    this.introAsked = false;
++    this.endDiscovery();
+     this.gridNote = '';
+diff --git a/src/learning/intros.ts b/src/learning/intros.ts
+new file mode 100644
+index 0000000..e5018d6
+--- /dev/null
++++ b/src/learning/intros.ts
+@@ -0,0 +1,59 @@
++// Introductions (M23): what is new on a level, and every word the slice shows. Data and small lookups; DOM-free.
++import type { MaterialId } from '../core/materials';
++
++export interface Intro {
++  /** The level whose card it is. */
++  level: string;
++  /** What it introduces: 'material:steel', 'support:lower', 'pier', 'vehicle:heavy-truck' and so on. */
++  introduces: readonly string[];
++  /** Earlier levels that have it already and don't need it. */
++  early?: readonly string[];
++  title: string;
++  text: string;
++  /** SVG markup, 120 × 88. */
++  picture: string;
++  /** The supports or pier places it's about: a ring marks each. */
++  rings?: readonly string[];
++  /** The material it unlocks: "Try it" picks it. */
++  unlock?: MaterialId;
++}
++
++const svg = (inner: string) => `<svg viewBox="0 0 120 88" aria-hidden="true" stroke="#1e1b2e" stroke-width="2.5" fill="none">${inner}</svg>`;
++
++export const INTROS: readonly Intro[] = [
++  { level: 'stronger-stuff', introduces: ['material:steel'], unlock: 'steel', title: 'Steel', text: 'Stronger than wood, but heavier and three times the price. You can mix them in one bridge.', picture: svg('<path fill="#e59645" d="M14 22h92v11H14z"/><path fill="#8fb0e6" d="M14 54h92v11H14z"/>') },
++  { level: 'soft-ground', introduces: ['support:lower', 'ground:soil'], early: ['first-crossing', 'wider-gap'], rings: ['A3', 'A4'], title: 'Lower supports', text: 'You can build below the road too. These two lower supports can help hold it up.', picture: svg('<path fill="#9a6b45" d="M-2 32h30v58H-2z"/><path stroke="#e59645" stroke-width="7" d="M28 70l46-38"/><path stroke-width="9" d="M24 30h96"/><path fill="#1e1b2e" d="M28 64l-9 14h18z"/>') },
++  { level: 'river-crossing', introduces: ['pier'], rings: ['P2'], title: 'Piers', text: 'A pier is a support you can buy. Tap its price tag, then join your road to its top.', picture: svg('<path stroke-width="9" d="M0 24h120"/><path fill="#d9d9e0" d="M50 28h20v60H50z"/><path stroke="#4aa3d8" stroke-width="28" d="M0 74h48M72 74h48"/>') },
++  { level: 'cable-stays', introduces: ['material:cable', 'support:high'], rings: ['H1', 'H2'], unlock: 'cable', title: 'Cable', text: "A cable can pull, but it can't push. Use it to hang the road from the high rock.", picture: svg('<path fill="#9a6b45" d="M-2 18h26v72H-2z"/><path stroke-width="9" d="M26 66h94"/><path d="M14 18l50 46M14 18l88 46"/>') },
++  { level: 'heavy-river', introduces: ['vehicle:heavy-truck'], title: 'The heavy truck', text: 'It weighs twice as much as the last one. You can buy as many piers as you can afford.', picture: svg('<path fill="#8b5cf6" d="M14 24h58v34H14zM76 34h30v24H76z"/><path stroke-width="16" stroke-linecap="round" d="M30 64h0M52 64h0M92 64h0"/>') },
++  { level: 'stone-arch', introduces: ['material:masonry'], unlock: 'masonry', title: 'Stone', text: "Strong when it's squeezed, weak when it's pulled. Build it so that every stone is pushed together.", picture: svg('<path fill="#cfc4b2" d="M8 84a52 52 0 0 1 104 0H90a30 30 0 0 0-60 0zM60 32v22M23 48l16 14M97 48L81 62"/>') },
++];
++
++/** Used on a level, with no introduction yet. */
++export const WAITING: readonly string[] = ['vehicle:truck', 'vehicle:locomotive', 'vehicle:wagon'];
++
++export const WORDS = {
++  unlocked: 'Unlocked',
++  tryIt: 'Try it',
++  gotIt: 'Got it',
++  again: "What's new here?",
++  earned: "You've earned a new material. Try it on the next level.",
++  discovery: "You're building below the road!",
++  pierBought: 'Pier bought. Join your road to its top.',
++  soft: { title: 'Soft ground support.', text: 'Build from here to hold the road up. It pulls out if it carries more than {n} kN.' },
++  rock: { title: 'Rock support.', text: "Build from here to hold the road up. It won't pull out." },
++  pier: { title: 'Pier.', text: 'Join your road to its top. To sell it, tap it with Erase.' },
++  pierPrice: 'Piers cost more in deeper water.',
++  pierSell: 'To sell one, tap it with Erase.',
++} as const;
++
++/** The words say "tap"; by mouse they say "click". */
++export const forPointer = (text: string, pointer: string): string => (pointer === 'mouse' ? text.replace(/\b(t|T)ap\b/g, (_, t) => (t < 'a' ? 'Click' : 'click')) : text);
++
++export const introOf = (levelId: string, intros = INTROS): Intro | null => intros.find((i) => i.level === levelId) ?? null;
++
++/** What passing a level unlocks: the next level's introduction, if it unlocks a material. `order` is the pack's. */
++export function unlockAfter(levelId: string, order: readonly string[], intros = INTROS): Intro | null {
++  const next = introOf(order[order.indexOf(levelId) + 1], intros);
++  return next?.unlock ? next : null;
++}
+diff --git a/src/levels/cable-stays.json b/src/levels/cable-stays.json
+index 1f61a84..61b0143 100644
+--- a/src/levels/cable-stays.json
++++ b/src/levels/cable-stays.json
+@@ -12,3 +12,3 @@
+   ],
+-  "description": "Rock banks 16 m apart, with high rock behind each edge. Cables are allowed: they only pull.",
++  "description": "Rock banks 16 m apart, with high rock behind each edge.",
+   "gridSpacing": 1,
+diff --git a/src/levels/l02.json b/src/levels/l02.json
+index 9c7dcdd..3f9a293 100644
+--- a/src/levels/l02.json
++++ b/src/levels/l02.json
+@@ -12,3 +12,3 @@
+   ],
+-  "description": "Soft soil: a support pulls out if it carries more than 32 kN. With just the two top supports, even a light bridge is too heavy. Two more wait lower down the banks: share the load.",
++  "description": "Soft soil: a support pulls out if it carries more than 32 kN. There are four: share the load.",
+   "gridSpacing": 1,
+diff --git a/src/levels/last-crossing.json b/src/levels/last-crossing.json
+index 148c889..a4f118f 100644
+--- a/src/levels/last-crossing.json
++++ b/src/levels/last-crossing.json
+@@ -13,3 +13,3 @@
+   ],
+-  "description": "A 28 m canyon, with soft soil at the rims and firm rock on the walls.",
++  "description": "A 28 m canyon, with soft soil at the rims and firm rock on the walls. Two trucks cross, one behind the other.",
+   "gridSpacing": 1,
+diff --git a/src/levels/stronger-stuff.json b/src/levels/stronger-stuff.json
+index 585a9df..ee19308 100644
+--- a/src/levels/stronger-stuff.json
++++ b/src/levels/stronger-stuff.json
+@@ -12,3 +12,3 @@
+   ],
+-  "description": "Rock banks 14 m apart, with only 1 m of room above and below the road. Steel is allowed.",
++  "description": "Rock banks 14 m apart, with only 1 m of room above and below the road.",
+   "gridSpacing": 1,
+diff --git a/src/render/pier-tags.ts b/src/render/pier-tags.ts
+index 497432e..dddc78e 100644
+--- a/src/render/pier-tags.ts
++++ b/src/render/pier-tags.ts
+@@ -22,5 +22,5 @@ const thousands = (n: number) => n.toLocaleString('en-US');
+ 
+-/** The tag's lines: the price, and on a level with a riverbed the water ("1.5 m of water"). */
+-export function tagLines(slot: PierSlot): string[] {
+-  const price = `Pier $${thousands(slot.cost)}`;
++/** The tag's lines: the price ("Buy" where you can, M23), and on a level with a riverbed the water ("1.5 m of water"). */
++export function tagLines(slot: PierSlot, buy = false): string[] {
++  const price = `${buy ? 'Buy' : 'Pier'} $${thousands(slot.cost)}`;
+   return slot.water === undefined ? [price] : [price, `${waterText(slot.water)} m of water`];
+diff --git a/src/render/structure.ts b/src/render/structure.ts
+index e6722da..6a7cdeb 100644
+--- a/src/render/structure.ts
++++ b/src/render/structure.ts
+@@ -279,3 +279,3 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
+     if (!editor.isPierBought(slot.id)) {
+-      const lines = tagLines(slot);
++      const lines = tagLines(slot, !game.test);
+       const place = places.find((p) => p.id === slot.id);
+diff --git a/src/storage/progress.ts b/src/storage/progress.ts
+index 45fe73d..a38fd3c 100644
+--- a/src/storage/progress.ts
++++ b/src/storage/progress.ts
+@@ -63,2 +63,5 @@ export const GRID_KEY = 'bridge-game.grid';
+ 
++/** The cards you've closed, by level, and 'discovery' (M23), also outside the progress. */
++export const SEEN_KEY = 'bridge-game.seen';
++
+ export class Progress {
+@@ -94,13 +97,21 @@ export class Progress {
+ 
+-  /** What this page remembers of the grid's message, for when storage refuses. */
+-  private gridSeen = '';
+-
+   /** The message a level that opens on 0.25 m has now: the full one first, a reminder at each other level, once each (AC-M20-24). */
+   seeGrid(id: string): '' | 'first' | 'again' {
+-    const seen = new Set(`${this.gridSeen},${this.read(GRID_KEY) ?? ''}`.split(',').filter(Boolean));
+-    if (seen.has(id)) return '';
+-    const kind = seen.size ? 'again' : 'first';
+-    this.gridSeen = [...seen, id].join();
++    const seen = this.words(GRID_KEY);
++    if (seen.includes(id)) return '';
++    this.addWord(GRID_KEY, id);
++    return seen.length ? 'again' : 'first';
++  }
++
++  /** What this page remembers of a list of words saved under a key, for when storage refuses. */
++  private readonly lists: Record<string, string> = {};
++
++  private words(key: string): string[] {
++    return `${this.lists[key] ?? ''},${this.read(key) ?? ''}`.split(',').filter(Boolean);
++  }
++
++  private addWord(key: string, word: string): void {
++    this.lists[key] = [...new Set([...this.words(key), word])].join();
+     try {
+-      this.storage?.setItem(GRID_KEY, this.gridSeen);
++      this.storage?.setItem(key, this.lists[key]);
+     } catch {
+@@ -108,3 +119,11 @@ export class Progress {
+     }
+-    return kind;
++  }
++
++  /** You've closed this level's card, or met this thing (M23). */
++  seen(id: string): boolean {
++    return this.words(SEEN_KEY).includes(id);
++  }
++
++  see(id: string): void {
++    this.addWord(SEEN_KEY, id);
+   }
+diff --git a/src/ui/builder.ts b/src/ui/builder.ts
+index 6c1f481..6f5df8b 100644
+--- a/src/ui/builder.ts
++++ b/src/ui/builder.ts
+@@ -7,2 +7,3 @@ import type { Vec2 } from '../core/geometry';
+ import { waterLineOf } from '../core/moods';
++import { WORDS } from '../learning/intros';
+ import type { MaterialId } from '../core/materials';
+@@ -95,3 +96,3 @@ export class Builder {
+   /** Told when a member you place is in the design, with its end joint (and its mirror's): the ring pop plays there (M14b, AC-M14-12). */
+-  onPlaced: ((ends: { id: string; at: Vec2 }[]) => void) | null = null;
++  onPlaced: ((ends: { id: string; at: Vec2 }[], from: Vec2) => void) | null = null;
+ 
+@@ -448,3 +449,3 @@ export class Builder {
+       // Your joints at the pier's top are attached to it when you buy it (AC-M13-08).
+-      if (r.ok && attached) this.flash(attached === 1 ? 'Pier bought. Your joint at its top is now attached to it.' : 'Pier bought. Your joints at its top are now attached to it.');
++      if (r.ok) this.flash(!attached ? WORDS.pierBought : attached === 1 ? 'Pier bought. Your joint at its top is now attached to it.' : 'Pier bought. Your joints at its top are now attached to it.');
+       return;
+@@ -491,3 +492,3 @@ export class Builder {
+     const r = this.editor.addMember(this.placing!.from, end.point, this.material, splits, this.keepRoad());
+-    if (r.ok && this.onPlaced) this.onPlaced(this.endsOf(end.point));
++    if (r.ok && this.onPlaced) this.onPlaced(this.endsOf(end.point), this.placing!.from);
+     return r;
+diff --git a/src/ui/intro-panel.ts b/src/ui/intro-panel.ts
+new file mode 100644
+index 0000000..7130460
+--- /dev/null
++++ b/src/ui/intro-panel.ts
+@@ -0,0 +1,123 @@
++// What's new (M23): a level's card and its rings, "What's new here?", the unlock beside a result, the discovery, and a support's
++// card. DOM; the words are in src/learning/intros.ts, and layout-dom places the cards at the top.
++import type { Game } from '../game';
++import { forPointer, WORDS, type Intro } from '../learning/intros';
++import type { Camera } from '../render/camera';
++import { drawnStructure, type PxBox } from '../render/structure';
++import { leftRail } from './layout-dom';
++import { setText } from './set-text';
++
++export interface IntroPanel {
++  update(): void;
++  /** Put a support's card beside it, inside the free scene rectangle. */
++  place(free: { x: number; y: number; width: number; height: number }): void;
++  dispose(): void;
++}
++
++const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
++
++export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera): IntroPanel {
++  const box = document.createElement('div');
++  const card = (id: string, more: string) => `<div class="guide-card intro-card" data-testid=${id} role=status><span></span><div><em>${WORDS.unlocked}</em><b></b><p></p></div>${more}</div>`;
++  box.innerHTML = `<button data-testid=intro-again>${WORDS.again}</button>${card('intro-card', '<button class=primary data-testid=intro-ok></button>')}${card('unlock-card', '')}<div class=guide-card data-testid=discovery role=status></div><i data-testid=discovery-burst></i><div class=guide-card data-testid=support-card role=status><b></b> <span></span></div>`;
++  const [again, intro, unlock, found, burst, support] = box.children as unknown as HTMLElement[];
++  const ok = intro.lastElementChild as HTMLElement;
++  for (const b of [again, ok]) b.onmousedown = (e) => e.preventDefault();
++  again.onclick = () => game.askIntro();
++  ok.onclick = () => game.closeIntro();
++  leftRail(root).append(again);
++  root.append(intro, unlock, found, burst, support);
++  const rings: HTMLElement[] = [];
++
++  /** Fill a card; each part is written only when it changes, so it's read out once. */
++  const fill = (e: HTMLElement, i: Intro, text: string) => {
++    if (e.dataset.level === i.level + text) return;
++    e.dataset.level = i.level + text;
++    e.children[0].innerHTML = i.picture;
++    const [tag, title, words] = e.children[1].children as unknown as HTMLElement[];
++    tag.hidden = !i.unlock;
++    title.textContent = i.title;
++    words.textContent = text;
++  };
++  let late: ReturnType<typeof setTimeout> | undefined;
++  let ready = false;
++
++  /** The support or pier, with its label, on the screen. */
++  const boxOf = (id: string): PxBox & { k?: number } => {
++    const s = drawnStructure(game, camera);
++    const pier = s.piers.find((p) => p.id === id);
++    if (pier) return pier.tagBox ?? pier.box;
++    const a = s.anchors.find((x) => x.id === id)!;
++    return { x: a.at.x - 1.7 * a.size, y: a.at.y - 1.3 * a.size, w: 3.4 * a.size, h: 4.3 * a.size + 20, k: a.size };
++  };
++
++  const update = () => {
++    const i = game.introShown;
++    again.hidden = !game.introHere || !!i || !!game.test;
++    intro.hidden = !i;
++    if (i) {
++      fill(intro, i, forPointer(i.text, game.builder.pointerType));
++      setText(ok, i.unlock ? WORDS.tryIt : WORDS.gotIt);
++    }
++    const ids = i?.rings ?? [];
++    while (rings.length > ids.length) rings.pop()!.remove();
++    ids.forEach((id, n) => {
++      const ring = (rings[n] ??= root.appendChild(Object.assign(document.createElement('i'), { className: 'intro-ring' })));
++      ring.dataset.testid = 'intro-ring';
++      const { x, y, w, h, k } = boxOf(id);
++      ring.hidden = game.editor.isPierBought(id);
++      // Round a support's triangle, clear of its label; or round a whole tag.
++      ring.style.cssText = k ? `left:${x + 0.1 * k}px;top:${y + 0.45 * k}px;width:${3.2 * k}px;height:${3.2 * k}px;border-radius:50%` : `left:${x - 6}px;top:${y - 6}px;width:${w + 12}px;height:${h + 12}px`;
++    });
++
++    // The unlock follows the result panel (AC-M23-05).
++    const u = game.unlock;
++    if (!u) {
++      clearTimeout(late);
++      late = undefined;
++      ready = false;
++    } else {
++      fill(unlock, u, WORDS.earned);
++      if (still()) ready = true;
++      late ??= setTimeout(() => {
++        ready = true;
++        update();
++      }, 500);
++    }
++    unlock.hidden = !ready || !!game.replay;
++
++    const d = game.discovery;
++    found.hidden = !d;
++    setText(found, d ? WORDS.discovery : '');
++    burst.hidden = !d || still();
++    if (d) {
++      const at = camera.worldToScreen(d);
++      burst.style.left = `${at.x}px`;
++      burst.style.top = `${at.y}px`;
++    }
++
++    const s = game.supportCard;
++    support.hidden = !s;
++    if (s) {
++      setText(support.firstElementChild as HTMLElement, s.title);
++      setText(support.lastElementChild as HTMLElement, s.text);
++    }
++  };
++  update();
++  return {
++    update,
++    place(f) {
++      const s = game.supportCard;
++      if (!s) return;
++      const b = boxOf(s.id);
++      const [w, h] = [support.offsetWidth, support.offsetHeight];
++      const x = b.x + b.w + w + 16 < f.x + f.width ? b.x + b.w + 8 : b.x - w - 8;
++      support.style.left = `${x}px`;
++      support.style.top = `${Math.max(f.y + 8, Math.min(b.y, f.y + f.height - h - 8))}px`;
++    },
++    dispose() {
++      clearTimeout(late);
++      for (const e of [again, intro, unlock, found, burst, support, ...rings]) e.remove();
++    },
++  };
++}
+diff --git a/src/ui/layout-dom.ts b/src/ui/layout-dom.ts
+index b491368..eea6a27 100644
+--- a/src/ui/layout-dom.ts
++++ b/src/ui/layout-dom.ts
+@@ -190,3 +190,3 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+     // The guide's card (AC-M19-18 and 21): at the top centre of the scene, or beside the result panel.
+-    const guide = q('.guide-card:not([hidden])');
++    const guide = q('[data-testid^=guide-]:is(.guide-card):not([hidden])');
+     if (building && guide) {
+@@ -205,2 +205,9 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+     }
++    // A level's card and the unlock (M23): at the top centre of the scene.
++    for (const e of root.querySelectorAll<HTMLElement>('.intro-card:not([hidden])')) {
++      const f = layout.freeRect;
++      e.style.left = `${f.x + 8}px`;
++      e.style.right = `${viewport.width - f.x - f.width + 8}px`;
++      e.style.top = `${f.y + 8 + below}px`;
++    }
+     // The bridge card beside the result panel: in the free rectangle, at its right, so it never covers the panel's buttons (M18b1, AC-M18-17).
+diff --git a/src/ui/message-ms.ts b/src/ui/message-ms.ts
+new file mode 100644
+index 0000000..a9fdfab
+--- /dev/null
++++ b/src/ui/message-ms.ts
+@@ -0,0 +1,2 @@
++/** How long the toolbar's message shows. */
++export const MESSAGE_MS = 3000;
+diff --git a/src/ui/styles.css b/src/ui/styles.css
+index a2d6785..8c5d053 100644
+--- a/src/ui/styles.css
++++ b/src/ui/styles.css
+@@ -2147 +2147,15 @@
+ }
++
++/* What's new (M23). */
++#ui .intro-card { display: flex; align-items: center; gap: 14px; }
++#ui .intro-card div { flex: 1; }
++#ui .intro-card svg { display: block; width: 116px; border: 2px solid var(--ink); border-radius: 8px; background: #dcebf7; }
++#ui .intro-card em { margin-right: 8px; padding: 1px 8px; border-radius: 8px; background: var(--grape); color: #fff; font: 700 12px system-ui, sans-serif; }
++#ui .intro-card p { font-size: 17px; }
++#ui [data-testid=intro-again] { flex: none; align-self: flex-start; }
++#ui .intro-ring { position: fixed; z-index: 5; box-sizing: border-box; border: 4px solid #b34f00; border-radius: 10px; outline: 2px solid #fff; pointer-events: none; }
++#ui [data-testid=discovery] { bottom: 60px; left: 50%; translate: -50%; min-height: 0; font-size: 19px; font-weight: 800; }
++#ui [data-testid=discovery-burst] { position: fixed; z-index: 5; width: 12px; height: 12px; margin: -6px; border-radius: 50%; pointer-events: none; animation: burst 0.7s both; }
++@keyframes burst { from { box-shadow: 0 0 #f5a623; } to { box-shadow: 0 -34px #ec4899, 30px 20px #8b5cf6, -30px 20px #0e9f9a; opacity: 0; } }
++#ui [data-testid=support-card], #ui [data-testid=discovery] { pointer-events: none; }
++#ui [data-testid=support-card] { width: 240px; min-height: 0; font-size: 15px; z-index: 11; }
+diff --git a/src/ui/toolbar.ts b/src/ui/toolbar.ts
+index e889871..f88d027 100644
+--- a/src/ui/toolbar.ts
++++ b/src/ui/toolbar.ts
+@@ -4,3 +4,2 @@ import { MATERIAL_IDS, MATERIALS, type MaterialId } from '../core/materials';
+ import type { LevelSpec } from '../core/level';
+-import { PIER_BASE_PRICE, PIER_PRICE_PER_METRE } from '../core/level';
+ import { VEHICLE_CHOICES, isVehicleChoice, vehicleChoiceLabel } from '../core/vehicles';
+@@ -17,4 +16,5 @@ import { ICON_PX, icon, iconise, setIcon, setLabel } from './chrome';
+ import { mountGridMenu } from './grid-menu';
++import { forPointer, WORDS } from '../learning/intros';
+ 
+-const MESSAGE_MS = 3000;
++import { MESSAGE_MS } from './message-ms';
+ 
+@@ -53,3 +53,3 @@ const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+ /** The level's description, plus how buying a pier works when the level has a pier slot (AC-M6-23). */
+-export function levelNoteText(level: { description?: string; pierSlots?: { cost: number; priced?: string }[]; riverbed?: unknown }): string {
++export function levelNoteText(level: { description?: string; pierSlots?: { cost: number; priced?: string }[]; riverbed?: unknown }, pointer = 'mouse'): string {
+   const parts = level.description ? [level.description] : [];
+@@ -60,9 +60,8 @@ export function levelNoteText(level: { description?: string; pierSlots?: { cost:
+     const wet = level.riverbed !== undefined || slots.length > 1;
+-    const first = slots.some((s) => s.priced === 'depth')
+-      ? `Piers cost more in deeper water: ${money(PIER_BASE_PRICE)}, plus ${money(PIER_PRICE_PER_METRE)} for each metre of water.`
+-      : "Each pier's price is on its tag.";
+-    parts.push(
+-      wet ? `${first} To buy a pier, tap or click its price tag, or its outline in the water.` : `To buy the pier (${money(slot.cost)}), tap or click its dashed outline.`,
+-      `To sell it, tap it with the Erase tool, or tap it again ${wet ? 'in the water' : 'with the Build tool'}. A joint you've already built at its top attaches to it when you buy it.`,
+-    );
++    if (wet) parts.push(slots.some((s) => s.priced === 'depth') ? WORDS.pierPrice : "Each pier's price is on its tag.", forPointer(WORDS.pierSell, pointer));
++    else
++      parts.push(
++        `To buy the pier (${money(slot.cost)}), tap or click its dashed outline.`,
++        "To sell it, tap it with the Erase tool, or tap it again with the Build tool. A joint you've already built at its top attaches to it when you buy it.",
++      );
+   }
+@@ -318,3 +317,3 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+ 
+-    const note = levelNoteText(level);
++    const note = levelNoteText(level, builder.pointerType);
+     const key = note + game.gridNote;

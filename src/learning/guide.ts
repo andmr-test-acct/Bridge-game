@@ -118,7 +118,7 @@ function triangleMarks(design: Design, s: Shape, piece: Design['members'][number
   const reaches = (p: Vec2) => [l, r].every((end) => hypot(p.x - s.x(end), p.y - s.pos.get(end)!.y) <= MATERIALS.wood.maxLength + 1e-9);
   const own = (end: string) => s.across(end).find((j) => design.joints.some((q) => q.id === j) && s.pos.get(j)!.y && s.x(j) >= s.x(l) && s.x(j) <= s.x(r) && reaches(s.pos.get(j)!));
   const top = own(l) ?? own(r);
-  const points = [s.pos.get(l)!, top ? s.pos.get(top)! : { x: Math.round(s.x(l) + s.x(r)) / 2, y: 1.5 }, s.pos.get(r)!];
+  const points = [s.pos.get(l)!, top ? s.pos.get(top)! : { x: Math.round(s.x(l) + s.x(r)) / 2, y: 1 }, s.pos.get(r)!];
   const [onLeft, onTop, onRight] = points.map((p) => at(p, from));
   const left = !!top && s.linked(l, top);
   const right = !!top && s.linked(r, top);

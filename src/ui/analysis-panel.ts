@@ -6,19 +6,13 @@ import type { Game } from '../game';
 import type { LoadCase } from '../physics/static/analyse';
 import type { Camera } from '../render/camera';
 import { setText } from './set-text';
+import { el } from './dom';
 
 const LOAD_CASES: [LoadCase, string][] = [
   ['self-weight', 'Self-weight'],
   ['vehicle', 'Vehicle at position'],
   ['envelope', 'Worst case'],
 ];
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  if (text) e.textContent = text;
-  return e;
-}
 
 /** Two decimals, never "-0.00". */
 export function kN2(v: number): string {

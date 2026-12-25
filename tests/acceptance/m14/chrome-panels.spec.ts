@@ -162,7 +162,11 @@ for (const vp of VIEWPORTS) {
           // M20b revision: the result panel is laid out again (AC-M20-34), the hint panel is as tall as its text (AC-M20-35), and beside a
           // result the explanation starts higher up, under the one-row Test bar (AC-M20-29).
           const besideResult = k === 'explain-panel' && ['explain', 'explain-open'].includes(state);
-          const sides = k === 'result-panel' ? [0] : besideResult ? [0, 2] : newWords || k === 'hint-panel' ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
+          // Revised 2026-12-25 (the user's play-test of M23: AC-M23-30): the banner after a fall is shorter, so the replay's bar is
+          // up to 7 px less tall. Its bottom edge stays where it was.
+          const shorter = k === 'replay-bar' && state === 'replay-fail';
+          if (shorter) expect(near(now[1] + now[3], was[1] + was[3], 0.5), `${state}: ${k} bottom`).toBe(true);
+          const sides = k === 'result-panel' ? [0] : besideResult || shorter ? [0, 2] : newWords || k === 'hint-panel' ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
           for (const i of sides) expect(near(now[i], was[i], 0.5), `${state}: ${k} ${['x', 'y', 'width', 'height'][i]} was ${was[i]}, now ${now[i]}`).toBe(true); // M18a2 revision
           compared++;
         }

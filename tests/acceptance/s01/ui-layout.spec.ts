@@ -7,7 +7,7 @@ import { screen } from '../../support/loop';
 import { barFaults } from '../m20/support/test-run';
 import { barBox, bottom, contextOf, controlBoxes, cutOff, expectSame, hudBox, IPAD_AIR, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, meet, press, right } from '../m20/support/toolbar';
 import { FIRST, reference } from '../m22/support/saves';
-import { action, back, boot, cleared, confirmDelete, dialog, entry, form, inBuild, list, nameBox, openHook, rows, seed, source, submit, twins } from './ui';
+import { action, back, boot, cleared, confirmDelete, dialog, entry, remix, inBuild, list, nameBox, openHook, rows, seed, source, submit, twins } from './ui';
 
 const build = useTestBuild();
 const wide = 'W'.repeat(40);
@@ -43,6 +43,29 @@ async function fits(root: Locator, touch: boolean) {
     const shown = (e: Element) => !e.closest('svg, [data-testid=screen-scenery]') && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 1;
     const nodes = [...box.querySelectorAll<HTMLElement>('*')].filter(shown);
     const targets: DOMRect[] = [];
+    const scrolls = /^(auto|scroll|overlay|hidden)$/;
+    // Revised 2026-12-25 (controls scrolled out of a list's view can't be touched; check only what's visible; the user agreed)
+    // The same clipping applies to text overlap and outside-panel checks.
+    const visibleRect = (r: DOMRect, firstAncestor: Element | null) => {
+      let { left, right, top, bottom } = r;
+      for (let parent = firstAncestor; parent; parent = parent.parentElement) {
+        const { overflowX, overflowY } = getComputedStyle(parent);
+        if (!scrolls.test(overflowX) && !scrolls.test(overflowY)) continue;
+        const bounds = parent.getBoundingClientRect();
+        if (scrolls.test(overflowX)) {
+          const start = bounds.left + parent.clientLeft;
+          left = Math.max(left, start);
+          right = Math.min(right, start + parent.clientWidth);
+        }
+        if (scrolls.test(overflowY)) {
+          const start = bounds.top + parent.clientTop;
+          top = Math.max(top, start);
+          bottom = Math.min(bottom, start + parent.clientHeight);
+        }
+      }
+      if (left >= right || top >= bottom) return null;
+      return DOMRect.fromRect({ x: left, y: top, width: right - left, height: bottom - top });
+    };
     for (const e of [box, ...nodes]) {
       const tag = e.tagName + ' ' + e.textContent?.trim().slice(0, 30);
       if (e.clientWidth && e.scrollWidth > e.clientWidth + 1 && !e.matches('input')) errors.push(tag + ' overflows horizontally');
@@ -52,9 +75,12 @@ async function fits(root: Locator, touch: boolean) {
       const r = target.getBoundingClientRect();
       if (touch && Math.min(r.width, r.height) < 43.5) errors.push(tag + ' too small');
       if (r.left < outer.left - 1 || r.right > outer.right + 1) errors.push(tag + ' outside panel');
-      if (targets.some(t => t.left < r.right - 0.5 && r.left < t.right - 0.5 && t.top < r.bottom - 0.5 && r.top < t.bottom - 0.5))
+      const visible = visibleRect(r, target.parentElement);
+      if (!visible) continue;
+      if (targets.some(t => t.left < visible.right - 0.5 && visible.left < t.right - 0.5 &&
+        t.top < visible.bottom - 0.5 && visible.top < t.bottom - 0.5))
         errors.push(tag + ' overlaps another control');
-      targets.push(r);
+      targets.push(visible);
     }
     // M20 rotates the decorative letters separately. Use the two whole boards
     // for collision checks with the menu text.
@@ -65,8 +91,10 @@ async function fits(root: Locator, touch: boolean) {
       if (!n.textContent?.trim() || !shown(parent) || parent.closest('svg,select,[data-testid=title-board]')) continue;
       const range = document.createRange();
       range.selectNodeContents(n);
-      for (const r of range.getClientRects()) {
-        if (r.width < 1) continue;
+      for (const rect of range.getClientRects()) {
+        if (rect.width < 1) continue;
+        const r = visibleRect(rect, parent);
+        if (!r) continue;
         if (r.left < outer.left - 1 || r.right > outer.right + 1) errors.push('text outside: ' + n.textContent);
         if (ink.some(t => t.left < r.right - 1 && r.left < t.right - 1 && t.top < r.bottom - 1 && r.top < t.bottom - 1))
           errors.push('text overlap: ' + n.textContent);
@@ -92,11 +120,12 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
     test.use(contextOf(view));
     const hit = (b: Locator) => view.touch ? b.tap() : b.click();
 
+    // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
     test(`AC-S1-22: ${view.name} opening, 100 rows, wrapping, rename, confirmation and long warning`, async ({ page }) => {
       const data = seed(Array.from({ length: 100 }, (_, i) => ({ name: i === 0 ? wide : 'Twin' })));
       await boot(page, build.url(), data, cleared, 'index');
       await fits(byTestId(page, 'main-menu'), view.touch);
-      expect(await entry(page).isVisible(), 'Remixes button not found').toBe(true);
+      expect(await entry(page).isVisible(), 'Sandbox button not found').toBe(true);
       await reachable(entry(page));
       await list(page);
       await expect(rows(page)).toHaveCount(100);
@@ -135,9 +164,12 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
       await reachable(back(page));
     });
 
+    // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
     test(`AC-S1-22: ${view.name} start form, grape action, stable two rows, one Test row and results`, async ({ page }) => {
       await boot(page, build.url(), seed(), cleared);
       await list(page);
+      await hit(remix(page));
+      await fits(dialog(page), view.touch);
       await hit(source(page));
       await hit(dialog(page).getByRole('radio', { name: /^Best/i }));
       await nameBox(page).fill(ordinary);
@@ -216,22 +248,28 @@ async function tabCycle(page: Page) {
   expect(visited.filter((v, i) => v > visited[(i + 1) % expected])).toHaveLength(1);
 }
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-22: Tab follows actions within each dialogue and the opening cannot fire underneath', async ({ page }) => {
   await boot(page, build.url(), seed(twins), cleared);
   await list(page);
   await tabCycle(page);
-  await form(page);
+  await remix(page).click();
   await tabCycle(page);
+  await source(page).click();
+  await tabCycle(page);
+  await back(page).click();
   await back(page).click();
   await action(rows(page).first(), /^delete/i).click();
   await tabCycle(page);
-  const play = byTestId(page, 'menu-play');
-  await play.evaluate(e => (e as HTMLElement).focus());
-  await expect(play).not.toBeFocused();
-  const b = await play.boundingBox();
-  if (b) expect(await play.evaluate(e => {
-    const r = e.getBoundingClientRect();
-    return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
-  })).toBe(false);
-  expect(await screen(page)).toBe('menu');
+  for (const id of ['menu-play', 'sandbox-free']) {
+    const underlying = byTestId(page, id);
+    if (!await underlying.count()) continue;
+    await underlying.evaluate(e => (e as HTMLElement).focus());
+    await expect(underlying).not.toBeFocused();
+    if (await underlying.boundingBox()) expect(await underlying.evaluate(e => {
+      const r = e.getBoundingClientRect();
+      return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    })).toBe(false);
+  }
+  expect(await screen(page)).toBe('sandbox');
 });

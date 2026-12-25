@@ -111,7 +111,7 @@ export interface TestHook {
   getSim(): SimInfo | null;
   /** The replay, or null unless it's open (M7). */
   getReplay(): ReplayInfo | null;
-  getScreen(): 'menu' | 'levels' | 'build';
+  getScreen(): Game['screen'];
   /** M18: every pack's levels, main first; `pack` is the pack's id and `number` the level's place within it, from 1. */
   getProgress(): { id: string; name: string; stars: number; ownStars: number; assistedStars: number; hintsUsed: number; unlocked: boolean; bestCost: number | null; pack: string; number: number }[];
   /** M18: one entry per registered pack, in registry order (`have` and `need` are null for an always-open pack). */

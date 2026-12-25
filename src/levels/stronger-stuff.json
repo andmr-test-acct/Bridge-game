@@ -10,7 +10,7 @@
     "truss",
     "steel"
   ],
-  "description": "Rock banks 14 m apart, with only 1 m of room above and below the road. Steel is allowed.",
+  "description": "Rock banks 14 m apart, with only 1 m of room above and below the road.",
   "gridSpacing": 1,
   "terrain": {
     "banks": [
