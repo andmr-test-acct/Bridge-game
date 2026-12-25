@@ -1,18 +1,9 @@
-// "Clear and honest": the single file stays small (AC-M23-60). No page is opened.
-//
-// Contract: dist-single/bridge-game.html is at most 4,500 bytes larger than `main` when the build starts, and within AC-M14-27's overall limit. BEFORE is
-// `main` at 9209742: the build measures it again and puts the new figure here. Once this has merged, only the overall limit is kept (docs/TESTING.md §6).
-import fs from 'node:fs';
-import { expect, test } from '@playwright/test';
-import { requireBuild } from '../../support/builds';
+// "Clear and honest": it's in the single file, which stays within the overall limit (AC-M23-60). No page is opened.
+// Revised 2026-12-25 (M23, Force Analysis): it has merged (#131), so its own growth limit (4,500 bytes) goes (docs/TESTING.md §6, "Size limits").
+import { test } from '@playwright/test';
 import { expectWithinSizeLimit } from '../../support/size';
 import { CLEAR } from './support/clear';
 
-const BEFORE = 454_938;
-const GROWTH = 4_500;
-
-test('AC-M23-60: bridge-game.html, with Clear and honest in it, is at most 4,500 bytes larger, and within the overall limit', () => {
+test('AC-M23-60: bridge-game.html, with Clear and honest in it, is within the overall limit', () => {
   expectWithinSizeLimit([CLEAR.bar.dear, 'Put a joint inside the circle first', CLEAR.badge.unlock, CLEAR.level3Hint2]);
-  const bytes = fs.statSync(requireBuild('single')).size;
-  expect(bytes - BEFORE, `${bytes} bytes: how much larger than before`).toBeLessThanOrEqual(GROWTH);
 });
