@@ -38,6 +38,7 @@ function pieceName(id: string, { members, at, road }: Tested): string {
   const [low, high] = [above(p), above(q)].sort((a, b) => a - b);
   if (low > 1e-6 && dy <= dx * NEARLY) return 'The top of your bridge';
   if (high < -1e-6) return 'A piece below the road';
+  if (low > -1e-6 && high < 1e-6) return 'A piece beside the road';
   return `One of the ${dx <= dy * NEARLY ? 'upright' : 'slanted'} pieces`;
 }
 

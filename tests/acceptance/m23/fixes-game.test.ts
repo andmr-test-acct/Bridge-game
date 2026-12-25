@@ -370,6 +370,8 @@ describe('AC-M23-30: after a fall, plain words', () => {
     ['a flat piece below', 'B1', 'B2', 'wood', 'A piece below the road'],
     ['a post below', 'B3', 'B1', 'steel', 'A piece below the road'],
     ['a prop from below up to the road', 'B1', 'M', 'wood', 'One of the slanted pieces'],
+    ['a wood piece lying along the road', 'L', 'R', 'wood', 'A piece beside the road'],
+    ['the same in steel', 'R', 'M', 'steel', 'A piece beside the road'],
     ['the road', 'L', 'R', 'road', 'The road'],
     ['a cable', 'T3', 'R', 'cable', 'A cable'],
     ['a stone', 'B1', 'B2', 'masonry', 'A stone'],
@@ -399,7 +401,7 @@ describe('AC-M23-30: after a fall, plain words', () => {
         said.add(banner!);
         expect(banner, id).not.toMatch(/\d|%/);
         if (failure?.anchorId) expect(banner).toBe('A soft ground support carried too much and pulled out.');
-        else if (failure?.memberId) expect(banner).toMatch(/^(The top of your bridge|The road|A piece below the road|One of the (slanted|upright) pieces|A cable|A stone) was (squeezed too hard and gave way|pulled too hard and snapped)\.$/);
+        else if (failure?.memberId) expect(banner).toMatch(/^(The top of your bridge|The road|A piece (below|beside) the road|One of the (slanted|upright) pieces|A cable|A stone) was (squeezed too hard and gave way|pulled too hard and snapped)\.$/);
       }
     }
     expect(said.size, 'fixture check: different falls').toBeGreaterThan(2);

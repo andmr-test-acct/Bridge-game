@@ -227,7 +227,7 @@ No others found. The build chat should check this against the tests first.
 
 # Play-test fixes
 
-**Approved by the user, 2026-12-25,** after seeing the mock-ups. **Built** the same day (AC-M23-20 to 31; +4,933 bytes); the play-test (AC-M23-32) is owed. They go into PR #127, which waits for the user to play them. The feedback, the brief and the pictures are on `claude/modest-pasteur-46ep1k`: `docs/ideas/2026-12-m23-playtest.md`, `docs/ideas/2026-12-m23-playtest-build.md` and `docs/design/m23-playtest/`. Where a picture and a criterion differ, the criterion wins. These words replace the ones for the same places in the tables above.
+**Approved by the user, 2026-12-25,** after seeing the mock-ups. **Built** the same day (AC-M23-20 to 31; +4,983 bytes); the play-test (AC-M23-32) is owed. They go into PR #127, which waits for the user to play them. The feedback, the brief and the pictures are on `claude/modest-pasteur-46ep1k`: `docs/ideas/2026-12-m23-playtest.md`, `docs/ideas/2026-12-m23-playtest-build.md` and `docs/design/m23-playtest/`. Where a picture and a criterion differ, the criterion wins. These words replace the ones for the same places in the tables above.
 
 ## The words
 | Where | Text |
@@ -255,6 +255,7 @@ No others found. The build chat should check this against the tests first.
 | A piece with both ends above the road, lying flat or nearly | The top of your bridge … |
 | A road piece | The road … |
 | A piece with both ends below the road | A piece below the road … |
+| A wood or steel piece lying along the road *(added 2026-12-25, from the build; the coordinator, for the play-test)* | A piece beside the road … |
 | Any other wood or steel piece | One of the slanted pieces … *(upright: "One of the upright pieces")* |
 | A cable / a stone | A cable … / A stone … |
 | Squeezed (buckled or crushed) | … was squeezed too hard and gave way. |
@@ -264,7 +265,7 @@ No others found. The build chat should check this against the tests first.
 Every other line (the car fell, got stuck, and so on) stays. Explain still gives the piece, the percentage and the place.
 
 ## Criteria
-- **AC-M23-20** `[Logic]` + `[Browser]` (revises AC-M23-12). **The demo goes at your pace.** Each of the three steps plays once and then waits; nothing moves on by itself. Next and Back change the step (no Back on the first; Start building instead of Next on the last). Play again repeats the step you're on. Three dots show where you are. Skip and Esc close it. The picture keeps its place and size from step to step. With Reduce Motion each step is a still picture, with the same buttons. New test ID: `demo-back`. The demo's bridge is 1 m high, like the guide's.
+- **AC-M23-20** `[Logic]` + `[Browser]` (revises AC-M23-12). **The demo goes at your pace.** Each of the three steps plays once and then waits; nothing moves on by itself. Next and Back change the step (no Back on the first; Start building instead of Next on the last). Play again repeats the step you're on. Three dots show where you are. Skip and Esc close it. The picture keeps its place and size from step to step. With Reduce Motion each step is a still picture, with the same buttons except Play again. *(Corrected 2026-12-25, as in the approved mock-up: it said "the same buttons".)* New test ID: `demo-back`. The demo's bridge is 1 m high, like the guide's.
 - **AC-M23-21** `[Logic]` (revises AC-M23-03, 12, 13). **The words** are exactly those above. A card's text is at most **140** characters. AC-M23-04 still holds for every card at all three sizes.
 - **AC-M23-22** `[Logic]` + `[Browser]` (revises the guide's criteria in M19). **The first bridge is lower, so the second has to be taller.** The Level 1 guide puts mark 2 **1 m** above the road's middle. Following it to the end gives a bridge that costs $1,666, passes with three stars and earns the engineer's badge. *Probed 2026-12-25:* the same bridge holds on First crossing at 52%, and on Wider gap a 1 m high one falls (a top piece buckles) while a 1.5 m high one holds at 70% and costs $2,782. Your own joint still takes mark 2, as today. By touch, neighbouring marks stay easy to tap.
 - **AC-M23-23** `[Logic]` + `[Browser]` (revises AC-M17-36 and its fit). **The engineer's line** uses the new words. It may take two lines. The result panel still shows every line without scrolling, at all three sizes, with the longest gap and all four hints used.
@@ -289,4 +290,4 @@ Nothing else changes: physics, costs, stars, budgets, hints, what unlocks a leve
 | AC-M16-11 | With a piece started, a pier's tag, or its column below the build area, buys it |
 | AC-M6-14, and REQUIREMENTS §5 | The words after a fall |
 | AC-M20-25 *(its list of names, from writing the tests)* | A text may name "Escape": the demo says "Press Escape" |
-| AC-M18-17 *(from the build: for the user to confirm)* | On a world level, a first pass that also earns the badge shows the badge's card first. The real bridge's card comes when that is closed |
+| AC-M18-17 *(from the build; the user agreed, 2026-12-25)* | On a world level, a first pass that also earns the badge shows the badge's card first. The real bridge's card comes when that is closed |

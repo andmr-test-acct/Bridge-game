@@ -153,7 +153,7 @@ test.describe('laptop', () => {
     await expectPart(page, 0);
   });
 
-  test('AC-M23-20: with Reduce Motion on, each part is a still picture, with the same buttons', async ({ page }) => {
+  test('AC-M23-20: with Reduce Motion on, each part is a still picture, with the same buttons except Play again', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openLevelAs(page, build.url(), LAPTOP, GAP);
     const pictures: string[] = [];
@@ -161,7 +161,7 @@ test.describe('laptop', () => {
       if (part) await byTestId(page, 'demo-next').click();
       await wait(page, 200);
       await expectPart(page, part);
-      expect((await buttons(page)).sort()).toEqual(WAITING(part));
+      expect(await buttons(page), 'a still picture has nothing to play again').toEqual(PLAYING[part]);
       const now = await picture(page);
       await wait(page, 3_000);
       expect((await picture(page)) === now, `part ${part + 1} is still`).toBe(true);

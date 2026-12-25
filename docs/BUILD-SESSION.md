@@ -2,11 +2,9 @@
 
 ## M23's play-test fixes: built on `claude/bridge-m23-build` (2026-12-25), in PR #127 (a draft); the user plays them next (AC-M23-32)
 - **What:** AC-M23-20 to 31, at the end of [M23-learn-as-you-play.md](acceptance/M23-learn-as-you-play.md). Tests first (658552d), then the build. New: `src/render/celebration.ts` (what falls, no DOM) and `src/ui/celebration.ts` (its canvas). `Game.badgeCard`, `closeBadge()` and `introRings`; the badge joins the one queue, `Game.news`. `failureLine` in `src/scoring/banner.ts` names the piece from where it is. The demo keeps to one part at a time in `demo-panel.ts`.
-- **Size:** 445,574 bytes: +4,933 on 440,641 (limit 5,000, so **67 spare**). `size-slice2.spec.ts` checks only the overall limit now.
-- **Waiting for the user** (asked through the coordinator, 2026-12-25; built with the first answer in each):
-  1. On a world level the real bridge's card waits until the badge's is closed. It changes AC-M18-17, whose file isn't changed yet. `closeBadge()` and the timer in `finishTest()`.
-  2. A flat wood piece lying along the road is called "One of the slanted pieces", as the approved table says. `pieceName()` in `banner.ts`.
-  3. With Reduce Motion the demo shows Play again, as the criterion says, though a still picture has nothing to replay. `see(again, …)` in `demo-panel.ts`.
+- **Size:** 445,624 bytes: +4,983 on 440,641 (limit 5,000, so **17 spare**). `size-slice2.spec.ts` checks only the overall limit now.
+- **Settled 2026-12-25:** on a world level the real bridge's card waits until the badge's is closed (AC-M18-17; the user agreed). A wood or steel piece lying along the road is "A piece beside the road", and Play again is hidden with Reduce Motion (the coordinator).
+- **`main` merged in** at 360f5c5 (tests and docs only).
 - **Choices made for the user, and what changes them:**
   1. "Nearly flat" and "upright" mean within 1 in 3. `NEARLY` in `banner.ts`.
   2. "Above" and "below the road" are measured from your own road, where it rises.

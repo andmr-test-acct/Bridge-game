@@ -1,6 +1,7 @@
 // M23 slice 2: Help's button and its sheet (AC-M23-14, 15), and Help over the Level 1 guide (17). Contract: support/page.ts.
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, design, editor, useTestBuild } from '../../support/game';
+import { openFreeBuild } from '../../support/free-build';
 import { keepGuide } from '../../support/guide-flag';
 import { MAIN_IDS } from '../../support/hook-m20';
 import { openApp, startLevel, useDesign } from '../../support/loop';
@@ -101,7 +102,7 @@ test.describe('laptop', () => {
     await byTestId(page, 'result-levels').click();
     await expect(help, 'the level list').toBeHidden();
     await byTestId(page, 'level-select-back').click();
-    await byTestId(page, 'menu-sandbox').click();
+    await openFreeBuild(page);
     await expect(byTestId(page, 'grid-size'), 'fixture check').toBeVisible();
     await expect(help, 'the sandbox').toBeHidden();
   });

@@ -55,13 +55,14 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
     cancelAnimationFrame(frame);
     if (card.hidden) return;
     const played = (performance.now() - start) / 1000;
-    const over = sceneryEnv().reducedMotion || played >= PART;
+    const still = sceneryEnv().reducedMotion;
+    const over = still || played >= PART;
     const now = demoAt(over ? stillOf(page) : page * PART + played);
     turnTo(page);
     // What's out of sight keeps its place, so nothing moves.
     const see = (e: HTMLElement, yes: boolean) => (e.style.visibility = yes ? '' : 'hidden');
     see(back, page > 0);
-    see(again, over);
+    see(again, over && !still); // a still picture has nothing to play
     see(skip, page < 2);
     next.hidden = page > 1;
     done.hidden = page < 2;
