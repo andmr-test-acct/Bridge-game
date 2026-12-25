@@ -5,28 +5,23 @@
 
 | Order | What | Lane | Low | High | Kind | Running total, low | High |
 |---|---|---|---|---|---|---|---|
-| 0 | `main` today | | | | M | 454,938 | 454,938 |
-| 1 | Clear and honest (built) | Campaign | 4,351 | 4,351 | M | 459,289 | 459,289 |
-| 2 | Force Analysis, simple view | Campaign | 10,301 | 10,500 | R ² | 469,590 | 469,789 |
-| 3 | Toolbar (H, the recommended layout; the user hasn't chosen yet) | Campaign | 7,000 | 9,000 | R | 461,938 | 465,938 |
-| 4 | **M18c** | Campaign | 15,600 | 15,600 | E | **477,538** | **481,538** |
-| 5 | Phase 1: engine, earthquake, Destroy it, results | Sandbox | 26,000 | 38,000 | E | 503,538 | 519,538 |
-| 6 | Phase 1's "held" ending and closest-call replay | Sandbox | 1,000 | 2,000 | E ¹ | 504,538 | 521,538 |
-| 7 | The sandbox's landing screen | Sandbox | 4,000 | 6,000 | E ¹ | 508,538 | 527,538 |
-| 8 | The starter bridge | Sandbox | 1,200 | 1,200 | E ¹ | 509,738 | 528,738 |
-| 9 | "Try it in the sandbox": button, copy, return | Both | 2,000 | 4,000 | E ¹ | 511,738 | 532,738 |
-| 10 | Giant monster | Sandbox | 4,000 | 4,000 | E ¹ | 515,738 | 536,738 |
-| 11 | Ice storm | Sandbox | 2,000 | 3,000 | E | 517,738 | 539,738 |
-| 12 | M17b | Campaign | 4,000 | 8,000 | G | 521,738 | 547,738 |
-| 13 | M18d | Campaign | 18,000 | 18,000 | E | 539,738 | 565,738 |
-| 14 | Rockfall and meteor, tornado, fire | Sandbox | 13,000 | 19,000 | E | 552,738 | 584,738 |
-| 15 | Survive it | Sandbox | 11,000 | 21,000 | E | 563,738 | 605,738 |
+| 0–1 | `main` with Clear and honest | Campaign | 459,289 | 459,289 | M | 459,289 | 459,289 |
+| 2 | Force Analysis, simple view (Codex is building it) | Campaign | 10,301 | 10,500 | R ² | 469,590 | 469,789 |
+| 3 | Toolbar, H+ Light (approved; limit 11,000) | Campaign | 9,371 | 11,000 | R, 8,971 plus 400 or more to come | 478,961 | 480,789 |
+| 4 | Phase 1 of the disasters: engine, earthquake, Destroy it, endings and replay, landing, starter, "Try it in the sandbox" | Sandbox | 27,000 | 30,000 | R, 26,074 ¹ | 505,961 | 510,789 |
+| 5 | Giant monster | Sandbox | 4,000 | 4,000 | E | 509,961 | 514,789 |
+| 6 | **M18c** | Campaign | 15,600 | 15,600 | E | 525,561 | 530,389 |
+| 7 | Ice storm | Sandbox | 2,000 | 3,000 | E | 527,561 | 533,389 |
+| 8 | M17b | Campaign | 4,000 | 8,000 | G | 531,561 | 541,389 |
+| 9 | M18d | Campaign | 18,000 | 18,000 | E | 549,561 | 559,389 |
+| 10 | Rockfall and meteor, tornado, fire | Sandbox | 13,000 | 19,000 | E | 562,561 | 578,389 |
+| 11 | Survive it | Sandbox | 11,000 | 21,000 | E | 573,561 | 599,389 |
 | | *Sandbox clean-up, any time* | Sandbox | *−3,000* | *−1,000* | E | | |
 
-¹ The sandbox's estimates from its second design round (2026-12-25; none measured). They're **not** in Phase 1's figure. Its full accessibility work is only partly counted. The load key (300 to 800) is counted once, in row 2. The clean-up hasn't started.
+¹ Measured from a complete throwaway version (`codex/sb-prototype` 77f8b24, split in its `docs/sandbox/prototype-size.md`). Low adds 1,000 for detailed door pictures; high is the sandbox's proposed share, not yet approved by the user.
 ² Measured from a complete rough version that passes its tests (27ee09c), alone and with Clear and honest's build. The first figure, 5,000, came from a mock-up with things left out. M17b has no figure from anyone, so ours is a guess.
 
-> **New on 2026-12-25: rows 1 and 2 are measured, and rows 3 onwards aren't redone yet.** Add about 12,700 to 14,500 to their running totals (the toolbar's figure is new too: H is 7,295 measured, B or C an estimated 8,000 to 9,000). Force Analysis costs about 10,300, not 5,000. Both features together make about 469,590, so **the toolbar is now the first thing that goes over 470,000, not M18c**. The points below were written before this.
+> **Refreshed 2026-12-25,** with the toolbar and Phase 1 measured. The points under "What it says" were written before this, and are kept as the record of the choice that followed.
 
 ## What it says
 - **Clear and honest, Force Analysis and the toolbar fit** under today's limit, even at the high figures (465,938).
