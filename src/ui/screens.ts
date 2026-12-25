@@ -1,3 +1,4 @@
+import type { DestroyRoute } from './sandbox/destroy';
 // The game-loop screens (M6): main menu, level select, the result panel over the
 // frozen scene, and the "can't save" notice. DOM. Test IDs are part of the M6
 // contract (docs/acceptance/M06-game-loop.md).
@@ -42,8 +43,8 @@ export interface Screens {
 }
 
 /** `closeReplay` leaves the replay for the result panel; the app passes it so it can keep browser history in step. */
-export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => void = () => game.closeReplay()): Screens {
-  const remixes = mountRemixes(root, game);
+export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => void = () => game.closeReplay(), destroy?: DestroyRoute): Screens {
+  const remixes = mountRemixes(root, game, destroy);
   const opening = mountOpening(game);
   const menu = opening.menu;
 
@@ -99,15 +100,23 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
     if (pack) game.openBook(pack.id);
   });
   const toLevels = button('result-levels', 'Level select', () => game.leaveResult('levels'));
+  const sandboxButton = button('result-sandbox', 'Try it in the sandbox', () => {
+    if (!game.test || !game.result?.passed || game.place.kind !== 'level') return;
+    game.cancelCardTimer();
+    const name = game.level.name ?? game.level.id;
+    const label = levelTitle(game.place, game.level, ALL_LEVELS).split(' · ')[0] + ' result';
+    destroy?.open({ name, level: game.vehicleLevel, design: game.test.design, packId: packOf(game.level.id)!.id },
+      { label, back: () => sandboxButton.focus() });
+  });
   const replay = iconise(button('result-replay', 'Replay', () => game.openReplay()));
   replay.title = 'Watch the test again: scrub, step and slow it down';
   // About the real bridge and Bridge book are on the page only when they apply (M18b1).
   let actionsKey = '';
-  const placeActions = (withAbout: boolean, withBook: boolean) => {
-    const key = `${withAbout}|${withBook}`;
+  const placeActions = (withAbout: boolean, withBook: boolean, withSandbox = false) => {
+    const key = `${withAbout}|${withBook}|${withSandbox}`;
     if (key === actionsKey) return;
     actionsKey = key;
-    actions.replaceChildren(next, ...(withBook ? [bookBtn] : []), back, ...(withAbout ? [about] : []), fixButton, replay, toLevels);
+    actions.replaceChildren(next, ...(withBook ? [bookBtn] : []), back, ...(withAbout ? [about] : []), fixButton, replay, toLevels, ...(withSandbox ? [sandboxButton] : []));
   };
   placeActions(false, false);
   // Two columns, so that the panel fits the bottom band (AC-M13-01): the result on the left, what to do on the right.
@@ -123,7 +132,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
-    if (game.screen === 'menu') return;
+    if (game.screen === 'menu' || game.experimentOpen) return;
     if (game.cardView || game.bookPack !== null) {
       if (game.cardView) game.closeCard();
       else game.closeBook();
@@ -209,7 +218,8 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       setText(banner, r.banner ?? '');
       next.hidden = !r.canGoNext;
       if (r.canGoNext) setLabel(next, `Next level: ${game.nextLevelName}`);
-      placeActions(r.passed && !!r.card, game.bookAtEnd);
+      placeActions(r.passed && !!r.card, game.bookAtEnd, !!destroy && r.passed && r.overBudgetBy === null &&
+        game.place.kind === 'level' && game.progress.stars('soft-ground') > 0);
       setPrimary(r.canGoNext, game.bookAtEnd);
       // Enter goes on to the next level: it has the keyboard focus when the panel appears.
       if (focusedFor !== r) {

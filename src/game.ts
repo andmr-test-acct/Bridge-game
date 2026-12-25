@@ -44,11 +44,11 @@ export type Screen = 'menu' | 'levels' | 'sandbox' | 'build';
  * What is open in Build: a bundled level, the sandbox, one of its saves (M22), or a level loaded some other way (tests,
  * later the editor).
  */
-export type Place = { kind: 'level'; index: number } | { kind: 'sandbox' } | { kind: 'sandbox-save'; saveId: string } | { kind: 'custom' };
+export type Place = { kind: 'level'; index: number } | { kind: 'sandbox' } | { kind: 'sandbox-save'; saveId: string } | { kind: 'sandbox-copy' } | { kind: 'custom' };
 
 /** The default sandbox or one of its saves: no scoring, no help, no Next. */
 export function inSandbox(place: Place): boolean {
-  return place.kind === 'sandbox' || place.kind === 'sandbox-save';
+  return place.kind === 'sandbox' || place.kind === 'sandbox-save' || place.kind === 'sandbox-copy';
 }
 
 /** Where a design is saved; null where nothing is (M22). A new kind of place doesn't compile until it's routed. */
@@ -67,6 +67,7 @@ export function destinationOf(place: Place, levelId: string): SaveDestination {
     case 'sandbox-save':
       return { store: 'sandbox', saveId: place.saveId };
     case 'custom':
+    case 'sandbox-copy':
       return null;
   }
 }
@@ -123,6 +124,8 @@ export interface TestStateKeeper {
 }
 
 export class Game {
+  experimentOpen = false;
+  shakeCopy?: () => void;
   level: LevelSpec;
   editor: Editor;
   builder: Builder;
@@ -332,6 +335,7 @@ export class Game {
 
   /** Start Test mode on the current design (the design itself is never changed). */
   startTest(): void {
+    if (this.shakeCopy) return this.shakeCopy();
     if (this.test || this.screen !== 'build') return;
     this.closeCompare();
     this.tip = null;
@@ -448,7 +452,7 @@ export class Game {
 
   // ---- bridge cards and the bridge book (M18b1) ----
 
-  private cancelCardTimer(): void {
+  cancelCardTimer(): void {
     if (this.cardTimer !== null) clearTimeout(this.cardTimer);
     this.cardTimer = null;
   }
@@ -1134,7 +1138,7 @@ export class Game {
 
   /** A confirmation dialog is open: the canvas and the keyboard shortcuts are left alone until it's answered. */
   get modalOpen(): boolean {
-    return this.confirm !== null || this.clearConfirm || this.helpOpen;
+    return this.experimentOpen || this.confirm !== null || this.clearConfirm || this.helpOpen;
   }
 
   /** There is something to clear: a member, a joint or a bought pier. */

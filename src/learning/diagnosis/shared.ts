@@ -8,6 +8,7 @@ import type { Focus, SeeItTarget } from './types';
 /** The sentence ending a failure: where the vehicle was, or that the bridge failed under its own weight. */
 function when(ctx: Context): string {
   const f = ctx.result.failure!;
+  if (f.loadCase === 'event') return 'during the disaster.';
   const v = ctx.lead.name;
   return f.loadCase === 'self-weight' ? `under the bridge's own weight, before the ${v} reached the bridge.` : `when the ${v}'s front wheels were ${pctAcross(f.vehicleXRatio ?? 0)}% across.`;
 }
@@ -27,7 +28,7 @@ export function anchorSentence(ctx: Context): string {
 /** Force Analysis's figure at the failure position, or null when the position is null or that analysis is unstable. */
 export function analysisSentence(ctx: Context): string | null {
   const f = ctx.result.failure;
-  if (!f || ctx.s === null) return null;
+  if (!f || f.loadCase === 'event' || ctx.s === null) return null;
   const a = ctx.stateAtFailure();
   if (!a.stable) return null;
   const u = f.memberId ? a.members[f.memberId]?.utilisation : f.anchorId ? a.reactions[f.anchorId]?.utilisation : null;

@@ -97,6 +97,11 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const testStart = iconise(button('test-start', 'Test', () => game.startTest()), ICON_PX.toolbar);
   testStart.title = 'Test (T): drive the vehicles across and see if the bridge holds';
   testStart.classList.add('primary');
+  if (game.shakeCopy) {
+    setLabel(testStart, 'Shake it!');
+    testStart.title = 'Back to Destroy it and shake your edited bridge';
+  }
+
   // Sandbox only: which vehicle crosses (AC-M5-20).
   const vehicle = el('select', { 'data-testid': 'vehicle-picker', 'aria-label': 'Vehicle' });
   for (const c of VEHICLE_CHOICES) vehicle.append(el('option', { value: c }, vehicleChoiceLabel(c)));
@@ -104,6 +109,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   vehicle.title = 'The vehicle that crosses in Test mode and loads the bridge in Force Analysis';
   // Starting speed (AC-M5-24).
   const startSpeed = button('test-speed', '', () => game.setStartSpeed(game.startSpeed === 1 ? SLOW_MOTION : 1));
+  startSpeed.hidden = !!game.shakeCopy;
   startSpeed.title = 'Speed the test starts at: normal, or slow motion to watch closely';
   let shownMaterials = MAIN_BUTTONS.join(',');
   // Two rows, each with a left and a right group, in Tab order (AC-M20-17).
@@ -229,7 +235,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
         title.prepend(number, el('span', { class: 'sr' }, ' · '));
       }
     }
-    levelsBtn.hidden = game.place.kind === 'custom';
+    levelsBtn.hidden = game.place.kind === 'custom' || !!game.shakeCopy;
     setLabel(levelsBtn, inSandbox(game.place) ? 'Menu' : 'Levels');
     levelsBtn.disabled = testing;
     toolBuild.setAttribute('aria-pressed', String(builder.tool === 'build'));
@@ -329,7 +335,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
 
     const model = hudModel({ cost: game.editor.cost(), budget: level.budget, members: game.editor.design.members.length });
     setText(left, model.left);
-    const named = game.place.kind === 'sandbox-save';
+    const named = game.place.kind === 'sandbox-save' || game.place.kind === 'sandbox-copy';
     limit.hidden = meter.hidden = words.hidden = named;
     left.hidden = model.overBudget;
     setText(over, model.over);

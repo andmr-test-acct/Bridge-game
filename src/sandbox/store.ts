@@ -25,6 +25,7 @@ export interface Remix {
   packId: string;
   name: string;
   start: 'empty' | 'road' | 'best' | 'last';
+  vehicle?: VehicleChoice;
   design: Design;
 }
 
@@ -61,7 +62,7 @@ export class SandboxStore {
     catch { return { ok: false, reason: blocked }; }
   }
 
-  create(input: Remix): Result<{ id: string }> {
+  create(input: Remix, retainIfIndexedLater = false): Result<{ id: string; warning?: string }> {
     const scan = this.scan();
     if (!scan.ok) return scan;
     const { index } = scan;
@@ -70,7 +71,11 @@ export class SandboxStore {
     const save = newSave(input, id, this.now().toISOString());
     if (nameTaken(index, save.name, save.source)) return { ok: false, reason: duplicateName };
     const result = index.write({ id, raw: JSON.stringify(save) });
-    return result.ok ? { ok: true, id } : result;
+    if (result.ok) return { ok: true, id };
+    if (retainIfIndexedLater && result.reason.startsWith('Could not save the list.') && this.open(id).ok) {
+      return { ok: true, id, warning: result.reason };
+    }
+    return result;
   }
 
   private update(id: string, change: (save: Save, index: SaveIndex) => string | void): Result {

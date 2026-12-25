@@ -87,3 +87,9 @@
 .remix-list strong { flex: 1 1 45%; min-width: 0; max-width: 55%; }
 #ui .remix-list button.primary { margin-inline-end: 8px; }
 #ui .remix-chooser button { display: block; }
+.sandbox-heading { display: flex; align-items: center; gap: 12px; }
+.sandbox-heading h1, .sandbox-heading h2 { flex: 1; }
+.sandbox-heading button:not([hidden]) { display: inline-flex; align-items: center; gap: 8px; }
+.sandbox-choices .bridge-picture { width: min(168px, 75%); height: auto; aspect-ratio: 2; }
+#ui .sandbox-choices button { flex-direction: column; padding: 10px; gap: 6px; }
+.sandbox-heading .bridge-picture { width: 54px; height: 27px; }

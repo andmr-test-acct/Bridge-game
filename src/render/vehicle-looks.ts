@@ -122,7 +122,7 @@ export function splitLoad(id: string, wheels: readonly Vec2[]): VehicleWheels[] 
   return isVehicleId(id) ? [{ type: id, wheels: [...wheels] }] : [];
 }
 
-const asWheels = (v: { id: string; wheels: readonly Vec2[] }): VehicleWheels[] => (isVehicleId(v.id) ? [{ type: v.id, wheels: [...v.wheels] }] : []);
+export const asWheels = (v: { id: string; wheels: readonly Vec2[] }): VehicleWheels[] => (isVehicleId(v.id) ? [{ type: v.id, wheels: [...v.wheels] }] : []);
 
 /**
  * What `drawVehicle` draws this frame, in drawing order (ghosts first). `look` is the scenery's: 'build' draws none; 'test' and

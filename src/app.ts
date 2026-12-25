@@ -1,3 +1,4 @@
+import { mountDestroy } from './ui/sandbox/destroy';
 // Wires the game (level, editor, builder), camera, input, renderers and
 // toolbar together and runs the frame loop.
 import type { LevelSpec } from './core/level';
@@ -76,6 +77,7 @@ export interface AppOptions {
   /** Container for the toolbar and HUD; omitted in tests that only need the canvas. */
   ui?: HTMLElement | null;
   level?: LevelSpec;
+  game?: Game;
   /** Start on the main menu with saved progress (the real app). Off for tests that drive a bare game. */
   gameLoop?: boolean;
 }
@@ -96,7 +98,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   const storage = opts.gameLoop ? safeStorage() : null;
   const progress = opts.gameLoop ? new Progress(storage, ALL_LEVELS.map((l) => l.id)) : undefined;
   progress?.probe();
-  const game = new Game(opts.level, progress, storage ?? undefined);
+  const game = opts.game ?? new Game(opts.level, progress, storage ?? undefined);
   game.keeper = {
     save: () => camera.snapshot(),
     restore: (saved) => {
@@ -349,7 +351,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     }
     if (to === 'build') game.leaveResult('back');
   };
-  const screens: Screens | null = opts.ui && opts.gameLoop ? mountScreens(opts.ui, game, () => leaveReplay('result')) : null;
+  const destroy = opts.ui && opts.gameLoop ? mountDestroy(opts.ui, game, startApp) : undefined;
+  const screens: Screens | null = opts.ui && opts.gameLoop ? mountScreens(opts.ui, game, () => leaveReplay('result'), destroy) : null;
   const bridgeCard: BridgeCardView | null = opts.ui && opts.gameLoop ? mountBridgeCard(opts.ui, game) : null;
   const replayBar: ReplayBar | null = opts.ui ? mountReplayBar(opts.ui, game, leaveReplay) : null;
   const onPop = (e: PopStateEvent) => {
@@ -357,7 +360,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       ignorePop = false;
       return;
     }
-    if (screens?.back(e.state)) return;
+    if (destroy?.backFromBrowser() || screens?.back(e.state)) return;
     const st = e.state as HistoryState | null;
     if (!st?.screen) return;
     if (game.replay) {
@@ -452,6 +455,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     // Test mode: advance the simulation by the real time since the last frame.
     const elapsed = lastTime === null ? 0 : (now - lastTime) / 1000;
     lastTime = now;
+    if (game.experimentOpen) { frame = requestAnimationFrame(loop); return; }
     game.tick(Math.min(elapsed, 1)); // out of sight, the page draws no frames, and that time doesn't count
     // Redraw every frame while testing, so the Test bar always shows the current state.
     if (game.replay) {
@@ -540,6 +544,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       fixPanel?.dispose();
       compareView?.dispose();
       panel?.dispose();
+      destroy?.dispose();
       screens?.dispose();
       bridgeCard?.dispose();
       replayBar?.dispose();

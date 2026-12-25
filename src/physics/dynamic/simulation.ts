@@ -334,6 +334,10 @@ export class Simulation {
     return this.currentOutcome;
   }
 
+  get firstFailure(): Readonly<FailureInfo> | null {
+    return this.failure;
+  }
+
   get eventMoment(): EventMoment | undefined {
     return this.event;
   }
@@ -579,7 +583,8 @@ export class Simulation {
       if (this.cable[i] && f < 0) f = 0;
       this.force[i] = f;
       if (f === 0 || len === 0) continue;
-      const u = this.utilisation(i, f) / (events?.strengthFactor?.(this.memberIds[i], t) ?? 1);
+      let u = this.utilisation(i, f);
+      if (events?.strengthFactor) u /= events.strengthFactor(this.memberIds[i], t);
       if (u > this.peak[i]) this.peak[i] = u;
       if (u > 1) {
         this.breakMember(i, f, u, t);

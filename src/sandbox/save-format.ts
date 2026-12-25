@@ -37,12 +37,14 @@ export const rulesFor = (level: LevelSpec): Rules => ({
   materials: MATERIAL_IDS.filter(m => level.materials.includes(m) || DEFAULT_LEVEL.materials.includes(m)),
 });
 
-export function newSave({ level, name, packId, start, design }: Remix, id: string, time: string) {
+export function newSave({ level, name, packId, start, design, vehicle }: Remix, id: string, time: string) {
   // Detach nested data and omit optional fields exactly as storage will.
   const scenario: Scenario = JSON.parse(JSON.stringify(scenarioOf(level)));
+  const rules = rulesFor(level);
+  if (vehicle) rules.vehicle = vehicle;
   return {
     version: 1, id, name: name.trim(), source: { packId, levelId: level.id, levelHash: hash(scenario) },
-    start, scenario, rules: rulesFor(level), design, createdAt: time, updatedAt: time,
+    start, scenario, rules, design, createdAt: time, updatedAt: time,
   };
 }
 

@@ -1,3 +1,4 @@
+import type { FrameView } from '../replay/player';
 // What the bridge looks like this frame, as data (M14a, AC-M14-02 to 07): members, joints, anchors, piers, the flag and the
 // build area, in every look. DOM-free. drawDesign draws from this, and the test hook reports it. All positions and sizes
 // are CSS px.
@@ -209,13 +210,13 @@ export function tagBoxOf(level: LevelSpec, slot: PierSlot, camera: Camera): PxBo
 }
 
 /** What `drawDesign` draws this frame. */
-export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
+export function drawnStructure(game: Game, camera: Camera, eventFrame?: FrameView): DrawnStructure {
   const { editor, builder } = game;
   const level = game.level;
   const design = editor.design;
   const zoom = camera.zoom;
   const s = (p: Vec2) => camera.worldToScreen(p);
-  const sim = game.test ? (game.replay?.player.sim ?? (game.resultScene?.player ? game.resultScene.player.sim : null) ?? game.test.sim) : null;
+  const sim = eventFrame ?? (game.test ? (game.replay?.player.sim ?? (game.resultScene?.player ? game.resultScene.player.sim : null) ?? game.test.sim) : null);
   const pos = editor.positions();
   if (!sim && builder.drag?.valid) pos.set(builder.drag.jointId, builder.drag.to);
   const at = (id: string): Vec2 => s(sim ? sim.position(id) : pos.get(id)!);

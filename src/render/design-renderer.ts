@@ -1,3 +1,4 @@
+import { drawEventOutline, type DisasterDrawing } from './events-draw';
 // Draws the build area, members, joints, anchors and builder feedback
 // (preview, selection, drag, hover, mirror axis). Call after drawScene, within
 // the same transform. What the bridge itself looks like comes from drawnStructure (M14a).
@@ -21,7 +22,7 @@ import { drawEffects } from './effects-draw';
 import { flagWave, type Effect } from './effects';
 import { frameEffects, type FxContext } from './effects-frame';
 import { drawVehicle } from './vehicle-draw';
-import { drawnVehicles, type DrawnVehicle } from './vehicle-looks';
+import { asWheels, drawnVehicles, vehiclesFromWheels, type DrawnVehicle } from './vehicle-looks';
 
 export const DESIGN_COLOURS = {
   buildArea: '#7f9cc4',
@@ -91,7 +92,7 @@ const outlinedWidth = (m: DrawnMember): number => m.width + (m.outline ? OUTLINE
  * Draws the design over the scenery. `clipY` (CSS px, from `Scenery.floor.clipY`) hides everything below the water line, so a pier
  * stands in the river and wreckage disappears at the surface (AC-M14-20); the hook still reports where everything is.
  */
-export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, clipY?: number, fx?: FxContext): void {
+export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, clipY?: number, fx?: FxContext, disaster?: DisasterDrawing): void {
   const scenery = [...getSceneryLayers()];
   ctx.save();
   // Everything below the water line is hidden, except the piers of a level with a riverbed, which reach down to the bed with the
@@ -102,11 +103,11 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
     ctx.rect(0, 0, camera.viewport.width, Math.max(0, clipY));
     ctx.clip();
   };
-  drawDesignLayers(ctx, camera, game, scenery, clip, fx);
+  drawDesignLayers(ctx, camera, game, scenery, clip, fx, disaster);
   ctx.restore();
 }
 
-function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, scenery: string[], clip: () => void, fx?: FxContext): void {
+function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, scenery: string[], clip: () => void, fx?: FxContext, disaster?: DisasterDrawing): void {
   const { editor, builder } = game;
   const level = game.level;
   const design = editor.design;
@@ -120,7 +121,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   lastEffects = effects;
   if (builder.drag?.valid) pos.set(builder.drag.jointId, builder.drag.to);
   const s = (p: Vec2) => camera.worldToScreen(p);
-  const ds = drawnStructure(game, camera);
+  const ds = drawnStructure(game, camera, disaster?.sim);
   lastStructure = ds;
   const joints = new Map(ds.joints.map((j) => [j.id, j]));
   const jointR = jointRadiusPx(camera.zoom);
@@ -130,16 +131,18 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   const ba = level.buildArea;
   const tl = s({ x: ba.minX, y: ba.maxY });
   const br = s({ x: ba.maxX, y: ba.minY });
-  ctx.save();
-  ctx.setLineDash(ds.buildArea.dash);
-  ctx.globalAlpha = ds.buildArea.alpha;
-  ctx.strokeStyle = ds.buildArea.colour;
-  ctx.lineWidth = ds.buildArea.width;
-  ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
-  ctx.restore();
+  if (!disaster) {
+    ctx.save();
+    ctx.setLineDash(ds.buildArea.dash);
+    ctx.globalAlpha = ds.buildArea.alpha;
+    ctx.strokeStyle = ds.buildArea.colour;
+    ctx.lineWidth = ds.buildArea.width;
+    ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+    ctx.restore();
+  }
 
   // Mirror axis.
-  if (editor.mirror && !game.test) {
+  if (editor.mirror && !game.test && !disaster) {
     const top = s({ x: editor.mirrorAxisX, y: ba.maxY });
     const bottom = s({ x: editor.mirrorAxisX, y: ba.minY });
     ctx.save();
@@ -166,8 +169,9 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   for (const p of ds.piers) drawPierTag(ctx, p);
   if (underwater) clip();
 
-  if (game.test) {
-    drawSimulation(ctx, camera, game, ds, effects);
+  if (game.test || disaster) {
+    drawSimulation(ctx, camera, game, ds, effects, disaster);
+    if (disaster?.mark) drawEventOutline(ctx, ds, disaster.mark);
     return;
   }
 
@@ -360,10 +364,10 @@ const HALO_PX = 8;
  * Test mode: the simulated bridge in live stress colours, broken members, anchors and vehicles. In the replay
  * (M7), the frame shown, with the first failure haloed and the vehicles' outlines at the moment of failure.
  */
-function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure, effects: readonly Effect[]): void {
+function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure, effects: readonly Effect[], disaster?: DisasterDrawing): void {
   const replay = game.replay;
   const scene = game.resultScene?.player ? game.resultScene : null;
-  const sim = replay?.player.sim ?? scene?.player?.sim ?? game.test!.sim;
+  const sim = disaster?.sim ?? replay?.player.sim ?? scene?.player?.sim ?? game.test!.sim;
   const highlight = replay ? replay.highlight : (scene?.highlight ?? null);
   const s = (p: Vec2) => camera.worldToScreen(p);
   ctx.save();
@@ -375,7 +379,9 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
   lastDrawOrder.push('road-members');
   for (const m of ds.members) if (isRoad(m.material)) drawSimMember(m);
   lastDrawOrder.push('vehicles');
-  const vehicles = drawnVehicles(game, camera, replay ? 'replay' : 'test');
+  const vehicles = disaster
+    ? vehiclesFromWheels(disaster.traffic ? sim.vehicles.flatMap(asWheels) : [], camera, 'test')
+    : drawnVehicles(game, camera, replay ? 'replay' : 'test');
   lastVehicles = vehicles;
   for (const v of vehicles) drawVehicle(ctx, v);
   lastDrawOrder.push('web-members');

@@ -1,3 +1,4 @@
+import { DISASTER_ESTIMATE } from '../learning/event-words';
 // Force Analysis DOM: load-case bar, unstable message, free body diagram panel,
 // member hover tooltip and soil-anchor labels. Test IDs are part of the M4 test
 // contract (docs/acceptance/M04-force-analysis.md).
@@ -88,6 +89,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   const text = el('div', { 'data-testid': 'analysis-text', class: 'analysis-explainer' });
   text.append(prompt, ' ', modeNote, ' ', scale, ' ', overloaded, ' ', explainer);
   bar.append(el('span', { class: 'label' }, 'Load case'), select, message, sliderWrap, compareNote, legend, stoneLegend, modes, text);
+  if (game.shakeCopy) bar.prepend(el('span', { class: 'scale' }, 'Estimate · ' + DISASTER_ESTIMATE));
 
   // Free body diagram.
   const fbd = el('div', { 'data-testid': 'fbd-panel', class: 'fbd-panel' });

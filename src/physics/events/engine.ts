@@ -26,7 +26,9 @@ export class EventEngine implements SimEvents {
   }
 
   groundAt(time: number): EventMoment | undefined {
-    const shake = this.shakes.findLast(s => s.command.frame * this.dt <= time);
+    let i = this.shakes.length - 1;
+    while (i >= 0 && this.shakes[i].command.frame * this.dt > time) i--;
+    const shake = this.shakes[i];
     if (!shake) return;
     const elapsed = time - shake.command.frame * this.dt;
     if (elapsed >= QUAKE_SECONDS) return;
