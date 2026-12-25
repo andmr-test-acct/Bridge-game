@@ -1,7 +1,7 @@
 Throwaway (never merge): H+ Light, rough, to measure; src/ only. Applies to main at 3deb568 after docs/design/force-analysis/rough.patch (from claude/modest-pasteur-46ep1k): git apply docs/design/toolbar/rough-h-plus.patch
 
 diff --git a/src/render/design-renderer.ts b/src/render/design-renderer.ts
-index 8e07d49..0042a91 100644
+index 8e07d49..0530a45 100644
 --- a/src/render/design-renderer.ts
 +++ b/src/render/design-renderer.ts
 @@ -176,7 +176,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
@@ -9,10 +9,32 @@ index 8e07d49..0042a91 100644
    const drawBuildMember = (m: DrawnMember): void => {
      const under: Under[] = [];
 -    if (m.selected) under.push({ colour: DESIGN_COLOURS.selection, extra: 6 });
-+    if (m.selected) under.push({ colour: '#ffffff', extra: 14 }, { colour: '#5a2d82', extra: 10 }, { colour: '#ffffff', extra: 3 });
++    if (m.selected || (analysis.open && analysis.simple && analysis.pick?.kind === 'member' && analysis.pick.id === m.id)) under.push({ colour: '#ffffff', extra: 14 }, { colour: '#5a2d82', extra: 10 }, { colour: '#ffffff', extra: 3 });
      if (highlight?.kind === 'member' && highlight.id === m.id) under.push({ colour: DESIGN_COLOURS.highlight, extra: 10 });
      drawMember(ctx, m, under);
    };
+@@ -397,7 +397,7 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
+ /** An outline round what Where marks: dark orange with a white edge, so it reads without colour. It stands still and follows its piece. */
+ function drawFixMarks(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure): void {
+   const { open, simple, pick, moving } = game.analysis;
+-  const f: Pick<Focus, 'kind' | 'ids' | 'from' | 'to'> | null = game.fixMarks ?? (open && simple && pick && !moving ? { kind: pick.kind, ids: [pick.id] } : null);
++  const f: Pick<Focus, 'kind' | 'ids' | 'from' | 'to'> | null = game.fixMarks ?? (open && simple && pick && pick.kind !== 'member' && !moving ? { kind: pick.kind, ids: [pick.id] } : null);
+   if (!f) return;
+   const add = (id: string | null, from: Vec2, to: Vec2, reach: number) => lastFixMarks.push({ kind: f.kind, id, from, to, reach });
+   if (f.from) {
+diff --git a/src/ui/builder.ts b/src/ui/builder.ts
+index 4b93e4d..9398d9b 100644
+--- a/src/ui/builder.ts
++++ b/src/ui/builder.ts
+@@ -226,7 +226,7 @@ export class Builder {
+   /** Choose the build material; with a member selected, also change that member. */
+   setMaterial(id: MaterialId): void {
+     if (!this.editor.level.materials.includes(id)) return;
+-    if (this.tool === 'erase') this.setTool('build');
++    if (this.tool === 'erase' || (this.tool === 'select' && !this.selection)) this.setTool('build');
+     this.material = id;
+     if (this.fromSplit && this.keepRoad()) this.cancelPlacement(); // a start on the road, picked before Wood was
+     if (this.tool === 'select' && this.selection?.kind === 'member') {
 diff --git a/src/ui/chrome.ts b/src/ui/chrome.ts
 index 96889ca..49562ed 100644
 --- a/src/ui/chrome.ts
@@ -66,10 +88,10 @@ index 96889ca..49562ed 100644
  const SVG_NS = 'http://www.w3.org/2000/svg';
  
 diff --git a/src/ui/intro-panel.ts b/src/ui/intro-panel.ts
-index a92af95..8db684d 100644
+index a92af95..22a4d00 100644
 --- a/src/ui/intro-panel.ts
 +++ b/src/ui/intro-panel.ts
-@@ -46,7 +46,12 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera):
+@@ -46,7 +46,15 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera):
      if (held) root.querySelector<HTMLElement>('.result-panel .primary')!.focus();
    };
    offer.onclick = (e) => (e.target as Element).closest('button') && game.closeOffer();
@@ -78,17 +100,20 @@ index a92af95..8db684d 100644
 +    const b = (e.target as Element).closest('button');
 +    if (!b) return;
 +    game.closeFixNote();
-+    if (b.dataset.testid === 'fix-note-select') game.builder.setTool('select');
++    if (b.dataset.testid === 'fix-note-select') {
++      game.builder.setTool('select');
++      root.dispatchEvent(new CustomEvent('fix-piece'));
++    }
 +  };
    // The keyboard stays on the page, as with the toolbar's buttons.
    again.onmousedown = card.onmousedown = medal.onmousedown = offer.onmousedown = note.onmousedown = (e) => e.preventDefault();
  
-@@ -73,7 +78,7 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera):
+@@ -73,7 +81,7 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera):
      show(card, intro && `${words(intro, forPointer(intro.text, game.builder.pointerType))}<button class=primary data-testid=intro-ok>${intro.unlock ? WORDS.tryIt : WORDS.gotIt}</button>`);
      // The tip that came to Build from Help me fix it (M23, AC-M23-48).
      const tip = game.fixNote;
 -    show(note, tip && `<div><b>${tip.title}</b><p>${tip.text}</p></div><button class=primary data-testid=fix-note-ok>${FIX_WORDS.ok}</button>`);
-+    show(note, tip && `<div><b>${tip.title}</b><p>${tip.text}</p></div>${/material/.test(tip.text) ? '<button class=primary data-testid=fix-note-select>Select a piece</button>' : ''}<button data-testid=fix-note-ok>${FIX_WORDS.ok}</button>`);
++    show(note, tip && `<div><b>${tip.title}</b><p>${tip.text}</p></div>${tip.text === 'Try a stronger material.' || tip.title === FIX_WORDS.budget[0] ? '<button class=primary data-testid=fix-note-select>Select a piece</button>' : ''}<button data-testid=fix-note-ok>${FIX_WORDS.ok}</button>`);
      show(rings, game.introRings.map(() => '<div class=intro-ring data-testid=intro-ring></div>').join(''));
      again.hidden = !game.introHere || !!intro || game.demoShown || !!game.test || game.analysis.open;
      // Closed or asked for with the keyboard: the focus goes to the other one.
@@ -117,10 +142,10 @@ index 20d02d3..5e4a16e 100644
      const guide = q('.guide-card:not([hidden])');
      if (building && guide) {
 diff --git a/src/ui/styles.css b/src/ui/styles.css
-index 7c886ce..6d4325c 100644
+index 7c886ce..4454950 100644
 --- a/src/ui/styles.css
 +++ b/src/ui/styles.css
-@@ -2124,3 +2124,55 @@
+@@ -2124,3 +2124,58 @@
  #ui .help p { margin: 6px 0; }
  #ui .help svg { float: left; width: 92px; margin-right: 10px; border: 2px solid; border-radius: 8px; background: #dce9f5; }
  .help::backdrop { background: #1e1b2e59; }
@@ -132,8 +157,11 @@ index 7c886ce..6d4325c 100644
 +#ui .tb-row + .tb-row { background: #f3f3f9; border-top: 1px solid #dcdce8; height: 40px; }
 +#ui .toolbar :is(button, select) { border: 0; background: none; box-shadow: none; padding: 2px 8px; font-size: 13px; }
 +#ui .toolbar :is([data-testid='levels-button'], [data-testid='analysis-toggle'], select) { background: #f0f0f7; }
-+#ui .toolbar [data-testid='hint-button'] { width: auto; min-width: 116px; background: #fff1cc; color: #6b4300; }
-+#ui [data-testid='hint-button'] small { padding: 2px 5px; border-radius: 6px; background: #fff8e6; font-size: 12px; }
++#ui .toolbar [data-testid='hint-button'] { width: auto; min-width: 116px; background: #f0f0f7; }
++#ui .toolbar [data-testid='hint-button'][data-point] { background: #fff1cc; color: #6b4300; outline: 0; }
++#ui [data-testid='hint-button'] small { padding: 2px 5px; border-radius: 6px; background: #fff; font-size: 12px; }
++#ui .tb-line.low { top: auto !important; bottom: 14px; }
++#ui [data-testid='mirror-tip'] { position: fixed; z-index: 12; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; font-size: 15px; font-weight: 700; pointer-events: auto; }
 +#ui .toolbar [data-testid='test-speed'] { width: 122px; color: #55526a; }
 +#ui .toolbar [data-testid='test-start'] { background: var(--grape); box-shadow: var(--lip); }
 +#ui .toolbar [data-testid='clear-design'] { color: #55526a; font-weight: 500; }
@@ -177,18 +205,19 @@ index 7c886ce..6d4325c 100644
 +  #ui [data-testid^='material-'] .swatch { grid-row: 1 / 3; }
 +}
 diff --git a/src/ui/toolbar.ts b/src/ui/toolbar.ts
-index e9aad06..5ad00d0 100644
+index e9aad06..c71f86d 100644
 --- a/src/ui/toolbar.ts
 +++ b/src/ui/toolbar.ts
-@@ -19,6 +19,7 @@ import { mountGridMenu } from './grid-menu';
+@@ -19,6 +19,8 @@ import { mountGridMenu } from './grid-menu';
  import { placeLabel } from './piece-label';
  import { button, el } from './dom';
  import { money } from '../scoring/best';
 +import { memberLength } from '../core/design';
++import { mirrorAxisOf } from '../core/level';
  
  /** The main pack's toolbar: every material, the level's unavailable ones locked (as before M18). */
  const MAIN_BUTTONS: readonly MaterialId[] = ['road', 'wood', 'steel', 'cable'];
-@@ -59,18 +60,21 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+@@ -59,18 +61,21 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
    const bar = el('div', { class: 'toolbar', role: 'toolbar', 'aria-label': 'Builder tools' });
    const levelsBtn = iconise(button('levels-button', 'Levels', () => game.back()), ICON_PX.toolbar);
    levelsBtn.title = 'Back to level select';
@@ -214,7 +243,7 @@ index e9aad06..5ad00d0 100644
    mirror.title = 'Mirror tool (M): also place the reflected member';
    // View opens a menu with Fit view and the grid's sizes; to a screen reader it also says the size in use (AC-M20-22).
    const grid = button('grid-size', 'View', () => {});
-@@ -81,15 +85,17 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+@@ -81,15 +86,17 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
    cancelPlacing.title = 'Stop placing this member (Esc)';
    const erase = iconise(button('tool-erase', 'Erase', () => b().setTool('erase')), ICON_PX.toolbar);
    erase.title = 'Erase tool (E): click a piece to remove it';
@@ -234,7 +263,7 @@ index e9aad06..5ad00d0 100644
    const undo = iconise(button('undo', 'Undo', () => b().undo()), ICON_PX.toolbar);
    undo.title = 'Undo (Ctrl+Z)';
    const redo = iconise(button('redo', 'Redo', () => b().redo()), ICON_PX.toolbar);
-@@ -103,7 +109,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+@@ -103,7 +110,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
    vehicle.addEventListener('change', () => isVehicleChoice(vehicle.value) && game.setVehicleChoice(vehicle.value));
    vehicle.title = 'The vehicle that crosses in Test mode and loads the bridge in Force Analysis';
    // Starting speed (AC-M5-24).
@@ -244,7 +273,7 @@ index e9aad06..5ad00d0 100644
    startSpeed.title = 'Speed the test starts at: normal, or slow motion to watch closely';
    let shownMaterials = MAIN_BUTTONS.join(',');
    // Two rows, each with a left and a right group, in Tab order (AC-M20-17).
-@@ -111,13 +118,17 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+@@ -111,13 +119,42 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
    const hud = el('div', { class: 'hud', 'aria-live': 'polite' });
    const end = el('span', { class: 'tb-end' });
    // Help (AC-M23-33): src/ui/help-panel.ts has the sheet.
@@ -263,10 +292,35 @@ index e9aad06..5ad00d0 100644
 +  rows[1].append(undo, redo, clear, sep(), seg, sep(), ...materials.filter((_, i) => MAIN_BUTTONS.includes(MATERIAL_IDS[i])), lastSep, road, mirror, cancelPlacing);
 +  const line = el('div', { class: 'tb-line', role: 'status' });
 +  root.append(line);
++  const done = new Set<string>();
++  let was: { level?: LevelSpec; kind: string; count: number; name?: string } = { kind: '', count: 0 };
++  let fixing = '';
++  root.addEventListener('fix-piece', () => ((fixing = 'on'), update()));
++  let told = false;
++  const MIRROR_KEY = 'bridge-game.mirror';
++  const mirrorTold = () => {
++    try {
++      return told || !!localStorage.getItem(MIRROR_KEY);
++    } catch {
++      return told;
++    }
++  };
++  const mirrorTip = el('div', { 'data-testid': 'mirror-tip', role: 'status' }, 'Mirror builds the other side too.');
++  const tellMirror = () => {
++    told = mirrorTip.hidden = true;
++    try {
++      localStorage.setItem(MIRROR_KEY, '1');
++    } catch {
++      // full or refused: this page still remembers
++    }
++  };
++  mirrorTip.append(button('mirror-tip-ok', 'Got it', tellMirror, 'primary'));
++  mirrorTip.hidden = true;
++  root.append(mirrorTip);
    bar.append(...rows);
    const buildControls = [toolBuild, toolSelect, erase, mirror, grid, analysis, testStart, startSpeed];
  
-@@ -245,6 +256,9 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+@@ -245,6 +282,9 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
          else materials[i].remove();
        }
      }
@@ -276,7 +330,7 @@ index e9aad06..5ad00d0 100644
      MATERIAL_IDS.forEach((id, i) => {
        const btn = materials[i];
        btn.hidden = !shown.includes(id);
-@@ -252,7 +266,10 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+@@ -252,7 +292,10 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
        const m = MATERIALS[id];
        btn.disabled = !allowed;
        btn.title = allowed ? `${m.name}: $${m.costPerMetre}/m, max ${m.maxLength} m` : 'Locked on this level';
@@ -288,7 +342,7 @@ index e9aad06..5ad00d0 100644
      });
      mirror.setAttribute('aria-pressed', String(game.editor.mirror));
      setText(gridValue, ` grid ${builder.gridSize} m`);
-@@ -285,7 +302,11 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+@@ -285,7 +328,11 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
      help.hidden = hint.hidden = inSandbox(game.place);
      // With all four revealed and the hints out of sight (the panel hidden, or the rail collapsed) it brings them back (AC-M14-35).
      const hidden = game.hintsCollapsed || root.querySelector<HTMLElement>('.left-rail')?.dataset.collapsed === 'true';
@@ -301,7 +355,7 @@ index e9aad06..5ad00d0 100644
      hint.title = game.hintsAvailable ? hintButtonTitle(revealed, hidden) : NO_HINTS_TITLE;
      hint.disabled = testing || !game.hintsAvailable || (revealed >= HINT_COUNT && !hidden) || game.modalOpen;
      clear.disabled = !game.canClear;
-@@ -294,7 +315,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+@@ -294,7 +341,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
      vehicle.value = game.vehicleChoice;
      vehicle.disabled = testing;
      const slowStart = game.startSpeed !== 1;
@@ -311,7 +365,7 @@ index e9aad06..5ad00d0 100644
      startSpeed.setAttribute('aria-pressed', String(slowStart));
  
      const note = levelNoteText(level, builder.pointerType);
-@@ -332,7 +354,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+@@ -332,7 +380,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
      const named = game.place.kind === 'sandbox-save';
      limit.hidden = meter.hidden = words.hidden = named;
      left.hidden = model.overBudget;
@@ -320,13 +374,47 @@ index e9aad06..5ad00d0 100644
      setText(noun, model.members === '1' ? ' member' : ' members');
      fill.style.width = `${model.used}%`;
      meter.classList.toggle('over', model.overBudget);
-@@ -350,6 +372,9 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+@@ -350,6 +398,43 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
        if (rail.dataset.collapsed === 'true') rail.querySelector<HTMLElement>('[data-testid="left-rail-toggle"]')!.click();
      }
  
++    // One short message at a time; each stops once you've done what it says (AC-M23-83), or after Select a piece (AC-M23-85).
 +    const tap = builder.pointerType === 'mouse' ? 'Click' : 'Tap';
-+    setText(line, builder.placing ? `${tap} where the ${MATERIALS[builder.material].name.toLowerCase()} ends.` : builder.tool === 'erase' ? `${tap} a piece to remove it.` : picked ? `${MATERIALS[picked.material].name} selected. Choose a replacement.` : `${tap} a piece to change it.`);
-+    line.hidden = !building || testing || game.compareOpen || game.analysis.open || game.tourShown || !!game.fixNote || (builder.tool === 'build' && !builder.placing) || (builder.tool === 'select' && builder.selection?.kind === 'joint') || !!root.querySelector(':is(.intro-card,.demo-card,.guide-card):not([hidden])');
++    const { members: all } = game.editor.design;
++    const name = picked && MATERIALS[picked.material].name;
++    const now = { level, kind: builder.placing ? 'place' : builder.tool === 'erase' ? 'erase' : picked ? 'swap' : builder.selection?.kind === 'joint' ? 'move' : builder.tool === 'select' ? 'pick' : '', count: all.length, name, tool: builder.tool, undo: game.editor.canRedo };
++    if (was.level !== level) {
++      done.clear();
++      fixing = '';
++    } else {
++      const placed = now.count > was.count;
++      const swapped = was.kind === 'swap' && picked && was.name !== name;
++      if ((was.kind === 'place' && placed) || (was.kind === 'erase' && now.count < was.count) || swapped || (was.kind === 'pick' && builder.selection)) done.add(was.kind);
++      if (fixing && (swapped || now.tool !== 'select' || now.undo || game.analysis.open || testing)) {
++        fixing = swapped && fixing !== 'end' ? 'end' : '';
++        if (fixing) setTimeout(() => ((fixing = ''), update()), 3000);
++      }
++      // Mirror, once ever: you've just built a piece and its mirror image by hand (AC-M23-82).
++      if (placed && !game.editor.mirror && all.length > 1 && !mirrorTold()) {
++        const pos = game.editor.positions();
++        const axis = mirrorAxisOf(level);
++        const key = (m: (typeof all)[number], flip: boolean) => [m.a, m.b].map((id) => pos.get(id)!).map((p) => `${(flip ? 2 * axis - p.x : p.x).toFixed(3)},${p.y.toFixed(3)}`).sort().join();
++        const [p, q] = all.slice(-2) as [(typeof all)[number], (typeof all)[number]];
++        if (p.material !== 'road' && p.material === q.material && key(p, true) === key(q, false) && key(p, false) !== key(q, false)) mirrorTip.hidden = false;
++      }
++      if (game.editor.mirror && !mirrorTold()) tellMirror();
++    }
++    was = now;
++    const busy = !building || testing || game.compareOpen || game.tourShown || !!root.querySelector(':is(.intro-card,.demo-card,.guide-card):not([hidden])');
++    if (busy) mirrorTip.hidden = true;
++    const r = mirror.getBoundingClientRect();
++    mirrorTip.style.cssText = `left:${Math.min(r.left + r.width / 2, innerWidth - 190)}px;top:${r.bottom + 8}px`;
++    const wood = MATERIALS[builder.material].name.toLowerCase();
++    line.innerHTML = fixing
++      ? fixing === 'end' ? `<b>Changed to ${name?.toLowerCase()}.</b>` : picked ? `<b>${name} picked.</b> Choose a material to change it.` : `${tap} a piece to change its material.`
++      : { place: `${tap} where the ${wood} ends.${game.editor.mirror ? ' Mirror copies it across the middle.' : ''}`, erase: `${tap} a piece to remove it.`, swap: `<b>${name} picked.</b> Choose a material to change it.`, move: '<b>Joint picked.</b> Drag it to move it.', pick: `${tap} a piece or a joint to pick it.` }[now.kind] ?? '';
++    line.classList.toggle('low', !!fixing);
++    line.hidden = busy || !mirrorTip.hidden || game.analysis.open || (!fixing && (!now.kind || done.has(now.kind) || builder.telling));
      const label = game.pieceLabel;
      tooltip.hidden = !label;
      if (label) {
