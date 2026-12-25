@@ -5,7 +5,7 @@ import type { LevelSpec } from '../../../src/core/level';
 import type { PointerType } from '../../../src/ui/snap-radii';
 import { ALL_LEVELS } from '../../../src/levels/packs';
 import { triangles } from './support/fix';
-import { gameOn, open, openOn, piece, pressAt, run, SEEN_KEY } from './support/game';
+import { gameOn, open, openOn, pressAt, run, SEEN_KEY } from './support/game';
 import { say, T, type ToolGame } from './support/toolbar-words';
 
 const STEEL = 'stronger-stuff';
