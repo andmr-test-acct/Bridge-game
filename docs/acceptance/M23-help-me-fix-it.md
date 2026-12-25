@@ -156,6 +156,7 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
 - **AC-M23-47** `[Browser]`. **Rewatch.** It plays at once, at quarter speed, from 1.5 seconds before the moment it broke (or the vehicle left the road), and stops there. The strip stays and the replay's bar doesn't show. **Play again** repeats it. With Reduce Motion it shows the moment itself, still, until you press Play again. When the bridge only cost too much, there's no Rewatch. **Replay** on the result is as today.
 
 - **AC-M23-48** `[Browser]`. *Revised 2026-12-25 (the user: the outlines gave the answer).* **The tip comes with you.** *(To judge in the play-test: the user isn't sure about losing Explain's side panel, and agreed to build this first.)*
+  - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the card is at the bottom centre, and may have Select a piece (AC-M23-84, 85). When it shows, its words and what hides it stay.
   - After Back to build from the strip on a second fall, or when the bridge cost too much, a card at the top centre keeps Try this's title and text. It stays until **Got it** or Test. **Nothing on the bridge is marked.**
   - After Show me a hint, the hints take the card's place, and nothing is marked either.
   - After a first fall there's no card. From the result's own Back to build, none either.

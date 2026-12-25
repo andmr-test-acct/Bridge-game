@@ -1,6 +1,6 @@
 # M23: the toolbar, H+ Light
 
-**Status: draft, 2026-12-25. The user agreed all eight choices below. They have been measured on a rough version (2026-12-25; `rough-h-plus.patch` on `claude/toolbar-mockups`) and now wait for the user's approval. No approved criterion has changed yet.** The user chose the direction: H+ Light, two rows at the top; Help me fix it and its returning card at the bottom. Built after Force Analysis's simple view and the size raise.
+**Status: approved by the user, 2026-12-25** (AC-M23-77 to 92, the eight choices, and the changes to earlier criteria listed at the end; each is marked in its own file). Measured on a rough version (`rough-h-plus.patch` on `claude/toolbar-mockups`). Next: the failing tests, in their own chat. The build comes after Force Analysis and the size raise, and waits for the user's go-ahead.
 
 **From:** the user's review with mock-ups, [h-plus-light](../design/toolbar/h-plus-light/README.md) (where it says "repair", the game says Help me fix it), and the comparison of the five layouts, `docs/design/toolbar/options.md` on `claude/toolbar-mockups`. Where a picture and a criterion differ, the criterion wins.
 
@@ -117,7 +117,7 @@ All eight as recommended. The criteria below say the final version.
 
 **Not in this:** folding the left panel by default. It's its own piece of work, later.
 
-## Approved criteria this would change
+## Approved criteria this changes
 | Criterion | Change |
 |---|---|
 | AC-M20-17, AC-M23-33 | The new order; Hint between Help and Force Analysis |
@@ -129,6 +129,6 @@ All eight as recommended. The criteria below say the final version.
 | AC-M23-17 | Mirror's introduction joins the list, after a level's card |
 | AC-M23-48 | The card moves to the bottom and may have Select a piece |
 | AC-M23-65, 67 | The piece you pick in Force Analysis is outlined in purple. *Codex is building these now; it stays as approved until this slice* |
-| AC-S1-14 to 22 | The sandbox's cost and vehicle picker are in new places |
+| AC-S1-16 | The sandbox's cost and vehicle picker are in new places |
 
 **Tests not listed yet:** the tests that press the toolbar, and the pictures they compare, are counted when the tests are written.
