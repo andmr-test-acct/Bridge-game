@@ -53,6 +53,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-25 | Sandbox size clean-up | **The user:** a separate chat after S2 merges. Scope: `src/sandbox` and `src/ui/sandbox` only, behaviour unchanged, every existing test passing unchanged; report bytes saved. The S2 build trims only if it would go over its 3,000 bytes. Whole-game savings are the coordinator's question |
 | 2026-12-25 | AC-S2-08 baseline | **Approved (the user, through Codex):** refresh only the size test's baseline SHA and bytes when the S2 build's merge base moves, with a dated note. First refresh: `360f5c5`, 422,671 bytes; the build measured 425,634 (+2,963 of 3,000) |
 | 2026-12-25 | AC-S1-22 overlap check | **Approved (the user):** the layout test clips each control to the visible area of every scrolling ancestor before checking overlaps; fully hidden controls are skipped, partly visible ones checked by their visible part; other checks unchanged. Extended the same day (the user): the text-overlap and text-outside checks clip text the same way; wrapping and the rest unchanged. Found by the S2 build (rows scrolled out of the remix list overlapped "Remix a level" on paper only; taps reached "Remix a level") |
+| 2026-12-25 | S2 build | **Approved (the user): "Approve and merge"** PR #129 (build from `codex/s2-build` `2f04bcf` on `main` `459eccc`, plus Claude's AC-S1-21 change). AC-S2-07 manual check still owed; S2 stays `in-progress` until the user signs it off |
 
 ## Still open
 - Nothing.
