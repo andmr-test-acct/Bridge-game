@@ -27,6 +27,8 @@ From the user's play-test of `bridge-game-onboarding-test.html` (M17a and M23, P
 3. **"Help me fix it" is built next, before new players try the game** (it was after M18c). The failure message changes now, for example "The top of your bridge was squeezed too hard and gave way."
 4. **These fixes go into PR #127,** the user tries them, then it merges.
 
-**Mock-ups come first:** the demo's steps, the badge card, the steel card and the changed words. Nothing is built until the user has seen them.
+**Mock-ups come first:** the demo's steps, the badge card, the steel card and the changed words. Nothing is built until the user has seen them. **Shown 2026-12-25:** `docs/design/m23-playtest/` (three pictures; `mock-up.patch` is the rough code behind them, on e31ccd9: for the look only, not to be merged). Waiting for the user's yes.
+
+For the build: the demo's bridge should be 1 m high too, like level 1's new guide. On an iPad the demo says "Tap Cancel", not Escape. On level 1 the guide's last card waits until the badge card is closed (one at a time).
 
 Also open: how the user would like Help to work.
