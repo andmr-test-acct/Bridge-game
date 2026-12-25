@@ -291,3 +291,37 @@ Nothing else changes: physics, costs, stars, budgets, hints, what unlocks a leve
 | AC-M6-14, and REQUIREMENTS §5 | The words after a fall |
 | AC-M20-25 *(its list of names, from writing the tests)* | A text may name "Escape": the demo says "Press Escape" |
 | AC-M18-17 *(from the build; the user agreed, 2026-12-25)* | On a world level, a first pass that also earns the badge shows the badge's card first. The real bridge's card comes when that is closed |
+
+# Help, after the play-test (AC-M23-33 to 39)
+
+**Status:** **the look, the four tabs, their words, and the level 1 demo being there from the start were approved by the user, 2026-12-25,** from the mock-ups in `docs/design/help/` ("yes to 1 and 2… I'd like to do it now"). The coordinator wrote these criteria from that.
+
+## The words
+| Where | Text |
+|---|---|
+| Tabs | **How to build**, **Materials**, **What the buttons do**, **Demos** |
+| How to build | **Road first**: Lay it from bank to bank, then hold it up · **Triangles**: They can't fold. Join their tops too · **Build taller**: Over a longer gap, a taller bridge is stronger · **Mirror**: Builds both sides at once · **Building below**: Prop the road from lower supports · **Piers**: Supports you can buy |
+| Materials | **Road**: The only one wheels can roll on · **Wood**: Light and cheap · **Steel**: Stronger and dearer than wood · **Cable**: Pulls, but never pushes · **Stone**: Strong when it's squeezed |
+| Demos | **Your first bridge**: Road, triangles, and join their tops · **Three ways to build faster**: Mirror, Undo and Redo. Each has a **Play** button |
+| Your first bridge, step 1 | **Lay the road.** Press Lay road. It goes from bank to bank in one go. |
+| Step 2 | **Add triangles.** Pick Wood. Go up from the road and down again, all the way across. |
+| Step 3 | **Join their tops.** Now nothing can tip or fold. Press Test to try it. |
+
+"What the buttons do" keeps its table. By touch the demo says "Tap", as the other one does.
+
+## Criteria
+- **AC-M23-33** `[Browser]` (replaces AC-M23-14; revises AC-M20-17). **Help is in the toolbar:** row 1, first in the right-hand group, before Force Analysis, and in that place in Tab order. It's there on every level in Build. It isn't in the sandbox, and it goes with the toolbar during a test, on a result and in the replay. The place beside Hide, and the tab under the folded panel, are gone. AC-M20-19 still holds with it: two rows, at least 44 × 44 px by touch, at least 20 px between the groups in the widest case, and nothing moves in Build.
+- **AC-M23-34** `[Browser]` (revises AC-M23-15). **Four tabs,** in the order above. Help always opens on How to build. The tab you're on is marked, for screen readers too. The sheet keeps its size and place from tab to tab. It fits at all three sizes; if it's ever too tall, it scrolls inside. Closing it, and the focus going back to Help, stay as in AC-M23-15. Your bridge isn't touched.
+- **AC-M23-35** `[Logic]` + `[Browser]` (revises AC-M23-15). **Building advice and materials are apart.** No material is under How to build, and only materials are under Materials. Each has its picture and its line. Something appears once the level that brings it in is open: Road first, Triangles, Road and Wood from the start; Build taller and Mirror with level 2; the rest as today. While a tab has more to come, it ends with one "Still to come", with no name. Only steel, cable and stone say "Unlocked".
+- **AC-M23-36** `[Browser]`. **Demos** lists both, on every level, from the start. Play closes Help and plays that one. When it ends or you skip it, you're back where you were.
+- **AC-M23-37** `[Logic]` + `[Browser]` (adds to AC-M23-12, 13, 20). **"Your first bridge"** shows level 1's gap in three steps, with the words above. It behaves as AC-M23-20 says: each step plays once and waits, with Back, Next, Play again, Skip and Start building. The game draws it, and its own editor places the pieces. The bridge it ends with is the guide's: $1,666, and it passes with three stars and earns the badge. The real button each step names is outlined, if it's there. It never plays by itself, touches nothing of yours, and playing it doesn't count as having seen level 2's demo. Level 2's demo is as before.
+- **AC-M23-38** `[Logic]`. **Size.** At most **3,000 bytes** more than `main` at 445,624. *The rough version adds 1,882.* The play-test fixes' own size test (AC-M23-31) then checks only the overall 470,000.
+- **AC-M23-39** `[Manual]`. **The user plays it,** laptop and iPad, before the merge.
+
+## Approved criteria this changes
+| Criterion | Change |
+|---|---|
+| AC-M23-14 | Replaced by AC-M23-33 |
+| AC-M23-15 | Four tabs in place of two pages and "Watch the demo" (AC-M23-34 to 36). "What the buttons do", and how Help closes, stay |
+| AC-M23-12, 13, 20 | They also cover the second demo (AC-M23-37) |
+| AC-M20-17, and with it AC-M13-03 and AC-M20-19 | Row 1 has Help before Force Analysis |
