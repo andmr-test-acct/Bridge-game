@@ -7,8 +7,11 @@ import type { SimResult } from '../../../src/physics/dynamic/simulation';
 import { DIAGNOSIS_FIXTURES, diagnosisFixture, namedVehicle, playOut, type FixtureName } from '../../support/diagnosis';
 import { SITE, starter } from './support';
 
-const eventText = (vehicle: string) =>
-  `The earthquake shook the ground under the supports while the bridge was carrying the ${vehicle}. A bridge that is fine for ordinary traffic can still break when the ground moves.`;
+// Revised 2026-12-25 (the clause about carrying the vehicle only when it was on the bridge; the user agreed)
+const eventText = (vehicle: string, onBridge: boolean) =>
+  `The earthquake shook the ground under the supports${onBridge ? ` while the bridge was carrying the ${vehicle}` : ''}. A bridge that is fine for ordinary traffic can still break when the ground moves.`;
+/** The vehicle was on the bridge: a break with loadCase 'vehicle', or, with no break, the vehicle left the road. */
+const onBridge = (r: SimResult) => (r.failure ? r.failure.loadCase === 'vehicle' : !!r.leftRoad);
 /** Building advice: verbs that tell you what to change, and the comparisons today's cards use for it. */
 const ADVICE = /\b(try|add|use|make|replace|change|brace|join|keep|taller|deeper|lighter|shorter|stronger|thicker|more anchors|triangles|steel takes)\b/i;
 
@@ -50,10 +53,11 @@ describe('AC-S3-06', () => {
     ['an anchor, shaking', anchorFailure, true, `${ANCHOR} during the earthquake, when the car's front wheels were 40% across.`],
     ['an anchor, stopped, before the car', { ...anchorFailure, loadCase: 'self-weight', vehicleXRatio: 0 }, false, `${ANCHOR} after the earthquake stopped, before the car reached the bridge.`],
   ])('AC-S3-06: What happened, %s', (_name, over, acting, what) => {
-    const d = card(failed(over, cause(acting)));
+    const result = failed(over, cause(acting));
+    const d = card(result);
     expect(d.card.what).toBe(what);
-    expect(d.card.why).toBe(eventText('car'));
-    expect(d.card.physics).toBe(eventText('car'));
+    expect(d.card.why).toBe(eventText('car', onBridge(result)));
+    expect(d.card.physics).toBe(eventText('car', onBridge(result)));
   });
 
   it('AC-S3-06: ordinary runs keep exactly today’s words', () => {
@@ -102,8 +106,8 @@ describe('AC-S3-06', () => {
       }
       for (const text of [d.card.what, d.card.why, d.card.physics]) expect(text).not.toMatch(ADVICE);
       const vehicle = namedVehicle(vehicles);
-      expect(d.card.why).toBe(eventText(vehicle));
-      expect(d.card.physics).toBe(eventText(vehicle));
+      expect(d.card.why).toBe(eventText(vehicle, onBridge(result)));
+      expect(d.card.physics).toBe(eventText(vehicle, onBridge(result)));
 
       const phrase = acting ? 'during the earthquake' : 'after the earthquake stopped';
       if (TIMED.includes(d.rule)) {
