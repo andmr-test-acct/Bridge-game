@@ -1,9 +1,9 @@
 # M23: "Help me fix it", Acceptance Criteria
 
-**Status: approved by the user, 2026-12-25** (in this chat), with the changes to approved criteria and tests listed below. Written on `claude/help-me-fix-criteria`, against `claude/bridge-m23-build` at 658552d. No tests, nothing built.
-**The user's answers, 2026-12-25:** the look and words yes; hints instead of exact advice; the button over budget too, in general words; it leads and the hint offer moves to three falls; build without Explain's side panel, and change it if they don't like it; the size and the changed criteria yes. Then, on draft 2: yes to the second-fall words and Show me a hint.
-**Next:** the tests, then the build, in other chats. It's built after PR #127 and before new players try the game.
-**Brief:** `docs/ideas/help-me-fix-it-planning-prompt.md`; this file replaces its "exact after the second fall". **Pictures** (the real game, rough version): `docs/design/help-me-fix/`. Where a picture and a criterion differ, the criterion wins.
+**Status: approved by the user, 2026-12-25** (in this chat), with the changes to approved criteria and tests listed below. Written on `claude/help-me-fix-criteria`, against `main` at 459eccc, with the play-test fixes (AC-M23-20 to 32) in it. No tests, nothing built.
+**The user's answers, 2026-12-25:** the look and words yes; hints instead of exact advice; the button over budget too, in general words; it leads and the hint offer moves to three falls; build without Explain's side panel, and change it if they don't like it; the size and the changed criteria yes. Then, on draft 2: yes to the second-fall words and Show me a hint. **Later the same day** (in the coordinator chat, which passed it on): outline only the piece that broke, and none in Build. All four outlined on level 3, with "Try a stronger material", was still the exact answer, and it earns the badge.
+**Next:** the tests, then the build, in other chats. It's built before new players try the game.
+**Brief:** `docs/ideas/help-me-fix-it-planning-prompt.md`; this file replaces its "exact after the second fall". **Pictures** (the real game, rough version): `docs/design/help-me-fix/`. Where a picture and a criterion differ, the criterion wins. **The outlines in the pictures are out of date:** only the piece that broke is outlined, and nothing is in Build.
 
 **Goal:** after a fall, one button tells you what to try next, in plain words, and what it tells you is true.
 
@@ -14,7 +14,8 @@
 - It opens a strip along the bottom, with the bridge in view: **Try this, Where, Why, Rewatch.**
 - **After the first fall, Try this asks a question. After the second, it gives a general tip and points to the hints,** which already say what this level needs.
 - **It never gives an exact answer:** no "swap these four", no numbers.
-- **Back to build** takes the tip with you: a small card, and the pieces that worked too hard stay marked.
+- **Where** outlines only the piece that broke. You find the others that work hard yourself, in Force Analysis.
+- **Back to build** takes the tip with you, on a small card. No outlines come along.
 
 ## What we measured (2026-12-25)
 First done for exact advice, which the user turned down. It still shows that each general tip is a true one.
@@ -78,7 +79,7 @@ Typical failing bridges on all ten main levels: the wrong attempts from M11, and
 ### Where
 | | Title | Text |
 |---|---|---|
-| Pieces at 90% or more | One piece is working too hard / {Four} pieces are working too hard | It's marked on your bridge. / They're marked on your bridge. |
+| A piece gave way *(revised 2026-12-25, as AC-M23-45)* | This piece gave way | It's marked on your bridge. Force Analysis shows how hard the others work. |
 | Soft support | This support carried too much | It's marked on your bridge. |
 | Folded | These joints can move | They're marked on your bridge. |
 | Anything else with a place | Here's where it went wrong | It's marked on your bridge. |
@@ -112,7 +113,6 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
 ## Conventions
 - **Sizes:** 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the wide test font.
 - **A fall** here is a test that didn't pass. **The second fall** is the second in a row on this level since you opened it, whatever failed: the same count as the hint offer's (AC-M23-16). A pass or leaving the level starts it again. Nothing is saved.
-- **Working too hard:** at 90% or more in Force Analysis's worst case, or the piece that broke first.
 - **The words** are in one data file. The tips are worked out in a module with no DOM.
 - **Test IDs:** `result-fix`, `replay-fix`, `fix-panel`, `fix-try`, `fix-where`, `fix-why`, `fix-rewatch`, `fix-title`, `fix-text`, `fix-more`, `fix-physics`, `fix-back`, `fix-close`, `fix-note`, `fix-note-ok`. Gone: `result-explain`, `replay-explain`, `explain-panel` and every `card-…` of Explain's.
 
@@ -134,7 +134,7 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
 - **AC-M23-42** `[Logic]` + `[Browser]`. **Try this: a question, then a general tip.**
   - The words are exactly those in the table, for every kind of failure, stone and the world levels included.
   - It adds no mark of its own, on any fall. On the first, **Show me where** goes to Where.
-  - No text on any step says how many metres to add, which pieces to change, or what to change them to. A test checks every text for this. *(Where still says how many pieces work too hard, and marks them.)*
+  - After a piece or a support gave way, no text on any step says how many metres to add, which pieces to change, or what to change them to, nor how many other pieces work too hard. A test checks every such text. *(Slips in the road, such as "Fill the gap with road", keep the approved words.)* *Revised 2026-12-25 (the user: the outlines gave the answer).*
 
 - **AC-M23-43** `[Logic]`. **A tip is always possible here.** For every main and world level's wrong attempt, and the bridges in "What we measured", {list} names only what the level and the bridge leave open. All-wood level 3 at full height: "Try a stronger material." Level 2 at 0.5 m: "Try a taller bridge or more support." Level 5's wrong attempt: "Try a stronger material, a taller bridge or more support." It never reads the level's solution.
 
@@ -143,8 +143,8 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
   - If you've seen both, it shows them again. **It never shows or offers hints 3 and 4,** and never asks to confirm.
   - Without hints (the sandbox, custom levels) and when the bridge only cost too much, the button isn't there.
 
-- **AC-M23-45** `[Logic]` + `[Browser]`. **Where.**
-  - It marks every piece that's working too hard, not only the one that broke. For the other failures it marks what See it marks today: a gap, a joint, a support, a step.
+- **AC-M23-45** `[Logic]` + `[Browser]`. *Revised 2026-12-25 (the user: the outlines gave the answer).* **Where.**
+  - It marks only the piece that broke first. It never marks or counts the others that work hard: you find those in Force Analysis. For the other failures it marks what See it marks today: a gap, a joint, a support, a step. Over budget it marks nothing.
   - A mark is an **outline** round the piece (dark orange with a white edge), so it reads without colour. It's drawn above the pieces, follows them, and doesn't move with Reduce Motion or without.
   - **Open Force Analysis** does what See it does today: Build, with Force Analysis at the moment of failure and the piece picked. It isn't there where See it goes to plain Build (a gap, a slope).
 
@@ -152,10 +152,10 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
 
 - **AC-M23-47** `[Browser]`. **Rewatch.** It plays at once, at quarter speed, from 1.5 seconds before the moment it broke (or the vehicle left the road), and stops there. The strip stays and the replay's bar doesn't show. **Play again** repeats it. With Reduce Motion it shows the moment itself, still, until you press Play again. When the bridge only cost too much, there's no Rewatch. **Replay** on the result is as today.
 
-- **AC-M23-48** `[Browser]`. **The tip comes with you.** *(To judge in the play-test: the user isn't sure about losing Explain's side panel, and agreed to build this first.)*
-  - After Back to build from the strip on a second fall, or when the bridge cost too much, a card at the top centre keeps Try this's title and text. What Where marked stays marked. Each mark goes when you change, move or remove that piece. The card stays until **Got it** or Test.
-  - After Show me a hint, the marks stay and the hints take the card's place.
-  - After a first fall there's no card and no mark. From the result's own Back to build, none either.
+- **AC-M23-48** `[Browser]`. *Revised 2026-12-25 (the user: the outlines gave the answer).* **The tip comes with you.** *(To judge in the play-test: the user isn't sure about losing Explain's side panel, and agreed to build this first.)*
+  - After Back to build from the strip on a second fall, or when the bridge cost too much, a card at the top centre keeps Try this's title and text. It stays until **Got it** or Test. **Nothing on the bridge is marked.**
+  - After Show me a hint, the hints take the card's place, and nothing is marked either.
+  - After a first fall there's no card. From the result's own Back to build, none either.
   - It joins the "one thing at a time" list (AC-M23-17), after the guide and the demo and before a level's card. On level 1, while the guide is on, the guide's card shows instead.
   - It hides nothing a level's card may not hide (AC-M23-04), and is hidden in Force Analysis.
 
@@ -164,9 +164,9 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
 - **AC-M23-50** `[Browser]`. **Keyboard, screen reader, Reduce Motion.** The strip is a named region. Opened with the keyboard, the focus goes to Try this, and on Close it goes back to Help me fix it. Each step's title and text are read out once. The card in Build is read out once and takes no focus.
 
 - **AC-M23-51** `[Logic]`. **Size.** It adds at most **4,500 bytes** to the game with the play-test fixes in it. *(The user agreed to 6,000 for the version with exact advice; without it, less is needed.)*
-  - *Measured on a rough version with every step, the tips, the hint button and the card: +2,702 (443,343 against 440,641).* That's after Explain's panel, card titles and fixes go.
-  - Not in the rough version: marks that go one by one, both hints at once, and the keyboard focus.
-  - With the fixes at their limit, the game is then at most 450,141 of 470,000.
+  - *Measured on a rough version with every step, the tips, the hint button and the card: +2,702 (443,343 against 440,641, before the play-test fixes).* That's after Explain's panel, card titles and fixes go.
+  - Not in the rough version: both hints at once, and the keyboard focus. It still had the outlines in Build, which are gone.
+  - Measured from `main` at 459eccc, 445,624 bytes: at most 450,124, of 470,000.
 
 - **AC-M23-52** `[Manual]`. **You play it,** laptop and iPad: fall twice on levels 1 to 6. Is the question any use? Did the tip and the hints get you there? **Do you miss Explain's side panel?** If you do, it changes: for example the strip could stay open while you build. Then new players try it.
 
@@ -174,13 +174,13 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
 | Criterion | Change |
 |---|---|
 | AC-M9-13 | Explain, its panel on the right and its staying open in Build: replaced by AC-M23-40, 41 and 48. Still true: it changes nothing else |
-| AC-M9-14, AC-M13-17 | See it becomes Open Force Analysis, from Where, and only for a failure it can show. Marks in plain Build come from AC-M23-48 |
+| AC-M9-14, AC-M13-17 | See it becomes Open Force Analysis, from Where, and only for a failure it can show. Nothing is marked in plain Build any more (AC-M23-48) |
 | AC-M9-10, AC-M13-19, AC-M13-20, AC-M18-56, AC-M19-12 | Cards keep "What happened", Why, the physics and what See it shows. Their titles and fixes go; the words above take over |
 | AC-M9-11, AC-M9-23 | No change to the numbers or the time for `diagnose`.  |
 | AC-M7-09, AC-M7-11, AC-M7-13 | The replay bar's Explain slot holds Help me fix it (wider). The replay's own controls don't change |
 | AC-M6-13, AC-M13-14 | The order and the main button after a loss; the result's one-row form beside Explain goes |
 | AC-M13-01 | The right rail has nothing in it any more; the strip is in the bottom band |
-| AC-M13-13 | The scene behind it also shows the outlines |
+| AC-M13-13 | On Where, the scene also shows the outline |
 | AC-M14's chrome (buttons, icons, panels, text weight, fit) | Explain's button and panel leave the lists; the strip's join them |
 | AC-M18's stone cards; AC-M18-17 | Stone's titles and fixes as above; the bridge card no longer has to make room for Explain |
 | AC-M19-17, 18, 19, 20 | The guide's `close` words and what it outlines; the beginner's path reads the strip, not the card |
@@ -199,12 +199,13 @@ Found by searching; the tests chat checks it before writing. No test is dropped 
 | Tests | Why |
 |---|---|
 | `m09/explain.spec.ts` (rewritten), `m09/see-it.spec.ts`, `m09/touch.spec.ts`, `m09/saved.spec.ts`, `m09/why.spec.ts` | Explain's button and panel, See it |
-| `m09/cards.test.ts`, `m09/rules.test.ts`, `m13/cards.test.ts`, `m13/cards.spec.ts`, `m18/stone-diagnosis.test.ts`, `m18/steel-road-cards.test.ts`, `m18/railway-truss-level.test.ts`, `m18/stone-viaduct-level.test.ts`, `m19/road-cards.test.ts`; unit `diagnosis-fixtures`, `diagnosis-rules`; fixture `m13/m9-cards.json` | Titles and fixes go |
+| `m09/cards.test.ts`, `m09/rules.test.ts`, `m13/cards.test.ts`, `m13/cards.spec.ts`, `m18/stone-diagnosis.test.ts`, `m18/steel-road-cards.test.ts`, `m18/railway-truss-level.test.ts`, `m18/stone-viaduct-level.test.ts`, `m18/train.test.ts`, `m19/road-cards.test.ts`; unit `diagnosis-fixtures`, `diagnosis-rules`; fixture `m13/m9-cards.json` | Titles and fixes go |
 | `m07/frames.spec.ts`, `m13/layout.spec.ts`, `m13/results.spec.ts`, `m13/analysis.spec.ts`, `m13/touch.spec.ts` | The buttons, the right rail, the one-row result |
 | `m14/chrome-buttons`, `chrome-fit`, `chrome-icons` (both), `chrome-panels`, `text-weight`; fixtures `m14e/titles.json`, `m14e/baseline-boxes.json` | Lists that name Explain |
 | `m18/card.spec.ts`, `bridge-book.spec.ts`, `b3-card-drawing.spec.ts`, `cable-loop-guard.spec.ts` | Open Explain on the way |
 | `m19/guide-step.test.ts`, `guide-panel.spec.ts`, `guide-path.spec.ts` and their texts | The guide's words and its path |
 | `m23/s2-finding.test.ts`, `m23/s2-offer.spec.ts` | Two falls become three |
+| `m23/size-fixes.spec.ts` | Keeps only the overall limit, now that the fixes have merged (AC-M23-31) |
 | e2e `wf02-analyse`, `wf07-learn-from-failure`; integration `explain-flow`, `guided-level`; unit `test-hook` | The workflow itself |
 | Shared helpers: `explain.ts`, `cards-m13.ts`, `hook-m09.ts`, `hook-m13.ts`, `hook-m14e.ts`, `m13-browser.ts`, `m13-baseline.ts`, `m14e-states.ts`, `m18-cards.ts`, `ui-only.ts` | One change here covers many of the tests above |
 
