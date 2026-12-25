@@ -219,6 +219,14 @@ test.describe('laptop', () => {
     const there = await toScreen(page, NEAR);
     await page.mouse.move(there.x, there.y);
     expect(await linesOf(page, 'placement-tooltip')).toEqual(['1.41 m · Wood · $71', '$21 over budget']);
+    // Revised 2026-12-25 (the user's play-test; the user agreed): amber over budget, red only for a piece that can't be placed.
+    await expect(label(page)).toHaveClass(/\bover\b/);
+    await expect(label(page)).not.toHaveClass(/\binvalid\b/);
+    const far = await toScreen(page, FAR);
+    await page.mouse.move(far.x, far.y);
+    await expect(label(page)).toHaveClass(/\binvalid\b/);
+    await expect(label(page)).not.toHaveClass(/\bover\b/);
+    await page.mouse.move(there.x, there.y);
     await page.mouse.click(there.x, there.y);
     expect((await design(page)).members, 'you can still place it').toHaveLength(1);
     await expect(byTestId(page, 'hud-over-budget')).toHaveText('Over budget by $21');

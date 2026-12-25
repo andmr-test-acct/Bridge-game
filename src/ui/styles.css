@@ -359,6 +359,13 @@
   background: var(--banner-text);
 }
 
+/* Over budget, but you can still place it: amber, not red (AC-M23-56). */
+#ui .tooltip.over {
+  background: #ffd166;
+  color: var(--ink);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
 #ui .message {
   position: absolute;
   bottom: 16px;

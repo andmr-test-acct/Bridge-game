@@ -2,7 +2,8 @@
 
 ## M23 "Clear and honest": built on `claude/bridge-clear-and-honest` (2026-12-25); no PR; the user plays it next (AC-M23-62)
 - **What:** AC-M23-53 to 61 and 63, in five commits from the rough patch (story, hints, placing, Help, result). New: `src/ui/piece-label.ts` (where the label goes). The label's words are `Game.pieceLabel`, the circle `Builder.reach`, the star goal `goalText` in `stars.ts`. In `toolbar.ts` only the bar's outcome and the label's wiring changed; no button moved.
-- **Size:** 459,176 bytes: +4,238 on `main`'s 454,938 (limit 4,500, so **262 spare**).
+- **Size:** 459,289 bytes: +4,351 on `main`'s 454,938 (limit 4,500, so **149 spare**).
+- **After the play-test (the user agreed):** over budget, the label by the pointer is amber; red is only for a piece that can't be placed (AC-M23-56, revised). Re-run then: the placing tests, typecheck, lint; not the rest.
 - **Checks:** 821 browser tests (all of M3, 6, 8, 9, 12, 13, 17, 18, 19, 20 and 23) and 20 end-to-end pass; acceptance logic: M23 351, the other ten milestones 949; 845 unit and integration (coverage **80.24%**; CI needs 80); typecheck, lint, trace, `validate-levels`. The changed screens looked at in the three sizes.
 - **No approved test changed** beyond `clear-and-honest.patch`. `clear-results.json` and `clear-panels.json` weren't re-recorded, as `main` hasn't moved.
 - **Seen, not changed:** on the iPad, a three-star pass that is a new best but still has a gap to the engineer wraps the result's buttons to three rows. It stays within the panel's height limit.

@@ -354,7 +354,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     tooltip.hidden = !label;
     if (label) {
       setText(tooltip, label.lines.join('\n'));
-      tooltip.classList.toggle('invalid', !label.ok || label.over);
+      tooltip.classList.toggle('invalid', !label.ok);
+      tooltip.classList.toggle('over', label.over);
       const bar = top.getBoundingClientRect().bottom;
       placeLabel(tooltip, camera.worldToScreen(label.at), camera.worldToScreen(builder.placing!.from), builder.pointerType === 'touch', {
         x: 4,

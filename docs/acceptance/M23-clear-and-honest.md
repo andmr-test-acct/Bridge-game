@@ -57,7 +57,7 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
 
 ## 4. The price before you place it
 - **AC-M23-56** `[Logic]` + `[Browser]`. **The label by the pointer says what it costs.**
-  - Two lines: "1.80 m · Wood · **$90**" and "**Leaves $3,089**". Past the budget, the second line is "**$240 over budget**", in words and not only in red. You can still place it.
+  - Two lines: "1.80 m · Wood · **$90**" and "**Leaves $3,089**". Past the budget, the second line is "**$240 over budget**", in words and not only in red. *Revised 2026-12-25 (the user's play-test; the user agreed):* the label turns amber, not red. Red is only for a piece that can't be placed. You can still place it.
   - **It's exactly what the budget bar then changes by,** to the dollar. With Mirror it's "**$180 for both**", counting each piece that's really added once: a piece on the middle line, or whose other half is already there, is counted once.
   - With Mirror, the other half is previewed too. If it can't go there, the label says so before you press; today you find out after.
   - **By touch:** the same label while you drag. If you tap instead, a label by your start says "Wood · $50 a metre" and "Up to 2.0 m", until you place the end or cancel.
