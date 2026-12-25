@@ -1,0 +1,277 @@
+diff --git a/src/game.ts b/src/game.ts
+index a5ac5f0..f56e2c5 100644
+--- a/src/game.ts
++++ b/src/game.ts
+@@ -194,6 +194,7 @@ export class Game {
+   private introAsked = false;
+   /** What the last result unlocked. */
+   private earned: Intro | null = null;
++  badgeNew = false;
+   /** Where you've just built below the road for the first time. */
+   private found: Vec2 | null = null;
+   /** Help is open. */
+@@ -402,6 +403,7 @@ export class Game {
+     };
+     // A material is earned with the first pass of the level before it, unless you've been there (AC-M23-05).
+     const unlocks = this.result.firstPass ? unlockAfter(this.level.id, packOf(this.level.id)!.levels.map((l) => l.id)) : null;
++    this.badgeNew = this.engineerLine === "Engineer's badge earned!";
+     this.earned = unlocks && !this.progress.stars(unlocks.level) ? unlocks : null;
+     this.building = 0;
+     this.losses = passed ? 0 : this.losses + 1;
+@@ -706,7 +708,7 @@ export class Game {
+     if (this.helpOpen) return 'help';
+     if (this.demoAsked) return 'demo';
+     if (this.tourShown) return 'guide';
+-    if (this.result) return this.earned && 'unlock';
++    if (this.result) return (this.earned || this.badgeNew) && 'unlock';
+     if (this.screen !== 'build' || this.test || this.analysis.open) return null;
+     const { introHere: card, progress } = this;
+     const fresh = card && !progress.stars(card.level);
+@@ -820,7 +822,7 @@ export class Game {
+ 
+   /** What this result unlocked (AC-M23-05). */
+   get unlock(): Intro | null {
+-    return this.news === 'unlock' ? this.earned : null;
++    return this.news === 'unlock' && !this.badgeNew ? this.earned : null;
+   }
+ 
+   /** Where the burst is, while the message about building below the road shows (AC-M23-09). */
+diff --git a/src/learning/intros.ts b/src/learning/intros.ts
+index 18b5d0d..7e3177a 100644
+--- a/src/learning/intros.ts
++++ b/src/learning/intros.ts
+@@ -41,7 +41,7 @@ export const INTROS: Intro[] = [
+     introduces: [],
+     demo: true,
+     title: 'Your turn',
+-    text: 'Same steps as before: lay the road, add triangles, join their tops. This gap is longer, so build taller.',
++    text: 'This gap is longer, so build taller. Lay the road first, then the triangles. Turn on Mirror to do it faster.',
+     picture: TRIANGLES,
+   },
+   {
+@@ -49,7 +49,7 @@ export const INTROS: Intro[] = [
+     introduces: ['material:steel'],
+     unlock: 'steel',
+     title: 'Steel',
+-    text: 'Stronger than wood, but heavier and three times the price. You can mix them in one bridge.',
++    text: "Stronger than wood, but heavier and three times the price. Mix them as you like. It's a long gap, so lay the road first and turn on Mirror.",
+     picture: picture(bar('M8 20Q50 40 92 20', wood.colour) + shape(`M44 25${WEIGHT}`, INK) + bar('M8 58H92', steel.colour) + shape(`M28 53${WEIGHT}M44 53${WEIGHT}M60 53${WEIGHT}`, INK)),
+   },
+   {
+@@ -64,9 +64,9 @@ export const INTROS: Intro[] = [
+   {
+     level: 'river-crossing',
+     introduces: ['pier'],
+-    rings: ['P2'],
++    rings: ['P1', 'P2', 'P3'],
+     title: 'Piers',
+-    text: 'A pier is a support you can buy. Tap its price tag, then join your road to its top.',
++    text: 'A pier is a support you can buy: tap its price tag. Buy one or two first, lay the road across them, then build the rest.',
+     picture: picture(shape('M-4 48H104V80H-4z', '#37b6e6') + shape('M42 26H58V80H42z', '#c4c4d0') + bar('M-4 24H104', road.colour) + dot(50, 24)),
+   },
+   {
+@@ -75,7 +75,7 @@ export const INTROS: Intro[] = [
+     rings: ['H1', 'H2'],
+     unlock: 'cable',
+     title: 'Cable',
+-    text: "A cable can pull, but it can't push. Use it to hang the road from the high rock.",
++    text: "A cable can pull, but it can't push. Lay the road, then hang it from the high rock. Mix in other materials to find the best bridge.",
+     picture: picture(shape('M-4-4H20V44H28V80H-4z', '#8d8d9b') + bar('M28 50H104', road.colour) + '<path d="M20 8L52 50M20 8L78 50"/>' + dot(20, 8) + dot(52, 50) + dot(78, 50)),
+   },
+   {
+@@ -126,9 +126,9 @@ export const WORDS = {
+   pierSell: 'To sell one, tap it with Erase.',
+   /** `control` is the test ID of the button that a part is about. */
+   demo: [
+-    { title: 'Build both sides at once.', text: 'Press Mirror. Each piece you place appears on the other side too.', control: 'mirror-toggle' },
+-    { title: 'Take it back.', text: 'Not what you wanted? Press Undo.', control: 'undo' },
+-    { title: 'Bring it back.', text: 'Changed your mind? Press Redo.', control: 'redo' },
++    { title: 'Mirror: build both sides at once', text: 'Press Mirror. Each piece you place appears on the other side too. Press Escape to stop building.', control: 'mirror-toggle' },
++    { title: 'Undo: take it back', text: 'Not what you wanted? Press Undo.', control: 'undo' },
++    { title: 'Redo: bring it back', text: 'Changed your mind? Press Redo.', control: 'redo' },
+   ],
+   skip: 'Skip',
+   playAgain: 'Play again',
+@@ -187,7 +187,7 @@ export const LEARNED: { level: string; title: string; text: string; picture?: st
+ ];
+ 
+ /** The words with the button they name in bold. */
+-export const bold = (text: string): string => text.replace(/Mirror|Undo|Redo|Hint/, '<b>$&</b>');
++export const bold = (text: string): string => text.replace(/Mirror|Undo|Redo|Hint|Escape|Cancel/g, '<b>$&</b>');
+ 
+ /** "Tap" as it's written, or "click" for a mouse. */
+ export const forPointer = (text: string, pointerType: string): string => (pointerType === 'mouse' ? text.replace(/\btap\b/g, 'click').replace(/\bTap\b/g, 'Click') : text);
+diff --git a/src/scoring/banner.ts b/src/scoring/banner.ts
+index 590528e..e44716d 100644
+--- a/src/scoring/banner.ts
++++ b/src/scoring/banner.ts
+@@ -20,6 +20,7 @@ export function failureLine(result: SimResult, vehicles: Vehicles, vehicleName:
+   const piece = f.material === 'cable' ? 'cable' : `${materialName(f.material ?? '').toLowerCase()} piece`;
+   const what = how ? `${piece} ${how}` : 'soil anchor was pulled out of the ground';
+   const when = f.vehicleXRatio === null ? '' : ` when the ${leading(vehicles, vehicleName)} was ${pct(f.vehicleXRatio)} of the way across`;
++  if (f.mode === 'buckling') return 'The top of your bridge was squeezed too hard and gave way.';
+   return `A ${what}${when}.`;
+ }
+ 
+diff --git a/src/scoring/engineer.ts b/src/scoring/engineer.ts
+index 4231c3a..16c0025 100644
+--- a/src/scoring/engineer.ts
++++ b/src/scoring/engineer.ts
+@@ -13,5 +13,5 @@ export function engineerText(engineerCost: number | undefined, stars: number, as
+   if (engineerCost === undefined || after === null || assisted || stars < 3) return '';
+   if (hasBadge(engineerCost, before)) return "Engineer's badge";
+   if (hasBadge(engineerCost, after)) return "Engineer's badge earned!";
+-  return `${money(Math.round(after) - engineerCost)} above the engineer's cost`;
++  return `${money(Math.round(after) - engineerCost)} more than our engineer's bridge. Match it to earn the engineer's badge.`;
+ }
+diff --git a/src/ui/demo-panel.ts b/src/ui/demo-panel.ts
+index 15a622c..ee5e127 100644
+--- a/src/ui/demo-panel.ts
++++ b/src/ui/demo-panel.ts
+@@ -20,8 +20,9 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
+   const card = document.createElement('div');
+   card.className = 'demo-card';
+   card.dataset.testid = 'demo';
+-  card.innerHTML = `<button data-testid=demo-skip>${WORDS.skip}</button><div role=status></div><canvas></canvas><button data-testid=demo-again>${WORDS.playAgain}</button> <button class=primary data-testid=demo-next>${WORDS.next}</button><button class=primary data-testid=demo-done>${WORDS.startBuilding}</button>`;
+-  const [skip, words, , again, next, done] = card.children as unknown as HTMLElement[];
++  card.innerHTML = `<button data-testid=demo-skip>${WORDS.skip}</button><h2 class=demo-title>Three ways to build faster</h2><div role=status></div><canvas></canvas><div class=demo-row><button data-testid=demo-back>Back</button><span class=demo-dots></span><button data-testid=demo-again>${WORDS.playAgain}</button><button class=primary data-testid=demo-next>${WORDS.next}</button><button class=primary data-testid=demo-done>${WORDS.startBuilding}</button></div>`;
++  const [skip, , words] = card.children as unknown as HTMLElement[];
++  const [backBtn, dots, again, next, done] = card.querySelector('.demo-row')!.children as unknown as HTMLElement[];
+   const canvas = card.querySelector('canvas')!;
+   const ctx = canvas.getContext('2d')!;
+   const camera = new Camera({ minZoom: 5, maxZoom: 400 });
+@@ -38,7 +39,7 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
+     part = to;
+     WORDS.demo.forEach(({ title, text, control }, i) => {
+       root.querySelector(`[data-testid=${control}]`)!.toggleAttribute('data-point', i === to);
+-      if (i === to) words.innerHTML = `<b>${title}</b><p>${bold(text)}</p>`;
++      if (i === to) words.innerHTML = `<b>${title}</b><p>${bold(matchMedia('(pointer: coarse)').matches ? text.replace('Press Escape', 'Tap Cancel').replace(/Press/g, 'Tap') : text)}</p>`;
+     });
+   };
+   const press = (x: number, y: number) => {
+@@ -53,12 +54,16 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
+     cancelAnimationFrame(frame);
+     if (card.hidden) return;
+     const still = sceneryEnv().reducedMotion;
+-    const now = demoAt(still ? stillOf(page) : (performance.now() - start) / 1000);
+-    const end = still ? page > 1 : now.done;
++    const t = (performance.now() - start) / 1000;
++    const over = still || t >= 3.99;
++    const now = demoAt(over ? stillOf(page) : page * 4 + t);
+     turnTo(now.part);
+-    skip.hidden = end;
+-    again.hidden = done.hidden = !end;
+-    next.hidden = !still || end;
++    skip.hidden = page > 1;
++    backBtn.style.visibility = page ? '' : 'hidden';
++    again.style.visibility = over && !still ? '' : 'hidden';
++    done.hidden = page < 2;
++    next.hidden = page > 1;
++    dots.innerHTML = [0, 1, 2].map((i) => `<i${i === page ? ' class=on' : ''}></i>`).join('');
+     const { clientWidth: w, clientHeight: h } = canvas;
+     const dpr = devicePixelRatio;
+     canvas.width = w * dpr;
+@@ -91,19 +96,18 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
+       ctx.fillText(now.button, w / 2, 34);
+       press(w / 2 + 42, 48);
+     }
+-    if (!still && !end) frame = requestAnimationFrame(draw);
++    if (!over) frame = requestAnimationFrame(draw);
+   };
+-  const begin = () => {
++  const go = (to: number) => {
+     start = performance.now();
+-    page = 0;
++    page = to;
+     draw();
+   };
++  const begin = () => go(0);
+   skip.onclick = done.onclick = () => game.closeDemo();
+-  again.onclick = begin;
+-  next.onclick = () => {
+-    page++;
+-    draw();
+-  };
++  again.onclick = () => go(page);
++  backBtn.onclick = () => go(page - 1);
++  next.onclick = () => go(page + 1);
+   // The keyboard stays on the page, as with the toolbar's buttons.
+   card.onmousedown = (e) => e.preventDefault();
+   // Esc is the demo's while it plays, unless a question is open over it.
+diff --git a/src/ui/intro-panel.ts b/src/ui/intro-panel.ts
+index e5c8728..e364393 100644
+--- a/src/ui/intro-panel.ts
++++ b/src/ui/intro-panel.ts
+@@ -7,6 +7,7 @@ import type { Camera } from '../render/camera';
+ import { anchorSizePx } from '../render/looks';
+ import { sceneryEnv } from '../render/scenery-env';
+ import { tagBoxOf } from '../render/structure';
++import { badge } from './badge';
+ import type { Rect } from './layout';
+ import { leftRail } from './layout-dom';
+ 
+@@ -34,6 +35,11 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera):
+   box.setAttribute('aria-live', 'polite'); // what comes is read out, once
+   again.onclick = () => game.askIntro();
+   card.onclick = (e) => (e.target as Element).closest('button') && game.closeIntro();
++  unlock.onclick = (e) => {
++    if (!(e.target as Element).closest('[data-testid=badge-ok]')) return;
++    game.badgeNew = false;
++    update();
++  };
+   offer.onclick = (e) => (e.target as Element).closest('button') && game.closeOffer();
+   // The keyboard stays on the page, as with the toolbar's buttons.
+   again.onmousedown = card.onmousedown = offer.onmousedown = (e) => e.preventDefault();
+@@ -59,7 +65,8 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera):
+     else if (intro && held === again) card.querySelector('button')!.focus();
+ 
+     const earned = game.replay ? null : game.unlock;
+-    if (!earned) {
++    const earnedNext = game.badgeNew && (game as unknown as { earned: unknown }).earned;
++    if (!earned && !game.badgeNew) {
+       clearTimeout(timer);
+       timer = undefined;
+       due = false;
+@@ -71,7 +78,12 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera):
+         },
+         sceneryEnv().reducedMotion ? 0 : UNLOCK_DELAY_MS,
+       );
+-    show(unlock, due && earned && words(earned, WORDS.earned));
++    const first = game.level.id === 'first-crossing';
++    unlock.classList.toggle('party', true);
++    const rays = '<span class=rays></span>' + Array.from({ length: 26 }, (_, i) => `<span class=bit style="left:${(i * 37 + 3) % 99}%;top:${i % 2 ? 2 + (i % 3) * 3 : 90 + (i % 3) * 2}%;background:${['#f5a623', '#5a2d82', '#3fa34d', '#37b6e6', '#ec4899'][i % 5]};transform:rotate(${i * 41}deg)"></span>`).join('');
++    const badgeHtml = `${rays}<div class=hero>${badge('party-badge').innerHTML}</div><div><strong>You earned the engineer's badge!</strong><p>${first ? 'You built it for as little as our engineer did. Every level has a badge: can you match the engineer again?' : 'You matched our engineer: a bridge that holds, for the least money.'}</p></div><button class=primary data-testid=badge-ok>${earnedNext ? 'Next' : 'Great'}</button>`;
++    const steelHtml = earned && `${rays}<div class=hero>${earned.picture}</div><div><strong>Well done! You've unlocked ${earned.title.toLowerCase()}</strong><p>${earned.title === 'Steel' ? "It's much stronger than wood, and it's yours from now on. Try it on the next level." : WORDS.earned}</p></div>`;
++    show(unlock, due && (game.badgeNew ? badgeHtml : steelHtml));
+ 
+     burst.hidden = !game.discovery;
+     show(discovery, game.discovery && WORDS.discovery);
+diff --git a/src/ui/styles.css b/src/ui/styles.css
+index a837ebd..81c597a 100644
+--- a/src/ui/styles.css
++++ b/src/ui/styles.css
+@@ -2179,3 +2179,24 @@
+ #ui .help p { margin: 6px 0; }
+ #ui .help svg { float: left; width: 92px; margin-right: 10px; border: 2px solid; border-radius: 8px; background: #dce9f5; }
+ .help::backdrop { background: #1e1b2e59; }
++
++#ui .demo-title { margin: 0 0 6px; font-size: 22px; line-height: 1.25; }
++#ui .demo-row { display: flex; align-items: center; gap: 8px; }
++#ui .demo-dots { display: flex; gap: 8px; margin: 0 auto; }
++#ui .demo-dots i { width: 11px; height: 11px; border: 2px solid var(--ink); border-radius: 50%; background: #fff; }
++#ui .demo-dots i.on { background: var(--grape); }
++#ui .intro-card.party { overflow: hidden; max-width: 660px; padding: 16px 22px; gap: 20px; border: 3px solid var(--ink); background: #fff3c4; }
++#ui .party > * { position: relative; }
++#ui .party .rays { position: absolute; left: 86px; top: 50%; width: 1100px; height: 1100px; margin: -550px; background: repeating-conic-gradient(#ffe08a 0 9deg, transparent 9deg 18deg); opacity: .75; }
++#ui .party .bit { position: absolute; width: 11px; height: 6px; border-radius: 2px; opacity: .9; }
++#ui .party .hero { flex: none; }
++#ui .party .hero svg { display: block; width: 128px; height: auto; }
++#ui .party strong { display: inline; font-size: 23px; font-weight: 800; line-height: 1.2; background: #fff3c4; box-shadow: 0 0 0 4px #fff3c4; }
++#ui .party p { margin: 8px 0 0; background: #fff3c4; box-shadow: 0 0 0 4px #fff3c4; }
++#ui .demo-card [role=status] { min-height: 70px; }
++
++#ui .intro-card.party { max-width: 700px; }
++#ui .party .rays { left: 98px; -webkit-mask: radial-gradient(circle, #000 90px, transparent 250px); mask: radial-gradient(circle, #000 90px, transparent 250px); opacity: 1; }
++#ui .party strong, #ui .party p { background: none; box-shadow: none; }
++#ui .party .hero:has([viewBox="0 0 64 64"]) svg { width: 150px; border: 0; background: none; filter: drop-shadow(0 3px 0 #1e1b2e55); }
++#ui:has(.party [data-testid=badge-ok]) .guide-card { display: none; }
