@@ -134,7 +134,7 @@ describe('AC-M23-65: the words, from your test', () => {
       game.analysis.setView('pull');
       expect(said(game), c.name).toEqual(W.pull[how === 'stretched' ? 'tension' : 'compression']);
     }
-    expect([...seen].sort(), 'fixture check').toEqual(['stretched', 'squeezed']);
+    expect([...seen].sort(), 'fixture check').toEqual(['squeezed', 'stretched']);
   });
 
   it('AC-M23-65: the support that gave way, and every piece: what it was doing "when the support gave way"', () => {
