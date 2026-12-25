@@ -11,7 +11,7 @@ The advice is good and we take most of it. We disagree on five points, and found
 2. **"Keep this mark" in Build.** You took marks out of Build because they gave answers away. One mark that you ask for, on the piece you already saw break, is milder. But the outline is easy to remember for the few seconds it takes to go back. **Watch new players first** (the sheet asks); mocked up only as an option.
 3. **Reviewing hint 1 separately from showing hint 2, in the strip.** Going back to Build already shows hint 1. A second button would crowd the strip. One button that says exactly what it will do is enough.
 4. **"Experiment with this bridge" as the button's words.** On the iPad it makes a third row and the panel 49 px taller. **"Try it in the sandbox"** fits on the second row and adds nothing in the usual case.
-5. **Its size total.** It stops at 579,500 and leaves out M17b, the toolbar and this work. Ours goes to about 607,000.
+5. **Its size total.** It stops at 579,500 and leaves out M17b, the toolbar and this work. Ours goes to about 603,000.
 
 ## Already done, or already decided
 - After a refused piece, your start is kept already if you click or tap. What was missing is what to do next.
@@ -37,7 +37,7 @@ All real. **AC-M23-49, AC-M17-37 and AC-M20-34 were missing from our first list;
 - The first view of Force Analysis may point to one piece at most (it's in the mock-ups' brief).
 
 ## The victory screen, with the sandbox
-Tried in the real game: [picture](../design/clear-and-honest/02-victory.jpg). **Proposed split:** the campaign owns the panel, when the button shows, and coming back; the sandbox owns the button's place, the copy and everything after. Proposed rules: not on level 1 until level 2 is passed; then on every pass, with or without help; never after a fall or over budget; it opens the bridge you just saw, as a copy; Back returns to the same result and awards nothing again. **Not final until the sandbox chat has answered and you've agreed.**
+Tried in the real game: [picture](../design/clear-and-honest/02-victory.jpg). **Proposed split:** the campaign owns the panel, when the button shows, and coming back; the sandbox owns the button's place, the copy and everything after. Proposed rules: not on level 1 until level 2 is passed; then on every pass, with or without help; never after a fall or over budget; it opens the bridge you just saw, as a copy; Back returns to the same result and awards nothing again. **The sandbox chat agrees with all of it (2026-12-25), the short label included,** and will use this panel in its next mock-ups. It isn't final until you agree.
 
 | Panel height, level 2 | No button | "Try it in the sandbox" | "Experiment with this bridge" |
 |---|---|---|---|
@@ -46,3 +46,14 @@ Tried in the real game: [picture](../design/clear-and-honest/02-victory.jpg). **
 | Laptop: badge, then an unlock | 90 px | 90 | 111 |
 
 Still to check: a tall bridge, low supports, a bought pier, a world level with its card, and a pass with help.
+
+## Force Analysis and the toolbar: my view of the mock-ups
+The options and all 13 pictures: [options.md](../design/force-analysis/options.md). I agree with its recommendations, **except one**.
+
+- **Force Analysis: option B,** the whole bridge in the test's colours, with one piece picked, a scale and one sentence. Today's detail is one press away, under All the forces, and the game remembers if you use it.
+- **Does it give the answer?** It shows no more than today, which already opens on the worst case for the whole crossing. But it's **easier to read off**: on level 3, red is close to the list of pieces to change, before you've even tested. Option A hides that, at the cost of tapping piece by piece. If discovery matters more to you than comparing, choose A. I still lean to B, because colours were the one part players said helped.
+- **Where I disagree: leave out the "Hardest piece" button.** Change a piece, press it, change the next: that solves a level without thinking. You can still tap any piece you see.
+- **After a fall, B must show the colours the test showed,** not worked-out ones, until you change something. In the pictures one piece differs.
+- **One meaning for red undoes two things you approved:** blue for pulled with red for squeezed (AC-M19-14), and the Scaled colours (design decision 8). I think it's right: red can't mean both "squeezed" and "about to break". The words tension and compression stay for engineers.
+- **Toolbar: option 1.** Same places, clearer states. Best as a slice of its own, after Force Analysis.
+- Not checked by anyone: other levels than 1 and 3, colour-blind players, a real iPad, a screen reader.

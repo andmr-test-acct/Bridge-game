@@ -2,7 +2,7 @@
 
 **Status: DRAFT for the user's review, 2026-12-25. Nothing here is approved,** and no approved criterion or test has been changed. Changes to approved ones are only listed, under "Approved criteria this would change". Written against `main` at 9209742.
 **From:** the independent reviewer's *Campaign UX feedback* and *Shared decisions* (`codex/campaign-sandbox-ux-review`, 734383d). What we agreed and didn't: `docs/ideas/2026-12-campaign-review-round-2.md`.
-**Pictures** (the real game, throwaway version): `docs/design/clear-and-honest/`. Where a picture and a criterion differ, the criterion wins.
+**Pictures** (the real game, throwaway version): `docs/design/clear-and-honest/`. Where a picture and a criterion differ, the criterion wins: the pictures still show a star target after a fall, "Unlocked" beside Change a piece, and a fill inside the circle.
 
 **Goal:** the game says one true thing at a time. Every screen agrees on what happened, you see a price before you pay it, and a finished level looks finished.
 
@@ -71,13 +71,13 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
   | Tab | Entry | Words | From |
   |---|---|---|---|
   | How to build | **Change a piece** (new) | Press Select, tap a piece, then a material. Undo puts it back | level 3 |
-  | How to build | Piers | Tap a price tag to buy one. Build up from it. Erase sells it back | level 5 |
+  | How to build | Piers | If you want one, tap its price tag. Build up from it. Erase sells it back | level 5 |
   | Materials | Steel | Much stronger than wood, at three times the price and weight. You can mix them | level 3 |
   | What the buttons do | Select | Tap a piece to change its material, or drag a joint to move it | the start |
   - "Click" by mouse and "tap" by touch.
   - *Checked in the materials table:* steel costs $150 a metre against $50, weighs 60 kg against 20, and holds 250 kN against 60 (pulled) or 90 (squeezed).
   - **The pictures are of no level's answer,** and no words say where steel or a pier should go.
-  - "Unlocked" stays only on steel, cable and stone (AC-M23-35). Every tab still fits without scrolling.
+  - "Unlocked" stays only on steel, cable and stone (AC-M23-35). Every tab still fits without scrolling, and the sheet keeps one size from tab to tab (AC-M23-34). *(In the rough version it didn't: the longer tab was 45 px taller.)*
 
 ## 6. A finished goal looks finished
 - **AC-M23-58** `[Logic]` + `[Browser]`. **One star goal: the next one.**
@@ -125,7 +125,7 @@ Only with your agreement; each would then be marked "*Revised (date, reason)*".
 | *Looked at, no change:* AC-M23-23, 45 (the outline rule), 48; AC-M8-04; AC-M23-16 (the offer after three falls) | |
 
 ## Tests this would change
-Found by running today's tests on the rough version: the unit, integration and M8, M9, M17, M19, M20 and M23 logic tests (1,629 of 1,646 pass).
+Found by running today's tests on the rough version: the unit, integration and M8, M9, M17, M19, M20 and M23 logic tests (1,629 of 1,646 pass), and the browser tests for placing, the results, Help, Help me fix it and the cards. Not run: the rest of the browser tests.
 
 | Tests | Why |
 |---|---|
@@ -135,5 +135,7 @@ Found by running today's tests on the rough version: the unit, integration and M
 | `m23/fixes-game.test.ts` (1), `m23/fixes-cards.spec.ts` | "See what's new" |
 | `m23/s2-finding.test.ts` (2) and `fixtures/m23/words.json` | Help |
 | `integration/builder-input.test.ts` (1) | The refusal message |
-| BROWSER_ROWS |
-| `m23/size-fix.spec.ts` or its like (AC-M23-51) | "Help me fix it" has merged, so its size test checks only the overall limit (`docs/TESTING.md` §6) |
+| `m20/win-panel.spec.ts` (AC-M20-34's fit, 4 states at each size), `m17/win-panel.spec.ts`, `m17/win-panel-fit.spec.ts`, `m06/result.spec.ts` (AC-M6-13) | They expect two star targets, or the ★★★ one beside the engineer's line. **No height or scrolling limit failed** |
+| `m23/s2-help.spec.ts` (AC-M23-34, 35) | The new entry, and the sheet's size |
+| `m12/placing.spec.ts` (AC-M12-07) | Failed only because the rough version cleared the message; with AC-M23-55 as written it shouldn't need changing |
+| `m23/size-help-me-fix.spec.ts` (AC-M23-51) | "Help me fix it" has merged, so its size test checks only the overall limit (`docs/TESTING.md` §6) |
