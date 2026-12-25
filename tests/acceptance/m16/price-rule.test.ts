@@ -143,17 +143,15 @@ describe('AC-M16-01: everything that charges a price uses the loaded cost', () =
 });
 
 describe('AC-M16-01 / AC-M16-08: the level note', () => {
-  const FIRST = 'Piers cost more in deeper water: $1,400, plus $500 for each metre of water.';
+  const FIRST = 'Piers cost more in deeper water.'; // M23 revision (AC-M23-03): the pier part of the note is shorter; the card and the tags say how to buy
 
-  it('AC-M16-08: several slots priced by depth: the description, then the depth sentence from the constants, then how to buy and sell', () => {
+  it('AC-M16-08: several slots priced by depth: the description, then the depth sentence, then how to sell', () => {
     const l = bedLevel('river-crossing');
     const t = note(l);
     expect(t.startsWith(`${l.description} ${FIRST} `), t).toBe(true);
-    expect(t).toContain('tap or click its price tag');
-    expect(t).toContain('To sell it, tap it with the Erase tool, or tap it again in the water.'); // M19a revision
+    expect(t).toContain('To sell one, click it with Erase.'); // M23 revision
     expect(t).not.toContain('press Delete'); // M19a revision
-    expect(t).toContain("A joint you've already built at its top attaches to it when you buy it.");
-    expect(t, 'no price of a single pier').not.toContain('$1,500');
+    expect(t, 'no price at all').not.toContain('$'); // M23 revision
     expect(t).not.toContain('dashed outline');
   });
 
@@ -163,7 +161,7 @@ describe('AC-M16-01 / AC-M16-08: the level note', () => {
     const t = note(loadLevel(raw));
     expect(t).toContain("Each pier's price is on its tag.");
     expect(t).not.toContain('Piers cost more in deeper water');
-    expect(t).toContain('tap or click its price tag');
+    expect(t).toContain('To sell one, click it with Erase.'); // M23 revision
   });
 
   it('AC-M16-08: a one-slot level without a riverbed keeps today\'s sentence', () => {

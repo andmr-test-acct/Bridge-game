@@ -5,13 +5,7 @@ import type { BridgeCard } from '../core/level';
 import type { Game } from '../game';
 import { listAnd } from '../learning/format';
 import { setText } from './set-text';
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  if (text) e.textContent = text;
-  return e;
-}
+import { el } from './dom';
 
 /** A drawing's frame: the card's picture inside it (M18b3). The picture is checked by the schema (a few shapes, no scripts), so it is set as markup. */
 function drawingBox(testId: string, cls: string): { box: HTMLElement; set(picture: string | null): void } {

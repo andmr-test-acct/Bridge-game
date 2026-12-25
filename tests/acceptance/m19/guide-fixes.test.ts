@@ -10,6 +10,7 @@
 //
 // Probed 2026-12-23 (npm run probe -- first-crossing --design …): no-triangles.json is stable and wins after 4.17 s, $1,869,
 // worst 28%, with no triangle on any road piece. joined-half-metre with a loose piece on T1 is a mechanism, and M14 buckles.
+// Revised 2026-12-25 (the user's play-test: AC-M23-22): mark 2 is 1 m above the road's middle; it was 1.5 m. So the triangles here are 1 m high too, as the guide's are.
 import { describe, expect, it } from 'vitest';
 import { parseDesign, type Design } from '../../../src/core/design';
 import { Game } from '../../../src/game';
@@ -40,9 +41,9 @@ const drawn = (road: Piece[], wood: Piece[] = []): Design => wood.reduce((d, p) 
 const flat = (xs: number[]): Piece[] => xs.slice(1).map((x, i) => [xs[i], 0, x, 0]);
 const FOUR = flat([0, 2, 4, 6, 8]);
 const EIGHT = flat([0, 1, 2, 3, 4, 5, 6, 7, 8]);
-/** The two legs of a triangle 1.5 m high on each of these road pieces. */
-const legs = (road: Piece[]) => road.flatMap(([a, , b]): Piece[] => [[a, 0, (a + b) / 2, 1.5], [(a + b) / 2, 1.5, b, 0]]);
-const T = (k: number): Piece => [2 * k - 1, 1.5, 2 * k + 1, 1.5];
+/** The two legs of a triangle 1 m high on each of these road pieces. */
+const legs = (road: Piece[]) => road.flatMap(([a, , b]): Piece[] => [[a, 0, (a + b) / 2, 1], [(a + b) / 2, 1, b, 0]]);
+const T = (k: number): Piece => [2 * k - 1, 1, 2 * k + 1, 1];
 
 const ROAD_ONLY = design('road-only');
 const ONE = design('one-triangle');
@@ -67,17 +68,17 @@ describe('AC-M19-17: the new words (section 4 of the criteria)', () => {
       expect(step(ROAD_ONLY, folded(ROAD_ONLY), { offBuild: true }, pointer)).toMatchObject({ id: 'triangles', text: FOLDED_BUILD, outline: ['tool-build'] });
       expect(step(ROAD_ONLY, folded(ROAD_ONLY), HAND, pointer).text).toBe(triangles(1, 0, pointer));
       expect(step(ONE, null, from(2), pointer).text).toBe(triangles(2, 1, pointer));
-      expect(step(drawn(FOUR, [[0, 0, 1, 1.5]]), null, from(1, 1.5), pointer).text).toBe(triangles(3, 0, pointer));
+      expect(step(drawn(FOUR, [[0, 0, 1, 1]]), null, from(1, 1), pointer).text).toBe(triangles(3, 0, pointer));
     }
   });
 
   it('AC-M19-17: laying from 2 with 1 next: "Now click 1." in triangles and in tops', () => {
     for (const pointer of POINTERS) {
-      const s = step(ROAD_ONLY, folded(ROAD_ONLY), from(1, 1.5), pointer);
+      const s = step(ROAD_ONLY, folded(ROAD_ONLY), from(1, 1), pointer);
       expect(s.text).toBe(nowOne(0, pointer));
       expect(nextMarks(s).map((m) => m.n)).toEqual([1]);
       // Tops 2 and 3 are joined and 1 and 2 aren't, so from 2 the one to click is 1.
-      const t = step(drawn(FOUR, [...legs(FOUR), T(2)]), null, from(3, 1.5), pointer);
+      const t = step(drawn(FOUR, [...legs(FOUR), T(2)]), null, from(3, 1), pointer);
       expect(t.text).toBe(TOPS_NOW_ONE(pointer));
       expect(nextMarks(t).map((m) => m.n)).toEqual([1]);
     }
@@ -179,12 +180,12 @@ describe('AC-M19-18: a piece started where it doesn’t help (section 3’s tabl
   });
 
   it('AC-M19-18: start at 2, then click 1 as the marks say', () => {
-    expect(step(drawn(FOUR), folded(ROAD_ONLY), from(1, 1.5)).text).toBe(nowOne(0));
-    expectStuck(drawn(FOUR, [[1, 1.5, 0, 0]]), [0, 0], 2, 0);
+    expect(step(drawn(FOUR), folded(ROAD_ONLY), from(1, 1)).text).toBe(nowOne(0));
+    expectStuck(drawn(FOUR, [[1, 1, 0, 0]]), [0, 0], 2, 0);
   });
 
   it('AC-M19-18: 1 to 2 is laid, you stop, then start at 1 again', () => {
-    expectStuck(drawn(FOUR, [[0, 0, 1, 1.5]]), [0, 0], 2, 0);
+    expectStuck(drawn(FOUR, [[0, 0, 1, 1]]), [0, 0], 2, 0);
   });
 
   it('AC-M19-18: the second triangle first, then the first one from 1 to 3: after correct clicks too', () => {
@@ -196,13 +197,13 @@ describe('AC-M19-18: a piece started where it doesn’t help (section 3’s tabl
   });
 
   it('AC-M19-18: tops 1 and 2 are joined, start at 1 again', () => {
-    expectStuck(drawn(FOUR, [...legs(FOUR), T(1)]), [1, 1.5], 2, null);
+    expectStuck(drawn(FOUR, [...legs(FOUR), T(1)]), [1, 1], 2, null);
   });
 
   it('AC-M19-18: your own joint takes mark 2 only if wood can reach it from both ends of the road piece', () => {
     // 2.12 m from (2, 0): mark 2 stays above the middle. 1.80 m: it moves to the joint.
     const far = drawn(FOUR, [[0, 0, 0.5, 1.5]]);
-    expect(step(far, null, HAND).marks.map((m) => `${m.x},${m.y}`)).toEqual(['0,0', '1,1.5', '2,0']);
+    expect(step(far, null, HAND).marks.map((m) => `${m.x},${m.y}`)).toEqual(['0,0', '1,1', '2,0']);
     expect(step(far, null, from(0)).text).toBe(triangles(2, 0));
     expectStuck(far, [0.5, 1.5], 1, 0);
     const near = step(drawn(FOUR, [[0, 0, 0.5, 1]]), null, HAND);
@@ -324,15 +325,15 @@ describe('AC-M19-18: never stuck', () => {
     ['a road joint further on', [], [4, 0]],
     ['the far bank', [], [8, 0]],
     ['mid-air', [], [5, 3]],
-    ['point 2', [], [1, 1.5]],
-    ['1 again with 1 to 2 laid', [[0, 0, 1, 1.5]], [0, 0]],
-    ['3 again with 3 to 2 laid', [[2, 0, 1, 1.5]], [2, 0]],
+    ['point 2', [], [1, 1]],
+    ['1 again with 1 to 2 laid', [[0, 0, 1, 1]], [0, 0]],
+    ['3 again with 3 to 2 laid', [[2, 0, 1, 1]], [2, 0]],
     ['after the second triangle, then the first', [...legs(FOUR.slice(1, 2)), ...legs(FOUR.slice(0, 1))], [2, 0]],
     ['a triangle in the middle first', legs(FOUR.slice(2, 3)), [6, 0]],
     ['a joint too far to be mark 2', [[0, 0, 0.5, 1.5]], [0.5, 1.5]],
     ['your own joint as mark 2', [[0, 0, 1.5, 1]], [0, 0]],
     ['tops, a road joint', legs(FOUR), [2, 0]],
-    ['tops, 1 again once 1 and 2 are joined', [...legs(FOUR), T(1)], [1, 1.5]],
+    ['tops, 1 again once 1 and 2 are joined', [...legs(FOUR), T(1)], [1, 1]],
     ['tops, mid-air', legs(FOUR), [6, 3]],
     ['tops, the far bank', legs(FOUR), [8, 0]],
   ];

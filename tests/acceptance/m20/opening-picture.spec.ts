@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M20c1 acceptance: the picture and the title (AC-M20-04).
 //
 // Contract (Conventions (M20c)): one inline <svg aria-hidden="true"> in [data-testid="screen-scenery"], with data-light (on the
@@ -53,6 +54,7 @@ test('AC-M20-04: always Morning, with the whole collage, in every state and afte
   }
 });
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M20-04: no image, font or request; nothing in the scenery takes a click or focus; gone in the sandbox and in a level', async ({ page }) => {
   const fetched: string[] = [];
   let atMenu = false;
@@ -85,7 +87,7 @@ test('AC-M20-04: no image, font or request; nothing in the scenery takes a click
   expect(fetched).toEqual([]);
 
   const drawn = page.locator('[data-testid="screen-scenery"] [data-part]');
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   await expect.poll(() => screen(page)).toBe('build');
   await expect(drawn, 'removed in the sandbox').toHaveCount(0);
   await byTestId(page, 'levels-button').click();
@@ -97,6 +99,7 @@ test('AC-M20-04: no image, font or request; nothing in the scenery takes a click
   await expect(drawn, 'removed in a level').toHaveCount(0);
 });
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M20-04: the title is live text, one h1 with the game\'s name from one constant; the opening is made and laid out within 150 ms', async ({ page }) => {
   await openApp(page, build.url());
   await expect(scenery(page)).toHaveCount(1);
@@ -129,7 +132,7 @@ test('AC-M20-04: the title is live text, one h1 with the game\'s name from one c
 
   const times: number[] = [];
   for (let i = 0; i < 5; i++) {
-    await byTestId(page, 'menu-sandbox').click();
+    await openFreeBuild(page);
     await expect.poll(() => screen(page)).toBe('build');
     times.push(
       await page.evaluate(async () => {

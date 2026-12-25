@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M18b2 acceptance: the train's look (AC-M18-24): three carriages in Test mode, the replay and Force Analysis, and in the sandbox by touch.
 //
 // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-24, "M18b2" Conventions; tests/support/hook-m14b.ts for getDrawnVehicles):
@@ -99,11 +100,12 @@ test('AC-M18-24: rule C4: the carriages’ body is at least ΔE2000 15 from ever
 test.describe('by touch', () => {
   test.use(IPAD);
 
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test('AC-M18-24: in the sandbox at 1024 × 768 the picker offers "Train (28.0 t)" last, and the train crosses a sandbox bridge', async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize(IPAD_LANDSCAPE);
     await openApp(page, build.url());
-    await byTestId(page, 'menu-sandbox').tap();
+    await openFreeBuild(page, 'tap');
     await expect.poll(() => screen(page)).toBe('build');
     await useDesign(page, loadFixture('m18/sandbox-train-bridge.json'));
     expect((await design(page)).members.length, 'fixture check: the bridge loaded').toBeGreaterThan(30);

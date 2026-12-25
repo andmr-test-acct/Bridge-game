@@ -5,19 +5,13 @@ import { STRESS_COLOURS } from '../render/stress-colours';
 import { replayClockText } from './replay-view';
 import { setText } from './set-text';
 import { iconise } from './chrome';
+import { el } from './dom';
 
 /** Colour of the `result` mark on the scrubber: dark grey. */
 export const RESULT_MARK_COLOUR = '#424242';
 const MARK_COLOURS = { failure: STRESS_COLOURS.danger, break: STRESS_COLOURS.warn, result: RESULT_MARK_COLOUR } as const;
 /** Width of the scrubber's thumb (px): a range input maps values over the track inset by half of it. */
 const THUMB_PX = 48;
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  if (text) e.textContent = text;
-  return e;
-}
 
 function button(testId: string, label: string, title: string, onClick: () => void): HTMLButtonElement {
   const b = el('button', { type: 'button', 'data-testid': testId, title }, label);

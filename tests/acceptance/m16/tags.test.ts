@@ -32,7 +32,7 @@ describe('AC-M16-09: the two lines of the tag', () => {
       expect(piers.map((p) => p.id), `fixture check: ${id}'s slots`).toEqual(Object.keys(expected[id]));
       for (const p of piers) {
         const [price, water] = expected[id][p.id];
-        expect(p.tag, `${id} ${p.id}`).toBe(`Pier ${money(price)}`);
+        expect(p.tag, `${id} ${p.id}`).toBe(`Buy ${money(price)}`); // M23 revision (AC-M23-07)
         expect(p.depthTag, `${id} ${p.id}`).toBe(water);
         expect(p.tagBox, `${id} ${p.id} has a tag box`).not.toBeNull();
       }
@@ -47,7 +47,7 @@ describe('AC-M16-09: the two lines of the tag', () => {
     expect([p2.state, p2.tag, p2.depthTag, p2.tagBox], 'P2 is bought').toEqual(['bought', null, null, null]);
     for (const id of ['P1', 'P3']) {
       const p = piers.find((q) => q.id === id)!;
-      expect([p.state, p.tag, p.tagBox === null], id).toEqual(['slot', id === 'P1' ? 'Pier $3,400' : 'Pier $2,150', false]);
+      expect([p.state, p.tag, p.tagBox === null], id).toEqual(['slot', id === 'P1' ? 'Buy $3,400' : 'Buy $2,150', false]); // M23 revision
       expect(p.depthTag, id).toBe(id === 'P1' ? '4 m of water' : '1.5 m of water');
     }
   });
@@ -56,7 +56,7 @@ describe('AC-M16-09: the two lines of the tag', () => {
     const level = parseLevelSpec(JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/levels/m6-valid.json'), 'utf8')));
     expect(level.riverbed, 'fixture check: no riverbed').toBeUndefined();
     const piers = piersOf(new Game(level), cameraFor('river-crossing', 'laptop'));
-    expect(piers.map((p) => [p.id, p.tag, p.depthTag])).toEqual([['P1', 'Pier $1,500', null]]);
+    expect(piers.map((p) => [p.id, p.tag, p.depthTag])).toEqual([['P1', 'Buy $1,500', null]]); // M23 revision
   });
 });
 

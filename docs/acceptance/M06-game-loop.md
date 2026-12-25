@@ -72,6 +72,7 @@
     - Buckling: "… was squeezed too hard and buckled …". Crushing: "… was squeezed too hard and was crushed …".
     - A cable is "A cable". An anchor: "A soil anchor was pulled out of the ground when …".
     - With no vehicle position, the sentence ends before "when". The other sentences stay as they were.
+  - *Revised 2026-12-25 (the user's play-test of M23):* the sentence says which part of the bridge gave way and how, for example "The top of your bridge was squeezed too hard and gave way." It gives no percentage and no member number, and leaves the place to Explain. Every sentence is in AC-M23-30.
     - The pattern above stays in the level tools' messages (`failureBanner`: `npm run validate`, AC-M10-06).
   - When nothing broke but a vehicle fell, the banner says whether it fell into the gap or was left hanging off the edge (AC-M5-23), or that it stalled, or that time ran out.
 
@@ -92,6 +93,7 @@
   - If you buy the pier while one of your joints already sits on its top, the message area says that joint isn't attached to the pier, and that you should rebuild those members onto the pier. The game doesn't connect them for you.
   - The note is hidden on the menus and while a test runs.
   - *Revised 2026-12-16 (M16 pier placement): a level with several pier slots gets a note that gives the price rule instead of one price (AC-M16-08); one-slot levels keep this wording.*
+  - *Revised 2026-12-24 (M23; the user agreed): on the rivers and the Stone viaduct the pier part of the note is shorter (AC-M16-08).*
 
 ## Saving progress
 - **AC-M6-15** `[Browser]` (§2). The following are saved to `localStorage`, and reloading the page restores them all:

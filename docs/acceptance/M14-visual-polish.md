@@ -194,6 +194,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
   - **The build area:** a thin solid line: `{ colour: '#1e1b2e', alpha: 0.4, width: 1, dash: [] }` (check in play-test).
   - **The only dashed outlines** in the scene's structure are unbought slots. The guide, the invalid preview, a slack cable in Force Analysis and the mirror axis stay dashed: they aren't outlines of things in the scene.
   - *Revised 2026-12-16 (M16 pier placement): the ghost tags become two lines, 'Pier $3,400' and '4 m of water' (AC-M16-09). River crossing: P1 $3,400, P2 and P3 $2,150. Heavy river: P1 $3,400, P2 and P5 $1,900, P3 and P4 $2,650.*
+  - *Revised 2026-12-24 (M23; the user agreed): in Build the tag says "Buy $2,150". During a test, beside the result and in the replay it says "Pier $2,150" (AC-M16-09, AC-M23-07).*
 - **AC-M14-07** `[Logic]` (§11; brief §1.2, §3.8). **The goal flag is chequered, never red.**
   - `goal.colours` is exactly `['#1e1b2e', '#ffffff', '#222222']` in any order: an ink pole, 1.6 m tall from the road's end level as today, and a 3 × 2 chequered flag outlined in ink, 24 × 16 px. *Revised by AC-M14-38 (2026-12-09, M14a play-test: the cloth looked tiny next to everything else, which scales with the zoom; the user agreed; built in M14e2):* the cloth is 0.9 × 0.6 m, never smaller than 24 × 16 px.
   - No colour within ΔE2000 15 of `#e53935` is drawn for the flag, in any look.

@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M19b1 revision, 2026-12-22: First crossing's description, which is level 1's note, is reworded (AC-M19-10, revising AC-M13-06).
 // M19a revision (slice 2), 2026-12-22: AC-M13-09: the note’s wording, and the pier sold with Erase in place of the "Sell pier" button (AC-M19-03).
 // Revised 2026-12-16 for M16b (AC-M16-11): the purchase clicks of 'AC-M13-08: buying the pier over your joints…' are below the build area.
@@ -49,6 +50,7 @@ const PIER_NOTE = "To buy the pier ($1,500), tap or click its dashed outline. To
 
 // ---- AC-M13-06 ----
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M13-06: a level opens on the Build tool and Road, even with a saved design restored; the material isn’t remembered; the sandbox too', async ({ page }) => {
   await levelOpen(page, 'first-crossing');
   expect(await editorM13(page)).toMatchObject({ tool: 'build', material: 'road' });
@@ -66,7 +68,7 @@ test('AC-M13-06: a level opens on the Build tool and Road, even with a saved des
   await byTestId(page, 'tool-select').click();
   await byTestId(page, 'levels-button').click();
   await byTestId(page, 'level-select-back').click();
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   expect(await editorM13(page)).toMatchObject({ tool: 'build', material: 'road' });
 });
 
@@ -190,7 +192,7 @@ const AT_TOP = (two: boolean) => ({
   ],
 });
 
-test('AC-M13-08: buying the pier over your joints says they’re attached: one joint, several, and nothing when there’s none', async ({ page }) => {
+test('AC-M13-08: buying the pier over your joints says they’re attached: one joint, several, and what to do next when there’s none', async ({ page }) => {
   await levelOpen(page, 'river-crossing');
   for (const [d, text] of [
     [AT_TOP(false), 'Pier bought. Your joint at its top is now attached to it.'],
@@ -209,7 +211,7 @@ test('AC-M13-08: buying the pier over your joints says they’re attached: one j
   await page.waitForTimeout(3100); // let the last message go
   await clickAt(page, { x: 8.3, y: -5 }); // as above (was y: -3)
   expect(await page.evaluate(() => window.__bridgeTest!.getLevel().pierSlots![0].bought)).toBe(true);
-  await expect(byTestId(page, 'message')).not.toContainText('Pier bought');
+  await expect(byTestId(page, 'message')).toHaveText('Pier bought. Join your road to its top.'); // M23 revision (AC-M23-07)
 });
 
 // ---- AC-M13-09 ----

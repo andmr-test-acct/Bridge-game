@@ -102,14 +102,14 @@ describe('AC-M16-10: the water is drawn again over each pier, then the tag', () 
     const idx = (pred: (c: (typeof calls)[number]) => boolean) => calls.flatMap((c, i) => (pred(c) ? [i] : []));
     const ghost = idx((c) => c.op === 'set:globalAlpha' && c.args[0] === 0.35);
     const water = idx((c) => c.op === 'set:globalAlpha' && c.args[0] === 0.6);
-    const texts = idx((c) => c.op === 'fillText' && typeof c.args[0] === 'string' && (c.args[0].startsWith('Pier $') || c.args[0].endsWith('of water')));
+    const texts = idx((c) => c.op === 'fillText' && typeof c.args[0] === 'string' && (c.args[0].startsWith('Buy $') || c.args[0].endsWith('of water'))); // M23 revision (AC-M23-07)
     expect(ghost.length, 'fixture check: three ghost piers').toBe(3);
     expect(water.length, 'the water is drawn over each of the three piers').toBeGreaterThanOrEqual(3);
     expect(Math.min(...ghost), 'the pier first').toBeLessThan(Math.min(...water));
     expect(Math.min(...water), 'the water before the first tag').toBeLessThan(Math.min(...texts));
     const said = calls.filter((c) => c.op === 'fillText').map((c) => c.args[0]);
     expect(said.filter((t) => t === '4 m of water' || t === '1.5 m of water').sort(), 'each tag has its second line').toEqual(['1.5 m of water', '1.5 m of water', '4 m of water']);
-    expect(said.filter((t) => typeof t === 'string' && t.startsWith('Pier $')).sort()).toEqual(['Pier $2,150', 'Pier $2,150', 'Pier $3,400']);
+    expect(said.filter((t) => typeof t === 'string' && t.startsWith('Buy $')).sort()).toEqual(['Buy $2,150', 'Buy $2,150', 'Buy $3,400']); // M23 revision
   });
 
   it('AC-M16-10: a bought pier is drawn too, its water over it, and its slot’s tag lines are gone', () => {
@@ -120,7 +120,7 @@ describe('AC-M16-10: the water is drawn again over each pier, then the tag', () 
     drawDesign(ctx, cameraFor(id, 'laptop'), game);
     expect(calls.filter((c) => c.op === 'set:globalAlpha' && c.args[0] === 0.6).length, 'the water over the bought pier and over each ghost').toBeGreaterThanOrEqual(3);
     const said = calls.filter((c) => c.op === 'fillText').map((c) => c.args[0]);
-    expect(said, 'P1 is bought: its tag lines are gone').not.toContain('Pier $3,400');
+    expect(said, 'P1 is bought: its tag lines are gone').not.toContain('Buy $3,400'); // M23 revision
     expect(said).not.toContain('4 m of water');
     expect(said, 'P2 and P3 are still for sale').toContain('1.5 m of water');
   });

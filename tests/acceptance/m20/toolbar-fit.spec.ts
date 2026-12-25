@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M20a acceptance: the toolbar fits and nothing in it moves (AC-M20-19). Contract: support/toolbar.ts.
 //
 // "The widest case" is a real one (over budget on River crossing, a piece in hand, Slow-mo, the 0.25 m grid) with the budget's figures
@@ -123,6 +124,7 @@ for (const view of MAIN_VIEWS) {
       await same('back in Build'); // M20b revision
     });
 
+    // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
     test(`AC-M20-19: ${view.name}: every control keeps its box on every main level and in the sandbox, with each vehicle`, async ({ page }) => {
       await openToolbar(page, build.url(), 'first-crossing', 'm18-before-m18-all-ten');
       const base = await controlBoxes(page);
@@ -134,7 +136,7 @@ for (const view of MAIN_VIEWS) {
       }
       await byTestId(page, 'levels-button').click();
       await byTestId(page, 'level-select-back').click();
-      await byTestId(page, 'menu-sandbox').click();
+      await openFreeBuild(page);
       const picker = byTestId(page, 'vehicle-picker');
       const values = await picker.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
       expect(values.length, 'fixture check: vehicles').toBeGreaterThanOrEqual(4);

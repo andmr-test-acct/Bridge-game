@@ -7,7 +7,8 @@ import { starStates } from '../scoring/stars';
 import { badge } from './badge';
 import { icon, ICON_PX, iconise, starSvg } from './chrome';
 import { drawPictures, pictureOf } from './level-pictures';
-import { PLAY, button, el } from './opening';
+import { button, el } from './dom';
+import { PLAY } from './opening';
 import { selectorScene } from './opening-scene';
 import { selectorLight, startState } from './start-state';
 

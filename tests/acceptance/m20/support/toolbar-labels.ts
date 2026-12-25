@@ -24,4 +24,4 @@ export const TOOLBAR_LABELS: Record<string, string> = {
 };
 
 /** The toolbar's words, then the ones on the result panel, then the one key a text names. */
-export const NAMED_CONTROLS: readonly string[] = [...Object.values(TOOLBAR_LABELS), 'View', 'Fit view', 'Back to build', 'Explain', 'Next level', 'Esc'];
+export const NAMED_CONTROLS: readonly string[] = [...Object.values(TOOLBAR_LABELS), 'View', 'Hint', 'Fit view', 'Back to build', 'Explain', 'Next level', 'Esc', 'Escape']; // M23 revision: "Escape", as the demo says it to a new player (AC-M23-21), and "Hint", whose button says how many are left (AC-M23-16)

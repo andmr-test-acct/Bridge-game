@@ -188,7 +188,7 @@ test('AC-M7-10: with no failure mark nothing is highlighted: a win, and a deck t
 test('AC-M7-11: after a failure the replay bar shows the result panel’s failure banner, and keeps room for Explain', async ({ page }) => {
   await openWarren(page, build.url(), 'wood', ['truck']);
   const r = await runTest(page);
-  expect(r.banner, 'fixture check').toMatch(/^A wood piece was /);
+  expect(r.banner, 'fixture check').toMatch(/ was squeezed too hard and gave way\.$/); // Revised 2026-12-25 (the user's play-test of M23: AC-M23-30)
   await openReplay(page);
   await expect(byTestId(page, 'replay-banner')).toBeVisible();
   await expect(byTestId(page, 'replay-banner')).toHaveText(r.banner!);

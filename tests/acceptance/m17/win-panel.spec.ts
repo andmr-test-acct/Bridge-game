@@ -1,7 +1,9 @@
+import { openFreeBuild } from '../../support/free-build';
 // M17a acceptance: the line about the engineer's cost in the win panel (AC-M17-36), and the panel of a level with no figure (AC-M17-34).
 // Contract: support/panel.ts. The rest of the criterion's table is in engineer-text.test.ts and engineers-badge.test.ts.
 //
 // River crossing: engineer's cost $6,212, three stars at $6,520, two at $7,660, budget $8,800.
+// Revised 2026-12-25 (the user's play-test: AC-M23-23): the gap's new words.
 import { expect, test } from '@playwright/test';
 import { byTestId, loadFixture, useTestBuild } from '../../support/game';
 import { useProfileOn, worldPack } from '../../support/hook-m20';
@@ -16,7 +18,7 @@ import { helped, inSteel, kept, RIVER, RIVER_BRIDGES, roadOnly, savedRecord, typ
 import { engineerLine, expectNoLine, GRAPE, openAt, panelBadge, panelFaults, runWith, saveWith, targets } from './support/panel';
 
 const build = useTestBuild();
-const GAP = '$180 above the engineer\'s cost';
+const GAP = '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.';
 const EARNED = 'Engineer\'s badge earned!';
 const HAVE = 'Engineer\'s badge';
 const TWO = '★★ at $7,660 or less';
@@ -111,6 +113,7 @@ test.describe('the picture, and when there’s no line', () => {
     await expectNoLine(page, 'compact');
   });
 
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test('AC-M17-36: a custom level and the sandbox have no line; a custom level shows both star targets', async ({ page }) => {
     await openAt(page, build.url(), RIVER, saveWith({ [RIVER]: savedRecord(3, 6212, kept(RIVER)) }));
     await runWith(page, LAPTOP, RIVER_BRIDGES[6212]);
@@ -126,7 +129,7 @@ test.describe('the picture, and when there’s no line', () => {
     expect(await targets(page), 'both targets, as today').toHaveLength(2);
 
     await page.reload();
-    await byTestId(page, 'menu-sandbox').click();
+    await openFreeBuild(page);
     expect((await runWith(page, LAPTOP, steel)).passed, 'fixture check').toBe(true);
     await expectNoLine(page, 'the sandbox');
   });

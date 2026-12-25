@@ -406,6 +406,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - the visit doesn't end (AC-M8-23).
   - *Revised 2026-12-16 (M16 pier placement): a bought pier's block reaches the bed; below the build area the wider tap area applies (AC-M16-11). `m09/pier-select.spec.ts` loads the frozen River crossing.*
   - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* selecting a pier and pressing Delete or Backspace still sells it; the toolbar's "Sell pier ($1,500)" label is gone with the Delete button. Erase also sells a bought pier with a tap (AC-M19-01).
+  - *Revised 2026-12-24 (M23; the user agreed): selecting a bought pier also shows its card (AC-M23-08).*
 
 ## Implementation tests expected
 - **Unit:**

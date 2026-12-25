@@ -18,7 +18,7 @@ test('AC-M19-03: Delete and Backspace still delete the selection and sell a pier
   await openWith(page, build.url(), LAPTOP, 'river-crossing', PIER);
   await expect(byTestId(page, 'tool-erase'), 'Erase is there').toBeVisible();
   await expect(byTestId(page, 'delete'), 'Delete is not').toHaveCount(0);
-  await expect(byTestId(page, 'level-note')).toContainText('To sell it, tap it with the Erase tool, or tap it again in the water.');
+  await expect(byTestId(page, 'level-note')).toContainText('To sell one, click it with Erase.'); // M23 revision (AC-M23-03)
 
   await byTestId(page, 'tool-select').click();
   const none = await controls(page);
