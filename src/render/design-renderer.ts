@@ -80,6 +80,10 @@ export interface DrawnFixMark {
 let lastFixMarks: Omit<DrawnFixMark, 'colour' | 'edge'>[] = [];
 export const getFixMarks = (): DrawnFixMark[] => structuredClone(lastFixMarks).map((m) => ({ ...m, colour: MARK_COLOUR, edge: '#ffffff' }));
 
+/** The reach circle on the last frame, or null (M23, AC-M23-55; read by the test hook). Screen pixels. */
+let lastReach: { at: Vec2; radius: number; area: { x: number; y: number; width: number; height: number } } | null = null;
+export const getReach = () => structuredClone(lastReach);
+
 /** The width of a drawn member with its outline (px). */
 const outlinedWidth = (m: DrawnMember): number => m.width + (m.outline ? OUTLINE_PX * 2 : 0);
 
@@ -111,6 +115,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   lastVehicles = [];
   lastMarks = [];
   lastFixMarks = [];
+  lastReach = null;
   const effects = frameEffects(game, camera, fx);
   lastEffects = effects;
   if (builder.drag?.valid) pos.set(builder.drag.jointId, builder.drag.to);
@@ -223,8 +228,21 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   for (const m of (lastMarks = game.tourShown ? game.tourStep().marks : [])) drawMark(ctx, s(m), m);
 
   // Placement preview.
-  const preview = ds.members.find((m) => m.id === null);
-  if (preview) drawMember(ctx, preview);
+  for (const m of ds.members) if (m.id === null) drawMember(ctx, m);
+  // How far the material reaches from your start: an outline, inside the build area (AC-M23-55).
+  const { reach } = builder;
+  lastReach = reach && { at: s(reach.at), radius: reach.radius * camera.zoom, area: { x: tl.x, y: tl.y, width: br.x - tl.x, height: br.y - tl.y } };
+  if (reach) {
+    const { at, radius, area } = lastReach!;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(area.x, area.y, area.width, area.height);
+    ctx.clip();
+    circle(ctx, at, radius, null, '#ffffff', 5);
+    ctx.setLineDash([8, 6]);
+    circle(ctx, at, radius, null, INK, 2.5);
+    ctx.restore();
+  }
 
   // Invalid drag target.
   if (builder.drag && !builder.drag.valid) {

@@ -16,6 +16,7 @@ import { SLOW_MOTION } from './test-session';
 import { setText } from './set-text';
 import { ICON_PX, icon, iconise, setIcon, setLabel } from './chrome';
 import { mountGridMenu } from './grid-menu';
+import { placeLabel } from './piece-label';
 import { button, el } from './dom';
 import { money } from '../scoring/best';
 
@@ -349,30 +350,27 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       if (rail.dataset.collapsed === 'true') rail.querySelector<HTMLElement>('[data-testid="left-rail-toggle"]')!.click();
     }
 
-    const preview = builder.placing ? builder.preview : null;
-    if (preview) {
-      const at = camera.worldToScreen(preview.to);
-      const from = builder.placing!.from;
-      const len = Math.hypot(preview.to.x - from.x, preview.to.y - from.y);
-      setText(tooltip, preview.valid ? `${len.toFixed(2)} m · ${MATERIALS[builder.material].name}` : (preview.reason ?? 'Invalid'));
-      tooltip.classList.toggle('invalid', !preview.valid);
-      // On touch, above and to the left of the finger so it isn't hidden (AC-M12-02).
-      tooltip.style.transform =
-        builder.pointerType === 'touch'
-          ? `translate(calc(${Math.round(at.x - 24)}px - 100%), calc(${Math.round(at.y - 24)}px - 100%))`
-          : `translate(${Math.round(at.x + 14)}px, ${Math.round(at.y + 14)}px)`;
-      tooltip.hidden = false;
-    } else {
-      tooltip.hidden = true;
+    const label = game.pieceLabel;
+    tooltip.hidden = !label;
+    if (label) {
+      setText(tooltip, label.lines.join('\n'));
+      tooltip.classList.toggle('invalid', !label.ok || label.over);
+      const bar = top.getBoundingClientRect().bottom;
+      placeLabel(tooltip, camera.worldToScreen(label.at), camera.worldToScreen(builder.placing!.from), builder.pointerType === 'touch', {
+        x: 4,
+        y: bar + 4,
+        right: camera.viewport.width - 4,
+        bottom: camera.viewport.height - 4,
+      });
     }
 
     const msg = builder.message;
     const age = msg ? Date.now() - msg.at : Infinity;
-    if (msg && age < MESSAGE_MS) {
+    if (msg && builder.telling) {
       setText(message, msg.text);
       message.hidden = false;
       clearTimeout(messageTimer);
-      messageTimer = setTimeout(update, MESSAGE_MS - age + 10);
+      if (!msg.stays) messageTimer = setTimeout(update, MESSAGE_MS - age + 10);
     } else {
       message.hidden = true;
       setText(message, '');

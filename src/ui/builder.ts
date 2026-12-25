@@ -5,7 +5,7 @@ import type { EditResult, Editor, SpanSplit } from '../core/editor';
 import type { Design } from '../core/design';
 import type { Vec2 } from '../core/geometry';
 import { waterLineOf } from '../core/moods';
-import type { MaterialId } from '../core/materials';
+import { MATERIALS, type MaterialId } from '../core/materials';
 import { snapPoint, snapToGrid, type SnapTarget } from '../core/snap';
 import { WORDS } from '../learning/intros';
 import { memberPickPx } from '../render/looks';
@@ -15,6 +15,7 @@ import { snapRadii, type PointerType } from './snap-radii';
 export type Tool = 'build' | 'select' | 'erase';
 /** How long a press on a free joint is held before Erase removes it (AC-M19-01). */
 export const ERASE_HOLD_MS = 500;
+const TOO_LONG = /^Max length/;
 /** How long a message shows. */
 export const MESSAGE_MS = 3000;
 export const GRID_SIZES = [1, 0.5, 0.25] as const;
@@ -86,7 +87,11 @@ export class Builder {
   /** Snapped cursor position in the Build tool. */
   hover: Vec2 | null = null;
   drag: Drag | null = null;
-  message: { text: string; at: number } | null = null;
+  message: { text: string; at: number; stays?: boolean } | null = null;
+  /** What the previewed piece brings the cost to, and the other half that Mirror adds. */
+  quote: { cost: number; other: [Vec2, Vec2] | null } | null = null;
+  /** The start of a piece that was refused because it's too long, until the next press. */
+  private refused: Vec2 | null = null;
   /** Raw (unsnapped) pointer position and the world size of a pixel, for hover info. */
   pointer: PointerAt | null = null;
   /** What the snapped cursor will connect to, in the Build tool. */
@@ -114,6 +119,8 @@ export class Builder {
   private placedByPress = false;
   /** The member to split where the placement started, if it started on a span. */
   private fromSplit: SpanSplit | undefined;
+  /** The member to split where the pointer is. */
+  private hoverSplit: SpanSplit | undefined;
   private readonly listeners = new Set<() => void>();
 
   constructor(readonly editor: Editor) {
@@ -121,6 +128,27 @@ export class Builder {
     this.material = startMaterial(allowed);
     this.gridSize = openingGrid(editor.level.gridSpacing);
     editor.subscribe(() => this.dropStale());
+  }
+
+  /** How far this material reaches from your start, while the end is too far away, and after a press there (AC-M23-55). */
+  get reach(): { at: Vec2; radius: number } | null {
+    const at = this.refused ?? (TOO_LONG.test(this.preview?.reason ?? '') ? this.placing!.from : null);
+    return at && { at, radius: MATERIALS[this.material].maxLength };
+  }
+
+  /** A finger or button that's down in the Build tool. */
+  get pressing(): boolean {
+    return !!this.buildPress;
+  }
+
+  private refuse(from: Vec2): void {
+    this.refused = from;
+    this.message = { text: `Max length ${MATERIALS[this.material].maxLength.toFixed(1)} m. ${WORDS.reach}`, at: Date.now(), stays: true };
+  }
+
+  private forget(): void {
+    this.refused = null;
+    if (this.message?.stays) this.message = null;
   }
 
   /** A new visit: the Build tool, the starting material and grid, nothing half placed, and nothing selected (AC-M13-06, AC-M19-04). */
@@ -201,7 +229,8 @@ export class Builder {
     if (this.tool === 'select' && this.selection?.kind === 'member') {
       this.report(this.editor.setMemberMaterial(this.selection.id, id));
     }
-    if (this.placing && this.hover) this.updatePreview(this.hover);
+    if (this.refused) this.refuse(this.refused);
+    this.repreview();
     this.emit();
   }
 
@@ -217,6 +246,7 @@ export class Builder {
 
   toggleMirror(): void {
     this.editor.mirror = !this.editor.mirror;
+    this.repreview();
     this.emit();
   }
 
@@ -340,6 +370,8 @@ export class Builder {
       this.pressed = null;
     } else if (this.placing) {
       this.cancelPlacement();
+    } else if (this.refused) {
+      this.forget();
     } else {
       this.selection = null;
     }
@@ -351,6 +383,7 @@ export class Builder {
   pointerDown(at: PointerAt): void {
     this.pointerType = at.pointerType ?? 'mouse';
     this.placedByPress = false;
+    this.forget();
     if (this.tool === 'build') this.buildDown(at);
     else if (this.tool === 'select') this.selectDown(at);
     else this.eraseDown(at);
@@ -368,7 +401,8 @@ export class Builder {
       const snapped = this.snap(world, pxToWorld, type);
       this.hover = snapped.point;
       this.snapTarget = snapped.target;
-      if (this.placing) this.updatePreview(this.hover);
+      this.hoverSplit = snapped.split;
+      this.repreview();
       const press = this.buildPress;
       if (press && !press.moved && Math.hypot(world.x - press.start.x, world.y - press.start.y) > dragThreshold(type) * pxToWorld) press.moved = true;
     } else if (this.pressed) {
@@ -399,9 +433,10 @@ export class Builder {
     this.buildPress = null;
     if (press?.began && press.moved && this.placing && this.pointer) {
       const end = this.snap(this.pointer.world, this.pointer.pxToWorld, this.pointer.pointerType ?? 'mouse');
+      const { from } = this.placing;
       const r = this.place(end);
-      if (!r.ok) this.report(r);
-      this.cancelPlacement(); // placed, or not allowed: either way nothing is left half done (AC-M12-07)
+      this.cancelPlacement();
+      this.reportPiece(r, from); // placed, or not allowed: either way nothing is left half done (AC-M12-07)
     }
     this.emit();
   }
@@ -480,8 +515,8 @@ export class Builder {
       this.placing = { from: p.point };
       this.chain = { ...p.point };
       this.preview = null;
-      this.fromSplit = undefined;
-    } else this.report(r);
+      this.fromSplit = this.hoverSplit = undefined;
+    } else this.reportPiece(r, this.placing.from);
   }
 
   /** The slot whose Build-tool tap area (AC-M16-11) holds p. */
@@ -492,8 +527,7 @@ export class Builder {
 
   /** Add the member from the placement start to `end`, splitting members where either end is on a span. */
   private place(end: Snapped): EditResult {
-    const splits = [this.fromSplit, end.split].filter((s): s is SpanSplit => !!s);
-    const r = this.editor.addMember(this.placing!.from, end.point, this.material, splits, this.keepRoad());
+    const r = this.editor.addMember(this.placing!.from, end.point, this.material, this.splits(end.split), this.keepRoad());
     if (r.ok && this.onPlaced) this.onPlaced(this.endsOf(end.point));
     return r;
   }
@@ -581,13 +615,28 @@ export class Builder {
     return best ? { ...best } : null;
   }
 
-  private updatePreview(to: Vec2): void {
-    if (!this.placing) return;
-    const r = this.editor.validateMember(this.placing.from, to, this.material);
-    this.preview = { to, valid: r.ok, ...(r.ok ? {} : { reason: r.reason }) };
+  private splits(end?: SpanSplit): SpanSplit[] {
+    return [this.fromSplit, end].filter((s): s is SpanSplit => !!s);
+  }
+
+  /** The preview again, as something it depends on has changed. */
+  private repreview(): void {
+    if (!this.placing || !this.hover) return;
+    const to = this.hover;
+    const r = this.editor.plan(this.placing.from, to, this.material, this.splits(this.hoverSplit), this.keepRoad());
+    const bad = typeof r === 'string';
+    this.quote = bad ? null : r;
+    this.preview = { to, valid: !bad, ...(bad && { reason: r }) };
+  }
+
+  /** Why a piece wasn't placed; for one that's too long, what to do next, with the circle (AC-M23-55). */
+  private reportPiece(r: EditResult, from: Vec2): void {
+    if (TOO_LONG.test(r.reason ?? '')) this.refuse(from);
+    else this.report(r);
   }
 
   private cancelPlacement(): void {
+    this.forget();
     this.placing = null;
     this.chain = null;
     this.preview = null;
@@ -603,7 +652,7 @@ export class Builder {
 
   /** A message is showing. */
   get telling(): boolean {
-    return !!this.message && Date.now() - this.message.at < MESSAGE_MS;
+    return !!this.message && (!!this.message.stays || Date.now() - this.message.at < MESSAGE_MS);
   }
 
   private report(r: EditResult): void {
@@ -627,7 +676,7 @@ export class Builder {
             : this.editor.isAnchor(s.id) || d.joints.some((j) => j.id === s.id);
       if (!exists) this.selection = null;
     }
-    if (this.placing && this.hover) this.updatePreview(this.hover);
+    this.repreview();
     this.emit();
   }
 

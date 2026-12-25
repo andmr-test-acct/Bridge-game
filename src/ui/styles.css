@@ -352,7 +352,7 @@
   background: var(--ink);
   color: #fff;
   font-size: 12px;
-  white-space: nowrap;
+  white-space: pre;
 }
 
 #ui .tooltip.invalid {

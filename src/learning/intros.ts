@@ -127,6 +127,7 @@ export const WORDS = {
     close: 'Great',
   },
   discovery: "You're building below the road!",
+  reach: 'Put a joint inside the circle first, then go on from it.',
   pierBought: 'Pier bought. Join your road to its top.',
   soft: { title: 'Soft ground support.', text: `${HOLD}It pulls out if it carries more than {n} kN.` },
   rock: { title: 'Rock support.', text: `${HOLD}It won't pull out.` },
