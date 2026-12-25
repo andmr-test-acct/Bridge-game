@@ -21,7 +21,7 @@ H keeps the toolbar at the top, at **today's height**, and groups it the way B d
 3. After tapping a piece: what it's made of, and what each swap would cost.
 4. Undo next to the tools they've just used.
 
-**Second choice: B.** It's the better pick if you want a change that players see at once, the tools near the hands on an iPad (we couldn't test that), or more sky above the bridge. It costs 20 px of height, and Speed and Clear take one more press.
+**Second choice: B.** It's the better pick if you want a change that players see at once, or the tools at the bottom edge, near the hands on an iPad (we couldn't test that). It costs 20 px of height, and Speed and Clear take one more press.
 
 ## Your worry: what B and C do to the panels and the space
 **B, the bottom dock: it works, at a small cost.**
