@@ -1,6 +1,6 @@
 # M23: Force Analysis, the simple view first, Acceptance Criteria
 
-**Status: approved by the user, 2026-12-25** (AC-M23-64 to 76, and the four choices at the end; **five gaps found by the tests chat are with the user**, below), with the changes to earlier criteria listed below; each is now marked in its own file. Next: the failing tests, in their own chat. The build comes after Clear and honest, and waits for the user's go-ahead. Written against `main` at 9209742.
+**Status: approved by the user, 2026-12-25** (AC-M23-64 to 76, and the four choices at the end), and the five gaps the tests chat found, agreed the same day (marked *Revised* in AC-M23-65, 67, 68 and 70), with the changes to earlier criteria listed below; each is now marked in its own file. Next: the failing tests, in their own chat. The build comes after Clear and honest, and waits for the user's go-ahead. Written against `main` at 9209742.
 **From:** `docs/design/force-analysis/options.md`. **Pictures:** [How hard?](../design/force-analysis/16-chosen-how-hard-ipad.jpg), [Pulled or squeezed?](../design/force-analysis/17-chosen-pulled-or-squeezed-ipad.jpg), [a piece picked](../design/force-analysis/03-option-b-ipad.jpg), [All the forces](../design/force-analysis/05-all-the-forces-ipad.jpg), [a bridge that can move](../design/force-analysis/06-bridge-can-move-ipad.jpg). Where a picture and a criterion differ, the criterion wins (see "Where the pictures are out of date").
 
 **Goal:** a new player opens Force Analysis and understands one thing: how hard each piece works. An engineer gets everything they have today, one press away.
@@ -43,6 +43,7 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
     | A loose piece | This piece is loose | It isn't carrying anything here. |
   - Beside them, a **scale** with the same colours and stripes, a mark at its limit, and a pointer at this piece's share. Past the limit the pointer stops at the scale's end and the title has the number.
   - No kN, piece names, joint names or arrows in this view. Soft supports keep today's labels.
+  - *Revised 2026-12-25 (gaps found while writing the tests; the user agreed):* if a support gave way first, another piece reads "It was being **pulled** when the support gave way." With the two trucks, an estimate ends "as the trucks drive across"; from your test, {vehicle} is the leading one, as in the result.
 
 - **AC-M23-66** `[Logic]` + `[Browser]`. **Stripes mean near its limit, everywhere.**
   - A piece over 90% has white diagonal stripes, 85% white, in the test, the replay, the result's scene, Help me fix it, all three views here and the compare view. No other piece ever has them. They reach at least 3:1 against every colour under them.
@@ -56,9 +57,11 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
   - **Estimate** (a tag with a dashed edge): every other time. It's the worst case over the whole crossing, as today.
   - Any change to the bridge, Undo included, turns From your test into Estimate at once. It doesn't come back until the next test. Closing and opening from the toolbar also gives Estimate.
   - When nothing broke, there's nothing from the test to show: it opens on Estimate with nothing picked.
+  - *Revised 2026-12-25 (gaps found while writing the tests; the user agreed):* when it breaks the instant the test starts, the test has no forces from before the break. Open Force Analysis then opens on Estimate, with the piece that broke picked. If a support gave way, nothing is picked (AC-M23-68).
   - All the forces is always worked out, so there it always says Estimate, with today's line about what it models.
 
 - **AC-M23-68** `[Browser]`. **After a change, it stays on your piece.** Change the picked piece's material or move its joint: it stays picked, and its colour, title and scale follow within 200 ms (AC-M4-15). If you erase it, nothing is picked. **It never moves to another piece by itself.**
+  - *Revised 2026-12-25 (gaps found while writing the tests; the user agreed):* a support that's picked is let go at the first change, so nothing is picked. It keeps today's label.
 
 ## 3. Pulled or squeezed?
 - **AC-M23-69** `[Logic]` + `[Browser]`. **Today's blue and red, explained.**
@@ -73,6 +76,7 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
 - **AC-M23-70** `[Logic]` + `[Browser]` (revises AC-M13-25). **One clear message, in every view.**
   - "**This bridge can move, so nothing can be measured yet**" and "The {n} ringed joints are free to swing. Triangles stop a bridge from moving." *(One: "The ringed joint is free to swing.")*
   - The rings are today's. No colours, stripes, scale, key, tag or vehicle. The other two views are off until it's fixed, then your view comes back by itself.
+  - *Revised 2026-12-25 (gaps found while writing the tests; the user agreed):* when the test has a real moment but the estimate finds that the bridge can move (Cable stays, when its cables go slack), From your test shows first. This message comes at the first change. All the forces shows it straight away.
 
 ## 5. The words elsewhere
 - **AC-M23-71** `[Logic]`. **Nothing explains the old colours.**
@@ -100,14 +104,6 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
 - **AC-M23-74** `[Browser]`. **For everyone.** The strip is a named region. All of it works by keyboard, except picking a piece, as today. By touch, buttons are at least 44 × 44 px. The title and text are read out when a piece is picked, not at every pointer move. Near its limit, pulled, squeezed, loose, estimate and from your test can each be told apart without colour in the strip's words; on the bridge, near its limit by its stripes. With the network off, it all works the same.
 - **AC-M23-75** `[Logic]`. **Size, and nothing else changes.** At most **5,000 bytes**, measured from `main` when the build starts. Simulation results, costs, stars and saves are the same on every level, and a test with stripes draws within today's frame limits. *(A guess: the design's rough version with two options in it was 4,993. The tests chat measures it again before the build.)*
 - **AC-M23-76** `[Manual]`. **You play it,** laptop and iPad: level 3 from a fall to a pass using it, level 1's guide, Cable stays, the Stone arch, and one joint's free body diagram.
-
-## Five gaps, with the user (2026-12-25)
-Found by the tests chat, 1 and 4 checked by the coordinator. **Not agreed yet:** until then the criteria stand as written and the tests leave these cases out.
-1. **The bridge breaks the instant the test starts** (AC-M23-67): 4 of the 13 wrong attempts (Wider gap, Last crossing, Stone arch, Stone viaduct). The test has no forces from before the break, so every piece would show 0%. *Proposed:* open on Estimate, with the piece that broke picked.
-2. **A support gave way, and you pick a piece** (AC-M23-65). *Proposed:* "It was being pulled when the support gave way."
-3. **A support is picked, then you change the bridge** (AC-M23-65, 68). *Proposed:* nothing is picked any more. The support keeps today's label.
-4. **A piece broke in the test, but the estimate says the bridge can move** (AC-M23-67, 70): Cable stays' wrong attempt, whose cables go slack. *Proposed:* From your test first, and "This bridge can move" from the first change on. All the forces shows that message straight away.
-5. **Two or more vehicles** (AC-M23-65). *Proposed:* "as the trucks drive across" on Estimate. From your test names the leading one, as the result does.
 
 ## Where the pictures are out of date
 - "Four pieces are near their limit" in How hard?: gone. **Counting them breaks your rule about not giving the answer.**
