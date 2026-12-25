@@ -1,5 +1,5 @@
 // From your test or Estimate: Force Analysis shows the frame just before the first break, until the bridge changes (AC-M23-65, 67).
-// Logic only. Contract: support/forces.ts, slice B. Whether a piece was pulled isn't kept today: how to keep it is the build's choice. Here the
+// Logic only. Contract: support/forces.ts, slice B. Whether a piece was stretched isn't kept today: how to keep it is the build's choice. Here the
 // truth comes from running the same test again, frame by frame.
 // "AC-M23-67, revised" and the like: the five gaps found while writing these tests, which the user agreed on 2026-12-25.
 import { describe, expect, it } from 'vitest';
@@ -28,7 +28,7 @@ const CABLES = 'cable-stays';
 const CASES: Case[] = [
   { name: 'wood, squeezed', id: STEEL, design: wood },
   { name: 'level 3’s wrong attempt', id: STEEL, design: wrong(STEEL) },
-  { name: 'steel road, pulled', id: 'river-crossing', design: triangles(levelOf('river-crossing'), 1.5, 'steel') },
+  { name: 'steel road, stretched', id: 'river-crossing', design: triangles(levelOf('river-crossing'), 1.5, 'steel') },
   { name: 'level 5’s wrong attempt', id: 'river-crossing', design: wrong('river-crossing') },
   { name: 'a heavy truck', id: 'heavy-river', design: wrong('heavy-river') },
   { name: 'a train', id: 'railway-truss', design: wrong('railway-truss') },
@@ -57,7 +57,7 @@ const played = new Map(CASES.map((c) => [c.name, () => play(c)]));
 
 describe('AC-M23-67: From your test', () => {
   for (const c of CASES)
-    it(`AC-M23-67: ${c.name}: every piece as it was on Where, pulled or squeezed as the test had it, and every vehicle where it was`, () => {
+    it(`AC-M23-67: ${c.name}: every piece as it was on Where, stretched or squeezed as the test had it, and every vehicle where it was`, () => {
       const { game, level, result, frame, where, truth } = played.get(c.name)!();
       const f = result.failure!;
       expect(frame, 'fixture check: some way into the test').toBeGreaterThan(10);
@@ -132,9 +132,9 @@ describe('AC-M23-65: the words, from your test', () => {
       leave(game);
       expect(said(game)[0], `${c.name}: back to it`).toBe(title);
       game.analysis.setView('pull');
-      expect(said(game), c.name).toEqual(W.pull[how === 'pulled' ? 'tension' : 'compression']);
+      expect(said(game), c.name).toEqual(W.pull[how === 'stretched' ? 'tension' : 'compression']);
     }
-    expect([...seen].sort(), 'fixture check').toEqual(['pulled', 'squeezed']);
+    expect([...seen].sort(), 'fixture check').toEqual(['stretched', 'squeezed']);
   });
 
   it('AC-M23-65: the support that gave way, and every piece: what it was doing "when the support gave way"', () => {
@@ -202,7 +202,7 @@ describe('AC-M23-67: when the test’s moment isn’t the whole story', () => {
     const { failure } = openFromTest(game, wrong(CABLES));
     expect(analyseDesign(levelOf(CABLES), wrong(CABLES) as never, { loadCase: 'envelope' }).stable, 'fixture check').toBe(false);
     expect(forces(game)).toMatchObject({ view: 'hard', source: 'test', moving: false, picked: { kind: 'member', id: failure!.memberId } });
-    expect(said(game)).toEqual([W.hard.broke[0], fill(W.hard.broke[1], { how: 'pulled', vehicle: 'truck' })]);
+    expect(said(game)).toEqual([W.hard.broke[0], fill(W.hard.broke[1], { how: 'stretched', vehicle: 'truck' })]);
     const colours = drawn(game).map((m) => m.fill);
     for (const [colour, n] of [[STRESS_COLOURS.warn, 8], ['#9e9e9e', 4]] as const) expect(colours.filter((c) => c === colour), colour).toHaveLength(n);
     expect(drawnVehicles(game, camera(), 'fa')).toHaveLength(1);

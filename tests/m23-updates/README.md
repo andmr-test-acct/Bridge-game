@@ -308,6 +308,8 @@ Criteria: `docs/acceptance/M23-force-analysis.md` (approved 2026-12-25). Every n
 | | `acceptance/m09/touch.spec`, `m12/layout.spec` | AC-M9-21 †, AC-M12-18 † | The free body diagram's last line is reached by scrolling the strip |
 | | `acceptance/m19/support/guide-texts.ts`; `fixtures/m19/hint-wording.json`, `fixtures/m23/fix-words.json` | AC-M23-71 | The three texts |
 
+**`forces-stretched.patch`** comes after both, in the same commit as the new words (2026-12-25, after the play-test; the user agreed): "stretched", was "pulled", in `m04/analysis-view.spec`, `m18/stone-look.spec` and `m19/analysis-words.spec` (AC-M23-69, 72; AC-M19-14; AC-M18-11). The new tests and their fixtures already say it.
+
 † Not in the criteria's list. Each follows directly from AC-M23-64 or 72: no bar across the top, and the free body diagram in the strip.
 
 ### For the build

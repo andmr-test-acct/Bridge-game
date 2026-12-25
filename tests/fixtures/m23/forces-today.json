@@ -1,7 +1,7 @@
 {
  "wood, over its limit: envelope, joint J3": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -38,7 +38,7 @@
  },
  "wood, over its limit: envelope, support A1, over M18": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -73,7 +73,7 @@
  },
  "wood, over its limit: vehicle, joint J3": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -110,7 +110,7 @@
  },
  "wood, over its limit: vehicle, support A1, over M18": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -145,7 +145,7 @@
  },
  "wood, over its limit: self-weight, joint J3": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -181,7 +181,7 @@
  },
  "wood, over its limit: self-weight, support A1, over M18": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -216,7 +216,7 @@
  },
  "wood, over its limit: scaled": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darkest is your hardest-working piece, even if it's safe.",
    "analysis-scale": "Darkest = 75% of capacity",
@@ -251,7 +251,7 @@
  },
  "soft supports: envelope, joint J2": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -293,7 +293,7 @@
  },
  "soft supports: envelope, support A1, over M2": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -301,7 +301,7 @@
    "analysis-explainer": "Worst case: Truck driven across in 0.1 m steps (121 positions) plus self-weight. Each member shows its most severe force over the whole crossing, and each soil anchor its load at that position. The truck is drawn where the highest load occurs (front wheels 51% across): soil anchor A1 at 122% of its pull-out capacity.",
    "fbd-sum-x": "ΣFx = 0.00 kN",
    "fbd-sum-y": "ΣFy = 0.00 kN",
-   "member-tooltip": "M2: pulled 114.6 kN · can take 120.0 kN · 96% used",
+   "member-tooltip": "M2: stretched 114.6 kN · can take 120.0 kN · 96% used",
    "vehicle-position-label": "",
    "fbd-row": [
     "M1 (Road, tension): 30.74 kN, pulls A1 toward J1  [Fx 30.74, Fy 0.00]",
@@ -334,7 +334,7 @@
  },
  "soft supports: vehicle, joint J2": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -376,7 +376,7 @@
  },
  "soft supports: vehicle, support A1, over M2": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -384,7 +384,7 @@
    "analysis-explainer": "Self-weight + Truck with its front wheels 45% across.",
    "fbd-sum-x": "ΣFx = 0.00 kN",
    "fbd-sum-y": "ΣFy = 0.00 kN",
-   "member-tooltip": "M2: pulled 74.6 kN · can take 120.0 kN · 62% used",
+   "member-tooltip": "M2: stretched 74.6 kN · can take 120.0 kN · 62% used",
    "vehicle-position-label": "front wheels 45% across",
    "fbd-row": [
     "M1 (Road, tension): 30.56 kN, pulls A1 toward J1  [Fx 30.56, Fy 0.00]",
@@ -416,7 +416,7 @@
  },
  "soft supports: self-weight, joint J2": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -457,7 +457,7 @@
  },
  "soft supports: self-weight, support A1, over M2": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -465,7 +465,7 @@
    "analysis-explainer": "Self-weight: the bridge's own weight only.",
    "fbd-sum-x": "ΣFx = 0.00 kN",
    "fbd-sum-y": "ΣFy = 0.00 kN",
-   "member-tooltip": "M2: pulled 38.7 kN · can take 120.0 kN · 32% used",
+   "member-tooltip": "M2: stretched 38.7 kN · can take 120.0 kN · 32% used",
    "vehicle-position-label": "",
    "fbd-row": [
     "M1 (Road, tension): 16.97 kN, pulls A1 toward J1  [Fx 16.97, Fy 0.00]",
@@ -497,7 +497,7 @@
  },
  "soft supports: scaled": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darkest is your hardest-working piece, even if it's safe.",
    "analysis-scale": "Darkest = 32% of capacity",
@@ -537,8 +537,8 @@
  },
  "stone: envelope, joint R3": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
-   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (pulled) is allowed, but its limit is low.",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
    "analysis-overloaded": "15 overloaded (drawn thick)",
@@ -573,15 +573,15 @@
  },
  "stone: envelope, support A1, over M13": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
-   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (pulled) is allowed, but its limit is low.",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
    "analysis-overloaded": "15 overloaded (drawn thick)",
    "analysis-explainer": "Worst case: Car driven across in 0.1 m steps (146 positions) plus self-weight. Each member shows its most severe force over the whole crossing, and each soil anchor its load at that position. The car is drawn where the highest load occurs (front wheels 50% across): member M33 at 654% of its capacity.",
    "fbd-sum-x": "ΣFx = 0.00 kN",
    "fbd-sum-y": "ΣFy = 0.00 kN",
-   "member-tooltip": "M13: pulled 57.6 kN · can take 20.0 kN · 288% used",
+   "member-tooltip": "M13: stretched 57.6 kN · can take 20.0 kN · 288% used",
    "vehicle-position-label": "",
    "fbd-row": [
     "M1 (Road, compression): 38.30 kN, pushes A1 away from R1  [Fx -38.30, Fy 0.00]",
@@ -608,8 +608,8 @@
  },
  "stone: vehicle, joint R3": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
-   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (pulled) is allowed, but its limit is low.",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
    "analysis-overloaded": "11 overloaded (drawn thick)",
@@ -643,15 +643,15 @@
  },
  "stone: vehicle, support A1, over M13": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
-   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (pulled) is allowed, but its limit is low.",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
    "analysis-overloaded": "11 overloaded (drawn thick)",
    "analysis-explainer": "Self-weight + Car with its front wheels 36% across.",
    "fbd-sum-x": "ΣFx = 0.00 kN",
    "fbd-sum-y": "ΣFy = 0.00 kN",
-   "member-tooltip": "M13: pulled 56.5 kN · can take 20.0 kN · 282% used",
+   "member-tooltip": "M13: stretched 56.5 kN · can take 20.0 kN · 282% used",
    "vehicle-position-label": "front wheels 36% across",
    "fbd-row": [
     "M1 (Road, compression): 39.92 kN, pushes A1 away from R1  [Fx -39.92, Fy 0.00]",
@@ -678,8 +678,8 @@
  },
  "stone: self-weight, joint R3": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
-   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (pulled) is allowed, but its limit is low.",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
    "analysis-overloaded": "9 overloaded (drawn thick)",
@@ -713,15 +713,15 @@
  },
  "stone: self-weight, support A1, over M13": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
-   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (pulled) is allowed, but its limit is low.",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
    "analysis-overloaded": "9 overloaded (drawn thick)",
    "analysis-explainer": "Self-weight: the bridge's own weight only.",
    "fbd-sum-x": "ΣFx = 0.00 kN",
    "fbd-sum-y": "ΣFy = 0.00 kN",
-   "member-tooltip": "M13: pulled 44.3 kN · can take 20.0 kN · 221% used",
+   "member-tooltip": "M13: stretched 44.3 kN · can take 20.0 kN · 221% used",
    "vehicle-position-label": "",
    "fbd-row": [
     "M1 (Road, compression): 31.31 kN, pushes A1 away from R1  [Fx -31.31, Fy 0.00]",
@@ -748,8 +748,8 @@
  },
  "stone: scaled": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
-   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (pulled) is allowed, but its limit is low.",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.",
    "analysis-mode-note": "Darkest is your hardest-working piece, even if it's safe.",
    "analysis-scale": "Darkest = 100% of capacity",
    "analysis-overloaded": "9 overloaded (drawn thick)",
@@ -783,7 +783,7 @@
  },
  "a train: envelope, joint R6": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -819,7 +819,7 @@
  },
  "a train: envelope, support A2, over M6": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -827,7 +827,7 @@
    "analysis-explainer": "Worst case: Train driven across in 0.1 m steps (541 positions) plus self-weight. Each member shows its most severe force over the whole crossing, and each soil anchor its load at that position. The train is drawn where the highest load occurs (front wheels 85% across): member M7 at 258% of its capacity.",
    "fbd-sum-x": "ΣFx = 0.00 kN",
    "fbd-sum-y": "ΣFy = 0.00 kN",
-   "member-tooltip": "M6: pulled 306.1 kN · can take 120.0 kN · 255% used",
+   "member-tooltip": "M6: stretched 306.1 kN · can take 120.0 kN · 255% used",
    "vehicle-position-label": "",
    "fbd-row": [
     "M12 (Road, tension): 94.92 kN, pulls A2 toward R22  [Fx -94.92, Fy 0.00]",
@@ -854,7 +854,7 @@
  },
  "a train: vehicle, joint R6": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -891,7 +891,7 @@
  },
  "a train: vehicle, support A2, over M6": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -899,7 +899,7 @@
    "analysis-explainer": "Self-weight + Train with its front wheels 68% across.",
    "fbd-sum-x": "ΣFx = 0.00 kN",
    "fbd-sum-y": "ΣFy = 0.00 kN",
-   "member-tooltip": "M6: pulled 299.3 kN · can take 120.0 kN · 249% used",
+   "member-tooltip": "M6: stretched 299.3 kN · can take 120.0 kN · 249% used",
    "vehicle-position-label": "front wheels 68% across",
    "fbd-row": [
     "M12 (Road, tension): 73.72 kN, pulls A2 toward R22  [Fx -73.72, Fy 0.00]",
@@ -926,7 +926,7 @@
  },
  "a train: self-weight, joint R6": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -962,7 +962,7 @@
  },
  "a train: self-weight, support A2, over M6": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -970,7 +970,7 @@
    "analysis-explainer": "Self-weight: the bridge's own weight only.",
    "fbd-sum-x": "ΣFx = 0.00 kN",
    "fbd-sum-y": "ΣFy = 0.00 kN",
-   "member-tooltip": "M6: pulled 93.0 kN · can take 120.0 kN · 78% used",
+   "member-tooltip": "M6: stretched 93.0 kN · can take 120.0 kN · 78% used",
    "vehicle-position-label": "",
    "fbd-row": [
     "M12 (Road, tension): 28.97 kN, pulls A2 toward R22  [Fx -28.97, Fy 0.00]",
@@ -997,7 +997,7 @@
  },
  "a train: scaled": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darkest is your hardest-working piece, even if it's safe.",
    "analysis-scale": "Darkest = 78% of capacity",
@@ -1032,7 +1032,7 @@
  },
  "cables: envelope, joint J1": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -1070,7 +1070,7 @@
  },
  "cables: envelope, support H1, over M3": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -1078,7 +1078,7 @@
    "analysis-explainer": "Worst case: Heavy truck driven across in 0.1 m steps (96 positions) plus self-weight. Each member shows its most severe force over the whole crossing, and each soil anchor its load at that position. The heavy truck is drawn where the highest load occurs (front wheels past the far bank, rear wheels 13% across): member M3 at 122% of its capacity.",
    "fbd-sum-x": "ΣFx = 0.00 kN",
    "fbd-sum-y": "ΣFy = 0.00 kN",
-   "member-tooltip": "M3: pulled 364.9 kN · can take 300.0 kN · 122% used",
+   "member-tooltip": "M3: stretched 364.9 kN · can take 300.0 kN · 122% used",
    "vehicle-position-label": "",
    "fbd-row": [
     "M3 (Cable, tension): 364.90 kN, pulls H1 toward J1  [Fx 364.45, Fy -18.22]",
@@ -1104,7 +1104,7 @@
  },
  "cables: vehicle, joint J1": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -1141,7 +1141,7 @@
  },
  "cables: vehicle, support H1, over M3": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -1149,7 +1149,7 @@
    "analysis-explainer": "Self-weight + Heavy truck with its front wheels 71% across.",
    "fbd-sum-x": "ΣFx = 0.00 kN",
    "fbd-sum-y": "ΣFy = 0.00 kN",
-   "member-tooltip": "M3: pulled 135.1 kN · can take 300.0 kN · 45% used",
+   "member-tooltip": "M3: stretched 135.1 kN · can take 300.0 kN · 45% used",
    "vehicle-position-label": "front wheels 71% across",
    "fbd-row": [
     "M3 (Cable, tension): 135.06 kN, pulls H1 toward J1  [Fx 134.89, Fy -6.74]",
@@ -1175,7 +1175,7 @@
  },
  "cables: self-weight, joint J1": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -1211,7 +1211,7 @@
  },
  "cables: self-weight, support H1, over M3": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darker means closer to breaking.",
    "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
@@ -1219,7 +1219,7 @@
    "analysis-explainer": "Self-weight: the bridge's own weight only.",
    "fbd-sum-x": "ΣFx = 0.00 kN",
    "fbd-sum-y": "ΣFy = 0.00 kN",
-   "member-tooltip": "M3: pulled 33.4 kN · can take 300.0 kN · 11% used",
+   "member-tooltip": "M3: stretched 33.4 kN · can take 300.0 kN · 11% used",
    "vehicle-position-label": "",
    "fbd-row": [
     "M3 (Cable, tension): 33.40 kN, pulls H1 toward J1  [Fx 33.36, Fy -1.67]",
@@ -1245,7 +1245,7 @@
  },
  "cables: scaled": {
   "words": {
-   "analysis-legend": "Blue: being pulled · Red: being squeezed · Grey: loose",
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
    "analysis-legend-stone": "",
    "analysis-mode-note": "Darkest is your hardest-working piece, even if it's safe.",
    "analysis-scale": "Darkest = 11% of capacity",

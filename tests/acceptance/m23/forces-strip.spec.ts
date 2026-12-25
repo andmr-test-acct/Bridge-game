@@ -204,7 +204,7 @@ test.describe('laptop', () => {
     await openCustom(page, build.url(), LAPTOP, HUNG_LEVEL, HUNG);
     await pickPiece(page, LAPTOP, 'M3');
     await mouseAway(page);
-    expect(await said(page)).toEqual([fill(W.hard.piece, { n: 122 }), fill(W.hard.over, { how: 'pulled', vehicle: 'heavy truck' })]);
+    expect(await said(page)).toEqual([fill(W.hard.piece, { n: 122 }), fill(W.hard.over, { how: 'stretched', vehicle: 'heavy truck' })]);
     await openApp(page, build.url());
     await openFreeBuild(page);
     await useDesign(page, { schemaVersion: 1, joints: [], members: [] });
@@ -298,8 +298,8 @@ test.describe('laptop', () => {
     }
   });
 
-  test('AC-M23-69: with stone on the level, today’s stone line shows in Pulled or squeezed?, and only there; without stone it doesn’t', async ({ page }) => {
-    const STONE = 'Stone: red is squeezed, as it should be. A little blue (pulled) is allowed, but its limit is low.';
+  test('AC-M23-69: with stone on the level, today’s stone line shows in Stretched or squeezed?, and only there; without stone it doesn’t', async ({ page }) => {
+    const STONE = 'Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.';
     for (const [id, stone] of [['stone-arch', true], [STEEL, false]] as const) {
       await openForces(page, build.url(), LAPTOP, id, wrong(id));
       const says = async () => (await strip(page).innerText()).replace(/\s+/g, ' ').includes(STONE);

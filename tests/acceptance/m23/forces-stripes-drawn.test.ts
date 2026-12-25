@@ -178,7 +178,7 @@ describe('AC-M23-66: in Force Analysis', () => {
 });
 
 describe('AC-M23-66: they can be seen', () => {
-  it('AC-M23-66: at least 3 to 1 against every colour they sit on: the test’s red, and every pulled and squeezed shade over 90%', () => {
+  it('AC-M23-66: at least 3 to 1 against every colour they sit on: the test’s red, and every stretched and squeezed shade over 90%', () => {
     const { game } = at();
     run(game, wood);
     game.resultScene!.work();

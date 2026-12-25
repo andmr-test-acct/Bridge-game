@@ -1,5 +1,5 @@
 {
-  "strip": { "name": "Force Analysis", "views": { "hard": "How hard?", "pull": "Pulled or squeezed?", "all": "All the forces" }, "close": "Close" },
+  "strip": { "name": "Force Analysis", "views": { "hard": "How hard?", "pull": "Stretched or squeezed?", "all": "All the forces" }, "close": "Close" },
   "source": { "test": "From your test", "estimate": "Estimate" },
   "hard": {
     "key": { "ok": "Easy", "warn": "Working hard", "near": "Near its limit" },
@@ -15,10 +15,10 @@
   },
   "loose": ["This piece is loose", "It isn't carrying anything here."],
   "pull": {
-    "key": { "compression": "Squeezed", "tension": "Pulled", "slack": "Loose", "near": "Near its limit" },
-    "none": ["Red is squeezed, blue is pulled", "Neither is a problem in itself. Stripes mean near its limit."],
+    "key": { "compression": "Squeezed", "tension": "Stretched", "slack": "Loose", "near": "Near its limit" },
+    "none": ["Red is squeezed, blue is stretched", "Neither is a problem in itself. Stripes mean near its limit."],
     "compression": ["This piece is squeezed", "Its ends are pushed together. Too much, and a long piece bends."],
-    "tension": ["This piece is pulled", "Its ends are pulled apart. Too much, and it snaps."],
+    "tension": ["This piece is stretched", "Its ends are pulled apart. Too much, and it snaps."],
     "stone": "Stone can take only a little of this."
   },
   "moving": {
