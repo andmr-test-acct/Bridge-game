@@ -237,3 +237,23 @@ Each is easy to change; the test that depends on it is named.
 5. **After you place a piece by touch, the next one starts at its end.** Whether the start's label shows there at once isn't tested.
 6. **An end that's both too far and outside the build area** keeps today's words, "Outside the build area", with no circle (`clear-placing.test`).
 7. **"Got it" replaces "Great"** wherever no unlock follows, also when the guide's last card or the real bridge's card comes next (`clear-result.test`).
+
+### Checked 2026-12-25
+- **On today's code** 87 of the 107 logic tests fail, and all 41 browser tests, each because the feature is missing. The 20 that pass are guards on what must stay: the 13 of `clear-same`; the tools' own banner; that a gap or a step still shows its place; that nothing names hints 3 and 4; that opening, closing and leaving spend no hint; where the hint button is; that the nudge stays away once a hint is used; and that the goal isn't in the result itself.
+- **Against a throwaway version, with the patch applied:** all 148 pass. It isn't pushed.
+- **Earlier tests on it:** all the unit and integration tests, all the logic tests, all the browser tests and the 20 end-to-end tests. Two failed that weren't in the patch, and now are (†); both pass since.
+- **Size:** 459,155 bytes, 4,217 more than `main` (the limit is 4,500). So there's little to spare: 283 bytes.
+- **The result panel,** its tallest state at each size, with the wide test font. The limit for the panel is 188 px on the laptop and 168 px on the iPad.
+
+  | State | Laptop, both sizes | iPad | Before (laptop, iPad) |
+  |---|---|---|---|
+  | The longest gap, a pass that opens the collection, 4 hints | 142 px | 158 px | 159, 159 |
+  | The longest gap, not your best, 4 hints | 124 px | 158 px | 160, 160 |
+  | With help, a world level, 4 hints (the tallest of all) | 147 px (1366 only) | 163 px | 147, 163 |
+  | A fall, 4 hints | 100 px (1366 only) | 115 px | 121, 146 |
+
+  "Your best is" and a pass that opens the collection can't come together: a best means the level already counted.
+- **Deliberate faults:** 42, all caught: 29 in the game's logic and 13 on the page. Two showed a weak test, now tightened: hint 2 not being scrolled to got past, and a pointer that splits a piece and undoes it was caught only by chance, by another test. Among them the five asked for: both hints at once, a reopened hint counted, the circle at a joint of the answer, "fell" for a hanging vehicle, and the ★★★ line kept at three stars.
+- **Not checked:** a real iPad; a real screen reader; the determinism run (no physics changes); the patch with other work merged first.
+
+*CI time:* 41 browser tests, about 3 minutes with two workers; the 107 logic tests take about 15 to 20 seconds.
