@@ -1,5 +1,11 @@
 # Build sessions: how the work is split
 
+## M23's new Help: built on `claude/bridge-help` (2026-12-25); no PR yet; the user plays it next (AC-M23-39)
+- **What:** AC-M23-33 to 38. Tests first (29ff89a), then the build. Help's button is in the toolbar (`toolbar.ts`); the sheet and its four tabs are `src/ui/help-panel.ts`; the words are `BUILD_TIPS`, `MATERIAL_TIPS`, `DEMOS` and `WORDS.first` in `intros.ts`; "Your first bridge" is `firstAt()` in `demo.ts`. `Game.playDemo(kind)` and `Game.demoKind`.
+- **Size:** 447,491 bytes: +1,867 on 445,624 (limit 3,000).
+- **Choice made for the user:** "What the buttons do" has no row for Help itself (the approved table is unchanged, and AC-M23-15's test leaves Help out).
+- **Kept out of:** what a fall shows, and the result's Explain button ("Help me fix it" is changing those).
+
 ## M23's play-test fixes: built on `claude/bridge-m23-build` (2026-12-25), in PR #127 (a draft); the user plays them next (AC-M23-32)
 - **What:** AC-M23-20 to 31, at the end of [M23-learn-as-you-play.md](acceptance/M23-learn-as-you-play.md). Tests first (658552d), then the build. New: `src/render/celebration.ts` (what falls, no DOM) and `src/ui/celebration.ts` (its canvas). `Game.badgeCard`, `closeBadge()` and `introRings`; the badge joins the one queue, `Game.news`. `failureLine` in `src/scoring/banner.ts` names the piece from where it is. The demo keeps to one part at a time in `demo-panel.ts`.
 - **Size:** 445,624 bytes: +4,983 on 440,641 (limit 5,000, so **17 spare**). `size-slice2.spec.ts` checks only the overall limit now.
