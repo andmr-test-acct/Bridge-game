@@ -10,6 +10,8 @@
 - **Open to a hybrid** with the strongest parts of each.
 - **They want, before anything is settled:** a recommendation, the trade-offs, and integrated mock-ups on laptop and iPad.
 
+- **An assumption we may use (2026-12-25), only if it makes the design easier: never more than four materials shown at once.** Not needed yet, so not in force. If it's used, it changes AC-M22-09 (a sandbox copy of a stone level shows five), which needs the user's agreement and the sandbox's team.
+
 ## What to show, in the real game, not in isolation
 Laptop 1366 × 768 (and check 1280 × 720), iPad 1024 × 768. The same state for each design, so they can be compared:
 1. **Force Analysis,** all three views, while editing: Erase and Undo with a joint's diagram open.

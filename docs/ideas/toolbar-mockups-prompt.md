@@ -18,7 +18,13 @@ The user likes all three of the study's. **Their worry is B and C: how they affe
 - **Base:** `origin/claude/bridge-clear-and-honest` (the six fixes, being finished now: the price label, the reach circle), so the pictures show what's coming.
 - **Force Analysis's new strip:** `docs/design/force-analysis/rough.patch` on `origin/claude/force-analysis-tests`, once it's there: fetch now and then. Until it is, do the other states first. If it still isn't there when all else is done, draw the strip from AC-M23-64 and pictures 16 and 17 at its largest approved height, and say so on the picture.
 
-## The fullest toolbar: a must (the user asked for it)
+## Four materials, or five
+*Changed 2026-12-25 by the user:* **"if needed, you can make a simplifying assumption that we will never show more than 4 materials at any given point. If that makes the UI design easier, record that as an assumption."**
+- Design each layout for four. Try five once in each, on both sizes, say whether it fits, and keep one picture of it.
+- If the recommended layout needs the assumption, record it at the top of `options.md`, with what it saves. If none does, don't use it.
+- **Its cost:** a sandbox copy of a stone level shows five today (AC-M22-09, approved). Say how it could keep to four there, and what happens to a saved bridge that uses all five. The user decides, with the sandbox's team.
+
+*What the brief said before, for the facts:*
 **Five materials:** Road, Wood, Steel, Cable and Stone. It's real: a sandbox copy of the Stone arch or the Stone viaduct shows all five (`docs/acceptance/M22-sandbox-integration.md`), with the **vehicle picker, Speed and no budget** beside them. Show every layout in it, on **both sizes**: while building, with a piece picked (the prices of a swap on all five), and with Force Analysis open. Main levels always show four buttons, so four is the normal state, not three as in the study.
 
 ## Every state, for every layout
@@ -29,7 +35,7 @@ The user likes all three of the study's. **Their worry is B and C: how they affe
 5. The hints and the level's instructions, with a piece picked.
 6. The Test bar, the result, Replay.
 7. Lower anchors (Soft ground), piers with price tags (River crossing), a long span, a tall bridge, level 1's guide.
-8. The five materials.
+8. The five materials: one picture (see above).
 
 **Measure, don't judge by eye:** the scene left free for building (px and % of the screen) in each state; what's covered (joints, anchors, price tags, the vehicle, the guide); every control that moves, vanishes or takes one more press than today; buttons at least 44 × 44 px by touch. Put it in one table.
 
