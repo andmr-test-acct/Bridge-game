@@ -63,4 +63,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-25 | The main lane (coordinator) | **Confetti for surviving Extreme reuses the campaign celebration**, as a paper-only kind: a new `'paper'` kind in `rain()` (`src/render/celebration.ts`), plain paper in `CONFETTI_COLOURS`. Hard hats, ribbons and material pieces stay for campaign rewards. Conditions: `'badge'` and every material unchanged (the AC-M23-26 tests stay and pass); same rules (once, about 2.5 s, behind cards and panels, never blocks a press, none with Reduce Motion); call `mountCelebration` from sandbox files, not via `intro-panel.ts`; our own criterion, with the file's header comment reworded; the commit touching that file goes to the main lane for review. To decide in our criteria: play only the big confetti, or also the flag's small one (AC-M14)? The main lane suggests only the big one |
 
 ## Still open
-- Nothing.
+- Nothing to decide now.
+
+## Backlog (ideas for later, not in phase 1)
+- **"Extreme Engineer" badge** (the user, 2026-12-25): if a level's bridge survives an Extreme earthquake, you earn an "Extreme Engineer" badge for that level. Notes: it's an earned reward, so it belongs with survival challenges (Survive it, or quakes back on campaign levels), not unscored Destroy it; the main lane owns badges and M17's "More to try" list, which was made ready for earthquakes to join; needs the main lane's agreement, and a way to stop it being earned by luck of when you press (Extreme is not always harder; see `round-2/destroy-evidence.md`).
