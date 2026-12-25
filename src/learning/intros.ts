@@ -124,10 +124,11 @@ export const WORDS = {
     title: "You earned the engineer's badge!",
     first: 'You built it for as little as our engineer did. Every level has a badge: can you match the engineer again?',
     text: 'You matched our engineer: a bridge that holds, for the least money.',
-    close: 'Great',
+    close: 'Got it',
+    next: "See what's new",
   },
-  discovery: "You're building below the road!",
   reach: 'Put a joint inside the circle first, then go on from it.',
+  discovery: "You're building below the road!",
   pierBought: 'Pier bought. Join your road to its top.',
   soft: { title: 'Soft ground support.', text: `${HOLD}It pulls out if it carries more than {n} kN.` },
   rock: { title: 'Rock support.', text: `${HOLD}It won't pull out.` },
@@ -205,8 +206,8 @@ export const BUILD_TIPS: HelpTip[] = [
   { level: 'first-crossing', title: 'Triangles', text: "They can't fold. Join their tops too", picture: TRIANGLES },
   { level: 'wider-gap', title: 'Build taller', text: 'Over a longer gap, a taller bridge is stronger', picture: picture(bar('M10 62L30 14L50 62L70 14L90 62M30 14H70', wood.colour) + bar('M-4 62H104', road.colour) + dot(30, 14) + dot(50, 62) + dot(70, 14)) },
   { level: 'wider-gap', title: 'Mirror', text: 'Builds both sides at once', picture: MIRRORED },
-  { level: 'soft-ground', title: 'Building below', text: 'Prop the road from lower supports' },
   { level: 'stronger-stuff', title: 'Change a piece', text: 'Press Select, tap a piece, then a material. Undo puts it back', picture: picture(bar('M8 60L36 20', wood.colour) + bar('M36 20L64 60', MATERIALS.steel.colour) + bar('M64 60L92 20', wood.colour) + dot(36, 20) + dot(64, 60)) },
+  { level: 'soft-ground', title: 'Building below', text: 'Prop the road from lower supports' },
   { level: 'river-crossing', title: 'Piers', text: 'If you want one, tap its price tag. Build up from it. Erase sells it back' },
 ];
 

@@ -42,6 +42,7 @@ export const FIX_WORDS = {
   budget: ['It holds! Now make it cheaper', 'Try cheaper materials, or fewer pieces.', 'Try fewer pieces.'],
   where: {
     piece: ['This piece gave way', `${MARKED} Force Analysis shows how hard the others work.`],
+    slack: ['A cable went slack, then this piece gave way', `${MARKED} Force Analysis shows how hard the others work.`],
     support: ['This support carried too much', MARKED],
     joints: ['These joints can move', "They're marked on your bridge."],
     place: ["Here's where it went wrong", MARKED],

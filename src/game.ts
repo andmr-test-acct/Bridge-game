@@ -157,6 +157,8 @@ export class Game {
   bestLine = '';
   /** The line about the engineer's cost, beside it (AC-M17-36), or ''. */
   engineerLine = '';
+  /** The next star's target (AC-M23-58), or ''. */
+  goalLine = '';
   /** What the scene shows behind the result panel (AC-M13-13). */
   resultScene: ResultScene | null = null;
   /** Restores the camera after a test (set by the app). */
@@ -392,7 +394,8 @@ export class Game {
     const bestBefore = bestCost(); // before this pass is saved
     if (this.place.kind === 'level' && evaluation) this.progress.recordResult(this.level.id, { stars, cost, design, assisted });
     this.bestLine = passed && this.place.kind === 'level' ? bestText(cost, assisted, bestBefore, bestCost()) : '';
-    this.engineerLine = passed && this.place.kind === 'level' ? engineerText(this.level.engineerCost, stars, assisted, bestBefore, bestCost()) : '';
+    this.engineerLine = passed && this.place.kind === 'level' ? engineerText(this.level.engineerCost, stars, assisted, bestBefore, bestCost(), cost) : '';
+    this.goalLine = passed && !sandbox ? goalText(cost, stars, assisted, this.place.kind === 'level' ? this.progress.ownStars(this.level.id) : 0, this.level.stars) : '';
     this.badge = this.engineerLine !== BADGE_EARNED ? '' : hadBadge ? WORDS.badge.text : WORDS.badge.first;
     const opened = PACKS.find((p, i) => !openBefore[i] && packOpen(p, this.progress));
     const next = this.place.kind === 'level' ? this.place.index + 1 : -1;
@@ -424,11 +427,11 @@ export class Game {
     this.earned = unlocks && !this.progress.stars(unlocks.level) ? unlocks : null;
     this.building = 0;
     this.losses = passed ? 0 : this.losses + 1;
+    // It folded, and nothing broke (AC-M23-53).
+    if (!f?.memberId && !f?.anchorId && this.fix?.rule === 'mechanism') this.result.banner = `Your bridge folded. ${this.result.banner}`;
     if (passed) this.offered = false;
     if (this.losses >= OFFER.losses) this.offerHint();
     // The guide hears of the run: a pass it saw, a loss, or a bridge that held and still didn't pass (over budget).
-    // It folded, and nothing broke (AC-M23-53).
-    if (!f?.memberId && !f?.anchorId && this.fix?.rule === 'mechanism') this.result.banner = `Your bridge folded. ${this.result.banner}`;
     this.tour.last = passed && !toured ? null : { passed, held: !passed && r.outcome === 'win', fell: r.reason === 'vehicle_fell' && !r.broken.length, design };
     if (passed && toured) this.progress.guideDone = this.tour.won = true;
     // The card opens by itself on the first star only, a moment after the panel.
@@ -637,9 +640,6 @@ export class Game {
     return starStates(own, r.stars);
   }
 
-  // ---- hints and the guide (M8) ----
-
-  /** The level has hints: not the sandbox, and the level lists them. */
   /** What the Test bar says happened, or '' while it runs (AC-M23-53). It uses the vehicle's own state, and doesn't change once it's there. */
   get outcomeLine(): string {
     const t = this.test;
@@ -667,6 +667,9 @@ export class Game {
     return { lines, by: 'end', at: preview.to, ok: true, over };
   }
 
+  // ---- hints and the guide (M8) ----
+
+  /** The level has hints: not the sandbox, and the level lists them. */
   get hintsAvailable(): boolean {
     return !inSandbox(this.place) && !!this.level.hints;
   }
@@ -883,9 +886,9 @@ export class Game {
     return rings.filter((id) => !this.editor.isPierBought(id));
   }
 
-  /** The card for the badge this result earned, and its button's words: "Next" when it brings up what's unlocked (AC-M23-24). */
+  /** The card for the badge this result earned, and its button's words: "See what's new" when it brings up what's unlocked (AC-M23-59). */
   get badgeCard(): { title: string; text: string; button: string } | null {
-    return this.news === 'badge' ? { title: WORDS.badge.title, text: this.badge, button: this.earned ? WORDS.next : WORDS.badge.close } : null;
+    return this.news === 'badge' ? { title: WORDS.badge.title, text: this.badge, button: this.earned ? WORDS.badge.next : WORDS.badge.close } : null;
   }
 
   /** The badge card's button. What waited for it comes now: the unlock, the guide's last card, or the real bridge's card. */

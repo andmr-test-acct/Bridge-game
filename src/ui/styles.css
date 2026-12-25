@@ -984,7 +984,11 @@
 }
 /* The gap from the engineer's cost fits on two lines (AC-M23-23). */
 #ui .result-panel:has([data-testid='result-engineer']:not(.new, [hidden])) {
-  grid-template-columns: fit-content(44%) minmax(0, 1fr);
+  grid-template-columns: fit-content(52%) minmax(0, 1fr);
+}
+/* After a fall the buttons get one row, which makes room for a longer sentence (AC-M23-53). */
+#ui .result-panel:has(.failure-banner:not([hidden])) {
+  grid-template-columns: fit-content(31%) minmax(0, 1fr);
 }
 #ui .result-left .badge {
   right: -4px;
