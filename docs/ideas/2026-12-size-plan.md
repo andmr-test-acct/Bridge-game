@@ -6,8 +6,8 @@
 | Order | What | Lane | Low | High | Kind | Running total, low | High |
 |---|---|---|---|---|---|---|---|
 | 0 | `main` today | | | | M | 454,938 | 454,938 |
-| 1 | Clear and honest | Campaign | 3,000 | 4,500 | R | 457,938 | 459,438 |
-| 2 | Force Analysis, simple view (option B) | Campaign | 3,000 | 5,000 | R ² | 460,938 | 464,438 |
+| 1 | Clear and honest (built) | Campaign | 4,238 | 4,238 | M | 459,176 | 459,176 |
+| 2 | Force Analysis, simple view | Campaign | 10,301 | 10,500 | R ² | 469,477 | 469,676 |
 | 3 | Toolbar (no design yet; the user is working on it) | Campaign | 1,000 | 1,500 | G | 461,938 | 465,938 |
 | 4 | **M18c** | Campaign | 15,600 | 15,600 | E | **477,538** | **481,538** |
 | 5 | Phase 1: engine, earthquake, Destroy it, results | Sandbox | 26,000 | 38,000 | E | 503,538 | 519,538 |
@@ -24,7 +24,9 @@
 | | *Sandbox clean-up, any time* | Sandbox | *−3,000* | *−1,000* | E | | |
 
 ¹ The sandbox's estimates from its second design round (2026-12-25; none measured). They're **not** in Phase 1's figure. Its full accessibility work is only partly counted. The load key (300 to 800) is counted once, in row 2. The clean-up hasn't started.
-² The mock-up with both options in it was 4,993 bytes bigger than today, with some things left out. M17b has no figure from anyone, so ours is a guess.
+² Measured from a complete rough version that passes its tests (27ee09c), alone and with Clear and honest's build. The first figure, 5,000, came from a mock-up with things left out. M17b has no figure from anyone, so ours is a guess.
+
+> **New on 2026-12-25: rows 1 and 2 are measured, and rows 3 onwards aren't redone yet.** Add about 5,200 to 8,500 to their running totals. Force Analysis costs about 10,300, not 5,000. Both features together make 469,477, so **the toolbar is now the first thing that goes over 470,000, not M18c**. The points below were written before this.
 
 ## What it says
 - **Clear and honest, Force Analysis and the toolbar fit** under today's limit, even at the high figures (465,938).
