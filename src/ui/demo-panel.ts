@@ -20,7 +20,7 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
   const card = document.createElement('div');
   card.className = 'demo-card';
   card.dataset.testid = 'demo';
-  card.innerHTML = `<button data-testid=demo-skip>${WORDS.skip}</button><h2>${WORDS.demoTitle}</h2><div role=status></div><canvas></canvas><div class=demo-row><button data-testid=demo-back>${WORDS.back}</button><span data-testid=demo-dots aria-hidden=true></span><button data-testid=demo-again>${WORDS.playAgain}</button><button class=primary data-testid=demo-next>${WORDS.next}</button><button class=primary data-testid=demo-done>${WORDS.startBuilding}</button></div>`;
+  card.innerHTML = `<button data-testid=demo-skip>${WORDS.skip}</button><h2>${WORDS.demoTitle}</h2><div role=status></div><canvas></canvas><div class=demo-row><button data-testid=demo-back>${WORDS.back}</button><span data-testid=demo-dots aria-hidden=true><i></i><i></i><i></i></span><button data-testid=demo-again>${WORDS.playAgain}</button><button class=primary data-testid=demo-next>${WORDS.next}</button><button class=primary data-testid=demo-done>${WORDS.startBuilding}</button></div>`;
   const [skip, , words, , row] = card.children as unknown as HTMLElement[];
   const [back, dots, again, next, done] = row.children as unknown as HTMLElement[];
   const canvas = card.querySelector('canvas')!;
@@ -33,12 +33,13 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
   /** The part you're on. */
   let page = 0;
   let part = -1;
-  /** Outline the button of this part, or none, and say its words once. */
+  /** Outline the button of this part, or none, fill in its dot, and say its words once. */
   const turnTo = (to: number) => {
     if (to === part) return;
     part = to;
     WORDS.demo.forEach(({ title, text, control }, i) => {
       root.querySelector(`[data-testid=${control}]`)!.toggleAttribute('data-point', i === to);
+      dots.children[i].classList.toggle('on', i === to);
       if (i === to) words.innerHTML = `<b>${title}</b><p>${bold(demoFor(text, game.builder.pointerType))}</p>`;
     });
   };
@@ -64,7 +65,6 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
     see(skip, page < 2);
     next.hidden = page > 1;
     done.hidden = page < 2;
-    dots.innerHTML = [0, 1, 2].map((i) => `<i${i === page ? ' class=on' : ''}></i>`).join('');
     const { clientWidth: w, clientHeight: h } = canvas;
     const dpr = devicePixelRatio;
     canvas.width = w * dpr;

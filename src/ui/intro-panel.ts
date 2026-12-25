@@ -29,7 +29,7 @@ export interface IntroPanel {
 export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera): IntroPanel {
   const box = document.createElement('div');
   box.innerHTML =
-    `<button data-testid=intro-again>${WORDS.again}</button><div class=intro-card data-testid=intro-card></div>${['badge', 'unlock'].map((id) => `<div class="intro-card party" data-testid=${id}-card></div>`).join('')}` +
+    `<button data-testid=intro-again>${WORDS.again}</button><div class=intro-card data-testid=intro-card></div><div class="intro-card party" data-testid=badge-card></div><div class="intro-card party" data-testid=unlock-card></div>` +
     '<div class="message discovery" data-testid=discovery></div><div class=burst data-testid=discovery-burst><svg viewBox="0 0 60 60"><path d="M30 14V2M30 46V58M14 30H2M46 30H58M19 19L10 10M41 41L50 50M41 19L50 10M19 41L10 50"/></svg></div><div class=support-card data-testid=support-card></div><div></div><div class=intro-card data-testid=hint-offer></div>';
   const [again, card, medal, unlock, discovery, burst, support, rings, offer] = box.children as unknown as HTMLElement[];
   leftRail(root).append(again);
@@ -57,7 +57,7 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera): 
 
   /** A card for something earned: its picture, and paper confetti along its edges. */
   const party = (picture: string, { title, text }: { title: string; text: string }) =>
-    Array.from({ length: 24 }, (_, i) => `<s style="left:${3 + ((i * 41) % 94)}%;${i % 2 ? 'top' : 'bottom'}:${4 + ((i * 5) % 9)}px;background:${CONFETTI_COLOURS[i % 4]};rotate:${i * 47}deg"></s>`).join('') +
+    Array.from({ length: 24 }, (_, i) => `<s style="left:${3 + ((i * 41) % 94)}%;${i % 2 ? 'top' : 'bottom'}:${4 + ((i * 5) % 9)}px;background:${CONFETTI_COLOURS[i % 3]};rotate:${i * 47}deg"></s>`).join('') +
     `${picture}<div><b>${title}</b><p>${text}</p></div>`;
   /** What the last celebration was for: each is once. */
   let cheered: unknown[] = [];

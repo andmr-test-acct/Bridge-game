@@ -1039,11 +1039,6 @@
   z-index: 16;
 }
 
-#ui .result-panel h2 {
-  margin: 0;
-}
-
-
 #ui .result-thresholds {
   color: var(--muted);
   font-size: 13px;
@@ -1602,10 +1597,6 @@
   padding: 3px 7px;
 }
 
-#ui .result-panel h2 {
-  font-size: 16px;
-}
-
 #ui .result-stars {
   display: inline-flex;
   align-items: center;
@@ -2147,6 +2138,8 @@
   gap: 0;
 }
 #ui .result-panel h2 {
+  margin: 0;
+  font-size: 16px;
   line-height: 1.2;
 }
 
@@ -2154,7 +2147,8 @@
 #ui .intro-card { display: flex; align-items: center; gap: 14px; width: fit-content; max-width: 720px; }
 /* Something earned (AC-M23-24 to 26): rays from behind the picture, paper confetti along the edges, and what falls over the scene. */
 #ui .intro-card.party { max-width: 700px; padding: 12px 22px; gap: 20px; border: 3px solid var(--ink); background: radial-gradient(circle at 81px 50%, #0000 90px, #fff3c4 250px), repeating-conic-gradient(at 81px 50%, #ffe08a 0 9deg, #fff3c4 0 18deg); }
-#ui .party b { font-size: 23px; line-height: 1.2; }
+#ui .party b { font-size: 21px; }
+#ui .party div { position: relative; }
 #ui .party .badge { position: static; flex: none; width: 118px; height: 118px; }
 #ui .party .badge svg { width: 100%; border: 0; background: none; }
 #ui .party s { position: absolute; width: 11px; height: 5px; }
