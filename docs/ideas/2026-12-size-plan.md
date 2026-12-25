@@ -1,7 +1,7 @@
 # One size plan for both lanes
 
 **Proposal, 2026-12-25. Kept by the campaign coordinator; refreshed after every merge.** Bytes of the single offline file. Limit today: **470,000** (`tests/support/size.ts`).
-**How it's measured:** `main` 9209742, `npm run build:single`. *M* = measured, *R* = a rough working version, *E* = estimate from a trial or a plan, *G* = a guess, nothing to go on yet.
+**How it's measured:** `main` 9209742 for row 0 and 3deb568 (459,289, row 1 merged) since, `npm run build:single`. *M* = measured, *R* = a rough working version, *E* = estimate from a trial or a plan, *G* = a guess, nothing to go on yet.
 
 | Order | What | Lane | Low | High | Kind | Running total, low | High |
 |---|---|---|---|---|---|---|---|
