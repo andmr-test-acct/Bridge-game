@@ -24,11 +24,11 @@ import type { DesignJson } from '../../m17/support/engineer';
 import { triangles } from './fix';
 import type { FixGame } from './fix-game';
 import { openOn, run, type Setup } from './game';
-import type { ForcesInfo, ForcesView } from './forces-words';
+import type { ForcesInfo, ForcesView, NearLimit } from './forces-words';
 
 export * from './forces-words';
 export type ForcesGame = Omit<FixGame, 'analysis'> & Game & { analysis: Game['analysis'] & { view: ForcesView; setView(v: ForcesView): void; forces(): ForcesInfo | null } };
-export type NearMember = DrawnMember & { nearLimit: null | { kind: 'stripes' | 'dashes'; colour: string; alpha: number } };
+export type NearMember = DrawnMember & NearLimit;
 
 export const LEVELS = ALL_LEVELS as readonly LevelSpec[];
 export const levelOf = (id: string) => LEVELS.find((l) => l.id === id)!;

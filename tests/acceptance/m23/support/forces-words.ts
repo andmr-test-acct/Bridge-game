@@ -14,6 +14,10 @@ export interface ForcesInfo {
   share: number | null;
   moving: boolean;
 }
+export interface NearLimit {
+  nearLimit: null | { kind: 'stripes' | 'dashes'; colour: string; alpha: number };
+}
+
 export const FORCES_KEY = 'bridge-game.forces';
 export const W = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m23/forces-words.json'), 'utf8')) as {
   strip: { name: string; views: Record<ForcesView, string>; close: string };
