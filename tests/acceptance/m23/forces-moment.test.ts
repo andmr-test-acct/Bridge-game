@@ -1,10 +1,7 @@
 // From your test or Estimate: Force Analysis shows what the test recorded, never a worked-out version of it, until the bridge changes (AC-M23-65, 67).
 // Logic only. Contract: support/forces.ts, slice B. Whether a piece was pulled isn't kept today: how to keep it is the build's choice. Here the
 // truth comes from running the same test again, frame by frame.
-//
-// Left out, because the criteria's words don't fit (asked 2026-12-25, tests/m23-updates/README.md): a bridge that breaks in the test's first instant, with
-// nothing recorded; a piece picked when a support gave way; a support picked and then a change; a moment from the test of a bridge the estimate can't
-// measure (Cable stays' wrong attempt).
+// "AC-M23-67, revised" and the like: the five gaps found while writing these tests, which the user agreed on 2026-12-25.
 import { describe, expect, it } from 'vitest';
 import type { LevelSpec } from '../../../src/core/level';
 import { choiceVehicles, vehicleWord } from '../../../src/core/vehicles';
@@ -93,10 +90,12 @@ describe('AC-M23-67: From your test', () => {
       if (c.id === 'heavy-river') expect(ways, 'fixture check: and other ways').toBeGreaterThan(3);
     });
 
-  it('AC-M23-67: the test’s own numbers, not the same moment worked out: they differ, and the strip has the test’s', () => {
-    let [bands, shares] = [0, 0];
+  it('AC-M23-67: the test’s own numbers, to the last digit, not the same moment worked out, nor the frame after the break', () => {
+    let [bands, shares, after] = [0, 0, 0];
     for (const c of CASES.slice(0, 6)) {
-      const { game, result, truth } = played.get(c.name)!();
+      const { game, result, frame, truth } = played.get(c.name)!();
+      const next = createSimulation(levelOf(c.id), c.design as never);
+      for (let i = 0; i <= frame; i++) next.step();
       // All the forces is at the same moment, worked out: its slider is where the vehicle was.
       game.analysis.setView('all');
       const { vehiclePosition: s, loadCase } = game.analysis;
@@ -107,13 +106,14 @@ describe('AC-M23-67: From your test', () => {
         const u = truth(m.id).utilisation;
         bands += +(stressBand(worked[m.id].utilisation) !== stressBand(u));
         shares += +(Math.abs(worked[m.id].utilisation - u) > 0.01);
+        after += +(stressBand(next.member(m.id).utilisation) !== stressBand(u));
         if (m.id === result.failure!.memberId) continue;
         pick(game, m.id);
         leave(game);
         expect(forces(game).share, `${c.name}, ${m.id}`).toBeCloseTo(u, 9);
       }
     }
-    expect([bands > 0, shares > 3], `fixture check: ${bands} with another colour, ${shares} more than 1% apart`).toEqual([true, true]);
+    expect([bands > 0, shares > 3, after > 5], `fixture check: worked out, ${bands} with another colour and ${shares} more than 1% apart; a frame later, ${after} with another colour`).toEqual([true, true, true]);
   });
 });
 
@@ -143,12 +143,96 @@ describe('AC-M23-65: the words, from your test', () => {
     expect([...seen].sort(), 'fixture check').toEqual(['pulled', 'squeezed']);
   });
 
-  it('AC-M23-65: the support that gave way', () => {
-    for (const name of ['a support', 'a support, with pieces near their limit']) {
-      const { game } = played.get(name)!();
-      expect(said(game), name).toEqual([W.hard.support[0], fill(W.hard.support[1], { vehicle: 'truck' })]);
+  it('AC-M23-65: the support that gave way, and every piece: what it was doing "when the support gave way"', () => {
+    for (const c of CASES.filter((x) => x.name.startsWith('a support'))) {
+      const { game, truth } = played.get(c.name)!();
+      const words = [W.hard.support[0], fill(W.hard.support[1], { vehicle: 'truck' })];
+      expect(said(game), c.name).toEqual(words);
       expect(forces(game).picked!.kind).toBe('anchor');
+      game.analysis.setView('pull');
+      expect(forces(game), 'the same in the other view').toMatchObject({ source: 'test', picked: { kind: 'anchor' }, share: null });
+      game.analysis.setView('hard');
+      expect(said(game), c.name).toEqual(words);
+      for (const m of c.design.members) {
+        const { utilisation, state } = truth(m.id);
+        pick(game, m.id);
+        leave(game);
+        expect(said(game), `${c.name}, ${m.id}`).toEqual([fill(W.hard.piece, { n: Math.round(100 * utilisation) }), fill(W.hard.testSupport, { how: HOW[state as 'tension'] })]);
+      }
     }
+  });
+
+  it('AC-M23-65: two trucks: on an estimate "the trucks drive across"; from the test, the leading one', () => {
+    const c = CASES.find((x) => x.convoy)!;
+    const { game, level } = played.get(c.name)!();
+    expect(said(game)[1]).toMatch(/ The truck is where it was at that moment\.$/);
+    game.analysis.toggle();
+    game.analysis.toggle();
+    const { members } = analyseDesign(level, c.design as never, { loadCase: 'envelope' });
+    const seen = [0, 0];
+    for (const m of c.design.members) {
+      pick(game, m.id);
+      leave(game);
+      const { utilisation: u, state } = members[m.id];
+      seen[+(u > 1)]++;
+      expect(said(game)[1], m.id).toBe(fill(W.hard.trucks[+(u > 1)], { how: HOW[state as 'tension'] }));
+    }
+    expect(seen.every((n) => n > 0), `fixture check: ${seen}`).toBe(true);
+  });
+});
+
+describe('AC-M23-67: when the test’s moment isn’t the whole story', () => {
+  it('AC-M23-67: it breaks the instant the test starts, with no forces from before: Estimate, with the piece that broke picked', () => {
+    for (const [id, design] of [['wider-gap', wrong('wider-gap')], ['stone-arch', wrong('stone-arch')], ['stone-viaduct', wrong('stone-viaduct')], [STEEL, triangles(levelOf(STEEL), 0.5, 'wood')]] as const) {
+      const { game } = at(id);
+      const { failure } = openFromTest(game, design);
+      expect(failure!.memberId, `${id}: fixture check`).toBeTruthy();
+      expect(forces(game), id).toMatchObject({ view: 'hard', source: 'estimate', picked: { kind: 'member', id: failure!.memberId } });
+      const { utilisation: u, state } = analyseDesign(levelOf(id), design as never, { loadCase: 'envelope' }).members[failure!.memberId!];
+      expect(u, `${id}: fixture check`).toBeGreaterThan(1);
+      expect(said(game), id).toEqual([fill(W.hard.piece, { n: Math.round(100 * u) }), fill(W.hard.over, { how: HOW[state as 'tension'], vehicle: 'car' })]);
+      expect(drawn(game).some((m) => m.nearLimit), `${id}: the estimate’s own stripes`).toBe(true);
+    }
+  });
+
+  it('AC-M23-67: the same when a support gave way at once: Estimate, with nothing picked', () => {
+    const { game } = at('last-crossing');
+    const { failure } = openFromTest(game, wrong('last-crossing'));
+    expect([failure!.memberId, failure!.anchorId], 'fixture check').toEqual([null, 'A1']);
+    expect(forces(game)).toMatchObject({ view: 'hard', source: 'estimate', picked: null });
+    expect(said(game)[0]).toBe(W.hard.none.title);
+  });
+
+  it('AC-M23-70: a real moment, of a bridge the estimate finds can move: From your test first; the message at the first change, and at once under All the forces', () => {
+    const { game } = at(CABLES);
+    const { failure } = openFromTest(game, wrong(CABLES));
+    expect(analyseDesign(levelOf(CABLES), wrong(CABLES) as never, { loadCase: 'envelope' }).stable, 'fixture check').toBe(false);
+    expect(forces(game)).toMatchObject({ view: 'hard', source: 'test', moving: false, picked: { kind: 'member', id: failure!.memberId } });
+    expect(said(game)).toEqual([W.hard.broke[0], fill(W.hard.broke[1], { how: 'pulled', vehicle: 'truck' })]);
+    const colours = drawn(game).map((m) => m.fill);
+    for (const [colour, n] of [[STRESS_COLOURS.warn, 8], ['#9e9e9e', 4]] as const) expect(colours.filter((c) => c === colour), colour).toHaveLength(n);
+    expect(drawnVehicles(game, camera(), 'fa')).toHaveLength(1);
+    const slack = drawn(game).find((m) => m.dash.length)!;
+    pick(game, slack.id!);
+    leave(game);
+    expect([slack.material, slack.nearLimit, ...said(game)], 'a cable that went slack').toEqual(['cable', null, ...W.loose]);
+    game.analysis.setView('all');
+    expect([forces(game).moving, said(game)[0]]).toEqual([true, W.moving.title]);
+    game.analysis.setView('pull');
+    expect(forces(game), 'and back').toMatchObject({ source: 'test', moving: false });
+    game.editor.setMemberMaterial('M9', 'steel');
+    expect([forces(game).moving, forces(game).source, said(game)[0]], 'the first change').toEqual([true, null, W.moving.title]);
+  });
+
+  it('AC-M23-68: a support that’s picked is let go at the first change', () => {
+    const { game } = played.get('a support')!();
+    expect(forces(game).picked!.kind, 'fixture check').toBe('anchor');
+    expect(game.editor.setMemberMaterial('M15', 'steel').ok || game.editor.deleteMember('M15').ok, 'fixture check: a change').toBe(true);
+    expect(forces(game).picked).toBeNull();
+    if (!forces(game).moving) expect([forces(game).source, said(game)[0]]).toEqual(['estimate', W.hard.none.title]);
+    game.builder.undo();
+    expect(forces(game), 'nor back with Undo').toMatchObject({ source: 'estimate', picked: null });
+    expect(said(game)[0]).toBe(W.hard.none.title);
   });
 });
 

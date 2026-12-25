@@ -22,7 +22,7 @@ export const FORCES_KEY = 'bridge-game.forces';
 export const W = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m23/forces-words.json'), 'utf8')) as {
   strip: { name: string; views: Record<ForcesView, string>; close: string };
   source: { test: string; estimate: string };
-  hard: { key: Record<string, string>; none: { title: string; mouse: string; touch: string }; piece: string; estimate: string; over: string; broke: [string, string]; test: string; support: [string, string] };
+  hard: { key: Record<string, string>; none: { title: string; mouse: string; touch: string }; piece: string; estimate: string; over: string; trucks: [string, string]; broke: [string, string]; test: string; testSupport: string; support: [string, string] };
   loose: [string, string];
   pull: { key: Record<string, string>; none: [string, string]; compression: [string, string]; tension: [string, string]; stone: string };
   moving: { title: string; one: string; more: string };

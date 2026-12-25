@@ -6,9 +6,11 @@
     "none": { "title": "How hard is each piece working?", "mouse": "Point at a piece to see.", "touch": "Tap a piece to see." },
     "piece": "This piece: {n}% of its limit",
     "estimate": "It's {how}. That's the most it has to take as the {vehicle} drives across.",
+    "trucks": ["It's {how}. That's the most it has to take as the trucks drive across.", "It's {how}. That's more than it can take as the trucks drive across."],
     "over": "It's {how}. That's more than it can take as the {vehicle} drives across.",
     "broke": ["This piece reached its limit and broke", "It was being {how}. The {vehicle} is where it was at that moment."],
     "test": "It was being {how} when the first piece broke.",
+    "testSupport": "It was being {how} when the support gave way.",
     "support": ["This support reached its limit", "The {vehicle} is where it was at that moment."]
   },
   "loose": ["This piece is loose", "It isn't carrying anything here."],
