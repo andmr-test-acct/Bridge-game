@@ -25,6 +25,37 @@ index 4006d04..9cf64d5 100644
    for (const b of ['result-back', 'result-next', 'result-levels']) await expect(byTestId(page, b)).toBeVisible();
    await expect(byTestId(page, 'scene-canvas')).toBeVisible();
  });
+diff --git a/tests/acceptance/m13/cards.spec.ts b/tests/acceptance/m13/cards.spec.ts
+index dee3a91..24b0050 100644
+--- a/tests/acceptance/m13/cards.spec.ts
++++ b/tests/acceptance/m13/cards.spec.ts
+@@ -50,16 +50,15 @@ async function expectSelectable(page: Page, l: Locator, what: string) {
+   await l.first().click({ clickCount: 3 });
+   const sel = await page.evaluate(() => window.getSelection()?.toString() ?? '');
+   const text = (await l.first().innerText()) ?? '';
+-  // M20b revision: each star target has its own line (AC-M20-34), and a triple click selects one line.
+-  if (what === 'result-thresholds') expect(text.split('\n').map(norm), `${what}: selecting it gives one of its lines`).toContain(norm(sel));
+-  else expect(norm(sel), `${what}: selecting it gives its text`).toBe(norm(text));
++  expect(norm(sel), `${what}: selecting it gives its text`).toBe(norm(text));
+   await page.evaluate(() => window.getSelection()?.removeAllRanges());
+ }
+ 
+ test('AC-M13-21: the strip’s text and the result panel’s text can be selected', async ({ page }) => {
+   test.setTimeout(90_000);
+   await failFixture(page, build.url(), 'long-wood-strut');
+-  for (const id of ['result-level', 'result-status', 'result-cost', 'result-thresholds', 'failure-banner']) await expectSelectable(page, byTestId(page, id), id);
++  // M23 revision (Clear and honest): there's no star target after a fall (AC-M23-58), so it's checked after a pass, below.
++  for (const id of ['result-level', 'result-status', 'result-cost', 'failure-banner']) await expectSelectable(page, byTestId(page, id), id);
+   await openFix(page);
+   await physicsText(page);
+   for (const id of ['fix-title', 'fix-text']) await expectSelectable(page, byTestId(page, id), id);
+@@ -95,5 +94,5 @@ test('AC-M13-21: hints, Why this works, the level note and the result’s help l
+ 
+   await loadSolution(page);
+   await runTest(page);
+-  for (const id of ['result-assisted', 'result-hints']) await expectSelectable(page, byTestId(page, id), id);
++  for (const id of ['result-assisted', 'result-hints', 'result-thresholds']) await expectSelectable(page, byTestId(page, id), id);
+ });
 diff --git a/tests/acceptance/m17/engineer-text.test.ts b/tests/acceptance/m17/engineer-text.test.ts
 index f006674..017b6b3 100644
 --- a/tests/acceptance/m17/engineer-text.test.ts
@@ -201,6 +232,20 @@ index 4e26218..d174b41 100644
      }
    });
  });
+diff --git a/tests/acceptance/m18/train.test.ts b/tests/acceptance/m18/train.test.ts
+index 5c9afd3..3a7f4ae 100644
+--- a/tests/acceptance/m18/train.test.ts
++++ b/tests/acceptance/m18/train.test.ts
+@@ -178,7 +178,8 @@ describe('AC-M18-23: "the train" in the result, the banner, the margin message a
+     const short = resultOf(shortRoad());
+     expect([short.vehicle, short.banner]).toEqual(['train', 'The train fell into the gap.']);
+     const loose = resultOf(roadOnly());
+-    expect(loose.banner).toBe('The train was left hanging off the edge.');
++    // M23 revision (Clear and honest, AC-M23-53): nothing broke and it folded, so that comes first.
++    expect(loose.banner).toBe('Your bridge folded. The train was left hanging off the edge.');
+   });
+ 
+   it('AC-M18-23: the margin message reads "the train fell into the gap (… when the train was at 67% of the span.)" for the 2 m box, and names the train for the wrong attempt', () => {
 diff --git a/tests/acceptance/m20/win-panel.spec.ts b/tests/acceptance/m20/win-panel.spec.ts
 index f01e9d3..444c831 100644
 --- a/tests/acceptance/m20/win-panel.spec.ts
