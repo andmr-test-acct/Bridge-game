@@ -148,7 +148,7 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
 
 ## The rest
 
-- **AC-M20-25** `[Browser]` (section 7; AC-M19-17, 18, 21). **The guide and the cards still point at the right place.**
+- **AC-M20-25** `[Browser]` (section 7; AC-M19-17, 18, 21). **The guide and the cards still point at the right place.** *Revised 2026-12-25 (the user's play-test of M23): a text may name "Escape", as the demo does (AC-M23-21).*
   - In every step of the guide, the outlined button is the one the card names, at both row heights. Its whole outline is visible (it reaches 5 px beyond the button) and isn't cut off by the edge of the bar.
   - Checked for each button the guide outlines in the toolbar: Lay road, Test, Wood, Build, Select, Force Analysis, and Cancel by touch.
   - The guide's card covers no toolbar button and no mark on the bridge, at the four main sizes.

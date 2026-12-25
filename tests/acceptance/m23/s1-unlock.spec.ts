@@ -6,18 +6,22 @@ import { drawnStructure } from '../../support/hook-m14';
 import { drawnPiers } from '../../support/hook-m16';
 import { drawnVehicles } from '../../support/hook-m14b';
 import { useDesign } from '../../support/loop';
-import { kept, RIVER, savedRecord } from '../m17/support/engineer';
+import { kept, RIVER, savedRecord, withPosts } from '../m17/support/engineer';
 import { engineerLine } from '../m17/support/panel';
 import { focused, toResult } from '../m20/support/test-run';
 import { contextOf, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, type Box, type View } from '../m20/support/toolbar';
 import { box, covers, cutOffIn, firstShown, freeRect, inside, moving, openLevelAs, untilShown, wait, watchFirstShown, words } from './support/page';
-import { CARDS, WORDS } from './support/words';
+import { FIXES } from './support/words';
 
+// Revised 2026-12-25 (the user's play-test: AC-M23-24 and 25): new words, and after the badge's card. The bridges here are dearer than the engineer's, so that the unlock
+// comes by itself, except where the badge's card is closed first. The two together are fixes-cards.spec.ts.
 const build = useTestBuild();
+/** Three stars and no badge: a post or two more. */
+const dearer = (id: string) => withPosts(kept(id), id === RIVER ? [['J2', 0, -2], ['J2', 1.25, -1]] : [['J2', 0, -1]]);
 const GAP = 'wider-gap';
 /** Slice 2 gives Wider gap a demo and a card of its own; they aren't what's tested here. */
 const SEEN = `demo,${GAP},${RIVER}`;
-const NEXT = { [GAP]: 'stronger-stuff', [RIVER]: 'cable-stays' } as const;
+const NEXT = { [GAP]: 'steel', [RIVER]: 'cable' } as const;
 
 /** Everything the card mustn't cover: the pieces, the vehicles, the piers bought and the result panel. */
 async function inTheWay(page: Page): Promise<[string, Box][]> {
@@ -43,12 +47,12 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
       for (const id of [GAP, RIVER] as const) {
         // With the engineer's line and two hints used, the panel is at its tallest here.
         await openLevelAs(page, build.url(), view, id, { levels: { [id]: savedRecord(0, null, null, 2) }, seen: SEEN });
-        await useDesign(page, kept(id));
+        await useDesign(page, dearer(id));
         await toResult(page, view);
         await expect(engineerLine(page), 'fixture check').toBeVisible();
         await expect(byTestId(page, 'result-hints'), 'fixture check').toHaveText('Hints used: 2 of 4');
         await untilShown(page, 'unlock-card');
-        expect(await words(page, 'unlock-card'), id).toBe(`${WORDS.unlocked} ${CARDS[NEXT[id]].title} ${WORDS.earned}`);
+        expect(await words(page, 'unlock-card'), id).toBe(`${FIXES.earned[NEXT[id]].title} ${FIXES.earned[NEXT[id]].text}`);
         await expect(byTestId(page, 'unlock-card').locator('svg').first(), 'its picture').toBeVisible();
         expect(await cutOffIn(page, 'unlock-card'), id).toEqual([]);
         const card = await box(page, 'unlock-card');
@@ -72,7 +76,7 @@ test.describe('laptop', () => {
   const passGap = async (page: Page, id: string = GAP) => {
     await watchFirstShown(page, ['result-panel', 'unlock-card']);
     await openLevelAs(page, build.url(), LAPTOP, id, { seen: SEEN });
-    await useDesign(page, kept(id));
+    await useDesign(page, dearer(id));
     await toResult(page, LAPTOP);
   };
   const delay = async (page: Page) => {
@@ -102,7 +106,7 @@ test.describe('laptop', () => {
 
   test('AC-M23-05: Next level works at once, before the card has come: it opens Stronger stuff, whose own card is up and says the same thing no more', async ({ page }) => {
     await openLevelAs(page, build.url(), LAPTOP, GAP, { seen: SEEN });
-    await useDesign(page, kept(GAP));
+    await useDesign(page, dearer(GAP));
     await press(page, LAPTOP, 'test-start');
     await fastForwardUntil(page, () => byTestId(page, 'result-panel').isVisible(), 60_000, 100); // short steps, to stop before the card
     await expect(byTestId(page, 'unlock-card'), 'fixture check: not yet').toBeHidden();

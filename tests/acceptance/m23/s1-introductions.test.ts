@@ -80,8 +80,7 @@ describe('AC-M23-01: anything new has an introduction', () => {
     }
     const rings = (id: string) => [...(intros.find((i) => i.level === id)?.rings ?? [])].sort();
     expect(rings('soft-ground'), 'the two lower supports').toEqual(['A3', 'A4']);
-    expect(rings('river-crossing'), 'one price tag').toHaveLength(1);
-    expect(rings('river-crossing')[0]).toMatch(/^P\d$/);
+    expect(rings('river-crossing'), 'every price tag').toEqual(['P1', 'P2', 'P3']); // Revised 2026-12-25 (the user's play-test: AC-M23-28); was one
     expect(rings('cable-stays'), 'the two high supports').toEqual(['H1', 'H2']);
     for (const i of intros) if (!['soft-ground', 'river-crossing', 'cable-stays'].includes(i.level)) expect(i.rings ?? [], i.level).toEqual([]);
   });

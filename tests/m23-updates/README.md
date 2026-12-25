@@ -84,3 +84,18 @@ The base is `claude/bridge-m17a-build`. The throwaway versions are patches in `d
 - **Not checked:** a real iPad, CI's font hinting, and CI's times with M23 in group a.
 
 *CI time:* 40 browser tests, about a minute here with three workers; the 84 logic tests take about 5 seconds.
+
+## The play-test fixes (2026-12-25, AC-M23-20 to 31)
+The new tests: `fixes-game.test` (the game and the words), `fixes-cards.spec` (the screen), `size-fixes.spec`; the demo's are `s2-demo.spec`. The words are under "fixes" in `tests/fixtures/m23/words.json`. The user approved the criteria, so earlier tests are changed in place, marked "Revised 2026-12-25 (the user's play-test".
+
+| File (`tests/`) | For | What changes |
+|---|---|---|
+| `acceptance/m23/s1-words`, `s1-introductions`, `s1-cards`, `s2-finding` | AC-M23-20, 21, 24, 27, 28 | new words, 140 characters, three rings; Test closes a card; the badge comes before the unlock |
+| `acceptance/m23/s1-card.spec`, `s1-unlock.spec`, `s2-demo.spec` | AC-M23-20, 21, 25, 27, 28 | the same on the screen; `s2-demo.spec` is rewritten for a demo at your pace |
+| `acceptance/m23/size-slice2.spec` | AC-M23-31 | only the overall limit |
+| `acceptance/m17/engineer-text`, `engineers-badge`, `win-panel.spec`, `win-panel-fit.spec`, `support/panel.ts`; `unit/scoring/engineer`; `e2e/wf15-results.spec` | AC-M23-23 (AC-M17-36, 37) | the gap's words, on two lines at most; WF-15 also closes the badge's card |
+| `acceptance/m19/guide-step`, `guide-fixes`, `guide-path.spec`, `guide-panel.spec` | AC-M23-22, 24 (AC-M19-17, 18, 20) | marks 1 m up; the badge's card before the guide's last |
+| `acceptance/m06/result.spec`; `unit/scoring/banner` | AC-M23-30 (AC-M6-14) | the words after a fall |
+| `acceptance/m20/support/toolbar-labels.ts` | AC-M23-21 (AC-M20-25) | "Escape" joins the names a text may use |
+
+**Left to the build:** which pieces count as "flat" or "upright" (1 in 3), and what a wood piece lying along the road is called (the table says "slanted").

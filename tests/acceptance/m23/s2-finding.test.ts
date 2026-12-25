@@ -17,13 +17,13 @@ describe('AC-M23-12: the words of the demo, Level 2’s card, the offer and Help
   it('AC-M23-12: the demo’s three parts and its buttons', () => {
     expect(WORDS.demo.map((d) => [d.title, d.text])).toEqual(SLICE_2.demo);
     expect(WORDS.demo.map((d) => d.control)).toEqual(['mirror-toggle', 'undo', 'redo']);
-    expect({ skip: WORDS.skip, again: WORDS.playAgain, done: WORDS.startBuilding, next: WORDS.next }).toEqual(SLICE_2.demoButtons);
+    expect({ skip: WORDS.skip, back: WORDS.back, again: WORDS.playAgain, done: WORDS.startBuilding, next: WORDS.next }).toEqual(SLICE_2.demoButtons);
   });
 
-  it('AC-M23-12: Level 2’s card, in at most 110 characters, with a picture and nothing to unlock', () => {
+  it('AC-M23-12: Level 2’s card, in at most 140 characters, with a picture and nothing to unlock', () => {
     const card = INTROS.find((i) => i.level === GAP);
     expect({ title: card?.title, unlock: card?.unlock ?? null, text: card?.text }).toEqual(SLICE_2.card[GAP]);
-    expect(card!.text.length).toBeLessThanOrEqual(110);
+    expect(card!.text.length).toBeLessThanOrEqual(140);
     expect(card!.picture).toContain('<svg');
   });
 
@@ -292,7 +292,7 @@ describe('AC-M23-17: one thing at a time', () => {
   /** What's showing, by name. With Help or the demo up, the page hides the Level 1 guide (s2-help.spec.ts). */
   const showing = (g: Slice2Game): string[] => {
     const over = g.helpOpen || g.demoShown;
-    const all = { guide: g.tourShown && !over, demo: g.demoShown, card: !!g.introShown, unlock: !!g.unlock && !g.replay, discovery: !!g.discovery, support: !!g.supportCard, offer: g.offerShown, help: g.helpOpen };
+    const all = { guide: g.tourShown && !over && !g.badgeCard, demo: g.demoShown, card: !!g.introShown, badge: !!g.badgeCard && !g.replay, unlock: !!g.unlock && !g.replay, discovery: !!g.discovery, support: !!g.supportCard, offer: g.offerShown, help: g.helpOpen };
     return Object.entries(all).flatMap(([name, up]) => (up ? [name] : []));
   };
   const select = (g: Slice2Game, at: { x: number; y: number }) => {
@@ -362,9 +362,12 @@ describe('AC-M23-17: one thing at a time', () => {
     expect(showing(game)).toEqual(['guide']);
   });
 
-  it('AC-M23-17: beside a result there’s the unlock and nothing else', () => {
+  // Revised 2026-12-25 (the user's play-test: AC-M23-24): the badge comes first, then the unlock.
+  it('AC-M23-17: beside a result there’s the badge, then the unlock, and nothing else', () => {
     const { game } = on(GAP);
     run(game, kept(GAP));
+    expect(showing(game)).toEqual(['badge']);
+    game.closeBadge();
     expect(showing(game)).toEqual(['unlock']);
     game.setHelp(true);
     expect(showing(game), 'Help has no button there').toEqual(['unlock']);

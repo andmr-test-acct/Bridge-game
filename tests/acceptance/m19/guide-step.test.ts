@@ -36,6 +36,7 @@
 //
 // The designs are in tests/fixtures/m19/, probed (npm run probe -- first-crossing --design …): see road-cards.test.ts for the
 // M19b1 ones. other-shape.json (probed 2026-12-22): $1,690, stable, wins, worst 32%; three road pieces have no triangle.
+// Revised 2026-12-25 (the user's play-test: AC-M23-22): mark 2 is 1 m above the road's middle; it was 1.5 m. Your own joint still takes it.
 import { describe, expect, it } from 'vitest';
 import { parseDesign, type Design } from '../../../src/core/design';
 import { Game } from '../../../src/game';
@@ -326,11 +327,11 @@ describe('AC-M19-18: the numbered marks', () => {
 
   it('AC-M19-18: three marks for the leftmost missing triangle, and the text moves on click by click', () => {
     const bare = step(ROAD_ONLY, FAILED, false, LAYING);
-    expect(marks(bare)).toEqual(['1@0,0 next', '2@1,1.5 later', '3@2,0 later']);
+    expect(marks(bare)).toEqual(['1@0,0 next', '2@1,1 later', '3@2,0 later']);
     expect(bare.note, 'nothing is being laid yet').toBeNull();
 
     const one = step(ROAD_ONLY, FAILED, false, from(0, 0));
-    expect(marks(one)).toEqual(['1@0,0 done', '2@1,1.5 next', '3@2,0 later']);
+    expect(marks(one)).toEqual(['1@0,0 done', '2@1,1 next', '3@2,0 later']);
     expect(one.text).toBe(triangles(2, 0));
 
     const two = step(drawn(FOUR, [[0, 0, 1, 1.5]]), FAILED, false, from(1, 1.5));
@@ -340,10 +341,10 @@ describe('AC-M19-18: the numbered marks', () => {
 
   it('AC-M19-18: the second triangle starts where the first ended, so its 1 is ticked and 2 is next', () => {
     const s = step(ONE, FAILED, false, from(2, 0));
-    expect(marks(s)).toEqual(['1@2,0 done', '2@3,1.5 next', '3@4,0 later']);
+    expect(marks(s)).toEqual(['1@2,0 done', '2@3,1 next', '3@4,0 later']);
     expect(s.text).toBe(triangles(2, 1));
     // Stopped there, it starts afresh at 1.
-    expect(marks(step(ONE, FAILED, false, LAYING))).toEqual(['1@2,0 next', '2@3,1.5 later', '3@4,0 later']);
+    expect(marks(step(ONE, FAILED, false, LAYING))).toEqual(['1@2,0 next', '2@3,1 later', '3@4,0 later']);
   });
 
   it('AC-M19-18: stopped halfway, it picks up from the leg you have, on either side', () => {
@@ -430,7 +431,7 @@ describe('AC-M19-17: strange bridges', () => {
   it('AC-M19-17: a road of eight short pieces counts "of 8", never "8 of 4", with a mark over each piece', () => {
     const s = step(drawn(EIGHT), failed(drawn(EIGHT)), false, LAYING);
     expect(s.text).toBe(triangles(1, 0, 'mouse', 8));
-    expect(marks(s)).toEqual(['1@0,0 next', '2@0.5,1.5 later', '3@1,0 later']);
+    expect(marks(s)).toEqual(['1@0,0 next', '2@0.5,1 later', '3@1,0 later']);
     const all = drawn(EIGHT, EIGHT.flatMap(([a, , b]): Piece[] => [[a, 0, a + 0.5, 1.5], [a + 0.5, 1.5, b, 0]]));
     expect(step(all, null, false, LAYING).text).toBe(tops(1, 'mouse', 8));
   });

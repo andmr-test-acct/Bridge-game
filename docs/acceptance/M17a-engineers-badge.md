@@ -82,7 +82,7 @@ The mock-up adds **2,913 bytes** (418,639 to 421,552), with the rosette and the 
   - A pass with help never earns it, whatever it costs, and never takes it away. Nor does a later, dearer pass.
   - Badges don't change stars, the star count, unlocking, or what Continue opens.
 
-- **AC-M17-36** `[Logic]` + `[Browser]`. **The line in the win panel.** Shown on River crossing (engineer's cost $6,212, ★★★ at $6,520):
+- **AC-M17-36** `[Logic]` + `[Browser]`. **The line in the win panel.** Shown on River crossing (engineer's cost $6,212, ★★★ at $6,520): *Revised 2026-12-25 (the user's play-test of M23): the gap now reads "$180 more than our engineer's bridge. Match it to earn the engineer's badge." (AC-M23-23).*
 
   | The pass | Your best after it | The line |
   |---|---|---|
@@ -99,7 +99,7 @@ The mock-up adds **2,913 bytes** (418,639 to 421,552), with the rosette and the 
   - No line after a loss, over budget, in the sandbox, on a custom level, or in the compact form.
   - It's the same after a trip to the replay and back.
 
-- **AC-M17-37** `[Browser]` (revises AC-M20-34). **It fits, and still clears the piers.**
+- **AC-M17-37** `[Browser]` (revises AC-M20-34). **It fits, and still clears the piers.** *Revised 2026-12-25 (the user's play-test of M23): the gap may take two lines (AC-M23-23).*
   - When the line shows, it takes the place of "★★ at … or less". "★★★ at … or less" stays. Without the line, both targets show, as today.
   - The panel never scrolls, stays within its height limits (AC-M20-34), and covers no part of a pier you've bought, at 1366 × 768, 1280 × 720 and 1024 × 768.
   - Each line stays on one line in the wide test font, with the longest gap ("$1,190 above the engineer's cost").

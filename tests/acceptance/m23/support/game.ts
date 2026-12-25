@@ -50,6 +50,9 @@ export interface Introducing {
   readonly unlock: IntroInfo | null;
   readonly discovery: Vec2 | null;
   readonly supportCard: { id: string; title: string; text: string } | null;
+  readonly introRings: readonly string[];
+  readonly badgeCard: { title: string; text: string; button: string } | null;
+  closeBadge(): void;
 }
 export type NewGame = Game & Introducing;
 
@@ -125,6 +128,20 @@ export function run(game: Game, design: DesignJson): NonNullable<Game['result']>
   game.finishTest();
   return game.result!;
 }
+
+// ---- The play-test fixes ----
+//
+// CONTRACT for the build (AC-M23-20 to 31):
+//   src/learning/demo.ts     PART: the seconds one part takes. demoAt() as before; the page keeps to one part at a time
+//   src/learning/intros.ts   WORDS gains demoTitle, back and badge; demoFor(text, pointerType): the demo's words by touch;
+//     earnedWords(intro): { title, text }   the unlock's card. A material with nothing said about it still has a sentence
+//   src/game.ts              Game gains
+//     badgeCard: { title, text, button } | null   the card for the badge this result earned. Known with the result; the half second is the page's
+//     closeBadge()             its button: the unlock, or the guide's last card, comes next
+//     introRings: string[]     what the card rings now
+//   src/scoring/banner.ts    failureLine(result, vehicles, vehicleName, { members, at: Map of each end's place, road: the level's road height })
+//   src/render/celebration.ts (no DOM)   RAIN_SECONDS, and rain('badge' | material, seconds, width, height): { shape, colour, x, y, turn }[]
+//     shape: 'paper', 'beam' and 'bolt' (steel), 'loop' (cable), 'hat' and 'ribbon' (the badge)
 
 // ---- Slice 2 ----
 //

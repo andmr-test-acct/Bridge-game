@@ -62,7 +62,8 @@ describe('AC-M23-02: when the card shows', () => {
     expect([game.builder.tool, game.builder.material]).toEqual(['select', 'wood']);
   });
 
-  it('AC-M23-02: it’s away during a test, beside a result, in the replay and in Force Analysis, and back afterwards', () => {
+  // Revised 2026-12-25 (the user's play-test: AC-M23-27): pressing Test closes it for good; it used to be back afterwards.
+  it('AC-M23-02: it’s away during a test, beside a result, in the replay and in Force Analysis; back after Force Analysis, but not after a test', () => {
     const { game } = openOn(RIVER);
     game.analysis.setOpen(true);
     expect(up(game), 'Force Analysis').toBeNull();
@@ -80,7 +81,7 @@ describe('AC-M23-02: when the card shows', () => {
     game.closeReplay();
     expect(up(game), 'the result again').toBeNull();
     game.leaveResult('back');
-    expect(up(game), 'Build').toBe(RIVER);
+    expect(up(game), 'Build').toBeNull();
   });
 
   it('AC-M23-02: you can build and undo while it shows', () => {
@@ -151,6 +152,7 @@ describe('AC-M23-02: when the card shows', () => {
 describe('AC-M23-05: when a pass unlocks a material', () => {
   const unlocked = (g: NewGame) => {
     expect('unlock' in g, 'the game says what a result unlocked').toBe(true);
+    if (g.badgeCard) g.closeBadge(); // Revised 2026-12-25 (the user's play-test: AC-M23-24): the badge comes first
     return g.unlock?.unlock ?? null;
   };
 

@@ -1,3 +1,4 @@
+// Revised 2026-12-25 (the user's play-test: AC-M23-21): cards up to 140 characters, new words.
 // M23 slice 1: the words are the approved ones (AC-M23-03), all from tests/fixtures/m23/words.json. Contract: support/game.ts.
 import { describe, expect, it } from 'vitest';
 import { forPointer, INTROS, WORDS as OURS } from '../../../src/learning/intros';
@@ -11,10 +12,10 @@ const note = levelNoteText as (l: Parameters<typeof levelNoteText>[0], pointer?:
 
 describe('AC-M23-03: the words', () => {
   for (const id of CARD_LEVELS)
-    it(`AC-M23-03: ${id}: its card says exactly what was approved, in at most 110 characters, with a picture`, () => {
+    it(`AC-M23-03: ${id}: its card says exactly what was approved, in at most 140 characters, with a picture`, () => {
       const card = INTROS.find((i) => i.level === id);
       expect({ title: card?.title, unlock: card?.unlock ?? null, text: card?.text }).toEqual(CARDS[id]);
-      expect(card!.text.length).toBeLessThanOrEqual(110);
+      expect(card!.text.length).toBeLessThanOrEqual(140);
       expect(card!.picture).toContain('<svg');
     });
 

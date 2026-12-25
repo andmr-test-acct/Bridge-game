@@ -10,6 +10,7 @@ import { box, cameraOf, covers, cutOffIn, freeRect, inside, kNLabels, moving, op
 import { CARD_LEVELS, CARDS, say, WORDS } from './support/words';
 
 const build = useTestBuild();
+// Revised 2026-12-25 (the user's play-test: AC-M23-27 and 28): River crossing rings all three tags (it was one), and Test closes the card.
 const RINGS: Record<string, readonly string[]> = { 'soft-ground': ['A3', 'A4'], 'cable-stays': ['H1', 'H2'] };
 
 for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
@@ -42,9 +43,9 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
         expect(others.filter(([, b]) => covers(c, b)).map(([name]) => name), `${id}: the card covers`).toEqual([]);
 
         const rings = await Promise.all((await byTestId(page, 'intro-ring').all()).map(async (r) => (await r.boundingBox()) as Box));
-        const marked = RINGS[id] ? RINGS[id].map((a) => scene.supports[a]) : id === 'river-crossing' ? Object.values(scene.tags).filter((t) => rings.some((r) => inside(t, r, 1))) : [];
-        expect(rings, `${id}: rings`).toHaveLength(id === 'river-crossing' ? 1 : marked.length);
-        if (id === 'river-crossing') expect(marked, 'the ring is round one price tag').toHaveLength(1);
+        const marked = RINGS[id] ? RINGS[id].map((a) => scene.supports[a]) : id === 'river-crossing' ? Object.values(scene.tags) : [];
+        expect(rings, `${id}: rings`).toHaveLength(marked.length);
+        if (id === 'river-crossing') expect(marked, 'fixture check: the price tags').toHaveLength(3);
         for (const m of marked) expect(rings.filter((r) => inside({ x: m.x + m.width / 2, y: m.y + m.height / 2, width: 0, height: 0 }, r) && inside(r, { x: m.x - 30, y: m.y - 30, width: m.width + 60, height: m.height + 60 })), `${id}: one ring round each`).toHaveLength(1);
         const labels = await kNLabels(page);
         expect(labels, `${id}: fixture check: the labels`).toHaveLength(id === 'soft-ground' ? 4 : 0);
@@ -161,7 +162,8 @@ test.describe('laptop', () => {
     await up(false, 'the replay');
     await byTestId(page, 'replay-close').click();
     await byTestId(page, 'result-back').click();
-    await up(true, 'back in Build');
+    await up(false, 'back in Build: Test closed it');
+    expect(await seenKey(page)).toBe('soft-ground');
   });
 
   test('AC-M23-04: "What’s new here?" makes room again, and with the Stone arch’s grid message both are in view', async ({ page }) => {
