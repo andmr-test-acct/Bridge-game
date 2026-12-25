@@ -17,7 +17,8 @@ function older() {
   return memory;
 }
 
-it('AC-M22-05: the Sandbox button opens the bridge from an older save', () => {
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
+it('AC-M22-05: Free build opens the bridge from an older save', () => {
   const game = newGame(older());
   game.navigate('menu');
   game.openSandbox();
