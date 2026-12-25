@@ -15,7 +15,7 @@ const clamp = (v: number, min: number, max: number): number => Math.max(min, Mat
  * The top left corner for a label of this size: beside `at`, above and to the left of a finger (AC-M12-02), else the first place in the
  * area that covers neither end.
  */
-function besidePiece(w: number, h: number, at: Vec2, from: Vec2, touch: boolean, area: LabelArea): Vec2 {
+export function besidePiece(w: number, h: number, at: Vec2, from: Vec2, touch: boolean, area: LabelArea): Vec2 {
   const gap = touch ? 24 : 14;
   const [left, right, above, below] = [at.x - gap - w, at.x + gap, at.y - gap - h, at.y + gap];
   const corners = touch ? [[left, above], [right, above], [left, below], [right, below]] : [[right, below], [left, below], [right, above], [left, above]];
