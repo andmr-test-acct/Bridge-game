@@ -12,7 +12,7 @@
 - **What every screen says, for 35 failures** (each kind in the diagnosis table, and every level's wrong attempt). In 17 of the 30 where a vehicle left the road, it was left hanging, and **the bar says "a vehicle fell" all 17 times.** The result's sentence is right each time.
 - Two more mismatches, which no review mentioned. With **a slack cable** (level 6), the result blames a broken wood piece, Try this blames the cable, and Where outlines the wood. When **nothing broke** (stuck, or out of time), Where says "Look for the reddest pieces", but red in Force Analysis means squeezed, and with nothing broken it doesn't show the cause.
 - **By touch there's no preview,** so a price beside the pointer never shows to someone who taps. It shows while dragging.
-- **All six together: +3,025 bytes** (457,963 against 454,938), roughly built. They fit at 1366 × 768 and 1024 × 768; the result panel gets no taller.
+- **All six together: +3,025 bytes** (457,963 against 454,938), roughly built. They fit at 1366 × 768 and 1024 × 768 in the states tried. The result panel stayed within its limits there; its tallest M17 state is still to measure.
 
 ## Conventions
 Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the wide test font. {vehicle} is the car, the truck, the train and so on. New test ID: none, except where one is named.
@@ -125,7 +125,7 @@ Only with your agreement; each would then be marked "*Revised (date, reason)*".
 | *Looked at, no change:* AC-M23-23, 45 (the outline rule), 48; AC-M8-04; AC-M23-16 (the offer after three falls) | |
 
 ## Tests this would change
-Found by running today's tests on the rough version: the unit, integration and M8, M9, M17, M19, M20 and M23 logic tests (1,629 of 1,646 pass), and the browser tests for placing, the results, Help, Help me fix it and the cards. Not run: the rest of the browser tests.
+Found by running today's tests on the rough version: the unit, integration and M8, M9, M17, M19, M20 and M23 logic tests (1,629 of 1,646 pass), and the browser tests for placing, the results, Help, Help me fix it and the cards. Not run: the rest of the browser tests, and the last few in `m23/fixes-cards.spec.ts` (buying piers, AC-M23-22, 28 and 29), which were cut short when the rough version was deleted.
 
 | Tests | Why |
 |---|---|
@@ -135,7 +135,7 @@ Found by running today's tests on the rough version: the unit, integration and M
 | `m23/fixes-game.test.ts` (1), `m23/fixes-cards.spec.ts` | "See what's new" |
 | `m23/s2-finding.test.ts` (2) and `fixtures/m23/words.json` | Help |
 | `integration/builder-input.test.ts` (1) | The refusal message |
-| `m20/win-panel.spec.ts` (AC-M20-34's fit, 4 states at each size), `m17/win-panel.spec.ts`, `m17/win-panel-fit.spec.ts`, `m06/result.spec.ts` (AC-M6-13) | They expect two star targets, or the ★★★ one beside the engineer's line. **No height or scrolling limit failed** |
+| `m20/win-panel.spec.ts` (AC-M20-34's fit, 4 states at each size), `m17/win-panel.spec.ts`, `m17/win-panel-fit.spec.ts`, `m06/result.spec.ts` (AC-M6-13) | They expect two star targets, or the ★★★ one beside the engineer's line. In M20's tests the height and scrolling checks come first, and passed in all 12 states. **M17's stopped at the changed words, before their fit checks**, so its tallest state (the longest gap, a pass that opens the collection, 4 hints) isn't measured yet |
 | `m23/s2-help.spec.ts` (AC-M23-34, 35) | The new entry, and the sheet's size |
 | `m12/placing.spec.ts` (AC-M12-07) | Failed only because the rough version cleared the message; with AC-M23-55 as written it shouldn't need changing |
 | `m23/size-help-me-fix.spec.ts` (AC-M23-51) | "Help me fix it" has merged, so its size test checks only the overall limit (`docs/TESTING.md` §6) |
