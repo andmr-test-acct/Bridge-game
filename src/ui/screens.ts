@@ -210,6 +210,8 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       next.hidden = !r.canGoNext;
       if (r.canGoNext) setLabel(next, `Next level: ${game.nextLevelName}`);
       placeActions(r.passed && !!r.card, game.bookAtEnd);
+      // In the sandbox it goes back to the Sandbox screen, not the campaign's levels (AC-S2-09).
+      setText(toLevels, inSandbox(game.place) ? 'Sandbox' : 'Level select');
       setPrimary(r.canGoNext, game.bookAtEnd);
       // Enter goes on to the next level: it has the keyboard focus when the panel appears.
       if (focusedFor !== r) {

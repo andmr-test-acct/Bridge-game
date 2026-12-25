@@ -531,14 +531,14 @@ export class Game {
     this.emit('change');
   }
 
-  /** Leave the result panel. Every way out returns to Build first (AC-M6-13). */
+  /** Leave the result panel. Every way out returns to Build first (AC-M6-13). 'levels' opens the level select, or the Sandbox screen from the sandbox (AC-S2-09). */
   leaveResult(action: 'back' | 'next' | 'levels'): void {
     if (!this.test) return;
     this.cardView = null;
     const canGoNext = this.result?.canGoNext ?? false;
     this.resetTest();
     if (action === 'next' && canGoNext && this.place.kind === 'level') this.openLevel(this.place.index + 1);
-    else if (action === 'levels') this.navigate('levels');
+    else if (action === 'levels') this.navigate(inSandbox(this.place) ? 'sandbox' : 'levels');
   }
 
   // ---- screens and places (AC-M6-06) ----
