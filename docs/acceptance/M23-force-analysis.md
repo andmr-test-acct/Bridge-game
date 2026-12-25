@@ -1,6 +1,6 @@
 # M23: Force Analysis, the simple view first, Acceptance Criteria
 
-**Status: approved by the user, 2026-12-25** (AC-M23-64 to 76, and the four choices at the end), with the changes to earlier criteria listed below; each is now marked in its own file. Next: the failing tests, in their own chat. The build comes after Clear and honest, and waits for the user's go-ahead. Written against `main` at 9209742.
+**Status: approved by the user, 2026-12-25** (AC-M23-64 to 76, and the four choices at the end), and the five gaps the tests chat found, agreed the same day (marked *Revised* in AC-M23-65, 67, 68 and 70), with the changes to earlier criteria listed below; each is now marked in its own file. Next: the failing tests, in their own chat. The build comes after Clear and honest, and waits for the user's go-ahead. Written against `main` at 9209742.
 **From:** `docs/design/force-analysis/options.md`. **Pictures:** [How hard?](../design/force-analysis/16-chosen-how-hard-ipad.jpg), [Pulled or squeezed?](../design/force-analysis/17-chosen-pulled-or-squeezed-ipad.jpg), [a piece picked](../design/force-analysis/03-option-b-ipad.jpg), [All the forces](../design/force-analysis/05-all-the-forces-ipad.jpg), [a bridge that can move](../design/force-analysis/06-bridge-can-move-ipad.jpg). Where a picture and a criterion differ, the criterion wins (see "Where the pictures are out of date").
 
 **Goal:** a new player opens Force Analysis and understands one thing: how hard each piece works. An engineer gets everything they have today, one press away.
@@ -8,7 +8,7 @@
 **Out:** the solver and every number it gives; the toolbar (the user is working on it); disasters (Phase 1 adds its own label); any new way of pointing at the piece to change.
 
 ## What we measured
-- **The moment it broke and the whole crossing are different pictures.** Over 11 wrong attempts, 152 of 491 pieces have another colour in the worst case than they had in the test when the first piece broke. Working out that same moment instead of using the test's own record is wrong for 51 of them. So "From your test" has to use what the test recorded, and the two must never be mixed (AC-M23-67).
+- **The moment it broke and the whole crossing are different pictures.** *Corrected 2026-12-25: the first figures (152 and 51 of 491) came from a script that ran past the break.* In the 7 wrong attempts of 13 that can be compared, 107 of 264 pieces have another colour in the worst case than they had in the test just before the first break. So the two must never be mixed (AC-M23-67). Working out that same moment gives nearly the test's own picture: 1 piece of 264 differs. The frame after the break is wrong for 33. The other 6: 4 break in the first frame, 1 can move, and in 1 nothing breaks.
 - The test records how hard each piece works, but not whether it was pulled or squeezed. The build has to add that.
 - **White stripes need to be 85% white** to reach 3:1 against every colour they sit on. In the sketch they were 72%, which gives 2.8:1 on the test's red. At 85%: red 3.4, squeezed 5.7 or more, pulled 6.5 or more.
 - **Cable is only 3 px wide,** too thin for stripes. White dashes along it read well (tried on Cable stays).
@@ -43,6 +43,7 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
     | A loose piece | This piece is loose | It isn't carrying anything here. |
   - Beside them, a **scale** with the same colours and stripes, a mark at its limit, and a pointer at this piece's share. Past the limit the pointer stops at the scale's end and the title has the number.
   - No kN, piece names, joint names or arrows in this view. Soft supports keep today's labels.
+  - *Revised 2026-12-25 (gaps found while writing the tests; the user agreed):* if a support gave way first, another piece reads "It was being **pulled** when the support gave way." With the two trucks, an estimate ends "as the trucks drive across"; from your test, {vehicle} is the leading one, as in the result.
 
 - **AC-M23-66** `[Logic]` + `[Browser]`. **Stripes mean near its limit, everywhere.**
   - A piece over 90% has white diagonal stripes, 85% white, in the test, the replay, the result's scene, Help me fix it, all three views here and the compare view. No other piece ever has them. They reach at least 3:1 against every colour under them.
@@ -56,9 +57,11 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
   - **Estimate** (a tag with a dashed edge): every other time. It's the worst case over the whole crossing, as today.
   - Any change to the bridge, Undo included, turns From your test into Estimate at once. It doesn't come back until the next test. Closing and opening from the toolbar also gives Estimate.
   - When nothing broke, there's nothing from the test to show: it opens on Estimate with nothing picked.
+  - *Revised 2026-12-25 (gaps found while writing the tests; the user agreed):* when it breaks the instant the test starts, the test has no forces from before the break. Open Force Analysis then opens on Estimate, with the piece that broke picked. If a support gave way, nothing is picked (AC-M23-68).
   - All the forces is always worked out, so there it always says Estimate, with today's line about what it models.
 
 - **AC-M23-68** `[Browser]`. **After a change, it stays on your piece.** Change the picked piece's material or move its joint: it stays picked, and its colour, title and scale follow within 200 ms (AC-M4-15). If you erase it, nothing is picked. **It never moves to another piece by itself.**
+  - *Revised 2026-12-25 (gaps found while writing the tests; the user agreed):* a support that's picked is let go at the first change, so nothing is picked. It keeps today's label.
 
 ## 3. Pulled or squeezed?
 - **AC-M23-69** `[Logic]` + `[Browser]`. **Today's blue and red, explained.**
@@ -73,6 +76,7 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
 - **AC-M23-70** `[Logic]` + `[Browser]` (revises AC-M13-25). **One clear message, in every view.**
   - "**This bridge can move, so nothing can be measured yet**" and "The {n} ringed joints are free to swing. Triangles stop a bridge from moving." *(One: "The ringed joint is free to swing.")*
   - The rings are today's. No colours, stripes, scale, key, tag or vehicle. The other two views are off until it's fixed, then your view comes back by itself.
+  - *Revised 2026-12-25 (gaps found while writing the tests; the user agreed):* when the test has a real moment but the estimate finds that the bridge can move (Cable stays, when its cables go slack), From your test shows first. This message comes at the first change. All the forces shows it straight away.
 
 ## 5. The words elsewhere
 - **AC-M23-71** `[Logic]`. **Nothing explains the old colours.**
