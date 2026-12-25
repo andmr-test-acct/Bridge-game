@@ -57,6 +57,7 @@
   - no text gets selected;
   - no long-press menu or callout appears.
 - **AC-M12-15** `[Browser]`. **Hover has a touch equivalent.** Anything shown on mouse hover in M4 and M5, such as a member's force tooltip, is shown on touch by tapping the member, and dismissed by tapping empty space.
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* in How hard? and Pulled or squeezed? a tap shows the piece in the strip; the tooltip stays in All the forces (AC-M23-65).
   - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* no change. With the Erase tool, a tap removes the piece (no hover preview on touch); the faded preview shows only during a press and hold on a joint (AC-M19-01).
   - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* opening Force Analysis by touch switches to Select, so a tap inspects a piece, and closing it returns your tool (AC-M19-13).
   - *Revised 2026-12-24 (M23; the user agreed): tapping a support or a pier with Select also shows its card (AC-M23-08).*

@@ -129,6 +129,7 @@
     - When the scrubber has keyboard focus, ← and → step one frame, and Home and End go to the first and last frame. These are the range input's own keys.
     - Otherwise the arrow keys pan the camera, as in AC-M12-11. (The first draft used ← and → for stepping, which clashed with this.)
 - **AC-M7-06** `[Browser]` (§5). *Revised 2026-11-21.* **Each frame is drawn as the live run drew it.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the replay and its key show the stripes too (AC-M23-66).
   - Members show the stress colours of AC-M5-15, from that frame's utilisation. `getReplay().members` on frame k is equal to what `getSim().members` was on live frame k: band, colour, utilisation and broken flag.
   - Broken members are drawn as snapped stubs and loose anchors as loose. Vehicles are drawn where their wheels were, including vehicles that are hanging or falling. All of this is as in Test mode.
   - The stress legend from the Test bar is shown in the replay bar.

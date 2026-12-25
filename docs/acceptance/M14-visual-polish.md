@@ -150,6 +150,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
 
 ### Test mode, the replay and Force Analysis
 - **AC-M14-04** `[Logic]` + `[Browser]` (§4, §5; brief §3.7, rule C7; revises nothing in AC-M5-15, AC-M7-06 or AC-M7-10). **The physics colours fill the same shapes.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* on a piece over 90%, white stripes take the place of the material's marks; on cable, white dashes (AC-M23-66).
   - **Test mode and the replay** (`look: 'test'`):
     - `fill` equals the member's stress colour from `getSim().members` (or `getReplay().members` on that frame), and the width, outline and pattern are the Build ones;
     - the detail becomes a neutral overlay: grain and flanges as `#000000` at alpha 0.25, the top strip, top edge and rivets as `#ffffff` at 0.18, cable ticks as `#000000` at 0.30, road's centre dashes as `#ffffff` at 0.5 (check in play-test);

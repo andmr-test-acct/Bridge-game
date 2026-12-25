@@ -208,6 +208,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
 ### Criteria: M19b1, hints, cards and Force Analysis
 
 - **AC-M19-10** `[Logic]` (U3; revises the texts of AC-M8-11, M11 and M16). **The ten main levels' hints are in plain English.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* level 3's second Why? says "striped pieces", not "darkest red pieces" (AC-M23-71).
   - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* level 3's hint 2 has new words, which don't say where the steel goes (AC-M23-63).
   - *Revised 2026-12-24 (M17a; the user agreed), from the build of M17a ([M17a-engineers-badge.md](M17a-engineers-badge.md)):* each main level's file also gains `engineerCost` (AC-M17-34). The check that nothing else changed leaves out that one field.
   - Hints 1 and 2 of each main level read exactly as the approved table in `docs/ideas/m19b-hint-wording.md`, and so do the three level descriptions there *(Q11)*.
@@ -240,6 +241,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - *Revised 2026-12-22 (First crossing's wrong attempt is the road on its own):* that one wrong attempt now gets `bare-road`, not today's card. Every other keeps today's. So AC-M18-12 and AC-M14-28 compare it apart. The user agreed.
   - *Revised 2026-12-23 (the user, M18b2): from M18b2 the two new variants also apply to levels with steel and neither wood nor masonry, saying "steel" (AC-M18-56).*
 - **AC-M19-13** `[Browser]` (U5; revises AC-M12-15 and 18). **Force Analysis tells you how to look at a piece, and looking never changes the bridge.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the prompt is the strip's own text (AC-M23-65). The rules for the tools stay.
   - On a stable bridge with Force Analysis open, `analysis-prompt` reads "Hover over a piece to see how hard it's working." or, after a touch, "Tap a piece to see how hard it's working." It goes once you've inspected one piece, and stays away until the page is reloaded.
   - **By touch,** opening Force Analysis from Build or Erase switches to Select, so a tap inspects. Closing it returns you to the tool you had. By mouse the tool stays, because hovering already works, except that Erase switches to Select. *(Q9.)*
   - **Erase** (`tool-erase` and E) is disabled while Force Analysis is open. Build stays available, so you can still build and watch the forces change (AC-M4-17).
@@ -248,6 +250,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - *Revised 2026-12-22 (play safety, found building; the user agreed):* if you pick a tool while Force Analysis is open (Build, or Select even when it's already on), closing it leaves you on that tool. So Erase never comes back under your next tap unasked. A test run that closes and reopens Force Analysis leaves your tool as it was.
   - *Revised 2026-12-24 (the user's remix play-test; the user agreed):* **you can choose Erase while Force Analysis is open** (`tool-erase` and E). Without it, touch had no way to delete a piece there. Opening Force Analysis from Erase still switches to Select, so looking never changes the bridge; Erase is only on if you pick it. It works as in Build: a tap or click removes the piece, the forces change, and Undo brings it back. Choosing Erase again goes back to the tool before it. The "Tap a piece" prompt is hidden while Erase is on. Closing Force Analysis leaves you on Erase, as for any tool you pick.
 - **AC-M19-14** `[Browser]` (U5; revises AC-M4-21, AC-M13-16). **The colours are explained in plain words.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* these words go with Pulled or squeezed? and All the forces (AC-M23-69, 72). Force Analysis opens on How hard?.
   - The legend reads "Blue: being pulled · Red: being squeezed · Grey: loose". Its title gives the terms: "Pulled is tension, squeezed is compression, loose is slack."
   - The member tooltip reads, for example, "M14: squeezed 21.9 kN · can take 61.7 kN · 36% used".
   - Force Analysis opens on **% of capacity** *(Q5)*. The mode is still kept for the session.
@@ -261,6 +264,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
 ### Criteria: M19b2, the guided Level 1
 
 - **AC-M19-17** `[Logic]` (U1). **The guide's steps follow the bridge you have.** A DOM-free `guideStep(design, lastResult, inspected, pointer, now)` returns one step, worked out from the design, the last test on this visit, whether you've inspected a piece in Force Analysis on this visit, and what's on screen (a result, Explain, Force Analysis, Wood in hand, a piece being laid). It's never a script. So Undo, Erase and Clear move it back by themselves *(Q3)*. *Revised 2026-12-25 (the user's play-test of M23): the guide's bridge is 1 m high and costs $1,666 (AC-M23-22).*
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* with Force Analysis open, `forces` says "Point at (touch: Tap) any piece. Stripes mean near its limit." You've inspected a piece once you've picked or pointed at one in any view (AC-M23-71).
   - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* `close` says "Close! Press **Help me fix it** to see what to try."
   - *Revised 2026-12-23 (your play-test: the words were technical, and nothing said where to start, how to stop or what to do after a failed test). The table below replaces the one of 2026-12-22. Decisions: `docs/ideas/m19b2-playtest-decisions.md`.*
 

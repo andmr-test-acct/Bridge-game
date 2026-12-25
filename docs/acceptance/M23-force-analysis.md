@@ -1,6 +1,6 @@
 # M23: Force Analysis, the simple view first, Acceptance Criteria
 
-**Status: DRAFT for the user's review, 2026-12-25. Nothing here is approved,** and no approved criterion or test has been changed. The user chose the design on 2026-12-25: the whole bridge, stripes near the limit, no "Hardest piece" button and no "Keep this mark". Written against `main` at 9209742.
+**Status: approved by the user, 2026-12-25** (AC-M23-64 to 76, and the four choices at the end), with the changes to earlier criteria listed below; each is now marked in its own file. Next: the failing tests, in their own chat. The build comes after Clear and honest, and waits for the user's go-ahead. Written against `main` at 9209742.
 **From:** `docs/design/force-analysis/options.md`. **Pictures:** [How hard?](../design/force-analysis/16-chosen-how-hard-ipad.jpg), [Pulled or squeezed?](../design/force-analysis/17-chosen-pulled-or-squeezed-ipad.jpg), [a piece picked](../design/force-analysis/03-option-b-ipad.jpg), [All the forces](../design/force-analysis/05-all-the-forces-ipad.jpg), [a bridge that can move](../design/force-analysis/06-bridge-can-move-ipad.jpg). Where a picture and a criterion differ, the criterion wins (see "Where the pictures are out of date").
 
 **Goal:** a new player opens Force Analysis and understands one thing: how hard each piece works. An engineer gets everything they have today, one press away.
@@ -108,8 +108,8 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
 - The arrows on the bridge that can move, and "nothing holds them up": gone. The arrows always point up and down, and some bridges move sideways.
 - The Hardest piece button: left out.
 
-## Approved criteria this would change
-Only with your agreement; each would then be marked "*Revised (date, reason)*".
+## Approved criteria this changes
+The user agreed on 2026-12-25. Each is marked in its own file.
 
 | Criterion | Change |
 |---|---|
@@ -123,12 +123,12 @@ Only with your agreement; each would then be marked "*Revised (date, reason)*".
 | AC-M14-04 | Stripes take the place of the material's marks on a piece near its limit |
 | AC-M19-13 | The "Tap a piece" prompt is the strip's own text. The tools' rules stay |
 | AC-M19-10 | Level 3, hint 2's Why? |
-| AC-M23-45's words, and the Level 1 guide's words (M19) | AC-M23-71 |
+| AC-M23-45's words, and AC-M19-17's (level 1's guide) | AC-M23-71 |
 | *Looked at, no change:* AC-M4-17, 19; AC-M5-27; AC-M9-17 and AC-M13-18 (the compare view keeps its bar); AC-M18-11; AC-M20-17 to 19; AC-M23-41, 48 | |
 
 **Tests:** 58 test files open Force Analysis or read it. Most only need All the forces open, which one line of set-up can do through the remembered view, so their checks don't change. The tests chat lists those that do.
 
-## Choices for you
+## Choices, all agreed as recommended (2026-12-25)
 1. **Remember the last view,** after a reload too? *Recommend yes:* an engineer chooses All the forces once.
 2. **Stripes in the test and the replay too,** not only in Force Analysis? *Recommend yes:* one rule everywhere, and it helps colour-blind players.
 3. **No count of the pieces near their limit,** unlike the picture you saw? *Recommend no count.*
