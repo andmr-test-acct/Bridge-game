@@ -106,6 +106,16 @@ describe('AC-M23-58: one star goal: the next one', () => {
     expect(lineAt(7_000, 6_612, 3)).toBe('');
   });
 
+  it('AC-M23-58: on level 1 with its guide open, the same', () => {
+    const { game } = gameOn({ stored: { 'bridge-game.seen': 'demo' } }) as unknown as { game: ClearGame };
+    game.openLevel(0);
+    const { two } = game.level.stars!;
+    const kind = inSteel(kept('first-crossing'), 5);
+    const r = run(game, kind);
+    expect([r.passed, r.stars, game.tourShown], 'fixture check').toEqual([true, 1, true]);
+    expect(game.goalLine).toBe(goal('two', two, r.cost - two));
+  });
+
   it('AC-M23-58: the line isn’t in the result itself, which is the same with help and without (AC-M8-21)', () => {
     const game = river();
     goalFor(game, TWO_STARS, { passed: true });

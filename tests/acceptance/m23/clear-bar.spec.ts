@@ -69,7 +69,7 @@ test.describe('laptop', () => {
     }
   });
 
-  test('AC-M23-53, 61: two trucks: the second falls, then the first is left hanging: the bar says one thing, once', async ({ page }) => {
+  test('AC-M23-53: two trucks: the second falls, then the first is left hanging: the bar says one thing, once', async ({ page }) => {
     const fx = diagnosisFixture('convoy-pullout');
     await openApp(page, build.url());
     await page.evaluate((l) => window.__bridgeTest!.loadLevel(l), fx.levelJson);
