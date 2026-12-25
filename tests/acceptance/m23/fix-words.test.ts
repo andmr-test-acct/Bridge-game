@@ -24,7 +24,7 @@ import { CARD_ROWS, cardInput, M9_CARDS, PLAIN, type CardInput } from '../../sup
 import { playOut } from '../../support/diagnosis';
 import { foldFixture } from '../../support/m18-stone-data';
 import { wrongAttempt, wrongDesign } from '../../support/wrong-attempts';
-import { answersIn, FIX, triangles, type Row } from './support/fix';
+import { answersIn, FIX, listOf, triangles, type Row } from './support/fix';
 
 const LINE = 'The top of your bridge was squeezed too hard and gave way.';
 const levelOf = (id: string) => ALL_LEVELS.find((l) => l.id === id)! as LevelSpec;
@@ -135,6 +135,24 @@ describe('AC-M23-43: what it reads', () => {
       expect(l.reference, 'fixture check').toBeTruthy();
       for (const again of [false, true]) expect(say({ ...input, level: other }, again), l.id).toEqual(say(input, again));
     }
+  });
+});
+
+describe('AC-M23-43: more support', () => {
+  it('AC-M23-43: a lower support counts until a piece is joined to it; a high one only where there’s cable; a pier until it’s bought', () => {
+    const l = levelOf('wider-gap');
+    const low = played(l, triangles(l, 0.5, 'wood'));
+    const tip = (input: CardInput) => say(input, true).steps.try.text;
+    const both = `Try ${listOf('taller', 'support')}.`;
+    const taller = `Try ${listOf('taller')}.`;
+    /** The same fall, with a piece from each of these supports to the first road joint, or on a level changed so. */
+    const joined = (...ids: string[]) => ({ ...low, design: { ...low.design, members: [...low.design.members, ...ids.map((id, i) => ({ id: `X${i}`, a: id, b: 'J1', material: 'wood' as const }))] } });
+    expect([tip(low), tip(joined('A3')), tip(joined('A3', 'A4'))], 'both free, one, none').toEqual([both, both, taller]);
+    const bare = { ...low, level: { ...l, anchors: l.anchors.filter((a) => a.y === 0) } };
+    const high = (materials: LevelSpec['materials']) => ({ ...bare, level: { ...bare.level, materials, anchors: [...bare.level.anchors, { id: 'H1', x: 0, y: 3, type: 'rock' as const }] } });
+    expect([tip(bare), tip(high(['road', 'wood'])), tip(high(['road', 'wood', 'cable']))], 'none, a high one without cable, and with it').toEqual([taller, taller, both]);
+    const pier = { ...bare, level: { ...bare.level, pierSlots: [{ id: 'P1', x: 6, y: 0, bottomY: -4, cost: 100 }] } };
+    expect([tip(pier), tip({ ...pier, design: { ...pier.design, piers: ['P1'] } })]).toEqual([both, taller]);
   });
 });
 

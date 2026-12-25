@@ -78,5 +78,11 @@ export function triangles(level: { road?: { start: { x: number; y: number }; end
   if (piers.length) d.piers = [...piers];
   return d;
 }
-/** The same bridge with every piece of one material in another. */
-export const inMaterial = (design: DesignJson, from: string, to: string): DesignJson => ({ ...structuredClone(design), members: design.members.map((m) => ({ ...m, material: m.material === from ? to : m.material })) });
+/** Level 4 with its triangles under the road, propped on the two lower supports: the lower left one, A3, pulls out, near the bottom of the screen. */
+export function onLowerSupports(level: Parameters<typeof triangles>[0]): DesignJson {
+  const d = triangles(level, 1, 'wood', [], true);
+  const above = new Set(d.joints.filter((j) => j.y > 0).map((j) => j.id));
+  const at = (x: number, y: number) => d.joints.find((j) => j.x === x && j.y === y)!.id;
+  d.members.push({ id: 'X1', a: 'A3', b: at(1, -1), material: 'wood' }, { id: 'X2', a: 'A4', b: at(7, -1), material: 'wood' });
+  return { ...d, joints: d.joints.filter((j) => !above.has(j.id)), members: d.members.filter((m) => !above.has(m.a) && !above.has(m.b)) };
+}

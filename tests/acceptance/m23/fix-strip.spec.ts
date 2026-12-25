@@ -11,7 +11,7 @@ import { kept, RIVER } from '../m17/support/engineer';
 import { openFirstCrossing } from '../m19/support/guide';
 import { focused, toResult } from '../m20/support/test-run';
 import { bottom, contextOf, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, type View } from '../m20/support/toolbar';
-import { FIX, listOf, STEPS, triangles } from './support/fix';
+import { FIX, listOf, onLowerSupports, STEPS, triangles } from './support/fix';
 import { again, failOn, fixState, goTo, levelOf, mustShow, openFix, pause, rowWords, said, wrong } from './support/fix-page';
 import { box, cameraOf, covers, cutOffIn, inside, watchLabels } from './support/page';
 
@@ -74,14 +74,23 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
         }
       });
 
-    test(`AC-M23-41: ${view.name}: with The physics open it’s at most half the screen, scrolls inside, and the bridge stays in view`, async ({ page }) => {
+    test(`AC-M23-41: ${view.name}: the view moves up for a lower support; with The physics open it’s at most half the screen, and scrolls inside`, async ({ page }) => {
       test.setTimeout(60_000);
       await watchLabels(page);
-      // The longest text of all: a support that pulled out, and a truss pulled apart along the bottom.
-      for (const [id, design] of [['soft-ground', triangles(levelOf('soft-ground'), 1, 'wood')], ['railway-truss', wrong('railway-truss')]] as const) {
+      // The longest text of all: a support that pulled out (the lower one, which the strip would cover), and a truss pulled apart along the bottom.
+      for (const [id, design] of [['soft-ground', onLowerSupports(levelOf('soft-ground'))], ['railway-truss', wrong('railway-truss')]] as const) {
         await failOn(page, build.url(), view, id, design);
         const { failure } = (await result(page))!;
+        if (id === 'soft-ground') expect(failure!.anchorId, 'fixture check: the lower one').toBe('A3');
+        const seen = async (where: string) => {
+          const strip = await box(page, 'fix-panel');
+          expect((await mustShow(page, failure)).filter(([, x]) => covers(strip, x) || x.y + x.height > view.size.height).map(([name]) => name), `${id}, ${where}: covered`).toEqual([]);
+        };
+        const before = await cameraOf(page);
         await openFix(page, view);
+        await goTo(page, view, 'where');
+        await seen('where');
+        if (id === 'soft-ground' && !view.touch) expect((await cameraOf(page)).center.y, 'the view has moved up (the iPad has room)').toBeLessThan(before.center.y);
         await goTo(page, view, 'why');
         await expect(byTestId(page, 'fix-physics')).toBeHidden();
         await expect(byTestId(page, 'fix-more')).toHaveText(FIX.more.physics);
@@ -90,7 +99,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
         await expect(byTestId(page, 'fix-physics')).toBeVisible();
         const b = await box(page, 'fix-panel');
         expect(b.height, id).toBeLessThanOrEqual(view.size.height / 2 + 1);
-        expect((await mustShow(page, failure)).filter(([, x]) => covers(b, x)).map(([name]) => name), `${id}: covered`).toEqual([]);
+        await seen('the physics');
         // The end of the text can be reached.
         const reach = await panel(page).evaluate((e) => {
           e.scrollTop = e.scrollHeight;
