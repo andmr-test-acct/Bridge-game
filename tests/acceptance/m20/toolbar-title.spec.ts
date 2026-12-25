@@ -34,6 +34,7 @@ for (const view of MAIN_VIEWS) {
   test.describe(view.name, () => {
     test.use(contextOf(view));
 
+    // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
     test(`AC-M20-20: ${view.name}: the number above the name, on main and world levels; the sandbox has only its name`, async ({ page }) => {
       await openToolbar(page, build.url(), 'soft-ground');
       await expect(title(page)).toHaveText('Level 4 · Soft ground');

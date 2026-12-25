@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M20c2 acceptance: the level pictures (AC-M20-13).
 //
 // Contract (docs/acceptance/M20-visual-redesign.md, "Conventions (M20c)"): "level-picture" is a 2D <canvas> in each open tile;
@@ -142,9 +143,10 @@ test('AC-M20-13: the water line is in the picture of a level with water', async 
   expect(near, 'pixels of water colour').toBeGreaterThanOrEqual(20);
 });
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M20-13: only open levels are drawn, each once per page load, and none in a level or the sandbox', async ({ page }) => {
   await openMenu(page, build.url(), { save: PROFILES.main4 });
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   await expect.poll(() => screen(page)).toBe('build');
   await page.waitForTimeout(300);
   expect((await levelPictures(page)).drawn, 'none on the opening or in the sandbox').toEqual([]);

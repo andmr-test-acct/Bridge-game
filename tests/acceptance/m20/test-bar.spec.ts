@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M20b acceptance: what the Test bar shows (AC-M20-28), and that it fits while the bridge stays still (AC-M20-29). Contract:
 // support/test-run.ts. What its buttons do is test-bar-controls.spec.ts.
 //
@@ -132,10 +133,11 @@ for (const view of [LAPTOP, IPAD_VIEW]) {
       expect(await camera(page)).toEqual(open);
     });
 
+    // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
     test(`AC-M20-28: ${view.name}: in the sandbox the vehicle picker is out of reach during a test, and the choice is kept`, async ({ page }) => {
       await useProfileOn(page, withBests());
       await openApp(page, build.url());
-      await byTestId(page, 'menu-sandbox').click();
+      await openFreeBuild(page);
       const picker = byTestId(page, 'vehicle-picker');
       await expect(picker).toBeVisible();
       await picker.selectOption('truck');

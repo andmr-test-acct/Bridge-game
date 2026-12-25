@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M9 acceptance: "Why this works" in hint 4 (AC-M9-15), the facts marked on the guide (AC-M9-16), and the compare view
 // Revised 2026-11-30 for AC-M13-22: Load into editor turns the full guide off, so Show guide brings it back before the guide is checked.
 // Revised 2026-11-30 for AC-M13-18: the vehicle slider shows only on Vehicle at position, so that load case is chosen before the slider is looked for.
@@ -97,6 +98,7 @@ test('AC-M9-15: with the full guide on, hint 4 shows Why this works, collapsed; 
   }
 });
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M9-15: Why this works is hidden whenever the full guide isn’t on, and isn’t offered on a level without why or in the sandbox', async ({ page }) => {
   await fullGuide(page);
   await openWhy(page);
@@ -116,7 +118,7 @@ test('AC-M9-15: Why this works is hidden whenever the full guide isn’t on, and
   await expect(byTestId(page, 'why-toggle')).toBeHidden();
 
   await openApp(page, build.url());
-  await byTestId(page, 'menu-sandbox').click();
+  await openFreeBuild(page);
   await expect(byTestId(page, 'hint-button')).toBeHidden();
   await expect(byTestId(page, 'why-toggle')).toBeHidden();
 });

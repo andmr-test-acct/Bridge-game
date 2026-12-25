@@ -1,3 +1,4 @@
+import { openFreeBuild } from '../../support/free-build';
 // M20a acceptance: the finer grid is introduced once, where it matters (AC-M20-24, the browser half; which level gets which message is
 // grid-intro.test.ts). Contract: "grid-note" is the message, inside "level-note", under the level's description.
 import { expect, test, type Page } from '@playwright/test';
@@ -60,6 +61,7 @@ for (const view of MAIN_VIEWS) {
 test.describe('laptop', () => {
   test.use(contextOf(LAPTOP));
 
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test('AC-M20-24: the Stone viaduct has a shorter reminder, once; levels on the 0.5 m grid and the sandbox have nothing', async ({ page }) => {
     await openToolbar(page, build.url(), 'first-crossing', 'm18-stars-1-to-8-and-two-stone');
     await expect(byTestId(page, 'level-note'), 'fixture check').toBeVisible();
@@ -83,7 +85,7 @@ test.describe('laptop', () => {
     await expect(note(page), 'once only').toHaveCount(0);
     await byTestId(page, 'levels-button').click();
     await byTestId(page, 'level-select-back').click();
-    await byTestId(page, 'menu-sandbox').click();
+    await openFreeBuild(page);
     await expect(note(page), 'the sandbox').toHaveCount(0);
   });
 

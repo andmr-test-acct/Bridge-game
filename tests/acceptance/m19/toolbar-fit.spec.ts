@@ -127,6 +127,7 @@ async function stateChecks(page: Page, url: string, view: ViewName) {
   expect(await rowCount(page), 'two rows').toBe(2);
 }
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M19-08: laptop 1280 x 720: Erase and Lay road fit in two rows, and no other control has moved from where it is on main', async ({ page }) => {
   await placementChecks(page, build.url(), 'laptop');
 });
@@ -138,6 +139,7 @@ test('AC-M19-08: laptop 1280 x 720: every control keeps its box in every AC-M13-
 test.describe('iPad', () => {
   test.use(IPAD);
 
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test('AC-M19-08: iPad 1024 x 768: Erase and Lay road are 44 x 44 px or more, fit in two rows, and no other control has moved', async ({ page }) => {
     await placementChecks(page, build.url(), 'ipad');
   });
