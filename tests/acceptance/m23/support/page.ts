@@ -214,8 +214,9 @@ export async function untilShown(page: Page, id: string, maxMs = 3_000): Promise
 // ---- Slice 2 ----
 //
 // CONTRACT (slice 2): "demo" (its title and words, a canvas, "demo-skip"; at the end "demo-again" and "demo-done"; with Reduce Motion
-//   "demo-next"), "help-button", "help" (the sheet, with "help-learned", "help-buttons", "help-demo" and "help-close", its four buttons),
-//   ADDED "help-item": one for each thing learned, each "Still to come" and each button explained. "hint-offer" and "hint-offer-close".
+//   "demo-next"), "help-button" (in the toolbar), "help" (the sheet, with its tabs "help-build", "help-materials", "help-buttons" and
+//   "help-demos", "help-close", and on Demos "help-play-first" and "help-play-faster"),
+//   ADDED "help-item": one for each tip, material and demo, each "Still to come" and each button explained. "hint-offer" and "hint-offer-close".
 //   A control that's pointed out has a CSS outline (`outline`) of at least 2 px that doesn't move.
 //   The app counts time from its frame loop (requestAnimationFrame), and not while the page is hidden.
 

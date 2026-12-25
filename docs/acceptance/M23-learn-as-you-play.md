@@ -175,7 +175,7 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
 
 ## Criteria
 
-- **AC-M23-12** `[Browser]`. **The demo on Level 2.** *Revised 2026-12-25 (the user's play-test): it goes at your pace, with Back and Next, and has new words; see AC-M23-20 and 21.*
+- **AC-M23-12** `[Browser]`. *Revised 2026-12-25 (Help; the user agreed): it also covers the second demo (AC-M23-37).* **The demo on Level 2.** *Revised 2026-12-25 (the user's play-test): it goes at your pace, with Back and Next, and has new words; see AC-M23-20 and 21.*
   - It plays by itself the first time you open Wider gap, if you haven't passed it. Once: skipping it or reaching the end counts. It's always in Help.
   - It takes about 12 seconds, in three parts: Mirror, Undo, Redo. **The game draws it:** Level 1's gap, with a finger showing each press. There is no video or picture file.
   - While a part plays, the real button in the toolbar has a still outline.
@@ -184,15 +184,15 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
   - It covers no toolbar control. By touch, its buttons are at least 44 × 44 px. Its words are read out, one part at a time.
   - **Reduce Motion:** three still pictures, with **Next**.
 
-- **AC-M23-13** `[Logic]`. *Revised 2026-12-25 (the user's play-test): its bridge is 1 m high.* **The demo touches nothing of yours.** Your bridge, its undo history, your tool, material and Mirror setting, the cost, hints, stars and saved bridges are the same before and after, also when it's skipped half-way or played from Help in the middle of a level. The pieces it shows are placed by the game's own editor, so Mirror, Undo and Redo do in the demo what they do for you.
+- **AC-M23-13** `[Logic]`. *Revised 2026-12-25 (Help; the user agreed): it also covers the second demo (AC-M23-37).* *Revised 2026-12-25 (the user's play-test): its bridge is 1 m high.* **The demo touches nothing of yours.** Your bridge, its undo history, your tool, material and Mirror setting, the cost, hints, stars and saved bridges are the same before and after, also when it's skipped half-way or played from Help in the middle of a level. The pieces it shows are placed by the game's own editor, so Mirror, Undo and Redo do in the demo what they do for you.
 
-- **AC-M23-14** `[Browser]`. **Help's button.**
+- **AC-M23-14** `[Browser]`. *Revised 2026-12-25 (Help; the user agreed): replaced by AC-M23-33.* **Help's button.**
   - It's at the left of the row with **Hide**, above the side note, on every level in Build, and as tall as Hide (44 px by touch). It's hidden during a test, beside a result and in the replay. *Measured: that space is empty today at all three sizes, 179 px wide on the iPad and 219 px on a laptop.*
   - **With the side panel folded away,** Help is a tab of its own, 44 × 44 px, just under the tab that opens the panel. *Checked at all three sizes: "Help" fits in it, and it lies in the strip at the edge that's already kept free of the scene (`m23-help-folded.webp`).*
   - No toolbar control moves (AC-M13-03, AC-M20-19). The toolbar round (slice 3) may move Help.
   - Not in the sandbox.
 
-- **AC-M23-15** `[Browser]`. **What's in Help.**
+- **AC-M23-15** `[Browser]`. *Revised 2026-12-25 (Help; the user agreed): four tabs in place of two pages and "Watch the demo" (AC-M23-34 to 36). "What the buttons do", and how Help closes, stay; the table needs no row for Help itself.* **What's in Help.**
   - **What you've learned:** triangles, Mirror, steel, building below, piers, cable and stone, each with its picture and a line, once you've passed the level before the one that brings it in. The next one shows as "Still to come", without its name. Only the materials carry the label "Unlocked" (the outline's rule 5). *The picture `m23-help-sheet.webp` still has the old heading.*
   - **What the buttons do:** the table above. It names every button in the toolbar except the materials, Levels and Cancel. A test fails if the toolbar gains a button that Help doesn't explain.
   - **Watch the demo** plays it. Afterwards you're back where you were.
@@ -265,7 +265,7 @@ No others found. The build chat should check this against the tests first.
 Every other line (the car fell, got stuck, and so on) stays. Explain still gives the piece, the percentage and the place.
 
 ## Criteria
-- **AC-M23-20** `[Logic]` + `[Browser]` (revises AC-M23-12). **The demo goes at your pace.** Each of the three steps plays once and then waits; nothing moves on by itself. Next and Back change the step (no Back on the first; Start building instead of Next on the last). Play again repeats the step you're on. Three dots show where you are. Skip and Esc close it. The picture keeps its place and size from step to step. With Reduce Motion each step is a still picture, with the same buttons except Play again. *(Corrected 2026-12-25, as in the approved mock-up: it said "the same buttons".)* New test ID: `demo-back`. The demo's bridge is 1 m high, like the guide's.
+- **AC-M23-20** `[Logic]` + `[Browser]` (revises AC-M23-12). *Revised 2026-12-25 (Help; the user agreed): it also covers the second demo (AC-M23-37).* **The demo goes at your pace.** Each of the three steps plays once and then waits; nothing moves on by itself. Next and Back change the step (no Back on the first; Start building instead of Next on the last). Play again repeats the step you're on. Three dots show where you are. Skip and Esc close it. The picture keeps its place and size from step to step. With Reduce Motion each step is a still picture, with the same buttons except Play again. *(Corrected 2026-12-25, as in the approved mock-up: it said "the same buttons".)* New test ID: `demo-back`. The demo's bridge is 1 m high, like the guide's.
 - **AC-M23-21** `[Logic]` (revises AC-M23-03, 12, 13). **The words** are exactly those above. A card's text is at most **140** characters. AC-M23-04 still holds for every card at all three sizes.
 - **AC-M23-22** `[Logic]` + `[Browser]` (revises the guide's criteria in M19). **The first bridge is lower, so the second has to be taller.** The Level 1 guide puts mark 2 **1 m** above the road's middle. Following it to the end gives a bridge that costs $1,666, passes with three stars and earns the engineer's badge. *Probed 2026-12-25:* the same bridge holds on First crossing at 52%, and on Wider gap a 1 m high one falls (a top piece buckles) while a 1.5 m high one holds at 70% and costs $2,782. Your own joint still takes mark 2, as today. By touch, neighbouring marks stay easy to tap.
 - **AC-M23-23** `[Logic]` + `[Browser]` (revises AC-M17-36 and its fit). **The engineer's line** uses the new words. It may take two lines. The result panel still shows every line without scrolling, at all three sizes, with the longest gap and all four hints used.
@@ -276,7 +276,7 @@ Every other line (the car fell, got stuck, and so on) stays. Explain still gives
 - **AC-M23-28** `[Browser]` (revises AC-M23-04). **Rings.** Level 5 rings all three price tags; each goes when that pier is bought. On level 6 both rings go as soon as a cable is joined to either high support; the card stays until it's closed.
 - **AC-M23-29** `[Logic]` + `[Browser]` (adds to AC-M16-11). **A price tag always buys.** With a piece started, a press on a pier's tag, or on its column below the build area, puts the piece down unbuilt and buys the pier in one press, with its message. This works with a card showing and without. Inside the build area a press still builds, as today. *Seen 2026-12-25: with a piece started, the tag does nothing and the message says "Outside the build area".*
 - **AC-M23-30** `[Logic]` (revises AC-M6-14 and the line in REQUIREMENTS §5). **After a fall, plain words:** the table above, for every kind of failure. No percentage and no member numbers.
-- **AC-M23-31** `[Logic]`. **Size.** These fixes add at most **5,000 bytes** to 440,641. Slice 2's own size test then checks only the overall 470,000, as slice 1's does.
+- **AC-M23-31** `[Logic]`. *Revised 2026-12-25 (Help; the user agreed): now only the overall 470,000 (AC-M23-38).* **Size.** These fixes add at most **5,000 bytes** to 440,641. Slice 2's own size test then checks only the overall 470,000, as slice 1's does.
 - **AC-M23-32** `[Manual]`. **The user plays it,** laptop and iPad, before the merge.
 
 Nothing else changes: physics, costs, stars, budgets, hints, what unlocks a level, and Help (the user wants something different there, but hasn't said what yet).

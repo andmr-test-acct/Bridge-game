@@ -40,8 +40,36 @@
     ],
     "demoButtons": {"skip": "Skip", "back": "Back", "again": "Play again", "done": "Start building", "next": "Next"},
     "offer": {"title": "Want a nudge?", "text": "Press Hint. There are four, and the first two never affect your stars.", "close": "Not now"},
-    "help": {"button": "Help", "learned": "What you've learned", "buttons": "What the buttons do", "demo": "Watch the demo", "close": "Close", "later": "Still to come"},
-    "learned": ["Triangles", "Mirror", "Steel", "Building below", "Piers", "Cable", "Stone"],
+    "help": {"button": "Help", "build": "How to build", "materials": "Materials", "buttons": "What the buttons do", "demos": "Demos", "play": "Play", "close": "Close", "later": "Still to come"},
+    "build": [
+      ["first-crossing", "Road first", "Lay it from bank to bank, then hold it up"],
+      ["first-crossing", "Triangles", "They can't fold. Join their tops too"],
+      ["wider-gap", "Build taller", "Over a longer gap, a taller bridge is stronger"],
+      ["wider-gap", "Mirror", "Builds both sides at once"],
+      ["soft-ground", "Building below", "Prop the road from lower supports"],
+      ["river-crossing", "Piers", "Supports you can buy"]
+    ],
+    "materials": [
+      ["first-crossing", "Road", "The only one wheels can roll on"],
+      ["first-crossing", "Wood", "Light and cheap"],
+      ["stronger-stuff", "Steel", "Stronger and dearer than wood"],
+      ["cable-stays", "Cable", "Pulls, but never pushes"],
+      ["stone-arch", "Stone", "Strong when it's squeezed"]
+    ],
+    "demos": [
+      ["first", "Your first bridge", "Road, triangles, and join their tops"],
+      ["faster", "Three ways to build faster", "Mirror, Undo and Redo"]
+    ],
+    "first": [
+      ["Lay the road.", "Press Lay road. It goes from bank to bank in one go."],
+      ["Add triangles.", "Pick Wood. Go up from the road and down again, all the way across."],
+      ["Join their tops.", "Now nothing can tip or fold. Press Test to try it."]
+    ],
+    "firstByTouch": [
+      "Tap Lay road. It goes from bank to bank in one go.",
+      "Pick Wood. Go up from the road and down again, all the way across.",
+      "Now nothing can tip or fold. Tap Test to try it."
+    ],
     "buttons": {
       "Build": {
         "Build": "Choose where a piece starts, then where it ends",

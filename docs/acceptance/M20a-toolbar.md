@@ -53,7 +53,7 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
 
 ## The toolbar
 
-- **AC-M20-17** `[Browser]` (agreed 1, 3; revises AC-M19-06, 08). **Where everything is.**
+- **AC-M20-17** `[Browser]` (agreed 1, 3; revises AC-M19-06, 08). *Revised 2026-12-25 (Help; the user agreed): row 1 has Help before Force Analysis (AC-M23-33).* **Where everything is.**
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* this is for Build. During a test, on the result panel and in the replay, AC-M20-28 says what's shown.
   - **Row 1:** Levels, the level's title, Undo, Redo, Clear, Fit view with the grid arrow joined to it; then, at the right, Force Analysis, Hint, Speed, Test.
   - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* row 1 has **View** instead of Fit view and its arrow. In Test mode, Fit view works from the Test bar and View doesn't.
@@ -73,7 +73,7 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
   - **No amber or green** in the toolbar except the material swatches. The over-budget red is `#b3261e`. *Measured 2026-12-23: 6.5:1 on white, and ΔE 11.8 from the nearest stress colour (the limit is 10). Today's red, `#d32f2f`, is only 4.6 away.*
   - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): A named sandbox save hides the budget. Its cost keeps the ordinary text colour even above the source budget.*
 
-- **AC-M20-19** `[Browser]` (agreed 2, 4; M12; revises AC-M13-03, AC-M14-34). **It fits, and nothing moves.**
+- **AC-M20-19** `[Browser]` (agreed 2, 4; M12; revises AC-M13-03, AC-M14-34). *Revised 2026-12-25 (Help; the user agreed): row 1 has Help before Force Analysis (AC-M23-33).* **It fits, and nothing moves.**
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* this is for Build. During a test, AC-M20-29 gives the bar's height.
   - **Height:** 84 px (±0.5) with compact rows and 104 px with tall ones. That's what it is today on the laptop and the iPad, so no level is framed differently.
   - **Exactly two rows.** Every control is wholly inside the bar and the screen, none overlaps another, and no label is cut off. With touch, every control is at least 44 × 44 px.

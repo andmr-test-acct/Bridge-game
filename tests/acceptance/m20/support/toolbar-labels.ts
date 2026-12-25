@@ -7,6 +7,7 @@ export const TOOLBAR_LABELS: Record<string, string> = {
   redo: 'Redo',
   'clear-design': 'Clear',
   'grid-size': 'View grid 0.5 m', // Revised 2026-12-24 (the View button; the user agreed)
+  'help-button': 'Help', // Revised 2026-12-25 (Help; the user agreed)
   'analysis-toggle': 'Force Analysis',
   'hint-button': 'Hint (4 left)',
   'test-speed': 'Speed: Normal',

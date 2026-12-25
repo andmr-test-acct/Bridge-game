@@ -20,8 +20,15 @@ interface Fixture {
     demo: [string, string][];
     demoButtons: { skip: string; back: string; again: string; done: string; next: string };
     offer: { title: string; text: string; close: string };
-    help: { button: string; learned: string; buttons: string; demo: string; close: string; later: string };
-    learned: string[];
+    help: { button: string; build: string; materials: string; buttons: string; demos: string; play: string; close: string; later: string };
+    /** Under "How to build" and "Materials": the level that brings each in, its title and its line. */
+    build: [string, string, string][];
+    materials: [string, string, string][];
+    /** Each demo's kind, title and line. */
+    demos: ['first' | 'faster', string, string][];
+    /** "Your first bridge" (AC-M23-37): each step's title and text, then the texts by touch. */
+    first: [string, string][];
+    firstByTouch: string[];
     /** Heading, then each button's name and what it does. */
     buttons: Record<string, Record<string, string>>;
   };

@@ -1,8 +1,8 @@
 // M23 slice 2: the demo's script and what it leaves alone, the offer of a hint, one thing at a time, and the words (AC-M23-12, 13, 15, 16, 17).
 // Contract: the end of support/game.ts.
 import { describe, expect, it } from 'vitest';
-import { DEMO_SECONDS, demoAt } from '../../../src/learning/demo';
-import { BUTTONS, INTROS, LEARNED, WORDS } from '../../../src/learning/intros';
+import { DEMO_SECONDS, demoAt, firstAt, PART, stillOf } from '../../../src/learning/demo';
+import { BUILD_TIPS, BUTTONS, DEMOS, INTROS, MATERIAL_TIPS, WORDS } from '../../../src/learning/intros';
 import { kept, RIVER, roadOnly, savedRecord } from '../m17/support/engineer';
 import { gameOn, IDS, open, openOn, piece, pressAt, run, SEEN_KEY, upTo, type Setup, type Slice2Game } from './support/game';
 import { SLICE_2 } from './support/words';
@@ -31,12 +31,64 @@ describe('AC-M23-12: the words of the demo, Level 2’s card, the offer and Help
     expect(WORDS.offer).toEqual(SLICE_2.offer);
   });
 
-  it('AC-M23-15: Help’s parts, what the buttons do, and what you learn, in play order', () => {
+  // Revised 2026-12-25 (Help; the user agreed): four tabs, with building advice and materials apart.
+  it('AC-M23-15: Help’s tabs, and what the buttons do', () => {
     expect(WORDS.help).toEqual(SLICE_2.help);
     expect(Object.fromEntries(BUTTONS.map((c) => [c.title, Object.fromEntries(c.rows)]))).toEqual(SLICE_2.buttons);
-    expect(LEARNED.map((l) => l.title)).toEqual(SLICE_2.learned);
-    expect(LEARNED.map((l) => l.level)).toEqual(['first-crossing', GAP, 'stronger-stuff', 'soft-ground', RIVER, 'cable-stays', 'stone-arch']);
-    for (const l of LEARNED) expect(l.text.length, `${l.title} has a line`).toBeGreaterThan(8);
+  });
+});
+
+describe('AC-M23-35: building advice and materials are apart', () => {
+  it('AC-M23-35: each list, in play order, with the level that brings each in', () => {
+    for (const [list, expected] of [[BUILD_TIPS, SLICE_2.build], [MATERIAL_TIPS, SLICE_2.materials]] as const)
+      expect(list.map((l) => [l.level, l.title, l.text])).toEqual(expected);
+    for (const l of [...BUILD_TIPS, ...MATERIAL_TIPS]) expect(l.picture ?? INTROS.find((i) => i.level === l.level)?.picture, `${l.title}: a picture`).toContain('<svg');
+  });
+});
+
+describe('AC-M23-37: "Your first bridge"', () => {
+  const frames = Array.from({ length: Math.round(DEMO_SECONDS * 20) + 1 }, (_, i) => firstAt(i / 20));
+  const ends = [0, 1, 2].map((p) => firstAt(stillOf(p)));
+  const materials = (f: ReturnType<typeof firstAt>) => f.design.members.map((m) => m.material);
+
+  it('AC-M23-37: its two demos, and the words of its three steps', () => {
+    expect(DEMOS.map((d) => [d.kind, d.title, d.text])).toEqual(SLICE_2.demos);
+    for (const d of DEMOS) expect(d.picture).toContain('<svg');
+    expect(WORDS.firstTitle).toBe(SLICE_2.demos[0][1]);
+    expect(WORDS.first.map((d) => [d.title, d.text])).toEqual(SLICE_2.first);
+    expect(WORDS.first.map((d) => d.control)).toEqual(['lay-road', 'material-wood', 'test-start']);
+  });
+
+  it('AC-M23-37: the road, then the triangles, then their tops, placed by the game’s own editor', () => {
+    expect(frames.map((f) => f.part)).toEqual(frames.map((f) => f.part).sort());
+    expect(frames.filter((f) => f.part === 0)).toHaveLength(PART * 20);
+    expect(materials(ends[0])).toEqual(Array(4).fill('road'));
+    expect(materials(ends[1]).filter((m) => m === 'wood')).toHaveLength(8);
+    expect(materials(ends[2]).filter((m) => m === 'wood')).toHaveLength(11);
+    expect(new Set(frames.map((f) => f.button).filter(Boolean)), 'the one button it presses').toEqual(new Set(['Lay road']));
+    expect(frames.every((f) => !f.mirror), 'no Mirror').toBe(true);
+    for (const part of [1, 2]) expect(frames.some((f) => f.part === part && f.finger), `step ${part + 1}: a finger`).toBe(true);
+  });
+
+  it('AC-M23-37: its bridge is the guide’s: $1,666, and it passes with three stars and earns the badge', () => {
+    const { game } = on('first-crossing');
+    expect(run(game, ends[2].design as never)).toMatchObject({ passed: true, stars: 3, cost: 1666 });
+    expect(game.engineerLine).toBe("Engineer's badge earned!");
+  });
+
+  it('AC-M23-37: it touches nothing of yours, and doesn’t count as having seen Level 2’s demo', () => {
+    const g = on(GAP);
+    const { game } = g;
+    expect([game.demoShown, game.demoKind], 'fixture check: Level 2’s plays').toEqual([true, 'faster']);
+    game.setHelp(true);
+    game.playDemo('first');
+    expect([game.demoShown, game.demoKind, game.helpOpen]).toEqual([true, 'first', false]);
+    game.closeDemo();
+    expect(g.seen(), 'not written down').toEqual([]);
+    expect([game.demoShown, game.demoKind], 'Level 2’s still comes').toEqual([true, 'faster']);
+    game.closeDemo();
+    expect(g.seen()).toEqual(['demo']);
+    expect(game.editor.design.members).toHaveLength(0);
   });
 });
 
@@ -140,7 +192,7 @@ describe('AC-M23-13: the demo is made by the game’s own editor, and touches no
     const before = yours(g);
     expect(before, 'fixture check').toMatchObject({ undo: true, redo: true, mirror: true, tool: 'erase', material: 'steel' });
     game.setHelp(true);
-    game.playDemo();
+    game.playDemo('faster');
     expect([game.demoShown, game.helpOpen], 'one at a time').toEqual([true, false]);
     for (let t = 0; t < 5; t += 0.5) demoAt(t);
     expect(yours(g), 'half-way through').toEqual(before);
@@ -356,7 +408,7 @@ describe('AC-M23-17: one thing at a time', () => {
     expect(showing(game)).toEqual(['guide']);
     select(game, { x: 8, y: 0 });
     expect(showing(game)).toEqual(['guide']);
-    game.playDemo();
+    game.playDemo('faster');
     expect(showing(game), 'the demo, asked for from Help').toEqual(['demo']);
     game.closeDemo();
     expect(showing(game)).toEqual(['guide']);
