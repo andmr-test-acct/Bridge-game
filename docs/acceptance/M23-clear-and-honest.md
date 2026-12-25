@@ -102,7 +102,7 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
 - **AC-M23-63** `[Logic]` (revises AC-M19-10). **It says what to look for, not where.** Stronger stuff's hint 2 reads: "Wood along the top can't take the squeeze here. Steel is stronger but costs more, so use it only where wood isn't enough." Its Why? and everything else in the level stay. No hint 1 or 2 of level 3 says "middle". `docs/ideas/m19b-hint-wording.md` has the new words too.
 
 ## All of it
-- **AC-M23-60** `[Logic]`. **Size, and nothing else changes.** At most **4,500 bytes**, measured from `main` when the build starts. *(3,025 for the rough version; not in it: the other half's preview with Mirror, the words by touch, reading out.)* Simulation results, costs, stars and saves are the same on every level.
+- **AC-M23-60** `[Logic]`. **Size, and nothing else changes.** At most **4,500 bytes**, measured from `main` when the build starts. *(3,025 for the rough version; not in it: the other half's preview with Mirror, the words by touch, reading out.)* *Revised 2026-12-25 (it has merged, #131; docs/TESTING.md §6): its size test now checks only the overall limit.* Simulation results, costs, stars and saves are the same on every level.
 - **AC-M23-61** `[Browser]`. **For everyone.** The circle, the label's two lines and the new hint read without colour. The refusal message and the bar's outcome are read out once; the price isn't read out at every move. Buttons are at least 44 × 44 px by touch. It all works by keyboard where it does today, and with Reduce Motion.
 - **AC-M23-62** `[Manual]`. **You play it,** laptop and iPad: road only on level 1, three falls on level 3, a long piece on level 4, Mirror near the budget, and one, two and three stars on one level.
 
