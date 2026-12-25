@@ -1,5 +1,14 @@
 # Build sessions: how the work is split
 
+## S3 PR A, the simulation seam: built on `claude/s3-build-a` (2026-12-25); no PR; the sandbox coordinator reviews it next
+- **What:** AC-S3-01 to 07. `src/core/event-plan.ts` (the plan), `src/physics/events/` (`quake.ts` the shake, `engine.ts` presses and causes), the `if (this.events)` blocks in `simulation.ts`, the event words in `src/learning/diagnosis/` (`Context.during`, `eventWhy`), the sandbox block in `eslint.config.js`. PR B (AC-S3-08 and 09) waits for Force Analysis.
+- **Size:** 461,006 bytes: +1,650 on 459,356 at 13d5842 (6,500 for PR A and B together).
+- **The shake** is the trial's (0.4, 0.8 and 1.2 g; 6 s; 0.6 s to build up). The Severe sweep cuts the road at 479 of 480 press frames; the miss is frame 194.
+- **Choices made:** the first shake of a run always has the plan's seed, and each later one the next seed; a press during a shake takes over from it (the trial added them up); repeating traffic sets off 42 frames after the last vehicle has crossed.
+- **To settle before S4:** a break before any shake has started has `acting: false`, so its card would say "after the earthquake stopped".
+- **Re-recording `hashes-events.json`:** write `fingerprintAll(eventCases())` from `tests/acceptance/s03/`, in Node.
+- **Checks:** see the coordinator's report. **Not run here:** WebKit (not installed); CI's Determinism workflow runs it.
+
 ## M23 "Clear and honest": built on `claude/bridge-clear-and-honest` (2026-12-25); no PR; the user plays it next (AC-M23-62)
 - **What:** AC-M23-53 to 61 and 63, in five commits from the rough patch (story, hints, placing, Help, result). New: `src/ui/piece-label.ts` (where the label goes). The label's words are `Game.pieceLabel`, the circle `Builder.reach`, the star goal `goalText` in `stars.ts`. In `toolbar.ts` only the bar's outcome and the label's wiring changed; no button moved.
 - **Size:** 459,289 bytes: +4,351 on `main`'s 454,938 (limit 4,500, so **149 spare**).
