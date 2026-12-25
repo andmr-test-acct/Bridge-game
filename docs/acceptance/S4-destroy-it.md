@@ -1,12 +1,12 @@
 # S4: Destroy it (phase 1, slice C)
 
-**Draft for the user's approval · 2026-12-25 · one slice, one PR.** Plan: [phase1-plan.md](../sandbox/phase1-plan.md) (slice C). Design: [round-2/README.md](../design/sandbox-disasters/round-2/README.md) (the user's answers in §8), [screens.md](../design/sandbox-disasters/round-2/screens.md) §2 and §3, [destroy-evidence.md](../design/sandbox-disasters/round-2/destroy-evidence.md). Engine: [S3-disaster-engine.md](S3-disaster-engine.md). Measured prototype: `codex/sb-prototype` (`ee1cdcc`).
+**Draft for the user's approval · 2026-12-25 · one slice, one PR.** *Revised 2026-12-25 after the main lane's review (12 points, read against Force Analysis at `d074457` on `codex/force-analysis-build` and the toolbar H+ Light criteria, AC-M23-77 to 92).* Plan: [phase1-plan.md](../sandbox/phase1-plan.md) (slice C). Design: [round-2/README.md](../design/sandbox-disasters/round-2/README.md) (the user's answers in §8), [screens.md](../design/sandbox-disasters/round-2/screens.md) §2 and §3, [destroy-evidence.md](../design/sandbox-disasters/round-2/destroy-evidence.md). Engine: [S3-disaster-engine.md](S3-disaster-engine.md). Measured prototype: `codex/sb-prototype` (`ee1cdcc`).
 
 You open Destroy it from today's Sandbox screen, the starter bridge stands ready, and you shake it down. Your own saved bridges can be shaken too. Nothing is scored.
 
 - **Builds on S3:** `EventPlan`, `createEvents`, `FailureInfo.event` and `SimResult.event`, the replay's `ReplayFrame.event`, `EventHistory` (the last 1,200 frames plus the first break), and `disaster: true` on See it's analysis target.
-- **Merges only after S3 (both PRs) and after the size raise to 531,000.** It also needs Force Analysis (`codex/force-analysis-build`) on `main`, for the "Disaster moment" label.
-- **The main lane reviews three shared parts** before merge, marked *(main lane)* below: the confetti (`src/render/celebration.ts`, `src/ui/celebration.ts`), the Force Analysis label (`src/learning/forces.ts`, `src/ui/analysis-panel.ts`), and anything in the replay or result code (`src/replay/`, `src/ui/replay-bar.ts`, `src/scoring/banner.ts`), plus the toolbar if question 7 is answered as recommended.
+- **Merges only after S3 (both PRs), the size raise to 531,000, Force Analysis and, if question 9 is answered as recommended, the toolbar H+ Light slice.** Both S4 and the toolbar change `toolbar.ts`, and the toolbar changes the picked-piece outline (AC-M23-81). The logic parts (AC-S4-03 and 04) can be built meanwhile.
+- **The main lane reviews the shared parts** before merge, marked *(main lane)* below: the confetti (`src/render/celebration.ts`, `src/ui/celebration.ts`), the Force Analysis label (`src/learning/forces.ts`, `src/ui/analysis-panel.ts`), anything in the replay or result code (`src/replay/`, `src/ui/replay-bar.ts`, `src/scoring/banner.ts`), and the toolbar's Test button (question 8).
 
 **In:** the starter built in, the car waiting until your first press; the dock (Strong, Severe, Extreme, Shake it, Traffic, Edit, Put it back); the status strip with the first break outlined and named; the collapse replay with Skip; the end cards, the held ending with its closest call, paper confetti for surviving Extreme; "Why did it break?" with the "Disaster moment" label in Force Analysis; Reduce Motion stills; choosing the starter or one of your saved bridges; keyboard, touch and screen reader; iPad landscape and laptop.
 
@@ -17,7 +17,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
 - Round 2, all as recommended except 8: the pictured starter; the car waits for your first press; the line "A quake does much less to an empty road"; the quake does its damage through traffic; no tap-anywhere-to-skip in the replay (keep the Skip button).
 - **8, changed:** surviving **Extreme** earns confetti, until a higher setting exists; surviving Strong or Severe gets the quieter held ending with the closest-call replay.
 - Confetti terms from the main lane: a `'paper'` kind in `rain()`, the same rules as AC-M23-26, called from sandbox files (not `intro-panel.ts`), the file's header comment reworded, AC-M23-26's tests unchanged and passing.
-- The colour key is the main lane's: green, amber and red, with white stripes over 90%. Today's toolbar stays. Use "stretched", not "pulled", in new text.
+- The colour key is the main lane's: green, amber and red, with white stripes over 90%. Today's toolbar stays. Use "stretched", not "pulled", in new text. Force Analysis's second view is called "Stretched or squeezed?" here ("Pulled or squeezed?" at `d074457`).
 - Phase 1's share is 30,000 bytes over 459,356. The plan gives this slice about 13,000.
 
 ## Conventions (the interfaces the tests rely on)
@@ -30,7 +30,9 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - `Ending` is `'fell' | 'cut' | 'damaged' | 'held' | 'held-extreme'`.
   - Seeds: the first shake after opening or Put it back uses seed 1; each Shake again in the same run uses the next whole number.
 - **Test IDs** (prefix `destroy-`): `destroy-room`, `destroy-top`, `destroy-back`, `destroy-bridge` (the bridge's name; opens the shelf), `destroy-menu`, `destroy-status`, `destroy-dock`, `destroy-strong`, `destroy-severe`, `destroy-extreme`, `destroy-shake`, `destroy-traffic`, `destroy-edit`, `destroy-restore` (Put it back), `destroy-skip`, `destroy-next-still`, `destroy-card`, `destroy-watch`, `destroy-why`, `destroy-why-card`, `destroy-see-it`, `destroy-stronger`, `destroy-starter-again`, `destroy-change`, `destroy-shelf`, `destroy-done-edit`. The entry on the Sandbox screen is `sandbox-destroy`. The confetti canvas keeps `celebration`. Force Analysis keeps `forces-source`.
-- **Test hook** (`window.__bridgeTest`, test builds only): `getDestroyState()` returns the run's read-only fields above plus `{ bridge: { kind: 'starter' | 'save', saveId, name }, replaying, still, cardButtons }`; `stepDestroy(frames)` advances the live run by whole frames at once (no waiting, as with the fake clock); `getDrawnOutline()` gives the outlined piece and its centre in CSS px, or `null`.
+- **Test hook** (`window.__bridgeTest`, test builds only): `getDestroyState()` returns the run's read-only fields above plus `{ bridge: { kind: 'starter' | 'save', saveId, name }, replaying, still, cardButtons }`; `stepDestroy(frames)` advances the live run by whole frames at once (no waiting, as with the fake clock); the first-break outline is read with today's `getFixMarks()` (no new hook).
+- **Replay frames:** campaign, free-build and ordinary sandbox replays keep their frames exactly (byte for byte, as S3's AC-S3-08 requires). Any field S4 adds to `ReplayFrame` is optional and absent on an ordinary run.
+- **Local storage:** Force Analysis's last view, `bridge-game.forces` (AC-M23-64), is the one key outside `bridge-game.sandbox.` that S4 may write (question 5).
 - **Words** live in one DOM-free file, `src/learning/destroy-words.ts`, so `[Logic]` tests can check them. Player-facing wording is marked *(check in play-test)*; its tests check that the words exist and fit, not their exact text, except where this file quotes a decided line.
 
 ## Criteria
@@ -48,9 +50,9 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
 - **AC-S4-02** `[Browser]` **Choose a bridge to shake; nothing is scored or written.** The bridge's name in the top bar opens a shelf (`destroy-shelf`): the Starter bridge first, then your readable saved bridges in S2's order (newest first).
   - Choosing one opens it in Destroy it, on its own level's site, with the vehicle it was saved with (or that level's own). The strength you had chosen stays. Cancel or Escape leaves the bridge you had.
   - Damaged or newer saves aren't offered; the shelf says how many were left out and why, in S2's words. With no saves, the shelf shows only the starter and the line "Bridges you save in the Sandbox appear here." *(check in play-test)*
-  - Your free build and campaign bridges are not on the shelf in S4 (question 10; campaign bridges come with S7).
-  - **Edits to a saved bridge save to it**, as in Build (S1's automatic saving), with S1's refused-save and read-only messages. Damage is never saved. **Edits to the starter are kept only while you stay in Destroy it**; leaving or reloading loses them, and the starter always opens as built (question 8).
-  - **Unscored:** no budget, cost limit, stars, badge, unlock, guide card, hints or Help me fix it reward anywhere in Destroy it. Across opening, shaking, editing, choosing and leaving, AC-S1-21's check holds: zero writes, removals or clears outside `bridge-game.sandbox.`, and campaign progress is byte for byte the same.
+  - Your free build and campaign bridges are not on the shelf in S4 (question 12; campaign bridges come with S7).
+  - **Edits to a saved bridge save to it**, as in Build (S1's automatic saving), with S1's refused-save and read-only messages. Damage is never saved. **Edits to the starter are kept only while you stay in Destroy it**; leaving or reloading loses them, and the starter always opens as built (question 10).
+  - **Unscored:** no budget, cost limit, stars, badge, unlock, guide card, hints or Help me fix it reward anywhere in Destroy it. Across opening, shaking, editing, choosing and leaving, AC-S1-21's check holds: zero writes, removals or clears outside `bridge-game.sandbox.`, except Force Analysis's own `bridge-game.forces` (named in the test, and only when you change its view; question 5). Campaign progress is byte for byte the same.
 
 ### The shake
 
@@ -93,7 +95,9 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
     - "Shaking stopped · Waiting for the car to cross";
     - "Traffic off. A quake does much less to an empty road." whenever traffic is off (this line is decided);
     - and from the first break, "First break: " and its name.
-  - **The first break is outlined and named** at once, on the canvas and in the strip. It uses the game's piece names (`pieceName` in `src/scoring/banner.ts`, AC-M23-30, exported for this), with "stretched" for tension: "The road was stretched too far and snapped.", "One of the upright pieces was squeezed too hard and gave way.", "A soft ground support pulled out." The outline (`getDrawnOutline()`) stays on that piece until Put it back.
+  - **The first break is outlined and named** at once, on the canvas and in the status strip.
+    - **The name is the campaign banner's own sentence** (`failureLine`, AC-M23-30), shared, not a copy: "First break: " then, for example, "The road was stretched too far and snapped." Today that sentence says "was pulled too hard and snapped". The main lane will propose "was stretched too far and snapped" for both. **Ours is pending their user's approval;** until then the strip shows whatever the banner says, and the test checks the shared sentence, not its wording.
+    - **The outline is today's Where mark** (`drawFixMarks`: dark orange with a white edge), set through `game.fixMarks`. It is not a new style. It stays on that piece until Put it back, and `getFixMarks()` reports it. Dark orange still only means "it went wrong here" (AC-M23-81).
   - **Guards:** Shake it ignores presses for 1 s after a press. The dock is hidden while the replay or a card shows.
   - The strip announces the first break and the ending once each, not every frame. It never covers the bridge or the vehicle.
   - Stripes over 90% follow the main lane's decision for the test view (AC-M23-66).
@@ -105,6 +109,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - **Watch again** on the card plays the same replay. **Watch the closest call** on a held card plays 0.8 s before the closest call to 0.8 s after, with that piece outlined and "Closest call: the road at 94%" (its name and share) *(check in play-test)*.
   - **With Reduce Motion:** three stills instead of motion: just before, the moment (outlined), and after. "Next still" (`destroy-next-still`) steps through them, with "Still 1 of 3". Skip still works. There's no camera jolt, and the ground offset is drawn as S3 records it (AC-S3-09).
   - Replays use the same frames each time: the same frame shows the same picture.
+  - **Other replays are untouched:** campaign, free-build and ordinary sandbox replays keep their frames exactly, with no new keys. The slow-motion replay here uses its own Skip and strip line, and adds nothing to the normal replay bar (`replay-bar`: no new button, mark or label).
 
 - **AC-S4-07** `[Browser]` + `[Logic]` **The end cards, the held ending and paper confetti.** One card (`destroy-card`, a labelled region with a heading), over the scene with the top bar still showing *(headings and buttons: check in play-test)*:
 
@@ -119,6 +124,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - Below the heading, one line: for fell, cut and damaged the tally ("19 of 24 pieces broke. No supports came loose."), counted as in AC-S4-04; for held, "Severe earthquake · Road open". With traffic off it adds "Traffic was off." *(check in play-test)*
   - "Try Severe" and "Try Extreme" shake again from where you are at the next strength. "Why did it break?" shows only when something broke or came loose.
   - The card's buttons ignore presses for 0.5 s. Focus moves to the main button.
+  - **One thing at the bottom** (AC-M23-86): the dock, the replay's Skip and strip line, an end card, the "Why did it break?" card and Force Analysis's strip never show together. "Why did it break?" replaces the end card (Back returns to it), and never stacks on it.
   - **The held ending** has its own stamp. With Reduce Motion the stamp is still.
   - **Paper confetti for held-extreme only** *(main lane)*:
     - `[Logic]`: `rain('paper', …)` gives only paper pieces, in `CONFETTI_COLOURS`. `'badge'` and every material give exactly what they gave before (AC-M23-26's tests unchanged and passing). The header comment of `src/render/celebration.ts` is reworded to cover the Sandbox.
@@ -130,14 +136,37 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
 ### Looking closer
 
 - **AC-S4-08** `[Browser]` **Edit, Why did it break?, and the disaster moment** *(main lane: Force Analysis, toolbar)*.
-  - **Edit** opens today's editor on the whole bridge (no damage), with today's toolbar. Its Test button reads **Shake it!** and takes you back to Destroy it and shakes at the chosen strength (question 7). Back to Destroy it (`destroy-done-edit`), Back and Escape return without shaking. Either way the run starts fresh, waiting, with your edits.
-  - **Why did it break?** shows a small card (`destroy-why-card`) with S3's event words (AC-S3-06): the "What happened" sentence and the one event explanation, with no hints, Try this list or advice (question 5). Its **See it** (`destroy-see-it`) opens Edit with Force Analysis on the disaster moment.
-  - **Force Analysis tags** *(revising AC-M23-67 with a dated note, if the user and the main lane agree)*. `ForcesInfo.source` gains `'disaster'`, and `forces-source` reads **"Disaster moment"**. It is solid like "From your test", with a word that tells it apart without colour (AC-M23-74). It shows the piece colours and the vehicle from S3's recorded first-break frame, with the broken piece picked.
-  - Any change to the bridge turns it into **Estimate** at once, as AC-M23-67 does for From your test. Opening Force Analysis from the toolbar in Edit also gives Estimate.
-  - In Destroy it, Estimate adds the line **"The estimate leaves disasters out."** (question 6).
-  - **A break at the very first instant** (no recorded frame with forces before it): See it opens on **Estimate** with the broken piece picked, as AC-M23-67 (revised) and AC-M23-68 require. The strip adds "It broke as the shaking began, so there's no disaster moment to show. The estimate leaves disasters out." *(check in play-test)* If a support gave way, nothing is picked.
+  - **Edit** opens today's editor on the whole bridge (no damage). **The dock is hidden** while you edit (AC-M23-86).
+  - **Today's toolbar in Edit** shows what it shows for a named save today:
+    - the cost alone, with no budget;
+    - Speed (it doesn't change the shake);
+    - the vehicle picker;
+    - Menu, which goes to the opening.
+    - It shows no budget, stars, hints, Help or Help me fix it.
+  - **Test reads "Shake it!"** (question 8): it takes you back to Destroy it and shakes at the chosen strength. It is the same button, in the same place and size, and still the only solid purple button (AC-M23-78). Nothing else in the toolbar moves. It fits AC-M23-79's widest sandbox case (five materials, Mirror on, Cancel showing, the longest vehicle name) at 1366 × 768, 1280 × 720 and 1024 × 768 touch, with the tests' wide font.
+  - Back to Destroy it (`destroy-done-edit`), Back and Escape return without shaking. Either way the run starts fresh, waiting, with your edits.
+  - **Why did it break?** replaces the end card with a small card (`destroy-why-card`). It shows S3's event words (AC-S3-06): the "What happened" sentence and the one event explanation, with no hints, Try this list or advice (question 6). Its **See it** (`destroy-see-it`) opens Edit with Force Analysis on the disaster moment.
+  - **Which view See it opens:** "Disaster moment" shows only in **How hard?** and **Stretched or squeezed?**. **All the forces always says Estimate** (AC-M23-67, last line).
+    - See it opens on the view you used last if it's one of those two.
+    - If All the forces was the last view, See it opens on How hard? that once, and doesn't save it as your last view.
+  - **The tag** *(revising AC-M23-67 with a dated note, if the user and the main lane agree)*:
+    - `ForcesInfo.source` gains `'disaster'`, and `forces-source` reads **"Disaster moment"**.
+    - It is solid like "From your test", and the word tells it apart without colour (AC-M23-74).
+    - It shows the piece colours and the vehicle from S3's recorded first-break frame, with the broken piece picked.
+    - Any change to the bridge turns it into **Estimate** at once, as AC-M23-67 does for From your test. Opening Force Analysis from the toolbar in Edit also gives Estimate.
+  - **With no vehicle** (traffic was off), the approved words "It was being stretched. The {vehicle} is where it was at that moment." (`there(moment)` in `src/learning/forces.ts`, also used for a support) would name a vehicle that isn't there. With no vehicle in the moment, the second sentence reads **"There was no traffic at that moment."** (for a piece and for a support) *(check in play-test)*. With a vehicle, the words are unchanged.
+  - **"The estimate leaves disasters out"** (question 7). In Destroy it's Edit, the Estimate tag in Force Analysis's head row reads **"Estimate · leaves out disasters"** *(check in play-test)*, and its accessible name is "Estimate. The estimate leaves disasters out."
+    - It adds no line to the strip, so How hard? and Stretched or squeezed? keep one height of at most 160 px (AC-M23-64), stone line included.
+    - In All the forces (at most 200 px, scrolling inside), the tag says the same.
+    - **Tested** on a saved remix of a stone level (Stone arch) at 1024 × 768 touch and 1280 × 720, with the tests' wide font, in all three views:
+      - the tag stays on one line, not clipped;
+      - both simple views are the same height as without it, and at most 160 px;
+      - the head row's buttons stay at least 44 × 44 px on touch.
+  - **A break at the very first instant** (no recorded frame with forces before it):
+    - See it opens on **Estimate** with the broken piece picked, as AC-M23-67 (revised) and AC-M23-68 require. If a support gave way, nothing is picked.
+    - The explanation goes **in our "Why did it break?" card, above See it, not in Force Analysis's strip**: "It broke as the shaking began, so there's no disaster moment to show. See it shows the estimate." *(check in play-test)*. Force Analysis's strip adds nothing.
     - Fixture to be found by the test writer: a saved bridge that breaks on the first frame after the press. *Not probed*: a risk if none exists. Then the case is checked in `[Logic]` against the tag rule alone.
-  - Ordinary Force Analysis (campaign, free build, saved remixes in Build) is unchanged: no "Disaster moment", no new line.
+  - Ordinary Force Analysis (campaign, free build, saved remixes in Build) is unchanged: no "Disaster moment", no new words, the same last-view saving.
 
 ### For everyone, and size
 
@@ -173,8 +202,10 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
 | AC-S2-04 | "Directly below both choices" becomes "below the three choices" | Everything else |
 | AC-S2-05 | New route: Destroy it back to the Sandbox screen, focus on Destroy it | Every existing route |
 | AC-S2-06 | Tab order gains Destroy it after Remix a level. "Both choices and three saves fit before scrolling" becomes "all three choices and three saves" | First focus stays on Free build; 44 px; fit and wrapping |
-| AC-M23-67 | A third source, "Disaster moment", reachable only from Destroy it; Estimate adds a line there | Both existing tags and every campaign case |
-| AC-S1-21 | Its zero-writes check extends to Destroy it | Unchanged |
+| AC-M23-67 | A third source, "Disaster moment", in the first two views only, reachable only from Destroy it; there the Estimate tag adds "leaves out disasters" | Both existing tags and every campaign case |
+| AC-M23-64 | See it opens How hard? once, unsaved, when All the forces was last | Saving the last view everywhere else |
+| AC-S1-21 | Its zero-writes check extends to Destroy it, allowing Force Analysis's `bridge-game.forces` by name (dated note; question 5) | Everything else |
+| AC-M23-30 | The banner sentence, shared with Destroy it's strip: "was stretched too far and snapped" (the main lane proposes it; their user decides) | Everything else |
 
 AC-M23-26 (the campaign celebration) and AC-M14's flag confetti are **unchanged**. Their tests must pass untouched. S2's tests that list the Sandbox screen's buttons in order (`tests/acceptance/s02/access.spec.ts`, AC-S2-06) need the one extra button, with a dated note. S6 later replaces all four S2 revisions.
 
@@ -191,7 +222,7 @@ AC-M23-26 (the campaign celebration) and AC-M14's flag confetti are **unchanged*
   - AC-S4-05 strip, dock and outline.
   - AC-S4-06 replay, Skip, no scene skip, stills.
   - AC-S4-07 each card, and the confetti once and not with Reduce Motion.
-  - AC-S4-08 Edit, Why, the tags and the first-instant case.
+  - AC-S4-08: Edit's toolbar and Shake it!, Why, the tags in each view, the no-vehicle words, the stone remix layout and the first-instant case.
   - AC-S4-09 keyboard, screen reader names and five layouts.
 - **Build:** AC-S4-10, the size script as in S3.
 
@@ -199,20 +230,22 @@ AC-M23-26 (the campaign celebration) and AC-M14's flag confetti are **unchanged*
 
 ## Re-tests
 
-S1 and S2 (entry, saves, zero writes), S3 (the engine it drives), M23 (Force Analysis tags, AC-M23-26 confetti, Help me fix it unchanged), M14 (flag confetti), M7 (replay), M4 (Force Analysis), M20 (the toolbar's Test label), M22 (the new place kind), plus determinism.
+S1 and S2 (entry, saves, zero writes), S3 (the engine it drives), M23 (Force Analysis tags and views, AC-M23-26 confetti, Help me fix it, the toolbar H+ Light's fit and one-thing-at-the-bottom), M14 (flag confetti), M7 (replay frames unchanged), M4 (Force Analysis), M20 (the toolbar), M22 (the new place kind), plus determinism.
 
 ## Questions for the user
 
-Recommendations first. You can answer in one line, such as "all as recommended" or "yes except 3".
+Recommendations first. You can answer in one line, such as "all as recommended" or "yes except 3". *Renumbered 2026-12-25 after the main lane's review: 5 and 9 are new.*
 
 1. **How you get in for now:** a third large choice, **Destroy it**, on today's Sandbox screen (revising AC-S2-01, 04, 05 and 06, dated; S6 replaces it)? *Recommend yes.* The other option, a small button beside "Your remixes", touches the same criteria and is harder to find.
 2. **Confetti:** only the big paper rain when a bridge holds at Extreme, and never the flag's small burst in Destroy it? *Recommend yes,* as the main lane suggests. With looping traffic the flag would burst at every crossing.
 3. **Extreme confetti needs traffic on?** *Recommend yes.* The probe shows the starter "holds" at Extreme with traffic off, so any bridge would earn it. With traffic off you get the quiet held ending, with "Traffic was off."
 4. **After Put it back, does the car wait again and the same shake play,** so the same bridge and strength always give the same result? *Recommend yes:* an edit then gets a fair test. The other option, traffic looping after Put it back, makes the result depend on when you press (the starter fell at 479 of 480 moments in the trial).
-5. **"Why did it break?":** a small card with S3's event words and one See it button, opening Force Analysis on the disaster moment? *Recommend yes.* The other option is the full Help me fix it panel, which is bigger and was built for repairs ("no repair lesson after a smash you wanted").
-6. **"The estimate leaves disasters out":** only in Destroy it's Force Analysis? *Recommend yes.* The campaign has no disasters yet, so the line would puzzle you there.
-7. **In Edit, the toolbar's Test reads "Shake it!"** and takes you back to shake? *Recommend yes* (a few lines in `toolbar.ts`, reviewed by the main lane; the toolbar you're redesigning must keep it). The other option is a separate "Back to Destroy it" bar, with Test hidden.
-8. **Edits to the starter are lost when you leave,** without asking, until Save a copy and the leave prompt arrive in S7? *Recommend yes,* with the "Temporary copy" tag always showing.
-9. **Keep the rare "Still standing, but damaged" card?** *Recommend yes.* It's a real state, it costs little, and without it a damaged survivor would get "Your bridge held!".
-10. **Your free build on the shelf?** *Recommend not in S4.* It would add a third kind of bridge, and its edits go to campaign progress. S6's doors give it a home.
-11. **This slice's own limit of 13,000 bytes** (AC-S4-10), inside phase 1's 30,000? *Recommend yes,* from the prototype's 12,783.
+5. **Allow Force Analysis's own saved view** (`bridge-game.forces`, AC-M23-64) as the one key outside sandbox storage that Destroy it may write, by name, with a dated note on AC-S1-21? *Recommend yes.* It's only which view you used last, and refusing it would mean Force Analysis behaving differently in Destroy it.
+6. **"Why did it break?":** a small card with S3's event words and one See it button, opening Force Analysis on the disaster moment? *Recommend yes.* The other option is the full Help me fix it panel, which is bigger and was built for repairs ("no repair lesson after a smash you wanted").
+7. **"The estimate leaves disasters out":** only in Destroy it, and inside the Estimate tag ("Estimate · leaves out disasters") rather than as a new line in the strip? *Recommend yes.* The campaign has no disasters yet, and a new line wouldn't fit the strip's 160 px on stone levels.
+8. **In Edit, the toolbar's Test reads "Shake it!"** and takes you back to shake, with nothing else in the toolbar changed? *Recommend yes* (a few lines in `toolbar.ts`, reviewed by the main lane). The other option is a separate "Back to Destroy it" bar, with Test hidden.
+9. **S4 merges after the toolbar H+ Light slice,** not only after the size raise? *Recommend yes.* Both change `toolbar.ts`, and the toolbar changes the picked-piece outline (AC-M23-81). AC-S4-03 and 04 (logic) can be built meanwhile.
+10. **Edits to the starter are lost when you leave,** without asking, until Save a copy and the leave prompt arrive in S7? *Recommend yes,* with the "Temporary copy" tag always showing.
+11. **Keep the rare "Still standing, but damaged" card?** *Recommend yes.* It's a real state, it costs little, and without it a damaged survivor would get "Your bridge held!".
+12. **Your free build on the shelf?** *Recommend not in S4.* It would add a third kind of bridge, and its edits go to campaign progress. S6's doors give it a home.
+13. **This slice's own limit of 13,000 bytes** (AC-S4-10), inside phase 1's 30,000? *Recommend yes,* from the prototype's 12,783.
