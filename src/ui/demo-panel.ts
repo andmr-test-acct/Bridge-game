@@ -40,7 +40,6 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
     if (to === part) return;
     part = to;
     const first = game.demoKind === 'first';
-    card.querySelector('h2')!.textContent = first ? WORDS.firstTitle : WORDS.demoTitle;
     // The other demo's outlines go too: which one was up is no longer known once it's closed.
     for (const { control } of [...WORDS.demo, ...WORDS.first]) root.querySelector(`[data-testid=${control}]`)?.removeAttribute('data-point');
     (first ? WORDS.first : WORDS.demo).forEach(({ title, text, control }, i) => {
@@ -139,6 +138,8 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
       shown = kind;
       turnTo(-1);
       card.hidden = !kind;
+      // The card has its name from the moment it shows; the words follow with the first frame.
+      card.querySelector('h2')!.textContent = kind === 'first' ? WORDS.firstTitle : WORDS.demoTitle;
       cancelAnimationFrame(frame);
       if (kind) frame = requestAnimationFrame(begin); // once the layout has given it its place
     },

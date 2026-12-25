@@ -2,7 +2,8 @@
 
 ## M23's new Help: built on `claude/bridge-help` (2026-12-25); no PR yet; the user plays it next (AC-M23-39)
 - **What:** AC-M23-33 to 38. Tests first (29ff89a), then the build. Help's button is in the toolbar (`toolbar.ts`); the sheet and its four tabs are `src/ui/help-panel.ts`; the words are `BUILD_TIPS`, `MATERIAL_TIPS`, `DEMOS` and `WORDS.first` in `intros.ts`; "Your first bridge" is `firstAt()` in `demo.ts`. `Game.playDemo(kind)` and `Game.demoKind`.
-- **Size:** 447,491 bytes: +1,867 on 445,624 (limit 3,000).
+- **Size:** 447,501 bytes: +1,877 on 445,624 (limit 3,000).
+- **Checks (2026-12-25):** 840 unit and integration tests (coverage 80.57%; CI needs 80); typecheck, lint, trace; M13, M14 and M19 in full; M20 and M23 in full but for three failures (M20-19 in the sandbox at two sizes, revised; an empty demo title for one frame, fixed), whose criteria then passed. Looked at on levels 1 and 6 at the three sizes. **Not run:** the other milestones, the end-to-end tests, a real iPad, Safari, a screen reader.
 - **Choice made for the user:** "What the buttons do" has no row for Help itself (the approved table is unchanged, and AC-M23-15's test leaves Help out).
 - **Kept out of:** what a fall shows, and the result's Explain button ("Help me fix it" is changing those).
 

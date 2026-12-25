@@ -143,9 +143,10 @@ for (const view of MAIN_VIEWS) {
       for (const v of values) {
         await picker.selectOption(v);
         const now = await controlBoxes(page);
-        // The picker stands where Hint stands on a level.
+        // The picker stands where Hint stands on a level. Revised 2026-12-25 (Help; the user agreed): there's no Help in the sandbox (AC-M23-33).
+        const { 'help-button': _help, ...onALevel } = base;
         const asLevel = Object.fromEntries(Object.entries(now).map(([id, b]) => [id === 'vehicle-picker' ? 'hint-button' : id, b]));
-        expectSame(asLevel, base, `the sandbox with ${v}`);
+        expectSame(asLevel, onALevel, `the sandbox with ${v}`);
       }
     });
   });
