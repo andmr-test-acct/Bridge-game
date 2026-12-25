@@ -70,3 +70,6 @@ The tests commit, 658552d, is read and approved by the coordinator. From the bui
 1. **Agreed by the user, 2026-12-25:** on a world level (AC-M18-17), a first pass that also earns the badge shows the badge's card first, and the real bridge's card when that's closed.
 2. A flat wood or steel piece along the road is "A piece beside the road …" (the coordinator's choice; the user judges the lines in the play-test).
 3. With Reduce Motion the demo has no Play again, as in the approved mock-up.
+
+## Play-test file 9 (2026-12-25)
+Made from 866e42e (445,574 bytes, +4,933 of 5,000) and sent to the user. The coordinator read the code and looked at the demo, the cards, the celebrations, the engineer's line, the fall message, the piers, the cables and the stone arch's two cards at laptop and iPad sizes: as in the mock-ups. Still being changed, not in the file: "A piece beside the road …" and no Play again with Reduce Motion, plus the merge of `main`. **Next:** the user plays it; then the final commit's checks, their yes, and the merge of #127.
