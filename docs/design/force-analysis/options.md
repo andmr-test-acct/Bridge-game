@@ -1,6 +1,6 @@
 # A simpler Force Analysis, and the toolbar: options
 
-**Mock-ups only (2026-12-25). Nothing here is agreed.** Drawn in a throwaway copy of the game, so the bridges, forces and percentages are real. Part 1 is Force Analysis. Part 2, the toolbar, follows.
+**Mock-ups only (2026-12-25). Nothing here is agreed.** Drawn in a throwaway copy of the game, so the bridges, forces and percentages are real. Part 1 is Force Analysis. Part 2 is the toolbar.
 
 **The bridges.** Level 3, all wood (`tests/fixtures/levels-wrong/stronger-stuff.json`): piece M24, in the top, is squeezed until it breaks. Level 1, road only: it folds with nothing broken.
 
@@ -87,7 +87,7 @@ The game remembers which one you used last. An engineer presses All the forces o
 - The camera is further out than today in All the forces, so labels sit closer together at a busy joint.
 - Checked: the strip and card fit at 1366 × 768, 1280 × 720 and 1024 × 768 with touch, and on the iPad in the wide test font. Touch buttons are at least 44 px high. **Not checked:** a real iPad, a screen reader, colour-blind players, or new players.
 
-## Questions for you
+## Questions for you: Force Analysis
 1. **First view:** A (one piece) or B (the whole bridge)? *Recommend B.*
 2. **One meaning for red** on every screen, with bars as the second cue, and arrows for pulled and squeezed? *Recommend yes.*
 3. **Blue and red for pulled and squeezed:** drop them everywhere, or keep them inside All the forces? *Recommend drop, or red has two meanings again.*
@@ -95,3 +95,56 @@ The game remembers which one you used last. An engineer presses All the forces o
 5. **After a change:** stay on the piece you changed, with a Hardest piece button? *Recommend yes.*
 6. **Remember the last view** between visits? *Recommend yes.*
 7. **Keep this mark:** add it? *Recommend not now.*
+
+# Part 2: the toolbar
+
+## Today's trap
+With Select or Erase on, the material looks just as "on" as the tool, so two buttons claim to be in use. Nothing says what a tap will do. See the first row of [the states](12-toolbar-states-ipad.jpg).
+
+## Two options
+
+| | 1. Clearer, same places (recommended) | 2. Materials belong to Build |
+|---|---|---|
+| Picture | [iPad](10-toolbar-option-1-ipad.jpg) | [iPad, with Select on](11-toolbar-option-2-ipad.jpg) |
+| What changes | Build, Select and Erase become one joined switch, with the tool in use dark. A few words beside Mirror say what you're doing: "Building with wood" | As 1, but the materials only show with Build on. Otherwise a sentence takes their place |
+| For | Every button keeps its order and its shortcut. The second row moves 8 px left; the first row doesn't move | The materials can't be mistaken for a tool |
+| Against | Still a full bar | From Select or Erase, a material is two presses away. Erase then Wood is one press today. The locked materials vanish too |
+| Size (a guess) | 1 to 1.5 KB | 1.5 to 2 KB |
+
+**I recommend 1.** It fixes the trap and nobody has to relearn anything.
+
+## The states, without relying on colour
+[Six states, iPad](12-toolbar-states-ipad.jpg)
+
+| State | How it looks |
+|---|---|
+| Tool in use | Dark, with white words |
+| Material in use, Mirror on | A thick outline and a tick |
+| Material remembered, another tool on | A dashed outline |
+| Locked on this level | A padlock and a dashed outline |
+| Can't be used now (Redo, Lay road) | Faded, as today |
+| The guide points at it | Today's thick orange outline |
+
+- **Speed** loses its outline, like Clear, so Test, Hint and Help stand out more. Undo and Redo, View and Help stay as you decided.
+- **A crowded joint by touch:** [with Erase held on a joint](13-crowded-joint-ipad.jpg), today's ring fills and its pieces fade. New: the words say "Hold: removes 4 pieces" before anything goes.
+
+## Steel still picked after Try it and Lay road
+Today Steel stays picked, and only its button says so. With option 1 the bar also reads "Building with steel" (the last row of the states). **I'd change nothing else yet.** Watch new players first: if they build all in steel without meaning to, the simplest fix is for Lay road to go back to the material you had before Try it.
+
+## Approved criteria this would change
+| Criteria | Change |
+|---|---|
+| AC-M20-17 | The words share Cancel's place (they hide while Cancel shows). Option 2 also changes when the materials show |
+| AC-M20-18, AC-M14-31 | The joined switch, the dark tool, the tick, the padlock; Speed has no outline |
+| AC-M20-19 | The second row's places move once, by 8 px. After that nothing moves |
+
+## Checked, and not checked
+- Checked in the mock-up on level 3: nothing overlaps, is cut off or moves between states at 1366 × 768, 1280 × 720 and 1024 × 768 with touch, and on the iPad in the wide test font. Touch buttons are at least 44 px high.
+- **Not checked:** the other levels, the sandbox's bar (its vehicle picker is in Hint's place), a mouse in a 1024 px window, a real iPad, a screen reader, or new players.
+
+## Questions for you: the toolbar
+8. **Option 1 or 2?** *Recommend 1.*
+9. **The words beside Mirror,** such as "Building with wood"? *Recommend yes.*
+10. **Speed without its outline?** *Recommend yes.*
+11. **Steel after Try it:** leave it, and watch new players? *Recommend yes.*
+12. **Order:** Force Analysis first, the toolbar as its own slice? *Recommend yes; neither needs the other.*
