@@ -28,7 +28,7 @@ Mark every control that moves, disappears or takes an extra tap, and say how muc
 - **C** doesn't meet the strip, but meets the level note and the hints, which use the left rail (260 px on the iPad). The two together would take over 40% of its width.
 
 **Other gaps in the drawings:**
-- They show three materials. Six levels have four (with cable). As drawn, A's second row has no room for a fourth on the iPad.
+- They show three materials. Five levels have four (with cable). As drawn, A's second row has no room for a fourth on the iPad.
 - Speed, View (the grid), Fit view, Clear, Lay road and Cancel are in More, or not shown in the main pictures. Each needs a place.
 - Hints open on the right in the drawings; in the game they're on the left.
 
