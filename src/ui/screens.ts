@@ -203,9 +203,8 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       // Drawn once, and on the page only while it shows.
       if (!haveBadge) badgePicture.remove();
       else if (!badgePicture.isConnected) left.append(badgePicture);
-      // The engineer's line takes the place of the two-star target (AC-M17-37).
-      thresholds.hidden = !r.thresholds;
-      setText(thresholds, r.thresholds ? `${game.engineerLine ? '' : `★★ at ${money(r.thresholds.two)} or less\n`}★★★ at ${money(r.thresholds.three)} or less` : '');
+      thresholds.hidden = !game.goalLine;
+      setText(thresholds, game.goalLine);
       banner.hidden = !r.banner;
       setText(banner, r.banner ?? '');
       next.hidden = !r.canGoNext;

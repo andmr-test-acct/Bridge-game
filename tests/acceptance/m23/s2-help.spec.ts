@@ -3,6 +3,7 @@
 //
 // Revised 2026-12-25 (Help; the user agreed): AC-M23-33 replaces AC-M23-14 (the button was beside Hide), and AC-M23-34 to 36 revise
 // AC-M23-15 (two pages and "Watch the demo").
+// Revised 2026-12-25 (M23, Clear and honest; the user agreed): Change a piece from level 3, and the new words by mouse (AC-M23-57).
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, design, editor, useTestBuild } from '../../support/game';
 import { openFreeBuild } from '../../support/free-build';
@@ -14,7 +15,7 @@ import { kept, RIVER, savedRecord } from '../m17/support/engineer';
 import { focused, toResult } from '../m20/support/test-run';
 import { bottom, contextOf, controlBoxes, expectSame, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, right, type View } from '../m20/support/toolbar';
 import { box, cameraOf, cutOffIn, inside, moving, openLevelAs, outlined, seenKey, wait, words } from './support/page';
-import { FIXES, SLICE_2, WORDS } from './support/words';
+import { FIXES, say, SLICE_2, WORDS } from './support/words';
 
 const build = useTestBuild();
 const HELP = SLICE_2.help;
@@ -126,9 +127,9 @@ test.describe('laptop', () => {
     for (const [id, tips, stuff] of [
       ['first-crossing', 2, 2],
       ['wider-gap', 4, 2],
-      ['stronger-stuff', 4, 3],
-      [RIVER, 6, 3],
-      ['stone-arch', 6, 5],
+      ['stronger-stuff', 5, 3],
+      [RIVER, 7, 3],
+      ['stone-arch', 7, 5],
     ] as const) {
       await openLevelAs(page, build.url(), LAPTOP, id, { seen: `demo,${id}` });
       await byTestId(page, 'help-button').click();
@@ -139,13 +140,13 @@ test.describe('laptop', () => {
         expect(list, `${id}: ${tab}`).toHaveLength(met + (more ? 1 : 0));
         list.slice(0, met).forEach((text, i) => {
           const [, title, line] = all[i];
-          expect(text.replace(` ${WORDS.unlocked}`, ''), `${id}: ${tab}`).toBe(`${title} ${line}`);
+          expect(text.replace(` ${WORDS.unlocked}`, ''), `${id}: ${tab}`).toBe(`${title} ${say(line, false)}`);
           expect(text.includes(WORDS.unlocked), `${title}: only steel, cable and stone say "Unlocked"`).toBe(['Steel', 'Cable', 'Stone'].includes(title));
         });
         if (more) expect(list[met], `${id}: the next one`).toBe(HELP.later);
         expect(await byTestId(page, 'help-item').locator('svg').count(), `${id}: each with its picture`).toBe(met);
         const text = await words(page, 'help');
-        for (const [, , line] of all.slice(met)) expect(text, `${id}: nothing is given away`).not.toContain(line);
+        for (const [, , line] of all.slice(met)) expect(text, `${id}: nothing is given away`).not.toContain(say(line, false));
       }
       await byTestId(page, 'help-close').click();
     }

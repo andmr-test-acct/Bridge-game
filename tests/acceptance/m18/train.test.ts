@@ -178,7 +178,8 @@ describe('AC-M18-23: "the train" in the result, the banner, the margin message a
     const short = resultOf(shortRoad());
     expect([short.vehicle, short.banner]).toEqual(['train', 'The train fell into the gap.']);
     const loose = resultOf(roadOnly());
-    expect(loose.banner).toBe('The train was left hanging off the edge.');
+    // M23 revision (Clear and honest, AC-M23-53): nothing broke and it folded, so that comes first.
+    expect(loose.banner).toBe('Your bridge folded. The train was left hanging off the edge.');
   });
 
   it('AC-M18-23: the margin message reads "the train fell into the gap (… when the train was at 67% of the span.)" for the 2 m box, and names the train for the wrong attempt', () => {

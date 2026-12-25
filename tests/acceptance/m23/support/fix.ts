@@ -12,7 +12,7 @@ export type Row = keyof (typeof FIX)['rows'];
 
 interface Words {
   strip: { name: string; steps: Record<Step, string>; back: string; close: string; ok: string };
-  more: { where: string; hint: string; forces: string; physics: string; again: string };
+  more: { where: string; hint: string; nextHint: string; hints: string; forces: string; physics: string; again: string };
   guide: string;
   rows: Record<
     | 'piece' | 'road' | 'support' | 'stonePulled' | 'stoneCrushed' | 'slack' | 'bareRoad' | 'looseTops' | 'folded' | 'gap' | 'roadEnd' | 'notRoad' | 'tilt' | 'slope' | 'step' | 'stuck' | 'timeout' | 'other',
@@ -23,7 +23,7 @@ interface Words {
   noSupport: string;
   list: { stronger: string; taller: string; support: string; none: string };
   budget: { title: string; cheaper: string; fewer: string };
-  where: Record<'piece' | 'support' | 'joints' | 'place' | 'none' | 'budget', [string, string]>;
+  where: Record<'piece' | 'slack' | 'support' | 'joints' | 'place' | 'none' | 'budget', [string, string]>;
   /** The new titles, by rule or rule/variant. */
   why: Record<string, string>;
   whyBudget: [string, string];

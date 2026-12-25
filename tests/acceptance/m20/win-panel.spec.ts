@@ -224,17 +224,15 @@ for (const view of VIEWS) {
         expect(outside).toEqual([]);
         if (await byTestId(page, 'result-thresholds').isVisible()) {
           const lines = await byTestId(page, 'result-thresholds').evaluate((e) => (e as HTMLElement).innerText.split('\n').map((s) => s.trim()).filter(Boolean));
-          // M17a revision (AC-M17-37): the engineer's line takes the place of the two-star target.
-          const both = !(await byTestId(page, 'result-engineer').isVisible());
-          expect(lines, 'each star target on its own line').toHaveLength(both ? 2 : 1);
-          if (both) expect(lines[0]).toMatch(/^★★ at \$[\d,]+ or less$/);
-          expect(lines[lines.length - 1]).toMatch(/^★★★ at \$[\d,]+ or less$/);
+          // M23 revision (Clear and honest): one star target, the next one (AC-M23-58). Which one, and when, is m23/clear-result.
+          expect(lines, 'one star target').toHaveLength(1);
+          expect(lines[0]).toMatch(/^★★★? at \$[\d,]+ or less(: \$[\d,]+ to save)?$/);
           const drawn = await byTestId(page, 'result-thresholds').evaluate((e) => {
             const range = document.createRange();
             range.selectNodeContents(e);
             return new Set([...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top))).size;
           });
-          expect(drawn, 'and neither wraps').toBe(lines.length);
+          expect(drawn, 'and it doesn’t wrap').toBe(lines.length);
         }
       });
 

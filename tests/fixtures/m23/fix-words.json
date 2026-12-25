@@ -1,6 +1,6 @@
 {
   "strip": { "name": "Help me fix it", "steps": { "try": "Try this", "where": "Where", "why": "Why", "rewatch": "Rewatch" }, "back": "Back to build", "close": "Close", "ok": "Got it" },
-  "more": { "where": "Show me where", "hint": "Show me a hint", "forces": "Open Force Analysis", "physics": "The physics", "again": "Play again" },
+  "more": { "where": "Show me where", "hint": "Show me a hint", "nextHint": "Show me the next hint", "hints": "See my hints again", "forces": "Open Force Analysis", "physics": "The physics", "again": "Play again" },
   "guide": "Close! Press Help me fix it to see what to try.",
   "rows": {
     "piece": ["{line}", "What could make it stronger there?", "Make it stronger there", "Try {list}."],
@@ -27,10 +27,11 @@
   "budget": { "title": "It holds! Now make it cheaper", "cheaper": "Try cheaper materials, or fewer pieces.", "fewer": "Try fewer pieces." },
   "where": {
     "piece": ["This piece gave way", "It's marked on your bridge. Force Analysis shows how hard the others work."],
+    "slack": ["A cable went slack, then this piece gave way", "It's marked on your bridge. Force Analysis shows how hard the others work."],
     "support": ["This support carried too much", "It's marked on your bridge."],
     "joints": ["These joints can move", "They're marked on your bridge."],
     "place": ["Here's where it went wrong", "It's marked on your bridge."],
-    "none": ["Look for the reddest pieces", "Force Analysis shows how hard each one works."],
+    "none": ["Nothing gave way", "Rewatch shows where the traffic stopped."],
     "budget": ["Look for the palest pieces", "Force Analysis shows which ones hardly work."]
   },
   "why": {
