@@ -64,7 +64,7 @@ All eight as recommended. The criteria below say the final version.
 ## Mirror
 - **AC-M23-82** `[Logic]` + `[Browser]`. **You can see it, and it introduces itself once.**
   - Mirror is a labelled switch with its own icon. On or off is clear without colour. M still works. Both halves show before you place a piece (AC-M23-56).
-  - **Once ever,** with Mirror off, when you've built a piece and then its mirror image by hand, roads not counted: "**Mirror builds the other side too.**", pointing at the switch, with **Got it**. Turning Mirror on closes it.
+  - **Once ever,** with Mirror off, when you've built a piece and then its mirror image by hand, roads not counted: "**Mirror builds the other side too.**", pointing at the switch, with **Got it** on one line, inside the screen at all three sizes. Turning Mirror on closes it.
   - It never comes if you've ever used Mirror, during level 1's guide, or over another card. It waits its turn (AC-M23-17).
   - It says nothing about where to build. Your progress isn't touched: only "it's been shown" is saved, as the guide does. If the browser won't save, it may come again.
 
@@ -111,7 +111,7 @@ All eight as recommended. The criteria below say the final version.
 
 - **AC-M23-90** `[Logic]`. **It never gives the answer, and nothing else changes.** No message, card or price names, marks or ranks a piece to change, or reads the level's solution. Simulation results, costs, stars, hints and saves are the same on every level.
 
-- **AC-M23-91** `[Logic]`. **Size.** At most **10,000 bytes** more than `main` when the build starts. *(The rough version adds 6,549, of which the icons and textures are about 1,230. Not in it: Mirror's introduction, the messages stopping, moving the view, the hint count, the words for screen readers.)* It needs the overall limit raised first: `main` with Force Analysis is about 469,600 of 470,000.
+- **AC-M23-91** `[Logic]`. **Size.** At most **11,000 bytes** more than `main` when the build starts. *(The fuller rough version adds 8,971, with Mirror's introduction and the short messages working. The hint count, the words for screen readers and the messages moving above the card are estimated at 400 to 800 more; moving the view isn't in either figure.)* It needs the overall limit raised first: `main` with Force Analysis is about 469,600 of 470,000.
 
 - **AC-M23-92** `[Manual]`. **You play it,** on a laptop and a real iPad: build both sides; fall twice on level 3, change one piece from the card, say what it will cost before you do it, then undo it; go over budget. Watch for wrong taps beside Mirror and Cancel. Then a new player: do they find Mirror and the next hint without being told? And someone who's played before: can they ignore the tip and carry on?
 
