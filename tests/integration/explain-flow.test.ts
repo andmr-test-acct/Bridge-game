@@ -22,6 +22,7 @@ const runToEnd = (g: Game) => {
 function failed(name: FixtureName) {
   const fx = diagnosisFixture(name);
   const game = new Game();
+  game.analysis.setView('all'); // M23 revision: what was all of Force Analysis
   game.openCustom(fx.level);
   game.editor.loadDesign(JSON.stringify(fx.designJson));
   const r = runToEnd(game);

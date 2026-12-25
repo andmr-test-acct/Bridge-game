@@ -305,6 +305,7 @@ describe('AC-M14-04: Force Analysis (look "fa")', () => {
     const level = byId(LEVELS, 'heavy-river');
     const game = new Game(level);
     game.editor.loadDesign(JSON.stringify(wrongDesign(level, wrongAttempt('heavy-river'))));
+    game.analysis.setView('all'); // M23 revision: what was all of Force Analysis
     game.analysis.setOpen(true);
     game.analysis.setLoadCase('envelope');
     expect(game.analysis.info().stable, 'fixture check: a stable design').toBe(true);

@@ -106,7 +106,9 @@ test('AC-M4-13: hovering a member shows its force, capacity and utilisation, mat
 test('AC-M4-16: an unstable design says so, highlights free joints and shows no forces', async ({ page }) => {
   await open(page, 'm4-square');
   await byTestId(page, 'analysis-toggle').click();
-  await expect(byTestId(page, 'analysis-message')).toHaveText("This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.");
+  // M23 revision (AC-M23-70; the user agreed): the strip's own message.
+  await expect(byTestId(page, 'forces-title')).toHaveText('This bridge can move, so nothing can be measured yet');
+  await expect(byTestId(page, 'forces-text')).toHaveText('The 2 ringed joints are free to swing. Triangles stop a bridge from moving.');
   const a = await analysis(page);
   expect(a.stable).toBe(false);
   expect([...a.freeJoints].sort()).toEqual(['J1', 'J2']);
