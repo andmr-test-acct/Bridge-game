@@ -84,6 +84,6 @@
   border-top: 1px solid #dad5ed;
   padding: 6px 0;
 }
-.remix-list strong { flex: 1 1 45%; min-width: 0; max-width: 65%; }
+.remix-list strong { flex: 1 1 45%; min-width: 0; max-width: 55%; }
 #ui .remix-list button.primary { margin-inline-end: 8px; }
 #ui .remix-chooser button { display: block; }
