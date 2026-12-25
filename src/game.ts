@@ -948,7 +948,7 @@ export class Game {
     if (!t || !result || result.passed) return null;
     if (this.fixCache?.[0] !== result) {
       const vehicles = t.sim.vehicles.map((v) => ({ id: v.id, state: v.state }));
-      this.fixCache = [result, fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable })];
+      this.fixCache = [result, fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable, seen: this.hintsRevealed() })];
     }
     return this.fixCache[1];
   }
@@ -987,8 +987,8 @@ export class Game {
     const step = this.fixStep;
     if (!fix || !step || !fix.steps[step]!.more) return;
     if (step === 'try') {
-      if (fix.steps.try.more === FIX_WORDS.more.hint) this.showTwoHints();
-      else this.showFix('where');
+      if (fix.steps.try.more === FIX_WORDS.more.where) this.showFix('where');
+      else this.showHint();
     } else if (step === 'where') this.openForces(fix);
     else {
       if (step === 'why') this.fixPhysics = !this.fixPhysics;
@@ -1013,10 +1013,10 @@ export class Game {
     return this.fixStep === 'where' ? this.fix!.marks : null;
   }
 
-  /** Show me a hint (AC-M23-44): back to Build with hints 1 and 2, which count as used. Never 3 or 4. */
-  private showTwoHints(): void {
+  /** Show me a hint (AC-M23-54): back to Build with one more of hints 1 and 2, which counts as used. Never 3 or 4. */
+  private showHint(): void {
     this.leaveResult('back');
-    while (this.hintsRevealed() < 2) this.revealNext();
+    if (this.hintsRevealed() < 2) this.revealNext();
     this.hintsCollapsed = false;
     this.offered = false;
     this.hintAsked++;

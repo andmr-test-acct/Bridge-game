@@ -36,7 +36,7 @@ export const FIX_WORDS = {
   back: 'Back to build',
   close: 'Close',
   ok: 'Got it',
-  more: { where: 'Show me where', hint: 'Show me a hint', forces: 'Open Force Analysis', physics: 'The physics', again: 'Play again' },
+  more: { where: 'Show me where', hint: 'Show me a hint', nextHint: 'Show me the next hint', hints: 'See my hints again', forces: 'Open Force Analysis', physics: 'The physics', again: 'Play again' },
   noSupport: 'Try a lighter bridge.',
   list: { stronger: 'a stronger material', taller: 'a taller bridge', support: 'more support', none: 'a different shape' },
   budget: ['It holds! Now make it cheaper', 'Try cheaper materials, or fewer pieces.', 'Try fewer pieces.'],
