@@ -24,10 +24,9 @@ export interface Card {
   why: string;
   /** "The physics": the textbook version of the Why, shown collapsed. */
   physics: string;
-  fixes: string[];
 }
 
-/** What See it marks in Build, drawn in the highlight colour. */
+/** What Force Analysis picks out, and what Help me fix it's Where marks. */
 export interface Focus {
   kind: 'member' | 'anchor' | 'joints' | 'gap' | 'point';
   ids: string[];

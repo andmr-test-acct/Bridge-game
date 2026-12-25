@@ -2,7 +2,7 @@
 //
 // Contract (docs/acceptance/M13-usability.md, AC-M13-24): in iPad landscape every new or moved control meets the
 // 44 × 44 px rule and isn't cut off: fit-view, left-rail-toggle, hint-more, analysis-mode-scaled and -capacity,
-// card-physics-toggle, clear-confirm-structure / -everything / -cancel, and the result panel's buttons in both forms.
+// the strip's buttons (M23 revision), clear-confirm-structure / -everything / -cancel, and the result panel's buttons.
 // Chained placement works tap by tap; a two-finger gesture during a chain stops it with nothing placed (AC-M12-12).
 // At 1280 × 800 the no-overlap and minimum-space rules of AC-M13-01 and 02 hold (also checked in layout.spec.ts).
 // Portrait isn't a target, but nothing may crash or stop working there.
@@ -11,7 +11,7 @@ import { expectNoProblems, trackProblems } from '../../support/browser';
 import { byTestId, design, toScreen, useTestBuild } from '../../support/game';
 import { editorM13, layout, LAPTOP } from '../../support/hook-m13';
 import { revealTo, showGuide } from '../../support/help';
-import { openExplain } from '../../support/explain';
+import { openFix } from '../../support/explain';
 import { bundledLevelJson } from '../../support/level-by-id';
 import { runTest, useDesign } from '../../support/loop';
 import { expectTouchable, Fingers, IPAD, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
@@ -44,10 +44,10 @@ test.describe('AC-M13-24: iPad landscape', () => {
     await useDesign(page, { schemaVersion: 1, joints: [], members: [] });
     await runTest(page);
     await expectTouchable(page, page.locator('[data-testid="result-panel"] button'));
-    await openExplain(page);
-    await expect(byTestId(page, 'result-panel')).toHaveAttribute('data-compact', 'true');
-    await expectTouchable(page, page.locator('[data-testid="result-panel"] button'));
-    await touchable(page, ['card-physics-toggle']);
+    await openFix(page); // M23 revision: the strip, in place of Explain and the result's compact form
+    await byTestId(page, 'fix-why').tap();
+    await expectTouchable(page, page.locator('[data-testid="fix-panel"] button'));
+    await touchable(page, ['fix-more']);
   });
 
   // Added 2026-12-08 (planning, the iPad play-test): with touch on, the 44 px minimum made the toolbar wrap to three rows,

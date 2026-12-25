@@ -10,7 +10,7 @@ import { MAIN_IDS, useProfileOn, worldPack } from '../../support/hook-m20';
 import { startLevelById } from '../../support/level-by-id';
 import { openApp, result, useDesign } from '../../support/loop';
 import { usePackFixtureOn } from '../../support/m18-packs';
-import { openExplain } from '../../support/explain';
+import { openFix } from '../../support/explain';
 import { toScreenAll } from '../../support/help';
 import { openReplay } from '../../support/replay';
 import { expectTouchable } from '../../support/touch';
@@ -90,7 +90,7 @@ test.describe('laptop, your best cost', () => {
     expect(await lineFor(page, LAPTOP, reference(LEVEL))).toBe(`New best! It was ${money(first)}`);
   });
 
-  test('AC-M20-32: no line after a loss, over budget, a first pass with help, in the compact form or in the sandbox', async ({ page }) => {
+  test('AC-M20-32: no line after a loss, over budget, a first pass with help, beside Help me fix it or in the sandbox', async ({ page }) => {
     test.setTimeout(90_000);
     await openWith(page, build.url(), LEVEL, reference(LEVEL), withBests({}, MAIN_IDS.slice(0, 3)));
     expect(await lineFor(page, LAPTOP, helped(LEVEL)), 'with help, and none of your own').toBe('');
@@ -100,9 +100,9 @@ test.describe('laptop, your best cost', () => {
     expect((await result(page))!, 'fixture check').toMatchObject({ outcome: 'win', passed: false });
     expect(await lineFor(page, LAPTOP, folding(LEVEL)), 'a loss').toBe('');
     expect((await result(page))!.outcome, 'fixture check').toBe('lose');
-    await openExplain(page);
-    await expect(byTestId(page, 'result-panel')).toHaveAttribute('data-compact', 'true');
+    await openFix(page); // M23 revision: was Explain, with the panel's compact form
     await expect(best(page)).toBeHidden();
+    await byTestId(page, 'fix-close').click();
 
     await page.evaluate((l) => window.__bridgeTest!.loadLevel(l), loadFixture('levels/m6-valid.json'));
     expect(await lineFor(page, LAPTOP, loadFixture('designs/m4-king-post.json')), 'a custom level').toBe('');

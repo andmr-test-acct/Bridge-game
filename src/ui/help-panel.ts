@@ -1,7 +1,7 @@
-// Help (M23, AC-M23-14 and 15): its button beside Hide, which layout-dom puts in place, and the sheet it opens. The words and pictures are
-// data (src/learning/intros.ts). DOM.
-import { inSandbox, type Game } from '../game';
-import { BUTTONS, introOf, LEARNED, WORDS } from '../learning/intros';
+// Help (M23, AC-M23-34 to 36): the sheet that the toolbar's Help button opens, with its four tabs. The words and pictures are data
+// (src/learning/intros.ts). DOM.
+import type { Game } from '../game';
+import { BUILD_TIPS, BUTTONS, DEMOS, introOf, MATERIAL_TIPS, WORDS, type DemoKind, type HelpTip } from '../learning/intros';
 import { levelOpen } from '../levels/packs';
 
 export interface HelpPanel {
@@ -9,51 +9,60 @@ export interface HelpPanel {
   dispose(): void;
 }
 
+const TABS = ['build', 'materials', 'buttons', 'demos'] as const;
+
 export function mountHelpPanel(root: HTMLElement, game: Game): HelpPanel {
   const w = WORDS.help;
-  const box = document.createElement('div');
-  box.innerHTML = `<button data-testid=help-button>${w.button}</button><dialog class=help data-testid=help role=dialog aria-label=${w.button}><div><b>${w.button}</b> <button data-testid=help-learned>${w.learned}</button> <button data-testid=help-buttons>${w.buttons}</button> <button data-testid=help-demo>${w.demo}</button> <button data-testid=help-close>${w.close}</button><section></section></div></dialog>`;
-  root.append(box);
-  const open = box.querySelector('button')!;
-  const sheet = box.querySelector('dialog')!;
+  const sheet = document.createElement('dialog');
+  sheet.className = 'help';
+  sheet.dataset.testid = 'help';
+  sheet.setAttribute('role', 'dialog');
+  sheet.setAttribute('aria-label', w.button);
+  sheet.innerHTML = `<div><b>${w.button}</b> ${TABS.map((t) => `<button data-testid=help-${t}>${w[t]}</button>`).join(' ')} <button data-testid=help-close>${w.close}</button><section></section></div>`;
+  root.append(sheet);
   const page = sheet.querySelector('section')!;
-  const [learned, buttons, demo, close] = sheet.querySelectorAll('button');
+  const tabs = [...sheet.querySelectorAll('button')];
+  const close = tabs.pop()!;
 
-  const show = (which: HTMLElement) => {
-    for (const b of [learned, buttons]) b.setAttribute('aria-pressed', String(b === which));
-    // What a level brings in is yours once the level is open; the next one is still to come, and has no name yet.
-    const met = LEARNED.filter((l) => levelOpen(l.level, game.progress));
-    page.innerHTML =
-      which === buttons
-        ? BUTTONS.map((c) => `<div><b>${c.title}</b>${c.rows.map(([name, does]) => `<p data-testid=help-item><b>${name}:</b> ${does}</p>`).join('')}</div>`).join('')
-        : met
-            .map(({ level, title, text, picture }) => {
-              const card = introOf(level);
-              return `<div data-testid=help-item>${picture ?? card!.picture}<p><b>${title}</b>${card?.unlock ? ` <i>${WORDS.unlocked}</i>` : ''}<br>${text}</p></div>`;
-            })
-            .join('') + (met.length < LEARNED.length ? `<div data-testid=help-item>${w.later}</div>` : '');
+  const item = (picture: string, title: string, rest: string) => `<div data-testid=help-item>${picture}<p><b>${title}</b>${rest}</div>`;
+  // What a level brings in is yours once the level is open; what's still to come has no name yet.
+  const met = (all: HelpTip[]) => {
+    const open = all.filter((t) => levelOpen(t.level, game.progress));
+    return (
+      open
+        .map(({ level, title, text, picture }) => {
+          const card = introOf(level);
+          return item(picture ?? card!.picture, title, `${card?.unlock ? ` <i>${WORDS.unlocked}</i>` : ''}<br>${text}</p>`);
+        })
+        .join('') + (open.length < all.length ? `<div data-testid=help-item>${w.later}</div>` : '')
+    );
   };
-  open.onclick = () => {
-    show(LEARNED.some((l) => introOf(l.level)?.unlock && levelOpen(l.level, game.progress)) ? learned : buttons);
-    game.setHelp(true);
+  const PAGES: Record<(typeof TABS)[number], () => string> = {
+    build: () => met(BUILD_TIPS),
+    materials: () => met(MATERIAL_TIPS),
+    buttons: () => BUTTONS.map((c) => `<div><b>${c.title}</b>${c.rows.map(([name, does]) => `<p data-testid=help-item><b>${name}:</b> ${does}</p>`).join('')}</div>`).join(''),
+    demos: () => DEMOS.map((d) => item(d.picture, d.title, `<br>${d.text}</p><button data-testid=help-play-${d.kind} data-demo=${d.kind}>${w.play}</button>`)).join(''),
   };
-  learned.onclick = buttons.onclick = (e) => show(e.currentTarget as HTMLElement);
-  demo.onclick = () => game.playDemo();
+  const show = (which: number) => {
+    tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === which)));
+    page.innerHTML = PAGES[TABS[which]]();
+    for (const b of page.querySelectorAll('button')) b.onclick = () => game.playDemo(b.dataset.demo as DemoKind);
+  };
+  tabs.forEach((b, i) => (b.onclick = () => show(i)));
   close.onclick = () => sheet.close();
   // A press outside the sheet is on the dialog itself: its content fills it.
   sheet.onclick = (e) => e.target === sheet && sheet.close();
   // Also Esc, which a dialog sees to by itself.
-  sheet.onclose = () => {
-    game.setHelp(false);
-    open.focus();
-  };
+  sheet.onclose = () => game.setHelp(false);
   return {
     update() {
-      open.hidden = game.screen !== 'build' || !!game.test || inSandbox(game.place);
       if (sheet.open === game.helpOpen) return;
-      if (sheet.open) sheet.close();
-      else sheet.showModal();
+      if (sheet.open) return sheet.close();
+      show(0); // it always opens on How to build
+      // The dialog gives the focus back to whatever has it now. A toolbar button doesn't take it by a press, so it's put there first.
+      root.querySelector<HTMLElement>('[data-testid=help-button]')?.focus();
+      sheet.showModal();
     },
-    dispose: () => box.remove(),
+    dispose: () => sheet.remove(),
   };
 }

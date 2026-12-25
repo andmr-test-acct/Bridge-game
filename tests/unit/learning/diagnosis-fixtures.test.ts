@@ -13,7 +13,7 @@ describe('diagnose on the fixtures', () => {
       expect([d.rule, d.variant ?? undefined]).toEqual([fx.expect.rule, fx.expect.variant]);
       expect(d.card.title.length).toBeGreaterThan(0);
       expect(d.card.what.length).toBeGreaterThan(0);
-      expect(d.card.fixes.length).toBeGreaterThanOrEqual(2);
+      expect(d.card).not.toHaveProperty('fixes'); // M23 revision
       if (d.seeIt.kind === 'analysis') {
         expect(['self-weight', 'vehicle', 'envelope']).toContain(d.seeIt.loadCase);
         expect(d.seeIt.s === null || (d.seeIt.s >= 0 && d.seeIt.s <= 1)).toBe(true);

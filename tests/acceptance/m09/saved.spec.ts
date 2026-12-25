@@ -1,17 +1,18 @@
+// Revised 2026-12-25 (M23, Help me fix it; the user agreed): Help me fix it and its steps in place of Explain, the side panel and See it.
 // M9 acceptance: nothing is saved, and nothing else changes (AC-M9-22).
 //
-// Contract: Explain, the side panel, See it, the Why section and the compare view leave localStorage exactly as it was.
-// Reloading with the panel or the compare view open opens the game as after any reload, with neither open. Levels
+// Contract: Help me fix it, Open Force Analysis, the Why section and the compare view leave localStorage exactly as it was.
+// Reloading with the strip or the compare view open opens the game as after any reload, with neither open. Levels
 // without `why` still load. None of it ends an M8 visit, or changes whether a pass is assisted, or the stars.
-// Hook: getExplanation(), getCompare() (tests/support/hook-m09.ts), getHints(), getProgress(), getResult() (M8).
+// Hook: getFix(), getCompare() (tests/support/hook-m09.ts), getHints(), getProgress(), getResult() (M8).
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoProblems, trackProblems } from '../../support/browser';
 import { byTestId, loadFixture, openLevel, useTestBuild } from '../../support/game';
-import { compare, explanation } from '../../support/hook-m09';
+import { compare, fixInfo } from '../../support/hook-m09';
 import { hints, progressM8, resultM8 } from '../../support/hook-m08';
 import { helpLevel, revealTo, starter } from '../../support/help';
 import { openApp, runTest, startLevel, useDesign } from '../../support/loop';
-import { openExplain, panel, storage } from '../../support/explain';
+import { openFix, panel, storage } from '../../support/explain';
 
 const build = useTestBuild();
 const EMPTY = { schemaVersion: 1, joints: [], members: [] };
@@ -26,20 +27,21 @@ async function openWhyCompare(page: Page) {
   await expect(byTestId(page, 'compare-view')).toBeVisible();
 }
 
-test('AC-M9-22: Explain, the panel, See it, the Why section and the compare view leave every localStorage key and value as it was', async ({ page }) => {
+test('AC-M9-22: Help me fix it, its steps, Open Force Analysis, the Why section and the compare view leave every localStorage key and value as it was', async ({ page }) => {
   test.setTimeout(90_000);
   await openApp(page, build.url());
   await startLevel(page, 1);
   await revealTo(page, 4); // the hint count is saved here (M8), before the snapshot
   await failLevel1(page);
   const before = await storage(page); // the result has been saved when the panel appears (M6)
-  await openExplain(page);
+  await openFix(page);
+  for (const step of ['where', 'why', 'rewatch', 'try']) await byTestId(page, `fix-${step}`).click();
+  await byTestId(page, 'fix-close').click();
+  expect(await storage(page), 'its steps, and closing it').toEqual(before);
   await byTestId(page, 'result-replay').click();
-  await byTestId(page, 'replay-explain').click();
-  await byTestId(page, 'card-see-it').click();
-  expect(await storage(page), 'Explain and See it').toEqual(before);
-  await byTestId(page, 'card-close').click();
-  expect(await storage(page), 'closing the panel').toEqual(before);
+  await openFix(page, 'replay');
+  await byTestId(page, 'fix-back').click();
+  expect(await storage(page), 'from the replay, and back to Build').toEqual(before);
   await openWhyCompare(page);
   await page.selectOption('[data-testid="load-case"]', 'vehicle');
   await byTestId(page, 'compare-close').click();
@@ -47,17 +49,17 @@ test('AC-M9-22: Explain, the panel, See it, the Why section and the compare view
   expect(await storage(page), 'the Why section and the compare view').toEqual(before);
 });
 
-test('AC-M9-22: reloading with the panel or the compare view open opens the game as after any reload, with neither open and no error', async ({ page }) => {
+test('AC-M9-22: reloading with the strip or the compare view open opens the game as after any reload, with neither open and no error', async ({ page }) => {
   test.setTimeout(90_000);
   const problems = trackProblems(page);
   await openApp(page, build.url());
   await startLevel(page, 1);
   await failLevel1(page);
-  await openExplain(page);
+  await openFix(page);
   await page.reload();
   await expect(byTestId(page, 'main-menu')).toBeVisible();
   await expect(panel(page)).toBeHidden();
-  expect(await explanation(page)).toBeNull();
+  expect(await fixInfo(page)).toBeNull();
 
   await startLevel(page, 1);
   await revealTo(page, 4);
@@ -94,8 +96,8 @@ test('AC-M9-22: none of it ends a visit, or changes whether a pass is assisted, 
   await startLevel(page, 1);
   await revealTo(page, 3); // an assisted visit (M8)
   await failLevel1(page);
-  await openExplain(page);
-  await byTestId(page, 'card-see-it').click();
+  await openFix(page);
+  await byTestId(page, 'fix-back').click();
   await revealTo(page, 4);
   await openWhyCompare(page);
   await byTestId(page, 'compare-close').click();

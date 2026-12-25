@@ -1,3 +1,5 @@
+// Revised 2026-12-25 (M23, Help me fix it; the user agreed): new titles, and no fixes, which were all that differed from a wood level's card. What to try is the same on both
+// (m23/fix-words.test.ts), and names no material.
 // M18b2 acceptance: a plain road gets advice that works on steel levels too (AC-M18-56, which revises AC-M19-12). Logic only.
 //
 // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-56): on a level whose materials include steel, and neither wood nor
@@ -17,18 +19,16 @@ import { railwayTruss, roadOnly } from './support/m18b2';
 const PHYSICS =
   "A square, or any four-sided panel with no diagonal, can fold flat, because its joints can swing without stretching or squashing any member. A triangle can't: its three sides fix its shape. So a bridge needs triangles wherever it has to hold its shape under load.";
 const bareRoad = (vehicle: string) => ({
-  title: 'Nothing is holding the road up',
+  title: 'Road pieces swing where they join', // M23 revision
   what: `Your road is a row of pieces joined end to end, and nothing holds up the joints between them. So it folds as soon as the ${vehicle} drives on.`,
   why: "Road pieces can swing where they join, like the links of a chain. Triangles can't fold, so they keep the road straight.",
   physics: PHYSICS,
-  fixes: ['Make a triangle on each road piece: join both its ends to a point above it with two steel pieces.', 'Then join the tops of the triangles to each other with steel.'],
 });
 const LOOSE_TOPS = {
-  title: 'The tops of your triangles are loose',
+  title: "The road's joints work like hinges", // M23 revision
   what: 'Each triangle keeps its shape, but nothing joins one to the next. So they tip, and the road folds between them.',
   why: 'The road joints work like hinges. Joining the tops stops the triangles tipping towards each other.',
   physics: PHYSICS,
-  fixes: ['Join the top of each triangle to the next one with a steel piece.', 'Keep the tops about 1 m or more above the road: a very low bridge is squeezed too hard.'],
 };
 
 interface Json {
@@ -58,7 +58,7 @@ function cardOf(level: LevelSpec, json: unknown) {
 describe('AC-M18-56: a steel level’s plain road', () => {
   const steel = firstCrossingWith(['road', 'steel']);
 
-  it('AC-M18-56: road only, and road with one triangle, get bare-road with "steel" in both fixes', () => {
+  it('AC-M18-56: road only, and road with one triangle, get bare-road', () => {
     for (const name of ['road-only', 'one-triangle']) {
       const d = cardOf(steel, inSteel(name));
       expect([d.rule, d.variant], name).toEqual(['mechanism', 'bare-road']);
@@ -66,7 +66,7 @@ describe('AC-M18-56: a steel level’s plain road', () => {
     }
   });
 
-  it('AC-M18-56: four loose triangles get loose-tops with "a steel piece"', () => {
+  it('AC-M18-56: four loose triangles get loose-tops', () => {
     const d = cardOf(steel, inSteel('loose-tops'));
     expect([d.rule, d.variant]).toEqual(['mechanism', 'loose-tops']);
     expect(d.card).toEqual(LOOSE_TOPS);
@@ -80,11 +80,11 @@ describe('AC-M18-56: a steel level’s plain road', () => {
 
   it('AC-M18-56: (guard) a level with neither wood nor steel keeps today’s card', () => {
     const d = cardOf(firstCrossingWith(['road', 'cable']), loadFixture('m19/road-only.json'));
-    expect([d.rule, d.variant, d.card.title]).toEqual(['mechanism', null, 'Part of the bridge can fold']);
+    expect([d.rule, d.variant, d.card.title]).toEqual(['mechanism', null, "Squares fold, triangles don't"]);
   });
 
-  it('AC-M18-56: (guard) a level with wood keeps the wood words, steel or not', () => {
+  it('AC-M18-56: (guard) a level with wood and steel gets the same card', () => {
     const d = cardOf(firstCrossingWith(['road', 'wood', 'steel']), loadFixture('m19/road-only.json'));
-    expect([d.variant, d.card.fixes[1]]).toEqual(['bare-road', 'Then join the tops of the triangles to each other with wood.']);
+    expect(d.card).toEqual(bareRoad('car')); // M23 revision
   });
 });

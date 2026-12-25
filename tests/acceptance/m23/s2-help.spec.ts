@@ -1,4 +1,8 @@
-// M23 slice 2: Help's button and its sheet (AC-M23-14, 15), and Help over the Level 1 guide (17). Contract: support/page.ts.
+// M23: Help in the toolbar and its four tabs (AC-M23-33 to 37), what the buttons do (15), and Help over the Level 1 guide (17).
+// Contract: support/page.ts.
+//
+// Revised 2026-12-25 (Help; the user agreed): AC-M23-33 replaces AC-M23-14 (the button was beside Hide), and AC-M23-34 to 36 revise
+// AC-M23-15 (two pages and "Watch the demo").
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, design, editor, useTestBuild } from '../../support/game';
 import { openFreeBuild } from '../../support/free-build';
@@ -9,74 +13,63 @@ import { expectTouchable } from '../../support/touch';
 import { kept, RIVER, savedRecord } from '../m17/support/engineer';
 import { focused, toResult } from '../m20/support/test-run';
 import { bottom, contextOf, controlBoxes, expectSame, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, right, type View } from '../m20/support/toolbar';
-import { box, cameraOf, cutOffIn, freeRect, inside, openLevelAs, words } from './support/page';
-import { SLICE_2, WORDS } from './support/words';
+import { box, cameraOf, cutOffIn, inside, moving, openLevelAs, outlined, seenKey, wait, words } from './support/page';
+import { FIXES, SLICE_2, WORDS } from './support/words';
 
 const build = useTestBuild();
 const HELP = SLICE_2.help;
 const items = (page: Page) => byTestId(page, 'help-item').evaluateAll((all) => all.map((e) => (e as HTMLElement).innerText.replace(/\s+/g, ' ').trim()));
-/** Which of the two pages is up. */
-const pageUp = async (page: Page) => ((await items(page))[0].startsWith('Triangles') ? 'learned' : 'buttons');
+const TABS = ['build', 'materials', 'buttons', 'demos'] as const;
+const openTab = async (page: Page) => Promise.all(TABS.map((t) => byTestId(page, `help-${t}`).getAttribute('aria-pressed')));
 
 for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
   test.describe(view.name, () => {
     test.use(contextOf(view));
 
-    test(`AC-M23-14: ${view.name}: Help is at the left of the row with Hide, as tall as Hide, above the side note; with the panel folded it’s a tab under the other; no toolbar control moves`, async ({ page }) => {
+    test(`AC-M23-33: ${view.name}: Help is in row 1, first in the right-hand group, before Force Analysis; folding the panel leaves it there`, async ({ page }) => {
       await openLevelAs(page, build.url(), view, 'marsh');
       const help = byTestId(page, 'help-button');
       await expect(help).toHaveText(HELP.button);
+      await expect(page.locator('.toolbar [data-testid=help-button]')).toHaveCount(1);
+      await expect(page.locator('[data-testid=help-button]'), 'and nowhere else').toHaveCount(1);
       const base = await controlBoxes(page);
-      const [h, hideTab, note] = [await box(page, 'help-button'), await box(page, 'left-rail-toggle'), await box(page, 'level-note')];
-      expect(Math.abs(h.y - hideTab.y), 'the same row').toBeLessThanOrEqual(1);
-      expect(Math.abs(h.height - hideTab.height), 'the same height').toBeLessThanOrEqual(1);
-      expect(h.x, 'at the left').toBeLessThanOrEqual(12);
-      expect(right(h), 'left of Hide').toBeLessThan(hideTab.x);
-      expect(bottom(h), 'above the note').toBeLessThanOrEqual(note.y);
+      const ids = Object.keys(base);
+      expect(ids.indexOf('help-button') + 1, 'just before Force Analysis in Tab order').toBe(ids.indexOf('analysis-toggle'));
+      const [h, view_, next] = [base['help-button'], base['grid-size'], base['analysis-toggle']];
+      expect(Math.abs(h.y - next.y), 'the same row').toBeLessThanOrEqual(1);
+      expect(right(h), 'left of Force Analysis').toBeLessThanOrEqual(next.x);
+      expect(h.x - right(view_), 'a gap between the groups').toBeGreaterThanOrEqual(20);
       if (view.touch) await expectTouchable(page, help);
       expect(await cutOffIn(page, 'help-button')).toEqual([]);
-
       await press(page, view, 'left-rail-toggle');
-      const [tab, show] = [await box(page, 'help-button'), await box(page, 'left-rail-toggle')];
-      expect([Math.round(tab.width), Math.round(tab.height)], 'a tab of its own').toEqual([44, 44]);
-      expect(tab.x, 'at the edge').toBeLessThanOrEqual(1);
-      expect(tab.y, 'under the other').toBeGreaterThanOrEqual(bottom(show) - 0.5);
-      expect(tab.y - bottom(show), 'just under it').toBeLessThanOrEqual(12);
-      expect(right(tab), 'clear of the scene').toBeLessThanOrEqual((await freeRect(page)).x + 0.5);
-      expect(await cutOffIn(page, 'help-button'), 'the word fits').toEqual([]);
       expectSame(await controlBoxes(page), base, 'folded');
       await press(page, view, 'help-button');
       await expect(byTestId(page, 'help')).toBeVisible();
       expectSame(await controlBoxes(page), base, 'Help open');
     });
 
-    test(`AC-M23-15: ${view.name}: both pages of the sheet are on the screen and read as approved, however much you’ve learned`, async ({ page }) => {
+    test(`AC-M23-34: ${view.name}: four tabs, opening on How to build; the tab you’re on is marked, and the sheet keeps its size and place`, async ({ page }) => {
       const all = Object.fromEntries(MAIN_IDS.map((id) => [id, savedRecord(1, null)]));
       await openLevelAs(page, build.url(), view, 'stone-arch', { levels: all, seen: 'stone-arch' });
       await press(page, view, 'help-button');
       const sheet = byTestId(page, 'help');
-      for (const id of ['learned', 'buttons', 'demo', 'close'] as const) await expect(byTestId(page, `help-${id}`)).toHaveText(HELP[id]);
-      const fits = async (what: string) => {
-        expect(inside(await box(page, 'help'), { x: 0, y: 0, ...view.size }), `${what}: on the screen`).toBe(true);
-        const sideways = await sheet.evaluate((e) => e.scrollWidth - e.clientWidth);
-        expect(sideways, `${what}: nothing cut off at the side`).toBeLessThanOrEqual(1);
+      for (const id of [...TABS, 'close'] as const) await expect(byTestId(page, `help-${id}`)).toHaveText(HELP[id]);
+      expect((await sheet.locator('button').evaluateAll((all) => all.map((e) => e.getAttribute('data-testid')))).slice(0, 4), 'in this order').toEqual(TABS.map((t) => `help-${t}`));
+      const first = await box(page, 'help');
+      for (const [i, tab] of TABS.entries()) {
+        if (i) await press(page, view, `help-${tab}`);
+        expect(await openTab(page), tab).toEqual(TABS.map((t) => String(t === tab)));
+        const b = await box(page, 'help');
+        for (const k of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(b[k] - first[k]), `${tab}: ${k}`).toBeLessThanOrEqual(1);
+        expect(inside(b, { x: 0, y: 0, ...view.size }), `${tab}: on the screen`).toBe(true);
+        expect(await sheet.evaluate((e) => e.scrollWidth - e.clientWidth), `${tab}: nothing cut off at the side`).toBeLessThanOrEqual(1);
         const cut = await sheet.evaluate((e) => e.scrollHeight > e.clientHeight + 1 && !['auto', 'scroll'].includes(getComputedStyle(e).overflowY));
-        expect(cut, `${what}: it fits, or it scrolls`).toBe(false);
-      };
-      const learned = await items(page);
-      expect(learned.map((t) => SLICE_2.learned.findIndex((name) => t.startsWith(name))), 'everything, in play order').toEqual([0, 1, 2, 3, 4, 5, 6]);
-      expect(learned.filter((t) => t.includes(WORDS.unlocked)).map((t) => t.split(' ')[0]), 'only the materials are "Unlocked"').toEqual(['Steel', 'Cable', 'Stone']);
-      expect(await byTestId(page, 'help-item').locator('svg').count(), 'each with its picture').toBe(7);
-      for (const [i, t] of learned.entries()) expect(t.replace(SLICE_2.learned[i], '').replace(WORDS.unlocked, '').trim().length, `${t}: a line`).toBeGreaterThan(8);
-      await fits('learned');
-
-      await press(page, view, 'help-buttons');
-      const rows = Object.values(SLICE_2.buttons).flatMap((c) => Object.entries(c).map(([name, text]) => `${name}: ${text}`));
-      expect((await items(page)).sort()).toEqual([...rows].sort());
-      const text = await words(page, 'help');
-      for (const heading of Object.keys(SLICE_2.buttons)) expect(text).toContain(heading);
-      await fits('buttons');
-      if (view.touch) await expectTouchable(page, sheet.locator('button'));
+        expect(cut, `${tab}: it fits, or it scrolls`).toBe(false);
+        if (view.touch) await expectTouchable(page, sheet.locator('button:visible'));
+      }
+      await press(page, view, 'help-close');
+      await press(page, view, 'help-button');
+      expect(await openTab(page), 'it always opens on How to build').toEqual(['true', 'false', 'false', 'false']);
     });
   });
 }
@@ -84,10 +77,10 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
 test.describe('laptop', () => {
   test.use(contextOf(LAPTOP));
 
-  test('AC-M23-14: it’s there on every level in Build, with the Level 1 guide on too, and hidden during a test, beside a result, in the replay and in the sandbox', async ({ page }) => {
+  test('AC-M23-33: it’s there on every level in Build, with the Level 1 guide on too, and gone during a test, on a result, in the replay and in the sandbox', async ({ page }) => {
     const help = byTestId(page, 'help-button');
     await openLevelAs(page, build.url(), LAPTOP, RIVER);
-    await expect(help).toBeVisible();
+    await expect(page.locator('.toolbar [data-testid=help-button]')).toBeVisible();
     await useDesign(page, kept(RIVER));
     await byTestId(page, 'test-start').click();
     await expect(help, 'a test').toBeHidden();
@@ -121,35 +114,128 @@ test.describe('laptop', () => {
     await byTestId(page, 'guide-start').click();
     await byTestId(page, 'help-button').click();
     for (const g of guides) await expect(g).toBeHidden();
-    await byTestId(page, 'help-demo').click();
+    await byTestId(page, 'help-demos').click();
+    await byTestId(page, 'help-play-first').click();
     await expect(byTestId(page, 'demo')).toBeVisible();
     for (const g of guides) await expect(g).toBeHidden();
     await byTestId(page, 'demo-skip').click();
     await expect(guides[1]).toBeVisible();
   });
 
-  test('AC-M23-15: what you’ve learned grows level by level, the next is "Still to come" with no name, and Help opens on it once steel is unlocked', async ({ page }) => {
-    for (const [id, met, first] of [
-      ['first-crossing', 1, 'buttons'],
-      ['wider-gap', 2, 'buttons'],
-      ['stronger-stuff', 3, 'learned'],
-      [RIVER, 5, 'learned'],
-      ['marsh', 6, 'learned'],
+  test('AC-M23-35: How to build and Materials grow level by level, each ending in one "Still to come" while there’s more', async ({ page }) => {
+    for (const [id, tips, stuff] of [
+      ['first-crossing', 2, 2],
+      ['wider-gap', 4, 2],
+      ['stronger-stuff', 4, 3],
+      [RIVER, 6, 3],
+      ['stone-arch', 6, 5],
     ] as const) {
       await openLevelAs(page, build.url(), LAPTOP, id, { seen: `demo,${id}` });
       await byTestId(page, 'help-button').click();
-      expect(await pageUp(page), `${id}: it opens on`).toBe(first);
-      await byTestId(page, 'help-learned').click();
-      const list = await items(page);
-      expect(list, id).toHaveLength(met + 1);
-      expect(list.slice(0, met).map((t, i) => t.startsWith(SLICE_2.learned[i])), id).toEqual(Array(met).fill(true));
-      expect(list[met], `${id}: the next one`).toBe(HELP.later);
-      const text = await words(page, 'help');
-      for (const name of SLICE_2.learned.slice(met)) expect(text, `${id}: ${name} isn't given away`).not.toContain(name);
+      for (const [tab, all, met] of [['build', SLICE_2.build, tips], ['materials', SLICE_2.materials, stuff]] as const) {
+        await byTestId(page, `help-${tab}`).click();
+        const list = await items(page);
+        const more = met < all.length;
+        expect(list, `${id}: ${tab}`).toHaveLength(met + (more ? 1 : 0));
+        list.slice(0, met).forEach((text, i) => {
+          const [, title, line] = all[i];
+          expect(text.replace(` ${WORDS.unlocked}`, ''), `${id}: ${tab}`).toBe(`${title} ${line}`);
+          expect(text.includes(WORDS.unlocked), `${title}: only steel, cable and stone say "Unlocked"`).toBe(['Steel', 'Cable', 'Stone'].includes(title));
+        });
+        if (more) expect(list[met], `${id}: the next one`).toBe(HELP.later);
+        expect(await byTestId(page, 'help-item').locator('svg').count(), `${id}: each with its picture`).toBe(met);
+        const text = await words(page, 'help');
+        for (const [, , line] of all.slice(met)) expect(text, `${id}: nothing is given away`).not.toContain(line);
+      }
+      await byTestId(page, 'help-close').click();
     }
   });
 
-  test('AC-M23-15: Close, Esc and a press outside close it, the focus goes back to Help, and your bridge isn’t touched, by the keys either', async ({ page }) => {
+  test('AC-M23-36: Demos lists both, on every level; Play closes Help and plays that one, and you’re back where you were', async ({ page }) => {
+    for (const id of ['first-crossing', 'stone-arch']) {
+      await openLevelAs(page, build.url(), LAPTOP, id, { seen: id });
+      for (const [kind, title, line] of SLICE_2.demos) {
+        await byTestId(page, 'help-button').click();
+        await byTestId(page, 'help-demos').click();
+        expect(await items(page), id).toEqual(SLICE_2.demos.map(([, t, l]) => `${t} ${l} ${HELP.play}`));
+        await byTestId(page, `help-play-${kind}`).click();
+        await expect(byTestId(page, 'help')).toBeHidden();
+        await expect(byTestId(page, 'demo')).toBeVisible();
+        expect(await words(page, 'demo'), `${id}: ${line}`).toContain(title);
+        await byTestId(page, 'demo-skip').click();
+        await expect(byTestId(page, 'demo')).toBeHidden();
+        expect(await page.evaluate(() => window.__bridgeTest!.getLevel().id)).toBe(id);
+      }
+    }
+  });
+
+  const playFirst = async (page: Page, view: View) => {
+    await press(page, view, 'help-button');
+    await press(page, view, 'help-demos');
+    await press(page, view, 'help-play-first');
+    await expect(byTestId(page, 'demo')).toBeVisible();
+  };
+  const picture = (page: Page) => byTestId(page, 'demo').locator('canvas').evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+  const step = async (page: Page, i: number, texts: string[]) => {
+    const text = await words(page, 'demo');
+    expect(text).toContain(SLICE_2.demos[0][1]);
+    expect(text).not.toContain(FIXES.demoTitle);
+    SLICE_2.first.forEach(([title], j) => expect(text.includes(`${title} ${texts[j]}`), `step ${j + 1} of the words, in step ${i + 1}: ${text}`).toBe(i === j));
+    expect(await outlined(page), `step ${i + 1}: the button it names`).toEqual([['lay-road', 'material-wood', 'test-start'][i]]);
+    expect(await moving(page, ['lay-road', 'material-wood', 'test-start']), 'the outline is still').toEqual([]);
+  };
+
+  test('AC-M23-37: "Your first bridge": three steps that play once and wait, with Back, Next, Play again, Skip and Start building; your bridge isn’t touched', async ({ page }) => {
+    await openLevelAs(page, build.url(), LAPTOP, RIVER, { seen: RIVER });
+    await useDesign(page, kept(RIVER));
+    const before = JSON.stringify(await design(page));
+    await playFirst(page, LAPTOP);
+    const ends: string[] = [];
+    for (const i of [0, 1, 2]) {
+      if (i) await byTestId(page, 'demo-next').click();
+      await wait(page, 200);
+      await step(page, i, SLICE_2.first.map(([, t]) => t));
+      const early = await picture(page);
+      await wait(page, 4_200);
+      const end = await picture(page);
+      expect(end === early, `step ${i + 1} plays`).toBe(false);
+      await wait(page, 8_000);
+      expect((await picture(page)) === end, `step ${i + 1} waits`).toBe(true);
+      await byTestId(page, 'demo-again').click();
+      await wait(page, 200);
+      expect((await picture(page)) === end, 'it plays again').toBe(false);
+      await wait(page, 4_200);
+      ends.push(end);
+    }
+    expect(new Set(ends).size, 'three different pictures').toBe(3);
+    await byTestId(page, 'demo-back').click();
+    await wait(page, 200);
+    await step(page, 1, SLICE_2.first.map(([, t]) => t));
+    await byTestId(page, 'demo-next').click();
+    await expect(byTestId(page, 'demo-done')).toHaveText(SLICE_2.demoButtons.done);
+    await byTestId(page, 'demo-done').click();
+    await expect(byTestId(page, 'demo')).toBeHidden();
+    expect(await outlined(page)).toEqual([]);
+    expect(JSON.stringify(await design(page))).toBe(before);
+  });
+
+  test('AC-M23-37: it never plays by itself, and doesn’t count as having seen Level 2’s demo, which is as before', async ({ page }) => {
+    await openLevelAs(page, build.url(), LAPTOP, 'wider-gap');
+    await expect(byTestId(page, 'demo'), 'fixture check: Level 2’s').toBeVisible();
+    expect(await words(page, 'demo')).toContain(FIXES.demoTitle);
+    await playFirst(page, LAPTOP);
+    expect(await words(page, 'demo')).toContain(SLICE_2.demos[0][1]);
+    await byTestId(page, 'demo-skip').click();
+    expect(await seenKey(page) ?? '', 'not written down').not.toContain('demo');
+    await expect(byTestId(page, 'demo'), 'Level 2’s still comes').toBeVisible();
+    await wait(page, 200);
+    expect(await words(page, 'demo')).toContain(FIXES.demoTitle);
+    await byTestId(page, 'demo-skip').click();
+    await expect(byTestId(page, 'demo')).toBeHidden();
+    expect(await seenKey(page)).toBe('demo');
+  });
+
+  test('AC-M23-34: Close, Esc and a press outside close it, the focus goes back to Help, and your bridge isn’t touched, by the keys either', async ({ page }) => {
     await openLevelAs(page, build.url(), LAPTOP, RIVER, { seen: RIVER });
     await useDesign(page, kept(RIVER));
     await byTestId(page, 'tool-select').click();
@@ -173,7 +259,8 @@ test.describe('laptop', () => {
     await expect(byTestId(page, 'sim-bar'), 'no test was started').toBeHidden();
 
     await byTestId(page, 'help-button').click();
-    await byTestId(page, 'help-demo').click();
+    await byTestId(page, 'help-demos').click();
+    await byTestId(page, 'help-play-faster').click();
     await expect(byTestId(page, 'demo')).toBeVisible();
     await expect(sheet).toBeHidden();
     await page.clock.runFor(3_000);
@@ -183,13 +270,13 @@ test.describe('laptop', () => {
     expect(await page.evaluate(() => window.__bridgeTest!.getLevel().id)).toBe(RIVER);
   });
 
-  test('AC-M23-15: Help explains every button in the toolbar except the materials, Levels and Cancel', async ({ page }) => {
+  test('AC-M23-15: Help explains every button in the toolbar except the materials, Levels, Cancel and Help itself', async ({ page }) => {
     const names = Object.values(SLICE_2.buttons).flatMap((c) => Object.keys(c));
     const met = new Set<string>();
     for (const id of ['first-crossing', RIVER, 'stone-arch']) {
       await openLevelAs(page, build.url(), LAPTOP, id, { seen: id });
       const buttons = await page.locator('.toolbar button').evaluateAll((all) => all.map((e) => [e.getAttribute('data-testid') ?? '', e.textContent!.trim()]));
-      const others = buttons.filter(([test]) => !/^material-|^levels-button$|^cancel-placement$/.test(test));
+      const others = buttons.filter(([test]) => !/^material-|^(levels-button|cancel-placement|help-button)$/.test(test));
       expect(others.length, 'fixture check').toBeGreaterThan(10);
       for (const [test, label] of others) {
         // "Hint (4 left)", "Speed: Normal" and "View grid 0.5 m" start with their names.
@@ -202,5 +289,22 @@ test.describe('laptop', () => {
       expect((await items(page)).map((t) => t.split(':')[0]).sort()).toEqual([...names].sort());
     }
     expect([...met].sort(), 'and it explains nothing that isn’t there').toEqual([...names].sort());
+  });
+});
+
+test.describe(IPAD_VIEW.name, () => {
+  test.use(contextOf(IPAD_VIEW));
+
+  test('AC-M23-37: by touch the first demo says "Tap"', async ({ page }) => {
+    await openLevelAs(page, build.url(), IPAD_VIEW, RIVER, { seen: RIVER });
+    await press(page, IPAD_VIEW, 'help-button');
+    await press(page, IPAD_VIEW, 'help-demos');
+    await press(page, IPAD_VIEW, 'help-play-first');
+    for (const [i, text] of SLICE_2.firstByTouch.entries()) {
+      if (i) await press(page, IPAD_VIEW, 'demo-next');
+      await wait(page, 300);
+      expect(await words(page, 'demo')).toContain(`${SLICE_2.first[i][0]} ${text}`);
+    }
+    await expectTouchable(page, byTestId(page, 'demo').locator('button:visible'));
   });
 });

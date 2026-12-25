@@ -225,6 +225,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Revealing hints
 - **AC-M8-01** `[Browser]` (§8). *Revised 2026-11-21 (four tiers).* **The Hint button reveals the four hints in order.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* hints 1 and 2 can also be shown from Help me fix it, both at once (AC-M23-44). What counts as assisted doesn't change.
   - On a level with hints, the button reads "Hint (4 left)", then "Hint (3 left)", "Hint (2 left)" and "Hint (1 left)". After the fourth hint it reads "No more hints" and is disabled.
   - Its title names the next hint, for example "Next: Part of the solution".
   - A press reveals one hint and expands the hint panel. It never reveals more than one.

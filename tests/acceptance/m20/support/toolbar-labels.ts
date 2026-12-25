@@ -7,6 +7,7 @@ export const TOOLBAR_LABELS: Record<string, string> = {
   redo: 'Redo',
   'clear-design': 'Clear',
   'grid-size': 'View grid 0.5 m', // Revised 2026-12-24 (the View button; the user agreed)
+  'help-button': 'Help', // Revised 2026-12-25 (Help; the user agreed)
   'analysis-toggle': 'Force Analysis',
   'hint-button': 'Hint (4 left)',
   'test-speed': 'Speed: Normal',
@@ -24,4 +25,4 @@ export const TOOLBAR_LABELS: Record<string, string> = {
 };
 
 /** The toolbar's words, then the ones on the result panel, then the one key a text names. */
-export const NAMED_CONTROLS: readonly string[] = [...Object.values(TOOLBAR_LABELS), 'View', 'Hint', 'Fit view', 'Back to build', 'Explain', 'Next level', 'Esc', 'Escape']; // M23 revision: "Escape", as the demo says it to a new player (AC-M23-21), and "Hint", whose button says how many are left (AC-M23-16)
+export const NAMED_CONTROLS: readonly string[] = [...Object.values(TOOLBAR_LABELS), 'View', 'Hint', 'Fit view', 'Back to build', 'Help me fix it', 'Next level', 'Esc', 'Escape']; // M23 revision: "Escape", as the demo says it to a new player (AC-M23-21), and "Hint", whose button says how many are left (AC-M23-16)

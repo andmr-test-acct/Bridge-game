@@ -7,6 +7,7 @@ import { Camera } from '../../../src/render/camera';
 import { createTestHook } from '../../../src/testing/test-hook';
 import type { BridgeTestHook } from '../../support/hook';
 import type { HelpHook } from '../../support/hook-m08';
+import { diagnosisFixture } from '../../support/diagnosis';
 import type { ExplainHook } from '../../support/hook-m09';
 import { LEVELS } from '../../../src/levels';
 import { REPO_ROOT } from '../../support/repo';
@@ -25,7 +26,7 @@ function setup() {
   const help: Pick<HelpHook, 'getHints' | 'getDrawnOverlay'> = hook;
   void help;
   // M9's part (tests/support/hook-m09.ts).
-  const explain: Pick<ExplainHook, 'getExplanation' | 'getFocus' | 'getWhy' | 'getCompare'> = hook;
+  const explain: Pick<ExplainHook, 'getFix' | 'getFixMarks' | 'getFocus' | 'getWhy' | 'getCompare'> = hook;
   void explain;
   return { camera, game, hook, requestRender };
 }
@@ -164,24 +165,32 @@ describe('createTestHook: explanations (M9)', () => {
     game.finishTest();
   };
 
-  it('reports no explanation, focus, why or compare view until they are open', () => {
+  it('reports no strip, focus, why or compare view until they are open', () => {
     const { hook } = setup();
-    expect([hook.getExplanation(), hook.getFocus(), hook.getWhy(), hook.getCompare()]).toEqual([null, null, null, null]);
+    expect([hook.getFix(), hook.getFocus(), hook.getWhy(), hook.getCompare()]).toEqual([null, null, null, null]);
   });
 
-  it('reports the open card with its rule, context and See it target, and the focus once See it has run', () => {
+  // M23 revision: was getExplanation(), Explain's card.
+  it('reports Help me fix it with its step and the diagnosis, and the focus once Force Analysis is open', () => {
     const { hook, game } = setup();
     hook.loadLevel(LEVELS[0]);
     hook.loadDesign(JSON.stringify({ schemaVersion: 1, joints: [], members: [] }));
     runToEnd(game);
     expect(game.result).toMatchObject({ passed: false });
-    game.explain();
-    const e = hook.getExplanation()!;
-    expect(e).toMatchObject({ rule: 'vehicle-left-road', variant: 'gap', context: 'About your last test' });
-    expect(e.fixes.length).toBeGreaterThanOrEqual(2);
     expect(hook.getResult()!.leftRoad).not.toBeNull();
-    game.seeIt();
-    expect(hook.getFocus()).toMatchObject({ kind: 'gap' });
+    game.showFix();
+    expect(hook.getFix()).toEqual({ step: 'try', rule: 'vehicle-left-road', variant: 'gap', rewatch: null });
+    game.showFix('rewatch');
+    expect(hook.getFix()!.rewatch).toMatchObject({ playing: true, speed: 0.25 });
+    game.closeFix();
+    expect(hook.getFix()).toBeNull();
+    const fx = diagnosisFixture('long-wood-strut');
+    game.openCustom(fx.level);
+    hook.loadDesign(JSON.stringify(fx.designJson));
+    runToEnd(game);
+    game.showFix('where');
+    game.fixMore();
+    expect(hook.getFocus()).toMatchObject({ kind: 'member', ids: [fx.expect.failure!.memberId] });
   });
 
   it('reports the Why section only while it is open, and the compare view from the mounted view', () => {

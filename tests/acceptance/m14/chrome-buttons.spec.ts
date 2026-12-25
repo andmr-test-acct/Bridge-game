@@ -52,7 +52,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       let disabled = 0;
       const toggleWeights = new Set<string>();
       await walkAll(page, build.url(), vp.size, async (state: StateName) => {
-        if (state === 'test') await page.mouse.move(vp.size.width / 2, vp.size.height / 2); // M20b revision: off Back to build, which is where Test was pressed
+        if (state === 'test' || state === 'replay-fail') await page.mouse.move(vp.size.width / 2, vp.size.height / 2); // M20b revision: off Back to build, which is where Test was pressed. M23 revision: and where Replay was
         const toolbarIds = new Set((await factsOf(page, '#ui .top-bar button')).map((t) => t.testid)); // M20b revision: the Test bar's too
         for (const f of await factsOf(page, BUTTONS)) {
           const id = f.testid ?? f.text;
@@ -95,8 +95,8 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       });
       expect(off, 'ordinary buttons were checked').toBeGreaterThan(30);
       expect(disabled, 'a disabled button was met').toBeGreaterThan(0);
-      for (const id of ['test-start', 'result-next', 'result-back', 'replay-build', 'card-see-it', 'menu-continue', 'hint-confirm-ok', 'clear-confirm-structure']) expect(primary, `${id} is a main action`).toContain(id); // M20c1 revision: was menu-play; this walk has progress saved, so Continue leads (AC-M20-02)
-      for (const id of ['tool-build', 'analysis-toggle', 'result-explain']) expect(on, `${id} was seen on`).toContain(id);
+      for (const id of ['test-start', 'result-next', 'replay-build', 'result-fix', 'fix-back', 'menu-continue', 'hint-confirm-ok', 'clear-confirm-structure']) expect(primary, `${id} is a main action`).toContain(id); // M20c1 revision: was menu-play; this walk has progress saved, so Continue leads (AC-M20-02)
+      for (const id of ['tool-build', 'analysis-toggle', 'fix-try']) expect(on, `${id} was seen on`).toContain(id); // M23 revision: result-fix, fix-back and fix-try, for Explain and See it
       expect([...toggleWeights], 'a toggle keeps the same weight on and off').toHaveLength(1);
     });
 

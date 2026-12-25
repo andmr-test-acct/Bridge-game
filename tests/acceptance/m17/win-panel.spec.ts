@@ -10,7 +10,7 @@ import { useProfileOn, worldPack } from '../../support/hook-m20';
 import { startLevelById } from '../../support/level-by-id';
 import { openApp, useDesign } from '../../support/loop';
 import { usePackFixtureOn } from '../../support/m18-packs';
-import { openExplain } from '../../support/explain';
+import { openFix } from '../../support/explain';
 import { openReplay } from '../../support/replay';
 import { toResult } from '../m20/support/test-run';
 import { bottom, contextOf, IPAD_VIEW, LAPTOP, press, right, type Box } from '../m20/support/toolbar';
@@ -91,7 +91,7 @@ test.describe('the picture, and when there’s no line', () => {
     expect(painted).toEqual(expect.arrayContaining([GRAPE, 'rgb(255, 211, 107)', 'rgb(245, 166, 35)']));
   });
 
-  test('AC-M17-36: with two stars, help, a loss, over budget or the compact form there’s no line, though your best has the badge', async ({ page }) => {
+  test('AC-M17-36: with two stars, help, a loss or over budget, or beside Help me fix it, there’s no line, though your best has the badge', async ({ page }) => {
     test.setTimeout(90_000);
     await openAt(page, build.url(), RIVER, saveWith({ [RIVER]: savedRecord(3, 6212, kept(RIVER)) }));
     await runWith(page, LAPTOP, RIVER_BRIDGES[6500]);
@@ -108,9 +108,9 @@ test.describe('the picture, and when there’s no line', () => {
     expect((await runWith(page, LAPTOP, roadOnly(kept(RIVER)))).outcome, 'fixture check').toBe('lose');
     await expectNoLine(page, 'a loss');
 
-    await openExplain(page);
-    await expect(byTestId(page, 'result-panel')).toHaveAttribute('data-compact', 'true');
-    await expectNoLine(page, 'compact');
+    await openFix(page); // M23 revision: was Explain, with the panel's compact form
+    await expect(byTestId(page, 'result-panel'), 'the strip takes the panel’s place').toBeHidden();
+    await expect(engineerLine(page), 'beside Help me fix it').toBeHidden();
   });
 
   // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)

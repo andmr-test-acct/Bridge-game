@@ -191,25 +191,25 @@ test('AC-M19-18: changing step partway doesn’t end the wood: only a finished s
   expect(await isPlacing(page), 'without the guide the chain goes on, as AC-M13-07 says').toBe(true);
 });
 
-test('AC-M19-18: a stable bridge that fails: "Close!" outlines Explain, then Back to build; in Build it says what to do', async ({ page }) => {
+test('AC-M19-18: a stable bridge that fails: "Close!" outlines Help me fix it, then its Back to build; in Build it says what to do', async ({ page }) => {
   await openFirstCrossing(page, build.url());
   await useDesign(page, fixture('joined-half-metre'));
   await expectGuide(page, 5, FORCES);
   const hand = mouseHand(page);
   expect(await test_(page, hand), 'Test works without Force Analysis').toBe(false);
   await expectGuide(page, null, CLOSE);
-  await expectOutlined(page, ['result-explain']);
-  await hand.press('result-explain');
-  await expect(byTestId(page, 'explain-panel')).toBeVisible();
-  await expect(panel(page), 'the card steps aside for Explain').toBeHidden();
-  await expectOutlined(page, ['result-back']);
-  await hand.press('result-back');
+  await expectOutlined(page, ['result-fix']); // M23 revision
+  await hand.press('result-fix');
+  await expect(byTestId(page, 'fix-panel')).toBeVisible();
+  await expect(panel(page), 'the card steps aside for the strip').toBeHidden();
+  await expectOutlined(page, ['fix-back']);
+  await hand.press('fix-back');
   await expectGuide(page, 6, GAVE_WAY);
   await expectOutlined(page, ['test-start']);
 });
 
-// Revised 2026-12-23 (Select left on with Wood chosen; the user agreed). See it turns Select and Force Analysis on.
-test('AC-M19-18: after See it, doing only what the card says gets you back to laying wood', async ({ page }) => {
+// Revised 2026-12-23 (Select left on with Wood chosen; the user agreed). Open Force Analysis turns Select and Force Analysis on.
+test('AC-M19-18: after Open Force Analysis, doing only what the card says gets you back to laying wood', async ({ page }) => {
   test.setTimeout(60_000);
   await openFirstCrossing(page, build.url());
   const hand = mouseHand(page);
@@ -217,10 +217,11 @@ test('AC-M19-18: after See it, doing only what the card says gets you back to la
     await useDesign(page, fixture('loose-tops'));
     expect(await test_(page, hand), 'fixture check: fails').toBe(false);
     await expectGuide(page, null, FELL);
-    await hand.press('result-explain');
-    await hand.press('card-see-it');
+    await hand.press('result-fix'); // M23 revision: was Explain, then See it
+    await hand.press('fix-where');
+    await hand.press('fix-more');
     await expect(byTestId(page, 'analysis-bar'), 'fixture check: Force Analysis').toBeVisible();
-    expect((await editor(page)).tool, 'fixture check: See it turns Select on').toBe('select');
+    expect((await editor(page)).tool, 'fixture check: it turns Select on').toBe('select');
   };
   /** The card says `text`, with only `id` outlined: press whatever is outlined. */
   const follow = async (text: string, id: string) => {
@@ -341,40 +342,44 @@ test('AC-M19-18: a bridge that holds but is over budget: "It held, but it cost t
   await expectGuide(page, 6, TAKE_OUT);
 });
 
-// Revised 2026-12-23 (the user agreed): the open Explain panel covered the right half of the bridge, marks included.
-test('AC-M19-18: while the guide shows, going back to Build closes Explain, so no mark is covered; once skipped it stays', async ({ page }) => {
+// Revised 2026-12-23 (the user agreed): the open Explain panel covered the right half of the bridge, marks included. M23 revision: Help me fix it
+// always closes on the way to Build, and its card waits for the guide (AC-M23-48).
+test('AC-M19-18: while the guide shows, Help me fix it brings nothing to Build, so no mark is covered; once skipped a second fall’s tip comes', async ({ page }) => {
   test.setTimeout(90_000);
   await openFirstCrossing(page, build.url());
   const hand = mouseHand(page);
   await hand.press('lay-road');
-  const explain = async () => {
+  const fix = async () => {
     expect(await test_(page, hand), 'fixture check: the bare road fails').toBe(false);
-    await hand.press('result-explain');
-    await expect(byTestId(page, 'explain-panel'), 'fixture check: Explain is open').toBeVisible();
+    await hand.press('result-fix');
+    await expect(byTestId(page, 'fix-panel'), 'fixture check: it’s open').toBeVisible();
   };
   for (const route of ['back', 'replay', 'esc', 'outside'] as const) {
-    await explain();
-    if (route === 'back') await hand.press('result-back');
+    await fix();
+    if (route === 'back') await hand.press('fix-back');
     if (route === 'replay') {
+      await hand.press('fix-close');
       await hand.press('result-replay');
-      await expect(byTestId(page, 'explain-panel'), 'it stays open through the replay').toBeVisible();
       await hand.press('replay-build');
     }
-    if (route === 'esc') await page.keyboard.press('Escape');
+    if (route === 'esc') for (const from of ['fix-panel', 'result-panel']) {
+      await expect(byTestId(page, from)).toBeVisible();
+      await page.keyboard.press('Escape');
+    }
     if (route === 'outside') await page.mouse.click(5, page.viewportSize()!.height / 2);
     await expect(byTestId(page, 'result-panel'), route).toBeHidden();
     await expect(panel(page), `${route}: in Build with the guide`).toBeVisible();
-    await expect(byTestId(page, 'explain-panel'), route).toBeHidden();
+    for (const id of ['fix-panel', 'fix-note']) await expect(byTestId(page, id), `${route}: ${id}`).toBeHidden();
   }
   await hand.press('material-wood');
   await expect.poll(() => markList(page)).toHaveLength(3);
   await expectMarksOpen(page);
 
   await hand.press('guide-skip');
-  await explain();
-  await hand.press('result-back');
-  await expect(byTestId(page, 'result-panel')).toBeHidden();
-  await expect(byTestId(page, 'explain-panel'), 'without the guide it stays open, as before').toBeVisible();
+  await fix();
+  await hand.press('fix-back');
+  await expect(byTestId(page, 'fix-panel')).toBeHidden();
+  await expect(byTestId(page, 'fix-note'), 'without the guide the tip comes too').toBeVisible();
 });
 
 test.describe('iPad (touch)', () => {

@@ -1,8 +1,9 @@
+// Revised 2026-12-25 (M23, Help me fix it; the user agreed): the offer waits for a third loss in a row.
 // M23 slice 2: the demo's script and what it leaves alone, the offer of a hint, one thing at a time, and the words (AC-M23-12, 13, 15, 16, 17).
 // Contract: the end of support/game.ts.
 import { describe, expect, it } from 'vitest';
-import { DEMO_SECONDS, demoAt } from '../../../src/learning/demo';
-import { BUTTONS, INTROS, LEARNED, WORDS } from '../../../src/learning/intros';
+import { DEMO_SECONDS, demoAt, firstAt, PART, stillOf } from '../../../src/learning/demo';
+import { BUILD_TIPS, BUTTONS, DEMOS, INTROS, MATERIAL_TIPS, WORDS } from '../../../src/learning/intros';
 import { kept, RIVER, roadOnly, savedRecord } from '../m17/support/engineer';
 import { gameOn, IDS, open, openOn, piece, pressAt, run, SEEN_KEY, upTo, type Setup, type Slice2Game } from './support/game';
 import { SLICE_2 } from './support/words';
@@ -31,12 +32,64 @@ describe('AC-M23-12: the words of the demo, Level 2’s card, the offer and Help
     expect(WORDS.offer).toEqual(SLICE_2.offer);
   });
 
-  it('AC-M23-15: Help’s parts, what the buttons do, and what you learn, in play order', () => {
+  // Revised 2026-12-25 (Help; the user agreed): four tabs, with building advice and materials apart.
+  it('AC-M23-15: Help’s tabs, and what the buttons do', () => {
     expect(WORDS.help).toEqual(SLICE_2.help);
     expect(Object.fromEntries(BUTTONS.map((c) => [c.title, Object.fromEntries(c.rows)]))).toEqual(SLICE_2.buttons);
-    expect(LEARNED.map((l) => l.title)).toEqual(SLICE_2.learned);
-    expect(LEARNED.map((l) => l.level)).toEqual(['first-crossing', GAP, 'stronger-stuff', 'soft-ground', RIVER, 'cable-stays', 'stone-arch']);
-    for (const l of LEARNED) expect(l.text.length, `${l.title} has a line`).toBeGreaterThan(8);
+  });
+});
+
+describe('AC-M23-35: building advice and materials are apart', () => {
+  it('AC-M23-35: each list, in play order, with the level that brings each in', () => {
+    for (const [list, expected] of [[BUILD_TIPS, SLICE_2.build], [MATERIAL_TIPS, SLICE_2.materials]] as const)
+      expect(list.map((l) => [l.level, l.title, l.text])).toEqual(expected);
+    for (const l of [...BUILD_TIPS, ...MATERIAL_TIPS]) expect(l.picture ?? INTROS.find((i) => i.level === l.level)?.picture, `${l.title}: a picture`).toContain('<svg');
+  });
+});
+
+describe('AC-M23-37: "Your first bridge"', () => {
+  const frames = Array.from({ length: Math.round(DEMO_SECONDS * 20) + 1 }, (_, i) => firstAt(i / 20));
+  const ends = [0, 1, 2].map((p) => firstAt(stillOf(p)));
+  const materials = (f: ReturnType<typeof firstAt>) => f.design.members.map((m) => m.material);
+
+  it('AC-M23-37: its two demos, and the words of its three steps', () => {
+    expect(DEMOS.map((d) => [d.kind, d.title, d.text])).toEqual(SLICE_2.demos);
+    for (const d of DEMOS) expect(d.picture).toContain('<svg');
+    expect(WORDS.firstTitle).toBe(SLICE_2.demos[0][1]);
+    expect(WORDS.first.map((d) => [d.title, d.text])).toEqual(SLICE_2.first);
+    expect(WORDS.first.map((d) => d.control)).toEqual(['lay-road', 'material-wood', 'test-start']);
+  });
+
+  it('AC-M23-37: the road, then the triangles, then their tops, placed by the game’s own editor', () => {
+    expect(frames.map((f) => f.part)).toEqual(frames.map((f) => f.part).sort());
+    expect(frames.filter((f) => f.part === 0)).toHaveLength(PART * 20);
+    expect(materials(ends[0])).toEqual(Array(4).fill('road'));
+    expect(materials(ends[1]).filter((m) => m === 'wood')).toHaveLength(8);
+    expect(materials(ends[2]).filter((m) => m === 'wood')).toHaveLength(11);
+    expect(new Set(frames.map((f) => f.button).filter(Boolean)), 'the one button it presses').toEqual(new Set(['Lay road']));
+    expect(frames.every((f) => !f.mirror), 'no Mirror').toBe(true);
+    for (const part of [1, 2]) expect(frames.some((f) => f.part === part && f.finger), `step ${part + 1}: a finger`).toBe(true);
+  });
+
+  it('AC-M23-37: its bridge is the guide’s: $1,666, and it passes with three stars and earns the badge', () => {
+    const { game } = on('first-crossing');
+    expect(run(game, ends[2].design as never)).toMatchObject({ passed: true, stars: 3, cost: 1666 });
+    expect(game.engineerLine).toBe("Engineer's badge earned!");
+  });
+
+  it('AC-M23-37: it touches nothing of yours, and doesn’t count as having seen Level 2’s demo', () => {
+    const g = on(GAP);
+    const { game } = g;
+    expect([game.demoShown, game.demoKind], 'fixture check: Level 2’s plays').toEqual([true, 'faster']);
+    game.setHelp(true);
+    game.playDemo('first');
+    expect([game.demoShown, game.demoKind, game.helpOpen]).toEqual([true, 'first', false]);
+    game.closeDemo();
+    expect(g.seen(), 'not written down').toEqual([]);
+    expect([game.demoShown, game.demoKind], 'Level 2’s still comes').toEqual([true, 'faster']);
+    game.closeDemo();
+    expect(g.seen()).toEqual(['demo']);
+    expect(game.editor.design.members).toHaveLength(0);
   });
 });
 
@@ -140,7 +193,7 @@ describe('AC-M23-13: the demo is made by the game’s own editor, and touches no
     const before = yours(g);
     expect(before, 'fixture check').toMatchObject({ undo: true, redo: true, mirror: true, tool: 'erase', material: 'steel' });
     game.setHelp(true);
-    game.playDemo();
+    game.playDemo('faster');
     expect([game.demoShown, game.helpOpen], 'one at a time').toEqual([true, false]);
     for (let t = 0; t < 5; t += 0.5) demoAt(t);
     expect(yours(g), 'half-way through').toEqual(before);
@@ -170,13 +223,16 @@ describe('AC-M23-16: the offer of a hint', () => {
     const g = on(RIVER, seenCard(RIVER));
     lose(g.game);
     expect(g.game.offerShown, 'one').toBe(false);
+    lose(g.game);
+    expect(g.game.offerShown, 'two').toBe(false); // M23 revision
     run(g.game, roadOnly(kept(RIVER)));
     expect(g.game.offerShown, 'not beside the result').toBe(false);
     g.game.leaveResult('back');
-    expect(g.game.offerShown, 'two').toBe(true);
+    expect(g.game.offerShown, 'three').toBe(true);
     expect([g.game.hintsRevealed(), g.game.visitAssisted], 'it reveals nothing and isn’t a hint').toEqual([0, false]);
     g.game.closeOffer();
     expect(g.game.offerShown).toBe(false);
+    lose(g.game);
     lose(g.game);
     lose(g.game);
     expect(g.game.offerShown, 'at most once a level').toBe(false);
@@ -184,17 +240,20 @@ describe('AC-M23-16: the offer of a hint', () => {
     open(g.game, RIVER);
     lose(g.game);
     lose(g.game);
+    lose(g.game);
     expect(g.game.offerShown, 'nor on the next visit').toBe(false);
   });
 
-  it('AC-M23-16: two losses on different levels aren’t in a row on one', () => {
+  it('AC-M23-16: losses on different levels aren’t in a row on one', () => {
     const { game } = on(RIVER, { levels: { [GAP]: savedRecord(1, null), 'stronger-stuff': savedRecord(0, null), 'soft-ground': savedRecord(1, null) }, stored: { [SEEN_KEY]: `demo,${RIVER},stronger-stuff` } });
+    lose(game);
     lose(game);
     open(game, 'stronger-stuff');
     lose(game, 'stronger-stuff');
+    lose(game, 'stronger-stuff');
     expect(game.offerShown).toBe(false);
     lose(game, 'stronger-stuff');
-    expect(game.offerShown, 'fixture check: the second one there').toBe(true);
+    expect(game.offerShown, 'fixture check: the third one there').toBe(true);
   });
 
   it('AC-M23-16: after three minutes in Build without a test; a test starts the count again', () => {
@@ -250,22 +309,25 @@ describe('AC-M23-16: the offer of a hint', () => {
     const g = on(RIVER, seenCard(RIVER));
     lose(g.game);
     lose(g.game);
+    lose(g.game);
     expect(g.game.offerShown, 'fixture check').toBe(true);
     g.game.revealHint();
     expect([g.game.offerShown, g.game.hintsRevealed()]).toEqual([false, 1]);
-    const twoLosses = (setup: Setup) => {
+    const threeLosses = (setup: Setup) => {
       const { game } = on(RIVER, setup);
+      lose(game);
       lose(game);
       lose(game);
       return game.offerShown;
     };
-    expect(twoLosses({ levels: { 'soft-ground': savedRecord(1, null, null, 1) }, ...seenCard(RIVER) }), 'a hint on Soft ground, long ago').toBe(false);
-    expect(twoLosses(seenCard(RIVER, ',hint-offer:soft-ground')), 'offered on another level').toBe(true);
-    expect(twoLosses(seenCard(RIVER, `,hint-offer:${RIVER}`)), 'offered here before').toBe(false);
+    expect(threeLosses({ levels: { 'soft-ground': savedRecord(1, null, null, 1) }, ...seenCard(RIVER) }), 'a hint on Soft ground, long ago').toBe(false);
+    expect(threeLosses(seenCard(RIVER, ',hint-offer:soft-ground')), 'offered on another level').toBe(true);
+    expect(threeLosses(seenCard(RIVER, `,hint-offer:${RIVER}`)), 'offered here before').toBe(false);
   });
 
   it('AC-M23-16: not on First crossing while its guide is on, not on a level you’ve passed, not in the sandbox', () => {
     const first = on('first-crossing').game;
+    lose(first, 'first-crossing');
     lose(first, 'first-crossing');
     lose(first, 'first-crossing');
     build(first, 200);
@@ -274,9 +336,11 @@ describe('AC-M23-16: the offer of a hint', () => {
     skipped.askTour(false);
     lose(skipped, 'first-crossing');
     lose(skipped, 'first-crossing');
+    lose(skipped, 'first-crossing');
     expect(skipped.offerShown, 'the guide skipped').toBe(true);
 
     const passed = on(RIVER, { levels: { [RIVER]: savedRecord(1, null) } }).game;
+    lose(passed);
     lose(passed);
     lose(passed);
     build(passed, 200);
@@ -315,7 +379,7 @@ describe('AC-M23-17: one thing at a time', () => {
     game.setHelp(false);
     expect(showing(game), 'closed by Help').toEqual([]);
 
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 3; i++) {
       run(game, roadOnly(kept('soft-ground')));
       game.leaveResult('back');
     }
@@ -330,7 +394,7 @@ describe('AC-M23-17: one thing at a time', () => {
     const { game } = on(GAP);
     piece(game, { x: 0, y: 0 }, { x: 1, y: -1 });
     expect(showing(game), 'building below while the demo plays').toEqual(['demo']);
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 3; i++) {
       run(game, roadOnly(kept(GAP)));
       game.leaveResult('back');
     }
@@ -356,7 +420,7 @@ describe('AC-M23-17: one thing at a time', () => {
     expect(showing(game)).toEqual(['guide']);
     select(game, { x: 8, y: 0 });
     expect(showing(game)).toEqual(['guide']);
-    game.playDemo();
+    game.playDemo('faster');
     expect(showing(game), 'the demo, asked for from Help').toEqual(['demo']);
     game.closeDemo();
     expect(showing(game)).toEqual(['guide']);

@@ -1,4 +1,4 @@
-// Integration (M19b2): the guided First crossing as the game holds it: when it's on, what ends it, what closes Explain.
+// Integration (M19b2): the guided First crossing as the game holds it: when it's on, what ends it, and Help me fix it beside it. M23 revision
 // Real Game, editor, progress and simulation; only storage is a stand-in. The steps themselves are guide-step.test.ts's.
 import { describe, expect, it } from 'vitest';
 import type { Design } from '../../src/core/design';
@@ -57,23 +57,25 @@ describe('the guided First crossing', () => {
     expect(game.tourStep().id).toBe('fell');
   });
 
-  it('closes Explain on the way back to Build, except by See it, and not once skipped', () => {
+  // M23 revision: was "closes Explain on the way back to Build": the strip always closes, and the guide's card shows instead of the tip's (AC-M23-48).
+  it('goes on in Build after Help me fix it, with no other card; once skipped, a second fall’s tip shows', () => {
     const { game } = newGame();
     game.openLevel(0);
     load(game, 'road-only');
-    runToEnd(game);
-    game.explain();
-    game.leaveResult('back');
-    expect(game.explanation).toBeNull();
-    runToEnd(game);
-    game.explain();
-    game.seeIt();
-    expect(game.explanation).not.toBeNull();
+    const fallTwice = () => {
+      for (let i = 0; i < 2; i++) {
+        runToEnd(game);
+        if (!i) game.leaveResult('back');
+      }
+      game.showFix();
+      game.fixBack();
+    };
+    fallTwice();
+    expect([game.fixStep, game.tourShown, game.fixNote]).toEqual([null, true, null]);
     game.askTour(false);
-    runToEnd(game);
-    game.explain();
-    game.leaveResult('back');
-    expect(game.explanation).not.toBeNull();
+    fallTwice();
+    expect(game.tourShown).toBe(false);
+    expect(game.fixNote).not.toBeNull();
   });
 
   it('a pass finishes it: "done" beside the result, then gone; its own key, and the progress keeps version 1', () => {

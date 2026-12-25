@@ -45,7 +45,7 @@ export async function expectGuide(page: Page, step: number | null, text: string)
   else await expect(panel(page)).not.toContainText(' of 6');
 }
 
-const CONTROLS = ['lay-road', 'test-start', 'analysis-toggle', 'material-wood', 'material-road', 'tool-build', 'tool-select', 'cancel-placement', 'result-back', 'result-explain', 'result-next'];
+const CONTROLS = ['lay-road', 'test-start', 'analysis-toggle', 'material-wood', 'material-road', 'tool-build', 'tool-select', 'cancel-placement', 'result-back', 'result-fix', 'fix-back', 'result-next'];
 /** These controls are outlined, and no other of the guide's controls is. */
 export async function expectOutlined(page: Page, ids: string[]) {
   for (const id of ids) await expect(byTestId(page, id), `${id} outlined`).toHaveAttribute('data-guide', 'true');

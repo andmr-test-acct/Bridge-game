@@ -11,7 +11,8 @@ import { TOOLBAR_LABELS } from './support/toolbar-labels';
 const build = useTestBuild();
 
 const ROW_1_LEFT = ['levels-button', 'undo', 'redo', 'clear-design', 'grid-size'] /* Revised 2026-12-24 (the View button; the user agreed) */;
-const row1 = (hint: string) => [...ROW_1_LEFT, 'analysis-toggle', hint, 'test-speed', 'test-start'];
+// Revised 2026-12-25 (Help; the user agreed): Help is first in the right-hand group (AC-M23-33).
+const row1 = (hint: string) => [...ROW_1_LEFT, 'help-button', 'analysis-toggle', hint, 'test-speed', 'test-start'];
 const row2 = (materials: string[]) => ['tool-build', 'tool-select', 'tool-erase', ...materials.map((m) => `material-${m}`), 'lay-road', 'mirror-toggle', 'cancel-placement'];
 const FOUR = ['road', 'wood', 'steel', 'cable'];
 
@@ -50,7 +51,7 @@ for (const view of MAIN_VIEWS) {
       await openFreeBuild(page);
       await expect(byTestId(page, 'levels-button')).toHaveText('Menu');
       const sandbox = await controlBoxes(page);
-      expectRows(sandbox, row1('vehicle-picker'), row2(FOUR), 'the sandbox');
+      expectRows(sandbox, row1('vehicle-picker').filter((id) => id !== 'help-button'), row2(FOUR), 'the sandbox'); // no Help there (AC-M23-33)
       await expect(byTestId(page, 'hint-button'), 'no Hint in the sandbox').toBeHidden();
       expect(Math.abs(sandbox['vehicle-picker'].x - boxes['hint-button'].x), 'the vehicle picker is in Hint’s place').toBeLessThanOrEqual(0.5);
     });

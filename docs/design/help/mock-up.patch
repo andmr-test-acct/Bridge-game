@@ -1,0 +1,282 @@
+diff --git a/src/game.ts b/src/game.ts
+index abd8dd8..7c20487 100644
+--- a/src/game.ts
++++ b/src/game.ts
+@@ -728,8 +728,10 @@ export class Game {
+     return this.news === 'demo';
+   }
+ 
+-  /** "Watch the demo", in Help. */
+-  playDemo(): void {
++  demoKind: 'first' | 'faster' = 'faster';
++  /** A demo, in Help. */
++  playDemo(kind: 'first' | 'faster' = 'faster'): void {
++    this.demoKind = kind;
+     this.helpOpen = false;
+     this.demoAsked = true;
+     this.emit('change');
+@@ -738,6 +740,7 @@ export class Game {
+   /** Skip, Start building or Esc. */
+   closeDemo(): void {
+     this.demoAsked = false;
++    this.demoKind = 'faster';
+     this.progress.see('demo');
+     this.emit('change');
+   }
+diff --git a/src/learning/demo.ts b/src/learning/demo.ts
+index d6ad792..d5ba9a3 100644
+--- a/src/learning/demo.ts
++++ b/src/learning/demo.ts
+@@ -36,6 +36,31 @@ const PRESSES: [number, Vec2 | 'Mirror' | 'Undo' | 'Redo'][] = [
+   [2 * PART + 1.5, 'Redo'],
+ ];
+ 
++/** Your first bridge: the road, the triangles, their tops. */
++const FIRST: [number, [number, number, number, number] | 'Lay road'][] = [
++  [1, 'Lay road'],
++  ...[0, 1, 2, 3, 4, 5, 6, 7].map((i): [number, [number, number, number, number]] => [PART + 0.4 + i * 0.42, [i, i % 2, i + 1, (i + 1) % 2]]),
++  ...[1, 3, 5].map((x, i): [number, [number, number, number, number]] => [2 * PART + 0.6 + i * 0.9, [x, 1, x + 2, 1]]),
++];
++export function firstAt(seconds: number): DemoFrame {
++  const editor = new Editor(DEMO_LEVEL);
++  let finger: Vec2 | null = null;
++  let button: string | null = null;
++  for (const [at, press] of FIRST) {
++    if (seconds < at) break;
++    finger = button = null;
++    if (press === 'Lay road') {
++      editor.layRoad();
++      if (seconds < at + HOLD) button = press;
++      continue;
++    }
++    const [x, y, x2, y2] = press;
++    editor.addMember({ x, y }, { x: x2, y: y2 }, 'wood');
++    if (seconds < at + HOLD) finger = { x: x2, y: y2 };
++  }
++  return { part: Math.min(2, Math.floor(seconds / PART)) as 0 | 1 | 2, design: editor.design, mirror: false, finger, button, done: false };
++}
++
+ export function demoAt(seconds: number): DemoFrame {
+   const editor = new Editor(DEMO_LEVEL);
+   editor.layRoad();
+diff --git a/src/learning/intros.ts b/src/learning/intros.ts
+index 554b751..6d5ba5d 100644
+--- a/src/learning/intros.ts
++++ b/src/learning/intros.ts
+@@ -146,7 +146,13 @@ export const WORDS = {
+   startBuilding: 'Start building',
+   next: 'Next',
+   offer: { title: 'Want a nudge?', text: 'Press Hint. There are four, and the first two never affect your stars.', close: 'Not now' },
+-  help: { button: 'Help', learned: "What you've learned", buttons: 'What the buttons do', demo: 'Watch the demo', close: 'Close', later: 'Still to come' },
++  firstTitle: 'Your first bridge',
++  first: [
++    { title: 'Lay the road.', text: 'Press Lay road. It goes from bank to bank in one go.', control: 'lay-road' },
++    { title: 'Add triangles.', text: 'Pick Wood. Go up from the road and down again, all the way across.', control: 'material-wood' },
++    { title: 'Join their tops.', text: 'Now nothing can tip or fold. Press Test to try it.', control: 'test-start' },
++  ],
++  help: { button: 'Help', build: 'How to build', materials: 'Materials', buttons: 'What the buttons do', demos: 'Demos', close: 'Close', later: 'Still to come' },
+ };
+ 
+ /** "What the buttons do", in Help: each button's name, then what it does. */
+@@ -181,21 +187,28 @@ export const BUTTONS: { title: string; rows: [string, string][] }[] = [
+   },
+ ];
+ 
+-/** "What you've learned", in Help: each is there once the level that brings it in is open. The picture is that level's card's, unless it has its own. */
+-export const LEARNED: { level: string; title: string; text: string; picture?: string }[] = [
+-  { level: 'first-crossing', title: 'Triangles', text: 'Keep the road from folding', picture: TRIANGLES },
+-  {
+-    level: 'wider-gap',
+-    title: 'Mirror',
+-    text: 'Builds both sides at once',
+-    picture: picture(bar('M8 58L22 26L36 58M64 58L78 26L92 58', wood.colour) + bar('M-4 58H104', road.colour) + dot(22, 26) + dot(78, 26) + '<path d="M50 4V70" stroke-dasharray=5 />'),
+-  },
+-  { level: 'stronger-stuff', title: 'Steel', text: 'Stronger and dearer than wood' },
++export interface Learned { level: string; title: string; text: string; picture?: string }
++const mirrorPic = picture(bar('M8 58L22 26L36 58M64 58L78 26L92 58', wood.colour) + bar('M-4 58H104', road.colour) + dot(22, 26) + dot(78, 26) + '<path d="M50 4V70" stroke-dasharray=5 />');
++const roadPic = picture(bar('M-4 44H104', road.colour, 9) + dot(26, 44) + dot(50, 44) + dot(74, 44));
++const tallPic = picture(bar('M10 62L30 14L50 62L70 14L90 62M30 14H70', wood.colour) + bar('M-4 62H104', road.colour) + dot(30, 14) + dot(50, 62) + dot(70, 14));
++/** "How to build", in Help. */
++export const LEARNED: Learned[] = [
++  { level: 'first-crossing', title: 'Road first', text: 'Lay it from bank to bank, then hold it up', picture: roadPic },
++  { level: 'first-crossing', title: 'Triangles', text: "They can't fold. Join their tops too", picture: TRIANGLES },
++  { level: 'wider-gap', title: 'Build taller', text: 'Over a longer gap, a taller bridge is stronger', picture: tallPic },
++  { level: 'wider-gap', title: 'Mirror', text: 'Builds both sides at once', picture: mirrorPic },
+   { level: 'soft-ground', title: 'Building below', text: 'Prop the road from lower supports' },
+   { level: 'river-crossing', title: 'Piers', text: 'Supports you can buy' },
++];
++/** "Materials", in Help. */
++export const STUFF: Learned[] = [
++  { level: 'first-crossing', title: 'Road', text: 'The only one wheels can roll on', picture: roadPic },
++  { level: 'first-crossing', title: 'Wood', text: 'Light and cheap', picture: picture(bar('M8 38H92', wood.colour, 9) + dot(8, 38) + dot(92, 38)) },
++  { level: 'stronger-stuff', title: 'Steel', text: 'Stronger and dearer than wood' },
+   { level: 'cable-stays', title: 'Cable', text: 'Pulls, but never pushes' },
+   { level: 'stone-arch', title: 'Stone', text: "Strong when it's squeezed" },
+ ];
++export const DEMO_PICS = { first: TRIANGLES, faster: mirrorPic };
+ 
+ /** The card for a material you've just earned (AC-M23-25). */
+ export const earnedWords = ({ title, earned }: Intro) => ({
+@@ -207,7 +220,7 @@ export const earnedWords = ({ title, earned }: Intro) => ({
+ export const demoFor = (text: string, pointerType: string): string => (pointerType === 'mouse' ? text : text.replace('Press Escape', 'Tap Cancel').replaceAll('Press', 'Tap'));
+ 
+ /** The words with the buttons and keys they name in bold. */
+-export const bold = (text: string): string => text.replace(/Mirror|Undo|Redo|Hint|Escape|Cancel/g, '<b>$&</b>');
++export const bold = (text: string): string => text.replace(/Mirror|Undo|Redo|Hint|Escape|Cancel|Lay road|Wood|Test/g, '<b>$&</b>');
+ 
+ /** "Tap" as it's written, or "click" for a mouse. */
+ export const forPointer = (text: string, pointerType: string): string => (pointerType === 'mouse' ? text.replace(/\btap\b/g, 'click').replace(/\bTap\b/g, 'Click') : text);
+diff --git a/src/ui/demo-panel.ts b/src/ui/demo-panel.ts
+index e67b004..17aa122 100644
+--- a/src/ui/demo-panel.ts
++++ b/src/ui/demo-panel.ts
+@@ -1,7 +1,7 @@
+ // Level 2's demo (M23, AC-M23-12): the game's own drawing of Level 1's gap, its words and its buttons, and an outline on the real button that
+ // each part is about. A part plays once, then waits for you (AC-M23-20). What it shows at each moment is demoAt() (src/learning/demo.ts). DOM.
+ import type { Game } from '../game';
+-import { DEMO_LEVEL, demoAt, PART, stillOf } from '../learning/demo';
++import { DEMO_LEVEL, demoAt, firstAt, PART, stillOf } from '../learning/demo';
+ import { bold, demoFor, WORDS } from '../learning/intros';
+ import { Camera } from '../render/camera';
+ import { drawComparePane } from '../render/compare-view';
+@@ -37,8 +37,9 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
+   const turnTo = (to: number) => {
+     if (to === part) return;
+     part = to;
+-    WORDS.demo.forEach(({ title, text, control }, i) => {
+-      root.querySelector(`[data-testid=${control}]`)!.toggleAttribute('data-point', i === to);
++    card.querySelector('h2')!.textContent = game.demoKind === 'first' ? WORDS.firstTitle : WORDS.demoTitle;
++    (game.demoKind === 'first' ? WORDS.first : WORDS.demo).forEach(({ title, text, control }, i) => {
++      root.querySelector(`[data-testid=${control}]`)?.toggleAttribute('data-point', i === to);
+       dots.children[i].classList.toggle('on', i === to);
+       if (i === to) words.innerHTML = `<b>${title}</b><p>${bold(demoFor(text, game.builder.pointerType))}</p>`;
+     });
+@@ -57,7 +58,7 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
+     const played = (performance.now() - start) / 1000;
+     const still = sceneryEnv().reducedMotion;
+     const over = still || played >= PART;
+-    const now = demoAt(over ? stillOf(page) : page * PART + played);
++    const now = (game.demoKind === 'first' ? firstAt : demoAt)(over ? stillOf(page) : page * PART + played);
+     turnTo(page);
+     // What's out of sight keeps its place, so nothing moves.
+     const see = (e: HTMLElement, yes: boolean) => (e.style.visibility = yes ? '' : 'hidden');
+diff --git a/src/ui/help-panel.ts b/src/ui/help-panel.ts
+index 5f97c4b..a32e98c 100644
+--- a/src/ui/help-panel.ts
++++ b/src/ui/help-panel.ts
+@@ -1,7 +1,7 @@
+ // Help (M23, AC-M23-14 and 15): its button beside Hide, which layout-dom puts in place, and the sheet it opens. The words and pictures are
+ // data (src/learning/intros.ts). DOM.
+ import { inSandbox, type Game } from '../game';
+-import { BUTTONS, introOf, LEARNED, WORDS } from '../learning/intros';
++import { BUTTONS, DEMO_PICS, introOf, LEARNED, type Learned, STUFF, WORDS } from '../learning/intros';
+ import { levelOpen } from '../levels/packs';
+ 
+ export interface HelpPanel {
+@@ -12,33 +12,33 @@ export interface HelpPanel {
+ export function mountHelpPanel(root: HTMLElement, game: Game): HelpPanel {
+   const w = WORDS.help;
+   const box = document.createElement('div');
+-  box.innerHTML = `<button data-testid=help-button>${w.button}</button><dialog class=help data-testid=help role=dialog aria-label=${w.button}><div><b>${w.button}</b> <button data-testid=help-learned>${w.learned}</button> <button data-testid=help-buttons>${w.buttons}</button> <button data-testid=help-demo>${w.demo}</button> <button data-testid=help-close>${w.close}</button><section></section></div></dialog>`;
++  const TABS = ['build', 'materials', 'buttons', 'demos'] as const;
++  box.innerHTML = `<dialog class=help data-testid=help role=dialog aria-label=${w.button}><div><b>${w.button}</b> ${TABS.map((t) => `<button data-testid=help-${t}>${w[t]}</button>`).join(' ')} <button data-testid=help-close>${w.close}</button><section></section></div></dialog>`;
+   root.append(box);
+-  const open = box.querySelector('button')!;
++  const open = root.querySelector<HTMLElement>('[data-testid=help-button]')!;
+   const sheet = box.querySelector('dialog')!;
+   const page = sheet.querySelector('section')!;
+-  const [learned, buttons, demo, close] = sheet.querySelectorAll('button');
+-
+-  const show = (which: HTMLElement) => {
+-    for (const b of [learned, buttons]) b.setAttribute('aria-pressed', String(b === which));
+-    // What a level brings in is yours once the level is open; the next one is still to come, and has no name yet.
+-    const met = LEARNED.filter((l) => levelOpen(l.level, game.progress));
+-    page.innerHTML =
+-      which === buttons
+-        ? BUTTONS.map((c) => `<div><b>${c.title}</b>${c.rows.map(([name, does]) => `<p data-testid=help-item><b>${name}:</b> ${does}</p>`).join('')}</div>`).join('')
+-        : met
+-            .map(({ level, title, text, picture }) => {
+-              const card = introOf(level);
+-              return `<div data-testid=help-item>${picture ?? card!.picture}<p><b>${title}</b>${card?.unlock ? ` <i>${WORDS.unlocked}</i>` : ''}<br>${text}</p></div>`;
+-            })
+-            .join('') + (met.length < LEARNED.length ? `<div data-testid=help-item>${w.later}</div>` : '');
++  const tabs = [...sheet.querySelectorAll('button')];
++  const close = tabs.pop()!;
++  const list = (all: Learned[]) => {
++    const met = all.filter((l) => levelOpen(l.level, game.progress));
++    return met.map(({ level, title, text, picture }) => {
++      const card = introOf(level);
++      return `<div data-testid=help-item>${picture ?? card!.picture}<p><b>${title}</b>${!picture && card?.unlock ? ` <i>${WORDS.unlocked}</i>` : ''}<br>${text}</p></div>`;
++    }).join('') + (met.length < all.length ? `<div data-testid=help-item>${w.later}</div>` : '');
+   };
+-  open.onclick = () => {
+-    show(LEARNED.some((l) => introOf(l.level)?.unlock && levelOpen(l.level, game.progress)) ? learned : buttons);
+-    game.setHelp(true);
++  const show = (which: number) => {
++    tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === which)));
++    page.innerHTML = [
++      () => list(LEARNED),
++      () => list(STUFF),
++      () => BUTTONS.map((c) => `<div><b>${c.title}</b>${c.rows.map(([name, does]) => `<p data-testid=help-item><b>${name}:</b> ${does}</p>`).join('')}</div>`).join(''),
++      () => (['first', 'faster'] as const).map((k) => `<div data-testid=help-item>${DEMO_PICS[k]}<p><b>${k === 'first' ? WORDS.firstTitle : WORDS.demoTitle}</b><br>${k === 'first' ? 'Road, triangles, and join their tops' : 'Mirror, Undo and Redo'}</p><button data-demo=${k}>Play</button></div>`).join(''),
++    ][which]();
++    page.querySelectorAll<HTMLElement>('[data-demo]').forEach((b) => (b.onclick = () => game.playDemo(b.dataset.demo as 'first')));
+   };
+-  learned.onclick = buttons.onclick = (e) => show(e.currentTarget as HTMLElement);
+-  demo.onclick = () => game.playDemo();
++  tabs.forEach((b, i) => (b.onclick = () => show(i)));
++  let was = false;
+   close.onclick = () => sheet.close();
+   // A press outside the sheet is on the dialog itself: its content fills it.
+   sheet.onclick = (e) => e.target === sheet && sheet.close();
+@@ -50,6 +50,8 @@ export function mountHelpPanel(root: HTMLElement, game: Game): HelpPanel {
+   return {
+     update() {
+       open.hidden = game.screen !== 'build' || !!game.test || inSandbox(game.place);
++      if (game.helpOpen && !was) show(0);
++      was = game.helpOpen;
+       if (sheet.open === game.helpOpen) return;
+       if (sheet.open) sheet.close();
+       else sheet.showModal();
+diff --git a/src/ui/layout-dom.ts b/src/ui/layout-dom.ts
+index 271b327..d326677 100644
+--- a/src/ui/layout-dom.ts
++++ b/src/ui/layout-dom.ts
+@@ -197,7 +197,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+     if (news) atTop(news);
+     const cover = news?.matches('.intro-card') && !resultOn ? news.getBoundingClientRect().bottom : 0;
+     // Help's button (AC-M23-14): at the left of the row with Hide, or a tab of its own under the folded panel's.
+-    const help = q('[data-testid=help-button]');
++    const help = q('[data-testid=help-none]');
+     if (help) {
+       const folded = railState === 'collapsed';
+       help.classList.toggle('folded', folded);
+diff --git a/src/ui/styles.css b/src/ui/styles.css
+index 09035c5..c91dde4 100644
+--- a/src/ui/styles.css
++++ b/src/ui/styles.css
+@@ -2180,8 +2180,8 @@
+ #ui .demo-card p { margin: 2px 0; font-size: 16px; }
+ #ui .demo-card canvas { display: block; box-sizing: border-box; width: 100%; aspect-ratio: 1.75; margin: 6px 0; border: 2px solid; border-radius: 8px; }
+ #ui [data-testid=demo-skip], #ui [data-testid=help-close] { float: right; }
+-#ui [data-testid=help-button] { position: fixed; z-index: 12; padding: 1px 7px; pointer-events: auto; }
+-#ui [data-testid=help-button].folded { width: 44px; height: 44px; padding: 0; justify-content: center; font-size: 13px; }
++#ui .help section { min-height: 212px; align-content: start; }
++#ui .help section button { margin-top: 6px; }
+ #ui .help { box-sizing: border-box; width: 940px; max-width: 96vw; padding: 0; background: var(--panel); border: 2px solid; border-radius: 14px; color: var(--ink); pointer-events: auto; }
+ #ui .help > div { padding: 14px 18px; }
+ #ui .help section { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 20px; margin-top: 16px; }
+diff --git a/src/ui/toolbar.ts b/src/ui/toolbar.ts
+index 323ea74..21d8359 100644
+--- a/src/ui/toolbar.ts
++++ b/src/ui/toolbar.ts
+@@ -109,7 +109,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+   const title = el('div', { class: 'level-title', 'data-testid': 'level-title' });
+   const hud = el('div', { class: 'hud', 'aria-live': 'polite' });
+   const end = el('span', { class: 'tb-end' });
+-  end.append(analysis, hint, vehicle, startSpeed, testStart);
++  const help = button('help-button', WORDS.help.button, () => game.setHelp(true));
++  end.append(help, analysis, hint, vehicle, startSpeed, testStart);
+   const rows = [el('div', { class: 'tb-row' }), el('div', { class: 'tb-row' })];
+   const sep = () => el('span', { class: 'sep', 'aria-hidden': 'true' });
+   const lastSep = sep();
