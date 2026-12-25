@@ -1,4 +1,4 @@
-// From your test or Estimate: Force Analysis shows what the test recorded, never a worked-out version of it, until the bridge changes (AC-M23-65, 67).
+// From your test or Estimate: Force Analysis shows the frame just before the first break, until the bridge changes (AC-M23-65, 67).
 // Logic only. Contract: support/forces.ts, slice B. Whether a piece was pulled isn't kept today: how to keep it is the build's choice. Here the
 // truth comes from running the same test again, frame by frame.
 // "AC-M23-67, revised" and the like: the five gaps found while writing these tests, which the user agreed on 2026-12-25.
@@ -90,22 +90,16 @@ describe('AC-M23-67: From your test', () => {
       if (c.id === 'heavy-river') expect(ways, 'fixture check: and other ways').toBeGreaterThan(3);
     });
 
-  it('AC-M23-67: the test’s own numbers, to the last digit, not the same moment worked out, nor the frame after the break', () => {
-    let [bands, shares, after] = [0, 0, 0];
+  it('AC-M23-67: the frame just before the first break: never the worst case, nor the frame after the break, which look different', () => {
+    let [worst, after] = [0, 0];
     for (const c of CASES.slice(0, 6)) {
       const { game, result, frame, truth } = played.get(c.name)!();
+      const estimate = analyseDesign(levelOf(c.id), c.design as never, { loadCase: 'envelope' }).members;
       const next = createSimulation(levelOf(c.id), c.design as never);
       for (let i = 0; i <= frame; i++) next.step();
-      // All the forces is at the same moment, worked out: its slider is where the vehicle was.
-      game.analysis.setView('all');
-      const { vehiclePosition: s, loadCase } = game.analysis;
-      expect(loadCase, 'fixture check').toBe('vehicle');
-      const worked = analyseDesign(levelOf(c.id), c.design as never, { loadCase, s }).members;
-      game.analysis.setView('hard');
       for (const m of c.design.members) {
         const u = truth(m.id).utilisation;
-        bands += +(stressBand(worked[m.id].utilisation) !== stressBand(u));
-        shares += +(Math.abs(worked[m.id].utilisation - u) > 0.01);
+        worst += +(stressBand(estimate[m.id].utilisation) !== stressBand(u));
         after += +(stressBand(next.member(m.id).utilisation) !== stressBand(u));
         if (m.id === result.failure!.memberId) continue;
         pick(game, m.id);
@@ -113,7 +107,7 @@ describe('AC-M23-67: From your test', () => {
         expect(forces(game).share, `${c.name}, ${m.id}`).toBeCloseTo(u, 9);
       }
     }
-    expect([bands > 0, shares > 3, after > 5], `fixture check: worked out, ${bands} with another colour and ${shares} more than 1% apart; a frame later, ${after} with another colour`).toEqual([true, true, true]);
+    expect([worst > 20, after > 5], `fixture check: another colour in the worst case, ${worst}; a frame later, ${after}`).toEqual([true, true]);
   });
 });
 
