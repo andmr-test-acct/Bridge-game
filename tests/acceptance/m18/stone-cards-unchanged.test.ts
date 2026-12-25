@@ -21,7 +21,7 @@ describe('AC-M18-12: main-level text is unchanged', () => {
     expect(Object.keys(got)).toEqual(Object.keys(want));
     // M19b1 revision: a road on its own has its own card (AC-M19-12; its texts are tested in tests/acceptance/m19/road-cards.test.ts).
     const BARE = 'wrong/first-crossing'; // M19b1 revision
-    expect([got[BARE].rule, got[BARE].variant, got[BARE].title]).toEqual(['mechanism', 'bare-road', 'Nothing is holding the road up']); // M19b1 revision
+    expect([got[BARE].rule, got[BARE].variant]).toEqual(['mechanism', 'bare-road']); // M19b1 revision; M23 revision: its title is fix-words.test.ts's
     expect(got[BARE].banner, BARE).toEqual(want[BARE].banner); // M19b1 revision
     for (const key of Object.keys(want).filter((k) => k !== BARE)) expect(got[key], key).toEqual(want[key]); // M19b1 revision
     // Fixture check: the baseline holds text that names a material, so the comparison can catch "Masonry"/"Stone"-style changes.

@@ -8,7 +8,7 @@
 //     data, or markup holding `d="..."` attributes (<path d="..."/> elements); the test accepts both (an assumption the criteria
 //     leave open). No `fill` other than "none" appears in it.
 //   CONTROL_ICONS: Record<string, IconName>, keyed by data-testid (the table in AC-M14-33). The two toggles whose icon changes with
-//     their state (`card-physics-toggle`, `left-rail-toggle`) hold their closed / open default; the test accepts either of the two
+//     their state (`left-rail-toggle`) hold their closed / open default; the test accepts either of the two
 //     icons the table names for each.
 import { describe, expect, it } from 'vitest';
 import { CONTROL_ICONS, ICONS } from '../../../src/ui/chrome';
@@ -103,7 +103,7 @@ describe('AC-M14-33: the icon data', () => {
       'fit-view': 'fit', // M20a revision
       'cancel-placement': 'close',
       'compare-close': 'close',
-      'card-close': 'close',
+      'fix-close': 'close', // M23 revision: was 'card-close'
       'replay-close': 'close',
       'test-start': 'play',
       'sim-play': 'play',
@@ -123,7 +123,6 @@ describe('AC-M14-33: the icon data', () => {
       'tool-erase': 'eraser', // M19a revision
     };
     for (const [id, name] of Object.entries(table)) expect(CONTROL_ICONS[id], id).toBe(name);
-    expect(['chevron-right', 'chevron-down'], 'card-physics-toggle').toContain(CONTROL_ICONS['card-physics-toggle']);
     expect(['chevron-left', 'chevron-right'], 'left-rail-toggle').toContain(CONTROL_ICONS['left-rail-toggle']);
   });
 });

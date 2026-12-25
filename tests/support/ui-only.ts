@@ -37,11 +37,10 @@ export async function freeRectFromPage(page: Page): Promise<Rect> {
     if (b) top = Math.max(top, b.y + b.height);
   }
   const rail = await box('.left-rail');
-  const explain = await box('[data-testid="explain-panel"]');
   const left = rail ? rail.x + rail.width : 0;
-  const right = explain ? explain.x : vp.width;
+  const right = vp.width; // M23 revision: Explain's panel was on the right
   let bottom = vp.height;
-  for (const sel of ['[data-testid="fbd-panel"]', '[data-testid="result-panel"]', '[data-testid="replay-bar"]']) {
+  for (const sel of ['[data-testid="fbd-panel"]', '[data-testid="result-panel"]', '[data-testid="replay-bar"]', '[data-testid="fix-panel"]']) {
     const b = await box(sel);
     if (b) bottom = Math.min(bottom, b.y - BAND_INSET);
   }

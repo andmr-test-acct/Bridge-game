@@ -23,10 +23,12 @@ for (const view of [LAPTOP, IPAD_VIEW] as readonly View[]) {
   test.describe(view.name, () => {
     test.use(contextOf(view));
 
-    test(`AC-M23-16: ${view.name}: after two losses it’s offered, clear of the toolbar, with a still outline on Hint; "Not now" closes it`, async ({ page }) => {
+    test(`AC-M23-16: ${view.name}: after three losses it’s offered, clear of the toolbar, with a still outline on Hint; "Not now" closes it`, async ({ page }) => {
       await openLevelAs(page, build.url(), view, RIVER, { seen: RIVER });
-      await lose(page, view);
-      await expect(offer(page), 'one loss').toBeHidden();
+      for (const n of ['one', 'two']) { // M23 revision: was two losses
+        await lose(page, view);
+        await expect(offer(page), n).toBeHidden();
+      }
       await lose(page, view);
       await expect(offer(page)).toBeVisible();
       const { title, text, close } = SLICE_2.offer;

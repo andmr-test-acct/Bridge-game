@@ -1,5 +1,19 @@
 # Build sessions: how the work is split
 
+## "Help me fix it": built on `claude/bridge-help-me-fix` (2026-12-25), on the new Help; no PR; the user plays both first (AC-M23-52, 39)
+- **What:** AC-M23-40 to 51. Words in `src/learning/fix-words.ts`, what each step says and marks in `fix.ts` (no DOM), the strip in `src/ui/fix-panel.ts`, the card in Build in `intro-panel.ts`, the outline in `design-renderer.ts`, Rewatch in `result-scene.ts`, and the view's move clear of the strip in `app.ts`. Explain's panel, its card titles and fixes are gone; the hint offer comes after three falls.
+- **Size:** with `main` 6946b42 (S2) merged in, measured from 450,468 (`main` with Help); the limit is 4,500 more.
+- **Ready to merge:** the user played it with Help and is happy (the coordinator, 2026-12-25); the coordinator opens the PR.
+- **Seen, not changed:** at 1024×768 (and over budget at 1366×768) the result panel's "Level select" wraps to a second row, as "Help me fix it" is wider than "Explain".
+- **Not checked:** a real iPad, Safari, a screen reader, the patch with the sandbox's S2 (`main` not merged).
+
+## M23's new Help: built on `claude/bridge-help` (2026-12-25); no PR yet; the user plays it next (AC-M23-39)
+- **What:** AC-M23-33 to 38. Tests first (29ff89a), then the build. Help's button is in the toolbar (`toolbar.ts`); the sheet and its four tabs are `src/ui/help-panel.ts`; the words are `BUILD_TIPS`, `MATERIAL_TIPS`, `DEMOS` and `WORDS.first` in `intros.ts`; "Your first bridge" is `firstAt()` in `demo.ts`. `Game.playDemo(kind)` and `Game.demoKind`.
+- **Size:** 447,501 bytes: +1,877 on 445,624 (limit 3,000).
+- **Checks (2026-12-25):** 840 unit and integration tests (coverage 80.57%; CI needs 80); typecheck, lint, trace; M13, M14 and M19 in full; M20 and M23 in full but for three failures (M20-19 in the sandbox at two sizes, revised; an empty demo title for one frame, fixed), whose criteria then passed. Looked at on levels 1 and 6 at the three sizes. **Not run:** the other milestones, the end-to-end tests, a real iPad, Safari, a screen reader.
+- **Choice made for the user:** "What the buttons do" has no row for Help itself (the approved table is unchanged, and AC-M23-15's test leaves Help out).
+- **Kept out of:** what a fall shows, and the result's Explain button ("Help me fix it" is changing those).
+
 ## M23's play-test fixes: built on `claude/bridge-m23-build` (2026-12-25), in PR #127 (a draft); the user plays them next (AC-M23-32)
 - **What:** AC-M23-20 to 31, at the end of [M23-learn-as-you-play.md](acceptance/M23-learn-as-you-play.md). Tests first (658552d), then the build. New: `src/render/celebration.ts` (what falls, no DOM) and `src/ui/celebration.ts` (its canvas). `Game.badgeCard`, `closeBadge()` and `introRings`; the badge joins the one queue, `Game.news`. `failureLine` in `src/scoring/banner.ts` names the piece from where it is. The demo keeps to one part at a time in `demo-panel.ts`.
 - **Size:** 445,624 bytes: +4,983 on 440,641 (limit 5,000, so **17 spare**). `size-slice2.spec.ts` checks only the overall limit now.

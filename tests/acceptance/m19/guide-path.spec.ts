@@ -9,7 +9,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { fastForwardUntil } from '../../support/clock';
 import { byTestId, design, editor, moveTo, useTestBuild } from '../../support/game';
 import { guideMarks } from '../../support/hook-m19b2';
-import { explanation } from '../../support/hook-m09';
+import { fixInfo } from '../../support/hook-m09';
+import { FIX } from '../m23/support/fix';
+import { said } from '../m23/support/fix-page';
 import { progress } from '../../support/loop';
 import { IPAD, IPAD_LANDSCAPE } from '../../support/touch';
 import { expectGuide, expectOutlined, guideKey, mouseHand, openWelcome, panel, test_, touchHand, welcome, type Hand, type World } from './support/guide';
@@ -28,7 +30,7 @@ async function chain(page: Page, hand: Hand, points: World[]) {
   if ((await editor(page)).placing) await page.keyboard.press('Escape');
 }
 
-test('AC-M19-20: without the guide: refused, road, fall, Explain, triangles, fall, Explain, tops, win, Wider gap unlocks', async ({ page }) => {
+test('AC-M19-20: without the guide: refused, road, fall, Help me fix it, triangles, fall, Help me fix it, tops, win, Wider gap unlocks', async ({ page }) => {
   test.setTimeout(90_000);
   await openWelcome(page, build.url());
   await byTestId(page, 'guide-decline').click();
@@ -49,20 +51,21 @@ test('AC-M19-20: without the guide: refused, road, fall, Explain, triangles, fal
   await hand.press('lay-road');
   expect(await members(page)).toBe(4);
   expect(await test_(page, hand), 'the car falls').toBe(false);
-  await hand.press('result-explain');
-  expect((await explanation(page))!.variant).toBe('bare-road');
-  await hand.press('card-close'); // the panel would cover the right end of the bridge
-  await hand.press('result-back');
+  await hand.press('result-fix'); // M23 revision: the beginner reads the strip, not Explain's card
+  expect((await fixInfo(page))!.variant).toBe('bare-road');
+  expect(await said(page)).toEqual([FIX.rows.bareRoad[0], FIX.rows.bareRoad[1]]);
+  await hand.press('fix-back');
   expect(await members(page), 'Back to build keeps the road').toBe(4);
 
   await hand.press('material-wood');
   await chain(page, hand, ZIGZAG);
   expect(await members(page), 'four triangles').toBe(12);
   expect(await test_(page, hand)).toBe(false);
-  await hand.press('result-explain');
-  expect((await explanation(page))!.variant).toBe('loose-tops');
-  await hand.press('card-close'); // the panel would cover the right end of the bridge
-  await hand.press('result-back');
+  await hand.press('result-fix'); // M23 revision: the beginner reads the strip, not Explain's card
+  expect((await fixInfo(page))!.variant).toBe('loose-tops');
+  expect(await said(page)).toEqual([FIX.rows.looseTops[2], FIX.rows.looseTops[3]]);
+  await hand.press('fix-back');
+  await expect(byTestId(page, 'fix-note'), 'the tip comes along').toContainText(FIX.rows.looseTops[3]);
 
   await chain(page, hand, TOP_POINTS);
   expect(await members(page)).toBe(15);

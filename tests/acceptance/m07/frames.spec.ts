@@ -5,7 +5,7 @@
 // highlight = { member, anchor, joints (the ringed joints: the member's two ends, or the anchor), ghost (each
 // vehicle's wheels at the moment of failure) }, the same on every frame; null with no failure mark. The replay bar
 // shows the Test bar's stress legend (".legend.stress", "<60% 60–90% >90%"), the failure banner in "replay-banner",
-// and keeps an empty slot for M9's Explain button, "replay-explain-slot", at least 44 px wide.
+// and has a slot for Help me fix it, "replay-fix-slot", at least 44 px wide (M23 revision: was Explain's).
 //
 // The live run is read on every frame by a sampler (tests/support/replay.ts) while it runs in slow motion, so every
 // frame up to the failure is seen; it then finishes at 1×.
@@ -185,7 +185,7 @@ test('AC-M7-10: with no failure mark nothing is highlighted: a win, and a deck t
 
 // ---- AC-M7-11 ----
 
-test('AC-M7-11: after a failure the replay bar shows the result panel’s failure banner, and keeps room for Explain', async ({ page }) => {
+test('AC-M7-11: after a failure the replay bar shows the result panel’s failure banner, and keeps room for Help me fix it', async ({ page }) => {
   await openWarren(page, build.url(), 'wood', ['truck']);
   const r = await runTest(page);
   expect(r.banner, 'fixture check').toMatch(/ was squeezed too hard and gave way\.$/); // Revised 2026-12-25 (the user's play-test of M23: AC-M23-30)
@@ -196,9 +196,9 @@ test('AC-M7-11: after a failure the replay bar shows the result panel’s failur
   await seek(page, 0);
   await expect(byTestId(page, 'replay-banner'), 'on every frame').toHaveText(r.banner!);
 
-  const slot = page.locator('[data-testid="replay-bar"] [data-testid="replay-explain-slot"]');
+  const slot = page.locator('[data-testid="replay-bar"] [data-testid="replay-fix-slot"]'); // M23 revision
   await expect(slot).toHaveCount(1);
-  expect((await slot.boundingBox())?.width ?? 0, 'room for the Explain button').toBeGreaterThanOrEqual(44);
+  expect((await slot.boundingBox())?.width ?? 0, 'room for the button').toBeGreaterThanOrEqual(44);
 });
 
 // Assumes decision 4: Replay is offered after every result, wins included.

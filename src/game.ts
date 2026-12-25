@@ -14,9 +14,11 @@ import type { Scene } from './core/scene';
 import { ALL_LEVELS, PACKS, levelOpen, packOf, packOpen, packProgress } from './levels/packs';
 import { CLEARED_MESSAGE, CLEAR_STRUCTURE_MESSAGE, HINT_COUNT, LOADED_MESSAGE, type GuideKind } from './learning/hints';
 import { compareFigures, materialComparison, type CompareFigures, type MaterialComparison } from './learning/compare';
-import { diagnose, type Diagnosis, type Focus } from './learning/diagnosis';
+import type { Focus } from './learning/diagnosis';
+import { fixFor, type Fix, type FixStep } from './learning/fix';
+import { FIX_WORDS } from './learning/fix-words';
 import { finishes, GUIDE_LEVEL, guideStep, type GuideStep, type LastResult } from './learning/guide';
-import { BELOW_LEVEL, forPointer, introOf, unlockAfter, WORDS, type Intro } from './learning/intros';
+import { BELOW_LEVEL, forPointer, introOf, unlockAfter, WORDS, type Intro, type DemoKind } from './learning/intros';
 import { guideParts, referenceOf } from './learning/solution';
 import { whyFacts, type WhyFacts } from './learning/why';
 import { failureLine } from './scoring/banner';
@@ -107,7 +109,7 @@ export const CARD_DELAY_MS = 600;
 /** The message about building below the road shows for this long (AC-M23-09). */
 const DISCOVERY_MS = 4000;
 /** A hint is offered after this many failed tests in a row, or this long in Build; time doesn't count this long after the last touch (AC-M23-16). In seconds. */
-const OFFER = { losses: 2, building: 180, still: 60 };
+const OFFER = { losses: 3, building: 180, still: 60 };
 
 /** The three levels of the visit's guide (AC-M8-01). */
 export type GuideState = 'off' | GuideKind;
@@ -200,8 +202,8 @@ export class Game {
   private found: Vec2 | null = null;
   /** Help is open. */
   helpOpen = false;
-  /** The demo was asked for, from Help. */
-  private demoAsked = false;
+  /** The demo asked for, from Help. */
+  private demoAsked: DemoKind | null = null;
   /** A hint is offered, and shows when nothing else does. */
   private offered = false;
   /** Failed tests in a row on this visit; seconds in Build since the last test; seconds since you touched anything. */
@@ -210,11 +212,20 @@ export class Game {
   private still = 0;
   /** The builder's selection as last seen. */
   private selected: string | null = null;
-  // ---- explanations (M9). None of it is saved. ----
-  /** The open side panel's card, or null while it is closed (AC-M9-13). */
-  explanation: Diagnosis | null = null;
-  private explainedKey = '';
-  /** What See it marks in Build, or null (AC-M9-14). */
+  // ---- Help me fix it (M23). None of it is saved. ----
+  /** The step of the strip that's open, or null while it's closed (AC-M23-41). */
+  fixStep: FixStep | null = null;
+  /** "The physics" is open, under Why. */
+  fixPhysics = false;
+  /** Show me a hint has been pressed this many times: the hint panel brings hint 2 into view. */
+  hintAsked = 0;
+  /** Set by the app: with Reduce Motion, Rewatch shows the moment still. */
+  reducedMotion: () => boolean = () => false;
+  /** What it says about the result on screen, worked out when first asked for. */
+  private fixCache?: [ResultInfo, Fix];
+  /** The tip that came to Build with you, until "Got it" or Test (AC-M23-48). */
+  private tip: Fix['note'] = null;
+  /** What Force Analysis picks out after Open Force Analysis, or null. */
   focus: Focus | null = null;
   private focusSelection: string | null = null;
   /** "Why this works" is open in hint 4. */
@@ -248,7 +259,10 @@ export class Game {
     this.editor = new Editor(level);
     this.builder = new Builder(this.editor);
     this.analysis = new AnalysisView(this);
-    this.analysis.subscribe(() => this.emit('change'));
+    this.analysis.subscribe(() => {
+      if (!this.analysis.open) this.focus = null; // nothing is marked in plain Build (AC-M23-48)
+      this.emit('change');
+    });
     this.vehicleChoice = defaultChoice(level);
     this.wire();
   }
@@ -316,9 +330,9 @@ export class Game {
   startTest(): void {
     if (this.test || this.screen !== 'build') return;
     this.closeCompare();
-    this.explanation = null;
+    this.tip = null;
     this.focus = null;
-    this.demoAsked = false;
+    this.demoAsked = null;
     this.beforeTest = { analysisOpen: this.analysis.open, kept: this.keeper?.save() };
     this.confirm = null;
     this.pendingConfirm = null;
@@ -341,10 +355,8 @@ export class Game {
     this.resultScene = null;
     this.cancelCardTimer();
     if (this.cardView?.from === 'result') this.cardView = null;
-    // The explanation side panel stays open through every way back to Build that stays on the level (AC-M9-13, decision 15),
-    // except while the guide is showing: it would cover the bridge and its marks (AC-M19-18).
     if (this.tour.won) this.tour = { seen: this.tour.seen }; // the finished guide goes with its result
-    if (this.tourOn) this.explanation = null;
+    this.fixStep = null;
     const before = this.beforeTest;
     this.beforeTest = null;
     if (before) {
@@ -680,7 +692,7 @@ export class Game {
     const b = this.builder;
     return guideStep(this.editor.design, this.tour.last, this.tour.seen, b.pointerType, {
       result: !!this.result,
-      explain: !!this.explanation,
+      fix: !!this.fixStep,
       analysing: this.analysis.open,
       wood: b.tool === 'build' && b.material === 'wood',
       offBuild: b.tool !== 'build',
@@ -706,7 +718,7 @@ export class Game {
   // ---- what's new (M23) ----
 
   /** The one thing that may show now: each waits for those above it (AC-M23-17). */
-  private get news(): 'help' | 'guide' | 'demo' | 'intro' | 'badge' | 'unlock' | 'discovery' | 'support' | 'offer' | null {
+  private get news(): 'help' | 'guide' | 'demo' | 'tip' | 'intro' | 'badge' | 'unlock' | 'discovery' | 'support' | 'offer' | null {
     // Help and the demo it plays are asked for, so they go over anything else in Build.
     if (this.helpOpen) return 'help';
     if (this.demoAsked) return 'demo';
@@ -717,28 +729,35 @@ export class Game {
     const { introHere: card, progress } = this;
     const fresh = card && !progress.stars(card.level);
     if (fresh && card.demo && !progress.hasSeen('demo')) return 'demo';
+    if (this.tip) return 'tip';
     if (card && (this.introAsked || (fresh && !progress.hasSeen(card.level)))) return 'intro';
     if (this.found) return 'discovery';
     if (this.supportWords) return 'support';
     return this.offered ? 'offer' : null;
   }
 
-  /** Level 2's demo is playing (AC-M23-12). */
+  /** A demo is playing (AC-M23-12 and 37). */
   get demoShown(): boolean {
     return this.news === 'demo';
   }
 
-  /** "Watch the demo", in Help. */
-  playDemo(): void {
+  /** Which one. Level 2's plays by itself; "Your first bridge" only when asked for. */
+  get demoKind(): DemoKind {
+    return this.demoAsked ?? 'faster';
+  }
+
+  /** A demo's Play, in Help. */
+  playDemo(kind: DemoKind): void {
     this.helpOpen = false;
-    this.demoAsked = true;
+    this.demoAsked = kind;
     this.emit('change');
   }
 
   /** Skip, Start building or Esc. */
   closeDemo(): void {
-    this.demoAsked = false;
-    this.progress.see('demo');
+    // "Your first bridge" isn't Level 2's demo, which is still to be seen (AC-M23-37).
+    if (this.demoKind !== 'first') this.progress.see('demo');
+    this.demoAsked = null;
     this.emit('change');
   }
 
@@ -746,7 +765,8 @@ export class Game {
   setHelp(open: boolean): void {
     if (open === this.helpOpen || (open && (this.screen !== 'build' || this.test || inSandbox(this.place) || this.modalOpen))) return;
     if (this.introShown) this.dropIntro();
-    this.offered = this.demoAsked = false;
+    this.offered = false;
+    this.demoAsked = null;
     this.helpOpen = open;
     this.emit('change');
   }
@@ -884,56 +904,107 @@ export class Game {
     return this.news === 'support' ? this.supportWords : null;
   }
 
-  // ---- Explain, See it, Why this works and the compare view (M9) ----
+  // ---- Help me fix it (M23) ----
 
-  /** The last test was lost, so Explain is offered (decision 7: never after a pass). */
-  get canExplain(): boolean {
-    return !!this.test && !!this.result && this.result.outcome === 'lose';
+  /** The last test didn't pass, so Help me fix it is offered (AC-M23-40): a fall, or a bridge that held and cost too much. */
+  get canFix(): boolean {
+    return !!this.test && !!this.result && !this.result.passed;
   }
 
-  /** Open the side panel with the card for the last test. */
-  explain(): void {
-    if (!this.canExplain || this.explanation || !this.test) return;
-    const t = this.test;
-    this.explanation = diagnose({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles: t.sim.vehicles.map((v) => ({ id: v.id, state: v.state })) });
-    this.explainedKey = designKey(t.design);
+  /** What it says about the result on screen, or null. */
+  get fix(): Fix | null {
+    const { test: t, result } = this;
+    if (!t || !result || result.passed) return null;
+    if (this.fixCache?.[0] !== result) {
+      const vehicles = t.sim.vehicles.map((v) => ({ id: v.id, state: v.state }));
+      this.fixCache = [result, fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable })];
+    }
+    return this.fixCache[1];
+  }
+
+  /** Open the strip, or go to a step of it. From the replay too, which it closes. */
+  showFix(step: FixStep = 'try'): void {
+    if (!this.fix?.steps[step]) return;
+    this.replay = null;
+    if (step !== this.fixStep) this.fixPhysics = false;
+    this.fixStep = step;
+    if (step === 'rewatch') this.resultScene!.rewatch(!this.reducedMotion());
+    else this.resultScene!.moment();
     this.emit('change');
   }
 
-  closeExplanation(): void {
-    if (!this.explanation) return;
-    this.explanation = null;
+  /** Close and Esc: the result again, as it was. */
+  closeFix(): void {
+    if (!this.fixStep) return;
+    this.fixStep = null;
+    this.resultScene!.moment();
     this.emit('change');
   }
 
-  /** "About your last test", noting whether the design has changed since. */
-  get explanationContext(): string {
-    return designKey(this.editor.design) === this.explainedKey ? 'About your last test' : "About your last test (you've changed the design since)";
+  /** Back to build from the strip: from the second fall on, or over budget, the tip comes too. Nothing is marked. */
+  fixBack(): void {
+    if (!this.fixStep) return;
+    const tip = this.fix!.note;
+    this.leaveResult('back');
+    this.tip = tip;
+    this.emit('change');
   }
 
-  /** See it: leave the result panel or the replay as Back to build does, then set up the card's target. */
-  seeIt(): void {
-    const d = this.explanation;
-    if (!d) return;
-    if (this.test) {
-      this.resetTest();
-      this.explanation = d;
+  /** The step's own button. */
+  fixMore(): void {
+    const fix = this.fix;
+    const step = this.fixStep;
+    if (!fix || !step || !fix.steps[step]!.more) return;
+    if (step === 'try') {
+      if (fix.steps.try.more === FIX_WORDS.more.hint) this.showTwoHints();
+      else this.showFix('where');
+    } else if (step === 'where') this.openForces(fix);
+    else {
+      if (step === 'why') this.fixPhysics = !this.fixPhysics;
+      else this.resultScene!.rewatch(true);
+      this.emit('change');
     }
-    const target = d.seeIt;
-    if (target.kind === 'analysis') {
-      this.analysis.setLoadCase(target.loadCase);
-      if (target.s !== null) this.analysis.setPosition(target.s);
-      this.analysis.setOpen(true);
-      // Not if it's already Select: that would count as your pick, and lose the tool Force Analysis is holding for you.
-      if (this.builder.tool !== 'select') this.builder.setTool('select');
-      this.builder.selection = target.joint ? { kind: 'joint', id: target.joint } : null;
-      this.builder.say('The Select tool is on: tap a joint to see its forces.');
-    } else {
-      // A problem Force Analysis can't show (a gap, a tilt, a step): Build, with Force Analysis closed, even if it was open
-      // before the test (AC-M9-14).
-      this.analysis.setOpen(false);
-    }
-    const focus = target.focus && (target.focus.ids.length || target.focus.from) ? target.focus : null;
+  }
+
+  /** The card in Build, when it's its turn (AC-M23-48). */
+  get fixNote(): Fix['note'] {
+    return this.news === 'tip' ? this.tip : null;
+  }
+
+  /** "Got it". */
+  closeFixNote(): void {
+    this.tip = null;
+    this.emit('change');
+  }
+
+  /** What Where outlines on the scene now, or null. */
+  get fixMarks(): Focus | null {
+    return this.fixStep === 'where' ? this.fix!.marks : null;
+  }
+
+  /** Show me a hint (AC-M23-44): back to Build with hints 1 and 2, which count as used. Never 3 or 4. */
+  private showTwoHints(): void {
+    this.leaveResult('back');
+    while (this.hintsRevealed() < 2) this.revealNext();
+    this.hintsCollapsed = false;
+    this.offered = false;
+    this.hintAsked++;
+    this.emit('change');
+  }
+
+  /** Open Force Analysis (AC-M23-45): Build, at the moment it broke, with the piece picked. */
+  private openForces(fix: Fix): void {
+    const target = fix.seeIt!;
+    if (target.kind !== 'analysis') return;
+    this.leaveResult('back');
+    this.analysis.setLoadCase(target.loadCase);
+    if (target.s !== null) this.analysis.setPosition(target.s);
+    this.analysis.setOpen(true);
+    // Not if it's already Select: that would count as your pick, and lose the tool Force Analysis is holding for you.
+    if (this.builder.tool !== 'select') this.builder.setTool('select');
+    this.builder.selection = target.joint ? { kind: 'joint', id: target.joint } : null;
+    this.builder.say('The Select tool is on: tap a joint to see its forces.');
+    const focus = target.focus;
     this.focus = focus;
     const sel = this.builder.selection;
     this.focusSelection = sel ? `${sel.kind}:${sel.id}` : null;
@@ -1159,11 +1230,13 @@ export class Game {
     this.gridNote = '';
     this.empty = false;
     this.tour = {};
-    this.introAsked = this.helpOpen = this.demoAsked = this.offered = false;
+    this.introAsked = this.helpOpen = this.offered = false;
+    this.demoAsked = null;
     this.losses = this.building = this.still = 0;
     this.found = null;
     this.visitAssisted = false;
-    this.explanation = null;
+    this.fixStep = null;
+    this.tip = null;
     this.focus = null;
     this.whyOpen = false;
     if (this.compareOpen) this.closeCompare();

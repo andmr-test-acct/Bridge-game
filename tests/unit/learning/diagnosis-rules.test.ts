@@ -165,7 +165,8 @@ describe('the failure position and priority', () => {
   });
 });
 
-describe('the plain lead, The physics and the cable fix (AC-M13-19)', () => {
+// M23 revision: the cable fix went with the cards' fixes; what's possible on a level is tests/acceptance/m23/fix-tips.test.ts's.
+describe('the plain lead and The physics (AC-M13-19)', () => {
   const fell = (extra: Partial<SimResult> = {}) => result({ reason: 'vehicle_fell', ...extra });
   it('every card has a plain lead and a different, longer physics text', () => {
     for (const d of [diag(emptyDesign(), fell()), diag(REFERENCE, fell()), diag(emptyDesign(), result({ reason: 'timeout' }))]) {
@@ -173,23 +174,5 @@ describe('the plain lead, The physics and the cable fix (AC-M13-19)', () => {
       expect(d.card.physics.length).toBeGreaterThan(0);
       expect(d.card.physics).not.toBe(d.card.why);
     }
-  });
-
-  it('the cable fix needs cable allowed and an anchor at least 2.5 m above the road', () => {
-    const fail = { ...result({ reason: null as never, failure: { memberId: 'M1', mode: 'tension', material: 'wood', force: 9, capacity: 8, utilisation: 1.1, loadCase: 'self-weight', vehicleXRatio: null } as never }) };
-    const withAnchor = (dy: number, cable: boolean): LevelSpec => ({
-      ...LEVEL,
-      materials: cable ? [...LEVEL.materials, 'cable'] : LEVEL.materials.filter((m) => m !== 'cable'),
-      anchors: [...LEVEL.anchors, { id: 'H', x: -1, y: LEVEL.road!.start.y + dy, type: 'rock' }],
-    });
-    const d = design([['J1', 3, 0], ['J2', 5, 0]], [['M1', 'J1', 'J2', 'wood']]);
-    const fix = (l: LevelSpec) => diagnose({ level: l, design: d, result: fail, vehicles: car });
-    const first = (l: LevelSpec) => fix(l).card.fixes[0];
-    const CABLE = 'Hold the middle up with cables from the high anchors.';
-    const r = fix(withAnchor(2.5, true));
-    expect(['bottom-chord-tension', 'deck-overload'], 'fixture check').toContain(r.rule);
-    expect(first(withAnchor(2.5, true))).toBe(CABLE);
-    expect(first(withAnchor(2.4, true))).not.toBe(CABLE);
-    expect(first(withAnchor(6, false))).not.toBe(CABLE);
   });
 });

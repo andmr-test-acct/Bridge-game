@@ -23,10 +23,10 @@ export interface LastResult {
   design: Design;
 }
 
-/** What's on screen: that test's result panel, Explain, Force Analysis, Wood in hand, a piece being laid. */
+/** What's on screen: that test's result panel, Help me fix it, Force Analysis, Wood in hand, a piece being laid. */
 export interface GuideNow {
   result?: boolean;
-  explain?: boolean;
+  fix?: boolean;
   analysing?: boolean;
   wood?: boolean;
   /** The Build tool isn't on (Select or Erase). */
@@ -168,7 +168,7 @@ export function guideStep(design: Design, lastResult: LastResult | null | undefi
   const [, stable, over] = s.complete ? analyse(design, key) : [key, false, false];
   if (now.result && lastResult) {
     if (lastResult.held) return beside('over-budget', 'It held, but it cost too much. Press Back to build and take some pieces out.', 'result-back');
-    if (stable) return beside('close', 'Close! Press Explain to see which piece gave way.', now.explain ? 'result-back' : 'result-explain');
+    if (stable) return beside('close', 'Close! Press Help me fix it to see what to try.', now.fix ? 'fix-back' : 'result-fix');
     return beside('fell', "It didn't hold. That's normal! Press Back to build.", 'result-back');
   }
   if (!s.complete)
@@ -214,6 +214,6 @@ export function guideStep(design: Design, lastResult: LastResult | null | undefi
     if (!now.wood) return takeUp('tops', 4, `${why}.`);
     return laid('tops', 4, (from) => topMarks(s, from), (list) => `${why}: ${click} ${list.slice(0, -1).join(', ')} and ${list.length}.`, '');
   }
-  // Triangles and joined tops, yet something else can still move: a test and Explain will point at it.
+  // Triangles and joined tops, yet something else can still move: a test and Help me fix it will point at it.
   return willItHold;
 }

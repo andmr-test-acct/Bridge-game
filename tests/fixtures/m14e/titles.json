@@ -338,7 +338,6 @@
   "sim-play": "Play at normal speed (P)",
   "sim-slowmo": "Slow motion: a quarter of normal speed (S)",
   "sim-reset": "Back to building, with the design as it was (Esc)",
-  "result-explain": "Why did it fail? A short explanation, and what to try",
   "result-replay": "Watch the test again: scrub, step and slow it down"
  },
  "replay-fail": {
@@ -369,12 +368,11 @@
   "replay-prev-mark": "Previous mark",
   "replay-jump-failure": "Jump to the moment of failure",
   "replay-next-mark": "Next mark",
-  "replay-explain": "Why did it fail? A short explanation, and what to try",
   "replay-close": "Back to the result (Esc)",
   "replay-build": "Back to building, with the design as it was",
   "replay-mark": "Break: M6"
  },
- "explain": {
+ "fix": {
   "tool-build": "Build tool (B): click start, click end",
   "tool-select": "Select tool (V): select, drag joints, Delete to remove",
   "delete": "Delete the selected member, joint or pier (Delete / Backspace)",
@@ -397,12 +395,9 @@
   "sim-pause": "Pause (P)",
   "sim-play": "Play at normal speed (P)",
   "sim-slowmo": "Slow motion: a quarter of normal speed (S)",
-  "sim-reset": "Back to building, with the design as it was (Esc)",
-  "card-see-it": "Open Force Analysis, or mark the problem on the bridge",
-  "result-explain": "Why did it fail? A short explanation, and what to try",
-  "result-replay": "Watch the test again: scrub, step and slow it down"
+  "sim-reset": "Back to building, with the design as it was (Esc)"
  },
- "explain-open": {
+ "fix-physics": {
   "tool-build": "Build tool (B): click start, click end",
   "tool-select": "Select tool (V): select, drag joints, Delete to remove",
   "delete": "Delete the selected member, joint or pier (Delete / Backspace)",
@@ -425,12 +420,9 @@
   "sim-pause": "Pause (P)",
   "sim-play": "Play at normal speed (P)",
   "sim-slowmo": "Slow motion: a quarter of normal speed (S)",
-  "sim-reset": "Back to building, with the design as it was (Esc)",
-  "card-see-it": "Open Force Analysis, or mark the problem on the bridge",
-  "result-explain": "Why did it fail? A short explanation, and what to try",
-  "result-replay": "Watch the test again: scrub, step and slow it down"
+  "sim-reset": "Back to building, with the design as it was (Esc)"
  },
- "see-it": {
+ "fix-forces": {
   "tool-build": "Build tool (B): click start, click end",
   "tool-select": "Select tool (V): select, drag joints, Delete to remove",
   "delete": "Delete the selected member, joint or pier (Delete / Backspace)",
@@ -450,8 +442,7 @@
   "vehicle-picker": "The vehicle that crosses in Test mode and loads the bridge in Force Analysis",
   "test-speed": "Speed the test starts at: normal, or slow motion to watch closely",
   "test-start": "Test (T): drive the vehicles across and see if the bridge holds",
-  "left-rail-toggle": "Hide the level note and hints",
-  "card-see-it": "Open Force Analysis, or mark the problem on the bridge"
+  "left-rail-toggle": "Hide the level note and hints"
  },
  "menu": {},
  "level-select": {

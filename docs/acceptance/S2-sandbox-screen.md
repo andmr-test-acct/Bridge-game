@@ -32,6 +32,7 @@ Sandbox is a full `Screen` in `src/game.ts`, like `'levels'`. Back, Cancel, Menu
 - **AC-S2-07** `[Manual]` **Try both routes without instructions.** Record laptop and real landscape iPad separately, including anything owed. Find your old bridge and a saved remix. Explain where each edit goes. Follow AC-S1-23 through creation, rename, deletion and recovery. Try keyboard only, touch, the on-screen keyboard and VoiceOver. Check the heading, choices, row identity and warnings by ear. Scroll to the last save, cancel, use browser Back at each depth and try Menu in both builds. On the iPad repeat the on-screen Back, Cancel and Menu routes from AC-S2-05 inside the Claude app. Record the app result separately from the browser result, including whether any control leaves you stuck.
 
 - **AC-S2-08** `[Build]` **Keep the single file small.** Allow at most 3,000 bytes over the S2 build branch’s current merge base with origin/main and at most 470,000 bytes overall (AC-M14-27). Use the same Node version, npm ci and npm run build:single on both clean revisions. Record both full SHAs, non-empty dist-single/bridge-game.html byte counts and signed difference. Refresh when the base moves. Follow docs/TESTING.md §6 for retiring the growth check after merge.
+  - *Revised 2026-12-25 (S2 has merged, #129):* the growth check is retired (docs/TESTING.md §6); only the overall 470,000 is kept.
 
 ## Proposed revisions to six approved criteria
 

@@ -91,6 +91,7 @@
 
 ## Opening and leaving the replay
 - **AC-M7-09** `[Browser]` (§2, §5). **The replay opens from the result panel.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* Help me fix it takes Explain's place in the replay's bar (AC-M23-40).
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* the toolbar isn't shown in the replay: the level's title and Fit view are (AC-M20-28). The Test bar's Reset reads "Back to build".
   - The M6 result panel has a **Replay** button (`result-replay`) after every run that reached a result. That includes wins, losses and the sandbox. A run ended early with the Test bar's Reset has no result panel and so no replay.
   - **Replay** hides the panel and shows the replay bar over the same scene. This is the one button on the panel that doesn't return to Build (AC-M6-13).
@@ -140,6 +141,7 @@
   - Later breaks are marked on the scrubber but aren't highlighted on the bridge, so the first failure stays clear.
   - With no `failure` mark, nothing is highlighted, and `highlight` is null.
 - **AC-M7-11** `[Browser]` (§5). **The failure banner stays in view.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* the slot in the bar holds Help me fix it, not Explain, and is wider.
   - After a failure, the replay bar shows the same failure banner text as the result panel (AC-M6-14), in `replay-banner`.
   - After a win, the banner is hidden.
   - The bar leaves room for M9's Explain button (AC-M9-13).
@@ -151,6 +153,7 @@
 
 ## Touch, layout and speed
 - **AC-M7-13** `[Browser]` (M12). **Replay works by touch.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* Help me fix it is one of the bar's buttons, in Explain's place.
   - In both iPad orientations (1024 × 768 and 768 × 1024, DPR 2), every replay control and the result panel's Replay button meet the 44 × 44 px rule, and nothing is cut off. The bar may wrap onto two rows, with the scrubber on a row of its own.
   - The scrubber's track is at least 300 px long, and its thumb is at least 44 px tall and 44 px wide. Dragging the thumb with a finger scrubs, and tapping the track jumps to that point.
   - Two-finger pan and pinch zoom work during the replay, whether it's playing or paused, and they don't move the scrubber. Taps on the bridge don't edit the design.

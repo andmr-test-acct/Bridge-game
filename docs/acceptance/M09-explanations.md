@@ -185,6 +185,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## The cards
 - **AC-M9-10** `[Logic]` (§9.1). *Revised 2026-11-22.* **Every card has the same four parts.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* a card keeps What happened, Why and the physics. Its title is new (AC-M23-46), and its fixes go: what to try is AC-M23-42's.
   - *Revised by AC-M13-19 (2026-11-30):* Why is now a plain lead, and the text above (with its key phrases) moves under an expandable "The physics".
   - **What happened:** the facts, from AC-M9-11.
   - **Why:** 2 to 4 sentences, counted by sentence-ending full stops. Each rule's Why contains its key relationship:
@@ -228,6 +229,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## The side panel and See it
 - **AC-M9-13** `[Browser]` (§5, §9.1). *Revised 2026-11-22 (decision 8: a side panel that stays open).* **Explain, and the panel on the right.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* replaced by AC-M23-40, 41 and 48: Explain and its side panel are gone. Still true: opening and closing it changes nothing else.
   - *Revised by AC-M13-01 and AC-M13-14 (2026-11-30):* the panel sits in the right rail, and the result panel shrinks to one row while it's open.
   - **Where Explain is:**
     - after every loss, the result panel shows **Explain** (`result-explain`) next to the failure banner. This includes the sandbox and custom levels;
@@ -254,6 +256,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - Esc and Back close the panel only when they take you out of the level, as above (*revised 2026-11-29, decision 15*: going back to Build no longer closes it). Moving between the replay and the result panel never closes it.
   - **What it changes:** opening and closing the panel changes nothing else. The result, the replay's frame and whether it's playing, the design and `localStorage` all stay as they were.
 - **AC-M9-14** `[Browser]` (§4, §9.1). *Revised 2026-11-22 (decision 4: gaps and tilts; decision 8: the panel stays open).* **See it.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* See it becomes Open Force Analysis, on Where, and only for a failure Force Analysis can show. Nothing is marked in plain Build any more (AC-M23-45, 48).
   - *Revised by AC-M13-17 (2026-11-30):* See it also zooms to the focus, and its labels don't overlap.
   - **See it** (`card-see-it`) leaves the result panel or the replay as **Back to build** does (AC-M6-13, AC-M7-07), then sets up the target. The panel stays open beside Force Analysis or Build.
   - From Build, with the panel already open, See it sets up the target again.

@@ -3,12 +3,12 @@
 // the toast have their own looks; text colours; and no panel changes size. docs/acceptance/M14-visual-polish.md, "M14e1".
 //
 // Contract (what the build provides; the stylesheet takes its values from CHROME in src/ui/chrome.ts):
-//   panels: `level-note`, `hint-panel`, `explain-panel`, `result-panel`, `replay-bar`, `sim-bar`, `fbd-panel`, `hint-confirm`,
+//   panels: `level-note`, `hint-panel`, `fix-panel`, `result-panel`, `replay-bar`, `sim-bar`, `fbd-panel`, `hint-confirm`,
 //   `clear-confirm`, `storage-notice` (data-testid), and the menu's and level select's `.screen-card`: computed background
 //   rgb(255, 255, 255), a 2 px solid #1e1b2e border on every side, 14 px corners, box-shadow `0 3px 0 0 rgba(30, 27, 46, 0.18)`.
 //   full-width bars: `.top-bar` and `analysis-bar`: white, 0 radius, only a 2 px ink bottom border, the same lip.
 //   `compare-view`: white, 0 radius, a 2 px ink border, no shadow. `message` (the toast): ink fill, white text, 10 px, no shadow.
-//   Titles: `result-title`, `card-title` and `.screen-card h1/h2` at weight 800 in ink (revised 2026-12-09 for AC-M14-43; was 700); other text in ink or muted (#5b5870).
+//   Titles: `result-title`, `fix-title` and `.screen-card h1/h2` at weight 800 in ink (revised 2026-12-09 for AC-M14-43; was 700); other text in ink or muted (#5b5870).
 // Sizes: tests/fixtures/m14e/baseline-boxes.json holds each panel's box in each state before M14e (measured on `main` 3351ef5
 // with tests/support/m14e-states.ts's walk, DejaVu Sans, DPR 1); a panel's box must match it within 0.5 px (the extra border pixel
 // comes out of the padding). The baseline is data, not app logic: it is regenerated only if an earlier milestone moves a panel.
@@ -27,7 +27,7 @@ import {
 const build = useTestBuild();
 const LIP = 'rgba(30, 27, 46, 0.18) 0px 3px 0px 0px';
 const MUTED_RGB = 'rgb(91, 88, 112)';
-const PANEL_IDS = ['level-note', 'hint-panel', 'explain-panel', 'result-panel', 'replay-bar', 'fbd-panel', 'hint-confirm', 'clear-confirm'];
+const PANEL_IDS = ['level-note', 'hint-panel', 'fix-panel', 'result-panel', 'replay-bar', 'fbd-panel', 'hint-confirm', 'clear-confirm'];
 // M20b revision: the Test bar is part of the top bar, not a panel (AC-M20-28).
 const PANELS = PANEL_IDS.map((t) => `[data-testid="${t}"]`).join(', '); // M20c2 revision: the menu and level select are scenes, not panels (AC-M20-04, 09)
 const BASELINE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m14e/baseline-boxes.json'), 'utf8')) as Record<string, Record<string, Record<string, number[]>>>;
@@ -94,7 +94,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       test.setTimeout(90_000);
       const titles = new Set<string>();
       await walkAll(page, build.url(), vp.size, async (state: StateName) => {
-        for (const f of await factsOf(page, '[data-testid="result-title"], [data-testid="card-title"]')) {
+        for (const f of await factsOf(page, '[data-testid="result-title"], [data-testid="fix-title"]')) {
           titles.add(name(f));
           expect(f.style.color, `${state}: ${name(f)} colour`).toBe(INK_RGB);
           expect(f.style.weight, `${state}: ${name(f)} weight`).toBe('800'); // Revised 2026-12-09 for AC-M14-43 (was 700).
@@ -120,7 +120,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
         );
         expect(odd, `${state}: text in a colour outside ink, muted and grape`).toEqual([]);
       });
-      for (const id of ['result-title', 'card-title']) expect(titles, `the walk met ${id}`).toContain(id);
+      for (const id of ['result-title', 'fix-title']) expect(titles, `the walk met ${id}`).toContain(id);
     });
   });
 }
@@ -150,6 +150,7 @@ for (const vp of VIEWPORTS) {
         const seen: Record<string, number> = {};
         for (const f of await factsOf(page, PANELS)) {
           const k = name(f);
+          if (k === 'fix-panel') continue; // M23 revision: Help me fix it is new, so it has no box from before M14e
           const n = (seen[k] = (seen[k] ?? 0) + 1);
           const was = base[state]?.[`${k}#${n}`];
           expect(was, `${state}: the baseline has ${k}#${n}`).toBeTruthy();
@@ -158,20 +159,18 @@ for (const vp of VIEWPORTS) {
           const now = [f.rect.x, f.rect.y, f.rect.width, f.rect.height];
           // M19b1 revision: the failed-test states load First crossing's file through the hook, so the note there holds the new,
           // longer description: its height follows the words.
-          const newWords = k === 'level-note' && ['result-fail', 'replay-fail', 'explain', 'explain-open', 'see-it'].includes(state); // M19b1 revision
-          // M20b revision: the result panel is laid out again (AC-M20-34), the hint panel is as tall as its text (AC-M20-35), and beside a
-          // result the explanation starts higher up, under the one-row Test bar (AC-M20-29).
-          const besideResult = k === 'explain-panel' && ['explain', 'explain-open'].includes(state);
+          const newWords = k === 'level-note' && ['result-fail', 'replay-fail', 'fix', 'fix-physics', 'fix-forces'].includes(state); // M19b1 revision
+          // M20b revision: the result panel is laid out again (AC-M20-34), and the hint panel is as tall as its text (AC-M20-35).
           // Revised 2026-12-25 (the user's play-test of M23: AC-M23-30): the banner after a fall is shorter, so the replay's bar is
           // up to 7 px less tall. Its bottom edge stays where it was.
           const shorter = k === 'replay-bar' && state === 'replay-fail';
           if (shorter) expect(near(now[1] + now[3], was[1] + was[3], 0.5), `${state}: ${k} bottom`).toBe(true);
-          const sides = k === 'result-panel' ? [0] : besideResult || shorter ? [0, 2] : newWords || k === 'hint-panel' ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
+          const sides = k === 'result-panel' ? [0] : shorter ? [0, 2] : newWords || k === 'hint-panel' ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
           for (const i of sides) expect(near(now[i], was[i], 0.5), `${state}: ${k} ${['x', 'y', 'width', 'height'][i]} was ${was[i]}, now ${now[i]}`).toBe(true); // M18a2 revision
           compared++;
         }
       });
-      expect(compared, 'panels compared').toBeGreaterThan(25);
+      expect(compared, 'panels compared').toBeGreaterThan(20); // M23 revision: 22; was 25 and more, with Explain's panel and the result's one-row form
     });
   });
 }

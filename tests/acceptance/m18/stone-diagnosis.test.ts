@@ -1,10 +1,11 @@
+// Revised 2026-12-25 (M23, Help me fix it; the user agreed): the stone cards' titles are new, and their fixes go: what to try is the strip's (m23/fix-words.test.ts).
 // M18a2 acceptance: "Stone is weak when pulled", and stone's name in messages (AC-M18-12). Logic only.
 //
 // Contract (docs/acceptance/M18-real-bridges.md, Conventions (M18a2) "Material names in messages" and "Diagnosis"; AC-M18-12):
 //   memberSentence (src/learning/diagnosis/shared.ts) and failureBanner (src/scoring/banner.ts) name a member's material by
 //   MATERIALS[id].name: "Stone member M13 failed in tension …", never "Masonry". No new RuleId; the `generic` rule gains the
-//   variants 'stone-pulled' (first failure a stone member in tension; title "Stone is weak when pulled") and 'stone-crushed'
-//   (in compression; title "A stone piece was crushed"). bottom-chord-tension doesn't match a stone member.
+//   variants 'stone-pulled' (first failure a stone member in tension; title "Stone is weak when it's pulled") and 'stone-crushed'
+//   (in compression; title "Every stone has a limit"). bottom-chord-tension doesn't match a stone member.
 //   Card text marked "(check in play-test)" is checked loosely here: that it speaks of stone, in everyday words, and never of
 //   wood or steel. The wrong attempt is tests/fixtures/levels-wrong/stone-arch.json (expected generic / stone-pulled).
 // Revised 2026-12-19 (the user, after the Stone arch play-test): the stone-pulled card's `why` is "pull wording 2" (exact text below), and
@@ -25,7 +26,7 @@ import { diagnosisFixture } from '../../support/diagnosis';
 import { designIn } from './support/m18-stone';
 import { runDesign } from '../../support/validation';
 
-const textOf = (c: { title: string; what: string; why: string; physics: string; fixes: string[] }) => [c.title, c.what, c.why, c.physics, ...c.fixes].join('\n');
+const textOf = (c: { title: string; what: string; why: string; physics: string }) => [c.title, c.what, c.why, c.physics].join('\n');
 
 function diagnosed(level: LevelSpec, design: Design, result: SimResult, vehicles: { id: string; state: string }[]) {
   return diagnose({ level, design, result, vehicles });
@@ -55,13 +56,13 @@ describe('AC-M18-12: the wrong attempt gets "Stone is weak when pulled"', () => 
     expect(wrongFixture()).toMatchObject({ level: 'stone-arch', rule: 'generic', variant: 'stone-pulled' });
   });
 
-  it('AC-M18-12: the card is generic / stone-pulled, titled "Stone is weak when pulled"; no new rule joins the list or moves in it', () => {
+  it('AC-M18-12: the card is generic / stone-pulled, titled "Stone is weak when it’s pulled"; no new rule joins the list or moves in it', () => {
     const level = stoneArch();
     const { result, vehicles } = playOut(level, wrongDesign(level));
     const d = diagnosed(level, wrongDesign(level), result, vehicles);
     expect(d.rule).toBe('generic');
     expect(d.variant).toBe('stone-pulled');
-    expect(d.card.title).toBe('Stone is weak when pulled');
+    expect(d.card.title).toBe("Stone is weak when it's pulled");
     expect(RULES.map((r) => r.id)).toEqual(['mechanism', 'vehicle-left-road', 'anchor-pullout', 'cable-slack-collapse', 'buckling', 'bottom-chord-tension', 'deck-overload', 'vehicle-stalled', 'generic']);
   });
 
@@ -77,15 +78,14 @@ describe('AC-M18-12: the wrong attempt gets "Stone is weak when pulled"', () => 
     for (const t of [d.card.what, banner!]) expect(t).not.toMatch(/masonry/i);
   });
 
-  it('AC-M18-12: the card’s why, physics and fixes speak of stone and an arch; none mentions wood or steel; See it is the failed member, as for generic today', () => {
+  it('AC-M18-12: the card’s why and physics speak of stone and an arch; none mentions wood or steel; See it is the failed member, as for generic today', () => {
     const level = stoneArch();
     const { result, vehicles } = playOut(level, wrongDesign(level));
     const d = diagnosed(level, wrongDesign(level), result, vehicles);
     expect(d.card.why.toLowerCase()).toContain('stone');
+    expect(d.card.physics.toLowerCase()).toContain('arch'); // M23 revision
     expect(d.card.physics.toLowerCase()).toMatch(/compression/);
     expect(d.card.physics.toLowerCase()).toMatch(/tension/);
-    expect(d.card.fixes.length).toBeGreaterThanOrEqual(2);
-    expect(d.card.fixes.join(' ').toLowerCase()).toContain('arch');
     expect(textOf(d.card), 'no wood or steel anywhere on a stone card').not.toMatch(/\b(wood|wooden|steel)\b/i);
     expect(d.seeIt).toMatchObject({ kind: 'analysis', focus: { kind: 'member', ids: ['M13'] } });
   });
@@ -97,35 +97,33 @@ describe('AC-M18-12: the wrong attempt gets "Stone is weak when pulled"', () => 
     const d = diagnosed(level, wrongDesign(level), result, vehicles);
     expect(d.variant, 'fixture check: the stone-pulled card').toBe('stone-pulled');
     expect(d.card.why).toBe('In this game, stone can take a small pull, but its limit is low. In Force Analysis, red stone is squeezed and happy; blue stone is stretched. Keep the blue pieces few and short.');
-    expect(d.card.title, 'the title is unchanged').toBe('Stone is weak when pulled');
+    expect(d.card.title, 'the title is unchanged').toBe("Stone is weak when it's pulled");
   });
 
-  it('AC-M18-12: a stone bottom chord (M33, the mid-span chord) gets "Stone is weak when pulled", not "make the truss deeper … use steel": bottom-chord-tension doesn’t match stone', () => {
+  it('AC-M18-12: a stone bottom chord (M33, the mid-span chord) gets "Stone is weak when it’s pulled", not "make the truss deeper … use steel": bottom-chord-tension doesn’t match stone', () => {
     const { level, design, played, result } = withFailure('M33', 'tension');
     const rule = RULES.find((r) => r.id === 'bottom-chord-tension')!;
     expect(rule, 'the rule is still in the list').toBeDefined();
     const d = diagnosed(level, design, result, played.vehicles);
     expect(d.rule).toBe('generic');
     expect(d.variant).toBe('stone-pulled');
-    expect(d.card.title).toBe('Stone is weak when pulled');
+    expect(d.card.title).toBe("Stone is weak when it's pulled");
     expect(textOf(d.card)).not.toMatch(/\b(wood|wooden|steel)\b/i);
-    expect(d.card.title).not.toBe('The bottom chord was pulled apart');
+    expect(d.card.title).not.toBe('A bridge is pulled hardest along the bottom');
   });
 });
 
 describe('AC-M18-12: "A stone piece was crushed"', () => {
-  it('AC-M18-12: a stone member crushed in compression gives generic / stone-crushed, titled "A stone piece was crushed", named "Stone member"; no wood or steel', () => {
+  it('AC-M18-12: a stone member crushed in compression gives generic / stone-crushed, titled "Every stone has a limit", named "Stone member"; no wood or steel', () => {
     const { level, design, played, result } = withFailure('M14', 'compression');
     expect(result.failure).toMatchObject({ memberId: 'M14', material: 'masonry', mode: 'compression' });
     const d = diagnosed(level, design, result, played.vehicles);
     expect(d.rule).toBe('generic');
     expect(d.variant).toBe('stone-crushed');
-    expect(d.card.title).toBe('A stone piece was crushed');
+    expect(d.card.title).toBe('Every stone has a limit');
     expect(d.card.what).toMatch(/^Stone member M14 failed in compression at 120% of its capacity/);
     expect(d.card.what).not.toMatch(/masonry/i);
     expect(d.card.why.toLowerCase()).toContain('squeezed');
-    expect(d.card.fixes.length).toBeGreaterThanOrEqual(2);
-    expect(d.card.fixes.join(' ').toLowerCase()).toMatch(/deeper|share/);
     expect(textOf(d.card)).not.toMatch(/\b(wood|wooden|steel)\b/i);
   });
 
@@ -161,18 +159,17 @@ describe('AC-M18-12: the fold card on a stone level', () => {
     expect(level.materials, 'the level has stone, which is what selects the variant').toContain('masonry');
   });
 
-  it('AC-M18-12: the folding stone bridge gets mechanism / stone: "Part of the bridge can fold", with today’s what, physics and fixes (Triangulate it first) and the stone sentence at the end of why', () => {
+  it('AC-M18-12: the folding stone bridge gets mechanism / stone: "Squares fold, triangles don’t", with today’s what and physics and the stone sentence at the end of why', () => {
     const { d } = foldCard();
     expect(d.rule).toBe('mechanism');
     expect(d.variant).toBe('stone');
-    expect(d.card.title).toBe('Part of the bridge can fold');
+    expect(d.card.title).toBe("Squares fold, triangles don't");
     expect(d.card.what).toMatch(/^Part of your bridge can move without stretching or squashing any member: joints? J\d+/);
-    expect(d.card.fixes[0]).toMatch(/^Triangulate it: /);
     expect(d.card.why.endsWith(STONE_FOLD_SENTENCE), d.card.why).toBe(true);
     expect(d.seeIt).toMatchObject({ kind: 'analysis', focus: { kind: 'joints' } });
   });
 
-  it('AC-M18-12: the stone variant is today’s card plus that one sentence: against the main level’s square-unbraced card (variant null) the title, physics and fixes match, and why differs only by the sentence', () => {
+  it('AC-M18-12: the stone variant is today’s card plus that one sentence: against the main level’s square-unbraced card (variant null) the title and physics match, and why differs only by the sentence', () => {
     const fx = diagnosisFixture('square-unbraced');
     const main = diagnosed(fx.level, fx.design, playOut(fx.level, fx.design).result, playOut(fx.level, fx.design).vehicles);
     expect(main.rule, 'fixture check: the main card is the same rule').toBe('mechanism');
@@ -181,7 +178,6 @@ describe('AC-M18-12: the fold card on a stone level', () => {
     const { d } = foldCard();
     expect(d.card.title).toBe(main.card.title);
     expect(d.card.physics).toBe(main.card.physics);
-    expect(d.card.fixes).toEqual(main.card.fixes);
     expect(d.card.why).toBe(`${main.card.why} ${STONE_FOLD_SENTENCE}`);
   });
 

@@ -1,27 +1,24 @@
+// Revised 2026-12-25 (M23, Help me fix it; the user agreed): the cards' fixes go, and with them the cable fix that depended on the level. What to try is the strip's (m23/fix-words and fix-tips.test.ts);
+// What happened, the plain Why, the physics and See it's target are as they were.
 // M13 acceptance: cards lead with plain words (AC-M13-19, logic part), and a deck that isn't Road gets its own card
 // (AC-M13-20).
 //
 // Contract (docs/acceptance/M13-usability.md, Conventions "Cards"): Card gains `physics: string`, the M9 Why text
 // unchanged; `why` is the plain lead of AC-M13-19's table, word for word, at most 3 sentences of at most 25 words,
-// using none of: chord, ∝, moment, ÷, compression, tension, utilisation, capacity, kN, strut. What happened, the fixes
-// and See it are as in M9 (recorded in tests/fixtures/m13/m9-cards.json), except the level-aware fix: on a level that
-// allows cable and has an anchor at least 2.5 m above the road (revised 2026-11-30 from 4 m), bottom-chord-tension and deck-overload gain the first
-// fix "Hold the middle up with cables from the high anchors." vehicle-left-road gains the variant `not-road`, tried
+// using none of: chord, ∝, moment, ÷, compression, tension, utilisation, capacity, kN, strut. What happened
+// and See it are as in M9 (recorded in tests/fixtures/m13/m9-cards.json). vehicle-left-road gains the variant `not-road`, tried
 // before `gap`.
 // The inputs for each row are in tests/support/cards-m13.ts.
 import { describe, expect, it } from 'vitest';
 import { diagnose } from '../../../src/learning/diagnosis';
-import { LEVELS } from '../../../src/levels';
 import { offEnding } from '../../support/diagnosis';
-import { byId } from '../../support/level-ids';
 import { CARD_ROWS, cardInput, FORBIDDEN, M9_CARDS, NOT_ROAD_DESIGN, PLAIN, sentences, words, type CardRow } from '../../support/cards-m13';
 
-type CardM13 = { title: string; what: string; why: string; physics: string; fixes: string[] };
+type CardM13 = { title: string; what: string; why: string; physics: string };
 const card = (row: CardRow) => {
   const d = diagnose(cardInput(row));
   return { ...d, card: d.card as unknown as CardM13 };
 };
-const HIGH_ANCHOR_FIX = 'Hold the middle up with cables from the high anchors.';
 
 // ---- AC-M13-19 ----
 
@@ -54,12 +51,11 @@ describe('AC-M13-19: cards lead with plain words', () => {
   });
 
   for (const row of CARD_ROWS.filter((r) => r !== 'left-road-not-road')) {
-    it(`AC-M13-19: ${row}: The physics is M9’s Why, unchanged; What happened, the fixes and See it are as before`, () => {
+    it(`AC-M13-19: ${row}: The physics is M9’s Why, unchanged; What happened and See it are as before`, () => {
       const m9 = M9_CARDS()[row]!;
       const d = card(row);
       expect(d.card.physics).toBe(m9.why);
       expect(d.card.what).toBe(m9.what);
-      expect(d.card.fixes).toEqual(m9.fixes);
       expect(JSON.parse(JSON.stringify(d.seeIt))).toEqual(m9.seeIt);
     });
   }
@@ -81,26 +77,9 @@ describe('AC-M13-19: cards lead with plain words', () => {
     for (const [row, phrase] of want) expect(card(row).card.physics, `${row}: "${phrase}"`).toContain(phrase);
   });
 
-  it('AC-M13-19: on a level with cable and a high anchor, bottom-chord-tension and deck-overload get the cable fix first; elsewhere they don’t', () => {
-    for (const row of ['bottom-chord-tension', 'deck-overload'] as const) {
-      const base = cardInput(row);
-      expect(base.level.materials, 'fixture check: no cable on River crossing').not.toContain('cable');
-      const plain = diagnose(base).card.fixes;
-      expect(plain, `${row}: no cable fix where there's no cable`).not.toContain(HIGH_ANCHOR_FIX);
-      // The same run, on the level with cable allowed and an anchor 6 m above the road (used by nothing).
-      const y = base.level.road!.start.y + 6;
-      const high = { ...base.level, materials: [...base.level.materials, 'cable' as const], anchors: [...base.level.anchors, { id: 'H1', x: base.level.road!.start.x - 1, y, type: 'rock' as const }] };
-      const d = diagnose({ ...base, level: high });
-      expect([d.rule, d.variant], `fixture check: ${row} still`).toEqual([PLAIN[row].rule, null]);
-      expect(d.card.fixes[0], row).toBe(HIGH_ANCHOR_FIX);
-      expect(d.card.fixes.slice(1), `${row}: then the M9 fixes`).toEqual(plain);
-    }
-  });
-
-  it('AC-M13-19: the level-aware fix on Cable stays itself: the level has cable and a high anchor', () => {
-    const l = byId(LEVELS, 'cable-stays');
-    expect(l.materials).toContain('cable');
-    expect(l.anchors.some((a) => a.y - l.road!.start.y >= 2.5)).toBe(true);
+  // M23 revision: was the cable fix, on a level with cable and a high anchor. "More support" takes its place (AC-M23-43, fix-tips.test.ts).
+  it('AC-M13-19: no card carries fixes', () => {
+    for (const row of CARD_ROWS) expect(card(row).card, row).not.toHaveProperty('fixes');
   });
 });
 
@@ -115,12 +94,11 @@ describe('AC-M13-20: a deck that isn’t Road gets its own card', () => {
     expect([d.rule, d.variant]).toEqual(['vehicle-left-road', 'not-road']);
   });
 
-  it('AC-M13-20: What happened, the fixes and See it', () => {
+  it('AC-M13-20: What happened and See it', () => {
     const input = cardInput('left-road-not-road');
     const car = input.vehicles[0];
     const d = diagnose(input);
     expect(d.card.what).toBe(`The road isn't continuous: from x = 0 m to x = 8 m your deck is wood, and wheels only roll on Road, so the car ${offEnding(car.state)}.`);
-    expect(d.card.fixes).toEqual(['Build the deck from Road, then hold it up with wood.', 'Select each deck piece and switch it to Road.']);
     expect(d.seeIt.kind).toBe('build');
     expect(d.seeIt.focus).toMatchObject({ kind: 'member' });
     expect([...(d.seeIt.focus?.ids ?? [])].sort()).toEqual(NOT_ROAD_DESIGN.members.map((m) => m.id).sort());

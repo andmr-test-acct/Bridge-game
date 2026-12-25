@@ -3,7 +3,10 @@
 // production builds drop this module entirely (AC-M2-14).
 // The shape must satisfy tests/support/hook.ts (checked at compile time by
 // tests/unit/testing/test-hook.test.ts).
-import { getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects, getTourMarks, markRadiusPx } from '../render/design-renderer';
+import { getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects, getFixMarks, getTourMarks, markRadiusPx } from '../render/design-renderer';
+import type { DrawnFixMark } from '../render/design-renderer';
+import type { FixStep } from '../learning/fix';
+import type { RuleId } from '../learning/diagnosis';
 import type { Effect } from '../render/effects';
 import type { DrawnVehicle } from '../render/vehicle-looks';
 import { ERASE_DASH, type DrawnStructure, type PxBox } from '../render/structure';
@@ -31,7 +34,7 @@ import { analysisLabels, type DrawnLabel } from '../render/analysis-labels';
 import { anchorSymbols } from '../render/design-renderer';
 import type { AnalysisInfo } from '../ui/analysis-view';
 import type { Camera, CameraState } from '../render/camera';
-import type { Diagnosis, Focus } from '../learning/diagnosis';
+import type { Focus } from '../learning/diagnosis';
 import type { CompareInfo } from '../ui/compare-view';
 import type { LeftRoad } from '../physics/dynamic/simulation';
 import { overlayShapes, type DrawnOverlay } from '../render/solution-overlay';
@@ -142,8 +145,10 @@ export interface TestHook {
   getCard(): { open: boolean; levelId: string | null; from: 'result' | 'book' | null };
   /** M18b1: the bridge book; its entries are the open book's pack's levels, in order. */
   getBook(): { open: boolean; page: number | null; levelId: string | null; entries: { levelId: string; state: 'open' | 'locked' }[] };
-  /** M9: the open explanation side panel's card; null while it is closed. */
-  getExplanation(): (Diagnosis['card'] & { rule: Diagnosis['rule']; variant: string | null; context: string; seeIt: Diagnosis['seeIt'] }) | null;
+  /** M23: what Help me fix it shows; null while the strip is closed. */
+  getFix(): { step: FixStep; rule: RuleId | null; variant: string | null; rewatch: { frame: number; to: number; playing: boolean; speed: number } | null } | null;
+  /** M23: what the last frame outlined for Where, in screen pixels. */
+  getFixMarks(): DrawnFixMark[];
   /** M9: what See it marks in Build, or null. */
   getFocus(): Focus | null;
   /** M9: "Why this works" in hint 4: its text, facts and what they mark on the guide; null unless it is open. */
@@ -223,7 +228,10 @@ export function createTestHook(app: HookTarget): TestHook {
     getCamera: () => app.camera.snapshot(),
     getLayout: () => app.layoutInfo?.() ?? { viewport: app.camera.viewport, freeRect: { x: 0, y: 0, ...app.camera.viewport }, regions: [], sceneBox: { x: 0, y: 0, width: 0, height: 0 }, framedBuildArea: null, sunPlacedAt: null, autoFrame: true },
     getDrawOrder: () => getDrawOrder(),
-    getDrawnStructure: () => getDrawnStructure(),
+    getDrawnStructure: () => {
+      app.flushRender?.(); // the view can move (Help me fix it, M23) before the next frame draws it
+      return getDrawnStructure();
+    },
     getErase: () => {
       const d = getDrawnStructure();
       const dashed = { colour: INK, dash: [...ERASE_DASH] };
@@ -352,10 +360,18 @@ export function createTestHook(app: HookTarget): TestHook {
       };
     },
     getDrawnOverlay: () => overlayShapes(app.game, app.camera),
-    getExplanation: () => {
-      const d = app.game.explanation;
-      if (!d || app.game.screen !== 'build') return null;
-      return structuredClone({ rule: d.rule, variant: d.variant, ...d.card, context: app.game.explanationContext, seeIt: d.seeIt });
+    getFix: () => {
+      const { fixStep: step, fix } = app.game;
+      if (!step || !fix) return null;
+      const scene = app.game.resultScene;
+      const p = scene?.player;
+      const to = scene?.rewatchTo;
+      const rewatch = step === 'rewatch' && p && to != null ? { frame: p.frame, to, playing: p.playing, speed: p.speed } : null;
+      return { step, rule: fix.rule, variant: fix.variant, rewatch };
+    },
+    getFixMarks: () => {
+      app.flushRender?.();
+      return getFixMarks();
     },
     getFocus: () => (app.game.focus ? structuredClone(app.game.focus) : null),
     getWhy: () => {
