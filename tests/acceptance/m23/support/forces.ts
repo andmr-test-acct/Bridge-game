@@ -68,12 +68,19 @@ export const middle = (game: Game, id: string): Vec2 => {
   const [a, b] = [pos.get(m.a)!, pos.get(m.b)!];
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 };
-const at_ = (game: Game, world: Vec2) => ({ world, pxToWorld: 0.02, pointerType: game.builder.pointerType, onTags: true });
-/** Press a piece with Select. */
+/** Zoomed in close, so that a short stone isn't all joint. */
+const at_ = (game: Game, world: Vec2) => ({ world, pxToWorld: 0.005, pointerType: game.builder.pointerType, onTags: true });
+/** Press a piece with Select: its middle, or beside it where another piece crosses there. */
 export function pick(game: Game, id: string): void {
   if (game.builder.tool !== 'select') game.builder.setTool('select');
-  const p = at_(game, middle(game, id));
-  game.builder.pointerMove(p);
+  const m = game.editor.design.members.find((q) => q.id === id)!;
+  const pos = game.editor.positions();
+  const [a, b] = [pos.get(m.a)!, pos.get(m.b)!];
+  const p = [0.5, 0.4, 0.6, 0.3, 0.7].map((t) => at_(game, { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })).find((q) => {
+    game.builder.pointerMove(q);
+    return game.builder.hoveredMember() === id;
+  })!;
+  expect(p, `fixture check: ${id} can be pressed`).toBeDefined();
   game.builder.pointerDown(p);
   game.builder.pointerUp(p);
 }
