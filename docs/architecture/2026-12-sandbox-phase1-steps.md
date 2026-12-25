@@ -130,3 +130,15 @@ Step B (replay and drawing) needs three things from A: a per-frame event record 
 ## Also noticed
 
 - Codex's prototype on `codex/sb-prototype` may choose other names for `SimEvents`; reconcile them before the step A criteria, not after.
+
+## The main lane's review of step A (25 December, against main 3deb568)
+
+The shape is agreed: guarded blocks, ordinary hashes never regenerated, a separate event fixture, and an optional `FailureInfo.event` with `loadCase` left truthful. Four points to settle in the criteria:
+1. **A run can fail with no broken piece.** `SimResult.failure` is null when the vehicle leaves the road or the test times out (simulation.ts:91-105). So put the event cause on `SimResult` too (the key exists only when events are present), and give those outcomes their own words in step A.
+2. **One rule still uses the ordinary static analysis:** `cable-slack-collapse.ts:10` calls `ctx.stateAtFailure()`, which knows nothing of the quake. Either that rule doesn't match for an event failure, or it reads the test's own forces. Add a test listing which diagnosis rules may speak for an event run.
+3. **Event wording says what happened, not what to build.** No piece to change and no amount, as in Help me fix it; "Try this" lists ideas only.
+4. **Force Analysis is being rebuilt** (codex/force-analysis-build). "From your test" will show the test's own moment and forces, quake included; "Estimate" won't. A break at the very first instant opens on Estimate (AC-M23-68), so step C's "disaster moment" label must cover that case. That build also changes `src/replay/frame.ts`, so **step B starts from main after Force Analysis merges.** Step A doesn't overlap it.
+
+Re-tests: as listed, plus the forces tests once Force Analysis is in (`--only M23` covers them).
+
+**Size for the one raise:** main plus Force Analysis is about 469,600. The toolbar's proposed share is 11,000 (measured roughly at 8,971; awaiting the user's approval). So 481,000 before the sandbox's share, which comes from the measured prototype.
