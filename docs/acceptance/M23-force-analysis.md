@@ -19,11 +19,11 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
 
 ## 1. The strip
 - **AC-M23-64** `[Browser]`. **Three views, the simple one first.**
-  - Force Analysis opens a strip along the bottom, where Help me fix it goes. It has three buttons, **How hard?**, **Pulled or squeezed?** and **All the forces**, and **Close**. The button in use shows as on.
+  - Force Analysis opens a strip along the bottom, where Help me fix it goes. It has three buttons, **How hard?**, **Stretched or squeezed?** and **All the forces**, and **Close**. The button in use shows as on.
   - It opens on How hard? the first time. After that it opens on the view you used last, on any level and after a reload. If saving isn't possible, it's remembered until the page closes.
   - Close, F and the toolbar's button all close it, as today. The tools work as today while it's open (AC-M4-17, AC-M19-13).
   - **The bridge stays in view:** the strip covers no piece, joint, support or vehicle when it opens. The view moves up if it has to. The left panel ends above the strip.
-  - How hard? and Pulled or squeezed? are at most 160 px high and keep one height, whatever you pick. All the forces is at most 200 px, and scrolls inside.
+  - How hard? and Stretched or squeezed? are at most 160 px high and keep one height, whatever you pick. All the forces is at most 200 px, and scrolls inside.
   - The bar across the top goes, except in the compare view, which keeps it as it is.
 
 ## 2. How hard?
@@ -39,12 +39,12 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
     | A piece, estimate | This piece: 33% of its limit | It's **squeezed**. That's the most it has to take as the {vehicle} drives across. |
     | The same, over 100% | This piece: 132% of its limit | It's **squeezed**. That's more than it can take as the {vehicle} drives across. |
     | The piece that broke, from your test | This piece reached its limit and broke | It was being **squeezed**. The {vehicle} is where it was at that moment. |
-    | Another piece, from your test | This piece: 48% of its limit | It was being **pulled** when the first piece broke. |
+    | Another piece, from your test | This piece: 48% of its limit | It was being **stretched** when the first piece broke. |
     | The support that gave way, from your test | This support reached its limit | The {vehicle} is where it was at that moment. |
     | A loose piece | This piece is loose | It isn't carrying anything here. |
   - Beside them, a **scale** with the same colours and stripes, a mark at its limit, and a pointer at this piece's share. Past the limit the pointer stops at the scale's end and the title has the number.
   - No kN, piece names, joint names or arrows in this view. Soft supports keep today's labels.
-  - *Revised 2026-12-25 (gaps found while writing the tests; the user agreed):* if a support gave way first, another piece reads "It was being **pulled** when the support gave way." With the two trucks, an estimate ends "as the trucks drive across"; from your test, {vehicle} is the leading one, as in the result.
+  - *Revised 2026-12-25 (gaps found while writing the tests; the user agreed):* if a support gave way first, another piece reads "It was being **stretched** when the support gave way." With the two trucks, an estimate ends "as the trucks drive across"; from your test, {vehicle} is the leading one, as in the result.
 
 - **AC-M23-66** `[Logic]` + `[Browser]`. **Stripes mean near its limit, everywhere.**
   - A piece over 90% has white diagonal stripes, 85% white, in the test, the replay, the result's scene, Help me fix it, all three views here and the compare view. No other piece ever has them. They reach at least 3:1 against every colour under them.
@@ -55,7 +55,7 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
 
 - **AC-M23-67** `[Logic]` + `[Browser]`. **You always know where the picture comes from.**
   - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the piece you pick has a purple outline with a white edge, not dark orange (AC-M23-81). Until then it stays as written.
-  - **From your test** (a solid tag): after Open Force Analysis from Help me fix it, until you change the bridge. It's the moment on Where: every piece has the colour it had there, pulled or squeezed as it was in the test, and the vehicle stands where it was.
+  - **From your test** (a solid tag): after Open Force Analysis from Help me fix it, until you change the bridge. It's the moment on Where: every piece has the colour it had there, stretched or squeezed as it was in the test, and the vehicle stands where it was.
   - **Estimate** (a tag with a dashed edge): every other time. It's the worst case over the whole crossing, as today.
   - Any change to the bridge, Undo included, turns From your test into Estimate at once. It doesn't come back until the next test. Closing and opening from the toolbar also gives Estimate.
   - When nothing broke, there's nothing from the test to show: it opens on Estimate with nothing picked.
@@ -65,12 +65,13 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
 - **AC-M23-68** `[Browser]`. **After a change, it stays on your piece.** Change the picked piece's material or move its joint: it stays picked, and its colour, title and scale follow within 200 ms (AC-M4-15). If you erase it, nothing is picked. **It never moves to another piece by itself.**
   - *Revised 2026-12-25 (gaps found while writing the tests; the user agreed):* a support that's picked is let go at the first change, so nothing is picked. It keeps today's label.
 
-## 3. Pulled or squeezed?
+## 3. Stretched or squeezed?
 - **AC-M23-69** `[Logic]` + `[Browser]`. **Today's blue and red, explained.**
-  - Pieces are blue when pulled and red when squeezed, darker the harder they work ("% of capacity", as today), with stripes near the limit. Loose is grey and dashed.
-  - The key reads **Squeezed · Pulled · Loose**, and stripes on both colours with **Near its limit**.
-  - Nothing picked: "**Red is squeezed, blue is pulled**" and "Neither is a problem in itself. Stripes mean near its limit."
-  - A piece picked: "**This piece is squeezed**", "Its ends are pushed together. Too much, and a long piece bends." or "**This piece is pulled**", "Its ends are pulled apart. Too much, and it snaps." For stone, pulled: "Stone can take only a little of this."
+  - *Revised 2026-12-25 (after the play-test; the user agreed):* the word is **stretched**, not pulled, here and everywhere in Force Analysis: this button, the key, the titles and texts, and, in All the forces, the legend, its title, the stone line and what pointing at a piece says (AC-M19-14, AC-M18-11). "Its ends are pulled apart" stays, because it says what stretching is. The rest of the game's lines change with the toolbar slice.
+  - Pieces are blue when stretched and red when squeezed, darker the harder they work ("% of capacity", as today), with stripes near the limit. Loose is grey and dashed.
+  - The key reads **Squeezed · Stretched · Loose**, and stripes on both colours with **Near its limit**.
+  - Nothing picked: "**Red is squeezed, blue is stretched**" and "Neither is a problem in itself. Stripes mean near its limit."
+  - A piece picked: "**This piece is squeezed**", "Its ends are pushed together. Too much, and a long piece bends." or "**This piece is stretched**", "Its ends are pulled apart. Too much, and it snaps." For stone, stretched: "Stone can take only a little of this."
   - With stone on the level, today's stone line shows (AC-M18-11).
   - The tag, the picked piece and the moment are the same as in How hard?. Changing view never changes them.
 
@@ -100,17 +101,17 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
 
 ## All of it
 - **AC-M23-73** `[Logic]` + `[Browser]`. **It never gives the answer.**
-  - Nothing in How hard? or Pulled or squeezed? counts, lists or names the pieces near their limit, steps through them, or says what to change or to which material. Opening from the toolbar picks nothing.
+  - Nothing in How hard? or Stretched or squeezed? counts, lists or names the pieces near their limit, steps through them, or says what to change or to which material. Opening from the toolbar picks nothing.
   - Checked over every level's wrong attempt, main and world, with the same rules as Help me fix it.
   - Opening, picking and changing view never count as a hint, mark a pass as assisted, or change the bridge, its undo history, a cost, a star or a saved bridge.
-- **AC-M23-74** `[Browser]`. **For everyone.** The strip is a named region. All of it works by keyboard, except picking a piece, as today. By touch, buttons are at least 44 × 44 px. The title and text are read out when a piece is picked, not at every pointer move. Near its limit, pulled, squeezed, loose, estimate and from your test can each be told apart without colour in the strip's words; on the bridge, near its limit by its stripes. With the network off, it all works the same.
+- **AC-M23-74** `[Browser]`. **For everyone.** The strip is a named region. All of it works by keyboard, except picking a piece, as today. By touch, buttons are at least 44 × 44 px. The title and text are read out when a piece is picked, not at every pointer move. Near its limit, stretched, squeezed, loose, estimate and from your test can each be told apart without colour in the strip's words; on the bridge, near its limit by its stripes. With the network off, it all works the same.
 - **AC-M23-75** `[Logic]`. **Size, and nothing else changes.** At most **10,500 bytes**, measured from `main` when the build starts. *Revised 2026-12-25 (measured from a full rough version; the user agreed): it was 5,000.* Simulation results, costs, stars and saves are the same on every level, and a test with stripes draws within today's frame limits. *(Measured: the rough version adds 10,301.)* *Revised 2026-12-25 (the user agreed): once the sandbox's win panel fix (AC-S2-09, 67 bytes) is on `main`, it's measured from 459,356, not 459,289. The 10,500 stays.*
 - **AC-M23-76** `[Manual]`. **You play it,** laptop and iPad: level 3 from a fall to a pass using it, level 1's guide, Cable stays, the Stone arch, and one joint's free body diagram.
 
 ## Where the pictures are out of date
 - "Four pieces are near their limit" in How hard?: gone. **Counting them breaks your rule about not giving the answer.**
 - "It's being squeezed" for a piece that has broken: now "It was being squeezed".
-- Dark bars on red and amber: now white stripes on red only. Pulled or squeezed? and All the forces are blue and red.
+- Dark bars on red and amber: now white stripes on red only. Stretched or squeezed? and All the forces are blue and red.
 - The arrows on the bridge that can move, and "nothing holds them up": gone. The arrows always point up and down, and some bridges move sideways.
 - The Hardest piece button: left out.
 
@@ -119,7 +120,7 @@ The user agreed on 2026-12-25. Each is marked in its own file.
 
 | Criterion | Change |
 |---|---|
-| AC-M4-12, AC-M4-21, AC-M13-16, AC-M19-14 | Blue and red, Scaled and their words stay, in Pulled or squeezed? and All the forces. How hard? comes first, in the test's colours. Stripes near the limit |
+| AC-M4-12, AC-M4-21, AC-M13-16, AC-M19-14 | Blue and red, Scaled and their words stay, in Stretched or squeezed? and All the forces. How hard? comes first, in the test's colours. Stripes near the limit |
 | AC-M4-13, AC-M12-15 | In the first two views the strip shows the piece. The tooltip with kN stays in All the forces |
 | AC-M4-14, 15, 18, 20, 22, 23, 24; AC-M5-26, 28, 29 | The same content, under All the forces. The free body diagram is in the strip |
 | AC-M4-16, AC-M13-25 | The words, and where they are. The rings stay |

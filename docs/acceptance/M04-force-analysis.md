@@ -62,7 +62,7 @@
 
 ## Force Analysis UI
 - **AC-M4-12** `[Browser]` (§4). Pressing the **Force Analysis** button switches the view on and off. While it's on, each member's display state reports its type (tension, compression or slack) and its utilisation. Tension is drawn in blue, compression in red, and slack in grey and dashed, with colour strength increasing with utilisation.
-  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* How hard? comes first, in the test's green, amber and red (AC-M23-65). Blue and red stay in Pulled or squeezed? and All the forces. White stripes mean over 90% (AC-M23-66).
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* How hard? comes first, in the test's green, amber and red (AC-M23-65). Blue and red stay in Stretched or squeezed? and All the forces. White stripes mean over 90% (AC-M23-66).
 - **AC-M4-13** `[Browser]` (§4). Hovering over a member shows a tooltip with its force in kN to 1 decimal place, its capacity, and its utilisation as a whole-number percentage. The values match the solver's output.
   - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* this tooltip shows in All the forces. In the other two views the strip shows the piece (AC-M23-65, 69).
 - **AC-M4-14** `[Browser]` (§4). Clicking a joint opens its free body diagram panel. The panel:
@@ -92,7 +92,7 @@
   - a scale label (`analysis-scale`) states the utilisation the darkest shade represents, for example "Darkest = 4% of capacity";
   - members above 100% are drawn thicker, and the scale label says they are overloaded.
     - *Revised 2026-12-08 (M13e build; the user agreed):* the overload note sits in its own span, `analysis-overloaded`, beside the scale label, so `analysis-scale` keeps its exact wording (AC-M13-16).
-  - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* the legend reads "Blue: being pulled · Red: being squeezed · Grey: loose", with the terms in its title, and Force Analysis opens on "% of capacity" (AC-M19-14).
+  - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* the legend reads "Blue: being pulled · Red: being squeezed · Grey: loose", with the terms in its title, and Force Analysis opens on "% of capacity" (AC-M19-14). *Revised 2026-12-25 (M23, after the play-test; the user agreed):* "stretched", was "pulled" (AC-M23-69).
 - **AC-M4-22** `[Browser]` (§4). **Free body diagram direction is clear.**
   - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72).
   - Every arrow in the free body diagram is drawn with an arrowhead at least 10 px long, at the end the force points to, over a light outline.
