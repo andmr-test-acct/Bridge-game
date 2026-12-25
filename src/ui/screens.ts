@@ -219,7 +219,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       next.hidden = !r.canGoNext;
       if (r.canGoNext) setLabel(next, `Next level: ${game.nextLevelName}`);
       placeActions(r.passed && !!r.card, game.bookAtEnd, !!destroy && r.passed && r.overBudgetBy === null &&
-        game.place.kind === 'level' && game.progress.stars('soft-ground') > 0);
+        game.place.kind === 'level' && game.progress.stars(ALL_LEVELS[1].id) > 0);
       setPrimary(r.canGoNext, game.bookAtEnd);
       // Enter goes on to the next level: it has the keyboard focus when the panel appears.
       if (focusedFor !== r) {
