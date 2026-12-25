@@ -334,7 +334,7 @@ describe('AC-M23-48: the tip comes with you', () => {
     game.fixBack();
     game.askIntro();
     expect(up(game), 'before the level’s card and the offer').toEqual(['tip']);
-    game.playDemo();
+    game.playDemo('faster');
     expect(up(game), 'the demo').toEqual(['demo']);
     game.closeDemo();
     expect(up(game)).toEqual(['tip']);

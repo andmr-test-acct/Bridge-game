@@ -25,7 +25,7 @@ import { RULE_ORDER, type RuleId, type SeeItTarget } from '../../support/hook-m0
 interface Diagnosis {
   rule: RuleId;
   variant: string | null;
-  card: { title: string; what: string; why: string; fixes: string[] };
+  card: { title: string; what: string; why: string }; // M23 revision: no fixes
   seeIt: SeeItTarget;
 }
 

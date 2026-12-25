@@ -200,12 +200,14 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
   - It fits at all three sizes; if it's ever too tall, it scrolls inside. Your bridge isn't touched.
 
 - **AC-M23-16** `[Logic]` + `[Browser]`. **The offer of a hint.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* the offer waits for three failed tests in a row, not two.
   - It's offered after **two failed tests in a row** on a level, or **three minutes in Build** on it without a test. Time doesn't count while the game is out of sight, a card, the demo or Help is open, or nothing's been touched for a minute.
   - The Hint button gets a still outline. **Not now**, or pressing Hint, closes the offer.
   - At most once a level, and never again on any level once you've used a hint anywhere. Not on First crossing while its guide is on, not on a level you've passed, and not in the sandbox.
   - It reveals nothing by itself and doesn't count as a hint.
 
 - **AC-M23-17** `[Logic]`. *Revised 2026-12-25 (the user's play-test): the badge's card joins the list, before the guide's last card and an unlock; see AC-M23-24.* **One thing at a time** (the outline's rule 1). At most one of these shows: the Level 1 guide, the demo, a level's card, an unlock, the discovery, a support's card, the hint offer, Help. Opening Help or tapping a support closes a card or an offer; the rest wait their turn, in that order.
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* the tip's card (AC-M23-48) joins the list, after the guide and the demo and before a level's card.
 
 - **AC-M23-18** `[Logic]` (AC-M14-27). *Revised 2026-12-25 (the user's play-test): its test now checks only the overall limit; see AC-M23-31.* **Size.** Slice 2 adds at most **11,000 bytes**. *Revised 2026-12-24 (the user agreed; was 7,500: a trial with everything in it adds 10,735).* *Measured on a rough throwaway version with all three parts: 5,498 bytes (425,585 against 420,087). It wasn't tested.* With slice 1 that's at most 20,500. *Revised 2026-12-24 with AC-M23-10 (was 15,500); it's above the outline's guess for the two (9 to 15 KB).*
 
@@ -276,7 +278,9 @@ Every other line (the car fell, got stuck, and so on) stays. Explain still gives
 - **AC-M23-28** `[Browser]` (revises AC-M23-04). **Rings.** Level 5 rings all three price tags; each goes when that pier is bought. On level 6 both rings go as soon as a cable is joined to either high support; the card stays until it's closed.
 - **AC-M23-29** `[Logic]` + `[Browser]` (adds to AC-M16-11). **A price tag always buys.** With a piece started, a press on a pier's tag, or on its column below the build area, puts the piece down unbuilt and buys the pier in one press, with its message. This works with a card showing and without. Inside the build area a press still builds, as today. *Seen 2026-12-25: with a piece started, the tag does nothing and the message says "Outside the build area".*
 - **AC-M23-30** `[Logic]` (revises AC-M6-14 and the line in REQUIREMENTS §5). **After a fall, plain words:** the table above, for every kind of failure. No percentage and no member numbers.
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* "Explain still gives the piece and the percentage" is now "The physics gives" them.
 - **AC-M23-31** `[Logic]`. *Revised 2026-12-25 (Help; the user agreed): now only the overall 470,000 (AC-M23-38).* **Size.** These fixes add at most **5,000 bytes** to 440,641. Slice 2's own size test then checks only the overall 470,000, as slice 1's does.
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* the fixes have merged, so only the overall limit is kept.
 - **AC-M23-32** `[Manual]`. **The user plays it,** laptop and iPad, before the merge. *Done 2026-12-25, after the merge (the user asked to merge first): the confetti looks good for the badge and for a new material, and the advice after a fall works well. They didn't say which device; the iPad is checked again with Help (AC-M23-39).*
 
 Nothing else changes: physics, costs, stars, budgets, hints, what unlocks a level, and Help (the user wants something different there, but hasn't said what yet).

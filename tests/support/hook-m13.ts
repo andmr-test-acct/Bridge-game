@@ -6,13 +6,12 @@
 //   getResultScene()  what the scene behind the result panel shows: the moment of failure (frame b − 1, with M7's
 //                     highlight), the frame a vehicle left the road, or the run's last frame; null without a result.
 //   getDrawOrder()    the layers drawn in the last frame, in order.
-//   getAnalysis()     gains `colourMode`; getExplanation() gains `physics`; getDrawnLabels() gains force labels
+//   getAnalysis()     gains `colourMode`; getDrawnLabels() gains force labels
 //                     (kind 'force') and every label's `box`; getEditor() gains `chain`.
 // Every Rect is { x, y, width, height } in CSS pixels from the canvas's top-left corner (the canvas fills the page).
 import type { Page } from '@playwright/test';
 import type { AnalysisInfo, EditorInfo, Vec2 } from './hook';
 import type { ReplayHighlight } from './hook-m07';
-import type { ExplanationInfo } from './hook-m09';
 
 export interface Rect {
   x: number;
@@ -45,11 +44,6 @@ export interface AnalysisInfoM13 extends AnalysisInfo {
   colourMode: 'scaled' | 'capacity';
 }
 
-export interface ExplanationInfoM13 extends ExplanationInfo {
-  /** "The physics": the M9 Why text, unchanged (AC-M13-19). */
-  physics: string;
-}
-
 export interface DrawnLabelM13 {
   kind: 'member' | 'joint' | 'force';
   id: string;
@@ -68,7 +62,6 @@ interface M13Hook {
   getResultScene(): ResultSceneInfo | null;
   getDrawOrder(): string[];
   getAnalysis(): AnalysisInfoM13;
-  getExplanation(): ExplanationInfoM13 | null;
   getDrawnLabels(): DrawnLabelM13[];
   getEditor(): EditorInfoM13;
 }
@@ -77,7 +70,6 @@ export const layout = (page: Page): Promise<LayoutInfo> => page.evaluate(() => (
 export const resultScene = (page: Page): Promise<ResultSceneInfo | null> => page.evaluate(() => (window.__bridgeTest as unknown as M13Hook).getResultScene());
 export const drawOrder = (page: Page): Promise<string[]> => page.evaluate(() => (window.__bridgeTest as unknown as M13Hook).getDrawOrder());
 export const analysisM13 = (page: Page): Promise<AnalysisInfoM13> => page.evaluate(() => (window.__bridgeTest as unknown as M13Hook).getAnalysis());
-export const explanationM13 = (page: Page): Promise<ExplanationInfoM13 | null> => page.evaluate(() => (window.__bridgeTest as unknown as M13Hook).getExplanation());
 export const labelsM13 = (page: Page): Promise<DrawnLabelM13[]> => page.evaluate(() => (window.__bridgeTest as unknown as M13Hook).getDrawnLabels());
 export const editorM13 = (page: Page): Promise<EditorInfoM13> => page.evaluate(() => (window.__bridgeTest as unknown as M13Hook).getEditor());
 

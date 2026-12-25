@@ -1,14 +1,15 @@
 // WF-07 Learn from failure, M7 form (docs/TESTING.md §5): a wood bridge fails under the truck and the banner names
 // member X; Replay opens at the moment of failure with X highlighted; one step forward shows X broken; back to
-// build, strengthen the bridge (steel instead of wood), test again and pass. M9 (extended): Explain in the replay bar
-// opens the side panel with the card for that failure, which stays open while stepping and scrubbing; See it opens
-// Force Analysis on the failed member's joint at the failure position, with the panel still open.
+// build, strengthen the bridge (steel instead of wood), test again and pass. M9 (extended; revised 2026-12-25 for M23, Help me fix it; the user agreed):
+// Help me fix it in the replay bar closes the replay and opens the strip on that failure: what to try, where, why, and the moment again; Open
+// Force Analysis goes to the failed member's joint at the failure position.
 import { expect, test } from '@playwright/test';
 import { byTestId, design, useTestBuild } from '../support/game';
 import { replay } from '../support/hook-m07';
-import { analysisM5, explanation, focus } from '../support/hook-m09';
+import { physicsText } from '../support/explain';
+import { analysisM5, fixInfo, fixMarks, focus } from '../support/hook-m09';
 import { runTest, useDesign } from '../support/loop';
-import { openWarren, seek, warrenDesign } from '../support/replay';
+import { openWarren, warrenDesign } from '../support/replay';
 
 const build = useTestBuild();
 test.setTimeout(90_000);
@@ -38,24 +39,24 @@ test('WF-07: learn from failure (M7: the replay)', async ({ page }) => {
   await page.keyboard.press(',');
   expect((await replay(page))!.members.find((m) => m.id === x)!.broken).toBe(false);
 
-  // 4. Explain, in the replay bar: the side panel opens with the card for this failure, and stays open.
-  await byTestId(page, 'replay-explain').click();
-  await expect(byTestId(page, 'explain-panel')).toBeVisible();
-  const card = (await explanation(page))!;
-  expect(card.what, 'the card names the member that broke').toContain(`member ${x} failed`);
-  expect(card.fixes.length).toBeGreaterThanOrEqual(2);
-
-  // 5. Step and scrub with the panel open.
-  await byTestId(page, 'replay-step-forward').click();
-  await seek(page, Math.floor(opened.frameCount / 2));
-  await expect(byTestId(page, 'explain-panel')).toBeVisible();
-  expect(await explanation(page)).toEqual(card);
-
-  // 6. See it: Force Analysis on the failed member's joint at the failure position, the panel still open.
-  const before = await design(page);
-  await byTestId(page, 'card-see-it').click();
+  // 4. Help me fix it, in the replay bar (M23 revision: was Explain): the replay closes, and the strip asks a question about this failure.
+  await byTestId(page, 'replay-fix').click();
   await expect(byTestId(page, 'replay-bar')).toBeHidden();
-  await expect(byTestId(page, 'explain-panel')).toBeVisible();
+  await expect(byTestId(page, 'fix-title')).toHaveText(failed.banner!);
+  await expect(byTestId(page, 'fix-text')).toHaveText('What could make it stronger there?');
+
+  // 5. Where outlines the piece that broke; Why says what happened to it; Rewatch plays the moment.
+  await byTestId(page, 'fix-more').click();
+  expect((await fixMarks(page)).map((m) => m.id)).toEqual([x]);
+  expect(await physicsText(page), 'What happened names the piece that broke').toContain(`member ${x} failed`);
+  await byTestId(page, 'fix-rewatch').click();
+  expect((await fixInfo(page))!.rewatch).toMatchObject({ playing: true });
+
+  // 6. Open Force Analysis: on the failed member's joint at the failure position.
+  const before = await design(page);
+  await byTestId(page, 'fix-where').click();
+  await byTestId(page, 'fix-more').click();
+  await expect(byTestId(page, 'fix-panel')).toBeHidden();
   const a = await analysisM5(page);
   expect(a.open).toBe(true);
   expect(['self-weight', 'vehicle']).toContain(a.loadCase);
@@ -63,10 +64,10 @@ test('WF-07: learn from failure (M7: the replay)', async ({ page }) => {
   expect(await focus(page)).toMatchObject({ kind: 'member', ids: [x] });
   expect(await design(page)).toEqual(before);
 
-  // 7. Strengthen the bridge (steel instead of wood), test again and pass; the new test closes the panel.
+  // 7. Strengthen the bridge (steel instead of wood), test again and pass: nothing to fix.
   await useDesign(page, warrenDesign('steel'));
   const passed = await runTest(page);
   expect(passed.outcome).toBe('win');
-  await expect(byTestId(page, 'explain-panel')).toBeHidden();
+  await expect(byTestId(page, 'result-fix')).toBeHidden();
   await expect(byTestId(page, 'result-replay')).toBeVisible();
 });

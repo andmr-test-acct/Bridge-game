@@ -8,8 +8,8 @@
 //   generic-other    the timeout fixture's run with no reason and no failure;
 //   stalled-stuck    steep-road's stalled run, diagnosed against First crossing's reference (no slope, no step).
 // not-road (AC-M13-20) is First crossing with four wood members from A1 to A2 along the road.
-// tests/fixtures/m13/m9-cards.json holds the M9 cards (title, what, why, fixes, seeIt) for each input, recorded on the
-// M11 build before M13: "The physics" must equal the M9 Why, and What happened, the fixes and See it are unchanged.
+// tests/fixtures/m13/m9-cards.json holds the M9 cards (what, why, seeIt) for each input, recorded on the
+// M11 build before M13: "The physics" must equal the M9 Why, and What happened and See it are unchanged. M23 revision: its titles and fixes went with the cards'.
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseDesign, type Design } from '../../src/core/design';
@@ -138,10 +138,8 @@ export function cardInput(row: CardRow): CardInput {
 export interface RecordedCard {
   rule: string;
   variant: string | null;
-  title: string;
   what: string;
   why: string;
-  fixes: string[];
   seeIt: unknown;
 }
 /** The M9 cards recorded before M13 (tests/fixtures/m13/m9-cards.json). */

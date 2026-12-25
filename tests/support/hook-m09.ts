@@ -2,7 +2,8 @@
 // M9 is planned; the main session merges it into hook.ts (and BridgeTestHook) when it builds M9. It builds on M8's
 // part (tests/support/hook-m08.ts), which is merged first.
 //
-//   getExplanation()  the open side panel's card; null while the panel is closed.
+//   getFix()          M23 revision, in place of getExplanation(): Help me fix it while it's open (its step, the diagnosis, and Rewatch), else null.
+//   getFixMarks()     M23: what Where outlined on the last frame, in screen pixels.
 //   getFocus()        what See it marks in Build (the highlight colour #ffd54f), or null.
 //   getWhy()          "Why this works" in hint 4: its text, facts and what they mark on the guide; null unless open.
 //   getCompare()      the split screen; null unless it's open.
@@ -40,16 +41,13 @@ export type SeeItTarget =
   | { kind: 'analysis'; loadCase: 'self-weight' | 'vehicle' | 'envelope'; s: number | null; joint: string | null; focus: Focus | null }
   | { kind: 'build'; focus: Focus };
 
-export interface ExplanationInfo {
-  rule: RuleId;
+/** Help me fix it while it's open (M23, tests/acceptance/m23/support/fix-page.ts). */
+export interface FixInfo {
+  step: 'try' | 'where' | 'why' | 'rewatch';
+  /** Null when the bridge held and only cost too much. */
+  rule: RuleId | null;
   variant: string | null;
-  title: string;
-  what: string;
-  why: string;
-  fixes: string[];
-  /** "About your last test", or "About your last test (you've changed the design since)". */
-  context: string;
-  seeIt: SeeItTarget;
+  rewatch: { frame: number; to: number; playing: boolean; speed: number } | null;
 }
 
 export interface WhyFact {
@@ -142,7 +140,8 @@ export interface AnalysisInfoM5 extends AnalysisInfo {
 }
 
 export interface ExplainHook {
-  getExplanation(): ExplanationInfo | null;
+  getFix(): FixInfo | null;
+  getFixMarks(): { kind: Focus['kind']; id: string | null; from: Vec2; to: Vec2; reach: number }[];
   getFocus(): Focus | null;
   getWhy(): WhyInfo | null;
   getCompare(): CompareInfo | null;
@@ -151,7 +150,8 @@ export interface ExplainHook {
   getAnalysis(): AnalysisInfoM5;
 }
 
-export const explanation = (page: Page): Promise<ExplanationInfo | null> => page.evaluate(() => (window.__bridgeTest as unknown as ExplainHook).getExplanation());
+export const fixInfo = (page: Page): Promise<FixInfo | null> => page.evaluate(() => (window.__bridgeTest as unknown as ExplainHook).getFix()); // M23 revision: was explanation()
+export const fixMarks = (page: Page) => page.evaluate(() => (window.__bridgeTest as unknown as ExplainHook).getFixMarks());
 export const focus = (page: Page): Promise<Focus | null> => page.evaluate(() => (window.__bridgeTest as unknown as ExplainHook).getFocus());
 export const why = (page: Page): Promise<WhyInfo | null> => page.evaluate(() => (window.__bridgeTest as unknown as ExplainHook).getWhy());
 export const compare = (page: Page): Promise<CompareInfo | null> => page.evaluate(() => (window.__bridgeTest as unknown as ExplainHook).getCompare());

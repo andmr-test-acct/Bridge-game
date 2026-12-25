@@ -222,6 +222,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - Hints 1 and 2 have a **Why?** button (`hint-why-toggle`), closed at first. Pressing it shows the text (`hint-why`) and sets `aria-expanded`. A hint without `why` has no button. *(Q8.)*
   - Laptop and iPad (1024 × 768, touch).
 - **AC-M19-12** `[Logic]` (U3; revises AC-M9-03, AC-M13-19's table and AC-M9-11's fixes). **A plain road gets advice that works.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* the titles are new, and the fixes go: what to try is AC-M23-42's.
   - `mechanism` gains two variants, on levels whose materials include wood and not masonry. They're tried in this order, before today's card, which is otherwise unchanged. The rule's ID, priority and match don't change.
   - **`bare-road`:** at least one free joint of the road has only Road pieces on it.
     - Title: "Nothing is holding the road up"
@@ -259,6 +260,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
 ### Criteria: M19b2, the guided Level 1
 
 - **AC-M19-17** `[Logic]` (U1). **The guide's steps follow the bridge you have.** A DOM-free `guideStep(design, lastResult, inspected, pointer, now)` returns one step, worked out from the design, the last test on this visit, whether you've inspected a piece in Force Analysis on this visit, and what's on screen (a result, Explain, Force Analysis, Wood in hand, a piece being laid). It's never a script. So Undo, Erase and Clear move it back by themselves *(Q3)*. *Revised 2026-12-25 (the user's play-test of M23): the guide's bridge is 1 m high and costs $1,666 (AC-M23-22).*
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* `close` says "Close! Press **Help me fix it** to see what to try."
   - *Revised 2026-12-23 (your play-test: the words were technical, and nothing said where to start, how to stop or what to do after a failed test). The table below replaces the one of 2026-12-22. Decisions: `docs/ideas/m19b2-playtest-decisions.md`.*
 
   *Revised 2026-12-23 (onboarding review; the user agreed): the count says what it counts; a piece started somewhere that doesn't help says how to stop and where to start; "Now click 1."; the card says why the tops need joining, and says the road folded only after a run where it did; `done` credits triangles only if the bridge uses them; no Skip after a pass. The tables show the current words. Decisions: `docs/ideas/guide-fixes-criteria.md`.*
@@ -309,6 +311,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - Checked: the designs in the table above give `test` (then `triangles` after a failed test), `triangles`, `tops`, and `forces` for the three with joined tops. Once a piece is inspected, those three give `retest`: the 0.5 m one with the "working too hard" text (103% in the probe), the 1 m and 1.5 m ones with "Now press Test."
     - *Probed 2026-12-23:* `npm run probe -- first-crossing --design <the 1.5 m reference with the same truss again below the road>` → "Cost $2,842 of budget $2,750", stable, "win (reached_goal)"; worst piece 21%. In the game: "Not passed — over budget by $92", with no Next level.
 - **AC-M19-18** `[Browser]` + `[Logic]` (U1). **The guide shows you where, and never gets in the way.** *Revised 2026-12-23 (your play-test; mock-ups in `docs/design/m19b2-guide-card.md`, option C, then A). It replaces the panel in the left rail and the plain rings of 2026-12-22.* *Revised 2026-12-25 (the user's play-test of M23): mark 2 is 1 m above the road's middle; the last card waits for the badge's card (AC-M23-22 and 24).*
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* `close` outlines Help me fix it, then the strip's Back to build. The tip's card waits for the guide (AC-M23-48).
   - *Revised 2026-12-23 (onboarding review; the user agreed):*
     - **When the piece you're laying starts somewhere that doesn't help** (in `triangles` or `tops`), no mark is next until you stop it, and the card's main text says how to stop and names the next useful point {n}: the mark that would be next if you stopped now. It's never the joint you're laying from. It holds however you stop (Esc, Cancel or clicking the start point again), wherever the piece starts, and after correct clicks too. Esc and Cancel take no wood away. By touch, Cancel is outlined.
     - **The second line** is then "Want to start again? Press **Clear**." (touch: "Tap **Clear**.") if there's any wood on the bridge, and nothing otherwise; the piece being laid doesn't count. Clear isn't outlined. It works as before.
@@ -337,6 +340,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - "Click" shows for a mouse and "tap" for touch, following the last pointer used.
   - Nothing is placed, tested or chosen for you.
 - **AC-M19-19** `[Browser]` (U1; Q2, Q3). **It's shown once, and you can bring it back.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* beside a result the guide's card steps aside for the strip, as it did for Explain.
   - It shows on First crossing when that level has no star and the guide hasn't been finished or skipped. No other level, nor the sandbox, ever shows it.
   - Finishing or skipping is remembered in its own storage key, `bridge-game.guide` = `done`. `bridge-game.progress` keeps its format and version. If storage isn't available, it's remembered until the page is reloaded, and nothing breaks.
   - **Show me the guide** (`guide-again`) sits under First crossing's level note. It starts the guide at the step your bridge is on, and doesn't clear your bridge. *Revised 2026-12-23 (second play-test; the user agreed): the button was "Show me again".*
@@ -344,6 +348,7 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - Leaving the level and returning, or reloading, picks up at the right step.
   - The guide isn't a hint: it doesn't count as one, doesn't make a pass assisted, and stars are earned normally. Hints work as usual while it's on.
 - **AC-M19-20** `[Browser]` (U1, U3). **The beginner's path works without the guide.** One test, with the guide skipped: a road piece across the whole gap is refused with "Max length 2.0 m"; lay the road; test; the car falls; Explain shows `bare-road`; Back to build keeps all four pieces; add four triangles; test; Explain shows `loose-tops`; join the tops; test; win; Wider gap unlocks. A second test follows the guide from first launch to the win using only what it outlines, Force Analysis included, on the iPad by touch. *Revised 2026-12-23: from the welcome card ("I'll work it out" in the first test, "Show me how" in the second); in the second, the marks are tapped in order and the wood ends by itself.* *Revised 2026-12-25 (the user's play-test of M23): the triangles are 1 m high (AC-M23-22).*
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* the beginner reads the strip, not Explain's card.
 - **AC-M19-21** `[Browser]` + `[Logic]` (AC-M13-01 and 03, AC-M14-27). **It fits.** *Revised 2026-12-23 (the card has moved out of the rail).*
   - *Revised 2026-12-23 (onboarding review; the user agreed):* the rules and places don't change, and also cover the new texts: "The road folded at its joints…", "Join the tops so…" (also with a hint open), both "start at {n}" texts (with the line about Clear), and both `done` texts beside the result. By touch, Skip is at least 44 × 44 px wherever it shows. With four or eight road pieces, no new text is longer than the `forces` text.
   - At 1280 × 720 and 1024 × 768, the welcome card and every step's text are fully visible and inside the screen, beside a result too.

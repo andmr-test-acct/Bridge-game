@@ -26,7 +26,7 @@ import { contains, layout, overlaps, analysisM13, labelsM13, type Rect } from '.
 import { compareM9b } from '../../support/hook-m09-amend';
 import { focus } from '../../support/hook-m09';
 import { diagnosisFixture, type FixtureName } from '../../support/diagnosis';
-import { failFixture, openExplain } from '../../support/explain';
+import { failFixture, openForces } from '../../support/explain';
 import { revealTo, showGuide, storage } from '../../support/help';
 import { startLevelById } from '../../support/level-by-id';
 import { openApp, useDesign } from '../../support/loop';
@@ -123,13 +123,12 @@ test('AC-M13-16: the mode applies to the compare view and lasts the session acro
 
 async function seeIt(page: Page, name: FixtureName) {
   const { fx } = await failFixture(page, build.url(), name);
-  await openExplain(page);
-  await byTestId(page, 'card-see-it').click();
+  await openForces(page); // M23 revision: was Explain, then See it
   await expect(byTestId(page, 'result-panel')).toBeHidden();
   return fx;
 }
 
-test('AC-M13-17: after See it the camera frames the focus and the free body diagram’s joint, at least 4 m wide, filling at most half the free width; autoFrame is off', async ({ page }) => {
+test('AC-M13-17: after Open Force Analysis the camera frames the focus and the free body diagram’s joint, at least 4 m wide, filling at most half the free width; autoFrame is off', async ({ page }) => {
   const fx = await seeIt(page, 'long-wood-strut');
   const f = (await focus(page))!;
   const a = await analysisM13(page);

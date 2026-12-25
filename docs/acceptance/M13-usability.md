@@ -70,6 +70,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Layout: fixed places for panels
 - **AC-M13-01** `[Browser]` (§2, decision 6; brief §0). **Every panel has a fixed place.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* the right rail has nothing in it; the strip of Help me fix it is in the bottom band (AC-M23-41).
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* the result panel is at most 680 px wide (AC-M20-34). From the start of a test until you're back in Build, the top bar is one row high (AC-M20-29).
   - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* in the top bar, the title comes after Levels and the HUD sits under Test (AC-M20-17). The top bar is at most 96 px with compact rows, and 104 px with touch at any width (AC-M20-19).
   - *Revised 2026-12-07 (the user's agreement, from M13b's CI run):* the result panel in the bottom band may be up to 720 px wide (was 560 px in the build), so its text and buttons fit the band with the test font; it stays between the rails.
@@ -213,6 +214,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - AC-M7-14's longest run becomes 3,720 frames: a 60 s timeout plus 2 s.
   - **The simulation and `SimResult` don't change:** frames 0 to `resultFrame` are bit-for-bit as before (AC-M7-02).
 - **AC-M13-13** `[Browser]` (decision 7; audit #4; revises AC-M7-07's "the run's last frame"). **The scene shows the moment of failure behind the result panel.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* on Where, the scene also shows an outline (AC-M23-45).
   - When the result panel appears, the scene behind it shows this frame (`getResultScene()`):
     - **after a failure mark** (`kind: 'failure'`): the moment of failure, frame b − 1 of the first break (decision 1). It has M7's highlight: the halo on the failed member, its joints ringed, and the vehicles where they were;
     - **after a vehicle left the road with nothing broken** (`'left-road'`): the frame at `SimResult.leftRoad.time`;
@@ -221,6 +223,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Leaving the replay for the result panel shows that same frame again.
   - The camera doesn't move. The failed member or anchor lies inside the free scene rectangle, not under the bottom band. If it would be under the band, the camera shifts up by the least amount needed.
 - **AC-M13-14** `[Browser]` (audit #10; revises AC-M6-13's button order and AC-M9-13's layout). **The result panel points you forward.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* after a loss Help me fix it is the main button. The one-row form beside Explain is gone (AC-M23-40, 41).
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* the button reads "Next level: {name}" (AC-M20-33).
   - **After a pass with a next level:** **Next level** (`result-next`) is the main button. It's first in the row, has the `primary` class and has keyboard focus, so Enter goes to the next level. **Back to build** comes second and isn't primary.
   - **Otherwise**, **Back to build** is the main button, as before.
@@ -244,6 +247,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - *Revised 2026-12-08 (M13e build; the user agreed):* the overload note ("N overloaded (drawn thick)") is its own span, `analysis-overloaded`, beside `analysis-scale`, so the scale label reads exactly as above in both modes. "For the session" means until the page reloads: the mode lives in memory only. The third test unlocks Soft ground before it sets the mode, because the unlock helper reloads the page.
   - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* "% of capacity" is the default, and one line explains the mode that's on (AC-M19-14).
 - **AC-M13-17** `[Browser]` (audit #9 and §5; revises AC-M9-14). **See it zooms in, and its labels don't pile up.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* this is Open Force Analysis now (AC-M23-45).
   - **The zoom:** after See it, the camera frames the focus (the member, anchor, joints, gap line or point) together with the free body diagram's joint. They sit inside the free scene rectangle, with their box (at least 4 m wide) filling at most half its width, within the zoom limits. `autoFrame` is then false, so opening panels doesn't undo the zoom.
   - **The labels:** in a free body diagram, no two force labels (the kN values) overlap, and no force label overlaps an ID label (AC-M4-23). That's checked through `getDrawnLabels()`'s boxes, on the starter levels' See it targets. Labels move outwards along their arrows to make room.
   - *Noted 2026-12-08 (M13e build; the user agreed):* the built zoom box fills about 40% of the free width. `frameRequest` replaces `game.centreCamera`.
@@ -263,6 +267,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Explanations
 - **AC-M13-19** `[Logic]` + `[Browser]` (decision 17; revises AC-M9-10). **Cards lead with plain words.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* the plain leads and the physics stay, on the step Why. The titles are new (AC-M23-46), and the fixes go, the cable one included (AC-M23-42, 43).
   - **The new parts:** each card's **Why** (`card-why`) is a plain lead of at most 3 sentences, each at most 25 words. **The physics** (`card-physics-toggle`, collapsed by default for every new card) opens `card-physics`, which holds the card's previous Why text unchanged.
   - **The plain lead uses none of these words** (ignoring case): chord, ∝, moment, ÷, compression, tension, utilisation, capacity, kN, strut. AC-M9-10's key phrases ("∝ 1/L²", "÷ depth", "only pull" and so on) now appear in **The physics**, and its tests move there.
   - "What happened", the fixes and See it are unchanged (AC-M9-11), apart from the level-aware fix below.
@@ -296,6 +301,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - *Probed 2026-12-01, not reproduced:* about a dozen hand-made no-cable designs on Cable stays (a deck with a truss below or above it, wood or steel, 0.5 to 3 m deep, and the reference with its four cables removed) gave `buckling` or `mechanism`, never `bottom-chord-tension` or `deck-overload`. So the level 6 confusion couldn't be rebuilt from the audit's description. The fix text appears whenever one of those two cards does, so the criterion stands; whether it helps on level 6 is for the play-test to confirm (and the user's own level 6 design would settle it).
   - Tests check every row's text exactly, the forbidden-word rule, the sentence limits, the toggle, and that `physics` equals the M9 text.
 - **AC-M13-20** `[Logic]` (audit #3; revises AC-M9-07). **A deck that isn't Road gets its own card.**
+  - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* its title is "Wheels only roll on road", and its fixes go (AC-M23-42, 46).
   - `vehicle-left-road` gains the variant `not-road`, tried before `gap`. It matches when a gap or a short road end is covered by members of other materials lying along the road. "Along the road" means both of a member's ends are within 0.1 m of the straight line from `road.start` to `road.end`, and together those members cover at least half the gap's length.
   - **"What happened"**: "The road isn't continuous: from x = {a} m to x = {b} m your deck is {material}, and wheels only roll on Road, so the {vehicle} {fell into the gap | was left hanging off the edge}."
   - **The fixes:** "Build the deck from Road, then hold it up with {material}." and "Select each deck piece and switch it to Road."

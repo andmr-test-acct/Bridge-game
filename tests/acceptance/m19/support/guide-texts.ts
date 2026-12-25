@@ -48,7 +48,7 @@ export const TAKE_OUT = 'Take some pieces out, then press Test.';
 
 // Beside a result.
 export const FELL = "It didn't hold. That's normal! Press Back to build.";
-export const CLOSE = 'Close! Press Explain to see which piece gave way.';
+export const CLOSE = 'Close! Press Help me fix it to see what to try.'; // M23 revision
 export const TOO_DEAR = 'It held, but it cost too much. Press Back to build and take some pieces out.';
 export const DONE = 'You built a bridge! Triangles kept it from folding. Press Next level to carry on.';
 /** Guide fixes revision: a bridge that passed without a triangle on every road piece and joined tops. */

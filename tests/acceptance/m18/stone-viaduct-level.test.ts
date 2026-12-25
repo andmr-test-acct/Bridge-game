@@ -240,7 +240,7 @@ describe('AC-M18-19: the wrong attempt (one long arch, no piers)', () => {
     expect(result.failure!.utilisation).toBeLessThan(1.5);
     const card = diagnose({ level, design: d, result, vehicles });
     expect(card.rule).toBe('deck-overload');
-    expect(card.card.title).toBe('The road was overloaded');
+    expect(card.card.title).toBe('The road was doing too much'); // M23 revision
   });
 
   it('AC-M18-19: static against simulation: the static worst case is stable but blames the pulled stone (M52 at about 444%), while the run’s first failure is the road (M11), the card still deck-overload', () => {

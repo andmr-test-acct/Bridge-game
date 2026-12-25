@@ -1,3 +1,4 @@
+// Revised 2026-12-25 (M23, Help me fix it; the user agreed): the offer waits for a third loss in a row.
 // M23 slice 2: the demo's script and what it leaves alone, the offer of a hint, one thing at a time, and the words (AC-M23-12, 13, 15, 16, 17).
 // Contract: the end of support/game.ts.
 import { describe, expect, it } from 'vitest';
@@ -222,13 +223,16 @@ describe('AC-M23-16: the offer of a hint', () => {
     const g = on(RIVER, seenCard(RIVER));
     lose(g.game);
     expect(g.game.offerShown, 'one').toBe(false);
+    lose(g.game);
+    expect(g.game.offerShown, 'two').toBe(false); // M23 revision
     run(g.game, roadOnly(kept(RIVER)));
     expect(g.game.offerShown, 'not beside the result').toBe(false);
     g.game.leaveResult('back');
-    expect(g.game.offerShown, 'two').toBe(true);
+    expect(g.game.offerShown, 'three').toBe(true);
     expect([g.game.hintsRevealed(), g.game.visitAssisted], 'it reveals nothing and isn’t a hint').toEqual([0, false]);
     g.game.closeOffer();
     expect(g.game.offerShown).toBe(false);
+    lose(g.game);
     lose(g.game);
     lose(g.game);
     expect(g.game.offerShown, 'at most once a level').toBe(false);
@@ -236,17 +240,20 @@ describe('AC-M23-16: the offer of a hint', () => {
     open(g.game, RIVER);
     lose(g.game);
     lose(g.game);
+    lose(g.game);
     expect(g.game.offerShown, 'nor on the next visit').toBe(false);
   });
 
-  it('AC-M23-16: two losses on different levels aren’t in a row on one', () => {
+  it('AC-M23-16: losses on different levels aren’t in a row on one', () => {
     const { game } = on(RIVER, { levels: { [GAP]: savedRecord(1, null), 'stronger-stuff': savedRecord(0, null), 'soft-ground': savedRecord(1, null) }, stored: { [SEEN_KEY]: `demo,${RIVER},stronger-stuff` } });
+    lose(game);
     lose(game);
     open(game, 'stronger-stuff');
     lose(game, 'stronger-stuff');
+    lose(game, 'stronger-stuff');
     expect(game.offerShown).toBe(false);
     lose(game, 'stronger-stuff');
-    expect(game.offerShown, 'fixture check: the second one there').toBe(true);
+    expect(game.offerShown, 'fixture check: the third one there').toBe(true);
   });
 
   it('AC-M23-16: after three minutes in Build without a test; a test starts the count again', () => {
@@ -302,22 +309,25 @@ describe('AC-M23-16: the offer of a hint', () => {
     const g = on(RIVER, seenCard(RIVER));
     lose(g.game);
     lose(g.game);
+    lose(g.game);
     expect(g.game.offerShown, 'fixture check').toBe(true);
     g.game.revealHint();
     expect([g.game.offerShown, g.game.hintsRevealed()]).toEqual([false, 1]);
-    const twoLosses = (setup: Setup) => {
+    const threeLosses = (setup: Setup) => {
       const { game } = on(RIVER, setup);
+      lose(game);
       lose(game);
       lose(game);
       return game.offerShown;
     };
-    expect(twoLosses({ levels: { 'soft-ground': savedRecord(1, null, null, 1) }, ...seenCard(RIVER) }), 'a hint on Soft ground, long ago').toBe(false);
-    expect(twoLosses(seenCard(RIVER, ',hint-offer:soft-ground')), 'offered on another level').toBe(true);
-    expect(twoLosses(seenCard(RIVER, `,hint-offer:${RIVER}`)), 'offered here before').toBe(false);
+    expect(threeLosses({ levels: { 'soft-ground': savedRecord(1, null, null, 1) }, ...seenCard(RIVER) }), 'a hint on Soft ground, long ago').toBe(false);
+    expect(threeLosses(seenCard(RIVER, ',hint-offer:soft-ground')), 'offered on another level').toBe(true);
+    expect(threeLosses(seenCard(RIVER, `,hint-offer:${RIVER}`)), 'offered here before').toBe(false);
   });
 
   it('AC-M23-16: not on First crossing while its guide is on, not on a level you’ve passed, not in the sandbox', () => {
     const first = on('first-crossing').game;
+    lose(first, 'first-crossing');
     lose(first, 'first-crossing');
     lose(first, 'first-crossing');
     build(first, 200);
@@ -326,9 +336,11 @@ describe('AC-M23-16: the offer of a hint', () => {
     skipped.askTour(false);
     lose(skipped, 'first-crossing');
     lose(skipped, 'first-crossing');
+    lose(skipped, 'first-crossing');
     expect(skipped.offerShown, 'the guide skipped').toBe(true);
 
     const passed = on(RIVER, { levels: { [RIVER]: savedRecord(1, null) } }).game;
+    lose(passed);
     lose(passed);
     lose(passed);
     build(passed, 200);
@@ -367,7 +379,7 @@ describe('AC-M23-17: one thing at a time', () => {
     game.setHelp(false);
     expect(showing(game), 'closed by Help').toEqual([]);
 
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 3; i++) {
       run(game, roadOnly(kept('soft-ground')));
       game.leaveResult('back');
     }
@@ -382,7 +394,7 @@ describe('AC-M23-17: one thing at a time', () => {
     const { game } = on(GAP);
     piece(game, { x: 0, y: 0 }, { x: 1, y: -1 });
     expect(showing(game), 'building below while the demo plays').toEqual(['demo']);
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 3; i++) {
       run(game, roadOnly(kept(GAP)));
       game.leaveResult('back');
     }

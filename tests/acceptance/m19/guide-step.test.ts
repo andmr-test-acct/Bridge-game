@@ -17,7 +17,7 @@
 //                              // Guide fixes revision: `fell`: a vehicle fell and no piece or anchor broke; left out, false
 //     export interface GuideNow {
 //       result?: boolean;                            // that test's result panel is up
-//       explain?: boolean;                           // Explain is open
+//       fix?: boolean;                               // Help me fix it is open (M23 revision: was `explain`)
 //       analysing?: boolean;                         // Force Analysis is open
 //       wood?: boolean;                              // the Build tool is on, with Wood
 //       offBuild?: boolean;                          // the Build tool isn't on (Select or Erase), whatever material is chosen
@@ -275,7 +275,7 @@ describe('AC-M19-17: beside a result, and back in Build', () => {
 
   it('AC-M19-17: a fall says "It didn’t hold" and points at Back to build, whatever the building step', () => {
     for (const d of [ROAD_ONLY, ONE, LOOSE, EMPTY, keep(ROAD_ONLY, ['M1'])]) {
-      for (const now of [RESULT, { result: true, explain: true }, { result: true, wood: true }]) {
+      for (const now of [RESULT, { result: true, fix: true }, { result: true, wood: true }]) {
         const s = step(d, failed(d), false, now);
         expectStep(s, 'fell', null, FELL);
         expect(s.outline).toEqual(['result-back']);
@@ -284,11 +284,11 @@ describe('AC-M19-17: beside a result, and back in Build', () => {
     }
   });
 
-  it('AC-M19-17: a stable bridge that fails says "Close!", pointing at Explain, then Back to build once Explain is open', () => {
+  it('AC-M19-17: a stable bridge that fails says "Close!", pointing at Help me fix it, then at its Back to build', () => {
     for (const inspected of [false, true]) {
       expectStep(step(HALF, failed(HALF), inspected, RESULT), 'close', null, CLOSE);
-      expect(step(HALF, failed(HALF), inspected, RESULT).outline).toEqual(['result-explain']);
-      expect(step(HALF, failed(HALF), inspected, { result: true, explain: true }).outline).toEqual(['result-back']);
+      expect(step(HALF, failed(HALF), inspected, RESULT).outline).toEqual(['result-fix']); // M23 revision
+      expect(step(HALF, failed(HALF), inspected, { result: true, fix: true }).outline).toEqual(['fix-back']); // M23 revision
     }
   });
 
@@ -296,7 +296,7 @@ describe('AC-M19-17: beside a result, and back in Build', () => {
     for (const inspected of [false, true]) {
       const s = step(HALF, failed(HALF), inspected);
       expectStep(s, 'retest', 6, GAVE_WAY);
-      expect(s.outline, 'Explain isn’t there in Build').toEqual(['test-start']);
+      expect(s.outline, 'Help me fix it isn’t there in Build').toEqual(['test-start']);
     }
     for (const tested of [ROAD_ONLY, LOOSE, HALF]) {
       expectStep(step(REF, failed(tested)), 'forces', 5, FORCES);

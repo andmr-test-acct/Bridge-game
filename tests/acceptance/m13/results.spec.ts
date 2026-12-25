@@ -1,3 +1,5 @@
+// Revised 2026-12-25 (M23, Help me fix it; the user agreed): after a loss Help me fix it is the main button, in Explain's place; the
+// result's one-row form is gone, as the strip takes the panel's place.
 import { openFreeBuild } from '../../support/free-build';
 // Revised 2026-12-08 for AC-M14-33: the level-select key line's "◐" is a star-half icon (an svg), so the text reads "Earned with help: pass on your own to fill it in.".
 // M13 acceptance: the level's number and name (AC-M13-04), the result panel points you forward (AC-M13-14), and stars
@@ -7,15 +9,14 @@ import { openFreeBuild } from '../../support/free-build';
 //   "level-title" in the top bar: "Level {n} · {name}" (n is the position in the pack), "Sandbox", or a custom level's
 //   name. "result-title" holds "result-level" (the same text) and "result-status": "Passed!", "Not passed", or
 //   "Not passed — over budget by $X". After a pass with a next level, "result-next" is first, has the class `primary`
-//   and keyboard focus (Enter goes to the next level), and "result-back" comes second, not primary; otherwise
-//   "result-back" is primary. "result-explain" is an ordinary button in the row; after a loss the order is Back to build,
-//   Explain, Replay, Level select. With the explanation open the panel is compact (data-compact="true": title, stars and
-//   buttons only). A semi-solid star is half-filled within its own box, accessible name "star earned with help";
+//   and keyboard focus (Enter goes to the next level), and "result-back" comes second, not primary; after a loss
+//   "result-fix" is primary, and the order is Back to build, Help me fix it, Replay, Level select; otherwise "result-back" is.
+//   With the strip open the panel is hidden. A semi-solid star is half-filled within its own box, accessible name "star earned with help";
 //   "level-select-key" reads "◐ Earned with help: pass on your own to fill it in." when a tile has one; a tile never
 //   passed shows "Not played yet" (data-stars "0"); after a loss there's no star row.
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, loadFixture, openLevel, useTestBuild } from '../../support/game';
-import { openExplain } from '../../support/explain';
+import { openFix } from '../../support/explain';
 import { loadSolution } from '../../support/help';
 import { bundledLevelJson, startLevelById } from '../../support/level-by-id';
 import { openApp, result, runTest, screen, useDesign } from '../../support/loop';
@@ -89,42 +90,37 @@ test('AC-M13-14: after a pass with a next level, Next level is first, primary an
   expect(await page.evaluate(() => window.__bridgeTest!.getLevel().id)).toBe('wider-gap');
 });
 
-test('AC-M13-14: otherwise Back to build is the main button; after a loss the row is Back to build, Explain, Replay, Level select, with Explain an ordinary button', async ({ page }) => {
+test('AC-M13-14: after a loss the row is Back to build, Help me fix it, Replay, Level select, with Help me fix it the main button, the size of the others', async ({ page }) => {
   await openApp(page, build.url());
   await startLevelById(page, 'first-crossing');
   await useDesign(page, EMPTY);
   await runTest(page);
-  expect(await rowOrder(page)).toEqual(['result-back', 'result-explain', 'result-replay', 'result-levels']);
-  await expect(byTestId(page, 'result-back')).toHaveClass(/\bprimary\b/);
-  const ex = (await byTestId(page, 'result-explain').boundingBox())!;
+  expect(await rowOrder(page)).toEqual(['result-back', 'result-fix', 'result-replay', 'result-levels']);
+  await expect(byTestId(page, 'result-fix')).toHaveClass(/\bprimary\b/);
+  await expect(byTestId(page, 'result-back')).not.toHaveClass(/\bprimary\b/);
+  const fix = (await byTestId(page, 'result-fix').boundingBox())!;
   const back = (await byTestId(page, 'result-back').boundingBox())!;
   const panel = (await byTestId(page, 'result-panel').boundingBox())!;
-  expect(Math.abs(ex.height - back.height), 'the size of the others').toBeLessThanOrEqual(1);
-  expect(Math.abs(ex.y - back.y), 'in the same row').toBeLessThanOrEqual(1);
-  expect(ex.width, 'not a full-width box').toBeLessThan(panel.width / 2);
+  expect(Math.abs(fix.height - back.height), 'the size of the others').toBeLessThanOrEqual(1);
+  expect(Math.abs(fix.y - back.y), 'in the same row').toBeLessThanOrEqual(1);
+  expect(fix.width, 'not a full-width box').toBeLessThan(panel.width / 2);
   await page.keyboard.press('Escape');
   expect(await result(page), 'Esc is still Back to build').toBeNull();
 });
 
-test('AC-M13-14: while the explanation is open the panel is one compact row: title, stars and buttons; it goes back to full when it closes', async ({ page }) => {
+// M23 revision: was "while the explanation is open the panel is one compact row".
+test('AC-M13-14: while Help me fix it is open the result panel is hidden; it comes back whole when it closes', async ({ page }) => {
   await openApp(page, build.url());
   await startLevelById(page, 'first-crossing');
   await useDesign(page, EMPTY);
   await runTest(page);
   const panel = byTestId(page, 'result-panel');
-  await expect(panel).not.toHaveAttribute('data-compact', 'true');
-  await openExplain(page);
-  await expect(panel).toHaveAttribute('data-compact', 'true');
-  for (const id of ['result-cost', 'result-thresholds', 'failure-banner', 'result-assisted', 'result-hints']) await expect(byTestId(page, id), `${id} hidden`).toBeHidden();
-  await expect(byTestId(page, 'result-title')).toBeVisible();
-  const buttons = await page.locator('[data-testid="result-panel"] button').all();
-  const tops = new Set<number>();
-  for (const b of buttons) if (await b.isVisible()) tops.add(Math.round((await b.boundingBox())!.y));
-  const t = (await byTestId(page, 'result-title').boundingBox())!;
-  expect(tops.size, 'the buttons in one row').toBe(1);
-  expect(Math.abs([...tops][0] - t.y), 'beside the title').toBeLessThanOrEqual(t.height);
-  await byTestId(page, 'card-close').click();
-  await expect(panel).not.toHaveAttribute('data-compact', 'true');
+  const whole = await panel.innerText();
+  await openFix(page);
+  await expect(panel).toBeHidden();
+  await byTestId(page, 'fix-close').click();
+  await expect(panel).toBeVisible();
+  expect(await panel.innerText()).toBe(whole);
   await expect(byTestId(page, 'failure-banner')).toBeVisible();
 });
 

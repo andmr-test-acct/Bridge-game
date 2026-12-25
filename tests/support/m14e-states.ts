@@ -21,9 +21,9 @@
 //   Session B (the failed fixture long-wood-strut):
 //     result-fail       the result panel after a loss, with the failure banner
 //     replay-fail       the replay of the loss (replay-jump-failure shows)
-//     explain           the explanation open (the result panel compact)
-//     explain-open      the same with "The physics" section open
-//     see-it            after "See it": the message toast
+//     fix               Help me fix it open, on Try this
+//     fix-physics       the same on Why, with The physics open
+//     fix-forces    after "See it": the message toast
 //   Session C (saved progress with a semi-solid star, most levels locked):
 //     menu, level-select
 //
@@ -33,7 +33,7 @@ import { expect, type Page } from '@playwright/test';
 import { fastForwardUntil } from './clock';
 import { byTestId, clickAt, loadFixture } from './game';
 import { revealTo } from './help';
-import { failFixture, openExplain } from './explain';
+import { failFixture, openFix } from './explain';
 import { LAPTOP, type Rect } from './hook-m13';
 import { bundledLevelJson } from './level-by-id';
 import { openApp, useDesign } from './loop';
@@ -66,7 +66,7 @@ export const [V_LAPTOP, V_1024, V_IPAD] = VIEWPORTS;
 export type StateName =
   | 'build' | 'placing' | 'fa-stable' | 'fa-unstable' | 'clear-dialog' | 'test' | 'result-pass' | 'replay'
   | 'hints' | 'hint-dialog' | 'hints-more' | 'compare' | 'rail-collapsed'
-  | 'result-fail' | 'replay-fail' | 'explain' | 'explain-open' | 'see-it'
+  | 'result-fail' | 'replay-fail' | 'fix' | 'fix-physics' | 'fix-forces'
   | 'menu' | 'level-select';
 
 export type Visit = (state: StateName) => Promise<void>;
@@ -145,7 +145,7 @@ export async function walkFirstCrossing(page: Page, url: string, size: { width: 
   await byTestId(page, 'left-rail-toggle').click();
 }
 
-/** Session B: a failed test, its replay, the explanation and See it. */
+/** Session B: a failed test, its replay, Help me fix it and Open Force Analysis. M23 revision: was Explain and See it. */
 export async function walkFailure(page: Page, url: string, size: { width: number; height: number }, visit: Visit): Promise<void> {
   await failFixture(page, url, 'long-wood-strut', size);
   await expect(byTestId(page, 'failure-banner')).toBeVisible();
@@ -156,14 +156,16 @@ export async function walkFailure(page: Page, url: string, size: { width: number
   await visit('replay-fail');
   await byTestId(page, 'replay-close').click();
   await expect(byTestId(page, 'result-panel')).toBeVisible();
-  await openExplain(page);
-  await visit('explain');
-  await byTestId(page, 'card-physics-toggle').click();
-  await expect(byTestId(page, 'card-physics-toggle')).toHaveAttribute('aria-expanded', 'true');
-  await visit('explain-open');
-  await byTestId(page, 'card-see-it').click();
+  await openFix(page);
+  await visit('fix');
+  await byTestId(page, 'fix-why').click();
+  await byTestId(page, 'fix-more').click();
+  await expect(byTestId(page, 'fix-physics')).toBeVisible();
+  await visit('fix-physics');
+  await byTestId(page, 'fix-where').click();
+  await byTestId(page, 'fix-more').click();
   await expect(byTestId(page, 'message')).toBeVisible();
-  await visit('see-it');
+  await visit('fix-forces');
 }
 
 /** The saved progress of Session C: a semi-solid star on First crossing, the later levels locked. */
@@ -188,7 +190,7 @@ export async function walkScreens(page: Page, url: string, size: { width: number
 /** All three sessions, in order. `only` limits the walk to those that hold a wanted state. */
 export async function walkAll(page: Page, url: string, size: { width: number; height: number }, visit: Visit, only?: readonly StateName[]): Promise<void> {
   const A: StateName[] = ['build', 'placing', 'fa-stable', 'fa-unstable', 'clear-dialog', 'test', 'result-pass', 'replay', 'hint-dialog', 'hints', 'hints-more', 'compare', 'rail-collapsed'];
-  const B: StateName[] = ['result-fail', 'replay-fail', 'explain', 'explain-open', 'see-it'];
+  const B: StateName[] = ['result-fail', 'replay-fail', 'fix', 'fix-physics', 'fix-forces'];
   const C: StateName[] = ['menu', 'level-select'];
   const wants = (xs: StateName[]) => !only || xs.some((x) => only.includes(x));
   const v: Visit = async (s) => {

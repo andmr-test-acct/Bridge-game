@@ -23,7 +23,7 @@ import { hints } from '../../support/hook-m08';
 import { helpLevel, hexToRgb, money, nextFrame, pixelAt, referenceCost, revealTo, showGuide, starter, storage } from '../../support/help';
 import { openApp, runTest, startLevel, useDesign } from '../../support/loop';
 import { diagnosisFixture } from '../../support/diagnosis';
-import { openExplain, overlap, panel } from '../../support/explain';
+import { openFix, panel } from '../../support/explain';
 
 const build = useTestBuild();
 const item4 = (page: Page) => byTestId(page, 'hint-panel').locator('[data-testid="hint-item"][data-index="4"]');
@@ -396,19 +396,18 @@ test('AC-M9-17: the compare view closes when you start a test, leave the level, 
   expect(await compare(page)).toBeNull();
 });
 
-test('AC-M9-17: with the explanation panel open, the split uses the width left of it', async ({ page }) => {
+// M23 revision: was "with the explanation panel open, the split uses the width left of it": the strip never stays open in Build (AC-M23-41).
+test('AC-M9-17: after Help me fix it, the split has the whole width beside the hints', async ({ page }) => {
   test.setTimeout(90_000);
   await openApp(page, build.url());
   await startLevel(page, 1);
   await useDesign(page, { schemaVersion: 1, joints: [], members: [] });
   expect((await runTest(page)).passed).toBe(false);
-  await openExplain(page);
-  await byTestId(page, 'result-back').click(); // decision 15: back in Build the panel stays open
-  await expect(panel(page)).toBeVisible();
+  await openFix(page);
+  await byTestId(page, 'fix-back').click();
+  await expect(panel(page)).toBeHidden();
   await revealTo(page, 4);
   await openCompare(page);
   const view = (await byTestId(page, 'compare-view').boundingBox())!;
-  const side = (await panel(page).boundingBox())!;
-  expect(overlap(view, side), 'the split doesn’t go under the panel').toBe(false);
-  expect(view.x + view.width).toBeLessThanOrEqual(side.x + 0.5);
+  expect(view.x + view.width, 'to the right edge').toBeGreaterThanOrEqual(page.viewportSize()!.width - 1);
 });
