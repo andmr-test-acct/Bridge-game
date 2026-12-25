@@ -22,7 +22,7 @@ The user likes all three of the study's. **Their worry is B and C: how they affe
 *Changed 2026-12-25 by the user:* **"if needed, you can make a simplifying assumption that we will never show more than 4 materials at any given point. If that makes the UI design easier, record that as an assumption."**
 - Design each layout for four. Try five once in each, on both sizes, say whether it fits, and keep one picture of it.
 - If the recommended layout needs the assumption, record it at the top of `options.md`, with what it saves. If none does, don't use it.
-- **Its cost:** a sandbox copy of a stone level shows five today (AC-M22-09, approved). Say how it could keep to four there, and what happens to a saved bridge that uses all five. The user decides, with the sandbox's team.
+- **Its cost:** a sandbox copy of a stone level shows five today (AC-M22-09, approved). Say how it could keep to four there. *Saved bridges are left out of this decision for now (the user, 2026-12-25).* The user decides, with the sandbox's team.
 
 *What the brief said before, for the facts:*
 **Five materials:** Road, Wood, Steel, Cable and Stone. It's real: a sandbox copy of the Stone arch or the Stone viaduct shows all five (`docs/acceptance/M22-sandbox-integration.md`), with the **vehicle picker, Speed and no budget** beside them. Show every layout in it, on **both sizes**: while building, with a piece picked (the prices of a swap on all five), and with Force Analysis open. Main levels always show four buttons, so four is the normal state, not three as in the study.
