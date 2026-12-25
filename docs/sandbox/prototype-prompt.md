@@ -50,7 +50,7 @@ Write it the way you'd write the real build: real code, the agreed module bounda
 ## Rules
 - Touch only what phase 1 needs. Don't change existing behaviour outside it.
 - **Never commit `node_modules`** (it's a symlink in some checkouts; check `git status` before every commit).
-- Don't write acceptance tests: criteria come after this measurement. Run `npm run test:unit` once at the end and report the result, but don't spend long fixing failures in a throwaway.
+- Don't write acceptance tests: criteria come after this measurement. Run `npm test` (unit and integration) once at the end and report the result, but don't spend long fixing failures in a throwaway.
 - Save and push as you go.
 
 ## Measure and report
