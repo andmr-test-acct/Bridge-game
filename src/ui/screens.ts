@@ -9,11 +9,11 @@ import { levelTitle } from './level-title';
 import { setText } from './set-text';
 import { storageNotice } from './storage-notice';
 import { badge } from './badge';
-import { button, el, mountOpening } from './opening';
+import { button, el } from './dom';
+import { mountOpening } from './opening';
+import { money } from '../scoring/best';
 import { iconise, setLabel } from './chrome';
 import { mountLevelSelect, starElements } from './level-select';
-
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
 /** Each earned star pops in: scale 0.3 to 1.15 to 1 and opacity 0 to 1 over 120 ms, k x 120 ms after the panel opens (AC-M14-37). */
 function popIn(stars: readonly HTMLElement[]): void {

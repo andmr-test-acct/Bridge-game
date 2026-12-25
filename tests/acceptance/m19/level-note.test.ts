@@ -26,8 +26,7 @@ describe('AC-M19-03: the level note and the hints teach selling with the Erase t
     const level = byId(LEVELS, id);
     expect(level.riverbed, 'fixture check: a riverbed').toBeDefined();
     expect(levelNoteText(level)).toBe(
-      `${level.description} Piers cost more in deeper water: $1,400, plus $500 for each metre of water. To buy a pier, tap or click its price tag, or its outline in the water. ` +
-        `To sell it, tap it with the Erase tool, or tap it again in the water. ${JOINT_AT_TOP}`,
+      `${level.description} Piers cost more in deeper water. To sell one, click it with Erase.`, // M23 revision (AC-M23-03)
     );
   });
 

@@ -44,9 +44,9 @@ const stable = (v: unknown): string =>
       : JSON.stringify(v);
 
 describe('AC-M19-10: the ten main levels’ hints are in plain English', () => {
-  it('AC-M19-10: (fixture check) the approved wording covers exactly the ten main levels and three descriptions', () => {
+  it('AC-M19-10: (fixture check) the approved wording covers exactly the ten main levels and two descriptions', () => {
     expect(IDS.sort()).toEqual(raws.map((l) => l.id).sort());
-    expect(Object.keys(wording.descriptions).sort()).toEqual(['first-crossing', 'soft-ground', 'wider-gap']);
+    expect(Object.keys(wording.descriptions).sort()).toEqual(['first-crossing', 'wider-gap']); // M23 revision: Soft ground's is in tests/fixtures/m23/words.json (AC-M23-03)
   });
 
   for (const id of IDS) {
@@ -65,7 +65,7 @@ describe('AC-M19-10: the ten main levels’ hints are in plain English', () => {
     });
   }
 
-  it('AC-M19-10: the three level descriptions read as approved', () => {
+  it('AC-M19-10: these level descriptions read as approved', () => {
     for (const [id, text] of Object.entries(wording.descriptions)) expect(raw(id).description, id).toBe(text);
   });
 

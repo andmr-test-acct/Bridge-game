@@ -110,16 +110,17 @@ test('AC-M6-13: the starting speed and vehicle choice are kept; the sandbox pane
 });
 
 // Revised 2026-12-24 (the remix play-test; the user agreed): the player's sentence is in plain words, without the member's number.
-test('AC-M6-14: a member failure gives the exact plain sentence, with the position matching the failure record', async ({ page }) => {
+test('AC-M6-14: a member failure gives the plain sentence for the piece that broke', async ({ page }) => {
   await openLevel(page, build.url(), { ...loadFixture<Record<string, unknown>>('levels/balance-12m.json'), vehicles: ['truck'] });
   await useDesign(page, fixtureDesign('balance-warren.json')); // wood: the truck breaks it
   const r = await runTest(page);
   expect(r.passed).toBe(false);
   const f = r.failure!;
   expect([f.material, f.mode], 'fixture check').toEqual(['wood', 'buckling']);
-  const expected = `A wood piece was squeezed too hard and buckled when the truck was ${Math.round(f.vehicleXRatio! * 100)}% of the way across.`;
-  expect(r.banner).toBe(expected);
-  await expect(byTestId(page, 'failure-banner')).toHaveText(expected);
+  // Revised 2026-12-25 (the user's play-test: AC-M23-30): which part of the bridge it was, and no figures.
+  const expected = /^(The top of your bridge|One of the slanted pieces) was squeezed too hard and gave way\.$/;
+  expect(r.banner).toMatch(expected);
+  await expect(byTestId(page, 'failure-banner')).toHaveText(r.banner!);
 });
 
 test('AC-M6-14: with nothing broken, the banner says the vehicle fell into the gap or was left hanging off the edge', async ({ page }) => {

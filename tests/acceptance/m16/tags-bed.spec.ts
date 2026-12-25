@@ -47,7 +47,7 @@ for (const view of VIEWS) {
         expect(piers.length, `${where}: fixture check: the slots are drawn`).toBe(id === 'river-crossing' ? 3 : 5);
         for (const p of piers) {
           expect(p.depthTag, `${where} ${p.id}: the second line`).toMatch(/^\d(\.\d)? m of water$/);
-          expect(p.tag, `${where} ${p.id}: the first line`).toMatch(/^Pier \$\d,\d{3}$/);
+          expect(p.tag, `${where} ${p.id}: the first line`).toMatch(/^Buy \$\d,\d{3}$/); // M23 revision (AC-M23-07)
           const b = p.tagBox!;
           expect(b, `${where} ${p.id}: a tag box`).toBeTruthy();
           expect(b.x, `${where} ${p.id}: left edge on screen`).toBeGreaterThanOrEqual(0);

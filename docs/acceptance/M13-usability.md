@@ -86,6 +86,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **The result panel doesn't dim the scene.** It has no backdrop, so the scene behind it stays as bright as in Build. A tap on the scene still counts as Back to build (AC-M6-13).
   - **The compare view (M9)** fills the free scene rectangle, and no panel shows through it.
   - **This revises the placement criteria it touches:** AC-M8-20's "half the canvas in portrait" (portrait is no longer a target, decision 10 of M9), AC-M9-13's "beside the result panel" (now the rails and the band), and AC-M12-13's toolbar layout.
+  - *Revised 2026-12-24 (M23; the user agreed): slice 2 only: the left side panel also holds Help (AC-M23-14).*
 - **AC-M13-02** `[Browser]` (decision 6). **The camera frames the free scene rectangle.**
   - **The free scene rectangle** (`getLayout().freeRect`) is the canvas minus every open region.
   - **Fitting:** when a level opens, when **Fit view** (`fit-view`) is pressed, and in the case below, the camera frames the scene of interest in the free rectangle. All four corners of `sceneBox` lie inside `freeRect`, it's centred within 1 px on its tighter axis, and it uses the largest zoom that fits within the camera's limits (M2).
@@ -166,6 +167,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - The old message, "…isn't attached to the pier: rebuild those members onto the pier", is removed.
   - Selling is unchanged: members attached to the pier go with it (AC-M6-04, AC-M9-24).
   - *Revised 2026-12-16 (M16 pier placement): `m13/editor.test.ts` loads the frozen River crossing (one slot, $1,500).*
+  - *Revised 2026-12-24 (M23; the user agreed): there's also a message when nothing is at the pier's top: "Pier bought. Join your road to its top." (AC-M23-07).*
 - **AC-M13-09** `[Browser]` (audit §4 and §12). **How to sell a pier is taught.**
   - **The level note** for a level with a pier slot reads exactly: "To buy the pier ({price}), tap or click its dashed outline. To sell it, select it with the Select tool and press Delete, or tap it again with the Build tool. A joint you've already built at its top attaches to it when you buy it." This replaces the AC-M6-23 text.
   - **River crossing's hint 1** (level data) ends with "…tap its dashed outline to buy it, and select it and press Delete to sell it." in place of "…tap it again to sell it". This revises AC-M8-11's table. Heavy river's hints are checked for the same wording.
@@ -176,6 +178,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
     - "The pier was sold, with 4 members attached to it. Undo brings them back."
   - *Revised 2026-12-16 (M16 pier placement): 'Sell pier ($1,500)' is checked on the frozen River crossing; on the new rivers Sell names that slot's price (AC-M16-12).*
   - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* the level note reads "…To sell it, tap it with the Erase tool, or tap it again with the Build tool. …". (River crossing's hint 1 was replaced by M16 and doesn't mention selling.) The "Sell pier ($1,500)" label case is dropped (no Delete button). The sold messages stay (AC-M19-03).
+  - *Revised 2026-12-24 (M23; the user agreed): the note says "To sell one, click it with Erase." on a level with a riverbed or several slots.*
 - **AC-M13-10** `[Browser]` (decision 20; revises AC-M8-24). **Clear offers two choices.**
   - **Clear** (`clear-design`) opens `clear-confirm`, which reads exactly:
     - title: "Clear the bridge?";

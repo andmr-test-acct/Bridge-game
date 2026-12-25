@@ -1,14 +1,60 @@
 # Build sessions: how the work is split
 
-## M17a (the engineer's badge and the gap): built on `claude/bridge-m17a-build` (2026-12-24); play-test owed
-- **What:** `engineerCost` in the 13 level files; `src/scoring/engineer.ts` (`hasBadge`, `engineerText`); `Game.engineerLine`; `badge` in `levelList()`; `src/ui/badge.ts` (the rosette), used by `screens.ts` and `level-select.ts`. Both agreed patches in `tests/m17-updates/` are applied. M17 is `in-progress`, with AC-M17-34 to 39 on the `built` list.
-- **Size:** 422,671 bytes: +2,584 on `main`'s 420,087 at 77e7819 (limit +3,500).
-- **Judgement calls:** (1) a wrong `engineerCost` fails `validate-levels`, not `loadLevel`: approved M10 and M13 tests lower a level's stars and still load it. (2) The badge's picture is on the page only while it shows. (3) On a damaged save's card with both the badge and the next-level arrow, the badge sits in the picture's corner, so the words keep their room.
-- **Checks (code at 1221a64):** M17: 69 logic and 37 browser tests, the browser ones also with CI's `hintslight`; 832 unit and integration (coverage 81.57%); e2e 20; typecheck, lint, trace; `validate-levels --all-packs`; the panels and cards looked at in three sizes. **M5 to M8, M11, M13, M14, M16, M18 to M21:** M5 to M16 pass; M18 to M21 were still running, with no failure, when this was written (the full CI run on the PR covers them). **Not run:** the Determinism and Calibration workflows (they run on the PR, because the level files change), M2 to M4, M9, M10 (but for two of its files), M12, M15, M22, S1, a real iPad, Safari, a screen reader.
-- **S1's size test (AC-S1-29) now checks only the overall limit,** found by the PR's checks: S1 has merged, so the user's rule for merged slices applies. Whoever builds next does the same for `tests/acceptance/m17/size-m17a.spec.ts`.
-- **Test title fixed (the user agreed, 2026-12-24):** "AC-M17-36: a custom level and the sandbox have no line…" (`tests/acceptance/m17/win-panel.spec.ts`; was "AC-M17-34, 36: …"). CI picks tests by an ID followed directly by a colon, so it was skipped. It checks a part of AC-M17-34 too. Start every title with one ID and a colon.
-- **Left:** the play-test (AC-M17-08) is **owed, not signed off**, on a laptop and a real iPad: earn a gap, then a badge; pass again with a dearer bridge; pass with the shown solution; look at the cards; open an older save. The coordinator chat handles the pull request.
-- **Test cost note:** local test minutes about 35; lost: about 3 (a wrong Playwright argument, then the hidden badge counted by the fit tests); CI wall time: no PR yet; slowest new tests: under 10 s; lesson: put the folder before `--project`, and check a log has a pass count before believing it.
+## M23's play-test fixes: built on `claude/bridge-m23-build` (2026-12-25), in PR #127 (a draft); the user plays them next (AC-M23-32)
+- **What:** AC-M23-20 to 31, at the end of [M23-learn-as-you-play.md](acceptance/M23-learn-as-you-play.md). Tests first (658552d), then the build. New: `src/render/celebration.ts` (what falls, no DOM) and `src/ui/celebration.ts` (its canvas). `Game.badgeCard`, `closeBadge()` and `introRings`; the badge joins the one queue, `Game.news`. `failureLine` in `src/scoring/banner.ts` names the piece from where it is. The demo keeps to one part at a time in `demo-panel.ts`.
+- **Size:** 445,624 bytes: +4,983 on 440,641 (limit 5,000, so **17 spare**). `size-slice2.spec.ts` checks only the overall limit now.
+- **Settled 2026-12-25:** on a world level the real bridge's card waits until the badge's is closed (AC-M18-17; the user agreed). A wood or steel piece lying along the road is "A piece beside the road", and Play again is hidden with Reduce Motion (the coordinator).
+- **`main` merged in** at 360f5c5 (tests and docs only).
+- **Choices made for the user, and what changes them:**
+  1. "Nearly flat" and "upright" mean within 1 in 3. `NEARLY` in `banner.ts`.
+  2. "Above" and "below the road" are measured from your own road, where it rises.
+  3. The badge on the card is 118 px (the mock-up's was 150): bigger, the card covered a piece on The canyon on a laptop.
+  4. With the gap from the engineer's cost, the result's left column is a little wider (44%, not 39.5%), so the line takes two lines, not three.
+  5. Test pressed while level 2's demo is up doesn't use up the card, which you haven't seen yet.
+  6. Undoing the first cable on level 6 brings the rings back.
+  7. A piece started never sells a pier you've bought: a press on that pier's column says "Outside the build area", as before.
+  8. The guide's outline on Next level waits with its last card, until the badge's card is closed.
+- **Known, not changed:** on level 1, a triangle top of your own at 1.5 m beside one of the guide's at 1 m is 2.06 m away, too far for wood. The guide then says to drag them closer, as it already did for tops too far apart.
+- **Checks (2026-12-25):** browser: every milestone but M10 and M11 (level calibration), and all the end-to-end files, on the finished build. Five tests failed only on the old words after a fall (M7, M14's replay bar at three sizes, WF-07); they're revised and pass. After the last changes and the merge of `main`: every logic, unit and integration test (3,115), and the browser tests of M23, M6, M7's frames and end-to-end. 839 unit and integration (coverage 80.57%; CI needs 80); typecheck, lint, trace. The changed screens looked at in three sizes, and with Reduce Motion. **Not run:** the other browser tests again after that merge (it changed only how tests open the sandbox), the Determinism and Calibration workflows (no physics or level changed), a real iPad, Safari, a screen reader.
+- **Left:** the play-test (AC-M23-32), and those of slices 1 and 2.
+
+## M23 slice 1 (unlocks and introductions): built on `claude/bridge-m23-build` (2026-12-24); play-test owed
+- **What:** AC-M23-01 to 10. New: `src/learning/intros.ts` (every card and word, as data), `src/ui/intro-panel.ts` (what shows), `src/ui/dom.ts` (`el` and `button`, which ten files had their own copy of). `Game.news` is the one queue (AC-M23-17): slice 2 adds the demo, the offer and Help to it. `Progress.hasSeen` and `see` keep `bridge-game.seen`. `app.ts`'s `frameNow` moves the view down for a card. M17a's size test checks only the overall limit.
+- **Size:** 430,195 bytes: +7,524 on `main`'s 422,671 at 68d2c25 (limit 9,500). Sharing `dom.ts` saved about 2,400 of it. For slice 2, `BEFORE_SLICE_2` is 430,195.
+- **Applied:** `slice1.patch` and `slice1-tag-words.patch` (the user agreed to the second on 2026-12-24, passed on by the coordinator).
+- **Choices made for the user, and what changes them:**
+  1. Tapping a support while the level's card is up closes the card for good (as AC-M23-17 says for slice 2). `wire()` in `game.ts`.
+  2. No support's card in the sandbox or in Force Analysis. `supportWords` and `news` in `game.ts`.
+  3. The support's card sits on the side away from the gap when there's room. `place()` in `intro-panel.ts`.
+  4. The unlock card takes presses and does nothing with them, so a tap on it doesn't leave the result. Beside it, a tap is still Back to build.
+  5. The pictures have no words or prices in them (the mock-up's steel picture had). `INTROS`.
+  6. River crossing's ring is round the first tag, P2 ($2,150). `rings` in `INTROS`.
+  7. With the keyboard, closing a card puts the focus on "What's new here?", and asking for it puts the focus on the card's button.
+  8. If you've moved the view yourself, a card you ask for doesn't move it.
+  9. The storage notice doesn't make the discovery wait: it can stay up for good, and they don't overlap. `discover()` in `game.ts`.
+- **M23's own tests, timing fixed** (2026-12-24, the coordinator approved it for the user): `delay()` in `s1-unlock.spec.ts` waits until the page has noted when the card showed (it got "NaN ms" about 1 run in 8), and AC-M23-07 in `s1-build.spec.ts` waits for the level's first frame (it failed once in about 30).
+- **Checks:** M23: 64 logic and 20 browser tests, the browser ones also with CI's `hintslight` (only the "NaN" flaw above failed, before its fix); 832 unit and integration (coverage 81.54%); typecheck, lint, trace; `validate-levels`; every card, both unlocks, the discovery, a bought pier and the supports' cards looked at in three sizes; levels 1 to 5 played in order from a new save on the laptop size. The earlier milestones on slice 1 alone (ab7023b: M2, M5 to M22, S1) passed, but for the two "Pier" tests that the tag-word patch has since fixed. **Not run:** the Determinism and Calibration workflows (they run on a pull request), a real iPad, Safari, a screen reader.
+- **Left:** the play-test (AC-M23-11).
+
+## M23 slice 2 (finding the tools): built on the same branch, its own commits after 603f145 (2026-12-24); play-test owed
+- **What:** AC-M23-12 to 18. New: `src/learning/demo.ts` (what the demo shows at each moment, by an editor of its own), `src/ui/demo-panel.ts`, `src/ui/help-panel.ts` (a native dialog). The words, "What the buttons do" and "What you've learned" are in `src/learning/intros.ts`. `Game.news` has Help, the demo and the offer in its queue; `tick`, `touch` and `offerHint` decide when a hint is offered (the numbers are in `OFFER`).
+- **Size:** 440,641 bytes: +10,446 on slice 1's 430,195 (limit 11,000; 554 spare). `size-slice1.spec.ts` now checks only the overall limit (the coordinator approved that for the user).
+- **Waiting:** only the play-tests (AC-M23-11 and 19). `slice2.patch` is applied: AC-M20-25 lets a text name "Hint" (the user agreed, 2026-12-25). The coordinator opens the pull request; the user agreed to one, without merging.
+- **For later:** the user said that the Help button isn't how they want it to work, but to go ahead for now. The coordinator is asking what they'd like.
+- **To leave slice 2 out:** revert its commits; slice 1 stands alone at 603f145.
+- **Choices made for the user, and what changes them:**
+  1. The lines under "What you've learned" (`LEARNED` in `intros.ts`; the user approved them as they are, 2026-12-25): Triangles: "Keep the road from folding". Mirror: "Builds both sides at once". Steel: "Stronger and dearer than wood". Building below: "Prop the road from lower supports". Piers: "Supports you can buy". Cable: "Pulls, but never pushes". Stone: "Strong when it's squeezed".
+  2. For Mirror, Undo and Redo the demo draws the button in its picture with the finger on it, as well as outlining the real one. `draw()` in `demo-panel.ts`.
+  3. The demo's scenery is washed out, as in the compare view, so the bridge stands out.
+  4. The hint offer makes room as a card does: on level 4 on a laptop the view moves down a little, once. `cover` in `layout-dom.ts`.
+  5. Level 2's card moves the view down too, by a few pixels, at 1280 x 720. AC-M23-04 measured only level 4.
+  6. Time in Force Analysis counts towards the three minutes, and the offer then waits until it closes. `tick()` in `game.ts`.
+  7. A bridge that holds but is over budget counts as a failed test. `losses` in `finishTest()`.
+  8. After the demo from Help you're back on the level, not in Help.
+  9. Opening Help keeps a half-placed piece and the selection as they were.
+- **Checks:** M23's 84 logic and 40 browser tests, the browser ones with CI's `hintslight`; the demo, Help on levels 1, 3, 8 and with everything learned, Help folded, and the offer on level 4, looked at in three sizes. All milestones once on 576d189 (32 min): everything passed but AC-M20-25, which passes since `slice2.patch`. 20 end-to-end; 839 unit and integration (coverage 80.91%; CI needs 80); typecheck, lint, trace; `validate-levels` on all 13 levels. **Not run:** the Determinism and Calibration workflows, a real iPad, Safari, a screen reader.
+- **Test cost note (both slices):** local test minutes about 85; lost: about 2 (rings replaced instead of moved); CI wall time: no PR yet; slowest new tests: under 10 s; lesson: move elements when the view moves, don't rebuild them.
+- **Left:** the play-test (AC-M23-19).
 
 ## Start here (2026-12-23): M20b (the Test bar, the win panel and the hint panel) is signed off on the laptop; its PR is opened when the user asks
 - **M20b** (AC-M20-28 to 36 and 38; AC-M20-37 is the user's): branch `claude/bridge-m20b-build`, from `claude/modest-pasteur-46ep1k`. No PR until the user asks (then a draft; push first, let that run start, then mark ready and check the full jobs run; the river descriptions also run Determinism and Calibration).
@@ -22,7 +68,7 @@
   - **Signed off by the user on the laptop 2026-12-24** ("I did the play test and it looks good on laptop. will defer ipad test for later"). Items 9 to 11 of "Manual sign-off" in [M20b-test-and-results.md](acceptance/M20b-test-and-results.md) are owed, on a real iPad. M20 stays `in-progress` until the iPad checks are done.
 - **M20a** is signed off on the laptop and merged (`docs/history/M20a-build.md`; iPad items 8 to 10 owed).
 - **M18b2** is signed off and merged (PR #93). Build record in [M18-real-bridges.md](acceptance/M18-real-bridges.md).
-- **Done:** **M22** (`docs/history/M22-build.md`). **M21** (PR #114; `docs/history/M21-build.md`, iPad check owed). **M20c2** (PR #98; `docs/history/M20c2-build.md`, iPad check owed). **M20c1** (PR #96; `docs/history/M20c1-build.md`, iPad check owed). **M19** and its replay fix (PRs #70, #75, #85, #88, and the guide fixes, #95; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
+- **Done:** **M17a** (PR #126; `docs/history/M17a-build.md`, play-test owed). **M22** (`docs/history/M22-build.md`). **M21** (PR #114; `docs/history/M21-build.md`, iPad check owed). **M20c2** (PR #98; `docs/history/M20c2-build.md`, iPad check owed). **M20c1** (PR #96; `docs/history/M20c1-build.md`, iPad check owed). **M19** and its replay fix (PRs #70, #75, #85, #88, and the guide fixes, #95; records in `docs/history/`), signed off 2026-12-23. Feedback from other players is kept outside M19, in another thread. M18a1, M18a2, M18b1 and M18b3 are built; M18 stays `in-progress`.
 - **Next:**
   1. **M20b's PR**, when asked: the order is in `docs/PLANNING-SESSION.md`.
   2. **M18c** (AC-M18-28 to 32), new hint style from the start. Its tests are not yet written. It needs a new size target, settled when they're planned.

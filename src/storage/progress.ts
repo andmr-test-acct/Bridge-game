@@ -60,6 +60,8 @@ export const GUIDE_KEY = 'bridge-game.guide';
 
 /** The levels whose 0.25 m grid you've been told about (M20a), also outside the progress. */
 export const GRID_KEY = 'bridge-game.grid';
+/** What's new that you've met (M23): the level of each card you've closed, and 'discovery'. Also outside the progress. */
+export const SEEN_KEY = 'bridge-game.seen';
 
 export class Progress {
   /** The storage can be read. */
@@ -92,21 +94,37 @@ export class Progress {
     }
   }
 
-  /** What this page remembers of the grid's message, for when storage refuses. */
-  private gridSeen = '';
+  /** What this page remembers of the two lists of words below, for when storage refuses. */
+  private readonly lists: Record<string, string> = {};
 
-  /** The message a level that opens on 0.25 m has now: the full one first, a reminder at each other level, once each (AC-M20-24). */
-  seeGrid(id: string): '' | 'first' | 'again' {
-    const seen = new Set(`${this.gridSeen},${this.read(GRID_KEY) ?? ''}`.split(',').filter(Boolean));
-    if (seen.has(id)) return '';
-    const kind = seen.size ? 'again' : 'first';
-    this.gridSeen = [...seen, id].join();
+  private list(key: string): Set<string> {
+    return new Set(`${this.lists[key] ?? ''},${this.read(key) ?? ''}`.split(',').filter(Boolean));
+  }
+
+  private addTo(key: string, word: string): void {
+    this.lists[key] = [...this.list(key).add(word)].join();
     try {
-      this.storage?.setItem(GRID_KEY, this.gridSeen);
+      this.storage?.setItem(key, this.lists[key]);
     } catch {
       // full or refused: this page still remembers
     }
-    return kind;
+  }
+
+  /** What's new that you've met (AC-M23-02, AC-M23-09). */
+  hasSeen(what: string): boolean {
+    return this.list(SEEN_KEY).has(what);
+  }
+
+  see(what: string): void {
+    this.addTo(SEEN_KEY, what);
+  }
+
+  /** The message a level that opens on 0.25 m has now: the full one first, a reminder at each other level, once each (AC-M20-24). */
+  seeGrid(id: string): '' | 'first' | 'again' {
+    const seen = this.list(GRID_KEY);
+    if (seen.has(id)) return '';
+    this.addTo(GRID_KEY, id);
+    return seen.size ? 'again' : 'first';
   }
 
   constructor(

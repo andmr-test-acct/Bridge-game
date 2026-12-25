@@ -1,0 +1,197 @@
+diff --git a/tests/acceptance/m13/building.spec.ts b/tests/acceptance/m13/building.spec.ts
+index 89fe436..f8b8e57 100644
+--- a/tests/acceptance/m13/building.spec.ts
++++ b/tests/acceptance/m13/building.spec.ts
+@@ -190,7 +190,7 @@ const AT_TOP = (two: boolean) => ({
+   ],
+ });
+ 
+-test('AC-M13-08: buying the pier over your joints says they’re attached: one joint, several, and nothing when there’s none', async ({ page }) => {
++test('AC-M13-08: buying the pier over your joints says they’re attached: one joint, several, and what to do next when there’s none', async ({ page }) => {
+   await levelOpen(page, 'river-crossing');
+   for (const [d, text] of [
+     [AT_TOP(false), 'Pier bought. Your joint at its top is now attached to it.'],
+@@ -209,7 +209,7 @@ test('AC-M13-08: buying the pier over your joints says they’re attached: one j
+   await page.waitForTimeout(3100); // let the last message go
+   await clickAt(page, { x: 8.3, y: -5 }); // as above (was y: -3)
+   expect(await page.evaluate(() => window.__bridgeTest!.getLevel().pierSlots![0].bought)).toBe(true);
+-  await expect(byTestId(page, 'message')).not.toContainText('Pier bought');
++  await expect(byTestId(page, 'message')).toHaveText('Pier bought. Join your road to its top.'); // M23 revision (AC-M23-07)
+ });
+ 
+ // ---- AC-M13-09 ----
+diff --git a/tests/acceptance/m16/price-rule.test.ts b/tests/acceptance/m16/price-rule.test.ts
+index c9bfe20..32fa690 100644
+--- a/tests/acceptance/m16/price-rule.test.ts
++++ b/tests/acceptance/m16/price-rule.test.ts
+@@ -143,17 +143,15 @@ describe('AC-M16-01: everything that charges a price uses the loaded cost', () =
+ });
+ 
+ describe('AC-M16-01 / AC-M16-08: the level note', () => {
+-  const FIRST = 'Piers cost more in deeper water: $1,400, plus $500 for each metre of water.';
++  const FIRST = 'Piers cost more in deeper water.'; // M23 revision (AC-M23-03): the pier part of the note is shorter; the card and the tags say how to buy
+ 
+-  it('AC-M16-08: several slots priced by depth: the description, then the depth sentence from the constants, then how to buy and sell', () => {
++  it('AC-M16-08: several slots priced by depth: the description, then the depth sentence, then how to sell', () => {
+     const l = bedLevel('river-crossing');
+     const t = note(l);
+     expect(t.startsWith(`${l.description} ${FIRST} `), t).toBe(true);
+-    expect(t).toContain('tap or click its price tag');
+-    expect(t).toContain('To sell it, tap it with the Erase tool, or tap it again in the water.'); // M19a revision
++    expect(t).toContain('To sell one, click it with Erase.'); // M23 revision
+     expect(t).not.toContain('press Delete'); // M19a revision
+-    expect(t).toContain("A joint you've already built at its top attaches to it when you buy it.");
+-    expect(t, 'no price of a single pier').not.toContain('$1,500');
++    expect(t, 'no price at all').not.toContain('$'); // M23 revision
+     expect(t).not.toContain('dashed outline');
+   });
+ 
+@@ -163,7 +161,7 @@ describe('AC-M16-01 / AC-M16-08: the level note', () => {
+     const t = note(loadLevel(raw));
+     expect(t).toContain("Each pier's price is on its tag.");
+     expect(t).not.toContain('Piers cost more in deeper water');
+-    expect(t).toContain('tap or click its price tag');
++    expect(t).toContain('To sell one, click it with Erase.'); // M23 revision
+   });
+ 
+   it('AC-M16-08: a one-slot level without a riverbed keeps today\'s sentence', () => {
+diff --git a/tests/acceptance/m16/tags-bed.spec.ts b/tests/acceptance/m16/tags-bed.spec.ts
+index 2dd7e1c..0bad370 100644
+--- a/tests/acceptance/m16/tags-bed.spec.ts
++++ b/tests/acceptance/m16/tags-bed.spec.ts
+@@ -47,7 +47,7 @@ for (const view of VIEWS) {
+         expect(piers.length, `${where}: fixture check: the slots are drawn`).toBe(id === 'river-crossing' ? 3 : 5);
+         for (const p of piers) {
+           expect(p.depthTag, `${where} ${p.id}: the second line`).toMatch(/^\d(\.\d)? m of water$/);
+-          expect(p.tag, `${where} ${p.id}: the first line`).toMatch(/^Pier \$\d,\d{3}$/);
++          expect(p.tag, `${where} ${p.id}: the first line`).toMatch(/^Buy \$\d,\d{3}$/); // M23 revision (AC-M23-07)
+           const b = p.tagBox!;
+           expect(b, `${where} ${p.id}: a tag box`).toBeTruthy();
+           expect(b.x, `${where} ${p.id}: left edge on screen`).toBeGreaterThanOrEqual(0);
+diff --git a/tests/acceptance/m16/tags.test.ts b/tests/acceptance/m16/tags.test.ts
+index e53a4f2..b82d1e9 100644
+--- a/tests/acceptance/m16/tags.test.ts
++++ b/tests/acceptance/m16/tags.test.ts
+@@ -32,7 +32,7 @@ describe('AC-M16-09: the two lines of the tag', () => {
+       expect(piers.map((p) => p.id), `fixture check: ${id}'s slots`).toEqual(Object.keys(expected[id]));
+       for (const p of piers) {
+         const [price, water] = expected[id][p.id];
+-        expect(p.tag, `${id} ${p.id}`).toBe(`Pier ${money(price)}`);
++        expect(p.tag, `${id} ${p.id}`).toBe(`Buy ${money(price)}`); // M23 revision (AC-M23-07)
+         expect(p.depthTag, `${id} ${p.id}`).toBe(water);
+         expect(p.tagBox, `${id} ${p.id} has a tag box`).not.toBeNull();
+       }
+@@ -47,7 +47,7 @@ describe('AC-M16-09: the two lines of the tag', () => {
+     expect([p2.state, p2.tag, p2.depthTag, p2.tagBox], 'P2 is bought').toEqual(['bought', null, null, null]);
+     for (const id of ['P1', 'P3']) {
+       const p = piers.find((q) => q.id === id)!;
+-      expect([p.state, p.tag, p.tagBox === null], id).toEqual(['slot', id === 'P1' ? 'Pier $3,400' : 'Pier $2,150', false]);
++      expect([p.state, p.tag, p.tagBox === null], id).toEqual(['slot', id === 'P1' ? 'Buy $3,400' : 'Buy $2,150', false]); // M23 revision
+       expect(p.depthTag, id).toBe(id === 'P1' ? '4 m of water' : '1.5 m of water');
+     }
+   });
+@@ -56,7 +56,7 @@ describe('AC-M16-09: the two lines of the tag', () => {
+     const level = parseLevelSpec(JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/levels/m6-valid.json'), 'utf8')));
+     expect(level.riverbed, 'fixture check: no riverbed').toBeUndefined();
+     const piers = piersOf(new Game(level), cameraFor('river-crossing', 'laptop'));
+-    expect(piers.map((p) => [p.id, p.tag, p.depthTag])).toEqual([['P1', 'Pier $1,500', null]]);
++    expect(piers.map((p) => [p.id, p.tag, p.depthTag])).toEqual([['P1', 'Buy $1,500', null]]); // M23 revision
+   });
+ });
+ 
+diff --git a/tests/acceptance/m19/erase-deleting.spec.ts b/tests/acceptance/m19/erase-deleting.spec.ts
+index 1225a92..ba450be 100644
+--- a/tests/acceptance/m19/erase-deleting.spec.ts
++++ b/tests/acceptance/m19/erase-deleting.spec.ts
+@@ -18,7 +18,7 @@ test('AC-M19-03: Delete and Backspace still delete the selection and sell a pier
+   await openWith(page, build.url(), LAPTOP, 'river-crossing', PIER);
+   await expect(byTestId(page, 'tool-erase'), 'Erase is there').toBeVisible();
+   await expect(byTestId(page, 'delete'), 'Delete is not').toHaveCount(0);
+-  await expect(byTestId(page, 'level-note')).toContainText('To sell it, tap it with the Erase tool, or tap it again in the water.');
++  await expect(byTestId(page, 'level-note')).toContainText('To sell one, click it with Erase.'); // M23 revision (AC-M23-03)
+ 
+   await byTestId(page, 'tool-select').click();
+   const none = await controls(page);
+diff --git a/tests/acceptance/m19/hint-wording.test.ts b/tests/acceptance/m19/hint-wording.test.ts
+index d5bc02b..082a173 100644
+--- a/tests/acceptance/m19/hint-wording.test.ts
++++ b/tests/acceptance/m19/hint-wording.test.ts
+@@ -44,9 +44,9 @@ const stable = (v: unknown): string =>
+       : JSON.stringify(v);
+ 
+ describe('AC-M19-10: the ten main levels’ hints are in plain English', () => {
+-  it('AC-M19-10: (fixture check) the approved wording covers exactly the ten main levels and three descriptions', () => {
++  it('AC-M19-10: (fixture check) the approved wording covers exactly the ten main levels and two descriptions', () => {
+     expect(IDS.sort()).toEqual(raws.map((l) => l.id).sort());
+-    expect(Object.keys(wording.descriptions).sort()).toEqual(['first-crossing', 'soft-ground', 'wider-gap']);
++    expect(Object.keys(wording.descriptions).sort()).toEqual(['first-crossing', 'wider-gap']); // M23 revision: Soft ground's is in tests/fixtures/m23/words.json (AC-M23-03)
+   });
+ 
+   for (const id of IDS) {
+@@ -65,7 +65,7 @@ describe('AC-M19-10: the ten main levels’ hints are in plain English', () => {
+     });
+   }
+ 
+-  it('AC-M19-10: the three level descriptions read as approved', () => {
++  it('AC-M19-10: these level descriptions read as approved', () => {
+     for (const [id, text] of Object.entries(wording.descriptions)) expect(raw(id).description, id).toBe(text);
+   });
+ 
+diff --git a/tests/acceptance/m19/level-note.test.ts b/tests/acceptance/m19/level-note.test.ts
+index 04a8f43..bb7feeb 100644
+--- a/tests/acceptance/m19/level-note.test.ts
++++ b/tests/acceptance/m19/level-note.test.ts
+@@ -26,8 +26,7 @@ describe('AC-M19-03: the level note and the hints teach selling with the Erase t
+     const level = byId(LEVELS, id);
+     expect(level.riverbed, 'fixture check: a riverbed').toBeDefined();
+     expect(levelNoteText(level)).toBe(
+-      `${level.description} Piers cost more in deeper water: $1,400, plus $500 for each metre of water. To buy a pier, tap or click its price tag, or its outline in the water. ` +
+-        `To sell it, tap it with the Erase tool, or tap it again in the water. ${JOINT_AT_TOP}`,
++      `${level.description} Piers cost more in deeper water. To sell one, click it with Erase.`, // M23 revision (AC-M23-03)
+     );
+   });
+ 
+diff --git a/tests/acceptance/m20/pier-words.test.ts b/tests/acceptance/m20/pier-words.test.ts
+index 3d6b19e..1960384 100644
+--- a/tests/acceptance/m20/pier-words.test.ts
++++ b/tests/acceptance/m20/pier-words.test.ts
+@@ -10,7 +10,7 @@ const DESCRIPTIONS = {
+   'river-crossing': 'A 16 m river, shallow by the banks and deep in the middle.',
+   'heavy-river': 'A 20 m river and a heavy truck. The river is shallow by the banks and deep in the middle.',
+ } as const;
+-const PRICE = 'Piers cost more in deeper water: $1,400, plus $500 for each metre of water. To buy a pier, ';
++const PRICE = 'Piers cost more in deeper water. '; // M23 revision (AC-M23-03)
+ const note = (id: string) => levelNoteText(ALL_LEVELS.find((l) => l.id === id)!);
+ 
+ describe('AC-M20-38: what piers cost is said once', () => {
+diff --git a/tests/fixtures/m19/hint-wording.json b/tests/fixtures/m19/hint-wording.json
+index 81b3413..d05a863 100644
+--- a/tests/fixtures/m19/hint-wording.json
++++ b/tests/fixtures/m19/hint-wording.json
+@@ -104,7 +104,6 @@
+   },
+   "descriptions": {
+     "first-crossing": "Get the car across an 8 m gap. Lay a road from bank to bank, then hold it up with wood. To add a piece, choose where it starts, then where it ends. Wheels only roll on Road.",
+-    "wider-gap": "Rock banks 12 m apart. A longer bridge needs to be taller too.",
+-    "soft-ground": "Soft soil: a support pulls out if it carries more than 32 kN. With just the two top supports, even a light bridge is too heavy. Two more wait lower down the banks: share the load."
++    "wider-gap": "Rock banks 12 m apart. A longer bridge needs to be taller too."
+   }
+ }
+diff --git a/tests/unit/core/pier-price.test.ts b/tests/unit/core/pier-price.test.ts
+index 8461fe3..0574338 100644
+--- a/tests/unit/core/pier-price.test.ts
++++ b/tests/unit/core/pier-price.test.ts
+@@ -62,11 +62,11 @@ describe('levelNoteText', () => {
+   });
+   it('several slots priced by depth: the depth sentence', () => {
+     const t = levelNoteText({ description: 'D.', riverbed: {}, pierSlots: [{ cost: 3400, priced: 'depth' }, { cost: 2150, priced: 'depth' }] });
+-    expect(t.startsWith('D. Piers cost more in deeper water: $1,400, plus $500 for each metre of water. To buy a pier,')).toBe(true);
++    expect(t).toBe('D. Piers cost more in deeper water. To sell one, click it with Erase.'); // M23 revision
+   });
+   it('several slots with their own costs: the price is on its tag', () => {
+     const t = levelNoteText({ pierSlots: [{ cost: 1000 }, { cost: 2000 }] });
+-    expect(t.startsWith("Each pier's price is on its tag. To buy a pier,")).toBe(true);
++    expect(t).toBe("Each pier's price is on its tag. To sell one, click it with Erase."); // M23 revision
+   });
+   it('no slots: only the description', () => {
+     expect(levelNoteText({ description: 'D.' })).toBe('D.');

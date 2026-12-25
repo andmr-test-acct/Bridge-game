@@ -11,18 +11,12 @@ import { backingSize } from '../render/canvas-size';
 import { drawComparePane } from '../render/compare-view';
 import { CameraInput } from './input';
 import { iconise } from './chrome';
+import { el } from './dom';
 
 /** Margin round the build area in the first view (metres). */
 const MARGIN_M = 1;
 
 const LABELS: Record<string, string> = { cost: 'Cost', members: 'Members', utilisation: 'Highest load', tension: 'Most tension', compression: 'Most compression', unstable: 'Status' };
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = ''): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  if (text) e.textContent = text;
-  return e;
-}
 
 export interface ComparePaneInfo {
   side: 'mine' | 'solution';

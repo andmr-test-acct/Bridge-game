@@ -44,7 +44,7 @@ test('WF-15: test in slow motion, read your best, go on, and come back for less'
   await byTestId(page, 'test-start').click();
   await toResult(page);
   await expect(byTestId(page, 'result-best')).toHaveText(/^New best! It was \$[\d,]+$/);
-  await expect(byTestId(page, 'result-engineer')).toHaveText("$155 above the engineer's cost");
+  await expect(byTestId(page, 'result-engineer')).toHaveText("$155 more than our engineer's bridge. Match it to earn the engineer's badge.");
 
   await byTestId(page, 'result-back').click();
   await useDesign(page, engineers());
@@ -52,6 +52,9 @@ test('WF-15: test in slow motion, read your best, go on, and come back for less'
   await toResult(page);
   await expect(byTestId(page, 'result-engineer')).toHaveText("Engineer's badge earned!");
   await expect(byTestId(page, 'result-badge')).toBeVisible();
+  await fastForwardUntil(page, () => byTestId(page, 'badge-card').isVisible(), 3_000, 100);
+  await byTestId(page, 'badge-ok').click(); // its card (AC-M23-24)
+  await expect(byTestId(page, 'badge-card')).toBeHidden();
   await byTestId(page, 'result-levels').click();
   await expect(page.locator('[data-level-id="first-crossing"] [data-testid="level-badge"]')).toBeVisible();
 });

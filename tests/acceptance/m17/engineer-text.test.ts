@@ -4,6 +4,7 @@
 //   hasBadge(engineerCost: number | undefined, bestCost: number | null): boolean
 //   engineerText(engineerCost: number | undefined, stars: number, assisted: boolean, before: number | null, after: number | null): string
 //     `stars` are this pass's. `before` and `after` are the saved best cost just before and just after it, as in bestText (M20b).
+// Revised 2026-12-25 (the user's play-test: AC-M23-23): the gap's new words.
 import { describe, expect, it } from 'vitest';
 import { engineerText, hasBadge } from '../../../src/scoring/engineer';
 
@@ -23,11 +24,11 @@ describe('AC-M17-35: hasBadge', () => {
 
 describe('AC-M17-36: engineerText', () => {
   for (const [what, args, line] of [
-    ['a first three-star pass', [6212, 3, false, null, 6392], '$180 above the engineer\'s cost'],
-    ['a dearer one: the gap is from your best', [6212, 3, false, 6392, 6392], '$180 above the engineer\'s cost'],
-    ['a dollar above', [6212, 3, false, 6392, 6213], '$1 above the engineer\'s cost'],
-    ['whole dollars, as the player sees them', [6212, 3, false, null, 6391.6], '$180 above the engineer\'s cost'],
-    ['four figures', [23_860, 3, false, null, 25_050], '$1,190 above the engineer\'s cost'],
+    ['a first three-star pass', [6212, 3, false, null, 6392], '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
+    ['a dearer one: the gap is from your best', [6212, 3, false, 6392, 6392], '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
+    ['a dollar above', [6212, 3, false, 6392, 6213], '$1 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
+    ['whole dollars, as the player sees them', [6212, 3, false, null, 6391.6], '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
+    ['four figures', [23_860, 3, false, null, 25_050], '$1,190 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.'],
     ['equal to the engineer’s, the first time', [6212, 3, false, 6392, 6212], 'Engineer\'s badge earned!'],
     ['equal to it on the first pass of all', [6212, 3, false, null, 6212], 'Engineer\'s badge earned!'],
     ['below it', [6212, 3, false, 6392, 5900], 'Engineer\'s badge earned!'],

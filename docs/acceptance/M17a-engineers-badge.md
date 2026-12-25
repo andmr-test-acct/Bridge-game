@@ -82,7 +82,7 @@ The mock-up adds **2,913 bytes** (418,639 to 421,552), with the rosette and the 
   - A pass with help never earns it, whatever it costs, and never takes it away. Nor does a later, dearer pass.
   - Badges don't change stars, the star count, unlocking, or what Continue opens.
 
-- **AC-M17-36** `[Logic]` + `[Browser]`. **The line in the win panel.** Shown on River crossing (engineer's cost $6,212, ★★★ at $6,520):
+- **AC-M17-36** `[Logic]` + `[Browser]`. **The line in the win panel.** Shown on River crossing (engineer's cost $6,212, ★★★ at $6,520): *Revised 2026-12-25 (the user's play-test of M23): the gap now reads "$180 more than our engineer's bridge. Match it to earn the engineer's badge." (AC-M23-23).*
 
   | The pass | Your best after it | The line |
   |---|---|---|
@@ -99,7 +99,7 @@ The mock-up adds **2,913 bytes** (418,639 to 421,552), with the rosette and the 
   - No line after a loss, over budget, in the sandbox, on a custom level, or in the compact form.
   - It's the same after a trip to the replay and back.
 
-- **AC-M17-37** `[Browser]` (revises AC-M20-34). **It fits, and still clears the piers.**
+- **AC-M17-37** `[Browser]` (revises AC-M20-34). **It fits, and still clears the piers.** *Revised 2026-12-25 (the user's play-test of M23): the gap may take two lines (AC-M23-23).*
   - When the line shows, it takes the place of "★★ at … or less". "★★★ at … or less" stays. Without the line, both targets show, as today.
   - The panel never scrolls, stays within its height limits (AC-M20-34), and covers no part of a pier you've bought, at 1366 × 768, 1280 × 720 and 1024 × 768.
   - Each line stays on one line in the wide test font, with the longest gap ("$1,190 above the engineer's cost").
@@ -121,7 +121,7 @@ The mock-up adds **2,913 bytes** (418,639 to 421,552), with the rosette and the 
   - It works the same for a collection of nine world levels: three today, and six more planned in M18c and M18d. The names that take two lines ("Covered wooden truss") still fit with a badge (AC-M20-12). *Measured:* the card must keep room for the badge, or it covers up to 22 px of that name. With 50 px kept, the name wraps and is 20 px clear, and the shorter names stay on one line.
   - It's there as soon as you go from the win panel to the level selection, and after a reload.
 
-- **AC-M17-39** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,500 bytes** larger than `main` before this slice, and within the overall limit of 470,000.
+- **AC-M17-39** `[Build]` (AC-M14-27). **Size.** The single file is at most **3,500 bytes** larger than `main` before this slice, and within the overall limit of 470,000. *Revised 2026-12-24 (the user's rule for merged slices, docs/TESTING.md): it met the 3,500-byte limit with 2,584 when it merged; the test now checks only the overall limit.*
 
 - **AC-M17-08** `[Manual]`. **You sign off M17a,** on a laptop and a real iPad: earn a gap, then a badge; pass again with a dearer bridge; pass with the shown solution; look at the cards; open an older save.
 
