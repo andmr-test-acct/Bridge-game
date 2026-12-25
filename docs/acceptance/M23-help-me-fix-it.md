@@ -168,6 +168,7 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
   - Not in the rough version: both hints at once, and the keyboard focus. It still had the outlines in Build, which are gone.
   - Measured from `main` at 459eccc, 445,624 bytes: at most 450,124, of 470,000.
   - *Revised 2026-12-25 (Help; the user agreed):* measured from the new Help, which it's built on (447,501 bytes, 4960924): at most 452,001.
+  - *Revised 2026-12-25 (S2 merged, #129):* measured from `main` 6946b42 with the new Help (4960924), the same way (450,468 bytes): at most 454,968.
 
 - **AC-M23-52** `[Manual]`. **You play it,** laptop and iPad: fall twice on levels 1 to 6. Is the question any use? Did the tip and the hints get you there? **Do you miss Explain's side panel?** If you do, it changes: for example the strip could stay open while you build. Then new players try it.
 
