@@ -70,6 +70,7 @@ for (const fault of ['write', 'full'] as const) {
 
 for (const operation of ['create', 'rename', 'delete'] as const) {
   for (const partial of [false, true]) {
+    // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
     test(`AC-S1-20: ${operation} with a refused ${partial ? 'index update' : 'save operation'}`, async ({ page }) => {
       const data = seed(twins);
       await boot(page, build.url(), data, cleared, partial ? 'index' : operation === 'delete' ? 'remove' : 'write');
@@ -83,7 +84,7 @@ for (const operation of ['create', 'rename', 'delete'] as const) {
       await apply.click();
       const reason = operation === 'delete' ? 'Save removed. Could not update the list. ' + indexFailure : indexFailure;
       await expect(dialog(page)).toContainText(partial ? reason : blocked);
-      expect(await screen(page)).toBe('menu');
+      expect(await screen(page)).toBe('sandbox');
       expect(await raw(page, 's1')).toBe(data[saveKey('s1')]);
       if (!partial) {
         expect(await snapshot(page)).toEqual(data);
@@ -109,6 +110,7 @@ for (const operation of ['create', 'rename', 'delete'] as const) {
   }
 }
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-20: the hundred-save limit refuses creation without evicting a neighbour', async ({ page }) => {
   const data = seed(Array.from({ length: 100 }, () => ({})));
   await boot(page, build.url(), data, cleared);

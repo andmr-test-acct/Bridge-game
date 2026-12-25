@@ -4,7 +4,7 @@ import { contextOf, IPAD_AIR, IPAD_VIEW, LAPTOP, LAPTOP_SMALL } from '../m20/sup
 import { FIRST, reference, saveKey, STONE } from '../m22/support/saves';
 import {
   action, back, boot, cleared, confirmDelete, dialog, emptyList, INDEX, list, menu, nameBox, openRow,
-  raw, reload, row, rows, saved, seed, snapshot, source, submit, twins,
+  raw, reload, row, rows, saved, seed, snapshot, free, remix, source, submit, twins,
 } from './ui';
 
 const build = useTestBuild();
@@ -19,6 +19,7 @@ async function above(first: Locator, second: Locator) {
     a.getBoundingClientRect().bottom <= b.getBoundingClientRect().top + 1, await second.elementHandle())).toBe(true);
 }
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-27: visible levels and accessible IDs distinguish twins within and across levels', async ({ page }) => {
   const data = seed([twins[0], { name: 'Twin', design: reference(FIRST) }, { name: 'Twin', levelId: STONE }]);
   await boot(page, build.url(), data);
@@ -54,6 +55,7 @@ test('AC-S1-27: visible levels and accessible IDs distinguish twins within and a
   expect((await saved(page, 's2')).name).toBe('Revised');
 });
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-27: delete confirmation shows the twin and level with its ID only in the accessible name', async ({ page }) => {
   await boot(page, build.url(), seed(twins));
   await list(page);
@@ -65,6 +67,7 @@ test('AC-S1-27: delete confirmation shows the twin and level with its ID only in
   expect(text).not.toMatch(idText);
 });
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-27: unreadable and newer rows and confirmations show reasons and hide IDs', async ({ page }) => {
   await boot(page, build.url(), { [saveKey('s1')]: '{', [saveKey('s2')]: '{"version":2}' });
   await list(page);
@@ -84,6 +87,7 @@ test('AC-S1-27: unreadable and newer rows and confirmations show reasons and hid
 for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
   test.describe(view.name, () => {
     test.use(contextOf(view));
+    // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
     test(`AC-S1-27: ${view.name} wraps literal save and saved level labels`, async ({ page }) => {
       const name = '<b>' + 'W'.repeat(33) + '</b>';
       const level = '<i>' + 'M'.repeat(60) + '</i>';
@@ -148,6 +152,7 @@ async function ordered(page: Page, expected = order) {
 }
 
 for (const state of ['consistent', 'failed repair', 'read-only']) {
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test(`AC-S1-28: timestamps then code-unit IDs before damaged rows on a ${state} index, including reload`, async ({ page }) => {
     const data = dated();
     if (state === 'failed repair') delete data[INDEX];
@@ -164,6 +169,7 @@ for (const state of ['consistent', 'failed repair', 'read-only']) {
 }
 
 for (const change of ['rename', 'index failure', 'bridge', 'vehicle']) {
+  // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
   test(`AC-S1-28: ${change} moves the saved record to the top on refresh and reload`, async ({ page }) => {
     const data = dated();
     await boot(page, build.url(), data, cleared, change === 'index failure' ? 'index' : '');
@@ -194,6 +200,7 @@ for (const change of ['rename', 'index failure', 'bridge', 'vehicle']) {
   });
 }
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-28: opening, cancelling and a refused save leave the order alone', async ({ page }) => {
   const data = dated();
   await boot(page, build.url(), data, cleared, 'write');
@@ -216,40 +223,50 @@ test('AC-S1-28: opening, cancelling and a refused save leave the order alone', a
 });
 
 const heading = (page: Page, name: string) => dialog(page).getByRole('heading', { name, exact: true });
-test('AC-S1-30: level actions precede a long list visually, in reading order and by Tab', async ({ page }) => {
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
+test('AC-S1-30: Remix a level precedes a long list visually, in reading order and by Tab', async ({ page }) => {
   await boot(page, build.url(), seed(Array.from({ length: 100 }, () => ({}))), cleared);
   await list(page);
-  const make = heading(page, 'Make a remix');
+  const make = remix(page);
   const yours = heading(page, 'Your remixes');
   await expect(rows(page)).toHaveCount(100);
-  await above(make, source(page));
-  await above(source(page, 'Soft ground'), yours);
-  await above(source(page), yours);
+  await above(make, yours);
   await above(yours, rows(page).first());
   await back(page).focus();
   await page.keyboard.press('Tab');
-  await expect(source(page)).toBeFocused();
+  await expect(free(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(make).toBeFocused();
+  await make.click();
+  await above(source(page), source(page, 'Soft ground'));
+  await source(page).focus();
   await page.keyboard.press('Tab');
   await expect(source(page, 'Soft ground')).toBeFocused();
+  await back(page).click();
+  await expect(make).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(action(rows(page).first(), /^open/i)).toBeFocused();
 });
 
-test('AC-S1-30: both empty messages follow their own headings', async ({ page }) => {
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
+test('AC-S1-30: empty messages belong to Remix a level and Your remixes', async ({ page }) => {
   await boot(page, build.url());
   await list(page);
   const earn = dialog(page).getByText(/earn a star|no levels|win a star/i);
   const yours = heading(page, 'Your remixes');
-  await above(heading(page, 'Make a remix'), earn);
+  await expect(remix(page)).toBeDisabled();
+  await expect(remix(page)).toHaveAccessibleDescription(/earn a star/i);
   await above(earn, yours);
   await above(yours, dialog(page).getByText(emptyList));
 });
 
+// Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-S1-30: read-only list still identifies and opens saves without offering creation', async ({ page }) => {
   const data = { ...seed(twins), [INDEX]: '{"version":2}' };
   await boot(page, build.url(), data, cleared);
   await list(page);
-  if (await source(page).count()) await expect(source(page)).toBeDisabled();
+  await expect(remix(page)).toBeVisible();
+  await expect(remix(page)).toBeDisabled();
   await above(heading(page, 'Your remixes'), rows(page).first());
   await openRow(page, 's2');
   expect(await snapshot(page)).toEqual(data);
