@@ -45,8 +45,10 @@ export function mountRemixes(root: HTMLElement, game: Game, destroy?: DestroyRou
   let useBuild = false;
   let carryBuild: { name: string; picture: HTMLCanvasElement; open(): void } | undefined;
   const starterPicture = () => bridgePicture(starter.level, starter.design);
-  free.prepend(bridgePicture(DEFAULT_LEVEL, emptyDesign()));
-  demolish.prepend(starterPicture());
+  if (destroy) {
+    free.prepend(bridgePicture(DEFAULT_LEVEL, emptyDesign()));
+    demolish.prepend(starterPicture());
+  }
   const remix = action('Remix a level', choose);
   const eligibility = el('p', { id: 'remix-eligibility' });
   remix.setAttribute('aria-describedby', eligibility.id);
@@ -288,7 +290,7 @@ export function mountRemixes(root: HTMLElement, game: Game, destroy?: DestroyRou
     update() {
       screen.hidden = game.screen !== 'sandbox';
       if (shown !== game.screen) {
-        if (shown === 'build' && (game.place.kind === 'sandbox' || game.place.kind === 'sandbox-save')) {
+        if (destroy && shown === 'build' && (game.place.kind === 'sandbox' || game.place.kind === 'sandbox-save')) {
           const place = game.place;
           carryBuild = { name: place.kind === 'sandbox' ? 'Free build' : game.level.name,
             picture: bridgePicture(game.level, game.editor.design), open: () => game.navigate('build', place) };
