@@ -298,6 +298,7 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
       }
       previousRecord = key;
       if (shown !== game.screen) {
+        if (shown === 'menu') returnTo = record?.kind === 'save' ? record.saveId : free;
         if (game.screen === 'sandbox') {
           refresh();
           list.scrollTop = 0;
