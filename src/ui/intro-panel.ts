@@ -46,7 +46,12 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera): 
     if (held) root.querySelector<HTMLElement>('.result-panel .primary')!.focus();
   };
   offer.onclick = (e) => (e.target as Element).closest('button') && game.closeOffer();
-  note.onclick = (e) => (e.target as Element).closest('button') && game.closeFixNote();
+  note.onclick = (e) => {
+    const b = (e.target as Element).closest('button');
+    if (!b) return;
+    if (b.dataset.testid === 'fix-note-select') game.pickPiece();
+    else game.closeFixNote();
+  };
   // The keyboard stays on the page, as with the toolbar's buttons.
   again.onmousedown = card.onmousedown = medal.onmousedown = offer.onmousedown = note.onmousedown = (e) => e.preventDefault();
 
@@ -73,7 +78,7 @@ export function mountIntroPanel(root: HTMLElement, game: Game, camera: Camera): 
     show(card, intro && `${words(intro, forPointer(intro.text, game.builder.pointerType))}<button class=primary data-testid=intro-ok>${intro.unlock ? WORDS.tryIt : WORDS.gotIt}</button>`);
     // The tip that came to Build from Help me fix it (M23, AC-M23-48).
     const tip = game.fixNote;
-    show(note, tip && `<div><b>${tip.title}</b><p>${tip.text}</p></div><button class=primary data-testid=fix-note-ok>${FIX_WORDS.ok}</button>`);
+    show(note, tip && `<div><b>${tip.title}</b><p>${tip.text}</p></div>${game.canPickPiece ? '<button class=primary data-testid=fix-note-select>Select a piece</button>' : ''}<button data-testid=fix-note-ok>${FIX_WORDS.ok}</button>`);
     show(rings, game.introRings.map(() => '<div class=intro-ring data-testid=intro-ring></div>').join(''));
     again.hidden = !game.introHere || !!intro || game.demoShown || !!game.test || game.analysis.open;
     // Closed or asked for with the keyboard: the focus goes to the other one.

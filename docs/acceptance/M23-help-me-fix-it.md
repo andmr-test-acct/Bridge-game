@@ -50,7 +50,7 @@ Typical failing bridges on all ten main levels: the wrong attempts from M11, and
 ### Try this
 | What happened | First fall: title | First fall: question | From the second fall: title | From the second fall: text |
 |---|---|---|---|---|
-| A piece was squeezed or pulled too hard | {line} | What could make it stronger there? | Make it stronger there | Try {list}. |
+| A piece was squeezed or pulled too hard | {line} | What could make it stronger there? | Make the weak spot stronger *(revised, below)* | Try {list}. |
 | The road, or the bottom, was pulled too hard | {line} | What could take some of the load off it? | Take some of the load off it | Try {list}. |
 | A soft support pulled out | {line} | What else could help hold your bridge up? | Share the load | Look for more supports to build from. *(None left: Try a lighter bridge.)* |
 | A stone was pulled | {line} | What shape would squeeze every stone? | Try an arch | Its curve squeezes every stone. |
@@ -69,6 +69,8 @@ Typical failing bridges on all ten main levels: the wrong attempts from M11, and
 | Out of time | Time ran out | What slowed the traffic down? | Make the road level | Look for a steep piece or a step. |
 | Anything else | {line} | What could make it stronger there? | Watch it again | Rewatch shows where it went wrong. |
 | **It held, but cost too much** (every time) | It holds! Now make it cheaper | Try cheaper materials, or fewer pieces. *(Nothing cheaper on the level, or in use already: Try fewer pieces.)* | *the same* | *the same* |
+
+*Revised 2026-12-26 (from the review of the built toolbar; the user agreed):* the tip's title is **Make the weak spot stronger**, not "Make it stronger there": on the card in Build nothing is marked, so "there" pointed at nothing.
 
 **{list}** names only what's possible here, in this order, joined as "a stronger material, a taller bridge or more support":
 - **a stronger material:** a wood piece gave way, and the level has steel;

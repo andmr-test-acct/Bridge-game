@@ -172,7 +172,7 @@ describe('AC-M18-25: the wrong attempt (a truss above the track only)', () => {
     expect(env.critical!.utilisation).toBeLessThan(2.65);
   });
 
-  it('AC-M18-25: it loses after about 1.4 s: the road M6 is pulled apart at mid-span; the card is "A bridge is pulled hardest along the bottom"', () => {
+  it('AC-M18-25: it loses after about 1.4 s: the road M6 is pulled apart at mid-span; the card is "A bridge is stretched hardest along the bottom"', () => {
     const level = railwayTruss();
     const d = trussWrong(level);
     const { result, vehicles } = playOut(level, d);
@@ -182,7 +182,7 @@ describe('AC-M18-25: the wrong attempt (a truss above the track only)', () => {
     expect(result.failure!.time).toBeLessThan(1.6);
     const card = diagnose({ level, design: d, result, vehicles });
     expect(card.rule).toBe('bottom-chord-tension');
-    expect(card.card.title).toBe('A bridge is pulled hardest along the bottom'); // M23 revision: and no fixes
+    expect(card.card.title).toBe('A bridge is stretched hardest along the bottom'); // M23 revision: and no fixes
   });
 });
 

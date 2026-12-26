@@ -241,7 +241,7 @@ function placeAsSaid(game: ClearGame, from: Vec2, to: Vec2, what: string): numbe
   expect(dollars(after.cost) - dollars(before.cost), `${what}: ${label.lines[0]}`).toBe(dollars(price));
   expect(metres).toBe(Math.hypot(to.x - from.x, to.y - from.y).toFixed(2));
   expect(name).toBe(MATERIALS[game.builder.material].name);
-  if (after.overBudget) expect([label.lines[1], label.over], what).toEqual([`${after.over.replace('Over budget by ', '')} over budget`, true]);
+  if (after.overBudget) expect([label.lines[1], label.over], what).toEqual([`${after.over.replace('Over by ', '') /* M23 revision (AC-M23-87) */} over budget`, true]);
   else expect([label.lines[1], label.over], what).toEqual([`Leaves ${after.left.replace(' left', '')}`, false]);
   expect(label.lines).toHaveLength(2);
   expect(game.editor.design.members.length, 'fixture check: it was placed').toBeGreaterThan(members);

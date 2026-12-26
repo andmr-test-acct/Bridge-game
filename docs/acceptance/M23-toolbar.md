@@ -53,6 +53,7 @@ All eight as recommended. The criteria below say the final version.
   - Choosing a material in Select with nothing picked switches to Build, as it does from Erase.
 
 - **AC-M23-81** `[Logic]` + `[Browser]`. **What a change would cost.**
+  - *Revised 2026-12-26 (a bug found in review; the user agreed):* opening Force Analysis from the toolbar lets go of a picked piece, in all its views, so a material there can't change a piece that no longer looks picked.
   - *Revised 2026-12-26 (gaps found while writing the tests; the user agreed):* the purple is for whatever you pick: a piece or joint in Build, **a bought pier** (amber until now, AC-M9-24), and **a support in Force Analysis**. AC-M14-05's amber goes with it.
   - *Revised 2026-12-26 (gaps found while writing the tests; the user agreed):* with a joint picked, pressing a material goes to Build with that material, as when nothing is picked.
   - Pick a piece: its own material shows **Current** and the tick. The others show what changing **that whole piece** would add or save: "+$200", "−$100".
@@ -94,6 +95,7 @@ All eight as recommended. The criteria below say the final version.
   - It may cover the foot of a pier under water. On The canyon, on a laptop with the left panel folded, it may also cover up to 0.5 m of the bottom of the build area: there isn't quite room. *Measured on all 13 levels: without the move it covers price tags on River crossing and Heavy river, and up to 1.5 m of the build area elsewhere. The move needs up to 84 px and there are at least 111, except there (118 and 127).*
 
 - **AC-M23-85** `[Browser]`. **Select a piece.**
+  - *Revised 2026-12-26 (a bug found in review; the user agreed):* "Changed to steel." also goes when you pick something else, or let go of the piece.
   - *Revised 2026-12-26 (gaps found while writing the tests; the user agreed):* when the bridge cost too much and nothing cheaper would help, the card has only **Got it**. The tip's words are new too (AC-M23-42).
   - The card has it only when changing a material is the tip's only idea, or when the bridge cost too much. Then **Got it** is beside it.
   - Pressing it closes the card and turns on Select, with nothing picked. In the card's place: "Tap a piece to change its material." Pick one: "**Wood picked.** Choose a material to change it." Change it: "**Changed to steel.**"
@@ -120,6 +122,7 @@ All eight as recommended. The criteria below say the final version.
   - *Revised 2026-12-26 (the user agreed):* the figure it starts from follows `main` when a sandbox PR merges first, so only the toolbar's own bytes count: 471,566 since #137, 473,239 since #138.
 
 - **AC-M23-92** `[Manual]`. **You play it,** on a laptop and a real iPad: build both sides; fall twice on level 3, change one piece from the card, say what it will cost before you do it, then undo it; go over budget. Watch for wrong taps beside Mirror and Cancel. Then a new player: do they find Mirror and the next hint without being told? And someone who's played before: can they ignore the tip and carry on?
+  - **Played by the user, 2026-12-26: "looks good".** Still to come: a new player, and someone who has played before.
 
 - **AC-M23-93** `[Logic]`. **A piece is squeezed or stretched, never "pulled".** *Added 2026-12-26 (from the Force Analysis play-test; the user approved all 19 lines).* The lines below read as in the last column. No other words, numbers, hints or prices change. 64 bytes, measured, inside AC-M23-91's limit.
 

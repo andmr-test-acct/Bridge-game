@@ -188,7 +188,7 @@ describe('AC-M14-05: joints and anchors', () => {
     const cam = camera(zoom);
     const game = bridge();
     const j1 = cam.worldToScreen({ x: 2, y: 0 });
-    // Selected joint: #ffb300.
+    // Selected joint: #5a2d82. M23 revision (AC-M23-81; the user agreed 2026-12-26), was #ffb300.
     game.builder.setTool('select');
     const at = { world: { x: 2, y: 0 }, pxToWorld: 1 / zoom };
     game.builder.pointerDown(at);
@@ -196,7 +196,7 @@ describe('AC-M14-05: joints and anchors', () => {
     expect(game.builder.selection, 'fixture check: J1 is selected').toEqual({ kind: 'joint', id: 'J1' });
     let rec = recordingContext();
     drawDesign(rec.ctx, cam, game);
-    const selection = ringArcs(rec.calls).filter((a) => a.stroke === '#ffb300' && close(a, j1, 0.01));
+    const selection = ringArcs(rec.calls).filter((a) => a.stroke === '#5a2d82' && close(a, j1, 0.01));
     expect(selection.length, 'a selection ring round J1').toBeGreaterThanOrEqual(1);
     for (const a of selection) expect(a.r, 'selection ring').toBeGreaterThanOrEqual(jointRadiusPx(zoom) + 3);
     // Snap target: #10b981, with the Build tool hovering within reach of J1.
@@ -288,7 +288,7 @@ describe('AC-M14-06: piers and the build area', () => {
     });
   });
 
-  it('AC-M14-06: a bought pier is solid concrete #cbc5bd with an ink outline; a selected one has a 3 px #ffb300 outline and goes back when deselected', () => {
+  it('AC-M14-06: a bought pier is solid concrete #cbc5bd with an ink outline; a selected one has a 3 px #5a2d82 outline and goes back when deselected', () => {
     const game = new Game(byId(LEVELS, 'river-crossing'));
     const slot = game.level.pierSlots![0];
     const cam = camera(50);
@@ -311,7 +311,7 @@ describe('AC-M14-06: piers and the build area', () => {
     expect(game.builder.selection, 'fixture check: the pier is selected').toEqual({ kind: 'pier', id: slot.id });
     p = structure(game, cam).piers.find((q) => q.id === slot.id)!;
     expect(p.state).toBe('selected');
-    expect(p.outline.colour.toLowerCase()).toBe('#ffb300');
+    expect(p.outline.colour.toLowerCase()).toBe('#5a2d82'); // M23 revision (AC-M23-81; the user agreed 2026-12-26), was #ffb300
     expect(p.outline.width).toBe(3);
     expect(p.dashed).toBe(false);
 

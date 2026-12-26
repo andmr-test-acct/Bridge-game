@@ -705,11 +705,11 @@
       "Build steel triangles above and below the road, about 2.5 m each way, with a row of steel along the top and another along the bottom. Don't use the road as the bottom: it gets pulled apart."
     ],
     "why": [
-      "The further apart the top and bottom of a bridge, the less they are squeezed and pulled. This frame of triangles is called a truss.",
-      "The bottom of a bridge is pulled. With 3 m of triangles above and the road as the bottom, the road is asked for 258% of what it can hold."
+      "The further apart the top and bottom of a bridge, the less they are squeezed and stretched. This frame of triangles is called a truss.",
+      "The bottom of a bridge is stretched. With 3 m of triangles above and the road as the bottom, the road is asked for 258% of what it can hold."
     ]
   },
-  "why": "A train is long and heavy, so this bridge has to be tall. The further apart its top and bottom, the less they are squeezed and pulled.",
+  "why": "A train is long and heavy, so this bridge has to be tall. The further apart its top and bottom, the less they are squeezed and stretched.",
   "reference": {
     "schemaVersion": 1,
     "joints": [
@@ -1355,7 +1355,7 @@
     "place": "Springfield, Oregon, USA",
     "year": "built 1882",
     "span": "wrought-iron through truss",
-    "why": "A frame of triangles saves weight: each piece is only squeezed or pulled.",
+    "why": "A frame of triangles saves weight: each piece is only squeezed or stretched.",
     "more": [
       "Bollman Truss Railroad Bridge, USA"
     ],

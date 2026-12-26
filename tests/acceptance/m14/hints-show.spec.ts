@@ -18,6 +18,7 @@ import { useDesign } from '../../support/loop';
 import { openAt } from '../../support/m13-browser';
 import { openReplay } from '../../support/replay';
 import { V_IPAD, V_LAPTOP, near, type Viewport } from '../../support/m14e-states';
+import { hintLeft } from '../../support/hint-label'; // M23 revision (AC-M23-88)
 
 const build = useTestBuild();
 const hintButton = (page: Page) => byTestId(page, 'hint-button');
@@ -109,12 +110,12 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       await revealTo(page, 2);
       await byTestId(page, 'hint-toggle').click();
       await expect(byTestId(page, 'hint-toggle')).toHaveText('Show hints (2)');
-      await expect(hintButton(page), 'two left, so not "Show hints"').toHaveText('Hint (2 left)');
+      await expect(hintButton(page), 'two left, so not "Show hints"').toHaveText(hintLeft(2));
       await hintButton(page).click();
       if (await byTestId(page, 'hint-confirm').isVisible()) await byTestId(page, 'hint-confirm-ok').click();
       await expect.poll(async () => (await hints(page)).revealed, 'the next hint is revealed').toBe(3);
       await expect(byTestId(page, 'hint-toggle'), 'and the panel expands').toHaveText('Hide hints');
-      await expect(hintButton(page)).toHaveText('Hint (1 left)');
+      await expect(hintButton(page)).toHaveText(hintLeft(1));
     });
 
     test(`AC-M14-35: ${vp.name}: in Test mode, on the result panel and in the replay it is disabled and keeps the label it had in Build`, async ({ page }) => {
@@ -149,15 +150,15 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
         }
         return out;
       };
-      const labelled = async (label: string) => {
+      const labelled = async (label: string | RegExp) => {
         await expect(hintButton(page)).toHaveText(label);
         expect(await hintButton(page).evaluate((b) => b.scrollWidth - b.clientWidth), `"${label}" fits`).toBeLessThanOrEqual(0.5); // M20a revision: was a width in px
         return boxes();
       };
-      const first = await labelled('Hint (4 left)');
+      const first = await labelled(hintLeft(4));
       const seen: Record<string, number[]>[] = [first];
       await revealTo(page, 1);
-      seen.push(await labelled('Hint (3 left)'));
+      seen.push(await labelled(hintLeft(3)));
       await revealTo(page, 4);
       seen.push(await labelled('No more hints'));
       await byTestId(page, 'hint-toggle').click();

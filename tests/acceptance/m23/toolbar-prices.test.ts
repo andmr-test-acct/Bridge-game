@@ -194,3 +194,24 @@ describe('AC-M23-81: what a change would cost', () => {
     }
   });
 });
+
+describe('AC-M23-81: in Force Analysis, a material changes only a piece shown as picked', () => {
+  const open = (view: 'hard' | 'pull' | 'all') => {
+    const game = on(STEEL, triangles(levelOf(STEEL), 1, 'wood'));
+    game.analysis.setView(view);
+    game.builder.setTool('select');
+    pressAt(game, { x: 6, y: 1 });
+    expect(game.builder.selection, 'fixture check').toMatchObject({ kind: 'member' });
+    game.analysis.toggle();
+    return game;
+  };
+  it('AC-M23-81: opened from the toolbar with a piece picked, nothing is picked, and a material changes no piece and no cost', () => {
+    for (const view of ['hard', 'pull', 'all'] as const) {
+      const game = open(view);
+      const [cost, design] = [game.editor.cost(), JSON.stringify(game.editor.design)];
+      expect([game.analysis.pick, game.builder.selection], view).toEqual([null, null]);
+      game.builder.setMaterial('steel');
+      expect([game.editor.cost(), JSON.stringify(game.editor.design)], view).toEqual([cost, design]);
+    }
+  });
+});

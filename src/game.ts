@@ -38,6 +38,7 @@ import { ResultScene } from './ui/result-scene';
 import { outcomeText, TestSession } from './ui/test-session';
 import { formatMoney } from './ui/hud';
 import { MATERIALS } from './core/materials';
+import { ToolState, offersPick } from './learning/tool-state';
 
 export type Screen = 'menu' | 'levels' | 'sandbox' | 'build';
 
@@ -754,7 +755,39 @@ export class Game {
   // ---- what's new (M23) ----
 
   /** The one thing that may show now: each waits for those above it (AC-M23-17). */
-  private get news(): 'help' | 'guide' | 'demo' | 'tip' | 'intro' | 'badge' | 'unlock' | 'discovery' | 'support' | 'offer' | null {
+  readonly tool = new ToolState(this);
+  poke(): void {
+    this.emit('change');
+  }
+  get materialPrices() {
+    return this.tool.prices;
+  }
+  get buildLine() {
+    return this.tool.line;
+  }
+  get canPickPiece(): boolean {
+    return !!this.fixNote && offersPick(this.fixNote);
+  }
+  pickPiece(): void {
+    if (!this.canPickPiece) return;
+    this.tip = null;
+    this.builder.setTool('select');
+    this.builder.selection = null;
+    this.tool.fixing = 'on';
+    this.poke();
+  }
+  get mirrorIntro(): boolean {
+    return this.news === 'mirror';
+  }
+  closeMirrorIntro(): void {
+    this.tool.mirrorDue = false;
+    this.poke();
+  }
+  /** Something else is up. */
+  get quietNews(): boolean {
+    return !!this.result || !!this.replay || this.compareOpen || (this.news !== null && !['support', 'offer', 'discovery'].includes(this.news));
+  }
+  private get news(): 'mirror' | 'help' | 'guide' | 'demo' | 'tip' | 'intro' | 'badge' | 'unlock' | 'discovery' | 'support' | 'offer' | null {
     // Help and the demo it plays are asked for, so they go over anything else in Build.
     if (this.helpOpen) return 'help';
     if (this.demoAsked) return 'demo';
@@ -767,6 +800,7 @@ export class Game {
     if (fresh && card.demo && !progress.hasSeen('demo')) return 'demo';
     if (this.tip) return 'tip';
     if (card && (this.introAsked || (fresh && !progress.hasSeen(card.level)))) return 'intro';
+    if (this.tool.mirrorDue && !this.editor.mirror) return 'mirror';
     if (this.found) return 'discovery';
     if (this.supportWords) return 'support';
     return this.offered ? 'offer' : null;
@@ -1301,6 +1335,7 @@ export class Game {
     this.visitAssisted = false;
     this.fixStep = null;
     this.tip = null;
+    this.tool.reset();
     this.focus = null;
     this.whyOpen = false;
     if (this.compareOpen) this.closeCompare();
@@ -1370,6 +1405,8 @@ export class Game {
       this.onPlaced?.(ends);
       if (ends.length) this.discover(ends[0].at);
     };
+    this.builder.onHand = () => this.tool.placed();
+    this.builder.undoing = (on) => (this.tool.undoing = on);
     this.builder.guidePoints = () => this.guideJoints();
     this.builder.piecesFirst = () => this.analysis.open && this.analysis.simple;
     this.builder.keepRoad = () => this.builder.material === 'wood' && this.tourShown;
@@ -1411,6 +1448,7 @@ export class Game {
   }
 
   private emit(kind: 'change' | 'level' | 'screen'): void {
+    if (kind === 'change') this.tool.update();
     if (kind === 'change' && !this.settling) {
       this.settling = true;
       this.settle();

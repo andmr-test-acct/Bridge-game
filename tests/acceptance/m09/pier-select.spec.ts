@@ -9,7 +9,7 @@
 //   With the Select tool, a click or tap inside a bought pier's block (x ± 0.5 m from bottomY up to y), away from any
 //   joint (AC-M12-03 joint radius) and member (member radius), selects it: getEditor().selection is
 //   { kind: 'pier', id: 'P1' }. A joint near it wins first, then a member, so the pier's top is selected as anchor
-//   joint P1 (which can't be deleted). The selected block is outlined in #ffb300, 3 px wide, over the filled pier. An
+//   joint P1 (which can't be deleted). The selected block is outlined in #5a2d82 (M23 revision, AC-M23-81), 3 px wide, over the filled pier. An
 //   unbought slot can't be selected (nothing selected, nothing bought). Esc, a click on empty space or selecting
 //   something else clears the selection.
 //   Delete, Backspace or the toolbar's "delete" button (enabled) sells it with Editor.sellPier: the pier, its members
@@ -41,7 +41,7 @@ import { frozenRiverJson, useFrozenRivers } from '../../support/m16-frozen-brows
 
 const build = useTestBuild();
 useFrozenRivers();
-const SELECTION_COLOUR = '#ffb300';
+const SELECTION_COLOUR = '#5a2d82'; // M23 revision (AC-M23-81; the user agreed 2026-12-26), was #ffb300
 const river = (): LevelJson => frozenRiverJson();
 const slotOf = (level: LevelJson) => level.pierSlots![0];
 
@@ -93,7 +93,7 @@ async function selectPier(page: Page) {
 
 // ---- Selecting it ----
 
-test('AC-M9-24: a click inside a bought pier’s block selects it, outlined in #ffb300; Esc, a click on empty space, or selecting something else clears it', async ({ page }) => {
+test('AC-M9-24: a click inside a bought pier’s block selects it, outlined in purple; Esc, a click on empty space, or selecting something else clears it', async ({ page }) => {
   await onRiver(page, FULL());
   await page.mouse.move(2, 2);
   await nextFrame(page);
