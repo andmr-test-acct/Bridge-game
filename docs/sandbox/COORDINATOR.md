@@ -34,7 +34,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 ## Now (26 December 2026)
 - **`main` is `60af2fd`, at 518,689 bytes.** S4 and S5 are merged, and both are "in-progress" for the user's play-tests.
 - **S6:** PR andmr-test-acct/Bridge-game#146 (`codex/s6-build` at `5af1f716`, +5,042 of 5,100). It's on its full run, and the user approved the merge on a full pass. After it merges, tell the main lane the SHA and size.
-- **S8 tests** (`codex/s8-tests` at `f0c442d0`): reviewed, and the picker widths were revised to 172 and 190 px (AC-S8-04, `6a42ede`). Codex still has to change the widths in the fit test; the paste text is in the old coordinator chat. Then the user approves the tests, and the S8 build starts.
+- **S8 tests** (`codex/s8-tests` at `f0c442d0`): reviewed, and the picker widths were revised to 172 and 190 px (AC-S8-04, `6a42ede`). Codex still has to: copy the criteria from `6a42ede`, change the fit test's expected widths to 172 (touch) and 190 (laptop), re-run the S8 browser tests and lint, update `STATUS.md`, and push. Then the user approves the tests, and the S8 build starts.
 - **Next, for the user to choose from (asked, not yet answered):**
   1. The S9 rock fall tests for PR A, with the test-writer agent. Nothing blocks them.
   2. The S8 width update (Codex).
