@@ -1,8 +1,52 @@
 # Sandbox handoff
 
-**26 December 2026 · S6 BUILD · `codex/s6-build` · automated criteria built; ready for Claude's review, not merged**
+**26 December 2026 · S6 BUILD · `codex/s6-build` · S5 PR B integrated; all requested re-checks green; ready for PR review**
 
-The build started from the latest main at the time, with S4 and the toolbar merged. The user subsequently approved the [revised S6 criteria](../acceptance/S6-landing.md) (5,100 bytes instead of 3,000; nothing cut). S6 is in-progress with AC-S6-01 to 07 built and remains in CI group g with S4. AC-S6-08 is the user's play-test. No PR.
+The build started from the latest main at the time, with S4 and the toolbar merged. The user subsequently approved the [revised S6 criteria](../acceptance/S6-landing.md) (5,100 bytes instead of 3,000; nothing cut). S6 is in-progress with AC-S6-01 to 07 built and remains in CI group g with S4. AC-S6-08 is the user's play-test. This session does not open a PR.
+
+## S5 PR B integration — 26 December 2026
+
+Merged latest `origin/main` (PR #145, `60af2fdf4f33672475c2e1fa2ef38bcd71086e1f`) into the previous S6 handoff `e07949f78c2fe8849c632e86c4fcd900fb7b754f`, without rebasing. The published merge commit is `2bac301ac6911b5e56d1d7c205d640cf6429c007` (two parents in that order). Local tested merge `6baa772c12afb9ccd85b8bf9e649be122d768c8f` has the identical tree `361975f0791280d5d244489fb8ec2f41872f8b59`; the connector recreates the commit with its own metadata. No source changes beyond the merge; milestone resolution differs from main only by S6 status and its seven built IDs. S5 remains in-progress with AC-S5-01 to 13 exactly as on main. Both test hooks are retained (S5 getDestroyState fields and S6 getSandboxPictures); no approved tests were changed in the resolution.
+
+### Size on the new merge base — pass
+
+Node v24.24.0, same npm ci/build:single for both builds:
+
+| Measure | Bytes |
+|---|---:|
+| New merge base (main) | 518,689 |
+| Merged build | 523,731 |
+| S6 growth | **5,042** |
+| S6 allowance | 5,100 |
+| Remaining S6 allowance | **58** |
+| Overall allowance | 531,000 |
+| Remaining overall allowance | 7,269 |
+
+### Post-merge checks
+
+All checks below ran on the identical merged code tree (no later implementation changes). The CI gating selected 7 S6, 10 S4 and 13 S5 automated criteria.
+
+| Command / suite | Run | Passed | Failed | Skipped |
+|---|---:|---:|---:|---:|
+| `sh tests/acceptance/s06/compare-size.sh` | 1 | 1 | 0 | 0 |
+| `npm run acceptance:logic -- tests/acceptance/s06/` | 26 | 26 | 0 | 0 |
+| `npx playwright test tests/acceptance/s06/ --project acceptance` | 117 | 117 | 0 | 0 |
+| CI-mode S1 (313 logic + 94 browser) | 407 | 407 | 0 | 0 |
+| CI-mode S2 (browser) | 27 | 27 | 0 | 0 |
+| CI-mode S6 (26 logic + 117 browser) | 143 | 143 | 0 | 0 |
+| CI-mode S4 separately (40 logic + 76 browser) | 116 | 116 | 0 | 0 |
+| CI-mode S5 separately (97 logic + 42 browser) | 139 | 139 | 0 | 0 |
+| `npm run lint` | 1 | 1 | 0 | 0 |
+| `npm run typecheck` | 1 | 1 | 0 | 0 |
+| `npm run test:coverage -- --maxWorkers=2` | 901 | 901 | 0 | 0 |
+| `npm test -- --maxWorkers=2` | 901 | 901 | 0 | 0 |
+| AC-S6-08 Manual | 0 | 0 | 0 | 1 pending |
+
+All 975 acceptance executions passed, including the repeated S6 direct and gated runs. Coverage: **82.22% lines**, 82.22% statements, 87.19% branches, 86.15% functions, all configured thresholds passed. Both unit/integration runs passed all 131 files, 901 tests. No test or timeout changes; two unit workers used to avoid the prior CLI timeout contention. CI-mode groups used the repo's frozen runner: `CI=true npm run -s test:frozen -- test:acceptance --only S1,S2,S6`, then S4, then S5. Browser binary was local Chromium 153.0.8010.0 (same major as Playwright's requested 153.0.8010.12); restored the prior ignored TSX launcher because the IPC socket is unavailable. No tracked tooling changes.
+
+The merge is zero commits behind the fetched main SHA above. This report is the only subsequent commit; the final pushed SHA and live GitHub comparison are supplied in the session handoff.
+
+## Earlier S6 build evidence (before S5 PR B integration)
 
 ## Commits
 
@@ -75,4 +119,4 @@ Environment notes: the Playwright CDN download was unavailable; a local Chromium
 - Protected shared files untouched: game.ts, app.ts, level-pictures.ts, toolbar.ts, design-renderer.ts and styles.css. The expected change to testing/test-hook.ts adds getSandboxPictures. No campaign code, campaign assets or level content changed.
 - The existing build-owned integration test gets a canvas/animation frame fake and a progress stub. No approved tests altered beyond the first commit's exact patch and the user-approved size-test revision.
 - The door illustrations are schematic, not the full-detail mock-up artwork. Review their visual clarity, and check on real iPad/Safari/VoiceOver during AC-S6-08. Check M23's Force Analysis from Carry on in both modes during review.
-- Main has advanced since the branch started (including S5 PR A). Per the build prompt the coordinator should merge/re-check the latest main if S6 merges second. In particular, remeasure the 26-byte remaining allowance after integration. The complete regression runs predate only the final 12-byte canvas guard; the S6 browser rerun verifies its actual browser behaviour.
+- Earlier regression runs predated only the final 12-byte canvas guard. The post-merge checks above supersede the earlier S6, S1/S2 and S4 results and include the full S5 automated suite. The new merge-base size measurement supersedes the earlier 26-byte headroom.
