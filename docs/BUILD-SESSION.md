@@ -1,11 +1,12 @@
 # Build sessions: how the work is split
 
-## S4, Destroy it: in progress, locally on `claude/s4-local` from aa6157a (2026-12-26); it goes on `claude/s3-build-a` once #138 has merged
+## S4, Destroy it: in progress on `claude/s3-build-a`, on `main` 706284f (2026-12-26); no PR
 - **Read:** `docs/acceptance/S4-destroy-it.md`, and the coordinator's prompt (`docs/sandbox/S4-build-prompt.md` on `claude/modest-babbage-mbzc29`).
-- **Slice 1, done:** `src/sandbox/starter.ts`, `src/ui/sandbox/disaster-run.ts` (the run and its endings), the `'paper'` rain, and `pieceName` exported from `banner.ts`. `destroy-words.ts` is only begun. No screen uses any of it yet.
-- **Waiting on the user:** three AC-S4-06 checks in `guards.test.ts` were recorded before Force Analysis added `pull` to every frame. With `pull` left out, the campaign and free-build frames match the recorded hashes.
-- **Next, slice 2:** the way in, the room, the dock, the strip and the shelf (AC-S4-01, 02 and 05), with `tests/s4-updates/earlier-tests.patch` in its own commit. It needs `game.ts` and `app.ts`: the coordinator is told first.
-- **Then:** the replay and cards (06 and 07), then Edit, Why and the disaster moment (08), with "Shake it!" and the stripes last, after the toolbar slice.
+- **Built:** all but the toolbar's part. `disaster-run.ts` is the run and its endings; `destroy-room.ts` says which view shows and hands the run to the drawing as `game.test` and `game.replay`; `destroy.ts` and `destroy.css` are the screen; the words are in `destroy-words.ts`. The changes in `game.ts` and `app.ts` are in their own commits, to be redone easily after the toolbar slice.
+- **For S6:** `game.place` is the bridge on show while `game.screen` is `'destroy'`, and `game.navigate('destroy', place)` opens one. `game.destroy` is the room.
+- **SIZE, needs the user:** +20,349 bytes; the limit is 13,000 (AC-S4-10). `sh tests/acceptance/s04/compare-size.sh`.
+- **Test fixes, need the user:** AC-S4-08's "See it from ..." adds a loose piece, and AC-S1-21's new journey lays a road with nothing under it. Both bridges can fold, so Force Analysis hides its tag and turns off its other views. In a temporary copy, (0, -2) to (2, 0) for the first and no Lay road for the second pass.
+- **Left, after the toolbar slice:** "Shake it!" in Edit and no budget there (`toolbar.ts`, 5 tests). Until then Test in Edit runs an ordinary test. Then merge `main` and run S4, M20 and M23, and the full list in the prompt.
 
 ## S3 PR B, replay and drawing: built on `claude/s3-build-a` (2026-12-26), on `main` with PR A in it; the sandbox coordinator opens the PR
 - **What:** AC-S3-08 and 09. Each frame of a run with events records the ground (`EventMoment`, `frame.ts`); `event-history.ts` keeps the last 20 s and the first break; `ground-shift.ts` gives the moved camera that the banks, bridge and vehicles are drawn through. `app.ts` changes by two lines, in their own commit.
