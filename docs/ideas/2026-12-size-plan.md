@@ -7,7 +7,7 @@
 |---|---|---|---|---|---|---|---|
 | 0–1 | `main` with Clear and honest | Campaign | 459,289 | 459,289 | M | 459,289 | 459,289 |
 | 2 | Force Analysis, simple view (Codex is building it) | Campaign | 10,301 | 10,500 | R ² | 469,590 | 469,789 |
-| 3 | Toolbar, H+ Light (approved; limit 11,000) | Campaign | 9,371 | 11,000 | R, 8,971 plus 400 or more to come | 478,961 | 480,789 |
+| 3 | Toolbar, H+ Light (approved; limit 13,000 since 2026-12-26: add 2,000 to every high total below, so 532,389 at the most; look again before M18c) | Campaign | 9,371 | 11,000 | R, 8,971 plus 400 or more to come | 478,961 | 480,789 |
 | 4 | Phase 1 of the disasters: engine, earthquake, Destroy it, endings and replay, landing, starter, "Try it in the sandbox" | Sandbox | 27,000 | 30,000 | R, 26,074 ¹ | 505,961 | 510,789 |
 | 5 | Giant monster | Sandbox | 4,000 | 4,000 | E | 509,961 | 514,789 |
 | 6 | **M18c** | Campaign | 15,600 | 15,600 | E | 525,561 | 530,389 |

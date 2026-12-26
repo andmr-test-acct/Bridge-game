@@ -132,6 +132,7 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
   - It fits at all three sizes with the longest text. By touch, buttons are at least 44 × 44 px.
 
 - **AC-M23-42** `[Logic]` + `[Browser]`. **Try this: a question, then a general tip.**
+  - *Revised 2026-12-26 (M23, the toolbar; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* when the bridge cost too much, the tip is "**Try cheaper materials, fewer pieces or a different shape.**", or, with nothing cheaper on the level or in use already, "**Try a different shape, or fewer pieces.**" *(The user: sometimes the answer isn't fewer pieces but another design.)* It never says which shape.
   - The words are exactly those in the table, for every kind of failure, stone and the world levels included.
   - It adds no mark of its own, on any fall. On the first, **Show me where** goes to Where.
   - After a piece or a support gave way, no text on any step says how many metres to add, which pieces to change, or what to change them to, nor how many other pieces work too hard. A test checks every such text. *(Slips in the road, such as "Fill the gap with road", keep the approved words.)* *Revised 2026-12-25 (the user: the outlines gave the answer).*
@@ -152,6 +153,7 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
   - **Open Force Analysis** does what See it does today: Build, with Force Analysis at the moment of failure and the piece picked. It isn't there where See it goes to plain Build (a gap, a slope).
 
 - **AC-M23-46** `[Logic]` + `[Browser]`. **Why.** The new titles, and today's plain text. **The physics** opens underneath, with today's "What happened" (the piece, its percentage and the place) and today's physics text, both unchanged. It's closed each time you come to Why.
+  - *Revised 2026-12-26 (M23, the toolbar; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* when it cost too much and nothing cheaper would help, Why is "**A better shape costs less**", "One that shares the load well needs less material." With something cheaper it stays as it is.
   - *Revised 2026-12-26 (M23, "stretched", not "pulled"; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of the toolbar slice:* the titles are "A bridge is **stretched** hardest along the bottom" and "Stone is weak when it's **stretched**", and the texts say stretched for a piece in tension (AC-M23-93).
 
 - **AC-M23-47** `[Browser]`. **Rewatch.** It plays at once, at quarter speed, from 1.5 seconds before the moment it broke (or the vehicle left the road), and stops there. The strip stays and the replay's bar doesn't show. **Play again** repeats it. With Reduce Motion it shows the moment itself, still, until you press Play again. When the bridge only cost too much, there's no Rewatch. **Replay** on the result is as today.

@@ -53,6 +53,8 @@ All eight as recommended. The criteria below say the final version.
   - Choosing a material in Select with nothing picked switches to Build, as it does from Erase.
 
 - **AC-M23-81** `[Logic]` + `[Browser]`. **What a change would cost.**
+  - *Revised 2026-12-26 (gaps found while writing the tests; the user agreed):* the purple is for whatever you pick: a piece or joint in Build, **a bought pier** (amber until now, AC-M9-24), and **a support in Force Analysis**. AC-M14-05's amber goes with it.
+  - *Revised 2026-12-26 (gaps found while writing the tests; the user agreed):* with a joint picked, pressing a material goes to Build with that material, as when nothing is picked.
   - Pick a piece: its own material shows **Current** and the tick. The others show what changing **that whole piece** would add or save: "+$200", "−$100".
   - **It's exactly what the budget then changes by,** to the dollar. With Mirror on it's still the one piece, as that's all that changes today.
   - A material this piece is too long for says **Too long** and can't be chosen.
@@ -92,6 +94,7 @@ All eight as recommended. The criteria below say the final version.
   - It may cover the foot of a pier under water. On The canyon, on a laptop with the left panel folded, it may also cover up to 0.5 m of the bottom of the build area: there isn't quite room. *Measured on all 13 levels: without the move it covers price tags on River crossing and Heavy river, and up to 1.5 m of the build area elsewhere. The move needs up to 84 px and there are at least 111, except there (118 and 127).*
 
 - **AC-M23-85** `[Browser]`. **Select a piece.**
+  - *Revised 2026-12-26 (gaps found while writing the tests; the user agreed):* when the bridge cost too much and nothing cheaper would help, the card has only **Got it**. The tip's words are new too (AC-M23-42).
   - The card has it only when changing a material is the tip's only idea, or when the bridge cost too much. Then **Got it** is beside it.
   - Pressing it closes the card and turns on Select, with nothing picked. In the card's place: "Tap a piece to change its material." Pick one: "**Wood picked.** Choose a material to change it." Change it: "**Changed to steel.**"
   - The line goes, for good, when you change a piece, choose another tool, undo, open Force Analysis or press Test. After a change it stays for 3 seconds.
@@ -108,10 +111,12 @@ All eight as recommended. The criteria below say the final version.
 
 ## For everyone, and what doesn't change
 - **AC-M23-89** `[Browser]`. **For everyone.** Everything but picking a piece works by keyboard, as today, and the focus is always clear to see. Screen readers hear the tool in use, whether Mirror is on, each material with its price or "current", "locked" or "too long", and the result of a change ("Changed to steel. $2,360 left."), once each. It works in high contrast and with Reduce Motion.
+  - *Revised 2026-12-26 (gaps found while writing the tests; the user agreed):* what's left is said once. The budget stays quiet for that change, as "Changed to steel. $2,360 left." says it.
 
 - **AC-M23-90** `[Logic]`. **It never gives the answer, and nothing else changes.** No message, card or price names, marks or ranks a piece to change, or reads the level's solution. Simulation results, costs, stars, hints and saves are the same on every level.
 
 - **AC-M23-91** `[Logic]`. **Size.** At most **11,000 bytes** more than `main` when the build starts. *(The fuller rough version adds 8,971, with Mirror's introduction and the short messages working. The hint count, the words for screen readers and the messages moving above the card are estimated at 400 to 800 more; moving the view isn't in either figure.)* The overall limit goes from 470,000 to **531,000** first (the user, 2026-12-25; AC-M14-27), as `main` with Force Analysis is about 469,600.
+  - *Revised 2026-12-26 (gaps found while writing the tests; the user agreed):* at most **13,000 bytes**, not 11,000: a complete version, not yet tidied, adds 13,339. The overall limit stays 531,000.
 
 - **AC-M23-92** `[Manual]`. **You play it,** on a laptop and a real iPad: build both sides; fall twice on level 3, change one piece from the card, say what it will cost before you do it, then undo it; go over budget. Watch for wrong taps beside Mirror and Cancel. Then a new player: do they find Mirror and the next hint without being told? And someone who's played before: can they ignore the tip and carry on?
 
@@ -150,6 +155,9 @@ All eight as recommended. The criteria below say the final version.
 | AC-M20-18 | The light look; Hint's pale yellow; more icons |
 | AC-M20-19, AC-M13-03 | New widest cases. The heights and "nothing moves" stay |
 | AC-M20-21 | The budget is in row 1, and says "Over by" |
+| AC-M14-05, AC-M9-24 | What you pick is purple, not amber (AC-M23-81) |
+| AC-M23-42, 46 | When the bridge cost too much: a different shape is among the ideas; with nothing cheaper, a Why of its own |
+| AC-M3-11, M8's Hint words, AC-M14's buttons and icons, AC-M19-08, AC-M22-09 | The same changes, in tests the rows above don't name (`toolbar.patch`) |
 | AC-M20-25, AC-M23-37 | The same outlines, in new places |
 | AC-M23-16 | Hint also turns pale yellow with its outline |
 | AC-M23-17 | Mirror's introduction joins the list, after a level's card |
