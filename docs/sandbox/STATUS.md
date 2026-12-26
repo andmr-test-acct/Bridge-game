@@ -1,5 +1,7 @@
 # Sandbox handoff · S8 tests · second picker-width revision
 
+**Approved by the user · 26 December 2026.** The coordinator merged `main` at `d3860df` (S5 and S6 built) into this branch for the tests PR. Next: the S8 build, once the tests are on `main`. The results below predate that merge.
+
 26 December 2026 · `codex/s8-tests` · ready for Claude to review the branch tip. The final commit updates only this report. No PR or implementation. The [S6 handoff](https://github.com/andmr-test-acct/Bridge-game/blob/42b57b534c3b052db84ee9f09a2e914785b4db25/docs/sandbox/STATUS.md) remains available at the merged main revision.
 
 | Revision | SHA |

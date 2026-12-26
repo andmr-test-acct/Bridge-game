@@ -78,3 +78,12 @@ describe('AC-S3-08', () => {
     expect(history.firstBreak?.frame.index).toBe(broke!.index);
   });
 });
+
+// Revised 2026-12-26 (S5: optional monster fields; the user agreed)
+it('AC-S3-08: only a visit adds monster replay data', () => {
+  const sim = weight(10);
+  const p = { ...plan('strong'), kind: 'monster', aim: 7 } as unknown as ReturnType<typeof plan>;
+  const visit = new Simulation(hangingWeight(10), { events: createEvents(p) });
+  expect(record(sim, 1).history.frames[1].event).not.toHaveProperty('monster');
+  expect(record(visit, 1).history.frames[1].event).toMatchObject({ monster: { aim: 7, look: 'rumble' } });
+});

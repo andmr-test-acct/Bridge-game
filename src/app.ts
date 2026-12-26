@@ -420,7 +420,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     }
     if (to === 'build') game.leaveResult('back');
   };
-  const screens: Screens | null = opts.ui && opts.gameLoop ? mountScreens(opts.ui, game, () => leaveReplay('result')) : null;
+  const screens: Screens | null = opts.ui && opts.gameLoop ? mountScreens(opts.ui, game, camera, () => leaveReplay('result')) : null;
   const bridgeCard: BridgeCardView | null = opts.ui && opts.gameLoop ? mountBridgeCard(opts.ui, game) : null;
   const replayBar: ReplayBar | null = opts.ui ? mountReplayBar(opts.ui, game, leaveReplay) : null;
   const onPop = (e: PopStateEvent) => {

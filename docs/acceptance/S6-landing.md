@@ -139,6 +139,7 @@ You press Sandbox and see two big doors, **Build it** and **Destroy it**, with *
 ### Size, and you
 
 - **AC-S6-07** `[Build]` **Small.** This slice adds at most **3,000 bytes** to the single file over its merge base (question 6), measured as in AC-S3-10 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded).
+  - *Revised 2026-12-26 (the build measured +5,018 bytes, 512,426 in all, with nothing cut; under the user's rule of no shrinking until after S9 or S10, the user chose to keep the larger size for now):* this slice's limit is **5,100 bytes**, not 3,000. The overall limit of 531,000 stays; on the main lane's count the whole plan is about 426 over it if every later slice uses its full share, so a raise goes to the user when a measured slice needs it (most likely S9). The check in `tests/acceptance/s06/compare-size.sh` changes from 3000 to 5100.
   - The file stays within the overall limit (531,000; AC-M14-27, or whatever your review before M18c sets).
   - ~~Phase 1's total across S3, S4, S6 and S7 stays within 28,600 over 459,356 (AC-S3-10 as revised by S5).~~ *Revised 2026-12-26 (the user dropped phase 1's separate limit in the S5 tests review; the overall limit governs, 531,000 today): no phase 1 limit.*
   - Evidence: the prototype's landing measured 2,323 bytes with schematic door pictures; S6 also removes S2's and S4's large choices and S2's fixed line, and adds Carry on's record and the starter row.

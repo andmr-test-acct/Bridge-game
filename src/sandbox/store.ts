@@ -1,5 +1,6 @@
 import { isVehicleId, vehicleChoiceOf, type VehicleChoice } from '../core/vehicles';
 import { newSave, readSave, savePrefix, unreadable, type Save } from './save-format';
+import { forgetCarryOn } from './carry-on';
 import { blocked, readOnly, SaveIndex } from './save-index';
 import type { Design } from '../core/design';
 import type { LevelSpec } from '../core/level';
@@ -103,14 +104,18 @@ export class SandboxStore {
 
   remove(id: string): Result {
     const scan = this.scan();
-    return scan.ok ? scan.index.remove(id) : scan;
+    if (!scan.ok) return scan;
+    const result = scan.index.remove(id);
+    if (!scan.index.records.has(id)) forgetCarryOn(this.storage, id);
+    return result;
   }
 
-  load(repairIndex = true): { saves: Entry[]; reason?: string } {
+  load(repairIndex = true, picture?: (id: string, level: LevelSpec, design: Design) => void): { saves: Entry[]; reason?: string } {
     const scan = this.scan();
     if (!scan.ok) return { saves: [], reason: scan.reason };
     const saves = Array.from(scan.index.records, ([id, record]): Entry => {
       if (record.ok) {
+        picture?.(id, record.level, record.save.design);
         const { name, source: { packId, levelId }, updatedAt } = record.save;
         return { id, name, packId, levelId, levelName: record.level.name, updatedAt };
       }

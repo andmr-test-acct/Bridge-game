@@ -18,7 +18,7 @@ export interface ReplayFrame {
   /** In sim.supportIds order. */
   released: Uint8Array;
   vehicles: { wheels: Vec2[]; state: VehicleState }[];
-  /** In a run with events only: the ground (S3). */
+  /** In a run with events only: the ground (S3) and the monster (S5). */
   event?: EventMoment;
 }
 

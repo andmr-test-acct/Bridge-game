@@ -9,6 +9,9 @@ test('list, confirm and edit through the store, with Back at each step', () => {
   const root = new FakeElement('root');
   class Node extends FakeElement {
     open = false;
+    getContext() {
+      return { fillRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, fill() {}, stroke() {} };
+    }
     showModal() { this.open = true; }
     close() { this.open = false; }
     focus() {}
@@ -17,6 +20,8 @@ test('list, confirm and edit through the store, with Back at each step', () => {
     querySelector() { return null; }
   }
   vi.stubGlobal('document', { ...fakeDocument(), createElement: (tag: string) => new Node(tag) });
+  vi.stubGlobal('requestAnimationFrame', () => 1);
+  vi.stubGlobal('cancelAnimationFrame', () => {});
   vi.stubGlobal('history', { pushState: vi.fn(), back: vi.fn() });
   const store = {
     load: () => ({ saves: [{ id: 's1', name: 'Ice' }, { id: 's2', reason: 'Broken' }] }),
@@ -26,6 +31,7 @@ test('list, confirm and edit through the store, with Back at each step', () => {
   };
   const game = {
     screen: 'menu', place: { kind: 'custom' }, sandboxStore: store, navigate: vi.fn(),
+    progress: { last: () => null },
     campaignView: { stars: () => 1, levelOpen: () => true, best: () => null, last: () => null },
   };
   const ui = mountRemixes(root as unknown as HTMLElement, game as unknown as Game);

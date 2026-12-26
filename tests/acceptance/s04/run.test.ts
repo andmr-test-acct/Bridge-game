@@ -1,3 +1,4 @@
+import heavy from '../../../src/levels/heavy-river.json';
 import soil from '../../../src/levels/l02.json';
 import missing from './support-instant.json';
 import { expect, it } from 'vitest';
@@ -216,4 +217,34 @@ it('AC-S4-04: a loose soil support counts separately and a cut never runs past f
   // Removing M3 disconnected the deck before the quake.
   expect(run.frame).toBeLessThanOrEqual(302);
   expect(['fell', 'cut']).toContain(run.ending);
+});
+
+// Revised 2026-12-26 (S5: both disasters share readiness; the user agreed)
+it('AC-S4-03: both calls share the guard and a visit blocks restarts', () => {
+  const r = make() as DisasterRun & { choose(k: string): void; call(s: EventStrength): void; ready: boolean };
+  expect(r.ready).toBe(true);
+  r.shake('strong');
+  r.choose('monster');
+  advance(r, 59);
+  expect(r.ready).toBe(false);
+  advance(r, 1);
+  r.call('severe');
+  advance(r, 61);
+  expect(r.ready).toBe(false);
+  r.shake('strong');
+  expect(r.strength).toBe('severe');
+});
+
+// Revised 2026-12-26 (S5: monster duration and traffic exception; the user agreed)
+it('AC-S4-04: Extreme monster rewards a survivor without traffic', () => {
+  const level = loadLevel(heavy);
+  const r = make({ level, design: level.reference as ReturnType<typeof starter> }, false) as DisasterRun & { choose(k: string): void; call(s: EventStrength): void };
+  expect(r).toHaveProperty('choose');
+  r.choose('monster');
+  r.call('extreme');
+  advance(r, 329);
+  expect(r.ending).toBeNull();
+  advance(r, 100);
+  expect(r.ending).toBe('held-extreme');
+  expect(r.closest!.frame).toBeLessThan(330);
 });

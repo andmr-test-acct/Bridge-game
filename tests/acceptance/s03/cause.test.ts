@@ -82,3 +82,13 @@ describe('AC-S3-05', () => {
     for (const file of fs.readdirSync(dir)) expect(fs.readFileSync(path.join(dir, file), 'utf8'), file).not.toMatch(/event-plan|SimEvents|events\/engine/);
   });
 });
+
+// Revised 2026-12-26 (S5: latest call determines cause; the user agreed)
+it('AC-S3-05: a thump replaces the planned quake for 5.5 seconds', () => {
+  const e = createEvents(plan('strong'));
+  e.beginFrame(0);
+  e.command({ type: 'thump', aim: 7, strength: 'severe' } as unknown as Parameters<typeof e.command>[0]);
+  e.beginFrame(60);
+  expect(e.cause(6.49)).toEqual({ kind: 'monster', strength: 'severe', acting: true });
+  expect(e.cause(6.5)).toMatchObject({ kind: 'monster', acting: false });
+});
