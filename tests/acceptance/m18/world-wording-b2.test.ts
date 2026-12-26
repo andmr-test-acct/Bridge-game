@@ -68,6 +68,7 @@ describe('AC-M18-55: the world levels’ words', () => {
       const raw = shippedRaw(id);
       delete raw.hints;
       delete raw.engineerCost; // M17a revision (AC-M17-34): a new field
+      raw.why = String(raw.why).replace('only a little when stretched', 'only a little when pulled'); // M23 revision (AC-M23-93; the user agreed 2026-12-26): one word
       expect(createHash('sha256').update(stable(raw)).digest('hex').slice(0, 16), id).toBe(before[id]);
     }
   });

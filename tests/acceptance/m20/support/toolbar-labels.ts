@@ -9,13 +9,13 @@ export const TOOLBAR_LABELS: Record<string, string> = {
   'grid-size': 'View grid 0.5 m', // Revised 2026-12-24 (the View button; the user agreed)
   'help-button': 'Help', // Revised 2026-12-25 (Help; the user agreed)
   'analysis-toggle': 'Force Analysis',
-  'hint-button': 'Hint (4 left)',
-  'test-speed': 'Speed: Normal',
+  'hint-button': 'Hint', // M23 revision (AC-M23-88): then "4 left"
+  'test-speed': 'Normal', // M23 revision (AC-M23-78)
   'test-start': 'Test',
   'tool-build': 'Build',
   'tool-select': 'Select',
   'tool-erase': 'Erase',
-  'material-road': 'Road',
+  'material-road': 'Road', // M23 revision (AC-M23-80): then the price, on each material
   'material-wood': 'Wood',
   'material-steel': 'Steel',
   'material-cable': 'Cable',

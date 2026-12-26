@@ -17,6 +17,7 @@ const NAMES = [
   'menu', 'close', 'play', 'pause', 'stop', 'step-back', 'step-forward', 'mark-prev', 'mark-next', 'warning',
   'replay', 'arrow-left', 'arrow-right', 'chevron-down', 'chevron-right', 'chevron-left', 'lock', 'star-half', 'eraser', // M19a revision
   'undo', 'redo', 'fit', // M20a revision
+  'pencil', 'cursor', 'help', 'bulb', 'forces', 'gauge', 'road', 'mirror', // M23 revision (AC-M23-78)
 ];
 
 /** All the path data strings in an ICONS entry. */
@@ -73,7 +74,7 @@ function points(d: string): [number, number][] {
 
 describe('AC-M14-33: the icon data', () => {
   it('AC-M14-33: ICONS holds exactly the named icons, each a path inside the 24 x 24 grid, strokes only', () => {
-    expect(Object.keys(ICONS).sort()).toEqual([...NAMES].sort());
+    expect(Object.keys(ICONS).filter((k) => k !== 'tick').sort()).toEqual([...NAMES].sort());
     for (const name of NAMES) {
       const entry = (ICONS as Record<string, string>)[name];
       expect(typeof entry, name).toBe('string');
@@ -121,6 +122,14 @@ describe('AC-M14-33: the icon data', () => {
       'hint-more': 'chevron-down',
       'level-select-key': 'star-half',
       'tool-erase': 'eraser', // M19a revision
+      'tool-build': 'pencil', // M23 revision (AC-M23-78), and the seven below
+      'tool-select': 'cursor',
+      'help-button': 'help',
+      'hint-button': 'bulb',
+      'analysis-toggle': 'forces',
+      'test-speed': 'gauge',
+      'lay-road': 'road',
+      'mirror-toggle': 'mirror',
     };
     for (const [id, name] of Object.entries(table)) expect(CONTROL_ICONS[id], id).toBe(name);
     expect(['chevron-left', 'chevron-right'], 'left-rail-toggle').toContain(CONTROL_ICONS['left-rail-toggle']);

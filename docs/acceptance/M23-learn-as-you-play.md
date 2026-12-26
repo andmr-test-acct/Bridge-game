@@ -62,6 +62,7 @@ Today's note stays at the side; the card is new. *(Settled: wording A of the two
   - **`bridge-game.seen` is written when you close a card, never when it's shown,** so just opening a level still saves nothing (AC-M13's Force Analysis test checks this).
 
 - **AC-M23-03** `[Logic]`. *Revised 2026-12-25 (the user's play-test): new words for levels 2, 3, 5 and 6, and at most 140 characters; see AC-M23-21.* **The words** are exactly those approved in the tables above. Each card's text is at most 110 characters. No level shows "Steel is allowed" or "Cables are allowed" any more.
+  - *Revised 2026-12-26 (M23, "stretched", not "pulled"; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of the toolbar slice:* the Stone card says "weak when it's **stretched**" (AC-M23-93).
 
 - **AC-M23-04** `[Browser]`. **It fits, and hides nothing it talks about.** *Revised 2026-12-25 (the user's play-test): three rings on level 5, and when they go; see AC-M23-28.*
   - The card is at the top centre of the scene. It covers no toolbar control, no side note, no joint, support or pier tag, and no part of the build area.
@@ -201,6 +202,7 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
   - It fits at all three sizes; if it's ever too tall, it scrolls inside. Your bridge isn't touched.
 
 - **AC-M23-16** `[Logic]` + `[Browser]`. **The offer of a hint.**
+  - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* while the offer shows, the Hint button is also pale yellow (AC-M23-88).
   - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* the offer waits for three failed tests in a row, not two.
   - It's offered after **two failed tests in a row** on a level, or **three minutes in Build** on it without a test. Time doesn't count while the game is out of sight, a card, the demo or Help is open, or nothing's been touched for a minute.
   - The Hint button gets a still outline. **Not now**, or pressing Hint, closes the offer.
@@ -208,6 +210,7 @@ Not changed: AC-M16-11 (where a tap buys), AC-M8 (hints and assisted), AC-M20-34
   - It reveals nothing by itself and doesn't count as a hint.
 
 - **AC-M23-17** `[Logic]`. *Revised 2026-12-25 (the user's play-test): the badge's card joins the list, before the guide's last card and an unlock; see AC-M23-24.* **One thing at a time** (the outline's rule 1). At most one of these shows: the Level 1 guide, the demo, a level's card, an unlock, the discovery, a support's card, the hint offer, Help. Opening Help or tapping a support closes a card or an offer; the rest wait their turn, in that order.
+  - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* Mirror's introduction joins the list, after a level's card (AC-M23-82).
   - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* the tip's card (AC-M23-48) joins the list, after the guide and the demo and before a level's card.
 
 - **AC-M23-18** `[Logic]` (AC-M14-27). *Revised 2026-12-25 (the user's play-test): its test now checks only the overall limit; see AC-M23-31.* **Size.** Slice 2 adds at most **11,000 bytes**. *Revised 2026-12-24 (the user agreed; was 7,500: a trial with everything in it adds 10,735).* *Measured on a rough throwaway version with all three parts: 5,498 bytes (425,585 against 420,087). It wasn't tested.* With slice 1 that's at most 20,500. *Revised 2026-12-24 with AC-M23-10 (was 15,500); it's above the outline's guess for the two (9 to 15 KB).*
@@ -280,6 +283,7 @@ Every other line (the car fell, got stuck, and so on) stays. Explain still gives
 - **AC-M23-28** `[Browser]` (revises AC-M23-04). **Rings.** Level 5 rings all three price tags; each goes when that pier is bought. On level 6 both rings go as soon as a cable is joined to either high support; the card stays until it's closed.
 - **AC-M23-29** `[Logic]` + `[Browser]` (adds to AC-M16-11). **A price tag always buys.** With a piece started, a press on a pier's tag, or on its column below the build area, puts the piece down unbuilt and buys the pier in one press, with its message. This works with a card showing and without. Inside the build area a press still builds, as today. *Seen 2026-12-25: with a piece started, the tag does nothing and the message says "Outside the build area".*
 - **AC-M23-30** `[Logic]` (revises AC-M6-14 and the line in REQUIREMENTS §5). **After a fall, plain words:** the table above, for every kind of failure. No percentage and no member numbers.
+  - *Revised 2026-12-26 (M23, "stretched", not "pulled"; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of the toolbar slice:* a stretched piece "was **stretched too far** and snapped" (AC-M23-93).
   - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* when the bridge folded and nothing broke, the sentence starts "Your bridge folded." (AC-M23-53).
   - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* "Explain still gives the piece and the percentage" is now "The physics gives" them.
 - **AC-M23-31** `[Logic]`. *Revised 2026-12-25 (Help; the user agreed): now only the overall 470,000 (AC-M23-38).* **Size.** These fixes add at most **5,000 bytes** to 440,641. Slice 2's own size test then checks only the overall 470,000, as slice 1's does.
@@ -318,11 +322,13 @@ Nothing else changes: physics, costs, stars, budgets, hints, what unlocks a leve
 
 ## Criteria
 - **AC-M23-33** `[Browser]` (replaces AC-M23-14; revises AC-M20-17). **Help is in the toolbar:** row 1, first in the right-hand group, before Force Analysis, and in that place in Tab order. It's there on every level in Build. It isn't in the sandbox, and it goes with the toolbar during a test, on a result and in the replay. The place beside Hide, and the tab under the folded panel, are gone. AC-M20-19 still holds with it: two rows, at least 44 × 44 px by touch, at least 20 px between the groups in the widest case, and nothing moves in Build.
+  - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* Hint comes between Help and Force Analysis (AC-M23-77).
 - **AC-M23-34** `[Browser]` (revises AC-M23-15). **Four tabs,** in the order above. Help always opens on How to build. The tab you're on is marked, for screen readers too. The sheet keeps its size and place from tab to tab. It fits at all three sizes; if it's ever too tall, it scrolls inside. Closing it, and the focus going back to Help, stay as in AC-M23-15. Your bridge isn't touched.
 - **AC-M23-35** `[Logic]` + `[Browser]` (revises AC-M23-15). **Building advice and materials are apart.** No material is under How to build, and only materials are under Materials. Each has its picture and its line. Something appears once the level that brings it in is open: Road first, Triangles, Road and Wood from the start; Build taller and Mirror with level 2; the rest as today. While a tab has more to come, it ends with one "Still to come", with no name. Only steel, cable and stone say "Unlocked".
   - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* How to build gains Change a piece from level 3, without "Unlocked"; Piers and Steel have new words (AC-M23-57).
 - **AC-M23-36** `[Browser]`. **Demos** lists both, on every level, from the start. Play closes Help and plays that one. When it ends or you skip it, you're back where you were.
 - **AC-M23-37** `[Logic]` + `[Browser]` (adds to AC-M23-12, 13, 20). **"Your first bridge"** shows level 1's gap in three steps, with the words above. It behaves as AC-M23-20 says: each step plays once and waits, with Back, Next, Play again, Skip and Start building. The game draws it, and its own editor places the pieces. The bridge it ends with is the guide's: $1,666, and it passes with three stars and earns the badge. The real button each step names is outlined, if it's there. It never plays by itself, touches nothing of yours, and playing it doesn't count as having seen level 2's demo. Level 2's demo is as before.
+  - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the same buttons are outlined, in their new places (AC-M23-77).
 - **AC-M23-38** `[Logic]`. **Size.** At most **3,000 bytes** more than `main` at 445,624. *The rough version adds 1,882.* The play-test fixes' own size test (AC-M23-31) then checks only the overall 470,000.
   - *Revised 2026-12-25 (Help me fix it; the user agreed):* now only the overall 470,000. Help was 1,877 of its 3,000 bytes when it was finished (4960924).
 - **AC-M23-39** `[Manual]`. **The user plays it,** laptop and iPad, before the merge. *Revised 2026-12-25 (the user): played together with "Help me fix it", in one file.*

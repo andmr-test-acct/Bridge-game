@@ -52,7 +52,7 @@ for (const [name, size, dims] of VIEWPORTS) {
       const title = await boxOf(page, 'level-title');
       const hud = (await page.locator('.hud').boundingBox())!;
       expect(title.x, 'the title on the left').toBeLessThan(hud.x);
-      expect(hud.x + hud.width, 'the HUD at the right end').toBeGreaterThanOrEqual(size.width - 24);
+      expect(hud.y + hud.height, 'M23 revision (AC-M23-77, 87): the HUD is in the first row').toBeLessThan((await boxOf(page, 'tool-build')).y + 1);
 
       await byTestId(page, 'analysis-toggle').click();
       const a = await expectLayoutClean(page, 'Force Analysis open');
@@ -334,6 +334,7 @@ for (const [name, size, dims] of VIEWPORTS) {
       await byTestId(page, 'levels-button').click();
       await byTestId(page, 'level-select-back').click();
       await openFreeBuild(page);
+      delete idle['analysis-toggle']; // M23 revision (AC-M23-77): with no Help or Hint, and the picker after it, it's elsewhere
       await expectSame(idle, 'the sandbox');
 
       // M20a revision: each separator has a control on both sides, in its own row.
@@ -349,7 +350,7 @@ for (const [name, size, dims] of VIEWPORTS) {
       expect(between, 'a row starts or ends with a separator').not.toContain(false);
     });
 
-    test(`AC-M13-03: ${name}: the HUD sits at the top bar's right end, wide enough for each of its widest lines, and overlaps no control`, async ({ page }) => {
+    test(`AC-M13-03: ${name}: the HUD is wide enough for each of its widest lines, and overlaps no control`, async ({ page }) => {
       await openAt(page, build.url(), size, 'first-crossing');
       const hud = (await page.locator('.hud').boundingBox())!;
       const top = region(await layout(page), 'top-bar').rect;
@@ -363,7 +364,7 @@ for (const [name, size, dims] of VIEWPORTS) {
         probe.style.position = 'absolute';
         document.body.append(probe);
         // M20a revision: the figures and the words under them, each on a line (AC-M20-19).
-        const w = ['$99,999 / $99,999', 'Over budget by $11,111 · 999 members'].map((t) => {
+        const w = ['$99,999 / $99,999', 'Over by $11,111 · 999 members' /* M23 revision (AC-M23-87) */].map((t) => {
           probe.textContent = t;
           return probe.getBoundingClientRect().width;
         });

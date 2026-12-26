@@ -1,0 +1,99 @@
+diff --git a/tests/acceptance/s04/access.spec.ts b/tests/acceptance/s04/access.spec.ts
+index 7a5bf230..97b085ed 100644
+--- a/tests/acceptance/s04/access.spec.ts
++++ b/tests/acceptance/s04/access.spec.ts
+@@ -18,7 +18,8 @@ async function ring(button: Locator) {
+ 
+ test('AC-S4-09: native controls follow visual order both ways, Space and shortcuts leave the run alone, Enter starts it', async ({ page }) => {
+   await scene(page, build.url());
+-  const order = ['back','bridge','menu','strong','severe','extreme','shake','traffic','edit','restore'];
++// Revised 2026-12-26 (S5: Disaster enters the tab order; the user agreed)
++  const order = ['back','bridge','menu','disaster','strong','severe','extreme','shake','traffic','edit','restore'];
+   await d(page, 'back').focus();
+   for (const id of order.slice(1)) {
+     await page.keyboard.press('Tab');
+diff --git a/tests/acceptance/s04/cards.spec.ts b/tests/acceptance/s04/cards.spec.ts
+index 0aedfeaa..a405c0a8 100644
+--- a/tests/acceptance/s04/cards.spec.ts
++++ b/tests/acceptance/s04/cards.spec.ts
+@@ -18,7 +18,9 @@ for (const [bridge, strength, traffic, ending, heading, actions] of [
+   test(`AC-S4-07: ${bridge} ${strength} traffic ${traffic} shows only the ${ending} card with its actions and result`, async ({ page }) => {
+     await scene(page, build.url(), bridge);
+     await card(page, strength, traffic);
++// Revised 2026-12-26 (S5: quake cards stay faceless; the user agreed)
+     const result = d(page, 'card');
++    await expect(d(page, 'card-face')).toHaveCount(0);
+     const run = (await state(page))!;
+     expect(run.ending).toBe(ending);
+     await expect(result).toHaveRole('region');
+diff --git a/tests/acceptance/s04/edit.spec.ts b/tests/acceptance/s04/edit.spec.ts
+index 6c887c20..91d6d91f 100644
+--- a/tests/acceptance/s04/edit.spec.ts
++++ b/tests/acceptance/s04/edit.spec.ts
+@@ -179,7 +179,9 @@ for (const view of [IPAD_VIEW, LAPTOP_SMALL, LAPTOP]) {
+       expect(current['test-start']).toBeDefined();
+       expectSame(current, base, 'Edit');
+       expect(await cutOff(page)).toEqual([]);
++// Revised 2026-12-26 (S5: Call it is exclusive to Monster; the user agreed)
+       await expect(page.getByTestId('test-start')).toHaveText(/Shake it!/);
++      await expect(page.getByTestId('test-start')).not.toHaveAccessibleName('Call it! Call the monster');
+       expect(await page.locator('.toolbar button:visible').evaluateAll(bs => bs.filter(b =>
+         getComputedStyle(b).backgroundColor === 'rgb(90, 45, 130)').map(b => b.dataset.testid))).toEqual(['test-start']);
+     });
+diff --git a/tests/acceptance/s04/run.test.ts b/tests/acceptance/s04/run.test.ts
+index 352df8c3..d0bc1a2f 100644
+--- a/tests/acceptance/s04/run.test.ts
++++ b/tests/acceptance/s04/run.test.ts
+@@ -1,3 +1,4 @@
++import heavy from '../../../src/levels/heavy-river.json';
+ import soil from '../../../src/levels/l02.json';
+ import missing from './support-instant.json';
+ import { expect, it } from 'vitest';
+@@ -217,3 +218,33 @@ it('AC-S4-04: a loose soil support counts separately and a cut never runs past f
+   expect(run.frame).toBeLessThanOrEqual(302);
+   expect(['fell', 'cut']).toContain(run.ending);
+ });
++
++// Revised 2026-12-26 (S5: both disasters share readiness; the user agreed)
++it('AC-S4-03: both calls share the guard and a visit blocks restarts', () => {
++  const r = make() as DisasterRun & { choose(k: string): void; call(s: EventStrength): void; ready: boolean };
++  expect(r.ready).toBe(true);
++  r.shake('strong');
++  r.choose('monster');
++  advance(r, 59);
++  expect(r.ready).toBe(false);
++  advance(r, 1);
++  r.call('severe');
++  advance(r, 61);
++  expect(r.ready).toBe(false);
++  r.shake('strong');
++  expect(r.strength).toBe('severe');
++});
++
++// Revised 2026-12-26 (S5: monster duration and traffic exception; the user agreed)
++it('AC-S4-04: Extreme monster rewards a survivor without traffic', () => {
++  const level = loadLevel(heavy);
++  const r = make({ level, design: level.reference as ReturnType<typeof starter> }, false) as DisasterRun & { choose(k: string): void; call(s: EventStrength): void };
++  expect(r).toHaveProperty('choose');
++  r.choose('monster');
++  r.call('extreme');
++  advance(r, 329);
++  expect(r.ending).toBeNull();
++  advance(r, 100);
++  expect(r.ending).toBe('held-extreme');
++  expect(r.closest!.frame).toBeLessThan(330);
++});
+diff --git a/tests/acceptance/s04/shake.spec.ts b/tests/acceptance/s04/shake.spec.ts
+index 5978aca6..703b584f 100644
+--- a/tests/acceptance/s04/shake.spec.ts
++++ b/tests/acceptance/s04/shake.spec.ts
+@@ -24,7 +24,8 @@ test('AC-S4-05: one chosen strength, one purple Shake it and the current and nex
+   await expect(status).toHaveRole('status');
+   await expect(status).toContainText(/Ready.*Severe earthquake/i);
+   await expect(dock).toContainText('Earthquake');
+-  await expect(dock.getByRole('button')).toHaveText([/Strong/, /Severe/, /Extreme/, /Shake it!/, /Traffic/, /Edit/, /Put it back/]);
++// Revised 2026-12-26 (S5: Disaster button leads the dock; the user agreed)
++  await expect(dock.getByRole('button')).toHaveText([/Earthquake/, /Strong/, /Severe/, /Extreme/, /Shake it!/, /Traffic/, /Edit/, /Put it back/]);
+   await expect(dock.locator('[aria-pressed=true]').filter({ hasText: /Strong|Severe|Extreme/ })).toHaveText('Severe');
+   expect(await dock.getByRole('button').evaluateAll(bs => bs.filter(b => getComputedStyle(b).backgroundColor === 'rgb(90, 45, 130)').map(b => b.id || b.textContent))).toHaveLength(1);
+   await expect(d(page, 'shake')).toHaveCSS('background-color', 'rgb(90, 45, 130)');

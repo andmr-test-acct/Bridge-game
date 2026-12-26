@@ -169,10 +169,10 @@
     ],
     "why": [
       "Piers cut one long gap into short ones. A single arch here is so flat that it gives way under its own weight.",
-      "A four-sided gap can fold, and stone snaps when pulled. One sloping piece in each gap isn't enough, so cross two."
+      "A four-sided gap can fold, and stone snaps when stretched. One sloping piece in each gap isn't enough, so cross two."
     ]
   },
-  "why": "A stone arch can only be so long and flat before it pushes too hard. So stone bridges cross wide rivers on piers: a row of short arches, each kept squeezed. Stone holds only a little when pulled, so this one is for a car.",
+  "why": "A stone arch can only be so long and flat before it pushes too hard. So stone bridges cross wide rivers on piers: a row of short arches, each kept squeezed. Stone holds only a little when stretched, so this one is for a car.",
   "reference": {
     "schemaVersion": 1,
     "joints": [

@@ -9,6 +9,7 @@ import { sceneOfInterest } from './render/scene-of-interest';
 import { mountLayout, type LayoutController } from './ui/layout-dom';
 import { backingSize } from './render/canvas-size';
 import { drawDesign } from './render/design-renderer';
+import { tagBoxOf } from './render/structure';
 import { buildSceneryLayers, drawScenery } from './render/scenery-draw';
 import { groundCamera } from './render/ground-shift';
 import { FrameRecorder, type FrameStatsInfo } from './render/frame-stats';
@@ -249,8 +250,32 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       for (const p of box) bottom = Math.max(bottom, p.y + 4);
     }
     const over = bottom - top;
-    if (over <= 0) return;
-    moveTo({ ...viewNow(), y: camera.center.y - over / camera.zoom });
+    liftView(over);
+  };
+  let tipOpen = false;
+  const keepClearOfTip = () => {
+    const tip = game.fixNote && opts.ui?.querySelector('[data-testid="fix-note"]:not([hidden])');
+    if (!!tip === tipOpen) return;
+    tipOpen = !!tip;
+    if (!tip) return;
+    const { level } = game;
+    const y = (p: Vec2) => camera.worldToScreen(p).y;
+    const top = tip.getBoundingClientRect().top - 4;
+    const over =
+      Math.max(
+        y({ x: 0, y: level.buildArea.minY }),
+        ...level.anchors.map((a) => y(a) + 1.5 * anchorSizePx(camera.zoom)),
+        ...(level.pierSlots ?? []).map((s) => {
+          const b = tagBoxOf(level, s, camera);
+          return b ? b.y + b.h : 0;
+        }),
+      ) - top;
+    const room = y({ x: 0, y: level.buildArea.maxY }) - opts.ui!.querySelector('.top-bar')!.getBoundingClientRect().bottom;
+    liftView(Math.min(over, room));
+  };
+  const liftView = (by: number) => {
+    if (!(by > 0)) return;
+    moveTo({ ...viewNow(), y: camera.center.y - by / camera.zoom });
     if (autoFrame) framed = viewNow();
     if (shifted) shifted.after = viewNow();
     dirty = true;
@@ -274,6 +299,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     roomFree = null;
     settleView();
     keepClearOfForces();
+    keepClearOfTip();
   };
   const settleView = () => {
     syncSize();

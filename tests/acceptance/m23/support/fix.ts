@@ -27,6 +27,8 @@ interface Words {
   /** The new titles, by rule or rule/variant. */
   why: Record<string, string>;
   whyBudget: [string, string];
+  /** M23 revision (AC-M23-46): when nothing cheaper would help. */
+  whyShape: [string, string];
   rewatch: { broke: string; happened: string; text: string };
 }
 export const FIX = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m23/fix-words.json'), 'utf8')) as Words;

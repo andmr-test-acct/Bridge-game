@@ -67,7 +67,7 @@ for (const view of MAIN_VIEWS) {
       expect(spent, 'fixture check: over budget').toBeGreaterThan(8800);
       await expect(byTestId(page, 'hud-cost')).toHaveText(money(spent));
       await expect(byTestId(page, 'hud-cost')).toHaveCSS('color', 'rgb(179, 38, 30)');
-      await expect(byTestId(page, 'hud-over-budget')).toHaveText(`Over budget by ${money(spent - 8800)}`);
+      await expect(byTestId(page, 'hud-over-budget')).toHaveText(`Over by ${money(spent - 8800)}`); // M23 revision (AC-M23-87)
       await expect(byTestId(page, 'hud-left')).toBeHidden();
       expect(await filled(page)).toBeCloseTo(1, 2);
       const look = await fillLook(page);
@@ -84,16 +84,14 @@ for (const view of MAIN_VIEWS) {
 for (const view of ALL_VIEWS) {
   test.describe(`${view.name}, room`, () => {
     test.use(contextOf(view));
-    test(`AC-M20-21: ${view.name}: at least 8 px under Test${view.tall && view.touch ? ', and at least 3 px clear between the bar and the words under it' : ''}`, async ({ page }) => {
+    test(`AC-M20-21: ${view.name}: in the first row${view.tall && view.touch ? ', and at least 3 px clear between the bar and the words under it' : ''}`, async ({ page }) => {
       await openToolbar(page, build.url(), 'river-crossing');
       for (const state of ['within', 'over'] as const) {
         await useDesign(page, state === 'over' ? overBudgetDesign() : bundledLevelJson('river-crossing').reference);
         const words = byTestId(page, state === 'over' ? 'hud-over-budget' : 'hud-left');
         await expect(words).toBeVisible();
-        const test_ = (await controlBoxes(page))['test-start'];
-        const tops = await page.locator('.hud').evaluate((hud) => [...hud.querySelectorAll('*')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 1.5 && r.height > 1.5).map((r) => r.top));
-        expect(tops.length, 'fixture check').toBeGreaterThan(3);
-        expect(Math.min(...tops) - bottom(test_), `${state} budget: the space under Test`).toBeGreaterThanOrEqual(8);
+        // M23 revision (AC-M23-77, 87): the budget is in the first row, not under Test: it's clear of the second.
+        expect(bottom((await page.locator('.hud').boundingBox())!), `${state} budget: in the first row`).toBeLessThanOrEqual((await controlBoxes(page)).undo.y + 1);
 
         const bar = (await byTestId(page, 'hud-bar').boundingBox())!;
         const box = (await words.boundingBox())!;

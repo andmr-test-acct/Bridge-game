@@ -1,6 +1,6 @@
 # M23: Force Analysis, the simple view first, Acceptance Criteria
 
-**Status: approved by the user, 2026-12-25** (AC-M23-64 to 76, and the four choices at the end), and the five gaps the tests chat found, agreed the same day (marked *Revised* in AC-M23-65, 67, 68 and 70), with the changes to earlier criteria listed below; each is now marked in its own file. Next: the failing tests, in their own chat. The build comes after Clear and honest, and waits for the user's go-ahead. Written against `main` at 9209742.
+**Status: approved by the user, 2026-12-25** (AC-M23-64 to 76, and the four choices at the end), and the five gaps the tests chat found, agreed the same day (marked *Revised* in AC-M23-65, 67, 68 and 70), with the changes to earlier criteria listed below; each is now marked in its own file. **Built by Codex, played and liked by the user, and merged in PR #134, 2026-12-26** (`main` d431892). Written against `main` at 9209742.
 **From:** `docs/design/force-analysis/options.md`. **Pictures:** [How hard?](../design/force-analysis/16-chosen-how-hard-ipad.jpg), [Pulled or squeezed?](../design/force-analysis/17-chosen-pulled-or-squeezed-ipad.jpg), [a piece picked](../design/force-analysis/03-option-b-ipad.jpg), [All the forces](../design/force-analysis/05-all-the-forces-ipad.jpg), [a bridge that can move](../design/force-analysis/06-bridge-can-move-ipad.jpg). Where a picture and a criterion differ, the criterion wins (see "Where the pictures are out of date").
 
 **Goal:** a new player opens Force Analysis and understands one thing: how hard each piece works. An engineer gets everything they have today, one press away.
@@ -28,6 +28,7 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
 
 ## 2. How hard?
 - **AC-M23-65** `[Logic]` + `[Browser]`. **The whole bridge in the test's colours, and one piece explained.**
+  - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the piece you pick has a purple outline with a white edge, not dark orange (AC-M23-81). Until then it stays as written.
   - Every piece is green, amber or red, as in the test, with stripes on red (AC-M23-66). A loose piece is grey and dashed, as today.
   - The key reads **Easy · Working hard · Near its limit**, each with its colour, the last with its stripes.
   - Nothing is picked when you open it from the toolbar. By mouse, pointing at a piece shows it in the strip and pressing it with Select keeps it. By touch, a tap does. The piece has the outline Where uses (dark orange with a white edge).
@@ -53,6 +54,7 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
   - Colours and limits don't change, so a piece is striped exactly when it's red in the test.
 
 - **AC-M23-67** `[Logic]` + `[Browser]`. **You always know where the picture comes from.**
+  - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the piece you pick has a purple outline with a white edge, not dark orange (AC-M23-81). Until then it stays as written.
   - **From your test** (a solid tag): after Open Force Analysis from Help me fix it, until you change the bridge. It's the moment on Where: every piece has the colour it had there, stretched or squeezed as it was in the test, and the vehicle stands where it was.
   - **Estimate** (a tag with a dashed edge): every other time. It's the worst case over the whole crossing, as today.
   - Any change to the bridge, Undo included, turns From your test into Estimate at once. It doesn't come back until the next test. Closing and opening from the toolbar also gives Estimate.

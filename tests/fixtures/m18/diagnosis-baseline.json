@@ -17,7 +17,7 @@
   "variant": null,
   "title": "The bottom chord was pulled apart",
   "what": "Road member M4 failed in tension at 100% of its capacity (120.0 kN against 120.0 kN) when the truck's front wheels were 45% across. Force Analysis, with the truck in the same place, shows 100%.",
-  "why": "The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is pulled hardest. A taller bridge is pulled much less, because its top and bottom are further apart.",
+  "why": "The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is stretched hardest. A taller bridge is stretched much less, because its top and bottom are further apart.",
   "physics": "A bridge bends under load, and the bending is greatest at mid-span, where it pulls the bottom chord apart. The pull in the chord is roughly the bending moment ÷ depth, so a shallow truss needs a much bigger chord force than a deep one. Once that force passes what the material can take in tension, the chord snaps.",
   "fixes": [
    "Make the truss deeper: more depth means less force in the chords (but longer diagonals, which cost more and can buckle).",
@@ -71,7 +71,7 @@
   "variant": null,
   "title": "The road was overloaded",
   "what": "Road member M1 failed in tension at 100% of its capacity (120.0 kN against 120.0 kN) when the truck's front wheels were 27% across. Force Analysis, with the truck in the same place, shows 99%. The test can go higher, because the bridge moves and bounces as the truck drives on.",
-  "why": "The road was helping to hold the bridge up, and it was pulled or pushed harder than it can take. The longer the stretch between supports, and the flatter the bridge beside it, the harder the road has to work.",
+  "why": "The road was helping to hold the bridge up, and it was stretched or squeezed harder than it can take. The longer the stretch between supports, and the flatter the bridge beside it, the harder the road has to work.",
   "physics": "The road carries part of the bridge's pull between its supports, and a chord's force grows with the span and shrinks with depth: chord force ≈ bending moment ÷ depth. A long stretch of road with little truss depth beside it takes a big force. When that passes what the road can take, the road member fails.",
   "fixes": [
    "Add supports under the deck, such as a pier, so each stretch of road has a shorter span.",
@@ -149,8 +149,8 @@
   "variant": null,
   "title": "A member was pulled apart",
   "what": "Wood member M26 failed in tension at 100% of its capacity (60.0 kN against 60.0 kN) when the truck's front wheels were 24% across. Force Analysis, with the truck in the same place, shows 99%. The test can go higher, because the bridge moves and bounces as the truck drives on.",
-  "why": "This piece was pulled harder than its material can take, and it snapped. Steel takes more than wood, and how hard each piece is pulled depends on the shape of your bridge.",
-  "physics": "A member in tension is being pulled apart, and it broke because it was pulled harder than its material can take. Every material has a limit like this, and wood's is lower than steel's. The force in a member depends on the shape of the bridge as well as on the load.",
+  "why": "This piece was stretched harder than its material can take, and it snapped. Steel takes more than wood, and how hard each piece is stretched depends on the shape of your bridge.",
+  "physics": "A member in tension is being pulled apart, and it broke because it was stretched harder than its material can take. Every material has a limit like this, and wood's is lower than steel's. The force in a member depends on the shape of the bridge as well as on the load.",
   "fixes": [
    "Use a stronger material for that member (steel is stronger, but heavier and dearer).",
    "Share the load: add members so the force is spread over more of them."
@@ -295,7 +295,7 @@
   "variant": null,
   "title": "The bottom chord was pulled apart",
   "what": "Wood member M63 failed in tension at 100% of its capacity (60.0 kN against 60.0 kN) when the heavy truck's front wheels were 23% across. Force Analysis, with the heavy truck in the same place, shows 100%.",
-  "why": "The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is pulled hardest. A taller bridge is pulled much less, because its top and bottom are further apart.",
+  "why": "The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is stretched hardest. A taller bridge is stretched much less, because its top and bottom are further apart.",
   "physics": "A bridge bends under load, and the bending is greatest at mid-span, where it pulls the bottom chord apart. The pull in the chord is roughly the bending moment ÷ depth, so a shallow truss needs a much bigger chord force than a deep one. Once that force passes what the material can take in tension, the chord snaps.",
   "fixes": [
    "Make the truss deeper: more depth means less force in the chords (but longer diagonals, which cost more and can buckle).",
