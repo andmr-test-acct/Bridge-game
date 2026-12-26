@@ -128,7 +128,7 @@ index fffe926e..726c0ea4 100644
    }
 diff --git a/src/physics/events/monster.ts b/src/physics/events/monster.ts
 new file mode 100644
-index 00000000..103f4573
+index 00000000..d244a5f7
 --- /dev/null
 +++ b/src/physics/events/monster.ts
 @@ -0,0 +1,33 @@
@@ -140,7 +140,7 @@ index 00000000..103f4573
 +const THUMPS = [1.6, 2.6, 3.6];
 +const THUMP_SECONDS = 0.3;
 +/** kN at the hardest point of a thump. */
-+export const THUMP = { Strong: 6, Severe: 20, Extreme: 48 };
++export const THUMP = { Strong: 6, Severe: 20, Extreme: 30 };
 +/** The paw is wide: its push is shared between these places (metres from the aim). */
 +const PAW = [-0.5, 0, 0.5];
 +
@@ -167,10 +167,10 @@ index 00000000..103f4573
 +}
 diff --git a/src/render/monster-draw.ts b/src/render/monster-draw.ts
 new file mode 100644
-index 00000000..eb352e13
+index 00000000..edf4ceac
 --- /dev/null
 +++ b/src/render/monster-draw.ts
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,98 @@
 +// The monster, drawn in code. Lavender, so it never reads as a stress colour.
 +import type { EventMoment } from '../core/event-plan';
 +import type { Camera } from './camera';
@@ -178,123 +178,110 @@ index 00000000..eb352e13
 +type Pose = NonNullable<EventMoment['monster']>;
 +const INK = '#1e1b2e';
 +const FUR = '#a893dc';
-+const PALE = '#ece4fb';
++type C = CanvasRenderingContext2D;
 +
-+function frame(ctx: CanvasRenderingContext2D, camera: Camera, dpr: number, x: number, y: number) {
++/** Draws in metres around a world point, y downwards. */
++function at(ctx: C, camera: Camera, dpr: number, x: number, y: number) {
 +  const p = camera.worldToScreen({ x, y });
 +  ctx.save();
-+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-+  ctx.translate(p.x, p.y);
++  ctx.setTransform(dpr, 0, 0, dpr, p.x * dpr, p.y * dpr);
 +  ctx.scale(camera.zoom, camera.zoom);
-+  ctx.lineJoin = ctx.lineCap = 'round';
++  ctx.lineCap = 'round';
++  ctx.strokeStyle = INK;
++  ctx.lineWidth = 0.09;
 +}
 +
-+function shape(ctx: CanvasRenderingContext2D, fill: string, path: () => void, width = 0.09) {
++function oval(ctx: C, fill: string, x: number, y: number, rx: number, ry = rx) {
 +  ctx.beginPath();
-+  path();
++  ctx.ellipse(x, y, rx, ry, 0, 0, 7);
 +  ctx.fillStyle = fill;
 +  ctx.fill();
-+  ctx.strokeStyle = INK;
++  ctx.stroke();
++}
++
++function line(ctx: C, colour: string, width: number, ...p: number[]) {
++  ctx.beginPath();
++  ctx.moveTo(p[0], p[1]);
++  ctx.quadraticCurveTo(p[2], p[3], p[4], p[5]);
++  ctx.strokeStyle = colour;
 +  ctx.lineWidth = width;
 +  ctx.stroke();
 +}
 +
-+/** Its body stands in the gap behind the bridge, to the side away from the aim. */
-+const stand = (x: number) => x <= 6 ? x + 3.2 : x - 3.2;
-+const ease = (u: number) => u * u * (3 - 2 * u);
++/** It stands in the gap, to the side of the aim nearer the middle of the road. */
++const stand = (x: number, mid: number) => x <= mid ? x + 3.2 : x - 3.2;
 +
-+export function drawMonsterBody(ctx: CanvasRenderingContext2D, camera: Camera, pose: Pose, dpr: number, clipY: number, still: boolean): void {
-+  const at = stand(pose.x);
-+  const up = still ? 1 : ease(pose.up);
++export function drawMonsterBody(ctx: C, camera: Camera, pose: Pose, dpr: number, mid: number, still: boolean, clipY: number): void {
++  const x = stand(pose.x, mid);
 +  ctx.save();
 +  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 +  ctx.beginPath();
-+  if (Number.isFinite(clipY)) { ctx.rect(0, 0, camera.viewport.width, clipY); ctx.clip(); }
-+  frame(ctx, camera, dpr, at, 1.3 - (1 - up) * 8);
-+  // A three-hair tuft.
-+  ctx.beginPath();
-+  for (const [dx, top] of [[-0.5, -2.5], [0, -2.9], [0.55, -2.4]]) { ctx.moveTo(0, -1.4); ctx.quadraticCurveTo(dx * 0.3, -2.3, dx, top); }
-+  ctx.strokeStyle = INK;
-+  ctx.lineWidth = 0.13;
-+  ctx.stroke();
-+  // Pear-shaped body and belly.
-+  shape(ctx, FUR, () => { ctx.moveTo(-2.3, 8); ctx.bezierCurveTo(-2.7, 2.2, -1.5, -1.8, 0, -1.8); ctx.bezierCurveTo(1.5, -1.8, 2.7, 2.2, 2.3, 8); ctx.closePath(); });
-+  shape(ctx, PALE, () => ctx.ellipse(0, 3.2, 1.35, 1.9, 0, 0, 7), 0.06);
-+  // Two eyes on short stalks, looking towards the aim.
-+  const look = Math.sign(pose.x - at) * 0.15;
++  ctx.rect(0, 0, camera.viewport.width, clipY);
++  ctx.clip();
++  at(ctx, camera, dpr, x, still ? 1.3 : 1.3 - (1 - pose.up) * 8);
++  for (const dx of [-0.5, 0, 0.55]) line(ctx, INK, 0.13, 0, -1.4, dx * 0.3, -2.3, dx, -2.7);
++  ctx.lineWidth = 0.09;
++  oval(ctx, FUR, 0, 3, 2.2, 4.8);
 +  for (const side of [-1, 1]) {
-+    shape(ctx, FUR, () => { ctx.moveTo(side * 0.45, -1.3); ctx.lineTo(side * 0.85, -2.05); ctx.lineTo(side * 1.15, -1.85); ctx.lineTo(side * 0.95, -1); });
-+    shape(ctx, '#fff', () => ctx.arc(side * 1.05, -2.25, 0.52, 0, 7));
-+    ctx.beginPath();
-+    ctx.arc(side * 1.05 + look, -2.14, 0.22, 0, 7);
-+    ctx.fillStyle = INK;
-+    ctx.fill();
++    oval(ctx, '#fff', side * 0.9, -1.8, 0.55);
++    oval(ctx, INK, side * 0.9 + Math.sign(pose.x - x) * 0.15, -1.7, 0.2);
 +  }
-+  // A wide grin with two blunt teeth.
-+  shape(ctx, '#5a3f7a', () => { ctx.moveTo(-1.15, 0); ctx.quadraticCurveTo(0, 1.35, 1.15, 0); ctx.quadraticCurveTo(0, 0.35, -1.15, 0); });
-+  for (const side of [-0.55, 0.55]) shape(ctx, '#fff7e6', () => ctx.roundRect(side - 0.2, 0.12, 0.4, 0.34, 0.08), 0.06);
++  oval(ctx, '#5a3f7a', 0, 0.2, 1.1, 0.55);
++  ctx.fillStyle = '#fff';
++  for (const dx of [-0.55, 0.2]) ctx.fillRect(dx, -0.3, 0.35, 0.35);
 +  ctx.restore();
 +  ctx.restore();
 +}
 +
 +/** One mitten of a paw, over the top of the bridge. */
-+export function drawMonsterPaw(ctx: CanvasRenderingContext2D, camera: Camera, pose: Pose, dpr: number, roadY: number): void {
++export function drawMonsterPaw(ctx: C, camera: Camera, pose: Pose, dpr: number, roadY: number, mid: number): void {
 +  if (pose.up < 0.6) return;
-+  const from = stand(pose.x);
-+  const side = Math.sign(from - pose.x);
-+  const y = roadY + 0.55 + pose.lift * 2.6;
-+  frame(ctx, camera, dpr, pose.x, y);
-+  const sx = (from - pose.x) - side * 1.6;
-+  const sy = y - (roadY - 0.3);
-+  for (const [colour, width] of [[INK, 0.95], [FUR, 0.78]] as const) {
-+    ctx.beginPath();
-+    ctx.moveTo(sx, sy);
-+    ctx.quadraticCurveTo(sx * 0.7, -1.7, 0, -0.2);
-+    ctx.strokeStyle = colour;
-+    ctx.lineWidth = width;
-+    ctx.stroke();
-+  }
-+  shape(ctx, FUR, () => ctx.ellipse(0, 0, 0.82, 0.6, 0, 0, 7));
-+  for (const dx of [-0.46, 0, 0.46]) shape(ctx, PALE, () => ctx.ellipse(dx, 0.34, 0.19, 0.2, 0, 0, 7), 0.06);
++  const x = stand(pose.x, mid) - pose.x;
++  const y = 0.55 + pose.lift * 2.6;
++  at(ctx, camera, dpr, pose.x, roadY + y);
++  const from = x * 0.45;
++  line(ctx, INK, 0.95, from, y + 0.3, from, -1.7, 0, -0.2);
++  line(ctx, FUR, 0.78, from, y + 0.3, from, -1.7, 0, -0.2);
++  ctx.strokeStyle = INK;
++  ctx.lineWidth = 0.09;
++  oval(ctx, FUR, 0, 0, 0.82, 0.6);
++  for (const dx of [-0.45, 0, 0.45]) oval(ctx, '#ece4fb', dx, 0.34, 0.19);
 +  ctx.restore();
-+  if (pose.lift === 0) {
-+    // Impact ticks either side.
-+    frame(ctx, camera, dpr, pose.x, roadY);
-+    for (const [w, c] of [[0.2, '#fff'], [0.09, INK]] as const) {
-+      ctx.beginPath();
-+      for (const q of [-1, 1]) for (const [a, b] of [[-0.1, -0.35], [-0.55, -1]]) { ctx.moveTo(q * 1.1, a); ctx.lineTo(q * 1.6, b); }
-+      ctx.strokeStyle = c;
-+      ctx.lineWidth = w;
-+      ctx.stroke();
-+    }
-+    ctx.restore();
-+  }
 +}
 +
-+/** The target: a ring on the road and a paw print above it. */
-+export function drawAim(ctx: CanvasRenderingContext2D, camera: Camera, x: number, roadY: number, dpr: number): void {
++/** The target: a ring and cross on the road. */
++export function drawAim(ctx: C, camera: Camera, x: number, roadY: number, dpr: number): void {
 +  const p = camera.worldToScreen({ x, y: roadY });
 +  ctx.save();
-+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-+  ctx.translate(p.x, p.y);
++  ctx.setTransform(dpr, 0, 0, dpr, p.x * dpr, p.y * dpr);
++  ctx.beginPath();
++  ctx.arc(0, 0, 20, 0, 7);
++  for (const q of [-1, 1]) {
++    ctx.moveTo(q * 13, 0);
++    ctx.lineTo(q * 30, 0);
++    ctx.moveTo(0, q * 13);
++    ctx.lineTo(0, q * 30);
++  }
 +  for (const [colour, width] of [[INK, 7], ['#fff', 3]] as const) {
 +    ctx.strokeStyle = colour;
 +    ctx.lineWidth = width;
-+    ctx.beginPath();
-+    ctx.arc(0, 0, 20, 0, 7);
-+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { ctx.moveTo(dx * 14, dy * 14); ctx.lineTo(dx * 29, dy * 29); }
 +    ctx.stroke();
 +  }
-+  ctx.translate(0, -58);
-+  shape(ctx, FUR, () => ctx.ellipse(0, 4, 13, 10, 0, 0, 7), 3);
-+  for (const [dx, dy] of [[-12, -9], [0, -13], [12, -9]]) shape(ctx, FUR, () => ctx.arc(dx, dy, 5.5, 0, 7), 3);
 +  ctx.restore();
 +}
 diff --git a/src/ui/sandbox/destroy.css b/src/ui/sandbox/destroy.css
-index 88af05d9..090362d6 100644
+index 88af05d9..02fe3b58 100644
 --- a/src/ui/sandbox/destroy.css
 +++ b/src/ui/sandbox/destroy.css
-@@ -34,7 +34,11 @@
+@@ -6,6 +6,7 @@
+   background: #e4edf4;
+ }
+ #ui:has(> .destroy-room) > :not(.destroy-room) { visibility: hidden; }
++.destroy-room > .destroy-canvas { pointer-events: auto; }
+ .destroy-canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+ .destroy-editor { position: absolute; inset: 0; pointer-events: auto; }
+ .destroy-top, .destroy-status, .destroy-dock, .destroy-card, .destroy-edit-footer {
+@@ -34,7 +35,10 @@
  .destroy-dock { bottom: 0; justify-content: center; z-index: 30; }
  .destroy-dock [role=group] { display: flex; gap: 4px; }
  .destroy-dock [aria-pressed=true] { background: #e9dcfa; border-color: #6542ac; }
@@ -302,13 +289,12 @@ index 88af05d9..090362d6 100644
 +[data-testid="destroy-event-earthquake"], [data-testid="destroy-event-monster"] { margin: 0; }
 +.destroy-aim { display: flex; align-items: center; gap: 6px; }
 +.destroy-aim input { width: 130px; height: 44px; accent-color: #6542ac; }
-+.destroy-aim output { min-width: 8.5em; }
 +.destroy-room button { min-height: 44px; }
  .destroy-card {
    z-index: 31;
    max-width: min(660px, 94vw);
 diff --git a/src/ui/sandbox/destroy.ts b/src/ui/sandbox/destroy.ts
-index fe46a540..9de7befb 100644
+index fe46a540..c4404586 100644
 --- a/src/ui/sandbox/destroy.ts
 +++ b/src/ui/sandbox/destroy.ts
 @@ -5,6 +5,8 @@ import { Game } from '../../game';
@@ -329,7 +315,7 @@ index fe46a540..9de7befb 100644
    let shownEnding = false;
    let caller: HTMLElement | null = null;
    const camera = new Camera({ minZoom: 5, maxZoom: 400 });
-@@ -87,11 +91,34 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+@@ -87,11 +91,31 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
    }));
    strengths.append(...picks);
    const shakeButton = action('shake', 'Shake it!', () => shake(), true);
@@ -339,18 +325,15 @@ index fe46a540..9de7befb 100644
 +  events.append(...eventPicks);
 +  // A native slider: touch, arrow keys and screen readers all move the aim.
 +  const aimInput = el('input', { type: 'range', step: '0.5', 'aria-label': 'Where the monster thumps' });
-+  const aimWords = el('output');
-+  const aimBox = el('label', { class: 'destroy-aim' }, 'Aim ');
-+  aimBox.append(aimInput, aimWords);
++  const aimBox = el('label', { class: 'destroy-aim' }, 'Aim');
++  aimBox.append(aimInput);
 +  const road = () => levelRoad(editor.vehicleLevel)!;
++  const middle = () => (road().start.x + road().end.x) / 2;
 +  function setAim(x: number) {
 +    const { start, end } = road();
 +    aim = Math.round(Math.max(start.x, Math.min(end.x, x)) * 2) / 2;
 +    aimInput.value = String(aim);
-+    const along = aim - start.x, span = end.x - start.x;
-+    const words = Math.abs(along - span / 2) < 0.3 ? 'Middle' : `${along} m from the left`;
-+    aimWords.textContent = words;
-+    aimInput.setAttribute('aria-valuetext', `${words}. ${along} of ${span} metres along the road.`);
++    aimInput.setAttribute('aria-valuetext', `${aim - start.x} of ${end.x - start.x} metres along the road`);
 +  }
 +  aimInput.oninput = () => setAim(Number(aimInput.value));
 +  canvas.addEventListener('pointerdown', e => {
@@ -365,7 +348,7 @@ index fe46a540..9de7befb 100644
      action('edit', 'Edit', () => edit()), action('restore', 'Put it back', reset));
    const editFooter = el('div', { class: 'destroy-edit-footer' });
    editorRoot.hidden = true;
-@@ -128,6 +155,10 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+@@ -128,6 +152,10 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
      analyse = shownEnding = false;
      endings.hide();
      fit = true;
@@ -376,7 +359,7 @@ index fe46a540..9de7befb 100644
    }
  
    function reset() {
-@@ -141,6 +172,7 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+@@ -141,6 +169,7 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
      makeEditor();
      lastShake = -Infinity;
      chosen = 'Severe';
@@ -384,7 +367,7 @@ index fe46a540..9de7befb 100644
      startRun();
      name.replaceChildren(bridgePicture(copy.bridge.level, copy.bridge.design), copy.bridge.name);
      sync();
-@@ -189,7 +221,7 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+@@ -189,7 +218,7 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
      lastShake = performance.now();
      shownEnding = false;
      endings.hide();
@@ -393,7 +376,7 @@ index fe46a540..9de7befb 100644
      sync();
    }
  
-@@ -379,27 +411,36 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+@@ -379,27 +408,36 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
      if (editSave) { editSave.hidden = !!copy.bridge.saveId; editSave.disabled = locked; }
      dock.hidden = !!playback || !!editing || shownEnding;
      status.hidden = !!editing;
@@ -435,7 +418,7 @@ index fe46a540..9de7befb 100644
    }
  
    let fit = true;
-@@ -422,16 +463,20 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+@@ -422,16 +460,20 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
      const shot = playback?.frame();
      const frame = playback?.player.sim ?? run.sim;
      const env = sceneryEnv();
@@ -449,17 +432,17 @@ index fe46a540..9de7befb 100644
      const scenery = sceneryOf(level, camera, { ...env, look: 'test', gridSize: editor.builder.gridSize, sunAt: null });
      drawScenery(ctx, camera, level, scenery, dpr);
 +    const pose = moment?.monster && !analyse ? moment.monster : undefined;
-+    if (pose) drawMonsterBody(ctx, camera, pose, dpr, scenery.floor.clipY, env.reducedMotion);
++    if (pose) drawMonsterBody(ctx, camera, pose, dpr, middle(), env.reducedMotion, scenery.floor.clipY);
      drawDesign(ctx, camera, editor, scenery.floor.clipY, undefined, {
        sim: frame, traffic: shot?.traffic ?? traffic, mark: playback ? playback.moment : run.first,
      });
-+    if (pose) drawMonsterPaw(ctx, camera, pose, dpr, road().start.y);
++    if (pose) drawMonsterPaw(ctx, camera, pose, dpr, road().start.y, middle());
 +    else if (event === 'monster' && !playback && !shownEnding && !run.quake) drawAim(ctx, camera, aim, road().start.y, dpr);
      camera.setView({ center: view.center });
    }
  
 diff --git a/src/ui/sandbox/disaster-run.ts b/src/ui/sandbox/disaster-run.ts
-index c882e6c7..4bc0d3ec 100644
+index c882e6c7..3aa3e69a 100644
 --- a/src/ui/sandbox/disaster-run.ts
 +++ b/src/ui/sandbox/disaster-run.ts
 @@ -1,10 +1,11 @@
@@ -510,7 +493,7 @@ index c882e6c7..4bc0d3ec 100644
      this.fell ||= lostRoad;
      if (this.fell || this.cut || (this.traffic && sim.vehicles.some(v => v.fallen))) {
 -      if (this.smashing && sim.time - this.begun < QUAKE_SECONDS) return;
-+      if (this.smashing && sim.time - this.begun < this.lasts) return;
++      if ((this.smashing && sim.time - this.begun < this.lasts) || (this.kind === 'monster' && sim.time - this.begun < 4.2)) return;
        this.downAt ??= sim.time;
        if (sim.time - this.downAt >= 1.4) this.ending = this.fell ? 'fell' : 'cut';
        return;
