@@ -8,7 +8,7 @@ In Destroy it you open the **Disaster** chooser and pick **Rock fall**. When you
   - **PR A (the engine, the strength rule and the words):** AC-S9-01 to 06. It starts on `main` once S5 PR A has merged (it extends S5's `EventKind`, `aim` and event words). The main lane reviews it (physics, diagnosis, replay).
   - **PR B (Destroy it: screen and drawing):** AC-S9-07 to 12. It starts once S5 PR B has merged (it extends S5's chooser, spot, dock, cards and toolbar label).
   - AC-S9-13 (size) covers both. AC-S9-14 is your play-test.
-- **Both PRs wait for the limit raise** (see AC-S9-13): today's 531,000 has about 1,542 bytes spare at the caps, and PR A alone is expected to need about 2,500.
+- **No raise needed:** S9's 6,500 is counted within today's 531,000 (529,458 at the caps, every phase 1 slice included, 1,542 spare). *Corrected 2026-12-26 by the coordinator: the main lane's count of 529,458 at the caps already includes S9's 6,500, so the 1,542 spare is what's left after S9. S9 fits under 531,000 and doesn't wait for the raise; the raise is for the snowstorm, S7b and M17b.*
 
 **In:** rock fall as an S3 event (three rocks at Strong and Severe, one meteor at Extreme); rock bodies that hit the first piece they meet; the strength rule with fixed fixtures; the words, diagnosis and replay; the third chooser entry; the warning (ring, shadow and dashed path); the rocks, meteor, trail and flash drawn in canvas code; the card face; "Drop it!" in Edit's toolbar; keyboard, touch and screen reader; iPad landscape and laptop; the two weak spots seen in the design pictures.
 
@@ -24,7 +24,7 @@ In Destroy it you open the **Disaster** chooser and pick **Rock fall**. When you
 6. **The meteor stays a surprise:** the chooser and the big button never mention it; the card shows it after Extreme.
 7. **Rocks hit the first piece they meet**, so a truss over the road shields it.
 8. **The words:** "Rock fall", "Drop the rocks!", "More rocks", "Look out above", and "Drop it!" in Edit's toolbar *(check in play-test)*.
-9. **Size: a 6,500-byte share** in the limit raise.
+9. **Size: a 6,500-byte share**, within today's 531,000 (the main lane's count, 2026-12-26).
 
 **The strength rule** (decisions.md, 2026-12-26, for every disaster): Strong breaks no starter or level solution; the starter falls at Severe; only the strongest bridges survive Extreme.
 
@@ -196,7 +196,7 @@ All on S3's engine with the design's spot rule: `aim = monsterSpot(road, s)` and
 ### Size, and you
 
 - **AC-S9-13** `[Build]` **Small.** PR A and PR B together add at most **6,500 bytes** to the single file, each measured over its own merge base, as in AC-S3-10 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded).
-  - The file stays within the overall limit in force when each PR merges. Today that is 531,000 with about 1,542 bytes spare at the caps, so **both PRs merge only after the limit raise** that holds S9's 6,500 (decision 9), agreed with the main lane.
+  - The file stays within the overall limit in force when each PR merges. Today that is 531,000. S9's 6,500 is already counted within it (529,458 at the caps, with 1,542 spare after S9), so no raise is needed first. *Corrected 2026-12-26 by the coordinator: the main lane's count of 529,458 at the caps already includes S9's 6,500, so the 1,542 spare is what's left after S9. S9 fits under 531,000 and doesn't wait for the raise; the raise is for the snowstorm, S7b and M17b.*
   - **The first cuts** (question 5): no speed lines (205), no debris squares in the flash (123), no shine on the rocks (102), and no "removes what it touches" code (30): about 460. **The dashed path stays** (decision 5), although the design listed it as a cut.
   - *Measured (trial, 2026-12-26):* +6,656 over the monster round 3 trial (README §5): physics about 1,700, drawings, icon and flash about 3,000, engine, simulation, run, dock, card and words about 1,950. With the four cuts, about 6,200 (an estimate). PR A (physics, engine, simulation and words) is estimated at about 2,500.
 
@@ -260,7 +260,7 @@ Recommendations first. "All as recommended" is enough.
 2. **The shortest run is 5.5 s for rock fall too** (S5's rule, and no call for 5.5 s)? *Recommend yes:* one number for every aimed disaster, and the rocks have rolled off by then. The other choice is the trial's 3.6 s for rocks and 2.4 s for the meteor, which means a quicker card after a meteor but a second rule.
 3. **The meteor's "What happened" words:** "during the meteor strike", "after the meteor strike", "before the meteor came"? *Recommend yes:* true for any break in the 5.5 s visit. The design's "when the meteor hit" reads better but is untrue for a break a few seconds later.
 4. **One spot for the monster and rock fall** when you switch between them? *Recommend yes:* switching keeps your aim and the ring where you put them. The other choice is a separate spot for each disaster (more state, and a switch can move the ring).
-5. **Size cuts:** keep the dashed path (decision 5) and make the other four cuts (speed lines, flash debris, rock shine, removal code), for about 6,200 of the 6,500? *Recommend yes.* Both PRs then wait for the limit raise; PR A alone (about 2,500) is over today's spare.
+5. **Size cuts:** keep the dashed path (decision 5) and make the other four cuts (speed lines, flash debris, rock shine, removal code), for about 6,200 of the 6,500? *Recommend yes.* *Corrected 2026-12-26 by the coordinator: the main lane's count of 529,458 at the caps already includes S9's 6,500, so the 1,542 spare is what's left after S9. S9 fits under 531,000 and doesn't wait for the raise; the raise is for the snowstorm, S7b and M17b.*
 6. **`npm run probe` and rocks:** leave event support to the later tuning slice, which needs it for the quake, the monster and rock fall alike? *Recommend yes:* S9's fixtures live in its own logic test, which is the same evidence. The other choice is a small `--rocks <strength> --seed N` option in S9 (no bundle bytes, but more build time).
 7. **The meteor's pink trail** is close to the car's pink (4.3 from its dots). Keep it and judge in play-test? *Recommend yes:* the trail is high above the road and gone in 1.6 s. The other choice is another trail colour now (needs its own colour checks).
 8. **Rocks pass through vehicles** and hit only bridge pieces, as the monster's paw does? *Recommend yes,* checked in play-test. Hitting vehicles too would add physics, size and a new failure ("the car was knocked off") that the diagnosis doesn't have.
