@@ -1,8 +1,8 @@
 # S8: the monster truck (sandbox only)
 
-**Draft for your approval · 2026-12-26 · one slice, one PR.** Nothing here is approved yet. Your request (2026-12-26): one more vehicle, a monster truck, a bit lighter or a bit heavier than the heavy truck but otherwise working the same, sandbox only, before the play-test. Order: after S7a, before rock fall (S9). Backlog row: REQUIREMENTS.md "More vehicles and loads" ("to be more than 'a heavier truck' each needs its own axle pattern"). Look: the design handoff [docs/design/monster-truck.md](../design/monster-truck.md) on `codex/monster-truck-concepts` `03c87ec`, **the Crusher–Rampage hybrid, chosen by you on 2026-12-26**.
+**Draft for your approval · 2026-12-26 · one slice, one PR.** *Revised 2026-12-26 (main lane review)*: four points, of `8eac822`: own small fixtures instead of campaign references; no detail of levels 9 and 10's solutions; an older game refusing such a save; a screenshot at the smallest scale before the build is finished. Nothing here is approved yet. Your request (2026-12-26): one more vehicle, a monster truck, a bit lighter or a bit heavier than the heavy truck but otherwise working the same, sandbox only, before the play-test. Order: after S7a, before rock fall (S9). Backlog row: REQUIREMENTS.md "More vehicles and loads" ("to be more than 'a heavier truck' each needs its own axle pattern"). Look: the design handoff [docs/design/monster-truck.md](../design/monster-truck.md) on `codex/monster-truck-concepts` `03c87ec`, **the Crusher–Rampage hybrid, chosen by you on 2026-12-26**.
 
-You can pick a **Monster truck** wherever the sandbox lets you pick a vehicle. It's a bit heavier than the heavy truck, on two big wheels close together, so it presses harder on a short stretch of road. Some bridges that carry the heavy truck can't carry it. It never appears on a campaign level.
+You can pick a **Monster truck** wherever the sandbox lets you pick a vehicle. It's a bit heavier than the heavy truck, on two big wheels. Some bridges that carry the heavy truck can't carry it. It never appears on a campaign level.
 
 - **Main lane** (their conditions, 2026-12-26, built in below): it touches a core table (`src/core/vehicles.ts`), so its PR gets the **full CI run** (docs/TESTING.md §7). The label is checked in the new two-row toolbar, so the build sits on `codex/toolbar-build` (`e0606c2`) or on `main` after that merges.
 - **Separate from S5's monster** (the disaster). The handoff says so too.
@@ -52,17 +52,27 @@ You can pick a **Monster truck** wherever the sandbox lets you pick a vehicle. I
   - **Guard:** no level in `PACKS` (main and world) lists `'monster-truck'` in `vehicles`, and none has `vehicleChoice: true`. So the picker never shows on a campaign level, and the truck can't reach scoring, stars, badges, hints, the margin check or the optimiser.
   - Every level's hash, every reference's outcome and every determinism fingerprint (`hashes*.json`) is unchanged.
   - A save with `rules.vehicle: 'monster-truck'` round-trips (S1's `scenario.test.ts` loops over `VEHICLE_CHOICES`, so it covers this with no change).
+  - **An older game** (*Revised 2026-12-26 (main lane review)*) refuses such a save: it says "Unknown vehicle choice." (`src/sandbox/save-format.ts` line 81) and shows the row as unreadable, offering Delete. It matters only if someone runs an old cached build. Accepted, as S7a accepts it for `copy`. Nothing to test.
   - *Checked 2026-12-26:* `vehicleChoice: true` is set only on `DEFAULT_LEVEL` (`src/core/level.ts`) and by `SandboxStore.open` for saves (`src/sandbox/store.ts` line 132, S4 build); the campaign's progress storage doesn't store a vehicle (`src/storage/`).
 
-- **AC-S8-03** `[Logic]` **How it loads a bridge** (determinism kept). On the two heavy-truck levels' references, with the level's own vehicle replaced by the monster truck:
-  - **The canyon's reference falls** (`vehicle_fell`), where the heavy truck crosses.
-  - **Heavy river's reference holds** (`reached_goal`).
-  - **The starter falls**, as it does for the truck and heavy truck.
+- **AC-S8-03** `[Logic]` **How it loads a bridge** (determinism kept). *Revised 2026-12-26 (main lane review)*: the fixtures are two small bridges of our own on the Sandbox site, not campaign references, so a later change to a level can't break a sandbox test. On the Sandbox site (`DEFAULT_LEVEL`, 12 m gap), with the given vehicle:
+  - **"Just enough"** (`tests/fixtures/sandbox/monster-just-enough.json`): the **heavy truck crosses** (`reached_goal`) and the **monster truck falls** (`vehicle_fell`).
+  - **"Sturdy"** (`tests/fixtures/sandbox/monster-sturdy.json`): the **monster truck crosses**.
+  - The car and the truck cross both. **The starter falls** under the monster truck, as it does for the truck and heavy truck.
   - Each run twice gives the same result, bit for bit.
-  - *Probed 2026-12-26:* `npm run probe -- the-canyon --heavier 1.1` → "win (reached_goal) after 10.52 s"; `--heavier 1.2` → "lose (vehicle_fell) after 2.98 s … first failure: M37 (wood) buckling at 100%". `npm run probe -- heavy-river --heavier 1.2` → "win … after 9.17 s"; `--heavier 1.3` → "lose … first failure: M18 (wood) tension at 100%". `--heavier 0.9` → both win. (This scales the heavy truck, three axles.)
-  - *Probed 2026-12-26 (scratch script using the probe's own `createSimulation` and `runUntilDone`, since the probe can't change axles):* two axles 3.5 m apart, half each: the canyon holds at 7.9 t and falls from 8.0 t; Heavy river holds to 8.3 t and falls at 8.4 t. **At 8.2 t:** the canyon "lose vehicle_fell" at 2.87 s, Heavy river "win reached_goal" at 8.5 s, the same on a second run; the starter "lose vehicle_fell".
-  - **The margin is narrow:** 8.2 t sits about 0.2 t inside each threshold. Nothing existing changes, so the result holds unless the physics changes; if a later physics change flips it, this test says so and the weight is probed again (with your agreement).
-  - *Probed 2026-12-26:* across the 12 main and world references, with the heavy truck in place of each level's vehicle, only the canyon and Heavy river hold it (`--level-file` copies, `--heavier 1.0`). So the monster truck falls on every other reference, as the heavy truck already does.
+  - **The two designs** (joints on the 1 m grid; `D1` to `D5` at x = 2, 4, 6, 8, 10 on the road; `T1` to `T5` above them):
+    - both: road `A1–D1–D2–D3–D4–D5–A2`; steel `A1–T1`, `A2–T5`; steel top chord `T1–T2–T3–T4–T5`; a post `Dn–Tn` at each of the five; steel diagonals `T1–D2`, `T2–D3`, `T4–D3`, `T5–D4`.
+    - **Just enough:** `T1` to `T5` at heights 2, 2, 1, 2, 2 m; posts steel, wood, steel, wood, steel. Cost $5,966.
+    - **Sturdy:** every `T` at 2 m; all five posts wood. Cost $5,446.
+  - *Probed 2026-12-26* (a copy of the Sandbox site with `vehicles: ["heavy-truck"]`, passed as `--level-file`):
+    - `npm run probe -- --level-file <site> --design <just enough>` → "win (reached_goal) after 6.52 s"; `--heavier 1.05` → win; `--heavier 1.1` → "lose (vehicle_fell) after 3.58 s".
+    - `npm run probe -- --level-file <site> --design <sturdy>` → "win (reached_goal) after 6.5 s"; `--heavier 1.1` → win.
+  - *Probed 2026-12-26 (scratch script using the probe's own `createSimulation` and `runUntilDone`, since the probe can't change axles), with the monster truck as in Conventions:*
+    - Just enough: "lose vehicle_fell" at 2.32 s, the same on a second run. It holds the monster truck up to 7.8 t and the heavy truck up to 7.6 t, so **both outcomes have about 0.4 t to spare**.
+    - Sturdy: "win reached_goal" at 5.83 s, the same on a second run; it holds the monster truck up to 9.3 t (**1.1 t to spare**).
+    - The car and the truck cross both; the starter: "lose vehicle_fell".
+  - Nothing existing changes, so these hold unless the physics changes. If a later physics change flips one, this test says so and the fixture is adjusted (with your agreement), not the truck.
+  - **Evidence for the weight, not a fixture:** the probe also shows that, of the campaign's two heavy-truck levels, one reference falls under the monster truck and the other holds it, and every other reference already fails under the heavy truck. No campaign reference is committed or described as a fixture.
 
 - **AC-S8-04** `[Browser]` **Picking it in the sandbox.**
   - **Free build** and **your saved bridges in Build:** the picker lists "Monster truck (8.2 t)" after "Heavy truck (7.2 t)". Test drives it; `getSim()` lists `["monster-truck"]`.
@@ -81,6 +91,7 @@ You can pick a **Monster truck** wherever the sandbox lets you pick a vehicle. I
     - with deuteranopia and protanopia simulated (Machado, full), at least 20 from the other types, or else a different pattern kind and at least 1.5 m difference in length.
     - *Checked 2026-12-26:* the handoff reports, by the M14 test's method at `706284f`: mint 24.70 reserved, 17.11 feedback, 29.12 road vehicles; bolt 19.90, 28.53, 36.10; both clear 20 under both simulations. Against the train (`deltaE2000` from `src/render/looks.ts`): mint 44.3 and 58.2, bolt 46.9 and 60.1.
   - **Readable at game scale:** views are drawn at about 18 to 68 px a metre (AC-M14's framing probes), so the truck is about 100 to 370 px long. At the smallest, the bolt and the gap above the tyres can still be seen *(check in play-test)*.
+  - **A screenshot before the build is finished** (*Revised 2026-12-26 (main lane review)*; the mint is 12.3 from the Sandbox site's nearer hills, question 4): once the drawing first works, the build shares one screenshot of the truck **at the smallest scale it can be drawn** (a saved remix of the widest level, 1024 × 768, about 18 px a metre), in front of the hills and grass, at DPR 2 and compressed, in the PR for you to see. The play-test check stays (AC-S8-07). This is a build step, not a test.
   - **`[Browser]`:** the hook's `drawnVehicles` reports type `monster-truck`, body `#72ffb6` and its wheel points on the physics' wheels, in the test, ghost, Force Analysis and compare looks.
 
 - **AC-S8-06** `[Build]` **Small.** This slice adds at most **1,500 bytes** to the single file over its merge base (question 5), measured as in AC-S3-10.
@@ -113,7 +124,7 @@ As S4 did: **`tests/s8-updates/earlier-tests.patch`** in the tests PR, with a RE
 
 ## Implementation tests expected
 
-- **Logic (Vitest):** AC-S8-01 (the table, labels, words); AC-S8-02 (the guard over `PACKS`, hashes and fingerprints unchanged); AC-S8-03 (three runs, each twice; under 3 s in all); AC-S8-05's colour rules.
+- **Logic (Vitest):** AC-S8-01 (the table, labels, words); AC-S8-02 (the guard over `PACKS`, hashes and fingerprints unchanged); AC-S8-03 (the two fixtures and the starter, each run twice; under 3 s in all); AC-S8-05's colour rules.
 - **Browser (Playwright, fake clock):** AC-S8-04 (free build, a saved bridge with reload, Destroy it's Edit and traffic, campaign without the picker, label fit at three sizes, framing at 1024 × 768); AC-S8-05's drawn vehicle.
 - **Build:** AC-S8-06.
 
@@ -127,8 +138,8 @@ Full CI (a core table). In particular M5 (the picker), M14 (vehicle looks and dr
 
 Recommendations first. You can answer in one line, such as "all as recommended".
 
-1. **Heavier, at 8,200 kg** (a seventh more than the heavy truck)? *Recommend yes.* The probes show it gives a new result without felling everything: of the two bridges built for the heavy truck, the canyon's falls under it and Heavy river's holds. **Lighter** gives nothing new: at 6,500 to 6,800 kg it crosses both heavy-truck bridges and even First crossing's car bridge, so it would be "the easier heavy truck", and a lighter monster truck may surprise you. **Only 10% heavier** (7,900 kg) changes nothing visible: every reference is built to carry 10% more than its vehicle.
-2. **Two axles, 3.5 m apart, half the weight on each?** *Recommend yes.* The look you chose has two big wheels, and wheels must be drawn where the physics puts them. It also makes it more than "a heavier truck" (the backlog's point): its weight sits on a shorter stretch of road. The other option keeps the heavy truck's three axles (0, 4 and 5.5 m) at about 8,500 kg (the canyon falls from 8,300, Heavy river from 8,800, probed); it then needs a third wheel and a body over 7 m long, unlike the chosen design.
+1. **Heavier, at 8,200 kg** (a seventh more than the heavy truck)? *Recommend yes.* The probes show it gives a new result without felling everything: some bridges that carry the heavy truck fall under it (our "Just enough" bridge, and one of the campaign's two heavy-truck bridges), while sturdier ones still carry it. **Lighter** gives nothing new: at 6,500 to 6,800 kg it crosses both heavy-truck bridges and even First crossing's car bridge, so it would be "the easier heavy truck", and a lighter monster truck may surprise you. **Only 10% heavier** (7,900 kg) changes nothing visible: every reference is built to carry 10% more than its vehicle.
+2. **Two axles, 3.5 m apart, half the weight on each?** *Recommend yes.* The look you chose has two big wheels, and wheels must be drawn where the physics puts them. *Revised 2026-12-26 (main lane review):* on these small bridges the two axles change little by themselves: the limits with two axles were within about 0.4 t of those with three (sometimes higher), so the weight does most of the work. The other option keeps the heavy truck's three axles (0, 4 and 5.5 m) at about 8,500 kg, with similar results; it then needs a third wheel and a body over 7 m long, unlike the chosen design.
 3. **Call it "Monster truck"**, shown as "Monster truck (8.2 t)"? *Recommend yes,* your word. It sits beside S5's monster in Destroy it, but one is a vehicle in the picker and the other a disaster, so they shouldn't be confused. If the label doesn't fit the toolbar on the iPad, the fallback is "Monster (8.2 t)".
 4. **Keep the chosen mint, and check it against the Sandbox site's scenery in play-test?** *Recommend yes.* By ΔE2000, the mint is 12.3 from the Sandbox site's nearer hills (`near` `#9fd39a`, its default "meadow-morning" look) and 16.5 from its grass (`cap` `#5ccf3f`); the heavy truck's lowest there is 17.0 (against the horizon trees). There's no rule for vehicles against scenery, and the ink outline carries readability, as it does for members. If it sinks into the hills in play-test, the designer adjusts the mint; I haven't proposed a colour.
 5. **This slice's own limit of 1,500 bytes?** *Recommend yes:* about 1,000 expected, with room for the suspension drawing. The other option is 1,000, which may force a simpler drawing.
