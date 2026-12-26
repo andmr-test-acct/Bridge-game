@@ -17,7 +17,7 @@ export interface Vehicle {
   axles: Axle[];
 }
 
-export const VEHICLE_IDS = ['car', 'truck', 'heavy-truck', 'locomotive', 'wagon'] as const;
+export const VEHICLE_IDS = ['car', 'truck', 'heavy-truck', 'locomotive', 'wagon', 'monster-truck'] as const;
 /** The main pack's vehicles, without the train's two (M18b2). */
 export const ROAD_VEHICLE_IDS = ['car', 'truck', 'heavy-truck'] as const;
 export type VehicleId = (typeof VEHICLE_IDS)[number];
@@ -56,6 +56,7 @@ export const VEHICLES: Record<VehicleId, Vehicle> = {
   },
   locomotive: { id: 'locomotive', name: 'Locomotive', mass: 12000, axles: RAIL_AXLES },
   wagon: { id: 'wagon', name: 'Wagon', mass: 8000, axles: RAIL_AXLES },
+  'monster-truck': { id: 'monster-truck', name: 'Monster truck', mass: 8200, axles: [{ offset: 0, share: 0.5 }, { offset: 3.5, share: 0.5 }] },
 };
 
 export function isVehicleId(v: unknown): v is VehicleId {
@@ -89,7 +90,7 @@ export function wheelbase(v: Vehicle): number {
 export const CONVOY_GAP = 3;
 
 /** What the sandbox's vehicle picker offers (AC-M5-20). */
-export const VEHICLE_CHOICES = ['car', 'truck', 'heavy-truck', 'truck-convoy', 'train'] as const;
+export const VEHICLE_CHOICES = ['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy', 'train'] as const;
 export type VehicleChoice = (typeof VEHICLE_CHOICES)[number];
 
 export function isVehicleChoice(v: unknown): v is VehicleChoice {
