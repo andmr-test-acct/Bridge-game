@@ -84,8 +84,9 @@ export class DestroyRoom {
 
   /** The bridge as it's drawn in the editor now, whole and waiting. */
   private fresh(): void {
-    const { game } = this;
-    this.run = new DisasterRun(game.level, game.editor.design, { traffic: this.run?.traffic ?? true, vehicle: game.vehicleChoice });
+    const { game, run: old } = this;
+    this.run = new DisasterRun(game.level, game.editor.design, { traffic: old?.traffic ?? true, vehicle: game.vehicleChoice });
+    if (old) this.run.carry(old);
     this.show('live');
     this.attach();
   }
@@ -104,13 +105,20 @@ export class DestroyRoom {
     this.pending = 0;
   }
 
-  /** Shake it!, or Shake again. After a collapse the bridge is put back first. */
-  shake(strength = this.chosen): void {
-    this.chosen = strength;
+  /** The big button: the chosen disaster. After a collapse the bridge is put back first. `keep` holds the monster's spot. */
+  shake(strength = this.chosen, keep = false): void {
     const { run } = this;
+    if (run.visiting) return;
+    this.chosen = strength;
     if (run.ending === 'fell' || run.ending === 'cut') this.putBack();
     else this.show('live');
-    run.shake(strength);
+    run.call(strength, keep);
+  }
+
+  /** A card's Try button: the same disaster again, stronger, at the same spot. */
+  again(strength: EventStrength): void {
+    this.run.choose(this.run.look ? 'monster' : 'quake');
+    this.shake(strength, true);
   }
 
   putBack(): void {
@@ -207,10 +215,10 @@ export class DestroyRoom {
     this.game.editDestroy(true);
   }
 
-  /** Back from Edit with your changes: whole, waiting, and shaken at once if asked. */
-  leaveEdit(shake = false): void {
+  /** Back from Edit with your changes: whole, waiting, and called at once if asked. A visit left behind ends with its run. */
+  leaveEdit(call = false): void {
     this.fresh();
-    if (shake) this.shake();
+    if (call) this.shake();
     this.game.editDestroy(false);
   }
 
@@ -223,6 +231,7 @@ export class DestroyRoom {
     if (room === this) return; // it couldn't be opened, and game.sandboxMessage says why
     room.chosen = chosen;
     room.starter = starter;
+    room.run.choose(this.run.disaster);
     if (saveId || !starter) return;
     game.editor.restore(starter);
     room.fresh();

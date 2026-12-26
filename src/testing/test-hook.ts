@@ -19,6 +19,8 @@ import { setSceneryClock } from '../render/scenery-env';
 import { frameStatsOf, type FrameStatsInfo } from '../render/frame-stats';
 import { frameOf, type ReplayFrame } from '../replay/frame';
 import type { DestroyRoom } from '../ui/sandbox/destroy-room';
+import type { MonsterLook } from '../core/event-plan';
+import { monsterPose } from '../render/monster';
 import type { DisasterRun } from '../ui/sandbox/disaster-run';
 import type { ResultSceneInfo } from '../ui/result-scene';
 import type { ReplayInfo } from '../ui/replay-view';
@@ -199,8 +201,9 @@ export interface TestHook {
   getLevelPictures(): { drawn: string[]; ms: number[]; maxPerFrame: number };
 }
 
-type DestroyState = Pick<DisasterRun, 'phase' | 'strength' | 'traffic' | 'frame' | 'firstBreak' | 'ending' | 'tally' | 'closest' | 'history'> & {
+type DestroyState = Pick<DisasterRun, 'phase' | 'strength' | 'traffic' | 'frame' | 'firstBreak' | 'ending' | 'tally' | 'closest' | 'history' | 'disaster' | 'spot' | 'look'> & {
   bridge: DestroyRoom['bridge'];
+  monster: ({ look: MonsterLook } & ReturnType<typeof monsterPose>) | null;
   replaying: boolean;
   still: number | null;
   cardButtons: string[];
@@ -362,9 +365,12 @@ export function createTestHook(app: HookTarget): TestHook {
     getDestroyState: () => {
       const room = app.game.destroy;
       if (!room) return null;
-      const { phase, strength, traffic, frame, firstBreak, ending, tally, closest, history } = room.run;
+      const { phase, strength, traffic, frame, firstBreak, ending, tally, closest, history, disaster, spot, look, span } = room.run;
+      // The monster as it's drawn: null when it isn't.
+      const visit = room.view === 'edit' ? undefined : app.game.replay?.player.current().event?.monster;
+      const monster = visit ? { look: visit.look, ...monsterPose(visit.since, visit.aim, span, app.game.reducedMotion()) } : null;
       const cardButtons = [...document.querySelectorAll('[data-testid=destroy-card] button')].map((b) => b.textContent ?? '');
-      return { phase, strength: phase === 'ready' ? room.chosen : strength, traffic, frame, firstBreak, ending, tally, closest, history: { frames: history.frames, firstBreak: history.firstBreak } as DisasterRun['history'], bridge: room.bridge, replaying: room.view === 'replay', still: room.clip?.still ?? null, cardButtons };
+      return { phase, strength: phase === 'ready' ? room.chosen : strength, traffic, frame, firstBreak, ending, tally, closest, history: { frames: history.frames, firstBreak: history.firstBreak } as DisasterRun['history'], bridge: room.bridge, replaying: room.view === 'replay', still: room.clip?.still ?? null, cardButtons, disaster, spot, look, monster };
     },
     stepDestroy: (frames) => {
       app.game.destroy?.step(frames);

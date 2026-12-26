@@ -1,9 +1,11 @@
 // Every word of Destroy it (S4), in one place. DOM-free. "Stretched", never "pulled", for a piece in tension.
-import type { EventStrength } from '../core/event-plan';
+import type { EventKind, EventStrength } from '../core/event-plan';
 
 export const STRENGTHS: readonly EventStrength[] = ['strong', 'severe', 'extreme'];
 export const STRENGTH_NAMES: Record<EventStrength, string> = { strong: 'Strong', severe: 'Severe', extreme: 'Extreme' };
-const quake = (s: EventStrength) => `${STRENGTH_NAMES[s]} earthquake`;
+export const DISASTER_NAMES: Record<EventKind, string> = { quake: 'Earthquake', monster: 'Monster' };
+/** "Severe earthquake", "Severe monster". */
+const what = (s: EventStrength, kind: EventKind) => `${STRENGTH_NAMES[s]} ${DISASTER_NAMES[kind].toLowerCase()}`;
 
 export const DESTROY_WORDS = {
   name: 'Destroy it',
@@ -13,19 +15,33 @@ export const DESTROY_WORDS = {
   menu: 'Menu',
   copy: 'Temporary copy',
   save: 'Saves as you edit',
-  dock: 'Earthquake',
+  choose: 'Choose a disaster',
+  disaster: (kind: EventKind) => `Disaster: ${DISASTER_NAMES[kind]}`,
+  monsterScene: 'Bridge and the monster',
+  aim: 'Aim',
+  aimLabel: 'Where the monster thumps',
+  aimAt: (at: number, of: number) => `${at} of ${of} metres along the road`,
+  newSpot: 'New spot',
   shake: 'Shake it!',
   again: 'Shake again',
+  call: 'Call the monster!',
+  callAgain: 'Call it again',
+  /** Where the dock or the toolbar has no room for the full words. */
+  callShort: 'Call it!',
+  callName: 'Call it! Call the monster',
   traffic: (on: boolean) => `Traffic ${on ? 'on' : 'off'}`,
   edit: 'Edit',
   restore: 'Put it back',
   done: 'Back to Destroy it',
   skip: 'Skip',
   nextStill: 'Next still',
-  ready: (s: EventStrength) => `Ready · ${quake(s)}`,
-  shaking: (s: EventStrength, next: EventStrength) => (s === next ? `${quake(s)} · Shaking` : `Now: ${STRENGTH_NAMES[s]} · Next: ${STRENGTH_NAMES[next]}`),
-  waiting: (vehicle: string) => `Shaking stopped · Waiting for the ${vehicle} to cross`,
+  ready: (s: EventStrength, kind: EventKind) => `Ready · ${what(s, kind)}`,
+  shaking: (s: EventStrength, next: EventStrength, kind: EventKind) =>
+    s === next ? `${what(s, kind)} · ${kind === 'monster' ? 'Thumping' : 'Shaking'}` : `Now: ${STRENGTH_NAMES[s]} · Next: ${STRENGTH_NAMES[next]}`,
+  waiting: (vehicle: string, kind: EventKind) => `${kind === 'monster' ? 'Monster gone' : 'Shaking stopped'} · Waiting for the ${vehicle} to cross`,
   trafficOff: 'Traffic off. A quake does much less to an empty road.',
+  /** The monster hits an empty road just as hard. */
+  trafficOffMonster: 'Traffic off.',
   firstBreak: (line: string) => `First break: ${line}`,
   replay: (line: string) => `Replay${line && ` · ${line}`}`,
   closest: (piece: string, share: number) => `Closest call: ${piece[0].toLowerCase()}${piece.slice(1)} at ${Math.round(share * 100)}%`,
@@ -39,7 +55,7 @@ export const DESTROY_WORDS = {
   },
   tally: ({ broken, pieces, loose }: { broken: number; pieces: number; loose: number }) =>
     `${broken} of ${pieces} pieces broke. ${loose ? `${loose} support${loose > 1 ? 's' : ''}` : 'No supports'} came loose.`,
-  held: (s: EventStrength) => `${quake(s)} · Road open.`,
+  held: (s: EventStrength, kind: EventKind) => `${what(s, kind)} · Road open.`,
   wasOff: 'Traffic was off.',
   watch: 'Watch again',
   watchClosest: 'Watch the closest call',
