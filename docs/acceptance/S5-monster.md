@@ -1,6 +1,6 @@
 # S5: the monster (phase 1, slice D)
 
-**Draft for the user's approval · 2026-12-26.** Nothing here is approved yet. Design: [monster/README.md](../design/sandbox-disasters/monster/README.md) (round 1, "Round 2" and "Round 3: the look"); the look handoff on `codex/monster-look-handoff` (`05df3d9`, `docs/design/sandbox-disasters/monster/shortlist/README.md`). Decisions: [decisions.md](../sandbox/decisions.md), the rows dated 2026-12-26 about the monster. Builds on [S3-disaster-engine.md](S3-disaster-engine.md) (done) and [S4-destroy-it.md](S4-destroy-it.md) (approved, not yet built).
+**Draft for the user's approval · 2026-12-26.** *Revised 2026-12-26 after the main lane's review (8 points, of `fd556ae`).* Nothing here is approved yet; the user's answers to the first four questions are recorded at the end, and question 5 is open. Design: [monster/README.md](../design/sandbox-disasters/monster/README.md) (round 1, "Round 2" and "Round 3: the look"); the look handoff on `codex/monster-look-handoff` (`05df3d9`, `docs/design/sandbox-disasters/monster/shortlist/README.md`). Decisions: [decisions.md](../sandbox/decisions.md), the rows dated 2026-12-26 about the monster. Builds on [S3-disaster-engine.md](S3-disaster-engine.md) (done) and [S4-destroy-it.md](S4-destroy-it.md) (approved, not yet built).
 
 In Destroy it you open the **Disaster** chooser, pick the monster, and call it. Rumble, a friendly purple ape, rises out of the gap behind your bridge and thumps the road three times. At Extreme a sterner reptile, Rift, comes instead, as a surprise. Nothing is scored.
 
@@ -34,14 +34,17 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
 - **The run** (`src/ui/sandbox/disaster-run.ts`, S4's `DisasterRun`) gains:
   - `disaster` (`'quake' | 'monster'`, read-only) and `choose(kind)`;
   - `call(strength)`, which fires the chosen disaster. S4's `shake(strength)` stays, and means `choose('quake')` then `call(strength)`;
-  - `spot` (read-only): `{ at, seed, shown, aiming }`. `at` is where the next call will hit, in world metres; `shown` is whether the ring shows it; `seed` is `null` while aiming;
+  - `spot` (read-only): `{ at, moves, shown, seed, aiming }`, in world metres. `at` is the spot of the last hit, or, before any hit, the spot the first call will hit. `moves` is true when the next call will first move to the next different spot (AC-S5-04). `shown` is whether the ring shows `at`; it's never true while `moves` is. `seed` is `null` while aiming;
+  - `ready` (read-only): whether a call now would be taken (AC-S5-05);
   - `aim(x)` (turns Aim on, at `x` clamped to the road and rounded to the half metre), `aimOff()` and `newSpot()`;
   - `look` (read-only): `'rumble' | 'rift' | null`, the monster of the last call.
 - **Test IDs** (prefix `destroy-`, added to S4's): `destroy-disaster` (the dock's Disaster button), `destroy-disasters` (the chooser dialog), `destroy-pick-quake`, `destroy-pick-monster`, `destroy-aim`, `destroy-aim-slider`, `destroy-new-spot`, `destroy-card-face`. **The big button keeps `destroy-shake`** whatever its words, so S4's tests still find it.
 - **Test hook:** `getDestroyState()` adds `{ disaster, spot, look, monster }`. `monster` is `null` when nothing is drawn, else `{ look, x, up, lift, facing }`: `x` the fist's spot (m), `up` how far it has risen (0 to 1), `lift` how high the fist is above the road (0 on the road, 1 fully raised), `facing` `'left' | 'right'`. S4's `stepDestroy(frames)` drives the visit.
 - **Replay frames:** S3's `ReplayFrame.event` (`EventMoment`) gains an optional `monster: { since, aim, look }` (seconds since the call, metres, the look), **present only while the monster is drawn**. Quake frames and ordinary frames are unchanged, byte for byte.
-- **Drawing** (`src/render/monster.ts`): exports `MONSTER_COLOURS` (below) and a pure `monsterPose(since, aim, road, reduceMotion)` returning the hook's `{ x, up, lift, facing }`. It's drawn in two layers: the body and resting arm before the bridge, and the striking arm after the bridge and vehicle. The first-break outline and the ring are drawn over both.
+- **Drawing** (`src/render/monster.ts`): exports `MONSTER_COLOURS` (below), `RING = { colour: '#1e1b2e', edge: '#ffffff' }` (the ink, with a white edge), and a pure `monsterPose(since, aim, road, reduceMotion)` returning the hook's `{ x, up, lift, facing }`. It's drawn in two layers: the body and resting arm before the bridge, and the striking arm after the bridge and vehicle. The first-break outline and the ring are drawn over both.
 - **Words** live in `src/learning/destroy-words.ts` (S4's file) and S3's diagnosis files. Player-facing wording is marked *(check in play-test)*; its tests check that the words exist and fit, except where this file quotes a decided line.
+- **Shared files left alone:** `src/render/celebration.ts` and `src/ui/celebration.ts` are not changed by S5. Whether confetti plays is decided by `DisasterRun.ending` (`'held-extreme'`), and S4's sandbox code passes that in, as it does for the quake.
+- **The toolbar:** PR B starts from `toolbar.ts` as merged with S4 and the toolbar H+ Light slice, not from an older copy.
 - **When you open Destroy it, Earthquake is chosen,** as in S4 *(check in play-test)*. Your choice stays when you change bridge, edit or Put it back, and resets when you leave. So S4's tests stay valid as written.
 
 ## Criteria
@@ -60,7 +63,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - Each thump starts at 1.6, 2.6 and 3.6 s and lasts 0.3 s. Its push rises and falls as a half sine, peaking at the strength's kN (6, 20 or 48). There's no push outside those three windows.
   - The push is shared equally between three points, 0.5 m left of the spot, the spot and 0.5 m right (a 1 m paw). Each share goes to the highest road piece under that point, split between its two ends by distance. With no road piece under a point, that share misses. With no road under any of them, nothing is pushed.
   - The ground doesn't move (`ground(t)` is still). The vehicle doesn't collide with the paw.
-  - `acting` is true from the call until 5.5 s after it. A call during a visit starts a new visit at once, at the new strength and spot. A quake called during a visit takes over, and the other way round. `cause(t).kind` follows the latest call.
+  - `acting` is true from the call until 5.5 s after it. **In the engine,** a command during a visit starts a new visit at once, at the new strength and spot, and a quake called during a visit takes over, and the other way round (as S3's engine, where the latest command replaces a shake). `cause(t).kind` follows the latest call. Destroy it doesn't send a call during a visit (AC-S5-05); the engine rule stays general for later plans, such as Survive it.
   - The same plan and commands give identical checkpoints in Node, Chromium and WebKit, from a new fixture, `tests/fixtures/determinism/hashes-monster.json`: the starter at its seed-1 spot (7 m) at each strength, and Heavy river's reference at its seed-1 spot (11.5 m) at Extreme.
   - *Probed 2026-12-26* ([s5-probe.test.ts](../design/sandbox-disasters/monster/src/s5-probe.test.ts), output [s5-probe.txt](../design/sandbox-disasters/monster/src/s5-probe.txt); `npm run probe` can't model events): the starter's first break is during the first thump, at 1.66 to 1.71 s, at every probed strength and spot that breaks it.
 
@@ -96,17 +99,29 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
 - **AC-S5-04** `[Logic]` **Where it hits.** With `DisasterRun`:
   - `monsterSpot` picks a half metre in the middle 60% of the road, rounded inwards (2.5 to 9.5 m on the starter's 12 m). For seeds 1 to 1,000, every spot is in range, and the same road and seed always give the same spot.
   - **The same first spot:** on the starter, seed 1 hits 7 m (seeds 2 and 3: 8 and 7.5 m). On First crossing, seed 1 hits 4.5 m.
-  - **The rules.** `spot.at` is always where the next call will hit; the ring shows it only when `spot.shown` is true.
-    - **Opening a bridge,** or choosing another from the shelf: seed 1's spot, ring hidden (a surprise).
-    - **The first call** after opening, Put it back, Edit, New spot or turning Aim off hits `spot.at` as it is.
-    - **Calling again while the road still joins the banks,** with Aim off, first moves to the next different spot. So during and after a visit to a standing bridge, the ring is hidden: the next spot is a surprise.
-    - **Once the road is cut,** the spot stays: the next call hits the same place, and the ring shows it.
-    - **Put it back** and **coming back from Edit** keep the spot, and the ring shows it.
-    - **Try Severe** and **Try Extreme** on a card call again at the same spot (they don't move it).
-    - **New spot** moves to the next different spot, and the ring shows it.
-    - **Turning Aim on, or tapping the scene,** puts the spot at your aim, with the ring. Aim starts at the spot the ring shows, or else the last hit, or else the road's middle. Every call then hits your aim, and nothing moves it but you.
-    - **Turning Aim off** moves to the next different spot, ring hidden (a surprise again).
-    - **Switching to Earthquake and back** changes nothing.
+  - **The rules.** `at` is the last hit, until a call or a button moves it. `moves` says whether the next call moves it first. The ring shows `at` when `shown` is true.
+
+    | You | `at` | `moves` | Ring |
+    |---|---|---|---|
+    | open a bridge, or choose another from the shelf | seed 1's spot | false | hidden (a surprise) |
+    | call it with `moves` false | hit at `at` | (see the next two rows) | |
+    | call it with `moves` true | the next different spot, then hit there | | |
+    | after a hit, while the road still joins the banks, Aim off | the last hit | true | hidden: the next spot is a surprise |
+    | after a hit, once the road is cut | the last hit | false | shown |
+    | Put it back, or come back from Edit | kept | false | shown |
+    | Try Severe or Try Extreme on a card | kept: the call hits `at`, whatever `moves` says | then as after a hit | |
+    | New spot | the next different spot | false | shown |
+    | turn Aim on, or tap the scene | your aim (Aim starts at `at`) | false | shown |
+    | turn Aim off | the next different spot | false | hidden (a surprise again) |
+    | choose Earthquake, and later the monster again | unchanged | unchanged | hidden while Earthquake is chosen |
+
+  - **What Put it back keeps:** `at`, the chosen disaster and strength, Traffic, and your aim if Aim is on. It returns the whole bridge (with any edits) and the waiting car, as AC-S4-03. **What Try Severe and Try Extreme keep:** `at`, and the bridge as it is (any damage stays), as S4's "from where you are".
+  - **Checks** on the starter, the car waiting, traffic on:
+    - **Hold, then Try Severe:** call at Strong; it hits 7 m and the run ends held, with `moves` true and the ring hidden. Try Severe hits 7 m again and cuts the road; then `at` is 7, `moves` false, and the ring shows.
+    - **Hold, then Put it back, then call:** call at Strong (held at 7 m), Put it back: `at` 7, `moves` false, ring at 7 m. Call at Strong: it hits 7 m, not 8.
+    - **Hold, then call again:** call at Strong (held), close the card with Back, call again: it moves to 8 m (seed 2) and hits there.
+    - **Cut, then call again:** call at Severe (cut at 7 m), close the card, call again: it hits 7 m.
+    - *Probed 2026-12-26* (s5-probe): at 7 m the starter breaks nothing at Strong and is cut at Severe from the waiting car. For Severe with the car part way over, round 2's "midway" row at 20 kN is cut at every spot.
   - "Next different spot" skips any seed that gives the same half metre: seeds 8 and 9 both give 3.5 m on the starter, so a new spot never looks like the old one.
   - The quake's own seeds (AC-S4-03) are untouched by any of this.
   - *Probed 2026-12-26:* round 2's `surprise(seed)` from [round2-trial.patch](../design/sandbox-disasters/monster/src/round2-trial.patch), run in Node: starter seeds 1 to 10 give 7, 8, 7.5, 9, 7.5, 6, 2.5, 3.5, 3.5 and 6 m; an 8 m road gives 4.5 m for seed 1. The build uses the same function, so these hold.
@@ -116,7 +131,9 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - **held-extreme** for the monster: nothing broke and the last call was an Extreme monster, **with traffic on or off**. The quake still needs traffic on.
   - **closest** looks at the frames while the last disaster was acting (the visit's 5.5 s for the monster).
   - **Switching disaster** (`choose`) works in every phase and keeps the damage. The next call hits the bridge as it is.
-  - A second call within 60 frames (1 s) of the last, of either disaster, is ignored (S4's guard).
+  - **No call during a visit** (question 5, as recommended; *check in play-test*): from a monster call until it has gone (5.5 s), the big button and Edit's "Call it!" take no call of either disaster. `ready` is false. The big button shows it isn't ready: `aria-disabled="true"` and the disabled look (AC-M14's 40%), still focusable, with its words unchanged. You can still open the chooser, change strength, aim or press New spot; they apply to the next call. So Rumble never turns into Rift half risen, and every visit shows its three thumps.
+  - **During a quake**, S4's rules stay: a call after 1 s replaces the shake (AC-S4-03), including a monster call, which stops the ground and starts a visit. A quake has no shape to cut short, so the restart does no harm there.
+  - S4's 1 s guard (60 frames) still applies to every call.
   - The same bridge, disaster, strength, spot, traffic and presses give identical frames and the same ending, every time, in Node, Chromium and WebKit.
   - *Probed 2026-12-26* (s5-probe): S4's rule alone would end Wider gap's reference at Extreme (cut at 1.67 s, last break 2.10 s) at about 3.6 s, before the third thump (3.6 to 3.9 s). The starter at Severe ends at about 5.3 s by S4's rule, so 5.5 s here. Heavy river at Extreme, traffic off, breaks nothing: **held-extreme**.
   - *Not probed:* **damaged.** Round 2 marked some Marsh spots "damaged", but the road was cut later (s5-probe: a support came loose at 1.7 to 3.7 s, and the road was cut at 4.9 to 8.4 s, after round 2's 8 s window ended or close to it). The test writer finds a fixture; if none exists, that sub-check is a risk to raise, as in AC-S4-04.
@@ -129,10 +146,14 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - **The big button** (`destroy-shake`) reads "Call the monster!", then "Call it again" from the first call until Put it back *(check in play-test)*. With Earthquake chosen it reads as in S4. It stays the only purple action.
   - **The status strip** for the monster *(check in play-test)*: "Ready · Severe monster"; "Severe monster · Thumping"; "Now: Severe · Next: Extreme" (as S4); "Monster gone · Waiting for the car to cross"; with traffic off, "Traffic off." alone (S4's "A quake does much less to an empty road" is for the earthquake only); and "First break: " with its name, as S4.
   - The chooser can be opened whenever the dock shows, in any phase. The dock is hidden during the replay, a card and Edit, as in S4.
-  - **Fit:** the dock is one row, with every target at least 44 × 44 px, at 1024 × 768 (touch, DPR 2) and 1280 × 720, with S1's wide test font, with Aim off and on and with New spot showing.
+  - **Fit:** the dock is one row, with every target at least 44 × 44 px, at 1024 × 768 (touch, DPR 2) and 1280 × 720, with S1's wide test font, with Aim off and on, with New spot showing, and with "Call the monster!" and "Call it again".
+    - *Measured 2026-12-26* (the round 3 trial on `codex/sb-prototype`, DejaVu Sans confirmed through Chromium's font report; script [s5-dock-fit.cjs](../design/sandbox-disasters/monster/src/s5-dock-fit.cjs)): at 1024 × 768 with Aim on and "Call the monster!", one row; the last button ends at 1,006 px, so **18 px spare**. Every target is at least 44 px high and 49 px wide. With Aim off it ends at 935 px. At 1180, 1280 and 1366 there's 96 px or more spare. New spot wasn't in the trial; it takes the slider's place (130 px), so it should fit.
+    - **Fallback** if the build's dock is wider than the trial's: below 1100 px wide, the big button reads "Call it!" (as in Edit's toolbar), with the accessible name "Call it! Call the monster", which saves about 70 px. If that isn't enough, the slider narrows to no less than 96 px.
 
 - **AC-S5-09** `[Browser]` **Aim, the ring and New spot** *(check in play-test)*.
-  - **The ring** marks where the next call will hit, on the road, whenever `spot.shown` is true (AC-S5-04's rules). It's never shown before the first call on a bridge.
+  - **The ring** (a ring and a cross) marks `spot.at` on the road whenever `spot.shown` is true (AC-S5-04's rules). It's never shown before the first call on a bridge.
+  - **Its colour** is `RING`: the ink `#1e1b2e` with a white edge. It's never purple (picked), dark orange (where it went wrong), red, green or amber. `[Logic]`: `RING.colour` is the ink, and at least ΔE2000 18 from the grape `#5a2d82`, the Where mark's `#b34f00` and the three stress colours.
+    - *Probed 2026-12-26:* the ink is 20.0 from the grape, 43.3 from `#b34f00`, and 45.2 or more from the stress colours.
   - **Aim** (`destroy-aim`, `aria-pressed`) turns aiming on and off. With Aim on, a native slider (`destroy-aim-slider`) shows in its place in the dock: steps of 0.5 m from one road end to the other; named "Where the monster thumps"; read as, for example, "7 of 12 metres along the road". Arrow keys move it 0.5 m; Home and End go to the road ends.
   - **Tapping or clicking the scene** while the monster is chosen and the dock shows turns Aim on and moves the aim to that point along the road, to the half metre. During a visit, it sets the next call; the thumps already under way don't move. During the replay or a card, a tap does nothing (AC-S4-06).
   - **New spot** (`destroy-new-spot`) shows with the ring when Aim is off, in the slider's place. It moves the ring to the next different spot, and fires nothing.
@@ -141,8 +162,12 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
 - **AC-S5-10** `[Logic]` + `[Browser]` **Rumble and Rift are drawn.**
   - **Which one:** Rumble for Strong and Severe; Rift for Extreme. The hook's `look` and `monster.look` say which.
   - **`[Logic]` the pose** (`monsterPose`): it rises over the first 1.1 s and sinks over the last 0.8 s of its 5.5 s. The fist is raised before each thump, on the road during it (`lift` 0 from 1.6 to 1.9 s, and so on), and fully raised again 0.75 s after each thump starts. The body stays over the gap, between the road ends, and faces the spot from either side. With Reduce Motion, `up` is 1 from the start to the end, and only `lift` changes.
-  - **`[Logic]` the colours:** `MONSTER_COLOURS` holds exactly the handoff's values: Rumble body `#724D80`, muzzle and knuckles `#D6A9E8`; Rift body `#444249`, throat `#724D80`, plates `#C496D7`, eye `#D8EDB0`; ink `#1E1B2E` and white for eye details. Each fill is at least ΔE2000 18 from every physics colour in the brief's §1.1 table (the three stress colours, broken, slack, highlight, selection, and both ramps at 101 steps).
-    - *Probed 2026-12-26* (`deltaE2000` from `src/render/looks.ts`): the closest is `#D6A9E8` at 19.79 from a tension-ramp step; the others are 20.2 to 22.2. Two of §1.1's **building-feedback** colours are closer: `#724D80` is 14.1 from the member arrows (`#6a1b9a`) and `#444249` 9.4 from the load arrows (`#37474f`). They're exempt because they never show with the monster: it isn't drawn in Edit or in Force Analysis. A test checks that the monster is drawn in neither.
+  - **`[Logic]` the colours:** `MONSTER_COLOURS` holds exactly the handoff's values: Rumble body `#724D80`, muzzle and knuckles `#D6A9E8`; Rift body `#444249`, throat `#724D80`, plates `#C496D7`, eye `#D8EDB0`; ink `#1E1B2E` and white for eye details. Each fill is at least ΔE2000 18 from every physics colour in the brief's §1.1 table (the three stress colours, broken, slack, highlight, the old selection amber `#ffb300`, and both ramps at 101 steps).
+    - *Probed 2026-12-26* (`deltaE2000` from `src/render/looks.ts`): the closest is `#D6A9E8` at 19.79 from a tension-ramp step; the others are 20.2 to 22.2. Three colours are closer, and are **exempt because they never show with the monster** (it isn't drawn in Edit or in Force Analysis):
+      - the member arrows `#6a1b9a`: 14.1 from `#724D80`;
+      - the load arrows `#37474f`: 9.4 from `#444249`;
+      - **the picked-piece purple** of the toolbar slice (AC-M23-81, the grape `#5a2d82`): 11.1 from `#724D80`.
+    - Tests check that the monster is drawn neither in Edit nor in Force Analysis, and that **nothing is drawn as picked in Destroy it outside Edit** (no picked piece while the run, the replay or a card shows).
   - **`[Browser]` in the game:** after a call, the hook shows the monster rising, the fist at the spot on each thump, and `monster` back to `null` by 5.5 s after the call. The replay of the first break shows the same `monster` values for the same frame, each time, and in each of the three Reduce Motion stills.
   - **Scale:** about 4 m tall above the road, with a fist about 1.1 m across, in world metres, on every bridge (no scaling up on long bridges).
 
@@ -152,8 +177,9 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
     - **the face of the monster that came** (`destroy-card-face`) sits by the heading: Rumble after Strong or Severe, Rift after Extreme. It's hidden from screen readers. A quake's card has no face;
     - "Try Severe" and "Try Extreme" call the monster again at the next strength, **at the same spot** (AC-S5-04).
   - **Paper confetti** plays for held-extreme after an Extreme monster with traffic off, as with traffic on. It still plays once, and never with Reduce Motion (AC-S4-07).
+    - Whether it counts is decided by the run's ending (AC-S5-05) and passed in by S4's sandbox code; the confetti code knows nothing of monsters. `src/render/celebration.ts` and `src/ui/celebration.ts` are unchanged, so the flag's confetti stays byte for byte the same: M14's flag-confetti tests and AC-M23-26's tests pass untouched.
   - **Why did it break?** shows AC-S5-06's words. See it opens Force Analysis on the disaster moment, as for the quake (AC-S4-08).
-  - **Edit's toolbar:** with the monster chosen, the Test button reads **"Call it!"**. It takes you back to Destroy it and calls the monster at the chosen strength, at the kept spot or your aim. With Earthquake chosen it reads "Shake it!", as in S4. It is the same button, in the same place and size, and fits AC-M23-79's widest sandbox case at 1366 × 768, 1280 × 720 and 1024 × 768 touch, with the wide font.
+  - **Edit's toolbar:** with the monster chosen, the Test button reads **"Call it!"**, with the accessible name **"Call it! Call the monster"** (the visible words first). It takes you back to Destroy it and calls the monster at the chosen strength, at the kept spot or your aim. With Earthquake chosen it reads "Shake it!", as in S4. It is the same button, in the same place and size, and fits AC-M23-79's widest sandbox case at 1366 × 768, 1280 × 720 and 1024 × 768 touch, with the wide font.
 
 - **AC-S5-12** `[Browser]` **For everyone, on iPad and laptop.** S4's AC-S4-09 holds with the monster chosen, and:
   - Tab and Shift+Tab follow the visible order: top bar, Disaster, Aim, the slider or New spot when shown, the strengths, the big button, Traffic, Edit, Put it back. In the chooser, Tab moves between its buttons and Cancel.
@@ -187,7 +213,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
 | AC-S3-06 | The "during / after / before" words and the one event explanation depend on the kind (AC-S5-06) | Every quake and ordinary sentence |
 | AC-S3-08 | `ReplayFrame.event` gains the optional `monster` fields | Quake and ordinary frames, byte for byte |
 | AC-S3-10 | "Excluding the monster" phase 1 total becomes 28,600 | Everything else |
-| AC-S4-03 | `DisasterRun` gains `choose`, `call`, `spot`, `aim`, `aimOff`, `newSpot` and `look`; the 1 s guard covers both disasters | `shake`, `putBack`, the quake's seeds |
+| AC-S4-03 | `DisasterRun` gains `choose`, `call`, `spot`, `ready`, `aim`, `aimOff`, `newSpot` and `look`; the 1 s guard covers both disasters; no call is taken during a monster visit (question 5) | `shake`, `putBack`, the quake's seeds |
 | AC-S4-04 | A monster run doesn't end before 5.5 s after the call; held-extreme without traffic for the monster; closest over the acting time | Every quake ending |
 | AC-S4-05 | The "Earthquake" label becomes the Disaster button; Aim, slider and New spot for the monster; the big button's and strip's monster words | Every quake word and the dock's order otherwise |
 | AC-S4-07 | The monster's held line, the face by the heading, Try Severe and Try Extreme keep the spot, confetti with traffic off | The quake's cards and confetti |
@@ -206,12 +232,24 @@ S4's tests stay valid unchanged, because Earthquake is chosen when you open Dest
 - **Browser (Playwright, fake clock, `stepDestroy`):** AC-S5-08 chooser, dock and words; AC-S5-09 ring, Aim, tap, slider and New spot; AC-S5-10 the monster in the hook and the replay; AC-S5-11 cards, face, confetti and "Call it!"; AC-S5-12 keyboard, names and five layouts.
 - **Build:** AC-S5-13, the size script.
 
-*CI time budget:* about **7 minutes** of new tests: about 18 browser tests at 15–30 s, and logic runs of up to 900 frames each (the strength sweep, about 135 runs, under a minute). With S4's 9 minutes in its own group, that's about 16: still under 20, so S5 can share S4's group.
+*CI time budget:* about **7 minutes** of new tests: about 19 browser tests at 15–30 s, and logic runs of up to 900 frames each (the strength sweep, about 135 runs, under a minute).
+
+**CI group and gating** (`.github/workflows/ci.yml`, `tests/milestones.json`):
+- **S5 gets its own acceptance group, h.** S4 alone (group g) is about 9 minutes, already past the workflow's "about 7 minutes, then rebalance" note, so adding S5's 7 minutes to g would make about 16.
+- **When S5's failing tests land:** `tests/milestones.json` gains `"S5": "planned"`, and `ci.yml` gains `{ group: h, milestones: 'S5' }` in the same commit. `tests/unit/tools/ci-workflow.test.ts` changes with it: seven groups become eight, with a check that h is `['S5']`. Its check that g is `['S4']` stays. (Sharing g instead would change that check to `['S4', 'S5']`.)
+- **When PR A merges:** S5 becomes `"in-progress"`, with a `"built"` list of AC-S5-01, 02, 03, 06 and 07, so their tests run in CI and the rest stay skipped.
+- **When PR B merges:** the list gains AC-S5-04, 05 and 08 to 13, and S5 becomes `"done"` after your play-test.
 
 ## Re-tests
 
 - **PR A:** lint, typecheck, `npm test`, `npm run test:determinism`, `--only M5,M7,M9,M13,M14,M23,S3`, plus `calibrate-check` and the size test once each.
 - **PR B:** `--only S4,M7,M14,M19,M20,M23`, S1 and S2's zero-writes checks, and the size test.
+
+## Questions for the user (open)
+
+5. **Calling during a visit** (AC-S5-05; the main lane's review). Today a call during a visit would start a new one, so pressing every 1.1 to 1.5 s never shows a thump, and Rumble could turn into Rift half risen. *Recommend: take no call until the monster has gone (5.5 s),* with the button looking not ready. It's the simplest, and it adds no drawing rules. It matches your answer 1 (a run never ends before the monster has gone). The quake keeps S4's restart, because a shake has no shape to cut short. The other choices:
+   - (b) take calls once the last thump has landed (3.9 s), the main lane's first suggestion. The new visit would start while the monster is still up, so the build needs rules for it: stay up and skip the rise, or sink and rise again, and what to do when Rumble gives way to Rift.
+   - (c) take calls once the first thump has landed (1.9 s). The same drawing rules as (b), and later thumps can still be cut off.
 
 ## The user's answers (2026-12-26)
 
