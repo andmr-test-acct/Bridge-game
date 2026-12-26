@@ -102,12 +102,13 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | The user | **The S6 tests PR may merge** on a full pass, straight after S4 (patch refreshed first if S4 changed) |
 | 2026-12-26 | The user | **S5 PR A may merge** on a full pass, after the S6 tests (#143) |
 | 2026-12-26 | The user | **The vehicle picker is widened** to a fixed 152 px on touch and 168 px on a laptop (the main lane's proposal; it also mends the three labels cut off today), and the monster truck uses the full **"Monster truck (8.2 t)"** (AC-S8-04 revised, dated). **Size:** the S4 size stays accepted as built (option c); the user will consider size optimisation after S9 or S10 |
+| 2026-12-26 | The user (in the main coordinator's chat) | **Size rule:** no work on making the file smaller until after S9 or S10, S4's tightening included. If S9 or S10 needs a higher limit, that's fine, but each raise is confirmed with the user first. Slices keep their agreed shares; a slice that won't fit its share or 531,000 goes to the user, through the main lane, before it goes over |
 
 ## Still open
 - Nothing to decide now.
 
 ## Backlog (ideas for later, not in phase 1)
 - **S4 follow-ups from the main lane's review of #142** (2026-12-26): `app.ts` ~548 rebuilds a stale scenery cache only on the Build screen, so after a zoom in Destroy it the scenery may stay stale until something else redraws (check on an iPad with Reduce Motion on, in the play-test); Test's title in `toolbar.ts` is set on every update (harmless). For the tightening pass.
-- **Size tightening pass** (the user, 2026-12-26): after phase 1's play-test, tighten S4 (built at +20,349; the build chat estimated 3,000 to 4,000 can be saved) and the rest of phase 1.
+- **Size tightening pass** (after S9 or S10, the user's rule of 2026-12-26) (the user, 2026-12-26): after phase 1's play-test, tighten S4 (built at +20,349; the build chat estimated 3,000 to 4,000 can be saved) and the rest of phase 1.
 - **Tune each disaster's strengths** (the user, 2026-12-26): the starter falls at Severe and only the strongest bridges survive Extreme, measured across all levels' bridges. Starting with the monster's Extreme.
 - **"Extreme Engineer" badge** (the user, 2026-12-25): if a level's bridge survives an Extreme earthquake, you earn an "Extreme Engineer" badge for that level. Notes: it's an earned reward, so it belongs with survival challenges (Survive it, or quakes back on campaign levels), not unscored Destroy it; the main lane owns badges and M17's "More to try" list, which was made ready for earthquakes to join; needs the main lane's agreement, and a way to stop it being earned by luck of when you press (Extreme is not always harder; see `round-2/destroy-evidence.md`).
