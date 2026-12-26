@@ -150,7 +150,11 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   // The bottom edge of a level's card (M23), or 0.
   let lastCover = 0;
   const cover = () => layoutCtl?.current().cover ?? 0;
-  const sceneBounds = () => sceneOfInterest(game.vehicleLevel);
+  const sceneBounds = () => sceneOfInterest(
+    game.screen === 'destroy' ? game.vehicleLevel
+      : game.vehicleChoice === 'train' ? game.level
+      : game.canChooseVehicle && game.vehicleChoice === 'truck-convoy' ? { ...game.level, vehicles: ['truck'] }
+      : game.vehicleLevel);
   const freeRect = (): ScreenRect => game.screen === 'destroy' && screens ? screens.destroyFree() : layoutCtl?.current().freeRect ?? { x: 0, y: 0, width: camera.viewport.width, height: camera.viewport.height };
   const sameRect = (a: ScreenRect, b: ScreenRect) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
   // The camera and free rectangle from before the free rectangle last changed, and the camera after we adjusted it.
