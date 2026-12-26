@@ -21,6 +21,8 @@ function sharedJoint(ctx: Context, cableId: string, memberId: string | null): st
 export const cableSlackCollapse: Rule = {
   id: 'cable-slack-collapse',
   matches: (ctx) => {
+    // It reads the ordinary static analysis, which knows nothing of a disaster (S3).
+    if (ctx.during) return false;
     if (!ctx.design.members.some((m) => m.material === 'cable')) return false;
     if (ctx.mechanism().unstable) return false;
     const slack = slackCables(ctx);
