@@ -1,62 +1,59 @@
-# Sandbox handoff · 26 December 2026
+# Sandbox handoff · S8 tests · review 1 follow-up
 
-**S8 tests on `codex/s8-tests`**. Claude reviews the final branch tip. The last commit changes only this report. User approval follows review. No PR, implementation, source stubs or direct changes to earlier acceptance tests.
+26 December 2026 · `codex/s8-tests` · ready for Claude to review the branch tip. The final commit updates only this report. No PR or implementation. The [S6 handoff](https://github.com/andmr-test-acct/Bridge-game/blob/42b57b534c3b052db84ee9f09a2e914785b4db25/docs/sandbox/STATUS.md) remains available at the merged main revision.
 
 | Revision | SHA |
 | --- | --- |
-| Starting main after #139 | `15fd375a84742000b74095bec91df7b0074bebd6` |
-| Approved criteria source | `02428506f0e038823e2f07944fcadc63aff4b7bf` |
-| [Criteria](../acceptance/S8-monster-truck.md) copied alone, unchanged | `312e7261b804387b2fa78ca7d7c49a774e5a2819` |
-| Planned S8, CI group i and workflow unit test | `6ff5da1568b60d2c8d6c33c1ef6a1f4961eab4f5` |
-| [Tests](../../tests/acceptance/s08/), fixtures and [patch](../../tests/s8-updates/README.md) | `437b0e6bb974687e0e9291b5323d238d10c136c5` |
+| Reviewed S8 tip | `74a70c4b48c45ac6104b3d644f96d89aabf52431` |
+| Approved [criteria](../acceptance/S8-monster-truck.md) source | `cd5a57f64ac934f31061211b4779c6d869907f18` |
+| Criteria copied unchanged, alone | `8896b8faeea74688855531b6dcb9607f6214d8a2` |
+| Main with S4, toolbar and S6 tests | `42b57b534c3b052db84ee9f09a2e914785b4db25` |
+| Merge keeping S4 and S6 in g, S5 in h and planned S8 in i | `8c89da2a4e5a44c4f57a8f63b80bd884183c31b4` |
+| Picker checks and earlier-test patch | `7d720ddf95d94329f16d1e6401602aa27f563bfd` |
+| [Tested S8 revision](../../tests/acceptance/s08/) including M23 wording digests | `c5715d865ad7ff1d409ec411290abce06ee624d1` |
 
-## Build findings
+## Findings for the build
 
-- The new two-row toolbar needs more room even for **M. Truck (8.2 t)**. At 1024 × 768 touch the control is 102 px wide. A native select with the same styles needs 172 px for **Monster truck (8.2 t)** and 134 px for the fallback. At 1280 × 720 and 1366 × 768 the figures are 112, 190 and 149 px. Keep the selected label consistent with the core label. Preserve other control positions.
-- The campaign has no picker. Compare normally needs a full guide, so the test gives the sandbox site a custom guide using Sturdy. The existing main-canvas hook omits Compare. The S8 test expects a compare drawing for the player's pane in pane-local CSS pixels. During a throwaway dry run with the ordinary truck the guide opened, but that drawing was missing. The ordinary truck also extended offscreen at replay start. Check the whole approach, fall, labels and replay framing with the taller truck.
-- Destroy it is still planned on this base. Both tests reach its missing entry point. Check Edit, saved choice, actual traffic and starter bounds after S4. S1 already iterates all choices for save round trips. The older game's refusal needs no new test.
-- Apply the earlier-tests patch in a separate build commit and remove its folder. The build owns the vehicle unit expectations. Run full CI for the core table and measure actual growth over the merge base. Share the smallest-scale compressed DPR 2 screenshot before finishing the build. [AC-S8-07](../../tests/acceptance/s08/manual.md) remains a blank laptop and real iPad checklist.
+**Both Destroy it tests reach the real S4 Edit picker.** The saved bridge opens from the shelf. The starter opens in its own test. Both fail “Heavy truck followed by Monster truck”. Expected slot four to be `monster-truck`, “Monster truck (8.2 t)”. Received `truck-convoy`, “Two trucks (convoy)”. The tests cannot yet exercise saving the truck, reopening after reload, or Shake it traffic and framing.
 
-## Heavy-truck probe evidence
+**The two approved widths alone still clip text in Chromium.** The tests require exactly 152 px on touch and 168 px on laptop and only the full label. For each actual selection they check the native selected text box, all control and HUD positions, overlaps, toolbar bounds and unchanged height. The test uses Chromium's DevTools protocol for the selected text inside the real select. The outer control's scroll width can hide clipping. The font is DejaVu Sans, the clock is fake and DPR is 1.
 
-On the tested S8 revision, export DEFAULT_LEVEL with vehicles set to the heavy truck alone. Run `npm run probe -- --level-file <site> --design tests/fixtures/sandbox/monster-<name>.json` at normal mass and with `--heavier 1.05` and `--heavier 1.1`. All six commands completed. These multipliers keep the heavy truck's axle layout.
+| View | Current outer / text width | Required outer width | Text space at required width | Full label needs | Bar height |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1024 × 768 touch | 102 / 72 | 152 | 122 | 141 | 104 |
+| 1180 × 820 touch | 102 / 72 | 152 | 122 | 141 | 104 |
+| 1280 × 720 | 112 / 76 | 168 | 132 | 153 | 84 |
+| 1366 × 768 | 112 / 76 | 168 | 132 | 153 | 84 |
 
-| Design | Cost | Normal | 1.05× | 1.1× |
-| --- | ---: | --- | --- | --- |
-| just-enough | $5,966 | win (reached_goal) after 6.52 s | win (reached_goal) after 6.52 s | lose (vehicle_fell) after 3.58 s |
-| sturdy | $5,446 | win (reached_goal) after 6.5 s | win (reached_goal) after 6.5 s | win (reached_goal) after 6.5 s |
+All dimensions are CSS pixels. On main, Truck, Heavy truck, Two trucks and Train clip. In a separate browser probe on the same toolbar, setting only the approved width inline and temporarily inserting the full label left it 19 px short on touch and 21 px short on laptops. Heavy truck and Two trucks still clipped as well. No repository CSS changes. The build should check the font, padding and native arrow allowance with the main lane while keeping the approved width and wording. Repeat AC-M23-77 through 91 and full CI for the core table.
+
+The [earlier-test patch](../../tests/s8-updates/README.md) still applies cleanly. The M5 option list, core label assertion and browser tests now require the full label. Apply the patch in a separate build commit and remove its folder. The build owns the vehicle unit expectations. Recheck the player pane's Compare drawing and replay-start framing flagged in review 1. Share the smallest-scale compressed DPR 2 screenshot before finishing the build. [AC-S8-07](../../tests/acceptance/s08/manual.md) remains a checklist only.
 
 ## Verification
 
-Git push lacked local credentials. The GitHub connector published the commits with identical trees. Verified by fetching and comparing. The S8 commands, probes, patch checks and size comparison ran on 437b0e6b. Lint, repository typecheck, unit tests and trace ran on the identical local tree at `2f7b77877b29428aa3495984ac5e8a1bdf8cd92c`. The regression run used the frozen CI registration tree at `08595deef53cf93a302967395e1d8cb8e16e00e0`, identical to 6ff5da15, before adding the planned test files.
+The GitHub connector published the commits with verified matching trees. S8 ran again on c5715d86. The CI-mode regression and repository commands used local `60c66a5619faec63a19d23ff996a158b56d6b96f`, the same tree as 7d720ddf. The subsequent change affects only the planned S8 campaign test and its baseline. The first logic run on that earlier tree had 16 passes and 18 failures. Five complete-level digests differed after the merge. Comparing the five JSON files to 15fd375a verified the only changes were M23 wording using “stretched”. The follow-up refreshed those five expectations, preserving every scenario hash, vehicle, look and both fingerprint files. All campaign guards now pass.
 
 | Command or check | Run | Passed | Failed | Skipped |
 | --- | ---: | ---: | ---: | ---: |
 | `npm run acceptance:logic -- tests/acceptance/s08/` | 34 | 17 | 17 | 0 |
-| `npx playwright test tests/acceptance/s08/ --project acceptance` | 13 | 1 | 12 | 0 |
-| Toolbar merge, picker.spec.ts with `-g wide-font` | 3 | 0 | 3 | 0 |
-| Patched copy, `npm run acceptance:logic -- tests/acceptance/m18/train.test.ts` | 14 | 12 | 2 | 0 |
-| Patched copy, `npx playwright test tests/acceptance/m05/vehicle-picker.spec.ts --project acceptance` | 5 | 4 | 1 | 0 |
-| `npm run acceptance:logic -- tests/acceptance/s01/scenario.test.ts` | 49 | 49 | 0 | 0 |
+| `npx playwright test tests/acceptance/s08/ --project acceptance` | 14 | 1 | 13 | 0 |
+| S8-specific TypeScript including src and the hook | 1 | 1 | 0 | 0 |
 | `sh tests/acceptance/s08/compare-size.sh` | 1 | 1 | 0 | 0 |
+| `CI=true npm run -s test:acceptance -- --only M5,M14,M18,M23` | 1,455 | 1,455 | 0 | 0 |
 | `npm run lint` | 1 | 1 | 0 | 0 |
 | `npm run typecheck` | 1 | 1 | 0 | 0 |
-| Separate TypeScript check including S8, src and tests/support/hook.ts | 1 | 1 | 0 | 0 |
-| `npm test` | 861 | 861 | 0 | 0 |
+| `npm test` | 881 | 881 | 0 | 0 |
 | `npm run trace` | 1 | 1 | 0 | 0 |
-| `CI=true npm run -s test:acceptance -- --only M5,M14,M18` | 681 | 681 | 0 | 0 |
 
-CI mode completed in 10m 59s. M5 passed 48 logic and 17 browser checks, M14 passed 181 and 103, and M18 passed 260 and 72. Counts cover selected built criteria. S8 remains planned.
+CI mode finished in 26m 25s. M5 passed 48 logic and 17 browser tests, M14 passed 181 and 103, M18 passed 261 and 80, M23 passed 476 and 289. Counts include the selected built criteria. Trace found all six automated criteria and one manual checklist. Repository typecheck excludes planned milestones, so S8 also ran separately through TypeScript.
 
-Counts for non-test checks are command exits. Trace found 6/6 automated S8 criteria and one manual. Repository typecheck excludes planned milestones. The size script built both archives at 473,239 bytes on Node 24.24.0, growth 0 of 1,500, overall limit 531,000. The separate build-content assertion fails as intended.
-
-Playwright used the fake clock at DPR 1. The browser CDN denied the download. An initial Chromium 158 run used Noto Sans and failed four M14 panel checks before interruption. The rerun used Chromium 153 from @sparticuz/chromium with local fontconfig selecting DejaVu Sans. The local tsx launcher used node --import tsx because the CLI's IPC socket was denied. No repository configuration changes were needed for either workaround.
+Single checks count command exits. Both size archives were 507,408 bytes, growth 0 of 1,500 with an overall cap of 531,000. The separate inclusion assertion fails until the game contains the truck. Chromium 153 came from @sparticuz/chromium with local fontconfig selecting DejaVu Sans. The local tsx launcher used node --import tsx because the CLI socket was denied. Neither workaround changes tracked files.
 
 ## Assertion evidence
 
-Every new automated case collected. Repeated messages are grouped by check.
+All tests collected. Repeated failures are grouped below.
 
-| Check | Failure on this base |
+| Check | Failure |
 | --- | --- |
 | AC-S8-01 ID sequence and choice sequence (2) | Expected five entries to deeply equal six. Missing monster-truck after wagon in IDs and after heavy-truck in choices. |
 | AC-S8-01 vehicle data | Expected undefined to strictly equal the monster-truck entry with mass 8200 and two half-load axles. |
@@ -65,12 +62,15 @@ Every new automated case collected. Repeated messages are grouped by check.
 | AC-S8-01 fall | Expected “The monster-truck fell into the gap.” to be “The monster truck fell into the gap.” |
 | AC-S8-01 event | Expected the earthquake explanation to contain “while the bridge was carrying the monster truck”. Received “monster-truck”. |
 | AC-S8-05 colours (6) | Expected undefined to match the mint body and pale bolt look. Reserved, feedback, fleet, deuteranopia and protanopia each reported “monster-truck look” expected undefined to be defined. |
-| AC-S8-04 Free build, saved Build, framing and AC-S8-05 live/ghost, FA, Compare (6) | “Heavy truck followed by Monster truck” received truck-convoy in slot four. |
-| AC-S8-04 saved Destroy it and starter traffic (2) | “Sandbox offers Destroy it” and “Sandbox offers Destroy it (sandbox-destroy)” expected true, received false. |
-| AC-S8-04 fit (3 per toolbar) | “room for at least the approved fallback” expected ≤102.5, ≤112.5, ≤112.5 px. Received 124, 128, 128 on main and 134, 149, 149 on the toolbar branch. |
+| AC-S8-04 Free build, saved Build, both Destroy it tests and framing, AC-S8-05 live/ghost, FA and Compare (8) | “Heavy truck followed by Monster truck” received the convoy in slot four. |
+| AC-S8-04 fit (4) | “picker width in CSS pixels” expected [152] or [168], received [102] or [112]. “clipped native labels” expected none, received four per size. Expected six options, received five. No overlap, height or movement assertion failed. |
 | AC-S8-06 | “fixture check: a build with "monster-truck"” expected true, received false. |
-| Patched AC-M5-20, AC-M18-22, AC-M18-23 | Deep equality expected the extra option, appended vehicle ID and inserted choice respectively. Only these three lists failed. |
 
-The patch applied cleanly in a throwaway copy. The toolbar rerun merged `c6fbd342f745dc86c83171c89f434e38ebbb58a4` into the tested revision there, producing local merge `e0271f71c23e5be60ef97745d9f8188c3af3c206`. Neither change entered this branch.
+## Heavy-truck probe evidence
 
-In another throwaway copy, enabling a campaign picker, changing car mass and wagon colour, and appending whitespace to each fingerprint file triggered all six AC-S8-02 guards, including the complete level digest. The unchanged label check passed (7 run, 1 passed, 6 deliberate failures, 0 skipped). The clean run checked both packs, every stored run and reference outcome, both fingerprint files, the five existing vehicles and their looks.
+On the original tested S8 revision 437b0e6b, export DEFAULT_LEVEL with vehicles set to the heavy truck alone. Run `npm run probe -- --level-file <site> --design tests/fixtures/sandbox/monster-<name>.json` at normal mass and with `--heavier 1.05` and `--heavier 1.1`. All six commands completed. These multipliers keep the heavy truck's axle layout.
+
+| Design | Cost | Normal | 1.05× | 1.1× |
+| --- | ---: | --- | --- | --- |
+| just-enough | $5,966 | win (reached_goal) after 6.52 s | win (reached_goal) after 6.52 s | lose (vehicle_fell) after 3.58 s |
+| sturdy | $5,446 | win (reached_goal) after 6.5 s | win (reached_goal) after 6.5 s | win (reached_goal) after 6.5 s |
