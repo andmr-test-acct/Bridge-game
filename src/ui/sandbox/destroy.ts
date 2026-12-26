@@ -23,6 +23,8 @@ const SKIP_GUARD = 800;
 const CARD_GUARD = 500;
 /** A press that moves further than this is a drag, not a tap (px). */
 const TAP_PX = 10;
+/** Below this width the dock has no room for the monster's full words. */
+const NARROW = 1100;
 const KINDS: readonly EventKind[] = ['quake', 'monster'];
 
 /** A disaster's icon and name. The monster's is always Rumble, so Rift stays a surprise. */
@@ -179,6 +181,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     goBack();
   };
   window.addEventListener('keydown', onKey, true);
+  window.addEventListener('resize', update); // a turned tablet
 
   // A tap or click on the scene aims the monster there; a drag or a pinch doesn't.
   let tap: PointerEvent | null = null;
@@ -222,6 +225,12 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     const held = ending === 'held' || ending === 'held-extreme';
     const line = [held ? W.held(strength!, kind) : W.tally(run.tally), run.traffic ? '' : W.wasOff].join(' ').trim();
     const heading = el('h2', held ? { class: 'destroy-stamp' } : {}, W.endings[ending!]);
+    // The face of the monster that came: this is where Rift's surprise lands.
+    if (run.look) {
+      const face = monsterFace(run.look, 48);
+      face.dataset.testid = 'destroy-card-face';
+      heading.prepend(face);
+    }
     card.setAttribute('aria-label', W.name);
     card.replaceChildren(heading, el('p', {}, line), actions);
     return `${W.endings[ending!]} ${line}`;
@@ -346,7 +355,10 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
       slider.setAttribute('aria-valuetext', W.aimAt(spot.at - start.x, end.x - start.x));
     }
     const first = run.phase === 'ready';
-    setText(shake, monster ? (first ? W.call : W.callAgain) : first ? W.shake : W.again);
+    const short = monster && window.innerWidth < NARROW;
+    setText(shake, short ? W.callShort : monster ? (first ? W.call : W.callAgain) : first ? W.shake : W.again);
+    if (short) shake.setAttribute('aria-label', W.callName);
+    else shake.removeAttribute('aria-label');
     // Not ready while the monster is here: it looks it, and takes no press, but keeps the focus.
     if (run.visiting) shake.setAttribute('aria-disabled', 'true');
     else shake.removeAttribute('aria-disabled');
@@ -359,6 +371,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     free: () => free,
     dispose() {
       window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('resize', update);
       canvas?.removeEventListener('pointerdown', onDown);
       canvas?.removeEventListener('pointerup', onUp);
       celebrate(null);

@@ -60,6 +60,7 @@
   border-radius: 14px;
 }
 .destroy-card h2, .destroy-why-card h2 { margin: 0; font-size: 22px; font-weight: 800; }
+.destroy-card h2 [aria-hidden] { margin-right: 8px; vertical-align: middle; }
 .destroy-card p, .destroy-why-card p { margin: 6px 0 10px; }
 #ui .destroy-stamp { width: fit-content; color: #2e7d32; }
 @media (prefers-reduced-motion: no-preference) {

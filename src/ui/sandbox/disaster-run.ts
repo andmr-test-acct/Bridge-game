@@ -53,6 +53,8 @@ export class DisasterRun {
   private seed = 1;
   /** The ring at the spot: a surprise, so hidden; the last hit, shown once the road is cut; or shown. */
   private ring: 'surprise' | 'hit' | 'shown' = 'surprise';
+  /** Where the last visit was called to, with its seed. */
+  private struck!: { at: number; seed: number };
   /** Has the monster been called on this bridge? Until then no ring is earned. */
   private called = false;
   traffic: boolean;
@@ -153,6 +155,7 @@ export class DisasterRun {
     if (monster) {
       this.ring = 'hit';
       this.called = true;
+      this.struck = { at: this.at, seed: this.seed };
       this.events.command({ type: 'thump', strength, aim: this.at });
     } else this.events.command({ type: 'shake', strength });
     if (this.cut === null && !this.joined()) this.cut = this.frame;
@@ -218,7 +221,11 @@ export class DisasterRun {
     const crossed = home > this.home;
     this.home = home;
 
-    if (this.cut === null && !this.joined()) this.cut = frame;
+    if (this.cut === null && !this.joined()) {
+      this.cut = frame;
+      // The ring shows where the monster hit, even if you turned Aim off while it was thumping.
+      if (this.visiting && !this.aiming) Object.assign(this, this.struck, { ring: 'hit' });
+    }
     if (this.cut !== null) {
       // Never before the monster has gone, so all three thumps are seen.
       if (!this.visiting && (frame - Math.max(this.cut, this.broke) > QUIET_FRAMES || frame - this.cut >= FALL_FRAMES)) this.end(this.fell() ? 'fell' : 'cut');

@@ -26,6 +26,9 @@ export const DESTROY_WORDS = {
   again: 'Shake again',
   call: 'Call the monster!',
   callAgain: 'Call it again',
+  /** Where the dock or the toolbar has no room for the full words. */
+  callShort: 'Call it!',
+  callName: 'Call it! Call the monster',
   traffic: (on: boolean) => `Traffic ${on ? 'on' : 'off'}`,
   edit: 'Edit',
   restore: 'Put it back',
