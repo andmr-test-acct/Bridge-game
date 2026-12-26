@@ -12,7 +12,7 @@
 //
 // Units inside: metres, seconds, kilograms, newtons. Reported forces are kN.
 import type { Design } from '../../core/design';
-import type { EventCause } from '../../core/event-plan';
+import type { EventCause, EventMoment } from '../../core/event-plan';
 import type { LevelSpec } from '../../core/level';
 import { MATERIALS, type MaterialId, type MaterialTable } from '../../core/materials';
 import { VEHICLES, isVehicleId, type Vehicle } from '../../core/vehicles';
@@ -344,6 +344,11 @@ export class Simulation {
 
   get vehicles(): VehicleInfo[] {
     return this.drivers.map((d) => ({ id: d.spec.id, frontX: d.front, wheels: d.wheels(), state: d.state, finished: d.finished, fallen: d.fallen }));
+  }
+
+  /** In a run with events: what the ground is doing on this frame (S3). */
+  get eventMoment(): EventMoment | undefined {
+    return this.events?.moment(this.time);
   }
 
   /** Substeps per frame (for diagnostics). */
