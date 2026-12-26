@@ -117,6 +117,8 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 
 ## Backlog (ideas for later, not in phase 1)
 
+- **AC-M2-07 flake (Space and left drag), main lane's input.ts:** failed on #133, #138 and #145, off by the whole drag (134 px), each passing on a re-run; 800 local runs found no failure. A real fix (Space forgotten on blur, or never seen) belongs to the main lane, after S9 or S10.
+
 - **S4 overlap (found in the S5 PR B build, 2026-12-26):** at 1024 px on Heavy river, Edit's "Back to Destroy it" is partly under the rail's "Hide" button. Check it in a later S4 follow-up or at the play-test.
 - **S4 follow-ups from the main lane's review of #142** (2026-12-26): `app.ts` ~548 rebuilds a stale scenery cache only on the Build screen, so after a zoom in Destroy it the scenery may stay stale until something else redraws (check on an iPad with Reduce Motion on, in the play-test); Test's title in `toolbar.ts` is set on every update (harmless). For the tightening pass.
 - **Size tightening pass** (after S9 or S10, the user's rule of 2026-12-26) (the user, 2026-12-26): after phase 1's play-test, tighten S4 (built at +20,349; the build chat estimated 3,000 to 4,000 can be saved) and the rest of phase 1.
