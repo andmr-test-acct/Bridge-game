@@ -113,6 +113,37 @@ index f9b03a2..00ca08e 100644
 +  await expect(byTestId(page, 'hint-button')).toHaveText(hintLeft(4));
    expect(await storage(page)).toEqual(before);
  });
+diff --git a/tests/acceptance/m09/pier-select.spec.ts b/tests/acceptance/m09/pier-select.spec.ts
+index 8220d23..60abb83 100644
+--- a/tests/acceptance/m09/pier-select.spec.ts
++++ b/tests/acceptance/m09/pier-select.spec.ts
+@@ -9,7 +9,7 @@
+ //   With the Select tool, a click or tap inside a bought pier's block (x ± 0.5 m from bottomY up to y), away from any
+ //   joint (AC-M12-03 joint radius) and member (member radius), selects it: getEditor().selection is
+ //   { kind: 'pier', id: 'P1' }. A joint near it wins first, then a member, so the pier's top is selected as anchor
+-//   joint P1 (which can't be deleted). The selected block is outlined in #ffb300, 3 px wide, over the filled pier. An
++//   joint P1 (which can't be deleted). The selected block is outlined in #5a2d82 (M23 revision, AC-M23-81), 3 px wide, over the filled pier. An
+ //   unbought slot can't be selected (nothing selected, nothing bought). Esc, a click on empty space or selecting
+ //   something else clears the selection.
+ //   Delete, Backspace or the toolbar's "delete" button (enabled) sells it with Editor.sellPier: the pier, its members
+@@ -41,7 +41,7 @@ import { frozenRiverJson, useFrozenRivers } from '../../support/m16-frozen-brows
+ 
+ const build = useTestBuild();
+ useFrozenRivers();
+-const SELECTION_COLOUR = '#ffb300';
++const SELECTION_COLOUR = '#5a2d82'; // M23 revision (AC-M23-81; the user agreed 2026-12-26), was #ffb300
+ const river = (): LevelJson => frozenRiverJson();
+ const slotOf = (level: LevelJson) => level.pierSlots![0];
+ 
+@@ -93,7 +93,7 @@ async function selectPier(page: Page) {
+ 
+ // ---- Selecting it ----
+ 
+-test('AC-M9-24: a click inside a bought pier’s block selects it, outlined in #ffb300; Esc, a click on empty space, or selecting something else clears it', async ({ page }) => {
++test('AC-M9-24: a click inside a bought pier’s block selects it, outlined in purple; Esc, a click on empty space, or selecting something else clears it', async ({ page }) => {
+   await onRiver(page, FULL());
+   await page.mouse.move(2, 2);
+   await nextFrame(page);
 diff --git a/tests/acceptance/m13/layout.spec.ts b/tests/acceptance/m13/layout.spec.ts
 index 7166119..56f64fa 100644
 --- a/tests/acceptance/m13/layout.spec.ts
@@ -407,6 +438,46 @@ index 3735763..73a81fe 100644
        await revealTo(page, 4);
        seen.push(await labelled('No more hints'));
        await byTestId(page, 'hint-toggle').click();
+diff --git a/tests/acceptance/m14/structure-build.test.ts b/tests/acceptance/m14/structure-build.test.ts
+index 7622689..477a740 100644
+--- a/tests/acceptance/m14/structure-build.test.ts
++++ b/tests/acceptance/m14/structure-build.test.ts
+@@ -188,7 +188,7 @@ describe('AC-M14-05: joints and anchors', () => {
+     const cam = camera(zoom);
+     const game = bridge();
+     const j1 = cam.worldToScreen({ x: 2, y: 0 });
+-    // Selected joint: #ffb300.
++    // Selected joint: #5a2d82. M23 revision (AC-M23-81; the user agreed 2026-12-26), was #ffb300.
+     game.builder.setTool('select');
+     const at = { world: { x: 2, y: 0 }, pxToWorld: 1 / zoom };
+     game.builder.pointerDown(at);
+@@ -196,7 +196,7 @@ describe('AC-M14-05: joints and anchors', () => {
+     expect(game.builder.selection, 'fixture check: J1 is selected').toEqual({ kind: 'joint', id: 'J1' });
+     let rec = recordingContext();
+     drawDesign(rec.ctx, cam, game);
+-    const selection = ringArcs(rec.calls).filter((a) => a.stroke === '#ffb300' && close(a, j1, 0.01));
++    const selection = ringArcs(rec.calls).filter((a) => a.stroke === '#5a2d82' && close(a, j1, 0.01));
+     expect(selection.length, 'a selection ring round J1').toBeGreaterThanOrEqual(1);
+     for (const a of selection) expect(a.r, 'selection ring').toBeGreaterThanOrEqual(jointRadiusPx(zoom) + 3);
+     // Snap target: #10b981, with the Build tool hovering within reach of J1.
+@@ -288,7 +288,7 @@ describe('AC-M14-06: piers and the build area', () => {
+     });
+   });
+ 
+-  it('AC-M14-06: a bought pier is solid concrete #cbc5bd with an ink outline; a selected one has a 3 px #ffb300 outline and goes back when deselected', () => {
++  it('AC-M14-06: a bought pier is solid concrete #cbc5bd with an ink outline; a selected one has a 3 px #5a2d82 outline and goes back when deselected', () => {
+     const game = new Game(byId(LEVELS, 'river-crossing'));
+     const slot = game.level.pierSlots![0];
+     const cam = camera(50);
+@@ -311,7 +311,7 @@ describe('AC-M14-06: piers and the build area', () => {
+     expect(game.builder.selection, 'fixture check: the pier is selected').toEqual({ kind: 'pier', id: slot.id });
+     p = structure(game, cam).piers.find((q) => q.id === slot.id)!;
+     expect(p.state).toBe('selected');
+-    expect(p.outline.colour.toLowerCase()).toBe('#ffb300');
++    expect(p.outline.colour.toLowerCase()).toBe('#5a2d82'); // M23 revision (AC-M23-81; the user agreed 2026-12-26), was #ffb300
+     expect(p.outline.width).toBe(3);
+     expect(p.dashed).toBe(false);
+ 
 diff --git a/tests/acceptance/m19/hint-rail.spec.ts b/tests/acceptance/m19/hint-rail.spec.ts
 index 3f9e79b..9db7822 100644
 --- a/tests/acceptance/m19/hint-rail.spec.ts
@@ -916,6 +987,32 @@ index a10673c..741e858 100644
          expect(await hints(page)).toMatchObject({ revealed: 2 });
        }
        // Seen before, and the side panel folded: they're shown again.
+diff --git a/tests/acceptance/m23/fix-choices.test.ts b/tests/acceptance/m23/fix-choices.test.ts
+index ffd475c..e39ebd1 100644
+--- a/tests/acceptance/m23/fix-choices.test.ts
++++ b/tests/acceptance/m23/fix-choices.test.ts
+@@ -30,7 +30,8 @@ describe('AC-M23-42: over budget', () => {
+     expect(tried(['road', 'wood', 'steel'], 'steel')).toBe(FIX.budget.cheaper);
+   });
+ 
+-  it('AC-M23-42: "Try fewer pieces." only when none could: all wood, with nothing cheaper on the level', () => {
++  it('AC-M23-42: "Try a different shape, or fewer pieces." only when none could: all wood, with nothing cheaper on the level', () => {
++    // M23 revision (AC-M23-42; the user agreed 2026-12-26): the words, in fix-words.json.
+     expect(tried(['road', 'wood', 'steel'], 'wood')).toBe(FIX.budget.fewer);
+     expect(tried(['road', 'steel'], 'steel'), 'wood isn’t on the level, so the steel piece has nothing cheaper to be').toBe(FIX.budget.fewer);
+   });
+diff --git a/tests/acceptance/m23/fix-tips.test.ts b/tests/acceptance/m23/fix-tips.test.ts
+index 2abcc44..c350a4a 100644
+--- a/tests/acceptance/m23/fix-tips.test.ts
++++ b/tests/acceptance/m23/fix-tips.test.ts
+@@ -105,6 +105,7 @@ describe('AC-M23-43: a tip is always possible here', () => {
+     const both = twice('wider-gap', triangles(levelOf('wider-gap'), 1.5, 'wood', [], true));
+     expect([both.result.outcome, both.result.passed, both.result.cost], 'fixture check: as measured').toEqual(['win', false, 4363]);
+     expect(both.question!.steps.try.text).toBe(FIX.budget.fewer);
++    expect(both.question!.steps.why, 'M23 revision (AC-M23-46)').toMatchObject({ title: FIX.whyShape[0], text: FIX.whyShape[1] });
+     // Steel is the only material but road.
+     const game = openOn('stronger-stuff').game as FixGame;
+     game.openCustom({ ...levelOf('stronger-stuff'), materials: ['road', 'steel'] } as unknown as LevelSpec);
 diff --git a/tests/acceptance/m23/forces-strip.spec.ts b/tests/acceptance/m23/forces-strip.spec.ts
 index 9f3c58d..5f0a326 100644
 --- a/tests/acceptance/m23/forces-strip.spec.ts
@@ -1070,6 +1167,19 @@ index d11473e..b9107f6 100644
 -  const bytes = fs.statSync(requireBuild('single')).size;
 -  expect(bytes - BEFORE, `${bytes} bytes: how much larger than before`).toBeLessThanOrEqual(GROWTH);
  });
+diff --git a/tests/acceptance/m23/support/fix.ts b/tests/acceptance/m23/support/fix.ts
+index 5404781..4e8986a 100644
+--- a/tests/acceptance/m23/support/fix.ts
++++ b/tests/acceptance/m23/support/fix.ts
+@@ -27,6 +27,8 @@ interface Words {
+   /** The new titles, by rule or rule/variant. */
+   why: Record<string, string>;
+   whyBudget: [string, string];
++  /** M23 revision (AC-M23-46): when nothing cheaper would help. */
++  whyShape: [string, string];
+   rewatch: { broke: string; happened: string; text: string };
+ }
+ export const FIX = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m23/fix-words.json'), 'utf8')) as Words;
 diff --git a/tests/acceptance/s01/ui-layout.spec.ts b/tests/acceptance/s01/ui-layout.spec.ts
 index b56b0f4..30f334e 100644
 --- a/tests/acceptance/s01/ui-layout.spec.ts
@@ -1087,6 +1197,40 @@ index b56b0f4..30f334e 100644
        for (const b of Object.values(boxes)) expect(meet(hud, b)).toBe(false);
        await press(page, view, 'test-start');
        expect(Math.abs((await barBox(page)).height - (view.tall ? 56 : 46))).toBeLessThanOrEqual(0.5);
+diff --git a/tests/fixtures/m23/fix-words.json b/tests/fixtures/m23/fix-words.json
+index 9e6989a..ea62eff 100644
+--- a/tests/fixtures/m23/fix-words.json
++++ b/tests/fixtures/m23/fix-words.json
+@@ -24,7 +24,7 @@
+   },
+   "noSupport": "Try a lighter bridge.",
+   "list": { "stronger": "a stronger material", "taller": "a taller bridge", "support": "more support", "none": "a different shape" },
+-  "budget": { "title": "It holds! Now make it cheaper", "cheaper": "Try cheaper materials, or fewer pieces.", "fewer": "Try fewer pieces." },
++  "budget": { "title": "It holds! Now make it cheaper", "cheaper": "Try cheaper materials, fewer pieces or a different shape.", "fewer": "Try a different shape, or fewer pieces." },
+   "where": {
+     "piece": ["This piece gave way", "It's marked on your bridge. Force Analysis shows how hard the others work."],
+     "slack": ["A cable went slack, then this piece gave way", "It's marked on your bridge. Force Analysis shows how hard the others work."],
+@@ -56,6 +56,7 @@
+     "vehicle-stalled/stuck": "Wheels need a smooth road",
+     "timeout": "The traffic has to cross in time"
+   },
++  "whyShape": ["A better shape costs less", "One that shares the load well needs less material."],
+   "whyBudget": ["Stronger pieces cost more", "Use them only where a piece works hard. Something cheaper is enough for the rest."],
+   "rewatch": { "broke": "Watch the moment it broke", "happened": "Watch what happened", "text": "In slow motion, from just before." }
+ }
+diff --git a/tests/integration/design-renderer.test.ts b/tests/integration/design-renderer.test.ts
+index 024ee22..acaa20d 100644
+--- a/tests/integration/design-renderer.test.ts
++++ b/tests/integration/design-renderer.test.ts
+@@ -57,7 +57,7 @@ describe('drawDesign', () => {
+     game.builder.pointerDown({ world: { x: 1, y: 0 }, pxToWorld: 0.02 });
+     game.builder.toggleMirror();
+     const { strokes } = draw(game);
+-    expect(strokes).toContain(DESIGN_COLOURS.selection);
++    expect(strokes, 'M23 revision (AC-M23-81): purple').toContain('#5a2d82');
+     expect(strokes).toContain(DESIGN_COLOURS.mirrorAxis);
+   });
+ 
 diff --git a/tests/support/hint-label.ts b/tests/support/hint-label.ts
 new file mode 100644
 index 0000000..86d9c65

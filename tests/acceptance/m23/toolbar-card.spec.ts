@@ -8,8 +8,8 @@ import { expectTouchable } from '../../support/touch';
 import { roadOnly } from '../m17/support/engineer';
 import { focused, toResult } from '../m20/support/test-run';
 import { bottom, contextOf, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, right, type Box, type View } from '../m20/support/toolbar';
-import { FIX, listOf, triangles } from './support/fix';
-import { again, failOn, fixMarks, levelOf, openFix, pause, rowWords, wrong } from './support/fix-page';
+import { listOf, triangles } from './support/fix';
+import { again, failOn, fixMarks, goTo, levelOf, openFix, pause, rowWords, said, wrong } from './support/fix-page';
 import { onPiece } from './support/forces-page';
 import { box, cameraOf, covers, cutOffIn, freeRect, inside, moving, pressScene, sceneBoxes, wait, words } from './support/page';
 import { say, T } from './support/toolbar-words';
@@ -20,6 +20,8 @@ const RIVER = 'river-crossing';
 const CANYON = 'the-canyon';
 const wood = triangles(levelOf(STEEL), 1, 'wood');
 const steel = triangles(levelOf(STEEL), 1, 'steel');
+/** It holds and costs too much, and the level has nothing cheaper than its wood. */
+const ALL_WOOD = triangles(levelOf('wider-gap'), 1.5, 'wood', [], true);
 const LEVELS = [...MAIN_IDS, 'stone-arch', 'stone-viaduct', 'railway-truss'];
 const note = (page: Page) => byTestId(page, 'fix-note');
 /** Only a road, which falls at once on every level. */
@@ -77,10 +79,11 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[])
       const notes = [
         { id: RIVER, design: wrong(RIVER), words: rowWords('piece', 2, { list: listOf('stronger', 'taller', 'support') }), select: false },
         { id: STEEL, design: wood, words: rowWords('piece', 2, { list: listOf('stronger') }), select: true },
-        { id: STEEL, design: steel, words: [FIX.budget.title, FIX.budget.cheaper], select: true },
+        { id: STEEL, design: steel, words: [T.dear.title, T.dear.cheaper], select: true },
+        { id: 'wider-gap', design: ALL_WOOD, words: [T.dear.title, T.dear.shape], select: false },
       ];
       for (const n of notes) {
-        await failOn(page, build.url(), view, n.id, n.design, n.design === steel ? 1 : 2);
+        await failOn(page, build.url(), view, n.id, n.design, n.words[0] === T.dear.title ? 1 : 2);
         await toCard(page, view);
         const c = await box(page, 'fix-note');
         const free = await freeRect(page);
@@ -101,6 +104,22 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[])
         if (view.touch) await expectTouchable(page, note(page).locator('button'));
         await press(page, view, 'fix-note-ok');
         await expect(note(page)).toBeHidden();
+      }
+    });
+
+    test(`AC-M23-42: ${view.name}: over budget, the new tips and Why fit in the strip, whole`, async ({ page }) => {
+      for (const [id, d, tip, why] of [[STEEL, steel, T.dear.cheaper, T.dear.whyCheaper], ['wider-gap', ALL_WOOD, T.dear.shape, T.dear.whyShape]] as const) {
+        await failOn(page, build.url(), view, id, d);
+        await openFix(page, view);
+        expect(await said(page), id).toEqual([T.dear.title, tip]);
+        const height = (await box(page, 'fix-panel')).height;
+        expect(await cutOffIn(page, 'fix-panel'), `${id}, Try this`).toEqual([]);
+        await goTo(page, view, 'why');
+        expect(await said(page), id).toEqual(why);
+        expect(await cutOffIn(page, 'fix-panel'), `${id}, Why`).toEqual([]);
+        await goTo(page, view, 'try');
+        expect((await box(page, 'fix-panel')).height, 'the same height again').toBeCloseTo(height, 0);
+        expect(inside(await box(page, 'fix-panel'), { x: 0, y: 0, ...view.size })).toBe(true);
       }
     });
 

@@ -9,6 +9,13 @@
     "erase": "{tap} a piece to remove it."
   },
   "card": { "select": "Select a piece", "ok": "Got it", "ask": "{tap} a piece to change its material.", "changed": "Changed to {material}." },
+  "dear": {
+    "title": "It holds! Now make it cheaper",
+    "cheaper": "Try cheaper materials, fewer pieces or a different shape.",
+    "shape": "Try a different shape, or fewer pieces.",
+    "whyCheaper": ["Stronger pieces cost more", "Use them only where a piece works hard. Something cheaper is enough for the rest."],
+    "whyShape": ["A better shape costs less", "One that shares the load well needs less material."]
+  },
   "mirror": { "text": "Mirror builds the other side too.", "ok": "Got it" },
   "speed": { "name": "Speed", "normal": "Normal", "slow": "Slow-mo ¼×" },
   "hint": { "button": "Hint", "left": "{n} left", "seen": "{n} of 4 hints" },

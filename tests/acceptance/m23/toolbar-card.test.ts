@@ -64,11 +64,45 @@ describe('AC-M23-85: when the card offers Select a piece', () => {
     expect([seen.yes > 0, seen.among > 1, seen.other > 5], `fixture check: ${JSON.stringify(seen)}`).toEqual([true, true, true]);
   });
 
-  it('AC-M23-85: and when the bridge cost too much, from the first test; not after a first fall, or once the card has gone', () => {
+  /** Level 2 has only wood. This holds and costs too much, and there's nothing cheaper for it to be. */
+  const allWood = triangles(levelOf('wider-gap'), 1.5, 'wood', [], true);
+  const tested = (id: string, design: DesignJson) => {
+    const { game } = at(id);
+    expect(run(game, design), 'fixture check: it held and cost too much').toMatchObject({ outcome: 'win', passed: false });
+    return game;
+  };
+
+  it('AC-M23-42: over budget, the tip names a different shape too, and cheaper materials only when there are some', () => {
+    for (const [id, design, text] of [[STEEL, steel, T.dear.cheaper], ['wider-gap', allWood, T.dear.shape]] as const) {
+      const game = tested(id, design);
+      expect(game.fix!.steps.try, id).toMatchObject({ title: T.dear.title, text });
+      game.showFix();
+      game.fixBack();
+      expect(game.fixNote, `${id}: and on the card`).toEqual({ title: T.dear.title, text });
+    }
+    expect([T.dear.cheaper, T.dear.shape].filter((t) => /arch|triangle|truss|taller|flatter|curve/i.test(t)), 'it never says which shape').toEqual([]);
+  });
+
+  it('AC-M23-46: over budget, Why is about the shape when nothing cheaper would help, and as today when something would', () => {
+    for (const [id, design, why] of [[STEEL, steel, T.dear.whyCheaper], ['wider-gap', allWood, T.dear.whyShape]] as const) {
+      const { title, text } = tested(id, design).fix!.steps.why;
+      expect([title, text], id).toEqual(why);
+    }
+  });
+
+  it('AC-M23-85: over budget with nothing cheaper, the card has only Got it', () => {
+    const { game } = at('wider-gap');
+    back(game, allWood, 1);
+    expect([game.fixNote!.text, game.canPickPiece]).toEqual([T.dear.shape, false]);
+    game.pickPiece();
+    expect([!!game.fixNote, game.builder.tool], 'nothing to press').toEqual([true, 'build']);
+  });
+
+  it('AC-M23-85: and when the bridge cost too much and something cheaper would help, from the first test; not after a first fall, or once the card has gone', () => {
     const { game } = at(STEEL);
     expect(game.canPickPiece, 'nothing has happened').toBe(false);
     back(game, steel, 1);
-    expect([game.fixNote, game.canPickPiece]).toEqual([{ title: FIX.budget.title, text: FIX.budget.cheaper }, true]);
+    expect([game.fixNote, game.canPickPiece]).toEqual([{ title: T.dear.title, text: T.dear.cheaper }, true]);
     game.closeFixNote();
     expect(game.canPickPiece, 'after Got it').toBe(false);
     const fell = at(STEEL).game;

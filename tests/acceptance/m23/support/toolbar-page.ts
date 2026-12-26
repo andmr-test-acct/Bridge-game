@@ -202,6 +202,13 @@ export async function roundPiece(page: Page, id: string): Promise<{ purple: bool
   const both = (k: 'purple' | 'white' | 'close') => found.every((f) => f[k]);
   return { purple: both('purple'), white: both('white'), close: both('close'), orange: found.some((f) => f.orange) };
 }
+/** Which of the outlines' colours are drawn to the left of a point in the scene, out to `reach` px. */
+export async function roundPoint(page: Page, world: { x: number; y: number }, reach: number): Promise<{ purple: boolean; orange: boolean; amber: boolean }> {
+  const c = await page.evaluate((p) => window.__bridgeTest!.worldToScreen(p), world);
+  const p = await picture(page, { x: Math.round(c.x) - reach, y: Math.round(c.y), width: reach, height: 1 });
+  const line = Array.from({ length: p.width }, (_, i) => hexOf(at(p, i, 0)));
+  return { purple: line.some((x) => near(x, GRAPE)), orange: line.some((x) => near(x, ORANGE)), amber: line.some((x) => near(x, '#ffb300')) };
+}
 /** The colours of a joint's ring, read upwards and to the sides. */
 export async function roundJoint(page: Page, id: string): Promise<{ purple: boolean; orange: boolean }> {
   const j = (await drawnStructure(page)).joints.find((x) => x.id === id)!;

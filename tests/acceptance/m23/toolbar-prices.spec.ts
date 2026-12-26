@@ -6,10 +6,10 @@ import { useDesign } from '../../support/loop';
 import { contextOf, IPAD_VIEW, LAPTOP, openToolbar, press, type View } from '../m20/support/toolbar';
 import { money } from '../m20/support/test-run';
 import { triangles } from './support/fix';
-import { failOn, goTo, levelOf, openFix, pause } from './support/fix-page';
+import { failOn, fixMarks, goTo, levelOf, openFix, pause } from './support/fix-page';
 import { onPiece, openForces, pickPiece } from './support/forces-page';
 import { pressScene } from './support/page';
-import { FIVE, FOUR, openFive, priceOf, roundJoint, roundPiece, startAsNew, ticked } from './support/toolbar-page';
+import { FIVE, FOUR, openFive, priceOf, roundJoint, roundPiece, roundPoint, startAsNew, ticked } from './support/toolbar-page';
 import { perMetre, T } from './support/toolbar-words';
 
 const build = useTestBuild();
@@ -135,6 +135,37 @@ for (const view of [LAPTOP, IPAD_VIEW] as readonly View[])
 
 test.describe('laptop', () => {
   test.use(contextOf(LAPTOP));
+
+  test('AC-M23-81: a bought pier you pick in Build is outlined in purple, and no longer once you let go', async ({ page }) => {
+    await openToolbar(page, build.url(), 'river-crossing');
+    await useDesign(page, { schemaVersion: 1, joints: [], members: [], piers: ['P1'] });
+    const slot = (await page.evaluate(() => window.__bridgeTest!.getLevel().pierSlots)).find((s) => s.id === 'P1')!;
+    expect(await roundPoint(page, { x: slot.x, y: -3 }, 40), 'not picked').toEqual({ purple: false, orange: false, amber: false });
+    await press(page, LAPTOP, 'tool-select');
+    await pressScene(page, LAPTOP, { x: slot.x, y: -3 });
+    expect((await editor(page)).selection, 'fixture check').toEqual({ kind: 'pier', id: 'P1' });
+    await page.mouse.move(700, 130);
+    expect(await roundPoint(page, { x: slot.x, y: -3 }, 40)).toEqual({ purple: true, orange: false, amber: false });
+    await page.keyboard.press('Escape');
+    expect(await roundPoint(page, { x: slot.x, y: -3 }, 40), 'let go').toEqual({ purple: false, orange: false, amber: false });
+  });
+
+  test('AC-M23-81: a support that gave way is dark orange in Where, and purple once Force Analysis has it picked', async ({ page }) => {
+    startAsNew(page);
+    await failOn(page, build.url(), LAPTOP, 'soft-ground', triangles(levelOf('soft-ground'), 1, 'wood'));
+    await openFix(page, LAPTOP);
+    await goTo(page, LAPTOP, 'where');
+    const mark = async () => {
+      const { from } = (await fixMarks(page))[0];
+      return roundPoint(page, await page.evaluate((p) => window.__bridgeTest!.screenToWorld(p), from), 60);
+    };
+    expect((await fixMarks(page))[0], 'fixture check').toMatchObject({ kind: 'anchor', id: 'A1' });
+    expect(await mark(), 'in Where').toEqual({ purple: false, orange: true, amber: false });
+    const at = (await levelOf('soft-ground')).anchors.find((a) => a.id === 'A1')!;
+    await press(page, LAPTOP, 'fix-more');
+    await expect(byTestId(page, 'forces-panel')).toBeVisible();
+    expect(await roundPoint(page, at, 60), 'in Force Analysis').toEqual({ purple: true, orange: false, amber: false });
+  });
   test('AC-M23-81: in Where, what went wrong keeps its dark orange outline, and isn’t purple', async ({ page }) => {
     startAsNew(page);
     await failOn(page, build.url(), LAPTOP, STEEL, wood);

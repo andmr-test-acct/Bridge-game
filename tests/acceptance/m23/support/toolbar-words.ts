@@ -20,6 +20,8 @@ interface Words {
   price: Record<'each' | 'more' | 'less' | 'current' | 'locked' | 'tooLong', string>;
   line: Record<'place' | 'mirrored' | 'pick' | 'piece' | 'joint' | 'erase', string>;
   card: Record<'select' | 'ok' | 'ask' | 'changed', string>;
+  /** A bridge that held and cost too much (AC-M23-42, 46). The earlier tests read the same words from fix-words.json. */
+  dear: Record<'title' | 'cheaper' | 'shape', string> & Record<'whyCheaper' | 'whyShape', [string, string]>;
   mirror: Record<'text' | 'ok', string>;
   speed: Record<'name' | 'normal' | 'slow', string>;
   hint: Record<'button' | 'left' | 'seen', string>;

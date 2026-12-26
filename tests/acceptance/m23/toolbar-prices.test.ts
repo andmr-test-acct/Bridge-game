@@ -67,6 +67,22 @@ describe('AC-M23-80: what each material costs', () => {
   });
 });
 
+describe('AC-M23-81: a material pressed with a joint picked', () => {
+  it('AC-M23-81: it goes to Build with that material, as with nothing picked, for a joint and a support; the bridge is as it was', () => {
+    const d = triangles(levelOf(STEEL), 1, 'wood');
+    for (const [what, p] of [['a joint', d.joints.find((j) => j.y === 1)!], ['a support', levelOf(STEEL).anchors[0]]] as const) {
+      const game = on(STEEL, d);
+      const { design } = game.editor;
+      game.builder.setTool('select');
+      pressAt(game, { x: p.x, y: p.y });
+      expect(game.builder.selection?.kind, `fixture check: ${what}`).toBe('joint');
+      game.builder.setMaterial('steel');
+      expect([game.builder.tool, game.builder.material, game.builder.selection, ticked(game)], what).toEqual(['build', 'steel', null, ['steel']]);
+      expect(game.editor.design, what).toEqual(design);
+    }
+  });
+});
+
 /** A bridge of odd lengths: no two pieces cost a whole number of dollars. Its shape means nothing. */
 function odd(seed: number): DesignJson {
   let s = seed;

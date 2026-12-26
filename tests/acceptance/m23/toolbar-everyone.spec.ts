@@ -90,9 +90,19 @@ test('AC-M23-89: the result of a change is said once: "Changed to steel. $2,360 
     if (material === 'steel') expect(words, 'fixture check: the criterion’s own example').toBe('Changed to steel. $2,360 left.');
     const all = await heard();
     expect(all.filter((t) => t.includes(words)), `heard: ${JSON.stringify(all)}`).toHaveLength(1);
+    // The budget is quiet for this change: what's left is heard once, in that sentence.
+    expect(all.join(' ').split(` ${money(budget - (await cost(page)))} left`).length - 1 + all.filter((t) => /Cost/.test(t)).length, `what's left, heard: ${JSON.stringify(all)}`).toBe(1);
   }
   await wait(page, 4_000);
   expect((await heard()).filter((t) => t.includes('Changed to')), 'and not again').toEqual([]);
+  // Only for that change: another edit is heard from the budget, as today.
+  await press(page, LAPTOP, 'tool-erase');
+  await wait(page, 600);
+  await heard();
+  const p = await onPiece(page, 'M12');
+  await page.mouse.click(p.x, p.y);
+  await wait(page, 600);
+  expect((await heard()).some((t) => /Cost/.test(t)), 'the budget speaks again').toBe(true);
 });
 
 test('AC-M23-89: by keyboard alone: a tool, a material, Mirror, the speed, a change to the picked piece, and the card’s buttons; the focus stays where you are', async ({ page }) => {
