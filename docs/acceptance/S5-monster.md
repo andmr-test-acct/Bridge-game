@@ -1,6 +1,6 @@
 # S5: the monster (between phase 1 slices C and D)
 
-**Draft for the user's approval · 2026-12-26.** *Revised 2026-12-26 after the main lane's review (8 points, of `fd556ae`).* Nothing here is approved yet; the user's answers to the first four questions are recorded at the end, and question 5 is open. Design: [monster/README.md](../design/sandbox-disasters/monster/README.md) (round 1, "Round 2" and "Round 3: the look"); the look handoff on `codex/monster-look-handoff` (`05df3d9`, `docs/design/sandbox-disasters/monster/shortlist/README.md`). Decisions: [decisions.md](../sandbox/decisions.md), the rows dated 2026-12-26 about the monster. Builds on [S3-disaster-engine.md](S3-disaster-engine.md) (done) and [S4-destroy-it.md](S4-destroy-it.md) (approved, not yet built).
+**Approved by the user · 2026-12-26 (all five questions answered; question 5 as recommended).** *Revised 2026-12-26 after the main lane's review (8 points, of `fd556ae`).* The user's answers are recorded at the end. Design: [monster/README.md](../design/sandbox-disasters/monster/README.md) (round 1, "Round 2" and "Round 3: the look"); the look handoff on `codex/monster-look-handoff` (`05df3d9`, `docs/design/sandbox-disasters/monster/shortlist/README.md`). Decisions: [decisions.md](../sandbox/decisions.md), the rows dated 2026-12-26 about the monster. Builds on [S3-disaster-engine.md](S3-disaster-engine.md) (done) and [S4-destroy-it.md](S4-destroy-it.md) (approved, not yet built).
 
 In Destroy it you open the **Disaster** chooser, pick the monster, and call it. Rumble, a friendly purple ape, rises out of the gap behind your bridge and thumps the road three times. At Extreme a sterner reptile, Rift, comes instead, as a surprise. Nothing is scored.
 
@@ -257,3 +257,4 @@ S4's tests stay valid unchanged, because Earthquake is chosen when you open Dest
 2. **New spot goes in the dock,** in the slider's place, shown with the ring when Aim is off (AC-S5-09).
 3. **The size sums as proposed:** 4,000 of the monster's own, 1,400 from phase 1 (leaving 28,600 for phase 1's other slices) and 3,100 at the review before M18c. *Superseded 2026-12-26:* M18c, M18d and M18e now wait, so S5 merges within today's 531,000, without waiting for that review.
 4. **One file, two PRs:** the engine first, then Destroy it.
+5. **No call during a visit:** the run takes no call until the monster has gone (5.5 s), with the button shown as not ready (AC-S5-05).
