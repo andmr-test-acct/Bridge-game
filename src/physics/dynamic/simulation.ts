@@ -12,10 +12,12 @@
 //
 // Units inside: metres, seconds, kilograms, newtons. Reported forces are kN.
 import type { Design } from '../../core/design';
+import type { EventCause } from '../../core/event-plan';
 import type { LevelSpec } from '../../core/level';
 import { MATERIALS, type MaterialId, type MaterialTable } from '../../core/materials';
 import { VEHICLES, isVehicleId, type Vehicle } from '../../core/vehicles';
 import { GRAVITY } from '../constants';
+import type { SimEvents } from '../events/engine';
 import type { LoadModifier, ModifierNode } from '../loads/modifiers';
 import { modelFromDesign } from '../static/analyse';
 import { bucklingGoverns, compressionCapacity, tensionCapacity } from '../static/capacity';
@@ -44,6 +46,8 @@ export interface SimOptions {
   stallSeconds?: number;
   timeLimit?: number;
   modifiers?: LoadModifier[];
+  /** Disasters (S3): none by default, and then the run is exactly the ordinary one. */
+  events?: SimEvents;
   materials?: MaterialTable;
   /** Where the approach roads meet the bridge; defaults to the ends of the road members. */
   road?: { start: Vec2; end: Vec2 };
@@ -78,6 +82,8 @@ export interface FailureInfo {
   neighbourForces: { memberId: string; force: number }[];
   loadCase: 'self-weight' | 'vehicle';
   time: number;
+  /** In a run with events only: the disaster, and whether it was acting at that moment. */
+  event?: EventCause;
 }
 
 /** The first vehicle to leave the road (AC-M5-23), when, where its front axle was, and the road members under its wheels (M9). */
@@ -103,6 +109,8 @@ export interface SimResult {
    * (tests from before M9) still type-check.
    */
   leftRoad?: LeftRoad | null;
+  /** In a run with events only: the failure's cause or, when nothing broke, the cause at the result's own time. */
+  event?: EventCause;
 }
 
 export interface MemberStatus {
@@ -149,6 +157,10 @@ const GROUND_FRICTION = 0.6;
 /** A roller that slides this far (m) has run off its bearing and stops holding the joint. */
 export const ROLLER_TRAVEL = 0.5;
 const KN = 1000;
+/** How hard tyres grip sideways when the ground shakes, as a share of the load on them. */
+const TYRE_GRIP = 0.7;
+/** Repeating traffic sets off again this many frames after the last vehicle has crossed (0.7 s). */
+const REPEAT_FRAMES = 42;
 
 export class Simulation {
   readonly dt = FRAME_SECONDS;
@@ -194,6 +206,10 @@ export class Simulation {
 
   private readonly loads: { node: number; fx: number; fy: number; ramp: number }[];
   private readonly modifiers: LoadModifier[];
+  private readonly events: SimEvents | undefined;
+  private readonly convoySpecs: NonNullable<SimOptions['vehicles']>;
+  /** Repeating traffic (events only): the frame the next crossing sets off at. */
+  private nextCrossing: number | null = null;
   private readonly damping: number;
   private readonly stallSeconds: number;
   private readonly timeLimit: number;
@@ -301,6 +317,7 @@ export class Simulation {
 
     this.loads = model.loads.map((l) => ({ node: this.node(l.node), fx: l.fx * KN, fy: l.fy * KN, ramp: l.ramp ?? 0 }));
     this.modifiers = opts.modifiers ?? [];
+    this.events = opts.events;
     this.damping = opts.damping ?? DEFAULT_DAMPING;
     this.stallSeconds = opts.stallSeconds ?? DEFAULT_STALL_SECONDS;
     this.timeLimit = opts.timeLimit ?? DEFAULT_TIME_LIMIT;
@@ -309,7 +326,8 @@ export class Simulation {
     this.roadMembers = model.members.flatMap((mb, i) => (materials[mb.material].deck ? [i] : []));
     this.deckNodes = [...new Set(this.roadMembers.flatMap((i) => [this.ma[i], this.mb[i]]))];
     this.road = this.makeRoad(opts.road, opts.goalX);
-    this.drivers = convoy(opts.vehicles ?? [], this.road);
+    this.convoySpecs = opts.vehicles ?? [];
+    this.drivers = convoy(this.convoySpecs, this.road);
 
     this.presettle(model, materials);
   }
@@ -389,6 +407,7 @@ export class Simulation {
   // ---- Stepping ----
 
   step(): void {
+    if (this.events) this.events.beginFrame(this.frame);
     for (let k = 0; k < this.substeps; k++) this.substep((this.frame + k / this.substeps) * this.dt);
     this.frame++;
     this.afterFrame();
@@ -510,6 +529,20 @@ export class Simulation {
       }
     }
 
+    // A shaking ground: the run stays in the ground's frame, so every joint feels its mass × the ground's acceleration, backwards.
+    // Null while it's still, so nothing (not even a zero) is added.
+    let ground: { ax: number; ay: number } | null = null;
+    if (this.events) {
+      const { ax, ay } = this.events.ground(t);
+      if (ax !== 0 || ay !== 0) ground = { ax: ax / GRAVITY, ay: ay / GRAVITY }; // in g
+    }
+    if (ground) {
+      for (let i = 0; i < n; i++) {
+        fx[i] -= this.weight[i] * ground.ax;
+        fy[i] -= this.weight[i] * ground.ay;
+      }
+    }
+
     // Vehicles: drive, then press on the road under their wheels.
     let onBridge = false;
     for (let v = 0; v < this.drivers.length; v++) {
@@ -518,6 +551,16 @@ export class Simulation {
       for (const w of d.step(h, this.road, GRAVITY, maxFront, this.terrain)) {
         const a = this.ma[w.segment];
         const b = this.mb[w.segment];
+        if (ground) {
+          // The vehicle keeps its speed over the ground, so its tyres push the road back, up to their grip, and press
+          // harder or lighter as the ground rises or falls.
+          const push = -w.weight * ground.ax;
+          w.weight = Math.max(0, w.weight * (1 + ground.ay));
+          const grip = TYRE_GRIP * w.weight;
+          const held = Math.max(-grip, Math.min(grip, push));
+          fx[a] += held * (1 - w.t);
+          fx[b] += held * w.t;
+        }
         fy[a] -= w.weight * (1 - w.t);
         fy[b] -= w.weight * w.t;
         onBridge = true;
@@ -635,6 +678,7 @@ export class Simulation {
       neighbourForces: this.neighbours((j) => j !== i && (this.ma[j] === a || this.mb[j] === a || this.ma[j] === b || this.mb[j] === b)),
       loadCase: this.vehicleOnBridge ? 'vehicle' : 'self-weight',
       time: t,
+      ...this.cause(t),
     };
   }
 
@@ -658,7 +702,13 @@ export class Simulation {
       neighbourForces: this.neighbours((j) => this.ma[j] === s.node || this.mb[j] === s.node),
       loadCase: this.vehicleOnBridge ? 'vehicle' : 'self-weight',
       time: t,
+      ...this.cause(t),
     };
+  }
+
+  /** The `event` key for a failure or a result at time t; no key at all without events. */
+  private cause(t: number): { event?: EventCause } {
+    return this.events ? { event: this.events.cause(t) } : {};
   }
 
   private neighbours(match: (j: number) => boolean): { memberId: string; force: number }[] {
@@ -691,8 +741,22 @@ export class Simulation {
     }
     const status = this.drivers.map((d) => ({ finished: d.finished, fallen: d.fallen, stalled: d.checkStall(time, this.stallSeconds) }));
     if (this.currentOutcome) return;
+    if (this.events?.traffic.repeat) {
+      this.repeatTraffic(time);
+      return;
+    }
     this.currentOutcome = decideOutcome(status, time, this.timeLimit);
     if (this.currentOutcome) this.final = this.buildResult();
+  }
+
+  /** Once every vehicle has crossed, the same ones set off again after a short gap. */
+  private repeatTraffic(time: number): void {
+    if (!this.drivers.length || !this.drivers.every((d) => d.finished)) return;
+    this.nextCrossing ??= this.frame + REPEAT_FRAMES;
+    if (this.frame < this.nextCrossing) return;
+    this.nextCrossing = null;
+    this.drivers.splice(0, this.drivers.length, ...convoy(this.convoySpecs, this.road));
+    for (const d of this.drivers) d.progressTime = time;
   }
 
   private buildResult(): SimResult {
@@ -705,6 +769,7 @@ export class Simulation {
       broken: this.breakLog.map((b) => ({ ...b })),
       failure: this.failure ? { ...this.failure, neighbourForces: this.failure.neighbourForces.map((nf) => ({ ...nf })) } : null,
       leftRoad: this.leftRoad ? { ...this.leftRoad, members: [...this.leftRoad.members] } : null,
+      ...(this.failure?.event ? { event: { ...this.failure.event } } : this.cause(this.time)),
     };
   }
 }

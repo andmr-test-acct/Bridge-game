@@ -116,7 +116,7 @@ export const vehicleLeftRoad: Rule = {
   card: (ctx) => {
     const w = locate(ctx);
     const v = leaver(ctx);
-    const ending = offEnding(v.state);
+    const ending = `${offEnding(v.state)}${ctx.during}`;
     if (w.variant === 'not-road') {
       const mat = listAnd(w.materials!);
       return {
