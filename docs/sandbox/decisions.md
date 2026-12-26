@@ -96,6 +96,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | The user | **The S8 tests go to Codex** (`docs/sandbox/S8-tests-prompt.md`), after #139 merges |
 | 2026-12-26 | The user | **S9 (rock fall) criteria approved, all eight as recommended** (`docs/acceptance/S9-rock-fall.md`, 14 criteria, two PRs after S5's, 6,500 bytes within 531,000): keep Marsh in the Strong check (lower Strong if the build cuts it); 5.5 s shortest run and no call; meteor wording "during / after the meteor strike, before the meteor came"; the monster and rock fall share one spot; the four cuts, keeping the dashed path; rocks in `npm run probe` later, with tuning; keep the pink trail and judge it in play-test; rocks pass through vehicles |
 | 2026-12-26 | The user | **The snowstorm (S10) waits** until the other phase 1 slices are done; no design round yet |
+| 2026-12-26 | The user | **The S6 tests go to the test-writer here** (on a local branch, against S4's built code), and the coordinator may push them to **`claude/s6-tests`**. The S9 tests wait |
 
 ## Still open
 - Nothing to decide now.
