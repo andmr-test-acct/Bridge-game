@@ -118,6 +118,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | The user | **Codex builds S8** once andmr-test-acct/Bridge-game#147 merges, ahead of S7a's build and alongside its tests (the order was S7a, then S8). For S8 only it may change the vehicle table, the vehicle looks and drawing, and the picker's width |
 | 2026-12-26 | The user | **S7a tests approved** (`claude/s7a-tests`), with three more earlier-test changes (S4's top-bar buttons; the keyboard order of AC-S4-09 and AC-S5-12) and three wording fixes to the S7a criteria (a redrawn highest-numbered piece keeps its ID; `getDestroyState()`; milestone `S7`), dated |
 | 2026-12-26 | The user | **andmr-test-acct/Bridge-game#147 (S8 tests) may merge:** done, `516352c` |
+| 2026-12-26 | The user | **andmr-test-acct/Bridge-game#148 (S7a tests) may merge** on a full CI pass |
 
 ## Still open
 - Nothing to decide now.
