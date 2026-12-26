@@ -101,6 +101,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | The user | **S6 tests approved** at `claude/s6-tests` `526e1e48`, with the two dated notes in the S6 criteria (phase 1 limit dropped; AC-S1-20 and 28 storage checks allow the Carry on key). Review: `docs/sandbox/reviews/s6-tests-review-1.md`. Their PR follows S4's merge |
 | 2026-12-26 | The user | **The S6 tests PR may merge** on a full pass, straight after S4 (patch refreshed first if S4 changed) |
 | 2026-12-26 | The user | **S5 PR A may merge** on a full pass, after the S6 tests (#143) |
+| 2026-12-26 | The user | **The vehicle picker is widened** to a fixed 152 px on touch and 168 px on a laptop (the main lane's proposal; it also mends the three labels cut off today), and the monster truck uses the full **"Monster truck (8.2 t)"** (AC-S8-04 revised, dated). **Size:** the S4 size stays accepted as built (option c); the user will consider size optimisation after S9 or S10 |
 
 ## Still open
 - Nothing to decide now.
