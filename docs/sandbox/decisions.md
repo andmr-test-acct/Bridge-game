@@ -84,10 +84,12 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | The user, in the main coordinator's chat | **M18c, M18d and M18e wait** while the sandbox's disasters are worked out, so **S5 no longer waits for a size review**: everything planned stays about 11,000 under 531,000. S5's own 8,500 limit stays. The review happens when those bridges come back. Also coming from the main lane, after the toolbar: seven "Coming soon" cards in level select (about 600 bytes) |
 | 2026-12-26 | Coordinator, on the user's yes | **S3 PR B merged** (#138, 706284f; AC-M2-07 failed once and passed on its one re-run). **S3 is done:** +3,426 in all (main about 473,239). S4 build continues on `claude/s3-build-a` |
 | 2026-12-26 | The user | **S5 (monster) criteria approved** (`docs/acceptance/S5-monster.md`, 14 criteria, after the main lane's review), with question 5 as recommended: no call until the monster has gone. **The AC-S4-06 guard-test fix** was approved by the user in the S3 build chat (expect `pull`, leave it out of the hash, and check `pull` itself) |
+| 2026-12-26 | The user | **S4's size accepted as built (option c):** +20,349 against 13,000; AC-S4-10's limit becomes 20,500 (dated). Get through the milestones to play-test first, then revisit tightening (backlog). Phase 1 (S3 to S7) will run over its 28,600 share, within the overall 531,000 room freed by pausing M18c to e; the main lane to be told |
 
 ## Still open
 - Nothing to decide now.
 
 ## Backlog (ideas for later, not in phase 1)
+- **Size tightening pass** (the user, 2026-12-26): after phase 1's play-test, tighten S4 (built at +20,349; the build chat estimated 3,000 to 4,000 can be saved) and the rest of phase 1.
 - **Tune each disaster's strengths** (the user, 2026-12-26): the starter falls at Severe and only the strongest bridges survive Extreme, measured across all levels' bridges. Starting with the monster's Extreme.
 - **"Extreme Engineer" badge** (the user, 2026-12-25): if a level's bridge survives an Extreme earthquake, you earn an "Extreme Engineer" badge for that level. Notes: it's an earned reward, so it belongs with survival challenges (Survive it, or quakes back on campaign levels), not unscored Destroy it; the main lane owns badges and M17's "More to try" list, which was made ready for earthquakes to join; needs the main lane's agreement, and a way to stop it being earned by luck of when you press (Extreme is not always harder; see `round-2/destroy-evidence.md`).

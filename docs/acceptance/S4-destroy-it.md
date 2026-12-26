@@ -178,7 +178,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - **Layouts:** iPad landscape 1024 × 768 and 1180 × 820 at DPR 2, and laptop 1280 × 800, 1366 × 768 and 1280 × 720, with S1's wide test font. Nothing overlaps, is clipped or scrolls sideways. The bridge, its supports and the vehicle are fully in view between the strip and the dock, for the starter and for a saved Wider gap remix (tall supports).
   - iPad portrait may need panning but mustn't break.
 
-- **AC-S4-10** `[Build]` **Small.** This slice adds at most **13,000 bytes** to the single file over its merge base, measured as in AC-S3-10 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded).
+- **AC-S4-10** `[Build]` **Small.** *Revised 2026-12-26 (the build measured +20,349; the user accepted it as it is, to reach play-test sooner, with a tightening pass afterwards): the limit is **20,500 bytes**, was 13,000.* This slice adds at most **20,500 bytes** to the single file over its merge base, measured as in AC-S3-10 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded).
   - The file stays within the overall limit (531,000 once raised; AC-M14-27).
   - Phase 1's total across S3 to S7, excluding the monster, stays within 30,000 over 459,356.
   - The prototype's matching parts measured 12,783: Destroy it controls 7,474, end cards and replay 1,739, held ending and confetti 1,173, starter 1,165, words and Force Analysis 1,232. Some of that (Save a copy and its dialogues) belongs to S7, and the Sandbox-screen entry is new.
