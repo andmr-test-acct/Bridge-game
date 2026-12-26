@@ -6,13 +6,12 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** f0fa01d (2026-12-26), 508,384 bytes, limit 531,000. In it: M1 to M16, M17a, M19 to M23, the H+ Light toolbar (#140), the "Coming soon" cards (#141), and the sandbox's S1 to S4 and the monster's engine (#144). On this branch only: docs, and `tools/vitest.acceptance.config.ts` leaving out `.test-cache` (goes in with the next PR).
+**`main`:** 60af2fd (2026-12-26), 518,689 bytes, limit 531,000. In it: M1 to M16, M17a, M19 to M23, the H+ Light toolbar (#140), the "Coming soon" cards (#141), and the sandbox's S1 to S4 the monster's engine (#144) and the monster (S5, #145). On this branch only: docs, and `tools/vitest.acceptance.config.ts` leaving out `.test-cache` (goes in with the next PR).
 
 **Next here:**
-1. **S5 PR B (#145): read and passed at 2ce8f8e** (2026-12-26; size 518,689). The sandbox chat merges it on a full pass with `behind_by` 0; nothing more to read unless its head changes. Then update **`main`** above.
-2. **The new players' game file, only when the user asks** (the user, 2026-12-26: "don't send me a new file just yet"). Then update `docs/ideas/2026-12-player-observation-sheet.md` for the new toolbar first.
-3. **The size raise,** one figure for the user, once S9 and S10 are both measured. See `docs/ideas/2026-12-size-plan.md`.
-4. **After S9 or S10** (the user, 2026-12-26): making the file smaller, and splitting M23's tests into about three CI jobs (M23 alone took 18 min 39 s of a 24-minute run on #144; it changes `ci.yml` and AC-M10-15's test). Not before.
+1. **The new players' game file, only when the user asks** (the user, 2026-12-26: "don't send me a new file just yet"). Then update `docs/ideas/2026-12-player-observation-sheet.md` for the new toolbar first.
+2. **The size raise,** one figure for the user, once S9 and S10 are both measured. See `docs/ideas/2026-12-size-plan.md`.
+3. **After S9 or S10** (the user, 2026-12-26): making the file smaller, and splitting M23's tests into about three CI jobs (M23 alone took 18 min 39 s of a 24-minute run on #144; it changes `ci.yml` and AC-M10-15's test). Not before.
 
 ## Decisions in force
 - **PRs and merges need the user's yes, each time.** Merge only when every check has passed and `behind_by` is 0.
@@ -23,7 +22,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 ## The sandbox lane
 Coordinator: session_017SqYsdu1bCYNN3qLFBByCk, branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
-- **Order:** S5 PR B, S6 (landing), S7a (Save a copy), S8 (monster truck), S9 (rock fall and meteor), S10 (snowstorm, not yet measured). S7b later.
+- **Order:** S6 (landing), S7a (Save a copy), S8 (monster truck), S9 (rock fall and meteor), S10 (snowstorm, not yet measured). S7b later.
 - **S8 also widens the vehicle picker** to 172 px on touch and 190 on a laptop (agreed by the user; AC-S8-04): re-run AC-M23-77 to 91, check that every name fits in the wide test font, and look on a real iPad.
 - **Conditions for S5 PR B's shared files:** nothing drawn or changed outside Destroy it; a tap to aim never pans or edits.
 
