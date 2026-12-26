@@ -32,11 +32,11 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
   - Keep messages short; put long output in files.
 
 ## Now (26 December 2026)
-- **`main` is `d3860df`, at 523,731 bytes.** S4, S5 and S6 are merged, and all are "in-progress" for the user's play-tests.
+- **`main` is `516352c`, at 523,731 bytes.** S4, S5 and S6 are merged, and all are "in-progress" for the user's play-tests.
 - **S6:** merged (andmr-test-acct/Bridge-game#146, +5,042 of 5,100). The main lane is told.
-- **S8 tests:** approved; draft PR andmr-test-acct/Bridge-game#147 (`1496aad`, `main` merged in). Next: quick check, mark ready, full CI, then ask the user to merge. Then the S8 build.
-- **S8 build:** Codex, when #147 merges. **Then give the user `docs/sandbox/S8-build-prompt.md`** (drafted; the user asked for it after the merge).
-- **S7a tests:** written and reviewed, pushed to `claude/s7a-tests` (`fa13f59`). **Waiting for the user:** approve the tests; the extra earlier-test changes (AC-S4-01 top bar, AC-S4-09 and AC-S5-12 keyboard order); and three wording fixes in the S7a criteria (a redrawn highest-numbered piece keeps its ID; `getDestroyState()`; milestone `S7`). Then a PR after #147 (merge `main`, update `STATUS.md`). **Codex builds S7a** after that. Its build changes `src/game.ts` (`adoptSave`, the check in `back()`), which `AGENTS.md` keeps for Claude: the build prompt must allow those two changes, and the main lane reviews them.
+- **S8 tests:** merged (andmr-test-acct/Bridge-game#147); the main lane is told.
+- **S8 build:** the user has `docs/sandbox/S8-build-prompt.md` for Codex (`codex/s8-build`). Waiting for the pushed SHA and the early screenshot.
+- **S7a tests:** approved, on `claude/s7a-tests` with `main` merged in (criteria fixes and dated notes included). **Asked:** may I open the draft PR? Merging needs its own yes. **Codex builds S7a** after that. Its build changes `src/game.ts` (`adoptSave`, the check in `back()`), which `AGENTS.md` keeps for Claude: the build prompt must allow those two changes, and the main lane reviews them.
 - **Next, for the user to choose from (asked, not yet answered):**
   1. The S9 rock fall tests for PR A, with the test-writer agent. Nothing blocks them.
 - **Later:** the S8 build; the S9 build (its measured size feeds the 531,000 raise); the snowstorm (after everything else); the play-test; S7b.

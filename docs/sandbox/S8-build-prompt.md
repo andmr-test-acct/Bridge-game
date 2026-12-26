@@ -15,7 +15,7 @@ Claude, the sandbox coordinator, reviews your work, opens the PR and merges with
 - The failing tests, already on main: `tests/acceptance/s08/`, and `tests/s8-updates/README.md` with `earlier-tests.patch`.
 
 ## How to build
-1. **Apply the earlier-tests patch first, in its own commit,** as `tests/s8-updates/README.md` says, and delete that folder.
+1. **Apply the earlier-tests patch first, in its own commit,** as `tests/s8-updates/README.md` says, and delete that folder. In the same commit, add the dated notes to every earlier criterion listed in the S8 file's "Approved criteria this touches", with the wording given there. The user has agreed them.
 2. **Build to the criteria.** The user has asked you to build S8, so for this slice only you may change these files, which `AGENTS.md` normally keeps for Claude:
    - `src/core/vehicles.ts`: the new entry and choice. No existing vehicle changes.
    - `src/render/vehicle-looks.ts` and `src/render/vehicle-draw.ts`: the look, the `bolt` pattern and the drawing.

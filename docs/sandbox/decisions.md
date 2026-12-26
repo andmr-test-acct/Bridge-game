@@ -116,6 +116,8 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | The user | **S7a's tests are written by the Claude test-writer agent** (branch `claude/s7a-tests`), **and Codex builds S7a.** The runner's milestone ID is `S7` (it rejects `S7a`); folder `tests/acceptance/s07/`, CI group h |
 | 2026-12-26 | The user | **S8 tests approved** (`286ed64`). The coordinator may merge `main` into `codex/s8-tests` and open a draft PR (andmr-test-acct/Bridge-game#147); merging it needs its own yes |
 | 2026-12-26 | The user | **Codex builds S8** once andmr-test-acct/Bridge-game#147 merges, ahead of S7a's build and alongside its tests (the order was S7a, then S8). For S8 only it may change the vehicle table, the vehicle looks and drawing, and the picker's width |
+| 2026-12-26 | The user | **S7a tests approved** (`claude/s7a-tests`), with three more earlier-test changes (S4's top-bar buttons; the keyboard order of AC-S4-09 and AC-S5-12) and three wording fixes to the S7a criteria (a redrawn highest-numbered piece keeps its ID; `getDestroyState()`; milestone `S7`), dated |
+| 2026-12-26 | The user | **andmr-test-acct/Bridge-game#147 (S8 tests) may merge:** done, `516352c` |
 
 ## Still open
 - Nothing to decide now.
