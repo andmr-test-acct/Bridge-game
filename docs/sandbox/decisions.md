@@ -115,6 +115,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | The user | **A new sandbox coordinator chat** (`session_017SqYseUawQXsDyAsau69Gq`) replaces `session_017SqYsdu1bCYNN3qLFBByCk`; the main lane is told. **It may push coordinator updates to `claude/modest-babbage-mbzc29`** |
 | 2026-12-26 | The user | **S7a's tests are written by the Claude test-writer agent** (branch `claude/s7a-tests`), **and Codex builds S7a.** The runner's milestone ID is `S7` (it rejects `S7a`); folder `tests/acceptance/s07/`, CI group h |
 | 2026-12-26 | The user | **S8 tests approved** (`286ed64`). The coordinator may merge `main` into `codex/s8-tests` and open a draft PR (andmr-test-acct/Bridge-game#147); merging it needs its own yes |
+| 2026-12-26 | The user | **Codex builds S8** once andmr-test-acct/Bridge-game#147 merges, ahead of S7a's build and alongside its tests (the order was S7a, then S8). For S8 only it may change the vehicle table, the vehicle looks and drawing, and the picker's width |
 
 ## Still open
 - Nothing to decide now.

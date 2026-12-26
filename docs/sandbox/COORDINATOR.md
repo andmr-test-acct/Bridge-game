@@ -35,6 +35,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 - **`main` is `d3860df`, at 523,731 bytes.** S4, S5 and S6 are merged, and all are "in-progress" for the user's play-tests.
 - **S6:** merged (andmr-test-acct/Bridge-game#146, +5,042 of 5,100). The main lane is told.
 - **S8 tests:** approved; draft PR andmr-test-acct/Bridge-game#147 (`1496aad`, `main` merged in). Next: quick check, mark ready, full CI, then ask the user to merge. Then the S8 build.
+- **S8 build:** Codex, when #147 merges. **Then give the user `docs/sandbox/S8-build-prompt.md`** (drafted; the user asked for it after the merge).
 - **S7a tests: being written** by the test-writer agent from this chat (26 December), on `claude/s7a-tests` (checkout `/home/user/Bridge-game-s7a`; criteria and gating committed locally, not pushed yet; the user allows pushing that branch once the tests are reviewed). Then review, and the user approves. **Codex builds S7a** after that. Its build changes `src/game.ts` (`adoptSave`, the check in `back()`), which `AGENTS.md` keeps for Claude: the build prompt must allow those two changes, and the main lane reviews them.
 - **Next, for the user to choose from (asked, not yet answered):**
   1. The S9 rock fall tests for PR A, with the test-writer agent. Nothing blocks them.
