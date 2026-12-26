@@ -105,6 +105,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | The user (in the main coordinator's chat) | **Size rule:** no work on making the file smaller until after S9 or S10, S4's tightening included. If S9 or S10 needs a higher limit, that's fine, but each raise is confirmed with the user first. Slices keep their agreed shares; a slice that won't fit its share or 531,000 goes to the user, through the main lane, before it goes over |
 | 2026-12-26 | The user | **S5 PR B starts** in the S5 build chat as soon as PR A (#144) merges. **The S6 build is paused** for now. The S9 tests not started |
 | 2026-12-26 | The user | **S5 PR B is built by a new Sonnet chat at high effort** (`session_017SqYsercm8YPTdoSKJ3pAB`, branch `claude/s5-build-a`), to save tokens; the Opus chat hands over and stops |
+| 2026-12-26 | The user | **Codex builds S6** (branch `codex/s6-build`, prompt `docs/sandbox/S6-build-prompt.md`), in parallel with S5 PR B |
 
 ## Still open
 - Nothing to decide now.
