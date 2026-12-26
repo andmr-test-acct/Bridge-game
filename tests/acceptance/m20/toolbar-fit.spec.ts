@@ -11,6 +11,7 @@ import { startLevelById } from '../../support/level-by-id';
 import { useDesign } from '../../support/loop';
 import { openReplay } from '../../support/replay';
 import { expectTouchable, IPAD } from '../../support/touch';
+import { hintLeft } from '../../support/hint-label'; // M23 revision (AC-M23-88)
 import { ALL_VIEWS, barBox, bottom, chooseGrid, contextOf, controlBoxes, cutOff, expectSame, hudBox, IPAD_VIEW, LAPTOP, MAIN_VIEWS, meet, openToolbar, overBudgetDesign, press, right, writeWidest, type View } from './support/toolbar';
 
 const build = useTestBuild();
@@ -21,7 +22,7 @@ async function widest(page: Page, view: View) {
   expect(await cost(page), 'fixture check: over budget').toBeGreaterThan(8800);
   await expect(byTestId(page, 'hud-over-budget')).toBeVisible();
   await press(page, view, 'test-speed');
-  await expect(byTestId(page, 'test-speed')).toHaveText('Speed: Slow-mo ¼×');
+  await expect(byTestId(page, 'test-speed')).toHaveText('Slow-mo ¼×'); // M23 revision (AC-M23-78)
   await chooseGrid(page, view, 0.25);
   await clickAt(page, { x: 0, y: 0 });
   await expect(byTestId(page, 'cancel-placement')).toBeVisible();
@@ -43,8 +44,8 @@ async function expectFits(page: Page, view: View, where: string) {
     expect(b.y >= bar.y && bottom(b) <= bottom(bar) && b.x >= 0 && right(b) <= view.size.width, `${where}: ${id} is inside the bar`).toBe(true);
     for (const [other, o] of all.slice(i + 1)) expect(meet(b, o), `${where}: ${id} and ${other} overlap`).toBe(false);
   }
-  expect(boxes['analysis-toggle'].x - right(boxes['grid-size']), `${where}: room in the first row`).toBeGreaterThanOrEqual(20);
-  expect(hud.x - right(boxes['cancel-placement']), `${where}: room in the second row`).toBeGreaterThanOrEqual(20);
+  // M23 revision (AC-M23-77, 79): the budget ends the first row's left group; the second row has one group.
+  expect(boxes['help-button'].x - right(hud), `${where}: room between the first row's groups`).toBeGreaterThanOrEqual(20);
 }
 
 for (const view of ALL_VIEWS) {
@@ -106,10 +107,10 @@ for (const view of MAIN_VIEWS) {
       await same('slow motion');
       await press(page, view, 'test-speed');
 
-      for (const label of ['Hint (3 left)', 'Hint (2 left)']) {
+      for (const n of [3, 2]) {
         await press(page, view, 'hint-button');
-        await expect(byTestId(page, 'hint-button')).toHaveText(label);
-        await same(label);
+        await expect(byTestId(page, 'hint-button')).toHaveText(hintLeft(n)); // M23 revision (AC-M23-88)
+        await same(`${n} hints left`);
       }
 
       await press(page, view, 'test-start');
@@ -143,10 +144,10 @@ for (const view of MAIN_VIEWS) {
       for (const v of values) {
         await picker.selectOption(v);
         const now = await controlBoxes(page);
-        // The picker stands where Hint stands on a level. Revised 2026-12-25 (Help; the user agreed): there's no Help in the sandbox (AC-M23-33).
-        const { 'help-button': _help, ...onALevel } = base;
-        const asLevel = Object.fromEntries(Object.entries(now).map(([id, b]) => [id === 'vehicle-picker' ? 'hint-button' : id, b]));
-        expectSame(asLevel, onALevel, `the sandbox with ${v}`);
+        // M23 revision (AC-M23-77): no Help or Hint in the sandbox, and the picker is before Speed, so Force Analysis is elsewhere; the rest is in place.
+        const elsewhere = ['help-button', 'hint-button', 'analysis-toggle', 'vehicle-picker'];
+        const rest = (all: typeof now) => Object.fromEntries(Object.entries(all).filter(([id]) => !elsewhere.includes(id)));
+        expectSame(rest(now), rest(base), `the sandbox with ${v}`);
       }
     });
   });

@@ -93,7 +93,8 @@ test('AC-S4-02: newest first, unreadable and newer omitted with counts, Cancel a
   await press(page, 'extreme');
   await press(page, 'bridge');
   const shelf = d(page, 'shelf');
-  await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/, /Little bridge/, /Arch/]);
+  // Revised 2026-12-26 (these saves have the same time, so they come in AC-S2-04's order, by ID; the user agreed)
+  await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/, /Arch/, /Little bridge/]);
   await expect(shelf).toContainText(/can.t be read/i);
   await expect(shelf).toContainText(/newer version/i);
   await expect(shelf).toContainText(/\b2\b|\b1\b.*\b1\b/);

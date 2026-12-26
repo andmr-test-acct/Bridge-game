@@ -9,6 +9,7 @@ import { sceneOfInterest } from './render/scene-of-interest';
 import { mountLayout, type LayoutController } from './ui/layout-dom';
 import { backingSize } from './render/canvas-size';
 import { drawDesign } from './render/design-renderer';
+import { tagBoxOf } from './render/structure';
 import { buildSceneryLayers, drawScenery } from './render/scenery-draw';
 import { groundCamera } from './render/ground-shift';
 import { FrameRecorder, type FrameStatsInfo } from './render/frame-stats';
@@ -149,8 +150,8 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   // The bottom edge of a level's card (M23), or 0.
   let lastCover = 0;
   const cover = () => layoutCtl?.current().cover ?? 0;
-  const sceneBounds = () => sceneOfInterest(game.level);
-  const freeRect = (): ScreenRect => layoutCtl?.current().freeRect ?? { x: 0, y: 0, width: camera.viewport.width, height: camera.viewport.height };
+  const sceneBounds = () => sceneOfInterest(game.screen === 'destroy' ? game.vehicleLevel : game.level);
+  const freeRect = (): ScreenRect => game.screen === 'destroy' && screens ? screens.destroyFree() : layoutCtl?.current().freeRect ?? { x: 0, y: 0, width: camera.viewport.width, height: camera.viewport.height };
   const sameRect = (a: ScreenRect, b: ScreenRect) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
   // The camera and free rectangle from before the free rectangle last changed, and the camera after we adjusted it.
   let shifted: { free: ScreenRect; before: { x: number; y: number; zoom: number }; after: { x: number; y: number; zoom: number } } | null = null;
@@ -249,15 +250,56 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       for (const p of box) bottom = Math.max(bottom, p.y + 4);
     }
     const over = bottom - top;
-    if (over <= 0) return;
-    moveTo({ ...viewNow(), y: camera.center.y - over / camera.zoom });
+    liftView(over);
+  };
+  let tipOpen = false;
+  const keepClearOfTip = () => {
+    const tip = game.fixNote && opts.ui?.querySelector('[data-testid="fix-note"]:not([hidden])');
+    if (!!tip === tipOpen) return;
+    tipOpen = !!tip;
+    if (!tip) return;
+    const { level } = game;
+    const y = (p: Vec2) => camera.worldToScreen(p).y;
+    const top = tip.getBoundingClientRect().top - 4;
+    const over =
+      Math.max(
+        y({ x: 0, y: level.buildArea.minY }),
+        ...level.anchors.map((a) => y(a) + 1.5 * anchorSizePx(camera.zoom)),
+        ...(level.pierSlots ?? []).map((s) => {
+          const b = tagBoxOf(level, s, camera);
+          return b ? b.y + b.h : 0;
+        }),
+      ) - top;
+    const room = y({ x: 0, y: level.buildArea.maxY }) - opts.ui!.querySelector('.top-bar')!.getBoundingClientRect().bottom;
+    liftView(Math.min(over, room));
+  };
+  const liftView = (by: number) => {
+    if (!(by > 0)) return;
+    moveTo({ ...viewNow(), y: camera.center.y - by / camera.zoom });
     if (autoFrame) framed = viewNow();
     if (shifted) shifted.after = viewNow();
     dirty = true;
   };
+  // Destroy it (S4): the bridge between its strip and its dock. Leaving it, or its Edit, frames the scene again.
+  let roomFree: ScreenRect | null = null;
+  const frameRoom = () => {
+    syncSize();
+    updatePanels();
+    layoutCtl?.update();
+    const free = freeRect();
+    if (!needsFit && !sunStale && roomFree && sameRect(roomFree, free)) return;
+    needsFit = sunStale = false;
+    roomFree = { ...free };
+    frameNow();
+    dirty = true;
+  };
   const refresh = () => {
+    if (game.screen === 'destroy') return frameRoom();
+    if (roomFree) needsFit = true;
+    roomFree = null;
     settleView();
     keepClearOfForces();
+    keepClearOfTip();
   };
   const settleView = () => {
     syncSize();
@@ -415,7 +457,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       compareView?.update();
       panel?.update();
       replayBar?.update();
-      if (!replayOpen && game.replay && opts.gameLoop) history.pushState({ ...historyState(), replay: true }, '');
+      if (!replayOpen && game.replay && !game.destroy && opts.gameLoop) history.pushState({ ...historyState(), replay: true }, '');
       replayOpen = !!game.replay;
     }
     if (kind === 'screen' && opts.gameLoop && !restoring && !screens?.saveHistory()) {
@@ -450,7 +492,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     const land = game.vehicleLevel;
     let cache: SceneryLayers | null = null;
     if (!cacheOn) cacheState = 'off';
-    else if (game.screen !== 'build') cacheState = 'stale'; // the menu and the level list cover the canvas: no rebuild behind them
+    else if (game.screen !== 'build' && game.screen !== 'destroy') cacheState = 'stale'; // the menu and the level list cover the canvas: no rebuild behind them
     else {
       const vp = camera.viewport;
       const step = cacheStep(cacheRule, { level: game.level, train: land.vehicles?.[0] === 'locomotive', width: vp.width, height: vp.height, dpr, centerX: camera.center.x, centerY: camera.center.y, zoom: camera.zoom }, t0);

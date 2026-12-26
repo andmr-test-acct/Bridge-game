@@ -140,7 +140,16 @@ export class AnalysisView {
     return this.simple ? 'envelope' : this.loadCase;
   }
 
+  /** All the forces shows no moment from an earthquake, so See it opens How hard? instead, until it closes (S4). It isn't saved. */
+  private unsaved = false;
+  simpleOnce(): void {
+    if (this.view !== 'all') return;
+    this.view = 'hard';
+    this.unsaved = true;
+  }
+
   setView(view: ForcesView): void {
+    this.unsaved = false;
     this.view = view;
     if (this.source.progress) this.source.progress.forcesView = view;
     this.recompute();
@@ -187,7 +196,7 @@ export class AnalysisView {
     const stone = this.source.editor.design.members.some((m) => m.id === id && m.material === 'masonry');
     const crossing = ids.length > 1 && ids[0] === 'truck' ? 'trucks drive' : `${vehicleWord(ids[0])} drives`;
     const [title, text] = forcesWords(view, id, piece, { moment, mouse: this.source.builder.pointerType !== 'touch', crossing, stone });
-    return { ...base, source: moment ? 'test' : 'estimate', title, text, share: view === 'hard' && piece ? piece.utilisation : null };
+    return { ...base, source: moment ? (moment.disaster ? 'disaster' : 'test') : 'estimate', title, text, share: view === 'hard' && piece ? piece.utilisation : null };
   }
 
   subscribe(fn: () => void): () => void {
@@ -202,6 +211,8 @@ export class AnalysisView {
   /** `hand` is false when a test closes it and brings it back: your tool stays as it was. */
   setOpen(open: boolean, hand = true): void {
     if (open !== this.open) {
+      if (!open && this.unsaved) this.view = 'all';
+      if (!open) this.unsaved = false;
       this.moment = null;
       if (hand) {
         this.pick = null;

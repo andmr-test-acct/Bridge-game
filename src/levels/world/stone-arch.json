@@ -345,15 +345,15 @@
   },
   "hints": {
     "text": [
-      "Build a curved stone arch from one low support to the other, mostly under the road. Stone is strong when squeezed but weak when pulled. The road may rise a little in the middle.",
+      "Build a curved stone arch from one low support to the other, mostly under the road. Stone is strong when squeezed but weak when stretched. The road may rise a little in the middle.",
       "Start the arch 1.5 m out from each low support and 1 m higher, then rise gently to the road in the middle. Stand short stone posts on it. Near each bank, add a sloping stone piece in each gap. If one snaps, slope it the other way."
     ],
     "why": [
-      "A curve turns the car's weight into a squeeze that runs down into the supports. A flat stone frame gets pulled instead, and snaps.",
+      "A curve turns the car's weight into a squeeze that runs down into the supports. A flat stone frame gets stretched instead, and snaps.",
       "The posts carry the road down to the arch. The sloping pieces stop it folding. On a real bridge, stone packed above the arch does that job."
     ]
   },
-  "why": "Builders chose stone because it lasts for centuries. The arch keeps the stone squeezed: the car's weight pushes down and out along the curve onto the ledges. Stone holds only a little when pulled, so this bridge is for a car; a heavy truck would need a stronger bridge.",
+  "why": "Builders chose stone because it lasts for centuries. The arch keeps the stone squeezed: the car's weight pushes down and out along the curve onto the ledges. Stone holds only a little when stretched, so this bridge is for a car; a heavy truck would need a stronger bridge.",
   "reference": {
     "schemaVersion": 1,
     "joints": [

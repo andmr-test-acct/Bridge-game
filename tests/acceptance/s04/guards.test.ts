@@ -45,9 +45,11 @@ for (const [label, bridge, hash] of [
     const { level, design } = bridge();
     const sim = createSimulation(level, design);
     const frames = Array.from({ length: 300 }, () => { sim.step(); return frameOf(sim); });
-    const keys = ['index', 'time', 'joints', 'utilisation', 'broken', 'released', 'vehicles'];
+    // Revised 2026-12-26 (Force Analysis added `pull` to every frame after these were recorded: it's expected and checked, and left out of the hash; the user agreed)
+    const keys = ['index', 'time', 'joints', 'utilisation', 'pull', 'broken', 'released', 'vehicles'];
     expect(frames.every(f => Object.keys(f).join() === keys.join())).toBe(true);
-    expect(digest(frames)).toBe(hash);
+    expect(frames.every(f => f.pull!.length === design.members.length && f.pull!.every(p => p === -1 || p === 0 || p === 1))).toBe(true);
+    expect(digest(frames.map(({ pull: _pull, ...f }) => f))).toBe(hash);
   });
 }
 

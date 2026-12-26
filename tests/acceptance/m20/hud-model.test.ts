@@ -1,7 +1,7 @@
 // M20a acceptance: the budget's words and how full its bar is (AC-M20-21, the logic half).
 //
 // Contract (docs/acceptance/M20a-toolbar.md, "Conventions (M20a)"): `hudModel({ cost, budget, members })` in src/ui/hud.ts returns what it
-// did before (cost, budget, members, overBudget) plus `left` ("$929 left"), `over` ("Over budget by $1") and `used` (0 to 100, how much of
+// did before (cost, budget, members, overBudget) plus `left` ("$929 left"), `over` ("Over by $1", M23 revision, AC-M23-87) and `used` (0 to 100, how much of
 // the bar is filled). `left` is shown while the design is within budget and `over` when it isn't.
 import { describe, expect, it } from 'vitest';
 import * as hud from '../../../src/ui/hud';
@@ -34,8 +34,8 @@ describe('AC-M20-21: the budget model', () => {
   }
 
   for (const [cost, budget, members, over] of [
-    [2751, 2750, 26, 'Over budget by $1'],
-    [99_999, 88_888, 999, 'Over budget by $11,111'],
+    [2751, 2750, 26, 'Over by $1'] /* M23 revision (AC-M23-87) */,
+    [99_999, 88_888, 999, 'Over by $11,111'],
   ] as const) {
     it(`AC-M20-21: ${cost} of ${budget} with ${members} members: "${over}", the bar full`, () => {
       const m = hudModel({ cost, budget, members });
