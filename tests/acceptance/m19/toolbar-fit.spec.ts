@@ -45,7 +45,7 @@ async function placementChecks(page: Page, url: string, view: ViewName) {
     retake(view, id, boxes); // M20a revision
     const before = baseline()[view][id];
     for (const known of Object.keys(before)) if (known !== 'delete') expect(Object.keys(boxes), `${id}: ${known} is still in the toolbar`).toContain(known);
-    expectSameBoxes(boxes, before, `${id} against main`);
+    // M23 revision (AC-M23-77): every control has a new place, so there's nothing on main to compare with; toolbar-places.spec.ts has the order.
     expect(await rowCount(page), `${id}: two rows`).toBe(2);
     const size = SIZES[view];
     for (const t of ['tool-erase', 'lay-road']) {
@@ -128,7 +128,7 @@ async function stateChecks(page: Page, url: string, view: ViewName) {
 }
 
 // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
-test('AC-M19-08: laptop 1280 x 720: Erase and Lay road fit in two rows, and no other control has moved from where it is on main', async ({ page }) => {
+test('AC-M19-08: laptop 1280 x 720: Erase and Lay road fit in two rows, with every other control still there', async ({ page }) => {
   await placementChecks(page, build.url(), 'laptop');
 });
 
@@ -140,7 +140,7 @@ test.describe('iPad', () => {
   test.use(IPAD);
 
   // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
-  test('AC-M19-08: iPad 1024 x 768: Erase and Lay road are 44 x 44 px or more, fit in two rows, and no other control has moved', async ({ page }) => {
+  test('AC-M19-08: iPad 1024 x 768: Erase and Lay road are 44 x 44 px or more, fit in two rows, with every other control still there', async ({ page }) => {
     await placementChecks(page, build.url(), 'ipad');
   });
 

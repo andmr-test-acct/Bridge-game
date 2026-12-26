@@ -15,6 +15,7 @@ import { contains } from '../../support/hook-m13';
 import { openAt } from '../../support/m13-browser';
 import { V_IPAD, V_LAPTOP, type Viewport } from '../../support/m14e-states';
 import { expectTouchable } from '../../support/touch';
+import { hintLeft } from '../../support/hint-label'; // M23 revision (AC-M23-88)
 
 const build = useTestBuild();
 const wording = loadFixture<{ levels: Record<string, { text: string[]; why: string[] }> }>('m19/hint-wording.json').levels['first-crossing'];
@@ -63,7 +64,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
         await press(page, vp, 'hint-button');
         await expectOpened(page, n);
         expect((await hints(page)).revealed, 'one press, one hint').toBe(n);
-        await expect(button).toHaveText(`Hint (${4 - n} left)`);
+        await expect(button).toHaveText(hintLeft(4 - n));
       }
 
       await collapseRail(page, vp);
@@ -77,7 +78,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       await press(page, vp, 'hint-button');
       await press(page, vp, 'hint-confirm-ok');
       await expectOpened(page, 3);
-      await expect(button).toHaveText('Hint (1 left)');
+      await expect(button).toHaveText(hintLeft(1));
 
       await collapseRail(page, vp);
       await press(page, vp, 'hint-button');

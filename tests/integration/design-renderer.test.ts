@@ -57,7 +57,7 @@ describe('drawDesign', () => {
     game.builder.pointerDown({ world: { x: 1, y: 0 }, pxToWorld: 0.02 });
     game.builder.toggleMirror();
     const { strokes } = draw(game);
-    expect(strokes).toContain(DESIGN_COLOURS.selection);
+    expect(strokes, 'M23 revision (AC-M23-81): purple').toContain('#5a2d82');
     expect(strokes).toContain(DESIGN_COLOURS.mirrorAxis);
   });
 

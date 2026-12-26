@@ -229,7 +229,7 @@ test.describe('laptop', () => {
     await page.mouse.move(there.x, there.y);
     await page.mouse.click(there.x, there.y);
     expect((await design(page)).members, 'you can still place it').toHaveLength(1);
-    await expect(byTestId(page, 'hud-over-budget')).toHaveText('Over budget by $21');
+    await expect(byTestId(page, 'hud-over-budget')).toHaveText('Over by $21'); // M23 revision (AC-M23-87)
   });
 
   test('AC-M23-56: moving the pointer writes nothing to storage; free build has one line', async ({ page }) => {

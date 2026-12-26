@@ -10,10 +10,11 @@ import { TOOLBAR_LABELS } from './support/toolbar-labels';
 
 const build = useTestBuild();
 
-const ROW_1_LEFT = ['levels-button', 'undo', 'redo', 'clear-design', 'grid-size'] /* Revised 2026-12-24 (the View button; the user agreed) */;
+// M23 revision (AC-M23-77; the user agreed 2026-12-25): the puzzle's row, then the bridge's, which starts with Undo, Redo and Clear.
+const ROW_1_LEFT = ['levels-button', 'grid-size'];
 // Revised 2026-12-25 (Help; the user agreed): Help is first in the right-hand group (AC-M23-33).
-const row1 = (hint: string) => [...ROW_1_LEFT, 'help-button', 'analysis-toggle', hint, 'test-speed', 'test-start'];
-const row2 = (materials: string[]) => ['tool-build', 'tool-select', 'tool-erase', ...materials.map((m) => `material-${m}`), 'lay-road', 'mirror-toggle', 'cancel-placement'];
+const row1 = (hint: string) => [...ROW_1_LEFT, 'help-button', ...(hint === 'hint-button' ? [hint, 'analysis-toggle'] : ['analysis-toggle', hint]), 'test-speed', 'test-start'];
+const row2 = (materials: string[]) => ['undo', 'redo', 'clear-design', 'tool-build', 'tool-select', 'tool-erase', ...materials.map((m) => `material-${m}`), 'lay-road', 'mirror-toggle', 'cancel-placement'];
 const FOUR = ['road', 'wood', 'steel', 'cable'];
 
 /** The controls are these, in this order, in two rows, and each row runs from left to right. */
@@ -35,16 +36,15 @@ for (const view of MAIN_VIEWS) {
     test.use(contextOf(view));
 
     // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
-    test(`AC-M20-17: ${view.name}: two rows in the agreed order, the title after Levels, the budget under Test; the sandbox and a world level too`, async ({ page }) => {
+    test(`AC-M20-17: ${view.name}: two rows in the agreed order, the title after Levels, the budget after View; the sandbox and a world level too`, async ({ page }) => {
       await openToolbar(page, build.url(), 'river-crossing');
       const boxes = await controlBoxes(page);
       expectRows(boxes, row1('hint-button'), row2(FOUR), 'River crossing');
       const title = (await byTestId(page, 'level-title').boundingBox())!;
       expect(title.x, 'the title is after Levels').toBeGreaterThanOrEqual(right(boxes['levels-button']));
-      expect(right(title), 'and before Undo').toBeLessThanOrEqual(boxes.undo.x + 0.5);
+      expect(right(title), 'and before View').toBeLessThanOrEqual(boxes['grid-size'].x + 0.5); // M23 revision
       const hud = await hudBox(page);
-      expect(Math.abs(right(hud) - right(boxes['test-start'])), 'the budget ends where Test ends').toBeLessThanOrEqual(1);
-      expect(hud.y, 'and is under it').toBeGreaterThan(bottom(boxes['test-start']));
+      expect([hud.x >= right(boxes['grid-size']), right(hud) <= boxes['help-button'].x], 'the budget is between View and Help').toEqual([true, true]); // M23 revision
 
       await byTestId(page, 'levels-button').click();
       await byTestId(page, 'level-select-back').click();
@@ -53,7 +53,6 @@ for (const view of MAIN_VIEWS) {
       const sandbox = await controlBoxes(page);
       expectRows(sandbox, row1('vehicle-picker').filter((id) => id !== 'help-button'), row2(FOUR), 'the sandbox'); // no Help there (AC-M23-33)
       await expect(byTestId(page, 'hint-button'), 'no Hint in the sandbox').toBeHidden();
-      expect(Math.abs(sandbox['vehicle-picker'].x - boxes['hint-button'].x), 'the vehicle picker is in Hint’s place').toBeLessThanOrEqual(0.5);
     });
 
     test(`AC-M20-17: ${view.name}: a main level greys out the materials it doesn’t allow; a world level shows only its own`, async ({ page }) => {
@@ -130,7 +129,8 @@ test.describe('laptop, by keyboard', () => {
     await clickAt(page, { x: 0, y: 0 });
     for (const [id, words] of Object.entries(TOOLBAR_LABELS)) {
       await expect(byTestId(page, id), id).toBeVisible();
-      await expect(byTestId(page, id), id).toHaveText(words);
+      // M23 revision (AC-M23-80, 88): a material's price, and how many hints are left, follow the name.
+      await expect(byTestId(page, id), id).toHaveText(/^material-|^hint-/.test(id) ? new RegExp(`^${words}`) : words);
     }
     await page.keyboard.press('Escape');
     await useDesign(page, bundledLevelJson('first-crossing').reference);

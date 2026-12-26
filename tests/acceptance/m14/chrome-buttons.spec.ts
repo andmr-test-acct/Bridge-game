@@ -54,6 +54,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       await walkAll(page, build.url(), vp.size, async (state: StateName) => {
         if (state === 'test' || state === 'replay-fail') await page.mouse.move(vp.size.width / 2, vp.size.height / 2); // M20b revision: off Back to build, which is where Test was pressed. M23 revision: and where Replay was
         const toolbarIds = new Set((await factsOf(page, '#ui .top-bar button')).map((t) => t.testid)); // M20b revision: the Test bar's too
+        const tools = new Set((await factsOf(page, '#ui .toolbar button')).map((t) => t.testid)); // M23 revision
         for (const f of await factsOf(page, BUTTONS)) {
           const id = f.testid ?? f.text;
           const where = `${state}: ${id}`;
@@ -61,6 +62,12 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
           const inToolbar = toolbarIds.has(f.testid);
           const radius = inToolbar ? '8px' : '10px'; // M20a revision
           expect(s.radius, `${where}: corners`).toBe(radius);
+          if (tools.has(f.testid)) {
+            // M23 revision (AC-M23-78): the toolbar has the light look, which m23/toolbar-look.spec.ts checks.
+            if (f.pressed) toggleWeights.add(s.weight);
+            if (f.testid === 'test-start') primary.add(id);
+            continue;
+          }
           for (const side of ['borderTop', 'borderRight', 'borderBottom', 'borderLeft'] as const) expect(s[side].split(' ')[0], `${where}: ${side} width`).toBe('2px');
           if (inToolbar && id === 'clear-design') continue; // Revised 2026-12-24 (the View button; the user agreed): only Clear has no outline or lip (AC-M20-18)
           if (f.disabled) {
@@ -96,7 +103,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       expect(off, 'ordinary buttons were checked').toBeGreaterThan(30);
       expect(disabled, 'a disabled button was met').toBeGreaterThan(0);
       for (const id of ['test-start', 'result-next', 'replay-build', 'result-fix', 'fix-back', 'menu-continue', 'hint-confirm-ok', 'clear-confirm-structure']) expect(primary, `${id} is a main action`).toContain(id); // M20c1 revision: was menu-play; this walk has progress saved, so Continue leads (AC-M20-02)
-      for (const id of ['tool-build', 'analysis-toggle', 'fix-try']) expect(on, `${id} was seen on`).toContain(id); // M23 revision: result-fix, fix-back and fix-try, for Explain and See it
+      for (const id of ['fix-try']) expect(on, `${id} was seen on`).toContain(id); // M23 revision: result-fix, fix-back and fix-try, for Explain and See it
       expect([...toggleWeights], 'a toggle keeps the same weight on and off').toHaveLength(1);
     });
 
@@ -176,21 +183,22 @@ test('AC-M14-31: pressing a button sinks it 2 px and shrinks the lip, and nothin
   expect((await read('undo')).transform, 'a disabled button does not move').toBe('none');
   await release();
 
-  const before = await read('grid-size');
+  // M23 revision (AC-M23-78): the toolbar's buttons have no lip, so another one is pressed.
+  const before = await read('left-rail-toggle');
   expect(before.shadow, 'resting lip').toBe(LIP);
-  await press('grid-size');
-  await expect.poll(async () => (await read('grid-size')).transform, 'sinks 2 px').toBe('matrix(1, 0, 0, 1, 0, 2)');
-  const down = await read('grid-size');
+  await press('left-rail-toggle');
+  await expect.poll(async () => (await read('left-rail-toggle')).transform, 'sinks 2 px').toBe('matrix(1, 0, 0, 1, 0, 2)');
+  const down = await read('left-rail-toggle');
   expect(down.shadow, 'the lip shrinks to 1 px').toBe(LIP_PRESSED);
   expect([down.top, down.left], 'layout position unchanged').toEqual([before.top, before.left]);
   expect(near(down.box.y - before.box.y, 2, 0.1), 'drawn 2 px lower').toBe(true);
   await release();
-  await expect.poll(async () => (await read('grid-size')).transform, 'comes back up').toBe('none');
+  await expect.poll(async () => (await read('left-rail-toggle')).transform, 'comes back up').toBe('none');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await press('grid-size');
-  await expect.poll(async () => (await read('grid-size')).shadow, 'reduced motion: the lip still shrinks').toBe(LIP_PRESSED);
-  const calm = await read('grid-size');
+  await press('left-rail-toggle');
+  await expect.poll(async () => (await read('left-rail-toggle')).shadow, 'reduced motion: the lip still shrinks').toBe(LIP_PRESSED);
+  const calm = await read('left-rail-toggle');
   expect(calm.transform, 'reduced motion: no movement').toBe('none');
   expect([calm.top, calm.left], 'layout position unchanged').toEqual([before.top, before.left]);
   await release();
@@ -228,9 +236,6 @@ test('AC-M14-31: the material swatches keep their look inside the restyled butto
     expect(c.shadow, `${c.id} chip takes no lip or ring`).toBe('none');
     expect(Math.max(c.w ?? 0, c.h ?? 0), `${c.id} chip size (a 12 px chip, up to 20 px wide)`).toBeLessThanOrEqual(20); // M20a revision: was 14
   }
-  // The restyled button around it is the new look, so this isn't "unchanged because nothing changed".
-  const [wood] = await factsOf(page, '[data-testid="material-wood"]');
-  expect(wood.style.borderTop, 'the on button is restyled').toBe(GRAPE_BORDER);
 });
 
 test('AC-M14-31: toggling a tool, material, Mirror or Force Analysis on or off moves no control', async ({ page }) => {
@@ -252,10 +257,10 @@ test('AC-M14-31: toggling a tool, material, Mirror or Force Analysis on or off m
       const now = await boxes();
       for (const [k, b] of Object.entries(idle)) for (let i = 0; i < 4; i++) expect(near(now[k][i], b[i], 0.5), `${vp.name}: after ${id}, ${k} [${i}] was ${b[i]}, now ${now[k][i]}`).toBe(true);
     }
-    // A toggle that is on has the new look (so "nothing moved" means "the restyle moved nothing").
+    // M23 revision (AC-M23-78): the tool in use is the dark block.
     await byTestId(p, 'tool-select').click();
     const [sel] = await factsOf(p, '[data-testid="tool-select"]');
-    expect(sel.style.background, 'Select on: tint').toBe(TINT_RGB);
+    expect(sel.style.background, 'Select on').toBe(INK_RGB);
     await ctx.close();
   }
 });

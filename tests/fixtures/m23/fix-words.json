@@ -24,7 +24,7 @@
   },
   "noSupport": "Try a lighter bridge.",
   "list": { "stronger": "a stronger material", "taller": "a taller bridge", "support": "more support", "none": "a different shape" },
-  "budget": { "title": "It holds! Now make it cheaper", "cheaper": "Try cheaper materials, or fewer pieces.", "fewer": "Try fewer pieces." },
+  "budget": { "title": "It holds! Now make it cheaper", "cheaper": "Try cheaper materials, fewer pieces or a different shape.", "fewer": "Try a different shape, or fewer pieces." },
   "where": {
     "piece": ["This piece gave way", "It's marked on your bridge. Force Analysis shows how hard the others work."],
     "slack": ["A cable went slack, then this piece gave way", "It's marked on your bridge. Force Analysis shows how hard the others work."],
@@ -56,6 +56,7 @@
     "vehicle-stalled/stuck": "Wheels need a smooth road",
     "timeout": "The traffic has to cross in time"
   },
+  "whyShape": ["A better shape costs less", "One that shares the load well needs less material."],
   "whyBudget": ["Stronger pieces cost more", "Use them only where a piece works hard. Something cheaper is enough for the rest."],
   "rewatch": { "broke": "Watch the moment it broke", "happened": "Watch what happened", "text": "In slow motion, from just before." }
 }
