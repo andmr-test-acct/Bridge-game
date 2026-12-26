@@ -10,6 +10,7 @@ import { choiceVehicles, vehicleWord, type VehicleChoice } from '../../core/vehi
 import { createSimulation, levelRoad, type Simulation } from '../../physics/dynamic/simulation';
 import { createEvents, type SimEvents } from '../../physics/events/engine';
 import { EventHistory } from '../../replay/event-history';
+import type { ReplayFrame } from '../../replay/frame';
 import { failureLine } from '../../scoring/banner';
 
 export type Phase = 'ready' | 'shaking' | 'settling' | 'ended';
@@ -25,6 +26,10 @@ const CROSSING_FRAMES = 1800;
 const QUIET_FRAMES = 90;
 /** and at the latest this long after the cut. */
 const FALL_FRAMES = 300;
+/** The replays: from this long before their moment, */
+export const LEAD_FRAMES = 48;
+/** to this long after the first break, or after the closest call. */
+export const COLLAPSE_FRAMES = 120;
 /** A road's end this far from its bank no longer joins it (m). */
 const JOINED = 0.3;
 /** A piece of road that has dropped this far has fallen (m). */
@@ -54,6 +59,10 @@ export class DisasterRun {
   private built!: Float64Array;
   /** Each piece's highest share of its capacity while the ground shook, and when. */
   private peaks!: { share: number; frame: number }[];
+  private highest!: number;
+  /** The frames round the first break and round the closest call so far: the history drops its oldest, and these are for the replays. */
+  private breakClip!: ReplayFrame[];
+  private closeClip!: ReplayFrame[];
 
   constructor(level: LevelSpec, private readonly design: Design, { traffic, vehicle }: { traffic: boolean; vehicle: VehicleChoice }) {
     this.level = { ...level, vehicles: choiceVehicles(vehicle) };
@@ -105,16 +114,26 @@ export class DisasterRun {
     if (sim.breaks.length > this.seen) {
       this.seen = sim.breaks.length;
       this.broke = frame;
-      if (!this.firstBreak) this.nameBreak();
+      if (!this.firstBreak) {
+        this.nameBreak();
+        this.breakClip = this.history.frames.slice(-1 - LEAD_FRAMES, -1);
+      }
     }
+    if (this.firstBreak && frame - this.firstBreak.frame <= COLLAPSE_FRAMES) this.breakClip.push(shot);
     if (shot.event!.acting) {
       shot.utilisation.forEach((share, i) => {
         if (share > this.peaks[i].share) this.peaks[i] = { share, frame };
+        if (share > this.highest) {
+          this.highest = share;
+          this.closeClip = this.history.frames.slice(-1 - LEAD_FRAMES, -1);
+        }
       });
     } else if (this.stopped === null) {
       this.stopped = frame;
       this.phase = 'settling';
     }
+    this.closeClip.push(shot);
+    if (this.closeClip.length > 2 * LEAD_FRAMES + 1) this.closeClip.pop();
     const home = sim.vehicles.filter((v) => v.finished).length;
     const crossed = home > this.home;
     this.home = home;
@@ -138,6 +157,12 @@ export class DisasterRun {
     this.start();
   }
 
+  /** The frames kept from one to another, in order. */
+  clip(from: number, to: number): ReplayFrame[] {
+    const kept = new Map([...this.breakClip, ...this.closeClip, ...this.history.frames].map((f) => [f.index, f]));
+    return [...kept.values()].filter((f) => f.index >= from && f.index <= to).sort((a, b) => a.index - b.index);
+  }
+
   setTraffic(on: boolean): void {
     if (this.phase !== 'ready') return;
     this.traffic = on;
@@ -153,7 +178,9 @@ export class DisasterRun {
     this.built = this.history.frames[0].joints;
     this.pressed = this.broke = -Infinity;
     this.stopped = this.cut = null;
-    this.seen = this.home = 0;
+    this.seen = this.home = this.highest = 0;
+    this.breakClip = [];
+    this.closeClip = [];
     this.peaks = this.sim.members.map(() => ({ share: 0, frame: 0 }));
   }
 

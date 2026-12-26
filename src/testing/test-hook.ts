@@ -18,6 +18,8 @@ import { lineCrossings, type Crossing, type Scenery } from '../render/scenery';
 import { setSceneryClock } from '../render/scenery-env';
 import { frameStatsOf, type FrameStatsInfo } from '../render/frame-stats';
 import { frameOf, type ReplayFrame } from '../replay/frame';
+import type { DestroyRoom } from '../ui/sandbox/destroy-room';
+import type { DisasterRun } from '../ui/sandbox/disaster-run';
 import type { ResultSceneInfo } from '../ui/result-scene';
 import type { ReplayInfo } from '../ui/replay-view';
 import type { Bounds, Vec2 } from '../core/geometry';
@@ -120,6 +122,10 @@ export interface TestHook {
   getReplay(): ReplayInfo | null;
   /** S3: test the current design with this earthquake for `frames` frames at once, and open their replay, paused on frame 0. */
   openEventReplay(plan: EventPlan, frames: number): void;
+  /** S4: Destroy it's run and what it shows; null while it's closed. */
+  getDestroyState(): DestroyState | null;
+  /** S4: this many frames of its live run, at once. */
+  stepDestroy(frames: number): void;
   /** S3: what the ground is doing on the replay's frame, or null. */
   getReplayEvent(): EventMoment | null;
   /** S3: how far the last frame drew the ground from its place, and the road's two ends, in CSS px. */
@@ -192,6 +198,13 @@ export interface TestHook {
   /** M20c2: the level pictures drawn since the page loaded, in order. */
   getLevelPictures(): { drawn: string[]; ms: number[]; maxPerFrame: number };
 }
+
+type DestroyState = Pick<DisasterRun, 'phase' | 'strength' | 'traffic' | 'frame' | 'firstBreak' | 'ending' | 'tally' | 'closest' | 'history'> & {
+  bridge: DestroyRoom['bridge'];
+  replaying: boolean;
+  still: number | null;
+  cardButtons: string[];
+};
 
 /** Level JSON in any version: current levels go through the schema; older v1 test fixtures that predate it still load. */
 function levelFromJson(raw: unknown): LevelSpec {
@@ -345,6 +358,18 @@ export function createTestHook(app: HookTarget): TestHook {
       replay.player.seek(0);
       game.replay = replay;
       app.requestRender();
+    },
+    getDestroyState: () => {
+      const room = app.game.destroy;
+      if (!room) return null;
+      const { phase, strength, traffic, frame, firstBreak, ending, tally, closest, history } = room.run;
+      const cardButtons = [...document.querySelectorAll('[data-testid=destroy-card] button')].map((b) => b.textContent ?? '');
+      return { phase, strength: phase === 'ready' ? room.chosen : strength, traffic, frame, firstBreak, ending, tally, closest, history: { frames: history.frames, firstBreak: history.firstBreak } as DisasterRun['history'], bridge: room.bridge, replaying: room.view === 'replay', still: room.clip?.still ?? null, cardButtons };
+    },
+    stepDestroy: (frames) => {
+      app.game.destroy?.step(frames);
+      app.requestRender();
+      app.flushRender?.();
     },
     getReplayEvent: () => structuredClone(app.game.replay?.player.current().event ?? null),
     getDrawnGround: () => {

@@ -1,0 +1,213 @@
+// Destroy it, behind its screen (S4): the bridge, the run, and which view of it shows: the live run, a replay from its kept frames, a
+// card, or Edit. The game draws the run as it draws any replay: the player here gives the frame to show. DOM-free.
+import type { EventStrength } from '../../core/event-plan';
+import type { Design } from '../../core/design';
+import type { Game } from '../../game';
+import type { Focus } from '../../learning/diagnosis';
+import { ReplayPlayer, REPLAY_SLOW_MOTION } from '../../replay/player';
+import type { ReplayFrame } from '../../replay/frame';
+import { TestSession } from '../test-session';
+import { COLLAPSE_FRAMES, DisasterRun, LEAD_FRAMES } from './disaster-run';
+
+/** Real time beyond this in one frame is dropped, as in a test. */
+const MAX_FRAME_SECONDS = 0.25;
+/** The run is waiting or shaking, or its card is closed; its replay; its end card; Why did it break?; Edit. */
+export type RoomView = 'live' | 'replay' | 'card' | 'why' | 'edit';
+
+/** A replay: its frames, when it began, and with Reduce Motion which still shows (1 to 3), else null. */
+interface Clip {
+  frames: ReplayFrame[];
+  began: number;
+  still: number | null;
+  /** The moment it's about; `closest` for a closest call. */
+  moment: number;
+  closest: boolean;
+}
+
+/** Shows whatever frame the room gives it. */
+class RoomPlayer extends ReplayPlayer {
+  constructor(private readonly room: DestroyRoom, run: DisasterRun) {
+    super({ make: () => run.sim, sim: run.sim, frames: run.history.frames, frameCount: 1, resultFrame: null, marks: [] });
+  }
+  override current(): ReplayFrame {
+    return this.room.frame;
+  }
+  override advance(realSeconds: number): number {
+    this.room.advance(realSeconds);
+    return 0;
+  }
+}
+
+export class DestroyRoom {
+  run!: DisasterRun;
+  view: RoomView = 'live';
+  /** The strength the dock shows chosen: the next shake's. */
+  chosen: EventStrength = 'severe';
+  clip: Clip | null = null;
+  /** The starter with your edits, while another bridge is open. */
+  private starter: Design | null = null;
+  private pending = 0;
+
+  constructor(private readonly game: Game) {
+    this.fresh();
+  }
+
+  get bridge(): { kind: 'starter' | 'save'; saveId: string | null; name: string } {
+    const { place, level } = this.game;
+    return { kind: place.kind === 'sandbox-save' ? 'save' : 'starter', saveId: place.kind === 'sandbox-save' ? place.saveId : null, name: level.name ?? '' };
+  }
+
+  /** The frame on show. */
+  get frame(): ReplayFrame {
+    const { clip, run } = this;
+    const last = run.history.frames[run.history.frames.length - 1];
+    if (!clip) return last;
+    const { frames, still, moment } = clip;
+    if (still !== null) return (still === 1 ? frames.find((f) => f.index >= moment - LEAD_FRAMES / 4) : still === 2 ? frames.find((f) => f.index >= moment) : null) ?? frames[frames.length - 1];
+    return frames[Math.min(frames.length - 1, Math.floor(this.played))];
+  }
+
+  /** How far the replay has played, in frames. */
+  private get played(): number {
+    return ((performance.now() - this.clip!.began) / 1000) * 60 * REPLAY_SLOW_MOTION;
+  }
+
+  /** What the scene outlines: the first break until the bridge is put back, or a closest call in its replay. */
+  get mark(): Focus | null {
+    const { clip, run, view } = this;
+    const at = clip?.closest ? { piece: run.closest!.piece, anchor: null } : run.firstBreak;
+    if (!at || view === 'edit') return null;
+    return at.piece ? { kind: 'member', ids: [at.piece] } : { kind: 'anchor', ids: [at.anchor!] };
+  }
+
+  /** The bridge as it's drawn in the editor now, whole and waiting. */
+  private fresh(): void {
+    const { game } = this;
+    this.run = new DisasterRun(game.level, game.editor.design, { traffic: this.run?.traffic ?? true, vehicle: game.vehicleChoice });
+    this.show('live');
+    this.attach();
+  }
+
+  /** Hands the run to the drawing. */
+  private attach(): void {
+    const { game, run } = this;
+    const player = new RoomPlayer(this, run);
+    game.test = new TestSession(game.vehicleLevel, game.editor.design);
+    game.replay = { player, highlight: null, banner: null, info: () => { throw new Error('Destroy it has no replay bar'); } };
+  }
+
+  private show(view: RoomView): void {
+    this.view = view;
+    this.clip = null;
+    this.pending = 0;
+  }
+
+  /** Shake it!, or Shake again. After a collapse the bridge is put back first. */
+  shake(strength = this.chosen): void {
+    this.chosen = strength;
+    const { run } = this;
+    if (run.ending === 'fell' || run.ending === 'cut') this.putBack();
+    else this.show('live');
+    run.shake(strength);
+  }
+
+  putBack(): void {
+    this.run.putBack();
+    this.show('live');
+    this.attach();
+  }
+
+  setTraffic(on: boolean): void {
+    this.run.setTraffic(on);
+    this.attach();
+  }
+
+  /** Whole frames of the live run. */
+  step(frames: number): void {
+    const { run } = this;
+    for (let i = 0; i < frames && this.view === 'live' && !run.ending; i++) {
+      run.step();
+      if (!run.ending) continue;
+      if (run.ending === 'fell' || run.ending === 'cut') this.watch();
+      else this.show('card');
+    }
+  }
+
+  /** The frame loop: real seconds since the last call. */
+  advance(realSeconds: number): void {
+    if (this.clip) {
+      if (this.clip.still === null && this.played >= this.clip.frames.length) this.show('card');
+    } else if (this.view === 'live') {
+      const { dt } = this.run.sim;
+      this.pending += Math.min(realSeconds, MAX_FRAME_SECONDS);
+      const frames = Math.floor(this.pending / dt + 1e-9);
+      this.pending -= frames * dt;
+      this.step(frames);
+    }
+  }
+
+  /** The replay of the first break, or of the closest call when the road held. With nothing broken, a collapse shows its end. */
+  watch(): void {
+    const { run } = this;
+    const closest = run.ending !== 'fell' && run.ending !== 'cut';
+    if (closest && !run.closest) return;
+    const moment = (closest ? run.closest : run.firstBreak)?.frame ?? Math.max(0, run.frame - COLLAPSE_FRAMES);
+    const frames = run.clip(moment - LEAD_FRAMES, moment + (closest ? LEAD_FRAMES : COLLAPSE_FRAMES));
+    if (!frames.length) return this.show('card');
+    this.view = 'replay';
+    this.clip = { frames, moment, closest, began: performance.now(), still: this.game.reducedMotion() ? 1 : null };
+  }
+
+  nextStill(): void {
+    if (!this.clip?.still) return;
+    if (this.clip.still === 3) this.show('card');
+    else this.clip.still++;
+  }
+
+  /** From the replay or from Why did it break? to the end card. */
+  toCard(): void {
+    this.show('card');
+  }
+
+  why(): void {
+    this.show('why');
+  }
+
+  edit(): void {
+    this.show('edit');
+    this.game.editDestroy(true);
+  }
+
+  /** Back from Edit with your changes: whole, waiting, and shaken at once if asked. */
+  leaveEdit(shake = false): void {
+    this.fresh();
+    if (shake) this.shake();
+    this.game.editDestroy(false);
+  }
+
+  /** Another bridge: a save, or the starter. The strength and the starter's edits stay. */
+  choose(saveId: string | null): void {
+    const { game, chosen } = this;
+    const starter = game.place.kind === 'sandbox-copy' ? game.editor.design : this.starter;
+    game.navigate('destroy', saveId ? { kind: 'sandbox-save', saveId } : { kind: 'sandbox-copy' });
+    const room = game.destroy!;
+    if (room === this) return; // it couldn't be opened, and game.sandboxMessage says why
+    room.chosen = chosen;
+    room.starter = starter;
+    if (saveId || !starter) return;
+    game.editor.restore(starter);
+    room.fresh();
+  }
+
+  /** One layer back; false when there was none left, and Destroy it has closed. */
+  back(): boolean {
+    if (this.view === 'edit') this.leaveEdit();
+    else if (this.view === 'why' || this.view === 'replay') this.toCard();
+    else if (this.view === 'card') this.show('live');
+    else {
+      this.game.navigate('sandbox');
+      return false;
+    }
+    return true;
+  }
+}

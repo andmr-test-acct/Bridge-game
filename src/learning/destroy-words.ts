@@ -1,8 +1,55 @@
 // Every word of Destroy it (S4), in one place. DOM-free. "Stretched", never "pulled", for a piece in tension.
 import type { EventStrength } from '../core/event-plan';
 
+export const STRENGTHS: readonly EventStrength[] = ['strong', 'severe', 'extreme'];
 export const STRENGTH_NAMES: Record<EventStrength, string> = { strong: 'Strong', severe: 'Severe', extreme: 'Extreme' };
+const quake = (s: EventStrength) => `${STRENGTH_NAMES[s]} earthquake`;
 
 export const DESTROY_WORDS = {
+  name: 'Destroy it',
+  entry: 'Shake a bridge until it breaks.',
+  scene: 'Bridge in the earthquake',
+  back: 'Back',
+  menu: 'Menu',
+  copy: 'Temporary copy',
+  save: 'Saves as you edit',
+  dock: 'Earthquake',
+  shake: 'Shake it!',
+  again: 'Shake again',
+  traffic: (on: boolean) => `Traffic ${on ? 'on' : 'off'}`,
+  edit: 'Edit',
+  restore: 'Put it back',
+  done: 'Back to Destroy it',
+  skip: 'Skip',
+  nextStill: 'Next still',
+  ready: (s: EventStrength) => `Ready · ${quake(s)}`,
+  shaking: (s: EventStrength, next: EventStrength) => (s === next ? `${quake(s)} · Shaking` : `Now: ${STRENGTH_NAMES[s]} · Next: ${STRENGTH_NAMES[next]}`),
+  waiting: (vehicle: string) => `Shaking stopped · Waiting for the ${vehicle} to cross`,
   trafficOff: 'Traffic off. A quake does much less to an empty road.',
+  firstBreak: (line: string) => `First break: ${line}`,
+  replay: (line: string) => `Replay${line && ` · ${line}`}`,
+  closest: (piece: string, share: number) => `Closest call: ${piece[0].toLowerCase()}${piece.slice(1)} at ${Math.round(share * 100)}%`,
+  still: (n: number) => `Still ${n} of 3`,
+  endings: {
+    fell: 'Down it came!',
+    cut: 'The road is cut',
+    damaged: 'Still standing, but damaged',
+    held: 'Your bridge held!',
+    'held-extreme': 'It held at Extreme!',
+  },
+  tally: ({ broken, pieces, loose }: { broken: number; pieces: number; loose: number }) =>
+    `${broken} of ${pieces} pieces broke. ${loose ? `${loose} support${loose > 1 ? 's' : ''}` : 'No supports'} came loose.`,
+  held: (s: EventStrength) => `${quake(s)} · Road open.`,
+  wasOff: 'Traffic was off.',
+  watch: 'Watch again',
+  watchClosest: 'Watch the closest call',
+  why: 'Why did it break?',
+  seeIt: 'See it',
+  stronger: (s: EventStrength) => `Try ${STRENGTH_NAMES[s]}`,
+  smash: 'Now try to smash the starter bridge',
+  change: 'Change bridge',
+  shelf: 'Choose a bridge',
+  cancel: 'Cancel',
+  noSaves: 'Bridges you save in the Sandbox appear here.',
+  leftOut: (n: number, why: string) => `Not shown: ${n}. ${why}`,
 };
