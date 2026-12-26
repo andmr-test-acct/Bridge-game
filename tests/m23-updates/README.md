@@ -341,3 +341,67 @@ Criteria: `docs/acceptance/M23-force-analysis.md` (approved 2026-12-25). Every n
 - **Not checked:** a real iPad, a real screen reader, colour-blind players, CI's times, and slice A's build by itself against every earlier test.
 
 *CI time:* 51 browser tests, about a minute and a half here with two workers; the 69 logic tests take about 10 seconds.
+
+## The new toolbar, H+ Light (2026-12-25, AC-M23-77 to 91)
+Criteria: `docs/acceptance/M23-toolbar.md` (approved 2026-12-25). Every new test is in `tests/acceptance/m23/`, and none is under `built` in `tests/milestones.json` yet, so nothing runs in CI. AC-M23-92 is the user's play-test.
+
+| Criterion | Tests |
+|---|---|
+| AC-M23-77 where things are | `toolbar-places.spec`; what's greyed out, and the outlines of the guide, the demos and the cards: the earlier tests, with the patch |
+| AC-M23-78 the light look | `toolbar-look.spec` |
+| AC-M23-79 it fits, and nothing moves | `toolbar-fit.spec` |
+| AC-M23-80 what each material costs | `toolbar-prices.test`, `toolbar-prices.spec` |
+| AC-M23-81 what a change would cost | `toolbar-prices.test`, `toolbar-prices.spec` |
+| AC-M23-82 Mirror | `toolbar-mirror.test`, `toolbar-mirror.spec` |
+| AC-M23-83 short messages | `toolbar-line.test`, `toolbar-line.spec` |
+| AC-M23-84 the tip at the bottom | `toolbar-card.spec` |
+| AC-M23-85 Select a piece | `toolbar-card.test`, `toolbar-card.spec` |
+| AC-M23-86 one thing at the bottom | `toolbar-card.test`, `toolbar-card.spec` |
+| AC-M23-87 the budget | `toolbar-never.test`, `toolbar-hints.spec` |
+| AC-M23-88 more hints | `toolbar-hints.spec` |
+| AC-M23-89 for everyone | `toolbar-everyone.spec` |
+| AC-M23-90 never the answer | `toolbar-never.test`; every level's results, costs and stars: `clear-same.test`, which stays |
+| AC-M23-91 size | `size-toolbar.spec` |
+
+**To change a sentence:** one line in `tests/fixtures/m23/toolbar-words.json`, and one in the game. **The contract** is in the headers of `support/toolbar-words.ts` (the game) and `support/toolbar-page.ts` (test IDs and the page).
+
+### Earlier tests: `toolbar.patch`
+`git apply --3way tests/m23-updates/toolbar.patch` with the build, after Force Analysis is in. Checked: it applies to `codex/force-analysis-build` at 8d87440. Changed places are marked "M23 revision". `support/hint-label.ts` is new: the Hint button's words.
+
+| For | Files (`tests/`) | What changes |
+|---|---|---|
+| AC-M23-77, 79: new places | `m13/layout`, `m14/chrome-fit`, `m19/toolbar-fit` †, `m20/toolbar-fit`, `toolbar-places`, `m22/sandbox-look` †, `m23/s2-help`, `s01/ui-layout` | The order; the budget in row 1; the sandbox's picker before Speed. `m19/toolbar-fit` no longer compares with where things were on `main` |
+| AC-M23-78: the light look | `m14/chrome-buttons` †, `chrome-fit`, `chrome-icons` (both) †, `m20/toolbar-look`, `test-bar-controls` †, `support/toolbar`, `support/toolbar-labels` | No outline, lip or tint in the toolbar; eight more icons; words under the icon on the iPad; the tick may cross its button's corner; "Normal" |
+| AC-M23-80: prices | `m20/toolbar-places`, `m22/sandbox-look` | A price follows the material's name |
+| AC-M23-82: Mirror's turn | `m23/s2-finding`, `s1-build` | Two pieces in each mirror each other, so Mirror counts as used |
+| AC-M23-84, 85: the card | `m23/fix-build` | At the bottom, and it may have Select a piece |
+| AC-M23-87: "Over by" | `unit/ui/hud`, `m03/materials-hud` †, `m13/layout`, `m20/hud-model`, `budget`, `support/toolbar`, `m23/clear-placing` (both) | The words; no "8 px under Test" |
+| AC-M23-88: "4 left" | `m08/confirm`, `hints` †, `m14/hints-show`, `chrome-fit` †, `m19/hint-rail` †, `m20/toolbar-fit`, `m23/clear-hints`, `fix-build` | "Hint" and "4 left", not "Hint (4 left)" |
+| AC-M23-81: purple for what you pick | `m23/forces-strip`, `integration/design-renderer`, `m14/structure-build` (AC-M14-05, 06), `m09/pier-select` | A piece, a joint, a bought pier |
+| AC-M23-42, 46: it cost too much | `fixtures/m23/fix-words.json`, `m23/support/fix`, `fix-choices`, `fix-tips` | The new tips, and Why with nothing cheaper |
+| AC-M23-91: size | `m23/size-forces` | Only the overall limit, as Force Analysis has merged by then |
+
+† The criterion the test is named after isn't in the criteria's table, but the reason is.
+
+### For the build
+- **Earlier tests that stay and that the rough version breaks:** a hint label must never widen its button ("No more hints" is wider than "Hint 4 left"); the guide's outlines need 5 px under row 2; icons in the toolbar are 14 px; a 40-character sandbox name has two lines on the iPad; under 1000 px wide the rows wrap; Help, Hint and the vehicle picker together, on the tests' own custom level, fit at 1024.
+- **A price is the difference between two rounded totals,** not the piece's own rounded cost. The rough version is a dollar out on some pieces.
+- **Too long:** the tests accept a button that's off, or one that says why. AC-M3-12's test presses it and expects "Max length…", so keep it pressable.
+- **After a third fall** the offer of a hint comes when the card goes, and moves the view to make room, as today.
+- **The title when a test starts** (AC-M20-28) can stay still, shown on the throwaway with the toolbar's fit and title tests passing too. It has to be where the Test bar puts it: its left 90 px in on the laptop and 84 px on the iPad (Levels then starts at 10 px, not 9), and its top 4.5 px (laptop) or 8.5 px (iPad) below the first row's buttons' top, aligned to the top and not the middle.
+- **What's left, said once:** turning the budget's `aria-live` off for that change, and back on after half a second, was enough. At rest it must stay `polite` (AC-M20-21).
+- **Size:** a complete version, written quickly and not tidied, adds 13,684 bytes with the answers of 2026-12-26, over the limit of 13,000. The rough version adds about 9,000 without the gaps filled.
+- **`BEFORE`** in `size-toolbar.spec.ts` is `main` at 0e7ff73 with Force Analysis, 469,813 bytes. Measure `main` again when the build starts.
+
+### Choices the criteria leave open
+1. **"And then its mirror image"** means the next piece you build, roads aside. A piece in between isn't tested.
+2. **On the iPad** only Undo, Redo, Build, Select and Erase must have the icon above the label; the others may have it beside.
+3. **"It's been shown"** is the word `mirror` in `bridge-game.seen`, also once Mirror has been used.
+4. **Not tested:** a material pressed with a bought pier picked; the short messages in Force Analysis; what's said after a change that goes over the budget.
+
+### Checked 2026-12-25 and 26
+- **On the base** (3deb568 with Force Analysis's rough version) all 115 new tests fail, 34 logic and 81 browser, each because the feature is missing.
+- **On the rough version** (`rough-h-plus.patch`, with only a test ID added) 47 of the 81 browser tests pass. The 34 logic tests fail there, because it keeps all this in the page and hasn't the contract.
+- **On an extended throwaway** (the contract and the gaps filled in; not pushed) all 34 logic tests pass and 80 browser tests. The other is size.
+- **Earlier tests:** the whole suite ran on the throwaway with the patch: 3,443 unit, integration and logic tests, and 1,329 browser and end-to-end tests. All pass but the 27 size tests (it's 483,497 bytes, against 470,000 there), and five that passed after a fix each: `m23/s1-build`, now in the patch, and `m20/hint-height`, four tests: the hint count's own margin made the panel 5 px too tall, so it needs none. The whole suite wasn't run again after those two fixes, nor on 0e7ff73.
+- **Not checked:** a real iPad, a real screen reader, CI's times. The 13-level tests of the card (`toolbar-card.spec`) are the slowest.
