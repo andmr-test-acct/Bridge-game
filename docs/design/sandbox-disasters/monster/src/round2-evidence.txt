@@ -1,0 +1,141 @@
+starter | span 12 |  | pieces 24 | calm . | spots 2.5..9.5
+  6 waiting ...............  midway ...............
+  20 waiting XXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXX
+  30 waiting XXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXX
+  36 waiting XXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXX
+  42 waiting XXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXX
+  48 waiting XXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXX
+  60 waiting XXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXX
+first-crossing solution | span 8 | car | pieces 15 | calm . | spots 2..6
+  6 waiting .........  midway .........
+  20 waiting .........  midway .........
+  30 waiting .........  midway .........
+  36 waiting ...XXX...  midway .........
+  42 waiting ..XXXXX..  midway ...XXX...
+  48 waiting .XXXXXXX.  midway ..XXXXX..
+  60 waiting XXXXXXXXX  midway XXXXXXXXX
+wider-gap solution | span 12 | car | pieces 23 | calm . | spots 2.5..9.5
+  6 waiting ...............  midway ...............
+  20 waiting XXXXXXXXXXXXXXX  midway ....XXXXXXXXX..
+  30 waiting XXXXXXXXXXXXXXX  midway .XXXXXXXXXXXXXX
+  36 waiting XXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXX
+  42 waiting XXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXX
+  48 waiting XXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXX
+  60 waiting XXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXX
+stronger-stuff solution | span 14 | car | pieces 27 | calm . | spots 3..11
+  6 waiting .................  midway .................
+  20 waiting XXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXX
+  30 waiting XXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXX
+  36 waiting XXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXX
+  42 waiting XXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXX
+  48 waiting XXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXX
+  60 waiting XXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXX
+soft-ground solution | span 8 | truck | pieces 21 | calm . | spots 2..6
+  6 waiting .........  midway .........
+  20 waiting XXXX.XXXX  midway ....XXXXX
+  30 waiting XXXXXXXXX  midway XXXXXXXXX
+  36 waiting XXXXXXXXX  midway XXXXXXXXX
+  42 waiting XXXXXXXXX  midway XXXXXXXXX
+  48 waiting XXXXXXXXX  midway XXXXXXXXX
+  60 waiting XXXXXXXXX  midway XXXXXXXXX
+soft-ground known1 (Wood truss with a braced strut from each lower anc; cost 2245) | span 8 | truck | pieces 21 | calm . | spots 2..6
+  6 waiting .........  midway .........
+  20 waiting XXXX.XXXX  midway ....XXXXX
+  30 waiting XXXXXXXXX  midway XXXXXXXXX
+  36 waiting XXXXXXXXX  midway XXXXXXXXX
+  42 waiting XXXXXXXXX  midway XXXXXXXXX
+  48 waiting XXXXXXXXX  midway XXXXXXXXX
+  60 waiting XXXXXXXXX  midway XXXXXXXXX
+soft-ground known2 (Two-anchor wood truss (the old reference; passes o; cost 1821) | span 8 | truck | pieces 15 | calm X | spots 2..6
+  6 waiting XXXXXXXXX  midway XXXXXXXXX
+  20 waiting dXXXXXXXX  midway XXXXXXXXX
+  30 waiting XXXXXXdXX  midway dXXXXXXXX
+  36 waiting XXXXXXXXX  midway XXXXXdXXX
+  42 waiting XXXXXXXXX  midway XXXXXXXdX
+  48 waiting XXXXXXXXX  midway XXXXXXXXX
+  60 waiting dXXXXXXXX  midway XXXXXXXXX
+river-crossing solution | span 16 | truck | pieces 28 | calm . | spots 3.5..12.5
+  6 waiting ...................  midway ...................
+  20 waiting .....XXXXX.........  midway ...................
+  30 waiting ....XXXXXXXXXXX....  midway .....XXXXXXXXXXXXXX
+  36 waiting ...XXXXXXXXXXXXXXXX  midway ....XXXXXXXXXXXXXXX
+  42 waiting ...XXXXXXXXXXXXXXXX  midway ....XXXXXXXXXXXXXXX
+  48 waiting ...XXXXXXXXXXXXXXXX  midway ....XXXXXXXXXXXXXXX
+  60 waiting ...XXXXXXXXXXXXXXXX  midway ...XXXXXXXXXXXXXXXX
+cable-stays solution | span 16 | truck | pieces 34 | calm . | spots 3.5..12.5
+  6 waiting ...................  midway ...................
+  20 waiting XXXXXXXXXXXXXXXXXXX  midway .XXXXXXXXXXXXXXXXXX
+  30 waiting XXXXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXXXX
+  36 waiting XXXXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXXXX
+  42 waiting XXXXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXXXX
+  48 waiting XXXXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXXXX
+  60 waiting XXXXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXXXX
+cable-stays known1 (Deep wood trapezoid truss, no cables; cost 5604) | span 16 | truck | pieces 51 | calm . | spots 3.5..12.5
+  6 waiting ....XXXXXXXX.......  midway ...................
+  20 waiting XXXXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXXXX
+  30 waiting XXXXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXXXX
+  36 waiting XXXXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXXXX
+  42 waiting XXXXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXXXX
+  48 waiting XXXXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXXXX
+  60 waiting XXXXXXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXXXXXX
+marsh solution | span 16 | truck | pieces 33 | calm . | spots 3.5..12.5
+  6 waiting ...................  midway ...................
+  20 waiting ...dXXXXXXXX.......  midway .......XXXXXXXXXXXX
+  30 waiting XXXXXXXXXXXXdddXXXX  midway .......XXXXXXXXXXXX
+  36 waiting XXXXXXXXXXXXddddddX  midway ......XXXXXXXXXXXXX
+  42 waiting XXXXXXXXXXXXddddddd  midway ......XXXXXXXXXXXXX
+  48 waiting XXXXXXXXXXXXXXXXXdd  midway .....XXXXXXXXXXXXXX
+  60 waiting XXXXXXXXXXXXXXXXXXX  midway ...XXXXXXXXXXXXXXXX
+heavy-river solution | span 20 | heavy-truck | pieces 39 | calm . | spots 4..16
+  6 waiting .........................  midway .........................
+  20 waiting .........................  midway ............X..XX........
+  30 waiting .........................  midway .........XXXXXXXXX.....XX
+  36 waiting XX.......................  midway .......XXXXXXXXXXXX....XX
+  42 waiting XX.......................  midway .......XXXXXXXXXXXX...XXX
+  48 waiting XX......XX.XXX...........  midway .......XXXXXXXXXXXX...XXX
+  60 waiting XXX....XXXXXXXXXXX.......  midway ......XXXXXXXXXXXXX...XXX
+the-canyon solution | span 24 | heavy-truck | pieces 60 | calm . | spots 5..19
+  6 waiting .............................  midway .............................
+  20 waiting XXX..........................  midway .............................
+  30 waiting XXXXXXXX.....................  midway ..................XXXXXXXXXX.
+  36 waiting XXXXXXXXX....................  midway .............XXXXXXXXXXXXXXXX
+  42 waiting XXXXXXXXXXX..................  midway ............XXXXXXXXXXXXXXXXX
+  48 waiting XXXXXXXXXXXX.................  midway ..........XXXXXXXXXXXXXXXXXXX
+  60 waiting XXXXXXXXXXXXXXX..............  midway ........XXXXXXXXXXXXXXXXXXXXX
+last-crossing solution | span 28 | truck,truck | pieces 69 | calm . | spots 6..22
+last-crossing solution | span 28 | truck,truck | pieces 69 | calm . | spots 6..22
+  20 waiting XXXXXXXXXXXXXXXX.................  midway .............XXXXXXXXXXXXXXXXXXXX
+  48 waiting XXXXXXXXXXXXXXXXXXXXX..XXXXXXXXXX  midway XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+stone-arch solution | span 12 | car | pieces 28 | calm . | spots 2.5..9.5
+  20 waiting ...............  midway ...............
+  48 waiting ...XXXXXXXXXXXX  midway ...X.XXXXXXXXXX
+stone-arch known1 (Lopsided arch, the optimiser's best (the road from; cost 2759) | span 12 | car | pieces 25 | calm . | spots 2.5..9.5
+  20 waiting .XXXXXXXX.XX...  midway ..XXXXXXX......
+  48 waiting XXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXX.
+stone-arch known2 (Lopsided arch, the optimiser's best on the old led; cost 2783) | span 12 | car | pieces 25 | calm . | spots 2.5..9.5
+  20 waiting ..XXXXXXX......  midway ....XXXXX......
+  48 waiting XXXXXXXXXXXXXXX  midway .XXXXXXXXXXXXX.
+stone-arch known3 (The old symmetric reference: ring 0.75, 0.5, 0.25 ; cost 3013) | span 12 | car | pieces 28 | calm . | spots 2.5..9.5
+  20 waiting ...............  midway ...............
+  48 waiting ..XXXX.X.XXXXXX  midway ..XXXX...XXXXXX
+stone-arch known4 (A gentle hump: the reference with the road joints ; cost 3308) | span 12 | car | pieces 28 | calm . | spots 2.5..9.5
+  20 waiting X...........XXX  midway ............XXX
+  48 waiting XX.XXXXXXXXXXXX  midway XX.XXXXXXXXXXXX
+stone-arch known5 (Stone ring every 1.5 m with posts and X braces (th; cost 3447) | span 12 | car | pieces 32 | calm . | spots 2.5..9.5
+  20 waiting dddXdd....dX...  midway .d.dd........d.
+  48 waiting ddXXXXXXXXXXXXX  midway ddXXXXXXXXXXXXX
+stone-arch known6 (A higher hump: the road joints at 0.25, 0.5, 0.75,; cost 3482) | span 12 | car | pieces 28 | calm . | spots 2.5..9.5
+  20 waiting XXX........XXXX  midway X..........XXXX
+  48 waiting XXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXX
+stone-arch known7 (1 m panels, no posts; cost 4345) | span 12 | car | pieces 48 | calm . | spots 2.5..9.5
+  20 waiting .XXXXXXdXXXXXX.  midway .X....dddXXXXXX
+  48 waiting XXXXXXXXXXXXXXX  midway XXXXXXXdXXXXXXX
+stone-arch known8 (1 m panels with posts; cost 4888) | span 12 | car | pieces 59 | calm . | spots 2.5..9.5
+  20 waiting ....ddXXXXXX...  midway .....dddddd....
+  48 waiting XXXXXXXXXXXXXXX  midway XXXXXXXXXXXXXXX
+stone-viaduct solution | span 24 | car | pieces 72 | calm . | spots 5..19
+  20 waiting Xd........ddXXXXdd.........dd  midway dd.........ddXXXXd.........dd
+  48 waiting XXd..XXXXdXXXXXXXXX..XXX..XXX  midway XXX..XXX..XXXXXXXXX..XXX.dXXX
+railway-truss solution | span 24 | locomotive,wagon,wagon | pieces 78 | calm . | spots 5..19
+  20 waiting .............................  midway .............................
+  48 waiting .............................  midway XXXXXXXXXXXXXXXXXXXXXXXXXXXXX

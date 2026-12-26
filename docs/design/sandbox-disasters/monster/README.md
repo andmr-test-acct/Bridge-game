@@ -2,6 +2,8 @@
 
 *26 December 2026. Proposals for your decisions. No game code or tests changed. The pictures and numbers come from throwaway trials, so they are experimental.*
 
+**Read [Round 2](#round-2) first.** It replaces round 1's Extreme (30 kN), the Earthquake / Monster switch, the default aim and the size. The rest of round 1 stands.
+
 ## In short
 - A lavender monster rises out of the gap and **thumps the road three times** where you aim.
 - **The starter bridge falls at Severe at the default aim, every time, and stands at Strong.** Unlike the earthquake, it also works with no traffic.
@@ -126,3 +128,80 @@ Recommendations first. "All as recommended" is enough.
 
 ## To rebuild the trial
 Apply [monster-trial.patch](src/monster-trial.patch) to `codex/sb-prototype` (`ee1cdcc`), then `npm run build:single`. The picture scripts are [shot.cjs](src/shot.cjs) and [shot2.cjs](src/shot2.cjs).
+
+## Round 2
+
+*26 December 2026. After your decisions: a Disaster chooser; a random spot by default, with aiming optional; the starter falls at Severe and Extreme leaves only strong designs standing. The strength check is deliberately coarse. Fine tuning is a later phase. The monster's look is unchanged.*
+
+### R1. Extreme: 48 kN
+6 and 20 kN stay for Strong and Severe. S3's engine, the car waiting (as S4 starts), 20 seeds. The number is **how often the road stays open**.
+
+| Design | Severe (20) | Extreme (48) |
+|---|---:|---:|
+| Railway truss (locomotive) | 20 | 20 |
+| Heavy river (heavy truck) | 20 | 13 |
+| The canyon (heavy truck) | 18 | 13 |
+| Stone arch solution | 20 | 4 |
+| Stone viaduct | 15 | 4 |
+| First crossing | 20 | 3 |
+| River crossing | 14 | 3 |
+| Last crossing | 12 | 2 |
+| Marsh | 10 | 1 |
+| Starter, Wider gap, Stronger stuff, Soft ground, Cable stays | 0 to 4 | 0 |
+
+- **At 48, only the designs built for heavy loads stand most of the time.** At 30, First crossing stood 20 of 20. At 60 it never stands, and the heavy bridges stand only about half the time.
+- **With a vehicle half way over, it's much harsher.** Heavy river stands 5 of 20, the canyon 6, the railway truss 0. That applies to calls made while traffic is moving.
+- **Severe:** the starter is cut at every spot in the range. It is already hard: several level solutions always fall.
+- **Strong** breaks nothing on the starter or any level solution. It does cut one cheap stored Cable stays design at some spots, and one old Soft ground design that falls with no monster at all.
+- A road can now stay open with damage (Marsh), so the damaged card can appear.
+- "Every level's starter bridge" means each level's own solution here; levels have no other starter. Full output: [round2-evidence.txt](src/round2-evidence.txt), [script](src/round2-evidence.test.ts), [seed counts](src/round2-seeds.py).
+
+### R2. The random spot
+- **Range: the middle 60% of the road,** to the half metre (2.5 to 9.5 m on 12 m). The starter stands near the banks, so the ends would look like a dud.
+- **From the seed,** so a run is repeatable. Seed 1 puts the starter's first hit at 7 m, every time.
+- **Put it back keeps the spot.** The ring then shows where it will hit, so you can strengthen it.
+- **Calling again on a standing bridge** moves to the next seed, so a new spot.
+- **Before the first call there's no ring.** It's a surprise.
+- **Aim** (a button) opens the slider; tapping the scene turns it on too. Turning Aim off gives a new surprise spot.
+- **S3:** the engine needs no spot logic. The metres travel in the `thump` command. The screen keeps the spot's seed. This differs from S4's quake rule, where Put it back returns to seed 1.
+- **Two gaps.** After a fall, the only ways to a new spot are Aim on then off, or calling twice. And "Try Severe" or "Try Extreme" on a card moves the spot in this trial.
+
+### R3. The chooser
+The dock has one button with the current disaster's icon and name. It opens a small dialog; choosing one closes it and fires nothing. The big button then sets it off.
+
+**The dock** (unchanged however many disasters there are):
+![Dock](r2-01-dock-ipad.jpg)
+
+**Chooser, two disasters** ([laptop](r2-02-chooser-laptop.jpg)):
+![Chooser](r2-02-chooser-ipad.jpg)
+
+**Sketch with six** (placeholder names and icons, [laptop](r2-03-chooser-six-laptop.jpg)):
+![Six](r2-03-chooser-six-ipad.jpg)
+
+**Same spot after Put it back** ([laptop](r2-05-put-back-same-spot-laptop.jpg)), and **Aim on** ([laptop](r2-06-aim-on-laptop.jpg)):
+![Same spot](r2-05-put-back-same-spot-ipad.jpg)
+![Aim on](r2-06-aim-on-ipad.jpg)
+
+**Keyboard and screen reader**
+- Checked in Chromium: Enter opens the dialog with focus on the current disaster; Tab and Enter pick another; Escape closes it, keeps your choice and returns focus to the button, without leaving Destroy it.
+- The dialog is named "Choose a disaster", and the current one is marked as pressed. Icons are hidden from screen readers.
+- To add in the build: the dock button should be named "Disaster: Monster", not only "Monster". Arrow keys don't move between choices. VoiceOver not tried.
+- Dock buttons are 44 px high, one row at 1024 wide, with Aim on or off.
+
+### R4. Size
+| Over `codex/sb-prototype` | Bytes |
+|---|---:|
+| Round 1 | 4,629 |
+| With random spot and Aim button, old switch | 5,182 |
+| **With the chooser (pictured)** | **5,914** |
+
+**Over your 5,000 by about 900.** The chooser adds about 750 and serves every disaster; each further one needs an icon and name (perhaps 150 to 250 bytes, estimated). Without the chooser the monster is about 5,170. Patch: [round2-trial.patch](src/round2-trial.patch), on `codex/sb-prototype`; the pictures use [round2-shot.cjs](src/round2-shot.cjs).
+
+### R5. Decisions for you
+1. **Extreme 48 kN** for this phase? *Recommend yes,* and tune later with every disaster.
+2. **Random range: the middle 60%?** *Recommend yes.*
+3. **Same first spot every time you open a bridge** (seed 1)? *Recommend yes.* It's repeatable and testable. The other choice is a fresh spot each visit.
+4. **"Try Severe / Try Extreme" keeps the same spot,** so you compare strengths fairly? *Recommend yes* (a small change to the trial). "Call it again" still moves it.
+5. **A new spot after a fall:** add a "New spot" button, or rely on Aim on then off? *Recommend the button,* shown only when a spot is being kept. About 150 bytes, not built.
+6. **Ring shown after Put it back?** *Recommend yes.*
+7. **Size:** count the chooser with Destroy it (about 800), and give the monster 5,400? *Recommend yes.* Both add to the shares you're reviewing before M18c.
