@@ -122,6 +122,7 @@ All eight as recommended. The criteria below say the final version.
   - *Revised 2026-12-26 (the user agreed):* the figure it starts from follows `main` when a sandbox PR merges first, so only the toolbar's own bytes count: 471,566 since #137, 473,239 since #138.
 
 - **AC-M23-92** `[Manual]`. **You play it,** on a laptop and a real iPad: build both sides; fall twice on level 3, change one piece from the card, say what it will cost before you do it, then undo it; go over budget. Watch for wrong taps beside Mirror and Cancel. Then a new player: do they find Mirror and the next hint without being told? And someone who's played before: can they ignore the tip and carry on?
+  - **Played by the user, 2026-12-26: "looks good".** Still to come: a new player, and someone who has played before.
 
 - **AC-M23-93** `[Logic]`. **A piece is squeezed or stretched, never "pulled".** *Added 2026-12-26 (from the Force Analysis play-test; the user approved all 19 lines).* The lines below read as in the last column. No other words, numbers, hints or prices change. 64 bytes, measured, inside AC-M23-91's limit.
 
