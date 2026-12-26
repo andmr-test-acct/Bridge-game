@@ -19,6 +19,7 @@ import { drawPierWater } from './pier-water';
 import { drawAnchor, drawFlag, drawJoint, drawMember, drawPier, drawPierTag, type Under } from './structure-draw';
 import { drawEffects } from './effects-draw';
 import { flagWave, type Effect } from './effects';
+import { groundCamera } from './ground-shift';
 import { frameEffects, type FxContext } from './effects-frame';
 import { drawVehicle } from './vehicle-draw';
 import { drawnVehicles, type DrawnVehicle } from './vehicle-looks';
@@ -85,6 +86,10 @@ export const getFixMarks = (): DrawnFixMark[] => structuredClone(lastFixMarks).m
 let lastReach: { at: Vec2; radius: number; area: { x: number; y: number; width: number; height: number } } | null = null;
 export const getReach = () => structuredClone(lastReach);
 
+/** The camera the last frame drew the ground and the bridge through (AC-S3-09; read by the test hook). */
+let lastGround: Camera | null = null;
+export const getGroundCamera = (): Camera | null => lastGround;
+
 /** The width of a drawn member with its outline (px). */
 const outlinedWidth = (m: DrawnMember): number => m.width + (m.outline ? OUTLINE_PX * 2 : 0);
 
@@ -107,17 +112,19 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
   ctx.restore();
 }
 
-function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, scenery: string[], clip: () => void, fx?: FxContext): void {
+function drawDesignLayers(ctx: CanvasRenderingContext2D, still: Camera, game: Game, scenery: string[], clip: () => void, fx?: FxContext): void {
+  const camera = groundCamera(still, game);
   const { editor, builder } = game;
   const level = game.level;
   const design = editor.design;
   const pos = editor.positions();
+  lastGround = camera;
   lastDrawOrder = scenery;
   lastVehicles = [];
   lastMarks = [];
   lastFixMarks = [];
   lastReach = null;
-  const effects = frameEffects(game, camera, fx);
+  const effects = frameEffects(game, camera, fx, still);
   lastEffects = effects;
   if (builder.drag?.valid) pos.set(builder.drag.jointId, builder.drag.to);
   const s = (p: Vec2) => camera.worldToScreen(p);

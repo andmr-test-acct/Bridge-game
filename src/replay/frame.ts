@@ -1,4 +1,5 @@
 // One frame of a run, read from a simulation: what the replay shows (M7). DOM-free.
+import type { EventMoment } from '../core/event-plan';
 import type { Simulation } from '../physics/dynamic/simulation';
 import type { Vec2, VehicleState } from '../physics/dynamic/vehicles';
 
@@ -17,6 +18,8 @@ export interface ReplayFrame {
   /** In sim.supportIds order. */
   released: Uint8Array;
   vehicles: { wheels: Vec2[]; state: VehicleState }[];
+  /** In a run with events only: the ground (S3). */
+  event?: EventMoment;
 }
 
 /** Simulated time of frame k. */
@@ -44,6 +47,7 @@ export function frameOf(sim: Simulation): ReplayFrame {
   const supports = sim.supportIds;
   const released = new Uint8Array(supports.length);
   for (let i = 0; i < supports.length; i++) released[i] = sim.released(supports[i]) ? 1 : 0;
+  const event = sim.eventMoment;
   return {
     index: sim.frameIndex,
     time: frameTime(sim.frameIndex),
@@ -53,5 +57,6 @@ export function frameOf(sim: Simulation): ReplayFrame {
     broken,
     released,
     vehicles: sim.vehicles.map((v) => ({ wheels: v.wheels.map((w) => ({ x: w.x, y: w.y })), state: v.state })),
+    ...(event ? { event } : {}),
   };
 }

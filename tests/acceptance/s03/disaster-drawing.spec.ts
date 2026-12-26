@@ -71,7 +71,12 @@ async function expectMoved(page: Page, k: number): Promise<void> {
   near(ground.shift, { x: moved.x - zero.x, y: moved.y - zero.y }, 'the ground');
   const { anchors } = await drawnStructure(page);
   expect(anchors.length, 'fixture check: the supports are drawn').toBe(DEFAULT_LEVEL.anchors.length);
-  for (const a of DEFAULT_LEVEL.anchors) near(anchors.find((d) => d.id === a.id)!.at, await toScreen(page, { x: a.x + offset.x, y: a.y + offset.y }), `support ${a.id}`);
+  // Revised 2026-12-26 (supports drawn where the simulation has them, after a break drags a roller; found in the PR B build; the user agreed)
+  const { joints } = (await replay(page))!;
+  for (const a of DEFAULT_LEVEL.anchors) {
+    const joint = joints.find((j) => j.id === a.id)!;
+    near(anchors.find((d) => d.id === a.id)!.at, await toScreen(page, { x: joint.x + offset.x, y: joint.y + offset.y }), `support ${a.id}`);
+  }
   expect(ground.roadEnds).toHaveLength(2);
   for (const [i, x] of [0, 12].entries()) near(ground.roadEnds[i], await toScreen(page, { x: x + offset.x, y: offset.y }), `road end ${i}`);
 }

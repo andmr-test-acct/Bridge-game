@@ -70,10 +70,11 @@ describe('AC-S3-05', () => {
     expect(r.event).toEqual({ kind: 'quake', strength: 'strong', acting });
   });
 
-  it('AC-S3-05: with events that have not started, a failure is not acting', () => {
+  // Revised 2026-12-26 (`before`: the shaking hadn't begun; found in the PR A build; the user agreed)
+  it('AC-S3-05: with events that have not started, a failure is not acting, and says the shaking had not begun', () => {
     const sim = snapped(2, NEVER);
     stepFrames(sim, 1);
-    expect(sim.result().failure?.event).toEqual({ kind: 'quake', strength: 'severe', acting: false });
+    expect(sim.result().failure?.event).toEqual({ kind: 'quake', strength: 'severe', acting: false, before: true });
   });
 
   it('AC-S3-05: static analysis is never given events', () => {

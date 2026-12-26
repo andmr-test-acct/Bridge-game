@@ -51,14 +51,14 @@ export const generic: Rule = {
     if (ctx.result.reason === 'timeout') {
       return {
         title: 'The traffic has to cross in time',
-        what: `Time ran out after ${num(ctx.result.duration)} s before every vehicle crossed.`,
+        what: `Time ran out after ${num(ctx.result.duration)} s${ctx.during && `,${ctx.during},`} before every vehicle crossed.`,
         why: "Nothing broke, but the vehicles didn't all get across before time ran out.",
         physics: 'Nothing broke, but the vehicles did not all get across in time. A vehicle that is slowed down, held up behind another, or stopped by the road ahead can run out the clock. The time limit is part of the level.',
       };
     }
     return {
       title: 'The traffic has to get across',
-      what: ctx.result.outcome === 'win' ? 'Every vehicle crossed, so there is nothing to explain.' : 'The test ended without every vehicle crossing.',
+      what: ctx.result.outcome === 'win' ? 'Every vehicle crossed, so there is nothing to explain.' : `The test ended without every vehicle crossing${ctx.during}.`,
       why: 'The test ended without every vehicle getting across.',
       physics: 'The test only passes when every vehicle gets across. Watching the replay and Force Analysis shows where the bridge is working hardest.',
     };
