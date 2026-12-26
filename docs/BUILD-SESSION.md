@@ -6,7 +6,8 @@
 - **The shake** is the trial's (0.4, 0.8 and 1.2 g; 6 s; 0.6 s to build up). The Severe sweep cuts the road at 479 of 480 press frames; the miss is frame 194.
 - **Choices made:** the first shake of a run always has the plan's seed, and each later one the next seed; a press during a shake takes over from it (the trial added them up); repeating traffic sets off 42 frames after the last vehicle has crossed.
 - **Review 1's fixes (2026-12-26; the user agreed A and B):** `EventCause.before` is there only when no shake has started ("before the earthquake began"); in event runs a break with an empty bridge says "with no vehicle on the bridge".
-- **To settle before S4:** before any shake has started, the explanation still says "The earthquake shook the ground".
+- **Fix C (2026-12-26; the user agreed):** before any shake has started, the card keeps the ordinary why and physics.
+- **Next:** PR A waits for the size raise; AC-M23-60 is the main lane's to retire. PR B starts after Force Analysis merges.
 - **Re-recording `hashes-events.json`:** write `fingerprintAll(eventCases())` from `tests/acceptance/s03/`, in Node.
 - **Checks:** see the coordinator's report. **Not run here:** WebKit (not installed); CI's Determinism workflow runs it.
 

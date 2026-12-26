@@ -136,6 +136,16 @@ describe('AC-S3-06', () => {
     expect(what({ ...result, event: BEFORE }).replace(/,? before the earthquake began,?/, '')).toBe(what(result));
   });
 
+  // Revised 2026-12-26 (C: before any shake, the ordinary explanation; found in the PR A build; the user agreed)
+  it.each(DIAGNOSIS_FIXTURES.filter((name) => diagnosisFixture(name).expect.rule !== 'cable-slack-collapse'))('AC-S3-06: %s before any shake has started keeps the ordinary why and physics', (name) => {
+    const { f, result, vehicles } = play(name);
+    const ordinary = diagnose({ level: f.level, design: f.design, result, vehicles });
+    const d = diagnose({ level: f.level, design: f.design, result: { ...result, event: BEFORE, failure: result.failure ? { ...result.failure, event: BEFORE } : null }, vehicles });
+    expect(d.rule).toBe(ordinary.rule);
+    expect([d.card.why, d.card.physics]).toEqual([ordinary.card.why, ordinary.card.physics]);
+    expect(d.card.what).not.toMatch(/own weight|Force Analysis/);
+  });
+
   it('AC-S3-06: the cable-slack rule does not match an event run', () => {
     const { f, result, vehicles } = play('cable-compression');
     expect(diagnose({ level: f.level, design: f.design, result, vehicles }).rule, 'fixture check').toBe('cable-slack-collapse');

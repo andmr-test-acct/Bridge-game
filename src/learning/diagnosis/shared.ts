@@ -74,7 +74,7 @@ export function offEnding(state: string | undefined): string {
   return state === 'hanging' ? 'was left hanging off the edge' : 'fell into the gap';
 }
 
-/** The why and the physics of any run with events (AC-S3-06): the rules' own explain ordinary loads. No advice. */
+/** The why and the physics of a run with events, once a shake has started (AC-S3-06): the rules' own explain ordinary loads. No advice. */
 export function eventWhy({ result, lead }: Context): string {
   const carrying = result.failure ? result.failure.loadCase === 'vehicle' : result.leftRoad;
   return `The earthquake shook the ground under the supports${carrying ? ` while the bridge was carrying the ${lead.name}` : ''}. A bridge that is fine for ordinary traffic can still break when the ground moves.`;

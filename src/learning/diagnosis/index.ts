@@ -31,7 +31,8 @@ export function diagnose(raw: unknown): Diagnosis {
   const rule = RULES.find((r) => r.matches(ctx)) ?? generic;
   const d: Diagnosis = { rule: rule.id, variant: rule.variant(ctx), card: rule.card(ctx), seeIt: rule.seeIt(ctx) };
   if (ctx.during) {
-    d.card = { ...d.card, why: eventWhy(ctx), physics: eventWhy(ctx) };
+    // Before any shake only ordinary loads have acted, so the rule's own explanation stands.
+    if (!ctx.result.event?.before) d.card = { ...d.card, why: eventWhy(ctx), physics: eventWhy(ctx) };
     if (d.seeIt.kind === 'analysis') d.seeIt = { ...d.seeIt, disaster: true };
   }
   return d;
