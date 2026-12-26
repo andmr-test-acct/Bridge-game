@@ -1077,7 +1077,7 @@ index 9f3c58d..5f0a326 100644
      await expect(byTestId(page, 'member-tooltip')).toBeHidden();
    });
 diff --git a/tests/acceptance/m23/s1-build.test.ts b/tests/acceptance/m23/s1-build.test.ts
-index 32dc782..c274473 100644
+index 32dc782..56dc67d 100644
 --- a/tests/acceptance/m23/s1-build.test.ts
 +++ b/tests/acceptance/m23/s1-build.test.ts
 @@ -244,6 +244,8 @@ describe('AC-M23-09: the discovery', () => {
@@ -1089,6 +1089,14 @@ index 32dc782..c274473 100644
      game.builder.say('Something else.');
      piece(game, ...LOW);
      expect(game.discovery, 'a message is showing').toBeNull();
+@@ -253,6 +255,7 @@ describe('AC-M23-09: the discovery', () => {
+     expect(game.discovery, 'the next piece').not.toBeNull();
+ 
+     const one = openOn('first-crossing').game;
++    for (let i = 0; i < 2; i++) one.builder.toggleMirror(); // M23 revision, as above
+     one.startTour();
+     expect(one.tourShown, 'fixture check: the guide is on').toBe(true);
+     piece(one, ...LOW);
 diff --git a/tests/acceptance/m23/s2-finding.test.ts b/tests/acceptance/m23/s2-finding.test.ts
 index e34a01e..c62f600 100644
 --- a/tests/acceptance/m23/s2-finding.test.ts
