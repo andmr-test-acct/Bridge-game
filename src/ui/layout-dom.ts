@@ -201,8 +201,24 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     };
     // A level's card, what a result unlocked, the offer of a hint, or the demo (M23): one at a time.
     const news = q(':is(.intro-card, .demo-card):not([hidden])');
+    const tip = news?.dataset.testid === 'fix-note';
     if (news) atTop(news);
-    const cover = news?.matches('.intro-card') && !resultOn ? news.getBoundingClientRect().bottom : 0;
+    if (news && tip) {
+      news.style.top = 'auto';
+      news.style.bottom = `${INSET + 3}px`;
+    }
+    const line = q('.tb-line');
+    if (line) {
+      line.style.left = `${layout.freeRect.x + layout.freeRect.width / 2}px`;
+      line.style.top = `${layout.freeRect.y + 8 + below}px`;
+    }
+    const say = q('[data-testid="message"]');
+    if (say) {
+      const low = [forces, result, replay, fix, tip ? news : null, q('.tb-line.low')].filter(shown);
+      const topOf = Math.min(viewport.height, ...low.map((e) => e.getBoundingClientRect().top));
+      say.style.bottom = `${low.length ? viewport.height - topOf + 8 : 16}px`;
+    }
+    const cover = !tip && news?.matches('.intro-card') && !resultOn ? news.getBoundingClientRect().bottom : 0;
     // The guide's card (AC-M19-18 and 21): at the top centre of the scene, or beside the result panel.
     const guide = q('.guide-card:not([hidden])');
     if (building && guide) {

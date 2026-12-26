@@ -1,10 +1,10 @@
 // Revised 2026-12-25 (M23, Help me fix it; the user agreed): the stone cards' titles are new, and their fixes go: what to try is the strip's (m23/fix-words.test.ts).
-// M18a2 acceptance: "Stone is weak when pulled", and stone's name in messages (AC-M18-12). Logic only.
+// M18a2 acceptance: "Stone is weak when stretched", and stone's name in messages (AC-M18-12). Logic only.
 //
 // Contract (docs/acceptance/M18-real-bridges.md, Conventions (M18a2) "Material names in messages" and "Diagnosis"; AC-M18-12):
 //   memberSentence (src/learning/diagnosis/shared.ts) and failureBanner (src/scoring/banner.ts) name a member's material by
 //   MATERIALS[id].name: "Stone member M13 failed in tension …", never "Masonry". No new RuleId; the `generic` rule gains the
-//   variants 'stone-pulled' (first failure a stone member in tension; title "Stone is weak when it's pulled") and 'stone-crushed'
+//   variants 'stone-pulled' (first failure a stone member in tension; title "Stone is weak when it's stretched") and 'stone-crushed'
 //   (in compression; title "Every stone has a limit"). bottom-chord-tension doesn't match a stone member.
 //   Card text marked "(check in play-test)" is checked loosely here: that it speaks of stone, in everyday words, and never of
 //   wood or steel. The wrong attempt is tests/fixtures/levels-wrong/stone-arch.json (expected generic / stone-pulled).
@@ -43,7 +43,7 @@ function withFailure(member: string, mode: 'tension' | 'compression') {
   return { level, design, played, result: { ...played.result, failure } as SimResult };
 }
 
-describe('AC-M18-12: the wrong attempt gets "Stone is weak when pulled"', () => {
+describe('AC-M18-12: the wrong attempt gets "Stone is weak when stretched"', () => {
   it('AC-M18-12: fixture check: the wrong attempt is 35 members (12 road, 23 stone), loses, and its first failure is stone member M13 in tension under its own weight', () => {
     const level = stoneArch();
     const design = wrongDesign(level);
@@ -62,7 +62,7 @@ describe('AC-M18-12: the wrong attempt gets "Stone is weak when pulled"', () => 
     const d = diagnosed(level, wrongDesign(level), result, vehicles);
     expect(d.rule).toBe('generic');
     expect(d.variant).toBe('stone-pulled');
-    expect(d.card.title).toBe("Stone is weak when it's pulled");
+    expect(d.card.title).toBe("Stone is weak when it's stretched");
     expect(RULES.map((r) => r.id)).toEqual(['mechanism', 'vehicle-left-road', 'anchor-pullout', 'cable-slack-collapse', 'buckling', 'bottom-chord-tension', 'deck-overload', 'vehicle-stalled', 'generic']);
   });
 
@@ -97,7 +97,7 @@ describe('AC-M18-12: the wrong attempt gets "Stone is weak when pulled"', () => 
     const d = diagnosed(level, wrongDesign(level), result, vehicles);
     expect(d.variant, 'fixture check: the stone-pulled card').toBe('stone-pulled');
     expect(d.card.why).toBe('In this game, stone can take a small pull, but its limit is low. In Force Analysis, red stone is squeezed and happy; blue stone is stretched. Keep the blue pieces few and short.');
-    expect(d.card.title, 'the title is unchanged').toBe("Stone is weak when it's pulled");
+    expect(d.card.title, 'the title is unchanged').toBe("Stone is weak when it's stretched");
   });
 
   it('AC-M18-12: a stone bottom chord (M33, the mid-span chord) gets "Stone is weak when it’s pulled", not "make the truss deeper … use steel": bottom-chord-tension doesn’t match stone', () => {
@@ -107,9 +107,9 @@ describe('AC-M18-12: the wrong attempt gets "Stone is weak when pulled"', () => 
     const d = diagnosed(level, design, result, played.vehicles);
     expect(d.rule).toBe('generic');
     expect(d.variant).toBe('stone-pulled');
-    expect(d.card.title).toBe("Stone is weak when it's pulled");
+    expect(d.card.title).toBe("Stone is weak when it's stretched");
     expect(textOf(d.card)).not.toMatch(/\b(wood|wooden|steel)\b/i);
-    expect(d.card.title).not.toBe('A bridge is pulled hardest along the bottom');
+    expect(d.card.title).not.toBe('A bridge is stretched hardest along the bottom');
   });
 });
 

@@ -173,6 +173,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
 
 ### Joints, anchors, piers, the flag and the guide
 - **AC-M14-05** `[Logic]` (§7.1; brief §1.2, §3.8; decision 8). **Joints and anchors.**
+  - *Revised 2026-12-26 (M23, the toolbar; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* a picked joint is purple, not amber (AC-M23-81).
   - **Joints:** a white disc (`#ffffff`) with a `#1e1b2e` ring 2 px wide. `radius = jointRadiusPx(zoom) = clamp(0.12 × zoom, 8, 12)` px (question 2). The same in Test mode, the replay and Force Analysis.
     - Joints are drawn after members (AC-M13-11), so a joint on a road at its cap (12 px radius against a 24 px fill) covers the road's width and isn't hidden.
     - Every ring drawn round a joint (selection, snap target, the replay's ringed joints, Force Analysis's free joints) has a radius at least `radius + 3` px. The guide's joint rings (AC-M8-13, 6 px) are unchanged and are drawn on top.

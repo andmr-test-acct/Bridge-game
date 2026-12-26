@@ -14,6 +14,7 @@ import { revealTo } from '../../support/help';
 import { layout } from '../../support/hook-m13';
 import { openAt, region } from '../../support/m13-browser';
 import { VIEWPORTS, V_IPAD, V_LAPTOP, factsOf, near, walkAll, type StateName, type Viewport } from '../../support/m14e-states';
+import { hintLeft } from '../../support/hint-label'; // M23 revision (AC-M23-88)
 
 const build = useTestBuild();
 const TOP_BAR = { laptop: 83.8, '1024 mouse': 104, iPad: 104 } as const;
@@ -75,7 +76,7 @@ for (const vp of VIEWPORTS) {
       const idle = await boxes();
       expect(Object.keys(idle).length, 'fixture check: toolbar controls').toBeGreaterThan(10);
       // Revised 2026-12-09 (M14e1 build; the user agreed): read a button that is off (the Build tool is on, so its border is grape).
-      const [restyled] = await factsOf(page, '[data-testid="grid-size"]');
+      const [restyled] = await factsOf(page, '[data-testid="left-rail-toggle"]'); // M23 revision (AC-M23-78): the toolbar's have no outline
       expect(restyled.style.borderTop, 'fixture check: restyled (M14e1)').toBe('2px solid rgb(30, 27, 46)');
       const same = async (where: string) => {
         const now = await boxes();
@@ -84,9 +85,9 @@ for (const vp of VIEWPORTS) {
           for (let i = 0; i < 4; i++) expect(near(now[k][i], b[i], 0.5), `${where}: ${k} [${['x', 'y', 'w', 'h'][i]}] was ${b[i]}, now ${now[k][i]}`).toBe(true);
         }
       };
-      await expect(hint).toHaveText('Hint (4 left)');
+      await expect(hint).toHaveText(hintLeft(4));
       await revealTo(page, 2);
-      await expect(hint).toHaveText('Hint (2 left)');
+      await expect(hint).toHaveText(hintLeft(2));
       await same('Hint (2 left)');
       await revealTo(page, 4);
       await expect(hint).toHaveText('No more hints');
@@ -104,6 +105,7 @@ for (const vp of VIEWPORTS) {
       await walkAll(page, build.url(), vp.size, async (state: StateName) => {
         for (const f of await factsOf(page, '#ui button:not(.level-tile)')) {
           checked++;
+          if (f.testid?.startsWith('material-') && f.pressed === 'true') continue; // M23 revision (AC-M23-78): its tick may sit across the corner; the words are AC-M23-79's
           expect(f.overflowX, `${state}: ${f.testid ?? f.text} content overflows its box by ${f.overflowX} px`).toBeLessThanOrEqual(0.5);
         }
         // M23 revision (AC-M23-64; the user agreed): the bar only in the compare view, and Force Analysis's strip at most 200 px.
@@ -151,16 +153,15 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       await expect(byTestId(page, 'analysis-bar')).toBeVisible();
       await expect(byTestId(page, 'hint-button')).toHaveText('No more hints');
       // Revised 2026-12-09 (M14e1 build; the user agreed): read a button that is off (the Build tool is on, so its border is grape).
-      const [restyled] = await factsOf(page, '[data-testid="grid-size"]');
+      const [restyled] = await factsOf(page, '[data-testid="left-rail-toggle"]'); // M23 revision (AC-M23-78): the toolbar's have no outline
       expect(restyled.style.borderTop, 'fixture check: restyled (M14e1)').toBe('2px solid rgb(30, 27, 46)');
       const { right, rows } = await toolbarRows(page);
       expect(rows.length, 'two rows').toBe(2);
       // M20a revision: the right-hand group ends at the edge, and the room is in the middle (AC-M20-19).
       for (const [i, r] of rows.entries()) expect(r.right, `row ${i + 1} ends at ${r.right}, the toolbar at ${right}`).toBeLessThanOrEqual(right + 0.5);
       const at = async (sel: string) => (await page.locator(sel).boundingBox())!;
-      const [grid, fa, cancel, hud] = [await at('[data-testid="grid-size"]'), await at('[data-testid="analysis-toggle"]'), await at('[data-testid="cancel-placement"]'), await at('.hud')];
-      expect(fa.x - grid.x - grid.width, 'room in the first row').toBeGreaterThanOrEqual(20);
-      expect(hud.x - cancel.x - cancel.width, 'room in the second row').toBeGreaterThanOrEqual(20);
+      const [help, hud] = [await at('[data-testid="help-button"]'), await at('.hud')];
+      expect(help.x - hud.x - hud.width, 'M23 revision (AC-M23-77, 79): room between the first row’s groups').toBeGreaterThanOrEqual(20);
     });
   });
 }
@@ -174,7 +175,7 @@ test.describe('iPad touch', () => {
     let reachable = 0;
     await walkAll(page, build.url(), V_IPAD.size, async (state: StateName) => {
       // Revised 2026-12-09 (M14e1 build; the user agreed): read a button that is off and not a main action (those borders are grape).
-      const [restyled] = await factsOf(page, '#ui button:not(.level-tile):not([aria-pressed="true"]):not(.primary):not([data-testid="clear-design"])'); // Revised 2026-12-24 (the View button; the user agreed): only Clear has no outline
+      const [restyled] = await factsOf(page, '#ui button:not(.level-tile):not([aria-pressed="true"]):not(.primary):not(.toolbar button)'); // Revised 2026-12-24 (the View button; the user agreed): only Clear has no outline
       expect(restyled.style.borderTop, `${state}: fixture check: restyled (M14e1)`).toBe('2px solid rgb(30, 27, 46)');
       // Behind a dialog's dim the screen's controls can't be reached (that is what the dim is for): there, only the dialog's own.
       const modal = state === 'clear-dialog' ? 'clear-confirm' : state === 'hint-dialog' ? 'hint-confirm' : null;

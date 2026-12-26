@@ -2,16 +2,21 @@ import type { Game, Place, Screen } from '../../game';
 
 type State = { screen?: Screen; place?: Place; layer?: number; fromSandbox?: boolean };
 
-export function sandboxHistory(game: Game, depth: () => number, dismiss: () => void) {
+export function sandboxHistory(game: Game, depth: () => number, dismiss: () => void, closeLayer: () => boolean) {
   let pending = false;
 
   function save() {
     if (pending) return true;
     const current = history.state as State | null;
-    const state: State = { screen: game.screen, place: game.place };
+    // Destroy it is one entry, its Edit included.
+    const state: State = { screen: game.destroy ? 'destroy' : game.screen, place: game.place };
     const layer = current?.layer ?? 0;
     let retreat = 0;
-    if (state.screen === 'sandbox') {
+    if (state.screen === 'destroy') {
+      if (current?.screen === 'destroy') return true;
+    } else if (current?.screen === 'destroy') {
+      retreat = state.screen === 'menu' ? 2 : 1;
+    } else if (state.screen === 'sandbox') {
       if (current?.screen === 'sandbox') retreat = layer - depth();
       if (!retreat && current?.screen === 'sandbox') return true;
       if (depth()) state.layer = depth();
@@ -46,6 +51,11 @@ export function sandboxHistory(game: Game, depth: () => number, dismiss: () => v
       if (pending) {
         pending = false;
         if (state?.screen !== game.screen || (state?.layer ?? 0) !== depth()) save();
+        return true;
+      }
+      if (game.destroy && state?.screen !== 'destroy') {
+        // The browser has left Destroy it's entry. If that only closed a layer, go back onto one.
+        if (closeLayer()) save();
         return true;
       }
       if (game.screen !== 'sandbox' || state?.screen !== 'sandbox') return false;

@@ -88,7 +88,8 @@ describe('ci.yml', () => {
   it('runs the acceptance groups in parallel: nine, each with its own report, and one failing never cancels the others', () => {
     expect(groups).toHaveLength(9);
     expect(new Set(groups.map((g) => g.group)).size).toBe(9);
-    expect(groups.find(g => g.group === 'g')?.milestones).toEqual(['S4']);
+    // S6 joined S4's group, then the shortest (2026-12-26).
+    expect(groups.find(g => g.group === 'g')?.milestones).toEqual(['S4', 'S6']);
     expect(groups.find(g => g.group === 'h')?.milestones).toEqual(['S5']);
     expect(groups.find(g => g.group === 'i')?.milestones).toEqual(['S8']);
     expect(all.acceptance).toMatch(/^ {6}fail-fast: false$/m);

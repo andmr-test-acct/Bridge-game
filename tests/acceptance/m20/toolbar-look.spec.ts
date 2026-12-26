@@ -8,12 +8,10 @@ import { useDesign } from '../../support/loop';
 import { contextOf, controlBoxes, LAPTOP, MAIN_VIEWS, openToolbar, overBudgetDesign, press } from './support/toolbar';
 
 const build = useTestBuild();
-const INK = 'rgb(30, 27, 46)';
 const GRAPE = 'rgb(90, 45, 130)';
-const TINT = 'rgb(241, 233, 248)';
 const WHITE = 'rgb(255, 255, 255)';
 const RED = 'rgb(179, 38, 30)';
-const QUIET = ['clear-design']; // Revised 2026-12-24 (the View button; the user agreed): Undo and Redo have the outline
+const QUIET = ['clear-design', 'test-speed']; // M23 revision (AC-M23-78)
 
 interface Look {
   id: string;
@@ -54,26 +52,18 @@ for (const view of MAIN_VIEWS) {
   test.describe(view.name, () => {
     test.use(contextOf(view));
 
-    test(`AC-M20-18: ${view.name}: outlined white buttons with 8 px corners, a grape Test, what’s on in the tint; only Clear without an outline`, async ({ page }) => {
+    test(`AC-M20-18: ${view.name}: 8 px corners, readable words, a grape Test with larger ones`, async ({ page }) => {
       await openToolbar(page, build.url(), 'river-crossing');
       await useDesign(page, bundledLevelJson('river-crossing').reference);
       const all = await looks(page);
       expect(all.length, 'fixture check: buttons').toBeGreaterThan(15);
       for (const b of all) {
         expect(b.corners, `${b.id}: corners`).toEqual(['8px', '8px', '8px', '8px']);
-        expect(b.weight, `${b.id}: weight`).toBeGreaterThanOrEqual(600);
+        if (!QUIET.includes(b.id)) expect(b.weight, `${b.id}: weight`).toBeGreaterThanOrEqual(600);
         expect(b.font, `${b.id}: text size`).toBeGreaterThanOrEqual(11.5);
-        if (QUIET.includes(b.id)) {
-          for (const c of b.borders) expect(alpha(c) === 0 || c === WHITE, `${b.id}: no visible outline (${c})`).toBe(true);
-          expect(b.shadow, `${b.id}: no lip`).toBe('none');
-          continue;
-        }
-        expect(b.borderWidth, `${b.id}: outline`).toBe('2px');
-        const on = await byTestId(page, b.id).getAttribute('aria-pressed');
-        const [fill, border, colour] = b.id === 'test-start' ? [GRAPE, GRAPE, WHITE] : on === 'true' ? [TINT, GRAPE, GRAPE] : [WHITE, INK, INK];
-        expect([b.fill, b.borders[0], b.colour], `${b.id}: fill, outline and words`).toEqual([fill, border, colour]);
+        // M23 revision (AC-M23-78): fills, outlines and what's on are m23/toolbar-look.spec.ts's.
+        if (b.id === 'test-start') expect([b.fill, b.colour]).toEqual([GRAPE, WHITE]);
       }
-      expect(all.filter((b) => b.fill === TINT).map((b) => b.id), 'fixture check: Build and Road are on').toEqual(expect.arrayContaining(['tool-build', 'material-road']));
       const boxes = await controlBoxes(page);
       expect(boxes['test-start'].width).toBeGreaterThanOrEqual(88);
       const font = (id: string) => all.find((b) => b.id === id)!.font;
@@ -177,6 +167,7 @@ test.describe('laptop, by keyboard', () => {
     await page.keyboard.press('Tab');
     await page.keyboard.press('Shift+Tab');
     const [, usual] = await outline();
+    await byTestId(page, 'test-start').focus(); // M23 revision (AC-M23-77): Undo starts the second row
     expect(usual, 'fixture check: Levels shows the focus').not.toMatch(/^none| 0px /);
     for (const id of ['undo', 'redo', 'clear-design']) {
       await page.keyboard.press('Tab');

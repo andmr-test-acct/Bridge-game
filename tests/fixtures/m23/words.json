@@ -5,7 +5,7 @@
     "river-crossing": {"title": "Piers", "unlock": null, "text": "A pier is a support you can buy: tap its price tag. Buy one or two first, lay the road across them, then build the rest."},
     "cable-stays": {"title": "Cable", "unlock": "cable", "text": "A cable can pull, but it can't push. Lay the road, then hang it from the high rock. Mix in other materials to find the best bridge."},
     "heavy-river": {"title": "The heavy truck", "unlock": null, "text": "It weighs twice as much as the last one. You can buy as many piers as you can afford."},
-    "stone-arch": {"title": "Stone", "unlock": "masonry", "text": "Strong when it's squeezed, weak when it's pulled. Build it so that every stone is pushed together."}
+    "stone-arch": {"title": "Stone", "unlock": "masonry", "text": "Strong when it's squeezed, weak when it's stretched. Build it so that every stone is pushed together."}
   },
   "descriptions": {
     "stronger-stuff": "Rock banks 14 m apart, with only 1 m of room above and below the road.",

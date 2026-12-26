@@ -9,7 +9,10 @@ export const FORCES_WORDS = {
   views: ['How hard?', 'Stretched or squeezed?', 'All the forces'],
   close: 'Close',
   test: 'From your test',
+  disaster: 'Disaster moment',
   estimate: 'Estimate',
+  /** In Destroy it (S4): the tag, and how it's read out. */
+  leavesOut: ['Estimate · leaves out disasters', 'Estimate. The estimate leaves disasters out.'],
   hardKey: [['ok', 'Easy', '#43a047'], ['warn', 'Working hard', '#fbc02d'], ['near', 'Near its limit', 'var(--near) #e53935']],
   pullKey: [['compression', 'Squeezed', '#c5362f'], ['tension', 'Stretched', '#3f78bb'], ['slack', 'Loose', 'repeating-linear-gradient(90deg,#9e9e9e 0 5px,#0000 0 9px)'], ['near', 'Near its limit', 'var(--near) #a50f15', 'var(--near) #084594']],
 };
@@ -26,6 +29,8 @@ export interface Moment {
   broke: string;
   /** "car": the leading vehicle. */
   vehicle: string;
+  /** It's from an earthquake in Destroy it (S4). */
+  disaster?: true;
 }
 export interface ForcePick {
   kind: 'member' | 'anchor';
@@ -33,7 +38,7 @@ export interface ForcePick {
 }
 export interface ForcesInfo {
   view: ForcesView;
-  source: 'test' | 'estimate' | null;
+  source: 'test' | 'disaster' | 'estimate' | null;
   picked: ForcePick | null;
   title: string;
   text: string;
@@ -60,7 +65,7 @@ export function forcesWords(view: ForcesView, id: string | undefined, piece: Pie
   return [title, `It's ${how}. That's ${piece.utilisation > 1 ? 'more than it can take' : 'the most it has to take'} as the ${crossing} across.`];
 }
 const LOOSE: [string, string] = ['This piece is loose', "It isn't carrying anything here."];
-const there = (m: Moment) => `The ${m.vehicle} is where it was at that moment.`;
+const there = (m: Moment) => (m.vehicles.length ? `The ${m.vehicle} is where it was at that moment.` : 'There was no traffic at that moment.');
 
 export const movingWords = (n: number): [string, string] => [
   'This bridge can move, so nothing can be measured yet',

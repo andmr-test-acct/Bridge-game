@@ -50,7 +50,7 @@ Typical failing bridges on all ten main levels: the wrong attempts from M11, and
 ### Try this
 | What happened | First fall: title | First fall: question | From the second fall: title | From the second fall: text |
 |---|---|---|---|---|
-| A piece was squeezed or pulled too hard | {line} | What could make it stronger there? | Make it stronger there | Try {list}. |
+| A piece was squeezed or pulled too hard | {line} | What could make it stronger there? | Make the weak spot stronger *(revised, below)* | Try {list}. |
 | The road, or the bottom, was pulled too hard | {line} | What could take some of the load off it? | Take some of the load off it | Try {list}. |
 | A soft support pulled out | {line} | What else could help hold your bridge up? | Share the load | Look for more supports to build from. *(None left: Try a lighter bridge.)* |
 | A stone was pulled | {line} | What shape would squeeze every stone? | Try an arch | Its curve squeezes every stone. |
@@ -69,6 +69,8 @@ Typical failing bridges on all ten main levels: the wrong attempts from M11, and
 | Out of time | Time ran out | What slowed the traffic down? | Make the road level | Look for a steep piece or a step. |
 | Anything else | {line} | What could make it stronger there? | Watch it again | Rewatch shows where it went wrong. |
 | **It held, but cost too much** (every time) | It holds! Now make it cheaper | Try cheaper materials, or fewer pieces. *(Nothing cheaper on the level, or in use already: Try fewer pieces.)* | *the same* | *the same* |
+
+*Revised 2026-12-26 (from the review of the built toolbar; the user agreed):* the tip's title is **Make the weak spot stronger**, not "Make it stronger there": on the card in Build nothing is marked, so "there" pointed at nothing.
 
 **{list}** names only what's possible here, in this order, joined as "a stronger material, a taller bridge or more support":
 - **a stronger material:** a wood piece gave way, and the level has steel;
@@ -132,6 +134,7 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
   - It fits at all three sizes with the longest text. By touch, buttons are at least 44 × 44 px.
 
 - **AC-M23-42** `[Logic]` + `[Browser]`. **Try this: a question, then a general tip.**
+  - *Revised 2026-12-26 (M23, the toolbar; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* when the bridge cost too much, the tip is "**Try cheaper materials, fewer pieces or a different shape.**", or, with nothing cheaper on the level or in use already, "**Try a different shape, or fewer pieces.**" *(The user: sometimes the answer isn't fewer pieces but another design.)* It never says which shape.
   - The words are exactly those in the table, for every kind of failure, stone and the world levels included.
   - It adds no mark of its own, on any fall. On the first, **Show me where** goes to Where.
   - After a piece or a support gave way, no text on any step says how many metres to add, which pieces to change, or what to change them to, nor how many other pieces work too hard. A test checks every such text. *(Slips in the road, such as "Fill the gap with road", keep the approved words.)* *Revised 2026-12-25 (the user: the outlines gave the answer).*
@@ -152,10 +155,13 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
   - **Open Force Analysis** does what See it does today: Build, with Force Analysis at the moment of failure and the piece picked. It isn't there where See it goes to plain Build (a gap, a slope).
 
 - **AC-M23-46** `[Logic]` + `[Browser]`. **Why.** The new titles, and today's plain text. **The physics** opens underneath, with today's "What happened" (the piece, its percentage and the place) and today's physics text, both unchanged. It's closed each time you come to Why.
+  - *Revised 2026-12-26 (M23, the toolbar; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* when it cost too much and nothing cheaper would help, Why is "**A better shape costs less**", "One that shares the load well needs less material." With something cheaper it stays as it is.
+  - *Revised 2026-12-26 (M23, "stretched", not "pulled"; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of the toolbar slice:* the titles are "A bridge is **stretched** hardest along the bottom" and "Stone is weak when it's **stretched**", and the texts say stretched for a piece in tension (AC-M23-93).
 
 - **AC-M23-47** `[Browser]`. **Rewatch.** It plays at once, at quarter speed, from 1.5 seconds before the moment it broke (or the vehicle left the road), and stops there. The strip stays and the replay's bar doesn't show. **Play again** repeats it. With Reduce Motion it shows the moment itself, still, until you press Play again. When the bridge only cost too much, there's no Rewatch. **Replay** on the result is as today.
 
 - **AC-M23-48** `[Browser]`. *Revised 2026-12-25 (the user: the outlines gave the answer).* **The tip comes with you.** *(To judge in the play-test: the user isn't sure about losing Explain's side panel, and agreed to build this first.)*
+  - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the card is at the bottom centre, and may have Select a piece (AC-M23-84, 85). When it shows, its words and what hides it stay.
   - After Back to build from the strip on a second fall, or when the bridge cost too much, a card at the top centre keeps Try this's title and text. It stays until **Got it** or Test. **Nothing on the bridge is marked.**
   - After Show me a hint, the hints take the card's place, and nothing is marked either.
   - After a first fall there's no card. From the result's own Back to build, none either.

@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { trackProblems } from '../../support/browser';
 import { byTestId, design, editor, level, useTestBuild } from '../../support/game';
 import { openApp, runTest, screen, startLevel } from '../../support/loop';
-import { contextOf, cutOff, hudBox, IPAD_VIEW, MAIN_VIEWS, right } from '../m20/support/toolbar';
+import { contextOf, cutOff, IPAD_VIEW, MAIN_VIEWS, right } from '../m20/support/toolbar';
 import { createSave, FIRST, reference, saveKey, STONE, VIADUCT, type SaveSpec } from './support/saves';
 
 const build = useTestBuild();
@@ -58,15 +58,16 @@ test('AC-M22-09: the first button reads Menu, and it goes to the main menu', asy
   await expect(byTestId(page, 'main-menu')).toBeVisible();
 });
 
-test('AC-M22-09: there is no Hint button, and the vehicle picker is in its place', async ({ page }) => {
+test('AC-M22-09: there is no Hint button, and the vehicle picker is before Speed', async ({ page }) => {
   await openWithSave(page);
   await startLevel(page, 1);
-  const hint = (await byTestId(page, 'hint-button').boundingBox())!;
+  await expect(byTestId(page, 'hint-button'), 'fixture check').toBeVisible();
   await openSandboxSave(page);
   await expect(byTestId(page, 'hint-button')).toBeHidden();
   await expect(byTestId(page, 'vehicle-picker')).toBeVisible();
-  const picker = (await byTestId(page, 'vehicle-picker').boundingBox())!;
-  for (const k of ['x', 'y'] as const) expect(Math.abs(picker[k] - hint[k]), k).toBeLessThanOrEqual(0.5);
+  // M23 revision (AC-M23-77).
+  const [picker, speed] = [(await byTestId(page, 'vehicle-picker').boundingBox())!, (await byTestId(page, 'test-speed').boundingBox())!];
+  expect([right(picker) <= speed.x, speed.x - right(picker) < 12, Math.abs(picker.y - speed.y) <= 0.5]).toEqual([true, true, true]);
 });
 
 test('AC-M22-09: the toolbar and the result panel show the save’s name on its own, with no level number and no "New best!"', async ({ page }) => {
@@ -156,7 +157,7 @@ for (const [label, levelId] of [['the Stone arch', STONE], ['the Stone viaduct',
     await openWithSave(page, { levelId });
     await openSandboxSave(page);
     await expectAllWork(page, ['road', 'wood', 'steel', 'cable', 'masonry']);
-    await expect(byTestId(page, 'material-masonry')).toHaveText('Stone');
+    await expect(byTestId(page, 'material-masonry')).toHaveText(/^Stone/); // M23 revision (AC-M23-80): then its price
   });
 }
 
@@ -169,12 +170,12 @@ test('AC-M22-09: a copy of a level without Stone shows the usual four', async ({
 test.describe(IPAD_VIEW.name, () => {
   test.use(contextOf(IPAD_VIEW));
 
-  test('AC-M22-09: on the iPad, five material buttons leave at least 20 px before the budget, with nothing cut off', async ({ page }) => {
+  test('AC-M22-09: on the iPad, five material buttons fit in the second row with nothing cut off', async ({ page }) => {
     await openWithSave(page, { levelId: STONE });
     await openSandboxSave(page);
     await expect(byTestId(page, 'material-masonry')).toBeVisible();
     const cancel = (await byTestId(page, 'cancel-placement').boundingBox())!;
-    expect((await hudBox(page)).x - right(cancel)).toBeGreaterThanOrEqual(20);
+    expect(right(cancel), 'M23 revision (AC-M23-77): the budget is in the first row').toBeLessThanOrEqual(1024);
     expect(await cutOff(page)).toEqual([]);
   });
 });

@@ -210,7 +210,7 @@ describe('AC-M9-08: the generic card', () => {
     const { played, card } = run('wood-tie');
     const f = played.result.failure!;
     for (const part of [capital(f.material!), f.memberId!, 'tension', `${kn(f.force)} kN`, `${kn(f.capacity)} kN`, `${pct(f.utilisation)}%`]) expect(card.what).toContain(part);
-    expect(physicsOf(card)).toContain('pulled harder than its material can take');
+    expect(physicsOf(card)).toContain('stretched harder than its material can take');
   });
 
   it('AC-M9-08: a timeout: "Time ran out after 2 s before every vehicle crossed."', () => {

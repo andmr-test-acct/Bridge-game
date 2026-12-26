@@ -19,7 +19,7 @@ export const generic: Rule = {
     const stone = stoneVariant(ctx);
     if (f?.memberId && stone === 'stone-pulled') {
       return {
-        title: "Stone is weak when it's pulled",
+        title: "Stone is weak when it's stretched",
         what: failureWhat(ctx),
         why: 'In this game, stone can take a small pull, but its limit is low. In Force Analysis, red stone is squeezed and happy; blue stone is stretched. Keep the blue pieces few and short.',
         physics:
@@ -41,10 +41,10 @@ export const generic: Rule = {
         title: 'Every piece has a limit',
         what: failureWhat(ctx),
         why: tension
-          ? `This piece was pulled harder than its material can take, and it snapped. Steel takes more than wood, and how hard each piece is pulled depends on the shape of your bridge.`
+          ? `This piece was stretched harder than its material can take, and it snapped. Steel takes more than wood, and how hard each piece is stretched depends on the shape of your bridge.`
           : `This piece was squeezed harder than its material can take, and it was crushed. Steel takes more than wood, and how hard each piece is squeezed depends on the shape of your bridge.`,
         physics: tension
-          ? 'A member in tension is being pulled apart, and it broke because it was pulled harder than its material can take. Every material has a limit like this, and wood\'s is lower than steel\'s. The force in a member depends on the shape of the bridge as well as on the load.'
+          ? 'A member in tension is being pulled apart, and it broke because it was stretched harder than its material can take. Every material has a limit like this, and wood\'s is lower than steel\'s. The force in a member depends on the shape of the bridge as well as on the load.'
           : 'A member in compression is being squeezed, and it broke because it was squeezed harder than its material can take. Every material has a limit like this, and wood\'s is lower than steel\'s. The force in a member depends on the shape of the bridge as well as on the load.',
       };
     }

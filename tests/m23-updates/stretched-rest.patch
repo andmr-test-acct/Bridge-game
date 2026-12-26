@@ -1,0 +1,320 @@
+diff --git a/tests/acceptance/m09/cards.test.ts b/tests/acceptance/m09/cards.test.ts
+index 4770166..3075f25 100644
+--- a/tests/acceptance/m09/cards.test.ts
++++ b/tests/acceptance/m09/cards.test.ts
+@@ -210,7 +210,7 @@ describe('AC-M9-08: the generic card', () => {
+     const { played, card } = run('wood-tie');
+     const f = played.result.failure!;
+     for (const part of [capital(f.material!), f.memberId!, 'tension', `${kn(f.force)} kN`, `${kn(f.capacity)} kN`, `${pct(f.utilisation)}%`]) expect(card.what).toContain(part);
+-    expect(physicsOf(card)).toContain('pulled harder than its material can take');
++    expect(physicsOf(card)).toContain('stretched harder than its material can take');
+   });
+ 
+   it('AC-M9-08: a timeout: "Time ran out after 2 s before every vehicle crossed."', () => {
+diff --git a/tests/acceptance/m18/railway-truss-level.test.ts b/tests/acceptance/m18/railway-truss-level.test.ts
+index 415975f..4b89938 100644
+--- a/tests/acceptance/m18/railway-truss-level.test.ts
++++ b/tests/acceptance/m18/railway-truss-level.test.ts
+@@ -172,7 +172,7 @@ describe('AC-M18-25: the wrong attempt (a truss above the track only)', () => {
+     expect(env.critical!.utilisation).toBeLessThan(2.65);
+   });
+ 
+-  it('AC-M18-25: it loses after about 1.4 s: the road M6 is pulled apart at mid-span; the card is "A bridge is pulled hardest along the bottom"', () => {
++  it('AC-M18-25: it loses after about 1.4 s: the road M6 is pulled apart at mid-span; the card is "A bridge is stretched hardest along the bottom"', () => {
+     const level = railwayTruss();
+     const d = trussWrong(level);
+     const { result, vehicles } = playOut(level, d);
+@@ -182,7 +182,7 @@ describe('AC-M18-25: the wrong attempt (a truss above the track only)', () => {
+     expect(result.failure!.time).toBeLessThan(1.6);
+     const card = diagnose({ level, design: d, result, vehicles });
+     expect(card.rule).toBe('bottom-chord-tension');
+-    expect(card.card.title).toBe('A bridge is pulled hardest along the bottom'); // M23 revision: and no fixes
++    expect(card.card.title).toBe('A bridge is stretched hardest along the bottom'); // M23 revision: and no fixes
+   });
+ });
+ 
+diff --git a/tests/acceptance/m18/stone-diagnosis.test.ts b/tests/acceptance/m18/stone-diagnosis.test.ts
+index ce6d27b..e0c305b 100644
+--- a/tests/acceptance/m18/stone-diagnosis.test.ts
++++ b/tests/acceptance/m18/stone-diagnosis.test.ts
+@@ -1,10 +1,10 @@
+ // Revised 2026-12-25 (M23, Help me fix it; the user agreed): the stone cards' titles are new, and their fixes go: what to try is the strip's (m23/fix-words.test.ts).
+-// M18a2 acceptance: "Stone is weak when pulled", and stone's name in messages (AC-M18-12). Logic only.
++// M18a2 acceptance: "Stone is weak when stretched", and stone's name in messages (AC-M18-12). Logic only.
+ //
+ // Contract (docs/acceptance/M18-real-bridges.md, Conventions (M18a2) "Material names in messages" and "Diagnosis"; AC-M18-12):
+ //   memberSentence (src/learning/diagnosis/shared.ts) and failureBanner (src/scoring/banner.ts) name a member's material by
+ //   MATERIALS[id].name: "Stone member M13 failed in tension …", never "Masonry". No new RuleId; the `generic` rule gains the
+-//   variants 'stone-pulled' (first failure a stone member in tension; title "Stone is weak when it's pulled") and 'stone-crushed'
++//   variants 'stone-pulled' (first failure a stone member in tension; title "Stone is weak when it's stretched") and 'stone-crushed'
+ //   (in compression; title "Every stone has a limit"). bottom-chord-tension doesn't match a stone member.
+ //   Card text marked "(check in play-test)" is checked loosely here: that it speaks of stone, in everyday words, and never of
+ //   wood or steel. The wrong attempt is tests/fixtures/levels-wrong/stone-arch.json (expected generic / stone-pulled).
+@@ -43,7 +43,7 @@ function withFailure(member: string, mode: 'tension' | 'compression') {
+   return { level, design, played, result: { ...played.result, failure } as SimResult };
+ }
+ 
+-describe('AC-M18-12: the wrong attempt gets "Stone is weak when pulled"', () => {
++describe('AC-M18-12: the wrong attempt gets "Stone is weak when stretched"', () => {
+   it('AC-M18-12: fixture check: the wrong attempt is 35 members (12 road, 23 stone), loses, and its first failure is stone member M13 in tension under its own weight', () => {
+     const level = stoneArch();
+     const design = wrongDesign(level);
+@@ -62,7 +62,7 @@ describe('AC-M18-12: the wrong attempt gets "Stone is weak when pulled"', () =>
+     const d = diagnosed(level, wrongDesign(level), result, vehicles);
+     expect(d.rule).toBe('generic');
+     expect(d.variant).toBe('stone-pulled');
+-    expect(d.card.title).toBe("Stone is weak when it's pulled");
++    expect(d.card.title).toBe("Stone is weak when it's stretched");
+     expect(RULES.map((r) => r.id)).toEqual(['mechanism', 'vehicle-left-road', 'anchor-pullout', 'cable-slack-collapse', 'buckling', 'bottom-chord-tension', 'deck-overload', 'vehicle-stalled', 'generic']);
+   });
+ 
+@@ -97,7 +97,7 @@ describe('AC-M18-12: the wrong attempt gets "Stone is weak when pulled"', () =>
+     const d = diagnosed(level, wrongDesign(level), result, vehicles);
+     expect(d.variant, 'fixture check: the stone-pulled card').toBe('stone-pulled');
+     expect(d.card.why).toBe('In this game, stone can take a small pull, but its limit is low. In Force Analysis, red stone is squeezed and happy; blue stone is stretched. Keep the blue pieces few and short.');
+-    expect(d.card.title, 'the title is unchanged').toBe("Stone is weak when it's pulled");
++    expect(d.card.title, 'the title is unchanged').toBe("Stone is weak when it's stretched");
+   });
+ 
+   it('AC-M18-12: a stone bottom chord (M33, the mid-span chord) gets "Stone is weak when it’s pulled", not "make the truss deeper … use steel": bottom-chord-tension doesn’t match stone', () => {
+@@ -107,9 +107,9 @@ describe('AC-M18-12: the wrong attempt gets "Stone is weak when pulled"', () =>
+     const d = diagnosed(level, design, result, played.vehicles);
+     expect(d.rule).toBe('generic');
+     expect(d.variant).toBe('stone-pulled');
+-    expect(d.card.title).toBe("Stone is weak when it's pulled");
++    expect(d.card.title).toBe("Stone is weak when it's stretched");
+     expect(textOf(d.card)).not.toMatch(/\b(wood|wooden|steel)\b/i);
+-    expect(d.card.title).not.toBe('A bridge is pulled hardest along the bottom');
++    expect(d.card.title).not.toBe('A bridge is stretched hardest along the bottom');
+   });
+ });
+ 
+diff --git a/tests/acceptance/m18/world-wording-b2.test.ts b/tests/acceptance/m18/world-wording-b2.test.ts
+index 3fe73aa..2c32ead 100644
+--- a/tests/acceptance/m18/world-wording-b2.test.ts
++++ b/tests/acceptance/m18/world-wording-b2.test.ts
+@@ -68,6 +68,7 @@ describe('AC-M18-55: the world levels’ words', () => {
+       const raw = shippedRaw(id);
+       delete raw.hints;
+       delete raw.engineerCost; // M17a revision (AC-M17-34): a new field
++      raw.why = String(raw.why).replace('only a little when stretched', 'only a little when pulled'); // M23 revision (AC-M23-93; the user agreed 2026-12-26): one word
+       expect(createHash('sha256').update(stable(raw)).digest('hex').slice(0, 16), id).toBe(before[id]);
+     }
+   });
+diff --git a/tests/acceptance/m23/fixes-game.test.ts b/tests/acceptance/m23/fixes-game.test.ts
+index bd39394..86316e2 100644
+--- a/tests/acceptance/m23/fixes-game.test.ts
++++ b/tests/acceptance/m23/fixes-game.test.ts
+@@ -359,7 +359,7 @@ describe('AC-M23-30: after a fall, plain words', () => {
+     return failureLine(result, [{ id: 'truck', state: 'driving' }], (id) => id, { members, at, road: 0 });
+   };
+   const SQUEEZED = 'was squeezed too hard and gave way.';
+-  const PULLED = 'was pulled too hard and snapped.';
++  const PULLED = 'was stretched too far and snapped.';
+ 
+   const PIECES: [what: string, a: string, b: string, material: string, says: string][] = [
+     ['a flat piece on top', 'T1', 'T2', 'wood', 'The top of your bridge'],
+@@ -401,7 +401,7 @@ describe('AC-M23-30: after a fall, plain words', () => {
+         said.add(banner!);
+         expect(banner, id).not.toMatch(/\d|%/);
+         if (failure?.anchorId) expect(banner).toBe('A soft ground support carried too much and pulled out.');
+-        else if (failure?.memberId) expect(banner).toMatch(/^(The top of your bridge|The road|A piece (below|beside) the road|One of the (slanted|upright) pieces|A cable|A stone) was (squeezed too hard and gave way|pulled too hard and snapped)\.$/);
++        else if (failure?.memberId) expect(banner).toMatch(/^(The top of your bridge|The road|A piece (below|beside) the road|One of the (slanted|upright) pieces|A cable|A stone) was (squeezed too hard and gave way|stretched too far and snapped)\.$/);
+       }
+     }
+     expect(said.size, 'fixture check: different falls').toBeGreaterThan(2);
+diff --git a/tests/fixtures/m13/m9-cards.json b/tests/fixtures/m13/m9-cards.json
+index 4b6616c..f8b23e6 100644
+--- a/tests/fixtures/m13/m9-cards.json
++++ b/tests/fixtures/m13/m9-cards.json
+@@ -118,7 +118,7 @@
+     "rule": "generic",
+     "variant": null,
+     "what": "Wood member M26 failed in tension at 100% of its capacity (60.0 kN against 60.0 kN) when the truck's front wheels were 24% across. Force Analysis, with the truck in the same place, shows 99%. The test can go higher, because the bridge moves and bounces as the truck drives on.",
+-    "why": "A member in tension is being pulled apart, and it broke because it was pulled harder than its material can take. Every material has a limit like this, and wood's is lower than steel's. The force in a member depends on the shape of the bridge as well as on the load.",
++    "why": "A member in tension is being pulled apart, and it broke because it was stretched harder than its material can take. Every material has a limit like this, and wood's is lower than steel's. The force in a member depends on the shape of the bridge as well as on the load.",
+     "seeIt": {
+       "kind": "analysis",
+       "loadCase": "vehicle",
+diff --git a/tests/fixtures/m18/diagnosis-baseline.json b/tests/fixtures/m18/diagnosis-baseline.json
+index d539a51..446a6a4 100644
+--- a/tests/fixtures/m18/diagnosis-baseline.json
++++ b/tests/fixtures/m18/diagnosis-baseline.json
+@@ -17,7 +17,7 @@
+   "variant": null,
+   "title": "The bottom chord was pulled apart",
+   "what": "Road member M4 failed in tension at 100% of its capacity (120.0 kN against 120.0 kN) when the truck's front wheels were 45% across. Force Analysis, with the truck in the same place, shows 100%.",
+-  "why": "The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is pulled hardest. A taller bridge is pulled much less, because its top and bottom are further apart.",
++  "why": "The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is stretched hardest. A taller bridge is stretched much less, because its top and bottom are further apart.",
+   "physics": "A bridge bends under load, and the bending is greatest at mid-span, where it pulls the bottom chord apart. The pull in the chord is roughly the bending moment ÷ depth, so a shallow truss needs a much bigger chord force than a deep one. Once that force passes what the material can take in tension, the chord snaps.",
+   "fixes": [
+    "Make the truss deeper: more depth means less force in the chords (but longer diagonals, which cost more and can buckle).",
+@@ -71,7 +71,7 @@
+   "variant": null,
+   "title": "The road was overloaded",
+   "what": "Road member M1 failed in tension at 100% of its capacity (120.0 kN against 120.0 kN) when the truck's front wheels were 27% across. Force Analysis, with the truck in the same place, shows 99%. The test can go higher, because the bridge moves and bounces as the truck drives on.",
+-  "why": "The road was helping to hold the bridge up, and it was pulled or pushed harder than it can take. The longer the stretch between supports, and the flatter the bridge beside it, the harder the road has to work.",
++  "why": "The road was helping to hold the bridge up, and it was stretched or squeezed harder than it can take. The longer the stretch between supports, and the flatter the bridge beside it, the harder the road has to work.",
+   "physics": "The road carries part of the bridge's pull between its supports, and a chord's force grows with the span and shrinks with depth: chord force ≈ bending moment ÷ depth. A long stretch of road with little truss depth beside it takes a big force. When that passes what the road can take, the road member fails.",
+   "fixes": [
+    "Add supports under the deck, such as a pier, so each stretch of road has a shorter span.",
+@@ -149,8 +149,8 @@
+   "variant": null,
+   "title": "A member was pulled apart",
+   "what": "Wood member M26 failed in tension at 100% of its capacity (60.0 kN against 60.0 kN) when the truck's front wheels were 24% across. Force Analysis, with the truck in the same place, shows 99%. The test can go higher, because the bridge moves and bounces as the truck drives on.",
+-  "why": "This piece was pulled harder than its material can take, and it snapped. Steel takes more than wood, and how hard each piece is pulled depends on the shape of your bridge.",
+-  "physics": "A member in tension is being pulled apart, and it broke because it was pulled harder than its material can take. Every material has a limit like this, and wood's is lower than steel's. The force in a member depends on the shape of the bridge as well as on the load.",
++  "why": "This piece was stretched harder than its material can take, and it snapped. Steel takes more than wood, and how hard each piece is stretched depends on the shape of your bridge.",
++  "physics": "A member in tension is being pulled apart, and it broke because it was stretched harder than its material can take. Every material has a limit like this, and wood's is lower than steel's. The force in a member depends on the shape of the bridge as well as on the load.",
+   "fixes": [
+    "Use a stronger material for that member (steel is stronger, but heavier and dearer).",
+    "Share the load: add members so the force is spread over more of them."
+@@ -295,7 +295,7 @@
+   "variant": null,
+   "title": "The bottom chord was pulled apart",
+   "what": "Wood member M63 failed in tension at 100% of its capacity (60.0 kN against 60.0 kN) when the heavy truck's front wheels were 23% across. Force Analysis, with the heavy truck in the same place, shows 100%.",
+-  "why": "The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is pulled hardest. A taller bridge is pulled much less, because its top and bottom are further apart.",
++  "why": "The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is stretched hardest. A taller bridge is stretched much less, because its top and bottom are further apart.",
+   "physics": "A bridge bends under load, and the bending is greatest at mid-span, where it pulls the bottom chord apart. The pull in the chord is roughly the bending moment ÷ depth, so a shallow truss needs a much bigger chord force than a deep one. Once that force passes what the material can take in tension, the chord snaps.",
+   "fixes": [
+    "Make the truss deeper: more depth means less force in the chords (but longer diagonals, which cost more and can buckle).",
+diff --git a/tests/fixtures/m18/wording-b2.json b/tests/fixtures/m18/wording-b2.json
+index 4683048..15de84b 100644
+--- a/tests/fixtures/m18/wording-b2.json
++++ b/tests/fixtures/m18/wording-b2.json
+@@ -4,11 +4,11 @@
+     "stone-arch": {
+       "hints": {
+         "text": [
+-          "Build a curved stone arch from one low support to the other, mostly under the road. Stone is strong when squeezed but weak when pulled. The road may rise a little in the middle.",
++          "Build a curved stone arch from one low support to the other, mostly under the road. Stone is strong when squeezed but weak when stretched. The road may rise a little in the middle.",
+           "Start the arch 1.5 m out from each low support and 1 m higher, then rise gently to the road in the middle. Stand short stone posts on it. Near each bank, add a sloping stone piece in each gap. If one snaps, slope it the other way."
+         ],
+         "why": [
+-          "A curve turns the car's weight into a squeeze that runs down into the supports. A flat stone frame gets pulled instead, and snaps.",
++          "A curve turns the car's weight into a squeeze that runs down into the supports. A flat stone frame gets stretched instead, and snaps.",
+           "The posts carry the road down to the arch. The sloping pieces stop it folding. On a real bridge, stone packed above the arch does that job."
+         ]
+       }
+@@ -21,7 +21,7 @@
+         ],
+         "why": [
+           "Piers cut one long gap into short ones. A single arch here is so flat that it gives way under its own weight.",
+-          "A four-sided gap can fold, and stone snaps when pulled. One sloping piece in each gap isn't enough, so cross two."
++          "A four-sided gap can fold, and stone snaps when stretched. One sloping piece in each gap isn't enough, so cross two."
+         ]
+       }
+     },
+@@ -32,18 +32,18 @@
+           "Build steel triangles above and below the road, about 2.5 m each way, with a row of steel along the top and another along the bottom. Don't use the road as the bottom: it gets pulled apart."
+         ],
+         "why": [
+-          "The further apart the top and bottom of a bridge, the less they are squeezed and pulled. This frame of triangles is called a truss.",
+-          "The bottom of a bridge is pulled. With 3 m of triangles above and the road as the bottom, the road is asked for 258% of what it can hold."
++          "The further apart the top and bottom of a bridge, the less they are squeezed and stretched. This frame of triangles is called a truss.",
++          "The bottom of a bridge is stretched. With 3 m of triangles above and the road as the bottom, the road is asked for 258% of what it can hold."
+         ]
+       },
+       "description": "Carry the whole train: a locomotive and two wagons.",
+-      "why": "A train is long and heavy, so this bridge has to be tall. The further apart its top and bottom, the less they are squeezed and pulled.",
++      "why": "A train is long and heavy, so this bridge has to be tall. The further apart its top and bottom, the less they are squeezed and stretched.",
+       "card": {
+         "name": "Hayden Railroad Bridge",
+         "place": "Springfield, Oregon, USA",
+         "year": "built 1882",
+         "span": "wrought-iron through truss",
+-        "why": "A frame of triangles saves weight: each piece is only squeezed or pulled.",
++        "why": "A frame of triangles saves weight: each piece is only squeezed or stretched.",
+         "more": [
+           "Bollman Truss Railroad Bridge, USA"
+         ],
+diff --git a/tests/fixtures/m19/hint-wording.json b/tests/fixtures/m19/hint-wording.json
+index 497657b..6b64543 100644
+--- a/tests/fixtures/m19/hint-wording.json
++++ b/tests/fixtures/m19/hint-wording.json
+@@ -47,7 +47,7 @@
+         "A pier in the middle is the dearest. One in the shallows costs much less, but it leaves one long side. Make the top of the long side stronger."
+       ],
+       "why": [
+-        "The shorter the gap between supports, the less the bridge is squeezed along the top and pulled along the bottom.",
++        "The shorter the gap between supports, the less the bridge is squeezed along the top and stretched along the bottom.",
+         "The top is squeezed hardest over the longest gap. All in wood with no pier, the worst piece is at 196% of what it can hold."
+       ]
+     },
+@@ -77,7 +77,7 @@
+         "With no pier, wood alone can't cross 20 m under this truck. With piers in the shallows, the gaps are short enough for wood."
+       ],
+       "why": [
+-        "The shorter the gap between piers, the less the bridge is squeezed along the top and pulled along the bottom.",
++        "The shorter the gap between piers, the less the bridge is squeezed along the top and stretched along the bottom.",
+         "Even in a bridge 3 m tall, the worst wood piece would be at 237% of what it can hold."
+       ]
+     },
+diff --git a/tests/fixtures/m23/fix-words.json b/tests/fixtures/m23/fix-words.json
+index ea62eff..6d3a768 100644
+--- a/tests/fixtures/m23/fix-words.json
++++ b/tests/fixtures/m23/fix-words.json
+@@ -37,7 +37,7 @@
+   "why": {
+     "buckling": "A long piece bends when it's squeezed",
+     "generic": "Every piece has a limit",
+-    "bottom-chord-tension": "A bridge is pulled hardest along the bottom",
++    "bottom-chord-tension": "A bridge is stretched hardest along the bottom",
+     "deck-overload": "The road was doing too much",
+     "anchor-pullout": "Soft ground can only hold so much",
+     "cable-slack-collapse": "A cable can pull, but not push",
+@@ -45,7 +45,7 @@
+     "mechanism/stone": "Squares fold, triangles don't",
+     "mechanism/bare-road": "Road pieces swing where they join",
+     "mechanism/loose-tops": "The road's joints work like hinges",
+-    "generic/stone-pulled": "Stone is weak when it's pulled",
++    "generic/stone-pulled": "Stone is weak when it's stretched",
+     "generic/stone-crushed": "Every stone has a limit",
+     "vehicle-left-road/gap": "Wheels need road all the way",
+     "vehicle-left-road/road-end": "Wheels need road all the way",
+diff --git a/tests/fixtures/m23/words.json b/tests/fixtures/m23/words.json
+index 5221c3b..b699011 100644
+--- a/tests/fixtures/m23/words.json
++++ b/tests/fixtures/m23/words.json
+@@ -5,7 +5,7 @@
+     "river-crossing": {"title": "Piers", "unlock": null, "text": "A pier is a support you can buy: tap its price tag. Buy one or two first, lay the road across them, then build the rest."},
+     "cable-stays": {"title": "Cable", "unlock": "cable", "text": "A cable can pull, but it can't push. Lay the road, then hang it from the high rock. Mix in other materials to find the best bridge."},
+     "heavy-river": {"title": "The heavy truck", "unlock": null, "text": "It weighs twice as much as the last one. You can buy as many piers as you can afford."},
+-    "stone-arch": {"title": "Stone", "unlock": "masonry", "text": "Strong when it's squeezed, weak when it's pulled. Build it so that every stone is pushed together."}
++    "stone-arch": {"title": "Stone", "unlock": "masonry", "text": "Strong when it's squeezed, weak when it's stretched. Build it so that every stone is pushed together."}
+   },
+   "descriptions": {
+     "stronger-stuff": "Rock banks 14 m apart, with only 1 m of room above and below the road.",
+diff --git a/tests/support/cards-m13.ts b/tests/support/cards-m13.ts
+index 01cf131..c224eea 100644
+--- a/tests/support/cards-m13.ts
++++ b/tests/support/cards-m13.ts
+@@ -48,12 +48,12 @@ export type CardRow =
+ /** Each row: the rule and variant it must get, and its plain lead, word for word (AC-M13-19). */
+ export const PLAIN: Record<CardRow, { rule: string; variant: string | null; why: string }> = {
+   buckling: { rule: 'buckling', variant: null, why: "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take: twice as long holds only a quarter as much." },
+-  'bottom-chord-tension': { rule: 'bottom-chord-tension', variant: null, why: "The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is pulled hardest. A taller bridge is pulled much less, because its top and bottom are further apart." },
+-  'deck-overload': { rule: 'deck-overload', variant: null, why: 'The road was helping to hold the bridge up, and it was pulled or pushed harder than it can take. The longer the stretch between supports, and the flatter the bridge beside it, the harder the road has to work.' },
++  'bottom-chord-tension': { rule: 'bottom-chord-tension', variant: null, why: "The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is stretched hardest. A taller bridge is stretched much less, because its top and bottom are further apart." },
++  'deck-overload': { rule: 'deck-overload', variant: null, why: 'The road was helping to hold the bridge up, and it was stretched or squeezed harder than it can take. The longer the stretch between supports, and the flatter the bridge beside it, the harder the road has to work.' },
+   mechanism: { rule: 'mechanism', variant: null, why: "Part of your bridge can fold, like a square picture frame that can be pushed into a diamond. Triangles can't fold, so a bridge needs triangles everywhere it has to keep its shape." },
+   'anchor-pullout': { rule: 'anchor-pullout', variant: null, why: 'The ground let go of the anchor. Soft ground can only grip so hard, and each anchor carries its share of the bridge and the vehicle. More anchors share the load, and a lighter bridge leaves more grip for the vehicle.' },
+   'cable-slack-collapse': { rule: 'cable-slack-collapse', variant: null, why: "A cable is like a rope: it can pull, but it can't push. This one was in a place where something had to push, so it went floppy and the bridge lost that support." },
+-  'generic-pulled': { rule: 'generic', variant: null, why: 'This piece was pulled harder than its material can take, and it snapped. Steel takes more than wood, and how hard each piece is pulled depends on the shape of your bridge.' },
++  'generic-pulled': { rule: 'generic', variant: null, why: 'This piece was stretched harder than its material can take, and it snapped. Steel takes more than wood, and how hard each piece is stretched depends on the shape of your bridge.' },
+   'generic-crushed': { rule: 'generic', variant: null, why: 'This piece was squeezed harder than its material can take, and it was crushed. Steel takes more than wood, and how hard each piece is squeezed depends on the shape of your bridge.' },
+   'generic-timeout': { rule: 'generic', variant: null, why: "Nothing broke, but the vehicles didn't all get across before time ran out." },
+   'generic-other': { rule: 'generic', variant: null, why: 'The test ended without every vehicle getting across.' },
+diff --git a/tests/unit/scoring/banner.test.ts b/tests/unit/scoring/banner.test.ts
+index 513b60b..677a1dd 100644
+--- a/tests/unit/scoring/banner.test.ts
++++ b/tests/unit/scoring/banner.test.ts
+@@ -81,7 +81,7 @@ describe('failureLine: the player’s sentence', () => {
+ 
+   it('says which part of the bridge gave way, and how', () => {
+     expect(line({})).toBe('The top of your bridge was squeezed too hard and gave way.');
+-    expect(line({ memberId: 'M13', material: 'steel', mode: 'tension' })).toBe('One of the slanted pieces was pulled too hard and snapped.');
++    expect(line({ memberId: 'M13', material: 'steel', mode: 'tension' })).toBe('One of the slanted pieces was stretched too far and snapped.');
+     expect(line({ memberId: 'D', material: 'road', mode: 'compression' })).toBe('The road was squeezed too hard and gave way.');
+   });
+ 

@@ -78,7 +78,7 @@ function budgetFix({ level, design }: FixInput): Fix {
   return {
     rule: null,
     variant: null,
-    steps: { try: step([title, text]), where: step(W.where.budget, W.more.forces), why: step(W.whyBudget), rewatch: null },
+    steps: { try: step([title, text]), where: step(W.where.budget, W.more.forces), why: step(cheaper ? W.whyBudget : W.whyShape), rewatch: null },
     note: { title, text },
     marks: null,
     physics: null,

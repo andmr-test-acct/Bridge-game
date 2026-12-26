@@ -112,7 +112,8 @@ for (const last of ['hard', 'pull', 'all']) {
     await moment(page);
     await page.getByTestId('tool-build').click();
     await page.getByTestId('material-steel').click();
-    await placeMember(page, { x: 0, y: 0 }, { x: 1, y: -1 });
+    // Revised 2026-12-26 (joins two existing points: a loose piece can fold, and then Force Analysis measures nothing; the user agreed)
+    await placeMember(page, { x: 0, y: -2 }, { x: 2, y: 0 });
     await estimate(page);
   });
 }

@@ -9,6 +9,7 @@ import { toResult } from '../m20/support/test-run';
 import { CLEAR } from './support/clear';
 import { failOn, levelOf, openFix, pause, wrong } from './support/fix-page';
 import { cutOffIn } from './support/page';
+import { hintLeft } from '../../support/hint-label'; // M23 revision (AC-M23-88)
 
 const build = useTestBuild();
 const RIVER = 'river-crossing';
@@ -55,7 +56,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[])
         if (shown < 2) await expect(byTestId(page, 'hint-panel'), 'nothing of hint 2').not.toContainText(text[1]);
         await expect.poll(() => inView(page, shown), `${label}: in view`).toBe(true);
         await expect(byTestId(page, 'hint-confirm')).toBeHidden();
-        await expect(byTestId(page, 'hint-button')).toHaveText(`Hint (${4 - shown} left)`);
+        await expect(byTestId(page, 'hint-button')).toHaveText(hintLeft(4 - shown));
         expect(await hints(page)).toMatchObject({ revealed: shown, guide: 'off', visitAssisted: false });
       }
     });

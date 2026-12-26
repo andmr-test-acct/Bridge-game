@@ -94,7 +94,7 @@ export const INTROS: Intro[] = [
     introduces: ['material:masonry'],
     unlock: 'masonry',
     title: 'Stone',
-    text: "Strong when it's squeezed, weak when it's pulled. Build it so that every stone is pushed together.",
+    text: "Strong when it's squeezed, weak when it's stretched. Build it so that every stone is pushed together.",
     picture: picture(bar('M14 78A36 40 0 0 1 86 78', masonry.colour, 16) + '<path d="M14 78A36 40 0 0 1 86 78" stroke-width=16 stroke-dasharray="2 15"/>' + bar('M-4 20H104', road.colour)),
   },
 ];

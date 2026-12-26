@@ -13,6 +13,7 @@ import { byTestId, editor, useTestBuild } from '../../support/game';
 import { designM8, drawnOverlay, hints } from '../../support/hook-m08';
 import { confirmBody, confirmTitle, nextFrame, revealTo, storage } from '../../support/help';
 import { openApp, screen, startLevel } from '../../support/loop';
+import { hintLeft } from '../../support/hint-label'; // M23 revision (AC-M23-88)
 
 const build = useTestBuild();
 const dialog = (page: Page) => byTestId(page, 'hint-confirm');
@@ -59,7 +60,7 @@ test('AC-M8-04: revealing hint 3 asks first, with the exact text; Cancel, Esc an
     await nextFrame(page);
     expect(await drawnOverlay(page), how).toBeNull();
     await expect(byTestId(page, 'hint-panel').locator('[data-testid="hint-item"]'), how).toHaveCount(2);
-    await expect(byTestId(page, 'hint-button'), how).toHaveText('Hint (2 left)');
+    await expect(byTestId(page, 'hint-button'), how).toHaveText(hintLeft(2));
     expect(await screen(page), `${how}: still in Build`).toBe('build');
     expect(await designM8(page), `${how}: the design is untouched`).toEqual(d0);
     expect((await editor(page)).placing, `${how}: nothing placed`).toBeNull();

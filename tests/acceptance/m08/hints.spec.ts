@@ -23,6 +23,7 @@ import { openApp, passWithReference, startLevel } from '../../support/loop';
 import { startLevelById } from '../../support/level-by-id';
 import { RIVER_CROSSING } from '../../support/level-ids';
 import { frozenRiverJson, useFrozenRivers } from '../../support/m16-frozen-browser';
+import { hintLeft } from '../../support/hint-label'; // M23 revision (AC-M23-88)
 
 const build = useTestBuild();
 useFrozenRivers();
@@ -51,7 +52,7 @@ test('AC-M8-01: each press reveals exactly the next hint; the label counts down 
   expect(level.hints, 'fixture check: First crossing has hints (AC-M8-11)').toBeDefined();
   const [t1, t2] = level.hints!.text;
   const button = byTestId(page, 'hint-button');
-  await expect(button).toHaveText('Hint (4 left)');
+  await expect(button).toHaveText(hintLeft(4));
   await expect(button).toHaveAttribute('title', 'Next: Getting started');
   await expect(byTestId(page, 'hint-panel'), 'no panel before the first hint').toBeHidden();
   expect(await hints(page)).toMatchObject({ available: true, revealed: 0, texts: [], panelOpen: false, guide: 'off', visitAssisted: false });
@@ -60,14 +61,14 @@ test('AC-M8-01: each press reveals exactly the next hint; the label counts down 
   await expect(byTestId(page, 'hint-panel')).toBeVisible();
   await expect(items(page)).toHaveCount(1);
   await expectHint(page, 1, t1);
-  await expect(button).toHaveText('Hint (3 left)');
+  await expect(button).toHaveText(hintLeft(3));
   await expect(button).toHaveAttribute('title', 'Next: The core idea');
   expect(await hints(page)).toMatchObject({ revealed: 1, texts: [t1], panelOpen: true, guide: 'off' });
 
   await button.click();
   await expect(items(page)).toHaveCount(2);
   await expectHint(page, 2, t2);
-  await expect(button).toHaveText('Hint (2 left)');
+  await expect(button).toHaveText(hintLeft(2));
   await expect(button).toHaveAttribute('title', 'Next: Part of the solution');
   expect(await hints(page)).toMatchObject({ revealed: 2, texts: [t1, t2], guide: 'off' });
 
@@ -78,7 +79,7 @@ test('AC-M8-01: each press reveals exactly the next hint; the label counts down 
   expect(partial, 'fixture check: the first third, M1, M5, M6, M7 and M13 (AC-M8-11)').toEqual(['M1', 'M5', 'M6', 'M7', 'M13']);
   await expectHint(page, 3, partialLine(partial.length, level.reference.members.length));
   await expect(hintItem(page, 3).locator('[data-testid="hint-guide-partial"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(button).toHaveText('Hint (1 left)');
+  await expect(button).toHaveText(hintLeft(1));
   await expect(button).toHaveAttribute('title', 'Next: The full solution');
   expect(await hints(page), 'revealing hint 3 turns the partial guide on').toMatchObject({ revealed: 3, texts: [t1, t2], guide: 'partial', partialMembers: partial, partialSource: 'first-third' });
 
@@ -199,7 +200,7 @@ test('AC-M8-02: the count is kept per level after level select, another level, a
   await byTestId(page, 'levels-button').click();
   await startLevel(page, 1);
   expect((await hints(page)).revealed).toBe(2);
-  await expect(byTestId(page, 'hint-button')).toHaveText('Hint (2 left)');
+  await expect(byTestId(page, 'hint-button')).toHaveText(hintLeft(2));
 
   await passWithReference(page, 1);
   await byTestId(page, 'result-next').click();
@@ -216,7 +217,7 @@ test('AC-M8-02: the count is kept per level after level select, another level, a
   await byTestId(page, 'levels-button').click();
   await startLevel(page, 2);
   expect((await hints(page)).revealed).toBe(1);
-  await expect(byTestId(page, 'hint-button')).toHaveText('Hint (3 left)');
+  await expect(byTestId(page, 'hint-button')).toHaveText(hintLeft(3));
 });
 
 test('AC-M8-02: on a new visit, hints 1 and 2 show their text, hints 3 and 4 are collapsed, the guide is off and the visit isn’t assisted', async ({ page }) => {
@@ -300,6 +301,6 @@ test('AC-M8-02: on a custom level, revealed hints last until another level is lo
   expect(await hints(page)).toMatchObject({ available: false, revealed: 0 });
   await page.evaluate((l) => window.__bridgeTest!.loadLevel(l), helpLevel());
   expect(await hints(page)).toMatchObject({ available: true, revealed: 0, visitAssisted: false });
-  await expect(byTestId(page, 'hint-button')).toHaveText('Hint (4 left)');
+  await expect(byTestId(page, 'hint-button')).toHaveText(hintLeft(4));
   expect(await storage(page)).toEqual(before);
 });

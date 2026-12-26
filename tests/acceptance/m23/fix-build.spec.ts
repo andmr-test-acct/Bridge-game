@@ -11,6 +11,7 @@ import { contextOf, controlBoxes, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, right,
 import { FIX, listOf, triangles } from './support/fix';
 import { failOn, goTo, levelOf, openFix, pause, rowWords, said, wrong } from './support/fix-page';
 import { box, covers, cutOffIn, freeRect, inside, kNLabels, moving, openLevelAs, sceneBoxes, wait, watchLabels, words } from './support/page';
+import { hintLeft } from '../../support/hint-label'; // M23 revision (AC-M23-88)
 
 const build = useTestBuild();
 const STEEL = 'stronger-stuff';
@@ -28,7 +29,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
     // One device pixel to a CSS one, on the iPad too: the layout is the same, and it draws four times as fast.
     test.use({ ...contextOf(view), deviceScaleFactor: 1 });
 
-    test(`AC-M23-48: ${view.name}: after a second fall a card at the top centre keeps the tip, whole, covering nothing; "Got it" closes it`, async ({ page }) => {
+    test(`AC-M23-48: ${view.name}: after a second fall a card at the bottom centre keeps the tip, whole, covering nothing; "Got it" closes it`, async ({ page }) => {
       test.setTimeout(90_000);
       await watchLabels(page);
       // Everywhere: the longest, and level 4, which has the least room.
@@ -39,12 +40,12 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
         await pause(page, view);
         await press(page, view, 'fix-back');
         await expect(note(page), n.id).toBeVisible();
-        expect(await words(page, 'fix-note'), n.id).toBe(`${n.words.join(' ')} ${FIX.strip.ok}`);
+        expect((await words(page, 'fix-note')).replace('Select a piece ', ''), n.id).toBe(`${n.words.join(' ')} ${FIX.strip.ok}`); // M23 revision (AC-M23-85)
         expect(await cutOffIn(page, 'fix-note'), n.id).toEqual([]);
         const c = await box(page, 'fix-note');
         const free = await freeRect(page);
         expect(inside(c, free), `${n.id}: in the scene`).toBe(true);
-        expect(c.y - free.y, `${n.id}: at the top`).toBeLessThanOrEqual(16);
+        expect(view.size.height - c.y - c.height, `${n.id}: at the bottom`).toBeLessThanOrEqual(16); // M23 revision (AC-M23-84)
         expect(Math.abs(c.x + c.width / 2 - (free.x + free.width / 2)), `${n.id}: in the middle`).toBeLessThan(0.2 * free.width);
         // What a level's card may not hide (AC-M23-04).
         const scene = await sceneBoxes(page);
@@ -87,7 +88,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
         expect(await inView(), `${id}: hint 2 is in view`).toBe(true);
         await expect(byTestId(page, 'hint-confirm')).toBeHidden();
         await expect(note(page), id).toBeHidden();
-        await expect(byTestId(page, 'hint-button')).toHaveText('Hint (2 left)');
+        await expect(byTestId(page, 'hint-button')).toHaveText(hintLeft(2));
         expect(await hints(page)).toMatchObject({ revealed: 2 });
       }
       // Seen before, and the side panel folded: they're shown again.

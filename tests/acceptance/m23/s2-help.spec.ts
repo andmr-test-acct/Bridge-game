@@ -13,7 +13,7 @@ import { openApp, startLevel, useDesign } from '../../support/loop';
 import { expectTouchable } from '../../support/touch';
 import { kept, RIVER, savedRecord } from '../m17/support/engineer';
 import { focused, toResult } from '../m20/support/test-run';
-import { bottom, contextOf, controlBoxes, expectSame, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, right, type View } from '../m20/support/toolbar';
+import { hudBox, bottom, contextOf, controlBoxes, expectSame, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, right, type View } from '../m20/support/toolbar';
 import { box, cameraOf, cutOffIn, inside, moving, openLevelAs, outlined, seenKey, wait, words } from './support/page';
 import { FIXES, say, SLICE_2, WORDS } from './support/words';
 
@@ -27,7 +27,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
   test.describe(view.name, () => {
     test.use(contextOf(view));
 
-    test(`AC-M23-33: ${view.name}: Help is in row 1, first in the right-hand group, before Force Analysis; folding the panel leaves it there`, async ({ page }) => {
+    test(`AC-M23-33: ${view.name}: Help is in row 1, first in the right-hand group, before Hint; folding the panel leaves it there`, async ({ page }) => {
       await openLevelAs(page, build.url(), view, 'marsh');
       const help = byTestId(page, 'help-button');
       await expect(help).toHaveText(HELP.button);
@@ -35,11 +35,12 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
       await expect(page.locator('[data-testid=help-button]'), 'and nowhere else').toHaveCount(1);
       const base = await controlBoxes(page);
       const ids = Object.keys(base);
-      expect(ids.indexOf('help-button') + 1, 'just before Force Analysis in Tab order').toBe(ids.indexOf('analysis-toggle'));
-      const [h, view_, next] = [base['help-button'], base['grid-size'], base['analysis-toggle']];
+      // M23 revision (AC-M23-77; the user agreed 2026-12-25): Hint is between Help and Force Analysis, and the budget ends the group on the left.
+      expect(ids.slice(ids.indexOf('help-button')).slice(0, 3), 'in Tab order').toEqual(['help-button', 'hint-button', 'analysis-toggle']);
+      const [h, budget, next] = [base['help-button'], await hudBox(page), base['hint-button']];
       expect(Math.abs(h.y - next.y), 'the same row').toBeLessThanOrEqual(1);
-      expect(right(h), 'left of Force Analysis').toBeLessThanOrEqual(next.x);
-      expect(h.x - right(view_), 'a gap between the groups').toBeGreaterThanOrEqual(20);
+      expect(right(h), 'left of Hint').toBeLessThanOrEqual(next.x);
+      expect(h.x - right(budget), 'a gap between the groups').toBeGreaterThanOrEqual(20);
       if (view.touch) await expectTouchable(page, help);
       expect(await cutOffIn(page, 'help-button')).toEqual([]);
       await press(page, view, 'left-rail-toggle');
@@ -276,11 +277,11 @@ test.describe('laptop', () => {
     const met = new Set<string>();
     for (const id of ['first-crossing', RIVER, 'stone-arch']) {
       await openLevelAs(page, build.url(), LAPTOP, id, { seen: id });
-      const buttons = await page.locator('.toolbar button').evaluateAll((all) => all.map((e) => [e.getAttribute('data-testid') ?? '', e.textContent!.trim()]));
+      const buttons = await page.locator('.toolbar button').evaluateAll((all) => all.map((e) => [e.getAttribute('data-testid') ?? '', (e.getAttribute('aria-label') ?? e.textContent!).trim().replace(/(Hint)(?=\d)/, '$1 ')]));
       const others = buttons.filter(([test]) => !/^material-|^(levels-button|cancel-placement|help-button)$/.test(test));
       expect(others.length, 'fixture check').toBeGreaterThan(10);
       for (const [test, label] of others) {
-        // "Hint (4 left)", "Speed: Normal" and "View grid 0.5 m" start with their names.
+        // M23 revision (AC-M23-78): the dial's name is "Speed: Normal", for a screen reader. "Hint 4 left" and "View grid 0.5 m" start with their names.
         const name = names.find((n) => new RegExp(`^${n}(?![A-Za-z])`).test(label));
         expect(name, `${id}: Help says nothing about ${test}, "${label}"`).toBeDefined();
         met.add(name!);

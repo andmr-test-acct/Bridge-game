@@ -1,0 +1,85 @@
+/* Destroy it (S4). The scene shows through between the strip and the dock. */
+#ui .destroy {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.4;
+}
+#ui :is(.destroy, .destroy-editbar)[hidden], #ui .destroy [hidden] { display: none; }
+#ui .destroy > *, #ui .destroy-editbar { pointer-events: auto; }
+#ui :is(.destroy, .destroy-editbar) button { min-width: 44px; min-height: 44px; }
+#ui :is(.destroy, .destroy-editbar) :focus-visible { outline: 3px solid #6542ac; outline-offset: 2px; }
+.destroy-top, .destroy-dock, .destroy-dock > div, .destroy-actions, .destroy-replay, #ui .destroy-editbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.destroy-top, .destroy-dock {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  padding: 6px 12px;
+  background: var(--panel);
+  border-bottom: 2px solid var(--ink);
+}
+.destroy-tag { margin-right: auto; }
+.destroy-dock {
+  top: auto;
+  bottom: 0;
+  justify-content: center;
+  padding: 8px 12px;
+  border-width: 2px 0 0;
+}
+.destroy-status {
+  position: absolute;
+  top: 60px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
+  padding: 4px 12px;
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  font-weight: 600;
+}
+.destroy-replay { position: absolute; top: 60px; right: 12px; }
+.destroy-card, .destroy-why-card {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, calc(100% - 24px));
+  box-sizing: border-box;
+  padding: 14px 18px;
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+}
+.destroy-card h2, .destroy-why-card h2 { margin: 0; font-size: 22px; font-weight: 800; }
+.destroy-card p, .destroy-why-card p { margin: 6px 0 10px; }
+#ui .destroy-stamp { width: fit-content; color: #2e7d32; }
+@media (prefers-reduced-motion: no-preference) {
+  .destroy-stamp { animation: destroy-stamp 0.3s ease-out; }
+  @keyframes destroy-stamp { from { transform: scale(1.6); opacity: 0; } }
+}
+#ui .destroy-editbar { position: fixed; left: 12px; z-index: 5; }
+#ui .destroy-shelf {
+  position: absolute;
+  z-index: 1;
+  top: 60px;
+  left: 12px;
+  width: min(480px, calc(100% - 24px));
+  max-height: calc(100% - 80px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+}
+.destroy-shelf h2, .destroy-shelf p { margin: 0 0 8px; font-size: 16px; }
+#ui .destroy-shelf button { display: block; width: 100%; margin-bottom: 8px; text-align: left; overflow-wrap: anywhere; }

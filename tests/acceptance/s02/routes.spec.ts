@@ -34,6 +34,8 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
       await expect(opening).toBeHidden();
       await expect(free(page)).toHaveAccessibleName(/^Free build\b/);
       await expect(remix(page)).toBeVisible();
+      // Revised 2026-12-26 (S4: third Sandbox choice; the user agreed)
+      await expect(page.getByTestId('sandbox-destroy')).toHaveAccessibleName(/^Destroy it\b/);
       await expect(yours(page)).toBeVisible();
       await expect(sandbox(page)).toContainText(/unlimited|no (spending )?limit|no budget/i);
       await expect(sandbox(page)).toContainText(/campaign.*(?:alone|unchanged|safe)|(?:won.t|never|without|doesn.t).*campaign/i);
@@ -159,6 +161,13 @@ test('AC-S2-04: identify twins, open in two taps and manage the chosen ID to the
   await boot(page, build.url(), seed(twins), cleared);
   await list(page);
   await expect(yours(page)).toBeVisible();
+  // Revised 2026-12-26 (S4: Your remixes follows all three choices; the user agreed)
+  const heading = (await yours(page).boundingBox())!;
+  for (const choice of [free(page), remix(page), page.getByTestId('sandbox-destroy')]) {
+    await expect(choice).toBeVisible();
+    const box = (await choice.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(heading.y);
+  }
   await expect(sandbox(page)).toContainText('Most recently changed first');
   await expect(sandbox(page)).not.toContainText(/\bs[12]\b/);
   await expect(sandbox(page).locator('img, picture, canvas')).toHaveCount(0);

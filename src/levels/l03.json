@@ -1303,7 +1303,7 @@
       "A pier in the middle is the dearest. One in the shallows costs much less, but it leaves one long side. Make the top of the long side stronger."
     ],
     "why": [
-      "The shorter the gap between supports, the less the bridge is squeezed along the top and pulled along the bottom.",
+      "The shorter the gap between supports, the less the bridge is squeezed along the top and stretched along the bottom.",
       "The top is squeezed hardest over the longest gap. All in wood with no pier, the worst piece is at 196% of what it can hold."
     ]
   },

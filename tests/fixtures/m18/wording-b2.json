@@ -4,11 +4,11 @@
     "stone-arch": {
       "hints": {
         "text": [
-          "Build a curved stone arch from one low support to the other, mostly under the road. Stone is strong when squeezed but weak when pulled. The road may rise a little in the middle.",
+          "Build a curved stone arch from one low support to the other, mostly under the road. Stone is strong when squeezed but weak when stretched. The road may rise a little in the middle.",
           "Start the arch 1.5 m out from each low support and 1 m higher, then rise gently to the road in the middle. Stand short stone posts on it. Near each bank, add a sloping stone piece in each gap. If one snaps, slope it the other way."
         ],
         "why": [
-          "A curve turns the car's weight into a squeeze that runs down into the supports. A flat stone frame gets pulled instead, and snaps.",
+          "A curve turns the car's weight into a squeeze that runs down into the supports. A flat stone frame gets stretched instead, and snaps.",
           "The posts carry the road down to the arch. The sloping pieces stop it folding. On a real bridge, stone packed above the arch does that job."
         ]
       }
@@ -21,7 +21,7 @@
         ],
         "why": [
           "Piers cut one long gap into short ones. A single arch here is so flat that it gives way under its own weight.",
-          "A four-sided gap can fold, and stone snaps when pulled. One sloping piece in each gap isn't enough, so cross two."
+          "A four-sided gap can fold, and stone snaps when stretched. One sloping piece in each gap isn't enough, so cross two."
         ]
       }
     },
@@ -32,18 +32,18 @@
           "Build steel triangles above and below the road, about 2.5 m each way, with a row of steel along the top and another along the bottom. Don't use the road as the bottom: it gets pulled apart."
         ],
         "why": [
-          "The further apart the top and bottom of a bridge, the less they are squeezed and pulled. This frame of triangles is called a truss.",
-          "The bottom of a bridge is pulled. With 3 m of triangles above and the road as the bottom, the road is asked for 258% of what it can hold."
+          "The further apart the top and bottom of a bridge, the less they are squeezed and stretched. This frame of triangles is called a truss.",
+          "The bottom of a bridge is stretched. With 3 m of triangles above and the road as the bottom, the road is asked for 258% of what it can hold."
         ]
       },
       "description": "Carry the whole train: a locomotive and two wagons.",
-      "why": "A train is long and heavy, so this bridge has to be tall. The further apart its top and bottom, the less they are squeezed and pulled.",
+      "why": "A train is long and heavy, so this bridge has to be tall. The further apart its top and bottom, the less they are squeezed and stretched.",
       "card": {
         "name": "Hayden Railroad Bridge",
         "place": "Springfield, Oregon, USA",
         "year": "built 1882",
         "span": "wrought-iron through truss",
-        "why": "A frame of triangles saves weight: each piece is only squeezed or pulled.",
+        "why": "A frame of triangles saves weight: each piece is only squeezed or stretched.",
         "more": [
           "Bollman Truss Railroad Bridge, USA"
         ],

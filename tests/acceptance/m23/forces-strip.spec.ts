@@ -14,6 +14,7 @@ import { bottom, contextOf, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, type View } 
 import { triangles } from './support/fix';
 import { fixMarks, levelOf, pause, wrong } from './support/fix-page';
 import { bridgeBoxes, cutOff, forces, mouseAway, onPiece, openAsNew, openCustom, openForces, openFromTest, pickPiece, said, show, strip, whiteIn } from './support/forces-page';
+import { roundPiece } from './support/toolbar-page'; // M23 revision (AC-M23-81)
 import { fill, HUNG, HUNG_LEVEL, W } from './support/forces-words';
 import { box, cameraOf, covers, inside } from './support/page';
 
@@ -213,7 +214,7 @@ test.describe('laptop', () => {
     await expect(byTestId(page, 'forces-title')).toHaveText(W.hard.none.title);
   });
 
-  test('AC-M23-65: by mouse, pointing shows a piece in the strip and leaving empties it; a press keeps it, with Where’s outline round it', async ({ page }) => {
+  test('AC-M23-65: by mouse, pointing shows a piece in the strip and leaving empties it; a press keeps it, with a purple outline round it', async ({ page }) => {
     await openForces(page, build.url(), LAPTOP, STEEL, wood);
     await mouseAway(page);
     expect(await said(page)).toEqual([W.hard.none.title, W.hard.none.mouse]);
@@ -233,12 +234,8 @@ test.describe('laptop', () => {
     await expect(byTestId(page, 'forces-title')).toHaveText(title('M18'));
     for (const which of ['hard', 'pull'] as const) {
       await show(page, LAPTOP, which);
-      const marks = await fixMarks(page);
-      expect(marks.map(({ kind, id }) => ({ kind, id })), which).toEqual([{ kind: 'member', id: 'M18' }]);
-      const piece = (await drawnStructure(page)).members.find((m) => m.id === 'M18')!;
-      expect(Math.hypot(marks[0].from.x - piece.from.x, marks[0].from.y - piece.from.y)).toBeLessThan(1);
-      const [r, g, b] = [1, 3, 5].map((i) => parseInt(marks[0].colour.slice(i, i + 2), 16));
-      expect([r > 1.5 * g && g > b && r < 210, marks[0].edge], 'dark orange, with a white edge').toEqual([true, '#ffffff']);
+      // M23 revision (AC-M23-81; the user agreed 2026-12-25): purple with a white edge; dark orange is only for what went wrong, in Where.
+      expect(await roundPiece(page, 'M18'), which).toEqual({ purple: true, white: true, close: true, orange: false });
     }
     await expect(byTestId(page, 'member-tooltip'), 'no tooltip with kN').toBeHidden();
     expect(await page.evaluate(() => [window.__bridgeTest!.getDrawnArrows().length, window.__bridgeTest!.getDrawnLabels().length])).toEqual([0, 0]);
@@ -317,7 +314,7 @@ test.describe('laptop', () => {
     expect(await edge()).toBe('solid');
     await expect(byTestId(page, 'forces-title')).toHaveText(W.hard.broke[0]);
     await expect(byTestId(page, 'forces-text')).toHaveText(fill(W.hard.broke[1], { how: 'squeezed', vehicle: 'car' }));
-    expect((await fixMarks(page)).map((m) => m.id)).toEqual(['M18']);
+    expect(await roundPiece(page, 'M18'), 'M23 revision (AC-M23-81)').toMatchObject({ purple: true, orange: false });
     await press(page, LAPTOP, 'material-steel');
     await expect(tag).toHaveText(W.source.estimate);
     expect(await edge()).toBe('dashed');
@@ -353,7 +350,7 @@ test.describe('laptop', () => {
     const u = (await forces(page))!.share!;
     expect((await said(page))[0]).toBe(fill(W.hard.piece, { n: Math.round(100 * u) }));
     expect(await fillOf()).not.toBe(colour);
-    expect((await fixMarks(page)).map((m) => m.id)).toEqual(['M18']);
+    expect(await roundPiece(page, 'M18'), 'M23 revision (AC-M23-81)').toMatchObject({ purple: true, orange: false });
   });
 
   test('AC-M23-70: a bridge that can move: the message, no scale, key, tag or vehicle, and the other two views off; mended, your view is back', async ({ page }) => {
@@ -404,7 +401,7 @@ test.describe('iPad', () => {
       await pickPiece(page, IPAD_VIEW, id);
       const u = (await forces(page))!.share!;
       expect((await said(page))[0]).toBe(fill(W.hard.piece, { n: Math.round(100 * u) }));
-      expect((await fixMarks(page)).map((m) => m.id)).toEqual([id]);
+      expect(await roundPiece(page, id), 'M23 revision (AC-M23-81)').toMatchObject({ purple: true, orange: false });
     }
     await expect(byTestId(page, 'member-tooltip')).toBeHidden();
   });

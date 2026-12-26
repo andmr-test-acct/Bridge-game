@@ -81,7 +81,7 @@ describe('failureLine: the player’s sentence', () => {
 
   it('says which part of the bridge gave way, and how', () => {
     expect(line({})).toBe('The top of your bridge was squeezed too hard and gave way.');
-    expect(line({ memberId: 'M13', material: 'steel', mode: 'tension' })).toBe('One of the slanted pieces was pulled too hard and snapped.');
+    expect(line({ memberId: 'M13', material: 'steel', mode: 'tension' })).toBe('One of the slanted pieces was stretched too far and snapped.');
     expect(line({ memberId: 'D', material: 'road', mode: 'compression' })).toBe('The road was squeezed too hard and gave way.');
   });
 

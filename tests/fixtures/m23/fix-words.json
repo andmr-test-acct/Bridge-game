@@ -3,7 +3,7 @@
   "more": { "where": "Show me where", "hint": "Show me a hint", "nextHint": "Show me the next hint", "hints": "See my hints again", "forces": "Open Force Analysis", "physics": "The physics", "again": "Play again" },
   "guide": "Close! Press Help me fix it to see what to try.",
   "rows": {
-    "piece": ["{line}", "What could make it stronger there?", "Make it stronger there", "Try {list}."],
+    "piece": ["{line}", "What could make it stronger there?", "Make the weak spot stronger", "Try {list}."],
     "road": ["{line}", "What could take some of the load off it?", "Take some of the load off it", "Try {list}."],
     "support": ["{line}", "What else could help hold your bridge up?", "Share the load", "Look for more supports to build from."],
     "stonePulled": ["{line}", "What shape would squeeze every stone?", "Try an arch", "Its curve squeezes every stone."],
@@ -24,7 +24,7 @@
   },
   "noSupport": "Try a lighter bridge.",
   "list": { "stronger": "a stronger material", "taller": "a taller bridge", "support": "more support", "none": "a different shape" },
-  "budget": { "title": "It holds! Now make it cheaper", "cheaper": "Try cheaper materials, or fewer pieces.", "fewer": "Try fewer pieces." },
+  "budget": { "title": "It holds! Now make it cheaper", "cheaper": "Try cheaper materials, fewer pieces or a different shape.", "fewer": "Try a different shape, or fewer pieces." },
   "where": {
     "piece": ["This piece gave way", "It's marked on your bridge. Force Analysis shows how hard the others work."],
     "slack": ["A cable went slack, then this piece gave way", "It's marked on your bridge. Force Analysis shows how hard the others work."],
@@ -37,7 +37,7 @@
   "why": {
     "buckling": "A long piece bends when it's squeezed",
     "generic": "Every piece has a limit",
-    "bottom-chord-tension": "A bridge is pulled hardest along the bottom",
+    "bottom-chord-tension": "A bridge is stretched hardest along the bottom",
     "deck-overload": "The road was doing too much",
     "anchor-pullout": "Soft ground can only hold so much",
     "cable-slack-collapse": "A cable can pull, but not push",
@@ -45,7 +45,7 @@
     "mechanism/stone": "Squares fold, triangles don't",
     "mechanism/bare-road": "Road pieces swing where they join",
     "mechanism/loose-tops": "The road's joints work like hinges",
-    "generic/stone-pulled": "Stone is weak when it's pulled",
+    "generic/stone-pulled": "Stone is weak when it's stretched",
     "generic/stone-crushed": "Every stone has a limit",
     "vehicle-left-road/gap": "Wheels need road all the way",
     "vehicle-left-road/road-end": "Wheels need road all the way",
@@ -56,6 +56,7 @@
     "vehicle-stalled/stuck": "Wheels need a smooth road",
     "timeout": "The traffic has to cross in time"
   },
+  "whyShape": ["A better shape costs less", "One that shares the load well needs less material."],
   "whyBudget": ["Stronger pieces cost more", "Use them only where a piece works hard. Something cheaper is enough for the rest."],
   "rewatch": { "broke": "Watch the moment it broke", "happened": "Watch what happened", "text": "In slow motion, from just before." }
 }

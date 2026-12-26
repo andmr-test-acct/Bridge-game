@@ -1,5 +1,13 @@
 # Build sessions: how the work is split
 
+## S4, Destroy it: built on `claude/s3-build-a`, on `main` 207a7db, with the new toolbar and cards (2026-12-26); the coordinator opens the PR
+- **Read:** `docs/acceptance/S4-destroy-it.md`, and the coordinator's prompt (`docs/sandbox/S4-build-prompt.md` on `claude/modest-babbage-mbzc29`).
+- **Built:** all of it. `disaster-run.ts` is the run and its endings; `destroy-room.ts` says which view shows and hands the run to the drawing as `game.test` and `game.replay`; `destroy.ts` and `destroy.css` are the screen; the words are in `destroy-words.ts`. In Edit, `startTest()` shakes instead, and the toolbar's Test reads "Shake it!" without its icon, so it keeps its size.
+- **For S6:** `game.place` is the bridge on show while `game.screen` is `'destroy'`, and `game.navigate('destroy', place)` opens one. `game.destroy` is the room.
+- **Size:** +20,450 over `main`'s 486,958; the limit is 20,500 (AC-S4-10, revised 2026-12-26). `sh tests/acceptance/s04/compare-size.sh`. A tightening pass comes after the play-test.
+- **Left:** the user's play-test (AC-S4-11), so S4 is `in-progress` with AC-S4-01 to 10 built.
+- **Checked on the code of 23e522b (2026-12-26):** M4, M7, M14, M18, M20, M22, M23, S1 to S3, end-to-end, determinism in Chromium, calibrate-check and lessons all pass (S1's AC-S1-30 with its later test fix).
+
 ## S3 PR B, replay and drawing: built on `claude/s3-build-a` (2026-12-26), on `main` with PR A in it; the sandbox coordinator opens the PR
 - **What:** AC-S3-08 and 09. Each frame of a run with events records the ground (`EventMoment`, `frame.ts`); `event-history.ts` keeps the last 20 s and the first break; `ground-shift.ts` gives the moved camera that the banks, bridge and vehicles are drawn through. `app.ts` changes by two lines, in their own commit.
 - **The ground is drawn moving 4 times its real distance** (`DRAWN_TIMES` in `quake.ts`), close to the trial's look; the physics isn't affected.

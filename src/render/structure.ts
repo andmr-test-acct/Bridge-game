@@ -116,7 +116,7 @@ export const PIER_WATER_ALPHA = 0.6;
 export const ERASE_ALPHA = 0.35;
 export const ERASE_DASH = [5, 4];
 export const INVALID_COLOUR = '#d32f2f';
-export const SELECTION_COLOUR = '#ffb300';
+export const SELECTION_COLOUR = '#5a2d82';
 /** The fraction of a broken member left hanging from each end. */
 export const STUB_FRACTION = 0.22;
 export const DANGER_HALO = { colour: '#e53935', alpha: 0.35 } as const;

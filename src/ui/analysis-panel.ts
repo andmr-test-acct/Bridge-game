@@ -133,6 +133,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   strip.append(head, simple, all, said);
   root.append(strip);
   let keyFor = '';
+  let qualified = false;
   const updateStrip = () => {
     const f = view().forces();
     strip.hidden = !f;
@@ -152,8 +153,18 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     simple.hidden = full;
     all.hidden = !detailed;
     source.hidden = f.moving;
-    source.style.borderStyle = f.source === 'test' ? 'solid' : 'dashed';
-    setText(source, f.source === 'test' ? W.test : W.estimate);
+    const recorded = f.source === 'test' || f.source === 'disaster';
+    source.style.borderStyle = recorded ? 'solid' : 'dashed';
+    const leavesOut = !!game.destroy && !recorded;
+    setText(source, leavesOut ? W.leavesOut[0] : W[f.source ?? 'estimate']);
+    if (leavesOut) {
+      source.setAttribute('role', 'note'); // so that it can have a name of its own
+      source.setAttribute('aria-label', W.leavesOut[1]);
+    } else if (qualified) {
+      source.removeAttribute('role');
+      source.removeAttribute('aria-label');
+    }
+    qualified = leavesOut;
     setText(title, f.title);
     if (words.innerHTML !== f.text) words.innerHTML = f.text;
     const hard = f.view === 'hard';

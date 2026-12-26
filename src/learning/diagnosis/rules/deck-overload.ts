@@ -15,7 +15,7 @@ export const deckOverload: Rule = {
   card: (ctx) => ({
     title: 'The road was doing too much',
     what: failureWhat(ctx),
-    why: `The road was helping to hold the bridge up, and it was pulled or pushed harder than it can take. The longer the stretch between supports, and the flatter the bridge beside it, the harder the road has to work.`,
+    why: `The road was helping to hold the bridge up, and it was stretched or squeezed harder than it can take. The longer the stretch between supports, and the flatter the bridge beside it, the harder the road has to work.`,
     physics: 'The road carries part of the bridge\'s pull between its supports, and a chord\'s force grows with the span and shrinks with depth: chord force ≈ bending moment ÷ depth. A long stretch of road with little truss depth beside it takes a big force. When that passes what the road can take, the road member fails.',
   }),
   seeIt: (ctx) => memberTarget(ctx, ctx.result.failure!.memberId!),

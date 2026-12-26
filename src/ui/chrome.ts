@@ -23,7 +23,7 @@ export const CHROME = {
 
 export type IconName =
   | 'menu' | 'close' | 'play' | 'pause' | 'stop' | 'step-back' | 'step-forward' | 'mark-prev' | 'mark-next' | 'warning'
-  | 'replay' | 'eraser' | 'arrow-left' | 'arrow-right' | 'chevron-down' | 'chevron-right' | 'chevron-left' | 'lock' | 'star-half' | 'undo' | 'redo' | 'fit';
+  | 'replay' | 'eraser' | 'arrow-left' | 'arrow-right' | 'chevron-down' | 'chevron-right' | 'chevron-left' | 'lock' | 'star-half' | 'undo' | 'redo' | 'fit' | 'pencil' | 'cursor' | 'help' | 'bulb' | 'forces' | 'gauge' | 'road' | 'mirror';
 
 /** Each icon's path data on a 24-unit grid; strokes only. */
 export const ICONS: Record<IconName, string> = {
@@ -47,6 +47,14 @@ export const ICONS: Record<IconName, string> = {
   undo: 'M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-4',
   redo: 'M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h4',
   fit: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  pencil: 'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4',
+  cursor: 'M5 3l14 8-6 2-3 6z',
+  help: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9 9.5a3 3 0 1 1 4 2.8c-.7.3-1 .8-1 1.7M12 17v.01',
+  bulb: 'M9 17c0-3-3-4-3-8a6 6 0 0 1 12 0c0 4-3 5-3 8zM10 21h4',
+  forces: 'M2 19h20L17 9H7zM7 9l5 10 5-10M12 2v5M10 5l2 2 2-2',
+  gauge: 'M4 18a9 9 0 1 1 16 0zM12 14l4-5',
+  road: 'M8 4L4 20M16 4l4 16M12 4v3M12 11v3M12 18v2',
+  mirror: 'M12 3v18M9 7v10H3zM15 7v10h6z',
   eraser: 'M8 21l-5-6L14 3l7 7-9 11zM8 9l7 7M12 21h9',
   'star-half': 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1-4.4-4.3 6.1-.9zM12 3v14',
 };
@@ -58,6 +66,14 @@ export const CONTROL_ICONS: Record<string, IconName> = {
   redo: 'redo',
   'fit-view': 'fit',
   'tool-erase': 'eraser',
+  'tool-build': 'pencil',
+  'tool-select': 'cursor',
+  'help-button': 'help',
+  'hint-button': 'bulb',
+  'analysis-toggle': 'forces',
+  'test-speed': 'gauge',
+  'lay-road': 'road',
+  'mirror-toggle': 'mirror',
   'cancel-placement': 'close',
   'compare-close': 'close',
   'fix-close': 'close',
@@ -85,7 +101,7 @@ export const ICON_PX = { toolbar: 14, other: 16 } as const;
 export const ICON_GAP_PX = 4;
 
 /** The icon goes after the words on these (a "next" or "more" control). */
-const AFTER = new Set(['replay-step-forward', 'replay-next-mark', 'result-next', 'hint-more']);
+const AFTER = new Set(['test-speed', 'replay-step-forward', 'replay-next-mark', 'result-next', 'hint-more']);
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
