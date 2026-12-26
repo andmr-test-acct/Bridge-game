@@ -78,7 +78,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - **closest** is the unbroken piece with the highest share of its capacity at any frame while the ground was shaking, with that frame.
   - A bridge that breaks under its own weight once the shake starts ends the same way. Its words come from S3 ("during the earthquake").
   - *Probed 2026-12-25* (as AC-S4-03):
-    - Starter at Severe ends **fell**: 14 pieces broken 1.4 s after the cut, 19 by 3 s, the last at 6.16 s, so the run ends at about 7.7 s with **19 of 24 broken, no supports loose**. The test reads the count from the run, not this number.
+    - Starter at Severe ends **fell**: 14 pieces broken 1.4 s after the cut, 19 by 3 s, the last at 6.16 s, so the run ends at about 7.7 s with **19 of 24 broken, no supports loose**. The test reads the count from the run, not this number. *Revised 2026-12-26 (the starter's roller runs off its bearing as it falls, so the card says "1 support came loose"; shown truthfully; the user agreed).*
     - Starter at Strong ends **held**: the car finished crossing at 5.52 s (during the shake), then 11.73 s, so held is judged at about 11.7 s. Closest call: **the road (M5) at 94%**, 3.62 s.
     - Starter at Extreme, traffic off: **held**, not held-extreme (closest call 99%). This is why question 3 matters.
     - First crossing's reference at Strong, Severe and Extreme: **held / held / held-extreme**, closest call 39%, 43% and 47%; crossings finish at 4.17 s and 9.03 s at Extreme.
