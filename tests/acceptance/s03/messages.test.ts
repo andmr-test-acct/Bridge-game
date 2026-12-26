@@ -152,3 +152,10 @@ describe('AC-S3-06', () => {
     expect(diagnose({ level: f.level, design: f.design, result: withEvent(result, true), vehicles }).rule).not.toBe('cable-slack-collapse');
   });
 });
+
+// Revised 2026-12-26 (S5: kind determines event words; the user agreed)
+it('AC-S3-06: diagnosis names the disaster that caused the break', () => {
+  const d = card(failed({}, { ...cause(true), kind: 'monster' } as unknown as EventCause));
+  expect(d.card.what).toContain("during the monster's visit");
+  expect(d.card.why).toContain('The monster thumped the road');
+});
