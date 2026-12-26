@@ -3,7 +3,7 @@
 Paste the block below into a fresh Codex session.
 
 ```text
-You are the sandbox TESTS session for S8, the monster truck. Write failing tests for AC-S8-01 to AC-S8-07 (the manual check is a checklist only). The user approved the criteria on 2026-12-26; take them from commit 02428506f0e038823e2f07944fcadc63aff4b7bf on branch claude/modest-babbage-mbzc29. This session writes tests only.
+You are the sandbox TESTS session for S8, the monster truck. Write failing tests for AC-S8-01 to AC-S8-07 (AC-S8-07 is manual: write its checklist only). The user approved the criteria on 2026-12-26; take them from commit 02428506f0e038823e2f07944fcadc63aff4b7bf on branch claude/modest-babbage-mbzc29. This session writes tests only.
 
 Setup
 - Wait until andmr-test-acct/Bridge-game#139 (the S5 tests) is merged, then git fetch origin main codex/toolbar-build claude/modest-babbage-mbzc29. Create codex/s8-tests from the latest origin/main and record the starting SHA. If #140 (the toolbar) has merged too, so much the better.
@@ -26,7 +26,7 @@ Scope
 - The picker label fit (condition f) needs the new toolbar. If #140 isn't on main yet, run that browser test in a throwaway copy with origin/codex/toolbar-build merged in, and say so. The test accepts either the full label, if it fits, or "M. Truck (8.2 t)".
 - The colour test (AC-S8-05): the same rules as AC-M14-09 for this truck (18 against reserved colours, 15 against building feedback, 20 against other vehicles, the train included), with the colour-blind simulations.
 - Browser tests use the fake clock (tests/support/clock.ts) and deviceScaleFactor 1. Cap slow tests.
-- Size (AC-S8-07): 1,500 bytes over the merge base, following AC-S3-10's method.
+- Size (AC-S8-06): 1,500 bytes over the merge base, following AC-S3-10's method.
 
 Writing the tests
 - One test per check, each titled with its full criterion ID and the behaviour.
