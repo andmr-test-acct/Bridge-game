@@ -29,13 +29,14 @@ async function testOutcome(page: Page): Promise<SimInfo> {
   return s;
 }
 
-test('AC-M5-20: the sandbox picker offers five choices, starting on the car', async ({ page }) => {
+// Revised 2026-12-26 (S8: offer the monster truck after Heavy truck; the user agreed)
+test('AC-M5-20: the sandbox picker offers six choices, starting on the car', async ({ page }) => {
   await open(page, 'wood');
   await expect(picker(page)).toBeVisible();
   await expect(picker(page)).toHaveValue('car');
   const options = await picker(page).locator('option').evaluateAll((os) => os.map((o) => ({ value: (o as HTMLOptionElement).value, text: o.textContent })));
-  expect(options.map((o) => o.value)).toEqual(['car', 'truck', 'heavy-truck', 'truck-convoy', 'train']); // M18b2 revision
-  expect(options.map((o) => o.text)).toEqual([expect.stringMatching(/Car.*1\.2 t/), expect.stringMatching(/Truck.*3\.6 t/), expect.stringMatching(/Heavy truck.*7\.2 t/), expect.stringMatching(/Two trucks/), 'Train (28.0 t)']); // M18b2 revision
+  expect(options.map((o) => o.value)).toEqual(['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy', 'train']); // M18b2 revision
+  expect(options.map((o) => o.text)).toEqual([expect.stringMatching(/Car.*1\.2 t/), expect.stringMatching(/Truck.*3\.6 t/), expect.stringMatching(/Heavy truck.*7\.2 t/), 'Monster truck (8.2 t)', expect.stringMatching(/Two trucks/), 'Train (28.0 t)']); // M18b2 revision
 });
 
 test('AC-M5-20: Test drives the chosen vehicle: on wood the car crosses and the truck breaks it', async ({ page }) => {

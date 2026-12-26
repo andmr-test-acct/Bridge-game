@@ -65,6 +65,7 @@
 ## Choosing the vehicle in the sandbox (added 2026-11-20, from play-testing)
 The sandbox lets you choose which vehicle to test with. In real levels (M6 onwards) the level decides. A level turns the picker on with `"vehicleChoice": true`; only the sandbox does so for now. The picker's test ID is `vehicle-picker`, and its options are `car`, `truck`, `heavy-truck` and `truck-convoy` (two trucks).
 - **AC-M5-20** `[Browser]` (§7.2). **The picker drives Test mode.**
+  - *Revised 2026-12-26 (S8: the monster truck; applies from the S8 build, whose tests are in `tests/s8-updates/`; the user agreed)*: The sandbox picker offers six choices: Car, Truck, Heavy truck, Monster truck (8.2 t), Two trucks, Train. It still starts on the car.
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* "Reset" now reads "Back to build", and the picker isn't shown during a test (AC-M20-28).
   - In the sandbox, a **Vehicle** picker offers Car (1.2 t), Truck (3.6 t), Heavy truck (7.2 t) and Two trucks (a convoy). It starts on the car.
   - **Test** drives the chosen vehicles. `getSim()` lists them in order: `["truck"]`, or `["truck", "truck"]` for the convoy, 3 m apart as in AC-M5-12.

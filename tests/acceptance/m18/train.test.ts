@@ -44,11 +44,12 @@ const entries = () => {
 };
 
 describe('AC-M18-22: the locomotive and the wagon', () => {
+  // Revised 2026-12-26 (S8: append the monster truck after the wagon; the user agreed)
   it('AC-M18-22: the two entries are exactly as agreed (12 t and 8 t, four axles at 0, 1.5, 6.5 and 8 m, 25% each), appended to VEHICLE_IDS; ROAD_VEHICLE_IDS keeps the three road ones', () => {
     entries();
     expect(all().locomotive).toEqual({ id: 'locomotive', name: 'Locomotive', mass: 12000, axles });
     expect(all().wagon).toEqual({ id: 'wagon', name: 'Wagon', mass: 8000, axles });
-    expect([...api.VEHICLE_IDS]).toEqual(['car', 'truck', 'heavy-truck', 'locomotive', 'wagon']);
+    expect([...api.VEHICLE_IDS]).toEqual(['car', 'truck', 'heavy-truck', 'locomotive', 'wagon', 'monster-truck']);
     expect([...(api.ROAD_VEHICLE_IDS ?? [])]).toEqual(['car', 'truck', 'heavy-truck']);
     for (const v of [all().locomotive, all().wagon]) {
       expect(v.axles.reduce((s, a) => s + a.share, 0)).toBeCloseTo(1, 12);
@@ -202,9 +203,10 @@ describe('AC-M18-23: "the train" in the result, the banner, the margin message a
     for (const c of [wrong, short]) expect(`${c.title} ${c.what}`).not.toMatch(/locomotive|wagon|\bvehicle's\b/i);
   });
 
+  // Revised 2026-12-26 (S8: add the monster truck and keep Train last; the user agreed)
   it('AC-M18-23: the sandbox’s choices end with "Train (28.0 t)": locomotive, wagon, wagon; a lone locomotive or wagon is no choice', () => {
     entries();
-    expect([...api.VEHICLE_CHOICES]).toEqual(['car', 'truck', 'heavy-truck', 'truck-convoy', 'train']);
+    expect([...api.VEHICLE_CHOICES]).toEqual(['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy', 'train']);
     expect(api.choiceVehicles('train')).toEqual(TRAIN);
     expect(api.vehicleChoiceLabel('train')).toBe('Train (28.0 t)');
     expect(api.vehicleChoiceOf(TRAIN)).toBe('train');
