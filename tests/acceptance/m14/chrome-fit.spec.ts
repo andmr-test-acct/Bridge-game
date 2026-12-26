@@ -106,11 +106,13 @@ for (const vp of VIEWPORTS) {
           checked++;
           expect(f.overflowX, `${state}: ${f.testid ?? f.text} content overflows its box by ${f.overflowX} px`).toBeLessThanOrEqual(0.5);
         }
-        const [bar] = await factsOf(page, '[data-testid="analysis-bar"]');
-        if (bar) {
-          expect(bar.rect.height, `${state}: Force Analysis's bar`).toBeLessThanOrEqual(72);
-          if (state === 'fa-unstable') expect(bar.rect.height, 'the unstable bar is the warning and not much more (probed 54.4 px)').toBeLessThanOrEqual(56);
-        }
+        // M23 revision (AC-M23-64; the user agreed): the bar only in the compare view, and Force Analysis's strip at most 200 px.
+        const [bar] = await factsOf(page, '[data-testid="analysis-bar"]:not([data-testid="forces-panel"] *)');
+        if (state === 'compare') expect(bar, 'the compare view has the bar').toBeTruthy();
+        if (bar) expect(bar.rect.height, `${state}: Force Analysis's bar`).toBeLessThanOrEqual(72);
+        const [strip] = await factsOf(page, '[data-testid="forces-panel"]');
+        if (state.startsWith('fa-')) expect(strip, `${state}: the strip`).toBeTruthy();
+        if (strip) expect(strip.rect.height, `${state}: Force Analysis's strip`).toBeLessThanOrEqual(200.5);
         if (['result-pass', 'result-fail', 'replay', 'replay-fail', 'fix'].includes(state)) { // M23 revision
           const id = state.startsWith('replay') ? 'replay-bar' : state === 'fix' ? 'fix-panel' : 'result-panel'; // M23 revision
           const [p] = await factsOf(page, `[data-testid="${id}"]`);

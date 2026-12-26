@@ -23,7 +23,9 @@ test('WF-02: analyse while building', async ({ page }) => {
   // Open Force Analysis: a straight deck between two pins can't carry a load at mid-span.
   await byTestId(page, 'analysis-toggle').click();
   await page.selectOption('[data-testid="load-case"]', 'self-weight'); // it opens on Worst case (AC-M5-27)
-  await expect(byTestId(page, 'analysis-message')).toHaveText("This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.");
+  // M23 revision (AC-M23-70; the user agreed): the strip's own message.
+  await expect(byTestId(page, 'forces-title')).toHaveText('This bridge can move, so nothing can be measured yet');
+  await expect(byTestId(page, 'forces-text')).toHaveText('The ringed joint is free to swing. Triangles stop a bridge from moving.');
   expect((await analysis(page)).freeJoints).toHaveLength(1);
 
   // Add a king post with the analysis open; it re-analyses as we build.
@@ -31,7 +33,7 @@ test('WF-02: analyse while building', async ({ page }) => {
   await placeMember(page, { x: 0, y: 0 }, { x: 2, y: 2 });
   await placeMember(page, { x: 2, y: 2 }, { x: 4, y: 0 });
   await placeMember(page, { x: 2, y: 0 }, { x: 2, y: 2 });
-  await expect(byTestId(page, 'analysis-message')).toBeHidden();
+  await expect(byTestId(page, 'forces-title')).toBeHidden(); // M23 revision
   let a = await analysis(page);
   expect(a.stable).toBe(true);
   expect(a.members).toHaveLength(5);

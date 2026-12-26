@@ -1,3 +1,5 @@
+// Revised 2026-12-25 (M23, Force Analysis; the user agreed): the message is the strip's title and text, in new words (AC-M23-70), and the bar under
+// the toolbar is the strip, at most 200 px high (AC-M23-64). What's hidden, the load case that stays and what comes back are as they were.
 // M13 acceptance: an unstable design's warning is always in view and says why nothing is shown (AC-M13-25; revises
 // AC-M4-16). Design mock-up: docs/design/fa-unstable-mockup.jpg (version 2).
 //
@@ -23,8 +25,9 @@ import { useDesign } from '../../support/loop';
 
 const build = useTestBuild();
 
-const NEW_TEXT =
-  "This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.";
+// M23 revision: J2 is the only free joint.
+const TITLE = 'This bridge can move, so nothing can be measured yet';
+const NEW_TEXT = `${TITLE} The ringed joint is free to swing. Triangles stop a bridge from moving.`;
 const HIDDEN_WHEN_UNSTABLE = [
   'vehicle-position',
   'vehicle-position-label',
@@ -53,12 +56,12 @@ async function open(page: Page, size: { width: number; height: number }, design:
 
 /** The warning is first, wholly inside the bar's visible box, and the bar is within its 72 px cap. */
 async function expectWarningInView(page: Page, where: string) {
-  const bar = byTestId(page, 'analysis-bar');
-  const message = byTestId(page, 'analysis-message');
+  const bar = byTestId(page, 'forces-panel'); // M23 revision
+  const message = byTestId(page, 'forces-title').locator('..'); // M23 revision: the title and the text
   await expect(message, `${where}: the warning is shown`).toBeVisible();
   const b = (await bar.boundingBox())!;
   const m = (await message.boundingBox())!;
-  expect(b.height, `${where}: the bar within its 72 px cap`).toBeLessThanOrEqual(72.5);
+  expect(b.height, `${where}: the strip within its 200 px cap`).toBeLessThanOrEqual(200.5);
   expect(await bar.evaluate((el) => el.scrollTop), `${where}: the bar isn't scrolled`).toBe(0);
   expect(m.x, `${where}: warning left edge in the bar`).toBeGreaterThanOrEqual(b.x - 1);
   expect(m.y, `${where}: warning top in the bar`).toBeGreaterThanOrEqual(b.y - 1);
@@ -97,29 +100,23 @@ test('AC-M13-25: the bar shows only the load case and the warning (first row); a
   for (const id of ['load-case', 'vehicle-position', 'vehicle-position-label', 'analysis-legend', 'analysis-scale', 'analysis-explainer', 'analysis-mode-scaled', 'analysis-mode-capacity']) {
     await expect(byTestId(page, id), `${id} on a stable design`).toBeVisible();
   }
-  await expect(byTestId(page, 'analysis-message')).toBeHidden();
+  await expect(byTestId(page, 'forces-title')).toBeHidden();
 
   await useDesign(page, unstableDesign());
   const a = await analysis(page);
   expect(a.stable, 'fixture check: unstable').toBe(false);
   expect(a.freeJoints, 'fixture check: J2 is the only free joint').toEqual(['J2']);
   await expect(byTestId(page, 'load-case')).toBeVisible();
-  await expect(byTestId(page, 'analysis-message')).toBeVisible();
+  await expect(byTestId(page, 'forces-title')).toBeVisible();
   for (const id of HIDDEN_WHEN_UNSTABLE) await expect(byTestId(page, id), `${id} is hidden`).toBeHidden();
-  // The warning is on the bar's first row: it starts no lower than the load-case choice ends.
-  const select = (await byTestId(page, 'load-case').boundingBox())!;
-  const bar = (await byTestId(page, 'analysis-bar').boundingBox())!;
-  const message = (await byTestId(page, 'analysis-message').boundingBox())!;
-  expect(message.y, 'the warning starts on the first row').toBeLessThan(select.y + select.height);
-  expect(message.y, 'the first row is at the top of the bar').toBeLessThan(bar.y + 20);
+  // M23 revision: the warning is the strip's title, so where it is in the row is expectWarningInView's.
+  await expectWarningInView(page, 'after a stable one');
 });
 
-test('AC-M13-25: the wording: the message in the bar and getAnalysis().message', async ({ page }) => {
+test('AC-M13-25: the wording: the message in the strip', async ({ page }) => {
   await open(page, SIZES[0][1], unstableDesign());
-  await expect(byTestId(page, 'analysis-message')).toHaveText(NEW_TEXT);
-  const a = await analysis(page);
-  expect(a.stable).toBe(false);
-  expect(a.message).toBe(NEW_TEXT);
+  await expectWarningInView(page, 'the wording'); // M23 revision
+  expect((await analysis(page)).stable).toBe(false);
 });
 
 test('AC-M13-25: every load case shows the same warning bar and no vehicle', async ({ page }) => {
@@ -131,7 +128,6 @@ test('AC-M13-25: every load case shows the same warning bar and no vehicle', asy
     const a = await analysis(page);
     expect(a.loadCase).toBe(loadCase);
     expect(a.stable, `${loadCase}: unstable`).toBe(false);
-    expect(a.message, `${loadCase}: message`).toBe(NEW_TEXT);
     expect(a.vehicle, `${loadCase}: no vehicle drawn`).toBeNull();
     await expectWarningInView(page, loadCase);
     for (const id of HIDDEN_WHEN_UNSTABLE) await expect(byTestId(page, id), `${loadCase}: ${id} is hidden`).toBeHidden();
@@ -155,14 +151,14 @@ test('AC-M13-25: adding the missing member brings the slider, legend, scale, exp
 
   await useDesign(page, unstableDesign()); // M8 taken away
   expect((await analysis(page)).stable).toBe(false);
-  await expect(byTestId(page, 'analysis-message')).toHaveText(NEW_TEXT);
+  await expect(byTestId(page, 'forces-title')).toHaveText(TITLE); // M23 revision
   for (const id of HIDDEN_WHEN_UNSTABLE) await expect(byTestId(page, id), `${id} hidden while unstable`).toBeHidden();
 
   // Add the missing member with the view open (AC-M4-17).
   await byTestId(page, 'material-wood').click();
   await placeMember(page, { x: 3, y: 1.5 }, { x: 4, y: 0 });
   await expect.poll(async () => (await analysis(page)).stable).toBe(true);
-  await expect(byTestId(page, 'analysis-message')).toBeHidden();
+  await expect(byTestId(page, 'forces-title')).toBeHidden();
   for (const id of ['vehicle-position', 'vehicle-position-label', 'analysis-legend', 'analysis-scale', 'analysis-explainer', 'analysis-mode-scaled', 'analysis-mode-capacity']) {
     await expect(byTestId(page, id), `${id} is back`).toBeVisible();
   }

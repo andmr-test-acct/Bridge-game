@@ -1,4 +1,5 @@
 #ui {
+  --near: repeating-linear-gradient(-45deg, #ffffffd9 0 3px, #0000 3px 8px);
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -595,7 +596,9 @@
 }
 
 #ui .legend.stress i.danger {
-  background: #e53935;
+  height: 10px;
+  /* Centre a stripe without widening the swatch. */
+  background: var(--near) 0 / calc(100% + 2px) 100% #e53935;
 }
 
 /* Parts of a joint's applied load in the free body diagram (AC-M5-26). */
@@ -1336,15 +1339,34 @@
 }
 
 /* ---- Help me fix it (M23): the strip along the bottom. ---- */
-#ui .fix-panel { position: fixed; z-index: 17; box-sizing: border-box; padding: 7px 12px; overflow-y: auto; pointer-events: auto; }
-#ui .fix-panel > div:not(.fix-physics) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-#ui .fix-panel b { font-weight: 800; font-size: 16px; }
-#ui .fix-panel h2 { margin: 0; font-size: 19px; font-weight: 800; }
-#ui .fix-panel i, #ui .fix-body [aria-live] { flex: 1; }
+#ui .strip-panel { position: fixed; z-index: 17; box-sizing: border-box; padding: 7px 12px; pointer-events: auto; }
+#ui .fix-panel { overflow-y: auto; }
+#ui .fix-panel > div:not(.fix-physics), #ui .forces-head, #ui .forces-body { display: flex; align-items: center; gap: 6px; }
+#ui .fix-panel > div:not(.fix-physics) { flex-wrap: wrap; }
+#ui .strip-panel b { font-weight: 800; font-size: 16px; }
+#ui .strip-panel h2 { margin: 0; font-size: 19px; font-weight: 800; }
+#ui .fix-panel i, #ui .fix-body [aria-live], #ui .forces-head > i { flex: 1; }
 #ui .fix-body { flex-wrap: nowrap !important; min-height: 76px; }
 #ui .fix-body button { flex: none; }
-#ui .fix-panel p { margin: 2px 0 0; font-size: 16px; }
+#ui .strip-panel p { margin: 2px 0 0; font-size: 16px; }
 #ui .fix-physics { border-top: 2px solid var(--tint); }
+
+/* ---- Force Analysis's strip (M23). ---- */
+#ui .forces-panel { overflow: hidden; }
+#ui .forces-panel.all { display: flex; flex-direction: column; }
+#ui .forces-body { gap: 22px; height: 86px; }
+#ui .forces-panel p b { font-size: inherit; }
+#ui .forces-body > :first-child { flex: 1; align-self: flex-start; }
+#ui .forces-source { padding: 1px 9px; border: 2px solid; border-radius: 9px; }
+#ui .forces-scale { position: relative; width: 200px; height: 16px; border: 2px solid; background: linear-gradient(90deg, #43a047 54.5%, #fbc02d 0 81.8%, #0000 0), var(--near) #e53935; }
+#ui .forces-scale > * { position: absolute; top: -8px; left: 90.9%; height: 32px; border-left: 3px solid; margin-left: -1.5px; }
+#ui .forces-scale > b { top: -13px; height: 0; margin-left: -7px; border: 7px solid #0000; border-top: 11px solid; }
+#ui .forces-key { width: 262px; line-height: 27px; }
+#ui .forces-key span { margin-left: 10px; white-space: nowrap; }
+#ui .forces-key i { display: inline-block; width: 25px; height: 14px; margin-right: 5px; border: 1.5px solid; border-radius: 4px; vertical-align: -3px; }
+#ui .forces-all { display: flex; overflow-y: auto; align-items: flex-start; gap: 6px; }
+#ui .forces-panel .forces-all > * { position: static; border: 0; padding: 0; box-shadow: none; overflow: visible; flex: 1; }
+#ui .forces-panel .forces-all > .fbd-panel { flex: none; }
 
 /* ---- Why this works and the compare view (M9) ---- */
 #ui .why-section {
@@ -1446,7 +1468,7 @@
 
 /* Selectable text (AC-M13-21, decision 18): panel text can be selected and copied. The canvas, buttons, toolbar,
    HUD and tiles stay unselectable (AC-M12-14). */
-#ui .fix-panel :is(h2, p, .fix-physics),
+#ui .strip-panel :is(h2, p, .fix-physics),
 #ui .hint-item p,
 #ui .why-section p,
 #ui .why-facts li,
@@ -1583,7 +1605,7 @@
 /* ---- Panels, bars and the toast (M14e1, AC-M14-30). Each border pixel comes out of the padding, so no box changes size. ---- */
 #ui .level-note,
 #ui .hint-panel,
-#ui .fix-panel,
+#ui .strip-panel,
 #ui .result-panel,
 #ui .replay-bar,
 #ui .fbd-panel,

@@ -32,7 +32,7 @@ export async function freeRectFromPage(page: Page): Promise<Rect> {
     return (await l.isVisible()) ? l.boundingBox() : null;
   };
   let top = 0;
-  for (const sel of ['.top-bar', '[data-testid="analysis-bar"]']) {
+  for (const sel of ['.top-bar', '[data-testid="analysis-bar"]:not([data-testid="forces-panel"] *)']) { // M23 revision: across the top only in the compare view
     const b = await box(sel);
     if (b) top = Math.max(top, b.y + b.height);
   }
@@ -40,7 +40,7 @@ export async function freeRectFromPage(page: Page): Promise<Rect> {
   const left = rail ? rail.x + rail.width : 0;
   const right = vp.width; // M23 revision: Explain's panel was on the right
   let bottom = vp.height;
-  for (const sel of ['[data-testid="fbd-panel"]', '[data-testid="result-panel"]', '[data-testid="replay-bar"]', '[data-testid="fix-panel"]']) {
+  for (const sel of ['[data-testid="forces-panel"]', '[data-testid="result-panel"]', '[data-testid="replay-bar"]', '[data-testid="fix-panel"]']) {
     const b = await box(sel);
     if (b) bottom = Math.min(bottom, b.y - BAND_INSET);
   }

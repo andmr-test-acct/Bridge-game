@@ -1,0 +1,1000 @@
+diff --git a/src/app.ts b/src/app.ts
+index 5f11b0c..f699e0b 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -210,7 +210,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+     return out;
+   };
+   const keepClearOfStrip = () => {
+-    const strip = game.fixStep && opts.ui?.querySelector('.fix-panel');
++    const strip = game.fixStep && opts.ui?.querySelector('.fix-panel:not(.forces-panel)');
+     if (!strip) {
+       if (lift) {
+         if (game.result) moveTo(lift.view);
+@@ -230,7 +230,33 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App
+     framed = viewNow();
+     dirty = true;
+   };
++  // Force Analysis's strip covers no piece, joint, support or vehicle when it opens (M23, AC-M23-64): the view moves up if it has to.
++  let stripOpen = false;
++  const keepClearOfForces = () => {
++    const strip = game.screen === 'build' && !game.test && opts.ui?.querySelector('.forces-panel:not([hidden])');
++    if (!!strip === stripOpen) return;
++    stripOpen = !!strip;
++    if (!strip) return;
++    const footing = 3 * anchorSizePx(camera.zoom);
++    const { design } = game.editor;
++    const y = (p: Vec2) => camera.worldToScreen(p).y;
++    const over =
++      Math.max(
++        ...design.joints.map((j) => y(j) + 18),
++        ...[...game.editor.positions()].filter(([id]) => game.editor.isAnchor(id)).map(([, p]) => y(p) + footing),
++        ...drawnVehicles(game, camera, 'fa').flatMap((v) => v.box.map((p) => p.y + 4)),
++      ) - strip.getBoundingClientRect().top;
++    if (!(over > 0)) return;
++    moveTo({ ...viewNow(), y: camera.center.y - over / camera.zoom });
++    if (autoFrame) framed = viewNow();
++    if (shifted) shifted.after = viewNow();
++    dirty = true;
++  };
+   const refresh = () => {
++    settleView();
++    keepClearOfForces();
++  };
++  const settleView = () => {
+     syncSize();
+     updatePanels();
+     layoutCtl?.update();
+diff --git a/src/game.ts b/src/game.ts
+index ca5b55c..05797fe 100644
+--- a/src/game.ts
++++ b/src/game.ts
+@@ -31,6 +31,7 @@ import type { CampaignView } from './sandbox/campaign-view';
+ import { campaignView } from './storage/campaign-view';
+ import { MAX_HINTS, Progress } from './storage/progress';
+ import { AnalysisView } from './ui/analysis-view';
++import type { Moment } from './learning/forces';
+ import { Builder } from './ui/builder';
+ import { ReplayView } from './ui/replay-view';
+ import { ResultScene } from './ui/result-scene';
+@@ -216,6 +217,8 @@ export class Game {
+   private still = 0;
+   /** The builder's selection as last seen. */
+   private selected: string | null = null;
++  private lastSelection: unknown = null;
++  private opening = false;
+   // ---- Help me fix it (M23). None of it is saved. ----
+   /** The step of the strip that's open, or null while it's closed (AC-M23-41). */
+   fixStep: FixStep | null = null;
+@@ -1030,13 +1033,38 @@ export class Game {
+   private openForces(fix: Fix): void {
+     const target = fix.seeIt!;
+     if (target.kind !== 'analysis') return;
++    // The moment on Where, unless it broke before the test had a frame with any force in it.
++    const f = this.result!.failure;
++    const broke = f?.memberId ?? f?.anchorId;
++    const p = this.resultScene!.player;
++    const sim = this.test!.sim;
++    const at = p?.current();
++    const moment: Moment | null =
++      broke && at?.index
++        ? {
++            members: new Map(sim.members.map((id, i) => [id, { utilisation: at.utilisation[i], state: (['compression', 'slack', 'tension'] as const)[at.pull![i] + 1] }])),
++            vehicles: p!.sim.vehicles,
++            broke,
++            vehicle: vehicleWord((sim.vehicles.find((v) => v.state !== 'finished') ?? sim.vehicles[0]).id),
++          }
++        : null;
++    this.opening = true;
+     this.leaveResult('back');
+     this.analysis.setLoadCase(target.loadCase);
+     if (target.s !== null) this.analysis.setPosition(target.s);
+     this.analysis.setOpen(true);
+     // Not if it's already Select: that would count as your pick, and lose the tool Force Analysis is holding for you.
+     if (this.builder.tool !== 'select') this.builder.setTool('select');
+-    this.builder.selection = target.joint ? { kind: 'joint', id: target.joint } : null;
++    this.opening = false;
++    const pick = moment || f?.memberId ? broke : null;
++    if (pick) this.analysis.show(moment, { kind: f!.memberId ? 'member' : 'anchor', id: pick });
++    if (this.analysis.simple) {
++      // The piece is selected too, so a material changes it.
++      this.lastSelection = this.builder.selection = f?.memberId ? { kind: 'member', id: f.memberId } : null;
++      this.emit('change');
++      return;
++    }
++    this.lastSelection = this.builder.selection = target.joint ? { kind: 'joint' as const, id: target.joint } : null;
+     this.builder.say('The Select tool is on: tap a joint to see its forces.');
+     const focus = target.focus;
+     this.focus = focus;
+@@ -1341,6 +1369,7 @@ export class Game {
+       if (ends.length) this.discover(ends[0].at);
+     };
+     this.builder.guidePoints = () => this.guideJoints();
++    this.builder.piecesFirst = () => this.analysis.open && this.analysis.simple;
+     this.builder.keepRoad = () => this.builder.material === 'wood' && this.tourShown;
+     this.builder.chainEnds = (before) => this.tourShown && finishes(before, this.editor.design);
+     this.unsubscribe = [
+@@ -1355,6 +1384,11 @@ export class Game {
+       this.builder.subscribe(() => {
+         const sel = this.builder.selection;
+         const selected = sel ? `${sel.kind}:${sel.id}` : null;
++        // Pressing a piece picks it; dragging its joint keeps it (AC-M23-68).
++        if (sel !== this.lastSelection) {
++          this.lastSelection = sel;
++          if (sel?.kind !== 'joint' && !this.opening) this.analysis.pick = sel?.kind === 'member' ? { kind: 'member', id: sel.id } : null;
++        }
+         if (this.focus && selected !== this.focusSelection) this.focus = null; // selecting something else
+         if (this.builder.telling) this.found = null; // another message takes its place
+         if (selected !== this.selected && this.supportWords) {
+diff --git a/src/learning/fix-words.ts b/src/learning/fix-words.ts
+index 90ba02e..98040b7 100644
+--- a/src/learning/fix-words.ts
++++ b/src/learning/fix-words.ts
+@@ -47,7 +47,7 @@ export const FIX_WORDS = {
+     joints: ['These joints can move', "They're marked on your bridge."],
+     place: ["Here's where it went wrong", MARKED],
+     none: ['Nothing gave way', 'Rewatch shows where the traffic stopped.'],
+-    budget: ['Look for the palest pieces', 'Force Analysis shows which ones hardly work.'],
++    budget: ['Look for pieces that hardly work', 'In Force Analysis, tap the green ones to see how little they do.'],
+   },
+   whyBudget: ['Stronger pieces cost more', 'Use them only where a piece works hard. Something cheaper is enough for the rest.'],
+   rewatch: { broke: 'Watch the moment it broke', happened: 'Watch what happened', text: 'In slow motion, from just before.' },
+diff --git a/src/learning/forces.ts b/src/learning/forces.ts
+new file mode 100644
+index 0000000..ff8d220
+--- /dev/null
++++ b/src/learning/forces.ts
+@@ -0,0 +1,69 @@
++// What Force Analysis's strip says in its first two views (M23, AC-M23-64 to 70). It never counts or names a piece, and never says what to
++// change. DOM-free.
++import type { MemberState } from '../physics/static/solver';
++
++export type ForcesView = 'hard' | 'pull' | 'all';
++export const FORCES_VIEWS: readonly ForcesView[] = ['hard', 'pull', 'all'];
++export const FORCES_WORDS = {
++  name: 'Force Analysis',
++  views: ['How hard?', 'Pulled or squeezed?', 'All the forces'],
++  close: 'Close',
++  test: 'From your test',
++  estimate: 'Estimate',
++  hardKey: [['ok', 'Easy', '#43a047'], ['warn', 'Working hard', '#fbc02d'], ['near', 'Near its limit', 'var(--near) #e53935']],
++  pullKey: [['compression', 'Squeezed', '#c5362f'], ['tension', 'Pulled', '#3f78bb'], ['slack', 'Loose', 'repeating-linear-gradient(90deg,#9e9e9e 0 5px,#0000 0 9px)'], ['near', 'Near its limit', 'var(--near) #a50f15', 'var(--near) #084594']],
++};
++
++export interface PieceForce {
++  utilisation: number;
++  state: MemberState;
++}
++/** The moment the test recorded, just before the first break. */
++export interface Moment {
++  members: Map<string, PieceForce>;
++  vehicles: { id: string; wheels: { x: number; y: number }[] }[];
++  /** What gave way: a piece or a support. */
++  broke: string;
++  /** "car": the leading vehicle. */
++  vehicle: string;
++}
++export interface Pick {
++  kind: 'member' | 'anchor';
++  id: string;
++}
++export interface ForcesInfo {
++  view: ForcesView;
++  source: 'test' | 'estimate' | null;
++  picked: Pick | null;
++  title: string;
++  text: string;
++  /** The share the scale points at, or null. */
++  share: number | null;
++  moving: boolean;
++}
++
++export function forcesWords(view: ForcesView, on: Pick | null, piece: PieceForce | null, o: { moment: Moment | null; mouse: boolean; crossing: string; stone: boolean }): [string, string] {
++  const { moment } = o;
++  if (view === 'pull') {
++    if (!piece) return on ? support(moment!) : ['Red is squeezed, blue is pulled', 'Neither is a problem in itself. Stripes mean near its limit.'];
++    if (piece.state === 'slack') return LOOSE;
++    return piece.state === 'compression'
++      ? ['This piece is squeezed', 'Its ends are pushed together. Too much, and a long piece bends.']
++      : ['This piece is pulled', `Its ends are pulled apart. Too much, and it snaps.${o.stone ? ' Stone can take only a little of this.' : ''}`];
++  }
++  if (!piece) return on ? support(moment!) : ['How hard is each piece working?', `${o.mouse ? 'Point at' : 'Tap'} a piece to see.`];
++  if (piece.state === 'slack') return LOOSE;
++  const how = `<b>${piece.state === 'compression' ? 'squeezed' : 'pulled'}</b>`;
++  if (moment?.broke === on!.id) return ['This piece reached its limit and broke', `It was being ${how}. ${there(moment)}`];
++  const title = `This piece: ${Math.round(piece.utilisation * 100)}% of its limit`;
++  if (moment) return [title, `It was being ${how} when the ${moment.members.has(moment.broke) ? 'first piece broke' : 'support gave way'}.`];
++  return [title, `It's ${how}. That's ${piece.utilisation > 1 ? 'more than it can take' : 'the most it has to take'} as the ${o.crossing} across.`];
++}
++const LOOSE: [string, string] = ['This piece is loose', "It isn't carrying anything here."];
++const there = (m: Moment) => `The ${m.vehicle} is where it was at that moment.`;
++const support = (m: Moment): [string, string] => ['This support reached its limit', there(m)];
++
++export const movingWords = (n: number): [string, string] => [
++  'This bridge can move, so nothing can be measured yet',
++  `The ${n === 1 ? 'ringed joint is' : `${n} ringed joints are`} free to swing. Triangles stop a bridge from moving.`,
++];
+diff --git a/src/learning/guide.ts b/src/learning/guide.ts
+index 631bc2e..1861af0 100644
+--- a/src/learning/guide.ts
++++ b/src/learning/guide.ts
+@@ -181,7 +181,7 @@ export function guideStep(design: Design, lastResult: LastResult | null | undefi
+       return retest(lastResult.held ? 'Take some pieces out, then press Test.' : 'One piece gave way. Make your triangles taller, then press Test.');
+     if (inspected) return retest(over ? 'One piece is working too hard. Try taller triangles, or press Test and see.' : 'Now press Test.');
+     const praise = trussed(s) ? 'The triangles are done! ' : '';
+-    const text = now.analysing ? `${mouse ? 'Point at' : 'Tap'} any piece. Darker means closer to breaking.` : `${praise}Press Force Analysis to see how hard each piece is working, or press Test.`;
++    const text = now.analysing ? `${mouse ? 'Point at' : 'Tap'} any piece. Stripes mean near its limit.` : `${praise}Press Force Analysis to see how hard each piece is working, or press Test.`;
+     return step('forces', 5, text, ['analysis-toggle', 'test-start']);
+   }
+ 
+diff --git a/src/levels/stronger-stuff.json b/src/levels/stronger-stuff.json
+index 87a6790..85ea1e2 100644
+--- a/src/levels/stronger-stuff.json
++++ b/src/levels/stronger-stuff.json
+@@ -951,7 +951,7 @@
+     ],
+     "why": [
+       "A low bridge is squeezed much harder along its top than a tall one.",
+-      "Force Analysis shows where: look for the darkest red pieces. All in wood, the worst one is at 132% of what it can hold."
++      "Force Analysis shows where: look for the striped pieces. All in wood, the worst one is at 132% of what it can hold."
+     ]
+   },
+   "why": "With so little room for depth, the top chord takes a lot of squeeze, and wood buckles under it. Steel is far stiffer, so the middle of the top chord is steel, while the end pieces and diagonals carry less and stay in cheap, light wood. Put steel where the force is.",
+diff --git a/src/render/analysis-arrows.ts b/src/render/analysis-arrows.ts
+index 222efda..36c7211 100644
+--- a/src/render/analysis-arrows.ts
++++ b/src/render/analysis-arrows.ts
+@@ -35,7 +35,7 @@ function scaled(vx: number, vy: number, k: number): { dx: number; dy: number } {
+ export function analysisArrows(game: Game, camera: Camera): DrawnArrow[] {
+   const view = game.analysis;
+   const r = view.stableResult;
+-  if (!r) return [];
++  if (!r || view.simple) return []; // the first two views have none (AC-M23-65)
+   const pos = game.editor.positions();
+   const selected = view.selectedJoint();
+   const hl = view.highlight();
+diff --git a/src/render/compare-view.ts b/src/render/compare-view.ts
+index e2161fc..b94cb53 100644
+--- a/src/render/compare-view.ts
++++ b/src/render/compare-view.ts
+@@ -53,6 +53,7 @@ export function drawComparePane(ctx: CanvasRenderingContext2D, camera: Camera, l
+         fill: i ? (i.dashed ? '#9e9e9e' : i.colour) : undefined,
+         extra: i && i.utilisation > 1 ? 4 : 0,
+         dashed: !!i?.dashed,
++        utilisation: i?.utilisation,
+       }),
+     ];
+   });
+diff --git a/src/render/design-renderer.ts b/src/render/design-renderer.ts
+index 851fcd7..8e07d49 100644
+--- a/src/render/design-renderer.ts
++++ b/src/render/design-renderer.ts
+@@ -218,6 +218,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
+   }
+ 
+   drawEffectsLayer(ctx, effects);
++  drawFixMarks(ctx, camera, game, ds);
+ 
+   // The guide's dashed members and rings, over the bridge; then what See it marks, so the guide never hides it (M9).
+   if (guide) drawOverlayLines(ctx, camera, game, guide);
+@@ -271,7 +272,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
+   }
+ 
+   // Force Analysis: joints free to move (unstable), then force arrows.
+-  const result = analysis.open ? analysis.result : null;
++  const result = analysis.open && !(analysis.simple && analysis.moment) ? analysis.result : null;
+   if (result && !result.stable) {
+     for (const id of result.freeJoints) {
+       const p = pos.get(id);
+@@ -395,7 +396,8 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
+ 
+ /** An outline round what Where marks: dark orange with a white edge, so it reads without colour. It stands still and follows its piece. */
+ function drawFixMarks(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure): void {
+-  const f = game.fixMarks;
++  const { open, simple, pick, moving } = game.analysis;
++  const f: Pick<Focus, 'kind' | 'ids' | 'from' | 'to'> | null = game.fixMarks ?? (open && simple && pick && !moving ? { kind: pick.kind, ids: [pick.id] } : null);
+   if (!f) return;
+   const add = (id: string | null, from: Vec2, to: Vec2, reach: number) => lastFixMarks.push({ kind: f.kind, id, from, to, reach });
+   if (f.from) {
+diff --git a/src/render/structure-draw.ts b/src/render/structure-draw.ts
+index 44ec06c..f792469 100644
+--- a/src/render/structure-draw.ts
++++ b/src/render/structure-draw.ts
+@@ -39,10 +39,26 @@ const off = (p: Vec2, n: Vec2, k: number): Vec2 => ({ x: p.x + n.x * k, y: p.y +
+ 
+ /** The pattern of a material over one piece of a member. */
+ function drawPattern(ctx: CanvasRenderingContext2D, m: DrawnMember, a: Vec2, b: Vec2): void {
+-  if (!m.pattern) return;
+   const f = frame(a, b);
+   if (!f) return;
+   const w = m.width;
++  if (m.nearLimit) {
++    // Counted from the piece's start, so they go where it goes.
++    ctx.save();
++    ctx.globalAlpha = m.alpha * m.nearLimit.alpha;
++    ctx.fillStyle = m.nearLimit.colour;
++    const [long, step, lean] = m.nearLimit.kind === 'dashes' ? [7, 14, 0] : [4, 10, w];
++    for (let t = 8; t + long + lean <= f.len - 8; t += step) {
++      ctx.beginPath();
++      for (const [along, k] of [[t, -1], [t + long, -1], [t + long + lean, 1], [t + lean, 1]]) {
++        const p = off({ x: a.x + f.d.x * along, y: a.y + f.d.y * along }, f.n, (k * w) / 2);
++        ctx.lineTo(p.x, p.y);
++      }
++      ctx.fill();
++    }
++    ctx.restore();
++  }
++  if (!m.pattern) return;
+   const [c0, c1] = m.detail;
+   ctx.save();
+   const band = (k: number, width: number, d: { colour: string; alpha: number }, dash: number[] = []) => {
+diff --git a/src/render/structure.ts b/src/render/structure.ts
+index eb54c61..efa323c 100644
+--- a/src/render/structure.ts
++++ b/src/render/structure.ts
+@@ -22,7 +22,7 @@ import {
+   type MemberPattern,
+ } from './looks';
+ import { tagLines, tagPlaces, tagTopBelowLine } from './pier-tags';
+-import { BROKEN_COLOUR } from './stress-colours';
++import { BROKEN_COLOUR, stressBand } from './stress-colours';
+ 
+ export type MemberLook = 'build' | 'preview' | 'invalid' | 'test' | 'broken' | 'fa';
+ 
+@@ -44,6 +44,8 @@ export interface DrawnMember {
+   dash: number[];
+   underlay: string | null;
+   dangerHalo: null | { colour: '#e53935'; alpha: 0.35; width: number };
++  /** Over 90% of what it can take: white stripes across it, or dashes along a cable (AC-M23-66). They replace the pattern. */
++  nearLimit: null | { kind: 'stripes' | 'dashes'; colour: string; alpha: number };
+   selected: boolean;
+   pieces: { from: Vec2; to: Vec2 }[];
+   /** Erase would remove it: drawn faded in a dashed outline (M19a). */
+@@ -140,6 +142,8 @@ export interface MemberSpec {
+   /** An extra width in px (an overloaded member in Force Analysis). */
+   extra?: number;
+   dashed?: boolean;
++  /** Its share of what it can take. */
++  utilisation?: number;
+ }
+ 
+ /** One drawn member that is whole (not broken, not an invalid preview). */
+@@ -148,6 +152,7 @@ export function wholeMember(spec: MemberSpec): DrawnMember {
+   const neutral = spec.look === 'test' || spec.look === 'fa';
+   // A cable's fill is at least 3 px wide, so its colour reads (AC-M14-04).
+   const width = memberWidthPx(spec.material, spec.zoom) + (spec.extra ?? 0);
++  const near = stressBand(spec.utilisation ?? 0) === 'danger';
+   return {
+     id: spec.id,
+     material: spec.material,
+@@ -157,13 +162,14 @@ export function wholeMember(spec: MemberSpec): DrawnMember {
+     fill: neutral ? (spec.fill ?? look.fill) : look.fill,
+     width,
+     outline: { colour: INK, width: OUTLINE_PX },
+-    pattern: look.pattern,
++    pattern: near ? null : look.pattern,
+     zoom: spec.zoom,
+-    detail: detailFor(spec.material, neutral),
++    detail: near ? [] : detailFor(spec.material, neutral),
+     alpha: spec.look === 'preview' ? 0.55 : 1,
+     dash: spec.dashed ? [7, 6] : [],
+     underlay: spec.dashed ? '#ffffff' : null,
+     dangerHalo: null,
++    nearLimit: near ? { kind: spec.material === 'cable' ? 'dashes' : 'stripes', colour: '#ffffff', alpha: 0.85 } : null,
+     selected: !!spec.selected,
+     pieces: [{ from: spec.from, to: spec.to }],
+   };
+@@ -193,6 +199,7 @@ export function invalidMember(from: Vec2, to: Vec2, material: MaterialId): Drawn
+     dash: [8, 6],
+     underlay: null,
+     dangerHalo: null,
++    nearLimit: null,
+     selected: false,
+     pieces: [{ from, to }],
+   };
+@@ -232,16 +239,16 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
+       if (style.broken) {
+         members.push(brokenMember({ id: m.id, material: m.material, from, to, zoom }));
+       } else {
+-        const w = wholeMember({ id: m.id, material: m.material, look: 'test', from, to, zoom, fill: style.colour });
++        const w = wholeMember({ id: m.id, material: m.material, look: 'test', from, to, zoom, fill: style.colour, utilisation: style.utilisation });
+         if (style.band === 'danger') w.dangerHalo = { ...DANGER_HALO, width: w.width + OUTLINE_PX * 2 + 10 };
+         members.push(w);
+       }
+       continue;
+     }
+     const selected = builder.selection?.kind === 'member' && builder.selection.id === m.id;
+-    const info = analysis.open ? analysis.memberInfo(m.id) : null;
++    const info = analysis.open ? analysis.look(m.id) : null;
+     if (info) {
+-      const w = wholeMember({ id: m.id, material: m.material, look: 'fa', from, to, zoom, fill: info.dashed ? SLACK_FILL : info.colour, selected, extra: info.utilisation > 1 ? 4 : 0, dashed: info.dashed });
++      const w = wholeMember({ id: m.id, material: m.material, look: 'fa', from, to, zoom, fill: info.dashed ? SLACK_FILL : info.colour, selected: selected && !analysis.simple, extra: !analysis.simple && info.utilisation > 1 ? 4 : 0, dashed: info.dashed, utilisation: info.utilisation });
+       add(w);
+     } else {
+       add(wholeMember({ id: m.id, material: m.material, look: 'build', from, to, zoom, selected }));
+diff --git a/src/render/vehicle-looks.ts b/src/render/vehicle-looks.ts
+index bf6f8f1..d32b2f6 100644
+--- a/src/render/vehicle-looks.ts
++++ b/src/render/vehicle-looks.ts
+@@ -131,9 +131,11 @@ const asWheels = (v: { id: string; wheels: readonly Vec2[] }): VehicleWheels[] =
+  */
+ export function drawnVehicles(game: Game, camera: Camera, look: SceneryLook): DrawnVehicle[] {
+   if (look === 'fa') {
++    const { moment, simple } = game.analysis;
++    if (moment && simple && game.analysis.open) return vehiclesFromWheels(moment.vehicles.flatMap(asWheels), camera, 'fa');
+     const v = game.analysis.open ? game.analysis.vehicle() : null;
+     if (!v) return [];
+-    return vehiclesFromWheels(splitLoad(v.id, v.wheels), camera, game.analysis.loadCase === 'envelope' ? 'ghost' : 'fa');
++    return vehiclesFromWheels(splitLoad(v.id, v.wheels), camera, (simple || game.analysis.loadCase === 'envelope') ? 'ghost' : 'fa');
+   }
+   if (look !== 'test' && look !== 'replay') return [];
+   if (!game.test) return [];
+diff --git a/src/replay/frame.ts b/src/replay/frame.ts
+index 7b393e1..2d70556 100644
+--- a/src/replay/frame.ts
++++ b/src/replay/frame.ts
+@@ -11,6 +11,8 @@ export interface ReplayFrame {
+   joints: Float64Array;
+   /** In sim.members order. */
+   utilisation: Float64Array;
++  /** In sim.members order: 1 pulled, -1 squeezed, 0 loose. */
++  pull?: Int8Array;
+   broken: Uint8Array;
+   /** In sim.supportIds order. */
+   released: Uint8Array;
+@@ -31,10 +33,12 @@ export function frameOf(sim: Simulation): ReplayFrame {
+   }
+   const members = sim.members;
+   const utilisation = new Float64Array(members.length);
++  const pull = new Int8Array(members.length);
+   const broken = new Uint8Array(members.length);
+   for (let i = 0; i < members.length; i++) {
+     const m = sim.member(members[i]);
+     utilisation[i] = m.utilisation;
++    pull[i] = Math.sign(m.force);
+     broken[i] = m.broken ? 1 : 0;
+   }
+   const supports = sim.supportIds;
+@@ -45,6 +49,7 @@ export function frameOf(sim: Simulation): ReplayFrame {
+     time: frameTime(sim.frameIndex),
+     joints,
+     utilisation,
++    pull,
+     broken,
+     released,
+     vehicles: sim.vehicles.map((v) => ({ wheels: v.wheels.map((w) => ({ x: w.x, y: w.y })), state: v.state })),
+diff --git a/src/storage/progress.ts b/src/storage/progress.ts
+index 5dfbf6d..c576dd8 100644
+--- a/src/storage/progress.ts
++++ b/src/storage/progress.ts
+@@ -62,6 +62,8 @@ export const GUIDE_KEY = 'bridge-game.guide';
+ export const GRID_KEY = 'bridge-game.grid';
+ /** What's new that you've met (M23): the level of each card you've closed, and 'discovery'. Also outside the progress. */
+ export const SEEN_KEY = 'bridge-game.seen';
++/** Force Analysis's view that you used last (M23, AC-M23-64). */
++export const FORCES_KEY = 'bridge-game.forces';
+ 
+ export class Progress {
+   /** The storage can be read. */
+@@ -94,6 +96,18 @@ export class Progress {
+     }
+   }
+ 
++  get forcesView(): string | null {
++    return this.read(FORCES_KEY);
++  }
++
++  set forcesView(view: string | null) {
++    try {
++      this.storage?.setItem(FORCES_KEY, view!);
++    } catch {
++      // full or refused: this page still remembers
++    }
++  }
++
+   /** What this page remembers of the two lists of words below, for when storage refuses. */
+   private readonly lists: Record<string, string> = {};
+ 
+diff --git a/src/testing/test-hook.ts b/src/testing/test-hook.ts
+index e90b929..f0cc0a3 100644
+--- a/src/testing/test-hook.ts
++++ b/src/testing/test-hook.ts
+@@ -33,6 +33,7 @@ import { analysisArrows, type DrawnArrow } from '../render/analysis-arrows';
+ import { analysisLabels, type DrawnLabel } from '../render/analysis-labels';
+ import { anchorSymbols } from '../render/design-renderer';
+ import type { AnalysisInfo } from '../ui/analysis-view';
++import type { ForcesInfo } from '../learning/forces';
+ import type { Camera, CameraState } from '../render/camera';
+ import type { Focus } from '../learning/diagnosis';
+ import type { CompareInfo } from '../ui/compare-view';
+@@ -148,6 +149,7 @@ export interface TestHook {
+   /** M23: what Help me fix it shows; null while the strip is closed. */
+   getFix(): { step: FixStep; rule: RuleId | null; variant: string | null; rewatch: { frame: number; to: number; playing: boolean; speed: number } | null } | null;
+   /** M23: what the last frame outlined for Where, in screen pixels. */
++  getForces(): ForcesInfo | null;
+   getFixMarks(): DrawnFixMark[];
+   /** M23: the reach circle on the last frame, in screen pixels, with the build area it's kept inside; or null. */
+   getReach(): ReturnType<typeof getReach>;
+@@ -371,6 +373,10 @@ export function createTestHook(app: HookTarget): TestHook {
+       const rewatch = step === 'rewatch' && p && to != null ? { frame: p.frame, to, playing: p.playing, speed: p.speed } : null;
+       return { step, rule: fix.rule, variant: fix.variant, rewatch };
+     },
++    getForces: () => {
++      const f = app.game.analysis.forces();
++      return f && { ...f, text: f.text.replace(/<.?b>/g, '') };
++    },
+     getFixMarks: () => {
+       app.flushRender?.();
+       return getFixMarks();
+diff --git a/src/ui/analysis-panel.ts b/src/ui/analysis-panel.ts
+index 27cffa2..054ffc6 100644
+--- a/src/ui/analysis-panel.ts
++++ b/src/ui/analysis-panel.ts
+@@ -6,7 +6,9 @@ import type { Game } from '../game';
+ import type { LoadCase } from '../physics/static/analyse';
+ import type { Camera } from '../render/camera';
+ import { setText } from './set-text';
+-import { el } from './dom';
++import { button, el } from './dom';
++import { iconise } from './chrome';
++import { FORCES_VIEWS, FORCES_WORDS as W } from '../learning/forces';
+ 
+ const LOAD_CASES: [LoadCase, string][] = [
+   ['self-weight', 'Self-weight'],
+@@ -105,13 +107,80 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
+ 
+   const tooltip = el('div', { 'data-testid': 'member-tooltip', class: 'tooltip member-tooltip' });
+   const anchorLabels = el('div', { class: 'anchor-labels' });
+-  root.append(bar, fbd, tooltip, anchorLabels);
++  root.append(bar, tooltip, anchorLabels);
++
++  // The strip (M23, AC-M23-64): two simple views, and everything above under All the forces.
++  const strip = el('section', { class: 'fix-panel forces-panel', 'data-testid': 'forces-panel', 'aria-label': W.name });
++  const tabs = FORCES_VIEWS.map((v, i) => button(`forces-${v}`, W.views[i], () => view().setView(v)));
++  const close = iconise(button('forces-close', W.close, () => view().setOpen(false)));
++  const head = el('div');
++  const source = el('span', { class: 'forces-source', 'data-testid': 'forces-source' });
++  head.append(el('b', {}, W.name), ...tabs, el('i'), source, close);
++  const said = el('div', { class: 'sr', 'aria-live': 'polite' });
++  const title = el('h2', { 'data-testid': 'forces-title' });
++  const words = el('p', { 'data-testid': 'forces-text' });
++  const lines = el('div');
++  const stone = stoneLegend.cloneNode(true) as HTMLElement; // today's line, in the second view too
++  stone.removeAttribute('data-testid');
++  lines.append(title, words, stone);
++  const gauge = el('div', { class: 'forces-scale', 'data-testid': 'forces-scale', 'aria-hidden': 'true' });
++  gauge.innerHTML = '<i data-testid="forces-scale-limit"></i><b data-testid="forces-scale-pointer"></b>';
++  const pointer = gauge.lastElementChild as HTMLElement;
++  const key = el('div', { class: 'forces-key', 'data-testid': 'forces-key' });
++  const simple = el('div', { class: 'forces-body' });
++  simple.append(lines, gauge, key);
++  const all = el('div', { class: 'forces-all' });
++  strip.append(head, simple, all, said);
++  root.append(strip);
++  let keyFor = '';
++  const updateStrip = () => {
++    const f = view().forces();
++    strip.hidden = !f;
++    // The compare view keeps the bar across the top.
++    if (game.compareOpen) root.append(bar);
++    else if (bar.parentElement !== all) all.append(bar, fbd);
++    if (!f) return void setText(said, '');
++    FORCES_VIEWS.forEach((v, i) => {
++      tabs[i].setAttribute('aria-pressed', String(v === f.view));
++      tabs[i].disabled = f.moving && v !== f.view && !view().moment;
++    });
++    // While it can move, the load case stays: another one may hold (cables that go slack).
++    const all_ = f.view === 'all';
++    const full = all_ && !f.moving;
++    strip.classList.toggle('all', all_);
++    simple.hidden = full;
++    all.hidden = !all_;
++    source.hidden = f.moving;
++    source.style.borderStyle = f.source === 'test' ? 'solid' : 'dashed';
++    setText(source, f.source === 'test' ? W.test : W.estimate);
++    if (title.textContent !== f.title) title.textContent = f.title;
++    if (words.innerHTML !== f.text) words.innerHTML = f.text;
++    const hard = f.view === 'hard';
++    gauge.hidden = !hard || f.moving;
++    pointer.hidden = f.share === null;
++    pointer.style.left = `${Math.min(1.1, f.share ?? 0) * 90.9}%`;
++    key.hidden = f.moving;
++    stone.hidden = hard || f.moving || !game.level.materials.includes('masonry');
++    if (keyFor !== f.view) {
++      keyFor = f.view;
++      // A swatch for each colour; near the limit it's striped.
++      key.innerHTML = (hard ? W.hardKey : W.pullKey)
++        .map(([k, words, ...colours]) => `<span data-key="${k}">${colours.map((c) => `<i style="background:${c}"></i>`).join('')}${words}</span> `)
++        .join('');
++    }
++    // Read out when a piece is picked, not while the mouse passes over others.
++    const spoken = !full && (f.moving || (f.picked && !hovering())) ? `${title.textContent} ${words.textContent}` : '';
++    if (spoken || !f.picked) setText(said, spoken);
++    if (view().simple && (f.picked || hovering())) game.tour.seen = true;
++  };
++  const hovering = () => game.builder.pointerType !== 'touch' && !!game.builder.hoveredMember();
+ 
+   let fbdSig = '';
+   const update = () => {
+     const v = view();
+     const info = v.info();
+-    bar.hidden = !info.open;
++    updateStrip();
++    bar.hidden = !info.open || view().simple;
+     if (select.value !== info.loadCase) select.value = info.loadCase;
+     // An unstable design has no solution to show: only the load case and the warning (AC-M13-25).
+     const unstable = info.stable === false;
+@@ -126,7 +195,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
+     if (Number(slider.value) !== info.vehiclePosition) slider.value = String(info.vehiclePosition);
+     setText(sliderLabel, info.positionText);
+     setText(message, info.message ?? '');
+-    message.hidden = !info.message;
++    message.hidden = !info.message || !game.compareOpen; // the strip says it itself
+     setText(explainer, info.open && !unstable ? v.explainer() : '');
+     for (const [mode, b] of modeButtons) b.setAttribute('aria-pressed', String(info.colourMode === mode));
+     const max = v.maxUtilisation;
+@@ -199,7 +268,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
+     const b = game.builder;
+     const touch = b.pointerType === 'touch';
+     const tapped = touch && b.selection?.kind === 'member' ? b.selection.id : null;
+-    const hovered = info.open && info.stable ? (touch ? tapped : b.hoveredMember()) : null;
++    const hovered = info.open && info.stable && !v.simple ? (touch ? tapped : b.hoveredMember()) : null;
+     const mi = hovered ? v.memberInfo(hovered) : null;
+     const where = touch && hovered ? memberMidpoint(hovered) : b.pointer?.world;
+     if (mi && where) {
+@@ -235,6 +304,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
+     update,
+     dispose() {
+       bar.remove();
++      strip.remove();
+       fbd.remove();
+       tooltip.remove();
+       anchorLabels.remove();
+diff --git a/src/ui/analysis-view.ts b/src/ui/analysis-view.ts
+index 6e6fc81..9aacfb2 100644
+--- a/src/ui/analysis-view.ts
++++ b/src/ui/analysis-view.ts
+@@ -12,7 +12,10 @@ import { MATERIALS } from '../core/materials';
+ import { axleLabel } from '../core/vehicles';
+ import { GRAVITY } from '../physics/constants';
+ import type { MemberState } from '../physics/static/solver';
++import { vehicleWord } from '../core/vehicles';
++import { FORCES_VIEWS, forcesWords, movingWords, type ForcesInfo, type ForcesView, type Moment, type Pick, type PieceForce } from '../learning/forces';
+ import { analysisColour } from '../render/analysis-colours';
++import { STRESS_COLOURS, stressBand } from '../render/stress-colours';
+ import type { Builder } from './builder';
+ 
+ export const UNSTABLE_MESSAGE =
+@@ -99,6 +102,8 @@ interface Source {
+   readonly vehicleLevel?: LevelSpec;
+   readonly editor: Editor;
+   readonly builder: Builder;
++  readonly compareOpen?: boolean;
++  readonly progress?: { forcesView: string | null };
+ }
+ 
+ export class AnalysisView {
+@@ -114,7 +119,85 @@ export class AnalysisView {
+   private rowHighlight: Highlight | null = null;
+   private readonly listeners = new Set<() => void>();
+ 
+-  constructor(private readonly source: Source) {}
++  /** The view in use; the last one used, on any level (M23, AC-M23-64). */
++  view: ForcesView;
++  /** The piece, or after a test the support, that the first two views are about. It never moves by itself (AC-M23-68). */
++  pick: Pick | null = null;
++  /** What the test recorded, from Open Force Analysis until the bridge changes (AC-M23-67). */
++  moment: Moment | null = null;
++
++  constructor(private readonly source: Source) {
++    this.view = FORCES_VIEWS.find((v) => v === source.progress?.forcesView) ?? 'hard';
++  }
++
++  /** One of the first two views is on. The compare view always has all the forces. */
++  get simple(): boolean {
++    return this.view !== 'all' && !this.source.compareOpen;
++  }
++
++  /** The first two views are always about the whole crossing. */
++  private get activeCase(): LoadCase {
++    return this.simple ? 'envelope' : this.loadCase;
++  }
++
++  setView(view: ForcesView): void {
++    this.view = view;
++    if (this.source.progress) this.source.progress.forcesView = view;
++    this.recompute();
++  }
++
++  /** The bridge can move, and there's no moment from the test to show instead. */
++  get moving(): boolean {
++    return this.open && !this.source.compareOpen && this.result?.stable === false && !(this.simple && this.moment);
++  }
++
++  /** The piece under the mouse, else the one picked. */
++  private get on(): Pick | null {
++    const { builder } = this.source;
++    const id = builder.pointerType === 'touch' ? null : builder.hoveredMember();
++    return id ? { kind: 'member', id } : this.pick;
++  }
++
++  /** How a piece is drawn, in any view. */
++  look(id: string): AnalysisMemberInfo | null {
++    if (!this.simple) return this.memberInfo(id);
++    const m = this.piece(id);
++    if (!m || this.moving) return null;
++    return { id, force: 0, capacity: 0, ...m, colour: this.view === 'pull' ? analysisColour(m.state, m.utilisation) : STRESS_COLOURS[stressBand(m.utilisation)], dashed: m.state === 'slack' };
++  }
++
++  private piece(id: string): PieceForce | null {
++    return (this.moment ? this.moment.members.get(id) : this.stableResult?.members[id]) ?? null;
++  }
++
++  /** What the strip says and shows; null while it's closed (and in the compare view, which has the bar). */
++  forces(): ForcesInfo | null {
++    if (!this.open || this.source.compareOpen) return null;
++    const { view, moving, simple, moment } = this;
++    const base = { view, picked: this.pick, source: null, share: null, moving };
++    if (moving) {
++      const [title, text] = movingWords(this.result!.freeJoints.length);
++      return { ...base, title, text };
++    }
++    const source = simple && moment ? 'test' : 'estimate';
++    if (!simple) return { ...base, source, title: '', text: '' };
++    const { on } = this;
++    const piece = on && this.piece(on.id);
++    const level = this.source.vehicleLevel ?? this.source.level;
++    const ids = level.vehicles ?? ['car'];
++    const stone = this.source.editor.design.members.some((m) => m.id === on?.id && m.material === 'masonry');
++    const crossing = ids.length > 1 && ids[0] === 'truck' ? 'trucks drive' : `${vehicleWord(ids[0])} drives`;
++    const [title, text] = forcesWords(view, on, piece, { moment, mouse: this.source.builder.pointerType !== 'touch', crossing, stone });
++    return { ...base, source, title, text, share: view === 'hard' && piece ? piece.utilisation : null };
++  }
++
++  /** From Open Force Analysis: the test's own moment, and what gave way. */
++  show(moment: Moment | null, pick: Pick | null): void {
++    this.moment = moment;
++    this.pick = pick;
++    this.revision++;
++    this.emit();
++  }
+ 
+   subscribe(fn: () => void): () => void {
+     this.listeners.add(fn);
+@@ -127,7 +210,11 @@ export class AnalysisView {
+ 
+   /** `hand` is false when a test closes it and brings it back: your tool stays as it was. */
+   setOpen(open: boolean, hand = true): void {
+-    if (hand && open !== this.open) this.source.builder.inspect(open);
++    if (open !== this.open) {
++      this.moment = null;
++      if (hand) this.pick = null;
++      if (hand) this.source.builder.inspect(open);
++    }
+     this.open = open;
+     this.recompute();
+   }
+@@ -171,6 +258,9 @@ export class AnalysisView {
+ 
+   /** The design (or level) changed. */
+   invalidate(): void {
++    this.moment = null;
++    const { pick } = this;
++    if (pick && !this.source.editor.design.members.some((m) => m.id === pick.id)) this.pick = null;
+     this.recompute();
+   }
+ 
+@@ -178,7 +268,7 @@ export class AnalysisView {
+     if (this.open) {
+       const { editor } = this.source;
+       const level = this.source.vehicleLevel ?? this.source.level;
+-      this.result = analyseDesign(level, editor.design, { loadCase: this.loadCase, s: this.vehiclePosition });
++      this.result = analyseDesign(level, editor.design, { loadCase: this.activeCase, s: this.vehiclePosition });
+       this.revision++;
+     } else {
+       this.result = null;
+@@ -207,7 +297,7 @@ export class AnalysisView {
+   /** The vehicle to draw: at the slider for 'vehicle', at the critical position for 'envelope'. */
+   vehicle(): VehicleInfo | null {
+     const r = this.stableResult;
+-    if (!r || r.vehicleS === null || this.loadCase === 'self-weight') return null;
++    if (!r || r.vehicleS === null || this.activeCase === 'self-weight') return null;
+     const { editor } = this.source;
+     const level = this.source.vehicleLevel ?? this.source.level;
+     const deck = deckFromDesign(level, editor.design);
+@@ -293,7 +383,7 @@ export class AnalysisView {
+ 
+   selectedJoint(): string | null {
+     const s = this.source.builder.selection;
+-    return s?.kind === 'joint' ? s.id : null;
++    return s?.kind === 'joint' && !this.simple ? s.id : null;
+   }
+ 
+   info(): AnalysisInfo {
+diff --git a/src/ui/builder.ts b/src/ui/builder.ts
+index b41341b..4b93e4d 100644
+--- a/src/ui/builder.ts
++++ b/src/ui/builder.ts
+@@ -106,6 +106,9 @@ export class Builder {
+   /** Asked after a tap places a member, with the design as it was before: true ends the chain there (the guide, AC-M19-18). */
+   chainEnds: (before: Design) => boolean = () => false;
+ 
++  /** True in Force Analysis's first two views: a press that doesn't drag is for a piece, also beside a joint (M23, AC-M23-65). */
++  piecesFirst: () => boolean = () => false;
++
+   /** True while wood mustn't cut the road (the guide, AC-M19-18). */
+   keepRoad: () => boolean = () => false;
+ 
+@@ -418,6 +421,11 @@ export class Builder {
+ 
+   pointerUp(at?: PointerAt): void {
+     if (at) this.pointer = { ...at };
++    if (!this.drag && this.tapped && this.tool === 'select' && this.selection?.kind === 'joint' && this.piecesFirst()) {
++      const id = this.editor.memberNear(this.tapped.world, this.pickRadius(this.tapped.pxToWorld, this.tapped.pointerType));
++      if (id) this.selection = { kind: 'member', id };
++    }
++    this.tapped = null;
+     if (this.drag) {
+       const { jointId, to } = this.drag;
+       this.drag = null;
+@@ -550,7 +558,10 @@ export class Builder {
+     return (material) => memberPickPx(material, 1 / pxToWorld, type) * pxToWorld;
+   }
+ 
+-  private selectDown({ world, pxToWorld, pointerType }: PointerAt): void {
++  private tapped: PointerAt | null = null;
++
++  private selectDown(at: PointerAt): void {
++    const { world, pxToWorld, pointerType } = (this.tapped = at);
+     const radii = snapRadii(pointerType);
+     const joint = this.editor.jointNear(world, radii.joint * pxToWorld);
+     if (joint) {
+diff --git a/src/ui/chrome.ts b/src/ui/chrome.ts
+index 8ccd7f6..96889ca 100644
+--- a/src/ui/chrome.ts
++++ b/src/ui/chrome.ts
+@@ -61,6 +61,7 @@ export const CONTROL_ICONS: Record<string, IconName> = {
+   'cancel-placement': 'close',
+   'compare-close': 'close',
+   'fix-close': 'close',
++  'forces-close': 'close',
+   'replay-close': 'close',
+   'test-start': 'play',
+   'sim-play': 'play',
+diff --git a/src/ui/layout-dom.ts b/src/ui/layout-dom.ts
+index 3a193e6..20d02d3 100644
+--- a/src/ui/layout-dom.ts
++++ b/src/ui/layout-dom.ts
+@@ -89,7 +89,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+     const rail = q('.left-rail');
+     const noteOrHints = building && (!!q('.level-note:not([hidden])') || shown(q('[data-testid="hint-panel"]')));
+     const fix = q('[data-testid="fix-panel"]');
+-    const fbd = q('[data-testid="fbd-panel"]');
++    const forces = q('[data-testid="forces-panel"]');
+     const result = q('[data-testid="result-panel"]');
+     const replay = q('[data-testid="replay-bar"]');
+ 
+@@ -104,7 +104,8 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+       }
+     }
+     let anaH = 0;
+-    const anaOn = building && shown(analysis);
++    const anaOn = building && game.compareOpen && shown(analysis);
++    if (analysis && !anaOn) analysis.removeAttribute('style');
+     if (analysis && anaOn) {
+       analysis.style.left = '0px';
+       analysis.style.width = `${viewport.width}px`;
+@@ -113,17 +114,16 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+     }
+ 
+     const railState: OpenState['leftRail'] = !noteOrHints ? 'closed' : rail?.dataset.collapsed === 'true' ? 'collapsed' : 'open';
+-    const base: OpenState = { topBarHeight: topH, analysisBarHeight: anaH, leftRail: railState, rightRail: false, bandHeight: 0 };
++    const base: OpenState = { topBarHeight: topH, analysisBarHeight: anaH, leftRail: railState, rightRail: false, bandHeight: 0, wideBand: building && shown(forces) };
+ 
+-    // The bottom band: the free body diagram at its left, then the result panel, the replay bar or Help me fix it.
++    // The bottom band: Force Analysis's strip, the result panel, the replay bar or Help me fix it.
+     const band = layoutRects(viewport, base).regions.find((r) => r.id === 'bottom-band')!.rect;
+-    const fbdOn = building && shown(fbd);
++    const forcesOn = base.wideBand;
+     const resultOn = building && shown(result);
+     const replayOn = building && shown(replay);
+     const fixOn = building && shown(fix);
+     let bandH = 0;
+-    const fbdW = fbdOn ? Math.min(300, band.width - 2 * INSET) : 0;
+-    const restX = band.x + INSET + (fbdOn ? fbdW + INSET : 0);
++    const restX = band.x + INSET;
+     const restW = Math.max(0, band.x + band.width - INSET - restX);
+     const measure = (e: HTMLElement, w: number) => {
+       e.style.width = `${w}px`;
+@@ -132,9 +132,9 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+       return e.offsetHeight;
+     };
+     // Measuring sets a panel to its natural height, which resets its scroll position; put it back afterwards.
+-    const scrolls = [fbd, result, replay, fix].map((e) => [e, e?.scrollTop ?? 0] as const);
++    const scrolls = [forces, result, replay, fix].map((e) => [e, e?.scrollTop ?? 0] as const);
+     const heights: number[] = [];
+-    if (fbdOn) heights.push(measure(fbd!, fbdW));
++    if (forcesOn) heights.push(measure(forces!, restW));
+     if (resultOn) heights.push(measure(result!, Math.min(RESULT_MAX_W, restW)));
+     if (replayOn) heights.push(measure(replay!, restW));
+     if (fixOn) heights.push(measure(fix!, restW));
+@@ -162,7 +162,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+       e.style.height = 'auto';
+       e.style.maxHeight = `${maxH}px`;
+     };
+-    if (fbdOn) put(fbd!, band.x + INSET, fbdW);
++    if (forcesOn) put(forces!, restX, restW);
+     if (resultOn) put(result!, restX, Math.min(RESULT_MAX_W, restW));
+     if (replayOn) put(replay!, restX, restW);
+     if (fixOn) {
+diff --git a/src/ui/layout.ts b/src/ui/layout.ts
+index 50770f2..9817ce9 100644
+--- a/src/ui/layout.ts
++++ b/src/ui/layout.ts
+@@ -19,6 +19,8 @@ export interface OpenState {
+   analysisBarHeight: number;
+   leftRail: 'closed' | 'open' | 'collapsed';
+   rightRail: boolean;
++  /** The band runs under the left rail too (Force Analysis, M23), at its own height. */
++  wideBand?: boolean;
+   /** The bottom band's natural height, or 0 while nothing is in it. */
+   bandHeight: number;
+ }
+@@ -55,15 +57,15 @@ export function layoutRects(viewport: { width: number; height: number }, open: O
+   const top = topH + anaH;
+   const leftW = open.leftRail === 'closed' ? 0 : open.leftRail === 'collapsed' ? RAIL_TAB : s.leftRail;
+   const rightW = open.rightRail ? s.rightRail : 0;
+-  const bandH = open.bandHeight > 0 ? Math.min(s.band, open.bandHeight) : 0;
++  const bandH = open.bandHeight > 0 ? Math.min(open.wideBand ? 212 : s.band, open.bandHeight) : 0;
+   const midW = Math.max(0, W - leftW - rightW);
+-  const railH = Math.max(0, H - top);
++  const railH = Math.max(0, H - top - (open.wideBand ? bandH : 0));
+   const regions: Layout['regions'] = [
+     { id: 'top-bar', rect: { x: 0, y: 0, width: W, height: topH }, open: true },
+     { id: 'analysis-bar', rect: { x: 0, y: topH, width: W, height: anaH }, open: anaH > 0 },
+     { id: 'left-rail', rect: { x: 0, y: top, width: leftW, height: railH }, open: leftW > 0 },
+     { id: 'right-rail', rect: { x: W - rightW, y: top, width: rightW, height: railH }, open: rightW > 0 },
+-    { id: 'bottom-band', rect: { x: leftW, y: H - bandH, width: midW, height: bandH }, open: bandH > 0 },
++    { id: 'bottom-band', rect: { x: open.wideBand ? 0 : leftW, y: H - bandH, width: open.wideBand ? W : midW, height: bandH }, open: bandH > 0 },
+   ];
+   return { regions, freeRect: { x: leftW, y: top, width: midW, height: Math.max(0, H - top - bandH) } };
+ }
+diff --git a/src/ui/styles.css b/src/ui/styles.css
+index 37da72c..7c886ce 100644
+--- a/src/ui/styles.css
++++ b/src/ui/styles.css
+@@ -595,7 +595,8 @@
+ }
+ 
+ #ui .legend.stress i.danger {
+-  background: #e53935;
++  height: 10px;
++  background: var(--near) #e53935;
+ }
+ 
+ /* Parts of a joint's applied load in the free body diagram (AC-M5-26). */
+@@ -1346,6 +1347,24 @@
+ #ui .fix-panel p { margin: 2px 0 0; font-size: 16px; }
+ #ui .fix-physics { border-top: 2px solid var(--tint); }
+ 
++/* ---- Force Analysis's strip (M23). ---- */
++#ui { --near: repeating-linear-gradient(-45deg, #ffffffd9 0 3px, #0000 3px 8px); }
++#ui .forces-panel { overflow: hidden; }
++#ui .forces-panel.all { display: flex; flex-direction: column; }
++#ui .forces-panel > .forces-body { flex-wrap: nowrap; gap: 22px; height: 86px; }
++#ui .forces-panel p b { font-size: inherit; }
++#ui .forces-body > :first-child { flex: 1; align-self: flex-start; }
++#ui .forces-source { padding: 1px 9px; border: 2px solid; border-radius: 9px; }
++#ui .forces-scale { position: relative; width: 200px; height: 16px; border: 2px solid; background: linear-gradient(90deg, #43a047 54.5%, #fbc02d 0 81.8%, #0000 0), var(--near) #e53935; }
++#ui .forces-scale > * { position: absolute; top: -8px; left: 90.9%; height: 32px; border-left: 3px solid; margin-left: -1.5px; }
++#ui .forces-scale > b { top: -13px; height: 0; margin-left: -7px; border: 7px solid #0000; border-top: 11px solid; }
++#ui .forces-key { width: 262px; line-height: 27px; }
++#ui .forces-key span { margin-left: 10px; white-space: nowrap; }
++#ui .forces-key i { display: inline-block; width: 25px; height: 14px; margin-right: 5px; border: 1.5px solid; border-radius: 4px; vertical-align: -3px; }
++#ui .forces-all { display: flex; overflow-y: auto; align-items: flex-start !important; flex-wrap: nowrap !important; }
++#ui .forces-panel .forces-all > * { position: static; border: 0; padding: 0; box-shadow: none; overflow: visible; flex: 1; }
++#ui .forces-panel .forces-all > .fbd-panel { flex: none; }
++
+ /* ---- Why this works and the compare view (M9) ---- */
+ #ui .why-section {
+   display: flex;

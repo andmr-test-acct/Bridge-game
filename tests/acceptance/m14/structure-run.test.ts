@@ -305,6 +305,7 @@ describe('AC-M14-04: Force Analysis (look "fa")', () => {
     const level = byId(LEVELS, 'heavy-river');
     const game = new Game(level);
     game.editor.loadDesign(JSON.stringify(wrongDesign(level, wrongAttempt('heavy-river'))));
+    game.analysis.setView('all'); // M23 revision: what was all of Force Analysis
     game.analysis.setOpen(true);
     game.analysis.setLoadCase('envelope');
     expect(game.analysis.info().stable, 'fixture check: a stable design').toBe(true);
@@ -319,8 +320,10 @@ describe('AC-M14-04: Force Analysis (look "fa")', () => {
       expect(m.fill.toLowerCase(), dm.id).toBe(info.colour.toLowerCase());
       expect(Math.abs(m.width - (info.utilisation > 1 ? base + 4 : base)), `${dm.id} at ${info.utilisation}`).toBeLessThan(0.01);
       expect(m.outline).toEqual({ colour: INK_HEX, width: 2.5 });
-      expect(m.pattern).toBe(MATERIAL_LOOKS[dm.material].pattern);
-      expect(overlayOf(m), dm.id).toEqual(OVERLAY[dm.material]);
+      // M23 revision (AC-M23-66; the user agreed): near its limit, stripes take the place of the material's marks.
+      const near = info.utilisation > 0.9;
+      expect(m.pattern).toBe(near ? null : MATERIAL_LOOKS[dm.material].pattern);
+      expect(overlayOf(m), dm.id).toEqual(near ? [] : OVERLAY[dm.material]);
     }
     expect(s.goal, 'the flag is drawn in Force Analysis').not.toBeNull();
   });

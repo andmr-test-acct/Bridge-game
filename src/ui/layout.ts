@@ -19,6 +19,8 @@ export interface OpenState {
   analysisBarHeight: number;
   leftRail: 'closed' | 'open' | 'collapsed';
   rightRail: boolean;
+  /** Force Analysis uses the whole band, including the space below the rails. */
+  forces?: 'simple' | 'all';
   /** The bottom band's natural height, or 0 while nothing is in it. */
   bandHeight: number;
 }
@@ -38,6 +40,8 @@ export interface Sizes {
 
 /** The collapsed left rail's tab width (px). */
 export const RAIL_TAB = 44;
+/** Space between a panel and the edge of the bottom band (px). */
+export const BAND_INSET = 6;
 
 /** Laptop sizes from 1200 px wide, iPad sizes below (decision 9). The top bar is 84 px with 32 px rows and 104 with 44 px ones
  *  (M20a, AC-M20-19); under 1000 px wide its rows wrap and it grows. */
@@ -55,15 +59,16 @@ export function layoutRects(viewport: { width: number; height: number }, open: O
   const top = topH + anaH;
   const leftW = open.leftRail === 'closed' ? 0 : open.leftRail === 'collapsed' ? RAIL_TAB : s.leftRail;
   const rightW = open.rightRail ? s.rightRail : 0;
-  const bandH = open.bandHeight > 0 ? Math.min(s.band, open.bandHeight) : 0;
+  const bandMax = open.forces ? (open.forces === 'all' ? 200 : 160) + 2 * BAND_INSET : s.band;
+  const bandH = Math.min(bandMax, open.bandHeight);
   const midW = Math.max(0, W - leftW - rightW);
-  const railH = Math.max(0, H - top);
+  const railH = Math.max(0, H - top - (open.forces ? bandH : 0));
   const regions: Layout['regions'] = [
     { id: 'top-bar', rect: { x: 0, y: 0, width: W, height: topH }, open: true },
     { id: 'analysis-bar', rect: { x: 0, y: topH, width: W, height: anaH }, open: anaH > 0 },
     { id: 'left-rail', rect: { x: 0, y: top, width: leftW, height: railH }, open: leftW > 0 },
     { id: 'right-rail', rect: { x: W - rightW, y: top, width: rightW, height: railH }, open: rightW > 0 },
-    { id: 'bottom-band', rect: { x: leftW, y: H - bandH, width: midW, height: bandH }, open: bandH > 0 },
+    { id: 'bottom-band', rect: { x: open.forces ? 0 : leftW, y: H - bandH, width: open.forces ? W : midW, height: bandH }, open: bandH > 0 },
   ];
   return { regions, freeRect: { x: leftW, y: top, width: midW, height: Math.max(0, H - top - bandH) } };
 }

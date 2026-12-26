@@ -131,9 +131,11 @@ const asWheels = (v: { id: string; wheels: readonly Vec2[] }): VehicleWheels[] =
  */
 export function drawnVehicles(game: Game, camera: Camera, look: SceneryLook): DrawnVehicle[] {
   if (look === 'fa') {
+    const { moment, simple } = game.analysis;
+    if (moment && simple && game.analysis.open) return vehiclesFromWheels(moment.vehicles.flatMap(asWheels), camera, 'fa');
     const v = game.analysis.open ? game.analysis.vehicle() : null;
     if (!v) return [];
-    return vehiclesFromWheels(splitLoad(v.id, v.wheels), camera, game.analysis.loadCase === 'envelope' ? 'ghost' : 'fa');
+    return vehiclesFromWheels(splitLoad(v.id, v.wheels), camera, (simple || game.analysis.loadCase === 'envelope') ? 'ghost' : 'fa');
   }
   if (look !== 'test' && look !== 'replay') return [];
   if (!game.test) return [];

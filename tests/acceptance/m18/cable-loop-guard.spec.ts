@@ -25,7 +25,7 @@ test('AC-M18-45: Force Analysis opens and says not stable, with no error, when t
     await page.selectOption('[data-testid="load-case"]', loadCase);
     await expect.poll(async () => (await analysis(page)).loadCase).toBe(loadCase);
     expect((await analysis(page)).stable, loadCase).toBe(false);
-    await expect(byTestId(page, 'analysis-message'), loadCase).toContainText("This bridge isn't stable");
+    await expect(byTestId(page, 'forces-title'), loadCase).toContainText('This bridge can move'); // M23 revision (AC-M23-70; the user agreed)
   }
 
   // One vehicle position: half-way the cables settle, so the slider is there; moved to the start, they don't.
@@ -34,7 +34,7 @@ test('AC-M18-45: Force Analysis opens and says not stable, with no error, when t
   await expect.poll(async () => (await analysis(page)).stable, 'the truck half-way').toBe(true);
   await byTestId(page, 'vehicle-position').fill('0');
   await expect.poll(async () => (await analysis(page)).stable, 'the truck at the start').toBe(false);
-  await expect(byTestId(page, 'analysis-message')).toContainText("This bridge isn't stable");
+  await expect(byTestId(page, 'forces-title')).toContainText('This bridge can move'); // M23 revision
   expectNoProblems(problems);
 });
 

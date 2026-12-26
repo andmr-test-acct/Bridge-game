@@ -61,6 +61,7 @@ export const CONTROL_ICONS: Record<string, IconName> = {
   'cancel-placement': 'close',
   'compare-close': 'close',
   'fix-close': 'close',
+  'forces-close': 'close',
   'replay-close': 'close',
   'test-start': 'play',
   'sim-play': 'play',

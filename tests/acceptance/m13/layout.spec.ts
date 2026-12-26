@@ -43,7 +43,7 @@ for (const [name, size, dims] of VIEWPORTS) {
   test.describe(`${name} (${size.width} × ${size.height})`, () => {
     // ---- AC-M13-01 ----
 
-    test(`AC-M13-01: ${name}: the top bar holds the title on the left, the toolbar and the HUD on the right, at most ${dims.topBar} px high; Force Analysis's bar under it, at most 72 px`, async ({ page }) => {
+    test(`AC-M13-01: ${name}: the top bar holds the title on the left, the toolbar and the HUD on the right, at most ${dims.topBar} px high; Force Analysis has the bottom of the screen, not a bar under it`, async ({ page }) => {
       await openAt(page, build.url(), size, 'first-crossing');
       const l = await expectLayoutClean(page, 'Build');
       const top = region(l, 'top-bar');
@@ -56,11 +56,12 @@ for (const [name, size, dims] of VIEWPORTS) {
 
       await byTestId(page, 'analysis-toggle').click();
       const a = await expectLayoutClean(page, 'Force Analysis open');
-      const bar = region(a, 'analysis-bar');
-      expect(bar.open).toBe(true);
-      expect(bar.rect.y, 'directly under the top bar').toBeCloseTo(region(a, 'top-bar').rect.y + region(a, 'top-bar').rect.height, 0);
-      expect(bar.rect.width, 'across the full width').toBeCloseTo(size.width, 0);
-      expect(bar.rect.height).toBeLessThanOrEqual(72);
+      // M23 revision (AC-M23-64; the user agreed): a strip along the bottom in place of the 72 px bar, which the compare view keeps (below).
+      expect(region(a, 'analysis-bar').open).toBe(false);
+      const strip = await boxOf(page, 'forces-panel');
+      expect(strip.y + strip.height, 'at the bottom').toBeGreaterThan(size.height - 13);
+      expect(strip.width, 'across the full width').toBeGreaterThan(size.width - 40);
+      expect(strip.height).toBeLessThanOrEqual(200.5);
     });
 
     test(`AC-M13-01: ${name}: the left rail is ${dims.left} px wide under the top bar, shown with a level note or a hint; Hide collapses it to a 44 px tab and opens it again`, async ({ page }) => {
@@ -172,6 +173,12 @@ for (const [name, size, dims] of VIEWPORTS) {
       await byTestId(page, 'why-compare').click();
       await expect(byTestId(page, 'compare-view')).toBeVisible();
       const l = await expectLayoutClean(page, 'the compare view');
+      // M23 revision: Force Analysis's bar is under the top bar here, as it was.
+      const bar = region(l, 'analysis-bar');
+      expect(bar.open).toBe(true);
+      expect(bar.rect.y, 'directly under the top bar').toBeCloseTo(region(l, 'top-bar').rect.y + region(l, 'top-bar').rect.height, 0);
+      expect(bar.rect.width, 'across the full width').toBeCloseTo(size.width, 0);
+      expect(bar.rect.height).toBeLessThanOrEqual(72);
       const view = await boxOf(page, 'compare-view');
       for (const k of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(view[k] - l.freeRect[k]), `compare-view ${k}`).toBeLessThanOrEqual(1);
     });

@@ -53,6 +53,7 @@ export function drawComparePane(ctx: CanvasRenderingContext2D, camera: Camera, l
         fill: i ? (i.dashed ? '#9e9e9e' : i.colour) : undefined,
         extra: i && i.utilisation > 1 ? 4 : 0,
         dashed: !!i?.dashed,
+        utilisation: i?.utilisation,
       }),
     ];
   });

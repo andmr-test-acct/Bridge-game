@@ -9,10 +9,12 @@ import { frontWheelsText, vehicleWheels, wheelNodeLoads } from '../physics/stati
 import { levelRoad } from '../physics/dynamic/simulation';
 import type { Governing } from '../physics/static/envelope';
 import { MATERIALS } from '../core/materials';
-import { axleLabel } from '../core/vehicles';
+import { axleLabel, vehicleWord } from '../core/vehicles';
 import { GRAVITY } from '../physics/constants';
 import type { MemberState } from '../physics/static/solver';
+import { FORCES_VIEWS, forcesWords, movingWords, type ForcesInfo, type ForcesView, type Moment, type ForcePick, type PieceForce } from '../learning/forces';
 import { analysisColour } from '../render/analysis-colours';
+import { STRESS_COLOURS, stressBand } from '../render/stress-colours';
 import type { Builder } from './builder';
 
 export const UNSTABLE_MESSAGE =
@@ -99,6 +101,8 @@ interface Source {
   readonly vehicleLevel?: LevelSpec;
   readonly editor: Editor;
   readonly builder: Builder;
+  readonly compareOpen?: boolean;
+  readonly progress?: { get forcesView(): string | null; set forcesView(view: string); };
 }
 
 export class AnalysisView {
@@ -114,7 +118,77 @@ export class AnalysisView {
   private rowHighlight: Highlight | null = null;
   private readonly listeners = new Set<() => void>();
 
-  constructor(private readonly source: Source) {}
+  /** The view in use; the last one used, on any level (M23, AC-M23-64). */
+  view: ForcesView;
+  /** The piece, or after a test the support, that the first two views are about. It never moves by itself (AC-M23-68). */
+  pick: ForcePick | null = null;
+  /** What the test recorded, from Open Force Analysis until the bridge changes (AC-M23-67). */
+  moment: Moment | null = null;
+
+  constructor(private readonly source: Source) {
+    const remembered = source.progress?.forcesView;
+    this.view = FORCES_VIEWS.find((v) => v === remembered) ?? 'hard';
+  }
+
+  /** One of the first two views is on. The compare view always has all the forces. */
+  get simple(): boolean {
+    return this.view !== 'all' && !this.source.compareOpen;
+  }
+
+  /** The first two views are always about the whole crossing. */
+  private get activeCase(): LoadCase {
+    return this.simple ? 'envelope' : this.loadCase;
+  }
+
+  setView(view: ForcesView): void {
+    this.view = view;
+    if (this.source.progress) this.source.progress.forcesView = view;
+    this.recompute();
+  }
+
+  /** The bridge can move, and there's no moment from the test to show instead. */
+  get moving(): boolean {
+    return this.open && !this.source.compareOpen && this.result?.stable === false && !(this.simple && this.moment);
+  }
+
+  /** The piece under a mouse pointer. Touch uses the selected piece. */
+  get hoveredPiece(): string | null {
+    const { builder } = this.source;
+    return builder.pointerType === 'touch' ? null : builder.hoveredMember();
+  }
+
+  /** How a piece is drawn, in any view. */
+  look(id: string): Pick<AnalysisMemberInfo, 'utilisation' | 'colour' | 'dashed'> | null {
+    if (!this.simple) return this.memberInfo(id);
+    const m = this.piece(id);
+    if (!m) return null;
+    const colour = this.view === 'pull' ? analysisColour(m.state, m.utilisation) : STRESS_COLOURS[stressBand(m.utilisation)];
+    return { utilisation: m.utilisation, colour, dashed: m.state === 'slack' };
+  }
+
+  private piece(id: string): PieceForce | null {
+    return (this.moment ? this.moment.members.get(id) : this.stableResult?.members[id]) ?? null;
+  }
+
+  /** What the strip says and shows; null while it's closed (and in the compare view, which has the bar). */
+  forces(includeHover = true): ForcesInfo | null {
+    if (!this.open || this.source.compareOpen) return null;
+    const { view, moving, simple, moment } = this;
+    const base = { view, picked: this.pick, source: null, share: null, moving };
+    if (moving) {
+      const [title, text] = movingWords(this.result!.freeJoints.length);
+      return { ...base, title, text };
+    }
+    if (!simple) return { ...base, source: 'estimate', title: '', text: '' };
+    const id = (includeHover && this.hoveredPiece) || this.pick?.id;
+    const piece = id ? this.piece(id) : null;
+    const level = this.source.vehicleLevel ?? this.source.level;
+    const ids = level.vehicles ?? ['car'];
+    const stone = this.source.editor.design.members.some((m) => m.id === id && m.material === 'masonry');
+    const crossing = ids.length > 1 && ids[0] === 'truck' ? 'trucks drive' : `${vehicleWord(ids[0])} drives`;
+    const [title, text] = forcesWords(view, id, piece, { moment, mouse: this.source.builder.pointerType !== 'touch', crossing, stone });
+    return { ...base, source: moment ? 'test' : 'estimate', title, text, share: view === 'hard' && piece ? piece.utilisation : null };
+  }
 
   subscribe(fn: () => void): () => void {
     this.listeners.add(fn);
@@ -127,7 +201,13 @@ export class AnalysisView {
 
   /** `hand` is false when a test closes it and brings it back: your tool stays as it was. */
   setOpen(open: boolean, hand = true): void {
-    if (hand && open !== this.open) this.source.builder.inspect(open);
+    if (open !== this.open) {
+      this.moment = null;
+      if (hand) {
+        this.pick = null;
+        this.source.builder.inspect(open);
+      }
+    }
     this.open = open;
     this.recompute();
   }
@@ -171,6 +251,9 @@ export class AnalysisView {
 
   /** The design (or level) changed. */
   invalidate(): void {
+    this.moment = null;
+    const { pick } = this;
+    if (pick && (pick.kind === 'anchor' || !this.source.editor.design.members.some((m) => m.id === pick.id))) this.pick = null;
     this.recompute();
   }
 
@@ -178,7 +261,7 @@ export class AnalysisView {
     if (this.open) {
       const { editor } = this.source;
       const level = this.source.vehicleLevel ?? this.source.level;
-      this.result = analyseDesign(level, editor.design, { loadCase: this.loadCase, s: this.vehiclePosition });
+      this.result = analyseDesign(level, editor.design, { loadCase: this.activeCase, s: this.vehiclePosition });
       this.revision++;
     } else {
       this.result = null;
@@ -207,7 +290,7 @@ export class AnalysisView {
   /** The vehicle to draw: at the slider for 'vehicle', at the critical position for 'envelope'. */
   vehicle(): VehicleInfo | null {
     const r = this.stableResult;
-    if (!r || r.vehicleS === null || this.loadCase === 'self-weight') return null;
+    if (!r || r.vehicleS === null || this.activeCase === 'self-weight') return null;
     const { editor } = this.source;
     const level = this.source.vehicleLevel ?? this.source.level;
     const deck = deckFromDesign(level, editor.design);
@@ -293,7 +376,7 @@ export class AnalysisView {
 
   selectedJoint(): string | null {
     const s = this.source.builder.selection;
-    return s?.kind === 'joint' ? s.id : null;
+    return s?.kind === 'joint' && !this.simple ? s.id : null;
   }
 
   info(): AnalysisInfo {
