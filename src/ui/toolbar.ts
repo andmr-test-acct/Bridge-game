@@ -89,7 +89,6 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const redo = iconise(button('redo', 'Redo', () => b().redo()), ICON_PX.toolbar);
   redo.title = 'Redo (Ctrl+Y or Ctrl+Shift+Z)';
   const testStart = iconise(button('test-start', 'Test', () => game.startTest()), ICON_PX.toolbar);
-  testStart.title = 'Test (T): drive the vehicles across and see if the bridge holds';
   testStart.classList.add('primary');
   // Sandbox only: which vehicle crosses (AC-M5-20).
   const vehicle = el('select', { 'data-testid': 'vehicle-picker', 'aria-label': 'Vehicle' });
@@ -240,6 +239,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     // In Destroy it's Edit (S4): the same button, in the same place. The longer words take its icon's room.
     setLabel(testStart, game.destroy ? W.shake : 'Test');
     testStart.querySelector('svg')!.style.display = game.destroy ? 'none' : '';
+    testStart.title = game.destroy ? '' : 'Test (T): drive the vehicles across and see if the bridge holds';
     setLabel(levelsBtn, inSandbox(game.place) ? 'Menu' : 'Levels');
     levelsBtn.disabled = testing;
     toolBuild.setAttribute('aria-pressed', String(builder.tool === 'build'));

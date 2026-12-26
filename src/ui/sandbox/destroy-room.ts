@@ -95,7 +95,7 @@ export class DestroyRoom {
     const { game, run } = this;
     const player = new RoomPlayer(this, run);
     game.test = new TestSession(game.vehicleLevel, game.editor.design);
-    game.replay = { player, highlight: null, banner: null, info: () => { throw new Error('Destroy it has no replay bar'); } };
+    game.replay = { player, highlight: null, banner: null, info: () => null! /* only the replay bar and tests of it ask */ };
   }
 
   private show(view: RoomView): void {
