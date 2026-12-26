@@ -72,6 +72,7 @@ describe('the cards on the page', () => {
         this.append(n);
       },
       querySelector: () => null,
+      insertAdjacentHTML() {},
     });
     Object.defineProperty(FakeElement.prototype, 'childElementCount', { get(this: FakeElement) { return this.children.length; }, configurable: true });
     vi.stubGlobal('document', doc);
@@ -113,5 +114,22 @@ describe('the cards on the page', () => {
     expect(tiles[0].attrs['aria-label']).toBe("First bridges, level 1, First crossing. 2 of 3 stars. Engineer's badge.");
     view.dispose();
     drawPictures([]);
+  });
+
+  it('follows an open collection with the bridges still to come, and a closed one with none (AC-M18-61)', () => {
+    const world = PACKS[1].levels.length;
+    const cards = (passed: number) => {
+      const view = mountLevelSelect(gameWith(passed));
+      view.update(true);
+      const soon = (view.screen as unknown as FakeElement).all('level-soon');
+      view.dispose();
+      drawPictures([]);
+      return soon;
+    };
+    const open = cards(8);
+    expect(open).toHaveLength(10 - world);
+    expect(open[0].attrs).toMatchObject({ role: 'img', 'aria-label': `${10 - world} more bridges coming soon` });
+    expect(open[1].attrs['aria-hidden']).toBe('true');
+    expect(cards(7)).toHaveLength(0);
   });
 });

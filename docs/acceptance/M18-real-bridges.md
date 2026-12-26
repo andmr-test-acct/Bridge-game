@@ -846,7 +846,7 @@ The user played the build. **Budget:** fine for a train (kept). **Hints 1 and 2:
   - **They aren't buttons:** pressing one does nothing, and Tab passes them by. A screen reader hears "7 more bridges coming soon" once.
   - The words and numbers have a contrast of at least 4.5:1 over any part of the scenery.
   - **Unchanged:** the closed collection's row says exactly what it says today (the user's choice); the Bridge book counts only real bridges ("1 of 3"); First bridges has none; what unlocks, the next level, stars and progress.
-  - Size: about 600 bytes, at most 800, measured by the build. *(The mock-up: 618, with a line on the closed row that was turned down.)*
+  - Size: about 600 bytes, at most 800, measured by the build (722). *(The mock-up: 618, with a line on the closed row that was turned down.)*
 
 *CI time budget (M18b2, estimate):* about **3.5 minutes** of new tests: unit and integration about 1 minute (each train simulation about 0.8 s; the Railway truss margin check about 5 s; `validate-levels --pack world` grows by about 10 s); 4 browser tests (the train drawn, its Force Analysis ghost, the level by touch, the sandbox train) at 20 to 30 s each (a train crossing is about 19 s of game time, run on the fake clock). Optimiser runs (about 4 to 5 minutes each at 24 m) stay in `calibrate-check`. With M18b1, M18b adds about **6.5 minutes**; no acceptance job passes about 20 minutes.
 
