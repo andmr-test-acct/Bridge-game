@@ -15,6 +15,9 @@ const bundle = (file: string) => buildSync({
 }).outputFiles[0].text;
 
 // PR A
+// Revised 2026-12-26 (S5: the user agreed). The S5 build replaces the probe values in
+// hashes-monster.json once from the real implementation, with a dated note.
+// Node, Chromium and WebKit all check that same fixture.
 test(`AC-S5-02: ${browserName} reproduces all four stored Node checkpoint sequences`, async ({ page }) => {
   await installClock(page);
   await page.addScriptTag({ content: bundle('s03/fingerprint') });

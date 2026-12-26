@@ -97,21 +97,3 @@ index 5978aca6..703b584f 100644
    await expect(dock.locator('[aria-pressed=true]').filter({ hasText: /Strong|Severe|Extreme/ })).toHaveText('Severe');
    expect(await dock.getByRole('button').evaluateAll(bs => bs.filter(b => getComputedStyle(b).backgroundColor === 'rgb(90, 45, 130)').map(b => b.id || b.textContent))).toHaveLength(1);
    await expect(d(page, 'shake')).toHaveCSS('background-color', 'rgb(90, 45, 130)');
-diff --git a/tests/acceptance/s04/size.spec.ts b/tests/acceptance/s04/size.spec.ts
-index 9c4c3df8..574fca25 100644
---- a/tests/acceptance/s04/size.spec.ts
-+++ b/tests/acceptance/s04/size.spec.ts
-@@ -1,7 +1,12 @@
--import { test } from '@playwright/test';
-+import { expect, test } from '@playwright/test';
- import { expectWithinSizeLimit } from '../../support/size';
- 
- // Growth is measured separately with compare-size.sh on the proposed build.
- test('AC-S4-10: the single file includes Destroy it within the overall limit', () => {
-+// Revised 2026-12-26 (S5: phase one excluding Monster has 28,600 bytes; the user agreed)
-+  // Account for S3–S7 separately from other milestones and the monster.
-+  if (process.env.PHASE_ONE_OTHER_BYTES) {
-+    expect(Number(process.env.PHASE_ONE_OTHER_BYTES)).toBeLessThanOrEqual(28_600);
-+  }
-   expectWithinSizeLimit(['A quake does much less to an empty road.']);
- });

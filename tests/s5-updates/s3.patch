@@ -64,22 +64,3 @@ index 59b5e50a..28193e80 100644
 +  expect(record(sim, 1).history.frames[1].event).not.toHaveProperty('monster');
 +  expect(record(visit, 1).history.frames[1].event).toMatchObject({ monster: { aim: 7, look: 'rumble' } });
 +});
-diff --git a/tests/acceptance/s03/size.spec.ts b/tests/acceptance/s03/size.spec.ts
-index 4cabdbad..50709973 100644
---- a/tests/acceptance/s03/size.spec.ts
-+++ b/tests/acceptance/s03/size.spec.ts
-@@ -1,8 +1,13 @@
- // AC-S3-10: the single file holds S3 and stays within the overall limit. The 6,500-byte growth over the merge base is
- // measured by compare-size.sh, as AC-S2-08 was (record both SHAs); PR A and PR B together.
--import { test } from '@playwright/test';
-+import { expect, test } from '@playwright/test';
- import { expectWithinSizeLimit } from '../../support/size';
- 
- test('AC-S3-10: the single file includes the disaster engine and stays within the overall limit', () => {
-+// Revised 2026-12-26 (S5: phase one excluding Monster has 28,600 bytes; the user agreed)
-+  // Account for S3–S7 separately from other milestones and the monster.
-+  if (process.env.PHASE_ONE_OTHER_BYTES) {
-+    expect(Number(process.env.PHASE_ONE_OTHER_BYTES)).toBeLessThanOrEqual(28_600);
-+  }
-   expectWithinSizeLimit(['The earthquake shook the ground under the supports']);
- });

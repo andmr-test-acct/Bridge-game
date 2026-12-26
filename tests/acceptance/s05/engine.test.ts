@@ -1,4 +1,4 @@
-// PR A. The probe supplied the checkpoints, not the load oracles.
+// PR A. The load oracles are independent of the checkpoint fixture.
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -131,6 +131,9 @@ it('AC-S5-02: a paw without road pressure never collides with the car', () => {
   }
   expect(positions(sim)).toEqual(positions(control));
 });
+// Revised 2026-12-26 (S5: the user agreed). The S5 build replaces the probe values in
+// hashes-monster.json once from the real implementation, with a dated note.
+// Node, Chromium and WebKit all check that same fixture.
 it('AC-S5-02: Node matches four fixed monster checkpoint sequences', () => {
   expect(fingerprintAll(cases())).toEqual(stored.runs);
 }, 15000);
