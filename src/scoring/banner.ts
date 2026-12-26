@@ -19,7 +19,7 @@ export interface Tested {
 const NEARLY = 1 / 3;
 
 /** What the player would call the piece that gave way, from where it is in the bridge (AC-M23-30). */
-function pieceName(id: string, { members, at, road }: Tested): string {
+export function pieceName(id: string, { members, at, road }: Tested): string {
   const ends = (m: Design['members'][number]) => [at.get(m.a)!, at.get(m.b)!].sort((p, q) => p.x - q.x);
   const piece = members.find((m) => m.id === id)!;
   if (piece.material === 'road') return 'The road';
