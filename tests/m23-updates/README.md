@@ -395,7 +395,7 @@ Criteria: `docs/acceptance/M23-toolbar.md` (approved 2026-12-25). Every new test
   - **Where to save:** the styles say many things twice, as later rules correct earlier ones, and repeat long `data-testid` selectors; `keepClearOfTip` in `app.ts` is nearly `keepClearOfForces`; the toolbar still builds what `ToolState` already knows.
   - **Known to be rough:** `game.ts` imports `ui/tool-state.ts`, which imports the toolbar, so the game depends on the page: move it out of `ui/`. The same change made twice running isn't read out the second time, as the sentence hasn't changed. Mirror's introduction remembers your last piece even if the bridge is replaced in between. The budget is quietened by a timer. Colours and widths are written straight into the styles.
   - **Two cases with no test,** done as recommended: a material pressed with a bought pier picked goes to Build; past the budget it says "Changed to steel. Over by $120." Both were tried once in a scratch test.
-- **`BEFORE`** in `size-toolbar.spec.ts` is `main` at 0e7ff73 with Force Analysis, 469,813 bytes. *Now 471,566 (the user agreed, 2026-12-26): it follows `main` when another PR merges first.*
+- **`BEFORE`** in `size-toolbar.spec.ts` is `main` at 0e7ff73 with Force Analysis, 469,813 bytes. *Now 473,239 (the user agreed, 2026-12-26): it follows `main` when another PR merges first.*
 
 ### Choices the criteria leave open
 1. **"And then its mirror image"** means the next piece you build, roads aside. A piece in between isn't tested.
