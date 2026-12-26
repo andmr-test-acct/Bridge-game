@@ -43,4 +43,5 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 - **Deferred until after S9 or S10:** size work, the CI trim and the M23 split (`docs/architecture/ci-trim.md`), and the AC-M2-07 flake.
 - **Sessions:**
   - S5 PR B build chat `session_017SqYsercm8YPTdoSKJ3pAB`: done, and can be archived.
-  - Old coordinator `session_017SqYsdu1bCYNN3qLFBByCk`: replaced by you.
+  - This coordinator is `session_017SqYseUawQXsDyAsau69Gq`; the main lane is told (26 December). The user allows it to push to `claude/modest-babbage-mbzc29`.
+  - Old coordinator `session_017SqYsdu1bCYNN3qLFBByCk`: replaced.

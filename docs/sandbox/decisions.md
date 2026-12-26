@@ -112,6 +112,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | The user | **In Edit, "Call it!" always works,** starting a fresh run (the main lane found it stayed grey for good if Edit opened during a visit); the dock's big button keeps its rule (AC-S5-05 revised, dated, and its test). **S5 PR B (#145) may merge** once the fix and the coverage tests are in and the full CI run passes |
 | 2026-12-26 | The user (in the main coordinator's chat) | **Fewer tokens:** the two coordinators message each other only for a decision or review, a merge (one line), or a figure that breaks 531,000. **CI trim and the M23 split wait until after S9 or S10** (proposal kept at docs/architecture/ci-trim.md) |
 | 2026-12-26 | The user | **S6 (#146) may merge** on a full CI pass |
+| 2026-12-26 | The user | **A new sandbox coordinator chat** (`session_017SqYseUawQXsDyAsau69Gq`) replaces `session_017SqYsdu1bCYNN3qLFBByCk`; the main lane is told. **It may push coordinator updates to `claude/modest-babbage-mbzc29`** |
 
 ## Still open
 - Nothing to decide now.
