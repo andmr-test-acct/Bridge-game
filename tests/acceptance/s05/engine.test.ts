@@ -3,10 +3,11 @@ import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { parseEventPlan, type EventStrength } from '../../../src/core/event-plan';
-import { Simulation } from '../../../src/physics/dynamic/simulation';
+import { createSimulation, Simulation } from '../../../src/physics/dynamic/simulation';
 import { createEvents, type SimEvents, type EventCommand } from '../../../src/physics/events/engine';
 import { MONSTER_SECONDS, THUMP, THUMP_SECONDS, THUMP_TIMES, thumpLoads } from '../../../src/physics/events/monster';
 import { EventHistory } from '../../../src/replay/event-history';
+import { frameOf } from '../../../src/replay/frame';
 import { fingerprintAll } from '../s03/fingerprint';
 import { eventRun, plan, positions, SITE, starter, stepFrames, STRENGTHS } from '../s03/support';
 import stored from '../../fixtures/determinism/hashes-monster.json';
@@ -88,7 +89,7 @@ it('AC-S5-02: a second visit supersedes the first, then a quake cancels all push
   e.beginFrame(0);
   e.command(command('severe', 4));
   e.beginFrame(30);
-  expect(e).toHaveProperty("push");
+  expect(e).toHaveProperty('push');
   expect(e.cause(0.5)).toMatchObject({ kind: 'monster', strength: 'severe' });
   expect(e.push(1.75)).toEqual([]);
   expect(e.push(2.25)).toContainEqual({ x: 4, fy: expect.closeTo(-20 / 3, 6) });
@@ -158,3 +159,37 @@ it('AC-S5-07: first break keeps its cause and visit beyond the rolling history',
   expect(frame.event).toMatchObject({ monster: { aim: 7, since: expect.closeTo(frame.time, 8), look: 'rumble' } });
   expect(h.frames[0]).toEqual(frame);
 });
+
+// Frozen at 706284f8. Include every field of every frame across a full quake.
+for (const [kind, hash] of [
+  ['ordinary', '2d9c0359f439eb42a1975528af93d1b586c076aceedcfffcea298ff5a64d9500'],
+  ['quake', 'c89364321e9679a212c14e69cd45e2387729055ab205130625ac4e2b23ec225a'],
+] as const) it(`AC-S5-07: ${kind} frames stay byte-identical without a monster key`, () => {
+  const sim = kind === 'quake' ? eventRun(SITE, starter(), plan('strong')).sim : createSimulation(SITE, starter());
+  const digest = createHash('sha256');
+  for (let n = 0; n < 380; n++) {
+    sim.step();
+    const frame = frameOf(sim);
+    expect(frame).not.toHaveProperty('event.monster');
+    digest.update(JSON.stringify(frame));
+  }
+  expect(digest.digest('hex')).toBe(hash);
+});
+
+it('AC-S5-01: every road push is guarded by the presence of events', async () => {
+  const ts = await import('typescript');
+  const path = 'src/physics/dynamic/simulation.ts';
+  const file = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
+  const guarded: boolean[] = [];
+  function walk(node: import('typescript').Node) {
+    if (ts.isCallExpression(node) && node.expression.getText(file) === 'this.events.push') {
+      let parent = node.parent;
+      while (parent && !(ts.isIfStatement(parent) && parent.expression.getText(file) === 'this.events')) parent = parent.parent;
+      guarded.push(Boolean(parent));
+    }
+    ts.forEachChild(node, walk);
+  }
+  walk(file);
+  expect(guarded, 'at least one push, all inside if (this.events)').toContain(true);
+  expect(guarded).not.toContain(false);
+}, 10000);

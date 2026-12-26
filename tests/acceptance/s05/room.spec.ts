@@ -1,6 +1,6 @@
 // PR B
 import { expect, test } from '@playwright/test';
-import { clickAt, toScreen, useTestBuild } from '../../support/game';
+import { clickAt, placeMember, toScreen, useTestBuild } from '../../support/game';
 import { card, choose, d, forces, marks, press, scene, shake, step, why } from '../s04/room';
 import { label, noSelection, pick, read, start } from './browser';
 
@@ -250,4 +250,38 @@ test('AC-S5-11: Edit calls at the retained aim, and shelf changes keep Monster b
   await press(page, 'restore');
   await choose(page, 'Starter bridge');
   expect(await read(page)).toMatchObject({ disaster: 'monster', spot: { shown: false, at: 7, seed: 1 } });
+});
+
+test('AC-S5-05: Edit cannot start another call while a visit is in progress', async ({ page }) => {
+  await start(page, build.url());
+  await shake(page, 'strong'); await step(page, 90);
+  await press(page, 'edit');
+  expect((await read(page)).monster).toBeNull();
+  const action = page.getByTestId('test-start');
+  await expect(action).toHaveAccessibleName(call);
+  await action.dispatchEvent('click');
+  const s = await read(page);
+
+  expect(s.phase !== 'shaking' || s.frame >= 90).toBe(true);
+});
+test('AC-S5-04: closing a held card advances the next call, Edit preserves the last spot and edits', async ({ page }) => {
+  await start(page, build.url());
+  await card(page, 'strong'); await press(page, 'back'); await press(page, 'shake'); await step(page, 105);
+  expect((await read(page)).monster?.x).toBe(8);
+  await step(page, 2200); await page.clock.runFor(550); await press(page, 'edit');
+  await page.getByTestId('material-steel').click();
+  await placeMember(page, { x: 0, y: 0 }, { x: 1, y: -1 });
+  await press(page, 'done-edit');
+  expect(await read(page)).toMatchObject({ frame: 0, disaster: 'monster', strength: 'strong',
+    tally: { pieces: 25, broken: 0 }, spot: { at: 8, moves: false, shown: true } });
+  await press(page, 'restore');
+  expect((await read(page)).tally.pieces).toBe(25);
+});
+test('AC-S5-11: leaving Destroy it resets the choice and the quake card has no face', async ({ page }) => {
+  await start(page, build.url());
+  await press(page, 'back');
+  await page.getByTestId('sandbox-destroy').click();
+  await expect(d(page, 'disaster')).toHaveAccessibleName('Disaster: Earthquake');
+  await card(page, 'strong');
+  await expect(d(page, 'card-face')).toHaveCount(0);
 });

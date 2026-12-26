@@ -1,4 +1,4 @@
-// PR A. Keep the failure cause distinct from the last call on the result.
+// PR A. S3 fix C keeps the ordinary explanation before the first visit.
 import { expect, it } from 'vitest';
 import type { EventCause } from '../../../src/core/event-plan';
 import { diagnose } from '../../../src/learning/diagnosis';
@@ -22,8 +22,15 @@ for (const [when, event] of [
     const { card } = diagnose({ level: SITE, design: starter(), result, vehicles: [{ id: 'car', state: 'falling' }] });
     const tail = car ? "when the car's front wheels were 40% across." : 'with no vehicle on the bridge.';
     expect(card.what).toBe(`Wood member M7 failed in buckling at 100% of its capacity (50.0 kN against 50.0 kN) ${when}, ${tail}`);
-    expect(card.why).toBe(text(car));
-    expect(card.physics).toBe(text(car));
+    if (event.before) {
+      const ordinary = diagnose({ level: SITE, design: starter(), vehicles: [{ id: 'car', state: 'falling' }],
+        result: { ...result, event: undefined, failure: { ...result.failure!, event: undefined } } });
+      expect(card.why).toBe(ordinary.card.why);
+      expect(card.physics).toBe(ordinary.card.physics);
+    } else {
+      expect(card.why).toBe(text(car));
+      expect(card.physics).toBe(text(car));
+    }
   });
 }
 for (const name of DIAGNOSIS_FIXTURES) it(`AC-S5-06: ${name} uses only event rules, no building advice or estimate`, () => {
@@ -36,4 +43,15 @@ for (const name of DIAGNOSIS_FIXTURES) it(`AC-S5-06: ${name} uses only event rul
   if (d.seeIt.kind === 'analysis') expect(d.seeIt).toHaveProperty('disaster', true);
   expect(d.card.why).toMatch(/^The monster thumped the road/);
   expect(d.card.physics).toBe(d.card.why);
+});
+
+for (const name of ['deck-gap', 'steep-road', 'timeout'] as const) it(`AC-S5-06: ${name} before the visit preserves the vehicle sentence`, () => {
+  const { level, design } = diagnosisFixture(name);
+  const { result, vehicles } = playOut(level, design);
+  const ordinary = diagnose({ level, design, result, vehicles }).card;
+  const card = diagnose({ level, design, result: { ...result, event: monster(false, true) }, vehicles }).card;
+  expect(card.what).toContain('before the monster came');
+  expect(card.what.replace(/,? before the monster came,?/, '')).toBe(ordinary.what);
+  expect(card.why).toBe(ordinary.why);
+  expect(card.physics).toBe(ordinary.physics);
 });

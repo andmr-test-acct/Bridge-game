@@ -27,6 +27,6 @@ test(`AC-S5-05: ${browserName} and Node agree on frames and ending after identic
   await page.addScriptTag({ content: bundle('s05/sequence') });
   const { design } = original();
   const actual = await page.evaluate(d => (window as unknown as { MonsterTests: { sequence: typeof sequence } }).MonsterTests.sequence(d), design);
-  expect(actual?.ending).toMatch(/^(cut|fell)$/);
+  expect(['cut', 'fell'], 'the monster cut the starter').toContain(actual?.ending);
   expect(actual).toEqual(sequence(design));
 });
