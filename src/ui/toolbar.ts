@@ -1,7 +1,6 @@
 // Toolbar, HUD, placement tooltip and message toast (DOM). The test IDs are part
 // of the M3 test contract (docs/acceptance/M03-builder.md).
 import { MATERIAL_IDS, MATERIALS } from '../core/materials';
-import type { LevelSpec } from '../core/level';
 import { VEHICLE_CHOICES, isVehicleChoice, vehicleChoiceLabel } from '../core/vehicles';
 import { inSandbox, type Game } from '../game';
 import { HINT_COUNT, NO_HINTS_TITLE, hintButtonLabel, hintButtonTitle } from '../learning/hints';
@@ -370,7 +369,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     const now = game.buildLine;
     line.hidden = !now;
     const html = (now?.text ?? '').replace(/^(\w+ picked\.|Changed to \w+\.)/, '<b>$1</b>');
-    if (line.dataset.html !== html) line.innerHTML = line.dataset.html = html;
+    line.setAttribute('aria-live', game.tool.fixing === 'end' ? 'off' : 'polite');
+    if (line.innerHTML !== html) line.innerHTML = html;
     line.classList.toggle('low', now?.at === 'bottom');
     const label = game.pieceLabel;
     tooltip.hidden = !label;
