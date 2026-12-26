@@ -102,7 +102,8 @@ export const choice = (p: Page, label: string) => dialog(p).getByRole('radio', {
 export const source = (p: Page, name = 'First crossing') => action(dialog(p), new RegExp(name));
 export const submit = (p: Page) => action(dialog(p), /^(create|save|rename|confirm)\b/i);
 export const confirmDelete = (p: Page) => action(dialog(p), /^(delete|confirm|yes)\b/i);
-export const emptyList = /no (?:saved )?(?:remixes|saves)|haven.t (?:saved|made|created)/i;
+// Revised 2026-12-26 (S6: with no saves the list shows the starter row and a line, not "No remixes yet"; the user agreed)
+export const emptyList = /saved bridges will appear/i;
 
 export async function list(p: Page) {
   expect(await entry(p).isVisible(), 'Sandbox button not found').toBe(true);

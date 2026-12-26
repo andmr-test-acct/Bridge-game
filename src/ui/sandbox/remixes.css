@@ -51,7 +51,7 @@
   justify-content: flex-start;
   align-items: stretch;
   gap: 10px;
-  padding: 18px max(16px, (100% - 900px) / 2) 42px;
+  padding: 18px max(16px, (100% - 900px) / 2) 18px;
   background: var(--paper, #fff);
   color: var(--ink);
   font-size: 16px;
@@ -66,7 +66,7 @@
 .sandbox > [role=alert] { color: #81224a; font-weight: bold; }
 .sandbox-choices {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px 12px;
   overflow-wrap: anywhere;
 }
@@ -86,6 +86,20 @@
   border-top: 1px solid #dad5ed;
   padding: 6px 0;
 }
-.remix-list strong { flex: 1 1 45%; min-width: 0; max-width: 55%; }
+.remix-list strong { flex: 1; min-width: 0; }
 #ui .remix-list button.primary { margin-inline-end: 8px; }
 #ui .remix-chooser button { display: block; }
+
+.sandbox-heading { display: flex; align-items: center; gap: 12px; min-height: 58px; }
+.sandbox-heading h1, .sandbox-heading p { flex: 1; }
+.sandbox-heading h2 { flex: 0 0 auto; }
+.sandbox-heading p { font-size: 14px; }
+.sandbox-choices canvas { order: -1; width: min(100%, 267px); height: 150px; object-fit: contain; }
+#ui .sandbox-choices button { padding: 8px; gap: 4px; }
+.remix-list canvas, .sandbox-heading canvas { width: 80px; height: 45px; border-radius: 4px; background: #eee; flex: none; }
+.remix-list [role=group] > span { font-size: 14px; }
+#ui [data-testid=sandbox-carry-on] { display: grid; grid-template-columns: 80px minmax(0, 1fr); column-gap: 8px; text-align: left; width: min(46%, 414px); }
+[data-testid=sandbox-carry-on] canvas { grid-row: span 2; }
+[data-testid=sandbox-carry-on] span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sandbox > .sandbox-heading:first-child { min-height: 66px; }

@@ -110,7 +110,8 @@ test('AC-S2-05: deleting a middle, last and only row restores focus in order', a
     await action(row(page, id), /^delete/i).tap();
     await confirmDelete(page).tap();
     await expect(row(page, id)).toHaveCount(0);
-    await restored(next ? row(page, next).locator(':focus').or(row(page, next).and(page.locator(':focus'))) : free(page));
+    // Revised 2026-12-26 (S6: after deleting the only save, focus goes to the starter row's Open a copy; the user agreed)
+    await restored(next ? row(page, next).locator(':focus').or(row(page, next).and(page.locator(':focus'))) : page.getByTestId('sandbox-starter'));
   }
 });
 
