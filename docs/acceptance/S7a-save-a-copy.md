@@ -1,6 +1,6 @@
 # S7a: Save a copy, and ask before you leave (phase 1, plan row E, first half)
 
-**Draft for your approval · 2026-12-26 · one slice, one PR.** *Revised 2026-12-26 (main lane review)*: four points, of `8eac822`, read against `claude/s3-build-a`: held starter edits cleared on saving; saving the held starter from the leave question; every exit listed, with Menu in Edit guarded in `game.back()`; `adoptSave`'s contract. Nothing here is approved yet. Plan: [phase1-plan.md](../sandbox/phase1-plan.md) (row E, and "Changes, 2026-12-26"). Design: [round-2/README.md](../design/sandbox-disasters/round-2/README.md) §6 and your answers 10 to 12; [round-2/screens.md](../design/sandbox-disasters/round-2/screens.md) §5 (rules 7 to 13); pictures `screens-20` to `26` and `30` (they show a campaign copy; here the copy is the starter). Architecture: [2026-12-sandbox-phase1-steps.md](../architecture/2026-12-sandbox-phase1-steps.md) Part 1 (the `copy` start). Builds on [S1](S1-sandbox.md) (storage, AC-S1-01, AC-S1-21), [S4](S4-destroy-it.md) (Destroy it, the temporary copy) and [S6](S6-landing.md) (the landing, Carry on).
+**Approved by the user · 2026-12-26 (all eight questions as recommended) · one slice, one PR.** *Revised 2026-12-26 (main lane review)*: four points, of `8eac822`, read against `claude/s3-build-a`: held starter edits cleared on saving; saving the held starter from the leave question; every exit listed, with Menu in Edit guarded in `game.back()`; `adoptSave`'s contract. Nothing here is approved yet. Plan: [phase1-plan.md](../sandbox/phase1-plan.md) (row E, and "Changes, 2026-12-26"). Design: [round-2/README.md](../design/sandbox-disasters/round-2/README.md) §6 and your answers 10 to 12; [round-2/screens.md](../design/sandbox-disasters/round-2/screens.md) §5 (rules 7 to 13); pictures `screens-20` to `26` and `30` (they show a campaign copy; here the copy is the starter). Architecture: [2026-12-sandbox-phase1-steps.md](../architecture/2026-12-sandbox-phase1-steps.md) Part 1 (the `copy` start). Builds on [S1](S1-sandbox.md) (storage, AC-S1-01, AC-S1-21), [S4](S4-destroy-it.md) (Destroy it, the temporary copy) and [S6](S6-landing.md) (the landing, Carry on).
 
 **S7 is two slices (your decision, 2026-12-26).** **S7a** (this file) is the sandbox part, before the play-test. **S7b** is the campaign's "Try it in the sandbox" on the victory screen, after the play-test. **S7b stays in the plan**; its criteria come later, in its own file, numbered on from S7a (AC-S7-09 onwards). See "What S7b needs from S7a" at the end.
 
@@ -195,7 +195,7 @@ S1 (the store, every format test), S4 (routes, shelf, edit), S6 (the landing, Ca
 - **Leaving a campaign copy** returns to the same result screen (screens.md §5 rules 13 and 14), not to the Sandbox screen. `edited` and the question don't change.
 - **IDs** continue at AC-S7-09.
 
-## Questions for you
+## Questions for you (answered 2026-12-26: all eight as recommended)
 
 Recommendations first. You can answer in one line, such as "all as recommended" or "yes except 4".
 

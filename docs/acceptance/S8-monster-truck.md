@@ -1,6 +1,6 @@
 # S8: the monster truck (sandbox only)
 
-**Draft for your approval · 2026-12-26 · one slice, one PR.** *Revised 2026-12-26 (main lane review)*: four points, of `8eac822`: own small fixtures instead of campaign references; no detail of levels 9 and 10's solutions; an older game refusing such a save; a screenshot at the smallest scale before the build is finished. Nothing here is approved yet. Your request (2026-12-26): one more vehicle, a monster truck, a bit lighter or a bit heavier than the heavy truck but otherwise working the same, sandbox only, before the play-test. Order: after S7a, before rock fall (S9). Backlog row: REQUIREMENTS.md "More vehicles and loads" ("to be more than 'a heavier truck' each needs its own axle pattern"). Look: the design handoff [docs/design/monster-truck.md](../design/monster-truck.md) on `codex/monster-truck-concepts` `03c87ec`, **the Crusher–Rampage hybrid, chosen by you on 2026-12-26**.
+**Approved by the user · 2026-12-26 (all five questions as recommended) · one slice, one PR.** *Revised 2026-12-26 (main lane review)*: four points, of `8eac822`: own small fixtures instead of campaign references; no detail of levels 9 and 10's solutions; an older game refusing such a save; a screenshot at the smallest scale before the build is finished. Nothing here is approved yet. Your request (2026-12-26): one more vehicle, a monster truck, a bit lighter or a bit heavier than the heavy truck but otherwise working the same, sandbox only, before the play-test. Order: after S7a, before rock fall (S9). Backlog row: REQUIREMENTS.md "More vehicles and loads" ("to be more than 'a heavier truck' each needs its own axle pattern"). Look: the design handoff [docs/design/monster-truck.md](../design/monster-truck.md) on `codex/monster-truck-concepts` `03c87ec`, **the Crusher–Rampage hybrid, chosen by you on 2026-12-26**.
 
 You can pick a **Monster truck** wherever the sandbox lets you pick a vehicle. It's a bit heavier than the heavy truck, on two big wheels. Some bridges that carry the heavy truck can't carry it. It never appears on a campaign level.
 
@@ -134,7 +134,7 @@ As S4 did: **`tests/s8-updates/earlier-tests.patch`** in the tests PR, with a RE
 
 Full CI (a core table). In particular M5 (the picker), M14 (vehicle looks and drawing), M18 (the train), S1 (saves with each vehicle), S4 (Destroy it's traffic and framing), determinism.
 
-## Questions for you
+## Questions for you (answered 2026-12-26: all five as recommended)
 
 Recommendations first. You can answer in one line, such as "all as recommended".
 
