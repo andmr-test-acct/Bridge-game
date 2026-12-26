@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['**/*.test.ts'],
-    exclude: ['**/node_modules/**'],
+    exclude: ['**/node_modules/**', '**/.test-cache/**'], // a copy of main's tests may be unpacked in the cache
     environment: 'node',
     // A turn of the event loop after each test, so that a long file isn't aborted by vitest's 60 s worker call limit.
     setupFiles: [fileURLToPath(new URL('../tests/support/yield-between-tests.ts', import.meta.url))],
