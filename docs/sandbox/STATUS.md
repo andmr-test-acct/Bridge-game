@@ -1,4 +1,75 @@
-# Sandbox handoff · S8 build · blocked on shared code
+# Sandbox handoff · S8 build · ready for main-lane review
+
+27 December 2026 · `codex/s8-build` · S8's automated checks pass. The main lane reviews before opening/merging a PR; no PR was opened here. AC-S8-07 (your laptop and real iPad play-test) remains outstanding.
+
+## Revisions
+
+| Revision | Full SHA (GitHub) |
+| --- | --- |
+| Starting main, including PR #147 | `516352ce7defffc65aac3ce965bb3c1acaf29ef9` |
+| Approved earlier-test patch and criteria | `07fc5ca26b9fa2712fa4767bd662d6e72b8609e4` |
+| Build monster truck and widen picker | `6e1b321f88aefe2893d403d3ebd8c24db1745a9d` |
+| Share the scale screenshots | `088610385627af99546ddc3b0dc6e5291b9e79a9` |
+| Initial blocker report | `5e6f56b0bb37d2cbad8d1ffb28306722e2139d6f` |
+| Approved shared framing, Compare and hook types | `b8bdf86254b030690a80efb28807ea564d6052a3` |
+| Add the Compare method to the hook target type | `618c0f2e98c02af9e4181f442a849a198f7a6bd4` |
+| Agreed train/convoy framing exceptions and dated AC-S8-04 note | `d6b18ed6ff7942b138174a2541c0d00e206f8f43` |
+| Latest main (PR #148, S7a tests) | `ebe7913fe2564d6a77a3e84722217f79e6cfe30d` |
+| Merge main, not rebase (both parents retained) | `df2e8a4441997a521d99a9c57ac8bbb170d8308c` |
+| Gate AC-S8-01 to 06 (final tested commit, parent of this report) | `55615ce5847a82098198ced4e506e838dde350eb` |
+
+The corresponding local gate commit was `85f364194c10a250f5063754097330e5dce72f07` (tree `9fd8e7f4d91f520c961cc5276ec26cebac5840d0`). Git push could not read a username; the GitHub connector recreated the commits with byte-identical trees and the merge's second parent. The report commit changes only this file; the final branch SHA is given in the handoff to the user. Main was re-fetched before publishing and was still at PR #148. S7 is kept planned, in group h; S8 is in-progress with AC-S8-01 to 06 built, in group i. No other status was changed.
+
+## Shared-code changes (agreed by the user)
+
+- `src/app.ts`: use the chosen vehicle's level to frame the scene outside Destroy it. The train keeps the old level view; a two-truck convoy frames its first truck, like one truck (the second may start off screen). The picker re-frames only while the view is automatic; Test and replay leave the view in place. Destroy it still uses the chosen vehicle's level, and campaign framing is unchanged. The dated amendment is in AC-S8-04, In view.
+- `src/render/compare-view.ts`, `src/ui/compare-view.ts`, `src/testing/test-hook.ts`: record the vehicles that are actually drawn in the player pane, in pane-local CSS pixels; the hook returns these while Compare is open. Closing Compare returns the usual main-canvas records, not stale Compare records.
+- `tests/support/hook-m14b.ts`: types only, adding monster-truck and bolt with the agreed dated note; the hook target declares its new method. No new changes to approved test assertions; the earlier patch was applied as supplied.
+- Scratch browser probes at 1024 × 768 passed: the full monster truck is visible at Test frame zero and the camera does not change; the picker preserves a manual view; Compare reports only the player vehicle and clears Compare records on Close. After the framing amendment, a scratch probe also verified that the train keeps the car/default-level camera and the convoy camera equals the single-truck camera, and repeated the Test-start check. The approved S8 replay test verifies frame zero, intermediate frames and the fallen truck. Temporary probes were removed; no approved assertions changed.
+
+## Size and screenshots
+
+`sh tests/acceptance/s08/compare-size.sh` (Node v24.24.0, final gate): merge base `ebe7913fe2564d6a77a3e84722217f79e6cfe30d` = 523,731 bytes; build = 525,230 bytes; growth **+1,499** of 1,500 bytes (**1 byte spare**). Overall limit 531,000, 5,770 spare. The same size was measured before and after merging PR #148. No design features were cut and no unrelated code squeezed.
+
+- [s8-smallest-scale.png](s8-smallest-scale.png): widest saved remix, 1024 × 768, DPR 2, 18 px/m (canyon sunset).
+- [s8-smallest-scale-meadow.png](s8-smallest-scale-meadow.png): same scale and viewport against green hills and grass. Both images were published in the earlier slice.
+
+## Final checks on the merged base
+
+All commands exited zero. Acceptance regressions run with CI=true and the default two Playwright workers, using frozen copies of the gate commit with the fake clock. S8's direct logic/browser runs were on the merged code just before the gate-only commit. S4, S6 and M18 run their built criteria; M23 runs the 15 selected IDs. Run counts are selected automated tests, not unbuilt/manual criteria. For the individual non-test commands, one run counts as one check.
+
+| Command | Run | Passed | Failed | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| npm run acceptance:logic -- tests/acceptance/s08/ | 34 | 34 | 0 | 0 |
+| npx playwright test tests/acceptance/s08/ --project acceptance | 14 | 14 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --ids AC-M23-77,AC-M23-78,AC-M23-79,AC-M23-80,AC-M23-81,AC-M23-82,AC-M23-83,AC-M23-84,AC-M23-85,AC-M23-86,AC-M23-87,AC-M23-88,AC-M23-89,AC-M23-90,AC-M23-91 | 114 | 114 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only M5,M14,M18 | 690 | 690 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only S1,S2 | 435 | 435 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only S4 | 116 | 116 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only S6 | 143 | 143 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only M2 | 39 | 39 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only M13 | 137 | 137 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only M9 | 155 | 155 | 0 | 0 |
+| **Selected acceptance total** | **1,877** | **1,877** | **0** | **0** |
+| npm run lint | 1 | 1 | 0 | 0 |
+| npm run typecheck | 1 | 1 | 0 | 0 |
+| npm test | 901 | 901 | 0 | 0 |
+| npm run test:coverage | 901 | 901 | 0 | 0 |
+| npm run trace | 1 | 1 | 0 | 0 |
+| npm run lessons | 1 | 1 | 0 | 0 |
+| sh tests/acceptance/s08/compare-size.sh | 1 | 1 | 0 | 0 |
+
+Coverage: **82.02% lines**, above 80%. S8's campaign hashes, determinism fingerprints and reference wins pass. M2/M13/S1/S4 framing, M9/M14 vehicle and Compare checks, all six picker choices, the campaign and sandbox train checks, and the toolbar fit checks all pass. No full CI run has been triggered by this task; the main lane reviews before merge.
+
+Test cost: the original complete regression run was green after correcting the hook target's TypeScript declaration and applying the train/convoy amendment (the earlier run's type error is superseded). The regression sequence took about 32 minutes; the complete repeat after merging PR #148 took about 35 minutes, plus the direct S8 suites, size and repository checks. The original and merged-base unit suites both passed all 901 tests; original coverage 82.08%, final 82.02%. The slowest sets were M18 world-pack logic and M23 card framing. The browser used the previous session's wide-font override and local tsx IPC workaround; no tracked environment changes. Lessons: recheck the shared hook target declaration with its interface and test the selected framing before running the broad suite. The size margin is only one byte, so remeasure if main moves again.
+
+## Coordinator review
+
+Review the framing exceptions, Compare's actual records and their closure behaviour, and the chosen truck at both smallest-scale screenshots. Keep the design and the 1,500-byte limit; do not merge until the main lane has reviewed and you agree. AC-S8-07 is still the human play-test. No changes to main or any other branch.
+
+---
+
+# Historical handoff · S8 first build (superseded by the completion report above)
 
 27 December 2026 · branch `codex/s8-build` · published for the sandbox coordinator to review. No PR. The approved [S8 criteria](../acceptance/S8-monster-truck.md) and tests from PR #147 are the inputs. The [tests-phase handoff](https://github.com/andmr-test-acct/Bridge-game/blob/516352ce7defffc65aac3ce965bb3c1acaf29ef9/docs/sandbox/STATUS.md) remains available on main.
 
@@ -73,4 +144,3 @@ Test cost: two S8 browser runs (30.0s and 19.9s), plus 9.3s fit recheck, 7.85s S
 - Next: the S7a build (Codex).
 
 ---
-
