@@ -1,0 +1,78 @@
+stdout | tests/unit/zz/probe.test.ts > probe
+starter seed 1 | strong | aim 7 | traffic on | pieces 24 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+starter seed 1 | strong | aim 7 | traffic off | pieces 24 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+starter seed 1 | severe | aim 7 | traffic on | pieces 24 | first M2 tension 1.69s | cut 1.70 | broken by 4.2s 15, by 5.5s 15, by 25s 15 | loose 0 | last break 3.79 | breaks after 1.5s quiet from first: 5.29
+starter seed 1 | severe | aim 7 | traffic off | pieces 24 | first M5 tension 1.71s | cut 1.72 | broken by 4.2s 13, by 5.5s 13, by 25s 13 | loose 0 | last break 3.41 | breaks after 1.5s quiet from first: 4.91
+starter seed 1 | extreme | aim 7 | traffic on | pieces 24 | first M5 tension 1.66s | cut 1.67 | broken by 4.2s 14, by 5.5s 14, by 25s 14 | loose 0 | last break 3.97 | breaks after 1.5s quiet from first: 5.47
+starter seed 1 | extreme | aim 7 | traffic off | pieces 24 | first M5 tension 1.67s | cut 1.68 | broken by 4.2s 13, by 5.5s 13, by 25s 13 | loose 0 | last break 3.88 | breaks after 1.5s quiet from first: 5.38
+starter seed 2 | strong | aim 8 | traffic on | pieces 24 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+starter seed 2 | strong | aim 8 | traffic off | pieces 24 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+starter seed 2 | severe | aim 8 | traffic on | pieces 24 | first M5 tension 1.69s | cut 1.70 | broken by 4.2s 13, by 5.5s 13, by 25s 13 | loose 0 | last break 3.29 | breaks after 1.5s quiet from first: 4.79
+starter seed 2 | severe | aim 8 | traffic off | pieces 24 | first M5 tension 1.71s | cut 1.72 | broken by 4.2s 14, by 5.5s 14, by 25s 14 | loose 0 | last break 3.50 | breaks after 1.5s quiet from first: 5.00
+starter seed 2 | extreme | aim 8 | traffic on | pieces 24 | first M5 tension 1.65s | cut 1.67 | broken by 4.2s 15, by 5.5s 15, by 25s 15 | loose 0 | last break 3.70 | breaks after 1.5s quiet from first: 5.20
+starter seed 2 | extreme | aim 8 | traffic off | pieces 24 | first M5 tension 1.66s | cut 1.67 | broken by 4.2s 14, by 5.5s 14, by 25s 14 | loose 0 | last break 3.37 | breaks after 1.5s quiet from first: 4.87
+starter seed 3 | strong | aim 7.5 | traffic on | pieces 24 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+starter seed 3 | strong | aim 7.5 | traffic off | pieces 24 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+starter seed 3 | severe | aim 7.5 | traffic on | pieces 24 | first M5 tension 1.69s | cut 1.70 | broken by 4.2s 15, by 5.5s 15, by 25s 15 | loose 0 | last break 3.82 | breaks after 1.5s quiet from first: 5.32
+starter seed 3 | severe | aim 7.5 | traffic off | pieces 24 | first M5 tension 1.71s | cut 1.72 | broken by 4.2s 15, by 5.5s 15, by 25s 15 | loose 0 | last break 3.94 | breaks after 1.5s quiet from first: 5.44
+starter seed 3 | extreme | aim 7.5 | traffic on | pieces 24 | first M5 tension 1.66s | cut 1.67 | broken by 4.2s 14, by 5.5s 14, by 25s 14 | loose 0 | last break 3.34 | breaks after 1.5s quiet from first: 4.84
+starter seed 3 | extreme | aim 7.5 | traffic off | pieces 24 | first M5 tension 1.66s | cut 1.67 | broken by 4.2s 14, by 5.5s 14, by 25s 14 | loose 0 | last break 2.70 | breaks after 1.5s quiet from first: 4.20
+first-crossing road 0 8 seed1 spot 4.5
+first-crossing seed 1 | strong | aim 4.5 | traffic on | pieces 15 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+first-crossing seed 1 | strong | aim 4.5 | traffic off | pieces 15 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+first-crossing seed 1 | severe | aim 4.5 | traffic on | pieces 15 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+first-crossing seed 1 | severe | aim 4.5 | traffic off | pieces 15 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+first-crossing seed 1 | extreme | aim 4.5 | traffic on | pieces 15 | first M14 buckling 1.68s | cut 2.30 | broken by 4.2s 11, by 5.5s 11, by 25s 11 | loose 0 | last break 2.49 | breaks after 1.5s quiet from first: 3.99
+first-crossing seed 1 | extreme | aim 4.5 | traffic off | pieces 15 | first M14 buckling 1.70s | cut 2.45 | broken by 4.2s 10, by 5.5s 10, by 25s 10 | loose 0 | last break 2.71 | breaks after 1.5s quiet from first: 4.21
+railway-truss road 0 24 seed1 spot 14
+railway-truss seed 1 | strong | aim 14 | traffic on | pieces 78 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+railway-truss seed 1 | strong | aim 14 | traffic off | pieces 78 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+railway-truss seed 1 | severe | aim 14 | traffic on | pieces 78 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+railway-truss seed 1 | severe | aim 14 | traffic off | pieces 78 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+railway-truss seed 1 | extreme | aim 14 | traffic on | pieces 78 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+railway-truss seed 1 | extreme | aim 14 | traffic off | pieces 78 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+heavy-river road 0 20 seed1 spot 11.5
+heavy-river seed 1 | strong | aim 11.5 | traffic on | pieces 39 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+heavy-river seed 1 | strong | aim 11.5 | traffic off | pieces 39 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+heavy-river seed 1 | severe | aim 11.5 | traffic on | pieces 39 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+heavy-river seed 1 | severe | aim 11.5 | traffic off | pieces 39 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+heavy-river seed 1 | extreme | aim 11.5 | traffic on | pieces 39 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+heavy-river seed 1 | extreme | aim 11.5 | traffic off | pieces 39 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+the-canyon road 0 24 seed1 spot 14
+the-canyon seed 1 | strong | aim 14 | traffic on | pieces 60 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+the-canyon seed 1 | strong | aim 14 | traffic off | pieces 60 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+the-canyon seed 1 | severe | aim 14 | traffic on | pieces 60 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+the-canyon seed 1 | severe | aim 14 | traffic off | pieces 60 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+the-canyon seed 1 | extreme | aim 14 | traffic on | pieces 60 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+the-canyon seed 1 | extreme | aim 14 | traffic off | pieces 60 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+marsh road 0 16 seed1 spot 9
+marsh seed 1 | strong | aim 9 | traffic on | pieces 33 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+marsh seed 1 | strong | aim 9 | traffic off | pieces 33 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+marsh seed 1 | severe | aim 9 | traffic on | pieces 33 | first A1 anchor_pullout 2.99s | cut 7.78 | broken by 4.2s 0, by 5.5s 0, by 25s 1 | loose 1 | last break 7.78 | breaks after 1.5s quiet from first: 4.49
+marsh seed 1 | severe | aim 9 | traffic off | pieces 33 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+marsh seed 1 | extreme | aim 9 | traffic on | pieces 33 | first A1 anchor_pullout 1.93s | cut 3.60 | broken by 4.2s 4, by 5.5s 4, by 25s 4 | loose 1 | last break 3.81 | breaks after 1.5s quiet from first: 3.43
+marsh seed 1 | extreme | aim 9 | traffic off | pieces 33 | first A1 anchor_pullout 1.71s | cut 5.03 | broken by 4.2s 0, by 5.5s 1, by 25s 1 | loose 1 | last break 5.02 | breaks after 1.5s quiet from first: 3.21
+wider-gap road 0 12 seed1 spot 7
+wider-gap seed 1 | strong | aim 7 | traffic on | pieces 23 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+wider-gap seed 1 | strong | aim 7 | traffic off | pieces 23 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+wider-gap seed 1 | severe | aim 7 | traffic on | pieces 23 | first M21 buckling 1.67s | cut 3.70 | broken by 4.2s 15, by 5.5s 17, by 25s 17 | loose 0 | last break 4.34 | breaks after 1.5s quiet from first: 3.17
+wider-gap seed 1 | severe | aim 7 | traffic off | pieces 23 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+wider-gap seed 1 | extreme | aim 7 | traffic on | pieces 23 | first M21 buckling 1.64s | cut 1.67 | broken by 4.2s 3, by 5.5s 3, by 25s 3 | loose 0 | last break 2.10 | breaks after 1.5s quiet from first: 3.60
+wider-gap seed 1 | extreme | aim 7 | traffic off | pieces 23 | first M21 buckling 1.65s | cut 1.68 | broken by 4.2s 9, by 5.5s 9, by 25s 9 | loose 0 | last break 2.72 | breaks after 1.5s quiet from first: 4.22
+stone-arch road 0 12 seed1 spot 7
+stone-arch seed 1 | strong | aim 7 | traffic on | pieces 28 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+stone-arch seed 1 | strong | aim 7 | traffic off | pieces 28 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+stone-arch seed 1 | severe | aim 7 | traffic on | pieces 28 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+stone-arch seed 1 | severe | aim 7 | traffic off | pieces 28 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+stone-arch seed 1 | extreme | aim 7 | traffic on | pieces 28 | first M19 tension 1.74s | cut 1.77 | broken by 4.2s 13, by 5.5s 13, by 25s 13 | loose 0 | last break 2.69 | breaks after 1.5s quiet from first: 4.19
+stone-arch seed 1 | extreme | aim 7 | traffic off | pieces 28 | first M25 tension 1.72s | cut 1.78 | broken by 4.2s 16, by 5.5s 16, by 25s 16 | loose 0 | last break 3.05 | breaks after 1.5s quiet from first: 4.55
+marsh | severe | aim 5 | traffic on | pieces 33 | first A1 anchor_pullout 2.80s | cut 8.43 | broken by 4.2s 0, by 5.5s 0, by 25s 1 | loose 1 | last break 8.42 | breaks after 1.5s quiet from first: 4.30
+marsh | severe | aim 5 | traffic off | pieces 33 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+marsh | extreme | aim 12 | traffic on | pieces 33 | first A1 anchor_pullout 3.68s | cut 8.10 | broken by 4.2s 0, by 5.5s 0, by 25s 1 | loose 1 | last break 8.09 | breaks after 1.5s quiet from first: 5.18
+marsh | extreme | aim 12 | traffic off | pieces 33 | first A1 anchor_pullout 1.69s | cut 4.97 | broken by 4.2s 0, by 5.5s 1, by 25s 1 | loose 1 | last break 4.95 | breaks after 1.5s quiet from first: 3.19
+marsh | extreme | aim 12.5 | traffic on | pieces 33 | first A1 anchor_pullout 3.68s | cut 8.12 | broken by 4.2s 0, by 5.5s 0, by 25s 1 | loose 1 | last break 8.10 | breaks after 1.5s quiet from first: 5.18
+marsh | extreme | aim 12.5 | traffic off | pieces 33 | first A1 anchor_pullout 1.72s | cut 4.93 | broken by 4.2s 0, by 5.5s 1, by 25s 1 | loose 1 | last break 4.92 | breaks after 1.5s quiet from first: 3.22
+marsh | severe | aim 12.5 | traffic on | pieces 33 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+marsh | severe | aim 12.5 | traffic off | pieces 33 | first none | cut - | broken by 4.2s 0, by 5.5s 0, by 25s 0 | loose 0 | last break - | breaks after 1.5s quiet from first: -
+marsh | extreme | aim 11.5 | traffic on | pieces 33 | first A1 anchor_pullout 1.74s | cut 1.88 | broken by 4.2s 1, by 5.5s 3, by 25s 3 | loose 1 | last break 5.29 | breaks after 1.5s quiet from first: 3.37
+marsh | extreme | aim 11.5 | traffic off | pieces 33 | first A1 anchor_pullout 1.69s | cut 4.98 | broken by 4.2s 0, by 5.5s 1, by 25s 1 | loose 1 | last break 4.97 | breaks after 1.5s quiet from first: 3.19
