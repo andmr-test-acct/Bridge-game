@@ -20,24 +20,39 @@ describe('an earthquake', () => {
     let ax = 0;
     let ay = 0;
     for (let i = 0; i <= QUAKE_SECONDS * 240; i++) {
-      const g = shake(i / 240);
+      const g = shake.ground(i / 240);
       ax = Math.max(ax, Math.abs(g.ax));
       ay = Math.max(ay, Math.abs(g.ay));
     }
     expect(ax).toBeCloseTo(peak * 9.81, 6);
     expect(ay).toBeCloseTo((peak / 2) * 9.81, 6);
-    expect(Math.abs(shake(0).ax) + Math.abs(shake(QUAKE_SECONDS).ax)).toBe(0);
+    expect(Math.abs(shake.ground(0).ax) + Math.abs(shake.ground(QUAKE_SECONDS).ax)).toBe(0);
+  });
+
+  it('is drawn moving against its acceleration, far enough to see and not wildly far', () => {
+    const shake = quake('severe', 5);
+    let far = 0;
+    let against = 0;
+    for (let i = 0; i <= QUAKE_SECONDS * 60; i++) {
+      const { x } = shake.offset(i / 60);
+      far = Math.max(far, Math.abs(x));
+      against += x * shake.ground(i / 60).ax;
+    }
+    expect(far).toBeGreaterThan(0.1);
+    expect(far).toBeLessThan(0.4);
+    expect(against).toBeLessThan(0);
+    expect(Math.abs(shake.offset(0).x) + Math.abs(shake.offset(QUAKE_SECONDS).x)).toBe(0);
   });
 
   it('the first press gives the plan’s own shake, and a press during a shake takes over with a new one', () => {
     const e = createEvents(plan({ startFrame: NEVER }));
     e.command({ type: 'shake', strength: 'severe' });
     e.beginFrame(0);
-    expect(e.ground(1)).toEqual(quake('severe', 5)(1));
+    expect(e.ground(1)).toEqual(quake('severe', 5).ground(1));
     e.command({ type: 'shake', strength: 'extreme' });
-    expect(e.ground(1.5), 'not before the next frame').toEqual(quake('severe', 5)(1.5));
+    expect(e.ground(1.5), 'not before the next frame').toEqual(quake('severe', 5).ground(1.5));
     e.beginFrame(120);
-    expect(e.ground(3)).toEqual(quake('extreme', 6)(1));
+    expect(e.ground(3)).toEqual(quake('extreme', 6).ground(1));
     expect(e.cause(3)).toEqual({ kind: 'quake', strength: 'extreme', acting: true });
     expect(e.cause(2 + QUAKE_SECONDS)).toStrictEqual({ kind: 'quake', strength: 'extreme', acting: false });
     expect(e.ground(2 + QUAKE_SECONDS)).toEqual({ ax: 0, ay: 0 });

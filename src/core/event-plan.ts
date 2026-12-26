@@ -12,6 +12,15 @@ export interface EventPlan {
   seed: number;
 }
 
+/** What the ground is doing on one frame: what a replay needs to show it, as it runs no simulation. */
+export interface EventMoment {
+  /** How far the ground is drawn from its place (m, y up). */
+  offset: { x: number; y: number };
+  /** m/s². */
+  acceleration: { x: number; y: number };
+  acting: boolean;
+}
+
 /** What a failure in a run with events carries. */
 export interface EventCause {
   kind: EventKind;
