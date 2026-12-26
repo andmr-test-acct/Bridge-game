@@ -1,3 +1,14 @@
+# Sandbox handoff · S7a tests · approved
+
+26 December 2026 · `claude/s7a-tests` · approved by the user. Written by the Claude test-writer agent; no implementation. The milestone ID is `S7`.
+
+- Tests: `tests/acceptance/s07/`, hook contract `tests/support/hook-s07.ts`, stub `src/sandbox/save-copy.ts` (the build replaces it).
+- Earlier-test changes: `tests/s7a-updates/earlier-tests.patch`, applied by the build in its own commit.
+- Before the merge of S8's tests: S7 logic 36 failed, 4 guards passed; the 61 browser tests failed; the patched earlier tests failed only the five revised ones; S1, S4 and S6 passed (666 of 666).
+- Next: the S7a build (Codex).
+
+---
+
 # Sandbox handoff · S8 tests · second picker-width revision
 
 **Approved by the user · 26 December 2026.** The coordinator merged `main` at `d3860df` (S5 and S6 built) into this branch for the tests PR. Next: the S8 build, once the tests are on `main`. The results below predate that merge.
