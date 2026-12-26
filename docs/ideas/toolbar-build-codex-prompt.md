@@ -25,7 +25,7 @@ This is a **milestone build**: M23, AC-M23-77 to 91, and 93. Read `AGENTS.md` fi
 **A, the new toolbar** (AC-M23-77 to 91)
 1. In its own commit, change the earlier tests: `git apply --3way tests/m23-updates/toolbar.patch`. These changes are approved.
 2. See the new tests (`tests/acceptance/m23/toolbar-*` and `size-toolbar.spec.ts`) fail because the feature is missing.
-3. Build it. **`docs/design/toolbar/complete-h-plus.patch` is a complete, untidied version** (`src/` only). It passes the toolbar's tests, except size. Use it as a starting point, not as finished code: read each part, tidy it to the style around it, and commit it in parts. The README's "Known to be rough" lists what must be put right, above all `game.ts` importing from `ui/`.
+3. Build it. **`docs/design/toolbar/complete-h-plus.patch` is a complete, untidied version** (`src/` only). It passes the toolbar's tests, except size. Use it as a starting point, not as finished code: read each part, tidy it to the style around it, and commit it in parts. The README's "Known to be rough" lists what must be put right, above all two: `game.ts` imports from `ui/`, and the same change made twice running isn't read out the second time.
 
 **B, "stretched", not "pulled"** (AC-M23-93): 19 approved lines.
 1. In its own commit: `git apply --3way tests/m23-updates/stretched-rest.patch`, after the toolbar's. See `tests/acceptance/m23/stretched.test.ts` fail.
