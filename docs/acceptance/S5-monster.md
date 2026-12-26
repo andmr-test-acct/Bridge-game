@@ -24,7 +24,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
 - **Switching disaster needs no Put it back,** and the damage stays.
 - **Edit's toolbar** reads "Call it!" when the monster is chosen.
 - **The look:** Rumble at Strong and Severe; Rift 3.1 at Extreme, as an Easter egg. The chooser always shows Rumble. The end card shows the face of the monster that came. A stern brow is allowed for Rift only. The handoff's hex colours. Keep every detail. True scale on long bridges (judged in play-test). One polish pass: broader shoulders, and an arm that rises smoothly with the body instead of appearing.
-- **Size:** the monster and the chooser together are locked at **8,500 bytes** (measured 8,135). 5,400 of it was agreed earlier (4,000 for the monster plus 1,400 from phase 1's 30,000); the other 3,100 fits within 531,000 now that M18c, M18d and M18e wait; the review happens when those bridges come back.
+- **Size:** *Revised 2026-12-26 (the build measured over, so the user raised it to 11,500, with no cuts; AC-S5-13).* ~~The monster and the chooser together are locked at **8,500 bytes** (measured 8,135).~~ 5,400 of it was agreed earlier (4,000 for the monster plus 1,400 from phase 1's 30,000); the other 3,100 fits within 531,000 now that M18c, M18d and M18e wait; the review happens when those bridges come back.
 
 ## Conventions (the interfaces the tests rely on)
 
@@ -189,7 +189,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
 
 ### Size, and you
 
-- **AC-S5-13** `[Build]` **Small.** PR A and PR B together add at most **8,500 bytes** to the single file, each measured over its own merge base, as in AC-S3-10 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded).
+- **AC-S5-13** `[Build]` **Small.** PR A and PR B together add at most **11,500 bytes** to the single file, each measured over its own merge base, as in AC-S3-10 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded). *Revised 2026-12-26 (it was 8,500. With the chooser, Aim, New spot and both drawings built, the monster measured 10,554 before the cards and "Call it!": the dock and the spot's rules are fuller than the trial's. The user agreed to raise it, with no cuts).*
   - The file stays within the overall limit (AC-M14-27), 531,000 today. No raise is needed first. *Revised 2026-12-26 (M18c, M18d and M18e now wait, the user's decision in the main coordinator's chat, so S5 no longer waits for a size review; everything planned stays about 11,000 under 531,000).*
   - ~~Phase 1's total across S3 to S7, excluding the monster's 8,500, stays within **28,600** over 459,356.~~ *Revised 2026-12-26 (S4 was accepted at 20,349 bytes, so phase 1 outgrows 28,600; the user agreed to drop the phase 1 limit, and the overall limit governs): no separate phase 1 limit.*
   - *Measured (trial, 2026-12-26):* both looks with the chooser, 8,135 over `codex/sb-prototype` (README L3). A build on S3 and S4 will differ a little.

@@ -67,7 +67,8 @@ test('AC-S5-08: ready, traffic warning, thumping, next strength and first break 
 });
 test('AC-S5-08: while settling the strip waits for traffic and the chooser still opens', async ({ page }) => {
   await start(page, build.url());
-  await shake(page, 'strong'); await step(page, 331);
+// Revised 2026-12-26 (the monster goes at frame 330 and the car finishes at 331, which ends the run held; the user agreed)
+  await shake(page, 'strong'); await step(page, 330);
   await expect(d(page, 'status')).toContainText('Monster gone · Waiting for the car to cross');
   await pick(page, 'quake');
   await expect(d(page, 'shake')).toHaveText('Shake again');
