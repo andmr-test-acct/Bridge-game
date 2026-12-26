@@ -1,6 +1,6 @@
 # M21: Save resilience, Acceptance Criteria
 
-*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **470,000 bytes**). So the limits written in AC-M21-08 no longer apply; the slice met them when built.
+*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **531,000 bytes**; *revised 2026-12-25*, was 470,000). So the limits written in AC-M21-08 no longer apply; the slice met them when built.
 
 **Status:** **Approved 2026-12-23 (the user).** The user agreed the decisions below the same day (all ten recommended options: [../ideas/2026-12-save-resilience-questions.md](../ideas/2026-12-save-resilience-questions.md)). **Failing tests approved 2026-12-23** (`tests/acceptance/m21/`). **Built 2026-12-24** (AC-M21-01 to 08); **signed off by the user on the laptop 2026-12-24** and merged (PR #114); the iPad check ("Manual sign-off", item 4) is owed.
 

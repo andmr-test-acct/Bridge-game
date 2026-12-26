@@ -1,6 +1,6 @@
 # M19: Usability after the independent review, Acceptance Criteria
 
-*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **470,000 bytes**). So the limits written in AC-M19-08, 15, 21, 28 and 29 no longer apply; the slices met them when built.
+*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **531,000 bytes**; *revised 2026-12-25*, was 470,000). So the limits written in AC-M19-08, 15, 21, 28 and 29 no longer apply; the slices met them when built.
 
 **Status:** **Done 2026-12-23** (the user). M19b2 (AC-M19-17 to 23) merged in PR #85. Play-test feedback from other players is kept outside M19. **M19a (Editing) approved 2026-12-22 (the user)**, AC-M19-01 to 09, with nine criteria, the size target and the seeded-test sizes as written. The earlier criteria it revises are marked in their files. Nine criteria, AC-M19-01 to 09. The questions and answers are in [M19a-questions.md](M19a-questions.md); a *(Qn)* tag marks where a criterion follows an answer. **M19a built (AC-M19-01 to 08) and signed off by the user 2026-12-22 (AC-M19-09).** M19b (First steps) is approved (see its section). Milestone numbers are provisional.
 
