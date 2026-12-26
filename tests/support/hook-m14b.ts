@@ -32,7 +32,8 @@ import type { Vec2 } from './hook';
 import type { Rect } from './hook-m13';
 import type { Crossing } from './hook-m14c';
 
-export type VehicleType = 'car' | 'truck' | 'heavy-truck' | 'locomotive' | 'wagon'; // M18b2 revision
+// Revised 2026-12-26 (S8: the monster truck and its bolt; the user agreed)
+export type VehicleType = 'car' | 'truck' | 'heavy-truck' | 'locomotive' | 'wagon' | 'monster-truck'; // M18b2 revision
 export type VehicleDrawLook = 'test' | 'ghost' | 'fa' | 'compare';
 export type EffectKind = 'break' | 'anchor-puff' | 'splash' | 'dust' | 'flag' | 'confetti' | 'snap';
 
@@ -42,7 +43,7 @@ export interface DrawnVehicle {
   number: 1 | 2 | null;
   look: VehicleDrawLook;
   body: string;
-  pattern: { kind: 'dots' | 'two-tone' | 'hatch'; colour: string };
+  pattern: { kind: 'dots' | 'two-tone' | 'hatch' | 'bolt'; colour: string };
   alpha: number;
   outline: { colour: string; width: number; dash: number[] };
   wheels: { contact: Vec2; centre: Vec2; radius: number }[];

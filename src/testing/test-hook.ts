@@ -290,7 +290,7 @@ export function createTestHook(app: HookTarget): TestHook {
     },
     getDrawnVehicles: () => {
       app.flushRender?.();
-      return getDrawnVehicles();
+      return structuredClone(app.compare?.drawnVehicles() ?? getDrawnVehicles());
     },
     getEffects: () => {
       app.flushRender?.();
