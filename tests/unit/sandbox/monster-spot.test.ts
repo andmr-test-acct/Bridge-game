@@ -14,4 +14,8 @@ describe('monsterSpot', () => {
       expect(next.at).not.toBe(monsterSpot(road, seed));
     }
   });
+
+  it('stops looking on a road with room for one spot only', () => {
+    expect(nextSpot({ start: { x: 0 }, end: { x: 1 } }, 1)).toEqual({ seed: 51, at: 0.5 });
+  });
 });

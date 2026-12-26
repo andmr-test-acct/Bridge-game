@@ -17,6 +17,7 @@ export function nextSpot(road: Road, seed: number): { seed: number; at: number }
   const was = monsterSpot(road, seed);
   let next = seed;
   let at = was;
-  while (at === was) at = monsterSpot(road, ++next);
+  // A road under about 2 m has room for one spot only, so it gives up after a while.
+  while (at === was && next < seed + 50) at = monsterSpot(road, ++next);
   return { seed: next, at };
 }
