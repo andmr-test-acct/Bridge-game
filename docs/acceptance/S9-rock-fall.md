@@ -1,6 +1,6 @@
 # S9: rock fall, with a meteor at Extreme (before the play-test)
 
-**Draft for your approval · 2026-12-26 · not approved.** Design: [rockfall/README.md](../design/sandbox-disasters/rockfall/README.md), with its evidence in [rockfall/src/](../design/sandbox-disasters/rockfall/src/). Decisions: [decisions.md](../sandbox/decisions.md), the row dated 2026-12-26 "Rock fall and meteor (S9) design, all nine as recommended". Builds on [S3-disaster-engine.md](S3-disaster-engine.md) (done), [S4-destroy-it.md](S4-destroy-it.md) (built on `claude/s3-build-a`) and [S5-monster.md](S5-monster.md) (approved; its build is under way). **S9 is written as an extension of S5:** everything S5 says about the chooser, the spot, the ring, Aim, New spot, Put it back, Try Severe and Try Extreme, "no call during a visit", the minimum run length and confetti with traffic off applies to rock fall, unless this file says otherwise.
+**Approved by the user · 2026-12-26 (all eight questions as recommended).** Design: [rockfall/README.md](../design/sandbox-disasters/rockfall/README.md), with its evidence in [rockfall/src/](../design/sandbox-disasters/rockfall/src/). Decisions: [decisions.md](../sandbox/decisions.md), the row dated 2026-12-26 "Rock fall and meteor (S9) design, all nine as recommended". Builds on [S3-disaster-engine.md](S3-disaster-engine.md) (done), [S4-destroy-it.md](S4-destroy-it.md) (built on `claude/s3-build-a`) and [S5-monster.md](S5-monster.md) (approved; its build is under way). **S9 is written as an extension of S5:** everything S5 says about the chooser, the spot, the ring, Aim, New spot, Put it back, Try Severe and Try Extreme, "no call during a visit", the minimum run length and confetti with traffic off applies to rock fall, unless this file says otherwise.
 
 In Destroy it you open the **Disaster** chooser and pick **Rock fall**. When you press **Drop the rocks!**, a ring marks the spot, and three slate rocks come down on it one after another, each from a random side at a random slant. At Extreme a pink-trailed meteor comes instead, as a surprise. Nothing is scored.
 
@@ -252,7 +252,7 @@ All on S3's engine with the design's spot rule: `aim = monsterSpot(road, s)` and
 - **PR A:** lint, typecheck, `npm test`, `npm run test:determinism` (Chromium and WebKit), `--only M5,M7,M9,M13,M14,M23,S3,S5`, plus `calibrate-check` and the size test once each.
 - **PR B:** `--only S4,S5,M7,M14,M19,M20,M23`, S1 and S2's zero-writes checks (Destroy it still writes nothing new), S8's picker checks, and the size test.
 
-## Questions for you (open)
+## Questions for you (answered 2026-12-26: all eight as recommended)
 
 Recommendations first. "All as recommended" is enough.
 
