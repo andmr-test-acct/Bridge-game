@@ -359,7 +359,7 @@ describe('AC-M23-30: after a fall, plain words', () => {
     return failureLine(result, [{ id: 'truck', state: 'driving' }], (id) => id, { members, at, road: 0 });
   };
   const SQUEEZED = 'was squeezed too hard and gave way.';
-  const PULLED = 'was pulled too hard and snapped.';
+  const PULLED = 'was stretched too far and snapped.';
 
   const PIECES: [what: string, a: string, b: string, material: string, says: string][] = [
     ['a flat piece on top', 'T1', 'T2', 'wood', 'The top of your bridge'],
@@ -401,7 +401,7 @@ describe('AC-M23-30: after a fall, plain words', () => {
         said.add(banner!);
         expect(banner, id).not.toMatch(/\d|%/);
         if (failure?.anchorId) expect(banner).toBe('A soft ground support carried too much and pulled out.');
-        else if (failure?.memberId) expect(banner).toMatch(/^(The top of your bridge|The road|A piece (below|beside) the road|One of the (slanted|upright) pieces|A cable|A stone) was (squeezed too hard and gave way|pulled too hard and snapped)\.$/);
+        else if (failure?.memberId) expect(banner).toMatch(/^(The top of your bridge|The road|A piece (below|beside) the road|One of the (slanted|upright) pieces|A cable|A stone) was (squeezed too hard and gave way|stretched too far and snapped)\.$/);
       }
     }
     expect(said.size, 'fixture check: different falls').toBeGreaterThan(2);

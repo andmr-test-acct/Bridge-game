@@ -37,7 +37,7 @@
   "why": {
     "buckling": "A long piece bends when it's squeezed",
     "generic": "Every piece has a limit",
-    "bottom-chord-tension": "A bridge is pulled hardest along the bottom",
+    "bottom-chord-tension": "A bridge is stretched hardest along the bottom",
     "deck-overload": "The road was doing too much",
     "anchor-pullout": "Soft ground can only hold so much",
     "cable-slack-collapse": "A cable can pull, but not push",
@@ -45,7 +45,7 @@
     "mechanism/stone": "Squares fold, triangles don't",
     "mechanism/bare-road": "Road pieces swing where they join",
     "mechanism/loose-tops": "The road's joints work like hinges",
-    "generic/stone-pulled": "Stone is weak when it's pulled",
+    "generic/stone-pulled": "Stone is weak when it's stretched",
     "generic/stone-crushed": "Every stone has a limit",
     "vehicle-left-road/gap": "Wheels need road all the way",
     "vehicle-left-road/road-end": "Wheels need road all the way",
