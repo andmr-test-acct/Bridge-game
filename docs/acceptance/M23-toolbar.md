@@ -120,7 +120,7 @@ All eight as recommended. The criteria below say the final version.
 
 - **AC-M23-92** `[Manual]`. **You play it,** on a laptop and a real iPad: build both sides; fall twice on level 3, change one piece from the card, say what it will cost before you do it, then undo it; go over budget. Watch for wrong taps beside Mirror and Cancel. Then a new player: do they find Mirror and the next hint without being told? And someone who's played before: can they ignore the tip and carry on?
 
-- **AC-M23-93** `[Logic]`. **A piece is squeezed or stretched, never "pulled".** *Added 2026-12-26 (from the Force Analysis play-test; the user approved all 19 lines).* The lines below read as in the last column. No other words, numbers, hints or prices change. About 70 bytes, estimated, inside AC-M23-91's limit.
+- **AC-M23-93** `[Logic]`. **A piece is squeezed or stretched, never "pulled".** *Added 2026-12-26 (from the Force Analysis play-test; the user approved all 19 lines).* The lines below read as in the last column. No other words, numbers, hints or prices change. 64 bytes, measured, inside AC-M23-91's limit.
 
   | # | Where you read it | Today | New |
   |---|---|---|---|

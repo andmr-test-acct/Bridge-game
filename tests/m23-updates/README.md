@@ -405,3 +405,10 @@ Criteria: `docs/acceptance/M23-toolbar.md` (approved 2026-12-25). Every new test
 - **On an extended throwaway** (the contract and the gaps filled in; not pushed) all 34 logic tests pass and 80 browser tests. The other is size.
 - **Earlier tests:** the whole suite ran on the throwaway with the patch: 3,443 unit, integration and logic tests, and 1,329 browser and end-to-end tests. All pass but the 27 size tests (it's 483,497 bytes, against 470,000 there), and five that passed after a fix each: `m23/s1-build`, now in the patch, and `m20/hint-height`, four tests: the hint count's own margin made the panel 5 px too tall, so it needs none. The whole suite wasn't run again after those two fixes, nor on 0e7ff73.
 - **Not checked:** a real iPad, a real screen reader, CI's times. The 13-level tests of the card (`toolbar-card.spec`) are the slowest.
+
+## "Stretched" in the rest of the game (2026-12-26, AC-M23-93)
+- **The new test:** `tests/acceptance/m23/stretched.test.ts`, 20 tests: each of the 19 lines where the game reads it, and no text that says a piece is pulled. All 20 fail on today's words.
+- **The earlier tests:** `git apply --3way tests/m23-updates/stretched-rest.patch`, after `toolbar.patch`: 13 files, only those words. `m18/world-wording-b2.test` (AC-M18-55) puts the old word back before it compares the stone levels, so it still guards everything else.
+- **The game's side:** `docs/design/toolbar/stretched-words.patch`, 10 files in `src/`. It adds 64 bytes.
+- **Checked 2026-12-26** with both patches on Force Analysis (30318f7): every logic, unit and integration test that failed needs the toolbar or the sandbox's disasters, which aren't built. Browser tests weren't run.
+- `size-forces.spec` now checks only the overall limit (on this branch), so it's no longer in `toolbar.patch`.
