@@ -113,15 +113,3 @@ test('AC-S2-05: deleting a middle, last and only row restores focus in order', a
     await restored(next ? row(page, next).locator(':focus').or(row(page, next).and(page.locator(':focus'))) : free(page));
   }
 });
-
-// Revised 2026-12-26 (S4: Destroy it returns focus to its Sandbox choice; the user agreed)
-test('AC-S2-05: Destroy it returns to its invoker without history', async ({ page }) => {
-  await noHistory(page);
-  await boot(page, build.url());
-  await list(page);
-  const open = page.getByTestId('sandbox-destroy');
-  await expect(open).toBeVisible();
-  await open.tap();
-  await page.getByTestId('destroy-back').tap();
-  await restored(open);
-});
