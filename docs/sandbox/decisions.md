@@ -113,6 +113,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | The user (in the main coordinator's chat) | **Fewer tokens:** the two coordinators message each other only for a decision or review, a merge (one line), or a figure that breaks 531,000. **CI trim and the M23 split wait until after S9 or S10** (proposal kept at docs/architecture/ci-trim.md) |
 | 2026-12-26 | The user | **S6 (#146) may merge** on a full CI pass |
 | 2026-12-26 | The user | **A new sandbox coordinator chat** (`session_017SqYseUawQXsDyAsau69Gq`) replaces `session_017SqYsdu1bCYNN3qLFBByCk`; the main lane is told. **It may push coordinator updates to `claude/modest-babbage-mbzc29`** |
+| 2026-12-26 | The user | **S7a's tests are written by the Claude test-writer agent** (branch `claude/s7a-tests`), **and Codex builds S7a.** The runner's milestone ID is `S7` (it rejects `S7a`); folder `tests/acceptance/s07/`, CI group h |
 
 ## Still open
 - Nothing to decide now.

@@ -17,7 +17,7 @@ Read first
 - docs/TESTING.md §6 and §7.
 
 Scope
-- Tests go in tests/acceptance/s07/. Add "S7a": "planned" to tests/milestones.json and put it in the shortest acceptance group in .github/workflows/ci.yml, in the same commit. Update tests/unit/tools/ci-workflow.test.ts to match, keeping its checks on the existing groups. Check that npm run test:acceptance -- --only S7a finds the folder, and say what you had to change if it doesn't.
+- Tests go in tests/acceptance/s07/. The runner accepts only IDs like S7, not S7a (the criteria say "S7a"; use S7). Add "S7": "planned" to tests/milestones.json and put it in the shortest acceptance group in .github/workflows/ci.yml, in the same commit. Update tests/unit/tools/ci-workflow.test.ts to match, keeping its checks on the existing groups. npm run test:acceptance -- --only S7 then finds the folder.
 - Revisions to earlier approved tests go in tests/s7a-updates/earlier-tests.patch, with a README listing each file and criterion, like the other tests/*-updates folders. Recount them on main: the known one is "AC-S4-02: starter edits survive Put it back but disappear on <exit>" in s04/routes.spec.ts, where the test presses Leave after Back. Mark each change "Revised 2026-12-26 (S7a: <reason>; the user agreed)". Never edit those test files directly.
 - No implementation. Only if a missing export stops a test reaching its assertion, add the smallest loadable stub, in its own commit marked "stub". Stubs never throw, and nothing in the game imports them. Don't touch src/game.ts.
 - AC-S7-01: saves made without a vehicle must be byte for byte what today's create writes. Take the expected text from today's code on main and fix it in the test.
