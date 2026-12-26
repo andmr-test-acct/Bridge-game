@@ -120,6 +120,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | The user | **andmr-test-acct/Bridge-game#147 (S8 tests) may merge:** done, `516352c` |
 | 2026-12-26 | The user | **andmr-test-acct/Bridge-game#148 (S7a tests) may merge** on a full CI pass |
 | 2026-12-26 | The main lane | **S8's shared code:** Codex may make all three fixes; the main lane reviews before merge. (1) `src/app.ts`: always frame `game.vehicleLevel`, and re-frame when the picker changes, only while auto-framing (not a re-frame at Test or replay); picking a vehicle may re-frame Build, so tell the user at the play-test. (2) The hook returns the records Compare actually draws, player pane only, pane-local, empty once closed. (3) The two type unions in `hook-m14b.ts`, once the user agrees. All within S8's 1,500 bytes |
+| 2026-12-26 | The user | **`tests/support/hook-m14b.ts` may add `'monster-truck'` to `VehicleType` and `'bolt'` to the pattern kinds** (types only, dated), for the S8 build |
 
 ## Still open
 - Nothing to decide now.
