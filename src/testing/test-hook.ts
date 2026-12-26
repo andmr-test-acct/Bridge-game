@@ -27,6 +27,7 @@ import { mirrorAxisOf, parseLevelSpec, type LevelSpec } from '../core/level';
 import { loadLevel as loadLevelJson } from '../core/level-schema';
 import { serializeDesign } from '../core/design';
 import type { Game } from '../game';
+import { sandboxPictureLog } from '../ui/sandbox/bridge-picture';
 import { pictureLog } from '../ui/level-pictures';
 import { startState, type StartState } from '../ui/start-state';
 import type { GuideMark } from '../learning/guide';
@@ -196,6 +197,7 @@ export interface TestHook {
   /** M22: open a sandbox save that's in storage, as the sandbox's screens will. */
   openSandboxSave(saveId: string): void;
   /** M20c2: the level pictures drawn since the page loaded, in order. */
+  getSandboxPictures(): { drawn: string[]; ms: number[]; maxPerFrame: number };
   getLevelPictures(): { drawn: string[]; ms: number[]; maxPerFrame: number };
 }
 
@@ -452,6 +454,7 @@ export function createTestHook(app: HookTarget): TestHook {
     },
     getStartState: () => startState(app.game.progress),
     openSandboxSave: (saveId) => app.game.navigate('build', { kind: 'sandbox-save', saveId }),
+    getSandboxPictures: () => ({ ...sandboxPictureLog }),
     getLevelPictures: () => ({ drawn: [...pictureLog.drawn], ms: [...pictureLog.ms], maxPerFrame: pictureLog.maxPerFrame }),
   };
 }
