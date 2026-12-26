@@ -53,7 +53,7 @@ export function createEvents(plan: EventPlan): SimEvents {
       }
     },
     ground: (t) => (acting(t) ? shake!(t - start) : STILL),
-    cause: (t) => ({ kind: plan.kind, strength, acting: acting(t) }),
+    cause: (t) => ({ kind: plan.kind, strength, acting: acting(t), ...(shake ? {} : { before: true as const }) }),
     command: (command) => void queue.push(command),
     commands,
     traffic: { repeat: false },

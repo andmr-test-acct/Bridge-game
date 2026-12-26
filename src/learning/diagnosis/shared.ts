@@ -10,7 +10,10 @@ function when(ctx: Context): string {
   const f = ctx.result.failure!;
   const v = ctx.lead.name;
   const during = ctx.during.trim();
-  if (f.loadCase === 'self-weight') return `${during || "under the bridge's own weight"}, before the ${v} reached the bridge.`;
+  if (f.loadCase === 'self-weight') {
+    // Traffic can repeat, or be off, in a run with events: "before the car reached the bridge" may not be true.
+    return during ? `${during}, with no vehicle on the bridge.` : `under the bridge's own weight, before the ${v} reached the bridge.`;
+  }
   return `${during && `${during}, `}when the ${v}'s front wheels were ${pctAcross(f.vehicleXRatio ?? 0)}% across.`;
 }
 

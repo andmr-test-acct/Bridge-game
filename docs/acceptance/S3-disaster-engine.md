@@ -41,22 +41,24 @@ This slice adds earthquakes to the simulation, and replay and drawing of them. *
   - Because the margin is thin, a sweep of press frames 0 to 479 at Severe keeps a record. It fails if fewer than 470 of the 480 cut the road (the trial gave 479).
 
 - **AC-S3-05** `[Logic]` **Disaster damage has its own cause.** In a run with events:
-  - Every `FailureInfo` carries `event: { kind, strength, acting }`. `acting` says whether the ground was shaking at that moment; `false` means the damaged bridge gave way after the shake stopped.
+  - Every `FailureInfo` carries `event: { kind, strength, acting }`. `acting` says whether the ground was shaking at that moment; `false` means the damaged bridge gave way after the shake stopped, or that no shake had started yet; then the cause also has `before: true` (no such key otherwise). *Revised 2026-12-26 (A and B: wording true in every case; found in the PR A build; the user agreed).*
   - `loadCase` still says truthfully where the vehicle was (`self-weight` or `vehicle`), with its position.
   - `SimResult` carries the same cause even when no piece broke, for example when the vehicle left the road or the run timed out. Then `acting` is judged at the outcome's own time.
   - Static analysis (Force Analysis's solver) is never given events.
 
 - **AC-S3-06** `[Logic]` **Messages say what happened, and never blame the bridge's own weight.** For a run with events, the "What happened" sentence adds when it happened, after today's figures:
   - shaking, with the vehicle on the bridge: "…during the earthquake, when the car's front wheels were 40% across."
-  - shaking, before the vehicle reached the bridge: "…during the earthquake, before the car reached the bridge."
-  - after the shaking stopped: "…after the earthquake stopped, when the car's front wheels were 40% across." or "…after the earthquake stopped, before the car reached the bridge."
-  - the vehicle left the road, or didn't get across: today's sentence, with "during the earthquake" or "after the earthquake stopped".
+  - shaking, with no vehicle on the bridge (it hasn't arrived, it's between crossings, or traffic is off): "…during the earthquake, with no vehicle on the bridge."
+  - after the shaking stopped: "…after the earthquake stopped, when the car's front wheels were 40% across." or "…after the earthquake stopped, with no vehicle on the bridge."
+  - before any shake has started: "…before the earthquake began, when the car's front wheels were 40% across." or "…before the earthquake began, with no vehicle on the bridge."
+  - the vehicle left the road, or didn't get across: today's sentence, with "during the earthquake", "after the earthquake stopped" or "before the earthquake began".
+  - *Revised 2026-12-26 (A and B: wording true in every case; found in the PR A build; the user agreed).*
 
   And for a run with events:
   - No sentence says "the bridge's own weight".
   - The static-estimate sentence ("Force Analysis … shows …%") is left out.
   - No sentence names a piece to change or an amount.
-  - **The longer explanations (why and physics) are replaced by one event version.** Today's text assumes ordinary loads (for example, anchor-pullout's "the bridge's weight and the vehicle's push", and bottom-chord-tension's and anchor-pullout's advice that a taller or lighter bridge would do better). The event version reads: "The earthquake shook the ground under the supports while the bridge was carrying the car. A bridge that is fine for ordinary traffic can still break when the ground moves." When the vehicle was not on the bridge (it hadn't reached it, or traffic was off), the clause "while the bridge was carrying the car" is left out. *Revised 2026-12-25 (the clause was untrue without a vehicle on the bridge; found while writing the tests; the user agreed).* It gives no advice on what to build.
+  - **The longer explanations (why and physics) are replaced by one event version.** Today's text assumes ordinary loads (for example, anchor-pullout's "the bridge's weight and the vehicle's push", and bottom-chord-tension's and anchor-pullout's advice that a taller or lighter bridge would do better). The event version reads: "The earthquake shook the ground under the supports while the bridge was carrying the car. A bridge that is fine for ordinary traffic can still break when the ground moves." When the vehicle was not on the bridge (it hadn't reached it, it was between crossings, or traffic was off), the clause "while the bridge was carrying the car" is left out. *Revised 2026-12-25 (the clause was untrue without a vehicle on the bridge; found while writing the tests; the user agreed).* It gives no advice on what to build.
   - A test lists which diagnosis rules may speak for an event run, covering the "What happened" line, the why and physics text, and any advice. The cable-slack rule (which reads the ordinary static analysis) does not match.
   - See it's target carries `disaster: true` (shown in S4).
   - Ordinary runs keep exactly today's words.

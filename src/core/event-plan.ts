@@ -18,6 +18,8 @@ export interface EventCause {
   strength: EventStrength;
   /** Whether the ground was shaking at that moment. */
   acting: boolean;
+  /** Only when no shake had started yet; no key at all afterwards. */
+  before?: true;
 }
 
 const whole = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0;

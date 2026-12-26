@@ -41,7 +41,7 @@ export interface Context {
   vehicleName(id: string): string;
   /** The vehicle the banner names: the leading one that didn't finish. */
   lead: { id: string; name: string };
-  /** For a run with events (S3): ' during the earthquake' or ' after the earthquake stopped'; '' for an ordinary run. */
+  /** For a run with events (S3): ' during the earthquake', ' after the earthquake stopped' or ' before the earthquake began'; '' for an ordinary run. */
   during: string;
   /** The failure position as Force Analysis's slider value; null under self-weight or with no failure. */
   s: number | null;
@@ -105,7 +105,7 @@ export function buildContext(input: DiagnosisInput): Context {
     positions,
     vehicleName: vehicleWord,
     lead,
-    during: result.event ? (result.event.acting ? ' during the earthquake' : ' after the earthquake stopped') : '',
+    during: !result.event ? '' : result.event.acting ? ' during the earthquake' : result.event.before ? ' before the earthquake began' : ' after the earthquake stopped',
     s,
     geometry: (id) => geometries.get(id),
     coverage: () => {

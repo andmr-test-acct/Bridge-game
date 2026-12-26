@@ -39,7 +39,7 @@ describe('an earthquake', () => {
     e.beginFrame(120);
     expect(e.ground(3)).toEqual(quake('extreme', 6)(1));
     expect(e.cause(3)).toEqual({ kind: 'quake', strength: 'extreme', acting: true });
-    expect(e.cause(2 + QUAKE_SECONDS).acting).toBe(false);
+    expect(e.cause(2 + QUAKE_SECONDS)).toStrictEqual({ kind: 'quake', strength: 'extreme', acting: false });
     expect(e.ground(2 + QUAKE_SECONDS)).toEqual({ ax: 0, ay: 0 });
   });
 });
@@ -48,7 +48,7 @@ describe('a run with events', () => {
   it('is bit for bit the ordinary run while the ground is still', () => {
     const still = createSimulation(level, design(), { events: createEvents(plan({ startFrame: NEVER })) });
     const { event, ...result } = still.runUntilDone();
-    expect(event).toEqual({ kind: 'quake', strength: 'strong', acting: false });
+    expect(event).toEqual({ kind: 'quake', strength: 'strong', acting: false, before: true });
     expect(result).toStrictEqual(createSimulation(level, design()).runUntilDone());
   });
 
