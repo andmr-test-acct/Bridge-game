@@ -1,13 +1,13 @@
 # S7a: Save a copy, and ask before you leave (phase 1, plan row E, first half)
 
-**Draft for your approval · 2026-12-26 · one slice, one PR.** Nothing here is approved yet. Plan: [phase1-plan.md](../sandbox/phase1-plan.md) (row E, and "Changes, 2026-12-26"). Design: [round-2/README.md](../design/sandbox-disasters/round-2/README.md) §6 and your answers 10 to 12; [round-2/screens.md](../design/sandbox-disasters/round-2/screens.md) §5 (rules 7 to 13); pictures `screens-20` to `26` and `30` (they show a campaign copy; here the copy is the starter). Architecture: [2026-12-sandbox-phase1-steps.md](../architecture/2026-12-sandbox-phase1-steps.md) Part 1 (the `copy` start). Builds on [S1](S1-sandbox.md) (storage, AC-S1-01, AC-S1-21), [S4](S4-destroy-it.md) (Destroy it, the temporary copy) and [S6](S6-landing.md) (the landing, Carry on).
+**Draft for your approval · 2026-12-26 · one slice, one PR.** *Revised 2026-12-26 (main lane review)*: four points, of `8eac822`, read against `claude/s3-build-a`: held starter edits cleared on saving; saving the held starter from the leave question; every exit listed, with Menu in Edit guarded in `game.back()`; `adoptSave`'s contract. Nothing here is approved yet. Plan: [phase1-plan.md](../sandbox/phase1-plan.md) (row E, and "Changes, 2026-12-26"). Design: [round-2/README.md](../design/sandbox-disasters/round-2/README.md) §6 and your answers 10 to 12; [round-2/screens.md](../design/sandbox-disasters/round-2/screens.md) §5 (rules 7 to 13); pictures `screens-20` to `26` and `30` (they show a campaign copy; here the copy is the starter). Architecture: [2026-12-sandbox-phase1-steps.md](../architecture/2026-12-sandbox-phase1-steps.md) Part 1 (the `copy` start). Builds on [S1](S1-sandbox.md) (storage, AC-S1-01, AC-S1-21), [S4](S4-destroy-it.md) (Destroy it, the temporary copy) and [S6](S6-landing.md) (the landing, Carry on).
 
 **S7 is two slices (your decision, 2026-12-26).** **S7a** (this file) is the sandbox part, before the play-test. **S7b** is the campaign's "Try it in the sandbox" on the victory screen, after the play-test. **S7b stays in the plan**; its criteria come later, in its own file, numbered on from S7a (AC-S7-09 onwards). See "What S7b needs from S7a" at the end.
 
 You can now keep a bridge you made from the starter. In Destroy it, **Save a copy** puts the starter, with your changes, into Your bridges. From then on it is one of your bridges, and changes to it save by themselves. If you have changed the starter and try to leave without saving, the game asks first, so your work is never lost without warning.
 
 - **Depends on S4 and S6 (both merged before S7a's tests are written).** Uses S4's `{ kind: 'sandbox-copy' }` place, `DestroyRoom` (`room.bridge`, `room.choose`, its held starter edits) and the top bar and Edit bar in `src/ui/sandbox/destroy.ts`; S6's landing and `carry-on.ts`.
-- **Main lane:** a short review of the `src/game.ts` change (see Conventions). No campaign files. No toolbar files: Save a copy lives in Destroy it's own top bar and Edit bar, not in the toolbar.
+- **Main lane:** a short review of the two small `src/game.ts` changes (`adoptSave`, and the check in `back()`; see Conventions). No campaign files. No toolbar files: Save a copy lives in Destroy it's own top bar and Edit bar, and the toolbar's Menu reaches the leave question through `game.back()`. *Revised 2026-12-26 (main lane review)*
 
 **In:** the `copy` start and the saved vehicle in the store (AC-S1-01, dated revision); Save a copy of the starter, in Destroy it and in its Edit; its name form, refusals, read-only and full cases; becoming one of your bridges in place; asking before you leave an edited copy (every way out of Destroy it); the starter row's line; keyboard, touch and layouts.
 
@@ -43,8 +43,19 @@ You can now keep a bridge you made from the starter. In Destroy it, **Save a cop
   - `copyName(entries, base)`: the first of "`base` copy 1", "`base` copy 2", … that no readable save on any level uses (exact trimmed names, as AC-S1-24), cut so it stays within 40 characters.
   - `saveCopy(store, { level, packId, name, design, vehicle })`: calls `store.create({ …, start: 'copy' })` and nothing else. Returns S1's `Result<{ id }>`.
   - `edited(design, original)`: `true` when the pieces differ (joints by ID and position, members by ID, ends and material, bought piers). A piece deleted and drawn again gets a new ID, so it counts as a change.
-- **For the starter:** `level` is `STARTER.level` (the Sandbox site, `DEFAULT_LEVEL`, name "Sandbox"), `packId` is `STARTER.packId` (`'sandbox'`), `base` is "Starter bridge", `design` is the bridge as in Edit (whole, no damage), `vehicle` is `game.vehicleChoice`.
-- **`src/game.ts`** gains one method, **`game.adoptSave(saveId)`**: after a successful save, the open bridge becomes `{ kind: 'sandbox-save', saveId }` **without navigating**. The run, its view (ready, card, replay), the strength, Traffic, the camera and Edit stay as they are. It emits `'change'`, so S6's `update()` sees the new place. *(Name optional; if the build picks another, the Conventions follow with a dated note.)* After it, `destinationOf` gives `{ store: 'sandbox', saveId }`, so the next edit saves through S1's automatic saving.
+- **For the starter:** `level` is `STARTER.level` (the Sandbox site, `DEFAULT_LEVEL`, name "Sandbox"), `packId` is `STARTER.packId` (`'sandbox'`), `base` is "Starter bridge". *Revised 2026-12-26 (main lane review):* which design and vehicle depends on what's on show:
+  - **The starter on show:** `design` is the bridge as in Edit (whole, no damage), `vehicle` is `game.vehicleChoice`.
+  - **One of your bridges on show, the starter's edits held** (only from the leave question, AC-S7-05): `design` is the **held** starter design (`DestroyRoom`'s `starter`), never the open bridge's; `vehicle` is the **car** (`STARTER.vehicle`), because S4 doesn't hold the starter's vehicle and reopens it with the car (question 8). `adoptSave` is **not** called: the open bridge stays the save it was, unchanged.
+- **`src/game.ts`, change 1: `game.adoptSave(saveId, name)`.** *Revised 2026-12-26 (main lane review).* After a successful save of the starter **on show**, the open bridge becomes that save **without navigating**:
+  - It works only when `game.place.kind === 'sandbox-copy'`; otherwise it does nothing and returns `false`.
+  - It sets `place` to `{ kind: 'sandbox-save', saveId }`, `level.name` to the save's name and `picked` to the current `vehicleChoice` (so each later write keeps the vehicle). It clears `unsaved` and `sandboxMessage`.
+  - It clears the open `DestroyRoom`'s held starter, so "Starter bridge" opens as built afterwards and the leave question doesn't ask about edits already saved.
+  - It writes nothing itself (the save was already written by `saveCopy`). It emits `'change'` only, not `'level'` or `'screen'`, so S6's `update()` sees the new place.
+  - The run, its view (ready, card, replay), the strength, Traffic, the camera and Edit stay as they are. **Undo history stays:** Undo after saving steps back past the save, and that step is saved like any edit.
+  - After it, `destinationOf` gives `{ store: 'sandbox', saveId }`, so the next edit saves through S1's automatic saving.
+  - *(Names optional; if the build picks others, the Conventions follow with a dated note.)*
+- **`src/game.ts`, change 2: `game.back()` asks the open `DestroyRoom` first.** *Revised 2026-12-26 (main lane review).* When `game.destroy` is set and the starter copy is edited (on show or held), `back()` opens the leave question instead of navigating, and the question's Leave then navigates as `back()` would have. **`toolbar.ts` isn't touched.** **`game.navigate()` stays unguarded,** so no campaign route can change. *Checked 2026-12-26:* the toolbar's Menu in Edit is `levels-button`, which calls `game.back()` (`src/ui/toolbar.ts` line 60 on `23e522b`; line 46 on `codex/toolbar-build`), and `back()` from Build in the sandbox navigates to the opening at once (`src/game.ts` line 630).
+- **Destroy it's own exits** (in `destroy.ts` and `destroy-room.ts`) go through the same check: `DestroyRoom.back()` at the last layer (today `game.navigate('sandbox')`), and Destroy it's Menu (`destroy-menu`, today `game.navigate('menu')` directly, `destroy.ts` line 43).
 - **Test IDs** (prefix `destroy-`, in `src/ui/sandbox/destroy.ts`):
   - `destroy-save-copy`: Save a copy, in the top bar beside the "Temporary copy" tag, and in Edit's bar beside Back to Destroy it (the same control moves, as Back does today).
   - `destroy-copy-form` (the name form, `role=dialog`), `destroy-copy-name` (its field), `destroy-copy-save`, `destroy-copy-cancel`, `destroy-copy-error`.
@@ -82,6 +93,9 @@ You can now keep a bridge you made from the starter. In Destroy it, **Save a cop
     - The saved bridge is the whole bridge as in Edit, with your edits and without damage, and the vehicle chosen. A shake after saving writes nothing; a later edit saves to that one save (AC-S1-17), never a second one.
   - **Afterwards:** the bridge is in Your bridges (newest first, with its picture) and on Destroy it's shelf. It opens in Build and in Destroy it with the same pieces and vehicle, after a reload too. Its row reads its name and "Sandbox" (question 5). Back from Destroy it now leaves without asking, and Carry on reads "Carry on destroying" with its name (S6).
   - **The starter itself is unchanged:** choosing Starter bridge on the shelf, the door or the row opens it as built.
+  - **Held edits don't come back** (*Revised 2026-12-26 (main lane review)*): edit the starter, choose one of your bridges on the shelf, choose Starter bridge again (your edits are back, as S4 does), then Save a copy. Choosing Starter bridge on the shelf now opens it **as built**, and Back leaves without asking. *Found by the main lane:* without clearing, `choose(null)` passes on the held design, because `room.starter` stays set (`destroy-room.ts` lines 218 to 227 on `23e522b`).
+  - **A later edit keeps the vehicle** (*Revised 2026-12-26 (main lane review)*): save a copy with the heavy truck chosen, edit it, reload, reopen it in Build and in Destroy it: the heavy truck is still its vehicle (`picked`, set by `adoptSave`).
+  - **Undo after saving** steps back past the save, and the reopened save matches what's on screen.
   - **The starter row's line** (AC-S6-02) becomes, for example, "A bridge to shake. Save a copy to keep your changes." *(check in play-test)*. Open a copy still opens Destroy it (question 1).
   - **Campaign isolation:** across saving, refusing, cancelling and leaving, AC-S1-21's check holds: zero writes, removals or clears outside `bridge-game.sandbox.` (S4's allowed `bridge-game.forces` aside), and campaign progress byte for byte the same.
 
@@ -97,11 +111,20 @@ You can now keep a bridge you made from the starter. In Destroy it, **Save a cop
 - **AC-S7-05** `[Browser]` **Ask before leaving an edited copy.**
   - **When it asks:** you leave Destroy it while the starter copy is edited (`edited` true), **whether or not it is on show**: S4 keeps the starter's edits while you look at one of your bridges, and leaving would lose them.
   - **When it doesn't:** the starter is unchanged (including after Undo back to as built); it was saved (it's now your bridge); or you're only moving inside Destroy it (Edit and back, the shelf, the card, the replay, Why). Changing only the vehicle, strength or Traffic, or shaking, doesn't count (question 2).
-  - **Every way out asks:** Back and Escape at Destroy it's last layer; the browser's Back there, with and **without browser history** (AC-S2-05's init script); Menu, from Destroy it and from Edit.
+  - **Every way out asks,** each one tested (*Revised 2026-12-26 (main lane review)*):
+    1. Destroy it's Back (`destroy-back`) at the last layer;
+    2. Escape at the last layer;
+    3. the browser's Back at the last layer (through `app.ts`'s `onPop` and S4's `sandboxHistory`, which close Destroy it's layers);
+    4. Back again **without browser history** (AC-S2-05's init script);
+    5. Destroy it's Menu (`destroy-menu`);
+    6. the toolbar's Menu in Edit (`levels-button`, through `game.back()`);
+    7. Back in Edit's bar while Edit is the last layer is **not** an exit: it returns to Destroy it (S4).
+    - Not exits: the shelf and its choices, the card's "Change bridge" and "Now try to smash the starter bridge", Edit and Back to Destroy it, Why and the replay. `app.ts`'s `game.navigate('menu')` at line 420 runs once at start-up, before Destroy it can open.
   - **The question** (`destroy-leave`, as `screens-25`): "Leave your changes?", a line such as "You changed the starter bridge and haven't saved it." *(check in play-test)*, and **Stay**, **Leave**, **Save a copy** (the purple one). It's modal; keys underneath are inactive.
     - **Stay**, Escape, or the browser's Back while it's open: closes it, nothing else changes. Asking again works the same way.
     - **Leave:** goes where you were going, as S4 does today. The starter's edits are gone; it opens as built next time.
     - **Save a copy:** opens AC-S7-03's form. On Save you go where you were going (question 3); Cancel returns to the question. A refused save keeps you in the form, then the question, never leaving silently.
+    - **From one of your bridges, with the starter's edits held** (*Revised 2026-12-26 (main lane review)*): Save a copy saves the **held** starter design with the car (Conventions; question 8), and doesn't adopt it. **Test:** the open save's stored text is **byte for byte** the same before and after, and the new save holds the held design, not the open one.
   - **Reload or closing the tab** doesn't ask (your answer 11). The edits are lost, nothing else.
   - **Browser history stays tidy:** after Stay, the browser's Back asks again (the entry is put back); after Leave, one Back press has left. Ten rounds of edit, Back, Stay, Back, Leave leave no stale layer, entry or timer.
   - *Checked 2026-12-26:* `DestroyRoom.choose` keeps the starter's edits in `room.starter` while another bridge is open (`src/ui/sandbox/destroy-room.ts` lines 49 to 51 and 217 to 227 on `23e522b`).
@@ -153,17 +176,17 @@ As S4 and S6 did. S1 and S4's tests run on every full check, and can't see the q
 
 - **Logic (Vitest):** AC-S7-01 (round trip, byte-for-byte old saves, vehicle, refusals); AC-S7-02 (`copyName`, `saveCopy`, every refusal, `edited`, determinism).
 - **Browser (Playwright, fake clock):**
-  - AC-S7-03: save from Destroy it and from Edit; Enter and Cancel; the in-place change; the row, shelf, Build and reload; the starter unchanged; Carry on; the zero-writes recorder.
+  - AC-S7-03: save from Destroy it and from Edit; Enter and Cancel; the in-place change; the row, shelf, Build and reload; the starter unchanged; held edits not coming back; the vehicle kept after a later edit; Undo after saving; Carry on; the zero-writes recorder. *Revised 2026-12-26 (main lane review)*
   - AC-S7-04: refused write and Try again; refused names; read-only and no storage; 100 saves.
-  - AC-S7-05: each way out, with and without history; Stay, Leave, Save a copy; unchanged, undone, saved and held cases; reload; 10 rounds.
+  - AC-S7-05: each of the six ways out, with and without history; Stay, Leave, Save a copy; unchanged, undone, saved and held cases; saving the held starter with the open save byte for byte unchanged; reload; 10 rounds. *Revised 2026-12-26 (main lane review)*
   - AC-S7-06: focus, Tab, Escape, names, 44 px, the five sizes plus portrait.
 - **Build:** AC-S7-07, the size script as in S3.
 
-*CI time budget:* about **5 minutes** of new tests: about 14 browser tests at 15 to 30 s, and logic tests in seconds. It joins the shortest acceptance group (with `"S7a": "planned"` in `tests/milestones.json` in the same commit); no group goes past about 20 minutes.
+*CI time budget:* about **6 minutes** of new tests (*Revised 2026-12-26 (main lane review)*: was 5, with the added exits and routes): about 18 browser tests at 15 to 30 s, and logic tests in seconds. It joins the shortest acceptance group (with `"S7a": "planned"` in `tests/milestones.json` in the same commit); no group goes past about 20 minutes.
 
 ## Re-tests
 
-S1 (the store, every format test), S4 (routes, shelf, edit), S6 (the landing, Carry on, the starter row), M21 (always opens) and M22 (saves), plus the main lane's review of `game.adoptSave`.
+S1 (the store, every format test), S4 (routes, shelf, edit), S6 (the landing, Carry on, the starter row), M21 (always opens) and M22 (saves), plus the main lane's review of `game.adoptSave` and the check in `game.back()`. Campaign navigation is unchanged because `game.navigate()` isn't guarded; the M6 and M13 route tests run in CI's full check as usual.
 
 ## What S7b needs from S7a (leave room; don't build)
 
@@ -183,3 +206,4 @@ Recommendations first. You can answer in one line, such as "all as recommended" 
 5. **A saved copy's row reads its name and "Sandbox"** (the site's own name), such as "Starter bridge copy 1 · Sandbox"? *Recommend yes,* checked in play-test. The other option is "· Starter bridge", which repeats the name.
 6. **This slice's own limit of 2,500 bytes?** *Recommend yes:* the plan's figure for all of row E was 5,500, and the sandbox half is estimated at 2,100 to 2,700 from the prototype. The other options are 2,000 (tight; it may need trimming) or 3,000.
 7. **Write S7a's tests after S6's build merges,** with the earlier-test change held in `tests/s7a-updates/earlier-tests.patch`? *Recommend yes,* so the patch sits on S6's applied patch, not beside it.
+8. **Saving the starter's held edits from the leave question, while one of your bridges is on show: use the car?** *Recommend yes* (*Revised 2026-12-26 (main lane review)*). S4 already reopens the starter with the car when you go back to it, so the car is what that copy would have had. The other option holds the starter's vehicle with its design (a small change to S4's `choose()`), so a truck you chose for the starter survives a look at another bridge.
