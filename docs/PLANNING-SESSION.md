@@ -6,7 +6,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** 60af2fd (2026-12-26), 518,689 bytes, limit 531,000. In it: M1 to M16, M17a, M19 to M23, the H+ Light toolbar (#140), the "Coming soon" cards (#141), and the sandbox's S1 to S4, the monster's engine (#144) and the monster (S5, #145). On this branch only: docs, and `tools/vitest.acceptance.config.ts` leaving out `.test-cache` (goes in with the next PR).
+**`main`:** d3860df (2026-12-26), 523,731 bytes, limit 531,000. In it: M1 to M16, M17a, M19 to M23, the H+ Light toolbar (#140), the "Coming soon" cards (#141), and the sandbox's S1 to S4, the monster's engine (#144) the monster (S5, #145) and landing (S6, #146). On this branch only: docs, and `tools/vitest.acceptance.config.ts` leaving out `.test-cache` (goes in with the next PR).
 
 **Next here:**
 1. **The new players' game file, only when the user asks** (the user, 2026-12-26: "don't send me a new file just yet"). Then update `docs/ideas/2026-12-player-observation-sheet.md` for the new toolbar first.
@@ -21,8 +21,8 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 - **Save tokens (the user, 2026-12-26):** the two coordinator chats write to each other only for a decision or review, a merge to `main`, or a measured figure that breaks the overall limit; no heads-ups or acknowledgements. Read shared-file changes once, at the final head. Start a fresh chat at each natural break.
 
 ## The sandbox lane
-Coordinator: session_017SqYsdu1bCYNN3qLFBByCk, branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
-- **Order:** S6 (landing), S7a (Save a copy), S8 (monster truck), S9 (rock fall and meteor), S10 (snowstorm, not yet measured). S7b later.
+Coordinator: session_017SqYsdu1bCYNN3qLFBByCk, branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). **It is moving to a fresh chat** (2026-12-26; that one starts from `docs/sandbox/COORDINATOR.md`): take its new session ID from its first message. It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
+- **Order:** S7a (Save a copy), S8 (monster truck), S9 (rock fall and meteor), S10 (snowstorm, not yet measured). S7b later.
 - **S8 also widens the vehicle picker** to 172 px on touch and 190 on a laptop (agreed by the user; AC-S8-04): re-run AC-M23-77 to 91, check that every name fits in the wide test font, and look on a real iPad.
 - **Conditions for S5 PR B's shared files:** nothing drawn or changed outside Destroy it; a tap to aim never pans or edits.
 
