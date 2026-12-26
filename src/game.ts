@@ -341,6 +341,7 @@ export class Game {
   /** Start Test mode on the current design (the design itself is never changed). */
   startTest(): void {
     if (this.test || this.screen !== 'build') return;
+    if (this.destroy) return this.destroy.leaveEdit(true);
     this.closeCompare();
     this.tip = null;
     this.focus = null;
