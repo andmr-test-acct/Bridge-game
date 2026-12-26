@@ -2,6 +2,7 @@
 // frozen scene, and the "can't save" notice. DOM. Test IDs are part of the M6
 // contract (docs/acceptance/M06-game-loop.md).
 import { inSandbox, type Game } from '../game';
+import type { Camera } from '../render/camera';
 import { mountDestroy } from './sandbox/destroy';
 import { mountRemixes } from './sandbox/remixes';
 import { assistedLine } from '../learning/hints';
@@ -45,8 +46,8 @@ export interface Screens {
 }
 
 /** `closeReplay` leaves the replay for the result panel; the app passes it so it can keep browser history in step. */
-export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => void = () => game.closeReplay()): Screens {
-  const destroy = mountDestroy(root, game);
+export function mountScreens(root: HTMLElement, game: Game, camera: Camera, closeReplay: () => void = () => game.closeReplay()): Screens {
+  const destroy = mountDestroy(root, game, camera);
   const remixes = mountRemixes(root, game, destroy.back);
   const opening = mountOpening(game);
   const menu = opening.menu;

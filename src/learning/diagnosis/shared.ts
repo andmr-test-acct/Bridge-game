@@ -5,7 +5,7 @@ import { kn, pct, pctAcross } from '../format';
 import type { Context } from './context';
 import type { Focus, SeeItTarget } from './types';
 
-/** The sentence ending a failure: where the vehicle was, or that the bridge failed under its own weight (or in an earthquake). */
+/** The sentence ending a failure: where the vehicle was, or that the bridge failed under its own weight (or in a disaster). */
 function when(ctx: Context): string {
   const f = ctx.result.failure!;
   const v = ctx.lead.name;
@@ -74,8 +74,12 @@ export function offEnding(state: string | undefined): string {
   return state === 'hanging' ? 'was left hanging off the edge' : 'fell into the gap';
 }
 
-/** The why and the physics of a run with events, once a shake has started (AC-S3-06): the rules' own explain ordinary loads. No advice. */
+/** The why and the physics of a run with events, once a disaster has started (AC-S3-06, AC-S5-06): the rules' own explain ordinary loads. No advice. */
 export function eventWhy({ result, lead }: Context): string {
   const carrying = result.failure ? result.failure.loadCase === 'vehicle' : result.leftRoad;
-  return `The earthquake shook the ground under the supports${carrying ? ` while the bridge was carrying the ${lead.name}` : ''}. A bridge that is fine for ordinary traffic can still break when the ground moves.`;
+  const [did, how] =
+    result.event?.kind === 'monster'
+      ? ['The monster thumped the road', "it's hit this hard"]
+      : ['The earthquake shook the ground under the supports', 'the ground moves'];
+  return `${did}${carrying ? ` while the bridge was carrying the ${lead.name}` : ''}. A bridge that is fine for ordinary traffic can still break when ${how}.`;
 }

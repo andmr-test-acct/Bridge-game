@@ -18,7 +18,9 @@ for (const [bridge, strength, traffic, ending, heading, actions] of [
   test(`AC-S4-07: ${bridge} ${strength} traffic ${traffic} shows only the ${ending} card with its actions and result`, async ({ page }) => {
     await scene(page, build.url(), bridge);
     await card(page, strength, traffic);
+// Revised 2026-12-26 (S5: quake cards stay faceless; the user agreed)
     const result = d(page, 'card');
+    await expect(d(page, 'card-face')).toHaveCount(0);
     const run = (await state(page))!;
     expect(run.ending).toBe(ending);
     await expect(result).toHaveRole('region');

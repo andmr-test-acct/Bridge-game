@@ -60,12 +60,35 @@
   border-radius: 14px;
 }
 .destroy-card h2, .destroy-why-card h2 { margin: 0; font-size: 22px; font-weight: 800; }
+.destroy-card h2 [aria-hidden] { margin-right: 8px; vertical-align: middle; }
 .destroy-card p, .destroy-why-card p { margin: 6px 0 10px; }
 #ui .destroy-stamp { width: fit-content; color: #2e7d32; }
 @media (prefers-reduced-motion: no-preference) {
   .destroy-stamp { animation: destroy-stamp 0.3s ease-out; }
   @keyframes destroy-stamp { from { transform: scale(1.6); opacity: 0; } }
 }
+#ui .destroy [aria-disabled='true'] { opacity: var(--off); box-shadow: none; cursor: not-allowed; }
+.destroy [aria-hidden] { display: inline-flex; }
+.destroy svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; }
+.destroy-aim-slider { width: 130px; height: 44px; margin: 0; accent-color: var(--grape); }
+#ui .destroy-disasters {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: min(340px, calc(100% - 24px));
+  box-sizing: border-box;
+  padding: 12px 16px;
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+}
+.destroy-disasters h2 { width: 100%; margin: 0; font-size: 16px; text-align: center; }
+#ui .destroy-disasters [aria-pressed] { flex: 1; flex-direction: column; justify-content: center; }
 #ui .destroy-editbar { position: fixed; left: 12px; z-index: 5; }
 #ui .destroy-shelf {
   position: absolute;

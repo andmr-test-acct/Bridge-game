@@ -16,8 +16,9 @@ are in s05.
 
 Revised 2026-12-26 (S5: the phase 1 limit is dropped; the overall limit governs; the user agreed).
 Neither base size spec checks a phase 1 total, so both patches leave the size specs
-unchanged. Keep the existing S3 and S4 growth scripts. S5 allows 8,500 bytes
+unchanged. Keep the existing S3 and S4 growth scripts. S5 allows 11,500 bytes
 across PR A and PR B together, with an overall limit of 531,000 bytes.
+*Revised 2026-12-26 (it was 8,500; the build measured over and the user agreed to the raise).*
 
 ## AC-S5-02 checkpoint recording
 
