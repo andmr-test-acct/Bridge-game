@@ -1,4 +1,4 @@
-// Immutable expectations from main 15fd375a. No campaign designs stored here.
+// Fixed expectations from main 42b57b53. The five changed level digests reflect M23 wording only. No campaign designs stored here.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
