@@ -105,6 +105,7 @@ describe('AC-M23-43: a tip is always possible here', () => {
     const both = twice('wider-gap', triangles(levelOf('wider-gap'), 1.5, 'wood', [], true));
     expect([both.result.outcome, both.result.passed, both.result.cost], 'fixture check: as measured').toEqual(['win', false, 4363]);
     expect(both.question!.steps.try.text).toBe(FIX.budget.fewer);
+    expect(both.question!.steps.why, 'M23 revision (AC-M23-46)').toMatchObject({ title: FIX.whyShape[0], text: FIX.whyShape[1] });
     // Steel is the only material but road.
     const game = openOn('stronger-stuff').game as FixGame;
     game.openCustom({ ...levelOf('stronger-stuff'), materials: ['road', 'steel'] } as unknown as LevelSpec);

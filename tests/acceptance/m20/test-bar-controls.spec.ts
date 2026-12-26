@@ -59,14 +59,14 @@ for (const view of MAIN_VIEWS) {
       await press(page, view, 'sim-slowmo');
       await press(page, view, 'sim-reset');
       expect(await sim(page)).toBeNull();
-      await expect(byTestId(page, 'test-speed'), 'the Speed you chose for the next test is as it was').toHaveText('Speed: Normal');
+      await expect(byTestId(page, 'test-speed'), 'the Speed you chose for the next test is as it was').toHaveText('Normal'); // M23 revision (AC-M23-78): a dial, with "Speed" in its name for screen readers
       await press(page, view, 'test-speed');
       await press(page, view, 'test-start');
       await expect(slow, 'a test started in slow motion').toHaveAttribute('aria-pressed', 'true');
       await press(page, view, 'sim-slowmo');
       expect(await state(page)).toEqual({ paused: false, speed: 1 });
       await press(page, view, 'sim-reset');
-      await expect(byTestId(page, 'test-speed')).toHaveText('Speed: Slow-mo ¼×');
+      await expect(byTestId(page, 'test-speed')).toHaveText('Slow-mo ¼×');
     });
 
     test(`AC-M20-31: ${view.name}: a double ${view.touch ? 'tap' : 'click'} counts once: on Test the test runs on, on Back to build nothing in the toolbar is pressed`, async ({ page }) => {

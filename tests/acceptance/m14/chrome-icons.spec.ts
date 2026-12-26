@@ -151,7 +151,9 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
           expect(f.attrs, `${where}: stroke icon on a 24 grid`).toEqual({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
           expect(f.words, `${where}: words`).toMatch(new RegExp(`^${want.words === 'Levels' ? '(Levels|Menu)' : want.words}$`));
           expect(f.after, `${where}: icon ${want.after ? 'after' : 'before'} the words`).toBe(!!want.after);
-          expect(Math.abs((f.gap ?? 0) - 4), `${where}: gap ${f.gap} to the words`).toBeLessThanOrEqual(0.5);
+          // M23 revision (AC-M23-78): on the iPad these stand under their icon.
+          if (vp === V_IPAD && ['undo', 'redo'].includes(id)) expect(f.gap, `${where}: the words are under the icon`).toBeLessThan(0);
+          else expect(Math.abs((f.gap ?? 0) - 4), `${where}: gap ${f.gap} to the words`).toBeLessThanOrEqual(0.5);
           await expect(byTestId(page, id).first(), `${where}: accessible name`).toHaveAccessibleName(f.words);
         }
         // Tooltips are unchanged (the hint button's title is AC-M14-35's).

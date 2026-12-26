@@ -103,6 +103,8 @@ export class Builder {
   /** Told when a member you place is in the design, with its end joint (and its mirror's): the ring pop plays there (M14b, AC-M14-12). */
   onPlaced: ((ends: { id: string; at: Vec2 }[]) => void) | null = null;
 
+  onHand: () => void = () => {};
+  undoing: (on: boolean) => void = () => {};
   /** Asked after a tap places a member, with the design as it was before: true ends the chain there (the guide, AC-M19-18). */
   chainEnds: (before: Design) => boolean = () => false;
 
@@ -214,6 +216,8 @@ export class Builder {
   /** Force Analysis opening or closing (AC-M19-13): Erase, and Build by touch, give way to Select until it closes. */
   inspect(open: boolean): void {
     if (open) {
+      // It opens with nothing picked, so a material there can't change a piece you no longer see picked (AC-M23-64, 81).
+      if (this.selection?.kind === 'member') this.selection = null;
       const was = this.tool;
       if (was !== 'erase' && !(was === 'build' && this.pointerType !== 'mouse')) return;
       this.setTool('select');
@@ -229,7 +233,7 @@ export class Builder {
   /** Choose the build material; with a member selected, also change that member. */
   setMaterial(id: MaterialId): void {
     if (!this.editor.level.materials.includes(id)) return;
-    if (this.tool === 'erase') this.setTool('build');
+    if (this.tool === 'erase' || (this.tool === 'select' && this.selection?.kind !== 'member')) this.setTool('build');
     this.material = id;
     if (this.fromSplit && this.keepRoad()) this.cancelPlacement(); // a start on the road, picked before Wood was
     if (this.tool === 'select' && this.selection?.kind === 'member') {
@@ -257,8 +261,11 @@ export class Builder {
   }
 
   undo(): void {
+    this.undoing(true);
     this.cancelPlacement();
     this.editor.undo();
+    this.emit();
+    this.undoing(false);
   }
 
   redo(): void {
@@ -539,6 +546,7 @@ export class Builder {
   /** Add the member from the placement start to `end`, splitting members where either end is on a span. */
   private place(end: Snapped): EditResult {
     const r = this.editor.addMember(this.placing!.from, end.point, this.material, this.splits(end.split), this.keepRoad());
+    if (r.ok) this.onHand();
     if (r.ok && this.onPlaced) this.onPlaced(this.endsOf(end.point));
     return r;
   }

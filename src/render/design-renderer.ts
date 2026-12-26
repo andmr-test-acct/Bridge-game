@@ -66,6 +66,7 @@ export const getTourMarks = (): GuideMark[] => structuredClone(lastMarks);
 /** A mark's outer radius in px, rings included: the next one is bigger and has a second ring, not only another colour. */
 export const markRadiusPx = (state: GuideMark['state']): number => (state === 'next' ? 28 : 18);
 const MARK_COLOUR = '#b34f00';
+let markColour = MARK_COLOUR;
 
 /** What the last frame outlined for Help me fix it's Where (M23, AC-M23-45; read by the test hook). Screen pixels. */
 export interface DrawnFixMark {
@@ -79,7 +80,7 @@ export interface DrawnFixMark {
   edge: string;
 }
 let lastFixMarks: Omit<DrawnFixMark, 'colour' | 'edge'>[] = [];
-export const getFixMarks = (): DrawnFixMark[] => structuredClone(lastFixMarks).map((m) => ({ ...m, colour: MARK_COLOUR, edge: '#ffffff' }));
+export const getFixMarks = (): DrawnFixMark[] => structuredClone(lastFixMarks).map((m) => ({ ...m, colour: markColour, edge: '#ffffff' }));
 
 /** The reach circle on the last frame, or null (M23, AC-M23-55; read by the test hook). Screen pixels. */
 let lastReach: { at: Vec2; radius: number; area: { x: number; y: number; width: number; height: number } } | null = null;
@@ -183,7 +184,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, still: Camera, game: Ga
   const highlight = analysis.open ? analysis.highlight() : null;
   const drawBuildMember = (m: DrawnMember): void => {
     const under: Under[] = [];
-    if (m.selected) under.push({ colour: DESIGN_COLOURS.selection, extra: 6 });
+    if (m.selected || (analysis.open && analysis.simple && analysis.pick?.kind === 'member' && analysis.pick.id === m.id)) under.push({ colour: '#ffffff', extra: 14 }, { colour: '#5a2d82', extra: 10 }, { colour: '#ffffff', extra: 3 });
     if (highlight?.kind === 'member' && highlight.id === m.id) under.push({ colour: DESIGN_COLOURS.highlight, extra: 10 });
     drawMember(ctx, m, under);
   };
@@ -204,13 +205,13 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, still: Camera, game: Ga
   lastDrawOrder.push('anchors');
   for (const a of ds.anchors) {
     drawAnchor(ctx, a);
-    if (builder.selection?.kind === 'joint' && builder.selection.id === a.id) circle(ctx, a.at, jointR + 4, null, DESIGN_COLOURS.selection, 3);
+    if (builder.selection?.kind === 'joint' && builder.selection.id === a.id) circle(ctx, a.at, jointR + 4, null, "#5a2d82", 3);
   }
 
   // Joints.
   lastDrawOrder.push('joints');
   for (const j of ds.joints) {
-    if (builder.selection?.kind === 'joint' && builder.selection.id === j.id) circle(ctx, j.at, j.radius + 4, null, DESIGN_COLOURS.selection, 3);
+    if (builder.selection?.kind === 'joint' && builder.selection.id === j.id) circle(ctx, j.at, j.radius + 4, null, "#5a2d82", 3);
     drawJoint(ctx, j);
   }
   // The ring that fills while a joint is held with Erase (AC-M19-01).
@@ -404,7 +405,7 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
 /** An outline round what Where marks: dark orange with a white edge, so it reads without colour. It stands still and follows its piece. */
 function drawFixMarks(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure): void {
   const { open, simple, pick, moving } = game.analysis;
-  const f: Pick<Focus, 'kind' | 'ids' | 'from' | 'to'> | null = game.fixMarks ?? (open && simple && pick && !moving ? { kind: pick.kind, ids: [pick.id] } : null);
+  const f: Pick<Focus, 'kind' | 'ids' | 'from' | 'to'> | null = game.fixMarks ?? (open && simple && pick && pick.kind !== 'member' && !moving ? { kind: pick.kind, ids: [pick.id] } : null);
   if (!f) return;
   const add = (id: string | null, from: Vec2, to: Vec2, reach: number) => lastFixMarks.push({ kind: f.kind, id, from, to, reach });
   if (f.from) {
@@ -420,6 +421,7 @@ function drawFixMarks(ctx: CanvasRenderingContext2D, camera: Camera, game: Game,
     else if (anchor) add(id, anchor.at, anchor.at, anchor.size + 6);
     else if (joint) add(id, joint.at, joint.at, joint.radius + 7);
   }
+  markColour = game.fixMarks ? MARK_COLOUR : SELECTION_COLOUR;
   if (!lastFixMarks.length) return;
   lastDrawOrder.push('fix-marks');
   ctx.save();
@@ -429,7 +431,7 @@ function drawFixMarks(ctx: CanvasRenderingContext2D, camera: Camera, game: Game,
     ctx.arc(from.x, from.y, reach, a + Math.PI / 2, a + 1.5 * Math.PI);
     ctx.arc(to.x, to.y, reach, a - Math.PI / 2, a + Math.PI / 2);
     ctx.closePath();
-    for (const [colour, width] of [['#ffffff', 7], [MARK_COLOUR, 3.5]] as const) {
+    for (const [colour, width] of [['#ffffff', 7], [game.fixMarks ? MARK_COLOUR : SELECTION_COLOUR, 3.5]] as const) {
       ctx.strokeStyle = colour;
       ctx.lineWidth = width;
       ctx.stroke();
