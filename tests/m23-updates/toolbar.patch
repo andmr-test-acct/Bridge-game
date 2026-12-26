@@ -917,7 +917,7 @@ index a10673c..741e858 100644
        }
        // Seen before, and the side panel folded: they're shown again.
 diff --git a/tests/acceptance/m23/forces-strip.spec.ts b/tests/acceptance/m23/forces-strip.spec.ts
-index de6838f..28cc03d 100644
+index 9f3c58d..5f0a326 100644
 --- a/tests/acceptance/m23/forces-strip.spec.ts
 +++ b/tests/acceptance/m23/forces-strip.spec.ts
 @@ -14,6 +14,7 @@ import { bottom, contextOf, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, type View }
@@ -1046,7 +1046,7 @@ index 4d2dd3d..601f1a3 100644
          expect(name, `${id}: Help says nothing about ${test}, "${label}"`).toBeDefined();
          met.add(name!);
 diff --git a/tests/acceptance/m23/size-forces.spec.ts b/tests/acceptance/m23/size-forces.spec.ts
-index 56daf5f..3aefd22 100644
+index d11473e..b9107f6 100644
 --- a/tests/acceptance/m23/size-forces.spec.ts
 +++ b/tests/acceptance/m23/size-forces.spec.ts
 @@ -1,17 +1,9 @@
@@ -1057,7 +1057,7 @@ index 56daf5f..3aefd22 100644
 -import fs from 'node:fs';
 -import { expect, test } from '@playwright/test';
 -import { requireBuild } from '../../support/builds';
-+// M23 revision: Force Analysis has merged, so only the overall limit is kept (docs/TESTING.md §6, "Size limits").
++// M23 revision (AC-M23-91): Force Analysis has merged, so only the overall limit is kept (docs/TESTING.md §6, "Size limits").
 +import { test } from '@playwright/test';
  import { expectWithinSizeLimit } from '../../support/size';
  
@@ -1066,7 +1066,7 @@ index 56daf5f..3aefd22 100644
 -
 -test('AC-M23-75: bridge-game.html, with the stripes and the strip in it, is at most 10,500 bytes larger, and within the overall limit', () => {
 +test('AC-M23-75: bridge-game.html, with the stripes and the strip in it, is within the overall limit', () => {
-   expectWithinSizeLimit(['forces-panel', 'Pulled or squeezed?', 'From your test']);
+   expectWithinSizeLimit(['forces-panel', 'Stretched or squeezed?', 'From your test']);
 -  const bytes = fs.statSync(requireBuild('single')).size;
 -  expect(bytes - BEFORE, `${bytes} bytes: how much larger than before`).toBeLessThanOrEqual(GROWTH);
  });
