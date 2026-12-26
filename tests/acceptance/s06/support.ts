@@ -78,11 +78,10 @@ interface Hook {
   getSandboxPictures(): { drawn: string[]; ms: number[]; maxPerFrame: number };
 }
 export const destroyState = (p: Page) => p.evaluate(() => (window.__bridgeTest as unknown as Hook).getDestroyState());
-export const pictures = (p: Page) => p.evaluate(() => {
-  const hook = window.__bridgeTest as unknown as Hook;
-  if (!hook.getSandboxPictures) throw new Error('the test hook has no getSandboxPictures() (S6)');
-  return hook.getSandboxPictures();
-});
+export async function pictures(p: Page) {
+  expect(await p.evaluate(() => 'getSandboxPictures' in window.__bridgeTest!), 'the test hook offers getSandboxPictures() (S6)').toBe(true);
+  return p.evaluate(() => (window.__bridgeTest as unknown as Hook).getSandboxPictures());
+}
 
 export async function atSandbox(p: Page) {
   await expect.poll(() => screen(p)).toBe('sandbox');
