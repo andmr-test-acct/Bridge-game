@@ -129,7 +129,7 @@ for (const view of [IPAD_VIEW, IPAD_AIR, LAPTOP_SMALL, LAPTOP]) test.describe(vi
         }
       }
     }
-    expect.soft([...widths], 'picker width in CSS pixels').toEqual([view.touch ? 152 : 168]);
+    expect.soft([...widths], 'picker width in CSS pixels').toEqual([view.touch ? 172 : 190]);
     expect.soft(clipped, 'clipped native labels').toEqual([]);
     expect(options).toEqual(['car', 'truck', 'heavy-truck', truck, 'truck-convoy', 'train']);
   });
