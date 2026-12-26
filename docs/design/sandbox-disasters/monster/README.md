@@ -122,7 +122,7 @@ Recommendations first. "All as recommended" is enough.
 6. **Does surviving an Extreme monster with traffic off earn confetti?** *Recommend yes.* Unlike the quake, it hits an empty road just as hard.
 7. **Switch disaster without Put it back,** keeping the damage? *Recommend yes,* like "Shake again".
 8. **In Edit, the toolbar's button** reads "Call it!" when the monster is chosen? *Recommend yes.* The full words may not fit. The main lane reviews it.
-9. **Size:** raise the monster's allowance from 4,000 to 5,000? *Recommend yes.* It stays inside the 531,000 plan. The other choice is a plainer monster and no slider.
+9. **Size:** raise the monster's allowance from 4,000 to 5,000? *Recommend yes,* and count it at your review before M18c. All shares together are already about 1,400 over 531,000, so this would make it about 2,400. The other choice is a plainer monster and no slider.
 
 ## To rebuild the trial
 Apply [monster-trial.patch](src/monster-trial.patch) to `codex/sb-prototype` (`ee1cdcc`), then `npm run build:single`. The picture scripts are [shot.cjs](src/shot.cjs) and [shot2.cjs](src/shot2.cjs).
