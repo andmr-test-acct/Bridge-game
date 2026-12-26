@@ -1,6 +1,10 @@
 # One size plan for both lanes
 
-**Proposal, 2026-12-25. Kept by the campaign coordinator; refreshed after every merge.** Bytes of the single offline file. Refreshed 2026-12-26: `main` is 473,239 (706284f). **With every share used in full, M18c would reach 532,413, which is 1,413 over 531,000, and about 4,500 over with the monster at 8,500 (400 more of it from phase 1) (the user, in the sandbox chat, 2026-12-26): look again before M18c (the user agreed).** From row 7 on, the totals below are the old ones. Limit on `main` today: **531,000** (`tests/support/size.ts`), since #136. **The user chose 531,000 on 2026-12-25;** it reaches `main` just before the toolbar.
+**Proposal, 2026-12-25. Kept by the campaign coordinator; refreshed after every merge.** Bytes of the single offline file. Refreshed 2026-12-26: `main` is 473,239 (706284f). **With every share used in full, M18c would reach 532,413, which is 1,413 over 531,000, and about 4,500 over with the monster at 8,500 (400 more of it from phase 1) (the user, in the sandbox chat, 2026-12-26): look again before M18c (the user agreed).** From row 7 on, the totals below are the old ones.
+
+> **Newest count, 2026-12-26 (M18c to M18e wait):** `main` 473,239 + toolbar 12,967 *M* + "Coming soon" cards 722 *M* + Destroy it (S4) 20,349 *M* (planned 13,000; the sandbox chat says the user accepted it, with a tightening pass later) + landing (S6) 3,000 + replay and starter (S7) about 5,500 + monster (S5) 8,500 = **about 524,300, some 6,700 under 531,000.** Phase 1 comes to about 32,300 against its 28,600 share. M17b (4,000 to 8,000, a guess) may not fit after that, and M18c (15,600) would end about 8,900 over. The tightening pass isn't counted.
+
+ Limit on `main` today: **531,000** (`tests/support/size.ts`), since #136. **The user chose 531,000 on 2026-12-25;** it reaches `main` just before the toolbar.
 **How it's measured:** `main` 9209742 for row 0 and 3deb568 (459,289, row 1 merged) since, `npm run build:single`. *M* = measured, *R* = a rough working version, *E* = estimate from a trial or a plan, *G* = a guess, nothing to go on yet.
 
 | Order | What | Lane | Low | High | Kind | Running total, low | High |
