@@ -100,6 +100,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | The user | **S4 may merge** once its PR passes the full checks (draft, quick check, ready, full run, `behind_by` 0) |
 | 2026-12-26 | The user | **S6 tests approved** at `claude/s6-tests` `526e1e48`, with the two dated notes in the S6 criteria (phase 1 limit dropped; AC-S1-20 and 28 storage checks allow the Carry on key). Review: `docs/sandbox/reviews/s6-tests-review-1.md`. Their PR follows S4's merge |
 | 2026-12-26 | The user | **The S6 tests PR may merge** on a full pass, straight after S4 (patch refreshed first if S4 changed) |
+| 2026-12-26 | The user | **S5 PR A may merge** on a full pass, after the S6 tests (#143) |
 
 ## Still open
 - Nothing to decide now.
