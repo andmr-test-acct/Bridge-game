@@ -140,7 +140,7 @@ You press Sandbox and see two big doors, **Build it** and **Destroy it**, with *
 
 - **AC-S6-07** `[Build]` **Small.** This slice adds at most **3,000 bytes** to the single file over its merge base (question 6), measured as in AC-S3-10 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded).
   - The file stays within the overall limit (531,000; AC-M14-27, or whatever your review before M18c sets).
-  - Phase 1's total across S3, S4, S6 and S7 stays within 28,600 over 459,356 (AC-S3-10 as revised by S5).
+  - ~~Phase 1's total across S3, S4, S6 and S7 stays within 28,600 over 459,356 (AC-S3-10 as revised by S5).~~ *Revised 2026-12-26 (the user dropped phase 1's separate limit in the S5 tests review; the overall limit governs, 531,000 today): no phase 1 limit.*
   - Evidence: the prototype's landing measured 2,323 bytes with schematic door pictures; S6 also removes S2's and S4's large choices and S2's fixed line, and adds Carry on's record and the starter row.
 
 - **AC-S6-08** `[Manual]` **You play it,** on a laptop and a real iPad in landscape (Safari and the Claude app recorded separately), starting with no saves and then with your own:
@@ -174,6 +174,7 @@ S6 replaces S4's 2026-12-26 revisions of AC-S2-01, 04, 05 and 06 (not stacks on 
 | AC-S2-05 | Focus returns to the control you went in by; Carry on's two routes are added; after deleting your only save, focus goes to Open a copy instead of Free build | Every existing route, with and without history; Destroy it returns focus to Destroy it (S4) |
 | AC-S2-06 | First focus is Build it. Tab order: Back, Carry on, Build it, Destroy it, Remix a level, rows. "Both choices and three saves fit" becomes "Carry on, both doors and three rows" | Enter only; Space pans; 44 px; the five sizes; 900 px; wrapping |
 | AC-S4-01 | "A third large choice after Free build and Remix a level" becomes the Destroy it door, same test ID and line | Everything else, and its tests unchanged |
+| AC-S1-20, AC-S1-28 and the empty-list message | *Added 2026-12-26 (found while writing the tests; part of the tests' approval):* their storage comparisons allow the one new Carry on key (opening a saved bridge or your free build records it); the old "No remixes yet" check becomes the starter row and its line | Everything else |
 | AC-S1-30 | "Your remixes" in its heading checks becomes "Your bridges"; the "both empty messages" check uses the starter row's line | The order and read-only guarantees |
 | AC-M22-05 | Wording only: "Sandbox then Free build" becomes "Sandbox then Build it". Its test (`m22/default-sandbox.test.ts`, logic) is unchanged | Everything |
 
