@@ -3,12 +3,13 @@
 ## S5 PR B, the monster in Destroy it: built on `claude/s5-build-a` (2026-12-26), on `main` f0fa01d8; no PR; the sandbox coordinator opens it
 - **What:** AC-S5-04, 05 and 08 to 13. `src/sandbox/monster-spot.ts`; the spot, the visit and the ring's rules in `disaster-run.ts`; `destroy-room.ts` carries the disaster and spot through Edit; the dock, chooser, Aim, tap and card face in `destroy.ts`; `src/render/monster.ts` (both looks, pose, ring, face).
 - **Shared files, for the main lane to read:** `toolbar.ts` ("Call it!" only when `game.destroy` is set; not pressable during a visit), `design-renderer.ts` (three hooks, each only when `game.destroy` is set), `test-hook.ts` (`getDestroyState`), `screens.ts` and `app.ts` (the camera passed in). No `game.ts`, `builder.ts`, `input.ts`, `hud.ts` or `styles.css`.
-- **Size:** 518,713, +10,329 on `main`'s 508,384; with PR A, 11,305 of **11,500** (195 spare). The user raised it from 8,500 on 2026-12-26, with no cuts.
+- **Size** (`compare-size.sh 42b57b53 336cf4ec f0fa01d8`, head c74f4766): 518,746, +10,362 on `main`'s 508,384; with PR A's +976, 11,338 of **11,500** (162 spare). The user raised it from 8,500 on 2026-12-26, with no cuts.
 - **The user agreed (2026-12-26):** the raise; and one test's frame, 331 to 330 (the car finishes at 331, after the monster has gone).
 - **Choices made:** below 1100 px the dock's button reads "Call it!"; "Next still" no longer waits 0.8 s (only Skip and cards do); the closest call is the last disaster's, and only quake after quake adds up; with Aim turned off during a visit that then cuts the road, the ring shows where it hit; "Call it!" stays not pressable in an Edit opened during a visit.
 - **Seen, not changed (S4's):** at 1024 wide on Heavy river, Edit's "Back to Destroy it" is partly under the rail's "Hide" button.
 - **Left:** the user's play-test (AC-S5-14), so S5 stays `in-progress`. Don't start S6: the user paused it in this lane.
-- **Checks:** in progress on 8dfb537; see the coordinator's report. **Not run here:** WebKit (not installed), a real iPad, Safari, a screen reader.
+- **Checks (2026-12-26):** M7, M14, M19, M20, M23 (77 to 91 included), S1 and S2 on 8dfb537; S3 and determinism in Chromium on 12f765e7; S4 (40 logic, 76 browser), S5 (97 logic, 42 browser), 887 unit and integration, lint, typecheck and trace on c74f4766. Lessons: as `main` (no physics or level changed). **Not run here:** WebKit (not installed), the end-to-end tests, a real iPad, Safari, a screen reader.
+- **A stale frozen copy in `.test-cache/frozen/` is picked up by later logic runs** (as S3's old copy): remove it with `git worktree remove` if a run fails only on paths under `.test-cache/`.
 
 ## S5 PR A, the monster's engine and words: built on `claude/s5-build-a` (2026-12-26); PR #144
 - **What:** AC-S5-01, 02, 03, 06 and 07. `src/physics/events/monster.ts` (the thumps), `aim` and `MonsterLook` in `event-plan.ts`, visits beside shakes in `engine.ts`, the push inside `if (this.events)` in `simulation.ts`, the monster's words in `context.ts` and `shared.ts` of `src/learning/diagnosis/`. `tests/s5-updates/s3.patch` is applied. No toolbar or S4 file changed.
