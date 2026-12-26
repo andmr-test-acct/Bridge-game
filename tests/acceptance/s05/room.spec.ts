@@ -253,17 +253,21 @@ test('AC-S5-11: Edit calls at the retained aim, and shelf changes keep Monster b
   expect(await read(page)).toMatchObject({ disaster: 'monster', spot: { shown: false, at: 7, seed: 1 } });
 });
 
-test('AC-S5-05: Edit cannot start another call while a visit is in progress', async ({ page }) => {
+// Revised 2026-12-26 (the user agreed: in Edit, Call it! always works)
+test('AC-S5-05: Call it in Edit starts a full new visit, even when Edit was opened during one', async ({ page }) => {
   await start(page, build.url());
   await shake(page, 'strong'); await step(page, 90);
   await press(page, 'edit');
   expect((await read(page)).monster).toBeNull();
   const action = page.getByTestId('test-start');
   await expect(action).toHaveAccessibleName(call);
-  await action.dispatchEvent('click');
-  const s = await read(page);
-
-  expect(s.phase !== 'shaking' || s.frame >= 90).toBe(true);
+  await expect(action).toBeEnabled();
+  await action.click();
+  expect(await read(page)).toMatchObject({ phase: 'shaking', frame: 0, disaster: 'monster' });
+  await step(page, 329);
+  expect((await read(page)).monster).toMatchObject({ look: 'rumble' });
+  await step(page, 1);
+  expect((await read(page)).monster).toBeNull();
 });
 test('AC-S5-04: closing a held card advances the next call, Edit preserves the last spot and edits', async ({ page }) => {
   await start(page, build.url());

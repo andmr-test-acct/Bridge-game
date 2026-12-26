@@ -294,8 +294,6 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     } else {
       for (const c of buildControls) c.disabled = false;
     }
-    // Edit opened during a visit: the monster takes no call, so the button waits, its words unchanged (S5).
-    if (game.destroy?.run.visiting) testStart.disabled = true;
 
     // The Hint button (M8): hidden in the sandbox; disabled on a level without hints, when none are left, and while testing.
     const revealed = game.hintsRevealed();

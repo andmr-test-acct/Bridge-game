@@ -215,9 +215,8 @@ export class DestroyRoom {
     this.game.editDestroy(true);
   }
 
-  /** Back from Edit with your changes: whole, waiting, and called at once if asked. A visit left behind takes no call. */
+  /** Back from Edit with your changes: whole, waiting, and called at once if asked. A visit left behind ends with its run. */
   leaveEdit(call = false): void {
-    if (call && this.run.visiting) return;
     this.fresh();
     if (call) this.shake();
     this.game.editDestroy(false);

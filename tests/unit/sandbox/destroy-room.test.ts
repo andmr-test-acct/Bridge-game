@@ -239,7 +239,7 @@ describe('the monster (S5)', () => {
     expect(room().run.spot).toMatchObject({ at: 3, shown: true, aiming: true });
   });
 
-  it('takes no call during a visit, from the dock or from Edit', () => {
+  it('takes no call from the dock during a visit, but Edit’s button starts a full new one', () => {
     const { game, room } = monster();
     room().shake('strong');
     room().step(90);
@@ -248,11 +248,12 @@ describe('the monster (S5)', () => {
     expect(room().run).toMatchObject({ frame: 90, look: 'rumble' });
     room().edit();
     game.startTest();
-    expect([game.screen, room().run.frame]).toEqual(['build', 90]);
-    room().back();
-    game.destroy!.edit();
-    game.startTest();
+    expect(game.screen).toBe('destroy');
     expect(room().run).toMatchObject({ frame: 0, phase: 'shaking', look: 'rumble' });
+    room().step(329);
+    expect([room().run.visiting, room().frame.event?.monster?.look]).toEqual([true, 'rumble']);
+    room().step(1);
+    expect([room().run.visiting, room().frame.event?.monster]).toEqual([false, undefined]);
   });
 
   it('a card’s Try button calls the same disaster at the same spot, whatever was chosen since', () => {
