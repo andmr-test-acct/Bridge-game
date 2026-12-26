@@ -21,7 +21,7 @@ earlier-test revisions wait in [tests/s6-updates/](../../tests/s6-updates/README
 | `BRIDGE_FAST_FAIL=1 npx playwright test tests/acceptance/s06/ --project acceptance` (same copy) | 117 | 0 | 117 | 0 |
 | `npx playwright test tests/acceptance/s01/ tests/acceptance/s02/ --project acceptance` (431bf1e6 + patch) | 121 | 103 | 18 | 0 |
 | `npm run acceptance:logic -- tests/acceptance/s01/ tests/acceptance/s02/` (same) | 313 | 313 | 0 | 0 |
-| `CI=true npm run -s test:acceptance -- --only S1,S2,S3` (this branch) 
+| `CI=true npm run -s test:acceptance -- --only S1,S2,S3` (this branch at `0a1ce37d`: S1 313 + 93, S2 26, S3 116 + 6) | 554 | 553 | 0 | 1 |
 | `npm run lint`, `npm run typecheck`, `npm test` (862), `npm run test:coverage`, `npm run trace` | | exit 0 | | |
 
 **Passing once built (not committed):** a throwaway S6 in the S4 copy passed the 26 logic tests and, after three test bugs were fixed, the S6 browser
