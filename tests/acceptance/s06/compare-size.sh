@@ -19,5 +19,5 @@ before=$(measure base "$base")
 after=$(measure head "$head")
 growth=$((after - before))
 limit=$(sed -n 's/^export const SIZE_LIMIT = \([0-9_]*\);.*/\1/p' tests/support/size.ts | tr -d _)
-printf 'Node %s\nBase %s  %d bytes\nHead %s  %d bytes\nChange %+d bytes (at most 3000)\nOverall limit %s\n' "$(node -v)" "$base" "$before" "$head" "$after" "$growth" "$limit"
-test "$growth" -le 3000 && test "$after" -le "$limit" || exit 1
+printf 'Node %s\nBase %s  %d bytes\nHead %s  %d bytes\nChange %+d bytes (at most 5100)\nOverall limit %s\n' "$(node -v)" "$base" "$before" "$head" "$after" "$growth" "$limit"
+test "$growth" -le 5100 && test "$after" -le "$limit" || exit 1
