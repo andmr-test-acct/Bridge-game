@@ -60,3 +60,17 @@ Runtime notes: first browser run 8/14, with four title/HUD text bounds failures 
 No fix outside the authorised paths has been made. No test assertions were weakened. Next: get the main lane's agreement, fix the three blockers, check S8 again, re-run the mandated regressions and measure against the then-current merge base. Only add AC-S8-01 to 06 to the built list once they pass. The coordinator opens the PR; full CI is required for the core table. Keep the size limit; if the additional shared changes exceed it, ask rather than cut the design.
 
 Test cost: two S8 browser runs (30.0s and 19.9s), plus 9.3s fit recheck, 7.85s S8 logic, repository checks plus coverage. Lost time was browser font setup and the tsx IPC failure; no CI started. Slowest new logic case was the campaign fingerprint check (~3s); the first restricted-run coverage test took ~97s. Lesson: check the renderer's shared hook type and replay camera against the new vehicle choice before running broad regressions.
+
+---
+
+# Sandbox handoff · S7a tests · approved
+
+26 December 2026 · `claude/s7a-tests` · approved by the user. Written by the Claude test-writer agent; no implementation. The milestone ID is `S7`.
+
+- Tests: `tests/acceptance/s07/`, hook contract `tests/support/hook-s07.ts`, stub `src/sandbox/save-copy.ts` (the build replaces it).
+- Earlier-test changes: `tests/s7a-updates/earlier-tests.patch`, applied by the build in its own commit.
+- Before the merge of S8's tests: S7 logic 36 failed, 4 guards passed; the 61 browser tests failed; the patched earlier tests failed only the five revised ones; S1, S4 and S6 passed (666 of 666).
+- Next: the S7a build (Codex).
+
+---
+

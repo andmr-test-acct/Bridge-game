@@ -47,6 +47,7 @@ From the [decision log](../sandbox/decisions.md) and [architecture note](../arch
 ### Criteria
 
 - **AC-S1-01** `[Logic]` (§6). **A version 1 save survives a round trip.** Create, serialise and read a save for each `start` value. Compare every field with the input and the injected clock.
+  - *Revised 2026-12-26 (S7a: `start` may also be `copy`, and `rules.vehicle` is written at creation when a vehicle is given; applies from the S7a build, whose tests are in `tests/s7a-updates/`; the user agreed)*
 
   | Field | Check |
   |---|---|

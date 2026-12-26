@@ -187,6 +187,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - The canvas's label follows the disaster: "Bridge and the monster" with the monster chosen *(check in play-test)*.
   - The status strip announces the call, the first break and the ending once each, not every frame. The thumps aren't announced one by one.
   - **Layouts:** iPad landscape 1024 × 768 and 1180 × 820 at DPR 2, and laptop 1280 × 800, 1366 × 768 and 1280 × 720, with the wide font: the chooser fits without scrolling, and nothing overlaps, is clipped or scrolls sideways. The bridge, its supports and the vehicle stay in view between the strip and the dock, for the starter and a saved Wider gap remix. iPad portrait may need panning but mustn't break.
+  - *Revised 2026-12-26 (S7a: in the keyboard order Save a copy comes between the bridge’s name and Menu; applies from the S7a build, whose tests are in `tests/s7a-updates/`; the user agreed)*
 
 ### Size, and you
 

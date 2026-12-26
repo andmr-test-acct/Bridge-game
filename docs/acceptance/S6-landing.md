@@ -89,6 +89,7 @@ You press Sandbox and see two big doors, **Build it** and **Destroy it**, with *
     - None is drawn on the opening, in a level, in Build or in Destroy it.
     - **The level pictures stay exactly as they are:** row pictures have their own log (`getSandboxPictures()`), and `pictureLog`, `getLevelPictures()` and the level cards are unchanged, with AC-M20-04's and AC-M20-13's time limits. If the build reuses anything from `src/ui/level-pictures.ts` (`pictureView` or its queue), it tells the main lane first.
     - **Time limits in the browser tests:** each picture at most **60 ms** (median); the rows in view at 1024 × 768 all drawn within **1.5 s** of the screen opening; with **100 saves**, the screen (without pictures) is laid out within **150 ms** (median of 5). *Targets, loose for CI, copied from AC-M20-04 and 13; not measured for this screen yet.* **The build measures them with 100 saves early, before the rest of the screen,** and brings the numbers back if a target is missed. *Checked 2026-12-26:* `SaveIndex` already reads and parses every save on each visit (`src/sandbox/save-index.ts`), so the pictures need no new reads.
+  - *Revised 2026-12-26 (S7a: the starter row’s line says you can save a copy; applies from the S7a build, whose tests are in `tests/s7a-updates/`; the user agreed)*
 
 ### Carry on
 
