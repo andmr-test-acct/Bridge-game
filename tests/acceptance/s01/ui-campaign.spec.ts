@@ -162,7 +162,7 @@ test('AC-S1-21: Destroy it leaves campaign bytes alone and writes bridge-game.fo
   await button('destroy-bridge').click();
   await button('destroy-shelf').getByRole('button', { name: /My remix/ }).click();
   await button('destroy-edit').click();
-  await button('lay-road').click();
+  // Revised 2026-12-26 (no Lay road: a road with nothing under it can fold, and Force Analysis then offers no other view; the user agreed)
   await button('analysis-toggle').click();
   expect(foreign(await calls(page))).toEqual([]);
   await button('forces-pull').click();
