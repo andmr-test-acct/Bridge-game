@@ -1,5 +1,235 @@
 # Sandbox handoff
 
+**26 December 2026 · S6 TESTS · local branch `s6-tests` (not pushed) · ready for Claude review**
+
+| Revision | SHA |
+|---|---|
+| Starting origin/main | `880bbc43` |
+| Approved [S6 criteria](../acceptance/S6-landing.md) from claude/modest-babbage-mbzc29 (`976ce598`), unchanged, alone | `d1d5081f` |
+| Loadable stub only (`src/sandbox/carry-on.ts`) | `e480f5c1` |
+| S4 build used as the base: origin/claude/s3-build-a | `431bf1e6da6af261ae4457674c53e6b7d96ec7e4` |
+| Tested S6 test files (tip before this report) | `4982214e98219682c6e156748a960ef7495110b2` |
+
+No implementation. S6 is `planned`, in CI group g with S4 (the shortest group: no new group, so no clash with group i). [Tests](../../tests/acceptance/s06/);
+earlier-test revisions wait in [tests/s6-updates/](../../tests/s6-updates/README.md). No S4 patch: its tests don't change.
+
+## What ran
+
+| Command (where) | Run | Passed | Failed | Skipped |
+|---|---:|---:|---:|---:|
+| `npm run acceptance:logic -- tests/acceptance/s06/` (S4 copy at 431bf1e6 + S6 tests and stub) | 26 | 0 | 26 | 0 |
+| `BRIDGE_FAST_FAIL=1 npx playwright test tests/acceptance/s06/ --project acceptance` (same copy) | 117 | 0 | 117 | 0 |
+| `npx playwright test tests/acceptance/s01/ tests/acceptance/s02/ --project acceptance` (431bf1e6 + patch) | 121 | 103 | 18 | 0 |
+| `npm run acceptance:logic -- tests/acceptance/s01/ tests/acceptance/s02/` (same) | 313 | 313 | 0 | 0 |
+| `CI=true npm run -s test:acceptance -- --only S1,S2,S3` (this branch at `0a1ce37d`: S1 313 + 93, S2 26, S3 116 + 6) | 554 | 553 | 0 | 1 |
+| `npm run lint`, `npm run typecheck`, `npm test` (862), `npm run test:coverage`, `npm run trace` | | exit 0 | | |
+
+**Passing once built (not committed):** a throwaway S6 in the S4 copy passed the 26 logic tests and, after three test bugs were fixed, the S6 browser
+tests (the picture-hook check was tightened afterwards), and S1 and S2 with the patch (145 of 145 with `screen.spec.ts`). The unpatched S1, S2 and S4 tests failed against it only where the patch now changes them,
+plus five AC-S4-08 Edit tests that also fail on the untouched S4 base (they wait for the toolbar). M20's opening and selector specs and M21's passed.
+
+**The 18 patched-test failures on the S4 base** are all from S6's screen: AC-S1-14, 18 and 30 (the new empty line and "Your bridges"), AC-S2-01, 02 and 04
+(Build it, "Your bridges"), AC-S2-05 (focus on Open a copy) and AC-S2-06 (the doors and tab order). The storage revisions (AC-S1-20, 28) pass on the base:
+they matter once the new key is written.
+
+## Rechecked on the newer S4 tip
+
+S4's branch moved to `ed8f28fd` (main and its toolbar part) during this work. With the same S6 files: logic 26 run, 26 failed; browser 117 run,
+117 failed, with the same messages; S1 and S2 with the patch 121 run, 103 passed, 18 failed; S4's own browser tests 76 run, 76 passed (so the
+five Edit failures above are gone). `origin/main` also moved, to `207a7db6`; this branch merges with it without conflicts.
+
+## Assumptions and points for review
+
+1. **Deleting the named save removes the key:** no `carry-on.ts` export does that, so it's checked in the browser. The logic test only checks that nothing is offered.
+2. **The 500,000 limit:** the criteria say the record counts towards it, not whether `writeCarryOn` refuses at the limit. Not tested.
+3. **Write only when the record changes.** A build that rewrites on every change could remove the key after a later refused write.
+4. **AC-S6-07's "phase 1 within 28,600"** is out of date: that limit was dropped on 26 December (S5 review). Only 3,000 bytes and the overall 531,000 are checked.
+5. **AC-S2-02 "Omit previews"** against AC-S6-01's door pictures: the patch drops "no canvas in Build it", and `screen.spec.ts` checks that the picture is the same with or without a free build.
+6. **The criteria's list of earlier tests** missed `s01/ui.ts`'s empty message, AC-S1-20 and AC-S1-28 (the new key in storage).
+7. Touch layout tests use DPR 2 for the two iPad sizes, as AC-S6-06 says; everything else uses 1.
+8. Damaged rows' "plain empty box" is only checked as "no drawn picture"; its size is for the play-test.
+9. `tests/integration/sandbox/remixes.test.ts` (the build's own) may need updating in the build.
+
+## For the build
+
+- `src/sandbox/carry-on.ts`: `recordFor`, `writeCarryOn`, `readCarryOn` (replace the stub). Hook: `getSandboxPictures()`.
+- Test IDs: `sandbox-carry-on`, `sandbox-remix`, `sandbox-bridges`, `sandbox-starter`, `sandbox-row-picture`.
+- Apply the patch (see its README), then `sh tests/acceptance/s06/compare-size.sh`. Added CI time: about 1 to 2 minutes.
+
+## S6 failures: logic (on the S4 base)
+
+- AC-S6-03: recordFor gives a save record in Build mode for a saved bridge open in Build: expected null to deeply equal { version: 1, kind: 'save', …(2) }
+- AC-S6-03: recordFor gives a save record in Destroy it mode for a saved bridge open in Destroy it: expected null to deeply equal { version: 1, kind: 'save', …(2) }
+- AC-S6-03: recordFor gives a free record for your free build: expected null to deeply equal { version: 1, kind: 'free', …(1) }
+- AC-S6-03: recordFor gives a starter record for the starter in Destroy it: expected null to deeply equal { version: 1, kind: 'starter', …(1) }
+- AC-S6-03: recordFor gives nothing for campaign levels and custom levels: fixture check: a saved bridge has a record: expected null not to be null
+- AC-S6-03: writeCarryOn stores the record as JSON under bridge-game.sandbox.last and returns true: expected false to be true // Object.is equality
+- AC-S6-03: writeCarryOn writes, removes and clears no other key: expected [] to deeply equal [ 'set bridge-game.sandbox.last' ]
+- AC-S6-03: the record is not a save: the saved list is unchanged: fixture check: written: expected undefined to be defined
+- AC-S6-03: a refused write removes the old record, returns false and throws nothing: expected false to be true // Object.is equality
+- AC-S6-03: when writing and removing are both refused the old record stays and nothing is thrown: expected false to be true // Object.is equality
+- AC-S6-03: with a read-only list nothing is written and Carry on keeps the record it had: expected false to be true // Object.is equality
+- AC-S6-03: readCarryOn gives the save ID, mode, name and level name of the recorded save: expected null to deeply equal { saveId: 's1', mode: 'destroy', …(2) }
+- AC-S6-03: a rename shows at once: expected null to match object { saveId: 's1', name: 'Vault' }
+- AC-S6-03: opening your free build after a saved bridge replaces the record, so Carry on gives nothing: a record for sandbox-save in build: expected null not to be null
+- AC-S6-03: opening the starter after a saved bridge replaces the record, so Carry on gives nothing: a record for sandbox-save in build: expected null not to be null
+- AC-S6-03: choosing another bridge on the Destroy it shelf replaces the record: a record for sandbox-save in destroy: expected null not to be null
+- AC-S6-03: readCarryOn gives nothing for no key: fixture check: the good record is read: expected null not to be null
+- AC-S6-03: readCarryOn gives nothing for text that is not JSON: fixture check: the good record is read: expected null not to be null
+- AC-S6-03: readCarryOn gives nothing for a kind other than save: fixture check: the good record is read: expected null not to be null
+- AC-S6-03: readCarryOn gives nothing for a save ID that is missing: fixture check: the good record is read: expected null not to be null
+- AC-S6-03: a record from a newer version gives nothing and is left alone: fixture check: the good record is read: expected null not to be null
+- AC-S6-03: readCarryOn gives nothing when the named save is damaged: fixture check: the good record is read: expected null not to be null
+- AC-S6-03: readCarryOn gives nothing when the named save is newer: fixture check: the good record is read: expected null not to be null
+- AC-S6-03: readCarryOn gives nothing, and throws nothing, when storage cannot be read: fixture check: the good record is read: expected null not to be null
+- AC-S6-03: after the named save is deleted, readCarryOn gives nothing: fixture check: the good record is read: expected null not to be null
+- AC-S6-03: the same sequence of opens gives the same record every time: a record for sandbox-save in build: expected null not to be null
+
+## S6 failures: browser (on the S4 base)
+
+- `access.spec.ts` AC-S6-06: on entry the heading names the screen and Build it has focus, with Carry on: expect(locator).toHaveCount(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected: 1 / Received: 0
+- `access.spec.ts` AC-S6-06: on entry the heading names the screen and Build it has focus, without Carry on: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
+- `access.spec.ts` AC-S6-06: Tab and Shift+Tab go Back, Carry on, Build it, Destroy it, Remix a level, the rows as seen, then Open a copy: expect(locator).toBeFocused() failed / Locator: getByTestId('sandbox-carry-on') / Expected: focused
+- `access.spec.ts` AC-S6-06: Space presses nothing and game keys stay inactive, while Enter activates: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
+- `access.spec.ts` AC-S6-06: every control is a native button, each row a named group, and disabled Remix a level says why: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `access.spec.ts` AC-S6-06: iPad 1024 x 768: top bar, both doors, the Your bridges line and three rows fit before scrolling, centred: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
+- `access.spec.ts` AC-S6-06: iPad 1024 x 768: the list alone scrolls to row 100 and the starter, the doors and Carry on staying put: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
+- `access.spec.ts` AC-S6-06: iPad 1024 x 768: every button on the screen is at least 44 by 44: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `access.spec.ts` AC-S6-06: iPad 1180 x 820: top bar, both doors, the Your bridges line and three rows fit before scrolling, centred: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
+- `access.spec.ts` AC-S6-06: iPad 1180 x 820: the list alone scrolls to row 100 and the starter, the doors and Carry on staying put: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
+- `access.spec.ts` AC-S6-06: iPad 1180 x 820: every button on the screen is at least 44 by 44: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `access.spec.ts` AC-S6-06: laptop 1280 x 800: top bar, both doors, the Your bridges line and three rows fit before scrolling, centred: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
+- `access.spec.ts` AC-S6-06: laptop 1280 x 800: the list alone scrolls to row 100 and the starter, the doors and Carry on staying put: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
+- `access.spec.ts` AC-S6-06: laptop 1366 x 768: top bar, both doors, the Your bridges line and three rows fit before scrolling, centred: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
+- `access.spec.ts` AC-S6-06: laptop 1366 x 768: the list alone scrolls to row 100 and the starter, the doors and Carry on staying put: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
+- `access.spec.ts` AC-S6-06: laptop 1280 x 720: top bar, both doors, the Your bridges line and three rows fit before scrolling, centred: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
+- `access.spec.ts` AC-S6-06: laptop 1280 x 720: the list alone scrolls to row 100 and the starter, the doors and Carry on staying put: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
+- `access.spec.ts` AC-S6-06: portrait: every control can be reached and nothing is cut off sideways: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `carry-on.spec.ts` AC-S6-04: Carry on is absent on a first visit: fixture check: it appears once you have opened a save / Locator: getByTestId('sandbox-carry-on') / Expected: 1 / Received: 0
+- `carry-on.spec.ts` AC-S6-04: Carry on sits at the top right, in the top bar with Back and the heading: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `carry-on.spec.ts` AC-S6-04: the top bar keeps its height when Carry on appears: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `carry-on.spec.ts` AC-S6-04: after Build it, Carry on is hidden: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `carry-on.spec.ts` AC-S6-04: after opening the starter by the Destroy it door, Carry on is hidden: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `carry-on.spec.ts` AC-S6-04: after opening the starter by the starter row, Carry on is hidden: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `carry-on.spec.ts` AC-S6-04: with a record that is not JSON, Carry on is hidden and the record is left alone: fixture check: the landing is up / Locator: getByTestId('sandbox-starter') / Expected: visible
+- `carry-on.spec.ts` AC-S6-04: with a record from a newer version, Carry on is hidden and the record is left alone: fixture check: the landing is up / Locator: getByTestId('sandbox-starter') / Expected: visible
+- `carry-on.spec.ts` AC-S6-04: "Carry on building" names the bridge and its level in one button with its picture: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected substring: "Carry on building"
+- `carry-on.spec.ts` AC-S6-04: "Carry on destroying" names the bridge and its level in one button with its picture: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected substring: "Carry on destroying"
+- `carry-on.spec.ts` AC-S6-04: a long name is cut with an ellipsis, keeps its full accessible name and pushes nothing: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected pattern: /Abcdefghijklmnopqrstuvwxyzabcdefghijklmn/
+- `carry-on.spec.ts` AC-S6-04: "Carry on building" opens the saved bridge in Build in two taps: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `carry-on.spec.ts` AC-S6-04: "Carry on destroying" opens it in Destroy it, standing and ready, with its saved vehicle: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `carry-on.spec.ts` AC-S6-04: Carry on brings Severe back after you chose another strength: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `carry-on.spec.ts` AC-S6-04: open a bridge in Destroy it, reload, and Carry on still reads "Carry on destroying" with it: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected substring: "Carry on destroying"
+- `carry-on.spec.ts` AC-S6-04: a bridge opened by its row is offered as "Carry on building" after a reload: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected substring: "Carry on building"
+- `carry-on.spec.ts` AC-S6-03: choosing another bridge on the Destroy it shelf moves Carry on to it: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected substring: "Carry on destroying"
+- `carry-on.spec.ts` AC-S6-03: Edit inside Destroy it still records Destroy it: expect(received).toEqual(expected) // deep equality / Expected: {"kind": "save", "mode": "destroy", "saveId": "s1", "version": 1} / Received: null
+- `carry-on.spec.ts` AC-S6-04: renaming the bridge updates Carry on’s name when the list refreshes: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected substring: "Vault"
+- `carry-on.spec.ts` AC-S6-04: deleting the bridge hides Carry on at once: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `carry-on.spec.ts` AC-S6-03: deleting the bridge the record names removes the key: expect(received).toMatchObject(expected) / Received has value: null
+- `carry-on.spec.ts` AC-S6-03: deleting another bridge keeps the record: expect(received).toMatchObject(expected) / Received has value: null
+- `carry-on.spec.ts` AC-S6-03: with a read-only list, opening a bridge writes nothing and Carry on keeps the record it had: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected substring: "Arch"
+- `carry-on.spec.ts` AC-S6-04: every route to a bridge leaves campaign data alone and adds only bridge-game.sandbox.last: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: controls: form to chooser to landing (Remix a level focused) to the opening (Sandbox focused): expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
+- `navigation.spec.ts` AC-S6-05: Escape: form to chooser to landing (Remix a level focused) to the opening (Sandbox focused): expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
+- `navigation.spec.ts` AC-S6-05: browser Back: form to chooser to landing (Remix a level focused) to the opening (Sandbox focused): expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
+- `navigation.spec.ts` AC-S6-05: controls without history: form to chooser to landing (Remix a level focused) to the opening (Sandbox focused): expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
+- `navigation.spec.ts` AC-S6-05: in by Build it, out by browser Back: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: in by a row’s Open, out by browser Back: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: in by Carry on building, out by browser Back: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: in by Destroy it, out by controls: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: in by Destroy it, out by Escape: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: in by Destroy it, out by browser Back: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: in by Destroy it, out by controls without history: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: in by Open a copy, out by controls: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: in by Open a copy, out by Escape: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: in by Open a copy, out by browser Back: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: in by Open a copy, out by controls without history: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: in by Carry on destroying, out by controls: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: in by Carry on destroying, out by Escape: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: in by Carry on destroying, out by browser Back: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: in by Carry on destroying, out by controls without history: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: back from a bridge, Carry on names the bridge you just left: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected substring: "Plank"
+- `navigation.spec.ts` AC-S6-05: if Carry on is hidden on the way back, focus goes to the door you used: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: Menu goes straight to the opening from a bridge opened by Carry on: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: Menu goes straight to the opening from a bridge opened by the starter row: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-starter') / Expected: visible
+- `navigation.spec.ts` AC-S6-05: after deleting a row focus goes to the next row, then the one before, then the starter: expect(locator).toBeFocused() failed / Locator: getByTestId('sandbox-starter') / Expected: focused
+- `navigation.spec.ts` AC-S6-05: deleting your only save moves focus to the starter row’s Open a copy: expect(locator).toBeFocused() failed / Locator: getByTestId('sandbox-starter') / Expected: focused
+- `navigation.spec.ts` AC-S6-05: ten entries and exits leave no layer behind and no picture still being drawn: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
+- `pictures.spec.ts` AC-S6-02: rows, names and buttons work before any picture is ready: expect(locator).toBeEnabled() failed / Locator: getByTestId('sandbox-starter') / Expected: enabled
+- `pictures.spec.ts` AC-S6-02: no frame draws more than one picture, and every row is drawn once: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
+- `pictures.spec.ts` AC-S6-02: rows in view are drawn first: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-bridges') / Expected: visible
+- `pictures.spec.ts` AC-S6-02: opening the screen again draws no picture again: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
+- `pictures.spec.ts` AC-S6-02: a rename draws nothing again: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
+- `pictures.spec.ts` AC-S6-02: editing a bridge draws its picture again, once, and no other: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
+- `pictures.spec.ts` AC-S6-02: two different designs on the same level give different pictures: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
+- `pictures.spec.ts` AC-S6-02: no row picture is drawn on the opening, in a level or in Build: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
+- `pictures.spec.ts` AC-S6-02: no row picture is drawn in Destroy it: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
+- `pictures.spec.ts` AC-S6-02: row pictures stay out of the level pictures’ log: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
+- `rows.spec.ts` AC-S6-02: each readable row has a drawn picture of about 80 by 45: expect(locator).toHaveCount(expected) failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().getByRole / Expected: 
+- `rows.spec.ts` AC-S6-02: damaged and newer rows keep their reasons and show no bridge picture: Timeout 2000ms exceeded while waiting on the predicate
+- `rows.spec.ts` AC-S6-02: saves newest first, then damaged and newer rows, then the starter last: expect(locator).toBeVisible() failed / Locator: getByRole('group', { name: /^Starter bridge/ }) / Expected: visible
+- `rows.spec.ts` AC-S6-02: the starter row has its picture, name, tag and line, and only Open a copy: expect(locator).toContainText(expected) failed / Locator: getByRole('group', { name: /^Starter bridge/ }) / Expected substring: "Starter bridge"
+- `rows.spec.ts` AC-S6-02: with no saves the list shows the starter and a line, and no "No remixes yet": expect(locator).toBeVisible() failed / Locator: getByRole('group', { name: /^Starter bridge/ }) / Expected: visible
+- `rows.spec.ts` AC-S6-02: with saves there is no empty line: expect(locator).toBeVisible() failed / Locator: getByRole('group', { name: /^Starter bridge/ }) / Expected: visible
+- `rows.spec.ts` AC-S6-02: Open a copy opens the starter in Destroy it just as the door does: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-starter') / Expected: visible
+- `rows.spec.ts` AC-S6-02: the starter row is still there and opens with a read-only list: expect(locator).toBeVisible() failed / Locator: getByRole('group', { name: /^Starter bridge/ }) / Expected: visible
+- `rows.spec.ts` AC-S6-02: the starter row is still there and opens with a failed read: expect(locator).toBeVisible() failed / Locator: getByRole('group', { name: /^Starter bridge/ }) / Expected: visible
+- `rows.spec.ts` AC-S6-02: the starter row is still there and opens with blocked storage: expect(locator).toBeVisible() failed / Locator: getByRole('group', { name: /^Starter bridge/ }) / Expected: visible
+- `rows.spec.ts` AC-S6-02: a saved row still opens in two taps beside its picture: expect(locator).toHaveCount(expected) failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().getByRole / Expected: 
+- `screen.spec.ts` AC-S6-01: fresh: Sandbox opens the screen with Back, two doors, then Your bridges, on entry and after a reload: expect(locator).toBeVisible() failed / Locator: getByRole('heading', { name: 'Your bridges', exact: true, level: 2 }) / Expected: visible
+- `screen.spec.ts` AC-S6-01: main4: Sandbox opens the screen with Back, two doors, then Your bridges, on entry and after a reload: expect(locator).toBeVisible() failed / Locator: getByRole('heading', { name: 'Your bridges', exact: true, level: 2 }) / Expected: visible
+- `screen.spec.ts` AC-S6-01: all31Helped2: Sandbox opens the screen with Back, two doors, then Your bridges, on entry and after a reload: expect(locator).toBeVisible() failed / Locator: getByRole('heading', { name: 'Your bridges', exact: true, level: 2 }) / Expected: visible
+- `screen.spec.ts` AC-S6-01: the two doors sit side by side, Build it on the left, centred: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
+- `screen.spec.ts` AC-S6-01: Build it is one native button holding a picture, its name and one line: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
+- `screen.spec.ts` AC-S6-01: the Build it picture is hidden from screen readers and does not move: fixture check: a picture / Expected: > 0 / Received: 0
+- `screen.spec.ts` AC-S6-01: Destroy it is one native button holding a picture, its name and one line: a picture / Expected: > 0 / Received: 0
+- `screen.spec.ts` AC-S6-01: the Destroy it picture is hidden from screen readers and does not move: fixture check: a picture / Expected: > 0 / Received: 0
+- `screen.spec.ts` AC-S6-01: Build it’s picture is the same whether your free build has pieces or not, so it is no preview: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-free').locator('canvas, svg, img').first() / Expected: visible
+- `screen.spec.ts` AC-S6-01: opening the screen with its door pictures makes no network request: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-free').locator('canvas, svg, img').first() / Expected: visible
+- `screen.spec.ts` AC-S6-01: with nothing saved, Build it says you start on an empty site with unlimited spending: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /empty/i / Received string: "Free build"
+- `screen.spec.ts` AC-S6-01: with an empty saved free build, Build it says you start on an empty site with unlimited spending: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /empty/i / Received string: "Free build"
+- `screen.spec.ts` AC-S6-01: with pieces in your free build, Build it says it is your free build with unlimited spending: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /your free build/i / Received string: "Free build"
+- `screen.spec.ts` AC-S6-01: Build it’s line changes once you have built something and come back: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /empty/i / Received string: "Free build"
+- `screen.spec.ts` AC-S6-01: reading your free build for Build it’s line writes nothing: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /your free build/i / Received string: "Free build"
+- `screen.spec.ts` AC-S6-01: Destroy it’s line is still "Shake a bridge until it breaks.": expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
+- `screen.spec.ts` AC-S6-01: Your bridges is a level 2 heading with Remix a level at the right of the same line: expect(locator).toBeVisible() failed / Locator: getByRole('heading', { name: 'Your bridges', exact: true, level: 2 }) / Expected: visible
+- `screen.spec.ts` AC-S6-01: "Most recently changed first" sits beside the heading when there are saves: expect(locator).toBeVisible() failed / Locator: getByRole('heading', { name: 'Your bridges', exact: true, level: 2 }) / Expected: visible
+- `screen.spec.ts` AC-S6-01: with no saves there is no order label: expect(locator).toBeVisible() failed / Locator: getByRole('heading', { name: 'Your bridges', exact: true, level: 2 }) / Expected: visible
+- `screen.spec.ts` AC-S6-01: Remix a level is disabled with its line and reason before you have a star: expect(locator).toBeDisabled() failed / Locator: getByTestId('sandbox-remix') / Expected: disabled
+- `screen.spec.ts` AC-S6-01: with a star, Remix a level keeps its line and opens the chooser: expect(locator).toBeEnabled() failed / Locator: getByTestId('sandbox-remix') / Expected: enabled
+- `screen.spec.ts` AC-S6-01: a read-only warning is announced between the doors and the list: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-bridges') / Expected: visible
+- `screen.spec.ts` AC-S6-01: Build it opens your free build in two taps, with the old bridge, and imports nothing: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
+- `screen.spec.ts` AC-S6-01: Destroy it opens the starter, standing, Severe chosen, Traffic on, the car waiting: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-destroy').locator('canvas, svg, img').first() / Expected: visible
+- `screen.spec.ts` AC-S6-01: the old large choices, the fixed line and "Your remixes" are gone from the page and accessibility tree: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
+- `size.spec.ts` AC-S6-07: the single file includes the landing and stays within the overall limit: fixture check: a build with "Your bridges" / Expected: true / Received: false
+- `speed.spec.ts` AC-S6-02: with 100 saves the rows in view are drawn within 1.5 s, each picture in at most 60 ms (median): expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-bridges') / Expected: visible
+- `speed.spec.ts` AC-S6-02: with 100 saves the screen is laid out within 150 ms (median of 5): layout times Infinity, Infinity, Infinity, Infinity, Infinity / Expected: <= 150 / Received: Infinity
+
+## Patched S1 and S2 failures on the S4 base
+
+- `finding.spec.ts` AC-S1-30: Remix a level precedes a long list visually, in reading order and by Tab: expect(locator).toBeVisible() failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().or(getByR / Expected: visible
+- `finding.spec.ts` AC-S1-30: empty messages belong to Remix a level and Your bridges: expect(locator).toBeVisible() failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().or(getByR / Expected: visible
+- `finding.spec.ts` AC-S1-30: read-only list still identifies and opens saves without offering creation: expect(locator).toBeVisible() failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().or(getByR / Expected: visible
+- `ui-create.spec.ts` AC-S1-14: no stars explains help and empty saves: expect(locator).toContainText(expected) failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().or(getByR / Expected
+- `ui-saves.spec.ts` AC-S1-18: delete by ID, cancel first, reload and remove the last twin: expect(locator).toContainText(expected) failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().or(getByR / Expected
+- `access.spec.ts` AC-S2-06: Enter opens the named screen, Tab and Shift+Tab visit the native actions in order: expect(locator).toBeFocused() failed / Locator: getByTestId('sandbox-destroy') / Expected: focused / Received: inactive
+- `access.spec.ts` AC-S2-06: laptop 1366 x 768 fits three rows and scrolls independently to row 100 and the last level: expect(locator).toBeVisible() failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().getByRole / Expected: visible
+- `access.spec.ts` AC-S2-06: laptop 1280 x 720 fits three rows and scrolls independently to row 100 and the last level: expect(locator).toBeVisible() failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().getByRole / Expected: visible
+- `access.spec.ts` AC-S2-06: iPad 1024 x 768 fits three rows and scrolls independently to row 100 and the last level: expect(locator).toBeVisible() failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().getByRole / Expected: visible
+- `access.spec.ts` AC-S2-06: iPad 1180 x 820 fits three rows and scrolls independently to row 100 and the last level: expect(locator).toBeVisible() failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().getByRole / Expected: visible
+- `navigation.spec.ts` AC-S2-05: deleting a middle, last and only row restores focus in order: expect(locator).toBeFocused() failed / Locator: getByTestId('sandbox-starter') / Expected: focused
+- `routes.spec.ts` AC-S2-01: fresh has one Sandbox destination on entry, return and reload: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
+- `routes.spec.ts` AC-S2-01: main4 has one Sandbox destination on entry, return and reload: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
+- `routes.spec.ts` AC-S2-01: all31Helped2 has one Sandbox destination on entry, return and reload: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
+- `routes.spec.ts` AC-S2-02: two taps restore the legacy bridge and edits stay in progress through Menu and reload: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /(?:Start on an empty site/Your free build) · unlimited spending
+- `routes.spec.ts` AC-S2-02: cancel and edit a remix without touching the old bridge or writing outside sandbox storage: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /(?:Start on an empty site/Your free build) · unlimited spending
+- `routes.spec.ts` AC-S2-02: failed remix reads still allow an empty Free build: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /(?:Start on an empty site/Your free build) · unlimited spending
+- `routes.spec.ts` AC-S2-04: identify twins, open in two taps and manage the chosen ID to the empty state: expect(locator).toBeVisible() failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().getByRole / Expected: visible
+
+---
+
+## Earlier handoff: S5 tests
+
 **26 December 2026 · S5 TESTS · `codex/s5-tests` · ready for Claude re-review**
 
 | Revision | SHA |
