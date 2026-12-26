@@ -4,6 +4,8 @@
 
 **Read [Round 2](#round-2) first.** It replaces round 1's Extreme (30 kN), the Earthquake / Monster switch, the default aim and the size. The rest of round 1 stands.
 
+**[Round 3](#round-3-the-look) has the look** (Rumble, and Rift at Extreme). It replaces the lavender drawing and the size.
+
 ## In short
 - A lavender monster rises out of the gap and **thumps the road three times** where you aim.
 - **The starter bridge falls at Severe at the default aim, every time, and stands at Strong.** Unlike the earthquake, it also works with no traffic.
@@ -205,3 +207,79 @@ The dock has one button with the current disaster's icon and name. It opens a sm
 5. **A new spot after a fall:** add a "New spot" button, or rely on Aim on then off? *Recommend the button,* shown only when a spot is being kept. About 150 bytes, not built.
 6. **Ring shown after Put it back?** *Recommend yes.*
 7. **Size:** count the chooser with Destroy it (about 800), and give the monster 5,400? *Recommend yes.* Both add to the shares you're reviewing before M18c.
+
+## Round 3: the look
+
+*26 December 2026. You chose **Rumble** (the purple ape) for Strong and Severe, and **Rift 3.1** (the grey reptile) for Extreme, as a surprise. Both are drawn in canvas code in the trial, with the [handoff](shortlist/README.md)'s hex colours. Behaviour is unchanged.*
+
+### L1. What you see
+Each picture has a `-laptop` and an `-ipad` version. They're the running trial.
+
+**Rumble rising, then striking** ([laptop](r3-02-rumble-rising-laptop.jpg), [laptop](r3-03-rumble-strike-laptop.jpg)):
+![Rumble rising](r3-02-rumble-rising-ipad.jpg)
+![Rumble strike](r3-03-rumble-strike-ipad.jpg)
+
+**Rift at Extreme** ([laptop](r3-05-rift-strike-laptop.jpg)):
+![Rift strike](r3-05-rift-strike-ipad.jpg)
+
+**At dusk, and at sunset in the canyon.** To get these I put a level's solution in the starter's slot; the price tags come from the level.
+![Dusk](r3-11-dusk-rift-ipad.jpg)
+![Canyon sunset](r3-14-sunset-rumble-ipad.jpg)
+
+**The chooser and its 40 px icon.** It's always Rumble, so Rift stays a surprise ([chooser](r3-01-chooser-ipad.jpg)).
+![Icon](r3-01b-icon-40px.jpg)
+
+**End card and held at Extreme,** with Rift's face by the heading:
+![End card](r3-06-rift-end-card-ipad.jpg)
+![Held](r3-12-held-extreme-rift-ipad.jpg)
+
+**Near the banks** ([ring](r3-07-ring-left-end-ipad.jpg), [left](r3-08-rumble-left-end-ipad.jpg), [right](r3-09-rift-right-end-ipad.jpg)) and **Reduce Motion** ([ipad](r3-15-reduce-motion-rumble-ipad.jpg)).
+
+### L2. Checks
+- **Scale:** about 4 m above the road, with a 1.1 m fist. Body and resting arm are behind the bridge; only the striking arm comes over.
+- **Mirroring:** it works at both ends. The body stays over the gap and the gaze follows the strike.
+- **Car, ring and first-break outline** stay visible in these pictures. The car is in front of the body. The fist can cover part of it for a moment when it strikes beside it.
+- **Reduce Motion:** it's fully risen at once, and only the arm moves.
+- **Readability:** both stand out from the green and amber pieces, at day and dusk. Rumble's plum is close in hue to the first-break outline, which keeps its white edge and still reads.
+- **Weak spots:**
+  - The arm appears suddenly about 0.7 s into the rise. The build should raise it with the body.
+  - On long bridges (24 to 28 m) the monster looks small, because it's to scale.
+  - Rumble's broad shoulders are partly hidden by the deck. Rift's plum throat mostly is.
+  - These are code drawings, simpler than the concept art.
+- **Not checked:** a real iPad, Safari, frame rate, grey rock and hill moods, the replay with Rift, and a contrast measurement beyond the handoff's table.
+
+### L3. Size
+Over `codex/sb-prototype`, in the single-file build.
+
+| | Bytes |
+|---|---:|
+| Round 2 (lavender, with chooser) | 5,914 |
+| **Both looks, with chooser** | **8,135** |
+| Rumble only | 6,960 |
+| Rift only (to compare) | 7,509 |
+
+- **Rift adds about 1,180** on top of Rumble. Rumble's own drawing is about 630. The arm, fist, placing and face code are shared.
+- **What I'd cut first.** Each saves little:
+
+| Look | Cut, in order | Saves |
+|---|---|---:|
+| Rumble | belly patch | 25 |
+| | finger dots | 54 |
+| | nostrils and inner ears | 68 |
+| Rift | throat seams | 60 |
+| | finger lines | 73 |
+| | the smallest plate | 72 |
+| | whole throat patch, with seams | 124 |
+| Both | face on the end card | 81 |
+
+All of the cuts together save only about 500. The one real saving is dropping Rift.
+
+Patch: [round3-trial.patch](src/round3-trial.patch), on `codex/sb-prototype` (`ee1cdcc`). Pictures: [round3-shot.cjs](src/round3-shot.cjs).
+
+### L4. Decisions for you
+1. **Lock the size at 8,500 bytes** for the monster and chooser together (about 7,600 and 900)? *Recommend yes.* It's about 3,100 more than round 2's 5,400, so count it in your review before M18c. The other choice is Rumble only, at about 7,000.
+2. **Keep every detail,** cutting nothing now? *Recommend yes.* The cuts save little and cost character.
+3. **Faces on the end card:** Rumble after Strong and Severe, Rift after Extreme? *Recommend yes.* It's where the surprise lands.
+4. **Once seen, does the chooser stay Rumble?** *Recommend yes,* always.
+5. **Keep it to scale on long bridges?** *Recommend yes,* and judge it in the play-test.
+6. **Are these drawings close enough to the concept art** to take into criteria? *Recommend yes,* with one polish pass in the build for the arm's rise.
