@@ -1,0 +1,604 @@
+diff --git a/src/core/event-plan.ts b/src/core/event-plan.ts
+index 554550d7..606e03e9 100644
+--- a/src/core/event-plan.ts
++++ b/src/core/event-plan.ts
+@@ -16,7 +16,15 @@ export interface MonsterCommand {
+   x: number;
+ }
+ 
+-export type EventCommand = EarthquakeCommand | MonsterCommand;
++/** Rock fall: three rocks on x (metres); at Extreme, a meteor. */
++export interface RockCommand {
++  kind: 'rock';
++  frame: number;
++  strength: QuakeStrength;
++  x: number;
++}
++
++export type EventCommand = EarthquakeCommand | MonsterCommand | RockCommand;
+ 
+ export interface EventPlan {
+   seed: number;
+@@ -29,4 +37,8 @@ export interface EventMoment {
+   acceleration: { x: number; y: number };
+   /** The monster's pose: how far it has risen and how high its paw is raised (both 0 to 1). */
+   monster?: { x: number; up: number; lift: number };
++  /** Rocks or the meteor in the air or on the bridge, the spot they're coming for, and a flash where one landed. */
++  rocks?: { x: number; y: number; r: number; spin: number; meteor: boolean; slope: number }[];
++  mark?: { x: number; y: number; near: number; slope: number };
++  flash?: { x: number; y: number; age: number };
+ }
+diff --git a/src/learning/event-words.ts b/src/learning/event-words.ts
+index 6f80652d..5f33671b 100644
+--- a/src/learning/event-words.ts
++++ b/src/learning/event-words.ts
+@@ -11,9 +11,9 @@ export function firstBreak(f: FailureInfo): string {
+     `${materialName(f.material ?? 'unknown')} ${f.memberId} ${f.mode === 'buckling' ? 'buckled' : f.mode === 'compression' ? 'crushed' : 'snapped'}`;
+ }
+ 
+-export function breakDetail(f: FailureInfo, monster = false): string {
++export function breakDetail(f: FailureInfo, during = ''): string {
+   const load = `${kn(Math.abs(f.force))} kN against a limit of ${kn(f.capacity)} kN (${pct(f.utilisation)}%).`;
+-  return `${firstBreak(f)} ${f.loadCase === 'event' ? monster ? 'during the monster’s visit' : 'during the earthquake' : 'during the crossing'}. ${load}`;
++  return `${firstBreak(f)} ${f.loadCase === 'event' ? during || 'during the earthquake' : 'during the crossing'}. ${load}`;
+ }
+ 
+ export const ENDING = {
+diff --git a/src/physics/dynamic/simulation.ts b/src/physics/dynamic/simulation.ts
+index c0a184cf..e4ad969b 100644
+--- a/src/physics/dynamic/simulation.ts
++++ b/src/physics/dynamic/simulation.ts
+@@ -549,6 +549,25 @@ export class Simulation {
+         fy[a] += load.fy * KN * (1 - top.t);
+         fy[b] += load.fy * KN * top.t;
+       }
++      // Rocks and the meteor hit the highest unbroken piece under them, whatever it is.
++      const hit = events.contact?.(t, h, (x, below) => {
++        let best: { segment: number; u: number; y: number } | null = null;
++        for (let i = 0; i < this.ma.length; i++) {
++          if (this.broken[i]) continue;
++          const a = this.ma[i], b = this.mb[i], dx = px[b] - px[a];
++          if (Math.abs(dx) < 0.05) continue;
++          const u = (x - px[a]) / dx;
++          if (u < 0 || u > 1) continue;
++          const y = py[a] + u * (py[b] - py[a]);
++          if (y <= below && (!best || y > best.y)) best = { segment: i, u, y };
++        }
++        return best;
++      });
++      for (const l of hit?.loads ?? []) {
++        const a = this.ma[l.segment], b = this.mb[l.segment];
++        fx[a] += l.fx * KN * (1 - l.u); fx[b] += l.fx * KN * l.u;
++        fy[a] += l.fy * KN * (1 - l.u); fy[b] += l.fy * KN * l.u;
++      }
+       for (const load of events.nodeLoads?.(t) ?? []) {
+         const i = this.node(load.node);
+         fx[i] += load.fx * KN;
+diff --git a/src/physics/events/engine.ts b/src/physics/events/engine.ts
+index 726c0ea4..36805c44 100644
+--- a/src/physics/events/engine.ts
++++ b/src/physics/events/engine.ts
+@@ -2,6 +2,7 @@ import type { EarthquakeCommand, EventCommand, EventMoment, EventPlan } from '..
+ import type { Vec2 } from '../dynamic/vehicles';
+ import { MONSTER_SECONDS, monsterPose, thumpLoads } from './monster';
+ import { earthquake, QUAKE_SECONDS } from './quake';
++import { launch, LANDINGS, METEOR_LANDS, ROCK_SECONDS, stepBodies, type Blast, type Body, type BodyLoad, type TopAt } from './rock';
+ 
+ export interface SimEvents {
+   groundAt(time: number): EventMoment | undefined;
+@@ -9,6 +10,7 @@ export interface SimEvents {
+   roadLoads?(time: number): readonly { x: number; fy: number }[];
+   strengthFactor?(member: string, time: number): number;
+   afterFrame?(frame: number): void;
++  contact?(time: number, h: number, top: TopAt): { loads: BodyLoad[]; blast: Blast | null };
+   /** Destroy it can suspend the convoy or send a fresh one across. */
+   traffic?: { enabled: boolean; repeat: boolean };
+ }
+@@ -22,7 +24,12 @@ export class EventEngine implements SimEvents {
+     for (const command of plan.commands) this.enqueue(command);
+   }
+ 
++  private bodies: Body[] = [];
++  private flash: { x: number; y: number; at: number } | null = null;
++  private markY = 0;
++
+   enqueue(command: EventCommand): void {
++    if (command.kind === 'rock') { this.bodies = launch(command.strength, command.x, this.plan.seed + this.commands.length); this.flash = null; }
+     this.shakes.push({ command, sample: earthquake(command.strength, this.plan.seed + this.commands.length) });
+     this.commands.push(command);
+   }
+@@ -36,6 +43,18 @@ export class EventEngine implements SimEvents {
+     return [];
+   }
+ 
++  contact(time: number, h: number, top: TopAt) {
++    const c = this.commands[this.commands.length - 1];
++    if (!c || c.kind !== 'rock' || c.frame * this.dt > time) return { loads: [], blast: null };
++    const since = time - c.frame * this.dt;
++    this.markY = top(c.x, 1e9)?.y ?? this.markY;
++    const before = this.bodies.map(b => b.hit);
++    const out = stepBodies(this.bodies, since, h, top);
++    this.bodies.forEach((b, i) => { if (b.meteor && before[i] < 0 && b.hit >= 0) this.flash = { x: b.x, y: b.y - b.r, at: time }; });
++    if (out.blast) this.flash = { x: out.blast.x, y: out.blast.y, at: time };
++    return out;
++  }
++
+   groundAt(time: number): EventMoment | undefined {
+     let i = this.shakes.length - 1;
+     while (i >= 0 && this.shakes[i].command.frame * this.dt > time) i--;
+@@ -45,6 +64,18 @@ export class EventEngine implements SimEvents {
+     const { command } = shake;
+     if (command.kind === 'monster') return elapsed >= MONSTER_SECONDS ? undefined :
+       { kind: 'monster', strength: command.strength, acceleration: { x: 0, y: 0 }, monster: monsterPose(command.x, elapsed) };
++    if (command.kind === 'rock') {
++      if (elapsed >= ROCK_SECONDS) return;
++      const meteor = command.strength === 'Extreme';
++      const next = this.bodies.find(b => b.hit < 0 && !b.gone);
++      const lands = meteor ? METEOR_LANDS : LANDINGS[this.bodies.indexOf(next!)];
++      return {
++        kind: 'rock', strength: command.strength, acceleration: { x: 0, y: 0 },
++        rocks: this.bodies.filter(b => !b.gone && b.placed).map(b => ({ x: b.x, y: b.y, r: b.r, spin: b.spin, meteor: b.meteor, slope: b.slope })),
++        ...(next ? { mark: { x: command.x, y: this.markY, near: Math.max(0, lands - elapsed), slope: next.slope } } : {}),
++        ...(this.flash ? { flash: { x: this.flash.x, y: this.flash.y, age: time - this.flash.at } } : {}),
++      };
++    }
+     if (elapsed >= QUAKE_SECONDS) return;
+     return { kind: 'earthquake', strength: shake.command.strength, acceleration: shake.sample(elapsed) };
+   }
+diff --git a/src/physics/events/rock.ts b/src/physics/events/rock.ts
+new file mode 100644
+index 00000000..6e22cfa4
+--- /dev/null
++++ b/src/physics/events/rock.ts
+@@ -0,0 +1,101 @@
++// Rock fall (S9 trial): three rocks come down on one spot of the road, each from a random side at a random slant; at
++// Extreme, one meteor instead. Each body is stepped with the simulation's substeps and pushes on the piece it touches
++// (a stiff spring, softer as it bounces away). The meteor either removes what it touches (default) or pushes very hard.
++import type { QuakeStrength as EventStrength } from '../../core/event-plan';
++import { hypot } from '../../core/trig';
++const cbrt = (v: number) => { let r = 1; for (let i = 0; i < 30; i++) r = (2 * r + v / (r * r)) / 3; return r; };
++
++/** Seconds from the call to each landing. */
++export const LANDINGS = [1.3, 2.2, 3.1];
++export const METEOR_LANDS = 1.6;
++/** A visit lasts this long (s): the last rock has rolled off by then. */
++export const ROCK_SECONDS = 5.5;
++/** Tunable for the trial. Mass (kg) of each rock, and the drop (m above the road) they fall from. */
++export const ROCK = { Strong: 2, Severe: 45, drop: 5, stiffness: 200 /* kN per metre of overlap */ };
++/** The meteor: 'remove' breaks every piece within `radius` m of where it lands; 'push' is a heavy fast body instead. */
++export const METEOR = { mode: 'push' as 'remove' | 'push', radius: 1.0, mass: 35, speed: 30, kick: 6, stiffness: 200 };
++/** Where each rock lands, from the spot (m). */
++const SCATTER = [0, 0.5, -0.5];
++
++export interface Touch { segment: number; u: number; y: number }
++export type TopAt = (x: number, below: number) => Touch | null;
++export interface BodyLoad { segment: number; u: number; fx: number; fy: number }
++export interface Blast { x: number; y: number; r: number; kick: number }
++
++export interface Body {
++  x: number; y: number; vx: number; vy: number; mass: number; r: number; k: number;
++  meteor: boolean; land: number; placed: boolean; slope: number; hit: number; gone: boolean; spin: number;
++}
++
++/** 0 to 1 from a seed (mulberry32's mix, as the quake and the monster's spot). */
++export function hash(n: number): number {
++  n = (n + 0x6d2b79f5) | 0;
++  let bits = Math.imul(n ^ (n >>> 15), n | 1);
++  bits ^= bits + Math.imul(bits ^ (bits >>> 7), bits | 61);
++  return ((bits ^ (bits >>> 14)) >>> 0) / 4294967296;
++}
++
++/** The bodies of one call, before they appear. `top` is the road's height at the spot. Slants come from the seed. */
++export function launch(strength: EventStrength, aim: number, seed: number): Body[] {
++  const roadY = 0; // heights are from the top of the bridge at the spot, added on the first step
++  const slant = (k: number) => {
++    const side = hash(seed * 7 + k * 2) < 0.5 ? -1 : 1;
++    return side * (0.3 + 0.7 * hash(seed * 7 + k * 2 + 1)); // metres sideways for each metre down
++  };
++  if (strength === 'Extreme') {
++    const slope = slant(0);
++    {
++      // It comes in fast along a straight line, ignoring gravity (it's far faster than anything gravity adds here).
++      const n = hypot(slope, 1), v = METEOR.speed;
++      return [{ x: aim - slope * v * METEOR_LANDS / n, y: roadY + v * METEOR_LANDS / n, vx: (slope * v) / n, vy: -v / n,
++        mass: METEOR.mass, r: 0.45, k: METEOR.stiffness, meteor: true, land: 0, placed: false, slope, hit: -1, gone: false, spin: 0 }];
++    }
++  }
++  const mass = ROCK[strength as 'Strong' | 'Severe'];
++  const r = 0.22 * cbrt(mass / 100); // granite-ish, 2,700 kg/m³, drawn round
++  const fall = Math.sqrt((2 * ROCK.drop) / 9.81);
++  return LANDINGS.map((land, k) => {
++    const slope = slant(k + 1);
++    const vx = (slope * ROCK.drop) / fall;
++    // Released at rest vertically, `fall` seconds before landing, drifting sideways at a steady speed.
++    return { x: aim + SCATTER[k] - vx * fall, y: roadY + ROCK.drop + r, vx, vy: 0, mass, r, k: ROCK.stiffness, meteor: false,
++      land: land - fall, placed: false, slope, hit: -1, gone: false, spin: 0 };
++  });
++}
++
++/** Step every body that has set off by h seconds; return their pushes (kN) and any blast. */
++export function stepBodies(bodies: Body[], since: number, h: number, top: TopAt): { loads: BodyLoad[]; blast: Blast | null } {
++  const loads: BodyLoad[] = [];
++  let blast: Blast | null = null;
++  for (const b of bodies) {
++    if (b.gone || since < b.land) continue;
++    if (!b.placed) {
++      b.placed = true;
++      const aimX = b.x + b.vx * (b.meteor ? METEOR_LANDS : Math.sqrt((2 * ROCK.drop) / 9.81));
++      b.y += top(aimX, 1e9)?.y ?? 0;
++    }
++    if (!b.meteor) b.vy -= 9.81 * h;
++    b.x += b.vx * h;
++    b.y += b.vy * h;
++    b.spin += Math.sign(b.slope) * 2.5 * h;
++    if (b.y < -30 || (b.hit >= 0 && since - b.hit > 2)) { b.gone = true; continue; }
++    const t = top(b.x, b.y + b.r);
++    if (!t) continue;
++    const pen = t.y - (b.y - b.r);
++    if (pen <= 0) continue;
++    if (b.hit < 0) b.hit = since;
++    if (b.meteor && METEOR.mode === 'remove') {
++      blast = { x: b.x, y: b.y - b.r, r: METEOR.radius, kick: METEOR.kick };
++      b.gone = true;
++      continue;
++    }
++    // A stiff spring while it presses in; a quarter as stiff as it springs back, so it loses most of its bounce.
++    const f = b.k * pen * (b.vy > 0 ? 0.25 : 1); // kN
++    const grip = f * Math.max(-0.4, Math.min(0.4, b.slope)); // a slanting hit drags the piece along, up to stone's grip
++    b.vy += (f * 1000 / b.mass) * h;
++    if (b.meteor && b.vy >= 0) b.gone = true; // stopped: it shatters, and never bounces back up
++    b.vx -= (grip * 1000 / b.mass) * h * 0.2; // most of its sideways speed carries on: it rolls
++    loads.push({ segment: t.segment, u: t.u, fx: grip, fy: -f });
++  }
++  return { loads, blast };
++}
+diff --git a/src/render/rock-draw.ts b/src/render/rock-draw.ts
+new file mode 100644
+index 00000000..725b2228
+--- /dev/null
++++ b/src/render/rock-draw.ts
+@@ -0,0 +1,140 @@
++// Rock fall, drawn in code: slate rocks at Strong and Severe; at Extreme, a meteor with a pink trail (the surprise).
++// Colours are at least ΔE2000 18 from the brief's physics colours.
++import type { EventMoment } from '../core/event-plan';
++import type { Camera } from './camera';
++
++type C = CanvasRenderingContext2D;
++const INK = '#1e1b2e';
++const SLATE = '#5c7a7a';
++const METEOR = '#8a76a0';
++const TRAIL = '#ff74c8';
++const GLOW = '#fff0fa';
++/** Drawn radius (m): bigger than the physics, so a rock reads at a glance. */
++const SIZE = { Strong: 0.4, Severe: 0.6, Extreme: 0.7 };
++
++function stone(ctx: C, R: number, fill: string, spin: number) {
++  ctx.rotate(spin);
++  ctx.beginPath();
++  for (let i = 0; i < 8; i++) {
++    const q = (i / 8) * 6.283, d = R * (0.82 + 0.22 * ((i * 5) % 3) / 2);
++    ctx[i ? 'lineTo' : 'moveTo'](Math.cos(q) * d, Math.sin(q) * d);
++  }
++  ctx.closePath();
++  ctx.fillStyle = fill;
++  ctx.fill();
++  ctx.lineWidth = Math.max(2, R * 0.12);
++  ctx.strokeStyle = INK;
++  ctx.lineJoin = 'round';
++  ctx.stroke();
++  ctx.beginPath();
++  ctx.ellipse(-R * 0.3, -R * 0.3, R * 0.28, R * 0.16, -0.6, 0, 7);
++  ctx.fillStyle = 'rgba(255,255,255,.35)';
++  ctx.fill();
++}
++
++/** The spot while something is on its way: the ring, a shadow that darkens as it comes, and a dashed line up its path. */
++export function drawRockMark(ctx: C, camera: Camera, m: NonNullable<EventMoment['mark']>, meteor: boolean, dpr: number, still: boolean) {
++  const p = camera.worldToScreen({ x: m.x, y: m.y }), z = camera.zoom;
++  ctx.save();
++  ctx.setTransform(dpr, 0, 0, dpr, p.x * dpr, p.y * dpr);
++  const k = Math.max(0, 1 - m.near / 1.6);
++  ctx.beginPath();
++  ctx.ellipse(0, 2, (0.3 + 0.5 * k) * z, (0.08 + 0.08 * k) * z, 0, 0, 7);
++  ctx.fillStyle = `rgba(30,27,46,${0.15 + 0.35 * k})`;
++  ctx.fill();
++  if (!still) {
++    ctx.setLineDash([8, 8]);
++    ctx.beginPath();
++    ctx.moveTo(0, -24);
++    ctx.lineTo(-m.slope * 7 * z, -7 * z - 24);
++    for (const [c, w] of [['#fff', 5], [meteor ? TRAIL : INK, 2.5]] as const) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); }
++    ctx.setLineDash([]);
++  }
++  ctx.beginPath();
++  ctx.arc(0, 0, 20, 0, 7);
++  for (const q of [-1, 1]) { ctx.moveTo(q * 13, 0); ctx.lineTo(q * 30, 0); ctx.moveTo(0, q * 13); ctx.lineTo(0, q * 30); }
++  for (const [c, w] of [[INK, 7], ['#fff', 3]] as const) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); }
++  ctx.restore();
++}
++
++export function drawRocks(ctx: C, camera: Camera, e: EventMoment, dpr: number, still: boolean) {
++  const z = camera.zoom;
++  for (const r of e.rocks ?? []) {
++    const R = SIZE[r.meteor ? 'Extreme' : e.strength] * z;
++    const p = camera.worldToScreen({ x: r.x, y: r.y + SIZE[r.meteor ? 'Extreme' : e.strength] - r.r });
++    ctx.save();
++    ctx.setTransform(dpr, 0, 0, dpr, p.x * dpr, p.y * dpr);
++    const n = Math.hypot(r.slope, 1), ux = -r.slope / n, uy = -1 / n; // back up its path, screen y down
++    if (r.meteor && !still) {
++      const L = 7 * z, g = ctx.createLinearGradient(0, 0, ux * L, uy * L);
++      g.addColorStop(0, GLOW);
++      g.addColorStop(0.25, TRAIL);
++      g.addColorStop(1, 'rgba(255,116,200,0)');
++      ctx.fillStyle = g;
++      ctx.beginPath();
++      ctx.moveTo(-uy * R * 1.3, ux * R * 1.3);
++      ctx.lineTo(ux * L, uy * L);
++      ctx.lineTo(uy * R * 1.3, -ux * R * 1.3);
++      ctx.closePath();
++      ctx.fill();
++      ctx.beginPath();
++      ctx.arc(0, 0, R * 1.5, 0, 7);
++      ctx.fillStyle = 'rgba(255,240,250,.55)';
++      ctx.fill();
++    } else if (!still) {
++      // Two speed lines behind a falling rock.
++      ctx.strokeStyle = 'rgba(255,255,255,.7)';
++      ctx.lineWidth = 3;
++      ctx.lineCap = 'round';
++      ctx.beginPath();
++      for (const s of [-0.5, 0.5]) { ctx.moveTo(ux * R * 1.4 - uy * R * s, uy * R * 1.4 + ux * R * s); ctx.lineTo(ux * R * 2.6 - uy * R * s, uy * R * 2.6 + ux * R * s); }
++      ctx.stroke();
++    }
++    stone(ctx, R, r.meteor ? METEOR : SLATE, r.spin);
++    ctx.restore();
++  }
++  const f = e.flash;
++  if (f && f.age < 0.7) {
++    const p = camera.worldToScreen(f), k = f.age / 0.7;
++    ctx.save();
++    ctx.setTransform(dpr, 0, 0, dpr, p.x * dpr, p.y * dpr);
++    ctx.globalAlpha = 1 - k;
++    ctx.beginPath();
++    ctx.arc(0, 0, (0.6 + 2.2 * k) * z, 0, 7);
++    ctx.fillStyle = GLOW;
++    ctx.fill();
++    ctx.lineWidth = 6;
++    ctx.strokeStyle = TRAIL;
++    ctx.stroke();
++    for (let i = 0; i < 7; i++) {
++      const q = 3.5 + i * 0.4, d = (0.8 + 2.6 * k) * z;
++      ctx.fillStyle = i % 2 ? METEOR : TRAIL;
++      ctx.fillRect(Math.cos(q) * d - 4, Math.sin(q) * d - 4, 8, 8);
++    }
++    ctx.restore();
++  }
++}
++
++/** The chooser's icon and the card's face: three slate rocks, or the meteor after Extreme. */
++export function rockIcon(meteor: boolean, size: number): HTMLCanvasElement {
++  const canvas = document.createElement('canvas');
++  canvas.width = canvas.height = size * 2;
++  canvas.style.width = canvas.style.height = size + 'px';
++  canvas.setAttribute('aria-hidden', 'true');
++  const ctx = canvas.getContext('2d')!;
++  ctx.scale(2, 2);
++  const s = size / 40;
++  const one = (x: number, y: number, R: number, fill: string, spin: number) => { ctx.save(); ctx.translate(x * s, y * s); stone(ctx, R * s, fill, spin); ctx.restore(); };
++  if (meteor) {
++    const g = ctx.createLinearGradient(24 * s, 24 * s, 4 * s, 4 * s);
++    g.addColorStop(0, GLOW); g.addColorStop(0.3, TRAIL); g.addColorStop(1, 'rgba(255,116,200,0)');
++    ctx.fillStyle = g;
++    ctx.beginPath(); ctx.moveTo(16 * s, 30 * s); ctx.lineTo(2 * s, 2 * s); ctx.lineTo(30 * s, 16 * s); ctx.fill();
++    one(25, 25, 10, METEOR, 0.3);
++  } else {
++    one(13, 11, 7, SLATE, 0.2);
++    one(27, 18, 6, SLATE, 1.1);
++    one(16, 29, 8, SLATE, 2);
++  }
++  return canvas;
++}
+diff --git a/src/ui/sandbox/destroy.ts b/src/ui/sandbox/destroy.ts
+index b0773753..c2e68d5f 100644
+--- a/src/ui/sandbox/destroy.ts
++++ b/src/ui/sandbox/destroy.ts
+@@ -6,6 +6,7 @@ import { EMPTY_ROAD, firstBreak } from '../../learning/event-words';
+ import { Camera, frameBox } from '../../render/camera';
+ import { drawDesign } from '../../render/design-renderer';
+ import { drawAim, drawMonsterBody, drawMonsterPaw, monsterFace } from '../../render/monster-draw';
++import { drawRockMark, drawRocks, rockIcon } from '../../render/rock-draw';
+ import { levelRoad } from '../../physics/dynamic/simulation';
+ import { groundOffset } from '../../render/events-draw';
+ import { drawScenery } from '../../render/scenery-draw';
+@@ -54,7 +55,7 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+   let raf = 0;
+   let chosen: QuakeStrength = 'Severe';
+   let traffic = true;
+-  let event: 'earthquake' | 'monster' = 'earthquake';
++  let event: 'earthquake' | 'monster' | 'rock' = 'earthquake';
+   let aim = 0;
+   let aiming = false;
+   /** Picks the surprise spot. Put it back keeps it; calling again moves to the next. */
+@@ -98,10 +99,11 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+   const DISASTERS = [
+     ['earthquake', 'Earthquake', '<path d="M2 17h6l3-9 4 12 3-10 2 7h6"/>'],
+     ['monster', 'Monster', ''],
++    ['rock', 'Rock fall', ''],
+   ] as const;
+-  const face = (button: HTMLElement, [, label, art]: typeof DISASTERS[number]) => {
++  const face = (button: HTMLElement, [key, label, art]: typeof DISASTERS[number]) => {
+     button.innerHTML = art && `<svg viewBox="0 0 26 26" aria-hidden="true">${art}</svg>`;
+-    if (!art) button.prepend(monsterFace(false, 40));
++    if (!art) button.prepend(key === 'rock' ? rockIcon(false, 40) : monsterFace(false, 40));
+     button.append(label);
+   };
+   const disasterButton = action('disaster', '', () => {
+@@ -144,7 +146,7 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+   }
+   aimInput.oninput = () => setAim(Number(aimInput.value));
+   canvas.addEventListener('pointerdown', e => {
+-    if (event !== 'monster' || playback || shownEnding) return;
++    if (event === 'earthquake' || playback || shownEnding) return;
+     aiming = true;
+     setAim(camera.screenToWorld({ x: e.offsetX, y: e.offsetY }).x);
+     sync();
+@@ -259,11 +261,11 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+     lastShake = performance.now();
+     shownEnding = false;
+     endings.hide();
+-    if (event === 'monster') {
+-      if (!aiming && run.kind === 'monster' && run.strength) seed++;
++    if (event !== 'earthquake') {
++      if (!aiming && run.kind === event && run.strength) seed++;
+       seen = seed;
+     }
+-    run.shake(chosen, keepSmashing, event === 'monster' ? spot() : undefined);
++    run.shake(chosen, keepSmashing, event === 'earthquake' ? undefined : spot(), event === 'rock');
+     sync();
+   }
+ 
+@@ -455,13 +457,13 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+     status.hidden = !!editing;
+     if (disasterButton.dataset.event !== event) {
+       disasterButton.dataset.event = event;
+-      face(disasterButton, DISASTERS[event === 'monster' ? 1 : 0]);
++      face(disasterButton, DISASTERS.find(d => d[0] === event)!);
+     }
+-    aimButton.hidden = event !== 'monster';
++    aimButton.hidden = event === 'earthquake';
+     aimButton.setAttribute('aria-pressed', String(aiming));
+-    strengths.ariaLabel = event === 'monster' ? 'Monster strength' : 'Earthquake strength';
+-    aimBox.hidden = event !== 'monster' || !aiming;
+-    canvas.ariaLabel = event === 'monster' ? 'Bridge. Tap to aim the monster' : 'Bridge in the earthquake';
++    strengths.ariaLabel = DISASTERS.find(d => d[0] === event)![1] + ' strength';
++    aimBox.hidden = event === 'earthquake' || !aiming;
++    canvas.ariaLabel = event === 'earthquake' ? 'Bridge in the earthquake' : event === 'rock' ? 'Bridge. Tap to move where the rocks fall' : 'Bridge. Tap to aim the monster';
+     for (const [i, pick] of picks.entries()) pick.setAttribute('aria-pressed', String(QUAKE_STRENGTHS[i] === chosen));
+     setText(trafficButton, traffic ? 'Traffic on' : 'Traffic off');
+     trafficButton.setAttribute('aria-pressed', String(traffic));
+@@ -471,12 +473,17 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+ 
+   function buttonWords() {
+     if (event === 'monster') return run.quake?.kind === 'monster' ? 'Call it again' : 'Call the monster!';
++    if (event === 'rock') return run.quake?.kind === 'rock' ? 'More rocks' : 'Drop the rocks!';
+     return run.quake ? 'Shake again' : 'Shake it!';
+   }
+ 
++  function kindName() {
++    return run.kind === 'rock' ? (run.strength === 'Extreme' && run.ending ? 'meteor' : 'rock fall') : run.kind;
++  }
++
+   function statusLine() {
+     const failure = run.failure;
+-    const words = [run.quake ? (run.quake.strength === chosen ? `${chosen} ${run.kind} · ${run.kind === 'monster' ? 'Thumping' : 'Shaking'}` : `Now: ${run.quake.strength} · Next: ${chosen}`) :
++    const words = [run.quake ? (run.quake.strength === chosen ? `${chosen} ${kindName()} · ${run.kind === 'monster' ? 'Thumping' : run.kind === 'rock' ? 'Look out above' : 'Shaking'}` : `Now: ${run.quake.strength} · Next: ${chosen}`) :
+       run.strength && !run.ending ? 'Waiting for the crossing…' : `Ready · ${chosen}`];
+     if (!traffic && event === 'earthquake') words.push(EMPTY_ROAD);
+     if (failure) words.push('First break: ' + firstBreak(failure));
+@@ -485,7 +492,7 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+         'Replay · Closest call' + (playback.moment?.member ? ` · ${playback.moment.member} at ${Math.round(playback.high * 100)}%` : '');
+       if (playingStills) words.push(`Still ${still + 1} of 3`);
+     }
+-    if (run.ending && !playback) words[0] = `${run.strength} ${run.kind} ended`;
++    if (run.ending && !playback) words[0] = `${run.strength} ${kindName()} ended`;
+     setText(status, words.join(' · '));
+     setText(shakeButton, buttonWords());
+   }
+@@ -522,8 +529,10 @@ export function mountDestroy(root: HTMLElement, main: Game, startEditor: StartEd
+     drawDesign(ctx, camera, editor, scenery.floor.clipY, undefined, {
+       sim: frame, traffic: shot?.traffic ?? traffic, mark: playback ? playback.moment : run.first,
+     });
++    if (moment?.mark && !analyse && !shot) drawRockMark(ctx, camera, moment.mark, moment.strength === 'Extreme', dpr, env.reducedMotion);
++    if (moment?.rocks && !analyse) drawRocks(ctx, camera, moment, dpr, env.reducedMotion);
+     if (pose) drawMonsterPaw(ctx, camera, pose, dpr, road().start.y, middle(), env.reducedMotion, moment!.strength === 'Extreme');
+-    else if (event === 'monster' && !playback && !shownEnding && !run.quake && (aiming || seen === seed)) drawAim(ctx, camera, spot(), road().start.y, dpr);
++    else if (event !== 'earthquake' && !moment?.rocks && !playback && !shownEnding && !run.quake && (aiming || seen === seed)) drawAim(ctx, camera, spot(), road().start.y, dpr);
+     camera.setView({ center: view.center });
+   }
+ 
+diff --git a/src/ui/sandbox/disaster-run.ts b/src/ui/sandbox/disaster-run.ts
+index 3aa3e69a..262d47ec 100644
+--- a/src/ui/sandbox/disaster-run.ts
++++ b/src/ui/sandbox/disaster-run.ts
+@@ -6,6 +6,7 @@ import { MATERIALS } from '../../core/materials';
+ import { createSimulation, FRAME_SECONDS, levelRoad } from '../../physics/dynamic/simulation';
+ import { EventEngine } from '../../physics/events/engine';
+ import { MONSTER_SECONDS } from '../../physics/events/monster';
++import { ROCK_SECONDS } from '../../physics/events/rock';
+ import { QUAKE_SECONDS } from '../../physics/events/quake';
+ import { frameOf, type ReplayFrame } from '../../replay/frame';
+ import { ReplayPlayer } from '../../replay/player';
+@@ -56,7 +57,7 @@ export class DisasterRun {
+   get quake(): EventMoment | undefined { return this.sim.eventMoment; }
+   get ready() { return !this.waits || this.started; }
+ 
+-  shake(strength: QuakeStrength, keepSmashing = false, aim?: number): void {
++  shake(strength: QuakeStrength, keepSmashing = false, aim?: number, rock = false): void {
+     this.started = true;
+     this.smashing = keepSmashing;
+     this.strength = strength;
+@@ -66,10 +67,10 @@ export class DisasterRun {
+     this.closest = null;
+     this.closestClip = [];
+     this.high = 0;
+-    this.kind = aim === undefined ? 'earthquake' : 'monster';
+-    this.lasts = aim === undefined ? QUAKE_SECONDS : MONSTER_SECONDS;
++    this.kind = aim === undefined ? 'earthquake' : rock ? 'rock' : 'monster';
++    this.lasts = aim === undefined ? QUAKE_SECONDS : rock ? ROCK_SECONDS : MONSTER_SECONDS;
+     this.events.enqueue(aim === undefined ? { kind: 'earthquake', strength, frame: this.sim.frameIndex } :
+-      { kind: 'monster', strength, frame: this.sim.frameIndex, x: aim });
++      { kind: this.kind as 'monster' | 'rock', strength, frame: this.sim.frameIndex, x: aim });
+   }
+ 
+   get failure() { return this.sim.firstFailure; }
+@@ -104,7 +105,7 @@ export class DisasterRun {
+       Math.min(sim.position(m.a).y, sim.position(m.b).y) <= water);
+     this.fell ||= lostRoad;
+     if (this.fell || this.cut || (this.traffic && sim.vehicles.some(v => v.fallen))) {
+-      if ((this.smashing && sim.time - this.begun < this.lasts) || (this.kind === 'monster' && sim.time - this.begun < 4.2)) return;
++      if ((this.smashing && sim.time - this.begun < this.lasts) || (this.kind !== 'earthquake' && sim.time - this.begun < (this.kind === 'rock' ? (this.strength === 'Extreme' ? 2.4 : 3.6) : 4.2))) return;
+       this.downAt ??= sim.time;
+       if (sim.time - this.downAt >= 1.4) this.ending = this.fell ? 'fell' : 'cut';
+       return;
+diff --git a/src/ui/sandbox/ending.ts b/src/ui/sandbox/ending.ts
+index 13e4bac8..4d92b247 100644
+--- a/src/ui/sandbox/ending.ts
++++ b/src/ui/sandbox/ending.ts
+@@ -1,5 +1,6 @@
+ import { DISASTER_ESTIMATE, DISASTER_MOMENT, ENDING, breakDetail, firstBreak } from '../../learning/event-words';
+ import { monsterFace } from '../../render/monster-draw';
++import { rockIcon } from '../../render/rock-draw';
+ import { mountCelebration } from '../celebration';
+ import { button, el } from '../dom';
+ import type { DisasterRun } from './disaster-run';
+@@ -41,9 +42,10 @@ export function mountEnding(room: HTMLElement, actions: {
+       const held = ending === 'held' || ending === 'extreme';
+       const failure = run.failure;
+       heading.textContent = ENDING[ending];
+-      if (run.kind === 'monster') heading.prepend(monsterFace(run.strength === 'Extreme', 40));
++      const name = run.kind === 'rock' ? (run.strength === 'Extreme' ? 'meteor' : 'rock fall') : run.kind;
++      if (run.kind !== 'earthquake') heading.prepend((run.kind === 'rock' ? rockIcon : monsterFace)(run.strength === 'Extreme', 40));
+       heading.classList.toggle('held-stamp', held);
+-      title.textContent = failure ? firstBreak(failure) + '.' : held ? `${run.strength} ${run.kind} · Road open` : 'Traffic can’t cross.';
++      title.textContent = failure ? firstBreak(failure) + '.' : held ? `${run.strength} ${name} · Road open` : 'Traffic can’t cross.';
+       const next = run.strength === 'Strong' ? 'Severe' : 'Extreme';
+       buttons.replaceChildren(
+         ending === 'extreme' ? destroyButton('starter-again', 'Now try to smash the starter bridge', actions.starter, true) :
+@@ -56,7 +58,7 @@ export function mountEnding(room: HTMLElement, actions: {
+       if (ending === 'damaged' && run.strength !== 'Extreme') buttons.append(destroyButton('stronger', 'Try ' + next, actions.stronger));
+       if (ending === 'extreme') buttons.append(destroyButton('change-result', 'Change bridge', actions.shelf));
+       if (!held && run.canKeepSmashing) buttons.append(destroyButton('keep', 'Keep smashing', actions.keep));
+-      card.ariaLabel = (run.kind === 'monster' ? 'Monster' : 'Earthquake') + ' result';
++      card.ariaLabel = name[0].toUpperCase() + name.slice(1) + ' result';
+       card.hidden = false;
+       analysis.hidden = true;
+       readyAt = performance.now() + 500;
+@@ -66,7 +68,7 @@ export function mountEnding(room: HTMLElement, actions: {
+     moment(run: DisasterRun) {
+       const failure = run.failure;
+       if (!failure) return;
+-      detail.textContent = breakDetail(failure, run.kind === 'monster');
++      detail.textContent = breakDetail(failure, run.kind === 'earthquake' ? '' : run.kind === 'monster' ? 'during the monster’s visit' : run.strength === 'Extreme' ? 'when the meteor hit' : 'during the rock fall');
+       card.hidden = true;
+       analysis.hidden = false;
+       analysis.querySelector('button')?.focus();

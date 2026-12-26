@@ -1,0 +1,56 @@
+starter | span 12 | car | pieces 24 | calm . | seeds 1..20 spots 7,8,7.5,9,7.5..
+  2 kg         waiting .................... (20 open)  midway .................... (20 open)
+  3 kg         waiting .................... (20 open)  midway .................... (20 open)
+  45 kg        waiting XXXXXXXXXXXXXXXXXXXX (0 open)  midway XXXXXXXXXXXXXXXXXXXX (0 open)
+first-crossing solution | span 8 | car | pieces 15 | calm . | seeds 1..20 spots 4.5,5,5,6,5..
+  2 kg         waiting .................... (20 open)  midway .................... (20 open)
+  3 kg         waiting .................... (20 open)  midway .................... (20 open)
+  45 kg        waiting .....X..XX.X.XX..... (14 open)  midway .................... (20 open)
+wider-gap solution | span 12 | car | pieces 23 | calm . | seeds 1..20 spots 7,8,7.5,9,7.5..
+  2 kg         waiting .................... (20 open)  midway .................... (20 open)
+  3 kg         waiting .................... (20 open)  midway .................... (20 open)
+  45 kg        waiting XXXXXXXXXXXXXXXXXXXX (0 open)  midway XXXXXXXXXXXXXXXXXXXX (0 open)
+stronger-stuff solution | span 14 | car | pieces 27 | calm . | seeds 1..20 spots 8,9,9,10.5,8.5..
+  2 kg         waiting .................... (20 open)  midway .................... (20 open)
+  3 kg         waiting .................... (20 open)  midway .................... (20 open)
+  45 kg        waiting XXXXXXXXXXXXXXXXXXXX (0 open)  midway XXXXXXXXXXXXXXXXXXXX (0 open)
+soft-ground solution | span 8 | truck | pieces 21 | calm . | seeds 1..20 spots 4.5,5,5,6,5..
+  2 kg         waiting .................... (20 open)  midway .................... (20 open)
+  3 kg         waiting .................... (20 open)  midway .................... (20 open)
+  45 kg        waiting XXXXXXXXXXXXXXXXdXXX (1 open)  midway XXXXXXXXXXXXXXXXXXXX (0 open)
+river-crossing solution | span 16 | truck | pieces 28 | calm . | seeds 1..20 spots 9,10,10,12,10..
+  2 kg         waiting .................... (20 open)  midway .................... (20 open)
+  3 kg         waiting .................... (20 open)  midway .................... (20 open)
+  45 kg        waiting ......X...........X. (18 open)  midway XXXXXXX..XXXXXXXXX.X (3 open)
+cable-stays solution | span 16 | truck | pieces 34 | calm . | seeds 1..20 spots 9,10,10,12,10..
+  2 kg         waiting .................... (20 open)  midway .................... (20 open)
+  3 kg         waiting .................... (20 open)  midway .................... (20 open)
+  45 kg        waiting XXXXXXXXXXXXXXXXXXXX (0 open)  midway XXXXXXXXXXXXXXXXXXXX (0 open)
+marsh solution | span 16 | truck | pieces 33 | calm . | seeds 1..20 spots 9,10,10,12,10..
+  2 kg         waiting .................... (20 open)  midway .................... (20 open)
+  3 kg         waiting X...........X....... (18 open)  midway .................... (20 open)
+  45 kg        waiting XXXdXdXdXXXdXXXXdXXX (5 open)  midway XXXXXXXXXXXXXXXXXXXX (0 open)
+heavy-river solution | span 20 | heavy-truck | pieces 39 | calm . | seeds 1..20 spots 11.5,13,13,15.5,12.5..
+  2 kg         waiting .................... (20 open)  midway .................... (20 open)
+  3 kg         waiting .................... (20 open)  midway .................... (20 open)
+  45 kg        waiting ......XX..........X. (17 open)  midway X.X.XX...XXXXXXXXX.X (6 open)
+the-canyon solution | span 24 | heavy-truck | pieces 60 | calm . | seeds 1..20 spots 14,15.5,15,18,15..
+  2 kg         waiting .................... (20 open)  midway .................... (20 open)
+  3 kg         waiting .................... (20 open)  midway .................... (20 open)
+  45 kg        waiting X..X..XXX..XX..X.XX. (10 open)  midway XXXXX.X............. (14 open)
+last-crossing solution | span 28 | truck,truck | pieces 69 | calm . | seeds 1..20 spots 16,18,17.5,21,17..
+  2 kg         waiting .................... (20 open)  midway .................... (20 open)
+  3 kg         waiting .................... (20 open)  midway .................... (20 open)
+  45 kg        waiting XXXXXXXXXXXXXXXXXXXX (0 open)  midway XXXXXXXXXXXXXXXXXXXX (0 open)
+stone-arch solution | span 12 | car | pieces 28 | calm . | seeds 1..20 spots 7,8,7.5,9,7.5..
+  2 kg         waiting .................... (20 open)  midway .................... (20 open)
+  3 kg         waiting .................... (20 open)  midway .................... (20 open)
+  45 kg        waiting XXXXXXXXXXXXXXXXXXXX (0 open)  midway XXXXXXXXXXXXXXXXXXXX (0 open)
+stone-viaduct solution | span 24 | car | pieces 72 | calm . | seeds 1..20 spots 14,15.5,15,18,15..
+  2 kg         waiting .................... (20 open)  midway .................... (20 open)
+  3 kg         waiting .................... (20 open)  midway .................... (20 open)
+  45 kg        waiting XXXXXXXXXXXXXXXXXXXX (0 open)  midway XXXXXXXXXXXXXXXXdXXX (1 open)
+railway-truss solution | span 24 | locomotive,wagon,wagon | pieces 78 | calm . | seeds 1..20 spots 14,15.5,15,18,15..
+  2 kg         waiting .................... (20 open)  midway .................... (20 open)
+  3 kg         waiting .................... (20 open)  midway .................... (20 open)
+  45 kg        waiting .................... (20 open)  midway XXX.XX.XXXXXXXXXXX.X (3 open)
