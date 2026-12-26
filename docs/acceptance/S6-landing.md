@@ -1,11 +1,15 @@
 # S6: the landing (phase 1, plan row D)
 
-**Draft for the user's approval · 2026-12-26 · one slice, one PR.** Nothing here is approved yet. Plan: [phase1-plan.md](../sandbox/phase1-plan.md) (row D). Design: [round-2/README.md](../design/sandbox-disasters/round-2/README.md) (your answers in §8), [round-2/screens.md](../design/sandbox-disasters/round-2/screens.md) §1 and §7, pictures `screens-01` to `03` (empty, example, saves; iPad and laptop). Round 1's landing pictures (`01a` to `01d`) and [options.md](../design/sandbox-disasters/options.md) are background only. Builds on [S2](S2-sandbox-screen.md) (today's screen), [S4](S4-destroy-it.md) (Destroy it) and [S1](S1-sandbox.md) (storage, AC-S1-21).
+**Draft for the user's approval · 2026-12-26 · one slice, one PR.** *Revised 2026-12-26 after the main lane's review (5 points, of `d01bec9`): the layout measured, a refused Carry on write, row pictures kept apart from the level pictures, the interface S4 must expose, and re-tests. The main lane agrees with all seven recommendations.* Nothing here is approved yet. Plan: [phase1-plan.md](../sandbox/phase1-plan.md) (row D). Design: [round-2/README.md](../design/sandbox-disasters/round-2/README.md) (your answers in §8), [round-2/screens.md](../design/sandbox-disasters/round-2/screens.md) §1 and §7, pictures `screens-01` to `03` (empty, example, saves; iPad and laptop). Round 1's landing pictures (`01a` to `01d`) and [options.md](../design/sandbox-disasters/options.md) are background only. Builds on [S2](S2-sandbox-screen.md) (today's screen), [S4](S4-destroy-it.md) (Destroy it) and [S1](S1-sandbox.md) (storage, AC-S1-21).
 
 You press Sandbox and see two big doors, **Build it** and **Destroy it**, with **Your bridges** below. If you were last working on one of your saved bridges, **Carry on** at the top right takes you straight back to it, in the mode you were in. The starter bridge is always the last row of the list.
 
 - **Depends on S4 (merged):** the Destroy it screen, `sandbox-destroy`, the starter (`STARTER`, `Place` `{ kind: 'sandbox-copy' }`) and opening Destroy it on a saved bridge (S4's shelf already does this). S5 (the monster) is independent: if it merges first, Carry on and the doors don't change.
-- **Main lane:** no review expected. Everything is in `src/ui/sandbox/` and `src/sandbox/`. If the build finds it must change `src/game.ts` or `src/app.ts` (for example, to know which bridge was opened), it tells the coordinator first, as S2 did.
+- **Main lane:** no review expected. Everything is in `src/ui/sandbox/` and `src/sandbox/`. If the build finds it must change `src/game.ts` or `src/app.ts`, or reuse `src/ui/level-pictures.ts`, it tells the main lane first.
+- **Recording the last bridge needs nothing new in `src/game.ts` for Build:** `mountRemixes`'s `update()` already sees each screen change and reads `game.place` (`src/ui/sandbox/remixes.ts`, main `f13825a`). **For Destroy it, S4's build must expose** (asked of S4 by the coordinator, 2026-12-26):
+  - `game.place` equal to the bridge on show while `game.screen === 'destroy'`: `{ kind: 'sandbox-copy' }` for the starter, `{ kind: 'sandbox-save', saveId }` for a saved bridge, **updated when you choose another bridge on the shelf**, with a `'screen'` or `'change'` notification so `update()` runs;
+  - a way in on a given bridge: `game.navigate('destroy', { kind: 'sandbox-save', saveId })` opening Destroy it as the shelf would (standing, ready, Severe, Traffic on), and `game.navigate('destroy', { kind: 'sandbox-copy' })` for the starter.
+  - If S4 chooses other names, S6's Conventions follow them, with a dated note.
 - **Leaves room for S7:** see "What S7 needs from S6" below.
 
 **In:** the two doors with their pictures; Remix a level beside the list's heading; "Your bridges" with a small picture on each row and the starter as the last row; Carry on (remembered across a reload, in sandbox storage); Back, Escape, browser Back and Menu; focus and keyboard order; iPad landscape and laptop; the dated revisions of S2's screen criteria and S4's entry.
@@ -45,7 +49,7 @@ You press Sandbox and see two big doors, **Build it** and **Destroy it**, with *
   - It is not a save: S1's index ignores it (save keys start `bridge-game.sandbox.save.`), it doesn't count towards the 100 saves, and it does count towards the 500,000 (AC-S1-05). *Checked 2026-12-26:* `SaveIndex` (`src/sandbox/save-index.ts`, main `f13825a`) reads every key under the prefix for space, and treats only `save.` keys as saves.
 - **`carry-on.ts` exports:**
   - `recordFor(place, screen)`: the record for a bridge just opened, or `null` for anything else (campaign levels, custom levels, and S7's temporary copies later).
-  - `writeCarryOn(storage, record)`: writes the key; returns `false` on failure, never throws.
+  - `writeCarryOn(storage, record)`: writes the key; on a refused write it tries to remove the key; returns `false` on failure, never throws.
   - `readCarryOn(storage, saves)`: given S1's loaded entries, returns `{ saveId, mode, name, levelName }` or `null`. `null` when the key is missing, unreadable, a version other than 1, not `kind: "save"`, or names a save that is missing, damaged or newer.
 - **Test IDs:**
   - Kept: `menu-sandbox`; **`sandbox-free` moves to the Build it door** (so `tests/support/free-build.ts`, `openFreeBuild`, keeps working); **`sandbox-destroy` moves to the Destroy it door** (so S4's tests keep working).
@@ -83,7 +87,8 @@ You press Sandbox and see two big doors, **Build it** and **Destroy it**, with *
     - Each picture is drawn once per page load, and again only after that bridge changes (an edit, not a rename). Opening the screen again draws none (`getSandboxPictures().drawn` has no repeats).
     - Two different designs on the same level give different pictures (their pixels differ).
     - None is drawn on the opening, in a level, in Build or in Destroy it.
-    - **Time limits in the browser tests:** each picture at most **60 ms** (median); the rows in view at 1024 × 768 all drawn within **1.5 s** of the screen opening; with **100 saves**, the screen (without pictures) is laid out within **150 ms** (median of 5). *Targets, loose for CI, copied from AC-M20-04 and 13; not measured for this screen yet.* *Checked 2026-12-26:* `SaveIndex` already reads and parses every save on each visit (`src/sandbox/save-index.ts`), so the pictures need no new reads.
+    - **The level pictures stay exactly as they are:** row pictures have their own log (`getSandboxPictures()`), and `pictureLog`, `getLevelPictures()` and the level cards are unchanged, with AC-M20-04's and AC-M20-13's time limits. If the build reuses anything from `src/ui/level-pictures.ts` (`pictureView` or its queue), it tells the main lane first.
+    - **Time limits in the browser tests:** each picture at most **60 ms** (median); the rows in view at 1024 × 768 all drawn within **1.5 s** of the screen opening; with **100 saves**, the screen (without pictures) is laid out within **150 ms** (median of 5). *Targets, loose for CI, copied from AC-M20-04 and 13; not measured for this screen yet.* **The build measures them with 100 saves early, before the rest of the screen,** and brings the numbers back if a target is missed. *Checked 2026-12-26:* `SaveIndex` already reads and parses every save on each visit (`src/sandbox/save-index.ts`), so the pictures need no new reads.
 
 ### Carry on
 
@@ -91,7 +96,8 @@ You press Sandbox and see two big doors, **Build it** and **Destroy it**, with *
   - `recordFor` gives `kind: "save"` with the save's ID for `{ kind: 'sandbox-save' }`, with `mode: "build"` in Build and `"destroy"` in Destroy it (including Edit inside Destroy it); `kind: "free"` for `{ kind: 'sandbox' }`; `kind: "starter"` for the starter's `{ kind: 'sandbox-copy' }`; and `null` for campaign levels and custom levels.
   - **The last one wins.** Opening your free build or the starter after a saved bridge replaces the record, so `readCarryOn` returns `null` (question 1). Choosing another bridge on Destroy it's shelf replaces it too.
   - `readCarryOn` returns `null` for: no key; text that isn't JSON; a version other than 1 (a newer game's record is left alone until you next open a bridge); `kind` other than `"save"`; a save ID that's missing, damaged or newer. Otherwise it returns the save's **current** name and level name, so a rename shows at once.
-  - `writeCarryOn` writes only `bridge-game.sandbox.last`: no other key is written, removed or cleared. A refused write (full or blocked storage) returns `false`, throws nothing, and leaves the old record.
+  - `writeCarryOn` writes only `bridge-game.sandbox.last`: no other key is written, removed or cleared.
+  - **A refused write** (full or blocked storage): it then removes the key (removing works when storage is full), so Carry on hides rather than offering an older bridge. It returns `false` and throws nothing. **Checks:** a storage whose `setItem` throws leaves no `bridge-game.sandbox.last` and `readCarryOn` gives `null`; one whose `setItem` and `removeItem` both throw leaves the old record and still throws nothing.
   - **Read-only list** (a newer index, AC-S1-19): nothing is written; Carry on keeps the record it had.
   - **Deleting** the save the record names removes the key. (If S1's index ever has to be rebuilt, a deleted top ID can be given out again, so a stale ID must not point at a new bridge. *Checked 2026-12-26:* `SaveIndex` takes `nextId` from the index when it's valid, otherwise from the highest save key left.)
   - The same sequence of opens gives the same record, every time.
@@ -124,7 +130,11 @@ You press Sandbox and see two big doors, **Build it** and **Destroy it**, with *
     - The list scrolls on its own to row 100 and the starter row, while the doors and Carry on stay in place and reachable.
     - Nothing overlaps, is clipped (except Carry on's ellipsis) or scrolls sideways. Content is centred, at most 900 CSS px wide, as AC-S2-06.
   - iPad portrait (768 × 1024) may need scrolling, and the doors may stack, but nothing is cut off or unreachable.
-  - *Not measured:* whether three rows fit under the doors at 1280 × 720 with the wide font. The pictures `screens-03` (1024 × 768 and 1280 × 800) show four. A risk to check first in the build; shorter door pictures are the fix.
+  - *Measured 2026-12-26* with a layout trial: main's Sandbox screen (`f13825a`) rebuilt in the page as this landing, with the game's own CSS (`remixes.css`), in Chromium. The font drawn was **DejaVu Sans** (read from the page, through `tests/support/fonts.conf`). Worst case on every size: Carry on with a 40-character unbroken name, both doors, the order label, Remix a level disabled with its full reason, three saves (the first with the 40-character name) and the starter. Script: [`docs/design/sandbox-disasters/landing/measure-landing.mjs`](../design/sandbox-disasters/landing/measure-landing.mjs).
+    - **Door pictures 150 CSS px tall** (as pictured; doors 224 px with name and line): at **1280 × 720** the list is 273 px tall and shows **4 rows** (63, 58, 58 and 58 px: the long name wraps to two lines), with no page scroll. At 1366 × 768 and 1024 × 768 the list is 321 px, at 1280 × 800 353 px, at 1180 × 820 373 px: 4 rows each.
+    - **1024 × 768 touch, DPR 2:** every button at least 44 × 44 px; Carry on 414 × 57 px, its name shortened with an ellipsis, not touching the heading; the "Earn a star first. Help counts too." reason fully on screen; the doors side by side; no sideways scroll.
+    - Margin: three rows need about 180 px, so at 1280 × 720 about 90 px are spare. Shorter door pictures (120 or 96 px) aren't needed; they gave 303 and 327 px of list.
+    - Not in the trial: real door drawings and row pictures (stand-in blocks of the same size), a warning message above the list, and the 1180 × 820 and 1366 × 768 touch states beyond fit.
 
 ### Size, and you
 
@@ -193,7 +203,9 @@ As S4 did (`tests/s4-updates/`): S1 and S2 are done, so their tests run in CI on
 
 ## Re-tests
 
-S1 and S2 (the patched tests, entry, saves, zero writes), S4 (the door entry, the shelf, Back to the landing), M20 (the opening, level pictures), M21 (always opens), M22 (the free build and its older save), plus `openFreeBuild`'s callers through one main-lane spec. S5 too, if it has merged.
+S1 and S2 (the patched tests, entry, saves, zero writes), S4 (the door entry, the shelf, Back to the landing), M21 (always opens), M22 (the free build and its older save), plus `openFreeBuild`'s callers through one main-lane spec. S5 too, if it has merged. Added after the main lane's review:
+- **M20 as browser runs:** the opening (`m20/opening-buttons.spec.ts`, `m20/opening-picture.spec.ts`, `m20/opening-fit.spec.ts`) and the level selection (`m20/selector-pictures.spec.ts`, AC-M20-13's pictures and time limits).
+- **M23's Force Analysis on a saved bridge opened through Carry on,** in Build and in Destroy it: the ordinary tags and views in Build, and S4's "Disaster moment" only in Destroy it.
 
 ## Questions for you (open)
 
