@@ -152,6 +152,7 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
   - **Open Force Analysis** does what See it does today: Build, with Force Analysis at the moment of failure and the piece picked. It isn't there where See it goes to plain Build (a gap, a slope).
 
 - **AC-M23-46** `[Logic]` + `[Browser]`. **Why.** The new titles, and today's plain text. **The physics** opens underneath, with today's "What happened" (the piece, its percentage and the place) and today's physics text, both unchanged. It's closed each time you come to Why.
+  - *Revised 2026-12-26 (M23, "stretched", not "pulled"; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of the toolbar slice:* the titles are "A bridge is **stretched** hardest along the bottom" and "Stone is weak when it's **stretched**", and the texts say stretched for a piece in tension (AC-M23-93).
 
 - **AC-M23-47** `[Browser]`. **Rewatch.** It plays at once, at quarter speed, from 1.5 seconds before the moment it broke (or the vehicle left the road), and stops there. The strip stays and the replay's bar doesn't show. **Play again** repeats it. With Reduce Motion it shows the moment itself, still, until you press Play again. When the bridge only cost too much, there's no Rewatch. **Replay** on the result is as today.
 

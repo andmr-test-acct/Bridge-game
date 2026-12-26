@@ -1,6 +1,6 @@
 # M23: the toolbar, H+ Light
 
-**Status: approved by the user, 2026-12-25** (AC-M23-77 to 92, the eight choices, and the changes to earlier criteria listed at the end; each is marked in its own file). Measured on a rough version (`rough-h-plus.patch` on `claude/toolbar-mockups`). Next: the failing tests, in their own chat. The build comes after Force Analysis and the size raise, and waits for the user's go-ahead.
+**Status: approved by the user, 2026-12-25** (AC-M23-77 to 92, the eight choices, and the changes to earlier criteria listed at the end; each is marked in its own file), and AC-M23-93 on 2026-12-26. Measured on a rough version (`rough-h-plus.patch` on `claude/toolbar-mockups`). Next: the failing tests, in their own chat. The build comes after Force Analysis and the size raise, and waits for the user's go-ahead.
 
 **From:** the user's review with mock-ups, [h-plus-light](../design/toolbar/h-plus-light/README.md) (where it says "repair", the game says Help me fix it), and the comparison of the five layouts, `docs/design/toolbar/options.md` on `claude/toolbar-mockups`. Where a picture and a criterion differ, the criterion wins.
 
@@ -115,6 +115,32 @@ All eight as recommended. The criteria below say the final version.
 
 - **AC-M23-92** `[Manual]`. **You play it,** on a laptop and a real iPad: build both sides; fall twice on level 3, change one piece from the card, say what it will cost before you do it, then undo it; go over budget. Watch for wrong taps beside Mirror and Cancel. Then a new player: do they find Mirror and the next hint without being told? And someone who's played before: can they ignore the tip and carry on?
 
+- **AC-M23-93** `[Logic]`. **A piece is squeezed or stretched, never "pulled".** *Added 2026-12-26 (from the Force Analysis play-test; the user approved all 19 lines).* The lines below read as in the last column. No other words, numbers, hints or prices change. About 70 bytes, estimated, inside AC-M23-91's limit.
+
+  | # | Where you read it | Today | New |
+  |---|---|---|---|
+  | 1 | After a fall | … was **pulled too hard** and snapped. | … was **stretched too far** and snapped. |
+  | 2 | Help me fix it, stone (title) | Stone is weak when it's **pulled** | Stone is weak when it's **stretched** |
+  | 3 | Help me fix it, a piece snapped | This piece was **pulled** harder than its material can take … how hard each piece is **pulled** depends on the shape of your bridge. | This piece was **stretched** harder than its material can take … how hard each piece is **stretched** depends on the shape of your bridge. |
+  | 4 | The same, The physics | … it broke because it was **pulled** harder than its material can take. | … it broke because it was **stretched** harder than its material can take. |
+  | 5 | Help me fix it, the road broke | … it was **pulled or pushed** harder than it can take. | … it was **stretched or squeezed** harder than it can take. |
+  | 6 | Help me fix it, the bottom broke (title) | A bridge is **pulled** hardest along the bottom | A bridge is **stretched** hardest along the bottom |
+  | 7 | The same, the text | … that's where its bottom edge is **pulled** hardest. A taller bridge is **pulled** much less … | … that's where its bottom edge is **stretched** hardest. A taller bridge is **stretched** much less … |
+  | 8 | The Stone card | Strong when it's squeezed, weak when it's **pulled**. | Strong when it's squeezed, weak when it's **stretched**. |
+  | 9 | River crossing, a hint's Why? | … squeezed along the top and **pulled** along the bottom. | … squeezed along the top and **stretched** along the bottom. |
+  | 10 | Heavy river, a hint's Why? | The same as 9 | The same as 9 |
+  | 11 | Railway truss, a hint's Why? | … the less they are squeezed and **pulled**. | … the less they are squeezed and **stretched**. |
+  | 12 | Railway truss, a hint's Why? | The bottom of a bridge is **pulled**. | The bottom of a bridge is **stretched**. |
+  | 13 | Railway truss, why it works | … the less they are squeezed and **pulled**. | … the less they are squeezed and **stretched**. |
+  | 14 | Railway truss, about the real bridge | … each piece is only squeezed or **pulled**. | … each piece is only squeezed or **stretched**. |
+  | 15 | Stone arch, a hint | Stone is strong when squeezed but weak when **pulled**. | Stone is strong when squeezed but weak when **stretched**. |
+  | 16 | Stone arch, a hint's Why? | A flat stone frame gets **pulled** instead, and snaps. | A flat stone frame gets **stretched** instead, and snaps. |
+  | 17 | Stone arch, why it works | Stone holds only a little when **pulled** … | Stone holds only a little when **stretched** … |
+  | 18 | Stone viaduct, a hint | … stone snaps when **pulled**. | … stone snaps when **stretched**. |
+  | 19 | Stone viaduct, why it works | Stone holds only a little when **pulled** … | Stone holds only a little when **stretched** … |
+
+  **What stays:** "pulled apart"; "stone can take a small pull"; cables that "can pull, but not push"; and ground supports that "pull out".
+
 **Not in this:** folding the left panel by default. It's its own piece of work, later.
 
 ## Approved criteria this changes
@@ -129,6 +155,7 @@ All eight as recommended. The criteria below say the final version.
 | AC-M23-17 | Mirror's introduction joins the list, after a level's card |
 | AC-M23-48 | The card moves to the bottom and may have Select a piece |
 | AC-M23-65, 67 | The piece you pick in Force Analysis is outlined in purple. *Codex is building these now; it stays as approved until this slice* |
+| AC-M6-14 (now AC-M23-30), AC-M13's card texts, AC-M18-12, AC-M19's hint texts, AC-M23-03, 46 | "Stretched", not "pulled", for a piece (AC-M23-93) |
 | AC-S1-16 | The sandbox's cost and vehicle picker are in new places |
 
 **Tests not listed yet:** the tests that press the toolbar, and the pictures they compare, are counted when the tests are written.

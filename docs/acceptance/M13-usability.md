@@ -271,6 +271,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Explanations
 - **AC-M13-19** `[Logic]` + `[Browser]` (decision 17; revises AC-M9-10). **Cards lead with plain words.**
+  - *Revised 2026-12-26 (M23, "stretched", not "pulled"; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of the toolbar slice:* the `generic`, `deck-overload` and `bottom-chord-tension` texts say stretched for a piece in tension (AC-M23-93).
   - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* the plain leads and the physics stay, on the step Why. The titles are new (AC-M23-46), and the fixes go, the cable one included (AC-M23-42, 43).
   - **The new parts:** each card's **Why** (`card-why`) is a plain lead of at most 3 sentences, each at most 25 words. **The physics** (`card-physics-toggle`, collapsed by default for every new card) opens `card-physics`, which holds the card's previous Why text unchanged.
   - **The plain lead uses none of these words** (ignoring case): chord, ∝, moment, ÷, compression, tension, utilisation, capacity, kN, strut. AC-M9-10's key phrases ("∝ 1/L²", "÷ depth", "only pull" and so on) now appear in **The physics**, and its tests move there.

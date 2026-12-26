@@ -62,6 +62,7 @@ Today's note stays at the side; the card is new. *(Settled: wording A of the two
   - **`bridge-game.seen` is written when you close a card, never when it's shown,** so just opening a level still saves nothing (AC-M13's Force Analysis test checks this).
 
 - **AC-M23-03** `[Logic]`. *Revised 2026-12-25 (the user's play-test): new words for levels 2, 3, 5 and 6, and at most 140 characters; see AC-M23-21.* **The words** are exactly those approved in the tables above. Each card's text is at most 110 characters. No level shows "Steel is allowed" or "Cables are allowed" any more.
+  - *Revised 2026-12-26 (M23, "stretched", not "pulled"; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of the toolbar slice:* the Stone card says "weak when it's **stretched**" (AC-M23-93).
 
 - **AC-M23-04** `[Browser]`. **It fits, and hides nothing it talks about.** *Revised 2026-12-25 (the user's play-test): three rings on level 5, and when they go; see AC-M23-28.*
   - The card is at the top centre of the scene. It covers no toolbar control, no side note, no joint, support or pier tag, and no part of the build area.
@@ -282,6 +283,7 @@ Every other line (the car fell, got stuck, and so on) stays. Explain still gives
 - **AC-M23-28** `[Browser]` (revises AC-M23-04). **Rings.** Level 5 rings all three price tags; each goes when that pier is bought. On level 6 both rings go as soon as a cable is joined to either high support; the card stays until it's closed.
 - **AC-M23-29** `[Logic]` + `[Browser]` (adds to AC-M16-11). **A price tag always buys.** With a piece started, a press on a pier's tag, or on its column below the build area, puts the piece down unbuilt and buys the pier in one press, with its message. This works with a card showing and without. Inside the build area a press still builds, as today. *Seen 2026-12-25: with a piece started, the tag does nothing and the message says "Outside the build area".*
 - **AC-M23-30** `[Logic]` (revises AC-M6-14 and the line in REQUIREMENTS §5). **After a fall, plain words:** the table above, for every kind of failure. No percentage and no member numbers.
+  - *Revised 2026-12-26 (M23, "stretched", not "pulled"; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of the toolbar slice:* a stretched piece "was **stretched too far** and snapped" (AC-M23-93).
   - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* when the bridge folded and nothing broke, the sentence starts "Your bridge folded." (AC-M23-53).
   - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* "Explain still gives the piece and the percentage" is now "The physics gives" them.
 - **AC-M23-31** `[Logic]`. *Revised 2026-12-25 (Help; the user agreed): now only the overall 470,000 (AC-M23-38).* **Size.** These fixes add at most **5,000 bytes** to 440,641. Slice 2's own size test then checks only the overall 470,000, as slice 1's does.

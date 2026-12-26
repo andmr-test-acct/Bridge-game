@@ -1,10 +1,10 @@
-# "Stretched", not "pulled", in the rest of the game: draft
+# "Stretched", not "pulled", in the rest of the game
 
-**Draft for the user's approval, 2026-12-25.** The user agreed to the change itself, with the toolbar slice. This lists every line, so they can approve the exact words. Force Analysis already says it (AC-M23-69).
+**Approved by the user, 2026-12-26: all 19 lines. The criterion is now in [M23-toolbar.md](../acceptance/M23-toolbar.md) (AC-M23-93); this file keeps the notes for the build.** The user agreed to the change itself, with the toolbar slice. This lists every line, so they can approve the exact words. Force Analysis already says it (AC-M23-69).
 
 **The rule:** a piece is *squeezed* or *stretched*. "Pull" stays for what a cable, a force or the ground does, and "pulled apart" stays, because it says what stretching does.
 
-## Draft criterion
+## The criterion
 - **AC-M23-93** `[Logic]`. **A piece is squeezed or stretched.** The lines below read as in the last column. No other words, numbers, hints or prices change.
 
 ## The lines

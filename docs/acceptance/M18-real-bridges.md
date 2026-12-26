@@ -278,6 +278,7 @@ None on its own: M18a1 changes nothing you can see in the shipped game. Its manu
 
 #### The diagnosis card
 - **AC-M18-12** `[Logic]` (§9; M9). **"Stone is weak when pulled", and stone's name in messages.**
+  - *Revised 2026-12-26 (M23, "stretched", not "pulled"; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of the toolbar slice:* the title is "Stone is weak when it's **stretched**". The Railway truss, Stone arch and Stone viaduct texts change with it, as AC-M23-93 lists.
   - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* the stone cards' titles are "Stone is weak when it's pulled" and "Every stone has a limit", and their fixes go (AC-M23-42, 46).
   - *Note 2026-12-24:* the result panel's sentence is now in plain words, "A stone piece was …" (AC-M6-14, revised).
   - **The name:** a stone member's failure reads "Stone member M13 failed in tension …" in the card's "what happened" and in the failure banner, never "Masonry". For road, wood, steel and cable every message is unchanged (a test runs the M9 card fixtures and the M13 banner fixtures and compares the text with today's).
