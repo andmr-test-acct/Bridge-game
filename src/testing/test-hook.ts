@@ -231,7 +231,7 @@ export interface HookTarget {
   resetFrameStats?(): void;
   setSceneryCache?(on: boolean): void;
   /** The compare view's info, when the UI is mounted. */
-  compare?: { info(): CompareInfo | null } | null;
+  compare?: { info(): CompareInfo | null; drawnVehicles(): DrawnVehicle[] | null } | null;
 }
 
 /** The crossings of the current run, or of the replay up to the frame shown; none otherwise. Re-runs the simulation, so it's for tests only. */
