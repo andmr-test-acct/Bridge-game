@@ -88,6 +88,7 @@ it('AC-S5-02: a second visit supersedes the first, then a quake cancels all push
   e.beginFrame(0);
   e.command(command('severe', 4));
   e.beginFrame(30);
+  expect(e).toHaveProperty("push");
   expect(e.cause(0.5)).toMatchObject({ kind: 'monster', strength: 'severe' });
   expect(e.push(1.75)).toEqual([]);
   expect(e.push(2.25)).toContainEqual({ x: 4, fy: expect.closeTo(-20 / 3, 6) });
