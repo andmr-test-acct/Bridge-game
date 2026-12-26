@@ -1,16 +1,16 @@
 # One size plan for both lanes
 
-**Proposal, 2026-12-25. Kept by the campaign coordinator; refreshed after every merge.** Bytes of the single offline file. `main` is now 459,356 (13d5842): add 67 to every running total. Limit on `main` today: **470,000** (`tests/support/size.ts`). **The user chose 531,000 on 2026-12-25;** it reaches `main` just before the toolbar.
+**Proposal, 2026-12-25. Kept by the campaign coordinator; refreshed after every merge.** Bytes of the single offline file. Refreshed 2026-12-26: `main` is 469,813 (d431892). **With every share used in full, M18c would reach 532,413, which is 1,413 over 531,000: look again before M18c (the user agreed).** From row 7 on, the totals below are the old ones. Limit on `main` today: **470,000** (`tests/support/size.ts`). **The user chose 531,000 on 2026-12-25;** it reaches `main` just before the toolbar.
 **How it's measured:** `main` 9209742 for row 0 and 3deb568 (459,289, row 1 merged) since, `npm run build:single`. *M* = measured, *R* = a rough working version, *E* = estimate from a trial or a plan, *G* = a guess, nothing to go on yet.
 
 | Order | What | Lane | Low | High | Kind | Running total, low | High |
 |---|---|---|---|---|---|---|---|
 | 0–1 | `main` with Clear and honest | Campaign | 459,289 | 459,289 | M | 459,289 | 459,289 |
-| 2 | Force Analysis, simple view (Codex is building it) | Campaign | 10,301 | 10,500 | R ² | 469,590 | 469,789 |
-| 3 | Toolbar, H+ Light (approved; limit 13,000 since 2026-12-26: add 2,000 to every high total below, so 532,389 at the most; look again before M18c) | Campaign | 9,371 | 11,000 | R, 8,971 plus 400 or more to come | 478,961 | 480,789 |
-| 4 | Phase 1 of the disasters: engine, earthquake, Destroy it, endings and replay, landing, starter, "Try it in the sandbox" | Sandbox | 27,000 | 30,000 | R, 26,074 ¹ | 505,961 | 510,789 |
-| 5 | Giant monster | Sandbox | 4,000 | 4,000 | E | 509,961 | 514,789 |
-| 6 | **M18c** | Campaign | 15,600 | 15,600 | E | 525,561 | 530,389 |
+| 2 | Force Analysis, simple view (merged 2026-12-26, #134; with the 67 bytes of #132) | Campaign | 10,524 | 10,524 | M | 469,813 | 469,813 |
+| 3 | Toolbar, H+ Light, with "stretched" (approved; limit 13,000 since 2026-12-26) | Campaign | 12,000 | 13,000 | R, 13,993 before tidying | 481,813 | 482,813 |
+| 4 | Phase 1 of the disasters: engine, earthquake, Destroy it, endings and replay, landing, starter, "Try it in the sandbox" | Sandbox | 26,000 | 29,000 | R, 26,074 ¹ | 507,813 | 511,813 |
+| 5 | Giant monster (share approved 2026-12-26, 1,000 of it from row 4) | Sandbox | 5,000 | 5,000 | E | 512,813 | 516,813 |
+| 6 | **M18c** | Campaign | 15,600 | 15,600 | E | 528,413 | 532,413 |
 | 7 | Ice storm | Sandbox | 2,000 | 3,000 | E | 527,561 | 533,389 |
 | 8 | M17b | Campaign | 4,000 | 8,000 | G | 531,561 | 541,389 |
 | 9 | M18d | Campaign | 18,000 | 18,000 | E | 549,561 | 559,389 |
