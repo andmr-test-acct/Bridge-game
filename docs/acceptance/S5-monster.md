@@ -8,7 +8,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - **PR A (the engine and its words):** AC-S5-01, 02, 03, 06 and 07. It needs only S3 (both PRs). It can be built now on top of S3 PR B. The main lane reviews it (physics, diagnosis, replay).
   - **PR B (Destroy it):** AC-S5-04, 05 and 08 to 12. It starts after S4 merges, because it changes S4's run, dock, cards and toolbar label.
   - AC-S5-13 (size) covers both. AC-S5-14 is your play-test.
-- **Merges only when the overall size limit has room** (see AC-S5-13 and question 3).
+- **No longer waits for a size review:** with M18c, M18d and M18e paused, everything planned fits within 531,000 (see AC-S5-13). *Revised 2026-12-26 (M18c, M18d and M18e now wait, the user's decision in the main coordinator's chat, so S5 no longer waits for a size review; everything planned stays about 11,000 under 531,000).*
 
 **In:** the monster as an S3 event (three thumps, a 1 m paw, three strengths); a random spot from the seed, the ring, Aim (tap plus slider) and New spot; the Disaster chooser in S4's dock; the monster's endings, words, replay and end-card face; Rumble and Rift drawn in canvas code; "Call it!" in Edit's toolbar; keyboard, touch and screen reader; iPad landscape and laptop.
 
@@ -24,7 +24,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
 - **Switching disaster needs no Put it back,** and the damage stays.
 - **Edit's toolbar** reads "Call it!" when the monster is chosen.
 - **The look:** Rumble at Strong and Severe; Rift 3.1 at Extreme, as an Easter egg. The chooser always shows Rumble. The end card shows the face of the monster that came. A stern brow is allowed for Rift only. The handoff's hex colours. Keep every detail. True scale on long bridges (judged in play-test). One polish pass: broader shoulders, and an arm that rises smoothly with the body instead of appearing.
-- **Size:** the monster and the chooser together are locked at **8,500 bytes** (measured 8,135). 5,400 of it was agreed earlier (4,000 for the monster plus 1,400 from phase 1's 30,000); the other 3,100 is counted at your size review before M18c.
+- **Size:** the monster and the chooser together are locked at **8,500 bytes** (measured 8,135). 5,400 of it was agreed earlier (4,000 for the monster plus 1,400 from phase 1's 30,000); the other 3,100 fits within 531,000 now that M18c, M18d and M18e wait; the review happens when those bridges come back.
 
 ## Conventions (the interfaces the tests rely on)
 
@@ -190,7 +190,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
 ### Size, and you
 
 - **AC-S5-13** `[Build]` **Small.** PR A and PR B together add at most **8,500 bytes** to the single file, each measured over its own merge base, as in AC-S3-10 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded).
-  - The file stays within the overall limit (AC-M14-27).
+  - The file stays within the overall limit (AC-M14-27), 531,000 today. No raise is needed first. *Revised 2026-12-26 (M18c, M18d and M18e now wait, the user's decision in the main coordinator's chat, so S5 no longer waits for a size review; everything planned stays about 11,000 under 531,000).*
   - Phase 1's total across S3 to S7, excluding the monster's 8,500, stays within **28,600** over 459,356 (30,000, less the 1,400 that moved to the monster).
   - *Measured (trial, 2026-12-26):* both looks with the chooser, 8,135 over `codex/sb-prototype` (README L3). A build on S3 and S4 will differ a little.
 
@@ -255,5 +255,5 @@ S4's tests stay valid unchanged, because Earthquake is chosen when you open Dest
 
 1. **A monster run never ends before the monster has gone,** 5.5 s after the call (AC-S5-05). Later breaks still extend it as usual.
 2. **New spot goes in the dock,** in the slider's place, shown with the ring when Aim is off (AC-S5-09).
-3. **The size sums as proposed:** 4,000 of the monster's own, 1,400 from phase 1 (leaving 28,600 for phase 1's other slices) and 3,100 at the review before M18c. **S5 merges only after that review raises the limit** (or something else gets smaller).
+3. **The size sums as proposed:** 4,000 of the monster's own, 1,400 from phase 1 (leaving 28,600 for phase 1's other slices) and 3,100 at the review before M18c. *Superseded 2026-12-26:* M18c, M18d and M18e now wait, so S5 merges within today's 531,000, without waiting for that review.
 4. **One file, two PRs:** the engine first, then Destroy it.

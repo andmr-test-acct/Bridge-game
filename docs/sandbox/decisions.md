@@ -81,6 +81,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 
 
 | 2026-12-26 | The user | **S5 (monster) draft questions answered** (`docs/acceptance/S5-monster.md`, drafted by the requirements-writer): (1) a monster run never ends before the monster has gone (5.5 s after the call); (2) New spot goes in the dock, in the slider's place; (3) the size: 4,000 of its own, 1,400 from phase 1 and 3,100 at the review before M18c, so S5 merges only after that review's raise; (4) one file, two PRs. The criteria themselves are still a draft. **#135 (S4 tests) merged** (f13825a, 0 bytes) |
+| 2026-12-26 | The user, in the main coordinator's chat | **M18c, M18d and M18e wait** while the sandbox's disasters are worked out, so **S5 no longer waits for a size review**: everything planned stays about 11,000 under 531,000. S5's own 8,500 limit stays. The review happens when those bridges come back. Also coming from the main lane, after the toolbar: seven "Coming soon" cards in level select (about 600 bytes) |
 
 ## Still open
 - Nothing to decide now.
