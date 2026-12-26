@@ -109,8 +109,6 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | The user | **The picker is widened again, to 172 px on touch and 190 px on a laptop** (the first widths were measured in the ordinary font; the wide test font needs these). To be checked at the play-test. AC-S8-04 revised a second time, dated |
 | 2026-12-26 | The user | **S6 keeps its larger size for now:** its limit becomes 5,100 bytes (measured +5,018), nothing cut (AC-S6-07 revised, dated; compare-size.sh 3000 → 5100). The 531,000 raise is put to the user by the main lane when a measured slice needs it, ideally with S10's trial |
 | 2026-12-26 | The user | **The monster's size share rises from 8,500 to 11,500 bytes,** nothing cut (AC-S5-13 revised, dated; compare-size.sh 8500 → 11500). The overall 531,000 raise waits for measured trials of S9 and S10 (the main lane asks). The user also approves, in the build chat, the room.spec.ts fix from frame 331 to 330 |
-
-
 | 2026-12-26 | The user | **In Edit, "Call it!" always works,** starting a fresh run (the main lane found it stayed grey for good if Edit opened during a visit); the dock's big button keeps its rule (AC-S5-05 revised, dated, and its test). **S5 PR B (#145) may merge** once the fix and the coverage tests are in and the full CI run passes |
 
 ## Still open
