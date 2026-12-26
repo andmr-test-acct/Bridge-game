@@ -1,0 +1,129 @@
+diff --git a/tests/acceptance/s01/ui-campaign.spec.ts b/tests/acceptance/s01/ui-campaign.spec.ts
+index 6b2ac477..b8dcfe66 100644
+--- a/tests/acceptance/s01/ui-campaign.spec.ts
++++ b/tests/acceptance/s01/ui-campaign.spec.ts
+@@ -144,3 +144,35 @@ test('AC-S1-21: listing, creating, opening, editing, testing, renaming, cancelli
+   await reload(page);
+   await expectUntouched(page, before, choicesBefore);
+ });
++
++// Revised 2026-12-26 (S4: Destroy it may save only an explicit Force Analysis view change outside sandbox storage; the user agreed)
++test('AC-S1-21: Destroy it leaves campaign bytes alone and writes bridge-game.forces only on a view change', async ({ page }) => {
++  await start(page);
++  const before = await campaignKeys(page);
++  const choices = await menuChoices(page);
++  await create(page, 'First crossing', 'Empty', 'My remix');
++  await menu(page);
++  await list(page);
++  const button = (id: string) => page.getByTestId(id);
++  await expect(button('sandbox-destroy')).toBeVisible();
++  await button('sandbox-destroy').click();
++  await button('destroy-shake').click();
++  await page.clock.runFor(1200);
++  await button('destroy-restore').click();
++  await button('destroy-bridge').click();
++  await button('destroy-shelf').getByRole('button', { name: /My remix/ }).click();
++  await button('destroy-edit').click();
++  await button('lay-road').click();
++  await button('analysis-toggle').click();
++  expect(foreign(await calls(page))).toEqual([]);
++  await button('forces-pull').click();
++  const allowed = [{ op: 'setItem', key: 'bridge-game.forces' }];
++  expect(foreign(await calls(page))).toEqual(allowed);
++  await button('forces-close').click();
++  await button('destroy-done-edit').click();
++  await button('destroy-menu').click();
++  await expect(button('main-menu')).toBeVisible();
++  expect(foreign(await calls(page))).toEqual(allowed);
++  expect(await campaignKeys(page)).toEqual(before);
++  expect(await menuChoices(page)).toEqual(choices);
++});
+diff --git a/tests/acceptance/s02/access.spec.ts b/tests/acceptance/s02/access.spec.ts
+index b2d43cd7..b3b65c66 100644
+--- a/tests/acceptance/s02/access.spec.ts
++++ b/tests/acceptance/s02/access.spec.ts
+@@ -23,7 +23,8 @@ test('AC-S2-06: Enter opens the named screen, Tab and Shift+Tab visit the native
+   await expect(sandbox(page).getByRole('heading', { name: 'Sandbox', exact: true })).toBeVisible();
+   await expect(sandbox(page)).toHaveAccessibleName(/Sandbox/i);
+   await keyboardFocus(free(page));
+-  const order = [back(page), free(page), remix(page)];
++  // Revised 2026-12-26 (S4: Destroy it follows Remix a level; the user agreed)
++  const order = [back(page), free(page), remix(page), page.getByTestId('sandbox-destroy')];
+   await expect(rows(page)).toHaveCount(2);
+   for (const row of await rows(page).all()) {
+     await expect(row).toHaveAccessibleName(/Twin/);
+@@ -69,13 +70,17 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
+       await target(back(page));
+       const left = await target(free(page));
+       const rightChoice = await target(remix(page));
++      // Revised 2026-12-26 (S4: three choices fit above three saves; the user agreed)
++      const third = await target(page.getByTestId('sandbox-destroy'));
++      expect(right(rightChoice)).toBeLessThanOrEqual(third.x);
++      expect(Math.abs(left.y - third.y)).toBeLessThanOrEqual(1);
+       expect(right(left)).toBeLessThanOrEqual(rightChoice.x);
+       expect(Math.abs(left.y - rightChoice.y)).toBeLessThanOrEqual(1);
+       const heading = sandbox(page).getByRole('heading', { name: 'Your remixes', exact: true });
+       const top = (await heading.boundingBox())!.y;
+-      expect(Math.max(left.y + left.height, rightChoice.y + rightChoice.height)).toBeLessThanOrEqual(top);
++      expect(Math.max(third.y + third.height, left.y + left.height, rightChoice.y + rightChoice.height)).toBeLessThanOrEqual(top);
+       await expect(rows(page)).toHaveCount(100);
+-      const bounds = [left, rightChoice];
++      const bounds = [left, rightChoice, third];
+       for (let i = 0; i < 3; i++) {
+         const item = rows(page).nth(i);
+         await expect(item).toBeInViewport({ ratio: 0.99 });
+@@ -98,6 +103,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
+       await target(action(last, /^delete/i));
+       expect(await target(free(page))).toEqual(left);
+       expect(await target(remix(page))).toEqual(rightChoice);
++      expect(await target(page.getByTestId('sandbox-destroy'))).toEqual(third);
+       await press(remix(page));
+       const lastLevel = source(page, 'Railway truss');
+       await lastLevel.scrollIntoViewIfNeeded();
+diff --git a/tests/acceptance/s02/navigation.spec.ts b/tests/acceptance/s02/navigation.spec.ts
+index 33e6fd8e..d8032a0a 100644
+--- a/tests/acceptance/s02/navigation.spec.ts
++++ b/tests/acceptance/s02/navigation.spec.ts
+@@ -113,3 +113,15 @@ test('AC-S2-05: deleting a middle, last and only row restores focus in order', a
+     await restored(next ? row(page, next).locator(':focus').or(row(page, next).and(page.locator(':focus'))) : free(page));
+   }
+ });
++
++// Revised 2026-12-26 (S4: Destroy it returns focus to its Sandbox choice; the user agreed)
++test('AC-S2-05: Destroy it returns to its invoker without history', async ({ page }) => {
++  await noHistory(page);
++  await boot(page, build.url());
++  await list(page);
++  const open = page.getByTestId('sandbox-destroy');
++  await expect(open).toBeVisible();
++  await open.tap();
++  await page.getByTestId('destroy-back').tap();
++  await restored(open);
++});
+diff --git a/tests/acceptance/s02/routes.spec.ts b/tests/acceptance/s02/routes.spec.ts
+index 3901a792..592c7361 100644
+--- a/tests/acceptance/s02/routes.spec.ts
++++ b/tests/acceptance/s02/routes.spec.ts
+@@ -34,6 +34,8 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
+       await expect(opening).toBeHidden();
+       await expect(free(page)).toHaveAccessibleName(/^Free build\b/);
+       await expect(remix(page)).toBeVisible();
++      // Revised 2026-12-26 (S4: third Sandbox choice; the user agreed)
++      await expect(page.getByTestId('sandbox-destroy')).toHaveAccessibleName(/^Destroy it\b/);
+       await expect(yours(page)).toBeVisible();
+       await expect(sandbox(page)).toContainText(/unlimited|no (spending )?limit|no budget/i);
+       await expect(sandbox(page)).toContainText(/campaign.*(?:alone|unchanged|safe)|(?:won.t|never|without|doesn.t).*campaign/i);
+@@ -159,6 +161,13 @@ test('AC-S2-04: identify twins, open in two taps and manage the chosen ID to the
+   await boot(page, build.url(), seed(twins), cleared);
+   await list(page);
+   await expect(yours(page)).toBeVisible();
++  // Revised 2026-12-26 (S4: Your remixes follows all three choices; the user agreed)
++  const heading = (await yours(page).boundingBox())!;
++  for (const choice of [free(page), remix(page), page.getByTestId('sandbox-destroy')]) {
++    await expect(choice).toBeVisible();
++    const box = (await choice.boundingBox())!;
++    expect(box.y + box.height).toBeLessThanOrEqual(heading.y);
++  }
+   await expect(sandbox(page)).toContainText('Most recently changed first');
+   await expect(sandbox(page)).not.toContainText(/\bs[12]\b/);
+   await expect(sandbox(page).locator('img, picture, canvas')).toHaveCount(0);
