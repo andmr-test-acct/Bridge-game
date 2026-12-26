@@ -35,7 +35,7 @@ function scaled(vx: number, vy: number, k: number): { dx: number; dy: number } {
 export function analysisArrows(game: Game, camera: Camera): DrawnArrow[] {
   const view = game.analysis;
   const r = view.stableResult;
-  if (!r) return [];
+  if (!r || view.simple) return []; // the first two views have none (AC-M23-65)
   const pos = game.editor.positions();
   const selected = view.selectedJoint();
   const hl = view.highlight();

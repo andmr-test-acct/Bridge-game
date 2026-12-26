@@ -951,7 +951,7 @@
     ],
     "why": [
       "A low bridge is squeezed much harder along its top than a tall one.",
-      "Force Analysis shows where: look for the darkest red pieces. All in wood, the worst one is at 132% of what it can hold."
+      "Force Analysis shows where: look for the striped pieces. All in wood, the worst one is at 132% of what it can hold."
     ]
   },
   "why": "With so little room for depth, the top chord takes a lot of squeeze, and wood buckles under it. Steel is far stiffer, so the middle of the top chord is steel, while the end pieces and diagonals carry less and stay in cheap, light wood. Put steel where the force is.",

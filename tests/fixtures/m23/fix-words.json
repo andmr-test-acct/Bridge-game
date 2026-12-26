@@ -32,7 +32,7 @@
     "joints": ["These joints can move", "They're marked on your bridge."],
     "place": ["Here's where it went wrong", "It's marked on your bridge."],
     "none": ["Nothing gave way", "Rewatch shows where the traffic stopped."],
-    "budget": ["Look for the palest pieces", "Force Analysis shows which ones hardly work."]
+    "budget": ["Look for pieces that hardly work", "In Force Analysis, tap the green ones to see how little they do."]
   },
   "why": {
     "buckling": "A long piece bends when it's squeezed",

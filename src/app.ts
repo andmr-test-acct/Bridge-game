@@ -230,7 +230,35 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     framed = viewNow();
     dirty = true;
   };
+  // Force Analysis's strip covers no piece, joint, support or vehicle when it opens (M23, AC-M23-64): the view moves up if it has to.
+  let forcesTop = 0;
+  const keepClearOfForces = () => {
+    const free = freeRect();
+    const top = layoutCtl && game.analysis.open && !game.compareOpen && game.screen === 'build' && !game.test ? free.y + free.height : 0;
+    if (top === forcesTop) return;
+    forcesTop = top;
+    if (!top) return;
+    const { editor } = game;
+    let bottom = top;
+    for (const [id, p] of editor.positions()) {
+      const below = editor.isAnchor(id) ? 3 * anchorSizePx(camera.zoom) : 18;
+      bottom = Math.max(bottom, camera.worldToScreen(p).y + below);
+    }
+    for (const { box } of drawnVehicles(game, camera, 'fa')) {
+      for (const p of box) bottom = Math.max(bottom, p.y + 4);
+    }
+    const over = bottom - top;
+    if (over <= 0) return;
+    moveTo({ ...viewNow(), y: camera.center.y - over / camera.zoom });
+    if (autoFrame) framed = viewNow();
+    if (shifted) shifted.after = viewNow();
+    dirty = true;
+  };
   const refresh = () => {
+    settleView();
+    keepClearOfForces();
+  };
+  const settleView = () => {
     syncSize();
     updatePanels();
     layoutCtl?.update();

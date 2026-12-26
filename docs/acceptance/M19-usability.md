@@ -1,6 +1,6 @@
 # M19: Usability after the independent review, Acceptance Criteria
 
-*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **470,000 bytes**). So the limits written in AC-M19-08, 15, 21, 28 and 29 no longer apply; the slices met them when built.
+*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **531,000 bytes**; *revised 2026-12-25*, was 470,000). So the limits written in AC-M19-08, 15, 21, 28 and 29 no longer apply; the slices met them when built.
 
 **Status:** **Done 2026-12-23** (the user). M19b2 (AC-M19-17 to 23) merged in PR #85. Play-test feedback from other players is kept outside M19. **M19a (Editing) approved 2026-12-22 (the user)**, AC-M19-01 to 09, with nine criteria, the size target and the seeded-test sizes as written. The earlier criteria it revises are marked in their files. Nine criteria, AC-M19-01 to 09. The questions and answers are in [M19a-questions.md](M19a-questions.md); a *(Qn)* tag marks where a criterion follows an answer. **M19a built (AC-M19-01 to 08) and signed off by the user 2026-12-22 (AC-M19-09).** M19b (First steps) is approved (see its section). Milestone numbers are provisional.
 
@@ -250,8 +250,8 @@ Answered 2026-12-22, (a) unless marked: **Q1** guide First crossing itself; **Q2
   - *Revised 2026-12-22 (play safety, found building; the user agreed):* if you pick a tool while Force Analysis is open (Build, or Select even when it's already on), closing it leaves you on that tool. So Erase never comes back under your next tap unasked. A test run that closes and reopens Force Analysis leaves your tool as it was.
   - *Revised 2026-12-24 (the user's remix play-test; the user agreed):* **you can choose Erase while Force Analysis is open** (`tool-erase` and E). Without it, touch had no way to delete a piece there. Opening Force Analysis from Erase still switches to Select, so looking never changes the bridge; Erase is only on if you pick it. It works as in Build: a tap or click removes the piece, the forces change, and Undo brings it back. Choosing Erase again goes back to the tool before it. The "Tap a piece" prompt is hidden while Erase is on. Closing Force Analysis leaves you on Erase, as for any tool you pick.
 - **AC-M19-14** `[Browser]` (U5; revises AC-M4-21, AC-M13-16). **The colours are explained in plain words.**
-  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* these words go with Pulled or squeezed? and All the forces (AC-M23-69, 72). Force Analysis opens on How hard?.
-  - The legend reads "Blue: being pulled · Red: being squeezed · Grey: loose". Its title gives the terms: "Pulled is tension, squeezed is compression, loose is slack."
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* these words go with Stretched or squeezed? and All the forces (AC-M23-69, 72). Force Analysis opens on How hard?.
+  - The legend reads "Blue: being stretched · Red: being squeezed · Grey: loose". Its title gives the terms: "Stretched is tension, squeezed is compression, loose is slack." *Revised 2026-12-25 (M23, after the play-test; the user agreed):* "stretched", was "pulled" (AC-M23-69), here and in the tooltip.
   - The member tooltip reads, for example, "M14: squeezed 21.9 kN · can take 61.7 kN · 36% used".
   - Force Analysis opens on **% of capacity** *(Q5)*. The mode is still kept for the session.
   - One line (`analysis-mode-note`) explains the mode that's on: "Darker means closer to breaking." for % of capacity, and "Darkest is your hardest-working piece, even if it's safe." for Scaled.

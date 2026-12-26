@@ -181,7 +181,7 @@ export function guideStep(design: Design, lastResult: LastResult | null | undefi
       return retest(lastResult.held ? 'Take some pieces out, then press Test.' : 'One piece gave way. Make your triangles taller, then press Test.');
     if (inspected) return retest(over ? 'One piece is working too hard. Try taller triangles, or press Test and see.' : 'Now press Test.');
     const praise = trussed(s) ? 'The triangles are done! ' : '';
-    const text = now.analysing ? `${mouse ? 'Point at' : 'Tap'} any piece. Darker means closer to breaking.` : `${praise}Press Force Analysis to see how hard each piece is working, or press Test.`;
+    const text = now.analysing ? `${mouse ? 'Point at' : 'Tap'} any piece. Stripes mean near its limit.` : `${praise}Press Force Analysis to see how hard each piece is working, or press Test.`;
     return step('forces', 5, text, ['analysis-toggle', 'test-start']);
   }
 

@@ -33,6 +33,7 @@ import { analysisArrows, type DrawnArrow } from '../render/analysis-arrows';
 import { analysisLabels, type DrawnLabel } from '../render/analysis-labels';
 import { anchorSymbols } from '../render/design-renderer';
 import type { AnalysisInfo } from '../ui/analysis-view';
+import type { ForcesInfo } from '../learning/forces';
 import type { Camera, CameraState } from '../render/camera';
 import type { Focus } from '../learning/diagnosis';
 import type { CompareInfo } from '../ui/compare-view';
@@ -147,7 +148,9 @@ export interface TestHook {
   getBook(): { open: boolean; page: number | null; levelId: string | null; entries: { levelId: string; state: 'open' | 'locked' }[] };
   /** M23: what Help me fix it shows; null while the strip is closed. */
   getFix(): { step: FixStep; rule: RuleId | null; variant: string | null; rewatch: { frame: number; to: number; playing: boolean; speed: number } | null } | null;
-  /** M23: what the last frame outlined for Where, in screen pixels. */
+  /** M23: the Force Analysis strip's state and plain text. */
+  getForces(): ForcesInfo | null;
+  /** M23: what the last frame outlined for Where or Force Analysis, in screen pixels. */
   getFixMarks(): DrawnFixMark[];
   /** M23: the reach circle on the last frame, in screen pixels, with the build area it's kept inside; or null. */
   getReach(): ReturnType<typeof getReach>;
@@ -370,6 +373,10 @@ export function createTestHook(app: HookTarget): TestHook {
       const to = scene?.rewatchTo;
       const rewatch = step === 'rewatch' && p && to != null ? { frame: p.frame, to, playing: p.playing, speed: p.speed } : null;
       return { step, rule: fix.rule, variant: fix.variant, rewatch };
+    },
+    getForces: () => {
+      const f = app.game.analysis.forces();
+      return f && { ...f, text: f.text.replace(/<\/?b>/g, '') };
     },
     getFixMarks: () => {
       app.flushRender?.();

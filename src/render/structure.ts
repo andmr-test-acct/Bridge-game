@@ -22,7 +22,7 @@ import {
   type MemberPattern,
 } from './looks';
 import { tagLines, tagPlaces, tagTopBelowLine } from './pier-tags';
-import { BROKEN_COLOUR } from './stress-colours';
+import { BROKEN_COLOUR, stressBand } from './stress-colours';
 
 export type MemberLook = 'build' | 'preview' | 'invalid' | 'test' | 'broken' | 'fa';
 
@@ -44,6 +44,8 @@ export interface DrawnMember {
   dash: number[];
   underlay: string | null;
   dangerHalo: null | { colour: '#e53935'; alpha: 0.35; width: number };
+  /** Over 90% of what it can take: white stripes across it, or dashes along a cable (AC-M23-66). They replace the pattern. */
+  nearLimit: null | { kind: 'stripes' | 'dashes'; colour: string; alpha: number };
   selected: boolean;
   pieces: { from: Vec2; to: Vec2 }[];
   /** Erase would remove it: drawn faded in a dashed outline (M19a). */
@@ -140,6 +142,8 @@ export interface MemberSpec {
   /** An extra width in px (an overloaded member in Force Analysis). */
   extra?: number;
   dashed?: boolean;
+  /** Its share of what it can take. */
+  utilisation?: number;
 }
 
 /** One drawn member that is whole (not broken, not an invalid preview). */
@@ -148,6 +152,7 @@ export function wholeMember(spec: MemberSpec): DrawnMember {
   const neutral = spec.look === 'test' || spec.look === 'fa';
   // A cable's fill is at least 3 px wide, so its colour reads (AC-M14-04).
   const width = memberWidthPx(spec.material, spec.zoom) + (spec.extra ?? 0);
+  const near = stressBand(spec.utilisation ?? 0) === 'danger';
   return {
     id: spec.id,
     material: spec.material,
@@ -157,13 +162,14 @@ export function wholeMember(spec: MemberSpec): DrawnMember {
     fill: neutral ? (spec.fill ?? look.fill) : look.fill,
     width,
     outline: { colour: INK, width: OUTLINE_PX },
-    pattern: look.pattern,
+    pattern: near ? null : look.pattern,
     zoom: spec.zoom,
-    detail: detailFor(spec.material, neutral),
+    detail: near ? [] : detailFor(spec.material, neutral),
     alpha: spec.look === 'preview' ? 0.55 : 1,
     dash: spec.dashed ? [7, 6] : [],
     underlay: spec.dashed ? '#ffffff' : null,
     dangerHalo: null,
+    nearLimit: near ? { kind: spec.material === 'cable' ? 'dashes' : 'stripes', colour: '#ffffff', alpha: 0.85 } : null,
     selected: !!spec.selected,
     pieces: [{ from: spec.from, to: spec.to }],
   };
@@ -193,6 +199,7 @@ export function invalidMember(from: Vec2, to: Vec2, material: MaterialId): Drawn
     dash: [8, 6],
     underlay: null,
     dangerHalo: null,
+    nearLimit: null,
     selected: false,
     pieces: [{ from, to }],
   };
@@ -232,16 +239,17 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
       if (style.broken) {
         members.push(brokenMember({ id: m.id, material: m.material, from, to, zoom }));
       } else {
-        const w = wholeMember({ id: m.id, material: m.material, look: 'test', from, to, zoom, fill: style.colour });
+        const w = wholeMember({ id: m.id, material: m.material, look: 'test', from, to, zoom, fill: style.colour, utilisation: style.utilisation });
         if (style.band === 'danger') w.dangerHalo = { ...DANGER_HALO, width: w.width + OUTLINE_PX * 2 + 10 };
         members.push(w);
       }
       continue;
     }
     const selected = builder.selection?.kind === 'member' && builder.selection.id === m.id;
-    const info = analysis.open ? analysis.memberInfo(m.id) : null;
+    const info = analysis.open ? analysis.look(m.id) : null;
     if (info) {
-      const w = wholeMember({ id: m.id, material: m.material, look: 'fa', from, to, zoom, fill: info.dashed ? SLACK_FILL : info.colour, selected, extra: info.utilisation > 1 ? 4 : 0, dashed: info.dashed });
+      const detailed = !analysis.simple;
+      const w = wholeMember({ id: m.id, material: m.material, look: 'fa', from, to, zoom, fill: info.dashed ? SLACK_FILL : info.colour, selected: detailed && selected, extra: detailed && info.utilisation > 1 ? 4 : 0, dashed: info.dashed, utilisation: info.utilisation });
       add(w);
     } else {
       add(wholeMember({ id: m.id, material: m.material, look: 'build', from, to, zoom, selected }));

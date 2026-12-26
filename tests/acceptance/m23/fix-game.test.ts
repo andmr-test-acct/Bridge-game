@@ -204,6 +204,7 @@ describe('AC-M23-45: Open Force Analysis, and nothing marked in Build', () => {
       const fx = diagnosisFixture(name);
       const { game } = gameOn() as unknown as { game: FixGame };
       game.openCustom(fx.level);
+      game.analysis.setView('all'); // M23 revision: the view used last. How hard? is forces-moment.test.ts
       run(game, fx.designJson);
       const f = game.test!.sim.result().failure!;
       const s = failureS(fx.level, fx.design, game.test!.sim.result());

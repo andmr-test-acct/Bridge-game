@@ -1,0 +1,1280 @@
+{
+ "wood, over its limit: envelope, joint J3": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "4 overloaded (drawn thick)",
+   "analysis-explainer": "Worst case: Car driven across in 0.1 m steps (166 positions) plus self-weight. Each member shows its most severe force over the whole crossing, and each soil anchor its load at that position. The car is drawn where the highest load occurs (front wheels 57% across): member M21 at 132% of its capacity.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M3 (Road, tension): 71.56 kN, pulls J3 toward J2  [Fx -71.56, Fy 0.00]",
+    "M4 (Road, tension): 80.81 kN, pulls J3 toward J4  [Fx 80.81, Fy 0.00]",
+    "M14 (Wood, tension): 11.63 kN, pulls J3 toward J9  [Fx -8.22, Fy 8.22]",
+    "M16 (Wood, tension): 1.45 kN, pulls J3 toward J10  [Fx -1.03, Fy -1.03]",
+    "Applied load (self-weight + Car): 7.19 kN, acts down  [Fx 0.00, Fy -7.19]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 3.22 kN",
+    "Car, rear axle: 3.97 kN"
+   ],
+   "fbd": "Free body diagram: J3",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "9f2b510c28e49fc6"
+ },
+ "wood, over its limit: envelope, support A1, over M18": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "4 overloaded (drawn thick)",
+   "analysis-explainer": "Worst case: Car driven across in 0.1 m steps (166 positions) plus self-weight. Each member shows its most severe force over the whole crossing, and each soil anchor its load at that position. The car is drawn where the highest load occurs (front wheels 57% across): member M21 at 132% of its capacity.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "M18: squeezed 79.9 kN · can take 61.7 kN · 130% used",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M1 (Road, tension): 17.80 kN, pulls A1 toward J1  [Fx 17.80, Fy 0.00]",
+    "M8 (Wood, compression): 25.17 kN, pushes A1 away from J7  [Fx -17.80, Fy -17.80]",
+    "Applied load (self-weight): 1.61 kN, acts down  [Fx 0.00, Fy -1.61]",
+    "Support reaction: 19.41 kN, pushes up  [Fx 0.00, Fy 19.41]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 1.61 kN"
+   ],
+   "fbd": "Free body diagram: A1",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "2946da533901337f"
+ },
+ "wood, over its limit: vehicle, joint J3": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "3 overloaded (drawn thick)",
+   "analysis-explainer": "Self-weight + Car with its front wheels 35% across.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "front wheels 35% across",
+   "fbd-row": [
+    "M3 (Road, tension): 68.80 kN, pulls J3 toward J2  [Fx -68.80, Fy 0.00]",
+    "M4 (Road, tension): 69.34 kN, pulls J3 toward J4  [Fx 69.34, Fy 0.00]",
+    "M14 (Wood, tension): 4.83 kN, pulls J3 toward J9  [Fx -3.41, Fy 3.41]",
+    "M16 (Wood, tension): 4.07 kN, pulls J3 toward J10  [Fx 2.88, Fy 2.88]",
+    "Applied load (self-weight + Car): 6.30 kN, acts down  [Fx 0.00, Fy -6.30]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 3.22 kN",
+    "Car, front axle: 3.08 kN"
+   ],
+   "fbd": "Free body diagram: J3",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "452bc9eb3134f406"
+ },
+ "wood, over its limit: vehicle, support A1, over M18": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "3 overloaded (drawn thick)",
+   "analysis-explainer": "Self-weight + Car with its front wheels 35% across.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "M18: squeezed 72.2 kN · can take 61.7 kN · 117% used",
+   "vehicle-position-label": "front wheels 35% across",
+   "fbd-row": [
+    "M1 (Road, tension): 20.37 kN, pulls A1 toward J1  [Fx 20.37, Fy 0.00]",
+    "M8 (Wood, compression): 28.80 kN, pushes A1 away from J7  [Fx -20.37, Fy -20.37]",
+    "Applied load (self-weight): 1.61 kN, acts down  [Fx 0.00, Fy -1.61]",
+    "Support reaction: 21.98 kN, pushes up  [Fx 0.00, Fy 21.98]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 1.61 kN"
+   ],
+   "fbd": "Free body diagram: A1",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "706bf5c1da27207f"
+ },
+ "wood, over its limit: self-weight, joint J3": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Self-weight: the bridge's own weight only.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M3 (Road, tension): 42.93 kN, pulls J3 toward J2  [Fx -42.93, Fy 0.00]",
+    "M4 (Road, tension): 46.82 kN, pulls J3 toward J4  [Fx 46.82, Fy 0.00]",
+    "M14 (Wood, tension): 5.03 kN, pulls J3 toward J9  [Fx -3.56, Fy 3.56]",
+    "M16 (Wood, compression): 0.47 kN, pushes J3 away from J10  [Fx -0.33, Fy -0.33]",
+    "Applied load (self-weight): 3.22 kN, acts down  [Fx 0.00, Fy -3.22]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 3.22 kN"
+   ],
+   "fbd": "Free body diagram: J3",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "9663102e5c9229bd"
+ },
+ "wood, over its limit: self-weight, support A1, over M18": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Self-weight: the bridge's own weight only.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "M18: squeezed 46.5 kN · can take 61.7 kN · 75% used",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M1 (Road, tension): 11.81 kN, pulls A1 toward J1  [Fx 11.81, Fy 0.00]",
+    "M8 (Wood, compression): 16.70 kN, pushes A1 away from J7  [Fx -11.81, Fy -11.81]",
+    "Applied load (self-weight): 1.61 kN, acts down  [Fx 0.00, Fy -1.61]",
+    "Support reaction: 13.42 kN, pushes up  [Fx 0.00, Fy 13.42]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 1.61 kN"
+   ],
+   "fbd": "Free body diagram: A1",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "3cdb896f9311ce13"
+ },
+ "wood, over its limit: scaled": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darkest is your hardest-working piece, even if it's safe.",
+   "analysis-scale": "Darkest = 75% of capacity",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Self-weight: the bridge's own weight only.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M1 (Road, tension): 11.81 kN, pulls A1 toward J1  [Fx 11.81, Fy 0.00]",
+    "M8 (Wood, compression): 16.70 kN, pushes A1 away from J7  [Fx -11.81, Fy -11.81]",
+    "Applied load (self-weight): 1.61 kN, acts down  [Fx 0.00, Fy -1.61]",
+    "Support reaction: 13.42 kN, pushes up  [Fx 0.00, Fy 13.42]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 1.61 kN"
+   ],
+   "fbd": "Free body diagram: A1",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "fc07bf88c5f5ea27"
+ },
+ "soft supports: envelope, joint J2": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Worst case: Truck driven across in 0.1 m steps (121 positions) plus self-weight. Each member shows its most severe force over the whole crossing, and each soil anchor its load at that position. The truck is drawn where the highest load occurs (front wheels 51% across): soil anchor A1 at 122% of its pull-out capacity.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M2 (Road, tension): 77.74 kN, pulls J2 toward J1  [Fx -77.74, Fy 0.00]",
+    "M3 (Road, tension): 77.21 kN, pulls J2 toward J3  [Fx 77.21, Fy 0.00]",
+    "M8 (Steel, tension): 16.86 kN, pulls J2 toward J5  [Fx -15.08, Fy 7.54]",
+    "M10 (Steel, tension): 17.45 kN, pulls J2 toward J6  [Fx 15.61, Fy 7.80]",
+    "Applied load (self-weight + Truck): 15.34 kN, acts down  [Fx 0.00, Fy -15.34]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 3.60 kN",
+    "Truck, front axle: 11.74 kN"
+   ],
+   "fbd": "Free body diagram: J2",
+   "supports": [
+    "Soil anchor: 39.0 kN of 32.0 kN (122%)",
+    "Soil anchor: 16.9 kN of 32.0 kN (53%)",
+    "Soil anchor: 0.0 kN of 32.0 kN (0%)",
+    "Soil anchor: 0.0 kN of 32.0 kN (0%)"
+   ],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "0ab9ed62fa54c2f9"
+ },
+ "soft supports: envelope, support A1, over M2": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Worst case: Truck driven across in 0.1 m steps (121 positions) plus self-weight. Each member shows its most severe force over the whole crossing, and each soil anchor its load at that position. The truck is drawn where the highest load occurs (front wheels 51% across): soil anchor A1 at 122% of its pull-out capacity.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "M2: stretched 114.6 kN · can take 120.0 kN · 96% used",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M1 (Road, tension): 30.74 kN, pulls A1 toward J1  [Fx 30.74, Fy 0.00]",
+    "M5 (Steel, compression): 34.37 kN, pushes A1 away from J4  [Fx -30.74, Fy -15.37]",
+    "Applied load (self-weight + Truck): 23.61 kN, acts down  [Fx 0.00, Fy -23.61]",
+    "Support reaction: 38.98 kN, pushes up  [Fx 0.00, Fy 38.98]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 1.80 kN",
+    "Truck, rear axle: 21.81 kN"
+   ],
+   "fbd": "Free body diagram: A1",
+   "supports": [
+    "Soil anchor: 39.0 kN of 32.0 kN (122%)",
+    "Soil anchor: 16.9 kN of 32.0 kN (53%)",
+    "Soil anchor: 0.0 kN of 32.0 kN (0%)",
+    "Soil anchor: 0.0 kN of 32.0 kN (0%)"
+   ],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "579b1c6688fca06a"
+ },
+ "soft supports: vehicle, joint J2": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Self-weight + Truck with its front wheels 45% across.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "front wheels 45% across",
+   "fbd-row": [
+    "M2 (Road, tension): 74.56 kN, pulls J2 toward J1  [Fx -74.56, Fy 0.00]",
+    "M3 (Road, tension): 72.09 kN, pulls J2 toward J3  [Fx 72.09, Fy 0.00]",
+    "M8 (Steel, tension): 13.70 kN, pulls J2 toward J5  [Fx -12.25, Fy 6.13]",
+    "M10 (Steel, tension): 16.46 kN, pulls J2 toward J6  [Fx 14.73, Fy 7.36]",
+    "Applied load (self-weight + Truck): 13.49 kN, acts down  [Fx 0.00, Fy -13.49]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 3.60 kN",
+    "Truck, front axle: 9.89 kN"
+   ],
+   "fbd": "Free body diagram: J2",
+   "supports": [
+    "Soil anchor: 17.1 kN of 32.0 kN (53%)",
+    "Soil anchor: 15.8 kN of 32.0 kN (50%)",
+    "Soil anchor: 0.0 kN of 32.0 kN (0%)",
+    "Soil anchor: 0.0 kN of 32.0 kN (0%)"
+   ],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "8791f8c6cdc31bd8"
+ },
+ "soft supports: vehicle, support A1, over M2": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Self-weight + Truck with its front wheels 45% across.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "M2: stretched 74.6 kN · can take 120.0 kN · 62% used",
+   "vehicle-position-label": "front wheels 45% across",
+   "fbd-row": [
+    "M1 (Road, tension): 30.56 kN, pulls A1 toward J1  [Fx 30.56, Fy 0.00]",
+    "M5 (Steel, compression): 34.17 kN, pushes A1 away from J4  [Fx -30.56, Fy -15.28]",
+    "Applied load (self-weight): 1.80 kN, acts down  [Fx 0.00, Fy -1.80]",
+    "Support reaction: 17.08 kN, pushes up  [Fx 0.00, Fy 17.08]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 1.80 kN"
+   ],
+   "fbd": "Free body diagram: A1",
+   "supports": [
+    "Soil anchor: 17.1 kN of 32.0 kN (53%)",
+    "Soil anchor: 15.8 kN of 32.0 kN (50%)",
+    "Soil anchor: 0.0 kN of 32.0 kN (0%)",
+    "Soil anchor: 0.0 kN of 32.0 kN (0%)"
+   ],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "c1b59169a83ab8a9"
+ },
+ "soft supports: self-weight, joint J2": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Self-weight: the bridge's own weight only.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M2 (Road, tension): 38.71 kN, pulls J2 toward J1  [Fx -38.71, Fy 0.00]",
+    "M3 (Road, tension): 38.71 kN, pulls J2 toward J3  [Fx 38.71, Fy 0.00]",
+    "M8 (Steel, tension): 4.03 kN, pulls J2 toward J5  [Fx -3.60, Fy 1.80]",
+    "M10 (Steel, tension): 4.03 kN, pulls J2 toward J6  [Fx 3.60, Fy 1.80]",
+    "Applied load (self-weight): 3.60 kN, acts down  [Fx 0.00, Fy -3.60]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 3.60 kN"
+   ],
+   "fbd": "Free body diagram: J2",
+   "supports": [
+    "Soil anchor: 10.3 kN of 32.0 kN (32%)",
+    "Soil anchor: 10.3 kN of 32.0 kN (32%)",
+    "Soil anchor: 0.0 kN of 32.0 kN (0%)",
+    "Soil anchor: 0.0 kN of 32.0 kN (0%)"
+   ],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "493248cd256d8b70"
+ },
+ "soft supports: self-weight, support A1, over M2": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Self-weight: the bridge's own weight only.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "M2: stretched 38.7 kN · can take 120.0 kN · 32% used",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M1 (Road, tension): 16.97 kN, pulls A1 toward J1  [Fx 16.97, Fy 0.00]",
+    "M5 (Steel, compression): 18.97 kN, pushes A1 away from J4  [Fx -16.97, Fy -8.48]",
+    "Applied load (self-weight): 1.80 kN, acts down  [Fx 0.00, Fy -1.80]",
+    "Support reaction: 10.28 kN, pushes up  [Fx 0.00, Fy 10.28]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 1.80 kN"
+   ],
+   "fbd": "Free body diagram: A1",
+   "supports": [
+    "Soil anchor: 10.3 kN of 32.0 kN (32%)",
+    "Soil anchor: 10.3 kN of 32.0 kN (32%)",
+    "Soil anchor: 0.0 kN of 32.0 kN (0%)",
+    "Soil anchor: 0.0 kN of 32.0 kN (0%)"
+   ],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "0f03633393f0a7cd"
+ },
+ "soft supports: scaled": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darkest is your hardest-working piece, even if it's safe.",
+   "analysis-scale": "Darkest = 32% of capacity",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Self-weight: the bridge's own weight only.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M1 (Road, tension): 16.97 kN, pulls A1 toward J1  [Fx 16.97, Fy 0.00]",
+    "M5 (Steel, compression): 18.97 kN, pushes A1 away from J4  [Fx -16.97, Fy -8.48]",
+    "Applied load (self-weight): 1.80 kN, acts down  [Fx 0.00, Fy -1.80]",
+    "Support reaction: 10.28 kN, pushes up  [Fx 0.00, Fy 10.28]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 1.80 kN"
+   ],
+   "fbd": "Free body diagram: A1",
+   "supports": [
+    "Soil anchor: 10.3 kN of 32.0 kN (32%)",
+    "Soil anchor: 10.3 kN of 32.0 kN (32%)",
+    "Soil anchor: 0.0 kN of 32.0 kN (0%)",
+    "Soil anchor: 0.0 kN of 32.0 kN (0%)"
+   ],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "3c0e24769759ae94"
+ },
+ "stone: envelope, joint R3": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "15 overloaded (drawn thick)",
+   "analysis-explainer": "Worst case: Car driven across in 0.1 m steps (146 positions) plus self-weight. Each member shows its most severe force over the whole crossing, and each soil anchor its load at that position. The car is drawn where the highest load occurs (front wheels 50% across): member M33 at 654% of its capacity.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M3 (Road, compression): 98.36 kN, pushes R3 away from R2  [Fx 98.36, Fy 0.00]",
+    "M4 (Road, compression): 98.36 kN, pushes R3 away from R4  [Fx -98.36, Fy 0.00]",
+    "M17 (Stone, compression): 4.86 kN, pushes R3 away from B2  [Fx 0.00, Fy 4.86]",
+    "Applied load (self-weight + Car): 4.86 kN, acts down  [Fx 0.00, Fy -4.86]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 2.21 kN",
+    "Car, rear axle: 2.65 kN"
+   ],
+   "fbd": "Free body diagram: R3",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "b23b6469a85cc6fc"
+ },
+ "stone: envelope, support A1, over M13": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "15 overloaded (drawn thick)",
+   "analysis-explainer": "Worst case: Car driven across in 0.1 m steps (146 positions) plus self-weight. Each member shows its most severe force over the whole crossing, and each soil anchor its load at that position. The car is drawn where the highest load occurs (front wheels 50% across): member M33 at 654% of its capacity.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "M13: stretched 57.6 kN · can take 20.0 kN · 288% used",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M1 (Road, compression): 38.30 kN, pushes A1 away from R1  [Fx -38.30, Fy 0.00]",
+    "M13 (Stone, tension): 54.17 kN, pulls A1 toward B1  [Fx 38.30, Fy -38.30]",
+    "Applied load (self-weight): 1.78 kN, acts down  [Fx 0.00, Fy -1.78]",
+    "Support reaction: 40.08 kN, pushes up  [Fx 0.00, Fy 40.08]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 1.78 kN"
+   ],
+   "fbd": "Free body diagram: A1",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "b29a828d39827185"
+ },
+ "stone: vehicle, joint R3": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "11 overloaded (drawn thick)",
+   "analysis-explainer": "Self-weight + Car with its front wheels 36% across.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "front wheels 36% across",
+   "fbd-row": [
+    "M3 (Road, compression): 97.12 kN, pushes R3 away from R2  [Fx 97.12, Fy 0.00]",
+    "M4 (Road, compression): 97.12 kN, pushes R3 away from R4  [Fx -97.12, Fy 0.00]",
+    "M17 (Stone, compression): 2.21 kN, pushes R3 away from B2  [Fx 0.00, Fy 2.21]",
+    "Applied load (self-weight): 2.21 kN, acts down  [Fx 0.00, Fy -2.21]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 2.21 kN"
+   ],
+   "fbd": "Free body diagram: R3",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "4f9b9850779de529"
+ },
+ "stone: vehicle, support A1, over M13": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "11 overloaded (drawn thick)",
+   "analysis-explainer": "Self-weight + Car with its front wheels 36% across.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "M13: stretched 56.5 kN · can take 20.0 kN · 282% used",
+   "vehicle-position-label": "front wheels 36% across",
+   "fbd-row": [
+    "M1 (Road, compression): 39.92 kN, pushes A1 away from R1  [Fx -39.92, Fy 0.00]",
+    "M13 (Stone, tension): 56.45 kN, pulls A1 toward B1  [Fx 39.92, Fy -39.92]",
+    "Applied load (self-weight): 1.78 kN, acts down  [Fx 0.00, Fy -1.78]",
+    "Support reaction: 41.70 kN, pushes up  [Fx 0.00, Fy 41.70]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 1.78 kN"
+   ],
+   "fbd": "Free body diagram: A1",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "62647a07805a9986"
+ },
+ "stone: self-weight, joint R3": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "9 overloaded (drawn thick)",
+   "analysis-explainer": "Self-weight: the bridge's own weight only.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M3 (Road, compression): 77.39 kN, pushes R3 away from R2  [Fx 77.39, Fy 0.00]",
+    "M4 (Road, compression): 77.39 kN, pushes R3 away from R4  [Fx -77.39, Fy 0.00]",
+    "M17 (Stone, compression): 2.21 kN, pushes R3 away from B2  [Fx 0.00, Fy 2.21]",
+    "Applied load (self-weight): 2.21 kN, acts down  [Fx 0.00, Fy -2.21]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 2.21 kN"
+   ],
+   "fbd": "Free body diagram: R3",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "1bf19a2a100f785f"
+ },
+ "stone: self-weight, support A1, over M13": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "9 overloaded (drawn thick)",
+   "analysis-explainer": "Self-weight: the bridge's own weight only.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "M13: stretched 44.3 kN · can take 20.0 kN · 221% used",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M1 (Road, compression): 31.31 kN, pushes A1 away from R1  [Fx -31.31, Fy 0.00]",
+    "M13 (Stone, tension): 44.28 kN, pulls A1 toward B1  [Fx 31.31, Fy -31.31]",
+    "Applied load (self-weight): 1.78 kN, acts down  [Fx 0.00, Fy -1.78]",
+    "Support reaction: 33.09 kN, pushes up  [Fx 0.00, Fy 33.09]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 1.78 kN"
+   ],
+   "fbd": "Free body diagram: A1",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "f40c030df266bef2"
+ },
+ "stone: scaled": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.",
+   "analysis-mode-note": "Darkest is your hardest-working piece, even if it's safe.",
+   "analysis-scale": "Darkest = 100% of capacity",
+   "analysis-overloaded": "9 overloaded (drawn thick)",
+   "analysis-explainer": "Self-weight: the bridge's own weight only.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M1 (Road, compression): 31.31 kN, pushes A1 away from R1  [Fx -31.31, Fy 0.00]",
+    "M13 (Stone, tension): 44.28 kN, pulls A1 toward B1  [Fx 31.31, Fy -31.31]",
+    "Applied load (self-weight): 1.78 kN, acts down  [Fx 0.00, Fy -1.78]",
+    "Support reaction: 33.09 kN, pushes up  [Fx 0.00, Fy 33.09]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 1.78 kN"
+   ],
+   "fbd": "Free body diagram: A1",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "f40c030df266bef2"
+ },
+ "a train: envelope, joint R6": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "16 overloaded (drawn thick)",
+   "analysis-explainer": "Worst case: Train driven across in 0.1 m steps (541 positions) plus self-weight. Each member shows its most severe force over the whole crossing, and each soil anchor its load at that position. The train is drawn where the highest load occurs (front wheels 85% across): member M7 at 258% of its capacity.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M3 (Road, tension): 159.82 kN, pulls R6 toward R4  [Fx -159.82, Fy 0.00]",
+    "M4 (Road, tension): 217.20 kN, pulls R6 toward R8  [Fx 217.20, Fy 0.00]",
+    "M27 (Steel, compression): 81.18 kN, pushes R6 away from T6  [Fx 0.00, Fy -81.18]",
+    "M37 (Steel, tension): 103.44 kN, pulls R6 toward T4  [Fx -57.38, Fy 86.07]",
+    "Applied load (self-weight): 4.89 kN, acts down  [Fx 0.00, Fy -4.89]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 4.89 kN"
+   ],
+   "fbd": "Free body diagram: R6",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "8d566a29f83bb7ca"
+ },
+ "a train: envelope, support A2, over M6": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "16 overloaded (drawn thick)",
+   "analysis-explainer": "Worst case: Train driven across in 0.1 m steps (541 positions) plus self-weight. Each member shows its most severe force over the whole crossing, and each soil anchor its load at that position. The train is drawn where the highest load occurs (front wheels 85% across): member M7 at 258% of its capacity.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "M6: stretched 306.1 kN · can take 120.0 kN · 255% used",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M12 (Road, tension): 94.92 kN, pulls A2 toward R22  [Fx -94.92, Fy 0.00]",
+    "M24 (Steel, compression): 171.11 kN, pushes A2 away from T22  [Fx 94.92, Fy -142.37]",
+    "Applied load (self-weight): 2.53 kN, acts down  [Fx 0.00, Fy -2.53]",
+    "Support reaction: 144.91 kN, pushes up  [Fx 0.00, Fy 144.91]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 2.53 kN"
+   ],
+   "fbd": "Free body diagram: A2",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "ea7f4a47757666c6"
+ },
+ "a train: vehicle, joint R6": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "15 overloaded (drawn thick)",
+   "analysis-explainer": "Self-weight + Train with its front wheels 68% across.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "front wheels 68% across",
+   "fbd-row": [
+    "M3 (Road, tension): 170.82 kN, pulls R6 toward R4  [Fx -170.82, Fy 0.00]",
+    "M4 (Road, tension): 231.09 kN, pulls R6 toward R8  [Fx 231.09, Fy 0.00]",
+    "M27 (Steel, compression): 73.75 kN, pushes R6 away from T6  [Fx 0.00, Fy -73.75]",
+    "M37 (Steel, tension): 108.65 kN, pulls R6 toward T4  [Fx -60.27, Fy 90.40]",
+    "Applied load (self-weight + Train): 16.66 kN, acts down  [Fx 0.00, Fy -16.66]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 4.89 kN",
+    "Wagon 1, front axle: 11.77 kN"
+   ],
+   "fbd": "Free body diagram: R6",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "501cdc9ab77b6387"
+ },
+ "a train: vehicle, support A2, over M6": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "15 overloaded (drawn thick)",
+   "analysis-explainer": "Self-weight + Train with its front wheels 68% across.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "M6: stretched 299.3 kN · can take 120.0 kN · 249% used",
+   "vehicle-position-label": "front wheels 68% across",
+   "fbd-row": [
+    "M12 (Road, tension): 73.72 kN, pulls A2 toward R22  [Fx -73.72, Fy 0.00]",
+    "M24 (Steel, compression): 132.89 kN, pushes A2 away from T22  [Fx 73.72, Fy -110.57]",
+    "Applied load (self-weight): 2.53 kN, acts down  [Fx 0.00, Fy -2.53]",
+    "Support reaction: 113.11 kN, pushes up  [Fx 0.00, Fy 113.11]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 2.53 kN"
+   ],
+   "fbd": "Free body diagram: A2",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "e4909d82d508d9f4"
+ },
+ "a train: self-weight, joint R6": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Self-weight: the bridge's own weight only.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M3 (Road, tension): 53.00 kN, pulls R6 toward R4  [Fx -53.00, Fy 0.00]",
+    "M4 (Road, tension): 71.68 kN, pulls R6 toward R8  [Fx 71.68, Fy 0.00]",
+    "M27 (Steel, compression): 23.14 kN, pushes R6 away from T6  [Fx 0.00, Fy -23.14]",
+    "M37 (Steel, tension): 33.69 kN, pulls R6 toward T4  [Fx -18.69, Fy 28.03]",
+    "Applied load (self-weight): 4.89 kN, acts down  [Fx 0.00, Fy -4.89]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 4.89 kN"
+   ],
+   "fbd": "Free body diagram: R6",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "fc6c1dad3cce04dc"
+ },
+ "a train: self-weight, support A2, over M6": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Self-weight: the bridge's own weight only.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "M6: stretched 93.0 kN · can take 120.0 kN · 78% used",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M12 (Road, tension): 28.97 kN, pulls A2 toward R22  [Fx -28.97, Fy 0.00]",
+    "M24 (Steel, compression): 52.23 kN, pushes A2 away from T22  [Fx 28.97, Fy -43.46]",
+    "Applied load (self-weight): 2.53 kN, acts down  [Fx 0.00, Fy -2.53]",
+    "Support reaction: 45.99 kN, pushes up  [Fx 0.00, Fy 45.99]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 2.53 kN"
+   ],
+   "fbd": "Free body diagram: A2",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "afc58a119e0d3a7b"
+ },
+ "a train: scaled": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darkest is your hardest-working piece, even if it's safe.",
+   "analysis-scale": "Darkest = 78% of capacity",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Self-weight: the bridge's own weight only.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M12 (Road, tension): 28.97 kN, pulls A2 toward R22  [Fx -28.97, Fy 0.00]",
+    "M24 (Steel, compression): 52.23 kN, pushes A2 away from T22  [Fx 28.97, Fy -43.46]",
+    "Applied load (self-weight): 2.53 kN, acts down  [Fx 0.00, Fy -2.53]",
+    "Support reaction: 45.99 kN, pushes up  [Fx 0.00, Fy 45.99]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 2.53 kN"
+   ],
+   "fbd": "Free body diagram: A2",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "76ca6af2cdfcd2b1"
+ },
+ "cables: envelope, joint J1": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "2 overloaded (drawn thick)",
+   "analysis-explainer": "Worst case: Heavy truck driven across in 0.1 m steps (96 positions) plus self-weight. Each member shows its most severe force over the whole crossing, and each soil anchor its load at that position. The heavy truck is drawn where the highest load occurs (front wheels past the far bank, rear wheels 13% across): member M3 at 122% of its capacity.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M1 (Road, tension): 0.00 kN, carries no force  [Fx 0.00, Fy 0.00]",
+    "M2 (Road, tension): 0.00 kN, carries no force  [Fx 0.00, Fy 0.00]",
+    "M3 (Cable, tension): 364.90 kN, pulls J1 toward H1  [Fx -364.45, Fy 18.22]",
+    "M4 (Cable, tension): 364.90 kN, pulls J1 toward H2  [Fx 364.45, Fy 18.22]",
+    "Applied load (self-weight + Heavy truck): 36.44 kN, acts down  [Fx 0.00, Fy -36.44]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 3.34 kN",
+    "Heavy truck, middle axle: 26.49 kN",
+    "Heavy truck, rear axle: 6.62 kN"
+   ],
+   "fbd": "Free body diagram: J1",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "56377cb12578fc08"
+ },
+ "cables: envelope, support H1, over M3": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "2 overloaded (drawn thick)",
+   "analysis-explainer": "Worst case: Heavy truck driven across in 0.1 m steps (96 positions) plus self-weight. Each member shows its most severe force over the whole crossing, and each soil anchor its load at that position. The heavy truck is drawn where the highest load occurs (front wheels past the far bank, rear wheels 13% across): member M3 at 122% of its capacity.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "M3: stretched 364.9 kN · can take 300.0 kN · 122% used",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M3 (Cable, tension): 364.90 kN, pulls H1 toward J1  [Fx 364.45, Fy -18.22]",
+    "Applied load (self-weight): 0.20 kN, acts down  [Fx 0.00, Fy -0.20]",
+    "Support reaction: 364.91 kN, pushes to the left  [Fx -364.45, Fy 18.42]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 0.20 kN"
+   ],
+   "fbd": "Free body diagram: H1",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "f0b48baa3c9967da"
+ },
+ "cables: vehicle, joint J1": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Self-weight + Heavy truck with its front wheels 71% across.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "front wheels 71% across",
+   "fbd-row": [
+    "M1 (Road, tension): 0.00 kN, carries no force  [Fx 0.00, Fy 0.00]",
+    "M2 (Road, tension): 0.00 kN, carries no force  [Fx 0.00, Fy 0.00]",
+    "M3 (Cable, tension): 135.06 kN, pulls J1 toward H1  [Fx -134.89, Fy 6.74]",
+    "M4 (Cable, tension): 135.06 kN, pulls J1 toward H2  [Fx 134.89, Fy 6.74]",
+    "Applied load (self-weight + Heavy truck): 13.49 kN, acts down  [Fx 0.00, Fy -13.49]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 3.34 kN",
+    "Heavy truck, front axle: 10.15 kN"
+   ],
+   "fbd": "Free body diagram: J1",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "9f39646bcc37b57a"
+ },
+ "cables: vehicle, support H1, over M3": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Self-weight + Heavy truck with its front wheels 71% across.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "M3: stretched 135.1 kN · can take 300.0 kN · 45% used",
+   "vehicle-position-label": "front wheels 71% across",
+   "fbd-row": [
+    "M3 (Cable, tension): 135.06 kN, pulls H1 toward J1  [Fx 134.89, Fy -6.74]",
+    "Applied load (self-weight): 0.20 kN, acts down  [Fx 0.00, Fy -0.20]",
+    "Support reaction: 135.07 kN, pushes to the left  [Fx -134.89, Fy 6.94]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 0.20 kN"
+   ],
+   "fbd": "Free body diagram: H1",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "48e73fbec94adf53"
+ },
+ "cables: self-weight, joint J1": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Self-weight: the bridge's own weight only.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M1 (Road, tension): 0.00 kN, carries no force  [Fx 0.00, Fy 0.00]",
+    "M2 (Road, tension): 0.00 kN, carries no force  [Fx 0.00, Fy 0.00]",
+    "M3 (Cable, tension): 33.40 kN, pulls J1 toward H1  [Fx -33.36, Fy 1.67]",
+    "M4 (Cable, tension): 33.40 kN, pulls J1 toward H2  [Fx 33.36, Fy 1.67]",
+    "Applied load (self-weight): 3.34 kN, acts down  [Fx 0.00, Fy -3.34]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 3.34 kN"
+   ],
+   "fbd": "Free body diagram: J1",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "f9690b1bda767aa4"
+ },
+ "cables: self-weight, support H1, over M3": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darker means closer to breaking.",
+   "analysis-scale": "Darkest = 100% of capacity (fixed scale)",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Self-weight: the bridge's own weight only.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "M3: stretched 33.4 kN · can take 300.0 kN · 11% used",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M3 (Cable, tension): 33.40 kN, pulls H1 toward J1  [Fx 33.36, Fy -1.67]",
+    "Applied load (self-weight): 0.20 kN, acts down  [Fx 0.00, Fy -0.20]",
+    "Support reaction: 33.41 kN, pushes to the left  [Fx -33.36, Fy 1.86]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 0.20 kN"
+   ],
+   "fbd": "Free body diagram: H1",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "af5857ac226a811f"
+ },
+ "cables: scaled": {
+  "words": {
+   "analysis-legend": "Blue: being stretched · Red: being squeezed · Grey: loose",
+   "analysis-legend-stone": "",
+   "analysis-mode-note": "Darkest is your hardest-working piece, even if it's safe.",
+   "analysis-scale": "Darkest = 11% of capacity",
+   "analysis-overloaded": "",
+   "analysis-explainer": "Self-weight: the bridge's own weight only.",
+   "fbd-sum-x": "ΣFx = 0.00 kN",
+   "fbd-sum-y": "ΣFy = 0.00 kN",
+   "member-tooltip": "",
+   "vehicle-position-label": "",
+   "fbd-row": [
+    "M3 (Cable, tension): 33.40 kN, pulls H1 toward J1  [Fx 33.36, Fy -1.67]",
+    "Applied load (self-weight): 0.20 kN, acts down  [Fx 0.00, Fy -0.20]",
+    "Support reaction: 33.41 kN, pushes to the left  [Fx -33.36, Fy 1.86]"
+   ],
+   "fbd-load-part": [
+    "Self-weight: 0.20 kN"
+   ],
+   "fbd": "Free body diagram: H1",
+   "supports": [],
+   "cases": [
+    "Self-weight",
+    "Vehicle at position",
+    "Worst case"
+   ],
+   "modes": [
+    "Scaled",
+    "% of capacity"
+   ]
+  },
+  "numbers": "92d75cad600d8880"
+ }
+}

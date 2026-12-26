@@ -106,10 +106,14 @@ export class Builder {
   /** Asked after a tap places a member, with the design as it was before: true ends the chain there (the guide, AC-M19-18). */
   chainEnds: (before: Design) => boolean = () => false;
 
+  /** True in Force Analysis's first two views: a press that doesn't drag is for a piece, also beside a joint (M23, AC-M23-65). */
+  piecesFirst: () => boolean = () => false;
+
   /** True while wood mustn't cut the road (the guide, AC-M19-18). */
   keepRoad: () => boolean = () => false;
 
   private pressed: { jointId: string; start: Vec2 } | null = null;
+  private tapMember: string | null = null;
   /** A press with Erase on, which ends as a click or tap, or on a free joint as a hold. */
   private erasing: { at: PointerAt; joint: string | null; since: number } | null = null;
   private beforeErase: Tool = 'build';
@@ -160,6 +164,7 @@ export class Builder {
     this.cancelPlacement();
     this.drag = null;
     this.pressed = null;
+    this.tapMember = null;
     this.selection = null;
     this.emit();
   }
@@ -198,6 +203,7 @@ export class Builder {
     this.cancelPlacement();
     this.drag = null;
     this.pressed = null;
+    this.tapMember = null;
     if (tool === 'build') this.selection = null;
     this.emit();
   }
@@ -361,6 +367,7 @@ export class Builder {
 
   /** Esc: leave Erase; else cancel a drag, then a placement, then the selection. */
   cancel(): void {
+    this.tapMember = null;
     if (this.tool === 'erase') {
       this.setTool('erase');
       return;
@@ -381,6 +388,7 @@ export class Builder {
   // ---- pointer ----
 
   pointerDown(at: PointerAt): void {
+    this.tapMember = null;
     this.pointerType = at.pointerType ?? 'mouse';
     this.placedByPress = false;
     this.forget();
@@ -418,6 +426,8 @@ export class Builder {
 
   pointerUp(at?: PointerAt): void {
     if (at) this.pointer = { ...at };
+    if (!this.drag && this.tapMember && this.piecesFirst()) this.selection = { kind: 'member', id: this.tapMember };
+    this.tapMember = null;
     if (this.drag) {
       const { jointId, to } = this.drag;
       this.drag = null;
@@ -443,6 +453,7 @@ export class Builder {
 
   /** A second finger landed: drop any placement or drag in progress, editing nothing (AC-M12-12). */
   abort(): void {
+    this.tapMember = null;
     this.cancelPlacement();
     // The first finger's tap had already placed a member: a gesture means nothing is placed (AC-M13-24).
     if (this.placedByPress) {
@@ -556,6 +567,7 @@ export class Builder {
     if (joint) {
       this.selection = { kind: 'joint', id: joint.id };
       this.pressed = joint.anchor ? null : { jointId: joint.id, start: world };
+      if (this.piecesFirst()) this.tapMember = this.editor.memberNear(world, this.pickRadius(pxToWorld, pointerType));
       return;
     }
     const member = this.editor.memberNear(world, this.pickRadius(pxToWorld, pointerType));

@@ -21,7 +21,7 @@
 | 3 | Mirror was missed | Do they use it later without being told? |
 | 4 | Force Analysis is too much | Can they point to a problem and go back to change it? |
 | 5 | What is steel for? | Can they change one piece, and say what it costs them? |
-| 6 | Hints were missed | Do they find them, and stop when they've had enough? |
+| 6 | Hints were missed | Do they find them, and stop when they've had enough? After a hint from Help me fix it, do they notice there are more? |
 | 7 | The lower supports (level 4) | After "Max length", do they find a way to join them? |
 | 8 | Buying a pier (level 5) | Can they buy one, join it, sell it? |
 | 9 | Erasing by touch | On a real iPad, with Force Analysis open: one piece, then Undo |

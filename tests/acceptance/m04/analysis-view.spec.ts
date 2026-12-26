@@ -1,4 +1,5 @@
-// M19b1 revision, 2026-12-22: the member tooltip says "pulled" or "squeezed", not tension or compression (AC-M19-14).
+// Revised 2026-12-25 (M23, Force Analysis; the user agreed): "stretched", was "pulled" (AC-M23-69, 72).
+// M19b1 revision, 2026-12-22: the member tooltip says "stretched" or "squeezed", not tension or compression (AC-M19-14).
 // Revised 2026-12-08 for AC-M13-25: the unstable warning's text is the new wording (the warning is also shown first and hides the slider, legend, scale, explainer and toggles; tests/acceptance/m13/unstable-warning.spec.ts checks that).
 // M4 acceptance: the Force Analysis view (docs/acceptance/M04-force-analysis.md).
 import { expect, test, type Page } from '@playwright/test';
@@ -97,7 +98,7 @@ test('AC-M4-13: hovering a member shows its force, capacity and utilisation, mat
   expect(text).toContain(`${Math.abs(m.force).toFixed(1)} kN`);
   expect(text).toContain(`${m.capacity.toFixed(1)} kN`);
   expect(text).toContain(`${Math.round(m.utilisation * 100)}%`);
-  expect(text).toContain({ tension: 'pulled', compression: 'squeezed', slack: 'loose' }[m.state]); // M19b1 revision
+  expect(text).toContain({ tension: 'stretched', compression: 'squeezed', slack: 'loose' }[m.state]); // M19b1 revision
 
   await moveTo(page, { x: 3.5, y: 3.5 }); // empty space
   await expect(tip).toBeHidden();
@@ -106,7 +107,9 @@ test('AC-M4-13: hovering a member shows its force, capacity and utilisation, mat
 test('AC-M4-16: an unstable design says so, highlights free joints and shows no forces', async ({ page }) => {
   await open(page, 'm4-square');
   await byTestId(page, 'analysis-toggle').click();
-  await expect(byTestId(page, 'analysis-message')).toHaveText("This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.");
+  // M23 revision (AC-M23-70; the user agreed): the strip's own message.
+  await expect(byTestId(page, 'forces-title')).toHaveText('This bridge can move, so nothing can be measured yet');
+  await expect(byTestId(page, 'forces-text')).toHaveText('The 2 ringed joints are free to swing. Triangles stop a bridge from moving.');
   const a = await analysis(page);
   expect(a.stable).toBe(false);
   expect([...a.freeJoints].sort()).toEqual(['J1', 'J2']);
