@@ -1,4 +1,4 @@
-# S5: the monster (phase 1, slice D)
+# S5: the monster (between phase 1 slices C and D)
 
 **Draft for the user's approval · 2026-12-26.** *Revised 2026-12-26 after the main lane's review (8 points, of `fd556ae`).* Nothing here is approved yet; the user's answers to the first four questions are recorded at the end, and question 5 is open. Design: [monster/README.md](../design/sandbox-disasters/monster/README.md) (round 1, "Round 2" and "Round 3: the look"); the look handoff on `codex/monster-look-handoff` (`05df3d9`, `docs/design/sandbox-disasters/monster/shortlist/README.md`). Decisions: [decisions.md](../sandbox/decisions.md), the rows dated 2026-12-26 about the monster. Builds on [S3-disaster-engine.md](S3-disaster-engine.md) (done) and [S4-destroy-it.md](S4-destroy-it.md) (approved, not yet built).
 
