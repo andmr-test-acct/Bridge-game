@@ -1,7 +1,7 @@
-// One bridge in Destroy it (S4, AC-S4-03 and 04): it waits, shakes as often as you press, and ends once. The same bridge and presses
-// always give the same run. Nothing here is saved or scored. DOM-free.
+// One bridge in Destroy it (S4, AC-S4-03 and 04): it waits, takes a shake or the monster's visit (S5) as often as you press, and
+// ends once. The same bridge and presses always give the same run. Nothing here is saved or scored. DOM-free.
 import { positionsOf, type Design } from '../../core/design';
-import type { EventStrength } from '../../core/event-plan';
+import type { EventKind, EventStrength, MonsterLook } from '../../core/event-plan';
 import { roadLevel } from '../../core/ground';
 import { anchorsWithPiers, type LevelSpec } from '../../core/level';
 import { MATERIALS } from '../../core/materials';
@@ -9,8 +9,10 @@ import { hypot } from '../../core/trig';
 import { choiceVehicles, vehicleWord, type VehicleChoice } from '../../core/vehicles';
 import { createSimulation, levelRoad, type Simulation } from '../../physics/dynamic/simulation';
 import { createEvents, type SimEvents } from '../../physics/events/engine';
+import { MONSTER_SECONDS } from '../../physics/events/monster';
 import { EventHistory } from '../../replay/event-history';
 import type { ReplayFrame } from '../../replay/frame';
+import { monsterSpot, nextSpot } from '../../sandbox/monster-spot';
 import { failureLine } from '../../scoring/banner';
 
 export type Phase = 'ready' | 'shaking' | 'settling' | 'ended';
@@ -18,6 +20,8 @@ export type Ending = 'fell' | 'cut' | 'damaged' | 'held' | 'held-extreme';
 
 /** Presses this close to the last one don't count (frames). */
 const PRESS_GAP = 60;
+/** The monster takes no call until it has gone (frames). */
+const VISIT_FRAMES = MONSTER_SECONDS * 60;
 /** With no traffic, it has held this long after the shaking stops. */
 const HELD_FRAMES = 60;
 /** With traffic, a vehicle has this long after the shaking stops to cross. */
@@ -37,8 +41,20 @@ const DROPPED = 1;
 
 export class DisasterRun {
   phase: Phase = 'ready';
-  /** Of the last shake that counted. */
+  /** Of the last call that counted. */
   strength: EventStrength | null = null;
+  /** What the next call sets off. */
+  disaster: EventKind = 'quake';
+  /** The monster of the last call: null before one, and after an earthquake. */
+  look: MonsterLook | null = null;
+  /** The monster's spot (m): the last hit, until a call or a button moves it. `aiming`: you chose it, not the seed. */
+  aiming = false;
+  private at!: number;
+  private seed = 1;
+  /** The ring at the spot: a surprise, so hidden; the last hit, shown once the road is cut; or shown. */
+  private ring: 'surprise' | 'hit' | 'shown' = 'surprise';
+  /** Has the monster been called on this bridge? Until then no ring is earned. */
+  private called = false;
   traffic: boolean;
   /** What broke first: `name` is the sentence that says so, as after a test. */
   firstBreak: { frame: number; piece: string | null; anchor: string | null; name: string } | null = null;
@@ -48,16 +64,18 @@ export class DisasterRun {
   private events!: SimEvents;
   private readonly level: LevelSpec;
   private readonly road: Design['members'];
+  /** The road from bank to bank. */
+  readonly span: { start: { x: number; y: number }; end: { x: number; y: number } };
   private pressed!: number;
-  /** The frame the shaking stopped at, the frame the road was cut at and the frame of the last break. */
+  /** The frame the shaking (or the visit) stopped at, the frame the road was cut at and the frame of the last break. */
   private stopped!: number | null;
   private cut!: number | null;
   private broke!: number;
   private seen!: number;
   private home!: number;
-  /** Where every joint was before the first shake. */
+  /** Where every joint was before the first call. */
   private built!: Float64Array;
-  /** Each piece's highest share of its capacity while the ground shook, and when. */
+  /** Each piece's highest share of its capacity while the last disaster was acting, and when. */
   private peaks!: { share: number; frame: number }[];
   private highest!: number;
   /** The frames round the first break and round the closest call so far: the history drops its oldest, and these are for the replays. */
@@ -68,6 +86,8 @@ export class DisasterRun {
     this.level = { ...level, vehicles: choiceVehicles(vehicle) };
     this.road = design.members.filter((m) => MATERIALS[m.material].deck);
     this.traffic = traffic;
+    this.span = levelRoad(this.level)!;
+    this.at = monsterSpot(this.span, 1);
     this.start();
   }
 
@@ -85,24 +105,84 @@ export class DisasterRun {
     };
   }
 
-  /** The whole piece that came nearest to its limit while the ground shook. */
+  /** The whole piece that came nearest to its limit while the last disaster was acting. */
   get closest(): { frame: number; piece: string; share: number } | null {
     const whole = this.sim.members.map((piece, i) => ({ piece, ...this.peaks[i] })).filter((p) => p.share > 0 && !this.sim.member(p.piece).broken);
     return whole.length ? whole.reduce((a, b) => (b.share > a.share ? b : a)) : null;
   }
 
-  /** Shakes the bridge as it stands, damage and all, also after it has held. */
+  /** `at`, and whether the next call first moves it (`moves`) or the ring shows it now (`shown`). */
+  get spot(): { at: number; moves: boolean; shown: boolean; seed: number | null; aiming: boolean } {
+    const { at, aiming, ring, cut } = this;
+    const hit = !aiming && ring === 'hit';
+    const shown = this.disaster === 'monster' && (aiming || ring === 'shown' || (hit && cut !== null));
+    return { at, moves: hit && cut === null, shown, seed: aiming ? null : this.seed, aiming };
+  }
+
+  /** Is the monster still here? */
+  get visiting(): boolean {
+    return this.look !== null && this.frame - this.pressed < VISIT_FRAMES;
+  }
+
+  /** Would a call now be taken? */
+  get ready(): boolean {
+    return !(this.cut !== null && this.phase === 'ended') && !this.visiting && this.frame - this.pressed >= PRESS_GAP;
+  }
+
+  choose(disaster: EventKind): void {
+    this.disaster = disaster;
+  }
+
   shake(strength: EventStrength): void {
-    if (this.cut !== null && this.phase === 'ended' || this.frame - this.pressed < PRESS_GAP) return;
+    this.choose('quake');
+    this.call(strength);
+  }
+
+  /** Sets off the chosen disaster on the bridge as it stands, damage and all, also after it has held. `keep` holds the spot. */
+  call(strength: EventStrength, keep = false): void {
+    if (!this.ready) return;
+    const monster = this.disaster === 'monster';
+    if (monster && !keep && this.spot.moves) this.move();
+    // The closest call is the last disaster's: only earthquake after earthquake adds up (S4).
+    if (monster || this.look) this.forget();
     this.pressed = this.frame;
     this.strength = strength;
     this.phase = 'shaking';
     this.ending = this.stopped = null;
-    this.events.command({ type: 'shake', strength });
+    this.look = monster ? (strength === 'extreme' ? 'rift' : 'rumble') : null;
+    if (monster) {
+      this.ring = 'hit';
+      this.called = true;
+      this.events.command({ type: 'thump', strength, aim: this.at });
+    } else this.events.command({ type: 'shake', strength });
     if (this.cut === null && !this.joined()) this.cut = this.frame;
   }
 
-  /** One 1/60 s frame. Nothing moves before the first shake or after the end. */
+  /** Your own spot, to the half metre. */
+  aim(x: number): void {
+    const { start, end } = this.span;
+    this.at = Math.round(Math.min(end.x, Math.max(start.x, x)) * 2) / 2;
+    this.aiming = true;
+  }
+
+  /** A surprise again. */
+  aimOff(): void {
+    this.aiming = false;
+    this.move();
+    this.ring = 'surprise';
+  }
+
+  newSpot(): void {
+    this.move();
+    this.ring = 'shown';
+  }
+
+  /** The same bridge built again after Edit: your disaster and spot stay, and a ring you've earned shows. */
+  carry({ disaster, at, seed, aiming, called }: DisasterRun): void {
+    Object.assign(this, { disaster, at, seed, aiming, called, ring: called ? 'shown' : 'surprise' });
+  }
+
+  /** One 1/60 s frame. Nothing moves before the first call or after the end. */
   step(): void {
     if (this.phase === 'ready' || this.phase === 'ended') return;
     const { sim } = this;
@@ -140,18 +220,21 @@ export class DisasterRun {
 
     if (this.cut === null && !this.joined()) this.cut = frame;
     if (this.cut !== null) {
-      if (frame - Math.max(this.cut, this.broke) > QUIET_FRAMES || frame - this.cut >= FALL_FRAMES) this.end(this.fell() ? 'fell' : 'cut');
+      // Never before the monster has gone, so all three thumps are seen.
+      if (!this.visiting && (frame - Math.max(this.cut, this.broke) > QUIET_FRAMES || frame - this.cut >= FALL_FRAMES)) this.end(this.fell() ? 'fell' : 'cut');
     } else if (this.stopped !== null) {
       const since = frame - this.stopped;
       if (this.traffic ? crossed : since >= HELD_FRAMES) {
         const { broken, loose } = this.tally;
-        this.end(broken || loose ? 'damaged' : this.traffic && this.strength === 'extreme' ? 'held-extreme' : 'held');
+        // The monster hits an empty road just as hard, so its Extreme counts with traffic off; a quake's doesn't.
+        this.end(broken || loose ? 'damaged' : this.strength === 'extreme' && (this.look || this.traffic) ? 'held-extreme' : 'held');
       } else if (since >= CROSSING_FRAMES) this.end('cut');
     }
   }
 
-  /** The whole bridge again, waiting. The strength stays. */
+  /** The whole bridge again, waiting. The strength, the disaster and the spot stay, and the ring shows where it hit. */
   putBack(): void {
+    if (this.called) this.ring = 'shown';
     this.phase = 'ready';
     this.firstBreak = this.ending = null;
     this.start();
@@ -170,18 +253,31 @@ export class DisasterRun {
   }
 
   private start(): void {
-    // The plan's own shake never comes: the first press starts the first one, with the plan's seed.
+    // The plan's own shake never comes: the first press starts the first disaster, a shake with the plan's seed or a visit.
     this.events = createEvents({ version: 1, kind: 'quake', strength: this.strength ?? 'severe', startFrame: Infinity, seed: 1 });
     this.events.traffic.repeat = true;
     this.sim = createSimulation(this.level, this.design, { events: this.events, ...(this.traffic ? {} : { vehicles: [] }) });
     this.history = new EventHistory(this.sim);
     this.built = this.history.frames[0].joints;
     this.pressed = this.broke = -Infinity;
-    this.stopped = this.cut = null;
-    this.seen = this.home = this.highest = 0;
+    this.stopped = this.cut = this.look = null;
+    this.seen = this.home = 0;
     this.breakClip = [];
+    this.forget();
+  }
+
+  private forget(): void {
+    this.highest = 0;
     this.closeClip = [];
     this.peaks = this.sim.members.map(() => ({ share: 0, frame: 0 }));
+  }
+
+  private move(): void {
+    let next = nextSpot(this.span, this.seed);
+    // After aiming, the next seed's spot can be where you aimed.
+    if (next.at === this.at) next = nextSpot(this.span, next.seed);
+    this.seed = next.seed;
+    this.at = next.at;
   }
 
   private end(ending: Ending): void {
@@ -203,9 +299,7 @@ export class DisasterRun {
 
   /** Does whole road still run from one bank to the other? */
   private joined(): boolean {
-    const { sim } = this;
-    const ends = levelRoad(this.level);
-    if (!ends) return false;
+    const { sim, span: ends } = this;
     const near = (id: string, end: { x: number; y: number }) => {
       const p = sim.position(id);
       return hypot(p.x - end.x, p.y - end.y) <= JOINED;

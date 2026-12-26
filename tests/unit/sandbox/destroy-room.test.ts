@@ -211,3 +211,66 @@ describe('choosing a bridge', () => {
     expect(game.sandboxMessage).toBeTruthy();
   });
 });
+
+describe('the monster (S5)', () => {
+  const monster = () => {
+    const opened = open();
+    opened.room().run.choose('monster');
+    return opened;
+  };
+
+  it('keeps your disaster and the spot through Edit, and shows the ring you earned', () => {
+    const { game } = monster();
+    const room = finish(game, 'strong');
+    room.edit();
+    room.back();
+    expect(room.run).toMatchObject({ disaster: 'monster', frame: 0, look: null });
+    expect(room.run.spot).toEqual({ at: 7, moves: false, shown: true, seed: 1, aiming: false });
+  });
+
+  it('shows no ring after Edit when the monster has never come, and keeps your aim', () => {
+    const { room } = monster();
+    room().edit();
+    room().back();
+    expect(room().run.spot.shown).toBe(false);
+    room().run.aim(3.2);
+    room().edit();
+    room().back();
+    expect(room().run.spot).toMatchObject({ at: 3, shown: true, aiming: true });
+  });
+
+  it('takes no call during a visit, from the dock or from Edit', () => {
+    const { game, room } = monster();
+    room().shake('strong');
+    room().step(90);
+    room().shake('extreme');
+    expect(room()).toMatchObject({ chosen: 'strong' });
+    expect(room().run).toMatchObject({ frame: 90, look: 'rumble' });
+    room().edit();
+    game.startTest();
+    expect([game.screen, room().run.frame]).toEqual(['build', 90]);
+    room().back();
+    game.destroy!.edit();
+    game.startTest();
+    expect(room().run).toMatchObject({ frame: 0, phase: 'shaking', look: 'rumble' });
+  });
+
+  it('a card’s Try button calls the same disaster at the same spot, whatever was chosen since', () => {
+    const { game } = monster();
+    const room = finish(game, 'strong');
+    room.run.choose('quake');
+    room.again('severe');
+    room.step(1);
+    expect(room.run).toMatchObject({ disaster: 'monster', strength: 'severe' });
+    expect(room.run.spot.at).toBe(7);
+  });
+
+  it('keeps the monster, and starts the spot again, on another bridge', () => {
+    const { game, room } = monster();
+    finish(game, 'strong');
+    room().shake('strong'); // moves on to the next spot
+    room().choose(null);
+    expect(room().run.disaster).toBe('monster');
+    expect(room().run.spot).toEqual({ at: 7, moves: false, shown: false, seed: 1, aiming: false });
+  });
+});

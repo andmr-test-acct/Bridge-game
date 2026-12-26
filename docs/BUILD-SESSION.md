@@ -1,11 +1,12 @@
 # Build sessions: how the work is split
 
-## S5 PR B, the monster in Destroy it: not started; handed over 2026-12-26 to a new chat (the user's choice, to save tokens)
+## S5 PR B, the monster in Destroy it: being built on `claude/s5-build-a` (2026-12-26), on `main` f0fa01d8 (PR A merged)
 - **What:** AC-S5-04, 05 and 08 to 12, in `docs/acceptance/S5-monster.md`. Start on `claude/s5-build-a` once PR A (#144) has merged: merge `main` in, don't rebase. Report to the sandbox coordinator after each slice (SHA, size, counts, failures).
-- **Not started:** no PR B code exists. The PR B tests have been read, not run against a build; nothing looked wrong in them.
+- **Done:** slice 1 (AC-S5-04, 05's logic): `s4.patch`, `src/sandbox/monster-spot.ts`, the spot and the visit in `disaster-run.ts`; `destroy-room.ts` carries the disaster and spot through Edit, takes no call during a visit, and a card's Try button (`again()`) keeps the spot. The room's method is still `shake()`.
+- **Size after slice 1:** 510,163, +1,779 on `main`'s 508,384, so **5,745 left**.
+- **Edit during a visit** (the coordinator: build it as the approved test says, 2026-12-26): "Call it!" stays not pressable there until you go Back to Destroy it.
 - **Slices:** (1) `s4.patch`, the spot and the run (04, 05); (2) dock, chooser, Aim, ring and New spot (08, 09); (3) Rumble and Rift (10); (4) cards, confetti, Edit, access and layouts (11, 12).
-- **`tests/s5-updates/s4.patch`** applied cleanly (`git apply --check`) at 336cf4e. Check again after the merge; it goes in its own commit.
-- **Size:** 7,524 bytes left of the 8,500 (AC-S5-13). The round 3 trial was 8,135 in all and PR A used 976, so about 360 may be spare, before New spot (about 150) and the smoother arm. **No squeezing and no cut details:** if it's over, stop and send the coordinator the figure; any raise goes to the user. Measure each slice: `sh tests/acceptance/s05/compare-size.sh <A base> <A head>`.
+- **Size:** 7,524 bytes for PR B of the 8,500 (AC-S5-13). **No squeezing and no cut details:** if it's over, stop and send the coordinator the figure; any raise goes to the user. Measure each slice: `sh tests/acceptance/s05/compare-size.sh <A base> <A head>`.
 - **The main lane agreed to four shared files, on conditions** (they read these changes before the merge):
   - `src/ui/toolbar.ts` (`setLabel(testStart, …)`): change it only when `game.destroy` is set; the campaign's and Free build's button, icon and title stay. Same place and size, words fit at 1024 × 768 touch, not pressable during a visit, and its words don't change then. Re-run AC-M23-77 to 91.
   - `src/render/design-renderer.ts`: with no monster, draw nothing extra and leave no canvas state changed (save and restore round each hook). The monster's code stays in `src/render/monster.ts`. Keep today's frame limits with it on screen, honour Reduce Motion, and use the existing first-break outline.

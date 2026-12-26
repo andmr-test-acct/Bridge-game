@@ -132,7 +132,7 @@ export function mountDestroy(root: HTMLElement, game: Game) {
     const { ending, strength } = run;
     const next: EventStrength | null = ending === 'damaged' ? (strength === 'extreme' ? null : 'extreme') : strength === 'strong' ? 'severe' : strength === 'severe' ? 'extreme' : null;
     const restore = act('restore', W.restore, (r) => r.putBack());
-    const stronger = next && act('stronger', W.stronger(next), (r) => r.shake(next));
+    const stronger = next && act('stronger', W.stronger(next), (r) => r.again(next));
     const watch = act('watch', ending === 'fell' || ending === 'cut' ? W.watch : W.watchClosest, (r) => r.watch());
     const edit = act('edit', W.edit, (r) => r.edit());
     const why = run.firstBreak && act('why', W.why, (r) => r.why());
