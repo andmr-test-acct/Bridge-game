@@ -25,3 +25,8 @@ Phase 1's share is 30,000 (measured 26,074, plus about 1,000 for door pictures a
 - The monster's design round: its target, its default aim, and evidence that it works on the starter and on survivors.
 - In C's criteria: whether the flag's small confetti also plays (the main lane suggests only the big one).
 - A real-iPad opening-time check at phase 1's play-test (decided earlier).
+
+## Changes, 2026-12-26 (the user)
+- **E (S7) is split in two, so the campaign link isn't lost:** **S7a**, the sandbox part (Save a copy; ask before leaving an edited copy), before the play-test; **S7b**, "Try it in the sandbox" on the campaign's victory screen, after the play-test.
+- **Added before the play-test:** S8, a monster truck (sandbox only); S9, rock fall with a meteor as its Extreme; S10, the snowstorm (deferrable if the rest takes long).
+- **Size:** a limit raise, decided with the main lane from measured trials.
