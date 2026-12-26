@@ -6,6 +6,7 @@ import { readOnly } from '../../sandbox/save-index';
 import type { Entry, Result } from '../../sandbox/store';
 import { button, el } from '../dom';
 import { setText } from '../set-text';
+import { DESTROY_WORDS } from '../../learning/destroy-words';
 import { sandboxHistory } from './history';
 import './remixes.css';
 
@@ -24,7 +25,8 @@ const starts = {
 
 const changedAt = (save: Entry) => save.name === undefined ? -Infinity : Date.parse(save.updatedAt);
 
-export function mountRemixes(root: HTMLElement, game: Game) {
+/** `closeLayer` goes one layer back in Destroy it, and says whether it's still open. */
+export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => boolean = () => false) {
   const { sandboxStore: store, campaignView: view } = game;
   const screen = el('section', { class: 'screen sandbox', 'aria-labelledby': 'sandbox-heading' });
   const panel = el('dialog', { class: 'remixes' });
@@ -37,8 +39,10 @@ export function mountRemixes(root: HTMLElement, game: Game) {
   const remix = action('Remix a level', choose);
   const eligibility = el('p', { id: 'remix-eligibility' });
   remix.setAttribute('aria-describedby', eligibility.id);
+  const destroy = button('sandbox-destroy', 'Destroy it', () => game.navigate('destroy', { kind: 'sandbox-copy' }));
+  destroy.append(' ', el('span', {}, DESTROY_WORDS.entry));
   choices.append(
-    free, remix,
+    free, remix, destroy,
     el('p', {}, 'Open your last bridge or start on an empty site. Unlimited spending.'),
     eligibility,
   );
@@ -51,7 +55,7 @@ export function mountRemixes(root: HTMLElement, game: Game) {
   let shown = game.screen;
   const rowAction = (id: string, selector = '') => list.querySelector<HTMLButtonElement>(
     `[data-save-id="${CSS.escape(id)}"] button${selector}`);
-  const navigation = sandboxHistory(game, () => caller && chooser ? 2 : panel.open ? 1 : 0, dismiss);
+  const navigation = sandboxHistory(game, () => caller && chooser ? 2 : panel.open ? 1 : 0, dismiss, closeLayer);
 
   function cancel() {
     if (game.screen !== 'sandbox') return;
@@ -259,7 +263,7 @@ export function mountRemixes(root: HTMLElement, game: Game) {
           refresh();
           list.scrollTop = 0;
           const target = shown === 'build' && game.place.kind === 'sandbox-save' ? rowAction(game.place.saveId, '.primary') : free;
-          (target ?? free).focus();
+          (shown === 'destroy' ? destroy : target ?? free).focus();
         } else if (shown === 'sandbox') {
           warn('');
           close();

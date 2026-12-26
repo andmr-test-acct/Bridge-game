@@ -2,6 +2,7 @@
 // of the M3 test contract (docs/acceptance/M03-builder.md).
 import { MATERIAL_IDS, MATERIALS } from '../core/materials';
 import { VEHICLE_CHOICES, isVehicleChoice, vehicleChoiceLabel } from '../core/vehicles';
+import { DESTROY_WORDS as W } from '../learning/destroy-words';
 import { inSandbox, type Game } from '../game';
 import { HINT_COUNT, NO_HINTS_TITLE, hintButtonLabel, hintButtonTitle } from '../learning/hints';
 import { forPointer, WORDS } from '../learning/intros';
@@ -88,7 +89,6 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const redo = iconise(button('redo', 'Redo', () => b().redo()), ICON_PX.toolbar);
   redo.title = 'Redo (Ctrl+Y or Ctrl+Shift+Z)';
   const testStart = iconise(button('test-start', 'Test', () => game.startTest()), ICON_PX.toolbar);
-  testStart.title = 'Test (T): drive the vehicles across and see if the bridge holds';
   testStart.classList.add('primary');
   // Sandbox only: which vehicle crosses (AC-M5-20).
   const vehicle = el('select', { 'data-testid': 'vehicle-picker', 'aria-label': 'Vehicle' });
@@ -236,6 +236,10 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       }
     }
     levelsBtn.hidden = game.place.kind === 'custom';
+    // In Destroy it's Edit (S4): the same button, in the same place. The longer words take its icon's room.
+    setLabel(testStart, game.destroy ? W.shake : 'Test');
+    testStart.querySelector('svg')!.style.display = game.destroy ? 'none' : '';
+    testStart.title = game.destroy ? '' : 'Test (T): drive the vehicles across and see if the bridge holds';
     setLabel(levelsBtn, inSandbox(game.place) ? 'Menu' : 'Levels');
     levelsBtn.disabled = testing;
     toolBuild.setAttribute('aria-pressed', String(builder.tool === 'build'));
@@ -342,7 +346,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     announce.update(game.tool.changeNumber, game.tool.saidChange);
     const model = hudModel({ cost: game.editor.cost(), budget: level.budget, members: game.editor.design.members.length });
     setText(left, model.left);
-    const named = game.place.kind === 'sandbox-save';
+    const named = !!game.destroy || game.place.kind === 'sandbox-save';
     limit.hidden = meter.hidden = words.hidden = named;
     left.hidden = model.overBudget;
     setText(over, model.over);
