@@ -123,6 +123,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | The user | **`tests/support/hook-m14b.ts` may add `'monster-truck'` to `VehicleType` and `'bolt'` to the pattern kinds** (types only, dated), for the S8 build |
 | 2026-12-26 | The user (in the main coordinator's chat, as the main lane reports) | **S8 framing: the train keeps today's framing** (zooming out for it made the bridge tiny); every other chosen vehicle frames to fit. Sandbox framing to be revisited after S9 |
 | 2026-12-26 | The user (in the main coordinator's chat, as the main lane reports) | **S8 framing: the two-truck convoy is framed by its first truck only** (as close as one truck; the second may start off screen), in sandbox Build, Test and replay; Destroy it and campaign framing unchanged. A dated note goes in S8's criteria (in the S8 build, with the train's) |
+| 2026-12-26 | The user | **andmr-test-acct/Bridge-game#148 (S7a tests) merged** on a full pass, `ebe7913` |
 
 ## Still open
 - Nothing to decide now.
@@ -136,3 +137,4 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 - **Size tightening pass** (after S9 or S10, the user's rule of 2026-12-26) (the user, 2026-12-26): after phase 1's play-test, tighten S4 (built at +20,349; the build chat estimated 3,000 to 4,000 can be saved) and the rest of phase 1.
 - **Tune each disaster's strengths** (the user, 2026-12-26): the starter falls at Severe and only the strongest bridges survive Extreme, measured across all levels' bridges. Starting with the monster's Extreme.
 - **"Extreme Engineer" badge** (the user, 2026-12-25): if a level's bridge survives an Extreme earthquake, you earn an "Extreme Engineer" badge for that level. Notes: it's an earned reward, so it belongs with survival challenges (Survive it, or quakes back on campaign levels), not unscored Destroy it; the main lane owns badges and M17's "More to try" list, which was made ready for earthquakes to join; needs the main lane's agreement, and a way to stop it being earned by luck of when you press (Extreme is not always harder; see `round-2/destroy-evidence.md`).
+- **CI group f is near its 30-minute limit** (M5, M11, M13, M23): 19 minutes on andmr-test-acct/Bridge-game#146, 24 on #148. With the other CI work, after S9 or S10, or sooner if a run times out (main lane).
