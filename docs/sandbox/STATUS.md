@@ -1,35 +1,46 @@
-# Sandbox handoff · S8 tests · review 1 follow-up
+# Sandbox handoff · S8 tests · second picker-width revision
 
 26 December 2026 · `codex/s8-tests` · ready for Claude to review the branch tip. The final commit updates only this report. No PR or implementation. The [S6 handoff](https://github.com/andmr-test-acct/Bridge-game/blob/42b57b534c3b052db84ee9f09a2e914785b4db25/docs/sandbox/STATUS.md) remains available at the merged main revision.
 
 | Revision | SHA |
 | --- | --- |
 | Reviewed S8 tip | `74a70c4b48c45ac6104b3d644f96d89aabf52431` |
-| Approved [criteria](../acceptance/S8-monster-truck.md) source | `cd5a57f64ac934f31061211b4779c6d869907f18` |
+| First revision of [criteria](../acceptance/S8-monster-truck.md) source | `cd5a57f64ac934f31061211b4779c6d869907f18` |
 | Criteria copied unchanged, alone | `8896b8faeea74688855531b6dcb9607f6214d8a2` |
 | Main with S4, toolbar and S6 tests | `42b57b534c3b052db84ee9f09a2e914785b4db25` |
 | Merge keeping S4 and S6 in g, S5 in h and planned S8 in i | `8c89da2a4e5a44c4f57a8f63b80bd884183c31b4` |
 | Picker checks and earlier-test patch | `7d720ddf95d94329f16d1e6401602aa27f563bfd` |
-| [Tested S8 revision](../../tests/acceptance/s08/) including M23 wording digests | `c5715d865ad7ff1d409ec411290abce06ee624d1` |
+| [Previous S8 revision](../../tests/acceptance/s08/) including M23 wording digests | `c5715d865ad7ff1d409ec411290abce06ee624d1` |
+
+## AC-S8-04 · second revision
+
+The approved [criteria](../acceptance/S8-monster-truck.md) from `6a42ede7b5cc152b3fa6d0b97c16b9453b99f129` were copied unchanged in `a5ff011cee3783b72f918acaa07289ed78bbd828` alone. The [fit test](../../tests/acceptance/s08/picker.spec.ts) changed only its two expected widths. Tested local `c83474e4cfc5b862f28940ee18219d2a36e4927b` and verified the identical tree on GitHub at `c3839dcedeceea9de71551505014f18cefd77948`.
+
+| Command | Run | Passed | Failed | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| `npx playwright test tests/acceptance/s08/ --project acceptance` | 14 | 1 | 13 | 0 |
+| `npm run lint` | 1 | 1 | 0 | 0 |
+
+The campaign picker guard passed. All 13 failures reached assertions. Eight cases expected the missing truck after Heavy truck, four reported the width and label failures below, and the single-file check expected the truck ID. The game and styles are unchanged. The build still needs to verify the new widths in play, including on a real iPad.
 
 ## Findings for the build
 
 **Both Destroy it tests reach the real S4 Edit picker.** The saved bridge opens from the shelf. The starter opens in its own test. Both fail “Heavy truck followed by Monster truck”. Expected slot four to be `monster-truck`, “Monster truck (8.2 t)”. Received `truck-convoy`, “Two trucks (convoy)”. The tests cannot yet exercise saving the truck, reopening after reload, or Shake it traffic and framing.
 
-**The two approved widths alone still clip text in Chromium.** The tests require exactly 152 px on touch and 168 px on laptop and only the full label. For each actual selection they check the native selected text box, all control and HUD positions, overlaps, toolbar bounds and unchanged height. The test uses Chromium's DevTools protocol for the selected text inside the real select. The outer control's scroll width can hide clipping. The font is DejaVu Sans, the clock is fake and DPR is 1.
+**Use 172 px on touch and 190 px on laptops** with the full label “Monster truck (8.2 t)”. Each fit case measures the selected text inside the real Chromium control with DejaVu Sans, the fake clock and DPR 1.
 
-| View | Current outer / text width | Required outer width | Text space at required width | Full label needs | Bar height |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 1024 × 768 touch | 102 / 72 | 152 | 122 | 141 | 104 |
-| 1180 × 820 touch | 102 / 72 | 152 | 122 | 141 | 104 |
-| 1280 × 720 | 112 / 76 | 168 | 132 | 153 | 84 |
-| 1366 × 768 | 112 / 76 | 168 | 132 | 153 | 84 |
+| View | Expected picker width | Actual width | Bar height |
+| --- | ---: | ---: | ---: |
+| 1024 × 768 touch | 172 | 102 | 104 |
+| 1180 × 820 touch | 172 | 102 | 104 |
+| 1280 × 720 | 190 | 112 | 84 |
+| 1366 × 768 | 190 | 112 | 84 |
 
-All dimensions are CSS pixels. On main, Truck, Heavy truck, Two trucks and Train clip. In a separate browser probe on the same toolbar, setting only the approved width inline and temporarily inserting the full label left it 19 px short on touch and 21 px short on laptops. Heavy truck and Two trucks still clipped as well. No repository CSS changes. The build should check the font, padding and native arrow allowance with the main lane while keeping the approved width and wording. Repeat AC-M23-77 through 91 and full CI for the core table.
+All dimensions are CSS pixels. Truck, Heavy truck, Two trucks and Train still clip at the current widths. No overlap, movement or bar-height assertion failed. Repeat AC-M23-77 through 91 and full CI for the core table during the build.
 
 The [earlier-test patch](../../tests/s8-updates/README.md) still applies cleanly. The M5 option list, core label assertion and browser tests now require the full label. Apply the patch in a separate build commit and remove its folder. The build owns the vehicle unit expectations. Recheck the player pane's Compare drawing and replay-start framing flagged in review 1. Share the smallest-scale compressed DPR 2 screenshot before finishing the build. [AC-S8-07](../../tests/acceptance/s08/manual.md) remains a checklist only.
 
-## Verification
+## Previous verification · first revision
 
 The GitHub connector published the commits with verified matching trees. S8 ran again on c5715d86. The CI-mode regression and repository commands used local `60c66a5619faec63a19d23ff996a158b56d6b96f`, the same tree as 7d720ddf. The subsequent change affects only the planned S8 campaign test and its baseline. The first logic run on that earlier tree had 16 passes and 18 failures. Five complete-level digests differed after the merge. Comparing the five JSON files to 15fd375a verified the only changes were M23 wording using “stretched”. The follow-up refreshed those five expectations, preserving every scenario hash, vehicle, look and both fingerprint files. All campaign guards now pass.
 
@@ -49,7 +60,7 @@ CI mode finished in 26m 25s. M5 passed 48 logic and 17 browser tests, M14 passed
 
 Single checks count command exits. Both size archives were 507,408 bytes, growth 0 of 1,500 with an overall cap of 531,000. The separate inclusion assertion fails until the game contains the truck. Chromium 153 came from @sparticuz/chromium with local fontconfig selecting DejaVu Sans. The local tsx launcher used node --import tsx because the CLI socket was denied. Neither workaround changes tracked files.
 
-## Assertion evidence
+## Previous assertion evidence · first revision
 
 All tests collected. Repeated failures are grouped below.
 
