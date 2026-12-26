@@ -371,7 +371,7 @@ Criteria: `docs/acceptance/M23-toolbar.md` (approved 2026-12-25). Every new test
 | AC-M23-77, 79: new places | `m13/layout`, `m14/chrome-fit`, `m19/toolbar-fit` †, `m20/toolbar-fit`, `toolbar-places`, `m22/sandbox-look` †, `m23/s2-help`, `s01/ui-layout` | The order; the budget in row 1; the sandbox's picker before Speed. `m19/toolbar-fit` no longer compares with where things were on `main` |
 | AC-M23-78: the light look | `m14/chrome-buttons` †, `chrome-fit`, `chrome-icons` (both) †, `m20/toolbar-look`, `test-bar-controls` †, `support/toolbar`, `support/toolbar-labels` | No outline, lip or tint in the toolbar; eight more icons; words under the icon on the iPad; the tick may cross its button's corner; "Normal" |
 | AC-M23-80: prices | `m20/toolbar-places`, `m22/sandbox-look` | A price follows the material's name |
-| AC-M23-82: Mirror's turn | `m23/s2-finding` | Two pieces there mirror each other, so Mirror counts as used |
+| AC-M23-82: Mirror's turn | `m23/s2-finding`, `s1-build` | Two pieces in each mirror each other, so Mirror counts as used |
 | AC-M23-84, 85: the card | `m23/fix-build` | At the bottom, and it may have Select a piece |
 | AC-M23-87: "Over by" | `unit/ui/hud`, `m03/materials-hud` †, `m13/layout`, `m20/hud-model`, `budget`, `support/toolbar`, `m23/clear-placing` (both) | The words; no "8 px under Test" |
 | AC-M23-88: "4 left" | `m08/confirm`, `hints` †, `m14/hints-show`, `chrome-fit` †, `m19/hint-rail` †, `m20/toolbar-fit`, `m23/clear-hints`, `fix-build` | "Hint" and "4 left", not "Hint (4 left)" |
@@ -399,7 +399,7 @@ Criteria: `docs/acceptance/M23-toolbar.md` (approved 2026-12-25). Every new test
 
 ### Checked 2026-12-25 and 26
 - **On the base** (3deb568 with Force Analysis's rough version) all 115 new tests fail, 34 logic and 81 browser, each because the feature is missing.
-- **On the rough version** (`rough-h-plus.patch`, with only a test ID added) 50 of the 76 browser tests pass. The 30 logic tests fail there, because it keeps all this in the page and hasn't the contract.
-- **On an extended throwaway** (the contract and the gaps filled in; not pushed) all 30 logic tests pass and 75 browser tests. The other is size.
-- **Earlier tests:** all 1,248 browser tests and the logic tests ran on the rough version without the patch. The changed files were then run on the throwaway with it: all pass but `m20/test-bar` (the title moves 5 to 9 px when a test starts, not tried further). The whole suite wasn't run again with the patch, nor on 0e7ff73.
+- **On the rough version** (`rough-h-plus.patch`, with only a test ID added) 47 of the 81 browser tests pass. The 34 logic tests fail there, because it keeps all this in the page and hasn't the contract.
+- **On an extended throwaway** (the contract and the gaps filled in; not pushed) all 34 logic tests pass and 80 browser tests. The other is size.
+- **Earlier tests:** the whole suite ran on the throwaway with the patch: 3,443 unit, integration and logic tests, and 1,329 browser and end-to-end tests. All pass but the 27 size tests (it's 483,497 bytes, against 470,000 there), and five that passed after a fix each: `m23/s1-build`, now in the patch, and `m20/hint-height`, four tests: the hint count's own margin made the panel 5 px too tall, so it needs none. The whole suite wasn't run again after those two fixes, nor on 0e7ff73.
 - **Not checked:** a real iPad, a real screen reader, CI's times. The 13-level tests of the card (`toolbar-card.spec`) are the slowest.

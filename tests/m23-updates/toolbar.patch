@@ -1076,6 +1076,19 @@ index 9f3c58d..5f0a326 100644
      }
      await expect(byTestId(page, 'member-tooltip')).toBeHidden();
    });
+diff --git a/tests/acceptance/m23/s1-build.test.ts b/tests/acceptance/m23/s1-build.test.ts
+index 32dc782..c274473 100644
+--- a/tests/acceptance/m23/s1-build.test.ts
++++ b/tests/acceptance/m23/s1-build.test.ts
+@@ -244,6 +244,8 @@ describe('AC-M23-09: the discovery', () => {
+ 
+   it('AC-M23-09: another message, or the Level 1 guide, makes it wait for the next piece', () => {
+     const { game } = quiet();
++    // M23 revision (AC-M23-17, 82): the two pieces mirror each other. Mirror has been used, so its introduction stays away.
++    for (let i = 0; i < 2; i++) game.builder.toggleMirror();
+     game.builder.say('Something else.');
+     piece(game, ...LOW);
+     expect(game.discovery, 'a message is showing').toBeNull();
 diff --git a/tests/acceptance/m23/s2-finding.test.ts b/tests/acceptance/m23/s2-finding.test.ts
 index e34a01e..c62f600 100644
 --- a/tests/acceptance/m23/s2-finding.test.ts
