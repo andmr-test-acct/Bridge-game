@@ -26,9 +26,16 @@
     "S2": "done",
     "S3": "done",
     "S4": "planned",
-    "S5": "planned"
+    "S5": "in-progress"
   },
   "built": {
+    "S5": [
+      "AC-S5-01",
+      "AC-S5-02",
+      "AC-S5-03",
+      "AC-S5-06",
+      "AC-S5-07"
+    ],
     "M23": [
       "AC-M23-01",
       "AC-M23-02",

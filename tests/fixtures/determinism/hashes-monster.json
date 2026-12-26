@@ -1,5 +1,5 @@
 {
-  "note": "AC-S5-02. S3 706284f8 plus the design probe, Extreme 48 kN. S3 fingerprints, one checkpoint per second.",
+  "note": "AC-S5-02. S3 fingerprints, one checkpoint per second. Recorded once from the S5 build, 2026-12-26, at 75f6d926, in Node: fingerprintAll(cases()). The same values as the design probe's.",
   "runs": {
     "starter/strong": {
       "frames": 600,
