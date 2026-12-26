@@ -98,6 +98,7 @@ jobs:
           - { group: f, milestones: 'M5,M11,M13,M23' }
           - { group: g, milestones: 'S4' }
           - { group: h, milestones: 'S5' }
+          - { group: i, milestones: 'S8' }
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

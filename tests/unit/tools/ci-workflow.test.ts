@@ -85,11 +85,12 @@ describe('ci.yml', () => {
     expect(all.e2e).toContain('npm run build:single');
   });
 
-  it('runs the acceptance groups in parallel: eight, each with its own report, and one failing never cancels the others', () => {
-    expect(groups).toHaveLength(8);
-    expect(new Set(groups.map((g) => g.group)).size).toBe(8);
+  it('runs the acceptance groups in parallel: nine, each with its own report, and one failing never cancels the others', () => {
+    expect(groups).toHaveLength(9);
+    expect(new Set(groups.map((g) => g.group)).size).toBe(9);
     expect(groups.find(g => g.group === 'g')?.milestones).toEqual(['S4']);
     expect(groups.find(g => g.group === 'h')?.milestones).toEqual(['S5']);
+    expect(groups.find(g => g.group === 'i')?.milestones).toEqual(['S8']);
     expect(all.acceptance).toMatch(/^ {6}fail-fast: false$/m);
     expect(all.acceptance).not.toContain('max-parallel');
     expect(all.acceptance).toContain('name: test-reports-acceptance-${{ matrix.group }}\n');
