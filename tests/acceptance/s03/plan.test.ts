@@ -45,3 +45,11 @@ describe('AC-S3-02', () => {
     if (!parsed.ok) expect(parsed.reason.length, 'a reason you can read').toBeGreaterThan(5);
   });
 });
+
+// Revised 2026-12-26 (S5: accept aimed monster plans; the user agreed)
+it('AC-S3-02: Monster needs aim and Earthquake forbids it', () => {
+  const input = { ...good, kind: 'monster', aim: 7 };
+  expect(parseEventPlan(input)).toEqual({ ok: true, plan: input });
+  expect(parseEventPlan({ ...good, kind: 'monster' }).ok).toBe(false);
+  expect(parseEventPlan({ ...good, aim: 7 }).ok).toBe(false);
+});

@@ -1,5 +1,16 @@
 # Build sessions: how the work is split
 
+## S5 PR A, the monster's engine and words: built on `claude/s5-build-a` (2026-12-26); no PR; the sandbox coordinator opens it
+- **What:** AC-S5-01, 02, 03, 06 and 07. `src/physics/events/monster.ts` (the thumps), `aim` and `MonsterLook` in `event-plan.ts`, visits beside shakes in `engine.ts`, the push inside `if (this.events)` in `simulation.ts`, the monster's words in `context.ts` and `shared.ts` of `src/learning/diagnosis/`. `tests/s5-updates/s3.patch` is applied. No toolbar or S4 file changed.
+- **PR B (AC-S5-04, 05, 08 to 12) can start: S4 is merged.** `src/render/monster.ts` and `src/sandbox/monster-spot.ts` are still stubs; `s4.patch` is still to apply.
+- **Size:** 474,217 bytes: +978 on 473,239 at 706284f8 (8,500 for PR A and B, so **7,522 left**). For PR B: `compare-size.sh <A base> <A head>`.
+- **`main` merged in** at 42b57b5 (S4 and the S6 tests). Growth over it is +976, so 7,524 left. Until the main lane's fix, run S3 and S4 separately: S3's old copy in `.test-cache` is picked up by later logic runs.
+- **`hashes-monster.json` is recorded, once:** the build's 40 checkpoints equal the design probe's, so only its note changed.
+- **Choices made:** a visit ends exactly 330 frames after its call (a 1e-9 s tolerance; without it, rounding gave 2 to 3% of start frames one more); a visit uses up none of the quake's seeds.
+- **`tests/milestones.json`:** S5 is `in-progress`, with PR A's five criteria on its built list.
+- **Checks (at f3e96800):** S5 PR A 74 (73 logic, 1 browser), S1 406, S2 26, S3 126 with its patch, M13 and M14 all pass; 861 unit and integration; `test:determinism` in Chromium; lint, typecheck, trace; the lessons table is the same as `main`'s. The calibration check passes on every pack, but two no-design runs were cut off by the time limit (the canyon's no-cable, 11 of 300 steps; Heavy river's no-pier-no-steel, 243 of 300).
+- **Not run here:** WebKit (not installed). CI's Determinism workflow checks it, with the new `tests/determinism/determinism-monster.spec.ts` (the coordinator agreed).
+
 ## S4, Destroy it: built on `claude/s3-build-a`, on `main` 207a7db, with the new toolbar and cards (2026-12-26); the coordinator opens the PR
 - **Read:** `docs/acceptance/S4-destroy-it.md`, and the coordinator's prompt (`docs/sandbox/S4-build-prompt.md` on `claude/modest-babbage-mbzc29`).
 - **Built:** all of it. `disaster-run.ts` is the run and its endings; `destroy-room.ts` says which view shows and hands the run to the drawing as `game.test` and `game.replay`; `destroy.ts` and `destroy.css` are the screen; the words are in `destroy-words.ts`. In Edit, `startTest()` shakes instead, and the toolbar's Test reads "Shake it!" without its icon, so it keeps its size.

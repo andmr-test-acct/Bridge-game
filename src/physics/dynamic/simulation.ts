@@ -540,6 +540,14 @@ export class Simulation {
     if (this.events) {
       const { ax, ay } = this.events.ground(t);
       if (ax !== 0 || ay !== 0) ground = { ax: ax / GRAVITY, ay: ay / GRAVITY }; // in g
+      // The monster's thumps (S5): each push goes to the highest road piece under it, shared between its ends; with none, it misses.
+      for (const { x, fy: push } of this.events.push(t)) {
+        let top: Surface | null = null;
+        for (const s of this.road.surfaces(x)) if (s.segment >= 0 && (!top || s.y > top.y)) top = s;
+        if (!top) continue;
+        fy[this.ma[top.segment]] += push * KN * (1 - top.t);
+        fy[this.mb[top.segment]] += push * KN * top.t;
+      }
     }
     if (ground) {
       for (let i = 0; i < n; i++) {
