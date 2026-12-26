@@ -79,6 +79,9 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | Coordinator, on the user's yes | **S3 PR A merged** (#137, 97d4178): all CI jobs, Determinism (WebKit) and Calibration passed with the head level with main; about 471,566 bytes (+1,753). PR B (local in the build chat, all checks passing) now goes onto `claude/s3-build-a`. #135 updated from main for its full run |
 | 2026-12-26 | The user | **Monster round 3 (the look), all six as recommended** (README "Round 3: the look"): (1) **the monster and chooser are locked at 8,500 bytes** (measured 8,135); the 3,100 over the agreed 5,400 is counted at the size review before M18c, not taken from phase 1; (2) keep every detail; (3) the end card shows the face of the monster that came (Rumble, or Rift after Extreme); (4) the chooser always shows Rumble; (5) true scale on long bridges, judged in play-test; (6) take these drawings into the S5 criteria, with one polish pass (broader shoulders; the arm rises smoothly instead of appearing) |
 
+
+| 2026-12-26 | The user | **S5 (monster) draft questions answered** (`docs/acceptance/S5-monster.md`, drafted by the requirements-writer): (1) a monster run never ends before the monster has gone (5.5 s after the call); (2) New spot goes in the dock, in the slider's place; (3) the size: 4,000 of its own, 1,400 from phase 1 and 3,100 at the review before M18c, so S5 merges only after that review's raise; (4) one file, two PRs. The criteria themselves are still a draft. **#135 (S4 tests) merged** (f13825a, 0 bytes) |
+
 ## Still open
 - Nothing to decide now.
 

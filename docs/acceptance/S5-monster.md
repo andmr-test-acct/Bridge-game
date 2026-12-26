@@ -213,11 +213,9 @@ S4's tests stay valid unchanged, because Earthquake is chosen when you open Dest
 - **PR A:** lint, typecheck, `npm test`, `npm run test:determinism`, `--only M5,M7,M9,M13,M14,M23,S3`, plus `calibrate-check` and the size test once each.
 - **PR B:** `--only S4,M7,M14,M19,M20,M23`, S1 and S2's zero-writes checks, and the size test.
 
-## Questions for the user
+## The user's answers (2026-12-26)
 
-Recommendations first. You can answer in one line, such as "all as recommended".
-
-1. **When does a monster run end?** *Recommend: never before it has gone, 5.5 s after the call* (AC-S5-05). You see all three thumps and it leaving, and the replay never starts with it half way down. The other choice is the README's 4.2 s, just after the third thump, which starts the replay about 1 s sooner.
-2. **Where does New spot go?** *Recommend: in the dock, in the slider's place, shown with the ring when Aim is off* (AC-S5-09). It never shows with the slider, so the dock stays one row. The other choice is a button on the fell and cut cards, which you'd lose once you press Put it back.
-3. **The size arithmetic:** the monster's 8,500 counts as 4,000 of its own, 1,400 from phase 1 (so phase 1's other slices have 28,600), and 3,100 at your review before M18c? *Recommend yes.* Note that all shares are already about 1,400 over 531,000, so **S5 can't merge until that review raises the limit**, or something else gets smaller.
-4. **One file, two PRs** (engine first, then Destroy it), as S3 was? *Recommend yes.* PR A can be built now and reviewed by the main lane while S4 waits; splitting into S5a and S5b files would repeat the decisions and conventions.
+1. **A monster run never ends before the monster has gone,** 5.5 s after the call (AC-S5-05). Later breaks still extend it as usual.
+2. **New spot goes in the dock,** in the slider's place, shown with the ring when Aim is off (AC-S5-09).
+3. **The size sums as proposed:** 4,000 of the monster's own, 1,400 from phase 1 (leaving 28,600 for phase 1's other slices) and 3,100 at the review before M18c. **S5 merges only after that review raises the limit** (or something else gets smaller).
+4. **One file, two PRs:** the engine first, then Destroy it.
