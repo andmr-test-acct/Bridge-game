@@ -210,7 +210,7 @@ The dock has one button with the current disaster's icon and name. It opens a sm
 
 ## Round 3: the look
 
-*26 December 2026. You chose **Rumble** (the purple ape) for Strong and Severe, and **Rift 3.1** (the grey reptile) for Extreme, as a surprise. Both are drawn in canvas code in the trial, with the [handoff](shortlist/README.md)'s hex colours. Behaviour is unchanged.*
+*26 December 2026. You chose **Rumble** (the purple ape) for Strong and Severe, and **Rift 3.1** (the grey reptile) for Extreme, as a surprise. Both are drawn in canvas code in the trial, with the [handoff](https://github.com/andmr-test-acct/Bridge-game/blob/05df3d9/docs/design/sandbox-disasters/monster/shortlist/README.md)'s hex colours. Behaviour is unchanged.*
 
 ### L1. What you see
 Each picture has a `-laptop` and an `-ipad` version. They're the running trial.
