@@ -40,7 +40,7 @@ export const clearNote = (pointer: Pointer = 'mouse') => `Want to start again? $
 export const FORCES = 'The triangles are done! Press Force Analysis to see how hard each piece is working, or press Test.';
 /** A stable bridge of another shape: there are no triangles to praise. */
 export const FORCES_OTHER = 'Press Force Analysis to see how hard each piece is working, or press Test.';
-export const inspect = (pointer: Pointer = 'mouse') => `${pointer === 'mouse' ? 'Point at' : 'Tap'} any piece. Darker means closer to breaking.`;
+export const inspect = (pointer: Pointer = 'mouse') => `${pointer === 'mouse' ? 'Point at' : 'Tap'} any piece. Stripes mean near its limit.`; // M23 revision (AC-M23-71)
 export const RETEST = 'Now press Test.';
 export const OVER_LIMIT = 'One piece is working too hard. Try taller triangles, or press Test and see.';
 export const GAVE_WAY = 'One piece gave way. Make your triangles taller, then press Test.';

@@ -97,7 +97,7 @@ export async function walkFirstCrossing(page: Page, url: string, size: { width: 
 
   await useDesign(page, loadFixture('m13/first-crossing-unstable.json'));
   await byTestId(page, 'analysis-toggle').click();
-  await expect(byTestId(page, 'analysis-message'), 'fa-unstable: the warning').toBeVisible();
+  await expect(byTestId(page, 'forces-title'), 'fa-unstable: the warning').toBeVisible(); // M23 revision (AC-M23-70)
   await visit('fa-unstable');
   await byTestId(page, 'analysis-toggle').click();
   await expect(byTestId(page, 'analysis-bar')).toBeHidden();

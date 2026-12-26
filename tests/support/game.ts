@@ -4,6 +4,7 @@ import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { requireBuild } from './builds';
 import { expectSceneDrawn, waitForHook } from './browser';
+import { skipGuide } from './guide-flag';
 import { fakeClockWanted, installClock } from './clock';
 import type { AnalysisInfo, DesignInfo, DrawnArrow, DrawnLabel, EditorInfo, LevelInfo, Vec2 } from './hook';
 import { REPO_ROOT } from './repo';
@@ -51,6 +52,7 @@ export function useTestBuild(options: { realClock?: boolean } = {}): { url: () =
 /** Open the game, load a level (default: M3 builder fixture) and fix the camera. */
 export async function openLevel(page: Page, url: string, level: unknown = loadFixture('levels/m3-builder.json')): Promise<void> {
   await page.setViewportSize(VIEWPORT);
+  await skipGuide(page); // M23 revision: Force Analysis opens on All the forces
   await page.goto(url);
   await waitForHook(page);
   await expectSceneDrawn(page);

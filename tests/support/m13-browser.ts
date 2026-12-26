@@ -17,10 +17,10 @@ export async function openAt(page: Page, url: string, size: { width: number; hei
 /** The panels each region holds (AC-M13-01). */
 export const REGION_PANELS = (page: Page): Record<RegionId, Locator[]> => ({
   'top-bar': [byTestId(page, 'level-title'), page.locator('.toolbar'), page.locator('.hud')],
-  'analysis-bar': [byTestId(page, 'analysis-bar')],
+  'analysis-bar': [page.locator('[data-testid="analysis-bar"]:not([data-testid="forces-panel"] *)')], // M23 revision: only in the compare view; else it's in the strip
   'left-rail': [byTestId(page, 'level-note'), byTestId(page, 'hint-panel')],
   'right-rail': [], // M23 revision: Explain was there
-  'bottom-band': [byTestId(page, 'result-panel'), byTestId(page, 'replay-bar'), byTestId(page, 'fbd-panel'), byTestId(page, 'fix-panel')],
+  'bottom-band': [byTestId(page, 'result-panel'), byTestId(page, 'replay-bar'), byTestId(page, 'forces-panel'), byTestId(page, 'fix-panel')], // M23 revision: the free body diagram is in the strip
 });
 
 export const region = (l: LayoutInfo, id: RegionId) => l.regions.find((r) => r.id === id)!;

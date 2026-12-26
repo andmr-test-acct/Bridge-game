@@ -57,7 +57,10 @@ test.describe('AC-M9-21: iPad landscape', () => {
     await page.waitForTimeout(450); // a second tap at once is dropped (AC-M20-31)
     await byTestId(page, 'fix-more').tap();
     await expect(byTestId(page, 'fbd-panel'), 'the free body diagram').toBeVisible();
-    const fbd = (await byTestId(page, 'fbd-panel').boundingBox())!;
+    // M23 revision (AC-M23-72; the user agreed): it's in Force Analysis's strip, which scrolls inside. Its last line can be reached.
+    await byTestId(page, 'fbd-sum-y').scrollIntoViewIfNeeded();
+    const fbd = (await byTestId(page, 'fbd-sum-y').boundingBox())!;
+    expect((await byTestId(page, 'forces-panel').boundingBox())!.y, 'inside the strip').toBeLessThanOrEqual(fbd.y);
     const vp = page.viewportSize()!;
     expect(fbd.x).toBeGreaterThanOrEqual(0);
     expect(fbd.y + fbd.height, 'the free body diagram can be reached').toBeLessThanOrEqual(vp.height + 0.5);

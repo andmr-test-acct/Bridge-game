@@ -1,6 +1,6 @@
 # M20a: The toolbar, the budget and the grid, Acceptance Criteria
 
-*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **470,000 bytes**). So the limits written in AC-M20-26 no longer apply; the slice met them when built.
+*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **531,000 bytes**; *revised 2026-12-25*, was 470,000). So the limits written in AC-M20-26 no longer apply; the slice met them when built.
 
 **Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted ("Answers", at the end). **Built 2026-12-23** (`claude/bridge-m20a-build`); **signed off by the user on the laptop 2026-12-23** (AC-M20-27; the iPad items 8 to 10 are still owed). **Failing tests written 2026-12-23,** in `tests/acceptance/m20/`, with a patch to earlier tests; `tests/m20-updates/README.md` has what was checked.
 

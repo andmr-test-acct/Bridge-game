@@ -1,6 +1,6 @@
 # M20b: The Test bar, the win panel and the hint panel, Acceptance Criteria
 
-*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **470,000 bytes**). So the limits written in AC-M20-36 no longer apply; the slice met them when built.
+*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **531,000 bytes**; *revised 2026-12-25*, was 470,000). So the limits written in AC-M20-36 no longer apply; the slice met them when built.
 
 **Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted and three changes ("Answers", at the end). **Failing tests written 2026-12-23,** once M20a was merged: `tests/m20-updates/README.md` (M20b) lists them and what was checked. **Built 2026-12-23** on `claude/bridge-m20b-build`; **signed off on the laptop 2026-12-24** (the user); the iPad part of AC-M20-37 is owed.
 
