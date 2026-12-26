@@ -144,3 +144,35 @@ test('AC-S1-21: listing, creating, opening, editing, testing, renaming, cancelli
   await reload(page);
   await expectUntouched(page, before, choicesBefore);
 });
+
+// Revised 2026-12-26 (S4: Destroy it may save only an explicit Force Analysis view change outside sandbox storage; the user agreed)
+test('AC-S1-21: Destroy it leaves campaign bytes alone and writes bridge-game.forces only on a view change', async ({ page }) => {
+  await start(page);
+  const before = await campaignKeys(page);
+  const choices = await menuChoices(page);
+  await create(page, 'First crossing', 'Empty', 'My remix');
+  await menu(page);
+  await list(page);
+  const button = (id: string) => page.getByTestId(id);
+  await expect(button('sandbox-destroy')).toBeVisible();
+  await button('sandbox-destroy').click();
+  await button('destroy-shake').click();
+  await page.clock.runFor(1200);
+  await button('destroy-restore').click();
+  await button('destroy-bridge').click();
+  await button('destroy-shelf').getByRole('button', { name: /My remix/ }).click();
+  await button('destroy-edit').click();
+  await button('lay-road').click();
+  await button('analysis-toggle').click();
+  expect(foreign(await calls(page))).toEqual([]);
+  await button('forces-pull').click();
+  const allowed = [{ op: 'setItem', key: 'bridge-game.forces' }];
+  expect(foreign(await calls(page))).toEqual(allowed);
+  await button('forces-close').click();
+  await button('destroy-done-edit').click();
+  await button('destroy-menu').click();
+  await expect(button('main-menu')).toBeVisible();
+  expect(foreign(await calls(page))).toEqual(allowed);
+  expect(await campaignKeys(page)).toEqual(before);
+  expect(await menuChoices(page)).toEqual(choices);
+});
