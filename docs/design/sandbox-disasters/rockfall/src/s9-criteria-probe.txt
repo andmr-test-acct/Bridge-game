@@ -1,0 +1,34 @@
+starter midway frame 140
+seed 1 aim 7 strong 2kg waiting: hits 1.30/2.20/3.10 | broken 0 first - cut -
+seed 1 aim 7 severe 45kg waiting: hits 1.30/2.60/- | broken 11 first M2@1.35 cut 1.35
+seed 1 aim 7 extreme 45kg waiting: hits 1.59 | broken 16 first M24@1.62 cut 2.22
+seed 2 aim 8 strong 2kg waiting: hits 1.30/2.20/3.10 | broken 0 first - cut -
+seed 2 aim 8 severe 45kg waiting: hits 1.30/-/- | broken 14 first M5@1.33 cut 1.33
+seed 2 aim 8 extreme 45kg waiting: hits 1.58 | broken 14 first M24@1.60 cut 1.63
+seed 3 aim 7.5 strong 2kg waiting: hits 1.30/2.20/3.10 | broken 0 first - cut -
+seed 3 aim 7.5 severe 45kg waiting: hits 1.30/-/- | broken 14 first M5@1.33 cut 1.33
+seed 3 aim 7.5 extreme 45kg waiting: hits 1.59 | broken 17 first M24@1.60 cut 2.17
+seed 1 aim 7 severe 45kg midway: hits 1.30/-/- | broken 17 first M5@1.33 cut 1.33
+seed 2 aim 8 severe 45kg midway: hits 1.30/2.88/- | broken 17 first M5@1.33 cut 1.33
+seed 3 aim 7.5 severe 45kg midway: hits 1.30/2.59/- | broken 16 first M5@1.33 cut 1.33
+seed 1 aim 7 severe 45kg waiting no-traffic: hits 1.30/2.75/- | broken 17 first M5@1.38 cut 1.38
+seed 1 aim 7 extreme 45kg waiting no-traffic: hits 1.59 | broken 16 first M24@1.62 cut 2.50
+seed 1 aim 7 strong 2kg waiting no-traffic: hits 1.30/2.20/3.10 | broken 0 first - cut -
+marsh midway 180
+marsh seed 1 aim 9 strong 2kg waiting: hits 1.30/2.20/3.10 | broken 0 first - cut -
+marsh seed 2 aim 10 strong 2kg waiting: hits 1.30/2.20/3.10 | broken 0 first - cut -
+marsh seed 3 aim 10 strong 2kg waiting: hits 1.30/2.20/3.10 | broken 0 first - cut -
+marsh seed 1 aim 9 strong 2.2kg waiting: hits 1.30/2.20/3.10 | broken 7 first {"anchor":"A1","time":5.050370370370371,@5.07 cut 7.28
+marsh seed 2 aim 10 strong 2.2kg waiting: hits 1.30/2.20/3.10 | broken 0 first - cut -
+marsh seed 3 aim 10 strong 2.2kg waiting: hits 1.30/2.20/3.10 | broken 0 first - cut -
+heavy seed 1 aim 11.5 extreme 45kg waiting: hits 1.58 | broken 2 first M23@1.62 cut 1.63
+heavy seed 3 aim 13 extreme 45kg waiting: hits 1.58 | broken 0 first - cut -
+heavy seed 5 aim 12.5 extreme 45kg waiting: hits 1.58 | broken 0 first - cut -
+heavy seed 6 aim 10.5 extreme 45kg waiting: hits 1.58 | broken 0 first - cut -
+heavy seed 3 aim 13 extreme 45kg waiting no-traffic: hits 1.58 | broken 1 first M23@1.62 cut -
+railway seed 1 aim 14 extreme 45kg waiting: hits 1.58 | broken 0 first - cut -
+railway seed 2 aim 15.5 extreme 45kg waiting: hits 1.58 | broken 0 first - cut -
+railway seed 3 aim 15 extreme 45kg waiting: hits 1.58 | broken 0 first - cut -
+railway seed 1 aim 14 extreme 45kg waiting no-traffic: hits 1.58 | broken 0 first - cut -
+first seed 1 aim 4.5 severe 45kg waiting: hits 1.30/2.20/3.10 | broken 0 first - cut -
+first seed 1 aim 4.5 extreme 45kg waiting: hits 1.58 | broken 6 first M14@1.60 cut 2.52
