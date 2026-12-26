@@ -93,8 +93,8 @@ export function mountDestroy(root: HTMLElement, game: Game) {
         update();
       });
     shelf.append(el('h2', {}, W.shelf), pick('Starter bridge', null));
-    // Newest first, as on the Sandbox screen; saves of the same moment by number, the later one first.
-    const good = saves.filter((s) => s.name !== undefined).sort((a, b) => at(b) - at(a) || +b.id.slice(1) - +a.id.slice(1));
+    // In the Sandbox screen's order (AC-S2-04).
+    const good = saves.filter((s) => s.name !== undefined).sort((a, b) => at(b) - at(a) || (a.id < b.id ? -1 : 1));
     for (const s of good) shelf.append(pick(`${s.name} · ${s.levelName}`, s.id));
     if (!saves.length) shelf.append(el('p', {}, reason ?? W.noSaves));
     const bad = saves.filter((s) => s.name === undefined);

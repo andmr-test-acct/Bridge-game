@@ -6,8 +6,7 @@
 - **For S6:** `game.place` is the bridge on show while `game.screen` is `'destroy'`, and `game.navigate('destroy', place)` opens one. `game.destroy` is the room.
 - **Size:** +20,349 bytes; the limit is 20,500 (AC-S4-10, revised 2026-12-26), so 151 are spare. `sh tests/acceptance/s04/compare-size.sh`. A tightening pass comes after the play-test.
 - **Left, after the toolbar slice:** "Shake it!" in Edit and no budget there (`toolbar.ts`, 5 tests). Until then Test in Edit runs an ordinary test. Then merge `main` and run S4, M20 and M23, and the full list in the prompt. The toolbar's `builder.ts` lets go of a picked piece when Force Analysis opens from the toolbar, so retest See it, which opens it with the broken piece picked.
-- **Checked on the code of 23e522b (2026-12-26):** M4, M7, M14, M18, M20, M22, M23, S1 to S3, end-to-end, determinism in Chromium, calibrate-check and lessons all pass, but for AC-S1-30 below.
-- **Asked the user, not made yet:** (1) a dated note on AC-S4-04's probe line, as the starter's roller does come loose; (2) the shelf lists saves of the same moment as AC-S2-04 does, with its AC-S4-02 test; (3) AC-S1-30's test needs one more Tab, for Destroy it.
+- **Checked on the code of 23e522b (2026-12-26):** M4, M7, M14, M18, M20, M22, M23, S1 to S3, end-to-end, determinism in Chromium, calibrate-check and lessons all pass (S1's AC-S1-30 with its later test fix).
 
 ## S3 PR B, replay and drawing: built on `claude/s3-build-a` (2026-12-26), on `main` with PR A in it; the sandbox coordinator opens the PR
 - **What:** AC-S3-08 and 09. Each frame of a run with events records the ground (`EventMoment`, `frame.ts`); `event-history.ts` keeps the last 20 s and the first break; `ground-shift.ts` gives the moved camera that the banks, bridge and vehicles are drawn through. `app.ts` changes by two lines, in their own commit.
