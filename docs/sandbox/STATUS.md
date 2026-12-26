@@ -1,24 +1,40 @@
 # Sandbox handoff
 
-**26 December 2026 · S5 TESTS · `codex/s5-tests` · ready for Claude review**
+**26 December 2026 · S5 TESTS · `codex/s5-tests` · ready for Claude re-review**
 
 | Revision | SHA |
 |---|---|
 | Starting origin/main | `706284f85c62141e62a39fd37e5cdcd7cf4fe68f` |
-| Approved [S5 criteria](../acceptance/S5-monster.md) on claude/modest-babbage-mbzc29 | `cc43774365fea2037c636c56a9de4b89518541fa` |
-| Unchanged criteria alone | `0850f443c0ec368f585a584a28c7fa494a0c6a90` |
+| Approved [S5 criteria](../acceptance/S5-monster.md) on claude/modest-babbage-mbzc29 | `d864d71360b0dedd0e36a104a243c8f8e58a6ee5` |
+| Unchanged criteria alone | `c309cdcc9561b4af157dca6fce6e0848fcde23b2` |
 | Loadable stubs only | `317e755cb166321ae83695cafdbda38995e40445` |
 | S4 build on origin/claude/s3-build-a | `23e522bf7ffc96253246223d0ec3fb3deb8ac51b` |
-| Tested S5 tree before this handoff | `addb21965e3f9cf94435a48eba1931882b805c9e` |
+| Reviewed branch tip | `383af262bc5a93ba2fa54b1a76709b8de139fafe` |
+| Review fixes tested before this handoff | `3c4f1bd3458f3d12d126cfc74bbeb9a136985cc6` |
+| Original test run | `addb21965e3f9cf94435a48eba1931882b805c9e` |
 
 The final commit updates this handoff only. No PR or implementation. S5 is planned in h, with S4 alone in g. The [tests](../../tests/acceptance/s05/) leave earlier acceptance tests untouched. The only source additions are the three unreferenced stubs for the new modules. The run tests use S4's existing class and a structural type for the proposed members.
+
+## Review 1 follow-up · 26 December 2026
+
+The user approved both points in Claude’s review. The revised criteria were copied unchanged in their own commit. The separate phase 1 limit is gone from the S5 script and both staged patches. Neither underlying size spec checked a phase total, so no size-test revision is needed. The S4 patch had the same obsolete addition as S3. The fixture and all determinism assertions are unchanged.
+
+| Targeted rerun | Run | Passed | Failed | Skipped |
+|---|---:|---:|---:|---:|
+| `npx playwright test tests/acceptance/s05/size.spec.ts --project acceptance` | 1 | 0 | 1 | 0 |
+| `npm run acceptance:logic -- tests/acceptance/s03/{plan,cause,messages,replay}.test.ts` on starting main with the updated s3.patch | 99 | 95 | 4 | 0 |
+| `npm run lint` | — | exit 0 | — | — |
+| `npm run typecheck` | — | exit 0 | — | — |
+
+The size assertion stopped at `fixture check: a build with "The monster thumped the road"` before measuring bytes. The four S3 failures match the [recorded assertion messages](#revised-s3-logic) for the aimed plan, latest cause, diagnosis and replay fields. The wider results below are from the original run.
 
 ## What comes next
 
 Claude reviews the pushed SHA. Wait for test approval. Apply the [staged revisions](../../tests/s5-updates/README.md) in the respective builds. Refresh the S4 patch if that branch changes before merge. The specified S4 branch has a later 20,500-byte S4 allowance. Its size script is untouched.
 
 - PR A covers AC-S5-01, 02, 03, 06 and 07 in engine, strength, words and the first determinism spec. PR B covers 04, 05 and 08–12, including the second determinism spec. Set `S5_WEBKIT=1` to exercise that spec file in WebKit. The acceptance project here ran Chromium only.
-- AC-S5-13 measures the two growth deltas separately. Run `sh tests/acceptance/s05/compare-size.sh` on A, then supply A's recorded base and head on B and set `PHASE_ONE_OTHER_BYTES` to the sum of non-Monster phase deltas. The combined limit is 8,500, the full limit 531,000 and the other phase work has 28,600 from 459,356.
+- AC-S5-02 uses provisional probe checkpoints. The S5 build replaces the values in `tests/fixtures/determinism/hashes-monster.json` once from the real implementation with a dated note. Node, Chromium and WebKit must match the same file.
+- AC-S5-13 measures each PR over its own merge base. Run `sh tests/acceptance/s05/compare-size.sh` on A, then supply A's recorded base and head on B. The combined growth limit is 8,500 bytes and the overall limit is 531,000 bytes.
 - AC-S5-14 is a [checklist](../../tests/acceptance/s05/manual.md) only. The visual layer order, body placement and scale require play. Browser checks use DPR 1 as requested, including touch. Below 1,100 px the short label is conditional on the implementation using the approved fallback. The full label is valid if it fits.
 
 ## Probe evidence
@@ -27,7 +43,7 @@ In a detached copy of starting main I adapted the design's older `src/s3-monster
 
 For the damaged fixture I swept reference bridges, first at seed 1 then at integer aims, with the car and S4’s actual joining, stopping and crossing checks. I supplied a probe thump instead of a shake to that disposable run. An intact deck alone was misleading when soil supports came loose. **Stone viaduct, Severe aimed at 3 m**, broke M34 on frame 104. One of 72 pieces broke, zero supports came loose, and the car finished on frame 571 with the road open. The reference and fixed inputs are in `fixtures.ts`. No probe changes were copied into the game.
 
-## Verification
+## Original verification at addb2196
 
 Node 24.24.0. The Playwright CDN returned 403 and the system Chromium launcher lacked its executable. The local Playwright cache used the Chromium 158.0.8127.0 headless binary from @sparticuz/chromium. The environment denied the tsx CLI's IPC socket, so its local npm executable launched the same scripts via `node --import tsx`. Neither workaround changes tracked files or dependencies. The GitHub connector wrote the commits because the shell remote allowed fetch but had no push credentials. Git fetched the published branch back and the trees matched.
 
