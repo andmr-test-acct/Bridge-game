@@ -914,6 +914,24 @@
   border-color: transparent;
   color: #4a4760;
 }
+/* Bridges still to come (AC-M18-61): the size of a card, but no button. */
+#ui .level-soon {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  height: clamp(130px, (100vh - 196px) / 4, 141px);
+  border: 2.5px dashed #6b6883;
+  border-radius: 12px;
+  background: #f4f6fae8;
+  color: #4a4760;
+  font-weight: 600;
+}
+#ui .level-soon .level-number {
+  background: none;
+  border-color: transparent;
+  color: #4a4760;
+}
 /* The level Continue opens: a purple outline and a small arrow. */
 #ui .level-tile:has(.level-next) {
   border-color: var(--grape);
