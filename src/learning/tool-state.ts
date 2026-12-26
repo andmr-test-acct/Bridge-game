@@ -28,14 +28,15 @@ export class ToolState {
   private readonly done = new Set<Kind>();
   private count = 0;
   private kind: Kind = '';
-  private name = '';
-  private pickedId = '';
+  /** The picked piece's material and ID, as last seen. */
+  private name?: string;
+  private pickedId?: string;
   private joints = '';
   fixing: '' | 'on' | 'end' = '';
   private until = 0;
   undoing = false;
   mirrorDue = false;
-  private last: { m: string; flip: string; plain: string; revision: number } | null = null;
+  private last: { flip: string; plain: string; revision: number } | null = null;
   saidChange = '';
   changeNumber = 0;
   constructor(private readonly game: Game) {}
@@ -92,10 +93,10 @@ export class ToolState {
         .map((id) => pos.get(id)!)
         .map((p) => `${(flip ? 2 * e.mirrorAxisX - p.x : p.x).toFixed(3)},${p.y.toFixed(3)}`)
         .sort()
-        .join();
-    const now = { m: m.material, flip: key(true), plain: key(false), revision: e.replacement };
+        .join() + m.material;
+    const now = { flip: key(true), plain: key(false), revision: e.replacement };
     const was = this.last;
-    if (was && was.revision === now.revision && was.m === now.m && was.flip === now.plain && now.flip !== now.plain && !progress.hasSeen('mirror')) this.mirrorDue = true;
+    if (was && was.revision === now.revision && was.flip === now.plain && now.flip !== now.plain && !progress.hasSeen('mirror')) this.mirrorDue = true;
     this.last = now;
   }
 
@@ -103,26 +104,26 @@ export class ToolState {
     const { builder: b, editor: e, progress, level } = this.game;
     if (e.mirror || this.game.mirrorIntro) {
       if (!progress.hasSeen('mirror')) progress.see('mirror');
-      if (e.mirror) this.mirrorDue = false;
     }
-    if (this.game.tourShown) this.mirrorDue = false;
-    if (this.last && this.last.revision !== e.replacement) {
+    if (e.mirror || this.game.tourShown) this.mirrorDue = false;
+    if (this.last?.revision !== e.replacement) {
       this.last = null;
       this.mirrorDue = false;
     }
     const p = this.picked;
     const kind = this.kindNow;
-    const design = e.design;
-    const count = design.members.length;
-    const name = p?.material ?? '';
-    const joints = JSON.stringify(design.joints);
-    const swapped = !this.undoing && this.kind === 'piece' && !!p && this.pickedId === p.id && this.name !== name;
+    const { members, joints: at } = e.design;
+    const count = members.length;
+    const name = p?.material;
+    const joints = JSON.stringify(at);
+    const id = p?.id;
+    const swapped = !this.undoing && this.kind === 'piece' && !!p && this.pickedId === id && this.name !== name;
     if (this.kind === 'place' && count > this.count) this.done.add('place');
     if (this.kind === 'erase' && count < this.count) this.done.add('erase');
     if (this.kind === 'pick' && b.selection && b.tool === 'select') this.done.add('pick');
-    if (swapped) this.done.add('piece');
     if (this.kind === 'joint' && kind === 'joint' && joints !== this.joints) this.done.add('joint');
     if (swapped) {
+      this.done.add('piece');
       this.changeNumber++;
       const left = level.budget - e.cost();
       this.saidChange = `Changed to ${MATERIALS[p.material].name.toLowerCase()}. ${left < 0 ? `Over by ${money(-left)}` : `${money(left)} left`}.`;
@@ -134,11 +135,11 @@ export class ToolState {
         this.until = Date.now() + 3000;
         setTimeout(() => this.game.poke(), 3010);
       } else if (gone) this.fixing = '';
-    } else if (this.fixing === 'end' && (gone || swapped || Date.now() >= this.until)) this.fixing = '';
+    } else if (this.fixing === 'end' && (gone || swapped || this.pickedId !== id || Date.now() >= this.until)) this.fixing = '';
     this.kind = kind;
     this.count = count;
     this.name = name;
-    this.pickedId = p?.id ?? '';
+    this.pickedId = id;
     this.joints = joints;
   }
 

@@ -9,7 +9,7 @@ const TRIANGLES = 'Hold the road up with triangles';
 
 /** For each kind of failure: the first fall's title and question, then the tip's title and text. {line} is the result's sentence, {list} what's possible. */
 export const ROWS = {
-  piece: [LINE, 'What could make it stronger there?', 'Make it stronger there', TRY],
+  piece: [LINE, 'What could make it stronger there?', 'Make the weak spot stronger', TRY],
   road: [LINE, 'What could take some of the load off it?', 'Take some of the load off it', TRY],
   support: [LINE, 'What else could help hold your bridge up?', SHARE, 'Look for more supports to build from.'],
   stonePulled: [LINE, 'What shape would squeeze every stone?', 'Try an arch', 'Its curve squeezes every stone.'],

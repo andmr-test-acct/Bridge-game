@@ -112,6 +112,25 @@ describe('AC-M23-85: when the card offers Select a piece', () => {
 });
 
 describe('AC-M23-85: Select a piece', () => {
+  it('AC-M23-85: "Changed to…" is only ever about the change: it goes when you pick another piece or a joint, or let go of the piece', () => {
+    const joint = (game: ToolGame) => game.editor.design.joints[0];
+    const next: [string, (game: ToolGame) => void][] = [
+      ['another piece', (game) => pressAt(game, OTHER)],
+      ['a joint', (game) => pressAt(game, joint(game))],
+      ['nothing', (game) => game.builder.cancel()],
+    ];
+    for (const [what, go] of next) {
+      const { game } = picking();
+      pressAt(game, TOP);
+      game.builder.setMaterial('steel');
+      expect(low(game), 'fixture check').toBe(say(T.card.changed, { material: 'steel' }));
+      const was = game.builder.selection;
+      go(game);
+      expect(game.builder.selection, `fixture check: ${what}`).not.toEqual(was);
+      expect(low(game), what).toBeNull();
+    }
+  });
+
   it('AC-M23-85: it closes the card and turns on Select, with nothing picked; pick one, change it, and it says so, for 3 seconds', () => {
     for (const touch of [false, true]) {
       const { game } = picking(touch);

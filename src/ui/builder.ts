@@ -216,6 +216,8 @@ export class Builder {
   /** Force Analysis opening or closing (AC-M19-13): Erase, and Build by touch, give way to Select until it closes. */
   inspect(open: boolean): void {
     if (open) {
+      // It opens with nothing picked, so a material there can't change a piece you no longer see picked (AC-M23-64, 81).
+      if (this.selection?.kind === 'member') this.selection = null;
       const was = this.tool;
       if (was !== 'erase' && !(was === 'build' && this.pointerType !== 'mouse')) return;
       this.setTool('select');

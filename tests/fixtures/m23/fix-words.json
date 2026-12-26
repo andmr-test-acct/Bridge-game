@@ -3,7 +3,7 @@
   "more": { "where": "Show me where", "hint": "Show me a hint", "nextHint": "Show me the next hint", "hints": "See my hints again", "forces": "Open Force Analysis", "physics": "The physics", "again": "Play again" },
   "guide": "Close! Press Help me fix it to see what to try.",
   "rows": {
-    "piece": ["{line}", "What could make it stronger there?", "Make it stronger there", "Try {list}."],
+    "piece": ["{line}", "What could make it stronger there?", "Make the weak spot stronger", "Try {list}."],
     "road": ["{line}", "What could take some of the load off it?", "Take some of the load off it", "Try {list}."],
     "support": ["{line}", "What else could help hold your bridge up?", "Share the load", "Look for more supports to build from."],
     "stonePulled": ["{line}", "What shape would squeeze every stone?", "Try an arch", "Its curve squeezes every stone."],
