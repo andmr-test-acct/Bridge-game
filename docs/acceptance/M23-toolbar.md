@@ -117,6 +117,7 @@ All eight as recommended. The criteria below say the final version.
 
 - **AC-M23-91** `[Logic]`. **Size.** At most **11,000 bytes** more than `main` when the build starts. *(The fuller rough version adds 8,971, with Mirror's introduction and the short messages working. The hint count, the words for screen readers and the messages moving above the card are estimated at 400 to 800 more; moving the view isn't in either figure.)* The overall limit goes from 470,000 to **531,000** first (the user, 2026-12-25; AC-M14-27), as `main` with Force Analysis is about 469,600.
   - *Revised 2026-12-26 (gaps found while writing the tests; the user agreed):* at most **13,000 bytes**, not 11,000: a complete version, not yet tidied, adds 13,339. The overall limit stays 531,000.
+  - *Revised 2026-12-26 (the user agreed):* the figure it starts from follows `main` when a sandbox PR merges first, so only the toolbar's own bytes count: 471,566 since #137.
 
 - **AC-M23-92** `[Manual]`. **You play it,** on a laptop and a real iPad: build both sides; fall twice on level 3, change one piece from the card, say what it will cost before you do it, then undo it; go over budget. Watch for wrong taps beside Mirror and Cancel. Then a new player: do they find Mirror and the next hint without being told? And someone who's played before: can they ignore the tip and carry on?
 
