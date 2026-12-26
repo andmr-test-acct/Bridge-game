@@ -39,7 +39,7 @@ export const FIX_WORDS = {
   more: { where: 'Show me where', hint: 'Show me a hint', nextHint: 'Show me the next hint', hints: 'See my hints again', forces: 'Open Force Analysis', physics: 'The physics', again: 'Play again' },
   noSupport: 'Try a lighter bridge.',
   list: { stronger: 'a stronger material', taller: 'a taller bridge', support: 'more support', none: 'a different shape' },
-  budget: ['It holds! Now make it cheaper', 'Try cheaper materials, or fewer pieces.', 'Try fewer pieces.'],
+  budget: ['It holds! Now make it cheaper', 'Try cheaper materials, fewer pieces or a different shape.', 'Try a different shape, or fewer pieces.'],
   where: {
     piece: ['This piece gave way', `${MARKED} Force Analysis shows how hard the others work.`],
     slack: ['A cable went slack, then this piece gave way', `${MARKED} Force Analysis shows how hard the others work.`],
@@ -49,6 +49,7 @@ export const FIX_WORDS = {
     none: ['Nothing gave way', 'Rewatch shows where the traffic stopped.'],
     budget: ['Look for pieces that hardly work', 'In Force Analysis, tap the green ones to see how little they do.'],
   },
+  whyShape: ['A better shape costs less', 'One that shares the load well needs less material.'],
   whyBudget: ['Stronger pieces cost more', 'Use them only where a piece works hard. Something cheaper is enough for the rest.'],
   rewatch: { broke: 'Watch the moment it broke', happened: 'Watch what happened', text: 'In slow motion, from just before.' },
 } as const;
