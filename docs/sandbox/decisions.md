@@ -105,6 +105,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 - Nothing to decide now.
 
 ## Backlog (ideas for later, not in phase 1)
+- **S4 follow-ups from the main lane's review of #142** (2026-12-26): `app.ts` ~548 rebuilds a stale scenery cache only on the Build screen, so after a zoom in Destroy it the scenery may stay stale until something else redraws (check on an iPad with Reduce Motion on, in the play-test); Test's title in `toolbar.ts` is set on every update (harmless). For the tightening pass.
 - **Size tightening pass** (the user, 2026-12-26): after phase 1's play-test, tighten S4 (built at +20,349; the build chat estimated 3,000 to 4,000 can be saved) and the rest of phase 1.
 - **Tune each disaster's strengths** (the user, 2026-12-26): the starter falls at Severe and only the strongest bridges survive Extreme, measured across all levels' bridges. Starting with the monster's Extreme.
 - **"Extreme Engineer" badge** (the user, 2026-12-25): if a level's bridge survives an Extreme earthquake, you earn an "Extreme Engineer" badge for that level. Notes: it's an earned reward, so it belongs with survival challenges (Survive it, or quakes back on campaign levels), not unscored Destroy it; the main lane owns badges and M17's "More to try" list, which was made ready for earthquakes to join; needs the main lane's agreement, and a way to stop it being earned by luck of when you press (Extreme is not always harder; see `round-2/destroy-evidence.md`).
