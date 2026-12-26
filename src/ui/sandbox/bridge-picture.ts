@@ -9,7 +9,8 @@ function canvas() {
 }
 
 function draw(c: HTMLCanvasElement, level: LevelSpec, design: Design, broken = false) {
-  const ctx = c.getContext('2d')!;
+  const ctx = c.getContext?.('2d');
+  if (!ctx) return;
   const points = positionsOf(design, anchorsWithPiers(level, design.piers));
   const { minX, maxX, minY, maxY } = level.buildArea;
   const zoom = Math.min(144 / (maxX - minX + 2), 78 / (maxY - minY + 2));
@@ -38,7 +39,7 @@ function draw(c: HTMLCanvasElement, level: LevelSpec, design: Design, broken = f
 
 export function doorPicture(broken: boolean) {
   const c = canvas();
-  c.removeAttribute('data-testid');
+  delete c.dataset.testid;
   draw(c, STARTER.level, STARTER.design, broken);
   return c;
 }
