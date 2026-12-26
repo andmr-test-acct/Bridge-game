@@ -37,20 +37,22 @@ import { ReplayView } from './ui/replay-view';
 import { ResultScene } from './ui/result-scene';
 import { outcomeText, TestSession } from './ui/test-session';
 import { formatMoney } from './ui/hud';
+import { DestroyRoom } from './ui/sandbox/destroy-room';
+import { STARTER } from './sandbox/starter';
 import { MATERIALS } from './core/materials';
 import { ToolState, offersPick } from './learning/tool-state';
 
-export type Screen = 'menu' | 'levels' | 'sandbox' | 'build';
+export type Screen = 'menu' | 'levels' | 'sandbox' | 'destroy' | 'build';
 
 /**
- * What is open in Build: a bundled level, the sandbox, one of its saves (M22), or a level loaded some other way (tests,
- * later the editor).
+ * What is open in Build: a bundled level, the sandbox, one of its saves (M22), Destroy it's starter bridge (S4: a copy that's never saved),
+ * or a level loaded some other way (tests, later the editor).
  */
-export type Place = { kind: 'level'; index: number } | { kind: 'sandbox' } | { kind: 'sandbox-save'; saveId: string } | { kind: 'custom' };
+export type Place = { kind: 'level'; index: number } | { kind: 'sandbox' } | { kind: 'sandbox-save'; saveId: string } | { kind: 'sandbox-copy' } | { kind: 'custom' };
 
 /** The default sandbox or one of its saves: no scoring, no help, no Next. */
 export function inSandbox(place: Place): boolean {
-  return place.kind === 'sandbox' || place.kind === 'sandbox-save';
+  return place.kind.startsWith('sandbox');
 }
 
 /** Where a design is saved; null where nothing is (M22). A new kind of place doesn't compile until it's routed. */
@@ -68,6 +70,7 @@ export function destinationOf(place: Place, levelId: string): SaveDestination {
       return { store: 'legacy-sandbox' };
     case 'sandbox-save':
       return { store: 'sandbox', saveId: place.saveId };
+    case 'sandbox-copy':
     case 'custom':
       return null;
   }
@@ -133,7 +136,9 @@ export class Game {
   /** The Test run, or null while building. */
   test: TestSession | null = null;
   /** The replay of the stopped run, while it's open over the result panel (M7). */
-  replay: ReplayView | null = null;
+  replay: Pick<ReplayView, 'player' | 'highlight' | 'banner' | 'info'> | null = null;
+  /** Destroy it, while it's open, its Edit included (S4). Its run is drawn as `test` and `replay`. */
+  destroy: DestroyRoom | null = null;
   /** The vehicle picked in the sandbox (used only when the level allows a choice). */
   vehicleChoice: VehicleChoice = 'car';
   /** Speed a test starts at: 1, or SLOW_MOTION (AC-M5-24). */
@@ -336,6 +341,7 @@ export class Game {
   /** Start Test mode on the current design (the design itself is never changed). */
   startTest(): void {
     if (this.test || this.screen !== 'build') return;
+    if (this.destroy) return this.destroy.leaveEdit(true);
     this.closeCompare();
     this.tip = null;
     this.focus = null;
@@ -550,7 +556,8 @@ export class Game {
   navigate(screen: Screen, place: Place = this.place): void {
     // A sandbox save is read first: one that can't be opened changes nothing but the message (M22, AC-M22-01).
     let save;
-    if (screen === 'build' && place.kind === 'sandbox-save') {
+    const opens = screen === 'build' || screen === 'destroy';
+    if (opens && place.kind === 'sandbox-save') {
       save = this.sandboxStore?.open(place.saveId) ?? { ok: false as const, reason: "Sandbox saves can't be used here." };
       if (!save.ok) {
         this.sandboxMessage = save.reason;
@@ -558,19 +565,23 @@ export class Game {
         return;
       }
     }
+    this.destroy = null;
     if (this.test) this.resetTest();
     this.cardView = null; // a card or the book never outlives a navigation (M18b1)
     this.bookPack = null;
     this.resetVisit(); // every navigation ends the visit; one that opens Build begins a new one (AC-M8-23)
     this.builder.newVisit(); // back on Build tool and Road, no chain (AC-M13-06, AC-M13-07)
     this.analysis.setOpen(false, false); // a level always opens in the normal view (AC-M19-23)
-    if (screen === 'build') {
+    if (opens) {
       if (place.kind === 'level') {
         const level = ALL_LEVELS[place.index];
         if (!level || !levelOpen(level.id, this.progress)) return;
         this.enter(place, level, this.progress.last(level.id));
       } else if (place.kind === 'sandbox') {
         this.enter(place, DEFAULT_LEVEL, this.progress.last(SANDBOX_ID));
+      } else if (place.kind === 'sandbox-copy') {
+        this.place = { kind: 'custom' }; // always as it was built
+        this.enter(place, { ...STARTER.level, name: STARTER.name }, STARTER.design, STARTER.vehicle);
       } else if (save) {
         // The copy keeps its level's own name; the game shows the save's.
         this.enter(place, { ...save.level, name: save.name }, save.design, save.vehicle);
@@ -582,6 +593,17 @@ export class Game {
     // Only a pack level: not the sandbox, and not a custom one.
     if (screen === 'build' && place.kind === 'level' && this.level.gridSpacing === 0.25) this.gridNote = this.progress.seeGrid(this.level.id);
     this.screen = screen;
+    if (screen === 'destroy') this.destroy = new DestroyRoom(this);
+    this.emit('screen');
+    this.emit('change');
+  }
+
+  /** Destroy it's Edit, on the whole bridge, and back (S4). The bridge stays open, so nothing is read or written. */
+  editDestroy(editing: boolean): void {
+    if (editing) this.resetTest();
+    this.builder.newVisit();
+    this.analysis.setOpen(false, false);
+    this.screen = editing ? 'build' : 'destroy';
     this.emit('screen');
     this.emit('change');
   }
@@ -1049,7 +1071,7 @@ export class Game {
 
   /** What Where outlines on the scene now, or null. */
   get fixMarks(): Focus | null {
-    return this.fixStep === 'where' ? this.fix!.marks : null;
+    return this.destroy ? this.destroy.mark : this.fixStep === 'where' ? this.fix!.marks : null;
   }
 
   /** Show me a hint (AC-M23-54): back to Build with one more of hints 1 and 2, which counts as used. Never 3 or 4. */
@@ -1089,17 +1111,8 @@ export class Game {
     this.leaveResult('back');
     this.analysis.setLoadCase(target.loadCase);
     if (target.s !== null) this.analysis.setPosition(target.s);
-    this.analysis.setOpen(true);
-    // Not if it's already Select: that would count as your pick, and lose the tool Force Analysis is holding for you.
-    if (this.builder.tool !== 'select') this.builder.setTool('select');
-    this.analysis.moment = moment;
-    this.analysis.pick = member ? { kind: 'member', id: member } : anchor && moment ? { kind: 'anchor', id: anchor } : null;
-    if (this.analysis.simple) {
-      // The piece is selected too, so a material changes it.
-      this.lastSelection = this.builder.selection = member ? { kind: 'member', id: member } : null;
-      this.emit('change');
-      return;
-    }
+    this.openMoment(moment, member, anchor);
+    if (this.analysis.simple) return;
     this.lastSelection = this.builder.selection = target.joint ? { kind: 'joint', id: target.joint } : null;
     this.builder.say('The Select tool is on: tap a joint to see its forces.');
     const focus = target.focus;
@@ -1108,6 +1121,19 @@ export class Game {
     this.focusSelection = sel ? `${sel.kind}:${sel.id}` : null;
     const points = this.focusPoints(focus, this.builder.selection);
     if (points.length) this.frameRequest = points;
+    this.emit('change');
+  }
+
+  /** Force Analysis on a recorded moment, or on the estimate with none, with what broke picked. */
+  openMoment(moment: Moment | null, member?: string | null, anchor?: string | null): void {
+    this.analysis.setOpen(true);
+    // Not if it's already Select: that would count as your pick, and lose the tool Force Analysis is holding for you.
+    if (this.builder.tool !== 'select') this.builder.setTool('select');
+    this.analysis.moment = moment;
+    this.analysis.pick = member ? { kind: 'member', id: member } : anchor && moment ? { kind: 'anchor', id: anchor } : null;
+    if (!this.analysis.simple) return;
+    // The piece is selected too, so a material changes it.
+    this.lastSelection = this.builder.selection = member ? { kind: 'member', id: member } : null;
     this.emit('change');
   }
 

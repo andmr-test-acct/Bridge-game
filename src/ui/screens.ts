@@ -2,6 +2,7 @@
 // frozen scene, and the "can't save" notice. DOM. Test IDs are part of the M6
 // contract (docs/acceptance/M06-game-loop.md).
 import { inSandbox, type Game } from '../game';
+import { mountDestroy } from './sandbox/destroy';
 import { mountRemixes } from './sandbox/remixes';
 import { assistedLine } from '../learning/hints';
 import { FIX_WORDS } from '../learning/fix-words';
@@ -38,12 +39,15 @@ export interface Screens {
   back(state: unknown): boolean;
   saveHistory(): boolean;
   update(): void;
+  /** Where Destroy it's scene shows, between its strip and its dock (S4). */
+  destroyFree(): DOMRect;
   dispose(): void;
 }
 
 /** `closeReplay` leaves the replay for the result panel; the app passes it so it can keep browser history in step. */
 export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => void = () => game.closeReplay()): Screens {
-  const remixes = mountRemixes(root, game);
+  const destroy = mountDestroy(root, game);
+  const remixes = mountRemixes(root, game, destroy.back);
   const opening = mountOpening(game);
   const menu = opening.menu;
 
@@ -123,7 +127,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
-    if (game.screen === 'menu') return;
+    if (game.screen === 'menu' || game.destroy) return;
     if (game.cardView || game.bookPack !== null) {
       if (game.cardView) game.closeCard();
       else game.closeBook();
@@ -150,6 +154,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
     const onMenu = game.screen === 'menu';
     opening.update(onMenu);
     remixes.update();
+    destroy.update();
     // Written only when it changes, so that screen readers aren't told again (AC-M21-07).
     const words = storageNotice(game.progress, game.screen === 'build' && game.empty, game.progress.stars(game.level.id));
     setText(notice, words);
@@ -228,10 +233,12 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
     update,
     back: remixes.back,
     saveHistory: remixes.saveHistory,
+    destroyFree: destroy.free,
     dispose() {
       off();
       window.removeEventListener('keydown', onKey, true);
       remixes.dispose();
+      destroy.dispose();
       opening.dispose();
       levelSelect.dispose();
       backdrop.remove();
