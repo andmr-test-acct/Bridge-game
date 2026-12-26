@@ -1,0 +1,65 @@
+{
+  "note": "AC-S5-02. S3 706284f8 plus the design probe, Extreme 48 kN. S3 fingerprints, one checkpoint per second.",
+  "runs": {
+    "starter/strong": {
+      "frames": 600,
+      "checkpoints": [
+        "e9ddaac7f8a477e6",
+        "41dcc93bfc53ab42",
+        "60aaa67c87c93184",
+        "91c7ec2114188ad9",
+        "26f38f05d86d9bdb",
+        "3672bc3acdfbcc8e",
+        "15738c7a82bd7d83",
+        "8c069e883eb05fdd",
+        "de87127b764997f9",
+        "19a4db268ed1b46e"
+      ]
+    },
+    "starter/severe": {
+      "frames": 600,
+      "checkpoints": [
+        "e9ddaac7f8a477e6",
+        "c2d06986e52db9b2",
+        "95f29c2f6cd7f238",
+        "57575ce2e1c9a342",
+        "0ccbe1db4324ded7",
+        "3414ecda7b684f60",
+        "d84acffa9568c6b5",
+        "70a55294715404e8",
+        "a765e42aa10dcb40",
+        "33b80c7e4ba46da2"
+      ]
+    },
+    "starter/extreme": {
+      "frames": 600,
+      "checkpoints": [
+        "e9ddaac7f8a477e6",
+        "dc1d1c569bbf7a51",
+        "11858ca7c9284d88",
+        "7afe1a837d7395ab",
+        "3f2a48e67c803d3b",
+        "21d5bf3336441704",
+        "23d48349c45cd69e",
+        "ed6f109e380913d7",
+        "77a525ca30f3be06",
+        "1812b959b4610e1e"
+      ]
+    },
+    "heavy-river/extreme": {
+      "frames": 600,
+      "checkpoints": [
+        "0e6dda18600318fd",
+        "9f002538f265c58a",
+        "304a814fcf6dfb87",
+        "584dffb82e7c4d75",
+        "373e0f2ad97e7e9b",
+        "43fd2abc9fbef8fb",
+        "1c346e5956de31a3",
+        "5fda777ef9ea9396",
+        "1d064b072e48c647",
+        "77c974282e68c56f"
+      ]
+    }
+  }
+}

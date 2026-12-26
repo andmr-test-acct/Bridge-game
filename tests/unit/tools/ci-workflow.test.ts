@@ -58,7 +58,7 @@ describe('ci.yml triggers (revised 2026-11-30, Actions minutes)', () => {
 
 describe('ci.yml', () => {
   const all = jobs();
-  // One acceptance job, run once per group of milestones (revised 2026-12-22, build speed: seven groups, S4 on its own).
+  // One acceptance job, run once per group of milestones (revised 2026-12-22, build speed: eight groups, S4 on its own).
   const groups = [...all.acceptance.matchAll(/^ {10}- \{ group: (\w+), milestones: '([MS\d,]+)' \}$/gm)].map((m) => ({ group: m[1], milestones: m[2].split(',') }));
 
   it('has the quick job named test, the acceptance job, and an e2e job', () => {
@@ -85,10 +85,11 @@ describe('ci.yml', () => {
     expect(all.e2e).toContain('npm run build:single');
   });
 
-  it('runs the acceptance groups in parallel: seven, each with its own report, and one failing never cancels the others', () => {
-    expect(groups).toHaveLength(7);
-    expect(new Set(groups.map((g) => g.group)).size).toBe(7);
+  it('runs the acceptance groups in parallel: eight, each with its own report, and one failing never cancels the others', () => {
+    expect(groups).toHaveLength(8);
+    expect(new Set(groups.map((g) => g.group)).size).toBe(8);
     expect(groups.find(g => g.group === 'g')?.milestones).toEqual(['S4']);
+    expect(groups.find(g => g.group === 'h')?.milestones).toEqual(['S5']);
     expect(all.acceptance).toMatch(/^ {6}fail-fast: false$/m);
     expect(all.acceptance).not.toContain('max-parallel');
     expect(all.acceptance).toContain('name: test-reports-acceptance-${{ matrix.group }}\n');
