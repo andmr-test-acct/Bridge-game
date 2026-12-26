@@ -1,0 +1,85 @@
+diff --git a/tests/acceptance/s03/cause.test.ts b/tests/acceptance/s03/cause.test.ts
+index 9b63b8be..7429962a 100644
+--- a/tests/acceptance/s03/cause.test.ts
++++ b/tests/acceptance/s03/cause.test.ts
+@@ -82,3 +82,13 @@ describe('AC-S3-05', () => {
+     for (const file of fs.readdirSync(dir)) expect(fs.readFileSync(path.join(dir, file), 'utf8'), file).not.toMatch(/event-plan|SimEvents|events\/engine/);
+   });
+ });
++
++// Revised 2026-12-26 (S5: latest call determines cause; the user agreed)
++it('AC-S3-05: a thump replaces the planned quake for 5.5 seconds', () => {
++  const e = createEvents(plan('strong'));
++  e.beginFrame(0);
++  e.command({ type: 'thump', aim: 7, strength: 'severe' } as unknown as Parameters<typeof e.command>[0]);
++  e.beginFrame(60);
++  expect(e.cause(6.49)).toEqual({ kind: 'monster', strength: 'severe', acting: true });
++  expect(e.cause(6.5)).toMatchObject({ kind: 'monster', acting: false });
++});
+diff --git a/tests/acceptance/s03/messages.test.ts b/tests/acceptance/s03/messages.test.ts
+index 583738c6..f5a76a23 100644
+--- a/tests/acceptance/s03/messages.test.ts
++++ b/tests/acceptance/s03/messages.test.ts
+@@ -152,3 +152,10 @@ describe('AC-S3-06', () => {
+     expect(diagnose({ level: f.level, design: f.design, result: withEvent(result, true), vehicles }).rule).not.toBe('cable-slack-collapse');
+   });
+ });
++
++// Revised 2026-12-26 (S5: kind determines event words; the user agreed)
++it('AC-S3-06: diagnosis names the disaster that caused the break', () => {
++  const d = card(failed({}, { ...cause(true), kind: 'monster' } as unknown as EventCause));
++  expect(d.card.what).toContain("during the monster's visit");
++  expect(d.card.why).toContain('The monster thumped the road');
++});
+diff --git a/tests/acceptance/s03/plan.test.ts b/tests/acceptance/s03/plan.test.ts
+index b955b254..fdcf6bbf 100644
+--- a/tests/acceptance/s03/plan.test.ts
++++ b/tests/acceptance/s03/plan.test.ts
+@@ -45,3 +45,11 @@ describe('AC-S3-02', () => {
+     if (!parsed.ok) expect(parsed.reason.length, 'a reason you can read').toBeGreaterThan(5);
+   });
+ });
++
++// Revised 2026-12-26 (S5: accept aimed monster plans; the user agreed)
++it('AC-S3-02: Monster needs aim and Earthquake forbids it', () => {
++  const input = { ...good, kind: 'monster', aim: 7 };
++  expect(parseEventPlan(input)).toEqual({ ok: true, plan: input });
++  expect(parseEventPlan({ ...good, kind: 'monster' }).ok).toBe(false);
++  expect(parseEventPlan({ ...good, aim: 7 }).ok).toBe(false);
++});
+diff --git a/tests/acceptance/s03/replay.test.ts b/tests/acceptance/s03/replay.test.ts
+index 59b5e50a..28193e80 100644
+--- a/tests/acceptance/s03/replay.test.ts
++++ b/tests/acceptance/s03/replay.test.ts
+@@ -78,3 +78,12 @@ describe('AC-S3-08', () => {
+     expect(history.firstBreak?.frame.index).toBe(broke!.index);
+   });
+ });
++
++// Revised 2026-12-26 (S5: optional monster fields; the user agreed)
++it('AC-S3-08: only a visit adds monster replay data', () => {
++  const sim = weight(10);
++  const p = { ...plan('strong'), kind: 'monster', aim: 7 } as unknown as ReturnType<typeof plan>;
++  const visit = new Simulation(hangingWeight(10), { events: createEvents(p) });
++  expect(record(sim, 1).history.frames[1].event).not.toHaveProperty('monster');
++  expect(record(visit, 1).history.frames[1].event).toMatchObject({ monster: { aim: 7, look: 'rumble' } });
++});
+diff --git a/tests/acceptance/s03/size.spec.ts b/tests/acceptance/s03/size.spec.ts
+index 4cabdbad..50709973 100644
+--- a/tests/acceptance/s03/size.spec.ts
++++ b/tests/acceptance/s03/size.spec.ts
+@@ -1,8 +1,13 @@
+ // AC-S3-10: the single file holds S3 and stays within the overall limit. The 6,500-byte growth over the merge base is
+ // measured by compare-size.sh, as AC-S2-08 was (record both SHAs); PR A and PR B together.
+-import { test } from '@playwright/test';
++import { expect, test } from '@playwright/test';
+ import { expectWithinSizeLimit } from '../../support/size';
+ 
+ test('AC-S3-10: the single file includes the disaster engine and stays within the overall limit', () => {
++// Revised 2026-12-26 (S5: phase one excluding Monster has 28,600 bytes; the user agreed)
++  // Account for S3–S7 separately from other milestones and the monster.
++  if (process.env.PHASE_ONE_OTHER_BYTES) {
++    expect(Number(process.env.PHASE_ONE_OTHER_BYTES)).toBeLessThanOrEqual(28_600);
++  }
+   expectWithinSizeLimit(['The earthquake shook the ground under the supports']);
+ });
