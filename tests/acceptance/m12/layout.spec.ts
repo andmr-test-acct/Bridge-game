@@ -150,14 +150,19 @@ test('AC-M12-18: Force Analysis by touch: finger-sized slider that drags; tappin
   await byTestId(page, 'tool-select').tap();
   await fingers.tap(await toScreen(page, { x: 6, y: 0 }));
   await expect(byTestId(page, 'fbd-panel')).toBeVisible();
-  const panel = byTestId(page, 'fbd-panel');
+  const panel = byTestId(page, 'forces-panel'); // M23 revision (AC-M23-72; the user agreed): it's in the strip, which scrolls inside
   const p = (await panel.boundingBox())!;
   const vp = page.viewportSize()!;
   expect(p.y).toBeGreaterThanOrEqual(0);
   expect(p.y + p.height, 'panel bottom inside the screen').toBeLessThanOrEqual(vp.height + 0.5);
   expect(p.x + p.width).toBeLessThanOrEqual(vp.width + 0.5);
-  const overflow = await panel.evaluate((el) => ({ tall: el.scrollHeight > el.clientHeight + 1, y: getComputedStyle(el).overflowY }));
-  if (overflow.tall) expect(['auto', 'scroll']).toContain(overflow.y);
+  // M23 revision: every line of the free body diagram can be reached.
+  for (const id of ['fbd-sum-x', 'fbd-sum-y']) {
+    await byTestId(page, id).scrollIntoViewIfNeeded();
+    const line = (await byTestId(page, id).boundingBox())!;
+    expect(line.y, id).toBeGreaterThanOrEqual(p.y);
+    expect(line.y + line.height, id).toBeLessThanOrEqual(p.y + p.height + 1);
+  }
 });
 
 test('AC-M12-19: every keyboard shortcut has an on-screen control that works by touch', async ({ page }) => {

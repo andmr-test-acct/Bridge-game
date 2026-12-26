@@ -11,6 +11,8 @@ export interface ReplayFrame {
   joints: Float64Array;
   /** In sim.members order. */
   utilisation: Float64Array;
+  /** In sim.members order: 1 pulled, -1 squeezed, 0 loose. */
+  pull?: Int8Array;
   broken: Uint8Array;
   /** In sim.supportIds order. */
   released: Uint8Array;
@@ -31,10 +33,12 @@ export function frameOf(sim: Simulation): ReplayFrame {
   }
   const members = sim.members;
   const utilisation = new Float64Array(members.length);
+  const pull = new Int8Array(members.length);
   const broken = new Uint8Array(members.length);
   for (let i = 0; i < members.length; i++) {
     const m = sim.member(members[i]);
     utilisation[i] = m.utilisation;
+    pull[i] = Math.sign(m.force);
     broken[i] = m.broken ? 1 : 0;
   }
   const supports = sim.supportIds;
@@ -45,6 +49,7 @@ export function frameOf(sim: Simulation): ReplayFrame {
     time: frameTime(sim.frameIndex),
     joints,
     utilisation,
+    pull,
     broken,
     released,
     vehicles: sim.vehicles.map((v) => ({ wheels: v.wheels.map((w) => ({ x: w.x, y: w.y })), state: v.state })),

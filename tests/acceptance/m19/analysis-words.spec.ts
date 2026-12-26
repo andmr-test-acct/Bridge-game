@@ -1,9 +1,10 @@
+// Revised 2026-12-25 (M23, Force Analysis; the user agreed): "stretched", was "pulled" (AC-M23-69, 72).
 // M19b1 acceptance: the colours are explained in plain words (AC-M19-14).
 //
 // Contract (docs/acceptance/M19-usability.md, "M19b"):
-//   `analysis-legend` reads "Blue: being pulled · Red: being squeezed · Grey: loose", with the title attribute
-//   "Pulled is tension, squeezed is compression, loose is slack.". `analysis-legend-stone` is unchanged.
-//   `member-tooltip` reads "<ID>: pulled|squeezed <f> kN · can take <c> kN · <n>% used".
+//   `analysis-legend` reads "Blue: being stretched · Red: being squeezed · Grey: loose", with the title attribute
+//   "Stretched is tension, squeezed is compression, loose is slack.". `analysis-legend-stone` is unchanged.
+//   `member-tooltip` reads "<ID>: stretched|squeezed <f> kN · can take <c> kN · <n>% used".
 //   Force Analysis opens on "% of capacity" (`analysis-mode-capacity` pressed, colourMode 'capacity'); the mode lasts the session.
 //   data-testid "analysis-mode-note": "Darker means closer to breaking." (% of capacity) or "Darkest is your hardest-working piece,
 //   even if it's safe." (Scaled).
@@ -17,8 +18,8 @@ import { openAt } from '../../support/m13-browser';
 import { V_IPAD, V_LAPTOP, type Viewport } from '../../support/m14e-states';
 
 const build = useTestBuild();
-const LEGEND = 'Blue: being pulled · Red: being squeezed · Grey: loose';
-const TITLE = 'Pulled is tension, squeezed is compression, loose is slack.';
+const LEGEND = 'Blue: being stretched · Red: being squeezed · Grey: loose';
+const TITLE = 'Stretched is tension, squeezed is compression, loose is slack.';
 const NOTE_CAPACITY = 'Darker means closer to breaking.';
 const NOTE_SCALED = "Darkest is your hardest-working piece, even if it's safe.";
 const BRIDGE = loadFixture<Design>('m19/joined-1.5m.json');
@@ -37,16 +38,16 @@ test('AC-M19-14: the legend says it in plain words, with the engineering terms i
   await expect(byTestId(page, 'analysis-legend')).toHaveAttribute('title', TITLE);
 });
 
-test('AC-M19-14: the tooltip says "squeezed" or "pulled", what the piece can take and how much is used', async ({ page }) => {
+test('AC-M19-14: the tooltip says "squeezed" or "stretched", what the piece can take and how much is used', async ({ page }) => {
   await openAnalysis(page);
   const info = await analysis(page);
   await moveTo(page, { x: 4, y: 1.5 });
   await expect(byTestId(page, 'member-tooltip')).toHaveText('M14: squeezed 21.9 kN · can take 61.7 kN · 36% used');
-  const pulled = info.members.find((m) => m.id === 'M2')!;
-  expect(pulled.state, 'fixture check: the road is pulled').toBe('tension');
+  const stretched = info.members.find((m) => m.id === 'M2')!;
+  expect(stretched.state, 'fixture check: the road is stretched').toBe('tension');
   await moveTo(page, { x: 3, y: 0 });
   await expect(byTestId(page, 'member-tooltip')).toHaveText(
-    `M2: pulled ${Math.abs(pulled.force).toFixed(1)} kN · can take ${pulled.capacity.toFixed(1)} kN · ${Math.round(pulled.utilisation * 100)}% used`,
+    `M2: stretched ${Math.abs(stretched.force).toFixed(1)} kN · can take ${stretched.capacity.toFixed(1)} kN · ${Math.round(stretched.utilisation * 100)}% used`,
   );
 });
 
