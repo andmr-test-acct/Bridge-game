@@ -1,5 +1,5 @@
 {
-  "note": "AC-S5-02. S3 fingerprints, one checkpoint per second. Recorded once from the S5 build, 2026-12-26, at 75f6d926, in Node: fingerprintAll(cases()). The same values as the design probe's.",
+  "note": "AC-S5-02. S3 fingerprints, one checkpoint per second. Recorded once from the S5 build, 2026-12-26, at 883b41a7, in Node: fingerprintAll(cases()). The same values as the design probe's.",
   "runs": {
     "starter/strong": {
       "frames": 600,
