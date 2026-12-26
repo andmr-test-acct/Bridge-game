@@ -1,5 +1,10 @@
 # Build sessions: how the work is split
 
+## S3 PR B, replay and drawing: built locally (2026-12-26); it goes on `claude/s3-build-a` once PR A has merged
+- **What:** AC-S3-08 and 09. Each frame of a run with events records the ground (`EventMoment`, `frame.ts`); `event-history.ts` keeps the last 20 s and the first break; `ground-shift.ts` gives the moved camera that the banks, bridge and vehicles are drawn through. `app.ts` changes by two lines, in their own commit.
+- **The ground is drawn moving 4 times its real distance** (`DRAWN_TIMES` in `quake.ts`), close to the trial's look; the physics isn't affected.
+- **For S4:** use `EventHistory` for the long session. The replay player finds frames by their place in the list, so it must first handle a list whose oldest frames have gone.
+
 ## S3 PR A, the simulation seam: built on `claude/s3-build-a` (2026-12-25); no PR; the sandbox coordinator reviews it next
 - **What:** AC-S3-01 to 07. `src/core/event-plan.ts` (the plan), `src/physics/events/` (`quake.ts` the shake, `engine.ts` presses and causes), the `if (this.events)` blocks in `simulation.ts`, the event words in `src/learning/diagnosis/` (`Context.during`, `eventWhy`), the sandbox block in `eslint.config.js`. PR B (AC-S3-08 and 09) waits for Force Analysis.
 - **Size:** 461,006 bytes: +1,650 on 459,356 at 13d5842 (6,500 for PR A and B together).
