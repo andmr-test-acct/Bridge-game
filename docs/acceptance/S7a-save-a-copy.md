@@ -50,7 +50,7 @@ You can now keep a bridge you made from the starter. In Destroy it, **Save a cop
   - `destroy-copy-form` (the name form, `role=dialog`), `destroy-copy-name` (its field), `destroy-copy-save`, `destroy-copy-cancel`, `destroy-copy-error`.
   - `destroy-leave` (the leave question, `role=alertdialog`), `destroy-leave-stay`, `destroy-leave-go`, `destroy-leave-save`.
 - **Test hook** (test builds only): `getDestroy()` (S4's) gains `edited: boolean` and `bridge.kind` `'starter' | 'save'` as today.
-- **Words** from the pictures are decided: "Save a copy", "Temporary copy", "Leave your changes?", "Stay", "Leave", "Cancel", "Save". Everything else is marked *(check in play-test)*, and its tests check that the words exist and fit, not their exact text.
+- **Words** from the pictures and S4 are decided: "Save a copy", "Temporary copy", "Saves as you edit", "Leave your changes?", "Stay", "Leave", "Cancel", "Save". Everything else is marked *(check in play-test)*, and its tests check that the words exist and fit, not their exact text.
 
 ## Criteria
 
@@ -76,7 +76,7 @@ You can now keep a bridge you made from the starter. In Destroy it, **Save a cop
   - **Where:** in Destroy it, while the starter is on show, **Save a copy** (`destroy-save-copy`) sits in the top bar beside "Temporary copy". In Edit it sits in Edit's bar. It shows in every view of Destroy it (ready, shaking, replay, card, "Why") *(check in play-test)*. It doesn't show for one of your bridges.
   - **The form** (as `screens-22`): the heading "Save a copy", a line such as "It joins your bridges in Sandbox. Changes to it then save by themselves." *(check in play-test)*, a labelled Name field ready-filled with `copyName` and selected, Cancel and Save. **Enter** in the field does what Save does (AC-S1-25). Cancel and Escape close it with nothing written, focus back on Save a copy.
   - **On Save,** in place, with nothing reloaded:
-    - The top bar shows the new name, and the tag changes from "Temporary copy" to the tag S4 shows for your bridges. Save a copy goes.
+    - The top bar shows the new name, and the tag changes from "Temporary copy" to S4's tag for your bridges, "Saves as you edit" (`src/learning/destroy-words.ts`). Save a copy goes.
     - The status strip says it was saved, for example "Saved to your bridges. Changes now save by themselves." *(check in play-test)*, announced once.
     - What was on screen stays: the run and its phase, any end card or replay, the strength, Traffic, the camera, Edit if you were in it.
     - The saved bridge is the whole bridge as in Edit, with your edits and without damage, and the vehicle chosen. A shake after saving writes nothing; a later edit saves to that one save (AC-S1-17), never a second one.

@@ -20,3 +20,6 @@ Good work, ready to approve after two decisions. The criteria are copied unchang
 - Below 1,100 px, the dock test accepts the short "Call it!" label or the full one if it fits. That matches the approved fallback.
 - The S4 patch is made against `23e522bf`. Refresh it if S4 changes before merging.
 - Five S4 Edit failures also fail on the untouched S4 branch; they wait for the toolbar.
+
+## Round 2 · `188891e7`
+Both points are fixed. The revised criteria were copied in unchanged (no diff against `d864d71`), in their own commit. The phase 1 check is gone from `compare-size.sh`, and the AC-S3-10 and AC-S4-10 size revisions are gone from both patches. The 8,500 and 531,000 limits remain. The README says the build replaces `hashes-monster.json` once from the real implementation, with a dated note; the checks are unchanged. **Ready for the user's approval.**
