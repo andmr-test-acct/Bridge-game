@@ -244,6 +244,9 @@ test('AC-S1-30: Remix a level precedes a long list visually, in reading order an
   await expect(source(page, 'Soft ground')).toBeFocused();
   await back(page).click();
   await expect(make).toBeFocused();
+  // Revised 2026-12-26 (S4: Destroy it follows Remix a level, as in AC-S2-06; the user agreed)
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('sandbox-destroy')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(action(rows(page).first(), /^open/i)).toBeFocused();
 });
