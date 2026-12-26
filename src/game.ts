@@ -1076,17 +1076,8 @@ export class Game {
     this.leaveResult('back');
     this.analysis.setLoadCase(target.loadCase);
     if (target.s !== null) this.analysis.setPosition(target.s);
-    this.analysis.setOpen(true);
-    // Not if it's already Select: that would count as your pick, and lose the tool Force Analysis is holding for you.
-    if (this.builder.tool !== 'select') this.builder.setTool('select');
-    this.analysis.moment = moment;
-    this.analysis.pick = member ? { kind: 'member', id: member } : anchor && moment ? { kind: 'anchor', id: anchor } : null;
-    if (this.analysis.simple) {
-      // The piece is selected too, so a material changes it.
-      this.lastSelection = this.builder.selection = member ? { kind: 'member', id: member } : null;
-      this.emit('change');
-      return;
-    }
+    this.openMoment(moment, member, anchor);
+    if (this.analysis.simple) return;
     this.lastSelection = this.builder.selection = target.joint ? { kind: 'joint', id: target.joint } : null;
     this.builder.say('The Select tool is on: tap a joint to see its forces.');
     const focus = target.focus;
@@ -1095,6 +1086,19 @@ export class Game {
     this.focusSelection = sel ? `${sel.kind}:${sel.id}` : null;
     const points = this.focusPoints(focus, this.builder.selection);
     if (points.length) this.frameRequest = points;
+    this.emit('change');
+  }
+
+  /** Force Analysis on a recorded moment, or on the estimate with none, with what broke picked. */
+  openMoment(moment: Moment | null, member?: string | null, anchor?: string | null): void {
+    this.analysis.setOpen(true);
+    // Not if it's already Select: that would count as your pick, and lose the tool Force Analysis is holding for you.
+    if (this.builder.tool !== 'select') this.builder.setTool('select');
+    this.analysis.moment = moment;
+    this.analysis.pick = member ? { kind: 'member', id: member } : anchor && moment ? { kind: 'anchor', id: anchor } : null;
+    if (!this.analysis.simple) return;
+    // The piece is selected too, so a material changes it.
+    this.lastSelection = this.builder.selection = member ? { kind: 'member', id: member } : null;
     this.emit('change');
   }
 
