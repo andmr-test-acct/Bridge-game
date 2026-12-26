@@ -122,6 +122,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | The main lane | **S8's shared code:** Codex may make all three fixes; the main lane reviews before merge. (1) `src/app.ts`: always frame `game.vehicleLevel`, and re-frame when the picker changes, only while auto-framing (not a re-frame at Test or replay); picking a vehicle may re-frame Build, so tell the user at the play-test. (2) The hook returns the records Compare actually draws, player pane only, pane-local, empty once closed. (3) The two type unions in `hook-m14b.ts`, once the user agrees. All within S8's 1,500 bytes |
 | 2026-12-26 | The user | **`tests/support/hook-m14b.ts` may add `'monster-truck'` to `VehicleType` and `'bolt'` to the pattern kinds** (types only, dated), for the S8 build |
 | 2026-12-26 | The user (in the main coordinator's chat, as the main lane reports) | **S8 framing: the train keeps today's framing** (zooming out for it made the bridge tiny); every other chosen vehicle frames to fit. Sandbox framing to be revisited after S9 |
+| 2026-12-26 | The user (in the main coordinator's chat, as the main lane reports) | **S8 framing: the two-truck convoy is framed by its first truck only** (as close as one truck; the second may start off screen), in sandbox Build, Test and replay; Destroy it and campaign framing unchanged. A dated note goes in S8's criteria (in the S8 build, with the train's) |
 
 ## Still open
 - Nothing to decide now.
