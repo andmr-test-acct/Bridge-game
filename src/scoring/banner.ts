@@ -47,7 +47,7 @@ export function failureLine(result: SimResult, vehicles: Vehicles, vehicleName: 
   const f = result.failure;
   if (result.outcome !== 'lose' || !(f?.memberId || f?.anchorId)) return unbroken(result, vehicles, vehicleName);
   if (!f.memberId) return 'A soft ground support carried too much and pulled out.';
-  return `${pieceName(f.memberId, tested)} was ${f.mode === 'tension' ? 'pulled too hard and snapped' : 'squeezed too hard and gave way'}.`;
+  return `${pieceName(f.memberId, tested)} was ${f.mode === 'tension' ? 'stretched too far and snapped' : 'squeezed too hard and gave way'}.`;
 }
 
 /** The lower-case name of the vehicle the failure refers to: the leading one. */
