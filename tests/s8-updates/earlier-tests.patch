@@ -1,0 +1,48 @@
+--- a/tests/acceptance/m05/vehicle-picker.spec.ts
++++ b/tests/acceptance/m05/vehicle-picker.spec.ts
+@@ -29,13 +29,14 @@
+   return s;
+ }
+
+-test('AC-M5-20: the sandbox picker offers five choices, starting on the car', async ({ page }) => {
++// Revised 2026-12-26 (S8: offer the monster truck after Heavy truck; the user agreed)
++test('AC-M5-20: the sandbox picker offers six choices, starting on the car', async ({ page }) => {
+   await open(page, 'wood');
+   await expect(picker(page)).toBeVisible();
+   await expect(picker(page)).toHaveValue('car');
+   const options = await picker(page).locator('option').evaluateAll((os) => os.map((o) => ({ value: (o as HTMLOptionElement).value, text: o.textContent })));
+-  expect(options.map((o) => o.value)).toEqual(['car', 'truck', 'heavy-truck', 'truck-convoy', 'train']); // M18b2 revision
+-  expect(options.map((o) => o.text)).toEqual([expect.stringMatching(/Car.*1\.2 t/), expect.stringMatching(/Truck.*3\.6 t/), expect.stringMatching(/Heavy truck.*7\.2 t/), expect.stringMatching(/Two trucks/), 'Train (28.0 t)']); // M18b2 revision
++  expect(options.map((o) => o.value)).toEqual(['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy', 'train']); // M18b2 revision
++  expect(options.map((o) => o.text)).toEqual([expect.stringMatching(/Car.*1\.2 t/), expect.stringMatching(/Truck.*3\.6 t/), expect.stringMatching(/Heavy truck.*7\.2 t/), expect.stringMatching(/^(?:Monster truck|M\. Truck) \(8\.2 t\)$/), expect.stringMatching(/Two trucks/), 'Train (28.0 t)']); // M18b2 revision
+ });
+
+ test('AC-M5-20: Test drives the chosen vehicle: on wood the car crosses and the truck breaks it', async ({ page }) => {
+--- a/tests/acceptance/m18/train.test.ts
++++ b/tests/acceptance/m18/train.test.ts
+@@ -44,11 +44,12 @@
+ };
+
+ describe('AC-M18-22: the locomotive and the wagon', () => {
++  // Revised 2026-12-26 (S8: append the monster truck after the wagon; the user agreed)
+   it('AC-M18-22: the two entries are exactly as agreed (12 t and 8 t, four axles at 0, 1.5, 6.5 and 8 m, 25% each), appended to VEHICLE_IDS; ROAD_VEHICLE_IDS keeps the three road ones', () => {
+     entries();
+     expect(all().locomotive).toEqual({ id: 'locomotive', name: 'Locomotive', mass: 12000, axles });
+     expect(all().wagon).toEqual({ id: 'wagon', name: 'Wagon', mass: 8000, axles });
+-    expect([...api.VEHICLE_IDS]).toEqual(['car', 'truck', 'heavy-truck', 'locomotive', 'wagon']);
++    expect([...api.VEHICLE_IDS]).toEqual(['car', 'truck', 'heavy-truck', 'locomotive', 'wagon', 'monster-truck']);
+     expect([...(api.ROAD_VEHICLE_IDS ?? [])]).toEqual(['car', 'truck', 'heavy-truck']);
+     for (const v of [all().locomotive, all().wagon]) {
+       expect(v.axles.reduce((s, a) => s + a.share, 0)).toBeCloseTo(1, 12);
+@@ -202,9 +203,10 @@
+     for (const c of [wrong, short]) expect(`${c.title} ${c.what}`).not.toMatch(/locomotive|wagon|\bvehicle's\b/i);
+   });
+
++  // Revised 2026-12-26 (S8: add the monster truck and keep Train last; the user agreed)
+   it('AC-M18-23: the sandbox’s choices end with "Train (28.0 t)": locomotive, wagon, wagon; a lone locomotive or wagon is no choice', () => {
+     entries();
+-    expect([...api.VEHICLE_CHOICES]).toEqual(['car', 'truck', 'heavy-truck', 'truck-convoy', 'train']);
++    expect([...api.VEHICLE_CHOICES]).toEqual(['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy', 'train']);
+     expect(api.choiceVehicles('train')).toEqual(TRAIN);
+     expect(api.vehicleChoiceLabel('train')).toBe('Train (28.0 t)');
+     expect(api.vehicleChoiceOf(TRAIN)).toBe('train');

@@ -1,0 +1,230 @@
+{
+  "vehicles": {
+    "car": {
+      "id": "car",
+      "name": "Car",
+      "mass": 1200,
+      "axles": [
+        {
+          "offset": 0,
+          "share": 0.55
+        },
+        {
+          "offset": 2.5,
+          "share": 0.45
+        }
+      ]
+    },
+    "truck": {
+      "id": "truck",
+      "name": "Truck",
+      "mass": 3600,
+      "axles": [
+        {
+          "offset": 0,
+          "share": 0.35
+        },
+        {
+          "offset": 4,
+          "share": 0.65
+        }
+      ]
+    },
+    "heavy-truck": {
+      "id": "heavy-truck",
+      "name": "Heavy truck",
+      "mass": 7200,
+      "axles": [
+        {
+          "offset": 0,
+          "share": 0.25
+        },
+        {
+          "offset": 4,
+          "share": 0.375
+        },
+        {
+          "offset": 5.5,
+          "share": 0.375
+        }
+      ]
+    },
+    "locomotive": {
+      "id": "locomotive",
+      "name": "Locomotive",
+      "mass": 12000,
+      "axles": [
+        {
+          "offset": 0,
+          "share": 0.25
+        },
+        {
+          "offset": 1.5,
+          "share": 0.25
+        },
+        {
+          "offset": 6.5,
+          "share": 0.25
+        },
+        {
+          "offset": 8,
+          "share": 0.25
+        }
+      ]
+    },
+    "wagon": {
+      "id": "wagon",
+      "name": "Wagon",
+      "mass": 8000,
+      "axles": [
+        {
+          "offset": 0,
+          "share": 0.25
+        },
+        {
+          "offset": 1.5,
+          "share": 0.25
+        },
+        {
+          "offset": 6.5,
+          "share": 0.25
+        },
+        {
+          "offset": 8,
+          "share": 0.25
+        }
+      ]
+    }
+  },
+  "looks": {
+    "car": {
+      "body": "#ec4899",
+      "pattern": {
+        "kind": "dots",
+        "colour": "#f27fb8"
+      },
+      "trim": "#fff4e0",
+      "windows": "#9fe6ff",
+      "wheel": "#2a2738",
+      "hub": "#e8e6f0",
+      "lengthM": 3.65,
+      "heightM": 2,
+      "frontOverhangM": 0.7,
+      "wheelRadiusM": 0.36
+    },
+    "truck": {
+      "body": "#8b5cf6",
+      "pattern": {
+        "kind": "two-tone",
+        "colour": "#8055e2"
+      },
+      "trim": "#fff4e0",
+      "windows": "#9fe6ff",
+      "wheel": "#2a2738",
+      "hub": "#e8e6f0",
+      "lengthM": 5.75,
+      "heightM": 2.6,
+      "frontOverhangM": 0.75,
+      "wheelRadiusM": 0.48
+    },
+    "heavy-truck": {
+      "body": "#0e9f9a",
+      "pattern": {
+        "kind": "hatch",
+        "colour": "#0b827e"
+      },
+      "trim": "#fff4e0",
+      "windows": "#9fe6ff",
+      "wheel": "#2a2738",
+      "hub": "#e8e6f0",
+      "lengthM": 7.25,
+      "heightM": 2.6,
+      "frontOverhangM": 0.75,
+      "wheelRadiusM": 0.5
+    },
+    "locomotive": {
+      "body": "#446655",
+      "pattern": {
+        "kind": "two-tone",
+        "colour": "#2f483c"
+      },
+      "trim": "#fff4e0",
+      "windows": "#9fe6ff",
+      "wheel": "#2a2738",
+      "hub": "#e8e6f0",
+      "wheelRadiusM": 0.45,
+      "lengthM": 9,
+      "heightM": 2.4,
+      "frontOverhangM": 0.5
+    },
+    "wagon": {
+      "body": "#446655",
+      "pattern": {
+        "kind": "two-tone",
+        "colour": "#2f483c"
+      },
+      "trim": "#fff4e0",
+      "windows": "#9fe6ff",
+      "wheel": "#2a2738",
+      "hub": "#e8e6f0",
+      "wheelRadiusM": 0.45,
+      "lengthM": 9.4,
+      "heightM": 2.2,
+      "frontOverhangM": 0.9
+    }
+  },
+  "levels": {
+    "first-crossing": [
+      "8763092f",
+      "99937410eec05368d00a116b698600e49293a14f031e247221c1a11e34423530"
+    ],
+    "wider-gap": [
+      "fab15f2f",
+      "d61e02c91a8f8b5063e7e438b36181a13e4d116bcc920cf35e56339045d3e51c"
+    ],
+    "stronger-stuff": [
+      "2e18df35",
+      "0232f43a2540efd4051994758ca9a6028e540c7eeb3cac48d956a35e093339a1"
+    ],
+    "soft-ground": [
+      "605626c7",
+      "15f5b54823ad69118379fb5d416cd024b5debf07415d9572cc499b56551c1a90"
+    ],
+    "river-crossing": [
+      "d5829e0f",
+      "ce9a3c8c0cef95b0be50aff3c0caedcfdc050fb615575e30abff64c8a299f802"
+    ],
+    "cable-stays": [
+      "ee17334e",
+      "6b4a8e83c5a98b699ed35a26313bfab4258c9c2374547b3a46cac634dee42ceb"
+    ],
+    "marsh": [
+      "e2285899",
+      "847e1155d0047f6514861479f6cc5f4fb9e3e6ad2f465f712aee036a0f394065"
+    ],
+    "heavy-river": [
+      "4ee7b883",
+      "102665a28da844a52fc2de10e77ab751e235c057044350180135a8ea09ade45c"
+    ],
+    "the-canyon": [
+      "bd184839",
+      "974f1bf41721dfe3b491b9ada86fbcf6a4971376db09744819dc210777910117"
+    ],
+    "last-crossing": [
+      "dc88e9e8",
+      "0546794ef66dbddba1bf4a90ef45c29ff8996348011de9d808ed71f93dbc4bae"
+    ],
+    "stone-arch": [
+      "e90a843a",
+      "49341910422c80f1ef3d81493a4fc96b6b26e588808b39e23f2ba0abc39c0055"
+    ],
+    "stone-viaduct": [
+      "eb7ca88a",
+      "0c5b2a15d7810d695ec843e68b4a88bc4c6a9c7cab509758fd57e328c111e0a0"
+    ],
+    "railway-truss": [
+      "38e7d53a",
+      "5c584fa25a11e13fb7bad362b3eaa1472aea712e7fec241196bb82f7d14e6fdc"
+    ]
+  }
+}
