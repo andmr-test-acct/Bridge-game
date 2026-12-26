@@ -14,7 +14,7 @@
 -  expect(options.map((o) => o.value)).toEqual(['car', 'truck', 'heavy-truck', 'truck-convoy', 'train']); // M18b2 revision
 -  expect(options.map((o) => o.text)).toEqual([expect.stringMatching(/Car.*1\.2 t/), expect.stringMatching(/Truck.*3\.6 t/), expect.stringMatching(/Heavy truck.*7\.2 t/), expect.stringMatching(/Two trucks/), 'Train (28.0 t)']); // M18b2 revision
 +  expect(options.map((o) => o.value)).toEqual(['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy', 'train']); // M18b2 revision
-+  expect(options.map((o) => o.text)).toEqual([expect.stringMatching(/Car.*1\.2 t/), expect.stringMatching(/Truck.*3\.6 t/), expect.stringMatching(/Heavy truck.*7\.2 t/), expect.stringMatching(/^(?:Monster truck|M\. Truck) \(8\.2 t\)$/), expect.stringMatching(/Two trucks/), 'Train (28.0 t)']); // M18b2 revision
++  expect(options.map((o) => o.text)).toEqual([expect.stringMatching(/Car.*1\.2 t/), expect.stringMatching(/Truck.*3\.6 t/), expect.stringMatching(/Heavy truck.*7\.2 t/), 'Monster truck (8.2 t)', expect.stringMatching(/Two trucks/), 'Train (28.0 t)']); // M18b2 revision
  });
 
  test('AC-M5-20: Test drives the chosen vehicle: on wood the car crosses and the truck breaks it', async ({ page }) => {

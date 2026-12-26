@@ -4,7 +4,8 @@ import { openFreeBuild } from '../../support/free-build';
 import { loadFixture, useTestBuild } from '../../support/game';
 import { openApp, startLevel, useDesign } from '../../support/loop';
 import { drawnVehicles } from '../../support/hook-m14b';
-import { controlBoxes, cutOff, expectSame, IPAD_VIEW, LAPTOP, LAPTOP_SMALL } from '../m20/support/toolbar';
+import { barBox, controlBoxes, expectSame, hudBox, meet, type Boxes, IPAD_AIR, IPAD_VIEW, LAPTOP, LAPTOP_SMALL } from '../m20/support/toolbar';
+import { cutOff } from '../m23/support/toolbar-page';
 import { boot, list, menu, openRow, reload, saved, seed } from '../s01/ui';
 import { choose, d, enter, press, recorded, scene, step } from '../s04/room';
 import { inView, pick, truck } from './support';
@@ -74,37 +75,63 @@ test('AC-S8-04: campaign Build hides the picker', async ({ page }) => {
   await expect(picker(page)).toBeHidden();
 });
 
-// Measure a native select in the same CSS context, including arrow, borders and padding.
-for (const view of [IPAD_VIEW, LAPTOP_SMALL, LAPTOP]) test.describe(view.name, () => {
+// The select's own scrollWidth can hide clipping. Read the selected text box
+// inside the live Chromium control, where the arrow and padding already take space.
+async function selectedText(page: Page) {
+  const session = await page.context().newCDPSession(page);
+  try {
+    const { root } = await session.send('DOM.getDocument');
+    const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-testid="vehicle-picker"]' });
+    const { node } = await session.send('DOM.describeNode', { nodeId, depth: 2, pierce: true });
+    const inner = node.shadowRoots?.flatMap(r => r.children ?? []).find(n => n.attributes?.includes('-internal-select-inner-element'));
+    expect(inner, 'Chromium exposes the native selected text box').toBeDefined();
+    const { object } = await session.send('DOM.resolveNode', { backendNodeId: inner!.backendNodeId });
+    const { result } = await session.send('Runtime.callFunctionOn', {
+      objectId: object.objectId,
+      functionDeclaration: 'function () { return [this.textContent, this.clientWidth, this.scrollWidth, this.clientHeight, this.scrollHeight]; }',
+      returnByValue: true,
+    });
+    return result.value as [string, number, number, number, number];
+  } finally {
+    await session.detach();
+  }
+}
+
+for (const view of [IPAD_VIEW, IPAD_AIR, LAPTOP_SMALL, LAPTOP]) test.describe(view.name, () => {
   test.use({ viewport: view.size, hasTouch: view.touch });
-  test(`AC-S8-04: ${view.name} wide-font label fits without moving toolbar controls`, async ({ page }) => {
+  test(`AC-S8-04: ${view.name} every label fits the fixed-width picker without toolbar overlaps or movement`, async ({ page }) => {
     await openApp(page, build.url());
     await openFreeBuild(page);
     const select = picker(page);
     await expect(select).toBeVisible();
     await page.evaluate(() => document.fonts.ready.then(() => true));
-    const base = await controlBoxes(page);
-    const sizes = await select.evaluate(el => {
-      const measure = (text: string) => {
-        const probe = el.cloneNode(false) as HTMLSelectElement;
-        probe.removeAttribute('id');
-        probe.style.cssText = 'position:absolute;visibility:hidden;width:max-content!important;max-width:none!important;min-width:0!important';
-        probe.add(new Option(text));
-        el.after(probe);
-        const width = probe.getBoundingClientRect().width;
-        probe.remove();
-        return width;
-      };
-      return { width: el.getBoundingClientRect().width, full: measure('Monster truck (8.2 t)'), short: measure('M. Truck (8.2 t)') };
-    });
-    console.log(view.name, sizes);
-    expect(sizes.short, "room for at least the approved fallback").toBeLessThanOrEqual(sizes.width + 0.5);
-    await pick(page);
-    const label = await select.locator('option:checked').innerText();
-    expect(label).toBe(vehicleChoiceLabel(truck as VehicleChoice));
-    expect(label === 'Monster truck (8.2 t)' ? sizes.full : sizes.short, label).toBeLessThanOrEqual(sizes.width + 0.5);
-    expectSame(await controlBoxes(page), base, view.name);
-    expect(await cutOff(page)).toEqual([]);
+    const boxes = async (): Promise<Boxes> => ({ ...await controlBoxes(page), hud: await hudBox(page) });
+    const base = await boxes();
+    const options = await select.locator('option').evaluateAll(nodes => nodes.map(n => (n as HTMLOptionElement).value));
+    const clipped: string[] = [];
+    const widths = new Set<number>();
+    for (const id of options) {
+      await select.selectOption(id);
+      await expect(select).toHaveValue(id);
+      const [label, width, content, height, lines] = await selectedText(page);
+      expect(label).toBe(id === truck ? 'Monster truck (8.2 t)' : vehicleChoiceLabel(id as VehicleChoice));
+      expect(width).toBeGreaterThan(0);
+      if (content > width || lines > height) clipped.push(`${label} needs ${content}×${lines}, has ${width}×${height}`);
+      const current = await boxes();
+      widths.add(current['vehicle-picker'].width);
+      expectSame(current, base, id);
+      expect((await barBox(page)).height, id).toBeCloseTo(view.touch ? 104 : 84, 0);
+      expect(await cutOff(page), id).toEqual([]);
+      const all = Object.entries(current);
+      for (const [i, [name, box]] of all.entries()) {
+        for (const [other, rect] of all.slice(i + 1)) {
+          expect(meet(box, rect), `${id}: ${name} overlaps ${other}`).toBe(false);
+        }
+      }
+    }
+    expect.soft([...widths], 'picker width in CSS pixels').toEqual([view.touch ? 152 : 168]);
+    expect.soft(clipped, 'clipped native labels').toEqual([]);
+    expect(options).toEqual(['car', 'truck', 'heavy-truck', truck, 'truck-convoy', 'train']);
   });
 });
 

@@ -6,7 +6,7 @@ export async function pick(page: Page) {
   const picker = page.getByTestId('vehicle-picker');
   const options = await picker.locator('option').evaluateAll(nodes => nodes.map(n => [(n as HTMLOptionElement).value, n.textContent]));
   expect(options.slice(2, 4), 'Heavy truck followed by Monster truck').toEqual([
-    ['heavy-truck', 'Heavy truck (7.2 t)'], [truck, expect.stringMatching(/^(?:Monster truck|M\. Truck) \(8\.2 t\)$/)],
+    ['heavy-truck', 'Heavy truck (7.2 t)'], [truck, 'Monster truck (8.2 t)'],
   ]);
   await picker.selectOption(truck);
 }

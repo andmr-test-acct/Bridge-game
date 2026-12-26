@@ -31,7 +31,7 @@ it('AC-S8-01: accept the ID and choice and round-trip one vehicle', () => {
 });
 it('AC-S8-01: label the picker with the weight', () => {
   expect(VEHICLES[id], 'monster-truck entry').toBeDefined();
-  expect(['Monster truck (8.2 t)', 'M. Truck (8.2 t)']).toContain(vehicleChoiceLabel(choice));
+  expect(vehicleChoiceLabel(choice)).toBe('Monster truck (8.2 t)');
 });
 it('AC-S8-01: name both axles', () => {
   expect(VEHICLES[id], 'monster-truck entry').toBeDefined();

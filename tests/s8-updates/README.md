@@ -9,4 +9,4 @@ git add tests/acceptance/m05/vehicle-picker.spec.ts tests/acceptance/m18/train.t
 git rm -r tests/s8-updates
 ```
 
-AC-M5-20 adds the sixth choice with either approved label. AC-M18-22 appends the ID and AC-M18-23 keeps Train last. The build also updates the unit expectations in tests/unit/core/vehicles.test.ts separately.
+AC-M5-20 adds the sixth choice with the full label Monster truck (8.2 t). AC-M18-22 appends the ID and AC-M18-23 keeps Train last. The build also updates the unit expectations in tests/unit/core/vehicles.test.ts separately.
