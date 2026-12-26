@@ -1,191 +1,154 @@
 # Sandbox handoff
 
-**2026-12-26 · S4 TESTS · `codex/s4-tests` · awaiting Claude review**
+**26 December 2026 · S5 TESTS · `codex/s5-tests` · ready for Claude re-review**
 
 | Revision | SHA |
 |---|---|
-| Starting origin/main | `0e7ff73edd756c94a364e618c76b32531997c332` |
-| Criteria approved 2026-12-26 | `c218ac1a634b47c3e6504fe9999e85e840be0891` |
-| Unchanged criteria alone | `b75dd051dbbb8bac382596cc006ab3daa9fb6b70` |
-| S3 PR A used for probes | `8fa0f5516b8e0fbee138ffeb0d8ab09e7da47ed4` |
-| Force Analysis API read | `8d874406a428f052cd50eee56039c780cda0a5f9` |
-| Tested revision, before this handoff | `947d47339b66a96cbf77d8e6a669ee1e0614b793` |
+| Starting origin/main | `706284f85c62141e62a39fd37e5cdcd7cf4fe68f` |
+| Approved [S5 criteria](../acceptance/S5-monster.md) on claude/modest-babbage-mbzc29 | `d864d71360b0dedd0e36a104a243c8f8e58a6ee5` |
+| Unchanged criteria alone | `c309cdcc9561b4af157dca6fce6e0848fcde23b2` |
+| Loadable stubs only | `317e755cb166321ae83695cafdbda38995e40445` |
+| S4 build on origin/claude/s3-build-a | `23e522bf7ffc96253246223d0ec3fb3deb8ac51b` |
+| Reviewed branch tip | `383af262bc5a93ba2fa54b1a76709b8de139fafe` |
+| Review fixes tested before this handoff | `3c4f1bd3458f3d12d126cfc74bbeb9a136985cc6` |
+| Original test run | `addb21965e3f9cf94435a48eba1931882b805c9e` |
 
-S4 is planned in acceptance group G alone. The workflow unit test checks seven groups and S4 isolation. The separate stub commit loads the starter and run tests. No game behaviour was built. Only the authorised S1 and S2 acceptance checks changed. The two M23 revisions are covered in S4.
+The final commit updates this handoff only. No PR or implementation. S5 is planned in h, with S4 alone in g. The [tests](../../tests/acceptance/s05/) leave earlier acceptance tests untouched. The only source additions are the three unreferenced stubs for the new modules. The run tests use S4's existing class and a structural type for the proposed members.
 
-## Probe record
+## Review 1 follow-up · 26 December 2026
 
-I used a throwaway Vitest file in a detached S3 PR A worktree. Each case started at frame zero with seed 1 and a fresh simulation. I used S3's `eventRun` helper with repeating traffic and the level's car, or `vehicles: []` with traffic off. The normal probe CLI has no earthquake input. I kept the four designs in [s04](../../tests/acceptance/s04/).
+The user approved both points in Claude’s review. The revised criteria were copied unchanged in their own commit. The separate phase 1 limit is gone from the S5 script and both staged patches. Neither underlying size spec checked a phase total, so no size-test revision is needed. The S4 patch had the same obsolete addition as S3. The fixture and all determinism assertions are unchanged.
 
-| Fixture | Search and result |
-|---|---|
-| damaged.json | Move one Stone arch joint vertically in 0.25 m steps, excluding overlength pieces. Raising J12 by 0.25 m broke M26 at 1.9633 s in Severe, frame 118. Exactly one break. The car finished on frames 331 and 704. At Extreme without traffic M26 broke on frame 215. |
-| instant.json | Remove individual braces from Stone arch. Removing M9 made road M3 buckle at time zero, recorded on step 1. |
-| support.json | Remove a piece at a time from Soft ground. Without M7, A1 came loose at 5.4226 s at Extreme without traffic. |
-| support-instant.json | Try pairs on Soft ground. Without M3 and M11, A3 came loose at time zero at Extreme without traffic. |
-
-The starter at Severe broke M5 on frame 215. At Strong it peaked at 0.9373405 on M5 at frame 217. The timeout case puts First crossing's goal at 1,000 m. At frame 2,160 the front wheel was at 107 m with no breaks. This isolates the 30-second wait. The disconnected-bank case uses an empty save with traffic off. Check the no-break variant of the cut card in review, particularly Watch again when there is no first break.
-
-## Dependencies and next steps
-
-- S3 PRs A and B supply the event engine and recorded frames. The build replaces the two S4 stubs and supplies the hook in the approved criteria. The S4 browser tests reuse S3's drawing hook and M14's structure and vehicle queries.
-- AC-S4-08's three last-view cases, four piece/support cases and two Stone arch layout cases require Force Analysis. AC-S1-21's new journey also needs the view controls. AC-S4-05's stripes and the toolbar checks depend on the main lane. The moment tests use `getForces()`, `forces-hard`, `forces-pull` and `forces-all`. The saved preference key is allowed only for an explicit view change.
-- Run the tests again as each dependency lands. The missing entry prevents reaching most browser checks today. The red run does not establish that later interactions work. The manual [AC-S4-11 checklist](../../tests/acceptance/s04/manual.md) remains pending for laptop, iPad Safari and Claude app.
-- Measure again on the build branch. The size script checks the merge-base delta and current shared limit. Phase-wide spend across S3–S7 needs the other slices' figures, excluding the monster and unrelated main-lane changes.
-- Next comes Claude's review of this branch and user approval. No PR or S4 build has been started.
-
-## Verification
-
-All rows below refer to the tested revision above. I used Node 24.24.0 and the Playwright fake clock, with BRIDGE_FAST_FAIL=1. Most cases use DPR 1. The two requested iPad layouts also run at DPR 2. Browser runs reused the same production, single-file and test builds from 50abed0. Only the workflow unit test changed between that revision and the tested revision. The runner used npm-packaged Chromium because the normal download was unavailable. A WebKit install removed the local Chromium link during a preliminary run. I restored it and reran the full folder. The preliminary launch failures are excluded.
-
-| Command | Run | Passed | Failed | Skipped |
+| Targeted rerun | Run | Passed | Failed | Skipped |
 |---|---:|---:|---:|---:|
-| `npm run acceptance:logic -- tests/acceptance/s04/` | 38 | 9 | 29 | 0 |
-| `npx playwright test tests/acceptance/s04/ --project acceptance` | 76 | 1 | 75 | 0 |
-| `S4_WEBKIT=1 npx playwright test tests/acceptance/s04/sequence.spec.ts --project acceptance` | 1 | 0 | 1 | 0 |
-| `npx playwright test tests/acceptance/s01/ui-campaign.spec.ts tests/acceptance/s02/ --grep 'AC-S1-21\|AC-S2-0[1456]' --project acceptance` | 20 | 9 | 11 | 0 |
-| `npm test` | 845 | 845 | 0 | 0 |
+| `npx playwright test tests/acceptance/s05/size.spec.ts --project acceptance` | 1 | 0 | 1 | 0 |
+| `npm run acceptance:logic -- tests/acceptance/s03/{plan,cause,messages,replay}.test.ts` on starting main with the updated s3.patch | 99 | 95 | 4 | 0 |
+| `npm run lint` | — | exit 0 | — | — |
+| `npm run typecheck` | — | exit 0 | — | — |
 
-- `npm run lint` passed.
-- `npm run typecheck` passed. The gate excludes planned S3 and S4. The host refused the tsx CLI's IPC socket, so an external npm script shell invoked the same tools with `node --import tsx` for typecheck and trace.
-- `npm run trace` passed. S4 has 10/10 automated criteria and one manual. Unbuilt M18 and M23 warnings remain.
-- The WebKit AC-S4-03 sequence assertion was `the browser advanced past the second press`, expected greater than 100, received 0.
-- The nine logic passes cover the six existing rain kinds and three ordinary replay cases. In a disposable copy, reducing the particle count by one and adding a replay key made all nine fail. The one Chromium pass checks ordinary replay controls. Replacing the forward-step control ID in a disposable build made it fail too.
-- Of the 75 Chromium failures, 73 reached the absent Sandbox choice, one the zero-frame stub and one the missing single-file text. All eleven revised S1/S2 failures were on the missing choice. No import, collection or launch failure is counted here.
-- `sh tests/acceptance/s04/compare-size.sh` passed with fresh installs in both archives. Starting main and the tested revision each built to 459,356 bytes, a change of 0 against the 13,000-byte allowance. The current overall limit is 470,000. The shared check will follow the planned increase to 531,000.
-- The final local sequence took about five minutes. Chromium took 2.2 minutes to reach the red assertions. There is no timing for the fully built journeys yet. GitHub Actions were not requested.
+The size assertion stopped at `fixture check: a build with "The monster thumped the road"` before measuring bytes. The four S3 failures match the [recorded assertion messages](#revised-s3-logic) for the aimed plan, latest cause, diagnosis and replay fields. The wider results below are from the original run.
 
-<details>
-<summary>Failure messages by case, with duplicate stack traces omitted</summary>
+## What comes next
 
-## Vitest failures
+Claude reviews the pushed SHA. Wait for test approval. Apply the [staged revisions](../../tests/s5-updates/README.md) in the respective builds. Refresh the S4 patch if that branch changes before merge. The specified S4 branch has a later 20,500-byte S4 allowance. Its size script is untouched.
 
-| Case | Assertion message |
+- PR A covers AC-S5-01, 02, 03, 06 and 07 in engine, strength, words and the first determinism spec. PR B covers 04, 05 and 08–12, including the second determinism spec. Set `S5_WEBKIT=1` to exercise that spec file in WebKit. The acceptance project here ran Chromium only.
+- AC-S5-02 uses provisional probe checkpoints. The S5 build replaces the values in `tests/fixtures/determinism/hashes-monster.json` once from the real implementation with a dated note. Node, Chromium and WebKit must match the same file.
+- AC-S5-13 measures each PR over its own merge base. Run `sh tests/acceptance/s05/compare-size.sh` on A, then supply A's recorded base and head on B. The combined growth limit is 8,500 bytes and the overall limit is 531,000 bytes.
+- AC-S5-14 is a [checklist](../../tests/acceptance/s05/manual.md) only. The visual layer order, body placement and scale require play. Browser checks use DPR 1 as requested, including touch. Below 1,100 px the short label is conditional on the implementation using the approved fallback. The full label is valid if it fits.
+
+## Probe evidence
+
+In a detached copy of starting main I adapted the design's older `src/s3-monster.patch` to S3's current ground and moment interface. I used its road contact and waveform, with Extreme raised to 48 kN as approved. The original probe ran with repeating traffic at frame zero for 25 seconds. The 7 m Severe starter reproduced M2 at 1.69 s, road cut at 1.70 s, 15 broken by 5.5 s, last break at 3.79 s. I used S3’s fingerprint helper on the four approved plan cases, without traffic repetition as in S3, to record only the new hashes. All 23 strength checks passed against the disposable probe, including the 6.6 and 18 kN margins. The two fixed-deck bearing checks and the all-miss control also passed there.
+
+For the damaged fixture I swept reference bridges, first at seed 1 then at integer aims, with the car and S4’s actual joining, stopping and crossing checks. I supplied a probe thump instead of a shake to that disposable run. An intact deck alone was misleading when soil supports came loose. **Stone viaduct, Severe aimed at 3 m**, broke M34 on frame 104. One of 72 pieces broke, zero supports came loose, and the car finished on frame 571 with the road open. The reference and fixed inputs are in `fixtures.ts`. No probe changes were copied into the game.
+
+## Original verification at addb2196
+
+Node 24.24.0. The Playwright CDN returned 403 and the system Chromium launcher lacked its executable. The local Playwright cache used the Chromium 158.0.8127.0 headless binary from @sparticuz/chromium. The environment denied the tsx CLI's IPC socket, so its local npm executable launched the same scripts via `node --import tsx`. Neither workaround changes tracked files or dependencies. The GitHub connector wrote the commits because the shell remote allowed fetch but had no push credentials. Git fetched the published branch back and the trees matched.
+
+Counts below exclude skipped tests from the run column. Dashes denote commands without individual test cases.
+
+| Command and tree | Run | Passed | Failed | Skipped |
+|---|---:|---:|---:|---:|
+| `npm run acceptance:logic -- tests/acceptance/s05/` on tested S5 | 97 | 5 | 92 | 0 |
+| `npx playwright test tests/acceptance/s05/ --project acceptance` on tested S5 | 42 | 0 | 42 | 0 |
+| Same browser tests copied onto S4 with `BRIDGE_FAST_FAIL=1 BRIDGE_SKIP_BUILD=1` | 42 | 0 | 42 | 0 |
+| `npm run acceptance:logic -- tests/acceptance/s03/` on starting main plus s3.patch | 120 | 116 | 4 | 0 |
+| `npx playwright test tests/acceptance/s03/ --project acceptance` on that copy, default base already draws disasters | 5 | 5 | 0 | 1 |
+| Same S3 patched browser run with earlier comparison base and existing builds | 6 | 6 | 0 | 0 |
+| `npm run acceptance:logic -- tests/acceptance/s04/` on S4 plus s4.patch | 40 | 38 | 2 | 0 |
+| `npx playwright test tests/acceptance/s04/ --project acceptance` on that copy | 76 | 69 | 7 | 0 |
+| Unpatched S4 Edit control run, `-g 'Edit after collapse\|Edit via Shake\|widest Edit'` with fast waits | 5 | 0 | 5 | 0 |
+| `CI=true npm run -s test:acceptance -- --only S1,S2,S3` on tested S5 | 554 | 554 | 0 | 0 |
+| `npm test` | 861 | 861 | 0 | 0 |
+| `npm run lint` | — | exit 0 | — | — |
+| `npm run typecheck` | — | exit 0 | — | — |
+| `npm run trace` | — | 13/13 automated, 1 manual | — | — |
+| `sh tests/acceptance/s05/compare-size.sh` on tested S5 | 1 | 1 | 0 | 0 |
+
+The CI-mode count is S1 313 logic and 93 browser, S2 26 browser, S3 116 logic and 6 browser. I exported `S3_BASE_SHA=f13825adbabdad537cc94718e914361a71895ae9` for the ordinary drawing comparison so it ran. Both test-only size builds were 473,239 bytes, zero growth. Actual A and B growth remains to be measured. Repository typecheck excludes planned milestones. A separate TypeScript run including src, tests/acceptance/s05 and tests/support/hook.ts passed on the tested SHA. An unfiltered development check also included unfinished milestones and reported errors outside S5.
+
+S5's five passing controls cover invalid monster input, unchanged earlier hashes, all three shares missing and both existing replay formats. The failures below are assertions. Initial JSON loader and absent-method issues were fixed before these counts. No collection errors counted.
+
+## Browser assertion messages
+
+| Tests | Assertion and observed value |
 |---|---|
-| AC-S4-07: paper rain contains only paper in the confetti palette | `rain accepts the paper kind: expected [Function] to not throw an error but 'TypeError: Cannot read properties of undefined (reading ’colour’)' was thrown` |
-| AC-S4-05: the decided traffic warning lives with the DOM-free Destroy it words | `destroy-words.ts exists: expected false to be true` |
-| AC-S4-03: Starter bridge is the approved 24-piece car design on the 12 m site | `expected null to match object { id: 'starter', …(5) }` |
-| AC-S4-03: stepping while ready leaves the initial car and frame untouched | `expected [] to deeply equal [ { index: +0, time: +0, …(5) } ]` |
-| AC-S4-03: switching traffic removes and restores the waiting vehicle | `expected undefined to deeply equal []` |
-| AC-S4-03: traffic cannot change while shaking | `expected 'ready' to be 'shaking'` |
-| AC-S4-03: traffic cannot change while settling | `expected 'ready' to be 'settling'` |
-| AC-S4-03: traffic cannot change while ended | `expected 'ready' to be 'ended'` |
-| AC-S4-03: strong starts at zero with seed 1 and matches S3 frame by frame | `one step advances one frame: expected +0 to be 1` |
-| AC-S4-03: severe starts at zero with seed 1 and matches S3 frame by frame | `one step advances one frame: expected +0 to be 1` |
-| AC-S4-03: extreme starts at zero with seed 1 and matches S3 frame by frame | `one step advances one frame: expected +0 to be 1` |
-| AC-S4-03: frame 59 is ignored, frame 60 starts another six seconds with seed 2 | `expected +0 to be 1` |
-| AC-S4-03: Shake again retains earlier damage and first break | `expected undefined to be 'M26'` |
-| AC-S4-03: Put it back retains edits and strength, clears the run and repeats seed 1 | `ended within 2,200 frames: expected 'ready' to be 'ended'` |
-| AC-S4-03: repeating a fixed two-press sequence reproduces all frames and the ending | `ended within 2,200 frames: expected 'ready' to be 'ended'` |
-| AC-S4-04: starter at severe ends fell near frame 460 and stays stopped | `ended within 2,200 frames: expected 'ready' to be 'ended'` |
-| AC-S4-04: starter at strong ends held near frame 704 and stays stopped | `ended within 2,200 frames: expected 'ready' to be 'ended'` |
-| AC-S4-04: empty starter road at extreme ends held near frame 420 and stays stopped | `ended within 2,200 frames: expected 'ready' to be 'ended'` |
-| AC-S4-04: First crossing at strong ends held near frame 542 and stays stopped | `ended within 2,200 frames: expected 'ready' to be 'ended'` |
-| AC-S4-04: First crossing at severe ends held near frame 542 and stays stopped | `ended within 2,200 frames: expected 'ready' to be 'ended'` |
-| AC-S4-04: First crossing at extreme ends held-extreme near frame 542 and stays stopped | `ended within 2,200 frames: expected 'ready' to be 'ended'` |
-| AC-S4-04: damaged arch at severe ends damaged near frame 704 and stays stopped | `ended within 2,200 frames: expected 'ready' to be 'ended'` |
-| AC-S4-04: empty damaged arch at extreme ends damaged near frame 420 and stays stopped | `ended within 2,200 frames: expected 'ready' to be 'ended'` |
-| AC-S4-04: disconnected banks at strong ends cut near frame 90 and stays stopped | `ended within 2,200 frames: expected 'ready' to be 'ended'` |
-| AC-S4-04: closest call on Strong is the intact road M5 at 94 percent during shaking | `ended within 2,200 frames: expected 'ready' to be 'ended'` |
-| AC-S4-04: the weight failure on the first step is a quake break, with no earlier loaded frame | `expected null to match object { frame: 1, piece: 'M3' }` |
-| AC-S4-04: an intact road with no finishing vehicle times out 30 seconds after shaking | `expected 'ready' to be 'settling'` |
-| AC-S4-04: the last strength controls the reward when the second press lowers Extreme | `ended within 2,200 frames: expected 'ready' to be 'ended'` |
-| AC-S4-04: a loose soil support counts separately and a cut never runs past five more seconds | `ended within 2,200 frames: expected 'ready' to be 'ended'` |
+| S5 on main, all 39 cases in access.spec and room.spec | `Sandbox offers Destroy it (sandbox-destroy)` expected true, received false |
+| Same cases on S4, except the chooser names check (38) | `Disaster button is visible` expected true, received false |
+| S5 on S4, chooser names check | `expect(locator).toHaveAccessibleName(expected) failed` expected “Disaster: Earthquake”, element(s) not found |
+| Both S5 runs, AC-S5-02 Chromium | `expect(received).toEqual(expected) // deep equality` all 40 checkpoints differ from the stored Monster runs |
+| Both S5 runs, AC-S5-05 Chromium | `the monster cut the starter` expected the ending to be in [cut, fell], received undefined |
+| Both S5 runs, AC-S5-13 | `fixture check: a build with "The monster thumped the road"` expected true, received false |
+| S4 patch, AC-S4-05 dock | `expect(locator).toHaveText(expected) failed` expected eight buttons starting with Earthquake, received seven starting with Strong |
+| S4 patch, AC-S4-09 tab order | `expect(locator).toBeFocused() failed` destroy-disaster element(s) not found |
+| S4 with and without patch, AC-S4-08 Edit after collapse | `expect(locator).toBeHidden() failed` hud-budget expected hidden, received visible |
+| S4 with and without patch, AC-S4-08 Edit via Shake it! | `expect(locator).toHaveAccessibleName(expected) failed` expected Shake it!, received Test |
+| S4 with and without patch, AC-S4-08 widest Edit at 1024, 1280 and 1366 | `expect(locator).toHaveText(expected) failed` expected /Shake it!/, received Test at each width |
 
-## Chromium failures
+The last five Edit failures reproduce on the untouched S4 SHA. Its toolbar work is pending. The S4 patch introduces only two browser failures and two logic failures. No main-lane test was edited.
 
-| Case | Assertion message |
+## Reproducing the red checks
+
+For each patch start with a clean detached worktree at the SHA in the revisions table. Run `git apply` with the absolute path to that patch. Run the two acceptance commands in that copy. For the S3 browser rerun use the comparison base above and `BRIDGE_SKIP_BUILD=1` after the first browser run. For the S4 baseline run only the five affected cases in `tests/acceptance/s04/edit.spec.ts` on a second clean copy without the patch. For the supplementary S5 browser run copy the S5 folder and hash file into that clean S4 tree after its builds. The S5 browser test names in both environments are identical. The only change between the first S4 patch run and its final logic rerun was a test-only type assertion for the Heavy river reference. The browser files did not change.
+
+The expected failures are useful at different stages. S5 room assertions on main establish the missing entry. Running them with S4 present establishes the missing chooser. Neither demonstrates the eventual dock measurements, animation timing or gestures. Those need the PR B implementation. The two separate checks with live browser bundles cover engine checkpoints and the end-to-end run sequence.
+
+## Monster logic
+
+Vitest messages retain the runner’s abbreviations. Identical messages share a row.
+
+| Failing check | Assertion message |
 |---|---|
-| AC-S4-09: native controls follow visual order both ways, Space and shortcuts leave the run alone, Enter starts it | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-09: the canvas is named and live announcements do not repeat on subsequent frames | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-09: 1024 × 768 DPR 1 fits starter, supports, vehicle and controls at rest and during the quake | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-09: 1024 × 768 DPR 1 fits Wider gap, supports, vehicle and controls at rest and during the quake | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-09: 1024 × 768 DPR 2 fits starter, supports, vehicle and controls at rest and during the quake | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-09: 1024 × 768 DPR 2 fits Wider gap, supports, vehicle and controls at rest and during the quake | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-09: 1180 × 820 DPR 2 fits starter, supports, vehicle and controls at rest and during the quake | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-09: 1180 × 820 DPR 2 fits Wider gap, supports, vehicle and controls at rest and during the quake | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-09: 1280 × 800 DPR 1 fits starter, supports, vehicle and controls at rest and during the quake | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-09: 1280 × 800 DPR 1 fits Wider gap, supports, vehicle and controls at rest and during the quake | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-09: 1366 × 768 DPR 1 fits starter, supports, vehicle and controls at rest and during the quake | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-09: 1366 × 768 DPR 1 fits Wider gap, supports, vehicle and controls at rest and during the quake | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-09: 1280 × 720 DPR 1 fits starter, supports, vehicle and controls at rest and during the quake | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-09: 1280 × 720 DPR 1 fits Wider gap, supports, vehicle and controls at rest and during the quake | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-09: touch targets on shelf, Skip, end card and Why are at least 44 px | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-09: portrait rotation still allows Shake it and Put it back | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-07: starter severe traffic true shows only the fell card with its actions and result | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-07: cut strong traffic false shows only the cut card with its actions and result | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-07: damaged severe traffic true shows only the damaged card with its actions and result | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-07: damaged extreme traffic false shows only the damaged card with its actions and result | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-07: starter strong traffic true shows only the held card with its actions and result | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-07: crossing severe traffic true shows only the held card with its actions and result | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-07: starter extreme traffic false shows only the held card with its actions and result | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-07: crossing extreme traffic true shows only the held-extreme card with its actions and result | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-07: Try severe ignores the first half second then continues from strong | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-07: Try extreme ignores the first half second then continues from severe | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-07: Extreme paper falls once behind the card for about 2.5 seconds | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-07: Change bridge works through falling paper and opens the shelf | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-07: Reduce Motion keeps the held stamp still and prevents Extreme rain | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-07: the main Extreme action changes from the saved survivor to the ready starter | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: Edit after collapse opens the whole unscored bridge and Menu exits | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: Edit via Escape keeps changes and only Shake it starts a fresh quake | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: Edit via done-edit keeps changes and only Shake it starts a fresh quake | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: Edit via back keeps changes and only Shake it starts a fresh quake | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: Edit via Shake it! keeps changes and only Shake it starts a fresh quake | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: Why replaces the result with one event explanation and Back restores the card | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: See it from hard picks M5 at the disaster moment without changing the saved view | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: See it from pull picks M5 at the disaster moment without changing the saved view | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: See it from all picks M5 at the disaster moment without changing the saved view | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: first-instant estimate for a support | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: first-instant estimate for a piece | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: no-traffic moment for a support | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: no-traffic moment for a piece | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: iPad 1024 x 768 widest Edit keeps Test geometry and only Shake it is purple | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: iPad 1024 x 768 stone Estimate fits all three views without increasing strip height | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: laptop 1280 x 720 widest Edit keeps Test geometry and only Shake it is purple | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: laptop 1280 x 720 stone Estimate fits all three views without increasing strip height | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-08: laptop 1366 x 768 widest Edit keeps Test geometry and only Shake it is purple | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-01: third choice explains the shake and opens a waiting temporary starter | `expect(locator).toContainText(expected) failed on sandbox-destroy (element missing)` |
-| AC-S4-01: Back closes one layer and returns focus to Destroy it | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-01: Escape closes one layer and returns focus to Destroy it | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-01: browser Back closes one layer and returns focus to Destroy it | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-01: Back without history closes one layer and returns focus to Destroy it | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-01: ten open, shake and leave cycles dispose the run and Menu exits directly | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-02: the empty shelf omits campaign and free build and explains how to add bridges | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-02: newest first, unreadable and newer omitted with counts, Cancel and Escape preserve selection | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-02: a saved vehicle and deliberate edits persist, shaking never saves damage | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-02: refused save keeps the readable record and explains the problem | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-02: read-only save keeps the readable record and explains the problem | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-02: starter edits survive Put it back but disappear on leave | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-02: starter edits survive Put it back but disappear on reload | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-02: no budget, rewards, guidance or unlocks appear while choosing, shaking or reviewing | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-03: chromium and Node agree on every frame and ending after a second press | `the browser advanced past the second press — expected > 100, received 0` |
-| AC-S4-05: one chosen strength, one purple Shake it and the current and next strengths | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-05: traffic off keeps the decided warning and removes the car | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-05: the first break immediately gets the campaign sentence and persistent Where outline | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-05: Strong stripes M5 above 90 percent and waits for another crossing without flag confetti | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-06: click on scene never skips and top-right Skip waits 0.8 seconds | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-06: tap on scene never skips and top-right Skip waits 0.8 seconds | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-06: Watch again repeats the slow recorded collapse without advancing the live run | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-06: held replay marks the closest call and returns to the card | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-06: reduced motion gives three stills, recorded offset at the break, steady camera and Skip | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-06: severe replay spans recorded frames 167 to 335 | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-06: strong replay spans recorded frames 169 to 265 | `Sandbox offers Destroy it (sandbox-destroy) — expected true, received false` |
-| AC-S4-10: the single file includes Destroy it within the overall limit | `fixture check: a build with "A quake does much less to an empty road." — expected true, received false` |
+| AC-S5-01: strong monster and quake plans round trip without adding keys<br>AC-S5-01: severe monster and quake plans round trip without adding keys<br>AC-S5-01: extreme monster and quake plans round trip without adding keys | `expected { ok: false, …(1) } to strictly equal { Object (ok, plan) }` |
+| AC-S5-01: even an undefined aim key is invalid on a quake | `expected true to be false // Object.is equality` |
+| AC-S5-01: deterministic event maths uses core trig and no host clock or DOM | `expected '\nimport type { EventStrength } from …' to contain 'core/trig'` |
+| AC-S5-02: visit duration, starts and strengths are fixed | `expected +0 to be 5.5 // Object.is equality` |
+| AC-S5-02: three strong half sines share 6 kN equally across one metre<br>AC-S5-02: three severe half sines share 20 kN equally across one metre<br>AC-S5-02: three extreme half sines share 48 kN equally across one metre | `expected [] to deeply equal [ 6.5, 7, 7.5 ]` |
+| AC-S5-02: no force between or outside thumps and no ground motion | `expected { ax: -0.823981833979145, …(1) } to deeply equal { ax: +0, ay: +0 }` |
+| AC-S5-02: a queued thump starts on the next frame and replaces a quake for 330 frames | `expected { kind: 'quake', …(2) } to deeply equal { kind: 'monster', acting: true, …(1) }` |
+| AC-S5-02: a second visit supersedes the first, then a quake cancels all pushes<br>AC-S5-03: starter strong × 1, traffic true, every half metre holds<br>AC-S5-03: starter strong × 1, traffic false, every half metre holds<br>AC-S5-03: starter strong × 1.1, traffic true, every half metre holds<br>AC-S5-03: starter severe × 0.9, traffic true, every half metre cuts<br>AC-S5-03: starter severe × 1, traffic true, every half metre cuts<br>AC-S5-03: starter severe × 1, traffic false, every half metre cuts<br>AC-S5-03: starter extreme × 1, traffic true, every half metre cuts<br>AC-S5-03: starter extreme × 1, traffic false, every half metre cuts<br>AC-S5-03: Strong spares first-crossing with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares wider-gap with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares stronger-stuff with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares soft-ground with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares river-crossing with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares cable-stays with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares marsh with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares heavy-river with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares the-canyon with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares last-crossing with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares stone-arch with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares stone-viaduct with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares railway-truss with its own vehicles at seeds 1 to 3<br>AC-S5-03: Heavy river at 11.5 m survives Extreme, traffic true<br>AC-S5-03: Heavy river at 11.5 m survives Extreme, traffic false | `expected { …(7) } to have property "push"` |
+| AC-S5-02: paw reactions, highest segment only, split 3:1 | `expected [ +0, +0, +0, +0 ] to deeply equal [ NumberCloseTo 0 (6 digits), …(3) ]` |
+| AC-S5-02: paw reactions, one share misses without redistribution | `expected [ +0, +0, +0, +0 ] to deeply equal [ NumberCloseTo 4.5 (6 digits), …(3) ]` |
+| AC-S5-02: a paw without road pressure never collides with the car | `expected [ …(2) ] to deeply equal [ …(2) ]` |
+| AC-S5-02: Node matches four fixed monster checkpoint sequences | `expected { 'starter/strong': { …(2) }, …(3) } to deeply equal { 'starter/strong': { …(2) }, …(3) }` |
+| AC-S5-07: strong records the correct visit and still ground only while visible<br>AC-S5-07: severe records the correct visit and still ground only while visible<br>AC-S5-07: extreme records the correct visit and still ground only while visible | `expected { offset: { …(2) }, …(2) } to match object { offset: { x: +0, y: +0 }, …(1) }` |
+| AC-S5-07: first break keeps its cause and visit beyond the rolling history | `expected 3.5833333333333335 to be close to 1.7, received difference is 1.8833333333333335, but expected 0.05` |
+| AC-S5-01: every road push is guarded by the presence of events | `at least one push, all inside if (this.events): expected [] to include true` |
+| AC-S5-06: during the monster's visit, car on road true, exact explanation and vehicle clause<br>AC-S5-06: during the monster's visit, car on road false, exact explanation and vehicle clause<br>AC-S5-06: after the monster left, car on road true, exact explanation and vehicle clause<br>AC-S5-06: after the monster left, car on road false, exact explanation and vehicle clause<br>AC-S5-06: before the monster came, car on road true, exact explanation and vehicle clause<br>AC-S5-06: before the monster came, car on road false, exact explanation and vehicle clause | `expected 'Wood member M7 failed in buckling at …' to be 'Wood member M7 failed in buckling at …' // Object.is equality` |
+| AC-S5-06: long-wood-strut uses only event rules, no building advice or estimate<br>AC-S5-06: shallow-truss uses only event rules, no building advice or estimate<br>AC-S5-06: square-unbraced uses only event rules, no building advice or estimate<br>AC-S5-06: soil-heavy uses only event rules, no building advice or estimate<br>AC-S5-06: cable-compression uses only event rules, no building advice or estimate<br>AC-S5-06: long-deck-span uses only event rules, no building advice or estimate<br>AC-S5-06: deck-gap uses only event rules, no building advice or estimate<br>AC-S5-06: deck-short uses only event rules, no building advice or estimate<br>AC-S5-06: tilt uses only event rules, no building advice or estimate<br>AC-S5-06: steep-road uses only event rules, no building advice or estimate<br>AC-S5-06: step-road uses only event rules, no building advice or estimate<br>AC-S5-06: wood-tie uses only event rules, no building advice or estimate<br>AC-S5-06: self-weight-buckle uses only event rules, no building advice or estimate<br>AC-S5-06: timeout uses only event rules, no building advice or estimate<br>AC-S5-06: convoy-pullout uses only event rules, no building advice or estimate | `expected 'The earthquake shook the ground under…' to match /^The monster thumped the road/` |
+| AC-S5-06: deck-gap before the visit preserves the vehicle sentence | `expected 'The road isn\'t continuous: there\'s …' to contain 'before the monster came'` |
+| AC-S5-06: steep-road before the visit preserves the vehicle sentence | `expected 'The car got stuck before the earthqua…' to contain 'before the monster came'` |
+| AC-S5-06: timeout before the visit preserves the vehicle sentence | `expected 'Time ran out after 2 s, before the ea…' to contain 'before the monster came'` |
+| AC-S5-04: a thousand seeds repeat on the inward half metres of the middle 60 percent | `expected 0 to be greater than or equal to 2.5` |
+| AC-S5-04: fixed starter seeds and First crossing seed 1 | `expected [ Array(10) ] to deeply equal [ Array(10) ]` |
+| AC-S5-04: nextSpot skips the duplicate half metre at seed 9 | `expected { seed: +0, at: +0 } to deeply equal { seed: 10, at: 6 }` |
+| AC-S5-04: surprise at 7, hold, then another surprise hits 8<br>AC-S5-04: Put it back after a hold reveals 7 and cancels the move<br>AC-S5-04: cut keeps the ring, New spot advances it without calling<br>AC-S5-04: aim clamps and rounds, survives restore and hides only while Earthquake is chosen<br>AC-S5-05: from frame 0 through 329 neither kind can interrupt a visit or change its fist<br>AC-S5-05: frame 59 is guarded, frame 60 replaces a quake, visits consume no quake seeds<br>AC-S5-05: starter shows all three thumps after an early cut and ends at departure<br>AC-S5-05: First crossing shows all three thumps after an early cut and ends at departure<br>AC-S5-05: Wider gap shows all three thumps after an early cut and ends at departure<br>AC-S5-05: Heavy river earns held-extreme, traffic true, closest uses acting frames<br>AC-S5-05: Heavy river earns held-extreme, traffic false, closest uses acting frames<br>AC-S5-05: Stone viaduct stays open after losing M34 and switching keeps the damage | `Destroy it opens with Earthquake: expected undefined to be 'quake' // Object.is equality` |
+| AC-S5-09: the white-edged ink ring is distinct from selection, Where and stress | `expected { colour: '', edge: '' } to deeply equal { colour: '#1e1b2e', edge: '#ffffff' }` |
+| AC-S5-10: rise over 1.1 seconds, stay up through 4.7, sink by 5.5 | `expected 0 to be greater than 0` |
+| AC-S5-10: fist contacts for 0.3 s at 1.6 and is raised by +0.75<br>AC-S5-10: fist contacts for 0.3 s at 2.6 and is raised by +0.75<br>AC-S5-10: fist contacts for 0.3 s at 3.6 and is raised by +0.75 | `expected +0 to be close to 1, received difference is 1, but expected 0.005` |
+| AC-S5-10: Reduce Motion suppresses rise and sink but keeps every fist movement | `expected { x: +0, up: +0, lift: +0, facing: '' } to deeply equal { x: +0, up: 1, lift: +0, facing: '' }` |
+| AC-S5-10: the fist reaches either bank and the body faces it | `expected { x: +0, up: +0, lift: +0, facing: '' } to match object { x: +0, facing: 'left' }` |
+| AC-S5-10: Rumble and Rift use exactly the handoff palette including ink and eye white | `expected Set{} to deeply equal Set{ '#724D80', '#D6A9E8', …(5) }` |
+| AC-S5-10: fills clear all physics swatches and 101 samples per ramp by ΔE2000 18 | `expected [] to include '#724D80'` |
 
-## Revised S1 and S2 failures
+## Revised S3 logic
 
-| Case | Assertion message |
+Vitest messages retain the runner’s abbreviations. Identical messages share a row.
+
+| Failing check | Assertion message |
 |---|---|
-| AC-S1-21: Destroy it leaves campaign bytes alone and writes bridge-game.forces only on a view change | `expect(locator).toBeVisible() failed on sandbox-destroy (element missing)` |
-| AC-S2-06: Enter opens the named screen, Tab and Shift+Tab visit the native actions in order | `expect(locator).toBeFocused() failed on sandbox-destroy (element missing)` |
-| AC-S2-06: laptop 1366 x 768 fits three rows and scrolls independently to row 100 and the last level | `expect(locator).toBeInViewport() failed on sandbox-destroy (element missing)` |
-| AC-S2-06: laptop 1280 x 720 fits three rows and scrolls independently to row 100 and the last level | `expect(locator).toBeInViewport() failed on sandbox-destroy (element missing)` |
-| AC-S2-06: iPad 1024 x 768 fits three rows and scrolls independently to row 100 and the last level | `expect(locator).toBeInViewport() failed on sandbox-destroy (element missing)` |
-| AC-S2-06: iPad 1180 x 820 fits three rows and scrolls independently to row 100 and the last level | `expect(locator).toBeInViewport() failed on sandbox-destroy (element missing)` |
-| AC-S2-05: Destroy it returns to its invoker without history | `expect(locator).toBeVisible() failed on sandbox-destroy (element missing)` |
-| AC-S2-01: fresh has one Sandbox destination on entry, return and reload | `expect(locator).toHaveAccessibleName(expected) failed on sandbox-destroy (element missing)` |
-| AC-S2-01: main4 has one Sandbox destination on entry, return and reload | `expect(locator).toHaveAccessibleName(expected) failed on sandbox-destroy (element missing)` |
-| AC-S2-01: all31Helped2 has one Sandbox destination on entry, return and reload | `expect(locator).toHaveAccessibleName(expected) failed on sandbox-destroy (element missing)` |
-| AC-S2-04: identify twins, open in two taps and manage the chosen ID to the empty state | `expect(locator).toBeVisible() failed on sandbox-destroy (element missing)` |
+| AC-S3-06: diagnosis names the disaster that caused the break | `expected 'Wood member M7 failed in buckling at …' to contain 'during the monster\'s visit'` |
+| AC-S3-05: a thump replaces the planned quake for 5.5 seconds | `expected { kind: 'quake', …(2) } to deeply equal { kind: 'monster', …(2) }` |
+| AC-S3-08: only a visit adds monster replay data | `expected { offset: { …(2) }, …(2) } to match object { monster: { aim: 7, look: 'rumble' } }` |
+| AC-S3-02: Monster needs aim and Earthquake forbids it | `expected { ok: false, …(1) } to deeply equal { Object (ok, plan) }` |
 
-</details>
+## Revised S4 logic
+
+Vitest messages retain the runner’s abbreviations. Identical messages share a row.
+
+| Failing check | Assertion message |
+|---|---|
+| AC-S4-03: both calls share the guard and a visit blocks restarts | `expected undefined to be true // Object.is equality` |
+| AC-S4-04: Extreme monster rewards a survivor without traffic | `expected DisasterRun{ design: { …(4) }, …(21) } to have property "choose"` |
