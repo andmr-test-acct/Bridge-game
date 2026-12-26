@@ -34,8 +34,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 ## Now (26 December 2026)
 - **`main` is `d3860df`, at 523,731 bytes.** S4, S5 and S6 are merged, and all are "in-progress" for the user's play-tests.
 - **S6:** merged (andmr-test-acct/Bridge-game#146, +5,042 of 5,100). The main lane is told.
-- **S8 tests** (`codex/s8-tests` at `f0c442d0`): reviewed, and the picker widths were revised to 172 and 190 px (AC-S8-04, `6a42ede`). Codex still has to: copy the criteria from `6a42ede`, change the fit test's expected widths to 172 (touch) and 190 (laptop), re-run the S8 browser tests and lint, update `STATUS.md`, and push. Then the user approves the tests, and the S8 build starts.
-- **S8 width update: sent to the Codex S8 tests chat (26 December).** Waiting for the pushed SHA of `codex/s8-tests`; then review it.
+- **S8 tests** (`codex/s8-tests` at `286ed64`): reviewed, width revision included (172/190; 1 passed, 13 expected failures, as Codex reports). **Waiting for the user to approve them.** Then merge `main` in (conflicts in `docs/sandbox/STATUS.md` and `tests/milestones.json`), PR, and the S8 build.
 - **S7a tests: being written** by the test-writer agent from this chat (26 December), on `claude/s7a-tests` (checkout `/home/user/Bridge-game-s7a`; criteria and gating committed locally, not pushed yet; the user allows pushing that branch once the tests are reviewed). Then review, and the user approves. **Codex builds S7a** after that. Its build changes `src/game.ts` (`adoptSave`, the check in `back()`), which `AGENTS.md` keeps for Claude: the build prompt must allow those two changes, and the main lane reviews them.
 - **Next, for the user to choose from (asked, not yet answered):**
   1. The S9 rock fall tests for PR A, with the test-writer agent. Nothing blocks them.
