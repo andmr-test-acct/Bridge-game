@@ -42,7 +42,7 @@ You can now keep a bridge you made from the starter. In Destroy it, **Save a cop
 - **New, DOM-free: `src/sandbox/save-copy.ts`**, so `[Logic]` tests can drive it:
   - `copyName(entries, base)`: the first of "`base` copy 1", "`base` copy 2", … that no readable save on any level uses (exact trimmed names, as AC-S1-24), cut so it stays within 40 characters.
   - `saveCopy(store, { level, packId, name, design, vehicle })`: calls `store.create({ …, start: 'copy' })` and nothing else. Returns S1's `Result<{ id }>`.
-  - `edited(design, original)`: `true` when the pieces differ (joints by ID and position, members by ID, ends and material, bought piers). A piece deleted and drawn again gets a new ID, so it counts as a change.
+  - `edited(design, original)`: `true` when the pieces differ (joints by ID and position, members by ID, ends and material, bought piers). A piece deleted and drawn again usually gets a new ID, so it counts as a change. The highest-numbered piece gets its old ID back: the bridge is identical, and you aren’t asked. *Revised 2026-12-26 (the tests found the editor reuses the highest ID; the user agreed)*
 - **For the starter:** `level` is `STARTER.level` (the Sandbox site, `DEFAULT_LEVEL`, name "Sandbox"), `packId` is `STARTER.packId` (`'sandbox'`), `base` is "Starter bridge". *Revised 2026-12-26 (main lane review):* which design and vehicle depends on what's on show:
   - **The starter on show:** `design` is the bridge as in Edit (whole, no damage), `vehicle` is `game.vehicleChoice`.
   - **One of your bridges on show, the starter's edits held** (only from the leave question, AC-S7-05): `design` is the **held** starter design (`DestroyRoom`'s `starter`), never the open bridge's; `vehicle` is the **car** (`STARTER.vehicle`), because S4 doesn't hold the starter's vehicle and reopens it with the car (question 8). `adoptSave` is **not** called: the open bridge stays the save it was, unchanged.
@@ -60,7 +60,7 @@ You can now keep a bridge you made from the starter. In Destroy it, **Save a cop
   - `destroy-save-copy`: Save a copy, in the top bar beside the "Temporary copy" tag, and in Edit's bar beside Back to Destroy it (the same control moves, as Back does today).
   - `destroy-copy-form` (the name form, `role=dialog`), `destroy-copy-name` (its field), `destroy-copy-save`, `destroy-copy-cancel`, `destroy-copy-error`.
   - `destroy-leave` (the leave question, `role=alertdialog`), `destroy-leave-stay`, `destroy-leave-go`, `destroy-leave-save`.
-- **Test hook** (test builds only): `getDestroy()` (S4's) gains `edited: boolean` and `bridge.kind` `'starter' | 'save'` as today.
+- **Test hook** (test builds only): `getDestroyState()` (S4's; *Revised 2026-12-26, its name corrected; the user agreed*) gains `edited: boolean` and `bridge.kind` `'starter' | 'save'` as today.
 - **Words** from the pictures and S4 are decided: "Save a copy", "Temporary copy", "Saves as you edit", "Leave your changes?", "Stay", "Leave", "Cancel", "Save". Everything else is marked *(check in play-test)*, and its tests check that the words exist and fit, not their exact text.
 
 ## Criteria
@@ -80,7 +80,7 @@ You can now keep a bridge you made from the starter. In Destroy it, **Save a cop
   - `copyName` gives "Starter bridge copy 1" with no saves; "…copy 2" when "Starter bridge copy 1" exists on any level; "…copy 1" again once that save is deleted. Unreadable rows don't count.
   - `saveCopy` makes exactly one new save, with `start: 'copy'`, the given design, the vehicle and the site. The design given is not changed, and later changes to it don't change the save.
   - **Refusals** return `{ ok: false, reason }` with S1's words and write nothing: a blank or 41-character name; a same-level duplicate; 100 saves already; over 25,000 or 500,000 characters; a `setItem` that throws; a read-only (newer) index.
-  - `edited` is `false` for the starter as built and after undoing back to it; `true` after adding, removing or moving a piece, or changing a material; `true` after deleting a piece and drawing it again.
+  - `edited` is `false` for the starter as built and after undoing back to it; `true` after adding, removing or moving a piece, or changing a material; `true` after deleting a piece and drawing it again (not the highest-numbered one; see the Conventions). *Revised 2026-12-26 (the editor reuses the highest ID; the user agreed)*
   - The same inputs give the same save, every time (the clock injected).
 
 - **AC-S7-03** `[Browser]` **Save a copy of the starter.**
@@ -158,8 +158,9 @@ Each note says "*Revised YYYY-MM-DD (S7a: …; applies from the S7a build, whose
 | Criterion | Change | Kept |
 |---|---|---|
 | AC-S1-01 | `start` is one of `empty`, `road`, `best`, `last` **or `copy`** (a bridge saved from a temporary copy). `rules.vehicle` is written at creation when a vehicle is given | Every other field and check; saves made today byte for byte the same |
-| AC-S4-01 | Back, Escape and the browser's Back from Destroy it's last layer, and Menu, ask first when the starter copy is edited (AC-S7-05) | Every route and its focus when nothing is edited |
+| AC-S4-01 | Back, Escape and the browser's Back from Destroy it's last layer, and Menu, ask first when the starter copy is edited (AC-S7-05). The starter’s top bar gains Save a copy (AC-S7-03). *Revised 2026-12-26 (the user agreed)* | Every route and its focus when nothing is edited |
 | AC-S4-02 | "Edits to the starter are kept only while you stay in Destroy it; leaving or reloading loses them" becomes: leaving asks first (AC-S7-05); Save a copy keeps them (AC-S7-03); reloading still loses them | The starter always opens as built; damage never saved; everything else |
+| AC-S4-09, AC-S5-12 | The keyboard order has Save a copy in the top bar, between the bridge’s name and Menu. *Added 2026-12-26 (the user agreed)* | Every other stop in the order |
 | AC-S6-02 | The starter row's line says you can save a copy. "S7 changes it" is done | Open a copy opens Destroy it; everything else |
 
 **Not changed:** AC-S1-13 and 15 (the chooser's four starts; `copy` is never offered there); AC-S1-21 (a copy writes only inside the prefix); AC-S6-03 (a saved copy is a `sandbox-save` place, so `recordFor` already handles it); AC-M22 (the free build is untouched).
@@ -182,7 +183,7 @@ As S4 and S6 did. S1 and S4's tests run on every full check, and can't see the q
   - AC-S7-06: focus, Tab, Escape, names, 44 px, the five sizes plus portrait.
 - **Build:** AC-S7-07, the size script as in S3.
 
-*CI time budget:* about **6 minutes** of new tests (*Revised 2026-12-26 (main lane review)*: was 5, with the added exits and routes): about 18 browser tests at 15 to 30 s, and logic tests in seconds. It joins the shortest acceptance group (with `"S7a": "planned"` in `tests/milestones.json` in the same commit); no group goes past about 20 minutes.
+*CI time budget:* about **6 minutes** of new tests (*Revised 2026-12-26 (main lane review)*: was 5, with the added exits and routes): about 18 browser tests at 15 to 30 s, and logic tests in seconds. It joins the shortest acceptance group (with `"S7": "planned"` (*Revised 2026-12-26: the runner’s milestone ID is S7; the user agreed*) in `tests/milestones.json` in the same commit); no group goes past about 20 minutes.
 
 ## Re-tests
 

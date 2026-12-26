@@ -7,7 +7,7 @@ index 97b085e..5d9c42a 100644
    await scene(page, build.url());
  // Revised 2026-12-26 (S5: Disaster enters the tab order; the user agreed)
 -  const order = ['back','bridge','menu','disaster','strong','severe','extreme','shake','traffic','edit','restore'];
-+  // Revised 2026-12-26 (S7a: Save a copy is in the starter's top bar, between the bridge's name and Menu; to be confirmed by the user)
++  // Revised 2026-12-26 (S7a: Save a copy is in the starter's top bar, between the bridge's name and Menu; the user agreed)
 +  const order = ['back','bridge','save-copy','menu','disaster','strong','severe','extreme','shake','traffic','edit','restore'];
    await d(page, 'back').focus();
    for (const id of order.slice(1)) {
@@ -21,7 +21,7 @@ index 89d91b4..4279520 100644
    expect(await screen(page)).toBe('destroy');
    await expect(d(page, 'top')).toContainText('Temporary copy');
 -  await expect(d(page, 'top').getByRole('button')).toHaveText([/Back/, /Starter bridge/, /Menu/]);
-+  // Revised 2026-12-26 (S7a: the starter's top bar gains Save a copy, AC-S7-03; to be confirmed by the user)
++  // Revised 2026-12-26 (S7a: the starter's top bar gains Save a copy, AC-S7-03; the user agreed)
 +  await expect(d(page, 'top').getByRole('button')).toHaveText([/Back/, /Starter bridge/, /Save a copy/, /Menu/]);
    const car = await drawnVehicles(page);
    expect(car.map(v => v.type)).toEqual(['car']);
@@ -48,7 +48,7 @@ index ec4c7fd..169e0d2 100644
        await page.clock.runFor(900); await press(page, 'skip'); await page.clock.runFor(550); await press(page, 'restore');
      }
 -    const ids = ['back','bridge','menu','disaster','aim',mid,'strong','severe','extreme','shake','traffic','edit','restore'];
-+    // Revised 2026-12-26 (S7a: Save a copy is in the starter's top bar, between the bridge's name and Menu; to be confirmed by the user)
++    // Revised 2026-12-26 (S7a: Save a copy is in the starter's top bar, between the bridge's name and Menu; the user agreed)
 +    const ids = ['back','bridge','save-copy','menu','disaster','aim',mid,'strong','severe','extreme','shake','traffic','edit','restore'];
      await d(page, 'back').focus();
      for (const id of ids.slice(1)) { await page.keyboard.press('Tab'); await expect(d(page, id)).toBeFocused(); }
