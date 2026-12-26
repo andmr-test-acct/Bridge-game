@@ -4,6 +4,7 @@ import type { Game } from '../game';
 import { starsLabel } from '../learning/hints';
 import type { StarState } from '../scoring/stars';
 import { starStates } from '../scoring/stars';
+import { comingSoon } from '../levels/packs';
 import { badge } from './badge';
 import { icon, ICON_PX, iconise, starSvg } from './chrome';
 import { drawPictures, pictureOf } from './level-pictures';
@@ -115,6 +116,16 @@ export function mountLevelSelect(game: Game): { screen: HTMLElement; update(show
           });
           grid.append(tile);
         });
+        // Bridges still to come (AC-M18-61): not buttons, and one line for a screen reader.
+        const soon = p.open ? comingSoon(p.id, n) : [];
+        grid.append(
+          ...soon.map((number, i) => {
+            const words = `${soon.length} more bridge${soon.length > 1 ? 's' : ''} coming soon`;
+            const card = el('div', { class: 'level-soon', 'data-testid': 'level-soon', ...(i ? { 'aria-hidden': 'true' } : { role: 'img', 'aria-label': words }) });
+            card.append(el('span', { class: 'level-number' }, String(number)), 'Coming soon');
+            return card;
+          }),
+        );
         section.append(line, ...(grid.childElementCount ? [grid] : []));
         return section;
       }),
