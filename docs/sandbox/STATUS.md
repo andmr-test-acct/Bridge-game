@@ -32,6 +32,12 @@ plus five AC-S4-08 Edit tests that also fail on the untouched S4 base (they wait
 (Build it, "Your bridges"), AC-S2-05 (focus on Open a copy) and AC-S2-06 (the doors and tab order). The storage revisions (AC-S1-20, 28) pass on the base:
 they matter once the new key is written.
 
+## Rechecked on the newer S4 tip
+
+S4's branch moved to `ed8f28fd` (main and its toolbar part) during this work. With the same S6 files: logic 26 run, 26 failed; browser 117 run,
+117 failed, with the same messages; S1 and S2 with the patch 121 run, 103 passed, 18 failed; S4's own browser tests 76 run, 76 passed (so the
+five Edit failures above are gone). `origin/main` also moved, to `207a7db6`; this branch merges with it without conflicts.
+
 ## Assumptions and points for review
 
 1. **Deleting the named save removes the key:** no `carry-on.ts` export does that, so it's checked in the browser. The logic test only checks that nothing is offered.

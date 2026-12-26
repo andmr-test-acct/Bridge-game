@@ -6,10 +6,11 @@ The S6 build applies `earlier-tests.patch` from the repository root, in its own 
     git apply --3way tests/s6-updates/earlier-tests.patch
 
 **Base:** `origin/claude/s3-build-a` at `431bf1e` (main with S4 built). It does **not** apply to a main without S4. If S4 changes before it
-merges, or S5 changes these files, refresh the patch.
+merges, or S5 changes these files, refresh the patch. Checked again on `ed8f28fd` (S4 with main and its toolbar part): it applies, with
+the same results.
 
 **No S4 patch.** AC-S4-01 is reworded, but its tests are unchanged and pass with the doors (checked against a throwaway S6). AC-M22-05 is
-wording only. Five AC-S4-08 Edit tests fail on the S4 base with or without this patch (they wait for the toolbar).
+wording only. (At `431bf1e` five AC-S4-08 Edit tests fail with or without this patch; on `ed8f28fd` all 76 S4 browser tests pass.)
 
 Each changed place is marked "Revised 2026-12-26 (S6: …; the user agreed)".
 
