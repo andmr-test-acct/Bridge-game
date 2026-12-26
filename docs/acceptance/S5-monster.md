@@ -64,7 +64,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - The push is shared equally between three points, 0.5 m left of the spot, the spot and 0.5 m right (a 1 m paw). Each share goes to the highest road piece under that point, split between its two ends by distance. With no road piece under a point, that share misses. With no road under any of them, nothing is pushed.
   - The ground doesn't move (`ground(t)` is still). The vehicle doesn't collide with the paw.
   - `acting` is true from the call until 5.5 s after it. **In the engine,** a command during a visit starts a new visit at once, at the new strength and spot, and a quake called during a visit takes over, and the other way round (as S3's engine, where the latest command replaces a shake). `cause(t).kind` follows the latest call. Destroy it doesn't send a call during a visit (AC-S5-05); the engine rule stays general for later plans, such as Survive it.
-  - The same plan and commands give identical checkpoints in Node, Chromium and WebKit, from a new fixture, `tests/fixtures/determinism/hashes-monster.json`: the starter at its seed-1 spot (7 m) at each strength, and Heavy river's reference at its seed-1 spot (11.5 m) at Extreme.
+  - The same plan and commands give identical checkpoints in Node, Chromium and WebKit, from a new fixture, `tests/fixtures/determinism/hashes-monster.json` (*Revised 2026-12-26 (the tests' values came from a throwaway probe; the user agreed): the build records this fixture once, with a dated note, as earlier builds did*): the starter at its seed-1 spot (7 m) at each strength, and Heavy river's reference at its seed-1 spot (11.5 m) at Extreme.
   - *Probed 2026-12-26* ([s5-probe.test.ts](../design/sandbox-disasters/monster/src/s5-probe.test.ts), output [s5-probe.txt](../design/sandbox-disasters/monster/src/s5-probe.txt); `npm run probe` can't model events): the starter's first break is during the first thump, at 1.66 to 1.71 s, at every probed strength and spot that breaks it.
 
 - **AC-S5-03** `[Logic]` **The strength rule holds.** With the car waiting at the left and the call at frame 0, traffic looping:
@@ -191,7 +191,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
 
 - **AC-S5-13** `[Build]` **Small.** PR A and PR B together add at most **8,500 bytes** to the single file, each measured over its own merge base, as in AC-S3-10 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded).
   - The file stays within the overall limit (AC-M14-27), 531,000 today. No raise is needed first. *Revised 2026-12-26 (M18c, M18d and M18e now wait, the user's decision in the main coordinator's chat, so S5 no longer waits for a size review; everything planned stays about 11,000 under 531,000).*
-  - Phase 1's total across S3 to S7, excluding the monster's 8,500, stays within **28,600** over 459,356 (30,000, less the 1,400 that moved to the monster).
+  - ~~Phase 1's total across S3 to S7, excluding the monster's 8,500, stays within **28,600** over 459,356.~~ *Revised 2026-12-26 (S4 was accepted at 20,349 bytes, so phase 1 outgrows 28,600; the user agreed to drop the phase 1 limit, and the overall limit governs): no separate phase 1 limit.*
   - *Measured (trial, 2026-12-26):* both looks with the chooser, 8,135 over `codex/sb-prototype` (README L3). A build on S3 and S4 will differ a little.
 
 - **AC-S5-14** `[Manual]` **You play it,** on a laptop and a real iPad in landscape (Safari and the Claude app recorded separately):
@@ -212,7 +212,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
 | AC-S3-05 | `event.kind` follows the latest call, not the plan; `acting` covers the monster's 5.5 s | `loadCase`, `before`, the cause on `SimResult` |
 | AC-S3-06 | The "during / after / before" words and the one event explanation depend on the kind (AC-S5-06) | Every quake and ordinary sentence |
 | AC-S3-08 | `ReplayFrame.event` gains the optional `monster` fields | Quake and ordinary frames, byte for byte |
-| AC-S3-10 | "Excluding the monster" phase 1 total becomes 28,600 | Everything else |
+| AC-S3-10 | ~~"Excluding the monster" phase 1 total becomes 28,600~~ *Revised 2026-12-26 (the user): the phase 1 total is dropped; the overall limit governs* | Everything else |
 | AC-S4-03 | `DisasterRun` gains `choose`, `call`, `spot`, `ready`, `aim`, `aimOff`, `newSpot` and `look`; the 1 s guard covers both disasters; no call is taken during a monster visit (question 5) | `shake`, `putBack`, the quake's seeds |
 | AC-S4-04 | A monster run doesn't end before 5.5 s after the call; held-extreme without traffic for the monster; closest over the acting time | Every quake ending |
 | AC-S4-05 | The "Earthquake" label becomes the Disaster button; Aim, slider and New spot for the monster; the big button's and strip's monster words | Every quake word and the dock's order otherwise |
