@@ -35,7 +35,7 @@ export interface Focus {
 }
 
 export type SeeItTarget =
-  | { kind: 'analysis'; loadCase: 'self-weight' | 'vehicle' | 'envelope'; s: number | null; joint: string | null; focus: Focus | null }
+  | { kind: 'analysis'; loadCase: 'self-weight' | 'vehicle' | 'envelope'; s: number | null; joint: string | null; focus: Focus | null; /** A run with events (S3). */ disaster?: true }
   | { kind: 'build'; focus: Focus };
 
 export interface Diagnosis {

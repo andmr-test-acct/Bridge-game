@@ -56,6 +56,16 @@ export default tseslint.config(
     },
   },
   {
+    // The sandbox drives a run through the game, never directly (AC-S3-07). This replaces the rule above, so it repeats its bans.
+    files: ['src/sandbox/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ regex: '(^|/)(ui|render|physics)(/|$)', message: 'src/sandbox may not import src/ui, src/render or src/physics.' }] },
+      ],
+    },
+  },
+  {
     rules: {
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },

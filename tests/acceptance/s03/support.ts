@@ -5,7 +5,8 @@
 // src/core/event-plan.ts (DOM-free)
 //   type EventKind = 'quake'; type EventStrength = 'strong' | 'severe' | 'extreme';
 //   interface EventPlan { version: 1; kind: EventKind; strength: EventStrength; startFrame: number; seed: number }
-//   interface EventCause { kind: EventKind; strength: EventStrength; acting: boolean }
+//   interface EventCause { kind: EventKind; strength: EventStrength; acting: boolean; before?: true }
+//     (before: only when no shake had started yet; no key at all otherwise)
 //   parseEventPlan(raw: unknown): { ok: true; plan: EventPlan } | { ok: false; reason: string }   (never throws)
 // src/physics/events/engine.ts (DOM-free)
 //   createEvents(plan: EventPlan): SimEvents
