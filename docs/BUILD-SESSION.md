@@ -3,7 +3,9 @@
 ## S5 PR B, the monster in Destroy it: being built on `claude/s5-build-a` (2026-12-26), on `main` f0fa01d8 (PR A merged)
 - **What:** AC-S5-04, 05 and 08 to 12, in `docs/acceptance/S5-monster.md`. Start on `claude/s5-build-a` once PR A (#144) has merged: merge `main` in, don't rebase. Report to the sandbox coordinator after each slice (SHA, size, counts, failures).
 - **Done:** slice 1 (AC-S5-04, 05's logic): `s4.patch`, `src/sandbox/monster-spot.ts`, the spot and the visit in `disaster-run.ts`; `destroy-room.ts` carries the disaster and spot through Edit, takes no call during a visit, and a card's Try button (`again()`) keeps the spot. The room's method is still `shake()`.
-- **Size after slice 1:** 510,163, +1,779 on `main`'s 508,384, so **5,745 left**.
+- **Slice 2** (AC-S5-08, 09) and the drawing (AC-S5-10): `src/render/monster.ts` (both looks, the pose, the ring, the face), two hooks in `design-renderer.ts`, the dock, chooser, Aim and tap in `destroy.ts`, `getDestroyState()`'s new fields, the camera passed in by `screens.ts` and `app.ts`. "Next still" no longer waits 0.8 s (only Skip and cards should).
+- **Over size (stopped 2026-12-26):** 517,962, **+9,578** on `main`'s 508,384, against 7,524. Slice 4 is still to add. Nothing cut or squeezed; the figure is with the coordinator, and a raise needs the user.
+- **One approved test looks wrong** (waiting for the user): `s05/room.spec.ts` "while settling" steps 331 frames, but the car finishes at 331, after the monster left at 330, so the run has ended. Proposed: 330.
 - **Edit during a visit** (the coordinator: build it as the approved test says, 2026-12-26): "Call it!" stays not pressable there until you go Back to Destroy it.
 - **Slices:** (1) `s4.patch`, the spot and the run (04, 05); (2) dock, chooser, Aim, ring and New spot (08, 09); (3) Rumble and Rift (10); (4) cards, confetti, Edit, access and layouts (11, 12).
 - **Size:** 7,524 bytes for PR B of the 8,500 (AC-S5-13). **No squeezing and no cut details:** if it's over, stop and send the coordinator the figure; any raise goes to the user. Measure each slice: `sh tests/acceptance/s05/compare-size.sh <A base> <A head>`.

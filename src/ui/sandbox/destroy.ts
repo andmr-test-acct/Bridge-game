@@ -1,13 +1,15 @@
-// Destroy it's screen (S4): the top bar, the strip, the dock, the replay's Skip, the end cards and the shelf of bridges. What it shows
-// comes from the room (destroy-room.ts). DOM.
-import type { EventStrength } from '../../core/event-plan';
+// Destroy it's screen (S4, and the monster in S5): the top bar, the strip, the dock, the disaster chooser, the replay's Skip, the end
+// cards and the shelf of bridges. What it shows comes from the room (destroy-room.ts). DOM.
+import type { EventKind, EventStrength } from '../../core/event-plan';
 import { anchorsWithPiers } from '../../core/level';
 import { positionsOf } from '../../core/design';
 import { roadLevel } from '../../core/ground';
 import { vehicleWord } from '../../core/vehicles';
 import type { Game } from '../../game';
-import { DESTROY_WORDS as W, STRENGTH_NAMES, STRENGTHS } from '../../learning/destroy-words';
+import { DESTROY_WORDS as W, DISASTER_NAMES, STRENGTH_NAMES, STRENGTHS } from '../../learning/destroy-words';
 import { diagnose } from '../../learning/diagnosis';
+import type { Camera } from '../../render/camera';
+import { monsterFace } from '../../render/monster';
 import { pieceName } from '../../scoring/banner';
 import { mountCelebration } from '../celebration';
 import { button, el } from '../dom';
@@ -19,8 +21,19 @@ import './destroy.css';
 /** A replay's Skip, and a card's buttons, ignore presses for this long after they appear (ms). */
 const SKIP_GUARD = 800;
 const CARD_GUARD = 500;
+/** A press that moves further than this is a drag, not a tap (px). */
+const TAP_PX = 10;
+const KINDS: readonly EventKind[] = ['quake', 'monster'];
 
-export function mountDestroy(root: HTMLElement, game: Game) {
+/** A disaster's icon and name. The monster's is always Rumble, so Rift stays a surprise. */
+function named(kind: EventKind): (Node | string)[] {
+  if (kind === 'monster') return [monsterFace('rumble', 32), DISASTER_NAMES[kind]];
+  const icon = el('span', { 'aria-hidden': 'true' });
+  icon.innerHTML = '<svg viewBox="0 0 26 26"><path d="M2 17h6l3-9 4 12 3-10 2 7h6"/></svg>';
+  return [icon, DISASTER_NAMES[kind]];
+}
+
+export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
   const div = (id: string, attrs: Record<string, string> = {}) => el('div', { 'data-testid': `destroy-${id}`, class: `destroy-${id}`, ...attrs });
   let since = 0;
   let guard = 0;
@@ -42,22 +55,39 @@ export function mountDestroy(root: HTMLElement, game: Game) {
   const backButton = button('destroy-back', W.back, goBack);
   top.append(backButton, name, tag, button('destroy-menu', W.menu, () => game.navigate('menu')));
   const skip = act('skip', W.skip, (room) => room.toCard());
-  const nextStill = act('next-still', W.nextStill, (room) => room.nextStill());
+  // Only Skip and a card's buttons wait before they take a press: each still is meant to be stepped past.
+  const nextStill = button('destroy-next-still', W.nextStill, () => {
+    game.destroy?.nextStill();
+    update();
+  });
   const strip = div('status', { role: 'status' });
   const replayBar = el('div', { class: 'destroy-replay' });
   replayBar.append(nextStill, skip);
 
   const dock = div('dock');
-  const strengths = el('div', { role: 'group', 'aria-label': W.dock });
+  const disaster = act('disaster', '', openChooser);
+  disaster.setAttribute('aria-haspopup', 'dialog');
+  const aim = act('aim', W.aim, ({ run }) => (run.aiming ? run.aimOff() : run.aim(run.spot.at)));
+  // A native slider: touch, arrow keys and screen readers all move the spot.
+  const slider = el('input', { type: 'range', step: '0.5', 'data-testid': 'destroy-aim-slider', class: 'destroy-aim-slider', 'aria-label': W.aimLabel });
+  slider.addEventListener('input', () => {
+    game.destroy?.run.aim(Number(slider.value));
+    update();
+  });
+  const newSpot = act('new-spot', W.newSpot, ({ run }) => run.newSpot());
+  const strengths = el('div', { role: 'group' });
   const picks = STRENGTHS.map((s) => act(s, STRENGTH_NAMES[s], (room) => { room.chosen = s; }));
   strengths.append(...picks);
   const shake = act('shake', W.shake, (room) => room.shake(), 'primary');
   const traffic = act('traffic', '', (room) => room.setTraffic(!room.run.traffic));
-  dock.append(el('strong', {}, W.dock), strengths, shake, traffic, act('edit', W.edit, (room) => room.edit()), act('restore', W.restore, (room) => room.putBack()));
+  dock.append(disaster, aim, slider, newSpot, strengths, shake, traffic, act('edit', W.edit, (room) => room.edit()), act('restore', W.restore, (room) => room.putBack()));
 
   const card = div('card', { role: 'region' });
   const whyCard = div('why-card', { role: 'region', 'aria-label': W.why });
-  section.append(top, strip, replayBar, dock, card, whyCard);
+  // Like the shelf, not modal: the top bar's Back closes it too.
+  const chooser = div('disasters', { role: 'dialog', 'aria-label': W.choose });
+  chooser.hidden = true;
+  section.append(top, strip, replayBar, dock, chooser, card, whyCard);
 
   // Edit's own way back, under the toolbar.
   const editBar = el('div', { class: 'destroy-editbar' });
@@ -81,8 +111,31 @@ export function mountDestroy(root: HTMLElement, game: Game) {
     name.focus();
   }
 
+  function closeChooser(focus = true) {
+    chooser.hidden = true;
+    chooser.replaceChildren();
+    if (focus) disaster.focus();
+  }
+
+  function openChooser(room: DestroyRoom) {
+    const picks = KINDS.map((kind) => {
+      const pick = button(`destroy-pick-${kind}`, '', () => {
+        room.run.choose(kind);
+        closeChooser();
+        update();
+      });
+      pick.append(...named(kind));
+      pick.setAttribute('aria-pressed', String(kind === room.run.disaster));
+      return pick;
+    });
+    chooser.replaceChildren(el('h2', {}, W.choose), ...picks, button('', W.cancel, goBack));
+    chooser.hidden = false;
+    picks[KINDS.indexOf(room.run.disaster)].focus();
+  }
+
   function openShelf() {
     if (!shelf.hidden) return;
+    closeChooser(false);
     const store = game.sandboxStore;
     const { saves, reason } = store?.load(false) ?? { saves: [], reason: "Sandbox saves can't be used here." };
     const at = (s: (typeof saves)[number]) => (s.name === undefined ? 0 : Date.parse(s.updatedAt));
@@ -107,6 +160,7 @@ export function mountDestroy(root: HTMLElement, game: Game) {
   /** One layer back; false once Destroy it has closed. */
   function back(): boolean {
     if (!shelf.hidden) closeShelf();
+    else if (!chooser.hidden) closeChooser();
     else if (!game.destroy?.back()) return false;
     update();
     return true;
@@ -126,10 +180,29 @@ export function mountDestroy(root: HTMLElement, game: Game) {
   };
   window.addEventListener('keydown', onKey, true);
 
+  // A tap or click on the scene aims the monster there; a drag or a pinch doesn't.
+  let tap: PointerEvent | null = null;
+  const onDown = (e: Event) => {
+    const p = e as PointerEvent;
+    tap = p.isPrimary && !p.button ? p : null;
+  };
+  const onUp = (e: Event) => {
+    const { pointerId, clientX, clientY } = e as PointerEvent;
+    const room = game.destroy;
+    const still = tap?.pointerId === pointerId && Math.hypot(clientX - tap.clientX, clientY - tap.clientY) < TAP_PX;
+    tap = null;
+    if (!still || !room || room.view !== 'live' || room.run.disaster !== 'monster' || dock.hidden || !chooser.hidden) return;
+    room.run.aim(camera.screenToWorld({ x: clientX - canvas!.getBoundingClientRect().left, y: clientY - canvas!.getBoundingClientRect().top }).x);
+    update();
+  };
+  canvas?.addEventListener('pointerdown', onDown);
+  canvas?.addEventListener('pointerup', onUp);
+
   /** The end card's heading, its line, and its buttons, the main one first. */
   function fillCard(room: DestroyRoom) {
     const { run } = room;
     const { ending, strength } = run;
+    const kind: EventKind = run.look ? 'monster' : 'quake';
     const next: EventStrength | null = ending === 'damaged' ? (strength === 'extreme' ? null : 'extreme') : strength === 'strong' ? 'severe' : strength === 'severe' ? 'extreme' : null;
     const restore = act('restore', W.restore, (r) => r.putBack());
     const stronger = next && act('stronger', W.stronger(next), (r) => r.again(next));
@@ -147,7 +220,7 @@ export function mountDestroy(root: HTMLElement, game: Game) {
     actions.append(...buttons.filter((b) => !!b));
     actions.children[0].classList.add('primary');
     const held = ending === 'held' || ending === 'held-extreme';
-    const line = [held ? W.held(strength!) : W.tally(run.tally), run.traffic ? '' : W.wasOff].join(' ').trim();
+    const line = [held ? W.held(strength!, kind) : W.tally(run.tally), run.traffic ? '' : W.wasOff].join(' ').trim();
     const heading = el('h2', held ? { class: 'destroy-stamp' } : {}, W.endings[ending!]);
     card.setAttribute('aria-label', W.name);
     card.replaceChildren(heading, el('p', {}, line), actions);
@@ -173,10 +246,12 @@ export function mountDestroy(root: HTMLElement, game: Game) {
     }
     if (view !== 'live') return strip.textContent!;
     const parts: string[] = [];
+    // Waiting, it's the disaster you've chosen; once called, the one that came.
+    const kind: EventKind = run.phase === 'ready' ? run.disaster : run.look ? 'monster' : 'quake';
     if (run.ending) parts.push(W.endings[run.ending]);
-    else if (!run.traffic) parts.push(W.trafficOff);
-    else if (run.phase === 'ready') parts.push(W.ready(chosen));
-    else if (!run.firstBreak) parts.push(run.phase === 'shaking' ? W.shaking(run.strength!, chosen) : W.waiting(vehicleWord(run.sim.vehicles[0].id)));
+    else if (!run.traffic) parts.push(W.trafficOff(kind));
+    else if (run.phase === 'ready') parts.push(W.ready(chosen, kind));
+    else if (!run.firstBreak) parts.push(run.phase === 'shaking' ? W.shaking(run.strength!, chosen, kind) : W.waiting(vehicleWord(run.sim.vehicles[0].id), kind));
     if (run.firstBreak && !run.ending) parts.push(W.firstBreak(run.firstBreak.name));
     return parts.join(' ');
   }
@@ -187,9 +262,9 @@ export function mountDestroy(root: HTMLElement, game: Game) {
     const inRoom = !!room && view !== 'edit' && game.screen === 'destroy';
     if (section.hidden !== !inRoom) {
       section.hidden = !inRoom;
-      if (inRoom) canvas?.setAttribute('aria-label', W.scene);
-      else canvas?.removeAttribute('aria-label');
+      if (!inRoom) canvas?.removeAttribute('aria-label');
     }
+    if (inRoom) canvas?.setAttribute('aria-label', room.run.disaster === 'monster' ? W.monsterScene : W.scene);
     editBar.hidden = view !== 'edit' || game.screen !== 'build';
     const bar = editBar.hidden ? top : editBar;
     if (backButton.parentElement !== bar) bar.prepend(backButton);
@@ -197,6 +272,7 @@ export function mountDestroy(root: HTMLElement, game: Game) {
     if (!room) {
       if (shown) celebrate(null);
       if (!shelf.hidden) closeShelf();
+      closeChooser(false);
       shown = '';
       rained = null;
       return;
@@ -211,12 +287,13 @@ export function mountDestroy(root: HTMLElement, game: Game) {
     setText(name, room.bridge.name);
     setText(tag, room.bridge.kind === 'starter' ? W.copy : W.save);
     dock.hidden = !live || !shelf.hidden;
+    if (!live) closeChooser(false);
     replayBar.hidden = !clip;
     nextStill.hidden = !clip?.still;
     card.hidden = view !== 'card';
     whyCard.hidden = view !== 'why';
     picks.forEach((b, i) => b.setAttribute('aria-pressed', String(STRENGTHS[i] === room.chosen)));
-    setText(shake, run.phase === 'ready' ? W.shake : W.again);
+    updateMonster(run);
     setText(traffic, W.traffic(run.traffic));
     traffic.setAttribute('aria-pressed', String(run.traffic));
     traffic.disabled = run.phase !== 'ready';
@@ -247,6 +324,34 @@ export function mountDestroy(root: HTMLElement, game: Game) {
     }
   }
 
+  /** The dock's parts that follow the disaster. */
+  function updateMonster(run: DisasterRun) {
+    const { disaster: kind, spot, span } = run;
+    const monster = kind === 'monster';
+    if (disaster.dataset.kind !== kind) {
+      disaster.dataset.kind = kind;
+      disaster.setAttribute('aria-label', W.disaster(kind));
+      disaster.replaceChildren(...named(kind));
+      strengths.setAttribute('aria-label', DISASTER_NAMES[kind]);
+    }
+    aim.hidden = !monster;
+    aim.setAttribute('aria-pressed', String(run.aiming));
+    slider.hidden = !monster || !run.aiming;
+    newSpot.hidden = !monster || run.aiming || !spot.shown;
+    if (!slider.hidden) {
+      const { start, end } = span;
+      slider.min = String(start.x);
+      slider.max = String(end.x);
+      slider.value = String(spot.at);
+      slider.setAttribute('aria-valuetext', W.aimAt(spot.at - start.x, end.x - start.x));
+    }
+    const first = run.phase === 'ready';
+    setText(shake, monster ? (first ? W.call : W.callAgain) : first ? W.shake : W.again);
+    // Not ready while the monster is here: it looks it, and takes no press, but keeps the focus.
+    if (run.visiting) shake.setAttribute('aria-disabled', 'true');
+    else shake.removeAttribute('aria-disabled');
+  }
+
   update();
   return {
     update,
@@ -254,6 +359,8 @@ export function mountDestroy(root: HTMLElement, game: Game) {
     free: () => free,
     dispose() {
       window.removeEventListener('keydown', onKey, true);
+      canvas?.removeEventListener('pointerdown', onDown);
+      canvas?.removeEventListener('pointerup', onUp);
       celebrate(null);
       section.remove();
       editBar.remove();
