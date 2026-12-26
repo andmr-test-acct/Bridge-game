@@ -45,6 +45,7 @@ export const DESTROY_WORDS = {
   watchClosest: 'Watch the closest call',
   why: 'Why did it break?',
   seeIt: 'See it',
+  instant: "It broke as the shaking began, so there's no disaster moment to show. See it shows the estimate.",
   stronger: (s: EventStrength) => `Try ${STRENGTH_NAMES[s]}`,
   smash: 'Now try to smash the starter bridge',
   change: 'Change bridge',

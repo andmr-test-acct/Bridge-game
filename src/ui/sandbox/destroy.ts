@@ -38,7 +38,9 @@ export function mountDestroy(root: HTMLElement, game: Game) {
   const top = div('top');
   const name = act('bridge', '', openShelf);
   const tag = el('span', { class: 'destroy-tag' });
-  top.append(button('destroy-back', W.back, goBack), name, tag, button('destroy-menu', W.menu, () => game.navigate('menu')));
+  // One Back: it moves to Edit's bar and home again.
+  const backButton = button('destroy-back', W.back, goBack);
+  top.append(backButton, name, tag, button('destroy-menu', W.menu, () => game.navigate('menu')));
   const skip = act('skip', W.skip, (room) => room.toCard());
   const nextStill = act('next-still', W.nextStill, (room) => room.nextStill());
   const strip = div('status', { role: 'status' });
@@ -59,7 +61,7 @@ export function mountDestroy(root: HTMLElement, game: Game) {
 
   // Edit's own way back, under the toolbar.
   const editBar = el('div', { class: 'destroy-editbar' });
-  editBar.append(button('destroy-back', W.back, goBack), button('destroy-done-edit', W.done, goBack));
+  editBar.append(button('destroy-done-edit', W.done, goBack));
   // Not modal: the top bar's Back closes it too.
   const shelf = div('shelf', { role: 'dialog', 'aria-label': W.shelf });
   shelf.hidden = true;
@@ -116,8 +118,8 @@ export function mountDestroy(root: HTMLElement, game: Game) {
     if (e.code === 'Space' && room.view !== 'edit') e.preventDefault(); // it pans; it never presses a button
     if (e.key !== 'Escape' || e.repeat) return;
     // In Edit it first does what it always does there.
-    const { builder, analysis, modalOpen } = game;
-    if (room.view === 'edit' && (builder.placing || builder.selection || builder.drag || analysis.open || modalOpen)) return;
+    const { builder, modalOpen } = game;
+    if (room.view === 'edit' && (builder.placing || builder.selection || builder.drag || modalOpen)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     goBack();
@@ -155,7 +157,7 @@ export function mountDestroy(root: HTMLElement, game: Game) {
   function fillWhy(room: DestroyRoom) {
     const { sim } = room.run;
     const { card: words } = diagnose({ level: game.vehicleLevel, design: game.editor.design, result: sim.result(), vehicles: sim.vehicles });
-    whyCard.replaceChildren(el('h2', {}, W.why), el('p', {}, words.what), el('p', {}, words.why), button('destroy-back', W.back, goBack));
+    whyCard.replaceChildren(el('h2', {}, W.why), el('p', {}, words.what), el('p', {}, words.why), ...(room.instant ? [el('p', {}, W.instant)] : []), act('see-it', W.seeIt, (r) => r.seeIt(), 'primary'));
   }
 
   /** The strip's words. From the first break on they don't change until the run ends, so they're read out once. */
@@ -189,6 +191,8 @@ export function mountDestroy(root: HTMLElement, game: Game) {
       else canvas?.removeAttribute('aria-label');
     }
     editBar.hidden = view !== 'edit' || game.screen !== 'build';
+    const bar = editBar.hidden ? top : editBar;
+    if (backButton.parentElement !== bar) bar.prepend(backButton);
     if (!editBar.hidden) editBar.style.top = `${(root.querySelector('.top-bar')?.getBoundingClientRect().bottom ?? 0) + 8}px`;
     if (!room) {
       if (shown) celebrate(null);
@@ -223,6 +227,7 @@ export function mountDestroy(root: HTMLElement, game: Game) {
       since = performance.now();
       guard = clip ? SKIP_GUARD : view === 'card' ? CARD_GUARD : 0;
       shown = now;
+      if (view !== 'card') card.replaceChildren();
       if (view === 'card') {
         said = fillCard(room);
         if (run.ending === 'held-extreme' && rained !== run) {

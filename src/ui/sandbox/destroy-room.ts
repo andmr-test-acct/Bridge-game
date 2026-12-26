@@ -4,6 +4,8 @@ import type { EventStrength } from '../../core/event-plan';
 import type { Design } from '../../core/design';
 import type { Game } from '../../game';
 import type { Focus } from '../../learning/diagnosis';
+import type { Moment } from '../../learning/forces';
+import { vehicleWord } from '../../core/vehicles';
 import { ReplayPlayer, REPLAY_SLOW_MOTION } from '../../replay/player';
 import type { ReplayFrame } from '../../replay/frame';
 import { TestSession } from '../test-session';
@@ -171,6 +173,33 @@ export class DestroyRoom {
 
   why(): void {
     this.show('why');
+  }
+
+  /** It broke on the first frame, so there's none with any force in it to show. */
+  get instant(): boolean {
+    return this.run.firstBreak?.frame === 1;
+  }
+
+  /** Force Analysis, in Edit, on the frame of the first break. What broke shows as it was just before. */
+  seeIt(): void {
+    const { run, game } = this;
+    const { frame, piece, anchor } = run.firstBreak!;
+    const [before, at] = run.clip(frame - 1, frame);
+    const states = ['compression', 'slack', 'tension'] as const;
+    const { members, vehicles } = run.sim;
+    const moment: Moment | null = this.instant ? null : {
+      members: new Map(members.map((id, i) => {
+        const f = at.broken[i] ? before : at;
+        return [id, { utilisation: f.utilisation[i], state: states[f.pull![i] + 1] }];
+      })),
+      vehicles: at.vehicles.map((v, i) => ({ id: vehicles[i].id, wheels: v.wheels })),
+      broke: (piece ?? anchor)!,
+      vehicle: vehicleWord(vehicles[0]?.id ?? 'car'),
+      disaster: true,
+    };
+    this.edit();
+    game.analysis.simpleOnce();
+    game.openMoment(moment, piece, anchor);
   }
 
   edit(): void {
