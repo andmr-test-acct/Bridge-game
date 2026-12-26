@@ -9,10 +9,11 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **`main`:** 516352c (2026-12-26), 523,731 bytes, limit 531,000. In it: M1 to M16, M17a, M19 to M23, the H+ Light toolbar (#140), the "Coming soon" cards (#141), and the sandbox's S1 to S4, the monster's engine (#144), the monster (S5, #145), landing (S6, #146) and S8's tests (#147). On this branch only: docs, and `tools/vitest.acceptance.config.ts` leaving out `.test-cache` (goes in with the next PR).
 
 **Next here:**
-0. **Review S8's build before it merges** (`codex/s8-build`). Agreed 2026-12-26 (read at 5e6f56b): sandbox framing uses `vehicleLevel` always and re-frames on a pick while `autoFrame`, with no camera move at Test (`app.ts`); the test hook also returns the Compare pane's drawn vehicles; types only in `tests/support/hook-m14b.ts` (needs the user's yes, asked in the sandbox chat).
+0. **Review S8's build before it merges** (`codex/s8-build`). Agreed 2026-12-26 (read at 5e6f56b): sandbox framing uses `vehicleLevel` always and re-frames on a pick while `autoFrame`, with no camera move at Test (`app.ts`), **except the train, which keeps today's framing** (the user, 2026-12-26); the test hook also returns the Compare pane's drawn vehicles; types only in `tests/support/hook-m14b.ts` (needs the user's yes, asked in the sandbox chat).
 1. **The new players' game file, only when the user asks** (the user, 2026-12-26: "don't send me a new file just yet"). Then update `docs/ideas/2026-12-player-observation-sheet.md` for the new toolbar first.
 2. **The size raise,** one figure for the user, once S9 and S10 are both measured. See `docs/ideas/2026-12-size-plan.md`.
 3. **After S9 or S10** (the user, 2026-12-26): making the file smaller, and splitting M23's tests into about three CI jobs (M23 alone took 18 min 39 s of a 24-minute run on #144; it changes `ci.yml` and AC-M10-15's test). Not before.
+4. **After S9, revisit how the view frames the chosen vehicle** (the user, 2026-12-26): framing it in the sandbox was dropped because the train made the bridge look tiny; perhaps an exception for the train. A later release.
 
 ## Decisions in force
 - **PRs and merges need the user's yes, each time.** Merge only when every check has passed and `behind_by` is 0.
