@@ -39,7 +39,9 @@ export const DESTROY_WORDS = {
   shaking: (s: EventStrength, next: EventStrength, kind: EventKind) =>
     s === next ? `${what(s, kind)} · ${kind === 'monster' ? 'Thumping' : 'Shaking'}` : `Now: ${STRENGTH_NAMES[s]} · Next: ${STRENGTH_NAMES[next]}`,
   waiting: (vehicle: string, kind: EventKind) => `${kind === 'monster' ? 'Monster gone' : 'Shaking stopped'} · Waiting for the ${vehicle} to cross`,
-  trafficOff: (kind: EventKind) => (kind === 'monster' ? 'Traffic off.' : 'Traffic off. A quake does much less to an empty road.'),
+  trafficOff: 'Traffic off. A quake does much less to an empty road.',
+  /** The monster hits an empty road just as hard. */
+  trafficOffMonster: 'Traffic off.',
   firstBreak: (line: string) => `First break: ${line}`,
   replay: (line: string) => `Replay${line && ` · ${line}`}`,
   closest: (piece: string, share: number) => `Closest call: ${piece[0].toLowerCase()}${piece.slice(1)} at ${Math.round(share * 100)}%`,

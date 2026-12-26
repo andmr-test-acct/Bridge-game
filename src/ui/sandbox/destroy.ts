@@ -258,7 +258,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     // Waiting, it's the disaster you've chosen; once called, the one that came.
     const kind: EventKind = run.phase === 'ready' ? run.disaster : run.look ? 'monster' : 'quake';
     if (run.ending) parts.push(W.endings[run.ending]);
-    else if (!run.traffic) parts.push(W.trafficOff(kind));
+    else if (!run.traffic) parts.push(kind === 'monster' ? W.trafficOffMonster : W.trafficOff);
     else if (run.phase === 'ready') parts.push(W.ready(chosen, kind));
     else if (!run.firstBreak) parts.push(run.phase === 'shaking' ? W.shaking(run.strength!, chosen, kind) : W.waiting(vehicleWord(run.sim.vehicles[0].id), kind));
     if (run.firstBreak && !run.ending) parts.push(W.firstBreak(run.firstBreak.name));
