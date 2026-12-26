@@ -366,7 +366,7 @@ Criteria: `docs/acceptance/M23-toolbar.md` (approved 2026-12-25). Every new test
 **To change a sentence:** one line in `tests/fixtures/m23/toolbar-words.json`, and one in the game. **The contract** is in the headers of `support/toolbar-words.ts` (the game) and `support/toolbar-page.ts` (test IDs and the page).
 
 ### Earlier tests: `toolbar.patch`
-`git apply --3way tests/m23-updates/toolbar.patch` with the build, after Force Analysis is in. Checked: it applies to `codex/force-analysis-build` at 8d87440. Changed places are marked "M23 revision". `support/hint-label.ts` is new: the Hint button's words.
+`git apply --3way tests/m23-updates/toolbar.patch` with the build, after Force Analysis is in. Checked: it applies to `codex/force-analysis-build` at 0a675e0. Changed places are marked "M23 revision". `support/hint-label.ts` is new: the Hint button's words.
 
 | For | Files (`tests/`) | What changes |
 |---|---|---|
@@ -379,7 +379,6 @@ Criteria: `docs/acceptance/M23-toolbar.md` (approved 2026-12-25). Every new test
 | AC-M23-88: "4 left" | `m08/confirm`, `hints` †, `m14/hints-show`, `chrome-fit` †, `m19/hint-rail` †, `m20/toolbar-fit`, `m23/clear-hints`, `fix-build` | "Hint" and "4 left", not "Hint (4 left)" |
 | AC-M23-81: purple for what you pick | `m23/forces-strip`, `integration/design-renderer`, `m14/structure-build` (AC-M14-05, 06), `m09/pier-select` | A piece, a joint, a bought pier |
 | AC-M23-42, 46: it cost too much | `fixtures/m23/fix-words.json`, `m23/support/fix`, `fix-choices`, `fix-tips` | The new tips, and Why with nothing cheaper |
-| AC-M23-91: size | `m23/size-forces` | Only the overall limit, as Force Analysis has merged by then |
 
 † The criterion the test is named after isn't in the criteria's table, but the reason is.
 
@@ -390,7 +389,11 @@ Criteria: `docs/acceptance/M23-toolbar.md` (approved 2026-12-25). Every new test
 - **After a third fall** the offer of a hint comes when the card goes, and moves the view to make room, as today.
 - **The title when a test starts** (AC-M20-28) can stay still, shown on the throwaway with the toolbar's fit and title tests passing too. It has to be where the Test bar puts it: its left 90 px in on the laptop and 84 px on the iPad (Levels then starts at 10 px, not 9), and its top 4.5 px (laptop) or 8.5 px (iPad) below the first row's buttons' top, aligned to the top and not the middle.
 - **What's left, said once:** turning the budget's `aria-live` off for that change, and back on after half a second, was enough. At rest it must stay `polite` (AC-M20-21).
-- **Size:** a complete version, written quickly and not tidied, adds 13,684 bytes with the answers of 2026-12-26, over the limit of 13,000. The rough version adds about 9,000 without the gaps filled.
+- **A complete version to start from:** `docs/design/toolbar/complete-h-plus.patch`, `src/` only, on Force Analysis with `main` at 0e7ff73. It's written quickly and isn't tidied. There the game goes from 469,813 to 483,742 bytes: 13,929 more, against a limit of 13,000.
+  - **Where the bytes are,** roughly, before the bundler shortens names: the styles 5,800; `src/ui/tool-state.ts` 4,000; `toolbar.ts` 1,400; the icons 600; the view moving up for the card, in `app.ts`, 600.
+  - **Where to save:** the styles say many things twice, as later rules correct earlier ones, and repeat long `data-testid` selectors; `keepClearOfTip` in `app.ts` is nearly `keepClearOfForces`; the toolbar still builds what `ToolState` already knows.
+  - **Known to be rough:** `game.ts` imports `ui/tool-state.ts`, which imports the toolbar, so the game depends on the page: move it out of `ui/`. The same change made twice running isn't read out the second time, as the sentence hasn't changed. Mirror's introduction remembers your last piece even if the bridge is replaced in between. The budget is quietened by a timer. Colours and widths are written straight into the styles.
+  - **Two cases with no test,** done as recommended: a material pressed with a bought pier picked goes to Build; past the budget it says "Changed to steel. Over by $120." Both were tried once in a scratch test.
 - **`BEFORE`** in `size-toolbar.spec.ts` is `main` at 0e7ff73 with Force Analysis, 469,813 bytes. Measure `main` again when the build starts.
 
 ### Choices the criteria leave open
