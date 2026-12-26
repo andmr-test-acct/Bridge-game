@@ -1,6 +1,6 @@
 # S6: the landing (phase 1, plan row D)
 
-**Draft for the user's approval · 2026-12-26 · one slice, one PR.** *Revised 2026-12-26 after the main lane's review (5 points, of `d01bec9`): the layout measured, a refused Carry on write, row pictures kept apart from the level pictures, the interface S4 must expose, and re-tests. The main lane agrees with all seven recommendations.* Nothing here is approved yet. Plan: [phase1-plan.md](../sandbox/phase1-plan.md) (row D). Design: [round-2/README.md](../design/sandbox-disasters/round-2/README.md) (your answers in §8), [round-2/screens.md](../design/sandbox-disasters/round-2/screens.md) §1 and §7, pictures `screens-01` to `03` (empty, example, saves; iPad and laptop). Round 1's landing pictures (`01a` to `01d`) and [options.md](../design/sandbox-disasters/options.md) are background only. Builds on [S2](S2-sandbox-screen.md) (today's screen), [S4](S4-destroy-it.md) (Destroy it) and [S1](S1-sandbox.md) (storage, AC-S1-21).
+**Approved by the user · 2026-12-26 (all seven questions as recommended) · one slice, one PR.** *Revised 2026-12-26 after the main lane's review (5 points, of `d01bec9`): the layout measured, a refused Carry on write, row pictures kept apart from the level pictures, the interface S4 must expose, and re-tests. The main lane agrees with all seven recommendations.* Nothing here is approved yet. Plan: [phase1-plan.md](../sandbox/phase1-plan.md) (row D). Design: [round-2/README.md](../design/sandbox-disasters/round-2/README.md) (your answers in §8), [round-2/screens.md](../design/sandbox-disasters/round-2/screens.md) §1 and §7, pictures `screens-01` to `03` (empty, example, saves; iPad and laptop). Round 1's landing pictures (`01a` to `01d`) and [options.md](../design/sandbox-disasters/options.md) are background only. Builds on [S2](S2-sandbox-screen.md) (today's screen), [S4](S4-destroy-it.md) (Destroy it) and [S1](S1-sandbox.md) (storage, AC-S1-21).
 
 You press Sandbox and see two big doors, **Build it** and **Destroy it**, with **Your bridges** below. If you were last working on one of your saved bridges, **Carry on** at the top right takes you straight back to it, in the mode you were in. The starter bridge is always the last row of the list.
 
@@ -207,7 +207,7 @@ S1 and S2 (the patched tests, entry, saves, zero writes), S4 (the door entry, th
 - **M20 as browser runs:** the opening (`m20/opening-buttons.spec.ts`, `m20/opening-picture.spec.ts`, `m20/opening-fit.spec.ts`) and the level selection (`m20/selector-pictures.spec.ts`, AC-M20-13's pictures and time limits).
 - **M23's Force Analysis on a saved bridge opened through Carry on,** in Build and in Destroy it: the ordinary tags and views in Build, and S4's "Disaster moment" only in Destroy it.
 
-## Questions for you (open)
+## Questions for you (answered 2026-12-26: all seven as recommended)
 
 Recommendations first. You can answer in one line, such as "all as recommended" or "yes except 3".
 
