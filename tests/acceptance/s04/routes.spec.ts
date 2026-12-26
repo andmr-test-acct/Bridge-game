@@ -1,0 +1,187 @@
+import { expect, test } from '@playwright/test';
+import { design, level, placeMember, useTestBuild } from '../../support/game';
+import { drawnVehicles } from '../../support/hook-m14b';
+import { screen } from '../../support/loop';
+import { saveKey } from '../m22/support/saves';
+import { boot, cleared, INDEX, list, raw, reload, saved, seed, snapshot } from '../s01/ui';
+import { recordWrites } from '../s02/storage';
+import { choices, choose, d, enter, open, press, scene, shake, state, step } from './room';
+
+const build = useTestBuild();
+test.use({ deviceScaleFactor: 1 });
+
+test('AC-S4-01: third choice explains the shake and opens a waiting temporary starter', async ({ page }) => {
+  await boot(page, build.url(), seed(), cleared);
+  await list(page);
+  await expect(enter(page)).toContainText('Shake a bridge until it breaks.');
+  await enter(page).click();
+  expect(await screen(page)).toBe('destroy');
+  await expect(d(page, 'top')).toContainText('Temporary copy');
+  await expect(d(page, 'top').getByRole('button')).toHaveText([/Back/, /Starter bridge/, /Menu/]);
+  const car = await drawnVehicles(page);
+  expect(car.map(v => v.type)).toEqual(['car']);
+  await page.clock.runFor(1200);
+  expect(await drawnVehicles(page)).toEqual(car);
+  expect(await state(page)).toMatchObject({ bridge: { kind: 'starter' }, phase: 'ready', frame: 0, traffic: true, strength: 'severe', tally: { pieces: 24 } });
+});
+
+for (const route of ['Back', 'Escape', 'browser Back', 'Back without history']) {
+  test(`AC-S4-01: ${route} closes one layer and returns focus to Destroy it`, async ({ page }) => {
+    if (route.endsWith('without history')) await page.addInitScript(() => {
+      history.pushState = () => {};
+      history.back = () => {};
+    });
+    await open(page, build.url());
+    const leave = async () => {
+      if (route === 'Escape') await page.keyboard.press('Escape');
+      else if (route === 'browser Back') await page.goBack();
+      else await press(page, 'back');
+    };
+    await press(page, 'edit');
+    await expect(d(page, 'done-edit')).toBeVisible();
+    await leave();
+    await expect(d(page, 'dock')).toBeVisible();
+    await press(page, 'bridge');
+    await leave();
+    await expect(d(page, 'shelf')).toBeHidden();
+    await shake(page);
+    await step(page, 600);
+    await expect(d(page, 'skip')).toBeVisible();
+    await page.clock.runFor(900);
+    await leave();
+    await expect(d(page, 'card')).toBeVisible();
+    await page.clock.runFor(550);
+    await leave();
+    await expect(d(page, 'dock')).toBeVisible();
+    await leave();
+    await expect(enter(page)).toBeFocused();
+  });
+}
+
+test('AC-S4-01: ten open, shake and leave cycles dispose the run and Menu exits directly', async ({ page }) => {
+  await open(page, build.url());
+  for (let i = 0; i < 10; i++) {
+    if (i) await enter(page).click();
+    expect(await state(page)).toMatchObject({ frame: 0, phase: 'ready', replaying: false });
+    await shake(page);
+    await step(page, 90);
+    await press(page, 'back');
+    await expect(enter(page)).toBeFocused();
+    await page.clock.fastForward(12000);
+    expect(await state(page)).toBeNull();
+    await expect(d(page, 'room')).toHaveCount(0);
+    await expect(page.getByTestId('celebration')).toHaveCount(0);
+  }
+  await enter(page).click();
+  await press(page, 'menu');
+  await expect(page.getByTestId('main-menu')).toBeVisible();
+});
+
+test('AC-S4-02: the empty shelf omits campaign and free build and explains how to add bridges', async ({ page }) => {
+  await open(page, build.url());
+  await press(page, 'bridge');
+  const shelf = d(page, 'shelf');
+  await expect(shelf).toContainText('Bridges you save in the Sandbox appear here.');
+  await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/]);
+});
+
+test('AC-S4-02: newest first, unreadable and newer omitted with counts, Cancel and Escape preserve selection', async ({ page }) => {
+  const data = seed([choices.arch, choices.crossing, { name: 'Bad' }, { name: 'Future' }]);
+  data[saveKey('s3')] = '{';
+  data[saveKey('s4')] = '{"version":2}';
+  await open(page, build.url(), data);
+  await press(page, 'extreme');
+  await press(page, 'bridge');
+  const shelf = d(page, 'shelf');
+  await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/, /Little bridge/, /Arch/]);
+  await expect(shelf).toContainText(/can.t be read/i);
+  await expect(shelf).toContainText(/newer version/i);
+  await expect(shelf).toContainText(/\b2\b|\b1\b.*\b1\b/);
+  await shelf.getByRole('button', { name: /Little bridge/ }).click();
+  for (const exit of ['cancel', 'escape']) {
+    await press(page, 'bridge');
+    if (exit === 'cancel') await shelf.getByRole('button', { name: /Cancel/i }).click();
+    else await page.keyboard.press('Escape');
+    expect(await state(page)).toMatchObject({ bridge: { kind: 'save', saveId: 's2' }, strength: 'extreme' });
+  }
+  expect((await drawnVehicles(page))[0].type).toBe('car');
+  await press(page, 'edit');
+  expect((await level(page)).anchors.find(a => a.id === 'A2')?.x).toBe(8);
+});
+
+test('AC-S4-02: a saved vehicle and deliberate edits persist, shaking never saves damage', async ({ page }) => {
+  await open(page, build.url(), seed([choices.damaged]));
+  const log = await recordWrites(page);
+  await choose(page, choices.damaged.name);
+  const before = await raw(page, 's1');
+  await shake(page);
+  await step(page, 750);
+  expect((await state(page))?.tally.broken).toBeGreaterThan(0);
+  expect(await raw(page, 's1')).toBe(before);
+  await page.clock.runFor(550);
+  await press(page, 'restore');
+  await press(page, 'edit');
+  await page.getByTestId('vehicle-picker').selectOption('truck');
+  await page.getByTestId('material-steel').click();
+  await placeMember(page, { x: 0, y: 0 }, { x: 1, y: -1 });
+  expect((await saved(page)).design.members).toHaveLength(choices.damaged.design.members.length + 1);
+  await press(page, 'done-edit');
+  await press(page, 'back');
+  await enter(page).click();
+  await choose(page, choices.damaged.name);
+  expect((await drawnVehicles(page))[0].type).toBe('truck');
+  expect((await log()).filter(k => !k.startsWith('bridge-game.sandbox.'))).toEqual([]);
+});
+
+for (const mode of ['refused', 'read-only']) {
+  test(`AC-S4-02: ${mode} save keeps the readable record and explains the problem`, async ({ page }) => {
+    const data = seed([choices.cut]);
+    if (mode === 'read-only') data[INDEX] = '{"version":2}';
+    await open(page, build.url(), data);
+    await choose(page, choices.cut.name);
+    await press(page, 'edit');
+    if (mode === 'refused') await page.evaluate(() => { sessionStorage.fault = 'write'; });
+    const before = await snapshot(page);
+    await page.getByTestId('lay-road').click();
+    await expect(page.getByText(mode === 'refused' ? /Storage is blocked or full/ : /newer version.*read.only/i).first()).toBeVisible();
+    expect(await snapshot(page)).toEqual(before);
+  });
+}
+
+for (const exit of ['leave', 'reload']) {
+  test(`AC-S4-02: starter edits survive Put it back but disappear on ${exit}`, async ({ page }) => {
+    await scene(page, build.url());
+    const before = await snapshot(page);
+    await press(page, 'edit');
+    await page.getByTestId('material-steel').click();
+    await placeMember(page, { x: 0, y: 0 }, { x: 1, y: -1 });
+    expect((await design(page)).members).toHaveLength(25);
+    await press(page, 'done-edit');
+    await shake(page);
+    await step(page, 30);
+    await press(page, 'restore');
+    expect((await state(page))?.tally.pieces).toBe(25);
+    if (exit === 'leave') await press(page, 'back');
+    else { await reload(page); await list(page); }
+    await enter(page).click();
+    expect((await state(page))?.tally.pieces).toBe(24);
+    expect(await snapshot(page)).toEqual(before);
+  });
+}
+
+test('AC-S4-02: no budget, rewards, guidance or unlocks appear while choosing, shaking or reviewing', async ({ page }) => {
+  await scene(page, build.url(), 'crossing');
+  for (const at of ['ready', 'shelf', 'shaking', 'end']) {
+    if (at === 'shelf') await press(page, 'bridge');
+    if (at === 'shaking') {
+      await page.keyboard.press('Escape');
+      await shake(page, 'extreme');
+      await step(page, 90);
+    }
+    if (at === 'end') await step(page, 700);
+    const tree = await page.locator('body').ariaSnapshot();
+    expect(tree, at).not.toMatch(/budget|cost limit|\bstars?\b|badge|unlock|guide card|hint|help me fix it/i);
+    for (const id of ['hud-budget', 'guide-card', 'hint-button', 'result-panel', 'intro-panel'])
+      await expect(page.getByTestId(id)).toBeHidden();
+  }
+});
