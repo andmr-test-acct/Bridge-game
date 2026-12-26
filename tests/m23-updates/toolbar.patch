@@ -1163,31 +1163,6 @@ index 4d2dd3d..601f1a3 100644
          const name = names.find((n) => new RegExp(`^${n}(?![A-Za-z])`).test(label));
          expect(name, `${id}: Help says nothing about ${test}, "${label}"`).toBeDefined();
          met.add(name!);
-diff --git a/tests/acceptance/m23/size-forces.spec.ts b/tests/acceptance/m23/size-forces.spec.ts
-index d11473e..b9107f6 100644
---- a/tests/acceptance/m23/size-forces.spec.ts
-+++ b/tests/acceptance/m23/size-forces.spec.ts
-@@ -1,17 +1,9 @@
- // Force Analysis's simple view and the stripes: the single file stays small (AC-M23-75). No page is opened. One limit for both slices together.
- //
--// BEFORE is Clear and honest's build (ac6a019). Measure `main` again when the build starts. *Revised 2026-12-25 (measured from a full rough version; the user agreed):* 10,500, not 5,000. Once this has merged, only the
--// overall limit is kept (docs/TESTING.md §6, "Size limits").
--import fs from 'node:fs';
--import { expect, test } from '@playwright/test';
--import { requireBuild } from '../../support/builds';
-+// M23 revision (AC-M23-91): Force Analysis has merged, so only the overall limit is kept (docs/TESTING.md §6, "Size limits").
-+import { test } from '@playwright/test';
- import { expectWithinSizeLimit } from '../../support/size';
- 
--const BEFORE = 459_289;
--const GROWTH = 10_500;
--
--test('AC-M23-75: bridge-game.html, with the stripes and the strip in it, is at most 10,500 bytes larger, and within the overall limit', () => {
-+test('AC-M23-75: bridge-game.html, with the stripes and the strip in it, is within the overall limit', () => {
-   expectWithinSizeLimit(['forces-panel', 'Stretched or squeezed?', 'From your test']);
--  const bytes = fs.statSync(requireBuild('single')).size;
--  expect(bytes - BEFORE, `${bytes} bytes: how much larger than before`).toBeLessThanOrEqual(GROWTH);
- });
 diff --git a/tests/acceptance/m23/support/fix.ts b/tests/acceptance/m23/support/fix.ts
 index 5404781..4e8986a 100644
 --- a/tests/acceptance/m23/support/fix.ts
